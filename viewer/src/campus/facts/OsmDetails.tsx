@@ -10,9 +10,10 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Accessibility, Baby, Clock, Phone, Utensils, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { isLibrary } from "../../libraryhours/map";
-import { buildingOf, hoursOf, outletOf, routeClock, ui, type Spot } from "../../ui/store";
+import { buildingOf, ui, type Spot } from "../../ui/store";
 import { WeekRows } from "./BuildingHours";
 import { campusClock } from "./hours/hours";
+import { hoursOf, outletOf, routeClock } from "./hours/spotHours";
 import { changingTable, contacts, day, details, factOf, offer, osmWeek, shownHours, wheelchair } from "./osmFacts";
 
 /** The better sources of a spot's hours there are, for shownHours. */

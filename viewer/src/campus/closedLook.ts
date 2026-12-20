@@ -1,12 +1,13 @@
-// How closed buildings look on the map, at routeClock() (ui/store.ts): a closed tint on the buildings a route goes round or
+// How closed buildings look on the map, at routeClock() (facts/hours/spotHours.ts): a closed tint on the buildings a route goes round or
 // can't get into, and a steel shutter down over each entrance of a closed building (none when its hours are not known).
 // The "Open now" map mode colours every building (campus/modes/).
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Stage } from "../stage";
 import { stateAt, type OpenState } from "./facts/hours/closed.ts";
+import { hoursOf, routeClock } from "./facts/hours/spotHours.ts";
 import { gone } from "./years/past.ts";
-import { hoursOf, routeClock, ui, type UIState } from "../ui/store.ts";
+import { ui, type UIState } from "../ui/store.ts";
 
 /** Multiplied into a closed building's colours: darker as well as red, so it reads without telling red from green. */
 const TINT = new THREE.Color(0.85, 0.3, 0.28);
