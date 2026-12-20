@@ -325,6 +325,26 @@ Best odds of the Winter 2027 main campus sections (business lectures are the 267
   likeliest building was right for 36% on the tune terms, and a version with guessed rooms did no better than the blend.
   The later terms have now been scored four times. The scripts are in `local/building-guess/arena/` (`harness.py` scores
   a method, `BRIEF.md` is the task).
+- **The app's rule is better than the "rule in use" rows above, and the size blend does not beat it.** Those rows
+  rank a course's buildings by share alone. `scripts/build_class_buildings.py` ranks by tested odds first, which
+  weigh in each building's own record. Scored as the app ranks, on the lectures of fall 2022 to winter 2024
+  (`ship_eval.py`), the app's rule is right on the likeliest building for 17.8% of students and on one of three for
+  39.9%, not 17% and 36%. The size blend was then built into the script and scored the same way:
+
+  | Lectures, fall 2022 to winter 2024 | Likeliest | One of three |
+  |---|---|---|
+  | The app's rule, ranked by tested odds | 17.8% | 39.9% |
+  | The app's rule, ranked by share (the "rule in use" rows) | 16.8% | 35.0% |
+  | Size blend, ranked by share | 20.1% | 40.4% |
+  | Size blend, ranked by tested odds | 21.2% | 35.3% |
+
+  Against the app's rule, resampling courses: the blend ranked by share gains 2.2 points on the likeliest building
+  (-0.2 to +5.0) and 0.6 on one of three (-5.2 to +6.5). Ranked by tested odds it gains 3.4 (0.7 to 6.2) and loses
+  4.5 (-9.4 to +0.5). The loss has a cause: the blend names 21 buildings for a lecture where the rule names 3, and
+  89% of them have a share under 0.2. All of those fall in the lowest share step, so the building's record orders
+  them, not the blend. Not shipped: no gain past noise on both numbers. The patch is kept as
+  `local/building-guess/arena/size-blend.patch`. These terms have now been scored about eight times, so do not pick
+  a ranking by scoring them again.
 
 **Privacy.** The university removed rooms for safety, so a guess is a building, by course and kind of class, never for one
 section. The course card does show it above the sections, which name their instructors and times, and a building's list of
