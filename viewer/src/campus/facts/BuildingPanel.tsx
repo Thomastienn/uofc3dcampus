@@ -1,4 +1,4 @@
-// Building and floor details. A folded phone sheet keeps the title and actions in view.
+// Building and floor details. A phone sheet opens down to the hours; folded it keeps the title and actions in view.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -34,7 +34,6 @@ import { readOn, type FactSource } from "./sources";
 
 /** Whether study space was last left open or closed; open until someone closes it. */
 const SPACE_KEY = "study-space";
-const PEEK = { "data-peek": true };
 /** The sources behind f, each only when f has something from it. */
 function sourcesOf(facts: NonNullable<UIState["facts"]>, f: BuildingFacts, live?: Live): FactSource[] {
   const hours = f.hours && hoursRow(facts), page = f.url && facts.credits.find((c) => c.what !== "Building hours");
@@ -87,7 +86,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
   const today = lib?.unit.days.find((d) => d.date === campusIso(at).slice(0, 10));
   return (
     <VStack gap={3}>
-      <VStack gap={3} {...PEEK}>
+      <VStack gap={3} data-peek={f?.hours?.length ? true : "open"}>
         <Header title={b.name} sub={sub} share={`?${share}`} onClose={() => actions.selectBuilding(null)} />
         {(onDirections || onPark || explore) && <HStack gap={narrow ? 1 : 2} wrap="wrap">
           {onDirections && <Button size={size} label="Directions" variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />}
@@ -98,8 +97,8 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
             : <Button size={size} label="Parking" icon={<SquareParking size={16} />} onClick={onPark} />)}
         </HStack>}
       </VStack>
-      {!!f?.hours?.length && <BuildingHours rows={f.hours} state={door} at={at} listed={listed}
-        lib={lib && { state: lib.state, line: today ? `Library hours today ${lib.state.say ?? said(today)}` : "Library hours", body: <LibraryBody to={{ building: b.id }} at={at} /> }} />}
+      {!!f?.hours?.length && <VStack data-peek="open"><BuildingHours rows={f.hours} state={door} at={at} listed={listed}
+        lib={lib && { state: lib.state, line: today ? `Library hours today ${lib.state.say ?? said(today)}` : "Library hours", body: <LibraryBody to={{ building: b.id }} at={at} /> }} /></VStack>}
       {f?.address && (
         <HStack gap={2} vAlign="start">
           <MapPin size={18} aria-hidden className="ui-fact-icon" />
