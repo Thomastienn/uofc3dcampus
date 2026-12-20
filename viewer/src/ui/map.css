@@ -32,6 +32,81 @@ body:has(.drop-preview) .labels .tag[data-id] {
   .overlay .drop-start { position: relative; }
   .drop-start::after { content: ""; position: absolute; inset: -0.25rem 0; }
 }
+/* touch: every control takes a finger, 44 px. Astryx grows a control's hit area to 44 by itself but stops halfway to the next one
+   and at a clipping edge, so most of these rules only make room: 36 px buttons need 8 px between them */
+@media (pointer: coarse) {
+  .overlay .astryx-stack[data-direction="horizontal"]:is([data-gap="0.5"], [data-gap="1"]):has(> .astryx-button),
+  .ui-modes .astryx-grid {
+    gap: var(--spacing-2);
+  }
+  /* what the wider gap adds to a place's two rows of actions comes off the room above them, so the sheet opens no higher */
+  .astryx-bottom-sheet .astryx-stack[data-wrap="wrap"][data-gap="1"]:has(> .astryx-button) {
+    margin-top: calc(-1 * var(--spacing-1));
+  }
+  /* map controls: "3D" is 44 px wide as drawn, so it needs no room beside it and its neighbours take 4 of the 5 px left there.
+     Between this card and the weather the map takes the tap */
+  .ui-tools > .astryx-stack > .astryx-button:not([aria-label]) {
+    min-width: 2.75rem;
+    margin-inline: -0.1875rem;
+  }
+  .ui-tools > .astryx-stack > .astryx-button::after,
+  .ui-tools > .astryx-stack > div > .astryx-button::after {
+    content: "";
+    position: absolute;
+    inset: -0.25rem;
+  }
+  .ui-tools > .astryx-stack > .astryx-button:not([aria-label])::after {
+    inset-inline: 0;
+  }
+  .overlay .ui-locate > .astryx-stack {
+    pointer-events: none;
+  }
+  .overlay .ui-locate > .astryx-stack > * {
+    pointer-events: auto;
+  }
+  /* a panel title's Back, Share and Close: the sheet's handle is right above them, so they grow down only */
+  .overlay .astryx-stack:has(> .astryx-stack-item .astryx-heading) > .astryx-button::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 -0.5rem;
+  }
+  /* Settings beside the search field: results start 4 px under it */
+  .ui-search .astryx-button[aria-label="Settings"]::after {
+    content: "";
+    position: absolute;
+    inset: -0.25rem;
+  }
+  /* 28 px segments in a 36 px track: over the track's edge, and more below, where the next control is further than above */
+  .overlay .astryx-segmented-control-item::after {
+    inset-block: -0.4375rem -0.5625rem;
+    clip-path: none;
+  }
+  /* a select's button is only its text: stretch it over the field, its border and past it */
+  .overlay .astryx-selector button::after {
+    content: "";
+    position: absolute;
+    inset: calc(-0.25rem - var(--border-width)) 0;
+  }
+  /* behind the text, so a tap in it still places the cursor */
+  .overlay .astryx-text-input {
+    isolation: isolate;
+  }
+  .overlay .astryx-text-input::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(-0.25rem - var(--border-width)) 0;
+  }
+  /* rows under each other, where there is no gap to grow into */
+  .overlay .astryx-tab,
+  .overlay .astryx-switch-field,
+  .overlay .astryx-stack[data-direction="vertical"] > .astryx-link {
+    min-height: 2.75rem;
+  }
+  .overlay .astryx-switch-field {
+    align-content: center;
+  }
+}
 .drop-start:active { cursor: grabbing; }
 .drop-start:hover { box-shadow: var(--shadow-high); }
 .drop-start:focus-visible { outline: medium solid var(--color-accent); }

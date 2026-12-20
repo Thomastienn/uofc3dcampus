@@ -12,7 +12,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Building2, Bus, CalendarCheck, CalendarDays, Footprints, Gauge, GraduationCap, MapPinCheck, MapPinned, Navigation, Plus, Settings, SquareParking, Toilet, Utensils, Waypoints } from "lucide-react";
+import { Building2, Bus, CalendarCheck, CalendarClock, CalendarDays, Footprints, Gauge, GraduationCap, MapPinCheck, MapPinned, Navigation, Plus, Settings, SquareParking, Toilet, Utensils, Waypoints } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { backCloses } from "./back";
 import { DirectionsPanel } from "./DirectionsPanel";
@@ -20,7 +20,7 @@ import { Header, size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
-import { actions, isSpot, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
+import { actions, isSpot, leavePreview, previewing, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
 import { norm, nothingMatches } from "./results";
 import { placeQuery } from "../camera/link";
 import { MAX_STOPS } from "../route/tour";
@@ -43,6 +43,9 @@ import { CourseHits, useCourses } from "../courses/CourseHits";
 import { CoursePanel } from "../courses/CoursePanel";
 import type { CourseRef } from "../courses/courses";
 import { PulsePanel } from "../courses/pulse/PulsePanel";
+import { DateHits, useDateHits } from "../dates/DateHits";
+import { DatesPanel } from "../dates/DatesPanel";
+import type { Kind } from "../dates/list";
 import { EventHits, useEventHits } from "../events/EventHits";
 import { EventPanel } from "../events/EventPanel";
 import type { Listed } from "../events/events";
@@ -69,6 +72,8 @@ const FOLD_PAD = 2, OPEN_PAD = 8;
 const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Events", "events", CalendarDays], ["Courses", "courses", GraduationCap], ["Book a room", "bookable", CalendarCheck]];
 
 const back = backCloses(window);
+/** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
+let missShown = "";
 
 export function App() {
   const s = useSyncExternalStore(ui.subscribe, ui.get);
@@ -93,16 +98,21 @@ export function App() {
   const [picked, setPicked] = useState<Listed | null>(null), event = dirTo ? null : picked;
   /** How busy campus is, opened from its chip over whatever is open, and the half hour picked in it; a course picked in it shows over it. */
   const [pulse, setPulse] = useState(false), [pulseAt, setPulseAt] = useState<number | null>(null);
-  useEffect(() => (setCourse(null), setPicked(null), setPulse(false)), [s.place, s.building?.id, !s.route, s.shown]);
+  /** The university's dates, opened the same way, and the kind shown. */
+  const [dates, setDates] = useState<{ kind: Kind | null } | null>(null);
+  useEffect(() => (setCourse(null), setPicked(null), setPulse(false), setDates(null)), [s.place, s.building?.id, !s.route, s.shown]);
   /** A spot tapped with the OpenStreetMap layer on (osm/layer.ts): what OSM has there shows over whatever is open, until that changes. */
   const mapped = useSyncExternalStore(osm.subscribe, osm.get), spot = mapped.data && mapped.pick;
-  useEffect(osm.close, [course, picked, pulse, near, dirTo, parkTo, adding, s.place, s.building?.id, !s.route, s.shown]);
+  useEffect(osm.close, [course, picked, pulse, dates, near, dirTo, parkTo, adding, s.place, s.building?.id, !s.route, s.shown]);
 
   /** The reach map (route/reach/): its panel stays while buildings and floors are looked at under its lines. */
   const walks = useSyncExternalStore(reach.subscribe, reach.get);
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
+  /** The route's preview was opened by its button; a new route, or one more stop, starts without it. */
+  const [previewed, setPreviewed] = useState(false), preview = previewing(s, previewed);
+  useEffect(() => setPreviewed(false), [!s.route, !!over, adding]);
   // a GPS start is where you were then: route on from where you are now
   const start = (r: NonNullable<UIState["route"]>) => ("kind" in r.from && r.from.kind === "here" ? actions.here() ?? r.from : r.from);
   /** The place as one more stop of the route, where it takes one. */
@@ -121,6 +131,7 @@ export function App() {
   const panel = spot ? <OsmPanel pick={spot} data={mapped.data!} />
     : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} onRoom={s.route ? actions.pickRoom : setDirTo} />
     : pulse ? <PulsePanel picked={pulseAt} onPick={setPulseAt} onClose={() => setPulse(false)} onCourse={(c) => (setDirTo(null), setCourse(c))} />
+    : dates ? <DatesPanel kind={dates.kind} onKind={(kind) => setDates({ kind })} onClose={() => setDates(null)} />
     : event ? <EventPanel event={event} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
     : s.route && adding ? <DirectionsPanel stop to={s.route.to} onBack={() => setAdding(false)} onStart={(x) => {
@@ -128,7 +139,7 @@ export function App() {
         if (!r.stops.some((y) => spotKey(y) === spotKey(x))) actions.tour(start(r), [...r.stops, x], r.listed, r.loop);
         setAdding(false);
       }} />
-    : s.route ? <RoutePanel s={s} narrow={narrow} onAddStop={() => setAdding(true)} />
+    : s.route ? <RoutePanel s={s} narrow={narrow} player={preview} onPreview={() => setPreviewed(true)} onAddStop={() => setAdding(true)} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => void setOff(from, dirTo)} />
     : near ? <NearestPanel s={s} onClose={() => setNear(false)} onPick={(from, to) => (actions.route(from, to), setNear(false))} />
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />
@@ -173,8 +184,8 @@ export function App() {
   }, [narrow, !!panel, !!s.explore, card]);
   /** What is open, the top layer first, each with what closes it. */
   const cards: [open: unknown, close: () => void][] = [
-    [spot, osm.close], [course, () => setCourse(null)], [pulse, () => setPulse(false)], [event, () => setPicked(null)], [over, actions.clearPlace],
-    [s.route && adding, () => setAdding(false)], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
+    [spot, osm.close], [course, () => setCourse(null)], [pulse, () => setPulse(false)], [dates, () => setDates(null)], [event, () => setPicked(null)], [over, actions.clearPlace],
+    [s.route && adding, () => setAdding(false)], [preview, () => (setPreviewed(false), leavePreview())], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
     [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], // under their Directions
     [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
     [s.shown, actions.clearShown], [s.building, () => actions.selectBuilding(null)],
@@ -188,10 +199,11 @@ export function App() {
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} onTyped={setTyped} clear={clearQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setDirTo(null), setCourse(c))}
-          onEvent={(e) => (setCourse(null), setPulse(false), setDirTo(null), setPicked(e))}
-          onPulse={() => (setCourse(null), setPicked(null), setPulseAt(null), setPulse(true))}
-          onNearest={() => (setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setNear(true))} rowRef={searchRef} />
+        <SearchBar s={s} onTyped={setTyped} clear={clearQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setDates(null), setDirTo(null), setCourse(c))}
+          onEvent={(e) => (setCourse(null), setPulse(false), setDates(null), setDirTo(null), setPicked(e))}
+          onPulse={() => (setCourse(null), setPicked(null), setDates(null), setPulseAt(null), setPulse(true))}
+          onDates={(kind) => (setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setDates({ kind }))}
+          onNearest={() => (setCourse(null), setPicked(null), setPulse(false), setDates(null), setDirTo(null), setNear(true))} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
         {s.year !== null && <YearNote s={s} year={s.year} />}
         <OfflineNotice o={s.offline} />
@@ -210,7 +222,7 @@ export function App() {
         // openingHeight is ours (patches/), spread as the component's types do not have it
         <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
           snapPoints={[open, fold].filter(Boolean).map((h) => `${h}px`)} {...{ openingHeight: open }} padding={4}
-          purpose={s.route && !over && !course && !event && !spot ? "form" : "info"}>
+          purpose={s.route && !over && !course && !dates && !event && !spot ? "form" : "info"}>
           <VStack ref={panelRef}>{panel ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
       )}
@@ -219,14 +231,14 @@ export function App() {
   );
 }
 
-function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, onEvent, onPulse, onNearest, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPulse: () => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
+function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, onEvent, onPulse, onDates, onNearest, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPulse: () => void; onDates: (k: Kind | null) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef("");
   const [q, setQ] = useState("");
   useEffect(() => { clear.current = () => setQ(""); return () => onTyped(false); }, []); // Explore 3D takes this bar away, text and all
   useEffect(() => onTyped(!!norm(q)), [q]);
-  useEffect(() => { if (s.linkMiss) setQ(s.linkMiss); }, [s.linkMiss]);
+  useEffect(() => { if (s.linkMiss !== missShown) setQ(missShown = s.linkMiss); }, [s.linkMiss]);
   useEffect(() => {
     function dismiss(e: PointerEvent) {
       if (!(e.target as Element).closest(".ui-search")) setQ("");
@@ -247,8 +259,8 @@ function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, onEvent, 
   // deferred too, so a store update while the campus loads does not score the old query again at once
   const ds = useDeferredValue(s);
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
-  const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings);
-  const hits = all.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0), spots = all.filter(isSpot).length;
+  const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic);
+  const hits = all.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0), spots = all.filter(isSpot).length;
   const done = () => {
     pending.current = "";
     setQ("");
@@ -276,6 +288,7 @@ function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, onEvent, 
   }
   const courseHits = <CourseHits {...courses} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
   const eventHits = <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />;
+  const dateHits = <DateHits {...dates} onDates={(k) => (onDates(k), done())} />;
   return (
     <Card elevation="med" padding={2} className={`ui-search${compact ? "" : " ui-overview"}`}>
       <VStack ref={row} onKeyDown={keys} gap={1}>
@@ -299,6 +312,7 @@ function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, onEvent, 
           {!s.route && <Button size={size} label="Nearby" icon={<Footprints size={16} />} onClick={() => (done(), onNearest())} />}
           {/* the same: how busy campus is through the day (PulsePanel) */}
           {CHIPS.map(([label, to, Icon]) => <Button key={label} size={size} label={label} icon={<Icon size={16} />} onClick={() => setQ(to)} />)}
+          {!s.route && <Button size={size} label="Dates" icon={<CalendarClock size={16} />} onClick={() => (done(), onDates(null))} />}
           {!s.route && <Button size={size} label="How busy?" icon={<Gauge size={16} />} onClick={() => (done(), onPulse())} />}
         </HStack>
       )}
@@ -308,6 +322,7 @@ function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, onEvent, 
             <VStack padding={4}><Text color="secondary">{q === s.linkMiss ? `The link's place “${q}” was not found. It may have been renamed or removed: try another search.` : `Nothing matches “${q}”. For a course, type its code, like CPSC 219.`}</Text></VStack>
           ) : (
             <List density="balanced" edge="flush">
+              {dates.asked && dateHits}
               {events.asked && eventHits}
               {courses.first && courseHits}
               {all.map((x) => isSpot(x) ? <SpotItem key={spotKey(x)} r={x} onPick={() => (actions.pickRoom(x), done())} /> : (
@@ -317,6 +332,7 @@ function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, onEvent, 
               <BookHits hits={book} onPick={done} />
               {!courses.first && courseHits}
               {!events.asked && eventHits}
+              {!dates.asked && dateHits}
             </List>
           )}
         </VStack>

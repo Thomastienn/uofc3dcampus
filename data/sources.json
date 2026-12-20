@@ -950,9 +950,9 @@
    "gives": [
     "Holidays, term breaks and exam dates"
    ],
-   "script": "scripts/fetch_academic_dates.py",
+   "script": "scripts/fetch_academic_dates.ts",
    "licence": null,
-   "fetched": "2026-12-18"
+   "fetched": "2026-12-19"
   },
   {
    "name": "University of Calgary Faculty of Science, Courses and outlines",

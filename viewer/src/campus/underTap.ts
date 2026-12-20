@@ -35,6 +35,7 @@ export function floorUnder<F extends { areas?: Area[] }>({ origin: o, direction:
 const REACH = 8;
 
 /** Looks under a click as campus/tags.ts hit() does for a tag: the room, or else the building id; null for neither.
+ *  `model`: the code of the model right under it that is no building (a residence, art, a bridge): tags.ts knows which have a card.
  *  The open building with a floor shown gives rooms only, so a tap on its corridors stays a miss. */
 export function underTap({ camera, renderer }: Stage, campus: CampusScene, exteriors: Pick<ReturnType<typeof campusExteriors>, "visible" | "pick">) {
   const ray = new THREE.Ray();
@@ -42,7 +43,7 @@ export function underTap({ camera, renderer }: Stage, campus: CampusScene, exter
     for (const b of campus.buildings())
       if (b.group.visible && !exteriors.visible(b.id)) for (const f of b.floors) if (f.group.visible) yield { f, y: campus.y(f) };
   }
-  function at(px: number, py: number): { room?: [Built, BuiltFloor, Room]; id: string | null } {
+  function at(px: number, py: number): { room?: [Built, BuiltFloor, Room]; id: string | null; model?: string } {
     const el = renderer.domElement.getBoundingClientRect();
     pixelRay(camera, ((px - el.left) / el.width) * 2 - 1, -((py - el.top) / el.height) * 2 + 1, ray);
     const shown = campus.current?.floors.find((f) => f.tags?.visible);
@@ -52,8 +53,8 @@ export function underTap({ camera, renderer }: Stage, campus: CampusScene, exter
       if (wall?.area.id && wall.t < (floor?.t ?? Infinity)) floor = wall; // on the room's wall, which hides the corridor behind it
     }
     const model = exteriors.pick(ray, floor?.t ?? Infinity); // in front of the floor, if any
-    const b = model ? campus.get(model) : floor && campus.buildingOf(floor.f.id); // a model of no building (art, a bridge) is a miss
-    if (!b) return { id: null };
+    const b = model ? campus.get(model) : floor && campus.buildingOf(floor.f.id);
+    if (!b) return { id: null, model };
     if (b !== campus.current || !shown) return { id: b.id };
     const room = !model && floor?.f === shown && shown.rooms.find((r) => r[3] === floor.area.id);
     return room ? { room: [b, shown, room], id: null } : { id: null };
@@ -63,7 +64,7 @@ export function underTap({ camera, renderer }: Stage, campus: CampusScene, exter
     if (hit.id || campus.current) return hit;
     for (let a = 0; a < 2 * Math.PI; a += Math.PI / 4) {
       const beside = at(e.clientX + REACH * Math.cos(a), e.clientY + REACH * Math.sin(a));
-      if (beside.id) return beside;
+      if (beside.id) return { ...beside, model: hit.model };
     }
     return hit;
   };

@@ -124,7 +124,6 @@ for (const [file, limit, run] of [
   ["bookable.json", 120, "fetch_bookable.py"],
   ["map_layers.json", 180, "fetch_map_layers.py && python3 scripts/fetch_amenities.py --points && python3 scripts/fetch_parking.py && python3 scripts/build_loops.py"],
   ["parking.json", 180, "fetch_parking.py"],
-  ["academic_dates.json", 120, "fetch_academic_dates.py"],
   ["outlines.json", 30, "fetch_outlines.py"],
   ["past_outlines.json", 120, "fetch_past_outlines.py"],
   ["osm.json", 365, "fetch_osm.py && python3 scripts/build_layout.py"],
@@ -136,6 +135,7 @@ for (const [file, limit, run] of [
   const d: { fetched?: string; fetchedAt?: string; osmRead?: string } = read(file);
   warn(`data/${file}`, d.fetched ?? d.fetchedAt ?? d.osmRead ?? OSM_DAY, limit, `run python3 scripts/${run}`);
 }
+warn("data/academic_dates.json", read("academic_dates.json").fetched, 120, "run node scripts/fetch_academic_dates.ts");
 // Files with a day per source, oldest first. A run of fetch_places.py renews only the map points: the pages were read by hand
 const reads = (file: string) => (read(file).credits as { read?: string }[]).flatMap((c) => c.read ?? []).sort();
 warn("data/amenities.json", reads("amenities.json")[0], 180, "run python3 scripts/fetch_amenities.py");

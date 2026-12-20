@@ -1,0 +1,84 @@
+// The academic dates as one list: what kind each is, what is still to come, and what a search finds. Kinds go by the words
+// the Registrar prints, so a new year needs no change here, and an entry no kind claims is under "Other". Pure.
+import { addDays } from "../booking/slots.ts";
+import type { AcademicDates } from "../campus/facts/hours/academic.ts";
+import { words } from "../map/places/match.ts";
+
+/** is: the first kind whose words an `other` entry has gets it. also: more words search finds the kind by. */
+export const KINDS = [
+  { id: "classes", label: "Classes and exams", is: /(first|last) day of .*classes|final exams|^block week$|^(end|start) of .*term|term (starts|ends)/i, also: "school semester session" },
+  { id: "off", label: "Days off", is: /university closure|no classes/i, also: "" },
+  { id: "fees", label: "Fees", is: /\bfees?\b|tuition|payment|sponsorship|upass/i, also: "pay tuition fees payment u-pass" },
+  { id: "enrolment", label: "Enrolment", is: /waitlist|\b(drop|add|swap|withdraw|registration|enrol\w*)\b|course schedule/i, also: "register enrol enroll enrollment" },
+  { id: "awards", label: "Awards", is: /scholarship|bursary|award/i, also: "bursaries financial aid" },
+  { id: "graduation", label: "Graduation", is: /graduation|convocation|degree/i, also: "graduate grad" },
+  { id: "other", label: "Other", is: /(?:)/, also: "" },
+] as const;
+export type Kind = (typeof KINDS)[number]["id"];
+export const isKind = (k: string | null): k is Kind => KINDS.some((x) => x.id === k);
+
+/** One date. from null: the page has no day for it yet, or only `printed` words ("Early May, 2027"). also: words search finds it by. */
+export interface DateRow { from: string | null; to?: string; printed?: string; text: string; term?: string; kind: Kind; also?: string }
+
+/** Every date of the file, soonest first, those with no day last. */
+export function dateRows(a: AcademicDates): DateRow[] {
+  const rows: DateRow[] = [
+    ...a.terms.flatMap(({ name: term, classes: [first, last], exams }): DateRow[] => [
+      { from: first, text: "First day of classes", term, kind: "classes", also: "start starts begin begins" },
+      ...(last ? [{ from: last, text: "Last day of classes", term, kind: "classes", also: "end ends finish" } as const] : []),
+      { from: exams[0], to: exams[1], text: "Final exams", term, kind: "classes", also: "finals" },
+    ]),
+    ...a.closures.map((d): DateRow => ({ from: d.from, to: d.to, text: `${d.name}, university closed`, kind: "off", also: `closure holiday holidays${/^holiday observance/i.test(d.name) ? " christmas winter break" : ""}` })),
+    ...a.breaks.map((d): DateRow => ({ from: d.from, to: d.to, text: "Term break, no classes", kind: "off", also: "reading week" })),
+    ...(a.other ?? []).map((o): DateRow => ({ ...o, kind: KINDS.find((k) => k.is.test(o.text))!.id })),
+  ];
+  return rows.sort((x, y) => (x.from ?? "9").localeCompare(y.from ?? "9"));
+}
+
+/** Not over by `today`, or with no day yet. */
+export const coming = (rows: DateRow[], today: string) => rows.filter((r) => !r.from || (r.to ?? r.from) >= today);
+
+const show = (d: string, options: Intl.DateTimeFormatOptions) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-CA", { timeZone: "UTC", ...options });
+/** Rows still to come, sorted, under their month ("January 2027"); one already on is under today's. */
+export function byMonth(rows: DateRow[], today: string): [month: string, rows: DateRow[]][] {
+  const out: [string, DateRow[]][] = [];
+  for (const r of rows) {
+    const month = r.from ? show(r.from < today ? today : r.from, { month: "long", year: "numeric" }) : "No day yet";
+    if (out.at(-1)?.[0] === month) out.at(-1)![1].push(r);
+    else out.push([month, [r]]);
+  }
+  return out;
+}
+/** "Fri, Jan 29", "Fri, Dec 25 to Thu, Dec 31", "Early May, 2027" as printed, "Not posted yet". */
+export function whenText(r: DateRow): string {
+  const day = (d: string) => show(d, { weekday: "short", month: "short", day: "numeric" });
+  return !r.from ? r.printed ?? "Not posted yet" : r.to ? `${day(r.from)} to ${day(r.to)}` : day(r.from);
+}
+/** "Today", "Tomorrow", "In 12 days", "On now"; "" with no day. */
+export function leftText(r: DateRow, today: string): string {
+  if (!r.from) return "";
+  if (r.from <= today) return r.to && r.to !== today ? "On now" : r.from === today ? "Today" : "Last day";
+  return r.from === addDays(today, 1) ? "Tomorrow" : `In ${Math.round((Date.parse(r.from) - Date.parse(today)) / 864e5)} days`;
+}
+
+/** Words that ask for dates as such, those that ask for the ones to act by, and words of a question that say nothing about which. */
+const ASK = new Set(["date", "dates", "deadline", "deadlines", "when"]), ACT = new Set(["deadline", "deadlines"]);
+const ACT_BY = /deadline|last day to|closes/i;
+const FILL = new Set(["is", "are", "the", "a", "an", "of", "for", "to", "do", "does", "i", "my", "we", "it", "in", "on", "by", "day", "days", "last", "important", "academic", "university", "what", "next", "have"]);
+/** Alone these name a term or a season, not a date. */
+const SEASON = new Set(["fall", "winter", "spring", "summer"]);
+const FEW = 3;
+
+/** The soonest dates for q. asked: q is about the university's dates, so they list first; "when does the library open" is not. */
+export function findDates(rows: DateRow[], q: string, today: string): { hits: DateRow[]; asked: boolean } {
+  const ws = words(q), asked = ws.some((w) => ASK.has(w)), act = ws.some((w) => ACT.has(w)), terms = ws.filter((w) => !ASK.has(w) && !FILL.has(w));
+  // a letter or two finds rooms and buildings, not dates
+  if (!asked && terms.join("").length < 3) return { hits: [], asked };
+  const has = (all: string[], t: string) => all.some((w) => w === t || (t.length > 2 && w.startsWith(t)));
+  const hits = coming(rows, today).filter((r) => {
+    if (act && !ACT_BY.test(r.text)) return false;
+    const own = words(`${r.text} ${r.also ?? ""} ${KINDS.find((k) => k.id === r.kind)!.also}`), term = words(r.term ?? "");
+    return terms.every((t) => has(own, t) || has(term, t)) && (asked || terms.some((t) => !SEASON.has(t) && has(own, t)));
+  });
+  return { hits: hits.slice(0, FEW), asked: asked && (!terms.length || hits.length > 0) };
+}
