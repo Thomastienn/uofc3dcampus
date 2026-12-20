@@ -21,7 +21,7 @@ index cfc5cbb..2885b67 100644
    const {
      getViewportProps,
 diff --git a/node_modules/@astryxdesign/core/dist/BottomSheet/useSheetGestures.js b/node_modules/@astryxdesign/core/dist/BottomSheet/useSheetGestures.js
-index 08acb82..2d7ede5 100644
+index 08acb82..5384505 100644
 --- a/node_modules/@astryxdesign/core/dist/BottomSheet/useSheetGestures.js
 +++ b/node_modules/@astryxdesign/core/dist/BottomSheet/useSheetGestures.js
 @@ -56,7 +56,7 @@ import { resolveSnapPoint } from "../motion/resolveSnapPoint.js";
@@ -51,7 +51,7 @@ index 08acb82..2d7ede5 100644
      // way. Reconcile in one transition-free frame instead.
 -    setIsScrollAreaReconciling(Math.abs(layoutOffset - targetLayoutOffset) > 0.5);
 +    // A new object, not true: the frame that ends one reconcile can also start the next, and true again would never end.
-+    setIsScrollAreaReconciling(Math.abs(layoutOffset - targetLayoutOffset) > 0.5 && {});
++    setIsScrollAreaReconciling(Math.abs(layoutOffset - targetLayoutOffset) > 0.5 && (openingHeightRef.current == null || {}));
      updateScrollPreservationInset(targetInset);
    }, [updateScrollPreservationInset]);
    // The sheet's offset right now: the settled detent at rest, the live drag
@@ -65,27 +65,30 @@ index 08acb82..2d7ede5 100644
    const onTravelStartRef = useRef(onTravelStart);
    onTravelStartRef.current = onTravelStart;
    const onDismissRef = useRef(onDismiss);
-@@ -633,7 +640,8 @@ export function useSheetGestures({
+@@ -633,7 +640,9 @@ export function useSheetGestures({
        offsets,
        peekOffset
      } = resolveDetents(height);
 -    const index = Math.min(settledDetentIndexRef.current, offsets.length - 1);
-+    const openingOffset = openingHeightRef.current && !hasSettledRef.current ? visibleHeightForOffset(height, openingHeightRef.current, offscreenBlockEndInsetRef.current) : null;
++    const isOpening = openingHeightRef.current != null && !hasSettledRef.current; // at 0 it waits at full height
++    const openingOffset = isOpening && openingHeightRef.current ? visibleHeightForOffset(height, openingHeightRef.current, offscreenBlockEndInsetRef.current) : null;
 +    const index = openingOffset != null ? offsets.indexOf(nearestOffset(openingOffset, offsets)) : Math.min(settledDetentIndexRef.current, offsets.length - 1);
      const target = offsets[index];
      const targetLayoutOffset = target === peekOffset ? 0 : target;
      const baseLayoutOffset = settledLayoutOffsetRef.current;
-@@ -650,6 +658,9 @@ export function useSheetGestures({
+@@ -649,7 +658,10 @@ export function useSheetGestures({
+     // eslint-disable-next-line @eslint-react/set-state-in-effect -- corrects settled geometry from a measurement
      setSheetHeight(height);
      settledDetentIndexRef.current = index;
-     prepareScrollAreaSettle(baseLayoutOffset, target, targetLayoutOffset, target, baseLayoutOffset, naturalEndGapFor(bodyNodeRef.current), false);
+-    prepareScrollAreaSettle(baseLayoutOffset, target, targetLayoutOffset, target, baseLayoutOffset, naturalEndGapFor(bodyNodeRef.current), false);
++    prepareScrollAreaSettle(baseLayoutOffset, target, targetLayoutOffset, target, baseLayoutOffset, isOpening ? Infinity : naturalEndGapFor(bodyNodeRef.current), false); // opening: no scroll to keep
 +    if (openingOffset != null && sheetElRef.current?.getAnimations().length) {
 +      setIsScrollAreaReconciling(false); // still sliding in: a frame without transitions would cut that
 +    }
      recordSettledLayoutOffset(targetLayoutOffset);
      // eslint-disable-next-line @eslint-react/set-state-in-effect -- corrects settled geometry from a measurement
      setSettledOffset(target);
-@@ -683,8 +694,30 @@ export function useSheetGestures({
+@@ -683,8 +695,30 @@ export function useSheetGestures({
        hasAnchoredSnapHeightsRef.current = true;
        return;
      }
@@ -117,7 +120,7 @@ index 08acb82..2d7ede5 100644
  
    // The one write a finger sample costs: the sheet's compositor transform,
    // on the element, with no render between the input and the paint. The
-@@ -784,6 +817,7 @@ export function useSheetGestures({
+@@ -784,6 +818,7 @@ export function useSheetGestures({
        const targetLayoutOffset = target === peekOffset ? 0 : target;
        prepareScrollAreaSettle(baseLayoutOffset, target, targetLayoutOffset, renderedOffset, layoutOffset, naturalEndGap, true);
        recordSettledLayoutOffset(targetLayoutOffset);
@@ -125,7 +128,7 @@ index 08acb82..2d7ede5 100644
        settledDetentIndexRef.current = Math.max(0, offsets.indexOf(target));
        setSettledOffset(target);
        onSnapRef.current?.(visibleHeightForOffset(height, target, offscreenBlockEndInsetRef.current));
-@@ -1005,7 +1039,17 @@ export function useSheetGestures({
+@@ -1005,7 +1040,17 @@ export function useSheetGestures({
      }
      const target = event.currentTarget;
      const delta = event.clientY - state.startCoord;
@@ -144,7 +147,7 @@ index 08acb82..2d7ede5 100644
      const dir = delta === 0 ? 0 : delta > 0 ? 1 : -1;
      // The release velocity, px/ms. A lift at a new position is the last
      // sample. A finger that held still for longer than the stillness
-@@ -1020,8 +1064,8 @@ export function useSheetGestures({
+@@ -1020,8 +1065,8 @@ export function useSheetGestures({
      }
      setIsDragging(false);
      setIsTraveling(false);
@@ -155,7 +158,7 @@ index 08acb82..2d7ede5 100644
  
    // Pointer path for the body at-top pull-down, for a mouse or a pen. A
    // finger's drag belongs to the non-passive touch listeners below, so its
-@@ -1163,7 +1207,7 @@ export function useSheetGestures({
+@@ -1163,7 +1208,7 @@ export function useSheetGestures({
        // or over content that cannot scroll. At the tallest detent, a list at
        // its end keeps its touch. Its pull reaches the sheet through the
        // content-end hand-off below, and a reversal hands it back.
@@ -164,7 +167,7 @@ index 08acb82..2d7ede5 100644
        const tracker = new VelocityTracker();
        tracker.add(0, touch.clientY, event.timeStamp);
        touchDragRef.current = {
-@@ -1232,7 +1276,7 @@ export function useSheetGestures({
+@@ -1232,7 +1277,7 @@ export function useSheetGestures({
        // pan iOS Safari has committed. A mostly sideways move is a horizontal
        // row's scroll, so the sheet does not cancel it.
        const opposesTop = armed.top && delta > 0 && chainAtTop(armed.scrollers);
