@@ -5,7 +5,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowLeft, Check, Share2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { readPhone } from "../quality";
 
 export const touch = readPhone(location.search) ?? matchMedia("(pointer: coarse)").matches;
@@ -31,8 +31,8 @@ function ShareButton({ title, query }: { title: string; query: string }) {
   return <IconButton size={size} label={label} tooltip={label} variant="ghost" icon={said === COPIED ? <Check size={18} /> : <Share2 size={18} />} onClick={share} />;
 }
 
-/** Panel title, optional subtitle, back, share (a link's query) and close buttons. */
-export const Header = ({ title, sub, onClose, back, share }: { title: string; sub?: string; onClose?: () => void; back?: () => void; share?: string }) => (
+/** Panel title, optional subtitle, back, share (a link's query), the panel's own action and close buttons. */
+export const Header = ({ title, sub, onClose, back, share, action }: { title: string; sub?: string; onClose?: () => void; back?: () => void; share?: string; action?: ReactNode }) => (
   <HStack gap={2} vAlign="start">
     {back && <IconButton size={size} label="Back" icon={<ArrowLeft size={18} />} variant="ghost" onClick={back} />}
     <StackItem size="fill">
@@ -42,6 +42,7 @@ export const Header = ({ title, sub, onClose, back, share }: { title: string; su
       </VStack>
     </StackItem>
     {share && <ShareButton title={title} query={share} />}
+    {action}
     {onClose && <IconButton size={size} label="Close" icon={<X size={18} />} variant="ghost" onClick={onClose} />}
   </HStack>
 );
