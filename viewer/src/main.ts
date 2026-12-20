@@ -58,7 +58,12 @@ import { applySettings } from "./ui/settings/apply";
 import { exteriorKind } from "./ui/settings/models";
 import { CLOCK_KEY, readClock } from "./life/clock";
 import { built, setClock } from "./life/hooks";
+// in this order, style.css first: later rules win over earlier ones
 import "./style.css";
+import "./campus/tags.css";
+import "./occupancy/occupancy.css";
+import "./map/places/shown.css";
+import "./ui/overlay.css";
 import "./explore/controls/explore.css";
 import "@astryxdesign/theme-neutral/fonts.css"; // Figtree for the loading screen too, before the overlay chunk
 import { boot } from "./boot";

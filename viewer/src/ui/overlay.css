@@ -1,0 +1,162 @@
+/* React overlay (ui/App.tsx): floats over the map and only takes the pointer where it draws */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.overlay > * {
+  pointer-events: auto;
+}
+.ui-left {
+  position: absolute;
+  top: var(--spacing-3);
+  left: var(--spacing-3);
+  width: 25rem;
+  max-height: calc(100dvh - 2 * var(--spacing-3));
+  pointer-events: none;
+}
+.ui-left > * {
+  pointer-events: auto;
+}
+.ui-search {
+  border-radius: var(--radius-container);
+}
+.ui-results {
+  max-height: min(50dvh, 22rem);
+}
+/* search suggestions: only while the search field (or a chip) has focus; they wrap, so every label stays whole */
+.ui-chips {
+  display: none;
+}
+.ui-search:has(input:focus, .ui-chips :focus) .ui-chips {
+  display: flex;
+}
+.ui-card {
+  overflow-y: auto;
+}
+/* a fact's icon sits on its first text line */
+.ui-fact-icon {
+  flex: none;
+  margin-top: var(--spacing-0-5);
+  color: var(--color-icon-secondary);
+}
+/* a Token that opens a Popover: only its label is the button, so stretch that over the chip, and to 44 px on touch */
+.ui-tap {
+  position: relative;
+  overflow: visible;
+}
+.ui-tap > button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+@media (pointer: coarse) {
+  .ui-tap > button::after {
+    inset: -0.75rem -0.25rem;
+  }
+  .ui-tap [role="slider"]::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem;
+  }
+}
+/* touch: 44 px rows in stacks, where a hit area grown past the control would take a neighbour's taps */
+@media (pointer: coarse) {
+  .ui-floors button,
+  .overlay .astryx-collapsible-trigger {
+    min-height: 2.75rem;
+  }
+  .ui-floors [role="group"] {
+    gap: 0;
+  }
+  /* over the field's edges, so the field keeps its height; less on the right, where Settings is. The cross stays where it was */
+  .overlay .astryx-input-clear-button {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.75rem -0.5rem -0.75rem -1rem;
+    padding: 0 0 0 0.5rem;
+  }
+}
+.ui-status {
+  align-self: start;
+}
+.ui-floors {
+  position: absolute;
+  right: var(--spacing-3);
+  top: 50%;
+  transform: translateY(-50%);
+  max-height: 50dvh;
+  display: flex;
+}
+/* map mode tiles: icons line up down each column */
+.ui-modes button {
+  justify-content: flex-start;
+}
+/* locate me: bottom right; on phones App sets bottom above the sheet */
+.ui-locate {
+  position: absolute;
+  right: var(--spacing-3);
+  bottom: var(--spacing-3);
+  max-width: calc(100vw - 2 * var(--spacing-3));
+  pointer-events: none;
+}
+.ui-locate > * {
+  pointer-events: auto;
+}
+.minimap {
+  position: absolute;
+  top: var(--spacing-3);
+  right: var(--spacing-3);
+  z-index: 1;
+  width: 180px;
+  height: 180px;
+  border-radius: var(--radius-container);
+  background: var(--color-background-card);
+  color: var(--color-text-primary); /* with the background and font, what minimap.ts draws in */
+  font-family: var(--font-family-body);
+  box-shadow: var(--shadow-med);
+  pointer-events: none;
+}
+.minimap[hidden] {
+  display: none;
+}
+/* phones: search spans the top, details go in the bottom sheet; minimap and floors sit under the search */
+@media (max-width: 640px) {
+  .ui-left {
+    top: var(--spacing-2);
+    left: var(--spacing-2);
+    right: var(--spacing-2);
+    width: auto;
+  }
+  /* top and max-height come from App: between the search and the sheet */
+  .ui-floors {
+    right: var(--spacing-2);
+    transform: none;
+  }
+  .ui-results {
+    max-height: 30dvh;
+  }
+  .ui-locate {
+    right: var(--spacing-2);
+    max-width: calc(100vw - 2 * var(--spacing-2));
+  }
+  /* in map view the minimap only repeats the map under it */
+  .minimap[data-view="map"] {
+    display: none;
+  }
+  .minimap {
+    top: calc(var(--spacing-2) + 4.5rem);
+    left: var(--spacing-2);
+    right: auto;
+    width: 120px;
+    height: 120px;
+  }
+}
+/* Graphics quality in Settings: segments start at their label's width and share the rest, so "Very low" is not cut while "Low" has room; slim sides fit five on a phone */
+.seg-fit > button { flex: 1 1 auto; padding-inline: 4px; }
+/* five route presets on a 360 px phone; shortcut: still cut at 320 px, rare; upgrade to a wrapping or scrolling row if one shows up */
+@media (max-width: 380px) {
+  .seg-fit > button { padding-inline: 2px; }
+  .seg-fit [data-astryx-segment-title] { font-size: 13px; }
+}

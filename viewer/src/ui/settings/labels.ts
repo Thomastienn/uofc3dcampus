@@ -1,5 +1,5 @@
 // Map tag categories the Settings switches show and hide, and their saved state (one localStorage key).
-// Pure (no DOM, but for remember) so it can be tested; apply.ts sets a `no-<kind>` class on the tag layer per hidden kind (style.css).
+// Pure (no DOM, but for remember) so it can be tested; apply.ts sets a `no-<kind>` class on the tag layer per hidden kind (campus/tags.css).
 
 export const LABEL_KINDS = {
   building: "Buildings", room: "Rooms", washroom: "Washrooms", water: "Water",

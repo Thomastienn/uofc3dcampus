@@ -15,7 +15,7 @@ interface Deps {
 }
 
 export function applySettings(st: Stage, { exteriors, surr, showExteriors, keep }: Deps) {
-  /** Show the tag categories that are on (style.css hides each `no-<kind>`) and remember them. */
+  /** Show the tag categories that are on (campus/tags.css hides each `no-<kind>`) and remember them. */
   function setLabels(l: Labels) {
     ui.set({ labels: l });
     for (const k of Object.keys(LABEL_KINDS) as LabelKind[]) st.labels.domElement.classList.toggle(`no-${k}`, !l[k]);

@@ -1,4 +1,4 @@
-/* Campus place and residence tags (places.ts): a marker disc per kind on the .tag.poi chip of style.css, which loads first.
+/* Campus place and residence tags (places.ts): a marker disc per kind on the .tag.poi chip of campus/tags.css, which loads first.
    Icons are lucide's utensils, coffee, shopping-bag, banknote, dumbbell, info, cup-soda, bed, drama, heart-pulse, trees, palette and trophy, as in search results. */
 .tag.food {
   --poi: var(--color-icon-orange);

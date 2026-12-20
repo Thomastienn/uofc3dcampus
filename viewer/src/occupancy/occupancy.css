@@ -1,0 +1,24 @@
+/* under the room number tag at the same spot, over other tags (CSS2DRenderer sets z-index by distance) and coloured, so it does not read as one more room number */
+.tag.occupancy {
+  translate: 0 1.75rem;
+  z-index: 9999 !important;
+  background: var(--color-background-gray);
+  font-variant-numeric: tabular-nums;
+}
+/* how busy a library area is (occupancy/areas.ts tone): pale on the map, the same hues mid-tone on the card's bars */
+.tag.occupancy[data-tone="success"] {
+  background: var(--color-background-green);
+}
+.tag.occupancy[data-tone="warning"] {
+  background: var(--color-background-yellow);
+}
+.tag.occupancy[data-tone="error"] {
+  background: var(--color-background-red);
+}
+/* data colours, calmer than the theme's status text colours, whose amber is a brown; the bar's word and number say the same.
+   3:1 or more on the card in both themes */
+.occupancy-bar {
+  --color-text-success: light-dark(oklch(0.58 0.1 150), oklch(0.74 0.09 150));
+  --color-text-warning: light-dark(oklch(0.64 0.12 70), oklch(0.78 0.11 78));
+  --color-text-error: light-dark(oklch(0.56 0.14 28), oklch(0.7 0.12 28));
+}
