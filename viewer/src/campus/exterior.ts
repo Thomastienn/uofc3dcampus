@@ -8,7 +8,7 @@ import dracoJs from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?ur
 import type { BuildingModel, ModelManifest } from "../../../schema/model";
 import { tierUrl } from "../quality";
 import type { Stage } from "../stage";
-import { reflectSky } from "../sky";
+import { reflectSky } from "../lighting/sky";
 import { patch, surface } from "../life/hooks";
 import { fragDecl, world } from "../life/glsl";
 import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../map/ground/satellite";

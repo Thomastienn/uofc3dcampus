@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
-import { fromCampusIso } from "../../campus/facts/hours/hours.ts";
+import type { AcademicDates } from "../../../campus/facts/hours/academic.ts";
+import { fromCampusIso } from "../../../campus/facts/hours/hours.ts";
 import { dayKind, fullness, kindsSay, laterOpen, lotName, lotOf, lotSources, lotSpot, publicKinds, hourSay, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
-import { lotRef } from "./poi.ts";
+import { lotRef } from "../poi.ts";
 
 const kind = (id: string, pub: LotKind["public"], rate: string | null = null): LotKind => ({ id, label: id, detail: id, public: pub, rate });
 const lot = (name: string, kinds: LotKind[], more: Partial<Lot> = {}): Lot => ({ name, label: null, x: 0, z: 0, kinds, stalls: null, attrs: null, osm: [], ...more });
@@ -56,7 +56,7 @@ test("the university's lots replace OSM's markers for them, not a lot of the sam
 });
 
 test("a lot's sources: each thing on its card once, a count from area is a guess, and what the pages or the map leave out is unknown", () => {
-  const p: Parking = JSON.parse(readFileSync(new URL("../../../../data/parking.json", import.meta.url), "utf8"));
+  const p: Parking = JSON.parse(readFileSync(new URL("../../../../../data/parking.json", import.meta.url), "utf8"));
   const of = (name: string, a: AcademicDates | null = dates) => lotSources(p.lots.find((l) => l.name === name)!, p, a);
   assert.ok(of("Lot 12").some((r) => r.source === "Registrar") && !of("Lot 12", null).some((r) => r.source === "Registrar"));
   for (const l of p.lots) {

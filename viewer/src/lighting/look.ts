@@ -1,9 +1,9 @@
 // Lit ground on the high level: map fills and the land take sun, sky light and shadows like the buildings, with a faint
 // world-space grain so lawns and paving are not flat colour (life/nature/grass.ts paints the lawns). Other levels draw them unlit, exactly as MeshBasicMaterial did.
 import * as THREE from "three";
-import { surface } from "./life/hooks";
-import { world } from "./life/glsl";
-import { satUniforms } from "./map/ground/satellite";
+import { surface } from "../life/hooks";
+import { world } from "../life/glsl";
+import { satUniforms } from "../map/ground/satellite";
 
 const lit: THREE.Material[] = [];
 let on = false;

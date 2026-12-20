@@ -6,7 +6,7 @@ import { loadGlb } from "../../campus/exterior";
 import { onYearCars } from "../../campus/years/past";
 import { dressed, onDriving, surface } from "../../life/hooks";
 import { gotLines, type MoverLines } from "../../life/movers/lines";
-import { reflectSky } from "../../sky";
+import { reflectSky } from "../../lighting/sky";
 import { addAll, mesh } from "../../mesh";
 import { tierUrl, type Level } from "../../quality";
 import type { Stage } from "../../stage";

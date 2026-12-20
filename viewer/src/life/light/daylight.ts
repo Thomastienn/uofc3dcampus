@@ -3,8 +3,8 @@
 import * as THREE from "three";
 import { buildingsIn } from "../../campus/load";
 import type { Stage } from "../../stage";
-import { groundTint } from "../../look";
-import { bakeSky } from "../../sky";
+import { groundTint } from "../../lighting/look";
+import { bakeSky } from "../../lighting/sky";
 import { ui } from "../../ui/store";
 import { bare, season, sunAt } from "../clock";
 import { lookDate, onClock } from "../hooks";

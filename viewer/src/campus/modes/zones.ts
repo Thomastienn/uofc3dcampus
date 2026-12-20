@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { onBuilt } from "../../life/hooks";
-import { loadParking, loadSeen, type Parking, type Seen } from "../../map/places/parking.ts";
+import { loadParking, loadSeen, type Parking, type Seen } from "../../map/places/parking/parking.ts";
 import { loadPlaces } from "../../map/places/places.ts";
 import { hoursOf, routeClock, ui } from "../../ui/store.ts";
 import { exteriorKind } from "../../ui/settings/models.ts";

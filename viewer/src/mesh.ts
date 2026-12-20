@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { buffers, type Part } from "./bin";
 import { wallQuads } from "./geometry";
-import { litGround } from "./look";
+import { litGround } from "./lighting/look";
 import { surface } from "./life/hooks";
 
 export const mats = {

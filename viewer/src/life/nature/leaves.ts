@@ -3,7 +3,7 @@
 // the windrows swept off the paths (swept.ts) and piles (models/_props/props_leaves.py) where those lie thick.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
-import { groundTint } from "../../look";
+import { groundTint } from "../../lighting/look";
 import { MAP_KINDS } from "../../map/ground/osmGround";
 import { bare, leafPiles, leavesLie } from "../clock";
 import { lastingSnow, lookDate, onBuilt, onClock, onDressed, patch, snowCover } from "../hooks";

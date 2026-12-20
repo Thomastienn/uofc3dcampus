@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { Parking, Seen } from "../../map/places/parking.ts";
+import type { Parking, Seen } from "../../map/places/parking/parking.ts";
 import { reach } from "../../route/reach/live.ts";
 import { bind, ui, type Actions } from "../../ui/store.ts";
 import type { Facts } from "../facts/facts.ts";

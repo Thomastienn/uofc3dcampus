@@ -1,7 +1,7 @@
 // The sun's shadow fit: one square over the whole campus, or (high quality) the ground in view once the camera rests,
 // which puts the same shadow map texels on a much smaller area so shadows are sharp up close.
 import * as THREE from "three";
-import { pixelRay } from "./camera/flat.ts";
+import { pixelRay } from "../camera/flat.ts";
 
 /** ms the camera must rest before the shadows are refit to the view, so a pan or zoom renders the shadow map once, not every frame. */
 const REST = 250;

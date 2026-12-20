@@ -4,7 +4,7 @@
 import type { Credit, PointKind } from "../map/places/amenities";
 import type { Facts } from "../campus/facts/facts";
 import type { MapMode } from "../campus/modes/mapModes.ts";
-import type { Parking } from "../map/places/parking";
+import type { Parking } from "../map/places/parking/parking";
 import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
 import type { NearKind } from "../search";
@@ -174,7 +174,7 @@ export interface UIState {
   academic: AcademicDates | null;
   /** What OpenStreetMap adds to the cards (campus/facts/osmFacts.ts); null until loaded, or when the file is missing. */
   osm: OsmFacts | null;
-  /** The university's car parks (map/places/parking.ts); null until loaded, or when the file is missing. */
+  /** The university's car parks (map/places/parking/parking.ts); null until loaded, or when the file is missing. */
   parking: Parking | null;
   /** The scene's clock (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season on very low. */
   mood: { night: boolean; season: Season | null };

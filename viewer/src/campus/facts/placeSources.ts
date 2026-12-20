@@ -1,5 +1,5 @@
 // The sources behind a place's or room's card, for Sources.tsx: what each was read for, when, and whether it states a fact,
-// we guessed from it, or it does not say. Only what the card shows gets a row. A listed car park has its own (map/places/parking.ts
+// we guessed from it, or it does not say. Only what the card shows gets a row. A listed car park has its own (map/places/parking/parking.ts
 // lotSources). Pure.
 import { itemsIn, roomAt, type Bookable } from "../../booking/bookable.ts";
 import type { Credit } from "../../map/places/amenities.ts";

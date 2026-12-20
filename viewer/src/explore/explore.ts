@@ -6,7 +6,7 @@ import type { ModeHandler } from "../camera/camera";
 import type { Clock } from "../life/clock";
 import { ui, type Hit } from "../ui/store";
 import { setClock } from "../life/hooks";
-import { closeGround } from "../look";
+import { closeGround } from "../lighting/look";
 import { roomLight } from "../interior/propMeshes";
 import { SHELL_H } from "../campus/building";
 import { carve } from "./indoor/carve";

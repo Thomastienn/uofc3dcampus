@@ -10,7 +10,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, GraduationCap, LampDesk, Layers, Map, Mountain, Square, Utensils, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { sceneDate } from "../../life/clock";
-import { hourSay } from "../../map/places/parking";
+import { hourSay } from "../../map/places/parking/parking";
 import { size } from "../../ui/Header";
 import { actions, type UIState } from "../../ui/store";
 import { leaveSay } from "../facts/hours/closed";

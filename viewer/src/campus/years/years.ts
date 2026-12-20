@@ -4,7 +4,7 @@ import { yearBuilt } from "../modes/mapModes.ts";
 import { unnamedSite } from "../sites.ts";
 import { exteriorKind } from "../../ui/settings/models.ts";
 import type { Facts } from "../facts/facts.ts";
-import type { Parking, Photo, Seen } from "../../map/places/parking.ts";
+import type { Parking, Photo, Seen } from "../../map/places/parking/parking.ts";
 
 /** The slider's first year: Science A and Administration, the oldest dates the source gives. */
 export const FIRST_YEAR = 1960;

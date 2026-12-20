@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { placesBy, seatsBy } from "./counts.ts";
 import { facultiesOf } from "./faculty.ts";
-import { hourSay } from "../../map/places/parking.ts";
+import { hourSay } from "../../map/places/parking/parking.ts";
 import { colorOf, DATUM_M, legend, lotColor, MAP_MODES, yearBuilt, type Facts, type MapMode } from "./mapModes.ts";
 
 const data = (f: string) => JSON.parse(readFileSync(new URL(`../../../../data/${f}`, import.meta.url), "utf8"));

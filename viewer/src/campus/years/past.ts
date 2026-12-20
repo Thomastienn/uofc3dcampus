@@ -1,6 +1,6 @@
 // The past year on the map (UIState.year): which buildings it hides, its counted cars, and when it ends. Search, floors and routes are
 // always today's, so a route, the reach map, Explore 3D or a building not there yet returns the map to today.
-import { loadParking, loadYear } from "../../map/places/parking.ts";
+import { loadParking, loadYear } from "../../map/places/parking/parking.ts";
 import { reach } from "../../route/reach/live.ts";
 import { actions, buildingOf, ui, type UIState } from "../../ui/store.ts";
 import { carSpots, dated, photoOf, stood } from "./years.ts";

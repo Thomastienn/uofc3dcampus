@@ -95,7 +95,7 @@ export interface OsmGround {
 export interface Marks {
   stops: { x: number; z: number; turn: number; name: string; ref: string | null; routes: string | null; shelter: boolean; bench: boolean }[];
   stations: { x: number; z: number; name: string }[];
-  /** sub: what the lot is, on the university's own lots put in at run time (map/places/parking.ts). */
+  /** sub: what the lot is, on the university's own lots put in at run time (map/places/parking/parking.ts). */
   lots: { x: number; z: number; name: string; sub?: string }[];
   trains: { x: number; z: number; turn: number }[];
 }

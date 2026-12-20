@@ -1,13 +1,13 @@
 // The university's car parks (data/parking.json, scripts/fetch_parking.py): who may park in each, what it costs and how
 // many stalls it has, as the university's pages and OSM give them. On the map and in search they take the place of OSM's
 // own markers for the same lots. Pure but for loadParking, so it can be tested.
-import { academicDay, type AcademicDates } from "../../campus/facts/hours/academic.ts";
-import { campusClock, campusIso } from "../../campus/facts/hours/hours.ts";
-import { row } from "../../campus/facts/placeSources.ts";
-import { readOn, type FactSource } from "../../campus/facts/sources.ts";
-import type { Marks } from "../ground/osmGround.ts";
-import { addCredits, ui, type PoiRef } from "../../ui/store.ts";
-import type { Credit } from "./amenities.ts";
+import { academicDay, type AcademicDates } from "../../../campus/facts/hours/academic.ts";
+import { campusClock, campusIso } from "../../../campus/facts/hours/hours.ts";
+import { row } from "../../../campus/facts/placeSources.ts";
+import { readOn, type FactSource } from "../../../campus/facts/sources.ts";
+import type { Marks } from "../../ground/osmGround.ts";
+import { addCredits, ui, type PoiRef } from "../../../ui/store.ts";
+import type { Credit } from "../amenities.ts";
 
 /** One way a lot is used. public: a driver with no permit may park there "always", "later" (weekdays from
  *  Parking.publicAfter, weekends and holidays) or "no" (permit only). rate: as the Parking Rates page prices it; null: not listed there. */

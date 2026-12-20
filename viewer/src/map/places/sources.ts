@@ -9,7 +9,7 @@ import { addCredits, type PoiRef } from "../../ui/store.ts";
 import type { Marks } from "../ground/osmGround.ts";
 import type { Amenities } from "./amenities.ts";
 import { loopRef, type Loops } from "./loops.ts";
-import { loadParking, withLots } from "./parking.ts";
+import { loadParking, withLots } from "./parking/parking.ts";
 import { loadPlaces, placeRef, tagged } from "./places.ts";
 import { searchable } from "./poi.ts";
 

@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { loadGlb } from "../../campus/exterior";
 import { NO_AO } from "../../post";
-import { reflectSky } from "../../sky";
+import { reflectSky } from "../../lighting/sky";
 import { surface } from "../hooks";
 import type { Stage } from "../../stage";
 import type { ModelKind } from "../../ui/settings/models";
