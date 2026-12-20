@@ -19,19 +19,17 @@ import { Sources } from "../campus/facts/Sources";
 import { isOld, LIMIT, readOn } from "../campus/facts/sources";
 import { sceneDate } from "../life/clock";
 import { Header, size } from "../ui/Header";
-import { byDay, byMonth, coming, dateRows, dayText, KINDS, leftText, type DateRow, type Kind } from "./list";
+import { byDay, byMonth, coming, dateRows, dayText, KINDS, nearText, type DateRow, type Kind } from "./list";
 
 /** Months shown before "Show later dates". */
 const MONTHS = 2;
-/** How near a day is said from this many days before it. */
-const NEAR = 14;
 
 function FollowCalendar({ kind }: { kind: Kind | null }) {
   const feed = `webcal://${location.host}/api/dates.ics${kind ? `?kind=${kind}` : ""}`;
   const label = `Add ${KINDS.find((k) => k.id === kind)?.label.toLowerCase() ?? "dates"} to your calendar`;
   return (
     <Popover label={label} alignment="end" width={248} content={
-      <List edge="flush">
+      <List edge="flush" header={<Text type="supporting">Updates when the university changes a date.</Text>}>
         <ListItem label="Apple or Outlook" href={feed} />
         <ListItem label="Google Calendar" description="On a computer only" href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(feed)}`} target="_blank" rel="noopener noreferrer" />
       </List>
@@ -43,7 +41,7 @@ function FollowCalendar({ kind }: { kind: Kind | null }) {
 
 /** A day's dates, its date once at their left. */
 function Day({ day, rows, today }: { day: string | null; rows: DateRow[]; today: string }) {
-  const near = day && day !== "now" && Date.parse(day) - Date.parse(today) <= NEAR * 864e5 ? leftText({ ...rows[0], to: undefined }, today) : "";
+  const near = day && day !== "now" && nearText(day, today);
   return (
     <ListItem align="start"
       startContent={day && (
@@ -91,8 +89,9 @@ export function DatesPanel({ kind, onKind, onClose }: { kind: Kind | null; onKin
       ))}
       {shown.length < months.length && <Button size={size} label="Show later dates" onClick={() => setAll(true)} />}
       <VStack gap={1}>
+        {shown.length === months.length && <Text type="supporting">{`Posted up to ${readOn(dates.covers[1]).replace("read ", "")} so far.`}</Text>}
         <Text type="supporting">Law, medicine and veterinary medicine <Link href="https://calendar.ucalgary.ca/acadsched" isExternalLink>may differ</Link>.</Text>
-        <Sources list={[{ what: "All dates", kind: "fact", source: dates.credits[0].source, url: dates.source, date: readOn(dates.fetched), note: `Goes up to ${readOn(dates.covers[1]).replace("read ", "")}` }]} />
+        <Sources list={[{ what: "All dates", kind: "fact", source: dates.credits[0].source, url: dates.source, date: readOn(dates.fetched) }]} />
       </VStack>
     </VStack>
   );

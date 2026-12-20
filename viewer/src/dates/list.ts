@@ -20,13 +20,15 @@ export const isKind = (k: string | null): k is Kind => KINDS.some((x) => x.id ==
 /** One date. from null: the page has no day for it yet, or only `printed` words ("Early May, 2027"). also: words search finds it by. */
 export interface DateRow { from: string | null; to?: string; printed?: string; text: string; term?: string; kind: Kind; also?: string }
 
+/** "Winter" of "Winter 2027". */
+const season = (term: string) => term.split(" ")[0];
 /** Every date of the file, soonest first, those with no day last. */
 export function dateRows(a: AcademicDates): DateRow[] {
   const rows: DateRow[] = [
     ...a.terms.flatMap(({ name: term, classes: [first, last], exams }): DateRow[] => [
-      { from: first, text: "First day of classes", term, kind: "classes", also: "start starts begin begins" },
-      ...(last ? [{ from: last, text: "Last day of classes", term, kind: "classes", also: "end ends finish" } as const] : []),
-      { from: exams[0], to: exams[1], text: "Final exams", term, kind: "classes", also: "finals" },
+      { from: first, text: `First day of ${season(term)} classes`, term, kind: "classes", also: "start starts begin begins" },
+      ...(last ? [{ from: last, text: `Last day of ${season(term)} classes`, term, kind: "classes", also: "end ends finish" } as const] : []),
+      { from: exams[0], to: exams[1], text: `${season(term)} final exams`, term, kind: "classes", also: "finals" },
     ]),
     ...a.closures.map((d): DateRow => ({ from: d.from, to: d.to, text: `${d.name}, university closed`, kind: "off", also: `closure holiday holidays${/^holiday observance/i.test(d.name) ? " christmas winter break" : ""}` })),
     ...a.breaks.map((d): DateRow => ({ from: d.from, to: d.to, text: "Term break, no classes", kind: "off", also: "reading week" })),
@@ -66,11 +68,15 @@ export function whenText(r: DateRow): string {
   return !r.from ? r.printed ?? "Not posted yet" : r.to ? `${dayText(r.from)} to ${dayText(r.to)}` : dayText(r.from);
 }
 /** "Today", "Tomorrow", "In 12 days", "On now"; "" with no day. */
-export function leftText(r: DateRow, today: string): string {
+export function leftText(r: Pick<DateRow, "from" | "to">, today: string): string {
   if (!r.from) return "";
   if (r.from <= today) return r.to && r.to !== today ? "On now" : r.from === today ? "Today" : "Last day";
   return r.from === addDays(today, 1) ? "Tomorrow" : `In ${Math.round((Date.parse(r.from) - Date.parse(today)) / 864e5)} days`;
 }
+/** How near a day is said from this many days before it. */
+const NEAR = 14;
+/** leftText of a day in the next two weeks, else "". */
+export const nearText = (day: string, today: string) => (day <= addDays(today, NEAR) ? leftText({ from: day }, today) : "");
 
 /** Words that ask for dates as such, those that ask for the ones to act by, and words of a question that say nothing about which. */
 const ASK = new Set(["date", "dates", "deadline", "deadlines", "when"]), ACT = new Set(["deadline", "deadlines"]);

@@ -40,11 +40,11 @@ test("the calendar file reads back as the same all-day dates", async () => {
   const events = readIcs(text, "x"), day = (ms: number) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
   assert.ok(events.every((e) => e.allDay));
   assert.deepEqual(events.map((e) => [day(e.start), day(e.end), e.title]), [
-    ["2030-09-03", "2030-09-04", "First day of classes (Fall 2030)"],
+    ["2030-09-03", "2030-09-04", "First day of Fall classes (Fall 2030)"],
     ["2030-09-12", "2030-09-13", "All waitlists cleared. First-come, first-served; no waiting, and a very long line of words to fold — twice, if it must (Fall 2030)"],
     ["2030-10-14", "2030-10-15", "Thanksgiving Day, university closed"],
     ["2030-11-10", "2030-11-17", "Term break, no classes"],
-    ["2030-12-09", "2030-12-20", "Final exams (Fall 2030)"]]);
+    ["2030-12-09", "2030-12-20", "Fall final exams (Fall 2030)"]]);
   assert.ok(text.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75));
   const off = await (await serveDates(at("/api/dates.ics?kind=off"), s)).text();
   assert.equal(readIcs(off, "x").length, 2);
