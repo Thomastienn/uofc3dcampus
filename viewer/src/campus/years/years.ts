@@ -2,7 +2,7 @@
 // counted on. Pure. A building with no date in the source is undated: never guessed, always drawn and marked.
 import { yearBuilt } from "../modes/mapModes.ts";
 import { unnamedSite } from "../sites.ts";
-import { exteriorKind } from "../../ui/models.ts";
+import { exteriorKind } from "../../ui/settings/models.ts";
 import type { Facts } from "../facts/facts.ts";
 import type { Parking, Photo, Seen } from "../../map/places/parking.ts";
 

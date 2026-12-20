@@ -5,7 +5,7 @@ import { NO_AO } from "../../post";
 import { reflectSky } from "../../sky";
 import { surface } from "../hooks";
 import type { Stage } from "../../stage";
-import type { ModelKind } from "../../ui/models";
+import type { ModelKind } from "../../ui/settings/models";
 
 /** A group in kind's part (stage.ts), shown only from st.animate while that part shows, and hidden on every level change until the
  *  next frame. Where the scene holds still (dt 0) it stands frozen. step(t, dt) moves it each frame it

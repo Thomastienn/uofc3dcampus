@@ -10,9 +10,9 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { LocateFixed, MapPin } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { SpotItem, spotKey, spotSub } from "../map/places/SpotItem";
-import { Header, size, touch } from "./Header";
-import { norm, nothingMatches } from "./results";
-import { actions, isSpot, spotName, ui, type Building, type Spot } from "./store";
+import { Header, size, touch } from "../ui/Header";
+import { norm, nothingMatches } from "../ui/results";
+import { actions, isSpot, spotName, ui, type Building, type Spot } from "../ui/store";
 
 /** Picks the start of a route to `to`; with `stop`, one more stop of the route there (no "near you": a stop is not where you are). */
 export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Building; onBack: () => void; onStart: (from: Spot) => void; stop?: boolean }) {

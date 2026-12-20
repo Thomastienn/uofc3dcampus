@@ -61,7 +61,7 @@ interface PlaybackHooks {
   showFloor(floorId: string): void;
   /** renew: the shadow map even when no exterior changed (a crossing's call passes false). */
   showExteriors(renew?: boolean): void;
-  /** Draw a floor's plan ahead of showing it (campus/plans.ts); null drops it. */
+  /** Draw a floor's plan ahead of showing it (campus/plan/plans.ts); null drops it. */
   prepareFloor(f: BuiltFloor | null): void;
 }
 

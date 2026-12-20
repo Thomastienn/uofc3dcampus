@@ -38,7 +38,7 @@ export interface InteriorFile { area: string; places: AuthoredPlace[] }
 /** Footprint of a model in its own frame: x and z bounds, m. */
 export type Bounds = { min: number[]; max: number[] };
 
-/** Lowest top (m) an item may have: campus/plans.ts lays the selected floor's plan, opaque room fills, at y 0.12. */
+/** Lowest top (m) an item may have: campus/plan/plans.ts lays the selected floor's plan, opaque room fills, at y 0.12. */
 export const MIN_TOP = 0.14;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const rad = (deg = 0) => (deg * Math.PI) / 180;

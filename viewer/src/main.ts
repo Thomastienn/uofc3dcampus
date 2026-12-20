@@ -5,15 +5,14 @@ import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
 import { underTap } from "./campus/underTap";
 import { loadAcademic, loadDining } from "./campus/facts/facts";
-import { floorPlans } from "./campus/plans";
+import { floorPlans } from "./campus/plan/plans";
 import { buildingsIn, campusFiles, loadBuildings } from "./campus/load";
-import { batchWarmer } from "./campus/floorBatch";
+import { batchWarmer } from "./campus/plan/floorBatch";
 import { MAIN, siteOf } from "./campus/sites";
 import { campusFraming } from "./camera/framing";
 import { exploreView } from "./explore/explore";
 import { loadMap } from "./map/ground/dressing";
 import { satelliteGround } from "./map/ground/satellite";
-import { readTraffic, TRAFFIC_KEY, type Traffic } from "./life/movers/cars/rush";
 import { surroundings } from "./map/ground/surroundings";
 import { campusBox, located } from "./map/location/gps";
 import { levelOf } from "./map/location/floorTrack";
@@ -55,10 +54,9 @@ import { playback } from "./route/walkthrough/playback";
 import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
 import { addCredits, bind, ui, type Layer, type PoiRef, type Spot } from "./ui/store";
-import { LABEL_KINDS, LABELS_KEY, readLabels, remember, type LabelKind, type Labels } from "./ui/labels";
-import { exteriorKind, MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./ui/models";
+import { applySettings } from "./ui/settings/apply";
+import { exteriorKind } from "./ui/settings/models";
 import { CLOCK_KEY, readClock } from "./life/clock";
-import { BARE } from "./quality";
 import { built, setClock } from "./life/hooks";
 import "./style.css";
 import "./explore/controls/explore.css";
@@ -117,7 +115,7 @@ const tags = campusTags(st, campus, (e) => under(e));
 occupancyLabels(st, campus);
 const osmMap = osmLayer(st, (at, size) => look(at, size, 1200));
 const loop = loopLine(st, (at, size) => look(at, size, 1200));
-/** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
+/** The shown floor's plan overlay and the raster-only floors (campus/plan/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
 const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().scenery, showExteriors);
@@ -157,37 +155,8 @@ function setLayer(l: Layer, on: boolean) {
   else if (l === "graph") setVisible("nav", on);
 }
 
-
-/** Show the tag categories that are on (style.css hides each `no-<kind>`) and remember them. */
-function setLabels(l: Labels) {
-  ui.set({ labels: l });
-  for (const k of Object.keys(LABEL_KINDS) as LabelKind[]) labels.domElement.classList.toggle(`no-${k}`, !l[k]);
-  if (link.keep) remember(LABELS_KEY, JSON.stringify(l));
-}
-setLabels(readLabels(() => localStorage.getItem(LABELS_KEY)));
-
-/** Show the model kinds that are on (stage.ts parts; exteriors by code in showExteriors) and remember them. Scenery off hides
- *  the BARE kinds whatever the switches say; they come back as set on leaving it. */
-function setModels(m: Models) {
-  ui.set({ models: m });
-  const bare = !st.graphics().scenery;
-  const still = ui.get().traffic === "off" || ui.get().year !== null; // hides the moving cars, buses and plow (traffic.ts parks none either): a past year shows counted cars only
-  for (const k of Object.keys(MODEL_KINDS) as ModelKind[]) st.part(k).visible = m[k] && !(bare && BARE.includes(k)) && !(still && k === "traffic");
-  surr.setEnabled(m.surroundings);
-  if (link.keep) remember(MODELS_KEY, JSON.stringify(m));
-  showExteriors(); // redraws and renews the shadow map
-}
-setModels(readModels(() => localStorage.getItem(MODELS_KEY)));
-// scenery off (very low): its kinds hidden and the exteriors untextured, whatever the switches; back as set on leaving it
-st.onLevel(() => (setModels(ui.get().models), exteriors.textures(layer("textures") && st.graphics().scenery)));
-
-/** The Traffic setting (life/movers/cars/traffic.ts reads it): remembered. */
-function setTraffic(t: Traffic) {
-  ui.set({ traffic: t });
-  setModels(ui.get().models);
-  remember(TRAFFIC_KEY, t);
-}
-setTraffic(readTraffic(localStorage.getItem(TRAFFIC_KEY)));
+/** The Labels, Models and Traffic settings, set as saved (ui/settings/apply.ts). */
+const { setLabels, setModels, setTraffic } = applySettings(st, { exteriors, surr, showExteriors, keep: link.keep });
 
 function setExplode(v: number) {
   campus.setExplode(v);

@@ -19,8 +19,8 @@ import { FIRST_YEAR, readYear } from "../campus/years/years.ts";
 import { isHall } from "../explore/places.ts";
 import { layerStep } from "../ui/back.ts";
 import { actions, isSpot, spotName, ui, type Actions, type Hit, type Layer, type Spot } from "../ui/store.ts";
-import { LABEL_KINDS, type Labels } from "../ui/labels.ts";
-import { MODEL_KINDS, type Models } from "../ui/models.ts";
+import { LABEL_KINDS, type Labels } from "../ui/settings/labels.ts";
+import { MODEL_KINDS, type Models } from "../ui/settings/models.ts";
 
 export interface CamView { x: number; z: number; dist: number; pitch: number; bearing: number }
 /** The pitch of a look() (camera/topDown.ts offset): up 0.9, back 0.7. */
@@ -155,7 +155,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     if (unknown.length) console.warn(`?off: unknown ${unknown.join(", ")}; valid: ${valid.join(", ")}`);
     for (const l of off.layers) actions.setLayer(l as Layer, false);
     const no = (ks: string[]) => Object.fromEntries(ks.map((k) => [k, false]));
-    // main.ts does not save these while ?off is in the URL
+    // ui/settings/apply.ts does not save these while ?off is in the URL
     if (off.labels.length) actions.setLabels({ ...s.labels, ...no(off.labels) } as Labels);
     if (off.models.length) actions.setModels({ ...s.models, ...no(off.models) } as Models);
   }

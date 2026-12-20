@@ -5,7 +5,7 @@
 // camera moves once loading is done. It never steps up: each step loads models, in the background (only a picked setting shows
 // the switching screen). Changing any one setting makes it Custom, unless the result matches a preset. Ultra is High with the map drawn as a photo city (ultra/city.ts);
 // picked by hand only, never by Auto.
-import type { ModelKind } from "./ui/models.ts";
+import type { ModelKind } from "./ui/settings/models.ts";
 
 export type Quality = "auto" | "custom" | "ultra" | Level;
 export type Level = "high" | "medium" | "low" | "verylow";

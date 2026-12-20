@@ -14,7 +14,7 @@ import { AMBIENT_MS, AUTO_KEY, autoPilot, frameSampler, GRAPHICS_KEY, graphicsOf
 import { sunShadows } from "./shadows";
 import { bakeSky, cloudySky } from "./sky";
 import { fakeProgress } from "./ui/fakeProgress";
-import type { ModelKind } from "./ui/models";
+import type { ModelKind } from "./ui/settings/models";
 import { ui } from "./ui/store";
 import { flatten } from "./camera/flat";
 import { photoCity, type World } from "./ultra/city";
@@ -164,7 +164,7 @@ export function stage(app: HTMLElement) {
   land.renderOrder = farLand ? 10 : -1;
   land.layers.set(NO_AO); // outer horizon skirt beyond AO clip box: skip in AO depth pass
   ground.add(land);
-  /** A group per model kind the Settings switches hide (ui/models.ts): on the ground, hidden with it, but for indoor furniture. */
+  /** A group per model kind the Settings switches hide (ui/settings/models.ts): on the ground, hidden with it, but for indoor furniture. */
   const parts = new Map<ModelKind, THREE.Group>();
   const part = (k: ModelKind) => parts.get(k) ?? (parts.set(k, new THREE.Group()), (k === "indoor" ? scene : ground).add(parts.get(k)!), parts.get(k)!);
   /** How a building's exterior shows now (campus/exterior.ts), for Ultra's copy of it. */

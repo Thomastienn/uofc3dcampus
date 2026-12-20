@@ -22,9 +22,9 @@ import type { UnitState } from "../libraryhours/state.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
 import type { Explorer } from "../explore/explore";
-import { allLabels, type Labels } from "./labels.ts";
+import { allLabels, type Labels } from "./settings/labels.ts";
 import { PRESETS } from "../quality.ts";
-import { allModels, type Models } from "./models.ts";
+import { allModels, type Models } from "./settings/models.ts";
 
 /** osm: all of OpenStreetMap on campus (osm/). */
 export type Layer = "ground" | "walls" | "shells" | "textures" | "graph" | "osm";

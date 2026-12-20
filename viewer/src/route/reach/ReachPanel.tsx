@@ -8,12 +8,12 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Square } from "lucide-react";
 import { Header } from "../../ui/Header";
-import { RouteOptions } from "../../ui/RoutePanel";
+import { RouteOptions } from "../RoutePanel";
 import { spotName, type Spot, type UIState } from "../../ui/store";
 import { BANDS, reach, REACH_MAX, type ReachState } from "./live";
 import { upTo } from "./search";
 
-/** The lines' colours by minutes of walking; also in the Map key (ui/Settings.tsx). */
+/** The lines' colours by minutes of walking; also in the Map key (ui/settings/Settings.tsx). */
 export const ReachKey = () => (
   <HStack gap={3} wrap="wrap">
     {BANDS.map(({ to, color }, i) => (

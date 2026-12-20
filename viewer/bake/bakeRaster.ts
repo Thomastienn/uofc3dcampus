@@ -9,7 +9,7 @@ import { gunzipSync } from "node:zlib";
 import { createServer } from "vite";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
-const SIZES = [512, 1024]; // campus/plans.ts RASTER_PX: phone, desktop
+const SIZES = [512, 1024]; // campus/plan/plans.ts RASTER_PX: phone, desktop
 
 const floors = readdirSync(DATA + "bin").flatMap((f) => {
   const buf = gunzipSync(readFileSync(DATA + "bin/" + f));
@@ -47,7 +47,7 @@ try {
   for (const { id, region } of floors) {
     // CPU canvas (willReadFrequently): GPU canvas readback leaked the page white into HNSC F1/F4
     const r = await evaluate(`(async () => {
-      const { drawFloor, clearOutside } = await import("/src/campus/drawFloor.ts");
+      const { drawFloor, clearOutside } = await import("/src/campus/plan/drawFloor.ts");
       const floor = await (await fetch("/floors/${id}.json")).json();
       const out = [];
       for (const px of ${JSON.stringify(SIZES)}) {
