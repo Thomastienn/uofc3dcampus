@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { Readable } from "node:stream";
 import { defineConfig, type Connect, type Plugin } from "vite";
 import { handle } from "./src/booking/worker.ts";
+import { DATES, serveDates } from "./src/dates/feed.ts";
 import { FEEDS, refresh, serveEvents } from "./src/events/feeds.ts";
 
 // /api/events: the Worker's timer fills its store; here the feeds are read when someone asks, at most once an hour
@@ -23,8 +24,8 @@ const api: Connect.NextHandleFunction = async (req, res, next) => {
   const origin = `${"encrypted" in req.socket ? "https" : "http"}://${req.headers.host}`;
   const body = req.method === "GET" || req.method === "HEAD" ? undefined : (Readable.toWeb(req) as ReadableStream);
   const path = req.url.split("?")[0];
-  // no timer here, so no readings are kept: an empty history, as on the first day
-  const out = path === "/api/events" ? await events() : path === "/api/occupancy/history" ? Response.json({}) : await handle(new Request(origin + req.url, { method: req.method, headers: req.headers as Record<string, string>, body, duplex: "half" } as RequestInit));
+  // no timer here: an empty history, as on the first day, and the academic dates built in
+  const out = DATES.test(path) ? await serveDates(new URL(origin + req.url), undefined) : path === "/api/events" ? await events() : path === "/api/occupancy/history" ? Response.json({}) : await handle(new Request(origin + req.url, { method: req.method, headers: req.headers as Record<string, string>, body, duplex: "half" } as RequestInit));
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
 };
