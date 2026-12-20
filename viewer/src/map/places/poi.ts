@@ -24,17 +24,20 @@ export const stopRef = (s: Marks["stops"][number]): PoiRef => ({ kind: "stop", n
 export const stationRef = (s: Marks["stations"][number]): PoiRef => ({ kind: "station", name: s.name, sub: "Train station", x: s.x, z: s.z });
 export const lotRef = (l: Marks["lots"][number]): PoiRef => ({ kind: "lot", name: l.name, sub: l.sub ?? "Parking", x: l.x, z: l.z });
 
+/** A place, with the code of the exterior model it was made from (a residence, art, a sports facility): a tap on that model opens it (campus/tags.ts). */
+export type ModelPlace = PoiRef & { model?: string };
+
 /** Searchable places within REACH, one per kind, name and description (OSM maps some twice). */
-export function searchable(marks: Marks, models: BuildingModel[]): PoiRef[] {
-  const all: PoiRef[] = [
+export function searchable(marks: Marks, models: BuildingModel[]): ModelPlace[] {
+  const all: ModelPlace[] = [
     ...marks.stops.map(stopRef),
     ...marks.stations.map(stationRef),
     ...marks.lots.map(lotRef),
-    ...models.flatMap((m): PoiRef[] => {
+    ...models.flatMap((m): ModelPlace[] => {
       const kind = RESIDENCES.includes(m.code) ? "residence" : MODEL_KINDS[m.code.split("_")[0]];
       if (!kind || !m.name) return [];
       const [x, , z] = modelPosition(m);
-      return [{ kind, name: m.name, sub: MODEL_SUBS[kind]!, x, z }];
+      return [{ kind, name: m.name, sub: MODEL_SUBS[kind]!, x, z, model: m.code }];
     }),
   ];
   const seen = new Set<string>();
