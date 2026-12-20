@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
-import { byMonth, coming, dateRows, findDates, leftText, whenText } from "./list.ts";
+import { byDay, byMonth, coming, dateRows, findDates, leftText, nearText, whenText } from "./list.ts";
 
 const A: AcademicDates = {
   formatVersion: 1, source: "https://x.test/dates", fetched: "2026-12-18", credits: [], covers: ["2026-09-01", "2027-04-27"],
@@ -31,7 +31,7 @@ test("each date has the kind its words say, and one no kind claims is still list
   assert.equal(kindOf("Alberta"), "awards");
   assert.equal(kindOf("Deadline to apply"), "graduation");
   assert.equal(kindOf("Family Day"), "off");
-  assert.equal(kindOf("Final exams"), "classes");
+  assert.equal(kindOf("Winter final exams"), "classes");
   assert.equal(kindOf("Campus photo day"), "other");
   const unset = dateRows({ ...A, other: [{ from: null, text: "Labour Day (university closure)", term: "Fall 2027" }, { from: null, text: "First day of Fall classes", term: "Fall 2027" }] }).filter((r) => !r.from);
   assert.deepEqual(unset.map((r) => r.kind), ["off", "classes"]);
@@ -39,27 +39,35 @@ test("each date has the kind its words say, and one no kind claims is still list
 
 test("only what is not over, by month, with the dates that have no day last", () => {
   const months = byMonth(coming(ROWS, "2026-12-28"), "2026-12-28");
-  assert.deepEqual(months.map(([m]) => m), ["December 2026", "January 2027", "February 2027", "March 2027", "April 2027", "No day yet"]);
+  assert.deepEqual(months.map(([m]) => m), ["December 2026", "January 2027", "February 2027", "March 2027", "April 2027", "No day posted yet"]);
   assert.deepEqual(months[0][1].map((r) => r.text), ["Holiday observance, university closed"]);
   assert.deepEqual(byMonth(coming(ROWS, "2027-02-16"), "2027-02-16")[0], ["February 2027", [ROWS.find((r) => r.text.startsWith("Term break"))]]);
+});
+
+test("a day's dates share one date, and one already on is under now", () => {
+  const days = (today: string) => byDay(coming(ROWS, today), today).map(([day, rows]) => [day, rows.length]);
+  assert.deepEqual(days("2027-01-22").slice(0, 2), [["2027-01-29", 2], ["2027-02-01", 1]]);
+  assert.deepEqual(days("2027-02-15").slice(0, 3), [["now", 1], ["2027-02-15", 1], ["2027-03-31", 1]]);
+  assert.deepEqual(days("2027-02-15").at(-1), [null, 2]);
 });
 
 test("when a date is, in words", () => {
   const row = (text: string) => ROWS.find((r) => r.text.startsWith(text))!;
   assert.equal(whenText(row("Tuition")), "Fri, Jan 29");
-  assert.equal(whenText(row("Final exams")), "Fri, Apr 16 to Tue, Apr 27");
+  assert.equal(whenText(row("Winter final exams")), "Fri, Apr 16 to Tue, Apr 27");
   assert.equal(whenText(row("Open Studies")), "Not posted yet");
   assert.equal(whenText(row("Transfer")), "Early May, 2027");
   assert.equal(leftText(row("Tuition"), TODAY), "In 41 days");
   assert.equal(leftText(row("Tuition"), "2027-01-28"), "Tomorrow");
   assert.equal(leftText(row("Tuition"), "2027-01-29"), "Today");
-  assert.equal(leftText(row("Final exams"), "2027-04-20"), "On now");
-  assert.equal(leftText(row("Final exams"), "2027-04-27"), "Last day");
+  assert.equal(leftText(row("Winter final exams"), "2027-04-20"), "On now");
+  assert.equal(leftText(row("Winter final exams"), "2027-04-27"), "Last day");
   assert.equal(leftText(row("Open Studies"), TODAY), "");
+  assert.deepEqual(["2026-12-19", "2027-01-02", "2027-01-03"].map((d) => nearText(d, TODAY)), ["Today", "In 14 days", ""]);
 });
 
 test("search finds a date by the words people use", () => {
-  assert.deepEqual(found("when does school start"), ["First day of classes"]);
+  assert.deepEqual(found("when does school start"), ["First day of Winter classes"]);
   assert.deepEqual(found("reading week"), ["Term break, no classes"]);
   assert.equal(found("pay fees")[0], "Tuition and fee payment deadline");
   assert.equal(found("christmas")[0], "Holiday observance, university closed");
