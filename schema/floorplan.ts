@@ -251,7 +251,7 @@ export interface NavNode {
 /** OpenStreetMap tags as given; a tag that is not there is unknown. */
 export type OsmTags = Record<string, string>;
 
-// ---------- interior props (derived by viewer/src/interior/props.ts, baked into data/floors/<floorId>.json) ----------
+// ---------- interior props (derived by viewer/src/interior/planProps/props.ts, baked into data/floors/<floorId>.json) ----------
 
 /**
  * World metres like NavNode points. Box props stand at (x, floor + y, z), turned by `rot` about the up

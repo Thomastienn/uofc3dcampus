@@ -13,7 +13,7 @@ import type { BuildingFile, NavGraph, Point } from "../schema/floorplan";
 import { interiorInfos } from "../viewer/bake/interiorModels.ts";
 import { footprint, fromFrame, roomOf, toFrame, type AuthoredPlace, type Bounds, type InteriorFile, type RoomFrame } from "../viewer/src/interior/authored.ts";
 import { nearestWall } from "../viewer/src/interior/placeProps.ts";
-import { obb } from "../viewer/src/interior/props.ts";
+import { obb } from "../viewer/src/interior/planProps/shapes.ts";
 import { inside, toWorld, type Xform } from "../viewer/src/geometry.ts";
 import type { Place } from "../viewer/src/map/places/places.ts";
 

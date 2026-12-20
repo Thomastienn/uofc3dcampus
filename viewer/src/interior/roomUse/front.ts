@@ -2,7 +2,7 @@
 // "Where the front is"): never a wall with a door in its middle; front away from the doors; a narrow room fronts on a short
 // wall; a deep one (over 12 m) on a long wall; windows (outside walls) at the side, rarely at the front.
 import type { Point } from "../../../../schema/floorplan";
-import { obb } from "../props.ts";
+import { obb } from "../planProps/shapes.ts";
 import type { Rect } from "../roomProps.ts";
 
 /** A room seen from its seats: centre, unit (fx, fz) toward the front wall, w across, d deep (its bounding box). */

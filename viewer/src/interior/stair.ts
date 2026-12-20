@@ -1,4 +1,4 @@
-// Procedural stair for one stair prop (props.ts): steps, nosings, landings and handrails as boxes in
+// Procedural stair for one stair prop (planProps/props.ts): steps, nosings, landings and handrails as boxes in
 // the prop's frame (origin bottom centre, +z = run, w across x, d along z). Built here, not in Blender,
 // because the tread count and box vary per stair. Pure; interior/propMeshes.ts turns the pieces into geometry.
 
@@ -15,7 +15,7 @@ const SLAB = 0.2; // m, waist under each step and landing thickness
 /**
  * rise: floor to floor. treads: tread lines counted on the plan. A switchback shows both flights'
  * lines on top of each other, so that is the count per flight; each flight then has treads + 1 risers,
- * or more if that would make a riser over RISER. flights: 2 for a switchback, from the plan (props.ts).
+ * or more if that would make a riser over RISER. flights: 2 for a switchback, from the plan (planProps/props.ts).
  */
 function layout(w: number, d: number, rise: number, treads?: number, flights?: 1 | 2) {
   const two = flights ? flights === 2 : w >= SWITCHBACK[0] && w <= SWITCHBACK[1];

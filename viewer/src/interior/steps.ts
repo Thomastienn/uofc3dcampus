@@ -1,4 +1,4 @@
-// Small step sets, ramps and handrails: the plans' stair-layer lines outside stair spaces (props.ts), and the boxes
+// Small step sets, ramps and handrails: the plans' stair-layer lines outside stair spaces (planProps/props.ts), and the boxes
 // propMeshes.ts draws them with. Pure. The plans say neither which way a step or ramp climbs nor how far, so these
 // lie on the flat floor: treads, a ramp deck and rails show where the level changes, not by how much.
 import type { BoxProp, Point } from "../../../schema/floorplan";

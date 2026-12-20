@@ -1,4 +1,4 @@
-// Interior props at runtime (bake.ts props.json, props.ts): models/_interior glbs, plus stairs, seating and rings built here,
+// Interior props at runtime (bake.ts props.json, planProps/props.ts): models/_interior glbs, plus stairs, seating and rings built here,
 // instanced per kind, material and CELL square, and restacked with their floors.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
