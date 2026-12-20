@@ -1,11 +1,11 @@
 // Floor plans drawn as image planes: the shown floor's vector plan (drawFloor.ts) and the raster-only floors.
 import * as THREE from "three";
-import type { BBox, Floor } from "../../../schema/floorplan";
-import type { BinFloor } from "../bin";
-import { toWorld, type Xform } from "../geometry";
-import { phone, type Stage } from "../stage";
+import type { BBox, Floor } from "../../../../schema/floorplan";
+import type { BinFloor } from "../../bin";
+import { toWorld, type Xform } from "../../geometry";
+import { phone, type Stage } from "../../stage";
 import { drawFloor } from "./drawFloor";
-import type { BuiltFloor } from "./scene";
+import type { BuiltFloor } from "../scene";
 
 // phones: 2048 px overlay (16 MB texture) instead of 4096 (64 MB)
 const OVERLAY_PX = phone ? 2048 : 4096;

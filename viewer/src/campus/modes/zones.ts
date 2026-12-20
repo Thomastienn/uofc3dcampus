@@ -6,7 +6,7 @@ import { onBuilt } from "../../life/hooks";
 import { loadParking, loadSeen, type Parking, type Seen } from "../../map/places/parking.ts";
 import { loadPlaces } from "../../map/places/places.ts";
 import { hoursOf, routeClock, ui } from "../../ui/store.ts";
-import { exteriorKind } from "../../ui/models.ts";
+import { exteriorKind } from "../../ui/settings/models.ts";
 import { stateAt } from "../facts/hours/closed.ts";
 import { loadRoomFacts } from "../facts/facts.ts";
 import { gone } from "../years/past.ts";

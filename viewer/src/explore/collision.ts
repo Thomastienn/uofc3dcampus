@@ -1,7 +1,7 @@
 // Outdoor movement and camera clearance share one overhead map, built once when the player enters.
 import { fill, grid } from "../campus/modes/territory.ts";
 import type { Built } from "../campus/scene";
-import { exteriorKind } from "../ui/models.ts";
+import { exteriorKind } from "../ui/settings/models.ts";
 
 type Triangles = (visit: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number) => void) => void;
 type Building = { id: string; entry: Pick<Built["entry"], "center" | "size" | "status"> };

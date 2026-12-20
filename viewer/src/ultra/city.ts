@@ -13,7 +13,7 @@ import { litterU } from "../life/nature/litter";
 import { dropU, freshU, goldU } from "../life/nature/trees";
 import { frozenU, snowU } from "../life/winter/snow";
 import type { Graphics } from "../quality";
-import type { ModelKind } from "../ui/models";
+import type { ModelKind } from "../ui/settings/models";
 import { ui } from "../ui/store";
 import { cityLight } from "./light";
 import { renderWithout, replaced } from "./replaced";

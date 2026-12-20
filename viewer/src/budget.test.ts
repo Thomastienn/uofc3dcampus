@@ -17,7 +17,7 @@ import { bankMesh, type Banks } from "./map/ground/snowbanks.ts";
 // download 16 -> 18 MB: campus grew to 125 models (~17.3 MB); 18 leaves room for the life/ movers
 // download 18 -> 50 MB: allowed for phones; the adaptive ground (bin/terrain.bin ~0.1 MB, its drape in osm.bin +0.7 MB)
 const BUDGET = { gpuMB: 250, downloadMB: 50, drawCalls: 2000 };
-// shortcut: copies of campus/plans.ts constants (importing it pulls in three.js and the DOM), update both together
+// shortcut: copies of campus/plan/plans.ts constants (importing it pulls in three.js and the DOM), update both together
 const RASTER_PX = 512; // phone raster-only floor texture, longest side
 const OVERLAY_MB = 16; // phone selected-floor overlay, 2048 px
 const SCREEN_MB = 30; // ~1080x2400 at dpr 2: colour + depth + label layer
@@ -67,7 +67,7 @@ function campus() {
       drawCalls++;
       if (p.n) geometry += indexBytes(p.n, p.len / 3);
     }
-    // campus/floorBatch.ts: one BatchedMesh per building and material, one multi-draw call with WEBGL_multi_draw (Chrome,
+    // campus/plan/floorBatch.ts: one BatchedMesh per building and material, one multi-draw call with WEBGL_multi_draw (Chrome,
     // Safari and Android have it); its index is sized by the whole batch, plus its matrix and indirection textures
     for (const mat of new Set(floorParts.map((p) => p.mat))) {
       const parts = floorParts.filter((p) => p.mat === mat);

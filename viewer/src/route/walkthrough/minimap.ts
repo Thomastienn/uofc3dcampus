@@ -1,7 +1,7 @@
 // Route minimap: a north-up plan that follows the walker, with the buildings, the walker's floor and the route around them.
 import type { NavNode } from "../../../../schema/floorplan";
 import type { CampusScene } from "../../campus/scene";
-import { exteriorKind } from "../../ui/models.ts";
+import { exteriorKind } from "../../ui/settings/models.ts";
 import { ui, type View } from "../../ui/store.ts";
 import type { Track } from "./walk";
 

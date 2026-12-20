@@ -1,7 +1,7 @@
 // What the photo city draws itself, left out when the app's scene goes over it. It still casts the app's shadows, so a bus or an open
 // floor is shaded by the buildings round it.
 import * as THREE from "three";
-import type { ModelKind } from "../ui/models";
+import type { ModelKind } from "../ui/settings/models";
 
 /** Scene objects by name, and the part(kind) groups. */
 const NAMES = new Set(["exterior", "sky", "shadow catcher"]), KINDS: ModelKind[] = ["surroundings", "trees", "cars"];

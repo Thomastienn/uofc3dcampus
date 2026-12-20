@@ -22,17 +22,17 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Accessibility, ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, LocateFixed, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, SlidersHorizontal, Snowflake, StairsArrowUpRight, ThermometerSun, TrafficCone, Trees, Umbrella, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { GroundLine } from "../route/ground";
-import type { Prefs } from "../route/nav";
-import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "../route/prefs";
-import { MAX_STOPS } from "../route/tour";
+import type { GroundLine } from "./ground";
+import type { Prefs } from "./nav";
+import { ALTERNATIVES, insideSay, minutes, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "./prefs";
+import { MAX_STOPS } from "./tour";
 import { hoursNotes, leaveSay, throughSay } from "../campus/facts/hours/closed";
 import { readOn } from "../campus/facts/sources";
 import { campusIso, fromCampusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
-import { Header, size, touch } from "./Header";
+import { Header, size, touch } from "../ui/Header";
 import { routeQuery } from "../camera/link";
-import { actions, spotName, type Spot, type UIState, type View } from "./store";
+import { actions, spotName, type Spot, type UIState, type View } from "../ui/store";
 
 const VIEW_HINT: Partial<Record<View, string>> = touch
   ? { follow: "Drag to turn the view, pinch to zoom.", walk: "Drag to look around." }

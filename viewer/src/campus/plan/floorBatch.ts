@@ -2,8 +2,8 @@
 // without it three draws them one by one, as before). Each part stays in its floor group as an undrawn proxy: show, hide and move
 // it or its floor as for any mesh, and its batch follows on the next render.
 import * as THREE from "three";
-import { mats, release } from "../mesh";
-import { cullOnChange } from "../unchanged";
+import { mats, release } from "../../mesh";
+import { cullOnChange } from "../../unchanged";
 
 // a material shared by a batch and plain meshes (the ground's fill) would switch shader programs on every draw
 const batchFill = mats.fill.clone();

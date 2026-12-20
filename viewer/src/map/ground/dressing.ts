@@ -10,7 +10,7 @@ import { reflectSky } from "../../sky";
 import { addAll, mesh } from "../../mesh";
 import { tierUrl, type Level } from "../../quality";
 import type { Stage } from "../../stage";
-import type { ModelKind } from "../../ui/models";
+import type { ModelKind } from "../../ui/settings/models";
 import { MAP_KINDS, type Marks } from "./osmGround";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
 import { foliage, leafShadow } from "./instancing/foliage";

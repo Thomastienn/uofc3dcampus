@@ -5,9 +5,9 @@ import { campusScene, type Built, type BuiltFloor } from "./campus/scene";
 import { campusTags } from "./campus/tags";
 import { underTap } from "./campus/underTap";
 import { loadAcademic, loadDining } from "./campus/facts/facts";
-import { floorPlans } from "./campus/plans";
+import { floorPlans } from "./campus/plan/plans";
 import { buildingsIn, campusFiles, loadBuildings } from "./campus/load";
-import { batchWarmer } from "./campus/floorBatch";
+import { batchWarmer } from "./campus/plan/floorBatch";
 import { MAIN, siteOf } from "./campus/sites";
 import { campusFraming } from "./camera/framing";
 import { exploreView } from "./explore/explore";
@@ -55,8 +55,8 @@ import { playback } from "./route/walkthrough/playback";
 import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
 import { addCredits, bind, ui, type Layer, type PoiRef, type Spot } from "./ui/store";
-import { LABEL_KINDS, LABELS_KEY, readLabels, remember, type LabelKind, type Labels } from "./ui/labels";
-import { exteriorKind, MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./ui/models";
+import { LABEL_KINDS, LABELS_KEY, readLabels, remember, type LabelKind, type Labels } from "./ui/settings/labels";
+import { exteriorKind, MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./ui/settings/models";
 import { CLOCK_KEY, readClock } from "./life/clock";
 import { BARE } from "./quality";
 import { built, setClock } from "./life/hooks";
@@ -117,7 +117,7 @@ const tags = campusTags(st, campus, (e) => under(e));
 occupancyLabels(st, campus);
 const osmMap = osmLayer(st, (at, size) => look(at, size, 1200));
 const loop = loopLine(st, (at, size) => look(at, size, 1200));
-/** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
+/** The shown floor's plan overlay and the raster-only floors (campus/plan/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
 const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().scenery, showExteriors);

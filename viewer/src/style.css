@@ -19,7 +19,7 @@ canvas {
   font-size: var(--font-size-sm);
   color: var(--color-text-primary);
 }
-/* tag switches in Settings: main.ts sets .no-<kind> per hidden kind (ui/labels.ts); the search pin and the picked tag never hide.
+/* tag switches in Settings: main.ts sets .no-<kind> per hidden kind (ui/settings/labels.ts); the search pin and the picked tag never hide.
    A microwave building's tag stays while Microwaves is on, washroom room tags follow Washrooms only. */
 .labels.no-building .tag[data-id]:not(.microwave),
 .labels.no-building.no-microwave .tag[data-id],

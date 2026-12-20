@@ -4,8 +4,8 @@ import { buffers, readBin, type BinFloor, type FloorParts, type Part } from "../
 import { addAll, mesh } from "../mesh";
 import type { Stage } from "../stage";
 import { SHELL_H, type LayoutEntry } from "./building";
-import { floorBatches } from "./floorBatch";
-import type { Plans } from "./plans";
+import { floorBatches } from "./plan/floorBatch";
+import type { Plans } from "./plan/plans";
 import type { Built, BuiltFloor } from "./scene";
 import type { Tags } from "./tags";
 import { readArea } from "./underTap";
