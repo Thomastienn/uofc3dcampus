@@ -284,19 +284,24 @@ Best odds of the Winter 2027 main campus sections (business lectures are the 267
   and winter 2023: off by 42% to 45% of the true load over the 25 busiest buildings, and a quiet, steady or busy label was
   right 54% to 55% of the time. Buildings whose use changed after the known terms (PF, TI, HNSC) are missed almost wholly.
   Not built.
-- **Class capacity cannot be tested yet.** The class search gives each section's capacity, and the registrar often sets
-  it to the seats of the room (413 is ST 140 or ST 148, 398 is MFH 162). No term has both a capacity and a room: the
-  class search starts at Fall 2024, and the old lists stop at Winter 2024 and carry no seats. What could be measured:
-  - The ceiling, on the tune terms: with a capacity equal to the exact seats of the room a lecture met in, the likeliest
+- **Class capacity cannot be tested yet.** The class search gives each section's capacity, and some capacities are
+  the seat count of a room: 413 is ST 140 or ST 148, 398 is MFH 162. How often the two agree is not known. No term has
+  both a capacity and a room: the class search starts at Fall 2024, and the old lists stop at Winter 2024 and carry no
+  seats. What could be measured (`ceiling.py`, `biz27.py` and `slice27.py` in `local/building-guess/arena/`):
+  - The ceiling, on the tune terms, for the 1870 of 2376 lectures whose room has a seat count in
+    `data/room_facts.json`: with a capacity equal to the exact seats of the room a lecture met in, the likeliest
     building was right for 86% of students, against 28% by the rule alone. With rooms up to 15% larger than the
     capacity it was 55%, and with rooms of 0.8 to 1.3 times the capacity 34%. Only an exact match is worth much.
-  - Winter 2027 capacities equal the seats of some lecture room or classroom for 88% of lectures. Round ones are not
-    the room's: 50, 100, 120, 150, 200 and 300 each have more lectures at one time than rooms with those seats.
+  - Winter 2027 capacities equal the seats of some lecture room or classroom for 88% of lectures. No chance figure
+    was worked out for that, and round ones are not the room's: 50, 100, 120, 150, 200 and 300 each have more lectures
+    at one time than rooms with those seats.
   - Business lectures, which meet in SH or MTH: the exact match put one of the two first for 22%, against 9% for other
     lectures of the same sizes, and in the first three for 71% against 42%.
-  - A capacity of 25 or more that only one building's rooms have, with never more such lectures at one time than
-    rooms: 61 of 1186 lectures, 12% of lecture students. Of the 38 with a past, 66% met in that building before, against
-    41% for a random course of the same size. That is agreement with old terms on few courses, not a test.
+  - A capacity of 25 or more that only one building's lecture rooms and classrooms have, with never more such
+    lectures at one time than rooms: 61 of 1186 lectures, 12% of lecture students. Of the 38 with a past, 66% met in
+    that building before, against 41% for a random course of the same size. Counting every room with a seat count, not
+    only lecture rooms and classrooms: 57 lectures, 12% of students, 71% against 40%. That is agreement with old terms
+    on few courses, not a test, and the room list is not complete.
   - The Winter 2027 capacity of a course as a filter on terms 5 to 8 years older scored 20% against 27%: a filter on
     a wrong capacity loses to no filter.
 
