@@ -1,7 +1,8 @@
 // Which of several places is nearest by the walk, with each walk's ends (a building's: its ways in). It prices walks as the
 // route does (nav.ts, the user's Prefs), and touches no route on screen.
 import { stateAt } from "../campus/facts/hours/closed";
-import { buildingOf, hoursOf, routeClock, ui, type Building, type Spot } from "../ui/store";
+import { hoursOf, routeClock } from "../campus/facts/hours/spotHours";
+import { buildingOf, ui, type Building, type Spot } from "../ui/store";
 import { waysIn } from "./graphs";
 import { nearest, nearestFew, OUTSIDE_MIN, type navigator, type Place } from "./nav";
 

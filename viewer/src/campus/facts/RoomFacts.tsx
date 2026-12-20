@@ -15,11 +15,12 @@ import { bookedAt, examRoom, SEATING } from "../../recreation/exams";
 import { useRecreation } from "../../recreation/live";
 import { dropInPlace, dropIns } from "../../recreation/sessions";
 import { size } from "../../ui/Header";
-import { openAt, outletOf, routeClock, ui, type RoomRef, type Spot } from "../../ui/store";
+import { ui, type RoomRef, type Spot } from "../../ui/store";
 import { loadRoomFacts, roomFile } from "./facts";
 import { newHours, scheduleWeek } from "./hours/changed";
 import { openParts, scheduleOn, ymd } from "./hours/dining";
 import { NewHours } from "./hours/NewHours";
+import { openAt, outletOf, routeClock } from "./hours/spotHours";
 import { capacity, classroomRows, typeLabel, type RoomFacts as Facts } from "./roomFacts";
 import { isOld, LIMIT, readOn } from "./sources";
 

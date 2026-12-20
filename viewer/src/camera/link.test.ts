@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { CampusScene } from "../campus/scene";
 import { campusSearch } from "../search.ts";
-import { bind, spotName, type Actions, type PoiRef, type RoomRef, type Spot } from "../ui/store.ts";
+import type { Actions } from "../ui/actions.ts";
+import { bind, spotName, type PoiRef, type RoomRef, type Spot } from "../ui/store.ts";
 import { camHash, camOffset, findFloor, findRoute, placeQuery, readCam, readOff, readRoute, routeQuery, viewLink, viewOf } from "./link.ts";
 
 test("#cam reads 3 to 5 numbers, pitch and bearing defaulting to a look()'s; junk gives none", () => {

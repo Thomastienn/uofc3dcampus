@@ -1,4 +1,4 @@
-// What the search list says, pure so it can be tested (App.tsx).
+// What the search list says, pure so it can be tested (SearchBar.tsx).
 
 /** A query's letters and digits; "" when there is nothing to search for. */
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");

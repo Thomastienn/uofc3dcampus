@@ -1,0 +1,87 @@
+// What the overlay (and the links, camera/link.ts) asks of the scene. main.ts makes them and binds them to store.ts `actions`.
+import type { MapMode } from "../campus/modes/mapModes.ts";
+import type { Clock } from "../life/clock.ts";
+import type { Traffic } from "../life/movers/cars/rush.ts";
+import type { Graphics, Quality } from "../quality.ts";
+import type { Prefs } from "../route/nav";
+import type { OutdoorMode, Pace } from "../route/prefs.ts";
+import type { NearKind } from "../search";
+import type { Labels } from "./settings/labels.ts";
+import type { Models } from "./settings/models.ts";
+import type { Building, Hit, Layer, Spot, View } from "./store.ts";
+
+export interface Actions {
+  /** spotsOnly: no buildings, for a route's start; best: only the hits matching as well as the first. */
+  search(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
+  pickRoom(r: Spot): void;
+  /** Pin the best-matching rooms and places of the search for q on the map at once (map/places/shown.ts). */
+  showAll(q: string): void;
+  clearShown(): void;
+  /** Resolves once the route is found, or found to have no way. */
+  route(from: Spot, to: Spot): Promise<void>;
+  /** `from` by the walk from each to `to` on the user's route preferences, nearest first (route/nav.ts nearest); those with no way there are left out.
+   *  `to` a building: the walk to its way in nearest each; `end` is where that walk ends, to route there. */
+  walksTo<T extends Spot>(from: T[], to: Spot | Building): Promise<{ place: T; walk: { meters: number; seconds: number; end: Spot } }[]>;
+  /** Every room and place of these kinds (search.ts ofKind), the candidates walksFrom ranks. */
+  ofKind(kinds: NearKind[]): Spot[];
+  /** The `n` of `to` with the least walk from `from` on the user's route preferences, nearest first (route/nav.ts nearestFew): floors
+   *  and stairs count, the straight line does not. `from` a building: from its way in nearest each. `start` and `end` are where
+   *  the walk starts and ends (a way in, for a building or a place known only by its building), to route between them. */
+  walksFrom<T extends Spot>(from: Spot | Building, to: T[], n: number): Promise<{ place: T; walk: { meters: number; seconds: number; start: Spot; end: Spot } }[]>;
+  /** A route through several stops (at most route/tour.ts MAX_STOPS), or a round trip; `listed`: in this order, else the shortest. */
+  tour(from: Spot, stops: Spot[], listed: boolean, loop: boolean): Promise<void>;
+  /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */
+  here(): Spot | null;
+  /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/location/nearRooms.ts); [] when unsure. */
+  nearYou(): Spot[];
+  clearNear(): void;
+  clearRoute(): void;
+  /** The route ahead is blocked or unsafe: route again from the walker, around the next stretch. */
+  avoidAhead(): void;
+  /** Save route preferences and pace; a route on screen is found again. */
+  setRoutePrefs(prefs: Prefs, pace: Pace, mode?: OutdoorMode): void;
+  /** Plan to leave at a time (ms), or null for now; a route on screen is found again for it. */
+  setLeaveAt(at: number | null): void;
+  /** Walk another way offered instead (RouteAlt.i), just this once: the preferences stay. */
+  chooseRoute(i: number): void;
+  clearPlace(): void;
+  selectBuilding(id: string | null): void;
+  /** Fly to a campus (campus/sites.ts CAMPUSES) and start there next time. */
+  setCampus(c: string): void;
+  showFloor(id: string | null): void;
+  setLayer(l: Layer, on: boolean): void;
+  setLabels(l: Labels): void;
+  setModels(m: Models): void;
+  setClock(c: Clock): void;
+  setExplode(v: number): void;
+  setDrone(on: boolean): void;
+  setExplore(on: boolean, drop?: PointerEvent): void;
+  zoom(inward: boolean): void;
+  /** 2D (straight down) or 3D (tilted) map. */
+  setTopDown(on: boolean): void;
+  setMapMode(m: MapMode): void;
+  /** Compass: back to north up, or from north up turn the map with the phone. */
+  compass(): void;
+  /** Attach the compass needle SVG element so camera/topDown.ts rotates it directly once per frame. */
+  compassNeedle(el: SVGElement | null): void;
+  setQuality(q: Quality): void;
+  /** Change Graphics settings: the preset they match, else Custom. */
+  setGraphics(g: Graphics): void;
+  setTraffic(t: Traffic): void;
+  setPlaying(on: boolean): void;
+  scrub(s: number): void;
+  nextSpeed(): void;
+  setView(v: View): void;
+  /** Start GPS (from a tap) and centre on the position; again to recentre. */
+  locate(): void;
+  /** "I'm here" on a place with an exact spot (poi.ts exactSpot): the user's position, and floor when known, start there (map/location/floorWatch.ts). */
+  imHere(place: Spot): void;
+  /** ?dev: start recording GPS, motion and floor tracking, or stop and download it. */
+  record(): void;
+  /** ?dev: fly to the next bus on the road. */
+  nextBus(): void;
+  /** ?dev: fly to the next animal out on the lawns. */
+  nextAnimal(): void;
+  /** ?dev: fly to the sidewalk plow, while snow lies. */
+  goToPlow(): void;
+}

@@ -17,8 +17,9 @@ import type { CameraEvent } from "./camera.ts";
 import { setYear, THIS_YEAR } from "../campus/years/past.ts";
 import { FIRST_YEAR, readYear } from "../campus/years/years.ts";
 import { isHall } from "../explore/places.ts";
+import type { Actions } from "../ui/actions.ts";
 import { layerStep } from "../ui/back.ts";
-import { actions, isSpot, spotName, ui, type Actions, type Hit, type Layer, type Spot } from "../ui/store.ts";
+import { actions, isSpot, spotName, ui, type Hit, type Layer, type Spot } from "../ui/store.ts";
 import { LABEL_KINDS, type Labels } from "../ui/settings/labels.ts";
 import { MODEL_KINDS, type Models } from "../ui/settings/models.ts";
 

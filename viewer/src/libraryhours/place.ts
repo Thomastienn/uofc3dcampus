@@ -1,4 +1,4 @@
-// A map place's or building's library hours from what the app holds (live.ts), for the cards and for ui/store.ts openAt.
+// A map place's or building's library hours from what the app holds (live.ts), for the cards and for campus/facts/hours/spotHours.ts openAt.
 import type { FactSource } from "../campus/facts/sources.ts";
 import { UTC_OFFSET } from "../events/read.ts";
 import { libraryHours } from "./live.ts";
