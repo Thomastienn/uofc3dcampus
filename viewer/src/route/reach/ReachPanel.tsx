@@ -8,7 +8,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Square } from "lucide-react";
 import { Header } from "../../ui/Header";
-import { RouteOptions } from "../RoutePanel";
+import { RouteOptions } from "../RouteOptions";
 import { spotName, type Spot, type UIState } from "../../ui/store";
 import { BANDS, reach, REACH_MAX, type ReachState } from "./live";
 import { upTo } from "./search";
