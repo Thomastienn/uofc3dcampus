@@ -42,6 +42,23 @@ Changing what users see or what the data says: read `PRODUCT.md` first (sourcing
 - Send long command output to a scratch file and search it, instead of printing it into the conversation.
 - Edit files with the edit tool, not with `sed -i` or scripted rewrites.
 
+## Cloud sessions (Claude Code on the web)
+
+Only when `CLAUDE_CODE_REMOTE` is `true`. Where these rules differ from **Workflow**, these win; the rest of **Workflow** still holds. An idle VM can be reclaimed, and only what is on GitHub is sure to survive, so the work lives in a pull request from the start.
+
+- **Open the PR at the first commit**, and make that commit early. Work on the branch the session gave you, with no worktree for yourself. If the branch's PR is already merged, start a new branch from `origin/main` and open a new PR.
+- **Push before every stop**: before you ask me something, wait for CI or a subagent, or end a turn. This beats "batch commits". Nothing may exist only in the VM; what cannot be committed (a finding, a decision, what is left) goes into the PR description, so a new session can continue from the PR alone.
+- **Title**: start it with `WIP: ` until the work is done, or `EXP: ` for an experiment, which keeps that prefix. Do not open a draft: taking a PR out of draft needs GraphQL, which is blocked.
+- **Done** means: the latest run of each workflow passed, the `reviewer` and montage steps are dealt with, the description follows `CONTRIBUTING.md` (with its report where it asks for one), and `WIP: ` is gone. Then stop. Never merge into or push to `main` from the cloud: I merge the PR.
+- **`gh pr` and `gh issue` fail** (GraphQL). Use the built-in GitHub tools, or REST: `gh api repos/Thomastienn/uofc3dcampus/pulls -f title=... -f head=<branch> -f base=main -f body=...`. `gh run` works; give it `-R Thomastienn/uofc3dcampus`. For an issue, put `Fixes #<n>` in the PR description instead of closing it by hand.
+- **CI logs** come from `*.blob.core.windows.net`, which the default network access blocks. If `--log-failed` fails, rerun the failing step in the VM, and tell me to allow that domain. A host that answers `CONNECT tunnel failed, response 403` is blocked the same way: name it, do not look for a way around it.
+- **Watching CI**: if a tool can subscribe to the PR's activity, use it; a `gh run watch` dies with the VM. After a restart, background commands and subagents are gone: check the PR, the branch and the runs before you go on.
+- **Subagents**: merge each one's branch into yours and push as soon as it finishes. Do not push their branches: the cloud cannot delete a branch on GitHub.
+- **Setup**: git-ignored files are missing. Install only what the task needs. Python: `pip install --break-system-packages -r .github/requirements.txt` (needs Python 3.12). Screenshots: `npm i -g agent-browser`, `apt-get install -y imagemagick fontconfig fonts-dejavu-core`, and, as Ubuntu's ImageMagick 6 has no `magick` command, an executable `/usr/local/bin/magick` holding `#!/bin/sh` and `exec "$@"`. App: `npm ci` in `viewer/` and `city/web/`, `npm run bake && npm run models` in `viewer/`, and `python3 scripts/build_graph.py` (minutes: run it in the background). For commands that compare with `main`, such as the `reviewer`'s, first run `git fetch origin main:main`, with `--unshallow` if the clone is shallow.
+- **No git hooks run**, and a merge on GitHub skips them too: check the 500-line cap on the files you changed yourself.
+- **Pictures** are drawn in software (SwiftShader): use `quality=verylow` or `low`, and do not judge speed, Ultra or shaders from them. Say in the PR what still needs a look on a real GPU.
+- **Not in the cloud**: Blender, `local/`, the unlicensed files in `data/ref/`, `data/dining.json`, and the Blender and three.js skills. If the task needs one of them, stop and tell me to run it on my PC.
+
 ## Code size limits
 
 - **Files**: source files have a soft cap of 300 lines and a hard cap of 500. The cap flags a file for review; split it by concept, not at line N. Exempt: generated theme files, `data/`, `schema/floorplan.ts`, tests, and per-building `models/<CODE>/build.py`. The merge hook (`.githooks/verify-staged`) refuses a file that passes 500 lines, or one already over that grows.- **Folders**: in `viewer/src`, a folder holds at most 12 source files (soft cap) and 20 (hard cap). `viewer/src/folders.test.ts` enforces the hard cap, banned catch-all names, the 3-file minimum and no barrel files; read it for the details. Folders may nest as deep as the concepts do. Over the soft cap: split by concept into subfolders named after what the files are about. No cheating the count:
