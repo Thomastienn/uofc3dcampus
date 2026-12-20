@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
 import type { Enrolled } from "./pulse/pulse.ts";
-import { classesIn, guessOf, named, odds, rest, why, type Where } from "./where.ts";
+import type { Usual } from "./courses.ts";
+import { classesIn, guessOf, named, odds, rest, usualTimes, why, whyUsual, type Where } from "./where.ts";
 
 const s = (subject: string, number: string, component: string, days: string, start: string, end: string, location = "Main UofC Campus"): Enrolled => ({
   subject, number, section: "01", component, session: "Regular", location, classNbr: subject + number + component, enrolled: 10, capacity: null,
@@ -55,6 +56,43 @@ test("a guess is by kind of class, and says its odds and what it goes by", () =>
   assert.match(why(w.courses["BIOL 241"].LEC, "BIOL"), /1 past term,/);
   assert.match(why({ at: [], by: "kind" }, "PHYS"), /other PHYS classes/);
   assert.match(why(w.courses["ACCT 217"].LEC, "ACCT"), /only two terms ahead/);
+});
+
+test("the usual times are for the next terms with no schedule yet, soonest first, by lecture or else another kind", () => {
+  const posted = [{ name: "Fall 2026" }, { name: "Winter 2027" }], u = (guess: string, pct: number, ...terms: string[]) => ({ guess, pct, terms });
+  const usual: Usual = {
+    TUT: { Fall: u("Tu 15:00", 70, "Fall 2026"), Spring: u("TuTh 10:00", 30, "Spring 2025") },
+    LEC: { Fall: u("MoWeFr 11:00", 70, "Fall 2024", "Fall 2026"), Winter: u("MoWe 13:00, Tu 11:00", 50, "Winter 2027") },
+  };
+  const times = usualTimes(usual, posted);
+  assert.deepEqual(times.map((t) => [t.say, t.pct]), [
+    ["Spring 2027: maybe a tutorial Tue Thu 10:00", 30],
+    ["Fall 2027: probably a lecture Mon Wed Fri 11:00", 70],
+    ["Winter 2028: maybe a lecture Mon Wed 13:00, Tue 11:00", 50],
+  ]);
+  assert.match(whyUsual(times), /^Guessed from its tutorials in Spring 2025, and its lectures in Fall 2024, 2026 · Winter 2027\./);
+  assert.match(whyUsual(times), /spring and summer guesses.* untested\.$/);
+  // a time picked from several as likely says so
+  assert.equal(usualTimes({ LEC: { Fall: { ...u("Mo 09:00", 70, "Fall 2026"), ties: 3 } } }, posted)[0].say, "Fall 2027: probably a lecture Mon 09:00, or 3 other times as likely");
+  // once spring is posted, its next one is a year on
+  assert.deepEqual(usualTimes(usual, [...posted, { name: "Spring 2027" }]).map((t) => t.say.split(":")[0]), ["Fall 2027", "Winter 2028", "Spring 2028"]);
+});
+
+test("a course with no past has no usual time", () => {
+  assert.deepEqual(usualTimes(undefined, [{ name: "Winter 2027" }]), []);
+  assert.deepEqual(usualTimes({}, [{ name: "Winter 2027" }]), []);
+  assert.deepEqual(usualTimes({ LEC: { Fall: { guess: "Mo 09:00", pct: 50, terms: ["Fall 2026"] } } }, []), []); // the index is not loaded yet
+});
+
+test("every usual time reads as days and start times, with odds and its terms, and no name", () => {
+  const file: { courses: Record<string, Usual> } = JSON.parse(readFileSync(new URL("../../../data/course_patterns.json", import.meta.url), "utf8"));
+  const rows = Object.values(file.courses).flatMap((c) => Object.values(c)).flatMap((k) => Object.values(k));
+  assert.ok(rows.length > 4000);
+  for (const r of rows) {
+    assert.deepEqual(Object.keys(r), ["guess", "pct", "terms", "ties", "met"]);
+    for (const slot of Object.keys((r as unknown as { met: object }).met)) assert.match(slot, /^((Mo|Tu|We|Th|Fr|Sa|Su)+ \d\d:\d\d(, |$))+$/);
+    assert.ok(r.pct % 10 === 0 && r.pct <= 90 && r.terms.length > 0);
+  }
 });
 
 test("every guess gives its odds, likeliest first, and no row names a room or a person", () => {

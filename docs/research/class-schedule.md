@@ -325,6 +325,33 @@ Best odds of the Winter 2027 main campus sections (business lectures are the 267
 section. The course card does show it above the sections, which name their instructors and times, and a building's list of
 classes opens that card.
 
+## Guessing the usual time
+
+Since 2026-12-19 a course card says when the course usually meets, for each coming term whose schedule is not posted yet.
+
+**Rule.** `scripts/build_course_patterns.py` states it. In short: by course, kind of class and season, on main campus, the days
+and start times of the newest term of that season; of several, the one that also ran the term before, and so on back. The card
+shows lectures, or the first other kind the course had.
+
+**Test.** Right means one of the course's sections of that kind had exactly those days and start times. Fall 2026 and Winter
+2027 were each guessed from the two terms of their season before them, as every guess shown has two or more. The odds shown
+are these rates, rounded to tens:
+
+| The guessed time was last seen | Lectures | Labs | Tutorials | Seminars |
+|---|---|---|---|---|
+| in both of the latest two terms | 74% of 1200 | 69% of 443 | 74% of 264 | 82% of 147 |
+| in the latest, not the one before | 55% of 584 | 61% of 143 | 62% of 77 | 63% of 68 |
+| only before the latest | 37% of 145 | 20% of 30 | 33% of 9 | 15% of 34 |
+
+- **Only for a term the course runs in.** Of lecture courses with a past in a season, 3908 of 5391 ran in it again.
+- **A course with many sections is easier to be right about,** as one section at that time is enough.
+- **Odds are not held out.** Each rate is the plain count over both terms. The two terms are within 5 points of each
+  other for lectures, but up to 19 apart for seminars and 22 for tutorials, and the last row but for lectures is too few to
+  trust. All counts are under `tested` in `data/course_patterns.json`.
+- **Spring and summer borrow fall and winter's odds,** having only two terms each. One term ahead of one, they held for 102 of
+  123 and 49 of 60 lectures.
+- **Not seen in the test:** fall and winter guesses now have three terms behind them, where the test had two.
+
 ## Dead ends checked 2026-12-17
 
 - Four Fall 2026 outlines (CPSC 231, CPSC 355, PHYS 211, PHYS 303): lecture times, no room or building.

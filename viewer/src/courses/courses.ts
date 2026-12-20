@@ -28,10 +28,16 @@ export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]
 /** A course whose prerequisites or corequisites name another one (requisites.ts namedBy). co: as a corequisite only. terms: the ids of the terms it has sections in. */
 export interface Lead extends CourseRef { co?: boolean; terms: string[] }
 /** data/subjects/<SUBJECT>.json, all by course number: the courses, their sections by term id, the courses that name them,
- *  and the past terms that had them ("Fall 2025"), oldest first. outlines: by term, newest first; only of courses that have some. */
-export interface SubjectFile { courses: Record<string, Course>; sections: Record<string, Record<string, Section[]> | undefined>; leads: Record<string, Lead[] | undefined>; past: Record<string, string[] | undefined>; outlines?: Record<string, Outlines[] | undefined> }
+ *  and the past terms that had them ("Fall 2025"), oldest first. outlines: by term, newest first; only of courses that have some.
+ *  usual: when they usually meet, a guess (where.ts); missing in a file cached before it came. */
+export interface SubjectFile { courses: Record<string, Course>; sections: Record<string, Record<string, Section[]> | undefined>; leads: Record<string, Lead[] | undefined>; past: Record<string, string[] | undefined>; outlines?: Record<string, Outlines[] | undefined>; usual?: Record<string, Usual | undefined> }
 /** A term a course has outlines for, and their links (data/outlines.json, data/past_outlines.json). sections: "LEC 1", "all lectures". */
 export interface Outlines { term: string; links: { sections: string | null; url: string }[] }
+
+/** The week a course's classes most likely have, by kind and season (data/course_patterns.json). guess: "MoWeFr 09:00", or
+ *  "MoWe 13:00, Tu 11:00". pct: how often a guess like it was right on later terms, in tens. terms: the past terms it is built on.
+ *  ties: the other weeks as likely as the guess. */
+export type Usual = Record<string, Record<string, { guess: string; pct: number; terms: string[]; ties?: number }>>;
 
 /** A course search lists, or a subject with how many courses it has. */
 export interface CourseRef { subject: string; number: string; title: string }
@@ -85,9 +91,10 @@ export function outlinesByTerm(rows: (Outlines["links"][number] & { term: string
 export const MAIN = "Main UofC Campus";
 const DAYS: Record<string, string> = { Mo: "Mon", Tu: "Tue", We: "Wed", Th: "Thu", Fr: "Fri", Sa: "Sat", Su: "Sun" };
 export const day = (d: string) => new Date(d + "T00:00").toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+/** "Mon Wed" for "MoWe". */
+export const weekdays = (days: string) => days.match(/../g)!.map((d) => DAYS[d] ?? d).join(" ");
 /** "Mon Wed 12:30–13:45". */
-export const when = (m: Meeting) =>
-  m.days && m.start ? `${m.days.match(/../g)!.map((d) => DAYS[d] ?? d).join(" ")} ${m.start}–${m.end}` : "Time to be announced";
+export const when = (m: Meeting) => (m.days && m.start ? `${weekdays(m.days)} ${m.start}–${m.end}` : "Time to be announced");
 /** When a section meets, each time once; its dates when it does not run the whole term, and where it is when not on main campus. */
 export function times(s: Section): string {
   const dates = s.meetings.flatMap((m) => (m.from && m.to ? [m.from, m.to] : [])).sort();

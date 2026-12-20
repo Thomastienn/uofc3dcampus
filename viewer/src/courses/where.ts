@@ -1,11 +1,12 @@
 // Which building a class is probably in: a guess, with its odds, from where its course, subject or school met in past
 // terms (data/class_buildings.json, scripts/build_class_buildings.py), since the university does not publish it. Known by
-// course and kind (its lectures, its labs), never by section. Pure, but for the fetch.
+// course and kind (its lectures, its labs), never by section. Pure, but for the fetch. Also the other guess on a course's card:
+// when it usually meets, for a term whose schedule is not posted (data/course_patterns.json, scripts/build_course_patterns.py).
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
 import type { FactSource } from "../campus/facts/sources.ts";
 import type { Credit } from "../map/places/amenities.ts";
 import { addCredits } from "../ui/store.ts";
-import { MAIN, mins, plusDays, type Section } from "./courses.ts";
+import { MAIN, mins, plusDays, seasons, termOrder, weekdays, type Section, type Usual } from "./courses.ts";
 import { dayToShow, meeting, type Enrolled } from "./pulse/pulse.ts";
 
 /** One likely place: a building code, or two it is in either of. pct: how often a guess like it was right on past terms, in tens. */
@@ -41,6 +42,22 @@ export const why = (g: Guess, subject: string) => ({
 
 export const whereSource = (w: Where, what: string, note: string): FactSource =>
   ({ what, kind: "guess", source: w.credits[0].source, url: w.credits[0].url, date: `archived ${w.captured[0].slice(0, 4)} to ${w.captured[1].slice(0, 4)}`, note });
+
+/** When a course may meet in each of the four terms after the last one posted, soonest first; a season it has no past in has
+ *  none. Goes by its lectures, or the first other kind it had. kind, terms: what it is built on. */
+export function usualTimes(usual: Usual | undefined, posted: { name: string }[]): { say: string; pct: number; kind: string; terms: string[] }[] {
+  const last = Math.max(...posted.map((t) => termOrder(t.name)));
+  return ["Winter", "Spring", "Summer", "Fall"].flatMap((season, i) => {
+    const kind = ["LEC", "SEM", "LAB", "TUT"].find((k) => usual?.[k]?.[season]);
+    if (!kind || !posted.length) return [];
+    const { guess, pct, terms, ties } = usual![kind][season], order = last + 1 + ((i - last - 1) % 4 + 4) % 4;
+    const week = guess.split(", ").map((g) => g.split(" ")).map(([days, start]) => `${weekdays(days)} ${start}`).join(", ") + (ties ? `, or ${ties} other ${ties === 1 ? "time" : "times"} as likely` : "");
+    return [{ order, say: `${season} ${Math.floor(order / 4)}: ${pct >= LIKELY ? "probably" : "maybe"} a ${KIND[kind].toLowerCase()} ${week}`, pct, kind: KIND[kind].toLowerCase(), terms }];
+  }).sort((a, b) => a.order - b.order).map(({ order, ...t }) => t);
+}
+/** Why the usual times say what they do (the test: docs/research/class-schedule.md). */
+export const whyUsual = (times: { kind: string; terms: string[] }[]) =>
+  `Guessed from its ${[...new Set(times.map((t) => t.kind))].map((k) => `${k}s in ${seasons(times.flatMap((t) => (t.kind === k ? t.terms : [])))}`).join(", and its ")}. The percentage is how often guesses like it were right in a later term the course ran in: one of its sections had exactly those days and start times. Other sections can meet at other times. The test guessed fall and winter terms from the two before them: spring and summer guesses, and guesses from three past terms, use those percentages untested.`;
 
 /** One class that may be in a building on the day shown. on: it is on now. or: the other building it is as likely in. */
 export interface Here { s: Enrolled; start: string; end: string; on: boolean; pct: number; or?: string }

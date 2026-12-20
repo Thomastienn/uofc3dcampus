@@ -1,11 +1,11 @@
-// Offline: data/courses.json (scripts/fetch_courses.py), data/sections/<term>.json and data/offered.json (scripts/fetch_sections.py), data/outlines.json (scripts/fetch_outlines.py), data/past_outlines.json (scripts/fetch_past_outlines.py) ->
+// Offline: data/courses.json (scripts/fetch_courses.py), data/sections/<term>.json and data/offered.json (scripts/fetch_sections.py), data/outlines.json (scripts/fetch_outlines.py), data/past_outlines.json (scripts/fetch_past_outlines.py), data/course_patterns.json (scripts/build_course_patterns.py) ->
 // data/course_index.json (every course's number and title by subject, for search) and data/subjects/<SUBJECT>.json
-// (the full records, each term's sections, what each course leads to, when it ran before and its outlines, fetched when a course opens). Shapes: src/courses/courses.ts. The index also
+// (the full records, each term's sections, what each course leads to, when it ran before and usually meets, and its outlines, fetched when a course opens). Shapes: src/courses/courses.ts. The index also
 // says which terms have a data/enrolment/<term>.json (scripts/fetch_enrolment.py), which the app reads as it is.
 // data/seats/<term>.json (same script) joins each section by its class number.
 // Run: node bake/courses.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { addLoad, outlinesByTerm, refetchDue, seatsLeft, termDue, termStart, type Course, type CourseIndex, type Outlines, type Section, type SubjectFile } from "../src/courses/courses.ts";
+import { addLoad, outlinesByTerm, refetchDue, seatsLeft, termDue, termStart, type Course, type CourseIndex, type Outlines, type Section, type SubjectFile, type Usual } from "../src/courses/courses.ts";
 import { listsNone, namedBy } from "../src/courses/requisites.ts";
 import { passDue } from "../src/courses/pass/pass.ts";
 import { clearedOn, seatsOf, type SeatsRow } from "../src/courses/seats.ts";
@@ -71,6 +71,15 @@ for (const [code, rows] of Object.entries(outlines)) {
   // a topic ("CPSC 599.4"), the first half of a two-term course ("BIOL 528A") or a retired course: the catalog has none of them
   if (file?.courses[number]) (file.outlines ??= {})[number] = outlinesByTerm(rows);
   else noCourse++;
+}
+
+// when each course usually meets: the guesses go to the card, the counts behind them stay in the source file
+const patterns: { fetched: string; credits: CourseIndex["credits"]; courses: Record<string, Usual> } = read("course_patterns.json");
+index.credits.push(...patterns.credits.map((c) => ({ ...c, read: patterns.fetched })));
+for (const [code, kinds] of Object.entries(patterns.courses)) {
+  const [subject, number] = code.split(" "), file = files[subject];
+  if (file?.courses[number]) (file.usual ??= {})[number] = Object.fromEntries(Object.entries(kinds).map(([k, by]) =>
+    [k, Object.fromEntries(Object.entries(by).map(([season, { guess, pct, terms, ties }]) => [season, { guess, pct, terms, ties }]))]));
 }
 
 const next = index.terms.find((_, i) => starts[i] > today) ?? index.terms.at(-1);
