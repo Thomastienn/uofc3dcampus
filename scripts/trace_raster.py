@@ -32,7 +32,8 @@ from shapely.geometry import Polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_layout  # noqa: E402
-from parse_floorplans import ROOM_LABEL, SUFFIX_KIND, area_centroid, rnd  # noqa: E402
+from floorplan_geom import area_centroid, rnd  # noqa: E402
+from floorplan_semantics import ROOM_LABEL, SUFFIX_KIND  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 INK = 160  # grey below this is a drawn line
