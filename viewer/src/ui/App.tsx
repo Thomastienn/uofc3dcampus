@@ -75,8 +75,9 @@ export function App() {
   const s = useSyncExternalStore(ui.subscribe, ui.get);
   const narrow = useNarrow();
   const [settings, setSettings] = useState(false);
-  /** The text in the search field: its results are open while there is any. */
-  const [q, setQ] = useState("");
+  /** Whether the search field holds text (its results are open while it does), and how to empty it. The text itself stays in
+   *  SearchBar: held here, each typed letter drew the whole overlay again. */
+  const [typed, setTyped] = useState(false), clearQ = useRef(() => {});
   /** Directions being set up: the destination, waiting for a start. */
   const [dirTo, setDirTo] = useState<Spot | Building | null>(null);
   /** A stop being picked for the route on screen (Add stop in its panel). */
@@ -183,7 +184,7 @@ export function App() {
   ];
   const close = () => cards.find(([open]) => open)?.[1]();
   const layers: typeof cards = [[s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
-    [norm(q), () => (setQ(""), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
+    [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
   useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
   /** The whole card, from a low stop: its content scrolled, its handle tapped (on the click, which else lands on the grown card),
    *  or, at the height it opens at, let go above that (the other stops do this by themselves). */
@@ -200,7 +201,7 @@ export function App() {
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} q={q} setQ={setQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setDirTo(null), setCourse(c))}
+        <SearchBar s={s} onTyped={setTyped} clear={clearQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onCourse={(c) => (setPulse(false), setDirTo(null), setCourse(c))}
           onEvent={(e) => (setCourse(null), setPulse(false), setDirTo(null), setPicked(e))}
           onPulse={() => (setCourse(null), setPicked(null), setPulseAt(null), setPulse(true))}
           onNearest={() => (setCourse(null), setPicked(null), setPulse(false), setDirTo(null), setNear(true))} rowRef={searchRef} />
@@ -231,10 +232,13 @@ export function App() {
   );
 }
 
-function SearchBar({ s, q, setQ, compact, onSettings, onCourse, onEvent, onPulse, onNearest, rowRef }: { s: UIState; q: string; setQ: (q: string) => void; compact: boolean; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPulse: () => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
+function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, onEvent, onPulse, onNearest, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPulse: () => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef("");
+  const [q, setQ] = useState("");
+  useEffect(() => { clear.current = () => setQ(""); return () => onTyped(false); }, []); // Explore 3D takes this bar away, text and all
+  useEffect(() => onTyped(!!norm(q)), [q]);
   useEffect(() => { if (s.linkMiss) setQ(s.linkMiss); }, [s.linkMiss]);
   useEffect(() => {
     function dismiss(e: PointerEvent) {
