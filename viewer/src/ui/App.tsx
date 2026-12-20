@@ -20,7 +20,7 @@ import { Header, size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
-import { actions, isSpot, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
+import { actions, isSpot, leavePreview, previewing, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
 import { norm, nothingMatches } from "./results";
 import { raises } from "./sheet";
 import { placeQuery } from "../camera/link";
@@ -70,6 +70,8 @@ const FOLD_PAD = 2, OPEN_PAD = 8;
 const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Events", "events", CalendarDays], ["Courses", "courses", GraduationCap], ["Book a room", "bookable", CalendarCheck]];
 
 const back = backCloses(window);
+/** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
+let missShown = "";
 
 export function App() {
   const s = useSyncExternalStore(ui.subscribe, ui.get);
@@ -104,6 +106,9 @@ export function App() {
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
+  /** The route's preview was opened by its button; a new route, or one more stop, starts without it. */
+  const [previewed, setPreviewed] = useState(false), preview = previewing(s, previewed);
+  useEffect(() => setPreviewed(false), [!s.route, !!over, adding]);
   // a GPS start is where you were then: route on from where you are now
   const start = (r: NonNullable<UIState["route"]>) => ("kind" in r.from && r.from.kind === "here" ? actions.here() ?? r.from : r.from);
   /** The place as one more stop of the route, where it takes one. */
@@ -129,7 +134,7 @@ export function App() {
         if (!r.stops.some((y) => spotKey(y) === spotKey(x))) actions.tour(start(r), [...r.stops, x], r.listed, r.loop);
         setAdding(false);
       }} />
-    : s.route ? <RoutePanel s={s} narrow={narrow} onAddStop={() => setAdding(true)} />
+    : s.route ? <RoutePanel s={s} narrow={narrow} player={preview} onPreview={() => setPreviewed(true)} onAddStop={() => setAdding(true)} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => void setOff(from, dirTo)} />
     : near ? <NearestPanel s={s} onClose={() => setNear(false)} onPick={(from, to) => (actions.route(from, to), setNear(false))} />
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />
@@ -177,7 +182,7 @@ export function App() {
   /** What is open, the top layer first, each with what closes it. */
   const cards: [open: unknown, close: () => void][] = [
     [spot, osm.close], [course, () => setCourse(null)], [pulse, () => setPulse(false)], [event, () => setPicked(null)], [over, actions.clearPlace],
-    [s.route && adding, () => setAdding(false)], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
+    [s.route && adding, () => setAdding(false)], [preview, () => (setPreviewed(false), leavePreview())], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
     [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], // under their Directions
     [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
     [s.shown, actions.clearShown], [s.building, () => actions.selectBuilding(null)],
@@ -239,7 +244,7 @@ function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, onEvent, 
   const [q, setQ] = useState("");
   useEffect(() => { clear.current = () => setQ(""); return () => onTyped(false); }, []); // Explore 3D takes this bar away, text and all
   useEffect(() => onTyped(!!norm(q)), [q]);
-  useEffect(() => { if (s.linkMiss) setQ(s.linkMiss); }, [s.linkMiss]);
+  useEffect(() => { if (s.linkMiss !== missShown) setQ(missShown = s.linkMiss); }, [s.linkMiss]);
   useEffect(() => {
     function dismiss(e: PointerEvent) {
       if (!(e.target as Element).closest(".ui-search")) setQ("");

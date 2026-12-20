@@ -329,6 +329,11 @@ export const ui = {
     return () => void subs.delete(f);
   },
 };
+/** The route's preview is open: its player shows, and Back leaves it before the route. `opened`: by its button. The walk can also move
+ *  without the button (Walk view scroll, keys), and goes away while the route is found again. Where GPS has the walker is no preview,
+ *  unless one is played over it. */
+export const previewing = ({ route, walk: w }: Pick<UIState, "route" | "walk">, opened: boolean) =>
+  !!route && (w ? w.playing || (!w.live && (opened || w.s !== 0 || w.view !== "map")) : opened && route.busy);
 /** The one clock for what is open: routes, the closed tint, shutters and Nearest. The planned leaveAt, else now (or ?time= / ?date=). */
 export const routeClock = () => (ui.get().leaveAt !== null ? new Date(ui.get().leaveAt!) : sceneDate(location.search));
 /** A building's hours rows (campus/facts/hours/closed.ts stateAt takes them); undefined until facts load or when it has none. */
@@ -358,3 +363,10 @@ export const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credit
 /** Set by main.ts before the overlay mounts. */
 export let actions: Actions;
 export const bind = (a: Actions) => void (actions = a);
+/** Back to the route's summary, at its start. Played over a GPS walk, the preview only stops: the next fix puts the walker back. */
+export function leavePreview() {
+  actions.setPlaying(false);
+  if (state.walk?.live) return;
+  actions.setView("map"); // before the start: Follow would pick its floor
+  actions.scrub(0);
+}
