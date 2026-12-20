@@ -6,7 +6,7 @@ import type { CampusIndex } from "../../../schema/floorplan";
 import type { LayoutEntry } from "./building";
 import type { Room } from "./floors";
 import type { Built, BuiltFloor, CampusScene } from "./scene";
-import type { underTap } from "./underTap";
+import type { underTap } from "./selection/underTap";
 import type { Stage } from "../stage";
 import { pointRef, waterRef, type Amenities } from "../map/places/amenities.ts";
 import type { Marks } from "../map/ground/osmGround.ts";

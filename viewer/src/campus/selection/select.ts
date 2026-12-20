@@ -1,0 +1,95 @@
+// The building, floor, room or place picked, and the view of it: its floors, tags, plan and camera.
+import * as THREE from "three";
+import type { cameraModes } from "../../camera/cameraModes";
+import type { campusFraming } from "../../camera/framing";
+import type { devGraph } from "../../dev/navGraph";
+import type { propMeshes } from "../../interior/propMeshes";
+import type { loopLine } from "../../map/places/loops";
+import type { playback } from "../../route/walkthrough/playback";
+import type { campusSearch } from "../../search";
+import type { Stage } from "../../stage";
+import { ui, type PoiRef, type Spot } from "../../ui/store";
+import type { Room } from "../floors";
+import { status } from "../loadSequence";
+import type { Plans } from "../plan/plans";
+import type { Built, BuiltFloor, CampusScene } from "../scene";
+import { MAIN, siteOf } from "../sites";
+import type { Tags } from "../tags";
+import { OPENING, type ShownBuildings } from "./shown";
+
+interface Deps {
+  cam: ReturnType<typeof cameraModes>;
+  framing: ReturnType<typeof campusFraming>;
+  tags: Tags;
+  plans: Plans;
+  props: ReturnType<typeof propMeshes>;
+  loop: ReturnType<typeof loopLine>;
+  graph: ReturnType<typeof devGraph> | null;
+  buildings: ShownBuildings;
+  /** Made after this: both need select or what it needs. */
+  walker: () => ReturnType<typeof playback>;
+  search: () => ReturnType<typeof campusSearch>;
+}
+
+export function selection(st: Stage, campus: CampusScene, { cam, framing, tags, plans, props, loop, graph, buildings, walker, search }: Deps) {
+  const { renderer, scene, ground, redraw } = st;
+  const { look } = cam;
+
+  function select(id: string | null, frame = true) {
+    const prev = campus.current, current = campus.select(id);
+    if (prev && prev !== current) tags.dropRooms(prev);
+    if (current) tags.rooms(current), framing.saveCampus(siteOf(current.id) ?? MAIN);
+    buildings.showExteriors();
+    ui.set({ building: current && { id: current.id, name: current.name, floors: current.floors.map((f) => ({ id: f.id, level: f.level })).reverse() } });
+    showFloor(null);
+    if (current && !buildings.filled(current.id)) status(OPENING);
+    if (!frame) return;
+    if (current) framing.frameBuilding(current);
+    else if (prev) framing.leaveBuilding(prev);
+  }
+
+  async function showFloor(floorId: string | null) {
+    redraw(); // for the sync changes below; the overlay redraws when it arrives
+    plans.clear();
+    tags.unpin();
+    if (ui.get().place) ui.set({ place: null }); // goToRoom sets it again after this
+    const f = campus.showFloor(floorId, cam.mode === "follow" ? walker().nearBuilt() : []); // a route crossing's next building, cut too
+    const wasGround = ground.visible;
+    ground.visible = !!ui.get().explore || (ui.get().layers.ground && (!f || f.order >= 1));
+    if (ground.visible !== wasGround) renderer.shadowMap.needsUpdate = true;
+    tags.zoom();
+    graph?.count(f?.id);
+    props.restack(); // props follow their floors' visibility
+    st.invalidateAO();
+    ui.set({ floor: f ? f.id : null });
+    if (!f) return status("");
+    status(`Rendering floor ${f.level}…`);
+    if (await plans.draw(f)) status("");
+  }
+
+  function goToRoom(b: Built, f: BuiltFloor, r: Room) {
+    const [label, x, z] = r;
+    select(b.id, false);
+    showFloor(f.id);
+    ui.set({ place: search().ref(b, f, r) });
+    tags.pin(r, `${b.id} ${label}`, f.group, x, 1.5, z);
+    look(new THREE.Vector3(x, campus.y(f), z), 40, 1200);
+  }
+
+  function goToPoi(p: PoiRef) {
+    const f = p.floorId ? campus.floor(p.floorId) : undefined; // an indoor place (water point) shows its floor
+    select(f ? campus.buildingOf(f.id)!.id : null, false);
+    if (f) showFloor(f.id);
+    ui.set({ place: p });
+    const y = f ? campus.y(f) : st.y(p.x, p.z);
+    if (f) tags.pin(p, p.name, f.group, p.x, 1.5, p.z);
+    else tags.pin(p, p.name, scene, p.x, y + 9, p.z); // high, clear of the models
+    if (!loop.frame(p)) look(new THREE.Vector3(p.x, y, p.z), f ? 40 : p.kind === "residence" ? 150 : 60, 1200); // a whole building needs more room
+  }
+
+  return {
+    select, showFloor, goToRoom, goToPoi,
+    pickSpot: (r: Spot) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); },
+    clearPlace: () => (tags.unpin(), ui.set({ place: null }), redraw()),
+  };
+}

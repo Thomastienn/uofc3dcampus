@@ -23,7 +23,7 @@ export function applySettings(st: Stage, { exteriors, surr, showExteriors, keep 
   }
   setLabels(readLabels(() => localStorage.getItem(LABELS_KEY)));
 
-  /** Show the model kinds that are on (stage.ts parts; exteriors by code in main.ts showExteriors) and remember them. Scenery off hides
+  /** Show the model kinds that are on (stage.ts parts; exteriors by code in campus/selection/shown.ts) and remember them. Scenery off hides
    *  the BARE kinds whatever the switches say; they come back as set on leaving it. */
   function setModels(m: Models) {
     ui.set({ models: m });

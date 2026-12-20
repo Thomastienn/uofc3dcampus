@@ -202,7 +202,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
   /** A route link's route is found, missed, failed or 15 s late: its graphs (2.6 MB) get the line alone. A link that needs the whole campus opens last: no wait. */
   const first = r && !whole ? new Promise<void>((done) => (routed = () => (clearTimeout(late), done()))) : Promise.resolve();
   let opened: Promise<void> | undefined, asked: Promise<void> | undefined;
-  /** b and floor at once; ?place and a route once `found` settles (main.ts: every search source is in or has failed), so
+  /** b and floor at once; ?place and a route once `found` settles (campus/loadSequence.ts: every search source is in or has failed), so
    *  the first hit is the one a full search gives and a miss is final. Opens once, however often it is called. */
   const open = (found: Promise<unknown>) => (opened ??= (async () => {
     if (r && !whole) late = setTimeout(routed, 15_000); // a route or a search source that never comes must not hold the map back for good
@@ -218,11 +218,11 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     /** Save Settings switches: not while ?off is in the URL, as ?quality (stage.ts). */
     keep: !q.has("off"),
     /** The URL opens a view that needs the whole campus (?off, ?year, ?explore, ?shot, #cam: screenshots and test runs): the
-     *  loading screen waits for apply(). Any other link's waits for open() alone (main.ts). */
+     *  loading screen waits for apply(). Any other link's waits for open() alone (campus/loadSequence.ts). */
     whole,
-    /** The loading screen waits for more than the buildings, so main.ts lifts it after 20 s whatever has come. */
+    /** The loading screen waits for more than the buildings, so campus/loadSequence.ts lifts it after 20 s whatever has come. */
     linked: whole || !!p || !!r,
-    /** The map and the 3D buildings are fetched after this (main.ts). */
+    /** The map and the 3D buildings are fetched after this (campus/loadSequence.ts). */
     first,
     open,
     /** ?off and ?year (after `doors`: campus/closedLook.ts load), then b, floor, place and a route (open), then #cam over them; resolves once all are applied. */

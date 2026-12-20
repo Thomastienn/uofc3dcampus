@@ -49,7 +49,7 @@ export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vecto
   st.scene.add(pins);
   /** Chip element -> its spot, folded pin -> its point, for the map's click handler (MapControls takes the pointer, as in campus/tags.ts). */
   const spotOf = new WeakMap<Element, Spot>(), pointOf = new WeakMap<Element, THREE.Vector3>();
-  /** World point of s: a room or indoor place over its floor, an outdoor place high, clear of the models (main.ts goToPoi). */
+  /** World point of s: a room or indoor place over its floor, an outdoor place high, clear of the models (campus/selection/select.ts goToPoi). */
   function at(s: Spot): THREE.Vector3 | null {
     if ("kind" in s) {
       const f = s.floorId ? campus.floor(s.floorId) : undefined;
