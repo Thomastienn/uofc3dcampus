@@ -1,6 +1,6 @@
 // Graphics: a preset (Very low, Low, Medium, High, Auto) or Custom, and the settings it stands for (Graphics); ?quality= in the URL
 // wins and is not saved. High, Medium and Low have the same features at falling quality; Low holds still (no frames but on a
-// change). Very low is the map alone: no textures, trees, cars or sky effects. Auto stays at Very low on phones; on the rest it
+// change). Very low, the default, is the map alone: no textures, trees, cars or sky effects. Auto stays at Very low on phones; on the rest it
 // starts at High (or the level it settled on last time) and steps down while frames run slow, timed only while the
 // camera moves once loading is done. It never steps up: each step loads models, in the background (only a picked setting shows
 // the switching screen). Changing any one setting makes it Custom, unless the result matches a preset. Ultra is High with the map drawn as a photo city (ultra/city.ts);
@@ -55,10 +55,10 @@ export function readGraphics(saved: string | null): Graphics {
 export const QUALITY_KEY = "quality";
 const isQuality = (q: string | null): q is Quality => q === "auto" || q === "custom" || q === "ultra" || ORDER.includes(q as Level);
 
-/** ?quality= in the URL, else the saved setting, else auto on phones and high on the rest. */
-export const readQuality = (search: string, saved: string | null, phone: boolean): Quality => {
+/** ?quality= in the URL, else the saved setting, else very low, so a first visit is smooth and about finding places. */
+export const readQuality = (search: string, saved: string | null): Quality => {
   const q = new URLSearchParams(search).get("quality");
-  return isQuality(q) ? q : isQuality(saved) ? saved : phone ? "auto" : "high";
+  return isQuality(q) ? q : isQuality(saved) ? saved : "verylow";
 };
 
 /** ?phone=1 or ?phone=0 forces the phone (coarse pointer) path on or off; null: as the device says. */

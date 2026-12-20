@@ -2,14 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { autoPilot, frameSampler, graphicsOf, lower, presetOf, PRESETS, readAuto, readGraphics, readPhone, readQuality, startLevel, tierUrl } from "./quality.ts";
 
-test("the URL wins over the saved setting; junk falls back to the device default", () => {
-  assert.equal(readQuality("?dev&quality=low", "high", false), "low");
-  assert.equal(readQuality("?dev", "high", false), "high");
-  assert.equal(readQuality("", "medium", false), "medium");
-  assert.equal(readQuality("?quality=best", "nope", true), "auto");
-  assert.equal(readQuality("", null, false), "high");
-  assert.equal(readQuality("", null, true), "auto");
-  assert.equal(readQuality("?quality=verylow", null, false), "verylow");
+test("the URL wins over the saved setting; junk falls back to very low", () => {
+  assert.equal(readQuality("?dev&quality=low", "high"), "low");
+  assert.equal(readQuality("?dev", "high"), "high");
+  assert.equal(readQuality("", "medium"), "medium");
+  assert.equal(readQuality("?quality=best", "nope"), "verylow");
+  assert.equal(readQuality("", null), "verylow");
+  assert.equal(readQuality("?quality=high", null), "high");
 });
 
 test("auto starts phones at very low, the rest where it settled, else at high; steps stop at the ends", () => {
@@ -73,11 +72,11 @@ test("settings matching a preset are that preset, any change makes them custom; 
   assert.equal(presetOf({ ...PRESETS.medium, trees: 1 }), null);
   assert.equal(presetOf({ ...PRESETS.high, smooth: false, satellite: "standard" }), null);
   assert.equal(startLevel("custom", false), null);
-  assert.equal(readQuality("", "custom", false), "custom");
+  assert.equal(readQuality("", "custom"), "custom");
 });
 
 test("ultra is high plus the photo city; auto cannot start there", () => {
-  assert.equal(readQuality("?quality=ultra", "low", false), "ultra");
+  assert.equal(readQuality("?quality=ultra", "low"), "ultra");
   assert.equal(startLevel("ultra", false, "low"), "high");
   const g = graphicsOf("ultra", "high", null);
   assert.deepEqual(g, { ...PRESETS.high, ultra: true });
