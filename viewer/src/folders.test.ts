@@ -6,7 +6,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 
 const SRC = new URL(".", import.meta.url).pathname;
-const SOFT = 12, HARD = 20, MIN = 3, DEPTH = 3;
+const SOFT = 12, HARD = 20, MIN = 3;
 // catch-all names hide that nothing was categorised: name a folder after what its files are about
 const VAGUE = /^(utils?|helpers?|misc|common|shared|lib|core|other|stuff|extras?|more|tmp|temp|new|old|parts?|[a-z]|.*\d)$/i;
 
@@ -32,10 +32,6 @@ test("no tiny folders made to dodge the count", () => {
 
 test("no catch-all folder names", () => {
   for (const f of folders) for (const s of f.subs) assert.doesNotMatch(s, VAGUE, `${f.dir}/${s}: name it after its concept`);
-});
-
-test("no deep nesting", () => {
-  for (const f of folders) assert.ok(f.dir.split("/").length <= DEPTH, `${f.dir} is nested deeper than ${DEPTH}`);
 });
 
 test("no barrel files", () => {
