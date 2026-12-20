@@ -127,7 +127,8 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     // a place's sub starts with what it is: "Café", "Bus stop 5408", "Parking", "Public art"
     // the rest of its sub is context: "coffee msc" from "Café · MSC floor 01", "bus 20" from "Bus stop 5408 · Routes 9, 20"
     const own = (p: PoiRef) => (PLACE_WORDS[p.placeId ?? ""] ?? []).map(words);
-    for (const p of [...places, ...(amenities?.points ?? []).map(pointRef)]) add([p.name, p.sub.split(" · ")[0], ...osmNames(factOf(osm, p)?.tags)], [...(TAGS[p.kind] ?? []), ...own(p), ...said(factOf(osm, p)?.tags)], [words(p.sub)], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
+    for (const p of [...places, ...(amenities?.points ?? []).map(pointRef)]) add([p.name, p.sub.split(" · ")[0], ...osmNames(factOf(osm, p)?.tags)], [...(TAGS[p.kind] ?? []), ...own(p), ...said(factOf(osm, p)?.tags)], [words(p.sub)], p.x, p.z,
+      (m) => ({ ...p, sub: p.sub + (p.path ? "" : away(m)) })); // a loop's own length is there already: a second one would read as its length too
     for (const w of amenities?.water ?? []) add([w.name, "Drinking water"], TAGS.water, [], w.x, w.z, (m) => {
       const p = waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined);
       return { ...p, sub: p.sub + away(m) };

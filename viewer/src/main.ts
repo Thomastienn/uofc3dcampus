@@ -13,7 +13,7 @@ import { campusFraming } from "./camera/framing";
 import { exploreView } from "./explore/explore";
 import { loadMap } from "./map/ground/dressing";
 import { satelliteGround } from "./map/ground/satellite";
-import { readTraffic, type Traffic } from "./life/movers/cars/rush";
+import { readTraffic, TRAFFIC_KEY, type Traffic } from "./life/movers/cars/rush";
 import { surroundings } from "./map/ground/surroundings";
 import { campusBox, located } from "./map/location/gps";
 import { levelOf } from "./map/location/floorTrack";
@@ -48,13 +48,14 @@ import { decodeTerrain, type TerrainBin } from "./map/ground/terrain";
 import { navGraph, router } from "./route/route";
 import { campusSearch } from "./search";
 import { isPlace } from "./map/places/places";
+import { loopLine } from "./map/places/loops";
 import { loadSources } from "./map/places/sources";
 import { minimap } from "./route/walkthrough/minimap";
 import { playback } from "./route/walkthrough/playback";
 import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
 import { addCredits, bind, ui, type Layer, type PoiRef, type Spot } from "./ui/store";
-import { LABEL_KINDS, LABELS_KEY, readLabels, type LabelKind, type Labels } from "./ui/labels";
+import { LABEL_KINDS, LABELS_KEY, readLabels, remember, type LabelKind, type Labels } from "./ui/labels";
 import { exteriorKind, MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./ui/models";
 import { CLOCK_KEY, readClock } from "./life/clock";
 import { BARE } from "./quality";
@@ -115,6 +116,7 @@ const campus = campusScene(st.y);
 const tags = campusTags(st, campus, (e) => under(e));
 occupancyLabels(st, campus);
 const osmMap = osmLayer(st, (at, size) => look(at, size, 1200));
+const loop = loopLine(st, (at, size) => look(at, size, 1200));
 /** The shown floor's plan overlay and the raster-only floors (campus/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
@@ -155,8 +157,6 @@ function setLayer(l: Layer, on: boolean) {
   else if (l === "graph") setVisible("nav", on);
 }
 
-/** Save a setting. Storage blocked: the switch works, it is just not remembered. */
-const remember = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch {} };
 
 /** Show the tag categories that are on (style.css hides each `no-<kind>`) and remember them. */
 function setLabels(l: Labels) {
@@ -181,7 +181,6 @@ setModels(readModels(() => localStorage.getItem(MODELS_KEY)));
 // scenery off (very low): its kinds hidden and the exteriors untextured, whatever the switches; back as set on leaving it
 st.onLevel(() => (setModels(ui.get().models), exteriors.textures(layer("textures") && st.graphics().scenery)));
 
-const TRAFFIC_KEY = "campusfinder.traffic";
 /** The Traffic setting (life/movers/cars/traffic.ts reads it): remembered. */
 function setTraffic(t: Traffic) {
   ui.set({ traffic: t });
@@ -306,7 +305,7 @@ function goToPoi(p: PoiRef) {
   const y = f ? campus.y(f) : st.y(p.x, p.z);
   if (f) tags.pin(p, p.name, f.group, p.x, 1.5, p.z);
   else tags.pin(p, p.name, scene, p.x, y + 9, p.z); // high, clear of the models
-  look(new THREE.Vector3(p.x, y, p.z), f ? 40 : p.kind === "residence" ? 150 : 60, 1200); // a whole building needs more room
+  if (!loop.frame(p)) look(new THREE.Vector3(p.x, y, p.z), f ? 40 : p.kind === "residence" ? 150 : 60, 1200); // a whole building needs more room
 }
 
 /** Search and tag campus places and residences; other places (art, sports) are only searched. */

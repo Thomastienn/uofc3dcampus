@@ -12,7 +12,8 @@ const WEEKEND = [0.16, 0.12, 0.1, 0.1, 0.1, 0.1, 0.13, 0.18, 0.27, 0.38, 0.48, 0
 export type Traffic = "auto" | "off" | "light" | "normal" | "heavy";
 /** Share of the peak's cars each fixed Traffic setting drives; auto follows rush(), never under light (the quietest hour). */
 export const TRAFFIC = { light: 0.35, normal: 0.65, heavy: 1 } as const;
-export const readTraffic = (saved: string | null): Traffic => (saved === "auto" || saved === "off" || Object.hasOwn(TRAFFIC, saved ?? "") ? (saved as Traffic) : "auto");
+export const TRAFFIC_KEY = "campusfinder.traffic";
+export const readTraffic =(saved: string | null): Traffic => (saved === "auto" || saved === "off" || Object.hasOwn(TRAFFIC, saved ?? "") ? (saved as Traffic) : "auto");
 /** The share of cars driving at date under setting t. */
 export const carShare = (t: Traffic, date: Date, a: AcademicDates | null) => (t === "auto" ? Math.max(TRAFFIC.light, rush(date, a)) : t === "off" ? 0 : TRAFFIC[t]);
 

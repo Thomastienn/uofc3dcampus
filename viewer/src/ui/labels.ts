@@ -1,5 +1,5 @@
 // Map tag categories the Settings switches show and hide, and their saved state (one localStorage key).
-// Pure (no DOM) so it can be tested; main.ts sets a `no-<kind>` class on the tag layer per hidden kind (style.css).
+// Pure (no DOM, but for remember) so it can be tested; main.ts sets a `no-<kind>` class on the tag layer per hidden kind (style.css).
 
 export const LABEL_KINDS = {
   building: "Buildings", room: "Rooms", washroom: "Washrooms", water: "Water",
@@ -9,6 +9,8 @@ export const LABEL_KINDS = {
 export type LabelKind = keyof typeof LABEL_KINDS;
 export type Labels = Record<LabelKind, boolean>;
 export const LABELS_KEY = "campusfinder.labels";
+/** Save a setting. Storage blocked: the switch works, it is just not remembered. */
+export const remember = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch {} };
 
 /** Helpers for a set of category switches saved as one JSON object: the labels here, the models in models.ts. */
 export function switches<K extends string>(names: Record<K, string>) {
