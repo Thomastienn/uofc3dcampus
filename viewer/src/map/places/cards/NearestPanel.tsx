@@ -14,15 +14,15 @@ import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton
 import { VStack } from "@astryxdesign/core/VStack";
 import { Banknote, Coffee, Droplet, Dumbbell, Info, LampDesk, Microwave, ShoppingBag, Toilet, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { minutes, presetOf, PRESETS } from "../../route/prefs";
-import type { NearKind } from "../../search";
-import { Header, size, touch } from "../../ui/Header";
-import { actions, buildingOf, isSpot, spotName, type Building, type Spot, type UIState } from "../../ui/store";
-import { eta } from "../../campus/facts/hours/closed";
-import { openSay } from "../../campus/facts/hours/dining";
-import { openAt, routeClock } from "../../campus/facts/hours/spotHours";
-import { useRecreation } from "../../recreation/live";
-import { dropInPlace, onNow } from "../../recreation/sessions";
+import { minutes, presetOf, PRESETS } from "../../../route/prefs";
+import type { NearKind } from "../../../search";
+import { Header, size, touch } from "../../../ui/Header";
+import { actions, buildingOf, isSpot, spotName, type Building, type Spot, type UIState } from "../../../ui/store";
+import { eta } from "../../../campus/facts/hours/closed";
+import { openSay } from "../../../campus/facts/hours/dining";
+import { openAt, routeClock } from "../../../campus/facts/hours/spotHours";
+import { useRecreation } from "../../../recreation/live";
+import { dropInPlace, onNow } from "../../../recreation/sessions";
 import { SpotItem, spotKey } from "./SpotItem";
 
 /** What can be asked for: its label, as one ("No washroom…"), and the kinds of room and place it lists. */

@@ -1,0 +1,68 @@
+// The bare land under the map fills: the far skirt to the horizon, the hills (data/terrain.json) and, below high, the plane that
+// shows the sun's shadows.
+import * as THREE from "three";
+import { patch } from "../life/hooks";
+import type { terrain } from "../map/ground/terrain";
+import { NO_AO } from "../post";
+import { litGround } from "./look";
+
+/** `invalidate`: the cached AO is stale (the hills are in). */
+export function bareLand(renderer: THREE.WebGLRenderer, scene: THREE.Scene, invalidate: () => void) {
+  // below high the ground fills are unlit, so a transparent plane above them shows the shadows (the terrain mesh, once loaded)
+  // no depth write: a transparent overlay that wrote depth hid the lamp pools under it whenever three sorted it first (camera angle)
+  const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.42, depthWrite: false }));
+  shadowCatcher.position.y = 0.03;
+  shadowCatcher.receiveShadow = true;
+  shadowCatcher.name = "shadow catcher";
+  scene.add(shadowCatcher);
+  /** Lay the shadow catcher on the terrain, 0.03 m up like the flat one. */
+  function catchOnTerrain({ pos, index }: ReturnType<ReturnType<typeof terrain>["mesh"]>) {
+    const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)).setIndex(index);
+    g.computeVertexNormals();
+    g.computeBoundingSphere();
+    // drop CPU vertex/index copies once uploaded to VRAM (only boundingSphere is read on CPU)
+    const release = function (this: THREE.BufferAttribute) { this.array = new Float32Array(0); };
+    const posA = g.attributes.position, normA = g.attributes.normal;
+    if (posA instanceof THREE.BufferAttribute) posA.onUpload(release);
+    if (normA instanceof THREE.BufferAttribute) normA.onUpload(release);
+    g.index?.onUpload(function (this: THREE.BufferAttribute) { this.array = new Uint16Array(0); });
+    shadowCatcher.geometry.dispose();
+    shadowCatcher.geometry = g;
+    // the land as a solid surface just under the map fills (lowest at -0.95), so a gap shows the hillside, not what is under it;
+    // drawn after fills (renderOrder 5) so Early-Z skips the ~95% covered by campus fills and buildings
+    const hills = new THREE.Mesh(g, hillsMat);
+    hills.name = "hills"; // life/blades.ts grows grass on it
+    hills.receiveShadow = false; // lies at y = -1 under campus fills; outside campus no buildings cast shadows onto it
+    hills.position.y = -1;
+    hills.renderOrder = 5;
+    hills.layers.set(NO_AO); // sits under campus fills and casts no shadow: skip 61k tris in AO depth pass
+    ground.add(hills);
+    invalidate();
+  }
+
+  const ground = new THREE.Group();
+  scene.add(ground);
+  // base land under the per-building ground patches, so gaps between them don't show the sky.
+  // Drawn after buildings, fills and hills at far-plane clip depth so Early-Z skips ~99% of its pixels (even where terrain y < 0)
+  // while writing depth to occlude the skyDome behind it. Coloured as unmapped ground, not the haze, so a gap does not look like a hole
+  const LAND = 0xd9dfcc;
+  const farLand = !renderer.capabilities.logarithmicDepthBuffer;
+  const landMat = litGround({ color: LAND, depthWrite: farLand }), hillsMat = litGround({ color: LAND });
+  if (farLand) {
+    patch(landMat, "landFar", (s) => {
+      s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+        #ifdef USE_REVERSED_DEPTH_BUFFER
+          gl_Position.z = 1e-6 * gl_Position.w;
+        #else
+          gl_Position.z = 0.999999 * gl_Position.w;
+        #endif`);
+    });
+  }
+  const land = new THREE.Mesh(new THREE.PlaneGeometry(4e4, 4e4).rotateX(-Math.PI / 2), landMat);
+  land.receiveShadow = false; // outer horizon skirt beyond campus shadows
+  land.renderOrder = farLand ? 10 : -1;
+  land.layers.set(NO_AO); // outer horizon skirt beyond AO clip box: skip in AO depth pass
+  ground.add(land);
+
+  return { ground, land, hillsMat, shadowCatcher, catchOnTerrain };
+}

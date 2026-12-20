@@ -1,5 +1,5 @@
 // Model categories the Settings switches show and hide, to spare a slow device the drawing, and their saved state (one localStorage key).
-// Pure (no DOM) so it can be tested; apply.ts shows and hides stage.ts part(kind) groups and main.ts, by code, the exterior models.
+// Pure (no DOM) so it can be tested; apply.ts shows and hides stage.ts part(kind) groups and campus/selection/shown.ts, by code, the exterior models.
 
 import { switches } from "./labels.ts";
 

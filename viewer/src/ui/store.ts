@@ -143,7 +143,7 @@ export interface UIState {
   explode: number;
   /** The Graphics preset, or custom (quality.ts). */
   quality: Quality;
-  /** The Graphics settings in use (stage.ts, saved across reloads when custom). */
+  /** The Graphics settings in use (settings/graphics.ts, saved across reloads when custom). */
   graphics: Graphics;
   /** This GPU and this site can show Ultra graphics. */
   ultra: boolean;

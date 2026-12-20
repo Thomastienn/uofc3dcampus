@@ -4,7 +4,7 @@ import type { LayoutEntry } from "./building";
 import type { Xform } from "../geometry";
 import type { RoomRef } from "../ui/store";
 import { buildingId, floorIn, floorY, resolve, type Room } from "./floors.ts";
-import type { Area } from "./underTap";
+import type { Area } from "./selection/underTap";
 
 export interface BuiltFloor {
   id: string;

@@ -8,7 +8,7 @@ import { floorBatches } from "./plan/floorBatch";
 import type { Plans } from "./plan/plans";
 import type { Built, BuiltFloor } from "./scene";
 import type { Tags } from "./tags";
-import { readArea } from "./underTap";
+import { readArea } from "./selection/underTap";
 
 /** Run async tasks, n at a time. */
 export const pool = (tasks: (() => Promise<unknown>)[], n: number) =>

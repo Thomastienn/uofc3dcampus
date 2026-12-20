@@ -1,4 +1,4 @@
-/* the day chart of PulsePanel.tsx; its own file, as style.css is near its size limit */
+/* the day chart of PulsePanel.tsx */
 .pulse-chart {
   container-type: inline-size;
   position: relative;

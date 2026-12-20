@@ -1,6 +1,6 @@
 import { List } from "@astryxdesign/core/List";
 import { VStack } from "@astryxdesign/core/VStack";
-import { SpotItem, spotKey } from "../../map/places/SpotItem";
+import { SpotItem, spotKey } from "../../map/places/cards/SpotItem";
 import { Header } from "../Header";
 import { actions, type UIState } from "../store";
 

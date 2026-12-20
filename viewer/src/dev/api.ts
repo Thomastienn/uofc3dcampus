@@ -37,7 +37,7 @@ export async function settled(st: Pick<Stage, "rendered">, cam: { readonly mode:
   await st.rendered();
 }
 
-/** The window.cf handle; `loaded` settles once main() has loaded the campus. */
+/** The window.cf handle; `loaded` settles once loadCampus() has loaded the campus. */
 export function devApi(st: Stage, loaded: Promise<unknown>, { campus, cam, exteriors, select, showFloor, route, walker }: Deps) {
   const { renderer, scene, camera, controls } = st;
   const { gpu } = ui.get();

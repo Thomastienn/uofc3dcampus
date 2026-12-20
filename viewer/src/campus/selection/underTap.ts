@@ -1,13 +1,13 @@
 // What is under a tap that misses every tag: a room of the shown floor, or a building's drawn body.
 import * as THREE from "three";
-import type { Point } from "../../../schema/floorplan";
-import { pixelRay } from "../camera/flat.ts";
-import { inside } from "../geometry.ts";
-import type { Stage } from "../stage";
-import { WALL_H, type BakedArea } from "./building.ts";
-import type { campusExteriors } from "./exterior";
-import type { Room } from "./floors";
-import type { Built, BuiltFloor, CampusScene } from "./scene";
+import type { Point } from "../../../../schema/floorplan";
+import { pixelRay } from "../../camera/flat.ts";
+import { inside } from "../../geometry.ts";
+import type { Stage } from "../../stage";
+import { WALL_H, type BakedArea } from "../building.ts";
+import type { campusExteriors } from "../exterior";
+import type { Room } from "../floors";
+import type { Built, BuiltFloor, CampusScene } from "../scene";
 
 /** An outline on a floor, world [x, z] (m). `id`: the space id (Room[3]) of a room a tap picks; none where a tap picks nothing: a corridor, an unlabelled space, the floor's plate. */
 export interface Area { id?: string; ring: Point[] }

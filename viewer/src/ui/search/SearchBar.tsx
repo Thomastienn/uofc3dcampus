@@ -17,7 +17,7 @@ import { DateHits, useDateHits } from "../../dates/DateHits";
 import type { Kind } from "../../dates/list";
 import { EventHits, useEventHits } from "../../events/EventHits";
 import type { Listed } from "../../events/events";
-import { SpotItem, spotKey } from "../../map/places/SpotItem";
+import { SpotItem, spotKey } from "../../map/places/cards/SpotItem";
 import { CampusMenu } from "../CampusMenu";
 import { size } from "../Header";
 import { actions, isSpot, type UIState } from "../store";

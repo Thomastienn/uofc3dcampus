@@ -15,7 +15,7 @@ interface Deps {
 }
 
 export function applySettings(st: Stage, { exteriors, surr, showExteriors, keep }: Deps) {
-  /** Show the tag categories that are on (style.css hides each `no-<kind>`) and remember them. */
+  /** Show the tag categories that are on (campus/tags.css hides each `no-<kind>`) and remember them. */
   function setLabels(l: Labels) {
     ui.set({ labels: l });
     for (const k of Object.keys(LABEL_KINDS) as LabelKind[]) st.labels.domElement.classList.toggle(`no-${k}`, !l[k]);
@@ -23,7 +23,7 @@ export function applySettings(st: Stage, { exteriors, surr, showExteriors, keep 
   }
   setLabels(readLabels(() => localStorage.getItem(LABELS_KEY)));
 
-  /** Show the model kinds that are on (stage.ts parts; exteriors by code in main.ts showExteriors) and remember them. Scenery off hides
+  /** Show the model kinds that are on (stage.ts parts; exteriors by code in campus/selection/shown.ts) and remember them. Scenery off hides
    *  the BARE kinds whatever the switches say; they come back as set on leaving it. */
   function setModels(m: Models) {
     ui.set({ models: m });

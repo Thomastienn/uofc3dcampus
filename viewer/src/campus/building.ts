@@ -2,7 +2,7 @@
 import type { BBox, BuildingFile, Floor, Point, Primitive } from "../../../schema/floorplan";
 import { Batch, CONTEXT, FURNITURE, rings, roles, toWorld, unionBBox, type Xform } from "../geometry.ts";
 import type { Room } from "./floors.ts";
-import type { Area } from "./underTap.ts";
+import type { Area } from "./selection/underTap.ts";
 
 export interface LayoutEntry {
   status: "placed" | "other_component" | "unplaced";

@@ -24,9 +24,9 @@ import { OfflineNotice } from "../offline/OfflineUI";
 import { DevPanel } from "../dev/DevPanel";
 import { BuildingPanel } from "../campus/facts/BuildingPanel";
 import { WhereToPark } from "../map/places/parking/ParkingPanel";
-import { NearestPanel } from "../map/places/NearestPanel";
-import { PlacePanel } from "../map/places/PlacePanel";
-import { spotKey } from "../map/places/SpotItem";
+import { NearestPanel } from "../map/places/cards/NearestPanel";
+import { PlacePanel } from "../map/places/cards/PlacePanel";
+import { spotKey } from "../map/places/cards/SpotItem";
 import { CoursePanel } from "../courses/CoursePanel";
 import type { CourseRef } from "../courses/courses";
 import { PulsePanel } from "../courses/pulse/PulsePanel";
@@ -191,7 +191,7 @@ export function App() {
       </VStack>
       {s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}
       <LocateMe s={s} bottom={narrow ? Math.min(s.insets.bottom, Math.max(0, innerHeight - s.insets.top - LOCATE_H - 8)) : null} />
-      {/* a graphics change loads models: a modal over everything, Settings too, until it is done (auto quality waits too, stage.ts) */}
+      {/* a graphics change loads models: a modal over everything, Settings too, until it is done (auto quality waits too, settings/graphics.ts) */}
       <Dialog isOpen={s.switching !== null} onOpenChange={() => {}} purpose="required" width={320} padding={4}>
         <ProgressBar label="Switching graphics…" value={(s.switching ?? 1) * 100} hasValueLabel />
       </Dialog>
