@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
-import { byMonth, coming, dateRows, findDates, leftText, whenText } from "./list.ts";
+import { byDay, byMonth, coming, dateRows, findDates, leftText, whenText } from "./list.ts";
 
 const A: AcademicDates = {
   formatVersion: 1, source: "https://x.test/dates", fetched: "2026-12-18", credits: [], covers: ["2026-09-01", "2027-04-27"],
@@ -39,9 +39,16 @@ test("each date has the kind its words say, and one no kind claims is still list
 
 test("only what is not over, by month, with the dates that have no day last", () => {
   const months = byMonth(coming(ROWS, "2026-12-28"), "2026-12-28");
-  assert.deepEqual(months.map(([m]) => m), ["December 2026", "January 2027", "February 2027", "March 2027", "April 2027", "No day yet"]);
+  assert.deepEqual(months.map(([m]) => m), ["December 2026", "January 2027", "February 2027", "March 2027", "April 2027", "No day posted yet"]);
   assert.deepEqual(months[0][1].map((r) => r.text), ["Holiday observance, university closed"]);
   assert.deepEqual(byMonth(coming(ROWS, "2027-02-16"), "2027-02-16")[0], ["February 2027", [ROWS.find((r) => r.text.startsWith("Term break"))]]);
+});
+
+test("a day's dates share one date, and one already on is under now", () => {
+  const days = (today: string) => byDay(coming(ROWS, today), today).map(([day, rows]) => [day, rows.length]);
+  assert.deepEqual(days("2027-01-22").slice(0, 2), [["2027-01-29", 2], ["2027-02-01", 1]]);
+  assert.deepEqual(days("2027-02-15").slice(0, 3), [["now", 1], ["2027-02-15", 1], ["2027-03-31", 1]]);
+  assert.deepEqual(days("2027-02-15").at(-1), [null, 2]);
 });
 
 test("when a date is, in words", () => {

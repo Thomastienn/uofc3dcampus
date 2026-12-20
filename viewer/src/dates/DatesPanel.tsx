@@ -1,12 +1,14 @@
 // The university's dates (list.ts), opened from the Dates chip under the search field or a date found by search: what is
-// still to come by month, one kind at a time if wanted, and a calendar to follow.
+// still to come by month and day, the nearest months first, one kind at a time if wanted, and a calendar to follow.
 import { Button } from "@astryxdesign/core/Button";
-import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { Popover } from "@astryxdesign/core/Popover";
 import { Text } from "@astryxdesign/core/Text";
-import { ToggleButton } from "@astryxdesign/core/ToggleButton";
+import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
 import { CalendarPlus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -17,59 +19,81 @@ import { Sources } from "../campus/facts/Sources";
 import { isOld, LIMIT, readOn } from "../campus/facts/sources";
 import { sceneDate } from "../life/clock";
 import { Header, size } from "../ui/Header";
-import { byMonth, coming, dateRows, KINDS, leftText, whenText, type Kind } from "./list";
+import { byDay, byMonth, coming, dateRows, dayText, KINDS, leftText, type DateRow, type Kind } from "./list";
+
+/** Months shown before "Show later dates". */
+const MONTHS = 2;
+/** How near a day is said from this many days before it. */
+const NEAR = 14;
 
 function FollowCalendar({ kind }: { kind: Kind | null }) {
-  const feed = `webcal://${location.host}/api/dates.ics${kind ? `?kind=${kind}` : ""}`, label = KINDS.find((k) => k.id === kind)?.label;
+  const feed = `webcal://${location.host}/api/dates.ics${kind ? `?kind=${kind}` : ""}`;
+  const label = `Add ${KINDS.find((k) => k.id === kind)?.label.toLowerCase() ?? "dates"} to your calendar`;
   return (
-    <Collapsible defaultIsOpen={false} trigger={<HStack gap={2} vAlign="center"><CalendarPlus size={16} aria-hidden /><Text>Add to your calendar</Text></HStack>}>
-      <VStack gap={2} paddingBlock={2}>
-        <Text type="supporting">{`Follows ${label ? `the “${label}” dates` : "every date"}. If the university moves one, your calendar app picks it up the next time it checks, often within a day.`}</Text>
-        <HStack gap={2} wrap="wrap">
-          <Button size={size} label="Apple or Outlook" href={feed} />
-          <Button size={size} label="Google Calendar" href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(feed)}`} target="_blank" rel="noopener noreferrer" />
-        </HStack>
-        <Text type="supporting">Google adds calendars only from a computer. They then show on your phone too.</Text>
-      </VStack>
-    </Collapsible>
+    <Popover label={label} alignment="end" width={248} content={
+      <List edge="flush">
+        <ListItem label="Apple or Outlook" href={feed} />
+        <ListItem label="Google Calendar" description="On a computer only" href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(feed)}`} target="_blank" rel="noopener noreferrer" />
+      </List>
+    }>
+      <IconButton size={size} variant="ghost" label={label} tooltip={label} icon={<CalendarPlus size={18} />} />
+    </Popover>
+  );
+}
+
+/** A day's dates, its date once at their left. */
+function Day({ day, rows, today }: { day: string | null; rows: DateRow[]; today: string }) {
+  const near = day && day !== "now" && Date.parse(day) - Date.parse(today) <= NEAR * 864e5 ? leftText({ ...rows[0], to: undefined }, today) : "";
+  return (
+    <ListItem align="start"
+      startContent={day && (
+        <VStack gap={0} hAlign="center" width={36}>
+          <Text weight="semibold" hasTabularNumbers>{day === "now" ? "Now" : Number(day.slice(8))}</Text>
+          {day !== "now" && <Text type="supporting">{dayText(day).slice(0, 3)}</Text>}
+        </VStack>
+      )}
+      label={
+        <VStack gap={3}>
+          {rows.map((r, i) => {
+            const more = !r.from ? [r.term, r.printed].filter(Boolean).join(" · ") : r.to && `Until ${dayText(r.to)}`;
+            return <VStack key={i} gap={0}><Text>{r.text}</Text>{more && <Text type="supporting">{more}</Text>}</VStack>;
+          })}
+        </VStack>
+      }
+      endContent={near && <Text type="supporting" hasTabularNumbers>{near}</Text>} />
   );
 }
 
 /** kind: the one shown, null for all; held by App, so a search can open the panel at one. */
 export function DatesPanel({ kind, onKind, onClose }: { kind: Kind | null; onKind: (k: Kind | null) => void; onClose: () => void }) {
-  const [dates, setDates] = useState<AcademicDates | "failed" | null>(null);
+  const [dates, setDates] = useState<AcademicDates | "failed" | null>(null), [all, setAll] = useState(false);
   useEffect(() => void loadAcademic().then((d) => setDates(d ?? "failed")), []);
   const today = campusIso(sceneDate(location.search)).slice(0, 10);
   const left = useMemo(() => (dates && dates !== "failed" ? coming(dateRows(dates), today) : []), [dates, today]);
   if (!dates || dates === "failed")
     return <Header title="University dates" sub={dates ? "Could not load the dates. Check your connection." : "Loading…"} onClose={onClose} />;
 
-  const months = byMonth(left.filter((r) => !kind || r.kind === kind), today);
-  const checked = readOn(dates.fetched).replace("read", "Checked");
+  const months = byMonth(left.filter((r) => !kind || r.kind === kind), today), shown = all || kind ? months : months.slice(0, MONTHS);
   return (
-    <VStack gap={4}>
-      <Header title="University dates" sub={isOld(dates.fetched, LIMIT.dates) ? `${checked}. Some may have changed since.` : checked} onClose={onClose} />
-      <HStack gap={1} wrap="wrap" role="group" aria-label="Kind of date">
-        {KINDS.filter((k) => left.some((r) => r.kind === k.id)).map((k) => (
-          <ToggleButton key={k.id} size={size} elevation="low" label={k.label} isPressed={kind === k.id} onPressedChange={(on) => onKind(on ? k.id : null)}>{k.label}</ToggleButton>
-        ))}
+    <VStack gap={5}>
+      <Header title="University dates" sub={isOld(dates.fetched, LIMIT.dates) ? `${readOn(dates.fetched).replace("read", "Checked")}. Some may have changed since.` : undefined}
+        action={<FollowCalendar kind={kind} />} onClose={onClose} />
+      <HStack className="ui-kinds">
+        <ToggleButtonGroup size={size} label="Kind of date" value={kind} onChange={(v) => onKind(v as Kind | null)}>
+          {KINDS.filter((k) => left.some((r) => r.kind === k.id)).map((k) => <ToggleButton key={k.id} value={k.id} label={k.label}>{k.label}</ToggleButton>)}
+        </ToggleButtonGroup>
       </HStack>
-      <FollowCalendar kind={kind} />
       {!months.length && <Text color="secondary">None still to come on the Registrar’s page.</Text>}
-      {months.map(([month, rows]) => (
-        <List key={month} density="compact" edge="flush" header={<Text weight="semibold">{month}</Text>}>
-          {rows.map((r, i) => (
-            <ListItem key={i} align="first-line" label={<Text>{r.text}</Text>}
-              description={<Text type="supporting" hasTabularNumbers>{[whenText(r), r.term].filter(Boolean).join(" · ")}</Text>}
-              endContent={r.from && <Text type="supporting" hasTabularNumbers>{leftText(r, today)}</Text>} />
-          ))}
+      {shown.map(([month, rows]) => (
+        <List key={month} density="balanced" edge="flush" header={<Heading level={3}>{month}</Heading>}>
+          {byDay(rows, today).map(([day, rs]) => <Day key={day} day={day} rows={rs} today={today} />)}
         </List>
       ))}
-      <VStack gap={2}>
-        <Text type="supporting">{`The Registrar’s page goes up to ${readOn(dates.covers[1]).replace("read ", "")}. Later dates show here once they are posted.`}</Text>
-        <Text type="supporting">Law, medicine and veterinary medicine <Link href="https://calendar.ucalgary.ca/acadsched" isExternalLink>may have other dates</Link>: check with the faculty.</Text>
+      {shown.length < months.length && <Button size={size} label="Show later dates" onClick={() => setAll(true)} />}
+      <VStack gap={1}>
+        <Text type="supporting">Law, medicine and veterinary medicine <Link href="https://calendar.ucalgary.ca/acadsched" isExternalLink>may differ</Link>.</Text>
+        <Sources list={[{ what: "All dates", kind: "fact", source: dates.credits[0].source, url: dates.source, date: readOn(dates.fetched), note: `Goes up to ${readOn(dates.covers[1]).replace("read ", "")}` }]} />
       </VStack>
-      <Sources list={[{ what: "All dates", kind: "fact", source: dates.credits[0].source, url: dates.source, date: readOn(dates.fetched) }]} />
     </VStack>
   );
 }

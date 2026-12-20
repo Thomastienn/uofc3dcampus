@@ -43,16 +43,27 @@ const show = (d: string, options: Intl.DateTimeFormatOptions) => new Date(`${d}T
 export function byMonth(rows: DateRow[], today: string): [month: string, rows: DateRow[]][] {
   const out: [string, DateRow[]][] = [];
   for (const r of rows) {
-    const month = r.from ? show(r.from < today ? today : r.from, { month: "long", year: "numeric" }) : "No day yet";
+    const month = r.from ? show(r.from < today ? today : r.from, { month: "long", year: "numeric" }) : "No day posted yet";
     if (out.at(-1)?.[0] === month) out.at(-1)![1].push(r);
     else out.push([month, [r]]);
   }
   return out;
 }
+/** A month's rows by the day they start, for one date beside all of them: "now" for those already on, null for those with no day. */
+export function byDay(rows: DateRow[], today: string): [day: string | null, rows: DateRow[]][] {
+  const out: [string | null, DateRow[]][] = [];
+  for (const r of rows) {
+    const day = r.from && r.from < today ? "now" : r.from;
+    if (out.length && out.at(-1)![0] === day) out.at(-1)![1].push(r);
+    else out.push([day, [r]]);
+  }
+  return out;
+}
+/** "Fri, Jan 29" */
+export const dayText = (d: string) => show(d, { weekday: "short", month: "short", day: "numeric" });
 /** "Fri, Jan 29", "Fri, Dec 25 to Thu, Dec 31", "Early May, 2027" as printed, "Not posted yet". */
 export function whenText(r: DateRow): string {
-  const day = (d: string) => show(d, { weekday: "short", month: "short", day: "numeric" });
-  return !r.from ? r.printed ?? "Not posted yet" : r.to ? `${day(r.from)} to ${day(r.to)}` : day(r.from);
+  return !r.from ? r.printed ?? "Not posted yet" : r.to ? `${dayText(r.from)} to ${dayText(r.to)}` : dayText(r.from);
 }
 /** "Today", "Tomorrow", "In 12 days", "On now"; "" with no day. */
 export function leftText(r: DateRow, today: string): string {
