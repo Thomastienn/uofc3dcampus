@@ -20,7 +20,7 @@ import { Header, size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { RoutePanel } from "./RoutePanel";
 import { SettingsScreen } from "./Settings";
-import { actions, isSpot, previewing, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
+import { actions, isSpot, leavePreview, previewing, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
 import { norm, nothingMatches } from "./results";
 import { raises } from "./sheet";
 import { placeQuery } from "../camera/link";
@@ -109,14 +109,6 @@ export function App() {
   /** The route's preview was opened by its button; a new route, or one more stop, starts without it. */
   const [previewed, setPreviewed] = useState(false), preview = previewing(s, previewed);
   useEffect(() => setPreviewed(false), [!s.route, !!over, adding]);
-  /** Back to the route's summary, at its start. Played over a GPS walk, it only stops: the next fix puts the walker back. */
-  const closePreview = () => {
-    setPreviewed(false);
-    actions.setPlaying(false);
-    if (s.walk?.live) return;
-    actions.setView("map"); // before the start: Follow would pick its floor
-    actions.scrub(0);
-  };
   // a GPS start is where you were then: route on from where you are now
   const start = (r: NonNullable<UIState["route"]>) => ("kind" in r.from && r.from.kind === "here" ? actions.here() ?? r.from : r.from);
   /** The place as one more stop of the route, where it takes one. */
@@ -190,7 +182,7 @@ export function App() {
   /** What is open, the top layer first, each with what closes it. */
   const cards: [open: unknown, close: () => void][] = [
     [spot, osm.close], [course, () => setCourse(null)], [pulse, () => setPulse(false)], [event, () => setPicked(null)], [over, actions.clearPlace],
-    [s.route && adding, () => setAdding(false)], [preview, closePreview], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
+    [s.route && adding, () => setAdding(false)], [preview, () => (setPreviewed(false), leavePreview())], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
     [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], // under their Directions
     [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
     [s.shown, actions.clearShown], [s.building, () => actions.selectBuilding(null)],

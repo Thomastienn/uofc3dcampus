@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { backCloses, layerStep, type Page } from "./back.ts";
-import { previewing, type UIState } from "./store.ts";
+import { bind, leavePreview, previewing, ui, type Actions, type UIState } from "./store.ts";
 
 /** A browser tab with this app in it: like a real one, go() lands later (land()). */
 function tab(at0?: number) {
@@ -113,6 +113,18 @@ test("a preview is open once opened, moved or seen in another view, not while GP
   assert.equal(open({ live: true, playing: true }), true); // played over the GPS walk: Back stops that alone
   assert.deepEqual([open(null), open(null, true)], [false, true]); // found again
   assert.equal(previewing({ route: null, walk: null }, true), false);
+});
+
+test("leaving the preview goes to the start on the map, but over a GPS walk it only stops", () => {
+  const did: unknown[] = [];
+  const note = (name: string) => (v: unknown) => void did.push([name, v]);
+  bind({ setPlaying: note("playing"), setView: note("view"), scrub: note("scrub") } as unknown as Actions);
+  ui.set(onRoute({ playing: true, s: 9, view: "follow" }));
+  leavePreview();
+  assert.deepEqual(did.splice(0), [["playing", false], ["view", "map"], ["scrub", 0]]);
+  ui.set(onRoute({ playing: true, s: 9, view: "follow", live: true }));
+  leavePreview();
+  assert.deepEqual(did, [["playing", false]]);
 });
 
 test("what opens while the history still steps back counts", () => {

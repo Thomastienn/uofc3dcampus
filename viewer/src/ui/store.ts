@@ -363,3 +363,10 @@ export const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credit
 /** Set by main.ts before the overlay mounts. */
 export let actions: Actions;
 export const bind = (a: Actions) => void (actions = a);
+/** Back to the route's summary, at its start. Played over a GPS walk, the preview only stops: the next fix puts the walker back. */
+export function leavePreview() {
+  actions.setPlaying(false);
+  if (state.walk?.live) return;
+  actions.setView("map"); // before the start: Follow would pick its floor
+  actions.scrub(0);
+}
