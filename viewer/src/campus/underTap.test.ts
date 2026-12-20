@@ -81,3 +81,13 @@ test("with no building open a tap just beside one picks it; with one open it doe
   const click = (o: boolean, clientX: number) => scene({ open: o, model }).hit({ clientX, clientY: 20 } as MouseEvent).id;
   assert.deepEqual([click(false, 210), click(false, 194), click(false, 190), click(true, 194)], ["TI", "TI", null, null]);
 });
+
+test("a tap on a model of no building says which one, a building close beside it or not; a tap beside that model does not", () => {
+  /** Art left of x = 200 px, then a building from x = 200 px, or nothing. */
+  const at = (clientX: number, right?: string) =>
+    scene({ open: false, model: (r) => (r.direction.x > 0.0001 ? right : "ART_SPIRE") }).hit({ clientX, clientY: 20 } as MouseEvent);
+  assert.deepEqual(at(150), { id: null, model: "ART_SPIRE" });
+  assert.deepEqual(at(194, "TI"), { id: "TI", model: "ART_SPIRE" });
+  assert.deepEqual(at(210, "TI"), { id: "TI" });
+  assert.equal(at(206).model, undefined, "6 px off the art");
+});
