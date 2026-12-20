@@ -18,7 +18,7 @@ import { snowBanks } from "../src/map/ground/snowbanks.ts";
 import type { Places } from "../src/map/places/places.ts";
 import { authoredProps, checkInteriors, type Bounds, type InteriorFile } from "../src/interior/authored.ts";
 import { placeProps } from "../src/interior/placeProps.ts";
-import { floorProps } from "../src/interior/props.ts";
+import { floorProps } from "../src/interior/planProps/props.ts";
 import { roomProps, type Water } from "../src/interior/roomProps.ts";
 import type { RoomUse } from "../src/interior/roomUse/recipes.ts";
 import { studyFurniture } from "../src/interior/roomUse/study.ts";

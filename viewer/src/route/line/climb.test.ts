@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { BoxProp, NavNode } from "../../../schema/floorplan";
+import type { BoxProp, NavNode } from "../../../../schema/floorplan";
 import { climb, climbing, floorChanges } from "./climb.ts";
-import { stairWalk } from "../interior/stair.ts";
+import { stairWalk } from "../../interior/stair.ts";
 
 const node = (id: string, floorId: string, x: number, z: number, kind: NavNode["kind"] = "stair"): NavNode => ({ id, floorId, point: [x, z], kind });
 const Y: Record<string, number> = { F1: 0, F2: 4, F3: 8 };

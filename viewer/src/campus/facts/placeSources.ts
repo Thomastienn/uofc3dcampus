@@ -1,5 +1,5 @@
 // The sources behind a place's or room's card, for Sources.tsx: what each was read for, when, and whether it states a fact,
-// we guessed from it, or it does not say. Only what the card shows gets a row. A listed car park has its own (map/places/parking.ts
+// we guessed from it, or it does not say. Only what the card shows gets a row. A listed car park has its own (map/places/parking/parking.ts
 // lotSources). Pure.
 import { itemsIn, roomAt, type Bookable } from "../../booking/bookable.ts";
 import type { Credit } from "../../map/places/amenities.ts";
@@ -14,7 +14,7 @@ import { readOn, type FactSource } from "./sources.ts";
 export const PLANS: Credit = { what: "Floor plans", source: "University of Calgary", url: "https://ucalgary-gs.maps.arcgis.com" };
 export const OSM: Credit = { what: "Buildings, roads, paths, bus stops and parking", source: "© OpenStreetMap contributors (ODbL)", url: "https://www.openstreetmap.org/copyright" };
 
-/** What the rows are made from. open: the hours the card shows (store.ts openAt). */
+/** What the rows are made from. open: the hours the card shows (hours/spotHours.ts openAt). */
 export interface Known {
   credits: Credit[]; facts: Facts | null; dining: Dining | null; bookable: Bookable | null; room?: RoomFacts;
   open: { state: string; building?: boolean; live?: Live };

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { Parking, Seen } from "../../map/places/parking.ts";
+import type { Parking, Seen } from "../../map/places/parking/parking.ts";
 import { reach } from "../../route/reach/live.ts";
-import { bind, ui, type Actions } from "../../ui/store.ts";
+import type { Actions } from "../../ui/actions.ts";
+import { bind, ui } from "../../ui/store.ts";
 import type { Facts } from "../facts/facts.ts";
 import { gone, onYear, onYearCars, setYear, undated } from "./past.ts";
 import { carCount, carSpots, photoOf, readYear, stood, yearLine } from "./years.ts";

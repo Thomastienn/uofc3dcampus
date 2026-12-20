@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Actions } from "./actions.ts";
 import { backCloses, layerStep, type Page } from "./back.ts";
-import { bind, leavePreview, previewing, ui, type Actions, type UIState } from "./store.ts";
+import { bind, leavePreview, previewing, ui, type UIState } from "./store.ts";
 
 /** A browser tab with this app in it: like a real one, go() lands later (land()). */
 function tab(at0?: number) {

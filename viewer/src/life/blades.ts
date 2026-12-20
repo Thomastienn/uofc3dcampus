@@ -2,7 +2,7 @@
 // eye moves. They stand on the map's soft fills, found by drawing those from above, and take the lawn's own colour, season, light and
 // litter (nature/grass.ts), as their material is the ground's.
 import * as THREE from "three";
-import { litGround } from "../look";
+import { litGround } from "../lighting/look";
 import { MAP_KINDS } from "../map/ground/osmGround";
 import { mats } from "../mesh";
 import { NO_AO } from "../post";

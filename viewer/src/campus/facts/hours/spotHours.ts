@@ -1,0 +1,29 @@
+// What is open: the one clock it is asked for, and a building's or spot's hours from the data files the store holds.
+import { sceneDate } from "../../../life/clock.ts";
+import { libraryAt, type Live } from "../../../libraryhours/place.ts";
+import type { UnitState } from "../../../libraryhours/state.ts";
+import { buildingOf, ui, type Spot } from "../../../ui/store.ts";
+import { stateAt, type OpenState } from "./closed.ts";
+import { outletAt, PLACES } from "./dining.ts";
+
+/** The one clock for what is open: routes, the closed tint, shutters and Nearest. The planned leaveAt, else now (or ?time= / ?date=). */
+export const routeClock = () => (ui.get().leaveAt !== null ? new Date(ui.get().leaveAt!) : sceneDate(location.search));
+/** A building's hours rows (campus/facts/hours/closed.ts stateAt takes them); undefined until facts load or when it has none. */
+export const hoursOf = (b: string) => ui.get().facts?.buildings[b]?.hours;
+/** A spot's food outlet (data/dining.json), if it is one. */
+export function outletOf(s: Spot) {
+  const id = "kind" in s ? s.placeId : undefined;
+  return id ? ui.get().dining?.outlets.find((x) => PLACES[x.location.commerceAttributes.url_key]?.includes(id)) : undefined;
+}
+/** A spot's hours at `at`: the library's own when it is one of the library's units (libraryhours/map.ts) and its live hours are
+ *  in, else its food outlet's (data/dining.json), else its building's, unless that is `inside` (the user is in it already:
+ *  leaving is free); unknown outdoors. `label`: a special period that closes the outlet ("Block Week"); `live`: the library read. */
+export function openAt(s: Spot, at: Date, inside?: string): OpenState & Partial<UnitState> & { label?: string | null; building?: boolean; live?: Live } {
+  const lib = "kind" in s && s.placeId ? libraryAt({ placeId: s.placeId }, at) : undefined;
+  if (lib) return lib;
+  const o = outletOf(s);
+  const own = o && outletAt(o.location.aemAttributes.hoursOfOperation.schedule, at);
+  if (own && own.state !== "unknown") return own;
+  const b = buildingOf(s);
+  return b && b !== inside ? { ...stateAt(hoursOf(b), at), building: true } : { state: "unknown", until: null };
+}

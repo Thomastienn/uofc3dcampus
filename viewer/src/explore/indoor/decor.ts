@@ -6,7 +6,7 @@ import { SHELL_H } from "../../campus/building.ts";
 import type { BuiltFloor } from "../../campus/scene";
 import { triangulate } from "../../geometry.ts";
 import { signBoards } from "../../interior/placeSigns.ts";
-import { pairOffset } from "../../interior/props.ts";
+import { pairOffset } from "../../interior/planProps/props.ts";
 import { BAY, finishes, occlusion } from "./finishes.ts";
 import type { Cut } from "../hall/plan.ts";
 import { opened } from "./links.ts";

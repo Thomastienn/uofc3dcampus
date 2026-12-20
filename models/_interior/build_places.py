@@ -19,7 +19,7 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import build_interior as bi  # noqa: E402
+import interiorkit as bi  # noqa: E402
 
 PALETTE = {
     "wood": "B98A5A", "top": "DAD7D0", "steel": "B5B8BA", "steel_dk": "8E9295", "dark": "3A3D40", "black": "1A1A1A",

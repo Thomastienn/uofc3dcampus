@@ -6,7 +6,7 @@ import { Slider } from "@astryxdesign/core/Slider";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useYearSeen } from "../../map/places/LotSeen";
+import { useYearSeen } from "../../map/places/parking/LotSeen";
 import { size } from "../../ui/Header";
 import type { UIState } from "../../ui/store";
 import { setYear, THIS_YEAR } from "./past";

@@ -1,7 +1,7 @@
 // Nearest: the few washrooms, water points, food outlets and so on with the least walk from where the user is, floors,
 // stairs and their route options counted (route/nav.ts nearestFew), not the straight line. The start is the located
 // position, else the picked room or place, else the selected building (its way in nearest each), else the user is
-// asked; never the camera. A tap routes there. Places open at the route clock (store.ts routeClock) list first; each row
+// asked; never the camera. A tap routes there. Places open at the route clock (spotHours.ts routeClock) list first; each row
 // says whether it is open when the walk gets there, where hours are known (a food outlet's own, else its building's).
 // Under Fitness, places with a drop-in time on then (recreation/sessions.ts) say it and list before those.
 import { Button } from "@astryxdesign/core/Button";
@@ -14,14 +14,15 @@ import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton
 import { VStack } from "@astryxdesign/core/VStack";
 import { Banknote, Coffee, Droplet, Dumbbell, Info, LampDesk, Microwave, ShoppingBag, Toilet, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { minutes, presetOf, PRESETS } from "../../route/prefs";
-import type { NearKind } from "../../search";
-import { Header, size, touch } from "../../ui/Header";
-import { actions, buildingOf, isSpot, openAt, routeClock, spotName, type Building, type Spot, type UIState } from "../../ui/store";
-import { eta } from "../../campus/facts/hours/closed";
-import { openSay } from "../../campus/facts/hours/dining";
-import { useRecreation } from "../../recreation/live";
-import { dropInPlace, onNow } from "../../recreation/sessions";
+import { minutes, presetOf, PRESETS } from "../../../route/prefs";
+import type { NearKind } from "../../../search";
+import { Header, size, touch } from "../../../ui/Header";
+import { actions, buildingOf, isSpot, spotName, type Building, type Spot, type UIState } from "../../../ui/store";
+import { eta } from "../../../campus/facts/hours/closed";
+import { openSay } from "../../../campus/facts/hours/dining";
+import { openAt, routeClock } from "../../../campus/facts/hours/spotHours";
+import { useRecreation } from "../../../recreation/live";
+import { dropInPlace, onNow } from "../../../recreation/sessions";
 import { SpotItem, spotKey } from "./SpotItem";
 
 /** What can be asked for: its label, as one ("No washroom…"), and the kinds of room and place it lists. */

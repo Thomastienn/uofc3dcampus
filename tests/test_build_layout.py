@@ -5,6 +5,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import build_layout as bl  # noqa: E402
+from layout_solve import solve, stair_ties  # noqa: E402
 
 # Synthetic campus: world centre (m) and footprint size (m) per building.
 WORLD = {"A": (0.0, 0.0), "B": (120.0, -40.0), "C": (60.0, 90.0), "Z": (999.0, 999.0)}
@@ -35,7 +36,7 @@ def campus(extra_nbs=()):
 
 
 def test_recovers_relative_positions_and_origins():
-    cen, origin, comp, resid, nobs, ref, dropped = bl.solve(campus())
+    cen, origin, comp, resid, nobs, ref, dropped = solve(campus())
     for b in "BC":
         assert np.allclose(cen[b] - cen["A"], np.subtract(WORLD[b], WORLD["A"]), atol=1e-6)
     # page origin is world origin relative to the same frame
@@ -47,11 +48,11 @@ def test_recovers_relative_positions_and_origins():
 
 def test_rejects_wrong_size_and_drops_gross_outlier():
     # C drawn 40% too big and 30 m off on B's page (other polygon): rejected by size up front
-    cen, _, _, _, _, _, dropped = bl.solve(campus([("C", (30.0, 0.0), 1.4)]))
+    cen, _, _, _, _, _, dropped = solve(campus([("C", (30.0, 0.0), 1.4)]))
     assert not dropped
     assert np.allclose(cen["C"] - cen["A"], WORLD["C"], atol=1e-6)
     # C drawn right size but 30 m off: outlier, dropped, fit stays exact
-    cen, _, _, _, _, _, dropped = bl.solve(campus([("C", (30.0, 0.0))]))
+    cen, _, _, _, _, _, dropped = solve(campus([("C", (30.0, 0.0))]))
     assert [d[:2] for d in dropped] == [("B/F01", "C")]
     assert np.allclose(cen["C"] - cen["A"], WORLD["C"], atol=1e-6)
 
@@ -61,7 +62,7 @@ def test_floor_without_footprint_uses_outline_anchor():
     f = floor("A/F03", "A", (-10.0, -20.0), 0.05, fp=False)
     f["outline"] = bbox("A", (-10.0, -20.0), 0.05)
     blds["A"]["floors"].append(f)
-    cen, origin, *_ = bl.solve(blds)
+    cen, origin, *_ = solve(blds)
     assert np.allclose(origin["A/F03"] - cen["A"], (-10.0, -20.0), atol=1e-3)
 
 
@@ -69,7 +70,7 @@ def test_layout_centres_main_and_moves_others_beside_it():
     blds = campus()
     blds["R"] = {"ids": ["R"], "floors": [{"id": "R/F1", "mpp": None, "page": [792, 612], "frame": None,
                                            "fp": None, "outline": None, "nbs": []}]}
-    cen, origin, comp, _, _, ref, _ = bl.solve(blds)
+    cen, origin, comp, _, _, ref, _ = solve(blds)
     w = bl.layout(blds, cen, origin, comp, ref)
     lo = np.min([w[b]["center"] - w[b]["size"] / 2 for b in "ABC"], axis=0)
     hi = np.max([w[b]["center"] + w[b]["size"] / 2 for b in "ABC"], axis=0)
@@ -85,7 +86,7 @@ def test_layout_moves_groups_onto_osm_footprints():
     blds = campus()
     blds["R"] = {"ids": ["R"], "floors": [{"id": "R/F1", "mpp": None, "page": [792, 612], "frame": None,
                                            "fp": None, "outline": None, "nbs": []}]}
-    cen, origin, comp, _, _, ref, _ = bl.solve(blds)
+    cen, origin, comp, _, _, ref, _ = solve(blds)
     box = lambda b, d=(0, 0): [*np.subtract(np.add(WORLD[b], d), np.divide(SIZE[b], 2)),
                                *np.add(np.add(WORLD[b], d), np.divide(SIZE[b], 2))]
     # A is 2 m off in OSM, B and C exact: the median shift ignores A's error
@@ -107,12 +108,12 @@ def test_stairs_place_a_floor_whose_footprint_is_missing():
     for f, o, m in ((f1, (-100.0, -80.0), 0.25), (f2, (-60.0, -50.0), 0.15)):
         f["order"] = int(f["id"][-1])
         f["stairs"] = {k: list(np.subtract(w, o) / m) for k, w in world.items()}
-    cen, origin, *_ = bl.solve(blds)
+    cen, origin, *_ = solve(blds)
     assert np.allclose(origin["A/F02"] - cen["A"], (-60.0, -50.0), atol=0.01)  # outline's 25 m pull: weak
     # stairs that disagree on the shift (renumbered: other shafts) tie nothing
     f2["stairs"]["02X"] = list(np.array(f2["stairs"]["02X"]) + 100)
     f2["stairs"]["03Y"] = list(np.array(f2["stairs"]["03Y"]) - 100)
-    assert bl.stair_ties([("A", f1), ("A", f2)]) == []
+    assert stair_ties([("A", f1), ("A", f2)]) == []
 
 
 def test_ground_outline_places_a_building_with_no_footprint():
@@ -126,8 +127,8 @@ def test_ground_outline_places_a_building_with_no_footprint():
         f["order"] = int(f["id"][-1])
         f["stairs"] = {k: list(np.subtract(w, o) / m) for k, w in world.items()}
     blds["C"]["floors"] = [f1, f2]
-    assert sum(t[3] for t in bl.stair_ties([("C", f1), ("C", f2)])) == 1.0
-    cen, origin, *_ = bl.solve(blds)
+    assert sum(t[3] for t in stair_ties([("C", f1), ("C", f2)])) == 1.0
+    cen, origin, *_ = solve(blds)
     assert np.allclose(origin["C/F01"] - cen["C"], np.subtract((0.0, 40.0), WORLD["C"]), atol=0.01)
     assert np.allclose(origin["C/F02"] - cen["C"], np.subtract((10.0, 30.0), WORLD["C"]), atol=0.01)
 
@@ -137,7 +138,7 @@ def test_manual_tie_overrides_a_wrong_footprint():
     blds = campus()
     f2 = blds["A"]["floors"][1]
     f2["fp"] = bbox("A", (-60.0, -50.0), 0.15, shift=(30.0, 0.0))
-    cen, origin, *_, dropped = bl.solve(blds, manual={"A/F02": {"to": "A/F01", "shift": [40.0, 30.0]}})
+    cen, origin, *_, dropped = solve(blds, manual={"A/F02": {"to": "A/F01", "shift": [40.0, 30.0]}})
     assert np.allclose(origin["A/F02"] - origin["A/F01"], (40.0, 30.0), atol=1e-6)
     assert [d[:2] for d in dropped] == [("A/F02", "A")]
 
@@ -161,7 +162,7 @@ def test_osm_anchor_ignores_a_plan_stub_missing_in_osm():
     f = {"id": "S/F01", "mpp": mpp, "page": [792, 612], "frame": None, "fp": list(page.bounds), "outline": None,
          "nbs": [], "order": 1, "shape": page}
     blds = {"S": {"ids": ["S"], "floors": [f]}}
-    cen, origin, comp, _, _, ref, _ = bl.solve(blds)
+    cen, origin, comp, _, _, ref, _ = solve(blds)
     osm = {"S": list(block.bounds)}
     w = bl.layout(blds, cen, origin, comp, ref, osm)  # bbox centre only
     assert np.hypot(*(w["S"]["floors"]["S/F01"][1] - o)) > 4.9

@@ -2,7 +2,7 @@
 // then its film curve. It goes on what surface() marks, so floor plans, routes, signs and rooms keep their exact colours; on Ultra
 // itself it is off, as the city is graded there already (city/web/src/post.js).
 import * as THREE from "three";
-import { groundTint } from "../../look.ts";
+import { groundTint } from "../../lighting/look.ts";
 import { satUniforms } from "../../map/ground/satellite.ts";
 import { cityLight } from "../../ultra/light.ts";
 import { fragDecl } from "../glsl.ts";

@@ -3,10 +3,11 @@
 import * as THREE from "three";
 import type { CampusScene } from "../../campus/scene";
 import { eta, stateAt, type OpenState } from "../../campus/facts/hours/closed";
+import { hoursOf, routeClock } from "../../campus/facts/hours/spotHours";
 import { fastestOutdoor } from "../prefs";
 import { routeWeather } from "../../life/hooks";
 import type { Stage } from "../../stage";
-import { hoursOf, routeClock, ui, type Spot } from "../../ui/store";
+import { ui, type Spot } from "../../ui/store";
 import type { navigator, Place } from "../nav";
 import { BANDS, reach, REACH_MAX } from "./live";
 import { buildingsReached, reachFrom, reachMinutes, stretches, upTo, type Stretch } from "./search";

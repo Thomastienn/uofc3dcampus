@@ -1,7 +1,7 @@
 // Stairs walked up their flights: the graph's stair edge hops straight between the stair nodes (space centroids) of two
 // floors, which the route line and walk view would show as a jump through the middle of the stair.
-import type { BoxProp, NavNode } from "../../../schema/floorplan";
-import { stairWalk } from "../interior/stair.ts";
+import type { BoxProp, NavNode } from "../../../../schema/floorplan";
+import { stairWalk } from "../../interior/stair.ts";
 
 /** A route point, partway up a stair if `lift`: t of the way from its floor's height to `lift.floorId`'s (campus nodeY). */
 export type RouteNode = NavNode & { lift?: { floorId: string; t: number } };

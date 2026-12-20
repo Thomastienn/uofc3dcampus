@@ -4,24 +4,22 @@
 import type { Credit, PointKind } from "../map/places/amenities";
 import type { Facts } from "../campus/facts/facts";
 import type { MapMode } from "../campus/modes/mapModes.ts";
-import type { Parking } from "../map/places/parking";
+import type { Parking } from "../map/places/parking/parking";
 import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
-import type { NearKind } from "../search";
 import type { RouteOption } from "../route/options.ts";
 import type { GroundLine } from "../route/ground.ts";
 import type { Stage } from "../route/walkthrough/walk.ts";
 import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
-import { sceneDate, type Clock, type Season } from "../life/clock.ts";
+import type { Clock, Season } from "../life/clock.ts";
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
-import { stateAt, type HoursWarning, type OpenState } from "../campus/facts/hours/closed.ts";
-import { outletAt, PLACES, type Dining } from "../campus/facts/hours/dining.ts";
+import type { HoursWarning } from "../campus/facts/hours/closed.ts";
+import type { Dining } from "../campus/facts/hours/dining.ts";
 import type { OsmFacts } from "../campus/facts/osmFacts.ts";
-import { libraryAt, type Live } from "../libraryhours/place.ts";
-import type { UnitState } from "../libraryhours/state.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
 import type { Explorer } from "../explore/explore";
+import type { Actions } from "./actions.ts";
 import { allLabels, type Labels } from "./settings/labels.ts";
 import { PRESETS } from "../quality.ts";
 import { allModels, type Models } from "./settings/models.ts";
@@ -119,7 +117,7 @@ export interface UIState {
   outdoorMode: OutdoorMode;
   /** Walking pace for the minutes shown and for when a route gets to each building. */
   pace: Pace;
-  /** When the user plans to leave (ms since 1970), null for now; see routeClock. */
+  /** When the user plans to leave (ms since 1970), null for now; see routeClock (campus/facts/hours/spotHours.ts). */
   leaveAt: number | null;
   /** `live`: GPS has put the walker on this route (route/walkthrough/follow.ts), so the panel shows where you are, not the preview player. */
   /** `here`: where the walker is; `next`: the building or floor after it, null once on the last. */
@@ -145,7 +143,7 @@ export interface UIState {
   explode: number;
   /** The Graphics preset, or custom (quality.ts). */
   quality: Quality;
-  /** The Graphics settings in use (stage.ts, saved across reloads when custom). */
+  /** The Graphics settings in use (settings/graphics.ts, saved across reloads when custom). */
   graphics: Graphics;
   /** This GPU and this site can show Ultra graphics. */
   ultra: boolean;
@@ -174,7 +172,7 @@ export interface UIState {
   academic: AcademicDates | null;
   /** What OpenStreetMap adds to the cards (campus/facts/osmFacts.ts); null until loaded, or when the file is missing. */
   osm: OsmFacts | null;
-  /** The university's car parks (map/places/parking.ts); null until loaded, or when the file is missing. */
+  /** The university's car parks (map/places/parking/parking.ts); null until loaded, or when the file is missing. */
   parking: Parking | null;
   /** The scene's clock (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season on very low. */
   mood: { night: boolean; season: Season | null };
@@ -187,82 +185,6 @@ export interface UIState {
 
 /** The selected building. */
 export type Building = NonNullable<UIState["building"]>;
-
-export interface Actions {
-  /** spotsOnly: no buildings, for a route's start; best: only the hits matching as well as the first. */
-  search(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
-  pickRoom(r: Spot): void;
-  /** Pin the best-matching rooms and places of the search for q on the map at once (map/places/shown.ts). */
-  showAll(q: string): void;
-  clearShown(): void;
-  /** Resolves once the route is found, or found to have no way. */
-  route(from: Spot, to: Spot): Promise<void>;
-  /** `from` by the walk from each to `to` on the user's route preferences, nearest first (route/nav.ts nearest); those with no way there are left out.
-   *  `to` a building: the walk to its way in nearest each; `end` is where that walk ends, to route there. */
-  walksTo<T extends Spot>(from: T[], to: Spot | Building): Promise<{ place: T; walk: { meters: number; seconds: number; end: Spot } }[]>;
-  /** Every room and place of these kinds (search.ts ofKind), the candidates walksFrom ranks. */
-  ofKind(kinds: NearKind[]): Spot[];
-  /** The `n` of `to` with the least walk from `from` on the user's route preferences, nearest first (route/nav.ts nearestFew): floors
-   *  and stairs count, the straight line does not. `from` a building: from its way in nearest each. `start` and `end` are where
-   *  the walk starts and ends (a way in, for a building or a place known only by its building), to route between them. */
-  walksFrom<T extends Spot>(from: Spot | Building, to: T[], n: number): Promise<{ place: T; walk: { meters: number; seconds: number; start: Spot; end: Spot } }[]>;
-  /** A route through several stops (at most route/tour.ts MAX_STOPS), or a round trip; `listed`: in this order, else the shortest. */
-  tour(from: Spot, stops: Spot[], listed: boolean, loop: boolean): Promise<void>;
-  /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */
-  here(): Spot | null;
-  /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/location/nearRooms.ts); [] when unsure. */
-  nearYou(): Spot[];
-  clearNear(): void;
-  clearRoute(): void;
-  /** The route ahead is blocked or unsafe: route again from the walker, around the next stretch. */
-  avoidAhead(): void;
-  /** Save route preferences and pace; a route on screen is found again. */
-  setRoutePrefs(prefs: Prefs, pace: Pace, mode?: OutdoorMode): void;
-  /** Plan to leave at a time (ms), or null for now; a route on screen is found again for it. */
-  setLeaveAt(at: number | null): void;
-  /** Walk another way offered instead (RouteAlt.i), just this once: the preferences stay. */
-  chooseRoute(i: number): void;
-  clearPlace(): void;
-  selectBuilding(id: string | null): void;
-  /** Fly to a campus (campus/sites.ts CAMPUSES) and start there next time. */
-  setCampus(c: string): void;
-  showFloor(id: string | null): void;
-  setLayer(l: Layer, on: boolean): void;
-  setLabels(l: Labels): void;
-  setModels(m: Models): void;
-  setClock(c: Clock): void;
-  setExplode(v: number): void;
-  setDrone(on: boolean): void;
-  setExplore(on: boolean, drop?: PointerEvent): void;
-  zoom(inward: boolean): void;
-  /** 2D (straight down) or 3D (tilted) map. */
-  setTopDown(on: boolean): void;
-  setMapMode(m: MapMode): void;
-  /** Compass: back to north up, or from north up turn the map with the phone. */
-  compass(): void;
-  /** Attach the compass needle SVG element so camera/topDown.ts rotates it directly once per frame. */
-  compassNeedle(el: SVGElement | null): void;
-  setQuality(q: Quality): void;
-  /** Change Graphics settings: the preset they match, else Custom. */
-  setGraphics(g: Graphics): void;
-  setTraffic(t: Traffic): void;
-  setPlaying(on: boolean): void;
-  scrub(s: number): void;
-  nextSpeed(): void;
-  setView(v: View): void;
-  /** Start GPS (from a tap) and centre on the position; again to recentre. */
-  locate(): void;
-  /** "I'm here" on a place with an exact spot (poi.ts exactSpot): the user's position, and floor when known, start there (map/location/floorWatch.ts). */
-  imHere(place: Spot): void;
-  /** ?dev: start recording GPS, motion and floor tracking, or stop and download it. */
-  record(): void;
-  /** ?dev: fly to the next bus on the road. */
-  nextBus(): void;
-  /** ?dev: fly to the next animal out on the lawns. */
-  nextAnimal(): void;
-  /** ?dev: fly to the sidewalk plow, while snow lies. */
-  goToPlow(): void;
-}
 
 let state: UIState = {
   loading: "",
@@ -334,29 +256,8 @@ export const ui = {
  *  unless one is played over it. */
 export const previewing = ({ route, walk: w }: Pick<UIState, "route" | "walk">, opened: boolean) =>
   !!route && (w ? w.playing || (!w.live && (opened || w.s !== 0 || w.view !== "map")) : opened && route.busy);
-/** The one clock for what is open: routes, the closed tint, shutters and Nearest. The planned leaveAt, else now (or ?time= / ?date=). */
-export const routeClock = () => (ui.get().leaveAt !== null ? new Date(ui.get().leaveAt!) : sceneDate(location.search));
-/** A building's hours rows (campus/facts/hours/closed.ts stateAt takes them); undefined until facts load or when it has none. */
-export const hoursOf = (b: string) => ui.get().facts?.buildings[b]?.hours;
 /** The building a spot is in, if known: a room's, or a map place's floor or `within`. */
 export const buildingOf = (s: Spot) => ("kind" in s ? s.floorId?.split("/")[0] ?? s.within : s.b);
-/** A spot's food outlet (data/dining.json), if it is one. */
-export function outletOf(s: Spot) {
-  const id = "kind" in s ? s.placeId : undefined;
-  return id ? ui.get().dining?.outlets.find((x) => PLACES[x.location.commerceAttributes.url_key]?.includes(id)) : undefined;
-}
-/** A spot's hours at `at`: the library's own when it is one of the library's units (libraryhours/map.ts) and its live hours are
- *  in, else its food outlet's (data/dining.json), else its building's, unless that is `inside` (the user is in it already:
- *  leaving is free); unknown outdoors. `label`: a special period that closes the outlet ("Block Week"); `live`: the library read. */
-export function openAt(s: Spot, at: Date, inside?: string): OpenState & Partial<UnitState> & { label?: string | null; building?: boolean; live?: Live } {
-  const lib = "kind" in s && s.placeId ? libraryAt({ placeId: s.placeId }, at) : undefined;
-  if (lib) return lib;
-  const o = outletOf(s);
-  const own = o && outletAt(o.location.aemAttributes.hoursOfOperation.schedule, at);
-  if (own && own.state !== "unknown") return own;
-  const b = buildingOf(s);
-  return b && b !== inside ? { ...stateAt(hoursOf(b), at), building: true } : { state: "unknown", until: null };
-}
 /** More sources to credit, as each data file comes in. */
 export const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credits, ...c] });
 

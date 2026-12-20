@@ -1,61 +1,44 @@
 import { BottomSheet } from "@astryxdesign/core/BottomSheet";
-import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Dialog } from "@astryxdesign/core/Dialog";
 import { HStack } from "@astryxdesign/core/HStack";
-import { IconButton } from "@astryxdesign/core/IconButton";
-import { List, ListItem } from "@astryxdesign/core/List";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { Spinner } from "@astryxdesign/core/Spinner";
-import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Building2, Bus, CalendarCheck, CalendarClock, CalendarDays, Footprints, Gauge, GraduationCap, MapPinCheck, MapPinned, Navigation, Plus, Settings, SquareParking, Toilet, Utensils, Waypoints } from "lucide-react";
-import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { backCloses } from "./back";
 import { DirectionsPanel } from "../route/DirectionsPanel";
-import { Header, size } from "./Header";
+import { size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { RoutePanel } from "../route/RoutePanel";
+import { SearchBar } from "./search/SearchBar";
+import { ShownPanel } from "./search/ShownPanel";
 import { SettingsScreen } from "./settings/Settings";
-import { actions, isSpot, leavePreview, previewing, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "./store";
-import { norm, nothingMatches } from "./results";
-import { placeQuery } from "../camera/link";
+import { actions, leavePreview, previewing, ui, type Building, type Spot, type UIState } from "./store";
 import { MAX_STOPS } from "../route/tour";
 import { reach } from "../route/reach/live";
 import { ReachPanel } from "../route/reach/ReachPanel";
 import { OfflineNotice } from "../offline/OfflineUI";
-import { OsmDetails } from "../campus/facts/OsmDetails";
-import { PlaceFacts, RoomDetails } from "../campus/facts/RoomFacts";
-import { PlaceSources } from "../campus/facts/PlaceSources";
-import { BookSection } from "../booking/BookSection";
-import { BookHits, useBookHits } from "../booking/BookHits";
 import { DevPanel } from "../dev/DevPanel";
 import { BuildingPanel } from "../campus/facts/BuildingPanel";
-import { lotOf } from "../map/places/parking";
-import { exactSpot } from "../map/places/poi";
-import { LotFacts, WhereToPark } from "../map/places/ParkingPanel";
-import { NearestPanel } from "../map/places/NearestPanel";
-import { SpotItem, spotKey, spotSub } from "../map/places/SpotItem";
-import { CourseHits, useCourses } from "../courses/CourseHits";
+import { WhereToPark } from "../map/places/parking/ParkingPanel";
+import { NearestPanel } from "../map/places/cards/NearestPanel";
+import { PlacePanel } from "../map/places/cards/PlacePanel";
+import { spotKey } from "../map/places/cards/SpotItem";
 import { CoursePanel } from "../courses/CoursePanel";
 import type { CourseRef } from "../courses/courses";
 import { PulsePanel } from "../courses/pulse/PulsePanel";
-import { DateHits, useDateHits } from "../dates/DateHits";
 import { DatesPanel } from "../dates/DatesPanel";
 import type { Kind } from "../dates/list";
-import { EventHits, useEventHits } from "../events/EventHits";
 import { EventPanel } from "../events/EventPanel";
 import type { Listed } from "../events/events";
 import { osm } from "../osm/live";
 import { OsmPanel } from "../osm/OsmPanel";
 import { OsmNote } from "../osm/OsmSwitch";
 import { ExplorerHUD } from "../explore/controls/ExplorerHUD";
-import { MAIN } from "../campus/sites";
 import { YearNote } from "../campus/years/YearSlider";
-import { CampusMenu } from "./CampusMenu";
 import "./map.css";
 
 const media = (q: string) => {
@@ -68,12 +51,7 @@ const useNarrow = media("(max-width: 640px)");
 /** Room under a stop's last line (px), less than the stack gap there, so the next line stays hidden. */
 const FOLD_PAD = 2, OPEN_PAD = 8;
 
-/** Searches offered under the empty, focused search field: they show what search finds, courses and events too. */
-const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Events", "events", CalendarDays], ["Courses", "courses", GraduationCap], ["Book a room", "bookable", CalendarCheck]];
-
 const back = backCloses(window);
-/** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
-let missShown = "";
 
 export function App() {
   const s = useSyncExternalStore(ui.subscribe, ui.get);
@@ -213,7 +191,7 @@ export function App() {
       </VStack>
       {s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}
       <LocateMe s={s} bottom={narrow ? Math.min(s.insets.bottom, Math.max(0, innerHeight - s.insets.top - LOCATE_H - 8)) : null} />
-      {/* a graphics change loads models: a modal over everything, Settings too, until it is done (auto quality waits too, stage.ts) */}
+      {/* a graphics change loads models: a modal over everything, Settings too, until it is done (auto quality waits too, settings/graphics.ts) */}
       <Dialog isOpen={s.switching !== null} onOpenChange={() => {}} purpose="required" width={320} padding={4}>
         <ProgressBar label="Switching graphics…" value={(s.switching ?? 1) * 100} hasValueLabel />
       </Dialog>
@@ -231,119 +209,6 @@ export function App() {
   );
 }
 
-function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, onEvent, onPulse, onDates, onNearest, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPulse: () => void; onDates: (k: Kind | null) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
-  const row = useRef<HTMLDivElement>(null);
-  const results = useRef<HTMLDivElement>(null);
-  const pending = useRef("");
-  const [q, setQ] = useState("");
-  useEffect(() => { clear.current = () => setQ(""); return () => onTyped(false); }, []); // Explore 3D takes this bar away, text and all
-  useEffect(() => onTyped(!!norm(q)), [q]);
-  useEffect(() => { if (s.linkMiss !== missShown) setQ(missShown = s.linkMiss); }, [s.linkMiss]);
-  useEffect(() => {
-    function dismiss(e: PointerEvent) {
-      if (!(e.target as Element).closest(".ui-search")) setQ("");
-    }
-    function shortcut(e: KeyboardEvent) {
-      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
-      if ((e.target as HTMLElement).closest?.("input, textarea, select")) return;
-      e.preventDefault();
-      row.current?.querySelector("input")?.focus();
-    }
-    addEventListener("pointerdown", dismiss);
-    addEventListener("keydown", shortcut);
-    return () => { removeEventListener("pointerdown", dismiss); removeEventListener("keydown", shortcut); };
-  }, []);
-  const n = norm(q);
-  // search scores ~20k rooms (search.ts): the field updates at once, the list when React has time
-  const dq = useDeferredValue(q);
-  // deferred too, so a store update while the campus loads does not score the old query again at once
-  const ds = useDeferredValue(s);
-  const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
-  const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic);
-  const hits = all.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0), spots = all.filter(isSpot).length;
-  const done = () => {
-    pending.current = "";
-    setQ("");
-    (document.activeElement as HTMLElement | null)?.blur();
-  };
-  // A quick Enter can arrive before the deferred search has committed. Never open the previous query's hit.
-  useEffect(() => {
-    if (pending.current !== q) pending.current = ""; // typed on since: that Enter is void
-    if (!pending.current || dq !== q) return;
-    pending.current = "";
-    results.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.click();
-  }, [q, dq]);
-  function keys(e: React.KeyboardEvent) {
-    if (e.key === "Escape") { e.stopPropagation(); done(); return; }
-    const buttons = [...results.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []];
-    if (e.key === "Enter" && e.target instanceof HTMLInputElement && !e.nativeEvent.isComposing) {
-      e.preventDefault();
-      if (q === dq) buttons[0]?.click();
-      else pending.current = q;
-    }
-    if (!buttons.length || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
-    e.preventDefault();
-    const next = buttons.indexOf(e.target as HTMLButtonElement) + (e.key === "ArrowDown" ? 1 : -1);
-    (buttons[next] ?? row.current?.querySelector("input"))?.focus();
-  }
-  const courseHits = <CourseHits {...courses} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
-  const eventHits = <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />;
-  const dateHits = <DateHits {...dates} onDates={(k) => (onDates(k), done())} />;
-  return (
-    <Card elevation="med" padding={2} className={`ui-search${compact ? "" : " ui-overview"}`}>
-      <VStack ref={row} onKeyDown={keys} gap={1}>
-      <VStack ref={rowRef} gap={2}>
-        {!compact && <HStack gap={2} vAlign="center">
-          <StackItem size="fill"><CampusMenu current={s.campus} /></StackItem>
-          <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} />
-        </HStack>}
-        <HStack gap={1} vAlign="center">
-          <StackItem size="fill">
-            <TextInput size="lg" label="Search rooms, buildings, places, courses and events" isLabelHidden type="search" startIcon="search" hasClear
-              placeholder="Search campus, rooms, courses…" value={q} onChange={setQ} enterKeyHint="search" />
-          </StackItem>
-          {compact && <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} />}
-        </HStack>
-      </VStack>
-      {!n && (
-        // shown by CSS while the field has focus; mouse down keeps that focus, so a click lands before they hide
-        <HStack gap={1} padding={1} wrap="wrap" className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
-          {/* not a search: the nearest by the walk (NearestPanel); the field lets go, so the chips fold away. Hidden on a route: its panel stays over Nearest */}
-          {!s.route && <Button size={size} label="Nearby" icon={<Footprints size={16} />} onClick={() => (done(), onNearest())} />}
-          {/* the same: how busy campus is through the day (PulsePanel) */}
-          {CHIPS.map(([label, to, Icon]) => <Button key={label} size={size} label={label} icon={<Icon size={16} />} onClick={() => setQ(to)} />)}
-          {!s.route && <Button size={size} label="Dates" icon={<CalendarClock size={16} />} onClick={() => (done(), onDates(null))} />}
-          {!s.route && <Button size={size} label="How busy?" icon={<Gauge size={16} />} onClick={() => (done(), onPulse())} />}
-        </HStack>
-      )}
-      {n && (
-        <VStack isScrollable className="ui-results" ref={results}>
-          {nothingMatches(q, dq, hits) ? (
-            <VStack padding={4}><Text color="secondary">{q === s.linkMiss ? `The link's place “${q}” was not found. It may have been renamed or removed: try another search.` : `Nothing matches “${q}”. For a course, type its code, like CPSC 219.`}</Text></VStack>
-          ) : (
-            <List density="balanced" edge="flush">
-              {dates.asked && dateHits}
-              {events.asked && eventHits}
-              {courses.first && courseHits}
-              {all.map((x) => isSpot(x) ? <SpotItem key={spotKey(x)} r={x} onPick={() => (actions.pickRoom(x), done())} /> : (
-                <ListItem key={x.id} label={x.name} description={x.sub} startContent={<Building2 size={18} />}
-                  onClick={() => (actions.selectBuilding(x.id), done())} />
-              ))}
-              <BookHits hits={book} onPick={done} />
-              {!courses.first && courseHits}
-              {!events.asked && eventHits}
-              {!dates.asked && dateHits}
-            </List>
-          )}
-        </VStack>
-      )}
-      {n && spots > 1 && <Button size={size} label="Show all on map" icon={<MapPinned size={18} />}
-        onClick={() => (actions.showAll(dq), done())} />}
-      </VStack>
-    </Card>
-  );
-}
-
 function Status({ s }: { s: UIState }) {
   return (
     <Card elevation="low" padding={2} className="ui-status">
@@ -351,49 +216,6 @@ function Status({ s }: { s: UIState }) {
         {s.error ? <Text>{s.error}</Text> : <><Spinner size="sm" /><Text color="secondary">{s.loading}</Text></>}
       </HStack>
     </Card>
-  );
-}
-
-/** onBack: picked while a route is on, so Directions keeps the route's start. */
-function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onAdd?: () => void; onBack?: () => void }) {
-  const { canExplore, campus, drone } = ui.get();
-  const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
-  return (
-    <VStack gap={4}>
-      <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} onClose={actions.clearPlace} share={placeQuery(place)} />
-      <VStack gap={4} data-peek="open">
-        <HStack gap={1} wrap="wrap" data-peek>
-          <Button size={size} label={onBack ? "Route here instead" : "Directions"} variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />
-          {!onBack && canExplore && !drone && campus === MAIN && <Button size={size} label="Explore here"
-            icon={<Footprints size={16} />} onClick={() => actions.setExplore(true)} />}
-          {onPark && parking && !("kind" in place && place.kind === "lot") && <IconButton size={size} label="Parking" tooltip="Find parking" icon={<SquareParking size={18} />} onClick={onPark} />}
-          {exactSpot(place) && <Button size={size} label="I'm here" tooltip="Set your position to this place" icon={<MapPinCheck size={16} />} onClick={() => actions.imHere(place)} />}
-          {!onBack && !("kind" in place && place.within && !place.floorId) && <Button size={size} label="Reach map" tooltip="See how far you can walk from here" icon={<Waypoints size={16} />} onClick={() => reach.open(place)} />}
-          {onAdd && <Button size={size} label="Add stop" icon={<Plus size={16} />} onClick={onAdd} />}
-          {onBack && <Button size={size} label="Back to route" onClick={onBack} />}
-        </HStack>
-        <PlaceFacts place={place} />
-      </VStack>
-      <OsmDetails place={place} />
-      {!("kind" in place) && <RoomDetails room={place} />}
-      <BookSection place={place} />
-      {lot && <LotFacts lot={lot} p={parking!} />}
-      <PlaceSources place={place} />
-    </VStack>
-  );
-}
-
-/** A search pinned all at once (Show all on map): its pins take clicks like tags; every spot listed too, nearest first. */
-function ShownPanel({ shown: { q, spots } }: { shown: NonNullable<UIState["shown"]> }) {
-  return (
-    <VStack gap={2}>
-      <Header title={`“${q}” on map`} sub={`${spots.length} found · tap a pin, or a number to zoom in`} onClose={actions.clearShown} />
-      <VStack isScrollable className="ui-results">
-        <List density="compact">
-          {spots.map((x) => <SpotItem key={spotKey(x)} r={x} onPick={() => actions.pickRoom(x)} />)}
-        </List>
-      </VStack>
-    </VStack>
   );
 }
 

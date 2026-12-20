@@ -2,11 +2,12 @@
 import { useBookable } from "../../booking/BookSection";
 import { useLibraryHours } from "../../libraryhours/LibraryToday";
 import { isLibrary } from "../../libraryhours/map";
-import { lotOf, lotSources } from "../../map/places/parking";
+import { lotOf, lotSources } from "../../map/places/parking/parking";
 import { examRoom, examSources } from "../../recreation/exams";
 import { useRecreation } from "../../recreation/live";
 import { dropInPlace, dropIns, dropInSources } from "../../recreation/sessions";
-import { openAt, routeClock, spotName, ui, type Spot } from "../../ui/store";
+import { spotName, ui, type Spot } from "../../ui/store";
+import { openAt, routeClock } from "./hours/spotHours";
 import { betterHours } from "./OsmDetails";
 import { factOf, osmRow, shownHours, spotRow } from "./osmFacts";
 import { placeSources } from "./placeSources";

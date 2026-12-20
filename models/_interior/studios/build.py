@@ -19,7 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-import build_interior as bi  # noqa: E402
+import interiorkit as bi  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("labs_build", os.path.join(os.path.dirname(HERE), "labs", "build.py"))
 labs = importlib.util.module_from_spec(_spec)

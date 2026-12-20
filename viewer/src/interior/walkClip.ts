@@ -5,7 +5,7 @@ import { SHELL_H } from "../campus/building";
 import type { BuiltFloor, CampusScene } from "../campus/scene";
 import { mats } from "../mesh";
 import { lampLit, type propMeshes } from "./propMeshes";
-import { pairOffset } from "./props.ts";
+import { pairOffset } from "./planProps/props.ts";
 
 const SILL = 1; // m, solid wall under the windows
 const OPEN = [0.46, 2.14, 0.2]; // m: half width, height, half depth of door.glb's opening (915 x 2134 mm leaf), across the wall

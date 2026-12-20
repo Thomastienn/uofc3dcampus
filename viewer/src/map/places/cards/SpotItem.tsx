@@ -2,8 +2,8 @@
 import { ListItem } from "@astryxdesign/core/List";
 import { Armchair, Banknote, Bed, Bike, Bus, Coffee, CupSoda, DoorClosed, DoorOpen, Drama, Droplet, Dumbbell, HeartPulse, Info, LampDesk, Microwave, Navigation, Palette, Route, ShoppingBag, SquareParking, TrainFront, Trees, Trophy, Utensils } from "lucide-react";
 import type { ReactNode } from "react";
-import { unnamedSite } from "../../campus/sites";
-import { spotName, type PoiRef, type Spot } from "../../ui/store";
+import { unnamedSite } from "../../../campus/sites";
+import { spotName, type PoiRef, type Spot } from "../../../ui/store";
 
 export const ICONS: Record<PoiRef["kind"], typeof Bus> = {
   stop: Bus, station: TrainFront, lot: SquareParking, loop: Route, art: Palette, sport: Trophy, water: Droplet, microwave: Microwave, here: Navigation, entrance: DoorOpen,

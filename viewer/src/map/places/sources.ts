@@ -9,12 +9,12 @@ import { addCredits, type PoiRef } from "../../ui/store.ts";
 import type { Marks } from "../ground/osmGround.ts";
 import type { Amenities } from "./amenities.ts";
 import { loopRef, type Loops } from "./loops.ts";
-import { loadParking, withLots } from "./parking.ts";
+import { loadParking, withLots } from "./parking/parking.ts";
 import { loadPlaces, placeRef, tagged } from "./places.ts";
 import { searchable } from "./poi.ts";
 
 /** Resolves once every file is in or has failed: search then finds all it ever will, so the first hit of a link's place
- *  (camera/link.ts) is the one a full search gives. addPlaces: searches and tags them (main.ts). */
+ *  (camera/link.ts) is the one a full search gives. addPlaces: searches and tags them (campus/loadSequence.ts). */
 export const loadSources = (search: ReturnType<typeof campusSearch>, tags: Tags, addPlaces: (places: PoiRef[]) => void): Promise<unknown> => Promise.all([
   // without it washrooms list with no gender, and water and microwaves are not found
   fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), tags.amenities(a), addCredits(a.credits))).catch((e) => console.warn("no amenities.json", e)),

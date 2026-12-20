@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { NavNode } from "../../../schema/floorplan.ts";
+import type { NavNode } from "../../../../schema/floorplan.ts";
 import { clear, smooth } from "./smooth.ts";
 
 const node = (id: string, x: number, z: number, kind: NavNode["kind"] = "corridor", floorId = "B/F1"): NavNode => ({ id, floorId, point: [x, z], kind });

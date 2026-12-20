@@ -12,7 +12,7 @@ import { fleet, glbMesh, movers } from "./movers/movers";
 
 // What a duck stands on, m over the terrain height: each is the surface drawn there (checked against the baked map and plans)
 const GRASS = MAP_KINDS.grass.y, PAVED = MAP_KINDS.plaza.y + 0.01; // OSM fills; paving lies 0.01 over its fill (osmGround.ts)
-const LAND = -1; // no fill: the bare terrain mesh (stage.ts hills)
+const LAND = -1; // no fill: the bare terrain mesh (lighting/land.ts hills)
 /** x, z, yaw, height over the terrain (m): one of the surfaces above, or a seat top. */
 const DUCKS: [number, number, number, number][] = [
   // Math Sciences: both sides of the south entrance, farther along the south wall

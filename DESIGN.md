@@ -202,7 +202,7 @@ Gently rounded throughout: containers 0.75rem, controls 0.625rem, slider thumb f
 - **Primary:** route orange fill, white text or icon, Lucide icon at 16-18 px. Used once per panel (Directions, Play/Pause).
 - **Ghost icon buttons:** Settings (inside the search bar), Back, Close; no fill at rest.
 - **Size:** "lg" on touch or narrow screens, "md" otherwise.
-- **Touch size:** on a touch screen every overlay control has a hit area of at least 44 by 44 px. "lg" is drawn 36 px, so keep 8 px between two controls: Astryx grows each hit area into half of that gap. Where there is no gap to grow into (stacked rows, the edge of a scrolling strip), draw the row 44 px tall. These rules are in the `pointer: coarse` blocks of `viewer/src/ui/map.css` and `viewer/src/style.css`.
+- **Touch size:** on a touch screen every overlay control has a hit area of at least 44 by 44 px. "lg" is drawn 36 px, so keep 8 px between two controls: Astryx grows each hit area into half of that gap. Where there is no gap to grow into (stacked rows, the edge of a scrolling strip), draw the row 44 px tall. These rules are in the `pointer: coarse` blocks of `viewer/src/ui/map.css`, `viewer/src/ui/overlay.css` and `viewer/src/campus/tags.css`.
 
 ### Search Bar
 The desktop overview groups the campus picker and Settings above the search field. Nearby, Food and Washrooms stay visible. On phones or with details open, only the field and Settings remain. Focus an empty field to see a two-column grid of shortcuts including Parking, Events, Courses and Book a room.

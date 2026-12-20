@@ -4,7 +4,7 @@ import type { LayoutEntry } from "./building";
 import type { Xform } from "../geometry";
 import type { RoomRef } from "../ui/store";
 import { buildingId, floorIn, floorY, resolve, type Room } from "./floors.ts";
-import type { Area } from "./underTap";
+import type { Area } from "./selection/underTap";
 
 export interface BuiltFloor {
   id: string;
@@ -18,7 +18,7 @@ export interface BuiltFloor {
   rooms: Room[];
   /** Room number tags, made when the building is first selected (roomTags). */
   tags?: THREE.Group;
-  /** Plan and shell walls as world [ax, az, bx, bz, ...], once the floors are filled: route/smooth.ts keeps the route off them. */
+  /** Plan and shell walls as world [ax, az, bx, bz, ...], once the floors are filled: route/line/smooth.ts keeps the route off them. */
   walls?: Float32Array;
   /** What a tap on the floor lands on (underTap.ts), once the floors are filled. */
   areas?: Area[];
@@ -76,7 +76,7 @@ export function campusScene(ground: (x: number, z: number) => number) {
     /** World y of a floor at the current floor spacing. */
     y: (f: BuiltFloor) => floorY(owner.get(f)!, f, explode),
     /** Height of a graph node: its floor's at floor spacing ex; outdoor nodes on their bridge deck (y), else on the ground.
-     *  A route point partway up a stair (route/climb.ts `lift`): that share of the way to the floor it climbs to. */
+     *  A route point partway up a stair (route/line/climb.ts `lift`): that share of the way to the floor it climbs to. */
     nodeY(n: NavNode & { lift?: { floorId: string; t: number } }, ex = explode): number {
       const at = (floorId: string) => {
         const bf = of(floorId);

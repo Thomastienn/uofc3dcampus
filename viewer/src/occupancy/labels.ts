@@ -31,7 +31,7 @@ export function occupancyLabels({ redraw }: Stage, campus: CampusScene) {
         el.dataset.tone = tone(r.status);
         el.textContent = `${r.percent}% full`;
         const o = new CSS2DObject(el);
-        o.position.set(room[1], 0.6, room[2]); // as its number tag (campus/tags.ts); style.css moves it clear of that
+        o.position.set(room[1], 0.6, room[2]); // as its number tag (campus/tags.ts); occupancy.css moves it clear of that
         group.add(o);
       }
       f?.group.add(group);

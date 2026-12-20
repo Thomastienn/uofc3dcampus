@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import type { Floor, Point } from "../../../schema/floorplan";
-import type { Stage } from "../stage.ts";
-import { floorAreas } from "./building.ts";
-import type { CampusScene } from "./scene.ts";
+import type { Floor, Point } from "../../../../schema/floorplan";
+import type { Stage } from "../../stage.ts";
+import { floorAreas } from "../building.ts";
+import type { CampusScene } from "../scene.ts";
 import { floorUnder, readArea, underTap } from "./underTap.ts";
 
 const sq = (x0: number, y0: number, x1: number, y1: number): Point[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];

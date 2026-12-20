@@ -1,6 +1,6 @@
 import type { NavGraph, NavNode } from "../../../../schema/floorplan";
 import type { BuiltFloor } from "../../campus/scene";
-import { pairOffset } from "../../interior/props.ts";
+import { pairOffset } from "../../interior/planProps/props.ts";
 import type { Point, Start } from "../motion";
 import { inferDoor, outerWalls, partitions } from "./partitions.ts";
 

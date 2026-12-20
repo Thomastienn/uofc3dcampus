@@ -16,7 +16,7 @@ test("map fills: water, soft ground, plaza, paved", () => {
   const soft = new Set([SURFACES.path!.grass, SURFACES.island!.grass]);
   for (const [k, fills] of Object.entries(SURFACES))
     for (const color of Object.values(fills)) assert.equal(groundKind(linHex(color)), k === "plaza" ? "plaza" : soft.has(color) ? "soft" : "paved", `${k} ${color.toString(16)}`);
-  // stage.ts LAND: a material colour, so linear in the shader
+  // lighting/land.ts LAND: a material colour, so linear in the shader
   assert.equal(groundKind(bytes(0xd9dfcc).map(lin) as [number, number, number]), "soft");
 });
 

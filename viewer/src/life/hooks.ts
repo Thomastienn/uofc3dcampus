@@ -48,7 +48,7 @@ let inside = () => false;
 export const indoors = () => inside();
 export const setIndoors = (f: () => boolean) => void (inside = f);
 
-/** Calls once the map and the building exteriors are all in (main.ts). */
+/** Calls once the map and the building exteriors are all in (campus/loadSequence.ts). */
 const builts: (() => void)[] = [];
 export const onBuilt = (f: () => void) => void builts.push(f);
 export const built = () => builts.forEach((f) => f());
