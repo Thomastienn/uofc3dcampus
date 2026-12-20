@@ -6,6 +6,7 @@ Only fixture types seen in imagery of the store (docs/research/bookstore.md). No
 goods are plain colours. Same pipeline and frame as build_interior.py (-Y = front). Writes
 models/_interior/bk_<name>.glb, bookstore.blend (all models laid out for hand editing; a rebuild overwrites it)
 and renders/bookstore.png.
+Clothing fixtures are in bookstore_apparel.py, the palette and shared shapes in bookstore_shapes.py.
 """
 
 import math
@@ -14,75 +15,16 @@ import random
 import sys
 
 import bpy
-from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import build_interior as bi  # noqa: E402
+import interiorkit as bi  # noqa: E402
+from bookstore_apparel import labcoats, rack, rack_round, slat_bags, slat_caps, slat_tops, stepshelf  # noqa: E402
+from bookstore_shapes import APPAREL, folded, post, prism, slab, turned  # noqa: E402
 from build_places import bar, disc  # noqa: E402
 
-PALETTE = {
-    "maple": "CDAE7C", "maple_dk": "A8875A", "slat": "C6AC82", "groove": "8A744F", "tile": "A7A8A5", "grout": "7C7D7A",
-    "crimson": "B3202C", "wine": "6E1F2A", "charcoal": "3B3E42", "navy": "27364F", "heather": "A3A6A9", "cream": "E8DEC6",
-    "gold": "D9A72C", "forest": "2F5C45", "olive": "6E7A4B", "sky": "6FA4C9", "pink": "D98C9C", "teal": "2D7F80",
-    "paper": "EFEDE6", "belt": "2456A6", "screen": "3F5368",
-}
-bi.COL.update({k: (*[bi.lin(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)], 1.0) for k, h in PALETTE.items()})
-
-APPAREL = ("crimson", "charcoal", "heather", "crimson", "navy", "cream", "wine", "black")
-EARTHY = ("forest", "olive", "heather", "forest", "cream", "charcoal")
 BRIGHT = ("sky", "crimson", "black", "teal", "pink", "gold", "paper", "forest", "navy")
 BOOKS = ("navy", "crimson", "forest", "gold", "paper", "teal", "wine", "charcoal", "sky")
-
-
-def prism(M, ring, z0, z1, colour, bottom=True):
-    """Upright prism over a counterclockwise xy ring."""
-    n = len(ring)
-    cx, cy = sum(p[0] for p in ring) / n, sum(p[1] for p in ring) / n
-    for i in range(n):
-        (ax, ay), (bx, by) = ring[i], ring[(i + 1) % n]
-        M.face([(ax, ay, z0), (bx, by, z0), (bx, by, z1), (ax, ay, z1)], colour, ((ax + bx) / 2 - cx, (ay + by) / 2 - cy, 0))
-    M.face([(x, y, z1) for x, y in ring], colour, (0, 0, 1))
-    if bottom:
-        M.face([(x, y, z0) for x, y in ring], colour, (0, 0, -1))
-
-
-def turned(cx, cy, a, w, d):
-    """Ring of a w x d rectangle centred at (cx, cy), turned by a."""
-    c, s = math.cos(a), math.sin(a)
-    return [(cx + x * c - y * s, cy + x * s + y * c) for x, y in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))]
-
-
-def post(M, x, y, z0, z1, r, colour, n=8):
-    disc(M, (x, y, (z0 + z1) / 2), "z", r, z1 - z0, colour, n)
-
-
-def slab(M, outline, y0, y1, colour):
-    """Flat shape in xz (counterclockwise seen from -Y) extruded from y0 to y1: hung garments."""
-    n = len(outline)
-    cx, cz = sum(p[0] for p in outline) / n, sum(p[1] for p in outline) / n
-    for i in range(n):
-        (ax, az), (bx, bz) = outline[i], outline[(i + 1) % n]
-        out = Vector((bz - az, 0, ax - bx))
-        M.face([(ax, y0, az), (bx, y0, bz), (bx, y1, bz), (ax, y1, az)], colour, out)
-    for y, f in ((y0, -1), (y1, 1)):
-        M.face([(x, y, z) for x, z in outline], colour, (0, f, 0))
-
-
-def top_shape(x, z, w, h):
-    """A sweatshirt or tee seen flat: neck at z, hem at z - h."""
-    pts = ((-0.22, -1), (0.22, -1), (0.22, -0.34), (0.34, -0.55), (0.5, -0.47), (0.3, -0.08), (0.1, 0), (-0.1, 0),
-           (-0.3, -0.08), (-0.5, -0.47), (-0.34, -0.55), (-0.22, -0.34))
-    return [(x + u * w, z + v * h) for u, v in pts]
-
-
-def folded(M, rnd, x, y, z, colours, w=0.26, d=0.26):
-    """Stack of folded garments standing on a surface at z, one colour per layer."""
-    c = rnd.choice(colours)
-    for k in range(rnd.randint(2, 4)):
-        j = 0.004 * k  # each layer inside the one below, or it reads as detached
-        M.box(x - w / 2 + j, x + w / 2 - j, y - d / 2 + j, y + d / 2 - j, z - 0.004 + k * 0.035, z + 0.033 + k * 0.035,
-              c if k % 3 else rnd.choice(colours), skip=("-z",))
 
 
 def table(M, x0, x1, y0, y1, h, leg=0.05):
@@ -149,109 +91,6 @@ def stanchion(M):
         post(M, x, 0, 0.025, 0.98, 0.032, "steel")
         post(M, x, 0, 0.975, 1.02, 0.045, "charcoal")
     M.box(-0.73, 0.73, -0.006, 0.006, 0.9, 0.955, "belt")
-
-
-# ----------------------------------------------------------- slatwalls ----
-def slatwall(M):
-    """2 m slatted wood display wall: board 2.4 m high, back at y = 0.17, face at y = 0.11."""
-    M.box(-1.0, 1.0, 0.11, 0.17, 0, 2.4, "slat")
-    for k in range(11):
-        z = 0.22 + k * 0.2
-        M.box(-0.995, 0.995, 0.104, 0.113, z, z + 0.018, "groove", skip=("+y",))
-
-
-def slat_tops(M):
-    """Hoodie and tee shown high on the slatwall, a shelf of folded tops under them."""
-    rnd = random.Random(5)
-    slatwall(M)
-    slab(M, top_shape(-0.45, 2.212, 0.74, 0.82), 0.04, 0.108, "crimson")
-    slab(M, [(-0.55, 2.2), (-0.35, 2.2), (-0.37, 2.33), (-0.45, 2.37), (-0.53, 2.33)], 0.05, 0.109, "wine")
-    slab(M, top_shape(0.45, 2.16, 0.66, 0.72), 0.06, 0.108, "navy")
-    for z in (0.45, 0.95):
-        M.box(-0.95, 0.95, -0.17, 0.115, z, z + 0.03, "maple")
-        for i in range(6):
-            folded(M, rnd, -0.78 + i * 0.312, -0.03, z + 0.03, APPAREL)
-
-
-def slat_caps(M):
-    """Rows of caps on pegs."""
-    rnd = random.Random(8)
-    slatwall(M)
-    for r, z in enumerate((0.8, 1.25, 1.7, 2.1)):
-        for i in range(5):
-            x, c = -0.76 + i * 0.38, rnd.choice(("crimson", "crimson", "black", "paper", "heather", "navy"))
-            prism(M, [(x - 0.11, 0.0), (x - 0.06, -0.04), (x + 0.06, -0.04), (x + 0.11, 0.0), (x + 0.11, 0.112), (x - 0.11, 0.112)],
-                  z, z + 0.09, c)
-            M.box(x - 0.07, x + 0.07, -0.11, 0.0, z - 0.004, z + 0.014, c)
-            M.box(x - 0.05, x + 0.05, -0.01, 0.108, z + 0.086, z + 0.125, c, skip=("-z",))
-    M.box(-0.95, 0.95, -0.17, 0.115, 0.4, 0.43, "maple")
-    for i in range(6):
-        folded(M, rnd, -0.78 + i * 0.312, -0.03, 0.43, APPAREL)
-
-
-def slat_bags(M):
-    """Backpacks hung in two rows."""
-    rnd = random.Random(13)
-    slatwall(M)
-    for z in (0.7, 1.55):
-        for i in range(4):
-            x, c = -0.72 + i * 0.48, rnd.choice(("crimson", "crimson", "black", "charcoal", "navy", "heather"))
-            slab(M, [(x - 0.17, z), (x + 0.17, z), (x + 0.18, z + 0.36), (x + 0.09, z + 0.5), (x - 0.09, z + 0.5), (x - 0.18, z + 0.36)],
-                 -0.05, 0.108, c)
-            M.box(x - 0.12, x + 0.12, -0.09, -0.046, z + 0.04, z + 0.22, rnd.choice((c, "black", "heather")), skip=("+y",))
-            bar(M, (x, 0.06, z + 0.49), (x, 0.108, z + 0.6), 0.025, "black")
-
-
-# ----------------------------------------------------------- apparel floor fixtures ----
-def stepshelf(M):
-    """Stepped light wood gondola, 1.4 x 0.8: folded tops on three tiers each side."""
-    rnd = random.Random(21)
-    for x in (-0.7, 0.665):
-        slab(M, [(y, z) for y, z in ((x, 0), (x + 0.035, 0), (x + 0.035, 1.28), (x, 1.28))], -0.07, 0.07, "maple_dk")
-        M.box(x, x + 0.035, -0.4, -0.065, 0, 0.3, "maple_dk", skip=("+y",))
-        M.box(x, x + 0.035, 0.065, 0.4, 0, 0.3, "maple_dk", skip=("-y",))
-    M.box(-0.675, 0.675, -0.05, 0.05, 0.05, 1.24, "maple")
-    for z, d in ((0.24, 0.39), (0.62, 0.32), (1.0, 0.27)):
-        for s in (-1, 1):
-            M.box(-0.672, 0.672, min(s * 0.045, s * d), max(s * 0.045, s * d), z, z + 0.03, "maple")
-            for i in range(4):
-                folded(M, rnd, -0.49 + i * 0.327, s * (d + 0.05) / 2, z + 0.03, APPAREL, 0.27, d - 0.09)
-    for i in range(4):
-        folded(M, rnd, -0.49 + i * 0.327, 0, 1.24, APPAREL, 0.24, 0.12)
-
-
-def rack(M):
-    """Straight rail, 1.5 m, tops hung side by side with shoulders showing."""
-    rnd = random.Random(31)
-    for x in (-0.73, 0.73):
-        bar(M, (x, 0, 0.03), (x, 0, 1.56), 0.04, "steel")
-        M.box(x - 0.035, x + 0.035, -0.29, 0.29, 0, 0.045, "charcoal")
-    bar(M, (-0.745, 0, 1.54), (0.745, 0, 1.54), 0.032, "steel")
-    x = -0.64
-    while x < 0.63:
-        low, c = rnd.uniform(0.74, 0.92), rnd.choice(APPAREL)
-        prism(M, turned(x, 0, rnd.uniform(-0.08, 0.08), 0.05, 0.4), low, 1.4, c)
-        prism(M, turned(x, 0, 0, 0.032, 0.24), 1.395, 1.47, c, False)
-        bar(M, (x, 0, 1.46), (x, 0, 1.535), 0.012, "steel_dk")
-        x += rnd.uniform(0.085, 0.105)
-
-
-def rack_round(M):
-    """Round rack, 1.1 m across, green and grey tops hung radially."""
-    rnd = random.Random(37)
-    post(M, 0, 0, 0, 0.04, 0.3, "charcoal", 12)
-    post(M, 0, 0, 0.035, 1.5, 0.03, "steel")
-    n = 20
-    ring = [(0.34 * math.cos(2 * math.pi * k / n), 0.34 * math.sin(2 * math.pi * k / n), 1.4) for k in range(n)]
-    for k in range(n):
-        bar(M, ring[k], ring[(k + 1) % n], 0.028, "steel")
-    for k in range(0, n, 5):
-        bar(M, (0, 0, 1.46), ring[k], 0.022, "steel")
-    for k in range(n):
-        a = 2 * math.pi * (k + 0.5) / n
-        c = rnd.choice(EARTHY)
-        prism(M, turned(0.37 * math.cos(a), 0.37 * math.sin(a), a, 0.34, 0.055), rnd.uniform(0.7, 0.85), 1.32, c)
-        prism(M, turned(0.34 * math.cos(a), 0.34 * math.sin(a), a, 0.2, 0.034), 1.315, 1.41, c, False)
 
 
 # ----------------------------------------------------------- tables and stands ----
@@ -401,19 +240,6 @@ def notebooks(M):
                     M.box(u, u + w / k - 0.006, min(s * 0.08, s * 0.28), max(s * 0.08, s * 0.28), z - 0.004, z + h - 0.012 * (i % 2),
                           c, skip=("-z",))
                 x += w + 0.03
-
-
-def labcoats(M):
-    """Rail of white lab coats."""
-    for x in (-0.68, 0.68):
-        bar(M, (x, 0, 0.03), (x, 0, 1.68), 0.04, "steel")
-        M.box(x - 0.035, x + 0.035, -0.28, 0.28, 0, 0.045, "charcoal")
-    bar(M, (-0.695, 0, 1.66), (0.695, 0, 1.66), 0.032, "steel")
-    for i in range(10):
-        x = -0.54 + i * 0.12
-        prism(M, turned(x, 0, 0, 0.055, 0.42), 0.55 + 0.01 * (i % 3), 1.5, "paper")
-        prism(M, turned(x, 0, 0, 0.034, 0.24), 1.495, 1.57, "white", False)
-        bar(M, (x, 0, 1.56), (x, 0, 1.655), 0.012, "steel_dk")
 
 
 MODELS = (gate, checkout, desk, baskets, stanchion, slat_tops, slat_caps, slat_bags, stepshelf, rack, rack_round,
