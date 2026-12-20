@@ -33,6 +33,8 @@ test("each date has the kind its words say, and one no kind claims is still list
   assert.equal(kindOf("Family Day"), "off");
   assert.equal(kindOf("Final exams"), "classes");
   assert.equal(kindOf("Campus photo day"), "other");
+  const unset = dateRows({ ...A, other: [{ from: null, text: "Labour Day (university closure)", term: "Fall 2027" }, { from: null, text: "First day of Fall classes", term: "Fall 2027" }] }).filter((r) => !r.from);
+  assert.deepEqual(unset.map((r) => r.kind), ["off", "classes"]);
 });
 
 test("only what is not over, by month, with the dates that have no day last", () => {
@@ -67,5 +69,6 @@ test("search finds a date by the words people use", () => {
 
 test("a search for something else gets no dates", () => {
   for (const q of ["", "ms", "ICT 121", "mac hall", "winter", "2027", "washroom"]) assert.deepEqual(findDates(ROWS, q, TODAY), { hits: [], asked: false }, q);
-  assert.deepEqual(findDates(ROWS, "dates pizza", TODAY), { hits: [], asked: true });
+  for (const q of ["dates pizza", "when does the library open", "math 211 date"]) assert.deepEqual(findDates(ROWS, q, TODAY), { hits: [], asked: false }, q);
+  assert.equal(findDates(ROWS, "dates", TODAY).asked, true);
 });

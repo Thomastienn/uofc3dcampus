@@ -6,8 +6,8 @@ import { words } from "../map/places/match.ts";
 
 /** is: the first kind whose words an `other` entry has gets it. also: more words search finds the kind by. */
 export const KINDS = [
-  { id: "classes", label: "Classes and exams", is: /^block week$|^(end|start) of .*term|term (starts|ends)/i, also: "school semester session" },
-  { id: "off", label: "Days off", is: /^$/, also: "closed closure holiday holidays break" },
+  { id: "classes", label: "Classes and exams", is: /(first|last) day of .*classes|final exams|^block week$|^(end|start) of .*term|term (starts|ends)/i, also: "school semester session" },
+  { id: "off", label: "Days off", is: /university closure|no classes/i, also: "" },
   { id: "fees", label: "Fees", is: /\bfees?\b|tuition|payment|sponsorship|upass/i, also: "pay tuition fees payment u-pass" },
   { id: "enrolment", label: "Enrolment", is: /waitlist|\b(drop|add|swap|withdraw|registration|enrol\w*)\b|course schedule/i, also: "register enrol enroll enrollment" },
   { id: "awards", label: "Awards", is: /scholarship|bursary|award/i, also: "bursaries financial aid" },
@@ -28,7 +28,7 @@ export function dateRows(a: AcademicDates): DateRow[] {
       ...(last ? [{ from: last, text: "Last day of classes", term, kind: "classes", also: "end ends finish" } as const] : []),
       { from: exams[0], to: exams[1], text: "Final exams", term, kind: "classes", also: "finals" },
     ]),
-    ...a.closures.map((d): DateRow => ({ from: d.from, to: d.to, text: `${d.name}, university closed`, kind: "off", ...(/^holiday observance/i.test(d.name) && { also: "christmas winter" }) })),
+    ...a.closures.map((d): DateRow => ({ from: d.from, to: d.to, text: `${d.name}, university closed`, kind: "off", also: `closure holiday holidays${/^holiday observance/i.test(d.name) ? " christmas winter break" : ""}` })),
     ...a.breaks.map((d): DateRow => ({ from: d.from, to: d.to, text: "Term break, no classes", kind: "off", also: "reading week" })),
     ...(a.other ?? []).map((o): DateRow => ({ ...o, kind: KINDS.find((k) => k.is.test(o.text))!.id })),
   ];
@@ -69,7 +69,7 @@ const FILL = new Set(["is", "are", "the", "a", "an", "of", "for", "to", "do", "d
 const SEASON = new Set(["fall", "winter", "spring", "summer"]);
 const FEW = 3;
 
-/** The soonest dates for q. asked: q is about dates, so they list first. */
+/** The soonest dates for q. asked: q is about the university's dates, so they list first; "when does the library open" is not. */
 export function findDates(rows: DateRow[], q: string, today: string): { hits: DateRow[]; asked: boolean } {
   const ws = words(q), asked = ws.some((w) => ASK.has(w)), act = ws.some((w) => ACT.has(w)), terms = ws.filter((w) => !ASK.has(w) && !FILL.has(w));
   // a letter or two finds rooms and buildings, not dates
@@ -80,5 +80,5 @@ export function findDates(rows: DateRow[], q: string, today: string): { hits: Da
     const own = words(`${r.text} ${r.also ?? ""} ${KINDS.find((k) => k.id === r.kind)!.also}`), term = words(r.term ?? "");
     return terms.every((t) => has(own, t) || has(term, t)) && (asked || terms.some((t) => !SEASON.has(t) && has(own, t)));
   });
-  return { hits: hits.slice(0, FEW), asked };
+  return { hits: hits.slice(0, FEW), asked: asked && (!terms.length || hits.length > 0) };
 }

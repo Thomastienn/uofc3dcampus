@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { AcademicDates } from "../campus/facts/hours/academic.ts";
+import { academicDay, type AcademicDates } from "../campus/facts/hours/academic.ts";
 import { readDates, spans } from "./read.ts";
 
 /** One accordion of the page, as its markup is. */
@@ -60,6 +60,20 @@ test("a new term whose days are not set yet does not stop the others", () => {
   assert.deepEqual(d.other!.slice(-2), [
     { from: null, text: "First day of Fall classes", term: "Fall 2027" },
     { from: null, printed: "Early December, 2027", text: "Start of Fall final exams", term: "Fall 2027" }]);
+});
+
+test("a term with one day not set yet keeps the days it has in the list, and its days are unknown, not free", () => {
+  const d = readDates(FALL + SPRING.replace("June 22, 2027", "TBD"), "2026-12-18");
+  assert.deepEqual(d.terms.map((t) => t.name), ["Fall 2026"]);
+  assert.deepEqual(d.other!.filter((o) => o.term === "Spring 2027").map((o) => [o.from, o.text]), [
+    [null, "First-year student registration"], ["2027-05-03", "First day of Spring Term classes"], ["2027-06-18", "First day of Spring Term final exams"], [null, "End of Spring Term final exams"]]);
+  assert.deepEqual(["2027-05-10", "2027-02-01"].map((day) => academicDay(d, day).kind), ["unknown", "between"]);
+});
+
+test("a layout that would lose entries is refused", () => {
+  assert.throws(() => readDates(FALL.replace("<ul><li>Term break (no classes)</li></ul>", "<div><ul><li>Term break (no classes)</li></ul></div>") + SPRING, "2026-12-18"), /new way/);
+  assert.throws(() => readDates(FALL.replace("<strong>Sept. 1, 2026</strong>", "Sept. 1, 2026"), "2026-12-18"), /has no date/);
+  assert.deepEqual(readDates(FALL.replaceAll("<li>", '<li class="x">').replaceAll("<strong>", '<strong dir="ltr">'), "2026-12-18"), readDates(FALL, "2026-12-18"));
 });
 
 test("a page whose words or markup changed is refused", () => {

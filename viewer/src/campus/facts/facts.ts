@@ -41,7 +41,7 @@ const answered = (r: Response) => (r.ok ? r.json() : Promise.reject(new Error(`$
 /** The copy the Worker keeps fresh (dates/feed.ts), or the one built in when offline. Fetched once; null without either, and
  *  tried again on the next ask: until then every date is of an unknown kind (hours/academic.ts). */
 export const loadAcademic = () =>
-  (dates ??= fetch("/api/dates", { signal: AbortSignal.timeout(5e3) }).then(answered).catch(() => fetch("/academic_dates.json").then(answered)).then((academic: AcademicDates) => (ui.set({ academic }), addCredits(academic.credits), academic))
+  (dates ??= fetch("/api/dates", { signal: AbortSignal.timeout(3e3) }).then(answered).catch(() => fetch("/academic_dates.json").then(answered)).then((academic: AcademicDates) => (ui.set({ academic }), addCredits(academic.credits), academic))
     .catch((e) => (console.warn("no academic_dates.json", e), (dates = undefined), null)));
 
 /** data/room_facts.json (bake.ts): each room's facts by "<building> <ROOM>". */

@@ -11,9 +11,9 @@ import { PAGE, readDates } from "./read.ts";
 const KEY = "academic_dates";
 export const DATES = /^\/api\/dates(\.ics)?$/;
 
-/** Whether the timer's run (every 10 minutes) is the dates' turn: every 6 hours, in place of an events feed, as a run has
- *  time to read one page. */
-export const datesDue = (ms: number) => Math.floor(ms / 600e3) % 36 === 1;
+/** Whether the timer's run (every 10 minutes) is the dates' turn: about every 6 hours, in place of an events feed, as a run
+ *  has time to read one page. 37 runs, not 36, so it is not always the same feeds that wait. */
+export const datesDue = (ms: number) => Math.floor(ms / 600e3) % 37 === 0;
 
 /** Reads the page into the store; throws, changing nothing, when it does not answer or its words changed. */
 export async function refreshDates(store: Store, fetcher: typeof fetch = fetch, now = calgaryNow()): Promise<void> {

@@ -61,9 +61,9 @@ test("every date of the committed file has its own id, and keeps it when it move
   assert.deepEqual(await of(a), await of(b));
 });
 
-test("the Worker's timer reads the dates every 6 hours, and serves them", async () => {
+test("the Worker's timer reads the dates about every 6 hours, and serves them", async () => {
   const day = Array.from({ length: 144 }, (_, i) => Date.UTC(2030, 7, 1) + i * 600e3).filter(datesDue);
-  assert.deepEqual(day.map((t) => t - day[0]), [0, 6, 12, 18].map((h) => h * 3600e3));
+  assert.deepEqual(day.map((t) => t - day[0]), [0, 37, 74, 111].map((runs) => runs * 600e3));
   const s = memory(), real = globalThis.fetch, asked: string[] = [];
   globalThis.fetch = (async (u: string) => (asked.push(String(u)), new Response(String(u).includes("registrar") ? PAGE : "", { status: String(u).includes("registrar") ? 200 : 503 }))) as typeof fetch;
   try { await worker.scheduled({ scheduledTime: day[0] }, { EVENTS: s }); } catch { /* the occupancy reading has no page here */ }

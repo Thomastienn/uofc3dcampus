@@ -38,50 +38,59 @@ export function spans(printed: string): Span[] {
   return out;
 }
 
-/** The page's entries in its order: each term is an accordion of a date in bold over its list. */
+const must = (ok: unknown, why: string) => { if (!ok) throw new Error(`academic dates: ${why}`); };
+
+/** The page's entries in its order: each term is an accordion of a date in bold over its list. Throws when an entry would be
+ *  missed: one under no date, or a list cut short by a box inside it. */
 function entries(page: string): Entry[] {
   const out: Entry[] = [];
   for (const [, title, body] of page.matchAll(/minimal-accordion-item-title".*?<a[^>]*>(.*?)<span.*?minimal-accordion-item-body">(.*?)<\/div>/gs)) {
     const term = text(title).split(" (")[0];
-    let at: Span[] = [];
-    for (const [, date, item] of body.matchAll(/<strong>(.*?)<\/strong>|<li>(.*?)<\/li>/gs)) {
-      if (item === undefined) at = text(date) ? spans(text(date)) : at;
-      else out.push(...at.map((s) => ({ ...s, text: text(item), term })));
+    let at: Span[] = [], read = 0;
+    for (const [, date, item] of body.matchAll(/<(?:strong|b)\b[^>]*>(.*?)<\/(?:strong|b)>|<li\b[^>]*>(.*?)<\/li>/gs)) {
+      if (item === undefined) { at = text(date) ? spans(text(date)) : at; continue; }
+      must(at.length, `"${text(item)}" has no date`);
+      out.push(...at.map((s) => ({ ...s, text: text(item), term })));
+      read++;
     }
+    must(!/<div\b/.test(body) && read === (body.match(/<li\b/g) ?? []).length, `${term} is laid out in a new way`);
   }
   return out;
 }
 
-const must = (ok: unknown, why: string) => { if (!ok) throw new Error(`academic dates: ${why}`); };
-
 /** The page's dates; throws when its words or markup changed so that a term, closure or break would go missing. fetched: the day it was read. */
 export function readDates(page: string, fetched: string): AcademicDates {
   const found = entries(page), closures: Days[] = [], breaks: Days[] = [], other: NonNullable<AcademicDates["other"]> = [];
-  type Ends = [string | null, string | null];
-  const terms = new Map(found.map((e) => [e.term, { classes: [null, null] as Ends, exams: [null, null] as Ends, open: false }]));
-  for (const e of found) {
-    const off = /university closure/i.test(e.text) ? closures : /no classes/i.test(e.text) ? breaks : null, edge = EDGE.exec(e.text);
-    if (e.from && off) off.push({ from: e.from, ...(e.to && { to: e.to }), name: e.text.split(" (")[0] });
-    else if (e.from && edge) {
-      must(e.term.startsWith(edge[2]), `"${e.text}" is under ${e.term}`);
-      terms.get(e.term)![edge[3].toLowerCase() === "classes" ? "classes" : "exams"][/last|end/i.test(edge[1]) ? 1 : 0] = e.from;
-    } else {
-      other.push(e);
-      if (edge) terms.get(e.term)!.open = true; // the page says this day is not set yet
+  const terms: AcademicDates["terms"] = [], open: [string, string][] = [], byTerm = new Map<string, Entry[]>();
+  for (const e of found) byTerm.set(e.term, [...(byTerm.get(e.term) ?? []), e]);
+  for (const [name, all] of byTerm) {
+    const classes: [string | null, string | null] = [null, null], exams: [string | null, string | null] = [null, null];
+    const edges = all.filter((e) => EDGE.test(e.text));
+    for (const e of edges) {
+      const [, side, season, what] = EDGE.exec(e.text)!;
+      must(name.toLowerCase().startsWith(season.toLowerCase()), `"${e.text}" is under ${name}`);
+      (what.toLowerCase() === "classes" ? classes : exams)[/last|end/i.test(side) ? 1 : 0] = e.from;
+    }
+    // a term whose days are not all set yet is no term until they are: the days it has are listed as printed
+    const whole = classes[0] && exams[0] && exams[1];
+    if (whole) terms.push({ name, classes, exams } as AcademicDates["terms"][number]);
+    else {
+      must(edges.some((e) => !e.from), `${name} has no first day of classes or no exam days`);
+      const days = all.flatMap((e) => [e.from, e.to]).filter((d): d is string => !!d).sort();
+      if (days.length) open.push([days[0], days.at(-1)!]);
+    }
+    for (const e of all) {
+      const off = /university closure/i.test(e.text) ? closures : /no classes/i.test(e.text) ? breaks : null;
+      if (e.from && off) off.push({ from: e.from, ...(e.to && { to: e.to }), name: e.text.split(" (")[0] });
+      else if (!whole || !edges.includes(e)) other.push(e);
     }
   }
-  // a term without these days would read as no term at all; one whose days are not set yet is left out until they are
-  const whole = [...terms].flatMap(([name, { classes, exams, open }]) => {
-    if (classes[0] && exams[0] && exams[1]) return [{ name, classes, exams } as AcademicDates["terms"][number]];
-    must(open, `${name} has no first day of classes or no exam days`);
-    return [];
-  });
-  must(whole.length, "no term");
+  must(terms.length, "no term");
   must(closures.length && breaks.length, "no closures or no breaks");
   const days = found.flatMap((e) => [e.from, e.to]).filter((d): d is string => !!d).sort();
   return {
     formatVersion: 1, source: PAGE, fetched,
     credits: [{ what: "Holidays, term breaks and exam dates", source: "University of Calgary Registrar, Academic dates", url: PAGE }],
-    covers: [days[0], days.at(-1)!], closures, breaks, terms: whole, other,
+    covers: [days[0], days.at(-1)!], ...(open.length && { open }), closures, breaks, terms, other,
   };
 }
