@@ -1,6 +1,6 @@
 import type { Built, BuiltFloor, CampusScene } from "../campus/scene";
 import type { walkClip } from "../interior/walkClip";
-import { navGraph } from "../route/route";
+import { navGraph } from "../route/graphs";
 import { actions, ui, type Hit } from "../ui/store";
 import type { CollisionWorld } from "./collision";
 import { blocks, leadsBack, nearest, outdoorSide, pushes, toward, type Door, type Sight, type Threshold } from "./doors";
