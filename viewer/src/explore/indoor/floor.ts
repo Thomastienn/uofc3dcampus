@@ -18,6 +18,7 @@ import type { Fixture } from "./lighting";
 import { ahead, linkAt, meets, opened, passages, portals } from "./links";
 import { shellStart } from "./partitions";
 
+/** `start`: where the walker lands, set by travel.ts on the way in. */
 export type Opened = ReturnType<typeof openFloor>;
 
 /** Keep the map selection intact. Isolate just this storey, including in buildings with overlapping mezzanines.
@@ -65,7 +66,7 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
     !!dressed?.replaces(x, z) || !!hall && x >= OUT[0] && x <= OUT[2] && z >= OUT[1] && z <= OUT[3]);
   propMask.add(replaced);
   return {
-    b, f, shown, nav, where: whereabouts(f, graph, nav.world), thresholds, links, portal, start: nav.land(), location: locationOf(b, f),
+    b, f, shown, nav, where: whereabouts(f, graph, nav.world), thresholds, links, portal, start: { x: 0, z: 0, bearing: 0 }, location: locationOf(b, f),
     ground: view?.mesh,
     dispose() {
       clip.door([], null);

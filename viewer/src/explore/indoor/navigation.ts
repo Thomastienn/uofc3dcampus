@@ -45,11 +45,21 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
     return near;
   }
 
+  /** Metres seen from a spot along (dx, dz), a unit, up to 25: doors stand shut until someone is at them. */
+  function reach(x: number, z: number, dx: number, dz: number) {
+    let far = 25;
+    for (const d of doors) {
+      const u = Math.sin(d.rot), v = Math.cos(d.rot), slope = dx * u + dz * v;
+      const t = ((d.x - x) * u + (d.z - z) * v) / slope;
+      if (t > 0 && t < far && Math.abs((x + t * dx - d.x) * v - (z + t * dz - d.z) * u) < d.half) far = t;
+    }
+    return far * world.boom(x, z, far * dx, far * dz);
+  }
   /** How much is seen from a spot: the root of the floor area in a 60 degree view up to 25 m away, more for what is straight ahead. */
   function sees(x: number, z: number, bearing: number) {
     let area = 0;
     for (const [a, weight] of [[-0.5, 0.5], [-0.25, 1], [0, 2], [0.25, 1], [0.5, 0.5]])
-      area += weight * (25 * world.boom(x, z, 25 * Math.sin(bearing + a), -25 * Math.cos(bearing + a))) ** 2 / 8;
+      area += weight * reach(x, z, Math.sin(bearing + a), -Math.cos(bearing + a)) ** 2 / 8;
     return Math.sqrt(area);
   }
   /** Face the widest view: along the corridor from its node `n`, else any way round. */
@@ -61,7 +71,7 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
     }
     if (n?.kind === "corridor") for (const other of links.get(n)!)
       if (other.kind === "corridor" && range(x, z, other) > 0.1) tryFacing(Math.atan2(other.point[0] - x, z - other.point[1]));
-    if (score < 4) for (let i = 0; i < 24; i++) tryFacing(i * Math.PI / 12);
+    if (score < 7) for (let i = 0; i < 24; i++) tryFacing(i * Math.PI / 12);
     return { start: { x, z, bearing }, score };
   }
   /** A step inside the room's door with the widest view: over its furniture, as someone who walks in sees it. */
@@ -83,7 +93,7 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
     const candidates = safe.filter(n => n.kind === "corridor")
       .map(n => ({ n, priority: -Math.min(8, 0.2 * (far.get(n) ?? Infinity)) })).sort((a, b) => b.priority - a.priority);
     let best: Start | undefined, high = -Infinity;
-    for (const { n, priority } of candidates.slice(0, 48)) {
+    for (const { n, priority } of candidates.slice(0, 32)) {
       const { start, score } = view(...n.point, n), { x, z, bearing } = start;
       const passed = doors.filter(d => {
         const dx = d.x - x, dz = d.z - z, l = Math.hypot(dx, dz);
