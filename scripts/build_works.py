@@ -34,7 +34,7 @@ def cost(p):
 
 def words(p, manual):
     """What a permit was for, in plain words; None when it is about safety systems, or was dropped before the work was done."""
-    if p["kind"] == "safety" or p["statuscurrent"] in DROPPED:
+    if p["kind"] == "systems" or p["statuscurrent"] in DROPPED:
         return None
     if own := manual["words"].get(p["permitnum"]):
         return own

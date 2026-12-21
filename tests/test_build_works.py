@@ -37,8 +37,8 @@ def test_an_address_off_campus_is_left_out():
 
 
 def test_names_and_safety_texts_do_not_reach_the_record():
-    p = permit("BP5", "527 CAMPUS PL NW", applicantname="SOMEONE", contractorname="SOMEONE", description="Fire alarm panel upgrade")
-    assert "SOMEONE" not in str(p) and p["description"] is None and p["withheld"]
+    p = permit("BP5", "527 CAMPUS PL NW", applicantname="SOMEONE", contractorname="SOMEONE", description="Fire alarm panel upgrade", workclass="Fire/ Security Alarm")
+    assert "SOMEONE" not in str(p) and "larm" not in str(p) and p["description"] is None and p["withheld"]
     assert words(p, MANUAL) is None
 
 

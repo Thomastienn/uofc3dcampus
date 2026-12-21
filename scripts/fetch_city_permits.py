@@ -6,8 +6,8 @@ After: python3 scripts/build_works.py
 
 - Each permit gets `codes` (our building codes) and `group`: from its address in data/records/works_manual.json, unless its own
   text names another place there (`permits`). Several codes, or none, mean the City does not say which building.
-- kind of a building permit: "event" (tents and one-day events), "safety" (alarms, power and other systems), else "work".
-- Left out: names of applicants and contractors, inspections with their results, and the text of a permit about safety
+- kind of a building permit: "event" (tents and one-day events), "systems" (what keeps a building running and safe), else "work".
+- Left out: names of applicants and contractors, inspections with their results, and the text and kind of a permit about safety
   systems or one that ties a room to a person (`withheld`: true). locationsgeojson and point repeat locationswkt.
 - latitude and longitude are the middle of the land parcel, so nearly the same for all of campus.
 """
@@ -60,14 +60,14 @@ def kind(row):
     text = f"{row.get('description') or ''} {row.get('workclass') or ''}"
     if re.match(r"71\d\d", row.get("permitclass") or "") or EVENT.search(text):
         return "event"
-    return "safety" if SAFETY.search(text) else "work"
+    return "systems" if SAFETY.search(text) else "work"
 
 
 def clean(row):
     out = {k: v for k, v in row.items() if k not in BARRED and not k.startswith(":@")}
     text = out.get("description") or ""
-    if SAFETY.search(text) or PRIVATE.search(text):
-        out |= {"description": None, "withheld": True}
+    if SAFETY.search(f"{text} {out.get('workclass')}") or PRIVATE.search(text):
+        out |= {"description": None, "withheld": True} | {k: None for k in ("workclass", "workclassgroup", "workclassmapped") if SAFETY.search(out.get(k) or "")}
     return out
 
 

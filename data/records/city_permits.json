@@ -3161,7 +3161,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2004-01293",
@@ -3454,7 +3454,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2004-07123",
@@ -3891,7 +3891,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2005-05453",
@@ -4749,7 +4749,7 @@
 ],
 "group": "Craigie Hall",
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2006-13074",
@@ -5136,7 +5136,7 @@
 ],
 "group": "MacKimmie Library Block (torn down)",
 "joined": "text",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2007-07182",
@@ -8268,7 +8268,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2011-09277",
@@ -8600,7 +8600,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2012-02370",
@@ -9165,7 +9165,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2012-08365",
@@ -9498,7 +9498,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2012-15840",
@@ -11684,7 +11684,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2015-13753",
@@ -11718,7 +11718,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2015-13923",
@@ -11752,7 +11752,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2015-14158",
@@ -12017,7 +12017,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2016-03110",
@@ -12183,7 +12183,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2016-10367",
@@ -12615,7 +12615,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2017-06265",
@@ -13082,7 +13082,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2017-14847",
@@ -13646,7 +13646,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2018-05059",
@@ -14482,7 +14482,7 @@
 "permitclass": "3402 - Office",
 "permitclassgroup": "Commercial",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -14502,7 +14502,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2018-15735",
@@ -14548,7 +14548,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -14568,7 +14568,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2019-01557",
@@ -14965,7 +14965,7 @@
 ],
 "group": null,
 "joined": "text",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2019-05343",
@@ -16336,7 +16336,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -16356,7 +16356,7 @@
 ],
 "group": null,
 "joined": "text",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2020-13177",
@@ -16369,7 +16369,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -16389,7 +16389,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2020-13341",
@@ -16534,7 +16534,7 @@
 "permitclass": "5114 - School, Other",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -16554,7 +16554,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2020-17058",
@@ -16567,7 +16567,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -16587,7 +16587,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2020-17641",
@@ -16666,7 +16666,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -16686,7 +16686,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2021-06850",
@@ -16699,7 +16699,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -16719,7 +16719,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2021-07586",
@@ -16816,7 +16816,7 @@
 "codes": [],
 "group": "The whole campus",
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2021-09894",
@@ -16928,7 +16928,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -16952,7 +16952,7 @@
 ],
 "group": "Craigie Hall",
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2021-18279",
@@ -17065,7 +17065,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -17083,7 +17083,7 @@
 "codes": [],
 "group": "The whole campus",
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2022-04330",
@@ -17375,7 +17375,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2022-18364",
@@ -17894,7 +17894,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -17914,7 +17914,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2023-09962",
@@ -18176,7 +18176,7 @@
 ],
 "group": null,
 "joined": "text",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2023-21761",
@@ -18442,7 +18442,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2024-06008",
@@ -18737,7 +18737,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2024-16417",
@@ -18902,7 +18902,7 @@
 ],
 "group": null,
 "joined": "text",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2025-03110",
@@ -18936,7 +18936,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2025-03542",
@@ -19012,7 +19012,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -19033,7 +19033,7 @@
 ],
 "group": "CCIT and the solar house",
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2025-05891",
@@ -19175,7 +19175,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -19195,7 +19195,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2025-12613",
@@ -19403,7 +19403,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -19424,7 +19424,7 @@
 ],
 "group": "CCIT and the solar house",
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2025-18054",
@@ -19437,7 +19437,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -19455,7 +19455,7 @@
 "codes": [],
 "group": "The whole campus",
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2025-21113",
@@ -19597,7 +19597,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -19617,7 +19617,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2026-00880",
@@ -19825,7 +19825,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -19844,7 +19844,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2026-07838",
@@ -19890,9 +19890,9 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
-"description": "Elevator Modernization",
+"description": null,
 "housingunits": "0",
 "estprojectcost": "15000",
 "originaladdress": "#101 424 COLLEGIATE BV NW",
@@ -19904,12 +19904,13 @@
 "locationtypes": "Titled Parcel;Building;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Building Suite;Entryway;Entryway;Entryway;Entryway",
 "locationaddresses": "2500 UNIVERSITY DR NW;424 COLLEGIATE BV NW;#315 424 COLLEGIATE BV NW;#222 424 COLLEGIATE BV NW;#232 424 COLLEGIATE BV NW;#229 424 COLLEGIATE BV NW;#115A 424 COLLEGIATE BV NW;#225 424 COLLEGIATE BV NW;#135 424 COLLEGIATE BV NW;#228 424 COLLEGIATE BV NW;#210 424 COLLEGIATE BV NW;#101 424 COLLEGIATE BV NW;#234 424 COLLEGIATE BV NW;#237 424 COLLEGIATE BV NW;#211 424 COLLEGIATE BV NW;#241 424 COLLEGIATE BV NW;#134 424 COLLEGIATE BV NW;#130 424 COLLEGIATE BV NW;#119 424 COLLEGIATE BV NW;#317A 424 COLLEGIATE BV NW;#318 424 COLLEGIATE BV NW;#312 424 COLLEGIATE BV NW;#301 424 COLLEGIATE BV NW;#226 424 COLLEGIATE BV NW;#319 424 COLLEGIATE BV NW;#119 424 COLLEGIATE BV NW;#115C 424 COLLEGIATE BV NW;#230 424 COLLEGIATE BV NW;#115 424 COLLEGIATE BV NW;#308 424 COLLEGIATE BV NW;#224 424 COLLEGIATE BV NW;#127 424 COLLEGIATE BV NW;#132 424 COLLEGIATE BV NW;#115B 424 COLLEGIATE BV NW;#317 424 COLLEGIATE BV NW;424 COLLEGIATE BV NW;52 SWANN MALL WK NW;351 UNIVERSITY CO NW;355 UNIVERSITY CO NW",
 "locationswkt": "MULTIPOINT (-114.12862768882587 51.07458444622404,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13041233156642 51.07860130033321,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040100706446 51.07860368624213,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905,-114.13040478554367 51.07860249538905)",
+"withheld": true,
 "codes": [
 "MH"
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2026-08797",
@@ -19922,7 +19923,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -19942,7 +19943,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2026-08839",
@@ -19955,7 +19956,7 @@
 "permitclass": "5115 - University Of Calgary",
 "permitclassgroup": "Institutional",
 "permitclassmapped": "Non-Residential",
-"workclass": "Fire/ Security Alarm",
+"workclass": null,
 "workclassgroup": "Unspecified",
 "description": null,
 "housingunits": "0",
@@ -19975,7 +19976,7 @@
 ],
 "group": null,
 "joined": "address",
-"kind": "safety"
+"kind": "systems"
 },
 {
 "permitnum": "BP2026-10502",
