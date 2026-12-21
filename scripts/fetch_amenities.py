@@ -128,7 +128,7 @@ def layer_washrooms(shapes):
         for f in arcgis(ENGINEERING.format(n), "Category='Washrooms'", returnGeometry="false"):
             a = f["attributes"]  # values end in a stray \r; the category also holds unnumbered shafts
             if (a["RoomFunctionality"] or "").startswith("WC"):
-                out.append((a["Block_Code"].strip(),a["RoomNumber"].strip(), GENDER[a["RoomFunctionality"].strip()], WC_ENG))
+                out.append((a["Block_Code"].strip(), a["RoomNumber"].strip(), GENDER[a["RoomFunctionality"].strip()], WC_ENG))
     for f in arcgis(MAP_FOR_ALL, "1=1", outSR=4326):
         (x, z), = to_world([[f["geometry"]["y"], f["geometry"]["x"]]])
         b, a = building_at(x, z, shapes), f["attributes"]
