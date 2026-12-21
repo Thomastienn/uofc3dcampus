@@ -28,13 +28,31 @@ Explore starts with the map's time of day and season, which follow Calgary's clo
 
 ## Building floors
 
-Use **Floor** to change levels. Open the small map to see the whole floor with north at the top. Tap a room or corridor to jump there. Switch to **Campus** to pick a different building or path. **Outside** takes you out of the nearest door, and **Enter** takes you in through the nearest one.
+The card at top left says where you are as you walk: the building, the room, corridor, stairs or washroom you stand in, and the two rooms whose doors come next in a corridor. A room also shows its use and seats where a source gives them. **Nearest** lists the closest stairs, elevator, washroom and exit with the metres to walk, measured on the navigation graph. It avoids card doors and ways through rooms when there is another. An exit on another floor names the stairs or elevator to take. Pick one to stand in front of it.
+
+Use **Floor** to change levels. You keep your spot and the way you look, so a stair or elevator leads to itself. Open the small map to see the whole floor with north at the top, in the plan's colours: cream corridors, white rooms, orange stairs, red elevators, blue washrooms, grey walls and your own space outlined. Tap a room or corridor to jump there. Switch to **Campus** to pick a different building or path. **Outside** takes you out of the nearest door, and **Enter** takes you in through the nearest one.
 
 ![MacEwan Student Centre corridor with room signs](explore/hallway.jpg)
 
 ![Tap a room or hallway on the expanded floor plan](explore/floor.jpg)
 
-The walls and room labels follow the campus plans. The viewer estimates some doorway gaps and adjusts landing points to nearby walkable space. If a doorway is hard to cross, use the floor map or **Teleport**. Some floors have limited detail. Finishes, signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions.
+The walls, doorways and room labels follow the campus plans. Where a plan shows no doorway into a room, the wall stays closed: use the ghost, the floor map or **Teleport** to get in. Landing points move to nearby walkable space. Some floors have limited detail. Signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions.
+
+## What the insides look like
+
+Each building has an accent colour and one of five families of finishes: brick, wood, concrete, white with pale wood, or lab. Two buildings joined by a link never share an accent. The floor tells the kind of space. Corridors are hard floor with a stripe in the accent along the walls, broken at every doorway. Rooms are carpet, washrooms small tiles, and stairs have their own colour on the floor and the lower wall.
+
+All of this is a guess, not the real paint or material:
+
+- The family follows the year and the outside of the building (`data/building_info.json`, `models/<CODE>`). The accent is picked by hand to keep neighbours apart. Both are in `viewer/src/explore/indoor/surfaces/palette.ts`. A building not in that table gets the wood family.
+- The plans mark no windows. A wall has them where only the outer wall lies behind it, at most 1.5 m thick, on floors at or above the ground floor. Washrooms, shafts and lifts have none, nor do rooms over 200 m² (theatres and gyms) outside the white family. Their size and spacing follow the family. The exterior models are not asked, so a wall that is blank outside can have a window inside.
+- The ground floors of Social Sciences and the Education Classroom Block have one large space without a number. It is drawn as a corridor.
+
+## Signs
+
+Signs hang over the corridors in the building's own colour. At each crossing, over a door across a corridor and along a long corridor, an arrow shows which way the rooms, the nearest stairs, elevator and washrooms, the exits and the next building lie. A sign that would repeat the one before it is left out. The back of a sign names the floor and the building. Stairs and elevators have a board with the floor number over their door, and a pictogram that stands out from the wall. Washrooms have a neutral pictogram, because the plans do not say for whom they are. A room's sign also says what the room is for when a source does.
+
+`viewer/src/explore/indoor/signs/` works all of this out from the floor's navigation graph. Everything lies the way the shortest walk goes. No sign points through a locked door or a room, or to an emergency exit. What the graph does not join to the corridors is left out. In a range such as 202 – 223, no room of the floor in between lies another way, except a room whose own door is at the crossing. The look and the places of the signs are illustrative.
 
 ## Doors
 

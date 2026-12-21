@@ -7,13 +7,14 @@ import type { Built, BuiltFloor } from "../../campus/scene";
 import { inside, triangulate } from "../../geometry.ts";
 import { HALL_LEVELS } from "../hall/plan.ts";
 import { Parts } from "../hall/parts.ts";
-import { CEILING, slabPlan } from "./decor.ts";
+import { CEILING, slabPlan } from "./surfaces/slabs.ts";
+import { look } from "./surfaces/palette.ts";
 import { shellStart } from "./partitions.ts";
 import { alongPieces, around, CLEAR, NONE, RAIL, type Piece, type Tall } from "./tallData.ts";
 
 const SLAB = 4 - CEILING; // m between a ceiling and the floor above it
 const RAIL_H = 1.1;
-const FLOOR = 0xb9b4aa, CEIL = 0xe9e8e3, WALL = 0xe4dfd3, OUTER = 0xa9b9c1, EDGE = 0xcfcac0, GLASS = 0xbfdbe8, HANDRAIL = 0x4c5459;
+const FLOOR = 0xb9b4aa, CEIL = 0xe9e8e3, OUTER = 0xa9b9c1, EDGE = 0xcfcac0, GLASS = 0xbfdbe8, HANDRAIL = 0x4c5459;
 
 /** Flat triangles at height y, wound to face up or down so the shade matches. */
 function lay(parts: Parts, color: number, y: number, tris: Point[][], up: boolean) {
@@ -25,37 +26,44 @@ function lay(parts: Parts, color: number, y: number, tris: Point[][], up: boolea
 }
 
 /** Another floor of the building: its slab, ceiling (cut where a space stands on it) and walls. */
-function scenery(parts: Parts, g: BuiltFloor, y: number, holes: Point[][], pieces: Piece[]) {
+function scenery(parts: Parts, g: BuiltFloor, y: number, holes: Point[][], pieces: Piece[], paint: number) {
   const walls = g.walls;
   if (!walls?.length) return;
   const shell = shellStart(g), plan = slabPlan(walls, shell, holes), open = alongPieces(walls, pieces);
   lay(parts, FLOOR, y + 0.015, plan.triangles, true);
   lay(parts, CEIL, y + CEILING, plan.ceiling, false);
   for (let i = 0; i < walls.length; i += 4)
-    if (i < shell || !open(i)) parts.wall(i < shell ? WALL : OUTER, walls[i], walls[i + 1], walls[i + 2], walls[i + 3], y, y + CEILING);
+    if (i < shell || !open(i)) parts.wall(i < shell ? paint : OUTER, walls[i], walls[i + 1], walls[i + 2], walls[i + 3], y, y + CEILING);
+}
+
+/** Metres a real metre of height is drawn as: a building whose storeys layout.json fits lower than the walked 4 m (AB, 2.9 m)
+ * is stretched, or the ceiling of the floor below stands in the corridor and the floor above under its ceiling. */
+function stretch(b: Built) {
+  const y = b.floors.map((f) => f.y).sort((a, c) => a - c), storey = Math.max(...y.slice(1).map((v, i) => v - y[i]));
+  return storey > 1 ? Math.max(1, 4 / storey) : 1;
 }
 
 /** The outline of one space: a wall up from the ceiling to the first floor beside it, then on each floor beside it a slab
  * edge with a glass rail or a wall up to the next one, and the cap. Islands (hole rings) are lower rooms: no wall above them. */
-function outline(parts: Parts, glass: Parts, s: Tall, floors: Map<string, BuiltFloor>, w: BuiltFloor) {
-  const y = (id: string) => floors.get(id)!.y - w.y, top = s.top - w.y;
+function outline(parts: Parts, glass: Parts, s: Tall, floors: Map<string, BuiltFloor>, w: BuiltFloor, tall: number, paint: number) {
+  const y = (id: string) => (floors.get(id)!.y - w.y) * tall, top = (s.top - w.y) * tall;
   const beside = Object.keys(s.edges).filter((id) => floors.has(id)).sort((a, b) => y(a) - y(b));
   const first = beside.length ? y(beside[0]) - SLAB : top;
   const outer = s.rings[0];
   if (first > y(s.floor) + CEILING)
-    outer.forEach(([ax, az], i) => parts.wall(WALL, ax, az, ...outer[(i + 1) % outer.length], y(s.floor) + CEILING, first));
+    outer.forEach(([ax, az], i) => parts.wall(paint, ax, az, ...outer[(i + 1) % outer.length], y(s.floor) + CEILING, first));
   beside.forEach((id, k) => {
     const hi = k + 1 < beside.length ? y(beside[k + 1]) - SLAB : top, floor = y(id);
     for (const [ax, az, bx, bz, kind, ring] of s.edges[id]) {
       if (kind === CLEAR) continue;
       if (kind === NONE) { // no slab of this floor beside it: a wall, or nothing round an island
-        if (!ring) parts.wall(WALL, ax, az, bx, bz, floor - SLAB, hi);
+        if (!ring) parts.wall(paint, ax, az, bx, bz, floor - SLAB, hi);
         continue;
       }
       parts.wall(EDGE, ax, az, bx, bz, floor - SLAB, floor);
-      if (kind !== RAIL) parts.wall(WALL, ax, az, bx, bz, floor, hi);
+      if (kind !== RAIL) parts.wall(paint, ax, az, bx, bz, floor, hi);
       else {
-        if (hi > floor + CEILING) parts.wall(WALL, ax, az, bx, bz, floor + CEILING, hi); // the gallery's ceiling meets the void: solid above it
+        if (hi > floor + CEILING) parts.wall(paint, ax, az, bx, bz, floor + CEILING, hi); // the gallery's ceiling meets the void: solid above it
         glass.wall(GLASS, ax, az, bx, bz, floor, floor + RAIL_H);
         parts.wall(HANDRAIL, ax, az, bx, bz, floor + RAIL_H - 0.06, floor + RAIL_H);
       }
@@ -71,15 +79,15 @@ export function tallScene(b: Built, w: BuiltFloor, all: Tall[]) {
   const { stand, beside } = around(b, w, all), spaces = [...stand, ...beside];
   if (!spaces.length || b.floors.some((f) => HALL_LEVELS[f.id] != null)) return null;
   const floors = new Map(b.floors.map((f) => [f.id, f]));
-  const parts = new Parts(), glass = new Parts();
+  const parts = new Parts(), glass = new Parts(), tall = stretch(b), paint = parseInt(look(w.id.split("/")[0]).paint.slice(1), 16);
   const ids = new Set(spaces.flatMap((s) => [s.floor, ...Object.keys(s.edges)]));
   ids.delete(w.id);
   for (const id of ids) {
     const g = floors.get(id);
     const holes = all.filter((s) => s.floor === id && (spaces.includes(s) || !s.rings.length)).flatMap((s) => s.cut);
-    if (g) scenery(parts, g, g.y - w.y, holes, spaces.flatMap((s) => s.edges[id] ?? []));
+    if (g) scenery(parts, g, (g.y - w.y) * tall, holes, spaces.flatMap((s) => s.edges[id] ?? []), paint);
   }
-  for (const s of spaces) if (s.rings.length) outline(parts, glass, s, floors, w);
+  for (const s of spaces) if (s.rings.length) outline(parts, glass, s, floors, w, tall, paint);
   const solid = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   const pane = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.3, depthWrite: false });
   const meshes = [parts.mesh(solid), glass.mesh(pane)];

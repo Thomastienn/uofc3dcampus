@@ -1,7 +1,8 @@
 // Offline: floorplan JSON -> per-building geometry (data/bin/<ID>.bin, <ID>.floors.bin) and per-floor plan
 // primitives (data/floors/<floorId>.json), plus every floor's interior props (data/props.json),
 // so phones skip JSON parsing and triangulation.
-// Run after build_layout.py: node bake/bake.ts [--strict] (--strict: fail if data/graph/ is stale, else warn)
+// Run after build_layout.py: node bake/bake.ts [--strict] [ID ...] (--strict: fail if data/graph/ is stale, else warn;
+// IDs: only those buildings' geometry and props over an earlier full bake, seconds instead of minutes)
 // .bin format: src/bin.ts.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -34,11 +35,12 @@ const write = (f: string, b: string | Uint8Array) => (mkdirSync(dirname(DATA + f
 const index: CampusIndex = read("campus.json");
 const layout: { buildings: Record<string, LayoutEntry> } = read("layout.json");
 const entries = index.buildings.filter((b) => layout.buildings[b.id]);
+const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const placed = entries.filter((b) => layout.buildings[b.id].status === "placed");
 
 // data/graph/ is gitignored and slow to build (2-3 min), so bake only checks it: build_graph.py --check names the inputs whose
 // content changed since the last build. Dev warns (rebuild if the change can move nodes); --strict (npm run build) fails
-try {
+if (!only.length) try {
   execFileSync("python3", [new URL("../../scripts/build_graph.py", import.meta.url).pathname, "--check"], { stdio: "inherit" });
 } catch (e) {
   if (process.argv.includes("--strict")) throw e;
@@ -123,7 +125,8 @@ let useProps = 0;
 let total = 0;
 /** Interior props of every floor by floor id, for props.json: interior/propMeshes.ts loads them all at startup, so they stay out of the large floor files. */
 const allProps: Record<string, Prop[]> = {};
-for (const b of entries) {
+if (only.length) Object.assign(allProps, read("props.json"));
+for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entries) {
   const d: BuildingFile = read(b.file);
   const { blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
   for (const [label] of floors.flatMap((f) => f.rooms)) {
@@ -169,6 +172,7 @@ for (const b of entries) {
     }
     props += p.length;
     if (p.length) allProps[floor.id] = p;
+    else delete allProps[floor.id];
     write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
   }
   console.log(b.id, (gz.length / 2 ** 20).toFixed(2), "+", (gzFloors.length / 2 ** 20).toFixed(2), "MB gzipped (campus + floors),", props, "props");
@@ -176,6 +180,10 @@ for (const b of entries) {
 console.log("total", (total / 2 ** 20).toFixed(1), "MB gzipped in", entries.length, "buildings");
 console.log("rooms furnished by use:", furnished, useProps, "props");
 if (missing.size) console.warn("WARNING room-use props left out, no glb in models/_interior yet:", Object.fromEntries(missing));
+if (only.length) {
+  write("props.json", JSON.stringify(allProps));
+  process.exit();
+}
 // written even when empty, so the viewer and its offline cache always find the file
 const factsOf = (k: "type" | "classroom") => Object.values(roomFacts).some((f) => f[k]);
 write("room_facts.json", JSON.stringify({

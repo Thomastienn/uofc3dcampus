@@ -1,13 +1,16 @@
 import type { Built, BuiltFloor, CampusScene } from "../campus/scene";
 import type { walkClip } from "../interior/walkClip";
+import { loadRoomFacts } from "../campus/facts/facts";
+import { typeLabel } from "../campus/facts/roomFacts";
 import { navGraph } from "../route/graphs";
 import { actions, ui, type Hit } from "../ui/store";
 import type { CollisionWorld } from "./collision";
 import { blocks, leadsBack, nearest, outdoorSide, pushes, toward, type Door, type Sight, type Threshold } from "./doors";
 import type { Point, Start } from "./motion";
 import type { join, Opened } from "./indoor/floor";
-import { disposeFinishes } from "./indoor/finishes";
-import { buildingAt, destination, halls, inside, locationOf, type Destination, type Hall } from "./places";
+import type { Near } from "./indoor/where";
+import { disposeFinishes } from "./indoor/surfaces/finishes";
+import { buildingAt, destination, halls, inside, type Destination, type Hall } from "./places";
 import { spawn } from "./spawn";
 import { lighting } from "./indoor/lighting";
 import { tallSpaces } from "./indoor/tallData";
@@ -55,6 +58,8 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     if (b && f) return { building: b, floor: f, point, label, bearing };
   }
 
+  const turned = (to: Destination | undefined, bearing: number) => to && { ...to, bearing };
+
   /** Let go of the floor loaded ahead. */
   function release() {
     next?.link?.dispose();
@@ -73,9 +78,10 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     change.arrive(sameFloor, walked);
   }
   const load = (b: Built, f: BuiltFloor) =>
-    Promise.all([import("./indoor/floor"), navGraph(b.id), lighting(f.id), tallSpaces(b.id), fill(b)]);
-  const open = (b: Built, f: BuiltFloor, [{ openFloor }, graph, lights, spaces]: Awaited<ReturnType<typeof load>>) =>
-    openFloor(b, f, graph, clip, lights, spaces, doors.filter((d) => d.floor === f.id), (code) => campus.get(code)?.name ?? code);
+    Promise.all([import("./indoor/floor"), navGraph(b.id), lighting(f.id), tallSpaces(b.id), fill(b), loadRoomFacts()]);
+  const open = (b: Built, f: BuiltFloor, [{ openFloor }, graph, lights, spaces, , facts]: Awaited<ReturnType<typeof load>>) =>
+    openFloor(b, f, graph, clip, lights, spaces, doors.filter((d) => d.floor === f.id), (code) => campus.get(code)?.name ?? code,
+      (room) => typeLabel(facts?.rooms[`${b.id} ${room}`] ?? {}));
   function prepare(id: string | undefined) {
     const code = id?.split("/")[0] ?? "", b = campus.get(code), f = b?.floors.find((o) => o.id === id);
     if (next?.floor === f?.id) return;
@@ -116,7 +122,6 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
   /** Stand where `to` says, or at its door, or just beside that when `from` is free on this side too. */
   function stand(o: Opened, { point, label, bearing, door }: Inside, from?: Point) {
     const t = door && o.thresholds.find((t) => t.door === door);
-    o.location = locationOf(o.b, o.f, label);
     if (!t) o.start = o.nav.land(point, label, bearing);
     else o.start = from && o.nav.clear(from.x, from.z) && o.nav.world.boom(t.x, t.z, from.x - t.x, from.z - t.z) === 1 ? { ...t, ...from } : t;
     if (t && from) used = t;
@@ -233,7 +238,9 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
         if (out) void leaveAt(out, { x, z });
       }
     },
-    level: (id: string, p: Point) => floor && go(inside(floor.b, id, p)),
+    /** The same spot on another floor, so a stair or elevator comes out of itself, still looking the same way. */
+    level: (id: string, p: Point, bearing: number) => floor && go(turned(inside(floor.b, id, p), bearing)),
+    near: ({ floor: id, stand }: Near) => floor && go(turned(inside(floor.b, id, stand), stand.bearing)),
     teleport: (h: Hit) => go(hit(h)),
     search(q: string) {
       const list: Hit[] = q.trim() ? actions.search(q) :

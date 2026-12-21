@@ -6,7 +6,7 @@ import type { Door } from "./doors";
 import type { Point } from "./motion";
 
 export type Destination = { building: Built; floor: BuiltFloor; point?: Point; label?: string; bearing?: number; door?: Door } | { outside: Point };
-export type Location = Building & { floor: string; level: string; label?: string };
+export type Location = Building & { floor: string; level: string };
 
 /** Halls drawn from drawings and photos on their real floors: a spot in each and the way to look, for the shortcuts in Teleport
  * and `?explore=`. */
@@ -30,8 +30,8 @@ export function inside(b: Built, floorId?: string | null, point?: Point, label?:
   if (floor && !siteOf(b.id)) return { building: b, floor, point, label };
 }
 
-export function locationOf(b: Built, floor: BuiltFloor, label?: string): Location {
-  return { id: b.id, name: b.name, floor: floor.id, level: floor.level, label,
+export function locationOf(b: Built, floor: BuiltFloor): Location {
+  return { id: b.id, name: b.name, floor: floor.id, level: floor.level,
     floors: b.floors.map(({ id, level }) => ({ id, level })).reverse() };
 }
 
