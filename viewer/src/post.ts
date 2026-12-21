@@ -12,16 +12,22 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   camera.layers.enable(NO_AO); // a light's shadow camera keeps layer 0 only
   // GTAO unprojects standard or reversed depth; three falls back to log depth without EXT_clip_control, which GTAO would misread
   const able = !renderer.capabilities.logarithmicDepthBuffer;
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  let fence: WebGLSync | null = null;
   // the scene as for the canvas: flagged as an XR target, the one way three tone maps and encodes into a target, with the canvas's MSAA.
   // RGBA8, not the sRGB format three picks: its multisampled buffer would be RGBA8 anyway, and the two must match to resolve
   // shortcut: isXRRenderTarget is three-internal (WebGLPrograms, WebGLTextures); recheck on a three upgrade
-  const shot = Object.assign(new THREE.WebGLRenderTarget(1, 1, {
-    samples: renderer.getContextAttributes()?.antialias ? 4 : 0, resolveDepthBuffer: false, internalFormat: "RGBA8", colorSpace: THREE.SRGBColorSpace,
-  }), { isXRRenderTarget: true });
-  // shot's depth, copied while the scene draws (mark below); the same size and format, as a multisampled copy needs. The colour is a dummy
-  const depthTex = new THREE.DepthTexture(1, 1);
-  const depthRT = new THREE.WebGLRenderTarget(1, 1, { format: THREE.RedFormat, depthTexture: depthTex });
-  const ao = new GTAOPass(scene, camera, 1, 1, { depthTexture: depthTex });
+  const frame = () => ({
+    shot: Object.assign(new THREE.WebGLRenderTarget(1, 1, {
+      samples: renderer.getContextAttributes()?.antialias ? 4 : 0, resolveDepthBuffer: false, internalFormat: "RGBA8", colorSpace: THREE.SRGBColorSpace,
+    }), { isXRRenderTarget: true }),
+    // shot's depth, copied while the scene draws (mark below); the same size and format, as a multisampled copy needs. The colour is a dummy
+    depthRT: new THREE.WebGLRenderTarget(1, 1, { format: THREE.RedFormat, depthTexture: new THREE.DepthTexture(1, 1) }),
+  });
+  // soft: with fewer pixels, for a slow GPU while the camera moves (softMoves.ts). Both stay, so a switch between them allocates nothing
+  const full = frame(), soft = frame();
+  const SOFT = 0.7; // of the width and height: half the pixels
+  const ao = new GTAOPass(scene, camera, 1, 1, { depthTexture: full.depthRT.depthTexture! });
   ao.normalMaterial.dispose();
   // AO is a 0..1 scalar: 8-bit targets use half the VRAM and bandwidth of HalfFloatType with identical visual quality
   ao.gtaoRenderTarget.dispose();
@@ -44,7 +50,7 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
 
   /** A quad of map times the AO, faded by shade; weight: blends it into its target at that weight. */
   const layer = (blend: boolean) => {
-    const u = { map: { value: shot.texture }, ao: { value: ao.gtaoMap }, shade: { value: 0 }, weight: { value: 1 } };
+    const u = { map: { value: full.shot.texture }, ao: { value: ao.gtaoMap }, shade: { value: 0 }, weight: { value: 1 } };
     const quad = new FullScreenQuad(new THREE.ShaderMaterial({
       uniforms: u,
       vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
@@ -91,8 +97,9 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   mark.visible = false;
   mark.onBeforeRender = () => {
     // shortcut: the framebuffers' names are three-internal (WebGLTextures); recheck on a three upgrade
-    const gl = renderer.getContext() as WebGL2RenderingContext, { state, properties } = renderer;
+    const { state, properties } = renderer;
     const buffers = (t: THREE.WebGLRenderTarget) => properties.get(t) as { __webglFramebuffer: WebGLFramebuffer; __webglMultisampledFramebuffer?: WebGLFramebuffer };
+    const { shot, depthRT } = drawn;
     const from = buffers(shot).__webglMultisampledFramebuffer ?? buffers(shot).__webglFramebuffer, { width: w, height: h } = shot;
     state.bindFramebuffer(gl.READ_FRAMEBUFFER, from);
     state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, buffers(depthRT).__webglFramebuffer);
@@ -105,18 +112,20 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   // GTAO reads depth as a perspective camera's: none on the flat 2D map (camera/flat.ts)
   const shaded = () => able && camera.projectionMatrix.elements[11] === -1;
 
-  /** The scene into shot, and its AO unless it still holds. */
-  function draw(reuseAo = false) {
+  let drawn = full; // the one the scene last went into
+  /** The scene into f's shot, and its AO unless off or it still holds (also between f and the other one, so no switch shows in it). */
+  function draw(f: typeof full, withAo: boolean) {
+    const { shot, depthRT } = (drawn = f);
     renderer.getDrawingBufferSize(size);
+    if (f === soft) size.multiplyScalar(SOFT).round();
     if (shot.width !== size.x || shot.height !== size.y) {
       shot.setSize(size.x, size.y);
       depthRT.setSize(size.x, size.y);
       renderer.initRenderTarget(depthRT);
-      aoDirty = true;
     }
     if (renderer.shadowMap.needsUpdate) aoDirty = true;
     // static AO cache: while the camera holds still during ambient motion, reuse the last denoised AO buffer at zero cost
-    const stale = !reuseAo && shaded() && (aoDirty || !sameMat(camera.matrixWorldInverse, lastView) || !sameMat(camera.projectionMatrix, lastProj));
+    const stale = withAo && (aoDirty || !sameMat(camera.matrixWorldInverse, lastView) || !sameMat(camera.projectionMatrix, lastProj));
     mark.visible = stale;
     renderer.setOpaqueSort(split);
     renderer.setRenderTarget(shot);
@@ -124,6 +133,7 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     renderer.setOpaqueSort(null!); // three's own again, for Ultra
     mark.visible = false;
     if (!stale) return;
+    ao.gtaoMaterial.uniforms.tDepth.value = ao.pdMaterial.uniforms.tDepth.value = depthRT.depthTexture;
     ao.render(renderer, null!, null!, 0, false); // output Off reads neither buffer
     lastView.copy(camera.matrixWorldInverse);
     lastProj.copy(camera.projectionMatrix);
@@ -137,14 +147,19 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     show.quad.render(renderer);
   }
   return {
-    /** Draw the frame, with AO when `on`. */
-    render(on: boolean) {
+    /** Draw the frame, with AO when `on`; fewer: with fewer pixels. */
+    render(on: boolean, fewer = false) {
       n = 0;
-      if (on && shaded()) return draw(), lay(shot.texture, SHADE);
+      const withAo = on && shaded(), f = fewer ? soft : full;
+      if (withAo || fewer) return draw(f, withAo), lay(f.shot.texture, withAo ? SHADE : 0);
       if (renderer.shadowMap.needsUpdate) aoDirty = true;
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);
     },
+    /** Note where this frame's work for the GPU ends, for busy(). */
+    sent: () => (gl.deleteSync(fence), (fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0))),
+    /** The GPU has not finished the last frame sent(). */
+    busy: () => !!fence && gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.UNSIGNALED,
     /** Mark cached AO stale after scene geometry changes without moving the camera. */
     invalidate: () => void (aoDirty = true),
     /** While idle on high: add one jittered sample to the still frame and show the average; nothing once all are in. */
@@ -158,7 +173,7 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
       e[8] += (JITTER[n][0] / 16) * (2 / size.x);
       e[9] += (JITTER[n][1] / 16) * (2 / size.y);
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-      draw(true);
+      draw(full, false);
       camera.projectionMatrix.copy(proj);
       camera.projectionMatrixInverse.copy(proj).invert();
       add.u.shade.value = shaded() ? SHADE : 0;
