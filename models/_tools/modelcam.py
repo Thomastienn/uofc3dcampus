@@ -1,5 +1,6 @@
 """Camera fitting and render helpers for modelkit (re-exported there as mk.fit_camera, mk.render, ...)."""
 
+import fcntl
 import math
 import os
 
@@ -9,6 +10,34 @@ try:
     import bpy
 except ImportError:          # plain python: only the numpy helpers are usable
     bpy = None
+
+if bpy and bpy.app.background:      # one headless build at a time on this machine; the lock goes with the process
+    os.makedirs(os.path.expanduser("~/.cache"), exist_ok=True)
+    _turn = open(os.path.expanduser("~/.cache/campusfinder-blender.lock"), "w")
+    try:
+        fcntl.flock(_turn, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("waiting for another Blender build to finish", flush=True)
+        fcntl.flock(_turn, fcntl.LOCK_EX)
+
+
+def pick_device(scene):
+    """Previews: Cycles on the NVIDIA card when a headless Blender finds one, else the CPU. Same picture, about a
+    twentieth of the CPU time. Bakes that ship in a model (mk.bake_ao) stay on the CPU, so their bytes do not change."""
+    scene.cycles.device = "CPU"
+    if not bpy.app.background:      # an open Blender: leave the user's preferences alone
+        return
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    try:
+        prefs.compute_device_type = "OPTIX"
+    except TypeError:               # a Blender built without it
+        return
+    prefs.get_devices()
+    for d in prefs.devices:
+        d.use = d.type == "OPTIX"
+    if any(d.use for d in prefs.devices):
+        scene.cycles.device = "GPU"
+        scene.cycles.denoising_use_gpu = True
 
 
 # -------------------------------------------------------------------- camera ----
@@ -94,7 +123,7 @@ def render_setup(scene=None, samples=32):
     """Cycles CPU, sky + sun, dark-green ground; returns the temporary objects."""
     scene = scene or bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
+    pick_device(scene)
     scene.cycles.samples = samples
     scene.cycles.use_denoising = True
     scene.view_settings.view_transform = "Standard"
