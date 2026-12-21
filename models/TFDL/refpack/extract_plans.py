@@ -28,6 +28,9 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "_tools"))      # first, so extract_plans is the shared one, not this file
+from extract_plans import subpaths  # noqa: E402
+
 LAT0, LON0, EARTH_R = 51.078, -114.13, 6371008.8  # scripts/build_layout.py world origin
 
 # Estimated storey bands (m above floor-01 level). Seen in photos: 2-storey podium, recessed
@@ -44,27 +47,6 @@ def model_xy(world, lat0, lon0):
     lat = LAT0 - np.degrees(w[:, 1] / EARTH_R)
     return np.stack([(lon - lon0) * 111320.0 * math.cos(math.radians(lat0)),
                      (lat - lat0) * 110540.0], axis=1)
-
-
-def subpaths(cmds):
-    """Path commands (M/L/C/Z, page pt) -> list of point lists; cubic segments sampled."""
-    out, cur = [], []
-    for c in cmds:
-        if c[0] == "M":
-            if len(cur) > 1:
-                out.append(cur)
-            cur = [(c[1], c[2])]
-        elif c[0] == "L":
-            cur.append((c[1], c[2]))
-        elif c[0] == "C":
-            p0, p1, p2, p3 = (np.array(cur[-1]), np.array(c[1:3]), np.array(c[3:5]), np.array(c[5:7]))
-            for t in np.linspace(0.125, 1, 8):
-                cur.append(tuple((1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3))
-        elif c[0] == "Z" and cur:
-            cur.append(cur[0])
-    if len(cur) > 1:
-        out.append(cur)
-    return out
 
 
 def main(root, layout_path):
