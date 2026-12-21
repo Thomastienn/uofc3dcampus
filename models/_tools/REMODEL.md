@@ -83,6 +83,8 @@ lowest above-ground storey (main entrance). lat/lon to model frame:
 
 ## Gotchas
 
+- One headless build runs at a time on this machine (`modelcam.py` takes a lock on import); the others print
+  `waiting for another Blender build to finish`. Allow for the wait in a `timeout`. Previews render on the GPU.
 - Blender is a flatpak with a private `/tmp` and its own cwd: keep files under `/home` and pass
   absolute paths everywhere, including a `.blend` to open (`flatpak run org.blender.Blender -b
   $M/<CODE>/<CODE>.blend --python-expr ...`). The MCP tool `mcp__blender__execute_blender_code_for_cli`
