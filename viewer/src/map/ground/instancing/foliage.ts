@@ -1,17 +1,22 @@
-// Leaf sprays in place of the tree models' flat crown facets: each kind keeps its trunk, limbs, fruit, colours and shape
-// (models/_trees), and cards cut out by a small spray texture stand where its crown's faces were. One material and draw call, as before.
+// Leafy crowns in place of the tree models' flat crown facets: each kind keeps its trunk, limbs, fruit, colours and shape
+// (models/_trees). A closed hull inside the crown makes it full and hides what is behind it, and cards cut out by a small spray
+// texture stand on its outside. One material and draw call, as before.
 import * as THREE from "three";
 import type { Level } from "../../../quality";
 
 type Rgb = [number, number, number];
-/** Cards a crown gets per tier: fewer triangles than the facets they replace up close, about as many far off. */
-const CARDS: Record<Level, number> = { high: 420, medium: 130, low: 44, verylow: 44 };
+/** A crown per tier (very low: the farthest trees of every level, dressing.ts TREE_UNTIL). cards: how many, times NEEDLE on a conifer;
+ *  cover: their area over the hull's, which frame time follows; rings, sides: the hull's; hull: its size over the crown's. */
+const CROWN: Record<Level, { cards: number; cover: number; rings: number; sides: number; hull: number }> = {
+  high: { cards: 480, cover: 2.3, rings: 6, sides: 10, hull: 0.76 },
+  medium: { cards: 180, cover: 1.9, rings: 5, sides: 8, hull: 0.82 },
+  low: { cards: 90, cover: 1.6, rings: 4, sides: 7, hull: 0.88 },
+  verylow: { cards: 24, cover: 0.9, rings: 4, sides: 6, hull: 0.98 },
+};
 /** A conifer's boughs are finer than a leafy twig, so it gets more: with fewer the far tier's crown breaks into clumps. */
-const NEEDLE = 2.2;
-/** Card area over the crown's faces' area: the sprays are part holes, and some faces lie inside the crown. Frame time follows this, not CARDS. */
-const COVER = { broadleaf: 1.7, needle: 1.6 };
-/** Height bands a crown's reach is measured in. */
-const BANDS = 10;
+const NEEDLE = 2;
+/** Height bands and sectors round the trunk a crown's reach is measured in, and the spots on its faces that measure it. */
+const BANDS = 8, SECTORS = 8, SPOTS = 700;
 
 /** 0..1, the same for every load. */
 export function rng(seed: number) {
@@ -24,17 +29,38 @@ export function rng(seed: number) {
   };
 }
 
-/** geo (a tree model) with the faces `leaf` accepts (by their vertex colour) swapped for cards. Adds lifeSpray, bytes 0..1: the
- *  place on the spray texture, 1 on a card, and how open to the sky the card is (0 deep in the crown). */
-export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean, seed: number, leaf: (c: Rgb) => boolean) {
+/** How far a crown reaches from the trunk (m) at height t (0..1 of the crown's) and angle a, from spots on its faces. */
+function reachOf(spots: number[][], y0: number, span: number) {
+  const cell = new Float32Array(BANDS * SECTORS);
+  for (const [x, y, z] of spots) {
+    const b = Math.min(BANDS - 1, Math.max(0, Math.floor(((y - y0) / span) * BANDS))), s = Math.floor((Math.atan2(z, x) / 6.2832 + 1) * SECTORS) % SECTORS;
+    cell[b * SECTORS + s] = Math.max(cell[b * SECTORS + s], Math.hypot(x, z));
+  }
+  const at = (b: number, s: number) => cell[b * SECTORS + ((s + SECTORS) % SECTORS)];
+  // eased over the neighbours: a round crown, not every facet of the model
+  const soft = cell.map((c, i) => {
+    const b = Math.floor(i / SECTORS), s = i % SECTORS;
+    return 0.5 * c + 0.25 * (at(b, s - 1) + at(b, s + 1));
+  });
+  return (t: number, a: number) => {
+    const y = Math.min(BANDS - 1, Math.max(0, t * BANDS - 0.5)), x = ((a / 6.2832 + 1) % 1) * SECTORS - 0.5 + SECTORS;
+    const b = Math.floor(y), s = Math.floor(x), up = Math.min(BANDS - 1, b + 1), get = (j: number, i: number) => soft[j * SECTORS + (i % SECTORS)];
+    return Math.max(0.15, (1 - (y - b)) * ((1 - x + s) * get(b, s) + (x - s) * get(b, s + 1)) + (y - b) * ((1 - x + s) * get(up, s) + (x - s) * get(up, s + 1)));
+  };
+}
+
+/** geo (a tree model) with the faces whose vertex colour `leaf` gives a size (a leaf's 1, less for fruit, 0 for bark) swapped for a
+ *  hull and cards of that size. Adds lifeSpray, bytes 0..1: the place on the spray texture, 1 on a card and 0.5 on the hull, and how open to the sky it is there (0 deep in the crown). */
+export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean, seed: number, leaf: (c: Rgb) => number) {
   const at = geo.attributes, idx = geo.index!, names = ["position", "normal", "uv", "color"] as const;
   const keep: number[] = [], faces: number[] = [], areas: number[] = [];
   const v = [0, 1, 2].map(() => new THREE.Vector3()), n = new THREE.Vector3(), e = new THREE.Vector3();
   const tri = (f: number) => v.map((p, k) => p.fromBufferAttribute(at.position, idx.getX(f + k)));
+  const grown = (i: number) => leaf([at.color.getX(i), at.color.getY(i), at.color.getZ(i)]);
   let area = 0, y0 = Infinity, y1 = -Infinity;
   for (let f = 0; f < idx.count; f += 3) {
     const i = idx.getX(f);
-    if (!leaf([at.color.getX(i), at.color.getY(i), at.color.getZ(i)])) {
+    if (!grown(i)) {
       keep.push(i, idx.getX(f + 1), idx.getX(f + 2));
       continue;
     }
@@ -43,52 +69,97 @@ export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean,
     (y0 = Math.min(y0, a.y, b.y, c.y)), (y1 = Math.max(y1, a.y, b.y, c.y));
     faces.push(f), areas.push(area);
   }
-  const N = faces.length ? Math.round(CARDS[tier] * (needle ? NEEDLE : 1)) : 0, r = rng(seed), span = Math.max(y1 - y0, 0.1);
-  const band = (y: number) => Math.min(BANDS - 1, Math.max(0, Math.floor(((y - y0) / span) * BANDS))), reach = new Float32Array(BANDS).fill(0.2);
-  for (const f of faces) for (const p of tri(f)) reach[band(p.y)] = Math.max(reach[band(p.y)], Math.hypot(p.x, p.z));
-  const size = Math.sqrt((COVER[needle ? "needle" : "broadleaf"] * area) / Math.max(N, 1)) / 2;
+  const { cards, cover, rings, sides, hull } = CROWN[tier], r = rng(seed), span = Math.max(y1 - y0, 0.1);
+  const N = faces.length ? Math.round(cards * (needle ? NEEDLE : 1)) : 0, H = N ? rings * sides + 2 : 0;
+  /** A spot on the crown's faces, spread evenly over their area; its face. */
+  const spot = (u: number, p: THREE.Vector3) => {
+    let lo = 0, hi = faces.length - 1;
+    while (lo < hi) areas[(lo + hi) >> 1] < u * area ? (lo = ((lo + hi) >> 1) + 1) : (hi = (lo + hi) >> 1);
+    const [a, b, c] = tri(faces[lo]), k = Math.sqrt(r()), w = r();
+    p.copy(a).multiplyScalar(1 - k).addScaledVector(b, k * (1 - w)).addScaledVector(c, k * w);
+    return faces[lo];
+  };
+  const p = new THREE.Vector3();
+  const reach = reachOf(N ? Array.from({ length: SPOTS }, (_, k) => (spot((k + r()) / SPOTS, p), p.toArray())) : [], y0, span);
 
   const kept = new Map<number, number>();
   for (const i of keep) if (!kept.has(i)) kept.set(i, kept.size);
-  const bark = kept.size, total = bark + N * 4, out = new THREE.BufferGeometry();
+  const bark = kept.size, first = bark + H, total = first + N * 4, out = new THREE.BufferGeometry();
   for (const k of names) {
     const a = at[k], to = new THREE.BufferAttribute(new (a.array.constructor as new (n: number) => THREE.TypedArray)(total * a.itemSize), a.itemSize, a.normalized);
     for (const [i, j] of kept) for (let c = 0; c < a.itemSize; c++) to.setComponent(j, c, a.getComponent(i, c));
     out.setAttribute(k, to);
   }
-  const spray = new THREE.BufferAttribute(new Uint8Array(total * 4), 4, true), index = keep.map((i) => kept.get(i)!);
-  const s = new THREE.Vector3(), t = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), o = out.attributes;
-  for (let k = 0; k < N; k++) {
-    // a point on the crown's faces, spread evenly over their area
-    const want = ((k + r()) / N) * area, f = faces[areas.findIndex((a) => a >= want)] ?? faces[faces.length - 1], [a, b, c] = tri(f), i = idx.getX(f);
-    const u = Math.sqrt(r()), w = r();
-    n.copy(b).sub(a).cross(e.copy(c).sub(a)).normalize();
-    p.copy(a).multiplyScalar(1 - u).addScaledVector(b, u * (1 - w)).addScaledVector(c, u * w);
-    const far = Math.hypot(p.x, p.z), open = Math.min(1, 0.25 + 0.5 * (far / reach[band(p.y)]) ** 2 + 0.35 * ((p.y - y0) / span));
-    const half = size * (0.75 + 0.5 * r());
-    e.set(p.x, 0, p.z).normalize();
-    if (needle) {
-      // a bough: out and a little down, rolled about its own axis
-      t.copy(e).applyAxisAngle(up, (r() - 0.5) * 1.6).setY(-0.35 + 0.5 * r()).normalize();
-      s.copy(up).cross(t).normalize().applyAxisAngle(t, (r() - 0.5) * 2);
-      p.addScaledVector(t, -0.35 * half);
-    } else {
-      t.set(r() - 0.5, r() - 0.5, r() - 0.5).addScaledVector(n, 0.25).normalize();
-      s.set(r() - 0.5, r() - 0.5, r() - 0.5).cross(t).normalize();
+  const spray = new THREE.BufferAttribute(new Uint8Array(total * 4), 4, true), index: number[] = [], o = out.attributes;
+  const paint = (j: number, i: number) => {
+    for (const g of ["uv", "color"] as const) for (let c = 0; c < at[g].itemSize; c++) o[g].setComponent(j, c, at[g].getComponent(i, c));
+  };
+  /** Lit as part of a round crown, not as flat faces: the normal at p, and how open to the sky it is there. */
+  const round = (to: THREE.Vector3) => {
+    const t = (p.y - y0) / span, out = Math.min(1, Math.hypot(p.x, p.z) / reach(t, Math.atan2(p.z, p.x)));
+    if (needle) to.set(p.x, 0, p.z).normalize().multiplyScalar(0.6 + 0.4 * out).setY(0.35 + 0.4 * t);
+    else to.set(p.x, 0, p.z).normalize().multiplyScalar(out * Math.sqrt(Math.max(0.05, 1 - (2 * t - 1) ** 2))).setY(1.5 * t - 0.3);
+    to.normalize();
+    return Math.min(1, 0.2 + 0.4 * out * out + 0.45 * t);
+  };
+  // the hull first, so what it hides is not shaded
+  if (H) {
+    let skin = 0;
+    const at0 = idx.getX(faces.find((f) => grown(idx.getX(f)) === 1) ?? faces[0]), ring = (j: number, i: number) => bark + j * sides + (i % sides);
+    for (let k = 0; k < H; k++) {
+      const j = Math.floor(k / sides), t = k < rings * sides ? (j + 0.5) / rings : k > rings * sides ? 1 : 0.4 / rings, a = ((k % sides) + 0.5 * (j % 2)) * (6.2832 / sides);
+      const R = k < rings * sides ? reach(t, a) * hull * (0.8 + 0.36 * r()) : 0, y = y0 + span * (0.5 + (t - 0.5) * hull);
+      p.set(Math.cos(a) * R, y, Math.sin(a) * R);
+      const open = round(e);
+      o.position.setXYZ(bark + k, p.x, p.y, p.z), o.normal.setXYZ(bark + k, e.x, e.y, e.z), paint(bark + k, at0), spray.setXYZW(bark + k, 0, 0, 0.5, open);
     }
-    // lit as part of a round crown, not as a flat card
-    e.multiplyScalar(0.55 + 0.45 * (far / reach[band(p.y)])).setY(0.25 + 0.75 * ((p.y - y0) / span)).addScaledVector(n, 0.5)
-      .add(v[0].set(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.7)).normalize();
-    for (let q = 0; q < 4; q++) {
-      const j = bark + k * 4 + q, x = q === 1 || q === 2 ? 1 : 0, y = q > 1 ? 1 : 0;
-      o.position.setXYZ(j, p.x + (s.x * (2 * x - 1) + t.x * (2 * y - 1)) * half, p.y + (s.y * (2 * x - 1) + t.y * (2 * y - 1)) * half, p.z + (s.z * (2 * x - 1) + t.z * (2 * y - 1)) * half);
-      o.normal.setXYZ(j, e.x, e.y, e.z);
-      for (const g of ["uv", "color"] as const) for (let c = 0; c < at[g].itemSize; c++) o[g].setComponent(j, c, at[g].getComponent(i, c));
-      spray.setXYZW(j, (x + (needle ? 1 : 0)) / 2, y, 1, open);
+    for (let j = 0; j < rings; j++)
+      for (let i = 0; i < sides; i++) {
+        const q = j % 2, a = ring(j, i), b = ring(j, i + 1), c = ring(j + 1, i + q), d = ring(j + 1, i + q + 1);
+        if (!j) index.push(first - 2, a, b);
+        if (j === rings - 1) index.push(first - 1, b, a);
+        else index.push(a, ring(j + 1, i + q), b, ...(q ? [ring(j, i + 1), c, d] : [b, c, d]));
+      }
+    const lump = Array.from({ length: H }, () => new THREE.Vector3());
+    for (let f = 0; f < index.length; f += 3) {
+      const [a, b, c] = v.map((q, k) => q.fromBufferAttribute(o.position, index[f + k]));
+      skin += n.copy(b).sub(a).cross(e.copy(c).sub(a)).length() / 2;
+      for (const k of [0, 1, 2]) lump[index[f + k] - bark].add(n);
     }
-    const j = bark + k * 4;
-    index.push(j, j + 1, j + 2, j, j + 2, j + 3);
-  }
+    lump.forEach((l, k) => (l.normalize().add(e.fromBufferAttribute(o.normal, bark + k)).normalize(), o.normal.setXYZ(bark + k, l.x, l.y, l.z)));
+    const size = Math.sqrt((cover * skin) / hull ** 2 / N) / 2, s = new THREE.Vector3(), t = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    index.push(...keep.map((i) => kept.get(i)!));
+    for (let k = 0; k < N; k++) {
+      // on the outside of the crown: inside, the hull hides them
+      let f = 0;
+      for (let q = 0; q < 5; q++) {
+        f = spot((k + r()) / N, p);
+        const h = (p.y - y0) / span;
+        if (h > 0.85 || Math.hypot(p.x, p.z) > 0.75 * reach(h, Math.atan2(p.z, p.x))) break;
+      }
+      const [a, b, c] = tri(f);
+      n.copy(b).sub(a).cross(e.copy(c).sub(a)).normalize();
+      const half = size * (0.75 + 0.5 * r()) * grown(idx.getX(f));
+      if (needle) {
+        // a bough: out and a little down, rolled about its own axis
+        t.set(p.x, 0, p.z).normalize().applyAxisAngle(up, (r() - 0.5) * 1.6).setY(-0.35 + 0.5 * r()).normalize();
+        s.copy(up).cross(t).normalize().applyAxisAngle(t, (r() - 0.5) * 2);
+        p.addScaledVector(t, -0.35 * half);
+      } else {
+        t.set(r() - 0.5, r() - 0.5, r() - 0.5).addScaledVector(n, 0.25).normalize();
+        s.set(r() - 0.5, r() - 0.5, r() - 0.5).cross(t).normalize();
+      }
+      const open = round(e);
+      e.add(v[0].set(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.25)).normalize();
+      const j = first + k * 4;
+      for (let q = 0; q < 4; q++) {
+        const x = q === 1 || q === 2 ? 1 : 0, y = q > 1 ? 1 : 0;
+        o.position.setXYZ(j + q, p.x + (s.x * (2 * x - 1) + t.x * (2 * y - 1)) * half, p.y + (s.y * (2 * x - 1) + t.y * (2 * y - 1)) * half, p.z + (s.z * (2 * x - 1) + t.z * (2 * y - 1)) * half);
+        o.normal.setXYZ(j + q, e.x, e.y, e.z), paint(j + q, idx.getX(f)), spray.setXYZW(j + q, (x + (needle ? 1 : 0)) / 2, y, 1, open);
+      }
+      index.push(j, j + 1, j + 2, j, j + 2, j + 3);
+    }
+  } else index.push(...keep.map((i) => kept.get(i)!));
   return out.setAttribute("lifeSpray", spray).setIndex(index);
 }
 
@@ -100,7 +171,13 @@ varying vec4 vSpray;
 vec2 lifeCut(vec2 uv) {
   vec2 t = texture2D(lifeSprays, uv).rg, dx = dFdx(uv) * vec2(512.0, 256.0), dy = dFdy(uv) * vec2(512.0, 256.0);
   float lod = max(0.0, 0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-6)));
-  return vec2(t.r * (1.0 + 0.28 * lod), t.g / max(t.r, 0.05));
+  return vec2(t.r * (1.0 + 0.18 * lod), t.g / max(t.r, 0.05));
+}
+/** The leaves on the hull at p, a spot on the tree (m): their lightness, laid on along the axis the face looks down. */
+float lifeHull(vec3 p) {
+  vec3 n = abs(cross(dFdx(p), dFdy(p)));
+  vec2 uv = n.y > max(n.x, n.z) ? p.xz : n.x > n.z ? p.zy : p.xy;
+  return texture2D(lifeSprays, uv * vec2(0.17, 0.34)).b;
 }`;
 /** The sun's shadow of the cards, cut out as they are. */
 export function leafShadow() {
@@ -110,31 +187,42 @@ export function leafShadow() {
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 lifeSpray;\nvarying vec4 vSpray;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSpray = lifeSpray;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${SPRAY_GLSL}`)
-      .replace("#include <map_fragment>", "#include <map_fragment>\nif (vSpray.z > 0.5 && lifeCut(vSpray.xy).x < 0.5) discard;");
+      .replace("#include <map_fragment>", "#include <map_fragment>\nif (vSpray.z > 0.75 && lifeCut(vSpray.xy).x < 0.5) discard;");
   };
   return m;
 }
 
 let sprays: THREE.CanvasTexture | undefined;
-/** The cards' cut-out, drawn once: a leafy twig (left half) and a conifer bough (right half). r: where leaves are, g: each leaf's lightness. */
+/** The leaves, drawn once. r: the cards' cut-out, a leafy twig (left half) and a conifer bough (right half), g: each of its leaves' lightness;
+ *  b: the hull's leaves, dense and tiling. */
 export function sprayTexture() {
   if (sprays) return sprays;
-  const S = 256, c = Object.assign(document.createElement("canvas"), { width: 2 * S, height: S }), g = c.getContext("2d")!, r = rng(5);
+  const S = 256, c = Object.assign(document.createElement("canvas"), { width: 2 * S, height: S }), g = c.getContext("2d", { willReadFrequently: true })!, r = rng(5);
   g.fillStyle = "#000";
   g.fillRect(0, 0, 2 * S, S);
-  const leaf = (x: number, y: number, a: number, l: number, w: number, tone: number) => {
+  const leaf = (x: number, y: number, a: number, l: number, w: number, tone: number, ink = `rgb(255,${Math.round(255 * tone)},0)`) => {
     g.setTransform(Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), x, y);
-    g.fillStyle = `rgb(255,${Math.round(255 * tone)},0)`;
+    g.fillStyle = ink;
     g.beginPath();
     g.moveTo(0, 0);
     g.quadraticCurveTo(l * 0.45, -w, l, 0);
     g.quadraticCurveTo(l * 0.45, w, 0, 0);
     g.fill();
   };
-  // dark leaves first, the light ones on top; all inside the square, so no card shows its edge
-  for (let k = 0; k < 150; k++) {
-    const a = r() * 6.283, d = S * 0.36 * Math.sqrt(r());
-    leaf(S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d, a + (r() - 0.5) * 2.4, S * (0.09 + 0.04 * r()), S * 0.045, 0.25 + 0.75 * (k / 150) * (0.7 + 0.3 * r()));
+  // the hull's leaves first, moved to the blue channel below; those over an edge come back in on the other side
+  for (let k = 0; k < 1500; k++) {
+    const x = r() * 2 * S, y = r() * S, a = r() * 6.283, l = S * (0.05 + 0.03 * r()), v = Math.round(255 * (0.3 + 0.7 * (k / 1500) * (0.6 + 0.4 * r())));
+    for (const i of [-2 * S, 0, 2 * S]) for (const j of [-S, 0, S]) leaf(x + i, y + j, a, l, S * 0.032, 0, `rgb(0,${v},0)`);
+  }
+  const hull = g.getImageData(0, 0, 2 * S, S).data;
+  g.resetTransform();
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, 2 * S, S);
+  // nine twigs out from the middle, so the rim is ragged; dark leaves first, the light ones on top; all inside the square, so no card shows its edge
+  const twigs = Array.from({ length: 9 }, (_, k) => [k * 0.698 + 0.5 * r(), S * (0.27 + 0.16 * r())]);
+  for (let k = 0; k < 330; k++) {
+    const [q, len] = twigs[k % 9], d = len * r() ** 0.7, b = q + (r() - 0.5) * 0.5;
+    leaf(S / 2 + Math.cos(b) * d, S / 2 + Math.sin(b) * d, q + (r() - 0.5) * 2.6, S * (0.045 + 0.025 * r()), S * 0.028, 0.35 + 0.65 * (k / 330) * (0.7 + 0.3 * r()));
   }
   // the bough grows up the card (v 0 to 1): side twigs off one stem, needles off each
   for (let k = 0; k < 26; k++) {
@@ -144,7 +232,11 @@ export function sprayTexture() {
       for (const w of [-1, 1]) leaf(x, z, Math.PI / 2 - a + w * (0.75 + 0.3 * r()), S * 0.062, S * 0.0075, 0.3 + 0.5 * (q / 16) + 0.2 * r());
     }
   }
+  const all = g.getImageData(0, 0, 2 * S, S);
+  for (let i = 0; i < hull.length; i += 4) all.data[i + 2] = hull[i + 1];
+  g.putImageData(all, 0, 0);
   sprays = new THREE.CanvasTexture(c);
+  sprays.wrapS = sprays.wrapT = THREE.RepeatWrapping;
   sprays.flipY = false;
   sprays.anisotropy = 2;
   return sprays;

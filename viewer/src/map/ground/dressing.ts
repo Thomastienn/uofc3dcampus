@@ -13,7 +13,7 @@ import type { ModelKind } from "../../ui/settings/models";
 import { MAP_KINDS, type Marks } from "./osmGround";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
 import { foliage, leafShadow } from "./instancing/foliage";
-import { isLeaf } from "../../life/nature/kinds";
+import { isFruit, isLeaf } from "../../life/nature/kinds";
 import { gotBanks, type Banks } from "./snowbanks";
 import { stopSigns } from "./stopSigns";
 import { hash, pickTree, type Variant } from "./instancing/variants";
@@ -21,7 +21,8 @@ import { hash, pickTree, type Variant } from "./instancing/variants";
 /** m under the terrain height a model's origin (its lowest point) goes by default: the old floorplan lawn height (no longer drawn),
  *  which props, stops and trains have stood on since the map came in. The OSM fills lie lower (MAP_KINDS y). */
 const SINK = -0.5;
-const TREE_UNTIL: Record<Level, number> = { high: 100, medium: 320, low: Infinity, verylow: Infinity };
+/** Trees step down once more, to very low's crown (foliage.ts CROWN): a hull and a few cards read as a tree from there. */
+const TREE_UNTIL: Record<Level, number> = { high: 100, medium: 260, low: 420, verylow: Infinity };
 const CAR_UNTIL: Record<Level, number> = { high: 90, medium: 280, low: Infinity, verylow: Infinity };
 const PROP_UNTIL: Record<Level, number> = { high: 80, medium: 220, low: Infinity, verylow: Infinity };
 /** Props whose material or matrices life/ mutates per URL (flags, traffic signals, street lamps). */
@@ -166,11 +167,11 @@ export async function loadMap(st: Stage) {
     if (!graphics().trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
     if (!treePts.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
-    const steps = ladder(level());
+    const steps: Level[] = [...ladder(level()), "verylow"];
     const shown = treePts.filter((t) => thin(t) < graphics().trees);
     const got = await Promise.all(kinds.map((v, k) => Promise.all(steps.map(async (l) => {
       const { geo, mat } = await model(`/models/_trees/${v.kind}.glb`, l, false);
-      const leafy = foliage(geo, l, v.group === "c", k + 1, isLeaf);
+      const leafy = foliage(geo, l, v.group === "c", k + 1, (c) => (isLeaf(c) ? 1 : isFruit(c) ? 0.5 : 0));
       geo.dispose();
       return { geo: leafy, mat };
     }))));
