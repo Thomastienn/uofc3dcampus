@@ -11,7 +11,8 @@ export interface Link { name: string; at: { x: number; z: number }; inner: { x: 
 /** What lies one way from a spot. `toward`: a point a few metres that way; `length`: metres of corridor it goes on, 0 for a door right here. */
 export interface Branch { toward: Point; length: number; places: { place: Place; d: number }[] }
 
-interface Spot { at: Point; hall: boolean; door: boolean; locked: boolean; place?: Place; next: [number, number][] }
+/** A node of the graph. `hall`: one walks here; `door`: how wide a door is and which way it faces, as the graph has it. */
+interface Spot { at: Point; hall: boolean; door?: { w: number; rot?: number }; locked: boolean; place?: Place; next: [number, number][] }
 export type Ways = ReturnType<typeof walkways>;
 
 /** Shafts and service spaces: a number with a V or U behind it. */
@@ -33,7 +34,7 @@ export function walkways(f: Pick<BuiltFloor, "id" | "rooms">, graph: NavGraph, l
       if (room[4]) return { kind: "washroom", text: "" };
       return SERVICE.test(room[0]) ? undefined : { kind: "room", text: room[0] };
     })();
-    return { at, place, hall: n.kind === "corridor" || open && n.kind === "space" && !room, door: n.kind === "door", locked: false, next: [] };
+    return { at, place, hall: n.kind === "corridor" || open && n.kind === "space" && !room, door: n.kind === "door" ? { w: n.w ?? 1, rot: n.rot } : undefined, locked: false, next: [] };
   });
   const index = new Map(nodes.map((n, i) => [n.id, i]));
   for (const e of graph.edges) {
@@ -41,19 +42,35 @@ export function walkways(f: Pick<BuiltFloor, "id" | "rooms">, graph: NavGraph, l
     if (e.kind !== "walk" || a === undefined || b === undefined) continue;
     spots[a].next.push([b, e.meters]);
     spots[b].next.push([a, e.meters]);
-    if (e.locked) for (const i of [a, b]) spots[i].locked ||= spots[i].door;
+    if (e.locked) for (const i of [a, b]) spots[i].locked ||= !!spots[i].door;
   }
   for (const { name, at, inner } of links) {
     const from = spots.findIndex((s) => Math.hypot(s.at[0] - inner.x, s.at[1] - inner.z) < 0.02);
     if (from < 0) continue;
     const meters = Math.hypot(at.x - inner.x, at.z - inner.z);
     spots[from].next.push([spots.length, meters]);
-    spots.push({ at: [at.x, at.z], hall: false, door: false, locked: false, place: { kind: "link", text: name }, next: [] });
+    spots.push({ at: [at.x, at.z], hall: false, locked: false, place: { kind: "link", text: name }, next: [] });
   }
 
   /** The corridor spots one can walk on to from a corridor spot, straight or through an unlocked door. */
   const onward = (i: number) => spots[i].next.filter(([j]) =>
     spots[j].hall || spots[j].door && !spots[j].locked && spots[j].next.some(([k]) => k !== i && spots[k].hall)).map(([j]) => j);
+
+  /** The doors across a corridor, each with the corridor spots before and behind it. A drawn one hangs off the nearest spot alone, beside the path that runs through it. */
+  function gates() {
+    return spots.flatMap(({ door, locked, at: [x, z], next }) => {
+      if (!door || locked || !next.length || next.some(([j]) => !spots[j].hall)) return [];
+      if (next.length === 2) return [{ at: [x, z] as Point, a: next[0][0], b: next[1][0] }];
+      if (door.rot === undefined) return [];
+      const c = Math.cos(door.rot), s = Math.sin(door.rot), near = [next[0][0], ...spots[next[0][0]].next.map(([j]) => j).filter((j) => spots[j].hall)];
+      const off = (i: number) => (spots[i].at[0] - x) * s + (spots[i].at[1] - z) * c, along = (i: number) => (spots[i].at[0] - x) * c - (spots[i].at[1] - z) * s;
+      for (const a of near) for (const [b] of spots[a].next) if (spots[b].hall && off(a) < 0 && off(b) > 0) {
+        const t = off(a) / (off(a) - off(b));
+        if (Math.abs(along(a) + t * (along(b) - along(a))) < door.w / 2) return [{ at: [x, z] as Point, a, b }];
+      }
+      return [];
+    });
+  }
 
   /** The ways off a spot, or off a few that make one crossing. Everything is on the way that reaches it in the fewest metres;
    *  no way leads through a locked door except to the rooms right behind it, nor through a room except to the rooms behind that. */
@@ -91,5 +108,5 @@ export function walkways(f: Pick<BuiltFloor, "id" | "rooms">, graph: NavGraph, l
       };
     });
   }
-  return { spots, onward, branches, rooms: spots.flatMap((s) => s.place?.kind === "room" ? [s.place.text] : []) };
+  return { spots, onward, gates, branches, rooms: spots.flatMap((s) => s.place?.kind === "room" ? [s.place.text] : []) };
 }

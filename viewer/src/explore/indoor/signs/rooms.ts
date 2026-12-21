@@ -1,7 +1,7 @@
 // Room numbers at the doors: a plate over each, and a small blade out over the corridor that is read from down the hall.
 import type { NavGraph } from "../../../../../schema/floorplan";
 import type { BuiltFloor } from "../../../campus/scene";
-import type { Panel } from "./panels.ts";
+import { faceWidth, type Panel } from "./panels.ts";
 
 const PLATE = 0.122, WALL = 0.09; // m from the middle of the doorway to the face of the door's head, and to the wall's
 
@@ -26,8 +26,8 @@ export function roomSigns(f: Pick<BuiltFloor, "id" | "rooms">, graph: NavGraph, 
     const text = room[0], known = use(text), out = [Math.sin(rot), Math.cos(rot)], along = [Math.cos(rot), -Math.sin(rot)];
     plates.push({ x: x + PLATE * out[0], z: z + PLATE * out[1], y: 2.215, rot, w: Math.min(Math.max(width, 0.8), known ? 1.1 : 0.62), h: 0.27, d: 0.02, color,
       front: { rows: [{ parts: [{ text }] }, ...(known ? [{ parts: [{ text: known }], size: 0.6 }] : [])] } });
-    const w = 0.16 + 0.085 * text.length, side = width / 2 - 0.05, off = WALL + 0.03 + w / 2, face = { rows: [{ parts: [{ text }] }] };
-    blades.push({ x: x - side * along[0] + off * out[0], z: z - side * along[1] + off * out[1], y: 2.52, rot: rot + Math.PI / 2, w, h: 0.2, d: 0.03, color, front: face, back: face });
+    const face = { rows: [{ parts: [{ text }] }] }, h = 0.18, w = faceWidth(face, h) + 0.03, side = width / 2 - 0.05, off = WALL + 0.02 + w / 2;
+    blades.push({ x: x - side * along[0] + off * out[0], z: z - side * along[1] + off * out[1], y: 2.52, rot: rot + Math.PI / 2, w, h, d: 0.03, color, front: face, back: face });
   }
   return { plates, blades };
 }

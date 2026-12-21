@@ -13,7 +13,7 @@ export interface Face { marks?: Part[]; rows: Row[] }
 export interface Panel { x: number; y: number; z: number; rot: number; w: number; h: number; d: number; color: string; front?: Face; back?: Face; rods?: number }
 
 const pad = (h: number) => Math.min(0.12 * h, 0.045); // m inside the edge of a sign h high
-const FONT = 0.78; // of a row's height
+const FONT = 0.86; // of a row's height
 const GAP = 4; // px between two faces, so mipmaps do not bleed one into the next
 
 const share = (rows: Row[]) => rows.reduce((s, r) => s + (r.size ?? 1), 0);

@@ -5,7 +5,7 @@ import type { BuiltFloor } from "../../../campus/scene";
 import { inside } from "../../../geometry.ts";
 import { accent } from "../surfaces/palette.ts";
 import { CEILING } from "../surfaces/slabs.ts";
-import { beyond, boards } from "./directions.ts";
+import { boards, type Board } from "./directions.ts";
 import { exitSigns, here, landmarks, type Where } from "./landmarks.ts";
 import { faceWidth, signMesh, type Panel } from "./panels.ts";
 import { roomSigns } from "./rooms.ts";
@@ -33,7 +33,7 @@ function reach(walls: Segment[], x: number, z: number, ux: number, uz: number, f
 
 /** Every sign of the storey, each where it hangs free. `off`: spots with no ceiling to hang from. */
 export function layout(f: BuiltFloor, graph: NavGraph, info: SignInfo, off: (x: number, z: number) => boolean = () => false) {
-  const color = accent(info.where.code), ways = walkways(f, graph, info.links), up: Panel[] = [], walls: Segment[] = [];
+  const color = accent(info.where.code), up: Panel[] = [], walls: Segment[] = [];
   for (let i = 0; f.walls && i < f.walls.length; i += 4) walls.push([f.walls[i], f.walls[i + 1], f.walls[i + 2], f.walls[i + 3]]);
   // the wall goes on over a door
   for (const { floorId, kind, rot, w = 1, point: [x, z] } of graph.nodes) if (floorId === f.id && kind === "door" && rot != null)
@@ -73,32 +73,30 @@ export function layout(f: BuiltFloor, graph: NavGraph, info: SignInfo, off: (x: 
   const alarmed = graph.nodes.filter((n) => n.floorId === f.id && n.out === "emergency");
   const exits = info.exits.filter(({ at }) => !alarmed.some(({ point: [x, z] }) => Math.hypot(x - at.x, z - at.z) < 3));
   const marks = landmarks(f, graph, info.where, color);
-  up.push(...marks.frames);
+  up.push(...marks.frames.filter(clear));
   for (const p of [...marks.boards, ...exitSigns(exits, color)]) {
     const at = fitted(p, 0.7);
     if (at) put(at);
   }
   for (const { at, other } of marks.blades) for (const p of [at, other]) if (clear(p) && put(p)) break;
 
-  const hang = (x: number, z: number, ux: number, uz: number, front: Panel["front"] & object, back = here(info.where)) => {
-    const h = 0.2 * front.rows.length + 0.09, need = Math.min(2.6, Math.max(faceWidth(front, h), 0.9));
-    const at = fitted({ x, z, y: CEILING - 0.1 - h, rot: Math.atan2(-ux, -uz), w: need, h, d: 0.05, color, front, back, rods: CEILING }, Math.max(0.8, 0.6 * need));
+  const all = boards(walkways(f, graph, info.links)), backs = new Set<Board>();
+  for (const b of all) {
+    if (backs.has(b)) continue;
+    // two signs in one place are the two sides of one
+    const other = all.find((o) => o !== b && o.ux * b.ux + o.uz * b.uz < -0.9 && Math.hypot(o.x - b.x, o.z - b.z) < 0.2);
+    if (other) backs.add(other);
+    const front = { rows: b.rows }, back = other ? { rows: other.rows } : here(info.where), h = 0.2 * Math.max(b.rows.length, other?.rows.length ?? 0) + 0.09;
+    const need = Math.min(2.6, Math.max(faceWidth(front, h), other ? faceWidth(back, h) : 0, 0.9));
+    const at = fitted({ x: b.x, z: b.z, y: CEILING - 0.1 - h, rot: Math.atan2(-b.ux, -b.uz), w: need, h, d: 0.05, color, front, back, rods: CEILING }, Math.max(0.8, 0.6 * need));
     if (at) put(at);
-  };
-  for (const { x, z, ux, uz, rows } of boards(ways)) hang(x, z, ux, uz, { rows });
-  // A door across a corridor says what it leads to.
-  ways.spots.forEach((s, i) => {
-    const halls = s.door && !s.locked ? s.next.filter(([j]) => ways.spots[j].hall) : [];
-    if (halls.length !== 2) return;
-    const [a, b] = halls.map(([j]) => ways.spots[j].at), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, all = ways.branches([i]);
-    for (const k of [1, -1]) {
-      const ux = k * (b[0] - a[0]) / l, uz = k * (b[1] - a[1]) / l, front = beyond(s.at, all, ways.rooms, ux, uz);
-      if (front) hang(s.at[0] - 0.25 * ux, s.at[1] - 0.25 * uz, ux, uz, front);
-    }
-  });
+  }
 
   const rooms = roomSigns(f, graph, color, info.use);
-  rooms.plates.forEach(put);
+  for (const p of rooms.plates) {
+    const at = fitted(p, 0.4);
+    if (at) put(at);
+  }
   for (const p of rooms.blades) if (clear(p)) put(p);
   return up;
 }

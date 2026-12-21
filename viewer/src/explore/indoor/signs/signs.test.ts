@@ -83,6 +83,28 @@ test("a sign that repeats the one before it is left out", () => {
   assert.equal(apart([at(0, same), at(50, same)]).length, 2, "far enough to be told again");
 });
 
+test("a door across a corridor says what is behind it, on both sides", () => {
+  // drawn beside the path from (8, 0) to (10, 0), and hung off the nearer spot alone, as the graph has them
+  const { signs } = floor({ 101: [-6, 0], 111: [10, 0], 112: [14, 0] }, { nodes: [{ id: "across", kind: "door", point: [8.6, 0], rot: Math.PI / 2, w: 2 }], edges: [{ from: "across", to: "c8,0", meters: 0.6 }] });
+  const over = signs().filter((b) => Math.abs(b.x - 8.6) < 0.5);
+  assert.deepEqual(over.map((b) => [Math.round(b.ux), ...say(b.rows)]), [[1, "\u2191 111 \u2013 112"], [-1, "\u2191 101"]]);
+});
+
+test("a long corridor without crossings is signed too, both ways", () => {
+  const id = "X/F01", at = Array.from({ length: 21 }, (_, i) => 2 * i);
+  const rooms: Room[] = [["101", 0, 2, "r0"], ["140", 40, 2, "r40"]];
+  const graph: NavGraph = {
+    nodes: [...at.map((x): NavNode => ({ id: "c" + x, floorId: id, kind: "corridor", point: [x, 0] })), ...rooms.map(([, x, z, r]): NavNode => ({ id: r, floorId: id, kind: "space", point: [x, z] }))],
+    edges: [...at.slice(1).map((x): NavEdge => ({ from: "c" + (x - 2), to: "c" + x, kind: "walk", meters: 2, accessible: true })), ...[0, 40].map((x): NavEdge => ({ from: "c" + x, to: "r" + x, kind: "walk", meters: 2, accessible: true }))],
+  };
+  const all = boards(walkways({ id, rooms }, graph));
+  for (const [ux, text] of [[1, "\u2191 140"], [-1, "\u2191 101"]] as const) {
+    const mine = all.filter((b) => b.ux === ux);
+    assert.ok(mine.length > 0 && mine.length < 4);
+    for (const b of mine) assert.deepEqual(say(b.rows), [text]);
+  }
+});
+
 test("stairs carry the floor number and the building", () => {
   const { f, graph } = floor({}, { nodes: [{ id: "s", kind: "stair", point: [4, 3] }, { id: "ds", kind: "door", point: [4, 1], rot: 0 }], edges: [{ from: "s", to: "ds" }, { from: "ds", to: "c4,0" }] });
   const { boards } = landmarks(f, graph, { code: "MS", name: "Mathematical Sciences", level: "02" }, "#000");
