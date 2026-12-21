@@ -53,15 +53,15 @@ export function glass(m: THREE.Material, s: THREE.WebGLProgramParametersWithUnif
         cfPaneN = normalize(cfPaneN + near * 0.025 * (vec3(a, b, fract(a * 7.3 + b)) - 0.5));
         float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
         vec3 tint = mix(vec3(1.0), diffuseColor.rgb / max(l, 0.01), 0.55);
-        vec3 room = tint * (0.012 + 0.05 * sqrt(l)) * (1.0 + 0.5 * near * (a - 0.5));
+        vec3 room = tint * vec3(0.85, 1.0, 1.2) * (0.03 + 0.07 * sqrt(l)) * (1.0 + 0.5 * near * (a - 0.5));
         room += near * step(0.85, b) * vec3(0.045, 0.045, 0.04) * smoothstep(0.35 * a, 0.35 * a + 0.03, fract(q.y));
         diffuseColor.rgb = mix(diffuseColor.rgb, room, cfPane);
         metalnessFactor *= 1.0 - cfPane;
         roughnessFactor = mix(roughnessFactor, 0.08, cfPane);
       }
       #include <lights_physical_fragment>
-      material.specularColor = mix(material.specularColor, vec3(0.12), cfPane);
-      material.specularColorBlended = mix(material.specularColorBlended, vec3(0.12), cfPane);`);
+      material.specularColor = mix(material.specularColor, vec3(0.2), cfPane);
+      material.specularColorBlended = mix(material.specularColorBlended, vec3(0.2), cfPane);`);
   return true;
 }
 /** The mirrored light in place of three's reflection, before <lights_fragment_end>. */
