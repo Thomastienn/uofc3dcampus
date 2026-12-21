@@ -72,9 +72,9 @@ WS = [(-31.51, -52.05), (-26.66, -52.06), (-26.66, -48.6), (-25.6, -48.6), (-25.
 EB = [(10.8, 29.1), (24.6, 29.07), (24.6, 30.81), (32.08, 30.81), (32.04, 17.44), (45.79, 17.4), (45.78, 13.7),
       (37.34, 13.72), (37.28, -1.67), (-7.0, -1.52), (-7.0, 2.4), (-2.55, 2.4), (-2.55, 19.12), (10.8, 19.1)]
 P1 = [(-25.6, YS), (-14.9, YS), (-14.9, 2.7), (-3.5, 2.7), (-3.5, 17.35), (-17.0, 17.35), (-17.0, 5.4), (-25.6, 5.4)]
-# the wing roof that P1 leaves open
+# the wing roof that P1 leaves open; y 2.75, not 2.7: else the 0.3 m parapet's inner face lies in the wall plane y 2.4
 ROOF3 = [(-14.9, YS), (-7.46, YS), (-7.3, -1.52), (-7.0, -1.52), (-7.0, 2.4), (-2.55, 2.4), (-2.55, 29.66), (-23.67, 29.72),
-         (-23.73, 7.87), (-21.8, 7.87), (-21.8, 5.4), (-17.0, 5.4), (-17.0, 17.35), (-3.5, 17.35), (-3.5, 2.7), (-14.9, 2.7)]
+         (-23.73, 7.87), (-21.8, 7.87), (-21.8, 5.4), (-17.0, 5.4), (-17.0, 17.35), (-3.5, 17.35), (-3.5, 2.75), (-14.9, 2.75)]
 ANNEX = [(32.06, 17.42), (36.4, 17.42), (36.4, 30.9), (32.06, 30.9)]
 
 GLASS, MUL, WHITE, TRIM = "cf_glass_blue", "cf_mullion_silver", "cf_metal_white", "cf_trim_white"
@@ -82,7 +82,7 @@ CONC, ROOF, MECH, CLEAR = "cf_concrete_grey", "cf_roof_grey", "cf_rooftop_mech",
 BLUE = (0.22, 0.38, 0.62)        # blue lap cladding [seen ref2, sv_S, sv_N]
 GREY = (0.82, 0.845, 0.89)       # silver-grey panels next to the white ones [seen ref2, sv_W]
 RAIL = (0.30, 0.45, 0.68)        # blue handrails [seen sv_W30]
-PALE = (0.76, 0.79, 0.87)        # panels under the NW block's ribbon windows [seen sv_W, sv_N]
+PALE = (0.72, 0.75, 0.79)        # panels under the NW block's ribbon windows [seen sv_W, sv_N]
 DARKG = (0.6, 0.72, 0.85)        # glass of the lower rows and the punched windows [seen sv_W, sv_W_road]
 SHADE = (0.35, 0.38, 0.42)       # joints and slots that read black [seen ref2]
 
@@ -149,7 +149,7 @@ def white(K, w, c0, c1, e0=0.0, e1=0.0, u0=0.0, tall=None):
     if b > a:
         bands = [(a, b, h - 1.0 - (tall if tall and h == H else 0), h - 0.05) for h in HEADS]
         with K.tinted(PALE):
-            ak.punched(K, w, ZB, HEADS[-1], WHITE, bands, GLASS, depth=0.2)
+            ak.punched(K, w, ZB, HEADS[-1], WHITE, bands, GLASS, depth=0.2, u0=a, u1=b)
         for _, _, za, zb in bands:                            # thin joints every 1.5 m
             for i in range(1, round((b - a) / 1.5)):
                 u = a + i * (b - a) / round((b - a) / 1.5)
