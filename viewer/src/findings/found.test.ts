@@ -121,5 +121,7 @@ test("street counts carry their number", () => {
 });
 
 test("amounts read as printed", () => {
-  assert.deepEqual([amount(12340, "students"), amount(45, "%"), amount(1200, "CAD"), amount(1966, "year"), amount("1966 to 1970")], ["12,340 students", "45%", "$1,200", "1966", "1966 to 1970"]);
+  assert.deepEqual([amount(12340, "students"), amount(45, "%"), amount(1200, "CAD"), amount(1966, "year"), amount("1966 to 1970"), amount(1129.6, "million $")], ["12,340 students", "45%", "$1,200", "1966", "1966 to 1970", "$1,129.6 million"]);
+  const oxides = { topics: [{ topic: "power", title: "Power", by: { campus: [{ key: "nox", label: "Nitrogen oxides from the plant", value: 53, unit: "t", mark: "fact" as const, sources: [], series: [{ points: [[2010, 50]] as [number, number][] }] }] } }], sources: {}, methods: {} };
+  assert.deepEqual(yearSays(oxides, 2010).map((x) => x.say), ["Nitrogen oxides from the plant: 50 t"]); // a unit is dropped only where the label says it as a word
 });

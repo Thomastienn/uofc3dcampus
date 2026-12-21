@@ -53,6 +53,7 @@ export function amount(value: string | number, unit?: string): string {
   if (!unit || unit === "year") return n;
   if (unit === "%") return `${n}%`;
   if (unit === "$" || unit === "CAD") return `$${n}`;
+  if (unit === "million $") return `$${n} million`;
   return `${n} ${unit}`;
 }
 export const said = (f: Finding) => (f.value === null || f.mark === "unknown" ? "Not known" : amount(f.value, f.unit));
@@ -74,10 +75,10 @@ export function foundSources(found: Found | null | undefined, places: string[]):
   return [...rows.values()].map(({ labels, row }) => ({ what: [...labels].join(", "), ...row }));
 }
 
-const saying = (label: string, unit?: string) => (unit && label.toLowerCase().includes(unit.toLowerCase()) ? undefined : unit); // not "Students: 22,222 students"
+const saying = (label: string, unit?: string) => (unit && label.toLowerCase().split(/\W+/).includes(unit.toLowerCase()) ? undefined : unit); // not "Students: 22,222 students"
 /** What the campus figures over time say of one year, only those with a figure for it: how many students, how much floor, how warm first. */
 export function yearSays(found: Found | null | undefined, year: number): { f: Finding; say: string }[] {
-  const first = ["growth", "space", "climate-and-air"], at = (t: string) => (first.indexOf(t) + 1 || 9);
+  const first = ["people-and-money", "space", "climate-and-air"], at = (t: string) => (first.indexOf(t) + 1 || 9);
   return [...(found?.topics ?? [])].sort((a, b) => at(a.topic) - at(b.topic)).flatMap((t) => (t.by.campus ?? []).flatMap((f) =>
     (f.series ?? []).flatMap((s) => s.points.filter(([y]) => y === year).map(([, v]) => ({ f, say: `${[f.label, s.label].filter(Boolean).join(", ")}: ${amount(v, saying(f.label, s.unit ?? f.unit))}` })))));
 }
