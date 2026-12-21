@@ -20,8 +20,6 @@ import json
 import re
 import sys
 import unicodedata
-import urllib.parse
-import urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -30,7 +28,7 @@ from shapely.geometry import Point, Polygon
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nav_geometry import to_world as page_to_world  # noqa: E402  page points -> world, same as the viewer
 from build_layout import to_world  # noqa: E402  lat/lon -> world metres
-from fetch_amenities import CAMPUS, building_at, footprints, match_room  # noqa: E402
+from fetch_amenities import CAMPUS, arcgis, building_at, footprints, match_room  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
 from osm_places import osm_entries  # noqa: E402
 from places_list import ABOUT, LIVE, PAGES_READ, PLACES, READ_LATER, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
@@ -165,17 +163,12 @@ def on_campus(lat, lon, grounds, shapes):
     return grounds.contains(Point(lon, lat)) or building_at(x, z, shapes) is not None
 
 
-def get_json(url, **query):
-    req = urllib.request.Request(f"{url}?{urllib.parse.urlencode(query)}", headers={"User-Agent": "campus-floorplan-layout"})
-    return json.load(urllib.request.urlopen(req, timeout=60))
-
-
 def fetch():
     """-> (ArcGIS layer name -> features, OSM ref -> (lat, lon), campus grounds polygon in lon/lat)."""
     refs = [p[5] for p in PLACES if p[5]]
     layers = {STUDY: None, **{r[1]: None for r in refs if r[0] == "map"}}
     for layer in layers:
-        layers[layer] = get_json(FEATURES.format(layer), where="1=1", outFields="*", outSR=4326, f="json")["features"]
+        layers[layer] = arcgis(FEATURES.format(layer), "1=1", outSR=4326)
     ids = {t: ",".join(r[1][1:] for r in refs if r[0] == "osm" and r[1][0] == t) for t in "nw"}
     elements = overpass(f"[out:json][timeout:60];way({CAMPUS});out geom;(node(id:{ids['n']});way(id:{ids['w']}););out center;")
     grounds = next(e for e in elements if e["id"] == CAMPUS)
@@ -210,7 +203,7 @@ def main():
         if not got:
             notes.append(f"dropped, nowhere to put it: {name}")
         # picked: named by hand in places_list.py, so worth a tag on the map; the rest are named by their type
-        places += [{**p, "attrs": attrs, "picked": attrs["ROOM"].strip() in STUDY_NAMES} for p in got] if attrs else [{**p, **ABOUT.get(name, {})} for p in got]
+        places += [{**p, "attrs": attrs, "picked": (attrs["ROOM"] or "").strip() in STUDY_NAMES} for p in got] if attrs else [{**p, **ABOUT.get(name, {})} for p in got]
     used = {p[5][1] for p in PLACES if p[5] and p[5][0] == "osm"}
     pois = json.loads((DATA / "osm_pois.json").read_text())["pois"]
     found, skipped = osm_entries(pois, [p for p in places if p["kind"] != "study"], used)

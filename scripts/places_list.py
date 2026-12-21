@@ -322,11 +322,12 @@ def study_places(features, known):
         a = f["attributes"]
         if a["AVAILABILITY"] != "All Students":
             continue
-        code, _, number = a["ROOM"].strip().partition(" ")
+        room = (a["ROOM"] or "").strip()
+        code, _, number = room.partition(" ")
         b = code if code in known else None
         floor = (a["LOCATION"] or "").strip()
         level = LEVELS.get(floor) or "".join(c for c in floor if c.isdigit()) or None
-        name = STUDY_NAMES.get(a["ROOM"].strip()) or (a["NOTES"] or "Study space").strip()
+        name = STUDY_NAMES.get(room) or (a["NOTES"] or "Study space").strip()
         at = ("ll", f["geometry"]["y"], f["geometry"]["x"], "study")
         out.append(((name, "study", b, level, (number or None) if b else None, at, "study"), a))
     return out

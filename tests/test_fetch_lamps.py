@@ -1,5 +1,9 @@
+import io
+import json
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import fetch_lamps as fl  # noqa: E402
@@ -29,3 +33,10 @@ def test_toward_road_faces_nearest_road():
     road = {"line": [[51.078, -114.131], [51.078, -114.129]]}  # east-west road
     assert fl.toward_road([51.0781, -114.13], [road]) == 180.0  # 11 m north of it: faces south
     assert fl.toward_road([51.079, -114.13], [road]) is None  # 111 m off
+
+
+@pytest.mark.parametrize("rows", [[], [{}] * fl.LIMIT])
+def test_no_poles_or_a_cut_list_stops(monkeypatch, rows):
+    monkeypatch.setattr(fl.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(json.dumps(rows).encode()))
+    with pytest.raises(AssertionError, match="city poles"):
+        fl.city()

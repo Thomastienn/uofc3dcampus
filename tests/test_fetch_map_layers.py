@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import fetch_map_layers as ml  # noqa: E402
 
@@ -47,3 +49,21 @@ def test_codes_of_reads_coded_value_domains():
     fields = [{"name": "OBJECTID", "domain": None}, {"name": "Width", "domain": {"type": "range", "range": [0, 9]}},
               {"name": "Door_Type", "domain": {"type": "codedValue", "codedValues": [{"name": "Automatic Door", "code": 1}]}}]
     assert ml.codes_of({"fields": fields}) == {"Door_Type": {"1": "Automatic Door"}}
+
+
+def test_a_failed_layer_leaves_the_old_files(monkeypatch, tmp_path):
+    (tmp_path / "campus.json").write_text('{"buildings": []}')
+    (tmp_path / "map_layers.json").write_text("old")
+
+    def fetch_layer(url, near, shapes):
+        if "/bench/" in url:
+            raise RuntimeError("503")
+        return {"terms": None, "features": []}, None, 0, 0
+
+    monkeypatch.setattr(ml, "DATA", tmp_path)
+    monkeypatch.setattr(ml, "footprints", lambda buildings: {})
+    monkeypatch.setattr(ml, "overpass", lambda q: [{"geometry": [{"lat": 0, "lon": 0}, {"lat": 0, "lon": 1}, {"lat": 1, "lon": 1}]}])
+    monkeypatch.setattr(ml, "fetch_layer", fetch_layer)
+    with pytest.raises(SystemExit, match="benches"):
+        ml.main()
+    assert (tmp_path / "map_layers.json").read_text() == "old" and not (tmp_path / "ref").exists()

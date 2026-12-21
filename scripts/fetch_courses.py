@@ -47,7 +47,10 @@ def fetch():
     rows, total = first["data"], first["listLength"]
     while len(rows) < total:
         time.sleep(1)  # be polite: one page a second
-        rows += page(len(rows), today)["data"]
+        more = page(len(rows), today)["data"]
+        if not more:  # short of its own total: stop asking, the check below says so
+            break
+        rows += more
     assert len(rows) == total and total > 3000, f"got {len(rows)} of {total}: the API changed"
     return today, rows
 

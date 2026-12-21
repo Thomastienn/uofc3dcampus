@@ -74,3 +74,11 @@ def test_the_committed_file_is_whole():
     assert max(Counter((r["subject"], r["number"], r["url"]) for r in doc["outlines"]).values()) == 1
     assert doc["outlines"] == sorted(doc["outlines"], key=fp.order)
     assert {"ECON", "SOCI", "ENGL", "PHIL", "HTST", "POLI", "SOWK", "DSGN"} <= {r["subject"] for r in doc["outlines"]}
+
+
+def test_an_empty_archive_list_is_not_cached(monkeypatch, tmp_path):
+    monkeypatch.setattr(fp, "CACHE", tmp_path)
+    monkeypatch.setattr(fp, "get", lambda url: "\n")
+    with pytest.raises(AssertionError, match="econ"):
+        fp.archived("econ")
+    assert not list(tmp_path.iterdir())
