@@ -1,0 +1,208 @@
+{
+ "about": "Hand-made parts of data/findings/planned.json. projects: a project's name in each source, and the places it belongs to. facilities: what the Facilities page of a building not standing yet says. plan2019: the ranked projects of the 2019 Comprehensive Institutional Plan, Appendix H, in dollars; none of these says the project went ahead.",
+ "projects": [
+  {
+   "key": "science-hub",
+   "name": "Multidisciplinary Science Hub",
+   "reports": [
+    "Multi-Disciplinary Science Hub (MDSH)"
+   ],
+   "alberta": 11076,
+   "permit": "DP2026-05079",
+   "places": [
+    "campus"
+   ],
+   "note": "The 2024 report gave a budget of $135 million, for an earlier and smaller plan."
+  },
+  {
+   "key": "taylor-kinesiology",
+   "name": "Taylor Family Kinesiology Building",
+   "reports": [
+    "Taylor Family Kinesiology Building"
+   ],
+   "alberta": 11681,
+   "permit": "DP2024-08645",
+   "places": [
+    "campus"
+   ]
+  },
+  {
+   "key": "residence-washrooms",
+   "name": "Kananaskis and Rundle washrooms",
+   "reports": [
+    "Kananaskis and Rundle Washroom",
+    "Kananaskis and Rundle Washroom Renovation"
+   ],
+   "places": [
+    "KA",
+    "RU"
+   ],
+   "note": "One budget for both halls."
+  },
+  {
+   "key": "mackimmie",
+   "name": "MacKimmie Complex and Professional Faculties",
+   "reports": [
+    "Mackimmie Complex and Professional Faculties Building Redevelopment"
+   ],
+   "places": [
+    "MT",
+    "HNSC",
+    "PF"
+   ],
+   "note": "One budget for the whole complex."
+  },
+  {
+   "key": "mathison",
+   "name": "Mathison Hall",
+   "reports": [
+    "Mathison Hall"
+   ],
+   "places": [
+    "MTH"
+   ]
+  },
+  {
+   "key": "oval-upgrade",
+   "name": "Olympic Oval upgrade",
+   "alberta": 12202,
+   "places": [
+    "OO"
+   ]
+  },
+  {
+   "key": "alterations",
+   "name": "Building alterations, place not given",
+   "alberta": 11550,
+   "places": [
+    "campus"
+   ]
+  }
+ ],
+ "facilities": [
+  {
+   "key": "science-hub",
+   "label": "Multidisciplinary Science Hub, planned to be finished",
+   "value": "2030-31",
+   "url": "https://www.ucalgary.ca/facilities/buildings-grounds/buildings/multidisciplinary-science-hub",
+   "note": "Building 190, in design. Contractor EllisDon, architect Perkins&Will."
+  },
+  {
+   "key": "taylor-kinesiology",
+   "label": "Taylor Family Kinesiology Building, planned to be finished",
+   "value": "November 2026",
+   "url": "https://www.ucalgary.ca/facilities/buildings-grounds/buildings/taylor-family-kinesiology-building",
+   "note": "At 375 Collegiate Boulevard. Contractor CANA, architect GEC. Alberta's list ends the project in 2027."
+  }
+ ],
+ "told": [
+  {
+   "places": [
+    "BI"
+   ],
+   "key": "science-hub",
+   "label": "Part of a bigger project",
+   "value": "The Science Hub project includes renovations here",
+   "source": "report-2026",
+   "asOf": "March 2026"
+  },
+  {
+   "places": [
+    "campus"
+   ],
+   "key": "new-residences",
+   "label": "New student residences, approved so far",
+   "value": 7000000,
+   "unit": "$",
+   "source": "board",
+   "asOf": "2025-10-17",
+   "note": "To finish checking the plan, not to build."
+  }
+ ],
+ "plan2019": {
+  "url": "https://www.ucalgary.ca/sites/default/files/Comprehensive%20Institutional%20Plan.pdf",
+  "projects": [
+   {
+    "rank": 2,
+    "places": [
+     "KNA",
+     "KNB"
+    ],
+    "value": 230000000,
+    "what": "Expansion and renewal of the Kinesiology complex"
+   },
+   {
+    "rank": 4,
+    "places": [
+     "SA"
+    ],
+    "value": 103000000,
+    "what": "A central classroom and makerspace"
+   },
+   {
+    "rank": 5,
+    "places": [
+     "CHC",
+     "CHD",
+     "CHE",
+     "CHF",
+     "CHG"
+    ],
+    "value": 161500000,
+    "what": "Craigie Hall torn down and replaced on the same ground"
+   },
+   {
+    "rank": 6,
+    "places": [
+     "SS"
+    ],
+    "value": 100000000,
+    "what": "The building systems and outside walls renewed"
+   },
+   {
+    "rank": 8,
+    "places": [
+     "EDC"
+    ],
+    "value": 92500000,
+    "what": "The Classroom Block stripped to its frame and rebuilt, with one more floor"
+   },
+   {
+    "rank": 10,
+    "places": [
+     "MH",
+     "MSC"
+    ],
+    "value": 54500000,
+    "what": "The loading dock rebuilt, to keep people and trucks apart"
+   },
+   {
+    "rank": 3,
+    "places": [
+     "campus"
+    ],
+    "key": "science-centre",
+    "value": 45000000,
+    "what": "Interdisciplinary Science and Innovation Centre, phase 2"
+   },
+   {
+    "rank": 9,
+    "places": [
+     "campus"
+    ],
+    "key": "central-services",
+    "value": 53500000,
+    "what": "Central Services moved"
+   },
+   {
+    "rank": 7,
+    "places": [
+     "campus"
+    ],
+    "key": "gathering-place",
+    "value": null,
+    "what": "Indigenous Gathering Place"
+   }
+  ]
+ }
+}

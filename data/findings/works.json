@@ -1,0 +1,8124 @@
+{
+ "formatVersion": 1,
+ "topic": "works",
+ "title": "Building works",
+ "sources": {
+  "building": {
+   "name": "City of Calgary, building permits",
+   "url": "https://data.calgary.ca/d/c2es-76ed",
+   "licence": "Open Government Licence - City of Calgary",
+   "read": "2026-12-21",
+   "made": null
+  },
+  "tenancy": {
+   "name": "City of Calgary, tenancy change permits",
+   "url": "https://data.calgary.ca/d/wrtt-2nqs",
+   "licence": "Open Government Licence - City of Calgary",
+   "read": "2026-12-21",
+   "made": null
+  },
+  "electrical": {
+   "name": "City of Calgary, electrical permits",
+   "url": "https://data.calgary.ca/d/vxgy-id5s",
+   "licence": "Open Government Licence - City of Calgary",
+   "read": "2026-12-21",
+   "made": null
+  },
+  "plumbing": {
+   "name": "City of Calgary, plumbing permits",
+   "url": "https://data.calgary.ca/d/5pvv-k7hn",
+   "licence": "Open Government Licence - City of Calgary",
+   "read": "2026-12-21",
+   "made": null
+  },
+  "gas": {
+   "name": "City of Calgary, gas permits",
+   "url": "https://data.calgary.ca/d/tg24-jt7r",
+   "licence": "Open Government Licence - City of Calgary",
+   "read": "2026-12-21",
+   "made": null
+  },
+  "heating": {
+   "name": "City of Calgary, heating and ventilation permits",
+   "url": "https://data.calgary.ca/d/cdrc-r4u8",
+   "licence": "Open Government Licence - City of Calgary",
+   "read": "2026-12-21",
+   "made": null
+  }
+ },
+ "methods": {
+  "by-address": {
+   "formula": "Permits are tied to a building by the address or door they were filed under, or by a building their text names. One that fits several blocks is counted for the campus only.",
+   "check": "Of 36 addresses the university gives for one building and the City gives a building or door point for, 34 points fall in that building's outline or within 12 m of it (2026-12-21). The other two are 410 University Court, whose point is on Craigie Hall, and 750 Campus Drive, whose point is outside every outline.",
+   "wrongIf": "A permit was filed under a neighbour's address and its text does not say so."
+  }
+ },
+ "places": {
+  "AB": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 3,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 2 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2013,
+        1
+       ],
+       [
+        2025,
+        1
+       ],
+       [
+        2026,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 1546230,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2013,
+        34000
+       ],
+       [
+        2025,
+        192230
+       ],
+       [
+        2026,
+        1320000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Parkade repairs (2025)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2025-11-12",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2019-06-26",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2019-06-26",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "AD": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 12,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2024",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 2 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2004,
+        1
+       ],
+       [
+        2005,
+        1
+       ],
+       [
+        2008,
+        1
+       ],
+       [
+        2011,
+        1
+       ],
+       [
+        2012,
+        1
+       ],
+       [
+        2013,
+        2
+       ],
+       [
+        2015,
+        1
+       ],
+       [
+        2016,
+        1
+       ],
+       [
+        2018,
+        1
+       ],
+       [
+        2020,
+        1
+       ],
+       [
+        2024,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 8789606,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2024",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2004,
+        275000
+       ],
+       [
+        2005,
+        280000
+       ],
+       [
+        2008,
+        185000
+       ],
+       [
+        2011,
+        575000
+       ],
+       [
+        2012,
+        4450000
+       ],
+       [
+        2013,
+        235000
+       ],
+       [
+        2015,
+        18300
+       ],
+       [
+        2016,
+        315900
+       ],
+       [
+        2018,
+        166200
+       ],
+       [
+        2020,
+        242487
+       ],
+       [
+        2024,
+        2046719
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Offices renovated (2020); Interior work (2018); Interior work (2016); Interior work (2013)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2020-09-18",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Interior work, $4.5 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2012",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2025-04-30",
+    "mark": "fact",
+    "sources": [
+     "plumbing"
+    ],
+    "asOf": "2025-04-30",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "BI": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 20,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 2 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2001,
+        1
+       ],
+       [
+        2004,
+        2
+       ],
+       [
+        2005,
+        1
+       ],
+       [
+        2008,
+        1
+       ],
+       [
+        2009,
+        1
+       ],
+       [
+        2010,
+        1
+       ],
+       [
+        2011,
+        1
+       ],
+       [
+        2013,
+        1
+       ],
+       [
+        2017,
+        1
+       ],
+       [
+        2018,
+        4
+       ],
+       [
+        2021,
+        1
+       ],
+       [
+        2022,
+        2
+       ],
+       [
+        2024,
+        2
+       ],
+       [
+        2025,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 7760430,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2001,
+        170000
+       ],
+       [
+        2004,
+        696000
+       ],
+       [
+        2005,
+        350000
+       ],
+       [
+        2008,
+        57000
+       ],
+       [
+        2009,
+        489000
+       ],
+       [
+        2010,
+        164000
+       ],
+       [
+        2011,
+        329000
+       ],
+       [
+        2013,
+        200000
+       ],
+       [
+        2017,
+        210000
+       ],
+       [
+        2018,
+        1047100
+       ],
+       [
+        2021,
+        379000
+       ],
+       [
+        2022,
+        2095394
+       ],
+       [
+        2024,
+        800000
+       ],
+       [
+        2025,
+        773936
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "5th floor renovated (2025); Classrooms BI 186 and 190 renovated (2024); 3rd floor renovated, phase 2 (2022); Washrooms on all levels renovated (2022)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2025-08-21",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Washrooms on all levels renovated, $1.2 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2022",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-09-08",
+    "mark": "fact",
+    "sources": [
+     "heating"
+    ],
+    "asOf": "2026-09-08",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "BI 186": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2024",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "BI 190": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2024",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "CC": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 1,
+    "unit": "permit",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2020",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2020,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 346461,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2020",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2020,
+        346461
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Outside repairs and new roof surface (2020)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2020-03-27",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2025-04-10",
+    "mark": "fact",
+    "sources": [
+     "heating"
+    ],
+    "asOf": "2025-04-10",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "CCIT": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 10,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2001,
+        1
+       ],
+       [
+        2006,
+        1
+       ],
+       [
+        2008,
+        1
+       ],
+       [
+        2010,
+        4
+       ],
+       [
+        2011,
+        1
+       ],
+       [
+        2023,
+        2
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 27464500,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2001,
+        13308500
+       ],
+       [
+        2006,
+        295000
+       ],
+       [
+        2008,
+        7500000
+       ],
+       [
+        2010,
+        2097000
+       ],
+       [
+        2011,
+        300000
+       ],
+       [
+        2023,
+        3964000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2023); Interior work (2011); Interior work (2010); Addition (2008)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2023-07-05",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "New research building, $13.3 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2001",
+    "note": "The cost is the estimate on the permit."
+   }
+  ],
+  "CDC": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 6,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2019",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2006,
+        1
+       ],
+       [
+        2010,
+        1
+       ],
+       [
+        2011,
+        1
+       ],
+       [
+        2012,
+        1
+       ],
+       [
+        2014,
+        1
+       ],
+       [
+        2019,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 20964463,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2019",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2006,
+        16309878
+       ],
+       [
+        2010,
+        1122900
+       ],
+       [
+        2011,
+        111375
+       ],
+       [
+        2012,
+        2500000
+       ],
+       [
+        2014,
+        839947
+       ],
+       [
+        2019,
+        80363
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Kitchen renovated (2019); Interior work (2014); Interior work (2012); Canopy covers (2011)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2019-06-03",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "New building, $16.3 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2006",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2025-07-28",
+    "mark": "fact",
+    "sources": [
+     "plumbing"
+    ],
+    "asOf": "2025-07-28",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "CHE": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 1,
+    "unit": "permit",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2020",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2020,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 375000,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2020",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2020,
+        375000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Four washrooms on two levels modernized (2020)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2020-10-09",
+    "note": "The year is when the permit was asked for."
+   }
+  ],
+  "DC": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 10,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2005,
+        2
+       ],
+       [
+        2009,
+        1
+       ],
+       [
+        2010,
+        2
+       ],
+       [
+        2015,
+        1
+       ],
+       [
+        2018,
+        1
+       ],
+       [
+        2019,
+        1
+       ],
+       [
+        2021,
+        1
+       ],
+       [
+        2025,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 4774949,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2005,
+        150000
+       ],
+       [
+        2009,
+        95000
+       ],
+       [
+        2010,
+        1540000
+       ],
+       [
+        2015,
+        442000
+       ],
+       [
+        2018,
+        1530000
+       ],
+       [
+        2019,
+        47386
+       ],
+       [
+        2021,
+        190564
+       ],
+       [
+        2025,
+        779999
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2021); Interior work (2019); Interior work (2018); Interior work (2015)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2021-06-04",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Interior work, $1.5 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-08-06",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-08-06",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "EDC": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 2,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2020",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2019,
+        1
+       ],
+       [
+        2020,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 801000,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2020",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2019,
+        416000
+       ],
+       [
+        2020,
+        385000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Lecture theatre EDC 179 modernized (2020); Classrooms renovated (2019)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2020-10-07",
+    "note": "The year is when the permit was asked for."
+   }
+  ],
+  "EDT": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 7,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2004,
+        1
+       ],
+       [
+        2014,
+        2
+       ],
+       [
+        2015,
+        3
+       ],
+       [
+        2025,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 8904844,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2004,
+        301769
+       ],
+       [
+        2014,
+        4613892
+       ],
+       [
+        2015,
+        3921683
+       ],
+       [
+        2025,
+        67500
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "13th floor renovated (2015); 7th and 10th floors renovated (2015); 12th floor renovated (2015); Floors 5 and 6 renovated (2014)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2015-12-09",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Floors 4, 8 and 9 redone, $2.6 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2014",
+    "note": "The cost is the estimate on the permit."
+   }
+  ],
+  "EEEL": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 7,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2017",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2008,
+        1
+       ],
+       [
+        2011,
+        1
+       ],
+       [
+        2012,
+        1
+       ],
+       [
+        2013,
+        1
+       ],
+       [
+        2014,
+        2
+       ],
+       [
+        2017,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 116341892,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2017",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2008,
+        94847716
+       ],
+       [
+        2011,
+        6408489
+       ],
+       [
+        2012,
+        390400
+       ],
+       [
+        2013,
+        3370000
+       ],
+       [
+        2014,
+        2109687
+       ],
+       [
+        2017,
+        9215600
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2017); Interior work (2014); Interior work (2013); Interior work (2012)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2017-04-18",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "New building, $94.8 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2008",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-11-19",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-11-19",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "ENA": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 1,
+    "unit": "permit",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2022",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2022,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 803741,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2022",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2022,
+        803741
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Active-learning classroom, room ENA 305 (2022)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2022-07-21",
+    "note": "The year is when the permit was asked for."
+   }
+  ],
+  "ENA 305": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2022",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2022",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "ENB": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 1,
+    "unit": "permit",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2024",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2024,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 759297,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2024",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2024,
+        759297
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Classroom ENB 08 renovated (2024)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024-02-11",
+    "note": "The year is when the permit was asked for."
+   }
+  ],
+  "ENB 08": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2024",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "ENC": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 11,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2009,
+        1
+       ],
+       [
+        2010,
+        1
+       ],
+       [
+        2012,
+        3
+       ],
+       [
+        2018,
+        2
+       ],
+       [
+        2021,
+        2
+       ],
+       [
+        2022,
+        1
+       ],
+       [
+        2023,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 3603742,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2009,
+        50000
+       ],
+       [
+        2010,
+        48900
+       ],
+       [
+        2012,
+        939700
+       ],
+       [
+        2018,
+        1368200
+       ],
+       [
+        2021,
+        697192
+       ],
+       [
+        2022,
+        160750
+       ],
+       [
+        2023,
+        339000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Collaboration space, room ENC 025 (2023); Classroom ENC 037 renovated (2022); Interior work (2021); Classroom renovation (2021)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2023-05-04",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2024-10-28",
+    "mark": "fact",
+    "sources": [
+     "heating"
+    ],
+    "asOf": "2024-10-28",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "ENC 037": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2022",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2022",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "ENE": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 1,
+    "unit": "permit",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2019",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2019,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 16373100,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2019",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2019,
+        16373100
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Engineering Block E, inside and out (2019)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2019-02-13",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Engineering Block E, inside and out, $16.4 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2019",
+    "note": "The cost is the estimate on the permit."
+   }
+  ],
+  "ENG": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 3,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2020",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2013,
+        1
+       ],
+       [
+        2018,
+        1
+       ],
+       [
+        2020,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 93472800,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2020",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2013,
+        93067800
+       ],
+       [
+        2018,
+        125000
+       ],
+       [
+        2020,
+        280000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Wall removed, room ENG 01 (2020); Rooms ENG 124 and 130 renovated (2018); Engineering expansion, Block G (2013)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2020-08-06",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Engineering expansion, Block G, $93.1 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2013",
+    "note": "The cost is the estimate on the permit."
+   }
+  ],
+  "ENG 01": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2020",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "ENG 124": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2018",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "ENG 130": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2018",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "ES": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 22,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        1999,
+        1
+       ],
+       [
+        2000,
+        1
+       ],
+       [
+        2004,
+        1
+       ],
+       [
+        2005,
+        1
+       ],
+       [
+        2006,
+        1
+       ],
+       [
+        2007,
+        1
+       ],
+       [
+        2008,
+        1
+       ],
+       [
+        2011,
+        3
+       ],
+       [
+        2012,
+        1
+       ],
+       [
+        2014,
+        1
+       ],
+       [
+        2019,
+        3
+       ],
+       [
+        2020,
+        2
+       ],
+       [
+        2023,
+        1
+       ],
+       [
+        2025,
+        2
+       ],
+       [
+        2026,
+        2
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 9479760,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        1999,
+        240000
+       ],
+       [
+        2000,
+        198095
+       ],
+       [
+        2004,
+        150000
+       ],
+       [
+        2005,
+        110000
+       ],
+       [
+        2006,
+        260000
+       ],
+       [
+        2007,
+        180000
+       ],
+       [
+        2008,
+        1024900
+       ],
+       [
+        2011,
+        748000
+       ],
+       [
+        2012,
+        1616257
+       ],
+       [
+        2014,
+        250000
+       ],
+       [
+        2019,
+        673000
+       ],
+       [
+        2020,
+        813624
+       ],
+       [
+        2023,
+        85000
+       ],
+       [
+        2025,
+        1274884
+       ],
+       [
+        2026,
+        1856000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2026); Interior work (2025); Interior work (2023); New laser research lab, room ES 02 (2020)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2026-09-02",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Interior work, $1.1 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2026",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-08-21",
+    "mark": "fact",
+    "sources": [
+     "heating"
+    ],
+    "asOf": "2026-08-21",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "ES 01": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2019",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2019",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "ES 02": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2020",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "GR": [
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2025-04-17",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2025-04-17",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "HNSC": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 1,
+    "unit": "permit",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2019",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2019,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 78500000,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2019",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2019,
+        78500000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "New MacKimmie Link and Block (2019)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2019-12-13",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "New MacKimmie Link and Block, $78.5 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2019",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2022-04-06",
+    "mark": "fact",
+    "sources": [
+     "plumbing"
+    ],
+    "asOf": "2022-04-06",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "HP": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 7,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2009,
+        1
+       ],
+       [
+        2010,
+        2
+       ],
+       [
+        2011,
+        1
+       ],
+       [
+        2018,
+        1
+       ],
+       [
+        2019,
+        1
+       ],
+       [
+        2026,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 19254236,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2009,
+        4000000
+       ],
+       [
+        2010,
+        12028000
+       ],
+       [
+        2011,
+        1978900
+       ],
+       [
+        2018,
+        250000
+       ],
+       [
+        2019,
+        997336
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2018); Outside panels replaced (2011); Addition (2010); Plant expansion (2010)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018-09-06",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Plant expansion, $10 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2010",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-01-15",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-01-15",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "ICT": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 18,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2000,
+        1
+       ],
+       [
+        2002,
+        4
+       ],
+       [
+        2005,
+        1
+       ],
+       [
+        2009,
+        1
+       ],
+       [
+        2010,
+        1
+       ],
+       [
+        2017,
+        1
+       ],
+       [
+        2018,
+        1
+       ],
+       [
+        2019,
+        3
+       ],
+       [
+        2020,
+        3
+       ],
+       [
+        2021,
+        1
+       ],
+       [
+        2026,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 27908031,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2000,
+        22000000
+       ],
+       [
+        2002,
+        330000
+       ],
+       [
+        2005,
+        30000
+       ],
+       [
+        2009,
+        50000
+       ],
+       [
+        2010,
+        98500
+       ],
+       [
+        2017,
+        750000
+       ],
+       [
+        2018,
+        182100
+       ],
+       [
+        2019,
+        1161300
+       ],
+       [
+        2020,
+        868100
+       ],
+       [
+        2021,
+        816190
+       ],
+       [
+        2026,
+        1621841
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2026); Studio ICT 319 (2021); Digital design studio (2020); Food outlet added (2019)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2026-05-07",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "New building, $22 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2000",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-11-25",
+    "mark": "fact",
+    "sources": [
+     "heating"
+    ],
+    "asOf": "2026-11-25",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "ICT 131": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2010",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2010",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2020), teaching (2021), food (2021), food (2026)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2026",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "ICT 133": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2002",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2002",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "ICT 134": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2002, 2009",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2009",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "ICT 135": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2005, 2019",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2019",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "ICT 319": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2021",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2021",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "ICT 638": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2019",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2019",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "KNA": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 9,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2024",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2003,
+        1
+       ],
+       [
+        2005,
+        1
+       ],
+       [
+        2012,
+        1
+       ],
+       [
+        2017,
+        1
+       ],
+       [
+        2018,
+        1
+       ],
+       [
+        2019,
+        2
+       ],
+       [
+        2020,
+        1
+       ],
+       [
+        2024,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 5178600,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2024",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2003,
+        377600
+       ],
+       [
+        2005,
+        100000
+       ],
+       [
+        2012,
+        3000000
+       ],
+       [
+        2017,
+        275000
+       ],
+       [
+        2018,
+        226000
+       ],
+       [
+        2019,
+        647000
+       ],
+       [
+        2020,
+        418000
+       ],
+       [
+        2024,
+        135000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2024); Interior work (2019); Tutoring space (2019); Interior work (2018)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024-11-21",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Gymnasium addition, $3 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2012",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-11-10",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-11-10",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "KNA 180A": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2017",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2017",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "KNB": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 13,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2003,
+        1
+       ],
+       [
+        2005,
+        2
+       ],
+       [
+        2006,
+        1
+       ],
+       [
+        2007,
+        1
+       ],
+       [
+        2018,
+        2
+       ],
+       [
+        2019,
+        3
+       ],
+       [
+        2020,
+        2
+       ],
+       [
+        2023,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 8976500,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2003,
+        6412700
+       ],
+       [
+        2005,
+        1100000
+       ],
+       [
+        2006,
+        100000
+       ],
+       [
+        2007,
+        242800
+       ],
+       [
+        2018,
+        274000
+       ],
+       [
+        2019,
+        220000
+       ],
+       [
+        2020,
+        385000
+       ],
+       [
+        2023,
+        242000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Offices turned into a gym for research tests (2023); Interior work (2020); Interior work (2019); Graduate classroom KNB 150 renovated (2019)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2023-09-27",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Addition, $6.4 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2003",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-06-25",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-06-25",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "KNB 150": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2019",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2019",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MEB": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 9,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2021",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2009,
+        1
+       ],
+       [
+        2012,
+        1
+       ],
+       [
+        2017,
+        5
+       ],
+       [
+        2018,
+        1
+       ],
+       [
+        2021,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 12978381,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2021",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2009,
+        65000
+       ],
+       [
+        2012,
+        285000
+       ],
+       [
+        2017,
+        11393055
+       ],
+       [
+        2018,
+        1175326
+       ],
+       [
+        2021,
+        60000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Graduate labs and offices, Engineering expansion phase 3 (2018); Interior work, Engineering expansion (2017); Interior work (2017); Engineering expansion, phase 3 (2017)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018-03-14",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Engineering expansion, phase 3, $8.2 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2017",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-07-27",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-07-27",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "MEB 100": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2017",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2017",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MFH": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 1,
+    "unit": "permit",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2018",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2018,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 57000,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2018",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2018,
+        57000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Work on room MFH 3338 (2018)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018-05-14",
+    "note": "The year is when the permit was asked for."
+   }
+  ],
+  "MFH 3338": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2018",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MH": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 27,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2002,
+        1
+       ],
+       [
+        2003,
+        1
+       ],
+       [
+        2006,
+        1
+       ],
+       [
+        2009,
+        1
+       ],
+       [
+        2010,
+        2
+       ],
+       [
+        2013,
+        1
+       ],
+       [
+        2014,
+        3
+       ],
+       [
+        2015,
+        3
+       ],
+       [
+        2016,
+        2
+       ],
+       [
+        2017,
+        2
+       ],
+       [
+        2020,
+        1
+       ],
+       [
+        2021,
+        1
+       ],
+       [
+        2022,
+        1
+       ],
+       [
+        2024,
+        1
+       ],
+       [
+        2025,
+        2
+       ],
+       [
+        2026,
+        4
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 6179700,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2002,
+        4000
+       ],
+       [
+        2003,
+        60000
+       ],
+       [
+        2006,
+        62000
+       ],
+       [
+        2009,
+        454100
+       ],
+       [
+        2010,
+        1900000
+       ],
+       [
+        2013,
+        140000
+       ],
+       [
+        2014,
+        431000
+       ],
+       [
+        2015,
+        396200
+       ],
+       [
+        2016,
+        260000
+       ],
+       [
+        2017,
+        650000
+       ],
+       [
+        2020,
+        240000
+       ],
+       [
+        2021,
+        32400
+       ],
+       [
+        2022,
+        60000
+       ],
+       [
+        2024,
+        150000
+       ],
+       [
+        2025,
+        225000
+       ],
+       [
+        2026,
+        1115000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2026); Interior work (2025); Interior work (2024); Food outlet work (2022)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2026-03-10",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Lower and 2nd levels renovated, $1.8 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2010",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-11-26",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-11-26",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "MH 115": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2026",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2026",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2012), food (2017), food (2022)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2022",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MH 115A": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2006, 2024",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2017), food (2022)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2022",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MH 119": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2010, 2016",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2016",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "shop or service (2025)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2025",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MH 130": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2017",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2017",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MH 135": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2002, 2003, 2015",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2015",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2014)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2014",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MH 211": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2026",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2026",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MH 225": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2015, 2026",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2026",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MH 298A": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2010",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2010",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MH 298B": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2010",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2010",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2012)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2012",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MH 298C": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2010, 2015",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2015",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MH 298D": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2011, 2023",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2023",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2022), food (2023), food (2025)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2025",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MH 318": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2014",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2014",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MH 319": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2017",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2017",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MS": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 16,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2001,
+        1
+       ],
+       [
+        2004,
+        1
+       ],
+       [
+        2005,
+        1
+       ],
+       [
+        2006,
+        1
+       ],
+       [
+        2010,
+        3
+       ],
+       [
+        2017,
+        1
+       ],
+       [
+        2018,
+        1
+       ],
+       [
+        2019,
+        3
+       ],
+       [
+        2020,
+        1
+       ],
+       [
+        2021,
+        1
+       ],
+       [
+        2024,
+        1
+       ],
+       [
+        2025,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 8082340,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2001,
+        21640
+       ],
+       [
+        2004,
+        60000
+       ],
+       [
+        2005,
+        60000
+       ],
+       [
+        2006,
+        430000
+       ],
+       [
+        2010,
+        5328000
+       ],
+       [
+        2017,
+        141100
+       ],
+       [
+        2018,
+        90000
+       ],
+       [
+        2019,
+        693600
+       ],
+       [
+        2020,
+        30000
+       ],
+       [
+        2021,
+        390000
+       ],
+       [
+        2024,
+        750000
+       ],
+       [
+        2025,
+        88000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Classrooms MS 515, 521 and 569 renovated (2024); 1st floor renovated, phase 1 (2021); Media shop moved (2019); Interior work (2019)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024-02-02",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Work inside and out, $5 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2010",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-03-11",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-03-11",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "MS 515": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2024",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MS 521": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2024",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MS 569": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2024",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MSC": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 74,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 2 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        1999,
+        1
+       ],
+       [
+        2000,
+        1
+       ],
+       [
+        2001,
+        2
+       ],
+       [
+        2002,
+        6
+       ],
+       [
+        2003,
+        2
+       ],
+       [
+        2004,
+        5
+       ],
+       [
+        2005,
+        3
+       ],
+       [
+        2007,
+        1
+       ],
+       [
+        2008,
+        2
+       ],
+       [
+        2009,
+        2
+       ],
+       [
+        2010,
+        4
+       ],
+       [
+        2011,
+        7
+       ],
+       [
+        2012,
+        4
+       ],
+       [
+        2013,
+        8
+       ],
+       [
+        2014,
+        1
+       ],
+       [
+        2015,
+        4
+       ],
+       [
+        2016,
+        1
+       ],
+       [
+        2017,
+        3
+       ],
+       [
+        2018,
+        3
+       ],
+       [
+        2019,
+        2
+       ],
+       [
+        2020,
+        1
+       ],
+       [
+        2022,
+        1
+       ],
+       [
+        2023,
+        2
+       ],
+       [
+        2024,
+        4
+       ],
+       [
+        2025,
+        1
+       ],
+       [
+        2026,
+        3
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 15157021,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        1999,
+        200000
+       ],
+       [
+        2000,
+        18000
+       ],
+       [
+        2001,
+        438000
+       ],
+       [
+        2002,
+        652600
+       ],
+       [
+        2003,
+        44000
+       ],
+       [
+        2004,
+        160500
+       ],
+       [
+        2005,
+        1005000
+       ],
+       [
+        2007,
+        75000
+       ],
+       [
+        2008,
+        1000000
+       ],
+       [
+        2009,
+        186800
+       ],
+       [
+        2010,
+        502000
+       ],
+       [
+        2011,
+        1123100
+       ],
+       [
+        2012,
+        824630
+       ],
+       [
+        2013,
+        2170500
+       ],
+       [
+        2014,
+        75000
+       ],
+       [
+        2015,
+        420000
+       ],
+       [
+        2016,
+        60000
+       ],
+       [
+        2017,
+        504400
+       ],
+       [
+        2018,
+        2469000
+       ],
+       [
+        2019,
+        352700
+       ],
+       [
+        2020,
+        425000
+       ],
+       [
+        2022,
+        200000
+       ],
+       [
+        2023,
+        550000
+       ],
+       [
+        2024,
+        932654
+       ],
+       [
+        2025,
+        543137
+       ],
+       [
+        2026,
+        225000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Shop fitted out (2026); Interior work (2026); Interior work (2025); Interior work (2024)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2026-09-23",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Interior work, $1.7 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-07-23",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-07-23",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "MSC 150": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2010, 2024",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MSC 155": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2018, 2025",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2025",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MSC 180": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2026",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2026",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2024)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2024",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MSC 190": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2024",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "shop or service (2022)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2022",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MSC 191": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2015",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2015",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MSC 250B": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2012",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2012",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2024)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2024",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MSC 250C": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2012",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2012",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MSC 250D": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2003, 2011",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2011",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2013)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2013",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MSC 250G": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2011, 2018",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2017), food (2018), food (2022), food (2024)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2024",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MSC 250H": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2000, 2011",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2011",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2016), food (2016)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2016",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MSC 290A": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2015",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2015",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2025)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2025",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MSC 291": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2017",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2017",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MSC 293": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2024",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MSC 296": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2013",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2013",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MSC 297": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2011",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2011",
+    "note": "Years a permit for works here was asked for."
+   },
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2015)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2015",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "MSC 299": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2003, 2013",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2013",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MSC 350": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2013",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2013",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MSC 460": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2011",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2011",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "MT": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 13,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2001,
+        1
+       ],
+       [
+        2002,
+        1
+       ],
+       [
+        2005,
+        1
+       ],
+       [
+        2006,
+        1
+       ],
+       [
+        2009,
+        1
+       ],
+       [
+        2011,
+        1
+       ],
+       [
+        2012,
+        2
+       ],
+       [
+        2013,
+        1
+       ],
+       [
+        2017,
+        1
+       ],
+       [
+        2018,
+        1
+       ],
+       [
+        2019,
+        1
+       ],
+       [
+        2023,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 92098288,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2001,
+        500000
+       ],
+       [
+        2002,
+        521000
+       ],
+       [
+        2005,
+        90000
+       ],
+       [
+        2009,
+        110000
+       ],
+       [
+        2011,
+        300000
+       ],
+       [
+        2012,
+        4418100
+       ],
+       [
+        2013,
+        111004
+       ],
+       [
+        2017,
+        2173184
+       ],
+       [
+        2018,
+        83000000
+       ],
+       [
+        2023,
+        875000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2023); Interior taken out (2019); Tower addition and new outside walls (2018); Tower stripped back before rebuilding (2017)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2023-03-01",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Tower addition and new outside walls, $83 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-04-27",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-04-27",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "MTH": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 1,
+    "unit": "permit",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2020",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2020,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 62298182,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2020",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2020,
+        62298182
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "New four-storey academic building (2020)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2020-02-21",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "New four-storey academic building, $62.3 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2020",
+    "note": "The cost is the estimate on the permit."
+   }
+  ],
+  "OO": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 5,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2003,
+        1
+       ],
+       [
+        2004,
+        1
+       ],
+       [
+        2010,
+        1
+       ],
+       [
+        2023,
+        2
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 3066900,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2003,
+        80000
+       ],
+       [
+        2004,
+        2273000
+       ],
+       [
+        2010,
+        250000
+       ],
+       [
+        2023,
+        463900
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Washrooms OO 220W and 225W renovated (2023); Gender-neutral washroom, room OO 42W (2023); Viewing platform (2010); Interior work (2003)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2023-09-07",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2024-04-16",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2024-04-16",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "OO 220W": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2023",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2023",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "OO 225W": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2023",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2023",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "OO 42W": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2023",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2023",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "OVC": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 3,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2018,
+        1
+       ],
+       [
+        2022,
+        1
+       ],
+       [
+        2025,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 828480,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2018,
+        588480
+       ],
+       [
+        2022,
+        240000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Sound system moved (2022); Club space renovated (2018)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2022-09-23",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-03-02",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-03-02",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "PF": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 3,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2014",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2007,
+        1
+       ],
+       [
+        2008,
+        1
+       ],
+       [
+        2014,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 5128000,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2014",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2007,
+        4486000
+       ],
+       [
+        2008,
+        23000
+       ],
+       [
+        2014,
+        619000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Work on Nursing's space (2014); Interior work (2008); Interior work (2007)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2014-05-28",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Interior work, $4.5 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2007",
+    "note": "The cost is the estimate on the permit."
+   }
+  ],
+  "PP": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 8,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2001,
+        1
+       ],
+       [
+        2003,
+        1
+       ],
+       [
+        2007,
+        1
+       ],
+       [
+        2009,
+        1
+       ],
+       [
+        2013,
+        1
+       ],
+       [
+        2025,
+        3
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 5599211,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2001,
+        82000
+       ],
+       [
+        2003,
+        105640
+       ],
+       [
+        2007,
+        1887000
+       ],
+       [
+        2009,
+        1346000
+       ],
+       [
+        2013,
+        80000
+       ],
+       [
+        2025,
+        2098571
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2025); New structure (2013); Interior work (2009); Interior work (2007)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2025-11-06",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Interior work, $1.9 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2007",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-11-17",
+    "mark": "fact",
+    "sources": [
+     "heating"
+    ],
+    "asOf": "2026-11-17",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "RC": [
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-07-24",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-07-24",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "RT": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 2,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2024",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2023,
+        1
+       ],
+       [
+        2024,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 1336496,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2024",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2023,
+        196275
+       ],
+       [
+        2024,
+        1140221
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2024)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024-04-12",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Interior work, $1.1 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2024",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2024-11-13",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2024-11-13",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "SA": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 13,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2002,
+        1
+       ],
+       [
+        2007,
+        1
+       ],
+       [
+        2011,
+        2
+       ],
+       [
+        2016,
+        1
+       ],
+       [
+        2017,
+        2
+       ],
+       [
+        2019,
+        2
+       ],
+       [
+        2020,
+        2
+       ],
+       [
+        2025,
+        2
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 24334193,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2002,
+        35000
+       ],
+       [
+        2007,
+        251000
+       ],
+       [
+        2011,
+        7246708
+       ],
+       [
+        2016,
+        185000
+       ],
+       [
+        2017,
+        5784400
+       ],
+       [
+        2019,
+        771000
+       ],
+       [
+        2020,
+        665000
+       ],
+       [
+        2025,
+        9396085
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2025); Outside walls and windows (2025); Collaboration space and offices for Indigenous engagement (2020); Labs SA 211 and 216 renovated (2020)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2025-08-15",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Interior work, $6.8 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2011",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-10-13",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-10-13",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "SA 211": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2020",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "SA 216": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2020",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "SB": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 19,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2001,
+        1
+       ],
+       [
+        2003,
+        1
+       ],
+       [
+        2005,
+        2
+       ],
+       [
+        2008,
+        2
+       ],
+       [
+        2009,
+        2
+       ],
+       [
+        2010,
+        1
+       ],
+       [
+        2011,
+        1
+       ],
+       [
+        2012,
+        1
+       ],
+       [
+        2018,
+        2
+       ],
+       [
+        2019,
+        1
+       ],
+       [
+        2020,
+        1
+       ],
+       [
+        2022,
+        1
+       ],
+       [
+        2025,
+        2
+       ],
+       [
+        2026,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 8713588,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2001,
+        82862
+       ],
+       [
+        2003,
+        103840
+       ],
+       [
+        2005,
+        180000
+       ],
+       [
+        2008,
+        888000
+       ],
+       [
+        2009,
+        618000
+       ],
+       [
+        2010,
+        40000
+       ],
+       [
+        2011,
+        193000
+       ],
+       [
+        2012,
+        409000
+       ],
+       [
+        2018,
+        531000
+       ],
+       [
+        2019,
+        64500
+       ],
+       [
+        2020,
+        180393
+       ],
+       [
+        2022,
+        3238993
+       ],
+       [
+        2025,
+        2150000
+       ],
+       [
+        2026,
+        34000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2025); Science lab altered (2025); Work inside and out (2022); Interior work (2020)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2025-11-12",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Work inside and out, $3.2 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2022",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-10-19",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2026-10-19",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "SB 149": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2018",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "SH": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 11,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2018",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2002,
+        1
+       ],
+       [
+        2005,
+        1
+       ],
+       [
+        2007,
+        1
+       ],
+       [
+        2008,
+        1
+       ],
+       [
+        2011,
+        1
+       ],
+       [
+        2012,
+        1
+       ],
+       [
+        2015,
+        1
+       ],
+       [
+        2017,
+        2
+       ],
+       [
+        2018,
+        2
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 2996300,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2018",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2002,
+        347500
+       ],
+       [
+        2005,
+        5000
+       ],
+       [
+        2007,
+        218000
+       ],
+       [
+        2008,
+        30000
+       ],
+       [
+        2011,
+        120000
+       ],
+       [
+        2012,
+        262000
+       ],
+       [
+        2015,
+        285000
+       ],
+       [
+        2017,
+        1070000
+       ],
+       [
+        2018,
+        658800
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2018); Washrooms renovated (2018); Interior work (2017); Interior work (2012)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018-04-30",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Interior work, $1 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2017",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2018-07-27",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2018-07-27",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "SS": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 17,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 2 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2005,
+        1
+       ],
+       [
+        2011,
+        1
+       ],
+       [
+        2012,
+        4
+       ],
+       [
+        2013,
+        2
+       ],
+       [
+        2018,
+        2
+       ],
+       [
+        2019,
+        3
+       ],
+       [
+        2021,
+        1
+       ],
+       [
+        2022,
+        2
+       ],
+       [
+        2023,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 12311754,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2005,
+        10000
+       ],
+       [
+        2011,
+        700000
+       ],
+       [
+        2012,
+        1528040
+       ],
+       [
+        2013,
+        510000
+       ],
+       [
+        2018,
+        277800
+       ],
+       [
+        2019,
+        872000
+       ],
+       [
+        2021,
+        14039
+       ],
+       [
+        2022,
+        7802175
+       ],
+       [
+        2023,
+        597700
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2023); Outside cladding renovated (2022); 12th floor altered (2019); 6th floor altered (2019)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2023-07-12",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "Outside cladding renovated, $6.1 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2022",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2024-06-20",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2024-06-20",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "ST": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 3,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2019",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2008,
+        1
+       ],
+       [
+        2018,
+        1
+       ],
+       [
+        2019,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 1435800,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2019",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2008,
+        259800
+       ],
+       [
+        2018,
+        886000
+       ],
+       [
+        2019,
+        290000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Interior work (2019); Classrooms ST 126 and 128 upgraded (2018); Interior work (2008)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2019-06-11",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2021-02-25",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2021-02-25",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "ST 126": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2018",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "ST 128": [
+   {
+    "key": "room-works",
+    "label": "Building works in this room",
+    "value": "2018",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2018",
+    "note": "Years a permit for works here was asked for."
+   }
+  ],
+  "TFDL": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 9,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2020",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2008,
+        1
+       ],
+       [
+        2011,
+        2
+       ],
+       [
+        2013,
+        1
+       ],
+       [
+        2017,
+        2
+       ],
+       [
+        2019,
+        1
+       ],
+       [
+        2020,
+        2
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 97668000,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2020",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2008,
+        93520700
+       ],
+       [
+        2011,
+        1791600
+       ],
+       [
+        2017,
+        469000
+       ],
+       [
+        2019,
+        1021300
+       ],
+       [
+        2020,
+        865400
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "Learning commons and scholars' space renovated (2020); Interior work (2020); Interior work (2019); Interior work (2017)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2020-12-02",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "New library, $93.5 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2008",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2026-10-26",
+    "mark": "fact",
+    "sources": [
+     "heating"
+    ],
+    "asOf": "2026-10-26",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "TFDL 128": [
+   {
+    "key": "room-use",
+    "label": "Uses the City approved",
+    "value": "food (2021), food (2026)",
+    "mark": "fact",
+    "sources": [
+     "tenancy"
+    ],
+    "asOf": "2026",
+    "note": "What was asked for in that year, which may not be there now."
+   }
+  ],
+  "TI": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999",
+    "value": 1,
+    "unit": "permit",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2013",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2013,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999",
+    "value": 23868800,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2013",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2013,
+        23868800
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "latest-works",
+    "label": "Latest works",
+    "value": "New building (2013)",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2013-12-20",
+    "note": "The year is when the permit was asked for."
+   },
+   {
+    "key": "biggest-works",
+    "label": "Biggest works since 1999",
+    "value": "New building, $23.9 million",
+    "mark": "fact",
+    "sources": [
+     "building"
+    ],
+    "asOf": "2013",
+    "note": "The cost is the estimate on the permit."
+   },
+   {
+    "key": "last-trade-work",
+    "label": "Last wiring, plumbing, gas or heating job",
+    "value": "2025-05-01",
+    "mark": "fact",
+    "sources": [
+     "electrical"
+    ],
+    "asOf": "2025-05-01",
+    "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+   }
+  ],
+  "campus": [
+   {
+    "key": "permits",
+    "label": "Building permits since 1999, all of campus",
+    "value": 611,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out. 26 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        1999,
+        7
+       ],
+       [
+        2000,
+        22
+       ],
+       [
+        2001,
+        31
+       ],
+       [
+        2002,
+        17
+       ],
+       [
+        2003,
+        20
+       ],
+       [
+        2004,
+        19
+       ],
+       [
+        2005,
+        24
+       ],
+       [
+        2006,
+        13
+       ],
+       [
+        2007,
+        15
+       ],
+       [
+        2008,
+        16
+       ],
+       [
+        2009,
+        19
+       ],
+       [
+        2010,
+        32
+       ],
+       [
+        2011,
+        26
+       ],
+       [
+        2012,
+        31
+       ],
+       [
+        2013,
+        31
+       ],
+       [
+        2014,
+        16
+       ],
+       [
+        2015,
+        22
+       ],
+       [
+        2016,
+        10
+       ],
+       [
+        2017,
+        29
+       ],
+       [
+        2018,
+        41
+       ],
+       [
+        2019,
+        37
+       ],
+       [
+        2020,
+        26
+       ],
+       [
+        2021,
+        11
+       ],
+       [
+        2022,
+        15
+       ],
+       [
+        2023,
+        22
+       ],
+       [
+        2024,
+        18
+       ],
+       [
+        2025,
+        25
+       ],
+       [
+        2026,
+        16
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-cost",
+    "label": "Cost of the works since 1999, all of campus",
+    "value": 1088200502,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+    "series": [
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        1999,
+        950000
+       ],
+       [
+        2000,
+        35828348
+       ],
+       [
+        2001,
+        16894119
+       ],
+       [
+        2002,
+        2050100
+       ],
+       [
+        2003,
+        7807130
+       ],
+       [
+        2004,
+        6716919
+       ],
+       [
+        2005,
+        5125100
+       ],
+       [
+        2006,
+        17915842
+       ],
+       [
+        2007,
+        29302050
+       ],
+       [
+        2008,
+        200197116
+       ],
+       [
+        2009,
+        49889505
+       ],
+       [
+        2010,
+        45986438
+       ],
+       [
+        2011,
+        23112172
+       ],
+       [
+        2012,
+        22073669
+       ],
+       [
+        2013,
+        135373951
+       ],
+       [
+        2014,
+        68758049
+       ],
+       [
+        2015,
+        6450851
+       ],
+       [
+        2016,
+        1192951
+       ],
+       [
+        2017,
+        38235317
+       ],
+       [
+        2018,
+        97730215
+       ],
+       [
+        2019,
+        114727382
+       ],
+       [
+        2020,
+        69899947
+       ],
+       [
+        2021,
+        2710310
+       ],
+       [
+        2022,
+        15982621
+       ],
+       [
+        2023,
+        8908014
+       ],
+       [
+        2024,
+        22416023
+       ],
+       [
+        2025,
+        35539182
+       ],
+       [
+        2026,
+        6427181
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-events",
+    "label": "Permits for tents and one-day events",
+    "value": 42,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2005,
+        1
+       ],
+       [
+        2006,
+        3
+       ],
+       [
+        2007,
+        2
+       ],
+       [
+        2008,
+        2
+       ],
+       [
+        2009,
+        1
+       ],
+       [
+        2012,
+        4
+       ],
+       [
+        2013,
+        3
+       ],
+       [
+        2014,
+        2
+       ],
+       [
+        2015,
+        3
+       ],
+       [
+        2016,
+        4
+       ],
+       [
+        2017,
+        4
+       ],
+       [
+        2018,
+        3
+       ],
+       [
+        2019,
+        2
+       ],
+       [
+        2022,
+        2
+       ],
+       [
+        2023,
+        2
+       ],
+       [
+        2024,
+        1
+       ],
+       [
+        2025,
+        2
+       ],
+       [
+        2026,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-the-whole-campus",
+    "label": "Building permits that name no building",
+    "value": 70,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "Estimated at $39.3 million in all. The City's list starts in 1999. A year with no permit is left out. 2 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        1999,
+        5
+       ],
+       [
+        2000,
+        17
+       ],
+       [
+        2001,
+        22
+       ],
+       [
+        2002,
+        3
+       ],
+       [
+        2003,
+        9
+       ],
+       [
+        2004,
+        3
+       ],
+       [
+        2005,
+        1
+       ],
+       [
+        2006,
+        1
+       ],
+       [
+        2007,
+        3
+       ],
+       [
+        2012,
+        1
+       ],
+       [
+        2018,
+        2
+       ],
+       [
+        2021,
+        1
+       ],
+       [
+        2022,
+        1
+       ],
+       [
+        2025,
+        1
+       ]
+      ]
+     },
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        1999,
+        510000
+       ],
+       [
+        2000,
+        13494731
+       ],
+       [
+        2001,
+        2262217
+       ],
+       [
+        2002,
+        160000
+       ],
+       [
+        2003,
+        350520
+       ],
+       [
+        2004,
+        97500
+       ],
+       [
+        2005,
+        350000
+       ],
+       [
+        2006,
+        6298
+       ],
+       [
+        2007,
+        20745000
+       ],
+       [
+        2012,
+        110000
+       ],
+       [
+        2018,
+        744500
+       ],
+       [
+        2021,
+        77000
+       ],
+       [
+        2022,
+        364680
+       ],
+       [
+        2025,
+        30000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-education",
+    "label": "Building permits for Education, block not given",
+    "value": 15,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "Estimated at $7.9 million in all. The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2004,
+        1
+       ],
+       [
+        2005,
+        2
+       ],
+       [
+        2006,
+        1
+       ],
+       [
+        2010,
+        1
+       ],
+       [
+        2011,
+        1
+       ],
+       [
+        2013,
+        2
+       ],
+       [
+        2014,
+        1
+       ],
+       [
+        2015,
+        1
+       ],
+       [
+        2018,
+        1
+       ],
+       [
+        2020,
+        1
+       ],
+       [
+        2022,
+        1
+       ],
+       [
+        2023,
+        1
+       ],
+       [
+        2025,
+        1
+       ]
+      ]
+     },
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2004,
+        47850
+       ],
+       [
+        2005,
+        89400
+       ],
+       [
+        2006,
+        150000
+       ],
+       [
+        2010,
+        175500
+       ],
+       [
+        2011,
+        1049000
+       ],
+       [
+        2013,
+        4216602
+       ],
+       [
+        2014,
+        979879
+       ],
+       [
+        2015,
+        101128
+       ],
+       [
+        2018,
+        7954
+       ],
+       [
+        2020,
+        475000
+       ],
+       [
+        2022,
+        490390
+       ],
+       [
+        2023,
+        75000
+       ],
+       [
+        2025,
+        12050
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-craigie-hall",
+    "label": "Building permits for Craigie Hall, block not given",
+    "value": 13,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2021",
+    "method": "by-address",
+    "note": "Estimated at $5.3 million in all. The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2003,
+        2
+       ],
+       [
+        2004,
+        2
+       ],
+       [
+        2006,
+        1
+       ],
+       [
+        2007,
+        1
+       ],
+       [
+        2009,
+        1
+       ],
+       [
+        2010,
+        1
+       ],
+       [
+        2012,
+        2
+       ],
+       [
+        2017,
+        1
+       ],
+       [
+        2019,
+        1
+       ],
+       [
+        2021,
+        1
+       ]
+      ]
+     },
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2003,
+        204330
+       ],
+       [
+        2004,
+        1500000
+       ],
+       [
+        2006,
+        289100
+       ],
+       [
+        2007,
+        332000
+       ],
+       [
+        2009,
+        425600
+       ],
+       [
+        2010,
+        1299300
+       ],
+       [
+        2012,
+        596000
+       ],
+       [
+        2017,
+        518586
+       ],
+       [
+        2019,
+        78992
+       ],
+       [
+        2021,
+        53925
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-engineering",
+    "label": "Building permits for Engineering, block not given",
+    "value": 10,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "Estimated at $24.5 million in all. The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2001,
+        1
+       ],
+       [
+        2003,
+        1
+       ],
+       [
+        2010,
+        4
+       ],
+       [
+        2013,
+        2
+       ],
+       [
+        2023,
+        2
+       ]
+      ]
+     },
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2001,
+        28900
+       ],
+       [
+        2003,
+        68500
+       ],
+       [
+        2010,
+        16767400
+       ],
+       [
+        2013,
+        6882029
+       ],
+       [
+        2023,
+        738495
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-professional-faculties-and-murray-fraser-hall",
+    "label": "Building permits for Professional Faculties and Murray Fraser Hall, block not given",
+    "value": 10,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2023",
+    "method": "by-address",
+    "note": "Estimated at $12 million in all. The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2005,
+        1
+       ],
+       [
+        2007,
+        1
+       ],
+       [
+        2008,
+        1
+       ],
+       [
+        2011,
+        1
+       ],
+       [
+        2012,
+        1
+       ],
+       [
+        2013,
+        1
+       ],
+       [
+        2018,
+        2
+       ],
+       [
+        2019,
+        1
+       ],
+       [
+        2023,
+        1
+       ]
+      ]
+     },
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2005,
+        15000
+       ],
+       [
+        2007,
+        399025
+       ],
+       [
+        2008,
+        850000
+       ],
+       [
+        2011,
+        138000
+       ],
+       [
+        2012,
+        314727
+       ],
+       [
+        2013,
+        175000
+       ],
+       [
+        2018,
+        122000
+       ],
+       [
+        2019,
+        9800000
+       ],
+       [
+        2023,
+        155000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-mathison-hall-and-scurfield-hall",
+    "label": "Building permits for Mathison Hall and Scurfield Hall, block not given",
+    "value": 4,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2026",
+    "method": "by-address",
+    "note": "Estimated at $1.4 million in all. The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2020,
+        1
+       ],
+       [
+        2022,
+        1
+       ],
+       [
+        2024,
+        1
+       ],
+       [
+        2026,
+        1
+       ]
+      ]
+     },
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2020,
+        139300
+       ],
+       [
+        2022,
+        510000
+       ],
+       [
+        2024,
+        550000
+       ],
+       [
+        2026,
+        208000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-mackimmie-library-block-torn-down",
+    "label": "Building permits for MacKimmie Library Block (torn down), block not given",
+    "value": 2,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2015",
+    "method": "by-address",
+    "note": "Estimated at $745,900 in all. The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2007,
+        1
+       ],
+       [
+        2015,
+        1
+       ]
+      ]
+     },
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2007,
+        480000
+       ],
+       [
+        2015,
+        265900
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-craigie-hall-or-reeve-theatre",
+    "label": "Building permits for Craigie Hall or Reeve Theatre, block not given",
+    "value": 2,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2018",
+    "method": "by-address",
+    "note": "Estimated at $706,800 in all. The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2017,
+        1
+       ],
+       [
+        2018,
+        1
+       ]
+      ]
+     },
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2017,
+        356800
+       ],
+       [
+        2018,
+        350000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-ccit-and-the-solar-house",
+    "label": "Building permits for CCIT and the solar house, block not given",
+    "value": 2,
+    "unit": "permits",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "Estimated at $307,500 in all. The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2025,
+        2
+       ]
+      ]
+     },
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2025,
+        307500
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-macewan-hall-and-student-centre",
+    "label": "Building permits for MacEwan Hall and Student Centre, block not given",
+    "value": 1,
+    "unit": "permit",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2019",
+    "method": "by-address",
+    "note": "Estimated at $363,000 in all. The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2019,
+        1
+       ]
+      ]
+     },
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2019,
+        363000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-kinesiology",
+    "label": "Building permits for Kinesiology, block not given",
+    "value": 1,
+    "unit": "permit",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2020",
+    "method": "by-address",
+    "note": "Estimated at $208,000 in all. The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2020,
+        1
+       ]
+      ]
+     },
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2020,
+        208000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "permits-taylor-family-kinesiology-building",
+    "label": "Building permits for Taylor Family Kinesiology Building",
+    "value": 1,
+    "unit": "permit",
+    "mark": "signal",
+    "sources": [
+     "building"
+    ],
+    "asOf": "1999 to 2025",
+    "method": "by-address",
+    "note": "Estimated at $17.6 million in all. The City's list starts in 1999. A year with no permit is left out.",
+    "series": [
+     {
+      "label": "Permits a year",
+      "points": [
+       [
+        2025,
+        1
+       ]
+      ]
+     },
+     {
+      "label": "Estimated cost a year",
+      "unit": "$",
+      "points": [
+       [
+        2025,
+        17589000
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "spots": [
+  {
+   "id": "AU",
+   "kind": "residence",
+   "name": "Aurora Hall",
+   "at": [
+    51.074965,
+    -114.134137
+   ],
+   "findings": [
+    {
+     "key": "permits",
+     "label": "Building permits since 1999",
+     "value": 1,
+     "unit": "permit",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2014",
+     "method": "by-address",
+     "note": "The City's list starts in 1999. A year with no permit is left out.",
+     "series": [
+      {
+       "label": "Permits a year",
+       "points": [
+        [
+         2014,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "permits-cost",
+     "label": "Cost of the works since 1999",
+     "value": 22589931,
+     "unit": "$",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2014",
+     "method": "by-address",
+     "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+     "series": [
+      {
+       "label": "Estimated cost a year",
+       "unit": "$",
+       "points": [
+        [
+         2014,
+         22589931
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "latest-works",
+     "label": "Latest works",
+     "value": "New student residence (2014)",
+     "mark": "fact",
+     "sources": [
+      "building"
+     ],
+     "asOf": "2014-01-07",
+     "note": "The year is when the permit was asked for."
+    },
+    {
+     "key": "biggest-works",
+     "label": "Biggest works since 1999",
+     "value": "New student residence, $22.6 million",
+     "mark": "fact",
+     "sources": [
+      "building"
+     ],
+     "asOf": "2014",
+     "note": "The cost is the estimate on the permit."
+    },
+    {
+     "key": "last-trade-work",
+     "label": "Last wiring, plumbing, gas or heating job",
+     "value": "2023-05-11",
+     "mark": "fact",
+     "sources": [
+      "electrical"
+     ],
+     "asOf": "2023-05-11",
+     "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+    }
+   ]
+  },
+  {
+   "id": "CD",
+   "kind": "residence",
+   "name": "Cascade Hall",
+   "at": [
+    51.0760013,
+    -114.1374598
+   ],
+   "findings": [
+    {
+     "key": "permits",
+     "label": "Building permits since 1999",
+     "value": 2,
+     "unit": "permits",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2026",
+     "method": "by-address",
+     "note": "The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+     "series": [
+      {
+       "label": "Permits a year",
+       "points": [
+        [
+         2000,
+         1
+        ],
+        [
+         2026,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "permits-cost",
+     "label": "Cost of the works since 1999",
+     "value": 40000,
+     "unit": "$",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2026",
+     "method": "by-address",
+     "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+     "series": [
+      {
+       "label": "Estimated cost a year",
+       "unit": "$",
+       "points": [
+        [
+         2026,
+         40000
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "last-trade-work",
+     "label": "Last wiring, plumbing, gas or heating job",
+     "value": "2026-10-19",
+     "mark": "fact",
+     "sources": [
+      "electrical"
+     ],
+     "asOf": "2026-10-19",
+     "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+    }
+   ]
+  },
+  {
+   "id": "CR",
+   "kind": "residence",
+   "name": "Crowsnest Hall",
+   "at": [
+    51.0791616,
+    -114.1350187
+   ],
+   "findings": [
+    {
+     "key": "permits",
+     "label": "Building permits since 1999",
+     "value": 4,
+     "unit": "permits",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2018",
+     "method": "by-address",
+     "note": "The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+     "series": [
+      {
+       "label": "Permits a year",
+       "points": [
+        [
+         2014,
+         1
+        ],
+        [
+         2015,
+         1
+        ],
+        [
+         2018,
+         2
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "permits-cost",
+     "label": "Cost of the works since 1999",
+     "value": 36798913,
+     "unit": "$",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2018",
+     "method": "by-address",
+     "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+     "series": [
+      {
+       "label": "Estimated cost a year",
+       "unit": "$",
+       "points": [
+        [
+         2014,
+         36239913
+        ],
+        [
+         2015,
+         269000
+        ],
+        [
+         2018,
+         290000
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "latest-works",
+     "label": "Latest works",
+     "value": "Interior work (2018); Interior work (2015); New student residence (2014)",
+     "mark": "fact",
+     "sources": [
+      "building"
+     ],
+     "asOf": "2018-04-17",
+     "note": "The year is when the permit was asked for."
+    },
+    {
+     "key": "biggest-works",
+     "label": "Biggest works since 1999",
+     "value": "New student residence, $36.2 million",
+     "mark": "fact",
+     "sources": [
+      "building"
+     ],
+     "asOf": "2014",
+     "note": "The cost is the estimate on the permit."
+    },
+    {
+     "key": "last-trade-work",
+     "label": "Last wiring, plumbing, gas or heating job",
+     "value": "2023-08-09",
+     "mark": "fact",
+     "sources": [
+      "electrical"
+     ],
+     "asOf": "2023-08-09",
+     "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+    }
+   ]
+  },
+  {
+   "id": "GL",
+   "kind": "residence",
+   "name": "Glacier Hall",
+   "at": [
+    51.0756511,
+    -114.1360002
+   ],
+   "findings": [
+    {
+     "key": "permits",
+     "label": "Building permits since 1999",
+     "value": 2,
+     "unit": "permits",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2015",
+     "method": "by-address",
+     "note": "The City's list starts in 1999. A year with no permit is left out.",
+     "series": [
+      {
+       "label": "Permits a year",
+       "points": [
+        [
+         2000,
+         1
+        ],
+        [
+         2015,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "permits-cost",
+     "label": "Cost of the works since 1999",
+     "value": 124747,
+     "unit": "$",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2015",
+     "method": "by-address",
+     "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+     "series": [
+      {
+       "label": "Estimated cost a year",
+       "unit": "$",
+       "points": [
+        [
+         2000,
+         117522
+        ],
+        [
+         2015,
+         7225
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "latest-works",
+     "label": "Latest works",
+     "value": "Interior work (2000)",
+     "mark": "fact",
+     "sources": [
+      "building"
+     ],
+     "asOf": "2000-04-20",
+     "note": "The year is when the permit was asked for."
+    }
+   ]
+  },
+  {
+   "id": "IH",
+   "kind": "residence",
+   "name": "International House",
+   "at": [
+    51.0761453,
+    -114.1328926
+   ],
+   "findings": [
+    {
+     "key": "permits",
+     "label": "Building permits since 1999",
+     "value": 3,
+     "unit": "permits",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2020",
+     "method": "by-address",
+     "note": "The City's list starts in 1999. A year with no permit is left out.",
+     "series": [
+      {
+       "label": "Permits a year",
+       "points": [
+        [
+         2009,
+         2
+        ],
+        [
+         2020,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "permits-cost",
+     "label": "Cost of the works since 1999",
+     "value": 660000,
+     "unit": "$",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2020",
+     "method": "by-address",
+     "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+     "series": [
+      {
+       "label": "Estimated cost a year",
+       "unit": "$",
+       "points": [
+        [
+         2009,
+         400000
+        ],
+        [
+         2020,
+         260000
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "latest-works",
+     "label": "Latest works",
+     "value": "Interior work (2020); Interior work (2009)",
+     "mark": "fact",
+     "sources": [
+      "building"
+     ],
+     "asOf": "2020-06-05",
+     "note": "The year is when the permit was asked for."
+    },
+    {
+     "key": "last-trade-work",
+     "label": "Last wiring, plumbing, gas or heating job",
+     "value": "2025-12-02",
+     "mark": "fact",
+     "sources": [
+      "electrical"
+     ],
+     "asOf": "2025-12-02",
+     "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+    }
+   ]
+  },
+  {
+   "id": "KA",
+   "kind": "residence",
+   "name": "Kananaskis Hall",
+   "at": [
+    51.0753493,
+    -114.1347964
+   ],
+   "findings": [
+    {
+     "key": "permits",
+     "label": "Building permits since 1999",
+     "value": 7,
+     "unit": "permits",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2024",
+     "method": "by-address",
+     "note": "The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+     "series": [
+      {
+       "label": "Permits a year",
+       "points": [
+        [
+         2005,
+         1
+        ],
+        [
+         2010,
+         2
+        ],
+        [
+         2018,
+         1
+        ],
+        [
+         2023,
+         2
+        ],
+        [
+         2024,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "permits-cost",
+     "label": "Cost of the works since 1999",
+     "value": 11915700,
+     "unit": "$",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2024",
+     "method": "by-address",
+     "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+     "series": [
+      {
+       "label": "Estimated cost a year",
+       "unit": "$",
+       "points": [
+        [
+         2005,
+         1200000
+        ],
+        [
+         2010,
+         2125000
+        ],
+        [
+         2018,
+         1300000
+        ],
+        [
+         2023,
+         342500
+        ],
+        [
+         2024,
+         6948200
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "latest-works",
+     "label": "Latest works",
+     "value": "Washrooms renovated (2024); Student lounge renovated (2023); Plumbing renovated (2018); Outside window wall replaced (2010)",
+     "mark": "fact",
+     "sources": [
+      "building"
+     ],
+     "asOf": "2024-04-30",
+     "note": "The year is when the permit was asked for."
+    },
+    {
+     "key": "biggest-works",
+     "label": "Biggest works since 1999",
+     "value": "Washrooms renovated, $6.9 million",
+     "mark": "fact",
+     "sources": [
+      "building"
+     ],
+     "asOf": "2024",
+     "note": "The cost is the estimate on the permit."
+    },
+    {
+     "key": "last-trade-work",
+     "label": "Last wiring, plumbing, gas or heating job",
+     "value": "2026-07-29",
+     "mark": "fact",
+     "sources": [
+      "electrical"
+     ],
+     "asOf": "2026-07-29",
+     "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+    }
+   ]
+  },
+  {
+   "id": "OL",
+   "kind": "residence",
+   "name": "Olympus Hall",
+   "at": [
+    51.0750249,
+    -114.1357476
+   ],
+   "findings": [
+    {
+     "key": "permits",
+     "label": "Building permits since 1999",
+     "value": 1,
+     "unit": "permit",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2015",
+     "method": "by-address",
+     "note": "The City's list starts in 1999. A year with no permit is left out.",
+     "series": [
+      {
+       "label": "Permits a year",
+       "points": [
+        [
+         2015,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "permits-cost",
+     "label": "Cost of the works since 1999",
+     "value": 7225,
+     "unit": "$",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2015",
+     "method": "by-address",
+     "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+     "series": [
+      {
+       "label": "Estimated cost a year",
+       "unit": "$",
+       "points": [
+        [
+         2015,
+         7225
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RU",
+   "kind": "residence",
+   "name": "Rundle Hall",
+   "at": [
+    51.0750276,
+    -114.1327786
+   ],
+   "findings": [
+    {
+     "key": "permits",
+     "label": "Building permits since 1999",
+     "value": 9,
+     "unit": "permits",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2024",
+     "method": "by-address",
+     "note": "The City's list starts in 1999. A year with no permit is left out. 1 of them never led to works, as far as the City says.",
+     "series": [
+      {
+       "label": "Permits a year",
+       "points": [
+        [
+         2004,
+         1
+        ],
+        [
+         2009,
+         1
+        ],
+        [
+         2010,
+         1
+        ],
+        [
+         2017,
+         1
+        ],
+        [
+         2019,
+         1
+        ],
+        [
+         2023,
+         2
+        ],
+        [
+         2024,
+         2
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "permits-cost",
+     "label": "Cost of the works since 1999",
+     "value": 17328320,
+     "unit": "$",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2024",
+     "method": "by-address",
+     "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+     "series": [
+      {
+       "label": "Estimated cost a year",
+       "unit": "$",
+       "points": [
+        [
+         2004,
+         1155300
+        ],
+        [
+         2009,
+         1598005
+        ],
+        [
+         2010,
+         499938
+        ],
+        [
+         2017,
+         4707877
+        ],
+        [
+         2019,
+         1300000
+        ],
+        [
+         2023,
+         273700
+        ],
+        [
+         2024,
+         7793500
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "latest-works",
+     "label": "Latest works",
+     "value": "Interior work (2024); Washrooms altered (2024); Lounge renovated (2023); Repairs (2019)",
+     "mark": "fact",
+     "sources": [
+      "building"
+     ],
+     "asOf": "2024-04-05",
+     "note": "The year is when the permit was asked for."
+    },
+    {
+     "key": "biggest-works",
+     "label": "Biggest works since 1999",
+     "value": "Interior work, $7.4 million",
+     "mark": "fact",
+     "sources": [
+      "building"
+     ],
+     "asOf": "2024",
+     "note": "The cost is the estimate on the permit."
+    },
+    {
+     "key": "last-trade-work",
+     "label": "Last wiring, plumbing, gas or heating job",
+     "value": "2025-09-02",
+     "mark": "fact",
+     "sources": [
+      "heating"
+     ],
+     "asOf": "2025-09-02",
+     "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+    }
+   ]
+  },
+  {
+   "id": "YA",
+   "kind": "residence",
+   "name": "Yamnuska Hall",
+   "at": [
+    51.0750893,
+    -114.1372153
+   ],
+   "findings": [
+    {
+     "key": "permits",
+     "label": "Building permits since 1999",
+     "value": 8,
+     "unit": "permits",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2024",
+     "method": "by-address",
+     "note": "The City's list starts in 1999. A year with no permit is left out.",
+     "series": [
+      {
+       "label": "Permits a year",
+       "points": [
+        [
+         2009,
+         1
+        ],
+        [
+         2012,
+         2
+        ],
+        [
+         2013,
+         2
+        ],
+        [
+         2015,
+         1
+        ],
+        [
+         2016,
+         1
+        ],
+        [
+         2024,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "permits-cost",
+     "label": "Cost of the works since 1999",
+     "value": 41770892,
+     "unit": "$",
+     "mark": "signal",
+     "sources": [
+      "building"
+     ],
+     "asOf": "1999 to 2024",
+     "method": "by-address",
+     "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
+     "series": [
+      {
+       "label": "Estimated cost a year",
+       "unit": "$",
+       "points": [
+        [
+         2009,
+         40000000
+        ],
+        [
+         2012,
+         411800
+        ],
+        [
+         2013,
+         300000
+        ],
+        [
+         2015,
+         306000
+        ],
+        [
+         2016,
+         350000
+        ],
+        [
+         2024,
+         403092
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "latest-works",
+     "label": "Latest works",
+     "value": "Coffee shop renovated (2024); Food outlet added (2016); Interior work (2015); Interior work (2013)",
+     "mark": "fact",
+     "sources": [
+      "building"
+     ],
+     "asOf": "2024-03-06",
+     "note": "The year is when the permit was asked for."
+    },
+    {
+     "key": "biggest-works",
+     "label": "Biggest works since 1999",
+     "value": "New student residence, 219 units, $40 million",
+     "mark": "fact",
+     "sources": [
+      "building"
+     ],
+     "asOf": "2009",
+     "note": "The cost is the estimate on the permit."
+    },
+    {
+     "key": "last-trade-work",
+     "label": "Last wiring, plumbing, gas or heating job",
+     "value": "2026-10-01",
+     "mark": "fact",
+     "sources": [
+      "electrical"
+     ],
+     "asOf": "2026-10-01",
+     "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1241 @@
+{
+ "about": "Hand-made joins and wording for scripts/fetch_city_permits.py and scripts/build_works.py. addresses: City address to building codes; one with several codes, or none, goes to the campus under its group. alone: the only building there until that day. permits: a permit whose text names another place than its address, or one block of a shared address; the text wins. rooms: rooms a permit's text names. words: what a permit was for, in our own short words.",
+ "check": "Of 36 addresses the university gives for one building and the City gives a building or door point for, 34 points fall in that building's outline or within 12 m of it (2026-12-21). The other two are 410 University Court, whose point is on Craigie Hall, and 750 Campus Drive, whose point is outside every outline.",
+ "addresses": {
+  "107 COLLEGIATE PL NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "111 COLLEGIATE PL NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "111 UNIVERSITY GA NW": {
+   "codes": [
+    "RU"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "121 COLLEGIATE PL NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "121 UNIVERSITY CO NW": {
+   "codes": [
+    "KNA"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "124 UNIVERSITY GA NW": {
+   "codes": [
+    "DC"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "125 CAMPUS PL NW": {
+   "codes": [],
+   "group": "The whole campus",
+   "why": "no building of ours has this address"
+  },
+  "125 UNIVERSITY CO NW": {
+   "codes": [
+    "KNB"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "131 CAMPUS PL NW": {
+   "codes": [
+    "EDC",
+    "EDT"
+   ],
+   "group": "Education",
+   "why": "the door is in the Classroom Block, but permits filed there also name upper floors only the Tower has"
+  },
+  "131 COLLEGIATE PL NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "134 COLLEGIATE CO NW": {
+   "codes": [
+    "GR"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "145 CAMPUS PL NW": {
+   "codes": [
+    "EDC",
+    "EDT"
+   ],
+   "group": "Education",
+   "why": "the door is in the Classroom Block, but permits filed there also name upper floors only the Tower has"
+  },
+  "147 CAMPUS PL NW": {
+   "codes": [
+    "EDC",
+    "EDT"
+   ],
+   "group": "Education",
+   "why": "the door is in the Classroom Block, but permits filed there also name upper floors only the Tower has"
+  },
+  "155 UNIVERSITY GA NW": {
+   "codes": [
+    "DC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "169 UNIVERSITY GA NW": {
+   "codes": [
+    "IH"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "180 UNIVERSITY CO NW": {
+   "codes": [
+    "KNA"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "1833 CROWCHILD TR NW": {
+   "codes": [
+    "OVC"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "188 UNIVERSITY CO NW": {
+   "codes": [
+    "OO"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "188 UNIVERSITY GA NW": {
+   "codes": [
+    "OO"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "204 COLLEGIATE PL NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "206 UNIVERSITY CO NW": {
+   "codes": [
+    "RC"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "208 COLLEGIATE PL NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "210 UNIVERSITY CO NW": {
+   "codes": [
+    "RT"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "215 HASKAYNE PL NW": {
+   "codes": [
+    "MTH",
+    "SH"
+   ],
+   "group": "Mathison Hall and Scurfield Hall",
+   "why": "several blocks share this address",
+   "alone": {
+    "code": "SH",
+    "before": "2020-02-01",
+    "why": "Mathison Hall's own permit was applied for in February 2020; until then only Scurfield Hall stood here"
+   }
+  },
+  "220 UNIVERSITY CO NW": {
+   "codes": [
+    "RT"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "230 UNIVERSITY CO NW": {
+   "codes": [
+    "CHC",
+    "CHD",
+    "CHE",
+    "CHF",
+    "CHG"
+   ],
+   "group": "Craigie Hall",
+   "why": "several blocks share this address"
+  },
+  "250 COLLEGIATE BV NW": {
+   "codes": [
+    "CR"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "2500 UNIVERSITY DR NW": {
+   "codes": [],
+   "group": "The whole campus",
+   "why": "the campus address, no building given"
+  },
+  "2750 UNIVERSITY WY NW": {
+   "codes": [
+    "EDC",
+    "EDT"
+   ],
+   "group": "Education",
+   "why": "several blocks share this address"
+  },
+  "2800 UNIVERSITY WY NW": {
+   "codes": [
+    "MFH",
+    "PF"
+   ],
+   "group": "Professional Faculties and Murray Fraser Hall",
+   "why": "several blocks share this address"
+  },
+  "2874 UNIVERSITY WY NW": {
+   "codes": [],
+   "group": "The whole campus",
+   "why": "no building of ours has this address"
+  },
+  "2878 UNIVERSITY WY NW": {
+   "codes": [
+    "PF"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "288 COLLEGIATE BV NW": {
+   "codes": [
+    "OO"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "2880 UNIVERSITY WY NW": {
+   "codes": [],
+   "group": "The whole campus",
+   "why": "no building of ours has this address"
+  },
+  "2930 UNIVERSITY WY NW": {
+   "codes": [
+    "CHC",
+    "CHD",
+    "CHE",
+    "CHF",
+    "CHG",
+    "RT"
+   ],
+   "group": "Craigie Hall or Reeve Theatre",
+   "why": "the City gives this address one door in Craigie Hall C and one in Reeve Theatre"
+  },
+  "2940 UNIVERSITY WY NW": {
+   "codes": [
+    "CHC",
+    "CHD",
+    "CHE",
+    "CHF",
+    "CHG"
+   ],
+   "group": "Craigie Hall",
+   "why": "several blocks share this address"
+  },
+  "2970 UNIVERSITY WY NW": {
+   "codes": [
+    "RT"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "2975 UNIVERSITY WY NW": {
+   "codes": [
+    "AB"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "2980 UNIVERSITY WY NW": {
+   "codes": [
+    "RT"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "303 COLLEGIATE PL NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "309 COLLEGIATE PL NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "3272 24 AV NW": {
+   "codes": [
+    "AU"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "328 UNIVERSITY CO NW": {
+   "codes": [
+    "MSC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "330 COLLEGIATE BV NW": {
+   "codes": [
+    "KNB"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "332 UNIVERSITY CO NW": {
+   "codes": [
+    "MSC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "3330 24 AV NW": {
+   "codes": [
+    "KA"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "334 UNIVERSITY CO NW": {
+   "codes": [
+    "MSC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "3348 24 AV NW": {
+   "codes": [
+    "YA"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "335 COLLEGIATE BV NW": {
+   "codes": [],
+   "group": "The whole campus",
+   "why": "filed as the university's, no building of ours has this address"
+  },
+  "3362 24 AV NW": {
+   "codes": [
+    "GL"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "3374 24 AV NW": {
+   "codes": [
+    "OL"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "3456 24 AV NW": {
+   "codes": [
+    "CD"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "3500 24 AV NW": {
+   "codes": [
+    "YA"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "351 UNIVERSITY CO NW": {
+   "codes": [
+    "MH"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "353 UNIVERSITY CO NW": {
+   "codes": [
+    "HNSC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "355 UNIVERSITY CO NW": {
+   "codes": [
+    "MH"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "3550 24 AV NW": {
+   "codes": [
+    "HP"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "362 COLLEGIATE BV NW": {
+   "codes": [
+    "KNB"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "375 COLLEGIATE BV NW": {
+   "codes": [],
+   "group": "Taylor Family Kinesiology Building",
+   "why": "the new building, not standing yet and without a code in the app"
+  },
+  "376 COLLEGIATE BV NW": {
+   "codes": [
+    "KNB"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "3820 24 AV NW": {
+   "codes": [
+    "CDC"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "3830 24 AV NW": {
+   "codes": [
+    "PP"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "3838 24 AV NW": {
+   "codes": [
+    "PP"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "3850 24 AV NW": {
+   "codes": [
+    "PP"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "3868 24 AV NW": {
+   "codes": [
+    "MF"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "3876 24 AV NW": {
+   "codes": [
+    "GS"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "394 COLLEGIATE BV NW": {
+   "codes": [
+    "KNB"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "40 RESEARCH PL NW": {
+   "codes": [
+    "MEB"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "402 COLLEGIATE BV NW": {
+   "codes": [
+    "MSC"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "410 UNIVERSITY CO NW": {
+   "codes": [
+    "TFDL"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "42 SWANN MALL WK NW": {
+   "codes": [
+    "SB"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "420 CAMPUS LN NW": {
+   "codes": [
+    "MT"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "424 COLLEGIATE BV NW": {
+   "codes": [
+    "MH"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "424 UNIVERSITY CO NW": {
+   "codes": [
+    "MT"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "434 CAMPUS LN NW": {
+   "codes": [
+    "MT"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "434 COLLEGIATE BV NW": {
+   "codes": [
+    "TI"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "434 UNIVERSITY CO NW": {
+   "codes": [
+    "HNSC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "435 CAMPUS LN NW": {
+   "codes": [
+    "TFDL"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "440 COLLEGIATE BV NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "444 COLLEGIATE BV NW": {
+   "codes": [
+    "ENA",
+    "ENB",
+    "ENC",
+    "END",
+    "ENE",
+    "ENF",
+    "ENG"
+   ],
+   "group": "Engineering",
+   "why": "several blocks share this address"
+  },
+  "448 COLLEGIATE BV NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "450 CAMPUS PL NW": {
+   "codes": [
+    "CC"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "452 COLLEGIATE BV NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "456 COLLEGIATE BV NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "46 SWANN MALL WK NW": {
+   "codes": [
+    "SB"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "460 CAMPUS LN NW": {
+   "codes": [
+    "HNSC"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "460 COLLEGIATE BV NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "50 COLLEGIATE PL NW": {
+   "codes": [
+    "CCIT",
+    "CSSH"
+   ],
+   "group": "CCIT and the solar house",
+   "why": "several blocks share this address",
+   "alone": {
+    "code": "CCIT",
+    "before": "2012-01-01",
+    "why": "the solar house came to campus after its 2011 competition; until then only CCIT stood here"
+   }
+  },
+  "507 CAMPUS DR NW": {
+   "codes": [
+    "BI"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "507 CAMPUS PL NW": {
+   "codes": [],
+   "group": "The whole campus",
+   "why": "no building has this address; 507 Campus Drive is Biological Sciences"
+  },
+  "511 CAMPUS PL NW": {
+   "codes": [
+    "BI"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "52 SWANN MALL WK NW": {
+   "codes": [
+    "MH"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "527 CAMPUS PL NW": {
+   "codes": [
+    "SS"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "539 CAMPUS PL NW": {
+   "codes": [
+    "AD"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "541 CAMPUS PL NW": {
+   "codes": [
+    "AD"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "547 CAMPUS PL NW": {
+   "codes": [
+    "AD"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "604 CAMPUS PL NW": {
+   "codes": [
+    "TRB"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "612 CAMPUS PL NW": {
+   "codes": [
+    "MS"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "618 CAMPUS PL NW": {
+   "codes": [
+    "ST"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "62 SWANN MALL WK NW": {
+   "codes": [
+    "HNSC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "622 COLLEGIATE PL NW": {
+   "codes": [
+    "ENA",
+    "ENB",
+    "ENC",
+    "END",
+    "ENE",
+    "ENF",
+    "ENG"
+   ],
+   "group": "Engineering",
+   "why": "several blocks share this address"
+  },
+  "66 SWANN MALL WK NW": {
+   "codes": [
+    "HNSC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "68 SWANN MALL WK NW": {
+   "codes": [
+    "MT"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "721 CAMPUS PL NW": {
+   "codes": [
+    "SB"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "725 CAMPUS PL NW": {
+   "codes": [
+    "SB"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "727 CAMPUS PL NW": {
+   "codes": [
+    "SA"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "731 CAMPUS PL NW": {
+   "codes": [
+    "SA"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "745 CAMPUS PL NW": {
+   "codes": [
+    "MS"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "750 CAMPUS DR NW": {
+   "codes": [
+    "EEEL"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "755 CAMPUS PL NW": {
+   "codes": [
+    "MS"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "804 CAMPUS DR NW": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "824 CAMPUS PL NW": {
+   "codes": [
+    "SB"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "828 CAMPUS PL NW": {
+   "codes": [
+    "SB"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "834 CAMPUS PL NW": {
+   "codes": [
+    "SB"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "836 CAMPUS PL NW": {
+   "codes": [
+    "SB"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "840 CAMPUS PL NW": {
+   "codes": [
+    "ICT"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "842 CAMPUS PL NW": {
+   "codes": [
+    "ICT"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "844 CAMPUS PL NW": {
+   "codes": [
+    "ES"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "846 CAMPUS PL NW": {
+   "codes": [
+    "ICT"
+   ],
+   "why": "the City's own point for this door falls inside its outline"
+  },
+  "856 CAMPUS DR NW": {
+   "codes": [
+    "ICT"
+   ],
+   "why": "the university gives this address for it"
+  },
+  "856 CAMPUS PL NW": {
+   "codes": [
+    "ICT"
+   ],
+   "why": "the university gives this address for it"
+  }
+ },
+ "permits": {
+  "BP2004-07123": {
+   "codes": [
+    "EDT"
+   ],
+   "why": "names the 11th floor, and only the Tower goes that high"
+  },
+  "BP2007-07123": {
+   "codes": [
+    "HNSC",
+    "MT"
+   ],
+   "group": "MacKimmie Library Block (torn down)",
+   "why": "the campus address, names the link between MacKimmie Tower and Block"
+  },
+  "BP2007-10393": {
+   "codes": [],
+   "group": "The whole campus",
+   "why": "filed at the Child Development Centre's address, says \"New Maintenance Building\""
+  },
+  "BP2009-04864": {
+   "codes": [],
+   "group": "The whole campus",
+   "why": "the Taylor Institute's address, before the institute was built"
+  },
+  "BP2013-18933": {
+   "codes": [
+    "ENG"
+   ],
+   "why": "names Block G of Engineering"
+  },
+  "BP2014-07282": {
+   "codes": [
+    "EDT"
+   ],
+   "why": "names floors 4, 8 and 9, and only the Tower goes that high"
+  },
+  "BP2014-07690": {
+   "codes": [
+    "PF"
+   ],
+   "why": "names Nursing's Professional Building"
+  },
+  "BP2014-18309": {
+   "codes": [
+    "EDT"
+   ],
+   "why": "names floors 5 and 6, and only the Tower goes that high"
+  },
+  "BP2015-00598": {
+   "codes": [],
+   "group": "MacKimmie Library Block (torn down)",
+   "why": "filed at MacKimmie Tower's address, names the MacKimmie Library Block, since torn down"
+  },
+  "BP2015-04215": {
+   "codes": [
+    "SH"
+   ],
+   "why": "names Scurfield Hall"
+  },
+  "BP2015-06991": {
+   "codes": [
+    "EDT"
+   ],
+   "why": "names the Education Tower"
+  },
+  "BP2015-13254": {
+   "codes": [
+    "EDT"
+   ],
+   "why": "names floors 7 and 10, and only the Tower goes that high"
+  },
+  "BP2015-15743": {
+   "codes": [
+    "EDT"
+   ],
+   "why": "names the 13th floor, and only the Tower goes that high"
+  },
+  "BP2017-06688": {
+   "codes": [
+    "MH",
+    "MSC"
+   ],
+   "group": "MacEwan Hall and Student Centre",
+   "why": "an address of MacEwan Student Centre, names MacEwan Hall"
+  },
+  "BP2018-03499": {
+   "codes": [
+    "ST"
+   ],
+   "why": "filed at Social Sciences' address, names Science Theatres, rooms 126 and 128"
+  },
+  "BP2018-05621": {
+   "codes": [
+    "MFH"
+   ],
+   "why": "names Murray Fraser Hall 3338"
+  },
+  "BP2018-06443": {
+   "codes": [],
+   "group": "The whole campus",
+   "why": "filed at Social Sciences' address, says only \"Science Building Entrance\""
+  },
+  "BP2018-10942": {
+   "codes": [
+    "ENG"
+   ],
+   "why": "names rooms ENG 124 and ENG 130"
+  },
+  "BP2019-01557": {
+   "codes": [
+    "ENE"
+   ],
+   "why": "names Block E of Engineering"
+  },
+  "BP2019-04963": {
+   "codes": [
+    "KNA"
+   ],
+   "why": "filed at Kinesiology B's address, names a KNA space"
+  },
+  "BP2019-05061": {
+   "codes": [
+    "HP"
+   ],
+   "why": "filed at Kananaskis Hall's address, names the heating plant"
+  },
+  "BP2019-06038": {
+   "codes": [
+    "MH",
+    "MSC"
+   ],
+   "group": "MacEwan Hall and Student Centre",
+   "why": "filed at MacEwan Student Centre's address, names MacEwan Hall"
+  },
+  "BP2019-06788": {
+   "codes": [
+    "CDC"
+   ],
+   "why": "filed at the Child Care Centre's address, names the Child Development Centre's kitchen"
+  },
+  "BP2019-08258": {
+   "codes": [
+    "EDC"
+   ],
+   "why": "names the Education Block"
+  },
+  "BP2020-00840": {
+   "codes": [
+    "KNB"
+   ],
+   "why": "filed at Kinesiology A's address, names the 3rd floor of KNB"
+  },
+  "BP2020-02099": {
+   "codes": [
+    "MTH"
+   ],
+   "why": "names Mathison Hall"
+  },
+  "BP2020-04621": {
+   "codes": [
+    "KNA",
+    "KNB"
+   ],
+   "group": "Kinesiology",
+   "why": "the campus address, names the Kinesiology pool building"
+  },
+  "BP2020-10653": {
+   "codes": [
+    "ENG"
+   ],
+   "why": "names room ENG 01"
+  },
+  "BP2020-12426": {
+   "codes": [
+    "KNA"
+   ],
+   "why": "filed at Kinesiology B's address, names Building \"A\""
+  },
+  "BP2020-14598": {
+   "codes": [
+    "EDC"
+   ],
+   "why": "names room EDC 179"
+  },
+  "BP2020-14722": {
+   "codes": [
+    "CHE"
+   ],
+   "why": "names CHE, levels 1 and 2"
+  },
+  "BP2022-12662": {
+   "codes": [
+    "ENA"
+   ],
+   "why": "names room 305 of Engineering A"
+  },
+  "BP2022-18578": {
+   "codes": [
+    "ENC"
+   ],
+   "why": "names room ENC 037"
+  },
+  "BP2023-10724": {
+   "codes": [
+    "CCIT"
+   ],
+   "why": "names CCIT"
+  },
+  "BP2023-20157": {
+   "codes": [
+    "CCIT"
+   ],
+   "why": "names CCIT"
+  },
+  "BP2024-02302": {
+   "codes": [
+    "ENB"
+   ],
+   "why": "names room ENB 08"
+  },
+  "BP2025-01433": {
+   "codes": [
+    "EDT"
+   ],
+   "why": "names floor 11 of EDT"
+  }
+ },
+ "rooms": {
+  "BP2017-16114": [
+   "KNA 180A"
+  ],
+  "BP2018-03499": [
+   "ST 126",
+   "ST 128"
+  ],
+  "BP2018-05621": [
+   "MFH 3338"
+  ],
+  "BP2018-10942": [
+   "ENG 124",
+   "ENG 130"
+  ],
+  "BP2018-14432": [
+   "SB 149"
+  ],
+  "BP2019-02522": [
+   "KNB 150"
+  ],
+  "BP2019-10008": [
+   "ICT 638"
+  ],
+  "BP2019-10087": [
+   "ES 01"
+  ],
+  "BP2020-02766": [
+   "SA 211",
+   "SA 216"
+  ],
+  "BP2020-10653": [
+   "ENG 01"
+  ],
+  "BP2020-10871": [
+   "ES 02"
+  ],
+  "BP2020-14598": [
+   "EDC 179"
+  ],
+  "BP2021-04640": [
+   "ICT 319"
+  ],
+  "BP2022-12662": [
+   "ENA 305"
+  ],
+  "BP2022-18578": [
+   "ENC 037"
+  ],
+  "BP2023-05747": [
+   "OO 42W"
+  ],
+  "BP2023-06251": [
+   "ENC 025"
+  ],
+  "BP2023-15194": [
+   "OO 220W",
+   "OO 225W"
+  ],
+  "BP2024-01869": [
+   "BI 186",
+   "BI 190"
+  ],
+  "BP2024-01871": [
+   "MS 515",
+   "MS 521",
+   "MS 569"
+  ],
+  "BP2024-02302": [
+   "ENB 08"
+  ]
+ },
+ "words": {
+  "BP2000-01894": "New building",
+  "BP2000-11159": "Expansion of a building, not named",
+  "BP2001-04986": "New research building",
+  "BP2002-09396": "Link and trailers",
+  "BP2003-03703": "Showers altered",
+  "BP2003-11336": "Addition",
+  "BP2004-00827": "Ice cooling and ventilation upgrade",
+  "BP2004-07123": "11th floor renovated",
+  "BP2006-00959": "New building",
+  "BP2007-04756": "New building, not named",
+  "BP2007-10393": "New maintenance building",
+  "BP2008-03017": "New library",
+  "BP2008-13557": "Food kiosk",
+  "BP2008-13625": "New building",
+  "BP2008-13725": "Addition",
+  "BP2009-00888": "Addition",
+  "BP2009-05582": "New student residence, 219 units",
+  "BP2009-08584": "Addition of 932 square metres",
+  "BP2010-01961": "Lower and 2nd levels renovated",
+  "BP2010-04761": "Outside window wall replaced",
+  "BP2010-04764": "Outside window wall replaced",
+  "BP2010-05057": "Work inside and out",
+  "BP2010-07205": "Classroom renovation",
+  "BP2010-10314": "Shop fitted out",
+  "BP2010-10787": "Plant expansion",
+  "BP2010-11404": "Viewing platform",
+  "BP2011-00751": "Outside panels replaced",
+  "BP2011-02471": "Canopy covers",
+  "BP2012-09395": "Doors replaced",
+  "BP2012-12438": "Turned into offices",
+  "BP2012-15441": "Food outlet added",
+  "BP2012-16393": "Gymnasium addition",
+  "BP2013-01362": "Elevators modernized",
+  "BP2013-04558": "Students' Union space renovated",
+  "BP2013-05105": "Stairs upgraded",
+  "BP2013-18771": "New building",
+  "BP2013-18933": "Engineering expansion, Block G",
+  "BP2014-00127": "New student residence",
+  "BP2014-00128": "New student residence",
+  "BP2014-03414": "Students' Union office and meeting space",
+  "BP2014-06411": "Barrier-free washroom",
+  "BP2014-07046": "Library work",
+  "BP2014-07282": "Floors 4, 8 and 9 redone",
+  "BP2014-07690": "Work on Nursing's space",
+  "BP2014-18309": "Floors 5 and 6 renovated",
+  "BP2015-00598": "Washroom renovation",
+  "BP2015-00905": "All-gender washroom",
+  "BP2015-04215": "Classroom renovation",
+  "BP2015-05823": "Volunteer services and lounge",
+  "BP2015-06990": "Washrooms upgraded",
+  "BP2015-06991": "12th floor renovated",
+  "BP2015-13254": "7th and 10th floors renovated",
+  "BP2015-15743": "13th floor renovated",
+  "BP2016-00679": "Food outlet added",
+  "BP2016-01214": "Shop expanded",
+  "BP2017-02671": "Assembly space altered",
+  "BP2017-02672": "Office space altered",
+  "BP2017-03720": "Engineering expansion, phase 3",
+  "BP2017-03897": "Teaching space altered",
+  "BP2017-06265": "Washrooms upgraded",
+  "BP2017-06266": "Washrooms upgraded",
+  "BP2017-06406": "Student newspaper's space renovated",
+  "BP2017-07485": "Residence rooms and halls renovated",
+  "BP2017-07863": "Club space",
+  "BP2017-08488": "Pharmacy fitted out",
+  "BP2017-11085": "Student lounge",
+  "BP2017-13363": "Tower stripped back before rebuilding",
+  "BP2017-15266": "Interior work, Engineering expansion",
+  "BP2017-16114": "Student lounge renovated, room KNA 180A",
+  "BP2018-00542": "Classrooms altered",
+  "BP2018-02022": "Theatres altered",
+  "BP2018-02722": "Graduate labs and offices, Engineering expansion phase 3",
+  "BP2018-02989": "Washrooms renovated",
+  "BP2018-03499": "Classrooms ST 126 and 128 upgraded",
+  "BP2018-04473": "Tower addition and new outside walls",
+  "BP2018-04717": "Plumbing renovated",
+  "BP2018-05059": "Classroom improvements",
+  "BP2018-05384": "Outside walls replaced and interior work",
+  "BP2018-05621": "Work on room MFH 3338",
+  "BP2018-05914": "Bookstore renovated",
+  "BP2018-06075": "Teaching and meeting room",
+  "BP2018-06149": "Assembly space altered",
+  "BP2018-06443": "Entrance of a science building",
+  "BP2018-10334": "Assembly space renovated",
+  "BP2018-10942": "Rooms ENG 124 and 130 renovated",
+  "BP2018-13615": "Entrances replaced, phase 2",
+  "BP2018-13772": "Outside cladding and interior taken down for rebuilding",
+  "BP2018-14432": "Room SB 149 renovated",
+  "BP2018-15735": "Club space renovated",
+  "BP2019-01557": "Engineering Block E, inside and out",
+  "BP2019-02522": "Graduate classroom KNB 150 renovated",
+  "BP2019-04963": "Tutoring space",
+  "BP2019-05567": "Assembly space altered",
+  "BP2019-06038": "Interior work",
+  "BP2019-06788": "Kitchen renovated",
+  "BP2019-06887": "Media shop moved",
+  "BP2019-08258": "Classrooms renovated",
+  "BP2019-10008": "Ceiling altered, room ICT 638",
+  "BP2019-10087": "Lab space, room ES 01",
+  "BP2019-10095": "Digital Innovation Hub",
+  "BP2019-10400": "3rd floor renovated",
+  "BP2019-12044": "6th floor altered",
+  "BP2019-12049": "12th floor altered",
+  "BP2019-14808": "Food outlet added",
+  "BP2019-16851": "New MacKimmie Link and Block",
+  "BP2020-00591": "Entrance doors 112Z and 203Z replaced",
+  "BP2020-00840": "Kinesiology lab on the 3rd floor",
+  "BP2020-02099": "New four-storey academic building",
+  "BP2020-02766": "Labs SA 211 and 216 renovated",
+  "BP2020-02769": "Washrooms on floors 1 and 3 upgraded",
+  "BP2020-03015": "Research lab altered",
+  "BP2020-03700": "Outside repairs and new roof surface",
+  "BP2020-04240": "Digital design studio",
+  "BP2020-04621": "Pool building's outside cladding replaced",
+  "BP2020-07086": "Interior work",
+  "BP2020-10653": "Wall removed, room ENG 01",
+  "BP2020-10871": "New laser research lab, room ES 02",
+  "BP2020-13341": "Offices renovated",
+  "BP2020-13358": "Collaboration space and offices for Indigenous engagement",
+  "BP2020-14598": "Lecture theatre EDC 179 modernized",
+  "BP2020-14722": "Four washrooms on two levels modernized",
+  "BP2020-17641": "Learning commons and scholars' space renovated",
+  "BP2021-04640": "Studio ICT 319",
+  "BP2021-07586": "Classroom renovation",
+  "BP2021-09673": "1st floor renovated, phase 1",
+  "BP2021-09858": "Temporary research trailer",
+  "BP2021-18279": "Lab renovated",
+  "BP2022-00642": "Work inside and out",
+  "BP2022-02129": "Outside cladding renovated",
+  "BP2022-07971": "Washrooms on all levels renovated",
+  "BP2022-10662": "Food outlet work",
+  "BP2022-12662": "Active-learning classroom, room ENA 305",
+  "BP2022-13103": "3rd floor renovated, phase 2",
+  "BP2022-16322": "Sound system moved",
+  "BP2022-18578": "Classroom ENC 037 renovated",
+  "BP2023-04271": "Student lounge taken out for renovation",
+  "BP2023-04272": "Student lounge taken out for renovation",
+  "BP2023-05747": "Gender-neutral washroom, room OO 42W",
+  "BP2023-06029": "Student lounge renovated",
+  "BP2023-06053": "Lounge renovated",
+  "BP2023-06251": "Collaboration space, room ENC 025",
+  "BP2023-06634": "Classrooms joined into one",
+  "BP2023-15194": "Washrooms OO 220W and 225W renovated",
+  "BP2023-16603": "Offices turned into a gym for research tests",
+  "BP2023-21761": "Cafe altered",
+  "BP2024-01869": "Classrooms BI 186 and 190 renovated",
+  "BP2024-01871": "Classrooms MS 515, 521 and 569 renovated",
+  "BP2024-02252": "Washrooms altered",
+  "BP2024-02302": "Classroom ENB 08 renovated",
+  "BP2024-03844": "Coffee shop renovated",
+  "BP2024-03852": "Coffee shop renovated",
+  "BP2024-07913": "Shop fitted out",
+  "BP2024-08241": "Washrooms renovated",
+  "BP2025-01134": "Outside walls and windows",
+  "BP2025-03542": "New two-storey building",
+  "BP2025-08027": "Science lab altered",
+  "BP2025-16330": "5th floor renovated",
+  "BP2025-21937": "Parkade repairs",
+  "BP2026-08795": "Elevator modernized",
+  "BP2026-18247": "Shop fitted out"
+ }
+}

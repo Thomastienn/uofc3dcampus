@@ -1,0 +1,387 @@
+{
+ "formatVersion": 1,
+ "read": "2026-12-21",
+ "minutes": "https://www.ucalgary.ca/secretariat/board-governors/board-governors-open-minutes",
+ "reports": [
+  {
+   "year": 2010,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2010-mda.pdf",
+   "projects": [],
+   "maintenancePutOff": 298700000,
+   "yearBefore": 361700000
+  },
+  {
+   "year": 2011,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2011-mda.pdf",
+   "projects": [],
+   "maintenancePutOff": 304500000,
+   "yearBefore": 298700000
+  },
+  {
+   "year": 2012,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2012-mda.pdf",
+   "projects": [],
+   "maintenancePutOff": 392000000,
+   "yearBefore": null
+  },
+  {
+   "year": 2013,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2013-mda.pdf",
+   "projects": [],
+   "maintenancePutOff": 400000000,
+   "yearBefore": null
+  },
+  {
+   "year": 2014,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2014-mda.pdf",
+   "projects": [],
+   "maintenancePutOff": 450000000,
+   "yearBefore": null
+  },
+  {
+   "year": 2015,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2015-mda.pdf",
+   "projects": [
+    {
+     "name": "Crowsnest Hall Graduate Residence",
+     "thisYear": 36063000,
+     "toDate": 43170000,
+     "budget": 50400000
+    },
+    {
+     "name": "The Taylor Institute for Teaching and Learning",
+     "thisYear": 16075000,
+     "toDate": 20661000,
+     "budget": 40000000
+    },
+    {
+     "name": "Aurora Hall undergraduate Residence",
+     "thisYear": 24241000,
+     "toDate": 28797000,
+     "budget": 37100000
+    },
+    {
+     "name": "Mobility and Joint Health",
+     "thisYear": 5588000,
+     "toDate": 5639000,
+     "budget": 13447000
+    },
+    {
+     "name": "Education Tower Restack Plan",
+     "thisYear": 6104000,
+     "toDate": 6520000,
+     "budget": 9710000
+    }
+   ],
+   "maintenancePutOff": 481000000,
+   "yearBefore": 450000000
+  },
+  {
+   "year": 2016,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2016-mda.pdf",
+   "projects": [],
+   "maintenancePutOff": 487300000,
+   "yearBefore": 481000000
+  },
+  {
+   "year": 2017,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2017-mda.pdf",
+   "projects": [],
+   "maintenancePutOff": 518600000,
+   "yearBefore": 487300000
+  },
+  {
+   "year": 2018,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2018-mda.pdf",
+   "projects": [],
+   "maintenancePutOff": 512200000,
+   "yearBefore": 518600000
+  },
+  {
+   "year": 2019,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2019-mda.pdf",
+   "projects": [],
+   "maintenancePutOff": 536000000,
+   "yearBefore": 512200000
+  },
+  {
+   "year": 2020,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2020-mda.pdf",
+   "projects": [],
+   "maintenancePutOff": 555700000,
+   "yearBefore": 536000000
+  },
+  {
+   "year": 2021,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2021-mda.pdf",
+   "projects": [],
+   "maintenancePutOff": 529500000,
+   "yearBefore": 555700000
+  },
+  {
+   "year": 2022,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2022-mda.pdf",
+   "projects": [],
+   "maintenancePutOff": 641800000,
+   "yearBefore": 529500000
+  },
+  {
+   "year": 2023,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2023-mda.pdf",
+   "projects": [
+    {
+     "name": "Mackimmie Complex and Professional Faculties Building Redevelopment",
+     "thisYear": 23986000,
+     "toDate": 307425000,
+     "budget": 320000000
+    },
+    {
+     "name": "Life Sciences Research Centre (LSRC)",
+     "thisYear": 2751000,
+     "toDate": 12208000,
+     "budget": 130000000
+    },
+    {
+     "name": "Mathison Hall",
+     "thisYear": 21107000,
+     "toDate": 89234000,
+     "budget": 93980000
+    },
+    {
+     "name": "Veterinary Medicine Expansion Project",
+     "thisYear": 1089000,
+     "toDate": 1089000,
+     "budget": 58500000
+    },
+    {
+     "name": "Utility Reduction, Grant Program",
+     "thisYear": 3301000,
+     "toDate": 13838000,
+     "budget": 18000000
+    }
+   ],
+   "maintenancePutOff": 740000000,
+   "yearBefore": 641800000
+  },
+  {
+   "year": 2024,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2024-mda.pdf",
+   "projects": [
+    {
+     "name": "Multi-Disciplinary Science Hub (MDSH)",
+     "thisYear": 1686000,
+     "toDate": 13894000,
+     "budget": 135000000
+    },
+    {
+     "name": "Veterinary Medicine Expansion Project",
+     "thisYear": 11555000,
+     "toDate": 12644000,
+     "budget": 68500000
+    },
+    {
+     "name": "Utility Reduction, Grant Program",
+     "thisYear": 3235000,
+     "toDate": 17074000,
+     "budget": 18000000
+    },
+    {
+     "name": "Kananaskis and Rundle Washroom Renovation",
+     "thisYear": 581000,
+     "toDate": 581000,
+     "budget": 14907000
+    }
+   ],
+   "maintenancePutOff": 798600000,
+   "yearBefore": 740000000
+  },
+  {
+   "year": 2025,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2025-mda.pdf",
+   "projects": [
+    {
+     "name": "Multi-Disciplinary Science Hub (MDSH)",
+     "thisYear": 3547000,
+     "toDate": 3935000,
+     "budget": 450000000
+    },
+    {
+     "name": "Veterinary Medicine Expansion Project",
+     "thisYear": 35640000,
+     "toDate": 48285000,
+     "budget": 68500000
+    },
+    {
+     "name": "Taylor Family Kinesiology Building",
+     "thisYear": 1301000,
+     "toDate": 1301000,
+     "budget": 19698000
+    },
+    {
+     "name": "Kananaskis and Rundle Washroom",
+     "thisYear": 2581000,
+     "toDate": 3163000,
+     "budget": 14907000
+    }
+   ],
+   "maintenancePutOff": 810600000,
+   "yearBefore": 798600000
+  },
+  {
+   "year": 2026,
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2026-mda.pdf",
+   "projects": [
+    {
+     "name": "Multi-Disciplinary Science Hub (MDSH)",
+     "thisYear": 8549000,
+     "toDate": 12484000,
+     "budget": 450000000
+    },
+    {
+     "name": "Veterinary Medicine Expansion Project",
+     "thisYear": 17347000,
+     "toDate": 65632000,
+     "budget": 68500000
+    },
+    {
+     "name": "Taylor Family Kinesiology Building",
+     "thisYear": 4130000,
+     "toDate": 5431000,
+     "budget": 22287000
+    },
+    {
+     "name": "Kananaskis and Rundle Washroom",
+     "thisYear": 10887000,
+     "toDate": 14050000,
+     "budget": 14907000
+    }
+   ],
+   "maintenancePutOff": 726300000,
+   "yearBefore": 810600000
+  }
+ ],
+ "approvals": [
+  {
+   "date": "2023-10-13",
+   "url": "https://ucalgary.ca/secretariat/sites/default/files/teams/1/board-of-governors/Minutes/BG%20Minutes%202023-10-13%20Open.pdf",
+   "motion": "the utilization of the remaining provincial grant funding of $48.6 million, plus up to an additional $10.0 million of institutional funds for a total revised project cost of $68.5 million for the Veterinary Medicine Expansion project to commence the construction phase, as presented to the Board and as recommended by the Finance and Property Committee"
+  },
+  {
+   "date": "2023-12-08",
+   "url": "https://www.ucalgary.ca/secretariat/sites/default/files/teams/1/board-of-governors/Minutes/BG%20Minutes%202023-12-08%20Open.pdf",
+   "motion": "the Kananaskis Hall and Rundle Hall Residences Washroom Renovation Project budget, for a total cost of $14.9 million, as presented to the Board, and as recommended by the Finance and Properties Committee"
+  },
+  {
+   "date": "2024-10-18",
+   "url": "https://www.ucalgary.ca/secretariat/sites/default/files/teams/1/board-of-governors/Minutes/BG%20Minutes%202024-10-18%20Open%20Session.pdf",
+   "motion": "the use of $1.45 million of institutional funds for the Multidisciplinary Science Hub project for the continuation of pre-construction work for the completion of the concept design phase, for a revised total cost to date to $6.45 million, as presented to the Board and as recommended by the Finance and Property Committee"
+  },
+  {
+   "date": "2024-12-13",
+   "url": "https://www.ucalgary.ca/secretariat/sites/default/files/teams/1/board-of-governors/Minutes/BG%20Minutes%202024-12-13%20Open%20Session.pdf",
+   "motion": "the Taylor Family Kinesiology Building Project for completion of design and the implementation of construction, for a total project cost of $19,698,000, as presented to the Board, and as recommended by the Finance and Property Committee"
+  },
+  {
+   "date": "2024-12-13",
+   "url": "https://www.ucalgary.ca/secretariat/sites/default/files/teams/1/board-of-governors/Minutes/BG%20Minutes%202024-12-13%20Open%20Session.pdf",
+   "motion": "the release of an additional $5.25 million of institutional funds for the Multidisciplinary Science Hub project to proceed with the schematic design phase of pre-construction consultation work, for a total cost to date of $11.7 million, as presented to the Board, and as recommended by the Finance and Property Committee"
+  },
+  {
+   "date": "2024-12-13",
+   "url": "https://www.ucalgary.ca/secretariat/sites/default/files/teams/1/board-of-governors/Minutes/BG%20Minutes%202024-12-13%20Open%20Session.pdf",
+   "motion": null
+  },
+  {
+   "date": "2025-03-21",
+   "url": "https://www.ucalgary.ca/secretariat/sites/default/files/teams/1/board-of-governors/Minutes/BG%20Minutes%202025-03-21%20Open%20Session.pdf",
+   "motion": null
+  },
+  {
+   "date": "2025-05-30",
+   "url": "https://www.ucalgary.ca/secretariat/sites/default/files/teams/1/board-of-governors/Minutes/BG%20Minutes%202025-05-30%20Open%20Session.pdf",
+   "motion": null
+  },
+  {
+   "date": "2025-10-17",
+   "url": "https://www.ucalgary.ca/secretariat/sites/default/files/teams/1/board-of-governors/Minutes/BG%20Minutes%202025-10-17%20Open%20Session.pdf",
+   "motion": "the release of an additional $4.0 million, for released funds to date of $7.0 million, for the completion of the validation phase of the Student Residence Buildings project, as presented to the Board, and as recommended by the Finance and Property Committee"
+  },
+  {
+   "date": "2025-12-12",
+   "url": "https://www.ucalgary.ca/secretariat/sites/default/files/teams/1/board-of-governors/Minutes/BG%20Minutes%202025-12-12%20Open.pdf",
+   "motion": "additional funding for the QDiamond Project for a revised total project cost of $6.88 million as presented to the Board"
+  },
+  {
+   "date": "2025-12-12",
+   "url": "https://www.ucalgary.ca/secretariat/sites/default/files/teams/1/board-of-governors/Minutes/BG%20Minutes%202025-12-12%20Open.pdf",
+   "motion": null
+  },
+  {
+   "date": "2026-03-20",
+   "url": "https://www.ucalgary.ca/secretariat/sites/default/files/teams/1/board-of-governors/Minutes/BG%20Minutes%202026-03-20%20Open.pdf",
+   "motion": "the Biomanufacturing Facility project, for a total project cost of $9.67 million, as recommended by the Finance and Property Committee"
+  }
+ ],
+ "alberta": [
+  {
+   "id": 11076,
+   "name": "University of Calgary Multidisciplinary Science Hub",
+   "cost": 450.0,
+   "schedule": "",
+   "scheduleEnd": "2030",
+   "sector": "Institutional",
+   "type": "Post-Secondary",
+   "developer": "The University of Calgary",
+   "architect": null,
+   "contractor": null,
+   "StageWithSubStage": "Proposed",
+   "ReviewDate": "2027-01-22T00:00:00",
+   "website": "https://www.ucalgary.ca/facilities/buildings-grounds/buildings/multidisciplinary-science-hub"
+  },
+  {
+   "id": 11550,
+   "name": "University of Calgary Building Alterations",
+   "cost": 6.4,
+   "schedule": "",
+   "scheduleEnd": "",
+   "sector": "Institutional",
+   "type": "Post-Secondary",
+   "developer": "University of Calgary",
+   "architect": "Lemay Architecture and Design",
+   "contractor": null,
+   "StageWithSubStage": "Proposed",
+   "ReviewDate": "2026-02-10T00:00:00",
+   "website": null
+  },
+  {
+   "id": 11681,
+   "name": "Taylor Family Kinesiology Building",
+   "cost": null,
+   "schedule": "2025",
+   "scheduleEnd": "2027",
+   "sector": "Institutional",
+   "type": "Post-Secondary",
+   "developer": "The University of Calgary",
+   "architect": "GEC Architecture",
+   "contractor": "CANA Construction Ltd.",
+   "StageWithSubStage": "Under Construction",
+   "ReviewDate": "2027-08-31T00:00:00",
+   "website": "https://www.ucalgary.ca/facilities/buildings-grounds/buildings/taylor-family-kinesiology-building"
+  },
+  {
+   "id": 12202,
+   "name": "Olympic Oval Upgrade (Calgary)",
+   "cost": 52.0,
+   "schedule": "",
+   "scheduleEnd": "2029",
+   "sector": "Tourism / Recreation",
+   "type": "Sports Facility",
+   "developer": "The University of Calgary",
+   "architect": null,
+   "contractor": null,
+   "StageWithSubStage": "Proposed",
+   "ReviewDate": "2027-08-10T00:00:00",
+   "website": "https://oval.ucalgary.ca/about/ocef"
+  }
+ ]
+}
