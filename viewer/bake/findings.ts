@@ -49,6 +49,8 @@ for (const name of list("findings")) {
     }
   }
   for (const { findings, ...spot } of d.spots) {
+    // a residence has no floor plan, so it is a spot, but its card is like a building's: a file of its own, by its model's code
+    if (spot.kind === "residence") { add(spot.id, d, spot.id, findings); continue; }
     add("spots", d, spot.id, findings);
     (file("spots").spots ??= []).push(spot);
   }

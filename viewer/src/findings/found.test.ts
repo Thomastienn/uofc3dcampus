@@ -11,6 +11,7 @@ import { fixture } from "./fixture.test.ts";
 import { amount, foundSources, groupsOf, yearSays, type Found, type FoundIndex } from "./found.ts";
 import { caption, charts, runs, scale } from "./series.ts";
 import { countTags, spotRef } from "./spots.ts";
+import { foundAt } from "./useFound.ts";
 
 const DIR = mkdtempSync(join(tmpdir(), "found-")) + "/";
 after(() => rmSync(DIR, { recursive: true }));
@@ -45,6 +46,14 @@ test("each place gets its own file, with only the sources and methods it needs",
   assert.equal(groupsOf(room, "ST 140")[0].parts[0].findings[0].label, "Last renovated"); // written "st 140" there
   assert.deepEqual([Object.keys(room.sources), Object.keys(room.methods)], [["history/a"], []]);
   assert.deepEqual(Object.keys(load("courses/CPSC").offices!), ["Made Up"]); // no list of everyone's offices
+});
+
+test("a residence, a spot as it has no floor plan, has a file and a card like a building's", () => {
+  const history = fixture([]).find((f) => f.topic === "history")!;
+  bake([{ ...history, places: {}, spots: [{ id: "CR", kind: "residence", name: "Crowsnest Hall", findings: history.places.ST }] }]);
+  assert.deepEqual(load<FoundIndex>("index").files, ["CR"]);
+  assert.deepEqual(foundAt({ kind: "residence", name: "Crowsnest Hall", sub: "Residence", x: 0, z: 0, spotId: "CR" }), { file: "CR", key: "CR" });
+  assert.equal(groupsOf(load("CR"), "CR")[0].title, "Past and planned");
 });
 
 test("a card's headings come in one order, whatever the topics' order, and its sources say how", () => {

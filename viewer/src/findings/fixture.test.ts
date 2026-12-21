@@ -1,4 +1,4 @@
-// Made-up findings for the tests and for looking at the cards (scripts/found-fixture.ts): no value here is true of any place.
+// Made-up findings for the tests: no value here is true of any place.
 import type { FindingsFile } from "../../../schema/findings.ts";
 
 const sources = {

@@ -37,7 +37,7 @@ export function searchable(marks: Marks, models: BuildingModel[]): ModelPlace[] 
       const kind = RESIDENCES.includes(m.code) ? "residence" : MODEL_KINDS[m.code.split("_")[0]];
       if (!kind || !m.name) return [];
       const [x, , z] = modelPosition(m);
-      return [{ kind, name: m.name, sub: MODEL_SUBS[kind]!, x, z, model: m.code }];
+      return [{ kind, name: m.name, sub: MODEL_SUBS[kind]!, x, z, model: m.code, ...(kind === "residence" ? { spotId: m.code } : {}) }];
     }),
   ];
   const seen = new Set<string>();

@@ -58,7 +58,7 @@ export interface PoiRef {
   room?: string;
   /** Known only to be somewhere in this building (its id), x and z its centre: a walk there ends at a way in. */
   within?: string;
-  /** The findings' spot it is (findings/spots.ts), whose card says what they do. */
+  /** The findings' spot it is (findings/spots.ts; a residence's is its model's code), whose card says what they do. */
   spotId?: string;
   /** data/places.json id, for a place from it (its food outlet hours, campus/facts/hours/dining.ts PLACES). */
   placeId?: string;
