@@ -81,7 +81,7 @@ export function graphicsSetting(phone: boolean, { look, resize, redraw, city }: 
         localStorage.setItem(AUTO_KEY, to);
       } catch {} // storage blocked: auto just starts over next time
     }
-    ui.set({ gfx: `${presetOf(g) ?? "custom"} · ${median.toFixed(1)} ms` });
+    if (ui.get().dev) ui.set({ gfx: `${presetOf(g) ?? "custom"} · ${median.toFixed(1)} ms` });
   }
 
   /** Keep the setting for next time, unless ?quality= pins it for this visit. */
@@ -99,12 +99,12 @@ export function graphicsSetting(phone: boolean, { look, resize, redraw, city }: 
     get now() {
       return g;
     },
-    /** The Graphics preset, or Custom (the last custom settings saved): saved, unless ?quality= is in the URL, and applied now. */
+    /** The Graphics preset, or Custom (the last custom settings saved, else those in use): saved, unless ?quality= is in the URL, and applied now. */
     setQuality(q: Quality) {
-      const l = startLevel(q, phone);
-      save((quality = q));
+      const l = startLevel(q, phone), saved = recall(GRAPHICS_KEY), custom = q === "custom" && !saved ? g : undefined;
+      save((quality = q), custom);
       if (l) at = l;
-      setGraphics(graphicsOf(q, l, recall(GRAPHICS_KEY)), true);
+      setGraphics(custom ?? graphicsOf(q, l, saved), true);
     },
     pick,
     onLevel: (f: OnLevel) => void levelChanged.push(f),
