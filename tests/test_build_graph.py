@@ -259,6 +259,25 @@ def test_open_stair_has_no_door_a_stairwell_does():
     assert leaves([c, ("stair", box(5, 2, 6.5, 8))]) == []
     well = [[5, 2.1], [6, 2.1], [6, 2], [7, 2], [7, 2.1], [8, 2.1], [8, 8], [5, 8]]
     assert leaves([c, ("stair", well)]) == [(6.5, 2.0, 1.0)]
+    assert leaves([c, ("stair", box(5, 2, 6.1, 8)), ("room", box(0, 2.1, 4.9, 8)), ("room", box(6.2, 2.1, 9, 8))]) == [(5.55, 2.0, 1.1)]
+
+
+def test_doors_on_both_sides_of_a_column_in_the_wall():
+    """MS 205: two 1 m doorways with 1 m of wall (0.1 m) between them, a 0.5 m column in the middle of that wall."""
+    room = [[0, 2.1], [2, 2.1], [2, 2], [3, 2], [3, 2.1], [3.3, 2.1], [3.3, 2.6], [3.8, 2.6], [3.8, 2.1], [4, 2.1], [4, 2], [5, 2], [5, 2.1], [8, 2.1], [8, 8], [0, 8]]
+    assert leaves([("corridor", box(0, 0, 30, 2)), ("room", room)]) == [(2.5, 2.0, 1.0), (4.5, 2.0, 1.0)]
+
+
+def test_a_room_inside_a_ring_corridor_keeps_its_door():
+    """MS floor 5: a room in the hole of a corridor drawn as one shape of two rings, its door the 1 m where it meets the hole."""
+    path = lambda r: [["M", *r[0]], *(["L", *q] for q in r[1:]), ["Z"]]  # noqa: E731
+    outer, hole = box(0, 0, 20, 12), box(3, 3, 17, 9)
+    f = {"id": "B/F01", "order": 1, "primitives": [{"id": "p", "commands": path(outer) + path(hole)}], "spaces": [
+        {**space("B/F01/c", "corridor", outer), "shapeIds": ["p"]},
+        space("B/F01/r", "room", [[3.2, 3.2], [8, 3.2], [8, 3], [9, 3], [9, 3.2], [16.8, 3.2], [16.8, 8.8], [3.2, 8.8]])]}
+    d = {"floors": [f]}
+    g, _ = bg.build("B", d, entry(d))
+    assert [(n["point"], "rot" in n) for n in g["nodes"] if n["kind"] == "door"] == [([8.5, 3.0], True)]
 
 
 def test_rooms_side_by_side_with_no_wall_between_have_no_door_where_they_meet():

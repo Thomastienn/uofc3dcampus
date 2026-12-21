@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import type { NavGraph } from "../../../../../schema/floorplan";
 import type { BuiltFloor } from "../../../campus/scene";
-import { pairOffset } from "../../../interior/planProps/props.ts";
+import { doorHalf } from "../../../interior/planProps/props.ts";
 import type { Cut } from "../../hall/plan.ts";
 import type { Fixture } from "../lighting";
 import type { Opening } from "../partitions.ts";
@@ -41,7 +41,7 @@ export function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, wal
   roomSigns(group, f, graph, bar, cut);
   for (const n of graph.nodes) {
     if (n.floorId !== f.id || n.kind !== "door" || n.rot == null || cut?.inside(...n.point)) continue;
-    const { point: [x, z], rot } = n, half = 0.46 + pairOffset(n.w);
+    const { point: [x, z], rot } = n, half = doorHalf(n.w);
     if (gaps.some((g) => Math.hypot(g.x - x, g.z - z) < 1.2)) continue; // a link has its own frame
     const width = Math.max(half * 2 + 0.13, (n.w ?? 0) + 0.018);
     const jamb = width / 2 - half;

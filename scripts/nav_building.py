@@ -8,7 +8,7 @@ import shapely
 from shapely.geometry import LineString, Point
 
 from nav_doors import DOOR, OPEN, doorway, side
-from nav_geometry import bends, facing, lookout, mend, on_top, polygon, sees, shared_wall, skeleton, step_lines, treads, walls
+from nav_geometry import bends, facing, lookout, mend, on_top, polygon, sees, shared_wall, skeleton, space_polygon, step_lines, treads, walls
 
 WALK = {"corridor"}
 WALL = 0.5  # m, gap between neighbouring space polygons still counted as one wall
@@ -65,7 +65,8 @@ def build_floor(g, floor, xf, ground=False, doors=(), outs=()):
     world points of OSM entrances, if any); outs: its doors that only let people out, (x, z, "exit" | "emergency").
     Returns {space id: (polygon, node id)}."""
     fid = floor["id"]
-    spaces = [(s, polygon(xf, s["polygon"])) for s in floor["spaces"] if len(s["polygon"]) > 2]
+    prims = {p["id"]: p for p in floor.get("primitives", [])}
+    spaces = [(s, space_polygon(xf, s, prims)) for s in floor["spaces"] if len(s["polygon"]) > 2]
     spaces = [(s, p) for s, p in spaces if not p.is_empty]
     walk = shapely.union_all([p.buffer(MISFIT) for s, p in spaces if s["kind"] in WALK]).buffer(-MISFIT)
     # rooms drawn on top of a corridor (stairs, elevators, kiosks in an atrium) leave no hole in it: cut them out
@@ -161,7 +162,7 @@ def build_floor(g, floor, xf, ground=False, doors=(), outs=()):
     for i, (p, _) in enumerate(vals):
         for run in walls(p, cor):
             if run[0] >= DOOR_MIN:
-                corridor_door(i, run[1], run[2], doorway(plan, side(p), floor_walk, *run, strict=stair[i]) and run[0])
+                corridor_door(i, run[1], run[2], doorway(plan, side(p), floor_walk, *run, strict=stair[i], stair=stair[i]) and run[0])
         for j in tree.query(p.buffer(OPEN)):
             if j <= i:
                 continue

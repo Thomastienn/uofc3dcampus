@@ -6,8 +6,8 @@ import type { Piece } from "./stair.ts";
 import { MIN_TOP } from "./authored.ts";
 
 export type Seg = [Point, Point];
-/** A stair-layer segment and the walls of the space it is in: its outline's edges with no space past them. */
-export interface Line { s: Seg; walls: Seg[] }
+/** A stair-layer segment and the walls of the space it is in: its outline's edges with no space past them. `room`: that space is a room. */
+export interface Line { s: Seg; walls: Seg[]; room?: boolean }
 /** Box centred on (x, y, z), w x h x d, in the prop's frame (origin bottom centre, +z along d). */
 export type Flat = Omit<Piece, "part"> & { part: "tread" | "tread_edge" | "ramp" | "ramp_end" | "handrail" };
 
@@ -17,6 +17,8 @@ const SAME = 0.15; // m, tread lines closer than this are one tread
 const NARROW = 0.6; // m, a step set narrower than this is detail (a rail return), not drawn
 const LONG = 1.5; // m, shortest rail or ramp end; shorter leftovers are rail returns, posts or ticks
 const END = 0.4; // m, a line end this close to a wall or a crossing line is fixed there
+const TIER = [0.6, 2.2]; // m, depth of a floor level in a tiered room
+const SPAN = 5; // m, a line this long out in a room is the edge of a level too: a rail there would cut the room in two
 const RAMP = [1.5, 15]; // m, run between a ramp's two end lines
 const RAIL_H = 0.92, RAIL = 0.05, POSTS = 2; // m, handrail height, section, most post spacing (stair.ts)
 const DECK = 0.02, BAND = 0.1; // m, ramp deck and tread thickness, contrast band at each ramp end and nosing depth
@@ -86,9 +88,53 @@ export function stepSets(segs: Seg[]): number[][] {
   });
 }
 
+const same = (p: Point, q: Point) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.1; // m: pieces of a line do not always meet to the mm
+const middle = ([a, b]: Seg): Point => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+
+const meet = (s: Seg, c: Seg) => s.some((p) => c.some((q) => same(p, q)));
+
+/** Indices `on`, in groups of lines that meet end to end, bending less than 60 degrees unless `any` bend will do. */
+function chains(lines: Line[], on: number[], any = false) {
+  const left = new Set(on), out: number[][] = [];
+  for (const first of on) {
+    if (!left.delete(first)) continue;
+    const own = [first];
+    for (const i of own) for (const j of left) // grows as pieces join
+      if (meet(lines[i].s, lines[j].s) && (any || Math.abs(dot(unit(lines[i].s), unit(lines[j].s))) > 0.5)) left.delete(j), own.push(j);
+    out.push(own);
+  }
+  return out;
+}
+
+/** Lines (indices `on`) that cross their space from wall to wall, however many pieces they are drawn in, or run SPAN or more through
+ * a room off its walls: the edge of a floor level (MS 211, EDC 57), as a rail would bar the way. */
+const crossings = (lines: Line[], on: number[]) => chains(lines, on).filter((own) => {
+  const { walls } = lines[own[0]];
+  const loose = own.filter((i) => toWall(middle(lines[i].s), walls) >= END);
+  if (lines[own[0]].room && loose.reduce((l, i) => l + len(lines[i].s), 0) >= SPAN) return true;
+  const free = own.flatMap((i) => lines[i].s.filter((p) => !own.some((j) => j !== i && lines[j].s.some((q) => same(p, q)))));
+  return free.length === 2 && free.every((p) => toWall(p, walls) < END) && loose.length > 0;
+}).flat();
+
+/** Lines (indices `on`) of a room's floor levels: three or more side by side, TIER apart (BI 561), with what is drawn on to their ends. */
+function tiers(lines: Line[], on: number[]) {
+  const long = on.filter((i) => lines[i].room && len(lines[i].s) >= LONG);
+  const rows = new Set(long.filter((i) => {
+    const s = lines[i].s, u = unit(s), rel = (p: Point): Point => [p[0] - s[0][0], p[1] - s[0][1]];
+    const at = long.filter((j) => {
+      const [s0, s1] = lines[j].s.map((p) => dot(rel(p), u)).sort((p, q) => p - q);
+      return Math.abs(cross(u, unit(lines[j].s))) < 0.17 && Math.min(len(s), s1) - Math.max(0, s0) >= 0.5 * Math.min(len(s), len(lines[j].s));
+    }).map((j) => cross(u, rel(middle(lines[j].s))));
+    const next = (t: number, way: number) => at.filter((o) => way * (o - t) >= TIER[0] && way * (o - t) <= TIER[1]).sort((p, q) => way * (p - q))[0];
+    const up = next(0, 1), down = next(0, -1);
+    return up !== undefined && (down !== undefined || next(up, 1) !== undefined) || down !== undefined && next(down, -1) !== undefined;
+  }));
+  return chains(lines, on, true).filter((own) => own.some((i) => rows.has(i))).flat();
+}
+
 /**
- * Props of the stair-layer lines outside stair spaces: a `steps` box per step set (+z across its treads), a `ramp` box
- * between each pair of facing ramp end lines, and a `rail` (d long, +z along it) for every other line LONG or longer.
+ * Props of the stair-layer lines outside stair spaces: a `steps` box per step set (+z across its treads) and per floor level's
+ * edge (one tread, no depth), a `ramp` box between each pair of facing ramp end lines, and a `rail` (d long, +z along it) for every other line LONG or longer.
  * A ramp end line has an end fixed (at a wall or a crossing line), touches a longer line across it (the ramp's rail
  * or edge) and has its middle off the wall; a rail along a wall touches it all along, so it stays a rail.
  */
@@ -100,7 +146,14 @@ export function levelProps(lines: Line[]): BoxProp[] {
     const p = boxProp("steps", g.flatMap((i) => segs[i]), u, { treads: rows(segs, g, u) });
     if (p.w! >= NARROW) out.push(p);
   }
-  const rest = lines.map((_, i) => i).filter((i) => !used.has(i) && len(segs[i]) >= LONG);
+  const unused = () => lines.map((_, i) => i).filter((i) => !used.has(i));
+  const edge = (i: number) => {
+    const u0 = unit(segs[i]);
+    used.add(i);
+    out.push(boxProp("steps", segs[i], [-u0[1], u0[0]], { treads: 1 }));
+  };
+  tiers(lines, unused()).forEach(edge);
+  const rest = unused().filter((i) => len(segs[i]) >= LONG);
   const across = (i: number, j: number) => Math.abs(cross(unit(segs[i]), unit(segs[j]))) > 0.5;
   // longer lines across each line that it touches (its ramp's rails or edges)
   const sides = new Map(rest.map((i) => {
@@ -131,7 +184,9 @@ export function levelProps(lines: Line[]): BoxProp[] {
     const k = rail(j), v = k === undefined ? n : unit(segs[k]); // +z from one end line to the other, up or down unknown
     out.push(boxProp("ramp", [...s, ...segs[j]], v));
   }
-  for (const i of rest) if (!ends.includes(i)) out.push(boxProp("rail", segs[i], unit(segs[i]), { w: RAIL }));
+  const rails = new Set([...paired].flatMap((i) => sides.get(i)!));
+  crossings(lines, unused().filter((i) => !ends.includes(i) && !rails.has(i))).forEach(edge);
+  for (const i of rest) if (!used.has(i) && !ends.includes(i)) out.push(boxProp("rail", segs[i], unit(segs[i]), { w: RAIL }));
   return out;
 }
 
