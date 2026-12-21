@@ -70,6 +70,15 @@ test("clear during a search leaves no route", async () => {
   assert.deepEqual([ui.get().route, ids()], [null, undefined]);
 });
 
+test("other ways are still offered when a preset is picked during the search", async () => {
+  const { route } = setup(), { prefs, pace } = ui.get();
+  route.setPrefs({ ...prefs, outdoor: 1 }, pace, "hand");
+  route.to(spot("a"), spot("d"));
+  route.setPrefs({ ...prefs, outdoor: 1 }, pace, "fastest"); // outdoor goes back to 0, so the route is found again
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(ui.get().route!.alts?.length, 1);
+});
+
 test("resume goes on to the stops not reached yet, in their order, and a round trip still ends at its start", async () => {
   const { route, ids } = setup();
   await route.tour(spot("a"), [spot("b"), spot("d"), spot("c")], true, true);

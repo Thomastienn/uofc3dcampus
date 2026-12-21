@@ -186,7 +186,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     iced = ic;
     ui.set({ prefs: { ...prefs, outdoor } });
     const r = ui.get().route;
-    if (r) routeTo(r.from, r.stops, lines.ways.length > 1, r.listed, r.loop);
+    if (r) routeTo(r.from, r.stops, offered, r.listed, r.loop);
     return !!r;
   }
   onClock(() => void weatherChanged());
