@@ -21,6 +21,25 @@ if bpy and bpy.app.background:      # one headless build at a time on this machi
         fcntl.flock(_turn, fcntl.LOCK_EX)
 
 
+def pick_device(scene):
+    """Previews: Cycles on the NVIDIA card when a headless Blender finds one, else the CPU. Same picture, about a
+    twentieth of the CPU time. Bakes that ship in a model (mk.bake_ao) stay on the CPU, so their bytes do not change."""
+    scene.cycles.device = "CPU"
+    if not bpy.app.background:      # an open Blender: leave the user's preferences alone
+        return
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    try:
+        prefs.compute_device_type = "OPTIX"
+    except TypeError:               # a Blender built without it
+        return
+    prefs.get_devices()
+    for d in prefs.devices:
+        d.use = d.type == "OPTIX"
+    if any(d.use for d in prefs.devices):
+        scene.cycles.device = "GPU"
+        scene.cycles.denoising_use_gpu = True
+
+
 # -------------------------------------------------------------------- camera ----
 def euler_matrix(rx, ry, rz):
     """Blender XYZ euler -> world-from-camera rotation."""
@@ -100,25 +119,6 @@ def fit_camera(world, px, size, guess=None, iters=60):
 
 
 # -------------------------------------------------------------------- render ----
-def pick_device(scene):
-    """Previews: Cycles on the NVIDIA card when a headless Blender finds one, else the CPU. Same picture, about a
-    twentieth of the CPU time. Bakes that ship in a model (mk.bake_ao) stay on the CPU, so their bytes do not change."""
-    scene.cycles.device = "CPU"
-    if not bpy.app.background:      # an open Blender: leave the user's preferences alone
-        return
-    prefs = bpy.context.preferences.addons["cycles"].preferences
-    try:
-        prefs.compute_device_type = "OPTIX"
-    except TypeError:               # a Blender built without it
-        return
-    prefs.get_devices()
-    for d in prefs.devices:
-        d.use = d.type == "OPTIX"
-    if any(d.use for d in prefs.devices):
-        scene.cycles.device = "GPU"
-        scene.cycles.denoising_use_gpu = True
-
-
 def render_setup(scene=None, samples=32):
     """Cycles CPU, sky + sun, dark-green ground; returns the temporary objects."""
     scene = scene or bpy.context.scene
