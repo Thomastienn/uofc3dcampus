@@ -7,7 +7,7 @@ import type { Built, BuiltFloor } from "../../campus/scene";
 import { inside, triangulate } from "../../geometry.ts";
 import { HALL_LEVELS } from "../hall/plan.ts";
 import { Parts } from "../hall/parts.ts";
-import { CEILING, slabPlan } from "./decor.ts";
+import { CEILING, slabPlan } from "./surfaces/slabs.ts";
 import { shellStart } from "./partitions.ts";
 import { alongPieces, around, CLEAR, NONE, RAIL, type Piece, type Tall } from "./tallData.ts";
 

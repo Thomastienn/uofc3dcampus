@@ -1,7 +1,7 @@
 // Illustrative interior finishes, drawn once per floor. Small repeating textures
 // keep the texel density independent of the size of the building.
 import * as THREE from "three";
-import type { Fixture } from "./lighting";
+import type { Fixture } from "../lighting";
 
 const SIZE = 512;
 export const BAY = 3.6; // six 60 cm tiles per light

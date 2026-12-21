@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import type { NavGraph } from "../../../../schema/floorplan";
-import type { BuiltFloor } from "../../campus/scene";
-import { decorate, doorSigns, slabPlan } from "./decor.ts";
+import type { NavGraph } from "../../../../../schema/floorplan";
+import type { BuiltFloor } from "../../../campus/scene";
+import { decorate } from "./decor.ts";
+import { doorSigns } from "./roomSigns.ts";
+import { slabPlan } from "./slabs.ts";
 
 test("floor slabs follow disjoint wings and leave courtyards open", () => {
   const walls = new Float32Array([

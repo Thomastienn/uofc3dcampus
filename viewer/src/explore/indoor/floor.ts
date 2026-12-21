@@ -8,7 +8,7 @@ import { dress } from "../dressing/dressing";
 import { buildHall } from "../hall/build";
 import { FACADE, HALL_FLOOR, HALL_LEVELS, OUT, hallCut, obstacles, prism, reshape } from "../hall/plan";
 import { locationOf } from "../places";
-import { decorate } from "./decor";
+import { decorate } from "./surfaces/decor";
 import { tallScene } from "./tallScene";
 import type { Tall } from "./tallData";
 import { navigation } from "./navigation";

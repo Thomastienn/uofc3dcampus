@@ -6,7 +6,7 @@ import type { CollisionWorld } from "./collision";
 import { blocks, leadsBack, nearest, outdoorSide, pushes, toward, type Door, type Sight, type Threshold } from "./doors";
 import type { Point, Start } from "./motion";
 import type { join, Opened } from "./indoor/floor";
-import { disposeFinishes } from "./indoor/finishes";
+import { disposeFinishes } from "./indoor/surfaces/finishes";
 import { buildingAt, destination, halls, inside, locationOf, type Destination, type Hall } from "./places";
 import { spawn } from "./spawn";
 import { lighting } from "./indoor/lighting";
