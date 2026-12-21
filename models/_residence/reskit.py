@@ -1,5 +1,5 @@
-"""Shared pipeline for the residence halls that have no floor plans (CR, YA, CD, GL, OL):
-terrain grading, foundation plinth, windows, export and the kept <CODE>.blend (hi/md/lo: models/_tools/mktiers.py).
+"""Shared pipeline for small structures that have no floor plans (STR_DOCK_ENC, STR_HUT_OVAL_W, STR_LINK_KNB; first
+written for the residence halls): terrain grading, export and the kept <CODE>.blend (hi/md/lo: models/_tools/mktiers.py).
 
 Frame: +X east, +Y north, metres; origin = the OSM ring's vertex-mean centroid. The viewer stands the
 model at the terrain height of that origin (these codes have no data/terrain.json building base) and
@@ -45,36 +45,6 @@ class Site:
 
     def _rel(self, x, y):
         return terrain_y(self.wx + x, self.wz - y) - self.t0
-
-    def ground(self, x, y):
-        """Visible ground at model (x, y), in the build frame (z = 0 at the ground floor)."""
-        return self._rel(x, y) + FILL - self.floor
-
-    def plinth(self, B, ring=None, tint=(0.62, 0.60, 0.58)):
-        for W in mk.walls(B, ring or self.ring):
-            W.quad(0, None, -self.drop, 0, "neutral", tint=tint)
-
-
-def facing(W):
-    """Compass letter of a wall's outward normal."""
-    nx, ny = W.n
-    return ("E" if nx > 0 else "W") if abs(nx) > abs(ny) else ("N" if ny > 0 else "S")
-
-
-def window(W, u, z, w, h, glass=(1, 1, 1), frame=None, off=0.0, rim=0.1, swatch="glass_black"):
-    """Window with its lower-left corner at (u, z); optional frame quad behind the glass."""
-    if frame:
-        W.quad(u - rim, u + w + rim, z - rim, z + h + rim, "neutral", off=off + 0.04, tint=frame)
-    W.quad(u, u + w, z, z + h, swatch, off=off + 0.08, tint=glass)
-
-
-def bays(length, pitch, margin=0.0):
-    """Centres of equal bays about `pitch` wide on a wall of `length`, `margin` clear at both ends."""
-    n = int((length - 2 * margin) // pitch)
-    if n < 1:
-        return []
-    step = (length - 2 * margin) / n
-    return [margin + step * (i + 0.5) for i in range(n)]
 
 
 def run(site, build, top, cameras=None, refs=0, name=None, notes="", render=True):
