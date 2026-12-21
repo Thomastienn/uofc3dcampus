@@ -9,6 +9,8 @@ import { angDiff, area, box, dist, inscribed, mid, obb, prop, r2, SAME, type Box
 const DOOR_W = 0.9, ENTRANCE_W = 1.8, LEAF = 0.1; // m
 /** How far each leaf of a door stands from the middle of its opening, w m wide: 0 for a single door. */
 export const pairOffset = (w = 0) => (w >= 2 * DOOR_W ? w / 4 : 0);
+/** Half the clear width of a doorway w m wide: door.glb's leaf (0.915 m) or pair, kept off the jambs (outlines count as touching up to 0.03 m apart). */
+export const doorHalf = (w = 1) => Math.min(0.46 + pairOffset(w), w / 2 - 0.03);
 const SIGN_X = 0.8, SIGN_OFF = 0.03; // m, washroom sign centre beside its door, off the wall on the corridor side
 const PILLAR_MIN = 0.2, PILLAR_MAX = 1.2; // m, side of a hole counted as a pillar
 const VOID_MIN = 3; // m, side of a hole in a corridor counted as an open void

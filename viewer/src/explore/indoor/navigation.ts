@@ -1,8 +1,8 @@
 import type { NavGraph, NavNode } from "../../../../schema/floorplan";
 import type { BuiltFloor } from "../../campus/scene";
-import { pairOffset } from "../../interior/planProps/props.ts";
 import type { Point, Start } from "../motion";
-import { inferDoor, outerWalls, partitions } from "./partitions.ts";
+import { doorways } from "./doorways.ts";
+import { outerWalls, partitions } from "./partitions.ts";
 
 const range = (x: number, z: number, n: NavNode) => Math.hypot(n.point[0] - x, n.point[1] - z);
 
@@ -24,16 +24,7 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
     if (e.public) main.add(a).add(b);
   }
 
-  const doors = nodes.filter(n => n.kind === "door").map(n => {
-    const [a, b] = links.get(n)!.filter(v => v.kind !== "door");
-    // Keep the order used by walkClip.door, including the one-sided case.
-    const p = a ?? n, q = b ?? n;
-    const door = n.rot == null ? { ...n, ...inferDoor(f.walls, ...n.point,
-      Math.atan2(q.point[0] - p.point[0], q.point[1] - p.point[1])) } : n;
-    const [x, z] = door.point;
-    const path = a && b ? [a, door, b] : a ? [a, door] : [door];
-    return { x, z, rot: door.rot!, half: 0.46 + pairOffset(n.w), path };
-  });
+  const doors = doorways(nodes, links);
   const { world, clear } = partitions(f, doors, rings);
   /** The building's outer walls alone, for walking through everything inside them. */
   const hull = partitions({ ...f, walls: outerWalls(f), shell: 0 }, []).world;
