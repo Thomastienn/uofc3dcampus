@@ -6,7 +6,7 @@ import { onYearCars } from "../../campus/years/past";
 import { dressed, onDriving, surface } from "../../life/hooks";
 import { gotLines, type MoverLines } from "../../life/movers/lines";
 import { reflectSky } from "../../lighting/sky";
-import { addAll, mesh } from "../../mesh";
+import { addAll, mapSquares } from "../../mesh";
 import { tierUrl, type Level } from "../../quality";
 import type { Stage } from "../../stage";
 import type { ModelKind } from "../../ui/settings/models";
@@ -48,7 +48,7 @@ export async function loadMap(st: Stage) {
   let trains!: Marks["trains"];
   {
     const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; movers?: MoverLines; banks?: Banks }>("/bin/osm.bin");
-    addAll(ground, head.ground.map((p) => mesh(buf, body, p, true)));
+    addAll(ground, head.ground.flatMap((p) => mapSquares(buf, body, p)));
     gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
     ({ stops, trains } = head.marks);

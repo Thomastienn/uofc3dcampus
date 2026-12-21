@@ -1,6 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { binWriter, buffers, parseBin, type Part } from "./bin.ts";
+import { binWriter, buffers, parseBin, squares, type Part } from "./bin.ts";
+
+test("squares: every triangle once, in its map square and in the order given, inside the square's sphere", () => {
+  // a 2000 m square part, 3 m high, off the origin: triangles jump between its corners
+  const o = [500, 1000, -700], s = [1000, 3, 1000], unit = 32767 / 1000;
+  const pos = Int16Array.from(Array.from({ length: 8 }, (_, t) => [[0, 0], [40, 0], [0, 30]].flatMap(([dx, dz]) =>
+    [Math.round(((t % 2 ? 900 : -950) + dx + t) * unit), t * 4000, Math.round(((t % 4 < 2 ? -900 : 800) + dz) * unit)])).flat());
+  const index = Uint16Array.from({ length: 24 }, (_, i) => i), sq = squares({ o, s }, pos, index);
+  assert.deepEqual([...index].sort((a, b) => a - b), Array.from({ length: 24 }, (_, i) => i));
+  assert.deepEqual(sq.map((q) => [q.start, q.count]), [[0, 6], [6, 6], [12, 6], [18, 6]]);
+  for (const { start, count, center, radius } of sq) {
+    const run = [...index.slice(start, start + count)];
+    assert.deepEqual(run, [...run].sort((a, b) => a - b));
+    for (const v of run) assert.ok(Math.hypot(...[0, 1, 2].map((a) => s[a] * (pos[3 * v + a] / 32767 - center[a]))) <= radius * Math.max(...s) * 1.0001);
+    assert.ok(radius * Math.max(...s) < 200);
+  }
+});
 
 test("pack -> parse round-trips the header and buffers", () => {
   const w = binWriter();
