@@ -7,7 +7,7 @@ import type { Finding, FindingsFile } from "../../schema/findings.ts";
 import { instructors, type Section } from "../src/courses/courses.ts";
 import { MODE_KEYS, type Found, type FoundIndex, type FoundModeName, type Office } from "../src/findings/found.ts";
 
-/** The data folder, or one given, ending in a slash (src/findings/bake.test.ts). */
+/** The data folder, or one given, ending in a slash (src/findings/found.test.ts). */
 const DATA = process.argv[2] ?? new URL("../../data/", import.meta.url).pathname, OUT = DATA + "found/";
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
 const list = (dir: string) => (existsSync(DATA + dir) ? readdirSync(DATA + dir).filter((f) => f.endsWith(".json")).sort() : []);

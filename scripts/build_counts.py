@@ -86,7 +86,7 @@ def full_days(study):
 
 
 def road_findings(roads):
-    """The one-way records of one stretch of road -> a finding a day, both ways added where both were counted."""
+    """The one-way records of one stretch of road -> a finding a day, newest first, both ways added where both were counted."""
     days = defaultdict(lambda: ([], []))
     for road in roads:
         for s in road["studies"]:
@@ -94,7 +94,7 @@ def road_findings(roads):
                 days[day][0].append((road["direction"], n))
                 days[day][1].append(s.get("comment"))
     out = []
-    for day, (counts, comments) in sorted(days.items()):
+    for day, (counts, comments) in sorted(days.items(), reverse=True):
         both = "; ".join(f"{SIDES[d]}bound {n:,}" for d, n in sorted(counts) if d in SIDES)
         note = f"{both[0].upper()}{both[1:]}." if len(counts) > 1 else f"Only {SIDES[counts[0][0]]}bound was counted." if both else "Both ways, not split."
         out.append({"key": "road-vehicles-day", "label": "Vehicles in one day", "value": sum(n for _, n in counts), "unit": "vehicles", "mark": "signal",
@@ -171,7 +171,7 @@ CITY = "Open Government Licence - City of Calgary"
 
 def main():
     traffic, volumes, foot, licences, oval, manual = map(record, ("caltracs", "traffic_volumes", "bike_foot_counts", "business_licences", "oval_reports", "counts_manual"))
-    spots = [{"id": f"junction-{j['id']}", "kind": "junction-count", "name": words(j["name"]), "at": j["at"], "findings": [junction_day(s) for s in j["studies"]]}
+    spots = [{"id": f"junction-{j['id']}", "kind": "junction-count", "name": words(j["name"]), "at": j["at"], "findings": [junction_day(s) for s in sorted(j["studies"], key=lambda s: s["date"], reverse=True)]}
              for j in traffic["junctions"]]
     stretches = defaultdict(list)
     for road in traffic["roads"]:

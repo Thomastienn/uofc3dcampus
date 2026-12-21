@@ -7,9 +7,9 @@ import type { Found } from "./found.ts";
 /** A loaded building, as far as a spot needs it: its middle, and its floors' rooms by label, x and z. */
 export interface Home { id: string; center: readonly number[]; floors: { id: string; level: string; rooms: readonly (readonly [string, number, number, ...unknown[]])[] }[] }
 
-export const isCount = (s: Pick<Spot, "kind">) => /count/i.test(s.kind);
+export const isCount = (s: Pick<Spot, "kind">) => /count|traffic/i.test(s.kind);
 /** What a spot is, in the words people search by; undefined for a kind the app has no place for. */
-const what = (kind: string) => (/aed|defib/i.test(kind) ? "AED defibrillator" : /phone/i.test(kind) ? "Help phone" : /count/i.test(kind) ? "Street count" : undefined);
+const what = (kind: string) => (/aed|defib/i.test(kind) ? "AED defibrillator" : /phone/i.test(kind) ? "Help phone" : isCount({ kind }) ? "Street count" : undefined);
 
 /** A spot as a map place; undefined for an unknown kind, or where nothing says where it is. A spot known only by building, or by
  *  floor, says so and stands at the building's middle: a walk there ends at a way in. */

@@ -30,7 +30,7 @@ export function MapModePicker({ mode, found }: { mode: MapMode; found: UIState["
     return <ToggleButton key={m} size={size} label={name} tooltip={what} icon={<Icon size={16} />} isPressed={m === mode} onPressedChange={() => { actions.setMapMode(m); setOpen(false); }}>{name}</ToggleButton>;
   };
   return (
-    <Popover label="Map mode" placement="above" alignment="end" width={420} isOpen={open} onOpenChange={(o) => { if (o) void loadIndex(); setOpen(o); }} content={
+    <Popover label="Map mode" placement="above" alignment="end" width={420} isOpen={open} onOpenChange={(o) => { if (o) loadIndex().catch((e) => console.warn("no map modes from the findings", e)); setOpen(o); }} content={
       <VStack gap={3} className="ui-modes">
         {tile("none")}
         {Object.entries(GROUPS).map(([g, title]) => (

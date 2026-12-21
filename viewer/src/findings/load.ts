@@ -3,16 +3,14 @@ import { ui } from "../ui/store.ts";
 import type { Found, FoundIndex } from "./found.ts";
 
 const json = (path: string) => fetch(path).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${path} ${r.status}`))));
-let index: Promise<FoundIndex | null> | undefined;
-/** Null without one: no findings were baked. Tried again on the next ask. */
-export const loadIndex = () => (index ??= json("/found/index.json").then((ix: FoundIndex) => (ui.set({ foundModes: ix.modes }), ix)).catch(() => ((index = undefined), null)));
+let index: Promise<FoundIndex> | undefined;
+/** The bake always writes one, so none is a failed load: it rejects, and the next ask tries again. */
+export const loadIndex = () => (index ??= json("/found/index.json").then((ix: FoundIndex) => (ui.set({ foundModes: ix.modes }), ix)).catch((e) => ((index = undefined), Promise.reject(e))));
 
 const files = new Map<string, Promise<Found | null>>();
 /** data/found/<file>.json; null where there is none. Rejects when it is there and did not load, and the next ask tries again. */
 export function loadFound(file: string): Promise<Found | null> {
-  if (!files.has(file)) files.set(file, loadIndex().then((ix) => {
-    if (!ix) files.delete(file);
-    return ix?.files.includes(file) ? json(`/found/${file}.json`) : null;
-  }).catch((e) => (files.delete(file), Promise.reject(e))));
+  if (!files.has(file)) files.set(file, loadIndex().then((ix) => (ix.files.includes(file) ? json(`/found/${file}.json`) : null))
+    .catch((e) => (files.delete(file), Promise.reject(e))));
   return files.get(file)!;
 }

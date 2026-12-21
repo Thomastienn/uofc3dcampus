@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from build_safety import floors, how_many, level, line_places, plan_room, printed_rooms  # noqa: E402
+from build_safety import door_findings, floors, how_many, level, line_places, plan_room, printed_rooms  # noqa: E402
 
 
 @pytest.mark.parametrize("text, want", [
@@ -50,6 +50,13 @@ def test_a_line_over_several_floors_is_one_place_a_floor():
     got = line_places("CCIT", "Corridor of floors 0, 1, 2", plans)
     assert [(lev, add) for lev, _, add, _ in got] == [(None, "floor 0"), ("01", "floor 1"), ("02", "floor 2")]
     assert got[0][3] and not got[1][3]
+
+
+def test_doors_are_counted_by_building_and_a_blank_one_is_in_neither_number():
+    day = 1709235658601  # 2024-02-29
+    rows = [{"b": b, "Automatic": a, "CreationDate": day} for b, a in (("TI", "Yes"), ("TI", "No"), ("TI", None), (None, "Yes"), ("SA", None))]
+    got = door_findings(rows, lambda r: r["b"])
+    assert list(got) == ["TI"] and got["TI"]["value"] == "1 of 2 surveyed" and got["TI"]["asOf"] == "2024-02"
 
 
 def test_how_many():

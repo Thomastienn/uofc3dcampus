@@ -47,7 +47,7 @@ def test_a_long_road_study_is_never_one_total():
 def test_road_days_add_both_ways_only_when_both_were_counted():
     a, b = road("E", ("2017-05-08", 0, 96, 1), ("2017-05-09", 0, 96, 1)), road("W", ("2017-05-08", 0, 96, 2))
     assert [(f["asOf"], f["value"], f["note"]) for f in road_findings([a, b])] == [
-        ("2017-05-08", 288, "Eastbound 96; westbound 192."), ("2017-05-09", 96, "Only eastbound was counted.")]
+        ("2017-05-09", 96, "Only eastbound was counted."), ("2017-05-08", 288, "Eastbound 96; westbound 192.")]
 
 
 def test_names_in_plain_words():

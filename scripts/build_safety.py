@@ -142,16 +142,16 @@ def device_spots(kind, name, source, doc, manual, plan, where):
     return out, missing
 
 
-def door_spots(rows, shapes, plan):
-    out = []
+def door_findings(rows, building):
+    """Building -> how many of its surveyed outside doors open by themselves or by a button. The doors are on the map already
+    (scripts/fetch_amenities.py). building: a row's building code, or None."""
+    by = defaultdict(list)
     for r in rows:
-        (x, z), = to_world([r["at"]])
-        b = building_at(x, z, shapes) or near_building(x, z, shapes).get("near")
-        month = datetime.fromtimestamp(r["CreationDate"] / 1000, UTC).strftime("%Y-%m")
-        f = fact("automatic-door", "Opens by itself or by a button", r["Automatic"], "doors", asOf=month)
-        out.append({"id": f"door-{r['OBJECTID']:03}", "kind": "outside-door", "name": f"Outside door, {plan[b][2]}" if b else "Outside door",
-                    **({"building": b} if b else {}), "at": r["at"], "findings": [f]})
-    return out
+        if (b := building(r)) and r["Automatic"] in ("Yes", "No"):
+            by[b].append(r)
+    return {b: {"key": "automatic-doors", "label": "Outside doors that open by themselves or by a button",
+                "value": f"{sum(r['Automatic'] == 'Yes' for r in rs)} of {len(rs)} surveyed", "mark": "signal", "sources": ["doors"], "method": "doors",
+                "asOf": max(datetime.fromtimestamp(r["CreationDate"] / 1000, UTC).strftime("%Y-%m") for r in rs)} for b, rs in by.items()}
 
 
 def washroom_places(rows, shapes, plan):
@@ -215,13 +215,22 @@ def main():
         fact("aed-pad-recall", "AED pad recall", "The AED page warns of a fault in Philips M5071A and M5072A pads, and says every emergency box holds instructions",
              "aeds", asOf=aeds["siteMapDate"], note="The page does not say when the warning was written or whether it is over."),
     ]
-    spots = door_spots(doors["rows"], shapes, plan)
+
+    def beside(row):
+        (x, z), = to_world([row["at"]])
+        return building_at(x, z, shapes) or near_building(x, z, shapes).get("near")
+
+    for b, f in door_findings(doors["rows"], beside).items():
+        places[b] = [*places.get(b, []), f]
+    methods = {"doors": {"formula": "The surveyed outside doors in or right beside the building, counted. Doors the survey left blank are not in either number.",
+                         "check": None, "wrongIf": "The survey missed doors, or a door was changed since 2024."}}
+    spots = []
     for kind, name, src, doc in (("aed", "AED", "aeds", aeds), ("help-phone", "Help phone", "phones", phones)):
         got, gone = device_spots(kind, name, src, doc, manual, plan, where)
         spots, missing = spots + got, missing + gone
     for row in missing:
         print("not on the plan:", *row, sep=" | ")
-    findings.write("safety", "Safety and access", sources, {}, places, spots)
+    findings.write("safety", "Safety and access", sources, methods, places, spots)
 
 
 if __name__ == "__main__":

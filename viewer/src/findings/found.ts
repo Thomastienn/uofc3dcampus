@@ -29,7 +29,7 @@ const GROUPS: [title: string, topics: string[]][] = [
   ["People and research", ["growth", "people-and-money", "units", "labs", "research"]],
   ["Access and safety", ["access-hours", "safety", "walks", "counts"]],
   ["Past and planned", ["history", "works", "planned"]],
-  ["Energy and nature", ["energy", "power", "climate-and-air", "canopy", "wildlife"]],
+  ["Energy and nature", ["energy", "power", "climate-and-air", "land", "canopy", "wildlife"]],
 ];
 const OTHER = "More about it";
 
