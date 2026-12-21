@@ -53,8 +53,8 @@ def read_room(text, codes):
     name, or by its code where a room number follows that our plans never use ("HRIC 4C62"). Calgary's "AB" is not a building."""
     text = tidy(text, codes)
     names = "|".join(sorted({*codes, *BLOCKS}, key=len, reverse=True))
-    number = r"(?:room |rm\.? ?|office |suite )?#?(\d{1,4}(?: ?[A-Z](?![A-Za-z0-9]))?(?:-(?:\d{1,3}|[A-Z]))?)(?![\dA-Za-z])"
-    aside = r"(?: ?\([^)]*\))?[ ,:–-]{0,3}"
+    number = r"(?:room |rm\.? ?|office |suite )?#?(\d{1,4}(?:(?: ?[A-Z]|[a-z])(?![A-Za-z0-9]))?(?:-(?:\d{1,3}|[A-Z]))?)(?![\dA-Za-z])"
+    aside = r"(?: ?\([^)]*\))?[ ,:–)-]{0,3}"
     found = []
     for m in re.finditer(rf"(?<![A-Za-z])({names}){aside}{number}", text):
         found.append((m.start(), BLOCKS.get(m[1], m[1]), m[2]))
