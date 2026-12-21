@@ -113,6 +113,9 @@ def load():
 
 def floor_y(floors):
     """Floor id -> metres above the ground floor: order 0 is G1; without a G1, floor 01 is ground."""
+    lost = [f["id"] for f in floors if f["order"] >= 1000 and f["id"] not in FLOOR_Y]  # parse_floorplans.py: 1000 + page
+    if lost:
+        raise SystemExit(f"level not understood, so no height: {lost}. Teach parse_floorplans.floor_order or add them to FLOOR_Y")
     has_g = any(f["order"] == 0 for f in floors)
     return {f["id"]: FLOOR_Y.get(f["id"], STOREY * (f["order"] - 1 if f["order"] >= 1 and not has_g else f["order"]))
             for f in floors}

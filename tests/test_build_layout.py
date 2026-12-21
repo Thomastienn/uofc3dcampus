@@ -2,6 +2,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import build_layout as bl  # noqa: E402
@@ -168,3 +169,11 @@ def test_osm_anchor_ignores_a_plan_stub_missing_in_osm():
     assert np.hypot(*(w["S"]["floors"]["S/F01"][1] - o)) > 4.9
     w = bl.layout(blds, cen, origin, comp, ref, osm, shapes={"S": block})
     assert np.allclose(w["S"]["floors"]["S/F01"][1], o, atol=0.1)
+
+
+def test_floor_y_stops_on_a_level_the_parser_could_not_order(monkeypatch):
+    floors = [{"id": "X/F01", "order": 1}, {"id": "X/FMezz", "order": 1001}]
+    with pytest.raises(SystemExit, match="X/FMezz"):
+        bl.floor_y(floors)
+    monkeypatch.setattr(bl, "FLOOR_Y", {"X/FMezz": 2.0})  # placed by hand
+    assert bl.floor_y(floors) == {"X/F01": 0.0, "X/FMezz": 2.0}

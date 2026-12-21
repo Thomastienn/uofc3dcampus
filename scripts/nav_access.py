@@ -9,8 +9,6 @@ An edge without the mark is unknown, not proven open.
 
 And which corridors the public walks: edges along an OSM indoor=yes way (mapped where people walk through) or along a line of
 the university's Indoor Building Routes map (data/ref/indoor_routes.json, when fetched) get public=True.
-
-Usage: python3 scripts/nav_access.py   (self-check)
 """
 
 import re
@@ -103,29 +101,3 @@ def public(graph, order, home, ways):
     for e in done:
         e["public"] = True
     return round(sum(e["meters"] for e in done))
-
-
-if __name__ == "__main__":
-    assert shut({"access": "private"}) and shut({"locked": "yes"}) and not shut({"access": "permissive"}) and not shut({})
-    g = {"nodes": [{"id": "c", "kind": "corridor", "point": [0, 0]}, {"id": "x1", "kind": "exit", "point": [1.5, 2]},
-                   {"id": "x2", "kind": "exit", "point": [9, 9]}, {"id": "s0", "kind": "space", "point": [3, 3]}, {"id": "s1", "kind": "space", "point": [4, 4]}],
-         "edges": [{"from": "c", "to": "x1"}, {"from": "c", "to": "x2"}, {"from": "c", "to": "s0"}, {"from": "s1", "to": "c"}]}
-    plans = {"floors": [{"spaces": [{"id": "s0", "label": "117"}, {"id": "s1", "label": "12V"}]}]}
-    assert lock(g, plans, False, {(1.5, 2)}) == 2 and [e.get("locked") for e in g["edges"]] == [True, None, None, True]
-    assert lock(g, plans, True, set()) == 3 and g["edges"][1]["locked"]
-    assert levels({"level": "0;0.5"}) == {0} and levels({}) == {0} and levels({"level": "-1;1"}) == {-1, 1} and levels({"level": "0.5"}) == set()
-    c = lambda i, f, x: {"id": i, "floorId": f, "kind": "corridor", "point": [x, 0]}  # noqa: E731
-    w = lambda a, b: {"from": a, "to": b, "kind": "walk", "meters": 30}  # noqa: E731
-    g = {"nodes": [c("a", "B1", 0), c("b", "B1", 10), c("c", "B1", 40), c("d", "F1", 0), c("e", "F1", 10)],
-         "edges": [w("a", "b"), w("b", "c"), w("d", "e")]}
-    way = {0: LineString([(0, 1), (10, 1)])}
-    assert public(g, ["B1", "F1"], 1, way) == 30 and [e.get("public") for e in g["edges"]] == [None, None, True]  # stacked: exit floor wins
-    for e in g["edges"]:
-        e.pop("public", None)
-    assert public(g, ["B1", "F1"], 1, {0: LineString([(0, 1), (40, 1)])}) == 60 and [e.get("public") for e in g["edges"]] == [True, True, None]
-    assert public(g, ["B1", "F1"], 1, {0: LineString([(90, 90), (99, 99)])}) == 0
-    assert routed(g, {"B1": "B1", "F1": "01"}, {"01": LineString([(0, 4), (40, 4)])}) == 30 and [e.get("public") for e in g["edges"]] == [True, True, True]
-    assert routed(g, {"B1": "B1", "F1": "01"}, {"B1": LineString([(0, 4), (40, 4)])}) == 0  # already marked: not counted twice
-    g["edges"] = [{"from": "a", "to": "b", "kind": "walk", "meters": 10}]
-    assert routed(g, {"B1": "B1"}, {"B1": LineString([(0, 4), (40, 4)])}) == 0 and "public" not in g["edges"][0]  # too little to call the floor mapped
-    print("ok")

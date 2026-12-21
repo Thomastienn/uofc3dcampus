@@ -198,6 +198,8 @@ def build_floor(g, floor, xf, ground=False, doors=(), outs=()):
     # rooms the plans give no way in: cut off, through drawn doors, from the floor's main part. Guess for them (no rot: no door leaf drawn): a door on the longest wall shared with
     # each corridor part, and one to every room they touch
     on = {n["id"] for n in g.nodes if n["floorId"] == fid}
+    if not on:  # no space with a usable outline
+        return rooms
     find = groups(g, on)
     size = Counter(find(n) for n in on)
     main = size.most_common(1)[0][0]
