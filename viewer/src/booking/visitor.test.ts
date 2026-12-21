@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cancelUrl, emailOk, inboxFor, phoneOf, postBooking, readContact, readMine } from "./visitor.ts";
+import { addMine, loadContact, loadMine, saveContact, cancelUrl, emailOk, inboxFor, phoneOf, postBooking, readContact, readMine } from "./visitor.ts";
 
 const good = { bookId: "cs_AbC123", eid: 7556, start: "2026-12-14 10:00:00", end: "2026-12-14 12:00:00", made: "2026-12-11 15:00:00" };
 
@@ -54,4 +54,23 @@ test("postBooking: a fake answer per status, never the real service", async () =
   assert.equal((await postBooking(req, answer(200, {}))).ok, false); // no booking id: not booked
   const down = await postBooking(req, (async () => { throw new TypeError("Failed to fetch"); }) as typeof fetch);
   assert.ok(!down.ok && down.library);
+});
+
+test("postBooking: with no answer it does not say the booking failed, as it may have gone through", async () => {
+  const lost = await postBooking(req, (async () => { throw new TypeError("Failed to fetch"); }) as typeof fetch);
+  assert.match(lost.ok ? "" : lost.error, /may have gone through/);
+});
+
+test("storage blocked: nothing saved reads as nothing, and saving does not throw after a booking", () => {
+  const was = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { throw new DOMException("denied", "SecurityError"); } });
+  try {
+    assert.equal(loadContact(), null);
+    assert.deepEqual(loadMine(), []);
+    saveContact({ fname: "A", lname: "B", email: "a@ucalgary.ca" });
+    addMine({ bookId: "b1", eid: 1, start: req.start, end: req.end, made: req.start }, req.start);
+  } finally {
+    if (was) Object.defineProperty(globalThis, "localStorage", was);
+    else delete (globalThis as { localStorage?: unknown }).localStorage;
+  }
 });

@@ -3,7 +3,7 @@ import { BARE } from "../../quality";
 import { readTraffic, TRAFFIC_KEY, type Traffic } from "../../life/movers/cars/rush";
 import type { Stage } from "../../stage";
 import { ui } from "../store";
-import { LABEL_KINDS, LABELS_KEY, readLabels, remember, type LabelKind, type Labels } from "./labels";
+import { LABEL_KINDS, LABELS_KEY, readLabels, recall, remember, type LabelKind, type Labels } from "./labels";
 import { MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./models";
 
 interface Deps {
@@ -44,7 +44,7 @@ export function applySettings(st: Stage, { exteriors, surr, showExteriors, keep 
     setModels(ui.get().models);
     remember(TRAFFIC_KEY, t);
   }
-  setTraffic(readTraffic(localStorage.getItem(TRAFFIC_KEY)));
+  setTraffic(readTraffic(recall(TRAFFIC_KEY)));
 
   return { setLabels, setModels, setTraffic };
 }

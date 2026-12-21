@@ -9,9 +9,9 @@ export type { Bookable, BookableRoom, Item };
 export const itemUrl = (eid: number) => `https://workrooms.ucalgary.ca/space/${eid}`;
 
 let loading: Promise<Bookable | null> | undefined;
-/** data/bookable_rooms.json; null when it is missing (nothing is bookable then). */
+/** data/bookable_rooms.json; null when it does not load (nothing is bookable then), and tried again on the next open. */
 export const loadBookable = () =>
-  (loading ??= fetch("/bookable_rooms.json").then((r) => r.json() as Promise<Bookable>).catch(() => null));
+  (loading ??= fetch("/bookable_rooms.json").then((r) => r.json() as Promise<Bookable>).catch(() => ((loading = undefined), null)));
 
 /** The bookable room on floor f labelled label, if any. */
 export const roomAt = (d: Bookable, f: string, label: string) => d.rooms.find((r) => r.f === f && r.label === label);

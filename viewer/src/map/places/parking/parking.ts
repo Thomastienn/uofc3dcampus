@@ -117,7 +117,7 @@ let loading: Promise<Parking | null> | undefined;
 /** data/parking.json, fetched once; null without it: the map keeps OSM's markers and no lot has facts. */
 export const loadParking = () =>
   (loading ??= fetch("/parking.json").then((r) => r.json()).then((parking: Parking) => (ui.set({ parking }), addCredits(parking.credits), parking))
-    .catch((e) => (console.warn("no parking.json", e), null)));
+    .catch((e) => (console.warn("no parking.json", e), (loading = undefined), null)));
 
 /** data/parking_seen.json (scripts/count_parked.py): fields names each car's numbers ("x", "z", "heading", "length", "width", ...); outline: world metres, x east, z south. */
 export interface Seen { fields: string[]; lots: Record<string, { cars: number[][]; outline: number[][] }> }
@@ -125,7 +125,7 @@ export interface Seen { fields: string[]; lots: Record<string, { cars: number[][
 let seen: Promise<Seen | null> | undefined;
 /** The file, fetched once; null without it. Here and not in LotSeen.tsx: the map modes (campus/modes/zones.ts) read it too,
  *  and must not pull the overlay's React and Astryx into the map's chunk. */
-export const loadSeen = () => (seen ??= fetch("/parking_seen.json").then((r) => r.json() as Promise<Seen>).catch(() => null));
+export const loadSeen = () => (seen ??= fetch("/parking_seen.json").then((r) => r.json() as Promise<Seen>).catch(() => ((seen = undefined), null)));
 
 const years = new Map<number, Promise<Seen | null>>();
 /** The cars counted on an earlier photo, one of Parking.photos (the last of those is loadSeen's), fetched when first asked for; null when it
