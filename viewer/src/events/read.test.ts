@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readIcs, readTribe } from "./read.ts";
+import { plain, readIcs, readTribe } from "./read.ts";
 
 const ics = (...events: string[]) => ["BEGIN:VCALENDAR", ...events.map((e) => `BEGIN:VEVENT\r\n${e}\r\nEND:VEVENT`), "END:VCALENDAR"].join("\r\n");
 
@@ -47,4 +47,18 @@ test("The Events Calendar's JSON: UTC times, an all-day end at midnight, odd fie
     { title: "Cinemania – Free", host: "SU", start: Date.UTC(2026, 11, 12, 1), end: Date.UTC(2026, 11, 12, 3), place: "That Empty Space", url: "https://su.ca/e", tags: ["Film"] },
     { title: "Closed", host: "SU", start: Date.UTC(2026, 11, 12, 6), end: Date.UTC(2026, 11, 13, 6), allDay: true, place: "Online", url: "", tags: [] },
   ]);
+});
+
+test("iCalendar times in another zone are moved to theirs; a zone not known is read as Calgary's", () => {
+  const at = (zone: string) => readIcs(ics(`SUMMARY:Talk\r\nDTSTART;TZID=${zone}:20270712T170000`), "A club")[0].start;
+  assert.equal(at("America/Toronto"), Date.UTC(2027, 6, 12, 21));
+  assert.equal(at('"Europe/London"'), Date.UTC(2027, 6, 12, 16));
+  for (const zone of ["America/Edmonton", "Canada/Mountain", "Mountain Standard Time"]) assert.equal(at(zone), Date.UTC(2027, 6, 12, 23), zone);
+});
+
+test("plain: emails go, and a long text with no spaces does not stall", () => {
+  assert.equal(plain("ask mailto:a@b.ca, <c.d@e.ca> or f@g@h.ca now", 200), "ask , <> or f@ now");
+  const from = performance.now();
+  plain("a".repeat(100_000), 200);
+  assert.ok(performance.now() - from < 1000); // 4 s when each letter started a search of its own
 });

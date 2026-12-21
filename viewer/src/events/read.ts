@@ -30,11 +30,12 @@ export const goneAt = (e: CampusEvent) => (e.missing === "end" ? e.start + 2 * 3
 export const UTC_OFFSET = -6 * 3600e3;
 
 const ENTITY: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-const EMAIL = /(?:mailto:)?[^\s@<>(),;:]+@[^\s@<>(),;:]+\.[^\s@<>(),;:]+/gi;
+// starts only where a word does: from every letter, a long text with no spaces took seconds. Not a lookbehind: older Safari has none
+const EMAIL = /(^|[\s@<>(),;:])(?:mailto:)?[^\s@<>(),;:]+@[^\s@<>(),;:]+\.[^\s@<>(),;:]+/gi;
 /** One line of plain text at most `max` long: entities read, emails and extra space out. */
 export const plain = (s: string, max: number) => s
   .replace(/&(?:#x([\da-f]{1,5})|#(\d{1,6})|(\w+));/gi, (m, hex, dec, name) => (name ? ENTITY[name.toLowerCase()] ?? m : String.fromCodePoint(hex ? parseInt(hex, 16) : +dec)))
-  .replace(EMAIL, "").replace(/\s+/g, " ").trim().slice(0, max);
+  .replace(EMAIL, "$1").replace(/\s+/g, " ").trim().slice(0, max);
 /** A web address, or "": links go on the page, so nothing like javascript: may pass. */
 export const web = (s: string) => (/^https?:\/\/\S{1,400}$/i.test(s) ? s : "");
 /** A web address as the place is a meeting link: the event's own page gives it to those who sign up. */
@@ -42,12 +43,20 @@ const placeOf = (s: string) => (/^https?:\/\//i.test(s.trim()) ? "Online" : plai
 
 const unescape = (s: string) => s.replace(/\\([nN,;\\])/g, (_, c: string) => (c === "n" || c === "N" ? "\n" : c));
 
-/** An iCalendar date or date-time; a time with no Z is taken as Calgary's. NaN when not understood. */
-function icsTime(v: string): number {
+/** How far zone is from UTC at a moment, ms; Calgary's for a zone Intl does not know ("Mountain Standard Time"). */
+function offsetAt(zone: string, at: number): number {
+  try { return Date.parse(`${new Date(at).toLocaleString("sv-SE", { timeZone: zone }).replace(" ", "T")}Z`) - at; } catch { return UTC_OFFSET; }
+}
+
+/** An iCalendar date or date-time; a time with no Z is its TZID's, else Calgary's. NaN when not understood. */
+function icsTime(v: string, zone = ""): number {
   const m = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)(Z?))?$/.exec(v.trim());
   if (!m) return NaN;
   const [, y, mo, d, h = "0", mi = "0", s = "0", z] = m;
-  return Date.UTC(+y, +mo - 1, +d, +h, +mi, +s) - (z ? 0 : UTC_OFFSET);
+  const wall = Date.UTC(+y, +mo - 1, +d, +h, +mi, +s);
+  if (z) return wall;
+  if (!zone || /^(America\/Edmonton|Canada\/Mountain)$/.test(zone)) return wall - UTC_OFFSET; // not Intl's, see UTC_OFFSET
+  return wall - offsetAt(zone, wall - offsetAt(zone, wall)); // twice: the first may fall across a clock change
 }
 
 /** Events of an iCalendar file; throws when it is not one. host: for events that do not name theirs.
@@ -55,7 +64,7 @@ function icsTime(v: string): number {
 export function readIcs(text: string, host: string): CampusEvent[] {
   if (!text.includes("BEGIN:VCALENDAR")) throw new Error("not an iCalendar file");
   return text.replace(/\r?\n[ \t]/g, "").split("BEGIN:VEVENT").slice(1).flatMap((block) => {
-    const f: Record<string, string> = {}, tags: string[] = [];
+    const f: Record<string, string> = {}, zone: Record<string, string | undefined> = {}, tags: string[] = [];
     let allDay = false;
     for (const line of block.split("END:VEVENT")[0].split(/\r?\n/)) {
       // parameters may quote a colon: LOCATION;ALTREP="https://...":Room 1
@@ -63,9 +72,10 @@ export function readIcs(text: string, host: string): CampusEvent[] {
       if (!m) continue;
       if (m[1] === "CATEGORIES") tags.push(plain(unescape(m[3]), 80));
       else f[m[1]] ??= unescape(m[3]); // the first: an alarm inside the event has its own DESCRIPTION
+      zone[m[1]] ??= /;TZID="?([^";]+)/.exec(m[2])?.[1];
       if (m[1] === "DTSTART") allDay = /^\d{8}$/.test(m[3].trim());
     }
-    const start = icsTime(f.DTSTART ?? ""), end = f.DTEND ? icsTime(f.DTEND) : allDay ? start + 864e5 : start, title = plain(f.SUMMARY ?? "", 200);
+    const start = icsTime(f.DTSTART ?? "", zone.DTSTART), end = f.DTEND ? icsTime(f.DTEND, zone.DTEND) : allDay ? start + 864e5 : start, title = plain(f.SUMMARY ?? "", 200);
     // "Busy" is what Google shows of a private entry. TENTATIVE stays: Luma marks every event so
     if (!title || title === "Busy" || f.STATUS === "CANCELLED" || !(end >= start)) return [];
     const url = web(f.URL?.trim() ?? "") || (/https:\/\/(?:luma\.com|lu\.ma)\/[\w-]+/.exec(f.DESCRIPTION ?? "")?.[0] ?? "");
