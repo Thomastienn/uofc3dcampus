@@ -38,6 +38,12 @@ Use **Floor** to change levels. You keep your spot and the way you look, so a st
 
 The walls and room labels follow the campus plans. The viewer estimates some doorway gaps and adjusts landing points to nearby walkable space. If a doorway is hard to cross, use the floor map or **Teleport**. Some floors have limited detail. Finishes, signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions.
 
+## Signs
+
+Signs hang over the corridors in the building's own colour. At each crossing, over a door across a corridor and along a long corridor, an arrow shows which way the rooms, the nearest stairs, elevator and washrooms, the exits and the next building lie. A sign that would repeat the one before it is left out. The back of a sign names the floor and the building. Stairs and elevators have a board with the floor number over their door, and a pictogram that stands out from the wall. Washrooms have a neutral pictogram, because the plans do not say for whom they are. A room's sign also says what the room is for when a source does.
+
+`viewer/src/explore/indoor/signs/` works all of this out from the floor's navigation graph. Everything lies the way the shortest walk goes. No sign points through a locked door or a room, or to an emergency exit. What the graph does not join to the corridors is left out. In a range such as 202 – 223, no room of the floor in between lies another way, except a room whose own door is at the crossing. The look and the places of the signs are illustrative.
+
 ## Doors
 
 You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 227 outside doors and 103 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.

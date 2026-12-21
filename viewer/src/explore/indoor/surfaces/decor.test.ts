@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import type { NavGraph } from "../../../../../schema/floorplan";
 import type { BuiltFloor } from "../../../campus/scene";
 import { decorate } from "./decor.ts";
-import { doorSigns } from "./roomSigns.ts";
 import { slabPlan } from "./slabs.ts";
 
 test("floor slabs follow disjoint wings and leave courtyards open", () => {
@@ -38,23 +36,6 @@ function floor(): BuiltFloor {
   return { id: "MS/F02", group: new THREE.Group(), level: "2", y: 4, order: 2,
     x: { mpp: 1, origin: [0, 0] }, region: [0, 0, 4, 4], rooms: [["203A", 2, 2, "room"]] };
 }
-
-test("only the current floor's drawn room-to-corridor doors have signs", () => {
-  const f = floor();
-  const graph: NavGraph = {
-    nodes: ["drawn", "guessed", "other", "private"].map((id) => ({
-      id, kind: "door", point: [4, 2], floorId: id === "other" ? "MS/F03" : f.id, rot: id === "guessed" ? undefined : Math.PI / 2,
-    })),
-    edges: ["drawn", "drawn", "guessed", "other", "private"].map((to) => ({
-      from: "room", to, kind: "walk", accessible: true, meters: 1, room: to === "private" ? true : undefined,
-    })),
-  };
-  const signs = doorSigns(f, graph);
-  assert.equal(signs.length, 1);
-  assert.equal(signs[0].text, "203A");
-  assert.ok(signs[0].x > 4);
-  assert.equal(signs[0].z, 2);
-});
 
 test("a tall space is cut from the ceiling but not the floor", () => {
   const walls = new Float32Array([0, 0, 10, 0, 10, 0, 10, 6, 10, 6, 0, 6, 0, 6, 0, 0]);

@@ -24,8 +24,8 @@ export type Opened = ReturnType<typeof openFloor>;
 /** Keep the map selection intact. Isolate just this storey, including in buildings with overlapping mezzanines.
  *  ENG floor 01 is walked through the Engineering hall (explore/hall) instead of the plan's closed rooms 122 and 135.
  *  Other halls keep the plan and are dressed on it (explore/dressing).
- *  `doors`: the floor's own, `name(code)`: what a link's sign says. */
-export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: ReturnType<typeof walkClip>, lights: Fixture[], spaces: Tall[], doors: Door[], name: (code: string) => string) {
+ *  `doors`: the floor's own, `name(code)`: what a link's sign says, `use(room)`: what a room's sign says under its number. */
+export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: ReturnType<typeof walkClip>, lights: Fixture[], spaces: Tall[], doors: Door[], name: (code: string) => string, use: (room: string) => string | undefined) {
   const level = HALL_LEVELS[f.id], cut = level != null && f.walls ? hallCut(f.id) : null;
   const dressed = dress(b, f, spaces);
   // The walked copy of floor 01: the plan's walls with the hall opened. The floor itself is not touched.
@@ -40,7 +40,10 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
   const bareWall = (i: number) => !!(tall?.open(i) || dressed?.glazed(i)); // no facade there
   const lit = (l: Fixture) => (cut && f.id === HALL_FLOOR ? !cut.inside(l.x, l.z) : true) && (tall?.lit(l.x, l.z) ?? true) && (dressed?.lit(l.x, l.z) ?? true);
   const framed = dressed ? { ...graph, nodes: graph.nodes.filter((n) => n.floorId !== f.id || n.kind !== "door" || !dressed.replaces(...n.point)) } : graph;
-  const finish = decorate(shown, framed,lights.filter(lit), cut ?? undefined, tall || dressed ? { holes: tall?.holes ?? [], open: bareWall } : undefined, gaps);
+  const finish = decorate(shown, framed,lights.filter(lit), cut ?? undefined, tall || dressed ? { holes: tall?.holes ?? [], open: bareWall } : undefined, gaps, {
+    where: { code: b.id, name: b.name, level: f.level }, use, exits: doors.filter((d) => !d.to),
+    links: links.map((l) => ({ name: l.name, at: l, inner: l.t.door.inner })),
+  });
   const view = f.y >= 0 ? landscape(b, f, cut?.ground, tall?.pit) : null;
   const hide = [
     ...b.floors.filter((o) => o !== f).map((o) => o.group),
