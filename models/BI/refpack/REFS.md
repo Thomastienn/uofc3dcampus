@@ -20,6 +20,9 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 | ../refs/ref1_qyd_aerial.jpg (Commons, CC BY 2.5) | ~2007, winter | SW, SE, roof (oblique from the SSW) |
 | Street View, UC Geospatial pano on Campus Drive (view only) | Jul 2026 | NE frontal (camera fitted, rms ~2 px) |
 | Street View, pano S of the S tower (view only) | Jul 2026 | S tower, SW face base, ST pedway |
+| Street View, pano on the SE lawn, sv_seB1.png (view only) | Jun 2026 | SE door bay, floor 01 and B1 (camera fitted) |
+| Street View, pano E of the building, sv_se_face.png (view only) | Jul 2026 | SE face, all rows, between trees |
+| City aerial, data/ref/pictometry_2026 z20 (view only) | Sep 2026 | roof: W corner, NW half |
 | UCalgary drone panos DJI_0911, DJI_0961 (view only) | 2019-20 | NE, SE, NW (receding), roof |
 | Esri World Imagery z20 (view only) | current | roof |
 | NRCan HRDEM LiDAR (view only rasters) | 2020 | all heights |
@@ -51,6 +54,25 @@ NW face: no usable ground photo (parking lot side; no Street View pano reached i
 | Penthouse roof | 28.1 | lidar |
 | Four stacks (3 x 3.4 m) | 30.6 | lidar centres, seen |
 
+## Remodel of 2026-12-21 (newest photo wins)
+
+- Glazing: windows run from pier to pier; lights ~1 m wide; a bar at mid height with a dark opaque lower half
+  [seen sv_ne_wide, sv_se_face, Jul 2026; sv_seB1, Jun 2026]. NW face carried over [inferred].
+- Fascia: the top 2.4 m (z 21.6 to 24.0, fitted camera, rms ~1.5 px) stands proud over a shadow line [seen
+  sv_ne_wide, Jul 2026]; depth 0.3 m and the other three faces [inferred].
+- SE and SW: a projecting sill band 1.15 m high under the floor-01 windows, a set-back panel below it, then the B1
+  row [seen sv_seB1, Jun 2026; sv_se_face, sv_sw_s, Jul 2026].
+- B1 heads: the photos put them 4.6-5.0 m under the floor-01 heads (z about -1.5 to -1.9) and the grade near z -4.
+  LiDAR and the viewer's terrain have the grade at -3.0 to -3.4. So B1 windows have their head at -1.6 and run down
+  to the grade; the SE door keeps a 2 m leaf, with its head at -1.05 (0.6-0.8 m too high).
+- SW door: it is in the W chamfer of the S tower, not in the corner bay [seen sv_sw_s, Jul 2026]; solid and dark.
+- Low concrete wall ~7.5 m in front of the SE door [seen sv_seB1, Jun 2026].
+- Concrete: library cream without a darkening tint (sunlit photo 222,216,185). Roofs: grey-tan pavers on the main
+  roof and the penthouse (sunlit aerial 175,170,157).
+- Roof: round silver ducts, hoods, hatches, vents and six blue crossover steps, traced on Esri z20 with its lean
+  removed (fitted on the eight domes); the W part matches the Sep 2026 aerial. Two of the four stacks are tan
+  louvred boxes, two are fan units [seen Esri, lidar centres]. Heights of the ducts [inferred].
+
 ## Faces
 
 NE face (Campus Drive) [seen, SV 2026 + drone]
@@ -76,34 +98,25 @@ NW face [plan, drone receding view only]
 Towers [seen]: solid concrete, no windows, two dome skylights each on a small curb (curb [inferred]).
 
 Roof [seen drone, sat]
-- Grey-tan concrete pavers; penthouse of dark olive ribbed metal with a light grey roof; four square
-  stacks on its sides; silver duct runs off the penthouse NE side (4 parallel runs and a cross run)
-  and SW side, small units. Duct routing and unit sizes are approximate [inferred]. Ducts are square
-  (real ones are round). Blue steel crossover stairs not modelled.
+- Grey-tan concrete pavers; penthouse of dark olive ribbed metal with a paver-coloured roof; four
+  stacks on its edges. Ducts and units: see the 2026-12-21 list.
 
 ## Known gaps
 
 - Loading doors not modelled. Pedway landing on the SW face is the separate model `BR_BI_ST`.
-- SE B1 door: photo shows a ~3 m blank spandrel stack above the door head, model ~1.5 m before the floor-01 window [seen sv Jun 2026; not fixed]. NW, N and E towers: no photo [inferred].
+- NW long face, N and E towers: no ground photo from 2020 or later (three Street View viewpoints tried) [inferred].
 - B1/B2 below the uphill grade not modelled separately (walls run down to z -3.4 everywhere).
-- Window transoms and spandrel panel joints not modelled.
+- Panel joints of the towers and spandrels not modelled.
 
 ## Entrances (ak.entrance)
 
 - NE corner bay (OSM node at u 2.8 on that face, level 1) [position from OSM; glazed bay seen in SV,
   low res]: double glazed door with sidelights and a transom, recessed 0.35 m, concrete canopy 1.4 m
   out [inferred depth]. Leaf width and frame colour [inferred].
-- SE face, first bay from the S tower (OSM node at plan a -23.9, level 0) [position from OSM, look
-  inferred]: double glazed door in the B1 window bay, floor at the local grade -2.8 [lidar,
-  interpolated]. The render ground sits at -0.02: `ent_SE` is rendered from the .blend with the ground lowered.
-- SE B1 door [seen sv Jun 2026, https://www.google.com/maps/@51.079436,-114.1256082,1112a,35y,331h,90t]:
-  recessed dark glazed door, dark thin frames, spandrel overhang, no step, flat paving; low concrete
-  retaining/seat block ~0.5 m in front (modelled as a plain block, benches not modelled) [seen sv].
-  cmp: `renders/view_only/cmp_sv_seB1.jpg` (view only, not committed).
+- SE face, first bay from the S tower (OSM node at plan a -23.9, level 0) [position from OSM; look seen sv_seB1, Jun
+  2026, https://www.google.com/maps/@51.079436,-114.1256082,1112a,35y,331h,90t]: the whole bay is recessed dark glazing
+  with a double door, no step; floor at the local grade -3.1. Render `ent_SE` with MK_GROUND=-3.3.
 - NE bay [seen sv Jul 2026, low res]: dark ground glazing behind a low stepped concrete wall ~1 m (modelled
   as a plain block, planter and sign pillar not). Double door, sidelights, transom, canopy [inferred].
-- SW corner bay, S tower foot [seen sv Jul 2026]: narrow dark single door ~0.8 m, B1 grade (added, floor
-  -3.0 [inferred from grade -3.3]); dark B1 openings beside it match the B1 window row [seen sv].
-- Wall colour [seen sv]: warm beige/cream, model tint (0.88, 0.85, 0.78) (was pinker). Window rhythm
-  (strip bands between deep spandrels, ~7 panes per 4 m bay) matches [seen sv].
+- S tower, W chamfer [seen sv_sw_s, Jul 2026]: narrow dark solid single door ~0.8 m, floor at grade -3.35.
 - No web search beyond Street View (two OSM nodes, both placed). cmp: before | after `renders/ent_NE_before_after.jpg`.
