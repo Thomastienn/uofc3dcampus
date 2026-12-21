@@ -1,6 +1,6 @@
 // Is anyone ever sent through a card-locked door when a way without one exists? Every start and destination a user can pick,
 // on the baked campus graph, with the prices viewer/src/route/nav.ts really uses. See SKILL.md for the argument and the limits.
-// usage: node --experimental-test-module-mocks check.mjs [--all | --selftest] [--workers=N]
+// usage: node --experimental-test-module-mocks check.mjs [--all | --selftest] [--workers=N] [--shard=i/n]
 import { mock } from "node:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
@@ -168,11 +168,13 @@ async function main() {
   const c = setup(load(graphs)), { nodes } = c.nav, N = Infinity, cold = toK(1), hard = toK(1);
   const stairs = [...new Set(PRESETS.map((p) => p.prefs.stairs))], rooms = [...new Set(PRESETS.map((p) => p.prefs.rooms))];
   const preset = (o, ice) => stairs.flatMap((s) => rooms.map((r) => [{ outdoor: o, stairs: s, rooms: r }, ice]));
-  const list = process.argv.includes("--all")
+  const [shard, shards] =(process.argv.find((a) => a.startsWith("--shard="))?.slice(8) ?? "1/1").split("/").map(Number);
+  const list = (process.argv.includes("--all")
     ? [...Array.from({ length: 21 }, (_, i) => toK(i / 20)).flatMap((o) => [...preset(o, 1), ...preset(o, ICY)]), ...preset(fastestOutdoor({ icy: true }), 1)] // every preset in every weather
-    : [...preset(0, 1), ...preset(cold, ICY), [{ outdoor: N, stairs: hard, rooms: N }, 1], [{ outdoor: OUTSIDE_MIN - 1, stairs: hard, rooms: N }, 1], [{ outdoor: hard, stairs: hard, rooms: 0 }, ICY], [{ outdoor: 0, stairs: 0, rooms: 0 }, 1]]; // the presets in the mildest and worst weather, and corners of the sliders
+    : [...preset(0, 1), ...preset(cold, ICY), [{ outdoor: N, stairs: hard, rooms: N }, 1], [{ outdoor: OUTSIDE_MIN - 1, stairs: hard, rooms: N }, 1], [{ outdoor: hard, stairs: hard, rooms: 0 }, ICY], [{ outdoor: 0, stairs: 0, rooms: 0 }, 1]]).filter((_, i) => i % shards === shard - 1); // the presets in the mildest and worst weather, and corners of the sliders
   const step = +(process.argv.find((a) => a.startsWith("--workers="))?.slice(10) ?? Math.max(1, availableParallelism() >> 1));
   if (!c.locked || !c.points.length) { console.log("FAIL no locked door in the data: nothing was checked"); process.exit(1); }
+  if (!list.length) { console.log("FAIL no setting in this shard: nothing was checked"); process.exit(1); }
   const g = c.g, small = trim(g, c.points), sent = Object.fromEntries(Object.entries(small.g).map(([k, v]) => [k, typeof v === "number" ? v : shared(v)]));
   console.log(`${nodes.length} nodes, ${c.locked} locked edges, ${c.points.length} points to compare on ${small.g.n} nodes, ${list.length} settings, ${step} workers`);
   const workers = Array.from({ length: step }, () => new Worker(new URL(import.meta.url), { workerData: sent, execArgv: process.execArgv }));

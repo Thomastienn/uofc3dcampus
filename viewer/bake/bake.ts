@@ -38,7 +38,7 @@ const entries = index.buildings.filter((b) => layout.buildings[b.id]);
 const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const placed = entries.filter((b) => layout.buildings[b.id].status === "placed");
 
-// data/graph/ is gitignored and slow to build (4-7 min), so bake only checks it: build_graph.py --check names the inputs whose
+// data/graph/ is gitignored and slow to build (2-3 min), so bake only checks it: build_graph.py --check names the inputs whose
 // content changed since the last build. Dev warns (rebuild if the change can move nodes); --strict (npm run build) fails
 if (!only.length) try {
   execFileSync("python3", [new URL("../../scripts/build_graph.py", import.meta.url).pathname, "--check"], { stdio: "inherit" });

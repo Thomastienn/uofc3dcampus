@@ -34,9 +34,12 @@ def bends(area, a, b):
         if i is None or i == 1:
             break
         todo.discard(i)
-        for j in todo:
-            d = dist[i] + math.dist(pts[i], pts[j])
-            if d < dist.get(j, math.inf) and sees(area, pts[i], pts[j]):
+        # only what is nearer than before, and than b: no shortest walk to b goes past it
+        near = [(j, d) for j in todo if (d := dist[i] + math.dist(pts[i], pts[j])) < min(dist.get(j, math.inf), dist.get(1, math.inf))]
+        if not near:
+            continue
+        for (j, d), clear in zip(near, area.contains(shapely.linestrings([(pts[i], pts[j]) for j, _ in near]))):  # sees(), all at once
+            if clear or pts[i] == pts[j]:
                 dist[j], prev[j] = d, i
     if 1 not in dist:
         return None
