@@ -15,7 +15,7 @@ import { OPTIONS, routeOptions, SAME, shared, type RouteOption } from "./options
 import { groundSay } from "./ground";
 import { navGraph } from "./graphs";
 import { routeLines } from "./line/draw";
-import type { Track } from "./walkthrough/walk";
+import { stretchOf, type Track } from "./walkthrough/walk";
 import { trip } from "./tour";
 import { placeWalks } from "./walks";
 import { reachLayer } from "./reach/layer";
@@ -233,12 +233,9 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       const r = ui.get().route;
       if (!r || r.busy) return;
       const { i, p } = w.track.at(w.s);
-      // at least one edge, even when the next node is farther than AVOID_M
-      const ids = new Set<string>();
-      for (let k = i; k < w.nodes.length && (k <= i + 1 || w.track.cum[k] <= w.s + AVOID_M); k++) ids.add(w.nodes[k].id.split("~")[0]);
-      // the walk is the smoothed path (line/smooth.ts), which skips graph nodes: avoid every graph node of the route over that stretch
-      const raw = lines.chosen?.o.nodes ?? [], at = raw.flatMap((n, k) => (ids.has(n.id) ? [k] : []));
-      for (let k = at[0] ?? 0; k <= (at[at.length - 1] ?? -1); k++) avoid.add(raw[k].id);
+      let end = i + 1; // at least one edge, even when the next node is farther than AVOID_M
+      while (end < w.nodes.length - 1 && w.track.cum[end + 1] <= w.s + AVOID_M) end++;
+      for (const n of stretchOf(lines.chosen?.o.nodes ?? [], w.nodes, i, end)) avoid.add(n.id);
       const name = "kind" in r.from && r.from.kind === "here" ? r.from.name : "Where you are";
       if (w.s < 1) return routeTo(r.from, r.stops, false, r.listed, r.loop);
       return resume({ kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, i);

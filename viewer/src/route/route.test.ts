@@ -71,3 +71,11 @@ test("resume goes on to the stops not reached yet, in their order, and a round t
   assert.deepEqual(names(), ["a"]);
 });
 
+test("avoid ahead on a way there and back avoids only the stretch ahead", async () => {
+  const { route, walker, ids } = setup();
+  await route.tour(spot("a"), [spot("d")], true, true);
+  assert.equal(ids(), "abcdcba");
+  await route.avoidAhead(walker(55)); // just past b: b to c is blocked, not c to d nor a to b
+  assert.equal(ids(), "bncdcnba");
+  assert.ok(!ui.get().route!.stuck);
+});
