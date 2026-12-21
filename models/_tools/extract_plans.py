@@ -38,7 +38,7 @@ from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[2]
 LAT0, LON0, EARTH_R = 51.078, -114.13, 6371008.8  # scripts/build_layout.py world origin
-KY = 110540.0                                      # m per degree latitude, as TFDL_hq
+KY = 110540.0                                      # m per degree latitude
 
 
 def world_to_latlon(w):

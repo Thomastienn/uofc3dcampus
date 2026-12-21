@@ -14,7 +14,7 @@ cd "$ROOT"
 STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
 
 # Hard cap of CLAUDE.md "Code size limits": a source file may not pass 500 lines, and one already over may not grow.
-for f in $(printf '%s\n' "$STAGED" | grep -E '\.(ts|tsx|js|mjs|py|sh|css)$' | grep -vE '(^|/)(data|themes|tests)/|\.test\.|(^|/)test_[^/]*\.py$|schema/floorplan\.ts$|^models/([^/_][^/]*|_variants/[^/]+)/build\.py$' || true); do
+for f in $(printf '%s\n' "$STAGED" | grep -E '\.(ts|tsx|js|mjs|py|sh|css)$' | grep -vE '(^|/)(data|themes|tests)/|\.test\.|(^|/)test_[^/]*\.py$|schema/floorplan\.ts$|^models/[^/_][^/]*/build\.py$' || true); do
   n=$(wc -l <"$f"); o=$(git show "HEAD:$f" 2>/dev/null | wc -l)
   [ "$n" -le 500 ] || [ "$n" -le "$o" ] || { echo "verify-staged: $f has $n lines (was $o), hard cap 500: split it by concept (CLAUDE.md, Code size limits)" >&2; exit 1; }
 done

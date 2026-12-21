@@ -33,6 +33,8 @@ import hashlib
 import json
 import sys
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
 import shapely
@@ -60,6 +62,7 @@ DOOR_UNDER = {"TI": 5.0}
 # m, an entrance near no footprint belongs to the building up to DOOR_FAR away whose plan draws a ground-floor corridor up to
 # DOOR_HALL from it: vestibules and wings the OSM footprint leaves out
 DOOR_FAR, DOOR_HALL = 10.0, 1.5
+JOBS = 4  # buildings built at once: HSC alone takes a quarter of the work, so more would only cost memory
 
 
 def input_hashes():
@@ -97,6 +100,16 @@ def areas(floor, xf):
     return tuple(shapely.union_all([p for k, p in ps if k == key]) for key in ("walk", False, True))
 
 
+def share(f):
+    """Pool initializer: main()'s inner function, which a forked worker inherits but no queue could carry."""
+    global one
+    one = f
+
+
+def run(b):
+    return one(b)
+
+
 def main(ids):
     layout = json.loads((DATA / "layout.json").read_text())["buildings"]
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
@@ -132,15 +145,9 @@ def main(ids):
     secured = set(json.loads((DATA / "access.json").read_text())["secured"])
     rims = {b: Polygon(build_layout.to_world(f["ring"])).exterior
             for b, f in json.loads((DATA / "osm.json").read_text())["buildings"].items()}
-    graphs = {}
-    for b in index:
-        if b["id"] not in layout:
-            continue
-        path = DATA / "graph" / f"{b['id']}.json"
-        if ids and b["id"] not in ids:
-            if path.exists():
-                graphs[b["id"]] = json.loads(path.read_text())
-            continue
+
+    def one(b):
+        """Building b's graph, written to its file, and the line to print about it."""
         plans = nav_building.by_hand(json.loads((DATA / b["file"]).read_text()), layout[b["id"]]["floors"])
         xf = layout[b["id"]]["floors"]
         halls = shapely.union_all([nav_geometry.polygon(xf[f["id"]], s["polygon"]) for f in plans["floors"] if f["id"] in xf and xf[f["id"]]["y"] == 0
@@ -156,12 +163,23 @@ def main(ids):
         home = Counter(n["floorId"] for n in graph["nodes"] if n["kind"] == "exit").most_common(1)
         shown = nav_access.public(graph, order, order.index(home[0][0]) if home else 0, indoor)
         shown += nav_access.routed(graph, {f["id"]: f["level"] for f in plans["floors"]}, official)
-        graphs[b["id"]] = graph
-        path.write_text(json.dumps(graph, separators=(",", ":")))
+        (DATA / "graph" / f"{b['id']}.json").write_text(json.dumps(graph, separators=(",", ":")))
         doors = [n for n in graph["nodes"] if n["kind"] == "door"]
-        print(f"{b['id']}: {len(graph['nodes'])} nodes, {len(graph['edges'])} edges, "
-              f"{sum('rot' not in n for n in doors)}/{len(doors)} doors guessed, {len(lonely)} unconnected, {locked} locked edges, {shown} m public",
-              (" e.g. " + ", ".join(lonely[:5])) if lonely else "")
+        return graph, (f"{b['id']}: {len(graph['nodes'])} nodes, {len(graph['edges'])} edges, "
+                       f"{sum('rot' not in n for n in doors)}/{len(doors)} doors guessed, {len(lonely)} unconnected, {locked} locked edges, {shown} m public "
+                       + (" e.g. " + ", ".join(lonely[:5]) if lonely else ""))
+
+    todo = sorted((b for b in index if b["id"] in layout and (not ids or b["id"] in ids)), key=lambda b: -(DATA / b["file"]).stat().st_size)
+    with ProcessPoolExecutor(JOBS, get_context("fork"), share, (one,)) as pool:  # the largest first, so none is left running alone
+        built = dict(zip([b["id"] for b in todo], pool.map(run, todo)))
+    graphs = {}
+    for b in index:
+        path = DATA / "graph" / f"{b['id']}.json"
+        if b["id"] in built:
+            graphs[b["id"]], line = built[b["id"]]
+            print(line)
+        elif b["id"] in layout and path.exists():
+            graphs[b["id"]] = json.loads(path.read_text())
     # buildings beside the main campus are not at their real place: keep them off the walkways
     placed = {b: g for b, g in graphs.items() if layout[b]["status"] == "placed"}
     ways = osm["ways"]
@@ -192,6 +210,6 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--check"]:
         why = stale()
         print(f"data/graph/ is stale, changed since its last build: {', '.join(why)}. Rebuild (python3 scripts/build_graph.py "
-              "[ID ...], 4-7 min for all) if the change can move rooms, corridors, doors or links" if why else "data/graph/ is up to date")
+              "[ID ...], 2-3 min for all) if the change can move rooms, corridors, doors or links" if why else "data/graph/ is up to date")
         sys.exit(3 if why else 0)
     main(set(sys.argv[1:]))
