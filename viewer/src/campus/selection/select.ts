@@ -69,7 +69,7 @@ export function selection(st: Stage, campus: CampusScene, { cam, framing, tags, 
     } catch (e) {
       console.error(f.id, e);
       status("");
-      ui.set({ error: `The plan of floor ${f.level} did not load. Pick the floor again to retry.` });
+      ui.set({ error: `The plan of floor ${f.level} did not load. Turn the floor off and on again to retry.` });
       setTimeout(() => ui.set({ error: "" }), 10_000);
     }
   }
