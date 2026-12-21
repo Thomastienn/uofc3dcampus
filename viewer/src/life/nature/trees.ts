@@ -88,18 +88,24 @@ export function trees(st: Stage) {
           }`);
       fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL);
       afterNormal(s, `float leafShade = 1.0;
-      bool hull = vSpray.z > 0.25 && vSpray.z < 0.75;
+      bool hull = vSpray.z > 0.25 && vSpray.z < 0.75, off = false, twig = false; // off: no leaf here, twig: a bare twig if so
+      float tone = 0.6; // the leaf's lightness here
       if (vSpray.z > 0.25) {
         // leaves (map/ground/instancing/foliage.ts), a card's cut out: lit by the crown's shape on both sides, darker inside the crown
-        vec2 cut = hull ? vec2(1.0, 0.8 * lifeHull(vTreeP)) : lifeCut(vSpray.xy);
-        if (cut.x < 0.5) discard;
+        vec3 cut = hull ? vec3(1.0, 0.8 * lifeHull(vTreeP), 0.0) : lifeCut(vSpray.xy, lifeTileHash(floor(vec2(vTreeP.x + vTreeP.y, vTreeP.z - 0.7 * vTreeP.y) * 5.0)) - 0.5);
+        #ifdef TREE_DROP
+          twig = cut.z > 0.5 && vTreeNeedle < 0.5;
+        #endif
+        off = cut.x < 0.5;
+        if (off && !twig) discard;
+        tone = cut.y;
         normal = normalize(vNormal);
         // real leaves are duller than the models' flat greens, and no two trees the same
         // the chokecherry's purple is so dark that it took no light; crabapples and rowan berries stay green until the leaves turn
         if (lifeBase.r > lifeBase.g) diffuseColor.rgb = lifeIsFruit(lifeBase) > 0.5 ? mix(vec3(0.13, 0.19, 0.05), diffuseColor.rgb, min(1.0, 3.0 * lifeGold)) : diffuseColor.rgb * vec3(1.2, 1.35, 1.4) + 0.008;
         float g = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
         diffuseColor.rgb = mix(vec3(g), diffuseColor.rgb, vTreeNeedle > 0.5 ? 0.65 : 0.78) * (vTreeNeedle > 0.5 ? 0.75 : 1.0) * mix(vec3(0.85, 0.92, 0.88), vec3(1.25, 1.1, 0.85), vTreeSeed);
-        leafShade = mix(0.6, 1.3, cut.y) * mix(0.55, 1.2, vSpray.w) * mix(0.6, 1.4, smoothstep(${noiseAt(0.01)}, ${noiseAt(0.99)}, lifeN(vTreeP.xz * 0.11 + vTreeP.y * vec2(0.07, 0.09) + vTreeSeed * 7.0).r)); // boughs in and out of the light
+        leafShade = mix(0.65, 1.4, tone) * mix(0.55, 1.2, vSpray.w) * mix(0.6, 1.4, smoothstep(${noiseAt(0.01)}, ${noiseAt(0.99)}, lifeN(vTreeP.xz * 0.11 + vTreeP.y * vec2(0.07, 0.09) + vTreeSeed * 7.0).r)); // boughs in and out of the light
       }
       float fruit = lifeIsFruit(lifeBase);
       if (lifeTreeOn > 0.0 && max(lifeIsLeaf(lifeBase), fruit) > 0.5) {
@@ -108,16 +114,14 @@ export function trees(st: Stage) {
         // each tree keeps its own days: some still green while their neighbours are full gold; the late turners shed last
         float late = fract(vTreeSeed * 13.7);
         float drop = clamp(lifeDrop * 1.4 - 0.4 * late, 0.0, 1.0) * (1.0 - needle);
-        #ifdef TREE_DROP
-          if (drop >= 0.999) discard;
-        #endif
         float n = lifeN(vTreeP.xz * 0.12 + vTreeP.y * 0.05 + vTreeSeed * 7.0).r;
         float gold = clamp(lifeGold * 1.5 - 0.5 * late, 0.0, 1.0) * (1.0 - needle) * (1.0 - fruit);
         #ifdef TREE_DROP
           // n spread to an even 0..1 by its quantiles, so a crown half dropped has lost half its leaves
           float u = n < ${noiseAt(0.25)} ? 0.25 * smoothstep(${noiseAt(0.01)}, ${noiseAt(0.25)}, n) : n < ${noiseAt(0.5)} ? mix(0.25, 0.5, smoothstep(${noiseAt(0.25)}, ${noiseAt(0.5)}, n))
             : n < ${noiseAt(0.75)} ? mix(0.5, 0.75, smoothstep(${noiseAt(0.5)}, ${noiseAt(0.75)}, n)) : mix(0.75, 1.0, smoothstep(${noiseAt(0.75)}, ${noiseAt(0.99)}, n));
-          if (u > mix(1.01, -0.01, hull ? min(1.0, 1.6 * drop) : drop)) discard; // the inside goes first: sky shows through a thinning crown
+          off = off || drop >= 0.999 || u > mix(1.01, -0.01, hull ? min(1.0, 1.6 * drop) : drop);
+          if (off && !twig) discard; // the inside goes first: sky shows through a thinning crown
         #endif
         float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
         // Calgary's aspens, poplars and ash go lemon to amber gold (sRGB ~#e8c430 to #e3a630); about one in ten, the
@@ -132,9 +136,9 @@ export function trees(st: Stage) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.43, 0.62, 0.08) * clamp(lum * 3.5, 0.85, 1.2), lifeFresh * 0.8 * (1.0 - needle) * (1.0 - fruit));
         // late May: crabapples rose pink (#eea0bc), chokecherries white racemes, in clusters over the crown; crabapple fruit sits where its flowers do
         if (lifeBlossom > 0.0 && vTreeBloom > 0.5) {
-          float b = lifeN(vTreeP.xz * 0.9 + vTreeP.y * 0.7 + vTreeSeed * 5.0).r;
+          float b = lifeN(vTreeP.xz * 0.9 + vTreeP.y * vec2(0.6, -0.7) + vTreeSeed * 5.0).r + 0.4 * (tone - 0.6);
           float T = mix(${noiseAt(0.99)}, ${noiseAt(0.35)}, lifeBlossom); // the top 65% of b at full bloom
-          float f = max(fruit, smoothstep(T - 0.02, T + 0.02, b));
+          float f = max(fruit, smoothstep(T - 0.08, T + 0.08, b));
           vec3 petal = vTreeBloom < 1.5 ? vec3(0.85, 0.36, 0.49) : vec3(0.92, 0.91, 0.84);
           diffuseColor.rgb = mix(diffuseColor.rgb, petal * clamp(lum * 4.0, 0.9, 1.1), f * min(1.0, 2.0 * lifeBlossom));
         }
@@ -143,6 +147,7 @@ export function trees(st: Stage) {
         diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, needle * lifeSnowy * smoothstep(0.15, 0.5, up) * smoothstep(0.35, 0.6, n));
       }
       if (lifeLit > 0.5 && lifeIsLeaf(lifeBase) > 0.5) diffuseColor.rgb *= vTreeNeedle > 0.5 ? vec3(1.2) : mix(vec3(1.3, 1.3, 1.15), vec3(1.0), lifeGold); // the light green leaves let through (life/light/grade.ts)
+      if (off) diffuseColor.rgb = vec3(0.13, 0.105, 0.085), leafShade = mix(0.7, 1.1, vSpray.w);
       diffuseColor.rgb *= leafShade; // last, so the season's colours keep the depth`);
     });
   });

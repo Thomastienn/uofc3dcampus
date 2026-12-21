@@ -163,15 +163,16 @@ export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean,
   return out.setAttribute("lifeSpray", spray).setIndex(index);
 }
 
-/** lifeCut(uv): the spray there: x 1 on a leaf (cut at 0.5), y its lightness. Mips average the leaves away, so the cover is
- *  raised with each, else far crowns thin out. */
+/** lifeCut(uv, grain): the spray there: x 1 on a leaf (cut at 0.5), y its lightness, z 1 on a twig (cut at 0.5). Mips average the leaves
+ *  away, so the cover is raised with each, else far crowns thin out; grain (-0.5..0.5) makes far twigs, thinner than a pixel, a haze. */
 export const SPRAY_GLSL = `
 uniform sampler2D lifeSprays;
 varying vec4 vSpray;
-vec2 lifeCut(vec2 uv) {
-  vec2 t = texture2D(lifeSprays, uv).rg, dx = dFdx(uv) * vec2(512.0, 256.0), dy = dFdy(uv) * vec2(512.0, 256.0);
+vec3 lifeCut(vec2 uv, float grain) {
+  vec4 t = texture2D(lifeSprays, uv);
+  vec2 dx = dFdx(uv) * vec2(512.0, 256.0), dy = dFdy(uv) * vec2(512.0, 256.0);
   float lod = max(0.0, 0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-6)));
-  return vec2(t.r * (1.0 + 0.18 * lod), t.g / max(t.r, 0.05));
+  return vec3(t.r * (1.0 + 0.18 * lod), t.g / max(t.r, 0.05), t.a * (1.0 + 0.35 * lod) + grain * clamp(0.35 * (lod - 1.0), 0.0, 0.7));
 }
 /** The leaves on the hull at p, a spot on the tree (m): their lightness, laid on along the axis the face looks down. */
 float lifeHull(vec3 p) {
@@ -187,14 +188,14 @@ export function leafShadow() {
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 lifeSpray;\nvarying vec4 vSpray;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSpray = lifeSpray;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${SPRAY_GLSL}`)
-      .replace("#include <map_fragment>", "#include <map_fragment>\nif (vSpray.z > 0.75 && lifeCut(vSpray.xy).x < 0.5) discard;");
+      .replace("#include <map_fragment>", "#include <map_fragment>\nif (vSpray.z > 0.75 && lifeCut(vSpray.xy, 0.0).x < 0.5) discard;");
   };
   return m;
 }
 
-let sprays: THREE.CanvasTexture | undefined;
+let sprays: THREE.DataTexture | undefined;
 /** The leaves, drawn once. r: the cards' cut-out, a leafy twig (left half) and a conifer bough (right half), g: each of its leaves' lightness;
- *  b: the hull's leaves, dense and tiling. */
+ *  b: the hull's leaves, dense and tiling; a: the twigs under the cards' leaves. */
 export function sprayTexture() {
   if (sprays) return sprays;
   const S = 256, c = Object.assign(document.createElement("canvas"), { width: 2 * S, height: S }), g = c.getContext("2d", { willReadFrequently: true })!, r = rng(5);
@@ -214,12 +215,26 @@ export function sprayTexture() {
     const x = r() * 2 * S, y = r() * S, a = r() * 6.283, l = S * (0.05 + 0.03 * r()), v = Math.round(255 * (0.3 + 0.7 * (k / 1500) * (0.6 + 0.4 * r())));
     for (const i of [-2 * S, 0, 2 * S]) for (const j of [-S, 0, S]) leaf(x + i, y + j, a, l, S * 0.032, 0, `rgb(0,${v},0)`);
   }
-  const hull = g.getImageData(0, 0, 2 * S, S).data;
-  g.resetTransform();
-  g.fillStyle = "#000";
-  g.fillRect(0, 0, 2 * S, S);
-  // nine twigs out from the middle, so the rim is ragged; dark leaves first, the light ones on top; all inside the square, so no card shows its edge
+  /** What was drawn in green, and a black sheet again. */
+  const lift = () => {
+    const { data } = g.getImageData(0, 0, 2 * S, S);
+    g.resetTransform();
+    g.fillStyle = "#000";
+    g.fillRect(0, 0, 2 * S, S);
+    return data;
+  };
+  const hull = lift();
+  // nine twigs out from the middle, forked, and the bough's stem with side twigs: what winter shows
   const twigs = Array.from({ length: 9 }, (_, k) => [k * 0.698 + 0.5 * r(), S * (0.27 + 0.16 * r())]);
+  const twig = (x: number, y: number, a: number, l: number, w: number) => leaf(x, y, a, l, w, 0, "rgb(0,255,0)");
+  for (const [a, l] of twigs) {
+    twig(S / 2, S / 2, a, l * 1.1, S * 0.014);
+    for (let k = 1; k < 7; k++) twig(S / 2 + Math.cos(a) * l * k * 0.14, S / 2 + Math.sin(a) * l * k * 0.14, a + (k % 2 ? 0.7 : -0.7), l * (0.5 - 0.05 * k), S * 0.01);
+  }
+  twig(1.5 * S, 0.04 * S, Math.PI / 2, 0.9 * S, S * 0.014);
+  for (let k = 0; k < 12; k++) twig(1.5 * S, S * (0.08 + 0.065 * k), Math.PI / 2 + (k % 2 ? 0.9 : -0.9), S * 0.4 * (1 - k / 14), S * 0.01);
+  const wood = lift();
+  // the leaves along them, so the rim is ragged; dark ones first, the light ones on top; all inside the square, so no card shows its edge
   for (let k = 0; k < 330; k++) {
     const [q, len] = twigs[k % 9], d = len * r() ** 0.7, b = q + (r() - 0.5) * 0.5;
     leaf(S / 2 + Math.cos(b) * d, S / 2 + Math.sin(b) * d, q + (r() - 0.5) * 2.6, S * (0.045 + 0.025 * r()), S * 0.028, 0.35 + 0.65 * (k / 330) * (0.7 + 0.3 * r()));
@@ -232,12 +247,13 @@ export function sprayTexture() {
       for (const w of [-1, 1]) leaf(x, z, Math.PI / 2 - a + w * (0.75 + 0.3 * r()), S * 0.062, S * 0.0075, 0.3 + 0.5 * (q / 16) + 0.2 * r());
     }
   }
-  const all = g.getImageData(0, 0, 2 * S, S);
-  for (let i = 0; i < hull.length; i += 4) all.data[i + 2] = hull[i + 1];
-  g.putImageData(all, 0, 0);
-  sprays = new THREE.CanvasTexture(c);
+  const { data } = g.getImageData(0, 0, 2 * S, S);
+  for (let i = 0; i < data.length; i += 4) (data[i + 2] = hull[i + 1]), (data[i + 3] = wood[i + 1]);
+  sprays = new THREE.DataTexture(data, 2 * S, S); // not the canvas: it would multiply the colours by the alpha
   sprays.wrapS = sprays.wrapT = THREE.RepeatWrapping;
-  sprays.flipY = false;
+  sprays.magFilter = THREE.LinearFilter;
+  sprays.minFilter = THREE.LinearMipmapLinearFilter;
+  sprays.generateMipmaps = sprays.needsUpdate = true;
   sprays.anisotropy = 2;
   return sprays;
 }
