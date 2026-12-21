@@ -19,12 +19,12 @@ def words(name):
 
 
 def instructors(terms):
-    """{name as printed: subjects taught on main campus} from the data/sections files."""
+    """{name: subjects taught on main campus} from the data/sections files, which end some names in a comma."""
     out = defaultdict(set)
     for term in terms:
         for s in term["sections"]:
             if "Main" in s.get("location", ""):
-                for name in s["instructors"]:
+                for name in (n.rstrip(", ") for n in s["instructors"]):
                     if name.lower() not in NOBODY and len(words(name)) > 1:
                         out[name].add(s["subject"])
     return dict(out)
@@ -145,6 +145,11 @@ def from_haskayne(name, directory, plans, url, read):
     for _, title, area, where in rows:
         out = both(out, [entry(title, f"Haskayne School of Business, {area}".rstrip(", "), p, url, read) for p in placed([where], plans)])
     return out, False
+
+
+def one_record(entries):
+    """The first office, with any other in "also": a page can print two, and the two directories can disagree."""
+    return {**entries[0], **({"also": entries[1:]} if entries[1:] else {})}
 
 
 def both(one, two):

@@ -25,8 +25,8 @@ def home_check(joins, instructors):
     """Test the buildings against something that did not choose them: the offices instructors' public pages print."""
     home = {d["department"]: d["building"] for d in joins if d["building"]}
     seen = defaultdict(lambda: defaultdict(set))
-    for entries in instructors.values():
-        for e in entries:
+    for person in instructors.values():
+        for e in (person, *person.get("also", [])):
             unit = "Haskayne" if "Haskayne" in e["unit"] else e["unit"].split(", ")[-1] if "Schulich" in e["unit"] else e["unit"]
             if (dep := department(unit, joins)) in home:
                 seen[dep][e["building"]].add(json.dumps([e["title"], e["url"], e.get("room")]))
@@ -137,7 +137,7 @@ def main():
     last = max(map(int, nserc["years"]))
     credit = lambda d, made: {"name": d["credits"][0]["source"], "url": d["credits"][0]["url"], "licence": d["credits"][0]["licence"], "read": d["read"], "made": made}  # noqa: E731
     sources = {"nserc": credit(nserc, f"fiscal years {min(nserc['years'])} to {last}"), "openalex": credit(alex, None), "chairs": credit(crc, crc["made"])}
-    offices = json.loads((findings.DATA / "instructor_offices.json").read_text())["instructors"]
+    offices = json.loads((findings.DATA / "instructor_offices.json").read_text())
     methods = {"department-home": {**HOME, "check": home_check(load("nserc_manual")["departments"], offices)}}
     print(methods["department-home"]["check"])
     places = {**buildings(parts, last), "campus": campus(nserc, parts, last) + openalex(alex) + chairs(crc)}

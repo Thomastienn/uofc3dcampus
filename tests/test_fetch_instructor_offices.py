@@ -15,7 +15,7 @@ def page(title, unit, where):
 
 def test_only_main_campus_instructors_are_looked_for():
     s = lambda who, where: {"subject": "ACCT", "location": where, "instructors": [who]}  # noqa: E731
-    assert im.instructors([{"sections": [s("Ann Lee,", "Main UofC Campus"), s("Staff", "Main UofC Campus"), s("Bo Ek", "Online")]}]) == {"Ann Lee,": {"ACCT"}}
+    assert im.instructors([{"sections": [s("Ann Lee,", "Main UofC Campus"), s("Staff", "Main UofC Campus"), s("Bo Ek", "Online")]}]) == {"Ann Lee": {"ACCT"}}
 
 
 def test_a_name_needs_one_page_and_middle_names_that_agree():
@@ -78,6 +78,7 @@ def test_the_haskayne_directory_gives_staff_and_flags_students():
 def test_two_directories_that_disagree_are_both_kept():
     a, b, bare = {"building": "SH", "room": "222"}, {"building": "SH", "room": "220"}, {"building": "SH"}
     assert im.both([a], [b]) == [a, b]
+    assert im.one_record([a, b]) == {**a, "also": [b]} and im.one_record([a]) == a
     assert im.both([a], [dict(a)]) == [a]
     assert im.both([a], [bare]) == [a]
     assert im.both([bare], [a]) == [a]

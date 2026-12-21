@@ -11,6 +11,9 @@ and no later run asks again while it is there.
 A match needs the name and the work both to fit: one page only for the name, a unit that teaches the person's subjects
 (instructor_units.py), and no student title. Anyone else is left out, not guessed. What is kept is the title,
 the unit and the office; the page's other fields are never written.
+
+{name: {title, unit, building, room, url, read}}, the shape the course card reads. room is the label on our plan, or of the room it
+is part of; without one only the building is known. "also" lists the other offices of the few who have two.
 """
 import json
 import sys
@@ -81,12 +84,7 @@ def main(cache, fetch=True):
         if found:
             out[name] = found
         why["kept" if found else no] += 1
-    OUT.write_text(json.dumps({
-        "formatVersion": 1,
-        "credits": [{"what": "Title, unit and office", "source": "UCalgary Profiles", "url": f"{SITE}/people-directory"},
-                    {"what": "Title, area and office", "source": "Haskayne School of Business, directory", "url": HASKAYNE}],
-        "note": "Work offices that public university pages print for people the public class search names. Matched on the name and on the unit teaching the subject. A list, because a page can print two offices and the two directories can disagree. room is the label on our plan, or the room it is part of; without one, only the building is known.",
-        "instructors": out}, indent=1, ensure_ascii=False) + "\n")
+    OUT.write_text(json.dumps({name: im.one_record(es) for name, es in out.items()}, indent=1, ensure_ascii=False) + "\n")
     entries = [e for es in out.values() for e in es]
     print(dict(why), f"{len(entries)} offices, {sum('room' in e for e in entries)} with a room", flush=True)
 

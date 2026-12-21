@@ -33,8 +33,8 @@ No public page lists office hours, so the course card should not show any.
 - Kept from a page: title, unit, building, room, address of the page, day it was read. Nothing else.
 - A random 30 matches were read by hand: person, unit and subject fitted in all 30. The reading used the same pages, so it
   tests the matching, not whether the page is up to date.
-- Where the two directories disagree, both offices are kept. Six people have a different room in each.
-- The room is the one on our plan. "SH 350-8" is a desk in SH 350 and is kept as 350. 19 offices have a building only,
+- Where the two directories disagree, both offices are kept, the second under "also". Six people have a different room in each.
+- The room is the one on our plan. "SH 350-8" is a desk in SH 350 and is kept as 350. 17 offices have a building only,
   because our plan lacks the room or it is at the Foothills campus.
 
 ## Not known
