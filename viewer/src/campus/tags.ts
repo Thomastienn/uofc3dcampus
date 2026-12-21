@@ -54,7 +54,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
   let picked: HTMLElement | null = null;
   /** Indoor water points and places, for floors whose rooms are tagged after they arrive. */
   const indoor: { p: PoiRef; cls: string; near: number }[] = [];
-  let microwave = new Set<string>();
+  let microwave = new Set<string>(), counted: CSS2DObject[] = [];
 
   const at = new THREE.Vector3();
   let zoomDirty = false;
@@ -103,6 +103,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
     o.position.set(x, st.y(x, z) + y, z);
     Object.assign(o.userData, { near, within: p.within });
     pois.add(o);
+    return o;
   }
 
   /** An indoor place's tag while its floor is not the open one, so a closed building still says what is in it. Not in
@@ -169,6 +170,13 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
       }
       for (const o of buildingTags) o.element.classList.toggle("microwave", microwave.has(o.element.dataset.id!));
       zoom();
+    },
+    /** The street counts of the layer (findings/countLayer.ts), each with its number; none takes them off. */
+    counts(list: [PoiRef, string][]) {
+      for (const o of counted) pois.remove(o);
+      counted = list.map(([p, text]) => poi(p, "place count", text, p.x, 3, p.z, PLACE_NEAR));
+      zoom();
+      st.redraw();
     },
     /** Campus place, residence, art and sports tags: on their floor when it is known, else over the ground at their spot. */
     places(places: ModelPlace[]) {

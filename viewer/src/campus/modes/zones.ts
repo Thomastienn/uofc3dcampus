@@ -4,6 +4,7 @@ import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { onBuilt } from "../../life/hooks";
 import { loadParking, loadSeen, type Parking, type Seen } from "../../map/places/parking/parking.ts";
+import { loadIndex } from "../../findings/load.ts";
 import { loadPlaces } from "../../map/places/places.ts";
 import { ui } from "../../ui/store.ts";
 import { exteriorKind } from "../../ui/settings/models.ts";
@@ -52,6 +53,7 @@ export function mapZones(st: Stage, triangles: Triangles) {
     study: () => loadPlaces().then((p) => (counts.study = placesBy(p.places, ["study"]))),
     food: () => loadPlaces().then((p) => (counts.food = placesBy(p.places, ["food", "cafe"]))),
     seats: () => loadRoomFacts().then((f) => (counts.seats = seatsBy(here(f).rooms))),
+    energy: () => loadIndex().then(here), washrooms: () => loadIndex().then(here), stepfree: () => loadIndex().then(here),
     parking: () => Promise.all([loadParking(), loadSeen()]).then(([p, seen]) => (lots = lotZones(here(p), seen))),
   };
 
@@ -91,7 +93,7 @@ export function mapZones(st: Stage, triangles: Triangles) {
   /** Bring the colours to the mode, clock and facts now; cheap when nothing changed. */
   function update() {
     const s = ui.get(), m = s.mapMode, at = routeClock();
-    const k = [m, m === "open" && Math.floor(at.getTime() / 60_000), !!s.facts, s.year].join("|");
+    const k = [m, m === "open" && Math.floor(at.getTime() / 60_000), !!s.facts, s.year, !!s.foundModes].join("|");
     if (k === key || !modelsIn) return;
     key = k;
     const need = needs[m];
@@ -104,7 +106,7 @@ export function mapZones(st: Stage, triangles: Triangles) {
         u.cfZone.value = 1;
         const facts: Facts = {
           state: (b) => stateAt(hoursOf(b), at).state, dates: (b) => s.facts?.buildings[b]?.completion?.dates, name: (b) => s.buildings.find((x) => x.id === b)?.name, heightM: (b) => heights[b],
-          inside: (b) => s.facts?.buildings[b]?.inside, count: (c, b) => counts[c]?.[b],
+          inside: (b) => s.facts?.buildings[b]?.inside, count: (c, b) => counts[c]?.[b], found: s.foundModes,
         };
         paint({ g: zones, colors: codes.map((b) => (gone(b) ? null : colorOf(m, b, facts))) });
       }

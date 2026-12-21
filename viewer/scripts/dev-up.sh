@@ -37,6 +37,7 @@ fi
 [[ ../data/bin/terrain.bin -nt ../data/terrain.json ]] || node bake/terrain.ts >>"$log" 2>&1 # missing (a checkout baked before this file existed) or older than its source
 [[ -e ../data/course_index.json ]] || node bake/courses.ts >>"$log" 2>&1 # seconds, and never linked: it writes this worktree's data/
 [[ -e ../data/osm/elements.json ]] || node bake/osm.ts >>"$log" 2>&1 # as above
+[[ -e ../data/found/index.json ]] || node bake/findings.ts >>"$log" 2>&1 # as above; run it again after a change in data/findings
 # first free port from 5173
 port=5173
 while (: >"/dev/tcp/127.0.0.1/$port") 2>/dev/null; do port=$((port + 1)); done

@@ -12,6 +12,8 @@ import { factOf, osmNames, searchWords, type OsmFacts } from "./campus/facts/osm
 import { siteOf } from "./campus/sites.ts";
 import { ALL_GENDER, away, microwaveRef, pointRef, washroomCredits, washroomNote, washroomNotes, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "./map/places/amenities.ts";
 import { located } from "./map/location/gps.ts";
+import type { Found } from "./findings/found.ts";
+import { spotRef } from "./findings/spots.ts";
 import { termScore, words } from "./map/places/match.ts";
 import { PLACE_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "./map/places/places.ts";
 import { ui, type Hit, type PoiRef, type RoomRef, type Spot } from "./ui/store.ts";
@@ -78,7 +80,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
   /** Units inside each building, by building id (campus/facts/facts.ts). */
   let inside: Record<string, string[] | undefined> = {};
   /** What OpenStreetMap says of places, washrooms and buildings: found by it too ("vegan", "changing table"). */
-  let osm: OsmFacts | null = null;
+  let osm: OsmFacts | null = null, spots: NonNullable<Found["spots"]> = [];
   const said = (t?: Record<string, string>) => (t ? searchWords(t).map(words) : []);
 
   const ref = (b: Built, f: BuiltFloor, r: Room): RoomRef =>
@@ -100,7 +102,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
    *  on every key press. */
   let entries: Entry[] = [], stamp = "";
   function pool(): Entry[] {
-    const bs = [...campus.buildings()], now = `${bs.length}|${places.length}|${!!amenities}|${!!osm}|${Object.keys(inside).length}`;
+    const bs = [...campus.buildings()], now = `${bs.length}|${places.length}|${!!amenities}|${!!osm}|${spots.length}|${Object.keys(inside).length}`;
     if (now === stamp) return entries;
     (stamp = now), (entries = []);
     const add = (keys: string[], tags: string[][] = [], context: string[][], x: number, z: number, make: (m: number) => Hit, building = false) =>
@@ -129,6 +131,11 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     const own = (p: PoiRef) => (PLACE_WORDS[p.placeId ?? ""] ?? []).map(words);
     for (const p of [...places, ...(amenities?.points ?? []).map(pointRef)]) add([p.name, p.sub.split(" · ")[0], ...osmNames(factOf(osm, p)?.tags)], [...(TAGS[p.kind] ?? []), ...own(p), ...said(factOf(osm, p)?.tags)], [words(p.sub)], p.x, p.z,
       (m) => ({ ...p, sub: p.sub + (p.path ? "" : away(m)) })); // a loop's own length is there already: a second one would read as its length too
+    const homes = new Map(spots.length ? bs.map((b) => [b.id, { id: b.id, center: b.entry.center, floors: b.floors }]) : []);
+    for (const s of spots) {
+      const p = spotRef(s, homes.get(s.building ?? ""));
+      if (p) add([p.name, p.sub.split(" · ")[0]], TAGS[p.kind] ?? [], [words(p.sub)], p.x, p.z, (m) => ({ ...p, sub: p.sub + away(m) }));
+    }
     for (const w of amenities?.water ?? []) add([w.name, "Drinking water"], TAGS.water, [], w.x, w.z, (m) => {
       const p = waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined);
       return { ...p, sub: p.sub + away(m) };
@@ -184,6 +191,8 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     setAmenities: (a: Amenities) => void ((amenities = a), (notes = washroomNotes(a)), (noteCredits = washroomCredits(a))),
     /** data/building_info.json's units by building id; without it buildings are found by name only. */
     setInside: (by: Record<string, string[] | undefined>) => void (inside = by),
+    /** AEDs, help phones and street counts (findings/spots.ts), once search is first used. */
+    setSpots: (s: typeof spots) => void (spots = s),
     /** data/osm_facts.json; without it things are found by their names and kinds only. */
     setOsm: (o: OsmFacts) => void (osm = o),
   };

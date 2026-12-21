@@ -1,4 +1,5 @@
 // The load, in order: terrain, buildings, then the map, the 3D models and what search finds; and when the loading screen lifts.
+import { spotsWhenAsked } from "../findings/countLayer.ts";
 import { readBin } from "../bin";
 import { boot } from "../boot";
 import type { campusFraming } from "../camera/framing";
@@ -77,7 +78,7 @@ export async function loadCampus(st: Stage, campus: CampusScene, { overlay, link
   redraw();
   const map = Promise.all([buildingsIn, link.first]).then(() => loadMap(st)).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
   /** Search finds all it ever will (map/places/sources.ts): a link's place is picked then (camera/link.ts). */
-  const found = loadSources(search, tags, addPlaces);
+  const found = Promise.all([loadSources(search, tags, addPlaces), spotsWhenAsked(search.setSpots)]);
   loadDining(addCredits), void loadAcademic();
 
   let done = 0;

@@ -1,0 +1,82 @@
+// What the findings (schema/findings.ts) say of one place, as its card shows it: the headings they go under, each value in words, and
+// the rows for the card's Sources. bake/findings.ts writes the files. Pure, shared by the bake and the app.
+import type { Finding, FindingSource, Method, Spot } from "../../../schema/findings.ts";
+import type { FactSource } from "../campus/facts/sources.ts";
+import { readOn } from "../campus/facts/sources.ts";
+
+/** Where a teacher's office is, as the university's directory prints it; building and room only where it says. */
+export interface Office { title?: string | null; unit?: string | null; building?: string | null; room?: string | null; url: string; read: string }
+/** One topic's findings, by place: a building code, "ST 140", "CPSC 219", "faculty:Science", "campus" or a spot's id. */
+export interface FoundTopic { topic: string; title: string; by: Record<string, Finding[]> }
+/** data/found/<file>.json. Source and method ids are "<topic>/<id>", as two topics may use the same one.
+ *  offices: courses/<SUBJECT>.json only, by the name in the class search. spots: spots.json only, their findings under topics. */
+export interface Found {
+  topics: FoundTopic[]; sources: Record<string, FindingSource>; methods: Record<string, Method>;
+  offices?: Record<string, Office>; spots?: Omit<Spot, "findings">[];
+}
+/** The numbers a map mode colours by, by building code. */
+export interface FoundMode { unit?: string; values: Record<string, number> }
+/** data/found/index.json. files: every file there is, without .json, so none is asked for in vain. */
+export interface FoundIndex { files: string[]; modes: Partial<Record<FoundModeName, FoundMode>> }
+
+/** The map modes made from findings, and the finding each colours by. */
+export const MODE_KEYS = { energy: "energy-per-m2", washrooms: "seats-per-washroom", stepfree: "step-free-share" } as const;
+export type FoundModeName = keyof typeof MODE_KEYS;
+
+/** The headings of a card, in order, and the topics under each, in order. A topic of no heading goes under the last. */
+const GROUPS: [title: string, topics: string[]][] = [
+  ["Rooms and classes", ["rooms-and-seats", "space", "courses"]],
+  ["People and research", ["growth", "people-and-money", "units", "labs", "research"]],
+  ["Access and safety", ["access-hours", "safety", "walks", "counts"]],
+  ["Past and planned", ["history", "works", "planned"]],
+  ["Energy and nature", ["energy", "power", "climate-and-air", "canopy", "wildlife"]],
+];
+const OTHER = "More about it";
+
+export interface Part { topic: string; title: string; findings: Finding[] }
+export interface Group { title: string; parts: Part[] }
+/** The findings of `place` under their headings; a heading with none is left out. */
+export function groupsOf(found: Found | null | undefined, place: string): Group[] {
+  const by = new Map<string, Part[]>(), order = GROUPS.flatMap(([, ts]) => ts);
+  const topics = (found?.topics ?? []).filter((t) => t.by[place]?.length);
+  const at = (t: string) => (order.indexOf(t) + 1 || order.length + 1);
+  for (const t of topics.sort((a, b) => at(a.topic) - at(b.topic))) {
+    const title = GROUPS.find(([, ts]) => ts.includes(t.topic))?.[0] ?? OTHER;
+    by.set(title, [...(by.get(title) ?? []), { topic: t.topic, title: t.title, findings: t.by[place] }]);
+  }
+  return [...by].map(([title, parts]) => ({ title, parts }));
+}
+
+/** "12,340 students", "45%", "$1,200", a text as it is. A year ("year" as its unit) keeps no comma. */
+export function amount(value: string | number, unit?: string): string {
+  const n = typeof value === "number" ? (unit === "year" ? String(value) : value.toLocaleString("en-CA", { maximumFractionDigits: Math.abs(value) < 10 ? 2 : 1 })) : value;
+  if (!unit || unit === "year") return n;
+  if (unit === "%") return `${n}%`;
+  if (unit === "$" || unit === "CAD") return `$${n}`;
+  return `${n} ${unit}`;
+}
+export const said = (f: Finding) => (f.value === null || f.mark === "unknown" ? "Not known" : amount(f.value, f.unit));
+/** What its tag says; null where the mark changes nothing for the reader. */
+export const markOf = (f: Finding) => ({ guess: "Guess", signal: "Signal", fact: null, unknown: null })[f.mark];
+
+/** The rows of a card's Sources: one per source, mark and method, naming all it was read for. */
+export function foundSources(found: Found | null | undefined, places: string[]): FactSource[] {
+  const rows = new Map<string, { labels: Set<string>; row: Omit<FactSource, "what"> }>();
+  for (const place of places) for (const f of groupsOf(found, place).flatMap((g) => g.parts.flatMap((p) => p.findings))) for (const id of f.sources) {
+    const s = found!.sources[id], k = [id, f.mark, f.method].join("|");
+    if (!s) continue;
+    if (!rows.has(k)) rows.set(k, { labels: new Set(), row: {
+      kind: f.mark, source: s.name, url: s.url, date: [s.made, readOn(s.read), s.licence].filter(Boolean).join(" · "),
+      ...(f.method && found!.methods[f.method] ? { method: found!.methods[f.method] } : {}), ...(f.mark === "unknown" ? { note: "This source does not say." } : {}),
+    } });
+    rows.get(k)!.labels.add(f.label);
+  }
+  return [...rows.values()].map(({ labels, row }) => ({ what: [...labels].join(", "), ...row }));
+}
+
+/** What the campus figures over time say of one year, only those with a figure for it: how many students, how much floor, how warm first. */
+export function yearSays(found: Found | null | undefined, year: number): { f: Finding; say: string }[] {
+  const first = ["growth", "space", "climate-and-air"], at = (t: string) => (first.indexOf(t) + 1 || 9);
+  return [...(found?.topics ?? [])].sort((a, b) => at(a.topic) - at(b.topic)).flatMap((t) => (t.by.campus ?? []).flatMap((f) =>
+    (f.series ?? []).flatMap((s) => s.points.filter(([y]) => y === year).map(([, v]) => ({ f, say: `${[f.label, s.label].filter(Boolean).join(", ")}: ${amount(v, s.unit ?? f.unit)}` })))));
+}
