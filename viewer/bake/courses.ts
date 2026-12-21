@@ -10,7 +10,8 @@ import { listsNone, namedBy } from "../src/courses/requisites.ts";
 import { passDue } from "../src/courses/pass/pass.ts";
 import { clearedOn, seatsOf, type SeatsRow } from "../src/courses/seats.ts";
 
-const DATA = new URL("../../data/", import.meta.url).pathname;
+/** The data folder, or one given, ending in a slash (src/courses/bake.test.ts). */
+const DATA = process.argv[2] ?? new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
 
 const catalog: { fetchedAt: string; credits: CourseIndex["credits"]; courses: Course[] } = read("courses.json");
