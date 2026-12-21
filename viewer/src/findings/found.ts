@@ -10,9 +10,10 @@ export interface Office { title?: string | null; unit?: string | null; building?
 export interface FoundTopic { topic: string; title: string; by: Record<string, Finding[]> }
 /** data/found/<file>.json. Source and method ids are "<topic>/<id>", as two topics may use the same one.
  *  offices: courses/<SUBJECT>.json only, by the name in the class search. spots: spots.json only, their findings under topics. */
+export type FoundSpot = Omit<Spot, "findings"> & { /** its place in the source's words, which tells apart the several of one building */ where?: string };
 export interface Found {
   topics: FoundTopic[]; sources: Record<string, FindingSource>; methods: Record<string, Method>;
-  offices?: Record<string, Office>; spots?: Omit<Spot, "findings">[];
+  offices?: Record<string, Office>; spots?: FoundSpot[];
 }
 /** The numbers a map mode colours by, by building code. */
 export interface FoundMode { unit?: string; values: Record<string, number> }
@@ -26,9 +27,9 @@ export type FoundModeName = keyof typeof MODE_KEYS;
 /** The headings of a card, in order, and the topics under each, in order. A topic of no heading goes under the last. */
 const GROUPS: [title: string, topics: string[]][] = [
   ["Rooms and classes", ["rooms-and-seats", "space", "courses"]],
-  ["People and research", ["growth", "people-and-money", "units", "labs", "research"]],
+  ["People and research", ["units", "labs", "research", "people-and-money"]],
   ["Access and safety", ["access-hours", "safety", "walks", "counts"]],
-  ["Past and planned", ["history", "works", "planned"]],
+  ["Past and planned", ["history", "growth", "works", "planned"]],
   ["Energy and nature", ["energy", "power", "climate-and-air", "land", "canopy", "wildlife"]],
 ];
 const OTHER = "More about it";
@@ -80,5 +81,5 @@ const saying = (label: string, unit?: string) => (unit && label.toLowerCase().sp
 export function yearSays(found: Found | null | undefined, year: number): { f: Finding; say: string }[] {
   const first = ["people-and-money", "space", "climate-and-air"], at = (t: string) => (first.indexOf(t) + 1 || 9);
   return [...(found?.topics ?? [])].sort((a, b) => at(a.topic) - at(b.topic)).flatMap((t) => (t.by.campus ?? []).flatMap((f) =>
-    (f.series ?? []).flatMap((s) => s.points.filter(([y]) => y === year).map(([, v]) => ({ f, say: `${[f.label, s.label].filter(Boolean).join(", ")}: ${amount(v, saying(f.label, s.unit ?? f.unit))}` })))));
+    (f.key.endsWith("-by-decade") ? [] : f.series ?? []).flatMap((s) => s.points.filter(([y]) => y === year).map(([, v]) => ({ f, say: `${[f.label, s.label].filter(Boolean).join(", ")}: ${amount(v, saying(f.label, s.unit ?? f.unit))}` })))));
 }

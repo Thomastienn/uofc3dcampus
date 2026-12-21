@@ -32,7 +32,7 @@ export function caption({ unit, series }: { unit?: string; series: Series[] }): 
   const all = [...series].sort((a, b) => a.points[0][0] - b.points[0][0]), out: string[] = [];
   for (const [i, s] of all.entries()) {
     const [y0, v0] = s.points[0], [y1, v1] = s.points.at(-1)!, before = all[i - 1]?.points.at(-1)![0];
-    if (before !== undefined && y0 > before) out.push(`Counted another way from ${y0}, so the two do not compare.`);
+    if (before !== undefined && y0 > before) out.push(`A new line starts in ${y0}, as the two do not compare.`);
     out.push(`${s.label ? `${s.label}: ` : ""}${amount(v0, unit)} in ${y0}${y1 > y0 ? `, ${amount(v1, unit)} in ${y1}` : ""}.`);
     const gaps = runs(s).slice(1).map((r, k) => span(runs(s)[k].at(-1)![0] + 1, r[0][0] - 1));
     if (gaps.length) out.push(`No figure for ${new Intl.ListFormat("en-CA").format(gaps)}.`);

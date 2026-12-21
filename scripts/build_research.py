@@ -60,14 +60,10 @@ def split(nserc, joins):
 
 
 def runs(points, anew=None):
-    """One series per unbroken run of years, so that a year we lack is a gap and not a line drawn across it, and a new one from the
-    year the source began to count something else."""
-    out = []
-    for y, v in sorted(points.items()):
-        if not out or y != out[-1]["points"][-1][0] + 1 or y == anew:
-            out.append({**({"label": f"counted from {anew} on"} if anew and y >= anew else {}), "points": []})
-        out[-1]["points"].append([y, v])
-    return out
+    """The years as one series, and a new one from the year the source began to count something else. The chart cuts a line at a year we lack."""
+    before = [[y, v] for y, v in sorted(points.items()) if not anew or y < anew]
+    after = [[y, v] for y, v in sorted(points.items()) if anew and y >= anew]
+    return [*([{"points": before}] if before else []), *([{"label": f"Counted from {anew} on", "points": after}] if after else [])]
 
 
 def money(key, label, years, last, note, **more):

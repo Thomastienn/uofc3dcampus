@@ -77,7 +77,9 @@ def problems(doc, codes):
 
 
 def write(topic, title, sources, methods, places, spots=()):
-    """Write the file, places and spots in a fixed order so a refetch gives a small diff; raises on any problem."""
+    """Write the file, places and spots in a fixed order so a refetch gives a small diff, without sources nothing uses; raises on any problem."""
+    used = {s for fs in [*places.values(), *(s["findings"] for s in spots)] for f in fs for s in f["sources"]}
+    sources = {k: v for k, v in sources.items() if k in used}
     doc = {"formatVersion": 1, "topic": topic, "title": title, "sources": sources, "methods": methods,
            "places": dict(sorted(places.items())), "spots": sorted(spots, key=lambda s: s["id"])}
     if bad := problems(doc, buildings()):

@@ -21,7 +21,8 @@ SOURCES = {"building": "Building permits", "tenancy": "Tenancy change permits", 
            "plumbing": "Plumbing permits", "gas": "Gas permits", "heating": "Heating and ventilation permits"}
 ROOM_KINDS = {"RESTAURANT": "food", "FOOD": "food", "CAFE": "food", "RETAIL": "shop or service", "STORE": "shop or service", "OFFICE": "office",
               "HEALTH": "health service", "INSTRUCTION": "teaching", "LEARNING": "teaching", "SCHOOL": "teaching"}
-SERIES_NOTE = "The City's list starts in 1999. A year with no permit is left out."
+SERIES_NOTE = "The City's list starts in 1999."
+CHART_FROM = 5  # permits; with fewer, a chart is an empty line with a dot or two
 
 
 def year(p):
@@ -49,10 +50,11 @@ def words(p, manual):
 
 
 def per_year(permits, value):
+    """A year with no permit is 0; one whose permits say nothing of `value` is left out."""
     total = collections.Counter()
     for p in permits:
         total[year(p)] += value(p)
-    return [[y, round(n)] for y, n in sorted(total.items()) if n]
+    return [[y, round(total[y])] for y in range(FIRST, max(total) + 1) if y not in total or total[y]]
 
 
 def counted(permits, label="Building permits since 1999", key="permits"):
@@ -60,12 +62,12 @@ def counted(permits, label="Building permits since 1999", key="permits"):
     note = SERIES_NOTE + (f" {dropped} of them never led to works, as far as the City says." if dropped else "")
     out = [{"key": key, "label": label, "value": n, "unit": "permit" if n == 1 else "permits", "mark": "signal", "sources": ["building"],
             "asOf": f"{FIRST} to {last}", "method": "by-address", "note": note,
-            "series": [{"label": "Permits a year", "points": per_year(permits, lambda p: 1)}]}]
+            **({"series": [{"label": "Permits a year", "unit": "", "points": per_year(permits, lambda p: 1)}]} if n >= CHART_FROM else {})}]
     if total := sum(map(cost, permits)):
         out.append({"key": f"{key}-cost", "label": label.replace("Building permits", "Cost of the works"), "value": round(total), "unit": "$", "mark": "signal",
                     "sources": ["building"], "asOf": f"{FIRST} to {last}", "method": "by-address",
                     "note": "Estimates given with each application, in that year's dollars. The final cost can be much higher.",
-                    "series": [{"label": "Estimated cost a year", "unit": "$", "points": per_year(permits, cost)}]})
+                    **({"series": [{"label": "Estimated cost a year", "unit": "$", "points": per_year(permits, cost)}]} if n >= CHART_FROM else {})})
     return out
 
 
@@ -156,7 +158,7 @@ def build(doc, manual, labels):
     for name, ps in sorted(groups.items(), key=lambda g: -len(g[1])):
         label = "Building permits that name no building" if name == "The whole campus" else f"Building permits for {name}, block not given" if len(ps[0]["codes"]) > 1 else f"Building permits for {name}"
         count, *money = counted(ps, label, f"permits-{slug(name)}")
-        out["campus"].append(count | ({"note": f"Estimated at {dollars(money[0]['value'])} in all. {count['note']}", "series": count["series"] + money[0]["series"]} if money else {}))
+        out["campus"].append(count | ({"note": f"Estimated at {dollars(money[0]['value'])} in all. {count['note']}"} | ({"series": count["series"] + money[0]["series"]} if "series" in count else {}) if money else {}))
     out |= rooms(doc["building"], doc["tenancy"], manual, labels)
     return {k: v for k, v in out.items() if v}
 

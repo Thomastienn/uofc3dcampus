@@ -2567,16 +2567,6 @@
    "fetched": "2026-12-21"
   },
   {
-   "name": "University of Calgary financial statement discussion",
-   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2026-mda.pdf",
-   "gives": [
-    "People and money"
-   ],
-   "script": "scripts/fetch_university_numbers.py",
-   "licence": null,
-   "fetched": "2026-12-21"
-  },
-  {
    "name": "University of Calgary annual report 2019-20",
    "url": "https://www.ucalgary.ca/sites/default/files/teams/strategies-plans/2019-20-Annual-Report.pdf",
    "gives": [
@@ -3629,16 +3619,6 @@
   {
    "name": "City of Calgary, plumbing permits",
    "url": "https://data.calgary.ca/d/5pvv-k7hn",
-   "gives": [
-    "Building works"
-   ],
-   "script": "scripts/fetch_city_permits.py",
-   "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
-  },
-  {
-   "name": "City of Calgary, gas permits",
-   "url": "https://data.calgary.ca/d/tg24-jt7r",
    "gives": [
     "Building works"
    ],

@@ -90,12 +90,14 @@ test("the year's card says only what has a figure for that year", () => {
   bake(fixture(BUILDINGS));
   assert.deepEqual(yearSays(load("campus"), 2010).map((x) => x.say), ["Students: 22,222"]);
   assert.deepEqual(yearSays(load("campus"), 1999), []);
+  const decades: Found = { topics: [{ topic: "growth", title: "G", by: { campus: [{ key: "area-by-decade", label: "L", value: 1, mark: "guess", sources: [], series: [{ points: [[2010, 5]] }] }] } }], sources: {}, methods: {} };
+  assert.deepEqual(yearSays(decades, 2010), []); // a decade's figure is not that year's
 });
 
 test("a chart is cut at a skipped year, and says so and where the counting changed", () => {
   const [{ series }] = fixture(["ST"])[0].places.ST, [c] = charts(series!, "kWh");
   assert.deepEqual(runs(series![0]).map((r) => r.map(([y]) => y)), [[2012, 2013, 2014], [2017, 2018]]);
-  assert.equal(caption(c), "150 kWh in 2012, 120 kWh in 2018. No figure for 2015 to 2016. Counted another way from 2020, so the two do not compare. By meter: 90 kWh in 2020, 101 kWh in 2023.");
+  assert.equal(caption(c), "150 kWh in 2012, 120 kWh in 2018. No figure for 2015 to 2016. A new line starts in 2020, as the two do not compare. By meter: 90 kWh in 2020, 101 kWh in 2023.");
   assert.equal(runs({ points: [[2001, 1], [2006, 2], [2011, 3]] }).length, 1); // a census: no gaps
   assert.equal(runs({ points: [[2001, 1]] }).length, 1);
   assert.equal(charts([{ unit: "m²", points: [[2001, 1]] }, { unit: "ft²", points: [[2002, 2]] }]).length, 2);
@@ -110,6 +112,7 @@ test("a spot is where its source says, and says what is not known", () => {
   assert.deepEqual([middle.x, middle.within, middle.floorId], [1, "ST", "ST/F01"]);
   assert.match(middle.sub, /exact place not known/);
   assert.match(building.sub, /floor and exact place not known/);
+  assert.match(spotRef({ ...aed, room: "999", where: "By the stairs" }, home)!.sub, / · By the stairs · the pin is the middle of the building$/);
   assert.deepEqual([spotRef(phone)!.x, spotRef(phone)!.z], latLonToWorld(...phone.at!));
   assert.equal(spotRef(ms), undefined); // its building is not loaded
   assert.equal(spotRef({ ...phone, kind: "bird-box" }), undefined);

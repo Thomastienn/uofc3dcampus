@@ -43,12 +43,9 @@ def test_buildings_and_campus_add_up_to_the_total():
     assert sum(c[1] for c in parts[None][2025].values()) == 40
 
 
-def test_a_year_we_lack_breaks_the_line():
-    assert br.runs({2008: 1, 2009: 2, 2011: 3}) == [{"points": [[2008, 1], [2009, 2]]}, {"points": [[2011, 3]]}]
-
-
 def test_a_change_in_what_is_counted_starts_a_new_line():
-    assert br.runs({2009: 1, 2010: 2}, 2010) == [{"points": [[2009, 1]]}, {"label": "counted from 2010 on", "points": [[2010, 2]]}]
+    assert br.runs({2008: 1, 2011: 3}) == [{"points": [[2008, 1], [2011, 3]]}]
+    assert br.runs({2009: 1, 2010: 2}, 2010) == [{"points": [[2009, 1]]}, {"label": "Counted from 2010 on", "points": [[2010, 2]]}]
 
 
 def test_openalex_award_groups_of_one_are_merged():

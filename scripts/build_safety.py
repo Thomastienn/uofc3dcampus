@@ -143,15 +143,20 @@ def device_spots(kind, name, source, doc, manual, plan, where):
 
 
 def door_findings(rows, building):
-    """Building -> how many of its surveyed outside doors open by themselves or by a button. The doors are on the map already
-    (scripts/fetch_amenities.py). building: a row's building code, or None."""
+    """Building -> how many of its surveyed outside doors open by themselves or by a button, and worked at the survey. The doors are on
+    the map already (scripts/fetch_amenities.py). building: a row's building code, or None."""
     by = defaultdict(list)
     for r in rows:
         if (b := building(r)) and r["Automatic"] in ("Yes", "No"):
             by[b].append(r)
-    return {b: {"key": "automatic-doors", "label": "Outside doors that open by themselves or by a button",
-                "value": f"{sum(r['Automatic'] == 'Yes' for r in rs)} of {len(rs)} surveyed", "mark": "signal", "sources": ["doors"], "method": "doors",
-                "asOf": max(datetime.fromtimestamp(r["CreationDate"] / 1000, UTC).strftime("%Y-%m") for r in rs)} for b, rs in by.items()}
+    out = {}
+    for b, rs in by.items():
+        auto = [r for r in rs if r["Automatic"] == "Yes"]
+        broken = sum(r["In_Working_Order"] == "No" for r in auto)
+        out[b] = fact("automatic-doors", "Outside doors that open by themselves or by a button", f"{len(auto) - broken} of {len(rs)} surveyed", "doors",
+                      method="doors", asOf=max(datetime.fromtimestamp(r["CreationDate"] / 1000, UTC).strftime("%Y-%m") for r in rs),
+                      note=f"{broken} more did not work when surveyed." if broken else None) | {"mark": "signal"}
+    return out
 
 
 def washroom_places(rows, shapes, plan):
@@ -201,8 +206,6 @@ def main():
         "assembly": source("University of Calgary Emergency Management, Assembly Points and Evacuation Maps", points, "Lists the September 2026 drills"),
         "doors": source("UCalgary Map For All, Exterior_Door layer", doors, "Surveyed February to April 2024"),
         "washrooms": source("UCalgary Map For All, Washrooms layer", rooms, None),
-        "osm": {"name": "OpenStreetMap contributors, for the middle of a residence", "url": "https://www.openstreetmap.org/copyright",
-                "licence": "ODbL", "read": json.loads((DATA / "osm_all.json").read_text())["fetched"], "made": None},
     }
     places, missing = washroom_places(rooms["rows"], shapes, plan)
     by_code = {manual["assembly"].get(r["building"], {}).get("building", r["code"]): r["point"] for r in points["rows"]}

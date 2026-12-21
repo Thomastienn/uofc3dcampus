@@ -139,7 +139,7 @@ def wildlife(doc):
         new[int(min(s["years"]))] += 1
     top = lambda group: ", ".join(f"{COMMON.get(s['species'], s['species'])} ({s['records']:,})" for s in [s for s in kinds if group(s)][:5])  # noqa: E731
     look = "Shows who looked and wrote it down, not how many live here."
-    since = lambda c: {y: c[y] for y in range(1984, THIS_YEAR) if c[y]}  # noqa: E731
+    since = lambda c: {y: c[y] for y in range(1984, THIS_YEAR)}  # noqa: E731
     signal = lambda key, label, value, **more: {"key": key, "label": label, "value": value, "mark": "signal", "sources": ["gbif"], **more}  # noqa: E731
     findings.write("wildlife", "Plants and animals", {"gbif": source("GBIF occurrence records (eBird, iNaturalist, museums and others)", doc["source"], "CC0, CC BY and CC BY-NC, by record", "1932 to 2026")}, {}, {"campus": [
         signal("species", "Species recorded on campus", len(kinds), note=f"From {sum(years.values()):,} records. {look}"),

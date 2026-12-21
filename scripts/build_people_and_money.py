@@ -78,7 +78,7 @@ def campus(book, old, now):
     newest = {y: sum(v for (e, _), v in d.items() if e == max(e for e, _ in d)) for y, d in sorted(degrees.items())}
     everyone = "The whole university, its other sites included."
     money = lambda name: {y: round(v / 1000, 1) for y, v in latest(book, "revenue", named([name])).items()}  # noqa: E731
-    return [
+    out = [
         fact("students-early", "Full-time students, 1960 to 2003", column("fullTime"), "enrolment-1960",
              note=f"{everyone} Counted in the fall, by the university.",
              runs=[run(column("fullTimeUndergraduate"), "Undergraduate"), run(column("fullTimeGraduate"), "Graduate")]),
@@ -101,9 +101,8 @@ def campus(book, old, now):
         fact("revenue", "Money in, a year", money("Total Revenue"), "factbook", "million $", "Years end in March. Not corrected for inflation."),
         fact("expense", "Money spent, a year", money("Total Expense"), "factbook", "million $", "Years end in March. Not corrected for inflation."),
         *research(book, named(["Total"])),
-        fact("deferred-maintenance", "Repairs put off", {r["yearEndMarch"]: r["millions"] for r in now["deferredMaintenance"]}, "statements", "million $",
-             "What the university says its overdue repairs would cost, all sites together, at the end of March. It gives no split by building."),
     ]
+    return [f if everyone in f.get("note", "") else f | {"note": f"{everyone} {f.get('note', '')}".strip()} for f in out]
 
 
 def faculty(book, now, names):
@@ -137,7 +136,6 @@ def main():
         "statcan-graduates": source("Statistics Canada, table 37-10-0278", statcan.format("3710027801"), open_canada, "2009 to 2024"),
         "statcan-teachers": source("Statistics Canada, table 37-10-0108", statcan.format("3710010801"), open_canada, "2011/2012 to 2025/2026"),
         "alberta": source("Government of Alberta, enrolment by institution", now["sources"]["alberta"], crown, "2015-2016 to 2024-2025"),
-        "statements": source("University of Calgary financial statement discussion", now["sources"]["statements"].format(2026), None, "March 31, 2026"),
         "report-2020": source("University of Calgary annual report 2019-20", now["sources"]["annualReport"], None, "2019-20"),
     }, {}, {"campus": campus(book, old, now), **{f"faculty:{f}": got for f, names in FACULTIES.items() if (got := faculty(book, now, names))}})
 

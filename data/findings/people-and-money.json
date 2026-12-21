@@ -45,13 +45,6 @@
    "read": "2026-12-21",
    "made": "2015-2016 to 2024-2025"
   },
-  "statements": {
-   "name": "University of Calgary financial statement discussion",
-   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2026-mda.pdf",
-   "licence": null,
-   "read": "2026-12-21",
-   "made": "March 31, 2026"
-  },
   "report-2020": {
    "name": "University of Calgary annual report 2019-20",
    "url": "https://www.ucalgary.ca/sites/default/files/teams/strategies-plans/2019-20-Annual-Report.pdf",
@@ -872,7 +865,7 @@
      "alberta"
     ],
     "asOf": "2024-2025",
-    "note": "Counts everyone enrolled at any time in the year, so it is higher than a count on one day in the fall.",
+    "note": "The whole university, its other sites included. Counts everyone enrolled at any time in the year, so it is higher than a count on one day in the fall.",
     "series": [
      {
       "points": [
@@ -929,7 +922,7 @@
      "alberta"
     ],
     "asOf": "2024-2025",
-    "note": "Two students with half a load each count as one.",
+    "note": "The whole university, its other sites included. Two students with half a load each count as one.",
     "series": [
      {
       "points": [
@@ -1031,7 +1024,8 @@
        ]
       ]
      }
-    ]
+    ],
+    "note": "The whole university, its other sites included."
    },
    {
     "key": "degrees",
@@ -1042,7 +1036,7 @@
      "factbook"
     ],
     "asOf": "2009",
-    "note": "Spring and fall together. In some years the printed total is one or two off its own rows.",
+    "note": "The whole university, its other sites included. Spring and fall together. In some years the printed total is one or two off its own rows.",
     "series": [
      {
       "points": [
@@ -1127,7 +1121,7 @@
      "statcan-graduates"
     ],
     "asOf": "2024",
-    "note": "Counted by Statistics Canada, rounded to 3.",
+    "note": "The whole university, its other sites included. Counted by Statistics Canada, rounded to 3.",
     "series": [
      {
       "points": [
@@ -1208,7 +1202,7 @@
      "factbook"
     ],
     "asOf": "2004-05",
-    "note": "Two half-time jobs count as one. The way of counting changed in 2006, so the line stops.",
+    "note": "The whole university, its other sites included. Two half-time jobs count as one. The way of counting changed in 2006, so the line stops.",
     "series": [
      {
       "points": [
@@ -1293,7 +1287,7 @@
      "statcan-teachers"
     ],
     "asOf": "2025/2026",
-    "note": "Medicine included. Counted by Statistics Canada.",
+    "note": "The whole university, its other sites included. Medicine included. Counted by Statistics Canada.",
     "series": [
      {
       "points": [
@@ -1371,7 +1365,7 @@
      "factbook"
     ],
     "asOf": "2012",
-    "note": "Years end in March. Not corrected for inflation.",
+    "note": "The whole university, its other sites included. Years end in March. Not corrected for inflation.",
     "series": [
      {
       "points": [
@@ -1457,7 +1451,7 @@
      "factbook"
     ],
     "asOf": "2012",
-    "note": "Years end in March. Not corrected for inflation.",
+    "note": "The whole university, its other sites included. Years end in March. Not corrected for inflation.",
     "series": [
      {
       "points": [
@@ -1543,7 +1537,7 @@
      "factbook"
     ],
     "asOf": "2012",
-    "note": "Years end in March. Sponsored research only. The way of counting changed in 2002, so a new line starts there.",
+    "note": "The whole university, its other sites included. Years end in March. Sponsored research only. The way of counting changed in 2002, so a new line starts there.",
     "series": [
      {
       "points": [
@@ -1622,60 +1616,6 @@
        [
         2012,
         273.5
-       ]
-      ]
-     }
-    ]
-   },
-   {
-    "key": "deferred-maintenance",
-    "label": "Repairs put off",
-    "value": 726.3,
-    "unit": "million $",
-    "mark": "fact",
-    "sources": [
-     "statements"
-    ],
-    "asOf": "2026",
-    "note": "What the university says its overdue repairs would cost, all sites together, at the end of March. It gives no split by building.",
-    "series": [
-     {
-      "points": [
-       [
-        2018,
-        512.2
-       ],
-       [
-        2019,
-        536.0
-       ],
-       [
-        2020,
-        555.7
-       ],
-       [
-        2021,
-        529.5
-       ],
-       [
-        2022,
-        641.8
-       ],
-       [
-        2023,
-        740.0
-       ],
-       [
-        2024,
-        798.6
-       ],
-       [
-        2025,
-        810.6
-       ],
-       [
-        2026,
-        726.3
        ]
       ]
      }

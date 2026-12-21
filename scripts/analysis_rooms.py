@@ -133,6 +133,6 @@ def week(teaching):
         n = sum(low <= s <= high for s in room_seats)
         hours = sum(end - start for _, start, end, size in meets if low <= size <= high) / 60
         name = f"{low} to {high}" if high < 10_000 else f"over {low - 1}"
-        out.append(finding(f"size-{low}", f"Rooms and classes of {name}", f"{n} rooms, {hours:.0f} class hours a week, {hours / n:.0f} a room", "signal",
+        out.append(finding(f"size-{low}", f"Rooms and classes of {name}", f"{n} rooms, {hours:,.0f} class hours a week, {hours / n:.0f} a room", "signal",
                            ["search", "classrooms"], method="sizes", asOf="Winter 2027"))
     return out, all(fits(sizes, room_seats) for sizes in grid.values())

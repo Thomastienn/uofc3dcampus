@@ -22,7 +22,7 @@ function Row({ f }: { f: Finding }) {
         <HStack gap={2} vAlign="center" wrap="wrap">
           <Text weight={long ? undefined : "semibold"} color={f.value === null ? "secondary" : undefined} hasTabularNumbers>{said(f)}</Text>
           {mark && <Token size="sm" label={mark} />}
-          {f.asOf && <Text type="supporting" hasTabularNumbers>{f.asOf}</Text>}
+          {f.asOf && f.asOf !== f.value && <Text type="supporting" hasTabularNumbers>{f.asOf}</Text>}
         </HStack>
         {f.note && <Text type="supporting">{f.note}</Text>}
       </VStack>

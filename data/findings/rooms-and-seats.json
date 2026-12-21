@@ -5262,7 +5262,7 @@
    {
     "key": "size-1",
     "label": "Rooms and classes of 1 to 20",
-    "value": "34 rooms, 1407 class hours a week, 41 a room",
+    "value": "34 rooms, 1,407 class hours a week, 41 a room",
     "mark": "signal",
     "sources": [
      "search",
@@ -5274,7 +5274,7 @@
    {
     "key": "size-21",
     "label": "Rooms and classes of 21 to 40",
-    "value": "84 rooms, 1396 class hours a week, 17 a room",
+    "value": "84 rooms, 1,396 class hours a week, 17 a room",
     "mark": "signal",
     "sources": [
      "search",
@@ -5286,7 +5286,7 @@
    {
     "key": "size-41",
     "label": "Rooms and classes of 41 to 80",
-    "value": "77 rooms, 1217 class hours a week, 16 a room",
+    "value": "77 rooms, 1,217 class hours a week, 16 a room",
     "mark": "signal",
     "sources": [
      "search",

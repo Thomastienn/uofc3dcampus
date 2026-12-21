@@ -49,7 +49,11 @@
   overflow: visible;
   border-bottom: 1px solid var(--color-border);
 }
-.ui-series polyline {
+.ui-series-key {
+  width: 1rem;
+  height: 0.25rem;
+}
+:is(.ui-series, .ui-series-key) polyline {
   fill: none;
   stroke: var(--color-accent);
   stroke-width: 2.5px;
@@ -57,8 +61,15 @@
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.ui-series polyline[data-other] {
+/* up to five lines: accent, gray, then the two dashed, then dotted */
+:is(.ui-series, .ui-series-key) polyline:is([data-line="1"], [data-line="3"]) {
   stroke: var(--color-icon-secondary);
+}
+:is(.ui-series, .ui-series-key) polyline:is([data-line="2"], [data-line="3"]) {
+  stroke-dasharray: 5 5;
+}
+:is(.ui-series, .ui-series-key) polyline[data-line="4"] {
+  stroke-dasharray: 0.1 5;
 }
 /* a Token that opens a Popover: only its label is the button, so stretch that over the chip, and to 44 px on touch */
 .ui-tap {

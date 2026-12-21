@@ -44,13 +44,6 @@
    "licence": null,
    "read": "2026-12-21",
    "made": null
-  },
-  "osm": {
-   "name": "OpenStreetMap contributors, for the middle of a residence",
-   "url": "https://www.openstreetmap.org/copyright",
-   "licence": "ODbL",
-   "read": "2026-12-17",
-   "made": null
   }
  },
  "methods": {
@@ -938,13 +931,14 @@
    {
     "key": "automatic-doors",
     "label": "Outside doors that open by themselves or by a button",
-    "value": "1 of 1 surveyed",
+    "value": "0 of 1 surveyed",
     "mark": "signal",
     "sources": [
      "doors"
     ],
     "method": "doors",
-    "asOf": "2024-02"
+    "asOf": "2024-02",
+    "note": "1 more did not work when surveyed."
    }
   ],
   "ENE": [
@@ -1007,13 +1001,14 @@
    {
     "key": "automatic-doors",
     "label": "Outside doors that open by themselves or by a button",
-    "value": "6 of 6 surveyed",
+    "value": "5 of 6 surveyed",
     "mark": "signal",
     "sources": [
      "doors"
     ],
     "method": "doors",
-    "asOf": "2024-02"
+    "asOf": "2024-02",
+    "note": "1 more did not work when surveyed."
    }
   ],
   "ERR": [
@@ -1303,13 +1298,14 @@
    {
     "key": "automatic-doors",
     "label": "Outside doors that open by themselves or by a button",
-    "value": "7 of 7 surveyed",
+    "value": "5 of 7 surveyed",
     "mark": "signal",
     "sources": [
      "doors"
     ],
     "method": "doors",
-    "asOf": "2024-04"
+    "asOf": "2024-04",
+    "note": "2 more did not work when surveyed."
    }
   ],
   "KNA": [
@@ -1733,13 +1729,14 @@
    {
     "key": "automatic-doors",
     "label": "Outside doors that open by themselves or by a button",
-    "value": "4 of 4 surveyed",
+    "value": "3 of 4 surveyed",
     "mark": "signal",
     "sources": [
      "doors"
     ],
     "method": "doors",
-    "asOf": "2024-03"
+    "asOf": "2024-03",
+    "note": "1 more did not work when surveyed."
    }
   ],
   "OO 220W": [
@@ -1788,13 +1785,14 @@
    {
     "key": "automatic-doors",
     "label": "Outside doors that open by themselves or by a button",
-    "value": "3 of 4 surveyed",
+    "value": "1 of 4 surveyed",
     "mark": "signal",
     "sources": [
      "doors"
     ],
     "method": "doors",
-    "asOf": "2024-03"
+    "asOf": "2024-03",
+    "note": "2 more did not work when surveyed."
    }
   ],
   "PF 1223W": [
@@ -2167,13 +2165,14 @@
    {
     "key": "automatic-doors",
     "label": "Outside doors that open by themselves or by a button",
-    "value": "3 of 4 surveyed",
+    "value": "2 of 4 surveyed",
     "mark": "signal",
     "sources": [
      "doors"
     ],
     "method": "doors",
-    "asOf": "2024-02"
+    "asOf": "2024-02",
+    "note": "1 more did not work when surveyed."
    }
   ],
   "ST": [
@@ -2213,13 +2212,14 @@
    {
     "key": "automatic-doors",
     "label": "Outside doors that open by themselves or by a button",
-    "value": "3 of 4 surveyed",
+    "value": "2 of 4 surveyed",
     "mark": "signal",
     "sources": [
      "doors"
     ],
     "method": "doors",
-    "asOf": "2024-03"
+    "asOf": "2024-03",
+    "note": "1 more did not work when surveyed."
    }
   ],
   "TFDL 151W": [

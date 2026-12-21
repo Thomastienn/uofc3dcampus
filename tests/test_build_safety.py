@@ -54,9 +54,11 @@ def test_a_line_over_several_floors_is_one_place_a_floor():
 
 def test_doors_are_counted_by_building_and_a_blank_one_is_in_neither_number():
     day = 1709235658601  # 2024-02-29
-    rows = [{"b": b, "Automatic": a, "CreationDate": day} for b, a in (("TI", "Yes"), ("TI", "No"), ("TI", None), (None, "Yes"), ("SA", None))]
+    rows = [{"b": b, "Automatic": a, "In_Working_Order": works, "CreationDate": day} for b, a, works in (
+        ("TI", "Yes", "Yes"), ("TI", "No", "No"), ("TI", None, None), (None, "Yes", "Yes"), ("SA", None, None), ("ES", "Yes", "No"), ("ES", "Yes", None))]
     got = door_findings(rows, lambda r: r["b"])
-    assert list(got) == ["TI"] and got["TI"]["value"] == "1 of 2 surveyed" and got["TI"]["asOf"] == "2024-02"
+    assert list(got) == ["TI", "ES"] and got["TI"]["value"] == "1 of 2 surveyed" and got["TI"]["asOf"] == "2024-02" and "note" not in got["TI"]
+    assert got["ES"]["value"] == "1 of 2 surveyed" and got["ES"]["note"] == "1 more did not work when surveyed."
 
 
 def test_how_many():

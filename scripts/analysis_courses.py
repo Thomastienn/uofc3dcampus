@@ -50,7 +50,7 @@ def offered(courses):
     span = f"{names[0]} to {names[-1]}"
     idle = sum(n for (_, went), n in dead.items() if not went)
     return [finding("courses-not-run", "Calendar courses the class search never lists", idle, "fact", ["calendar", "search"], asOf=span,
-                    note=f"Of {len(courses)}, spring and summer terms counted."),
+                    note=f"Of {len(courses):,}, spring and summer terms counted."),
             finding("subjects-not-run", "Subjects the class search never lists", ", ".join(never) or "None", "fact", ["calendar", "search"], asOf=span)]
 
 
@@ -80,6 +80,6 @@ def seats():
     def fact(key, label, value, **more):
         return finding(key, f"{label}, {name}", value, "fact", ["search"], asOf=day, **more)
 
-    return [fact("courses-full", "Courses with no seat left", sum(c["left"] == 0 for c in counts.values()), note=f"Of {len(counts)} courses on main campus whose seats are listed."),
+    return [fact("courses-full", "Courses with no seat left", sum(c["left"] == 0 for c in counts.values()), note=f"Of {len(counts):,} courses on main campus whose seats are listed."),
             fact("waiting", "Names on wait lists", sum(c["wait"] for c in counts.values()), note="One person can be on several lists."),
             fact("seats-left", "Seats left", sum(c["left"] for c in counts.values()))]

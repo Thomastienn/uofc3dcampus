@@ -147,7 +147,7 @@ def openings(rows, read):
     years = Counter(int(r["first_iss_dt"][:4]) for r in rows if r["first_iss_dt"][:10] != SYSTEM_DAY)
     old, last = len(rows) - sum(years.values()), max(years)
     return {"key": "licences-by-year", "label": "Today's shops, by the year their licence was first issued", "value": f"{years[last]} in {last}, up to {read}", "mark": "signal",
-            "sources": ["licences"], "asOf": read, "method": "opening", "series": [{"points": [[y, years[y]] for y in sorted(years)]}],
+            "sources": ["licences"], "asOf": read, "method": "opening", "series": [{"points": [[y, years[y]] for y in range(min(years), last + 1)]}],
             "note": f"{old} more show 1 June 2001, a day shared by unrelated shops, so when they opened is not known."}
 
 

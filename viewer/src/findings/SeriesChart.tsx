@@ -25,7 +25,7 @@ export function SeriesChart({ label, unit, series }: { label: string; unit?: str
             <svg className="ui-series" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden>
               {series.map((s, i) => runs(s).map((r) => (
                 // a figure on its own is a line of no length, drawn as a dot by its round ends
-                <polyline key={`${i} ${r[0][0]}`} data-other={i % 2 ? "" : undefined} points={(r.length > 1 ? r : [r[0], r[0]]).map(([yr, v]) => `${x(yr)},${y(v)}`).join(" ")} />
+                <polyline key={`${i} ${r[0][0]}`} data-line={i} points={(r.length > 1 ? r : [r[0], r[0]]).map(([yr, v]) => `${x(yr)},${y(v)}`).join(" ")} />
               )))}
             </svg>
             <HStack hAlign="between" aria-hidden>
@@ -35,8 +35,18 @@ export function SeriesChart({ label, unit, series }: { label: string; unit?: str
           </VStack>
         </StackItem>
       </HStack>
+      {series.length > 1 && series.some((s) => s.label) && (
+        <HStack gap={3} wrap="wrap" aria-hidden>
+          {series.map((s, i) => s.label && (
+            <HStack key={i} gap={1} vAlign="center">
+              <svg className="ui-series-key" viewBox="0 0 16 4"><polyline data-line={i} points="2,2 14,2" /></svg>
+              <Text type="supporting">{s.label}</Text>
+            </HStack>
+          ))}
+        </HStack>
+      )}
       <Text type="supporting" hasTabularNumbers>{caption({ unit, series })}</Text>
-      <VisuallyHidden>{`${label}, every figure: ${series.flatMap((s) => s.points.map(([yr, v]) => `${yr}, ${amount(v, unit)}`)).join("; ")}.`}</VisuallyHidden>
+      <VisuallyHidden>{`${label}, every figure: ${series.map((s) => (s.label ? `${s.label}: ` : "") + s.points.map(([yr, v]) => `${yr}, ${amount(v, unit)}`).join("; ")).join(". ")}.`}</VisuallyHidden>
     </VStack>
   );
 }
