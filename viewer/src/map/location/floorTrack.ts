@@ -38,7 +38,7 @@ export type TrackState =
 type Indoor = Extract<TrackState, { kind: "indoor" }>;
 
 const GOOD_M = 15; // outdoor phone fixes are usually 3–10 m; indoors they rarely get this good
-const LOST_M = 50; // a fix worse than this says nothing about which building the user is in
+const LOST_M = 50; // a fix worse than this does not say which building the user is in; that it got this bad by a wall still does
 const POOR_M = 30; // accuracy jumping past this right after a good outdoor fix by a wall: the user went in
 const NEAR_WALL_M = 20; // ...that good fix was this close to a footprint
 const ANCHOR_MS = 60_000; // a good outdoor fix older than this says nothing about which door they took
@@ -196,9 +196,8 @@ export function floorTracker(buildings: () => Iterable<TrackBuilding>) {
         else if (p.timestamp - outSince >= EXIT_MS) return (lastGood = p), set({ kind: "outdoor" });
         return set(level(state, p));
       }
-      if (p.accuracy > LOST_M) return state;
       // a good fix only just inside the wall can be an outdoor fix off by its own error
-      if (at && (!good || ringDist(at.ring, p.x, p.z) > p.accuracy)) return set(enter(at, p));
+      if (at && p.accuracy <= LOST_M && (!good || ringDist(at.ring, p.x, p.z) > p.accuracy)) return set(enter(at, p));
       if (good) return (lastGood = p), set({ kind: "outdoor" });
       if (state.kind === "outdoor" && lastGood && p.accuracy >= POOR_M && p.timestamp - lastGood.timestamp <= ANCHOR_MS) {
         const wall = bs.map((b) => [b, ringDist(b.ring, lastGood!.x, lastGood!.z)] as const).filter(([, d]) => d <= NEAR_WALL_M)

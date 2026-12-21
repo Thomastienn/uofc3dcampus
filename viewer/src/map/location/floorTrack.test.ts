@@ -130,10 +130,15 @@ test("a ride and stairs go by where the user is reckoned to be, when told, not b
 test("a fix too poor to name a building does not put the user in one", () => {
   const t = floorTracker(() => [building]);
   assert.equal(t.fix(fix(30, 30, 500)).kind, "unknown");
-  t.fix(fix(-5, 30, 5)); // by the west wall
+  t.fix(fix(-40, 30, 5)); // by no wall
   assert.equal(t.fix(fix(30, 30, 60)).kind, "outdoor");
-  assert.equal(t.fix(fix(-30, 30, 60)).kind, "outdoor");
   assert.equal(t.fix(fix(30, 30, 50)).kind, "indoor");
+});
+
+test("a fix that gets very poor right after a good one by the wall still counts as going in", () => {
+  const t = floorTracker(() => [building]);
+  t.fix(fix(-5, 30, 5));
+  assert.equal(indoor(t.fix(fix(30, 30, 65))).floor, id("F02"));
 });
 
 test("a ride past the top floor stops at the top, as a guess", () => {
