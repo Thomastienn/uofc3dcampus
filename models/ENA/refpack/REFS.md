@@ -44,17 +44,19 @@ The plan west wall (x -12) overlaps ENG; ignored as before.
 
 | Face | Description | Mark |
 |---|---|---|
-| E (x 11.6-11.9, 45.4 m) | 15 bays of exposed-aggregate panels between 0.3 x 0.6 m fins, panel faces 0.3 m proud with a sloped underside at each floor; F01 and F03: a pair of 0.85 x 2.7 m windows in every other bay, F02: one 0.9 m window per bay; light plinth band, deep coping | [seen sv5, sv7]; window sizes from sv7 pixel ratios [inferred within ~0.2 m] |
-| SE projection S and W (x 3.7..11.6, y -35.3; x 3.7) | blank fluted precast, deep vertical ribs, coping band | [seen sv0] W face [seen edge-on only] |
+| E (x 11.6-11.9, 45.4 m) | 15 bays of 3.03 m. Three rows of exposed-aggregate panels (z 0.7-4.1, 4.87-8.25, 9.02-12.3) that fold out in a flat V (0.12 m at the edges, 0.55 m in the middle); the middle row is shifted by half a bay. Smooth pale fins 0.25 m wide, one storey high: they stand on the panels below and run up to the row above. Smooth folded cornice (z 13.05-13.7) and foot ledge (z -0.5..-0.04), with short fins (teeth) between their bays. Rows 1 and 3: a pair of 0.82 x 2.6 m windows in every other bay; row 2: one window per bay, in its N half | [seen sv_E_far, sv_E_near, Jul 2026]; heights and bays read through a camera fitted to sv_E_far (rms 1.5 px); depths [inferred within ~0.1 m] |
+| SE projection S (x 3.7..11.6, y -35.3) | smooth cream panels 0.79 m wide between aggregate grooves 0.13 m wide; the grooves shift by half a panel in a short row at each floor (z 3.75-4.7, 7.95-8.85, 12.15-13); plain cornice that leans out 0.3 m; dark foot below z 0.45 | [seen sv_S_proj, Jun 2026]; W part behind a tree, same pattern [inferred] |
+| SE projection W (x 3.7) | smooth, blank | [seen sv_S, Jun 2026] |
 | SW S face (x -9.9..3.7, y -29.1) | smooth cream panels up to the penthouse top (x < 0.1) and to 13.7 E of it; near-black solid door pair (2 m) at x -3.9, no canopy, louvres low W and high E; Schulich logo not modelled | [seen sv S Jun 2026, sv0, sv2]; louvres [seen]; no canopy [seen sv S, sv S_proj] |
-| N wing E (x 9.1..9.2) | blank khaki precast, 3 m panel grid with dark joints, two vents | [seen sv9, sv11] |
+| N wing E (x 9.1..9.2) | blank khaki panels, hairline joints 5.6 m apart and at z -0.55, 3.05, 6.65; two pale vent hoods near grade | [seen sv_NE_face, sv_NE_door, Jul 2026] |
 | W (ENG), N (ENB), N of the south block above the N wing/ICT link | plain aggregate party walls | [inferred], hidden by the neighbours |
 | Penthouse E/N faces | smooth cream, one louvre on E | [inferred] (seen only from the air) |
-| NE ramp landing | concrete block with blue railing at y 1.5..8.5 | [seen sv6/sv7]; shape and height [inferred] |
+| Ramp landing | concrete block 4.8 m long, 3 m out, top z -0.55, light blue railing, at y -6.9..-2.1 | [seen sv_E_far, sv_E_near, Jul 2026: both sight lines meet there]; the ramp itself not modelled |
 
-Materials: cf_aggregate (E panels, fins, copings, party walls), cf_concrete_ribbed (SE projection),
-cf_precast_cream (smooth S wall, penthouse, khaki N wing via tint), cf_glass_clear, cf_trim_dark (frames,
-door, joints), cf_roof_white (membrane, tinted grey), cf_roof_gravel (N wing), cf_rooftop_mech.
+Materials: cf_stucco in three tints (E panels, S wall and penthouse, N wing: cf_aggregate is much darker than
+the sunlit panels in the photos), cf_precast_cream (fins, ledges, cornices, SE projection), cf_aggregate
+(grooves and foot of the SE projection), cf_glass_clear, cf_trim_dark (window frames, door, flashing),
+cf_roof_white (membrane, tinted grey), cf_roof_gravel (N wing), cf_rooftop_mech. lo draws on cf_stucco, glass, roof.
 
 ## Cameras
 
@@ -62,3 +64,13 @@ ref1: ENG's fitted camera moved into this frame (see build.py); ENA is small in 
 it a little right of the pale block in the photo. View-only cmps in `renders/view_only/`: vo_sv0 lines
 up closely (door, ribbed block, wall tops); vo_sv7 matches the bay rhythm and row count but sits a
 little large/high (pano position or pitch off by a few metres/degrees).
+
+vo_E_far and vo_S_proj are fitted to sv_E_far.png and sv_S_proj.png: Google's headings are 10-13 degrees off at
+these spheres (nominal 280 is really 268.5), so positions read with the nominal heading are wrong.
+
+## Facade pass, 2026-12-21
+
+Folded E bays shifted per storey, pale fins, teeth, cornice and foot ledge; the grooved SE projection (was
+corrugated ribs); neutral cream S wall (was mottled) with its louvres at x -9.0, z 3.7 and x 1.2, z 12.2; hairline
+joints on the N wing; dark roof flashing; ramp landing moved S by 2-3 bays. Not changed: massing, heights, the S door pair.
+Its x may be ~1 m too far W (the two photos put it at x -1.5..-2.2, OSM node -2.1; the model has -2.9).

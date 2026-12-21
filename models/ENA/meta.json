@@ -5,47 +5,48 @@
     -114.1314034
   ],
   "height_m": 18.7,
-  "triangles": 2117,
-  "bytes": 47720,
-  "bytes_with_texture": 157324,
+  "triangles": 3553,
+  "bytes": 68184,
+  "bytes_with_texture": 180136,
   "draw_calls": 8,
   "materials": [
     "cf_aggregate",
-    "cf_concrete_ribbed",
     "cf_glass_clear",
     "cf_precast_cream",
     "cf_roof_gravel",
     "cf_roof_white",
     "cf_rooftop_mech",
+    "cf_stucco",
     "cf_trim_dark"
   ],
   "lods": {
     "md": {
       "file": "ENA_md.glb",
-      "triangles": 1153,
-      "bytes": 31188,
-      "bytes_with_texture": 138152,
-      "draw_calls": 7,
+      "triangles": 3109,
+      "bytes": 60516,
+      "bytes_with_texture": 172468,
+      "draw_calls": 8,
       "materials": [
         "cf_aggregate",
-        "cf_concrete_ribbed",
         "cf_glass_clear",
         "cf_precast_cream",
         "cf_roof_gravel",
         "cf_roof_white",
+        "cf_rooftop_mech",
+        "cf_stucco",
         "cf_trim_dark"
       ]
     },
     "lo": {
       "file": "ENA_lo.glb",
-      "triangles": 325,
-      "bytes": 11648,
-      "bytes_with_texture": 58738,
+      "triangles": 573,
+      "bytes": 15344,
+      "bytes_with_texture": 31088,
       "draw_calls": 3,
       "materials": [
-        "cf_aggregate",
         "cf_glass_clear",
-        "cf_roof_white"
+        "cf_roof_white",
+        "cf_stucco"
       ]
     }
   },
