@@ -80,7 +80,7 @@ export function graphicsSetting(phone: boolean, { look, resize, redraw, city }: 
         localStorage.setItem(AUTO_KEY, to);
       } catch {} // storage blocked: auto just starts over next time
     }
-    ui.set({ gfx: `${presetOf(g) ?? "custom"} · ${median.toFixed(1)} ms` });
+    ui.note({ gfx: `${presetOf(g) ?? "custom"} · ${median.toFixed(1)} ms` });
   }
 
   /** Keep the setting for next time, unless ?quality= pins it for this visit. */
