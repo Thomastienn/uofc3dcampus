@@ -38,6 +38,7 @@ export type TrackState =
 type Indoor = Extract<TrackState, { kind: "indoor" }>;
 
 const GOOD_M = 15; // outdoor phone fixes are usually 3–10 m; indoors they rarely get this good
+const LOST_M = 50; // a fix worse than this says nothing about which building the user is in
 const POOR_M = 30; // accuracy jumping past this right after a good outdoor fix by a wall: the user went in
 const NEAR_WALL_M = 20; // ...that good fix was this close to a footprint
 const ANCHOR_MS = 60_000; // a good outdoor fix older than this says nothing about which door they took
@@ -152,9 +153,9 @@ export function floorTracker(buildings: () => Iterable<TrackBuilding>) {
     return level(door ? indoor(b, [door.floorId], "sure", door.floorId) : indoor(b, [], "guess", null), p);
   }
 
-  /** Stair or elevator nodes on a floor near the latest fix, with their edges of one kind. */
-  function near(b: TrackBuilding, floorId: string, kind: Shaft["kind"]) {
-    return b.lifts.filter((n) => n.floorId === floorId && dist(n, last!) <= NEAR_M && b.shafts.get(n.id)!.some((e) => e.kind === kind));
+  /** Stair or elevator nodes on a floor near `at`, with their edges of one kind. */
+  function near(b: TrackBuilding, floorId: string, kind: Shaft["kind"], at: { x: number; z: number }) {
+    return b.lifts.filter((n) => n.floorId === floorId && dist(n, at) <= NEAR_M && b.shafts.get(n.id)!.some((e) => e.kind === kind));
   }
 
   return {
@@ -195,6 +196,7 @@ export function floorTracker(buildings: () => Iterable<TrackBuilding>) {
         else if (p.timestamp - outSince >= EXIT_MS) return (lastGood = p), set({ kind: "outdoor" });
         return set(level(state, p));
       }
+      if (p.accuracy > LOST_M) return state;
       // a good fix only just inside the wall can be an outdoor fix off by its own error
       if (at && (!good || ringDist(at.ring, p.x, p.z) > p.accuracy)) return set(enter(at, p));
       if (good) return (lastGood = p), set({ kind: "outdoor" });
@@ -206,9 +208,10 @@ export function floorTracker(buildings: () => Iterable<TrackBuilding>) {
       return state;
     },
 
-    /** An elevator ride of `meters` (up positive): move each candidate floor along a nearby elevator to the floor at that height. */
-    ride(meters: number): TrackState {
-      if (state.kind !== "indoor" || !state.floor || !last) return state;
+    /** An elevator ride of `meters` (up positive): move each candidate floor along a nearby elevator to the floor at that height.
+     *  `at`: where the user is, when known better than by the latest fix (the reckoned spot). */
+    ride(meters: number, at: { x: number; z: number } | null = last): TrackState {
+      if (state.kind !== "indoor" || !state.floor || !at) return state;
       const b = find(state.building);
       if (!b) return state;
       const sure = state.confidence === "sure";
@@ -216,7 +219,7 @@ export function floorTracker(buildings: () => Iterable<TrackBuilding>) {
       let seen = false, clamped = false;
       for (const c of state.candidates) {
         const reach = new Map<string, number>(); // floor -> metres above c, over every floor the shaft serves
-        const todo: [string, number][] = near(b, c, "elevator").map((n) => [n.id, 0]);
+        const todo: [string, number][] = near(b, c, "elevator", at).map((n) => [n.id, 0]);
         seen ||= todo.length > 0;
         for (const visited = new Set<string>(); todo.length; ) {
           const [id, h] = todo.pop()!;
@@ -238,14 +241,14 @@ export function floorTracker(buildings: () => Iterable<TrackBuilding>) {
     },
 
     /** Stair-like walking: up, down or neither is unknown (accelerometer-only direction is 44–61% right), so every floor
-     *  one flight from a nearby stair stays a candidate. Ignored away from stairs. */
-    stairs(): TrackState {
-      if (state.kind !== "indoor" || !state.floor || !last) return state;
+     *  one flight from a nearby stair stays a candidate. Ignored away from stairs. `at`: as for a ride. */
+    stairs(at: { x: number; z: number } | null = last): TrackState {
+      if (state.kind !== "indoor" || !state.floor || !at) return state;
       const b = find(state.building);
       if (!b) return state;
       const out = new Set(state.candidates);
       let seen = false;
-      for (const c of state.candidates) for (const n of near(b, c, "stair")) {
+      for (const c of state.candidates) for (const n of near(b, c, "stair", at)) {
         seen = true;
         for (const e of b.shafts.get(n.id)!) if (e.kind === "stair") out.add(e.floorId);
       }

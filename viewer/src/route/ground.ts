@@ -5,9 +5,9 @@ import type { NavEdge, NavGraph, NavNode, OsmTags } from "../../../schema/floorp
 
 /** Metres a step-free route goes round rather than take something OSM says a wheelchair cannot pass, and something it calls
  *  limited. Guesses, no source read. Far under nav.ts LOCKED, so nobody is sent to a card door to miss a kerb. */
-export const BARRIER = 2000, LIMITED = 80;
+const BARRIER = 2000, LIMITED = 80;
 /** Rough ground (loose, or smoothness=bad, which OSM's wiki puts past what wheelchair wheels manage) counts as this many times longer on step-free routes. A guess. */
-export const ROUGH = 2;
+const ROUGH = 2;
 /** Share of the dislike of outside (nav.ts Prefs.outdoor above 0) a covered walkway keeps: out of the rain and snow, still cold. A guess. */
 export const COVERED = 0.5;
 

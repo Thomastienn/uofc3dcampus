@@ -17,6 +17,7 @@ import type { CameraEvent } from "./camera.ts";
 import { setYear, THIS_YEAR } from "../campus/years/past.ts";
 import { FIRST_YEAR, readYear } from "../campus/years/years.ts";
 import { isHall } from "../explore/places.ts";
+import { MAX_STOPS } from "../route/tour.ts";
 import type { Actions } from "../ui/actions.ts";
 import { layerStep } from "../ui/back.ts";
 import { actions, isSpot, spotName, ui, type Hit, type Layer, type Spot } from "../ui/store.ts";
@@ -68,10 +69,10 @@ export function findFloor<F extends { id: string; level: string }>(floors: F[], 
 /** A route link: start, stops in visiting order (the last is the end) and round trip, as search text. */
 export interface RouteLink { from: string; to: string[]; loop: boolean }
 
-/** ?from, ?to (repeated) and ?loop; null without a from and a to. */
+/** ?from, ?to (repeated, MAX_STOPS at most as on the panel) and ?loop; null without a from and a to. */
 export function readRoute(search: string): RouteLink | null {
   const q = new URLSearchParams(search), from = q.get("from")?.trim(), to = q.getAll("to").map((t) => t.trim()).filter(Boolean);
-  return from && to.length ? { from, to, loop: q.has("loop") } : null;
+  return from && to.length ? { from, to: to.slice(0, MAX_STOPS), loop: q.has("loop") } : null;
 }
 
 /** A link never carries the user's location (decision 4). */

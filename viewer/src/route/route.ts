@@ -15,7 +15,7 @@ import { OPTIONS, routeOptions, SAME, shared, type RouteOption } from "./options
 import { groundSay } from "./ground";
 import { navGraph } from "./graphs";
 import { routeLines } from "./line/draw";
-import type { Track } from "./walkthrough/walk";
+import { stretchOf, type Track } from "./walkthrough/walk";
 import { trip } from "./tour";
 import { placeWalks } from "./walks";
 import { reachLayer } from "./reach/layer";
@@ -42,9 +42,15 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   /** One route finder over every loaded building joined by the campus graph, built on first use. */
   let osmDay = ""; // the day the campus graph's OSM tags were fetched
   let finder: Promise<ReturnType<typeof navigator>> | null = null;
-  const campusFinder = () =>
-    (finder ??= Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
-      .then((gs) => ((osmDay = gs.at(-1)!.osmDay ?? ""), navigator(merge(gs), () => (mode === "fastest" ? 1 : icy(routeWeather()))))));
+  const campusFinder = () => {
+    if (finder) return finder;
+    const p = Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty)))).then((gs) => {
+      if (gs.includes(empty) && finder === p) finder = null; // a download dropped: the next route asks for it again
+      osmDay = gs.at(-1)!.osmDay ?? "";
+      return navigator(merge(gs), () => (mode === "fastest" ? 1 : icy(routeWeather())));
+    });
+    return (finder = p);
+  };
   const lines = routeLines({ scene, camera, labels, redraw }, campus);
   /** Drop the route lines and the walk: back to the plain map. */
   const dropRoute = () => (lines.clear(), hooks.endWalk(), redraw());
@@ -180,7 +186,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     iced = ic;
     ui.set({ prefs: { ...prefs, outdoor } });
     const r = ui.get().route;
-    if (r) routeTo(r.from, r.stops, lines.ways.length > 1, r.listed, r.loop);
+    if (r) routeTo(r.from, r.stops, offered, r.listed, r.loop);
     return !!r;
   }
   onClock(() => void weatherChanged());
@@ -227,18 +233,15 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
       if (r) routeTo(r.from, r.stops, offered, r.listed, r.loop);
     },
     /** Drop the route and its readout. */
-    clear: () => (dropRoute(), avoid.clear(), ui.set({ route: null, leaveAt: null })), // a planned time shows only on a route: none left behind
+    clear: () => (routeToken++, dropRoute(), avoid.clear(), ui.set({ route: null, leaveAt: null })), // a planned time shows only on a route: none left behind
     /** The route ahead is blocked or unsafe: avoid its next AVOID_M from the walker, and route again from there. */
     avoidAhead(w: { nodes: NavNode[]; track: Track; s: number }) {
       const r = ui.get().route;
       if (!r || r.busy) return;
       const { i, p } = w.track.at(w.s);
-      // at least one edge, even when the next node is farther than AVOID_M
-      const ids = new Set<string>();
-      for (let k = i; k < w.nodes.length && (k <= i + 1 || w.track.cum[k] <= w.s + AVOID_M); k++) ids.add(w.nodes[k].id.split("~")[0]);
-      // the walk is the smoothed path (line/smooth.ts), which skips graph nodes: avoid every graph node of the route over that stretch
-      const raw = lines.chosen?.o.nodes ?? [], at = raw.flatMap((n, k) => (ids.has(n.id) ? [k] : []));
-      for (let k = at[0] ?? 0; k <= (at[at.length - 1] ?? -1); k++) avoid.add(raw[k].id);
+      let end = i + 1; // at least one edge, even when the next node is farther than AVOID_M
+      while (end < w.nodes.length - 1 && w.track.cum[end + 1] <= w.s + AVOID_M) end++;
+      for (const n of stretchOf(lines.chosen?.o.nodes ?? [], w.nodes, i, end)) avoid.add(n.id);
       const name = "kind" in r.from && r.from.kind === "here" ? r.from.name : "Where you are";
       if (w.s < 1) return routeTo(r.from, r.stops, false, r.listed, r.loop);
       return resume({ kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, i);

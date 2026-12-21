@@ -13,7 +13,7 @@ const OPENING = new Set<NavNode["kind"]>(["door", "exit", "connector"]);
 type P = [number, number];
 
 /** Distance from p to the segment a-b. */
-function toSeg(p: P, a: P, b: P) {
+export function toSeg(p: P, a: P, b: P) {
   const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1)));
   return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz);
 }

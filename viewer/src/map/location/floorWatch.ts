@@ -1,15 +1,15 @@
 // Walk-in floor tracking in the page: GPS fixes and motion samples into floorTrack.ts and reckon.ts, the result onto the
 // map and the overlay, and the ?dev recorder. Starts with the Locate me tap.
 import type { Built, CampusScene } from "../../campus/scene";
-import { latLonToWorld } from "../../campus/model";
-import { download, recorder } from "../../dev/record";
-import { navGraph } from "../../route/graphs";
-import { ui, type Spot as Place } from "../../ui/store";
-import { floorText, floorTracker, outgrown, trackBuilding, type TrackBuilding, type TrackState } from "./floorTrack";
-import { inBox, onPosition, position, reckoned, type Box, type Position } from "./gps";
-import { watchHeading } from "./heading";
-import { motionDetector, watchMotion } from "./motion";
-import { nearestNode, reckoner, reckonGraph, STEP_M, type ReckonGraph, type Spot } from "./reckon";
+import { latLonToWorld } from "../../campus/model.ts";
+import { download, recorder } from "../../dev/record.ts";
+import { navGraph } from "../../route/graphs.ts";
+import { ui, type Spot as Place } from "../../ui/store.ts";
+import { floorText, floorTracker, outgrown, trackBuilding, type TrackBuilding, type TrackState } from "./floorTrack.ts";
+import { inBox, onPosition, position, reckoned, type Box, type Position } from "./gps.ts";
+import { watchHeading } from "./heading.ts";
+import { motionDetector, watchMotion } from "./motion.ts";
+import { nearestNode, reckoner, reckonGraph, STEP_M, type ReckonGraph, type Spot } from "./reckon.ts";
 
 interface Hooks {
   select(id: string, frame: boolean): void;
@@ -22,6 +22,7 @@ interface Hooks {
 type Rings = Record<string, { ring: [number, number][] }>;
 
 const PRELOAD_M = 150; // fetch a building's graph once a fix is this close, well before the user reaches its door
+const RETRY_MS = 10_000; // a building whose download dropped can be asked for again this much later
 const STEPS_MS = 120_000; // steps kept: a walk in is noticed some fixes after the door, and replayed from the last outdoor fix
 const STAIR_M = 8; // a stair bout moves the reckoned spot to a stair this close to it (plus its own error)
 const HERE_M = 30; // "I'm here" starts at the graph node this close to the place
@@ -43,7 +44,7 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
   const tracker = floorTracker(() => tracked.values());
   const rec = recorder();
   let box: Box | null = null;
-  let osm: Promise<Rings> | null = null;
+  let osm: Promise<Rings | null> | null = null;
   let motion = "off";
   let state = tracker.state;
   /** Building and floor last put on the map, so a fix that changes nothing leaves the user's own picks alone. */
@@ -59,6 +60,8 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
   /** Recent steps, [performance.now() ms, gyro yaw], and the latest compass heading. */
   let steps: [number, number | null][] = [];
   let compass: number | null = null;
+  /** "I'm here" taps so far: one still loading its building gives way to a later one. */
+  let marks = 0;
   /** Fixes in a row too far from the reckoned spot, and when the first came. */
   let far = 0, farSince = 0;
 
@@ -69,14 +72,15 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
       at ? `${pin ? "pinned" : "reckoned"} ${at.x.toFixed(1)}, ${at.z.toFixed(1)} ±${at.accuracy.toFixed(1)} m` : "not reckoned"}`;
   };
 
-  /** A building's footprint, floors and graph into the tracker and the reckoner, once. */
+  /** A building's footprint, floors and graph into the tracker and the reckoner, once; what did not download is left out until it is asked for again. */
   function load(b: Built) {
     const had = asked.get(b.id);
     if (had) return had;
-    osm ??= fetch("/osm.json").then((r) => r.json()).then((d) => d.buildings as Rings).catch(() => ({}));
+    osm ??= fetch("/osm.json").then((r) => r.json()).then((d) => d.buildings as Rings).catch(() => (osm = null));
     const floors = b.floors.map((f) => ({ id: f.id, order: f.order, y: f.y }));
     const p = Promise.all([osm, navGraph(b.id).catch(() => undefined)]).then(([rings, g]) => {
-      tracked.set(b.id, trackBuilding(b.id, footprint(b, rings), floors, g));
+      if (!rings || !g) setTimeout(() => asked.delete(b.id), RETRY_MS);
+      tracked.set(b.id, trackBuilding(b.id, footprint(b, rings ?? {}), floors, g));
       if (g) graphs.set(b.id, reckonGraph(g));
     });
     asked.set(b.id, p);
@@ -157,7 +161,7 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
     const det = motionDetector({
       ride(m) {
         rec.add("ride", performance.now(), { m });
-        const s = tracker.ride(m), floor = s.kind === "indoor" ? s.floor : null;
+        const s = tracker.ride(m, reck?.r.spot() ?? undefined), floor = s.kind === "indoor" ? s.floor : null;
         // the spot rides with the user, to the elevator's stop on the new floor; none near it: lost
         if (reck && floor && floor !== reck.r.spot()?.floorId) spot(reck.r.climb(floor, "elevator"));
         apply(s);
@@ -169,7 +173,7 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
         // more likely a turn in a corridor, and the spot stays; the tracker is told either way
         const s = reck && at && reck.r.climb(at.floorId, "stair", STAIR_M + at.accuracy);
         if (s) spot(s);
-        apply(tracker.stairs());
+        apply(tracker.stairs(at ?? undefined));
       },
       step(t, yaw) {
         steps.push([t, yaw]);
@@ -197,6 +201,7 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
 
   /** "I'm here" at a place with no floor known, outdoors or in. */
   async function stand({ x, z }: { x: number; z: number }) {
+    marks++;
     start();
     rec.add("mark", performance.now(), { building: null, floorId: null, x, z, spot: pin ?? reck?.r.spot() ?? null, fix: position() });
     spot(null);
@@ -222,11 +227,12 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
       const at = room ? { b: room[0], floorId: room[1].id, x: room[2][1], z: room[2][2] }
         : "kind" in place && place.floorId ? { b: campus.buildingOf(place.floorId), floorId: place.floorId, x: place.x, z: place.z } : null;
       if (!at?.b) return;
-      const { b, floorId, x, z } = at;
+      const { b, floorId, x, z } = at, mine = ++marks;
       start();
       rec.add("mark", performance.now(), { building: b.id, floorId, x, z, spot: pin ?? reck?.r.spot() ?? null, fix: position() });
       spot(null);
       await load(b);
+      if (mine !== marks) return;
       apply(tracker.place(b.id, floorId));
       const g = graphs.get(b.id), n = g && nearestNode(g, floorId, x, z, HERE_M);
       if (!g || !n) return;

@@ -15,18 +15,12 @@ import { stepsSay } from "../ground";
 import type { RouteOption } from "../options";
 import { minutes, type Pace } from "../prefs";
 import { climb, climbing, floorChanges, type RouteNode } from "./climb";
-import { smooth } from "./smooth";
+import { smooth, toSeg } from "./smooth";
 
 const ROUTE_Y = 0.5; // above the nav overlay
 const HIT_PX = 16; // a tap this close to another way's line picks it
 /** The route's colour, and paler where it runs on another floor than the one shown. */
 const ROUTE = new THREE.Color(0xc2410c), FADED = ROUTE.clone().lerp(new THREE.Color(0xffffff), 0.6);
-
-/** Distance in px from (x, y) to the segment a-b. */
-function toSegment(x: number, y: number, [ax, ay]: number[], [bx, by]: number[]) {
-  const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(x - ax - t * dx, y - ay - t * dy);
-}
 
 export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene" | "camera" | "labels" | "redraw">, campus: CampusScene) {
   const routePts = (nodes: NavNode[]) => nodes.map((n): [number, number, number] => [n.point[0], campus.nodeY(n) + ROUTE_Y, n.point[1]]);
@@ -116,7 +110,7 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
   /** Way index whose line is nearest a click, within HIT_PX; the chosen one wins where lines overlap. */
   function lineAt(e: MouseEvent) {
     const r = labels.domElement.getBoundingClientRect();
-    const px = (p: number[]) => {
+    const px = (p: number[]): [number, number] | null => {
       v.set(p[0], p[1], p[2]).applyMatrix4(camera.matrixWorldInverse);
       if (v.z >= 0) return null; // behind the camera
       v.applyMatrix4(camera.projectionMatrix);
@@ -125,7 +119,7 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
     const dist = (w: (typeof ways)[number]) => {
       const pts = routePts(w.path).map(px);
       let d = Infinity;
-      for (let k = 1; k < pts.length; k++) if (pts[k - 1] && pts[k]) d = Math.min(d, toSegment(e.clientX, e.clientY, pts[k - 1]!, pts[k]!));
+      for (let k = 1; k < pts.length; k++) if (pts[k - 1] && pts[k]) d = Math.min(d, toSeg([e.clientX, e.clientY], pts[k - 1]!, pts[k]!));
       return d;
     };
     let best = chosen, bd = dist(ways[chosen]);

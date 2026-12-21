@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nearestOnRoute, snapFix } from "./follow.ts";
+import type { NavNode } from "../../../../schema/floorplan";
+import { fakeFix } from "../../map/location/gps.ts";
+import { ui, type PoiRef } from "../../ui/store.ts";
+import { gpsFollow, nearestOnRoute, snapFix } from "./follow.ts";
 import { track } from "./walk.ts";
 
 // east 100 m on floor A/1, up a 4 m stair, then back west 100 m on A/2 right above the first leg
 const t = track([[0, 0, 0], [100, 0, 0], [100, 4, 0], [0, 4, 0]]);
 const floors = ["A/1", "A/1", "A/2", "A/2"];
+const HERE: PoiRef = { kind: "here", name: "", sub: "", x: 0, z: 0 };
 const fix = (x: number, z: number, accuracy = 10) => ({ x, z, accuracy });
 
 test("nearestOnRoute: projects onto segments, limited by distance along and by floor", () => {
@@ -21,4 +25,17 @@ test("snapFix: near the last spot first, whole route as fallback, off only for g
   assert.equal(snapFix(t, floors, fix(30, 40, 20), 30, null), "off");
   assert.equal(snapFix(t, floors, fix(30, 40, 30), 30, null), null); // 30 m off with a 30 m fix: cannot tell
   assert.equal(snapFix(t, floors, fix(30, 5, 80), 30, null), null);
+});
+
+test("only a fix that was on the route can leave it: 8 s off it finds a new one, but not on a walk planned from elsewhere", (c) => {
+  c.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  ui.set({ route: { busy: false, msg: "", from: HERE, to: HERE, stops: [HERE], listed: false, loop: false } });
+  const from: PoiRef[] = [];
+  const walk = { nodes: floors.map((floorId) => ({ floorId }) as NavNode), track: t, s: 0, playing: false };
+  gpsFollow({ walk: () => walk, scrub() {}, pin() {}, floor: () => null, route: async (f) => void from.push(f), setView() {} });
+  const at = (x: number, z: number) => (c.mock.timers.tick(5000), fakeFix(x, z));
+  at(30, 300), at(30, 300), at(30, 300), at(30, 300);
+  assert.equal(from.length, 0);
+  at(30, 2), at(30, 40), at(30, 40), at(30, 40);
+  assert.deepEqual(from.map((f) => [f.x, f.z].map(Math.round)), [[30, 40]]);
 });

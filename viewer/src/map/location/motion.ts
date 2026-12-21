@@ -54,10 +54,6 @@ export function motionDetector(on: { ride(meters: number): void; stairs(): void;
   }
 
   return {
-    /** For the dev readout. */
-    get walking() {
-      return prev !== null && prev - lastWalk < BOUT_GAP_MS;
-    },
     sample(s: Sample) {
       if (!s.ag) return;
       const dt = prev === null ? 0 : Math.min((s.t - prev) / 1000, 0.2); // a stalled page must not integrate a jump

@@ -118,6 +118,24 @@ test("a ride far from any elevator is ignored", () => {
   assert.equal(indoor(t.ride(8)).floor, id("F02"));
 });
 
+test("a ride and stairs go by where the user is reckoned to be, when told, not by a fix far from it or missing", () => {
+  const t = floorTracker(() => [building]);
+  t.place("T", id("F01"));
+  assert.equal(indoor(t.ride(8)).floor, id("F01")); // no fix, no spot: which elevator is not known
+  assert.equal(indoor(t.ride(8, { x: 32, z: 30 })).floor, id("F03"));
+  t.fix(fix(58, 58, 30));
+  assert.equal(indoor(t.stairs({ x: 12, z: 10 })).confidence, "guess");
+});
+
+test("a fix too poor to name a building does not put the user in one", () => {
+  const t = floorTracker(() => [building]);
+  assert.equal(t.fix(fix(30, 30, 500)).kind, "unknown");
+  t.fix(fix(-5, 30, 5)); // by the west wall
+  assert.equal(t.fix(fix(30, 30, 60)).kind, "outdoor");
+  assert.equal(t.fix(fix(-30, 30, 60)).kind, "outdoor");
+  assert.equal(t.fix(fix(30, 30, 50)).kind, "indoor");
+});
+
 test("a ride past the top floor stops at the top, as a guess", () => {
   const t = enteredWest();
   t.fix(fix(30, 30, 30));

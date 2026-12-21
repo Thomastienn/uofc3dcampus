@@ -62,6 +62,8 @@ interface FollowHooks {
 
 export function gpsFollow(h: FollowHooks) {
   let walk: Walk | null = null, s: number | null = null, offSince = 0, rerouting = false;
+  /** A fix was on this route: only then can the user leave it, not while planning a walk from somewhere else. */
+  let joined = false;
 
   async function reroute(p: Position) {
     const w = h.walk(), view = ui.get().walk?.view;
@@ -78,17 +80,19 @@ export function gpsFollow(h: FollowHooks) {
 
   onLocated((p) => {
     const w = h.walk();
-    if (w !== walk) (walk = w), (s = null), (offSince = 0);
+    if (w !== walk) (walk = w), (s = null), (offSince = 0), (joined = false);
     if (!w || w.playing || rerouting || ui.get().route?.busy) return;
     const hit = snapFix(w.track, w.nodes.map((n) => n.floorId), p, s, h.floor());
     if (hit === null) return;
     if (hit === "off") {
+      if (!joined) return;
       if (s !== null) (s = null), h.pin(null);
       offSince ||= p.timestamp;
       if (p.timestamp - offSince >= OFF_MS) void reroute(p);
       return;
     }
     s = hit;
+    joined = true;
     offSince = 0;
     h.scrub(s);
     const u = ui.get().walk;

@@ -1,3 +1,5 @@
+import type { NavNode } from "../../../../schema/floorplan";
+
 type P3 = [number, number, number];
 
 /** A route walked at constant speed: `at(s)` is the point s metres along it and the index of the segment it is on. */
@@ -16,6 +18,19 @@ export function track(pts: P3[]) {
   return { pts, cum, length, at };
 }
 export type Track = ReturnType<typeof track>;
+
+/** The part of a route's graph nodes that its walk goes along from path node i to `end`. The path is those nodes smoothed and led
+ *  up stairs (line/): it skips some, and a point it adds has its node's id with "~" or "^" after it. Matched in walking order, as a
+ *  way there and back passes the same nodes twice. */
+export function stretchOf(nodes: NavNode[], path: NavNode[], i: number, end: number): NavNode[] {
+  let at = 0, from = 0;
+  for (let k = 0; k <= end && k < path.length; k++) {
+    const id = path[k].id.split(/[~^]/)[0], next = nodes.findIndex((n, j) => j >= at && n.id === id);
+    if (next >= 0) at = next;
+    if (k === i) from = at;
+  }
+  return nodes.slice(from, at + 1);
+}
 
 /** Where a walker is: building code ("" outside) and floor level. */
 export interface Stage { b: string; level: string }
