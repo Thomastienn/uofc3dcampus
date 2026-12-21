@@ -34,7 +34,17 @@ Use **Floor** to change levels. Open the small map to see the whole floor with n
 
 ![Tap a room or hallway on the expanded floor plan](explore/floor.jpg)
 
-The walls and room labels follow the campus plans. The viewer estimates some doorway gaps and adjusts landing points to nearby walkable space. If a doorway is hard to cross, use the floor map or **Teleport**. Some floors have limited detail. Finishes, signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions.
+The walls and room labels follow the campus plans. The viewer estimates some doorway gaps and adjusts landing points to nearby walkable space. If a doorway is hard to cross, use the floor map or **Teleport**. Some floors have limited detail. Signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions.
+
+## What the insides look like
+
+Each building has an accent colour and one of five families of finishes: brick, wood, concrete, white with pale wood, or lab. Two buildings joined by a link never share an accent. The floor tells the kind of space. Corridors are hard floor with a stripe in the accent along the walls, broken at every doorway. Rooms are carpet, washrooms small tiles, and stairs have their own colour on the floor and the lower wall.
+
+All of this is a guess, not the real paint or material:
+
+- The family follows the year and the outside of the building (`data/building_info.json`, `models/<CODE>`). The accent is picked by hand to keep neighbours apart. Both are in `viewer/src/explore/indoor/surfaces/palette.ts`. A building not in that table gets the wood family.
+- The plans mark no windows. A wall has them where only the outer wall lies behind it, at most 1.5 m thick, on floors at or above the ground floor. Washrooms, shafts and lifts have none, nor do rooms over 200 m² (theatres and gyms) outside the white family. Their size and spacing follow the family. The exterior models are not asked, so a wall that is blank outside can have a window inside.
+- The ground floors of Social Sciences and the Education Classroom Block have one large space without a number. It is drawn as a corridor.
 
 ## Doors
 
