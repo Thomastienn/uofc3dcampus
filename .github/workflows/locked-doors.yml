@@ -19,6 +19,7 @@ on:
       - data/osm_paths.json
       - data/osm_all.json
       - data/ramps.json
+      - data/graph_manual.json
       - data/ref/indoor_routes.json
       - data/terrain.json
       - .claude/skills/verify-locked-doors/check.mjs
