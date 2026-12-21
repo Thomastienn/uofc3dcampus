@@ -20,3 +20,17 @@ test("closing a building backs out of a close view to all of it, farther on a na
   assert.deepEqual(closed(45, 0.5), [50, 20, 300]);
   assert.deepEqual([closed(200, 1.6), closed(400, 0.5)], [null, null]);
 });
+
+test("with browser storage blocked the main campus is framed, and other sites still open", () => {
+  const was = Object.getOwnPropertyDescriptor(globalThis, "localStorage")!;
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { throw new Error("SecurityError"); } });
+  try {
+    const seen: number[] = [];
+    const { frameSites, goToCampus } = campusFraming({ y: () => 0 } as unknown as Stage, (at) => void seen.push(at.x));
+    const views = frameSites([{ id: "ES" }, { id: "HMRB" }], (id) => (id === "ES" ? [0, 0] : [900, 0]), 300);
+    goToCampus(Object.keys(views)[1]);
+    assert.deepEqual(seen, [0, 900]);
+  } finally {
+    Object.defineProperty(globalThis, "localStorage", was);
+  }
+});

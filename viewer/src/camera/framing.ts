@@ -9,7 +9,12 @@ const CAMPUS_KEY = "campus";
 /** Frame each site on its buildings and remember which one the visitor opened; frame a building opened or closed. */
 export function campusFraming({ y, camera, controls }: Stage, look: (at: Vector3, size: number, ms?: number) => void) {
   const views: Campuses = {};
-  const saveCampus = (c: string) => (localStorage.setItem(CAMPUS_KEY, c), ui.set({ campus: c }));
+  function saveCampus(c: string) {
+    try {
+      localStorage.setItem(CAMPUS_KEY, c);
+    } catch {} // storage blocked: it works, just not remembered
+    ui.set({ campus: c });
+  }
   function goToCampus(c: string, ms = 1200) {
     const v = views[c];
     if (!v) return;
@@ -22,7 +27,10 @@ export function campusFraming({ y, camera, controls }: Stage, look: (at: Vector3
       const at = entries.filter((b) => siteOf(b.id) === c).map((b) => center(b.id));
       if (at.length) views[c] = around(at);
     }
-    const saved = localStorage.getItem(CAMPUS_KEY) ?? "";
+    let saved = "";
+    try {
+      saved = localStorage.getItem(CAMPUS_KEY) ?? "";
+    } catch {} // storage blocked: the main campus
     goToCampus(views[saved] ? saved : MAIN, 0);
     return views;
   }
