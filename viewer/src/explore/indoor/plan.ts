@@ -3,6 +3,7 @@ import { inside, toWorld } from "../../geometry.ts";
 import { northMap } from "../minimap.ts";
 import type { Point } from "../motion";
 import { shellStart } from "./partitions.ts";
+import { kindOf } from "./surfaces/faces.ts";
 import { isShaft, type Amenity, type Mark } from "./where.ts";
 
 /** Use the actual wall extents. Only plans without linework need their rotated page bounds. */
@@ -80,7 +81,7 @@ export function createPlan(canvas: HTMLCanvasElement, floor: BuiltFloor, marks: 
     if (i <= start || walls[i] !== walls[i - 2] || walls[i + 1] !== walls[i - 1]) path.moveTo(walls[i], walls[i + 1]);
     path.lineTo(walls[i + 2], walls[i + 3]);
   }
-  const spaces = (floor.areas ?? []).filter((a) => a.kind).map((a) => ({ ...a, path: outline(a.ring), size: size(a.ring) }));
+  const spaces = (floor.areas ?? []).filter((a) => a.kind).map((a) => ({ ...a, kind: kindOf(a), path: outline(a.ring), size: size(a.ring) }));
   // Larger spaces label first, each only where its number fits in it.
   const rooms = floor.rooms.filter(([name]) => !isShaft(name)).map(([name, x, z, id]) => {
     const space = spaces.find((a) => a.id === id) ?? spaces.find((a) => a.label === name);

@@ -111,14 +111,14 @@ export function faces(f: BuiltFloor, walls: Float32Array, shell: number, glazing
   return out;
 }
 
-/** The walls of `outer` less the stretches of `clear` that run along them (within 5 cm). */
+/** The walls of `outer` less the stretches of `clear` that run along them (within 12 cm: a window keeps the depth of its first metre, panes()). */
 export function without(outer: Float32Array, clear: number[][]) {
   const left: number[] = [];
   for (let i = 0; i < outer.length; i += 4) {
     const [ax, az, bx, bz] = outer.subarray(i, i + 4), l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l;
     const cuts = clear.flatMap(([px, pz, qx, qz]) => {
       const off = (x: number, z: number) => Math.abs((x - ax) * uz - (z - az) * ux), s = (x: number, z: number) => (x - ax) * ux + (z - az) * uz;
-      return off(px, pz) < 0.05 && off(qx, qz) < 0.05 ? [[s(px, pz), s(qx, qz)].sort((a, b) => a - b)] : [];
+      return off(px, pz) < 0.12 && off(qx, qz) < 0.12 ? [[s(px, pz), s(qx, qz)].sort((a, b) => a - b)] : [];
     }).sort((a, b) => a[0] - b[0]);
     let t = 0;
     for (const [a, b] of [...cuts, [l, l]]) {

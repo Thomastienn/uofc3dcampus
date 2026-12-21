@@ -29,8 +29,9 @@ export type Opened = ReturnType<typeof openFloor>;
 export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: ReturnType<typeof walkClip>, lights: Fixture[], spaces: Tall[], doors: Door[], name: (code: string) => string, use: (room: string) => string | undefined) {
   const level = HALL_LEVELS[f.id], cut = level != null && f.walls ? hallCut(f.id) : null;
   const dressed = dress(b, f, spaces);
-  // The walked copy of floor 01: the plan's walls with the hall opened. The floor itself is not touched.
-  const shown: BuiltFloor = cut && f.id === HALL_FLOOR ? { ...f, ...reshape(f.walls!, shellStart(f)) } : dressed?.shown ?? f;
+  // The walked copy of floor 01: the plan's walls with the hall opened, and its rooms part of the open floor. The floor itself is not touched.
+  const areas = f.areas?.map((a) => (a.label === "122" || a.label === "135" ? { kind: "corridor" as const, ring: a.ring } : a));
+  const shown: BuiltFloor = cut && f.id === HALL_FLOOR ? { ...f, areas, ...reshape(f.walls!, shellStart(f)) } : dressed?.shown ?? f;
   const nav = navigation(shown, graph, cut ? obstacles(level) : dressed?.obstacles);
   const plan = dressed?.shown ?? f, walls = plan.walls ?? new Float32Array(), shell = shellStart(plan);
   const thresholds = doors.map((d) => (d.to && wallSide(nav, d, walls, shell)) || indoorSide(nav, d));
@@ -71,7 +72,7 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
     !!dressed?.replaces(x, z) || !!hall && x >= OUT[0] && x <= OUT[2] && z >= OUT[1] && z <= OUT[3]);
   propMask.add(replaced);
   return {
-    b, f, shown, nav, where: whereabouts(f, graph, nav.world), thresholds, links, portal, start: { x: 0, z: 0, bearing: 0 }, location: locationOf(b, f),
+    b, f, shown, nav, where: whereabouts(shown, graph, nav.world), thresholds, links, portal, start: { x: 0, z: 0, bearing: 0 }, location: locationOf(b, f),
     ground: view?.mesh,
     dispose() {
       clip.door([], null);

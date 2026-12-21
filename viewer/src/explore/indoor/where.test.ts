@@ -49,3 +49,11 @@ test("the nearest is by the walk: not the stairs behind a card door, and out by 
   assert.deepEqual({ x, z }, { x: 16, z: 0 });
   assert.ok(Math.abs(bearing - Math.PI / 2) < 1e-9, "in the corridor, facing east to the stairs");
 });
+
+test("a large space without a number is the hall between the rooms, and a way out only counts as an exit", () => {
+  const ring = box(0, 0, 40, 40), f = { id: "MS/F02", rooms: [], areas: [{ kind: "room", ring }] } as unknown as BuiltFloor;
+  const graph: NavGraph = { nodes: [node("c", "corridor", 5, 5), node("out", "exit", 5, 0, { out: "exit" })], edges: [edge("c", "out", 5)] };
+  const { at, nearest } = whereabouts(f, graph, { move: (x, z) => ({ x, z }), boom: () => 1 });
+  assert.equal(at({ x: 5, z: 5 })?.name, "Corridor");
+  assert.deepEqual(nearest({ x: 5, z: 5 }).map((n) => n.kind), ["exit"]);
+});
