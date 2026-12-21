@@ -4,8 +4,8 @@ import type { Finding, FindingSource, Method, Spot } from "../../../schema/findi
 import type { FactSource } from "../campus/facts/sources.ts";
 import { readOn } from "../campus/facts/sources.ts";
 
-/** Where a teacher's office is, as the university's directory prints it; building and room only where it says. */
-export interface Office { title?: string | null; unit?: string | null; building?: string | null; room?: string | null; url: string; read: string }
+/** Where a teacher's office is, as the university's directory prints it; building and room only where it says. also: the others of the few who have two. */
+export interface Office { title?: string | null; unit?: string | null; building?: string | null; room?: string | null; url: string; read: string; also?: Office[] }
 /** One topic's findings, by place: a building code, "ST 140", "CPSC 219", "faculty:Science", "campus" or a spot's id. */
 export interface FoundTopic { topic: string; title: string; by: Record<string, Finding[]> }
 /** data/found/<file>.json. Source and method ids are "<topic>/<id>", as two topics may use the same one.

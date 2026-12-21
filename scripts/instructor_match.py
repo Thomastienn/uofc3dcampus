@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 import plan_rooms
 from instructor_units import fits
 
-STUDENT = re.compile(r"\bstudent\b(?! (experience|affairs|services|success|life|fund|advis|recruit))|\bcandidate\b|\b(graduate|teaching|research) assistant\b|\b(MA|MSc|PhD)$", re.I)
+STUDENT = re.compile(r"\bstudent\b(?! (experience|affairs|services|success|life|fund|advis|recruit))|\bcandidate\b|\b(grad|graduate|teaching|research)\.? assist(ant)?\b|\b(MA|MSc|PhD)$", re.I)
 NOBODY = {"staff", "tba", "to be announced"}
 
 

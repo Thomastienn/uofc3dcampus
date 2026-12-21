@@ -7,7 +7,7 @@ Answer to GitHub issue #21, "Offices and office hours: find a public source". Re
 | Question | Answer | In the app's data |
 | --- | --- | --- |
 | Which unit or service desk is in which room | Yes. Units print it on their contact pages, and about half print weekday hours too. | 92 units in 78 rooms, 52 with hours: `data/findings/units.json` |
-| Where an instructor's office is | Yes, for about a third. | 460 of the 1,492 people who teach on the main campus in Fall 2026 or Winter 2027, 445 of them with a room on our plans: `data/instructor_offices.json` |
+| Where an instructor's office is | Yes, for about a third. | 458 of the 1,492 people who teach on the main campus in Fall 2026 or Winter 2027, 441 of them with a room on our plans: `data/instructor_offices.json` |
 | When an instructor holds office hours | No usable source. | None |
 
 ## Office hours: no

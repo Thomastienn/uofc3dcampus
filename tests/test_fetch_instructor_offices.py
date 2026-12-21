@@ -38,7 +38,8 @@ def test_a_page_counts_only_when_its_unit_teaches_the_subject():
 
 
 def test_students_are_left_out_and_people_who_serve_students_are_not():
-    for title in ("PhD Student", "Doctoral Candidate", "Graduate Assistant (Teaching)", "Graduate student and Teaching Assistant"):
+    for title in ("PhD Student", "Doctoral Candidate", "Graduate Assistant (Teaching)", "Graduate student and Teaching Assistant",
+                  "Grad Assistant (Teaching) and Sessional Instructor", "SS Grad Assist - Teaching PT 6"):
         assert im.from_profile({"PHIL"}, page(title, "Department of Philosophy", "Office: BI391"), PLANS, "u", "d") == ([], "student")
     for title in ("Associate Head (Student Experience)", "Associate Dean (Students)", "Graduate Program Director"):
         assert im.from_profile({"PHIL"}, page(title, "Department of Philosophy", "Office: BI391"), PLANS, "u", "d")[0]

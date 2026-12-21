@@ -41,7 +41,7 @@ TABLES = {
 def statcan(table):
     path = CACHE / f"{table}_calgary.csv"
     if not path.exists():
-        with zipfile.ZipFile(io.BytesIO(get(STATCAN.format(table), f"{table}.zip", wait=2))) as z, z.open(f"{table}.csv") as f:
+        with zipfile.ZipFile(io.BytesIO(get(STATCAN.format(table), f"{table}.zip"))) as z, z.open(f"{table}.csv") as f:
             head = f.readline()
             path.write_bytes(head + b"".join(line for line in f if b"University of Calgary" in line))
     return list(csv.DictReader(io.StringIO(path.read_text("utf-8-sig"))))
@@ -62,7 +62,7 @@ def alberta(name):
     import openpyxl
     data, res, file = ALBERTA_FILES[name]
     file = f"{file}-enrolment-within-the-alberta-post-secondary-education-system.xlsx"
-    get(ALBERTA.format(data, res, ALBERTA_FILES[name][2]), file, wait=10)
+    get(ALBERTA.format(data, res, ALBERTA_FILES[name][2]), file)
     sheet = openpyxl.load_workbook(CACHE / file, read_only=True)["By Sector and Institution"]
     return [{"of": name, "year": r[1], "load": r[4] if len(r) > 5 and r[5] is not None else None, "value": next(v for v in reversed(r) if v is not None)}
             for r in sheet.iter_rows(values_only=True) if "University of Calgary" in r]

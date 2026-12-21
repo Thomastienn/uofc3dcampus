@@ -22,7 +22,6 @@ from shapely import STRtree
 from shapely.geometry import Point, shape
 from shapely.ops import unary_union
 
-import build_layout
 import land_area
 
 DATA = land_area.DATA
