@@ -81,6 +81,7 @@ test("stops in visiting order and a round trip come back; a hand-typed link read
   assert.equal(q, "?from=ES+162&to=L-Straddle&to=MH+162&loop");
   assert.deepEqual(readRoute(q), { from: "ES 162", to: ["L-Straddle", "MH 162"], loop: true });
   assert.deepEqual(readRoute("?dev&from=ES%20162&to= MH 162 "), { from: "ES 162", to: ["MH 162"], loop: false });
+  assert.equal(readRoute(`?from=a${"&to=b".repeat(20)}`)!.to.length, 8, "more stops than a route takes: their best order would freeze the page");
   assert.equal(readRoute("?from=ES 162"), null, "no end, no route");
   assert.equal(readRoute("?to=ES 162&to="), null, "no start, no route");
 });
