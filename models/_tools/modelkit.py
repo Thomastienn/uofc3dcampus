@@ -1,5 +1,4 @@
-"""Blender helpers for mobile building exteriors on the shared trim sheet (factored from
-models/_variants/TFDL_v3/build.py). One mesh, one material, facades as flat quads UV-mapped at real
+"""Blender helpers for mobile building exteriors on the shared trim sheet. One mesh, one material, facades as flat quads UV-mapped at real
 scale to full-width strips of models/_shared/facade_trim.webp.
 
     import sys; sys.path.insert(0, "/abs/models/_tools"); import modelkit as mk
