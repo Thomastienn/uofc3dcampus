@@ -1,6 +1,6 @@
 // What is under a tap that misses every tag: a room of the shown floor, or a building's drawn body.
 import * as THREE from "three";
-import type { Point } from "../../../../schema/floorplan";
+import type { Point, SpaceKind } from "../../../../schema/floorplan";
 import { pixelRay } from "../../camera/flat.ts";
 import { inside } from "../../geometry.ts";
 import type { Stage } from "../../stage";
@@ -9,14 +9,15 @@ import type { campusExteriors } from "../exterior";
 import type { Room } from "../floors";
 import type { Built, BuiltFloor, CampusScene } from "../scene";
 
-/** An outline on a floor, world [x, z] (m). `id`: the space id (Room[3]) of a room a tap picks; none where a tap picks nothing: a corridor, an unlabelled space, the floor's plate. */
-export interface Area { id?: string; ring: Point[] }
+/** An outline on a floor, world [x, z] (m). `id`: the space id (Room[3]) of a room a tap picks; none where a tap picks nothing: a corridor, an unlabelled space, the floor's plate.
+ *  `label`: its printed number, corridors' too; `kind`: what the plan draws it as, none for the plate. */
+export interface Area { id?: string; label?: string; kind?: SpaceKind; ring: Point[] }
 
 /** An area as bake.ts wrote it. */
-export function readArea({ id, steps }: BakedArea): Area {
+export function readArea({ steps, ...area }: BakedArea): Area {
   const ring: Point[] = [];
   for (let i = 0, x = 0, z = 0; i < steps.length; i += 2) ring.push([(x += steps[i]) / 10, (z += steps[i + 1]) / 10]);
-  return { id, ring };
+  return { ...area, ring };
 }
 
 /** The first of `floors` the ray meets, each a level plane at height y with areas on it, and the area met. */

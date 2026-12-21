@@ -18,7 +18,7 @@ export interface LayoutEntry {
 export const WALL_H = 1.2; // interior wall height, low so rooms stay readable from above
 export const SHELL_H = 3.6;
 const BLOCK_H = 8; // context buildings with no floorplan
-const OPEN_TOL = 0.03, MIN_WALL = 0.1; // m: an edge this close to a neighbour's is shared; shorter wall runs are slivers
+const OPEN_TOL = 0.03, MIN_WALL = 0.03; // m: an edge this close to a neighbour's is shared; shorter wall runs are slivers (a door jamb is as short as its wall is thick, 0.04 or more)
 
 const white = (c: number[] | null) => !!c && c.every((v) => v > 0.99);
 const within = (b: BBox, r: BBox) => b[0] >= r[0] && b[1] >= r[1] && b[2] <= r[2] && b[3] <= r[3];
@@ -113,7 +113,7 @@ function addGround(floor: Floor, x: Xform, c: Campus, blocks: Batch) {
 }
 
 /** Area as baked: the ring as steps from point to point, x, z, x, z... in decimetres, the first from the world origin (half the bytes of plain points). */
-export type BakedArea = Pick<Area, "id"> & { steps: number[] };
+export type BakedArea = Omit<Area, "ring"> & { steps: number[] };
 
 const size = (r: Point[]) => Math.abs(r.reduce((s, [x, z], i) => s + x * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * z, 0));
 
@@ -129,7 +129,7 @@ export function floorAreas(floor: Floor, x: Xform): BakedArea[] {
   };
   const plate = new Set(floor.features.filter((f) => f.kind === "floor_outline").flatMap((f) => f.shapeIds));
   return [
-    ...[...floor.spaces].sort((a, b) => size(a.polygon) - size(b.polygon)).map((s) => ({ ...(s.label && s.kind !== "corridor" && { id: s.id }), steps: steps(s.polygon) })),
+    ...[...floor.spaces].sort((a, b) => size(a.polygon) - size(b.polygon)).map((s) => ({ ...(s.label && s.kind !== "corridor" && { id: s.id }), ...(s.label && { label: s.label }), kind: s.kind, steps: steps(s.polygon) })),
     ...floor.primitives.flatMap((p) => (p.kind === "path" && plate.has(p.id) ? rings(p.commands) : [])).map((r) => ({ steps: steps(r) })),
   ];
 }
@@ -191,12 +191,12 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
       if (p.stroke) plan.stroke(rs, 0.09, p.stroke);
       if (r === "floor_outline") for (const ring of rs) shell.walls(ring, 0, SHELL_H);
     }
-    // corridors get no walls of their own (rooms and the shell wall them); an elevator shaft is closed even where its door is drawn open
+    // corridors too: the plan's wall is as thick as the gap to the next space, a face on each side; an elevator shaft is closed even where its door is drawn open
     const spaces = floor.spaces.filter((s) => s.polygon.length > 2);
     const runs = wallRuns(spaces.map((s) => s.polygon), x.mpp);
     spaces.forEach((s, i) => {
       if (s.kind === "elevator") plan.walls([...s.polygon, s.polygon[0]], 0, WALL_H);
-      else if (s.kind !== "corridor") for (const r of runs[i]) plan.walls(r, 0, WALL_H);
+      else for (const r of runs[i]) plan.walls(r, 0, WALL_H);
     });
   }
   return { blocks, floors };
