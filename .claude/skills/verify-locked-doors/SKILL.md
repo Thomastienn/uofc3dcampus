@@ -20,7 +20,7 @@ $C              # 2 to 6 min on 10 of 20 cores: run it in the background
 $C --all        # every preset in every weather step, 129 settings, about 30 min with --workers=8
 ```
 
-`--workers=N` sets the cores (half of them by default). Exit code 0 and `PASSED`, or 1 and `FAILED`. Needs Node 26 (it ran on 26.0.0) and nothing to install.
+`--workers=N` sets the cores (half of them by default). `--shard=i/n` checks every n-th setting from the i-th on: CI runs 1/5 to 5/5 on five machines, and only all five together are the whole check. Exit code 0 and `PASSED`, or 1 and `FAILED`. Needs Node 26 (it ran on 26.0.0) and nothing to install.
 
 ## Does my change need it?
 
