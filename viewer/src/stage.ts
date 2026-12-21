@@ -111,10 +111,11 @@ export function stage(app: HTMLElement) {
   // ~38 degrees up: longer shadows show building height
   sun.position.set(-300, 280, 200);
   sun.castShadow = true;
-  const shadowSize = (g: Graphics) => (g.lighting && !phone ? 1536 : 1024);
+  // drawn only on a change, so its size costs memory, not frames; Ultra's city brings its own maps
+  const shadowSize = (g: Graphics) => (phone || !g.scenery ? 1024 : g.ultra ? 1536 : g.lighting ? 4096 : 2048);
   sun.shadow.mapSize.setScalar(shadowSize(g));
   sun.shadow.bias = -0.0005;
-  sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free
+  sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free (shadows.ts sets it but on very low)
   scene.add(sun, sun.target); // the target moves with the shadow fit
   const shadows = sunShadows(renderer, sun, camera, (x, z) => ground3d.y(x, z));
   bakeSky(renderer, sun.position);
@@ -247,7 +248,7 @@ export function stage(app: HTMLElement) {
         const real = graphics.now.ultra && graphics.now.scenery && !indoor && ui.get().year === null && city.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
         shadowCatcher.visible = !graphics.now.lighting && !indoor;
-        if (!indoor && shadows.frame(now, graphics.now.lighting, !graphics.now.ultra)) redraw();
+        if (!indoor && shadows.frame(now, graphics.now.scenery, !graphics.now.ultra)) redraw();
         if (indoor) renderer.shadowMap.needsUpdate = false;
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
         const live = !indoor && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;

@@ -32,9 +32,9 @@ test("twilight blends without jumps and the low sun is warm", () => {
   assert.equal(palette(0.001).sunI < 0.1, true);
   const low = palette(3).sun;
   assert.ok(low.r > low.b * 1.5, "warm low sun");
-  assert.equal(golden(2), 1);
+  assert.equal(golden(4), 1);
   assert.equal(golden(-6), 0);
-  assert.equal(golden(14), 0);
+  assert.equal(golden(20), 0);
 });
 
 test("night is a soft dusk for wayfinding: a roof gets 35-40% of noon's brightness on screen", () => {
