@@ -1,0 +1,1911 @@
+{
+ "formatVersion": 1,
+ "topic": "access-hours",
+ "title": "Study places open late",
+ "sources": {
+  "hours": {
+   "name": "University of Calgary Campus Security, UofC Building Hours",
+   "url": "https://www.ucalgary.ca/risk/sites/default/files/teams/8/UofC-Building-Hours.pdf",
+   "licence": null,
+   "read": "2026-12-11",
+   "made": "Updated April 2026"
+  },
+  "study": {
+   "name": "UCalgary Interactive Map: Study Spaces layer",
+   "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer",
+   "licence": null,
+   "read": "2026-12-18",
+   "made": null
+  }
+ },
+ "methods": {
+  "open": {
+   "formula": "Study places whose own printed hours cover that time.",
+   "check": "Campus Security's list of building hours has the building open at those times for all but 6 of the 273 places.",
+   "wrongIf": "hours differ in exams, holidays or summer, or a door is locked early."
+  }
+ },
+ "places": {
+  "AD": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 2,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 2,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open",
+    "note": "Campus Security lists the building as closed then."
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 2,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open",
+    "note": "Campus Security lists the building as closed then."
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 2,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open",
+    "note": "Campus Security lists the building as closed then."
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "BI": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 2,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "CHC": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 4,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 3,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 3,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 3,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "CHD": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 10,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 4,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 4,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 4,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "CHE": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 1,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 1,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 1,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "CHG": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "EDC": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 13,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 9,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 10,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 9,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "EDT": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 4,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 4,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 4,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 4,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "EEEL": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 18,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 11,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 11,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "ENA": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 9,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 2,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 2,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "ENC": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 4,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 2,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 2,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "END": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 2,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "ENE": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 11,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "ENF": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 3,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "ENG": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 23,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 10,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 10,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "ES": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 18,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 5,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 8,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 5,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "HNSC": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 1,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "ICT": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 11,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 5,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 5,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 5,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "KNA": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 10,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 7,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 7,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 7,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "KNB": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 2,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 2,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 2,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 2,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "MFH": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 2,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 1,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 1,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 1,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open",
+    "note": "Campus Security lists the building as closed then."
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "MH": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 12,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 7,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 7,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 7,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 7,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "MS": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 10,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 2,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 2,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 2,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "MSC": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 16,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 9,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 9,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 9,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 9,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "PF": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 12,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "RT": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 2,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "SA": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "SB": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 6,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 4,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 4,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 4,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "SH": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 26,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 5,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 5,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 5,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 5,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "SS": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 14,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 5,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 5,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 5,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "ST": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 13,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 1,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 1,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 1,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "TFDL": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 4,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 3,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open",
+    "note": "Campus Security lists the building as closed then."
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 4,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 4,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 3,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open",
+    "note": "Campus Security lists the building as closed then."
+   }
+  ],
+  "TI": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 6,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": 1,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": 0,
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open"
+   }
+  ],
+  "campus": [
+   {
+    "key": "study-places",
+    "label": "Study places",
+    "value": 273,
+    "mark": "fact",
+    "sources": [
+     "study"
+    ]
+   },
+   {
+    "key": "study-weekday-late",
+    "label": "Study places open at 9:30 pm on a Monday",
+    "value": "106 of 273",
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open",
+    "note": "In KNB, KNA, HNSC, TFDL, AD, CHC, CHD, CHE, EDC, EDT, EEEL, ENA, ENC, ENG, ES, ICT, MFH, MH, MS, MSC, SB, SH, SS, ST, TI."
+   },
+   {
+    "key": "study-saturday",
+    "label": "Study places open at 2 pm on a Saturday",
+    "value": "109 of 273",
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open",
+    "note": "In KNB, KNA, TFDL, AD, CHC, CHD, CHE, EDC, EDT, EEEL, ENA, ENC, ENG, ES, ICT, MFH, MH, MS, MSC, SB, SH, SS, ST."
+   },
+   {
+    "key": "study-sunday",
+    "label": "Study places open at 2 pm on a Sunday",
+    "value": "80 of 273",
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open",
+    "note": "In KNB, KNA, TFDL, AD, CHC, CHD, CHE, EDC, EDT, ES, ICT, MFH, MH, MS, MSC, SB, SH, SS, ST."
+   },
+   {
+    "key": "study-sunday-late",
+    "label": "Study places open at 9:30 pm on a Sunday",
+    "value": "24 of 273",
+    "mark": "signal",
+    "sources": [
+     "study",
+     "hours"
+    ],
+    "method": "open",
+    "note": "In TFDL, MH, MSC, SH."
+   }
+  ]
+ },
+ "spots": []
+}
