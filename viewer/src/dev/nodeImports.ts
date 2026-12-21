@@ -19,4 +19,5 @@ Object.assign(globalThis, {
   location: new URL("http://localhost/"),
   matchMedia: () => ({ matches: false }),
   document: { getElementById: el, createElement: el },
+  ProgressEvent: Event, // three's FileLoader makes one for each piece it reads
 });
