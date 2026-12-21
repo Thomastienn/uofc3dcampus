@@ -36,7 +36,7 @@ Use **Floor** to change levels. You keep your spot and the way you look, so a st
 
 ![Tap a room or hallway on the expanded floor plan](explore/floor.jpg)
 
-The walls and room labels follow the campus plans. The viewer estimates some doorway gaps and adjusts landing points to nearby walkable space. If a doorway is hard to cross, use the floor map or **Teleport**. Some floors have limited detail. Signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions.
+The walls, doorways and room labels follow the campus plans. Where a plan shows no doorway into a room, the wall stays closed: use the ghost, the floor map or **Teleport** to get in. Landing points move to nearby walkable space. Some floors have limited detail. Signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions.
 
 ## What the insides look like
 
