@@ -13,6 +13,7 @@ import { mats } from "./mesh";
 import { AMBIENT_MS, readPhone, type Graphics, type Level } from "./quality";
 import { sunShadows } from "./lighting/shadows";
 import { bakeSky, cloudySky } from "./lighting/sky";
+import { softMoves } from "./softMoves";
 import { graphicsSetting } from "./ui/settings/graphics";
 import type { ModelKind } from "./ui/settings/models";
 import { ui } from "./ui/store";
@@ -221,7 +222,8 @@ export function stage(app: HTMLElement) {
     /** Start the render loop: `tick` every frame, `prerender` only before frames that render; `probe` wraps each frame
      *  (?dev dev/perf.ts). */
     run(tick: (dt: number) => void, prerender: () => void, probe?: { begin(): void; end(drew: boolean): void }) {
-      let lastFrame = performance.now(), lastMotion = lastFrame, rendered = false, wasReal = false;
+      let lastFrame = performance.now(), lastMotion = lastFrame, rendered = false, wasReal = false, fewer = false;
+      const soft = softMoves(); // fewer: the last frame had fewer pixels by it
       // The ground's three shaders take a GPU up to half a second each to build, one after the other, and a frame that needs one
       // stops the page until it is built. So ask for all three here and draw no frame until they are in: the loading screen covers
       // the map, and the page goes on loading meanwhile. Here and not in stage(): life/'s shader edits are all in by now, and they
@@ -254,17 +256,23 @@ export function stage(app: HTMLElement) {
           for (const f of motion) f(sceneT, dt / 1000);
           (lastMotion = now), redraw();
         }
-        if (!dirty) return void ((rendered = false), real ? city.refine() : live || frame.refine(graphics.now.lighting && !indoor), probe?.end(false));
+        const slowable = !real && (graphics.now.motion || graphics.now.lighting); // not Very low and Low, nor Ultra's city, which draws itself
+        if (fewer && !(slowable && soft.at(now))) redraw(); // at rest: every pixel again
+        if (!dirty) return void ((rendered = false), real ? city.refine() : live || fewer || frame.refine(graphics.now.lighting && !indoor), probe?.end(false));
         if (!moves && !indoor) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
-        if (moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading) graphics.timed(ms);
+        const timed = moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading;
+        if (timed) graphics.timed(ms);
+        if (moved && slowable) soft.moved(now, timed ? ms : null, frame.busy());
+        fewer = slowable && soft.at(now);
         rendered = true;
         moved = false;
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
         scene.updateMatrixWorld();
         if (real) city.draw();
-        else frame.render(graphics.now.lighting && !indoor);
+        else frame.render(graphics.now.lighting && !indoor, fewer);
+        if (slowable) frame.sent();
         // their promises settle after this callback, so after the labels below too
         for (const done of waiting.splice(0)) done();
         // wind, water and traffic move no tag: skip laying out hundreds of them every frame
