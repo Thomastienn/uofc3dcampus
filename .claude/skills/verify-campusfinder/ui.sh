@@ -19,6 +19,7 @@ evidence=$main/local/verify/$(basename "$root") # git-ignored, and in the main c
 read -r pid port session <"$pidfile"
 # the same for every call: one without it restarts the browser on a blank page (docs/agent-testing.md)
 export AGENT_BROWSER_ARGS=--ignore-gpu-blocklist,--use-angle=vulkan
+export AGENT_BROWSER_IDLE_TIMEOUT_MS=1200000 # a forgotten browser closes after 20 min, not an hour
 ab() { agent-browser --session "$session" "$@"; }
 q() { node -p 'JSON.stringify(process.argv[1])' -- "$1"; } # shell text as a JS string
 # true once no control has moved for 0.4 s: cards slide for about 0.3 s after they open, and a click then lands on the neighbour
