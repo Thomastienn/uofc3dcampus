@@ -184,8 +184,8 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
     }
   }
   /** Load m at the level's tier, replacing the model shown, unless it is that tier already; a model that fails keeps the one shown.
-   *  `defer`: hold off adding to the scene until pack() runs, avoiding throwaway VBO uploads behind the loading screen. */
-  async function place(m: BuildingModel, defer = false) {
+   *  It joins the scene when pack() runs, not here, avoiding throwaway VBO uploads behind the loading screen. */
+  async function place(m: BuildingModel) {
     const url = tierUrl(m.url, level(), tiers);
     const old = all.get(m.code);
     if (old?.url === url) return;
@@ -204,8 +204,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       if (old) clearEntry(old);
       o.visible = vis;
       all.set(m.code, { url, visible: vis, root: o, tint: old?.tint });
-      if (defer) pending.add(m.code);
-      else scene.add(o), shown();
+      pending.add(m.code);
     } catch (err) {
       console.error(m.code, url, err);
     }
@@ -270,7 +269,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       tiers = new Set(manifest.tiers);
       const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
       const models = [...manifest.models].sort((a, b) => dist(a) - dist(b));
-      const loaded = pool(models.map((m) => () => place(m, true)), 6) // as many as the connections; behind the app in use, or behind a link's loading screen
+      const loaded = pool(models.map((m) => () => place(m)), 6) // as many as the connections; behind the app in use, or behind a link's loading screen
         .then(() => lifted)
         .then(() => { pack(); shown(); })
         .then(() => map) // its train model needs the Draco workers doneLoading stops
@@ -281,7 +280,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       onLevel((_, progress) => (swaps = swaps.then(() => {
         const todo = models.filter((m) => all.get(m.code)?.url !== tierUrl(m.url, level(), tiers));
         let done = 0;
-        return pool(todo.map((m) => () => place(m, true).then(() => progress(++done / todo.length))), 4).then(() => { pack(); shown(); });
+        return pool(todo.map((m) => () => place(m).then(() => progress(++done / todo.length))), 4).then(() => { pack(); shown(); });
       }).then(doneLoading)));
       await loaded;
     },
