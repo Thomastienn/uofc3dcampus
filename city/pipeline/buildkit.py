@@ -28,11 +28,7 @@ BX = {k: [] for k in ("concrete", "brick", "metal", "stucco", "frame")}
 stat = Counter()
 
 
-def roof_uv(v):  # metres, shifted by the photo lean so a roof picks up its own pixels
-    return v[:, :2] + np.outer(v[:, 2] - v[:, 3], LEAN)
-
-
-def flat_top(poly, z, zg, col, buf="roof"):
+def flat_top(poly, z, zg, col, buf="roof"):  # uv: metres, shifted by the photo lean so a roof picks up its own pixels
     v, t = tri(poly)
     if len(t):
         p = np.column_stack([v, np.full(len(v), z)])[t]

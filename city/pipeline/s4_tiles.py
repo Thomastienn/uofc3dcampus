@@ -3,7 +3,6 @@ import math
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from io import BytesIO
 import numpy as np
 import requests
 from PIL import Image
