@@ -203,6 +203,6 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--check"]:
         why = stale()
         print(f"data/graph/ is stale, changed since its last build: {', '.join(why)}. Rebuild (python3 scripts/build_graph.py "
-              "[ID ...], 4-7 min for all) if the change can move rooms, corridors, doors or links" if why else "data/graph/ is up to date")
+              "[ID ...], 2-3 min for all) if the change can move rooms, corridors, doors or links" if why else "data/graph/ is up to date")
         sys.exit(3 if why else 0)
     main(set(sys.argv[1:]))
