@@ -45,63 +45,47 @@ Second pass (2026-11): web search on the building name, "Art Parkade", "Arts Par
 entrance-mural article and Arch Magazine images are interior only. KartaView frames on the roads
 around the parkade are mostly blocked by trees.
 
+## Remodel of 2026-12-21: what changed and why
+
+| Item | Now | Source |
+|---|---|---|
+| Deck faces | five cream spandrels about 1.9 m tall with a joint at mid height; gaps about 1.2 m on the middle decks, 1.8 m under the top deck, 2.2 m at the ground (were 1.1 m spandrels, 2.1 m gaps) | [seen sv_bike, sv_bike_z, sv_main_z; BR_AB_CHE sv_W_mid, Jul 2026]; SE: top deck seen on sv_SE, Jul 2026, the rest and SW [inferred: only seen from above, ref1 and aerial Sep 2026] |
+| Columns | square cream, 0.7 m wide, about 10 m apart, behind the spandrel line, seen only in the gaps (were round and poked through) | [seen sv_bike, sv_W_mid, Jul 2026] |
+| N tower | closed 9.5 m square tower, 21.2 m high, 8 m over the bridge roof: brown glass grid on NW and NE, blank jointed cream concrete on SW (was open deck bands with a box on top) | [seen BR_AB_CHE sv_W_zoom, sv_W_mid, sv_E_near2, Jul 2026; lidar roof 20.7-21.0]; concrete joints 0.92 m apart measured on sv_W_zoom |
+| Main entrance | tall glazed lobby in that tower behind a concrete frame (2 pillars, beam) that carries the end of the bridge (was a separate slab at z 6.4) | [seen sv_main_z, sv_W_zoom, Jul 2026] |
+| Stair towers | one glazed front each, brown glass in a bronze grid with a dark cap row; other sides and tops cream | E: short E end, 2 lights by 13 rows [seen sv_bike, Jul 2026]; N: [seen sv_main_z]; S and SE-mid: dark SE front [seen sv_SE, Jul 2026; ref1]; W and NW-mid: [inferred] from the others |
+| Stair doors | moved from the footprint line onto the glazed fronts of the W, NW-mid and N stair towers: they were buried inside the towers | position [seen: OSM], look [inferred] |
+| Level 6 and 7 walls | brown horizontal siding (were cream bands and brown brick) | [seen BR_AB_CHE sv_W_mid, NW face; sv_SE, SE face, both Jul 2026]; level 7 has a darker upper band and one window group over the SE-mid tower [seen sv_SE]; windows on the NW faces: one pair seen, 7 m rhythm [inferred] |
+| Roofs | grey-tan gravel 155,150,133; brown ribbed monitor roofs, glazing to the NW | [seen aerial Sep 2026] |
+
+Aerial Sep 2026 = data/ref/pictometry_2026 (S third of the building only; git-ignored).
+
 ## Levels and heights
 
-City of Calgary "3D Buildings - Citywide" (https://data.calgary.ca/resource/cchr-krqg.json),
-struct_id 1383018: ground 1102.92 m (W side) to 1106.53 m, rooftop 1131.19 m at model
-(-26.5, -13.1), i.e. at the SW edge of the level 7 box next to the exhaust stacks. With z = 0 at
-the low ground, the top is **28.3 m** [city]. The storey split under it is [inferred].
+NRCan HRDEM LiDAR 2020 (`lidar_heights.py AB`, datum 1103.65 m = the low ground = z 0) [lidar]:
 
 | Level | z (m) | Source |
 |---|---|---|
-| Parkade levels 1-5 | 0.0-16.0, 3.2 m each | 5 decks [seen] in both aerials; 3.2 m storey [inferred] |
-| Level 6 deck parapet | 16.0-17.1 | [inferred] |
-| Art Building level 6 | 16.0-21.0 | [plan] F06 outline; 5.0 m storey [inferred] |
-| Art Building level 7 | 21.0-25.5 (+0.6 parapet) | box [seen, Esri]; 4.5 m storey [inferred] |
-| Sawtooth monitors | 25.5-27.3 | [seen] Esri / UCalgary aerial; 1.8 m height [inferred] |
-| Exhaust stacks | 25.5-28.2 | [seen] Esri; top = city rooftop [city] |
+| Top deck (level 6 floor) | 16.2 | [lidar], rim 17.1 |
+| Stair towers | 19.2 | [lidar] 18.4-19.7 |
+| Level 6 roof, N tower roof | 20.7 (parapet 21.2) | [lidar] |
+| Level 7 roof | 25.2 (parapet 25.6) | [lidar] |
+| Monitors | 26.8-27.4 | [lidar] 26.2-27.7 |
+| Lower decks | tops of the spandrels at 4.1, 7.2, 10.3, 13.4 | measured on sv_bike against the 19.2 m tower |
 
-The ground rises about 3.6 m from the W side to the N (city ground points); the model sits on a
-flat z = 0 [inferred].
+The City of Calgary high point (1131.19 m, 27.5 m over this datum) is a monitor ridge, not an exhaust stack: the
+stack box of the older model is gone. The real ground rises about 3 m to the N entrance [lidar]; the viewer's
+terrain is flat under the building, so the model stands on z = 0 all round.
 
 ## Massing
 
-- **Parkade footprint**: OSM way/4970205 [plan] (F01-F05 plan footprints vs OSM IoU 0.96).
-  Faces: per deck a 1.1 m cream spandrel over a 2.0 m dark open band [seen].
-- **Stair towers**: 6 boxes about 6 x 3.2 m from F06 (corners S, E, W, N tip, mid SE, mid NW)
-  [plan], aligned to the F05 stair notches. They rise 3.2 m above the deck [inferred]. Mid SE tower
-  is dark glazed [seen, vo]; the E-end tower and the tower beside the main entrance are dark glazed
-  with grid mullions [seen sv Jul 2026]. The other 3 stay cream [inferred, no photo; vo aerial said corner
-  towers cream].
-- **Esri lean**: the image shows the SW facade as a ~10 m strip for ~17 m of height, so roof
-  features are displaced toward the NE by about 0.6 m per m of height. Positions read off the
-  image are pulled back along the long axis by 0.6 x (height above the deck rim) in build.py.
-  With that correction the box spans 10-70 % of the SE face, as in the UCalgary aerial (without it,
-  75 %).
-- **Level 6 block**: F06 main outline [plan], placed by the layout stair ties. Its 6 stair boxes
-  sit within 2 m of the F05 stair notches; the model shifts F06 by the mean residual (0.4, 0.55) m
-  and each stair box onto its notch. After the shift the block is set back about
-  14 m from the SW face [seen, Esri], 6 m from SE and 4 m from NW. Its NE end is moved 4.1 m
-  toward the NE: the Esri roof ends 7 m inside the NE face (before the lean correction), not 14 m
-  [seen]. The open strip at the NE end is the hatched deck in the Esri image [seen]. The
-  bump at the N tip is the root of the pedestrian bridge [seen, Esri]. Walls: cream band over a dark
-  window band, like the decks [seen, vo] (not brown).
-- **Level 7 box**: F07 outline (51 x 56 m) with its small stair bump on the SW face [plan], moved
-  so that it matches the Esri roof: 9 m NE along the long axis on the image (3.96 m after the lean
-  correction) and 2.25 m SE so its SE wall stands 0.2 m proud of the level 6 SE wall [seen].
-  The SW edge is 30-35 m and the NE edge 21-26 m from the end faces. Dark brown cladding [seen, vo].
-- **Roof**: 8 north-light sawtooth monitors [seen, Esri + vo]: 4 x 16 m in the SW half, 3 x 12 m
-  plus 1 x 7 m in the NE half, glazing facing NW [seen as the dark side]; 3.2 m wide, 1.8 m high
-  [inferred]. Exhaust stacks (3 x 6 m) at the box SW edge [seen]. Other small rooftop units are omitted.
-
-## Per face
-
-- **SE**: deck bands, corner towers, dark mid tower [seen]; level 6 banded like the decks, brown
-  level 7 box wall above it [seen, vo].
-- **SW**: deck bands [seen, ref1 raking, Esri lean]; level 7 box face with stair bump [plan].
-- **NE**: deck bands, level 6 roof lower than the level 7 box, narrow open deck strip [seen, vo + Esri].
-- **NW**: cream deck spandrels over deep dark openings [seen, KartaView, partial]; NW mid stair
-  tower [plan]. The pedestrian bridge leaving the N tip toward the NNW is not modelled (only its root).
+- **Parkade footprint**: OSM way/4970205 [plan] (F01-F05 plan footprints vs OSM IoU 0.96). LiDAR puts the top deck
+  edge about 2 m inside it on the SW face; not modelled.
+- **Stair towers**: 6 boxes about 6 x 3.2 m from F06 [plan], on the F05 stair notches.
+- **Level 6 block**: F06 main outline [plan], shifted (0.4, 0.55) m onto the stair notches; its NE and SE edges are
+  moved to the LiDAR roof edge. Its N neck runs into the N tower.
+- **Level 7 box**: 55.7 x 59.5 m rectangle with the stair bump on the SW face [lidar].
+- **Roof**: 8 north-light monitors, 5 larger rooftop units, at their LiDAR places; types from the aerial [lidar, seen].
 
 ## Entrances (archkit remodel)
 
@@ -109,27 +93,21 @@ OSM nodes not queried (Overpass blocked); positions from `osm_doors.py AB` (osm_
 the footprint edge index (ring as `mk.ring`). Door positions [seen: OSM tags]. Eye-level photos: Google
 Street View Jul 2026 (view-only, refs/view_only/SHOTS.md, never committed); no free photo exists.
 Main and bike looks are [seen sv Jul 2026]. The 3 stair doors have no photo (trees block every pano):
-look [inferred] (open level-1 band, hole z 0-2.1, 2.0 m head, recessed storefront, dark leaves).
+look [inferred].
 
 | Entrance | OSM tags | Edge, u | Model |
 |---|---|---|---|
-| Main, N tip (bridge root) | entrance=yes, level 1 and level 0 (two nodes 0.2 m apart) | 39 u 0.0 / 37 u 3.2 | [seen sv Jul 2026] ~2-storey (6.4 m) dark glazed lobby front over edges 37-40: pair of 0.95 m leaves with dark frames and glass (leaf width, handles [inferred]), 2.4 m door head with transom bars, glazed flanking panels, flush apron, no steps/canopy at ground; covered link above: concrete slab 0.7 m, cedar (dark slatted in the photo) soffit at z 6.4, projecting 2.6 m, 2 square 0.6 m concrete pillars at the front edge (the real link runs much further N [seen], not modelled); cam `ent_N`, view-only `sv_main_z` |
+| Main, N tower | entrance=yes, level 1 and level 0 (two nodes 0.2 m apart) | NW wall of the N tower, u 3.6-6.0 | [seen sv_main_z, Jul 2026] pair of 0.95 m leaves with dark frames and glass (leaf width, handles [inferred]), 2.4 m door head, 7.5 m dark glazed lobby front, flush apron, no steps; concrete frame 1.9 m in front under the bridge soffit (z 8.0); cam `ent_N`, view-only `sv_main_z` |
 | Secured bicycle parking, E | entrance=secondary, level 0 | 18 u 1.2 | [seen sv Jul 2026] single glazed leaf (0.8 m [inferred]), dark frame, recessed in the dark ground band, no canopy, no steps, flush; signs, handle and bike racks inside seen but not modelled; cam `ent_E` |
-| Stair, W | entrance=staircase, door=hinged, level 0 | 53 u 0.8 (modelled on edge 54: 0.83 m wall too short) | single leaf, cam `ent_W` |
-| Stair, SW-mid | entrance=staircase, door=hinged, level 1 | 47 u 1.8 (modelled on edge 48) | single leaf, cam `ent_SWmid` |
-| Stair, NE-mid | entrance=staircase, door=hinged, level 1 | 29 u 4.9 | single leaf, cam `ent_NEmid` |
+| Stair, W | entrance=staircase, door=hinged, level 0 | 53 u 0.8; modelled on the front of the W stair tower | single leaf, cam `ent_W` |
+| Stair, SW-mid | entrance=staircase, door=hinged, level 1 | 47 u 1.8; modelled on the front of the NW-mid stair tower | single leaf, cam `ent_SWmid` |
+| Stair, NE-mid | entrance=staircase, door=hinged, level 1 | 29 u 4.9; modelled on the front of the N stair tower | single leaf, cam `ent_NEmid` |
 
 The Art Building entrance proper is on parkade level 6, not on the OSM ring [inferred, no node].
 
 ## Facade build
 
-Per deck: lo = flat cream spandrel + flat dark band; md = dark band recessed 0.5 m, spandrel box
-0.06 m proud, level 6 window band as a dark curtain with 3 m bars; hi = round columns (r 0.28, one
-per ~7.2 m of wall, behind the spandrels [seen KartaView, partial]). Level 7 box: darkened brown brick
-tile with thin vertical joint piers [inferred]. Heights unchanged (city data); LiDAR not re-read.
-
-## Trim tiles
-
-No open-parking-deck tile in the kit: faked with `cf_trim_dark` (openings) and `cf_precast_cream`
-(spandrels, tinted 0.97/0.95/0.90). No dark brown cladding tile: `cf_brick_brown` darkened. Monitor
-glazing and tower glass = `cf_glass_dark`, monitor slopes `cf_concrete_grey`.
+lo = flat bands, dark gaps and column strips; md = dark deck wall 0.5 m behind the spandrels, spandrel top and bottom
+faces, mid joint, columns with depth, bars on the glass; hi = rooftop units, joints of the N tower wall, door leaves.
+No parking-deck tile in the kit: the gaps are `cf_trim_dark` darkened. Siding = `cf_concrete_board` (0.15 m horizontal
+boards) tinted brown. Tower glass = `cf_glass_clear` tinted brown.

@@ -4,17 +4,16 @@
     51.0754985,
     -114.1301478
   ],
-  "height_m": 28.2,
-  "triangles": 10634,
-  "bytes": 177512,
-  "bytes_with_texture": 239298,
-  "draw_calls": 8,
+  "height_m": 27.4,
+  "triangles": 8196,
+  "bytes": 136052,
+  "bytes_with_texture": 229480,
+  "draw_calls": 7,
   "materials": [
-    "cf_brick_brown",
-    "cf_cedar",
+    "cf_concrete_board",
     "cf_concrete_grey",
-    "cf_glass_dark",
-    "cf_mullion_black",
+    "cf_glass_clear",
+    "cf_mullion_bronze",
     "cf_precast_cream",
     "cf_rooftop_mech",
     "cf_trim_dark"
@@ -22,31 +21,29 @@
   "lods": {
     "md": {
       "file": "AB_md.glb",
-      "triangles": 9170,
-      "bytes": 155932,
-      "bytes_with_texture": 217718,
-      "draw_calls": 8,
+      "triangles": 7406,
+      "bytes": 123276,
+      "bytes_with_texture": 214064,
+      "draw_calls": 6,
       "materials": [
-        "cf_brick_brown",
-        "cf_cedar",
+        "cf_concrete_board",
         "cf_concrete_grey",
-        "cf_glass_dark",
-        "cf_mullion_black",
+        "cf_glass_clear",
+        "cf_mullion_bronze",
         "cf_precast_cream",
-        "cf_rooftop_mech",
         "cf_trim_dark"
       ]
     },
     "lo": {
       "file": "AB_lo.glb",
-      "triangles": 2366,
-      "bytes": 47260,
-      "bytes_with_texture": 91284,
+      "triangles": 2072,
+      "bytes": 47804,
+      "bytes_with_texture": 128296,
       "draw_calls": 3,
       "materials": [
-        "cf_brick_brown",
-        "cf_glass_dark",
-        "cf_precast_cream"
+        "cf_concrete_board",
+        "cf_precast_cream",
+        "cf_trim_dark"
       ]
     }
   },
@@ -54,5 +51,5 @@
   "refs": 1,
   "osm": "way/4970205",
   "name": "Art Building and Parkade",
-  "notes": "OSM way/4970205 footprint (ODbL); F06 outline shifted (0.4, 0.55) m onto the F05 stair notches; level 7 box, monitors and level 6 NE end from Esri roof with parallax correction; total height from City of Calgary 3D Buildings, storey split inferred; entrances at OSM entrance nodes (positions via osm_doors.py, look inferred)"
+  "notes": "OSM way/4970205 footprint (ODbL); heights, level 7 box, monitors and level 6 edges from NRCan HRDEM LiDAR (2020) and the Sep 2026 aerial; F06 outline shifted (0.4, 0.55) m onto the F05 stair notches; facades from UC Geospatial Street View (Jul 2026); entrances at OSM entrance nodes (positions via osm_doors.py, stair door look inferred)"
 }
