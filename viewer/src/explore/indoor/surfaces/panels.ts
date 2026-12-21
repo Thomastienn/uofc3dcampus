@@ -1,42 +1,65 @@
-// The wall faces of a walked storey, floor to ceiling, and the wall over each door.
+// The wall faces of a walked storey, floor to ceiling, with their windows, and the wall over each door.
 import * as THREE from "three";
-import type { NavGraph, Point } from "../../../../../schema/floorplan";
-import { SHELL_H } from "../../../campus/building.ts";
+import type { Point, SpaceKind } from "../../../../../schema/floorplan";
+import { SHELL_H, SILL } from "../../../campus/building.ts";
 import type { BuiltFloor } from "../../../campus/scene";
-import type { Cut } from "../../hall/plan.ts";
-import { runs, type Opening } from "../partitions.ts";
-import type { Tall } from "./decor.ts";
-import { BAY, finishes } from "./finishes.ts";
+import type { DoorSet } from "./doorSets.ts";
+import { kindOf, type Face } from "./faces.ts";
+import { BAY, finishes, wallV, type Row } from "./finishes.ts";
+import type { Glazing } from "./palette.ts";
 
-/** Reuse walkClip's live door planes. Each original wall is a single textured
- * rectangle, so its baseboard and panelling disappear with the opened door. */
-export function paneling(group: THREE.Group, walls: Float32Array, shell: number, f: BuiltFloor, graph: NavGraph, surround: Point[], gaps: Opening[], wall?: THREE.Mesh, cut?: Cut, tall?: Tall) {
+const LIFT = 0.01; // m, how far the two faces of a wall without thickness stand apart
+const ROWS: Partial<Record<SpaceKind, Row>> = { corridor: "corridor", elevator: "corridor", washroom: "washroom", stair: "stair" };
+const rowOf = (f: Face): Row => (f.space && ROWS[kindOf(f.space)!]) ?? "room";
+
+/** Reuse walkClip's live door planes. Each face between two openings is a textured
+ * rectangle, so its baseboard and panelling disappear with the opened door.
+ * `lining`: outer walls to close above walkClip's sill. */
+export function paneling(group: THREE.Group, f: BuiltFloor, all: Face[], glazing: Glazing, doors: DoorSet[], lining: number[], surround: [Point, Point][], wall?: THREE.Mesh) {
   const pos: number[] = [], uv: number[] = [], color: number[] = [];
-  function panel(x: number, z: number, dx: number, dz: number, low: number) {
-    const length = Math.hypot(dx, dz);
-    if (!length) return;
-    const start = (x * dx + z * dz) / length;
-    const light = 0.78 + 0.22 * Math.abs((dx + 0.35 * dz) / length);
-    for (const [t, h] of [[0, low], [1, low], [1, SHELL_H], [0, low], [1, SHELL_H], [0, SHELL_H]]) {
-      pos.push(x + t * dx, h, z + t * dz);
-      uv.push((start + t * length) / BAY, h / SHELL_H);
+  /** A flat piece from a to b (ground plan) between two heights. */
+  function panel(row: Row, ax: number, az: number, bx: number, bz: number, low: number, high = SHELL_H) {
+    const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
+    if (length < 1e-3) return;
+    const start = (ax * dx + az * dz) / length, light = 0.8 + 0.2 * Math.abs((dx + 0.35 * dz) / length);
+    for (const [t, h] of [[0, low], [1, low], [1, high], [0, low], [1, high], [0, high]]) {
+      pos.push(ax + t * dx, h, az + t * dz);
+      uv.push((start + t * length) / BAY, wallV(row, h));
       color.push(light, light, light);
     }
   }
-  // In basements the glazed band over walkClip's sill gets a solid lining.
-  for (let i = 0; i < (f.y < 0 ? walls.length : shell); i += 4)
-    if (i < shell || !tall?.open(i)) panel(walls[i], walls[i + 1], walls[i + 2] - walls[i], walls[i + 3] - walls[i + 1], i < shell ? 0 : 1);
+  /** The sill or the head of a window: flat, plain paint. */
+  function shelf(a: Point, b: Point, c: Point, d: Point, h: number, light: number) {
+    for (const [x, z] of [a, b, c, a, c, d]) {
+      pos.push(x, h, z);
+      uv.push(0.3, wallV("room", 1.6));
+      color.push(light, light, light);
+    }
+  }
+  for (const face of all) {
+    const { x, z, ux, uz, nx, nz, length, panes } = face, row = rowOf(face), lift = face.shared ? LIFT : 0;
+    const at = (s: number, off = lift): Point => [x + ux * s + nx * off, z + uz * s + nz * off];
+    let done = 0;
+    for (const { from, to, deep, full } of panes) {
+      const a = at(from), b = at(to), c = at(to, -deep), d = at(from, -deep), sill = full ? 0.02 : SILL;
+      panel(row, ...at(done), ...a, 0);
+      panel(row, ...a, ...b, 0, sill);
+      panel(row, ...a, ...b, glazing.head);
+      shelf(a, b, c, d, sill, 1);
+      shelf(a, b, c, d, glazing.head, 0.82);
+      panel("room", ...a, ...d, sill, glazing.head);
+      panel("room", ...b, ...c, sill, glazing.head);
+      done = to;
+    }
+    panel(row, ...at(done), ...at(length), 0);
+  }
+  for (let i = 0; i < lining.length; i += 4) panel("room", lining[i], lining[i + 1], lining[i + 2], lining[i + 3], SILL);
   // Avoid looking into empty space past a traced plan's movement bounds.
-  surround.forEach(([x, z], i) => {
-    const [bx, bz] = surround[(i + 1) % surround.length], dx = bx - x, dz = bz - z;
-    for (const [a, b] of runs(gaps, x, z, dx, dz)) panel(x + a * dx, z + a * dz, (b - a) * dx, (b - a) * dz, 0);
-  });
-  // A doorway in the drawing breaks the whole wall up to the ceiling.
-  // Fill only the space above the lintel.
-  for (const n of graph.nodes) {
-    if (n.floorId !== f.id || n.kind !== "door" || n.rot == null || cut?.inside(...n.point)) continue;
-    const w = n.w ?? 1, dx = w * Math.cos(n.rot), dz = -w * Math.sin(n.rot);
-    panel(n.point[0] - dx / 2, n.point[1] - dz / 2, dx, dz, 2.49);
+  for (const [a, b] of surround) panel("room", ...a, ...b, 0);
+  // A doorway in the drawing breaks the whole wall up to the ceiling. Close it over the door, level with the wall on both sides.
+  for (const { x, z, rot, width, sides } of doors) for (const { off, face } of sides) {
+    const ux = Math.cos(rot) * width / 2, uz = -Math.sin(rot) * width / 2, cx = x + Math.sin(rot) * off, cz = z + Math.cos(rot) * off;
+    panel(face ? rowOf(face) : "room", cx - ux, cz - uz, cx + ux, cz + uz, 2.2);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -44,7 +67,7 @@ export function paneling(group: THREE.Group, walls: Float32Array, shell: number,
   g.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
   const source = wall?.material as THREE.Material | undefined;
   group.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({
-    map: finishes().wall, side: THREE.DoubleSide, vertexColors: true,
+    map: finishes(f.id.split("/")[0]).wall, side: THREE.DoubleSide, vertexColors: true,
     clippingPlanes: source?.clippingPlanes ?? null, clipIntersection: true,
   })));
 }

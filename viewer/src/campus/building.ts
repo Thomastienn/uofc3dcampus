@@ -17,6 +17,7 @@ export interface LayoutEntry {
 
 export const WALL_H = 1.2; // interior wall height, low so rooms stay readable from above
 export const SHELL_H = 3.6;
+export const SILL = 1; // solid wall under a walked floor's windows (interior/walkClip.ts)
 const BLOCK_H = 8; // context buildings with no floorplan
 const OPEN_TOL = 0.03, MIN_WALL = 0.03; // m: an edge this close to a neighbour's is shared; shorter wall runs are slivers (a door jamb is as short as its wall is thick, 0.04 or more)
 

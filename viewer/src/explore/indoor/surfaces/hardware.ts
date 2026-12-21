@@ -1,19 +1,22 @@
 // Everything on a walked storey made of plain bars, in one instanced mesh: lamps, window bars and door frames.
 import * as THREE from "three";
 import type { NavGraph } from "../../../../../schema/floorplan";
+import { SILL } from "../../../campus/building.ts";
 import type { BuiltFloor } from "../../../campus/scene";
 import { pairOffset } from "../../../interior/planProps/props.ts";
 import type { Cut } from "../../hall/plan.ts";
 import type { Fixture } from "../lighting";
-import type { Opening } from "../partitions.ts";
 import type { Tall } from "./decor.ts";
+import type { DoorSet } from "./doorSets.ts";
+import type { Face } from "./faces.ts";
+import { accent, look } from "./palette.ts";
 import { roomSigns } from "./roomSigns.ts";
 import { CEILING } from "./slabs.ts";
 
 /** One box: its centre, size, turn about the up axis and colour. */
 export type Bar = (x: number, y: number, z: number, w: number, h: number, d: number, yaw: number, color: number) => void;
 
-export function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Float32Array, shell: number, lights: Fixture[], gaps: Opening[], cut?: Cut, tall?: Tall) {
+export function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Float32Array, shell: number, lights: Fixture[], all: Face[], doors: DoorSet[], cut?: Cut, tall?: Tall) {
   const pieces: THREE.Matrix4[] = [], colors: THREE.Color[] = [];
   const m = new THREE.Object3D();
   const bar: Bar = (x, y, z, w, h, d, yaw, color) => {
@@ -38,22 +41,26 @@ export function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, wal
     for (let j = 0; j < count; j++)
       bar(x + dx * j / count, 2.1, z + dz * j / count, 0.052, 2.2, 0.095, rot, 0x546069);
   }
+  // glass from the floor up: the bars go down to it
+  for (const { x, z, ux, uz, nx, nz, panes } of all) for (const { from, to, deep, full } of panes) if (full) {
+    const count = Math.ceil((to - from) / 1.8);
+    for (let j = 0; j <= count; j++) {
+      const s = from + (to - from) * j / count;
+      bar(x + ux * s - nx * deep, SILL / 2, z + uz * s - nz * deep, 0.052, SILL, 0.095, Math.atan2(-uz, ux), 0x546069);
+    }
+  }
   roomSigns(group, f, graph, bar, cut);
-  for (const n of graph.nodes) {
-    if (n.floorId !== f.id || n.kind !== "door" || n.rot == null || cut?.inside(...n.point)) continue;
-    const { point: [x, z], rot } = n, half = 0.46 + pairOffset(n.w);
-    if (gaps.some((g) => Math.hypot(g.x - x, g.z - z) < 1.2)) continue; // a link has its own frame
-    const width = Math.max(half * 2 + 0.13, (n.w ?? 0) + 0.018);
-    const jamb = width / 2 - half;
-    // Trim outside the opening stays visible when the nearest door opens.
+  const building = f.id.split("/")[0], frame = new THREE.Color(look(building).frame).getHex(), head = new THREE.Color(accent(building)).getHex();
+  for (const { x, z, rot, w, width, sides: [low, high] } of doors) {
+    const half = 0.46 + pairOffset(w), outer = Math.max(half * 2 + 0.13, width + 0.018), jamb = outer / 2 - half;
+    // Trim outside the opening stays visible when the nearest door opens. It wraps the wall, a little proud of both faces.
+    const mid = (low.off + high.off) / 2, deep = high.off - low.off + 0.05, cx = x + Math.sin(rot) * mid, cz = z + Math.cos(rot) * mid;
     for (const s of [-1, 1]) {
       const dx = s * (half + jamb / 2);
-      bar(x + Math.cos(rot) * dx, 1.08, z - Math.sin(rot) * dx, jamb, 2.16, 0.165, rot, 0x4b4642);
-      const edge = s * (n.w ?? 1) / 2;
-      bar(x + Math.cos(rot) * edge, 2.85, z - Math.sin(rot) * edge, 0.045, 0.71, 0.15, rot, 0xdad3c5);
+      bar(cx + Math.cos(rot) * dx, 1.08, cz - Math.sin(rot) * dx, jamb, 2.16, deep, rot, frame);
     }
-    bar(x, 2.17, z, width, 0.055, 0.165, rot, 0x393437);
-    bar(x, 2.35, z, width, 0.31, 0.21, rot, 0xb82a38);
+    bar(cx, 2.17, cz, outer, 0.06, deep, rot, frame);
+    bar(cx, 2.25, cz, outer, 0.1, deep, rot, head);
   }
   if (!pieces.length) return;
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), pieces.length);

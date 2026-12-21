@@ -9,6 +9,7 @@ import { buildHall } from "../hall/build";
 import { FACADE, HALL_FLOOR, HALL_LEVELS, OUT, hallCut, obstacles, prism, reshape } from "../hall/plan";
 import { locationOf } from "../places";
 import { decorate } from "./surfaces/decor";
+import { without } from "./surfaces/faces";
 import { tallScene } from "./tallScene";
 import type { Tall } from "./tallData";
 import { navigation } from "./navigation";
@@ -46,7 +47,8 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
   ].filter((o) => o.visible);
   for (const o of hide) o.visible = false;
   const left = opened(walls, shell, gaps);
-  const bare = clip.facadeOf(f, left.walls.filter((_, i) => i >= left.shell && !bareWall(left.from[i >> 2])));
+  const outer = left.walls.filter((_, i) => i >= left.shell && !bareWall(left.from[i >> 2]));
+  const bare = clip.facadeOf(f, outer, finish.clear.length ? { solid: without(outer, finish.clear), glass: finish.clear.flat() } : undefined);
   const hall = cut && buildHall(f.y), undress = dressed?.build();
   const glazing: THREE.Mesh[] = [];
   if (hall) {
