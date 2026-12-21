@@ -35,7 +35,7 @@ export const tagged = (p: Place) => p.kind !== "study" || !!p.picked;
 export interface Places { formatVersion: 1; credits: Credit[]; places: Place[] }
 let loading: Promise<Places> | undefined;
 /** data/places.json, fetched once; rejects without it. */
-export const loadPlaces = () => (loading ??= fetch("/places.json").then((r) => r.json() as Promise<Places>));
+export const loadPlaces = () => (loading ??= fetch("/places.json").then((r) => r.json() as Promise<Places>).catch((e) => { loading = undefined; throw e; }));
 
 /** OSM access values worth a word on the card. */
 const ACCESS: Record<string, string> = { private: "Private", permit: "Permit only" };
