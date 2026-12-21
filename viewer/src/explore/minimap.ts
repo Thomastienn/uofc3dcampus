@@ -48,7 +48,10 @@ function player(c: CanvasRenderingContext2D, yaw: number, length: number) {
 }
 
 type View = ReturnType<typeof projection>;
-type Label = (name: string, p: Point, color?: string) => boolean | void;
+/** `fit`: the pixels a label may take, any when left out. */
+type Label = (name: string, p: Point, color?: string, fit?: number) => boolean | void;
+/** Keeps a square of `half` pixels each way free of labels, and gives the canvas to draw it on unless it is taken. */
+type Reserve = (p: Point, half: number) => CanvasRenderingContext2D | void;
 type Tile = { image: HTMLCanvasElement; left: number; top: number; scale: number; source?: object };
 type Tiles = { local?: Tile; overview?: Tile };
 // Both maps use the same canvas. Skip an unchanged frame only while that map still owns the pixels.
@@ -58,7 +61,8 @@ const owner = new WeakMap<HTMLCanvasElement, symbol>();
  * The local labels still dodge the edges and pointer as the map scrolls. */
 export function northMap(canvas: HTMLCanvasElement, bounds: Extent, span: number,
   paint: (c: CanvasRenderingContext2D, view: View) => void,
-  names: (pixel: View["pixel"], label: Label) => void, tiles: Tiles = {}) {
+  names: (view: View, label: Label, reserve: Reserve) => void, tiles: Tiles = {},
+  under?: (c: CanvasRenderingContext2D, view: View, at: Point) => void) {
   const c = canvas.getContext("2d")!, font = getComputedStyle(canvas).fontFamily;
   const key = Symbol();
   let last: { x: number; z: number; yaw: number; source?: object } | undefined;
@@ -100,17 +104,27 @@ export function northMap(canvas: HTMLCanvasElement, bounds: Extent, span: number
         layer.textAlign = "center";
         layer.textBaseline = "middle";
         layer.font = c.font;
-        names(pixel, label(layer));
+        names(view, label(layer), reserve(layer));
       }
       tile = tiles[mode] = { image, left: view.left, top: view.top, scale: view.scale, source };
     }
     c.drawImage(tile.image, (tile.left - view.left) * view.scale - pad, (tile.top - view.top) * view.scale - pad, tw, th);
-    if (!expanded) names(pixel, label(c));
+    under?.(c, view, { x, z });
+    if (!expanded) names(view, label(c), reserve(c));
 
+    function reserve(c: CanvasRenderingContext2D): Reserve {
+      return (p, half) => {
+        if (p.x < half || p.x > width - half || p.z < half || p.z > height - half) return;
+        if (occupied.some((o) => Math.abs(o.x - p.x) < half + o.half && Math.abs(o.z - p.z) < 2 * half)) return;
+        occupied.push({ ...p, half });
+        return c;
+      };
+    }
     function label(c: CanvasRenderingContext2D): Label {
-      return (name, p, color = INK) => {
+      return (name, p, color = INK, fit = Infinity) => {
         if (p.x < 0 || p.x > width || p.z < 10 || p.z > height - 10) return;
         const half = c.measureText(name).width / 2 + 2;
+        if (2 * half > fit) return;
         if (p.x < half || p.x > width - half) return;
         if (occupied.some((o) => Math.abs(o.x - p.x) < half + o.half && Math.abs(o.z - p.z) < (expanded ? 13 : 15))) return;
         occupied.push({ ...p, half });
@@ -223,7 +237,7 @@ export function createMinimap(canvas: HTMLCanvasElement, campus: CampusScene, gr
   const tiles = campusTiles.get(grid) ?? {};
   campusTiles.set(grid, tiles);
   const map = northMap(canvas, { x: x0 + width / 2, z: z0 + depth / 2, width, depth }, 176,
-    (c, view) => paintTile(c, grid, view, samples?.()), (pixel, label) => {
+    (c, view) => paintTile(c, grid, view, samples?.()), ({ pixel }, label) => {
       for (const { id, anchors } of buildings)
         for (const p of anchors) if (label(id, pixel(p.x, p.z))) break;
     }, tiles);

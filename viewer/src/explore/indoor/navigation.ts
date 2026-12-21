@@ -3,6 +3,7 @@ import type { BuiltFloor } from "../../campus/scene";
 import { pairOffset } from "../../interior/planProps/props.ts";
 import type { Point, Start } from "../motion";
 import { inferDoor, outerWalls, partitions } from "./partitions.ts";
+import { walk, ways } from "./walk.ts";
 
 const range = (x: number, z: number, n: NavNode) => Math.hypot(n.point[0] - x, n.point[1] - z);
 
@@ -14,14 +15,12 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
   if (!nodes.length) for (const [, x, z, id] of f.rooms) nodes.push({ id, floorId: f.id, kind: "space", point: [x, z] });
   const byId = new Map(nodes.map(n => [n.id, n]));
   const links = new Map(nodes.map(n => [n, [] as NavNode[]]));
-  const main = new Set<NavNode>();
   for (const e of graph.edges) {
     if (e.kind !== "walk") continue;
     const a = byId.get(e.from), b = byId.get(e.to);
     if (!a || !b) continue;
     links.get(a)!.push(b);
     links.get(b)!.push(a);
-    if (e.public) main.add(a).add(b);
   }
 
   const doors = nodes.filter(n => n.kind === "door").map(n => {
@@ -46,40 +45,52 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
     return near;
   }
 
-  /** Look along a long, unblocked stretch of the corridor. In a room, prefer a view toward a door. */
+  /** How much is seen from a spot: the root of the floor area in a 60 degree view up to 25 m away, more for what is straight ahead. */
+  function sees(x: number, z: number, bearing: number) {
+    let area = 0;
+    for (const [a, weight] of [[-0.5, 0.5], [-0.25, 1], [0, 2], [0.25, 1], [0.5, 0.5]])
+      area += weight * (25 * world.boom(x, z, 25 * Math.sin(bearing + a), -25 * Math.cos(bearing + a))) ** 2 / 8;
+    return Math.sqrt(area);
+  }
+  /** Face the widest view: along the corridor from its node `n`, else any way round. */
   function view(x: number, z: number, n?: NavNode) {
     let score = -1, bearing = 0;
-    function tryFacing(a: number, bonus: number) {
-      const dx = Math.sin(a), dz = -Math.cos(a);
-      const front = 12 * world.boom(x, z, dx * 12, dz * 12);
-      const value = front + (front > 1 ? bonus : 0) + world.boom(x, z, -dx * 4, -dz * 4);
+    function tryFacing(a: number) {
+      const value = sees(x, z, a);
       if (value > score) score = value, bearing = a;
     }
-    if (n) for (const other of links.get(n)!) {
-      if (range(x, z, other) < 0.1) continue;
-      const aligned = n.kind === "corridor" ? other.kind === "corridor" : other.kind === "door";
-      tryFacing(Math.atan2(other.point[0] - x, z - other.point[1]), aligned ? 4 : 1);
-    }
-    if (score < 5) for (let i = 0; i < 8; i++) tryFacing(i * Math.PI / 4, 0);
+    if (n?.kind === "corridor") for (const other of links.get(n)!)
+      if (other.kind === "corridor" && range(x, z, other) > 0.1) tryFacing(Math.atan2(other.point[0] - x, z - other.point[1]));
+    if (score < 4) for (let i = 0; i < 24; i++) tryFacing(i * Math.PI / 12);
     return { start: { x, z, bearing }, score };
+  }
+  /** A step inside the room's door with the widest view: over its furniture, as someone who walks in sees it. */
+  function entry(own: NavNode): Start | undefined {
+    return doors.filter(d => d.path.includes(own)).flatMap(d => [0.9, 1.6].map(step => {
+      const u = Math.sin(d.rot), v = Math.cos(d.rot), side = Math.sign((own.point[0] - d.x) * u + (own.point[1] - d.z) * v) || 1;
+      return { x: d.x + step * side * u, z: d.z + step * side * v };
+    })).filter(p => clear(p.x, p.z) && world.boom(p.x, p.z, own.point[0] - p.x, own.point[1] - p.z) === 1)
+      .map(p => view(p.x, p.z)).sort((a, b) => b.score - a.score)[0]?.start;
   }
 
   const safe = nodes.filter(n => n.kind !== "door" && n.kind !== "exit" && clear(...n.point));
+  /** In the corridors by the exits, or by the stairs and elevators on a floor without one: the longest view past the most doors. */
   function lobby(): Start {
     const exits = nodes.filter(n => n.kind === "exit" && !n.out);
-    const x = nodes.reduce((s, n) => s + n.point[0], 0) / nodes.length;
-    const z = nodes.reduce((s, n) => s + n.point[1], 0) / nodes.length;
-    const candidates = safe.filter(n => n.kind === "corridor").map(n => {
-      let entry = Infinity;
-      for (const exit of exits) entry = Math.min(entry, range(...n.point, exit));
-      const priority = (main.has(n) ? 3 : 0) + Math.min(3, links.get(n)!.length)
-        - Math.min(5, entry * 0.13) - range(x, z, n) * 0.025;
-      return { n, priority };
-    }).sort((a, b) => b.priority - a.priority);
+    const ins = exits.length ? exits : nodes.filter(n => n.kind === "stair" || n.kind === "elevator");
+    const far = new Map<NavNode, number>();
+    for (const { n, m } of walk(ways({ nodes, edges: graph.edges }), ins.map(n => ({ n, m: 0 })))) far.set(n, m);
+    const candidates = safe.filter(n => n.kind === "corridor")
+      .map(n => ({ n, priority: -Math.min(8, 0.2 * (far.get(n) ?? Infinity)) })).sort((a, b) => b.priority - a.priority);
     let best: Start | undefined, high = -Infinity;
     for (const { n, priority } of candidates.slice(0, 48)) {
-      const spot = view(...n.point, n);
-      if (spot.score + priority > high) best = spot.start, high = spot.score + priority;
+      const { start, score } = view(...n.point, n), { x, z, bearing } = start;
+      const passed = doors.filter(d => {
+        const dx = d.x - x, dz = d.z - z, l = Math.hypot(dx, dz);
+        return l < 15 && dx * Math.sin(bearing) - dz * Math.cos(bearing) > 0.8 * l && world.boom(x, z, dx, dz) * l > l - 0.5;
+      }).length;
+      const value = score + priority + 0.5 * Math.min(8, passed);
+      if (value > high) best = start, high = value;
     }
     if (best) return best;
     if (safe.length) return view(...safe[0].point, safe[0]).start;
@@ -107,8 +118,7 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
     const visible = (n: NavNode) => world.boom(x, z, n.point[0] - x, n.point[1] - z) === 1;
     const own = room && byId.get(room[3]);
     if (own && safe.includes(own)) {
-      if (free && visible(own)) return view(x, z, own).start;
-      return view(...own.point, own).start;
+      return entry(own) ?? (free && visible(own) ? view(x, z) : view(...own.point)).start;
     }
     const near = safe.map(n => ({ n, d: range(x, z, n) })).sort((a, b) => a.d - b.d);
     if (free) for (const { n, d } of near) {

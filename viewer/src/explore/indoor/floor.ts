@@ -12,6 +12,7 @@ import { decorate } from "./surfaces/decor";
 import { tallScene } from "./tallScene";
 import type { Tall } from "./tallData";
 import { navigation } from "./navigation";
+import { whereabouts } from "./where";
 import { landscape } from "./landscape";
 import type { Fixture } from "./lighting";
 import { ahead, linkAt, meets, opened, passages, portals } from "./links";
@@ -64,7 +65,7 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
     !!dressed?.replaces(x, z) || !!hall && x >= OUT[0] && x <= OUT[2] && z >= OUT[1] && z <= OUT[3]);
   propMask.add(replaced);
   return {
-    b, f, shown, nav, thresholds, links, portal, start: nav.land(), location: locationOf(b, f),
+    b, f, shown, nav, where: whereabouts(f, graph, nav.world), thresholds, links, portal, start: nav.land(), location: locationOf(b, f),
     ground: view?.mesh,
     dispose() {
       clip.door([], null);
