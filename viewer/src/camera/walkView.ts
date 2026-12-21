@@ -6,8 +6,8 @@ export const EYE = 1.6; // m: eye height of an average adult (about 1.7 m tall)
 /** Follow camera at zoom 1, m: behind and above the point it looks at, which is ahead of the walker so the next turn shows. */
 const FOLLOW = { back: 30, up: 45, ahead: 8 };
 
-/** The route being walked, as the views read it: metres walked, the route's heading and the user's look offset (turn, pitch). */
-export interface Walker { track: Track; s: number; yaw: number; turn: number; pitch: number }
+/** The route being walked, as the views read it: metres walked, the route's heading and the user's look offset (turn, pitch), and walk view's eye height in the world. */
+export interface Walker { track: Track; s: number; yaw: number; turn: number; pitch: number; eye: number }
 
 /** Walk view (the camera at eye height on the route) and follow view (a chase camera above and behind the walker, looking down).
  *  `place`: the walker or look offset changed; `moved`: the follow camera moved. */
@@ -20,8 +20,8 @@ export function routeViews(camera: THREE.PerspectiveCamera, walker: () => Walker
   };
   const walk: ModeHandler = {
     frame() {
-      const w = walker(), [x, y, z] = w.track.at(w.s).p;
-      camera.position.set(x, y + EYE, z);
+      const w = walker(), [x, , z] = w.track.at(w.s).p;
+      camera.position.set(x, w.eye, z);
       camera.rotation.set(w.pitch, w.yaw + w.turn, 0, "YXZ");
     },
     turn,

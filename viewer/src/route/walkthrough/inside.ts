@@ -1,0 +1,111 @@
+// Walk view's indoors: the walker's floor finished as Explore walks it (explore/indoor), with the next building's beside it across a link.
+import { SHELL_H } from "../../campus/building";
+import type { NavNode } from "../../../../schema/floorplan";
+import type { Door } from "../../explore/doors";
+import { carve } from "../../explore/indoor/carve";
+import type { join, Opened } from "../../explore/indoor/floor";
+import { outerWalls, type Opening } from "../../explore/indoor/partitions";
+import { disposeFinishes } from "../../explore/indoor/surfaces/finishes";
+import { interiors, type Access, type Parts } from "../../explore/interiors";
+import { doorHalf } from "../../interior/planProps/props";
+import { roomLight } from "../../interior/propMeshes";
+import type { Stage } from "../../stage";
+
+const DEEP = 0.35; // m either side of a guessed door's middle: both faces of a wall
+
+/** Openings for what a route passes through that the plans draw no doorway for, a guessed door or an exit, square to the route.
+ *  Without them the walk would run into a closed wall. Only a gap, no frame: nothing says a door is there. */
+export function passed(nodes: NavNode[]): (Opening & { floor: string })[] {
+  return nodes.flatMap((n, i) => {
+    if (n.kind !== "exit" && (n.kind !== "door" || n.rot != null)) return [];
+    const [p, q] = [nodes[i - 1] ?? n, nodes[i + 1] ?? n];
+    return [{ floor: n.floorId, x: n.point[0], z: n.point[1], rot: Math.atan2(q.point[0] - p.point[0], q.point[1] - p.point[1]), half: doorHalf(n.w), deep: DEEP }];
+  });
+}
+
+/** `changed`: other floors are drawn than before. */
+export function walkInside(st: Stage, access: Access, changed: () => void) {
+  const { campus } = access;
+  let doors: Door[] | null = null;
+  const rooms = interiors(access, () => doors ?? []);
+  let on = "", ahead = "", token = 0;
+  let floor: Opened | null = null, beside: Opened | null = null, link: ReturnType<typeof join> | null = null;
+  let ground: boolean | null = null; // its visibility before the walk went indoors
+
+  function release() {
+    link?.dispose();
+    beside?.dispose();
+    link = beside = null;
+  }
+  function drop() {
+    release();
+    floor?.dispose();
+    floor = null;
+  }
+  const load = (id: string): Promise<Parts> | null => {
+    const b = campus.buildingOf(id), f = campus.floor(id);
+    return b && f ? rooms.load(b, f) : null;
+  };
+
+  /** The other buildings' models, the ground and the lamps, as Explore has them (explore/explore.ts). */
+  function settle() {
+    carve([floor, beside].flatMap((o) => o ? [{ id: o.f.id, outline: outerWalls(o.f), low: campus.y(o.f) - 0.3, high: campus.y(o.f) + SHELL_H }] : []));
+    if (floor) ground ??= st.ground.visible, (st.ground.visible = false);
+    else if (ground != null) st.ground.visible = ground, (ground = null);
+    changed();
+  }
+
+  /** Draw floor `id` ("" outdoors) and load `next`, the floor the route reaches soon, ahead of it. */
+  async function show(id: string, next: string, nodes: NavNode[]) {
+    if (id === on && next === ahead) return;
+    const mine = ++token, moved = id !== on;
+    on = id;
+    ahead = next;
+    if (moved && beside?.f.id === id) {
+      // across the link: both are drawn, and the floor left goes
+      [floor, beside] = [beside, floor];
+      link!.walk(floor);
+      release();
+      settle();
+    } else if (moved && floor) drop(), settle();
+    else if (beside && beside.f.id !== next) release(), settle();
+    const soon = next ? load(next) : null;
+    soon?.catch(() => {}); // asked for again on arrival
+    try {
+      doors ??= await fetch("/doors.json").then((r) => r.json()).catch(() => []);
+      const parts = floor || !id ? null : await load(id);
+      if (mine !== token) return;
+      const gaps = passed(nodes);
+      const open = (f: string, p: Parts) => rooms.open(campus.buildingOf(f)!, campus.floor(f)!, p, gaps.filter((g) => g.floor === f));
+      if (parts) floor = open(id, parts), settle();
+      if (!floor || beside || !soon || !doors!.some((d) => d.floor === id && d.to === next)) return;
+      const far = await soon;
+      if (mine !== token || !floor) return;
+      beside = open(next, far);
+      link = far[0].join(floor, beside, campus.y(beside.f) - campus.y(floor.f));
+      if (link.count) link.walk(floor), settle();
+      else release();
+    } catch (e) {
+      console.error("walk view", id, e); // the plan's plain walls stay
+    }
+  }
+
+  return {
+    show,
+    /** The walker's floor is drawn finished. */
+    get open() { return floor?.f.id === on; },
+    /** The building drawn beside the walker's, "" for none. */
+    get beside() { return beside?.b.id ?? ""; },
+    /** The lower the sun, the more the rooms' lamps make up for it (explore/explore.ts). */
+    light() { roomLight.value = floor ? Math.max(0, 1 - st.sun.intensity / (st.graphics().lighting ? 3.3 : 1.6)) : 0; },
+    /** Back to the map's plain floors. */
+    leave() {
+      token++;
+      on = ahead = "";
+      const had = !!floor;
+      drop();
+      roomLight.value = 0;
+      if (had) settle(), disposeFinishes();
+    },
+  };
+}
