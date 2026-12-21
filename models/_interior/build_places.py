@@ -8,10 +8,7 @@ build_interior.py. Writes models/_interior/<name>.glb, places.blend (all models 
 a rebuild overwrites it) and renders/places.png.
 """
 
-import json
-import math
 import os
-import random
 import sys
 
 import bpy

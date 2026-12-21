@@ -27,7 +27,7 @@ import modelkit as mk  # noqa: E402
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 sys.path.insert(0, HERE)
-from owgeo import (LAT0, LON0, KX, KY, T, PAVED, FLOOR_PAD, ONE, at, terrain, ground, Frame,  # noqa: E402
+from owgeo import (LAT0, LON0, KX, KY, PAVED, FLOOR_PAD, ONE, at, ground, Frame,  # noqa: E402
                    use, face, hull, box, frustum, bar)
 
 O = {"centroid_latlon": [LAT0, LON0], "osm": None}
@@ -122,7 +122,7 @@ def pavilion(B):
     use(B, "lo", "cf_glass_dark")
     hull(B, octa(R - 0.1, 0.5) + octa(R - 0.1, 3.5), ONE)
     use(B, "md")
-    low, high = octa(R - 0.07, 0), octa(R - 0.07, 3.5)
+    low = octa(R - 0.07, 0)
     for i in range(8):
         a, b = np.array(low[i]), np.array(low[(i + 1) % 8])
         for t, r in ((0.0, 0.1), (0.5, 0.045))[:2 - i % 2]:           # corner posts; long faces have a mullion

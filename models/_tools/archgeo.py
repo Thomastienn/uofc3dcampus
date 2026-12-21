@@ -151,7 +151,7 @@ def punched(K, w, z0, z1, mat, openings, glass, depth=0.15, mullion=0.0, frame="
             w.quad(K, "lo_only", mat, hi_, u1, za, zb)
         else:
             w.quad(K, "lo_only", mat, u0, u1, za, zb)
-    t, n, P = (*w.t, 0), (*w.n, 0), w.p
+    t, P = (*w.t, 0), w.p
     for a, b, za, zb, gm in ops:
         d = -depth
         K.face("md", mat, [P(a, 0, za), P(a, d, za), P(a, d, zb), P(a, 0, zb)], t)
