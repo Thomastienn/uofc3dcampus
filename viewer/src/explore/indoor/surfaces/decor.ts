@@ -1,16 +1,19 @@
 // Finishes for a single walked floor. The wall and room locations come from
 // the plan. Materials, ceiling grid and sign design are illustrative.
 import * as THREE from "three";
-import type { NavGraph } from "../../../../../schema/floorplan";
+import type { NavGraph, Point } from "../../../../../schema/floorplan";
 import type { BuiltFloor } from "../../../campus/scene";
 import type { Cut } from "../../hall/plan.ts";
 import type { Fixture } from "../lighting";
 import { opened } from "../links.ts";
-import { shellStart, type Opening } from "../partitions.ts";
+import { runs, shellStart, type Opening } from "../partitions.ts";
 import type { tallScene } from "../tallScene.ts";
 import { signs, type SignInfo } from "../signs/signs.ts";
+import { doorSets } from "./doorSets.ts";
+import { faces } from "./faces.ts";
 import { finishes } from "./finishes.ts";
 import { hardware } from "./hardware.ts";
+import { look } from "./palette.ts";
 import { paneling } from "./panels.ts";
 import { slabPlan, slabs } from "./slabs.ts";
 
@@ -20,15 +23,25 @@ export type Tall = Pick<NonNullable<ReturnType<typeof tallScene>>, "holes" | "op
  * `gaps`: the openings of links to other buildings, left out of the walls. `info`: what the signs say beyond the graph; none without it. */
 export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [], cut?: Cut, whole?: Tall, gaps: Opening[] = [], info?: SignInfo) {
   const group = new THREE.Group(), hidden: THREE.Object3D[] = [];
-  if (!f.walls?.length) return { dispose() {} };
+  if (!f.walls?.length) return { clear: [], dispose() {} };
   const plan = slabPlan(f.walls, shellStart(f), whole?.holes);
-  if (!plan.triangles.length) return { dispose() {} };
+  if (!plan.triangles.length) return { clear: [], dispose() {} };
   const { walls, shell, from } = opened(f.walls, shellStart(f), gaps);
   const tall = whole && { ...whole, open: (i: number) => whole.open(from[i / 4]) };
   const wall = f.group.getObjectByName("wall") as THREE.Mesh | undefined;
-  slabs(group, walls, plan, lights, cut);
-  paneling(group, walls, shell, f, graph, plan.surround, gaps, wall, cut, tall);
-  hardware(group, f, graph, walls, shell, lights, gaps, cut, tall);
+  const style = look(f.id.split("/")[0]), glassy = style.family === "glass";
+  const all = faces(f, walls, shell, style.glazing, glassy, tall?.open);
+  // a link has its own frame, and a hall its own doors
+  const doors = doorSets(f, graph, all, (x, z) => !!cut?.inside(x, z) || gaps.some((g) => Math.hypot(g.x - x, g.z - z) < 1.2));
+  slabs(group, f, all, walls, plan, lights, cut);
+  // In basements the glazed band over walkClip's sill gets a solid lining.
+  const lining = f.y < 0 ? Array.from(walls.subarray(shell)).filter((_, k) => !tall?.open(shell + (k & ~3))) : [];
+  const surround = plan.surround.flatMap(([x, z], i) => {
+    const [bx, bz] = plan.surround[(i + 1) % plan.surround.length], dx = bx - x, dz = bz - z;
+    return runs(gaps, x, z, dx, dz).map(([a, b]): [Point, Point] => [[x + a * dx, z + a * dz], [x + b * dx, z + b * dz]]);
+  });
+  paneling(group, f, all, style.glazing, doors, lining, surround, wall);
+  hardware(group, f, walls, shell, lights, all, doors, cut, tall);
   const boards = info && signs(f, graph, info, whole?.holes, cut);
   if (boards) group.add(boards);
   for (const o of f.group.children) {
@@ -39,8 +52,12 @@ export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [],
     }
   }
   f.group.add(group);
-  const common = new Set<THREE.Texture>(Object.values(finishes()));
+  const common = new Set<THREE.Texture>(Object.values(finishes(f.id.split("/")[0])));
+  /** The outer wall behind windows that go down to the floor, [ax, az, bx, bz] each. */
+  const clear = all.flatMap(({ x, z, ux, uz, nx, nz, panes }) => panes.filter((p) => p.full)
+    .map(({ from, to, deep }) => [x + ux * from - nx * deep, z + uz * from - nz * deep, x + ux * to - nx * deep, z + uz * to - nz * deep]));
   return {
+    clear,
     dispose() {
       group.removeFromParent();
       for (const o of hidden) o.visible = true;

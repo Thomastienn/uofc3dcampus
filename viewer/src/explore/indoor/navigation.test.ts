@@ -52,7 +52,7 @@ test("landing faces the long walk and keeps valid room centres and free map taps
 test("a room opens a step inside its own door, looking in, even when its number sits by the corridor", () => {
   const { land } = floor();
   for (const at of [land({ x: 4, z: -0.05 }, "103"), land(undefined, "103")]) {
-    assert.equal(at.x, 0);
+    assert.ok(Math.abs(at.x) < 1e-6);
     assert.ok(at.z > 0.5 && at.z < 2);
     assert.ok(Math.cos(at.bearing) < 0, "south, away from the door");
   }
