@@ -1,0 +1,426 @@
+{
+ "formatVersion": 1,
+ "source": "University of Calgary, Energy Demand Management Plan, October 2021, Appendices D and E",
+ "url": "https://ucalgary.ca/live-uc-ucalgary-site/sites/default/files/teams/138/2021.10.07%20EDMP%20Final.pdf",
+ "read": "2026-12-21",
+ "year": "2018/19",
+ "printedTotalKwh": 428766875,
+ "buildings": [
+  {
+   "name": "Craigie Hall",
+   "kind": "Classrooms",
+   "kwhPerM2": 296,
+   "kwh": 5307647,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Education Complex",
+   "kind": "Classrooms",
+   "kwhPerM2": 284,
+   "kwh": 6735863,
+   "saving5Percent": 2,
+   "saving10Percent": 32.0
+  },
+  {
+   "name": "Information & Communications Technology",
+   "kind": "Classrooms",
+   "kwhPerM2": 264,
+   "kwh": 4707892,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Murray Fraser Hall",
+   "kind": "Classrooms",
+   "kwhPerM2": 381,
+   "kwh": 5138775,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Math Science Building",
+   "kind": "Classrooms",
+   "kwhPerM2": 642,
+   "kwh": 11424615,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Rozsa Centre",
+   "kind": "Classrooms",
+   "kwhPerM2": 211,
+   "kwh": 786142,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  },
+  {
+   "name": "Reeve Theater",
+   "kind": "Classrooms",
+   "kwhPerM2": 301,
+   "kwh": 788204,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  },
+  {
+   "name": "Scurfield Hall",
+   "kind": "Classrooms",
+   "kwhPerM2": 248,
+   "kwh": 3656963,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Social Sciences Building",
+   "kind": "Classrooms",
+   "kwhPerM2": 291,
+   "kwh": 6610553,
+   "saving5Percent": 2,
+   "saving10Percent": 32.0
+  },
+  {
+   "name": "Science Theatres",
+   "kind": "Classrooms",
+   "kwhPerM2": 325,
+   "kwh": 3482195,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  },
+  {
+   "name": "Taylor Family Digital Library",
+   "kind": "Classrooms",
+   "kwhPerM2": 363,
+   "kwh": 9326567,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Biological Science Building",
+   "kind": "Laboratory",
+   "kwhPerM2": 428,
+   "kwh": 14250335,
+   "saving5Percent": 9,
+   "saving10Percent": 39.0
+  },
+  {
+   "name": "Calgary Centre for Innovative Technology",
+   "kind": "Laboratory",
+   "kwhPerM2": 768,
+   "kwh": 7320344,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Clinical Skills Building",
+   "kind": "Laboratory",
+   "kwhPerM2": 900,
+   "kwh": 8821046,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Energy Environment Experiential Learning",
+   "kind": "Laboratory",
+   "kwhPerM2": 459,
+   "kwh": 11639006,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Engineering Complex",
+   "kind": "Laboratory",
+   "kwhPerM2": 464,
+   "kwh": 26177294,
+   "saving5Percent": 9,
+   "saving10Percent": 39.0
+  },
+  {
+   "name": "Earth Science Building",
+   "kind": "Laboratory",
+   "kwhPerM2": 607,
+   "kwh": 15739330,
+   "saving5Percent": 9,
+   "saving10Percent": 39.0
+  },
+  {
+   "name": "Heritage Medical Research Building",
+   "kind": "Laboratory",
+   "kwhPerM2": 1053,
+   "kwh": 22189915,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Health Research Innovation Centre/Teaching Research & Wellness",
+   "kind": "Laboratory",
+   "kwhPerM2": 615,
+   "kwh": 50405332,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Health Science Centre",
+   "kind": "Laboratory",
+   "kwhPerM2": 794,
+   "kwh": 56052239,
+   "saving5Percent": 9,
+   "saving10Percent": 39.0
+  },
+  {
+   "name": "Life Science Research Station",
+   "kind": "Laboratory",
+   "kwhPerM2": 1400,
+   "kwh": 5700531,
+   "saving5Percent": 2,
+   "saving10Percent": 32.0
+  },
+  {
+   "name": "Mechanical Engineering Building",
+   "kind": "Laboratory",
+   "kwhPerM2": 285,
+   "kwh": 1766880,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Science A",
+   "kind": "Laboratory",
+   "kwhPerM2": 465,
+   "kwh": 6667515,
+   "saving5Percent": 2,
+   "saving10Percent": 32.0
+  },
+  {
+   "name": "Science B",
+   "kind": "Laboratory",
+   "kwhPerM2": 403,
+   "kwh": 6961313,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "University Research Centre",
+   "kind": "Laboratory",
+   "kwhPerM2": 816,
+   "kwh": 25115209,
+   "saving5Percent": 0,
+   "saving10Percent": 0.0
+  },
+  {
+   "name": "Administration Building",
+   "kind": "Offices",
+   "kwhPerM2": 543,
+   "kwh": 6461183,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Arts Building & Parkade",
+   "kind": "Offices",
+   "kwhPerM2": 469,
+   "kwh": 5415941,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  },
+  {
+   "name": "Child Development Centre",
+   "kind": "Offices",
+   "kwhPerM2": 149,
+   "kwh": 2319853,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "High Density Library",
+   "kind": "Offices",
+   "kwhPerM2": 1303,
+   "kwh": 11100167,
+   "saving5Percent": 3,
+   "saving10Percent": 3.0
+  },
+  {
+   "name": "MacKimmie Library Block",
+   "kind": "Offices",
+   "kwhPerM2": 512,
+   "kwh": 6586926,
+   "saving5Percent": null,
+   "saving10Percent": 100.0
+  },
+  {
+   "name": "MacKimmie Library Tower",
+   "kind": "Offices",
+   "kwhPerM2": null,
+   "kwh": null,
+   "saving5Percent": null,
+   "saving10Percent": null
+  },
+  {
+   "name": "Olympic Volunteer Centre",
+   "kind": "Offices",
+   "kwhPerM2": 393,
+   "kwh": 1781967,
+   "saving5Percent": 2,
+   "saving10Percent": null
+  },
+  {
+   "name": "Professional Faculties Building",
+   "kind": "Offices",
+   "kwhPerM2": 348,
+   "kwh": 6142767,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Physical Plant",
+   "kind": "Offices",
+   "kwhPerM2": 251,
+   "kwh": 1367346,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  },
+  {
+   "name": "Taylor Institute",
+   "kind": "Offices",
+   "kwhPerM2": 203,
+   "kwh": 960597,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Child Care Centre",
+   "kind": "Other Athletic/Student Services",
+   "kwhPerM2": 396,
+   "kwh": 400787,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  },
+  {
+   "name": "Dining Centre",
+   "kind": "Other Athletic/Student Services",
+   "kwhPerM2": 326,
+   "kwh": 2321380,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Grounds",
+   "kind": "Other Athletic/Student Services",
+   "kwhPerM2": 322,
+   "kwh": 428296,
+   "saving5Percent": 2,
+   "saving10Percent": null
+  },
+  {
+   "name": "Kinesiology A",
+   "kind": "Other Athletic/Student Services",
+   "kwhPerM2": 386,
+   "kwh": 6896234,
+   "saving5Percent": 2,
+   "saving10Percent": 32.0
+  },
+  {
+   "name": "Kinesiology B",
+   "kind": "Other Athletic/Student Services",
+   "kwhPerM2": 226,
+   "kwh": 6115077,
+   "saving5Percent": 2,
+   "saving10Percent": 32.0
+  },
+  {
+   "name": "MacEwan Hall",
+   "kind": "Other Athletic/Student Services",
+   "kwhPerM2": 568,
+   "kwh": 8870113,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  },
+  {
+   "name": "MacEwan Student Centre",
+   "kind": "Other Athletic/Student Services",
+   "kwhPerM2": 269,
+   "kwh": 6297134,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  },
+  {
+   "name": "Olympic Oval",
+   "kind": "Other Athletic/Student Services",
+   "kwhPerM2": 519,
+   "kwh": 12977013,
+   "saving5Percent": 0,
+   "saving10Percent": 0.0
+  },
+  {
+   "name": "Aurora Hall",
+   "kind": "Residences",
+   "kwhPerM2": 156,
+   "kwh": 1813204,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  },
+  {
+   "name": "Cascade Hall",
+   "kind": "Residences",
+   "kwhPerM2": 198,
+   "kwh": 3158908,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  },
+  {
+   "name": "Crowsnest Hall",
+   "kind": "Residences",
+   "kwhPerM2": 238,
+   "kwh": 4428321,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  },
+  {
+   "name": "Glacier Hall",
+   "kind": "Residences",
+   "kwhPerM2": 254,
+   "kwh": 1940480,
+   "saving5Percent": null,
+   "saving10Percent": 100.0
+  },
+  {
+   "name": "International House",
+   "kind": "Residences",
+   "kwhPerM2": 411,
+   "kwh": 4293682,
+   "saving5Percent": 9,
+   "saving10Percent": 9.0
+  },
+  {
+   "name": "Kananaskis Hall",
+   "kind": "Residences",
+   "kwhPerM2": 226,
+   "kwh": 2403013,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  },
+  {
+   "name": "Olympus Hall",
+   "kind": "Residences",
+   "kwhPerM2": 178,
+   "kwh": 1170749,
+   "saving5Percent": null,
+   "saving10Percent": 100.0
+  },
+  {
+   "name": "Rundle Hall",
+   "kind": "Residences",
+   "kwhPerM2": 234,
+   "kwh": 2508064,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  },
+  {
+   "name": "Yamnuska",
+   "kind": "Residences",
+   "kwhPerM2": 176,
+   "kwh": 3835963,
+   "saving5Percent": 2,
+   "saving10Percent": 2.0
+  }
+ ]
+}

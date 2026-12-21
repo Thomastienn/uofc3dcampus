@@ -15,6 +15,7 @@ import type { Clock, Season } from "../life/clock.ts";
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
 import type { HoursWarning } from "../campus/facts/hours/closed.ts";
 import type { Dining } from "../campus/facts/hours/dining.ts";
+import type { FoundIndex } from "../findings/found.ts";
 import type { OsmFacts } from "../campus/facts/osmFacts.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
@@ -24,8 +25,8 @@ import { allLabels, type Labels } from "./settings/labels.ts";
 import { PRESETS } from "../quality.ts";
 import { allModels, type Models } from "./settings/models.ts";
 
-/** osm: all of OpenStreetMap on campus (osm/). */
-export type Layer = "ground" | "walls" | "shells" | "textures" | "graph" | "osm";
+/** osm: all of OpenStreetMap on campus (osm/). counts: where the City counted people and cars (findings/countLayer.ts). */
+export type Layer = "ground" | "walls" | "shells" | "textures" | "graph" | "osm" | "counts";
 export type View = "map" | "follow" | "walk";
 
 /** A room as the UI knows it: building code and name, floor id and level, room label. */
@@ -45,7 +46,7 @@ export interface RoomRef {
 
 /** A named place that is not a room (bus stop, station, car park, artwork, sports field, food, shop, residence...), in world metres. */
 export interface PoiRef {
-  kind: "stop" | "station" | "lot" | "loop" | "water" | "microwave" | "here" | "entrance" | PlaceKind | PointKind; // entrance: a building's way in, where a walk to the building ends
+  kind: "stop" | "station" | "lot" | "loop" | "water" | "microwave" | "here" | "entrance" | "count" | PlaceKind | PointKind; // entrance: a building's way in, where a walk to the building ends
   name: string;
   /** What it is, e.g. "Bus stop 5408 · Routes 9, 20". */
   sub: string;
@@ -57,6 +58,8 @@ export interface PoiRef {
   room?: string;
   /** Known only to be somewhere in this building (its id), x and z its centre: a walk there ends at a way in. */
   within?: string;
+  /** The findings' spot it is (findings/spots.ts; a residence's is its model's code), whose card says what they do. */
+  spotId?: string;
   /** data/places.json id, for a place from it (its food outlet hours, campus/facts/hours/dining.ts PLACES). */
   placeId?: string;
   /** Where it was read from: the `what` of one of UIState.credits. */
@@ -171,6 +174,8 @@ export interface UIState {
   academic: AcademicDates | null;
   /** What OpenStreetMap adds to the cards (campus/facts/osmFacts.ts); null until loaded, or when the file is missing. */
   osm: OsmFacts | null;
+  /** The map modes made from findings (findings/load.ts); null until first asked for. */
+  foundModes: FoundIndex["modes"] | null;
   /** The university's car parks (map/places/parking/parking.ts); null until loaded, or when the file is missing. */
   parking: Parking | null;
   /** The scene's clock (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season on very low. */
@@ -211,7 +216,7 @@ let state: UIState = {
   headingUp: false,
   mapMode: "none",
   year: null,
-  layers: { ground: true, walls: true, shells: true, textures: true, graph: true, osm: false },
+  layers: { ground: true, walls: true, shells: true, textures: true, graph: true, osm: false, counts: false },
   labels: allLabels(true),
   models: allModels(true),
   clock: { time: "auto", season: "auto" },
@@ -232,6 +237,7 @@ let state: UIState = {
   dining: null,
   academic: null,
   osm: null,
+  foundModes: null,
   parking: null,
   mood: { night: false, season: null },
   weather: "",

@@ -1,0 +1,823 @@
+{
+ "formatVersion": 1,
+ "topic": "growth",
+ "title": "How campus grew",
+ "sources": {
+  "plans": {
+   "name": "University of Calgary, floor plans (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com",
+   "licence": null,
+   "read": "2026-11-28",
+   "made": "2020 to 2025"
+  },
+  "classrooms": {
+   "name": "University of Calgary Classroom Search Tool",
+   "url": "https://www.ucalgary.ca/student-services/calendar-scheduling/general-assignment-rooms/classroom-search-tool",
+   "licence": null,
+   "read": "2026-12-05",
+   "made": null
+  },
+  "buildings": {
+   "name": "University of Calgary Facilities, building pages",
+   "url": "https://www.ucalgary.ca/facilities/buildings-grounds/buildings",
+   "licence": null,
+   "read": "2026-12-10",
+   "made": null
+  }
+ },
+ "methods": {
+  "growth-area": {
+   "formula": "Room area on the floor plans, added up by the decade each building was first finished.",
+   "check": "The year is the same as OpenStreetMap's for 2 of the 2 buildings it dates; the rest are not checked.",
+   "wrongIf": "a building was extended later, or an older one that is gone stood there. The Arts Building's area includes its parkade."
+  },
+  "growth-seats": {
+   "formula": "Listed classroom seats, added up by the decade each building was first finished.",
+   "check": "The year is the same as OpenStreetMap's for 2 of the 2 buildings it dates; the rest are not checked.",
+   "wrongIf": "a building was extended later, or an older one that is gone stood there. The Arts Building's area includes its parkade."
+  }
+ },
+ "places": {
+  "AB": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "AD": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "BI": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "CC": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "CCIT": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "CDC": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "CHC": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "CHD": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "CHE": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "CHF": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "CHG": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "CSSH": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "DC": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "EDC": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2025",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "EDT": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2025",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "EEEL": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "ENA": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "ENB": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "ENC": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "END": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "ENE": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2022",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "ENF": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "ENG": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "ERR": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "ES": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "GR": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "GS": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "HNSC": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2022",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "HP": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "ICT": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "KNA": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2021",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "KNB": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "LSIH": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "MEB": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "MF": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "MFH": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "MH": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "MS": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "MSC": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "MT": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "MTH": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2023",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "OO": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "OVC": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "PF": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2022",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "PP": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "RC": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "RT": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "SA": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2022",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "SB": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "SH": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "SS": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "ST": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "TFDL": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "TI": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "TRB": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "URC": [
+   {
+    "key": "plan-made",
+    "label": "Floor plan made",
+    "value": "2020",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ],
+    "note": "The day its file was made. The building may have been surveyed earlier."
+   }
+  ],
+  "campus": [
+   {
+    "key": "area-by-decade",
+    "label": "Floor area by the decade its building was finished",
+    "value": "39% from the 1960s",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "buildings"
+    ],
+    "method": "growth-area",
+    "note": "Buildings standing today with a floor plan. No year is known for CSSH, ENG, ERR, LSIH, TRB, URC.",
+    "series": [
+     {
+      "label": "By decade",
+      "unit": "m²",
+      "points": [
+       [
+        1960,
+        220299
+       ],
+       [
+        1970,
+        88906
+       ],
+       [
+        1980,
+        115242
+       ],
+       [
+        1990,
+        32270
+       ],
+       [
+        2000,
+        40621
+       ],
+       [
+        2010,
+        50503
+       ],
+       [
+        2020,
+        22290
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "seats-by-decade",
+    "label": "Classroom seats by the decade its building was finished",
+    "value": "47% from the 1960s",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "buildings",
+     "classrooms"
+    ],
+    "method": "growth-seats",
+    "note": "Buildings standing today with a floor plan. No year is known for CSSH, ENG, ERR, LSIH, TRB, URC.",
+    "series": [
+     {
+      "label": "By decade",
+      "unit": "seats",
+      "points": [
+       [
+        1960,
+        7001
+       ],
+       [
+        1970,
+        3071
+       ],
+       [
+        1980,
+        937
+       ],
+       [
+        1990,
+        1564
+       ],
+       [
+        2000,
+        935
+       ],
+       [
+        2010,
+        251
+       ],
+       [
+        2020,
+        1177
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "plans-made",
+    "label": "Floor plans by the year they were made",
+    "value": "2020: 48, 2021: 1, 2022: 4, 2023: 1, 2025: 2",
+    "mark": "fact",
+    "sources": [
+     "plans"
+    ]
+   }
+  ]
+ },
+ "spots": []
+}

@@ -1,0 +1,798 @@
+{
+ "formatVersion": 1,
+ "topic": "planned",
+ "title": "Plans and projects",
+ "sources": {
+  "report-2023": {
+   "name": "University of Calgary, Management Discussion and Analysis 2023",
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2023-mda.pdf",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "Year ended March 31, 2023"
+  },
+  "report-2026": {
+   "name": "University of Calgary, Management Discussion and Analysis 2026",
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2026-mda.pdf",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "Year ended March 31, 2026"
+  },
+  "alberta": {
+   "name": "Alberta Major Projects",
+   "url": "https://majorprojects.alberta.ca/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "development": {
+   "name": "City of Calgary, development permits",
+   "url": "https://data.calgary.ca/d/6933-unw5",
+   "licence": "Open Government Licence - City of Calgary",
+   "read": "2026-12-21",
+   "made": null
+  },
+  "board": {
+   "name": "University of Calgary, Board of Governors open minutes",
+   "url": "https://www.ucalgary.ca/secretariat/board-governors/board-governors-open-minutes",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "plan-2019": {
+   "name": "University of Calgary, Comprehensive Institutional Plan 2019, Appendix H",
+   "url": "https://www.ucalgary.ca/sites/default/files/Comprehensive%20Institutional%20Plan.pdf",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019"
+  },
+  "page-science-hub": {
+   "name": "University of Calgary Facilities, building page",
+   "url": "https://www.ucalgary.ca/facilities/buildings-grounds/buildings/multidisciplinary-science-hub",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "page-taylor-kinesiology": {
+   "name": "University of Calgary Facilities, building page",
+   "url": "https://www.ucalgary.ca/facilities/buildings-grounds/buildings/taylor-family-kinesiology-building",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  }
+ },
+ "methods": {},
+ "places": {
+  "BI": [
+   {
+    "key": "science-hub",
+    "label": "Part of a bigger project",
+    "value": "The Science Hub project includes renovations here",
+    "asOf": "March 2026",
+    "mark": "fact",
+    "sources": [
+     "report-2026"
+    ]
+   }
+  ],
+  "CHC": [
+   {
+    "key": "planned-2019",
+    "label": "Planned in 2019",
+    "value": "Craigie Hall torn down and replaced on the same ground, $161.5 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 5 of 10 in the plan. It does not say the project went ahead."
+   }
+  ],
+  "CHD": [
+   {
+    "key": "planned-2019",
+    "label": "Planned in 2019",
+    "value": "Craigie Hall torn down and replaced on the same ground, $161.5 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 5 of 10 in the plan. It does not say the project went ahead."
+   }
+  ],
+  "CHE": [
+   {
+    "key": "planned-2019",
+    "label": "Planned in 2019",
+    "value": "Craigie Hall torn down and replaced on the same ground, $161.5 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 5 of 10 in the plan. It does not say the project went ahead."
+   }
+  ],
+  "CHF": [
+   {
+    "key": "planned-2019",
+    "label": "Planned in 2019",
+    "value": "Craigie Hall torn down and replaced on the same ground, $161.5 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 5 of 10 in the plan. It does not say the project went ahead."
+   }
+  ],
+  "CHG": [
+   {
+    "key": "planned-2019",
+    "label": "Planned in 2019",
+    "value": "Craigie Hall torn down and replaced on the same ground, $161.5 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 5 of 10 in the plan. It does not say the project went ahead."
+   }
+  ],
+  "EDC": [
+   {
+    "key": "planned-2019",
+    "label": "Planned in 2019",
+    "value": "The Classroom Block stripped to its frame and rebuilt, with one more floor, $92.5 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 8 of 10 in the plan. It does not say the project went ahead."
+   }
+  ],
+  "HNSC": [
+   {
+    "key": "mackimmie-spent",
+    "label": "MacKimmie Complex and Professional Faculties, spent so far",
+    "value": "$307.4 million of $320 million",
+    "mark": "fact",
+    "sources": [
+     "report-2023"
+    ],
+    "asOf": "March 2023",
+    "series": [
+     {
+      "label": "Spent that year",
+      "unit": "$",
+      "points": [
+       [
+        2023,
+        23986000
+       ]
+      ]
+     },
+     {
+      "label": "Budget",
+      "unit": "$",
+      "points": [
+       [
+        2023,
+        320000000
+       ]
+      ]
+     }
+    ],
+    "note": "One budget for the whole complex."
+   }
+  ],
+  "KNA": [
+   {
+    "key": "planned-2019",
+    "label": "Planned in 2019",
+    "value": "Expansion and renewal of the Kinesiology complex, $230 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 2 of 10 in the plan. It does not say the project went ahead."
+   }
+  ],
+  "KNB": [
+   {
+    "key": "planned-2019",
+    "label": "Planned in 2019",
+    "value": "Expansion and renewal of the Kinesiology complex, $230 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 2 of 10 in the plan. It does not say the project went ahead."
+   }
+  ],
+  "MH": [
+   {
+    "key": "planned-2019",
+    "label": "Planned in 2019",
+    "value": "The loading dock rebuilt, to keep people and trucks apart, $54.5 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 10 of 10 in the plan. It does not say the project went ahead."
+   }
+  ],
+  "MSC": [
+   {
+    "key": "planned-2019",
+    "label": "Planned in 2019",
+    "value": "The loading dock rebuilt, to keep people and trucks apart, $54.5 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 10 of 10 in the plan. It does not say the project went ahead."
+   }
+  ],
+  "MT": [
+   {
+    "key": "mackimmie-spent",
+    "label": "MacKimmie Complex and Professional Faculties, spent so far",
+    "value": "$307.4 million of $320 million",
+    "mark": "fact",
+    "sources": [
+     "report-2023"
+    ],
+    "asOf": "March 2023",
+    "series": [
+     {
+      "label": "Spent that year",
+      "unit": "$",
+      "points": [
+       [
+        2023,
+        23986000
+       ]
+      ]
+     },
+     {
+      "label": "Budget",
+      "unit": "$",
+      "points": [
+       [
+        2023,
+        320000000
+       ]
+      ]
+     }
+    ],
+    "note": "One budget for the whole complex."
+   }
+  ],
+  "MTH": [
+   {
+    "key": "mathison-spent",
+    "label": "Mathison Hall, spent so far",
+    "value": "$89.2 million of $94 million",
+    "mark": "fact",
+    "sources": [
+     "report-2023"
+    ],
+    "asOf": "March 2023",
+    "series": [
+     {
+      "label": "Spent that year",
+      "unit": "$",
+      "points": [
+       [
+        2023,
+        21107000
+       ]
+      ]
+     },
+     {
+      "label": "Budget",
+      "unit": "$",
+      "points": [
+       [
+        2023,
+        93980000
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "OO": [
+   {
+    "key": "oval-upgrade-alberta",
+    "label": "Olympic Oval upgrade, on Alberta's list",
+    "value": "Proposed, $52 million, to end in 2029",
+    "mark": "fact",
+    "sources": [
+     "alberta"
+    ]
+   }
+  ],
+  "PF": [
+   {
+    "key": "mackimmie-spent",
+    "label": "MacKimmie Complex and Professional Faculties, spent so far",
+    "value": "$307.4 million of $320 million",
+    "mark": "fact",
+    "sources": [
+     "report-2023"
+    ],
+    "asOf": "March 2023",
+    "series": [
+     {
+      "label": "Spent that year",
+      "unit": "$",
+      "points": [
+       [
+        2023,
+        23986000
+       ]
+      ]
+     },
+     {
+      "label": "Budget",
+      "unit": "$",
+      "points": [
+       [
+        2023,
+        320000000
+       ]
+      ]
+     }
+    ],
+    "note": "One budget for the whole complex."
+   }
+  ],
+  "SA": [
+   {
+    "key": "planned-2019",
+    "label": "Planned in 2019",
+    "value": "A central classroom and makerspace, $103 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 4 of 10 in the plan. It does not say the project went ahead."
+   }
+  ],
+  "SS": [
+   {
+    "key": "planned-2019",
+    "label": "Planned in 2019",
+    "value": "The building systems and outside walls renewed, $100 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 6 of 10 in the plan. It does not say the project went ahead."
+   }
+  ],
+  "campus": [
+   {
+    "key": "science-hub-spent",
+    "label": "Multidisciplinary Science Hub, spent so far",
+    "value": "$12.5 million of $450 million",
+    "mark": "fact",
+    "sources": [
+     "report-2026"
+    ],
+    "asOf": "March 2026",
+    "series": [
+     {
+      "label": "Spent that year",
+      "unit": "$",
+      "points": [
+       [
+        2024,
+        1686000
+       ],
+       [
+        2025,
+        3547000
+       ],
+       [
+        2026,
+        8549000
+       ]
+      ]
+     },
+     {
+      "label": "Budget",
+      "unit": "$",
+      "points": [
+       [
+        2024,
+        135000000
+       ],
+       [
+        2025,
+        450000000
+       ],
+       [
+        2026,
+        450000000
+       ]
+      ]
+     }
+    ],
+    "note": "The 2024 report gave a budget of $135 million, for an earlier and smaller plan."
+   },
+   {
+    "key": "science-hub-alberta",
+    "label": "Multidisciplinary Science Hub, on Alberta's list",
+    "value": "Proposed, $450 million, to end in 2030",
+    "mark": "fact",
+    "sources": [
+     "alberta"
+    ]
+   },
+   {
+    "key": "science-hub-permit",
+    "label": "Multidisciplinary Science Hub, City development permit",
+    "value": "On hold",
+    "mark": "fact",
+    "sources": [
+     "development"
+    ],
+    "asOf": "2026-09-01",
+    "note": "DP2026-05079. The date is when it was asked for."
+   },
+   {
+    "key": "taylor-kinesiology-spent",
+    "label": "Taylor Family Kinesiology Building, spent so far",
+    "value": "$5.4 million of $22.3 million",
+    "mark": "fact",
+    "sources": [
+     "report-2026"
+    ],
+    "asOf": "March 2026",
+    "series": [
+     {
+      "label": "Spent that year",
+      "unit": "$",
+      "points": [
+       [
+        2025,
+        1301000
+       ],
+       [
+        2026,
+        4130000
+       ]
+      ]
+     },
+     {
+      "label": "Budget",
+      "unit": "$",
+      "points": [
+       [
+        2025,
+        19698000
+       ],
+       [
+        2026,
+        22287000
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "taylor-kinesiology-alberta",
+    "label": "Taylor Family Kinesiology Building, on Alberta's list",
+    "value": "Under Construction, to end in 2027",
+    "mark": "fact",
+    "sources": [
+     "alberta"
+    ]
+   },
+   {
+    "key": "taylor-kinesiology-permit",
+    "label": "Taylor Family Kinesiology Building, City development permit",
+    "value": "Approved and released",
+    "mark": "fact",
+    "sources": [
+     "development"
+    ],
+    "asOf": "2024-12-10",
+    "note": "DP2024-08645. The date is when it was asked for."
+   },
+   {
+    "key": "alterations-alberta",
+    "label": "Building alterations, place not given, on Alberta's list",
+    "value": "Proposed, $6.4 million",
+    "mark": "fact",
+    "sources": [
+     "alberta"
+    ]
+   },
+   {
+    "key": "science-hub-finish",
+    "label": "Multidisciplinary Science Hub, planned to be finished",
+    "value": "2030-31",
+    "mark": "fact",
+    "sources": [
+     "page-science-hub"
+    ],
+    "note": "Building 190, in design. Contractor EllisDon, architect Perkins&Will."
+   },
+   {
+    "key": "taylor-kinesiology-finish",
+    "label": "Taylor Family Kinesiology Building, planned to be finished",
+    "value": "November 2026",
+    "mark": "fact",
+    "sources": [
+     "page-taylor-kinesiology"
+    ],
+    "note": "At 375 Collegiate Boulevard. Contractor CANA, architect GEC. Alberta's list ends the project in 2027."
+   },
+   {
+    "key": "new-residences",
+    "label": "New student residences, approved so far",
+    "value": 7000000,
+    "unit": "$",
+    "asOf": "2025-10-17",
+    "note": "To finish checking the plan, not to build.",
+    "mark": "fact",
+    "sources": [
+     "board"
+    ]
+   },
+   {
+    "key": "planned-2019-science-centre",
+    "label": "Planned in 2019",
+    "value": "Interdisciplinary Science and Innovation Centre, phase 2, $45 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 3 of 10 in the plan. It does not say the project went ahead."
+   },
+   {
+    "key": "planned-2019-central-services",
+    "label": "Planned in 2019",
+    "value": "Central Services moved, $53.5 million",
+    "mark": "fact",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 9 of 10 in the plan. It does not say the project went ahead."
+   },
+   {
+    "key": "planned-2019-gathering-place",
+    "label": "Planned in 2019: Indigenous Gathering Place, cost not set",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "plan-2019"
+    ],
+    "asOf": "2019",
+    "note": "Number 7 of 10 in the plan. It does not say the project went ahead."
+   },
+   {
+    "key": "maintenance-put-off",
+    "label": "Building maintenance put off",
+    "value": 726300000,
+    "unit": "$",
+    "mark": "fact",
+    "sources": [
+     "report-2026"
+    ],
+    "asOf": "March 2026",
+    "note": "For the whole university. 2013 and 2014 are round figures in the reports.",
+    "series": [
+     {
+      "unit": "$",
+      "points": [
+       [
+        2010,
+        298700000
+       ],
+       [
+        2011,
+        304500000
+       ],
+       [
+        2012,
+        392000000
+       ],
+       [
+        2013,
+        400000000
+       ],
+       [
+        2014,
+        450000000
+       ],
+       [
+        2015,
+        481000000
+       ],
+       [
+        2016,
+        487300000
+       ],
+       [
+        2017,
+        518600000
+       ],
+       [
+        2018,
+        512200000
+       ],
+       [
+        2019,
+        536000000
+       ],
+       [
+        2020,
+        555700000
+       ],
+       [
+        2021,
+        529500000
+       ],
+       [
+        2022,
+        641800000
+       ],
+       [
+        2023,
+        740000000
+       ],
+       [
+        2024,
+        798600000
+       ],
+       [
+        2025,
+        810600000
+       ],
+       [
+        2026,
+        726300000
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "spots": [
+  {
+   "id": "KA",
+   "kind": "residence",
+   "name": "Kananaskis Hall",
+   "at": [
+    51.0753493,
+    -114.1347964
+   ],
+   "findings": [
+    {
+     "key": "residence-washrooms-spent",
+     "label": "Kananaskis and Rundle washrooms, spent so far",
+     "value": "$14.1 million of $14.9 million",
+     "mark": "fact",
+     "sources": [
+      "report-2026"
+     ],
+     "asOf": "March 2026",
+     "series": [
+      {
+       "label": "Spent that year",
+       "unit": "$",
+       "points": [
+        [
+         2024,
+         581000
+        ],
+        [
+         2025,
+         2581000
+        ],
+        [
+         2026,
+         10887000
+        ]
+       ]
+      },
+      {
+       "label": "Budget",
+       "unit": "$",
+       "points": [
+        [
+         2024,
+         14907000
+        ],
+        [
+         2025,
+         14907000
+        ],
+        [
+         2026,
+         14907000
+        ]
+       ]
+      }
+     ],
+     "note": "One budget for both halls."
+    }
+   ]
+  },
+  {
+   "id": "RU",
+   "kind": "residence",
+   "name": "Rundle Hall",
+   "at": [
+    51.0750276,
+    -114.1327786
+   ],
+   "findings": [
+    {
+     "key": "residence-washrooms-spent",
+     "label": "Kananaskis and Rundle washrooms, spent so far",
+     "value": "$14.1 million of $14.9 million",
+     "mark": "fact",
+     "sources": [
+      "report-2026"
+     ],
+     "asOf": "March 2026",
+     "series": [
+      {
+       "label": "Spent that year",
+       "unit": "$",
+       "points": [
+        [
+         2024,
+         581000
+        ],
+        [
+         2025,
+         2581000
+        ],
+        [
+         2026,
+         10887000
+        ]
+       ]
+      },
+      {
+       "label": "Budget",
+       "unit": "$",
+       "points": [
+        [
+         2024,
+         14907000
+        ],
+        [
+         2025,
+         14907000
+        ],
+        [
+         2026,
+         14907000
+        ]
+       ]
+      }
+     ],
+     "note": "One budget for both halls."
+    }
+   ]
+  }
+ ]
+}

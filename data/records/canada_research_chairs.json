@@ -1,0 +1,24 @@
+{
+ "formatVersion": 1,
+ "read": "2026-12-21",
+ "made": "2026-05-13",
+ "credits": [
+  {
+   "what": "Canada Research Chairs held at the university",
+   "source": "Canada Research Chairs, chairholders",
+   "url": "https://www.chairs-chaires.gc.ca/chairholders-titulaires/index-eng.aspx",
+   "licence": null
+  }
+ ],
+ "note": "Counts only, all campuses.",
+ "chairs": 82,
+ "byTier": {
+  "Tier 1": 22,
+  "Tier 2": 60
+ },
+ "byAgency": {
+  "Canadian Institutes of Health Research": 37,
+  "Natural Sciences and Engineering Research Council": 31,
+  "Social Sciences and Humanities Research Council": 14
+ }
+}

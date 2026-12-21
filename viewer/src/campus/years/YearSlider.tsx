@@ -6,6 +6,7 @@ import { Slider } from "@astryxdesign/core/Slider";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { YearFigures } from "../../findings/YearFigures";
 import { useYearSeen } from "../../map/places/parking/LotSeen";
 import { size } from "../../ui/Header";
 import type { UIState } from "../../ui/store";
@@ -51,8 +52,9 @@ export function YearNote({ s, year }: { s: UIState; year: number }) {
         </HStack>
         <Text>{s.facts ? yearLine(year, s.facts, s.buildings) : "The completion dates did not load, so every building is shown."}</Text>
         <Cars s={s} year={year} />
+        <YearFigures year={year} />
         <Text type="supporting" color="secondary">
-          Only which buildings stand and the counted cars are that year’s. Ground, trees, roads and the look of buildings are today’s. Demolished buildings, moving traffic and the satellite photo are left out.
+          Only which buildings stand, the counted cars and any figures above are that year’s. Ground, trees, roads and the look of buildings are today’s. Demolished buildings, moving traffic and the satellite photo are left out.
           {s.facts && ` ${undatedCount(s.facts, s.buildings)} buildings and the residences have no known year and always show.`}
         </Text>
       </VStack>

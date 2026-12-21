@@ -32,9 +32,18 @@ def test_every_credit_in_the_data_has_a_row():
 
 def test_every_script_that_reads_the_web_has_a_row():
     scripts = {r["script"] for r in ROWS}
-    reads = re.compile(r"urllib\.request|vsicurl")
-    missing = {f"scripts/{p.name}" for p in (bs.ROOT / "scripts").glob("*.py") if reads.search(p.read_text())} - scripts
+    reads = re.compile(r"urllib\.request|vsicurl|^(import|from) .*\b(osint_web|yearly)\b", re.M)
+    texts = {f"scripts/{p.name}": p.read_text() for p in (bs.ROOT / "scripts").glob("fetch_*.py")} | \
+        {f"scripts/{p.name}": p.read_text() for p in (bs.ROOT / "scripts").glob("*.py") if "urllib.request" in p.read_text() or "vsicurl" in p.read_text()}
+    missing = {name for name, text in texts.items() if reads.search(text) and "Imported, not run" not in text} - scripts
     assert not missing
+
+
+def test_every_source_of_a_finding_has_a_row():
+    urls = {r["url"] for r in ROWS}
+    for path in (bs.DATA / "findings").glob("*.json"):
+        for s in json.loads(path.read_text())["sources"].values():
+            assert s["url"] in urls or s["url"].startswith("https://www.openstreetmap.org/"), (path.name, s["url"])
 
 
 def test_every_event_feed_and_offer_has_a_row():
