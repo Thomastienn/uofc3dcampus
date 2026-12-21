@@ -26,6 +26,18 @@ export function packSigns(widths: number[]) {
 
 const CORNERS = [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1]]; // of a board standing on its bottom edge
 
+/** White where the canvas is white, else the vertex colour: only the canvas's red channel is kept. */
+export function maskMaterial(canvas: HTMLCanvasElement) {
+  const map = new THREE.CanvasTexture(canvas);
+  map.format = THREE.RedFormat;
+  map.anisotropy = 4;
+  const material = new THREE.MeshBasicMaterial({ map, vertexColors: true });
+  material.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "diffuseColor.rgb = mix( vColor.rgb, vec3( 1.0 ), diffuseColor.r );");
+  };
+  return material;
+}
+
 /** One mesh of all the boards. `place(lift)`: put board i at its floor height lift(i), or leave it out when null. */
 export function signBoards(signs: SignProp[]) {
   const { at, height } = packSigns(signs.map((s) => s.w));
@@ -53,15 +65,7 @@ export function signBoards(signs: SignProp[]) {
   geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
   geo.setIndex(index);
-  const map = new THREE.CanvasTexture(canvas);
-  map.format = THREE.RedFormat;
-  map.anisotropy = 4;
-  const material = new THREE.MeshBasicMaterial({ map, vertexColors: true });
-  // the map is the text mask: white letters over the vertex colour
-  material.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "diffuseColor.rgb = mix( vColor.rgb, vec3( 1.0 ), diffuseColor.r );");
-  };
-  const mesh = new THREE.Mesh(geo, material);
+  const mesh = new THREE.Mesh(geo, maskMaterial(canvas));
   mesh.name = "signs";
   mesh.frustumCulled = false; // spread over the campus, a few hundred triangles
   const v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);

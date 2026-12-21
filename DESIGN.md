@@ -246,8 +246,10 @@ Start Directions with a pinned destination, then a Starting point field and “U
 The Explore 3D pill sits above the main campus controls when browsing without a selection, route or drone. Start at eye level and keep the centre clear. Map and Teleport sit at top left, with reset, help and available lighting controls at top right. Map returns to the previous camera, selection and lighting.
 
 - **Movement** uses click or tap to move, drag to look and scroll to zoom. Offer a forward arrow and an Enter prompt for a building ahead. Desktop adds WASD and Shift to run, listed behind the question mark button. Touch adds a left thumbstick.
-- **Teleport** searches main campus buildings, rooms and places. Indoors, show the arrival, floor picker and Outside action. Use a single mapped floor at a time.
-- **North-up map** follows the player at bottom left (12 × 9.5rem) or bottom right on touch and narrow screens (7.75 × 6.5rem). An orange arrow and viewing cone show where the camera faces. Expand to pick a path, building, room or hallway. Indoors, let users switch between floor and campus.
+- **Teleport** searches main campus buildings, rooms and places. Use a single mapped floor at a time.
+- **Where-am-I card** (indoors, top left) names the building, with its code on the building's accent (`indoor/surfaces/palette.ts`, shared with the signs), then the space walked in, in bold, and what it is by. Floor, Nearest and Outside sit below and stay put when the words change. A screen reader hears the space only where the walker stops.
+- **Nearest** is one short list: stairs, elevator, washroom, exit, each with its metres. A pick lands facing it.
+- **North-up map** follows the player at bottom left (12 × 9.5rem) or bottom right on touch and narrow screens (7.75 × 6.5rem). An orange arrow and viewing cone show where the camera faces. Expand to pick a path, building, room or hallway. Indoors, let users switch between floor and campus. The floor map uses the plan's fills by kind on grey wall mass, orange for the current space, and 14 to 16 px tiles for stairs, elevators, washrooms and exits. A room number shows only where it fits in its room; shaft numbers never show, corridor numbers only on the large map.
 - **Photo-inspired scenes** in Teleport open the Library, Mac Hall and Taylor Institute. Label each as an interpretation and offer Floor plan and Outside. The Engineering shortcut is no scene: it lands in ENG 122 on floor 01. Hide the minimap in these scenes because they have no mapped coordinates.
 
 ### Loading Screen

@@ -25,36 +25,6 @@ interface Wall { x: number; z: number; dx: number; dz: number; len2: number }
 const BODY = 0.255, CAMERA = 0.14, CELL = 3;
 const bucket = (x: number, z: number) => Math.floor(x / CELL) + Math.floor(z / CELL) * 65536;
 
-/** An inferred door's link to the room centre can be very oblique. Align the cut with the
- *  closest wall it sits on, falling back to the graph link in the absence of a wall. */
-export function inferDoor(walls: Float32Array | undefined, x: number, z: number, rot: number) {
-  let best = 0.24;
-  const close = [];
-  if (walls) for (let i = 0; i < walls.length; i += 4) {
-    const ax = walls[i], az = walls[i + 1], dx = walls[i + 2] - ax, dz = walls[i + 3] - az;
-    const len2 = dx * dx + dz * dz;
-    if (len2 < 0.6 ** 2) continue;
-    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2));
-    const u = ax + t * dx - x, v = az + t * dz - z;
-    if (u * u + v * v > 0.4 ** 2) continue;
-    close.push({ u, v, dx, dz, len2 });
-    const d = Math.hypot(u, v);
-    if (d < best) best = d, rot = Math.atan2(-dz, dx);
-  }
-  // A guessed door is often on one face of a partition. Centre the clipping box
-  // between the two plan lines so both faces open within walkClip's 20 cm half-depth.
-  const s = Math.sin(rot), c = Math.cos(rot);
-  let lo = 0, hi = 0;
-  for (const w of close) {
-    if ((w.dx * s + w.dz * c) ** 2 > 0.01 * w.len2) continue;
-    const depth = w.u * s + w.v * c;
-    lo = Math.min(lo, depth);
-    hi = Math.max(hi, depth);
-  }
-  const offset = (lo + hi) / 2;
-  return { rot, point: [x + offset * s, z + offset * c] as [number, number] };
-}
-
 /** Clip a wall against the doorway rectangle used by walkClip.ts. Parameters along the wall are 0..1. */
 function gap(door: Opening, ax: number, az: number, dx: number, dz: number) {
   const c = Math.cos(door.rot), s = Math.sin(door.rot);
