@@ -79,7 +79,7 @@ test("a map mode needs a number for most main campus buildings, and 0 is one", (
 
 test("the year's card says only what has a figure for that year", () => {
   bake(fixture(BUILDINGS));
-  assert.deepEqual(yearSays(load("campus"), 2010).map((x) => x.say), ["Students: 22,222 students"]);
+  assert.deepEqual(yearSays(load("campus"), 2010).map((x) => x.say), ["Students: 22,222"]);
   assert.deepEqual(yearSays(load("campus"), 1999), []);
 });
 

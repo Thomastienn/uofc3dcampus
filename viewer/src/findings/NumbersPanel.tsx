@@ -20,7 +20,7 @@ export function NumbersPanel({ onClose }: { onClose: () => void }) {
   const campus = groupsOf(found, "campus");
   return (
     <VStack gap={4}>
-      <VStack gap={2} data-peek="open">
+      <VStack gap={2}>
         <Header title="Campus in numbers" sub="What public records add up to" share={`?${NUMBERS}`} onClose={onClose} />
         {got === undefined && <Spinner size="sm" />}
         {got === null && <Text color="secondary">No figures for the campus yet.</Text>}

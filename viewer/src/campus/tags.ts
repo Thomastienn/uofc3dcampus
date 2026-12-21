@@ -174,7 +174,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
     /** The street counts of the layer (findings/countLayer.ts), each with its number; none takes them off. */
     counts(list: [PoiRef, string][]) {
       for (const o of counted) pois.remove(o);
-      counted = list.map(([p, text]) => poi(p, "place count", text, p.x, 3, p.z, PLACE_NEAR));
+      counted = list.map(([p, text]) => poi(p, "place count", text, p.x, 3, p.z, Infinity));
       zoom();
       st.redraw();
     },
