@@ -4,9 +4,10 @@ The plans draw no door symbols. Space outlines either touch (an opening, under O
 door is a door-wide opening with wall at both ends. Past an end, each space's outline is followed away from the opening:
 - it meets more floor at once (a third space, or the same one drawn a hair apart): a seam, no wall there;
 - it rounds something thick and the same two spaces touch again behind it: a column in open floor, no wall;
-- anything else is wall: a jamb, a room corner, the post of a door pair.
+- anything else is wall: a jamb, a room corner, the post of a door pair, a stretch of wall with a column in it.
 Rooms need wall at both ends, seen from either side. Two walkways (corridors, stairs) are often one floor drawn in two
-pieces, so there both outlines must also go on along the wall line past both ends: the door is narrower than both."""
+pieces, so there both outlines must also go on along the wall line past both ends: the door is narrower than both. A stair as
+wide as a single door is entered by one: its walls end the opening, and those openings measure as doors do."""
 
 import math
 
@@ -19,7 +20,9 @@ THIN = 0.035  # m, thinnest wall; outlines closer than this past an opening's en
 NEAR = 0.1  # m of outline past an opening's end within which its wall starts (the first cm still hug the other side)
 REACH = 1.5  # m of outline followed past an opening's end
 STEP = 0.02  # m, sampling of that stretch
+SINGLE = 1.4  # m, widest single door
 COLUMN = 0.3  # m, solid this thick with the same two spaces touching again behind it is a column, thinner is a wall
+BESIDE = 0.25  # m, solid no thicker than this just past an opening's end is a wall, even if a column stands in it
 STUB = 0.03  # m a walkway's outline goes on along the wall line past a doorway's end (door frames stand out 0.03-0.09)
 AHEAD = 0.5  # m of outline in which it does so: a jamb is a wall thickness deep before the outline turns along the wall
 
@@ -56,12 +59,13 @@ def past(tree, s, opp, e, out):
     if not len(solid) or k[solid[0]] > NEAR:
         return 0, ext
     back = np.nonzero((far < OPEN) & (k > k[solid[0]]))[0]
-    return (-1 if len(back) and gap[:back[0]].max() >= COLUMN else 1), ext
+    return (-1 if len(back) and gap[:back[0]].max() >= COLUMN and gap[k <= COLUMN + 0.01].max() > BESIDE else 1), ext
 
 
-def doorway(tree, a, b, length, mid, ang, strict=False):
+def doorway(tree, a, b, length, mid, ang, strict=False, stair=False):
     """An opening (see nav_geometry.walls()) between spaces a and b (see side()) is a doorway: door-wide, wall at
-    both ends. tree: STRtree of all the floor's space polygons. strict: both are walkways."""
+    both ends. tree: STRtree of all the floor's space polygons. strict: both are walkways;
+    stair: one is a stair."""
     if not DOOR[0] <= length <= DOOR[1]:
         return False
     piece = min((stretch(x[0], mid, length / 2 + 0.2) for x in (a, b)), key=lambda g: g.distance(mid))  # the opening was measured on it
@@ -71,7 +75,7 @@ def doorway(tree, a, b, length, mid, ang, strict=False):
         d = math.hypot(e.x - mid.x, e.y - mid.y)
         out = ((e.x - mid.x) / d, (e.y - mid.y) / d) if d > 1e-6 else (s * math.cos(ang), s * math.sin(ang))
         seen = [past(tree, x, y, e, out) for x, y in ((a, b), (b, a))]
-        if strict and not all(w == 1 and ext >= STUB for w, ext in seen):
+        if strict and not all(w == 1 and (ext >= STUB or (stair and length <= SINGLE)) for w, ext in seen):
             return False
         if max(w for w, _ in seen) < 1 or min(w for w, _ in seen) < 0:
             return False

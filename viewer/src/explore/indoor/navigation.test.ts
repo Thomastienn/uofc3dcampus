@@ -7,7 +7,7 @@ import { navigation } from "./navigation.ts";
 
 /** A horizontal hallway at z=-2. The same-floor door to the room and another directly above it
  *  are deliberately in the middle of a continuous wall, just as in the plans. */
-function floor(rot?: number, w?: number) {
+function floor(rot: number | undefined = Math.PI, w?: number) {
   const id = "MS/F01", group = new THREE.Group();
   const shell = new THREE.Mesh();
   shell.name = "shell";
@@ -66,7 +66,7 @@ test("wall collisions slide and shorten the line of sight, except through a door
   assert.equal(world.boom(0, -2, 0, 4), 1);
 });
 
-test("the clipping path and physical gap agree for an inferred door and a drawn double door", () => {
+test("the clipping path and physical gap agree for a drawn door and a double one", () => {
   const { door, world } = floor();
   assert.deepEqual(door({ x: 0, z: -1 }).map(n => n.id), ["hall", "door", "room"]);
   assert.deepEqual(door({ x: 4, z: 0 }), []);
@@ -75,15 +75,12 @@ test("the clipping path and physical gap agree for an inferred door and a drawn 
   assert.ok(floor(Math.PI, 1.9).world.move(0.6, -2, 0, 4).z > 1.9);
 });
 
-test("an oblique graph link opens both faces of a partition without editing the graph", () => {
+test("a door the plan does not draw leaves the wall standing", () => {
   const { f, graph } = floor();
-  f.walls = new Float32Array([-8, 0.26, 8, 0.26, ...f.walls!]);
-  graph.nodes.find(n => n.id === "room")!.point = [6, 3];
-  const nav = navigation(f, graph);
-  const cut = nav.door({ x: 0, z: 0 }).find(n => n.kind === "door")!;
-  assert.ok(Math.abs(cut.point[1] - 0.13) < 1e-5);
-  assert.ok(nav.world.move(0, -2, 0, 4).z > 1.9);
-  assert.deepEqual(graph.nodes.find(n => n.id === "door")!.point, [0, 0]);
+  delete graph.nodes.find(n => n.id === "door")!.rot;
+  const { door, world } = navigation(f, graph);
+  assert.ok(world.move(0, -2, 0, 4).z < 0);
+  assert.deepEqual(door({ x: 0, z: -1 }), []);
 });
 
 test("a floor with no cached graph can still open at a labelled room", () => {

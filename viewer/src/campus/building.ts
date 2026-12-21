@@ -1,6 +1,6 @@
 // Floorplan JSON -> world-space geometry batches. Pure (no DOM), run offline by bake.ts.
 import type { BBox, BuildingFile, Floor, Point, Primitive } from "../../../schema/floorplan";
-import { Batch, CONTEXT, FURNITURE, rings, roles, toWorld, unionBBox, type Xform } from "../geometry.ts";
+import { Batch, CONTEXT, FURNITURE, inside, rings, roles, toWorld, unionBBox, type Xform } from "../geometry.ts";
 import type { Room } from "./floors.ts";
 import type { Area } from "./selection/underTap.ts";
 
@@ -19,6 +19,8 @@ export const WALL_H = 1.2; // interior wall height, low so rooms stay readable f
 export const SHELL_H = 3.6;
 const BLOCK_H = 8; // context buildings with no floorplan
 const OPEN_TOL = 0.03, MIN_WALL = 0.03; // m: an edge this close to a neighbour's is shared; shorter wall runs are slivers (a door jamb is as short as its wall is thick, 0.04 or more)
+/** m, longest side of a hole in a space that is a pillar, and least of one that is an opening onto the storey below. */
+export const PILLAR_MAX = 1.2, VOID_MIN = 3;
 
 const white = (c: number[] | null) => !!c && c.every((v) => v > 0.99);
 const within = (b: BBox, r: BBox) => b[0] >= r[0] && b[1] >= r[1] && b[2] <= r[2] && b[3] <= r[3];
@@ -84,6 +86,30 @@ export function wallRuns(polys: Point[][], mpp: number): [Point, Point][][] {
     }
   }
   return runs;
+}
+
+/** Holes the plan cuts in a space, page pt: `polygon` is only the largest ring of its shape. A pillar's is left out (a prop), and a
+ *  corridor's onto the storey below, which has a guard rail and no wall. */
+function holes(floor: Floor, mpp: number) {
+  const prims = new Map(floor.primitives.map((p) => [p.id, p]));
+  return floor.spaces.map((s) => s.shapeIds.flatMap((id) => {
+    const p = prims.get(id);
+    return p?.kind === "path" ? rings(p.commands) : [];
+  }).filter((r) => {
+    const [w, h] = [0, 1].map((i) => (Math.max(...r.map((p) => p[i])) - Math.min(...r.map((p) => p[i]))) * mpp), big = Math.max(w, h);
+    return r.length > 3 && big > PILLAR_MAX && size(r) < 0.99 * size(s.polygon) &&
+      (s.kind !== "corridor" || big < VOID_MIN || floor.spaces.some((o) => o !== s && size(o.polygon) < 1.1 * size(r) && inside(o.centroid, r)));
+  }));
+}
+
+/** Walls of a floor's spaces, page pt, each with the index of its space. An elevator shaft is closed even where its door is drawn open. */
+export function planWalls(floor: Floor, mpp: number): { space: number; run: Point[] }[] {
+  const cut = holes(floor, mpp);
+  const all = floor.spaces.flatMap((s, space) => s.polygon.length > 2 ? [s.polygon, ...cut[space]].map((ring) => ({ space, ring })) : []);
+  return wallRuns(all.map((a) => a.ring), mpp).flatMap((runs, i) => {
+    const { space, ring } = all[i];
+    return (floor.spaces[space].kind === "elevator" ? [[...ring, ring[0]]] : runs).map((run) => ({ space, run }));
+  });
 }
 
 /** Shared across buildings: placed footprints (world m) and context blocks already drawn. */
@@ -191,13 +217,8 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
       if (p.stroke) plan.stroke(rs, 0.09, p.stroke);
       if (r === "floor_outline") for (const ring of rs) shell.walls(ring, 0, SHELL_H);
     }
-    // corridors too: the plan's wall is as thick as the gap to the next space, a face on each side; an elevator shaft is closed even where its door is drawn open
-    const spaces = floor.spaces.filter((s) => s.polygon.length > 2);
-    const runs = wallRuns(spaces.map((s) => s.polygon), x.mpp);
-    spaces.forEach((s, i) => {
-      if (s.kind === "elevator") plan.walls([...s.polygon, s.polygon[0]], 0, WALL_H);
-      else for (const r of runs[i]) plan.walls(r, 0, WALL_H);
-    });
+    // corridors too: the plan's wall is as thick as the gap to the next space, a face on each side
+    for (const { run } of planWalls(floor, x.mpp)) plan.walls(run, 0, WALL_H);
   }
   return { blocks, floors };
 }

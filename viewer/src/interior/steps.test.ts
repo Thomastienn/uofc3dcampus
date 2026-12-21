@@ -63,3 +63,11 @@ test("an end line pairs with the one on its own rail, not a nearer one across a 
     seg(2, 1.5, 9, 1.5), seg(14.5, 1.5, 21.5, 1.5)));
   assert.deepEqual(props.filter((p) => p.kind === "ramp").map((p) => p.x).sort((a, b) => a - b), [5.5, 18]);
 });
+
+test("a line across a room from wall to wall, in one piece or bent, is the edge of a floor level; so are lines a seat row apart", () => {
+  const kinds = (...s: Seg[]) => levelProps(inCorridor(...s).map((l) => ({ ...l, room: true }))).map((p) => [p.kind, p.w, p.d]);
+  assert.deepEqual(kinds(seg(5, 0.1, 5, 3.9)), [["steps", 3.8, 0]]);
+  assert.deepEqual(kinds(seg(5, 0, 5.5, 2), seg(5.5, 2, 5, 4)).map(([k]) => k), ["steps", "steps"]);
+  assert.deepEqual(kinds(seg(5, 1, 5, 3), seg(6, 1, 6, 3), seg(7, 1, 7, 3)).map(([k]) => k), ["steps", "steps", "steps"]);
+  assert.deepEqual(kinds(seg(5, 1, 5, 3), seg(8, 1, 8, 3)).map(([k]) => k), ["rail", "rail"]);
+});

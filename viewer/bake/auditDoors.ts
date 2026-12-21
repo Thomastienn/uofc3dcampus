@@ -5,7 +5,7 @@
 import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import type { BuildingFile, NavGraph, NavNode, Point } from "../../schema/floorplan";
-import { wallRuns, type LayoutEntry } from "../src/campus/building.ts";
+import { planWalls, type LayoutEntry } from "../src/campus/building.ts";
 import type { BuiltFloor } from "../src/campus/scene";
 import { doorways } from "../src/explore/indoor/doorways.ts";
 import { partitions, runs } from "../src/explore/indoor/partitions.ts";
@@ -24,25 +24,26 @@ for (const [b, entry] of Object.entries(layout)) {
   if (ONLY.length && !ONLY.includes(b) || !entry.floors || !Object.keys(entry.floors).length) continue;
   const d: BuildingFile = read(`data/${b}.json`), graph: NavGraph = read(`data/graph/${b}.json`);
   for (const floor of d.floors) {
-    const x = entry.floors[floor.id], spaces = floor.spaces.filter((s) => s.polygon.length > 2);
+    const x = entry.floors[floor.id], spaces = floor.spaces;
     if (!x || !spaces.length) continue;
+    const prims = new Map(floor.primitives.map((p) => [p.id, p]));
     const raster = !spaces.some((s) => s.shapeIds.length); // a scanned page: its walls are traced lines, its spaces rough
     const polys = spaces.map((s) => s.polygon.map((p) => toWorld(x, ...p) as Point));
+    const shapes = polys.map((r, k) => { // with the holes: `polygon` is the largest ring only
+      const all = spaces[k].shapeIds.flatMap((id) => { const p = prims.get(id); return p?.kind === "path" ? rings(p.commands).map((c) => c.map((q) => toWorld(x, ...q) as Point)) : []; });
+      return all.length > 1 ? all : [r];
+    });
     const boxes = polys.map((p) => [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))]);
     // walls as bake.ts writes them, with the space each belongs to
     const seg: number[] = [], owner: number[] = [];
     if (raster) for (const w of floor.walls ?? []) w.slice(1).forEach((q, i) => seg.push(...toWorld(x, ...w[i]), ...toWorld(x, ...q)));
-    else wallRuns(spaces.map((s) => s.polygon), x.mpp).forEach((own, k) => {
-      const ring = polys[k];
-      const lines = spaces[k].kind === "elevator" ? ring.map((p, i) => [p, ring[(i + 1) % ring.length]])
-        : own.map((r) => r.map((p) => toWorld(x, ...p) as Point));
-      for (const [p, q] of lines) seg.push(...p, ...q), owner.push(k);
-    });
+    else for (const { space, run } of planWalls(floor, x.mpp))
+      run.slice(1).forEach((q, i) => { seg.push(...toWorld(x, ...run[i]), ...toWorld(x, ...q)); owner.push(space); });
     const outline = new Set(floor.features.filter((f) => f.kind === "floor_outline").flatMap((f) => f.shapeIds));
     const shell = floor.primitives.flatMap((p) => p.kind === "path" && outline.has(p.id) ? rings(p.commands) : [])
       .flatMap((r) => r.flatMap((p, i) => [...toWorld(x, ...p), ...toWorld(x, ...r[(i + 1) % r.length])]));
     const f = { id: floor.id, walls: new Float32Array([...seg, ...shell]), shell: seg.length } as unknown as BuiltFloor;
-    const at = (p: Point) => polys.flatMap((r, k) => p[0] >= boxes[k][0] && p[0] <= boxes[k][2] && p[1] >= boxes[k][1] && p[1] <= boxes[k][3] && inside(p, r) ? [k] : []);
+    const at = (p: Point) => polys.flatMap((_, k) => p[0] >= boxes[k][0] && p[0] <= boxes[k][2] && p[1] >= boxes[k][1] && p[1] <= boxes[k][3] && shapes[k].reduce((odd, ring) => odd !== inside(p, ring), false) ? [k] : []);
 
     const label = new Map(spaces.map((s) => [s.id, s.label]));
     const nodes = graph.nodes.filter((n) => n.floorId === floor.id), byId = new Map(nodes.map((n) => [n.id, n]));
@@ -62,9 +63,9 @@ for (const [b, entry] of Object.entries(layout)) {
       const say = (what: string, m?: number) => found.push({ b, f: floor.id, id: n.id, at: n.point, what: raster ? `scan: ${what}` : what, ...(m != null && { m: Math.round(m * 100) / 100 }) });
       // the plan's own opening at the door: how far both sides of its line stay floor
       let edge = Infinity, rot = 0, px = n.point[0], pz = n.point[1];
-      polys.forEach((r, k) => {
+      shapes.forEach((rs, k) => {
         if (n.point[0] < boxes[k][0] - 0.1 || n.point[0] > boxes[k][2] + 0.1 || n.point[1] < boxes[k][1] - 0.1 || n.point[1] > boxes[k][3] + 0.1) return;
-        r.forEach(([ax, az], i) => {
+        for (const r of rs) r.forEach(([ax, az], i) => {
           const [bx, bz] = r[(i + 1) % r.length], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
           if (l2 < 0.01) return;
           const t = Math.max(0, Math.min(1, ((n.point[0] - ax) * dx + (n.point[1] - az) * dz) / l2)), m = Math.hypot(ax + t * dx - n.point[0], az + t * dz - n.point[1]);
