@@ -12,8 +12,9 @@ export const mats = {
   // single pass: three draws transparent DoubleSide twice (back faces, then front); at opacity 0.16 the order does not show
   shell: new THREE.MeshLambertMaterial({ color: 0x7fa6c4, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true }),
   block: surface(new THREE.MeshLambertMaterial({ color: 0xc9c9c9 })),
-  /** fills on the ground (map, building pads): lit on high (look.ts); flat shading as fills have no normals */
-  ground: litGround({ vertexColors: true, side: THREE.DoubleSide, flatShading: true }),
+  /** fills on the ground (map, building pads): lit on high (look.ts); flat shading as fills have no normals. Less: they are drawn
+   *  last baked first (mesh()), and of fills at one height that one shows */
+  ground: litGround({ vertexColors: true, side: THREE.DoubleSide, flatShading: true, depthFunc: THREE.LessDepth }),
   /** coloured shapes standing on the ground (hedges, walls, fences): no aerial, grass or paving is laid on them */
   upright: surface(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true })),
 };
@@ -32,6 +33,7 @@ export function mesh(buf: ArrayBuffer, body: number, p: Part, onGround = false):
   const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
   g.setAttribute("position", new THREE.BufferAttribute(wall ? wallQuads(pos) : pos, 3, true)); // int16, mesh transform restores metres
   if (col) g.setAttribute("color", new THREE.BufferAttribute(col, 3, true));
+  if (onGround) index?.reverse(); // the map is baked bottom up (grass, roads, paths, paint): the top first, so what it covers is not shaded
   if (index) g.setIndex(new THREE.BufferAttribute(index, 1));
   if (wall) g.computeVertexNormals();
   g.computeBoundingSphere(); // frustum culling needs it, and positions are gone after upload
