@@ -49,13 +49,26 @@ test("landing faces the long walk and keeps valid room centres and free map taps
   assert.ok(land({ x: 0, z: 6.5 }).z < 6);
 });
 
-test("an offset room number belongs to its room even when a corridor node is closer", () => {
+test("a room opens a step inside its own door, looking in, even when its number sits by the corridor", () => {
   const { land } = floor();
-  const at = land({ x: 4, z: -0.05 }, "103");
-  assert.equal(at.x, 0);
-  assert.equal(at.z, 3);
-  assert.equal(land(undefined, "103").z, 3);
+  for (const at of [land({ x: 4, z: -0.05 }, "103"), land(undefined, "103")]) {
+    assert.equal(at.x, 0);
+    assert.ok(at.z > 0.5 && at.z < 2);
+    assert.ok(Math.cos(at.bearing) < 0, "south, away from the door");
+  }
 });
+
+test("a floor opens in the corridor by its stairs, not in the longer one of an office suite", () => {
+  const { f, graph } = floor();
+  const node = (id: string, kind: NavNode["kind"], x: number, z: number) => graph.nodes.push({ id, floorId: f.id, kind, point: [x, z] });
+  node("stair", "stair", 7, -2);
+  for (const x of [-7, -2, 3, 7]) node(`suite${x}`, "corridor", x, 4.5);
+  graph.edges.push(...[["end", "stair"], ["suite-7", "suite-2"], ["suite-2", "suite3"], ["suite3", "suite7"]].map(([from, to]) =>
+    ({ from, to, kind: "walk" as const, accessible: true, meters: 5 })));
+  assert.equal(navigation(f, graph).land().z, -2);
+});
+
+test("a picked bearing is kept", () => assert.equal(floor().land({ x: 0, z: 3 }, undefined, 1.2).bearing, 1.2));
 
 test("wall collisions slide and shorten the line of sight, except through a door", () => {
   const { world } = floor();

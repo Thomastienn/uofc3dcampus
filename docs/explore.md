@@ -28,7 +28,9 @@ Explore starts with the map's time of day and season, which follow Calgary's clo
 
 ## Building floors
 
-Use **Floor** to change levels. Open the small map to see the whole floor with north at the top. Tap a room or corridor to jump there. Switch to **Campus** to pick a different building or path. **Outside** takes you out of the nearest door, and **Enter** takes you in through the nearest one.
+The card at top left says where you are as you walk: the building, the room, corridor, stairs or washroom you stand in, and the two rooms whose doors come next in a corridor. A room also shows its use and seats where a source gives them. **Nearest** lists the closest stairs, elevator, washroom and exit with the metres to walk, measured on the navigation graph. It avoids card doors and ways through rooms when there is another. An exit on another floor names the stairs or elevator to take. Pick one to stand in front of it.
+
+Use **Floor** to change levels. You keep your spot and the way you look, so a stair or elevator leads to itself. Open the small map to see the whole floor with north at the top, in the plan's colours: cream corridors, white rooms, orange stairs, red elevators, blue washrooms, grey walls and your own space outlined. Tap a room or corridor to jump there. Switch to **Campus** to pick a different building or path. **Outside** takes you out of the nearest door, and **Enter** takes you in through the nearest one.
 
 ![MacEwan Student Centre corridor with room signs](explore/hallway.jpg)
 

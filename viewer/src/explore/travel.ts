@@ -6,8 +6,9 @@ import type { CollisionWorld } from "./collision";
 import { blocks, leadsBack, nearest, outdoorSide, pushes, toward, type Door, type Sight, type Threshold } from "./doors";
 import type { Point, Start } from "./motion";
 import type { join, Opened } from "./indoor/floor";
+import type { Near } from "./indoor/where";
 import { disposeFinishes } from "./indoor/surfaces/finishes";
-import { buildingAt, destination, halls, inside, locationOf, type Destination, type Hall } from "./places";
+import { buildingAt, destination, halls, inside, type Destination, type Hall } from "./places";
 import { spawn } from "./spawn";
 import { lighting } from "./indoor/lighting";
 import { tallSpaces } from "./indoor/tallData";
@@ -54,6 +55,8 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     const { floor: id, point, label, bearing } = halls[code], b = campus.get(code), f = b?.floors.find((o) => o.id === id);
     if (b && f) return { building: b, floor: f, point, label, bearing };
   }
+
+  const turned = (to: Destination | undefined, bearing: number) => to && { ...to, bearing };
 
   /** Let go of the floor loaded ahead. */
   function release() {
@@ -116,7 +119,6 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
   /** Stand where `to` says, or at its door, or just beside that when `from` is free on this side too. */
   function stand(o: Opened, { point, label, bearing, door }: Inside, from?: Point) {
     const t = door && o.thresholds.find((t) => t.door === door);
-    o.location = locationOf(o.b, o.f, label);
     if (!t) o.start = o.nav.land(point, label, bearing);
     else o.start = from && o.nav.clear(from.x, from.z) && o.nav.world.boom(t.x, t.z, from.x - t.x, from.z - t.z) === 1 ? { ...t, ...from } : t;
     if (t && from) used = t;
@@ -233,7 +235,9 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
         if (out) void leaveAt(out, { x, z });
       }
     },
-    level: (id: string, p: Point) => floor && go(inside(floor.b, id, p)),
+    /** The same spot on another floor, so a stair or elevator comes out of itself, still looking the same way. */
+    level: (id: string, p: Point, bearing: number) => floor && go(turned(inside(floor.b, id, p), bearing)),
+    near: ({ floor: id, stand }: Near) => floor && go(turned(inside(floor.b, id, stand), stand.bearing)),
     teleport: (h: Hit) => go(hit(h)),
     search(q: string) {
       const list: Hit[] = q.trim() ? actions.search(q) :
