@@ -4,43 +4,44 @@
     51.0796186,
     -114.1269431
   ],
-  "height_m": 10.15,
-  "triangles": 2277,
-  "bytes": 52140,
-  "bytes_with_texture": 141320,
+  "height_m": 10.12,
+  "triangles": 4085,
+  "bytes": 85248,
+  "bytes_with_texture": 185074,
   "draw_calls": 8,
   "materials": [
     "cf_aggregate",
+    "cf_concrete_grey",
     "cf_glass_dark",
     "cf_glass_skylight",
     "cf_metal_dark",
     "cf_mullion_black",
-    "cf_mullion_bronze",
-    "cf_roof_gravel",
-    "cf_rooftop_mech"
+    "cf_ribbed_dark",
+    "cf_roof_gravel"
   ],
   "lods": {
     "md": {
       "file": "ST_md.glb",
-      "triangles": 1451,
-      "bytes": 38156,
-      "bytes_with_texture": 124696,
-      "draw_calls": 7,
+      "triangles": 2901,
+      "bytes": 65384,
+      "bytes_with_texture": 165210,
+      "draw_calls": 8,
       "materials": [
         "cf_aggregate",
+        "cf_concrete_grey",
         "cf_glass_dark",
         "cf_glass_skylight",
         "cf_metal_dark",
         "cf_mullion_black",
-        "cf_mullion_bronze",
+        "cf_ribbed_dark",
         "cf_roof_gravel"
       ]
     },
     "lo": {
       "file": "ST_lo.glb",
-      "triangles": 945,
-      "bytes": 24000,
-      "bytes_with_texture": 107310,
+      "triangles": 1953,
+      "bytes": 41404,
+      "bytes_with_texture": 124714,
       "draw_calls": 3,
       "materials": [
         "cf_aggregate",
@@ -54,5 +55,5 @@
   "osm": "way/4976776",
   "name": "Science Theatres",
   "storeys": 2,
-  "notes": "Science Theatres (1970, McMillan Long & Associates). Heights from NRCan HRDEM LiDAR; facades from Jul 2026 Street View photo spheres (N side only) and a 2020 UCalgary drone photo (E side, roofs); E, S doors and N slot from Jun-Jul 2026 eye-level views. Other W, S, E walls blank concrete [inferred]. z 0 = floor 01 at the MS walkway; grade is 3-5 m lower W, S, E."
+  "notes": "Science Theatres (1970, McMillan Long & Associates). Heights from NRCan HRDEM LiDAR; roofs from the City of Calgary aerials of 2025 and Sep 2026; N, NE, E, SE and S faces from Jun-Jul 2026 Street View. W and SW faces blank, fins N of (28.5, 10.7) on the E face [inferred]. z 0 = floor 01 at the MS walkway; grade is 3-5 m lower on the other sides."
 }
