@@ -1,0 +1,100 @@
+{
+ "note": "Joins made by hand for scripts/build_safety.py: the lists print a building's name, not its code.",
+ "headings": {
+  "Administration": "AD",
+  "Administration Building": "AD",
+  "Arts": "AB",
+  "Arts Parkade": "AB",
+  "Biological Sciences": "BI",
+  "Cal Wenzel Precision Health": "CWPH",
+  "Calgary Centre for Innovative Technology (CCIT)": "CCIT",
+  "CCIT Building": "CCIT",
+  "Central Heating and Cooling Plant": "HP",
+  "Child Development Centre": "CDC",
+  "Child Care Centre East": "CC",
+  "Child Care Centre West": "CDC",
+  "Clinical Skills Building": "CSB",
+  "Craigie Hall": "CHC",
+  "Craigie Hall (D Block)": "CHD",
+  "Dining Centre": "DC",
+  "Downtown East": "DTC",
+  "Downtown West": "DTC",
+  "Earth Sciences": "ES",
+  "Education Block": "EDC",
+  "Education Tower": "EDT",
+  "Energy Environment Experiential Learning": "EEEL",
+  "Energy Environment and Experiential Learning": "EEEL",
+  "Engineering Complex- A Block": "ENA",
+  "Engineering Complex- E Block": "ENE",
+  "Engineering Complex- G Block": "ENG",
+  "Engineering A": "ENA",
+  "Engineering C": "ENC",
+  "Engineering E": "ENE",
+  "Engineering G": "ENG",
+  "ERRB": "ERR",
+  "Grounds Building": "GR",
+  "HRIC": "HRIC",
+  "Health Research Innovation Centre": "HRIC",
+  "Health Sciences": "HSC",
+  "Heritage Medical Research Building": "HMRB",
+  "High Density Library": "HDL",
+  "Hunter Student Commons (HNSC)": "HNSC",
+  "Information Communication Technology": "ICT",
+  "Information and Communications Technology Building": "ICT",
+  "Kinesiology A": "KNA",
+  "Kinesiology B": "KNB",
+  "Life Sciences": "LSIH",
+  "MacEwan Hall": "MH",
+  "MacEwan Student Centre": "MSC",
+  "Math Sciences": "MS",
+  "Mathison Hall": "MTH",
+  "McKimmie Tower": "MT",
+  "Mechanical Engineering": "MEB",
+  "Murray Fraser Hall": "MFH",
+  "Olympic Volunteer Centre": "OVC",
+  "Olympic Oval": "OO",
+  "Physical Plant": "PP",
+  "Professional Faculties": "PF",
+  "Reeve Theatre": "RT",
+  "Rozsa Centre": "RC",
+  "Science A": "SA",
+  "Science B": "SB",
+  "Science Theatres": "ST",
+  "Scurfield Hall": "SH",
+  "Social Sciences": "SS",
+  "Taylor Institute": "TI",
+  "Taylor Family Digital Library": "TFDL",
+  "VSRS": "VSRS"
+ },
+ "why": {
+  "Arts Parkade": "The parkade is part of the building our plans call Arts Building and Parkade.",
+  "Child Care Centre West": "Its line says the hallway is in CDC.",
+  "Craigie Hall": "Its first line names the foyer of blocks C and D; the other line has a join of its own below.",
+  "Life Sciences": "The only building with that name in the plans is the Life Sciences Innovation Hub.",
+  "McKimmie Tower": "The page's spelling of MacKimmie Tower."
+ },
+ "lines": {
+  "Main floor, University Theatre, wall by ticket windows": {
+   "building": "CHG",
+   "why": "The assembly list puts the University Theatre lobby in Craigie Hall G."
+  }
+ },
+ "assembly": {
+  "Materials Handling": {
+   "building": "MF",
+   "why": "The assembly list uses the code MH twice. MacEwan Hall is MH; Materials Handling is the Material Handling Facility, MF on our plans."
+  }
+ },
+ "residences": {
+  "Aurora Hall": "w392876765",
+  "Cascade Hall": "w25619413",
+  "Crowsnest Hall": "w265524575",
+  "International House": "w273190755",
+  "Yamnuska Hall": "w165680964"
+ },
+ "unplaced": {
+  "Kananaskis Station": "Off campus, no plan.",
+  "Spyhill Weather Research Station": "Spy Hill, no plan.",
+  "Playing Fields": "The list does not say which field."
+ }
+}

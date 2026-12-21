@@ -1,0 +1,743 @@
+{
+ "source": "https://www.ucalgary.ca/risk/campus-security/your-safety/know-your-campus/help-phones",
+ "read": "2026-12-21",
+ "note": "Lines that name a room we do not list are left out and counted in leftOut.",
+ "rows": [
+  {
+   "heading": "Arts",
+   "text": "Outside studio 696"
+  },
+  {
+   "heading": "Arts",
+   "text": "By room 770Z"
+  },
+  {
+   "heading": "Arts Parkade",
+   "text": "Booth (most left on exit)"
+  },
+  {
+   "heading": "Administration",
+   "text": "Main floor east entrance"
+  },
+  {
+   "heading": "Administration",
+   "text": "Main floor S.W. entrance"
+  },
+  {
+   "heading": "Administration",
+   "text": "Main floor foyer east Side"
+  },
+  {
+   "heading": "Administration",
+   "text": "South entrance/exit into Professional Faculties"
+  },
+  {
+   "heading": "Administration",
+   "text": "Loading dock"
+  },
+  {
+   "heading": "Biological Sciences",
+   "text": "Washroom 177W"
+  },
+  {
+   "heading": "Biological Sciences",
+   "text": "Washroom across from Room 180 (2 phones)"
+  },
+  {
+   "heading": "Biological Sciences",
+   "text": "Loading dock"
+  },
+  {
+   "heading": "Biological Sciences",
+   "text": "S.W. entrance doors"
+  },
+  {
+   "heading": "Biological Sciences",
+   "text": "N.E. entrance doors"
+  },
+  {
+   "heading": "Biological Sciences",
+   "text": "+15 walkway"
+  },
+  {
+   "heading": "Biological Sciences",
+   "text": "Four locations on the 5th floor"
+  },
+  {
+   "heading": "Cal Wenzel Precision Health",
+   "text": "P1, P2, P3 by elevator lobby"
+  },
+  {
+   "heading": "Cal Wenzel Precision Health",
+   "text": "East side main entrance"
+  },
+  {
+   "heading": "CCIT Building",
+   "text": "Outside main entrance"
+  },
+  {
+   "heading": "CCIT Building",
+   "text": "Outside north entrance"
+  },
+  {
+   "heading": "CCIT Building",
+   "text": "Corridor of floors 0, 1, 2, 3"
+  },
+  {
+   "heading": "Child Development Centre",
+   "text": "Parkade"
+  },
+  {
+   "heading": "Clinical Skills Building",
+   "text": "100z"
+  },
+  {
+   "heading": "Clinical Skills Building",
+   "text": "160z south side"
+  },
+  {
+   "heading": "Clinical Skills Building",
+   "text": "160z north side"
+  },
+  {
+   "heading": "Craigie Hall (D Block)",
+   "text": "Washroom 606W"
+  },
+  {
+   "heading": "Craigie Hall (D Block)",
+   "text": "Washroom 602W"
+  },
+  {
+   "heading": "Engineering A",
+   "text": "219 (Hallway link to ICT- 2nd floor)"
+  },
+  {
+   "heading": "Engineering C",
+   "text": "Exterior",
+   "cut": true
+  },
+  {
+   "heading": "Engineering C",
+   "text": "East exit"
+  },
+  {
+   "heading": "Engineering E",
+   "text": "Exterior facing G block"
+  },
+  {
+   "heading": "Engineering E",
+   "text": "Basement by 33z"
+  },
+  {
+   "heading": "Engineering G",
+   "text": "Main Entrance"
+  },
+  {
+   "heading": "Education Block",
+   "text": "Inside west doors"
+  },
+  {
+   "heading": "Education Block",
+   "text": "350z across room 388 (NE corner)"
+  },
+  {
+   "heading": "Education Block",
+   "text": "Third floor hall area"
+  },
+  {
+   "heading": "Education Block",
+   "text": "Washroom 381 (Stalls 1 and 2)"
+  },
+  {
+   "heading": "Education Tower",
+   "text": "East side under +15"
+  },
+  {
+   "heading": "Energy Environment and Experiential Learning",
+   "text": "1,2,3,4,5 floor east"
+  },
+  {
+   "heading": "Energy Environment and Experiential Learning",
+   "text": "1,2,3,4,5 floor west"
+  },
+  {
+   "heading": "Energy Environment and Experiential Learning",
+   "text": "Exterior entrances N/E/S/W"
+  },
+  {
+   "heading": "Energy Environment and Experiential Learning",
+   "text": "Basement by west elevator"
+  },
+  {
+   "heading": "Energy Environment and Experiential Learning",
+   "text": "Basement beside 047C"
+  },
+  {
+   "heading": "Energy Environment and Experiential Learning",
+   "text": "Washroom 047B"
+  },
+  {
+   "heading": "Energy Environment and Experiential Learning",
+   "text": "Washroom 047A"
+  },
+  {
+   "heading": "Energy Environment and Experiential Learning",
+   "text": "Washroom 063"
+  },
+  {
+   "heading": "Energy Environment and Experiential Learning",
+   "text": "Washroom 065"
+  },
+  {
+   "heading": "Energy Environment and Experiential Learning",
+   "text": "Washroom 118W"
+  },
+  {
+   "heading": "Energy Environment and Experiential Learning",
+   "text": "Washroom 120W"
+  },
+  {
+   "heading": "Energy Environment and Experiential Learning",
+   "text": "Washroom 154W"
+  },
+  {
+   "heading": "Energy Environment and Experiential Learning",
+   "text": "Ground loading dock 135z"
+  },
+  {
+   "heading": "High Density Library",
+   "text": "Main east front door"
+  },
+  {
+   "heading": "High Density Library",
+   "text": "North entrance"
+  },
+  {
+   "heading": "High Density Library",
+   "text": "Front parking lot"
+  },
+  {
+   "heading": "International House",
+   "text": "By giftshop"
+  },
+  {
+   "heading": "International House",
+   "text": "By main entrance"
+  },
+  {
+   "heading": "International House",
+   "text": "Storage area 129"
+  },
+  {
+   "heading": "International House",
+   "text": "SW emergency exit"
+  },
+  {
+   "heading": "International House",
+   "text": "Washroom 119W"
+  },
+  {
+   "heading": "International House",
+   "text": "Washroom 130W"
+  },
+  {
+   "heading": "International House",
+   "text": "Washroom 131W"
+  },
+  {
+   "heading": "International House",
+   "text": "Washroom 753W"
+  },
+  {
+   "heading": "International House",
+   "text": "Washroom 755W"
+  },
+  {
+   "heading": "Health Research Innovation Centre",
+   "text": "NE Corner, south & west side, loading dock"
+  },
+  {
+   "heading": "Health Research Innovation Centre",
+   "text": "Washroom BA05"
+  },
+  {
+   "heading": "Health Research Innovation Centre",
+   "text": "Washroom BA07W"
+  },
+  {
+   "heading": "Health Research Innovation Centre",
+   "text": "Washroom BA01W"
+  },
+  {
+   "heading": "Health Sciences",
+   "text": "Near B821 Fitness Centre"
+  },
+  {
+   "heading": "Health Sciences",
+   "text": "Near room G640"
+  },
+  {
+   "heading": "Health Sciences",
+   "text": "Near room G744"
+  },
+  {
+   "heading": "Health Sciences",
+   "text": "East entrance"
+  },
+  {
+   "heading": "Health Sciences",
+   "text": "1503ZB"
+  },
+  {
+   "heading": "Health Sciences",
+   "text": "Loading dock"
+  },
+  {
+   "heading": "Information and Communications Technology Building",
+   "text": "Outside north entrance"
+  },
+  {
+   "heading": "Information and Communications Technology Building",
+   "text": "Outside west entrance"
+  },
+  {
+   "heading": "Information and Communications Technology Building",
+   "text": "Washroom 110W"
+  },
+  {
+   "heading": "Information and Communications Technology Building",
+   "text": "By main floor pay phone 103z"
+  },
+  {
+   "heading": "Information and Communications Technology Building",
+   "text": "Elevator lobby- floors 2, 3, 5, 7"
+  },
+  {
+   "heading": "Information and Communications Technology Building",
+   "text": "South corridor- floors 4, 6"
+  },
+  {
+   "heading": "Kinesiology A",
+   "text": "On wall by equipment room A104"
+  },
+  {
+   "heading": "Kinesiology A",
+   "text": "Racquetball centre"
+  },
+  {
+   "heading": "Kinesiology A",
+   "text": "Aquatics Centre"
+  },
+  {
+   "heading": "Kinesiology B",
+   "text": "Opposite room B70"
+  },
+  {
+   "heading": "Kinesiology B",
+   "text": "Outside office B190"
+  },
+  {
+   "heading": "Kinesiology B",
+   "text": "3rd floor rooms 3323, 3318"
+  },
+  {
+   "heading": "Kinesiology B",
+   "text": "4th floor room 404"
+  },
+  {
+   "heading": "Lots 10, 11, 32",
+   "text": "Lot 10 - attached to kiosk"
+  },
+  {
+   "heading": "Lots 10, 11, 32",
+   "text": "Lot 11 - middle of lot and beside CR"
+  },
+  {
+   "heading": "Lots 10, 11, 32",
+   "text": "Lot 32 - middle of lot and near main entrance"
+  },
+  {
+   "heading": "Math Sciences",
+   "text": "4 on main floor"
+  },
+  {
+   "heading": "Math Sciences",
+   "text": "Outside room 19Z"
+  },
+  {
+   "heading": "Math Sciences",
+   "text": "Outside room 773"
+  },
+  {
+   "heading": "MacEwan Hall",
+   "text": "Washroom 100"
+  },
+  {
+   "heading": "MacEwan Hall",
+   "text": "Washroom 103"
+  },
+  {
+   "heading": "MacEwan Hall",
+   "text": "NE Entrance"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "MacEwan Hall Pre-function Area"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Conference and Guests Corridor"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Career Services"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Info booth 2nd floor"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Loading dock on stage area"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Student Accessibility Services 456"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Parkade on pillar next to entrance"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 101W"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 111W"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 206W"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 211"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 214"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 220"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 221"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 251"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 255"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 272"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 273"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 293"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 456"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 487"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "Washroom 489"
+  },
+  {
+   "heading": "Murray Fraser Hall",
+   "text": "2nd floor Law Library entrance"
+  },
+  {
+   "heading": "Murray Fraser Hall",
+   "text": "Loading dock"
+  },
+  {
+   "heading": "Murray Fraser Hall",
+   "text": "3rd floor main hallway"
+  },
+  {
+   "heading": "Mechanical Engineering",
+   "text": "By main doors (north side)"
+  },
+  {
+   "heading": "Olympic Oval",
+   "text": "Basement east loading dock"
+  },
+  {
+   "heading": "Olympic Oval",
+   "text": "Track east side on wall"
+  },
+  {
+   "heading": "Olympic Oval",
+   "text": "West side on outside wall"
+  },
+  {
+   "heading": "Olympic Volunteer Centre",
+   "text": "Main front doors"
+  },
+  {
+   "heading": "Playing Fields",
+   "text": "Shack by the playing fields"
+  },
+  {
+   "heading": "Professional Faculties",
+   "text": "Hallway by room 124"
+  },
+  {
+   "heading": "Professional Faculties",
+   "text": "East loading dock"
+  },
+  {
+   "heading": "Professional Faculties",
+   "text": "East main doors into EVDS"
+  },
+  {
+   "heading": "Professional Faculties",
+   "text": "Inside room 1130"
+  },
+  {
+   "heading": "Professional Faculties",
+   "text": "Social work west entrance"
+  },
+  {
+   "heading": "Professional Faculties",
+   "text": "Administration entrance"
+  },
+  {
+   "heading": "Physical Plant",
+   "text": "Outside main doors"
+  },
+  {
+   "heading": "Physical Plant",
+   "text": "Motor Pool Compound"
+  },
+  {
+   "heading": "Reeve Theatre",
+   "text": "Link between Reeve Theatre and Rozsa Centre"
+  },
+  {
+   "heading": "Reeve Theatre",
+   "text": "Reeve Theatre link entrance"
+  },
+  {
+   "heading": "Rozsa Centre",
+   "text": "Loading dock"
+  },
+  {
+   "heading": "Rozsa Centre",
+   "text": "Main entrance"
+  },
+  {
+   "heading": "Rozsa Centre",
+   "text": "Outside room 108A"
+  },
+  {
+   "heading": "Rozsa Centre",
+   "text": "Outside room 115"
+  },
+  {
+   "heading": "Science A",
+   "text": "Opposite room 027"
+  },
+  {
+   "heading": "Science A",
+   "text": "Opposite room 205"
+  },
+  {
+   "heading": "Science B",
+   "text": "Inside link to MSC"
+  },
+  {
+   "heading": "Science B",
+   "text": "Outside room 207"
+  },
+  {
+   "heading": "Science B",
+   "text": "Outside room 407"
+  },
+  {
+   "heading": "Science B",
+   "text": "By room 103"
+  },
+  {
+   "heading": "Science B",
+   "text": "Washroom by room 103"
+  },
+  {
+   "heading": "Scurfield Hall",
+   "text": "West entrance, under +15"
+  },
+  {
+   "heading": "Social Sciences",
+   "text": "Outside of room 203"
+  },
+  {
+   "heading": "Social Sciences",
+   "text": "1st floor Administration"
+  },
+  {
+   "heading": "Social Sciences",
+   "text": "Main floor West entrance"
+  },
+  {
+   "heading": "Social Sciences",
+   "text": "Outside of room 556"
+  },
+  {
+   "heading": "Social Sciences",
+   "text": "Basement across from room 020"
+  },
+  {
+   "heading": "Social Sciences",
+   "text": "Opposite Science Theatres 068"
+  },
+  {
+   "heading": "Social Sciences",
+   "text": "Main floor foyer Science Theatres entrance"
+  },
+  {
+   "heading": "Taylor Family Digital Library",
+   "text": "East and west entrance"
+  },
+  {
+   "heading": "Taylor Institute",
+   "text": "East side main entrance"
+  },
+  {
+   "heading": "Taylor Institute",
+   "text": "West side main entrance"
+  },
+  {
+   "heading": "Spyhill Weather Research Station",
+   "text": "West side main entrance"
+  },
+  {
+   "heading": "Aurora Hall",
+   "text": "Main Entrance"
+  },
+  {
+   "heading": "Aurora Hall",
+   "text": "Stairwell 1 main floor"
+  },
+  {
+   "heading": "Aurora Hall",
+   "text": "Main Floor by elevator"
+  },
+  {
+   "heading": "Aurora Hall",
+   "text": "Basement by elevator"
+  },
+  {
+   "heading": "Aurora Hall",
+   "text": "Stairwell 2 Main Floor"
+  },
+  {
+   "heading": "Aurora Hall",
+   "text": "Exterior West"
+  },
+  {
+   "heading": "Cascade Hall",
+   "text": "Main entrance"
+  },
+  {
+   "heading": "Cascade Hall",
+   "text": "East entrance"
+  },
+  {
+   "heading": "Cascade Hall",
+   "text": "Inside room 022 (2 locations)"
+  },
+  {
+   "heading": "Cascade Hall",
+   "text": "Inside room 021 (2 locations)"
+  },
+  {
+   "heading": "Cascade Hall",
+   "text": "Washroom 020"
+  },
+  {
+   "heading": "Cascade Hall",
+   "text": "Washroom 022"
+  },
+  {
+   "heading": "Cascade Hall",
+   "text": "Study lounge 023"
+  },
+  {
+   "heading": "Cascade Hall",
+   "text": "Washroom 101"
+  },
+  {
+   "heading": "Cascade Hall",
+   "text": "Washroom 102"
+  },
+  {
+   "heading": "Crowsnest Hall",
+   "text": "Main entrance"
+  },
+  {
+   "heading": "Crowsnest Hall",
+   "text": "Ground NW stairwell"
+  },
+  {
+   "heading": "Crowsnest Hall",
+   "text": "Ground NE stairwell"
+  },
+  {
+   "heading": "Crowsnest Hall",
+   "text": "Ground SE stairwell"
+  },
+  {
+   "heading": "Crowsnest Hall",
+   "text": "Ground SW stairwell"
+  },
+  {
+   "heading": "Yamnuska Hall",
+   "text": "Outside north and south entrances"
+  },
+  {
+   "heading": "Yamnuska Hall",
+   "text": "Stairwell 1, NW corner of basement"
+  },
+  {
+   "heading": "Yamnuska Hall",
+   "text": "Stairwell 2, NE corner of basement"
+  },
+  {
+   "heading": "Yamnuska Hall",
+   "text": "Stairwell 3, SW corner of basement"
+  },
+  {
+   "heading": "Yamnuska Hall",
+   "text": "Stairwell 4, SE corner of basement"
+  }
+ ],
+ "leftOut": 4,
+ "siteMapDate": "2020-10-22",
+ "pageTagDate": "2023-02-16"
+}
