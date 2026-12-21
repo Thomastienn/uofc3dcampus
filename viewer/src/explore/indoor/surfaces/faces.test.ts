@@ -39,3 +39,11 @@ test("in a glass building only the corridors are glass to the floor", () =>
 
 test("without cuts the glass stretches out of a wall", () =>
   assert.deepEqual(without(new Float32Array([0, 0, 10, 0, 10, 0, 10, 5]), [[6, 0, 4, 0], [0, 2, 3, 2]]), [0, 0, 4, 0, 6, 0, 10, 0, 10, 0, 10, 5]));
+
+test("both faces of a wall thinner than an outline can be off keep their own space", () => {
+  const rings = [box(0.3, 0.3, 19.7, 3), box(0.3, 3.08, 19.7, 9.7)], inner = rings.flatMap(lines);
+  // the baked outlines are whole decimetres: both now claim the wall
+  const areas = [box(0.3, 0.3, 19.7, 3.1), box(0.3, 3, 19.7, 9.7)].map((ring, i) => ({ ring, kind: i ? "room" : "corridor" }));
+  const all = faces({ id: "MS/F02", y: 4, areas } as unknown as BuiltFloor, Float32Array.from([...inner, ...lines(box(0, 0, 20, 10))]), inner.length, glazing, false);
+  assert.deepEqual(all.filter((a) => a.z > 2.9 && a.z < 3.2 && Math.abs(a.nz) > 0.5).map((a) => [a.z.toFixed(2), a.space!.kind, Math.round(a.nz)]), [["3.00", "corridor", -1], ["3.08", "room", 1]]);
+});

@@ -20,17 +20,6 @@ const extent = (r: Area["ring"]) => Math.abs(r.reduce((s, [x, z], i) => s + x * 
 /** What a space is walked as. GUESS: a large room the plan gives no number (the ground floors of SS and EDC) is the open hall between the numbered ones. */
 export const kindOf = (a: Area) => (a.kind === "room" && !a.label && extent(a.ring) > HALL ? "corridor" : a.kind);
 
-/** How far (x, z) is from an outline. */
-function reach(ring: Area["ring"], x: number, z: number) {
-  let best = Infinity;
-  ring.forEach(([ax, az], i) => {
-    const [bx, bz] = ring[(i + 1) % ring.length], dx = bx - ax, dz = bz - az;
-    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    best = Math.min(best, Math.hypot(ax + t * dx - x, az + t * dz - z));
-  });
-  return best;
-}
-
 /** The faces of the inner walls (those before `shell`). `closed(j)`: shell wall `j` has no outside behind it. `glassy`: corridors at the outer wall are glass from the floor up. */
 export function faces(f: BuiltFloor, walls: Float32Array, shell: number, glazing: Glazing, glassy: boolean, closed: (j: number) => boolean = () => false): Face[] {
   const spaces = (f.areas ?? []).filter((a) => a.kind).map((a) => {
@@ -89,6 +78,18 @@ export function faces(f: BuiltFloor, walls: Float32Array, shell: number, glazing
     return out;
   }
 
+  /** Whether another inner wall runs along wall `i`, less than the probe off its point (x, z) on the side (nx, nz). */
+  function backed(i: number, x: number, z: number, nx: number, nz: number) {
+    for (let j = 0; j < shell; j += 4) {
+      const ax = walls[j] - x, az = walls[j + 1] - z, dx = walls[j + 2] - walls[j], dz = walls[j + 3] - walls[j + 1], run = dx * -nz + dz * nx;
+      const s = -(ax * -nz + az * nx) / run;
+      if (j === i || !(s >= 0 && s <= 1) || Math.abs(dx * nx + dz * nz) > 0.1 * Math.abs(run)) continue;
+      const off = (ax + s * dx) * nx + (az + s * dz) * nz;
+      if (off > 0.01 && off < PROBE + 0.05) return true;
+    }
+    return false;
+  }
+
   const out: Face[] = [];
   for (let i = 0; i < shell; i += 4) {
     const x = walls[i], z = walls[i + 1], length = Math.hypot(walls[i + 2] - x, walls[i + 3] - z);
@@ -96,10 +97,10 @@ export function faces(f: BuiltFloor, walls: Float32Array, shell: number, glazing
     const ux = (walls[i + 2] - x) / length, uz = (walls[i + 3] - z) / length, mx = x + ux * length / 2, mz = z + uz * length / 2;
     const sides = [1, -1].flatMap((k) => {
       const nx = -uz * k, nz = ux * k, space = at(mx + nx * PROBE, mz + nz * PROBE);
-      return space ? [{ nx, nz, space, off: reach(space.ring, mx, mz) }] : [];
+      return space ? [{ nx, nz, space }] : [];
     });
-    // a wall thinner than the probe: the face belongs to the space whose outline it is, or to both where they touch
-    const own = Math.min(...sides.map((s) => s.off)), mine = sides.filter((s) => s.off < own + 0.04);
+    // a wall thinner than the probe has a space on both sides: the wall's other face lies behind this one
+    const front = sides.length < 2 ? sides : sides.filter((s) => !backed(i, mx, mz, s.nx, s.nz)), mine = front.length ? front : sides;
     for (const { nx, nz, space } of mine) {
       const face: Face = { x, z, ux, uz, length, nx, nz, space, shared: mine.length > 1, panes: [] };
       face.panes = panes(face);
