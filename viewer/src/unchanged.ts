@@ -20,6 +20,7 @@ THREE.Object3D.prototype.add = function (this: THREE.Object3D, ...objs: THREE.Ob
 /** BatchedMesh culls and sorts every instance on each render (twice a frame on high: the frame, then AO's depth pass). Do it only
  *  when the view or an instance changed; the draw lists it built last time stay valid until then. */
 export function cullOnChange(b: THREE.BatchedMesh) {
+  cullFlat(b);
   const seen = new THREE.Matrix4(), vp = new THREE.Matrix4();
   let was: boolean | undefined;
   const update = b.onBeforeRender, shadow = b.onBeforeShadow, setMatrixAt = b.setMatrixAt;
@@ -38,5 +39,56 @@ export function cullOnChange(b: THREE.BatchedMesh) {
     seen.copy(vp);
     was = material.transparent;
     update.call(b, renderer, scene, camera, geometry, material, group);
+  };
+}
+
+/** What cullFlat takes over from BatchedMesh (recheck on a three upgrade). */
+interface Internals {
+  _instanceInfo: { visible: boolean; active: boolean; geometryIndex: number }[];
+  _geometryInfo: { start: number; count: number }[];
+  _multiDrawStarts: Int32Array; _multiDrawCounts: Int32Array; _multiDrawCount: number; _multiDrawBytesPerElement: number; _mergedDrawCount: number;
+  _indirectTexture: THREE.DataTexture;
+  _visibilityChanged: boolean;
+  _updateDrawParameters(camera: THREE.Camera & { reversedDepth: boolean }, geometry: THREE.BufferGeometry, material: THREE.Material): void;
+}
+const frustum = new THREE.Frustum(), mat = new THREE.Matrix4(), ball = new THREE.Sphere(), forward = new THREE.Vector3(), planes = new Float64Array(24);
+
+/** BatchedMesh works out every instance's bounds in its frame again on each cull, three matrix and object reads apiece. Keep them in a
+ *  flat array until the instance moves or takes another geometry, and send the draw list to the GPU only when it differs. The lists
+ *  come out the same as three's. */
+function cullFlat(b: THREE.BatchedMesh) {
+  const t = b as unknown as Internals, n = b.maxInstanceCount, { setMatrixAt, setGeometryIdAt } = b;
+  const balls = new Float64Array(4 * n).fill(NaN), depth = new Float64Array(n); // x, y, z, r (NaN: work it out)
+  const order: number[] = [];
+  b.setMatrixAt = (i, m) => ((balls[4 * i + 3] = NaN), setMatrixAt.call(b, i, m));
+  b.setGeometryIdAt = (i, g) => ((balls[4 * i + 3] = NaN), setGeometryIdAt.call(b, i, g));
+  t._updateDrawParameters = (camera, geometry, material) => {
+    const { _instanceInfo: info, _geometryInfo: geos, _multiDrawStarts: starts, _multiDrawCounts: counts, _indirectTexture: texture } = t;
+    const list = texture.image.data as Uint32Array, bytes = geometry.index?.array.BYTES_PER_ELEMENT ?? 1, sort = b.sortObjects;
+    frustum.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(b.matrixWorld), camera.coordinateSystem, camera.reversedDepth);
+    frustum.planes.forEach(({ normal: v, constant }, k) => ((planes[4 * k] = v.x), (planes[4 * k + 1] = v.y), (planes[4 * k + 2] = v.z), (planes[4 * k + 3] = constant)));
+    if (sort) forward.set(0, 0, -1).transformDirection(camera.matrixWorld).transformDirection(mat.copy(b.matrixWorld).invert());
+    order.length = 0;
+    next: for (let i = 0; i < info.length; i++) {
+      if (!info[i].visible || !info[i].active) continue;
+      const o = 4 * i;
+      if (balls[o + 3] !== balls[o + 3]) {
+        b.getBoundingSphereAt(info[i].geometryIndex, ball)!.applyMatrix4(b.getMatrixAt(i, mat) as THREE.Matrix4);
+        (balls[o] = ball.center.x), (balls[o + 1] = ball.center.y), (balls[o + 2] = ball.center.z), (balls[o + 3] = ball.radius);
+      }
+      const x = balls[o], y = balls[o + 1], z = balls[o + 2], r = -balls[o + 3];
+      for (let p = 0; p < 24; p += 4) if (planes[p] * x + planes[p + 1] * y + planes[p + 2] * z + planes[p + 3] < r) continue next;
+      if (sort) depth[i] = x * forward.x + y * forward.y + z * forward.z;
+      order.push(i);
+    }
+    if (sort) order.sort(material.transparent ? (p, q) => depth[q] - depth[p] : (p, q) => depth[p] - depth[q]);
+    let differs = !texture.version; // the first list always goes: the GPU has none, not even the zeros the array starts with
+    for (let k = 0; k < order.length; k++) {
+      const i = order[k], g = geos[info[i].geometryIndex];
+      (starts[k] = g.start * bytes), (counts[k] = g.count);
+      if (list[k] !== i) (list[k] = i), (differs = true);
+    }
+    if (differs) texture.needsUpdate = true;
+    (t._multiDrawCount = order.length), (t._mergedDrawCount = 0), (t._multiDrawBytesPerElement = bytes), (t._visibilityChanged = false);
   };
 }
