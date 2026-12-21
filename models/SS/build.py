@@ -6,6 +6,7 @@ Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.
 Outputs in OUT: SS.blend, SS.glb (hi), SS_md.glb, SS_lo.glb, meta.json, renders/.
 """
 
+import math
 import os
 import sys
 
@@ -13,14 +14,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+import numpy as np  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 5                         # committable reference photos in refs/
-LO_MERGE = {"cf_trim_dark": "cf_glass_dark", "cf_glass_spandrel": "cf_glass_dark", "cf_metal_dark": "cf_glass_dark",
-            "cf_metal_corten": "cf_precast_cream", "cf_roof_grey": "cf_precast_cream",
-            "cf_rooftop_mech": "cf_precast_cream"}
+LO_MERGE = {"cf_trim_dark": "cf_glass_dark", "cf_glass_clear": "cf_glass_dark",
+            "cf_roof_grey": "cf_precast_cream", "cf_rooftop_mech": "cf_precast_cream"}
 
 # -------------------------------------------------------------------- BUILD ----
 # Social Sciences (1969): 14-storey precast slab tower, end walls reclad 2023 (S: PV, N: dark metal
@@ -34,12 +35,22 @@ ST, NR, Z0 = 4.3, 14, 0.3        # storey, window rows on the E face, first floo
 ROOF, TOP = 61.3, 62.3
 POD_ROOF, POD_TOP = 8.4, 9.1
 BLADE, NBAY = 4.2, 15            # solid end blade on each long face; window bays between them [seen SV]
-SILL, HEAD, WIN = 0.65, 3.7, 2.4
-CORNER = 1.0                     # cream corner strip on the N/S ends
-CREAM = (0.93, 0.9, 0.84)        # weathered precast, a shade off the library cream
+# Precast frame of a window bay, per 3.22 x 4.3 m [scaled from sv_e0, Jul 2026]: (half width, bottom, top) above the storey line
+FRAME, SPLAY, LIGHT = (1.46, 0.15, 4.15), (1.24, 0.42, 4.0), (1.09, 0.68, 3.88)
+PIER, SPLIT, DOOR = 0.235, 2.9, 0.95          # half width of the pier between the lights, head of the lower pane, half door opening
+PROUD, PANE, BACK = 0.2, -0.2, -0.25          # depths: frame front, glass, back of the open joints
+# Untinted library cream is the sunlit precast of sv_s_far (223,213,188). The multipliers only darken.
+JOINT = (0.42, 0.38, 0.32)       # shaded gap between the frames
+THIN = (0.7, 0.68, 0.64)         # panel joints
+PANEL = (0.965, 0.922, 0.828)    # smooth cream panels of 2023 on cf_trim_white: 223,213,188 sunlit
+STEEL = (0.55, 0.37, 0.22)       # weathering steel 120,77,39 [sv_s]
+PV, NPANEL = (0.68, 0.66, 0.82), (0.72, 0.74, 0.8)
+MODULE = (0.6, 0.62, 0.72)
+BLIND = (0.62, 0.6, 0.56)        # lower panes: glass with pale blinds behind
 GREY = (0.82, 0.81, 0.79)        # podium concrete
-JOINT = (0.55, 0.54, 0.52)
-DEPTH = 0.4                      # window reveal
+# Height of the two notches of a S fin along the wall (u from the SW corner, z) [seen sv_s for u 7-17; beyond that inferred]
+NOTCH_LO = (0, 3.5, 7.6, 8.8, 10.0, 14.4, 15.4, 16.5, 17.0, 20.0, 23.4), (2.4, 3.3, 2.6, 2.3, 2.8, 3.1, 4.2, 4.5, 4.3, 2.9, 2.5)
+NOTCH_HI = (0, 3.5, 7.0, 8.2, 9.9, 10.5, 14.4, 16.0, 16.4, 18.0, 23.4), (5.2, 6.2, 3.9, 4.6, 5.1, 4.9, 5.3, 6.5, 5.9, 6.4, 4.8)
 
 # Tower rectangle (storey 02-13 plan outline, IoU 0.92 with OSM), CCW: SW, SE, NE, NW.
 TOWER = [(11.0, -28.5), (31.5, -17.2), (3.7, 32.2), (-16.8, 20.8)]
@@ -59,58 +70,107 @@ def rect_uv(u0, u1, v0, v1):
     return pts if area > 0 else pts[::-1]
 
 
+def bay(K, w, c, z, glazed=True):
+    """One precast frame of 2.92 x 4.0 m centred at u = c on the storey line z: a front ring that stands proud of the open
+    joints, splayed reveals, and two lights (dark upper pane, lower pane with blinds) either side of a pier [seen sv_e0,
+    sv_e12, 2026]. glazed=False: only the ring, down to grade, for the door."""
+    P, Q = lambda u, h, o: w.p(c + u, o, z + h), w.quad
+    cream = "cf_precast_cream"
+    n = (*w.n, 0)
+
+    def ring(tag, a, oa, b, ob):         # a, b = (half width, bottom, top) at depths oa, ob
+        A, B = ([P(-r[0], r[1], o), P(r[0], r[1], o), P(r[0], r[2], o), P(-r[0], r[2], o)]
+                for r, o in ((a, oa), (b, ob)))
+        for i in range(0 if glazed else 1, 4):
+            j = (i + 1) % 4
+            K.face(tag, cream, [A[i], A[j], B[j], B[i]], n)
+
+    z0 = FRAME[1] if glazed else -z
+    hole = SPLAY if glazed else (DOOR, z0, 3.85)
+    ring("md", (FRAME[0], z0, FRAME[2]), PROUD, hole, PROUD)
+    for s in (-1, 1):                    # outer sides, seen across the joints
+        K.face("hi", cream, [P(s * FRAME[0], h, o) for h, o in ((z0, BACK), (z0, PROUD), (FRAME[2], PROUD), (FRAME[2], BACK))],
+               (s * w.t[0], s * w.t[1], 0))
+    for h, up in ((z0, -1), (FRAME[2], 1)):
+        K.face("hi", cream, [P(u, h, o) for u, o in ((-FRAME[0], BACK), (FRAME[0], BACK), (FRAME[0], PROUD), (-FRAME[0], PROUD))],
+               (0, 0, up))
+    if not glazed:
+        return
+    ring("md", SPLAY, PROUD, LIGHT, PANE)
+    with K.tinted(BLIND):
+        Q(K, "md", "cf_glass_clear", c - LIGHT[0], c + LIGHT[0], z + LIGHT[1], z + SPLIT, PANE)
+    Q(K, "md", "cf_glass_dark", c - LIGHT[0], c + LIGHT[0], z + SPLIT, z + LIGHT[2], PANE)
+    Q(K, "md", cream, c - PIER, c + PIER, z + 0.5, z + 3.97, 0)
+    for s in (-1, 1):
+        K.face("hi", cream, [P(s * PIER, h, o) for h, o in ((0.5, PANE), (0.5, 0), (3.97, 0), (3.97, PANE))],
+               (s * w.t[0], s * w.t[1], 0))
+
+
 def grid_face(K, w, z0, rows, doors=()):
-    """Long face: precast egg-crate of 15 paired-window bays between two proud end blades.
-    doors: bay indices whose ground-row window is left open for ak.entrance (E face, see entrances)."""
+    """Long face: 15 bays of proud precast frames between two solid end blades.
+    doors: bay indices whose ground-row frame holds an entrance (E face, see east_entrance)."""
     pitch = (w.L - 2 * BLADE) / NBAY
-    cols = [(BLADE + (i + 0.5) * pitch - WIN / 2, BLADE + (i + 0.5) * pitch + WIN / 2) for i in range(NBAY)]
-    ops = ak.grid(cols, [(Z0 + k * ST + SILL, Z0 + k * ST + HEAD) for k in rows])
-    holes = [cols[i] for i in doors]
-    ops = [o for o in ops if not (o[2] < Z0 + HEAD and (o[0], o[1]) in holes)]
-    zh = Z0 + HEAD                                  # holes span z0..zh, the top of the ground-row windows
-    with K.tinted(CREAM):
-        us = [BLADE] + [x for h in holes for x in h] + [w.L - BLADE]
-        if holes:                                   # lower band in runs between the door holes, upper band whole
-            for a, b in zip(us[::2], us[1::2]):
-                ak.punched(K, w, z0, zh, "cf_precast_cream", [o for o in ops if o[3] <= zh and a <= o[0] and o[1] <= b],
-                           "cf_glass_dark", depth=DEPTH, u0=a, u1=b)
-            ak.punched(K, w, zh, TOP, "cf_precast_cream", [o for o in ops if o[2] >= zh], "cf_glass_dark",
-                       depth=DEPTH, u0=BLADE, u1=w.L - BLADE)
-        else:
-            ak.punched(K, w, z0, TOP, "cf_precast_cream", ops, "cf_glass_dark", depth=DEPTH, u0=BLADE, u1=w.L - BLADE)
-        for u0, u1 in ((0, BLADE), (w.L - BLADE, w.L)):
-            w.box(K, "lo", "cf_precast_cream", u0, u1, z0, TOP - 0.05, 0, 0.15)
-        with K.tinted(JOINT):    # joints between the precast frames [seen ref5, SV 2026]
-            for i in range(1, NBAY):
-                u = BLADE + i * pitch
-                w.quad(K, "hi", "cf_precast_cream", u - 0.04, u + 0.04, z0, ROOF - 0.8, o=0.01)
-            for k in rows:
-                z = Z0 + k * ST
-                if z > z0 + 0.1:
-                    for a, b in zip(us[::2], us[1::2]) if z < zh else [(BLADE, w.L - BLADE)]:
-                        w.quad(K, "hi", "cf_precast_cream", a, b, z - 0.04, z + 0.04, o=0.015)
-    # untinted library cream: window frames and the centre mullion of each pair are lighter [seen ref1, ref5]
-    for a, b, za, zb in ops:
-        m = (a + b) / 2
-        w.box(K, "md", "cf_precast_cream", m - 0.07, m + 0.07, za, zb, -DEPTH, -DEPTH + 0.1)
-        for u0, u1, z_0, z_1 in ((a, a + 0.1, za, zb), (b - 0.1, b, za, zb),
-                                 (a + 0.1, b - 0.1, za, za + 0.1), (a + 0.1, b - 0.1, zb - 0.1, zb)):
-            w.quad(K, "hi", "cf_precast_cream", u0, u1, z_0, z_1, o=-DEPTH + 0.03)
-    return holes
+    cs = [BLADE + (i + 0.5) * pitch for i in range(NBAY)]
+    a, b = BLADE, w.L - BLADE
+    cream, top = "cf_precast_cream", Z0 + rows[-1] * ST + ST
+    with K.tinted(JOINT):                                        # back of the open joints
+        w.quad(K, "md", cream, a, b, z0, top + 0.1, BACK)
+    for k in rows:
+        for i, c in enumerate(cs):
+            bay(K, w, c, Z0 + k * ST, glazed=not (k == 0 and i in doors))
+    w.box(K, "md", cream, a, b, top + 0.05, TOP - 0.05, BACK, 0.12)
+    # far tier: a glass band per row, crossed by a wide strip at each joint and a thin one at each pier
+    w.quad(K, "lo_only", cream, a, b, z0, TOP)
+    for k in rows:
+        z = Z0 + k * ST
+        w.quad(K, "lo_only", "cf_glass_dark", a, b, z + LIGHT[1], z + LIGHT[2], 0.06)
+    for i, c in enumerate(cs):
+        zb = Z0 + ST if i in doors else z0
+        w.quad(K, "lo_only", cream, c - PIER, c + PIER, zb, top, 0.12)
+    for i in range(NBAY + 1):
+        c = a + i * pitch
+        h = pitch / 2 - LIGHT[0]
+        w.quad(K, "lo_only", cream, max(a, c - h), min(b, c + h), z0, top, 0.12)
+    for s, end in ((1, 0.0), (-1, w.L)):
+        def span(x0, x1):
+            return sorted((end + s * x0, end + s * x1))
+        panels(K, w, *span(0, 3.45), z0, TOP - 0.05, 0.15)
+        w.box(K, "md", cream, *span(3.45, BLADE), z0, TOP - 0.05, BACK, 0.05)      # stepped strip beside the first frame
+        w.quad(K, "lo_only", cream, *span(3.45, BLADE), z0, TOP - 0.05, 0.05)
+        joints(K, w, *span(0, 3.45), z0, TOP - 0.05, 0.17)
 
 
-def east_entrances(K, w, holes):
-    """E bay 0 door at grade beside the SE blade [seen sv 2026-07 sv_e0; OSM node (29.5,-11.2) double,
-    permissive]: ONE dark recessed single leaf (~1.2 m) centred in the bay, no transom, no canopy, no steps
-    (flush path), cream panel either side and above [seen sv 2026-07]. No door at bay 12: the ground row
-    shows windows in every bay [seen sv 2026-06 sv_e12]; the OSM node (12.2,22.3) is not modelled."""
-    for a, b in holes:
-        m, h = (a + b) / 2, 0.75
-        ak.entrance(K, w, m - h, m + h, z=0.0, doors=1, leaf=1.2, head=2.5, top=2.5, recess=DEPTH, glass="cf_glass_dark",
-                    frame="cf_trim_dark", wall="cf_precast_cream", stone=("cf_precast_cream", (0.7, 0.7, 0.68)))
-        with K.tinted(CREAM):    # solid cream infill of the rest of the bay opening
-            for u0, u1, z0, z1 in ((a, m - h, 0, Z0 + HEAD), (m + h, b, 0, Z0 + HEAD), (m - h, m + h, 2.5, Z0 + HEAD)):
-                w.box(K, "md", "cf_precast_cream", u0, u1, z0, z1, -DEPTH, -DEPTH + 0.15)
+def panels(K, w, u0, u1, z0, z1, out=0.0):
+    """Smooth cream wall; the far tier takes the precast instead, to save a material."""
+    for tag, mat, tint in (("md", "cf_trim_white", PANEL), ("lo_only", "cf_precast_cream", (1.0, 1.0, 1.0))):
+        with K.tinted(tint):
+            if out:
+                w.box(K, tag, mat, u0, u1, z0, z1, 0, out)
+            else:
+                w.quad(K, tag, mat, u0, u1, z0, z1)
+
+
+def joints(K, w, u0, u1, z0, z1, o):
+    """Thin panel joints: vertical every ~1.1 m, horizontal every ~1.9 m [seen sv_e0, sv_s_far, 2026]."""
+    with K.tinted(THIN):
+        n = round((u1 - u0) / 1.13)
+        for i in range(1, n):
+            u = u0 + (u1 - u0) * i / n
+            w.quad(K, "hi", "cf_precast_cream", u - 0.012, u + 0.012, z0, z1, o)
+        for i in range(1, int((z1 - z0) / 1.9)):
+            w.quad(K, "hi", "cf_precast_cream", u0, u1, z0 + i * 1.9 - 0.015, z0 + i * 1.9 + 0.015, o + 0.01)
+
+
+def east_entrance(K, w):
+    """E bay 0 door at grade beside the SE blade [seen sv_e0, Jul 2026; OSM node (29.5,-11.2) double, permissive]: the
+    whole frame opening is dark glazing with a glazed pair and two pulls in the middle; no canopy, no steps (flush path).
+    The recess keeps the glass in front of the BACK wall of the open joints.
+    No door at bay 12: the ground row shows windows in every bay [seen sv_e12, Jun 2026]; the OSM node (12.2,22.3) is
+    not modelled."""
+    c = BLADE + (w.L - 2 * BLADE) / NBAY / 2
+    f = ak.Wall(w.p(0, PROUD, 0)[:2], w.p(w.L, PROUD, 0)[:2])    # front plane of the frames
+    ak.entrance(K, f, c - DOOR, c + DOOR, z=0.0, doors=2, leaf=0.8, head=2.3, top=Z0 + 3.85, recess=0.4, glass="cf_glass_dark",
+                frame="cf_trim_dark", wall="cf_precast_cream", stone=("cf_precast_cream", (0.7, 0.7, 0.68)))
 
 
 def podium_entrance(K, w):
@@ -123,42 +183,57 @@ def podium_entrance(K, w):
                 frame="cf_trim_dark", wall="cf_trim_dark", stone=("cf_precast_cream", (0.7, 0.7, 0.68)))
 
 
-def end_face(K, w, z_panel, panel, base):
-    """N/S end: cream corner strips, panel wall (PV or metal) with light joint bars, coping band."""
-    u0, u1 = CORNER, w.L - CORNER
-    with K.tinted(CREAM):
-        for a, b in ((0, u0), (u1, w.L)):
-            w.quad(K, "lo", "cf_precast_cream", a, b, 0, TOP)
-        w.quad(K, "lo", "cf_precast_cream", u0, u1, ROOF + 0.3, TOP)
-    base(K, w, u0, u1)
-    with K.tinted((0.85, 0.85, 0.84)):
-        ak.curtain(K, w, z_panel, ROOF + 0.3, panel, "cf_precast_cream", u0, u1, mullion=2.4, bar=(0.2, 0.06))
-    with K.tinted((0.45, 0.46, 0.48)):  # faint panel joints each storey: the vertical strips dominate [SV 2026]
-        for k in range(NR):
-            z = Z0 + k * ST
-            if z > z_panel + 1:
-                w.quad(K, "hi", "cf_precast_cream", u0, u1, z - 0.03, z + 0.03, o=0.01)
+def end_face(K, w, strips, z_panel, colour):
+    """N/S end: smooth cream wall to the coping, dark panel strips standing off it; the wall shows between them as ribs."""
+    panels(K, w, 0, w.L, z_panel - 0.4, TOP)
+    with K.tinted(colour):
+        for a, b in strips:
+            w.box(K, "lo", "cf_metal_dark", a, b, z_panel, ROOF + 0.3, 0, 0.15)
 
 
-def south_base(K, w, u0, u1):
-    """Cream panel wall with vertical corten fins ~1 m apart at the S base [seen sv 2026-07 sv_s, sv_s_far;
-    fin height ~7 m [inferred]: sv_s_far shows them up to ~2 storeys]."""
-    with K.tinted(CREAM):
-        w.quad(K, "lo", "cf_precast_cream", u0, u1, 0, 7.0)
-    with K.tinted((0.78, 0.68, 0.62)):  # weathered, browner than the library swatch
-        for i in range(int((u1 - u0) / 1.0)):
-            u = u0 + 0.5 + i * 1.0
-            w.box(K, "md", "cf_metal_corten", u - 0.15, u + 0.15, 0, 7.0, 0, 0.25)
+def south_end(K, w):
+    """PV wall (2023): seven strips two modules wide and a single one at the E corner, 1.1 x 2 m modules, over a cream band
+    and the weathering-steel fins [seen sv_s_far Jun 2026, sv_s Jul 2026; heights scaled from the storeys in sv_s_far]."""
+    strips = [(0.25 + i * 2.95, 2.65 + i * 2.95) for i in range(7)] + [(20.9, 22.1)]
+    end_face(K, w, strips, 10.1, PV)
+    with K.tinted(MODULE):               # aluminium edges of the modules
+        for a, b in strips:
+            if b - a > 2:
+                w.quad(K, "hi", "cf_precast_cream", (a + b) / 2 - 0.02, (a + b) / 2 + 0.02, 10.1, ROOF + 0.3, 0.17)
+            for k in range(1, 26):
+                w.quad(K, "hi", "cf_precast_cream", a, b, 10.1 + k * 1.98 - 0.02, 10.1 + k * 1.98 + 0.02, 0.165)
+    panels(K, w, 0, w.L, 0, 9.7)
+    joints(K, w, 0, w.L, 0, 9.7, 0.01)
+    # fins: 4 cm plates 0.52 m apart, straight but for two short notches in the front edge [seen sv_s]
+    n, z0, z1, full = 41, 1.3, 8.4, 0.5
+    with K.tinted(STEEL):
+        for i in range(n):
+            u = 0.9 + i * (w.L - 2.4) / (n - 1)
+            pts = [(0.12, z0), (full, z0)]
+            for (us, zs), dip in ((NOTCH_LO, 0.08 + 0.03 * (i % 3)), (NOTCH_HI, 0.15 - 0.03 * (i % 4))):
+                z = float(np.interp(u, us, zs))
+                pts += [(full, z - 0.55), (full - dip * 0.7, z - 0.25), (full - dip, z), (full, z + 0.15)]
+            pts += [(full, z1), (0.12, z1)]
+            for s in (-1, 1):
+                K.face("md", "cf_precast_cream", [w.p(u + s * 0.02, o, z) for o, z in pts], (s * w.t[0], s * w.t[1], 0))
+            for (o0, a), (o1, b) in zip(pts[1:], pts[2:-1]):
+                K.face("hi", "cf_precast_cream", [w.p(u - 0.02, o0, a), w.p(u + 0.02, o0, a), w.p(u + 0.02, o1, b), w.p(u - 0.02, o1, b)],
+                       (*w.n, 0))
+            w.quad(K, "lo_only", "cf_precast_cream", u - 0.13, u + 0.13, z0, z1, 0.1)    # what a fin covers from afar
+            for z in (2.95, 7.1):
+                w.box(K, "hi", "cf_precast_cream", u - 0.04, u + 0.04, z, z + 0.08, 0, 0.13)
 
 
-def north_base(K, w, u0, u1):
-    """N base: cream wall with a glazed door in the middle [plan recess; look inferred, no exterior photo]. It is inside the
-    Science Theatres podium (ST OSM footprint shares this wall; DSM 9.0-9.1 m over the whole strip 3-14 m N
-    of it = ST roof [lidar]), so no outdoor canopy: the old one hung 3.2 m over ground inside ST."""
+def north_end(K, w):
+    """Dark panels in eight strips to both corners (the E one half as wide), cream ribs of 0.25 m, no cream corner
+    [seen models/ST sv_Nslot, sv_Link, sv_Wwing, Jul 2026]. N base: cream wall with a glazed door in the middle [plan
+    recess; look inferred, no exterior photo]. It is inside the Science Theatres podium (ST OSM footprint shares this
+    wall; DSM 9.0-9.1 m over the whole strip 3-14 m N of it = ST roof [lidar]), so no outdoor canopy."""
+    ribs = [1.3 + i * 3.1 for i in range(7)]
+    end_face(K, w, list(zip([0.05] + [r + 0.25 for r in ribs], ribs + [w.L - 0.05])), 5.0, NPANEL)
     m = w.L / 2
-    with K.tinted(CREAM):
-        ak.punched(K, w, 0, 4.6, "cf_precast_cream", [(m - 3.5, m + 3.5, 0, 3.4)], "cf_glass_dark", depth=0.6,
-                   mullion=1.75, frame="cf_trim_dark", u0=u0, u1=u1, mtag="hi")
+    ak.punched(K, w, 0, 4.6, "cf_precast_cream", [(m - 3.5, m + 3.5, 0, 3.4)], "cf_glass_dark", depth=0.6,
+               mullion=1.75, frame="cf_trim_dark", mtag="hi")
 
 
 def podium(K):
@@ -182,14 +257,13 @@ def build():
     K = ak.Kit()
     ring = mk.ring(TOWER)
     s, e, n, wst = ak.walls(ring)
-    east_entrances(K, e, grid_face(K, e, 0, range(NR), doors=(0,)))
+    grid_face(K, e, 0, range(NR), doors=(0,))
+    east_entrance(K, e)
     grid_face(K, wst, POD_ROOF, range(2, NR))
-    with K.tinted(CREAM):        # NW blade below the podium roof (the podium stops 2.8 m short of the N end)
-        wst.box(K, "lo", "cf_precast_cream", 0, 2.76, 0, POD_ROOF, 0, 0.15)
-    end_face(K, s, 7.0, "cf_glass_spandrel", south_base)
-    end_face(K, n, 4.6, "cf_metal_dark", north_base)
-    with K.tinted(CREAM):
-        ak.parapet(K, ring, ROOF, TOP - ROOF, "cf_precast_cream", "cf_precast_cream", "cf_roof_grey")
+    panels(K, wst, 0, 2.76, 0, POD_ROOF, 0.15)     # NW blade below the podium roof (the podium stops 2.8 m short of the N end)
+    south_end(K, s)
+    north_end(K, n)
+    ak.parapet(K, ring, ROOF, TOP - ROOF, "cf_precast_cream", "cf_precast_cream", "cf_roof_grey")
     # N mechanical penthouse [lidar 67.5; sat] and S roof strip (plan 14) [lidar 63.3]
     with K.tinted((0.88, 0.87, 0.85)):
         ak.prism(K, rect_uv(0.6, 15.5, 5.0, 19.0), ROOF, 67.5, "cf_precast_cream", "cf_roof_grey")
@@ -241,9 +315,15 @@ def eye(w, u, out, du=0.0, g=0.0):
 
 CAMERAS |= {"ent_E": eye(_TW, 5.8, 10.0, -2.0), "ent_E12": eye(_TW, 44.45, 10.0, -2.0),
             "ent_W": eye(_PW, 5.5, 9.0, -1.0, g=2.2)}
-# View-only: Street View 2026 of the E face from the east; roof straight down vs the Esri z19 tile.
+# View-only: Street View 2026 (refs/view_only/SHOTS.md; sv_nslot, sv_nwing: models/ST); roof straight down vs the Esri z19 tile.
+# sv_s stands 2.6 m nearer the wall than its URL says: the height of the fins in the photo needs that.
 VIEWS = {"sv_e0": ak.sv_cam(51.5, -12.1, 2.0 - DZ, 280, 0, 50, (1280, 800)),
          "sv_e": ak.sv_cam(86.1, 6.7, 2.1 - DZ, 250, 15, 90, (1280, 800)),
+         "sv_e12": ak.sv_cam(32.7, 26.6, 2.5 - DZ, 241, 0, 80, (1280, 800)),
+         "sv_s": ak.sv_cam(24.5, -25.6, 2.5 - DZ, 325, 15, 90, (1280, 800)),
+         "sv_s_far": ak.sv_cam(78.2, -11.8, 2.1 - DZ, 262, 5, 80, (1280, 800)),
+         "sv_nslot": ak.sv_cam(-13.7, 98.3, 6.0 - DZ, 157, 0, 40, (1280, 577)),
+         "sv_nwing": ak.sv_cam(-13.7, 98.3, 6.0 - DZ, 136, 0, 80, (1280, 577)),
          "vo_top": (((0.6, 3.2, 700.0), (0.6, 3.21, 0.0), 175.0), (768, 768))}
 
 

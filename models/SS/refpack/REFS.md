@@ -36,16 +36,23 @@ each from z 0.3, top frame row ends at 60.5 [plan + lidar; row count seen ~14 in
 
 ## Faces
 
-- E and W (long faces): precast egg-crate, 15 bays between two solid end blades (~4.2 m) [seen
-  sv_e, ref2]; bay 3.22 m. Each bay: one deep-set opening (~2.4 x 3.05 m, reveal 0.4) with light
-  frame and centre mullion (paired windows), joints between frames [seen ref1, ref5, sv_ne].
-  Precast cream-grey; glass dark grey [seen]. E ground row at grade; door in the first bay next to
-  the SE blade [seen sv_se]. Blades: cream panels (SE blade has new smooth panels, sv_se; NW blade
-  was exposed aggregate in ref1) [seen].
-- S end: dark PV panels in ~9 vertical strips with light joints, z 7 to the coping, cream corner
-  strips [seen sv_s, sv_se, Jul 2026]. Base: weathering-steel (corten) panels to ~7 m [seen sv_se;
-  height estimated].
-- N end: dark metal panels like the S PV [text; look inferred, no current photo]. Base: cream wall
+- E and W (long faces): 15 bays of 3.22 m between two solid end blades (4.2 m). Each bay is a precast frame of
+  2.92 x 4.0 m that stands proud of open dark joints ~0.3 m wide; inside it splayed reveals and two lights of
+  ~0.85 x 3.2 m either side of a 0.47 m pier, each light a dark upper pane (~30 %) over a taller lower pane with
+  pale blinds [seen E: sv_e0 Jul 2026, sv_e12 Jun 2026; sizes scaled from sv_e0]. W face: same frame, carried over
+  from the E face [inferred; ref1 (2018) shows the same grid]. The thin centre mullion of ref1 and ref5 (2015-2018)
+  is not used: the 2026 photos show a pier.
+- Blades: smooth cream panels (untextured, 223,213,188 in the sun), joints every ~1.1 m (vertical) and ~1.9 m (horizontal), a stepped strip beside the
+  first frame [seen sv_e0, sv_s_far, 2026]; W blades [inferred].
+- S end: PV in seven strips two modules wide and a single-module strip at the E corner, modules ~1.1 x 2 m, cream wall
+  between the strips, z 10.1 to the coping [seen sv_s_far, Jun 2026; heights scaled from the storeys]. Below: a cream
+  band, then 41 weathering-steel fins z 1.3-8.4, thin plates 0.52 m apart and 0.5 m deep, straight but for two short
+  notches in the front edge whose height drifts from fin to fin, on two bracket rows (z 2.95 and 7.1), with a cream
+  panel wall showing between them [seen sv_s Jul 2026, sv_s_far]. Spacing and notch heights are solved from the pixels
+  of sv_s, with the pano 2.6 m nearer the wall than its URL says (the fin height needs that). The notches are read for
+  u 7-17 m from the SW corner; outside that the drift is continued [inferred].
+- N end: eight dark panel strips to both corners (the E one half as wide), seven cream ribs of ~0.25 m, cream coping, no
+  strong horizontal joints [seen models/ST/refs/view_only sv_Nslot, sv_Link, sv_Wwing, Jul 2026]. Base: cream wall
   with a glazed door in the middle [plan recess; look inferred]. The N base is enclosed by the Science
   Theatres podium (ST OSM footprint shares the N wall; DSM 9.0-9.1 m over the strip 3-14 m N of it
   [lidar]): no outdoor canopy.
@@ -60,8 +67,8 @@ each from z 0.3, top frame row ends at 60.5 [plan + lidar; row count seen ~14 in
 - Window rows on the E face could be 15 (sv_e is hard to count); 14 follows the plans.
 - Penthouse extent is from 4 m LiDAR cells: +-1 m.
 - ref1 camera: all fit points lie on the W face, fitted at a fixed 39 mm lens, rms ~7 px.
-- Street View camera at the S end pano did not line up with the screenshot (pano position or fov
-  off): used by eye only.
+- W face below about floor 6, the W podium and its door: no photo from 2020 or later. Street View has no pano W of the
+  tower (two spots tried on 2026-12-21).
 
 ## Entrances (ak.entrance)
 
@@ -70,9 +77,8 @@ committed. Camera views: renders/ent_E, ent_W; view-only renders/view_only/sv_e0
 
 | Where | OSM tags | Position | Look |
 |---|---|---|---|
-| E face bay 0 (u 4.6-7.0, beside the SE blade), grade | entrance=yes, door=double, access=permissive, level 0 | [seen] sv_se (view-only) + node | [inferred]: 2 glazed leaves, dark frame, transom |
-| E face bay 12 (u 43.3-45.7), grade | entrance=yes, access=permissive, level 0 | [inferred] from node (2.6 m off the wall) | [inferred]: copy of bay 0 |
+| E face bay 0, beside the SE blade, grade | entrance=yes, door=double, access=permissive, level 0 | [seen] sv_e0 (Jul 2026) + node | [seen] sv_e0: the frame opening (~1.9 x 4.1 m) is all dark glazing, a glazed pair with two pulls in the middle, no canopy, no steps |
 | Podium W side (wall (-28.1, 8.5)-(-18.2, 5.7), u 3.5-7.5), plaza level | entrance=yes, door=hinged, access=permissive, level 1 | [inferred] from node | [inferred]: 2 leaves, dark storefront in the glazing line, no canopy |
 
-Skipped: OSM nodes with access=private or entrance=service/trapdoor on the E face, nodes 23+ m off the
+Skipped: OSM node (12.2,22.3) at E face bay 12 (sv_e12, Jun 2026, shows windows in every ground bay); OSM nodes with access=private or entrance=service/trapdoor on the E face, nodes 23+ m off the
 building (N end, SE), and the S-end node (no wall).
