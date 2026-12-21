@@ -8,6 +8,7 @@ import type { Fixture } from "../lighting";
 import { opened } from "../links.ts";
 import { shellStart, type Opening } from "../partitions.ts";
 import type { tallScene } from "../tallScene.ts";
+import { signs, type SignInfo } from "../signs/signs.ts";
 import { finishes } from "./finishes.ts";
 import { hardware } from "./hardware.ts";
 import { paneling } from "./panels.ts";
@@ -16,8 +17,8 @@ import { slabPlan, slabs } from "./slabs.ts";
 export type Tall = Pick<NonNullable<ReturnType<typeof tallScene>>, "holes" | "open">;
 
 /** Attach a temporary interior. With no traced geometry leave the scanned plan alone.
- * `gaps`: the openings of links to other buildings, left out of the walls. */
-export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [], cut?: Cut, whole?: Tall, gaps: Opening[] = []) {
+ * `gaps`: the openings of links to other buildings, left out of the walls. `info`: what the signs say beyond the graph; none without it. */
+export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [], cut?: Cut, whole?: Tall, gaps: Opening[] = [], info?: SignInfo) {
   const group = new THREE.Group(), hidden: THREE.Object3D[] = [];
   if (!f.walls?.length) return { dispose() {} };
   const plan = slabPlan(f.walls, shellStart(f), whole?.holes);
@@ -28,6 +29,8 @@ export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [],
   slabs(group, walls, plan, lights, cut);
   paneling(group, walls, shell, f, graph, plan.surround, gaps, wall, cut, tall);
   hardware(group, f, graph, walls, shell, lights, gaps, cut, tall);
+  const boards = info && signs(f, graph, info, whole?.holes, cut);
+  if (boards) group.add(boards);
   for (const o of f.group.children) {
     const raster = o instanceof THREE.Mesh && o.geometry instanceof THREE.PlaneGeometry && o.position.y === 0.05;
     if (o.visible && (o === wall || raster)) {

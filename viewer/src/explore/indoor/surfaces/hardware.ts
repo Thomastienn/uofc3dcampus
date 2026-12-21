@@ -7,11 +7,10 @@ import type { Cut } from "../../hall/plan.ts";
 import type { Fixture } from "../lighting";
 import type { Opening } from "../partitions.ts";
 import type { Tall } from "./decor.ts";
-import { roomSigns } from "./roomSigns.ts";
 import { CEILING } from "./slabs.ts";
 
 /** One box: its centre, size, turn about the up axis and colour. */
-export type Bar = (x: number, y: number, z: number, w: number, h: number, d: number, yaw: number, color: number) => void;
+type Bar = (x: number, y: number, z: number, w: number, h: number, d: number, yaw: number, color: number) => void;
 
 export function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, walls: Float32Array, shell: number, lights: Fixture[], gaps: Opening[], cut?: Cut, tall?: Tall) {
   const pieces: THREE.Matrix4[] = [], colors: THREE.Color[] = [];
@@ -38,7 +37,6 @@ export function hardware(group: THREE.Group, f: BuiltFloor, graph: NavGraph, wal
     for (let j = 0; j < count; j++)
       bar(x + dx * j / count, 2.1, z + dz * j / count, 0.052, 2.2, 0.095, rot, 0x546069);
   }
-  roomSigns(group, f, graph, bar, cut);
   for (const n of graph.nodes) {
     if (n.floorId !== f.id || n.kind !== "door" || n.rot == null || cut?.inside(...n.point)) continue;
     const { point: [x, z], rot } = n, half = 0.46 + pairOffset(n.w);

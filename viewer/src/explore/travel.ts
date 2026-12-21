@@ -1,5 +1,7 @@
 import type { Built, BuiltFloor, CampusScene } from "../campus/scene";
 import type { walkClip } from "../interior/walkClip";
+import { loadRoomFacts } from "../campus/facts/facts";
+import { typeLabel } from "../campus/facts/roomFacts";
 import { navGraph } from "../route/graphs";
 import { actions, ui, type Hit } from "../ui/store";
 import type { CollisionWorld } from "./collision";
@@ -73,9 +75,10 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     change.arrive(sameFloor, walked);
   }
   const load = (b: Built, f: BuiltFloor) =>
-    Promise.all([import("./indoor/floor"), navGraph(b.id), lighting(f.id), tallSpaces(b.id), fill(b)]);
-  const open = (b: Built, f: BuiltFloor, [{ openFloor }, graph, lights, spaces]: Awaited<ReturnType<typeof load>>) =>
-    openFloor(b, f, graph, clip, lights, spaces, doors.filter((d) => d.floor === f.id), (code) => campus.get(code)?.name ?? code);
+    Promise.all([import("./indoor/floor"), navGraph(b.id), lighting(f.id), tallSpaces(b.id), fill(b), loadRoomFacts()]);
+  const open = (b: Built, f: BuiltFloor, [{ openFloor }, graph, lights, spaces, , facts]: Awaited<ReturnType<typeof load>>) =>
+    openFloor(b, f, graph, clip, lights, spaces, doors.filter((d) => d.floor === f.id), (code) => campus.get(code)?.name ?? code,
+      (room) => typeLabel(facts?.rooms[`${b.id} ${room}`] ?? {}));
   function prepare(id: string | undefined) {
     const code = id?.split("/")[0] ?? "", b = campus.get(code), f = b?.floors.find((o) => o.id === id);
     if (next?.floor === f?.id) return;
