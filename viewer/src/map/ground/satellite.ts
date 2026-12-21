@@ -20,7 +20,7 @@ export function satelliteUrl(s: Sat): string | null {
 /** Main campus [xMin, zMin, width, height] in world metres covered by the sharper core aerial; equals CORE_RECT in scripts/fetch_satellite.py. */
 export const SAT_CORE_RECT: [number, number, number, number] = [-850, -870, 1500, 1720];
 
-/** The campus-core aerial drawn over the base one: ~0.4 m/px on Sharp (~3 MB, ~80 MB GPU), half that on Standard (0.7 MB, ~20 MB GPU). */
+/** The campus-core aerial drawn over the base one: ~0.4 m/px on Sharp (~3 MB, ~80 MB GPU), 0.6 m/px on Standard (1.3 MB, ~38 MB GPU). */
 export function satelliteCoreUrl(s: Sat): string | null {
   return s === "sharp" ? "/images/satellite_core.webp" : s === "standard" ? "/images/satellite_core_md.webp" : null;
 }
