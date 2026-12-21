@@ -29,13 +29,26 @@ test("snapFix: near the last spot first, whole route as fallback, off only for g
 
 test("only a fix that was on the route can leave it: 8 s off it finds a new one, but not on a walk planned from elsewhere", (c) => {
   c.mock.timers.enable({ apis: ["Date"], now: Date.now() });
-  ui.set({ route: { busy: false, msg: "", from: HERE, to: HERE, stops: [HERE], listed: false, loop: false } });
+  const start = (from: PoiRef) => ui.set({ route: { busy: false, msg: "", from, to: HERE, stops: [HERE], listed: false, loop: false } });
+  start({ ...HERE, kind: "stop" });
   const from: PoiRef[] = [];
-  const walk = { nodes: floors.map((floorId) => ({ floorId }) as NavNode), track: t, s: 0, playing: false };
+  let walk = { nodes: floors.map((floorId) => ({ floorId }) as NavNode), track: t, s: 0, playing: false };
   gpsFollow({ walk: () => walk, scrub() {}, pin() {}, floor: () => null, route: async (f) => void from.push(f), setView() {} });
   const at = (x: number, z: number) => (c.mock.timers.tick(5000), fakeFix(x, z));
   at(30, 300), at(30, 300), at(30, 300), at(30, 300);
   assert.equal(from.length, 0);
-  at(30, 2), at(30, 40), at(30, 40), at(30, 40);
+  at(30, 2), at(30, 40);
+  walk = { ...walk }; // the same route, priced again while they are off it
+  at(30, 40), at(30, 40), at(30, 40);
   assert.deepEqual(from.map((f) => [f.x, f.z].map(Math.round)), [[30, 40]]);
+});
+
+test("a route from the user's own place finds a new one when they walk off, though no fix was ever on it", (c) => {
+  c.mock.timers.enable({ apis: ["Date"], now: Date.now() + 60_000 });
+  ui.set({ route: { busy: false, msg: "", from: { ...HERE }, to: HERE, stops: [HERE], listed: false, loop: false } });
+  const from: PoiRef[] = [];
+  const walk = { nodes: floors.map((floorId) => ({ floorId }) as NavNode), track: t, s: 0, playing: false };
+  gpsFollow({ walk: () => walk, scrub() {}, pin() {}, floor: () => null, route: async (f) => void from.push(f), setView() {} });
+  for (let i = 0; i < 3; i++) c.mock.timers.tick(5000), fakeFix(30, 300);
+  assert.equal(from.length, 1);
 });
