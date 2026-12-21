@@ -5,7 +5,7 @@ import * as THREE from "three";
 // position, rotation or scale changed since the last time; add() flags the child, as an unchanged parent no longer redoes its children.
 // shortcut: patches three's Object3D for the whole app; a matrix written by hand on an object that still auto-updates now stays
 // (three used to overwrite it). Recheck on a three upgrade.
-const compose = THREE.Object3D.prototype.updateMatrix, add = THREE.Object3D.prototype.add;
+const compose = THREE.Object3D.prototype.updateMatrix, { add, remove } = THREE.Object3D.prototype;
 THREE.Object3D.prototype.updateMatrix = function (this: THREE.Object3D & { pose?: Float64Array }) {
   const { position: p, quaternion: q, scale: s } = this, k = (this.pose ??= new Float64Array(10).fill(NaN));
   if (k[0] === p.x && k[1] === p.y && k[2] === p.z && k[3] === q.x && k[4] === q.y && k[5] === q.z && k[6] === q.w && k[7] === s.x && k[8] === s.y && k[9] === s.z) return;
@@ -14,8 +14,16 @@ THREE.Object3D.prototype.updateMatrix = function (this: THREE.Object3D & { pose?
 };
 THREE.Object3D.prototype.add = function (this: THREE.Object3D, ...objs: THREE.Object3D[]) {
   for (const o of objs) o.matrixWorldNeedsUpdate = true;
+  changes++;
   return add.apply(this, objs);
 };
+THREE.Object3D.prototype.remove = function (this: THREE.Object3D, ...objs: THREE.Object3D[]) {
+  changes++;
+  return remove.apply(this, objs);
+};
+let changes = 0;
+/** Counts the objects joining and leaving any scene graph: a list made by walking one stays good while this stays the same. */
+export const treeChanges = () => changes;
 
 /** BatchedMesh culls and sorts every instance on each render (twice a frame on high: the frame, then AO's depth pass). Do it only
  *  when the view or an instance changed; the draw lists it built last time stay valid until then. */
