@@ -20,9 +20,9 @@ export function satelliteUrl(s: Sat): string | null {
 /** Main campus [xMin, zMin, width, height] in world metres covered by the sharper core aerial; equals CORE_RECT in scripts/fetch_satellite.py. */
 export const SAT_CORE_RECT: [number, number, number, number] = [-850, -870, 1500, 1720];
 
-/** The ~0.4 m/px campus-core aerial drawn over the base one, Sharp only (~3 MB, ~80 MB GPU). */
+/** The campus-core aerial drawn over the base one: ~0.4 m/px on Sharp (~3 MB, ~80 MB GPU), half that on Standard (0.7 MB, ~20 MB GPU). */
 export function satelliteCoreUrl(s: Sat): string | null {
-  return s === "sharp" ? "/images/satellite_core.webp" : null;
+  return s === "sharp" ? "/images/satellite_core.webp" : s === "standard" ? "/images/satellite_core_md.webp" : null;
 }
 
 /** The land out to the horizon, ~6.5 m/px (1.2 MB, ~22 MB GPU): the Ultra city's 1 m aerial (city/pipeline/config.py "mid", 6700 m each
@@ -139,7 +139,7 @@ export const satUniforms = {
   cfSatFarOn: { value: 0 },
   cfSatFarBounds: { value: new THREE.Vector4(...SAT_FAR_RECT) },
   cfSatFilm: { value: 0 }, // 1 while life/light/grade.ts lights the ground
-  cfSatRoof: { value: 0 }, // aerial opacity over roofs (core aerial, High): SAT_ROOF_OPACITY once the lean map is in
+  cfSatRoof: { value: 0 }, // aerial opacity over roofs (Sharp's core aerial): SAT_ROOF_OPACITY once the lean map is in
   cfSatLean: { value: fallback as THREE.Texture },
 };
 
@@ -209,9 +209,12 @@ export function satelliteGround(st: Stage) {
   const core = slot(u.cfSatCore, u.cfSatCoreOn, satelliteCoreUrl);
   const far = slot(u.cfSatFar, u.cfSatFarOn, satelliteFarUrl);
   let lean = false;
-  /** Fetch the roof lean map the first time the core aerial is wanted (~80 kB); roofs stay plain until it is in. */
+  /** Fetch the roof lean map the first time Sharp is wanted (~80 kB); roofs stay plain until it is in, and on Standard, whose aerial
+   *  shows a roof as blots. */
   function roofLean() {
-    if (lean || !hasBounds || !satelliteCoreUrl(st.graphics().satellite)) return;
+    const sharp = st.graphics().satellite === "sharp";
+    u.cfSatRoof.value = sharp && u.cfSatLean.value !== fallback ? SAT_ROOF_OPACITY : 0;
+    if (lean || !hasBounds || !sharp) return;
     lean = true;
     loader.load("/images/roof_lean.png", (tex) => {
       tex.flipY = false;
@@ -220,7 +223,7 @@ export function satelliteGround(st: Stage) {
       tex.minFilter = tex.magFilter = THREE.NearestFilter;
       tex.needsUpdate = true;
       u.cfSatLean.value = tex;
-      u.cfSatRoof.value = SAT_ROOF_OPACITY;
+      roofLean();
       st.redraw();
     }, undefined, () => (lean = false));
   }

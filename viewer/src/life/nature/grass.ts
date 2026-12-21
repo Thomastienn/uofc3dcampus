@@ -120,7 +120,7 @@ export function grass(st: Stage) {
       diffuseColor.rgb = mix(diffuseColor.rgb, paving, lifeGrass);
       if (cfSatOn > 0.5 && cfSatPaved > 0.0) {
         vec2 satUv = (p - cfSatBounds.xy) / cfSatBounds.zw;
-        float satK = cfSatCover(p, satUv) * cfSatPaved * (1.0 - 0.4 * near); // a path is a few pixels of it wide: the fill keeps its edge up close
+        float satK = cfSatCover(p, satUv) * cfSatPaved * (1.0 - 0.75 * near); // a path is a few pixels of it wide: the fill keeps its edge up close
         if (satK > 0.0) {
           vec3 satC = cfSatSeason(cfSatSample(p, satUv), lifeGreen);
           diffuseColor.rgb = mix(diffuseColor.rgb, satC, satK * lifeGrass);
