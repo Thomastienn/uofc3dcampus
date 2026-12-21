@@ -42,9 +42,9 @@ beyond its N end. The 2016 UCalgary photo the old pack used for the N face is no
 
 | Face | Description | Mark |
 |---|---|---|
-| E (23.4 m) | Tan stucco/EIFS, near blank: 4 windows 1.0 x 2.3 m at z 10.5-12.8, y 0.4..6.6; louvres; single door (u 4.3) and double door (u 7.4-9.4, small canopy) at grade; grey concrete plinth 0.7 m | [seen sv, fitted camera]; joints in the stucco not modelled; Schulich logo near the top N corner left out (signage) |
-| NE corner | Smooth cream precast pilaster 0.8 m each way, full height | [seen] |
-| N (38.6 m) | Exposed-aggregate precast: plinth to 3.5 m with a few small windows, ledge 3.5-3.8; 24 bays of 1.6 m, tall windows 1.05 x 2.7 in a checkerboard (rows at z 5.3, 9.4, 13.6: rows 1+3 in one bay, row 2 in the next; corner bay all 3); pilasters 0.48 x 0.3 m between bays, broken at each tier and shifted 0.3 m side to side; plain parapet | [seen sv] E 20 m; the W part (above ENC's entrance) [seen] partly, pattern continued [inferred] |
+| E (23.4 m) | Grey-tan stucco, near blank: 4 windows 0.9 x 2.05 m at u 12.95-18.7, z 10-12.05; two louvres at z 7-7.9; hairline joints at z 6.5 and 12.7; paler strip 0.9 m wide at the S end; board-marked plinth 1.3 m; dark roof flashing; single and double door | [seen sv_N_225, sv_E_double, sv_NE_face of ENA, Jul 2026]; Schulich logo left out (signage) |
+| NE corner | Plain strip 0.25 m wide that closes the folded N face, same tone as the E wall | [seen ENC sv_E_LT_S, Jul 2026] |
+| N (38.6 m) | Board-marked base with small windows 0.92 x 1.1 m every 6.3 m, folded smooth ledge at z 3.4-3.75, then three rows of brown-tan aggregate panels (z 4.55-8.05, 8.87-12.25, 13.05-16.4) that fold out in a flat V (0.12 to 0.52 m); bays of 3.145 m, the middle row shifted by half a bay. Smooth fins 0.32 m wide, one row high, down over the ledge as brackets (to z 2.68) and up over the roof edge as teeth. Windows 1.0 or 0.62 m wide, about 2.5 m high. From the NE corner, top row: wide + narrow, blank, narrow, blank, wide, blank; middle row: one narrow in the W half of every bay; low row: wide, blank, narrow, blank, wide, blank | first 6 bays [seen sv_N_225, ENC sv_E_LT_S, sv_entE, Jul 2026], read through a camera fitted to sv_N_225 (rms 1.5 px); W of them the pattern repeats [inferred] |
 | F04 | Light ribbed metal, a row of small windows under the parapet (z 21.4-22.4) on the N and E faces | [seen sv] N face top band; E face [inferred] |
 | Penthouse | Louvred metal | [inferred] |
 | S, W | Party walls: plain precast, exposed only above ENA / ENC roofs | [inferred] |
@@ -52,7 +52,7 @@ beyond its N end. The 2016 UCalgary photo the old pack used for the N face is no
 
 ## Known gaps
 
-- Window and pilaster rhythm is regularised; exact counts on the W part of the N face unknown.
+- Windows on the W half of the N face (behind ENC's glass entrance) repeat the E half.
 - E-face window heights come from one oblique view (two views disagree by ~1 m).
 - Roof plant positions are approximate (LiDAR cells 1 m, Esri roofs lean ~0.36 m E per m).
 - LiDAR is 2020; the 2026 photos show no change in massing.
@@ -73,3 +73,10 @@ Emergency nodes (39, -44), (24, -33), (37, -44) are far S/E, not ENB.
 
 [seen sv 2026-05]: E single door (plain grey leaf), E double door (2 solid grey leaves, small square vision panel each, no canopy, no steps), blank stucco N of the double door (OSM node (15.3, 1.4) not matched by a door), E-face stucco grey-tan, N face aggregate + cream NE pilaster.
 Still [inferred]: exact door u positions; door frame/leaf colour value; panel size (0.25 m); S, W faces and roof detail (party walls / not shot); view `vo_E_doors` heading 286 is fitted (URL heading 322 does not frame the doors, pano position approximate).
+
+## Facade pass, 2026-12-21
+
+N face rebuilt with the folded, shifted panels, bold fins, brackets, teeth and two window widths (was flat with a
+slot in every bay); base in board-marked concrete; E face grey-tan (was yellow), windows and louvres moved to
+where sv_N_225 has them; the cream corner pillar is gone. Not changed: massing, roofs, doors. The fitted camera puts
+the E doors about 1.5 m further N than the model (single at u 5.8-7, double at u 8.9-10.9): not moved, one oblique view only.
