@@ -62,15 +62,16 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
     zoomDirty = false;
     const open = campus.current?.floors.some((f) => f.tags?.visible) ? campus.current.id : null;
     for (const o of pois.children) {
-      const el = (o as CSS2DObject).element, { floorId } = o.userData, f = floorId && campus.floor(floorId);
+      const { element: el } = o as CSS2DObject, { floorId, code, near } = o.userData, f = floorId && campus.floor(floorId);
       if (f) o.position.y = campus.y(f) + 0.6;
-      const nearby = camera.position.distanceTo(o.position) < o.userData.near;
-      const away = gone((floorId ?? o.userData.within ?? "").split("/")[0]); // first completed after the year shown
-      o.visible = !away && (el === picked || (nearby && !(campus.current && el.classList.contains("bench")) && !(open && floorId?.split("/")[0] === open)));
+      const nearby = camera.position.distanceTo(o.position) < near; // first, as few are: this runs for every tag as the camera moves
+      o.visible = (el === picked || (nearby && !(campus.current && el.classList.contains("bench")) && !(open && floorId && code === open)))
+        && !gone(code); // first completed after the year shown
     }
     for (const o of buildingTags) {
-      o.visible = !gone(o.element.dataset.id!);
-      o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
+      o.visible = !gone(o.userData.code);
+      const named = camera.position.distanceTo(o.position) < NAME_NEAR; // in the scene itself: its position is the world's
+      if (named !== o.userData.named) o.element.classList.toggle("named", (o.userData.named = named));
     }
     // room tags sit in floor groups: their world y is the building's plus the floor's (at the current floor spacing)
     for (const f of campus.current?.floors ?? []) for (const o of f.tags?.children ?? [])
@@ -101,7 +102,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
   function poi(p: PoiRef, cls: string, text: string, x: number, y: number, z: number, near: number, routes?: string | null) {
     const o = make(p, cls, text, routes);
     o.position.set(x, st.y(x, z) + y, z);
-    Object.assign(o.userData, { near, within: p.within });
+    Object.assign(o.userData, { near, code: (p.within ?? "").split("/")[0] });
     pois.add(o);
   }
 
@@ -110,7 +111,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
   function closedTag(p: PoiRef, cls: string, near: number) {
     const o = make(p, cls, p.name, null, false);
     o.position.set(p.x, st.y(p.x, p.z), p.z); // zoom() lifts it to its floor once the building is loaded
-    Object.assign(o.userData, { near, floorId: p.floorId });
+    Object.assign(o.userData, { near, floorId: p.floorId, code: p.floorId!.split("/")[0] });
     pois.add(o);
   }
 
@@ -145,6 +146,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
       tag.title = `${b.names.join(" / ")}${entry.status === "placed" ? "" : ` (${entry.status.replace("_", " ")}: position not on main campus map)`}`;
       const label = new CSS2DObject(tag);
       label.position.set(entry.center[0], top, entry.center[1]);
+      label.userData.code = b.id;
       buildingTags.push(label);
       st.scene.add(label);
     },
