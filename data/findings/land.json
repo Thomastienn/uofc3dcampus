@@ -1,0 +1,657 @@
+{
+ "formatVersion": 1,
+ "topic": "land",
+ "title": "Green and hard ground",
+ "sources": {
+  "landsat": {
+   "name": "Landsat satellites (USGS and NASA), read from Microsoft Planetary Computer",
+   "url": "https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2",
+   "licence": "No restrictions on use or redistribution (USGS)",
+   "read": "2026-12-21",
+   "made": "1984-07-07 to 2026-08-04"
+  },
+  "impervious": {
+   "name": "City of Calgary, Impervious Surface 1995 to 2023",
+   "url": "https://data.calgary.ca/d/7yr5-d2ns",
+   "licence": "City of Calgary Open Data Terms of Use (https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa)",
+   "read": "2026-12-21",
+   "made": "1995, 2010, 2016, 2018, 2021 and 2023"
+  },
+  "parcels": {
+   "name": "City of Calgary, Current Year Property Assessments (Parcel)",
+   "url": "https://data.calgary.ca/d/4bsw-nn7w",
+   "licence": "City of Calgary Open Data Terms of Use (https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa)",
+   "read": "2026-12-21",
+   "made": "2026"
+  },
+  "osm": {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/way/4814074",
+   "licence": "ODbL",
+   "read": "2026-12-17",
+   "made": null
+  }
+ },
+ "methods": {
+  "ndvi": {
+   "formula": "Campus here is the City land parcels its buildings stand on today, 1.0 km2, the same ground in every year; University District, the children's hospital and the Research Park are outside it. Greenness is NDVI, (near infrared - red) / (near infrared + red): near 0 for pavement, near 0.8 for dense leaves. It is averaged over the campus in 139 clear Landsat pictures of July and August, and a year is the median of its pictures. Older satellites are shifted to read like Landsat 8 and 9, by the mean gap in summers both saw.",
+   "check": "A box of grassland on Nose Hill in the same pictures did not lose green: +0.015 per ten years (95% interval -0.003 to +0.037), against -0.036 per ten years (95% interval -0.041 to -0.030) for campus. Landsat 4 and 5 alone, with no shift, give -0.036 per ten years (95% interval -0.048 to -0.024) for campus, 1984 to 2011.",
+   "wrongIf": "The years 1987, 1988, 1993, 2000 and 2004 rest on one picture each. Mowing, watering and dry spells change a summer's value. A pixel is 30 m, so it mixes grass, trees, roofs and pavement: this is not an area of green. The Nose Hill box was drawn by hand."
+  },
+  "decades": {
+   "formula": "Mean of the yearly values 2017 to 2026 over the mean of 1984 to 1993, less one.",
+   "check": "Nose Hill, same pictures and years: +19%. Five other ways to draw the campus, among them the City's community district and a line moved 200 m either way, give -22% to -24%.",
+   "wrongIf": "Nose Hill reads low in 1984 and 1985, so its own rise is less sure than the campus fall. It shows that the pictures did not all get less green; it does not show why the campus did."
+  },
+  "recent": {
+   "formula": "Slope of the yearly values from Landsat 8 and 9 alone, 13 summers from 2013: the median of all slopes between two years.",
+   "check": "-0.017 per ten years (95% interval -0.042 to +0.020). The interval holds zero, so neither a loss nor a gain is proven. Drawing the campus in five other ways gives the same answer in 4; the one that takes in part of University District shows a loss (-0.037 per ten years (95% interval -0.066 to -0.009)).",
+   "wrongIf": "These summers are few, so a small real change would not show."
+  },
+  "hard": {
+   "formula": "Area the City's survey draws as hard, over the area of the campus parcels, the same ground in every year. Hard is everything in the survey: buildings, paved lots, concrete, roads, paths, sidewalks and gravel. The survey splits concrete pads and playgrounds from paving in 2018; they are counted as paving throughout.",
+   "check": "OpenStreetMap's building outlines cover 19.9% of the same ground, against 19.8% in the 2023 survey. Five other ways to draw the campus give 49.1% to 55.1% hard in 2023. The total was not checked against another source.",
+   "wrongIf": "Each survey redraws edges: from 2021 to 2023, 3.3% of campus stopped being drawn as hard and 3.9% started, so a change of a point or less means little. The 1995 survey uses mapping from 1995 to 1998, and may have missed small things. The 2014 survey is left out: it lacks 5.9% of campus that is road in both 2010 and 2016."
+  }
+ },
+ "places": {
+  "campus": [
+   {
+    "key": "summer-greenness",
+    "label": "Summer greenness",
+    "value": 0.38,
+    "unit": "NDVI",
+    "mark": "signal",
+    "sources": [
+     "landsat",
+     "parcels",
+     "osm"
+    ],
+    "asOf": "2026",
+    "method": "ndvi",
+    "note": "From satellite pictures: near 0 is pavement, near 0.8 dense leaves. 1986, 1991 and 1997 had no clear summer picture.",
+    "series": [
+     {
+      "label": "Campus",
+      "unit": "NDVI",
+      "points": [
+       [
+        1984,
+        0.524
+       ],
+       [
+        1985,
+        0.453
+       ],
+       [
+        1987,
+        0.482
+       ],
+       [
+        1988,
+        0.517
+       ],
+       [
+        1989,
+        0.49
+       ],
+       [
+        1990,
+        0.502
+       ],
+       [
+        1992,
+        0.462
+       ],
+       [
+        1993,
+        0.51
+       ],
+       [
+        1994,
+        0.46
+       ],
+       [
+        1995,
+        0.493
+       ],
+       [
+        1996,
+        0.497
+       ],
+       [
+        1998,
+        0.448
+       ],
+       [
+        1999,
+        0.486
+       ],
+       [
+        2000,
+        0.463
+       ],
+       [
+        2001,
+        0.431
+       ],
+       [
+        2002,
+        0.428
+       ],
+       [
+        2003,
+        0.422
+       ],
+       [
+        2004,
+        0.44
+       ],
+       [
+        2005,
+        0.431
+       ],
+       [
+        2006,
+        0.425
+       ],
+       [
+        2007,
+        0.4
+       ],
+       [
+        2008,
+        0.441
+       ],
+       [
+        2009,
+        0.425
+       ],
+       [
+        2010,
+        0.417
+       ],
+       [
+        2011,
+        0.419
+       ],
+       [
+        2012,
+        0.4
+       ],
+       [
+        2013,
+        0.396
+       ],
+       [
+        2014,
+        0.398
+       ],
+       [
+        2015,
+        0.389
+       ],
+       [
+        2016,
+        0.41
+       ],
+       [
+        2017,
+        0.378
+       ],
+       [
+        2018,
+        0.365
+       ],
+       [
+        2019,
+        0.384
+       ],
+       [
+        2020,
+        0.386
+       ],
+       [
+        2021,
+        0.364
+       ],
+       [
+        2022,
+        0.366
+       ],
+       [
+        2023,
+        0.358
+       ],
+       [
+        2024,
+        0.374
+       ],
+       [
+        2025,
+        0.396
+       ],
+       [
+        2026,
+        0.38
+       ]
+      ]
+     },
+     {
+      "label": "Nose Hill, for comparison",
+      "unit": "NDVI",
+      "points": [
+       [
+        1984,
+        0.404
+       ],
+       [
+        1985,
+        0.387
+       ],
+       [
+        1988,
+        0.457
+       ],
+       [
+        1989,
+        0.512
+       ],
+       [
+        1990,
+        0.623
+       ],
+       [
+        1992,
+        0.54
+       ],
+       [
+        1994,
+        0.489
+       ],
+       [
+        1995,
+        0.611
+       ],
+       [
+        1996,
+        0.598
+       ],
+       [
+        1998,
+        0.589
+       ],
+       [
+        1999,
+        0.615
+       ],
+       [
+        2000,
+        0.611
+       ],
+       [
+        2001,
+        0.562
+       ],
+       [
+        2002,
+        0.478
+       ],
+       [
+        2003,
+        0.567
+       ],
+       [
+        2004,
+        0.618
+       ],
+       [
+        2005,
+        0.478
+       ],
+       [
+        2006,
+        0.621
+       ],
+       [
+        2007,
+        0.58
+       ],
+       [
+        2008,
+        0.649
+       ],
+       [
+        2009,
+        0.563
+       ],
+       [
+        2010,
+        0.6
+       ],
+       [
+        2011,
+        0.632
+       ],
+       [
+        2012,
+        0.616
+       ],
+       [
+        2013,
+        0.605
+       ],
+       [
+        2014,
+        0.625
+       ],
+       [
+        2015,
+        0.569
+       ],
+       [
+        2016,
+        0.567
+       ],
+       [
+        2017,
+        0.578
+       ],
+       [
+        2018,
+        0.568
+       ],
+       [
+        2019,
+        0.645
+       ],
+       [
+        2020,
+        0.669
+       ],
+       [
+        2021,
+        0.524
+       ],
+       [
+        2022,
+        0.606
+       ],
+       [
+        2023,
+        0.495
+       ],
+       [
+        2024,
+        0.555
+       ],
+       [
+        2025,
+        0.604
+       ],
+       [
+        2026,
+        0.571
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "greenness-change",
+    "label": "Greenness, last ten years against 1984 to 1993",
+    "value": -24,
+    "unit": "%",
+    "mark": "signal",
+    "sources": [
+     "landsat",
+     "parcels",
+     "osm"
+    ],
+    "asOf": "1984-1993 to 2017-2026",
+    "method": "decades",
+    "note": "The pictures show that the campus got less green, not why."
+   },
+   {
+    "key": "greenness-since-2013",
+    "label": "Greenness since 2013",
+    "value": "No change proven",
+    "mark": "signal",
+    "sources": [
+     "landsat",
+     "parcels",
+     "osm"
+    ],
+    "asOf": "2013 to 2026",
+    "method": "recent"
+   },
+   {
+    "key": "hard-surface",
+    "label": "Campus under hard surface",
+    "value": 53.8,
+    "unit": "%",
+    "mark": "signal",
+    "sources": [
+     "impervious",
+     "parcels",
+     "osm"
+    ],
+    "asOf": "2023",
+    "method": "hard",
+    "note": "Buildings, pavement, roads, paths and gravel. It rose from 1995 to 2010 and has been about level since.",
+    "series": [
+     {
+      "unit": "%",
+      "points": [
+       [
+        1995,
+        44.7
+       ],
+       [
+        2010,
+        52.7
+       ],
+       [
+        2016,
+        53.4
+       ],
+       [
+        2018,
+        53.6
+       ],
+       [
+        2021,
+        53.1
+       ],
+       [
+        2023,
+        53.8
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "hard-buildings",
+    "label": "Under buildings",
+    "value": 19.8,
+    "unit": "%",
+    "mark": "signal",
+    "sources": [
+     "impervious",
+     "parcels",
+     "osm"
+    ],
+    "asOf": "2023",
+    "method": "hard",
+    "series": [
+     {
+      "unit": "%",
+      "points": [
+       [
+        1995,
+        14.5
+       ],
+       [
+        2010,
+        19.2
+       ],
+       [
+        2016,
+        19.7
+       ],
+       [
+        2018,
+        19.5
+       ],
+       [
+        2021,
+        19.8
+       ],
+       [
+        2023,
+        19.8
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "hard-paving",
+    "label": "Paved lots, plazas and concrete",
+    "value": 19.8,
+    "unit": "%",
+    "mark": "signal",
+    "sources": [
+     "impervious",
+     "parcels",
+     "osm"
+    ],
+    "asOf": "2023",
+    "method": "hard",
+    "series": [
+     {
+      "unit": "%",
+      "points": [
+       [
+        1995,
+        15.0
+       ],
+       [
+        2010,
+        17.9
+       ],
+       [
+        2016,
+        19.4
+       ],
+       [
+        2018,
+        19.6
+       ],
+       [
+        2021,
+        19.4
+       ],
+       [
+        2023,
+        19.8
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "hard-roads",
+    "label": "Under roads",
+    "value": 7.1,
+    "unit": "%",
+    "mark": "signal",
+    "sources": [
+     "impervious",
+     "parcels",
+     "osm"
+    ],
+    "asOf": "2023",
+    "method": "hard",
+    "series": [
+     {
+      "unit": "%",
+      "points": [
+       [
+        1995,
+        7.1
+       ],
+       [
+        2010,
+        7.2
+       ],
+       [
+        2016,
+        6.8
+       ],
+       [
+        2018,
+        6.8
+       ],
+       [
+        2021,
+        6.5
+       ],
+       [
+        2023,
+        7.1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "hard-paths",
+    "label": "Paths, sidewalks and curbs",
+    "value": 6.6,
+    "unit": "%",
+    "mark": "signal",
+    "sources": [
+     "impervious",
+     "parcels",
+     "osm"
+    ],
+    "asOf": "2023",
+    "method": "hard",
+    "series": [
+     {
+      "unit": "%",
+      "points": [
+       [
+        1995,
+        6.1
+       ],
+       [
+        2010,
+        7.0
+       ],
+       [
+        2016,
+        7.0
+       ],
+       [
+        2018,
+        7.2
+       ],
+       [
+        2021,
+        6.7
+       ],
+       [
+        2023,
+        6.6
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "spots": []
+}

@@ -1,0 +1,29 @@
+{
+ "note": "Hand-made joins for scripts/fetch_nserc.py and scripts/build_research.py. match: a regular expression on NSERC's own department text, in lower case; a text that fits two departments is a joint award and goes to 'Joint, other or not stated'. building: where the department is based, with the reason; null puts its money on campus as a whole, not on a building.",
+ "departments": [
+  {"department": "Biological Sciences", "match": "biological sci|(^|of )biology", "building": "BI", "why": "Its contact page gives BI 577A; the building's page lists the department's main office."},
+  {"department": "Chemistry", "match": "(?<!bio)chemistry", "building": "SB", "why": "Its contact page gives SB 605, and most of its instructors' offices are in Science B. Science A's own page still lists the department's main office."},
+  {"department": "Physics and Astronomy", "match": "^physics$|(?<!geo)physics (and|&) astr|of physics", "building": "SB", "why": "Its contact page gives SB 605; the building's page lists the department's main office."},
+  {"department": "Computer Science", "match": "computer sci", "building": "ICT", "why": "Its contact page gives ICT 602; the building's page lists the department's main office."},
+  {"department": "Electrical and Software Engineering", "match": "electrical|^elec\\.|^enel$", "building": "ICT", "why": "Its contact page gives ICT 402. Until about 2020 it was Electrical and Computer Engineering; both names are counted here."},
+  {"department": "Mathematics and Statistics", "match": "^math|mathematics", "building": "MS", "why": "Its contact page gives MS 476; the building's page lists the department."},
+  {"department": "Psychology", "match": "psychology", "building": "AD", "why": "The Administration building's page lists the department, and two of its labs state rooms there; its contact page now gives ES 356, a desk shared with two other departments."},
+  {"department": "Biomedical Engineering", "match": "biomedical eng", "building": "CCIT", "why": "Its contact page gives CCIT 208; the building's page lists the department."},
+  {"department": "Geography", "match": "geography", "building": "ES", "why": "Its directory page gives ES 356; the building's page lists the department's main office."},
+  {"department": "Earth, Energy, and Environment", "match": "geosci|geolog|geophysic|(^|of )earth", "building": "ES", "why": "Its contact page gives ES 118. Earlier names, Geology and Geophysics and then Geoscience, are counted here."},
+  {"department": "Anthropology and Archaeology", "match": "anthropolog|archaeolog", "building": "ES", "why": "Its contact page gives ES 356; the building's page lists the department's main office."},
+  {"department": "Arctic Institute of North America", "match": "arctic institute", "building": "ES", "why": "Its contact page gives ES 1040."},
+  {"department": "Chemical and Petroleum Engineering", "match": "chemical (and|eng|& )|petroleum", "building": "ENB", "why": "Its contact page gives ENB 202."},
+  {"department": "Civil Engineering", "match": "civil eng", "building": "ENE", "why": "Its contact page gives ENE 231."},
+  {"department": "Geomatics Engineering", "match": "geomatics|surveying", "building": "ENE", "why": "Its contact page gives ENE 231. Called Surveying Engineering until 1991."},
+  {"department": "Mechanical and Manufacturing Engineering", "match": "mechanical", "building": "MEB", "why": "Its contact page was not read; its instructors' public pages put nearly all their offices in this building."},
+  {"department": "Kinesiology", "match": "kinesiology|physical education", "building": "KNB", "why": "The faculty's main office is KNB 135."},
+  {"department": "Haskayne School of Business", "match": "haskayne|(^|of )management|operations management", "building": "SH", "why": "Scurfield Hall's page lists the Dean's Office. Called the Faculty of Management until about 2001."},
+  {"department": "Architecture, Planning and Landscape", "match": "environmental design|architecture", "building": "PF", "why": "The building's page lists the school. Called the Faculty of Environmental Design before."},
+  {"department": "Schulich School of Engineering, no department named", "match": "^schulich school of engineering$|^engineering( \\(faculty\\)|, faculty of)?$", "building": null, "why": "The school has departments in several buildings."},
+  {"department": "Faculty of Science, no department named", "match": "^science( \\(faculty\\)|, faculty of)?$|^faculty of science$", "building": null, "why": "The faculty has departments in several buildings."},
+  {"department": "Veterinary Medicine", "match": "veterinary|ecosystem and public health|comparative biology|production animal|^cbem$", "building": null, "why": "Mostly Foothills and Spy Hill, not the main campus."},
+  {"department": "Medicine, all departments", "match": "(?<!veterinary )(?<!experimental )medicine|(?<!bio)medical (?!sci)|obstetric|physiology|biochem|anatomy|microbiolog|radiolog|neuro|surgery|psychiatr|pa?ediatr|cardiac|pharmacolog|community health|oncolog", "building": null, "why": "Foothills campus. Its departments are counted as one, because many hold one award a year."},
+  {"department": "University offices", "match": "head office|office of|research services|vice-president|president", "building": null, "why": "Paid to the university as a whole, not to a department."}
+ ]
+}

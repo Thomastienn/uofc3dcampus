@@ -2,6 +2,7 @@
 // car park), picked on the map (MapModePicker.tsx). Pure (no DOM): which colour each gets, and the legend that says what the colours mean.
 import type { OpenState } from "../facts/hours/closed.ts";
 import type { LotKind } from "../../map/places/parking/parking.ts";
+import { amount, MODE_KEYS, type FoundIndex, type FoundMode, type FoundModeName } from "../../findings/found.ts";
 import { facultiesOf } from "./faculty.ts";
 
 /** The picker's sections, in reading order. */
@@ -14,9 +15,11 @@ export const MAP_MODES = {
   food: ["Food", "Food and coffee spots listed in each building", "life"],
   seats: ["Seats", "Classroom seats in each building", "life"],
   parking: ["Parking", "Who can park in each lot", "life"],
+  washrooms: ["Washrooms", "Classroom seats for each washroom", "life"],
   faculty: ["Faculty", "Faculty offices in each building", "land"],
   year: ["Year built", "When each building was first completed", "land"],
   height: ["Height", "How tall each building is", "land"],
+  energy: ["Energy", "Energy each building uses per m²", "land"],
   ground: ["Elevation", "How high the ground is", "land"],
 } as const satisfies Record<string, readonly [string, string, keyof typeof GROUPS | null]>;
 export type MapMode = keyof typeof MAP_MODES;
@@ -51,6 +54,13 @@ const say = (n: number) => n.toLocaleString("en-CA");
 /** "1 to 4", "5 to 9", "20 or more"; a class of one number is that number. */
 const counts = (tos: number[]) => classes(tos, (from, to) => (to === Infinity ? `${say(from)} or more` : to - 1 <= Math.max(from, 1) ? say(to - 1) : `${say(Math.max(from, 1))} to ${say(to - 1)}`));
 const STUDY = counts([5, 10, 15, 20]), FOOD = counts([2, 10]), SEATS = counts([100, 250, 500, 1000, 2000]);
+/** A mode made from findings: six classes with about as many buildings each, at round numbers, as the spread is only known once the data is in. */
+function foundClasses({ unit, values }: FoundMode): Class[] {
+  const vs = Object.values(values).sort((a, b) => a - b), round = (n: number) => +n.toPrecision(2);
+  const tos = [...new Set([1, 2, 3, 4, 5].map((i) => round(vs[Math.floor((i * vs.length) / 6)])))].filter((t) => t > vs[0] && t <= vs.at(-1)!);
+  return tos.length ? classes(tos, (from, to) => (from < 0 ? `Under ${amount(to, unit)}` : to === Infinity ? `${amount(from, unit)} and over` : `${amount(from)} to ${amount(to, unit)}`)) : classes([], () => amount(vs[0], unit));
+}
+export const isFound = (m: MapMode): m is FoundModeName => m in MODE_KEYS;
 const pick = (cs: Class[], v: number | null | undefined) => (v ? cs.find((c) => v < c.to)!.color : UNKNOWN);
 
 /** The year a building was first completed, from the Facilities page's dates as printed ("Original: September 1960"), or null.
@@ -73,6 +83,8 @@ export function yearBuilt(code: string, dates: string[] = [], name = ""): number
 /** What the colours go by, each by building code; count: study spots, food outlets or seats, by the mode. */
 export interface Facts {
   state: (b: string) => OpenState["state"]; dates: (b: string) => string[] | undefined; name: (b: string) => string | undefined; heightM: (b: string) => number | undefined;
+  /** The modes made from findings, once in. */
+  found?: FoundIndex["modes"] | null;
   inside: (b: string) => string[] | undefined; count: (m: "study" | "food" | "seats", b: string) => number | undefined;
 }
 /** A building's colour in mode `m`. */
@@ -82,6 +94,10 @@ export function colorOf(m: MapMode, b: string, f: Facts): string {
   if (m === "study") return pick(STUDY, f.count(m, b));
   if (m === "food") return pick(FOOD, f.count(m, b));
   if (m === "seats") return pick(SEATS, f.count(m, b));
+  if (isFound(m)) {
+    const d = f.found?.[m], v = d?.values[b];
+    return d && v !== undefined ? foundClasses(d).find((c) => v < c.to)!.color : UNKNOWN; // 0 is a value here
+  }
   if (m === "faculty") {
     const all = facultiesOf(f.inside(b));
     return all.length > 1 ? SEVERAL : (FACULTIES[all[0]] ?? UNKNOWN);
@@ -95,8 +111,9 @@ export function lotColor(kinds: Pick<LotKind, "public">[]): string {
 }
 
 /** The legend's rows for mode `m`, in reading order. later: when "later" lots open to everyone, "3:30 p.m.". */
-export function legend(m: MapMode, later = "3:30 p.m."): Row[] {
+export function legend(m: MapMode, later = "3:30 p.m.", found?: FoundIndex["modes"] | null): Row[] {
   const none = { color: UNKNOWN, label: "None listed" };
+  if (isFound(m)) return [...(found?.[m] ? foundClasses(found[m]).reverse() : []), { color: UNKNOWN, label: "Not known" }];
   if (m === "open") return [{ color: OPEN, label: "Open" }, { color: CLOSED, label: "Closed" }, { color: UNKNOWN, label: "Hours not known" }];
   if (m === "year") return [...YEARS, { color: UNKNOWN, label: "Year not known" }];
   if (m === "height") return [...HEIGHTS].reverse();

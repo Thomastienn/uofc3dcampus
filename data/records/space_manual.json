@@ -1,0 +1,17 @@
+{
+ "why": "Which building of ours a building name in the Fact Books' space tables is. Joined by hand on the name. A name that stands for several blocks lists each. Names with no plan here (residences, trailers, off-campus sites, buildings since pulled down) are left out.",
+ "notes": {"BI": "The book prints 49,835 m² for 2006-07 and 32,064 the year after: shown as printed."},
+ "names": {
+  "Administration": ["AD"], "Art": ["AB"], "Art and Parkade": ["AB"], "Biological Sciences": ["BI"],
+  "Calgary Centre for Innovative Technology": ["CCIT"], "Child Care Centre": ["CC"], "Child Development Centre": ["CDC"],
+  "Craigie Hall": ["CHC", "CHD", "CHE", "CHF", "CHG"], "Dining Centre": ["DC"], "Earth Sciences": ["ES"], "Education": ["EDC", "EDT"],
+  "Energy Resources Research Building": ["ERR"], "Engineering": ["ENA", "ENB", "ENC", "END", "ENE", "ENF", "ENG"],
+  "General Services Building": ["GS"], "Grounds": ["GR"], "Health Sciences Centre": ["HSC"], "Heritage Medical Research": ["HMRB"],
+  "Information & Communication Technology": ["ICT"], "Kinesiology": ["KNA", "KNB"], "MacEwan Hall": ["MH"], "MacEwan Student Centre": ["MSC"],
+  "MacKimmie Library": ["MT"], "Materials Handling": ["MF"], "Mathematical Sciences": ["MS"], "Mechanical Engineering": ["MEB"],
+  "Murray Fraser Hall": ["MFH"], "Olympic Oval": ["OO"], "Olympic Volunteer Centre": ["OVC"], "Petro Canada (Mechanical Engineering)": ["MEB"],
+  "Physical Education": ["KNA", "KNB"], "Physical Plant": ["PP"], "Professional Faculties": ["PF"], "Reeve Theatre": ["RT"], "Rozsa Centre": ["RC"],
+  "Science A": ["SA"], "Science B": ["SB"], "Science Theatres": ["ST"], "Scurfield Hall": ["SH"], "Social Sciences": ["SS"],
+  "University Research Centre": ["URC"]
+ }
+}

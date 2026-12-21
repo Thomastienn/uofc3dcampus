@@ -47,6 +47,26 @@ CREDITED = {
     "past_outlines.json": "fetch_past_outlines.py",
     "pass.json": "fetch_pass.py",
 }
+# topic of data/findings -> the script that reads its sources: (part of the url, script), the first that fits. A topic made only of
+# sources that already have a row needs none.
+FOUND = {
+    "canopy": [("", "fetch_environment.py")],
+    "climate-and-air": [("FactBook", "fetch_factbooks.py"), ("", "fetch_environment.py")],
+    "counts": [("trafficcounts", "build_caltracs.py"), ("", "fetch_counts.py")],
+    "energy": [("", "fetch_energy_plan.py")],
+    "history": [("asc.ucalgary.ca", "fetch_built_history.py"), ("leed", "build_history.py")],
+    "labs": [("", "build_units.py")],
+    "land": [("landsat", "fetch_landsat.py"), ("", "fetch_hard_surface.py")],
+    "people-and-money": [("web.archive.org", "fetch_factbooks.py"), ("", "fetch_university_numbers.py")],
+    "planned": [("6933-unw5", "fetch_city_permits.py"), ("", "fetch_capital_projects.py")],
+    "power": [("", "fetch_environment.py")],
+    "research": [("open.canada.ca", "fetch_nserc.py"), ("", "fetch_research_totals.py")],
+    "safety": [("", "fetch_safety.py")],
+    "space": [("", "fetch_factbooks.py")],
+    "units": [("", "build_units.py")],
+    "wildlife": [("", "fetch_environment.py")],
+    "works": [("", "fetch_city_permits.py")],
+}
 # start of a url -> its licence, for the rows that come from credits
 LICENCES = {
     OSM: ODBL,
@@ -92,6 +112,22 @@ def credited():
                     r["gives"].append(c["what"])
                 if read and r["fetched"]:
                     r["fetched"] = min(r["fetched"], read)
+    return list(rows.values())
+
+
+def found(have):
+    """The sources of the findings that no other file credits. have: the urls that have a row."""
+    rows = {}
+    for path in sorted(DATA.glob("findings/*.json")):
+        doc = json.loads(path.read_text())
+        for s in doc["sources"].values():
+            if s["url"] in have or s["url"].startswith("https://www.openstreetmap.org/"):
+                continue
+            script = next((f"scripts/{f}" for part, f in FOUND.get(doc["topic"], []) if part in s["url"]), None)
+            if not script:
+                raise SystemExit(f"no script in FOUND for {doc['topic']}: {s['url']}")
+            r = rows.setdefault((s["name"], s["url"], script), row(s["name"], s["url"], [], script, s["licence"], s["read"]))
+            r["gives"].append(doc["title"])
     return list(rows.values())
 
 
@@ -177,11 +213,16 @@ def other():
             "https://registry.opendata.aws/copernicus-dem/", ["The Rockies on the horizon"], "scripts/fetch_horizon.py",
             "Copernicus licence, credit required"),
         row("Open-Meteo", "https://open-meteo.com/", ["Weather"], "viewer/src/life/weather.ts", "CC BY 4.0", "live"),
+        *(row(name, url, ["Offices of the instructors the class search names"], "scripts/fetch_instructor_offices.py",
+              fetched=min(o["read"] for o in load("instructor_offices.json").values()))
+          for name, url in (("UCalgary Profiles", "https://profiles.ucalgary.ca/people-directory"),
+                            ("Haskayne School of Business, directory", "https://haskayne.ucalgary.ca/contacts/directory"))),
     ]
 
 
 def build():
-    return {"formatVersion": 1, "sources": credited() + other() + feeds()}
+    rows = credited() + other() + feeds()
+    return {"formatVersion": 1, "sources": rows + found({r["url"] for r in rows})}
 
 
 if __name__ == "__main__":

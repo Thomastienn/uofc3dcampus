@@ -1,0 +1,2306 @@
+{
+ "formatVersion": 1,
+ "topic": "energy",
+ "title": "Energy",
+ "sources": {
+  "plan": {
+   "name": "University of Calgary, Energy Demand Management Plan, Appendices D and E",
+   "url": "https://ucalgary.ca/live-uc-ucalgary-site/sites/default/files/teams/138/2021.10.07%20EDMP%20Final.pdf",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "October 2021, energy of 2018/19"
+  },
+  "solar": {
+   "name": "University of Calgary, Climate and Energy page (a 2026 copy)",
+   "url": "https://ucalgary.ca/sustainability/our-sustainable-campus/climate-and-energy",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  }
+ },
+ "methods": {
+  "median": {
+   "formula": "The building's kWh per m² against the median of the main campus buildings the plan puts in the same kind.",
+   "check": "Total kWh over kWh per m² gives a floor area. Of 34 main campus rows with floor plans to scale, 33 come within 25% of the plans, and the other, the Arts Building, seems to leave its parkade out.",
+   "wrongIf": "The plan's kinds are broad: a hall with a pool, a kitchen or many labs uses more than its neighbours for good reason. The year is 2018/19."
+  },
+  "sum": {
+   "formula": "The plan's totals added up for its main campus buildings.",
+   "check": "All 51 totals in the plan add up to 428,766,870 kWh; it prints 428,766,875.",
+   "wrongIf": "The plan leaves out a building or counts one twice."
+  }
+ },
+ "places": {
+  "AB": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 5415941,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 469,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "27% more than the middle office building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 370.5 kWh/m². The plan sets the kind."
+   }
+  ],
+  "AD": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 6461183,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 543,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "47% more than the middle office building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 370.5 kWh/m². The plan sets the kind."
+   }
+  ],
+  "BI": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 14250335,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 428,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "8% less than the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "CC": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 400787,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 396,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "11% more than the middle sports or student services building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 356 kWh/m². The plan sets the kind."
+   }
+  ],
+  "CCIT": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 7320344,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 768,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "66% more than the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "CDC": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 2319853,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 149,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "60% less than the middle office building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 370.5 kWh/m². The plan sets the kind."
+   },
+   {
+    "key": "solar-power",
+    "label": "Solar panels",
+    "value": "43.4 kW on the roof",
+    "mark": "fact",
+    "sources": [
+     "solar"
+    ],
+    "note": "The university's page for the building says up to 65,000 kWh a year, and puts the panels on the south wall.",
+    "asOf": "2007"
+   }
+  ],
+  "CHC": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 5307647,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks C to G."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 296,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks C to G."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "CHD": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 5307647,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks C to G."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 296,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks C to G."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "CHE": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 5307647,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks C to G."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 296,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks C to G."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "CHF": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 5307647,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks C to G."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 296,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks C to G."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "CHG": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 5307647,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks C to G."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 296,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks C to G."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "CSB": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 8821046,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 900,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   }
+  ],
+  "DC": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 2321380,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 326,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "8% less than the middle sports or student services building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 356 kWh/m². The plan sets the kind."
+   }
+  ],
+  "EDC": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 6735863,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for the Classroom Block and the Tower."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 284,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for the Classroom Block and the Tower."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "EDT": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 6735863,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for the Classroom Block and the Tower."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 284,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for the Classroom Block and the Tower."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "EEEL": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 11639006,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 459,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "ENA": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 26177294,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 464,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "ENB": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 26177294,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 464,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "ENC": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 26177294,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 464,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "END": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 26177294,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 464,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "ENE": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 26177294,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 464,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "ENF": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 26177294,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 464,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "ENG": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 26177294,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 464,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "One number for blocks A to G."
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   },
+   {
+    "key": "solar-power",
+    "label": "Solar panels",
+    "value": "60 kW on the roof",
+    "mark": "fact",
+    "sources": [
+     "solar"
+    ],
+    "note": "Expected to make over 66,000 kWh a year."
+   }
+  ],
+  "ES": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 15739330,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 607,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "31% more than the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "GR": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 428296,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 322,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "10% less than the middle sports or student services building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 356 kWh/m². The plan sets the kind."
+   }
+  ],
+  "HDL": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 11100167,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 1303,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   }
+  ],
+  "HMRB": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 22189915,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 1053,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   }
+  ],
+  "HRIC": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 50405332,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 615,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   }
+  ],
+  "HSC": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 56052239,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 794,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   }
+  ],
+  "ICT": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 4707892,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 264,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "11% less than the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "KNA": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 6896234,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 386,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "8% more than the middle sports or student services building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 356 kWh/m². The plan sets the kind."
+   }
+  ],
+  "KNB": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 6115077,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 226,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "37% less than the middle sports or student services building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 356 kWh/m². The plan sets the kind."
+   }
+  ],
+  "MEB": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 1766880,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 285,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "39% less than the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "MFH": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 5138775,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 381,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "29% more than the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "MH": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 8870113,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 568,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "60% more than the middle sports or student services building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 356 kWh/m². The plan sets the kind."
+   }
+  ],
+  "MS": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 11424615,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 642,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "117% more than the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "MSC": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 6297134,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 269,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "24% less than the middle sports or student services building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 356 kWh/m². The plan sets the kind."
+   }
+  ],
+  "MT": [
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "note": "The plan prints 0 and \"No current data\": it was being rebuilt."
+   }
+  ],
+  "OO": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 12977013,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 519,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "46% more than the middle sports or student services building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 356 kWh/m². The plan sets the kind."
+   }
+  ],
+  "OVC": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 1781967,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 393,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "6% more than the middle office building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 370.5 kWh/m². The plan sets the kind."
+   }
+  ],
+  "PF": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 6142767,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 348,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "6% less than the middle office building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 370.5 kWh/m². The plan sets the kind."
+   }
+  ],
+  "PP": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 1367346,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 251,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "32% less than the middle office building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 370.5 kWh/m². The plan sets the kind."
+   }
+  ],
+  "RC": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 786142,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 211,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "29% less than the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "RT": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 788204,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 301,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "SA": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 6667515,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 465,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "SB": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 6961313,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 403,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "13% less than the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "SH": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 3656963,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 248,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "16% less than the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "SS": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 6610553,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 291,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "About the same as the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   },
+   {
+    "key": "solar-power",
+    "label": "Solar panels",
+    "value": "225 kW on the south wall, 1,100 m²",
+    "mark": "fact",
+    "sources": [
+     "solar"
+    ],
+    "note": "The page says it covers 90 per cent of the building's electrical load power.",
+    "asOf": "February 2023"
+   }
+  ],
+  "ST": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 3482195,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 325,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "10% more than the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "TFDL": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 9326567,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 363,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "23% more than the middle classroom building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 11 uses 296 kWh/m². The plan sets the kind."
+   }
+  ],
+  "TI": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 960597,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 203,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "45% less than the middle office building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 8 uses 370.5 kWh/m². The plan sets the kind."
+   }
+  ],
+  "URC": [
+   {
+    "key": "energy-total",
+    "label": "Energy used in a year",
+    "value": 25115209,
+    "unit": "kWh",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-per-m2",
+    "label": "Energy per square metre in a year",
+    "value": 816,
+    "unit": "kWh/m²",
+    "mark": "fact",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19"
+   },
+   {
+    "key": "energy-vs-kind",
+    "label": "Energy per square metre against its kind",
+    "value": "76% more than the middle laboratory building",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "median",
+    "note": "The middle one of 9 uses 464 kWh/m². The plan sets the kind."
+   }
+  ],
+  "campus": [
+   {
+    "key": "energy-total-campus",
+    "label": "Energy used in a year by main campus buildings",
+    "value": 274497640,
+    "unit": "kWh",
+    "mark": "signal",
+    "sources": [
+     "plan"
+    ],
+    "asOf": "2018/19",
+    "method": "sum",
+    "note": "45 buildings and complexes in the plan, not all of campus."
+   }
+  ]
+ },
+ "spots": [
+  {
+   "id": "AU",
+   "kind": "residence",
+   "name": "Aurora Hall",
+   "at": [
+    51.074965,
+    -114.134137
+   ],
+   "findings": [
+    {
+     "key": "energy-total",
+     "label": "Energy used in a year",
+     "value": 1813204,
+     "unit": "kWh",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-per-m2",
+     "label": "Energy per square metre in a year",
+     "value": 156,
+     "unit": "kWh/m²",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-vs-kind",
+     "label": "Energy per square metre against its kind",
+     "value": "31% less than the middle residence",
+     "mark": "signal",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19",
+     "method": "median",
+     "note": "The middle one of 9 uses 226 kWh/m². The plan sets the kind."
+    }
+   ]
+  },
+  {
+   "id": "CD",
+   "kind": "residence",
+   "name": "Cascade Hall",
+   "at": [
+    51.0760013,
+    -114.1374598
+   ],
+   "findings": [
+    {
+     "key": "energy-total",
+     "label": "Energy used in a year",
+     "value": 3158908,
+     "unit": "kWh",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-per-m2",
+     "label": "Energy per square metre in a year",
+     "value": 198,
+     "unit": "kWh/m²",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-vs-kind",
+     "label": "Energy per square metre against its kind",
+     "value": "12% less than the middle residence",
+     "mark": "signal",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19",
+     "method": "median",
+     "note": "The middle one of 9 uses 226 kWh/m². The plan sets the kind."
+    }
+   ]
+  },
+  {
+   "id": "CR",
+   "kind": "residence",
+   "name": "Crowsnest Hall",
+   "at": [
+    51.0791616,
+    -114.1350187
+   ],
+   "findings": [
+    {
+     "key": "energy-total",
+     "label": "Energy used in a year",
+     "value": 4428321,
+     "unit": "kWh",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-per-m2",
+     "label": "Energy per square metre in a year",
+     "value": 238,
+     "unit": "kWh/m²",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-vs-kind",
+     "label": "Energy per square metre against its kind",
+     "value": "5% more than the middle residence",
+     "mark": "signal",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19",
+     "method": "median",
+     "note": "The middle one of 9 uses 226 kWh/m². The plan sets the kind."
+    }
+   ]
+  },
+  {
+   "id": "GL",
+   "kind": "residence",
+   "name": "Glacier Hall",
+   "at": [
+    51.0756511,
+    -114.1360002
+   ],
+   "findings": [
+    {
+     "key": "energy-total",
+     "label": "Energy used in a year",
+     "value": 1940480,
+     "unit": "kWh",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-per-m2",
+     "label": "Energy per square metre in a year",
+     "value": 254,
+     "unit": "kWh/m²",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-vs-kind",
+     "label": "Energy per square metre against its kind",
+     "value": "12% more than the middle residence",
+     "mark": "signal",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19",
+     "method": "median",
+     "note": "The middle one of 9 uses 226 kWh/m². The plan sets the kind."
+    }
+   ]
+  },
+  {
+   "id": "IH",
+   "kind": "residence",
+   "name": "International House",
+   "at": [
+    51.0761453,
+    -114.1328926
+   ],
+   "findings": [
+    {
+     "key": "energy-total",
+     "label": "Energy used in a year",
+     "value": 4293682,
+     "unit": "kWh",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-per-m2",
+     "label": "Energy per square metre in a year",
+     "value": 411,
+     "unit": "kWh/m²",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-vs-kind",
+     "label": "Energy per square metre against its kind",
+     "value": "82% more than the middle residence",
+     "mark": "signal",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19",
+     "method": "median",
+     "note": "The middle one of 9 uses 226 kWh/m². The plan sets the kind."
+    }
+   ]
+  },
+  {
+   "id": "KA",
+   "kind": "residence",
+   "name": "Kananaskis Hall",
+   "at": [
+    51.0753493,
+    -114.1347964
+   ],
+   "findings": [
+    {
+     "key": "energy-total",
+     "label": "Energy used in a year",
+     "value": 2403013,
+     "unit": "kWh",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-per-m2",
+     "label": "Energy per square metre in a year",
+     "value": 226,
+     "unit": "kWh/m²",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-vs-kind",
+     "label": "Energy per square metre against its kind",
+     "value": "About the same as the middle residence",
+     "mark": "signal",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19",
+     "method": "median",
+     "note": "The middle one of 9 uses 226 kWh/m². The plan sets the kind."
+    }
+   ]
+  },
+  {
+   "id": "OL",
+   "kind": "residence",
+   "name": "Olympus Hall",
+   "at": [
+    51.0750249,
+    -114.1357476
+   ],
+   "findings": [
+    {
+     "key": "energy-total",
+     "label": "Energy used in a year",
+     "value": 1170749,
+     "unit": "kWh",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-per-m2",
+     "label": "Energy per square metre in a year",
+     "value": 178,
+     "unit": "kWh/m²",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-vs-kind",
+     "label": "Energy per square metre against its kind",
+     "value": "21% less than the middle residence",
+     "mark": "signal",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19",
+     "method": "median",
+     "note": "The middle one of 9 uses 226 kWh/m². The plan sets the kind."
+    }
+   ]
+  },
+  {
+   "id": "RU",
+   "kind": "residence",
+   "name": "Rundle Hall",
+   "at": [
+    51.0750276,
+    -114.1327786
+   ],
+   "findings": [
+    {
+     "key": "energy-total",
+     "label": "Energy used in a year",
+     "value": 2508064,
+     "unit": "kWh",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-per-m2",
+     "label": "Energy per square metre in a year",
+     "value": 234,
+     "unit": "kWh/m²",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-vs-kind",
+     "label": "Energy per square metre against its kind",
+     "value": "About the same as the middle residence",
+     "mark": "signal",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19",
+     "method": "median",
+     "note": "The middle one of 9 uses 226 kWh/m². The plan sets the kind."
+    }
+   ]
+  },
+  {
+   "id": "YA",
+   "kind": "residence",
+   "name": "Yamnuska Hall",
+   "at": [
+    51.0750893,
+    -114.1372153
+   ],
+   "findings": [
+    {
+     "key": "energy-total",
+     "label": "Energy used in a year",
+     "value": 3835963,
+     "unit": "kWh",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-per-m2",
+     "label": "Energy per square metre in a year",
+     "value": 176,
+     "unit": "kWh/m²",
+     "mark": "fact",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19"
+    },
+    {
+     "key": "energy-vs-kind",
+     "label": "Energy per square metre against its kind",
+     "value": "22% less than the middle residence",
+     "mark": "signal",
+     "sources": [
+      "plan"
+     ],
+     "asOf": "2018/19",
+     "method": "median",
+     "note": "The middle one of 9 uses 226 kWh/m². The plan sets the kind."
+    }
+   ]
+  }
+ ]
+}

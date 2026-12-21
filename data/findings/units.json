@@ -1,0 +1,2045 @@
+{
+ "formatVersion": 1,
+ "topic": "units",
+ "title": "Offices and desks",
+ "sources": {
+  "arts-about-faculty-and-staff-get-help-arts-it-arts-it-afc-lab": {
+   "name": "University of Calgary, arts.ucalgary.ca: Arts Faculty Computer Lab (AFC Lab)",
+   "url": "https://arts.ucalgary.ca/about/faculty-and-staff/get-help/arts-it/arts-it-afc-lab",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-anthropology-archaeology-contact": {
+   "name": "University of Calgary, arts.ucalgary.ca: Anthropology and Archaeology, department office",
+   "url": "https://arts.ucalgary.ca/anthropology-archaeology/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-calgary-distinguished-writers-program-contact": {
+   "name": "University of Calgary, arts.ucalgary.ca: Calgary Distinguished Writers Program",
+   "url": "https://arts.ucalgary.ca/calgary-distinguished-writers-program/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-calgary-institute-humanities-contact": {
+   "name": "University of Calgary, arts.ucalgary.ca: Calgary Institute for the Humanities",
+   "url": "https://arts.ucalgary.ca/calgary-institute-humanities/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-centre-military-security-strategic-studies-contact": {
+   "name": "University of Calgary, arts.ucalgary.ca: Centre for Military, Security and Strategic Studies",
+   "url": "https://arts.ucalgary.ca/centre-military-security-strategic-studies/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-communication-media-film-contact-communication-media-and-film-directory": {
+   "name": "University of Calgary, arts.ucalgary.ca: Communication, Media and Film, department office",
+   "url": "https://arts.ucalgary.ca/communication-media-film/contact/communication-media-and-film-directory",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-contacts-contact-us-deans-office-and-business-units": {
+   "name": "University of Calgary, arts.ucalgary.ca: Faculty of Arts, Dean's Office",
+   "url": "https://arts.ucalgary.ca/contacts/contact-us/deans-office-and-business-units",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-creative-performing-arts-contact-creative-and-performing-arts-directory": {
+   "name": "University of Calgary, arts.ucalgary.ca: Creative and Performing Arts, school office",
+   "url": "https://arts.ucalgary.ca/creative-performing-arts/contact/creative-and-performing-arts-directory",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-creative-performing-arts-theatre-services-contacts": {
+   "name": "University of Calgary, arts.ucalgary.ca: University Theatre Services",
+   "url": "https://arts.ucalgary.ca/creative-performing-arts/theatre-services/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-current-students-graduate-contacts": {
+   "name": "University of Calgary, arts.ucalgary.ca: Arts Graduate Students' Centre",
+   "url": "https://arts.ucalgary.ca/current-students/graduate/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-current-students-undergraduate-arts-co-operative-education-program-contact-arts-co-op": {
+   "name": "University of Calgary, arts.ucalgary.ca: Arts Co-operative Education Program",
+   "url": "https://arts.ucalgary.ca/current-students/undergraduate/arts-co-operative-education-program/contact-arts-co-op",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-current-students-undergraduate-contacts": {
+   "name": "University of Calgary, arts.ucalgary.ca: Arts Students' Centre, undergraduate advising",
+   "url": "https://arts.ucalgary.ca/current-students/undergraduate/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-economics-contact": {
+   "name": "University of Calgary, arts.ucalgary.ca: Economics, department office",
+   "url": "https://arts.ucalgary.ca/economics/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-english-contact-english-directory": {
+   "name": "University of Calgary, arts.ucalgary.ca: English, department office",
+   "url": "https://arts.ucalgary.ca/english/contact/english-directory",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-geography-contact-geography-directory": {
+   "name": "University of Calgary, arts.ucalgary.ca: Geography, department office",
+   "url": "https://arts.ucalgary.ca/geography/contact/geography-directory",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-history-contact": {
+   "name": "University of Calgary, arts.ucalgary.ca: History, department office",
+   "url": "https://arts.ucalgary.ca/history/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-international-indigenous-studies-contact": {
+   "name": "University of Calgary, arts.ucalgary.ca: International Indigenous Studies, office",
+   "url": "https://arts.ucalgary.ca/international-indigenous-studies/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-language-research-centre-contact": {
+   "name": "University of Calgary, arts.ucalgary.ca: Language Research Centre",
+   "url": "https://arts.ucalgary.ca/language-research-centre/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-languages-linguistics-literatures-cultures-contact-directory": {
+   "name": "University of Calgary, arts.ucalgary.ca: Languages, Linguistics, Literatures and Cultures, school office",
+   "url": "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/contact/directory",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-languages-linguistics-literatures-cultures-french-francophone-studies-home-contact": {
+   "name": "University of Calgary, arts.ucalgary.ca: French Centre",
+   "url": "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/french-francophone-studies/home/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-philosophy-contact-philosophy-directory": {
+   "name": "University of Calgary, arts.ucalgary.ca: Philosophy, department office",
+   "url": "https://arts.ucalgary.ca/philosophy/contact/philosophy-directory",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-political-science-contact-political-science-directory": {
+   "name": "University of Calgary, arts.ucalgary.ca: Political Science, department office",
+   "url": "https://arts.ucalgary.ca/political-science/contact/political-science-directory",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-psychology-clinic-contacts": {
+   "name": "University of Calgary, arts.ucalgary.ca: Psychology Clinic",
+   "url": "https://arts.ucalgary.ca/psychology-clinic/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-psychology-contact-psychology-directory": {
+   "name": "University of Calgary, arts.ucalgary.ca: Psychology, department office",
+   "url": "https://arts.ucalgary.ca/psychology/contact/psychology-directory",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-sociology-contact-sociology-directory": {
+   "name": "University of Calgary, arts.ucalgary.ca: Sociology, department office",
+   "url": "https://arts.ucalgary.ca/sociology/contact/sociology-directory",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "grad-contacts": {
+   "name": "University of Calgary, grad.ucalgary.ca: Faculty of Graduate Studies",
+   "url": "https://grad.ucalgary.ca/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "haskayne-current-students-career-student-experience-contact-us": {
+   "name": "University of Calgary, haskayne.ucalgary.ca: Haskayne undergraduate career services and co-op",
+   "url": "https://haskayne.ucalgary.ca/current-students/career-student-experience/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "haskayne-research-and-faculty-explore-haskayne-research-contact-us": {
+   "name": "University of Calgary, haskayne.ucalgary.ca: Haskayne Research and Faculty, reception",
+   "url": "https://haskayne.ucalgary.ca/research-and-faculty/explore-haskayne-research/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "kinesiology-contacts": {
+   "name": "University of Calgary, kinesiology.ucalgary.ca: Faculty of Kinesiology, main office",
+   "url": "https://kinesiology.ucalgary.ca/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "kinesiology-future-students-graduates-contacts-help": {
+   "name": "University of Calgary, kinesiology.ucalgary.ca: Kinesiology Graduate Office",
+   "url": "https://kinesiology.ucalgary.ca/future-students/graduates/contacts-help",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "law-contacts-deans-office": {
+   "name": "University of Calgary, law.ucalgary.ca: Law, admissions",
+   "url": "https://law.ucalgary.ca/contacts/deans-office",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "library-hours": {
+   "name": "University of Calgary, library.ucalgary.ca: Business Library",
+   "url": "https://library.ucalgary.ca/hours",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "library-research-data-centre-contact-us": {
+   "name": "University of Calgary, library.ucalgary.ca: Research Data Centre",
+   "url": "https://library.ucalgary.ca/research-data-centre/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "nursing-contacts": {
+   "name": "University of Calgary, nursing.ucalgary.ca: Faculty of Nursing, Dean's Administrative Office",
+   "url": "https://nursing.ucalgary.ca/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "nursing-contacts-get-support-nursing-advancement-team": {
+   "name": "University of Calgary, nursing.ucalgary.ca: Nursing Advancement Team",
+   "url": "https://nursing.ucalgary.ca/contacts/get-support/nursing-advancement-team",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "nursing-contacts-get-support-technology-integrated-learning-team": {
+   "name": "University of Calgary, nursing.ucalgary.ca: Nursing Technology Integrated Learning Team (TILT)",
+   "url": "https://nursing.ucalgary.ca/contacts/get-support/technology-integrated-learning-team",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "nursing-contacts-get-support-undergraduate-graduate-programs-office": {
+   "name": "University of Calgary, nursing.ucalgary.ca: Nursing Undergraduate and Graduate Programs Office, drop-in advising",
+   "url": "https://nursing.ucalgary.ca/contacts/get-support/undergraduate-graduate-programs-office",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "profiles-node-27394": {
+   "name": "University of Calgary, profiles.ucalgary.ca: Office of the Vice-President (Research), communications",
+   "url": "https://profiles.ucalgary.ca/node/27394",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "profiles-node-27462": {
+   "name": "University of Calgary, profiles.ucalgary.ca: Supply Chain Management",
+   "url": "https://profiles.ucalgary.ca/node/27462",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "schulich-biomedical-contacts": {
+   "name": "University of Calgary, schulich.ucalgary.ca: Biomedical Engineering, department office",
+   "url": "https://schulich.ucalgary.ca/biomedical/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "schulich-ceere-contacts": {
+   "name": "University of Calgary, schulich.ucalgary.ca: Centre for Environmental Engineering Research and Education",
+   "url": "https://schulich.ucalgary.ca/ceere/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "schulich-chemical-petroleum-contacts": {
+   "name": "University of Calgary, schulich.ucalgary.ca: Chemical and Petroleum Engineering, department office",
+   "url": "https://schulich.ucalgary.ca/chemical-petroleum/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "schulich-civil-contacts": {
+   "name": "University of Calgary, schulich.ucalgary.ca: Civil Engineering, department office",
+   "url": "https://schulich.ucalgary.ca/civil/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "schulich-contact": {
+   "name": "University of Calgary, schulich.ucalgary.ca: Schulich School of Engineering, Dean's Office",
+   "url": "https://schulich.ucalgary.ca/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "schulich-electrical-computer-contacts": {
+   "name": "University of Calgary, schulich.ucalgary.ca: Electrical and Software Engineering, department office",
+   "url": "https://schulich.ucalgary.ca/electrical-computer/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "schulich-geomatics-contacts": {
+   "name": "University of Calgary, schulich.ucalgary.ca: Geomatics Engineering, department office",
+   "url": "https://schulich.ucalgary.ca/geomatics/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "schulich-sustainable-systems-contacts": {
+   "name": "University of Calgary, schulich.ucalgary.ca: Sustainable Systems Engineering, office",
+   "url": "https://schulich.ucalgary.ca/sustainable-systems/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-biological-sciences-contacts": {
+   "name": "University of Calgary, science.ucalgary.ca: Biological Sciences, department office",
+   "url": "https://science.ucalgary.ca/biological-sciences/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-chemistry-contacts": {
+   "name": "University of Calgary, science.ucalgary.ca: Chemistry, department office",
+   "url": "https://science.ucalgary.ca/chemistry/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-computational-media-design-contacts": {
+   "name": "University of Calgary, science.ucalgary.ca: Computational Media Design, office",
+   "url": "https://science.ucalgary.ca/computational-media-design/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-computer-science-contacts": {
+   "name": "University of Calgary, science.ucalgary.ca: Computer Science, department office",
+   "url": "https://science.ucalgary.ca/computer-science/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-contacts": {
+   "name": "University of Calgary, science.ucalgary.ca: Faculty of Science Office",
+   "url": "https://science.ucalgary.ca/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-earth-contacts": {
+   "name": "University of Calgary, science.ucalgary.ca: Earth, Energy, and Environment, department office",
+   "url": "https://science.ucalgary.ca/earth/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-mathematics-statistics-contacts": {
+   "name": "University of Calgary, science.ucalgary.ca: Mathematics and Statistics, department office",
+   "url": "https://science.ucalgary.ca/mathematics-statistics/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-physics-astronomy-contacts": {
+   "name": "University of Calgary, science.ucalgary.ca: Physics and Astronomy, department office",
+   "url": "https://science.ucalgary.ca/physics-astronomy/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "socialwork-calgary-campus-contacts": {
+   "name": "University of Calgary, socialwork.ucalgary.ca: Faculty of Social Work, main office",
+   "url": "https://socialwork.ucalgary.ca/calgary-campus-contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "taylorinstitute-contact": {
+   "name": "University of Calgary, taylorinstitute.ucalgary.ca: Taylor Institute for Teaching and Learning, office",
+   "url": "https://taylorinstitute.ucalgary.ca/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-azrieli-accelerator-contact": {
+   "name": "University of Calgary, www.ucalgary.ca: Azrieli Accelerator",
+   "url": "https://www.ucalgary.ca/azrieli-accelerator/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-career-personal-development-contact-us": {
+   "name": "University of Calgary, www.ucalgary.ca: Centre for Career and Personal Development",
+   "url": "https://www.ucalgary.ca/career-personal-development/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-international-about-us-contacts": {
+   "name": "University of Calgary, www.ucalgary.ca: University of Calgary International",
+   "url": "https://www.ucalgary.ca/international/about-us/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-president-contact": {
+   "name": "University of Calgary, www.ucalgary.ca: Office of the President",
+   "url": "https://www.ucalgary.ca/president/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-printshop-contact-us": {
+   "name": "University of Calgary, www.ucalgary.ca: Print shop",
+   "url": "https://www.ucalgary.ca/printshop/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-registrar-contact-and-support": {
+   "name": "University of Calgary, www.ucalgary.ca: Enrolment Services",
+   "url": "https://www.ucalgary.ca/registrar/contact-and-support",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-retirees-association-contact-us": {
+   "name": "University of Calgary, www.ucalgary.ca: Retirees Association",
+   "url": "https://www.ucalgary.ca/retirees-association/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-sexual-violence-support-contact": {
+   "name": "University of Calgary, www.ucalgary.ca: Sexual and Gender-Based Violence Prevention and Support",
+   "url": "https://www.ucalgary.ca/sexual-violence-support/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-student-services-access-contact-us": {
+   "name": "University of Calgary, www.ucalgary.ca: Student Accessibility Services",
+   "url": "https://www.ucalgary.ca/student-services/access/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-student-services-contact-20us": {
+   "name": "University of Calgary, www.ucalgary.ca: Vice-Provost (Student and Campus Experience), office",
+   "url": "https://www.ucalgary.ca/student-services/contact%20us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-student-services-faith-spirituality-contact": {
+   "name": "University of Calgary, www.ucalgary.ca: Neurodiversity Support Office and Lounge",
+   "url": "https://www.ucalgary.ca/student-services/faith-spirituality/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-student-services-iss-contact-us": {
+   "name": "University of Calgary, www.ucalgary.ca: International Student Services",
+   "url": "https://www.ucalgary.ca/student-services/iss/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-student-services-ombuds-contact-us": {
+   "name": "University of Calgary, www.ucalgary.ca: Student Ombuds Office",
+   "url": "https://www.ucalgary.ca/student-services/ombuds/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-student-services-student-success-contact-us": {
+   "name": "University of Calgary, www.ucalgary.ca: Student Success Centre",
+   "url": "https://www.ucalgary.ca/student-services/student-success/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-student-services-womens-centre-contact-us": {
+   "name": "University of Calgary, www.ucalgary.ca: Women's Resource Centre",
+   "url": "https://www.ucalgary.ca/student-services/womens-centre/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-student-services-womens-centre-resources-womens-resource-database-staff-wellness": {
+   "name": "University of Calgary, www.ucalgary.ca: Staff Wellness",
+   "url": "https://www.ucalgary.ca/student-services/womens-centre/resources/womens-resource-database/staff-wellness",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-wellness-services-contact": {
+   "name": "University of Calgary, www.ucalgary.ca: Student Wellness Services, health and wellness clinic",
+   "url": "https://www.ucalgary.ca/wellness-services/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-writing-symbols-contact-us": {
+   "name": "University of Calgary, www.ucalgary.ca: Writing Symbols Lodge",
+   "url": "https://www.ucalgary.ca/writing-symbols/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "werklund-contacts": {
+   "name": "University of Calgary, werklund.ucalgary.ca: Werklund School of Education, Dean's Office",
+   "url": "https://werklund.ucalgary.ca/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "werklund-graduate-programs-contacts": {
+   "name": "University of Calgary, werklund.ucalgary.ca: Education graduate programs, advising",
+   "url": "https://werklund.ucalgary.ca/graduate-programs/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "werklund-internationalization-intl-contacts": {
+   "name": "University of Calgary, werklund.ucalgary.ca: Education internationalization office",
+   "url": "https://werklund.ucalgary.ca/internationalization/intl-contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "werklund-teaching-learning-contact": {
+   "name": "University of Calgary, werklund.ucalgary.ca: Education Office of Teaching and Learning",
+   "url": "https://werklund.ucalgary.ca/teaching-learning/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "werklund-undergraduate-programs-contact": {
+   "name": "University of Calgary, werklund.ucalgary.ca: Education undergraduate programs, advising",
+   "url": "https://werklund.ucalgary.ca/undergraduate-programs/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  }
+ },
+ "methods": {},
+ "places": {
+  "AB": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Retirees Association (615)",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-retirees-association-contact-us"
+    ]
+   }
+  ],
+  "AB 615": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Retirees Association",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-retirees-association-contact-us"
+    ]
+   }
+  ],
+  "AD": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Azrieli Accelerator (100); Office of the President (100)",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-azrieli-accelerator-contact",
+     "ucalgary-ca-president-contact"
+    ]
+   }
+  ],
+  "AD 100": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Azrieli Accelerator; Office of the President",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-azrieli-accelerator-contact",
+     "ucalgary-ca-president-contact"
+    ]
+   }
+  ],
+  "BI": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Faculty of Science Office (540); Biological Sciences, department office (577A); Calgary Institute for the Humanities (588)",
+    "mark": "fact",
+    "sources": [
+     "arts-calgary-institute-humanities-contact",
+     "science-biological-sciences-contacts",
+     "science-contacts"
+    ]
+   }
+  ],
+  "BI 540": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Faculty of Science Office",
+    "mark": "fact",
+    "sources": [
+     "science-contacts"
+    ]
+   }
+  ],
+  "BI 577A": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Biological Sciences, department office",
+    "mark": "fact",
+    "sources": [
+     "science-biological-sciences-contacts"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "science-biological-sciences-contacts"
+    ]
+   }
+  ],
+  "BI 588": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Calgary Institute for the Humanities",
+    "mark": "fact",
+    "sources": [
+     "arts-calgary-institute-humanities-contact"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "arts-calgary-institute-humanities-contact"
+    ]
+   }
+  ],
+  "CCIT": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Biomedical Engineering, department office (208)",
+    "mark": "fact",
+    "sources": [
+     "schulich-biomedical-contacts"
+    ]
+   }
+  ],
+  "CCIT 208": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Biomedical Engineering, department office",
+    "mark": "fact",
+    "sources": [
+     "schulich-biomedical-contacts"
+    ]
+   }
+  ],
+  "CHC": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "French Centre (302)",
+    "mark": "fact",
+    "sources": [
+     "arts-languages-linguistics-literatures-cultures-french-francophone-studies-home-contact"
+    ]
+   }
+  ],
+  "CHC 302": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "French Centre",
+    "mark": "fact",
+    "sources": [
+     "arts-languages-linguistics-literatures-cultures-french-francophone-studies-home-contact"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday - Friday: 8:30am - 4:30pm (lunch 12-1 pm)",
+    "mark": "fact",
+    "sources": [
+     "arts-languages-linguistics-literatures-cultures-french-francophone-studies-home-contact"
+    ]
+   }
+  ],
+  "CHD": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Creative and Performing Arts, school office (100); University Theatre Services (100); Language Research Centre (310)",
+    "mark": "fact",
+    "sources": [
+     "arts-creative-performing-arts-contact-creative-and-performing-arts-directory",
+     "arts-creative-performing-arts-theatre-services-contacts",
+     "arts-language-research-centre-contact"
+    ]
+   }
+  ],
+  "CHD 100": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Creative and Performing Arts, school office; University Theatre Services",
+    "mark": "fact",
+    "sources": [
+     "arts-creative-performing-arts-contact-creative-and-performing-arts-directory",
+     "arts-creative-performing-arts-theatre-services-contacts"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Creative and Performing Arts: Monday - Friday: 8:00am - 12:00pm, 1:00pm - 4:00pm; University Theatre Services: Monday - Friday: 8:30am - 4:30pm (By Appointment)",
+    "mark": "fact",
+    "sources": [
+     "arts-creative-performing-arts-contact-creative-and-performing-arts-directory",
+     "arts-creative-performing-arts-theatre-services-contacts"
+    ]
+   }
+  ],
+  "CHD 310": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Language Research Centre",
+    "mark": "fact",
+    "sources": [
+     "arts-language-research-centre-contact"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "arts-language-research-centre-contact"
+    ]
+   }
+  ],
+  "EDC": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Psychology Clinic (281); Doucette Library of Teaching Resources (370)",
+    "mark": "fact",
+    "sources": [
+     "arts-psychology-clinic-contacts",
+     "library-hours"
+    ]
+   }
+  ],
+  "EDC 281": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Psychology Clinic",
+    "mark": "fact",
+    "sources": [
+     "arts-psychology-clinic-contacts"
+    ]
+   }
+  ],
+  "EDC 370": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Doucette Library of Teaching Resources",
+    "mark": "fact",
+    "sources": [
+     "library-hours"
+    ]
+   }
+  ],
+  "EDT": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Print shop (003); Education graduate programs, advising (114); Werklund School of Education, Dean's Office (1340); Education undergraduate programs, advising (230); Education Office of Teaching and Learning (330); Education internationalization office (340)",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-printshop-contact-us",
+     "werklund-contacts",
+     "werklund-graduate-programs-contacts",
+     "werklund-internationalization-intl-contacts",
+     "werklund-teaching-learning-contact",
+     "werklund-undergraduate-programs-contact"
+    ]
+   }
+  ],
+  "EDT 03": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Print shop",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-printshop-contact-us"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday - Friday 8 a.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-printshop-contact-us"
+    ]
+   }
+  ],
+  "EDT 114": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Education graduate programs, advising",
+    "mark": "fact",
+    "sources": [
+     "werklund-graduate-programs-contacts"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday from 10:00am - 12:00pm and 1:00pm - 4:00pm, advisors are not available on Wednesday mornings",
+    "mark": "fact",
+    "sources": [
+     "werklund-graduate-programs-contacts"
+    ]
+   }
+  ],
+  "EDT 1340": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Werklund School of Education, Dean's Office",
+    "mark": "fact",
+    "sources": [
+     "werklund-contacts"
+    ]
+   }
+  ],
+  "EDT 230": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Education undergraduate programs, advising",
+    "mark": "fact",
+    "sources": [
+     "werklund-undergraduate-programs-contact"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Mondays - Fridays: 9.00am - 12.00pm; 1.00 - 4.00pm (Except Wednesday Mornings)",
+    "mark": "fact",
+    "sources": [
+     "werklund-undergraduate-programs-contact"
+    ]
+   }
+  ],
+  "EDT 330": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Education Office of Teaching and Learning",
+    "mark": "fact",
+    "sources": [
+     "werklund-teaching-learning-contact"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday, 8:30 a.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "werklund-teaching-learning-contact"
+    ]
+   }
+  ],
+  "EDT 340": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Education internationalization office",
+    "mark": "fact",
+    "sources": [
+     "werklund-internationalization-intl-contacts"
+    ]
+   }
+  ],
+  "ENB": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Chemical and Petroleum Engineering, department office (202); Centre for Environmental Engineering Research and Education (202)",
+    "mark": "fact",
+    "sources": [
+     "schulich-ceere-contacts",
+     "schulich-chemical-petroleum-contacts"
+    ]
+   }
+  ],
+  "ENB 202": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Chemical and Petroleum Engineering, department office; Centre for Environmental Engineering Research and Education",
+    "mark": "fact",
+    "sources": [
+     "schulich-ceere-contacts",
+     "schulich-chemical-petroleum-contacts"
+    ]
+   }
+  ],
+  "ENC": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Schulich School of Engineering, Dean's Office (101)",
+    "mark": "fact",
+    "sources": [
+     "schulich-contact"
+    ]
+   }
+  ],
+  "ENC 101": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Schulich School of Engineering, Dean's Office",
+    "mark": "fact",
+    "sources": [
+     "schulich-contact"
+    ]
+   }
+  ],
+  "ENE": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Civil Engineering, department office (231); Geomatics Engineering, department office (231); Sustainable Systems Engineering, office (231)",
+    "mark": "fact",
+    "sources": [
+     "schulich-civil-contacts",
+     "schulich-geomatics-contacts",
+     "schulich-sustainable-systems-contacts"
+    ],
+    "note": "Not on our plan: 231."
+   }
+  ],
+  "ES": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Earth, Energy, and Environment, department office (118); Gallagher Library (180); Anthropology and Archaeology, department office (356); Geography, department office (356); Psychology, department office (356)",
+    "mark": "fact",
+    "sources": [
+     "arts-anthropology-archaeology-contact",
+     "arts-geography-contact-geography-directory",
+     "arts-psychology-contact-psychology-directory",
+     "library-hours",
+     "science-earth-contacts"
+    ],
+    "note": "Not on our plan: 180."
+   }
+  ],
+  "ES 118": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Earth, Energy, and Environment, department office",
+    "mark": "fact",
+    "sources": [
+     "science-earth-contacts"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday 8:30am - 12:00pm and 1:00pm - 4:30pm",
+    "mark": "fact",
+    "sources": [
+     "science-earth-contacts"
+    ]
+   }
+  ],
+  "ES 356": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Anthropology and Archaeology, department office; Geography, department office; Psychology, department office",
+    "mark": "fact",
+    "sources": [
+     "arts-anthropology-archaeology-contact",
+     "arts-geography-contact-geography-directory",
+     "arts-psychology-contact-psychology-directory"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday - Friday: 8:30am - 12pm, 1pm - 4:30pm",
+    "mark": "fact",
+    "sources": [
+     "arts-anthropology-archaeology-contact",
+     "arts-geography-contact-geography-directory",
+     "arts-psychology-contact-psychology-directory"
+    ]
+   }
+  ],
+  "HNSC": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Enrolment Services (220)",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-registrar-contact-and-support"
+    ]
+   }
+  ],
+  "HNSC 220": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Enrolment Services",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-registrar-contact-and-support"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday 9 a.m. - 4 p.m., Tuesday 9 a.m. - 4 p.m., Wednesday 9 a.m. - 4 p.m., Thursday 10 a.m. - 4 p.m., Friday 9 a.m. - 4 p.m.",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-registrar-contact-and-support"
+    ]
+   }
+  ],
+  "ICT": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Electrical and Software Engineering, department office (402); Computer Science, department office (602); Computational Media Design, office (602)",
+    "mark": "fact",
+    "sources": [
+     "schulich-electrical-computer-contacts",
+     "science-computational-media-design-contacts",
+     "science-computer-science-contacts"
+    ]
+   }
+  ],
+  "ICT 402": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Electrical and Software Engineering, department office",
+    "mark": "fact",
+    "sources": [
+     "schulich-electrical-computer-contacts"
+    ]
+   }
+  ],
+  "ICT 602": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Computer Science, department office; Computational Media Design, office",
+    "mark": "fact",
+    "sources": [
+     "science-computational-media-design-contacts",
+     "science-computer-science-contacts"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday: 8:30am - 12:00pm, 1:00pm - 4:30pm",
+    "mark": "fact",
+    "sources": [
+     "science-computer-science-contacts"
+    ]
+   }
+  ],
+  "KNA": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Active Living, client services (104)",
+    "mark": "fact",
+    "sources": [
+     "kinesiology-contacts"
+    ]
+   }
+  ],
+  "KNA 104": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Active Living, client services",
+    "mark": "fact",
+    "sources": [
+     "kinesiology-contacts"
+    ]
+   }
+  ],
+  "KNB": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Faculty of Kinesiology, main office (135); Kinesiology Graduate Office (139B); Kinesiology undergraduate advising (142, 143); Kinesiology Students' Society (153); Outdoor Centre (180)",
+    "mark": "fact",
+    "sources": [
+     "kinesiology-contacts",
+     "kinesiology-future-students-graduates-contacts-help"
+    ]
+   }
+  ],
+  "KNB 135": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Faculty of Kinesiology, main office",
+    "mark": "fact",
+    "sources": [
+     "kinesiology-contacts"
+    ]
+   }
+  ],
+  "KNB 139B": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Kinesiology Graduate Office",
+    "mark": "fact",
+    "sources": [
+     "kinesiology-future-students-graduates-contacts-help"
+    ]
+   }
+  ],
+  "KNB 142": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Kinesiology undergraduate advising",
+    "mark": "fact",
+    "sources": [
+     "kinesiology-contacts"
+    ]
+   }
+  ],
+  "KNB 143": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Kinesiology undergraduate advising",
+    "mark": "fact",
+    "sources": [
+     "kinesiology-contacts"
+    ]
+   }
+  ],
+  "KNB 153": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Kinesiology Students' Society",
+    "mark": "fact",
+    "sources": [
+     "kinesiology-contacts"
+    ]
+   }
+  ],
+  "KNB 180": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Outdoor Centre",
+    "mark": "fact",
+    "sources": [
+     "kinesiology-contacts"
+    ]
+   }
+  ],
+  "MFH": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Law, admissions (2380); Law, student services (2387)",
+    "mark": "fact",
+    "sources": [
+     "law-contacts-deans-office"
+    ],
+    "note": "Not on our plan: 2380."
+   }
+  ],
+  "MFH 2387": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Law, student services",
+    "mark": "fact",
+    "sources": [
+     "law-contacts-deans-office"
+    ]
+   }
+  ],
+  "MS": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Staff Wellness (265); Mathematics and Statistics, department office (476); IT Support Centre (773)",
+    "mark": "fact",
+    "sources": [
+     "science-contacts",
+     "science-mathematics-statistics-contacts",
+     "ucalgary-ca-student-services-womens-centre-resources-womens-resource-database-staff-wellness"
+    ]
+   }
+  ],
+  "MS 265": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Staff Wellness",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-student-services-womens-centre-resources-womens-resource-database-staff-wellness"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday, 8 a.m. to 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-student-services-womens-centre-resources-womens-resource-database-staff-wellness"
+    ]
+   }
+  ],
+  "MS 476": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Mathematics and Statistics, department office",
+    "mark": "fact",
+    "sources": [
+     "science-mathematics-statistics-contacts"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "science-mathematics-statistics-contacts"
+    ]
+   }
+  ],
+  "MS 773": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "IT Support Centre",
+    "mark": "fact",
+    "sources": [
+     "science-contacts"
+    ]
+   }
+  ],
+  "MSC": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Life Design Hub (171); Centre for Career and Personal Development (188); Student Ombuds Office (274); International Student Services (275); Vice-Provost (Student and Campus Experience), office (276); Student Wellness Services, health and wellness clinic (370); Writing Symbols Lodge (390Z); Neurodiversity Support Office and Lounge (450); Student Accessibility Services (452); Student Accessibility Services, Examination Centre (460); Women's Resource Centre (482); Sexual and Gender-Based Violence Prevention and Support (488)",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-career-personal-development-contact-us",
+     "ucalgary-ca-sexual-violence-support-contact",
+     "ucalgary-ca-student-services-access-contact-us",
+     "ucalgary-ca-student-services-contact-20us",
+     "ucalgary-ca-student-services-faith-spirituality-contact",
+     "ucalgary-ca-student-services-iss-contact-us",
+     "ucalgary-ca-student-services-ombuds-contact-us",
+     "ucalgary-ca-student-services-womens-centre-contact-us",
+     "ucalgary-ca-wellness-services-contact",
+     "ucalgary-ca-writing-symbols-contact-us"
+    ],
+    "note": "Not on our plan: 276."
+   }
+  ],
+  "MSC 171": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Life Design Hub",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-career-personal-development-contact-us"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "8:30 a.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-career-personal-development-contact-us"
+    ]
+   }
+  ],
+  "MSC 188": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Centre for Career and Personal Development",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-career-personal-development-contact-us"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "8:30 a.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-career-personal-development-contact-us"
+    ]
+   }
+  ],
+  "MSC 274": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Student Ombuds Office",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-student-services-ombuds-contact-us"
+    ]
+   }
+  ],
+  "MSC 275": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "International Student Services",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-student-services-iss-contact-us"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday 9 a.m. - noon, 1 - 4 p.m.",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-student-services-iss-contact-us"
+    ]
+   }
+  ],
+  "MSC 370": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Student Wellness Services, health and wellness clinic",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-wellness-services-contact"
+    ]
+   }
+  ],
+  "MSC 390": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Writing Symbols Lodge",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-writing-symbols-contact-us"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday 8:30 a.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-writing-symbols-contact-us"
+    ]
+   }
+  ],
+  "MSC 450": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Neurodiversity Support Office and Lounge",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-student-services-faith-spirituality-contact"
+    ]
+   }
+  ],
+  "MSC 452": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Student Accessibility Services",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-student-services-access-contact-us"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday: 9 a.m. - 4 p.m.",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-student-services-access-contact-us"
+    ]
+   }
+  ],
+  "MSC 460": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Student Accessibility Services, Examination Centre",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-student-services-access-contact-us"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Administration hours: Monday - Friday, 8:30 a.m. - 4:30 p.m., Exam hours: Monday - Friday, 8 a.m. - 8 p.m.",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-student-services-access-contact-us"
+    ]
+   }
+  ],
+  "MSC 482": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Women's Resource Centre",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-student-services-womens-centre-contact-us"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday - Friday from 8:30 a.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-student-services-womens-centre-contact-us"
+    ]
+   }
+  ],
+  "MSC 488": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Sexual and Gender-Based Violence Prevention and Support",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-sexual-violence-support-contact"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "9am - 4pm Monday to Friday",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-sexual-violence-support-contact"
+    ]
+   }
+  ],
+  "MT": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Faculty of Graduate Studies (230); Faculty of Social Work, main office (301); University of Calgary International (501); Office of the Vice-President (Research), communications (820)",
+    "mark": "fact",
+    "sources": [
+     "grad-contacts",
+     "profiles-node-27394",
+     "socialwork-calgary-campus-contacts",
+     "ucalgary-ca-international-about-us-contacts"
+    ],
+    "note": "Not on our plan: 230, 820."
+   }
+  ],
+  "MT 301": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Faculty of Social Work, main office",
+    "mark": "fact",
+    "sources": [
+     "socialwork-calgary-campus-contacts"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday, 8:30 a.m. to 4:30 p.m. Closed daily for lunch from 12:00 p.m. to 1:00 p.m.",
+    "mark": "fact",
+    "sources": [
+     "socialwork-calgary-campus-contacts"
+    ]
+   }
+  ],
+  "MT 501": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "University of Calgary International",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-international-about-us-contacts"
+    ]
+   }
+  ],
+  "MTH": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Haskayne undergraduate career services and co-op (206); Haskayne academic advising and graduate career services (424)",
+    "mark": "fact",
+    "sources": [
+     "haskayne-current-students-career-student-experience-contact-us"
+    ]
+   }
+  ],
+  "MTH 206": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Haskayne undergraduate career services and co-op",
+    "mark": "fact",
+    "sources": [
+     "haskayne-current-students-career-student-experience-contact-us"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday: 8:30 am - 4:30 pm (closed 12 pm - 1 pm)",
+    "mark": "fact",
+    "sources": [
+     "haskayne-current-students-career-student-experience-contact-us"
+    ]
+   }
+  ],
+  "MTH 424": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Haskayne academic advising and graduate career services",
+    "mark": "fact",
+    "sources": [
+     "haskayne-current-students-career-student-experience-contact-us"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday: 8:30 am - 4:30 pm (closed 12 pm - 1 pm)",
+    "mark": "fact",
+    "sources": [
+     "haskayne-current-students-career-student-experience-contact-us"
+    ]
+   }
+  ],
+  "PF": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Nursing Advancement Team (2220); Faculty of Nursing, Dean's Administrative Office (2230); Nursing Undergraduate and Graduate Programs Office, drop-in advising (2260); Nursing Technology Integrated Learning Team (TILT) (4280)",
+    "mark": "fact",
+    "sources": [
+     "nursing-contacts",
+     "nursing-contacts-get-support-nursing-advancement-team",
+     "nursing-contacts-get-support-technology-integrated-learning-team",
+     "nursing-contacts-get-support-undergraduate-graduate-programs-office"
+    ],
+    "note": "Not on our plan: 4280."
+   }
+  ],
+  "PF 2220": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Nursing Advancement Team",
+    "mark": "fact",
+    "sources": [
+     "nursing-contacts-get-support-nursing-advancement-team"
+    ]
+   }
+  ],
+  "PF 2230": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Faculty of Nursing, Dean's Administrative Office",
+    "mark": "fact",
+    "sources": [
+     "nursing-contacts"
+    ]
+   }
+  ],
+  "PF 2260": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Nursing Undergraduate and Graduate Programs Office, drop-in advising",
+    "mark": "fact",
+    "sources": [
+     "nursing-contacts-get-support-undergraduate-graduate-programs-office"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday: 9:00 - 11:30 am & 1:00 - 3:30 pm, Tuesday: 9:00 - 11:30 am & 1:00 - 3:30 pm, Wednesday: 10:00 - 11:30 am & 1:00 - 3:30 pm, Thursday: 9:00 - 11:30 am & 1:00 - 3:30 pm, Friday: 9:00 - 11:30 am & 1:00 - 2:00 pm",
+    "mark": "fact",
+    "sources": [
+     "nursing-contacts-get-support-undergraduate-graduate-programs-office"
+    ]
+   }
+  ],
+  "PP": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Supply Chain Management (65)",
+    "mark": "fact",
+    "sources": [
+     "profiles-node-27462"
+    ]
+   }
+  ],
+  "PP 065": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Supply Chain Management",
+    "mark": "fact",
+    "sources": [
+     "profiles-node-27462"
+    ]
+   }
+  ],
+  "SB": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Science Student Centre, advising (149); Chemistry, department office (605); Physics and Astronomy, department office (605)",
+    "mark": "fact",
+    "sources": [
+     "science-chemistry-contacts",
+     "science-contacts",
+     "science-physics-astronomy-contacts"
+    ]
+   }
+  ],
+  "SB 149": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Science Student Centre, advising",
+    "mark": "fact",
+    "sources": [
+     "science-contacts"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday - Tuesday from 9:00am - 4:00pm, Wednesday 10:00am - 4:00pm, Thursday - Friday from 9:00am - 4:00pm",
+    "mark": "fact",
+    "sources": [
+     "science-contacts"
+    ]
+   }
+  ],
+  "SB 605": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Chemistry, department office; Physics and Astronomy, department office",
+    "mark": "fact",
+    "sources": [
+     "science-chemistry-contacts",
+     "science-physics-astronomy-contacts"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday 8:30am - 12:00pm and 1:00pm - 4:30pm",
+    "mark": "fact",
+    "sources": [
+     "science-chemistry-contacts",
+     "science-physics-astronomy-contacts"
+    ]
+   }
+  ],
+  "SH": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Business Library (301); Haskayne Research and Faculty, reception (343)",
+    "mark": "fact",
+    "sources": [
+     "haskayne-research-and-faculty-explore-haskayne-research-contact-us",
+     "library-hours"
+    ]
+   }
+  ],
+  "SH 301": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Business Library",
+    "mark": "fact",
+    "sources": [
+     "library-hours"
+    ]
+   }
+  ],
+  "SH 343": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Haskayne Research and Faculty, reception",
+    "mark": "fact",
+    "sources": [
+     "haskayne-research-and-faculty-explore-haskayne-research-contact-us"
+    ]
+   }
+  ],
+  "SS": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Arts Faculty Computer Lab (AFC Lab) (018); Arts Students' Centre, undergraduate advising (102); Communication, Media and Film, department office (1152); English, department office (1152); Languages, Linguistics, Literatures and Cultures, school office (1152); Calgary Distinguished Writers Program (1319); Faculty of Arts, Dean's Office (1350); Economics, department office (454); Political Science, department office (454); Sociology, department office (454); History, department office (558); Philosophy, department office (558); Arts Graduate Students' Centre (802); Arts Co-operative Education Program (820); International Indigenous Studies, office (824); Centre for Military, Security and Strategic Studies (856)",
+    "mark": "fact",
+    "sources": [
+     "arts-about-faculty-and-staff-get-help-arts-it-arts-it-afc-lab",
+     "arts-calgary-distinguished-writers-program-contact",
+     "arts-centre-military-security-strategic-studies-contact",
+     "arts-communication-media-film-contact-communication-media-and-film-directory",
+     "arts-contacts-contact-us-deans-office-and-business-units",
+     "arts-current-students-graduate-contacts",
+     "arts-current-students-undergraduate-arts-co-operative-education-program-contact-arts-co-op",
+     "arts-current-students-undergraduate-contacts",
+     "arts-economics-contact",
+     "arts-english-contact-english-directory",
+     "arts-history-contact",
+     "arts-international-indigenous-studies-contact",
+     "arts-languages-linguistics-literatures-cultures-contact-directory",
+     "arts-philosophy-contact-philosophy-directory",
+     "arts-political-science-contact-political-science-directory",
+     "arts-sociology-contact-sociology-directory"
+    ],
+    "note": "Not on our plan: 102, 1350, 856."
+   }
+  ],
+  "SS 1152": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Communication, Media and Film, department office; English, department office; Languages, Linguistics, Literatures and Cultures, school office",
+    "mark": "fact",
+    "sources": [
+     "arts-communication-media-film-contact-communication-media-and-film-directory",
+     "arts-english-contact-english-directory",
+     "arts-languages-linguistics-literatures-cultures-contact-directory"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Communication, Media and Film, English: Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.; Languages, Linguistics, Literatures and Cultures: Monday - Thursday: 8:30 a.m. - 12 p.m., 1 - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "arts-communication-media-film-contact-communication-media-and-film-directory",
+     "arts-english-contact-english-directory",
+     "arts-languages-linguistics-literatures-cultures-contact-directory"
+    ]
+   }
+  ],
+  "SS 1319": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Calgary Distinguished Writers Program",
+    "mark": "fact",
+    "sources": [
+     "arts-calgary-distinguished-writers-program-contact"
+    ]
+   }
+  ],
+  "SS 18": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Arts Faculty Computer Lab (AFC Lab)",
+    "mark": "fact",
+    "sources": [
+     "arts-about-faculty-and-staff-get-help-arts-it-arts-it-afc-lab"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Winter 2027, January 11 - April 13: Mon/Thu 8:00 a.m. - 8:00 p.m., Fri 8:00 a.m. - 5:00 p.m.",
+    "mark": "fact",
+    "sources": [
+     "arts-about-faculty-and-staff-get-help-arts-it-arts-it-afc-lab"
+    ]
+   }
+  ],
+  "SS 454": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Economics, department office; Political Science, department office; Sociology, department office",
+    "mark": "fact",
+    "sources": [
+     "arts-economics-contact",
+     "arts-political-science-contact-political-science-directory",
+     "arts-sociology-contact-sociology-directory"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "arts-economics-contact",
+     "arts-political-science-contact-political-science-directory",
+     "arts-sociology-contact-sociology-directory"
+    ]
+   }
+  ],
+  "SS 558": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "History, department office; Philosophy, department office",
+    "mark": "fact",
+    "sources": [
+     "arts-history-contact",
+     "arts-philosophy-contact-philosophy-directory"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "History: Monday - Friday: 8:30 a.m. - 12 p.m. and 1 p.m. - 4:30 p.m.; Philosophy: Monday - Friday: 8:30 a.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "arts-history-contact",
+     "arts-philosophy-contact-philosophy-directory"
+    ]
+   }
+  ],
+  "SS 802": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Arts Graduate Students' Centre",
+    "mark": "fact",
+    "sources": [
+     "arts-current-students-graduate-contacts"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday to Friday (In-Person or via Zoom) 9:00 a.m. to noon, 1:00 p.m. to 4:00 p.m.",
+    "mark": "fact",
+    "sources": [
+     "arts-current-students-graduate-contacts"
+    ]
+   }
+  ],
+  "SS 820": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Arts Co-operative Education Program",
+    "mark": "fact",
+    "sources": [
+     "arts-current-students-undergraduate-arts-co-operative-education-program-contact-arts-co-op"
+    ]
+   }
+  ],
+  "SS 824": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "International Indigenous Studies, office",
+    "mark": "fact",
+    "sources": [
+     "arts-international-indigenous-studies-contact"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "arts-international-indigenous-studies-contact"
+    ]
+   }
+  ],
+  "TFDL": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Student Success Centre (3rd floor); Research Data Centre (452)",
+    "mark": "fact",
+    "sources": [
+     "library-research-data-centre-contact-us",
+     "ucalgary-ca-student-services-student-success-contact-us"
+    ]
+   }
+  ],
+  "TFDL 452": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Research Data Centre",
+    "mark": "fact",
+    "sources": [
+     "library-research-data-centre-contact-us"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Monday - Friday, 8:30 am - 4:30 pm",
+    "mark": "fact",
+    "sources": [
+     "library-research-data-centre-contact-us"
+    ]
+   }
+  ],
+  "TI": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Taylor Institute for Teaching and Learning, office (220)",
+    "mark": "fact",
+    "sources": [
+     "taylorinstitute-contact"
+    ]
+   }
+  ],
+  "TI 220": [
+   {
+    "key": "units",
+    "label": "Offices and desks here",
+    "value": "Taylor Institute for Teaching and Learning, office",
+    "mark": "fact",
+    "sources": [
+     "taylorinstitute-contact"
+    ]
+   },
+   {
+    "key": "units-hours",
+    "label": "Open on weekdays",
+    "value": "Mon. - Fri., 8:30 a.m. - 4:30 p.m.",
+    "mark": "fact",
+    "sources": [
+     "taylorinstitute-contact"
+    ]
+   }
+  ]
+ },
+ "spots": []
+}

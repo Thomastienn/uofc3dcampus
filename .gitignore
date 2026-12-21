@@ -31,6 +31,8 @@ data/course_index.json
 data/subjects
 # baked by viewer/bake/osm.ts
 data/osm
+# viewer/bake/findings.ts, from data/findings
+data/found
 
 # copied from models/ by viewer/bake/models.ts
 data/models

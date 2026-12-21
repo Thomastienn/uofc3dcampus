@@ -1,0 +1,8 @@
+{
+ "why": "Numbers read by eye from the university's own reports, whose tables and figures a script cannot read safely.",
+ "mainCampusBuildingEmissions": {"unit": "t CO2e", "rows": [[2022, 78817], [2023, 77344], [2024, 76910]],
+  "from": "Figure 1 of the greenhouse gas inventory summaries for 2022/23, 2023/24 and 2024/25. The last is only in the picture, not in the text."},
+ "wholeUniversityEmissions": {"unit": "t CO2e", "rows": [[2008, 239955], [2024, 136095]], "from": "Greenhouse gas inventory summary 2024/25"},
+ "drinkingWater": {"unit": "m³", "rows": [[2019, 724689], [2020, 634173], [2021, 543894], [2022, 555969], [2023, 659679]],
+  "from": "Sustainability report 2024, pages 31 and 32. The report stars 2020-21 to 2022-23."}
+}

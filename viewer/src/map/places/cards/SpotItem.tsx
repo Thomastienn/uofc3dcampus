@@ -1,12 +1,12 @@
 // A room or map place as a list row, with its kind's icon: search results, a route's start, pinned searches, Nearest.
 import { ListItem } from "@astryxdesign/core/List";
-import { Armchair, Banknote, Bed, Bike, Bus, Coffee, CupSoda, DoorClosed, DoorOpen, Drama, Droplet, Dumbbell, HeartPulse, Info, LampDesk, Microwave, Navigation, Palette, Route, ShoppingBag, SquareParking, TrainFront, Trees, Trophy, Utensils } from "lucide-react";
+import { Armchair, Banknote, Bed, Bike, Bus, ChartNoAxesColumn, Coffee, CupSoda, DoorClosed, DoorOpen, Drama, Droplet, Dumbbell, HeartPulse, Info, LampDesk, Microwave, Navigation, Palette, Route, ShoppingBag, SquareParking, TrainFront, Trees, Trophy, Utensils } from "lucide-react";
 import type { ReactNode } from "react";
 import { unnamedSite } from "../../../campus/sites";
 import { spotName, type PoiRef, type Spot } from "../../../ui/store";
 
 export const ICONS: Record<PoiRef["kind"], typeof Bus> = {
-  stop: Bus, station: TrainFront, lot: SquareParking, loop: Route, art: Palette, sport: Trophy, water: Droplet, microwave: Microwave, here: Navigation, entrance: DoorOpen,
+  stop: Bus, station: TrainFront, lot: SquareParking, loop: Route, art: Palette, sport: Trophy, water: Droplet, microwave: Microwave, here: Navigation, entrance: DoorOpen, count: ChartNoAxesColumn,
   food: Utensils, cafe: Coffee, shop: ShoppingBag, atm: Banknote, gym: Dumbbell, service: Info, vending: CupSoda, study: LampDesk, residence: Bed, venue: Drama, emergency: HeartPulse, outdoor: Trees,
   door: DoorClosed, bench: Armchair, bike: Bike,
 };

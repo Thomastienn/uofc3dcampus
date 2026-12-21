@@ -1,0 +1,939 @@
+{
+ "formatVersion": 1,
+ "topic": "labs",
+ "title": "Labs and shops",
+ "sources": {
+  "arctic-contact-us": {
+   "name": "University of Calgary, arctic.ucalgary.ca: Arctic Institute of North America",
+   "url": "https://arctic.ucalgary.ca/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "arts-art-about-facilities-integrated-arts-media-labs-facilities": {
+   "name": "University of Calgary, arts.ucalgary.ca: Integrated Arts Media Labs, main lab",
+   "url": "https://arts.ucalgary.ca/art/about/facilities/integrated-arts-media-labs/facilities",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "haskayne-decentralized-finance-laboratory": {
+   "name": "University of Calgary, haskayne.ucalgary.ca: Decentralized Finance Laboratory",
+   "url": "https://haskayne.ucalgary.ca/decentralized-finance-laboratory",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "haskayne-labs-finance-trading": {
+   "name": "University of Calgary, haskayne.ucalgary.ca: Energy Trading and Finance Lab",
+   "url": "https://haskayne.ucalgary.ca/labs/finance-trading",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "kinesiology-centres-video-performance-analysis": {
+   "name": "University of Calgary, kinesiology.ucalgary.ca: Centre for Video and Performance Analysis",
+   "url": "https://kinesiology.ucalgary.ca/centres/video-performance-analysis",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "kinesiology-research-labs-and-centres-human-performance-lab": {
+   "name": "University of Calgary, kinesiology.ucalgary.ca: Human Performance Lab",
+   "url": "https://kinesiology.ucalgary.ca/research/labs-and-centres/human-performance-lab",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "nursing-clinical-simulation-learning-centre": {
+   "name": "University of Calgary, nursing.ucalgary.ca: Clinical Simulation Learning Centre",
+   "url": "https://nursing.ucalgary.ca/clinical-simulation-learning-centre",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "nursing-research-brightfromthestart-contact-us": {
+   "name": "University of Calgary, nursing.ucalgary.ca: Bright from the Start, lab office",
+   "url": "https://nursing.ucalgary.ca/research/brightfromthestart/contact-us",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "sapl-labs-cities": {
+   "name": "University of Calgary, sapl.ucalgary.ca: Cities, Policy and Planning Lab",
+   "url": "https://sapl.ucalgary.ca/labs/cities",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "sapl-labs-urbanlab": {
+   "name": "University of Calgary, sapl.ucalgary.ca: Urban Lab",
+   "url": "https://sapl.ucalgary.ca/labs/urbanlab",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "sapl-workshopsfacilities-faqs": {
+   "name": "University of Calgary, sapl.ucalgary.ca: Architecture laser cutting room",
+   "url": "https://sapl.ucalgary.ca/workshopsfacilities-faqs",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "schulich-departments-centres-makerspaces-schulich-maker-week": {
+   "name": "University of Calgary, schulich.ucalgary.ca: Schulich Makerspace HQ",
+   "url": "https://schulich.ucalgary.ca/departments-centres/makerspaces/schulich-maker-week",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "schulich-geomatics-research-research-facilities": {
+   "name": "University of Calgary, schulich.ucalgary.ca: Navigation Laboratory",
+   "url": "https://schulich.ucalgary.ca/geomatics/research/research-facilities",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "schulich-research-labs-and-tech-support-materials-analysis-instrumentation": {
+   "name": "University of Calgary, schulich.ucalgary.ca: Engineering instrument lab (RITS)",
+   "url": "https://schulich.ucalgary.ca/research/labs-and-tech-support/materials-analysis/instrumentation",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "schulich-research-makerspaces-labs-tech-support-microsystems-hub-contacts": {
+   "name": "University of Calgary, schulich.ucalgary.ca: Microsystems Hub",
+   "url": "https://schulich.ucalgary.ca/research/makerspaces-labs-tech-support/microsystems-hub/contacts",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-about-faculty-office-collections-room-herbarium": {
+   "name": "University of Calgary, science.ucalgary.ca: Herbarium",
+   "url": "https://science.ucalgary.ca/about/faculty-office/collections-room/herbarium",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-research-innovation-core-facilities-chemical-instrumentation-facility-additional-instuments": {
+   "name": "University of Calgary, science.ucalgary.ca: Chemistry Instrumentation Facility, other instruments",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/chemical-instrumentation-facility/additional-instuments",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-research-innovation-core-facilities-chemical-instrumentation-facility-magnetic-resonance-instumentation": {
+   "name": "University of Calgary, science.ucalgary.ca: Chemistry Instrumentation Facility, magnetic resonance",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/chemical-instrumentation-facility/magnetic-resonance-instumentation",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-research-innovation-core-facilities-chemical-instrumentation-facility-mass-spectrometry-instumentation": {
+   "name": "University of Calgary, science.ucalgary.ca: Chemistry Instrumentation Facility, mass spectrometry",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/chemical-instrumentation-facility/mass-spectrometry-instumentation",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-research-innovation-core-facilities-greenhouse": {
+   "name": "University of Calgary, science.ucalgary.ca: Science greenhouse",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/greenhouse",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-research-innovation-core-facilities-science-shops": {
+   "name": "University of Calgary, science.ucalgary.ca: Science Glass Shop",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/science-shops",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-research-innovation-core-facilities-science-shops-electronics-shop": {
+   "name": "University of Calgary, science.ucalgary.ca: Science Electronics Shop",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/science-shops/electronics-shop",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-research-innovation-core-facilities-science-shops-workshop": {
+   "name": "University of Calgary, science.ucalgary.ca: Science Workshop",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/science-shops/workshop",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "science-research-innovation-core-facilities-x-ray-crystallography": {
+   "name": "University of Calgary, science.ucalgary.ca: X-ray crystallography facility",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/x-ray-crystallography",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-labs-language-cognitive-development": {
+   "name": "University of Calgary, www.ucalgary.ca: Language and Cognitive Development Laboratory",
+   "url": "https://www.ucalgary.ca/labs/language-cognitive-development",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "ucalgary-ca-labs-language-processing": {
+   "name": "University of Calgary, www.ucalgary.ca: Language Processing Laboratory",
+   "url": "https://www.ucalgary.ca/labs/language-processing",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  },
+  "werklund-research-culture-and-care-contact": {
+   "name": "University of Calgary, werklund.ucalgary.ca: Culture and Care Lab",
+   "url": "https://werklund.ucalgary.ca/research/culture-and-care/contact",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  }
+ },
+ "methods": {},
+ "places": {
+  "AB": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Integrated Arts Media Labs, small lab (605); Integrated Arts Media Labs, main lab (659)",
+    "mark": "fact",
+    "sources": [
+     "arts-art-about-facilities-integrated-arts-media-labs-facilities"
+    ]
+   }
+  ],
+  "AB 605": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Integrated Arts Media Labs, small lab",
+    "mark": "fact",
+    "sources": [
+     "arts-art-about-facilities-integrated-arts-media-labs-facilities"
+    ]
+   }
+  ],
+  "AB 659": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Integrated Arts Media Labs, main lab",
+    "mark": "fact",
+    "sources": [
+     "arts-art-about-facilities-integrated-arts-media-labs-facilities"
+    ]
+   }
+  ],
+  "AD": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Language Processing Laboratory (063); Language and Cognitive Development Laboratory (221)",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-labs-language-cognitive-development",
+     "ucalgary-ca-labs-language-processing"
+    ]
+   }
+  ],
+  "AD 221": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Language and Cognitive Development Laboratory",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-labs-language-cognitive-development"
+    ]
+   }
+  ],
+  "AD 63": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Language Processing Laboratory",
+    "mark": "fact",
+    "sources": [
+     "ucalgary-ca-labs-language-processing"
+    ]
+   }
+  ],
+  "BI": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Herbarium (13)",
+    "mark": "fact",
+    "sources": [
+     "science-about-faculty-office-collections-room-herbarium"
+    ]
+   }
+  ],
+  "BI 13": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Herbarium",
+    "mark": "fact",
+    "sources": [
+     "science-about-faculty-office-collections-room-herbarium"
+    ]
+   }
+  ],
+  "CCIT": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Microsystems Hub (031); Engineering instrument lab (RITS) (062); Navigation Laboratory (329)",
+    "mark": "fact",
+    "sources": [
+     "schulich-geomatics-research-research-facilities",
+     "schulich-research-labs-and-tech-support-materials-analysis-instrumentation",
+     "schulich-research-makerspaces-labs-tech-support-microsystems-hub-contacts"
+    ]
+   }
+  ],
+  "CCIT 062": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Engineering instrument lab (RITS)",
+    "mark": "fact",
+    "sources": [
+     "schulich-research-labs-and-tech-support-materials-analysis-instrumentation"
+    ]
+   },
+   {
+    "key": "instruments",
+    "label": "Instruments",
+    "value": "XRF Microscope (HORIBA XGT-9000); Raman (WITec Alpha300RA+); XRD (Rigaku MiniFlex 600 C)",
+    "mark": "fact",
+    "sources": [
+     "schulich-research-labs-and-tech-support-materials-analysis-instrumentation"
+    ]
+   }
+  ],
+  "CCIT 31": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Microsystems Hub",
+    "mark": "fact",
+    "sources": [
+     "schulich-research-makerspaces-labs-tech-support-microsystems-hub-contacts"
+    ]
+   }
+  ],
+  "CCIT 329": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Navigation Laboratory",
+    "mark": "fact",
+    "sources": [
+     "schulich-geomatics-research-research-facilities"
+    ]
+   }
+  ],
+  "EDT": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Culture and Care Lab (628)",
+    "mark": "fact",
+    "sources": [
+     "werklund-research-culture-and-care-contact"
+    ]
+   }
+  ],
+  "EDT 628": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Culture and Care Lab",
+    "mark": "fact",
+    "sources": [
+     "werklund-research-culture-and-care-contact"
+    ]
+   }
+  ],
+  "EEEL": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Chemistry Instrumentation Facility, magnetic resonance (032A, 210)",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-magnetic-resonance-instumentation"
+    ]
+   }
+  ],
+  "EEEL 032A": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Chemistry Instrumentation Facility, magnetic resonance",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-magnetic-resonance-instumentation"
+    ]
+   },
+   {
+    "key": "instruments",
+    "label": "Instruments",
+    "value": "Bruker 500 MHz AVIII HD Spectrometer",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-magnetic-resonance-instumentation"
+    ]
+   }
+  ],
+  "EEEL 210": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Chemistry Instrumentation Facility, magnetic resonance",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-magnetic-resonance-instumentation"
+    ]
+   },
+   {
+    "key": "instruments",
+    "label": "Instruments",
+    "value": "Bruker 300 MHz Fourier Spectrometer",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-magnetic-resonance-instumentation"
+    ]
+   }
+  ],
+  "ENA": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Schulich Makerspace HQ (03); Schulich Makerspace, Esports (04)",
+    "mark": "fact",
+    "sources": [
+     "schulich-departments-centres-makerspaces-schulich-maker-week"
+    ]
+   }
+  ],
+  "ENA 03": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Schulich Makerspace HQ",
+    "mark": "fact",
+    "sources": [
+     "schulich-departments-centres-makerspaces-schulich-maker-week"
+    ]
+   }
+  ],
+  "ENA 04": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Schulich Makerspace, Esports",
+    "mark": "fact",
+    "sources": [
+     "schulich-departments-centres-makerspaces-schulich-maker-week"
+    ]
+   }
+  ],
+  "ENC": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Schulich Makerspace, Wood Shop (03); Schulich Makerspace, Student Machine Shop (09); Engineering instrument lab (RITS) (401)",
+    "mark": "fact",
+    "sources": [
+     "schulich-departments-centres-makerspaces-schulich-maker-week",
+     "schulich-research-labs-and-tech-support-materials-analysis-instrumentation"
+    ]
+   }
+  ],
+  "ENC 03": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Schulich Makerspace, Wood Shop",
+    "mark": "fact",
+    "sources": [
+     "schulich-departments-centres-makerspaces-schulich-maker-week"
+    ]
+   }
+  ],
+  "ENC 09": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Schulich Makerspace, Student Machine Shop",
+    "mark": "fact",
+    "sources": [
+     "schulich-departments-centres-makerspaces-schulich-maker-week"
+    ]
+   }
+  ],
+  "ENC 401": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Engineering instrument lab (RITS)",
+    "mark": "fact",
+    "sources": [
+     "schulich-research-labs-and-tech-support-materials-analysis-instrumentation"
+    ]
+   },
+   {
+    "key": "instruments",
+    "label": "Instruments",
+    "value": "ICP-OES (Thermo Scientific iCAP 7200); HPLC (Agilent 1260 Infinity); UV-vis (Shimadzu UV-Vis 2600); TGA (TA Discovery TGA 550); BET (Micromeritics TriStar II 3020); Laser Diffraction Particle Size Analyzer (Malvern Mastersizer 3000); DLS/Zeta Potential (Malvern Zetasizer Nano ZS); High Capacity Centrifuge (Beckman Coulter J26S-XP); Benchtop Centrifuge (ThermoFisher Sorvall X1R Pro-MD); Freeze Dryer (Harvest Right Scientific Freeze Dryer); Four point probe (Loresta-GX MCP-T700); DSC (TA Q100 DSC)",
+    "mark": "fact",
+    "sources": [
+     "schulich-research-labs-and-tech-support-materials-analysis-instrumentation"
+    ]
+   }
+  ],
+  "ENE": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Geomatics Survey Stores (031)",
+    "mark": "fact",
+    "sources": [
+     "schulich-geomatics-research-research-facilities"
+    ],
+    "note": "Not on our plan: 031."
+   }
+  ],
+  "ENF": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "F Block Observatory (above the fourth floor)",
+    "mark": "fact",
+    "sources": [
+     "schulich-geomatics-research-research-facilities"
+    ]
+   }
+  ],
+  "ENG": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Micro-Gravimetry Lab (012); Schulich Makerspace, Electronics (29)",
+    "mark": "fact",
+    "sources": [
+     "schulich-departments-centres-makerspaces-schulich-maker-week",
+     "schulich-geomatics-research-research-facilities"
+    ]
+   }
+  ],
+  "ENG 12": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Micro-Gravimetry Lab",
+    "mark": "fact",
+    "sources": [
+     "schulich-geomatics-research-research-facilities"
+    ]
+   },
+   {
+    "key": "instruments",
+    "label": "Instruments",
+    "value": "iGrav superconducting, A-10 absolute, and CG-5 spring gravity meters",
+    "mark": "fact",
+    "sources": [
+     "schulich-geomatics-research-research-facilities"
+    ]
+   }
+  ],
+  "ENG 29": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Schulich Makerspace, Electronics",
+    "mark": "fact",
+    "sources": [
+     "schulich-departments-centres-makerspaces-schulich-maker-week"
+    ]
+   }
+  ],
+  "ES": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Arctic Institute of North America (1040)",
+    "mark": "fact",
+    "sources": [
+     "arctic-contact-us"
+    ]
+   }
+  ],
+  "ES 1040": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Arctic Institute of North America",
+    "mark": "fact",
+    "sources": [
+     "arctic-contact-us"
+    ]
+   }
+  ],
+  "ICT": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Schulich Makerspace, Digital Design Lab (215); Schulich Makerspace, Virtual Reality Lab (224)",
+    "mark": "fact",
+    "sources": [
+     "schulich-departments-centres-makerspaces-schulich-maker-week"
+    ]
+   }
+  ],
+  "ICT 215": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Schulich Makerspace, Digital Design Lab",
+    "mark": "fact",
+    "sources": [
+     "schulich-departments-centres-makerspaces-schulich-maker-week"
+    ]
+   }
+  ],
+  "ICT 224": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Schulich Makerspace, Virtual Reality Lab",
+    "mark": "fact",
+    "sources": [
+     "schulich-departments-centres-makerspaces-schulich-maker-week"
+    ]
+   }
+  ],
+  "KNB": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Centre for Video and Performance Analysis (264); Human Performance Lab (north side of block B)",
+    "mark": "fact",
+    "sources": [
+     "kinesiology-centres-video-performance-analysis",
+     "kinesiology-research-labs-and-centres-human-performance-lab"
+    ]
+   }
+  ],
+  "KNB 264": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Centre for Video and Performance Analysis",
+    "mark": "fact",
+    "sources": [
+     "kinesiology-centres-video-performance-analysis"
+    ]
+   }
+  ],
+  "MTH": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Energy Trading and Finance Lab (139)",
+    "mark": "fact",
+    "sources": [
+     "haskayne-labs-finance-trading"
+    ]
+   }
+  ],
+  "MTH 139": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Energy Trading and Finance Lab",
+    "mark": "fact",
+    "sources": [
+     "haskayne-labs-finance-trading"
+    ]
+   }
+  ],
+  "PF": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Architecture laser cutting room (1102); Clinical Simulation Learning Centre (1213); Cities, Policy and Planning Lab (2106); Bright from the Start, lab office (2250A, 2250B); Urban Lab (3201)",
+    "mark": "fact",
+    "sources": [
+     "nursing-clinical-simulation-learning-centre",
+     "nursing-research-brightfromthestart-contact-us",
+     "sapl-labs-cities",
+     "sapl-labs-urbanlab",
+     "sapl-workshopsfacilities-faqs"
+    ]
+   }
+  ],
+  "PF 1102": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Architecture laser cutting room",
+    "mark": "fact",
+    "sources": [
+     "sapl-workshopsfacilities-faqs"
+    ]
+   }
+  ],
+  "PF 1213": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Clinical Simulation Learning Centre",
+    "mark": "fact",
+    "sources": [
+     "nursing-clinical-simulation-learning-centre"
+    ]
+   }
+  ],
+  "PF 2106": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Cities, Policy and Planning Lab",
+    "mark": "fact",
+    "sources": [
+     "sapl-labs-cities"
+    ]
+   }
+  ],
+  "PF 2250A": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Bright from the Start, lab office",
+    "mark": "fact",
+    "sources": [
+     "nursing-research-brightfromthestart-contact-us"
+    ]
+   }
+  ],
+  "PF 2250B": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Bright from the Start, lab office",
+    "mark": "fact",
+    "sources": [
+     "nursing-research-brightfromthestart-contact-us"
+    ]
+   }
+  ],
+  "PF 3201": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Urban Lab",
+    "mark": "fact",
+    "sources": [
+     "sapl-labs-urbanlab"
+    ]
+   }
+  ],
+  "SA": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Science Electronics Shop (013); Science Workshop (07); Science Glass Shop (09); Science greenhouse (third floor)",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-greenhouse",
+     "science-research-innovation-core-facilities-science-shops",
+     "science-research-innovation-core-facilities-science-shops-electronics-shop",
+     "science-research-innovation-core-facilities-science-shops-workshop"
+    ]
+   }
+  ],
+  "SA 07": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Science Workshop",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-science-shops-workshop"
+    ]
+   }
+  ],
+  "SA 09": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Science Glass Shop",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-science-shops"
+    ]
+   }
+  ],
+  "SA 13": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Science Electronics Shop",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-science-shops-electronics-shop"
+    ]
+   }
+  ],
+  "SB": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Chemistry Instrumentation Facility, magnetic resonance (033, 034, 032); Chemistry Instrumentation Facility, other instruments (033, 134); Chemistry Instrumentation Facility, mass spectrometry (134, 038, 032); X-ray crystallography facility (328)",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-additional-instuments",
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-magnetic-resonance-instumentation",
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-mass-spectrometry-instumentation",
+     "science-research-innovation-core-facilities-x-ray-crystallography"
+    ],
+    "note": "Not on our plan: 032."
+   }
+  ],
+  "SB 134": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Chemistry Instrumentation Facility, mass spectrometry; Chemistry Instrumentation Facility, other instruments",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-additional-instuments",
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-mass-spectrometry-instumentation"
+    ]
+   },
+   {
+    "key": "instruments",
+    "label": "Instruments",
+    "value": "Agilent 5977 GCMS; Agilent 6550 LC-MS Q-TOF; Agilent 6520 LC-MS Q-TOF; Waters GCT Premier GC-TOF; TA Instruments TGA Q50; TA Instruments DSC Q200",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-additional-instuments",
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-mass-spectrometry-instumentation"
+    ]
+   }
+  ],
+  "SB 328": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "X-ray crystallography facility",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-x-ray-crystallography"
+    ]
+   },
+   {
+    "key": "instruments",
+    "label": "Instruments",
+    "value": "Bruker SMART APEX2 CCD",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-x-ray-crystallography"
+    ]
+   }
+  ],
+  "SB 33": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Chemistry Instrumentation Facility, magnetic resonance; Chemistry Instrumentation Facility, other instruments",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-additional-instuments",
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-magnetic-resonance-instumentation"
+    ]
+   },
+   {
+    "key": "instruments",
+    "label": "Instruments",
+    "value": "Bruker 400 MHz Avance NEO Spectrometer; Electron Paramagnetic Resonance Spectrometer; Agilent Cary 60 UV-VIS Spectrometer; Agilent Cary 630 FT-IR Spectrometer; Rudolph Autopol IV Automatic Polarimeter",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-additional-instuments",
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-magnetic-resonance-instumentation"
+    ]
+   }
+  ],
+  "SB 34": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Chemistry Instrumentation Facility, magnetic resonance",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-magnetic-resonance-instumentation"
+    ]
+   },
+   {
+    "key": "instruments",
+    "label": "Instruments",
+    "value": "Bruker 600 MHz Avance III Spectrometer",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-magnetic-resonance-instumentation"
+    ]
+   }
+  ],
+  "SB 38": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Chemistry Instrumentation Facility, mass spectrometry",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-mass-spectrometry-instumentation"
+    ]
+   },
+   {
+    "key": "instruments",
+    "label": "Instruments",
+    "value": "Agilent 5973 GCMS",
+    "mark": "fact",
+    "sources": [
+     "science-research-innovation-core-facilities-chemical-instrumentation-facility-mass-spectrometry-instumentation"
+    ]
+   }
+  ],
+  "SH": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Decentralized Finance Laboratory (134)",
+    "mark": "fact",
+    "sources": [
+     "haskayne-decentralized-finance-laboratory"
+    ]
+   }
+  ],
+  "SH 134": [
+   {
+    "key": "labs",
+    "label": "Labs and shops here",
+    "value": "Decentralized Finance Laboratory",
+    "mark": "fact",
+    "sources": [
+     "haskayne-decentralized-finance-laboratory"
+    ]
+   }
+  ]
+ },
+ "spots": []
+}

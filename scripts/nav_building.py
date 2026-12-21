@@ -1,7 +1,9 @@
 """Navigation graph of one building: corridors, rooms, doors, exits, stairs and elevators (see build_graph.py)."""
 
+import json
 import math
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 import shapely
@@ -20,6 +22,8 @@ NO_EXIT = {"EDC"}  # doors are on 01, drawn as one room without corridors or sta
 DOOR_REACH = 20.0  # m, farthest corridor point an OSM entrance may lead to
 OUT_REACH = 5.0  # m, farthest room, stair or corridor a way out (OSM entrance=exit or emergency) may lead from
 OUT_SLACK = 1.0  # m, a corridor or stair this much farther than the nearest room is still what the way out leads from
+SHAFT = 3.0  # m, side of the square a hand-read stair or elevator covers (trace_raster.py SHAFT_M)
+MANUAL = json.loads((Path(__file__).resolve().parent.parent / "data" / "graph_manual.json").read_text())
 SAME_DOOR = 3.0  # m, a guessed exit this close to a way out is that door, so no way in
 
 
@@ -41,6 +45,25 @@ class Graph:
         if meters is None:
             meters = math.dist(self.nodes[self.ids[a]]["point"], self.nodes[self.ids[b]]["point"])
         self.edges.append({"from": a, "to": b, "kind": kind, "meters": round(meters, 2), "accessible": accessible, **extra})
+
+
+def by_hand(plans, floors, facts=MANUAL):
+    """A building's plans with what was read by eye (data/graph_manual.json) in them: space kinds, stairs and elevators the
+    data lacks, and each floor's `doors`. floors: its layout entry's."""
+    kinds = {k["space"]: k["kind"] for k in facts["kinds"]}
+    for f in (f for f in plans["floors"] if f["id"] in floors):
+        xf = floors[f["id"]]
+        c, s, (ox, oy) = math.cos(xf.get("rot", 0)), math.sin(xf.get("rot", 0)), xf["origin"]
+        page = lambda x, z: [(c * (x - ox) + s * (z - oy)) / xf["mpp"], (c * (z - oy) - s * (x - ox)) / xf["mpp"]]  # noqa: E731
+        for sp in f["spaces"]:
+            sp["kind"] = kinds.get(sp["id"], sp["kind"])
+        h = SHAFT / 2 / xf["mpp"]
+        for i, t in enumerate(t for t in facts["shafts"] if f["id"] in t["floors"]):
+            x, y = page(*t["at"])
+            f["spaces"].append({"id": f"{f['id']}/m{i}", "label": None, "kind": t["kind"],
+                                "polygon": [[x - h, y - h], [x + h, y - h], [x + h, y + h], [x - h, y + h]]})
+        f["doors"] = [d for d in facts["doors"] if d["space"].rsplit("/", 1)[0] == f["id"]]
+    return plans
 
 
 def groups(g, on):
@@ -170,6 +193,12 @@ def build_floor(g, floor, xf, ground=False, doors=(), outs=()):
             for run in both(p, vals[j][0]):
                 if run[0] >= DOOR_MIN:
                     room_door(i, j, run[1], run[2], doorway(plan, side(p), side(vals[j][0]), *run, strict=stair[i] and stair[j]) and run[0])
+
+    for t in floor.get("doors", ()):  # read by eye, off the traced outlines: straight across to the nearest corridor
+        q = Point(t["at"])
+        d = g.node(fid, t["at"], "door")
+        g.edge(rooms[t["space"]][1], d)
+        attach(q, d, *min(corridor, key=lambda c: c[1].distance(q)))
 
     # corridor to corridor: a door leaf in each doorway where two corridors' outlines meet (doors across a corridor);
     # open floor between them stays open, the walk is one part either way

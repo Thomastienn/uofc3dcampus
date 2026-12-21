@@ -1,0 +1,344 @@
+{
+ "source": "https://www.ucalgary.ca/risk/campus-security/your-safety/know-your-campus/automated-external-defibrillator",
+ "read": "2026-12-21",
+ "note": "Lines that name a room we do not list are left out and counted in leftOut.",
+ "rows": [
+  {
+   "heading": "Administration Building",
+   "text": "Main floor, beside elevator"
+  },
+  {
+   "heading": "Arts Parkade",
+   "text": "6th floor, by Little Gallery near main entrance"
+  },
+  {
+   "heading": "Biological Sciences",
+   "text": "Main floor, across from elevators, by stairwell"
+  },
+  {
+   "heading": "Cal Wenzel Precision Health",
+   "text": "Main floor by elevators and parking machine"
+  },
+  {
+   "heading": "Cascade Hall",
+   "text": "Main floor by Conference housing desk, lobby"
+  },
+  {
+   "heading": "Calgary Centre for Innovative Technology (CCIT)",
+   "text": "Main floor adjacent to main entrance",
+   "cut": true
+  },
+  {
+   "heading": "Central Heating and Cooling Plant",
+   "text": "2nd floor EUD office"
+  },
+  {
+   "heading": "Child Development Centre",
+   "text": "Main floor on wall at bottom of stairs"
+  },
+  {
+   "heading": "Child Care Centre East",
+   "text": "Across from reception desk"
+  },
+  {
+   "heading": "Child Care Centre West",
+   "text": "Main hallway on right side in CDC"
+  },
+  {
+   "heading": "Clinical Skills Building",
+   "text": "Main entrance, right side of hallway"
+  },
+  {
+   "heading": "Craigie Hall",
+   "text": "Main floor, C/D block foyer, under thermostat"
+  },
+  {
+   "heading": "Craigie Hall",
+   "text": "Main floor, University Theatre, wall by ticket windows"
+  },
+  {
+   "heading": "Crowsnest Hall",
+   "text": "Main floor, lobby near main desk"
+  },
+  {
+   "heading": "Dining Centre",
+   "text": "Ground floor, east wall outside Residence Offices"
+  },
+  {
+   "heading": "Downtown East",
+   "text": "DTE",
+   "cut": true
+  },
+  {
+   "heading": "Downtown West",
+   "text": "6th floor, elevator lobby"
+  },
+  {
+   "heading": "Earth Sciences",
+   "text": "Main floor, elevator pillar across from men’s washroom"
+  },
+  {
+   "heading": "Earth Sciences",
+   "text": "6th floor, elevator lobby across from elevators"
+  },
+  {
+   "heading": "Education Block",
+   "text": "Main floor, under assembly point sign, by room 179"
+  },
+  {
+   "heading": "Education Tower",
+   "text": "7th floor, elevator lobby between elevators 2 and 3"
+  },
+  {
+   "heading": "Energy Environment Experiential Learning",
+   "text": "West main floor elevator lobby"
+  },
+  {
+   "heading": "Energy Environment Experiential Learning",
+   "text": "East main floor elevator lobby"
+  },
+  {
+   "heading": "Engineering Complex- A Block",
+   "text": "Basement, near Room A 20"
+  },
+  {
+   "heading": "Engineering Complex- E Block",
+   "text": "Basement, beside F block doors"
+  },
+  {
+   "heading": "Engineering Complex- E Block",
+   "text": "2nd Floor, beside F block doors"
+  },
+  {
+   "heading": "Engineering Complex- G Block",
+   "text": "Near room G 24"
+  },
+  {
+   "heading": "Engineering Complex- G Block",
+   "text": "Near room G 130"
+  },
+  {
+   "heading": "Engineering Complex- G Block",
+   "text": "Near room G 230"
+  },
+  {
+   "heading": "Engineering Complex- G Block",
+   "text": "Near room G 330"
+  },
+  {
+   "heading": "Engineering Complex- G Block",
+   "text": "Near room G 430"
+  },
+  {
+   "heading": "ERRB",
+   "text": "Near room M136"
+  },
+  {
+   "heading": "Grounds Building",
+   "text": "Inside main entrance",
+   "cut": true
+  },
+  {
+   "heading": "HRIC",
+   "text": "Near 3C51"
+  },
+  {
+   "heading": "Health Sciences",
+   "text": "Ground floor, across from information desk"
+  },
+  {
+   "heading": "Health Sciences",
+   "text": "Ground floor, on wall beside Hippocrates statue"
+  },
+  {
+   "heading": "Health Sciences",
+   "text": "First floor, 1500z corridor, outside room 1501"
+  },
+  {
+   "heading": "Heritage Medical Research Building",
+   "text": "Second floor beside stairwell 210Y."
+  },
+  {
+   "heading": "Hunter Student Commons (HNSC)",
+   "text": "First to Fourth Floors"
+  },
+  {
+   "heading": "Information Communication Technology",
+   "text": "Main floor, assembly point wall outside room 102"
+  },
+  {
+   "heading": "International House",
+   "text": "Main Floor, left of elevators"
+  },
+  {
+   "heading": "Kananaskis Station",
+   "text": "Forestry Office entranceway"
+  },
+  {
+   "heading": "Kinesiology A",
+   "text": "Main, Floor, across from Client Services Desk."
+  },
+  {
+   "heading": "Kinesiology A",
+   "text": "Main Floor, Aquatic Centre, next to change rooms"
+  },
+  {
+   "heading": "Kinesiology B",
+   "text": "Basement floor, Jack Simpson Gym entrance, next to emergency help phone"
+  },
+  {
+   "heading": "Kinesiology B",
+   "text": "2nd floor, Jack Simpson Gym entrance, beside west elevator"
+  },
+  {
+   "heading": "Kinesiology B",
+   "text": "Main floor, MacEwan Hall link entrance",
+   "cut": true
+  },
+  {
+   "heading": "Kinesiology B",
+   "text": "Main floor, across from Sports Medicine"
+  },
+  {
+   "heading": "Kinesiology B",
+   "text": "Main floor, Racquet Centre, next to emergency help button"
+  },
+  {
+   "heading": "Kinesiology B",
+   "text": "Main floor, Human Performance Lab, outside B103"
+  },
+  {
+   "heading": "Kinesiology B",
+   "text": "2nd floor, Human Performance Lab, outside B2225"
+  },
+  {
+   "heading": "Life Sciences",
+   "text": "Front hallway by boardroom"
+  },
+  {
+   "heading": "MacEwan Student Centre",
+   "text": "2nd floor information desk by west elevators (food court)"
+  },
+  {
+   "heading": "Math Sciences",
+   "text": "Main floor inside main doors, beside room 126"
+  },
+  {
+   "heading": "Math Sciences",
+   "text": "4th floor, elevator lobby, wall adjacent to elevators"
+  },
+  {
+   "heading": "Mathison Hall",
+   "text": "1st floor by washroom 112W"
+  },
+  {
+   "heading": "Mathison Hall",
+   "text": "2nd floor by washroom 212W"
+  },
+  {
+   "heading": "Mathison Hall",
+   "text": "3rd floor by washroom 312W"
+  },
+  {
+   "heading": "Mathison Hall",
+   "text": "4th floor by washroom 412W"
+  },
+  {
+   "heading": "McKimmie Tower",
+   "text": "Floors 1-15"
+  },
+  {
+   "heading": "Mechanical Engineering",
+   "text": "Main floor beside elevators and lockers"
+  },
+  {
+   "heading": "Murray Fraser Hall",
+   "text": "2nd floor outside Law Library by emergency help phone"
+  },
+  {
+   "heading": "Olympic Volunteer Centre",
+   "text": "Ground floor inside front main doors"
+  },
+  {
+   "heading": "Olympic Oval",
+   "text": "Ice level, bottom of stairs by skate shop/help phone"
+  },
+  {
+   "heading": "Olympic Oval",
+   "text": "2nd floor beside elevator"
+  },
+  {
+   "heading": "Physical Plant",
+   "text": "Main floor, hallway wall, staff kitchen 2251U"
+  },
+  {
+   "heading": "Professional Faculties",
+   "text": "2nd floor, top of stairs between Nursing and SAPL"
+  },
+  {
+   "heading": "Professional Faculties",
+   "text": "Mezzanine level, near Soup Link across from North exit"
+  },
+  {
+   "heading": "Professional Faculties",
+   "text": "SAPL Corridor 1150z outside room 1102"
+  },
+  {
+   "heading": "Professional Faculties",
+   "text": "SAPL 2nd floor across from faculty office"
+  },
+  {
+   "heading": "Reeve Theatre",
+   "text": "Main floor link doors, beside room 128 (near coat room)"
+  },
+  {
+   "heading": "Rozsa Centre",
+   "text": "Main east entrance",
+   "cut": true
+  },
+  {
+   "heading": "Science A",
+   "text": "Main floor west, across from room 107"
+  },
+  {
+   "heading": "Science B",
+   "text": "Main floor beside elevator"
+  },
+  {
+   "heading": "Science Theatres",
+   "text": "Main floor lobby beside Zipper"
+  },
+  {
+   "heading": "Scurfield Hall",
+   "text": "2nd (main) floor on wall, beside room 202",
+   "cut": true
+  },
+  {
+   "heading": "Social Sciences",
+   "text": "2nd (main) floor lobby between elevators 2 and 3"
+  },
+  {
+   "heading": "Social Sciences",
+   "text": "7th floor lobby between elevators 1 and 2"
+  },
+  {
+   "heading": "Social Sciences",
+   "text": "13th floor elevator lobby"
+  },
+  {
+   "heading": "Taylor Institute",
+   "text": "Main floor between public washrooms"
+  },
+  {
+   "heading": "Taylor Family Digital Library",
+   "text": "Main floor on pillar next to main service desk"
+  },
+  {
+   "heading": "VSRS",
+   "text": "Main entrance"
+  }
+ ],
+ "leftOut": 1,
+ "siteMapDate": "2026-11-19",
+ "pageTagDate": "2023-02-16"
+}

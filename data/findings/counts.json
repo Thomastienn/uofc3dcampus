@@ -1,0 +1,7233 @@
+{
+ "formatVersion": 1,
+ "topic": "counts",
+ "title": "Counts",
+ "sources": {
+  "caltracs": {
+   "name": "City of Calgary, traffic count studies (CalTRACS)",
+   "url": "https://trafficcounts.calgary.ca/",
+   "licence": "Open Government Licence - City of Calgary",
+   "read": "2026-12-21",
+   "made": "Each study has its own day"
+  },
+  "volumes": {
+   "name": "City of Calgary, Traffic Volumes",
+   "url": "https://data.calgary.ca/browse?q=traffic+volumes",
+   "licence": "Open Government Licence - City of Calgary",
+   "read": "2026-12-21",
+   "made": "Yearly, 2016 to 2024 without 2020 and 2021"
+  },
+  "bikefoot": {
+   "name": "City of Calgary, Bicycle and Pedestrian Counts",
+   "url": "https://data.calgary.ca/d/ybd2-54bg",
+   "licence": "Open Government Licence - City of Calgary",
+   "read": "2026-12-21",
+   "made": "2013 to 2016"
+  },
+  "licences": {
+   "name": "City of Calgary, Business Licences",
+   "url": "https://data.calgary.ca/d/vdjc-pybd",
+   "licence": "Open Government Licence - City of Calgary",
+   "read": "2026-12-21",
+   "made": "Updated daily"
+  },
+  "oval0": {
+   "name": "Olympic Oval annual report 2023/24",
+   "url": "https://oval.ucalgary.ca/about/37-years-excellence/ar2024",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2023/24"
+  },
+  "oval1": {
+   "name": "Olympic Oval annual report 2024/25",
+   "url": "https://oval.ucalgary.ca/ar2425",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2024/25"
+  },
+  "oval2": {
+   "name": "Olympic Oval annual report 2025/26",
+   "url": "https://oval.ucalgary.ca/ar2526",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2025/26"
+  }
+ },
+ "methods": {
+  "sum": {
+   "formula": "The City's quarter-hour counts added up, over every leg of a junction, or both ways on a road.",
+   "check": "The road counts of one 24-hour stretch, added the same way: 206 of 206 equal the total the City's page lists. It lists none for junctions.",
+   "wrongIf": "The City left out a leg or an hour, or wrote 0 for something it did not count."
+  },
+  "opening": {
+   "formula": "The day the City first issued each licence that is current today.",
+   "check": null,
+   "wrongIf": "A shop changed owner or moved, which can give it a new licence, or closed, as the City lists current ones only."
+  }
+ },
+ "places": {
+  "EDT": [
+   {
+    "key": "licensed-shops",
+    "label": "Shops and services with a City licence",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21"
+   },
+   {
+    "key": "newest-licences",
+    "label": "Newest licences",
+    "value": "GOODEARTH COFFEEHOUSE - EDUCATION TOWER (March 2025)",
+    "mark": "signal",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21",
+    "method": "opening"
+   }
+  ],
+  "ICT": [
+   {
+    "key": "licensed-shops",
+    "label": "Shops and services with a City licence",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21"
+   },
+   {
+    "key": "newest-licences",
+    "label": "Newest licences",
+    "value": "GOOD EARTH COFFEE (August 2026)",
+    "mark": "signal",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21",
+    "method": "opening"
+   }
+  ],
+  "KNA": [
+   {
+    "key": "licensed-shops",
+    "label": "Shops and services with a City licence",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21"
+   },
+   {
+    "key": "newest-licences",
+    "label": "Newest licences",
+    "value": "GOODEARTH COFFEEHOUSE - KINESIOLOGY (August 2025)",
+    "mark": "signal",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21",
+    "method": "opening"
+   }
+  ],
+  "MH": [
+   {
+    "key": "licensed-shops",
+    "label": "Shops and services with a City licence",
+    "value": 4,
+    "mark": "fact",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21"
+   },
+   {
+    "key": "newest-licences",
+    "label": "Newest licences",
+    "value": "FYIDOCTORS - CAMPUS - UOFC (September 2025); U OF C OPA OF GREECE (December 2022); SUBWAY RESTAURANT (November 2022)",
+    "mark": "signal",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21",
+    "method": "opening"
+   }
+  ],
+  "MSC": [
+   {
+    "key": "licensed-shops",
+    "label": "Shops and services with a City licence",
+    "value": 15,
+    "mark": "fact",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21"
+   },
+   {
+    "key": "newest-licences",
+    "label": "Newest licences",
+    "value": "DAIRY QUEEN/ ORANGE JULIUS (November 2025); JUST CHICKEN (November 2025); TRI HUB SWIMWEAR AND MULTISPORT (August 2024)",
+    "mark": "signal",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21",
+    "method": "opening"
+   }
+  ],
+  "OO": [
+   {
+    "key": "oval-entries",
+    "label": "Entries in a season",
+    "value": 600000,
+    "mark": "fact",
+    "sources": [
+     "oval0",
+     "oval1",
+     "oval2"
+    ],
+    "asOf": "2025/26",
+    "series": [
+     {
+      "label": "Season, by the year it began",
+      "points": [
+       [
+        2023,
+        550000
+       ],
+       [
+        2024,
+        550000
+       ],
+       [
+        2025,
+        600000
+       ]
+      ]
+     }
+    ],
+    "note": "Rounded, and one person counts each time they come in. The 2024/25 report repeats some figures of the year before."
+   },
+   {
+    "key": "oval-skating",
+    "label": "Public skating admissions",
+    "value": 40956,
+    "mark": "fact",
+    "sources": [
+     "oval0",
+     "oval1",
+     "oval2"
+    ],
+    "asOf": "2025/26",
+    "series": [
+     {
+      "label": "Season, by the year it began",
+      "points": [
+       [
+        2023,
+        36277
+       ],
+       [
+        2024,
+        31711
+       ],
+       [
+        2025,
+        40956
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "oval-running",
+    "label": "Public running admissions",
+    "value": 1593,
+    "mark": "fact",
+    "sources": [
+     "oval0",
+     "oval1",
+     "oval2"
+    ],
+    "asOf": "2025/26",
+    "series": [
+     {
+      "label": "Season, by the year it began",
+      "points": [
+       [
+        2023,
+        1465
+       ],
+       [
+        2024,
+        1310
+       ],
+       [
+        2025,
+        1593
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "SS": [
+   {
+    "key": "licensed-shops",
+    "label": "Shops and services with a City licence",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21"
+   },
+   {
+    "key": "newest-licences",
+    "label": "Newest licences",
+    "value": "CINNZEO BAKERIES (October 2021)",
+    "mark": "signal",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21",
+    "method": "opening"
+   }
+  ],
+  "TFDL": [
+   {
+    "key": "licensed-shops",
+    "label": "Shops and services with a City licence",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21"
+   },
+   {
+    "key": "newest-licences",
+    "label": "Newest licences",
+    "value": "GOOD EARTH COFFEE (August 2026)",
+    "mark": "signal",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21",
+    "method": "opening"
+   }
+  ],
+  "campus": [
+   {
+    "key": "licensed-shops",
+    "label": "Shops and services with a City licence",
+    "value": 38,
+    "mark": "fact",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21"
+   },
+   {
+    "key": "licences-by-year",
+    "label": "Today's shops, by the year their licence was first issued",
+    "value": "2 in 2026, up to 2026-12-21",
+    "mark": "signal",
+    "sources": [
+     "licences"
+    ],
+    "asOf": "2026-12-21",
+    "method": "opening",
+    "series": [
+     {
+      "points": [
+       [
+        2005,
+        1
+       ],
+       [
+        2006,
+        1
+       ],
+       [
+        2007,
+        0
+       ],
+       [
+        2008,
+        1
+       ],
+       [
+        2009,
+        0
+       ],
+       [
+        2010,
+        0
+       ],
+       [
+        2011,
+        2
+       ],
+       [
+        2012,
+        1
+       ],
+       [
+        2013,
+        2
+       ],
+       [
+        2014,
+        1
+       ],
+       [
+        2015,
+        2
+       ],
+       [
+        2016,
+        2
+       ],
+       [
+        2017,
+        0
+       ],
+       [
+        2018,
+        0
+       ],
+       [
+        2019,
+        2
+       ],
+       [
+        2020,
+        0
+       ],
+       [
+        2021,
+        2
+       ],
+       [
+        2022,
+        4
+       ],
+       [
+        2023,
+        0
+       ],
+       [
+        2024,
+        3
+       ],
+       [
+        2025,
+        5
+       ],
+       [
+        2026,
+        2
+       ]
+      ]
+     }
+    ],
+    "note": "7 more show 1 June 2001, a day shared by unrelated shops, so when they opened is not known."
+   }
+  ]
+ },
+ "spots": [
+  {
+   "id": "foot-61000042",
+   "kind": "foot-count",
+   "name": "University LRT Bridge over Crowchild Tr N.W.",
+   "at": [
+    51.0801883240437,
+    -114.123010581976
+   ],
+   "findings": [
+    {
+     "key": "foot-count-september",
+     "label": "People on foot, September count",
+     "value": 9446,
+     "mark": "fact",
+     "sources": [
+      "bikefoot"
+     ],
+     "asOf": "2016-09",
+     "note": "One count each September. The City does not say which hours, so do not set it beside the junction counts.",
+     "series": [
+      {
+       "points": [
+        [
+         2013,
+         9083
+        ],
+        [
+         2014,
+         9596
+        ],
+        [
+         2015,
+         9214
+        ],
+        [
+         2016,
+         9446
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "bike-count-september",
+     "label": "Bikes, September count",
+     "value": 225,
+     "mark": "fact",
+     "sources": [
+      "bikefoot"
+     ],
+     "asOf": "2016-09",
+     "note": "One count each September. The City does not say which hours, so do not set it beside the junction counts.",
+     "series": [
+      {
+       "points": [
+        [
+         2013,
+         223
+        ],
+        [
+         2014,
+         197
+        ],
+        [
+         2015,
+         280
+        ],
+        [
+         2016,
+         225
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "junction-10681",
+   "kind": "junction-count",
+   "name": "600 Campus Place NW and Campus Drive NW",
+   "at": [
+    51.080872,
+    -114.128025
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "379 on foot, 98 bikes, 3,281 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1987-10-21",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-35094",
+   "kind": "junction-count",
+   "name": "32 Avenue NW and Crowchild Trail Southbound Ramp",
+   "at": [
+    51.082086,
+    -114.127051
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "417 on foot, 128 bikes, 8,325 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2025-08-29",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "937 on foot, 122 bikes, 11,231 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2014-10-28",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Crowchild Trail NW runs East/West\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,232 on foot, 208 bikes, 11,325 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-21",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Crowchild Trail runs E/W. This counts the intersection of Charleswood Dr/32 Av and the EB ramps of Crowchild Tr. See also intersections 8013 & 8008 for complete interchange analysis\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,236 on foot, 77 bikes, 11,158 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-03-24",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Crowchild Trail runs E/W. This counts the intersection of Charleswood Dr/32 Av and the EB ramps of Crowchild Tr. See also 8013 & 8008 for complete interchange analysis\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "615 on foot, 115 bikes, 10,481 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2002-08-09",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,019 on foot, bikes not known, 10,779 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-09-28",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"UNIVERSITY IN SESSION\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "768 on foot, 65 bikes, 9,937 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-03-31",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "469 on foot, bikes not known, 9,140 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1992-08-31",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, bikes not known, 8,550 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1991-05-16",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "764 on foot, bikes not known, 8,726 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1990-11-29",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-37161",
+   "kind": "junction-count",
+   "name": "24 Avenue NW and Entrance to Foothills Acquatic Centre",
+   "at": [
+    51.074777,
+    -114.126192
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "91 on foot, 56 bikes, 6,019 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2025-10-02",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-37352",
+   "kind": "junction-count",
+   "name": "Warren Street NW and Perraton Avenue NW",
+   "at": [
+    51.077172,
+    -114.141197
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "568 on foot, 98 bikes, 1,605 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2025-10-06",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Data collected during 2025 teacher strike\"."
+    }
+   ]
+  },
+  {
+   "id": "junction-4925",
+   "kind": "junction-count",
+   "name": "Castle Road NW and Capitol Hill Crescent NW",
+   "at": [
+    51.080392,
+    -114.122568
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "606 on foot, 11 bikes, 238 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2010-11-25",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-4943",
+   "kind": "junction-count",
+   "name": "Underhill Drive NW and Udell Road NW",
+   "at": [
+    51.072348,
+    -114.131206
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "100 on foot, 27 bikes, 339 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1998-11-24",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-4982",
+   "kind": "junction-count",
+   "name": "34 Avenue NW and 31 Street NW",
+   "at": [
+    51.083005,
+    -114.12938
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "99 on foot, 23 bikes, 1,612 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2013-05-10",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"University not in session\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "134 on foot, 8 bikes, 2,019 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2008-04-30",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"University not in session\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 5 hours of one day",
+     "value": "228 on foot, 15 bikes, 1,576 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-09-11",
+     "method": "sum",
+     "note": "Counted 8:00 to 9:30, 11:30 to 13:30 and 15:00 to 16:30."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "273 on foot, 29 bikes, 2,310 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-09-11",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-73",
+   "kind": "junction-count",
+   "name": "Morley Crescent NW and Morley Trail NW",
+   "at": [
+    51.082579,
+    -114.123161
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "163 on foot, 118 bikes, 1,562 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2015-10-06",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "226 on foot, 61 bikes, 1,490 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2012-04-10",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Morley Tr is east/west leg, south leg is alley\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "157 on foot, 78 bikes, 1,402 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-11",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Morley Tr is east/west leg, south leg is alley\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "129 on foot, 56 bikes, 1,050 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-10-21",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Morley Tr is east-west. South leg is alley\"."
+    }
+   ]
+  },
+  {
+   "id": "junction-8008",
+   "kind": "junction-count",
+   "name": "Crowchild Trail NW and 32 Avenue NW",
+   "at": [
+    51.083488,
+    -114.125093
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "482 on foot, 145 bikes, 9,456 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2025-08-29",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "621 on foot, 148 bikes, 10,618 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2014-06-04",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,107 on foot, 205 bikes, 11,643 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-21",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Crowchild Trail runs E/W. This counts the intersection of Charleswood Dr/32 Av and the WB ramps of Crowchild Tr. See also intersection 8013 & 35094 for complete interchange analysis\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "972 on foot, 101 bikes, 11,399 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-03-24",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Crowchild Trail runs E/W. This counts the intersection of Charleswood Dr/32 Av and the WB ramps of Crowchild Tr. See also 8013 & 35094 for complete interchange analysis\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "536 on foot, 126 bikes, 10,652 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2002-08-09",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "587 on foot, 104 bikes, 10,771 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1998-11-05",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "939 on foot, 211 bikes, 10,948 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-09-28",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "880 on foot, 90 bikes, 10,254 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-03-31",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "464 on foot, bikes not known, 9,440 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1992-08-31",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, 73 bikes, 10,282 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1991-05-16",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, bikes not known, 9,289 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1990-11-29",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-8011",
+   "kind": "junction-count",
+   "name": "24 Avenue NW and Campus Gate NW",
+   "at": [
+    51.075284,
+    -114.12344
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "65 on foot, 88 bikes, 4,609 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2026-06-18",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "109 on foot, 63 bikes, 4,609 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2021-11-02",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Collected during Covid-19 pandemic. Volumes affected as of mid-March 2020\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "110 on foot, 109 bikes, 6,745 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2014-10-24",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "57 on foot, 27 bikes, 6,457 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2001-11-29",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, bikes not known, 6,646 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1987-10-21",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-8013",
+   "kind": "junction-count",
+   "name": "Crowchild Trail NW and Charleswood Drive NW",
+   "at": [
+    51.081994,
+    -114.125201
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "78 on foot, 189 bikes, 41,271 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-21",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Interchange summary. Data contains assumptions. Crowchild Trail is East/West\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, bikes not known, 40,756 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-03-24",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Interchange summary. Data contains assumptions. Crowchild Trail is East/West\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, bikes not known, 28,598 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-09-28",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, bikes not known, 26,537 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1992-08-31",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, 10 bikes, 26,980 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1991-05-16",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, bikes not known, 27,448 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1990-11-29",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "405 on foot, 32 bikes, 22,636 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1989-05-31",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,522 on foot, 68 bikes, 24,457 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1988-04-12",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "904 on foot, 234 bikes, 22,737 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1987-05-08",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,044 on foot, 29 bikes, 20,958 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1986-05-28",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "651 on foot, bikes not known, 23,157 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1985-05-23",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Crowchild Trail counted as North/South\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "502 on foot, bikes not known, 19,809 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1984-07-26",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "662 on foot, bikes not known, 20,712 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1982-05-26",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Crowchild Trail counted as North/South\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, bikes not known, 20,586 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1981-03-30",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Crowchild Trail counted as North/South\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "675 on foot, bikes not known, 18,499 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1980-08-12",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "805 on foot, bikes not known, 17,143 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1978-08-08",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "198 on foot, bikes not known, 16,573 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1976-05-27",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, bikes not known, 16,753 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1975-06-13",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-8016",
+   "kind": "junction-count",
+   "name": "32 Avenue NW and Campus Drive NW",
+   "at": [
+    51.08149,
+    -114.130589
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,774 on foot, 39 bikes, 8,434 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2014-09-10",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Traffic lights off during AM peak and Midday peak hours\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,797 on foot, 67 bikes, 9,911 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-03-11",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,492 on foot, 37 bikes, 10,784 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2002-04-04",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,451 on foot, 22 bikes, 10,124 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2001-11-29",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,033 on foot, 32 bikes, 9,772 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1998-11-24",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,553 on foot, 55 bikes, 8,895 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1991-10-02",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,604 on foot, 2 bikes, 8,931 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1987-10-21",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, bikes not known, 8,621 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1986-02-13",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "foot-count-september",
+     "label": "People on foot, September count",
+     "value": 2519,
+     "mark": "fact",
+     "sources": [
+      "bikefoot"
+     ],
+     "asOf": "2016-09",
+     "note": "One count each September. The City does not say which hours, so do not set it beside the junction counts.",
+     "series": [
+      {
+       "points": [
+        [
+         2014,
+         2489
+        ],
+        [
+         2015,
+         3117
+        ],
+        [
+         2016,
+         2519
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "key": "bike-count-september",
+     "label": "Bikes, September count",
+     "value": 254,
+     "mark": "fact",
+     "sources": [
+      "bikefoot"
+     ],
+     "asOf": "2016-09",
+     "note": "One count each September. The City does not say which hours, so do not set it beside the junction counts.",
+     "series": [
+      {
+       "points": [
+        [
+         2014,
+         340
+        ],
+        [
+         2015,
+         307
+        ],
+        [
+         2016,
+         254
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "junction-8018",
+   "kind": "junction-count",
+   "name": "32 Avenue NW and 33 Street NW",
+   "at": [
+    51.081604,
+    -114.133992
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "477 on foot, 122 bikes, 7,018 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2015-04-21",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "421 on foot, 56 bikes, 8,185 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2002-04-04",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "95 on foot, 43 bikes, 7,720 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2001-11-29",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "256 on foot, 69 bikes, 7,739 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2000-06-01",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "108 on foot, 63 bikes, 8,164 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1999-10-15",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "70 on foot, 60 bikes, 5,878 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1992-09-03",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "25 on foot, bikes not known, 5,443 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1984-07-05",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-8019",
+   "kind": "junction-count",
+   "name": "32 Avenue NW and Collegiate Boulevard NW",
+   "at": [
+    51.081418,
+    -114.13754
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "82 on foot, 52 bikes, 8,032 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2026-10-23",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"snow in the morning\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "234 on foot, 137 bikes, 8,541 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2014-10-22",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "206 on foot, 204 bikes, 9,516 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2008-09-10",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "202 on foot, 65 bikes, 9,071 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-11-08",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "213 on foot, 76 bikes, 8,687 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-03-11",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "255 on foot, 89 bikes, 10,330 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2002-04-04",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "201 on foot, 137 bikes, 9,524 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1998-11-02",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "155 on foot, 79 bikes, 8,533 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-03-25",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "279 on foot, 303 bikes, 9,166 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1991-10-02",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "197 on foot, bikes not known, 8,744 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1990-04-02",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "139 on foot, 239 bikes, 8,157 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1987-10-21",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "233 on foot, 32 bikes, 8,072 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1986-12-03",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, bikes not known, 7,255 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1986-02-27",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-8020",
+   "kind": "junction-count",
+   "name": "37 Street NW and 32 Avenue NW",
+   "at": [
+    51.081633,
+    -114.140956
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "138 on foot, 88 bikes, 4,649 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2022-08-09",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"North leg closed for construction\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "198 on foot, 174 bikes, 5,151 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2018-06-21",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Bikes using the stairs are counted on the South leg\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 5 hours of one day",
+     "value": "134 on foot, 97 bikes, 5,791 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-10-01",
+     "method": "sum",
+     "note": "Counted 8:00 to 9:30, 11:30 to 13:30 and 15:00 to 16:30."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "187 on foot, 152 bikes, 7,195 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-10-01",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "168 on foot, 89 bikes, 6,835 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-04-12",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 5 hours of one day",
+     "value": "125 on foot, 60 bikes, 5,579 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-04-12",
+     "method": "sum",
+     "note": "Counted 8:00 to 9:30, 11:30 to 13:30 and 15:00 to 16:30."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "210 on foot, 64 bikes, 6,929 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-03-09",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "139 on foot, 56 bikes, 8,529 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2002-04-04",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "70 on foot, 41 bikes, 8,548 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2001-11-30",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "104 on foot, 141 bikes, 6,575 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2001-06-28",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "121 on foot, 144 bikes, 6,820 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2000-06-20",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "80 on foot, 92 bikes, 8,432 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1999-10-15",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "77 on foot, 50 bikes, 7,609 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1998-11-23",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "88 on foot, 124 bikes, 7,620 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1995-10-06",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "55 on foot, 88 bikes, 7,643 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1994-11-01",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "25 on foot, 15 bikes, 6,088 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-06-29",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"NOTE: UNIVERSITY OF CALGARY - IS NOT IN SESSION\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "98 on foot, 10 bikes, 7,423 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1990-02-26",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "73 on foot, 60 bikes, 6,137 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1989-08-29",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "85 on foot, 13 bikes, 6,398 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1987-03-27",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "101 on foot, bikes not known, 4,913 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1984-07-05",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "87 on foot, bikes not known, 4,342 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1982-08-11",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-8853",
+   "kind": "junction-count",
+   "name": "University Drive NW and Unwin Road NW",
+   "at": [
+    51.072223,
+    -114.126501
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,006 on foot, 57 bikes, 8,491 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2019-10-07",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,365 on foot, 114 bikes, 9,272 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2013-09-19",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "774 on foot, 57 bikes, 8,967 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-04-11",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "752 on foot, 14 bikes, 8,962 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2001-11-28",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "343 on foot, 139 bikes, 7,783 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1999-06-23",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,142 on foot, bikes not known, 10,245 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1998-09-21",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "316 on foot, 217 bikes, 8,253 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1994-06-09",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"UNIVERSITY NOT IN SESSION-CONVOCATION ASSEBMLY IN PM\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "928 on foot, 147 bikes, 8,628 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1991-10-02",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "688 on foot, bikes not known, 8,398 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1990-04-03",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,419 on foot, 130 bikes, 7,907 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1987-09-29",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "206 on foot, bikes not known, 5,547 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1982-04-16",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-8854",
+   "kind": "junction-count",
+   "name": "24 Avenue NW and University Drive NW",
+   "at": [
+    51.074429,
+    -114.128453
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "908 on foot, 15 bikes, 8,951 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2017-11-03",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,589 on foot, 45 bikes, 10,042 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2010-09-13",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "885 on foot, 28 bikes, 9,680 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-11-09",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,127 on foot, 72 bikes, 10,259 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-04-11",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,027 on foot, 73 bikes, 10,279 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-03-11",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "933 on foot, 35 bikes, 10,382 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2001-11-29",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "512 on foot, 116 bikes, 7,293 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2001-06-28",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"PAVING CROWCHILD BRIDGE SOUTH OF MEMORIAL. TRAFFIC DOWN TO ONE LANE\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "648 on foot, 173 bikes, 8,186 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2000-06-20",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "534 on foot, 169 bikes, 8,604 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1999-06-23",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,678 on foot, 174 bikes, 11,997 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1998-09-21",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "954 on foot, 178 bikes, 9,036 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1997-09-03",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,241 on foot, 72 bikes, 10,959 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1996-10-31",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "737 on foot, 157 bikes, 9,734 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1994-06-09",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"UNIVERSITY NOT IN SESSION-CONVOCATION INPM\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,138 on foot, 123 bikes, 9,137 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-04-02",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,300 on foot, 82 bikes, 9,657 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-03-29",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "796 on foot, 113 bikes, 9,497 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-03-25",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,329 on foot, 141 bikes, 9,638 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-03-24",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,070 on foot, 125 bikes, 8,804 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-03-22",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "387 on foot, 31 bikes, 7,031 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1992-09-03",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,441 on foot, 70 bikes, 9,370 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1991-10-02",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "476 on foot, 111 bikes, 6,391 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1989-08-24",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "2,617 on foot, 183 bikes, 10,044 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1988-09-26",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "on foot not known, bikes not known, 9,207 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1987-10-22",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,220 on foot, 211 bikes, 7,459 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1987-05-25",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "1,635 on foot, bikes not known, 7,467 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1986-02-26",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-8855",
+   "kind": "junction-count",
+   "name": "24 Avenue NW and Udell Road NW",
+   "at": [
+    51.074402,
+    -114.131229
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "291 on foot, 70 bikes, 5,847 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2024-10-17",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "370 on foot, 133 bikes, 5,202 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2017-09-15",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "375 on foot, 45 bikes, 5,421 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2010-09-13",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 5 hours of one day",
+     "value": "318 on foot, 55 bikes, 4,051 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-09-17",
+     "method": "sum",
+     "note": "Counted 8:00 to 9:30, 11:30 to 13:30 and 15:00 to 16:30."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "336 on foot, 90 bikes, 4,756 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-09-17",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "352 on foot, 58 bikes, 5,144 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-04-12",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "271 on foot, 47 bikes, 4,559 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-04-11",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 5 hours of one day",
+     "value": "231 on foot, 39 bikes, 4,128 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-04-11",
+     "method": "sum",
+     "note": "Counted 8:00 to 9:30, 11:30 to 13:30 and 15:00 to 16:30."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "216 on foot, 106 bikes, 3,679 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2001-06-28",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "306 on foot, 125 bikes, 3,860 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2000-06-20",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "376 on foot, 64 bikes, 5,085 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1998-11-24",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "445 on foot, 278 bikes, 5,658 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1990-04-02",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "298 on foot, 87 bikes, 4,749 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1988-09-22",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-8857",
+   "kind": "junction-count",
+   "name": "24 Avenue NW and Upper Place NW",
+   "at": [
+    51.074339,
+    -114.1326
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "128 on foot, 22 bikes, 4,823 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2024-10-30",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"6Hr Count\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 5 hours of one day",
+     "value": "137 on foot, 10 bikes, 2,998 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-09-17",
+     "method": "sum",
+     "note": "Counted 8:00 to 9:30, 11:30 to 13:30 and 15:00 to 16:30."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "165 on foot, 31 bikes, 3,667 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-09-17",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-8859",
+   "kind": "junction-count",
+   "name": "24 Avenue NW and Upton Place NW",
+   "at": [
+    51.074357,
+    -114.135529
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "221 on foot, 46 bikes, 4,568 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2024-10-17",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "280 on foot, 44 bikes, 3,906 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2017-09-15",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"10 u-turns observed from the East. Not included in data\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "151 on foot, 17 bikes, 3,874 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-09-12",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 5 hours of one day",
+     "value": "140 on foot, 12 bikes, 3,245 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-09-12",
+     "method": "sum",
+     "note": "Counted 8:00 to 9:30, 11:30 to 13:30 and 15:00 to 16:30."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "75 on foot, 6 bikes, 3,156 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1998-11-24",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-8861",
+   "kind": "junction-count",
+   "name": "24 Avenue NW and Ulrich Road NW",
+   "at": [
+    51.074329,
+    -114.138463
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "158 on foot, 59 bikes, 4,830 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2024-10-17",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "140 on foot, 34 bikes, 3,997 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2010-09-13",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "195 on foot, 59 bikes, 4,016 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-09-17",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 5 hours of one day",
+     "value": "189 on foot, 29 bikes, 3,302 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-09-17",
+     "method": "sum",
+     "note": "Counted 8:00 to 9:30, 11:30 to 13:30 and 15:00 to 16:30."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "223 on foot, 47 bikes, 3,531 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-04-12",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "155 on foot, 75 bikes, 2,500 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2001-06-28",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "228 on foot, 103 bikes, 2,775 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2000-06-20",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "115 on foot, 28 bikes, 3,328 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1998-11-24",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "202 on foot, bikes not known, 3,842 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1990-04-02",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "158 on foot, 62 bikes, 3,270 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1988-09-22",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "56 on foot, 2 bikes, 2,390 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1986-02-13",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "junction-8862",
+   "kind": "junction-count",
+   "name": "24 Avenue NW and Collegiate Road NW",
+   "at": [
+    51.074559,
+    -114.141111
+   ],
+   "findings": [
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "292 on foot, 77 bikes, 4,875 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2024-10-17",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00. The City noted: \"Marked crosswalk across 24 AV is considered west crosswalk. South crosswalk was not collected\"."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 5 hours of one day",
+     "value": "158 on foot, 121 bikes, 3,510 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2012-09-19",
+     "method": "sum",
+     "note": "Counted 8:00 to 9:30, 11:30 to 13:30 and 15:00 to 16:30."
+    },
+    {
+     "key": "junction-count",
+     "label": "Counted in 6 hours of one day",
+     "value": "150 on foot, 70 bikes, 4,009 vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2010-09-13",
+     "method": "sum",
+     "note": "Counted 7:00 to 9:00, 11:00 to 13:00 and 16:00 to 18:00."
+    }
+   ]
+  },
+  {
+   "id": "road-35720",
+   "kind": "road-count",
+   "name": "West of 37 Street NW and 32 Avenue NW",
+   "at": [
+    51.08148,
+    -114.142209
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 14393,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2013-04-09",
+     "method": "sum",
+     "note": "Eastbound 7,928; westbound 6,465."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 13609,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-04-26",
+     "method": "sum",
+     "note": "Eastbound 6,915; westbound 6,694."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 13011,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-06-11",
+     "method": "sum",
+     "note": "Eastbound 7,305; westbound 5,706."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 14495,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-06-10",
+     "method": "sum",
+     "note": "Eastbound 6,781; westbound 7,714."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 12586,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1994-07-21",
+     "method": "sum",
+     "note": "Eastbound 6,464; westbound 6,122."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 14928,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-03-31",
+     "method": "sum",
+     "note": "Eastbound 7,772; westbound 7,156."
+    }
+   ]
+  },
+  {
+   "id": "road-35722",
+   "kind": "road-count",
+   "name": "East of 37 Street NW and 32 Avenue NW",
+   "at": [
+    51.081484,
+    -114.140088
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 15391,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2018-11-21",
+     "method": "sum",
+     "note": "Eastbound 8,829; westbound 6,562."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 14064,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2013-04-09",
+     "method": "sum",
+     "note": "Eastbound 7,626; westbound 6,438."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 15135,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2011-09-12",
+     "method": "sum",
+     "note": "Eastbound 7,829; westbound 7,306."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 15127,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-06-04",
+     "method": "sum",
+     "note": "Eastbound 7,192; westbound 7,935."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 18028,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1996-10-18",
+     "method": "sum",
+     "note": "Eastbound 9,281; westbound 8,747."
+    }
+   ]
+  },
+  {
+   "id": "road-35767",
+   "kind": "road-count",
+   "name": "South of 24 Avenue NW and University Drive NW",
+   "at": [
+    51.073143,
+    -114.12725
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 18471,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2013-04-09",
+     "method": "sum",
+     "note": "Northbound 10,135; southbound 8,336."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 19169,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2008-09-08",
+     "method": "sum",
+     "note": "Northbound 10,400; southbound 8,769."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 20371,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-10-02",
+     "method": "sum",
+     "note": "Northbound 11,131; southbound 9,240."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 19647,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-09-29",
+     "method": "sum",
+     "note": "Northbound 11,048; southbound 8,599."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 20954,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2002-09-09",
+     "method": "sum",
+     "note": "Northbound 11,722; southbound 9,232."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 22044,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1996-10-18",
+     "method": "sum",
+     "note": "Northbound 12,261; southbound 9,783."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 19826,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1992-09-24",
+     "method": "sum",
+     "note": "Northbound 11,265; southbound 8,561."
+    }
+   ]
+  },
+  {
+   "id": "road-35769",
+   "kind": "road-count",
+   "name": "North of 24 Avenue NW and University Drive NW",
+   "at": [
+    51.07518,
+    -114.128717
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 10774,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-05",
+     "method": "sum",
+     "note": "Northbound 5,401; southbound 5,373. The City noted: \"Volume numbers match closer to older studies that were done when Fall or Spring semesters were in session\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3115,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-04",
+     "method": "sum",
+     "note": "Northbound 1,526; southbound 1,589. The City noted: \"Volume numbers match closer to older studies that were done when Fall or Spring semesters were in session\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6659,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-03",
+     "method": "sum",
+     "note": "Northbound 3,435; southbound 3,224. The City noted: \"Volume numbers match closer to older studies that were done when Fall or Spring semesters were in session\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 9673,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-02",
+     "method": "sum",
+     "note": "Northbound 4,965; southbound 4,708. The City noted: \"Volume numbers match closer to older studies that were done when Fall or Spring semesters were in session\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 10236,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-01",
+     "method": "sum",
+     "note": "Northbound 5,070; southbound 5,166. The City noted: \"Volume numbers match closer to older studies that were done when Fall or Spring semesters were in session\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 9824,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-30",
+     "method": "sum",
+     "note": "Northbound 4,936; southbound 4,888. The City noted: \"Volume numbers match closer to older studies that were done when Fall or Spring semesters were in session\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 9956,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-29",
+     "method": "sum",
+     "note": "Northbound 4,933; southbound 5,023. The City noted: \"Volume numbers match closer to older studies that were done when Fall or Spring semesters were in session\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3383,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-17",
+     "method": "sum",
+     "note": "Northbound 1,641; southbound 1,742."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 4453,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-16",
+     "method": "sum",
+     "note": "Northbound 2,139; southbound 2,314."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5945,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-15",
+     "method": "sum",
+     "note": "Northbound 2,750; southbound 3,195."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5825,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-14",
+     "method": "sum",
+     "note": "Northbound 2,723; southbound 3,102."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5643,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-13",
+     "method": "sum",
+     "note": "Northbound 2,696; southbound 2,947."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 4964,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-09",
+     "method": "sum",
+     "note": "Northbound 2,258; southbound 2,706. The City noted: \"Campus Fair\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 4084,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-06-19",
+     "method": "sum",
+     "note": "Northbound 2,179; southbound 1,905."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2743,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-06-18",
+     "method": "sum",
+     "note": "Northbound 1,487; southbound 1,256."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5518,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-06-17",
+     "method": "sum",
+     "note": "Northbound 2,782; southbound 2,736."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2449,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-19",
+     "method": "sum",
+     "note": "Northbound 1,342; southbound 1,107."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5059,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-18",
+     "method": "sum",
+     "note": "Northbound 2,651; southbound 2,408."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 4964,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-06",
+     "method": "sum",
+     "note": "Northbound 2,559; southbound 2,405."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2823,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-05",
+     "method": "sum",
+     "note": "Northbound 1,475; southbound 1,348."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3560,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-04",
+     "method": "sum",
+     "note": "Northbound 1,795; southbound 1,765."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1702,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-06-20",
+     "method": "sum",
+     "note": "Northbound 1,005; southbound 697. The City noted: \"Hospital construction and detours underway\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3573,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-06-19",
+     "method": "sum",
+     "note": "Northbound 1,781; southbound 1,792. The City noted: \"Hospital construction and detours underway\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 4050,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-06-18",
+     "method": "sum",
+     "note": "Northbound 2,056; southbound 1,994. The City noted: \"Hospital construction and detours underway\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 9243,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-03-25",
+     "method": "sum",
+     "note": "Northbound 4,097; southbound 5,146."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 8956,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1999-03-24",
+     "method": "sum",
+     "note": "Northbound 3,973; southbound 4,983."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 10565,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1996-10-18",
+     "method": "sum",
+     "note": "Northbound 4,828; southbound 5,737."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7604,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-03-24",
+     "method": "sum",
+     "note": "Northbound 3,162; southbound 4,442."
+    }
+   ]
+  },
+  {
+   "id": "road-35771",
+   "kind": "road-count",
+   "name": "West of 24 Avenue NW and University Drive NW",
+   "at": [
+    51.074367,
+    -114.130291
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 14410,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2024-10-16",
+     "method": "sum",
+     "note": "Eastbound 5,759; westbound 8,651."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 11123,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-03-25",
+     "method": "sum",
+     "note": "Eastbound 6,415; westbound 4,708."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 11867,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2002-09-09",
+     "method": "sum",
+     "note": "Eastbound 5,180; westbound 6,687."
+    }
+   ]
+  },
+  {
+   "id": "road-35773",
+   "kind": "road-count",
+   "name": "East of 24 Avenue NW and University Drive NW",
+   "at": [
+    51.074717,
+    -114.126833
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 12397,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2025-01-15",
+     "method": "sum",
+     "note": "Eastbound 6,528; westbound 5,869."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 12174,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2025-01-14",
+     "method": "sum",
+     "note": "Eastbound 6,365; westbound 5,809."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 14535,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2013-04-09",
+     "method": "sum",
+     "note": "Eastbound 7,528; westbound 7,007."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 11787,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1992-09-24",
+     "method": "sum",
+     "note": "Eastbound 6,928; westbound 4,859."
+    }
+   ]
+  },
+  {
+   "id": "road-35775",
+   "kind": "road-count",
+   "name": "North of 24 Avenue NW and Udell Road NW",
+   "at": [
+    51.074712,
+    -114.131325
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3764,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-05",
+     "method": "sum",
+     "note": "Northbound 2,575; southbound 1,189."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1746,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-04",
+     "method": "sum",
+     "note": "Northbound 973; southbound 773."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2831,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-03",
+     "method": "sum",
+     "note": "Northbound 1,653; southbound 1,178."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3841,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-02",
+     "method": "sum",
+     "note": "Northbound 2,424; southbound 1,417."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3896,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-01",
+     "method": "sum",
+     "note": "Northbound 2,566; southbound 1,330."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3663,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-30",
+     "method": "sum",
+     "note": "Northbound 2,426; southbound 1,237."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3672,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-29",
+     "method": "sum",
+     "note": "Northbound 2,452; southbound 1,220."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1392,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-19",
+     "method": "sum",
+     "note": "Northbound 615; southbound 777."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3452,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-18",
+     "method": "sum",
+     "note": "Northbound 1,650; southbound 1,802."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3904,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-06",
+     "method": "sum",
+     "note": "Northbound 2,071; southbound 1,833."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3634,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-05",
+     "method": "sum",
+     "note": "Northbound 1,748; southbound 1,886."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 4283,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-04",
+     "method": "sum",
+     "note": "Northbound 2,165; southbound 2,118."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5589,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-03-25",
+     "method": "sum",
+     "note": "Northbound 3,678; southbound 1,911."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6007,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1999-03-24",
+     "method": "sum",
+     "note": "Northbound 3,743; southbound 2,264."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6218,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1996-10-18",
+     "method": "sum",
+     "note": "Northbound 3,863; southbound 2,355."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 4753,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1987-10-07",
+     "method": "sum",
+     "note": "Both ways, not split."
+    }
+   ]
+  },
+  {
+   "id": "road-35776",
+   "kind": "road-count",
+   "name": "South of 24 Avenue NW and Udell Road NW",
+   "at": [
+    51.074157,
+    -114.131191
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1224,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1995-06-14",
+     "method": "sum",
+     "note": "Both ways, not split."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1812,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1989-09-19",
+     "method": "sum",
+     "note": "Northbound 973; southbound 839."
+    }
+   ]
+  },
+  {
+   "id": "road-35785",
+   "kind": "road-count",
+   "name": "North of 24 Avenue NW and Upton Place NW",
+   "at": [
+    51.074592,
+    -114.135564
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 487,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-05",
+     "method": "sum",
+     "note": "Northbound 284; southbound 203."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 908,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-04",
+     "method": "sum",
+     "note": "Northbound 574; southbound 334."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 898,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-03",
+     "method": "sum",
+     "note": "Northbound 542; southbound 356."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 860,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-02",
+     "method": "sum",
+     "note": "Northbound 505; southbound 355."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 572,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-01",
+     "method": "sum",
+     "note": "Northbound 338; southbound 234."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 626,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-30",
+     "method": "sum",
+     "note": "Northbound 383; southbound 243."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 518,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-29",
+     "method": "sum",
+     "note": "Northbound 309; southbound 209."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 413,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-03-25",
+     "method": "sum",
+     "note": "Northbound 207; southbound 206."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 636,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1999-03-24",
+     "method": "sum",
+     "note": "Both ways, not split."
+    }
+   ]
+  },
+  {
+   "id": "road-35786",
+   "kind": "road-count",
+   "name": "South of 24 Avenue NW and Ulrich Road NW",
+   "at": [
+    51.073356,
+    -114.138457
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1027,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2024-05-14",
+     "method": "sum",
+     "note": "Northbound 528; southbound 499."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 598,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-29",
+     "method": "sum",
+     "note": "Northbound 312; southbound 286."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 617,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-10-26",
+     "method": "sum",
+     "note": "Northbound 335; southbound 282."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 566,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-03-28",
+     "method": "sum",
+     "note": "Northbound 315; southbound 251."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 700,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-10-27",
+     "method": "sum",
+     "note": "Northbound 358; southbound 342."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1030,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-03-25",
+     "method": "sum",
+     "note": "Northbound 453; southbound 577. The City noted: \"Volumes may have been affected by Hospital construction at the U of C\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1631,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-04-16",
+     "method": "sum",
+     "note": "Northbound 873; southbound 758."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2966,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1995-06-14",
+     "method": "sum",
+     "note": "Both ways, not split."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2581,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1989-09-19",
+     "method": "sum",
+     "note": "Northbound 1,248; southbound 1,333."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1617,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1987-10-14",
+     "method": "sum",
+     "note": "Both ways, not split."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1861,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1986-11-26",
+     "method": "sum",
+     "note": "Northbound 1,008; southbound 853."
+    }
+   ]
+  },
+  {
+   "id": "road-35789",
+   "kind": "road-count",
+   "name": "West of 24 Avenue NW and Ulrich Road NW",
+   "at": [
+    51.074357,
+    -114.139576
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6787,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-06-03",
+     "method": "sum",
+     "note": "Eastbound 3,627; westbound 3,160."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6983,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-05-26",
+     "method": "sum",
+     "note": "Eastbound 3,497; westbound 3,486."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6174,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1988-01-14",
+     "method": "sum",
+     "note": "Eastbound 2,824; westbound 3,350."
+    }
+   ]
+  },
+  {
+   "id": "road-35793",
+   "kind": "road-count",
+   "name": "North of 24 Avenue NW and Campus Gate NW",
+   "at": [
+    51.075647,
+    -114.123633
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5833,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-05",
+     "method": "sum",
+     "note": "Northbound 2,577; southbound 3,256. The City noted: \"Afternoon volumes higher than previous counts\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1073,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-04",
+     "method": "sum",
+     "note": "Northbound 483; southbound 590. The City noted: \"Afternoon volumes higher than previous counts\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2508,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-03",
+     "method": "sum",
+     "note": "Northbound 1,280; southbound 1,228. The City noted: \"Afternoon volumes higher than previous counts\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 4791,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-02",
+     "method": "sum",
+     "note": "Northbound 2,176; southbound 2,615. The City noted: \"Afternoon volumes higher than previous counts\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5622,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-01",
+     "method": "sum",
+     "note": "Northbound 2,503; southbound 3,119. The City noted: \"Afternoon volumes higher than previous counts\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5784,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-30",
+     "method": "sum",
+     "note": "Northbound 2,511; southbound 3,273. The City noted: \"Afternoon volumes higher than previous counts\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5879,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-29",
+     "method": "sum",
+     "note": "Northbound 2,599; southbound 3,280. The City noted: \"Afternoon volumes higher than previous counts\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1124,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-17",
+     "method": "sum",
+     "note": "Northbound 547; southbound 577."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1570,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-16",
+     "method": "sum",
+     "note": "Northbound 765; southbound 805."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3506,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-15",
+     "method": "sum",
+     "note": "Northbound 1,759; southbound 1,747."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3644,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-14",
+     "method": "sum",
+     "note": "Northbound 1,679; southbound 1,965."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3704,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-13",
+     "method": "sum",
+     "note": "Northbound 1,749; southbound 1,955."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1607,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-09",
+     "method": "sum",
+     "note": "Northbound 799; southbound 808. The City noted: \"Campus Fair\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3437,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-06-19",
+     "method": "sum",
+     "note": "Northbound 1,561; southbound 1,876."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1008,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-06-18",
+     "method": "sum",
+     "note": "Northbound 511; southbound 497."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1974,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-06-17",
+     "method": "sum",
+     "note": "Northbound 1,016; southbound 958."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 936,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-19",
+     "method": "sum",
+     "note": "Northbound 530; southbound 406."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1666,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-18",
+     "method": "sum",
+     "note": "Northbound 874; southbound 792."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3349,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-06",
+     "method": "sum",
+     "note": "Northbound 1,567; southbound 1,782."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 886,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-05",
+     "method": "sum",
+     "note": "Northbound 500; southbound 386."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1149,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-04",
+     "method": "sum",
+     "note": "Northbound 586; southbound 563."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 731,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-06-20",
+     "method": "sum",
+     "note": "Northbound 378; southbound 353. The City noted: \"Hospital construction and detours underway\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2089,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-06-19",
+     "method": "sum",
+     "note": "Northbound 800; southbound 1,289. The City noted: \"Hospital construction and detours underway\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2760,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-06-18",
+     "method": "sum",
+     "note": "Northbound 1,407; southbound 1,353. The City noted: \"Hospital construction and detours underway\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5560,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-03-25",
+     "method": "sum",
+     "note": "Northbound 2,866; southbound 2,694."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5788,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1996-10-22",
+     "method": "sum",
+     "note": "Northbound 2,743; southbound 3,045."
+    }
+   ]
+  },
+  {
+   "id": "road-35795",
+   "kind": "road-count",
+   "name": "South of 32 Avenue NW and Campus Drive NW",
+   "at": [
+    51.080931,
+    -114.1306
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7931,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-05",
+     "method": "sum",
+     "note": "Northbound 4,336; southbound 3,595."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1693,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-04",
+     "method": "sum",
+     "note": "Northbound 882; southbound 811."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3603,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-03",
+     "method": "sum",
+     "note": "Northbound 2,046; southbound 1,557."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6962,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-02",
+     "method": "sum",
+     "note": "Northbound 3,670; southbound 3,292."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7913,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-01",
+     "method": "sum",
+     "note": "Northbound 4,136; southbound 3,777."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7540,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-30",
+     "method": "sum",
+     "note": "Northbound 3,962; southbound 3,578."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7189,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-29",
+     "method": "sum",
+     "note": "Northbound 3,749; southbound 3,440."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7737,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-09-26",
+     "method": "sum",
+     "note": "Northbound 3,882; southbound 3,855."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2808,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-19",
+     "method": "sum",
+     "note": "Northbound 1,460; southbound 1,348."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3933,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-18",
+     "method": "sum",
+     "note": "Northbound 1,968; southbound 1,965."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5662,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-06",
+     "method": "sum",
+     "note": "Northbound 2,766; southbound 2,896."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1989,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-05",
+     "method": "sum",
+     "note": "Northbound 1,028; southbound 961."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2518,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-04",
+     "method": "sum",
+     "note": "Northbound 1,268; southbound 1,250."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1611,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-06-20",
+     "method": "sum",
+     "note": "Northbound 817; southbound 794. The City noted: \"Hospital construction and detours underway\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3885,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-06-19",
+     "method": "sum",
+     "note": "Northbound 1,549; southbound 2,336. The City noted: \"Hospital construction and detours underway\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 4600,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-06-18",
+     "method": "sum",
+     "note": "Northbound 2,352; southbound 2,248. The City noted: \"Hospital construction and detours underway\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 8850,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-03-25",
+     "method": "sum",
+     "note": "Northbound 4,310; southbound 4,540."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3760,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1993-04-01",
+     "method": "sum",
+     "note": "Only southbound was counted."
+    }
+   ]
+  },
+  {
+   "id": "road-35799",
+   "kind": "road-count",
+   "name": "West of 32 Avenue NW and 31 Street NW",
+   "at": [
+    51.081507,
+    -114.130692
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 19928,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1996-10-18",
+     "method": "sum",
+     "note": "Eastbound 10,873; westbound 9,055."
+    }
+   ]
+  },
+  {
+   "id": "road-35801",
+   "kind": "road-count",
+   "name": "North of 32 Avenue NW and 33 Street NW",
+   "at": [
+    51.082426,
+    -114.134184
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3349,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2026-10-20",
+     "method": "sum",
+     "note": "Northbound 1,889; southbound 1,460."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2330,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1991-05-24",
+     "method": "sum",
+     "note": "Both ways, not split."
+    }
+   ]
+  },
+  {
+   "id": "road-35876",
+   "kind": "road-count",
+   "name": "South of Crowchild Trail NW and Charleswood Drive NW",
+   "at": [
+    51.081739,
+    -114.128293
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 81440,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2014-07-28",
+     "method": "sum",
+     "note": "Northbound 40,566; southbound 40,874."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6868,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1988-06-15",
+     "method": "sum",
+     "note": "Only northbound was counted."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 8287,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1988-06-09",
+     "method": "sum",
+     "note": "Only southbound was counted."
+    }
+   ]
+  },
+  {
+   "id": "road-36212",
+   "kind": "road-count",
+   "name": "East of 32 Avenue NW and Collegiate Boulevard NW",
+   "at": [
+    51.08149,
+    -114.135539
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 18072,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2011-09-12",
+     "method": "sum",
+     "note": "Eastbound 9,580; westbound 8,492."
+    }
+   ]
+  },
+  {
+   "id": "road-36214",
+   "kind": "road-count",
+   "name": "South of 32 Avenue NW and Collegiate Boulevard NW",
+   "at": [
+    51.079761,
+    -114.137524
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 11604,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-05",
+     "method": "sum",
+     "note": "Northbound 4,938; southbound 6,666."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3832,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-04",
+     "method": "sum",
+     "note": "Northbound 1,699; southbound 2,133."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6693,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-03",
+     "method": "sum",
+     "note": "Northbound 2,969; southbound 3,724."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 10398,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-02",
+     "method": "sum",
+     "note": "Northbound 4,475; southbound 5,923."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 11614,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-01",
+     "method": "sum",
+     "note": "Northbound 5,037; southbound 6,577."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 11469,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-30",
+     "method": "sum",
+     "note": "Northbound 4,986; southbound 6,483."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 11263,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-29",
+     "method": "sum",
+     "note": "Northbound 4,955; southbound 6,308."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 9222,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2008-09-09",
+     "method": "sum",
+     "note": "Northbound 4,766; southbound 4,456."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1639,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-17",
+     "method": "sum",
+     "note": "Northbound 902; southbound 737."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2886,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-16",
+     "method": "sum",
+     "note": "Northbound 1,575; southbound 1,311."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6666,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-15",
+     "method": "sum",
+     "note": "Northbound 3,569; southbound 3,097."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7234,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-14",
+     "method": "sum",
+     "note": "Northbound 3,894; southbound 3,340."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6713,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-13",
+     "method": "sum",
+     "note": "Northbound 3,580; southbound 3,133."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3295,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-06-09",
+     "method": "sum",
+     "note": "Northbound 1,813; southbound 1,482. The City noted: \"Campus Fair\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 8597,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-10-26",
+     "method": "sum",
+     "note": "Northbound 4,567; southbound 4,030."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 4392,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-06-19",
+     "method": "sum",
+     "note": "Northbound 2,320; southbound 2,072."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1545,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-06-18",
+     "method": "sum",
+     "note": "Northbound 831; southbound 714."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3373,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-06-17",
+     "method": "sum",
+     "note": "Northbound 1,781; southbound 1,592."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6953,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-04-03",
+     "method": "sum",
+     "note": "Northbound 3,665; southbound 3,288."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1617,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-19",
+     "method": "sum",
+     "note": "Northbound 801; southbound 816."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3298,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-18",
+     "method": "sum",
+     "note": "Northbound 1,508; southbound 1,790."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7808,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-06",
+     "method": "sum",
+     "note": "Northbound 4,028; southbound 3,780."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3053,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-05",
+     "method": "sum",
+     "note": "Northbound 1,537; southbound 1,516."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3659,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-06-04",
+     "method": "sum",
+     "note": "Northbound 2,024; southbound 1,635."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5319,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-06-17",
+     "method": "sum",
+     "note": "Northbound 2,766; southbound 2,553. The City noted: \"Hospital construction and detours underway\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 10885,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-03-26",
+     "method": "sum",
+     "note": "Northbound 5,529; southbound 5,356."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 12570,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1996-10-03",
+     "method": "sum",
+     "note": "Northbound 6,675; southbound 5,895."
+    }
+   ]
+  },
+  {
+   "id": "road-36259",
+   "kind": "road-count",
+   "name": "North of 24 Avenue NW and Collegiate Road NW",
+   "at": [
+    51.07532,
+    -114.141187
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 534,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-05",
+     "method": "sum",
+     "note": "Northbound 371; southbound 163. The City noted: \"Road no longer has direct access to West Campus Wy\". The City noted: \"Road no longer has direct access to West Campus Wy NW\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 292,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-04",
+     "method": "sum",
+     "note": "Northbound 156; southbound 136. The City noted: \"Road no longer has direct access to West Campus Wy\". The City noted: \"Road no longer has direct access to West Campus Wy NW\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 472,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-03",
+     "method": "sum",
+     "note": "Northbound 294; southbound 178. The City noted: \"Road no longer has direct access to West Campus Wy\". The City noted: \"Road no longer has direct access to West Campus Wy NW\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 580,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-02",
+     "method": "sum",
+     "note": "Northbound 389; southbound 191. The City noted: \"Road no longer has direct access to West Campus Wy\". The City noted: \"Road no longer has direct access to West Campus Wy NW\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 576,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-01",
+     "method": "sum",
+     "note": "Northbound 397; southbound 179. The City noted: \"Road no longer has direct access to West Campus Wy\". The City noted: \"Road no longer has direct access to West Campus Wy NW\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 662,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-30",
+     "method": "sum",
+     "note": "Northbound 449; southbound 213. The City noted: \"Road no longer has direct access to West Campus Wy\". The City noted: \"Road no longer has direct access to West Campus Wy NW\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 592,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-29",
+     "method": "sum",
+     "note": "Northbound 401; southbound 191. The City noted: \"Road no longer has direct access to West Campus Wy\". The City noted: \"Road no longer has direct access to West Campus Wy NW\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6754,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-03-25",
+     "method": "sum",
+     "note": "Northbound 3,073; southbound 3,681."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5829,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1991-04-17",
+     "method": "sum",
+     "note": "Northbound 3,479; southbound 2,350."
+    }
+   ]
+  },
+  {
+   "id": "road-36261",
+   "kind": "road-count",
+   "name": "East of 24 Avenue NW and Collegiate Road NW",
+   "at": [
+    51.074357,
+    -114.139576
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7779,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1996-10-22",
+     "method": "sum",
+     "note": "Eastbound 3,534; westbound 4,245."
+    }
+   ]
+  },
+  {
+   "id": "road-39910",
+   "kind": "road-count",
+   "name": "North of 37 Street NW and 32 Avenue NW",
+   "at": [
+    51.081925,
+    -114.141203
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2212,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1995-05-31",
+     "method": "sum",
+     "note": "Northbound 1,200; southbound 1,012."
+    }
+   ]
+  },
+  {
+   "id": "road-39912",
+   "kind": "road-count",
+   "name": "North of 32 Avenue NW and Campus Drive NW",
+   "at": [
+    51.081833,
+    -114.130281
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 5356,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "1999-03-24",
+     "method": "sum",
+     "note": "Northbound 2,543; southbound 2,813."
+    }
+   ]
+  },
+  {
+   "id": "road-40317",
+   "kind": "road-count",
+   "name": "West of Morley Trail NW and Morley Crescent NW",
+   "at": [
+    51.082738,
+    -114.12372
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2077,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2002-01-23",
+     "method": "sum",
+     "note": "Eastbound 1,014; westbound 1,063."
+    }
+   ]
+  },
+  {
+   "id": "road-41047",
+   "kind": "road-count",
+   "name": "East of 32 Avenue NW and 31 Street NW",
+   "at": [
+    51.081739,
+    -114.128293
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 20758,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2013-04-09",
+     "method": "sum",
+     "note": "Eastbound 11,011; westbound 9,747."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 21342,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-11-23",
+     "method": "sum",
+     "note": "Eastbound 11,013; westbound 10,329."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 19897,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2002-07-04",
+     "method": "sum",
+     "note": "Eastbound 10,590; westbound 9,307."
+    }
+   ]
+  },
+  {
+   "id": "road-41639",
+   "kind": "road-count",
+   "name": "West of University Drive NW and Unwin Road NW",
+   "at": [
+    51.072079,
+    -114.126764
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7380,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-03-29",
+     "method": "sum",
+     "note": "Eastbound 3,663; westbound 3,717."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 8143,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2002-09-09",
+     "method": "sum",
+     "note": "Eastbound 3,956; westbound 4,187."
+    }
+   ]
+  },
+  {
+   "id": "road-42350",
+   "kind": "road-count",
+   "name": "North of 24 Avenue NW and Ulrich Road NW",
+   "at": [
+    51.074519,
+    -114.138453
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 82,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-02",
+     "method": "sum",
+     "note": "Northbound 66; southbound 16. The City noted: \"Construction near entrance\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 109,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-01",
+     "method": "sum",
+     "note": "Northbound 79; southbound 30. The City noted: \"Construction near entrance\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 130,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-30",
+     "method": "sum",
+     "note": "Northbound 94; southbound 36. The City noted: \"Construction near entrance\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 134,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-29",
+     "method": "sum",
+     "note": "Northbound 79; southbound 55. The City noted: \"Construction near entrance\"."
+    }
+   ]
+  },
+  {
+   "id": "road-42359",
+   "kind": "road-count",
+   "name": "North of 24 Avenue NW and Entrance to Parking U of C SW Campus NW",
+   "at": [
+    51.074622,
+    -114.136435
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 654,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-05",
+     "method": "sum",
+     "note": "Northbound 330; southbound 324. The City noted: \"Construction Site near entrance\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 774,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-04",
+     "method": "sum",
+     "note": "Northbound 409; southbound 365. The City noted: \"Construction Site near entrance\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 719,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-03",
+     "method": "sum",
+     "note": "Northbound 340; southbound 379. The City noted: \"Construction Site near entrance\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 832,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-02",
+     "method": "sum",
+     "note": "Northbound 392; southbound 440. The City noted: \"Construction Site near entrance\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 620,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-10-01",
+     "method": "sum",
+     "note": "Northbound 333; southbound 287. The City noted: \"Construction Site near entrance\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 730,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-30",
+     "method": "sum",
+     "note": "Northbound 373; southbound 357. The City noted: \"Construction Site near entrance\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 596,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-29",
+     "method": "sum",
+     "note": "Northbound 297; southbound 299. The City noted: \"Construction Site near entrance\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 589,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-03-25",
+     "method": "sum",
+     "note": "Northbound 318; southbound 271."
+    }
+   ]
+  },
+  {
+   "id": "road-42438",
+   "kind": "road-count",
+   "name": "South of Udell Road NW and Usher Road NW",
+   "at": [
+    51.073254,
+    -114.131194
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 437,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2025-07-23",
+     "method": "sum",
+     "note": "Northbound 219; southbound 218."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 697,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-11-06",
+     "method": "sum",
+     "note": "Northbound 330; southbound 367."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 528,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-03-28",
+     "method": "sum",
+     "note": "Northbound 248; southbound 280."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 792,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-10-27",
+     "method": "sum",
+     "note": "Northbound 368; southbound 424."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 845,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-03-29",
+     "method": "sum",
+     "note": "Northbound 296; southbound 549."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1042,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-04-16",
+     "method": "sum",
+     "note": "Northbound 463; southbound 579."
+    }
+   ]
+  },
+  {
+   "id": "road-42440",
+   "kind": "road-count",
+   "name": "East of Udell Road NW and Usher Road NW",
+   "at": [
+    51.074018,
+    -114.130858
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 315,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-10-26",
+     "method": "sum",
+     "note": "Eastbound 134; westbound 181."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 275,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-03-28",
+     "method": "sum",
+     "note": "Eastbound 130; westbound 145."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 355,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-10-27",
+     "method": "sum",
+     "note": "Eastbound 162; westbound 193."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 426,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-03-25",
+     "method": "sum",
+     "note": "Eastbound 180; westbound 246."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 707,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-04-16",
+     "method": "sum",
+     "note": "Eastbound 327; westbound 380."
+    }
+   ]
+  },
+  {
+   "id": "road-42442",
+   "kind": "road-count",
+   "name": "East of Utah Drive NW and Uxbridge Drive NW",
+   "at": [
+    51.071507,
+    -114.133051
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1973,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2026-04-27",
+     "method": "sum",
+     "note": "Eastbound 929; westbound 1,044."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1727,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2023-04-05",
+     "method": "sum",
+     "note": "Eastbound 884; westbound 843."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2109,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2022-09-07",
+     "method": "sum",
+     "note": "Eastbound 1,037; westbound 1,072."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3009,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-04-16",
+     "method": "sum",
+     "note": "Eastbound 1,532; westbound 1,477."
+    }
+   ]
+  },
+  {
+   "id": "road-42896",
+   "kind": "road-count",
+   "name": "East of 32 Avenue NW and 33 Street NW",
+   "at": [
+    51.081489,
+    -114.131899
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 16561,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2007-04-26",
+     "method": "sum",
+     "note": "Eastbound 8,721; westbound 7,840."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 17999,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-11-23",
+     "method": "sum",
+     "note": "Eastbound 9,353; westbound 8,646."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 8596,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-10-08",
+     "method": "sum",
+     "note": "Only eastbound was counted."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 16050,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2003-10-07",
+     "method": "sum",
+     "note": "Eastbound 8,584; westbound 7,466."
+    }
+   ]
+  },
+  {
+   "id": "road-43355",
+   "kind": "road-count",
+   "name": "West of Collegiate Court NW and Collegiate Road NW",
+   "at": [
+    51.078391,
+    -114.140555
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 817,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-06-20",
+     "method": "sum",
+     "note": "Eastbound 440; westbound 377. The City noted: \"Hospital construction and detours underway\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 1807,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-06-19",
+     "method": "sum",
+     "note": "Eastbound 918; westbound 889. The City noted: \"Hospital construction and detours underway\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 2322,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-06-18",
+     "method": "sum",
+     "note": "Eastbound 1,288; westbound 1,034. The City noted: \"Hospital construction and detours underway\"."
+    }
+   ]
+  },
+  {
+   "id": "road-43683",
+   "kind": "road-count",
+   "name": "East of 24 Avenue NW and Upper Place NW",
+   "at": [
+    51.074366,
+    -114.132094
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6987,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-09-29",
+     "method": "sum",
+     "note": "Eastbound 3,250; westbound 3,737."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6955,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-09-28",
+     "method": "sum",
+     "note": "Eastbound 3,223; westbound 3,732."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6779,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-09-27",
+     "method": "sum",
+     "note": "Eastbound 3,163; westbound 3,616."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 3332,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-09-26",
+     "method": "sum",
+     "note": "Eastbound 1,564; westbound 1,768."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 4183,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-09-25",
+     "method": "sum",
+     "note": "Eastbound 1,987; westbound 2,196."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7235,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2004-09-24",
+     "method": "sum",
+     "note": "Eastbound 3,303; westbound 3,932."
+    }
+   ]
+  },
+  {
+   "id": "road-44484",
+   "kind": "road-count",
+   "name": "West of 24 Avenue NW and Udell Road NW",
+   "at": [
+    51.074366,
+    -114.132094
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 8773,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2013-04-09",
+     "method": "sum",
+     "note": "Eastbound 4,063; westbound 4,710."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7746,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-05-26",
+     "method": "sum",
+     "note": "Eastbound 3,692; westbound 4,054."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 9654,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2008-09-08",
+     "method": "sum",
+     "note": "Eastbound 4,582; westbound 5,072."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 8601,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-11-06",
+     "method": "sum",
+     "note": "Eastbound 4,213; westbound 4,388."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6843,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2005-11-01",
+     "method": "sum",
+     "note": "Eastbound 3,254; westbound 3,589."
+    }
+   ]
+  },
+  {
+   "id": "road-45019",
+   "kind": "road-count",
+   "name": "West of Unwin Road NW and Usher Road NW",
+   "at": [
+    51.071956,
+    -114.127117
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 10290,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2008-10-01",
+     "method": "sum",
+     "note": "Eastbound 3,952; westbound 6,338. The City noted: \"Marked increase in WB traffic during morning and afternoon peaks as compared with previous data\"."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7986,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-10-26",
+     "method": "sum",
+     "note": "Eastbound 4,053; westbound 3,933."
+    }
+   ]
+  },
+  {
+   "id": "road-45025",
+   "kind": "road-count",
+   "name": "East of West Campus Place NW and 24 Avenue NW",
+   "at": [
+    51.074254,
+    -114.143173
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 7870,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-10-26",
+     "method": "sum",
+     "note": "Eastbound 3,916; westbound 3,954."
+    }
+   ]
+  },
+  {
+   "id": "road-45036",
+   "kind": "road-count",
+   "name": "East of 32 Avenue NW and Campus Drive NW",
+   "at": [
+    51.081637,
+    -114.128867
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 24182,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2006-11-08",
+     "method": "sum",
+     "note": "Eastbound 14,212; westbound 9,970."
+    }
+   ]
+  },
+  {
+   "id": "road-45939",
+   "kind": "road-count",
+   "name": "East of Varal Road NW and Varmoor Place NW",
+   "at": [
+    51.082076,
+    -114.142997
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 116,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2008-05-12",
+     "method": "sum",
+     "note": "Eastbound 48; westbound 68."
+    }
+   ]
+  },
+  {
+   "id": "road-46776",
+   "kind": "road-count",
+   "name": "South of N/S Lane East of Ulrich Road NW and South of 24 Avenue NW",
+   "at": [
+    51.073946,
+    -114.137777
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 48,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2009-09-30",
+     "method": "sum",
+     "note": "Northbound 3; southbound 45."
+    }
+   ]
+  },
+  {
+   "id": "road-48652",
+   "kind": "road-count",
+   "name": "West of 32 Avenue NW and Campus Drive NW",
+   "at": [
+    51.081489,
+    -114.131899
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 17128,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2014-10-06",
+     "method": "sum",
+     "note": "Eastbound 9,152; westbound 7,976."
+    }
+   ]
+  },
+  {
+   "id": "road-49319",
+   "kind": "road-count",
+   "name": "East of 24 Avenue NW and Ulrich Road NW",
+   "at": [
+    51.074359,
+    -114.137371
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 8811,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2017-06-21",
+     "method": "sum",
+     "note": "Eastbound 3,349; westbound 5,462."
+    },
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 6675,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2017-05-08",
+     "method": "sum",
+     "note": "Eastbound 2,946; westbound 3,729."
+    }
+   ]
+  },
+  {
+   "id": "road-51404",
+   "kind": "road-count",
+   "name": "East of 24 Avenue NW and Upton Place NW",
+   "at": [
+    51.074362,
+    -114.134182
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-day",
+     "label": "Vehicles in one day",
+     "value": 10734,
+     "unit": "vehicles",
+     "mark": "signal",
+     "sources": [
+      "caltracs"
+     ],
+     "asOf": "2024-10-02",
+     "method": "sum",
+     "note": "Eastbound 4,752; westbound 5,982."
+    }
+   ]
+  },
+  {
+   "id": "road-year-24avn2",
+   "kind": "road-traffic",
+   "name": "24 Avenue NW",
+   "at": [
+    51.074981,
+    -114.125958
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 11000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2018",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2016,
+         12000
+        ],
+        [
+         2017,
+         11000
+        ],
+        [
+         2018,
+         11000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City."
+    }
+   ]
+  },
+  {
+   "id": "road-year-24avn3",
+   "kind": "road-traffic",
+   "name": "24 Avenue NW",
+   "at": [
+    51.074422,
+    -114.13392
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 8000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2018",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2016,
+         9000
+        ],
+        [
+         2017,
+         9000
+        ],
+        [
+         2018,
+         8000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City."
+    }
+   ]
+  },
+  {
+   "id": "road-year-24avn4",
+   "kind": "road-traffic",
+   "name": "24 Avenue NW",
+   "at": [
+    51.074485,
+    -114.128288
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 12000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2017",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2017,
+         12000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City."
+    }
+   ]
+  },
+  {
+   "id": "road-year-32avnw1",
+   "kind": "road-traffic",
+   "name": "32 Avenue NW",
+   "at": [
+    51.081432,
+    -114.142411
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 15000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2018",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2016,
+         16000
+        ],
+        [
+         2017,
+         12000
+        ],
+        [
+         2018,
+         15000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City."
+    }
+   ]
+  },
+  {
+   "id": "road-year-32avnw2",
+   "kind": "road-traffic",
+   "name": "32 Avenue NW",
+   "at": [
+    51.081406,
+    -114.137052
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 15000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2019",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2016,
+         15000
+        ],
+        [
+         2017,
+         15000
+        ],
+        [
+         2018,
+         15000
+        ],
+        [
+         2019,
+         15000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City."
+    }
+   ]
+  },
+  {
+   "id": "road-year-32avnw3",
+   "kind": "road-traffic",
+   "name": "32 Avenue NW",
+   "at": [
+    51.082047,
+    -114.127181
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 19000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2019",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2016,
+         22000
+        ],
+        [
+         2017,
+         19000
+        ],
+        [
+         2018,
+         16000
+        ],
+        [
+         2019,
+         19000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City."
+    }
+   ]
+  },
+  {
+   "id": "road-year-32avnw3a",
+   "kind": "road-traffic",
+   "name": "32 Avenue NW",
+   "at": [
+    51.081456,
+    -114.129555
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 17000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2017",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2017,
+         17000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City."
+    }
+   ]
+  },
+  {
+   "id": "road-year-campusdr1",
+   "kind": "road-traffic",
+   "name": "Campus Drive NW",
+   "at": [
+    51.081338,
+    -114.130578
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 7000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2018",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2016,
+         7000
+        ],
+        [
+         2017,
+         7000
+        ],
+        [
+         2018,
+         7000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City."
+    }
+   ]
+  },
+  {
+   "id": "road-year-charlesw2",
+   "kind": "road-traffic",
+   "name": "Charleswood Drive NW",
+   "at": [
+    51.083433,
+    -114.125032
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 16000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2018",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2016,
+         16000
+        ],
+        [
+         2017,
+         16000
+        ],
+        [
+         2018,
+         16000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City."
+    }
+   ]
+  },
+  {
+   "id": "road-year-charlesw2_s",
+   "kind": "road-traffic",
+   "name": "Charleswood Drive NW",
+   "at": [
+    51.083433,
+    -114.125032
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 22000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2019",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2019,
+         22000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City."
+    }
+   ]
+  },
+  {
+   "id": "road-year-cllegiatbv1",
+   "kind": "road-traffic",
+   "name": "Collegiate Boulevard NW",
+   "at": [
+    51.080523,
+    -114.137406
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 8000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2018",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2016,
+         8000
+        ],
+        [
+         2017,
+         8000
+        ],
+        [
+         2018,
+         8000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City."
+    }
+   ]
+  },
+  {
+   "id": "road-year-crwchld10",
+   "kind": "road-traffic",
+   "name": "Crowchild Trail NW",
+   "at": [
+    51.08326,
+    -114.126222
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 62000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2024",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2016,
+         67000
+        ],
+        [
+         2017,
+         68000
+        ],
+        [
+         2018,
+         70000
+        ],
+        [
+         2019,
+         77000
+        ],
+        [
+         2023,
+         72000
+        ],
+        [
+         2024,
+         62000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City. It gives no figure for 2020 and 2021."
+    }
+   ]
+  },
+  {
+   "id": "road-year-crwchld11",
+   "kind": "road-traffic",
+   "name": "Crowchild Trail NW",
+   "at": [
+    51.081231,
+    -114.124141
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 74000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2024",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2016,
+         79000
+        ],
+        [
+         2017,
+         81000
+        ],
+        [
+         2018,
+         88000
+        ],
+        [
+         2019,
+         88000
+        ],
+        [
+         2022,
+         72000
+        ],
+        [
+         2023,
+         81000
+        ],
+        [
+         2024,
+         74000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City. It gives no figure for 2020 and 2021."
+    }
+   ]
+  },
+  {
+   "id": "road-year-univ1",
+   "kind": "road-traffic",
+   "name": "University Drive NW",
+   "at": [
+    51.07325,
+    -114.127208
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 18000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2019",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2016,
+         22000
+        ],
+        [
+         2017,
+         16000
+        ],
+        [
+         2018,
+         15000
+        ],
+        [
+         2019,
+         18000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City."
+    }
+   ]
+  },
+  {
+   "id": "road-year-univdrnw",
+   "kind": "road-traffic",
+   "name": "University Drive NW",
+   "at": [
+    51.074941,
+    -114.128558
+   ],
+   "findings": [
+    {
+     "key": "road-vehicles-weekday",
+     "label": "Vehicles on an average weekday",
+     "value": 7000,
+     "unit": "vehicles",
+     "mark": "fact",
+     "sources": [
+      "volumes"
+     ],
+     "asOf": "2018",
+     "series": [
+      {
+       "unit": "vehicles",
+       "points": [
+        [
+         2018,
+         7000
+        ]
+       ]
+      }
+     ],
+     "note": "Both ways, rounded and adjusted for season by the City."
+    }
+   ]
+  }
+ ]
+}
