@@ -80,8 +80,9 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
     if (url.pathname === "/api/booking/book" && req.method === "POST") {
       // only this site's pages may book through it
       if (req.headers.get("Origin") !== url.origin) return json({ error: "Booking only works from this site." }, 403);
-      const r = checkBook(await req.json().catch(() => ({})));
+      const r = checkBook((await req.json().catch(() => null)) ?? {});
       if (typeof r === "string") return json({ error: r }, 400);
+      if (!KNOWN.has(`${r.lid}/${r.gid}`)) return json({ error: "Pick a room and a time." }, 400);
       const out = await book(r, fetcher);
       // the next grid read shows the new booking taken, not the cached free hour
       if (!("error" in out)) for (const k of memo.keys()) if (k.startsWith(`${r.lid}/${r.gid}/`)) memo.delete(k);

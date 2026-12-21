@@ -65,8 +65,12 @@ const nextDay = (d: string) => new Date(Date.parse(d + "T00:00:00Z") + 864e5).to
 export async function book(r: BookRequest, fetcher?: typeof fetch): Promise<BookResult> {
   const get = session(fetcher);
   const range = { lid: r.lid, gid: r.gid, start: day(r.start), end: nextDay(day(r.start)) };
-  const slot = (await rawGrid(get, r.lid, r.gid, range.start, range.end)).find((s) => s.itemId === r.eid && s.start === r.start);
-  if (!slot || slot.className) return { error: "That time was just taken. Pick another." };
+  const free = (await rawGrid(get, r.lid, r.gid, range.start, range.end)).filter((s) => s.itemId === r.eid && !s.className);
+  const slot = free.find((s) => s.start === r.start);
+  // every hour up to the end, before the first is held: a hold left behind would make the visitor's next try say "just taken"
+  let end = slot?.end;
+  while (end && end < r.end) end = free.find((s) => s.start === end)?.end;
+  if (!slot || !end) return { error: "That time was just taken. Pick another." };
   const add = (payload: object) => get("/spaces/availability/booking/add", form({ ...payload, ...range })).then((t) => JSON.parse(t) as { bookings?: Pending[]; limitIssues?: unknown });
   let cart = await add({ add: { eid: r.eid, seat_id: 0, gid: r.gid, lid: r.lid, start: r.start.slice(0, 16), checksum: slot.checksum } });
   let b = cart.bookings?.[0];
