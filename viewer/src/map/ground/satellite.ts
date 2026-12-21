@@ -20,9 +20,9 @@ export function satelliteUrl(s: Sat): string | null {
 /** Main campus [xMin, zMin, width, height] in world metres covered by the sharper core aerial; equals CORE_RECT in scripts/fetch_satellite.py. */
 export const SAT_CORE_RECT: [number, number, number, number] = [-850, -870, 1500, 1720];
 
-/** The ~0.4 m/px campus-core aerial drawn over the base one, Sharp only (~3 MB, ~80 MB GPU). */
+/** The campus-core aerial drawn over the base one: ~0.4 m/px on Sharp (~3 MB, ~80 MB GPU), half that on Standard (0.7 MB, ~20 MB GPU). */
 export function satelliteCoreUrl(s: Sat): string | null {
-  return s === "sharp" ? "/images/satellite_core.webp" : null;
+  return s === "sharp" ? "/images/satellite_core.webp" : s === "standard" ? "/images/satellite_core_md.webp" : null;
 }
 
 /** The land out to the horizon, ~6.5 m/px (1.2 MB, ~22 MB GPU): the Ultra city's 1 m aerial (city/pipeline/config.py "mid", 6700 m each
@@ -82,12 +82,14 @@ float cfSatCover(vec2 p, vec2 satUv) {
 }
 // the base aerial at satUv, with the sharper campus-core aerial faded in over it at world xz p, and the far one past its edge
 vec3 cfSatSample(vec2 p, vec2 satUv) {
+  vec2 coreUv = (p - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
+  float k = cfSatCoreOn * cfSatEdge(coreUv);
+  vec3 core = k > 0.0 ? texture2D(cfSatCore, coreUv).rgb : vec3(0.0);
+  if (k >= 1.0) return core; // most of the campus: the base one under it does not show, and each read is up to 8 (anisotropy)
   vec3 c = texture2D(cfSatMap, satUv).rgb;
   float e = cfSatEdge(satUv);
   if (e < 1.0 && cfSatFarOn > 0.5) return mix(texture2D(cfSatFar, (p - cfSatFarBounds.xy) / cfSatFarBounds.zw).rgb, c, e);
-  vec2 coreUv = (p - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
-  float k = cfSatCoreOn * cfSatEdge(coreUv);
-  return k > 0.0 ? mix(c, texture2D(cfSatCore, coreUv).rgb, k) : c;
+  return mix(c, core, k);
 }
 vec3 cfSatSeason(vec3 sat, float green) {
   float gMask = smoothstep(0.006, 0.045, sat.g - max(sat.r, sat.b));
@@ -137,7 +139,7 @@ export const satUniforms = {
   cfSatFarOn: { value: 0 },
   cfSatFarBounds: { value: new THREE.Vector4(...SAT_FAR_RECT) },
   cfSatFilm: { value: 0 }, // 1 while life/light/grade.ts lights the ground
-  cfSatRoof: { value: 0 }, // aerial opacity over roofs (core aerial, High): SAT_ROOF_OPACITY once the lean map is in
+  cfSatRoof: { value: 0 }, // aerial opacity over roofs (Sharp's core aerial): SAT_ROOF_OPACITY once the lean map is in
   cfSatLean: { value: fallback as THREE.Texture },
 };
 
@@ -207,9 +209,12 @@ export function satelliteGround(st: Stage) {
   const core = slot(u.cfSatCore, u.cfSatCoreOn, satelliteCoreUrl);
   const far = slot(u.cfSatFar, u.cfSatFarOn, satelliteFarUrl);
   let lean = false;
-  /** Fetch the roof lean map the first time the core aerial is wanted (~80 kB); roofs stay plain until it is in. */
+  /** Fetch the roof lean map the first time Sharp is wanted (~80 kB); roofs stay plain until it is in, and on Standard, whose aerial
+   *  shows a roof as blots. */
   function roofLean() {
-    if (lean || !hasBounds || !satelliteCoreUrl(st.graphics().satellite)) return;
+    const sharp = st.graphics().satellite === "sharp";
+    u.cfSatRoof.value = sharp && u.cfSatLean.value !== fallback ? SAT_ROOF_OPACITY : 0;
+    if (lean || !hasBounds || !sharp) return;
     lean = true;
     loader.load("/images/roof_lean.png", (tex) => {
       tex.flipY = false;
@@ -218,7 +223,7 @@ export function satelliteGround(st: Stage) {
       tex.minFilter = tex.magFilter = THREE.NearestFilter;
       tex.needsUpdate = true;
       u.cfSatLean.value = tex;
-      u.cfSatRoof.value = SAT_ROOF_OPACITY;
+      roofLean();
       st.redraw();
     }, undefined, () => (lean = false));
   }
