@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { binWriter, buffers, parseBin, type Part } from "./bin.ts";
+import { binWriter, buffers, once, parseBin, type Part } from "./bin.ts";
 
 test("pack -> parse round-trips the header and buffers", () => {
   const w = binWriter();
@@ -41,4 +41,13 @@ test("fill parts are indexed and decode back to the same triangles", () => {
     assert.deepEqual([...d.index!].flatMap((i) => [...d.pos.subarray(3 * i, 3 * i + 3)]), [...pos]);
     assert.deepEqual([...d.index!].flatMap((i) => [...d.col!.subarray(3 * i, 3 * i + 3)]), rgb.map((v) => v * 255));
   }
+});
+
+test("a file is fetched once for all who ask; a failed fetch is tried again", async (t) => {
+  const answers = [new Response("{}", { status: 503 }), new Response('{"a":1}')];
+  const net = t.mock.method(globalThis, "fetch", async () => answers.shift()!);
+  const load = once<{ a: number }>("/a.json");
+  await assert.rejects(load(), /a\.json: 503/);
+  assert.deepEqual(await Promise.all([load(), load()]), [{ a: 1 }, { a: 1 }]);
+  assert.equal(net.mock.callCount(), 2);
 });

@@ -66,7 +66,7 @@ export function roomOf(floor: Floor, x: Xform, e: Pick<AuthoredPlace, "room">, p
 }
 
 /** The floor an entry is on. */
-export const floorOf = (e: AuthoredPlace, places: Map<string, Place>) => e.floor ?? places.get(e.id)?.floorId ?? null;
+const floorOf = (e: AuthoredPlace, places: Map<string, Place>) => e.floor ?? places.get(e.id)?.floorId ?? null;
 
 /** Every entry by its place: errors for what bake cannot place (unknown place, floor or model, a place twice, no refs, a
  *  bad ref index). Files are checked together, so one place cannot be authored in two areas. */

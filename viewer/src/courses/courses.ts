@@ -170,9 +170,9 @@ export function classesNow(load: CourseIndex["load"], a: AcademicDates | null, d
 }
 
 let index: Promise<CourseIndex | null> | undefined;
-/** The index, fetched once; null when the file is missing or the network is down. */
+/** The index, fetched once; null when the file is missing or the network is down, and tried again on the next open. */
 export const loadCourses = () =>
-  (index ??= fetch("/course_index.json").then((r) => r.json() as Promise<CourseIndex>).then((f) => (addCredits(f.credits), f)).catch(() => null));
+  (index ??= fetch("/course_index.json").then((r) => r.json() as Promise<CourseIndex>).then((f) => (addCredits(f.credits), f)).catch(() => ((index = undefined), null)));
 const subjects = new Map<string, Promise<SubjectFile>>();
 /** A subject's courses and sections, fetched once; a failed fetch is tried again on the next open. */
 export function loadSubject(s: string): Promise<SubjectFile> {

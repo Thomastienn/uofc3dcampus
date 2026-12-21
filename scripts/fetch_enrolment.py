@@ -8,7 +8,7 @@ Usage: python3 scripts/fetch_enrolment.py TERM [--before 2027-01-25] [SUBJECT ..
 Run scripts/fetch_sections.py for the term first: it lists the sections. After: node viewer/bake/courses.ts and python3 scripts/build_sources.py.
 --before reads again the subjects last read before that UTC day, for fresh numbers.
 Main campus sections only, two requests a section, 5 subjects at a time (fewer when the site errors or slows): about an hour for a term.
-Exits 1 when a subject failed or came back with fewer sections than data/sections lists.
+Exits 1 when a subject failed or came back with fewer sections than data/sections lists, now or on an earlier run (--before reads those again).
 """
 import argparse, collections, datetime, errno, html, http.client, json, os, re, socket, statistics, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
@@ -38,9 +38,13 @@ def fields(page):
     return out
 
 
+def number(f, key):
+    """A number the page states; null where it states none, never 0."""
+    return int(f[key]) if re.fullmatch(r"\d+", f.get(key, "")) else None
+
+
 def detail(f):
-    """The numbers the page states; null where it states none, never 0."""
-    d = {k: int(f[v]) if re.fullmatch(r"\d+", f.get(v, "")) else None for k, v in NUMBERS.items()}
+    d = {k: number(f, v) for k, v in NUMBERS.items()}
     rows = sorted({int(k.rsplit("$", 1)[1]) for k in f if k.startswith("UCSS_RSR_CAP_VW_RSRV_CAP_NBR$")})
     # the last cell of a row runs into the next row's heading
     d["reserved"] = [{k: re.sub(r" Row \d+$", "", f.get(f"UCSS_RSR_CAP_VW_{v}${i}", "")) for k, v in RESERVED.items()} for i in rows]
@@ -172,7 +176,7 @@ def searches(subject, term):
         if F.TOO_MANY not in page:
             yield s, page
             continue
-        for n in sorted({c["number"] for c in courses if c["subject"] == subject and c["career"] == name}):
+        for n in F.halves(c["number"] for c in courses if c["subject"] == subject and c["career"] == name):
             s = session()
             yield s, s.run(term, subject, code, n)
 
@@ -185,8 +189,7 @@ def fetch(subject, term):
     """Every main campus section of a subject with its numbers."""
     out, seen = [], set()
     for s, page in searches(subject, term):
-        rows = F.parse(page) if F.NONE not in page else []
-        assert rows or "MTG_CLASS_NBR" not in page, f"unparsed results for {subject}"
+        rows = F.results(page, subject)
         ids = {F.text(F.cell(html.unescape(page), "MTG_CLASS_NBR", i)): i for i in range(len(rows))}
         assert len(ids) == len(rows), (len(ids), len(rows))
         for r in rows:
@@ -210,20 +213,22 @@ def own_line(x):
 def slim(x):
     """A section as the panel needs it. Combined classes (taught together) each show the group's total as theirs, so take its own line in the group's list; their seats are shared, so none are given."""
     own = own_line(x)
-    group = {"enrolled": int(x["page"][f"DERIVED_CLS_CMB_ENRL_TOT${own}"]), "capacity": None} if own else {}
+    group = {"enrolled": number(x["page"], f"DERIVED_CLS_CMB_ENRL_TOT${own}"), "capacity": None} if own else {}
     return {**{k: x[k] for k in SLIM}, **group}
 
 
 def seats(x, read):
     """A section's seats and wait list for its course card. A combined class has its own count of people waiting; the seats and the wait list's size are the group's, so null."""
     own = own_line(x)
-    group = {"waitListed": int(x["page"][f"DERIVED_CLS_CMB_WAIT_TOT${own}"]), "waitCapacity": None, "seatsLeft": None} if own else {}
+    group = {"waitListed": number(x["page"], f"DERIVED_CLS_CMB_WAIT_TOT${own}"), "waitCapacity": None, "seatsLeft": None} if own else {}
     return {**{k: x[k] for k in ("classNbr", "status", "seatsLeft", "waitListed", "waitCapacity", "reserved")}, **group, "read": read}
 
 
 def merge(term, want, listed):
     """The panel's file and the course cards', from every finished subject; `gone`: sections data/sections lists that the class search no longer shows."""
     done = [json.loads(p.read_text()) for p in sorted((RAW / term).glob("*.json"))]
+    if not done:  # every subject failed: main() says which
+        return
     read, subjects = {x["classNbr"] for d in done for x in d["sections"]}, {d["subject"] for d in done}
     gone = [" ".join(s[k] for k in ("subject", "number", "component", "section")) for s in listed
             if s["location"] == MAIN and s["subject"] in subjects and s["classNbr"] not in read]
@@ -252,7 +257,9 @@ def main():
 
     def one(subject, count):
         path = RAW / a.term / f"{subject}.json"
-        if path.exists() and json.loads(path.read_text())["fetchedAt"] >= a.before:
+        if path.exists() and (saved := json.loads(path.read_text()))["fetchedAt"] >= a.before:
+            if len(saved["sections"]) < count:  # not read again (cancelled classes would be, on every run), but still said
+                fewer.append(subject)
             return
         if len(failed) >= 5:  # blocked, or the site changed: stop asking
             failed.append(subject)

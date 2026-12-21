@@ -1,6 +1,9 @@
+import io
+import json
 import sys
 from pathlib import Path
 
+import pytest
 from shapely.geometry import box
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -79,3 +82,16 @@ def test_map_points_keeps_automatic_doors_and_bike_stations_with_building_or_nea
         {"kind": "bench", "x": 15, "z": 0, "oid": 15, "near": "A"},  # 5 m off the outline
         {"kind": "bench", "x": 50, "z": 0, "oid": 50},
         {"kind": "bike", "x": 3, "z": 0, "oid": 3, "b": "A"}]
+
+
+@pytest.mark.parametrize("doc", [{"error": {"code": 400, "message": "Invalid URL"}}, {"features": []}, {"features": [1], "exceededTransferLimit": True}])
+def test_arcgis_stops_on_an_error_an_empty_and_a_cut_answer(monkeypatch, doc):
+    monkeypatch.setattr(fa.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(json.dumps(doc).encode()))
+    with pytest.raises(RuntimeError, match="Invalid URL" if "error" in doc else "no features"):
+        fa.arcgis("https://x/query", "1=1")
+
+
+def test_engineering_washrooms_lose_the_stray_return(monkeypatch):
+    row = {"attributes": {"Block_Code": "ENA\r", "RoomNumber": "101W\r", "RoomFunctionality": "WC MEN\r"}}
+    monkeypatch.setattr(fa, "arcgis", lambda url, where, **k: [row] if "Engineering_01" in url else [])
+    assert fa.layer_washrooms({}) == [("ENA", "101W", "men", fa.WC_ENG)]

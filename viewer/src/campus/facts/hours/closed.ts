@@ -51,7 +51,7 @@ export function closedOnWay<R extends { entries: Entry[] }>(find: (closed: Reado
 }
 
 /** Closing this soon after the route gets there is worth a warning. */
-export const SOON_MIN = 15;
+const SOON_MIN = 15;
 /** What to tell about a building the route goes into: closed when it gets there (and when it opens), in time only at a fast
  *  pace, or closing soon after. `at`: when the route gets there at the user's pace; `change`: when it opens or closes. */
 export interface HoursWarning { b: string; kind: "closed" | "hurry" | "closing"; at: Date; change: Date | null }

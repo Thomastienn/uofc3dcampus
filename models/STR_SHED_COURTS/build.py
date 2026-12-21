@@ -10,7 +10,6 @@ Frame: +X east, +Y north, +Z up, metres; origin = roof centre read off Esri Worl
 z = 0 = ground there. Walls run 0.3 m below ground for the terrain.
 """
 
-import math
 import os
 import sys
 

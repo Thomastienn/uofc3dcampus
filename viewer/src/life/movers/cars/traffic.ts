@@ -2,15 +2,16 @@
 // between the lots and the map's edge (route.ts), queueing and stopping for red at the signals; how many drive and where to follows
 // the clock (rush.ts), or how many the Traffic setting picks. They are the parked cars: the lots draw as many fewer (hooks.ts driving).
 import * as THREE from "three";
+import { loadCarKinds } from "../../../campus/model";
 import { MAP_KINDS } from "../../../map/ground/osmGround";
-import { hash, pickTree, type Variant } from "../../../map/ground/instancing/variants";
+import { hash, pickTree } from "../../../map/ground/instancing/variants";
 import type { Stage } from "../../../stage";
 import { sceneDate } from "../../clock";
 import { driving } from "../../hooks";
 import { dark } from "../../light/night";
 import { lights } from "../../light/signals";
 import { drive, type Car } from "./drive";
-import { carLamps, type Lamps } from "./lamps";
+import { carLamps } from "./lamps";
 import { base, BUSY, roadGraph, stopLines, type Graph, type Signs } from "./graph";
 import { mapLines } from "../lines";
 import { fleet, glbMesh, movers } from "../movers";
@@ -71,7 +72,7 @@ export function traffic(st: Stage) {
     lamps?.done();
   }, (on) => ((shown = on), out()));
   async function load() {
-    const [{ roads, parked = [], signs: s }, kinds] = await Promise.all([mapLines, fetch("/models/_vehicles/variants.json").then((r) => r.json() as Promise<(Variant & { lamps: Lamps })[]>)]);
+    const [{ roads, parked = [], signs: s }, kinds] = await Promise.all([mapLines, loadCarKinds()]);
     const gr = roadGraph(roads), E = gr.edges;
     plan(gr, parked);
     gr.trips = lotTrips(sceneDate(location.search), ui.get().academic);

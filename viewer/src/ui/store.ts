@@ -67,17 +67,16 @@ export interface PoiRef {
 
 /** What search finds and what the pin, Directions and routes take. */
 export type Spot = RoomRef | PoiRef;
-/** "AB 100" for a room, its name for a map place. */
 /** A building search finds. */
 export interface BuildingHit { id: string; name: string; sub: string }
 /** What search lists: a building, room or place. */
 export type Hit = Spot | BuildingHit;
 export const isSpot = (h: Hit): h is Spot => !("id" in h);
+/** "AB 100" for a room, its name for a map place. */
 export const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`);
 
-/** Another way to the same place, e.g. "Warmer": the prefs that find it and what it walks. */
-/** Another way offered beside the route (route/options.ts): `i` picks it (chooseRoute). */
-/** `through`: the buildings it goes into that are closed when it gets there (a "card" way). */
+/** Another way offered beside the route (route/options.ts): `i` picks it (chooseRoute).
+ *  `through`: the buildings it goes into that are closed when it gets there (a "card" way). */
 export interface RouteAlt { i: number; kind: RouteOption["kind"]; meters: number; seconds: number; outside: number; stairs: number; locked: number; emergency: number; through: string[] }
 
 export interface UIState {

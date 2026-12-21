@@ -40,5 +40,5 @@ test("a door facing inward is turned round to face the side its wall was met fro
 
 test("no wall in reach, or one far past the door: the door stays as planned", () => {
   assert.deepEqual(onWall([5, 5, 1, 1.8, 0], 1, () => null), [5, 5, 1, 1.8, 0]);
-  assert.deepEqual(onWall([0, 0, 0, 1.8, 0], 1, (f, d) => (d.z < 0 ? 6 + 3 : null)), [0, 0, 0, 1.8, 0]); // a wall 3 m past it
+  assert.deepEqual(onWall([0, 0, 0, 1.8, 0], 1, (_, d) => (d.z < 0 ? 6 + 3 : null)), [0, 0, 0, 1.8, 0]); // a wall 3 m past it
 });

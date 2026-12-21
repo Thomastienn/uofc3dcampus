@@ -20,6 +20,7 @@ import { Sources } from "../../../campus/facts/Sources";
 import { sceneDate } from "../../../life/clock";
 import { minutes } from "../../../route/prefs";
 import { Header, size } from "../../../ui/Header";
+import { recall, remember } from "../../../ui/settings/labels";
 import { actions, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "../../../ui/store";
 import { photoOf } from "../../../campus/years/years";
 import { LotSeen, PastLot, Years } from "./LotSeen";
@@ -41,7 +42,7 @@ const Kinds = ({ kinds }: { kinds: LotKind[] }) => kinds.map((k) => (
 /** onPick: the lot and where its walk ends (the place, or a building's way in nearest the lot). */
 export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s: UIState; onBack: () => void; onPick: (lot: PoiRef, end: Spot) => void }) {
   const p = s.parking!, rates = ratesRow(p);
-  const [who, setWho] = useState<Who>(() => (localStorage.getItem(WHO_KEY) === "permit" ? "permit" : "visitor"));
+  const [who, setWho] = useState<Who>(() => (recall(WHO_KEY) === "permit" ? "permit" : "visitor"));
   const [walks, setWalks] = useState<{ place: PoiRef & { lot: Lot; kinds: LotKind[] }; walk: { meters: number; seconds: number; end: Spot } }[] | null>(null);
   /** Reserved lots are open to everyone by now: the list changes then. */
   const open = laterOpen(s.academic, sceneDate(location.search), p.publicAfter);
@@ -58,7 +59,7 @@ export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s:
   return (
     <VStack gap={3}>
       <Header title="Where to park" sub={`For ${"floors" in to ? to.name : `${spotName(to)}${"kind" in to ? "" : `, ${to.bName}`}`}`} back={onBack} />
-      <SegmentedControl size={size} label="Who is parking" layout="fill" value={who} onChange={(v) => (localStorage.setItem(WHO_KEY, v), setWho(v as Who))}>
+      <SegmentedControl size={size} label="Who is parking" layout="fill" value={who} onChange={(v) => (remember(WHO_KEY, v), setWho(v as Who))}>
         <SegmentedControlItem value="visitor" label="Pay to park" />
         <SegmentedControlItem value="permit" label="I have a permit" />
       </SegmentedControl>

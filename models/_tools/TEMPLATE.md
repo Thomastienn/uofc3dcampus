@@ -2,14 +2,14 @@
 
 How to build the mobile exterior of one campus building `<CODE>` (the codes in `data/campus.json`,
 for example `CSSH`). TFDL is the worked example: `models/TFDL/refpack/REFS.md` (the reference pack)
-and `models/_variants/TFDL_v3/build.py` (the build). Work only in `models/<CODE>/`. Do not edit `models/_shared/`
+and `models/TFDL/build.py` (the build; it is on archkit now, see `REMODEL.md`). Work only in `models/<CODE>/`. Do not edit `models/_shared/`
 or `models/_tools/`. If the kit lacks a tile or a helper, say so in your report.
 
 ## Budget (hard limits, checked by `mk.budget`)
 
 | Item | Limit |
 |---|---|
-| Triangles | 10 000 max. Most buildings need 300-3 000. TFDL needs 1 579 |
+| Triangles | 10 000 max. Most buildings need 300-3 000. TFDL needed 1 579 on this kit |
 | glb size | 250 KB max (Draco). Typical size is 3-40 KB |
 | Draw calls / materials | 1 / 1: one mesh, the shared trim material |
 | Textures | only `models/_shared/facade_trim.webp` and `facade_trim_mr.webp`, referenced as `../_shared/`. Never add a texture |

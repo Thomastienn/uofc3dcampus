@@ -280,8 +280,6 @@ def slab(K, ring, n, z_roof, bay_top, rng, south):
     r = mk.ring(ring)
     storey = (z_roof - G) / n
     for w in ak.walls(r):
-        mx = w.p(w.L / 2, 0, 0)[0]
-        my = w.p(w.L / 2, 0, 0)[1]
         if abs(w.n[1]) > 0.5:                                           # long faces
             facing_s = w.n[1] < 0
             bands = SEEN if (south and facing_s) else OTHER

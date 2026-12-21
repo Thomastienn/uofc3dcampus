@@ -158,7 +158,7 @@ export function stopLines(g: Graph, js: number[][], signs: Signs = { stop: [], y
     const len = edges[best]?.p.len;
     if (best >= 0) edges[best].stops.push({ s: Math.max(0, Math.min(len - SIGN_MIN, Math.max(len - SIGN_MAX, at))), j: -1, ns: false, kind });
   }
-  edges.forEach((e, i) => {
+  edges.forEach((e) => {
     const ins = into[e.to], outs = out[e.to] ?? [], [x, z] = e.p.pts.slice(-2);
     const roads = new Set([...ins, ...outs].map((k) => Math.min(k, edges[k].rev < 0 ? k : edges[k].rev)));
     if (e.inner || e.stops.length || outs.length < 2 || roads.size < 3 || js.some(([jx, jz, , r]) => Math.hypot(jx - x, jz - z) <= Math.max(STOP_MIN, Math.min(STOP_MAX, r))))

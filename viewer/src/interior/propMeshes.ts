@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BoxProp, Prop, SignProp } from "../../../schema/floorplan";
+import { once } from "../bin";
 import { SHELL_H } from "../campus/building";
 import { loadGlb } from "../campus/exterior";
 import { buildingId } from "../campus/floors";
@@ -80,8 +81,7 @@ export const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
 export function propMeshes({ camera, redraw, part, invalidateAO }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
   // lazy: every building with props has an opaque exterior, so skip fetching props.json (3.7 MB) and ~30 interior glbs
   // until an interior is actually opened (or a route asks for stairs)
-  let propsP: Promise<Record<string, Prop[]>> | null = null;
-  const getProps = (): Promise<Record<string, Prop[]>> => (propsP ??= fetch("/props.json").then((r) => r.json()));
+  const getProps = once<Record<string, Prop[]>>("/props.json");
   const kitCbs: ((k: Record<string, Parts>) => void)[] = [];
   let kitP: Promise<Record<string, Parts>> | null = null;
   /** The KIT glbs and every item model of props.json (copied by models.ts), loaded once: each glb's meshes merged per material. */
@@ -97,7 +97,10 @@ export function propMeshes({ camera, redraw, part, invalidateAO }: Stage, campus
       });
       return [n, [...by].map(([mat, gs]) => [mergeGeometries(gs), mat])] as [string, Parts];
     }));
-  }).then(Object.fromEntries).then((k) => { for (const cb of kitCbs.splice(0)) cb(k); return k; }));
+  }).then(Object.fromEntries).then((k) => { for (const cb of kitCbs.splice(0)) cb(k); return k; }).catch((e) => {
+    kitP = null; // a dropped connection: the next ask tries again
+    throw e;
+  }));
 
   const propSets: PropSet[] = [];
   /** The places' name boards (placeSigns.ts): one mesh, and the floor of each board. */

@@ -22,7 +22,6 @@ Pure-numpy parts (offset_ring, fit_camera, project) work without bpy:
 import json
 import math
 import os
-import random
 import struct
 
 import numpy as np

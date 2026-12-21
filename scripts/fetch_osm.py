@@ -51,12 +51,16 @@ OSM = {
 
 
 def overpass(query):
-    """Run an Overpass QL query, return its elements. The public server often 502s: retry."""
+    """Run an Overpass QL query, return its elements. The public server often 502s: retry. It reports a timeout with HTTP 200,
+    a remark and the elements found so far, if any."""
     req = urllib.request.Request(OVERPASS, urllib.parse.urlencode({"data": query}).encode(),
                                  headers={"User-Agent": "campus-floorplan-layout"})
     for wait in (5, 20, 60, None):
         try:
-            return json.load(urllib.request.urlopen(req, timeout=90))["elements"]
+            doc = json.load(urllib.request.urlopen(req, timeout=90))
+            if doc.get("remark") or not doc["elements"]:
+                raise RuntimeError(f"Overpass: {doc.get('remark') or 'no elements'}")
+            return doc["elements"]
         except urllib.error.HTTPError as e:
             if wait is None or e.code not in (429, 502, 503, 504):
                 raise
@@ -87,7 +91,7 @@ def main():
 # walkable OSM ways; highway=corridor is indoor, the floorplans cover that
 WALKWAYS = '["highway"]["highway"!~"^(motorway|motorway_link|trunk|trunk_link|construction|proposed|corridor|raceway|bus_guideway)$"]["foot"!="no"]["access"!~"^(no|private)$"]'
 PATH_RADIUS = 700  # m around each building: wide enough to join main campus, Foothills and the west sites
-NOTE = "ring, at: [lat, lon]; entrances: every entrance=* node with all its OSM tags (access, locked, level, wheelchair...); deck: bridge surface m a.s.l. (osm_decks.py, NRCan HRDEM LiDAR, OGL-Canada)"
+NOTE = "ring, at: [lat, lon]; ways: tags has all their OSM tags, some also on the way itself; entrances: every entrance=* node with all its OSM tags (access, locked, level, wheelchair...); deck: bridge surface m a.s.l. (osm_decks.py, NRCan HRDEM LiDAR, OGL-Canada)"
 # kept for build_graph: indoor ways stay off the walkways, bridges get a deck; the rest says who may walk a way, on which floor
 WAY_TAGS = ("indoor", "tunnel", "bridge", "layer", "level", "access", "foot", "wheelchair", "covered", "incline", "name")
 
@@ -100,7 +104,7 @@ def paths():
     near = "".join(f"way{WALKWAYS}{a}" + f'node["entrance"]{a}' for a in at)
     elements = overpass(f"[out:json][timeout:120];({near});out geom;")
     ways = [{"id": e["id"], "highway": e["tags"]["highway"], **{k: e["tags"][k] for k in WAY_TAGS if k in e["tags"]},
-             "nodes": e["nodes"], "ring": [[p["lat"], p["lon"]] for p in e["geometry"]]} for e in elements if e["type"] == "way"]
+             "nodes": e["nodes"], "ring": [[p["lat"], p["lon"]] for p in e["geometry"]], "tags": e["tags"]} for e in elements if e["type"] == "way"]
     doors = [{"at": [e["lat"], e["lon"]], "tags": e["tags"]} for e in elements if e["type"] == "node"]
     import osm_decks  # needs rasterio, so only here
     osm_decks.deck(ways)

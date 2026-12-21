@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from archkit import circle, inside, loft, on_ring  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -134,32 +135,10 @@ F1_DOORS = [((-27.35, -34.1), 2), ((31.4, 26.8), 2)]
 BAY_DOORS = [(0, 7.1), (0, 18.3), (1, 13.5), (1, 2.6)]
 
 
-def circle(c, r, n=16):
-    return [(c[0] + r * math.cos(2 * math.pi * i / n), c[1] + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
-
-
 def stadium(c, sgn, r=2.35, back=8.0, n=8):
     """Half-round tower plan (u, v), CCW: semicircle on the outward side, straight sides back into the building."""
     arc = [(c[0] + sgn * r * math.cos(math.pi * i / n), c[1] + sgn * r * math.sin(math.pi * i / n)) for i in range(n + 1)]
     return arc + [(c[0] - sgn * r, c[1] - sgn * back), (c[0] + sgn * r, c[1] - sgn * back)]
-
-
-def inside(p, poly):
-    hit = False
-    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
-        if (y0 > p[1]) != (y1 > p[1]) and p[0] < x0 + (p[1] - y0) * (x1 - x0) / (y1 - y0):
-            hit = not hit
-    return hit
-
-
-def on_ring(p, pts, tol=0.05, closed=True):
-    """p (u, v) lies on an edge of the (u, v) polyline pts."""
-    for a, b in zip(pts, pts[1:] + (pts[:1] if closed else [])):
-        dx, dy = b[0] - a[0], b[1] - a[1]
-        t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
-        if math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]) < tol:
-            return True
-    return False
 
 
 def edges(pts):
@@ -171,14 +150,6 @@ def edges(pts):
 def skipped(mid):
     """Edge hidden inside a stair tower, or replaced by an entrance curtain wall."""
     return any(inside(mid, stadium(c, s)) for c, s in TOWERS) or any(on_ring(mid, list(b), closed=False) for b in BAYS)
-
-
-def loft(K, tag, mat, lo, zlo, hi, zhi):
-    """Sloped band between two matching CCW rings (model frame), facing out."""
-    for i in range(len(lo)):
-        j = (i + 1) % len(lo)
-        dx, dy = lo[j][0] - lo[i][0], lo[j][1] - lo[i][1]
-        K.face(tag, mat, [(*lo[i], zlo), (*lo[j], zlo), (*hi[j], zhi), (*hi[i], zhi)], (dy, -dx, 0))
 
 
 def slope_bars(K, lo, zlo, hi, zhi, pitch=1.6, mat=BRONZE, tag="hi"):

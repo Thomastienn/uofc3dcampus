@@ -112,3 +112,13 @@ export async function readBin<H>(url: string) {
   const buf = await new Response(res.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   return { buf, ...parseBin<H>(buf) };
 }
+
+/** A baked JSON file for all who ask, fetched and parsed once; a failed fetch is forgotten, so the next ask tries again. */
+export function once<T>(url: string) {
+  let file: Promise<T> | undefined;
+  return () => (file ??= fetch(url).then((r): Promise<T> => (r.ok ? r.json() : Promise.reject(new Error(`${url}: ${r.status}`))))
+    .catch((e) => {
+      file = undefined;
+      throw e;
+    }));
+}

@@ -24,7 +24,7 @@ import { sceneDate } from "../life/clock";
 import { Header, size } from "../ui/Header";
 import { ui, type RoomRef } from "../ui/store";
 import { CourseOutlines, outlineSource } from "./CourseOutlines";
-import { day, instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, seasons, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
+import { instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, seasons, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
 import { deadlineSay } from "./deadlines";
 import { LeadsTo } from "./LeadsTo";
 import { PassCard, passSource } from "./pass/PassCard";
@@ -75,22 +75,25 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
   const [termId, setTermId] = useState<string>();
   const [more, setMore] = useState(false);
   useEffect(() => {
+    let live = true; // a slow subject must not land on the course opened after it
     setFile(undefined);
-    loadSubject(subject).then(setFile, () => setFile(null));
+    loadSubject(subject).then((f) => live && setFile(f), () => live && setFile(null));
     loadCourses().then(setIx);
     loadWhere().then(setWhere);
     // together: without the dates the schedule's term would show as unknown for a moment
     Promise.all([loadPass(), loadAcademic()]).then(([p, d]) => (setDates(d), setPass(p)));
+    return () => void (live = false);
   }, [subject]);
   useEffect(() => setMore(false), [subject, number]);
+  const today = campusIso(sceneDate(location.search)).slice(0, 10);
   const c = file?.courses[number], { min, max } = c?.units ?? { min: 0, max: 0 };
   const leads = file?.leads[number], past = file?.past[number];
   const usual = usualTimes(file?.usual?.[number], ix?.terms ?? []);
-  const terms = openTerms(ix?.terms ?? [], new Date().toISOString().slice(0, 10));
+  const terms = openTerms(ix?.terms ?? [], today);
   const { about, reqs } = splitDescription(c?.description ?? "");
   const offered = terms.filter((t) => file?.sections[number]?.[t.id]?.length);
   const term = offered.find((t) => t.id === termId) ?? offered[0];
-  const today = campusIso(sceneDate(location.search)).slice(0, 10), study = useMemo(() => sessionsOf(pass, subject, number), [pass, subject, number]);
+  const study = useMemo(() => sessionsOf(pass, subject, number), [pass, subject, number]);
   const deadline = term && deadlineSay(dates, term.name, file!.sections[number]![term.id]!, today);
   const missing = terms.filter((t) => !offered.includes(t)).map((t) => t.name).join(" or ");
   return (

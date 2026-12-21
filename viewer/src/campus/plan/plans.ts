@@ -14,7 +14,11 @@ const RASTER_PX = phone ? 512 : 1024; // bakeRaster.ts SIZES bakes both
 const TILE = 1024; // px: the overlay uploads in pieces this size, one a frame
 
 type FloorPrims = Pick<Floor, "primitives" | "clips">;
-const floorPrims = async (id: string): Promise<FloorPrims> => (await fetch(`/floors/${id}.json`)).json();
+async function floorPrims(id: string): Promise<FloorPrims> {
+  const r = await fetch(`/floors/${id}.json`);
+  if (!r.ok) throw new Error(`/floors/${id}.json: ${r.status}`);
+  return r.json();
+}
 
 // raster-only floors, painted and keyed at bake time by bakeRaster.ts; decoded off the main thread
 const rasterPng = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none" });
@@ -92,12 +96,14 @@ export function floorPlans({ renderer, redraw }: Stage) {
       overlay = null;
     },
     prepare,
-    /** Render floor f's vector plan over it (the one drawn ahead, if it is f's); false when clear() came first. */
+    /** Render floor f's vector plan over it (the one drawn ahead, if it is f's); false when clear() came first, even if it failed. */
     async draw(f: BuiltFloor) {
       const t = token, p = prepare(f)!;
       ready.delete(f.id);
-      const g = await p;
-      if (t !== token) return (dispose(g), false);
+      const g = await p.catch((e) => {
+        if (t === token) throw e;
+      });
+      if (!g || t !== token) return (g && dispose(g), false);
       overlay = g;
       g.visible = show;
       f.group.add(g);

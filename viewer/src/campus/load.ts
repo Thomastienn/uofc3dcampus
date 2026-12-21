@@ -75,11 +75,9 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
   }
   let filled: Promise<void> | undefined;
   const fill = () => (filled ??= (async () => {
-    const [bin] = await Promise.all([
-      readBin<FloorParts>(`/bin/${b.id}.floors.bin`),
-      // raster-only page: its walls are an image, so show a low-res lossless render instead of vectors
-      ...rasterMeta.map(({ i, f }) => plans.raster(floors[i].group, f)),
-    ]);
+    // raster-only page: its walls are an image, so show a low-res lossless render instead of vectors
+    const rasters = Promise.all(rasterMeta.map(({ i, f }) => plans.raster(floors[i].group, f)));
+    const bin = await readBin<FloorParts>(`/bin/${b.id}.floors.bin`).finally(() => rasters);
     const parts = bin.head.floors.flatMap((f, i) => {
       floors[i].walls = wallLines(bin.buf, bin.body, f.parts);
       floors[i].areas = f.areas?.map(readArea); // none in a bake from before them (scripts/dev-up.sh borrows the main checkout's)
@@ -89,7 +87,7 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
     });
     addAll(group, floorBatches(parts));
   })().catch((e) => {
-    filled = undefined; // a dropped connection: the next call tries again
+    unload(); // a dropped connection: the next call tries again, and draws the raster plans anew
     throw e;
   }));
   /** Undo fill(): free the floors' geometry, batches and raster plans (GPU and RAM); the next fill() fetches them again. */

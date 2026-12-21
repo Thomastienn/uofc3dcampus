@@ -54,7 +54,8 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, on
   // search scores ~20k rooms (search.ts): the field updates at once, the list when React has time
   const dq = useDeferredValue(q);
   // deferred too, so a store update while the campus loads does not score the old query again at once
-  const ds = useDeferredValue(s);
+  // nothing typed: null, or each store write would draw this bar a second time
+  const ds = useDeferredValue(norm(q) ? s : null);
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
   const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic);
   const hits = all.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0), spots = all.filter(isSpot).length;

@@ -1,5 +1,5 @@
 // Reads the Campus Security hours list's strings as printed ("M-F 0600-1900", "Sat/Sun Secured", "Sat 0600-1700, Sun
-// Secured") into today's line. A string that is not fully understood is never half-read: the row shows as printed.
+// Secured") into each week day's hours. A string that is not fully understood is never half-read: the row shows as printed.
 // The list is the regular week only: holidays have their own column, kept in the data and not read here. Pure.
 import type { Changed } from "./changed.ts";
 
@@ -39,24 +39,8 @@ export function week(row: HoursRow): (Day | undefined)[] | null {
   return out;
 }
 
-const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 /** The row's own words, for when it is not read. */
 export const printed = (row: HoursRow) => [row.regular, row.weekend].join(" · ").replace(/\n/g, " · ");
-
-/** Today's line for one row on week day `day` (0 Sunday) at `min` minutes past midnight, and whether it is open then
- *  (null: not known). A row not understood, or silent about today, gives its printed words. */
-export function today(row: HoursRow, day: number, min: number): { text: string; open: boolean | null } {
-  const d = week(row)?.[day];
-  if (!d) return { text: printed(row), open: null };
-  if (d === "secured") return { text: "Secured today", open: false };
-  return { text: `Open today ${hhmm(d.open)}-${hhmm(d.close)}`, open: min >= d.open && min < d.close };
-}
-
-/** A building's lines for today: one when every row says the same, else one per door ("Building" for the row with no door). */
-export function todayLines(rows: HoursRow[], day: number, min: number): { door: string | null; text: string; open: boolean | null }[] {
-  const all = rows.map((r) => ({ door: r.door ?? "Building", ...today(r, day, min) }));
-  return all.every((l) => l.text === all[0].text) ? all.slice(0, 1).map((l) => ({ ...l, door: null })) : all;
-}
 
 /** Calgary's time zone for Intl: UTC-6 all year since 2026 (the sign is POSIX's). Not "America/Edmonton": browsers with older
  *  time zone data still put it an hour early in winter (as events/read.ts UTC_OFFSET). */

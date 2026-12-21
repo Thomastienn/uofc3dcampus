@@ -1,9 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { campusClock, campusIso, fromCampusIso, today, todayLines, week, type HoursRow } from "./hours.ts";
+import { campusClock, campusIso, fromCampusIso, printed, week, type HoursRow } from "./hours.ts";
 
 const row = (regular: string, weekend: string, door: string | null = null): HoursRow => ({ place: "X", door, regular, weekend });
 const MON = 1, THU = 4, FRI = 5, SAT = 6, SUN = 0, NOON = 12 * 60;
+
+const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+/** Today's line for one row on week day `day` (0 Sunday) at `min` minutes past midnight, and whether it is open then
+ *  (null: not known). A row not understood, or silent about today, gives its printed words. */
+function today(row: HoursRow, day: number, min: number): { text: string; open: boolean | null } {
+  const d = week(row)?.[day];
+  if (!d) return { text: printed(row), open: null };
+  if (d === "secured") return { text: "Secured today", open: false };
+  return { text: `Open today ${hhmm(d.open)}-${hhmm(d.close)}`, open: min >= d.open && min < d.close };
+}
 
 test("today's line from the printed strings, and whether it is open now", () => {
   const ad = row("M-F 0600-1900", "Sat/Sun Secured");
@@ -36,13 +46,6 @@ test("a string not understood shows as printed, never half-read; so does a day t
   const dtc = row("M- 0645-2000, Fri 0645-1800", "Sat 0730-1700");
   assert.equal(today(dtc, SAT, NOON).text, "Open today 07:30-17:00");
   assert.deepEqual(today(dtc, SUN, NOON), { text: "M- 0645-2000, Fri 0645-1800 · Sat 0730-1700", open: null });
-});
-
-test("doors with different hours list one by one; the same hours make one line", () => {
-  const pf = [row("M-F 0600-2200", "Sat 0600-1700, Sun Secured"), row("M-F 0600-2200", "Sat 0600-1700, Sun Secured", "Nursing"), row("M-F 0830-1630", "Sat/Sun Secured", "SAPL")];
-  assert.deepEqual(todayLines(pf, MON, NOON).map((l) => `${l.door}: ${l.text}`),
-    ["Building: Open today 06:00-22:00", "Nursing: Open today 06:00-22:00", "SAPL: Open today 08:30-16:30"]);
-  assert.deepEqual(todayLines(pf, SUN, NOON), [{ door: null, text: "Secured today", open: false }]);
 });
 
 test("the campus clock is Calgary's, wherever the device is", () => {
