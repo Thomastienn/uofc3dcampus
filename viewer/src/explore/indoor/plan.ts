@@ -124,8 +124,10 @@ export function createPlan(canvas: HTMLCanvasElement, floor: BuiltFloor, marks: 
     c.save();
     c.scale(scale, scale);
     c.translate(-left, -top);
-    c.fillStyle = "#ff7a2438";
+    c.globalCompositeOperation = "multiply"; // keeps the numbers under it dark
+    c.fillStyle = "#ffd3b0";
     c.fill(space.path);
+    c.globalCompositeOperation = "source-over";
     c.strokeStyle = "#c2410c";
     c.lineWidth = 2 / scale;
     c.stroke(space.path);

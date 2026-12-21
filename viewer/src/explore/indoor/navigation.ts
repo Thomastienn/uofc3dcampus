@@ -99,7 +99,7 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
         const dx = d.x - x, dz = d.z - z, l = Math.hypot(dx, dz);
         return l < 15 && dx * Math.sin(bearing) - dz * Math.cos(bearing) > 0.8 * l && world.boom(x, z, dx, dz) * l > l - 0.5;
       }).length;
-      const value = score + priority + 0.5 * Math.min(8, passed);
+      const value = score + priority + Math.min(8, passed);
       if (value > high) best = start, high = value;
     }
     if (best) return best;

@@ -81,7 +81,7 @@ export function northMap(canvas: HTMLCanvasElement, bounds: Extent, span: number
     const { pixel, expanded } = view;
     const at = pixel(x, z);
     const occupied = [{ x: width / 2, z: 13, half: 10 }];
-    if (!expanded) occupied.push({ ...at, half: 12 });
+    if (!expanded) occupied.push({ ...at, half: 12 }, { x: width - 16, z: height - 16, half: 16 }); // the walker, the expand icon
     c.setTransform(d, 0, 0, d, 0, 0);
     c.lineJoin = c.lineCap = "round";
     c.textAlign = "center";

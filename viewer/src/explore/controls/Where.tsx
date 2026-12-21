@@ -67,6 +67,7 @@ export function Nearest({ game, close }: { game: Explorer; close(): void }) {
           onClick={() => { close(); game.near(n); }} />;
       })}
     </List>
-    <Text type="supporting" color="secondary">Pick one to stand in front of it.</Text>
+    <Text type="supporting" color="secondary">{list.some((n) => n.kind === "exit") ? "Pick one to stand in front of it." :
+      "Pick one to stand in front of it. No exit is mapped for this building: Outside takes you out."}</Text>
   </VStack>;
 }
