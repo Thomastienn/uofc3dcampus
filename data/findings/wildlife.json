@@ -1,0 +1,392 @@
+{
+ "formatVersion": 1,
+ "topic": "wildlife",
+ "title": "Plants and animals",
+ "sources": {
+  "gbif": {
+   "name": "GBIF occurrence records (eBird, iNaturalist, museums and others)",
+   "url": "https://api.gbif.org/v1/occurrence/search",
+   "licence": "CC0, CC BY and CC BY-NC, by record",
+   "read": "2026-12-21",
+   "made": "1932 to 2026"
+  }
+ },
+ "methods": {},
+ "places": {
+  "campus": [
+   {
+    "key": "species",
+    "label": "Species recorded on campus",
+    "value": 404,
+    "mark": "signal",
+    "sources": [
+     "gbif"
+    ],
+    "note": "From 11,852 records. Shows who looked and wrote it down, not how many live here."
+   },
+   {
+    "key": "most-recorded-birds",
+    "label": "Birds recorded most",
+    "value": "black-billed magpie (1,790), black-capped chickadee (910), house sparrow (670), rock pigeon (652), American crow (525)",
+    "mark": "signal",
+    "sources": [
+     "gbif"
+    ],
+    "note": "Shows who looked and wrote it down, not how many live here."
+   },
+   {
+    "key": "most-recorded-animals",
+    "label": "Other animals recorded most",
+    "value": "white-tailed jackrabbit (510), eastern grey squirrel (482), seven-spot ladybird (106), boxelder bug (37), honey bee (23)",
+    "mark": "signal",
+    "sources": [
+     "gbif"
+    ],
+    "note": "Shows who looked and wrote it down, not how many live here."
+   },
+   {
+    "key": "most-recorded-plants",
+    "label": "Plants recorded most",
+    "value": "Manitoba maple (89), red osier dogwood (41), field sow thistle (40), star-flowered false Solomon's seal (35), trembling aspen (33)",
+    "mark": "signal",
+    "sources": [
+     "gbif"
+    ],
+    "note": "Shows who looked and wrote it down, not how many live here."
+   },
+   {
+    "key": "records-by-year",
+    "label": "Records in a year",
+    "value": 1155,
+    "mark": "signal",
+    "sources": [
+     "gbif"
+    ],
+    "asOf": "2025",
+    "series": [
+     {
+      "points": [
+       [
+        1984,
+        36
+       ],
+       [
+        1985,
+        26
+       ],
+       [
+        1986,
+        993
+       ],
+       [
+        1987,
+        412
+       ],
+       [
+        1988,
+        154
+       ],
+       [
+        1989,
+        209
+       ],
+       [
+        1990,
+        9
+       ],
+       [
+        1991,
+        188
+       ],
+       [
+        1992,
+        24
+       ],
+       [
+        1994,
+        2
+       ],
+       [
+        1995,
+        30
+       ],
+       [
+        1996,
+        3
+       ],
+       [
+        1997,
+        20
+       ],
+       [
+        1998,
+        6
+       ],
+       [
+        1999,
+        15
+       ],
+       [
+        2000,
+        5
+       ],
+       [
+        2001,
+        1
+       ],
+       [
+        2002,
+        4
+       ],
+       [
+        2003,
+        6
+       ],
+       [
+        2004,
+        62
+       ],
+       [
+        2005,
+        34
+       ],
+       [
+        2006,
+        143
+       ],
+       [
+        2007,
+        183
+       ],
+       [
+        2008,
+        114
+       ],
+       [
+        2009,
+        194
+       ],
+       [
+        2010,
+        99
+       ],
+       [
+        2011,
+        164
+       ],
+       [
+        2012,
+        211
+       ],
+       [
+        2013,
+        220
+       ],
+       [
+        2014,
+        198
+       ],
+       [
+        2015,
+        238
+       ],
+       [
+        2016,
+        453
+       ],
+       [
+        2017,
+        990
+       ],
+       [
+        2018,
+        736
+       ],
+       [
+        2019,
+        243
+       ],
+       [
+        2020,
+        174
+       ],
+       [
+        2021,
+        446
+       ],
+       [
+        2022,
+        815
+       ],
+       [
+        2023,
+        753
+       ],
+       [
+        2024,
+        675
+       ],
+       [
+        2025,
+        1155
+       ]
+      ]
+     }
+    ],
+    "note": "Shows who looked and wrote it down, not how many live here."
+   },
+   {
+    "key": "records-by-month",
+    "label": "Months with most records",
+    "value": "May (1,774), October (1,640), September (1,631)",
+    "mark": "signal",
+    "sources": [
+     "gbif"
+    ],
+    "note": "Fewest in July. Shows who looked and wrote it down, not how many live here."
+   },
+   {
+    "key": "new-species-by-year",
+    "label": "Species recorded here for the first time",
+    "value": 31,
+    "mark": "signal",
+    "sources": [
+     "gbif"
+    ],
+    "asOf": "2025",
+    "series": [
+     {
+      "points": [
+       [
+        1984,
+        20
+       ],
+       [
+        1985,
+        7
+       ],
+       [
+        1986,
+        24
+       ],
+       [
+        1987,
+        9
+       ],
+       [
+        1988,
+        4
+       ],
+       [
+        1989,
+        4
+       ],
+       [
+        1990,
+        1
+       ],
+       [
+        1991,
+        2
+       ],
+       [
+        1995,
+        6
+       ],
+       [
+        1998,
+        1
+       ],
+       [
+        2003,
+        1
+       ],
+       [
+        2004,
+        2
+       ],
+       [
+        2005,
+        2
+       ],
+       [
+        2006,
+        2
+       ],
+       [
+        2007,
+        2
+       ],
+       [
+        2008,
+        2
+       ],
+       [
+        2009,
+        2
+       ],
+       [
+        2010,
+        2
+       ],
+       [
+        2011,
+        1
+       ],
+       [
+        2012,
+        1
+       ],
+       [
+        2014,
+        5
+       ],
+       [
+        2015,
+        1
+       ],
+       [
+        2017,
+        9
+       ],
+       [
+        2018,
+        9
+       ],
+       [
+        2019,
+        48
+       ],
+       [
+        2020,
+        15
+       ],
+       [
+        2021,
+        34
+       ],
+       [
+        2022,
+        50
+       ],
+       [
+        2023,
+        23
+       ],
+       [
+        2024,
+        25
+       ],
+       [
+        2025,
+        31
+       ]
+      ]
+     }
+    ],
+    "note": "First written down, not newly arrived: a busy year of watching finds more."
+   }
+  ]
+ },
+ "spots": []
+}
