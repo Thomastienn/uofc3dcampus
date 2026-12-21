@@ -1,0 +1,462 @@
+{
+ "about": "Names in the 2021 energy plan (Appendices D and E) matched by hand to building codes, in the order of Appendix E. main: on the main campus or beside it (Research Park, McMahon), not Foothills or Spy Hill; only these make a median.",
+ "check": "Total kWh over kWh per m² gives a floor area. Of 33 main campus rows with floor plans to scale, 32 come within 25% of the plans, and the other, the Arts Building, seems to leave its parkade out.",
+ "buildings": [
+  {
+   "name": "Health Science Centre",
+   "nameE": "Health Sciences Centre",
+   "codes": [
+    "HSC"
+   ],
+   "main": false
+  },
+  {
+   "name": "Health Research Innovation Centre/Teaching Research & Wellness",
+   "nameE": "Health Research Innovation Centre / Teaching Research and Wellness",
+   "codes": [
+    "HRIC"
+   ],
+   "main": false,
+   "why": "One number for two buildings; only HRIC has a code in the app."
+  },
+  {
+   "name": "Engineering Complex",
+   "nameE": "Engineering Complex",
+   "codes": [
+    "ENA",
+    "ENB",
+    "ENC",
+    "END",
+    "ENE",
+    "ENF",
+    "ENG"
+   ],
+   "main": true,
+   "why": "One number for blocks A to G."
+  },
+  {
+   "name": "University Research Centre",
+   "nameE": "University Research Centre",
+   "codes": [
+    "URC"
+   ],
+   "main": true
+  },
+  {
+   "name": "Heritage Medical Research Building",
+   "nameE": "Heritage Medical Research Building",
+   "codes": [
+    "HMRB"
+   ],
+   "main": false
+  },
+  {
+   "name": "Earth Science Building",
+   "nameE": "Earth Sciences Building",
+   "codes": [
+    "ES"
+   ],
+   "main": true
+  },
+  {
+   "name": "Biological Science Building",
+   "nameE": "Biological Science Building",
+   "codes": [
+    "BI"
+   ],
+   "main": true
+  },
+  {
+   "name": "Olympic Oval",
+   "nameE": "Olympic Oval",
+   "codes": [
+    "OO"
+   ],
+   "main": true
+  },
+  {
+   "name": "Energy Environment Experiential Learning",
+   "nameE": "Energy Environment Experiential Learning",
+   "codes": [
+    "EEEL"
+   ],
+   "main": true
+  },
+  {
+   "name": "Math Science Building",
+   "nameE": "Math Sciences Building",
+   "codes": [
+    "MS"
+   ],
+   "main": true
+  },
+  {
+   "name": "High Density Library",
+   "nameE": "High Density Library",
+   "codes": [
+    "HDL"
+   ],
+   "main": false
+  },
+  {
+   "name": "Taylor Family Digital Library",
+   "nameE": "Taylor Family Digital Library",
+   "codes": [
+    "TFDL"
+   ],
+   "main": true
+  },
+  {
+   "name": "MacEwan Hall",
+   "nameE": "MacEwan Hall",
+   "codes": [
+    "MH"
+   ],
+   "main": true
+  },
+  {
+   "name": "Clinical Skills Building",
+   "nameE": "Clinical Skills Building",
+   "codes": [
+    "CSB"
+   ],
+   "main": false
+  },
+  {
+   "name": "Calgary Centre for Innovative Technology",
+   "nameE": "Calgary Centre for Innovative Technology",
+   "codes": [
+    "CCIT"
+   ],
+   "main": true
+  },
+  {
+   "name": "Science B",
+   "nameE": "Science B",
+   "codes": [
+    "SB"
+   ],
+   "main": true
+  },
+  {
+   "name": "Kinesiology A",
+   "nameE": "Kinesiology A",
+   "codes": [
+    "KNA"
+   ],
+   "main": true
+  },
+  {
+   "name": "Education Complex",
+   "nameE": "Education Complex",
+   "codes": [
+    "EDC",
+    "EDT"
+   ],
+   "main": true,
+   "why": "One number for the Classroom Block and the Tower."
+  },
+  {
+   "name": "Science A",
+   "nameE": "Science A",
+   "codes": [
+    "SA"
+   ],
+   "main": true
+  },
+  {
+   "name": "Social Sciences Building",
+   "nameE": "Social Sciences Building",
+   "codes": [
+    "SS"
+   ],
+   "main": true
+  },
+  {
+   "name": "MacKimmie Library Block",
+   "nameE": "MacKimmie Library Block",
+   "codes": [],
+   "main": true,
+   "why": "Torn down after these numbers; Hunter Student Commons stands there now, so it gets no code."
+  },
+  {
+   "name": "Administration Building",
+   "nameE": "Administration Building",
+   "codes": [
+    "AD"
+   ],
+   "main": true
+  },
+  {
+   "name": "MacEwan Student Centre",
+   "nameE": "MacEwan Student Centre",
+   "codes": [
+    "MSC"
+   ],
+   "main": true
+  },
+  {
+   "name": "Professional Faculties Building",
+   "nameE": "Professional Faculties Building",
+   "codes": [
+    "PF"
+   ],
+   "main": true
+  },
+  {
+   "name": "Kinesiology B",
+   "nameE": "Kinesiology B",
+   "codes": [
+    "KNB"
+   ],
+   "main": true
+  },
+  {
+   "name": "Life Science Research Station",
+   "nameE": "Life Science Research Station",
+   "codes": [],
+   "main": false,
+   "why": "Not sure which building of ours this is, so it gets no code."
+  },
+  {
+   "name": "Arts Building & Parkade",
+   "nameE": "Arts Building & Parkade",
+   "codes": [
+    "AB"
+   ],
+   "main": true
+  },
+  {
+   "name": "Craigie Hall",
+   "nameE": "Craigie Hall",
+   "codes": [
+    "CHC",
+    "CHD",
+    "CHE",
+    "CHF",
+    "CHG"
+   ],
+   "main": true,
+   "why": "One number for blocks C to G."
+  },
+  {
+   "name": "Murray Fraser Hall",
+   "nameE": "Murray Fraser Hall",
+   "codes": [
+    "MFH"
+   ],
+   "main": true
+  },
+  {
+   "name": "Information & Communications Technology",
+   "nameE": "Information & Communications Technology",
+   "codes": [
+    "ICT"
+   ],
+   "main": true
+  },
+  {
+   "name": "Crowsnest Hall",
+   "nameE": "Crowsnest Hall",
+   "codes": [
+    "CR"
+   ],
+   "main": true
+  },
+  {
+   "name": "International House",
+   "nameE": "International House",
+   "codes": [
+    "IH"
+   ],
+   "main": true
+  },
+  {
+   "name": "Yamnuska",
+   "nameE": "Yamnuska",
+   "codes": [
+    "YA"
+   ],
+   "main": true
+  },
+  {
+   "name": "Scurfield Hall",
+   "nameE": "Scurfield Hall",
+   "codes": [
+    "SH"
+   ],
+   "main": true
+  },
+  {
+   "name": "Science Theatres",
+   "nameE": "Science Theatres",
+   "codes": [
+    "ST"
+   ],
+   "main": true
+  },
+  {
+   "name": "Cascade Hall",
+   "nameE": "Cascade Hall",
+   "codes": [
+    "CD"
+   ],
+   "main": true
+  },
+  {
+   "name": "Rundle Hall",
+   "nameE": "Rundle Hall",
+   "codes": [
+    "RU"
+   ],
+   "main": true
+  },
+  {
+   "name": "Kananaskis Hall",
+   "nameE": "Kananaskis Hall",
+   "codes": [
+    "KA"
+   ],
+   "main": true
+  },
+  {
+   "name": "Dining Centre",
+   "nameE": "Dining Centre",
+   "codes": [
+    "DC"
+   ],
+   "main": true
+  },
+  {
+   "name": "Child Development Centre",
+   "nameE": "Child Development Centre",
+   "codes": [
+    "CDC"
+   ],
+   "main": true
+  },
+  {
+   "name": "Glacier Hall",
+   "nameE": "Glacier Hall",
+   "codes": [
+    "GL"
+   ],
+   "main": true
+  },
+  {
+   "name": "Aurora Hall",
+   "nameE": "Aurora Hall",
+   "codes": [
+    "AU"
+   ],
+   "main": true
+  },
+  {
+   "name": "Olympic Volunteer Centre",
+   "nameE": "Olympic Volunteer Centre",
+   "codes": [
+    "OVC"
+   ],
+   "main": true
+  },
+  {
+   "name": "Mechanical Engineering Building",
+   "nameE": "Mechanical Engineering Building",
+   "codes": [
+    "MEB"
+   ],
+   "main": true
+  },
+  {
+   "name": "Physical Plant",
+   "nameE": "Physical Plant",
+   "codes": [
+    "PP"
+   ],
+   "main": true
+  },
+  {
+   "name": "Olympus Hall",
+   "nameE": "Olympus Hall",
+   "codes": [
+    "OL"
+   ],
+   "main": true
+  },
+  {
+   "name": "Taylor Institute",
+   "nameE": "Taylor Institute",
+   "codes": [
+    "TI"
+   ],
+   "main": true
+  },
+  {
+   "name": "Reeve Theater",
+   "nameE": "Reeve Theater",
+   "codes": [
+    "RT"
+   ],
+   "main": true
+  },
+  {
+   "name": "Rozsa Centre",
+   "nameE": "Rozsa Centre",
+   "codes": [
+    "RC"
+   ],
+   "main": true
+  },
+  {
+   "name": "Grounds",
+   "nameE": "Grounds Building",
+   "codes": [
+    "GR"
+   ],
+   "main": true
+  },
+  {
+   "name": "Child Care Centre",
+   "nameE": "Child Care Centre",
+   "codes": [
+    "CC"
+   ],
+   "main": true
+  },
+  {
+   "name": "MacKimmie Library Tower",
+   "nameE": "MacKimmie Library Tower",
+   "codes": [
+    "MT"
+   ],
+   "main": true,
+   "why": "The plan prints 0 and \"No current data\": it was being rebuilt."
+  }
+ ],
+ "solar": [
+  {
+   "code": "ENG",
+   "kw": 60,
+   "value": "60 kW on the roof",
+   "asOf": null,
+   "note": "Expected to make over 66,000 kWh a year.",
+   "source": "solar"
+  },
+  {
+   "code": "CDC",
+   "kw": 43.4,
+   "value": "43.4 kW on the roof",
+   "asOf": "2007",
+   "note": "The university's page for the building says up to 65,000 kWh a year, and puts the panels on the south wall.",
+   "source": "solar"
+  },
+  {
+   "code": "SS",
+   "kw": 225,
+   "value": "225 kW on the south wall, 1,100 m²",
+   "asOf": "February 2023",
+   "note": "The page says it covers 90 per cent of the building's electrical load power.",
+   "source": "solar"
+  }
+ ]
+}

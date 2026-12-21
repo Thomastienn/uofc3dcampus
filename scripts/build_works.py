@@ -151,7 +151,8 @@ def build(doc, manual, labels):
             trades[t["codes"][0]].append(t)
     out = {code: (building(own[code], manual) if code in own else []) + last_trade(trades[code]) for code in {*own, *trades}}
     out["campus"] = counted(doc["building"], "Building permits since 1999, all of campus")
-    out["campus"] += counted(events, "Permits for tents and one-day events", "permits-events")[:1]
+    if events:
+        out["campus"] += counted(events, "Permits for tents and one-day events", "permits-events")[:1]
     for name, ps in sorted(groups.items(), key=lambda g: -len(g[1])):
         label = "Building permits that name no building" if name == "The whole campus" else f"Building permits for {name}, block not given" if len(ps[0]["codes"]) > 1 else f"Building permits for {name}"
         count, *money = counted(ps, label, f"permits-{slug(name)}")
