@@ -4,43 +4,42 @@
     51.0794988,
     -114.1264717
   ],
-  "height_m": 6.57,
-  "triangles": 804,
-  "bytes": 19572,
-  "bytes_with_texture": 70886,
+  "height_m": 6.72,
+  "triangles": 1004,
+  "bytes": 23884,
+  "bytes_with_texture": 43324,
   "draw_calls": 5,
   "materials": [
-    "cf_concrete_grey",
-    "cf_glass_dark",
-    "cf_mullion_black",
-    "cf_roof_gravel",
+    "cf_glass_clear",
+    "cf_metal_white",
+    "cf_pavement",
+    "cf_precast_cream",
     "cf_trim_dark"
   ],
   "lods": {
     "md": {
       "file": "BR_BI_ST_md.glb",
-      "triangles": 764,
-      "bytes": 18632,
-      "bytes_with_texture": 69946,
+      "triangles": 872,
+      "bytes": 22120,
+      "bytes_with_texture": 41560,
       "draw_calls": 5,
       "materials": [
-        "cf_concrete_grey",
-        "cf_glass_dark",
-        "cf_mullion_black",
-        "cf_roof_gravel",
+        "cf_glass_clear",
+        "cf_metal_white",
+        "cf_pavement",
+        "cf_precast_cream",
         "cf_trim_dark"
       ]
     },
     "lo": {
       "file": "BR_BI_ST_lo.glb",
-      "triangles": 64,
-      "bytes": 5436,
-      "bytes_with_texture": 16082,
-      "draw_calls": 3,
+      "triangles": 80,
+      "bytes": 4964,
+      "bytes_with_texture": 16754,
+      "draw_calls": 2,
       "materials": [
-        "cf_concrete_grey",
-        "cf_glass_dark",
-        "cf_trim_dark"
+        "cf_glass_clear",
+        "cf_precast_cream"
       ]
     }
   },
@@ -55,7 +54,7 @@
   "levels": {
     "soffit_z": 2.47,
     "deck_z": 2.97,
-    "roof_z": 6.52,
+    "roof_z": 6.67,
     "viewer_ground_y_at_origin": -2.27
   }
 }

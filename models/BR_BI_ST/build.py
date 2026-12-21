@@ -1,10 +1,11 @@
 """BR_BI_ST: Science Theatres - Biological Sciences pedway 103Z (OSM way/35961877, building=bridge), archkit tiers.
-References in refpack/REFS.md; frame and helpers in models/_tools/bridgekit.py.
+Remodelled 2026-12-21 on the Street View of Jun-Jul 2026. References in refpack/REFS.md; frame and helpers in models/_tools/bridgekit.py.
 
 Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/BR_BI_ST/build.py")["main"]()
 """
 
+import math
 import os
 import sys
 
@@ -17,7 +18,6 @@ import modelkit as mk  # noqa: E402
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 F = bk.Frame(HERE, 35961877)
-LO_MERGE = {"cf_roof_gravel": "cf_concrete_grey", "cf_mullion_black": "cf_trim_dark"}
 
 # ------------------------------------------------------------- BUILD ----
 NAME = "Science Theatres - Biological Sciences pedway"
@@ -27,14 +27,17 @@ JOINS = {"BI": "01", "ST": "01 (corridor 103Z; ST F01 is 0.7 m higher in the vie
 ST_N, BEND_N, BI_N, BI_S, BEND_S, ST_S = F.pts[:6]
 INTO = 0.15
 DECK = F.floor("BI/F01")        # UCalgary detour notice: pedway 103Z, BI floor 01 [web]
-# Deck-relative levels, band : glazing : fascia read off SV May 2023 (27 : 85 : 20 px, glazing ~2.6 m):
-# soffit, top of the light concrete deck band, glazing head, roof.
-Z = (-0.5, 0.33, 2.93, 3.55)
-MATS = {"band": "cf_concrete_grey", "glass": "cf_glass_dark", "frame": "cf_mullion_black",
-        "fascia": "cf_trim_dark", "roof": "cf_roof_gravel", "soffit": "cf_concrete_grey"}
-# Concrete columns, a pair across the deck at the bend and one ~18.5 m on along the S face [seen SV May 2023,
-# located by rays from the pano]. Further columns toward BI are not seen: left out.
-POSTS = [(-5.6, -9.0), (-6.2, -4.8), (10.2, 0.0), (8.0, 3.4)]
+# Deck-relative levels: soffit, top of the pale deck band, glazing head, roof. Band : glazing : edge read off
+# models/BI/refs/view_only/sv_sw_s.png (Jul 2026), camera fitted on the BI rows: 0.85 : 3.0 : 0.5 m.
+Z = (-0.5, 0.33, 3.2, 3.7)
+CREAM, GLASS, FRAME, SOFFIT, ROOF = ("cf_precast_cream", "cf_glass_clear", "cf_metal_white", "cf_trim_dark",
+                                     "cf_pavement")
+LO_MERGE = {SOFFIT: GLASS, FRAME: GLASS, ROOF: CREAM}
+# Portals: two square posts and a deep cross beam under the deck. Metres from the bend along the S and N edges.
+# Bend and BI end [seen models/ST/refs/view_only/sv_E.png, Jun 2026; sv_sw_s.png, Jul 2026: rays from the fitted
+# cameras]; middle pair [seen SV May 2023 only, no newer view of it].
+PORTALS = [(0.9, 0.1), (19.0, 16.3), (43.6, 41.6)]
+PW = 0.5                        # post and beam width
 AXIS_DEG = 29.5                 # long leg bearing (x axis) for the column faces
 
 
@@ -42,9 +45,36 @@ def build():
     K = ak.Kit()
     sn, ss = bk.push(ST_N, BEND_N, INTO), bk.push(ST_S, BEND_S, INTO)
     bn, bs = bk.push(BI_N, BEND_N, INTO), bk.push(BI_S, BEND_S, INTO)
-    bk.pedway(K, mk.ring([sn, BEND_N, bn, bs, BEND_S, ss]), [(sn, ss), (bn, bs)], Z, MATS, mullion=2.0)
+    K.tint[GLASS], K.tint[ROOF] = (0.55, 0.47, 0.38), (1.0, 0.98, 0.91)
+    K.tint[FRAME] = (0.45, 0.42, 0.36)                                    # taupe posts [seen sv_sw_s]
+    ring = mk.ring([sn, BEND_N, bn, bs, BEND_S, ss])
+    soffit, sill, head, roof = Z
+    for i, w in enumerate(ak.walls(ring)):
+        if {ring[i], ring[(i + 1) % len(ring)]} in ({sn, ss}, {bn, bs}):
+            continue                                                      # open ends inside the buildings
+        w.quad(K, "lo", CREAM, 0, w.L, soffit, sill)
+        w.quad(K, "md", CREAM, 0, w.L, soffit, soffit + 0.12, -0.25, facing=-1)
+        K.face("md", CREAM, [w.p(u, o, soffit) for u, o in ((0, 0), (w.L, 0), (w.L, -0.25), (0, -0.25))], (0, 0, -1))
+        ak.curtain(K, w, sill, head, GLASS, FRAME, mullion=2.0, bar=(0.2, 0.1))
+        with K.tinted((0.72, 0.69, 0.64)):                                # low stepped edge in two courses
+            w.quad(K, "lo", CREAM, 0, w.L, head, roof)
+            w.box(K, "md", CREAM, 0, w.L, roof - 0.27, roof + 0.05, 0, 0.12)
+    K.poly("lo", ROOF, ring, roof)
+    K.poly("lo", SOFFIT, ring, soffit + 0.12, up=False)
+
+    def across(ds, dn, inset=0.0):
+        """Points on the S and N deck edges, ds and dn metres from the bend, moved `inset` inward."""
+        p, q = (tuple(a + (b - a) * d / math.dist(A, B) for a, b in zip(A, B))
+                for A, B, d in ((BEND_S, BI_S, ds), (BEND_N, BI_N, dn)))
+        return bk.push(p, q, -inset), bk.push(q, p, -inset)
+
+    for d in range(4, 45, 4):                                             # pale ribs between the dark panels
+        bk.beam(K, *across(d + 1.0, d - 1.0, 0.24), soffit + 0.12, 0.09, 0.15, CREAM, tag="hi")
+    for ds, dn in PORTALS:
+        bk.beam(K, *across(ds, dn, 0.02), soffit + 0.02, 0.55, PW - 0.04, CREAM)
     bk.tilt(K, sn, DECK, bn, DECK)
-    clear = [bk.post(F, K, c, 0.6, DECK + Z[0], "cf_concrete_grey", AXIS_DEG) for c in POSTS]
+    clear = [bk.post(F, K, c, PW, DECK + Z[0], CREAM, AXIS_DEG)
+             for ds, dn in PORTALS for c in across(ds, dn, PW / 2 + 0.01)]
     print("BR_BI_ST clear heights under the soffit at the posts:", clear)
     return K
 
@@ -53,7 +83,10 @@ def build():
 OVERVIEW = ((22.0, -38.0, 14.0), (2.0, 0.0, DECK), 30.0)
 SV = (800, 450)
 _PANO = F.osm(51.07932, -114.12644)
-CAMERAS = {"sv_s": ak.sv_cam(*_PANO, F.ground(*_PANO) + 2.5, 330, 0, 75, SV)}  # view only
+_E, _S = F.osm(51.0794072, -114.1264176), F.osm(51.0794181, -114.1260358)
+CAMERAS = {"sv_s": ak.sv_cam(*_PANO, F.ground(*_PANO) + 2.5, 330, 0, 75, SV),                 # view only, May 2023
+           "sv_E": ak.sv_cam(*_E, F.ground(*_E) + 2.5, 302, 0, 80, (1280, 577)),              # view only, Jun 2026
+           "sv_sw_s": ak.sv_cam(*_S, F.ground(*_S) + 2.5, 20, 0, 80, (1280, 577))}            # view only, Jul 2026
 
 
 def main(render=True):
