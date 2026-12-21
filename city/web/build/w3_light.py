@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline"))
-from config import CACHE, FULL_HALF, ROOT, TIERS
+from config import CACHE, ROOT, TIERS
 Image.MAX_IMAGE_PIXELS = None
 DATA = ROOT / "web" / "data"
 SUN = json.load(open(CACHE / "sunfit.json"))["core"]; az, el = math.radians(SUN["sun_az"]), math.radians(SUN["sun_el"])
@@ -161,7 +161,7 @@ def zone(name, dsm, dtm, half, st, vst, nl, tier, walls, rays, sky_rgb, lum_of):
     q[..., 0] = np.clip(sky[..., 0] * 1.2, 0, 1) * 255; q[..., 1:] = np.clip(sky[..., 1:] * 1.6 + .5, 0, 1) * 255; q.tofile(DATA / f"sky_{name}.rgba")
     q[..., :3] = np.sqrt(np.clip(gi / gs, 0, 1)) * 255; q[..., 3] = np.clip(sv, 0, 1) * 255; q.tofile(DATA / f"gi_{name}.rgba")
     # ground height + solid height for the window and water reflections, and building-wall colour
-    s = max(1, int(round(1 / st))); hg = np.stack([G, np.maximum(H, C * .85)], -1).astype("<f2"); hg.tofile(DATA / f"height_{name}.rg16f")
+    hg = np.stack([G, np.maximum(H, C * .85)], -1).astype("<f2"); hg.tofile(DATA / f"height_{name}.rg16f")
     k = max(1, 1000 // 250 if st < 2 else 1); w = W[::k, ::k]; np.dstack([np.sqrt(np.clip(w, 0, 1)) * 255, (C[::k, ::k] > 2.5) * 255]).astype("u1").tofile(DATA / f"wall_{name}.rgba")
     print(name, "open sky", sky[-1, ..., 0].mean(), "gi", gi.mean((0, 1, 2)), "scale", gs, flush=True)
     return dict(n=nx, nl=nl, off=off, half=half, hn=n, wn=w.shape[0], gi=gs)

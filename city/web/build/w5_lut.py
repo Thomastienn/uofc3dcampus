@@ -1,7 +1,5 @@
 """Blender's own view transform (AgX, High Contrast) as a 64^3 table, so the browser shows the same colours as the stills."""
-import os
 import subprocess
-import sys
 from pathlib import Path
 import numpy as np
 import PyOpenColorIO as ocio

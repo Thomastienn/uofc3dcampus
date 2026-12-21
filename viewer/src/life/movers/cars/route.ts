@@ -25,7 +25,7 @@ const time = (g: Graph, e: number, s = g.edges[e].p.len) => s / SPEED[base(g.edg
 
 const intos = new WeakMap<Graph, number[][]>();
 /** Time (s) from the start of every edge to the nearest of the points at (Infinity: no way there): Dijkstra back over the graph. */
-export function costTo(g: Graph, at: Dest["at"]) {
+function costTo(g: Graph, at: Dest["at"]) {
   let into = intos.get(g);
   if (!into) {
     intos.set(g, (into = g.edges.map(() => [])));

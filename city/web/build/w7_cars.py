@@ -1,7 +1,7 @@
 """Car search, step 2: parked cars stand parallel, so learn the heading of each row from its neighbours, then keep the best boxes that do not overlap.
 Writes web/data/cars.bin: x, y, z, heading, ground slope x and y, r, g, b per car."""
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import ImageDraw
 from scipy import ndimage as ndi
 from w6_cars import CACHE, DATA, HALF, LEN, PX, TH, WID, campus, n
 
