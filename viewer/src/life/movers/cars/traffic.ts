@@ -24,13 +24,14 @@ import { ui } from "../../../ui/store";
 // m between cars on one lane at the start
 const CARS = 900, GAP = 12;
 const EASE = 10; // 1/s: how fast a drawn car closes on its pose, rounding the corners where edges and lanes meet
+const STEP = 0.03; // s between the drivers' decisions, the costly part: cars slide from pose to pose on the frames between them
 
 /** A car as drawn: its instanced mesh and slot, its kind (variants.json index, for its lamps) and its eased pose (y: heading in
- *  rad; fresh: snap to the pose next frame). */
-interface Drawn { im: THREE.InstancedMesh; i: number; kind: number; x: number; z: number; y: number; fresh: boolean }
+ *  rad; fresh: snap to the pose next frame); was: its x, z, dx, dz at the decision before the last. */
+interface Drawn { im: THREE.InstancedMesh; i: number; kind: number; x: number; z: number; y: number; fresh: boolean; was: [number, number, number, number] }
 
 export function traffic(st: Stage) {
-  let asked = false, level = 1, shown = false, g: Graph | null = null, seen = -1, held = false, night = -1;
+  let asked = false, level = 1, shown = false, g: Graph | null = null, seen = -1, held = false, night = -1, since = STEP, step = STEP;
   let signs: Signs | undefined;
   const cars: Car[] = [], drawn: Drawn[] = [], ims: THREE.InstancedMesh[] = [];
   let lamps: ReturnType<typeof carLamps> | null = null;
@@ -54,15 +55,21 @@ export function traffic(st: Stage) {
     if (!g || (!dt && held && night === dark.value)) return;
     (held = !dt), (night = dark.value);
     if (seen !== lights.n) (seen = lights.n), stopLines(g, lights.js, signs);
-    drive(g, cars, lights.js, t, Math.min(dt, 0.1), level);
-    const k = 1 - Math.exp(-EASE * dt);
+    since += dt;
+    if (since >= STEP || !dt) {
+      cars.forEach((c, j) => { const w = drawn[j].was; (w[0] = c.x), (w[1] = c.z), (w[2] = c.dx), (w[3] = c.dz); });
+      drive(g, cars, lights.js, t, dt && Math.min(since, 0.1), level);
+      (step = since), (since = 0);
+    }
+    const k = 1 - Math.exp(-EASE * dt), f = dt ? Math.min(1, since / step) : 1; // f: how far from the pose before to the last
     cars.forEach((c, j) => {
-      const d = drawn[j];
+      const d = drawn[j], w = d.was;
       if (c.e < 0) return void ((d.fresh = true), d.im.setMatrixAt(d.i, gone), lamps?.off(j));
       // a propkit car's front is local +z
-      const y = Math.atan2(c.dx, c.dz);
-      if (d.fresh) Object.assign(d, { x: c.x, z: c.z, y, fresh: false });
-      else (d.x += (c.x - d.x) * k), (d.z += (c.z - d.z) * k), (d.y += Math.atan2(Math.sin(y - d.y), Math.cos(y - d.y)) * k);
+      if (d.fresh) (w[0] = c.x), (w[1] = c.z), (w[2] = c.dx), (w[3] = c.dz);
+      const x = w[0] + (c.x - w[0]) * f, z = w[1] + (c.z - w[1]) * f, y = Math.atan2(w[2] + (c.dx - w[2]) * f, w[3] + (c.dz - w[3]) * f);
+      if (d.fresh) Object.assign(d, { x, z, y, fresh: false });
+      else (d.x += (x - d.x) * k), (d.z += (z - d.z) * k), (d.y += Math.atan2(Math.sin(y - d.y), Math.cos(y - d.y)) * k);
       m.makeRotationY(d.y).setPosition(d.x, st.y(d.x, d.z) + MAP_KINDS.road.y, d.z);
       d.im.setMatrixAt(d.i, m);
       // each car's blinker on its own beat, not the whole road's in step
@@ -100,7 +107,7 @@ export function traffic(st: Stage) {
       const im = fleet(geo, mat, list.length);
       im.count = list.length;
       const kind = kinds.indexOf(v);
-      list.forEach((c, i) => (c.color && im.setColorAt(i, c.color), cars.push(c), drawn.push({ im, i, kind, x: 0, z: 0, y: 0, fresh: true })));
+      list.forEach((c, i) => (c.color && im.setColorAt(i, c.color), cars.push(c), drawn.push({ im, i, kind, x: 0, z: 0, y: 0, fresh: true, was: [0, 0, 0, 1] })));
       ims.push(im);
     }));
     lamps = carLamps(kinds.map((k) => k.lamps), cars.length, (x, z) => st.y(x, z) + MAP_KINDS.road.y, dark);

@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { campusAt, MAIN, type Campuses } from "./campus/sites";
-import { tagDeclutter } from "./map/places/declutter";
+import { tagLayer } from "./map/places/tagLayer";
 import { terrain, type TerrainFile } from "./map/ground/terrain";
 import { post } from "./post";
 import { bareLand } from "./lighting/land";
@@ -171,7 +171,7 @@ export function stage(app: HTMLElement) {
     redraw();
   });
 
-  const declutter = tagDeclutter(labels.domElement, phone ? 8 : 0, redraw);
+  const drawTags = tagLayer(labels, scene, phone ? 8 : 0);
 
   return {
     renderer, labels, scene, camera, controls,
@@ -279,8 +279,7 @@ export function stage(app: HTMLElement) {
         if (asked && !ui.get().explore) {
           labelCamera.copy(camera, false).updateProjectionMatrix();
           flatten(labelCamera);
-          labels.render(scene, labelCamera);
-          declutter();
+          drawTags(labelCamera);
         }
         probe?.end(true);
       });

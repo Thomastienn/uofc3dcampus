@@ -40,20 +40,22 @@ export function carLamps(anchors: Lamps[], capacity: number, ground: (x: number,
   // red: per-instance brightness; tail [slot*2 + 0 left, +1 right]; amber [slot*2 + 0 rear, +1 front]
   const red = mesh(new THREE.Color(1, 1, 1)), amber = mesh(new THREE.Color(1, 0.55, 0.05)), white = mesh(WHITE);
   red.setColorAt(0, RED); // makes the instance colours
-  const R = red.instanceMatrix.array, A = amber.instanceMatrix.array, W = white.instanceMatrix.array, RC = red.instanceColor!.array;
+  // each uploads only on frames that changed it (the headlights' 115 KB never by day)
+  const R = red.instanceMatrix, A = amber.instanceMatrix, W = white.instanceMatrix, RC = red.instanceColor!.array;
   // glare [slot*4 + 0/1 head left/right, +2/3 tail]
   const glow = carGlow(4 * capacity, capacity, ground, night);
+  const hideLit = (a: THREE.InstancedBufferAttribute, i: number) => a.array[16 * i + 15] && (hide(a.array, i), (a.needsUpdate = true));
   // slots with a lamp drawn bar the blinkers: an unlit car is hidden once, not every frame
   const lit = new Uint8Array(capacity);
   const dim = (slot: number) => {
     lit[slot] = 0;
-    for (const i of [2 * slot, 2 * slot + 1]) hide(R, i), hide(W, i);
+    for (const i of [2 * slot, 2 * slot + 1]) hideLit(R, i), hideLit(W, i);
     glow.off(slot);
   };
   const group = new THREE.Group().add(red, amber, white, glow.group);
   /** Quad at (x, y, z) of w x h in the car's frame, times the car's matrix m, into instance i of a. */
-  const put = (a: THREE.TypedArray, i: number, m: THREE.Matrix4, x: number, y: number, z: number, w: number, h: number) =>
-    rigid(a, i, m, x, y, z, w, h, 1);
+  const put = (a: THREE.InstancedBufferAttribute, i: number, m: THREE.Matrix4, x: number, y: number, z: number, w: number, h: number) =>
+    (rigid(a.array, i, m, x, y, z, w, h, 1), (a.needsUpdate = true));
   return {
     group,
     place(kind: number, slot: number, m: THREE.Matrix4, brake: number, blink: number, t: number) {
@@ -68,23 +70,22 @@ export function carLamps(anchors: Lamps[], capacity: number, ground: (x: number,
           const k = s ? -1 : 1, tx = k * (xi + w / 2), ty = y0 + h / 2, i = 2 * slot + s;
           put(R, i, m, tx, ty, zt - PROUD, w, h), (RC[3 * i] = RED.r * tail), (RC[3 * i + 1] = RED.g * tail), (RC[3 * i + 2] = RED.b * tail);
           if (on) put(W, i, m, k * hx, fy, fz + PROUD, HW, HH);
-          else hide(W, i);
+          else hideLit(W, i);
           glow.glare(4 * slot + s, m, k * hx, fy, fz + PROUD, GLARE.head, 1, WHITE, on ? 1 : 0);
           glow.glare(4 * slot + 2 + s, m, tx, ty, zt - PROUD, GLARE.tail, -1, RED, 1.6 * tail);
         }
         glow.beam(slot, m, fz, on);
       }
-      if (!blink || !blinkOn(t)) return void (hide(A, 2 * slot), hide(A, 2 * slot + 1));
+      if (!blink || !blinkOn(t)) return void (hideLit(A, 2 * slot), hideLit(A, 2 * slot + 1));
       const x = -Math.sign(blink), bw = Math.min(SIG, w), bh = Math.min(SIG, h); // left (-1) is +x
       put(A, 2 * slot, m, x * (xo - bw / 2), y0 + h / 2, zt - 2 * PROUD, bw, bh);
       put(A, 2 * slot + 1, m, x * fx, fy, fz + 2 * PROUD, SIG, SIG);
     },
     off(slot: number) {
       if (lit[slot]) dim(slot);
-      hide(A, 2 * slot), hide(A, 2 * slot + 1);
+      hideLit(A, 2 * slot), hideLit(A, 2 * slot + 1);
     },
     done() {
-      red.instanceMatrix.needsUpdate = amber.instanceMatrix.needsUpdate = white.instanceMatrix.needsUpdate = true;
       glow.done();
       red.instanceColor!.needsUpdate = true;
     },
