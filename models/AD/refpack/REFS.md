@@ -43,48 +43,40 @@ a camera built from its URL heading, so it was used by eye only.
 
 ## Facades
 
-- Long faces (WSW, ENE) [seen sv_w, sv_sw, sv_e]: a 20-bay grid (pitch 4.63 m). Smooth off-white
-  precast piers ~2.1 m wide alternate with 2.5 m recessed bays. Each bay: a pale blue-grey panel
-  under the soffit, an upper window pair (5.0-7.2), a pale blue-grey spandrel panel, a lower window
-  pair (1.1-3.1); silver frames, dark glass, centre mullion. Bay count checked on `sv_sw`: 11 normal
-  bays between the two WSW entrances.
-- WSW entrances [seen, plan notches]: bay 4 (N) and bay 17 (S), each a 4 m bay glazed full height
-  with a silver curtain grid above a thin flat canopy at ~3.3 m. Bay 16 (next to the S entrance) is
-  a two-storey glass bay [seen sv_sw]. Some bays have patterned (fritted) upper glass [seen, not modelled].
-- ENE entrance [seen sv_e, plan notch]: bay 3, recessed porch under the upper glazing; bay 4 a
-  two-storey glass bay [seen sv_e; bay index inferred from the plan notch].
-- Plinth [seen sv_e]: rubble sandstone band to ~0.6 m; on the WSW side mostly hidden by shrubs.
-- NNW end [seen sv_n, through trees]: blank off-white corners (~8 m), centre with ribbon windows in
-  bays between thin piers, blue-grey spandrel band between floors. Bay count 4 [inferred].
-- SSE end [inferred]: mirrored from the NNW end (no view found).
-- Window heights are read off `sv_w` with the LiDAR roof height as scale (+-0.3 m).
+Redone 2026-12-21 from the Jun-Jul 2026 panoramas (`sv_W4`, `sv_NW`, `sv_E3`, `sv_N`). Their 80 deg view was
+cut from 720 to 577 px, so the cameras in `build.py` use 68 deg; bay pitch and storey lines then agree.
 
-## Known gaps
-
-- Entrance porches are modelled as glass at the bay recess depth (0.2 m); the plan shows 2.6 m deep
-  notches at ground level.
-- Roof seams, the vault's end details, fritted glass, the pier joints and rooftop railings are not
-  modelled.
-- The top-down Eevee render shows a dark band over the N end of the roof; the roof face's vertex
-  colour is uniform, so it is a render (shadow) artefact, not geometry.
+- Walls [seen sv_W4, sv_NW Jul 2026]: smooth painted off-white, no speckle, fine horizontal joints every
+  ~1.35 m; one full-height dark joint on the WSW pier S of bay 5 [seen sv_W4].
+- Long faces (WSW, ENE) [seen sv_W4, sv_NW Jul 2026, sv_E3 Jun 2026]: a 20-bay grid (pitch 4.63 m), piers ~2.1 m,
+  bays 2.5 m. Each bay: plain sage-grey panels over, between and under two window rows (0.95-2.95, 4.8-7.0) down to
+  the plinth; thin pale frame lines; a pale post 0.14 m wide on the bay centre, full height.
+- Two-storey glass bays: WSW bay 16 [seen sv_sw 2026], ENE bay 4 [seen sv_E3 Jun 2026].
+- Plinth: stone, top at z 0.1 [seen sv_E3, sv_N]; hidden by shrubs on most of the WSW side.
+- NNW end [seen sv_N Jul 2026]: blank 9.6 m corners, four ribbon-window bays of 6 m between sage piers 0.6 m wide.
+  Four lights per window [inferred, reflections hide the bars].
+- N corner, on the NNW end: covered basement exit stair, stone walls and a dark sloping top [seen sv_N Jul 2026;
+  plan B1]. 5.5 x 3.2 m, 2.7 m high falling to grade [lidar]. The three low walls the model had at the W corner are gone:
+  no photo shows them.
+- SSE end [inferred]: same as the NNW end without the stair (no panorama exists in the passage).
+- Eave: level along both long faces [lidar, +-0.1 m]; the waves in the panoramas are stitching.
 
 ## Entrances (ak.entrance)
 
-Photos: Street View (UC Geospatial) `sv_W4`, `sv_NW`, `sv_W17`, `sv_E3`, `sv_N`, Jun-Jul 2026, view-only
-(`refs/view_only/SHOTS.md`). Check render: `renders/view_only/cmp_W4.jpg` (model | photo).
+- WSW bays 4 and 17 (OSM nodes at model -35.3,18.1 and -3.5,-37.2), ENE bay 3 (36.0,-14.7). Bay 17 copies bay 4
+  [seen sv_W17 Jul 2026, small: same canopy and glazing; doors not resolved].
+- Doors: four leaves, each with two lites, cream frames, transom row, 2.6 m deep porch, dark mat [seen sv_W4,
+  sv_E3; depth from plan]. In the photo a narrow light sits between the two pairs; the kit puts the spare width at the sides.
+- Canopies: thin butterfly plate, dark edge 0.13 m, pale underside lowest at the wall over the doors (z 2.6), rising
+  outwards and to pointed tips; two lights, a bent downpipe at each side [seen sv_W4, sv_NW, sv_E3]. WSW 6.7 m wide,
+  2.7 m deep. ENE measures smaller on sv_E3: 4.4 m wide, 1.2 m deep.
+- Glass panel over each entrance, z 3.3 to the soffit: 11 narrow lights, pale mullions, three full-width cross bars and
+  two extra bars in every other light [seen sv_W4, sv_E3].
+- ENE steps: low and wide, running 1.3 m past the porch on the right, no rails or side wall [seen sv_E3; riser count 4 inferred].
+- Not modelled (no photo): OSM nodes (10.1, 40.3) bridge-link door and its ramp, (40.7, -38.6) exit 9 m off the
+  SSE end, (24.9, 55.0) "19" on the bridge side.
 
-- WSW bay 4 and bay 17 (OSM nodes at model -35.3,18.1 and -3.5,-37.2) [seen sv W4 Jul 2026, sv W17 Jul 2026].
-  Position, thin flat canopy ~3.3 m high with front corners swept up (wings), 2-storey curtain glazing
-  above, flush glazed doors, silver frame [seen sv W4 Jul 2026]. W17 canopy same as W4 [seen sv W17 Jul 2026,
-  small]. Leaf count (pair), transom/sidelights, 0.5 m recess, opener post, wing size [inferred].
-- ENE bay 3 (OSM node 36.0,-14.7) [seen sv E3 Jun 2026]: deeper porch under flush 2-storey glazing,
-  no canopy, low wide steps the width of the bay with a low stone side wall on the right, no rails
-  (rails removed). Riser count (4), 2.6 m depth [plan], leaf count [inferred].
-- NNW end [seen sv N Jul 2026]: no door; stone-clad stair well at the W corner added as 3 low stone
-  walls; its size and the steps down are [inferred] (steps are under the render ground).
-- SSE end: no pano, no door modelled [inferred].
-- Not modelled (no photo): OSM nodes (10.1, 40.3) bridge-link door and its ramp, (40.7, -38.6) exit
-  9 m off the SSE end, (24.9, 55.0) "19" on the bridge side.
-- Wall, trim, roof colours and window rhythm compared with all five shots: cream piers, pale
-  blue-grey spandrel, dark glass, thin dark fascia with soffit all match [seen]; unchanged.
-- Cmp: `renders/ent_WSW_N_before_after.jpg` (before | after).
+## Known gaps
+
+- Roof, bridge and SSE end have no photo from 2020 or later: unchanged, from LiDAR 2020 and undated satellite.
+- Roof seams, the vault's end details, patterned upper glass in some bays and rooftop railings are not modelled.
