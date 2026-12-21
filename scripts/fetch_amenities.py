@@ -111,10 +111,13 @@ def match_room(b, room, spaces):
 
 
 def arcgis(url, where, **params):
-    """ArcGIS FeatureServer layer query URL -> its features."""
+    """ArcGIS FeatureServer layer query URL -> its features. Errors come with HTTP 200; no layer asked for here is empty."""
     q = urllib.parse.urlencode({"where": where, "outFields": "*", "f": "json", **params})
     req = urllib.request.Request(f"{url}?{q}", headers={"User-Agent": "campus-floorplan-layout"})
-    return json.loads(urllib.request.urlopen(req, timeout=60).read())["features"]
+    doc = json.load(urllib.request.urlopen(req, timeout=60))
+    if not doc.get("features") or doc.get("exceededTransferLimit"):
+        raise RuntimeError(f"{url}: {doc.get('error') or 'no features, or more than one answer holds: page it'}")
+    return doc["features"]
 
 
 def layer_washrooms(shapes):
@@ -125,7 +128,7 @@ def layer_washrooms(shapes):
         for f in arcgis(ENGINEERING.format(n), "Category='Washrooms'", returnGeometry="false"):
             a = f["attributes"]  # values end in a stray \r; the category also holds unnumbered shafts
             if (a["RoomFunctionality"] or "").startswith("WC"):
-                out.append((a["Block_Code"], a["RoomNumber"].strip(), GENDER[a["RoomFunctionality"].strip()], WC_ENG))
+                out.append((a["Block_Code"].strip(),a["RoomNumber"].strip(), GENDER[a["RoomFunctionality"].strip()], WC_ENG))
     for f in arcgis(MAP_FOR_ALL, "1=1", outSR=4326):
         (x, z), = to_world([[f["geometry"]["y"], f["geometry"]["x"]]])
         b, a = building_at(x, z, shapes), f["attributes"]

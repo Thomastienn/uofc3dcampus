@@ -66,6 +66,8 @@ def fetch_osm(lat_s: float, lon_w: float, lat_n: float, lon_e: float) -> dict:
                 with urllib.request.urlopen(req, timeout=130) as resp:
                     raw = resp.read()
                 data = json.loads(raw)
+                if data.get("remark"):  # a timeout comes with HTTP 200 and the elements found so far
+                    raise RuntimeError(data["remark"])
                 cache.write_bytes(raw)
                 return data
             except Exception as err:

@@ -144,12 +144,14 @@ def main():
     way, = overpass(f"[out:json][timeout:60];way({CAMPUS});out geom;")
     grounds = Polygon([(p["lon"], p["lat"]) for p in way["geometry"]])
     docs = {restricted: {"formatVersion": 1, "fetched": date.today().isoformat(), "credits": [], "layers": {}} for restricted in (False, True)}
+    failed = []
     for key, (root, service, layer, what) in LAYERS.items():
         url = root.format(service, layer)
         try:
             entry, credit, dropped, empty = fetch_layer(url, lambda la, lo: on_campus(la, lo, grounds, shapes), shapes)
-        except Exception as e:  # one dead layer must not lose the others
+        except Exception as e:  # go on, to name every dead layer in one run
             print(f"{key}: FAILED {e}")
+            failed.append(key)
             continue
         restricted = bool(RESTRICTED.search(entry["terms"] or ""))
         doc = docs[restricted]
@@ -160,6 +162,8 @@ def main():
         names = sorted({k for f in entry["features"] for k in f["attrs"]})
         print(f"{key}: {len(entry['features'])} kept, {dropped} off campus, {empty} no geometry, "
               f"{'RESTRICTED' if restricted else 'public'}; attrs {', '.join(names)}")
+    if failed:  # both files give one day for all layers, so an old entry cannot be kept in place of a failed one
+        raise SystemExit(f"nothing written, layers failed: {', '.join(failed)}. Run again; take a layer that is gone for good out of LAYERS")
     (DATA / "ref").mkdir(exist_ok=True)
     for restricted, path in ((False, DATA / "map_layers.json"), (True, DATA / "ref" / "map_layers_restricted.json")):
         path.write_text(json.dumps(docs[restricted], indent=1, ensure_ascii=False) + "\n")

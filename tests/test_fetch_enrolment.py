@@ -3,6 +3,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import fetch_enrolment as fe  # noqa: E402
 
@@ -44,3 +46,43 @@ def test_merge_keeps_the_seats_out_of_the_file_the_browser_fetches(tmp_path, mon
     busy, seats = (json.loads((tmp_path / d / "2271.json").read_text())["sections"] for d in ("OUT", "SEATS"))
     assert [set(s) for s in busy] == [set(fe.SLIM)] * 2
     assert [(s["classNbr"], s["waitListed"], s["read"]) for s in seats] == [("10890", 0, READ), ("11035", 2, READ)]
+
+
+def test_a_combined_class_whose_line_states_no_number_is_null():
+    bare = {**ACCT_341_T02, "page": {"CLASS_NAME$0": "ACCT 341-T02 TUT (11035)"}}  # fields() drops an empty cell
+    assert fe.slim(bare)["enrolled"] is None and fe.seats(bare, READ)["waitListed"] is None
+
+
+def run_main(tmp_path, monkeypatch, fetch):
+    """main() for ACCT, two sections listed -> its exit code and data/enrolment's sections."""
+    for name in ("RAW", "OUT", "SEATS"):
+        monkeypatch.setattr(fe, name, tmp_path / name)
+    monkeypatch.setattr(fe.F, "OUT", tmp_path)
+    (tmp_path / "2271.json").write_text(json.dumps({"termName": "Winter 2027", "sections": [ACCT_217, ACCT_341_T02]}))
+    monkeypatch.setattr(fe, "fetch", fetch)
+    monkeypatch.setattr(sys, "argv", ["fetch_enrolment.py", "2271"])
+    with pytest.raises(SystemExit) as stop:
+        fe.main()
+    out = tmp_path / "OUT/2271.json"
+    return stop.value.code, json.loads(out.read_text())["sections"] if out.exists() else None
+
+
+def test_a_subject_saved_with_fewer_sections_still_fails_the_next_run(tmp_path, monkeypatch):
+    asked = []
+    fetch = lambda subject, term: asked.append(subject) or [ACCT_217]  # noqa: E731
+    first, second = (run_main(tmp_path, monkeypatch, fetch) for _ in range(2))
+    assert first[0] == second[0] == 1 and len(second[1]) == 1
+    assert asked == ["ACCT"]  # and it is not read again
+
+
+def test_a_run_where_every_subject_fails_writes_nothing_and_says_so(tmp_path, monkeypatch, capsys):
+    def fetch(subject, term):
+        raise OSError("down")
+    assert run_main(tmp_path, monkeypatch, fetch) == (1, None)
+    assert "failed: ['ACCT']" in capsys.readouterr().out
+
+
+def test_an_error_page_is_no_empty_subject(monkeypatch):
+    monkeypatch.setattr(fe, "searches", lambda subject, term: [(None, "<title>Sign in</title>")])
+    with pytest.raises(AssertionError, match="ACCT"):
+        fe.fetch("ACCT", "2271")

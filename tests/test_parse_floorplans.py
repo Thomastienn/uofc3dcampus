@@ -1,7 +1,9 @@
+import json
 import sys
 from pathlib import Path
 
 import pymupdf
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import floorplan_geom as fg  # noqa: E402
@@ -80,3 +82,60 @@ def test_place_penthouses_after_half_level():
     floors = [{"level": l, "order": pf.floor_order(l, 0)} for l in ["04", "04A", "P1"]]
     pf.place_penthouses(floors)
     assert floors[-1]["order"] == 5
+
+
+GREY, BLACK, CREAM = [0.96078] * 3, [0.43137] * 3, [1.0, 0.98824, 0.94118]
+
+
+def shape(pid, x0, y0, x1, y1, fill, stroke=BLACK, width=0.7):
+    return {"kind": "path", "id": pid, "layer": "", "fill": fill, "stroke": stroke, "strokeWidth": width, "bbox": [x0, y0, x1, y1],
+            "commands": [["M", x0, y0], ["L", x1, y0], ["L", x1, y1], ["L", x0, y1], ["Z"]]}
+
+
+def words(tid, text, x, y, font="GothamNarrow-Book", size=7):
+    return {"kind": "text", "id": tid, "layer": "", "text": text, "font": font, "size": size, "bbox": [x, y, x + 10, y + 6]}
+
+
+def test_semantics_labels_smallest_space_and_reads_scale_bar():
+    prims = [shape("suite", 0, 0, 100, 100, GREY), shape("office", 10, 10, 40, 40, GREY), shape("gym", 200, 0, 300, 100, [0.2, 0.9, 0.2]),
+             shape("bar", 500, 480, 560, 482, list(fs.RED), None, 0), shape("arrow", 570, 470, 580, 490, list(fs.RED), None, 0),
+             shape("ours", 0, 200, 100, 300, [0.78039, 0.78431, 0.79216], None, 0), shape("theirs", 200, 200, 300, 300, [0.78039, 0.78431, 0.79216], None, 0),
+             shape("halo", 19, 19, 31, 27, [1.0] * 3, [1.0] * 3, 1.5),
+             words("t1", "100A", 20, 20), words("t2", "100", 60, 60), words("t3", "12W", 245, 45),
+             words("t4", "10", 520, 485, "Calibri"), words("t5", "m", 532, 485, "Calibri"),
+             words("t6", "Art Building", 40, 240, size=10), words("t7", "Biology", 240, 240, size=10)]
+    spaces, features, ann = fs.semantics("AB/F01", prims, {"artbuilding": "AB", "biology": "BI"}, {"AB"})
+    assert [(s["shapeIds"], s["label"], s["kind"], s["kindSource"]) for s in spaces] == [
+        (["suite"], "100", "room", "color"), (["office"], "100A", "room", "color"), (["gym"], "12W", "washroom", "suffix")]
+    assert spaces[1]["haloIds"] == ["halo"] and "haloIds" not in spaces[0]
+    assert ann["scaleBar"] == {"meters": 10.0, "lengthPt": 60, "primitiveIds": ["bar", "t4", "t5"]}
+    assert ann["northArrow"]["primitiveIds"] == ["arrow"]
+    assert [(f["kind"], f["name"], f["refBuildingId"]) for f in features] == [("building_footprint", "Art Building", "AB"), ("neighbour_building", "Biology", "BI")]
+
+
+def test_semantics_keeps_the_number_nearer_the_middle_of_a_space():
+    prims = [shape("hall", 0, 0, 100, 100, CREAM), words("t1", "1Z", 5, 5), words("t2", "2Z", 45, 47), words("t3", "3Z", 80, 80)]
+    (s,), _, _ = fs.semantics("AB/F01", prims, {}, set())
+    assert (s["label"], s["labelId"], s["kind"]) == ("2Z", "t2", "corridor")
+
+
+def parse_run(monkeypatch, tmp_path, *argv):
+    (tmp_path / "manifest.json").write_text(json.dumps([{"ids": [i], "buildings": [i], "file": f"{i}.pdf"} for i in ("AB", "BI")]))
+    (tmp_path / "parse_log.txt").write_text("the full run's\n")
+    monkeypatch.setattr(pf, "PDF_DIR", tmp_path)
+    monkeypatch.setattr(pf, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(pf, "build_glyph_table", lambda files: {})
+    monkeypatch.setattr(pf, "parse_building", lambda e, glyphs, ids, images, log: log.append(f"{e['ids'][0]}: no spaces") or
+                        {"id": e["ids"][0], "ids": e["ids"], "names": e["buildings"], "floors": []})
+    pf.main(argv)
+    return (tmp_path / "parse_log.txt").read_text()
+
+
+def test_only_a_full_run_writes_the_log(monkeypatch, tmp_path, capsys):
+    assert parse_run(monkeypatch, tmp_path, "AB") == "the full run's\n" and "AB: no spaces" in capsys.readouterr().out
+    assert parse_run(monkeypatch, tmp_path) == "AB: no spaces\nBI: no spaces\n"
+
+
+def test_a_mistyped_building_id_stops(monkeypatch, tmp_path):
+    with pytest.raises(SystemExit, match="ABB"):
+        parse_run(monkeypatch, tmp_path, "AB", "ABB")
