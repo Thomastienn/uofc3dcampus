@@ -4,13 +4,13 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import dracoWasm from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
 import dracoJs from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";
-import type { BuildingModel, ModelManifest } from "../../../schema/model";
+import type { BuildingModel } from "../../../schema/model";
 import { tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import { carved } from "../explore/indoor/carve";
 import { cullOnChange } from "../unchanged";
 import { buildingsIn, pool } from "./load";
-import { materialKey, modelPosition } from "./model";
+import { loadModels, materialKey, modelPosition } from "./model";
 import { prep, setTextures } from "./modelLook";
 import { zoned } from "./modes/zoneShader";
 
@@ -266,7 +266,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
      * `lifted`: the loading screen is up no more. The models show after it: on a fast connection they are all in before the first frame,
      * and that frame would then build their shaders (1.1 s on an Intel GPU) with the screen still up. */
     async load(map: Promise<unknown>, lifted: Promise<unknown>) {
-      const manifest: ModelManifest = await (await fetch("/models.json")).json();
+      const manifest = await loadModels();
       tiers = new Set(manifest.tiers);
       const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
       const models = [...manifest.models].sort((a, b) => dist(a) - dist(b));

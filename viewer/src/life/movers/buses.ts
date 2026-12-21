@@ -3,9 +3,9 @@
 // in and out at the map's edge or the route's end.
 import * as THREE from "three";
 import { MAP_KINDS } from "../../map/ground/osmGround";
+import { loadModels } from "../../campus/model";
 import { tierUrl } from "../../quality";
 import type { Stage } from "../../stage";
-import type { ModelManifest } from "../../../../schema/model";
 import { sceneDate } from "../clock";
 import { busLane, mapLines } from "./lines";
 import { fleet, glbMesh, movers } from "./movers";
@@ -92,7 +92,7 @@ export function buses(st: Stage) {
     const [{ bus = [] }, c, manifest] = await Promise.all([
       mapLines,
       fetch(`${DIR}buses.json`).then((r) => r.json() as Promise<Buses>),
-      fetch("/models.json").then((r) => r.json() as Promise<ModelManifest>).catch(() => ({ tiers: [] as string[] })),
+      loadModels().catch(() => ({ tiers: [] as string[] })),
     ]);
     (cfg = c), (kinds = Object.keys(c.kinds)), (tiers = new Set(manifest.tiers));
     let cap = 0;

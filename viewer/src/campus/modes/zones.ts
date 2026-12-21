@@ -10,6 +10,7 @@ import { exteriorKind } from "../../ui/settings/models.ts";
 import { stateAt } from "../facts/hours/closed.ts";
 import { hoursOf, routeClock } from "../facts/hours/spotHours.ts";
 import { loadRoomFacts } from "../facts/facts.ts";
+import { loadModels } from "../model.ts";
 import { gone } from "../years/past.ts";
 import { placesBy, seatsBy, type Counts } from "./counts.ts";
 import { colorOf, DATUM_M, GROUND, GROUND_M, lotColor, type Facts, type MapMode } from "./mapModes.ts";
@@ -106,8 +107,7 @@ export function mapZones(st: Stage, triangles: Triangles) {
     if (m === "parking") paint(lots ?? { g: grid(), colors: [] });
     st.redraw();
   }
-  fetch("/models.json").then((r) => r.json())
-    .then((d: { models: { code: string; heightM: number }[] }) => { heights = Object.fromEntries(d.models.map((x) => [x.code, x.heightM])); key = ""; update(); })
+  loadModels().then((d) => { heights = Object.fromEntries(d.models.map((x) => [x.code, x.heightM])); key = ""; update(); })
     .catch((e) => console.warn("no models.json: building heights are not known", e));
   onBuilt(() => ((modelsIn = true), update()));
   ui.subscribe(update);
