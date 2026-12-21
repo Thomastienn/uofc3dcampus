@@ -1,15 +1,15 @@
-// The findings' spots (AEDs, help phones, street counts) as places search and the map know. Pure.
+// The findings' spots (AEDs, help phones, street counts, busy spots) as places search and the map know. Pure.
 import type { Spot } from "../../../schema/findings.ts";
 import { latLonToWorld } from "../campus/model.ts";
 import type { PoiRef } from "../ui/store.ts";
-import type { Found } from "./found.ts";
+import { amount, type Found } from "./found.ts";
 
 /** A loaded building, as far as a spot needs it: its middle, and its floors' rooms by label, x and z. */
 export interface Home { id: string; center: readonly number[]; floors: { id: string; level: string; rooms: readonly (readonly [string, number, number, ...unknown[]])[] }[] }
 
-export const isCount = (s: Pick<Spot, "kind">) => /count|traffic/i.test(s.kind);
+export const isCount = (s: Pick<Spot, "kind">) => /count|traffic|busy/i.test(s.kind);
 /** What a spot is, in the words people search by; undefined for a kind the app has no place for. */
-const what = (kind: string) => (/aed|defib/i.test(kind) ? "AED defibrillator" : /phone/i.test(kind) ? "Help phone" : isCount({ kind }) ? "Street count" : undefined);
+const what = (kind: string) => (/aed|defib/i.test(kind) ? "AED defibrillator" : /phone/i.test(kind) ? "Help phone" : /busy/i.test(kind) ? "Busy spot (guess)" : isCount({ kind }) ? "Street count" : undefined);
 
 /** A spot as a map place; undefined for an unknown kind, or where nothing says where it is. A spot known only by building, or by
  *  floor, says so and stands at the building's middle: a walk there ends at a way in. */
@@ -23,8 +23,8 @@ export function spotRef(s: Omit<Spot, "findings">, home?: Home): PoiRef | undefi
   return { kind: isCount(s) ? "count" : "emergency", name: s.name, sub, x: at[0], z: at[1], floorId: floor?.id, within: exact ? undefined : s.building, spotId: s.id };
 }
 
-/** Each street count and the number on its tag: its first finding with one. */
+/** Each street count and busy spot, and the number on its tag: its first finding with one. */
 export const countTags = (found: Found): [PoiRef, string][] => (found.spots ?? []).filter(isCount).flatMap((s) => {
-  const p = spotRef(s), v = found.topics.flatMap((t) => t.by[s.id] ?? []).find((f) => typeof f.value === "number")?.value;
-  return p ? [[p, v == null ? s.name : v.toLocaleString("en-CA")] as [PoiRef, string]] : [];
+  const p = spotRef(s), v = found.topics.flatMap((t) => t.by[s.id] ?? []).find((f) => typeof f.value === "number");
+  return p ? [[p, v ? amount(v.value!, v.unit === "%" ? "%" : undefined) : s.name] as [PoiRef, string]] : [];
 });

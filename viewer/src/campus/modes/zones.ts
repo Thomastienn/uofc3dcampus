@@ -53,7 +53,7 @@ export function mapZones(st: Stage, triangles: Triangles) {
     study: () => loadPlaces().then((p) => (counts.study = placesBy(p.places, ["study"]))),
     food: () => loadPlaces().then((p) => (counts.food = placesBy(p.places, ["food", "cafe"]))),
     seats: () => loadRoomFacts().then((f) => (counts.seats = seatsBy(here(f).rooms))),
-    energy: () => loadIndex().then(here), washrooms: () => loadIndex().then(here), stepfree: () => loadIndex().then(here),
+    energy: () => loadIndex().then(here), washrooms: () => loadIndex().then(here),
     parking: () => Promise.all([loadParking(), loadSeen()]).then(([p, seen]) => (lots = lotZones(here(p), seen))),
   };
 

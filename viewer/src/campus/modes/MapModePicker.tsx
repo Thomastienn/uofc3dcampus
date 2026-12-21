@@ -7,7 +7,7 @@ import { Popover } from "@astryxdesign/core/Popover";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Accessibility, Armchair, Building2, CalendarDays, CircleParking, DoorOpen, GraduationCap, LampDesk, Layers, Map, Mountain, Square, Toilet, Utensils, Zap, type LucideIcon } from "lucide-react";
+import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, GraduationCap, LampDesk, Layers, Map, Mountain, Square, Toilet, Utensils, Zap, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { sceneDate } from "../../life/clock";
 import { loadIndex } from "../../findings/load";
@@ -19,7 +19,7 @@ import { GROUPS, isFound, legend, MAP_MODES, type MapMode } from "./mapModes";
 
 const ICONS: Record<MapMode, LucideIcon> = {
   none: Map, open: DoorOpen, study: LampDesk, food: Utensils, seats: Armchair, parking: CircleParking,
-  washrooms: Toilet, stepfree: Accessibility, energy: Zap, faculty: GraduationCap, year: CalendarDays, height: Building2, ground: Mountain,
+  washrooms: Toilet, energy: Zap, faculty: GraduationCap, year: CalendarDays, height: Building2, ground: Mountain,
 };
 
 /** The modes as tiles, one on at a time. A pick closes them, as they cover the legend (and much of the map on a phone). */

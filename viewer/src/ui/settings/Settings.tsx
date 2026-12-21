@@ -38,7 +38,7 @@ import { ReachKey } from "../../route/reach/ReachPanel";
 
 /** Layer switches with what each shows; Textures needs Scenery on (main.ts). */
 const LAYERS: [Layer, string, string][] = [
-  ["counts", "Street counts", "Where the City counted people, bikes or cars, with its number. Tap one to read it."],
+  ["counts", "Counts and busy spots", "Where the City counted people, bikes or cars, and the share of walks between classrooms we guess pass a spot. Tap one to read it."],
   ["ground", "Ground", "Roads, paths, grass and water."],
   ["textures", "Building textures", "Brick, glass and roofs on the 3D buildings."],
   ["shells", "Outer walls", "The outside walls of an open floor."],

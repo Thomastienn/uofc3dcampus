@@ -20,7 +20,7 @@ export interface FoundMode { unit?: string; values: Record<string, number> }
 export interface FoundIndex { files: string[]; modes: Partial<Record<FoundModeName, FoundMode>> }
 
 /** The map modes made from findings, and the finding each colours by. */
-export const MODE_KEYS = { energy: "energy-per-m2", washrooms: "seats-per-washroom", stepfree: "step-free-share" } as const;
+export const MODE_KEYS = { energy: "energy-per-m2", washrooms: "seats-per-washroom" } as const;
 export type FoundModeName = keyof typeof MODE_KEYS;
 
 /** The headings of a card, in order, and the topics under each, in order. A topic of no heading goes under the last. */
