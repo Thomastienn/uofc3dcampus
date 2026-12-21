@@ -156,6 +156,11 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);
     },
+    /** Free the targets the settings do not draw into (tens of MB each): those of AO, those of fewer pixels. Drawing makes them again. */
+    keep(lit: boolean, slowable: boolean) {
+      if (!lit) for (const t of [full.shot, full.depthRT, sum]) t.setSize(1, 1);
+      if (!slowable) for (const t of [soft.shot, soft.depthRT]) t.setSize(1, 1);
+    },
     /** Note where this frame's work for the GPU ends, for busy(). */
     sent: () => (gl.deleteSync(fence), (fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0))),
     /** The GPU has not finished the last frame sent(). */

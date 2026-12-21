@@ -25,7 +25,7 @@ let changes = 0;
 /** Counts the objects joining and leaving any scene graph: a list made by walking one stays good while this stays the same. */
 export const treeChanges = () => changes;
 
-/** BatchedMesh culls and sorts every instance on each render (twice a frame on high: the frame, then AO's depth pass). Do it only
+/** BatchedMesh culls and sorts every instance on each render. Do it only
  *  when the view or an instance changed; the draw lists it built last time stay valid until then. */
 export function cullOnChange(b: THREE.BatchedMesh) {
   cullFlat(b);

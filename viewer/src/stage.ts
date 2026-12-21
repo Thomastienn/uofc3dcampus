@@ -65,7 +65,7 @@ export function stage(app: HTMLElement) {
   app.append(labels.domElement);
 
   const scene = new THREE.Scene();
-  // world matrices are worked out once a frame in run(), not by each of its renders (the frame, AO's depth pass, the labels)
+  // world matrices are worked out once a frame in run(), not by each of its renders (the frame, the shadows, the labels)
   scene.matrixWorldAutoUpdate = false;
   // sky gradient: blue overhead fading to the haze colour at the horizon; fog uses the same haze colour
   const HAZE = 0xeef1f4;
@@ -270,6 +270,7 @@ export function stage(app: HTMLElement) {
         moved = false;
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
+        frame.keep(!real && graphics.now.lighting, slowable);
         scene.updateMatrixWorld();
         if (real) city.draw();
         else frame.render(graphics.now.lighting && !indoor, fewer);
