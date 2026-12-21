@@ -87,18 +87,32 @@ export function terrain(t?: TerrainFile | null) {
   };
   const roots = (u: number, q: number): [V, V, V] => (u >= q ? [[0, 0], [n, n], [n, 0]] : [[n, n], [0, 0], [0, n]]);
 
-  /** Ground y at lattice coordinates u, q (clamped to the mesh): the plane of the leaf triangle under it. */
+  // the tree as at() has walked it so far: per node 0 not looked at yet, -1 a leaf, else where its two halves are; the two roots first
+  const kids = [0, 0];
+  /** Ground y at lattice coordinates u, q (clamped to the mesh): the plane of the leaf triangle under it. Down the same tree as
+   *  drape's walk, in plain numbers: every car, bus and animal asks each frame, so it allocates nothing. */
   function at(u: number, q: number) {
     u = Math.min(Math.max(u, 0), w - 1e-9), q = Math.min(Math.max(q, 0), h - 1e-9);
-    let [a, b, c] = roots(u, q);
-    for (let md = mid(a, b); !leaf(c, md); md = mid(a, b)) {
-      if (finest(a, c)) throw new Error(`terrain: no triangle at ${u}, ${q}`); // a broken file
-      [a, b, c] = side(c, md, a)([u, q]) >= 0 ? [c, a, md] : [b, c, md];
+    const low = u >= q; // which root (see roots)
+    let ax = low ? 0 : n, az = ax, bx = n - ax, bz = bx, cx = bx, cz = ax;
+    for (let k = low ? 0 : 1; ; ) {
+      const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+      if (!kids[k]) {
+        if (leaves.has((cz * N + cx) * N * N + mz * N + mx)) kids[k] = -1;
+        else if (Math.abs(ax - cx) + Math.abs(az - cz) <= 1) throw new Error(`terrain: no triangle at ${u}, ${q}`); // a broken file
+        else kids[k] = kids.push(0, 0) - 2;
+      }
+      if (kids[k] < 0) break;
+      // on a's side of the line c-md, or b's: that half's corners
+      const dx = mx - cx, dz = mz - cz, s = dx * (q - cz) - dz * (u - cx), sa = dx * (az - cz) - dz * (ax - cx);
+      if (s * Math.sign(sa) >= 0) (bx = ax), (bz = az), (ax = cx), (az = cz), (k = kids[k]);
+      else (ax = bx), (az = bz), (bx = cx), (bz = cz), (k = kids[k] + 1);
+      (cx = mx), (cz = mz);
     }
     // right angle at c: the point's position along the legs c-a and c-b
-    const ha = hgt.get(key(a))!, hb = hgt.get(key(b))!, hc = hgt.get(key(c))!;
-    const la = ((u - c[0]) * (a[0] - c[0]) + (q - c[1]) * (a[1] - c[1])) / ((a[0] - c[0]) ** 2 + (a[1] - c[1]) ** 2);
-    const lb = ((u - c[0]) * (b[0] - c[0]) + (q - c[1]) * (b[1] - c[1])) / ((b[0] - c[0]) ** 2 + (b[1] - c[1]) ** 2);
+    const ha = hgt.get(az * N + ax)!, hb = hgt.get(bz * N + bx)!, hc = hgt.get(cz * N + cx)!;
+    const la = ((u - cx) * (ax - cx) + (q - cz) * (az - cz)) / ((ax - cx) ** 2 + (az - cz) ** 2);
+    const lb = ((u - cx) * (bx - cx) + (q - cz) * (bz - cz)) / ((bx - cx) ** 2 + (bz - cz) ** 2);
     return hc + la * (ha - hc) + lb * (hb - hc);
   }
 
