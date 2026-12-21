@@ -8,6 +8,7 @@ build_interior.py. Writes models/_interior/<name>.glb, places.blend (all models 
 a rebuild overwrites it) and renders/places.png.
 """
 
+import math
 import os
 import sys
 
@@ -39,6 +40,27 @@ def bar(M, a, b, t, colour):
         M.face(q, colour, sum(q, Vector()) / 4 - (a + b) / 2)
     M.face(r0, colour, -d)
     M.face(r1, colour, d)
+
+
+def disc(M, c, axis, r, length, colour, n=8):
+    """Capped prism about the x, y or z axis, centred at c: wheels, weight plates, table tops."""
+    i = "xyz".index(axis)
+    def ring(s):
+        out = []
+        for k in range(n):
+            a = 2 * math.pi * (k + 0.5) / n
+            p = list(c)
+            p[i] += s * length / 2
+            p[(i + 1) % 3] += r * math.cos(a)
+            p[(i + 2) % 3] += r * math.sin(a)
+            out.append(Vector(p))
+        return out
+    r0, r1 = ring(-1), ring(1)
+    for k in range(n):
+        q = [r0[k], r0[(k + 1) % n], r1[(k + 1) % n], r1[k]]
+        M.face(q, colour, sum(q, Vector()) / 4 - Vector(c))
+    for s, rr in ((-1, r0), (1, r1)):
+        M.face(rr, colour, [s * (j == i) for j in range(3)])
 
 
 def fascia(M):
