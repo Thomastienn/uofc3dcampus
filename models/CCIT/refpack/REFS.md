@@ -10,6 +10,30 @@ plans in `plans/`. **[inferred]** = deduced, not seen.
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/270493215
 (51.0803784, -114.1334904).
 
+## Remodel 2026-12-21 (wins over the older sections below where they differ)
+
+Photos: `sv_W` = refs/view_only/sv_gpu_W_h90*_2023-05.jpg, `sv_W_road` = sv_W_road_2023-05.png, `sv_S` = sv_S_2023-05.png,
+`sv_N` = sv_N_h200_2023-05.jpg, `sv_farW` = sv_farW_h90_2026-07.png (all view only), ref2 (2017, CC BY-SA).
+
+| Part | Now | Source |
+|---|---|---|
+| Level rhythm | white lines, ledges and window heads sit on z = 2.35 + 4.7 k; blue cladding has a line every 2.35 m | [seen ref2, sv_W, sv_N] |
+| Glass wing | white band per storey, two thin bars between, joints hardly visible; band opens into two bars on the S face and the last 7 m of the W face; S end 4.9 m wide with a dark slot to the fin (OSM: 6.6 m) | [seen sv_W, sv_W_road, ref2], [plan 01] |
+| S face | horizontal blue laps, 4 white boxes with a window, column with a bar every 1.17 m, grey part with 2.9 x 0.9 m slots, fin 1 m proud | [seen ref2, sv_S] |
+| NW block W face, N end | ribbon window under a ledge per storey, pale panel below, white columns and top band | [seen sv_W, sv_N]; N column of the W face and the B1 row [inferred] |
+| NW block N and E faces | blue laps, ribbon windows, white corner boxes, dark glass slot | [seen sv_N] |
+| Neck | W wall at x -25.6 up to the penthouse parapet (19.7; no roof step at 14.5), 9 m glass block of five rows, louvres at 16.5-17.4; blue recess N of it | [seen sv_W, sv_farW], [plan 01], [lidar] |
+| Portal and main door | 9.2 m wide, 6.2 m tall, 2.7 m clear of the wall; door centre (-28.3, -0.55), 1.95 m N of the old model and 0.75 m from the OSM node | [seen sv_W30], camera solved from two OSM corners |
+| Penthouse box on the NW block | blue with white lines and vertical bars | W, N [seen sv_W, sv_N]; S, E [inferred] |
+| E block | high bay grey concrete with fin, stair glazing and blue door panel; W edge x 10.8 (OSM 8.0); arms blue | N side [seen sv_N], [plan 01], [lidar]; S face blue with glazing strip and white pier [seen sv_S], their x +-5 m; E arm S and E walls [inferred] |
+| Annex E of the high bay | concrete box x 32-36.4, y 17.4-30.9, top 0.9; not in OSM | [seen sv_N], [plan B1], [lidar] |
+| Roof units | screen on the NW block 16.6, stacks 22.4, wing unit 21.9 | [lidar]; first two also [seen sv_N] |
+| Wing E face | slot windows as on the S face | near the S end [seen kv 205/206]; rest [inferred] |
+
+Checked after the build: S face (`renders/cmp_ref2_kv_s.jpg`) and the overview. The cameras `sv_W`, `sv_W30`, `sv_N`, `sv_farW` and `close`
+are set but were NOT rendered with the new model. `renders/cmp_ref3_kv_ssw.jpg` and `renders/ent_W_before_after.jpg` still show the old one.
+The high-bay parapet reads about 0.8 m taller in sv_N than the LiDAR edge used here (8.2).
+
 ## Photos
 
 Free ground photos of CCIT are scarce (Commons has none). KartaView sequence 552537 (CC BY-SA 4.0)
