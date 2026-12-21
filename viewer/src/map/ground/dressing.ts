@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import type { ModelManifest } from "../../../../schema/model";
 import { readBin, type Part } from "../../bin";
 import { loadGlb } from "../../campus/exterior";
+import { loadCarKinds, loadModels } from "../../campus/model";
 import { onYearCars } from "../../campus/years/past";
 import { dressed, onDriving, surface } from "../../life/hooks";
 import { gotLines, type MoverLines } from "../../life/movers/lines";
@@ -39,7 +39,7 @@ const BLOOM = ["crabapple", "schubert_chokecherry"];
  *  instanced per map square. The stops, stations and car parks are searched and tagged apart (map/places/sources.ts). */
 export async function loadMap(st: Stage) {
   const { renderer, ground, redraw, level, graphics, onLevel, part } = st;
-  const tiers = await fetch("/models.json").then((r) => r.json()).then((m: ModelManifest) => new Set(m.tiers), () => new Set<string>());
+  const tiers = await loadModels().then((m) => new Set(m.tiers), () => new Set<string>());
   // unpack osm.bin in a block so long-lived onLevel/plant/park closures never pin the 10 MB ArrayBuffer or ground/bank/mover JSON
   let treePts!: { x: number; z: number; h: number; want: string }[];
   let carCoords!: number[];
@@ -206,7 +206,7 @@ export async function loadMap(st: Stage) {
   const park = async () => {
     const run = ++parks, coords = past ?? carCoords;
     if (!graphics().cars || !coords.length) return void (lot?.removeFromParent(), lot?.dispose(), (lot = undefined), (renderer.shadowMap.needsUpdate = true), redraw());
-    const kinds: Variant[] = await (await fetch("/models/_vehicles/variants.json")).json();
+    const kinds: Variant[] = await loadCarKinds();
     const steps = ladder(level());
     const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_vehicles/${v.kind}.glb`, l, false)))));
     const index = new Map(kinds.map((v, i) => [v, i]));

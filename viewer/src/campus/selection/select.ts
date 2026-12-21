@@ -64,7 +64,14 @@ export function selection(st: Stage, campus: CampusScene, { cam, framing, tags, 
     ui.set({ floor: f ? f.id : null });
     if (!f) return status("");
     status(`Rendering floor ${f.level}…`);
-    if (await plans.draw(f)) status("");
+    try {
+      if (await plans.draw(f)) status("");
+    } catch (e) {
+      console.error(f.id, e);
+      status("");
+      ui.set({ error: `The plan of floor ${f.level} did not load. Pick the floor again to retry.` });
+      setTimeout(() => ui.set({ error: "" }), 10_000);
+    }
   }
 
   function goToRoom(b: Built, f: BuiltFloor, r: Room) {

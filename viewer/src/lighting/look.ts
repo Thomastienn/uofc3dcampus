@@ -3,7 +3,6 @@
 import * as THREE from "three";
 import { surface } from "../life/hooks";
 import { world } from "../life/glsl";
-import { satUniforms } from "../map/ground/satellite";
 
 const lit: THREE.Material[] = [];
 let on = false;

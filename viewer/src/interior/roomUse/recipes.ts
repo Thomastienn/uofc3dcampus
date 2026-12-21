@@ -96,7 +96,7 @@ const lab = (r: RoomUse): Plan =>
 const music = (r: RoomUse): Plan => ({ layouts: [r.cap <= 4 ? "practice" : r.cap <= 24 ? "ensemble" : "choir"], fixture: "music", ...NONE });
 
 /** By Astra use. Tiered rooms whose plan gave them seating (tread lines) are skipped by roomUseProps. */
-export const RECIPES: Record<string, (r: RoomUse) => Plan | null> = {
+const RECIPES: Record<string, (r: RoomUse) => Plan | null> = {
   // the Classroom Search Tool's room type wins: some CLAS rooms are seminar or conference rooms (AB 617)
   CLAS: (r) => (r.room === "Seminar" ? RECIPES.SMNR(r) : r.room === "Conference" ? RECIPES.CONFERENCE(r) : { layouts: [byDesk(r)], ...kit(r, 1, 2, true) }),
   LCTR: (r) => ({ layouts: [byDesk(r)], ...kit(r, 1, 2, true) }),

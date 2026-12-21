@@ -1,5 +1,13 @@
-// Building exterior models: meta.json validation and map placement. Pure (no DOM), used by models.ts and exterior.ts.
-import type { BuildingModel } from "../../../schema/model";
+// Building exterior models: their list, meta.json validation and map placement. No DOM: bake/models.ts uses it too.
+import type { BuildingModel, ModelManifest } from "../../../schema/model";
+import { once } from "../bin.ts";
+import type { Lamps } from "../life/movers/cars/lamps.ts";
+import type { Variant } from "../map/ground/instancing/variants.ts";
+
+/** data/models.json: the building models and the lighter tiers there are of every model. */
+export const loadModels = once<ModelManifest>("/models.json");
+/** The kinds of car, parked and moving. */
+export const loadCarKinds = once<(Variant & { lamps: Lamps })[]>("/models/_vehicles/variants.json");
 
 /** Cache key for glTF material i: its JSON with each texture index swapped for the image URL and sampler, so the
  *  same material in two files (whose image lists differ) gets one key, and two materials that differ never share. */

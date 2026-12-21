@@ -10,6 +10,7 @@ import { exteriorKind } from "../../ui/settings/models.ts";
 import { stateAt } from "../facts/hours/closed.ts";
 import { hoursOf, routeClock } from "../facts/hours/spotHours.ts";
 import { loadRoomFacts } from "../facts/facts.ts";
+import { loadModels } from "../model.ts";
 import { gone } from "../years/past.ts";
 import { placesBy, seatsBy, type Counts } from "./counts.ts";
 import { colorOf, DATUM_M, GROUND, GROUND_M, lotColor, type Facts, type MapMode } from "./mapModes.ts";
@@ -41,12 +42,17 @@ export function mapZones(st: Stage, triangles: Triangles) {
   u.cfStep.value.set(GROUND_M[0] - DATUM_M, GROUND_M[1]);
   let map: THREE.DataTexture | null = null, zones: Grid | null = null, lots: Zones | null = null, codes: string[] = [], heights: Record<string, number> = {}, key = "none", modelsIn = false;
   const counts: Partial<Record<MapMode, Counts>> = {};
-  /** What a mode needs beyond the store's facts, fetched when it is first picked. */
+  /** The file f, or an error when it did not load. */
+  const here = <T>(f: T | null): T => {
+    if (!f) throw new Error("the file did not load");
+    return f;
+  };
+  /** What a mode needs beyond the store's facts, fetched when it is first picked, and again on a later pick if that failed. */
   const needs: Partial<Record<MapMode, () => Promise<unknown>>> = {
     study: () => loadPlaces().then((p) => (counts.study = placesBy(p.places, ["study"]))),
     food: () => loadPlaces().then((p) => (counts.food = placesBy(p.places, ["food", "cafe"]))),
-    seats: () => loadRoomFacts().then((f) => (counts.seats = seatsBy(f?.rooms ?? {}))),
-    parking: () => Promise.all([loadParking(), loadSeen()]).then(([p, seen]) => (lots = p && lotZones(p, seen))),
+    seats: () => loadRoomFacts().then((f) => (counts.seats = seatsBy(here(f).rooms))),
+    parking: () => Promise.all([loadParking(), loadSeen()]).then(([p, seen]) => (lots = lotZones(here(p), seen))),
   };
 
   /** The buildings' zones, from their models; needs the models in. */
@@ -90,7 +96,7 @@ export function mapZones(st: Stage, triangles: Triangles) {
     key = k;
     const need = needs[m];
     delete needs[m];
-    need?.().then(() => ((key = ""), update())).catch((e) => console.warn(`no data for the ${m} map mode`, e));
+    need?.().then(() => ((key = ""), update())).catch((e) => ((needs[m] = need), console.warn(`no data for the ${m} map mode`, e)));
     u.cfZone.value = m === "ground" ? 2 : m === "parking" ? 3 : 0;
     if (m !== "none" && m !== "ground" && m !== "parking") {
       if (!zones) build();
@@ -106,8 +112,7 @@ export function mapZones(st: Stage, triangles: Triangles) {
     if (m === "parking") paint(lots ?? { g: grid(), colors: [] });
     st.redraw();
   }
-  fetch("/models.json").then((r) => r.json())
-    .then((d: { models: { code: string; heightM: number }[] }) => { heights = Object.fromEntries(d.models.map((x) => [x.code, x.heightM])); key = ""; update(); })
+  loadModels().then((d) => { heights = Object.fromEntries(d.models.map((x) => [x.code, x.heightM])); key = ""; update(); })
     .catch((e) => console.warn("no models.json: building heights are not known", e));
   onBuilt(() => ((modelsIn = true), update()));
   ui.subscribe(update);
