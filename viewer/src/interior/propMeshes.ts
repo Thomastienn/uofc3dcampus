@@ -58,6 +58,8 @@ const DOOR_FAR = 200; // m from a square's bounds: farther, its doors draw as fa
 const KIT = ["door", "entrance", "elevator", "pillar_square", "pillar_round", "washroom_sign"];
 /** Stair pieces rise one storey, so they stretch with the floor spacing. */
 const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
+/** Parts of the building itself: drawn at every graphics level, with "Indoor furniture" off too. */
+const FIXED = new Set([...KIT, ...STRETCH, "shaft", "guard", "cap", "tread", "tread_edge", "ramp", "ramp_end", "handrail"]);
 
 /** Instances sharing one matrix list: `base` holds their matrices relative to their floor, which restackProps follows;
  * `tint` their colours, for tinted kinds. */
@@ -78,7 +80,7 @@ export const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
 });
 
 /** `hidden(code)`: the building's exterior model (opaque) is shown, so its props are left out. */
-export function propMeshes({ camera, redraw, part, invalidateAO }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
+export function propMeshes({ scene, camera, redraw, part, invalidateAO }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
   // lazy: every building with props has an opaque exterior, so skip fetching props.json (3.7 MB) and ~30 interior glbs
   // until an interior is actually opened (or a route asks for stairs)
   const getProps = once<Record<string, Prop[]>>("/props.json");
@@ -194,7 +196,7 @@ export function propMeshes({ camera, redraw, part, invalidateAO }: Stage, campus
       const ims = parts.map(([geo, mat]) => {
         const im = Object.assign(new THREE.InstancedMesh(geo, mat, floors.length), { instanceMatrix: shared, instanceColor: colours ?? null, name: "props", matrixAutoUpdate: false }); // at the origin for good
         if (k === "door") im.userData.far = mat === farDoor[0][1];
-        part("indoor").add(im);
+        (FIXED.has(k) ? scene : part("indoor")).add(im);
         return im;
       });
       propSets.push({ ims, base: new Float32Array(m), floors, stretch: STRETCH.has(k), tint });
