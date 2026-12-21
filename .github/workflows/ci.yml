@@ -10,14 +10,16 @@ permissions:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+# three jobs side by side: the run takes as long as the slowest, and each reports its own failures
 jobs:
-  test:
+  app:
+    name: Build and browser smoke test
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
-          # Ultra's 660 MB of scenery: nothing here draws it. Its .json stays, tests/test_build_sources.py reads every one
+          # Ultra's 660 MB of scenery: nothing here draws it
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
@@ -31,15 +33,6 @@ jobs:
       - name: Type check, bake and build
         run: npm run build
         working-directory: viewer
-      - name: Viewer tests
-        run: npm test
-        working-directory: viewer
-      - name: City tests
-        if: ${{ !cancelled() }}
-        run: node --test city/web/*.test.mjs
-      - name: Python tests
-        if: ${{ !cancelled() }}
-        run: python3 -m pytest -q tests
       - name: Browser smoke test
         run: |
           npx vite preview --port 4173 --strictPort &
@@ -52,3 +45,46 @@ jobs:
           name: smoke
           path: ${{ runner.temp }}/smoke.png
           if-no-files-found: ignore
+  viewer:
+    name: Viewer tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/ultra/**
+            /data/ultra/**/*.json
+      - uses: ./.github/actions/setup
+      - run: npm ci
+        working-directory: viewer
+      - name: Bake what the tests read
+        run: npm run bake && npm run models
+        working-directory: viewer
+      - run: npm test
+        working-directory: viewer
+  scripts:
+    name: Python and city tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Ultra's .json stays, tests/test_build_sources.py reads every one
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/ultra/**
+            /data/ultra/**/*.json
+      - uses: ./.github/actions/setup
+        with:
+          graph: "false"
+      - run: npm ci
+        working-directory: city/web
+      - name: City tests
+        run: node --test city/web/*.test.mjs
+      - name: Python tests
+        if: ${{ !cancelled() }}
+        run: python3 -m pytest -q tests
