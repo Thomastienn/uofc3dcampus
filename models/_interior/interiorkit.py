@@ -6,11 +6,16 @@ finish(), export() and check() per prop. The output format is described in build
 
 import json
 import math
+import os
 import struct
+import sys
 
 import bmesh
 import bpy
 from mathutils import Vector
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_tools"))
+from modelcam import pick_device  # noqa: E402  (importing it also takes this build's turn)
 
 
 def lin(v):
@@ -158,7 +163,7 @@ def check(path, max_tris=2000):
 def render_setup():
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
+    pick_device(scene)
     scene.cycles.samples = 24
     scene.cycles.use_denoising = True
     scene.render.resolution_x, scene.render.resolution_y = 480, 480
