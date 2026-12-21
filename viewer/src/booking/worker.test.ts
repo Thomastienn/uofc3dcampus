@@ -9,7 +9,7 @@ const PENDING = { id: 1, eid: 9580, seat_id: 0, gid: 2456, lid: 1035, start: SLO
 function libcal(over: Record<string, () => Response> = {}) {
   const calls: { path: string; body: URLSearchParams; cookie: string }[] = [];
   const answers: Record<string, () => Response> = {
-    "/spaces/availability/grid": () => Response.json({ slots: [SLOT, { ...SLOT, start: "2026-12-14 11:00:00", end: "2026-12-14 12:00:00", className: "s-lc-eq-checkout" }] }),
+    "/spaces/availability/grid": () => Response.json({ slots: [SLOT, { ...SLOT, start: SLOT.end, end: "2026-12-14 12:00:00" }, { ...SLOT, start: "2026-12-14 12:00:00", end: "2026-12-14 13:00:00", className: "s-lc-eq-checkout" }] }),
     "/spaces/availability/booking/add": () => {
       const update = calls.at(-1)!.body.get("update[end]");
       return Response.json({ bookings: [update ? { ...PENDING, end: update, checksum: "p2" } : PENDING] }, { headers: { "Set-Cookie": "lc=abc; path=/" } });
@@ -39,7 +39,7 @@ const libraryCalls = (calls: { path: string }[]) => calls.filter((c) => c.path =
 test("grid: free unless the library marks the slot", async () => {
   const { fetcher } = libcal();
   const res = await gridAt("lid=1035&gid=2456&start=2026-12-14&end=2026-12-15", fetcher);
-  assert.deepEqual((await res.json()).slots.map((s: { free: boolean }) => s.free), [true, false]);
+  assert.deepEqual((await res.json()).slots.map((s: { free: boolean }) => s.free), [true, true, false]);
   assert.match(res.headers.get("Cache-Control")!, /max-age=60/);
 });
 
@@ -94,7 +94,7 @@ test("book: cart, longer end, form, submit; cookies carried; the library's id re
 
 test("book: a taken slot is refused before anything is held", async () => {
   const { calls, fetcher } = libcal();
-  const res = await handle(post({ ...BOOK, start: "2026-12-14 11:00:00" }), fetcher);
+  const res = await handle(post({ ...BOOK, start: "2026-12-14 12:00:00", end: "2026-12-14 13:00:00" }), fetcher);
   assert.equal(res.status, 409);
   assert.equal(calls.length, 1);
 });
@@ -110,6 +110,35 @@ test("book: other sites cannot book through the proxy", async () => {
   const { calls, fetcher } = libcal();
   assert.equal((await handle(post(BOOK, "https://evil.example"), fetcher)).status, 403);
   assert.equal(calls.length, 0);
+});
+
+test("book: a JSON null body is a bad request, not a library failure", async () => {
+  const { calls, fetcher } = libcal();
+  assert.equal((await handle(post(null), fetcher)).status, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("book: a group the library does not list never reaches it", async () => {
+  const { calls, fetcher } = libcal();
+  assert.equal((await handle(post({ ...BOOK, gid: 1 }), fetcher)).status, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("book: two hours with the second taken are refused before anything is held", async () => {
+  const taken = { ...SLOT, start: SLOT.end, end: BOOK.end, className: "s-lc-eq-checkout" };
+  const { calls, fetcher } = libcal({ "/spaces/availability/grid": () => Response.json({ slots: [SLOT, taken] }) });
+  assert.equal((await handle(post(BOOK), fetcher)).status, 409);
+  assert.deepEqual(calls.map((c) => c.path), ["/spaces/availability/grid"]);
+});
+
+test("book: an hour past midnight, which the start day's grid does not list, is left to the library", async () => {
+  const start = "2026-12-14 23:00:00", end = "2026-12-15 01:00:00", late = { ...SLOT, start, end: "2026-12-15 00:00:00" };
+  const held = [{ ...PENDING, start, end: late.end, options: [late.end, end] }, { ...PENDING, start, end }];
+  const { fetcher } = libcal({
+    "/spaces/availability/grid": () => Response.json({ slots: [late] }),
+    "/spaces/availability/booking/add": () => Response.json({ bookings: [held.shift()] }),
+  });
+  assert.equal((await handle(post({ ...BOOK, start, end }), fetcher)).status, 200);
 });
 
 test("checkBook: names, email and times are required", () => {

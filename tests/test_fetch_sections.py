@@ -1,0 +1,64 @@
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import fetch_sections as fs  # noqa: E402
+
+
+def cells(i, **fields):
+    return "".join(f"<div id='win0div{k}${i}'><span>{v}</span></div>" for k, v in fields.items())
+
+
+# as the guest view sends it: one heading per course, then a row of cells per section
+PAGE = ("<td class='PAGROUPBOXLABELLEVEL1' colspan='2'>&nbsp;CPSC  502.01A - Research &amp; Project</td>"
+        "<a id='MTG_CLASS_NBR$0'></a>" + cells(0, MTG_CLASS_NBR="70001", MTG_CLASSNAME="01-LEC<br />Regular", MTG_DAYTIME="MoWe 4:00PM - 4:50PM<br />TBA",
+                                              MTG_ROOM="", MTG_INSTR="Ada Lovelace", MTG_TOPIC="2026/09/08 - 2026/12/08<br />2026/09/08 - 2026/12/08",
+                                              UCSS_E010_WRK_DESCR="Main UofC Campus", DERIVED_CLSRCH_SSR_STATUS_LONG='<img alt="Open">')
+        + "<td class='PAGROUPBOXLABELLEVEL1'>CPSC 521 - Foundations</td>"
+        "<a id='MTG_CLASS_NBR$1'></a>" + cells(1, MTG_CLASS_NBR="70002", MTG_CLASSNAME="T01-TUT", MTG_DAYTIME="TBA"))
+
+
+def test_parse_reads_every_section_under_its_course():
+    a, b = fs.parse(PAGE)
+    assert (a["subject"], a["number"], a["title"], a["classNbr"]) == ("CPSC", "502.01A", "Research & Project", "70001")
+    assert (a["section"], a["component"], a["session"], a["status"], a["location"]) == ("01", "LEC", "Regular", "Open", "Main UofC Campus")
+    assert a["instructors"] == ["Ada Lovelace"]
+    assert a["meetings"] == [{"days": "MoWe", "start": "16:00", "end": "16:50", "from": "2026-09-08", "to": "2026-12-08"},
+                             {"time": "TBA", "from": "2026-09-08", "to": "2026-12-08"}]
+    assert (b["number"], b["section"], b["component"], b["session"], b["meetings"]) == ("521", "T01", "TUT", "", [{"time": "TBA"}])
+
+
+def answer(monkeypatch, page):
+    monkeypatch.setattr(fs, "Search", lambda: type("Stub", (), {"run": lambda self, *a: page})())
+
+
+def test_search_stops_on_a_page_that_is_no_answer(monkeypatch):
+    answer(monkeypatch, "Your search returns no results that match the criteria specified.")
+    assert fs.search("2267", "CPSC") == []
+    answer(monkeypatch, "<title>Sign in</title> The system is down for maintenance.")
+    with pytest.raises(AssertionError, match="CPSC"):
+        fs.search("2267", "CPSC")
+
+
+def capped(asked, rows):
+    """A stub of search(): over the cap for a subject and for its undergraduates, then rows by course number."""
+    def search(term, subject, career="", number=None):
+        asked.append(number)
+        return rows(number) if number else [] if career in ("GRAD", "MED") else None
+    return search
+
+
+def test_fetch_term_number_split_asks_for_A_and_B_halves(monkeypatch):
+    asked = []
+    monkeypatch.setattr(fs, "search", capped(asked, lambda n: [{"classNbr": n}] if n != "502.01B" else []))  # a fall term has the A half
+    rows, split = fs.fetch_term("2267", ["CPSC"], {("CPSC", fs.CAREERS["UGRD"]): ["457", "502.01B"]})
+    assert [n for n in asked if n] == ["457", "502.01A", "502.01B"]
+    assert [r["classNbr"] for r in rows] == ["457", "502.01A"] and split == ["CPSC"]
+
+
+def test_fetch_term_stops_on_a_course_over_the_cap(monkeypatch):
+    monkeypatch.setattr(fs, "search", capped([], lambda n: None))
+    with pytest.raises(AssertionError, match="CPSC 457"):
+        fs.fetch_term("2267", ["CPSC"], {("CPSC", fs.CAREERS["UGRD"]): ["457"]})

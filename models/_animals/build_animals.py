@@ -13,7 +13,6 @@ The jackrabbit is near-white: the viewer tints it per season (grey-brown in summ
 and eyes stay dark under the tint.
 """
 
-import math
 import os
 import sys
 

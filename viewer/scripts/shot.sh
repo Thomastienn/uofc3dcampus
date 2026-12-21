@@ -22,7 +22,15 @@ up=$("$here/dev-up.sh") && eval "$up" # sets URL and SESSION
 # Real GPU without a window: vulkan is the NVIDIA card, ANGLE=gl-egl the Intel one that desktop browsers use.
 # Read only when the session's browser launches, so each choice has its own session.
 angle=${ANGLE:-vulkan}
-ab=(agent-browser --session "$SESSION-$angle${HEADED:+-headed}")
+# At most 2 of these browsers at once on this machine: each takes 1-2 GB, and on a full machine pages time out. The lock goes with
+# this script; the browser's daemon must not inherit it.
+for ((n = 0; ; n++)); do
+  for slot in 1 2; do exec 9>"${XDG_RUNTIME_DIR:-/tmp}/campusfinder-shot.$slot"; flock -n 9 && break 2; done
+  ((n)) || echo "shot.sh: waiting for one of 2 browser slots" >&2
+  sleep 1
+done
+unlocked() { "$@" 9>&-; }
+ab=(unlocked agent-browser --session "$SESSION-$angle${HEADED:+-headed}")
 [[ ${HEADED:-} == 1 ]] && ab+=(--headed)
 ab+=(--args "--ignore-gpu-blocklist,--use-angle=$angle,--disable-backgrounding-occluded-windows,--disable-renderer-backgrounding")
 trap '"${ab[@]}" close >/dev/null 2>&1 || true' EXIT

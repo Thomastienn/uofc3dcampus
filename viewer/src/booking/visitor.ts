@@ -1,5 +1,6 @@
 // The visitor's side of booking: name and email, asked once, and the bookings made in this browser, both kept in
 // localStorage only. Booking ids never leave it: never log them, never send them anywhere. No React, tests under node.
+import { recall, remember } from "../ui/settings/labels.ts";
 import type { BookRequest } from "./libcal.ts";
 
 export interface Contact { fname: string; lname: string; email: string }
@@ -68,11 +69,11 @@ export function inboxFor(email: string, phone: Phone): { name: string; href: str
   return { name: box.name, href: box.web };
 }
 
-export const loadContact = () => readContact(localStorage.getItem(CONTACT_KEY));
-export const saveContact = (c: Contact) => localStorage.setItem(CONTACT_KEY, JSON.stringify(c));
-export const loadMine = () => readMine(localStorage.getItem(MINE_KEY));
+export const loadContact = () => readContact(recall(CONTACT_KEY));
+export const saveContact = (c: Contact) => remember(CONTACT_KEY, JSON.stringify(c));
+export const loadMine = () => readMine(recall(MINE_KEY));
 /** Adds b and drops bookings that have ended by now. */
-export const addMine = (b: Mine, now: string) => localStorage.setItem(MINE_KEY, JSON.stringify([...loadMine().filter((x) => x.end > now), b]));
+export const addMine = (b: Mine, now: string) => remember(MINE_KEY, JSON.stringify([...loadMine().filter((x) => x.end > now), b]));
 
 export type BookOutcome = { ok: true; bookId: string } | { ok: false; error: string; library: boolean };
 /** POSTs a booking to the proxy. 400/403/409 carry words to show as they are; on 502 or no answer the outcome
@@ -82,7 +83,7 @@ export async function postBooking(body: BookRequest, fetcher: typeof fetch = (..
   try {
     r = await fetcher("/api/booking/book", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   } catch {
-    return { ok: false, error: "Could not reach the booking service. Check your connection, or book on the library's page.", library: true };
+    return { ok: false, error: "The booking service did not answer, so the booking may have gone through. Check your email for the library's link before you book again.", library: true };
   }
   const j = (await r.json().catch(() => ({}))) as { bookId?: unknown; error?: unknown };
   if (r.ok && typeof j.bookId === "string" && j.bookId) return { ok: true, bookId: j.bookId };

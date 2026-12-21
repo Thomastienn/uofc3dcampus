@@ -31,7 +31,7 @@ export const PRESETS: Record<Level, Graphics> = {
   verylow: { resolution: 1, smooth: false, detail: "low", lighting: false, satellite: "off", trees: 0, cars: 0, motion: false, scenery: false, ultra: false },
 };
 /** Not a Level: it loads High's models, and Auto never goes there. */
-export const ULTRA: Graphics = { ...PRESETS.high, ultra: true };
+const ULTRA: Graphics = { ...PRESETS.high, ultra: true };
 /** The preset g matches, else null (Custom). */
 export const presetOf = (g: Graphics): Level | "ultra" | null => {
   const is = (p: Graphics) => (Object.keys(g) as (keyof Graphics)[]).every((k) => p[k] === g[k]);

@@ -33,6 +33,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false # a broken setting on one machine must not hide those on the others
+      matrix:
+        shard: [1/5, 2/5, 3/5, 4/5, 5/5]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,4 +46,4 @@ jobs:
             !/data/ultra/**
       - uses: ./.github/actions/setup
       - run: node --no-warnings --experimental-test-module-mocks .claude/skills/verify-locked-doors/check.mjs --selftest
-      - run: node --no-warnings --experimental-test-module-mocks .claude/skills/verify-locked-doors/check.mjs --workers=4
+      - run: node --no-warnings --experimental-test-module-mocks .claude/skills/verify-locked-doors/check.mjs --workers=4 --shard=${{ matrix.shard }}

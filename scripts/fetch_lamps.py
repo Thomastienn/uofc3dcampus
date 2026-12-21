@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 CITY = "https://data.calgary.ca/resource/vt3t-jpfj.json"
 BOX = (51.0715, -114.1412, 51.0845, -114.1165)  # on_main's bounds
+LIMIT = 5000  # rows asked for: over six times what BOX holds
 DUP = 6.0  # m
 
 
@@ -41,8 +42,9 @@ def city():
     """City streetlight poles on the main campus edge roads -> [{kind, at, dir}]; a double arm is two lamps back to back."""
     where = " AND ".join([f"latitude::number > {BOX[0]}", f"latitude::number < {BOX[2]}",
                           f"longitude::number > {BOX[1]}", f"longitude::number < {BOX[3]}"])
-    url = CITY + "?" + urllib.parse.urlencode({"$where": where, "$limit": 5000})
+    url = CITY + "?" + urllib.parse.urlencode({"$where": where, "$limit": LIMIT})
     rows = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "campus-viewer"}), timeout=90))
+    assert 0 < len(rows) < LIMIT, f"{len(rows)} city poles: none, or cut off at the limit"
     out = []
     for r in rows:
         at = [round(float(r["latitude"]), 7), round(float(r["longitude"]), 7)]

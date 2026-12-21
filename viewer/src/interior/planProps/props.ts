@@ -38,13 +38,16 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null, groun
   const prims = new Map(floor.primitives.map((p) => [p.id, p]));
   const spaces = floor.spaces.filter((s) => s.polygon.length > 2).map((s) => {
     const poly = s.polygon.map(W);
-    return { s, poly, a: area(poly) };
+    const xs = poly.map((p) => p[0]), zs = poly.map((p) => p[1]);
+    return { s, poly, a: area(poly), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
   });
-  const smallest = (p: Point) => spaces.filter((o) => inside(p, o.poly)).sort((a, b) => a.a - b.a)[0];
+  /** p is in space o; its box first, as a floor has hundreds of spaces and long outlines. */
+  const within = (p: Point, o: (typeof spaces)[number]) => p[0] >= o.x0 && p[0] <= o.x1 && p[1] >= o.z0 && p[1] <= o.z1 && inside(p, o.poly);
+  const smallest = (p: Point) => spaces.filter((o) => within(p, o)).sort((a, b) => a.a - b.a)[0];
   /** Edges of poly with no space past them (not a split between two spaces), probed WALL_PROBE out from their middle. */
   const walls = (poly: Point[]) => poly.map((p, i): Seg => [p, poly[(i + 1) % poly.length]]).filter(([a, b]) => {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = mid([a, b]), n: Point = [(a[1] - b[1]) / l, (b[0] - a[0]) / l];
-    return !l || ![1, -1].every((k) => spaces.some((o) => inside([m[0] + k * WALL_PROBE * n[0], m[1] + k * WALL_PROBE * n[1]], o.poly)));
+    return !l || ![1, -1].every((k) => spaces.some((o) => within([m[0] + k * WALL_PROBE * n[0], m[1] + k * WALL_PROBE * n[1]], o)));
   });
   const nodes = graph?.nodes.filter((n) => n.floorId === floor.id) ?? [];
   /** The room -> corridor door of a space drawn in the plan (rot), not one into the next room. */

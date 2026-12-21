@@ -12,6 +12,7 @@ import { backCloses } from "./back";
 import { DirectionsPanel } from "../route/DirectionsPanel";
 import { size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
+import { PanelGuard } from "./PanelGuard";
 import { RoutePanel } from "../route/RoutePanel";
 import { SearchBar } from "./search/SearchBar";
 import { ShownPanel } from "./search/ShownPanel";
@@ -169,6 +170,7 @@ export function App() {
     [s.shown, actions.clearShown], [s.building, () => actions.selectBuilding(null)],
   ];
   const close = () => cards.find(([open]) => open)?.[1]();
+  const guarded = panel && <PanelGuard of={[card, course, event, spot]} onClose={close}>{panel}</PanelGuard>;
   const layers: typeof cards = [[s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
     [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
   useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
@@ -186,7 +188,7 @@ export function App() {
         {s.year !== null && <YearNote s={s} year={s.year} />}
         <OfflineNotice o={s.offline} />
         {s.layers.osm && s.walk?.view !== "walk" && <OsmNote />}
-        {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{panel}</VStack></Card>}
+        {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{guarded}</VStack></Card>}
         {s.dev && <DevPanel s={s} narrow={narrow} />}
       </VStack>
       {s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}
@@ -201,7 +203,7 @@ export function App() {
         <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
           snapPoints={[open, fold].filter(Boolean).map((h) => `${h}px`)} {...{ openingHeight: open }} padding={4}
           purpose={s.route && !over && !course && !dates && !event && !spot ? "form" : "info"}>
-          <VStack ref={panelRef}>{panel ?? <Text>Nothing picked</Text>}</VStack>
+          <VStack ref={panelRef}>{guarded ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
       )}
       <SettingsScreen s={s} isOpen={settings} onClose={() => setSettings(false)} narrow={narrow} />

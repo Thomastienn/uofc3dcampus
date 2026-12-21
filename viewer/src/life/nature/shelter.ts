@@ -16,18 +16,25 @@ type Plan = Omit<Shelter, "drift">;
 /** Mark the plan's cells under one triangle (x, z of its three corners, m): inside it and along its edges, as a wall stands
  *  edge-on from above. */
 export function fill(g: Plan, t: ArrayLike<number>) {
-  const u = [0, 2, 4].map((k) => (t[k] - g.x0) / g.cell), v = [1, 3, 5].map((k) => (t[k] - g.z0) / g.cell);
-  const mark = (i: number, j: number) => i >= 0 && j >= 0 && i < g.w && j < g.h && (g.data[j * g.w + i] = 1);
-  for (let e = 0; e < 3; e++) {
-    const f = (e + 1) % 3, n = Math.ceil(2 * Math.hypot(u[f] - u[e], v[f] - v[e])) + 1;
-    for (let k = 0; k <= n; k++) mark(Math.floor(u[e] + ((u[f] - u[e]) * k) / n), Math.floor(v[e] + ((v[f] - v[e]) * k) / n));
-  }
-  const side = (a: number, b: number, x: number, y: number) => (u[b] - u[a]) * (y - v[a]) - (v[b] - v[a]) * (x - u[a]);
-  for (let j = Math.max(0, Math.floor(Math.min(...v))); j <= Math.min(g.h - 1, Math.max(...v)); j++)
-    for (let i = Math.max(0, Math.floor(Math.min(...u))); i <= Math.min(g.w - 1, Math.max(...u)); i++) {
-      const a = side(0, 1, i + 0.5, j + 0.5), b = side(1, 2, i + 0.5, j + 0.5), c = side(2, 0, i + 0.5, j + 0.5);
-      if ((a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0)) mark(i, j);
+  const { x0, z0, cell, w, h, data } = g;
+  // plain numbers, no arrays or closures: the exteriors have over half a million triangles
+  const ua = (t[0] - x0) / cell, va = (t[1] - z0) / cell, ub = (t[2] - x0) / cell, vb = (t[3] - z0) / cell, uc = (t[4] - x0) / cell, vc = (t[5] - z0) / cell;
+  edge(g, ua, va, ub, vb), edge(g, ub, vb, uc, vc), edge(g, uc, vc, ua, va);
+  const i0 = Math.max(0, Math.floor(Math.min(ua, ub, uc))), i1 = Math.min(w - 1, Math.max(ua, ub, uc)), j1 = Math.min(h - 1, Math.max(va, vb, vc));
+  for (let j = Math.max(0, Math.floor(Math.min(va, vb, vc))); j <= j1; j++)
+    for (let i = i0; i <= i1; i++) {
+      const x = i + 0.5, y = j + 0.5;
+      const a = (ub - ua) * (y - va) - (vb - va) * (x - ua), b = (uc - ub) * (y - vb) - (vc - vb) * (x - ub), c = (ua - uc) * (y - vc) - (va - vc) * (x - uc);
+      if ((a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0)) data[j * w + i] = 1;
     }
+}
+/** Mark the plan's cells under the line from (u, v) to (p, q), in cells. */
+function edge({ w, h, data }: Plan, u: number, v: number, p: number, q: number) {
+  const n = Math.ceil(2 * Math.hypot(p - u, q - v)) + 1;
+  for (let k = 0; k <= n; k++) {
+    const i = Math.floor(u + ((p - u) * k) / n), j = Math.floor(v + ((q - v) * k) / n);
+    if (i >= 0 && j >= 0 && i < w && j < h) data[j * w + i] = 1;
+  }
 }
 
 /** Each cell's drift 0..255 round the plan's buildings; none inside them. */

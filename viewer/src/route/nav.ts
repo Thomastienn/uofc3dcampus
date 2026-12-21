@@ -38,7 +38,7 @@ const base = (e: NavEdge, car: boolean, fwd: boolean) => (e.kind === "stair" || 
 export const NEVER_ROOMS = 100;
 /** Metres added to each edge of a stretch the user said is blocked or unsafe, flat so short edges cost as much as long ones;
  *  not Infinity, so when it is the only way there is still a route. */
-export const AVOID = 10_000;
+const AVOID = 10_000;
 /** Metres added to an edge through a door that needs a card or key (NavEdge.locked): such a way is taken only when there is
  *  no other, as when the destination is behind the door. */
 export const LOCKED = AVOID;
@@ -49,9 +49,9 @@ export const CLOSED = AVOID;
 export const EMERGENCY = 80;
 /** A corridor not mapped as public (NavEdge.public) costs this many times more, on floors where some are: there the unmapped
  *  ones are more often back corridors behind a card door. A guess, so it only steers; such a corridor is still walked when shorter by half. */
-export const UNPROVEN = 2;
+const UNPROVEN = 2;
 /** Edges of another way offered (route/options.ts) cost this many times more, so the next way found is a different one. */
-export const DETOUR = 2;
+const DETOUR = 2;
 
 /** Edge cost on Prefs; Infinity = not usable. outdoor: 0 inside, 1 outside, COVERED under a roof there. Stairs, OSM steps and links or exits climbing with no ramp are the inaccessible edges. */
 function cost(e: NavEdge, b: number, outdoor: number, room: boolean, back: boolean, toll: number, p: Prefs, icy: number): number {
@@ -94,7 +94,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   // a building is sealed when every exit is locked (secured all day): a locked link is a card door into it, else into either side
   const shutExits = new Map<string, boolean>();
   const wayOut = ends.map(([a, c], i) => (isExit[i] ? nav.nodes[exit(a) ? a : c].out : undefined));
-  ends.forEach(([a, c], i) => isExit[i] && !wayOut[i] && shutExits.set(bld(a), (shutExits.get(bld(a)) ?? true) && !!nav.edges[i].locked));
+  ends.forEach(([a], i) => isExit[i] && !wayOut[i] && shutExits.set(bld(a), (shutExits.get(bld(a)) ?? true) && !!nav.edges[i].locked));
   const sealed = (id: string) => !!shutExits.get(id);
   /** lock[d][i]: walking edge i that way needs a card. Exits and links only going in (doors open from inside); other doors both
    *  ways, but for the route's own first room (leaves), or a way through a staff room would cost one card door, not two. */

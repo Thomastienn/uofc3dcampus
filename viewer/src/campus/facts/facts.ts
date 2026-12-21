@@ -49,8 +49,8 @@ export interface RoomFile { credits: Credit[]; rooms: Record<string, RoomFacts> 
 let rooms: Promise<RoomFile | null> | undefined;
 /** The file once it is here, for a panel to show a room's facts at once. */
 export let roomFile: RoomFile | null = null;
-/** Fetched once; null without it. Here and not in RoomFacts.tsx: the map modes (campus/modes/zones.ts) read it too, and
+/** Fetched once; null without it, and tried again on the next ask. Here and not in RoomFacts.tsx: the map modes (campus/modes/zones.ts) read it too, and
  *  must not pull the overlay's React and Astryx into the map's chunk. */
 export const loadRoomFacts = () =>
   (rooms ??= fetch("/room_facts.json").then((r) => r.json() as Promise<RoomFile>)
-    .then((f) => (addCredits(f.credits), (roomFile = f))).catch(() => null));
+    .then((f) => (addCredits(f.credits), (roomFile = f))).catch(() => ((rooms = undefined), null)));

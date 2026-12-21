@@ -176,7 +176,7 @@ def build():
     rng = random.Random(7)
     osm = mk.ring(O["osm_footprint"])
     W = ak.walls(osm)
-    w6, w7 = W[6], W[7]
+    w7 = W[7]
     wE = ak.Wall(W[8].a, W[10].a)                           # edges 8+9 are collinear: one east wall of the strip
     up = mk.ring(UPPER)
 

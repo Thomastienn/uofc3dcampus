@@ -539,3 +539,9 @@ def test_building_link_joins_corridors_that_meet():
         g, _, _ = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0, None, walks)
         links = [(e["from"], e["to"]) for e in g["edges"] if e["kind"] == "building_link"]
         assert links == [("A/F01/n1", "B/F01/n0")] * n, (x, links)
+
+
+def test_a_floor_with_no_usable_space_is_empty_not_an_error():
+    d = {"floors": [floor("B/F01", 1), {"id": "B/F02", "order": 2, "spaces": [space("B/F02/s", "room", [[0, 0], [1, 1]])]}]}
+    g, _ = nav_building.build("B", d, entry(d))
+    assert {n["floorId"] for n in g["nodes"] if n["floorId"] != "outdoor"} == {"B/F01"}

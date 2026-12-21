@@ -4,6 +4,7 @@ import type { photoCity } from "../../ultra/city";
 import { AUTO_KEY, autoPilot, frameSampler, GRAPHICS_KEY, graphicsOf, PRESETS, presetOf, QUALITY_KEY, readAuto, readQuality, startLevel, type Graphics, type Level, type Quality } from "../../quality";
 import { fakeProgress } from "../fakeProgress";
 import { ui } from "../store";
+import { recall } from "./labels";
 
 /** Called on each graphics change but Moving scenery alone (campus/exterior.ts swaps model tiers); a returned promise is that
  *  change's loading, and `progress` (0 to 1) fills the UI's bar. */
@@ -20,12 +21,12 @@ interface Hooks {
 }
 
 export function graphicsSetting(phone: boolean, { look, resize, redraw, city }: Hooks) {
-  let quality = readQuality(location.search, localStorage.getItem(QUALITY_KEY));
-  const learned = readAuto(localStorage.getItem(AUTO_KEY));
+  let quality = readQuality(location.search, recall(QUALITY_KEY));
+  const learned = readAuto(recall(AUTO_KEY));
   /** The preset auto is at (the start one for the rest); custom has none, so auto starts from high's if picked later. */
   const first = startLevel(quality, phone, learned);
   let at = first ?? "high";
-  let g: Graphics = graphicsOf(quality, first, localStorage.getItem(GRAPHICS_KEY));
+  let g: Graphics = graphicsOf(quality, first, recall(GRAPHICS_KEY));
   ui.set({ quality, graphics: g });
 
   const levelChanged: OnLevel[] = [];
@@ -80,7 +81,7 @@ export function graphicsSetting(phone: boolean, { look, resize, redraw, city }: 
         localStorage.setItem(AUTO_KEY, to);
       } catch {} // storage blocked: auto just starts over next time
     }
-    ui.set({ gfx: `${presetOf(g) ?? "custom"} · ${median.toFixed(1)} ms` });
+    if (ui.get().dev) ui.set({ gfx: `${presetOf(g) ?? "custom"} · ${median.toFixed(1)} ms` });
   }
 
   /** Keep the setting for next time, unless ?quality= pins it for this visit. */
@@ -98,12 +99,12 @@ export function graphicsSetting(phone: boolean, { look, resize, redraw, city }: 
     get now() {
       return g;
     },
-    /** The Graphics preset, or Custom (the last custom settings saved): saved, unless ?quality= is in the URL, and applied now. */
+    /** The Graphics preset, or Custom (the last custom settings saved, else those in use): saved, unless ?quality= is in the URL, and applied now. */
     setQuality(q: Quality) {
-      const l = startLevel(q, phone);
-      save((quality = q));
+      const l = startLevel(q, phone), saved = recall(GRAPHICS_KEY), custom = q === "custom" && !saved ? g : undefined;
+      save((quality = q), custom);
       if (l) at = l;
-      setGraphics(graphicsOf(q, l, localStorage.getItem(GRAPHICS_KEY)), true);
+      setGraphics(custom ?? graphicsOf(q, l, saved), true);
     },
     pick,
     onLevel: (f: OnLevel) => void levelChanged.push(f),

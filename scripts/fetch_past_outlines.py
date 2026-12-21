@@ -89,6 +89,7 @@ def archived(host):
         query = [("url", f"{host}.ucalgary.ca/*"), ("filter", "original:.*[Oo]utline.*"), ("filter", "mimetype:application/pdf"),
                  ("filter", "statuscode:200"), ("collapse", "urlkey"), ("fl", "original,timestamp")]
         page = get(f"{ARCHIVE}cdx/search/cdx?{urllib.parse.urlencode(query)}")
+        assert page.strip(), f"the Archive lists nothing for {host}"  # before it is cached for good
         CACHE.mkdir(parents=True, exist_ok=True)
         kept.write_text(page)
     return [tuple(line.rsplit(" ", 1)) for line in kept.read_text().splitlines()]

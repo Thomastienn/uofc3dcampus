@@ -3,6 +3,16 @@
 Working in `viewer/`: read `viewer/CLAUDE.md` first.
 Changing what users see or what the data says: read `PRODUCT.md` first (sourcing rules, product principles); for the look, `DESIGN.md`.
 
+## Where things are
+
+- `viewer/`: the app and its server Worker. Folder by folder: `viewer/CLAUDE.md`.
+- `scripts/`: Python that makes the tracked files in `data/`. `fetch_*` reads a public server, `build_*` works offline from what is there. The other modules are imported by those: `nav_*` by `build_graph.py`, `osm_*` hold the OpenStreetMap tag rules, `floorplan_*` belong to `parse_floorplans.py`. Each file opens with what it reads and writes: `head -5 scripts/<name>.py`.
+- `data/`: the scripts' output, tracked, plus what `viewer/bake/` and `build_graph.py` write, git-ignored. Never edit an output by hand: change its script. The hand-made inputs are `*_manual.json`, `access.json` and `ramps.json`. `schema/floorplan.ts` types the floor plans and the nav graph.
+- `models/<CODE>/`: one Blender build per building or artwork. Folders starting with `_` are shared code (`_tools`), scenery and props. Start from `models/_tools/TEMPLATE.md`.
+- `city/`: the photo city. `city/web/src/` ships in the app as the Ultra graphics level, so a change there is a change to the app; `city/pipeline/` is the offline render.
+- `tests/`: Python tests. Viewer tests sit beside their module.
+- `docs/`: `agent-testing.md` (checking in a browser), `explore.md`, `adr/` (decisions), `research/` (sources tried, with dates). Terms: `GLOSSARY.md`.
+
 ## Scope and content
 
 - Focus on the University of Calgary **main campus**. Other sites (Foothills, Spy Hill, etc.) are fine to add when the cost is low.
@@ -25,7 +35,7 @@ Changing what users see or what the data says: read `PRODUCT.md` first (sourcing
 
 ## Workflow
 
-- Full test runs go to GitHub, not this PC: push your branch, then list its runs with `gh run list --branch <branch>`. Wait for each run with `gh run watch <id> --exit-status >/dev/null` as a background command, one per run: a foreground watch prints the whole status into the conversation every 3 s, and the locked-door check outlasts the 10-minute command limit. During the wait, do the `reviewer` and montage steps below where they apply, not after it. Read a failure with `gh run view <id> --log-failed`; if that prints nothing, `gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs`. A run that fails on a tree that passed before is a flake: fix its cause, do not only rerun it. CI builds the app and runs the viewer, city and Python tests and a browser smoke test; a change to routing, plans or the nav graph also starts the locked-door check, so do not run `check.mjs` here. Locally run only the test files of what you are editing. A new push cancels the branch's older run: batch commits, then push. A push of only `.md` files starts no run and cancels none.
+- Full test runs go to GitHub, not this PC: push your branch, then list its runs with `gh run list --branch <branch>`. Wait for each run with `gh run watch <id> --exit-status >/dev/null` as a background command, one per run: a foreground watch prints the whole status into the conversation every 3 s. During the wait, do the `reviewer` and montage steps below where they apply, not after it. Read a failure with `gh run view <id> --log-failed`; if that prints nothing, `gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs`. A run that fails on a tree that passed before is a flake: fix its cause, do not only rerun it. CI builds the app and runs the viewer, city and Python tests and a browser smoke test; a change to routing, plans or the nav graph also starts the locked-door check, so do not run `check.mjs` here. Locally run only the test files of what you are editing. A new push cancels the branch's older run: batch commits, then push. A push of only `.md` files starts no run and cancels none.
 - Work in a separate git worktree. Done means the latest run of each workflow on the branch has passed (a branch of only `.md` pushes has none): then merge to `main` without asking (`git merge --no-ff <branch>`, whose hook runs the checks), remove the worktree, and stop any orphaned processes or subagents you started. Wait for my go-ahead only when I called the work an experiment or told you to hold: put that work on an `exp/<name>` branch, which the merge hook refuses without `ALLOW_EXP=1`.
 - Only when the task is a GitHub issue: before starting, check it has no `in progress` label (if it does, someone has it; stop and ask). Claim it with `gh issue edit <n> --add-label "in progress" --add-assignee @me` and comment the branch name. Cleanup includes the issue: after merging to `main`, close it with `gh issue close <n> --comment "Merged in <sha>"` and remove the label (`Fixes #<n>` alone only closes it after a push). If only part is done, leave it open, remove the label and comment what is left. If you drop the issue for good, remove the label. Tasks with no issue: skip this.
 - Only when opening a GitHub PR: follow `CONTRIBUTING.md` (an HTML report with before and after, why and tradeoff per change). Local merges to `main` need no report.

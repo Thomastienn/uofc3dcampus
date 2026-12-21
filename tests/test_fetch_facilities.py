@@ -1,5 +1,8 @@
+import json
 import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -69,3 +72,10 @@ def test_join_marks_how_each_match_was_made():
     assert [(f["b"], f["matchedBy"]) for f in feats] == [("CHC", "BLD_ID"), ("CWPH", "BLD_ID"), ("DTC", "name"), (None, None)]
     assert [(p["b"], p["matchedBy"]) for p in pages] == [(["CHC", "CHD"], "abbreviation"), (["CWPH"], "link"),
                                                          (["DTC"], "name"), ([], None)]
+
+
+@pytest.mark.parametrize("flag", [{"exceededTransferLimit": True}, {"properties": {"exceededTransferLimit": True}}])
+def test_a_layer_that_outgrew_one_request_stops(monkeypatch, flag):
+    monkeypatch.setattr(ff, "get", lambda url: json.dumps({"features": [], **flag}))
+    with pytest.raises(AssertionError, match="outgrew"):
+        ff.features()

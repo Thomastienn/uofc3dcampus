@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # usage: viewer/scripts/dev-up.sh  -> prints URL=http://localhost:<port> and SESSION=<worktree>-<port>
-# Starts (or reuses) this worktree's vite. Borrows node_modules and baked data from the main checkout; bakes only if still missing.
+# Starts (or reuses) this worktree's vite, which stops after 15 min (IDLE_MIN) with no page open and no request: run this again, the URL stays the same.
+# Borrows node_modules and baked data from the main checkout; bakes only if still missing.
 set -euo pipefail
 
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
@@ -12,7 +13,7 @@ pidfile=$state/vite.pid log=$state/vite.log
 # reuse: pidfile holds "<pid> <port> <session>"
 if [[ -f $pidfile ]]; then
   read -r pid port session <"$pidfile"
-  if kill -0 "$pid" 2>/dev/null && curl -s -o /dev/null "http://localhost:$port/"; then
+  if grep -qsz -- "^$port$" "/proc/$pid/cmdline" && curl -s -o /dev/null "http://localhost:$port/"; then
     echo "URL=http://localhost:$port"; echo "SESSION=$session"; exit 0
   fi
   rm -f "$pidfile"
@@ -38,11 +39,11 @@ fi
 [[ -e ../data/course_index.json ]] || node bake/courses.ts >>"$log" 2>&1 # seconds, and never linked: it writes this worktree's data/
 [[ -e ../data/osm/elements.json ]] || node bake/osm.ts >>"$log" 2>&1 # as above
 # first free port from 5173
-port=5173
+port=$((5173 + $(cksum <<<"$root" | cut -d' ' -f1) % 4000)) # plus this worktree's own number: an old URL never shows another worktree's app
 while (: >"/dev/tcp/127.0.0.1/$port") 2>/dev/null; do port=$((port + 1)); done
 # setsid: own process group, so dev-down kills vite and its children and nothing else
 # --bypass-lock: vite refuses a 2nd server per project otherwise (other worktrees, the user's own)
-setsid ./node_modules/.bin/vite --port "$port" --strictPort --bypass-lock >>"$log" 2>&1 </dev/null &
+IDLE_MIN=${IDLE_MIN:-15} setsid ./node_modules/.bin/vite --port "$port" --strictPort --bypass-lock >>"$log" 2>&1 </dev/null &
 pid=$!
 session=$(basename "$root" | tr -c 'A-Za-z0-9_\n-' _)-$port
 echo "$pid $port $session" >"$pidfile"

@@ -70,7 +70,8 @@ def features():
     """Every UC_Buildings feature as GeoJSON (properties = all attributes), lon/lat."""
     query = urllib.parse.urlencode({"where": "1=1", "outFields": "*", "outSR": 4326, "f": "geojson"})
     doc = json.loads(get(f"{LAYER}/query?{query}"))
-    assert not doc.get("exceededTransferLimit"), "the layer outgrew one request: page it"
+    # in GeoJSON the flag may sit under the collection's properties
+    assert not {**doc, **doc.get("properties", {})}.get("exceededTransferLimit"), "the layer outgrew one request: page it"
     return doc["features"]
 
 

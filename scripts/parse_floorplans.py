@@ -125,6 +125,8 @@ def parse_building(entry, glyphs, ids_by_name, images_out, log):
 
 def main(argv):
     manifest = json.loads((PDF_DIR / "manifest.json").read_text())
+    if unknown := set(argv) - {e["ids"][0] for e in manifest}:
+        raise SystemExit(f"not a building id in floorplans/manifest.json: {', '.join(sorted(unknown))}")
     todo = [e for e in manifest if not argv or e["ids"][0] in argv]
     OUT_DIR.mkdir(exist_ok=True)
     images_out = OUT_DIR / "images"
@@ -148,8 +150,11 @@ def main(argv):
             index.append({"id": b["id"], "ids": b["ids"], "names": b["names"], "file": p.name,
                           "floors": [{"id": f["id"], "level": f["level"], "order": f["order"]} for f in b["floors"]]})
     (OUT_DIR / "campus.json").write_text(json.dumps({"formatVersion": 1, "buildings": index, "legend": LEGEND}, indent=1))
-    (OUT_DIR / "parse_log.txt").write_text("\n".join(log) + "\n")
-    print(f"{len(log)} warnings -> data/parse_log.txt")
+    if argv:  # the tracked log is every building's
+        print("\n".join(log))
+    else:
+        (OUT_DIR / "parse_log.txt").write_text("\n".join(log) + "\n")
+        print(f"{len(log)} warnings -> data/parse_log.txt")
 
 
 if __name__ == "__main__":

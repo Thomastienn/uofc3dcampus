@@ -19,9 +19,9 @@ const NO_COMPASS_MS = 3000;
 const FLAT = 8 * DEG;
 
 /** Shortest turn from angle a to b, radians, in -pi..pi. */
-export const turn = (a: number, b: number) => ((((b - a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+const turn = (a: number, b: number) => ((((b - a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
 /** Map camera azimuth (MapControls, about +y from +z) that puts compass bearing `deg` at the top of the screen. */
-export const azimuthFor = (deg: number) => -deg * DEG;
+const azimuthFor = (deg: number) => -deg * DEG;
 
 export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, el: HTMLElement) {
   const tilt = controls.maxPolarAngle; // 3D: as low as stage.ts lets the camera sink

@@ -8,6 +8,8 @@ pidfile=$(git -C "$root" rev-parse --absolute-git-dir)/dev/vite.pid
 read -r pid port session <"$pidfile"
 
 agent-browser --session "$session" close >/dev/null 2>&1 || true
+# it may have stopped by itself (idle), and its pid gone to another program
+grep -qsz -- "^$port$" "/proc/$pid/cmdline" || { rm -f "$pidfile"; echo "vite on $port had already stopped, closed session $session"; exit 0; }
 # vite was started under setsid, so its pid is its process group
 kill -- "-$pid" 2>/dev/null || true
 for _ in $(seq 20); do kill -0 "$pid" 2>/dev/null || break; sleep 0.25; done

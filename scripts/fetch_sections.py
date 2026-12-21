@@ -75,13 +75,21 @@ class Search:
 def search(term, subject, career="", number=None):
     """Sections for one query, or None when the search hits the 250-section cap."""
     r = Search().run(term, subject, career, number)
-    if TOO_MANY in r:
-        return None
-    if NONE in r:
+    return None if TOO_MANY in r else results(r, f"{subject} {career} {number}")
+
+
+def results(page, asked):
+    """The sections on a results page, [] when it says there are none. A page that says neither (error, sign-in) is no answer: stop."""
+    if NONE in page:
         return []
-    rows = parse(r)
-    assert rows or "MTG_CLASS_NBR" not in r, f"unparsed results for {subject} {career} {number}"
+    rows = parse(page)
+    assert rows, f"no sections on the answer for {asked}, and no word that there are none"
     return rows
+
+
+def halves(numbers):
+    """Course numbers to ask for: the catalog lists a two-term course by its B half only, a fall term has the A half."""
+    return sorted({n for number in numbers for n in ([number[:-1] + "A", number] if number.endswith("B") else [number])})
 
 
 def cell(chunk, field, i):
@@ -146,8 +154,11 @@ def fetch_term(term, subjects, numbers):
             for career in CAREERS:
                 part = search(term, subject, career)
                 if part is None:
-                    part = [r for num in numbers.get((subject, CAREERS[career]), [])
-                            for r in search(term, subject, career, num) or []]
+                    part = []
+                    for num in halves(numbers.get((subject, CAREERS[career]), [])):
+                        course = search(term, subject, career, num)
+                        assert course is not None, f"{subject} {num} alone is over the 250-section cap"
+                        part += course
                 got += part
         rows += got
         print(f"{term} {n}/{len(subjects)} {subject}: {len(got)}", flush=True)

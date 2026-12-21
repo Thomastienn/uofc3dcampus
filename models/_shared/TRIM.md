@@ -8,8 +8,7 @@ building. Generated procedurally by `make_trim.py` (numpy + PIL). It contains no
 **v2 (current):** the sheet grew from 1024 x 1024 to 1024 x 2048. Rows 0-1023 hold the v1
 tiles at their v1 pixel rects with the same pixels (`neutral` took the free rows 944-959);
 the new tiles fill rows 1024-2047. UVs are fractions of the sheet height, so every V value
-halved: a glb built against v1 must be re-exported (`models/_variants/TFDL_v3` was; its renders match v1 within
-webp re-encode noise, mean < 0.2/255). Build with `models/_tools/modelkit.py`, which reads
+halved: a glb built against v1 must be re-exported. Build with `models/_tools/modelkit.py`, which reads
 the JSON, so UVs are never hard-coded.
 
 | File | Size | Content |

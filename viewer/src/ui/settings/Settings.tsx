@@ -15,7 +15,7 @@ import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Box, Download, Gauge, Layers3, ListTree, MapPinned, SlidersHorizontal, Square, Sun, Tags } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { memo, useState, type ReactNode } from "react";
 import type { Graphics, Quality } from "../../quality";
 import type { Traffic } from "../../life/movers/cars/rush";
 import type { Credit } from "../../map/places/amenities";
@@ -109,7 +109,10 @@ function Details({ title, icon: Icon, summary, open, children }: {
 
 const enabled = (values: boolean[]) => `${values.filter(Boolean).length} of ${values.length}`;
 
-export function SettingsScreen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
+/** Closed, it keeps its last drawing: the dialog draws its content even then, on every store write (each frame of a route preview). */
+export const SettingsScreen = memo(Screen, (was, is) => !was.isOpen && !is.isOpen && was.narrow === is.narrow);
+
+function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
   const [tab, setTab] = useState<TabName>("map");
   const tabs: Record<TabName, ReactNode> = {
     map: <>

@@ -139,7 +139,7 @@ def build():
     K = ak.Kit()
     K.tint[SIDE] = SIDING
     ring = mk.ring(WALLS)
-    south, east, north, west = w = ak.walls(ring)
+    south, east, north, west = ak.walls(ring)
     # openings in wall u: north from x = X1, east from y = Y0
     nu, eu = (lambda x: X1 - x), (lambda y: y - Y0)
     # six windows in three pairs, 3 x 3 panes [seen sv 2026-07 sv_N]; x about 1 m accuracy
