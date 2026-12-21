@@ -121,7 +121,6 @@ export function reckoner(g: ReckonGraph) {
     /** Stand at a node (err: how far off that may be, metres), the walking bearing unknown: the first step takes its one
      *  edge, or the one the compass points along. Null: no such node. */
     start,
-    stop: () => void (node = null),
     spot,
 
     /** One step. yaw: gyro turn so far, degrees, counter-clockwise from above (motion.ts), null without a gyro;

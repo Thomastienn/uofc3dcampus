@@ -8,7 +8,7 @@ import { ui } from "../../ui/store";
 const BLUE = "#1d4ed8"; // walker blue (DESIGN.md): position only, never a control
 
 /** A fixed-size blue dot with a white ring, like a map app's position dot, so it never grows over the room tags. */
-export function blueDot() {
+function blueDot() {
   const dot = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
   const g = dot.getContext("2d")!;
   Object.assign(g, { shadowColor: "#0006", shadowBlur: 6, shadowOffsetY: 2, fillStyle: "#fff" });
