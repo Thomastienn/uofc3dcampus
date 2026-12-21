@@ -80,13 +80,14 @@ def greenness(doc):
     year = {a: yearly(s, shifts(s)) for a, s in seen.items()}
     campus, hill = year["campus"], year["nose hill"]
     recent = trend(only(seen["campus"], "OLI"))
-    if not recent[1] < 0 < recent[2]:
-        raise SystemExit(f"the trend since 2013 is now {words(recent)}: reword greenness-since-2013")
+    apart = [t for a in areas if a != "campus" and not (t := trend(only(seen[a], "OLI")))[1] < 0 < t[2]]
+    if not recent[1] < 0 < recent[2] or [t[2] < 0 for t in apart] != [True]:
+        raise SystemExit("the trends since 2013 changed: reword greenness-since-2013 and its method")
     gaps = [y for y in YEARS if y not in campus]
     single = [y for y in campus if sum(len(v) for (k, _), v in seen["campus"].items() if k == y) == 1]
     others = [change(year[a]) for a in areas if a != "campus"]
     count = sum(map(len, seen["campus"].values()))
-    ground = ("Campus here is the City land parcels its buildings stand on, 1.0 km2, the same ground in every year; "
+    ground = ("Campus here is the City land parcels its buildings stand on today, 1.0 km2, the same ground in every year; "
               "University District, the children's hospital and the Research Park are outside it. ")
     methods = {
         "ndvi": {
@@ -102,22 +103,24 @@ def greenness(doc):
             "check": f"Nose Hill, same pictures and years: {change(hill):+.0f}%. Five other ways to draw the campus, among them the City's community "
                      f"district and a line moved 200 m either way, give {max(others):.0f}% to {min(others):.0f}%.",
             "wrongIf": "Nose Hill reads low in 1984 and 1985, so its own rise is less sure than the campus fall. It shows that the pictures did not all "
-                       "turn browner; it does not show why the campus did."},
+                       "get less green; it does not show why the campus did."},
         "recent": {
             "formula": f"Slope of the yearly values from Landsat 8 and 9 alone, {len(only(seen['campus'], 'OLI'))} summers from 2013: the median of all slopes "
                        "between two years.",
-            "check": f"{words(recent)}. The interval holds zero, so neither a loss nor a gain is proven.",
-            "wrongIf": "Thirteen summers are few: a small real change would not show."},
+            "check": f"{words(recent)}. The interval holds zero, so neither a loss nor a gain is proven. Drawing the campus in five other ways gives the "
+                     f"same answer in {len(areas) - 1 - len(apart)}; the one that takes in part of University District shows a loss "
+                     f"({words(apart[0])}).",
+            "wrongIf": "These summers are few, so a small real change would not show."},
     }
     last = max(campus)
     points = lambda ys: [[y, round(v, 3)] for y, v in ys.items()]  # noqa: E731
     found = [
         {"key": "summer-greenness", "label": "Summer greenness", "value": round(campus[last], 2), "unit": "NDVI", "mark": "signal",
          "sources": ["landsat", "parcels", "osm"], "asOf": str(last), "method": "ndvi",
-         "note": f"From satellite pictures: 0 is bare ground or pavement, 0.8 dense leaves. {runs(gaps)} had no clear summer picture.",
+         "note": f"From satellite pictures: near 0 is pavement, near 0.8 dense leaves. {runs(gaps)} had no clear summer picture.",
          "series": [{"label": "Campus", "unit": "NDVI", "points": points(campus)},
                     {"label": "Nose Hill, for comparison", "unit": "NDVI", "points": points(hill)}]},
-        {"key": "greenness-change", "label": "Greenness now against the 1980s", "value": round(change(campus)), "unit": "%", "mark": "signal",
+        {"key": "greenness-change", "label": f"Greenness, last ten years against {FIRST[0]} to {FIRST[1]}", "value": round(change(campus)), "unit": "%", "mark": "signal",
          "sources": ["landsat", "parcels", "osm"], "asOf": f"{FIRST[0]}-{FIRST[1]} to {LAST[0]}-{LAST[1]}", "method": "decades",
          "note": "The pictures show that the campus got less green, not why."},
         {"key": "greenness-since-2013", "label": "Greenness since 2013", "value": "No change proven", "mark": "signal",
