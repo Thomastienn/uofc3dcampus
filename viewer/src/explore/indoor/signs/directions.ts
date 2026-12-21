@@ -145,7 +145,7 @@ function between(ways: Ways, up: Board[]): Board[] {
 }
 
 /** The signs of a storey. */
-export const boards = (ways: Ways) => between(ways, apart([...atCrossings(ways), ...overDoors(ways)]));
+export const boards = (ways: Ways) => between(ways, [...apart(atCrossings(ways)), ...overDoors(ways)]); // a door hides the signs behind it
 
 /** Leave out a sign that says what the one before it said, and one that hangs right behind another. */
 export function apart(all: Board[]) {

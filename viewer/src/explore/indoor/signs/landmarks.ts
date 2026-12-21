@@ -9,12 +9,16 @@ export interface Where { code: string; name: string; level: string }
 /** "2" for level 02; B1 stays. */
 export const floorNumber = (level: string) => level.replace(/^0+(?=.)/, "");
 /** The floor number at full height beside the building. */
-export const here = ({ code, name, level }: Where): Face =>
+const here = ({ code, name, level }: Where): Face =>
   ({ marks: [{ text: floorNumber(level) }], rows: [{ parts: [{ text: code }] }, { parts: [{ text: name }], size: 0.7 }] });
 
-/** `boards` go flat over a door and `blades` stand out from the wall beside it, `other` where the first has no room; `frames` colour the doorway. */
+/** The same, small, for the back of a sign. */
+export const behind = ({ code, name, level }: Where): Face =>
+  ({ rows: [{ parts: [], size: 0.5 }, { parts: [{ text: `${code} Floor ${floorNumber(level)}` }] }, { parts: [{ text: name }], size: 0.7 }, { parts: [], size: 0.5 }] });
+
+/** `boards` go flat over a door and `blades` stand out from the wall, each at the first of its places that is free: past either end of the board, else before its middle; `frames` colour the doorway. */
 export function landmarks(f: Pick<BuiltFloor, "id" | "rooms">, graph: NavGraph, where: Where, color: string) {
-  const boards: Panel[] = [], blades: { at: Panel; other: Panel }[] = [], frames: Panel[] = [];
+  const boards: Panel[] = [], blades: Panel[][] = [], frames: Panel[] = [];
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
   const corridor = (id: string) => {
     for (const e of graph.edges) {
@@ -37,10 +41,10 @@ export function landmarks(f: Pick<BuiltFloor, "id" | "rooms">, graph: NavGraph, 
     seen.push({ icon, x, z });
     const word = { stair: "Stairs", elevator: "Elevator", washroom: "Washroom", exit: "Exit" }[icon], about = here(where);
     const front: Face = icon === "washroom" ? { marks: [{ icon }], rows: [{ parts: [{ text: word }] }] } : { marks: [{ icon }, ...about.marks!], rows: about.rows };
-    boards.push({ ...put(0, drawn ? 0.11 : 0.3), y: 2.56, rot, w: icon === "washroom" ? 1.5 : 2.1, h: icon === "washroom" ? 0.4 : 0.56, d: 0.03, color, front });
+    const w = icon === "washroom" ? 1.5 : 2.1;
+    boards.push({ ...put(0, drawn ? 0.11 : 0.3), y: 2.56, rot, w, h: icon === "washroom" ? 0.4 : 0.56, d: 0.03, color, front });
     const face: Face = { marks: [{ icon }], rows: [] };
-    const blade = (s: number): Panel => ({ ...put(s * (Math.max(width, 0.9) / 2 + 0.3), 0.42), y: 2.42, rot: rot + Math.PI / 2, w: 0.56, h: 0.56, d: 0.05, color, front: face, back: face });
-    blades.push({ at: blade(1), other: blade(-1) });
+    blades.push([w / 2 + 0.1, -w / 2 - 0.1, 0].map((a) => ({ ...put(a, 0.5), y: 2.56, rot: rot + Math.PI / 2, w: 0.56, h: 0.56, d: 0.05, color, front: face, back: face })));
   }
   return { boards, blades, frames };
 }

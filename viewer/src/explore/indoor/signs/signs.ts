@@ -6,7 +6,7 @@ import { inside } from "../../../geometry.ts";
 import { accent } from "../surfaces/palette.ts";
 import { CEILING } from "../surfaces/slabs.ts";
 import { boards, type Board } from "./directions.ts";
-import { exitSigns, here, landmarks, type Where } from "./landmarks.ts";
+import { behind, exitSigns, landmarks, type Where } from "./landmarks.ts";
 import { faceWidth, signMesh, type Panel } from "./panels.ts";
 import { roomSigns } from "./rooms.ts";
 import { walkways, type Link } from "./ways.ts";
@@ -78,7 +78,7 @@ export function layout(f: BuiltFloor, graph: NavGraph, info: SignInfo, off: (x: 
     const at = fitted(p, 0.7);
     if (at) put(at);
   }
-  for (const { at, other } of marks.blades) for (const p of [at, other]) if (clear(p) && put(p)) break;
+  for (const places of marks.blades) places.some((p) => clear(p) && put(p));
 
   const all = boards(walkways(f, graph, info.links)), backs = new Set<Board>();
   for (const b of all) {
@@ -86,7 +86,7 @@ export function layout(f: BuiltFloor, graph: NavGraph, info: SignInfo, off: (x: 
     // two signs in one place are the two sides of one
     const other = all.find((o) => o !== b && o.ux * b.ux + o.uz * b.uz < -0.9 && Math.hypot(o.x - b.x, o.z - b.z) < 0.2);
     if (other) backs.add(other);
-    const front = { rows: b.rows }, back = other ? { rows: other.rows } : here(info.where), h = 0.2 * Math.max(b.rows.length, other?.rows.length ?? 0) + 0.09;
+    const front = { rows: b.rows }, back = other ? { rows: other.rows } : behind(info.where), h = 0.2 * Math.max(b.rows.length, other?.rows.length ?? 0) + 0.09;
     const need = Math.min(2.6, Math.max(faceWidth(front, h), other ? faceWidth(back, h) : 0, 0.9));
     const at = fitted({ x: b.x, z: b.z, y: CEILING - 0.1 - h, rot: Math.atan2(-b.ux, -b.uz), w: need, h, d: 0.05, color, front, back, rods: CEILING }, Math.max(0.8, 0.6 * need));
     if (at) put(at);
