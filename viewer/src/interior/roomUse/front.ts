@@ -24,7 +24,7 @@ export function rect(f: Frame, u: number, v: number, w: number, d: number, turn 
 }
 
 /** (u, v) of a world point in the frame. */
-export const local = (f: Frame, [x, z]: Point) => ({ u: (x - f.x) * f.fz - (z - f.z) * f.fx, v: (x - f.x) * f.fx + (z - f.z) * f.fz });
+const local = (f: Frame, [x, z]: Point) => ({ u: (x - f.x) * f.fz - (z - f.z) * f.fx, v: (x - f.x) * f.fx + (z - f.z) * f.fz });
 
 /** The four ways a room can face, scored; the best first. `outdoors(p)`: no space of the floor holds p. */
 export function fronts(poly: Point[], doors: Point[], outdoors: (p: Point) => boolean): { frame: Frame; score: number }[] {

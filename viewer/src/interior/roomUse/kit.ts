@@ -22,7 +22,7 @@ export type Take = (pc: Piece) => boolean;
 export type Fixture = (f: Frame, cap: number, take: Take) => Piece[];
 
 /** The frame turned to face wall k: 0 the front, 1 the right (+u), 2 the back, 3 the left. */
-export const turned = (f: Frame, k: number): Frame =>
+const turned = (f: Frame, k: number): Frame =>
   [f, { ...f, fx: f.fz, fz: -f.fx, w: f.d, d: f.w }, { ...f, fx: -f.fx, fz: -f.fz }, { ...f, fx: -f.fz, fz: f.fx, w: f.d, d: f.w }][k % 4];
 
 /** Up to n pieces w x d `step` apart on wall k, their backs `off` off it (or INSET more), facing into the room; from the wall's middle out. */
