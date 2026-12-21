@@ -21,6 +21,10 @@ import { campusIso } from "../campus/facts/hours/hours";
 import { Sources } from "../campus/facts/Sources";
 import { isOld, LIMIT, readOn, type FactSource } from "../campus/facts/sources";
 import { sceneDate } from "../life/clock";
+import { FindingGroups } from "../findings/FindingGroups";
+import { foundSources, type Office } from "../findings/found";
+import { inHand, useFound } from "../findings/useFound";
+import { OfficeLine, officeSources } from "../findings/OfficeLine";
 import { Header, size } from "../ui/Header";
 import { ui, type RoomRef } from "../ui/store";
 import { CourseOutlines, outlineSource } from "./CourseOutlines";
@@ -86,6 +90,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
   }, [subject]);
   useEffect(() => setMore(false), [subject, number]);
   const today = campusIso(sceneDate(location.search)).slice(0, 10);
+  const found = useFound(`courses/${subject}`), offices = inHand(found)?.offices, code = `${subject} ${number}`;
   const c = file?.courses[number], { min, max } = c?.units ?? { min: 0, max: 0 };
   const leads = file?.leads[number], past = file?.past[number];
   const usual = usualTimes(file?.usual?.[number], ix?.terms ?? []);
@@ -128,7 +133,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                   )}
                   {deadline && <Text hasTabularNumbers>{deadline}</Text>}
                   {missing && <Text color="secondary">{`Not offered in ${missing}.`}</Text>}
-                  <Sections sections={file!.sections[number]![term.id]!} where={where} cleared={term.cleared} />
+                  <Sections sections={file!.sections[number]![term.id]!} where={where} cleared={term.cleared} offices={offices} onRoom={onRoom} />
                   {/* a guessed building has its Guess tag, and its source says why it is a guess */}
                   <Text type="supporting">{[asOf(isOld(term.fetched, LIMIT.sections) ? term.fetched : undefined, seatsRead(file!.sections[number]![term.id]!)).trim(),
                     unplaced(where, file!.sections[number]![term.id]!) && "The university does not publish where classes meet.",
@@ -155,9 +160,10 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
             <CollapsibleGroup key={`${subject} ${number}`} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
               {leads && <LeadsTo leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
               <CourseOutlines outlines={file!.outlines?.[number]} term={term?.name} />
+              <FindingGroups found={found} place={code} />
               {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, (term && file!.sections[number]![term.id]) ?? []),
               ...(usual.length ? ix.credits.filter((c) => c.what.startsWith("Days and start times of past")).map((c) => ({ what: "Usual times", kind: "guess" as const, source: c.source, url: c.url, date: readOn(c.read!), note: whyUsual(usual) })) : []),
-              ...(deadline ? dates!.credits.map((c) => ({ what: `Deadlines, ${term!.name}`, kind: "fact" as const, source: c.source, url: c.url, date: readOn(dates!.fetched) })) : []), ...(study.length ? [passSource(pass!)] : []), ...outlineSource(ix, file!.outlines?.[number])]} />}
+              ...(deadline ? dates!.credits.map((c) => ({ what: `Deadlines, ${term!.name}`, kind: "fact" as const, source: c.source, url: c.url, date: readOn(dates!.fetched) })) : []), ...(study.length ? [passSource(pass!)] : []), ...outlineSource(ix, file!.outlines?.[number]), ...foundSources(inHand(found), [code]), ...officeSources(offices, (term && file!.sections[number]![term.id]) ?? [])]} />}
             </CollapsibleGroup>
           </>
         )}
@@ -180,7 +186,7 @@ function Place({ g }: { g: Guess }) {
 }
 
 /** A term's sections, one list per kind (lectures, tutorials...) in the order the class search gives them. */
-function Sections({ sections, where, cleared }: { sections: Section[]; where: Where | null; cleared: string | undefined }) {
+function Sections({ sections, where, cleared, offices, onRoom }: { sections: Section[]; where: Where | null; cleared: string | undefined; offices: Record<string, Office> | undefined; onRoom: (r: RoomRef) => void }) {
   const at = new Map(guessed(where, sections).map(({ k, g }) => [k, g])), today = campusIso(sceneDate(location.search)).slice(0, 10);
   return [...new Set(sections.map((s) => s.component))].map((k) => (
     <List key={k} density="compact" edge="flush" header={
@@ -197,6 +203,7 @@ function Sections({ sections, where, cleared }: { sections: Section[]; where: Wh
               <VStack>
                 {lines.map((l, i) => <Text key={i} color="secondary" hasTabularNumbers>{l}</Text>)}
                 {who.length > 0 && <Text color="secondary">{who.map((n, i) => <Fragment key={n}>{i > 0 && ", "}<Link href={rateUrl(n)} isExternalLink>{n}</Link></Fragment>)}</Text>}
+                {who.map((n) => offices?.[n] && <OfficeLine key={n} office={offices[n]} who={who.length > 1 ? n : undefined} onRoom={onRoom} />)}
               </VStack>) : undefined}
             startContent={<Text weight="semibold" hasTabularNumbers>{s.section}</Text>}
             endContent={word && <HStack gap={1} vAlign="center"><StatusDot variant={dot} label={word} /><Text color="secondary">{word}</Text></HStack>} />

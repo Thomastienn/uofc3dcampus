@@ -18,6 +18,9 @@ import { BUILDINGS, INSIDE, isLibrary } from "../../libraryhours/map";
 import { libraryOf, liveRow, type Live } from "../../libraryhours/place";
 import { unitAt } from "../../libraryhours/state";
 import { MAIN } from "../sites";
+import { FindingGroups } from "../../findings/FindingGroups";
+import { foundSources } from "../../findings/found";
+import { inHand, useFound } from "../../findings/useFound";
 import { Header, size } from "../../ui/Header";
 import { OccupancySection, useUsual } from "../../occupancy/OccupancySection";
 import { usualSource } from "../../occupancy/usual";
@@ -77,12 +80,14 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
   const { osm } = ui.get(), access = buildingAccess(osm, b.id), own = osm?.buildings[b.id], mapped = buildingAbout(own?.tags);
   // on a day it is closed, past weeks say nothing of now
   const kept = useUsual(b.id === "TFDL"), usually = state.state === "closed" ? null : kept;
+  const found = useFound(b.id);
   const sources = [
     ...(facts && f ? sourcesOf(facts, f, lib?.live) : []),
     ...(usually ? [usualSource(usually)] : []),
     ...(classes ? [classes.source] : []),
     ...(access.from.length ? [osmRow(access.from, "Accessibility", "fact", "Only what volunteers have mapped: there may be more.")] : []),
     ...(mapped.length ? [osmRow([own as OsmFact], mapped.map(([label]) => label).join(", "))] : []),
+    ...foundSources(inHand(found), [b.id]),
   ];
   const today = lib?.unit.days.find((d) => d.date === campusIso(at).slice(0, 10));
   return (
@@ -106,7 +111,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
           <StackItem size="fill"><VStack gap={0.5}>{lines(f.address.split(/, (?=[A-Z]{2,4} \d)/))}</VStack></StackItem>
         </HStack>
       )}
-      {(b.id === "TFDL" || !!f?.inside?.length || about || !!sources.length) && (
+      {(b.id === "TFDL" || !!f?.inside?.length || about || !!sources.length || found === "failed") && (
         <>
           <Divider />
           <CollapsibleGroup hasDividers density={narrow ? "spacious" : "balanced"}>
@@ -150,6 +155,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
                 </VStack>
               </Collapsible>
             )}
+            <FindingGroups found={found} place={b.id} />
             <Sources list={sources} />
           </CollapsibleGroup>
         </>
