@@ -1407,6 +1407,26 @@
    "fetched": "live"
   },
   {
+   "name": "UCalgary Profiles",
+   "url": "https://profiles.ucalgary.ca/people-directory",
+   "gives": [
+    "Offices of the instructors the class search names"
+   ],
+   "script": "scripts/fetch_instructor_offices.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Haskayne School of Business, directory",
+   "url": "https://haskayne.ucalgary.ca/contacts/directory",
+   "gives": [
+    "Offices of the instructors the class search names"
+   ],
+   "script": "scripts/fetch_instructor_offices.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
    "name": "UCalgary student club",
    "url": "https://suuofc.campuslabs.ca/engage/events",
    "gives": [
@@ -1495,6 +1515,2126 @@
    "script": "viewer/src/events/feeds.ts",
    "licence": null,
    "fetched": "2026-12-18"
+  },
+  {
+   "name": "City of Calgary, tree canopy 2012",
+   "url": "https://data.calgary.ca/d/8efa-as6u",
+   "gives": [
+    "Tree cover"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, tree canopy 2015",
+   "url": "https://data.calgary.ca/d/ainq-wn9v",
+   "gives": [
+    "Tree cover"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, tree canopy 2017",
+   "url": "https://data.calgary.ca/d/immi-c5nn",
+   "gives": [
+    "Tree cover"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, tree canopy 2020",
+   "url": "https://data.calgary.ca/d/eymx-4za9",
+   "gives": [
+    "Tree cover"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, tree canopy 2022",
+   "url": "https://data.calgary.ca/d/mn2n-4z98",
+   "gives": [
+    "Tree cover"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Environment Canada, station University of Calgary",
+   "url": "https://dd.weather.gc.ca/today/climate/observations/monthly/csv/AB/climate_monthly_AB_3036652_1989_P1M.csv",
+   "gives": [
+    "Weather and air"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Environment Canada, Calgary International Airport",
+   "url": "https://dd.weather.gc.ca/today/climate/observations/monthly/csv/AB/climate_monthly_AB_3031092_2025_P1M.csv",
+   "gives": [
+    "Weather and air"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Fact Book 1997-98, space by building",
+   "url": "https://web.archive.org/web/20030516121140id_/http://oia.ucalgary.ca/Facts/FactBook98.pdf",
+   "gives": [
+    "Weather and air"
+   ],
+   "script": "scripts/fetch_factbooks.py",
+   "licence": "May be reproduced with acknowledgment",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, historical air quality",
+   "url": "https://data.calgary.ca/d/uqjm-jxgp",
+   "gives": [
+    "Weather and air"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, air quality",
+   "url": "https://data.calgary.ca/d/g9s5-qhu5",
+   "gives": [
+    "Weather and air"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, rain gauges",
+   "url": "https://data.calgary.ca/d/d9kv-swk3",
+   "gives": [
+    "Weather and air"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, traffic count studies (CalTRACS)",
+   "url": "https://trafficcounts.calgary.ca/",
+   "gives": [
+    "Counts"
+   ],
+   "script": "scripts/build_caltracs.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, Traffic Volumes",
+   "url": "https://data.calgary.ca/browse?q=traffic+volumes",
+   "gives": [
+    "Counts"
+   ],
+   "script": "scripts/fetch_counts.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, Bicycle and Pedestrian Counts",
+   "url": "https://data.calgary.ca/d/ybd2-54bg",
+   "gives": [
+    "Counts"
+   ],
+   "script": "scripts/fetch_counts.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, Business Licences",
+   "url": "https://data.calgary.ca/d/vdjc-pybd",
+   "gives": [
+    "Counts"
+   ],
+   "script": "scripts/fetch_counts.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Olympic Oval annual report 2023/24",
+   "url": "https://oval.ucalgary.ca/about/37-years-excellence/ar2024",
+   "gives": [
+    "Counts"
+   ],
+   "script": "scripts/fetch_counts.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Olympic Oval annual report 2024/25",
+   "url": "https://oval.ucalgary.ca/ar2425",
+   "gives": [
+    "Counts"
+   ],
+   "script": "scripts/fetch_counts.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Olympic Oval annual report 2025/26",
+   "url": "https://oval.ucalgary.ca/ar2526",
+   "gives": [
+    "Counts"
+   ],
+   "script": "scripts/fetch_counts.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, Energy Demand Management Plan, Appendices D and E",
+   "url": "https://ucalgary.ca/live-uc-ucalgary-site/sites/default/files/teams/138/2021.10.07%20EDMP%20Final.pdf",
+   "gives": [
+    "Energy"
+   ],
+   "script": "scripts/fetch_energy_plan.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, Climate and Energy page (a 2026 copy)",
+   "url": "https://ucalgary.ca/sustainability/our-sustainable-campus/climate-and-energy",
+   "gives": [
+    "Energy"
+   ],
+   "script": "scripts/fetch_energy_plan.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/art-building-and-parkade/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/arts-education/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/aurora-hall/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/biological-sciences/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/calgary-centre-for-innovative-technology/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/cascade-hall/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/cenovus-spopi-solar-house/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/central-heating-and-cooling-plant/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/child-care-centre/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/child-development-centre/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/craigie-hall-block-c/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/crowsnest-hall/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/dining-centre/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/earth-sciences/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/education-classroom-block/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/energy-environment-experiential-learning/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/engineering-complex/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/general-services-building/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/glacier-hall/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/grounds-building/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/information-and-communications-technology/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/information-booth/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/kananaskis-hall/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/kinesiology-block-a/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/macewan-hall/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/macewan-student-centre/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/mackimmie-library-tower/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/mathematical-sciences/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/mechanical-engineering-petro-canada/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/nickle-arts-museum/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/norquay-hall/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/olympic-oval/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/physical-plant/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/professional-faculties-building/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/reeve-theatre/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/rozsa-centre/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/science-a/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/science-b/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/science-theatres/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/scurfield-hall/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/social-sciences/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/swann-mall/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/taylor-family-digital-library/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/taylor-institute-for-teaching-and-learning/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/unbuilt-buildings-faculty-club/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/unbuilt-buildings-fine-arts-geodesic-dome/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/unbuilt-buildings-university-offices-building-centre-block/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/yamnuska-hall/",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/fetch_built_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, Green Buildings",
+   "url": "https://live-ucalgary.ucalgary.ca/sustainability/our-sustainable-campus/buildings/ucalgary-leed-buildings",
+   "gives": [
+    "History"
+   ],
+   "script": "scripts/build_history.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arctic.ucalgary.ca: Arctic Institute of North America",
+   "url": "https://arctic.ucalgary.ca/contact-us",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Integrated Arts Media Labs, main lab",
+   "url": "https://arts.ucalgary.ca/art/about/facilities/integrated-arts-media-labs/facilities",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, haskayne.ucalgary.ca: Decentralized Finance Laboratory",
+   "url": "https://haskayne.ucalgary.ca/decentralized-finance-laboratory",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, haskayne.ucalgary.ca: Energy Trading and Finance Lab",
+   "url": "https://haskayne.ucalgary.ca/labs/finance-trading",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, kinesiology.ucalgary.ca: Centre for Video and Performance Analysis",
+   "url": "https://kinesiology.ucalgary.ca/centres/video-performance-analysis",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, kinesiology.ucalgary.ca: Human Performance Lab",
+   "url": "https://kinesiology.ucalgary.ca/research/labs-and-centres/human-performance-lab",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, nursing.ucalgary.ca: Clinical Simulation Learning Centre",
+   "url": "https://nursing.ucalgary.ca/clinical-simulation-learning-centre",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, nursing.ucalgary.ca: Bright from the Start, lab office",
+   "url": "https://nursing.ucalgary.ca/research/brightfromthestart/contact-us",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, sapl.ucalgary.ca: Cities, Policy and Planning Lab",
+   "url": "https://sapl.ucalgary.ca/labs/cities",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, sapl.ucalgary.ca: Urban Lab",
+   "url": "https://sapl.ucalgary.ca/labs/urbanlab",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, sapl.ucalgary.ca: Architecture laser cutting room",
+   "url": "https://sapl.ucalgary.ca/workshopsfacilities-faqs",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, schulich.ucalgary.ca: Schulich Makerspace HQ",
+   "url": "https://schulich.ucalgary.ca/departments-centres/makerspaces/schulich-maker-week",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, schulich.ucalgary.ca: Navigation Laboratory",
+   "url": "https://schulich.ucalgary.ca/geomatics/research/research-facilities",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, schulich.ucalgary.ca: Engineering instrument lab (RITS)",
+   "url": "https://schulich.ucalgary.ca/research/labs-and-tech-support/materials-analysis/instrumentation",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, schulich.ucalgary.ca: Microsystems Hub",
+   "url": "https://schulich.ucalgary.ca/research/makerspaces-labs-tech-support/microsystems-hub/contacts",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Herbarium",
+   "url": "https://science.ucalgary.ca/about/faculty-office/collections-room/herbarium",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Chemistry Instrumentation Facility, other instruments",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/chemical-instrumentation-facility/additional-instuments",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Chemistry Instrumentation Facility, magnetic resonance",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/chemical-instrumentation-facility/magnetic-resonance-instumentation",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Chemistry Instrumentation Facility, mass spectrometry",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/chemical-instrumentation-facility/mass-spectrometry-instumentation",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Science greenhouse",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/greenhouse",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Science Glass Shop",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/science-shops",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Science Electronics Shop",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/science-shops/electronics-shop",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Science Workshop",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/science-shops/workshop",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: X-ray crystallography facility",
+   "url": "https://science.ucalgary.ca/research-innovation/core-facilities/x-ray-crystallography",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Language and Cognitive Development Laboratory",
+   "url": "https://www.ucalgary.ca/labs/language-cognitive-development",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Language Processing Laboratory",
+   "url": "https://www.ucalgary.ca/labs/language-processing",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, werklund.ucalgary.ca: Culture and Care Lab",
+   "url": "https://werklund.ucalgary.ca/research/culture-and-care/contact",
+   "gives": [
+    "Labs and shops"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Landsat satellites (USGS and NASA), read from Microsoft Planetary Computer",
+   "url": "https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2",
+   "gives": [
+    "Green and hard ground"
+   ],
+   "script": "scripts/fetch_landsat.py",
+   "licence": "No restrictions on use or redistribution (USGS)",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, Impervious Surface 1995 to 2023",
+   "url": "https://data.calgary.ca/d/7yr5-d2ns",
+   "gives": [
+    "Green and hard ground"
+   ],
+   "script": "scripts/fetch_hard_surface.py",
+   "licence": "City of Calgary Open Data Terms of Use (https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa)",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, Current Year Property Assessments (Parcel)",
+   "url": "https://data.calgary.ca/d/4bsw-nn7w",
+   "gives": [
+    "Green and hard ground"
+   ],
+   "script": "scripts/fetch_hard_surface.py",
+   "licence": "City of Calgary Open Data Terms of Use (https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa)",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Fact Books, 1997-98 to 2012-13",
+   "url": "https://web.archive.org/web/20130602181101id_/http://oia.ucalgary.ca/system/files/2012-2013FB_2013-04-24.pdf",
+   "gives": [
+    "People and money"
+   ],
+   "script": "scripts/fetch_factbooks.py",
+   "licence": "May be reproduced with acknowledgment",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary enrolment table",
+   "url": "https://web.archive.org/web/2005id_/http://www.oia.ucalgary.ca/Enrolment_files/FTE_Enrolment.pdf",
+   "gives": [
+    "People and money"
+   ],
+   "script": "scripts/fetch_factbooks.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Statistics Canada, table 37-10-0232",
+   "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710023201",
+   "gives": [
+    "People and money"
+   ],
+   "script": "scripts/fetch_university_numbers.py",
+   "licence": "Statistics Canada Open Licence",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Statistics Canada, table 37-10-0278",
+   "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710027801",
+   "gives": [
+    "People and money"
+   ],
+   "script": "scripts/fetch_university_numbers.py",
+   "licence": "Statistics Canada Open Licence",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Statistics Canada, table 37-10-0108",
+   "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710010801",
+   "gives": [
+    "People and money"
+   ],
+   "script": "scripts/fetch_university_numbers.py",
+   "licence": "Statistics Canada Open Licence",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Government of Alberta, enrolment by institution",
+   "url": "https://open.alberta.ca/opendata/9d5b3f25-3fa5-4600-a48c-ba200ca6c4a8",
+   "gives": [
+    "People and money"
+   ],
+   "script": "scripts/fetch_university_numbers.py",
+   "licence": "Open Government Licence - Alberta",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary annual report 2019-20",
+   "url": "https://www.ucalgary.ca/sites/default/files/teams/strategies-plans/2019-20-Annual-Report.pdf",
+   "gives": [
+    "People and money"
+   ],
+   "script": "scripts/fetch_university_numbers.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, Management Discussion and Analysis 2023",
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2023-mda.pdf",
+   "gives": [
+    "Plans and projects"
+   ],
+   "script": "scripts/fetch_capital_projects.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, Management Discussion and Analysis 2026",
+   "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2026-mda.pdf",
+   "gives": [
+    "Plans and projects"
+   ],
+   "script": "scripts/fetch_capital_projects.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Alberta Major Projects",
+   "url": "https://majorprojects.alberta.ca/",
+   "gives": [
+    "Plans and projects"
+   ],
+   "script": "scripts/fetch_capital_projects.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, development permits",
+   "url": "https://data.calgary.ca/d/6933-unw5",
+   "gives": [
+    "Plans and projects"
+   ],
+   "script": "scripts/fetch_city_permits.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, Board of Governors open minutes",
+   "url": "https://www.ucalgary.ca/secretariat/board-governors/board-governors-open-minutes",
+   "gives": [
+    "Plans and projects"
+   ],
+   "script": "scripts/fetch_capital_projects.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, Comprehensive Institutional Plan 2019, Appendix H",
+   "url": "https://www.ucalgary.ca/sites/default/files/Comprehensive%20Institutional%20Plan.pdf",
+   "gives": [
+    "Plans and projects"
+   ],
+   "script": "scripts/fetch_capital_projects.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Facilities, building page",
+   "url": "https://www.ucalgary.ca/facilities/buildings-grounds/buildings/multidisciplinary-science-hub",
+   "gives": [
+    "Plans and projects"
+   ],
+   "script": "scripts/fetch_capital_projects.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Facilities, building page",
+   "url": "https://www.ucalgary.ca/facilities/buildings-grounds/buildings/taylor-family-kinesiology-building",
+   "gives": [
+    "Plans and projects"
+   ],
+   "script": "scripts/fetch_capital_projects.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Alberta Electric System Operator, hourly metered volumes",
+   "url": "https://www.aeso.ca/market/market-and-system-reporting/data-requests/hourly-generation-metered-volumes-and-pool-price-and-ail-data-2001-to-july-2025/",
+   "gives": [
+    "Power, gas and water"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Government of Canada, Greenhouse Gas Reporting Program",
+   "url": "https://data-donnees.az.ec.gc.ca",
+   "gives": [
+    "Power, gas and water"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": "Open Government Licence - Canada",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Government of Canada, National Pollutant Release Inventory",
+   "url": "https://data-donnees.az.ec.gc.ca",
+   "gives": [
+    "Power, gas and water"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": "Open Government Licence - Canada",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary greenhouse gas inventory 2024/25",
+   "url": "https://www.ucalgary.ca/sites/default/files/teams/693/UCalgary%202024%202025%20GHG%20Inventory%20Exec%20Sum%20-%202Feb2026.pdf",
+   "gives": [
+    "Power, gas and water"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary sustainability report 2024",
+   "url": "https://www.ucalgary.ca/sites/default/files/teams/138/24-OPV-458250-Sustainability%20progress%20report-final.pdf",
+   "gives": [
+    "Power, gas and water"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Natural Sciences and Engineering Research Council of Canada, NSERC's Awards Data",
+   "url": "https://open.canada.ca/data/en/dataset/c1b0f627-8c29-427c-ab73-33968ad9176e",
+   "gives": [
+    "Research"
+   ],
+   "script": "scripts/fetch_nserc.py",
+   "licence": "Open Government Licence - Canada",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "OpenAlex",
+   "url": "https://api.openalex.org/institutions/I168635309",
+   "gives": [
+    "Research"
+   ],
+   "script": "scripts/fetch_research_totals.py",
+   "licence": "CC0",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Canada Research Chairs, chairholders",
+   "url": "https://www.chairs-chaires.gc.ca/chairholders-titulaires/index-eng.aspx",
+   "gives": [
+    "Research"
+   ],
+   "script": "scripts/fetch_research_totals.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Campus Security, AED locations",
+   "url": "https://www.ucalgary.ca/risk/campus-security/your-safety/know-your-campus/automated-external-defibrillator",
+   "gives": [
+    "Safety and access"
+   ],
+   "script": "scripts/fetch_safety.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Campus Security, Help Phones",
+   "url": "https://www.ucalgary.ca/risk/campus-security/your-safety/know-your-campus/help-phones",
+   "gives": [
+    "Safety and access"
+   ],
+   "script": "scripts/fetch_safety.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Campus Security, Safewalk",
+   "url": "https://www.ucalgary.ca/risk/campus-security/your-safety/safewalk",
+   "gives": [
+    "Safety and access"
+   ],
+   "script": "scripts/fetch_safety.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Emergency Management, Assembly Points and Evacuation Maps",
+   "url": "https://www.ucalgary.ca/risk/emergency-management/drills/assembly-points-and-evacuation-maps",
+   "gives": [
+    "Safety and access"
+   ],
+   "script": "scripts/fetch_safety.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "UCalgary Map For All, Exterior_Door layer",
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/Exterior_Door/FeatureServer/1",
+   "gives": [
+    "Safety and access"
+   ],
+   "script": "scripts/fetch_safety.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "UCalgary Map For All, Washrooms layer",
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/Washrooms/FeatureServer/0",
+   "gives": [
+    "Safety and access"
+   ],
+   "script": "scripts/fetch_safety.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary Fact Books, 1997-98 to 2008-09",
+   "url": "https://web.archive.org/web/20130108041124id_/http://oia.ucalgary.ca/system/files/2008-2009FB.pdf",
+   "gives": [
+    "Floor space"
+   ],
+   "script": "scripts/fetch_factbooks.py",
+   "licence": "May be reproduced with acknowledgment",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Arts Faculty Computer Lab (AFC Lab)",
+   "url": "https://arts.ucalgary.ca/about/faculty-and-staff/get-help/arts-it/arts-it-afc-lab",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Anthropology and Archaeology, department office",
+   "url": "https://arts.ucalgary.ca/anthropology-archaeology/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Calgary Distinguished Writers Program",
+   "url": "https://arts.ucalgary.ca/calgary-distinguished-writers-program/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Calgary Institute for the Humanities",
+   "url": "https://arts.ucalgary.ca/calgary-institute-humanities/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Centre for Military, Security and Strategic Studies",
+   "url": "https://arts.ucalgary.ca/centre-military-security-strategic-studies/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Communication, Media and Film, department office",
+   "url": "https://arts.ucalgary.ca/communication-media-film/contact/communication-media-and-film-directory",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Faculty of Arts, Dean's Office",
+   "url": "https://arts.ucalgary.ca/contacts/contact-us/deans-office-and-business-units",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Creative and Performing Arts, school office",
+   "url": "https://arts.ucalgary.ca/creative-performing-arts/contact/creative-and-performing-arts-directory",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: University Theatre Services",
+   "url": "https://arts.ucalgary.ca/creative-performing-arts/theatre-services/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Arts Graduate Students' Centre",
+   "url": "https://arts.ucalgary.ca/current-students/graduate/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Arts Co-operative Education Program",
+   "url": "https://arts.ucalgary.ca/current-students/undergraduate/arts-co-operative-education-program/contact-arts-co-op",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Arts Students' Centre, undergraduate advising",
+   "url": "https://arts.ucalgary.ca/current-students/undergraduate/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Economics, department office",
+   "url": "https://arts.ucalgary.ca/economics/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: English, department office",
+   "url": "https://arts.ucalgary.ca/english/contact/english-directory",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Geography, department office",
+   "url": "https://arts.ucalgary.ca/geography/contact/geography-directory",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: History, department office",
+   "url": "https://arts.ucalgary.ca/history/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: International Indigenous Studies, office",
+   "url": "https://arts.ucalgary.ca/international-indigenous-studies/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Language Research Centre",
+   "url": "https://arts.ucalgary.ca/language-research-centre/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Languages, Linguistics, Literatures and Cultures, school office",
+   "url": "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/contact/directory",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: French Centre",
+   "url": "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/french-francophone-studies/home/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Philosophy, department office",
+   "url": "https://arts.ucalgary.ca/philosophy/contact/philosophy-directory",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Political Science, department office",
+   "url": "https://arts.ucalgary.ca/political-science/contact/political-science-directory",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Psychology Clinic",
+   "url": "https://arts.ucalgary.ca/psychology-clinic/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Psychology, department office",
+   "url": "https://arts.ucalgary.ca/psychology/contact/psychology-directory",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, arts.ucalgary.ca: Sociology, department office",
+   "url": "https://arts.ucalgary.ca/sociology/contact/sociology-directory",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, grad.ucalgary.ca: Faculty of Graduate Studies",
+   "url": "https://grad.ucalgary.ca/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, haskayne.ucalgary.ca: Haskayne undergraduate career services and co-op",
+   "url": "https://haskayne.ucalgary.ca/current-students/career-student-experience/contact-us",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, haskayne.ucalgary.ca: Haskayne Research and Faculty, reception",
+   "url": "https://haskayne.ucalgary.ca/research-and-faculty/explore-haskayne-research/contact-us",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, kinesiology.ucalgary.ca: Faculty of Kinesiology, main office",
+   "url": "https://kinesiology.ucalgary.ca/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, kinesiology.ucalgary.ca: Kinesiology Graduate Office",
+   "url": "https://kinesiology.ucalgary.ca/future-students/graduates/contacts-help",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, law.ucalgary.ca: Law, admissions",
+   "url": "https://law.ucalgary.ca/contacts/deans-office",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, library.ucalgary.ca: Business Library",
+   "url": "https://library.ucalgary.ca/hours",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, library.ucalgary.ca: Research Data Centre",
+   "url": "https://library.ucalgary.ca/research-data-centre/contact-us",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, nursing.ucalgary.ca: Faculty of Nursing, Dean's Administrative Office",
+   "url": "https://nursing.ucalgary.ca/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, nursing.ucalgary.ca: Nursing Advancement Team",
+   "url": "https://nursing.ucalgary.ca/contacts/get-support/nursing-advancement-team",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, nursing.ucalgary.ca: Nursing Technology Integrated Learning Team (TILT)",
+   "url": "https://nursing.ucalgary.ca/contacts/get-support/technology-integrated-learning-team",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, nursing.ucalgary.ca: Nursing Undergraduate and Graduate Programs Office, drop-in advising",
+   "url": "https://nursing.ucalgary.ca/contacts/get-support/undergraduate-graduate-programs-office",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, profiles.ucalgary.ca: Office of the Vice-President (Research), communications",
+   "url": "https://profiles.ucalgary.ca/node/27394",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, profiles.ucalgary.ca: Supply Chain Management",
+   "url": "https://profiles.ucalgary.ca/node/27462",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, schulich.ucalgary.ca: Biomedical Engineering, department office",
+   "url": "https://schulich.ucalgary.ca/biomedical/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, schulich.ucalgary.ca: Centre for Environmental Engineering Research and Education",
+   "url": "https://schulich.ucalgary.ca/ceere/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, schulich.ucalgary.ca: Chemical and Petroleum Engineering, department office",
+   "url": "https://schulich.ucalgary.ca/chemical-petroleum/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, schulich.ucalgary.ca: Civil Engineering, department office",
+   "url": "https://schulich.ucalgary.ca/civil/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, schulich.ucalgary.ca: Schulich School of Engineering, Dean's Office",
+   "url": "https://schulich.ucalgary.ca/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, schulich.ucalgary.ca: Electrical and Software Engineering, department office",
+   "url": "https://schulich.ucalgary.ca/electrical-computer/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, schulich.ucalgary.ca: Geomatics Engineering, department office",
+   "url": "https://schulich.ucalgary.ca/geomatics/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, schulich.ucalgary.ca: Sustainable Systems Engineering, office",
+   "url": "https://schulich.ucalgary.ca/sustainable-systems/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Biological Sciences, department office",
+   "url": "https://science.ucalgary.ca/biological-sciences/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Chemistry, department office",
+   "url": "https://science.ucalgary.ca/chemistry/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Computational Media Design, office",
+   "url": "https://science.ucalgary.ca/computational-media-design/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Computer Science, department office",
+   "url": "https://science.ucalgary.ca/computer-science/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Faculty of Science Office",
+   "url": "https://science.ucalgary.ca/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Earth, Energy, and Environment, department office",
+   "url": "https://science.ucalgary.ca/earth/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Mathematics and Statistics, department office",
+   "url": "https://science.ucalgary.ca/mathematics-statistics/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, science.ucalgary.ca: Physics and Astronomy, department office",
+   "url": "https://science.ucalgary.ca/physics-astronomy/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, socialwork.ucalgary.ca: Faculty of Social Work, main office",
+   "url": "https://socialwork.ucalgary.ca/calgary-campus-contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, taylorinstitute.ucalgary.ca: Taylor Institute for Teaching and Learning, office",
+   "url": "https://taylorinstitute.ucalgary.ca/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Azrieli Accelerator",
+   "url": "https://www.ucalgary.ca/azrieli-accelerator/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: University of Calgary International",
+   "url": "https://www.ucalgary.ca/international/about-us/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Office of the President",
+   "url": "https://www.ucalgary.ca/president/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Print shop",
+   "url": "https://www.ucalgary.ca/printshop/contact-us",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Enrolment Services",
+   "url": "https://www.ucalgary.ca/registrar/contact-and-support",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Retirees Association",
+   "url": "https://www.ucalgary.ca/retirees-association/contact-us",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Sexual and Gender-Based Violence Prevention and Support",
+   "url": "https://www.ucalgary.ca/sexual-violence-support/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Student Accessibility Services",
+   "url": "https://www.ucalgary.ca/student-services/access/contact-us",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Vice-Provost (Student and Campus Experience), office",
+   "url": "https://www.ucalgary.ca/student-services/contact%20us",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Neurodiversity Support Office and Lounge",
+   "url": "https://www.ucalgary.ca/student-services/faith-spirituality/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Student Ombuds Office",
+   "url": "https://www.ucalgary.ca/student-services/ombuds/contact-us",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Women's Resource Centre",
+   "url": "https://www.ucalgary.ca/student-services/womens-centre/contact-us",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Staff Wellness",
+   "url": "https://www.ucalgary.ca/student-services/womens-centre/resources/womens-resource-database/staff-wellness",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Student Wellness Services, health and wellness clinic",
+   "url": "https://www.ucalgary.ca/wellness-services/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, www.ucalgary.ca: Writing Symbols Lodge",
+   "url": "https://www.ucalgary.ca/writing-symbols/contact-us",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, werklund.ucalgary.ca: Werklund School of Education, Dean's Office",
+   "url": "https://werklund.ucalgary.ca/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, werklund.ucalgary.ca: Education graduate programs, advising",
+   "url": "https://werklund.ucalgary.ca/graduate-programs/contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, werklund.ucalgary.ca: Education internationalization office",
+   "url": "https://werklund.ucalgary.ca/internationalization/intl-contacts",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, werklund.ucalgary.ca: Education Office of Teaching and Learning",
+   "url": "https://werklund.ucalgary.ca/teaching-learning/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "University of Calgary, werklund.ucalgary.ca: Education undergraduate programs, advising",
+   "url": "https://werklund.ucalgary.ca/undergraduate-programs/contact",
+   "gives": [
+    "Offices and desks"
+   ],
+   "script": "scripts/build_units.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "GBIF occurrence records (eBird, iNaturalist, museums and others)",
+   "url": "https://api.gbif.org/v1/occurrence/search",
+   "gives": [
+    "Plants and animals"
+   ],
+   "script": "scripts/fetch_environment.py",
+   "licence": "CC0, CC BY and CC BY-NC, by record",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, building permits",
+   "url": "https://data.calgary.ca/d/c2es-76ed",
+   "gives": [
+    "Building works"
+   ],
+   "script": "scripts/fetch_city_permits.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, tenancy change permits",
+   "url": "https://data.calgary.ca/d/wrtt-2nqs",
+   "gives": [
+    "Building works"
+   ],
+   "script": "scripts/fetch_city_permits.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, electrical permits",
+   "url": "https://data.calgary.ca/d/vxgy-id5s",
+   "gives": [
+    "Building works"
+   ],
+   "script": "scripts/fetch_city_permits.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, plumbing permits",
+   "url": "https://data.calgary.ca/d/5pvv-k7hn",
+   "gives": [
+    "Building works"
+   ],
+   "script": "scripts/fetch_city_permits.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "City of Calgary, heating and ventilation permits",
+   "url": "https://data.calgary.ca/d/cdrc-r4u8",
+   "gives": [
+    "Building works"
+   ],
+   "script": "scripts/fetch_city_permits.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
   }
  ]
 }

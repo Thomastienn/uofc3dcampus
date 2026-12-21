@@ -1,0 +1,2599 @@
+{
+ "source": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/Exterior_Door/FeatureServer/1",
+ "read": "2026-12-21",
+ "note": "In_Working_Order is what the survey saw in 2024, not today's state.",
+ "rows": [
+  {
+   "OBJECTID": 1,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "2066e4e1-c011-4ad4-8824-0e60d5e729a6",
+   "CreationDate": 1709235658601,
+   "EditDate": 1709235701155,
+   "at": [
+    51.079765,
+    -114.130077
+   ]
+  },
+  {
+   "OBJECTID": 2,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "1f038a90-666b-4da5-9b53-f835d0e63ad1",
+   "CreationDate": 1709235681091,
+   "EditDate": 1709235681091,
+   "at": [
+    51.079009,
+    -114.13171
+   ]
+  },
+  {
+   "OBJECTID": 3,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "c4ea2cab-b4da-48e9-9b89-fdb9a5f2455d",
+   "CreationDate": 1709235706848,
+   "EditDate": 1709235706848,
+   "at": [
+    51.079292,
+    -114.130861
+   ]
+  },
+  {
+   "OBJECTID": 4,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "a8a37f0b-82a8-4d47-9842-d14e2ad015ce",
+   "CreationDate": 1709235716124,
+   "EditDate": 1709235716124,
+   "at": [
+    51.079158,
+    -114.130829
+   ]
+  },
+  {
+   "OBJECTID": 6,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "a6005b97-f1ab-4129-8a6e-34b748e28162",
+   "CreationDate": 1709235719203,
+   "EditDate": 1709235859637,
+   "at": [
+    51.079024,
+    -114.131855
+   ]
+  },
+  {
+   "OBJECTID": 7,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "e66e3ee8-5669-4875-ba51-227da48259a1",
+   "CreationDate": 1709235734183,
+   "EditDate": 1709235734183,
+   "at": [
+    51.078958,
+    -114.13168
+   ]
+  },
+  {
+   "OBJECTID": 8,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "4529acd0-032b-45cc-84b2-cdb41c1f1881",
+   "CreationDate": 1709235745680,
+   "EditDate": 1709235745680,
+   "at": [
+    51.079008,
+    -114.131915
+   ]
+  },
+  {
+   "OBJECTID": 9,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "54d0ff48-a0fd-41da-94b7-936c69fff29b",
+   "CreationDate": 1709235747230,
+   "EditDate": 1709235747230,
+   "at": [
+    51.079096,
+    -114.131309
+   ]
+  },
+  {
+   "OBJECTID": 10,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "6148aedd-6ecf-4bdb-9a8a-ef8e2547458c",
+   "CreationDate": 1709235747417,
+   "EditDate": 1709236620675,
+   "at": [
+    51.079904,
+    -114.131547
+   ]
+  },
+  {
+   "OBJECTID": 11,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "a2dbe7cb-9e24-429c-a254-437e15746c36",
+   "CreationDate": 1709235763752,
+   "EditDate": 1709235763752,
+   "at": [
+    51.079038,
+    -114.129585
+   ]
+  },
+  {
+   "OBJECTID": 12,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "fb007cd6-510b-4f24-a4a2-c204e6321a81",
+   "CreationDate": 1709235773716,
+   "EditDate": 1709235773716,
+   "at": [
+    51.078565,
+    -114.132065
+   ]
+  },
+  {
+   "OBJECTID": 13,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "3d7fc2ea-193a-4d51-a911-d951211ea260",
+   "CreationDate": 1709235808644,
+   "EditDate": 1709235808644,
+   "at": [
+    51.078895,
+    -114.129555
+   ]
+  },
+  {
+   "OBJECTID": 14,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "4885a601-6341-4ee0-8613-23626dff4a72",
+   "CreationDate": 1709235811185,
+   "EditDate": 1709235811185,
+   "at": [
+    51.078476,
+    -114.132174
+   ]
+  },
+  {
+   "OBJECTID": 15,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "d6601b67-361b-47b9-bd99-f9ce557f35c3",
+   "CreationDate": 1709235845929,
+   "EditDate": 1709235845929,
+   "at": [
+    51.079058,
+    -114.13167
+   ]
+  },
+  {
+   "OBJECTID": 16,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "d3914ab2-db60-4dcc-adc4-eecfe5d262c6",
+   "CreationDate": 1709235853148,
+   "EditDate": 1709236173678,
+   "at": [
+    51.078573,
+    -114.13149
+   ]
+  },
+  {
+   "OBJECTID": 17,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "8b0e05bb-d701-4997-8a0e-1a710c83162b",
+   "CreationDate": 1709235894666,
+   "EditDate": 1709235894666,
+   "at": [
+    51.07786,
+    -114.131632
+   ]
+  },
+  {
+   "OBJECTID": 18,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "ca83b404-d6d7-49e2-86cc-af8c434d246d",
+   "CreationDate": 1709235896728,
+   "EditDate": 1709235896728,
+   "at": [
+    51.079206,
+    -114.130563
+   ]
+  },
+  {
+   "OBJECTID": 19,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "f0fff30b-3517-4917-8e13-d5b2eee755f7",
+   "CreationDate": 1709235898407,
+   "EditDate": 1709235898407,
+   "at": [
+    51.078378,
+    -114.130205
+   ]
+  },
+  {
+   "OBJECTID": 20,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "22a74b2d-3565-41df-90cb-e255f6b1326f",
+   "CreationDate": 1709235898883,
+   "EditDate": 1709236107655,
+   "at": [
+    51.078507,
+    -114.132029
+   ]
+  },
+  {
+   "OBJECTID": 21,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "18f6a786-ece4-4c38-adec-15ec59656b4b",
+   "CreationDate": 1709235911639,
+   "EditDate": 1709235911639,
+   "at": [
+    51.07991,
+    -114.131587
+   ]
+  },
+  {
+   "OBJECTID": 22,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "1bce8b5b-d2fb-4f80-9f82-15d400fe5d39",
+   "CreationDate": 1709235915231,
+   "EditDate": 1709235915231,
+   "at": [
+    51.079081,
+    -114.129562
+   ]
+  },
+  {
+   "OBJECTID": 23,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "07624e9f-04e4-4f76-8d30-bcb3712cde90",
+   "CreationDate": 1709235937572,
+   "EditDate": 1709235937572,
+   "at": [
+    51.079099,
+    -114.129579
+   ]
+  },
+  {
+   "OBJECTID": 24,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "78447a16-d9e5-4ed5-96d3-35cb494fdbfc",
+   "CreationDate": 1709235961130,
+   "EditDate": 1709235961130,
+   "at": [
+    51.080045,
+    -114.132156
+   ]
+  },
+  {
+   "OBJECTID": 25,
+   "Automatic": "Yes",
+   "In_Working_Order": "No",
+   "GlobalID": "d8823675-1385-4aee-b1c5-66ced4dc8f91",
+   "CreationDate": 1709235964486,
+   "EditDate": 1709235964486,
+   "at": [
+    51.079937,
+    -114.131907
+   ]
+  },
+  {
+   "OBJECTID": 26,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "0970f5f4-f1bf-49a1-8ccf-bb3d972b8445",
+   "CreationDate": 1709235964718,
+   "EditDate": 1709235964718,
+   "at": [
+    51.079975,
+    -114.131718
+   ]
+  },
+  {
+   "OBJECTID": 27,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "6f89e818-fd8f-414e-8847-db39ce2918c9",
+   "CreationDate": 1709235982758,
+   "EditDate": 1709235982758,
+   "at": [
+    51.07918,
+    -114.129094
+   ]
+  },
+  {
+   "OBJECTID": 28,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "dcfb2d69-3287-4269-aaa5-c5e6a9fa5772",
+   "CreationDate": 1709235990035,
+   "EditDate": 1709235990035,
+   "at": [
+    51.080095,
+    -114.132033
+   ]
+  },
+  {
+   "OBJECTID": 29,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "9b28a31e-f802-49af-9b01-0fda1bb1c5d7",
+   "CreationDate": 1709235992642,
+   "EditDate": 1709235992642,
+   "at": [
+    51.079275,
+    -114.130048
+   ]
+  },
+  {
+   "OBJECTID": 30,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "7ec234c9-b569-4c19-bfa2-c0f637e13a06",
+   "CreationDate": 1709235993766,
+   "EditDate": 1709236907505,
+   "at": [
+    51.080847,
+    -114.129555
+   ]
+  },
+  {
+   "OBJECTID": 31,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "7d63578d-57eb-4405-b3ae-ed31abdf7ba2",
+   "CreationDate": 1709236018540,
+   "EditDate": 1709236018540,
+   "at": [
+    51.07828,
+    -114.132871
+   ]
+  },
+  {
+   "OBJECTID": 32,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "ff729423-d2ce-4bdb-9628-d14d8095bbcc",
+   "CreationDate": 1709236021630,
+   "EditDate": 1709236021630,
+   "at": [
+    51.080199,
+    -114.130487
+   ]
+  },
+  {
+   "OBJECTID": 33,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "0a96b6ba-b48e-43a9-b860-caac2a5b6bd7",
+   "CreationDate": 1709236028925,
+   "EditDate": 1709236028925,
+   "at": [
+    51.078708,
+    -114.131988
+   ]
+  },
+  {
+   "OBJECTID": 34,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "d45e4e1f-067a-4517-aad4-39cd04f35803",
+   "CreationDate": 1709236031221,
+   "EditDate": 1709266202620,
+   "at": [
+    51.078571,
+    -114.132056
+   ]
+  },
+  {
+   "OBJECTID": 35,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "d03f695d-81cb-4790-8a14-a503aefde0e8",
+   "CreationDate": 1709236036757,
+   "EditDate": 1709236704505,
+   "at": [
+    51.080834,
+    -114.129675
+   ]
+  },
+  {
+   "OBJECTID": 36,
+   "Automatic": null,
+   "In_Working_Order": "No",
+   "GlobalID": "7248f08b-816f-402c-a7df-615f3c61f7c0",
+   "CreationDate": 1709236042165,
+   "EditDate": 1709236042165,
+   "at": [
+    51.079782,
+    -114.132113
+   ]
+  },
+  {
+   "OBJECTID": 37,
+   "Automatic": null,
+   "In_Working_Order": "No",
+   "GlobalID": "ae68ccc8-d907-4866-a8c7-10b962ec1454",
+   "CreationDate": 1709236044732,
+   "EditDate": 1709236044732,
+   "at": [
+    51.079909,
+    -114.131854
+   ]
+  },
+  {
+   "OBJECTID": 38,
+   "Automatic": "No",
+   "In_Working_Order": null,
+   "GlobalID": "d593b5c1-ee92-4f8c-82fb-5656cfc7a65d",
+   "CreationDate": 1709236046319,
+   "EditDate": 1709236046319,
+   "at": [
+    51.078364,
+    -114.131894
+   ]
+  },
+  {
+   "OBJECTID": 39,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "41788fdb-df10-4d82-aed9-7abc03365c3d",
+   "CreationDate": 1709236048514,
+   "EditDate": 1709236048514,
+   "at": [
+    51.078809,
+    -114.131659
+   ]
+  },
+  {
+   "OBJECTID": 40,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "5dbb43c7-81c5-4ec2-b86d-c61560ec1894",
+   "CreationDate": 1709236076153,
+   "EditDate": 1709236076153,
+   "at": [
+    51.080172,
+    -114.130365
+   ]
+  },
+  {
+   "OBJECTID": 41,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "97c4b938-b776-4ced-90d6-315d3b10880f",
+   "CreationDate": 1709236078095,
+   "EditDate": 1709236078095,
+   "at": [
+    51.079321,
+    -114.130417
+   ]
+  },
+  {
+   "OBJECTID": 42,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "cac08da7-6ca1-4360-993a-267e703c797d",
+   "CreationDate": 1709236081631,
+   "EditDate": 1709249312829,
+   "at": [
+    51.079009,
+    -114.13171
+   ]
+  },
+  {
+   "OBJECTID": 43,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "2e48e713-5b42-4b64-b9ef-ed2cdf8164ea",
+   "CreationDate": 1709236082256,
+   "EditDate": 1709236082256,
+   "at": [
+    51.079016,
+    -114.131723
+   ]
+  },
+  {
+   "OBJECTID": 44,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "8237818c-4877-4984-aa1d-d2441b09566c",
+   "CreationDate": 1709236104749,
+   "EditDate": 1709236104749,
+   "at": [
+    51.07682,
+    -114.130851
+   ]
+  },
+  {
+   "OBJECTID": 45,
+   "Automatic": "Yes",
+   "In_Working_Order": "No",
+   "GlobalID": "843d927b-0535-4b5b-a653-3605886f43d1",
+   "CreationDate": 1709236106575,
+   "EditDate": 1709236106575,
+   "at": [
+    51.080119,
+    -114.132109
+   ]
+  },
+  {
+   "OBJECTID": 46,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "75be2473-e7b8-488c-8b86-f164ec254300",
+   "CreationDate": 1709236112363,
+   "EditDate": 1709236112363,
+   "at": [
+    51.080402,
+    -114.132267
+   ]
+  },
+  {
+   "OBJECTID": 47,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "df6f433a-d8d9-485e-b531-bc9225084c45",
+   "CreationDate": 1709236128421,
+   "EditDate": 1709236128421,
+   "at": [
+    51.077564,
+    -114.131304
+   ]
+  },
+  {
+   "OBJECTID": 48,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "f4134e54-894e-4067-b1f8-86fed5416f0c",
+   "CreationDate": 1709236132795,
+   "EditDate": 1709236132795,
+   "at": [
+    51.078809,
+    -114.131659
+   ]
+  },
+  {
+   "OBJECTID": 49,
+   "Automatic": null,
+   "In_Working_Order": "Yes",
+   "GlobalID": "db12e33f-cd81-4764-a986-1a4a177936ae",
+   "CreationDate": 1709236134400,
+   "EditDate": 1709236134400,
+   "at": [
+    51.079793,
+    -114.132058
+   ]
+  },
+  {
+   "OBJECTID": 50,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "c3c9a500-c30a-4120-9f7f-0cffeb1a63c5",
+   "CreationDate": 1709236138175,
+   "EditDate": 1709236138175,
+   "at": [
+    51.079969,
+    -114.129531
+   ]
+  },
+  {
+   "OBJECTID": 51,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "35751c20-d1f8-4d8c-913b-565333a8360f",
+   "CreationDate": 1709236139836,
+   "EditDate": 1709236139836,
+   "at": [
+    51.079117,
+    -114.130057
+   ]
+  },
+  {
+   "OBJECTID": 52,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "d667f2e3-f82e-435e-a979-efd3a7582c9d",
+   "CreationDate": 1709236140945,
+   "EditDate": 1709236140945,
+   "at": [
+    51.079067,
+    -114.134374
+   ]
+  },
+  {
+   "OBJECTID": 53,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "c32e793f-e2d9-4915-971a-b3ab65aacd64",
+   "CreationDate": 1709236145702,
+   "EditDate": 1709236145702,
+   "at": [
+    51.080875,
+    -114.131329
+   ]
+  },
+  {
+   "OBJECTID": 54,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "4a06011f-9b4e-4e18-83ba-14b26ebb48dc",
+   "CreationDate": 1709236153808,
+   "EditDate": 1709236153808,
+   "at": [
+    51.080606,
+    -114.131176
+   ]
+  },
+  {
+   "OBJECTID": 55,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "8a23a7d1-5712-45ea-b89b-e473ee86702e",
+   "CreationDate": 1709236154753,
+   "EditDate": 1709266301183,
+   "at": [
+    51.07786,
+    -114.131632
+   ]
+  },
+  {
+   "OBJECTID": 56,
+   "Automatic": "Yes",
+   "In_Working_Order": null,
+   "GlobalID": "e620aba9-c76e-455d-a18c-fb1341066997",
+   "CreationDate": 1709236156445,
+   "EditDate": 1709236156445,
+   "at": [
+    51.077884,
+    -114.131484
+   ]
+  },
+  {
+   "OBJECTID": 57,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "f086403f-56c6-412d-802c-796993d967c5",
+   "CreationDate": 1709236168428,
+   "EditDate": 1709236168428,
+   "at": [
+    51.07903,
+    -114.129591
+   ]
+  },
+  {
+   "OBJECTID": 58,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "8dbf5b73-1fc3-4159-914e-d5b66e9a3140",
+   "CreationDate": 1709236169751,
+   "EditDate": 1709236169751,
+   "at": [
+    51.079305,
+    -114.130041
+   ]
+  },
+  {
+   "OBJECTID": 59,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "5b11ca62-75a2-47ab-be7b-519fabb6484b",
+   "CreationDate": 1709236174869,
+   "EditDate": 1709236174869,
+   "at": [
+    51.076582,
+    -114.130623
+   ]
+  },
+  {
+   "OBJECTID": 60,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "411f4b43-eb39-4d93-a81c-a1cf265f13e6",
+   "CreationDate": 1709236175993,
+   "EditDate": 1709236175993,
+   "at": [
+    51.079138,
+    -114.129075
+   ]
+  },
+  {
+   "OBJECTID": 61,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "dfc467cb-143b-4cb8-9103-147883e9dce8",
+   "CreationDate": 1709236185658,
+   "EditDate": 1709236185658,
+   "at": [
+    51.079104,
+    -114.127725
+   ]
+  },
+  {
+   "OBJECTID": 62,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "ab8a2c60-89f7-4d8a-90ab-37402ff9c849",
+   "CreationDate": 1709236248779,
+   "EditDate": 1709236248779,
+   "at": [
+    51.079164,
+    -114.127398
+   ]
+  },
+  {
+   "OBJECTID": 63,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "a7e19ddb-1c6b-48a0-9179-0150aeb66cad",
+   "CreationDate": 1709236256555,
+   "EditDate": 1709236256555,
+   "at": [
+    51.081002,
+    -114.130258
+   ]
+  },
+  {
+   "OBJECTID": 64,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "b003d6aa-563c-4014-864d-ec31457b1253",
+   "CreationDate": 1709236269214,
+   "EditDate": 1709236269214,
+   "at": [
+    51.080184,
+    -114.1298
+   ]
+  },
+  {
+   "OBJECTID": 65,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "12c21adf-c709-44df-982c-ae715991c0e0",
+   "CreationDate": 1709236275822,
+   "EditDate": 1709236275822,
+   "at": [
+    51.080573,
+    -114.129894
+   ]
+  },
+  {
+   "OBJECTID": 66,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "7b1f69f0-c984-4d75-9dfb-5ad96fffcf2a",
+   "CreationDate": 1709236280067,
+   "EditDate": 1709250046503,
+   "at": [
+    51.07853,
+    -114.132025
+   ]
+  },
+  {
+   "OBJECTID": 67,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "df7e3734-0885-4fb7-8162-78bd6f862547",
+   "CreationDate": 1709236310233,
+   "EditDate": 1709250554450,
+   "at": [
+    51.07853,
+    -114.132025
+   ]
+  },
+  {
+   "OBJECTID": 68,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "18cec700-b3e5-4fdd-a363-5ef7b90587a3",
+   "CreationDate": 1709236310669,
+   "EditDate": 1709236310669,
+   "at": [
+    51.077865,
+    -114.131637
+   ]
+  },
+  {
+   "OBJECTID": 69,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "cef77e49-b1d0-4ca4-9fd6-8e9fb14a47f2",
+   "CreationDate": 1709236318712,
+   "EditDate": 1709236318712,
+   "at": [
+    51.081099,
+    -114.130375
+   ]
+  },
+  {
+   "OBJECTID": 70,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "50ed4c9d-ce03-4137-bba1-4d1d453170ee",
+   "CreationDate": 1709236324418,
+   "EditDate": 1709236324418,
+   "at": [
+    51.081229,
+    -114.130001
+   ]
+  },
+  {
+   "OBJECTID": 71,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "31c08aa5-d8de-4616-accb-7ae12f38c1f1",
+   "CreationDate": 1709236330529,
+   "EditDate": 1709236330529,
+   "at": [
+    51.079425,
+    -114.132087
+   ]
+  },
+  {
+   "OBJECTID": 72,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "2be5eef9-525f-4188-a5e6-19171a789cbd",
+   "CreationDate": 1709236333898,
+   "EditDate": 1709236333898,
+   "at": [
+    51.078181,
+    -114.131164
+   ]
+  },
+  {
+   "OBJECTID": 73,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "f22a3ecf-0e9c-4617-8eef-1caa4870000d",
+   "CreationDate": 1709236334446,
+   "EditDate": 1709236334446,
+   "at": [
+    51.077951,
+    -114.128287
+   ]
+  },
+  {
+   "OBJECTID": 74,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "05bf98ff-ddb6-4426-96b7-4b60390effa0",
+   "CreationDate": 1709236342393,
+   "EditDate": 1709237460440,
+   "at": [
+    51.079426,
+    -114.131882
+   ]
+  },
+  {
+   "OBJECTID": 75,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "79b11264-6336-46ea-8d5b-7a00c68dd0ac",
+   "CreationDate": 1709236364848,
+   "EditDate": 1709236364848,
+   "at": [
+    51.080072,
+    -114.133533
+   ]
+  },
+  {
+   "OBJECTID": 76,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "1b4d2897-d624-4197-8a44-74408baf8fe9",
+   "CreationDate": 1709236373656,
+   "EditDate": 1709236373656,
+   "at": [
+    51.078418,
+    -114.130461
+   ]
+  },
+  {
+   "OBJECTID": 77,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "9994a65f-9680-405d-b9da-3050f1472153",
+   "CreationDate": 1709236378876,
+   "EditDate": 1709236378876,
+   "at": [
+    51.079431,
+    -114.132171
+   ]
+  },
+  {
+   "OBJECTID": 78,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "e2787f8c-04eb-44a6-aafb-b262947c845e",
+   "CreationDate": 1709236381410,
+   "EditDate": 1709236381410,
+   "at": [
+    51.073189,
+    -114.131659
+   ]
+  },
+  {
+   "OBJECTID": 79,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "9aef0af7-2061-4a51-a91d-27d07751eb1c",
+   "CreationDate": 1709236381624,
+   "EditDate": 1709236381624,
+   "at": [
+    51.079373,
+    -114.132185
+   ]
+  },
+  {
+   "OBJECTID": 80,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "3d683593-22f8-44a4-ae1c-a616150e1890",
+   "CreationDate": 1709236392353,
+   "EditDate": 1709236392353,
+   "at": [
+    51.075983,
+    -114.129926
+   ]
+  },
+  {
+   "OBJECTID": 81,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "f371e73a-e57e-4750-bddd-8d85c9cb7e31",
+   "CreationDate": 1709236393393,
+   "EditDate": 1709236393393,
+   "at": [
+    51.078715,
+    -114.128373
+   ]
+  },
+  {
+   "OBJECTID": 82,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "76a39555-314c-4ab1-aa4e-0c9849a12321",
+   "CreationDate": 1709236410784,
+   "EditDate": 1709315701659,
+   "at": [
+    51.078891,
+    -114.129628
+   ]
+  },
+  {
+   "OBJECTID": 83,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "06504c8b-8851-45cd-89b7-d5d5902b473a",
+   "CreationDate": 1709236415737,
+   "EditDate": 1709236415737,
+   "at": [
+    51.07854,
+    -114.13204
+   ]
+  },
+  {
+   "OBJECTID": 84,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "61c83613-bf23-4c1e-8cee-26f694d91616",
+   "CreationDate": 1709236443644,
+   "EditDate": 1709236443644,
+   "at": [
+    51.080969,
+    -114.128677
+   ]
+  },
+  {
+   "OBJECTID": 85,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "ebb30149-8026-4c57-8e03-4a63abd2b36b",
+   "CreationDate": 1709236447911,
+   "EditDate": 1709236447911,
+   "at": [
+    51.079098,
+    -114.12732
+   ]
+  },
+  {
+   "OBJECTID": 86,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "f4ef93bf-6d41-4fd6-97a0-a9bb8b281750",
+   "CreationDate": 1709236449830,
+   "EditDate": 1709236449830,
+   "at": [
+    51.078826,
+    -114.131279
+   ]
+  },
+  {
+   "OBJECTID": 87,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "b444744b-a1c8-496f-ae6b-1c1bd3043b5f",
+   "CreationDate": 1709236467381,
+   "EditDate": 1709236467381,
+   "at": [
+    51.080608,
+    -114.131143
+   ]
+  },
+  {
+   "OBJECTID": 88,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "73fc1e01-4131-4014-88c0-82b793124bb7",
+   "CreationDate": 1709236467563,
+   "EditDate": 1709236467563,
+   "at": [
+    51.077625,
+    -114.128993
+   ]
+  },
+  {
+   "OBJECTID": 89,
+   "Automatic": "No",
+   "In_Working_Order": null,
+   "GlobalID": "d51e239f-a810-4aca-8f15-efcd06a31a94",
+   "CreationDate": 1709236469441,
+   "EditDate": 1709236469441,
+   "at": [
+    51.080198,
+    -114.133307
+   ]
+  },
+  {
+   "OBJECTID": 90,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "38c8af1e-0d1c-48a2-9ddf-c87fe87fc6dd",
+   "CreationDate": 1709236473698,
+   "EditDate": 1709236473698,
+   "at": [
+    51.080626,
+    -114.131056
+   ]
+  },
+  {
+   "OBJECTID": 91,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "5c8110ba-2c66-450b-a8f0-5c4da59f84de",
+   "CreationDate": 1709236480469,
+   "EditDate": 1709236480469,
+   "at": [
+    51.079177,
+    -114.12728
+   ]
+  },
+  {
+   "OBJECTID": 92,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "7a7055df-6ba5-41ab-ae81-7729eedc92d1",
+   "CreationDate": 1709236480771,
+   "EditDate": 1709236480771,
+   "at": [
+    51.080671,
+    -114.131092
+   ]
+  },
+  {
+   "OBJECTID": 93,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "00980955-caa5-40b1-80e4-bb1ec5a4be12",
+   "CreationDate": 1709236520354,
+   "EditDate": 1709236520354,
+   "at": [
+    51.078629,
+    -114.133916
+   ]
+  },
+  {
+   "OBJECTID": 94,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "d97a0b6c-055a-4798-b3d0-20615a6c59a2",
+   "CreationDate": 1709236520896,
+   "EditDate": 1709236520896,
+   "at": [
+    51.077491,
+    -114.135017
+   ]
+  },
+  {
+   "OBJECTID": 95,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "9fbafe68-8c05-4990-afb8-2cdd887756fe",
+   "CreationDate": 1709236551962,
+   "EditDate": 1709236551962,
+   "at": [
+    51.07877,
+    -114.131293
+   ]
+  },
+  {
+   "OBJECTID": 96,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "cd25d374-8a6b-45a7-a275-58d302464d67",
+   "CreationDate": 1709236554820,
+   "EditDate": 1709236554820,
+   "at": [
+    51.078931,
+    -114.131319
+   ]
+  },
+  {
+   "OBJECTID": 97,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "d60f5b21-8372-4ad3-86fd-6ced391b111f",
+   "CreationDate": 1709236556589,
+   "EditDate": 1709236556589,
+   "at": [
+    51.078796,
+    -114.131297
+   ]
+  },
+  {
+   "OBJECTID": 98,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "f68de20e-e39f-4aab-ac7f-5e8a922c9e99",
+   "CreationDate": 1709236596203,
+   "EditDate": 1709236596203,
+   "at": [
+    51.078071,
+    -114.128278
+   ]
+  },
+  {
+   "OBJECTID": 99,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "dce0d14f-c839-4952-a95b-4a880a8d8a58",
+   "CreationDate": 1709236606189,
+   "EditDate": 1709236606189,
+   "at": [
+    51.079971,
+    -114.131368
+   ]
+  },
+  {
+   "OBJECTID": 100,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "f0f8f663-972d-4ea2-8ca8-44731e11f950",
+   "CreationDate": 1709236617357,
+   "EditDate": 1709236617357,
+   "at": [
+    51.077965,
+    -114.128859
+   ]
+  },
+  {
+   "OBJECTID": 101,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "42986227-6b02-4c5a-8550-ec51d0265454",
+   "CreationDate": 1709236636947,
+   "EditDate": 1709236636947,
+   "at": [
+    51.076935,
+    -114.127829
+   ]
+  },
+  {
+   "OBJECTID": 102,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "f0299606-4048-4da5-841a-865d5936e8c1",
+   "CreationDate": 1709236677979,
+   "EditDate": 1709236677979,
+   "at": [
+    51.078896,
+    -114.130777
+   ]
+  },
+  {
+   "OBJECTID": 103,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "188abcb2-ebff-4adb-a61f-33c0205b1902",
+   "CreationDate": 1709236687344,
+   "EditDate": 1709236687344,
+   "at": [
+    51.079007,
+    -114.130864
+   ]
+  },
+  {
+   "OBJECTID": 104,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "8e1a199d-a324-43ad-8b1d-5b2af690beae",
+   "CreationDate": 1709236693291,
+   "EditDate": 1709236693291,
+   "at": [
+    51.078959,
+    -114.130866
+   ]
+  },
+  {
+   "OBJECTID": 105,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "ca5387bb-4b6a-4523-99be-6ad5a701eca9",
+   "CreationDate": 1709236698844,
+   "EditDate": 1709236760698,
+   "at": [
+    51.078862,
+    -114.12693
+   ]
+  },
+  {
+   "OBJECTID": 106,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "6c4fc134-bb7e-4172-92ed-0544e3425c83",
+   "CreationDate": 1709236724225,
+   "EditDate": 1709236813095,
+   "at": [
+    51.079856,
+    -114.127012
+   ]
+  },
+  {
+   "OBJECTID": 107,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "abef2671-ca6d-4c1f-b515-dc50a768e86a",
+   "CreationDate": 1709236740652,
+   "EditDate": 1709236740652,
+   "at": [
+    51.080229,
+    -114.125404
+   ]
+  },
+  {
+   "OBJECTID": 108,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "9f65e81b-7fbc-4096-820c-aca71a742871",
+   "CreationDate": 1709236748275,
+   "EditDate": 1709236748275,
+   "at": [
+    51.077906,
+    -114.128653
+   ]
+  },
+  {
+   "OBJECTID": 109,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "4d06a7e7-ab2c-48af-807e-cc54039879af",
+   "CreationDate": 1709236782942,
+   "EditDate": 1709236782942,
+   "at": [
+    51.07749,
+    -114.130191
+   ]
+  },
+  {
+   "OBJECTID": 110,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "3ec3b7ca-0e98-477b-8ad8-d3bb6799e602",
+   "CreationDate": 1709236796406,
+   "EditDate": 1709236796406,
+   "at": [
+    51.079786,
+    -114.1326
+   ]
+  },
+  {
+   "OBJECTID": 111,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "9a07d485-f230-4f68-99c3-2d2e7c0ddff6",
+   "CreationDate": 1709236805787,
+   "EditDate": 1709236805787,
+   "at": [
+    51.079618,
+    -114.132187
+   ]
+  },
+  {
+   "OBJECTID": 112,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "f8f42739-2002-4713-884e-f359912f69de",
+   "CreationDate": 1709236809151,
+   "EditDate": 1709236809151,
+   "at": [
+    51.079607,
+    -114.132267
+   ]
+  },
+  {
+   "OBJECTID": 113,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "98a51c25-56dc-4e41-9021-c2397be6d388",
+   "CreationDate": 1709236834609,
+   "EditDate": 1709236834609,
+   "at": [
+    51.07958,
+    -114.125688
+   ]
+  },
+  {
+   "OBJECTID": 114,
+   "Automatic": "Yes",
+   "In_Working_Order": "No",
+   "GlobalID": "3b8c2a78-7929-4d37-b65c-7fb301d1f822",
+   "CreationDate": 1709236850210,
+   "EditDate": 1709237197966,
+   "at": [
+    51.080665,
+    -114.132572
+   ]
+  },
+  {
+   "OBJECTID": 115,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "03432448-56ee-4d36-9536-7bb019229a81",
+   "CreationDate": 1709236871762,
+   "EditDate": 1709236871762,
+   "at": [
+    51.077484,
+    -114.130191
+   ]
+  },
+  {
+   "OBJECTID": 116,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "928a91eb-d663-46cd-a731-e9d2788ed4f8",
+   "CreationDate": 1709236889059,
+   "EditDate": 1709248625091,
+   "at": [
+    51.07747,
+    -114.134942
+   ]
+  },
+  {
+   "OBJECTID": 117,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "2882bd65-d6fa-46d4-bfe1-5483e810e2ea",
+   "CreationDate": 1709236998117,
+   "EditDate": 1709236998117,
+   "at": [
+    51.079385,
+    -114.126868
+   ]
+  },
+  {
+   "OBJECTID": 118,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "db59a243-f040-4df3-a802-796a02147a20",
+   "CreationDate": 1709237088600,
+   "EditDate": 1709237088600,
+   "at": [
+    51.077871,
+    -114.128605
+   ]
+  },
+  {
+   "OBJECTID": 119,
+   "Automatic": "Yes",
+   "In_Working_Order": "No",
+   "GlobalID": "021b492d-27fc-4f46-a8cb-21a14a8edc1a",
+   "CreationDate": 1709237092692,
+   "EditDate": 1709237092692,
+   "at": [
+    51.079028,
+    -114.12642
+   ]
+  },
+  {
+   "OBJECTID": 120,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "aa3f596b-912a-46dd-a59f-9b09f8a5d0c3",
+   "CreationDate": 1709237141365,
+   "EditDate": 1709237141365,
+   "at": [
+    51.078917,
+    -114.134984
+   ]
+  },
+  {
+   "OBJECTID": 121,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "02ab8c0d-125e-4792-801e-0673fc0eca55",
+   "CreationDate": 1709237143847,
+   "EditDate": 1709237143847,
+   "at": [
+    51.078779,
+    -114.127022
+   ]
+  },
+  {
+   "OBJECTID": 122,
+   "Automatic": "No",
+   "In_Working_Order": null,
+   "GlobalID": "87d04ce9-2732-4418-9118-05e005fd0e59",
+   "CreationDate": 1709237173801,
+   "EditDate": 1709315936293,
+   "at": [
+    51.078257,
+    -114.132865
+   ]
+  },
+  {
+   "OBJECTID": 123,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "a35a0fff-7e5a-4042-9edd-be55bbcbcfe6",
+   "CreationDate": 1709237175524,
+   "EditDate": 1709237175524,
+   "at": [
+    51.078901,
+    -114.134865
+   ]
+  },
+  {
+   "OBJECTID": 124,
+   "Automatic": "Yes",
+   "In_Working_Order": "No",
+   "GlobalID": "66e39765-f6a0-491a-ab16-8fde526c6a96",
+   "CreationDate": 1709237254622,
+   "EditDate": 1709237254622,
+   "at": [
+    51.077604,
+    -114.127065
+   ]
+  },
+  {
+   "OBJECTID": 125,
+   "Automatic": "Yes",
+   "In_Working_Order": "No",
+   "GlobalID": "22d2012a-54cf-49bf-8b45-f25b1ee0e30b",
+   "CreationDate": 1709237280410,
+   "EditDate": 1709237280410,
+   "at": [
+    51.077594,
+    -114.127063
+   ]
+  },
+  {
+   "OBJECTID": 126,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "42a8d3b1-3800-4c6c-86c9-3e67207aac74",
+   "CreationDate": 1709237300828,
+   "EditDate": 1709237300828,
+   "at": [
+    51.078223,
+    -114.127706
+   ]
+  },
+  {
+   "OBJECTID": 127,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "77145aa3-5346-46f4-bf1c-c6a0eee30459",
+   "CreationDate": 1709237307050,
+   "EditDate": 1709237307050,
+   "at": [
+    51.079048,
+    -114.131534
+   ]
+  },
+  {
+   "OBJECTID": 128,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "90fc602d-6800-480f-9b02-0a9292bd1a9f",
+   "CreationDate": 1709237309474,
+   "EditDate": 1709237309474,
+   "at": [
+    51.078974,
+    -114.131554
+   ]
+  },
+  {
+   "OBJECTID": 129,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "0b589607-69f1-4a17-b49b-87bd9c1c87ae",
+   "CreationDate": 1709237313792,
+   "EditDate": 1709237313792,
+   "at": [
+    51.078688,
+    -114.1314
+   ]
+  },
+  {
+   "OBJECTID": 130,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "e960f533-7574-4c77-b98a-2d30193e9c31",
+   "CreationDate": 1709237315157,
+   "EditDate": 1709237334271,
+   "at": [
+    51.079115,
+    -114.130223
+   ]
+  },
+  {
+   "OBJECTID": 131,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "024e3eb0-8d61-4cae-a077-376e738e3e15",
+   "CreationDate": 1709237320181,
+   "EditDate": 1709237320181,
+   "at": [
+    51.078238,
+    -114.129744
+   ]
+  },
+  {
+   "OBJECTID": 132,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "9b9c3cac-9fda-4b2a-89ef-22a898f05309",
+   "CreationDate": 1709237321368,
+   "EditDate": 1709237321368,
+   "at": [
+    51.078596,
+    -114.131338
+   ]
+  },
+  {
+   "OBJECTID": 133,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "d7bdad76-cfba-4c93-b466-c7c63677fe6b",
+   "CreationDate": 1709237345217,
+   "EditDate": 1709237345217,
+   "at": [
+    51.078187,
+    -114.128308
+   ]
+  },
+  {
+   "OBJECTID": 134,
+   "Automatic": "Yes",
+   "In_Working_Order": "No",
+   "GlobalID": "15495261-8b64-4bfb-8f28-6cbe082ddb5b",
+   "CreationDate": 1709237353442,
+   "EditDate": 1709237353442,
+   "at": [
+    51.077538,
+    -114.134924
+   ]
+  },
+  {
+   "OBJECTID": 135,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "d1b48906-39b0-4c19-8b32-7b3f6b887a0d",
+   "CreationDate": 1709237357977,
+   "EditDate": 1709237357977,
+   "at": [
+    51.077628,
+    -114.134947
+   ]
+  },
+  {
+   "OBJECTID": 136,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "1e67e2b4-65bb-4773-80ec-64a00f9f2255",
+   "CreationDate": 1709237378400,
+   "EditDate": 1709237378400,
+   "at": [
+    51.077834,
+    -114.128883
+   ]
+  },
+  {
+   "OBJECTID": 137,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "9f4a0aed-6de0-46f2-b766-d7873fa4a6e1",
+   "CreationDate": 1709237391161,
+   "EditDate": 1709237391161,
+   "at": [
+    51.077775,
+    -114.127335
+   ]
+  },
+  {
+   "OBJECTID": 138,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "86dfc1fd-edec-446d-a9d8-3d1a9130522e",
+   "CreationDate": 1709237397095,
+   "EditDate": 1709237397095,
+   "at": [
+    51.077984,
+    -114.128312
+   ]
+  },
+  {
+   "OBJECTID": 139,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "642c8c91-069b-4d01-93d0-fcd534e1c273",
+   "CreationDate": 1709237419622,
+   "EditDate": 1709237419622,
+   "at": [
+    51.077803,
+    -114.127226
+   ]
+  },
+  {
+   "OBJECTID": 140,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "b6667a00-3d15-47b6-bd67-0f33d20349d5",
+   "CreationDate": 1709237444582,
+   "EditDate": 1709237444582,
+   "at": [
+    51.077781,
+    -114.128856
+   ]
+  },
+  {
+   "OBJECTID": 141,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "cc209f1f-e7fa-448a-a435-497125f04fb3",
+   "CreationDate": 1709237501139,
+   "EditDate": 1709250482105,
+   "at": [
+    51.077846,
+    -114.131602
+   ]
+  },
+  {
+   "OBJECTID": 142,
+   "Automatic": null,
+   "In_Working_Order": "Yes",
+   "GlobalID": "27ab7b7a-cfd0-45d9-a144-fea3b40aadb0",
+   "CreationDate": 1709237538270,
+   "EditDate": 1709237538270,
+   "at": [
+    51.077722,
+    -114.12856
+   ]
+  },
+  {
+   "OBJECTID": 143,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "43a283ae-0e1a-41bf-838d-8253172d5aa8",
+   "CreationDate": 1709237590390,
+   "EditDate": 1709237590390,
+   "at": [
+    51.078708,
+    -114.131988
+   ]
+  },
+  {
+   "OBJECTID": 144,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "230b02de-a530-4566-8502-32493605a1de",
+   "CreationDate": 1709237597458,
+   "EditDate": 1709237597458,
+   "at": [
+    51.077028,
+    -114.127608
+   ]
+  },
+  {
+   "OBJECTID": 145,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "80271c42-a175-4ef8-ac51-aef4f0f2db4e",
+   "CreationDate": 1709237598753,
+   "EditDate": 1709237598753,
+   "at": [
+    51.077972,
+    -114.128128
+   ]
+  },
+  {
+   "OBJECTID": 146,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "f6982a9c-ec51-4179-99b2-0a528c9fa52b",
+   "CreationDate": 1709237608138,
+   "EditDate": 1709237608138,
+   "at": [
+    51.078847,
+    -114.129657
+   ]
+  },
+  {
+   "OBJECTID": 147,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "b9eb3492-38a9-44bc-b559-63c6ca1af812",
+   "CreationDate": 1709237613285,
+   "EditDate": 1709237613285,
+   "at": [
+    51.080859,
+    -114.131272
+   ]
+  },
+  {
+   "OBJECTID": 148,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "4ca6b3f8-058f-4c8d-b115-8a91d3f65b91",
+   "CreationDate": 1709237785483,
+   "EditDate": 1709237785483,
+   "at": [
+    51.078499,
+    -114.13152
+   ]
+  },
+  {
+   "OBJECTID": 149,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "8e237a3d-949b-4b25-85e5-1ec2050f121f",
+   "CreationDate": 1709237996019,
+   "EditDate": 1709237996019,
+   "at": [
+    51.078549,
+    -114.132138
+   ]
+  },
+  {
+   "OBJECTID": 150,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "d8750e1a-de36-4ddb-bc95-0abde81bd27f",
+   "CreationDate": 1709238001651,
+   "EditDate": 1709238001651,
+   "at": [
+    51.075236,
+    -114.129257
+   ]
+  },
+  {
+   "OBJECTID": 151,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "297f340c-ae97-45e8-afa4-a5c115e43bed",
+   "CreationDate": 1709238004484,
+   "EditDate": 1709238004484,
+   "at": [
+    51.079186,
+    -114.129104
+   ]
+  },
+  {
+   "OBJECTID": 152,
+   "Automatic": "Yes",
+   "In_Working_Order": "No",
+   "GlobalID": "1a3e0ad2-675c-4782-a841-d1a2a1d4a2d4",
+   "CreationDate": 1709238007432,
+   "EditDate": 1709238007432,
+   "at": [
+    51.079036,
+    -114.126558
+   ]
+  },
+  {
+   "OBJECTID": 153,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "83820f22-c8ad-4381-a7ed-940646a2a498",
+   "CreationDate": 1709238054616,
+   "EditDate": 1709238054616,
+   "at": [
+    51.079745,
+    -114.12269
+   ]
+  },
+  {
+   "OBJECTID": 154,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "bd1e00e3-273a-4265-a610-19e6cdc8884c",
+   "CreationDate": 1709238386824,
+   "EditDate": 1709238386824,
+   "at": [
+    51.077849,
+    -114.13161
+   ]
+  },
+  {
+   "OBJECTID": 155,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "209a38e2-e3fa-4a5f-98d0-48a6e9afee1a",
+   "CreationDate": 1709238424232,
+   "EditDate": 1709238424232,
+   "at": [
+    51.077825,
+    -114.131574
+   ]
+  },
+  {
+   "OBJECTID": 156,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "f71366f5-c3f5-4821-b78c-0fe1037c98b4",
+   "CreationDate": 1709238900562,
+   "EditDate": 1709238900562,
+   "at": [
+    51.078582,
+    -114.13162
+   ]
+  },
+  {
+   "OBJECTID": 157,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "f9bcf9bb-e9a4-41a3-a6e9-d709437a9829",
+   "CreationDate": 1709239001318,
+   "EditDate": 1709239001318,
+   "at": [
+    51.078494,
+    -114.131208
+   ]
+  },
+  {
+   "OBJECTID": 158,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "435b0999-2b00-4465-a6ba-8a021427abfa",
+   "CreationDate": 1709239766087,
+   "EditDate": 1709239766087,
+   "at": [
+    51.079131,
+    -114.131263
+   ]
+  },
+  {
+   "OBJECTID": 159,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "3079e23d-34e4-413a-8242-67ed4fadc9d8",
+   "CreationDate": 1709242047263,
+   "EditDate": 1709242047263,
+   "at": [
+    51.079091,
+    -114.12763
+   ]
+  },
+  {
+   "OBJECTID": 160,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "d8d03c7e-7b6d-4524-9d45-1fca357fe4e2",
+   "CreationDate": 1709267596452,
+   "EditDate": 1709267596452,
+   "at": [
+    51.080273,
+    -114.125263
+   ]
+  },
+  {
+   "OBJECTID": 161,
+   "Automatic": "No",
+   "In_Working_Order": null,
+   "GlobalID": "22462fb6-3ccc-4be4-b294-ae758c8794a5",
+   "CreationDate": 1709267662099,
+   "EditDate": 1709267662099,
+   "at": [
+    51.07964,
+    -114.126886
+   ]
+  },
+  {
+   "OBJECTID": 162,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "a36de42f-3138-4388-99e5-f7eceea8f4e9",
+   "CreationDate": 1709268518120,
+   "EditDate": 1709268518120,
+   "at": [
+    51.075311,
+    -114.134887
+   ]
+  },
+  {
+   "OBJECTID": 163,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "aa12f179-c13a-4501-8128-3203652a72b2",
+   "CreationDate": 1709268576086,
+   "EditDate": 1709268576086,
+   "at": [
+    51.075221,
+    -114.13525
+   ]
+  },
+  {
+   "OBJECTID": 164,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "6764b34d-bdfc-40b4-b520-7bc356f3901d",
+   "CreationDate": 1709268646348,
+   "EditDate": 1709268646348,
+   "at": [
+    51.075171,
+    -114.134398
+   ]
+  },
+  {
+   "OBJECTID": 165,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "9ba1409e-66e8-4341-9612-edde146c5060",
+   "CreationDate": 1709325837957,
+   "EditDate": 1709325837957,
+   "at": [
+    51.077971,
+    -114.129709
+   ]
+  },
+  {
+   "OBJECTID": 166,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "e2178bb4-289a-4b2b-9282-7e18f28911e9",
+   "CreationDate": 1709326337749,
+   "EditDate": 1709326337749,
+   "at": [
+    51.080446,
+    -114.134053
+   ]
+  },
+  {
+   "OBJECTID": 167,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "4e12df23-5ecb-4d52-9b5c-171542693391",
+   "CreationDate": 1709428386054,
+   "EditDate": 1709429622341,
+   "at": [
+    51.074903,
+    -114.133898
+   ]
+  },
+  {
+   "OBJECTID": 168,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "f2cdd571-8dde-4196-8afa-8d7e2da360ce",
+   "CreationDate": 1709428676386,
+   "EditDate": 1709429796529,
+   "at": [
+    51.075099,
+    -114.132704
+   ]
+  },
+  {
+   "OBJECTID": 169,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "552ee523-12de-4584-8dfd-19bb13df6309",
+   "CreationDate": 1709428741271,
+   "EditDate": 1709429844155,
+   "at": [
+    51.075713,
+    -114.132982
+   ]
+  },
+  {
+   "OBJECTID": 170,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "01c591e5-2649-41f2-b294-057e496145c0",
+   "CreationDate": 1709428808976,
+   "EditDate": 1709429889222,
+   "at": [
+    51.076122,
+    -114.132692
+   ]
+  },
+  {
+   "OBJECTID": 171,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "c33a206b-27e7-464b-88bb-89065c173256",
+   "CreationDate": 1709516100133,
+   "EditDate": 1709516100133,
+   "at": [
+    51.076238,
+    -114.132906
+   ]
+  },
+  {
+   "OBJECTID": 172,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "37f28cfa-f1d8-4050-a1dd-71bf68e076dd",
+   "CreationDate": 1709578533572,
+   "EditDate": 1709578533572,
+   "at": [
+    51.076273,
+    -114.133101
+   ]
+  },
+  {
+   "OBJECTID": 173,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "a53ee5dd-3acb-4b9a-bcd2-32c050d2f542",
+   "CreationDate": 1709678795304,
+   "EditDate": 1709678795304,
+   "at": [
+    51.080078,
+    -114.132759
+   ]
+  },
+  {
+   "OBJECTID": 174,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "dee6586b-5e3e-4780-81d3-cc8a2e388107",
+   "CreationDate": 1709679549035,
+   "EditDate": 1709679549035,
+   "at": [
+    51.079305,
+    -114.130041
+   ]
+  },
+  {
+   "OBJECTID": 175,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "819d2953-9483-4bae-9549-d79101d85db2",
+   "CreationDate": 1709679607293,
+   "EditDate": 1709679607293,
+   "at": [
+    51.079117,
+    -114.130057
+   ]
+  },
+  {
+   "OBJECTID": 176,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "5673536b-9bec-4349-b135-0414d0a85936",
+   "CreationDate": 1709684038764,
+   "EditDate": 1709684158586,
+   "at": [
+    51.077614,
+    -114.124355
+   ]
+  },
+  {
+   "OBJECTID": 177,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "00208338-82b9-467d-a97d-06df82bc153a",
+   "CreationDate": 1709684191949,
+   "EditDate": 1709684191949,
+   "at": [
+    51.078629,
+    -114.126757
+   ]
+  },
+  {
+   "OBJECTID": 178,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "82417c20-77a8-4e88-848c-6c8e99c13ce6",
+   "CreationDate": 1709684361533,
+   "EditDate": 1709684361533,
+   "at": [
+    51.080278,
+    -114.129859
+   ]
+  },
+  {
+   "OBJECTID": 179,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "66f67224-5426-4a67-83ed-b131d83e2c4a",
+   "CreationDate": 1709745474232,
+   "EditDate": 1709745474232,
+   "at": [
+    51.078514,
+    -114.132082
+   ]
+  },
+  {
+   "OBJECTID": 180,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "77924661-80bc-4b6b-9d9f-b5079182196d",
+   "CreationDate": 1709745726673,
+   "EditDate": 1709745726673,
+   "at": [
+    51.078315,
+    -114.132835
+   ]
+  },
+  {
+   "OBJECTID": 181,
+   "Automatic": "No",
+   "In_Working_Order": null,
+   "GlobalID": "57208f2a-1f00-4359-a048-46f9078ab352",
+   "CreationDate": 1709760855070,
+   "EditDate": 1709760855070,
+   "at": [
+    51.079998,
+    -114.132774
+   ]
+  },
+  {
+   "OBJECTID": 182,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "c21c5d18-862b-47fb-8ce0-77dea585d501",
+   "CreationDate": 1709767392766,
+   "EditDate": 1709767392766,
+   "at": [
+    51.077537,
+    -114.129236
+   ]
+  },
+  {
+   "OBJECTID": 183,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "8908313b-ab69-46df-830b-4c45d4358c93",
+   "CreationDate": 1709767552911,
+   "EditDate": 1709767552911,
+   "at": [
+    51.077566,
+    -114.130432
+   ]
+  },
+  {
+   "OBJECTID": 184,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "55e47f41-3bc2-4599-843b-1a9143428304",
+   "CreationDate": 1709833949630,
+   "EditDate": 1709833949630,
+   "at": [
+    51.07713,
+    -114.134004
+   ]
+  },
+  {
+   "OBJECTID": 185,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "2e5d4628-1938-4b9e-954f-bbfe222f33d4",
+   "CreationDate": 1709834056356,
+   "EditDate": 1709834056356,
+   "at": [
+    51.07723,
+    -114.134735
+   ]
+  },
+  {
+   "OBJECTID": 186,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "6beba0d3-14b0-4478-ac5f-bbb25aa6c8d5",
+   "CreationDate": 1709834197936,
+   "EditDate": 1709834197936,
+   "at": [
+    51.07642,
+    -114.13344
+   ]
+  },
+  {
+   "OBJECTID": 187,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "52867f6b-6eea-4979-b298-faca6cd072f0",
+   "CreationDate": 1709834245479,
+   "EditDate": 1709834245479,
+   "at": [
+    51.07615,
+    -114.133752
+   ]
+  },
+  {
+   "OBJECTID": 188,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "b016f38d-d828-4a5e-af02-3fb95e6a023d",
+   "CreationDate": 1709837615738,
+   "EditDate": 1709837615738,
+   "at": [
+    51.0774,
+    -114.1323
+   ]
+  },
+  {
+   "OBJECTID": 189,
+   "Automatic": "No",
+   "In_Working_Order": null,
+   "GlobalID": "77a0ad5e-adeb-4a5c-9658-27dcac40aa7f",
+   "CreationDate": 1709843837993,
+   "EditDate": 1709844010743,
+   "at": [
+    51.078122,
+    -114.132772
+   ]
+  },
+  {
+   "OBJECTID": 190,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "83d8a5f0-589d-4eff-9378-1f8d5ac8ab93",
+   "CreationDate": 1709844804819,
+   "EditDate": 1709844804819,
+   "at": [
+    51.080179,
+    -114.12988
+   ]
+  },
+  {
+   "OBJECTID": 191,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "85f4c4de-efff-4a70-b4f6-7043926f4f65",
+   "CreationDate": 1709845257507,
+   "EditDate": 1709845257507,
+   "at": [
+    51.078683,
+    -114.127367
+   ]
+  },
+  {
+   "OBJECTID": 192,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "5ca5d000-7476-48f9-b98b-342159a57241",
+   "CreationDate": 1709845519750,
+   "EditDate": 1709845519750,
+   "at": [
+    51.078062,
+    -114.128392
+   ]
+  },
+  {
+   "OBJECTID": 193,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "8cd72473-0278-495f-b81e-8ef02dc03700",
+   "CreationDate": 1709846827456,
+   "EditDate": 1709871786052,
+   "at": [
+    51.077195,
+    -114.13219
+   ]
+  },
+  {
+   "OBJECTID": 194,
+   "Automatic": "Yes",
+   "In_Working_Order": "No",
+   "GlobalID": "bbb6cb5a-6bf0-42a2-a74f-952657fc9a3f",
+   "CreationDate": 1709849758989,
+   "EditDate": 1709849758989,
+   "at": [
+    51.078326,
+    -114.12949
+   ]
+  },
+  {
+   "OBJECTID": 195,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "7b581e58-a80a-4a41-b2c9-8aa29494bc31",
+   "CreationDate": 1709856767844,
+   "EditDate": 1709856767844,
+   "at": [
+    51.075519,
+    -114.131283
+   ]
+  },
+  {
+   "OBJECTID": 196,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "84f34f05-4d62-49a9-bcfd-a14ee7497718",
+   "CreationDate": 1709856927796,
+   "EditDate": 1709856927796,
+   "at": [
+    51.076475,
+    -114.129211
+   ]
+  },
+  {
+   "OBJECTID": 197,
+   "Automatic": null,
+   "In_Working_Order": null,
+   "GlobalID": "b60ad115-363b-46c9-b9c6-938f742bac34",
+   "CreationDate": 1709857027060,
+   "EditDate": 1709857027060,
+   "at": [
+    51.076609,
+    -114.128834
+   ]
+  },
+  {
+   "OBJECTID": 198,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "e6ebbfe1-28e7-4df0-90ee-ddd43cc957bc",
+   "CreationDate": 1709857656163,
+   "EditDate": 1709857656163,
+   "at": [
+    51.078145,
+    -114.128424
+   ]
+  },
+  {
+   "OBJECTID": 199,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "0589c7bd-5418-4ca8-8eb9-a0060ac0a9bc",
+   "CreationDate": 1709857722506,
+   "EditDate": 1709857722506,
+   "at": [
+    51.078289,
+    -114.127722
+   ]
+  },
+  {
+   "OBJECTID": 200,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "7a17a9b9-ff7c-4708-8100-42500bb5d773",
+   "CreationDate": 1709863050702,
+   "EditDate": 1709863050702,
+   "at": [
+    51.079372,
+    -114.134443
+   ]
+  },
+  {
+   "OBJECTID": 201,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "9187b2ba-e563-4f7b-8fe6-36deec978c3c",
+   "CreationDate": 1709870508511,
+   "EditDate": 1709870508511,
+   "at": [
+    51.07644,
+    -114.129232
+   ]
+  },
+  {
+   "OBJECTID": 202,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "dedafd31-39bd-4af4-b76c-2fa16f98288f",
+   "CreationDate": 1709870591163,
+   "EditDate": 1709870591163,
+   "at": [
+    51.076592,
+    -114.128771
+   ]
+  },
+  {
+   "OBJECTID": 203,
+   "Automatic": "Yes",
+   "In_Working_Order": "No",
+   "GlobalID": "9d102caa-5561-4fa6-a22a-f0f004fb4c3d",
+   "CreationDate": 1709874504844,
+   "EditDate": 1709874958733,
+   "at": [
+    51.077484,
+    -114.13063
+   ]
+  },
+  {
+   "OBJECTID": 205,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "a2c3b7e7-8818-4738-92e3-89de54b85e09",
+   "CreationDate": 1709874722635,
+   "EditDate": 1709874722635,
+   "at": [
+    51.077635,
+    -114.129047
+   ]
+  },
+  {
+   "OBJECTID": 206,
+   "Automatic": "Yes",
+   "In_Working_Order": "No",
+   "GlobalID": "7a62fc39-1235-4afc-8d3c-a4123cc65df5",
+   "CreationDate": 1709875277512,
+   "EditDate": 1709875318870,
+   "at": [
+    51.077406,
+    -114.130053
+   ]
+  },
+  {
+   "OBJECTID": 207,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "11505768-4f3b-418b-82b2-c07b5e668a4c",
+   "CreationDate": 1709878094079,
+   "EditDate": 1709878094079,
+   "at": [
+    51.077406,
+    -114.130053
+   ]
+  },
+  {
+   "OBJECTID": 209,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "33d98892-3bec-499c-bad2-dfe70fd1e676",
+   "CreationDate": 1709933298568,
+   "EditDate": 1709933298568,
+   "at": [
+    51.077684,
+    -114.129265
+   ]
+  },
+  {
+   "OBJECTID": 210,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "0aedcf10-5ebc-4174-b60e-adda4ebf533d",
+   "CreationDate": 1709933408018,
+   "EditDate": 1709933408018,
+   "at": [
+    51.077575,
+    -114.129646
+   ]
+  },
+  {
+   "OBJECTID": 213,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "22e97477-3bea-425b-b38d-5ca7c0ae603f",
+   "CreationDate": 1709941280219,
+   "EditDate": 1709941280219,
+   "at": [
+    51.077355,
+    -114.127675
+   ]
+  },
+  {
+   "OBJECTID": 214,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "93185b06-38e9-4ea2-be44-57058c3f700d",
+   "CreationDate": 1710200907974,
+   "EditDate": 1710201509324,
+   "at": [
+    51.076402,
+    -114.126327
+   ]
+  },
+  {
+   "OBJECTID": 216,
+   "Automatic": "No",
+   "In_Working_Order": "Yes",
+   "GlobalID": "ba0c9861-b2b6-4659-ad0f-995c60f8943d",
+   "CreationDate": 1710201172264,
+   "EditDate": 1710201172264,
+   "at": [
+    51.07692,
+    -114.126046
+   ]
+  },
+  {
+   "OBJECTID": 217,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "0221351c-3367-4de3-9c17-1e3e7f8651be",
+   "CreationDate": 1710201307440,
+   "EditDate": 1710201307440,
+   "at": [
+    51.076446,
+    -114.124905
+   ]
+  },
+  {
+   "OBJECTID": 218,
+   "Automatic": "Yes",
+   "In_Working_Order": "No",
+   "GlobalID": "6ac9eda9-1b02-4f44-ba1e-c53f6f5a4b29",
+   "CreationDate": 1712252611969,
+   "EditDate": 1712252631193,
+   "at": [
+    51.080173,
+    -114.129626
+   ]
+  },
+  {
+   "OBJECTID": 219,
+   "Automatic": "Yes",
+   "In_Working_Order": "No",
+   "GlobalID": "ce5ac143-05ad-41ed-9edb-61a7a991c162",
+   "CreationDate": 1712252700156,
+   "EditDate": 1712252700156,
+   "at": [
+    51.08007,
+    -114.129603
+   ]
+  },
+  {
+   "OBJECTID": 220,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "3721bf2a-9fc7-43de-96b2-d694cdd731c8",
+   "CreationDate": 1712259422263,
+   "EditDate": 1712259422263,
+   "at": [
+    51.078946,
+    -114.13171
+   ]
+  },
+  {
+   "OBJECTID": 221,
+   "Automatic": "No",
+   "In_Working_Order": "No",
+   "GlobalID": "f4f8b46c-b064-4ffc-8b61-091dc4388af4",
+   "CreationDate": 1712259520630,
+   "EditDate": 1712259520630,
+   "at": [
+    51.078499,
+    -114.132213
+   ]
+  },
+  {
+   "OBJECTID": 222,
+   "Automatic": "Yes",
+   "In_Working_Order": "Yes",
+   "GlobalID": "4a357496-c59f-487d-bfa0-47d7bf8baa79",
+   "CreationDate": 1712259542954,
+   "EditDate": 1712259542954,
+   "at": [
+    51.078574,
+    -114.132107
+   ]
+  }
+ ]
+}

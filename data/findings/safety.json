@@ -1,0 +1,7466 @@
+{
+ "formatVersion": 1,
+ "topic": "safety",
+ "title": "Safety and access",
+ "sources": {
+  "aeds": {
+   "name": "University of Calgary Campus Security, AED locations",
+   "url": "https://www.ucalgary.ca/risk/campus-security/your-safety/know-your-campus/automated-external-defibrillator",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "Page last changed 2026-11-19 by the site map; its own tag says 2023-02-16"
+  },
+  "phones": {
+   "name": "University of Calgary Campus Security, Help Phones",
+   "url": "https://www.ucalgary.ca/risk/campus-security/your-safety/know-your-campus/help-phones",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "Page last changed 2020-10-22 by the site map; its own tag says 2023-02-16"
+  },
+  "safewalk": {
+   "name": "University of Calgary Campus Security, Safewalk",
+   "url": "https://www.ucalgary.ca/risk/campus-security/your-safety/safewalk",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "Page last changed 2022-03-01 by the site map"
+  },
+  "assembly": {
+   "name": "University of Calgary Emergency Management, Assembly Points and Evacuation Maps",
+   "url": "https://www.ucalgary.ca/risk/emergency-management/drills/assembly-points-and-evacuation-maps",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "Lists the September 2026 drills"
+  },
+  "doors": {
+   "name": "UCalgary Map For All, Exterior_Door layer",
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/Exterior_Door/FeatureServer/1",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "Surveyed February to April 2024"
+  },
+  "washrooms": {
+   "name": "UCalgary Map For All, Washrooms layer",
+   "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/Washrooms/FeatureServer/0",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  }
+ },
+ "methods": {
+  "doors": {
+   "formula": "The surveyed outside doors in or right beside the building, counted. Doors the survey left blank are not in either number.",
+   "check": null,
+   "wrongIf": "The survey missed doors, or a door was changed since 2024."
+  }
+ },
+ "places": {
+  "AB": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Craigie Hall G (University Theatre Lobby)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 1 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02"
+   }
+  ],
+  "AD": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Social Sciences (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "2 of 3 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "AD 219W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "BI": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Social Sciences (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 2 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02"
+   }
+  ],
+  "BI 187W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   }
+  ],
+  "BI 283W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   }
+  ],
+  "BI 383W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   }
+  ],
+  "BI 493W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   }
+  ],
+  "BI 49W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   }
+  ],
+  "BI 583W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   }
+  ],
+  "CC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Scurfield Hall (Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "CCIT": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "MacEwan Student Centre (North Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 1 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02"
+   }
+  ],
+  "CDC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Alberta Children's Hospital and Physical Plant (Room 100)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "CHC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Professional Faculties (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 1 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "CHC 117W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "CHC 122W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   }
+  ],
+  "CHC 124W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   }
+  ],
+  "CHD": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Professional Faculties (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 1 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "CHE": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Professional Faculties (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "CHE 101W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "CHE 102W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "CHF": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Professional Faculties (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "2 of 2 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02"
+   }
+  ],
+  "CHF 107W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "CHG": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Professional Faculties (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "CSB": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Veterinary Learning Commons",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "CSSH": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "assembly"
+    ]
+   }
+  ],
+  "CWPH": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Health Research Innovation Centre (Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "DC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Kinesiology B (Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "2 of 2 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "DTC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "The Valentine (801 7 Ave SW)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "EDC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Scurfield Hall (Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 1 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "EDC 381W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "EDT": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Scurfield Hall (Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "0 of 1 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "EDT 1003W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   }
+  ],
+  "EDT 1103W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   }
+  ],
+  "EDT 1303W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "EDT 201W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   }
+  ],
+  "EDT 303W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   }
+  ],
+  "EDT 703W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   }
+  ],
+  "EEEL": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "ICT (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "6 of 6 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02"
+   }
+  ],
+  "EEEL 118W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "ENA": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "ICT (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 1 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02"
+   }
+  ],
+  "ENB": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "ICT (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 3 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02"
+   }
+  ],
+  "ENC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "ICT (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 1 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02"
+   }
+  ],
+  "END": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "MacEwan Student Centre (North Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "0 of 1 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02",
+    "note": "1 more did not work when surveyed."
+   }
+  ],
+  "ENE": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "MacEwan Student Centre (North Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 5 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "ENF": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "MacEwan Student Centre (North Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "0 of 3 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02"
+   }
+  ],
+  "ENG": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "MacEwan Student Centre (North Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "5 of 6 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02",
+    "note": "1 more did not work when surveyed."
+   }
+  ],
+  "ERR": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "assembly"
+    ]
+   }
+  ],
+  "ES": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "ICT (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "GA": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "assembly"
+    ]
+   }
+  ],
+  "GR": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Physical Plant (Room 100)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "GS": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Physical Plant (Room 100)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "HDL": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "VLC (Veterinary Learning Commons) Ground Floor Lobby",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "HMRB": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Health Research Innovation Centre (Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "HNSC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Taylor Family Digital Library",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "9 of 10 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "HNSC 211W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   }
+  ],
+  "HNSC 217W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   }
+  ],
+  "HNSC 311W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   }
+  ],
+  "HNSC 317W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   }
+  ],
+  "HNSC 411W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   }
+  ],
+  "HNSC 417W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 6 washrooms here."
+   }
+  ],
+  "HP": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Physical Plant (Room 100)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "HRIC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Heritage Medical Research Building (Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "HSC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Health Research Innovation Centre (Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "ICT": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Energy Environment Experiential Learning",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "5 of 7 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-04",
+    "note": "2 more did not work when surveyed."
+   }
+  ],
+  "KNA": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "MacEwan Student Centre (North Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "3 of 4 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "KNA 113W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "KNA 163W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "KNB": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "MacEwan Student Centre (North Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 3 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "KNB 153W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "LSIH": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "assembly"
+    ]
+   }
+  ],
+  "MEB": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Energy Environment Experiential Learning",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "MF": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Physical Plant (Room 100)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "MFH": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Education Block (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "MFH 3302W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "MH": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Kinesiology B (Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "6 of 7 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02"
+   }
+  ],
+  "MH 206W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "MS": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Social Sciences (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "MSC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Kinesiology B (Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "13 of 20 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-04"
+   }
+  ],
+  "MSC 487W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   }
+  ],
+  "MSC 489W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   }
+  ],
+  "MT": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Taylor Family Digital Library",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "0 of 1 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02"
+   }
+  ],
+  "MTH": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Education Block (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 1 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "MTH 112W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 4 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 4 washrooms here."
+   }
+  ],
+  "MTH 212W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 4 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 4 washrooms here."
+   }
+  ],
+  "MTH 412W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 4 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 4 washrooms here."
+   }
+  ],
+  "OO": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Kinesiology B (Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "3 of 4 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03",
+    "note": "1 more did not work when surveyed."
+   }
+  ],
+  "OO 220W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "OVC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "McMahon Stadium (Dressing Rooms)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "PF": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Education Block (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 4 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03",
+    "note": "2 more did not work when surveyed."
+   }
+  ],
+  "PF 1223W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   }
+  ],
+  "PF 1244W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   }
+  ],
+  "PF 1245W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   }
+  ],
+  "PF 2247W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   }
+  ],
+  "PF 3229W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 5 washrooms here."
+   }
+  ],
+  "PP": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Child Development Centre (Foyer)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "QB": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "assembly"
+    ]
+   }
+  ],
+  "RAOIC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "assembly"
+    ]
+   }
+  ],
+  "RAOL": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "assembly"
+    ]
+   }
+  ],
+  "RC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Craigie Hall G (University Theatre Lobby)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "RT": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Craigie Hall G (University Theatre Lobby)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "SA": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Social Sciences (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "3 of 3 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02"
+   }
+  ],
+  "SA 131W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   }
+  ],
+  "SA 133W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   }
+  ],
+  "SB": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "ICT (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "8 of 11 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "SB 113W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ]
+   }
+  ],
+  "SH": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Education Block (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "1 of 1 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "SH 294W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   }
+  ],
+  "SH 393W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   }
+  ],
+  "SS": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Professional Faculties (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "2 of 4 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-02",
+    "note": "1 more did not work when surveyed."
+   }
+  ],
+  "ST": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Professional Faculties (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "2 of 3 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03"
+   }
+  ],
+  "TFDL": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Professional Faculties (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "2 of 4 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-03",
+    "note": "1 more did not work when surveyed."
+   }
+  ],
+  "TFDL 151W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   }
+  ],
+  "TFDL 251W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   }
+  ],
+  "TI": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "MacEwan Student Centre (North Atrium)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   },
+   {
+    "key": "automatic-doors",
+    "label": "Outside doors that open by themselves or by a button",
+    "value": "11 of 18 surveyed",
+    "mark": "signal",
+    "sources": [
+     "doors"
+    ],
+    "method": "doors",
+    "asOf": "2024-04"
+   }
+  ],
+  "TRB": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Social Sciences (Food Court)",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "URC": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Parking Lot",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "VSRS": [
+   {
+    "key": "assembly-point",
+    "label": "Where to gather when it is evacuated",
+    "value": "Clinical Skills Building",
+    "mark": "fact",
+    "sources": [
+     "assembly"
+    ],
+    "asOf": "2026"
+   }
+  ],
+  "campus": [
+   {
+    "key": "safewalk",
+    "label": "Safewalk",
+    "value": "Free, 24 hours a day: call 403-220-5333 or use any campus help phone",
+    "mark": "fact",
+    "sources": [
+     "safewalk"
+    ],
+    "asOf": "2022-03-01"
+   },
+   {
+    "key": "help-phone-use",
+    "label": "Using a help phone",
+    "value": "Push the button to reach the Security Operations Centre. They can tell where you are calling from",
+    "mark": "fact",
+    "sources": [
+     "phones"
+    ],
+    "asOf": "2020-10-22"
+   },
+   {
+    "key": "aed-pad-recall",
+    "label": "AED pad recall",
+    "value": "The AED page warns of a fault in Philips M5071A and M5072A pads, and says every emergency box holds instructions",
+    "mark": "fact",
+    "sources": [
+     "aeds"
+    ],
+    "asOf": "2026-11-19",
+    "note": "The page does not say when the warning was written or whether it is over."
+   }
+  ]
+ },
+ "spots": [
+  {
+   "id": "aed-000",
+   "kind": "aed",
+   "name": "AED, Administration",
+   "building": "AD",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor, beside elevator",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-001",
+   "kind": "aed",
+   "name": "AED, Arts Building and Parkade, floor 6",
+   "building": "AB",
+   "floor": "AB/F06",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "6th floor, by Little Gallery near main entrance",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-002",
+   "kind": "aed",
+   "name": "AED, Biological Sciences",
+   "building": "BI",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor, across from elevators, by stairwell",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-003",
+   "kind": "aed",
+   "name": "AED, Cal Wenzel Precision Health Building",
+   "building": "CWPH",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor by elevators and parking machine",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-004",
+   "kind": "aed",
+   "name": "AED, Calgary Centre for Innovative Technology",
+   "building": "CCIT",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor adjacent to main entrance",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "One landmark is left out here."
+    }
+   ]
+  },
+  {
+   "id": "aed-005",
+   "kind": "aed",
+   "name": "AED, Heating Plant, floor 2",
+   "building": "HP",
+   "floor": "HP/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "2nd floor EUD office",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-006",
+   "kind": "aed",
+   "name": "AED, Child Development Centre",
+   "building": "CDC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor on wall at bottom of stairs",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-007",
+   "kind": "aed",
+   "name": "AED, Childcare Centre",
+   "building": "CC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Across from reception desk",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-008",
+   "kind": "aed",
+   "name": "AED, Child Development Centre",
+   "building": "CDC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main hallway on right side in CDC",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-009",
+   "kind": "aed",
+   "name": "AED, Clinical Skills Building",
+   "building": "CSB",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main entrance, right side of hallway",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-010",
+   "kind": "aed",
+   "name": "AED, Craigie Hall Block C",
+   "building": "CHC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor, C/D block foyer, under thermostat",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-011",
+   "kind": "aed",
+   "name": "AED, Craigie Hall Block G",
+   "building": "CHG",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor, University Theatre, wall by ticket windows",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-012",
+   "kind": "aed",
+   "name": "AED, Dining Centre",
+   "building": "DC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Ground floor, east wall outside Residence Offices",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-013",
+   "kind": "aed",
+   "name": "AED, Downtown Campus",
+   "building": "DTC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "DTE",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "One landmark is left out here."
+    }
+   ]
+  },
+  {
+   "id": "aed-014",
+   "kind": "aed",
+   "name": "AED, Downtown Campus, floor 6",
+   "building": "DTC",
+   "floor": "DTC/F06",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "6th floor, elevator lobby",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-015",
+   "kind": "aed",
+   "name": "AED, Earth Sciences",
+   "building": "ES",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor, elevator pillar across from men’s washroom",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-016",
+   "kind": "aed",
+   "name": "AED, Earth Sciences, floor 6",
+   "building": "ES",
+   "floor": "ES/F06",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "6th floor, elevator lobby across from elevators",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-017",
+   "kind": "aed",
+   "name": "AED, Education Classroom Block",
+   "building": "EDC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor, under assembly point sign, by room 179",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "Room 179 is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "aed-018",
+   "kind": "aed",
+   "name": "AED, Education Tower, floor 7",
+   "building": "EDT",
+   "floor": "EDT/F07",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "7th floor, elevator lobby between elevators 2 and 3",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-019",
+   "kind": "aed",
+   "name": "AED, Energy Environment Experiential Learning",
+   "building": "EEEL",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "West main floor elevator lobby",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-020",
+   "kind": "aed",
+   "name": "AED, Energy Environment Experiential Learning",
+   "building": "EEEL",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "East main floor elevator lobby",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-021",
+   "kind": "aed",
+   "name": "AED, Engineering Block A, room 20",
+   "building": "ENA",
+   "floor": "ENA/FB1",
+   "room": "20",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Basement, near Room A 20",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-022",
+   "kind": "aed",
+   "name": "AED, Engineering Block E, basement",
+   "building": "ENE",
+   "floor": "ENE/FB1",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Basement, beside F block doors",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-023",
+   "kind": "aed",
+   "name": "AED, Engineering Block E, floor 2",
+   "building": "ENE",
+   "floor": "ENE/F2",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "2nd Floor, beside F block doors",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-024",
+   "kind": "aed",
+   "name": "AED, Engineering Block G, room 24",
+   "building": "ENG",
+   "floor": "ENG/FB1",
+   "room": "24",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Near room G 24",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-025",
+   "kind": "aed",
+   "name": "AED, Engineering Block G, room 130",
+   "building": "ENG",
+   "floor": "ENG/F01",
+   "room": "130",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Near room G 130",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-026",
+   "kind": "aed",
+   "name": "AED, Engineering Block G, room 230",
+   "building": "ENG",
+   "floor": "ENG/F02",
+   "room": "230",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Near room G 230",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-027",
+   "kind": "aed",
+   "name": "AED, Engineering Block G, room 330",
+   "building": "ENG",
+   "floor": "ENG/F03",
+   "room": "330",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Near room G 330",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-028",
+   "kind": "aed",
+   "name": "AED, Engineering Block G, room 430",
+   "building": "ENG",
+   "floor": "ENG/F04",
+   "room": "430",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Near room G 430",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-029",
+   "kind": "aed",
+   "name": "AED, Energy Resources Research Building",
+   "building": "ERR",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Near room M136",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "Room M136 is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "aed-030",
+   "kind": "aed",
+   "name": "AED, Grounds Building",
+   "building": "GR",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Inside main entrance",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "One landmark is left out here."
+    }
+   ]
+  },
+  {
+   "id": "aed-031",
+   "kind": "aed",
+   "name": "AED, Health Research Innovation Centre",
+   "building": "HRIC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Near 3C51",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "Room 3C51 is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "aed-032",
+   "kind": "aed",
+   "name": "AED, Health Sciences Centre",
+   "building": "HSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Ground floor, across from information desk",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-033",
+   "kind": "aed",
+   "name": "AED, Health Sciences Centre",
+   "building": "HSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Ground floor, on wall beside Hippocrates statue",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-034",
+   "kind": "aed",
+   "name": "AED, Health Sciences Centre, room 1500Z",
+   "building": "HSC",
+   "floor": "HSC/F01",
+   "room": "1500Z",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "First floor, 1500z corridor, outside room 1501",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-035",
+   "kind": "aed",
+   "name": "AED, Heritage Medical Research Building, room 210Y",
+   "building": "HMRB",
+   "floor": "HMRB/F02",
+   "room": "210Y",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Second floor beside stairwell 210Y.",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-036",
+   "kind": "aed",
+   "name": "AED, Hunter Student Commons, floor 1",
+   "building": "HNSC",
+   "floor": "HNSC/F1",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "First to Fourth Floors",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-037",
+   "kind": "aed",
+   "name": "AED, Hunter Student Commons, floor 2",
+   "building": "HNSC",
+   "floor": "HNSC/F2",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "First to Fourth Floors",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-038",
+   "kind": "aed",
+   "name": "AED, Hunter Student Commons, floor 3",
+   "building": "HNSC",
+   "floor": "HNSC/F3",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "First to Fourth Floors",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-039",
+   "kind": "aed",
+   "name": "AED, Hunter Student Commons, floor 4",
+   "building": "HNSC",
+   "floor": "HNSC/F4",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "First to Fourth Floors",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-040",
+   "kind": "aed",
+   "name": "AED, Information and Communication Technology, room 102",
+   "building": "ICT",
+   "floor": "ICT/F01",
+   "room": "102",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor, assembly point wall outside room 102",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-041",
+   "kind": "aed",
+   "name": "AED, Kinesiology Block A",
+   "building": "KNA",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main, Floor, across from Client Services Desk.",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-042",
+   "kind": "aed",
+   "name": "AED, Kinesiology Block A",
+   "building": "KNA",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main Floor, Aquatic Centre, next to change rooms",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-043",
+   "kind": "aed",
+   "name": "AED, Kinesiology Block B, basement",
+   "building": "KNB",
+   "floor": "KNB/FB1",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Basement floor, Jack Simpson Gym entrance, next to emergency help phone",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-044",
+   "kind": "aed",
+   "name": "AED, Kinesiology Block B, floor 2",
+   "building": "KNB",
+   "floor": "KNB/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "2nd floor, Jack Simpson Gym entrance, beside west elevator",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-045",
+   "kind": "aed",
+   "name": "AED, Kinesiology Block B",
+   "building": "KNB",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor, MacEwan Hall link entrance",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "One landmark is left out here."
+    }
+   ]
+  },
+  {
+   "id": "aed-046",
+   "kind": "aed",
+   "name": "AED, Kinesiology Block B",
+   "building": "KNB",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor, across from Sports Medicine",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-047",
+   "kind": "aed",
+   "name": "AED, Kinesiology Block B",
+   "building": "KNB",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor, Racquet Centre, next to emergency help button",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-048",
+   "kind": "aed",
+   "name": "AED, Kinesiology Block B, room 103",
+   "building": "KNB",
+   "floor": "KNB/F01",
+   "room": "103",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor, Human Performance Lab, outside B103",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-049",
+   "kind": "aed",
+   "name": "AED, Kinesiology Block B",
+   "building": "KNB",
+   "floor": "KNB/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "2nd floor, Human Performance Lab, outside B2225",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "Room B2225 is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "aed-050",
+   "kind": "aed",
+   "name": "AED, Life Sciences Innovation Hub",
+   "building": "LSIH",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Front hallway by boardroom",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-051",
+   "kind": "aed",
+   "name": "AED, MacEwan Student Centre, floor 2",
+   "building": "MSC",
+   "floor": "MSC/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "2nd floor information desk by west elevators (food court)",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-052",
+   "kind": "aed",
+   "name": "AED, Mathematical Sciences",
+   "building": "MS",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor inside main doors, beside room 126",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "Room 126 is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "aed-053",
+   "kind": "aed",
+   "name": "AED, Mathematical Sciences, floor 4",
+   "building": "MS",
+   "floor": "MS/F04",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "4th floor, elevator lobby, wall adjacent to elevators",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-054",
+   "kind": "aed",
+   "name": "AED, Mathison Hall, room 112W",
+   "building": "MTH",
+   "floor": "MTH/F1",
+   "room": "112W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "1st floor by washroom 112W",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-055",
+   "kind": "aed",
+   "name": "AED, Mathison Hall, room 212W",
+   "building": "MTH",
+   "floor": "MTH/F2",
+   "room": "212W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "2nd floor by washroom 212W",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-056",
+   "kind": "aed",
+   "name": "AED, Mathison Hall",
+   "building": "MTH",
+   "floor": "MTH/F3",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "3rd floor by washroom 312W",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "Room 312W is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "aed-057",
+   "kind": "aed",
+   "name": "AED, Mathison Hall, room 412W",
+   "building": "MTH",
+   "floor": "MTH/F4",
+   "room": "412W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "4th floor by washroom 412W",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-058",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 1",
+   "building": "MT",
+   "floor": "MT/F01",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-059",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 2",
+   "building": "MT",
+   "floor": "MT/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-060",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 3",
+   "building": "MT",
+   "floor": "MT/F03",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-061",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 4",
+   "building": "MT",
+   "floor": "MT/F04",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-062",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 5",
+   "building": "MT",
+   "floor": "MT/F05",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-063",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 6",
+   "building": "MT",
+   "floor": "MT/F06",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-064",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 7",
+   "building": "MT",
+   "floor": "MT/F07",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-065",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 8",
+   "building": "MT",
+   "floor": "MT/F08",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-066",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 9",
+   "building": "MT",
+   "floor": "MT/F09",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-067",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 10",
+   "building": "MT",
+   "floor": "MT/F10",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-068",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 11",
+   "building": "MT",
+   "floor": "MT/F11",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-069",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 12",
+   "building": "MT",
+   "floor": "MT/F12",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-070",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 13",
+   "building": "MT",
+   "floor": "MT/F13",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-071",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 14",
+   "building": "MT",
+   "floor": "MT/F14",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-072",
+   "kind": "aed",
+   "name": "AED, MacKimmie Tower, floor 15",
+   "building": "MT",
+   "floor": "MT/F15",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Floors 1-15",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-073",
+   "kind": "aed",
+   "name": "AED, Mechanical Engineering Building",
+   "building": "MEB",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor beside elevators and lockers",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-074",
+   "kind": "aed",
+   "name": "AED, Murray Fraser Hall, floor 2",
+   "building": "MFH",
+   "floor": "MFH/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "2nd floor outside Law Library by emergency help phone",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-075",
+   "kind": "aed",
+   "name": "AED, Olympic Volunteer Centre",
+   "building": "OVC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Ground floor inside front main doors",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-076",
+   "kind": "aed",
+   "name": "AED, Olympic Oval",
+   "building": "OO",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Ice level, bottom of stairs by skate shop/help phone",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-077",
+   "kind": "aed",
+   "name": "AED, Olympic Oval, floor 2",
+   "building": "OO",
+   "floor": "OO/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "2nd floor beside elevator",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-078",
+   "kind": "aed",
+   "name": "AED, Physical Plant",
+   "building": "PP",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor, hallway wall, staff kitchen 2251U",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "Room 2251U is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "aed-079",
+   "kind": "aed",
+   "name": "AED, Professional Faculties, floor 2",
+   "building": "PF",
+   "floor": "PF/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "2nd floor, top of stairs between Nursing and SAPL",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-080",
+   "kind": "aed",
+   "name": "AED, Professional Faculties",
+   "building": "PF",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Mezzanine level, near Soup Link across from North exit",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-081",
+   "kind": "aed",
+   "name": "AED, Professional Faculties, room 1150Z",
+   "building": "PF",
+   "floor": "PF/F01",
+   "room": "1150Z",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "SAPL Corridor 1150z outside room 1102",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-082",
+   "kind": "aed",
+   "name": "AED, Professional Faculties, floor 2",
+   "building": "PF",
+   "floor": "PF/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "SAPL 2nd floor across from faculty office",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-083",
+   "kind": "aed",
+   "name": "AED, Reeve Theatre, room 128",
+   "building": "RT",
+   "floor": "RT/F01",
+   "room": "128",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor link doors, beside room 128 (near coat room)",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-084",
+   "kind": "aed",
+   "name": "AED, Rozsa Centre",
+   "building": "RC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main east entrance",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "One landmark is left out here."
+    }
+   ]
+  },
+  {
+   "id": "aed-085",
+   "kind": "aed",
+   "name": "AED, Science A, room 107",
+   "building": "SA",
+   "floor": "SA/F01",
+   "room": "107",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor west, across from room 107",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-086",
+   "kind": "aed",
+   "name": "AED, Science B",
+   "building": "SB",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor beside elevator",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-087",
+   "kind": "aed",
+   "name": "AED, Science Theatres",
+   "building": "ST",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor lobby beside Zipper",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-088",
+   "kind": "aed",
+   "name": "AED, Scurfield Hall, room 202",
+   "building": "SH",
+   "floor": "SH/F02",
+   "room": "202",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "2nd (main) floor on wall, beside room 202",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "One landmark is left out here."
+    }
+   ]
+  },
+  {
+   "id": "aed-089",
+   "kind": "aed",
+   "name": "AED, Social Sciences, floor 2",
+   "building": "SS",
+   "floor": "SS/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "2nd (main) floor lobby between elevators 2 and 3",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-090",
+   "kind": "aed",
+   "name": "AED, Social Sciences, floor 7",
+   "building": "SS",
+   "floor": "SS/F07",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "7th floor lobby between elevators 1 and 2",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-091",
+   "kind": "aed",
+   "name": "AED, Social Sciences, floor 13",
+   "building": "SS",
+   "floor": "SS/F13",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "13th floor elevator lobby",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-092",
+   "kind": "aed",
+   "name": "AED, Taylor Institute for Teaching and Learning",
+   "building": "TI",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor between public washrooms",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-093",
+   "kind": "aed",
+   "name": "AED, Taylor Family Digital Library",
+   "building": "TFDL",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor on pillar next to main service desk",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-094",
+   "kind": "aed",
+   "name": "AED, Veterinary Science Research Station",
+   "building": "VSRS",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main entrance",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "aed-cascade-hall",
+   "kind": "aed",
+   "name": "AED, Cascade Hall",
+   "at": [
+    51.076034,
+    -114.13744
+   ],
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor by Conference housing desk, lobby",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "The pin is the middle of the place, not the device."
+    }
+   ]
+  },
+  {
+   "id": "aed-crowsnest-hall",
+   "kind": "aed",
+   "name": "AED, Crowsnest Hall",
+   "at": [
+    51.079163,
+    -114.134913
+   ],
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor, lobby near main desk",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "The pin is the middle of the place, not the device."
+    }
+   ]
+  },
+  {
+   "id": "aed-international-house",
+   "kind": "aed",
+   "name": "AED, International House",
+   "at": [
+    51.076152,
+    -114.132814
+   ],
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main Floor, left of elevators",
+     "mark": "fact",
+     "sources": [
+      "aeds"
+     ],
+     "asOf": "2026-11-19",
+     "note": "The pin is the middle of the place, not the device."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-000",
+   "kind": "help-phone",
+   "name": "Help phone, Arts Building and Parkade, room 696",
+   "building": "AB",
+   "floor": "AB/F06",
+   "room": "696",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside studio 696",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-001",
+   "kind": "help-phone",
+   "name": "Help phone, Arts Building and Parkade, room 770Z",
+   "building": "AB",
+   "floor": "AB/F07",
+   "room": "770Z",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "By room 770Z",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-002",
+   "kind": "help-phone",
+   "name": "Help phone, Arts Building and Parkade",
+   "building": "AB",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Booth (most left on exit)",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-003",
+   "kind": "help-phone",
+   "name": "Help phone, Administration",
+   "building": "AD",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor east entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-004",
+   "kind": "help-phone",
+   "name": "Help phone, Administration",
+   "building": "AD",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor S.W. entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-005",
+   "kind": "help-phone",
+   "name": "Help phone, Administration",
+   "building": "AD",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor foyer east Side",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-006",
+   "kind": "help-phone",
+   "name": "Help phone, Administration",
+   "building": "AD",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "South entrance/exit into Professional Faculties",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-007",
+   "kind": "help-phone",
+   "name": "Help phone, Administration",
+   "building": "AD",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Loading dock",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-008",
+   "kind": "help-phone",
+   "name": "Help phone, Biological Sciences, room 177W",
+   "building": "BI",
+   "floor": "BI/F01",
+   "room": "177W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 177W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-009",
+   "kind": "help-phone",
+   "name": "Help phone, Biological Sciences",
+   "building": "BI",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom across from Room 180 (2 phones)",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 180 is not on our plan."
+    },
+    {
+     "key": "how-many",
+     "label": "How many there",
+     "value": 2,
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-010",
+   "kind": "help-phone",
+   "name": "Help phone, Biological Sciences",
+   "building": "BI",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Loading dock",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-011",
+   "kind": "help-phone",
+   "name": "Help phone, Biological Sciences",
+   "building": "BI",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "S.W. entrance doors",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-012",
+   "kind": "help-phone",
+   "name": "Help phone, Biological Sciences",
+   "building": "BI",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "N.E. entrance doors",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-013",
+   "kind": "help-phone",
+   "name": "Help phone, Biological Sciences",
+   "building": "BI",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "+15 walkway",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-014",
+   "kind": "help-phone",
+   "name": "Help phone, Biological Sciences, floor 5",
+   "building": "BI",
+   "floor": "BI/F05",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Four locations on the 5th floor",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    },
+    {
+     "key": "how-many",
+     "label": "How many there",
+     "value": 4,
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-015",
+   "kind": "help-phone",
+   "name": "Help phone, Cal Wenzel Precision Health Building",
+   "building": "CWPH",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "P1, P2, P3 by elevator lobby",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-016",
+   "kind": "help-phone",
+   "name": "Help phone, Cal Wenzel Precision Health Building",
+   "building": "CWPH",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "East side main entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-017",
+   "kind": "help-phone",
+   "name": "Help phone, Calgary Centre for Innovative Technology",
+   "building": "CCIT",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside main entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-018",
+   "kind": "help-phone",
+   "name": "Help phone, Calgary Centre for Innovative Technology",
+   "building": "CCIT",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside north entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-019",
+   "kind": "help-phone",
+   "name": "Help phone, Calgary Centre for Innovative Technology, floor 0",
+   "building": "CCIT",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Corridor of floors 0, 1, 2, 3",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Our plan has no floor 0, or more than one."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-020",
+   "kind": "help-phone",
+   "name": "Help phone, Calgary Centre for Innovative Technology, floor 1",
+   "building": "CCIT",
+   "floor": "CCIT/F01",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Corridor of floors 0, 1, 2, 3",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-021",
+   "kind": "help-phone",
+   "name": "Help phone, Calgary Centre for Innovative Technology, floor 2",
+   "building": "CCIT",
+   "floor": "CCIT/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Corridor of floors 0, 1, 2, 3",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-022",
+   "kind": "help-phone",
+   "name": "Help phone, Calgary Centre for Innovative Technology, floor 3",
+   "building": "CCIT",
+   "floor": "CCIT/F03",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Corridor of floors 0, 1, 2, 3",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-023",
+   "kind": "help-phone",
+   "name": "Help phone, Child Development Centre",
+   "building": "CDC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Parkade",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-024",
+   "kind": "help-phone",
+   "name": "Help phone, Clinical Skills Building, room 100Z",
+   "building": "CSB",
+   "floor": "CSB/F01",
+   "room": "100Z",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "100z",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-025",
+   "kind": "help-phone",
+   "name": "Help phone, Clinical Skills Building, room 160Z",
+   "building": "CSB",
+   "floor": "CSB/F01",
+   "room": "160Z",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "160z south side",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-026",
+   "kind": "help-phone",
+   "name": "Help phone, Clinical Skills Building, room 160Z",
+   "building": "CSB",
+   "floor": "CSB/F01",
+   "room": "160Z",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "160z north side",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-027",
+   "kind": "help-phone",
+   "name": "Help phone, Craigie Hall Block D, room 606W",
+   "building": "CHD",
+   "floor": "CHD/F06",
+   "room": "606W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 606W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-028",
+   "kind": "help-phone",
+   "name": "Help phone, Craigie Hall Block D, room 602W",
+   "building": "CHD",
+   "floor": "CHD/F06",
+   "room": "602W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 602W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-029",
+   "kind": "help-phone",
+   "name": "Help phone, Engineering Block A",
+   "building": "ENA",
+   "floor": "ENA/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "219 (Hallway link to ICT- 2nd floor)",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 219 is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-030",
+   "kind": "help-phone",
+   "name": "Help phone, Engineering Block C",
+   "building": "ENC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Exterior",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "One landmark is left out here."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-031",
+   "kind": "help-phone",
+   "name": "Help phone, Engineering Block C",
+   "building": "ENC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "East exit",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-032",
+   "kind": "help-phone",
+   "name": "Help phone, Engineering Block E",
+   "building": "ENE",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Exterior facing G block",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-033",
+   "kind": "help-phone",
+   "name": "Help phone, Engineering Block E",
+   "building": "ENE",
+   "floor": "ENE/FB1",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Basement by 33z",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 33z is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-034",
+   "kind": "help-phone",
+   "name": "Help phone, Engineering Block G",
+   "building": "ENG",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main Entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-035",
+   "kind": "help-phone",
+   "name": "Help phone, Education Classroom Block",
+   "building": "EDC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Inside west doors",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-036",
+   "kind": "help-phone",
+   "name": "Help phone, Education Classroom Block, room 350Z",
+   "building": "EDC",
+   "floor": "EDC/F03",
+   "room": "350Z",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "350z across room 388 (NE corner)",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-037",
+   "kind": "help-phone",
+   "name": "Help phone, Education Classroom Block, floor 3",
+   "building": "EDC",
+   "floor": "EDC/F03",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Third floor hall area",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-038",
+   "kind": "help-phone",
+   "name": "Help phone, Education Classroom Block, room 381W",
+   "building": "EDC",
+   "floor": "EDC/F03",
+   "room": "381W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 381 (Stalls 1 and 2)",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-039",
+   "kind": "help-phone",
+   "name": "Help phone, Education Tower",
+   "building": "EDT",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "East side under +15",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-040",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, floor 1",
+   "building": "EEEL",
+   "floor": "EEEL/F01",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "1,2,3,4,5 floor east",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-041",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, floor 2",
+   "building": "EEEL",
+   "floor": "EEEL/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "1,2,3,4,5 floor east",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-042",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, floor 3",
+   "building": "EEEL",
+   "floor": "EEEL/F03",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "1,2,3,4,5 floor east",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-043",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, floor 4",
+   "building": "EEEL",
+   "floor": "EEEL/F04",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "1,2,3,4,5 floor east",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-044",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, floor 5",
+   "building": "EEEL",
+   "floor": "EEEL/F05",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "1,2,3,4,5 floor east",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-045",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, floor 1",
+   "building": "EEEL",
+   "floor": "EEEL/F01",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "1,2,3,4,5 floor west",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-046",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, floor 2",
+   "building": "EEEL",
+   "floor": "EEEL/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "1,2,3,4,5 floor west",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-047",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, floor 3",
+   "building": "EEEL",
+   "floor": "EEEL/F03",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "1,2,3,4,5 floor west",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-048",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, floor 4",
+   "building": "EEEL",
+   "floor": "EEEL/F04",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "1,2,3,4,5 floor west",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-049",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, floor 5",
+   "building": "EEEL",
+   "floor": "EEEL/F05",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "1,2,3,4,5 floor west",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-050",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning",
+   "building": "EEEL",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Exterior entrances N/E/S/W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-051",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, basement",
+   "building": "EEEL",
+   "floor": "EEEL/FB1",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Basement by west elevator",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-052",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning",
+   "building": "EEEL",
+   "floor": "EEEL/FB1",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Basement beside 047C",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 047C is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-053",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, room 047B",
+   "building": "EEEL",
+   "floor": "EEEL/FB1",
+   "room": "047B",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 047B",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-054",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, room 047A",
+   "building": "EEEL",
+   "floor": "EEEL/FB1",
+   "room": "047A",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 047A",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-055",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, room 063W",
+   "building": "EEEL",
+   "floor": "EEEL/FB1",
+   "room": "063W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 063",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-056",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, room 065W",
+   "building": "EEEL",
+   "floor": "EEEL/FB1",
+   "room": "065W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 065",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-057",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, room 118W",
+   "building": "EEEL",
+   "floor": "EEEL/F01",
+   "room": "118W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 118W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-058",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, room 120W",
+   "building": "EEEL",
+   "floor": "EEEL/F01",
+   "room": "120W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 120W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-059",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, room 154W",
+   "building": "EEEL",
+   "floor": "EEEL/F01",
+   "room": "154W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 154W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-060",
+   "kind": "help-phone",
+   "name": "Help phone, Energy Environment Experiential Learning, room 135Z",
+   "building": "EEEL",
+   "floor": "EEEL/F01",
+   "room": "135Z",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Ground loading dock 135z",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-061",
+   "kind": "help-phone",
+   "name": "Help phone, Taylor Family High Density Library",
+   "building": "HDL",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main east front door",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-062",
+   "kind": "help-phone",
+   "name": "Help phone, Taylor Family High Density Library",
+   "building": "HDL",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "North entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-063",
+   "kind": "help-phone",
+   "name": "Help phone, Taylor Family High Density Library",
+   "building": "HDL",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Front parking lot",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-064",
+   "kind": "help-phone",
+   "name": "Help phone, Health Research Innovation Centre",
+   "building": "HRIC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "NE Corner, south & west side, loading dock",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-065",
+   "kind": "help-phone",
+   "name": "Help phone, Health Research Innovation Centre",
+   "building": "HRIC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom BA05",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room BA05 is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-066",
+   "kind": "help-phone",
+   "name": "Help phone, Health Research Innovation Centre",
+   "building": "HRIC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom BA07W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room BA07W is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-067",
+   "kind": "help-phone",
+   "name": "Help phone, Health Research Innovation Centre",
+   "building": "HRIC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom BA01W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room BA01W is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-068",
+   "kind": "help-phone",
+   "name": "Help phone, Health Sciences Centre, room B821",
+   "building": "HSC",
+   "floor": "HSC/FB1",
+   "room": "B821",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Near B821 Fitness Centre",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-069",
+   "kind": "help-phone",
+   "name": "Help phone, Health Sciences Centre, room G640",
+   "building": "HSC",
+   "floor": "HSC/FG1",
+   "room": "G640",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Near room G640",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-070",
+   "kind": "help-phone",
+   "name": "Help phone, Health Sciences Centre, room G744",
+   "building": "HSC",
+   "floor": "HSC/FG1",
+   "room": "G744",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Near room G744",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-071",
+   "kind": "help-phone",
+   "name": "Help phone, Health Sciences Centre",
+   "building": "HSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "East entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-072",
+   "kind": "help-phone",
+   "name": "Help phone, Health Sciences Centre",
+   "building": "HSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "1503ZB",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 1503ZB is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-073",
+   "kind": "help-phone",
+   "name": "Help phone, Health Sciences Centre",
+   "building": "HSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Loading dock",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-074",
+   "kind": "help-phone",
+   "name": "Help phone, Information and Communication Technology",
+   "building": "ICT",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside north entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-075",
+   "kind": "help-phone",
+   "name": "Help phone, Information and Communication Technology",
+   "building": "ICT",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside west entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-076",
+   "kind": "help-phone",
+   "name": "Help phone, Information and Communication Technology, room 110W",
+   "building": "ICT",
+   "floor": "ICT/F01",
+   "room": "110W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 110W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-077",
+   "kind": "help-phone",
+   "name": "Help phone, Information and Communication Technology, room 103Z",
+   "building": "ICT",
+   "floor": "ICT/F01",
+   "room": "103Z",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "By main floor pay phone 103z",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-078",
+   "kind": "help-phone",
+   "name": "Help phone, Information and Communication Technology, floor 2",
+   "building": "ICT",
+   "floor": "ICT/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Elevator lobby- floors 2, 3, 5, 7",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-079",
+   "kind": "help-phone",
+   "name": "Help phone, Information and Communication Technology, floor 3",
+   "building": "ICT",
+   "floor": "ICT/F03",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Elevator lobby- floors 2, 3, 5, 7",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-080",
+   "kind": "help-phone",
+   "name": "Help phone, Information and Communication Technology, floor 5",
+   "building": "ICT",
+   "floor": "ICT/F05",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Elevator lobby- floors 2, 3, 5, 7",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-081",
+   "kind": "help-phone",
+   "name": "Help phone, Information and Communication Technology, floor 7",
+   "building": "ICT",
+   "floor": "ICT/F07",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Elevator lobby- floors 2, 3, 5, 7",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-082",
+   "kind": "help-phone",
+   "name": "Help phone, Information and Communication Technology, floor 4",
+   "building": "ICT",
+   "floor": "ICT/F04",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "South corridor- floors 4, 6",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-083",
+   "kind": "help-phone",
+   "name": "Help phone, Information and Communication Technology, floor 6",
+   "building": "ICT",
+   "floor": "ICT/F06",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "South corridor- floors 4, 6",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-084",
+   "kind": "help-phone",
+   "name": "Help phone, Kinesiology Block A, room 104",
+   "building": "KNA",
+   "floor": "KNA/F01",
+   "room": "104",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "On wall by equipment room A104",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-085",
+   "kind": "help-phone",
+   "name": "Help phone, Kinesiology Block A",
+   "building": "KNA",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Racquetball centre",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-086",
+   "kind": "help-phone",
+   "name": "Help phone, Kinesiology Block A",
+   "building": "KNA",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Aquatics Centre",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-087",
+   "kind": "help-phone",
+   "name": "Help phone, Kinesiology Block B, room 70",
+   "building": "KNB",
+   "floor": "KNB/FB1",
+   "room": "70",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Opposite room B70",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-088",
+   "kind": "help-phone",
+   "name": "Help phone, Kinesiology Block B, room 190",
+   "building": "KNB",
+   "floor": "KNB/F01",
+   "room": "190",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside office B190",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-089",
+   "kind": "help-phone",
+   "name": "Help phone, Kinesiology Block B, room 3323",
+   "building": "KNB",
+   "floor": "KNB/F03",
+   "room": "3323",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "3rd floor rooms 3323, 3318",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-090",
+   "kind": "help-phone",
+   "name": "Help phone, Kinesiology Block B, room 3318",
+   "building": "KNB",
+   "floor": "KNB/F03",
+   "room": "3318",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "3rd floor rooms 3323, 3318",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-091",
+   "kind": "help-phone",
+   "name": "Help phone, Kinesiology Block B, room 404",
+   "building": "KNB",
+   "floor": "KNB/F04",
+   "room": "404",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "4th floor room 404",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-092",
+   "kind": "help-phone",
+   "name": "Help phone, Mathematical Sciences",
+   "building": "MS",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "4 on main floor",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    },
+    {
+     "key": "how-many",
+     "label": "How many there",
+     "value": 4,
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-093",
+   "kind": "help-phone",
+   "name": "Help phone, Mathematical Sciences, room 19Z",
+   "building": "MS",
+   "floor": "MS/FB1",
+   "room": "19Z",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside room 19Z",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-094",
+   "kind": "help-phone",
+   "name": "Help phone, Mathematical Sciences, room 773",
+   "building": "MS",
+   "floor": "MS/F07",
+   "room": "773",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside room 773",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-095",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Hall, room 100W",
+   "building": "MH",
+   "floor": "MH/F01",
+   "room": "100W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 100",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-096",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Hall, room 103W",
+   "building": "MH",
+   "floor": "MH/F01",
+   "room": "103W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 103",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-097",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Hall",
+   "building": "MH",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "NE Entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-098",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre",
+   "building": "MSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "MacEwan Hall Pre-function Area",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-099",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre",
+   "building": "MSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Conference and Guests Corridor",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-100",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre",
+   "building": "MSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Career Services",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-101",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre, floor 2",
+   "building": "MSC",
+   "floor": "MSC/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Info booth 2nd floor",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-102",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre",
+   "building": "MSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Loading dock on stage area",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-103",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre, room 456",
+   "building": "MSC",
+   "floor": "MSC/F04",
+   "room": "456",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Student Accessibility Services 456",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-104",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre",
+   "building": "MSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Parkade on pillar next to entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-105",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre",
+   "building": "MSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 101W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 101W is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-106",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre",
+   "building": "MSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 111W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 111W is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-107",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre",
+   "building": "MSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 206W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 206W is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-108",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre",
+   "building": "MSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 211",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 211 is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-109",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre",
+   "building": "MSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 214",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 214 is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-110",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre",
+   "building": "MSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 220",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 220 is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-111",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre",
+   "building": "MSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 221",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 221 is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-112",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre",
+   "building": "MSC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 251",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 251 is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-113",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre, room 255W",
+   "building": "MSC",
+   "floor": "MSC/F02",
+   "room": "255W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 255",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-114",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre, room 272W",
+   "building": "MSC",
+   "floor": "MSC/F02",
+   "room": "272W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 272",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-115",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre, room 273W",
+   "building": "MSC",
+   "floor": "MSC/F02",
+   "room": "273W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 273",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-116",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre, room 293W",
+   "building": "MSC",
+   "floor": "MSC/F02",
+   "room": "293W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 293",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-117",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre, room 456W",
+   "building": "MSC",
+   "floor": "MSC/F04",
+   "room": "456W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 456",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-118",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre, room 487W",
+   "building": "MSC",
+   "floor": "MSC/F04",
+   "room": "487W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 487",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-119",
+   "kind": "help-phone",
+   "name": "Help phone, MacEwan Student Centre, room 489W",
+   "building": "MSC",
+   "floor": "MSC/F04",
+   "room": "489W",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom 489",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-120",
+   "kind": "help-phone",
+   "name": "Help phone, Murray Fraser Hall, floor 2",
+   "building": "MFH",
+   "floor": "MFH/F02",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "2nd floor Law Library entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-121",
+   "kind": "help-phone",
+   "name": "Help phone, Murray Fraser Hall",
+   "building": "MFH",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Loading dock",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-122",
+   "kind": "help-phone",
+   "name": "Help phone, Murray Fraser Hall, floor 3",
+   "building": "MFH",
+   "floor": "MFH/F03",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "3rd floor main hallway",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-123",
+   "kind": "help-phone",
+   "name": "Help phone, Mechanical Engineering Building",
+   "building": "MEB",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "By main doors (north side)",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-124",
+   "kind": "help-phone",
+   "name": "Help phone, Olympic Oval, basement",
+   "building": "OO",
+   "floor": "OO/FB1",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Basement east loading dock",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-125",
+   "kind": "help-phone",
+   "name": "Help phone, Olympic Oval",
+   "building": "OO",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Track east side on wall",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-126",
+   "kind": "help-phone",
+   "name": "Help phone, Olympic Oval",
+   "building": "OO",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "West side on outside wall",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-127",
+   "kind": "help-phone",
+   "name": "Help phone, Olympic Volunteer Centre",
+   "building": "OVC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main front doors",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-128",
+   "kind": "help-phone",
+   "name": "Help phone, Professional Faculties",
+   "building": "PF",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Hallway by room 124",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 124 is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-129",
+   "kind": "help-phone",
+   "name": "Help phone, Professional Faculties",
+   "building": "PF",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "East loading dock",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-130",
+   "kind": "help-phone",
+   "name": "Help phone, Professional Faculties",
+   "building": "PF",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "East main doors into EVDS",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-131",
+   "kind": "help-phone",
+   "name": "Help phone, Professional Faculties, room 1130",
+   "building": "PF",
+   "floor": "PF/F01",
+   "room": "1130",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Inside room 1130",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-132",
+   "kind": "help-phone",
+   "name": "Help phone, Professional Faculties",
+   "building": "PF",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Social work west entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-133",
+   "kind": "help-phone",
+   "name": "Help phone, Professional Faculties",
+   "building": "PF",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Administration entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-134",
+   "kind": "help-phone",
+   "name": "Help phone, Physical Plant",
+   "building": "PP",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside main doors",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-135",
+   "kind": "help-phone",
+   "name": "Help phone, Physical Plant",
+   "building": "PP",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Motor Pool Compound",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-136",
+   "kind": "help-phone",
+   "name": "Help phone, Reeve Theatre",
+   "building": "RT",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Link between Reeve Theatre and Rozsa Centre",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-137",
+   "kind": "help-phone",
+   "name": "Help phone, Reeve Theatre",
+   "building": "RT",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Reeve Theatre link entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-138",
+   "kind": "help-phone",
+   "name": "Help phone, Rozsa Centre",
+   "building": "RC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Loading dock",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-139",
+   "kind": "help-phone",
+   "name": "Help phone, Rozsa Centre",
+   "building": "RC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-140",
+   "kind": "help-phone",
+   "name": "Help phone, Rozsa Centre",
+   "building": "RC",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside room 108A",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "Room 108A is not on our plan."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-141",
+   "kind": "help-phone",
+   "name": "Help phone, Rozsa Centre, room 115",
+   "building": "RC",
+   "floor": "RC/F01",
+   "room": "115",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside room 115",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-142",
+   "kind": "help-phone",
+   "name": "Help phone, Science A, room 27",
+   "building": "SA",
+   "floor": "SA/FB1",
+   "room": "27",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Opposite room 027",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-143",
+   "kind": "help-phone",
+   "name": "Help phone, Science A, room 205",
+   "building": "SA",
+   "floor": "SA/F02",
+   "room": "205",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Opposite room 205",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-144",
+   "kind": "help-phone",
+   "name": "Help phone, Science B",
+   "building": "SB",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Inside link to MSC",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-145",
+   "kind": "help-phone",
+   "name": "Help phone, Science B, room 207",
+   "building": "SB",
+   "floor": "SB/F02",
+   "room": "207",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside room 207",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-146",
+   "kind": "help-phone",
+   "name": "Help phone, Science B, room 407",
+   "building": "SB",
+   "floor": "SB/F04",
+   "room": "407",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside room 407",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-147",
+   "kind": "help-phone",
+   "name": "Help phone, Science B, room 103",
+   "building": "SB",
+   "floor": "SB/F01",
+   "room": "103",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "By room 103",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-148",
+   "kind": "help-phone",
+   "name": "Help phone, Science B, room 103",
+   "building": "SB",
+   "floor": "SB/F01",
+   "room": "103",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Washroom by room 103",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-149",
+   "kind": "help-phone",
+   "name": "Help phone, Scurfield Hall",
+   "building": "SH",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "West entrance, under +15",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-150",
+   "kind": "help-phone",
+   "name": "Help phone, Social Sciences, room 203",
+   "building": "SS",
+   "floor": "SS/F02",
+   "room": "203",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside of room 203",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-151",
+   "kind": "help-phone",
+   "name": "Help phone, Social Sciences, floor 1",
+   "building": "SS",
+   "floor": "SS/F01",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "1st floor Administration",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-152",
+   "kind": "help-phone",
+   "name": "Help phone, Social Sciences",
+   "building": "SS",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor West entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-153",
+   "kind": "help-phone",
+   "name": "Help phone, Social Sciences, room 556",
+   "building": "SS",
+   "floor": "SS/F05",
+   "room": "556",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside of room 556",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-154",
+   "kind": "help-phone",
+   "name": "Help phone, Social Sciences, room 20",
+   "building": "SS",
+   "floor": "SS/FB1",
+   "room": "20",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Basement across from room 020",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-155",
+   "kind": "help-phone",
+   "name": "Help phone, Social Sciences",
+   "building": "SS",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Opposite Science Theatres 068",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-156",
+   "kind": "help-phone",
+   "name": "Help phone, Social Sciences",
+   "building": "SS",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main floor foyer Science Theatres entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-157",
+   "kind": "help-phone",
+   "name": "Help phone, Taylor Family Digital Library",
+   "building": "TFDL",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "East and west entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-158",
+   "kind": "help-phone",
+   "name": "Help phone, Taylor Institute for Teaching and Learning",
+   "building": "TI",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "East side main entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-159",
+   "kind": "help-phone",
+   "name": "Help phone, Taylor Institute for Teaching and Learning",
+   "building": "TI",
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "West side main entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22"
+    }
+   ]
+  },
+  {
+   "id": "help-phone-aurora-hall",
+   "kind": "help-phone",
+   "name": "Help phones, Aurora Hall",
+   "at": [
+    51.074896,
+    -114.134045
+   ],
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main Entrance; Stairwell 1 main floor; Main Floor by elevator; Basement by elevator; Stairwell 2 Main Floor; Exterior West",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "The pin is the middle of the place, not the device."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-cascade-hall",
+   "kind": "help-phone",
+   "name": "Help phones, Cascade Hall",
+   "at": [
+    51.076034,
+    -114.13744
+   ],
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main entrance; East entrance; Inside room 022 (2 locations); Inside room 021 (2 locations); Washroom 020; Washroom 022; Study lounge 023; Washroom 101; Washroom 102",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "The pin is the middle of the place, not the device."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-crowsnest-hall",
+   "kind": "help-phone",
+   "name": "Help phones, Crowsnest Hall",
+   "at": [
+    51.079163,
+    -114.134913
+   ],
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Main entrance; Ground NW stairwell; Ground NE stairwell; Ground SE stairwell; Ground SW stairwell",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "The pin is the middle of the place, not the device."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-international-house",
+   "kind": "help-phone",
+   "name": "Help phones, International House",
+   "at": [
+    51.076152,
+    -114.132814
+   ],
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "By giftshop; By main entrance; Storage area 129; SW emergency exit; Washroom 119W; Washroom 130W; Washroom 131W; Washroom 753W; Washroom 755W",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "The pin is the middle of the place, not the device."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-lot-10",
+   "kind": "help-phone",
+   "name": "Help phone, Lot 10",
+   "at": [
+    51.080095,
+    -114.138954
+   ],
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "attached to kiosk",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "The pin is the middle of the place, not the device."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-lot-11",
+   "kind": "help-phone",
+   "name": "Help phone, Lot 11",
+   "at": [
+    51.080117,
+    -114.136406
+   ],
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "middle of lot and beside CR",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "The pin is the middle of the place, not the device."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-lot-32",
+   "kind": "help-phone",
+   "name": "Help phone, Lot 32",
+   "at": [
+    51.076702,
+    -114.121882
+   ],
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "middle of lot and near main entrance",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "The pin is the middle of the place, not the device."
+    }
+   ]
+  },
+  {
+   "id": "help-phone-yamnuska-hall",
+   "kind": "help-phone",
+   "name": "Help phones, Yamnuska Hall",
+   "at": [
+    51.075148,
+    -114.137266
+   ],
+   "findings": [
+    {
+     "key": "where",
+     "label": "Where",
+     "value": "Outside north and south entrances; Stairwell 1, NW corner of basement; Stairwell 2, NE corner of basement; Stairwell 3, SW corner of basement; Stairwell 4, SE corner of basement",
+     "mark": "fact",
+     "sources": [
+      "phones"
+     ],
+     "asOf": "2020-10-22",
+     "note": "The pin is the middle of the place, not the device."
+    }
+   ]
+  }
+ ]
+}

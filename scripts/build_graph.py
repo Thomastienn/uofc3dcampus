@@ -19,6 +19,8 @@ Edges hold facts only (length, rise, room, accessible); the viewer prices them p
 - locked doors: edges through doors known to need a card or key get locked (nav_access.py)
 - public corridors: corridor edges along an OSM indoor=yes way, or along a line of the university's Indoor Routes map on that
   floor (data/ref/indoor_routes.json, local only: fetch_indoor_routes.py; skipped when absent), get public (nav_access.py)
+- by hand: data/graph_manual.json holds what the plans draw and the parser or tracer misses (a hall drawn as a room, a
+  stair or elevator with no number, a door behind furniture), each with its reason (nav_building.by_hand)
 Rooms left with no edges are listed so they can be fixed by hand.
 
 Then data/graph/campus.json joins the buildings: OSM walkways (data/osm_paths.json, from
@@ -66,7 +68,7 @@ JOBS = 4  # buildings built at once: HSC alone takes a quarter of the work, so m
 def input_hashes():
     """{file name: sha256} of every file the graph is built from, this script, its nav_*.py and build_layout.py included."""
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
-    files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "osm_all.json", "terrain.json", "ramps.json", "access.json", "ref/indoor_routes.json")] + \
+    files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "osm_all.json", "terrain.json", "ramps.json", "access.json", "graph_manual.json", "ref/indoor_routes.json")] + \
         [DATA / b["file"] for b in index] + [Path(__file__)] + \
         [Path(m.__file__) for m in (build_layout, terrain, nav_geometry, nav_building, nav_doors, nav_campus, nav_access, nav_osm)]
     return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None for f in files}
@@ -89,6 +91,13 @@ def doors_of(b, points, rims, halls):
         return []
     return [i for i, p in enumerate(points) if rims[b].distance(p) < DOOR_UNDER.get(b, DOOR_OSM) or (
         rims[b].distance(p) < DOOR_FAR and halls.distance(p) < DOOR_HALL and all(r.distance(p) >= DOOR_OSM for r in rims.values()))]
+
+
+def areas(floor, xf):
+    """A floor's (corridors, rooms, stairs), world, as campus() wants them."""
+    ps = [("walk" if s["kind"] in nav_building.WALK else s["kind"] == "stair", nav_geometry.polygon(xf, s["polygon"]))
+          for s in floor["spaces"] if len(s["polygon"]) > 2]
+    return tuple(shapely.union_all([p for k, p in ps if k == key]) for key in ("walk", False, True))
 
 
 def share(f):
@@ -139,7 +148,7 @@ def main(ids):
 
     def one(b):
         """Building b's graph, written to its file, and the line to print about it."""
-        plans = json.loads((DATA / b["file"]).read_text())
+        plans = nav_building.by_hand(json.loads((DATA / b["file"]).read_text()), layout[b["id"]]["floors"])
         xf = layout[b["id"]]["floors"]
         halls = shapely.union_all([nav_geometry.polygon(xf[f["id"]], s["polygon"]) for f in plans["floors"] if f["id"] in xf and xf[f["id"]]["y"] == 0
                                    for s in f["spaces"] if s["kind"] in nav_building.WALK and len(s["polygon"]) > 2])
@@ -179,11 +188,9 @@ def main(ids):
     walks = {}  # floor id -> (its corridors, rooms, stairs), world: building links join where corridors meet
     for b in (b for b in index if b["id"] in placed):
         xf = layout[b["id"]]["floors"]
-        for f in json.loads((DATA / b["file"]).read_text())["floors"]:
+        for f in nav_building.by_hand(json.loads((DATA / b["file"]).read_text()), xf)["floors"]:
             if f["id"] in xf:
-                ps = [("walk" if s["kind"] in nav_building.WALK else s["kind"] == "stair",
-                       nav_geometry.polygon(xf[f["id"]], s["polygon"])) for s in f["spaces"] if len(s["polygon"]) > 2]
-                walks[f["id"]] = tuple(shapely.union_all([p for k, p in ps if k == key]) for key in ("walk", False, True))
+                walks[f["id"]] = areas(f, xf[f["id"]])
     graph, snapped, exits = campus(placed, ys, ways, world, ground, t["datumM"] if t else None, walks, nav_osm.facts(ways, every["elements"]))
     graph["osmDay"] = every["fetched"]
     for e in graph["edges"]:  # a link into a secured building is one of its ways in

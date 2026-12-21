@@ -7,35 +7,36 @@ import { Popover } from "@astryxdesign/core/Popover";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, GraduationCap, LampDesk, Layers, Map, Mountain, Square, Utensils, type LucideIcon } from "lucide-react";
+import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, GraduationCap, LampDesk, Layers, Map, Mountain, Square, Toilet, Utensils, Zap, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { sceneDate } from "../../life/clock";
+import { loadIndex } from "../../findings/load";
 import { hourSay } from "../../map/places/parking/parking";
 import { size } from "../../ui/Header";
 import { actions, type UIState } from "../../ui/store";
 import { leaveSay } from "../facts/hours/closed";
-import { GROUPS, legend, MAP_MODES, type MapMode } from "./mapModes";
+import { GROUPS, isFound, legend, MAP_MODES, type MapMode } from "./mapModes";
 
 const ICONS: Record<MapMode, LucideIcon> = {
   none: Map, open: DoorOpen, study: LampDesk, food: Utensils, seats: Armchair, parking: CircleParking,
-  faculty: GraduationCap, year: CalendarDays, height: Building2, ground: Mountain,
+  washrooms: Toilet, energy: Zap, faculty: GraduationCap, year: CalendarDays, height: Building2, ground: Mountain,
 };
 
 /** The modes as tiles, one on at a time. A pick closes them, as they cover the legend (and much of the map on a phone). */
-export function MapModePicker({ mode }: { mode: MapMode }) {
+export function MapModePicker({ mode, found }: { mode: MapMode; found: UIState["foundModes"] }) {
   const [open, setOpen] = useState(false);
   const tile = (m: MapMode) => {
     const [name, what] = MAP_MODES[m], Icon = ICONS[m];
     return <ToggleButton key={m} size={size} label={name} tooltip={what} icon={<Icon size={16} />} isPressed={m === mode} onPressedChange={() => { actions.setMapMode(m); setOpen(false); }}>{name}</ToggleButton>;
   };
   return (
-    <Popover label="Map mode" placement="above" alignment="end" width={420} isOpen={open} onOpenChange={setOpen} content={
+    <Popover label="Map mode" placement="above" alignment="end" width={420} isOpen={open} onOpenChange={(o) => { if (o) loadIndex().catch((e) => console.warn("no map modes from the findings", e)); setOpen(o); }} content={
       <VStack gap={3} className="ui-modes">
         {tile("none")}
         {Object.entries(GROUPS).map(([g, title]) => (
           <VStack key={g} gap={1} role="group" aria-label={title}>
             <Text type="label" color="secondary">{title}</Text>
-            <Grid columns={{ minWidth: 124, max: 3 }} gap={1}>{(Object.keys(MAP_MODES) as MapMode[]).filter((m) => MAP_MODES[m][2] === g).map(tile)}</Grid>
+            <Grid columns={{ minWidth: 124, max: 3 }} gap={1}>{(Object.keys(MAP_MODES) as MapMode[]).filter((m) => MAP_MODES[m][2] === g && (!isFound(m) || found?.[m])).map(tile)}</Grid>
           </VStack>
         ))}
       </VStack>
@@ -54,7 +55,7 @@ export function MapLegend({ s }: { s: UIState }) {
       <VStack gap={1}>
         <Text weight="semibold">{later ? "Open when you leave" : MAP_MODES[s.mapMode][1]}</Text>
         {later && <Text type="supporting" color="secondary" hasTabularNumbers>{leaveSay(new Date(s.leaveAt!), sceneDate(location.search))}</Text>}
-        {legend(s.mapMode, s.parking ? hourSay(s.parking.publicAfter) : undefined).map((r) => (
+        {legend(s.mapMode, s.parking ? hourSay(s.parking.publicAfter) : undefined, s.foundModes).map((r) => (
           <HStack key={r.label} gap={2} vAlign="center">
             <Square size={14} fill={r.color} color={r.color} aria-hidden style={{ flexShrink: 0 }} />
             <Text type="supporting" hasTabularNumbers>{r.label}</Text>

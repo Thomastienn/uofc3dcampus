@@ -3,6 +3,37 @@
 Research note for campusfinder (UCalgary main campus), 2026-12-17.
 Question: which public sources, not used yet, hold data that most people on campus would benefit from?
 
+## Since then: the sweep of 2026-12-21
+
+The owner then asked for everything public, joined and analysed. That is the app's findings: `data/findings/`, one file a
+topic, with every source in it and in `data/sources.json`. It corrects this note in these places:
+
+- Row 5a: 611 permits on campus are recorded, not 89.
+- "City bike counters, traffic counters": there are records. The City's traffic studies (CalTRACS), traffic volumes and
+  bicycle counts all have points on or beside campus.
+- "Statistics Canada enrolment by institution": the table page has a browser check, but its bulk CSV files download.
+- "Alberta open data": it does publish enrolment by institution.
+- "Building energy": the university's Energy Demand Management Plan prints it by building, in its appendices.
+- "Green building list" and "OpenAlex": both are read now, the second as totals only.
+- Row 3b: its `items` address is barred by the host's `robots.txt`, so it is not used.
+
+Tried in the sweep and left out:
+
+| Source | Why |
+|---|---|
+| Crime, 311 requests, fire calls | crime by community needs a login or answers 403; 311 requests all sit on the community's centre point; fire calls are city totals |
+| `trafficcounts.calgary.ca` (CalTRACS) | read once; it then answered 403, so nothing asks it again |
+| City photos of 1924 to 2008, and the university's Digital Collections | view only, or terms that bar copying |
+| City map of summer heat | its classes could not be decoded; Landsat gives the same in degrees |
+| OpenStreetMap's edit history | the host refused |
+| SSHRC award files | the host's `robots.txt` bars several AI crawlers; OpenAlex gives the count of awards |
+| CIHR award files | readable, but most of the money goes to departments on the Foothills campus; the count is shown |
+| Cars by year, which paths are dark | too little data to say anything sure |
+| Office hours of instructors | no public page lists them: see [offices.md](offices.md) |
+| Anything on cameras, guards, alarms, control rooms, or stored chemicals and animals | not for a campus map, public or not |
+
+The rest of this note is as written on 2026-12-17 and 18.
+
 ## Verdict
 
 Numbers 1, 2 and 4 were built on 2026-12-18, because a general map app has none of them and they need no new

@@ -1,0 +1,10 @@
+{
+ "source": "https://oval.ucalgary.ca/",
+ "read": "2026-12-21",
+ "note": "Figures as the annual reports print them.",
+ "rows": [
+  {"season": "2023/24", "url": "https://oval.ucalgary.ca/about/37-years-excellence/ar2024", "recordedEntries": 550000, "uniqueUsers": 50000, "skatingAdmissions": 36277, "runningAdmissions": 1465, "seasonPasses": 359, "skateRentals": 12349},
+  {"season": "2024/25", "url": "https://oval.ucalgary.ca/ar2425", "recordedEntries": 550000, "uniqueUsers": 50000, "skatingAdmissions": 31711, "runningAdmissions": 1310, "seasonPasses": 382, "skateRentals": 12349},
+  {"season": "2025/26", "url": "https://oval.ucalgary.ca/ar2526", "recordedEntries": 600000, "uniqueUsers": 54000, "skatingAdmissions": 40956, "runningAdmissions": 1593, "seasonPasses": 417, "skateRentals": 15390}
+ ]
+}

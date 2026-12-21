@@ -7,6 +7,7 @@ import { underTap } from "./campus/selection/underTap";
 import { floorPlans } from "./campus/plan/plans";
 import { loadCampus } from "./campus/loadSequence";
 import { batchWarmer } from "./campus/plan/floorBatch";
+import { showCounts } from "./findings/countLayer.ts";
 import { campusFraming } from "./camera/framing";
 import { exploreView } from "./explore/explore";
 import { satelliteGround } from "./map/ground/satellite";
@@ -151,6 +152,7 @@ function setLayer(l: Layer, on: boolean) {
   else if (l === "shells") setVisible("shell", on);
   else if (l === "textures") exteriors.textures(on && st.graphics().scenery), redraw();
   else if (l === "graph") setVisible("nav", on);
+  else if (l === "counts") void showCounts(tags, on);
 }
 
 /** The Labels, Models and Traffic settings, set as saved (ui/settings/apply.ts). */

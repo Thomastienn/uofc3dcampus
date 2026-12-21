@@ -10,6 +10,7 @@ import { OsmDetails } from "../../../campus/facts/OsmDetails";
 import { PlaceSources } from "../../../campus/facts/PlaceSources";
 import { PlaceFacts, RoomDetails } from "../../../campus/facts/RoomFacts";
 import { MAIN } from "../../../campus/sites";
+import { PlaceFindings } from "../../../findings/FindingGroups";
 import { reach } from "../../../route/reach/live";
 import { Header, size } from "../../../ui/Header";
 import { actions, spotName, ui, type Spot, type UIState } from "../../../ui/store";
@@ -42,6 +43,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack
       {!("kind" in place) && <RoomDetails room={place} />}
       <BookSection place={place} />
       {lot && <LotFacts lot={lot} p={parking!} />}
+      <PlaceFindings place={place} />
       <PlaceSources place={place} />
     </VStack>
   );
