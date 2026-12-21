@@ -87,19 +87,35 @@ export function terrain(t?: TerrainFile | null) {
   };
   const roots = (u: number, q: number): [V, V, V] => (u >= q ? [[0, 0], [n, n], [n, 0]] : [[n, n], [0, 0], [0, n]]);
 
+  // The triangles at() has met, as a flat tree: it runs for every moving car on every frame. Per node: its first child (the second
+  // follows it), ~k for leaf k, 0 not met yet. Per leaf: the height at its right angle and the slopes along u and q.
+  const tree: number[] = [0, 0], planes: number[] = [];
+  function meet(k: number, a: V, b: V, c: V) {
+    if (!leaf(c, mid(a, b))) {
+      if (finest(a, c)) throw new Error(`terrain: no triangle at ${c}`); // a broken file
+      tree[k] = tree.push(0, 0) - 2;
+      return;
+    }
+    const hc = hgt.get(key(c))!, slope = (p: V) => (hgt.get(key(p))! - hc) / ((p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2), sa = slope(a), sb = slope(b);
+    tree[k] = ~(planes.push(hc, sa * (a[0] - c[0]) + sb * (b[0] - c[0]), sa * (a[1] - c[1]) + sb * (b[1] - c[1])) / 3 - 1);
+  }
+
   /** Ground y at lattice coordinates u, q (clamped to the mesh): the plane of the leaf triangle under it. */
   function at(u: number, q: number) {
     u = Math.min(Math.max(u, 0), w - 1e-9), q = Math.min(Math.max(q, 0), h - 1e-9);
-    let [a, b, c] = roots(u, q);
-    for (let md = mid(a, b); !leaf(c, md); md = mid(a, b)) {
-      if (finest(a, c)) throw new Error(`terrain: no triangle at ${u}, ${q}`); // a broken file
-      [a, b, c] = side(c, md, a)([u, q]) >= 0 ? [c, a, md] : [b, c, md];
+    // corners a, b, c of the triangle at node k (as roots() gives them)
+    let k = u >= q ? 0 : 1, au = k * n, aq = k * n, bu = n - au, bq = n - aq, cu = bu, cq = aq;
+    for (;;) {
+      if (!tree[k]) meet(k, [au, aq], [bu, bq], [cu, cq]);
+      if (tree[k] < 0) break;
+      const mu = (au + bu) / 2, mq = (aq + bq) / 2, ou = cu, oq = cq;
+      // a's side of the line c-m, then b's
+      if ((u - mu) * (au - mu) + (q - mq) * (aq - mq) >= 0) (k = tree[k]), (bu = au), (bq = aq), (au = ou), (aq = oq);
+      else (k = tree[k] + 1), (au = bu), (aq = bq), (bu = ou), (bq = oq);
+      (cu = mu), (cq = mq);
     }
-    // right angle at c: the point's position along the legs c-a and c-b
-    const ha = hgt.get(key(a))!, hb = hgt.get(key(b))!, hc = hgt.get(key(c))!;
-    const la = ((u - c[0]) * (a[0] - c[0]) + (q - c[1]) * (a[1] - c[1])) / ((a[0] - c[0]) ** 2 + (a[1] - c[1]) ** 2);
-    const lb = ((u - c[0]) * (b[0] - c[0]) + (q - c[1]) * (b[1] - c[1])) / ((b[0] - c[0]) ** 2 + (b[1] - c[1]) ** 2);
-    return hc + la * (ha - hc) + lb * (hb - hc);
+    const p = 3 * ~tree[k];
+    return planes[p] + planes[p + 1] * (u - cu) + planes[p + 2] * (q - cq);
   }
 
   /** Ground y (m) at world x, z. */
