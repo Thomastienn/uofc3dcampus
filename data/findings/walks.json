@@ -1,0 +1,2488 @@
+{
+ "formatVersion": 1,
+ "topic": "walks",
+ "title": "Walks between classes",
+ "sources": {
+  "plans": {
+   "name": "University of Calgary, floor plans (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com",
+   "licence": null,
+   "read": "2026-11-28",
+   "made": "2020 to 2025"
+  },
+  "classrooms": {
+   "name": "University of Calgary Classroom Search Tool",
+   "url": "https://www.ucalgary.ca/student-services/calendar-scheduling/general-assignment-rooms/classroom-search-tool",
+   "licence": null,
+   "read": "2026-12-05",
+   "made": null
+  },
+  "osm": {
+   "name": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright",
+   "licence": "ODbL 1.0",
+   "read": "2026-12-17",
+   "made": null
+  }
+ },
+ "methods": {
+  "walk": {
+   "formula": "Every classroom to every classroom in another building, each pair counted as its seats multiplied. Minutes: metres at 80 a minute, plus stairs, climbs and elevator waits.",
+   "check": "300 random routes, half of them step-free, cost the same here as in the app's own directions.",
+   "wrongIf": "doors, crowds or a slower pace add time, or the walking map lacks a way."
+  },
+  "gap": {
+   "formula": "The middle walk between the classrooms of two buildings, against 10 minutes.",
+   "check": "300 random routes, half of them step-free, cost the same here as in the app's own directions. The gap is the timetable's: 2,045 of 3,959 class ends in a Winter 2027 week have the next common start 10 minutes later.",
+   "wrongIf": "people walk faster or slower than 80 metres a minute, or leave late."
+  },
+  "indoors": {
+   "formula": "Every classroom to every classroom in another building, each pair counted as its seats multiplied. The share with a way on the walking map that has no step outdoors.",
+   "check": "The university's Indoor Building Routes map (November 2025) joins 435 pairs of these buildings indoors; we find a way for 435 of them. Our walking map was corrected from that map, so this is only partly a separate check.",
+   "wrongIf": "a hall on the way is locked, or an indoor link is missing from the walking map."
+  },
+  "step-free": {
+   "formula": "Rooms a route without stairs or known barriers reaches from the busiest spot outdoors, of the rooms any route reaches.",
+   "check": "Reaches 212 of the 212 classrooms the Classroom Search Tool says a wheelchair gets into, but also 8 of the 8 it lists with no elevator or no access, so it can say too much.",
+   "wrongIf": "a plan lacks an elevator or a step inside a room, or a door is too heavy or narrow."
+  },
+  "busy": {
+   "formula": "Every classroom to every classroom in another building, each pair counted as its seats multiplied. The share whose way in the app passes this point.",
+   "check": "300 random routes, half of them step-free, cost the same here as in the app's own directions. Nobody has counted people there to compare.",
+   "wrongIf": "people do not move evenly between seats, or avoid the cold or crowds."
+  }
+ },
+ "places": {
+  "AB": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 8.7,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "EEEL 12 min, CCIT 12 min, BI 12 min, ENC 12 min, MS 11 min, ENA 11 min, ES 11 min, ENB 11 min, ICT 11 min, END 11 min, ENE 11 min, ENG 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 88,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "AD": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 4.7,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "No building with classrooms",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "BI": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.3,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "AB 12 min, CCIT 12 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 97,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "CC": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 97,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "CCIT": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 8.2,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "MTH 14 min, SH 14 min, EDT 13 min, EDC 12 min, AB 12 min, BI 12 min, PF 11 min, SS 11 min, MFH 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 99,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "CDC": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 88,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "CHC": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 5.6,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "No building with classrooms",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "CHD": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "CHE": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.2,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "No building with classrooms",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "CHF": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.2,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "No building with classrooms",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "CHG": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 93,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "CSSH": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "DC": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "note": "Our walking map does not join all its elevators, so we cannot tell."
+   }
+  ],
+  "EDC": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.2,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "CCIT 12 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "EDT": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.1,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "CCIT 13 min, ENE 11 min, ENF 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "EEEL": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.3,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "AB 13 min, MTH 12 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 0,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 99,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "ENA": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.1,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "MTH 11 min, AB 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 99,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "ENB": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.0,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "MTH 12 min, AB 11 min, SH 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "ENC": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.3,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "MTH 12 min, AB 12 min, SH 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 99,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "END": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.5,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "MTH 12 min, SH 11 min, AB 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "ENE": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.8,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "MTH 12 min, SH 11 min, EDT 11 min, AB 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "ENF": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.7,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "MTH 12 min, SH 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 96,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "ENG": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.2,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "MTH 12 min, AB 11 min, SH 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "ERR": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "ES": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 5.3,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "AB 11 min, MTH 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 99,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "GR": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "HNSC": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 5.2,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "No building with classrooms",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 86,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "HP": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 36,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "ICT": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 5.7,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "MTH 11 min, AB 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "KNA": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.7,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "MTH 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 88,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "KNB": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 7.0,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "MTH 11 min, SH 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "LSIH": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 78,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "MEB": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 99,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "MF": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "MFH": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 5.3,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "CCIT 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 96,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "MH": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 97,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "MS": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 5.4,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "AB 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 99,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "MSC": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 99,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "MT": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "note": "Its floor plan does not show enough of its elevators to tell."
+   }
+  ],
+  "MTH": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 7.9,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "CCIT 14 min, ENE 12 min, ENF 12 min, END 12 min, ENC 12 min, ENA 12 min, ENB 12 min, ENG 11 min, ICT 11 min, EEEL 11 min, KNB 11 min, ES 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "note": "Its floor plan does not show enough of its elevators to tell."
+   }
+  ],
+  "OO": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 91,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "OVC": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "PF": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 5.2,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "CCIT 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 95,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "PP": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "note": "Its floor plan does not show enough of its elevators to tell."
+   }
+  ],
+  "RC": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 87,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "RT": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 89,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "SA": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 4.6,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "No building with classrooms",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "SB": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 4.6,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "No building with classrooms",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 99,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "SH": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 6.8,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "CCIT 13 min, ENF 11 min, ENE 11 min, END 11 min, ENC 11 min, ENA 11 min, ENB 11 min, KNB 11 min, ENG 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "SS": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 5.4,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "CCIT 11 min",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 95,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "ST": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 5.2,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "No building with classrooms",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 98,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "TFDL": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "TI": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk to classrooms elsewhere",
+    "value": 5.4,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "too-far",
+    "label": "More than 10 minutes' walk away",
+    "value": "No building with classrooms",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "method": "gap"
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks to classrooms elsewhere that can stay indoors",
+    "value": 0,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 99,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free"
+   }
+  ],
+  "TRB": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 100,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "It has no listed classroom to check this against."
+   }
+  ],
+  "URC": [
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": null,
+    "mark": "unknown",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "note": "Our walking map does not join all its elevators, so we cannot tell."
+   }
+  ],
+  "campus": [
+   {
+    "key": "walk-mean",
+    "label": "Average walk between classrooms in two buildings",
+    "value": 5.8,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "min",
+    "method": "walk",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "over-gap",
+    "label": "Walks between classrooms longer than 10 minutes",
+    "value": 5.3,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "gap",
+    "note": "42 of 496 pairs of buildings are that far apart."
+   },
+   {
+    "key": "indoor-share",
+    "label": "Walks between classrooms that can stay indoors",
+    "value": 97,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm",
+     "classrooms"
+    ],
+    "unit": "%",
+    "method": "indoors",
+    "note": "Counted by seats, not people."
+   },
+   {
+    "key": "step-free",
+    "label": "Rooms a step-free way reaches",
+    "value": 97,
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "unit": "%",
+    "method": "step-free",
+    "note": "Without DC, MT, MTH, PP, URC, where we cannot tell."
+   }
+  ]
+ },
+ "spots": [
+  {
+   "id": "busy-01",
+   "kind": "busy-spot",
+   "at": [
+    51.078236,
+    -114.127769
+   ],
+   "name": "Outside, between Administration and Hunter Student Commons",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classrooms that pass here",
+     "value": 19.1,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "Counted by seats, not people."
+    }
+   ]
+  },
+  {
+   "id": "busy-02",
+   "kind": "busy-spot",
+   "at": [
+    51.078889,
+    -114.129315
+   ],
+   "name": "Outside, between MacEwan Hall and Science B",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classrooms that pass here",
+     "value": 16.5,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "Counted by seats, not people."
+    }
+   ]
+  },
+  {
+   "id": "busy-03",
+   "kind": "busy-spot",
+   "at": [
+    51.079058,
+    -114.127603
+   ],
+   "name": "Outside, between Science A and Social Sciences",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classrooms that pass here",
+     "value": 16.4,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "Counted by seats, not people."
+    }
+   ]
+  },
+  {
+   "id": "busy-04",
+   "kind": "busy-spot",
+   "at": [
+    51.077764,
+    -114.127231
+   ],
+   "name": "Outside, between Administration and Professional Faculties",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classrooms that pass here",
+     "value": 15.5,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "Counted by seats, not people."
+    }
+   ]
+  },
+  {
+   "id": "busy-05",
+   "kind": "busy-spot",
+   "at": [
+    51.080109,
+    -114.129268
+   ],
+   "name": "Earth Sciences, floor 01",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classrooms that pass here",
+     "value": 15.3,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "Counted by seats, not people."
+    }
+   ],
+   "building": "ES",
+   "floor": "ES/F01"
+  },
+  {
+   "id": "busy-06",
+   "kind": "busy-spot",
+   "at": [
+    51.07696,
+    -114.126486
+   ],
+   "name": "Education Classroom Block, floor 02",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classrooms that pass here",
+     "value": 14.9,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "Counted by seats, not people."
+    }
+   ],
+   "building": "EDC",
+   "floor": "EDC/F02"
+  },
+  {
+   "id": "busy-07",
+   "kind": "busy-spot",
+   "at": [
+    51.079044,
+    -114.130186
+   ],
+   "name": "Outside, between MacEwan Hall and Science B",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classrooms that pass here",
+     "value": 14.4,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "Counted by seats, not people."
+    }
+   ]
+  },
+  {
+   "id": "busy-08",
+   "kind": "busy-spot",
+   "at": [
+    51.07712,
+    -114.128988
+   ],
+   "name": "Outside, between Murray Fraser Hall and MacKimmie Tower",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classrooms that pass here",
+     "value": 13.9,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "Counted by seats, not people."
+    }
+   ]
+  },
+  {
+   "id": "busy-09",
+   "kind": "busy-spot",
+   "at": [
+    51.078647,
+    -114.128408
+   ],
+   "name": "Outside, between Science A and Hunter Student Commons",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classrooms that pass here",
+     "value": 13.0,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "Counted by seats, not people."
+    }
+   ]
+  },
+  {
+   "id": "busy-10",
+   "kind": "busy-spot",
+   "at": [
+    51.080206,
+    -114.130426
+   ],
+   "name": "Information and Communication Technology, floor 01",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classrooms that pass here",
+     "value": 12.8,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "Counted by seats, not people."
+    }
+   ],
+   "building": "ICT",
+   "floor": "ICT/F01"
+  },
+  {
+   "id": "busy-11",
+   "kind": "busy-spot",
+   "at": [
+    51.079956,
+    -114.1273
+   ],
+   "name": "Mathematical Sciences, floor 01",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classrooms that pass here",
+     "value": 12.6,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "Counted by seats, not people."
+    }
+   ],
+   "building": "MS",
+   "floor": "MS/F01"
+  },
+  {
+   "id": "busy-12",
+   "kind": "busy-spot",
+   "at": [
+    51.079899,
+    -114.13163
+   ],
+   "name": "Outside, between Engineering Block G and Engineering Block A",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classrooms that pass here",
+     "value": 11.9,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "Counted by seats, not people."
+    }
+   ]
+  }
+ ]
+}
