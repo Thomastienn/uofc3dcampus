@@ -219,25 +219,25 @@
   },
   "cf_glass_blue": {
    "use": "blue-tinted vision glass",
-   "color": "#36536b",
+   "color": "#46565f",
    "metallic": 0.65,
    "roughness": 0.06
   },
   "cf_glass_green": {
    "use": "green-tinted vision glass",
-   "color": "#3d6a60",
+   "color": "#4a6660",
    "metallic": 0.65,
    "roughness": 0.06
   },
   "cf_glass_dark": {
    "use": "dark grey / smoked vision glass",
-   "color": "#262b31",
+   "color": "#2c2e2e",
    "metallic": 0.55,
    "roughness": 0.05
   },
   "cf_glass_clear": {
    "use": "clear / reflective vision glass, curtain walls",
-   "color": "#7d939f",
+   "color": "#838f94",
    "metallic": 0.75,
    "roughness": 0.05
   },

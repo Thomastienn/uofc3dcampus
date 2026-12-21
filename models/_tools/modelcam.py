@@ -94,11 +94,24 @@ SKY, SUN = 0.7, 2.6   # calibrated: 64 % grey on a sunlit wall renders 64 %
 
 
 def render_setup(scene=None, samples=32):
-    """Cycles CPU, neutral sky + white sun, dark-green ground; returns the temporary objects. A sunlit wall renders in its
+    """Cycles (on the GPU when there is one), neutral sky + white sun, dark-green ground; returns the temporary objects. A sunlit wall renders in its
     own library colour. Env MK_GROUND: ground height in metres (default 0), for views of storeys below z = 0."""
     scene = scene or bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA"):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:                          # this Blender has no such backend
+            continue
+        prefs.get_devices()
+        for d in prefs.devices:
+            d.use = d.type == kind
+        if any(d.use for d in prefs.devices):
+            scene.cycles.device = "GPU"
+            break
+    else:
+        scene.cycles.device = "CPU"
     scene.cycles.samples = samples
     scene.cycles.use_denoising = True
     scene.view_settings.view_transform = "Standard"
