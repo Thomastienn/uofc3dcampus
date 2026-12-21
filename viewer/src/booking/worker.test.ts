@@ -131,6 +131,16 @@ test("book: two hours with the second taken are refused before anything is held"
   assert.deepEqual(calls.map((c) => c.path), ["/spaces/availability/grid"]);
 });
 
+test("book: an hour past midnight, which the start day's grid does not list, is left to the library", async () => {
+  const start = "2026-12-14 23:00:00", end = "2026-12-15 01:00:00", late = { ...SLOT, start, end: "2026-12-15 00:00:00" };
+  const held = [{ ...PENDING, start, end: late.end, options: [late.end, end] }, { ...PENDING, start, end }];
+  const { fetcher } = libcal({
+    "/spaces/availability/grid": () => Response.json({ slots: [late] }),
+    "/spaces/availability/booking/add": () => Response.json({ bookings: [held.shift()] }),
+  });
+  assert.equal((await handle(post({ ...BOOK, start, end }), fetcher)).status, 200);
+});
+
 test("checkBook: names, email and times are required", () => {
   assert.equal(typeof checkBook(BOOK), "object");
   assert.equal(typeof checkBook({ ...BOOK, email: "nope" }), "string");

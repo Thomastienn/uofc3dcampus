@@ -67,9 +67,10 @@ export async function book(r: BookRequest, fetcher?: typeof fetch): Promise<Book
   const range = { lid: r.lid, gid: r.gid, start: day(r.start), end: nextDay(day(r.start)) };
   const free = (await rawGrid(get, r.lid, r.gid, range.start, range.end)).filter((s) => s.itemId === r.eid && !s.className);
   const slot = free.find((s) => s.start === r.start);
-  // every hour up to the end, before the first is held: a hold left behind would make the visitor's next try say "just taken"
+  // every hour up to the end, before the first is held: a hold left behind would make the visitor's next try say "just taken".
+  // Past midnight the grid read here does not say: the library then answers with the end times it offers.
   let end = slot?.end;
-  while (end && end < r.end) end = free.find((s) => s.start === end)?.end;
+  while (end && end < r.end && day(end) === range.start) end = free.find((s) => s.start === end)?.end;
   if (!slot || !end) return { error: "That time was just taken. Pick another." };
   const add = (payload: object) => get("/spaces/availability/booking/add", form({ ...payload, ...range })).then((t) => JSON.parse(t) as { bookings?: Pending[]; limitIssues?: unknown });
   let cart = await add({ add: { eid: r.eid, seat_id: 0, gid: r.gid, lid: r.lid, start: r.start.slice(0, 16), checksum: slot.checksum } });
