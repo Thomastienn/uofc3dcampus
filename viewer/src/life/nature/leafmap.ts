@@ -22,19 +22,20 @@ const SPREADS = [
  *  sqrt(((2r + 1)^2 - 1) / 4) texels, in time independent of r. */
 export function blur(f: Float32Array, w: number, h: number, r: number) {
   const line = new Float32Array(Math.max(w, h)), out = new Float32Array(Math.max(w, h));
-  const pass = (n: number, at: (i: number) => number) => {
-    for (let i = 0; i < n; i++) line[i] = f[at(i)];
+  // n cells from start, step apart
+  const pass = (n: number, start: number, step: number) => {
+    for (let i = 0; i < n; i++) line[i] = f[start + i * step];
     let s = 0;
     for (let i = -r; i <= r; i++) s += line[Math.min(n - 1, Math.max(0, i))];
     for (let i = 0; i < n; i++) {
       out[i] = s / (2 * r + 1);
       s += line[Math.min(n - 1, i + r + 1)] - line[Math.max(0, i - r)];
     }
-    for (let i = 0; i < n; i++) f[at(i)] = out[i];
+    for (let i = 0; i < n; i++) f[start + i * step] = out[i];
   };
   for (let k = 0; k < 3; k++) {
-    for (let j = 0; j < h; j++) pass(w, (i) => j * w + i);
-    for (let i = 0; i < w; i++) pass(h, (j) => j * w + i);
+    for (let j = 0; j < h; j++) pass(w, j * w, 1);
+    for (let i = 0; i < w; i++) pass(h, i, w);
   }
 }
 
