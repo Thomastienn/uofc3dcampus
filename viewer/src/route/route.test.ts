@@ -51,6 +51,16 @@ function setup() {
 beforeEach(() => ui.set({ route: null }));
 const names = () => ui.get().route!.stops.map((s) => (s as PoiRef).name);
 
+test("a dropped download is asked for again by the next route", async () => {
+  const { route, ids } = setup();
+  down = true;
+  await route.to(spot("a"), spot("d"));
+  assert.equal(ids(), undefined);
+  down = false;
+  await route.to(spot("a"), spot("d"));
+  assert.equal(ids(), "abcd");
+});
+
 test("clear during a search leaves no route", async () => {
   const { route, ids } = setup();
   const found = route.to(spot("a"), spot("d"));

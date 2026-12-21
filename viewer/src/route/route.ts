@@ -42,9 +42,15 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
   /** One route finder over every loaded building joined by the campus graph, built on first use. */
   let osmDay = ""; // the day the campus graph's OSM tags were fetched
   let finder: Promise<ReturnType<typeof navigator>> | null = null;
-  const campusFinder = () =>
-    (finder ??= Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty))))
-      .then((gs) => ((osmDay = gs.at(-1)!.osmDay ?? ""), navigator(merge(gs), () => (mode === "fastest" ? 1 : icy(routeWeather()))))));
+  const campusFinder = () => {
+    if (finder) return finder;
+    const p = Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty)))).then((gs) => {
+      if (gs.includes(empty) && finder === p) finder = null; // a download dropped: the next route asks for it again
+      osmDay = gs.at(-1)!.osmDay ?? "";
+      return navigator(merge(gs), () => (mode === "fastest" ? 1 : icy(routeWeather())));
+    });
+    return (finder = p);
+  };
   const lines = routeLines({ scene, camera, labels, redraw }, campus);
   /** Drop the route lines and the walk: back to the plain map. */
   const dropRoute = () => (lines.clear(), hooks.endWalk(), redraw());
