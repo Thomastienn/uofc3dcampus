@@ -1,0 +1,422 @@
+{
+ "source": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/Washrooms/FeatureServer/0",
+ "read": "2026-12-21",
+ "rows": [
+  {
+   "OBJECTID": 5,
+   "WashroomType": "Single-User",
+   "BabyChange": "No",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "381W",
+   "Floor": "3",
+   "at": [
+    51.076792,
+    -114.126608
+   ]
+  },
+  {
+   "OBJECTID": 6,
+   "WashroomType": "Single-User",
+   "BabyChange": "Yes",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "118W",
+   "Floor": "1",
+   "at": [
+    51.081095,
+    -114.129473
+   ]
+  },
+  {
+   "OBJECTID": 9,
+   "WashroomType": "Single-User",
+   "BabyChange": "Yes",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "487W, 489W",
+   "Floor": "4",
+   "at": [
+    51.078337,
+    -114.131641
+   ]
+  },
+  {
+   "OBJECTID": 10,
+   "WashroomType": "Single-User",
+   "BabyChange": "Yes",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "1223W, 1244W, 1245W, 2247W, 3229W",
+   "Floor": "1, 2, 3",
+   "at": [
+    51.077366,
+    -114.127019
+   ]
+  },
+  {
+   "OBJECTID": 11,
+   "WashroomType": "Single-User",
+   "BabyChange": "No",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "131W, 133W",
+   "Floor": "1",
+   "at": [
+    51.079379,
+    -114.127804
+   ]
+  },
+  {
+   "OBJECTID": 12,
+   "WashroomType": "Single-User",
+   "BabyChange": "No",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "113W",
+   "Floor": "1",
+   "at": [
+    51.079258,
+    -114.129655
+   ]
+  },
+  {
+   "OBJECTID": 13,
+   "WashroomType": "Single-User",
+   "BabyChange": "No",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "294W, 393W",
+   "Floor": "2, 3",
+   "at": [
+    51.077135,
+    -114.125105
+   ]
+  },
+  {
+   "OBJECTID": 14,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Women",
+   "Accessible": "Yes",
+   "Description": "49W, 187W, 283W, 383W, 493W, 583W",
+   "Floor": "G, 1, 2, 3, 4, 5",
+   "at": [
+    51.079873,
+    -114.125927
+   ]
+  },
+  {
+   "OBJECTID": 16,
+   "WashroomType": "Single-User",
+   "BabyChange": "No",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "222X",
+   "Floor": "2",
+   "at": [
+    51.080424,
+    -114.130844
+   ]
+  },
+  {
+   "OBJECTID": 17,
+   "WashroomType": "Single-User",
+   "BabyChange": "No",
+   "Gender": "Gender-Neutral",
+   "Accessible": "No",
+   "Description": "284W",
+   "Floor": "2",
+   "at": [
+    51.079002,
+    -114.131307
+   ]
+  },
+  {
+   "OBJECTID": 18,
+   "WashroomType": "Multi-User",
+   "BabyChange": "No",
+   "Gender": "Gender-Neutral",
+   "Accessible": "No",
+   "Description": "206W",
+   "Floor": "2",
+   "at": [
+    51.078629,
+    -114.130481
+   ]
+  },
+  {
+   "OBJECTID": 19,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Women",
+   "Accessible": "Yes",
+   "Description": "153W",
+   "Floor": "1",
+   "at": [
+    51.077694,
+    -114.133682
+   ]
+  },
+  {
+   "OBJECTID": 20,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Men",
+   "Accessible": "Yes",
+   "Description": "152W",
+   "Floor": "1",
+   "at": [
+    51.077728,
+    -114.133588
+   ]
+  },
+  {
+   "OBJECTID": 21,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "A163W",
+   "Floor": "1",
+   "at": [
+    51.077331,
+    -114.133287
+   ]
+  },
+  {
+   "OBJECTID": 22,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Women",
+   "Accessible": "Yes",
+   "Description": "113W",
+   "Floor": "1",
+   "at": [
+    51.077266,
+    -114.132736
+   ]
+  },
+  {
+   "OBJECTID": 23,
+   "WashroomType": "Single-User",
+   "BabyChange": "Yes",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "108W",
+   "Floor": "1",
+   "at": [
+    51.077161,
+    -114.132482
+   ]
+  },
+  {
+   "OBJECTID": 24,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "223W",
+   "Floor": "2",
+   "at": [
+    51.077393,
+    -114.134967
+   ]
+  },
+  {
+   "OBJECTID": 25,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Women",
+   "Accessible": "Yes",
+   "Description": "220W",
+   "Floor": "2",
+   "at": [
+    51.077258,
+    -114.134859
+   ]
+  },
+  {
+   "OBJECTID": 26,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "MTH112W, MTH212W, MTH312W, MTH412W",
+   "Floor": "1, 2, 3, 4",
+   "at": [
+    51.076681,
+    -114.12481
+   ]
+  },
+  {
+   "OBJECTID": 27,
+   "WashroomType": "Single-User",
+   "BabyChange": "No",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "MTH121W, MTH123W",
+   "Floor": "1",
+   "at": [
+    51.076931,
+    -114.124855
+   ]
+  },
+  {
+   "OBJECTID": 28,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Women",
+   "Accessible": "Yes",
+   "Description": "201W, 303W, 703W, 1003W, 1103W",
+   "Floor": "2, 3, 7, 10, 11",
+   "at": [
+    51.077034,
+    -114.126037
+   ]
+  },
+  {
+   "OBJECTID": 29,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "1303W",
+   "Floor": "13",
+   "at": [
+    51.077008,
+    -114.126012
+   ]
+  },
+  {
+   "OBJECTID": 30,
+   "WashroomType": "Single-User",
+   "BabyChange": "Yes",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "219W",
+   "Floor": "2",
+   "at": [
+    51.078205,
+    -114.127086
+   ]
+  },
+  {
+   "OBJECTID": 31,
+   "WashroomType": "Single-User",
+   "BabyChange": "Yes",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "3303",
+   "Floor": "3",
+   "at": [
+    51.077043,
+    -114.12819
+   ]
+  },
+  {
+   "OBJECTID": 32,
+   "WashroomType": "Single-User",
+   "BabyChange": "No",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "3302W",
+   "Floor": "3",
+   "at": [
+    51.077,
+    -114.128214
+   ]
+  },
+  {
+   "OBJECTID": 33,
+   "WashroomType": "Multi-User",
+   "BabyChange": "No",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "211W, 217W, 311W, 317W, 411W, 417W",
+   "Floor": "2, 3, 4",
+   "at": [
+    51.077935,
+    -114.129222
+   ]
+  },
+  {
+   "OBJECTID": 34,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Women",
+   "Accessible": "Yes",
+   "Description": "E102W",
+   "Floor": "1",
+   "at": [
+    51.076334,
+    -114.130016
+   ]
+  },
+  {
+   "OBJECTID": 35,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Men",
+   "Accessible": "Yes",
+   "Description": "E101W",
+   "Floor": "1",
+   "at": [
+    51.076309,
+    -114.130086
+   ]
+  },
+  {
+   "OBJECTID": 36,
+   "WashroomType": "Single-User",
+   "BabyChange": "Yes",
+   "Gender": "Gender-Neutral",
+   "Accessible": "Yes",
+   "Description": "124W, 122W",
+   "Floor": "1",
+   "at": [
+    51.076638,
+    -114.129166
+   ]
+  },
+  {
+   "OBJECTID": 37,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Women",
+   "Accessible": "Yes",
+   "Description": "117W",
+   "Floor": "1",
+   "at": [
+    51.076648,
+    -114.129121
+   ]
+  },
+  {
+   "OBJECTID": 38,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Women",
+   "Accessible": "Yes",
+   "Description": "107W",
+   "Floor": "1",
+   "at": [
+    51.076821,
+    -114.130653
+   ]
+  },
+  {
+   "OBJECTID": 39,
+   "WashroomType": "Multi-User",
+   "BabyChange": "Yes",
+   "Gender": "Women",
+   "Accessible": "Yes",
+   "Description": "151W, 251W",
+   "Floor": "1, 2",
+   "at": [
+    51.077569,
+    -114.129899
+   ]
+  }
+ ]
+}

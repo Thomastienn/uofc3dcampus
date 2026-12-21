@@ -1,0 +1,19 @@
+{
+ "note": "Joins made by hand for scripts/build_counts.py.",
+ "roads": {
+  "why": "The City names its yearly traffic lines by code (32AVNW3). The street is read from the code and checked against where the line runs.",
+  "32AVNW": "32 Avenue NW", "24AVN": "24 Avenue NW", "CRWCHLD": "Crowchild Trail NW", "CAMPUSDR": "Campus Drive NW",
+  "CLLEGIATBV": "Collegiate Boulevard NW", "CHARLESW": "Charleswood Drive NW", "UNIVDRNW": "University Drive NW", "UNIV1": "University Drive NW"
+ },
+ "addresses": {
+  "why": "One address stands for one building on the building pages, or for several. These are the ones a licence uses.",
+  "402 COLLEGIATE BV NW": "MSC", "424 COLLEGIATE BV NW": "MH", "121 UNIVERSITY CO NW": "KNA", "527 CAMPUS PL NW": "SS",
+  "410 UNIVERSITY CO NW": "TFDL", "856 CAMPUS PL NW": "ICT", "2750 UNIVERSITY WY NW": "EDT",
+  "notes": {
+   "856 CAMPUS PL NW": "The building page says 856 Campus Drive NW for ICT; the City says Campus Place, and its point stands there.",
+   "2750 UNIVERSITY WY NW": "Shared with the Education Block; the one licence there names the Education Tower.",
+   "2500 UNIVERSITY DR NW": "The university's own address: which building is not said, so it counts for the campus only.",
+   "3500 24 AV NW": "Yamnuska Hall, a residence our plans do not cover, so it counts for the campus only."
+  }
+ }
+}
