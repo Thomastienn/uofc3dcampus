@@ -5188,81 +5188,9 @@
     "asOf": "Winter 2027"
    },
    {
-    "key": "free-0830",
-    "label": "Listed classrooms free at 8:30",
-    "value": "Mon 197, Tue 192, Wed 206, Thu 185, Fri 213",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-0900",
-    "label": "Listed classrooms free at 9:00",
-    "value": "Mon 117, Tue 176, Wed 134, Thu 174, Fri 147",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-0930",
-    "label": "Listed classrooms free at 9:30",
-    "value": "Mon 94, Tue 97, Wed 112, Thu 95, Fri 141",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
     "key": "free-1000",
     "label": "Listed classrooms free at 10:00",
     "value": "Mon 89, Tue 91, Wed 113, Thu 95, Fri 132",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-1030",
-    "label": "Listed classrooms free at 10:30",
-    "value": "Mon 87, Tue 91, Wed 112, Thu 96, Fri 133",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-1100",
-    "label": "Listed classrooms free at 11:00",
-    "value": "Mon 84, Tue 90, Wed 93, Thu 89, Fri 117",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-1130",
-    "label": "Listed classrooms free at 11:30",
-    "value": "Mon 76, Tue 87, Wed 90, Thu 81, Fri 113",
     "mark": "signal",
     "sources": [
      "search",
@@ -5284,81 +5212,9 @@
     "asOf": "Winter 2027"
    },
    {
-    "key": "free-1230",
-    "label": "Listed classrooms free at 12:30",
-    "value": "Mon 147, Tue 120, Wed 146, Thu 108, Fri 164",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-1300",
-    "label": "Listed classrooms free at 13:00",
-    "value": "Mon 111, Tue 108, Wed 116, Thu 92, Fri 141",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-1330",
-    "label": "Listed classrooms free at 13:30",
-    "value": "Mon 113, Tue 113, Wed 117, Thu 99, Fri 141",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
     "key": "free-1400",
     "label": "Listed classrooms free at 14:00",
     "value": "Mon 98, Tue 96, Wed 114, Thu 81, Fri 146",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-1430",
-    "label": "Listed classrooms free at 14:30",
-    "value": "Mon 97, Tue 98, Wed 114, Thu 84, Fri 145",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-1500",
-    "label": "Listed classrooms free at 15:00",
-    "value": "Mon 109, Tue 111, Wed 127, Thu 103, Fri 170",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-1530",
-    "label": "Listed classrooms free at 15:30",
-    "value": "Mon 114, Tue 125, Wed 123, Thu 117, Fri 174",
     "mark": "signal",
     "sources": [
      "search",
@@ -5380,42 +5236,6 @@
     "asOf": "Winter 2027"
    },
    {
-    "key": "free-1630",
-    "label": "Listed classrooms free at 16:30",
-    "value": "Mon 155, Tue 138, Wed 142, Thu 130, Fri 209",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-1700",
-    "label": "Listed classrooms free at 17:00",
-    "value": "Mon 203, Tue 210, Wed 198, Thu 208, Fri 219",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-1730",
-    "label": "Listed classrooms free at 17:30",
-    "value": "Mon 204, Tue 209, Wed 205, Thu 208, Fri 219",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
     "key": "free-1800",
     "label": "Listed classrooms free at 18:00",
     "value": "Mon 217, Tue 219, Wed 212, Thu 215, Fri 233",
@@ -5428,81 +5248,9 @@
     "asOf": "Winter 2027"
    },
    {
-    "key": "free-1830",
-    "label": "Listed classrooms free at 18:30",
-    "value": "Mon 213, Tue 208, Wed 206, Thu 204, Fri 233",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-1900",
-    "label": "Listed classrooms free at 19:00",
-    "value": "Mon 214, Tue 209, Wed 213, Thu 210, Fri 233",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-1930",
-    "label": "Listed classrooms free at 19:30",
-    "value": "Mon 217, Tue 209, Wed 217, Thu 213, Fri 233",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
     "key": "free-2000",
     "label": "Listed classrooms free at 20:00",
     "value": "Mon 228, Tue 216, Wed 224, Thu 219, Fri 243",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-2030",
-    "label": "Listed classrooms free at 20:30",
-    "value": "Mon 228, Tue 219, Wed 226, Thu 220, Fri 243",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-2100",
-    "label": "Listed classrooms free at 21:00",
-    "value": "Mon 230, Tue 222, Wed 228, Thu 223, Fri 243",
-    "mark": "signal",
-    "sources": [
-     "search",
-     "classrooms"
-    ],
-    "method": "free",
-    "asOf": "Winter 2027"
-   },
-   {
-    "key": "free-2130",
-    "label": "Listed classrooms free at 21:30",
-    "value": "Mon 243, Tue 243, Wed 243, Thu 243, Fri 243",
     "mark": "signal",
     "sources": [
      "search",

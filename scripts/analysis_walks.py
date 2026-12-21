@@ -71,11 +71,14 @@ def step_free(graph, rooms, teaching, hub):
 
 
 def tool_says(access):
-    """Whether the Classroom Search Tool says a wheelchair gets in; None where it does not say."""
-    if access.get("elevatorAccess") is None:
+    """Whether the Classroom Search Tool says a wheelchair gets in; None where it does not say. "No elevator" with access inside is
+    no answer: ground-floor rooms are listed so too, and they need none."""
+    inside = [(access.get(f"wheelchairAccessTo{x}") or "").lower() for x in ("Front", "Back")]
+    if access.get("elevatorAccess") is None or not any(inside):
         return None
-    front, back = ((access.get(f"wheelchairAccessTo{x}") or "").lower() for x in ("Front", "Back"))
-    return access["elevatorAccess"] != "No" and not all(x.startswith("no") for x in (front, back))
+    if all(x.startswith("no") for x in inside):
+        return False
+    return None if access["elevatorAccess"] == "No" else True
 
 
 def busiest(graph, crossed, total):
@@ -130,8 +133,11 @@ def findings(walks, reach, told, untold):
         if b in untold:
             out[b].append(finding("step-free", "Rooms a step-free way reaches", None, "unknown", sources, note=untold[b]))
         elif n >= 5:
-            out[b].append(finding("step-free", "Rooms a step-free way reaches", round(100 * ok / n), "guess", sources, unit="%", method="step-free",
-                                  **({} if told[b] else {"note": "It has no listed classroom to check this against."})))
+            shut = sum(says is False for says, _ in told[b])
+            note = "It has no listed classroom to check this against." if not told[b] else \
+                f"The university lists {shut} classroom{'s' if shut > 1 else ''} here with no wheelchair access inside." if shut else None
+            out[b].append(finding("step-free", "Rooms a step-free way reaches", round(100 * ok / n), "guess", [*sources, "classrooms"] if shut else sources,
+                                  unit="%", method="step-free", **({"note": note} if note else {})))
     long = Counter({(a, b): m for (a, b), m in pair.items() if a < b and max(m, pair[b, a]) > GAP})
     out["campus"] = [
         finding("walk-mean", "Average walk between classrooms in two buildings", round(np.nansum(walks.minutes * walks.weight) / walks.weight.sum(), 1), "guess", on,

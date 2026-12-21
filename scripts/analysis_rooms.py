@@ -116,7 +116,7 @@ def area_check(rooms, outlines):
 
 
 def week(teaching):
-    """Findings on campus: how many listed classrooms no class needs, by half hour, and how class sizes meet room sizes; and whether
+    """Findings on campus: how many listed classrooms no class needs, through the week, and how class sizes meet room sizes; and whether
     every class of every half hour fits a listed room."""
     meets = in_week(classes(read(f"enrolment/{TERM}.json")["sections"]))
     room_seats = [c["seats"] for c in teaching]
@@ -126,7 +126,7 @@ def week(teaching):
     day, at = min(grid, key=lambda k: (len(room_seats) - len(grid[k]), k))
     out.append(finding("free-fewest", "Fewest listed classrooms free", f"{len(room_seats) - len(grid[day, at])} of {len(room_seats)}, {DAYS[day][1]} {clock(at)}",
                        "signal", ["search", "classrooms"], method="free", asOf="Winter 2027"))
-    for t in HOURS:
+    for t in (t for t in HOURS if t % 120 == 0):  # every two hours: enough to see the day
         out.append(finding(f"free-{t // 60:02d}{t % 60:02d}", f"Listed classrooms free at {clock(t)}",
                            ", ".join(f"{DAYS[d][1]} {len(room_seats) - len(grid[d, t])}" for d in range(5)), "signal", ["search", "classrooms"], method="free", asOf="Winter 2027"))
     for low, high in BANDS:

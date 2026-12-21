@@ -43,7 +43,7 @@
   },
   "step-free": {
    "formula": "Rooms a route without stairs or known barriers reaches from the busiest spot outdoors, of the rooms any route reaches.",
-   "check": "Reaches 212 of the 212 classrooms the Classroom Search Tool says a wheelchair gets into, but also 8 of the 8 it lists with no elevator or no access, so it can say too much.",
+   "check": "Reaches 212 of the 212 classrooms the Classroom Search Tool says a wheelchair gets into. It also reaches 1 of the 1 the tool lists with no access inside: it goes to the door, no farther.",
    "wrongIf": "a plan lacks an elevator or a step inside a room, or a door is too heavy or narrow."
   },
   "busy": {
@@ -1906,10 +1906,12 @@
     "mark": "guess",
     "sources": [
      "plans",
-     "osm"
+     "osm",
+     "classrooms"
     ],
     "unit": "%",
-    "method": "step-free"
+    "method": "step-free",
+    "note": "The university lists 1 classroom here with no wheelchair access inside."
    }
   ],
   "SS": [

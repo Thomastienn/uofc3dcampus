@@ -81,7 +81,7 @@ def test_gaps_run_to_the_next_time_many_classes_start():
 def test_the_classroom_tools_words_on_wheelchairs():
     assert w.tool_says({"elevatorAccess": "Yes", "wheelchairAccessToFront": "Access in room", "wheelchairAccessToBack": "No access"}) is True
     assert w.tool_says({"elevatorAccess": "Yes", "wheelchairAccessToFront": "No access", "wheelchairAccessToBack": "No Access"}) is False
-    assert w.tool_says({"elevatorAccess": "No", "wheelchairAccessToFront": "Access in room"}) is False
+    assert w.tool_says({"elevatorAccess": "No", "wheelchairAccessToFront": "Access in room"}) is None  # a ground-floor room needs none
     assert w.tool_says({}) is None
 
 

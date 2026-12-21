@@ -1,4 +1,4 @@
-"""What the files under data/ say when joined -> data/findings/{walks,rooms-and-seats,courses,course-seats,growth,access-hours}.json.
+"""What the files under data/ say when joined -> data/findings/{walks,rooms-and-seats,courses,growth,access-hours}.json.
 
 Usage: python3 scripts/build_analysis.py
 
@@ -10,9 +10,8 @@ viewer/), which holds the Classroom Search Tool's rooms; that source is not comm
 
 Run it again when these change:
 - a rebuilt data/graph: walks, and the nearest washrooms in rooms-and-seats;
-- a new term (scripts/fetch_sections.py, fetch_enrolment.py): courses, course-seats, and the free rooms and class sizes in
-  rooms-and-seats. Set the term in analysis_courses.py and analysis_rooms.py;
-- a new read of the seats of the same term: course-seats.
+- a new term (scripts/fetch_sections.py, fetch_enrolment.py), or a new read of its seats: courses, and the free rooms and class
+  sizes in rooms-and-seats. Set the term in analysis_courses.py and analysis_rooms.py.
 """
 import random
 
@@ -68,8 +67,8 @@ def walks(graph, rooms, teaching, codes, names):
                           "Our walking map was corrected from that map, so this is only partly a separate check.",
                           "a hall on the way is locked, or an indoor link is missing from the walking map."),
         "step-free": method("Rooms a route without stairs or known barriers reaches from the busiest spot outdoors, of the rooms any route reaches.",
-                            f"Reaches {sum(yes)} of the {len(yes)} classrooms the Classroom Search Tool says a wheelchair gets into, but also {sum(no)} of the {len(no)} it lists with no "
-                            "elevator or no access, so it can say too much.", "a plan lacks an elevator or a step inside a room, or a door is too heavy or narrow."),
+                            f"Reaches {sum(yes)} of the {len(yes)} classrooms the Classroom Search Tool says a wheelchair gets into. It also reaches {sum(no)} of the {len(no)} "
+                            "the tool lists with no access inside: it goes to the door, no farther.", "a plan lacks an elevator or a step inside a room, or a door is too heavy or narrow."),
         "busy": method(f"{weighed} The share whose way in the app passes this point.", f"{same} Nobody has counted people there to compare.",
                        "people do not move evenly between seats, or avoid the cold or crowds."),
     }
@@ -123,9 +122,7 @@ def main():
     graph = load()
     walks(graph, rooms, teaching, codes, names)
     growth(rooms, rooms_and_seats(graph, rooms, teaching, codes))
-    runs, span = analysis_courses.offered(read("courses.json")["courses"])
-    write("courses", f"How often it ran, {span}", runs, {})
-    write("course-seats", "Seats and wait lists", analysis_courses.seats(), {})
+    write("courses", "Courses", {"campus": [*analysis_courses.seats(), *analysis_courses.offered(read("courses.json")["courses"])]}, {})
     places, check = analysis_buildings.access(codes)
     opened = method("Study places whose own printed hours cover that time.", check, "hours differ in exams, holidays or summer, or a door is locked early.")
     write("access-hours", "Study places open late", places, {"open": opened})
