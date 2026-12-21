@@ -87,7 +87,7 @@ const releaseAttr = function (this: THREE.BufferAttribute) {
 };
 
 /** tint: multiplies the building's colours (campus/closedLook.ts), kept across tier swaps. */
-interface Entry { url: string; visible: boolean; root?: THREE.Object3D; slots?: [THREE.BatchedMesh, number][]; tint?: THREE.Color }
+interface Entry { url: string; visible: boolean; slots: [THREE.BatchedMesh, number][]; tint?: THREE.Color }
 const WHITE = new THREE.Color(1, 1, 1);
 
 /** Exterior models by building code; buildings without one show only their floors and shells.
@@ -96,43 +96,38 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
   const all = new Map<string, Entry>();
   setExterior((code) => all.get(code));
   const batchLive = new Map<THREE.BatchedMesh, number>();
-  const pending = new Set<string>();
+  /** Models loaded since the last pack(), by building code. */
+  const pending = new Map<string, { url: string; root: THREE.Object3D }>();
   /** The lighter tiers that exist (models.json), for tierUrl. */
   let tiers = new Set<string>();
-  /** Release an entry's current scene object or BatchedMesh slots before replacing it. */
+  /** Release an entry's BatchedMesh slots before replacing it. */
   function clearEntry(old: Entry) {
-    if (old.root) {
-      scene.remove(old.root);
-      old.root.traverse((c) => (c as THREE.Mesh).geometry?.dispose());
-      old.root = undefined;
+    const seen = new Set<THREE.BatchedMesh>();
+    for (const [b, id] of old.slots) {
+      b.setVisibleAt(id, false);
+      seen.add(b);
     }
-    if (old.slots) {
-      const seen = new Set<THREE.BatchedMesh>();
-      for (const [b, id] of old.slots) {
-        b.setVisibleAt(id, false);
-        seen.add(b);
-      }
-      for (const b of seen) {
-        const left = (batchLive.get(b) ?? 1) - 1;
-        if (left <= 0) scene.remove(b), b.dispose(), batchLive.delete(b);
-        else batchLive.set(b, left);
-      }
-      old.slots = undefined;
+    for (const b of seen) {
+      const left = (batchLive.get(b) ?? 1) - 1;
+      if (left <= 0) scene.remove(b), b.dispose(), batchLive.delete(b);
+      else batchLive.set(b, left);
     }
   }
   /** Pack newly placed exterior meshes sharing a (material, attribute layout) into one BatchedMesh per group:
    *  ~410 building draw calls collapse into ~15 while keeping per-building visibility and frustum culling. A mesh alone in
-   *  its group gets a batch of one too, so every building takes a per-building tint (setColorAt) on shared materials. */
+   *  its group gets a batch of one too, so every building takes a per-building tint (setColorAt) on shared materials.
+   *  A building's old model goes only here, so on a level change it stays on the map until every new one is in. */
   function pack() {
     const todo = [...pending];
     pending.clear();
     if (!todo.length) return;
     const groups = new Map<THREE.Material, Map<string, { code: string; mesh: THREE.Mesh }[]>>();
-    for (const code of todo) {
-      const e = all.get(code);
-      if (!e?.root) continue;
-      e.root.updateMatrixWorld(true);
-      e.root.traverse((c) => {
+    for (const [code, { url, root }] of todo) {
+      const old = all.get(code);
+      if (old) clearEntry(old);
+      all.set(code, { url, visible: old?.visible ?? true, slots: [], tint: old?.tint });
+      root.updateMatrixWorld(true);
+      root.traverse((c) => {
         const mesh = c as THREE.Mesh;
         if (!mesh.isMesh || Array.isArray(mesh.material)) return;
         const m = mesh.material, sig = attrSig(mesh.geometry);
@@ -164,7 +159,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
           b.setVisibleAt(id, all.get(code)!.visible);
           const e = all.get(code)!;
           b.setColorAt(id, e.tint ?? WHITE); // every batch has its colours from the start: a tint later needs no new shader
-          (e.slots ??= []).push([b, id]);
+          e.slots.push([b, id]);
           codes.add(code);
         }
         b.computeBoundingBox();
@@ -175,20 +170,13 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
         batchLive.set(b, codes.size);
       }
     }
-    for (const code of todo) {
-      const e = all.get(code);
-      if (!e?.root) continue;
-      scene.remove(e.root);
-      e.root.traverse((c) => (c as THREE.Mesh).geometry?.dispose());
-      e.root = undefined;
-    }
+    for (const [, { root }] of todo) root.traverse((c) => (c as THREE.Mesh).geometry?.dispose());
   }
   /** Load m at the level's tier, replacing the model shown, unless it is that tier already; a model that fails keeps the one shown.
    *  It joins the scene when pack() runs, not here, avoiding throwaway VBO uploads behind the loading screen. */
   async function place(m: BuildingModel) {
     const url = tierUrl(m.url, level(), tiers);
-    const old = all.get(m.code);
-    if (old?.url === url) return;
+    if (all.get(m.code)?.url === url) return;
     try {
       const o = await loadExterior(m, url);
       o.position.y = baseY(m.code, o.position.x, o.position.z);
@@ -200,11 +188,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       });
       // placed for good: compose each matrix once, not on every frame
       o.traverse((c) => (c.updateMatrix(), (c.matrixAutoUpdate = false)));
-      const vis = old ? old.visible : true;
-      if (old) clearEntry(old);
-      o.visible = vis;
-      all.set(m.code, { url, visible: vis, root: o, tint: old?.tint });
-      pending.add(m.code);
+      pending.set(m.code, { url, root: o });
     } catch (err) {
       console.error(m.code, url, err);
     }
@@ -218,7 +202,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       const hit = cast.intersectObjects([...batchLive.keys()], false)[0];
       if (!hit) return;
       for (const [code, e] of all)
-        if (e.slots?.some(([b, id]) => b === hit.object && id === hit.batchId)) return code;
+        if (e.slots.some(([b, id]) => b === hit.object && id === hit.batchId)) return code;
     },
     /** Metres along a ray to the first model shown, or `far`. */
     reach: (ray: THREE.Ray, far: number) =>
@@ -230,8 +214,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
         const v = on(code);
         changed ||= e.visible !== v;
         e.visible = v;
-        if (e.root) e.root.visible = v;
-        if (e.slots) for (const [b, id] of e.slots) b.setVisibleAt(id, v);
+        for (const [b, id] of e.slots) b.setVisibleAt(id, v);
       }
       return changed;
     },
@@ -240,14 +223,14 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       const e = all.get(code);
       if (!e || (e.tint ?? null) === c || (c && e.tint?.equals(c))) return false;
       e.tint = c ?? undefined;
-      for (const [b, id] of e.slots ?? []) b.setColorAt(id, c ?? WHITE);
+      for (const [b, id] of e.slots) b.setColorAt(id, c ?? WHITE);
       return true;
     },
     /** Each packed building's triangles as they stand on the map, for campus/modes/: `f` gets world x, z of the corners. */
     triangles(f: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number) => void) {
       const m = new THREE.Matrix4(), v = [0, 1, 2].map(() => new THREE.Vector3());
       for (const [code, e] of all)
-        for (const [b, id] of e.slots ?? []) {
+        for (const [b, id] of e.slots) {
           const { start, count } = b.getGeometryRangeAt(b.getGeometryIdAt(id))!, { index, attributes } = b.geometry;
           b.getMatrixAt(id, m);
           for (let i = start; i < start + count; i += 3) {
@@ -257,7 +240,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
         }
     },
     textures(on: boolean) {
-      for (const e of all.values()) if (e.root) setTextures(e.root, on);
+      for (const { root } of pending.values()) setTextures(root, on);
       for (const b of batchLive.keys()) setTextures(b, on);
     },
     /** Exterior models at the level's tier, nearest the campus centre first; a model that fails keeps the building's shell.
