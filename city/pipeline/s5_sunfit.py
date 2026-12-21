@@ -16,15 +16,6 @@ def mosaic(name, px):
     return np.vstack(rows)
 
 
-def shadow(S, az, el, reach=260):
-    a = np.radians(az); dx, dy = np.sin(a), np.cos(a); t = np.tan(np.radians(el))
-    out = np.zeros(S.shape, bool); yy, xx = np.mgrid[0:S.shape[0], 0:S.shape[1]]
-    for d in range(2, reach, 2):
-        c = np.clip((xx + dx * d).astype(int), 0, S.shape[1] - 1); r = np.clip((yy - dy * d).astype(int), 0, S.shape[0] - 1)
-        out |= S[r, c] > S + d * t + 1.0
-    return out
-
-
 res = {}
 for tier in ("core", "sharp"):
     half = int(TIERS[tier][0]); c = 2000

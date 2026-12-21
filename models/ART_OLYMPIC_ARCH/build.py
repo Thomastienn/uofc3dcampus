@@ -13,55 +13,18 @@ import math
 import os
 import sys
 
-import bmesh
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import blobkit as bk  # noqa: E402
 import modelkit as mk  # noqa: E402
+from blobkit import face, hull  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 
-
-# -------------------------------------------------------------- helpers ----
-def face(B, pts, sw, tint=(1, 1, 1), out=None):
-    """Planar polygon on a swatch, or anywhere inside a plain strip (neutral) for tinting."""
-    pts = [tuple(float(c) for c in p) for p in pts]
-    uv = B.uv_flat(sw, pts) or [(0.5, sum(B.strip(sw)) / 2)] * len(pts)
-    f = B.face(pts, uv, tint, out)
-    if len(pts) > 4:
-        bmesh.ops.triangulate(B.bm, faces=[f])
-
-
-def hull(B, pts, sw, tint=(1, 1, 1)):
-    """Closed convex solid: the convex hull of 3D points (boxes, plinths, rocks, body parts)."""
-    bm = bmesh.new()
-    for p in pts:
-        bm.verts.new([float(c) for c in p])
-    bmesh.ops.convex_hull(bm, input=bm.verts)
-    c = np.mean(np.array(pts, float), 0)
-    for f in bm.faces:
-        q = [v.co[:] for v in f.verts]
-        face(B, q, sw, tint, out=tuple(np.mean(q, 0) - c))
-    bm.free()
-
-
-def box(c, size, yaw=0.0):
-    """8 corners of a box centred on c, size (x, y, z) before a yaw (degrees, CCW) about z."""
-    a = math.radians(yaw)
-    ca, sa = math.cos(a), math.sin(a)
-    out = []
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            for sz in (-1, 1):
-                x, y = sx * size[0] / 2, sy * size[1] / 2
-                out.append((c[0] + ca * x - sa * y, c[1] + sa * x + ca * y, c[2] + sz * size[2] / 2))
-    return out
-
-
-O = {"centroid_latlon": [51.0773785, -114.1319095], "osm": {"id": "way/1303614748"}}
+O ={"centroid_latlon": [51.0773785, -114.1319095], "osm": {"id": "way/1303614748"}}
 REFS = 0                        # committable reference photos in refs/ (all photos are view-only)
 EXTRA = {"name": "Olympic Arch", "artist": "Colette Whiten, Paul Kipps, Jack Diamond"}
 

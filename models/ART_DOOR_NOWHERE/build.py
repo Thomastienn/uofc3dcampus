@@ -17,42 +17,16 @@ import math
 import os
 import sys
 
-import bmesh
-import numpy as np
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
+from blobkit import hull  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 
-
-# -------------------------------------------------------------- helpers ----
-def face(B, pts, sw, tint=(1, 1, 1), out=None):
-    """Planar polygon on a swatch, or anywhere inside a plain strip (neutral) for tinting."""
-    pts = [tuple(float(c) for c in p) for p in pts]
-    uv = B.uv_flat(sw, pts) or [(0.5, sum(B.strip(sw)) / 2)] * len(pts)
-    f = B.face(pts, uv, tint, out)
-    if len(pts) > 4:
-        bmesh.ops.triangulate(B.bm, faces=[f])
-
-
-def hull(B, pts, sw, tint=(1, 1, 1)):
-    """Closed convex solid: the convex hull of 3D points (boxes, plinths, rocks, body parts)."""
-    bm = bmesh.new()
-    for p in pts:
-        bm.verts.new([float(c) for c in p])
-    bmesh.ops.convex_hull(bm, input=bm.verts)
-    c = np.mean(np.array(pts, float), 0)
-    for f in bm.faces:
-        q = [v.co[:] for v in f.verts]
-        face(B, q, sw, tint, out=tuple(np.mean(q, 0) - c))
-    bm.free()
-
-
-O = {"centroid_latlon": [51.0800109, -114.1315452], "osm": None}   # world (-107.95, -223.6)
+O ={"centroid_latlon": [51.0800109, -114.1315452], "osm": None}   # world (-107.95, -223.6)
 REFS = 1                        # the Schulich history page photo
 EXTRA = {"note": (
     "Story: ucalgary.ca/news/engineering-complex-built-block-block (three stories up); look: "

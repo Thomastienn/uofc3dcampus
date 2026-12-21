@@ -71,5 +71,5 @@ def house(poly, hmax, rng, detail, tags):
             seg = [p, np.array(x.coords[0]), q] if x.geom_type == "Point" else [p, q]
             for s, f in zip(seg[:-1], seg[1:]):
                 if np.hypot(*(f - s)) > .05:
-                    zs, zf = float(zr(s)), float(zr(f)); wall("frame_" if False else "stucco", s, f, zs - .22, zf - .22, zs, zf, [.75, .75, .73, .5])
+                    zs, zf = float(zr(s)), float(zr(f)); wall("stucco", s, f, zs - .22, zf - .22, zs, zf, [.75, .75, .73, .5])
     stat["pitched"] += 1

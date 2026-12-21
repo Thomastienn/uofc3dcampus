@@ -47,7 +47,6 @@ def post(M, x, y, z0, z1, r, colour, n=8):
 def slab(M, outline, y0, y1, colour):
     """Flat shape in xz (counterclockwise seen from -Y) extruded from y0 to y1: hung garments."""
     n = len(outline)
-    cx, cz = sum(p[0] for p in outline) / n, sum(p[1] for p in outline) / n
     for i in range(n):
         (ax, az), (bx, bz) = outline[i], outline[(i + 1) % n]
         out = Vector((bz - az, 0, ax - bx))
