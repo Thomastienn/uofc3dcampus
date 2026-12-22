@@ -5,47 +5,45 @@
     -114.1372153
   ],
   "height_m": 23.5,
-  "triangles": 16411,
-  "bytes": 230140,
-  "bytes_with_texture": 286012,
-  "draw_calls": 8,
+  "triangles": 20261,
+  "bytes": 296120,
+  "bytes_with_texture": 313854,
+  "draw_calls": 7,
   "materials": [
-    "cf_brick_red",
     "cf_concrete_grey",
-    "cf_glass_blue",
-    "cf_metal_silver",
+    "cf_glass_clear",
     "cf_mullion_silver",
     "cf_roof_grey",
     "cf_rooftop_mech",
-    "cf_trim_dark"
+    "cf_trim_dark",
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "YA_md.glb",
-      "triangles": 11985,
-      "bytes": 177120,
-      "bytes_with_texture": 230352,
-      "draw_calls": 7,
+      "triangles": 11219,
+      "bytes": 179740,
+      "bytes_with_texture": 194834,
+      "draw_calls": 6,
       "materials": [
-        "cf_brick_red",
         "cf_concrete_grey",
-        "cf_glass_blue",
-        "cf_metal_silver",
+        "cf_glass_clear",
         "cf_mullion_silver",
         "cf_roof_grey",
-        "cf_trim_dark"
+        "cf_trim_dark",
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "YA_lo.glb",
-      "triangles": 939,
-      "bytes": 20444,
-      "bytes_with_texture": 28122,
+      "triangles": 1792,
+      "bytes": 34604,
+      "bytes_with_texture": 39052,
       "draw_calls": 3,
       "materials": [
-        "cf_glass_blue",
-        "cf_metal_silver",
-        "cf_roof_grey"
+        "cf_glass_clear",
+        "cf_roof_grey",
+        "cf_trim_white"
       ]
     }
   },
@@ -54,5 +52,5 @@
   "osm": "way/165680964",
   "name": "Yamnuska Hall",
   "storeys": 7,
-  "notes": "OSM way/165680964, 7 levels, 18 m tag; modelled from LiDAR: roof 21.1 m, wing 7.1 m, plant 23.5 m over the south ground. Entrances, end walls and the S facade follow Street View photos (view-only); courtyard/east faces and most window positions are inferred. z=0 is the south ground floor; the wing entrance floor sits at z=1.9."
+  "notes": "OSM way/165680964, 7 levels, 18 m tag; LiDAR: roof 21.1 m, wing 7.1 m, plant 23.5 m over the south ground. Facade rule (8-cell window rhythm), end walls and entrances from Street View Jul-Aug 2026, roof from the City aerial of Sep 2026 (view-only). Inferred: the link's W face, the W end of the S bar, the wing's long sides, depth of the setbacks. z=0 is the south ground floor; the wing floor sits at z=2.7."
 }
