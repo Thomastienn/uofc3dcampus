@@ -131,6 +131,10 @@ if (only.length) Object.assign(allProps, read("props.json"));
 for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entries) {
   const d: BuildingFile = read(b.file);
   const { blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
+  // doors and stairs come from the graph (rebuilt above when stale)
+  const graph: NavGraph | null = existsSync(DATA + `graph/${b.id}.json`) ? drawn(read(`graph/${b.id}.json`)) : null;
+  const wells = graph ? stairWells(d.floors, layout.buildings[b.id].floors, graph) : undefined;
+  for (const f of floors) if (d.floors.find((p) => p.id === f.id)?.spaces.some((s) => wells?.get(s.id)?.some((p) => p.guess))) f.guessedStairs = true;
   for (const [label] of floors.flatMap((f) => f.rooms)) {
     const key = `${b.id} ${label.toUpperCase()}`, u = roomUses[key], g = gar.get(key);
     if (u || g) roomFacts[key] = { ...(u?.use && { type: u.use }), ...(u?.cap && { cap: u.cap }), ...(g && { classroom: g }) };
@@ -150,9 +154,6 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
   write(`bin/${b.id}.floors.bin`, gzFloors);
   total += gz.length + gzFloors.length;
 
-  // doors come from the graph (rebuilt above when stale)
-  const graph: NavGraph | null = existsSync(DATA + `graph/${b.id}.json`) ? drawn(read(`graph/${b.id}.json`)) : null;
-  const wells = graph ? stairWells(d.floors, layout.buildings[b.id].floors, graph) : undefined;
   let props = 0;
   for (const floor of d.floors) {
     const keep = planFilter(floor);

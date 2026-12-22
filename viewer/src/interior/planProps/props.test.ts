@@ -68,14 +68,14 @@ test("pillars: small square-ish holes, round when curved, shared holes once; big
   assert.equal(props.filter((q) => q.kind === "void").length, 1); // 4 x 4 m; 0.1 m and 1 x 0.3 m holes dropped
 });
 
-test("a stair nothing climbs from lies flat: its flights' treads, each once; one that climbs is the building's stair", () => {
+test("a stair joined to no other floor lies flat: its flights' treads, each once; one that climbs is the building's stair", () => {
   const near = (p: BoxProp, x: number, z: number) => Math.hypot(p.x - x, p.z - z) < 0.1;
   const flat = of("steps");
   assert.equal(flat.find((p) => near(p, 32, 2.37))?.treads, 10);
   assert.deepEqual(flat.filter((p) => p.x > 30 && p.x < 33 && p.z > 11 && p.z < 14).map((p) => [p.x, p.treads, p.w]), [[30.75, 8, 1.3], [32.25, 8, 1.3]]);
   assert.equal(of("stair").length, 0);
   const well: BoxProp = { kind: "stair", x: 32, z: 3, rot: 0, w: 4, d: 6 };
-  const up = floorProps(floor, { mpp: 1, origin: [0, 0] }, graph, false, new Map([["s", well]]));
+  const up = floorProps(floor, { mpp: 1, origin: [0, 0] }, graph, false, new Map([["s", [well]]]));
   assert.deepEqual(up.filter((p) => p.kind === "stair"), [well]);
   assert.ok(!up.some((p) => p.kind === "steps" && near(p as BoxProp, 32, 2.37)));
 });

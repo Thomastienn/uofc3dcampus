@@ -264,7 +264,7 @@ export type OsmTags = Record<string, string>;
  * - stair: one that climbs to a floor above: oriented box of the stair space, +z the way its first flight climbs. `runs`: its
  *   flights in walking order, `pads` its landings (viewer/src/interior/planProps/stairs.ts), all world metres. `guess`: no plan
  *   draws its flights, so their shape is a guess from the outline and the doors. A stair space nothing climbs from (a top floor, a
- *   level change) has a `steps` per flight drawn instead.
+ *   level change) has a flat `steps` per flight instead.
  * - elevator: oriented box of the car, +z faces the nearest corridor/door node, never onto another shaft.
  * - pillar: holes in space shapes, `round` if drawn with curves; w = d = side or diameter.
  * - seating: one per seat, 0.54 m apart along the seat rows of a tiered room; w = seat width, +z toward the

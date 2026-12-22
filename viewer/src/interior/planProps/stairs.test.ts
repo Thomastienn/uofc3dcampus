@@ -58,3 +58,20 @@ test("the prop: box up the first flight, a landing past both flights to the wall
   const between = p.pads!.filter((q) => q.after === 0);
   assert.ok(between.length >= 2 && between.every((q) => q.z - q.d / 2 > 4.2 && q.z + q.d / 2 <= 6.05));
 });
+
+test("a wide flight split by a rail is one wide flight, not a way back down", () => {
+  const long: Point[] = [[0, 0], [3, 0], [3, 8], [0, 8]];
+  const both = [...treads(0, 18), ...treads(1, 18)];
+  const { run } = climbs([well("1", both, "2", { poly: long }), well("2", both, undefined, { poly: long, doors: [[1.5, 8]] })]).get("1")!;
+  assert.equal(run.length, 1);
+  assert.ok(Math.abs(run[0].w - 2.8) < 0.01 && Math.abs(run[0].x - 1.5) < 0.01 && run[0].uz > 0.99);
+});
+
+test("two treads across the landing are a flight of their own between the two", () => {
+  const apart = (side: 0 | 1): Seg[] => treads(side, 9).map(([a, b]) => side ? [[a[0] + 1, a[1]], [b[0] + 1, b[1]]] : [a, b]);
+  const wide: Point[] = [[0, 0], [4, 0], [4, 6], [0, 6]];
+  const all = [...apart(0), ...apart(1), [[1.85, 3.9], [1.85, 4.9]], [[2.15, 3.9], [2.15, 4.9]]] as Seg[];
+  const { run } = climbs([well("1", all, "2", { poly: wide, doors: [[0.7, 0]] }), well("2", all, undefined, { poly: wide, doors: [[3.3, 0]] })]).get("1")!;
+  assert.deepEqual(run.map((r) => r.n), [9, 2, 9]);
+  assert.ok(run[1].ux > 0.99, "across, from the first flight to the last");
+});

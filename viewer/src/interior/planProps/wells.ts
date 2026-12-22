@@ -2,7 +2,7 @@
 import type { BoxProp, Floor, NavGraph, Point } from "../../../../schema/floorplan";
 import { inside, rings, toWorld, type Xform } from "../../geometry.ts";
 import { flights } from "./flights.ts";
-import { mid, type Seg } from "./shapes.ts";
+import { mid, prop, type Seg } from "./shapes.ts";
 import { climbs, stairProp, type Well } from "./stairs.ts";
 
 /** Segments of a floor's stair-layer lines, world metres, with the primitive each is of. */
@@ -20,8 +20,9 @@ export function stairLines(floor: Floor, x: Xform): { s: Seg; id: string }[] {
 
 const PASSAGE = 0.9; // m, narrowest pair of treads on a landing taken for a flight
 
-/** The stair prop of each stair space that climbs, by space id. at: each floor's place on the map. */
-export function stairWells(floors: Floor[], at: Record<string, Xform>, graph: NavGraph): Map<string, BoxProp> {
+/** What stands in each stair space a stair joins, by space id: the stair up from it, or on the top floor the treads of the flights
+ * that come up to it, flat. at: each floor's place on the map. */
+export function stairWells(floors: Floor[], at: Record<string, Xform>, graph: NavGraph): Map<string, BoxProp[]> {
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
   const up = new Map(graph.edges.filter((e) => e.kind === "stair").map((e) => [e.from, e.to]));
   const doors = new Map<string, Point[]>();
@@ -41,5 +42,12 @@ export function stairWells(floors: Floor[], at: Record<string, Xform>, graph: Na
   }
   // stairs read by eye (data/graph_manual.json) have no outline
   for (const { up: id } of [...wells.values()]) if (id && !wells.has(id)) wells.set(id, { id, poly: [], doors: doors.get(id) ?? [], flights: [], small: [], up: up.get(id) });
-  return new Map([...climbs([...wells.values()])].filter(([id, c]) => c.run.length && wells.get(id)!.poly.length).map(([id, c]) => [id, stairProp(wells.get(id)!, c)]));
+  const out = new Map<string, BoxProp[]>();
+  for (const [id, c] of climbs([...wells.values()])) {
+    const w = wells.get(id)!, above = wells.get(w.up!)!;
+    if (!c.run.length || !w.poly.length) continue;
+    out.set(id, [stairProp(w, c)]);
+    if (!above.up && above.poly.length) out.set(above.id, c.run.filter((f) => inside([f.x, f.z], above.poly)).map((f) => prop("steps", f, { treads: f.n })));
+  }
+  return out;
 }

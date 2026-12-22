@@ -33,7 +33,7 @@ import { openSay } from "./hours/dining";
 import { campusIso } from "./hours/hours";
 import { routeClock } from "./hours/spotHours";
 import { buildingAbout, buildingAccess, osmRow, type OsmFact } from "./osmFacts";
-import { hoursRow } from "./placeSources";
+import { GUESSED_STAIRS, hoursRow } from "./placeSources";
 import { Sources } from "./Sources";
 import { readOn, type FactSource } from "./sources";
 
@@ -88,6 +88,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
     ...(classes ? [classes.source] : []),
     ...(access.from.length ? [osmRow(access.from, "Accessibility", "fact", "Only what volunteers have mapped: there may be more.")] : []),
     ...(mapped.length ? [osmRow([own as OsmFact], mapped.map(([label]) => label).join(", "))] : []),
+    ...((selected ? [selected] : b.floors).some((x) => x.guessedStairs) ? [GUESSED_STAIRS] : []),
     ...foundSources(inHand(found), [b.id]),
   ];
   const today = lib?.unit.days.find((d) => d.date === campusIso(at).slice(0, 10));

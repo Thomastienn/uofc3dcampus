@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Floor, NavGraph, Point } from "../../../../schema/floorplan";
+import { stairLines, stairWells } from "./wells.ts";
+
+const line = (id: string, a: Point, b: Point) => ({ id, kind: "path", commands: [["M", ...a], ["L", ...b]] });
+const lines = [0.2, 1.7].flatMap((x, f) => Array.from({ length: 11 }, (_, i) => line(`t${f}-${i}`, [x, 1.5 + 0.28 * i], [x + 1.2, 1.5 + 0.28 * i])));
+const post = { id: "post", kind: "path", commands: [["M", 1.5, 1], ["L", 1.6, 1], ["L", 1.6, 1.1], ["L", 1.5, 1], ["Z"]] };
+/** A floor with one stairwell, 3 x 6 m on the page; drawn: with its treads. */
+const floor = (id: string, drawn: boolean) => ({
+  id, primitives: drawn ? [...lines, post] : [],
+  spaces: [{ id: `${id}/s`, kind: "stair", label: "1Y", shapeIds: [], polygon: [[0, 0], [3, 0], [3, 6], [0, 6]], centroid: [1.5, 3] }],
+  features: drawn ? [{ id: "f", kind: "stair_lines", shapeIds: [...lines, post].map((l) => l.id) }] : [],
+}) as unknown as Floor;
+const node = (id: string, floorId: string, kind: string, point: Point) => ({ id, floorId, kind, point });
+const graph = (ids: string[], up: [string, string][]) => ({
+  nodes: ids.flatMap((f) => [node(`${f}/s`, f, "stair", [101.5, 3]), node(`${f}/d`, f, "door", [101.5, 0])]),
+  edges: [...ids.map((f) => ({ from: `${f}/d`, to: `${f}/s`, kind: "walk", meters: 3, accessible: true })), ...up.map(([from, to]) => ({ from, to, kind: "stair", meters: 0, accessible: false }))],
+}) as unknown as NavGraph;
+const at = { mpp: 1, origin: [100, 0] as [number, number] };
+
+test("stairLines: on the map, without newel posts", () => {
+  const got = stairLines(floor("F1", true), at);
+  assert.equal(got.length, 22);
+  assert.deepEqual(got[0], { s: [[100.2, 1.5], [101.4, 1.5]], id: "t0-0" });
+});
+
+test("the stair stands on the lower floor, away from its door; the top floor has the treads flat", () => {
+  const wells = stairWells([floor("F1", true), floor("F2", true)], { F1: at, F2: at }, graph(["F1", "F2"], [["F1/s", "F2/s"]]));
+  const [stair] = wells.get("F1/s")!;
+  assert.equal(stair.kind, "stair");
+  assert.equal(stair.guess, undefined);
+  assert.equal(stair.runs!.length, 2);
+  assert.ok(Math.abs(stair.runs![0].rot) < 1e-6, "first flight away from the door at z = 0");
+  assert.deepEqual(wells.get("F2/s")!.map((p) => [p.kind, p.treads]), [["steps", 11], ["steps", 11]]);
+});
+
+test("no treads drawn: a marked guess; joined to a stair with no outline, still a stair; joined to nothing, none", () => {
+  const plain = [floor("F1", false), floor("F2", false)];
+  assert.equal(stairWells(plain, { F1: at, F2: at }, graph(["F1", "F2"], [["F1/s", "F2/s"]])).get("F1/s")![0].guess, true);
+  const byEye = stairWells([floor("F1", true)], { F1: at }, graph(["F1", "F2"], [["F1/s", "F2/s"]]));
+  assert.deepEqual([...byEye.keys()], ["F1/s"]);
+  assert.equal(stairWells(plain, { F1: at, F2: at }, graph(["F1", "F2"], [])).size, 0);
+});

@@ -19,9 +19,9 @@ const PILLAR_MIN = 0.2; // m, side of a hole counted as a pillar
 const WALL_PROBE = 0.04; // m, a space this far past an outline edge makes it a split, not a wall (walls are 0.07+)
 const STAIR_GAP = 0.5; // m, stair-layer lines this close to a stair space are its run drawn past the outline
 
-/** Props of a floor; ground: it is at ground level, so its stair-layer lines outside the footprint are outdoor steps; wells: the building's
- * stairs that climb, by space (wells.ts). */
-export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null, ground = false, wells?: Map<string, BoxProp>): Prop[] {
+/** Props of a floor; ground: it is at ground level, so its stair-layer lines outside the footprint are outdoor steps; wells: what
+ * stands in the building's stair spaces (wells.ts). */
+export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null, ground = false, wells?: Map<string, BoxProp[]>): Prop[] {
   const W = (p: Point) => toWorld(x, p[0], p[1]);
   const prims = new Map(floor.primitives.map((p) => [p.id, p]));
   const spaces = floor.spaces.filter((s) => s.polygon.length > 2).map((s) => {
@@ -75,9 +75,7 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null, groun
   for (const { s, poly } of spaces) {
     const own = lines.get(s.id) ?? [];
     if (s.kind === "stair") {
-      const well = wells?.get(s.id);
-      if (well) out.push(well);
-      else for (const f of flights(own)) out.push(prop("steps", f, { treads: f.n })); // nothing climbs from here: the way down, or a level change
+      out.push(...(wells?.get(s.id) ?? flights(own).map((f) => prop("steps", f, { treads: f.n })))); // no stair joins it to another floor: a level change
     }
     if (s.kind === "elevator") {
       const b = obb(poly);

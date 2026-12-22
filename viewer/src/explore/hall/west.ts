@@ -8,7 +8,8 @@ const WHITE = 0xf4f4f1, BRICK = 0x9a5a3e, STEP = 0xdcdad4, RAIL = 0x6d7478;
 // props.json, ENG/F01 stair: up towards -z beside the brick, back towards +z beside the hall
 const STAIR: Stair = {
   runs: [{ x: -163.7, z: -273.76, rot: Math.PI, w: 2.51, d: 2.92, n: 11 }, { x: -160.94, z: -273.29, rot: 0, w: 2.31, d: 2.05, n: 8 }],
-  pads: [{ x: -162.32, z: -275.9, rot: 0, w: 5.07, d: 2.6, after: 0 }, { x: -160.95, z: -271.32, rot: 0, w: 2.31, d: 1.9, after: 1 }],
+  pads: [{ x: -163.7, z: -276.22, rot: 0, w: 2.51, d: 2, after: 0 }, { x: -160.94, z: -275.32, rot: 0, w: 2.31, d: 2, after: 0 },
+    { x: -162.27, z: -276.22, rot: 0, w: 0.35, d: 2, after: 0 }, { x: -160.95, z: -271.32, rot: 0, w: 2.31, d: 1.9, after: 1 }],
 };
 const Z0 = -281.5, Z1 = -270.3, BACK = -164.9;
 
