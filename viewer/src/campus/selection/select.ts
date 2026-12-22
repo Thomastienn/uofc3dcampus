@@ -5,6 +5,7 @@ import type { campusFraming } from "../../camera/framing";
 import type { devGraph } from "../../dev/navGraph";
 import type { propMeshes } from "../../interior/propMeshes";
 import type { loopLine } from "../../map/places/loops";
+import { navGraph } from "../../route/graphs";
 import type { playback } from "../../route/walkthrough/playback";
 import type { campusSearch } from "../../search";
 import type { Stage } from "../../stage";
@@ -64,6 +65,7 @@ export function selection(st: Stage, campus: CampusScene, { cam, framing, tags, 
     ui.set({ floor: f ? f.id : null });
     if (!f) return status("");
     status(`Rendering floor ${f.level}…`);
+    navGraph(campus.current!.id).then((g) => tags.signs(f, g), () => {}); // no graph: they keep their numbers
     try {
       if (await plans.draw(f)) status("");
     } catch (e) {

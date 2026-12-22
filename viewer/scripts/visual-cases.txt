@@ -21,8 +21,9 @@ food-MFH ?shot&quality=low&time=13:00&date=07-15&weather=20#cam=140,105,150 no f
 loop-sciences ?shot&quality=low&place=Sciences%20Loop&time=13:00&date=07-15&weather=20 the university's walking loops were downloaded and never shown; one closed orange line in a white casing, over roofs and all in view, its name on a pin that stands on it
 explore-MS ?explore&b=MS&floor=2&quality=low interiors looked like the backrooms: corridor walls, doors, signs, windows
 explore-SS ?explore&b=SS&floor=1&quality=low the open hall of a floor with one large unnumbered space
-floor-MS ?b=MS&floor=2&time=13:00&date=07-15&weather=20 an opened floor was white rooms between thin white walls: corridors, rooms, wall thickness, doorways, stairs, elevators and washrooms must tell apart without reading a number
-floor-ENG ?b=ENG&floor=1&time=13:00&date=07-15&weather=20 the same
+floor-MS ?shot&b=MS&floor=2&quality=verylow#cam=130,-224,45,50,0 an opened floor was near-white rooms between thin near-white walls; solid dark wall tops, cream corridors, white rooms, signs on stairs, elevators and washrooms
+floor-ENG ?shot&b=ENG&floor=1&quality=verylow#cam=-141,-250,60,50,0 the same: a floor with several stairs and shafts
+floor-SS ?shot&b=SS&floor=1&quality=verylow#cam=210,-126,60,50,0 the same: its unnumbered hall is cream like a corridor
 found-campus ?quality=verylow&numbers&time=13:00&date=11-16&weather=10 not a bug: Campus in numbers open, its headings folded; with a data/found (bake/findings.ts) a value under each, else "No figures for the campus yet."
 found-building ?quality=verylow&b=ST&time=13:00&date=11-16&weather=10 not a bug: Science Theatres' card, the findings' headings after About this building, folded, Sources last
 found-year ?quality=verylow&year=2010&time=13:00&date=11-16&weather=10 not a bug: the year card with the campus figures for 2010, and no line for a figure that has none that year

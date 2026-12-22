@@ -4,6 +4,7 @@ import type { LayoutEntry } from "./building";
 import type { Xform } from "../geometry";
 import type { RoomRef } from "../ui/store";
 import { buildingId, floorIn, floorY, resolve, type Room } from "./floors.ts";
+import type { Look } from "./plan/floorBatch";
 import type { Area } from "./selection/underTap";
 
 export interface BuiltFloor {
@@ -51,6 +52,8 @@ export function campusScene(ground: (x: number, z: number) => number) {
   let explode = 1;
   /** Floors above the shown one and its vector plan, hidden by showFloor until the next. */
   let hidden: THREE.Object3D[] = [];
+  /** The parts it gave a look (plan/floorBatch.ts), until the next. */
+  let looked: THREE.Object3D[] = [];
   const of = (floorId: string) => floorIn(built, floorId);
 
   return {
@@ -98,7 +101,9 @@ export function campusScene(ground: (x: number, z: number) => number) {
      *  Returns the floor, undefined when it is not in the selected building. */
     showFloor(floorId: string | null, also: Iterable<Built> = []) {
       for (const o of hidden) o.visible = true;
+      for (const o of looked) delete o.userData.look;
       hidden = [];
+      looked = [];
       const f = current?.floors.find((x) => x.id === floorId);
       // the picked floor's room tags only: floors below it stay drawn, and tags show through floors
       for (const b of built.values()) for (const o of b.floors) if (o.tags) o.tags.visible = b === current && o === f;
@@ -111,6 +116,9 @@ export function campusScene(ground: (x: number, z: number) => number) {
       const top = floorY(current, f, explode) + 1; // m: a neighbour's floor level with this one, give or take, stays
       for (const b of also) if (b !== current) for (const o of b.floors) if (floorY(b, o, explode) > top) hide(o.group);
       for (const c of f.group.children) if (c.name === "fill" || c.name === "line") hide(c);
+      const look = (o: THREE.Object3D, as: Look) => ((o.userData.look = as), o);
+      looked = current.floors.flatMap(({ order, group: { children } }) => order < f.order ? children.map((c) => look(c, "below"))
+        : order === f.order ? children.filter((c) => c.name === "wall").map((c) => look(c, "cut")) : []);
       return f;
     },
   };

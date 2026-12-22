@@ -1,10 +1,11 @@
+import { FILL, ICONS, isShaft, ROOM, WALL, type Amenity } from "../../campus/plan/key.ts";
 import type { BuiltFloor } from "../../campus/scene";
 import { inside, toWorld } from "../../geometry.ts";
 import { northMap } from "../minimap.ts";
 import type { Point } from "../motion";
 import { shellStart } from "./partitions.ts";
 import { kindOf } from "./surfaces/faces.ts";
-import { isShaft, type Amenity, type Mark } from "./where.ts";
+import type { Mark } from "./where.ts";
 
 /** Use the actual wall extents. Only plans without linework need their rotated page bounds. */
 export function floorBounds(floor: Pick<BuiltFloor, "walls" | "x" | "rooms" | "region">) {
@@ -25,16 +26,6 @@ export function floorBounds(floor: Pick<BuiltFloor, "walls" | "x" | "rooms" | "r
   return { x: (left + right) / 2, z: (top + bottom) / 2, width: Math.max(8, right - left), depth: Math.max(8, bottom - top) };
 }
 
-/** The plan's own colours, the corridor's cream deeper so that it reads at this size. */
-const FILL: Record<string, string> = { corridor: "#ffeebc", stair: "#ffa927", elevator: "#d92c3c", washroom: "#5b9fe0", service: "#d5d9db" };
-const ROOM = "#ffffff", WALL = "#98a2a9";
-/** Lucide's stairs, elevator, toilet and log-out, on a tile in the colour of the sign. */
-const ICONS: Record<Amenity, [string, string]> = {
-  stair: ["#a85400", "M2 21h4a1 1 0 0 0 1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 0 1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 0 1-1V7a1 1 0 0 1 1-1h4M5 3h4v4M9 3 3 9"],
-  elevator: ["#b3132a", "m7 9 5-6 5 6M7 15l5 6 5-6"],
-  washroom: ["#1666b5", "M7 12h13a1 1 0 0 1 1 1 5 5 0 0 1-5 5h-.598a.5.5 0 0 0-.424.765l1.544 2.47a.5.5 0 0 1-.424.765H5.402a.5.5 0 0 1-.424-.765L7 18M8 18a5 5 0 0 1-5-5V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8"],
-  exit: ["#177a3c", "m16 17 5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"],
-};
 /** Exits and washrooms first: where two tiles would overlap, the rarer one stays. */
 const ORDER: Amenity[] = ["exit", "washroom", "elevator", "stair"];
 
