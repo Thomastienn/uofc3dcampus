@@ -67,10 +67,12 @@ Roof grid is flat 13.4-13.6 everywhere; penthouse block x 3..15, y -26..-32 (cel
   5, 6, 6, 5. It fits every visible pier edge within 11 px of 1280 in five Street View shots and closes on the 70.8 x 42.3 m
   outline [seen]. NW and SW mirror them [inferred]; the SW coping step in sat falls on the predicted entrance bay.
 - Piers run from the ground into the box, with a capital 0.12 m proud up to z 6.4 [seen sv_SEface, sv_sw].
-- Panels: tilted fields, set back at the head and proud at the foot, smooth 0.7 m top band, 0.6 m foot band, straight
-  parapet [seen sv_SEface, sv_N, sv_Eface]. The depths (0.12 and 0.15 m) are by eye.
+- Panels: tilted fields with wide soft bevels, set back at the head, ending in a thick projecting sill at the foot, smooth 0.7 m top
+  band, 0.6 m foot band, straight parapet [seen sv_SEface, sv_N, sv_Eface]. The depths (0.12 m at the head and foot, sill 0.24 m) are by eye.
 - Glazed slots: one group of 4 above the SE entrance (3 seen in sv_SEface, a tree hides the 4th [inferred]) and one group of 4 above
-  the SW main entrance [seen vo flickr, undated; not visible in any photo since 2020]. All other bays are blind.
+  the SW main entrance [seen vo flickr, undated; not visible in any photo since 2020]. All other bays are blind. Pale spandrel at
+  z 8.3-9.2, grey reflecting glass, pale green upper panes above z 10.2 on SE [seen sv_SEface, heights from the fitted camera];
+  whether those are blinds is [inferred], and the SW slots leave them out. Recess 0.6 m by eye.
 - NE panels behind the link of EDT are flat: hidden.
 - Parapet 0.6 m, white coping 0.6 m wide; it steps out 0.3 m over the SW entrance bay [sat]. Neutral grey gravel with raised white
   joint strips (2 long, 3 across), hatch and vents [sat]. The strip height (0.12 m) is [inferred].
@@ -78,7 +80,10 @@ Roof grid is flat 13.4-13.6 everywhere; penthouse block x 3..15, y -26..-32 (cel
   Cream walls [seen ref1, old]; no newer source shows them.
 - SE side: fieldstone terrace wall with concrete cap, slatted dark rail on its return, ramp, generator and fenced yard
   [seen sv_SEface; positions sat and LiDAR steps]. NW side: low fieldstone garden wall [seen sv_NW], length by eye.
-- Link to the Education Tower: ground half only, unchanged in this round; it belongs with EDT.
+  The terrace wall stands 8.0 m in front of the SE face, z -1.25 to 0.8: there the rays of sv_SEface, the LiDAR step and the east end
+  of the wall agree. Stones about 0.27 m, grey, tan, pink and mauve, colours sampled in sv_SEface.
+- Link to the Education Tower: all of it is in models/EDT. EDC keeps only the cream return wall with the dark double door beside it.
+  Checked by rendering both models together from sv_N, sv_link_E and EDT sv_sw: no hole, one door pair at each end of the slat screen.
 
 ## Cameras
 
@@ -93,16 +98,15 @@ OSM entrance nodes (`osm_doors.py EDC`; node ids not available, Overpass blocked
 | Node pos | Tags | Model |
 |---|---|---|
 | (-30.7, -6.6) | door=hinged, wheelchair=yes, level 0 | MAIN entrance, SW face, 2 leaves, dark recess, silver frame. Position [osm]; look [inferred]: trees hide it in sv_SW (glazed doors in a dark recess under the box, two waste bins left: [seen], faint). Glass, leaf count, canopy [inferred] |
-| (10.8, 22.3) | door=double, wheelchair=yes, level 0 | Link outer face (NE), brass-frame double door [seen sv 2026-07 sv_N]: 2 leaves each with upper and lower glass panel, dark fixed glass above, brick-tile piers 2.5 m wide each side, thin flat canopy slab at 3.3 m, low black-framed glazing beside, no steps. Position [osm] +-2 m; the link is 8 m deep so its face reaches the node [seen]. Face orientation: in sv_N it faces the camera (N), the model keeps the EDC grid (NE) [inferred]. The 4-storey dark curtain wall above is EDT, not modelled |
-| (10.5, 11.6) | door=double, wheelchair=limited, level 0 | on the EDC face, inside the link: not modelled separately |
-| (20.0, 16.8) | door=double | EDT yard, 9 m off the link face: not modelled |
+| (10.8, 22.3) | door=double, wheelchair=yes, level 0 | brown-tile portal of the link [seen sv 2026-07 sv_N]: in models/EDT |
+| (10.5, 11.6) | door=double, wheelchair=limited, level 0 | plaza door pair beside EDC: in models/EDT |
+| (20.0, 16.8) | door=double | plaza door pair beside the tower: in models/EDT |
 | none in OSM, about (9, -42) | not in OSM | SE recess (plan notch, 4.8 m wide): two door pairs with light frames, glazed panel between them [seen sv 2026-07 sv_SEface] |
 | none in OSM, about (20, -37) | not in OSM | SE dock bay: dark loading door and dark service doors at its right end [seen sv 2026-07 sv_SEface]; position +-1 m, z [inferred] |
 | none in OSM, (8.9, 7.1) | not in OSM | dark double door in the cream return wall beside the link, facing SE [seen sv 2026-07 EDT sv_sw]; may be the OSM node (10.5, 11.6) |
-| none in OSM, SE side of the link | not in OSM | Two glass door sets at the ends of a wood-slat screen wall [seen sv 2026-07 sv_link_E, sv_link_E2: small and distant, leaf count and frame colour not resolvable: single leaf, black frame [inferred]] |
+| plaza side of the link | (10.5, 11.6) and (20.0, 16.8) above | a door pair at each end of the slat screen [seen sv 2026-07 sv_link_E]: in models/EDT |
 
-Cameras `ent_sw`, `ent_link`, `ent_se`, `ent_dock`; view-only cameras `sv_SEface`, `sv_link_E`, `sv_sw`, `sv_N`, `sv_Eface`, fitted to the pier edges. Before/after cmp of
-the link entrance: `renders/cmp_ent_link_before_after.jpg` (left old, right new).
+Cameras `ent_sw`, `ent_se`, `ent_dock`; view-only cameras `sv_SEface`, `sv_link_E`, `sv_sw`, `sv_N`, `sv_Eface`, fitted to the pier edges.
 
 ## Colours
 
@@ -114,4 +118,3 @@ the link entrance: `renders/cmp_ent_link_before_after.jpg` (left old, right new)
 
 SW main door look (spruces and crab-apples hide the whole face in every Street View pano; three more viewpoints tried on 2026-12-21 have none),
 NW upper wall and slits, SW slits, loading door size, SE service doors +-1 m, penthouse walls.
-The link half still repeats the doors that models/EDT builds; its SE face stands at u 47 m, 3 m before the pier where the real one is.
