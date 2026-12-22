@@ -1,10 +1,10 @@
 """IH: International House, archkit remodel (models/_tools/REMODEL.md). References: refpack/REFS.md.
 
-Footprint OSM way/273190755 (ODbL). Three bent wings over a recessed glass and slate ground floor. Per long face:
+Footprint OSM way/273190755 (ODbL). Three bent wings over a recessed ground floor of dark glass and stacked stone. Per long face:
 three rows with yellow panels, two with orange ones (shifted half a bay), then level 7: a ribbon under a white eave
 on the south-east side, dark slate cladding on the north side. Glass stair strips where the wings meet.
 Roof in two heights: high strip along the south-east and the west wing, low one behind it [lidar, aerial Sep 2026].
-Entrances (osm_paths.json positions, no node ids): sliding doors on the south-east face (wall 24, u 15.5, OSM
+Entrances (osm_paths.json positions, no node ids): four-panel sliding door on the south-east face (wall 24, u 15.5, OSM
 entrance=main) and the pair at the north corner (wall 31, OSM entrance=main, door=hinged), both seen; plus a single
 door on the north face seen in 2026. Emergency doors and nodes 6+ m off the footprint are not modelled.
 Frame: origin = vertex mean of the ring; z = 0 floor of level 1; rows of level 2 start at SILL.
@@ -13,6 +13,7 @@ Run inside Blender: import runpy; runpy.run_path("/abs/models/IH/build.py")["mai
 
 import math
 import os
+import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,7 +25,7 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 0
-LO_MERGE = {"cf_mullion_silver": "cf_concrete_board", "cf_glass_blue": "cf_glass_clear", "cf_roof_grey": "cf_concrete_board"}
+LO_MERGE = {"cf_mullion_silver": "cf_concrete_board", "cf_roof_grey": "cf_concrete_board"}      # GB: dark_glass_lo()
 
 # ---- heights above z = 0: lidar for roofs, storeys from the Street View panos (refpack/REFS.md)
 BASE = 3.45                      # underside of the upper floors
@@ -46,10 +47,12 @@ WHITE, SOFFIT = (0.98, 0.97, 0.945), (0.88, 0.83, 0.74)
 YELLOW, ORANGE = (1.0, 0.80, 0.29), (0.94, 0.55, 0.32)
 SLATE = (0.34, 0.37, 0.41)       # dark blue-grey cladding, drawn on the white trim so every tier has it
 STONE = (0.66, 0.62, 0.58)
+STACK = (0.62, 0.70, 0.79)      # on the buff brick: grey-brown stacked stone [seen sv_SE_h340 2023-05, ext 2026-10]
+DARK = (0.53, 0.60, 0.64)        # turns the clear glass into the blue one
 PANE = (0.82, 0.89, 0.87)        # bedroom glass, pale blinds behind it
 PALE = (0.78, 0.78, 0.76)
-WM, BD, GB, GC, MS, RG = ("cf_trim_white", "cf_concrete_board", "cf_glass_blue", "cf_glass_clear", "cf_mullion_silver",
-                          "cf_roof_grey")
+WM, BD, GB, GC, MS, RG, BB = ("cf_trim_white", "cf_concrete_board", "cf_glass_blue", "cf_glass_clear", "cf_mullion_silver",
+                              "cf_roof_grey", "cf_brick_buff")
 
 CAMERAS = {}                     # filled in build(): ent_main, ent_north
 # Street View panos (refs/view_only/SHOTS.md): Google May 2023 on University Gate, UC Geospatial 2026 on University Court
@@ -213,6 +216,29 @@ def slate_wall(K, w, u0=0.0, u1=None, z1=BASE, rgb=STONE, mat=BD):
     tinted_quad(K, rgb, w, "lo", mat, u0, w.L if u1 is None else u1, SKIRT, z1)
 
 
+def stone_wall(K, w, u0, u1):
+    """Stacked stone: courses of thin long stones, some standing out in their own shade (hi)."""
+    tinted_quad(K, (0.7, 0.69, 0.62), w, "lo_only", BD, u0, u1, SKIRT, BASE)      # mean colour of the tinted brick
+    tinted_quad(K, STACK, w, "md", BB, u0, u1, SKIRT, BASE)
+    rnd, z = random.Random(1), -0.4
+    while z < BASE - 0.12:
+        h, u = rnd.uniform(0.06, 0.12), u0 + rnd.uniform(0.0, 1.0)
+        while u < u1 - 0.7:
+            b, s = u + rnd.uniform(0.25, 0.7), rnd.uniform(0.6, 1.3)
+            tinted_quad(K, tuple(c * s for c in STACK), w, "hi", BB, u, b, z, z + h, o=0.02)
+            u = b + rnd.uniform(0.1, 1.2)
+        z += h
+
+
+def dark_glass_lo(K):
+    """The far tier has one glass material: draw its dark glass as darkened clear glass."""
+    faces, cols = K.parts.pop(("lo", GB)), K.cols.pop(("lo", GB))
+    K.parts["md", GB] += faces
+    K.cols["md", GB] += cols
+    K.parts["lo_only", GC] += faces
+    K.cols["lo_only", GC] += [tuple(a * b for a, b in zip(c, DARK)) for c in cols]
+
+
 def glazing(K, w, u0, u1, plinth, rgb):
     """Ground-floor glass: thin mullions, one transom at two thirds, on a plinth."""
     if u1 - u0 < 0.05:
@@ -308,10 +334,18 @@ def build():
     du = (line[-2][0] - P[24][0]) * se.t[0] + (line[-2][1] - P[24][1]) * se.t[1]
     hole = (13.4 - du, 17.0 - du)
     glazing(K, g, 0, hole[0], 0.5, PALE)
-    ak.entrance(K, g, *hole, z=0.0, doors=2, leaf=0.95, head=2.3, top=2.75, recess=0.15, glass=GC, frame=WM,
-                wall=(BD, STONE), stone=(BD, PALE))
+    # wide white frame, four sliding panels with a rail at half height [seen sv_SE_h290, h340 2023-05]
+    ak.entrance(K, g, hole[0] + 0.2, hole[1] - 0.2, z=0.0, doors=4, leaf=0.73, head=2.45, top=2.45, recess=0.15,
+                glass=(GC, DARK), frame=WM, wall=WM, stone=(BD, PALE))
+    for a, b, z0, z1 in ((hole[0], hole[0] + 0.2, 0.0, 2.45), (hole[1] - 0.2, hole[1], 0.0, 2.45), (*hole, 2.45, 2.75)):
+        g.box(K, "lo", WM, a, b, z0, z1, 0.0, 0.05)
+    mid = sum(hole) / 2
+    for u in (mid - 0.78, mid + 0.78):
+        g.box(K, "md", WM, u - 0.05, u + 0.05, 0.02, 2.44, -0.14, -0.095)
+    g.box(K, "md", WM, hole[0] + 0.21, hole[1] - 0.21, 1.14, 1.23, -0.14, -0.1)
     tinted_quad(K, STONE, g, "lo", BD, *hole, 2.75, BASE)
-    slate_wall(K, g, hole[1], 26.8 - du)
+    slate_wall(K, g, *hole, z1=0.0)
+    stone_wall(K, g, hole[1], 26.8 - du)
     glazing(K, g, 26.8 - du, g.L, 0.5, PALE)
     ent["main"] = (g, sum(hole) / 2)
     # entrance canopy hung on rods [seen Street View May 2023, aerial Sep 2026]
@@ -322,7 +356,7 @@ def build():
 
     # north side
     m = wall(back(n, 0, -NSET), back(n, n.L, -NSET))
-    slate_wall(K, m, OPEN_N, 21.5)
+    stone_wall(K, m, OPEN_N, 21.5)
     single, pair = (28.1, 29.3), (46.2, 48.3)
     glazing(K, m, 21.5, single[0], 0.12, STONE)
     glazing(K, m, single[1], pair[0], 0.12, STONE)
@@ -331,6 +365,7 @@ def build():
         ak.entrance(K, m, a, b, z=0.0, doors=doors, leaf=0.9, head=2.35, top=2.6, recess=0.08, glass=GC, frame=WM, wall=(BD, STONE),
                     stone=(BD, PALE))
         m.quad(K, "lo", GB, a, b, 2.6, BASE)
+        slate_wall(K, m, a, b, z1=0.0)
     ent["north"] = (m, sum(pair) / 2)
     corner = [m.p(m.L, 0, 0)[:2], back(wall(P[33], P[34]), 1.05, -NSET), back(w34, 0, -NSET)]
     for a, b in zip(corner, corner[1:]):
@@ -344,7 +379,7 @@ def build():
     # open ground floor at the north-east end: cross wall, soffit, concrete piers, some leaning [mapillary 2019, Street View 2023]
     x = wall(line[-1], back(m, OPEN_N, 0))
     glazing(K, x, 0, 4.0, 0.5, PALE)
-    slate_wall(K, x, 4.0)
+    stone_wall(K, x, 4.0, x.L)                               # [inferred] same stone as the walls at both its ends
     soffit(K, [back(se, OPEN_SE, 0), P[26], P[27], P[28], P[29], P[31], back(n, OPEN_N, 0), back(m, OPEN_N, 0), line[-1]])
     ang = math.degrees(math.atan2(se.t[1], se.t[0]))
     with K.tinted(PALE):
@@ -356,7 +391,7 @@ def build():
     # west wing: open ground floor on dark columns, slate core at the end [seen ih_n2 2026]
     deep = (P[1][0] - P[34][0]) * -w34.n[0] + (P[1][1] - P[34][1]) * -w34.n[1]
     at = lambda u: back(w34, u, -deep)                       # point on the south face across from u
-    e0, e1 = wall(at(W0), back(w34, W0, -NSET)), wall(back(w34, W1, 0), at(W1))
+    e0 = wall(back(w34, W0, -NSET), at(W0))                  # faces west, into the open part
     glazing(K, e0, 0, e0.L, 0.0, STONE)
     for w in (wall(back(w34, w34.L - 1.2, 0), back(w34, W1, 0)),):
         w = wall(w.p(w.L, 0, 0)[:2], w.a)
@@ -411,6 +446,7 @@ def build():
             w.box(K, "lo", WM, 0, w.L, BASE - 0.1, LOW, -0.3, 0.3 if b == P[19] else 0.02)
     with K.tinted((0.88, 0.87, 0.83)):
         K.poly("lo", WM, LOW_RING, LOWROOF)
+    dark_glass_lo(K)
 
     for name, key, d, out in (("ent_main", "main", -4.0, 11.0), ("ent_north", "north", 3.0, 9.0)):
         w, u = ent[key]

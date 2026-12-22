@@ -39,7 +39,7 @@ sides, so walls go down to -2.03.
 | South-east spandrels stand out, soffit slopes back over the windows below; level 7 a glass ribbon under a deep white eave; white end slabs | [seen sv_SE] |
 | North spandrels are flat, with a ledge under each window row whose soffit slopes back; level 7 dark slate-blue cladding with ribbon windows | [seen ext, ih_n2]; ribbon lengths on the north-east wing [inferred] |
 | Glass stair strips: curved one on the south-east side, 2.1 m one in the north corner, slate band per floor | [seen sv_SE, ih_n] |
-| Ground floor: glass to the ground with one transom, blank slate, 0.8 m plinth near the corners, set back under the upper floors | [seen ext, ih_n, sv_SE, mapillary] |
+| Ground floor: glass to the ground with one transom, blank walls of stacked grey-brown stone, 0.8 m plinth near the corners, set back under the upper floors | [seen ext, ih_n, sv_SE, mapillary] |
 | Open ground floor at the north-east end, pale piers, some leaning | [seen sv_SE, ih_n3, mapillary]; pier positions [inferred] |
 | Open ground floor of the west wing: 3 pairs of dark columns, steps with rails, slate core with a glass door | [seen ih_n2]; depth and step count [inferred] |
 | West end wall: dark cladding | [seen ih_n2]; no windows seen |
@@ -53,7 +53,7 @@ sides, so walls go down to -2.03.
 
 | Entrance | Position | Status |
 |---|---|---|
-| Main, south-east face | OSM entrance=main (27.0, 8.8), the pano bearing agrees | [seen sv_SE May 2023]: white frame, two sliding leaves and side lights, 17.7 m canopy hung on rods, blank slate beside it |
+| Main, south-east face | OSM entrance=main (27.0, 8.8), the pano bearing agrees | [seen sv_SE May 2023]: white frame, four sliding glass panels with a rail at half height, 17.7 m canopy hung on rods, stacked stone beside it |
 | North pair | OSM entrance=main door=hinged (-1.9, 7.1); wall u 46.2-48.3 | [seen ih_n, ih_n2 2026]: white frame in the glass, no canopy |
 | North single door | wall u 28.1-29.3 | [seen ext, ih_n 2026] |
 | Glass door in the west slate core | u 24.4-25.6 of the west wing, drawn flat | [seen ih_n2 2026] |
@@ -66,3 +66,7 @@ No name band on the wall: the name is on a low sign in front (not part of this m
 Compared with the 2026-12-10 model: two roof heights instead of one flat roof; courtyard part 7.7 m instead of six storeys;
 5 colour rows and a level-7 storey instead of 6 colour rows; sloped ledges and spandrels; stair strips at both corners;
 glass and slate ground floor, open at the north-east end and under the west wing; main entrance and canopy as photographed.
+
+Second round, same day: the main door has the wide white frame and four panels of the May 2023 Street View; the blank ground-floor
+walls beside it and at the north-east (ext, Oct 2026) are stacked stone, the cross wall between them [inferred]; the glass wall of
+the west wing's open ground floor faced the wrong way and was invisible in the app; the far tier keeps the dark ground-floor glass.
