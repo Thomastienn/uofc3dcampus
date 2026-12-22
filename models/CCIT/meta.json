@@ -5,9 +5,9 @@
     -114.1334904
   ],
   "height_m": 22.4,
-  "triangles": 8520,
-  "bytes": 147116,
-  "bytes_with_texture": 168080,
+  "triangles": 8941,
+  "bytes": 154516,
+  "bytes_with_texture": 175480,
   "draw_calls": 8,
   "materials": [
     "cf_concrete_grey",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "CCIT_md.glb",
-      "triangles": 3774,
-      "bytes": 70324,
-      "bytes_with_texture": 91288,
+      "triangles": 4195,
+      "bytes": 77660,
+      "bytes_with_texture": 98624,
       "draw_calls": 8,
       "materials": [
         "cf_concrete_grey",
