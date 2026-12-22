@@ -5,9 +5,9 @@
     -114.1337018
   ],
   "height_m": 19.94,
-  "triangles": 11014,
-  "bytes": 195652,
-  "bytes_with_texture": 213938,
+  "triangles": 12993,
+  "bytes": 236032,
+  "bytes_with_texture": 254318,
   "draw_calls": 7,
   "materials": [
     "cf_glass_dark",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "KNB_md.glb",
-      "triangles": 7702,
-      "bytes": 133924,
-      "bytes_with_texture": 152210,
+      "triangles": 9681,
+      "bytes": 172668,
+      "bytes_with_texture": 190954,
       "draw_calls": 7,
       "materials": [
         "cf_glass_dark",
