@@ -5,9 +5,9 @@
     -114.1336557
   ],
   "height_m": 5.62,
-  "triangles": 3566,
-  "bytes": 85844,
-  "bytes_with_texture": 169980,
+  "triangles": 4069,
+  "bytes": 99220,
+  "bytes_with_texture": 183356,
   "draw_calls": 8,
   "materials": [
     "cf_cedar",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "CSSH_md.glb",
-      "triangles": 2068,
-      "bytes": 64168,
-      "bytes_with_texture": 148304,
+      "triangles": 2571,
+      "bytes": 77812,
+      "bytes_with_texture": 161948,
       "draw_calls": 8,
       "materials": [
         "cf_cedar",
