@@ -17,13 +17,13 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { minutes, presetOf, PRESETS } from "../../../route/prefs";
 import type { NearKind } from "../../../search";
 import { Header, size, touch } from "../../../ui/Header";
-import { actions, buildingOf, isSpot, spotName, type Building, type Spot, type UIState } from "../../../ui/store";
+import { actions, buildingOf, hitKey, isSpot, spotKey, spotName, type BuildingRef, type Spot, type UIState } from "../../../ui/store";
 import { eta } from "../../../campus/facts/hours/closed";
 import { openSay } from "../../../campus/facts/hours/dining";
 import { openAt, routeClock } from "../../../campus/facts/hours/spotHours";
 import { useRecreation } from "../../../recreation/live";
 import { dropInPlace, onNow } from "../../../recreation/sessions";
-import { SpotItem, spotKey } from "./SpotItem";
+import { HitItem, SpotItem } from "./SpotItem";
 
 /** What can be asked for: its label, as one ("No washroom…"), and the kinds of room and place it lists. */
 const KINDS: { id: string; label: string; one: string; icon: typeof Toilet; kinds: NearKind[] }[] = [
@@ -48,10 +48,10 @@ export function NearestPanel({ s, onClose, onPick }: { s: UIState; onClose: () =
   const [kind, setKind] = useState(KINDS[0]);
   // the fix as it was on open, so a new one does not reorder the list under the user's finger
   const [here] = useState(actions.here);
-  const [picked, setPicked] = useState<Spot | null>(null);
+  const [picked, setPicked] = useState<Spot | BuildingRef | null>(null);
   const [asking, setAsking] = useState(false);
-  const from: Spot | Building | null = picked ?? here ?? s.place ?? s.building;
-  const inside = from ? ("floors" in from ? from.id : buildingOf(from)) : undefined; // its own building's hours do not keep anyone in
+  const from: Spot | BuildingRef | null = picked ?? here ?? s.place ?? s.building;
+  const inside = from ? (isSpot(from) ? buildingOf(from) : from.id) : undefined; // its own building's hours do not keep anyone in
   const [walks, setWalks] = useState<Walks | null>(null);
   const [any, setAny] = useState(true);
   const fitness = kind.id === "gym", pages = useRecreation(fitness), rec = fitness ? pages : null;
@@ -81,7 +81,7 @@ export function NearestPanel({ s, onClose, onPick }: { s: UIState; onClose: () =
   }, [kind, from, s.prefs, s.pace, s.buildings.length, s.leaveAt, s.dining, s.facts, rec]);
   const clock = routeClock();
   const preset = PRESETS.find((p) => p.id === presetOf(s.prefs))?.label ?? "Custom";
-  const start = !from ? "" : "floors" in from ? `From ${from.name}, by its nearest way in` : "kind" in from && from.kind === "here" ? "From your location" : `From ${spotName(from)}`;
+  const start = !from ? "" : !isSpot(from) ? `From ${from.name}, by its nearest way in` : "kind" in from && from.kind === "here" ? "From your location" : `From ${spotName(from)}`;
   return (
     <VStack gap={3}>
       <Header title="Nearest" sub={asking || !from ? "By the shortest walk, floors and stairs counted" : start} onClose={onClose} />
@@ -112,19 +112,19 @@ export function NearestPanel({ s, onClose, onPick }: { s: UIState; onClose: () =
   );
 }
 
-/** Asks where the user is: a room or place from search. located: a fix is in, so Locate me is not the advice. */
-function StartPicker({ located, onPick, onBack }: { located: boolean; onPick: (from: Spot) => void; onBack?: () => void }) {
+/** Asks where the user is: a room, building or place from search. located: a fix is in, so Locate me is not the advice. */
+function StartPicker({ located, onPick, onBack }: { located: boolean; onPick: (from: Spot | BuildingRef) => void; onBack?: () => void }) {
   const [q, setQ] = useState("");
   const dq = useDeferredValue(q);
-  const spots = useMemo(() => (dq.trim() ? actions.search(dq, true).filter(isSpot) : []), [dq]);
+  const hits = useMemo(() => (dq.trim() ? actions.search(dq) : []), [dq]);
   return (
     <VStack gap={3}>
       <TextInput size={size} label="Where are you?" type="search" startIcon="search" hasClear hasAutoFocus={!touch}
-        placeholder="Room or place you are at, e.g. AD 100A" value={q} onChange={setQ} />
+        placeholder="Room, building or place you are at" value={q} onChange={setQ} />
       {q.trim() ? (
         <VStack isScrollable className="ui-results">
-          {dq === q && !spots.length ? <Text color="secondary">Nothing matches “{q}”.</Text>
-            : <List density="compact">{spots.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => onPick(r)} />)}</List>}
+          {dq === q && !hits.length ? <Text color="secondary">Nothing matches “{q}”.</Text>
+            : <List density="compact">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => onPick(h)} />)}</List>}
         </VStack>
       ) : <Text color="secondary">{located ? "Type the room number on the nearest door." : "Type the room number on the nearest door, or close this and tap Locate me."}</Text>}
       {onBack && <HStack><Button size={size} label="Keep the start" onClick={onBack} /></HStack>}

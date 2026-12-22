@@ -69,9 +69,11 @@ export interface PoiRef {
 export type Spot = RoomRef | PoiRef;
 /** A building search finds. */
 export interface BuildingHit { id: string; name: string; sub: string }
+/** A building by id and name, whoever holds it: search, the selection, a link. */
+export type BuildingRef = Pick<BuildingHit, "id" | "name">;
 /** What search lists: a building, room or place. */
 export type Hit = Spot | BuildingHit;
-export const isSpot = (h: Hit): h is Spot => !("id" in h);
+export const isSpot = (h: Spot | BuildingRef): h is Spot => !("id" in h);
 /** "AB 100" for a room, its name for a map place. */
 export const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`);
 
@@ -257,6 +259,12 @@ export const previewing = ({ route, walk: w }: Pick<UIState, "route" | "walk">, 
   !!route && (w ? w.playing || (!w.live && (opened || w.s !== 0 || w.view !== "map")) : opened && route.busy);
 /** The building a spot is in, if known: a room's, or a map place's floor or `within`. */
 export const buildingOf = (s: Spot) => ("kind" in s ? s.floorId?.split("/")[0] ?? s.within : s.b);
+export const spotKey = (r: Spot) => ("kind" in r ? `${r.kind}/${r.name}/${r.x},${r.z}/${r.floorId ?? ""}` : `${r.f}/${r.room}`);
+/** spotKey for buildings too: a building and the way in a walk to it ends at (route/graphs.ts waysIn) have the same key. */
+export const hitKey = (h: Spot | BuildingRef) => {
+  const b = !isSpot(h) ? h.id : "kind" in h && h.kind === "entrance" ? buildingOf(h) : null;
+  return b ? `in/${b}/${isSpot(h) ? spotName(h) : h.name}` : spotKey(h as Spot);
+};
 /** More sources to credit, as each data file comes in. */
 export const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credits, ...c] });
 

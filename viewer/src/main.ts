@@ -237,6 +237,7 @@ bind({
   showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.search(q, true, true) as Spot[]) } }),
   clearShown,
   route: (from, to) => (clearShown(), route.to(from, to)),
+  ends: route.ends,
   walksTo: route.walksTo,
   ofKind: search.ofKind,
   walksFrom: route.walksFrom,

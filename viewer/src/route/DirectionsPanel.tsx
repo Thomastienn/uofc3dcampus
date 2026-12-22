@@ -3,26 +3,35 @@ import { Button } from "@astryxdesign/core/Button";
 import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List } from "@astryxdesign/core/List";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { LocateFixed, MapPin } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { SpotItem, spotKey, spotSub } from "../map/places/cards/SpotItem";
+import { HitItem, SpotItem, spotSub } from "../map/places/cards/SpotItem";
 import { Header, size, touch } from "../ui/Header";
 import { norm, nothingMatches } from "../ui/search/results";
-import { actions, isSpot, spotName, ui, type Building, type Spot } from "../ui/store";
+import { actions, hitKey, isSpot, spotKey, spotName, ui, type Building, type BuildingRef, type Spot } from "../ui/store";
 
-/** Picks the start of a route to `to`; with `stop`, one more stop of the route there (no "near you": a stop is not where you are). */
-export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Building; onBack: () => void; onStart: (from: Spot) => void; stop?: boolean }) {
+/** Picks the start of a route to `to`; with `stop`, one more stop of the route there (no "near you": a stop is not where you are).
+ *  onStart: false when there is no way between them, said here. */
+export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Building; onBack: () => void; onStart: (from: Spot | BuildingRef) => Promise<boolean>; stop?: boolean }) {
   const [q, setQ] = useState("");
+  /** The pick whose route is being looked for (a building's best door takes a moment), then whether there is none. */
+  const [tried, setTried] = useState<{ name: string; none: boolean } | null>(null);
+  const pick = async (h: Spot | BuildingRef) => {
+    const name = isSpot(h) ? spotName(h) : h.name;
+    setTried({ name, none: false });
+    if (!(await onStart(h).catch(() => false))) setTried({ name, none: true }), setAsked(false);
+  };
   // deferred like the search bar's: the field updates at once, the list when React has time
   const s = useSyncExternalStore(ui.subscribe, ui.get);
   const dq = useDeferredValue(q), ds = useDeferredValue(s);
-  const results = useMemo(() => (norm(dq) ? actions.search(dq, true).filter(isSpot) : []), [dq, ds]);
-  const added = stop && ds.route ? new Set(ds.route.stops.map(spotKey)) : null;
-  const rooms = added ? results.filter((r) => !added.has(spotKey(r))) : results;
+  const results = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
+  const taken = new Set((stop && ds.route ? ds.route.stops : [to]).map(hitKey));
+  const hits = results.filter((h) => !taken.has(hitKey(h)));
   // Pin nearby rooms on the first usable fix. Later fixes update the start without reordering the list under a finger.
   const [near, setNear] = useState<Spot[]>([]);
   const here = stop ? null : actions.here(), fixed = !!here;
@@ -34,7 +43,7 @@ export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Buil
   }, [fixed, asked]);
   useEffect(() => {
     if (!asked) return;
-    if (here) onStart(here);
+    if (here) void pick(here);
     else if (s.gps.msg && (s.gps.fixed || !s.gps.on)) setAsked(false);
   }, [asked, fixed, s.gps.on, s.gps.fixed, s.gps.msg]); // not s.gps: it is new on every fix, and the start is told once
   const finding = !s.gps.msg && (asked || (s.gps.on && !s.gps.fixed));
@@ -54,21 +63,24 @@ export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Buil
       </HStack>
       <Divider />
       <TextInput size={size} width="100%" label={stop ? "New stop" : "Starting point"} type="search" startIcon="search"
-        hasClear hasAutoFocus={!touch} placeholder="Room or place, e.g. AD 100A" value={q} onChange={(v) => (setQ(v), setAsked(false))} />
-      {norm(q) && (
+        hasClear hasAutoFocus={!touch} placeholder="Room, building or place" value={q} onChange={(v) => (setQ(v), setAsked(false), setTried(null))} />
+      {tried?.none && <Text role="status">{`No route found ${stop ? "to" : "from"} ${tried.name}. Try another ${stop ? "stop" : "start"}.`}</Text>}
+      {tried && !tried.none && <HStack gap={2} vAlign="center" role="status"><Spinner size="sm" /><Text color="secondary">Finding a route…</Text></HStack>}
+      {norm(q) && (!tried || tried.none) && (
         <VStack isScrollable className="ui-results">
-          {nothingMatches(q, dq, rooms.length) ? <Text color="secondary" role="status">
-            {results.length ? "All matching stops are already on your route." : "No matches. Try a room number or a place name."}
+          {nothingMatches(q, dq, hits.length) ? <Text color="secondary" role="status">
+            {!results.length ? "No matches. Try a room number, or a building or place name."
+              : stop ? "All matching stops are already on your route." : "That is where you are going. Try another start."}
           </Text>
-            : <List density="compact">{rooms.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => onStart(r)} />)}</List>}
+            : <List density="compact">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => void pick(h)} />)}</List>}
         </VStack>
       )}
       {!norm(q) && !stop && (here && !asked ? <>
-        <List density="compact"><SpotItem r={here} onPick={() => onStart(here)} /></List>
+        <List density="compact"><SpotItem r={here} onPick={() => void pick(here)} /></List>
         <VStack gap={1}>
           {!!near.length && <Text weight="semibold">Nearby rooms</Text>}
           <Text type="supporting" color="secondary">Indoors? Use the room number on the nearest door for a more precise start.</Text>
-          {!!near.length && <List density="compact">{near.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => onStart(r)} />)}</List>}
+          {!!near.length && <List density="compact">{near.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => void pick(r)} />)}</List>}
         </VStack>
       </> : <>
         <Button size={size} label={finding ? "Finding location…" : "Use my location"} width="100%" variant="secondary"

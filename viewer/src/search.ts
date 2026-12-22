@@ -136,7 +136,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     return entries;
   }
 
-  /** spotsOnly: rooms and places, no buildings (a route's start), left out before the cut to MAX. best: only those
+  /** spotsOnly: rooms and places, no buildings, left out before the cut to MAX. best: only those
    *  matching as well as the first, so Show all on map pins ES's washrooms for "washroom es", not the weaker ones under;
    *  all of them, not cut to MAX: a pin each costs little, and a missing one reads as none there. */
   function search(q: string, spotsOnly = false, best = false): Hit[] {
