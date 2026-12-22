@@ -120,7 +120,7 @@ heading unreliable), so they are eyeballed only.
 
 ## Known gaps
 
-- The NW front's curved sport-medicine wall bay, handrail, signage, bike racks: not modelled.
+- The NW front's handrail and bike racks: not modelled.
 - Monitor side walls are plain precast [inferred]: clerestory glazing could exist.
 - Roof units on the hall and N wing are approximate in size [sat].
 - Storey heights inside the hall/SE blocks are [inferred] from the roof levels.

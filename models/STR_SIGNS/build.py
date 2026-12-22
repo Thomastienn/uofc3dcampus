@@ -10,7 +10,7 @@ Frame: +X east, +Y north, +Z up, metres; origin = mean of the sign positions; ea
 viewer terrain (data/terrain.json), so rebuild if that file changes. A sign is drawn in its own frame
 (front faces -y, x to the reader's right) and then turned to its facing bearing.
 [seen] = in a street level view (dated where it matters); [inferred] = my choice where none gave a value.
-No mottos, inscriptions, people or slogans: crests are plain squares, unread text is plain bars.
+No people or slogans: crests are plain squares, unread text is plain bars.
 Credits: v2 monoliths (eeel, science_a, taylor, macewan_hall, science_b, ict, msc_west, engineering) from Apple Look Around
 2025 panoramas and Esri World Imagery, viewed only (survey local/streetscape/survey.json, 2026-12-03); building names as on
 the signs (UCalgary exterior signage standard 5.13.4.4 building identification). Taylor, kinesiology, yamnuska_ne, eeel and
