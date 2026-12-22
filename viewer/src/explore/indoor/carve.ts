@@ -2,8 +2,8 @@
 // the metre: without this a neighbour's outer wall can stand in a hallway. One shader edit, off (one test of a uniform) on the map.
 import * as THREE from "three";
 import type { Point } from "../../../../schema/floorplan";
-import { fragDecl, world } from "../../life/glsl";
-import { patch } from "../../life/hooks";
+import { fragDecl, world } from "../../life/glsl.ts";
+import { onSurface, patch } from "../../life/hooks.ts";
 
 const uniforms = {
   cfCarve: { value: null as THREE.Texture | null },
@@ -36,18 +36,29 @@ bool cfCarved(vec2 xz) {
 }`;
 export const carveArea = { uniforms, glsl: IN };
 
-/** Cut the carved floors out of the ground, in the shader s (which has vLifeW, life/glsl.ts world). */
-export function carveGround(s: THREE.WebGLProgramParametersWithUniforms) {
-  fragDecl(s, IN);
-  Object.assign(s.uniforms, uniforms);
-  s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "if (cfCarved(vLifeW.xz)) discard;\n#include <clipping_planes_fragment>");
+/** Materials not cut at every height: the buildings, carved by storey (below), and the rooms' own models. */
+const kept = new WeakSet<THREE.Material>();
+/** Keep a room's model whole: it loads as the outdoor ones do (exterior.ts loadGlb). */
+export function indoorModel(m: THREE.Material) {
+  if (kept.has(m)) return;
+  kept.add(m);
+  patch(m, "room", () => {}); // its own shader: the key tells it from the cut ones
 }
+/** Cut the carved floors and pits out of what m draws: a tree or a bike rack mapped over a building stays out of its rooms. */
+export const cutOut = (m: THREE.Material) => patch(m, "cut", (s) => {
+  if (kept.has(m)) return;
+  world(s);
+  Object.assign(s.uniforms, uniforms);
+  s.fragmentShader = s.fragmentShader
+    .replace("#include <logdepthbuf_pars_fragment>", `#include <logdepthbuf_pars_fragment>${IN}`) // these two: a ShadowMaterial has no clipping planes
+    .replace("#include <logdepthbuf_fragment>", "#include <logdepthbuf_fragment>\nif (cfCarved(vLifeW.xz)) discard;");
+});
+onSurface(cutOut); // the ground and all that stands or moves on it
 
-const done = new WeakSet<THREE.Material>();
 /** Let a building exterior's material be carved, once (exterior.ts, as it packs the models). */
 export function carved(m: THREE.Material) {
-  if (done.has(m)) return;
-  done.add(m);
+  if (kept.has(m)) return;
+  kept.add(m);
   patch(m, "carve", (s) => {
     world(s);
     fragDecl(s, DECL);

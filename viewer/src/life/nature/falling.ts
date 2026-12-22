@@ -3,6 +3,7 @@
 // drifting downwind on the way down, then letting go again elsewhere. All in the vertex shader off one time uniform: no work per
 // leaf on the CPU. Where the scene holds still (low) they hang frozen mid-air.
 import * as THREE from "three";
+import { cutOut } from "../../explore/indoor/carve";
 import { MAP_KINDS } from "../../map/ground/osmGround";
 import { NO_AO } from "../../post";
 import type { Stage } from "../../stage";
@@ -73,6 +74,7 @@ function material() {
       .replace("#include <common>", "#include <common>\nvarying vec3 vFallCol;")
       .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= vFallCol;");
   };
+  cutOut(m);
   return m;
 }
 

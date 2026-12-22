@@ -3,7 +3,6 @@
 import * as THREE from "three";
 import { surface } from "../life/hooks";
 import { world } from "../life/glsl";
-import { carveGround } from "../explore/indoor/carve";
 
 const lit: THREE.Material[] = [];
 let on = false;
@@ -46,7 +45,6 @@ export function litGround(params: THREE.MeshLambertMaterialParameters) {
         #endif`)
       .replace("#include <opaque_fragment>", "#ifndef LIT\noutgoingLight = diffuseColor.rgb;\noutgoingLight *= cfGroundTint;\n#endif\n#include <opaque_fragment>");
     world(s); // after the edits above, so lifeBase still comes before the grain
-    carveGround(s);
   };
   m.defines = { GROUND: "" }; // GROUND on every level (snow.ts plows by it), LIT on high only
   if (on) m.defines.LIT = "";

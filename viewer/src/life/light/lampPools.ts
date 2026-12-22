@@ -2,6 +2,7 @@
 // the terrain, that multiplies what is under it (dst * (1 + light)) so snow brightens more than asphalt, as under a real lamp.
 // No real lights. Shown at night on every level but very low, and kept out of the ambient-occlusion pass.
 import * as THREE from "three";
+import { cutOut } from "../../explore/indoor/carve";
 import type { Stage } from "../../stage";
 import { noAO } from "./noAO";
 
@@ -38,6 +39,7 @@ export function lampPools(st: Stage, dark: { value: number }) {
 float cfR = length(cfP), cfD = cfR * ${REACH.toFixed(1)};
 gl_FragColor = vec4(vec3(1.0, 0.68, 0.38) * cfNight * 0.9 / (1.0 + cfD * cfD) * (1.0 - smoothstep(0.5, 1.0, cfR)), 1.0);`);
   };
+  cutOut(mat);
   const disc = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const done = new Set<string>();
   const show = () => st.graphics().scenery && dark.value > 0;
