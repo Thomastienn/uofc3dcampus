@@ -52,7 +52,7 @@ PLINTH = -6.2                             # grade falls to the SE (lowest at the
 PLAZA, N_GRADE = -0.55, 0.8               # ground at the S lobby; ground at the W end and N path [lidar]
 PH, STACK_TOP = 3.65, 31.8                # penthouse over the roof, exhaust drum tops [lidar]
 
-CREAMT, BRICKT = (0.94, 0.93, 0.92), (0.78, 0.63, 0.55)       # brick so plain that stucco is nearer than the brick texture [seen sv_edoorS_z 2024]
+CREAMT, BRICKT = (0.94, 0.93, 0.92), (0.6, 0.48, 0.42)        # brick so plain that stucco is nearer than the brick texture [seen sv_edoorS_z 2024]
 GLASST, GRAVELT = (0.6, 0.55, 0.62), (0.97, 0.93, 0.85)       # tower glass; podium roof gravel [seen aerial 2026]
 WINGT = (1.48, 1.38, 1.2)                  # over GLASST: the SW wing's paler grey-green glass [seen sv_sw2]
 PALE, BEIGE, DARK = (0.84, 0.83, 0.77), (0.86, 0.82, 0.7), (0.2, 0.18, 0.17)   # frames: SW wing, SW doors, posts and slits
@@ -124,11 +124,11 @@ def same(w, v, tol=0.4):
 
 # ---------------------------------------------------------------- tower ----
 def window(K, w, u0, u1, z0, z1, o, fw=0.06):
-    """Slit window: dark frame around glass set 3 cm back."""
+    """Slit window: dark frame, glass 3 cm behind it that runs on under the frame and the precast above, so no gap shows from the side or below."""
     with K.tinted(DARK):
         for t, a, b, c, d in (("md", u0, u0 + fw, z0, z1), ("md", u1 - fw, u1, z0, z1), ("hi", u0 + fw, u1 - fw, z0, z0 + fw), ("hi", u0 + fw, u1 - fw, z1 - fw, z1)):
             w.quad(K, t, METAL, a, b, c, d, o)
-    w.quad(K, "md", GLASS, u0 + fw, u1 - fw, z0, z1, o - 0.03)
+    w.quad(K, "md", GLASS, u0, u1, z0, z1 + 0.1, o - 0.03)
 
 
 def rib(K, w, u):
@@ -145,8 +145,6 @@ def folded(K, w, n, cols, jamb=0.0):
     row (0 = top). A window takes one whole fold; jamb = precast left on each side of it."""
     pitch, rows = (w.L - RIB_W) / n, [(4 - r, cols(r)) for r in range(5)]
     has = {(b, 2 * i) for i, bays in rows for b in bays}
-    with K.tinted((0.94, 0.94, 0.94)):                         # far tier: the shade of the ribs and folds
-        w.quad(K, "lo_only", CREAM, 0, w.L, BASE, BAND)
     for b in range(n):
         u0, u1 = b * pitch + RIB_W / 2, (b + 1) * pitch + RIB_W / 2
         for k in range(-1, 10):
@@ -169,7 +167,6 @@ def lapped(K, w, slots=None, stained=False):
     """Short face: half-storey rows of 0.59 m panels, every second one lapping out further at its foot; slots in whole panels."""
     n = round(w.L / 0.588)
     p = w.L / n
-    w.quad(K, "lo", CREAM, 0, w.L, BASE, BAND, -0.03)
     for k in range(-1, 10):
         z0, z1 = V0 + k * FOLD, min(V0 + (k + 1) * FOLD, BAND)
         slot = slots[(8 - k) // 2 % 2] if slots and k % 2 == 0 and k < 9 else ()
@@ -187,10 +184,13 @@ def lapped(K, w, slots=None, stained=False):
 
 
 def tower(K, ring):
+    for w in ak.walls(ak.offset_ring(ring, -0.03)):            # closed core behind windows and precast: faces are one-sided, a gap shows the sky
+        with K.tinted((0.94, 0.94, 0.94) if abs(w.n[1]) > 0.7 else (1, 1, 1)):      # far tier: the shade of the ribs and folds
+            w.quad(K, "lo", CREAM, 0, w.L, BASE - 0.1, BAND + 0.7)
     for w in ak.walls(ring):
         ns = abs(w.n[1]) > 0.7
         if w.L < 1.0:
-            w.quad(K, "lo", CREAM, 0, w.L, BASE, BAND)
+            w.quad(K, "md", CREAM, 0, w.L, BASE, BAND)
         elif ns and w.L > 20:
             folded(K, w, BAYS, lambda r: LONG[r % 2])
             if w.n[1] > 0:                                     # N ground storey: brick, a square window under some bays
@@ -206,7 +206,7 @@ def tower(K, ring):
     ak.prism(K, band, BAND, TOP, CREAM)
     for i in range(len(ring)):
         j = (i + 1) % len(ring)
-        K.face("md", CREAM, [(*ring[i], BAND), (*ring[j], BAND), (*band[j], BAND), (*band[i], BAND)], (0, 0, -1))
+        K.face("lo", CREAM, [(*ring[i], BAND), (*ring[j], BAND), (*band[j], BAND), (*band[i], BAND)], (0, 0, -1))
     ak.parapet(K, band, ROOF, TOP - ROOF, CREAM, CONC, ROOFG)
 
 
@@ -329,6 +329,9 @@ def southwest(K):
         for a in (1.11, 1.88, 2.75, 3.52, 12.525):
             leaf, g = (0.77, -0.12) if a < 9 else (0.95, -0.05)
             w.box(K, "md", METAL, a + 0.09, a + leaf - 0.09, PLAZA + 0.2, 0.5, g, g + 0.03)
+        for u in (1.88, 3.52):                                 # above each leaf its own low and tall pane [seen sv_swS_z]
+            w.box(K, "md", METAL, u - 0.05, u + 0.05, 1.65, 3.14, -0.12, -0.05)
+        w.box(K, "md", METAL, d0 + 0.03, d1 - 0.03, 2.13, 2.23, -0.12, -0.06)
     for a, b in ((p1, e0), (e1, end)):
         w.quad(K, "lo", STONE, a, b, PLAZA + 0.05, -0.2)
         glazing(K, w, a, b, -0.2, 3.2, [1.9, 2.55])

@@ -30,13 +30,16 @@ z = 0 is 1111.2 m asl. Ground: S plaza -0.55, W end and N path +0.8, E side -0.7
 | Tower E and W faces | half-storey rows of 0.59 m panels that lap out alternately; slots 0.4 x 1.95 m in two alternating rows (5 and 6 per row); grey panels between the W slots | [seen sv_W 2026]; E pattern counted on the [aerial] |
 | Heights of the podium | S edge and lobby 3.45, SW wing's raised roof 4.9, N pods 4.4 round a 3.75 roof, N bar 4.9. Was 4.7 everywhere | [lidar], [aerial] |
 | Low block N of the tower | 4.4, one with the N block. Was 6.5: the LiDAR cells were trees | [aerial], [seen sv_nw 2026] |
-| Brick | muted pinkish brown, nearly plain. Was dark red | [seen sv_edoorS_z 2024, sv_W 2026] |
+| Brick | muted pinkish brown, nearly plain, tint set between the sunlit wall (2024) and the shaded walls (2026). Was dark red | [seen sv_edoorS_z 2024, sv_nw, sv_lobby_z 2026] |
 | SW wing | pale 0.14 m frames, grey-green glass, rows about 1:1:2, split-face plinth with a smooth sill, ribbed metal wall of the raised roof behind it | [seen sv_sw2 2026] |
 | W end | 9.5 m canopy on thin dark posts, glazing 3 m behind its edge with the doors at the N end, louvre boxes on brick, small windows in the brick wing, a dark roof unit | [seen sv_W 2026]; box depth and N box [inferred] in part |
 | Lobby | glazing 2.4 m behind one long pale fascia, brick piers at the W end and beside the doors, thin dark columns, raised block over the E end | [seen sv_lobby_z 2026] |
 | E wing S doors | white-grey frames in a 1 m recess, wall E of them set back under the roof edge | [seen sv_edoorS_z 2024] |
-| SW doors | beige leaves with a large pane, dark glass above, between the stone end block and a battered pier; a single beige door at the N end of the E glazing | [seen sv_swS_z, sv_lobby 2026] |
+| SW doors | beige leaves with a large pane, above each leaf a low and a tall dark pane of its own, between the stone end block and a battered pier; a single beige door at the N end of the E glazing | [seen sv_swS_z, sv_lobby 2026] |
 | Tower roof | nine penthouse blocks and three round exhaust drums, neutral grey | [lidar], [aerial] |
+
+The tower has a closed core 3 cm behind its faces in every tier. Faces are one-sided, so without it the sky shows beside the window glass
+(Cycles renders do not cull and hide this).
 
 ## Entrances
 
