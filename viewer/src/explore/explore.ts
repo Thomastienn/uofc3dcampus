@@ -142,9 +142,9 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   function changePlace() {
     dirty = true;
     ahead = here = asked = null;
-    ground.visible = !trip.floor;
-    fog.near = trip.floor ? 55 : 65;
-    fog.far = trip.floor ? 200 : 530;
+    ground.visible = !trip.floor || trip.floor.f.y >= 0; // a basement has no view out
+    fog.near = 65;
+    fog.far = 530;
     camera.far = fog.far + 15;
     minimap(canvas);
     redrawn();
@@ -153,7 +153,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   /** Other floors are drawn than before. */
   function redrawn() {
     dirty = true;
-    carve(trip.drawn.map(({ f }) => ({ id: f.id, outline: outerWalls(f), low: campus.y(f) - 0.3, high: campus.y(f) + SHELL_H })));
+    carve(trip.drawn.map(({ f, pit }) => ({ id: f.id, pit, outline: outerWalls(f), low: campus.y(f) - 0.3, high: campus.y(f) + SHELL_H })));
     sync();
     refresh();
   }

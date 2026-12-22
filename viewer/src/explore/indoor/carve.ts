@@ -1,8 +1,9 @@
 // The space of the floors walked in Explore, left out of every building's outside model. The models do not match the plans to
 // the metre: without this a neighbour's outer wall can stand in a hallway. One shader edit, off (one test of a uniform) on the map.
 import * as THREE from "three";
-import { fragDecl, world } from "../../life/glsl";
-import { patch } from "../../life/hooks";
+import type { Point } from "../../../../schema/floorplan";
+import { fragDecl, world } from "../../life/glsl.ts";
+import { onSurface, patch } from "../../life/hooks.ts";
 
 const uniforms = {
   cfCarve: { value: null as THREE.Texture | null },
@@ -25,11 +26,39 @@ if (cfCarveY.y > cfCarveY.x) {
 }
 #include <clipping_planes_fragment>`;
 
-const done = new WeakSet<THREE.Material>();
+/** Whether world x, z lies in a carved floor's outline or pits, at any height: the ground and what falls stay out of the rooms. */
+const IN = `${DECL}
+bool cfCarved(vec2 xz) {
+  if (cfCarveY.y <= cfCarveY.x) return false;
+  vec2 at = (xz - cfCarveRect.xy) / cfCarveRect.zw;
+  vec3 c = texture2D(cfCarve, at).rgb;
+  return at == clamp(at, 0.0, 1.0) && max(c.r, max(c.g, c.b)) > 0.5;
+}`;
+export const carveArea = { uniforms, glsl: IN };
+
+/** Materials not cut at every height: the buildings, carved by storey (below), and the rooms' own models. */
+const kept = new WeakSet<THREE.Material>();
+/** Keep a room's model whole: it loads as the outdoor ones do (exterior.ts loadGlb). */
+export function indoorModel(m: THREE.Material) {
+  if (kept.has(m)) return;
+  kept.add(m);
+  patch(m, "room", () => {}); // its own shader: the key tells it from the cut ones
+}
+/** Cut the carved floors and pits out of what m draws: a tree or a bike rack mapped over a building stays out of its rooms. */
+export const cutOut = (m: THREE.Material) => patch(m, "cut", (s) => {
+  if (kept.has(m)) return;
+  world(s);
+  Object.assign(s.uniforms, uniforms);
+  s.fragmentShader = s.fragmentShader
+    .replace("#include <logdepthbuf_pars_fragment>", `#include <logdepthbuf_pars_fragment>${IN}`) // these two: a ShadowMaterial has no clipping planes
+    .replace("#include <logdepthbuf_fragment>", "#include <logdepthbuf_fragment>\nif (cfCarved(vLifeW.xz)) discard;");
+});
+onSurface(cutOut); // the ground and all that stands or moves on it
+
 /** Let a building exterior's material be carved, once (exterior.ts, as it packs the models). */
 export function carved(m: THREE.Material) {
-  if (done.has(m)) return;
-  done.add(m);
+  if (kept.has(m)) return;
+  kept.add(m);
   patch(m, "carve", (s) => {
     world(s);
     fragDecl(s, DECL);
@@ -39,8 +68,9 @@ export function carved(m: THREE.Material) {
 }
 
 const EDGE = 0.15, STEP = 0.1, SIZE = 1024; // m carved past the outline (a wall's thickness), m and most pixels of the map
-/** A storey: its outline as [ax, az, bx, bz, ...] closed runs, and its low and high world y. */
-export interface Storey { id: string; outline: Float32Array; low: number; high: number }
+/** A storey: its outline as [ax, az, bx, bz, ...] closed runs, and its low and high world y. `pit`: outlines of its spaces
+ *  reaching below the ground (a void in the floor is no part of its outline), cut out of the ground alone (blue in the map). */
+export interface Storey { id: string; outline: Float32Array; low: number; high: number; pit: Point[][] }
 let shown = "";
 /** Carve these floors (two at most) out of the outside models; none on the map. */
 export function carve(floors: Storey[]) {
@@ -63,7 +93,7 @@ export function carve(floors: Storey[]) {
   c.setTransform(scale, 0, 0, scale, -x0 * scale, -z0 * scale);
   c.globalCompositeOperation = "lighter";
   c.lineWidth = 2 * EDGE;
-  floors.forEach(({ outline: o, low, high }, k) => {
+  floors.forEach(({ outline: o, low, high, pit }, k) => {
     const path = new Path2D();
     for (let i = 0; i < o.length; i += 4) {
       if (!i || o[i] !== o[i - 2] || o[i + 1] !== o[i - 1]) path.moveTo(o[i], o[i + 1]);
@@ -72,6 +102,12 @@ export function carve(floors: Storey[]) {
     c.fillStyle = c.strokeStyle = k ? "#00ff00" : "#ff0000";
     c.fill(path, "evenodd");
     c.stroke(path);
+    c.fillStyle = "#0000ff";
+    for (const ring of pit) {
+      c.beginPath();
+      for (const [x, z] of ring) c.lineTo(x, z);
+      c.fill();
+    }
     uniforms.cfCarveY.value.setComponent(2 * k, low).setComponent(2 * k + 1, high);
   });
   const map = new THREE.CanvasTexture(canvas);

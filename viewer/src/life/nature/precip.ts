@@ -5,6 +5,7 @@
 // buildings, and nothing is built until something falls.
 import * as THREE from "three";
 import { NO_AO } from "../../post";
+import { carveArea } from "../../explore/indoor/carve";
 import type { Stage } from "../../stage";
 import { fallAmount, fallCount } from "../conditions";
 import { indoors, liveWeather } from "../hooks";
@@ -22,7 +23,7 @@ const u = {
 };
 
 const B = BOX.toFixed(1);
-const vertexShader = /* glsl */ `
+const vertexShader = /* glsl */ `${carveArea.glsl}
 uniform float pT, pRain, pPx, pAlpha;
 uniform vec3 pAt;
 uniform vec2 pWind;
@@ -43,6 +44,7 @@ void main() {
   q.xz += fract(sin(vec2(k * 12.9898 + s.x * 78.233, k * 39.346 + s.y * 11.135)) * 43758.5453) * ${B};
   vec3 w = pAt + mod(q, ${B}) - 0.5 * ${B};
   vA = pAlpha * (1.0 - smoothstep(0.3 * ${B}, 0.48 * ${B}, distance(w, pAt))) * smoothstep(0.5, 3.0, distance(w, cameraPosition));
+  if (cfCarved(w.xz)) vA = 0.0; // seen through the windows of a floor walked in Explore, not in its rooms
   vec4 mv = viewMatrix * vec4(w, 1.0);
   float px = pPx * -mv.z;
   vUv = position.xy;
@@ -97,7 +99,7 @@ export function precip(st: Stage) {
     const w = liveWeather();
     k = fallAmount(w);
     if (w && k && !mesh) {
-      mesh = new THREE.Mesh(geometry(), new THREE.ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, transparent: true, depthWrite: false, toneMapped: false }));
+      mesh = new THREE.Mesh(geometry(), new THREE.ShaderMaterial({ uniforms: { ...u, ...carveArea.uniforms }, vertexShader, fragmentShader, transparent: true, depthWrite: false, toneMapped: false }));
       mesh.frustumCulled = false; // placed in the shader
       mesh.layers.set(NO_AO);
       st.scene.add(mesh);
