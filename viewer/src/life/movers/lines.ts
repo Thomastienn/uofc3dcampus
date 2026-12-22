@@ -1,22 +1,25 @@
 // The lines the movers follow, cut from the OSM ground at bake time (bake.ts ships them in osm.bin) and handed over by
 // map/dressing.ts once osm.bin is read. Pure (no three.js), as bake.ts runs it.
 import { lineWidth, project, type OsmGround } from "../../map/ground/osmGround.ts";
+import { drives, open } from "./drives.ts";
 import { nearestArc, path } from "./path.ts";
 
 /** A track as flat x, z (m) in the direction trains run; stops: arc distances (m) of the stations a train's middle halts at. */
 export interface Track { pts: number[]; stops: number[] }
-/** Road centrelines as flat x, z by OSM highway class, w: width (m); bus: a bus route runs on it (cars keep to its inner lane);
+/** Road centrelines as flat x, z by OSM highway class, w: width (m);
  *  oneway: drawn the way traffic runs. */
-export interface Road { hw: string; w: number; pts: number[]; bus?: 1; oneway?: 1 }
+export interface Road { hw: string; w: number; pts: number[]; oneway?: 1 }
 /** One direction of a bus route on the map, flat x, z the way it runs; stops: arc distances (m) a bus halts at; ref: Calgary
- *  Transit's route ("MO": MAX Orange), to: its headsign; hw, w: class and width (m) of the road it mostly runs on. */
-export interface BusLine { ref: string; to: string; hw: string; w: number; pts: number[]; stops: number[] }
+ *  Transit's route ("MO": MAX Orange), to: its headsign; hw: class of the road it mostly runs on. */
+export interface BusLine { ref: string; to: string; hw: string; pts: number[]; stops: number[] }
 /** A route=bus relation from data/osm_bus.json (scripts/fetch_osm.py bus): OSM way ids, line and stops ([lat, lon]) in travel order. */
 export interface BusRoute { ref: string | null; name: string | null; to: string | null; ways: number[]; line: number[][]; stops: number[][] }
 /** paths: footways, cycleways and paths round the main campus (no steps), for the sidewalk plow (life/winter/plow.ts);
  *  parked: osm.bin's parked cars (x, z, heading each), added at load for the lots cars drive to (cars/route.ts). */
-/** signs: the map's stop and yield sign props, flat [x, z, turn] (cars/graph.ts stopLines). */
-export interface MoverLines { rail: Track[]; roads: Road[]; bus?: BusLine[]; paths?: Road[]; parked?: number[]; signs?: { stop: number[]; yield: number[] } }
+/** drives: the ways in to the car parks (drives.ts); signals: every traffic signal OSM has out to the map's edge, flat x, z (the map
+ *  draws those on the main campus only);
+ *  signs: the map's stop and yield sign props, flat [x, z, turn] (cars/graph.ts stopLines). */
+export interface MoverLines { rail: Track[]; roads: Road[]; bus?: BusLine[]; paths?: Road[]; drives?: Road[]; signals?: number[]; parked?: number[]; signs?: { stop: number[]; yield: number[] } }
 
 /** Red Line ways between University and Brentwood, one per direction, each drawn the way its trains run; chained on at shared ends. */
 const SEEDS = ["way/1225411182", "way/1225411181"];
@@ -26,13 +29,6 @@ const ROADS_R = 1500, RAIL_R = 2500, PATHS_R = 600; // m round the world origin 
 const MIN_ROAD = 40; // m: shorter rail and bus runs are not worth a mover
 const STOP_R = 15, MIN_BUS = 300, RAMP = 80, STOP_GAP = 30; // m: a platform this near a route is its stop; shortest route; no stop
 // this near a route end (path.ts schedule's ramp) or nearer another stop
-
-/** m off the centre line: a bus keeps to the kerb lane, cars on its road to an inner lane clear of it (bus 2.6 m wide, cars to
- *  2.1 m, mirrors aside); on a narrow road with cars the bus rides a little over the kerb line. */
-const CAR_IN = 1.05, BUS_HALF = 1.29;
-export const busLane = (hw: string, w: number) => Math.max(w / 2 - BUS_HALF - 0.05, DRIVEN.has(hw) ? CAR_IN + 2.4 : 0);
-/** A narrow one-way carriageway pulls cars in from the kerb (they still drive it both ways, see traffic.ts). */
-export const carLane = (hw: string, w: number, bus?: 1) => Math.max(CAR_IN, Math.min(1.8, w / 2 - CAR_IN - 0.1, bus ? busLane(hw, w) - 2.4 : 1.8));
 
 type Line = OsmGround["lines"][number] & { osm?: string };
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -73,7 +69,8 @@ export function within(pts: number[][], r: number, min = MIN_ROAD): number[][][]
   return runs.filter((run) => run.length > 1 && path(run.flat()).len >= min);
 }
 
-export function moverLines(doc: OsmGround, routes: BusRoute[] = []): MoverLines {
+/** signals: [lat, lon] of OSM's traffic signals; parked: the parked cars the map draws (x, z, heading each). */
+export function moverLines(doc: OsmGround, routes: BusRoute[] = [], signals: number[][] = [], parked: number[] = []): MoverLines {
   const lines = doc.lines as Line[], rails = lines.filter((l) => l.kind === "rail");
   const rail = SEEDS.flatMap((id) => {
     const seed = rails.find((l) => l.osm === id);
@@ -86,13 +83,14 @@ export function moverLines(doc: OsmGround, routes: BusRoute[] = []): MoverLines 
       .filter((n) => n.d < 40).map((n) => r1(n.s)).sort((a, b) => a - b);
     return [{ pts, stops }];
   });
-  const { bus, on } = busLines(lines, routes);
+  const bus = busLines(lines, routes);
   const roads = lines.filter((l) => l.kind === "road" && DRIVEN.has(l.highway ?? ""))
     // every piece, however short: traffic's graph (graph.ts) needs them to join the roads up
-    .flatMap((l) => within(l.line.map(project), ROADS_R, 0).map((run): Road => ({ hw: l.highway!, w: lineWidth(l), pts: flat(run), ...(on.has(l) && { bus: 1 as const }), ...(l.oneway && { oneway: 1 as const }) })));
+    .flatMap((l) => within(l.line.map(project), ROADS_R, 0).map((run): Road => ({ hw: l.highway!, w: lineWidth(l), pts: flat(run), ...(l.oneway && { oneway: 1 as const }) })));
   const paths = lines.filter((l) => l.kind === "path" && l.highway !== "steps")
     .flatMap((l) => within(l.line.map(project), PATHS_R, 0).map((run): Road => ({ hw: l.highway!, w: lineWidth(l), pts: flat(run) })));
-  return { rail, roads, bus, paths };
+  const service = lines.filter((l) => l.kind === "road" && l.highway === "service" && open(l.tags)).flatMap((l) => within(l.line.map(project), ROADS_R, 0).map(flat));
+  return { rail, roads, bus, paths, drives: drives(service, roads, parked), signals: flat(signals.map(project).filter(([x, z]) => Math.hypot(x, z) < ROADS_R)) };
 }
 
 /** The headsign: the relation's to (the terminus, where a name can be a district: 19 "Sunridge" to "Rundle Station"), else its name
@@ -100,25 +98,24 @@ export function moverLines(doc: OsmGround, routes: BusRoute[] = []): MoverLines 
 export const headsign = (r: Pick<BusRoute, "name" | "to">) => (r.to ?? r.name ?? "").replace(/^.*\bto\s+/, "").replace(/^\d+\s+/, "");
 
 /** Calgary Transit's routes: a BusLine per direction and run inside ROADS_R (a route can cross it more than once), with its
- *  platforms by the line as stops. on: the road ways they run on (cars keep off the kerb lane there). */
+ *  platforms by the line as stops. */
 export function busLines(lines: Line[], routes: BusRoute[]) {
-  const roads = new Map(lines.filter((l) => l.kind === "road").map((l) => [l.osm, l])), bus: BusLine[] = [], on = new Set<Line>();
+  const roads = new Map(lines.filter((l) => l.kind === "road").map((l) => [l.osm, l])), bus: BusLine[] = [];
   const near = (l: Line) => within(l.line.map(project), ROADS_R, 0).reduce((n, run) => n + path(run.flat()).len, 0);
   for (const r of routes) {
     const ways = r.ways.map((id) => roads.get(`way/${id}`)).filter((l): l is Line => !!l);
-    // shortcut: one class and width per route, of its longest road on the map; per-way lane offsets would follow each road
+    // shortcut: one class per route, of its longest road on the map
     const main = ways.map((l) => ({ l, n: near(l) })).sort((a, b) => b.n - a.n)[0];
     if (!main?.n) continue;
-    const runs = within(r.line.map(project), ROADS_R, MIN_BUS), w = lineWidth(main.l);
+    const runs = within(r.line.map(project), ROADS_R, MIN_BUS);
     for (const run of runs) {
       const pts = flat(run), p = path(pts);
       const stops = r.stops.map((q) => nearestArc(p, ...project(q))).filter((n) => n.d < STOP_R).map((n) => n.s)
         .sort((a, b) => a - b).filter((s) => s > RAMP && s < p.len - RAMP).filter((s, i, a) => i === 0 || s - a[i - 1] > STOP_GAP);
-      bus.push({ ref: r.ref ?? "", to: headsign(r), hw: main.l.highway!, w, pts, stops: stops.map(r1) });
+      bus.push({ ref: r.ref ?? "", to: headsign(r), hw: main.l.highway!, pts, stops: stops.map(r1) });
     }
-    if (runs.length) ways.forEach((l) => on.add(l));
   }
-  return { bus, on };
+  return bus;
 }
 
 /** osm.bin's lines, once map/dressing.ts has read it (never, without the map). */

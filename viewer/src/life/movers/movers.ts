@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { loadGlb } from "../../campus/exterior";
 import { NO_AO } from "../../post";
 import { reflectSky } from "../../lighting/sky";
+import { MAP_KINDS } from "../../map/ground/osmGround";
 import { surface } from "../hooks";
 import type { Stage } from "../../stage";
 import type { ModelKind } from "../../ui/settings/models";
@@ -33,6 +34,14 @@ export async function glbMesh(url: string) {
   // its own copy of the shared material: an instanced mesh on the buildings' material makes three look the shader up again
   // on every switch between the two, every frame
   return { geo: one.geometry.clone().applyMatrix4(one.matrixWorld), mat: surface(reflectSky((one.material as THREE.Material).clone())) };
+}
+
+const turn = new THREE.Euler(0, 0, 0, "YXZ");
+/** Into m: a vehicle standing on the road at x, z, heading dx, dz (a propkit vehicle's front is local +z), pitched as the ground under
+ *  its two ends (reach m either way) is; nod, lean: rad its body dips at the front and to its right over that. */
+export function ride(st: Stage, m: THREE.Matrix4, x: number, z: number, dx: number, dz: number, reach: number, nod = 0, lean = 0) {
+  const a = st.y(x + dx * reach, z + dz * reach), b = st.y(x - dx * reach, z - dz * reach);
+  return m.makeRotationFromEuler(turn.set(nod - Math.atan2(a - b, 2 * reach), Math.atan2(dx, dz), lean)).setPosition(x, (a + b) / 2 + MAP_KINDS.road.y, z);
 }
 
 /** An instanced mesh of movers: no shadows or AO (both are static) and never culled (its instances move off any fixed bounds). */

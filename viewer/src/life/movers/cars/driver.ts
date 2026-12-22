@@ -4,15 +4,17 @@
 /** One driver: T s time gap, s0 m gap (bumper to bumper) standing, a m/s² pulling away, b m/s² braking as planned, v0 share of a
  *  road's top speed, react s before it acts on a change ahead, amber m/s²: past the braking an amber needs to stop for it goes
  *  on, lat m/s² sideways it takes a bend at, drift rad/s its cruise speed wanders at, gap s: the least time off a car with the right
- *  of way it pulls out ahead of (junction.ts), pause s it stands at a stop sign before it goes. */
-export interface Driver { T: number; s0: number; a: number; b: number; v0: number; react: number; amber: number; lat: number; drift: number; gap: number; pause: number }
+ *  of way it pulls out ahead of (junction.ts), pause s it stands at a stop sign before it goes, jerk m/s³ it takes up and lets off the pedals at,
+ *  short m more than it needs it stops back from a line, kind 0..1 how far it puts others' way before its own changing lanes and
+ *  letting them in (lanes.ts), doze: the share of reds it looks away at, late off the green. */
+export interface Driver { T: number; s0: number; a: number; b: number; v0: number; react: number; amber: number; lat: number; drift: number; gap: number; pause: number; jerk: number; short: number; kind: number; doze: number }
 
 export const MAX_DEC = 8, HARD = 7; // m/s²: the most a car can brake; the most a calm driver brakes to stop for an amber
 const SPREAD = 0.5; // each trait's own scatter about the driver's temperament, so drivers do not all sit on one line
 const DELTA = 4; // IDM's acceleration exponent
 
 /** Stable 0..1 from a seed (a car's rank) and a salt. */
-const h01 = (seed: number, k: number) => (((Math.sin(seed * 7919.3 + k * 157.31) * 24634.6345) % 1) + 1) % 1;
+export const h01 = (seed: number, k: number) => (((Math.sin(seed * 7919.3 + k * 157.31) * 24634.6345) % 1) + 1) % 1;
 const mix = (calm: number, bold: number, u: number) => calm + (bold - calm) * u;
 
 /** The driver of the car ranked seed: one temperament (0 calm .. 1 bold) sets every trait, each scattered by SPREAD. */
@@ -21,7 +23,8 @@ export function driver(seed: number): Driver {
   const b = mix(1.5, 3.5, u(4));
   return {
     T: mix(2, 0.9, u(1)), s0: mix(3, 1.5, u(2)), a: mix(1.2, 2.8, u(3)), b, v0: mix(0.9, 1.12, u(5)), react: mix(1.2, 0.4, u(6)),
-    amber: mix(HARD, 1.3 * b, u(7)), lat: mix(2, 3, u(8)), drift: 0.15 + 0.1 * h01(seed, 9), gap: mix(5, 3, u(10)), pause: mix(2, 1, u(11)),
+    amber: mix(HARD, 1.3 * b, u(7)), lat: mix(2.2, 3.6, u(8)), drift: 0.15 + 0.1 * h01(seed, 9), gap: mix(5, 3, u(10)), pause: mix(2, 1, u(11)),
+    jerk: mix(1.8, 4, u(12)), short: 1.2 * h01(seed, 13) ** 2, kind: mix(0.9, 0.1, u(14)), doze: 0.25 * h01(seed, 15) ** 2,
   };
 }
 

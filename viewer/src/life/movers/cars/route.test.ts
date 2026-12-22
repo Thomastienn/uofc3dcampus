@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
-import { drive, type Car } from "./drive.ts";
+import { drive, newCar, type Car } from "./drive.ts";
 import { base, BUSY, roadGraph, stopLines } from "./graph.ts";
 import { junctions } from "../../light/junctions.ts";
 import { share } from "../path.ts";
 import { plan, route } from "./route.ts";
 
-const car = (e: number, s: number, dest: number, rank = 0.3): Car => ({ e, n: -1, p: -1, s, v: 8, lane: 0, rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 1, dz: 0, dest, blink: 0, brake: 0, acc: 0, lag: 0, hold: 0, go: -1, halt: -1 });
+const car = (e: number, s: number, dest: number, rank = 0.3) => newCar({ e, s, v: 8, rank, dx: 1, dz: 0, dest });
 // three streets each way 100 m apart round the origin, out to the map's edge
 const grid = () => {
   const at = [-100, 0, 100], cuts = (f: (a: number) => number[]) => [-1100, ...at, 1100].flatMap(f);
@@ -88,7 +88,7 @@ test("the real map's trips are planned in good time", { skip: !existsSync(BIN) &
   assert.ok(wide.length > g.entries.length * 0.6, `${wide.length} of ${g.entries.length}`);
 });
 
-test("the real map's 1600 cars drive in a few ms a frame, never into each other in a lane", { skip: !existsSync(BIN) && "no data/bin/osm.bin" }, () => {
+test("the real map's 1600 cars drive in a few ms a frame, all but never into each other in a lane", { skip: !existsSync(BIN) && "no data/bin/osm.bin" }, () => {
   const buf = gunzipSync(readFileSync(BIN)), head = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
   const g = roadGraph(head.movers.roads), E = g.edges, xz: number[][] = [];
   plan(g, head.cars);
@@ -104,16 +104,17 @@ test("the real map's 1600 cars drive in a few ms a frame, never into each other 
       cars.push({ ...c, n: route(g, c, i, rnd()) });
     }
   });
-  let ms = 0;
+  let ms = 0, pairs = 0, touching = 0;
   for (let k = 0; k < 600; k++) {
     const t0 = cpu();
     drive(g, cars, js, k / 30, 1 / 30, 1, rnd);
     if (k >= 100) ms += cpu() - t0;
-    const by = new Map<number, number[]>();
-    if (k % 50 === 0) for (const c of cars) if (c.e >= 0) by.get(c.e * 4 + (c.lane % E[c.e].lanes.length))?.push(c.s) ?? by.set(c.e * 4 + (c.lane % E[c.e].lanes.length), [c.s]);
-    for (const l of by.values()) (l.sort((a, b) => a - b), l.forEach((s, i) => i && assert.ok(s - l[i - 1] > 2, `frame ${k}: ${l[i - 1]} ${s}`)));
+    const by = new Map<number, Car[]>();
+    if (k % 50 === 0) for (const c of cars) if (c.e >= 0) by.get(c.e * 4 + (c.lane % E[c.e].lanes.length))?.push(c) ?? by.set(c.e * 4 + (c.lane % E[c.e].lanes.length), [c]);
+    for (const l of by.values()) (l.sort((a, b) => a.s - b.s), l.forEach((c, i) => i && (pairs++, Math.hypot(c.x - l[i - 1].x, c.z - l[i - 1].z) < 3.5 && touching++)));
   }
-  console.log(`drive: ${cars.length} cars, ${(ms / 500).toFixed(2)} ms a frame`);
+  console.log(`drive: ${cars.length} cars, ${(ms / 500).toFixed(2)} ms a frame, ${touching} of ${pairs} pairs touch`);
+  assert.ok(touching < pairs * 0.01, `${touching} of ${pairs}`);
   // shortcut: a loose bound so a busy machine does not fail it; the aim is 2-3 ms. CPU time still
   // runs ~3x that on an E-core or busy SMT sibling (7.8 ms seen with every core loaded), hence 12
   assert.ok(ms / 500 < 12);

@@ -14,6 +14,7 @@ export const STAND = 0.3; // m/s a car counts as standing under
 const HALTED = 1.5; // m: a car standing this near where it waits at its line has stopped there
 const SEEN = 100; // m up a road a driver looks for cars coming
 const BOX = 6; // m past a node a car must get to be out of the junction, where its line does not say (a road's width)
+const WAITS = 30; // m short of the node an oncoming left is waited for from
 const LEFT_AT = 4; // m short of the node a car turning left on green waits in the junction
 const R = 10, W = 2; // m: the ring round a node its ways in and out are drawn to, and their lanes off the road's line
 // waited at its line this long (s), a driver takes a gap of EAGER of the one it would at first (gap acceptance falls with waiting)
@@ -60,7 +61,22 @@ const level = (g: Graph, f: number) => {
   return k === "stop" ? 2 : k === "yield" || k === "minor" ? 1 : 0;
 };
 /** Whether car b is giving way at a sign or minor road's line ahead of it, not yet gone: a car with the right of way drives on by. */
-export const yielding = (g: Graph, b: Car) => b.go !== b.e && g.edges[b.e].stops.some((st) => st.kind !== "light" && st.s > b.s);
+export const yielding = (g: Graph, b: Car) => b.go !== b.e && g.edges[b.e].stops.some((st) => st.kind !== "light" && st.kind !== "keep" && st.s > b.s);
+
+/** Whether a car on the roads back from edge f, whose start is len m short of where it matters, comes there within gap s. */
+function upstream(cx: Ctx, f: number, len: number, gap: number, depth = 0): boolean {
+  const { g, on } = cx;
+  if (len >= SEEN || depth > 3) return false;
+  for (const p of into(g)[g.edges[f].from] ?? []) {
+    const L = g.edges[p].p.len;
+    for (const b of on(p, here)) {
+      const db = L - b.s + len;
+      if (b.e === p && b.n === f && db < SEEN && b.v > STAND && db < b.v * gap) return true;
+    }
+    if (p !== g.edges[f].rev && g.edges[p].next.includes(f) && upstream(cx, p, len + L, gap, depth + 1)) return true;
+  }
+  return false;
+}
 
 // the cars on an edge, reused for every look (each is done with it before the next)
 const here: Car[] = [];
@@ -76,13 +92,7 @@ function clear(cx: Ctx, c: Car, gap: number, e: number, x: number, me = level(cx
       if (b.e !== f || db > SEEN || !meet(g, e, x, f, b.n)) continue;
       if (b.go === f || (first ? b.halt >= 0 && (c.halt < 0 || b.halt < c.halt) : lf < me && b.v > STAND && db < b.v * gap)) return false;
     }
-    // shortcut: one road back up a short way in, its cars' way through the node not known; more roads back if short ones miss cars
-    if (lf >= me || len >= SEEN) continue;
-    for (const p of into(g)[E[f].from] ?? [])
-      for (const b of on(p, here)) {
-        const db = E[p].p.len - b.s + len;
-        if (b.e === p && b.n === f && db < SEEN && b.v > STAND && db < b.v * gap) return false;
-      }
+    if (lf < me && upstream(cx, f, len, gap)) return false;
   }
   // on through a junction of several nodes (a divided road): the far side's traffic too
   return x < 0 || !E[x].inner || clear(cx, c, gap, x, -1, me);
@@ -103,16 +113,54 @@ function coming({ g, js, t, on }: Ctx, gap: number, e: number, j: number, hx: nu
   return false;
 }
 
+/** Whether a car comes within gap s through the end node of edge e, inside a signal junction, across the way from there onto x: one
+ *  not held at its red. */
+function passing({ g, js, t, on }: Ctx, gap: number, e: number, x: number) {
+  for (const f of into(g)[g.edges[e].to]) {
+    const F = g.edges[f], st = F.stops.find((s) => s.kind === "light");
+    if (f === e || F.inner) continue;
+    const red = st && light(t, js[st.j]?.[2] ?? 0, st.ns) === 2;
+    for (const b of on(f, here)) {
+      const db = F.p.len - b.s;
+      if (b.e === f && db < Math.max(b.v, 2) * gap && !(red && b.s < st!.s - 1) && b.v > STAND && meet(g, e, x, f, b.n)) return true;
+    }
+  }
+  return false;
+}
+
+/** Whether car b, on its way over edge x and then y, turns left inside a signal junction of several nodes. */
+const boxLeft = (g: Graph, x: number, y: number) => x >= 0 && y >= 0 && g.edges[x].inner && side(g, x, y) === -1;
+/** Whether a left turn from edge e into the box of junction j has to let the oncoming ones go: their ways cross in there. Those in
+ *  it first, else each side on every other cycle. */
+function facing({ g, js, t, on }: Ctx, e: number, j: number) {
+  const h = ends(g.edges[e].p), turnOf = Math.floor((t + (js[j]?.[2] ?? 0)) / CYCLE) % 2;
+  for (const f of g.boxes[j] ?? []) {
+    const F = g.edges[f], q = ends(F.p);
+    if (f === e || q[2] * h[2] + q[3] * h[3] > -0.5) continue;
+    for (const x of F.next) if (g.edges[x].inner) for (const b of on(x, here)) if (b.e === x && b.p === f && boxLeft(g, x, b.n)) return true;
+    if (+(f < e) === turnOf) for (const b of on(f, here)) if (b.e === f && F.p.len - b.s < WAITS && boxLeft(g, b.n, b.on[0] ?? -1)) return true;
+  }
+  return false;
+}
+
 /** m ahead car c (driver d) stops short of for line st on edge e, k edges down its road and dist m ahead (x: its way on past e, -1
  *  not known; room: m ahead its back can get before stood traffic beyond), or NaN: it goes on. Going on into a junction it gives
  *  way at, it commits (c.go) once it is too near to stop easily, and does not look again. */
 export function hold(cx: Ctx, c: Car, d: Driver, e: number, x: number, k: number, st: Stop, dist: number, room: number) {
-  const { g, t, js } = cx, len = g.edges[e].p.len, v = c.v, reach = LINE + (v * v) / (2 * d.b) + 2;
-  if (!k && dist > -1.5 && dist < LINE + HALTED && v < STAND && c.halt < 0) c.halt = t;
+  const { g, t, js } = cx, len = g.edges[e].p.len, v = c.v, at0 = LINE + d.short, reach = at0 + (v * v) / (2 * d.b) + 2;
+  if (!k && dist > -1.5 && dist < at0 + HALTED && v < STAND && c.halt < 0) c.halt = t;
   const gap = d.gap * (c.halt < 0 ? 1 : Math.max(EAGER, 1 - ((1 - EAGER) * (t - c.halt)) / TIRE));
   // don't block the box: no room past its far side, and the car can stop easily for it
   const box = Math.max(BOX, len - st.s) + (x >= 0 && g.edges[x].inner ? g.edges[x].p.len : 0);
-  const full = k < 2 && dist > LINE - HALTED && room < dist - st.s + len + box && v * v < 4 * d.b * (dist - LINE + HALTED);
+  const full = k < 2 && dist > LINE - HALTED && room < dist - st.s + len + box && v * v < 2 * d.b * (dist - LINE + HALTED);
+  // where it is only to keep a side street's mouth clear, it holds for nothing else
+  if (st.kind === "keep") return full ? dist : NaN;
+  if (st.kind === "box") {
+    if (c.go === e || dist < -1.5) return NaN;
+    if (passing(cx, gap, e, x)) return dist;
+    if (!k && dist < reach) c.go = e;
+    return NaN;
+  }
   if (st.kind !== "light") {
     if (c.go === e || dist < -1.5) return NaN;
     if (full || (st.kind === "stop" && (c.halt < 0 || t - c.halt < d.pause)) || !clear(cx, c, gap, e, x)) return dist;
@@ -129,7 +177,7 @@ export function hold(cx: Ctx, c: Car, d: Driver, e: number, x: number, k: number
       if (c.halt < 0 || t - c.halt < d.pause || coming(cx, gap, e, st.j, -hz, hx, true)) return dist;
       return (c.go = e), NaN;
     }
-    if (stop || (!l && full)) return dist;
+    if (stop || (!l && full) || (!k && dist > -0.5 && boxLeft(g, x, c.on[0] ?? -1) && facing(cx, e, st.j))) return dist;
   }
   // a left on green: on into the junction, to wait there for a gap in the oncoming; on red they stop, and it clears out
   // shortcut: only where the edge ends in the junction; a box of several nodes (a divided road) turns left without waiting

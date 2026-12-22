@@ -9,6 +9,7 @@ const BAND = 1.18, SLACK = 1; // a way on costing up to this share (and s) over 
 const TEMP = 0.07, TILT = 0.1; // pick spread: the logit's temperature as a share of the trip left; a driver's own taste per road
 const LINK = 15, MIN_LOT = 8, LOTS_R = 1000; // m between cars of one lot; the fewest cars a lot has; m round the origin (campus)
 const REACH = 120, KERB = 8; // m: the farthest a lot is from the road it opens on; the least from either end of it a car stops
+const DRIVE = 65, THROUGH = 4; // m: a lot with a way in (drives.ts) this near its middle is parked in there; a way in costs this many times its time
 const NEAR_EXIT = 200; // m: no trip leaves the map where it came in
 
 /** -1 left, 1 right, 0 straight on (under 30°) from edge a onto b; turning round counts as left (Canada drives on the right). */
@@ -21,7 +22,8 @@ function turn(g: Graph, a: number, b: number) {
   const o = ends(g.edges[a].p), i = ends(g.edges[b].p);
   return TURN * (1 - o[2] * i[0] - o[3] * i[1]) + (side(g, a, b) < 0 ? LEFT : 0);
 }
-const time = (g: Graph, e: number, s = g.edges[e].p.len) => s / SPEED[base(g.edges[e].hw)];
+// no way through a car park is a short cut
+const time = (g: Graph, e: number, s = g.edges[e].p.len) => (s / SPEED[base(g.edges[e].hw)]) * (g.edges[e].hw === "service" ? THROUGH : 1);
 
 const intos = new WeakMap<Graph, number[][]>();
 /** Time (s) from the start of every edge to the nearest of the points at (Infinity: no way there): Dijkstra back over the graph. */
@@ -77,20 +79,26 @@ export function lots(parked: number[]) {
 }
 
 /** Fills g.dests: every map-edge exit, weighted by its road's class, and every lot of parked cars (osm.bin's x, z, heading each) at
- *  the nearest point of a road within REACH (not a trunk road: no lot opens on one), both ways, weighted by its cars. */
+ *  the end of its way in, else at the nearest point of a road within REACH (not a trunk road: no lot opens on one), both ways,
+ *  weighted by its cars. */
 export function plan(g: Graph, parked: number[]) {
   const { edges, cut } = g, ds: Omit<Dest, "cost">[] = [];
   edges.forEach((e, i) => e.next.length || cut.has(i) || ds.push({ at: [{ e: i, s: e.p.len }], w: BUSY[base(e.hw)], lot: false }));
   for (const l of lots(parked)) {
     let e = -1, s = 0, d = REACH;
     edges.forEach((E, i) => {
-      if (cut.has(i) || base(E.hw) === "trunk") return;
+      if (cut.has(i) || E.hw === "service" || E.hw === "loop" || base(E.hw) === "trunk") return;
       const n = nearestArc(E.p, l.x, l.z);
       if (n.d < d) (e = i), (s = n.s), (d = n.d);
     });
+    edges.forEach((E, i) => {
+      if (E.hw !== "service" || E.on < 0 || edges[E.on].hw !== "loop") return;
+      const m = Math.hypot(E.p.pts.at(-2)! - l.x, E.p.pts.at(-1)! - l.z);
+      if (m < (e >= 0 && edges[e].hw === "service" ? d : DRIVE)) (e = i), (s = E.p.len - 1), (d = m);
+    });
     if (e < 0) continue;
     const { len } = edges[e].p, rev = edges[e].rev, o = sample(edges[e].p, s, [0, 0, 0, 0]);
-    s = len < 2 * KERB ? len / 2 : Math.max(KERB, Math.min(len - KERB, s));
+    s = edges[e].hw === "service" ? s : len < 2 * KERB ? len / 2 : Math.max(KERB, Math.min(len - KERB, s));
     // right of travel (dx, dz) with x east and z south is (-dz, dx)
     const k = (l.x - o[0]) * -o[3] + (l.z - o[1]) * o[2] > 0 ? 1 : -1;
     ds.push({ at: rev < 0 ? [{ e, s, side: k }] : [{ e, s, side: k }, { e: rev, s: len - s, side: -k }], w: l.n, lot: true });
