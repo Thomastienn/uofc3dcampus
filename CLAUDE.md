@@ -11,7 +11,7 @@ Changing what users see or what the data says: read `PRODUCT.md` first (sourcing
 - `models/<CODE>/`: one Blender build per building or artwork. Folders starting with `_` are shared code (`_tools`), scenery and props. Start from `models/_tools/TEMPLATE.md`.
 - `city/`: the photo city. `city/web/src/` ships in the app as the Ultra graphics level, so a change there is a change to the app; `city/pipeline/` is the offline render.
 - `tests/`: Python tests. Viewer tests sit beside their module.
-- `docs/`: `agent-testing.md` (checking in a browser), `explore.md`, `adr/` (decisions), `research/` (sources tried, with dates). Terms: `GLOSSARY.md`.
+- `docs/`: `agent-testing.md` (checking in a browser), `overnight.md` (unattended run, started with `scripts/overnight.sh`), `explore.md`, `adr/` (decisions), `research/` (sources tried, with dates). Terms: `GLOSSARY.md`.
 
 ## Scope and content
 
