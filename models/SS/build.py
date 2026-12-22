@@ -13,6 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 import modelkit as mk  # noqa: E402
 import numpy as np  # noqa: E402
 
@@ -236,6 +237,14 @@ def north_end(K, w):
                mullion=1.75, frame="cf_trim_dark", mtag="hi")
 
 
+def podium_sign(K, w, u, z, h):
+    """Dark bar with the raised white "SCIENCES" on the podium fascia over the W plaza, the same sign Science Theatres
+    has [seen Street View, Jul 2026; Commons ref1, Jul 2018]. w.p's o 0.25 is the fascia's face."""
+    L = 7.6 * h
+    w.box(K, "md", "cf_metal_dark", u - L / 2, u + L / 2, z - h, z + h, 0.25, 0.35)
+    letters(Pen(K, "cf_trim_white"), "SCIENCES", w.p(u, 0.37, z - h / 2), h, right=w.t, max_w=L * 0.85)
+
+
 def podium(K):
     ring = mk.ring(POD)
     for w in ak.walls(ring):
@@ -251,6 +260,7 @@ def podium(K):
             ak.curtain(K, w, 2.2, 6.4, "cf_glass_dark", "cf_trim_dark", mullion=1.6, transoms=[5.2])
     with K.tinted(GREY):
         ak.parapet(K, ring, POD_ROOF, POD_TOP - POD_ROOF, "cf_precast_cream", "cf_precast_cream", "cf_roof_grey")
+    podium_sign(K, _PW, 5.2, 8.0, 0.3)
 
 
 def build():
@@ -324,6 +334,7 @@ VIEWS = {"sv_e0": ak.sv_cam(51.5, -12.1, 2.0 - DZ, 280, 0, 50, (1280, 800)),
          "sv_s_far": ak.sv_cam(78.2, -11.8, 2.1 - DZ, 262, 5, 80, (1280, 800)),
          "sv_nslot": ak.sv_cam(-13.7, 98.3, 6.0 - DZ, 157, 0, 40, (1280, 577)),
          "sv_nwing": ak.sv_cam(-13.7, 98.3, 6.0 - DZ, 136, 0, 80, (1280, 577)),
+         "vo_sv_sign": ak.sv_cam(-13.5, -33.8, 3.6 - DZ, 345, 10, 20, (1280, 800)),
          "vo_top": (((0.6, 3.2, 700.0), (0.6, 3.21, 0.0), 175.0), (768, 768))}
 
 
