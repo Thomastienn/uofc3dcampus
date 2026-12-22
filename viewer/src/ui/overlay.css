@@ -29,7 +29,7 @@
 .ui-chips {
   display: none;
 }
-.ui-search:has(input:focus, .ui-chips :focus) .ui-chips {
+.ui-search.ui-focus .ui-chips {
   display: flex;
 }
 .ui-card {

@@ -149,17 +149,19 @@ body:has(.drop-preview) .labels .tag[data-id] {
   padding-inline: 0;
   padding-bottom: 0;
 }
-.ui-search.ui-overview:not(:has(input:focus, .ui-chips :focus)) .ui-chips button {
-  flex: 1;
+.ui-search.ui-overview:not(.ui-focus) .ui-chips > button {
+  flex: auto;
+  padding-inline: var(--spacing-2); /* four fit one row */
 }
-.ui-search.ui-overview:not(:has(input:focus, .ui-chips :focus)) .ui-chips button:nth-child(n+4) {
+/* the first three and More, the last button */
+.ui-search.ui-overview:not(.ui-focus) .ui-chips > button:nth-of-type(n+4):not(:last-of-type) {
   display: none;
 }
-.ui-search:has(input:focus, .ui-chips :focus) .ui-chips {
+.ui-search.ui-focus .ui-chips {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.ui-search:has(input:focus, .ui-chips :focus) .ui-chips button {
+.ui-search.ui-focus .ui-chips > button {
   justify-content: start;
 }
 .ui-card, .ui-search, .ui-locate > button, .ui-floors {
@@ -214,7 +216,7 @@ body:has(.drop-preview) .labels .tag[data-id] {
     padding-bottom: env(safe-area-inset-bottom);
   }
   .ui-search .ui-chips {
-    max-height: 28dvh;
+    max-height: 40dvh; /* five rows, More the last, on a short phone too */
     overflow-y: auto;
   }
 }

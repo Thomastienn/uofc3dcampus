@@ -8,7 +8,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Bus, CalendarCheck, CalendarClock, CalendarDays, ChartNoAxesColumn, Footprints, Gauge, GraduationCap, MapPinned, Settings, SquareParking, Toilet, Utensils } from "lucide-react";
+import { MapPinned, Settings } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { BookHits, useBookHits } from "../../booking/BookHits";
 import { CourseHits, useCourses } from "../../courses/CourseHits";
@@ -25,9 +25,8 @@ import { size } from "../Header";
 import { BUILDING_NAMES } from "../../map/places/places";
 import { actions, hitKey, isSpot, spotName, type Hit, type UIState } from "../store";
 import { aboveSubject, norm, nothingMatches } from "./results";
+import { Shortcuts } from "./Shortcuts";
 
-/** Searches offered under the empty, focused search field: they show what search finds, courses and events too. */
-const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Events", "events", CalendarDays], ["Courses", "courses", GraduationCap], ["Book a room", "bookable", CalendarCheck]];
 /** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
 let missShown = "";
 
@@ -36,6 +35,8 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef("");
   const [q, setQ] = useState("");
+  // the field or a shortcut has the focus. Not CSS :focus: that is off while the focus moves, and what it hides cannot take the focus
+  const [focus, setFocus] = useState(false), asks = (e: EventTarget | null) => e instanceof Element && !!e.closest("input, .ui-chips");
   useEffect(() => { clear.current = () => setQ(""); return () => onTyped(false); }, []); // Explore 3D takes this bar away, text and all
   useEffect(() => onTyped(!!norm(q)), [q]);
   useEffect(() => { if (s.linkMiss !== missShown) setQ(missShown = s.linkMiss); }, [s.linkMiss]);
@@ -61,7 +62,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   const ds = useDeferredValue(norm(q) ? s : null);
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
   const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq);
-  const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0);
+  const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.hint ? 1 : 0);
   // no guess at a place while something else is what was asked for, or while a list is still for the old query
   const guesses = useMemo(() => (norm(dq) && !all.length && !others ? actions.closest(dq) : []), [dq, all, others]);
   const places = all.length ? all : guesses, hits = places.length + others, spots = places.filter(isSpot).length;
@@ -79,6 +80,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
     results.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.click();
   }, [q, dq]);
   function keys(e: React.KeyboardEvent) {
+    if ((e.target as Element).closest("[role=menu]")) return; // More's own keys: Escape closes only the menu
     if (e.key === "Escape") { e.stopPropagation(); done(); return; }
     const buttons = [...results.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []];
     if (e.key === "Enter" && e.target instanceof HTMLInputElement && !e.nativeEvent.isComposing) {
@@ -94,11 +96,11 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => (isSpot(x) ? actions.pickRoom(x) : actions.selectBuilding(x.id), done())} />;
   const courseHits = <CourseHits {...courses} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
   const eventHits = <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />;
-  const staffHits = <StaffHits hits={staff.hits} onPerson={(p) => (onPerson(p), done())} />;
+  const staffHits = <StaffHits hits={staff.hits} hint={staff.hint} onPerson={(p) => (onPerson(p), done())} />;
   const dateHits =<DateHits {...dates} onDates={(k) => (onDates(k), done())} />;
   return (
-    <Card elevation="med" padding={2} className={`ui-search${compact ? "" : " ui-overview"}`}>
-      <VStack ref={row} onKeyDown={keys} gap={1}>
+    <Card elevation="med" padding={2} className={`ui-search${compact ? "" : " ui-overview"}${focus ? " ui-focus" : ""}`}>
+      <VStack ref={row} onKeyDown={keys} onFocus={(e) => setFocus(asks(e.target))} onBlur={(e) => setFocus(asks(e.relatedTarget))} gap={1}>
       <VStack ref={rowRef} gap={2}>
         {!compact && <HStack gap={2} vAlign="center">
           <StackItem size="fill"><CampusMenu current={s.campus} onNumbers={() => (done(), onNumbers())} /></StackItem>
@@ -107,23 +109,13 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
         <HStack gap={1} vAlign="center">
           <StackItem size="fill">
             <TextInput size="lg" label="Search rooms, buildings, places, courses, events and staff" isLabelHidden type="search" startIcon="search" hasClear
-              placeholder="Search campus, rooms, courses…" value={q} onChange={setQ} enterKeyHint="search" />
+              placeholder="Search rooms, courses, staff…" value={q} onChange={setQ} enterKeyHint="search" />
           </StackItem>
           {compact && <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} />}
         </HStack>
       </VStack>
-      {!n && (
-        // shown by CSS while the field has focus; mouse down keeps that focus, so a click lands before they hide
-        <HStack gap={1} padding={1} wrap="wrap" className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
-          {/* not a search: the nearest by the walk (NearestPanel); the field lets go, so the chips fold away. Hidden on a route: its panel stays over Nearest */}
-          {!s.route && <Button size={size} label="Nearby" icon={<Footprints size={16} />} onClick={() => (done(), onNearest())} />}
-          {/* the same: how busy campus is through the day (PulsePanel) */}
-          {CHIPS.map(([label, to, Icon]) => <Button key={label} size={size} label={label} icon={<Icon size={16} />} onClick={() => setQ(to)} />)}
-          {!s.route && <Button size={size} label="Dates" icon={<CalendarClock size={16} />} onClick={() => (done(), onDates(null))} />}
-          {!s.route && <Button size={size} label="How busy?" icon={<Gauge size={16} />} onClick={() => (done(), onPulse())} />}
-          <Button size={size} label="Campus in numbers" icon={<ChartNoAxesColumn size={16} />} onClick={() => (done(), onNumbers())} />
-        </HStack>
-      )}
+      {!n && <Shortcuts onRoute={!!s.route} onSearch={(to) => (setQ(to), row.current?.querySelector("input")?.focus())}
+        onNearest={() => (done(), onNearest())} onDates={() => (done(), onDates(null))} onPulse={() => (done(), onPulse())} onNumbers={() => (done(), onNumbers())} />}
       {n && (
         <VStack isScrollable className="ui-results" ref={results}>
           {nothingMatches(q, dq, hits) ? (

@@ -18,7 +18,28 @@ test("asking for staff finds a unit's people too", () => {
   assert.deepEqual(names("chemistry staff"), ["Ann Lee"]);
   assert.deepEqual(names("lee staff"), ["Ann Lee", "Bo Leeson"]);
   assert.equal(findStaff([ann], "chemistry staff").asked, true);
-  assert.deepEqual(findStaff([ann], "staff"), { hits: [], asked: false });
+  for (const q of ["staff", "staff ", "professors"]) assert.deepEqual(findStaff([ann], q), { hits: [], asked: true, hint: true });
+});
+
+test("four letters of a name are enough, whole names first", () => {
+  assert.deepEqual(names("lees"), ["Bo Leeson"]);
+  assert.deepEqual(findStaff([person("Kim Parker", "Advisor"), person("Jo Park", "Advisor")], "park").hits.map((p) => p.name), ["Jo Park", "Kim Parker"]);
+});
+
+test("a title before a name is no part of it", () => {
+  assert.deepEqual(names("dr ann lee"), ["Ann Lee"]);
+  assert.deepEqual(names("prof lee"), ["Ann Lee"]);
+});
+
+test("a unit's professors leave out its other staff", () => {
+  const cy = person("Cy Day", "Lab Manager", "Faculty of Science, Department of Chemistry");
+  assert.deepEqual(findStaff([cy, ann], "chemistry professors").hits, [ann]);
+  assert.deepEqual(findStaff([cy, ann], "chemistry staff").hits, [cy, ann]);
+  assert.deepEqual(findStaff([person("Kim Chemis", "Advisor"), ann], "chem profs").hits, [ann]); // nor is a name that starts so one of them
+});
+
+test("a subject's code asks for its unit", () => {
+  assert.deepEqual(findStaff([ann, bo], "chm staff", { CHM: "Chemistry" }).hits, [ann]);
 });
 
 test("a card names the directory each fact came from", () => {
