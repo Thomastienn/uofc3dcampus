@@ -33,4 +33,6 @@ ground-tfdl ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-6
 ground-knb ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-197.9,-24.9,16,5,150 walls ended in the air over the lawn; a concrete foot must run into the grass
 ground-ab ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-1,229,16,8,150 the ground was dug down to floor 01, 2.9 m under the north doors; the walk must reach them
 ground-eng ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-113,-214,20,8,0 the plaza broke off before the 01 doors; it must run up to them
-ground-trb-stairs ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=140,-257,16,12,180 the stairs of the trailer ended over the ground; the last step must land on the walk
+ground-trb-stairs ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=142,-256,17,14,250 the trailer's deck and steps were in the ground up to the doors; three steps must lead up from the walk
+ground-tfdl-steps ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=29,47,17,14,240 the five steps to the east doors were buried; they must rise from the plaza
+ground-rc-dock ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-104,216,17,14,330 the dock and both service doors were 0.7 m in the ground; the dock must stand over the yard

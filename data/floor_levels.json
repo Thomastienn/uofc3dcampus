@@ -41,13 +41,22 @@
     "MFH": {"floor01_y": -3.55, "confidence": "medium", "evidence": "east plaza 01 doors at -3.6 (shared with PF); NW M1 door at -0.8"},
     "TI": {"floor01_y": 3.75, "confidence": "medium-high", "evidence": "NE ground 3.74 at the model origin"},
     "AD": {"floor01_y": 1.45, "confidence": "medium", "evidence": "W and NW 01 doors 1.34-1.45; east grade 0.7 is about 0.5 m lower"},
-    "CDC": {"floor01_y": 5.35, "confidence": "high", "evidence": "ground 5.0-5.35 all round except the west parkade ramp"}
+    "CDC": {"floor01_y": 5.35, "confidence": "high", "evidence": "ground 5.0-5.35 all round except the west parkade ramp"},
+    "RC": {"floor01_y": 0.0, "confidence": "high", "evidence": "north door at grade 0.0 (1 m DTM); the south dock yard is at -1.4 to -2, the old base -1.5 was that yard"},
+    "LSIH": {"floor01_y": 0.7, "confidence": "medium", "evidence": "1 m DTM 0.5-0.8 at all ten 01 doors; old base -0.3 was a low corner"},
+    "PP": {"floor01_y": 6.1, "confidence": "medium", "evidence": "south entrance grade 1115.4 m (City 3D buildings), DTM 5.2-6.2 along the south; old base 2.3 was the low north-east"},
+    "TRB": {"floor01_y": 1.7, "confidence": "medium", "evidence": "trailer on a 0.8 m deck (photo 2026-07) over DTM ground 0.9 at the stairs"}
   },
-  "doors_note": "Doors whose own ground the levelling round a building took away. y: the door's floor, m above datumM; x, z: world metres; reach: m round the door where the ground is the real one again (scripts/fetch_terrain.py sills).",
+  "doors_note": "Doors whose own ground the levelling round a building took away. y: the door's floor, or the ground at the foot of its steps, m above datumM; x, z: world metres; reach: m round the door where the ground is the real one again (scripts/fetch_terrain.py sills).",
   "doors": [
     {"floor": "AB/F02", "x": -1.0, "z": 229.0, "y": -2.7, "reach": 45, "evidence": "1 m DTM -2.7 all along the north side, 2.9 m above floor 01 there"},
     {"floor": "AB/F02", "x": 12.9, "z": 237.2, "y": -2.7, "reach": 12, "evidence": "1 m DTM -2.8 at 3 m, -2.7 further out"},
     {"floor": "MT/F01", "x": 113.2, "z": 67.9, "y": -0.5, "reach": 14, "evidence": "1 m DTM -1.1 at the door; it was levelled to MFH's floor, -3.55"},
-    {"floor": "ENG/F01", "x": -113.6, "z": -214.2, "y": 6.2, "reach": 12, "evidence": "1 m DTM 5.2 at 3 m, 6.3 at 6 m: the plaza, the 1 m cell at the door is its retaining wall"}
+    {"floor": "ENG/F01", "x": -113.6, "z": -214.2, "y": 6.2, "reach": 12, "evidence": "1 m DTM 5.2 at 3 m, 6.3 at 6 m: the plaza, the 1 m cell at the door is its retaining wall"},
+    {"floor": "TFDL/F01", "x": 31, "z": 47, "y": -0.5, "reach": 10, "evidence": "five steps down from the east doors (photo); 1 m DTM -0.7 at their foot"},
+    {"floor": "AD/F01", "x": 239, "z": -2, "y": 0.8, "reach": 10, "evidence": "low steps down from the east-north-east doors (photo 2026); 1 m DTM 0.8 at their foot"},
+    {"floor": "ES/F01", "x": 38.5, "z": -258.5, "y": 0.9, "reach": 10, "evidence": "west doors 0.7 m under floor 01, flat path (photo 2026); 1 m DTM 0.9"},
+    {"floor": "RC/F01", "x": -88, "z": 155, "y": -0.4, "reach": 9, "evidence": "two steps down from the north-east doors (photo 2026-07); 1 m DTM -0.2 to -0.4"},
+    {"floor": "TRB/F01", "x": 131, "z": -257, "y": 0.9, "reach": 17, "evidence": "the middle of the trailer, which stands 0.8 m over the ground on every side; 1 m DTM 0.6-1.1"}
   ]
 }

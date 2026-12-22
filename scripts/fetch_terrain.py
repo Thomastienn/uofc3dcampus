@@ -103,13 +103,13 @@ def pads(lat, gx, gz, near, bases, measured):
 def sills(out, lat, gx, gz, near, doors):
     """Bring the real ground (lat) back to the doors a pad cut off (floor_levels.json "doors", y in metres above datumM):
     within `reach` m of a door the real ground stands again, met by the door's own floor within SILL m. Inside the walls
-    only the ground right behind the door moves: a hill would cover the ground floor's plan. Changes `out`."""
+    only the ground right behind the door moves, and ground that falls: a hill would cover the ground floor's plan. Changes `out`."""
     X, Z = np.meshgrid(gx + np.arange(lat.shape[1]) * LAT, gz + np.arange(lat.shape[0]) * LAT)
     walls = shapely.unary_union(list(near.values()))
     for q in doors:
         r = np.hypot(X - q["x"], Z - q["z"])
         at = r < q["reach"]
-        at[at] = (r[at] < SILL[0]) | ~shapely.contains_xy(walls, X[at], Z[at])
+        at[at] = (r[at] < SILL[0]) | (lat[at] < out[at]) | ~shapely.contains_xy(walls, X[at], Z[at])
         d, flat = r[at], np.clip((SILL[1] - r[at]) / (SILL[1] - SILL[0]), 0, 1)
         ground = lat[at] + flat * (q["y"] - lat[at])
         out[at] += np.clip((q["reach"] - d) / RAMP, 0, 1) * (ground - out[at])

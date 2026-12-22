@@ -4,10 +4,10 @@
     51.0794614,
     -114.1293176
   ],
-  "height_m": 31.8,
+  "height_m": 32.3,
   "triangles": 17343,
-  "bytes": 246420,
-  "bytes_with_texture": 368462,
+  "bytes": 246172,
+  "bytes_with_texture": 368214,
   "draw_calls": 8,
   "materials": [
     "cf_concrete_grey",
@@ -23,8 +23,8 @@
     "md": {
       "file": "SB_md.glb",
       "triangles": 11833,
-      "bytes": 174720,
-      "bytes_with_texture": 296762,
+      "bytes": 174292,
+      "bytes_with_texture": 296334,
       "draw_calls": 8,
       "materials": [
         "cf_concrete_grey",
@@ -40,8 +40,8 @@
     "lo": {
       "file": "SB_lo.glb",
       "triangles": 1985,
-      "bytes": 40740,
-      "bytes_with_texture": 62294,
+      "bytes": 40696,
+      "bytes_with_texture": 62250,
       "draw_calls": 3,
       "materials": [
         "cf_glass_green",
@@ -55,5 +55,5 @@
   "osm": "way/539325875",
   "name": "Science B",
   "storeys": 6,
-  "notes": "z0 = 1111.2 m asl (HRDEM); S plaza -0.55, N and W grade +0.8, SE tip -6"
+  "notes": "z0 = 1110.7 m asl (viewer base, the S lobby floor); N and W grade +1.3, SE tip -5.5"
 }
