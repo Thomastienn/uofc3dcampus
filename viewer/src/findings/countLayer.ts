@@ -1,4 +1,4 @@
-// The findings' spots on their way to search, and the street counts as a layer, off by default (Settings, Layers).
+// The findings' spots on their way to search, and the street counts as a layer, off by default (its switch is under the map modes).
 import type { Tags } from "../campus/tags.ts";
 import { ui } from "../ui/store.ts";
 import type { Found } from "./found.ts";

@@ -57,7 +57,7 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
         <HStack gap={0.5}>
           {overview && !s.loading && <IconButton size={size} variant="ghost" label="Hide map controls" tooltip="Hide controls"
             icon={<Maximize size={18} />} onClick={() => setMinimal(true)} />}
-          <MapModePicker mode={s.mapMode} found={s.foundModes} />
+          <MapModePicker s={s} />
           {/* the needle points north on screen: camera/topDown.ts updates its transform directly once per frame */}
           <IconButton size={size} variant={s.headingUp ? "primary" : "ghost"} onClick={actions.compass}
             label={s.headingUp ? "Turning with your phone: tap for north up" : "North up; tap again to turn with your phone"}
