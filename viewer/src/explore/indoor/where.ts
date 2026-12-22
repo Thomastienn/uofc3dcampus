@@ -1,4 +1,5 @@
-import type { NavGraph, NavNode } from "../../../../schema/floorplan";
+import type { NavGraph } from "../../../../schema/floorplan";
+import { amenities, isShaft, type Amenity } from "../../campus/plan/key.ts";
 import type { BuiltFloor } from "../../campus/scene";
 import { inside } from "../../geometry.ts";
 import type { Point, Start, World } from "../motion";
@@ -7,7 +8,6 @@ import { walk, ways } from "./walk.ts";
 
 /** The space walked in. `room`: its number, for a room; `by`: the rooms whose doors a corridor passes here. */
 export type Here = { name: string; room?: string; by?: string };
-export type Amenity = "stair" | "elevator" | "washroom" | "exit";
 /** The nearest of its kind by the walk: `metres` along it, and where to stand to face it, on `floor`. `by`: the stairs or
  *  elevator to take there from the floor walked. */
 export type Near = { kind: Amenity; name: string; metres: number; floor: string; stand: Start; by?: string };
@@ -15,8 +15,6 @@ export type Mark = Point & { kind: Amenity };
 
 const NAMES: Record<string, string> = { room: "Room", corridor: "Corridor", stair: "Stairs", elevator: "Elevator", washroom: "Washroom",
   service: "Service space", entrance: "Entrance", unknown: "Space", exit: "Exit" };
-/** A shaft or service space by its number, whatever the plan draws it as. */
-export const isShaft = (label: string) => /\d[UV]$/.test(label);
 const named = (kind: string, label = "") => `${NAMES[isShaft(label) ? "service" : kind]} ${label}`.trim();
 /** Metres a corridor's next doors may be away, by the walk. */
 const BESIDE = 14;
@@ -26,12 +24,7 @@ export function whereabouts(f: BuiltFloor, graph: NavGraph, world: World) {
   const area = (x: number, z: number) => f.areas?.find((a) => inside([x, z], a.ring));
   const rooms = new Map(f.rooms.map((r) => [r[3], r])), links = ways(graph);
   const own = graph.nodes.filter((n) => n.floorId === f.id);
-  const kinds = new Map<NavNode, Amenity>();
-  for (const n of own) {
-    if (n.kind === "stair" || n.kind === "elevator") kinds.set(n, n.kind);
-    else if (n.kind === "space" && (rooms.get(n.id)?.[4] || area(...n.point)?.kind === "washroom")) kinds.set(n, "washroom");
-  }
-  for (const n of graph.nodes) if (n.kind === "exit" && n.out !== "emergency") kinds.set(n, "exit");
+  const kinds = amenities(f, graph);
 
   function from({ x, z }: Point) {
     const near = own.map((n) => ({ n, m: Math.hypot(n.point[0] - x, n.point[1] - z) })).sort((a, b) => a.m - b.m);

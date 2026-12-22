@@ -1,4 +1,5 @@
 import type { NavNode } from "../../../../schema/floorplan";
+import { climbs, type RouteNode } from "../line/climb.ts";
 
 type P3 = [number, number, number];
 
@@ -30,6 +31,22 @@ export function stretchOf(nodes: NavNode[], path: NavNode[], i: number, end: num
     if (k === i) from = at;
   }
   return nodes.slice(from, at + 1);
+}
+
+/** The floor a walker at height y after path node i is on, "" outdoors: on a stair or in an elevator the nearer of the two, and
+ *  outdoors from an exit's door on. `level`: a floor's height, undefined for one outdoors. */
+export function storey(path: RouteNode[], i: number, y: number, level: (floorId: string) => number | undefined): string {
+  const n = path[i], m = path[i + 1] ?? n, off = (id: string) => Math.abs((level(id) ?? Infinity) - y);
+  if (level(n.floorId) == null || (n.kind === "exit" && level(m.floorId) == null)) return "";
+  if (!climbs(n, m)) return n.floorId;
+  // a ride past several floors goes from the first straight to the last
+  if (n.kind === "elevator") {
+    let a = i, b = i + 1;
+    while (a > 0 && climbs(path[a - 1], path[a])) a--;
+    while (b < path.length - 1 && climbs(path[b], path[b + 1])) b++;
+    return off(path[b].floorId) < off(path[a].floorId) ? path[b].floorId : path[a].floorId;
+  }
+  return [n, m].flatMap((o) => [o.floorId, o.lift?.floorId ?? o.floorId]).reduce((a, b) => (off(b) < off(a) ? b : a));
 }
 
 /** Where a walker is: building code ("" outside) and floor level. */

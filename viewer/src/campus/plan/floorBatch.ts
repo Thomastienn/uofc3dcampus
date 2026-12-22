@@ -4,13 +4,19 @@
 import * as THREE from "three";
 import { mats, release } from "../../mesh";
 import { cullOnChange } from "../../unchanged";
+import { WALL_H } from "../building";
 
 // a material shared by a batch and plain meshes (the ground's fill) would switch shader programs on every draw
 const batchFill = mats.fill.clone();
 const NONE = new THREE.BufferGeometry();
 const m = new THREE.Matrix4(), at = new THREE.Vector3(); // scratch for sync
 
-interface Item { part: THREE.Mesh; y: number; h: number }
+/** A part's `userData.look` (scene.ts showFloor) as a multiplier of its colour: the shown floor's wall faces, darker than its floors,
+ *  and what is under that floor, dimmed. None in walk view, where the walls stand at full height. */
+export type Look = "cut" | "below";
+const LOOKS: Record<Look, THREE.Color> = { cut: new THREE.Color("#9aa6b0"), below: new THREE.Color("#c3c8cc") }, PLAIN = new THREE.Color(1, 1, 1);
+
+interface Item { part: THREE.Mesh; y: number; h: number; look?: Look }
 
 class FloorBatch extends THREE.BatchedMesh {
   private items: Item[] = [];
@@ -42,6 +48,8 @@ class FloorBatch extends THREE.BatchedMesh {
       const { part } = it, floor = part.parent!, on = floor.visible && part.visible;
       if (this.getVisibleAt(i) !== on) this.setVisibleAt(i, on);
       const y = floor.position.y + part.position.y, h = part.scale.y;
+      const look: Look | undefined = part.name === "wall" && h > WALL_H ? undefined : part.userData.look;
+      if (look !== it.look) this.setColorAt(i, (it.look = look) ? LOOKS[look!] : PLAIN);
       if (y === it.y && h === it.h) return;
       (it.y = y), (it.h = h), (moved = true);
       this.setMatrixAt(i, m.compose(at.set(part.position.x, y, part.position.z), part.quaternion, part.scale));
