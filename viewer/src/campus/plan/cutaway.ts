@@ -21,7 +21,7 @@ const CUT = rgb("#4a5763"), OUTER = rgb("#26323c");
 /** m from the nearest space or edge that still is wall; plate farther in is a part of the building the plan leaves unnamed. */
 const THICK = 0.6;
 
-/** The primitives to draw for floor f. Text and its halos go: the tags name the rooms. A page without a floor plate (a scan) stays as it is. */
+/** The primitives to draw for floor f. Its text goes, as tags name the rooms and the buildings, but for the numbers no tag has. A page without a floor plate (a scan) stays as it is. */
 export function cutaway(prims: Primitive[], f: Pick<BuiltFloor, "x" | "rooms">): Drawn[] {
   const m = 1 / f.x.mpp, paths = prims.filter((p) => p.kind === "path"), plates = paths.filter((p) => is(p.fill, PLATE));
   if (!plates.length) return prims;
@@ -43,7 +43,7 @@ export function cutaway(prims: Primitive[], f: Pick<BuiltFloor, "x" | "rooms">):
       ...(pillars.length ? [{ ...p, fill: CUT, stroke: null, commands: pillars.flatMap((r) => r.map(([x, y], i): PathPrimitive["commands"][number] => [i ? "L" : "M", x, y])) }] : [])];
   }
   return [...walls, ...prims.flatMap((p): Drawn[] => {
-    if (p.kind !== "path") return p.kind === "text" ? [] : [p];
+    if (p.kind !== "path") return p.kind !== "text" || (/^\d{2,}[A-Z]*$/.test(p.text.trim()) && !names.has(p.text.trim())) ? [p] : [];
     if (is(p.fill, PLATE) || is(p.fill, HALO)) return [];
     const kind = kinds.get(p), edge = is(p.stroke, EDGE) ? [line(p, CUT, 0.06, "source-atop", 0.35)] : [];
     return kind ? [...space(p, kind), ...edge] : edge.length ? edge : [p];

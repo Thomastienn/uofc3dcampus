@@ -19,14 +19,15 @@ const plan = [
   path("hall", [...box(12, 1, 20, 40), ...box(20, 20, 1, 1)], grey(245)),
   path("corridor", box(1, 42, 90, 5), [1, 252 / 255, 240 / 255]),
   path("halo", box(5, 5, 2, 2), grey(255)),
-  text("101", 5, 5), text("102", 60, 25), text("Building", 20, 10),
+  text("101", 5, 5), text("102", 60, 25), text("Building", 20, 10), text("103B", 20, 45),
 ];
 
 test("spaces take the shared colours; a large room without a number is a corridor, one with its number in it is not", () => {
   const out = cutaway(plan, f);
   assert.deepEqual([fills(out, "small"), fills(out, "named"), fills(out, "corridor"), fills(out, "hall")[0]], [["#ffffff"], ["#ffffff"], ["#ffeebc"], "#ffeebc"]);
   assert.equal(fills(out, "hall").length, 2, "the pillar in the hall is painted on its floor");
-  assert.equal(out.some((p) => p.kind === "text" || p.id === "halo"), false);
+  assert.deepEqual(out.flatMap((p) => (p.kind === "text" ? [p.text] : [])), ["103B"], "only the number no tag shows");
+  assert.ok(!out.some((p) => p.id === "halo"));
 });
 
 test("the walls are cut to WALL_ALPHA in one stroke, before the spaces are painted over them", () => {

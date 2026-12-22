@@ -224,6 +224,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
         const r = byNode.get(n.id);
         if (n.floorId !== f.id || (kind !== "exit" && !r)) continue;
         const el = (r && tagOf.get(r)) ?? document.createElement("div"), [color, glyph] = ICONS[kind];
+        el.classList.remove("shaft"); // an elevator numbered as one
         el.classList.add("tag", "room", "sign", kind);
         el.title = `${SIGNS[kind]} ${r?.[0] ?? ""}`.trim();
         el.role = "img";
