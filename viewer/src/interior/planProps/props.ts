@@ -1,11 +1,13 @@
 // Interior props of one floor (schema/floorplan.ts Prop) from its plan and NavGraph. Pure, run offline by bake.ts.
 // Everything is computed on world points (toWorld), so a rotated page needs no extra care.
-import type { Floor, NavGraph, PathCommand, Point, Prop } from "../../../../schema/floorplan";
+import type { BoxProp, Floor, NavGraph, PathCommand, Point, Prop } from "../../../../schema/floorplan";
 import { PILLAR_MAX, VOID_MIN } from "../../campus/building.ts";
 import { inside, rings, toWorld, type Xform } from "../../geometry.ts";
 import { levelProps, type Line } from "../steps.ts";
+import { flights } from "./flights.ts";
 import { seating } from "./seating.ts";
-import { angDiff, area, box, dist, inscribed, mid, obb, prop, r2, SAME, type Box, type Seg } from "./shapes.ts";
+import { area, box, dist, mid, obb, prop, r2, SAME, type Seg } from "./shapes.ts";
+import { stairLines } from "./wells.ts";
 
 const DOOR_W = 0.9, ENTRANCE_W = 1.8, LEAF = 0.1; // m
 /** How far each leaf of a door stands from the middle of its opening, w m wide: 0 for a single door. */
@@ -17,25 +19,9 @@ const PILLAR_MIN = 0.2; // m, side of a hole counted as a pillar
 const WALL_PROBE = 0.04; // m, a space this far past an outline edge makes it a split, not a wall (walls are 0.07+)
 const STAIR_GAP = 0.5; // m, stair-layer lines this close to a stair space are its run drawn past the outline
 
-/** Tread lines (those along the most common direction) and the run axis across them, rows counted along it. */
-export function treads(segs: Seg[]) {
-  const ang = segs.map(([a, b]) => Math.atan2(b[1] - a[1], b[0] - a[0]));
-  const votes = ang.map((a) => ang.filter((b) => angDiff(a, b) < 0.09).length); // by count: rails are long but few
-  const a = ang[votes.indexOf(Math.max(...votes))];
-  const along = segs.filter((_, i) => angDiff(ang[i], a) < 0.17);
-  const ux = -Math.sin(a), uz = Math.cos(a);
-  const t = along.map((s) => mid(s)[0] * ux + mid(s)[1] * uz);
-  return { along, ux, uz, t, ...rank(t) };
-}
-
-/** Row of each offset: offsets closer than SAME are one row. */
-function rank(t: number[]) {
-  const starts = [...t].sort((p, q) => p - q).filter((v, i, s) => i === 0 || v - s[i - 1] > SAME);
-  return { rows: t.map((v) => starts.filter((s) => s <= v + 1e-9).length - 1), count: starts.length };
-}
-
-/** Props of a floor; ground: it is at ground level, so its stair-layer lines outside the footprint are outdoor steps. */
-export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null, ground = false): Prop[] {
+/** Props of a floor; ground: it is at ground level, so its stair-layer lines outside the footprint are outdoor steps; wells: what
+ * stands in the building's stair spaces (wells.ts). */
+export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null, ground = false, wells?: Map<string, BoxProp[]>): Prop[] {
   const W = (p: Point) => toWorld(x, p[0], p[1]);
   const prims = new Map(floor.primitives.map((p) => [p.id, p]));
   const spaces = floor.spaces.filter((s) => s.polygon.length > 2).map((s) => {
@@ -63,18 +49,9 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null, groun
 
   // tread lines, deduped, per smallest space containing their middle
   const segs: Seg[] = [], src: string[] = [];
-  for (const id of floor.features.filter((f) => f.kind === "stair_lines").flatMap((f) => f.shapeIds)) {
-    const p = prims.get(id);
-    if (p?.kind !== "path") continue;
-    for (const r of rings(p.commands)) {
-      if (r.length > 3 && Math.hypot(r[0][0] - r.at(-1)![0], r[0][1] - r.at(-1)![1]) < 1e-3) continue; // closed: a newel post, not a tread
-      for (let i = 1; i < r.length; i++) {
-        const s: Seg = [W(r[i - 1]), W(r[i])];
-        const near = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]) < SAME;
-        if (!segs.some(([a, b]) => (near(a, s[0]) && near(b, s[1])) || (near(a, s[1]) && near(b, s[0])))) segs.push(s), src.push(id);
-      }
-    }
-  }
+  const near = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]) < SAME;
+  for (const { s, id } of stairLines(floor, x))
+    if (!segs.some(([a, b]) => (near(a, s[0]) && near(b, s[1])) || (near(a, s[1]) && near(b, s[0])))) segs.push(s), src.push(id);
   // per space: its segments, and its source lines rejoined as polylines (seating rows)
   const lines = new Map<string, Seg[]>(), chains = new Map<string, { id: string; pts: Point[] }[]>();
   const outdoors: Seg[] = [];
@@ -98,21 +75,7 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null, groun
   for (const { s, poly } of spaces) {
     const own = lines.get(s.id) ?? [];
     if (s.kind === "stair") {
-      // curved walls (a round stair tower): the box would poke through them
-      const round = s.shapeIds.map((id) => prims.get(id)).some((p) => p?.kind === "path" && p.commands.some((c) => c[0] === "C"));
-      const fit = (b: Box) => (round ? inscribed(b, poly) : b);
-      const t = own.length >= 3 ? treads(own) : null;
-      if (t && t.along.length >= 3) {
-        // a switchback shows two flights side by side: short treads on both sides of the centre line
-        const b = fit(box(poly, t.ux, t.uz)), vc = b.x * t.uz - b.z * t.ux;
-        const side = t.along.filter(([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.6 * b.w).map((l) => Math.sign(mid(l)[0] * t.uz - mid(l)[1] * t.ux - vc));
-        const two = side.filter((v) => v < 0).length >= 2 && side.filter((v) => v > 0).length >= 2;
-        out.push(prop("stair", b, { treads: t.count, flights: two ? 2 : 1 }));
-      }
-      else {
-        const b = obb(poly);
-        out.push(prop("stair", fit(b.w > b.d ? box(poly, b.uz, -b.ux) : b))); // long axis = run
-      }
+      out.push(...(wells?.get(s.id) ?? flights(own).map((f) => prop("steps", f, { treads: f.n })))); // no stair joins it to another floor: a level change
     }
     if (s.kind === "elevator") {
       const b = obb(poly);

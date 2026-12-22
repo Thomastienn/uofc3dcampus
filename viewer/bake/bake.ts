@@ -20,6 +20,7 @@ import type { Places } from "../src/map/places/places.ts";
 import { authoredProps, checkInteriors, type Bounds, type InteriorFile } from "../src/interior/authored.ts";
 import { placeProps } from "../src/interior/placeProps.ts";
 import { floorProps } from "../src/interior/planProps/props.ts";
+import { stairWells } from "../src/interior/planProps/wells.ts";
 import { roomProps, type Water } from "../src/interior/roomProps.ts";
 import type { RoomUse } from "../src/interior/roomUse/recipes.ts";
 import { studyFurniture } from "../src/interior/roomUse/study.ts";
@@ -130,6 +131,10 @@ if (only.length) Object.assign(allProps, read("props.json"));
 for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entries) {
   const d: BuildingFile = read(b.file);
   const { blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
+  // doors and stairs come from the graph (rebuilt above when stale)
+  const graph: NavGraph | null = existsSync(DATA + `graph/${b.id}.json`) ? drawn(read(`graph/${b.id}.json`)) : null;
+  const wells = graph ? stairWells(d.floors, layout.buildings[b.id].floors, graph) : undefined;
+  for (const f of floors) if (d.floors.find((p) => p.id === f.id)?.spaces.some((s) => wells?.get(s.id)?.some((p) => p.guess))) f.guessedStairs = true;
   for (const [label] of floors.flatMap((f) => f.rooms)) {
     const key = `${b.id} ${label.toUpperCase()}`, u = roomUses[key], g = gar.get(key);
     if (u || g) roomFacts[key] = { ...(u?.use && { type: u.use }), ...(u?.cap && { cap: u.cap }), ...(g && { classroom: g }) };
@@ -149,15 +154,13 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
   write(`bin/${b.id}.floors.bin`, gzFloors);
   total += gz.length + gzFloors.length;
 
-  // doors come from the graph (rebuilt above when stale)
-  const graph: NavGraph | null = existsSync(DATA + `graph/${b.id}.json`) ? drawn(read(`graph/${b.id}.json`)) : null;
   let props = 0;
   for (const floor of d.floors) {
     const keep = planFilter(floor);
     const x = layout.buildings[b.id].floors[floor.id];
     const own = x ? authoredProps(floor, x, authored, placeById, models) : { props: [], warnings: [] };
     for (const w of own.warnings) console.warn(`WARNING data/interiors ${w}`);
-    const p = x ? [...floorProps(floor, x, graph, x.y === 0), ...placeProps(floor, x, graph, places), ...own.props] : [];
+    const p = x ? [...floorProps(floor, x, graph, x.y === 0, wells), ...placeProps(floor, x, graph, places), ...own.props] : [];
     if (x) p.push(...roomProps(floor, x, graph, water, p));
     if (x) {
       const u = roomUseProps(floor, x, graph, (label) => {

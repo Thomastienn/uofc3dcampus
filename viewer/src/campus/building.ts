@@ -177,6 +177,8 @@ export interface BakedFloor {
   rooms: Room[];
   /** What a tap on the floor lands on (underTap.ts). */
   areas: BakedArea[];
+  /** The plans draw no steps in some stairs up from it: their shape is a guess (interior/planProps/stairs.ts). */
+  guessedStairs?: true;
 }
 
 export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {

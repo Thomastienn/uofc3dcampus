@@ -96,7 +96,7 @@ export interface UIState {
   /** The campus last picked or opened a building on (campus/sites.ts CAMPUSES); the map starts there. */
   campus: string;
   /** Selected building and its floors, top floor first. */
-  building: { id: string; name: string; floors: { id: string; level: string }[] } | null;
+  building: { id: string; name: string; floors: { id: string; level: string; guessedStairs?: true }[] } | null;
   floor: string | null;
   /** Room or place picked in search or on the map. */
   place: Spot | null;

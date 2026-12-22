@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BoxProp, Floor, PathCommand, Point } from "../../../../schema/floorplan";
-import { inside } from "../../geometry.ts";
 import { floorProps } from "./props.ts";
 import { seating } from "./seating.ts";
 
@@ -69,22 +68,16 @@ test("pillars: small square-ish holes, round when curved, shared holes once; big
   assert.equal(props.filter((q) => q.kind === "void").length, 1); // 4 x 4 m; 0.1 m and 1 x 0.3 m holes dropped
 });
 
-test("stair runs across its tread lines and counts treads once each", () => {
-  const [s, s2] = of("stair");
-  assert.ok(Math.abs(Math.sin(s.rot)) < 1e-6); // local +z along world z, across treads drawn along x
-  assert.deepEqual([s.x, s.z, s.w, s.d, s.treads, s.flights], [32, 3, 4, 6, 10, 1]); // 4 m wide, full-width treads: straight
-  assert.deepEqual([s2.treads, s2.flights], [8, 2]); // two side-by-side groups: a switchback, treads per flight
-});
-
-test("stair in a round-ended tower: box shortened until it is inside the curved wall", () => {
-  const s = of("stair").find((p) => p.x > 39)!;
-  assert.equal(s.w, 3); // only the run is shortened
-  assert.ok(s.d! < 5.5 && s.d! > 3.5);
-  const ux = Math.sin(s.rot), uz = Math.cos(s.rot);
-  for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-    const hx: number = a * (s.w! / 2 - 0.1), hz: number = b * (s.d! / 2 - 0.1);
-    assert.ok(inside([s.x + hx * uz + hz * ux, s.z - hx * ux + hz * uz], tower));
-  }
+test("a stair joined to no other floor lies flat: its flights' treads, each once; one that climbs is the building's stair", () => {
+  const near = (p: BoxProp, x: number, z: number) => Math.hypot(p.x - x, p.z - z) < 0.1;
+  const flat = of("steps");
+  assert.equal(flat.find((p) => near(p, 32, 2.37))?.treads, 10);
+  assert.deepEqual(flat.filter((p) => p.x > 30 && p.x < 33 && p.z > 11 && p.z < 14).map((p) => [p.x, p.treads, p.w]), [[30.75, 8, 1.3], [32.25, 8, 1.3]]);
+  assert.equal(of("stair").length, 0);
+  const well: BoxProp = { kind: "stair", x: 32, z: 3, rot: 0, w: 4, d: 6 };
+  const up = floorProps(floor, { mpp: 1, origin: [0, 0] }, graph, false, new Map([["s", [well]]]));
+  assert.deepEqual(up.filter((p) => p.kind === "stair"), [well]);
+  assert.ok(!up.some((p) => p.kind === "steps" && near(p as BoxProp, 32, 2.37)));
 });
 
 test("elevator faces toward the nearest corridor node, but not onto another shaft", () => {

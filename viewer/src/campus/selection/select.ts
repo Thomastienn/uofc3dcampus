@@ -43,7 +43,7 @@ export function selection(st: Stage, campus: CampusScene, { cam, framing, frame,
     if (prev && prev !== current) tags.dropRooms(prev);
     if (current) tags.rooms(current), framing.saveCampus(siteOf(current.id) ?? MAIN);
     buildings.showExteriors();
-    ui.set({ building: current && { id: current.id, name: current.name, floors: current.floors.map((f) => ({ id: f.id, level: f.level })).reverse() } });
+    ui.set({ building: current && { id: current.id, name: current.name, floors: current.floors.map((f) => ({ id: f.id, level: f.level, guessedStairs: f.guessedStairs })).reverse() } });
     showFloor(null);
     if (current && !buildings.filled(current.id)) status(OPENING);
     if (!frame) return;

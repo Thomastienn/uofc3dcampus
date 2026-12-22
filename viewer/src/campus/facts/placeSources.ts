@@ -14,6 +14,10 @@ import { readOn, type FactSource } from "./sources.ts";
 export const PLANS: Credit = { what: "Floor plans", source: "University of Calgary", url: "https://ucalgary-gs.maps.arcgis.com" };
 export const OSM: Credit = { what: "Buildings, roads, paths, bus stops and parking", source: "© OpenStreetMap contributors (ODbL)", url: "https://www.openstreetmap.org/copyright" };
 
+/** The stairs whose steps no plan draws. */
+export const GUESSED_STAIRS: FactSource = { what: "Shape of some stairs", kind: "guess", source: PLANS.source, url: PLANS.url, date: "read date not recorded",
+  note: "The floor plans show where every stairwell is but draw no steps in some, so which way those climb was guessed from their walls and doors." };
+
 /** What the rows are made from. open: the hours the card shows (hours/spotHours.ts openAt). */
 export interface Known {
   credits: Credit[]; facts: Facts | null; dining: Dining | null; bookable: Bookable | null; room?: RoomFacts;

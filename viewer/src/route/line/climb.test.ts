@@ -8,16 +8,16 @@ const node = (id: string, floorId: string, x: number, z: number, kind: NavNode["
 const Y: Record<string, number> = { F1: 0, F2: 4, F3: 8 };
 const y = (n: NavNode) => Y[n.floorId];
 // straight 8 m wide flight, turned a quarter: its +z (up) runs along world +x
-const box: BoxProp = { kind: "stair", x: 10, z: 0, rot: Math.PI / 2, w: 8, d: 8 };
+const box: BoxProp = { kind: "stair", x: 10, z: 0, rot: Math.PI / 2, w: 8, d: 8, runs: [{ x: 10, z: 0, rot: Math.PI / 2, w: 8, d: 6, n: 22 }] };
 const stairs = (f: string) => (f === "F3" ? [] : [box]);
 const near = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]) < 1e-9);
 
 test("a stair hop runs up the lower floor's stair, foot to head", () => {
   const path = climb([node("d", "F1", 0, 0, "door"), node("a", "F1", 10, 0), node("b", "F2", 10, 0), node("e", "F2", 20, 0, "door")], stairs, y, 4);
-  const walk = stairWalk(8, 8, 4);
+  const walk = stairWalk(box, 4);
   assert.deepEqual(path.map((n) => n.id), ["d", "a", "a^0", "a^1", "b", "e"]);
-  assert.ok(near(path[1].point, [10 + walk[0][2], 0]) && path[1].point[0] < 10, "foot on the -x side");
-  assert.ok(near(path[4].point, [10 + walk[3][2], 0]) && path[4].point[0] > 10, "head on the +x side");
+  assert.ok(near(path[1].point, [walk[0][0], 0]) && path[1].point[0] < 10, "foot on the -x side");
+  assert.ok(near(path[4].point, [walk[3][0], 0]) && path[4].point[0] > 10, "head on the +x side");
   assert.deepEqual(path.slice(2, 4).map((n) => n.lift), [{ floorId: "F2", t: 0 }, { floorId: "F2", t: 1 }]);
   assert.equal(path[2].floorId, "F1");
 });

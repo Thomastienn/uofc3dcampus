@@ -121,7 +121,7 @@ function campus() {
     else if (p.kind === "sign") signs.push(p.w);
     else if (p.kind === "line") add("line", 1);
     else if ("ring" in p) p.kind === "shaft" ? add("shaft", p.ring.length) : (add("guard", p.ring.length), add("cap", p.ring.length));
-    else if (p.kind === "stair") for (const s of stairPieces(p.w ?? 1, p.d ?? 1, STOREY, p.treads, p.flights)) add(s.part, 1);
+    else if (p.kind === "stair") for (const s of stairPieces(p, STOREY)) add(s.part, 1);
     else if (p.kind === "seating") add("seat", Math.max(1, Math.round((p.w ?? 1) / SEAT))), (p.y ?? 0) > 0 && add("tier", 1);
     else {
       const k = p.kind === "pillar" ? (p.round ? "pillar_round" : "pillar_square") : p.kind === "washroom" ? "washroom_sign" : p.kind;

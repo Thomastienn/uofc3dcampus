@@ -17,6 +17,7 @@ export interface BuiltFloor {
   x: Xform;
   region: BBox;
   rooms: Room[];
+  guessedStairs?: true;
   /** Room number tags, made when the building is first selected (roomTags). */
   tags?: THREE.Group;
   /** Plan and shell walls as world [ax, az, bx, bz, ...], once the floors are filled: route/line/smooth.ts keeps the route off them. */

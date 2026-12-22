@@ -14,7 +14,7 @@ function inBox(b: BoxProp, [x, z]: [number, number]) {
 
 /**
  * nodes with each stair hop (stair nodes on two floors in a row) up the stair prop holding the lower node, the way
- * interior/stair.ts builds it (rising `rise`, +z up): the lower node moved to the foot of its first flight, the upper
+ * interior/stair.ts builds it (rising `rise`): the lower node moved to the foot of its first flight, the upper
  * one to the head of its last, the flights and landings between. `stairs(floorId)`: a floor's stair props; `y`: a
  * node's height. A hop with no prop around its lower node keeps the straight jump.
  */
@@ -25,9 +25,8 @@ export function climb(nodes: NavNode[], stairs: (floorId: string) => BoxProp[], 
     if (!a || a.kind !== "stair" || n.kind !== "stair" || a.floorId === n.floorId) return void out.push(n);
     const up = y(n) > y(a), lo = up ? a : n, hi = up ? n : a;
     const b = stairs(lo.floorId).find((p) => inBox(p, lo.point));
-    if (!b) return void out.push(n);
-    const c = Math.cos(b.rot), s = Math.sin(b.rot);
-    const pts = stairWalk(b.w ?? 1, b.d ?? 1, rise, b.treads, b.flights).map(([x, t, z]): [[number, number], number] => [[b.x + x * c + z * s, b.z - x * s + z * c], t]);
+    if (!b?.runs) return void out.push(n);
+    const pts = stairWalk(b, rise).map(([x, t, z]): [[number, number], number] => [[x, z], t]);
     if (!up) pts.reverse();
     // the node before the hop: moved to its start, or (it ends a hop already, up the stair below) a copy there
     const last = out[out.length - 1];

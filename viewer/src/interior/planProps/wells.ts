@@ -1,0 +1,53 @@
+// The stairs of a building that climb to a floor above, from its plans and NavGraph. Pure, run offline by bake.ts.
+import type { BoxProp, Floor, NavGraph, Point } from "../../../../schema/floorplan";
+import { inside, rings, toWorld, type Xform } from "../../geometry.ts";
+import { flights } from "./flights.ts";
+import { mid, prop, type Seg } from "./shapes.ts";
+import { climbs, stairProp, type Well } from "./stairs.ts";
+
+/** Segments of a floor's stair-layer lines, world metres, with the primitive each is of. */
+export function stairLines(floor: Floor, x: Xform): { s: Seg; id: string }[] {
+  const prims = new Map(floor.primitives.map((p) => [p.id, p]));
+  return floor.features.filter((f) => f.kind === "stair_lines").flatMap((f) => f.shapeIds).flatMap((id) => {
+    const p = prims.get(id);
+    if (p?.kind !== "path") return [];
+    return rings(p.commands).flatMap((r) => {
+      if (r.length > 3 && Math.hypot(r[0][0] - r.at(-1)![0], r[0][1] - r.at(-1)![1]) < 1e-3) return []; // closed: a newel post, not a tread
+      return r.slice(1).map((q, i) => ({ s: [toWorld(x, r[i][0], r[i][1]), toWorld(x, q[0], q[1])] as Seg, id }));
+    });
+  });
+}
+
+const PASSAGE = 0.9; // m, narrowest pair of treads on a landing taken for a flight
+
+/** What stands in each stair space a stair joins, by space id: the stair up from it, or on the top floor the treads of the flights
+ * that come up to it, flat. at: each floor's place on the map. */
+export function stairWells(floors: Floor[], at: Record<string, Xform>, graph: NavGraph): Map<string, BoxProp[]> {
+  const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
+  const up = new Map(graph.edges.filter((e) => e.kind === "stair").map((e) => [e.from, e.to]));
+  const doors = new Map<string, Point[]>();
+  for (const e of graph.edges) if (e.kind === "walk")
+    for (const [a, b] of [[e.from, e.to], [e.to, e.from]]) if (nodes.get(a)?.kind === "stair" && nodes.has(b)) doors.set(a, [...(doors.get(a) ?? []), nodes.get(b)!.point]);
+  const wells = new Map<string, Well>();
+  for (const f of floors) {
+    const x = at[f.id];
+    if (!x) continue;
+    const lines = stairLines(f, x).map((l) => l.s);
+    for (const s of f.spaces) {
+      if (s.kind !== "stair" || s.polygon.length < 3) continue;
+      const poly = s.polygon.map((p) => toWorld(x, p[0], p[1]));
+      const all = flights(lines.filter((l) => inside(mid(l), poly)), 2);
+      wells.set(s.id, { id: s.id, poly, doors: doors.get(s.id) ?? [], flights: all.filter((q) => q.n > 2), small: all.filter((q) => q.n === 2 && q.w > PASSAGE), up: up.get(s.id) });
+    }
+  }
+  // stairs read by eye (data/graph_manual.json) have no outline
+  for (const { up: id } of [...wells.values()]) if (id && !wells.has(id)) wells.set(id, { id, poly: [], doors: doors.get(id) ?? [], flights: [], small: [], up: up.get(id) });
+  const out = new Map<string, BoxProp[]>();
+  for (const [id, c] of climbs([...wells.values()])) {
+    const w = wells.get(id)!, above = wells.get(w.up!)!;
+    if (!c.run.length || !w.poly.length) continue;
+    out.set(id, [stairProp(w, c)]);
+    if (!above.up && above.poly.length) out.set(above.id, c.run.filter((f) => inside([f.x, f.z], above.poly)).map((f) => prop("steps", f, { treads: f.n })));
+  }
+  return out;
+}
