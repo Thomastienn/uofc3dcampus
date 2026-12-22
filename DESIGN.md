@@ -237,7 +237,7 @@ A vertical ToggleButtonGroup in a white elevated card at the right edge, top flo
 Start Directions with a pinned destination, then a Starting point field and “Use my location”. With a fix, offer nearby rooms as more precise starts. Add stop uses the same search and excludes existing stops.
 
 - **Summary** pairs walking time and distance with departure time. Warnings (card access, emergency exits, barriers, closed hours) sit with it, above Preview route. Quiet notes (outdoor distance, stairs, buildings) sit below the button. A chevron folds desktop details. On phones, a swipe down keeps the summary visible and only Close ends the route.
-- **Preview route** opens playback with Play / Pause / Replay, distance slider, speed and Map / Follow / Walk views. Keep “Avoid the way ahead” with progress, including in the folded summary while tracking a live walk.
+- **Preview route** opens playback with Play / Pause / Replay, distance slider, speed and Map / Follow / Walk views. Walk shows the rooms as Explore draws them. Keep “Avoid the way ahead” with progress, including in the folded summary while tracking a live walk.
 - **Stops and alternatives** follow the player. Offer shortest or manual order for several stops. Show the trade-off beside each alternative.
 - **Route options** summarizes preference and pace when closed. A selector offers Best, Fastest, Indoors, Fewer stairs and Accessible. Explain each choice, then offer walking pace, Round trip and Fine-tune sliders.
 

@@ -56,7 +56,7 @@ Signs hang over the corridors in the building's own colour. At each crossing, ov
 
 ## Doors
 
-You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 227 outside doors and 103 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
+You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 239 outside doors and 242 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
 
 A link is a framed opening with the next building's name over it. Once the floor behind is loaded, it is drawn beside yours, so you see into the next building and walk straight in. Five outside doors stand right before such a link (CHC to CHD): they let you in, but from inside they lead on through the link, not outdoors. 74 of the main campus's 91 links work this way (Explore does not open other sites, which have the other 12). The other 17 have a pair of shut doors that place you at the far side, because the two plans do not meet there: their openings are more than 4 m apart (KNB to MSC) or the floors differ by more than 0.65 m (ENA to ICT).
 
@@ -145,6 +145,10 @@ Credits: architects Diamond Schmitt and Gibbs Gage. Photographs by Ed White and 
 The room lighting files in `data/interiors/lighting/` are illustrative layouts inferred from plan polygons. Each key is a space ID. Its first value is the yaw in radians, followed by one [x, z, length] triple per fixture in metres. Regenerate with `node bake/ceiling.ts` in `viewer/` after updating plans or placement. Each floor loads separately, with ambient light available if the file is missing.
 
 Run the usual viewer bake to generate `data/bin/footing.bin`. This compressed grid records the topmost map surface over the terrain at half-metre intervals. It loads on entry. Older caches fall back to an approximate foot height. Building collisions use projected exteriors with a layout-box fallback. Vehicles, smaller props, trees, water and public art do not block movement.
+
+A route's **Walk** view draws the same rooms (`viewer/src/route/walkthrough/inside.ts`, through `explore/interiors.ts`): the walker's floor, and the next building's beside it where a link joins them. It changes floor halfway up a stair and once in an elevator. Where the route passes a door the plan does not draw, the wall has a plain gap without a frame. Outdoors the buildings keep their outside models.
+
+Doors, stairs, elevators and columns are drawn at every graphics level. Furniture and place signs need Low or higher, with **Indoor furniture** on.
 
 The active floor loads on demand. Explore keeps its lighting, wall geometry and floor map only for the visit. Indoor rendering skips outdoor animation and uses a simplified view through windows. Public study-space and library data supply fallback furniture hints when a local Astra record is unavailable. The bake skips tentative library matches and retains authored furniture.
 
