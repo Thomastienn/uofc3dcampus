@@ -4,47 +4,47 @@
     51.0849647,
     -114.1359765
   ],
-  "height_m": 25.8,
-  "triangles": 7759,
-  "bytes": 109592,
-  "bytes_with_texture": 131700,
+  "height_m": 27.4,
+  "triangles": 12556,
+  "bytes": 163272,
+  "bytes_with_texture": 173590,
   "draw_calls": 7,
   "materials": [
-    "cf_glass_dark",
-    "cf_glass_green",
+    "cf_glass_clear",
     "cf_metal_white",
     "cf_mullion_silver",
-    "cf_precast_cream",
-    "cf_roof_grey",
-    "cf_rooftop_mech"
+    "cf_ribbed_dark",
+    "cf_roof_white",
+    "cf_rooftop_mech",
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "URC_md.glb",
-      "triangles": 3449,
-      "bytes": 62108,
-      "bytes_with_texture": 84216,
+      "triangles": 4956,
+      "bytes": 85836,
+      "bytes_with_texture": 96154,
       "draw_calls": 7,
       "materials": [
-        "cf_glass_dark",
-        "cf_glass_green",
+        "cf_glass_clear",
         "cf_metal_white",
         "cf_mullion_silver",
-        "cf_precast_cream",
-        "cf_roof_grey",
-        "cf_rooftop_mech"
+        "cf_ribbed_dark",
+        "cf_roof_white",
+        "cf_rooftop_mech",
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "URC_lo.glb",
-      "triangles": 1851,
-      "bytes": 34388,
-      "bytes_with_texture": 49408,
+      "triangles": 1784,
+      "bytes": 38200,
+      "bytes_with_texture": 42648,
       "draw_calls": 3,
       "materials": [
-        "cf_glass_green",
-        "cf_metal_white",
-        "cf_precast_cream"
+        "cf_glass_clear",
+        "cf_roof_white",
+        "cf_trim_white"
       ]
     }
   },
@@ -53,5 +53,5 @@
   "osm": "way/23647430",
   "name": "University Research Centre",
   "storeys": 4,
-  "notes": "ex Esso/Imperial Oil Research Centre (CANA, 1990); heights from NRCan LiDAR 2020 (z = 0 at the N entrance floor, about 0.3 m above the ground datum); floor lines and entrance from a view-only CANA photo; no free photos; refpack/REFS.md"
+  "notes": "ex Esso/Imperial Oil Research Centre (CANA, 1990); heights from NRCan LiDAR 2020 (z = 0 at the N entrance floor, about 0.3 m above the ground datum); facades from Street View 2026-07, roofs from the City aerial of 2026-09 (both view-only); no free photos; refpack/REFS.md"
 }
