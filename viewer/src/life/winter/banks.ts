@@ -17,7 +17,7 @@ function build(st: Stage, b: Banks) {
   // the banks' sides are snow greyed by road grit and exhaust; snow.ts whitens their tops again as fresh snow falls
   const mesh = new THREE.Mesh(g, surface(new THREE.MeshLambertMaterial({ color: new THREE.Color(r * 0.8, gr * 0.78, bl * 0.74) })));
   mesh.receiveShadow = true;
-  mesh.layers.set(NO_AO); // low kerb snowbanks cast no shadow and need no half-res 5 m GTAO: skip 145k tris in AO depth pass
+  mesh.layers.set(NO_AO); // low kerb snowbanks need no AO or shadow: the shadow map skips their 145k tris
   mesh.matrixAutoUpdate = false;
   mesh.name = SNOWBANKS;
   st.ground.add(mesh);

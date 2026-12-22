@@ -8,17 +8,27 @@ import { cityLight } from "../../ultra/light.ts";
 import { fragDecl } from "../glsl.ts";
 import { onSurface, patch } from "../hooks.ts";
 import { film } from "./film.ts";
+import { glass, glassU, PANE } from "./glass.ts";
 
 /** The city's sun irradiance and mean sky radiance on the summer morning it was baked for. */
 const SUN = [4.6, 4.14, 3.496], SKY = [0.466, 0.645, 0.982];
 /** Share of the sky the ground sees between buildings and trees (the city has it baked), and what sunlit ground sends back up. */
-const OPEN = 0.9, BOUNCE = [0.2, 0.19, 0.14];
+const OPEN = 0.9, BOUNCE = [0.195, 0.19, 0.165];
+
+/** Mean radiance of the sky a pane mirrors, low and high, on that morning. */
+const PANE_LOW = [1.0, 1.08, 1.2], PANE_TOP = [0.34, 0.5, 0.78];
 
 const on = satUniforms.cfSatFilm;
 const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() } };
 
 const DECL = `uniform float cfGrade;
 uniform vec3 cfSunK, cfSkyE, cfBounceE; // over the app's sun; irradiance from above and from below
+/** The aerial has its own shade in it, lit by blue sky alone: dark blue there is paving or, soft, grass, in our shade already. */
+vec3 cfUnshade(vec3 c, float soft) {
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  float k = smoothstep(0.0, 0.4, (c.b - c.r) / max(c.b, 1e-3)) * (1.0 - smoothstep(0.08, 0.2, l));
+  return mix(c, 1.5 * l * mix(vec3(1.02, 1.0, 0.93), vec3(0.75, 1.17, 0.42), soft), k);
+}
 ${film.glsl}`;
 
 /** Where the lit colour is whole: before the map modes paint over it (campus/modes/zoneShader.ts), so legend colours stay true. */
@@ -30,8 +40,13 @@ export function grade() {
     if (m instanceof THREE.MeshBasicMaterial) return;
     patch(m, "grade", (s) => {
       Object.assign(s.uniforms, u);
+      const pane = m instanceof THREE.MeshStandardMaterial && glass(m, s) ? PANE : "";
       fragDecl(s, DECL);
+      const has = (code: string) => s.fragmentShader.includes(code);
+      const aerial = m.defines?.GROUND !== undefined ? "1.0 - lifeIsWater(lifeBase)" : has("vec4 cfRoofAerial") ? "cfRoofAerial.a" : "";
       s.fragmentShader = s.fragmentShader
+        .replace("#include <emissivemap_fragment>", `${aerial ? `if (cfGrade > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, cfUnshade(diffuseColor.rgb, ${aerial === "cfRoofAerial.a" ? "0.0" : "lifeIsSoft(lifeBase)"}), ${aerial});` : ""}
+        #include <emissivemap_fragment>`)
         .replace("#include <lights_fragment_end>", `if (cfGrade > 0.5) {
           float cfUp = 0.5 + 0.5 * inverseTransformDirection(normal, viewMatrix).y;
           irradiance = mix(cfBounceE, cfSkyE, cfUp * cfUp); // squared: what stands round a wall hides half its sky
@@ -40,17 +55,19 @@ export function grade() {
           reflectedLight.directSpecular *= cfSunK;
         }
         #if defined( STANDARD )
-          if (cfGrade > 0.5) radiance *= 0.5; // glass mirrors the buildings and trees round it too, not the sky alone
+          if (cfGrade > 0.5) radiance = 0.5 * mix(vec3(dot(radiance, vec3(0.2126, 0.7152, 0.0722))), radiance, 0.35); // metal mirrors the buildings and trees round it too, not the blue sky alone
+          ${pane}
         #endif
         #include <lights_fragment_end>`)
         .replace(WHOLE, (at) => `if (cfGrade > 0.5) outgoingLight = cfFilm(outgoingLight);\n${at}`)
         .replace("#include <tonemapping_fragment>", `vec3 cfDone = gl_FragColor.rgb;
         #include <tonemapping_fragment>
         if (cfGrade > 0.5) gl_FragColor.rgb = cfDone;`)
-        // clear summer air, as the city's: the haze waits for the horizon
+        // clear summer air, as the city's: the haze waits for the horizon, and leaves the far land its colour unless seen from high up,
+        // where its edge must melt into the sky (skyDome.ts)
         .replace("#include <fog_fragment>", `#ifdef USE_FOG
           float cfHaze = smoothstep(fogNear, fogFar, vFogDepth);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, cfGrade > 0.5 ? cfHaze * cfHaze : cfHaze);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, cfGrade > 0.5 ? cfHaze * mix(cfHaze, 1.0, 0.2) * mix(0.72, 1.0, smoothstep(150.0, 500.0, cameraPosition.y)) : cfHaze);
         #endif`);
     });
   });
@@ -66,6 +83,9 @@ export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLi
   u.cfSunK.value.fromArray(sunE.map((v, i) => (app[i] > 0 ? v / app[i] : 1)));
   u.cfSkyE.value.fromArray(skyE);
   u.cfBounceE.value.fromArray(up.map((v, i) => v * BOUNCE[i]));
+  glassU.cfPaneLow.value.fromArray(PANE_LOW.map((v, i) => v * l.uSkyH[i]));
+  glassU.cfPaneTop.value.fromArray(PANE_TOP.map((v, i) => v * l.uSkyTop[i]));
+  glassU.cfPaneFloor.value.fromArray(up.map((v) => v / Math.PI));
   groundTint.value.fromArray(up.map((v) => v / Math.PI)); // the ground below high takes no light: this is its light
 }
 export const noGrade = () => void (on.value = 0);

@@ -251,6 +251,11 @@ export const ui = {
     state = { ...state, ...patch };
     for (const f of subs) f();
   },
+  /** The same, telling nobody: for what is read only when something opens, and set while the camera moves (telling React draws
+   *  the whole overlay again, in the middle of the move). */
+  note(patch: Partial<UIState>) {
+    state = { ...state, ...patch };
+  },
   subscribe(f: () => void) {
     subs.add(f);
     return () => void subs.delete(f);
