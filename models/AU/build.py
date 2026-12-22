@@ -2,10 +2,10 @@
 
 Three-pointed pinwheel (OSM way/392876765), every side the same: long face A (red tip zone with ribbon
 windows, then silver panels with staggered punched windows), a stair bay with red-framed glazing (end of A,
-notch, start of C), a short silver face C and a red tip face D in a silver frame. All three tips stand on round
+notch and all but the last metre of the short face C) and a red tip face D in a silver frame. All three tips stand on round
 columns under a silver level-2 band [seen Street View Jul-Aug 2026]; between the red ledges the sharp point is
-cut back to a silver corner panel. South and east sides [seen]; west side [seen, partly behind trees]; the
-north-east long face [inferred] is a copy, except its tip. Main entrance under the east tip [seen sv 2026-08];
+cut back to a silver corner panel. All sides [seen]; the west one partly behind trees. The north-east long face has a
+glazed ground floor with a door under its stair bay [seen sv 2026-08]. Main entrance under the east tip [seen sv 2026-08];
 west door under the west stair bay [seen sv 2026-07]. No OSM entrance node lies on the footprint (nearest,
 node 5740242630 "exit", is 9.9 m off the west face). Roof plant and grey membrane: City aerial, Sep 2026.
 
@@ -49,8 +49,8 @@ BAND = L2 + 0.82                 # band top = sill of the first windows [seen sv
 CROWN = L2 + 6 * STOREY + 2.5    # red ends at the head of the seventh window row; grey above [seen]
 SKIRT = -0.76                    # wall foot, 0.3 m under the lowest viewer ground along the ring
 A_RED = 10.6                     # length of the red zone at the start of A [fit]
-A_GLASS = 2.7                    # stair glazing: end of A, the notch, start of C [fit]
-C_GLASS = 4.4
+A_GLASS = 2.7                    # stair glazing: end of A, the notch, most of C [fit]
+C_GREY = 1.1                     # silver strip at the end of C; the rest is stair glazing [fit sv_NE 2026-08, sv_S_a 2026-07]
 GRID = [13.4 + 2.7 * i for i in range(9)]       # window centres on A, even storeys; odd ones sit 0.9 m nearer the tip [fit]
 NOTCH = 1.15                     # between the ledges the sharp tip is cut back to a grey corner panel [fit sv 2026-08]
 CUT = 6.5                        # red ground floor starts this far from the S and NW tips on A [fit sv 2026-07/08]
@@ -70,6 +70,7 @@ VIEWS = {"sv_ent_east": ak.sv_cam(30.0, 3.8, 1.8, 252, 0, 80, (1280, 577)),
          "sv_S": ak.sv_cam(-3.9, -53.2, 2.57, 10.4, 0, 80, (1280, 577)),               # 24 Ave NW, Jul 2026
          "sv_S_a": ak.sv_cam(-45.4, -51.0, 1.8, 45, 0, 80, (1280, 577)),            # from the south-west, Jul 2026
          "sv_NW": ak.sv_cam(-10.7, 32.8, 2.37, 232, 0, 40, (1280, 577)),             # KA sv_exitE2, Aug 2026
+         "sv_NE": ak.sv_cam(-10.7, 32.8, 2.4, 136.5, 2, 35, (1280, 531)),           # north-east long face, Aug 2026 (URL heading 143)
          "vo_ext": (((41.65, -35.46, 1.6), (15.0, -10.0, 13.0), 20.0), (1500, 600)),    # near vo_ucal_aurora_exterior (cropped banner)
          "top": (((-1.0, -8.0, 300.0), (-1.0, -7.9, 0.0), 100.0), (900, 900))}
 
@@ -136,15 +137,16 @@ def glazing(K, w, u0, u1, foot):
     K.face("lo", RED, [w.p(u, o, GLASS_TOP) for u, o in ((u0, 0), (u1, 0), (u1, -0.12), (u0, -0.12))], (0, 0, 1))
 
 
-def face_a(K, w, cut, foot):
-    """Long face: red tip zone with ribbons, grey panels with punched windows, red ground floor from `cut` on."""
+def face_a(K, w, foot, ground):
+    """Long face: red tip zone with ribbons, grey panels with punched windows, red ground floor from CUT on."""
     L, end = w.L, w.L - A_GLASS
     ops = [win(k, u - shift(k)) for k in range(8) for u in GRID]
     ops += [win(k, 9.7 if k % 2 else 7.9) for k in range(8)] + [win(7, 4.4)]
     ops += [ribbon_win(k, NOTCH, 4.1 if k % 2 else 5.5) for k in range(7)]
-    ground = [(cut + 1.9, cut + 6.3, 1.0, 2.35)]                 # 3-pane ribbon, then single windows [seen sv 2026-07]
-    ground += [(u - 0.65, u + 0.65, 1.0, 2.35) for u in GRID if u > cut + 8.5]
-    patch(K, w, RED, cut, end, SKIRT, SOFFIT, ground)
+    if ground:
+        strip = [(CUT + 1.9, CUT + 6.3, 1.0, 2.35)]             # 3-pane ribbon, then single windows [seen sv 2026-07]
+        strip += [(u - 0.65, u + 0.65, 1.0, 2.35) for u in GRID if u > CUT + 8.5]
+        patch(K, w, RED, CUT, end, SKIRT, SOFFIT, strip)
     patch(K, w, GREY, 0, A_RED, SOFFIT, BAND)
     patch(K, w, RED, NOTCH, A_RED, BAND, CROWN, ops)
     patch(K, w, GREY, A_RED, end, SOFFIT, CROWN, ops)
@@ -153,8 +155,8 @@ def face_a(K, w, cut, foot):
 
 
 def face_c(K, w, foot):
-    patch(K, w, GREY, C_GLASS, w.L, SOFFIT, TOP, [win(7, (C_GLASS + w.L) / 2)])
-    glazing(K, w, 0, C_GLASS, foot)
+    patch(K, w, GREY, w.L - C_GREY, w.L, SOFFIT, TOP)
+    glazing(K, w, 0, w.L - C_GREY, foot)
 
 
 def face_d(K, w):
@@ -197,6 +199,24 @@ def undercroft(K, d, a):
     return back
 
 
+def lounge(K, a, c, cut):
+    """Ground floor of the north-east face: storefront with silver piers from the entrance corner to a door that stands
+    back under the stair bay, then the red wall of face c [seen sv_NE 2026-08]."""
+    end = a.L - cut                                              # u on g of the notch corner
+    g = ak.Wall(a.p(cut, 0, 0)[:2], a.p(a.L + 2.9, 0, 0)[:2])
+    g.quad(K, "lo", CONC, 0, g.L, SKIRT, 0.05)
+    ak.curtain(K, g, 0.05, SOFFIT, GLASS, MUL, 0, end + 0.9, mullion=1.0, transoms=[1.0], bar=(0.06, 0.08))
+    ak.piers(K, g, [end - 16.2, end - 11.0, end - 5.0, end + 0.7], 0.4, 0.05, SOFFIT, 0.15, GREY)
+    ak.entrance(K, g, end + 0.9, g.L, z=0.05, doors=1, at=end + 1.6, head=2.15, top=2.65, recess=0.1, glass=GLASS,
+                frame=MUL, wall=GREY, stone=CONC)
+    g.quad(K, "lo", GREY, end + 0.9, g.L, 2.65, SOFFIT)
+    step = c.p(3.55, 0, 0)[:2]                                   # the red wall starts here, 1.4 m in front of the door
+    side = ak.Wall(a.p(a.L + 2.9, 0, 0)[:2], step)
+    side.quad(K, "lo", RED, 0, side.L, SKIRT, SOFFIT)
+    K.poly("lo", GREY, [a.p(a.L, 0, 0)[:2], c.a, step, side.a], SOFFIT, up=False)
+    c.quad(K, "lo", RED, 3.55, c.L, SKIRT, SOFFIT)
+
+
 def build():
     K = ak.Kit()
     K.tint[GLASS] = (0.94, 1.0, 0.95)                        # pale grey-green [seen sv 2026]
@@ -206,8 +226,8 @@ def build():
     east_cut = math.dist(ring[9], raw[12])                    # east tip to where the entrance wall meets A of side N
     for s, (a, notch, c, d) in enumerate(SIDES):
         nxt = w[SIDES[(s + 1) % 3][0]]
-        foot = SOFFIT if s == WEST else SKIRT                # west stair glazing stops at the soffit [seen sv_S_a 2026-07]
-        face_a(K, w[a], east_cut if s == EAST + 1 else CUT, foot)
+        foot = SKIRT if s == EAST else SOFFIT                # west and north stair glazing stop at the soffit [seen sv 2026]
+        face_a(K, w[a], foot, ground=s != NORTH)
         for i in notch:
             glazing(K, w[i], 0, w[i].L, foot)
         face_c(K, w[c], foot)
@@ -218,8 +238,8 @@ def build():
             if s == NORTH:
                 with K.tinted((0.6, 0.6, 0.6)):
                     back.box(K, "hi", RED, back.L - 4.1, back.L - 3.0, 1.45, 2.0, 0, 0.04)      # louvre [seen sv 2026-08]
-            patch(K, w[c], RED, 0 if s == WEST else C_GLASS, w[c].L, SKIRT, SOFFIT,      # west: window and door [seen sv_S_a]
-                  [(0.3, 2.8, 0.9, 2.3), (3.5, 4.4, -0.3, 1.9, WHITE)] if s == WEST else ())
+    patch(K, w[2], RED, 0, w[2].L, SKIRT, SOFFIT, [(0.3, 2.8, 0.9, 2.3), (3.5, 4.4, -0.3, 1.9, WHITE)])     # west window, door [seen sv_S_a]
+    lounge(K, w[SIDES[NORTH][0]], w[SIDES[NORTH][2]], east_cut)
     west = SIDES[WEST]
     w[west[0]].quad(K, "lo", RED, w[west[0]].L - A_GLASS, w[west[0]].L, SKIRT, SOFFIT)
     w[west[1][0]].quad(K, "lo", RED, 0, w[west[1][0]].L, SKIRT, SOFFIT)
@@ -252,7 +272,7 @@ def entrance(K, ring, raw):
     ak.entrance(K, E, e0, e1, z=0.05, doors=2, at=6.0, head=2.4, top=2.65, recess=1.0, glass=GLASS, frame=MUL, wall=GREY,
                 stone=CONC, transom=(0.5, 0.55, 0.6))      # one pair [seen sv 2026-08]; opener post not seen, dropped
     E.quad(K, "lo", RED, 0, e0, SKIRT, SOFFIT)
-    E.quad(K, "lo", RED, e1, E.L, SKIRT, SOFFIT)
+    E.quad(K, "lo", GREY, e1, E.L, SKIRT, SOFFIT)                # silver corner post [seen sv_NE 2026-08]
     E.quad(K, "lo", RED, e0, e1, SKIRT, 0.05)
     E.quad(K, "lo", GREY, e0, e1, 2.65, SOFFIT)
     E.box(K, "md", CONC, 0.6, 2.4, 0.05, 0.5, 0.0, 0.5)      # bench at the red wall foot [seen sv 2026-08]
@@ -265,7 +285,7 @@ def entrance(K, ring, raw):
 
 def main(render=True):
     return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Aurora Hall", storeys=9,
-                  notes="South, east and west sides [seen 2026], north-east long face a copy [inferred]. Footprint OSM way/392876765; "
+                  notes="All sides [seen 2026]; west ground floor partly hidden. Footprint OSM way/392876765; "
                         "roof levels NRCan HRDEM DSM (26.8, 29.5, 31).")
 
 

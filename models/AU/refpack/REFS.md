@@ -20,7 +20,11 @@ from OSM). Footprint: OSM way/392876765 (`refpack/osm.json`), tags `addr:city=Ca
   casement beside a wide pane with a pale blind [seen]; which blind is down [inferred].
 - **Ground floor of A**: one ribbon of 4.4 m, then single windows on the grid above [seen sv_S, Jul 2026].
 - **West stair bay**: glazing stops at the soffit; red wall below with a window and a pale door [seen sv_S_a, Jul 2026];
-  door size [fit], its use unknown. The north stair glazing reaches the ground [inferred], as on the south-east side [seen].
+  door size [fit], its use unknown. 
+- **North-east long face** [seen `refs/view_only/sv_NE.png`, `sv_NE_ground.png`, Aug 2026, found in this pass]: storeys as on the
+  other long faces; ground floor is a storefront with silver piers from the entrance corner to the stair bay, a single glazed
+  door standing back 1.4 m under the bay, then red wall. Piers and door placed by bearing from the pano [fit, about 0.5 m].
+- **Stair bays**: the glazing takes all of face C but its last 1.1 m (was 4.4 m of 7.5) [fit sv_NE, sv_S_a, 2026].
 - **Colour**: silver panels are `cf_metal_white` with a warm grey tint (metal_silver rendered twice as dark as the sunlit photo);
   glass `cf_glass_clear`, pale grey-green.
 - **Roof** [seen City aerial 16-18 Sep 2026, 0.094 m/px, view only]: smooth grey membrane; separate white and grey units and
@@ -44,9 +48,9 @@ from OSM). Footprint: OSM way/392876765 (`refpack/osm.json`), tags `addr:city=Ca
 | South-east side: red tip zone with ribbon windows on red ledges, grey panel face with punched windows, red ground floor, stair glazing with red lines, red tip face | [seen] vo_ucal_aurora_exterior, vo_ucal_aurora_2015 (aurora_hall_1) |
 | East tip on columns over the entrance | [seen] same; column count and positions [inferred] |
 | West side | [seen] sv_S_a (Jul 2026), lower part behind trees; ground-floor windows [inferred] |
-| North-east long face | **[inferred]**: copy of the other long faces; only its north-west end is seen (KA sv_exitE2) |
+| North-east long face | [seen] sv_NE, sv_NE_ground (Aug 2026) |
 | South and north-west tips on columns | [seen] sv_S, KA sv_exitE2 (2026) |
-| Window positions (A face centres 11.3 ... 34.2, red-zone ribbon 1.1-5.0, tip ribbon 9.6-end) | [fit] to the exterior photo; red (0.80, 0.04, 0.10) and pale silver (0.80, 0.785, 0.775) [seen], both tints of `cf_metal_white` |
+| Window positions (A `GRID` 13.4 + 2.7 i, 0.9 less on odd storeys; ribbons on A to 5.5 / 4.1, on D from 5.6 / 3.8 before the tip) | [fit] to the exterior photo; red (0.80, 0.04, 0.10) and pale silver (0.80, 0.785, 0.775) [seen], both tints of `cf_metal_white` |
 | Roof plant | [seen] City aerial Sep 2026; heights [lidar], split between units [inferred] |
 
 ## Entrances
@@ -70,7 +74,7 @@ service/stair exit; not modelled. Node 1772231288 `entrance=yes` (-35.3, 41.2) i
   face A, u 11.1 to the stair glazing), red tip zone with ribbon windows on grey ledges, grey panel face with punched windows
   (about 1.2 m wide, 8 storeys, vertical rhythm), stair bay with red-framed glazing. Colours match the model tints. A sloped
   paved walk at the foot of the tip is [seen] but not modelled (ground is the viewer terrain).
-- [inferred] West and north sides, OSM exit node 5740242630: no photo (Street View black at about 10 probe points).
+- OSM exit node 5740242630 (off the west face): no photo.
 
 ## Camera and comparison
 
@@ -81,5 +85,5 @@ model | archkit model, same camera).
 
 ## Known gaps
 
-No ground-level photo of the north-east long face, or the pocket floor level (the render ground at z = -0.02 hides
+West ground floor partly hidden by trees; no photo of the pocket floor level (the render ground at z = -0.02 hides
 any steps). No floor plan.
