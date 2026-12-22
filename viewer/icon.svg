@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- a room on a floor plan, its door open (and a C, for campus), with the route walked in to the spot. Every edge sits on the 16 px grid -->
-  <rect width="32" height="32" rx="7" fill="#fff"/>
-  <path fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round" d="M26 10V6H6v20h20v-4"/>
-  <path fill="#c2410c" d="M19.46 14H32v4H19.46a4 4 0 1 1 0-4z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 312">
+  <!-- A map pin that is also the U of C dino: the white mouth is the Rockies, the gold neck is the pin's tip. -->
+  <rect width="312" height="312" rx="68" fill="#fff" />
+  <path fill="#ffc72c" d="M107 237l9-6h62l9 4-37 45q-4 5-8 0z" />
+  <path fill="#c8102e" fill-rule="evenodd" d="M107 237 68.6 190.3A100 100 0 0 1 186 35.4C200 41 206 56 226 58.5 250 59 266 76 265 105L264 121 252 155 236 125 220 147 200 111 171 155 158 139 132 171C158 190 188 199 217 198L187 235ZM142 65.7A21 21 0 1 0 174 76.3Z" />
 </svg>
