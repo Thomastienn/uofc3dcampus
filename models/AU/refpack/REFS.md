@@ -6,6 +6,27 @@ from OSM). Footprint: OSM way/392876765 (`refpack/osm.json`), tags `addr:city=Ca
 `name=Aurora Hall`, `source=UofCRes`. Ring has 19 vertices; 13 are corners (build.py `CORNERS`), the other 6
 (1, 11, 12, 16, 17, 18) are collinear. Area 1283 m2. Model: `build.py` on archkit (old modelkit script is in git history).
 
+## Changes 2026-12-21 (facades as they stand in 2026)
+
+- **South and north-west tips stand on columns** (were closed to the ground): soffit 2.75, silver band up to the first
+  sills (4.02), red wall set back from the C/D corner to 6.5 m from the tip on A. [seen] sv_S, sv_S_h (Jul 2026),
+  KA `refs/view_only/sv_exitE2.png` (Aug 2026). Camera positions refitted to the ring; from them the cut (6.3 and 7.3 m), the
+  soffit (2.6 and 3.0) and the first three columns (2.9, 6.4, 9.5 m from the NW tip) [fit]. Fourth column and the
+  same spacing at the south tip [inferred]. Louvre on the north-west back wall [seen sv_exitE2].
+- **Tips**: red ledges are flush with the red wall and run round the point; between them the corner is cut back to a silver
+  panel, and each ribbon on D ends in a blue-grey pane [seen sv_exitE, sv_exitE2 Aug 2026; vo_ucal_aurora_exterior].
+- **Windows**: storeys staggered in pairs by 0.9 m, separate window and short ribbon on even storeys of D, long ribbon on odd
+  ones, no ribbon in the silver top storey [seen vo_ucal_aurora_exterior; rhythm same in sv_S, sv_S_a, Jul 2026]. Narrow
+  casement beside a wide pane with a pale blind [seen]; which blind is down [inferred].
+- **Ground floor of A**: one ribbon of 4.4 m, then single windows on the grid above [seen sv_S, Jul 2026].
+- **West stair bay**: glazing stops at the soffit; red wall below with a window and a pale door [seen sv_S_a, Jul 2026];
+  door size [fit], its use unknown. The north stair glazing reaches the ground [inferred], as on the south-east side [seen].
+- **Colour**: silver panels are `cf_metal_white` with a warm grey tint (metal_silver rendered twice as dark as the sunlit photo);
+  glass `cf_glass_clear`, pale grey-green.
+- **Roof** [seen City aerial 16-18 Sep 2026, 0.094 m/px, view only]: smooth grey membrane; separate white and grey units and
+  ducts instead of one screen; no roof over the stair bays, only the glass screen. Unit tops 28.4-31 are split between the
+  units by guess from the lidar levels 29.5 and 31 [inferred].
+
 ## Frame and heights
 
 - Origin: vertex mean of the OSM ring (`centroid_latlon` 51.074965, -114.134137). z = 0 is the floor of level 1 (the
@@ -13,7 +34,7 @@ from OSM). Footprint: OSM way/392876765 (`refpack/osm.json`), tags `addr:city=Ca
 - [lidar] NRCan HRDEM 1 m surface minus terrain: flat roof 26.8, central roof structure about 29.5, highest unit about 31.
   (Read for the previous build; not re-run, numbers unchanged.)
 - [seen] Level 2 at 3.2 and 8 upper storeys of 2.95 (9 levels, osm): fitted to the UCalgary exterior photo (view only).
-  Parapet 0.4 [inferred]; stair glazing stands to 28.4 above the roof [seen]; soffit of the covered east tip 3.0 [seen].
+  Parapet 0.4 [inferred]; stair glazing stands to 28.4 above the roof [seen]; soffit of the three covered tips 2.75 [fit 2026-12-21].
 
 ## What each part rests on
 
@@ -22,10 +43,11 @@ from OSM). Footprint: OSM way/392876765 (`refpack/osm.json`), tags `addr:city=Ca
 | Three-pointed pinwheel plan | [seen] OSM, Esri aerial, DSM |
 | South-east side: red tip zone with ribbon windows on red ledges, grey panel face with punched windows, red ground floor, stair glazing with red lines, red tip face | [seen] vo_ucal_aurora_exterior, vo_ucal_aurora_2015 (aurora_hall_1) |
 | East tip on columns over the entrance | [seen] same; column count and positions [inferred] |
-| West and north sides | **[inferred]**: rotated copies of the south-east side (the footprint repeats three times). The aerial only shows red at the west tips |
-| Other two tips closed down to the ground | [inferred] |
-| Window positions (A face centres 11.3 ... 34.2, red-zone ribbon 1.1-5.0, tip ribbon 9.6-end) | [fit] to the exterior photo; red (0.70, 0.05, 0.09) and pale grey [seen], made by tinting `cf_metal_white` and `cf_metal_silver` |
-| Roof structure outline and heights | [seen] DSM, Esri; units simplified |
+| West side | [seen] sv_S_a (Jul 2026), lower part behind trees; ground-floor windows [inferred] |
+| North-east long face | **[inferred]**: copy of the other long faces; only its north-west end is seen (KA sv_exitE2) |
+| South and north-west tips on columns | [seen] sv_S, KA sv_exitE2 (2026) |
+| Window positions (A face centres 11.3 ... 34.2, red-zone ribbon 1.1-5.0, tip ribbon 9.6-end) | [fit] to the exterior photo; red (0.80, 0.04, 0.10) and pale silver (0.80, 0.785, 0.775) [seen], both tints of `cf_metal_white` |
+| Roof plant | [seen] City aerial Sep 2026; heights [lidar], split between units [inferred] |
 
 ## Entrances
 
@@ -59,5 +81,5 @@ model | archkit model, same camera).
 
 ## Known gaps
 
-No ground-level photo of the west and north tips, or the pocket floor level (the render ground at z = -0.02 hides
+No ground-level photo of the north-east long face, or the pocket floor level (the render ground at z = -0.02 hides
 any steps). No floor plan.

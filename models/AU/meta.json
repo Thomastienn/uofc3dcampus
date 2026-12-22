@@ -5,47 +5,44 @@
     -114.134137
   ],
   "height_m": 31.0,
-  "triangles": 8861,
-  "bytes": 141420,
-  "bytes_with_texture": 198604,
-  "draw_calls": 8,
+  "triangles": 13133,
+  "bytes": 204472,
+  "bytes_with_texture": 225436,
+  "draw_calls": 7,
   "materials": [
     "cf_concrete_grey",
-    "cf_glass_blue",
     "cf_glass_clear",
-    "cf_metal_silver",
     "cf_metal_white",
     "cf_mullion_silver",
-    "cf_roof_gravel",
-    "cf_rooftop_mech"
+    "cf_roof_grey",
+    "cf_rooftop_mech",
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "AU_md.glb",
-      "triangles": 6499,
-      "bytes": 108536,
-      "bytes_with_texture": 165720,
-      "draw_calls": 8,
+      "triangles": 8411,
+      "bytes": 149596,
+      "bytes_with_texture": 170560,
+      "draw_calls": 7,
       "materials": [
         "cf_concrete_grey",
-        "cf_glass_blue",
         "cf_glass_clear",
-        "cf_metal_silver",
         "cf_metal_white",
         "cf_mullion_silver",
-        "cf_roof_gravel",
-        "cf_rooftop_mech"
+        "cf_roof_grey",
+        "cf_rooftop_mech",
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "AU_lo.glb",
-      "triangles": 1395,
-      "bytes": 27396,
-      "bytes_with_texture": 30626,
-      "draw_calls": 3,
+      "triangles": 2227,
+      "bytes": 42404,
+      "bytes_with_texture": 45634,
+      "draw_calls": 2,
       "materials": [
-        "cf_glass_blue",
-        "cf_metal_silver",
+        "cf_glass_clear",
         "cf_metal_white"
       ]
     }
@@ -55,5 +52,5 @@
   "osm": "way/392876765",
   "name": "Aurora Hall",
   "storeys": 9,
-  "notes": "Pinwheel: east side [seen], west/north sides rotated copies [inferred]. Footprint OSM way/392876765; roof levels NRCan HRDEM DSM (26.8, 29.5, 31)."
+  "notes": "South, east and west sides [seen 2026], north-east long face a copy [inferred]. Footprint OSM way/392876765; roof levels NRCan HRDEM DSM (26.8, 29.5, 31)."
 }
