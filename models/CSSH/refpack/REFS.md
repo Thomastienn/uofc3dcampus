@@ -44,9 +44,14 @@ or comparison image is committed.
 - **Not modelled**: the 6 white pieces of about 0.7 x 1.8 m in a row on the south deck (sat 2024-08). They have the size of
   folding tables, are absent in 2014 and no source tells their height, so they count as furniture.
 
+## Name sign
+
+"Cenovus Spo'pi Solar House" in black with a red square, south wall west of the door pair [seen flickr 2014; newest
+eye-level photo]. Size and height by ratio against that photo (cap 0.17 m, about +/- 0.2 m).
+
 ## Left out
 
-Name sign and logo, shrubs, temporary fencing and bins, rafter tails, conduits and alarm bell.
+Shrubs, temporary fencing and bins, rafter tails, conduits and alarm bell.
 
 ## Notes
 
