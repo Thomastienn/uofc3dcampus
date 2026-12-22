@@ -74,43 +74,62 @@ bases of E colonnade columns a = -7.5/-16.5/-25.5, which ended at -0.5 above the
 They are dig artefacts: the real plaza is at the column base level. The columns now run
 to FOOT, so modelFault = 0.
 
+## Remodel of 2026-12-21 (what changed, photo, date)
+
+Photos: Street View Jun and Jul 2026 (`sv_*`, dates in `../refs/view_only/SHOTS.md`) and the City aerial of
+16-18 Sep 2026 (0.094 m/px, view-only, `local/remodel/aerial_2026/MTH.jpg` in the main checkout).
+sv_W_a, sv_E_a and sv_S_a were fitted to the OSM corners (rms 1-3 px; cameras `vo_W_a`, `vo_E_a`, `vo_S_a`) and
+projected onto the wall planes, so module order, widths and bar heights are read off, not guessed.
+
+- W face [seen sv_W_a Jul 2026, sv_W_b, sv_ent Jun 2026]: flush glass wall in shallow sawtooth facets, 40 modules of 1.5 m.
+  Was: sage slabs 0.25 m proud with dark slots. Order N to S in `W_PAT` (single glass modules N, pairs S; the N ones stop at z 7.0).
+- W ground storey [seen sv_W_a, sv_W_b]: glazing z 0.6-2.9 with 1.42 m mullions, frosted panes a -17..-3.2, dark plinth, pier at the passage.
+- E box [seen sv_E_a Jun 2026]: 45 modules of 1.48 m in the photo's order (`E_PAT`), same facets. Was: random panels, 0.3 m deep fins.
+- SE box, S side [seen sv_S_b Jul 2026]: 10 modules (`S_PAT`); its W return is a dark wall (was missing).
+- E ground storeys [seen sv_E_a, sv_Ecolon Jun 2026]: frosted panes below z 8.2, clear above, dark bays at a -26, -13.2, -0.4;
+  the bay at a 12.2 is behind trees: [inferred] from the 12.7 m pitch.
+- Columns: raw grey concrete; E colonnade 8 at 8.8 m (was 7 at 9 m) [seen sv_E_a]; passage columns at a 18.7 and 25.4 (was 18.3 and 27.3) [seen sv_ent].
+- S curtain walls [seen sv_S_a, sv_S_b]: 1.5 m modules, two or more rows per storey, glazed down to the street W of the SE box.
+- Tower: panel joints visible, building name in white [seen sv_S_a, sv_S_b]; the red mark beside it is a plain block.
+- NW slot beside Scurfield Hall is glazed [seen sv_NW]; the link's E side is glazed above a dark wall [seen sv_E_a].
+- Roof [seen City aerial Sep 2026]: pale neutral membrane; monitors start at a -33.3, pitch 8.9 m, peak 4.7 m and S end 2.2 m
+  (from shadow lengths, about 0.5 m either way); three white curbed wells; four stacks, two of them seen over the parapet in sv_E_a
+  (top 5.4 m above the roof), the two W ones the same height [inferred]; dark walkway strips.
+- Open: sv_ent puts the door centre about 1 m N of the OSM node (a 23.2 against 24.3); kept on the node.
+  A dark canopy with a cedar underside and a name sign stands at the Scurfield Hall joint (sv_E_a, right edge): not modelled here.
+
 ## Massing
 
 | Item | Value | Mark |
 |---|---|---|
 | Storeys | 4 above the E plaza; W walk-out storey below the fins | [seen] |
-| SW covered passage | F1 recess a 12..27.95, e -24.6..-17.72, cedar soffit at z 2.9 (2.9 m clear), glass entrance wall facing W, terracotta N end, 2 white columns 9 m apart on the W line. Carries OSM covered footways 1303967831 / 1353551627 | [seen] m3 (recess, columns, soffit, doors), m4 (people under the SW strip); N end and door layout [inferred] |
+| SW covered passage | F1 recess a 12..27.95, e -24.6..-17.72, cedar soffit at z 2.9 (2.9 m clear), glass entrance wall facing W, terracotta N end, 2 concrete columns 6.7 m apart on the W line. Carries OSM covered footways 1303967831 / 1353551627 | [seen] m3 (recess, columns, soffit, doors), m4 (people under the SW strip); N end and door layout [inferred] |
 | Roof / parapet | flat, 14.4 m above the E plaza (z 18.2), parapet to z 19.2 | [seen] satellite + photo fits |
 | F3-F4 box | full footprint, overhangs the E colonnade and the SE corner by ~3.5 m | [seen] E, S, SE |
-| E colonnade | F1-F2 glazing recessed to e = 18.5; columns at e = 21.4, a = 28.5 - 9k (7) | [seen] E (bays match TM-F to 2 px) |
+| E colonnade | F1-F2 glazing recessed to e = 18.5; columns at e = 21.4, a = 28.5 - 8.8k (8) | [seen] sv_E_a |
 | SE overhang | F1-F2 recessed to a = 28.6 under the box (e 8-22) | [seen] S, SE |
-| W face | flush; fins from z 2.9 (E0 - 0.9) to the parapet (sage-grey in m3, gold in the DSAI winter photo), dark recessed glazing below | [seen] W, m3 |
-| NW block | terracotta, a < -31.8 on the W face, full height | [seen] W |
+| W face | flush; glass facets from z 2.9 (E0 - 0.9) to the parapet, glazed ground storey below | [seen] sv_W_a, sv_W_b |
+| NW block | terracotta, a < -32.1 on the W face, full height | [seen] sv_W_a |
 | SW tower | OSM bump a 28-32.7, e -17.7..-7, full height, dark terracotta, sign | [seen] S, SE |
-| Atrium monitors | 5 north-light sawtooths, 9.5 x 12 m, a -37.5..10, e -2.5..9.5 | plan [seen] satellite; peak 2.6 m above roof [inferred]: not seen over the parapet in any ground photo |
-| Rooftop units | 2 boxes at the NW, 2 m tall | [seen] satellite, W photo (beige top) |
+| Atrium monitors | 5 north-light sawtooths, 8.9 x 11.7 m, a -33.3..11.2, e -2.4..9.3, 4.7 m peak | [seen] City aerial (peak from shadows); hidden by the parapet in every ground photo |
+| Rooftop units | 3 white curbed wells 2.4 m tall, 4 stacks | [seen] City aerial, sv_E_a |
 | Link to SH | part of the OSM ring, 0.65 m off SH | [seen] satellite |
 
 ## Faces and materials (archkit)
 
 | Face | Build | Mark |
 |---|---|---|
-| E F3-F4, SE box | dark `glass_blue`, sage `metal_silver` panel strips, black fins 0.1 x 0.3 m every ~1.5 m (md) | [seen] m2 |
-| E F1-F2, SE under the box | `glass_blue` curtain, `mullion_black`, storey transoms | [seen] m2 |
-| Soffit under the box | `cedar` | [seen] |
-| Colonnade columns | 7 `metal_white` cylinders | [seen] m1, m2 |
-| W, all storeys | sage `metal_silver` vertical fins 1.0-2.2 m wide, 0.5-0.9 m gaps, over darkened glass | [seen] m3 (reads sage/grey, not gold) |
-| S curtain section | `glass_blue` curtain, black mullions | [seen] m4 |
-| SW tower, NW block | `metal_dark` tinted 0.2 (near-black terracotta) | [seen] m4 |
-| N faces | terracotta, glass in the middle | [inferred] |
-| Parapet | sage panel, black coping | [inferred] |
-| Atrium monitors | glazed north face, panel ends, `roof_grey` slopes | [seen] Esri |
+| W, E box, SE box | facets of `glass_blue` or grey-green tinted `glass_clear`, black posts and bars | [seen] sv_W_a, sv_E_a, sv_S_b |
+| E F1-F2 | frosted `glass_clear` below, `glass_blue` above, dark bays | [seen] sv_E_a |
+| Soffits | `cedar` | [seen] |
+| Columns | `concrete_grey` cylinders | [seen] sv_E_a, sv_ent |
+| S curtain section | darkened `glass_blue` curtain, black mullions | [seen] sv_S_a |
+| SW tower, NW block | `metal_dark` tinted 0.5 (near-black terracotta, joints from its texture) | [seen] sv_NW, sv_S_a |
+| N faces | terracotta, glass in the middle | [inferred] except the NW slot |
+| Parapet | black coping; inner face as the roof | coping [seen], inner face [inferred] |
+| Roof, monitors, wells | tinted `roof_white`; monitors glazed to the north | [seen] City aerial |
 
-The audit asked to drop the 5 tilted roof slabs. Esri World Imagery shows 5 north-light
-monitors at the plan position, so they stay; their 2.6 m peak is still [inferred].
-
-lo merges `mullion_black` into `glass_blue` and `metal_dark`, `cedar`, `metal_white` into
-`metal_silver`.
+lo merges `mullion_black` and `metal_dark` into `glass_blue`, `concrete_grey` into `roof_white`; the soffit has its own lo face.
 
 ## Entrances (ak.entrance)
 
@@ -120,14 +139,11 @@ Street View (Jun/Jul 2026, view-only, `../refs/view_only/SHOTS.md`) checked ever
 - Main (only) entrance, SW passage glass wall, a 24.3 (OSM node (24.3, -17.7) "yes"): position [seen sv_ent, sv_entclose Jun 2026].
   Look [seen sv_entclose Jun 2026]: 2 double-leaf pairs = 4 leaves of 0.9 m, black frames, clear glass, sidelights, clear transom band,
   flush with the paving (no steps, ramp or canopy: the glass box above and its cedar soffit cover it), 5 m opening. Model: `doors=4`.
-  White round columns with a dark base ring stand in front of the wall, one left of the doors and one right [seen sv_ent]: model
-  columns at a 18.3 / 27.3, 6 m off the wall [seen, position within ~1 m]. White opener post left of the doors [seen sv_entclose], modelled.
+  Round concrete columns with a dark base ring stand in front of the wall, one left of the doors and one right [seen sv_ent]: model
+  columns at a 18.7 / 25.4, 6 m off the wall [seen, position within ~0.5 m]. White opener post left of the doors [seen sv_entclose], modelled.
 - Not modelled, [seen] but movable or tiny: yellow bin, bike hoops, waste/recycling bins, long vertical pull handles, small round downlights
   in the cedar soffit, lower solid panel on each leaf.
 - (-38.6, -10.2) entrance=exit (NW): not visible in sv_NW (dark panel wall, glazed recess at the SH junction) [inferred exit-only, not modelled].
 - (9.9, 45.1), (17.3, 49.4) "yes": Scurfield Hall doors [seen sv_N_SHentrance Nov 2018], not MTH, not modelled.
 - No door on the W, S or E faces in any photo [seen]; none modelled. E plaza/main-entrance gap: no door seen there.
-- Facade colour/rhythm vs sv_W_a, sv_W_b, sv_S_a, sv_S_b, sv_E_a, sv_Ecolon [seen 2026]: dark glass lower band, irregular fin/glass rhythm on W,
-  black terracotta S tower and NW block, 9 m white columns on E with cedar soffit all match the model; no change. Fin colour in the 2026 shots is dark
-  grey-green (model sage tint reads lighter in direct sun): left as is. [inferred] still: monitors' peak, N faces, parapet tone, tower sign text.
-`cmp_ent_W_after_before.jpg` is after (4 leaves) | before (2 leaves).
+`cmp_ent_W_after_before.jpg` is after | before the remodel of 2026-12-21.
