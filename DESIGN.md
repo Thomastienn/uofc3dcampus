@@ -201,6 +201,7 @@ Gently rounded throughout: containers 0.75rem, controls 0.625rem, slider thumb f
 - **Shape:** gently curved (element radius).
 - **Primary:** route orange fill, white text or icon, Lucide icon at 16-18 px. Used once per panel (Directions, Play/Pause).
 - **Ghost icon buttons:** Settings (inside the search bar), Back, Close; no fill at rest.
+- **Explore 3D:** a ghost button with the walking icon of Explore here, in the same pill card as the map controls under it. Dragged onto the map, it becomes the orange pin tag, its point where you will land.
 - **Size:** "lg" on touch or narrow screens, "md" otherwise.
 - **Touch size:** on a touch screen every overlay control has a hit area of at least 44 by 44 px. "lg" is drawn 36 px, so keep 8 px between two controls: Astryx grows each hit area into half of that gap. Where there is no gap to grow into (stacked rows, the edge of a scrolling strip), draw the row 44 px tall. These rules are in the `pointer: coarse` blocks of `viewer/src/ui/map.css`, `viewer/src/ui/overlay.css` and `viewer/src/campus/tags.css`.
 

@@ -16,22 +16,12 @@ body:has(.drop-preview) .labels .tag[data-id] {
   outline: thin solid var(--color-accent);
 }
 .overlay .drop-start {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-2);
-  background: var(--color-background-card);
-  padding: var(--spacing-1) var(--spacing-4) var(--spacing-1) var(--spacing-1);
-  border-radius: var(--radius-full);
-  box-shadow: var(--shadow-med);
   cursor: grab;
   touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
-@media (pointer: coarse) {
-  .overlay .drop-start { position: relative; }
-  .drop-start::after { content: ""; position: absolute; inset: -0.25rem 0; }
-}
+.overlay .drop-start:active { cursor: grabbing; }
 /* touch: every control takes a finger, 44 px. Astryx grows a control's hit area to 44 by itself but stops halfway to the next one
    and at a clipping edge, so most of these rules only make room: 36 px buttons need 8 px between them */
 @media (pointer: coarse) {
@@ -107,31 +97,11 @@ body:has(.drop-preview) .labels .tag[data-id] {
     align-content: center;
   }
 }
-.drop-start:active { cursor: grabbing; }
-.drop-start:hover { box-shadow: var(--shadow-high); }
-.drop-start:focus-visible { outline: medium solid var(--color-accent); }
-.drop-person { color: var(--color-on-accent); }
+/* the map's own pin, its point at the finger */
 .overlay .drop-preview {
-  pointer-events: none;
   position: fixed;
   z-index: 5;
-  white-space: nowrap;
-  translate: -50% -100%;
-  filter: drop-shadow(0 0.2rem 0.35rem rgb(0 0 0 / 25%));
-}
-.drop-preview > :first-child {
-  padding: var(--spacing-1) var(--spacing-2);
-  background: var(--color-background-card);
-  border-radius: var(--radius-full);
-}
-.drop-preview::after {
-  content: "";
-  width: 1.25rem;
-  height: 0.6rem;
-  background: var(--color-accent);
-  border: solid 0.15rem var(--color-background-card);
-  border-radius: 50%;
-  translate: 0 50%;
+  translate: -50% calc(-100% - 0.375rem);
 }
 /* Keep the map visible between the controls. Search wins over the underlying details card. */
 .overlay .ui-search {
