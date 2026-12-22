@@ -16,7 +16,7 @@ const stage = idle({ renderer: { shadowMap: {} }, ground: new THREE.Group() }), 
 const floors = [0, 1].map((i) => ({ id: `AB/${i}`, level: `${i}`, order: i, y: 4 * i, group: new THREE.Group(), rooms: [] }));
 campus.add({ id: "AB", base: 0, floors } as unknown as Built);
 campus.select("AB");
-const { showFloor } = selection(stage, campus, { cam: idle(), framing: idle(), tags: idle(), plans: floorPlans(stage), props: idle(), loop: idle(), graph: null, buildings: idle(), walker: idle, search: idle });
+const { showFloor } = selection(stage, campus, { cam: idle(), framing: idle(), frame: idle(), tags: idle(), plans: floorPlans(stage), props: idle(), loop: idle(), graph: null, buildings: idle(), walker: idle, search: idle });
 
 test("a floor plan that does not load ends its status and says so for a while", async (t) => {
   t.mock.method(console, "error", () => {});

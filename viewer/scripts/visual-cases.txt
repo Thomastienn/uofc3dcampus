@@ -19,3 +19,8 @@ years-2010 ?shot&quality=low&time=13:00&date=07-15&weather=20&year=2010#cam=-40,
 years-2012 ?shot&quality=low&time=13:00&date=07-15&weather=20&year=2012#cam=-40,-100,620,55,0 the same: TFDL and EEEL both stand
 food-MFH ?shot&quality=low&time=13:00&date=07-15&weather=20#cam=140,105,150 no food or coffee on Murray Fraser Hall from outside: indoor places were tagged only once their floor was open; Brew & Blendz shows with the building closed
 loop-sciences ?shot&quality=low&place=Sciences%20Loop&time=13:00&date=07-15&weather=20 the university's walking loops were downloaded and never shown; one closed orange line in a white casing, over roofs and all in view, its name on a pin that stands on it
+route-phone-ICT ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&from=ICT%20102&to=KNB%20126 the route opened with neither end on screen (issue 24): both ends show between the search bar and the sheet
+route-phone-ENA ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&from=University%20station&to=ENA%20101 the same
+route-ICT ?quality=verylow&time=13:00&date=07-15&weather=20&from=ICT%20102&to=KNB%20126 the same routes on a desktop: both ends show beside the panel
+route-ENA ?quality=verylow&time=13:00&date=07-15&weather=20&from=University%20station&to=ENA%20101 the same
+room-phone-ST148 ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&place=ST%20148 a picked room filled a phone screen with no building edge or way in to place it by (issue 24); 40 m around it show, the building edge and the automatic doors too, and SS does not stand in front

@@ -34,11 +34,13 @@ interface RouteHooks {
   /** Fetch a building's floors (Built.fill, with the view's settings), for their walls. */
   fill(b: Built): Promise<void>;
   look(at: THREE.Vector3, dist: number, ms: number): void;
+  /** Brings every point into view, until `shown` says they are gone (camera/fit.ts). */
+  frame(points: THREE.Vector3[], shown: () => boolean): void;
   /** Each floor's stair props (interior/propMeshes.ts), for the route up their flights. */
   stairs: () => Promise<(floorId: string) => BoxProp[]>;
 }
 
-export function router({ scene, camera, labels, y, redraw }: Stage, campus: CampusScene, hooks: RouteHooks) {
+export function router({ scene, camera, labels, redraw }: Stage, campus: CampusScene, hooks: RouteHooks) {
   /** One route finder over every loaded building joined by the campus graph, built on first use. */
   let osmDay = ""; // the day the campus graph's OSM tags were fetched
   let finder: Promise<ReturnType<typeof navigator>> | null = null;
@@ -124,11 +126,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     if (mode === "fastest") for (const o of opts) o.seconds += (fastestOutdoor(routeWeather()) * o.outside / PACES.normal) * 60;
     lines.draw(opts, legs, stairs);
     choose(0);
-    const xs = opts.flatMap((o) => o.nodes.map((n) => n.point[0])), zs = opts.flatMap((o) => o.nodes.map((n) => n.point[1]));
-    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-    const one = new Set(opts.flatMap((o) => o.nodes.map((n) => campus.buildingOf(n.floorId)?.id ?? "outside"))).size === 1;
-    const h = one ? campus.nodeY(opts[0].nodes[0]) : y((x0 + x1) / 2, (z0 + z1) / 2);
-    hooks.look(new THREE.Vector3((x0 + x1) / 2, h, (z0 + z1) / 2), Math.max(x1 - x0, z1 - z0, 40), 1200);
+    hooks.frame(opts.flatMap((o) => o.nodes.map((n) => new THREE.Vector3(n.point[0], campus.nodeY(n), n.point[1]))), () => t === routeToken && !ui.get().walk?.s);
   }
 
   /** Walk way i: its line on top in the route colour, its readout, and the other ways listed beside it. */

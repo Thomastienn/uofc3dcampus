@@ -143,11 +143,10 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
       drawnNorth = NaN;
       drawNorth();
     },
-    /** Where look() puts the camera from the spot it frames: 2D straight above, and 2D or heading up keep the map's turn. */
-    offset(size: number) {
+    /** Where look() puts the camera from the spot it frames, `tilt` from the vertical: 2D straight above, and 2D or heading up keep the map's turn. */
+    offset(size: number, tilt = LOOK) {
       const { topDown: flat, headingUp } = ui.get();
-      if (!flat && !headingUp) return new THREE.Vector3(0, size * 0.9, size * 0.7);
-      return new THREE.Vector3().setFromSphericalCoords(Math.hypot(0.9, 0.7) * size, flat ? TOP : LOOK, controls.getAzimuthalAngle());
+      return new THREE.Vector3().setFromSphericalCoords(Math.hypot(0.9, 0.7) * size, flat ? TOP : tilt, flat || headingUp ? controls.getAzimuthalAngle() : 0);
     },
     /** The 2D / 3D button: eases between straight down and the last 3D tilt, and is remembered. */
     setTopDown(on: boolean) {
