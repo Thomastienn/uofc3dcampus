@@ -1,7 +1,7 @@
 """HNSC exterior on archkit (models/_tools/REMODEL.md). Run inside Blender:
     import runpy; meta = runpy.run_path("/abs/models/HNSC/build.py")["main"]()
 Hunter Student Commons as Street View shows it in Jun-Sep 2026: glass skin in 1.5 m modules hung in front of a set-back
-ground storey, solar-cell strips by the E corner, six metal window pods, A-frame entrance, concrete stair tower, roof trellis.
+ground storey, solar-cell strips by the E corner, zigzag steel and blinds behind the SSE glass, six metal window pods (the wing one with a rounded hood), A-frame entrance, concrete stair tower, roof trellis.
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
 """
 
@@ -21,10 +21,11 @@ O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 0                         # no committable photo exists (refs/SOURCES.md)
 CAMERAS = {}                     # + ent_* cameras added by build()
 # Street View (view-only) cameras: pano lat/lon -> model frame, z = ground ~0 + 2.5 [pano ground inferred]
-VIEWS = {"sv_wsw": ak.sv_cam(-22.9, -37.5, 2.5, 62, 0, 80, (1280, 577)),     # main entrance, Sep 2026
+VIEWS = {"sv_wsw": ak.sv_cam(-23.0, -41.1, 2.5, 78, 0, 80, (1280, 577)),     # main entrance, Sep 2026; place and heading fitted on 3 wall corners
          "sv_wing": ak.sv_cam(30.2, -20.9, 2.5, 320, 0, 80, (1280, 577)),    # SSE face and wing corner, Jul 2026
          "sv_wing_e": ak.sv_cam(30.2, -20.9, 2.5, 250, 0, 80, (1280, 577)),  # wing ENE face, same pano (TFDL sv_E_far.png)
          "sv_aframe": ak.sv_cam(65.5, 11.7, 2.0, 291, 0, 80, (1280, 577)),   # pano moved 3.7 m to fit the frame, Jul 2026
+         "sv_aframe_b": ak.sv_cam(65.5, 11.7, 2.0, 316, 0, 80, (1280, 577)),  # same pano, turned right, Jul 2026
          "sv_nw1": ak.sv_cam(27.9, 47.2, 2.5, 160, 0, 80, (1280, 577)),      # NW face, Jun 2026
          "sv_nw2": ak.sv_cam(-16.9, 24.1, 2.5, 147, 0, 80, (1280, 577)),     # NW door and pods, Jun 2026
          "sv_nw_pods": ak.sv_cam(-6.9, 51.7, 2.5, 165, 15, 90, (1280, 577)),  # whole NW face, Sep 2026
@@ -65,8 +66,11 @@ M_CON, M_BLUE, M_CLEAR = "cf_concrete_grey", "cf_glass_blue", "cf_glass_clear"
 M_MET, M_MUL, M_ROOF, M_GREEN = "cf_metal_white", "cf_mullion_silver", "cf_roof_white", "cf_glass_green"
 # vertex tints: window, slab zone behind the glass, spandrel row, dark mullion, ground glass, ground panels, pod metal, pod splay, hood soffit, legs
 WIN, SLAB, SPAN, BAR_DK = (0.60, 0.67, 0.71), (0.77, 0.80, 0.81), (0.70, 0.73, 0.74), (0.42, 0.43, 0.45)
-LOBBY, PANEL, POD, SPLAY, HOOD = (0.40, 0.43, 0.43), (0.62, 0.61, 0.57), (0.70, 0.71, 0.72), (0.86, 0.87, 0.88), (0.46, 0.45, 0.42)
+LOBBY, PANEL, POD, SPLAY, HOOD = (0.40, 0.43, 0.43), (0.72, 0.725, 0.72), (0.70, 0.71, 0.72), (0.86, 0.87, 0.88), (0.46, 0.45, 0.42)
 LEG = (0.84, 0.84, 0.81)
+WIN_S, SLAB_S, SPAN_S = (0.78, 0.84, 0.87), (1, 1, 1), (0.88, 0.92, 0.91)     # the same on the sunlit SSE face, lighter and see-through [seen sv_wing]
+# solar cells per face: share of the half modules near the E corner, where the pattern starts to thin out, where it ends [seen sv_aframe, 037]
+SOLAR = {"sse": (0.8, 18.0, 23.5), "ene": (0.6, 11.0, 15.5)}
 
 # OSM entrance nodes (osm_doors.py HNSC; Overpass unreachable, so no node ids): (x, y, name, hole width, doors, leaf, top, extra).
 # Positions [seen osm_paths.json]; look [seen sv 2026-06..09] (refs/view_only/SHOTS.md), details per door below.
@@ -202,23 +206,28 @@ def side_of(w):
 def skin(K, w, side, rng):
     """Upper glass skin: storey rows, module mullions, and the dark solar-cell strips near the E corner."""
     uc = 0.0 if math.dist(w.a, CORNER) < 0.1 else w.L if math.dist(w.p(w.L, 0, 0)[:2], CORNER) < 0.1 else None
+    win, slab, span = (WIN_S, SLAB_S, SPAN_S) if side == "sse" else (WIN, SLAB, SPAN)
     for z0, z1 in zip(ROWS, ROWS[1:]):
         if z1 - z0 > 3:
-            with K.tinted(WIN):
+            with K.tinted(win):
                 clip_quad(K, w, M_CLEAR, 0, w.L, z0, z0 + WINDOW, uc)
-            with K.tinted(SLAB):
-                clip_quad(K, w, M_CLEAR, 0, w.L, z0 + WINDOW, z1, uc)
+            far = 20.0 if side == "sse" and uc is not None else 0.0     # up to here from the corner the band is glass, beyond it a lit ceiling
+            with K.tinted(slab):
+                clip_quad(K, w, M_CLEAR, *(sorted((uc, abs(uc - far))) if far else (0, w.L)), z0 + WINDOW, z1, uc)
+            if far:
+                with K.tinted((0.80, 0.84, 0.84)):
+                    w.quad(K, "lo", M_MUL, *sorted((abs(uc - far), w.L - uc)), z0 + WINDOW, z1)
         elif z0 == ROWS[1]:
-            with K.tinted(SPAN):
+            with K.tinted(span):
                 clip_quad(K, w, M_CLEAR, 0, w.L, z0, z1, uc)
         else:
-            with K.tinted(WIN):
+            with K.tinted(win):
                 clip_quad(K, w, M_CLEAR, 0, w.L, z0, z1, uc)
     w.quad(K, "lo", M_MET, 0, w.L, ROWS[-1], Z_TOP)
     if side == "wing_w":                        # grey metal screen on the upper storeys [seen sv_wing_from_s]
         with K.tinted(POD):
             w.box(K, "lo", M_MET, 0, w.L, 10.4, ROWS[-1], 0, 0.2)
-    tint, deep = ((1, 1, 1), 0.2) if side in ("sse", "wing_e") else (BAR_DK, 0.08)     # light fins on the plaza faces only
+    tint, deep = ((1, 1, 1), 0.15) if side in ("sse", "wing_e") else (BAR_DK, 0.08)     # light fins on the plaza faces only
     n = max(1, round(w.L / MOD))
     with K.tinted(tint):
         for i in range(n + 1):
@@ -230,12 +239,15 @@ def skin(K, w, side, rng):
             w.box(K, "md", M_MUL, c if uc == 0 else 0, w.L - (c if uc else 0), z - 0.04, z + 0.04, 0, deep * 0.7 if side != "wing_w" else 0.22)
     if side not in ("sse", "ene") or w.L < 12:
         return
+    if side == "sse":
+        shades(K, w, uc, n)
+    share, thin, end = SOLAR[side]
     for i in range(n):                          # solar cells [seen sv_aframe, 037]: half-module strips, half a storey high
         for j in (0, 1):
             a = w.L * (i + j / 2) / n + 0.09
             b = a + w.L / n / 2 - 0.13
-            m = abs((a + b) / 2 - uc)           # distance from the E corner; the pattern thins out away from it
-            p = 0.62 * (1 - m / 17) if side == "ene" else 0.62 - 0.54 * m / w.L
+            m = abs((a + b) / 2 - uc)           # distance from the E corner
+            p = share * min(1, (end - m) / (end - thin))
             for z0, z1 in [(4.75, 5.95)] + [(r + 0.08 + h * 2.2, r + 2.12 + h * 2.2) for r in ROWS[2:5] for h in (0, 1)]:
                 if rng.random() < p and max(cut_z(a, uc), cut_z(b, uc)) + 0.4 < z0:
                     with K.tinted((0.30, 0.31, 0.33)):
@@ -246,6 +258,31 @@ def skin(K, w, side, rng):
                             zc = z0 + (z1 - z0) * q / k
                             w.quad(K, "hi", M_CLEAR, a, b, zc - 0.02, zc + 0.02, 0.055)
                         w.quad(K, "hi", M_CLEAR, (a + b) / 2 - 0.02, (a + b) / 2 + 0.02, z0, z1, 0.065)
+
+
+def shades(K, w, uc, n):
+    """What shows through the SSE glass: steel zigzag under each floor, thin rods, shade lines, a run of white blinds [seen sv_wing 2026-07]."""
+    line = lambda tag, mat, ua, za, ub, zb, t: K.face(tag, mat, [w.p(ua, 0.02, za), w.p(ub, 0.02, zb), w.p(ub, 0.02, zb + t), w.p(ua, 0.02, za + t)], (*w.n, 0))
+    at = lambda m: abs(uc - m)                  # m = distance from the E corner
+    step = w.L / n
+    for r in ROWS[2:5]:
+        zs, zt = r + WINDOW, r + (4.3 if r > ROWS[3] else 4.4)
+        for i in range(n):
+            m0, m1 = i * step + 0.05, (i + 1) * step - 0.05
+            if cut_z(at(m0), uc) + 0.3 > r:
+                continue
+            with K.tinted((0.50, 0.53, 0.55)):
+                za, zb = (zs + 0.1, zt - 0.25) if i % 2 else (zt - 0.25, zs + 0.1)
+                line("md", M_CLEAR, at(m0), za, at(m1), zb, 0.09)
+            with K.tinted((0.80, 0.82, 0.82)):
+                line("hi", M_MET, at(m0 + 0.5), r + 1.3, at(m0 + 0.95), r + 1.9, 0.05)
+        m = max(0.0, CUT_D * (CUT_H - r) / (CUT_H - SKIN)) + 0.1
+        with K.tinted((0.72, 0.75, 0.76)):
+            for z in (zs, zs + 0.45, zs + 0.9, zs + 1.35):
+                w.quad(K, "hi", M_MET, *sorted((at(m), at(w.L - 0.1))), z, z + 0.07, 0.03)
+    with K.tinted((0.98, 1, 0.99)):             # white blinds, seven modules at the wing, storey 2
+        for i in range(n - 8, n - 1):
+            w.quad(K, "lo", M_MUL, *sorted((at(i * step + 0.06), at((i + 1) * step - 0.06))), ROWS[2] + 0.2, ROWS[2] + 2.3, 0.02)
 
 
 def ground(K, w, side, holes, u0, u1):
@@ -265,7 +302,8 @@ def ground(K, w, side, holes, u0, u1):
             c = (a + b) / 2
             if side == "wing_e" and c < 2.2:
                 w.quad(K, "lo", M_CON, a, b, z, SKIN)
-            elif side == "ene" or side == "wing_e" and c < lobby:      # metal panels with light joints [seen 037, sv_aframe_b, sv_wing_e]
+            elif side == "ene" or side == "wing_e" and c < lobby or side == "sse" and w.L < 12:
+                # metal panels with light joints [seen 037, sv_aframe_b, sv_wing_e; left of the main doors sv_wsw]
                 with K.tinted(PANEL):
                     w.quad(K, "lo", M_MET, a, b, z, SKIN)
                 k = round((b - a) / 1.45)
@@ -304,8 +342,9 @@ def well(K, w, mat):
             w.quad(K, "lo", mat, pa, pb, -d, 0)
 
 
-def pod(K, plan, z_wall, z_front, z_top):
-    """Metal window box: splayed frame (deep tray below) around one recessed green-tinted window [seen sv_nw2, sv_wing_e, sv_wsw_end]."""
+def pod(K, plan, z_wall, z_front, z_top, hood=False):
+    """Metal window box: splayed frame (deep tray below) around one recessed green-tinted window [seen sv_nw2, sv_wing_e, sv_wsw_end].
+    hood: the tray is a rounded polished sheet [seen sv_wing, sv_wing_e 2026-07]."""
     a, b, c, d = plan
     mid = (sum(p[0] for p in plan) / 4, sum(p[1] for p in plan) / 4)
     away = lambda p, q: ((p[0] + q[0]) / 2 - mid[0], (p[1] + q[1]) / 2 - mid[1], 0)
@@ -317,10 +356,22 @@ def pod(K, plan, z_wall, z_front, z_top):
         f = ak.Wall(b, c)
         if f.n[0] * away(b, c)[0] + f.n[1] * away(b, c)[1] < 0:
             f = ak.Wall(c, b)
-        L, zs, zh, deep = f.L, z_front + 1.15, z_top - 0.9, -0.8
+        L, zs, zh, deep = f.L, z_front + (1.5 if hood else 1.15), z_top - 0.9, -1.2 if hood else -0.8
         rim = [f.p(0, 0, z_front), f.p(L, 0, z_front), f.p(L, 0, z_top), f.p(0, 0, z_top)]
         win = [f.p(0.65, deep, zs), f.p(L - 0.65, deep, zs), f.p(L - 0.65, deep, zh), f.p(0.65, deep, zh)]
-    for i in range(4):
+    if hood:                                    # quarter ellipse from the sill out and down to the lip
+        def arc(t, u):
+            k = 1 - math.sin(t)                 # 1 at the sill, 0 at the lip
+            return f.p(0.65 * k + u * (L - 1.3 * k), deep * k, z_front + (zs - z_front) * math.cos(t))
+        ts = [math.pi / 2 * i / 6 for i in range(7)]
+        for t0, t1 in zip(ts, ts[1:]):
+            nz = math.sin((t0 + t1) / 2)
+            out = (f.n[0] * nz, f.n[1] * nz, math.cos((t0 + t1) / 2))
+            K.face("lo", M_MUL, [arc(t1, 0), arc(t1, 1), arc(t0, 1), arc(t0, 0)], out)
+            with K.tinted((0.45, 0.46, 0.47)):  # sheet seams
+                for u in (0.2, 0.4, 0.6, 0.8):
+                    K.face("hi", M_MUL, [tuple(c + 0.012 * o for c, o in zip(arc(t, u + du), out)) for t, du in ((t1, -0.003), (t1, 0.003), (t0, 0.003), (t0, -0.003))], out)
+    for i in range(hood, 4):
         with K.tinted(SPLAY if i == 0 else POD):
             K.face("lo", M_MET, [rim[i], rim[(i + 1) % 4], win[(i + 1) % 4], win[i]], (*f.n, 0))
     K.face("lo", M_GREEN, win, (*f.n, 0))
@@ -362,8 +413,9 @@ def aframe(K, ws):
         with K.tinted(LEG):
             top = H * (1 - leg / C)
             K.face("lo", M_MET, [q(C, 0.3, 0), q(i(0), 0.3, 0), q(0, 0.3, top), q(0, 0.3, H)], n)
-            K.face("md", M_MET, [q(C, 0, 0), q(C, 0.3, 0), q(0, 0.3, H), q(0, 0, H)], (s * dw.t[0], s * dw.t[1], 0.5))
-            K.face("md", M_MET, [q(i(0), 0, 0), q(i(0), 0.3, 0), q(0, 0.3, top), q(0, 0, top)], (-s * dw.t[0], -s * dw.t[1], -0.5))
+            # sides of the leg: lo as well, or the sky shows between the leg and the glass behind it
+            K.face("lo", M_MET, [q(C, 0, 0), q(C, 0.3, 0), q(0, 0.3, H), q(0, 0, H)], (s * dw.t[0], s * dw.t[1], 0.5))
+            K.face("lo", M_MET, [q(i(0), 0, 0), q(i(0), 0.3, 0), q(0, 0.3, top), q(0, 0, top)], (-s * dw.t[0], -s * dw.t[1], -0.5))
         with K.tinted((0.5, 0.5, 0.49)):        # solid grey panel between the leg and the door recess
             K.face("lo", M_MET, [q(i(0), 0, 0), q(2.2, 0, 0), q(2.2, 0, 3.7), q(max(i(3.7), 2.2), 0, 3.7)], n)
         K.face("lo", M_CLEAR, [q(i(3.7), 0, 3.7), q(0, 0, 3.7), q(0, 0, top)], n)
@@ -379,7 +431,7 @@ def aframe(K, ws):
         fo, Ao, f2o, A2o = [tuple(q[i] + o[i] for i in range(3)) for q in (f, A, f2, A2)]
         with K.tinted(LEG):
             K.face("lo", M_MET, [fo, Ao, A2o, f2o], o)
-            K.face("md", M_MET, [f, A, Ao, fo], down)
+            K.face("lo", M_MET, [f, A, Ao, fo], down)
             K.face("md", M_MET, [f2, A2, A2o, f2o], (0, 0, 1))
     with K.tinted((0.9, 0.9, 0.9)):             # one 2-leaf door with side glass, set back 1.5 m [seen sv 2026-07]
         ak.entrance(K, dw, C - 2.2, C + 2.2, doors=2, leaf=0.95, head=2.4, top=3.7, recess=1.5, glass=M_CLEAR,
@@ -485,7 +537,12 @@ def build():
     for plan, z_wall, z_front, z_top in PODS:
         if plan == "wing":
             plan = [wing.p(u, o, 0)[:2] for u, o in ((wing.L - 12.7, 0), (wing.L - 12.7, 3.0), (wing.L - 5.9, 3.0), (wing.L - 5.9, 0))]
-        pod(K, plan, z_wall, z_front, z_top)
+            with K.tinted(LEG):                 # diagonal strut under the hood [seen sv_wing, sv_wing_e]
+                u = wing.L - 9.3
+                ak.rod(K, "hi", M_MET, wing.p(u, 1.2, 5.5), wing.p(u, 0.05, 4.2), 0.09)
+            pod(K, plan, z_wall, z_front, z_top, hood=True)
+        else:
+            pod(K, plan, z_wall, z_front, z_top)
 
     for name, w, u, hw, doors, leaf, top, extra in ent:    # OSM entrances
         ak.entrance(K, w, u - hw / 2, u + hw / 2, doors=doors, leaf=leaf, top=top,

@@ -59,12 +59,12 @@ least-squares camera fit on 037 (camera 4 m up) fits best with the wall top at 2
 | Skin rows | 4.1, 4.7, 6.0, 10.4, 14.8, 19.1, 20.25 m: thin strip, spandrel, three tall panes, top strip | [seen] sv_wsw_end, sv_nw1, 037 |
 | Wall top | 20.5 m, unchanged (MT's `HNSC_TOP` depends on it); roof slab 19.4 m | [seen] 037 fit |
 | Window pods | A and C (NW face) at storey 2, D at storeys 2-3, B at storeys 3-4, E (WSW end) at storeys 3-4; plans from OSM; soffit and top heights from the photos | [seen] sv_nw_pods, sv_nw2, sv_wsw_end 2026 |
-| Wing pod | 6.8 x 3 m, 5.1 to 12.4 m, over the plaza door; not in OSM | [seen] sv_wing, sv_aframe, TFDL `sv_E_far.png` (all Jul 2026), aerial |
+| Wing pod | 6.8 x 3 m, 5.1 to 12.4 m, over the plaza door; not in OSM. Under its window a rounded polished metal hood (quarter ellipse 1.2 x 1.5 m), diagonal strut below | [seen] sv_wing, sv_aframe, TFDL `sv_E_far.png` (all Jul 2026), aerial |
 | Stair tower | concrete, wing SW corner, one column of windows, wall height | [seen] sv_wing_from_s, sv_wsw 2026-09; height [inferred] |
 | A-frame | cut from 6.5 m along each face at 4.1 m up to 11.5 m on the corner edge; flat glazed portal between the cut ends, two 0.55 m legs, ribbed hood | [seen] sv_aframe, sv_aframe_b 2026-07 |
 | Roof trellis | 86.6 x 32.2 m, edge beam top 21.7 m (WSW) to 23.5 m (ENE), ladder 2.4 m wide all round, cross beams ~8 m, closer purlins over the roof boxes | [seen] 037, aerial; heights by proportion; the real grid is finer |
 | Roof | two low boxes under the trellis ends, three oval skylights with white rims, grating strips behind the parapet | plan [seen] aerial 2026-09 (moved back 4.2 m W-E by its lean); heights [inferred] |
-| White portal at the main door | two columns (0.8 and 0.6 m) and two beams around the TFDL bridge, which is part of `models/TFDL` | [seen] sv_wsw, sv_wing_from_s 2026-09; place from the aerial |
+| White portal at the main door | two columns (0.8 and 0.6 m) and two beams around the TFDL bridge, which is part of `models/TFDL` (its own cream piers, `PIER_X`, stand 2 m W of this portal and are not in the photos) | [seen] sv_wsw, sv_wing_from_s 2026-09; place from the aerial |
 | Basement | none exposed; the well at MacKimmie Tower keeps its LiDAR depth (PIT in build.py) | [lidar] |
 
 ## Facades (Street View Jun-Sep 2026; no part is copied from an older photo unless said)
@@ -72,9 +72,10 @@ least-squares camera fit on 037 (camera 4 m up) fits best with the wall top at 2
 | Face | What is built |
 |---|---|
 | all | modules of 1.5 m; clear lower part of each tall pane, lighter floor-slab zone above, spandrel row |
-| SSE | light vertical fins 0.2 m deep, full-height ground glazing with silver mullions (no concrete, no small windows: those came from an older photo) |
-| SSE and ENE near the E corner | dark solar-cell strips, half a module wide and half a storey high, thinning out away from the corner [seen sv_aframe, 037]; which cells are dark is a seeded random [inferred] |
-| ENE ground | grey metal panels, 1.45 m [seen 037, sv_aframe_b] |
+| SSE | light vertical fins 0.15 m deep, full-height ground glazing with silver mullions (no concrete, no small windows: those came from an older photo). Lighter glass than the other faces; behind it, drawn on the pane: lit ceiling band, steel zigzag, thin rods and shade lines per storey, seven white blinds on storey 2 by the wing [seen sv_wing, Jul 2026]; zigzag pitch [inferred] |
+| SSE stub W of the main doors | ground storey of grey metal panels over its whole 8 m [seen sv_wsw, Sep 2026] |
+| SSE and ENE near the E corner | dark solar-cell strips, half a module wide and half a storey high: SSE about 80 % of the half modules for 18 m, none after 23.5 m; ENE 60 % for 11 m, none after 15.5 m [seen sv_aframe, sv_aframe_b, Jul 2026; 037, May 2023]; which cells are dark is a seeded random [inferred] |
+| ENE ground | neutral light-grey metal panels, 1.45 m [seen 037, sv_aframe_b] |
 | NW, WSW | plain glass, dark thin mullions, no solar cells [seen sv_nw1, sv_nw2, sv_nw_pods, sv_wsw_end] |
 | Wing ENE | glass with light fins, ground storey of 9 metal panels, concrete next to the tower, glazed lobby at the door |
 | Wing WSW | glazed lobby, glass at the bridge, grey metal screen from 10.4 m up [seen sv_wing_from_s] |
@@ -98,5 +99,9 @@ The OSM node at (-32.4, -41.1), level=1, is 21 m outside the footprint: not mode
 
 ## Not built, though seen
 
-Zigzag bracing and blinds behind the SSE glass (the library glass is opaque), wall signs, steps and rails at the main door, roof ducts and the
+Wall signs, steps and rails at the main door (they lead down from the forecourt; the model ground is flat), roof ducts and the
 finer half of the trellis grid.
+
+## Camera check
+
+`sv_wsw` was refitted on three wall corners of the forecourt (fit within 0.05 degrees): camera (-23.0, -41.1), heading 78, not the 62 of the URL.

@@ -5,9 +5,9 @@
     -114.1291821
   ],
   "height_m": 23.5,
-  "triangles": 11210,
-  "bytes": 190448,
-  "bytes_with_texture": 208772,
+  "triangles": 11726,
+  "bytes": 200512,
+  "bytes_with_texture": 218836,
   "draw_calls": 7,
   "materials": [
     "cf_concrete_grey",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "HNSC_md.glb",
-      "triangles": 5996,
-      "bytes": 112820,
-      "bytes_with_texture": 131144,
+      "triangles": 6230,
+      "bytes": 117164,
+      "bytes_with_texture": 135488,
       "draw_calls": 7,
       "materials": [
         "cf_concrete_grey",
@@ -37,9 +37,9 @@
     },
     "lo": {
       "file": "HNSC_lo.glb",
-      "triangles": 956,
-      "bytes": 23632,
-      "bytes_with_texture": 37508,
+      "triangles": 992,
+      "bytes": 24668,
+      "bytes_with_texture": 38544,
       "draw_calls": 3,
       "materials": [
         "cf_concrete_grey",
