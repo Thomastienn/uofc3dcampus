@@ -100,7 +100,9 @@ NW notch door floor 0 to 0.7 (lidar ground). All four faces, the base, the glass
 
 ## Not modelled
 
-F01 link rooms under the plaza (only their deck, up to the MFH deck edge), N stub (F01), curved retaining wall and dock at the NE end, planters, vines, B1, signs.
+F01 link rooms under the plaza (only their deck, up to the MFH deck edge), N stub (F01), curved retaining wall and dock at the NE end, planters, vines, B1, other signs.
+"PROFESSIONAL FACULTIES BUILDING" (3 lines, pale) on the transom of the door pair under the bridge is modelled [seen SV
+Jul 2026, pano 51.0771895,-114.1267531 heading 350; view vo_sv_s_sign].
 
 ## Entrances (modelled with `ak.entrance`)
 
