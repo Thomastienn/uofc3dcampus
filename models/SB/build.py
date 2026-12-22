@@ -14,6 +14,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -33,6 +34,7 @@ VIEWS = {"vo_sv_s": ak.sv_cam(-3.3, -63.6, 1.8, 340, 5, 60, (768, 539)),
          "vo_sv_edoor": ak.sv_cam(18.3, -49.6, 1.8, 7, 0, 40, (768, 346)),     # [seen sv Nov 2024] sv_edoorS_z
          "vo_sv_plaza": ak.sv_cam(-7.3, -54.3, 1.95, 356, 0, 80, (768, 346)),  # [seen sv Jul 2026] sv_lobby
          "vo_sv_nw": ak.sv_cam(-20.6, 13.9, 3.3, 91, 0, 70, (768, 346)),       # [seen sv Jun 2026] sv_nw
+         "vo_sv_sign": ak.sv_cam(-7.3, -54.6, 1.8, 20, 4, 20, (1024, 640)),   # [seen sv Jul 2026] the name on the E wing
          "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 150.0), (768, 768))}
 BRICK, CREAM, GLASS, CONC = "cf_stucco", "cf_precast_cream", "cf_glass_green", "cf_concrete_grey"
 METAL, ROOFG, RIBBED, STONE = "cf_mullion_silver", "cf_roof_grey", "cf_ribbed_silver", "cf_sandstone"
@@ -373,6 +375,8 @@ def east(K):
     """E wing S face: brick, the level-0 doors in a 1 m recess, then a wall set back under the roof edge [seen sv_edoorS_z 2024]."""
     w, u0, u1, u2, z = E_WING, 17.3, 20.3, 20.9, PLAZA - 0.05
     brick(K, w, 0, u0, PLINTH, S_TOP)
+    # "SCIENCE B" in white letters on the brick, right of the lobby fascia [seen Street View, Jul 2026; Daderot, Sep 2013]
+    letters(Pen(K, CONC), "SCIENCE B", w.p(0.35, 0.04, 2.85), 0.25, right=w.t, max_w=1.9, align="LEFT")
     ak.entrance(K, w, u0, u1, z=z, doors=2, leaf=0.95, head=1.55, top=SOFFIT, recess=1.0, glass=GLASS, frame=(METAL, (0.98, 0.98, 0.96)),
                 wall=BRICK, stone=CONC, transom=(0.7, 0.7, 0.7), opener=(u0 - 0.6, 1.0))
     brick(K, w, u0, w.L, PLINTH, z)
