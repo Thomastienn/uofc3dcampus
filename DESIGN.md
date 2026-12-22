@@ -124,7 +124,7 @@ The Astryx neutral theme uses route orange for primary actions and the paths the
 
 **Key Characteristics:**
 - Elevated cards over a full-bleed map.
-- The icon (`viewer/icon.svg`): a room on a floor plan with its door open, which is also a C, and the orange route walked in to the spot. Black, white and route orange on a white tile, every edge on the 16 px grid.
+- The icon (`viewer/icon.svg`): a map pin that is also the U of C dino. Its white mouth is the Rockies, its neck the pin's tip. U of C red and gold on a white tile, no university logo copied.
 - Lucide line icons at 18 px (16 px inside text buttons).
 - Map tags are white chips in the overlay's own type, so map and panels read as one app.
 - The camera recentres the map in the area the overlay leaves uncovered.
