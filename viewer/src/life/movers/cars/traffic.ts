@@ -104,10 +104,12 @@ export function traffic(st: Stage) {
     await Promise.all([...by].map(async ([v, list]) => {
       // moving cars are seen in motion along the perimeter roads: the _md tier cuts ~200k triangles with identical look
       const { geo, mat } = await glbMesh(`/models/_vehicles/${v.kind}_md.glb`);
-      const im = fleet(geo, mat, list.length);
+      const im = fleet(geo, mat, list.length), size = (geo.computeBoundingBox(), geo.boundingBox!).getSize(new THREE.Vector3());
+      // a hand's room at its ends; its mirrors stick out of the width; the axles where most vehicles have them
+      const fit = { len: size.z + 0.6, half: size.x / 2 - 0.1, base: size.z * 0.6, nose: size.z * 0.3 };
       im.count = list.length;
       const kind = kinds.indexOf(v);
-      list.forEach((c, i) => (c.color && im.setColorAt(i, c.color), cars.push(c), drawn.push({ im, i, kind, nod: 0, lean: 0, was: [0, 0, 0, 0] })));
+      list.forEach((c, i) => (Object.assign(c, fit), c.color && im.setColorAt(i, c.color), cars.push(c), drawn.push({ im, i, kind, nod: 0, lean: 0, was: [0, 0, 0, 0] })));
       ims.push(im);
     }));
     lamps = carLamps(kinds.map((k) => k.lamps), cars.length, (x, z) => st.y(x, z) + MAP_KINDS.road.y, dark);

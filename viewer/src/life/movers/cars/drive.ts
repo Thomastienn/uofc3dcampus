@@ -341,7 +341,7 @@ function enter(g: Graph, c: Car, near: (x: number, z: number) => Car[], rnd: () 
   for (const b of near(o[0], o[1])) clear = Math.min(clear, Math.hypot(b.x - o[0], b.z - o[1]));
   if (clear < ENTER) return false;
   const d = (c.d ??= driver(c.rank)), v = from ? OUT : Math.min(SPEED[base(g.edges[e].hw)] * d.v0, Math.sqrt(2 * d.b * (clear - LEN - d.s0)));
-  Object.assign(c, newCar({ e, p: from ? -2 : -1, s, v, rank: c.rank, lane: Math.floor(rnd() * 3), dest: pickDest(g, e, rnd, lot), blink: from?.side ?? 0 }));
+  Object.assign(c, newCar({ len: c.len, half: c.half, base: c.base, nose: c.nose, e, p: from ? -2 : -1, s, v, rank: c.rank, lane: Math.floor(rnd() * 3), dest: pickDest(g, e, rnd, lot), blink: from?.side ?? 0 }));
   onward(g, c, rnd);
   steer(g, c, 0, reach(g, c));
   return true;
