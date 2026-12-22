@@ -1,6 +1,7 @@
 // The bare land under the map fills: the far skirt to the horizon, the hills (data/terrain.json) and, below high, the plane that
 // shows the sun's shadows.
 import * as THREE from "three";
+import { cutOut } from "../explore/indoor/carve";
 import { patch } from "../life/hooks";
 import { LAND as UNDER, type terrain } from "../map/ground/terrain";
 import { NO_AO } from "../post";
@@ -10,7 +11,9 @@ import { litGround } from "./look";
 export function bareLand(renderer: THREE.WebGLRenderer, scene: THREE.Scene, invalidate: () => void) {
   // below high the ground fills are unlit, so a transparent plane above them shows the shadows (the terrain mesh, once loaded)
   // no depth write: a transparent overlay that wrote depth hid the lamp pools under it whenever three sorted it first (camera angle)
-  const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.42, depthWrite: false }));
+  const shadowMat = new THREE.ShadowMaterial({ opacity: 0.42, depthWrite: false });
+  cutOut(shadowMat);
+  const shadowCatcher = new THREE.Mesh<THREE.BufferGeometry>(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shadowMat);
   shadowCatcher.position.y = 0.03;
   shadowCatcher.receiveShadow = true;
   shadowCatcher.name = "shadow catcher";

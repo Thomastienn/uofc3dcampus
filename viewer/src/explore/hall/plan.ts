@@ -68,14 +68,16 @@ export function prism([x0, z0, x1, z1]: Rect) {
   return [plane(1, 0, x1), plane(-1, 0, -x0), plane(0, 1, z1), plane(0, -1, -z0)];
 }
 
+const ring = ([x0, z0, x1, z1]: Rect): P[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+
 /** Two white columns in the frame of stair 120Y (guess: the stair's door lies between them). */
 export const WEST_COLUMNS: P[] = [[WEST, -277.6], [WEST, -273]];
 
-/** What the hall takes out of the generic treatment of floor `id` (indoor/decor.ts). Only floor 01 has a floor and ceiling there. */
+/** What the hall takes out of the generic treatment of floor `id` (indoor/decor.ts), and the outline cut out of the ground (indoor/carve.ts). Only floor 01 has a floor and ceiling there. */
 export function hallCut(id: string) {
   const ground = id === HALL_FLOOR;
   return { inside, floor: ground ? prism(COURT) : undefined, ceiling: ground ? prism(OPEN_CEILING) : undefined,
-    ground: prism(ground ? PIT : ALL) };
+    ground: ring(ground ? PIT : ALL) };
 }
 export type Cut = ReturnType<typeof hallCut>;
 

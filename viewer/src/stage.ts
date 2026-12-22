@@ -241,17 +241,16 @@ export function stage(app: HTMLElement) {
         tick(ms / 1000);
         lastFrame = now;
         if (warming) return void probe?.end(false);
-        // Interiors bake contact shading into the floor. Skip outdoor motion, shadow refits
-        // and the extra scene pass for ambient occlusion while walking a storey.
-        const { explore } = ui.get(), indoor = !!explore?.indoor, eye = explore ? camera.position : controls.target;
+        // Interiors bake contact shading into the floor: no extra scene pass for ambient occlusion while walking a storey.
+        // `out`: the outdoors shows, from there or through the windows; a basement skips its motion and shadow refits.
+        const { explore } = ui.get(), indoor = !!explore?.indoor, out = !indoor || ground.visible, eye = explore ? camera.position : controls.target;
         // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading; it is today's main campus only, from outside, and Scenery off is the map alone
         const real = graphics.now.ultra && graphics.now.scenery && !indoor && ui.get().year === null && city.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
-        shadowCatcher.visible = !graphics.now.lighting && !indoor;
-        if (!indoor && shadows.frame(now, graphics.now.scenery, !graphics.now.ultra)) redraw();
-        if (indoor) renderer.shadowMap.needsUpdate = false;
+        shadowCatcher.visible = !graphics.now.lighting && out;
+        if (out && shadows.frame(now, graphics.now.scenery, !graphics.now.ultra)) redraw();
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
-        const live = !indoor && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
+        const live = out && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
         if (moves) {
           sceneT += Math.min(dt, 100) / 1000; // a hidden tab's gap does not jump the scene
           for (const f of motion) f(sceneT, dt / 1000);
@@ -260,7 +259,7 @@ export function stage(app: HTMLElement) {
         const slowable = !real && (graphics.now.motion || graphics.now.lighting); // not Very low and Low, nor Ultra's city, which draws itself
         if (fewer && !(slowable && soft.at(now))) redraw(); // at rest: every pixel again
         if (!dirty) return void ((rendered = false), real ? city.refine() : live || fewer || frame.refine(graphics.now.lighting && !indoor), probe?.end(false));
-        if (!moves && !indoor) for (const f of motion) f(sceneT, 0);
+        if (!moves && out) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         const timed = moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading;
         if (timed) graphics.timed(ms);

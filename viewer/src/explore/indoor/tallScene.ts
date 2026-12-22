@@ -74,7 +74,7 @@ function outline(parts: Parts, glass: Parts, s: Tall, floors: Map<string, BuiltF
 
 /** What floor `w` shows of the tall spaces of its building, or null when it has none (or is the hand-built Engineering hall).
  * `holes`: outlines to cut out of its ceiling. `lit`: whether a ceiling fixture may stay. `open(i)`: wall `i` of `w.walls` lies
- * on a void edge, so it has no facade. `pit`: outlines of spaces reaching below the ground, for the landscape. */
+ * on a void edge, so it has no facade. `pit`: outlines of spaces reaching below the ground, cut out of it (carve.ts). */
 export function tallScene(b: Built, w: BuiltFloor, all: Tall[]) {
   const { stand, beside } = around(b, w, all), spaces = [...stand, ...beside];
   if (!spaces.length || b.floors.some((f) => HALL_LEVELS[f.id] != null)) return null;

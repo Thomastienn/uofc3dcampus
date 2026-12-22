@@ -150,6 +150,6 @@ A route's **Walk** view draws the same rooms (`viewer/src/route/walkthrough/insi
 
 Doors, stairs, elevators and columns are drawn at every graphics level. Furniture and place signs need Low or higher, with **Indoor furniture** on.
 
-The active floor loads on demand. Explore keeps its lighting, wall geometry and floor map only for the visit. Indoor rendering skips outdoor animation and uses a simplified view through windows. Public study-space and library data supply fallback furniture hints when a local Astra record is unavailable. The bake skips tentative library matches and retains authored furniture.
+The active floor loads on demand. Explore keeps its lighting, wall geometry and floor map only for the visit. Windows show the real outdoors, moving scenery and weather included, cut out of the floors walked (`viewer/src/explore/indoor/carve.ts`); a basement draws none of it. Public study-space and library data supply fallback furniture hints when a local Astra record is unavailable. The bake skips tentative library matches and retains authored furniture.
 
 For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. Take each shortcut in **Teleport**, change floors there and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Visit inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.

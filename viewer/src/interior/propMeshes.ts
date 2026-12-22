@@ -8,6 +8,7 @@ import { SHELL_H, WALL_H } from "../campus/building";
 import { loadGlb } from "../campus/exterior";
 import { buildingId } from "../campus/floors";
 import type { BuiltFloor, CampusScene } from "../campus/scene";
+import { indoorModel } from "../explore/indoor/carve";
 import { cell } from "../geometry";
 import { patch } from "../life/hooks";
 import type { Stage } from "../stage";
@@ -95,7 +96,7 @@ export function propMeshes({ scene, camera, redraw, part, invalidateAO }: Stage,
       const by = new Map<THREE.Material, THREE.BufferGeometry[]>();
       root.traverse((o) => {
         const m = o as THREE.Mesh, mat = m.material as THREE.Material;
-        if (m.isMesh) by.set(mat, [...(by.get(mat) ?? []), m.geometry.clone().applyMatrix4(m.matrixWorld)]);
+        if (m.isMesh) indoorModel(mat), by.set(mat, [...(by.get(mat) ?? []), m.geometry.clone().applyMatrix4(m.matrixWorld)]);
       });
       return [n, [...by].map(([mat, gs]) => [mergeGeometries(gs), mat])] as [string, Parts];
     }));
