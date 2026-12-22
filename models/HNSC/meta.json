@@ -6,8 +6,8 @@
   ],
   "height_m": 23.5,
   "triangles": 12547,
-  "bytes": 220124,
-  "bytes_with_texture": 238448,
+  "bytes": 219912,
+  "bytes_with_texture": 238236,
   "draw_calls": 7,
   "materials": [
     "cf_concrete_grey",
@@ -22,8 +22,8 @@
     "md": {
       "file": "HNSC_md.glb",
       "triangles": 7051,
-      "bytes": 135192,
-      "bytes_with_texture": 153516,
+      "bytes": 135036,
+      "bytes_with_texture": 153360,
       "draw_calls": 7,
       "materials": [
         "cf_concrete_grey",

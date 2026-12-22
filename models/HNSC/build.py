@@ -569,9 +569,9 @@ def build():
 def wing_name(K, w, u):
     """Name over the wing door, two white lines with a red bar before them [seen TFDL sv_E_far, Jul 2026]."""
     for text, z in (("Hunter Student Commons", 3.56), ("& MacKimmie Tower", 2.97)):
-        letters(Pen(K, M_MET), text, w.p(u - 3.9, 0.08, z), 0.42, right=w.t, max_w=6.5, align="LEFT")
+        letters(Pen(K, M_MET), text, w.p(u - 3.9, 0.16, z), 0.42, right=w.t, max_w=6.5, align="LEFT")
     with K.tinted((0.7, 0.08, 0.08)):
-        w.box(K, "md", M_MET, u - 4.35, u - 4.1, 2.95, 4.0, 0, 0.08)
+        w.box(K, "md", M_MET, u - 4.35, u - 4.1, 2.95, 4.0, 0, 0.16)
 
 
 def main(render=True):
