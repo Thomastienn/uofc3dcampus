@@ -1,5 +1,23 @@
 # CR (Crowsnest Hall) reference notes
 
+**Remodel 2026-12-21** (newest photo wins). Every window, band and end bay is now measured on rectified photos:
+| What changed | Photo, date |
+|---|---|
+| South slab, south face: wide (2.0 x 1.15 m) and tall (1.55 x 1.5 m) windows, tall ones shifted between even and odd storeys; rust strips only as high as the windows, in a dark grey projecting frame | [seen sv_main_ramp, sv_S_e, Jul 2026; ref1 2017 agrees] |
+| North slab, north face, storeys 1-8: same kit, own table; storeys 9-10 cut off in the photos | [seen sv_Nfar, sv_Nface_w, sv_Nexit, Jul 2026]; 9-10 [inferred] |
+| North slab, south face: x > 18 measured, the rest repeats the rhythm | [seen ucalgary_hero_2025]; west part [inferred] |
+| South slab, north face: x > 32 measured, the rest repeats the rhythm | [seen sv_Nface_e, Jul 2026]; west part [inferred] |
+| All four slab ends: rust bay with two columns of slots, framed stair window strip, SILVER part with slots and framed rust boxes. The old tan and yellow panels were silver ones in evening sun | [seen ucalgary_hero_2025 (east), sv_Nexit Jul 2026 and aerial_2026 (west)] |
+| East rust bays rise over the roof as a wedge (sloped top), not a box | [seen ucalgary_hero_2025, aerial_2026] |
+| Cladding starts at z 3.15 (was 4.0) | [measured sv_main_ramp Jul 2026, ucalgary_hero_2025] |
+| Undercroft: open x -23.2..30, dark columns every 6 m, 6.5 m deep [depth inferred]; closed rust parts at both ends with a grey double door (west, the N exit) and a grey service door (east) | [seen sv_Nfar, sv_Nface_w, sv_Nexit, Jul 2026] |
+| Passage is an open breezeway to the courtyard beside a rust core; window in the N slab wall behind it; terrace with rail; picket rails on the ramp, which is 24 m long | [seen sv_main_zoom, Jul 2026] |
+| Ground storey east of the pod: glazing with pale mullions, then rust wall with windows | [seen ref1, 2017; hidden by shrubs in 2026] |
+| Roof: 4 white steel grids on the north slab, ducts and units in their real places | [seen aerial_2026, Sep 2026]; heights [inferred] except the handlers [lidar] |
+
+Known offset: both photos of the E2 door put it at y ~23.8, under the stair window strip; it stays at the OSM node (y 21.9).
+Text further down that disagrees with this table is from the older rounds.
+
 Graduate residence north of Kinesiology. No floor plans. Marks: [seen] in a photo or aerial,
 [osm] OpenStreetMap tags, [lidar] NRCan HRDEM 1 m (2020), [sat] Esri World Imagery (view only),
 [inferred] deduced. Frame: origin = OSM way/265524575 vertex-mean centroid; z = 0 is the ground floor
