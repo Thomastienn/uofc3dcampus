@@ -52,10 +52,6 @@ export function storey(path: RouteNode[], i: number, y: number, level: (floorId:
 /** Where a walker is: building code ("" outside) and floor level. */
 export interface Stage { b: string; level: string }
 
-/** The first stage after i that is another building or floor; null when the rest of the route stays on this one. */
-export const nextStage = (stages: Stage[], i: number): Stage | null =>
-  stages.slice(i + 1).find((s) => s.b !== stages[i].b || s.level !== stages[i].level) ?? null;
-
 /** Camera yaw (three.js looks down -z) facing along the route at s, from points 2 m behind and ahead so corners turn smoothly.
  *  Null where the route is nearly vertical (stairs, elevators): keep the last heading. */
 export function heading(t: Track, s: number): number | null {

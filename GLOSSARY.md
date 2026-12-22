@@ -101,7 +101,7 @@ A walkable connection between two buildings at one floor elevation, such as a br
 _Avoid_: Connector, skywalk
 
 **Exit**:
-Where a building's ground-floor corridors meet the outdoor walkways.
+Where a building's ground-floor corridors meet the outdoor walkways. A **guessed exit** (or door) is one no source maps, placed where the plan makes it likely.
 _Avoid_: Door (doors are between rooms and corridors)
 
 **Way out**:

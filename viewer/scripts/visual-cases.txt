@@ -29,3 +29,8 @@ floor-SS ?shot&b=SS&floor=1&quality=verylow#cam=210,-126,60,50,0 the same: its u
 found-campus ?quality=verylow&numbers&time=13:00&date=11-16&weather=10 not a bug: Campus in numbers open, its headings folded; with a data/found (bake/findings.ts) a value under each, else "No figures for the campus yet."
 found-building ?quality=verylow&b=ST&time=13:00&date=11-16&weather=10 not a bug: Science Theatres' card, the findings' headings after About this building, folded, Sources last
 found-year ?quality=verylow&year=2010&time=13:00&date=11-16&weather=10 not a bug: the year card with the campus figures for 2010, and no line for a figure that has none that year
+route-phone-ICT ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&from=ICT%20102&to=KNB%20126 the route opened with neither end on screen (issue 24): both ends show between the search bar and the sheet
+route-phone-ENA ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&from=University%20station&to=ENA%20101 the same
+route-ICT ?quality=verylow&time=13:00&date=07-15&weather=20&from=ICT%20102&to=KNB%20126 the same routes on a desktop: both ends show beside the panel
+route-ENA ?quality=verylow&time=13:00&date=07-15&weather=20&from=University%20station&to=ENA%20101 the same
+room-phone-ST148 ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&place=ST%20148 a picked room filled a phone screen with no building edge or way in to place it by (issue 24); 40 m around it show, the building edge and the automatic doors too, and SS does not stand in front

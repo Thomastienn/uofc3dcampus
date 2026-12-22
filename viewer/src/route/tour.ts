@@ -64,6 +64,7 @@ export function trip(find: (i: number, j: number) => Found | null, n: number, li
     out.locked.push(...l.locked);
     out.emergency.push(...l.emergency);
     out.ground.push(...l.ground);
+    if (l.short) out.short = true;
   }
   return out;
 }

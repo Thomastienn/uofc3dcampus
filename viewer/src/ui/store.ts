@@ -9,6 +9,7 @@ import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
 import type { RouteOption } from "../route/options.ts";
 import type { GroundLine } from "../route/ground.ts";
+import type { Step } from "../route/steps.ts";
 import type { Stage } from "../route/walkthrough/walk.ts";
 import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
 import type { Clock, Season } from "../life/clock.ts";
@@ -72,9 +73,11 @@ export interface PoiRef {
 export type Spot = RoomRef | PoiRef;
 /** A building search finds. */
 export interface BuildingHit { id: string; name: string; sub: string }
+/** A building by id and name, whoever holds it: search, the selection, a link. */
+export type BuildingRef = Pick<BuildingHit, "id" | "name">;
 /** What search lists: a building, room or place. */
 export type Hit = Spot | BuildingHit;
-export const isSpot = (h: Hit): h is Spot => !("id" in h);
+export const isSpot = (h: Spot | BuildingRef): h is Spot => !("id" in h);
 /** "AB 100" for a room, its name for a map place. */
 export const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`);
 
@@ -106,9 +109,10 @@ export interface UIState {
   /** By the hours (campus/facts/hours/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
    *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last.
    *  `ground`: what OpenStreetMap (fetched on `groundDay`) says of the walk outside (route/ground.ts).
+   *  `steps`: the way in words; `guess`: a door on it is where nothing draws one (route/steps.ts); `short`: it uses the corridor nearest a room no way is mapped to (route/nav.ts).
    *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts stillThrough). */
   route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; emergency?: number; ground?: GroundLine[]; groundDay?: string; via?: string; alts?: RouteAlt[];
-    warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; stuck?: boolean } | null;
+    warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; stuck?: boolean; steps?: Step[]; guess?: boolean; short?: boolean } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
   /** What the weather did to the route (route/prefs.ts weatherSay), shown in Route options; "" when nothing or set by hand. */
@@ -122,8 +126,8 @@ export interface UIState {
   /** When the user plans to leave (ms since 1970), null for now; see routeClock (campus/facts/hours/spotHours.ts). */
   leaveAt: number | null;
   /** `live`: GPS has put the walker on this route (route/walkthrough/follow.ts), so the panel shows where you are, not the preview player. */
-  /** `here`: where the walker is; `next`: the building or floor after it, null once on the last. */
-  walk: { playing: boolean; s: number; max: number; speed: number; view: View; here: Stage; next: Stage | null; walked: number; meters: number; live: boolean } | null;
+  /** `here`: where the walker is; `cum`: metres along the walk at each node of its path, which `steps` count by. */
+  walk: { playing: boolean; s: number; max: number; cum: number[]; speed: number; view: View; here: Stage; walked: number; meters: number; live: boolean } | null;
   drone: boolean;
   canExplore: boolean;
   explore: Explorer | null;
@@ -268,6 +272,12 @@ export const previewing = ({ route, walk: w }: Pick<UIState, "route" | "walk">, 
   !!route && (w ? w.playing || (!w.live && (opened || w.s !== 0 || w.view !== "map")) : opened && route.busy);
 /** The building a spot is in, if known: a room's, or a map place's floor or `within`. */
 export const buildingOf = (s: Spot) => ("kind" in s ? s.floorId?.split("/")[0] ?? s.within : s.b);
+export const spotKey = (r: Spot) => ("kind" in r ? `${r.kind}/${r.name}/${r.x},${r.z}/${r.floorId ?? ""}` : `${r.f}/${r.room}`);
+/** spotKey for buildings too: a building and the way in a walk to it ends at (route/graphs.ts waysIn) have the same key. */
+export const hitKey = (h: Spot | BuildingRef) => {
+  const b = !isSpot(h) ? h.id : "kind" in h && h.kind === "entrance" ? buildingOf(h) : null;
+  return b ? `in/${b}/${isSpot(h) ? spotName(h) : h.name}` : spotKey(h as Spot);
+};
 /** More sources to credit, as each data file comes in. */
 export const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credits, ...c] });
 

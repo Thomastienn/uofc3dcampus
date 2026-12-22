@@ -18,8 +18,8 @@ import { termScore, words } from "./map/places/match.ts";
 import { PLACE_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "./map/places/places.ts";
 import { ui, type Hit, type PoiRef, type RoomRef, type Spot } from "./ui/store.ts";
 
-/** A kind Nearest can rank (ofKind): washrooms (allGender: only those a source says are), water, microwaves, or a kind of place. */
-export type NearKind = "washroom" | "allGender" | "water" | "microwave" | PlaceKind;
+/** A kind ofKind lists: washrooms (allGender: only those a source says are), water, microwaves, train stations, bus stops, or a kind of place. */
+export type NearKind = "washroom" | "allGender" | "water" | "microwave" | "station" | "stop" | PlaceKind;
 
 /** Results shown at most. */
 const MAX = 50;
@@ -143,7 +143,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     return entries;
   }
 
-  /** spotsOnly: rooms and places, no buildings (a route's start), left out before the cut to MAX. best: only those
+  /** spotsOnly: rooms and places, no buildings, left out before the cut to MAX. best: only those
    *  matching as well as the first, so Show all on map pins ES's washrooms for "washroom es", not the weaker ones under;
    *  all of them, not cut to MAX: a pin each costs little, and a missing one reads as none there. */
   function search(q: string, spotsOnly = false, best = false): Hit[] {

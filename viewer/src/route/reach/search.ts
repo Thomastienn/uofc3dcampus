@@ -56,7 +56,7 @@ export function reachFrom(p: Prices, closedAt: (b: string, meters: number, secon
     if (kind === "space") return 0;
     if (kind !== "door") return 1;
     let ways = 0; // a door between two stretches of corridor, not one into a room
-    for (let k = g.start[v]; k < g.start[v + 1]; k++) if (nodes[g.to[k]].kind !== "space" && nodes[g.to[k]].kind !== "door") ways++;
+    for (let k = g.start[v]; k < g.start[v + 1]; k++) if (!p.cut(k) && nodes[g.to[k]].kind !== "space" && nodes[g.to[k]].kind !== "door") ways++;
     return +(ways > 1);
   });
   for (const v of order.reverse()) if (through[v] && prev[v] >= 0) through[prev[v]] = 1;
@@ -77,7 +77,7 @@ export const upTo = (n: number) => n + 0.5;
 /** The coloured lines: walks from node a to node b, minute `from` at `at` of the way along to minute `to` at `till`. */
 export interface Stretch { a: number; b: number; at: number; till: number; from: number; to: number }
 
-/** Every edge worth a line, timed along it. Where two ways meet inside an edge it is two stretches, each timed from its own end, so no
+/** Every edge worth a line, timed along it: not the straight walks over a hall or plaza, a web of them. Where two ways meet inside an edge it is two stretches, each timed from its own end, so no
  *  spot on it is said to be nearer than it is. An edge only a card opens has none. */
 export function stretches(r: Reach, min: Float64Array, pace: Pace, slip = 0): Stretch[] {
   const { p, through } = r, { g } = p, out: Stretch[] = [], slots = new Map<number, [number, number]>();
@@ -89,7 +89,7 @@ export function stretches(r: Reach, min: Float64Array, pace: Pace, slip = 0): St
         continue;
       }
       const [b, back] = other; // slot `back` goes b to a, k goes a to b
-      if (!through[a] || !through[b]) continue;
+      if (!through[a] || !through[b] || p.cut(k)) continue;
       const long = (j: number) => p.meters(j) / PACES[pace] + (p.outdoor(j) ? (slip * p.meters(j)) / PACES.normal : 0) + p.seconds(j) / 60;
       const ab = min[a] < Infinity && r.free(a, k), ba = min[b] < Infinity && r.free(b, back);
       if (ab && ba) {

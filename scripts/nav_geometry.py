@@ -4,6 +4,8 @@ import math
 
 import numpy as np
 import shapely
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import dijkstra
 from shapely.geometry import LineString, MultiPoint, Point, Polygon
 
 from floorplan_geom import flatten
@@ -15,12 +17,46 @@ TREAD_RUN = (0.2, 0.5)  # m, offset between neighbouring tread lines of a step s
 TREAD_WIDE = 3.5  # m, tread lines longer than this are a rail or ramp edge pair unless 4+ run side by side (steps.ts WIDE)
 CLEAR = 0.25  # m, bends of a path inside a space keep this far off its walls where the space is wide enough
 HOLE = 1.2  # m, longest side of a hole in a space left out: a pillar
+CUT_SLACK = 1.15  # a walk this many times the straight line across open floor gets the straight line
+CUT_SAVES = 2.0  # m, and only when that saves this much
+CUT_LONG = 60.0  # m, longest straight line across open floor
 LOOK = 400  # candidate spots per space when looking for one that sees all its doors
 
 
 def sees(area, p, q):
     """Whether the straight line p-q stays inside area (prepared polygon)."""
     return p == q or area.contains(LineString([p, q]))
+
+
+def cuts(area, pts, links, longest=CUT_LONG):
+    """Straight walks across open floor that the centrelines miss: pairs (i, j) of pts in sight of each other inside area, where
+    walking the links [(i, j, metres)] is over CUT_SLACK times as long. Each one taken counts for the next, so a hall gets the
+    few it needs and not one per pair."""
+    pts = np.asarray(pts, float).reshape(-1, 2)
+    n = len(pts)
+    if n < 3:
+        return []
+    flat = np.hypot(*(pts[:, None] - pts[None]).transpose(2, 0, 1))
+    a, b, w = zip(*links) if links else ((), (), ())
+    short = {}
+    for i, j, m in zip(a, b, w):
+        short[i, j] = min(m, short.get((i, j), math.inf))
+    walk = dijkstra(csr_matrix((np.maximum(list(short.values()), 1e-6), tuple(np.array(list(short)).T)) if short else ((), ((), ())), shape=(n, n)), directed=False)
+    i, j = np.nonzero(np.triu((flat <= longest) & (walk > CUT_SLACK * flat) & (walk - flat > CUT_SAVES), 1))
+    if not len(i):
+        return []
+    shapely.prepare(area)
+    seen = shapely.contains(area, shapely.linestrings(np.stack([pts[i], pts[j]], 1)))
+    i, j, out, far = i[seen], j[seen], [], longest * CUT_SLACK + CUT_SAVES  # a walk longer than far is too long for any pair
+    for k in np.argsort(flat[i, j], kind="stable"):  # the shortest first: later ones are then mostly made of them
+        p, q = int(i[k]), int(j[k])
+        d = flat[p, q]
+        if walk[p, q] > CUT_SLACK * d and walk[p, q] - d > CUT_SAVES:
+            out.append((p, q))
+            near = np.nonzero(np.minimum(walk[p], walk[q]) < far)[0]
+            a, b = walk[near, p][:, None], walk[near, q][:, None]
+            walk[np.ix_(near, near)] = np.minimum(walk[np.ix_(near, near)], np.minimum(a + d + b.T, b + d + a.T))
+    return out
 
 
 def bends(area, a, b):

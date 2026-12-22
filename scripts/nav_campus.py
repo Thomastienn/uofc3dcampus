@@ -8,9 +8,12 @@ from collections import Counter
 from pathlib import Path
 
 import shapely
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import dijkstra
 from shapely.geometry import LineString, Point
 
 import build_layout  # lat/lon -> world metres
+import nav_plazas
 from nav_building import DOOR_MIN, MANUAL, Graph
 from nav_osm import ramped
 
@@ -19,6 +22,8 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 OUT_SEG = 20.0  # m, longest outdoor edge (exits snap to walkway nodes)
 OUT_MIN = 30  # walkway pieces with fewer nodes are dropped: stubs that would strand an exit
 SNAP = 60.0  # m, farthest an exit may be from a walkway
+BESIDE = 15.0  # m, farthest other walkway a door is joined to besides the nearest
+AROUND = 1.3  # and only when going by the nearest one makes the walk there this many times as long
 JOINT = 2.5  # m, widest gap (walls, a vestibule) between two buildings' corridors on one storey that is a bridge/tunnel joint
 REACH = 15.0  # m, farthest a corridor node may be from the joint it links
 DEPTH = 4.0  # m, tunnel walk below the ground. shortcut: one storey, not measured per tunnel
@@ -98,6 +103,30 @@ def decks(g, deck, ground, fixed):
         n["y"] = round(max(y, ground(*n["point"])), 2)
 
 
+def door_links(p, nodes, pts, tree, solid, walk):
+    """Walkway nodes (indices) a door at p is joined to: the nearest one whose straight way there passes through no building or
+    fence (solid: STRtree of them), else the nearest, and up to two more beside it that are a long way round from there
+    (walk(i, j): metres between walkway nodes)."""
+    def clear(i):
+        line = LineString([p, pts[i]])
+        return all(line.intersection(solid.geometries[k]).length < 0.5 for k in solid.query(line, predicate="intersects"))
+
+    near = sorted(tree.query(p, predicate="dwithin", distance=SNAP), key=lambda i: p.distance(pts[i]))
+    if not near:
+        return []
+    first = next((i for i in near[:40] if clear(i)), near[0])
+    out, d = [first], p.distance(pts[first])
+    if d < 0.5:  # the walkway leads to the door itself
+        return out
+    for i in near:
+        m = p.distance(pts[i])
+        if m > BESIDE or len(out) == 3:
+            break
+        if i != first and all(p.distance(pts[j]) + walk(j, i) > AROUND * m + 3 for j in out) and clear(i):
+            out.append(i)
+    return out
+
+
 def joints(a, b, joint=JOINT):
     """Points where corridors a, b ((corridors, rooms, stairs) of two buildings' floors) meet: within `joint`, no room or
     stair between, DOOR_MIN wide. One (point, floor) per joint: the point in their overlap (or the gap between them), and
@@ -133,7 +162,7 @@ def reach(nodes, walk, c, joint):
     return None
 
 
-def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})):
+def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {}), plazas=None, solid=()):
     """Graph joining placed buildings ({id: NavGraph}): outdoor walkways (OSM ways in world metres, but not indoor ones:
     the floor plans route those), exit -> nearest walkway edges, building_link edges between corridors of two buildings
     on one storey (floor heights ys {floor id: m above its building's ground floor} within SAME_Y) where their corridors
@@ -142,7 +171,9 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})
     tunnel go below the ground (bury()). Exit and
     building_link edges get their climb(): world {floor id: world y} on the building side, the walkway node's y (else
     ground(x, z)) at the walkway. osm: nav_osm.facts(); each walkway edge names its `way`, whose tags are in the graph's `ways`,
-    and walkway nodes with tags keep them. Steps are not step-free unless OSM gives them a wheelchair ramp."""
+    and walkway nodes with tags keep them. Steps are not step-free unless OSM gives them a wheelchair ramp. plazas: nav_plazas.plazas(), crossed straight. solid: what no
+    way from a door goes through, polygons in world metres (buildings, fences). Guessed exits of buildings linked to another are
+    taken out of graphs."""
     g = Graph()
     partner = {(f, o.split("/")[0]) for p in UNEVEN for f, o in (tuple(p), tuple(p)[::-1])}
 
@@ -205,18 +236,6 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})
     decks(g, deck, ground, dsm)
     bury(g, under, ground)
 
-    out = [Point(n["point"]) for n in g.nodes]
-    tree = shapely.STRtree(out)
-    exits = [n for bg in graphs.values() for n in bg["nodes"] if n["kind"] == "exit"]
-    snapped = 0
-    for n in exits:
-        j = tree.query_nearest(Point(n["point"]), max_distance=SNAP) if out else []
-        if len(j):
-            w = g.nodes[j[0]]
-            g.edge(n["id"], w["id"], meters=out[j[0]].distance(Point(n["point"])),
-                   **climb(n["id"], w["id"], w.get("y", ground(*w["point"])) - world[n["floorId"]]))
-            snapped += 1
-
     by_floor = {}  # floor id -> its corridor nodes
     for bg in graphs.values():
         for n in bg["nodes"]:
@@ -238,4 +257,55 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})
                 linked.add(frozenset((na["id"], nb["id"])))
                 g.edge(na["id"], nb["id"], "building_link", c.distance(Point(na["point"])) + c.distance(Point(nb["point"])),
                        toBuildingId=fb.split("/")[0], **climb(na["id"], nb["id"], world[fb] - world[fa]))
+    # a door no source maps stands in only where a building could not be entered otherwise
+    for b in {v.split("/")[0] for pair in linked for v in pair}:
+        made = {n["id"] for n in graphs[b]["nodes"] if n["kind"] == "exit" and n.get("guess")}
+        graphs[b]["nodes"] = [n for n in graphs[b]["nodes"] if n["id"] not in made]
+        graphs[b]["edges"] = [e for e in graphs[b]["edges"] if e["from"] not in made and e["to"] not in made]
+    exits = [n for bg in graphs.values() for n in bg["nodes"] if n["kind"] == "exit"]
+    floor_of = {n["id"]: n["floorId"] for n in exits}
+    on_foot = [n for n in g.nodes]
+
+    def leave(a, b, meters=None, **more):
+        """Edge between an exit and a walkway node, or two walkway nodes."""
+        a, b = (b, a) if b in floor_of else (a, b)
+        if a in floor_of:
+            w = g.nodes[g.ids[b]]
+            more |= climb(a, b, w.get("y", ground(*w["point"])) - world[floor_of[a]])
+        g.edge(a, b, meters=meters, **more)
+
+    if plazas:
+        way_tags = way_tags | nav_plazas.tags(plazas[1])
+        doors = {n["id"]: tuple(n["point"]) for n in exits}
+        low = {n["id"] for n in g.nodes if abs(n.get("y", ground(*n["point"])) - ground(*n["point"])) > 1.5}  # bridges over it, tunnels under it
+
+        def over(a, b, **more):
+            at = [doors.get(v) or g.nodes[g.ids[v]]["point"] for v in (a, b)]
+            leave(a, b, math.dist(*at), **more)
+
+        nav_plazas.cross(g, *plazas, doors, low, over)
+        used |= {e["way"] for e in g.edges if "way" in e}
+    out = [Point(n["point"]) for n in on_foot]
+    tree, blocks = shapely.STRtree(out), shapely.STRtree(list(solid))
+    num = {n["id"]: i for i, n in enumerate(g.nodes)}
+    ways_on = [e for e in g.edges if e["from"] in num and e["to"] in num]
+    net = csr_matrix(([max(e["meters"], 1e-6) for e in ways_on], ([num[e["from"]] for e in ways_on], [num[e["to"]] for e in ways_on])), shape=(len(num), len(num)))
+    reached = {}
+
+    def walk(i, j):
+        if i not in reached:
+            reached[i] = dijkstra(net, directed=False, indices=i, limit=5 * BESIDE)
+        return reached[i][j]
+
+    snapped, joined = 0, set()
+    for n in exits:
+        p = Point(n["point"])
+        reached.clear()
+        links = door_links(p, on_foot, out, tree, blocks, walk) if out else []
+        for i in links:
+            leave(n["id"], on_foot[i]["id"], out[i].distance(p))
+            joined.add((n["id"], on_foot[i]["id"]))
+        snapped += bool(links)
+    g.edges = [e for e in g.edges if not (e.get("cut") and (e["from"], e["to"]) in joined)]  # the same walk over a plaza
+
     return {"nodes": g.nodes, "edges": g.edges, "ways": {i: t for i, t in way_tags.items() if i in used}}, snapped, len(exits)

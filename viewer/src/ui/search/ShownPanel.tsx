@@ -1,8 +1,8 @@
 import { List } from "@astryxdesign/core/List";
 import { VStack } from "@astryxdesign/core/VStack";
-import { SpotItem, spotKey } from "../../map/places/cards/SpotItem";
+import { SpotItem } from "../../map/places/cards/SpotItem";
 import { Header } from "../Header";
-import { actions, type UIState } from "../store";
+import { actions, spotKey, type UIState } from "../store";
 
 /** A search pinned all at once (Show all on map): its pins take clicks like tags; every spot listed too, nearest first. */
 export function ShownPanel({ shown: { q, spots } }: { shown: NonNullable<UIState["shown"]> }) {
