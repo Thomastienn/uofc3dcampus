@@ -57,7 +57,8 @@ each from z 0.3, top frame row ends at 60.5 [plan + lidar; row count seen ~14 in
   Theatres podium (ST OSM footprint shares the N wall; DSM 9.0-9.1 m over the strip 3-14 m N of it
   [lidar]): no outdoor canopy.
 - Podium: concrete base below the plaza level, glazing 2.2-6.4, deep concrete fascia to 9.1 [seen
-  ref1; heights from lidar, split inferred]. "SCIENCES" sign not modelled (no text).
+  ref1; heights from lidar, split inferred]. "SCIENCES" sign: dark bar
+  with white letters, about 2.3 x 0.6 m, on the W fascia beside its corner [seen Street View, Jul 2026; ref1].
 - Roof: light grey membrane [sat]; penthouse walls cream [seen ref3, sat].
 
 ## Known gaps
