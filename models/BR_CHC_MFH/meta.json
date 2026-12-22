@@ -6,12 +6,12 @@
   ],
   "height_m": 10.76,
   "triangles": 454,
-  "bytes": 16876,
-  "bytes_with_texture": 80036,
+  "bytes": 16864,
+  "bytes_with_texture": 80024,
   "draw_calls": 5,
   "materials": [
     "cf_brick_buff",
-    "cf_glass_clear",
+    "cf_glass_skylight",
     "cf_mullion_silver",
     "cf_precast_cream",
     "cf_roof_white"
@@ -20,12 +20,12 @@
     "md": {
       "file": "BR_CHC_MFH_md.glb",
       "triangles": 334,
-      "bytes": 13852,
-      "bytes_with_texture": 77012,
+      "bytes": 13788,
+      "bytes_with_texture": 76948,
       "draw_calls": 5,
       "materials": [
         "cf_brick_buff",
-        "cf_glass_clear",
+        "cf_glass_skylight",
         "cf_mullion_silver",
         "cf_precast_cream",
         "cf_roof_white"
@@ -34,8 +34,8 @@
     "lo": {
       "file": "BR_CHC_MFH_lo.glb",
       "triangles": 114,
-      "bytes": 7336,
-      "bytes_with_texture": 66048,
+      "bytes": 7356,
+      "bytes_with_texture": 66068,
       "draw_calls": 3,
       "materials": [
         "cf_brick_buff",

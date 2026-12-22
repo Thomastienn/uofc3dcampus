@@ -20,7 +20,8 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 F = bk.Frame(HERE, 35961865)
 MFH = runpy.run_path(os.path.join(HERE, "..", "MFH", "build.py"))
-LO_MERGE = {"cf_roof_white": "cf_precast_cream", "cf_mullion_silver": "cf_glass_clear"}
+LO_MERGE = {"cf_roof_white": "cf_precast_cream", "cf_mullion_silver": "cf_glass_clear",
+            "cf_glass_skylight": "cf_glass_clear"}
 
 # ------------------------------------------------------------- BUILD ----
 NAME = "Craigie Hall C - Murray Fraser Hall pedway"
@@ -37,7 +38,7 @@ NE_FACE = (F.nb("CHC", 5.41, 23.31), F.nb("CHC", 13.78, 9.36))
 BUMP = (F.nb("CHC", 17.31, 11.35), F.nb("CHC", 16.48, 12.8))
 SOFFIT, DECK, ROOF = (F.nbz("MFH", z) for z in MFH["PED_Z"])    # as MFH's half [roof: lidar 11.1]
 DZ = F.nbz("MFH", 0)                                # MFH height -> this frame
-BRICK, CREAM, GLASS, FRAME = (MFH[m] for m in ("BRICK", "CREAM", "GLASS", "FRAME"))
+BRICK, CREAM, GLASS = (MFH[m] for m in ("BRICK", "CREAM", "PED_GLASS"))
 PIER = (10.3, 1.3, 2.9)                             # pier under the beam: s from the MFH wall, length, width
 LINK = 0.8                                          # full-height glazed bay between the brick and the CHC wall (S face)
 
@@ -69,7 +70,8 @@ def build():
             u = LINK + 0.1                          # 0.1 m of the edge is inside the CHC wall
             MFH["ped_face"](K, w, w.L + ped["S"], -1, MFH["PED_WIN"]["S"], u, w.L, DZ, MFH["PED_WIN"]["S"][1:])
             w.quad(K, "lo", CREAM, 0, u, SOFFIT, 6.9 + DZ)
-            w.quad(K, "lo", GLASS, 0, u, 6.9 + DZ, ROOF, o=-0.1)
+            with K.tinted(MFH["PED_PANE"]):
+                w.quad(K, "lo", GLASS, 0, u, 6.9 + DZ, ROOF, o=-0.1)
             MFH["bars"](K, w, 0, u, 6.9 + DZ, ROOF, (), (8.1 + DZ, 9.65 + DZ), -0.1)
     c, n = ak.Wall(A, a2), PIER[0] - ped["N"]
     x, y = c.p(n, -math.dist(A, Bm) / 2, 0)[:2]

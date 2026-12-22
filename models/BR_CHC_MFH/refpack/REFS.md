@@ -41,7 +41,8 @@ Both halves use `ped_face()` and `PED_WIN` in models/MFH/build.py, so windows ru
 
 - **S face** [seen view_only/sv_SE_zoom.png, Sep 2026]: from MFH 2.6 m of brick, two ribbon windows 4.7 and 4.85 m wide with
   a 0.85 m brick pier between, 0.3 m of brick, then a 0.8 m full-height glazed bay at the CHC wall. Each window: 4 lights,
-  pale frames, a transom, a pale green panel in the lowest third, white steel diagonals behind the glass.
+  pale frames, a transom, a pale blue-green panel in the lowest third, white steel diagonals behind the glass. Glass:
+  cf_glass_skylight, lighter than MFH's, as sky shows through the bridge; the photo is sunlit, the render has this face in shade.
 - **N face** [seen models/MFH/refs/view_only/sv_NW.png, Sep 2026]: three such windows, about 4.5 m wide with 1 m piers.
 - **Below**: concrete beam 1.9 m deep (soffit 5.0 to 6.9 in MFH heights), 0.12 m proud of the brick, on one pier 1.3 m wide
   3 m from the CHC wall [seen sv_SE_zoom, models/CHC/refs/view_only/sv_wing_ramp_D200.png]; the pier's depth across the deck [inferred].
