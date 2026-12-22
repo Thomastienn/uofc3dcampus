@@ -2,6 +2,8 @@ import * as THREE from "three";
 import type { ModeHandler } from "./camera";
 import { chase, turnToward, type Track } from "../route/walkthrough/walk";
 
+/** Degrees up and down, as Explore indoors; more on an upright phone, which would show a strip of wall. */
+const fov = (aspect: number) => (aspect < 0.8 ? 85 : 70);
 export const EYE = 1.6; // m: eye height of an average adult (about 1.7 m tall)
 /** Follow camera at zoom 1, m: behind and above the point it looks at, which is ahead of the walker so the next turn shows. */
 const FOLLOW = { back: 30, up: 45, ahead: 8 };
@@ -18,8 +20,16 @@ export function routeViews(camera: THREE.PerspectiveCamera, walker: () => Walker
     w.pitch = THREE.MathUtils.clamp(w.pitch - dy, -1.4, 1.4);
     place();
   };
+  const lens = (degrees: number) => {
+    if (camera.fov === degrees) return;
+    camera.fov = degrees;
+    camera.updateProjectionMatrix();
+  };
+  const mapFov = camera.fov;
   const walk: ModeHandler = {
+    leave: () => lens(mapFov),
     frame() {
+      lens(fov(camera.aspect));
       const w = walker(), [x, , z] = w.track.at(w.s).p;
       camera.position.set(x, w.eye, z);
       camera.rotation.set(w.pitch, w.yaw + w.turn, 0, "YXZ");

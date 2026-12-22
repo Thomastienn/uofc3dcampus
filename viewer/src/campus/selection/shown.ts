@@ -39,7 +39,7 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
       const { layers } = ui.get();
       b.group.traverse((o) => (o.name === "wall" && (o.visible = layers.walls), o.name === "shell" && (o.visible = layers.shells)));
       walker().walls();
-      if (!ui.get().explore) campus.showFloor(ui.get().floor);
+      if (!ui.get().explore) campus.showFloor(cam.mode === "walk" ? null : ui.get().floor);
       showExteriors();
     }, (e) => console.error(b.id, e)) // its model stays; the next change of view tries again
       .finally(() => (filling.delete(b.id), ui.get().loading === OPENING && status("")));

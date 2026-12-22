@@ -76,7 +76,10 @@ export function walkInside(st: Stage, access: Access, changed: () => void) {
       const parts = floor || !id ? null : await load(id);
       if (mine !== token) return;
       const gaps = passed(nodes);
-      const open = (f: string, p: Parts) => rooms.open(campus.buildingOf(f)!, campus.floor(f)!, p, gaps.filter((g) => g.floor === f));
+      const open = (f: string, p: Parts) => {
+        access.clip.facade(undefined); // the plain facade of the wait: taken off later, it would put the shell back over the finished one
+        return rooms.open(campus.buildingOf(f)!, campus.floor(f)!, p, gaps.filter((g) => g.floor === f));
+      };
       if (parts) floor = open(id, parts), settle();
       if (!floor || beside || !soon || !doors!.some((d) => d.floor === id && d.to === next)) return;
       const far = await soon;
