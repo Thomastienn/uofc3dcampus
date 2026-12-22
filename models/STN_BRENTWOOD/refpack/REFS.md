@@ -20,10 +20,33 @@ Marks: [OSM] footprint or position from OpenStreetMap, [3D] City of Calgary 3D B
 - View-only photos (looked at and measured, never committed, trashed after the build):
   Wikimedia Commons "Brentwood (C-Train) 1.jpg" and "2.jpg" (2006, bridge entrance gable; hall and
   canopy from the SW bridge), "Brentwood Station Calgary.jpg" and "Brentwood Station Calgary Train.jpg"
-  (2026, hall from the SW with yellow gable panels; platform with a train), "Calgary, September 2015 (40)"
+  (2026, NE gable and SE end at sunset, which makes the glass look yellow; platform with a train), "Calgary, September 2015 (40)"
   (2015, platform and canopy from the NE bridge, looking NW); Esri World Imagery tiles (z19) for the roof
   plan, bridge, ramp and stair layout.
 - Siemens S200 data sheet (via `models/_transit/SOURCES.md`): floor 0.99 m over top of rail.
+
+- **Street View, Jul 2026** (view-only, `refs/view_only/SHOTS.md`, sv_*): both long faces, SE end, canopy, lift tower, NE
+  stair. The panos carry position, heading, pitch and fov, so points were measured by meeting the pixel ray with a wall
+  plane. Same points from two panos agree within 0.2 m, and the hall corners land on the OSM building within 0.3 m.
+- **City of Calgary aerial, 16-18 Sep 2026**, turned into the station frame (view-only): roofs, plaza, rooflights.
+- **LiDAR**, NRCan HRDEM 1 m, 2020: heights, z = elevation - 1107.63 (top of rail 1107.13 = -0.5).
+
+Which source wins: 2026 photos and aerial over 2006 / 2015 photos. From 2006 only: the bridge door leaves (commons_ctrain1.jpg;
+the same portal stands in 2026).
+
+## Changed 2026-12-21 (remodel)
+
+| Before | Now | Source |
+|---|---|---|
+| teal barrel-vault canopy | flat grey canopy, glass edge strips, 2 raised glass rooflights and 2 flat ones | aerial Sep 2026, sv_NE_canopy, sv_SW_canopy |
+| simple gable with yellow panels, apex 16.37 | stepped glass gable with a ring, louvred centre bay, apex 15.0 | sv_NE_gable, sv_SE_plaza, lidar |
+| glass down to the platform at the SE end | granite with pale bands and squares, sloping edge along the escalators, drain slots, window; SE bay with louvres, landing and stair | sv_NE_A, sv_NE_wall, sv_SW_wall, sv_SE_plaza |
+| bridge runs into the hall | white plaza deck with round SE end and corner slabs, corbel, twin-column piers | sv_SE_plaza, sv_NE_B, aerial |
+| grey box over T | removed; round concrete shaft at the SE end | aerial, sv_SE_plaza |
+| glass lift tower | granite and teal glass tower with a ledge | sv_NE_lift |
+| teal two-bar railings | grey railings with uprights, white kerbs, lamps | sv_NE_B, sv_NE_stair |
+| steel gable portico at the doors | removed, gone in 2026 | sv_NE_gable, sv_SE_plaza |
+| deck at z 6.7 | deck at z 5.9 | sv_NE_B, lidar |
 
 ## OSM ways used
 
@@ -41,7 +64,7 @@ Marks: [OSM] footprint or position from OpenStreetMap, [3D] City of Calgary 3D B
 | way/274197522 | footway, bridge | NE switchback ramp (two legs, turn at u ~9) |
 | way/23457818, way/1330535433 | steps, 36 steps each | bus-loop stair (two flights) |
 | way/1330535424, way/270483741, way/1330535425 | steps / landing | SW end switchback stair |
-| way/1459372749 | highway=elevator | elevator shaft in the hall |
+| way/1459372749 | highway=elevator | lift inside the hall, not modelled (nothing shows above the roof) |
 | node/2754981751 | highway=elevator | bus-loop elevator tower |
 | node/6720735370, node/6720735369 | railway=stop | (viewer puts the train there; nothing modelled) |
 
@@ -53,36 +76,40 @@ Platform
 - Top 0.99 m over the rail (z 0.49) [S200 data sheet]; 0.6 m yellow edge strips [photo, Esri].
 - Sides concrete down to z -1.0 [inferred].
 
-Canopy
-- Barrel vault, teal glass on teal posts, eave 3.2 m and crown 4.2 m over the platform [photo, heights
-  inferred]; extent [OSM]. Edges kept 1.8 m from the tracks (envelope 1.5 m).
-- NW glass shelter, 2.5 m [OSM footprint, height inferred].
+- Two blue lines on the paving, SE end at the hall corner [seen aerial 2026].
 
-Station hall (between the tracks)
-- Hall A, u 26.2..42: one glass storey (4.3 m), lean-to glass roof, glass clerestory, hip roof [photo 2006,
-  split point inferred from the Esri roof].
-- Block T, u 42..51.3, and wing C, u 58.7..62.4: full-height glass, eave 9.4 (2.7 m over the deck), hip
-  roofs [photo].
-- Block B, u 51.3..58.7: gable block with the bridge entrances on the NE and SW faces, eave 12.8, apex
-  16.37 [3D]; yellow panels on the gable faces [photo 2026, SW face; NE face inferred]; granite portal and
-  doors [photo 2006].
-- Elevator shaft with louvred top above the roof [OSM position, photo].
-- Red granite base [photo].
+Canopy
+- Flat roof v +-3.8, z 3.94-4.19, glass strips on brackets to v +-4.95 [seen sv_NE_canopy, sv_SW_canopy]; extent [OSM].
+  Glass edges are above 4.5 m over the rail or outside the train envelope (1.5 m).
+- Rooflights at u -25.6..-13.6 and -8.3..10.4, low on the NE side, 1.4 m high on the SW side; flat ones at u -13..-8.9 and
+  11..21.8 [seen aerial 2026, sv_*]. White round columns in pairs every 6 m [seen, spacing measured +-0.5 m].
+- NW canopy u -65.8..-56.8: sloping glass with white bars [seen aerial 2026], height [lidar], posts [inferred].
+
+Station hall (between the tracks); all [seen sv_NE_A, sv_NE_B, sv_NE_gable, sv_SE_plaza, sv_SW_hall]
+- Hall A, u 26.2..35.2: aisle eave 4.9, clerestory 6.0-7.85, ridge 9.4, flush glass NW gable.
+- Block T, u 35.2..50.8: eave 8.3, ridge 10.9; louvred monitor u 38..47.9, eave 10.65, ridge 12.0. Granite edge from
+  (35.6, 1.36) to (44.6, 6.1).
+- Block B, u 50.8..59.2: outer eave 11.25, step 12.3, centre bay (3.8 m wide) eave 13.75, apex 15.0. The City 3D record gives
+  about 0.8 m more; LiDAR (14.9) and two photos (14.9) agree on the lower value.
+- Wing C, u 59.2..62.4: eave 8.25, ridge 10.3, open porch each side; shaft 1.6 m across, top 11.1 (vent 11.9).
+- Granite z 0.55 to 6.1 (T) and to the plaza deck; the SW face mirrors the NE one [seen sv_SW_wall].
+- Which roof panes are glass and which are metal: aerial 2026, to about 0.5 m.
 
 Footbridges
-- Deck 3.6 m wide [Esri, inferred], walking level z 6.7 (7.2 m over the rail) from the 42-step stair at
-  ~0.172 m risers [OSM + inferred]; 0.9 m deck; clearance over rail 6.3 m.
-- Open teal railings 1.2 m [photo].
-- Piers at v 10.5, 38, 59.5 (NE) and -9.2, -30, -49, -71, -91.3 (SW), placed off the OSM road centre
-  lines (Crowchild NB v 20, link 29, Brentwood Rd 47; SB v -17; bus loop -41, -64, -78) [inferred].
+- Deck 4.4 m wide with kerbs [aerial 2026], walking level z 5.9, girder soffit 4.95 [sv_NE_B; lidar 6.0-6.3]. Level in the model;
+  LiDAR has the SW end about 0.5 m lower.
+- Plaza u 49.7..65.1, v +-7.9 [aerial 2026, sv_SE_plaza].
+- Piers at v +-8.75 [seen sv_NE_gable, sv_SW_wall]; 38, 59 (NE) and -30, -49, -71, -91.3 (SW) off the OSM road centre
+  lines [inferred]. Lamp positions [inferred, look seen].
+- Railing uprights stand every 0.42 m, really about 0.15 m (triangle budget).
 - Stairs, ramp, landings: plan [OSM], landing at half height and flight widths [inferred].
-- Bus-loop elevator tower 5 x 4.4 m, glass, hip roof to 11.9 [OSM node, 3D height, size inferred].
+- Bus-loop lift tower 5 x 4.4 m: NE face [seen sv_NE_lift], SW face mirrored, NW face glass with the door [inferred].
 
 ## Not verified
 
-- The deck level (7.2 m) rests on step counts; no photo gives a scale.
-- The NE face of block B (yellow vs glass), the SW end stair layout and all pier positions.
-- Ground is flat at z = -0.5 in the model; the City data shows the ground rising ~1.8 m to the NW end.
+- SW end stair layout; the pier positions marked above; NW canopy posts; SW and NW faces of the lift tower.
+- The transit logo on the SE bay and the station name over the doors are left out (no signs in the model).
+- Ground is flat at z = -0.5 in the model; walls continue down to the drawn terrain.
 
 ## Entrances (ak.entrance)
 
@@ -90,12 +117,12 @@ OSM entrance nodes (data/osm_paths.json) within ~80 m, projected to the station 
 
 | Where | OSM node(s) | Position | Look |
 |---|---|---|---|
-| Block B SW face, at the bridge deck (u 53.8-56, z 6.7) | entrance=yes, layer 1, u 55.0 v -3.8 | [seen] node on the face | [seen commons commons_ctrain1.jpg] granite portal 4.1 m wide x 3.0 m with cornice, triple silver flush doors (glass upper 2/3), no transom, no steps, teal steel gable portico (2 posts, 2 rafters, apex node), teal-framed glass gable each side (no yellow panels on this face); portico/portal sizes measured from the photo [inferred scale] |
-| Block B NE face, same | entrance=yes, layer 1, u 55.0 v 4.8 | [seen] node on the face | as the SW face [inferred: only one face is in a photo] |
+| Block B SW face, at the bridge deck (u 53.4-56.6, z 5.9) | entrance=yes, layer 1, u 55.0 v -3.8 | [seen] node on the face | [seen commons commons_ctrain1.jpg] granite portal 4.4 m wide x 3.2 m [measured sv_NE_gable], triple silver flush doors (glass upper 2/3), no transom, no steps, teal-framed glass gable each side  |
+| Block B NE face, same | entrance=yes, layer 1, u 55.0 v 4.8 | [seen] node on the face | as the SW face [seen sv_NE_gable, Jul 2026: same portal and gable] |
 | Hall A NW end (platform end), floor = platform | six nodes u 26.0-26.4, v -3.4 to 3.8 (one hinged, level 0) | [seen] nodes | pair in the middle + a single each side [inferred], glass in teal frames |
 | Bus-loop lift tower NW face, street level | entrance=yes, u 58.4 v -51.5 (1.2 m off the face) | [inferred] | one glazed door, teal frame [inferred] |
 
 Skipped: nodes in the hall elevator shaft (u 44-48, v 0; levels 0 and 1; interior lift doors).
 Cameras: renders/ent_bridge_SW, ent_bridge_NE (eye height on the bridge), ent_hall (platform), ent_lift (street).
-Before/after: renders/cmp_entrance_before_after.jpg; render vs photo: renders/cmp_ent_bridge_SW.jpg. Street View gave no imagery (see refs/view_only/SHOTS.md), so no sv_cam view was set.
-Still [inferred]: hall A NW end doors, lift tower door, door-leaf pull/push hardware, roundel in the gable glass (not modelled), bridge rail splay, yellow panels on the NW/SE gable ends.
+Render vs photo: renders/cmp_ent_bridge_SW.jpg (photo 2006). Street View cameras: `SV` in build.py.
+Still [inferred]: hall A NW end doors, lift tower door, door-leaf pull/push hardware.
