@@ -26,6 +26,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 import modelkit as mk  # noqa: E402
 import numpy as np  # noqa: E402
 
@@ -515,6 +516,7 @@ def masonry(K):
     with K.tinted((0.80, 0.77, 0.70)):
         w = ak.walls(r0)[2]
         w.quad(K, "md", LOUVRE, 0.05, w.L - 0.05, 3.2, 4.3, 0.03)
+    transit_logo(K, w)
     # landing and stair to the track side [sv_SE_plaza]
     with K.tinted(WHITE):
         box(K, "md", STUC, U_SE + 0.09, 65.0, -4.6, 3.0, 0.35, 1.1, None, STUC, skip=(3,))
@@ -524,6 +526,18 @@ def masonry(K):
     flight(K, (65.0, 1.0), (68.0, 1.0), 1.8, 1.1, tint=NAVY)
     for a, b in (((62.6, -4.55), (64.95, -4.55)), ((64.95, -4.55), (64.95, 0.1)), ((64.95, 1.9), (64.95, 2.95)), ((64.95, 2.95), (62.6, 2.95))):
         rail(K, a, b, 1.1, 1.1, tint=NAVY)
+
+
+def transit_logo(K, w):
+    """Calgary Transit roundel, 1.4 m, under the SE bay louvres: white CT on blue [seen sv_SE_plaza, Jul 2026]."""
+    cu, cz = w.L / 2 + 0.2, 2.45
+    disc = lambda r, o: [w.p(cu + r * math.cos(a), o, cz + r * math.sin(a)) for a in (i * math.pi / 10 for i in range(20))]
+    for r, o, tint in ((0.7, 0.04, (0.95, 0.95, 0.95)), (0.65, 0.05, (0.12, 0.22, 0.58))):
+        with K.tinted(tint):
+            K.face("md", METAL, disc(r, o), (*w.n, 0))
+    for x0, x1, y0, y1 in ((-0.42, 0.50, 0.0, 0.16), (-0.42, -0.22, -0.16, 0.0), (-0.22, -0.11, -0.16, -0.06),
+                           (-0.07, 0.17, -0.36, 0.0)):        # the C's hook, then the T's bar and stem
+        w.quad(K, "md", METAL, cu + 1.16 * x0, cu + 1.16 * x1, cz + 1.16 * y0, cz + 1.16 * y1, 0.06)
 
 
 def tee_roof(K):
@@ -626,6 +640,9 @@ def gable_b(K):
                 w.box(K, "md", STUC, a, b, z0, z1, -0.05, 0.2)
             for a, b, z0, z1 in ((pa, ha, zd, ph), (hb, pb, zd, ph), (ha, hb, zt, ph)):
                 w.quad(K, "lo_only", STUC, a, b, z0, z1, 0.02)
+        # station name on the lintel, widely spaced [seen commons_ctrain1 2006 and sv_NE_gable Jul 2026]
+        for i, ch in enumerate("BRENTWOOD"):
+            letters(Pen(K, METAL), ch, w.p((pa + pb) / 2 + (i - 4) * 0.36, 0.24, zt + 0.35), 0.3, right=w.t, tint=(0.80, 0.76, 0.70))
     # long sides: glass up to the outer eave, metal side roofs, louvred clerestory, glass centre roof
     ws = ak.walls(rect(U_B0, U_B1, V_S, V_N))
     glazed(K, ws[3], T_EAVE, B_EAVE, [10.2], mid=False)

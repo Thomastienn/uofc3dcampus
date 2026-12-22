@@ -29,6 +29,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -351,6 +352,11 @@ def wing(K):
         w.quad(K, "lo", WALL, 0, w.L, 0, TOP_L)
         joints(K, w, JOINTS, [w.L * i / 5 for i in range(1, 5)], 1.8, TOP_L - 0.12)
     ak.parapet(K, ring, TOP_L - 0.2, 0.2, WALL, WHITE, ROOF, t=0.35)
+    # name board on the wing's end face, white on black [seen sv_dock, May 2014: "...CENTRE" legible, the rest behind a tree]
+    w = ak.walls(ring)[1]
+    with K.tinted((0.06, 0.06, 0.06)):
+        w.box(K, "md", WHITE, w.L - 5.2, w.L - 1.0, 6.25, 6.95, 0.0, 0.05)
+    letters(Pen(K, WHITE), "DINING CENTRE", w.p(w.L - 3.1, 0.06, 6.42), 0.36, right=w.t, tint=(0.9, 0.9, 0.9), max_w=3.8)
     door = lambda a, b: (a, b, 2.95, 5.35, DARK)
     ak.punched(K, DOCKW, 0, TOP_L, WALL, [door(5.4, 7.2), door(8.2, 10.4)], DARK, depth=0.15)
     DOCKW.quad(K, "lo", WALL, DOCKW.L, DOCKW.L + 1.7, 6.4, TOP_L)       # above the strip roof

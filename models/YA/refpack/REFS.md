@@ -63,3 +63,5 @@ roof grey, ducts added; walls start at the drawn ground (check:ground passes).
 Second pass, same day: the soffit, setback wall and S shopfront stop inside the end walls (they were flush with the outer face and drew
 dark lines on the blank ends, which sv_E_end, sv_E_end_zoom and sv_W_end of Aug 2026 show plain); W end door raised on its side stair and
 moved 0.75 m S to match sv_W_end; porch steps and seats have pale treads over grey risers [seen sv_wingN_zoom 2026-08].
+
+Shop names on the S shopfront, "STARBUCKS COFFEE" and "Domino's" with its tile, are modelled [seen sv_S_main_zoom, Jul 2026].
