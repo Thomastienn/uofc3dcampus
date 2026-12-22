@@ -85,11 +85,11 @@ export function App() {
   /** The university's dates, opened the same way, and the kind shown. */
   const [dates, setDates] = useState<{ kind: Kind | null } | null>(null);
   useEffect(() => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDates(null)), [s.place, s.building?.id, !s.route, s.shown]);
-  /** Campus in numbers, opened from Settings, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
+  /** Campus in numbers, opened from its chip under the search field, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
   const [numbers, setNumbers] = useState(false);
   useEffect(() => setNumbers(false), [s.place, s.building?.id, !s.route, s.shown]);
   useEffect(() => { if (new URLSearchParams(location.search).has(NUMBERS)) setNumbers(true); }, []);
-  const onNumbers = () => (setSettings(false), setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNumbers(true));
+  const onNumbers = () => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNumbers(true));
   /** A spot tapped with the OpenStreetMap layer on (osm/layer.ts): what OSM has there shows over whatever is open, until that changes. */
   const mapped = useSyncExternalStore(osm.subscribe, osm.get), spot = mapped.data && mapped.pick;
   useEffect(osm.close, [course, picked, person, pulse, dates, numbers, near, dirTo, parkTo, adding, s.place, s.building?.id, !s.route, s.shown]);
@@ -219,7 +219,7 @@ export function App() {
           <VStack ref={panelRef}>{guarded ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
       )}
-      <SettingsScreen s={s} isOpen={settings} onClose={() => setSettings(false)} onNumbers={onNumbers} narrow={narrow} />
+      <SettingsScreen s={s} isOpen={settings} onClose={() => setSettings(false)} narrow={narrow} />
     </>
   );
 }

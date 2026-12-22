@@ -8,7 +8,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Building2, Bus, CalendarCheck, CalendarClock, CalendarDays, Footprints, Gauge, GraduationCap, MapPinned, Settings, SquareParking, Toilet, Utensils } from "lucide-react";
+import { Building2, Bus, CalendarCheck, CalendarClock, CalendarDays, ChartNoAxesColumn, Footprints, Gauge, GraduationCap, MapPinned, Settings, SquareParking, Toilet, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { BookHits, useBookHits } from "../../booking/BookHits";
 import { CourseHits, useCourses } from "../../courses/CourseHits";
@@ -115,6 +115,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
           {CHIPS.map(([label, to, Icon]) => <Button key={label} size={size} label={label} icon={<Icon size={16} />} onClick={() => setQ(to)} />)}
           {!s.route && <Button size={size} label="Dates" icon={<CalendarClock size={16} />} onClick={() => (done(), onDates(null))} />}
           {!s.route && <Button size={size} label="How busy?" icon={<Gauge size={16} />} onClick={() => (done(), onPulse())} />}
+          {!s.route && <Button size={size} label="Campus in numbers" icon={<ChartNoAxesColumn size={16} />} onClick={() => (done(), onNumbers())} />}
         </HStack>
       )}
       {n && (

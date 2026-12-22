@@ -1,4 +1,4 @@
-// The time machine in the overlay: the year slider of Settings, and the card that says which year the map shows while it is a past one.
+// The time machine in the overlay: the card that says which past year the map shows, with the slider that changes it. Opened by a tile under the map modes (../modes/MapModePicker.tsx).
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -13,21 +13,10 @@ import type { UIState } from "../../ui/store";
 import { setYear, THIS_YEAR } from "./past";
 import { carCount, FIRST_YEAR, photoOf, undatedCount, yearLine } from "./years";
 
-const today = () => void setYear(null);
-
-export function YearSlider({ s }: { s: UIState }) {
-  const why = s.route ? "Close the route to look at past years." : !s.canExplore ? "Loading 3D buildings…" : undefined;
-  return (
-    <VStack gap={6} hAlign="stretch">
-      <StackItem className="ui-tap">
-        <Slider label="Year" description="Shows the buildings completed by then and the cars counted on that year’s aerial photo."
-          min={FIRST_YEAR} max={THIS_YEAR} value={s.year ?? THIS_YEAR} onChange={(y: number) => void setYear(y < THIS_YEAR ? y : null)}
-          formatValue={(y) => (y < THIS_YEAR ? String(y) : "Today")} valueDisplay="text" isDisabled={!!why} disabledMessage={why} width="100%" />
-      </StackItem>
-      {s.year !== null && <StackItem className="ui-tap"><Button size={size} label="Back to today" onClick={today} width="100%" /></StackItem>}
-    </VStack>
-  );
-}
+/** Past years on, from the first one, or off. */
+export const pastYears = (on: boolean) => void setYear(on ? FIRST_YEAR : null);
+/** Why past years cannot be shown now, if so. */
+export const noPastYears = (s: UIState) => (s.route ? "Close the route to look at past years." : !s.canExplore ? "Loading 3D buildings…" : undefined);
 
 function Cars({ s, year }: { s: UIState; year: number }) {
   const photo = photoOf(s.parking, year), seen = useYearSeen(photo ? year : null);
@@ -48,8 +37,12 @@ export function YearNote({ s, year }: { s: UIState; year: number }) {
       <VStack gap={2}>
         <HStack gap={2} vAlign="center">
           <StackItem size="fill"><Text weight="semibold" hasTabularNumbers>{`Campus in ${year}`}</Text></StackItem>
-          <StackItem className="ui-tap"><Button size={size} label="Back to today" onClick={today} /></StackItem>
+          <StackItem className="ui-tap"><Button size={size} label="Back to today" onClick={() => pastYears(false)} /></StackItem>
         </HStack>
+        {/* ends last year: today would take this card away under the finger */}
+        <StackItem className="ui-tap">
+          <Slider label="Year" isLabelHidden min={FIRST_YEAR} max={THIS_YEAR - 1} value={year} onChange={(y: number) => void setYear(y)} valueDisplay="none" width="100%" />
+        </StackItem>
         <Text>{s.facts ? yearLine(year, s.facts, s.buildings) : "The completion dates did not load, so every building is shown."}</Text>
         <Cars s={s} year={year} />
         <YearFigures year={year} />

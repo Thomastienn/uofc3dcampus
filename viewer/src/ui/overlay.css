@@ -119,6 +119,11 @@
   max-height: 50dvh;
   display: flex;
 }
+/* map modes: scroll where a short phone has no room for all above the button */
+.ui-modes {
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
+}
 /* map mode tiles: icons line up down each column */
 .ui-modes button {
   justify-content: flex-start;
