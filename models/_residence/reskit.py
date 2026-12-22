@@ -1,4 +1,4 @@
-"""Shared pipeline for small structures that have no floor plans (STR_DOCK_ENC, STR_HUT_OVAL_W, STR_LINK_KNB; first
+"""Shared pipeline for small structures that have no floor plans (STR_HUT_OVAL_W, STR_LINK_KNB; first
 written for the residence halls): terrain grading, export and the kept <CODE>.blend (hi/md/lo: models/_tools/mktiers.py).
 
 Frame: +X east, +Y north, metres; origin = the OSM ring's vertex-mean centroid. The viewer stands the
