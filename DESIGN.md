@@ -234,7 +234,7 @@ Use a 30rem dialog on desktop and a tall bottom sheet on phones. Map, Models, Gr
 A vertical ToggleButtonGroup in a white elevated card at the right edge, top floor first, labels are the floor levels. The selected floor is a neutral gray fill and scrolls into view. It drives the cutaway floor plans.
 
 ### Route Panel
-Start Directions with a pinned destination, then a Starting point field and “Use my location”. With a fix, offer nearby rooms as more precise starts. Add stop uses the same search and excludes existing stops.
+Start Directions with a pinned destination, then a Starting point field and “Use my location”. Without a fix, list four or five starts under it, with no heading: places used lately, then the nearest train station, bus stop and buildings. With a fix, offer nearby rooms as more precise starts. Add stop uses the same search and excludes existing stops.
 
 - **Summary** pairs walking time and distance with departure time. Warnings (card access, emergency exits, barriers, closed hours) sit with it, above Preview route. Quiet notes (outdoor distance, stairs, buildings) sit below the button. A chevron folds desktop details. On phones, a swipe down keeps the summary visible and only Close ends the route.
 - **Preview route** opens playback with Play / Pause / Replay, distance slider, speed and Map / Follow / Walk views. Walk shows the rooms as Explore draws them. Keep “Avoid the way ahead” with progress, including in the folded summary while tracking a live walk.

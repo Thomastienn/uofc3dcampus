@@ -9,7 +9,7 @@ import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { backCloses } from "./back";
-import { DirectionsPanel } from "../route/DirectionsPanel";
+import { DirectionsPanel } from "../route/start/DirectionsPanel";
 import { size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { PanelGuard } from "./PanelGuard";
@@ -17,7 +17,7 @@ import { RoutePanel } from "../route/RoutePanel";
 import { SearchBar } from "./search/SearchBar";
 import { ShownPanel } from "./search/ShownPanel";
 import { SettingsScreen } from "./settings/Settings";
-import { actions, leavePreview, previewing, ui, type Building, type Spot, type UIState } from "./store";
+import { actions, hitKey, leavePreview, previewing, spotKey, ui, type Building, type BuildingRef, type Spot, type UIState } from "./store";
 import { MAX_STOPS } from "../route/tour";
 import { reach } from "../route/reach/live";
 import { ReachPanel } from "../route/reach/ReachPanel";
@@ -27,7 +27,6 @@ import { BuildingPanel } from "../campus/facts/BuildingPanel";
 import { WhereToPark } from "../map/places/parking/ParkingPanel";
 import { NearestPanel } from "../map/places/cards/NearestPanel";
 import { PlacePanel } from "../map/places/cards/PlacePanel";
-import { spotKey } from "../map/places/cards/SpotItem";
 import { CoursePanel } from "../courses/CoursePanel";
 import type { CourseRef } from "../courses/courses";
 import { PulsePanel } from "../courses/pulse/PulsePanel";
@@ -107,15 +106,25 @@ export function App() {
   /** The place as one more stop of the route, where it takes one. */
   const addStop = over && over.stops.length < MAX_STOPS && !over.stops.some((x) => spotKey(x) === spotKey(s.place!))
     ? () => (actions.tour(start(over), [...over.stops, s.place!], over.listed, over.loop), actions.clearPlace()) : undefined;
-  /** To a building: the walk to its way in nearest the start; with no way there, its card. */
-  const setOff = async (from: Spot, to: Spot | Building) => {
-    if (!("floors" in to)) actions.route(from, to);
-    else {
-      const [w] = await actions.walksTo([from], to).catch(() => []);
-      if (w) actions.route(from, w.walk.end);
-      else actions.selectBuilding(to.id);
-    }
+  /** Route between two places, a building by its best way in; false when there is no way. Nothing starts if Directions closed meanwhile. */
+  const dirNow = useRef(dirTo);
+  dirNow.current = dirTo;
+  const setOff = async (from: Spot | BuildingRef, to: Spot | Building) => {
+    const at = await actions.ends(from, [to]);
+    if ("miss" in at) return false;
+    if (dirNow.current !== to) return true;
+    void actions.route(at.from, at.stops[0]);
     setDirTo(null);
+    return true;
+  };
+  /** One more stop, last on the route on screen; false when there is no way there. */
+  const addLast = async (x: Spot | BuildingRef) => {
+    const r = s.route!, at = await actions.ends(r.to, [x]);
+    if ("miss" in at) return false;
+    const now = ui.get().route;
+    if (now && now.stops === r.stops && !r.stops.some((y) => hitKey(y) === hitKey(x))) void actions.tour(start(now), [...r.stops, at.stops[0]], r.listed, r.loop);
+    setAdding(false);
+    return true;
   };
   const panel = spot ? <OsmPanel pick={spot} data={mapped.data!} />
     : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} onRoom={s.route ? actions.pickRoom : setDirTo} />
@@ -125,13 +134,9 @@ export function App() {
     : numbers ? <NumbersPanel onClose={() => setNumbers(false)} />
     : event ? <EventPanel event={event} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
-    : s.route && adding ? <DirectionsPanel stop to={s.route.to} onBack={() => setAdding(false)} onStart={(x) => {
-        const r = s.route!;
-        if (!r.stops.some((y) => spotKey(y) === spotKey(x))) actions.tour(start(r), [...r.stops, x], r.listed, r.loop);
-        setAdding(false);
-      }} />
+    : s.route && adding ? <DirectionsPanel stop to={s.route.to} onBack={() => setAdding(false)} onStart={addLast} />
     : s.route ? <RoutePanel s={s} narrow={narrow} player={preview} onPreview={() => setPreviewed(true)} onAddStop={() => setAdding(true)} />
-    : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => void setOff(from, dirTo)} />
+    : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => setOff(from, dirTo)} />
     : near ? <NearestPanel s={s} onClose={() => setNear(false)} onPick={(from, to) => (actions.route(from, to), setNear(false))} />
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />
     : walks.from ? <ReachPanel s={s} r={walks} from={walks.from} />

@@ -2,7 +2,7 @@
 // and test runs switch things off and hide the overlay.
 //   ?b=MS&floor=2        select a building, then a floor by level or id
 //   ?place=MS 211        search and pick the first hit, as a user would
-//   ?from=MS 211&to=ST 140   a route, each end as search text (the first hit; from: rooms and places only); to repeated
+//   ?from=MS 211&to=ST 140   a route, each end as search text (the first hit); to repeated
 //                        for more stops, in visiting order; &loop for a round trip. Places only, never route preferences.
 //                        A place found by nothing fills the search box with its text (ui.linkMiss).
 //   #cam=x,z,dist,pitch,bearing   the view: ground target (world metres), its distance, the camera's height angle above it
@@ -94,9 +94,9 @@ export function routeQuery(r: { from: Spot; stops: Spot[]; to: Spot; loop: boole
 /** A route link's places as search finds them, the first hit as ?place does; miss: the first text found by nothing.
  *  shortcut: equal names (every Tim Hortons) find the one nearest the view, not the one shared; add the place's context
  *  to the text if that misleads. */
-export function findRoute(l: RouteLink, search: Actions["search"]): { from: Spot; to: Hit[] } | { miss: string } {
-  const from = search(l.from, true)[0];
-  if (!from || !isSpot(from)) return { miss: l.from };
+export function findRoute(l: RouteLink, search: Actions["search"]): { from: Hit; to: Hit[] } | { miss: string } {
+  const from = search(l.from)[0];
+  if (!from) return { miss: l.from };
   const to: Hit[] = [];
   for (const t of l.to) {
     const h = search(t)[0];
@@ -173,19 +173,15 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     return isSpot(hit) ? actions.pickRoom(hit) : actions.selectBuilding(hit.id);
   }
 
-  /** ?from&to: the route, on the user's own preferences. A building found for a stop (the end of a walk to a building) is
-   *  walked to by its way in nearest the stop before. */
+  /** ?from&to: the route, on the user's own preferences. A building found for an end is left and walked
+   *  to by its best way in (ui/actions.ts ends). */
   async function route(l: RouteLink) {
     const found = findRoute(l, actions.search);
     if ("miss" in found) return missed(found.miss);
-    const stops: Spot[] = [];
-    for (const [i, h] of found.to.entries()) {
-      if (isSpot(h)) { stops.push(h); continue; }
-      const [w] = await actions.walksTo([stops.at(-1) ?? found.from], { id: h.id, name: h.name, floors: [] });
-      if (!w) return missed(l.to[i]);
-      stops.push(w.walk.end);
-    }
-    void (stops.length === 1 && !l.loop ? actions.route(found.from, stops[0]) : actions.tour(found.from, stops, true, l.loop)).then(routed, routed);
+    const at = await actions.ends(found.from, found.to);
+    if ("miss" in at) return missed([l.from, ...l.to][at.miss]);
+    const { from, stops } = at;
+    void (stops.length === 1 && !l.loop ? actions.route(from, stops[0]) : actions.tour(from, stops, true, l.loop)).then(routed, routed);
   }
 
   /** ?b and ?floor: the buildings are all they need. */

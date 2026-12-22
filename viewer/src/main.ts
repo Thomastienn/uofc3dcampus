@@ -41,6 +41,8 @@ import { stage } from "./stage";
 import { life } from "./life/life";
 import { navGraph } from "./route/graphs";
 import { router } from "./route/route";
+import { noteTrip } from "./route/start/recent";
+import { startRows } from "./route/start/suggest";
 import { campusSearch } from "./search";
 import { loopLine } from "./map/places/loops";
 import { minimap } from "./route/walkthrough/minimap";
@@ -236,16 +238,20 @@ function pick(e: MouseEvent) {
   if (id || campus.current || ui.get().place) select(id); // select(null) also drops a picked place and its pin
 }
 
+/** A route was found: its ends are offered as starts next time. */
+const noteFound = () => { const r = ui.get().route; if (r?.meters !== undefined) noteTrip(r); };
 bind({
   search: search.search,
   pickRoom: pickSpot,
   showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.search(q, true, true) as Spot[]) } }),
   clearShown,
-  route: (from, to) => (clearShown(), route.to(from, to)),
+  route: (from, to) => (clearShown(), route.to(from, to).then(noteFound)),
+  starts: startRows(campus, search),
+  ends: route.ends,
   walksTo: route.walksTo,
   ofKind: search.ofKind,
   walksFrom: route.walksFrom,
-  tour: (from, stops, listed, loop) => (clearShown(), route.tour(from, stops, listed, loop)),
+  tour: (from, stops, listed, loop) => (clearShown(), route.tour(from, stops, listed, loop).then(noteFound)),
   here: () => {
     const p = located(), { gps } = ui.get();
     return p && gps.fixed && !gps.msg ? { kind: "here", name: "Your location", sub: "GPS", x: p.x, z: p.z, floorId: trackedFloor() ?? undefined } : null;
