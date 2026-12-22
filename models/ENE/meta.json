@@ -5,13 +5,12 @@
     -114.1325642
   ],
   "height_m": 21.9,
-  "triangles": 3827,
-  "bytes": 72328,
-  "bytes_with_texture": 90614,
-  "draw_calls": 7,
+  "triangles": 4181,
+  "bytes": 75708,
+  "bytes_with_texture": 90764,
+  "draw_calls": 6,
   "materials": [
     "cf_glass_clear",
-    "cf_metal_white",
     "cf_mullion_silver",
     "cf_precast_cream",
     "cf_roof_white",
@@ -21,13 +20,12 @@
   "lods": {
     "md": {
       "file": "ENE_md.glb",
-      "triangles": 2647,
-      "bytes": 53792,
-      "bytes_with_texture": 72078,
-      "draw_calls": 7,
+      "triangles": 2707,
+      "bytes": 53416,
+      "bytes_with_texture": 68472,
+      "draw_calls": 6,
       "materials": [
         "cf_glass_clear",
-        "cf_metal_white",
         "cf_mullion_silver",
         "cf_precast_cream",
         "cf_roof_white",
@@ -37,9 +35,9 @@
     },
     "lo": {
       "file": "ENE_lo.glb",
-      "triangles": 1691,
-      "bytes": 33432,
-      "bytes_with_texture": 44040,
+      "triangles": 1791,
+      "bytes": 35096,
+      "bytes_with_texture": 45704,
       "draw_calls": 3,
       "materials": [
         "cf_glass_clear",

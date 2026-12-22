@@ -10,8 +10,9 @@ OSM way/270493221 only: data/ENE.json has no plan geometry and no layout placeme
               a dark fin at each window, S end blank [seen sv Jul 2026 (E), sat (W)]; roof 13.3 [lidar].
               Below z 0 the W face keeps the beige base with small windows [seen ref1 2017]
   corner block  cream panels on the NE corner of the south part, 1.3 m proud, top 15.0 [seen sv; lidar]
-  upper box   white panels, x -3.6..17.4, y -39.2..S wall: roof 19.1, rim 20.1 [lidar]. It runs down to the
-              ground S of y -55.2, where the south part stops: OSM's two S corners are open ground [sat; lidar]
+  upper box   plain white, faint staggered joints [seen sv Jul 2026], x -3.6..17.4, y -39.2..S wall: roof 19.1,
+              rim 20.1 [lidar]. It runs down to the ground S of y -55.2, where the south part stops: OSM's two
+              S corners are open ground [sat; lidar]
 The cream "SCHULICH" end wall with the loading door seen from the W parking lot is ENF's W end,
 not ENE (KartaView 105702079/81, renders/view_only/ctx_*).
 NRCan HRDEM 2020 DSM: flat 1125.24 m asl over 797 m2 = 9.7 above z 0 (viewer base 1115.5) [lidar]
@@ -37,9 +38,9 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 1                         # committable reference photos in refs/
-PRE, WHT, PAN, GLS, ROOF, COP, MUL = ("cf_precast_cream", "cf_trim_white", "cf_metal_white", "cf_glass_clear",
-                                       "cf_roof_white", "cf_trim_dark", "cf_mullion_silver")
-LO_MERGE = {PAN: WHT, ROOF: WHT, COP: GLS, MUL: WHT}   # lo tier: at most 3 materials
+PRE, WHT, GLS, ROOF, COP, MUL = ("cf_precast_cream", "cf_trim_white", "cf_glass_clear", "cf_roof_white",
+                                 "cf_trim_dark", "cf_mullion_silver")
+LO_MERGE = {ROOF: WHT, COP: GLS, MUL: WHT}   # lo tier: at most 3 materials
 
 # Heights: NRCan HRDEM 2020 DSM [lidar], above z 0 (= 1115.5 m asl, viewer base).
 N_ROOF = 9.7                     # DSM flat 1125.24 m asl over 797 m2
@@ -122,7 +123,7 @@ def door(K, w):
     """The entrance in HOLES[w] -> (u0, u1, z, top)."""
     a, b, z, h = HOLES[id(w)]
     two = b - a > 1.8
-    ak.entrance(K, w, a, b, z=z, doors=2 if two else 1, leaf=0.95 if two else b - a - 0.2, head=h - 0.3, top=h, recess=0.15,
+    ak.entrance(K, w, a, b, z=z, doors=2 if two else 1, leaf=0.95 if two else b - a - 0.2, head=z + h, top=z + h, recess=0.15,
                 glass=COP if w is WEST else GLS, frame=MUL, wall=PRE, stone=PRE)
     return a, b, z, z + h
 
@@ -179,8 +180,10 @@ def white(K, w, ys, z0):
 def base(K, w, ys):
     """W face below z 0: beige base, one small window per bay, a ledge under the white wall [seen ref1 2017]."""
     a, b, _, top = door(K, w)
-    ops = [(u_at(w, y) - 0.5, u_at(w, y) + 0.5, -1.55, -0.7) for y in ys]
-    ak.punched(K, w, W_GRADE, 0, PRE, ops, GLS, u1=a)
+    cs = sorted(u_at(w, y) for y in ys)
+    ends = [0, *((c + d) / 2 for c, d in zip(cs, cs[1:])), a]
+    for c, u0, u1 in zip(cs, ends, ends[1:]):    # bay by bay: the lo tier fills one call's row with a single glass strip
+        ak.punched(K, w, W_GRADE, 0, PRE, [(c - 0.5, c + 0.5, -1.55, -0.7)], GLS, u0=u0, u1=u1)
     w.quad(K, "lo", PRE, b, w.L, W_GRADE, 0)
     w.quad(K, "lo", PRE, a, b, top, 0)
     ak.band(K, w, -0.3, 0, 0.45, WHT, tag="lo")
@@ -217,17 +220,34 @@ def u_x(w, x):
     return (x - w.a[0]) / w.t[0]
 
 
+def box_wall(K, w, u0, u1, z0, z1):
+    """Plain white with faint joints: courses 3.6 m high under a 2.1 m one, 2.6 m panels, each course shifted half a panel."""
+    w.quad(K, "lo", WHT, u0, u1, z0, z1)
+    n = max(1, round((u1 - u0) / 2.6))
+    with K.tinted((0.86, 0.86, 0.86)):
+        b, course = z1, 0
+        while b > z0:
+            a = max(z0, z1 - 2.1 - 3.6 * course)
+            if a > z0:
+                w.quad(K, "hi", WHT, u0, u1, a - 0.015, a + 0.015, o=0.016)
+            for k in range(n):
+                u = u0 + (u1 - u0) * (k + course % 2 / 2) / n
+                if u > u0:
+                    w.quad(K, "hi", WHT, u - 0.015, u + 0.015, a, b, o=0.012)
+            b, course = a, course + 1
+
+
 def upper_box(K):
     ring, zt = mk.ring(BOX_RING), BOX_TOP + BOX_RIM
     for w in ak.walls(ring):
         if abs(w.t[1]) < 0.5:                    # N wall over the roof; S wall down to the ground, against ENF
-            w.quad(K, "lo", PAN, 0, w.L, S_ROOF if w.t[0] < 0 else W_GRADE, zt)
+            box_wall(K, w, 0, w.L, S_ROOF if w.t[0] < 0 else W_GRADE, zt)
             continue
         u, west = u_at(w, S_END), w.t[1] < 0
         n, s = ((0, u), (u, w.L)) if west else ((u, w.L), (0, u))
-        w.quad(K, "lo", PAN, *n, S_ROOF, zt)
-        w.quad(K, "lo", PAN, *s, W_GRADE if west else E_GRADE, zt)
-    ak.parapet(K, ring, BOX_TOP, BOX_RIM, PAN, WHT, ROOF)
+        box_wall(K, w, *n, S_ROOF, zt)
+        box_wall(K, w, *s, W_GRADE if west else E_GRADE, zt)
+    ak.parapet(K, ring, BOX_TOP, BOX_RIM, WHT, WHT, ROOF)
 
 
 def build():

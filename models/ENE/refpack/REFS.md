@@ -22,7 +22,7 @@ photos; from ref1 only what no newer source shows (W base, north wing panels) is
 | S part, W face | the same, 11 bays | [seen vo_esri_z20, date unknown]: piers, 3 rows, fins, blank S end, white down to a ledge near z 0 |
 | W base below z 0 | grey-beige, one 1.0 x 0.85 m window per bay under the ledge | [seen ref1, 2017]; not seen since |
 | NE corner block | cream panels, x to 20.7, y -20.8..-14.8, top 15.0, dark coping | [seen sv_E_yard_sw/w, Jul 2026]; top [lidar 2020]; W edge x 18 [inferred] |
-| Upper box | white panels in a fine grid, x -3.6..17.4, N edge y -39.2, roof 19.1, rim 20.1 | [seen sv_E_yard_sw]; edges and rim [lidar 2020] |
+| Upper box | plain white, faint joints: a 2.1 m course under the rim, taller ones below, panels about 2.6 m wide, each course shifted half a panel; x -3.6..17.4, N edge y -39.2, roof 19.1, rim 20.1 | [seen sv_E_yard_sw, sv_E_lawn_w, Jul 2026] on the E face; joints on the other faces and the 3.6 m course height [inferred]; edges and rim [lidar 2020] |
 | S corners | the S part ends at y -55.2; W and E of the box the 3.4 m to ENF are open ground, the box runs down to grade there | [seen vo_esri_z20]; [lidar 2020]. OSM draws them filled |
 | North wing | no windows: smooth panels about 2.6 x 2.4 m, tan roof | S end wall [seen ref1, 2017, left edge]; other W walls [seen vo_esri_z20, plain]; E side [inferred], against ENG |
 | Roof | pale membrane; plant 4.2 x 1.4 x 2 m, 3 round stacks 1.1 m wide to z 21.9 | [seen vo_esri_z20, sv_E_yard_sw]; stack top [lidar 2020] over 21.7; plant height [inferred] |
