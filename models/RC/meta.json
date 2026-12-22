@@ -5,47 +5,44 @@
     -114.131518
   ],
   "height_m": 16.3,
-  "triangles": 4039,
-  "bytes": 80876,
-  "bytes_with_texture": 218584,
-  "draw_calls": 8,
+  "triangles": 4938,
+  "bytes": 88340,
+  "bytes_with_texture": 216726,
+  "draw_calls": 6,
   "materials": [
+    "cf_aggregate",
     "cf_glass_dark",
     "cf_mullion_silver",
     "cf_ribbed_silver",
-    "cf_roof_gravel",
-    "cf_rooftop_mech",
     "cf_sandstone",
-    "cf_stucco",
     "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "RC_md.glb",
-      "triangles": 2259,
-      "bytes": 52884,
-      "bytes_with_texture": 190592,
-      "draw_calls": 7,
+      "triangles": 3712,
+      "bytes": 71628,
+      "bytes_with_texture": 200014,
+      "draw_calls": 6,
       "materials": [
+        "cf_aggregate",
         "cf_glass_dark",
         "cf_mullion_silver",
         "cf_ribbed_silver",
-        "cf_roof_gravel",
         "cf_sandstone",
-        "cf_stucco",
         "cf_trim_white"
       ]
     },
     "lo": {
       "file": "RC_lo.glb",
-      "triangles": 1021,
-      "bytes": 25412,
-      "bytes_with_texture": 39348,
+      "triangles": 768,
+      "bytes": 21168,
+      "bytes_with_texture": 23808,
       "draw_calls": 3,
       "materials": [
         "cf_glass_dark",
         "cf_ribbed_silver",
-        "cf_stucco"
+        "cf_trim_white"
       ]
     }
   },
@@ -54,5 +51,5 @@
   "osm": "way/4976661",
   "name": "Rozsa Centre",
   "storeys": 1,
-  "notes": "Heights from NRCan HRDEM 1 m LiDAR (2020); roofs from Esri imagery and a UCalgary aerial; W/SW faces from KartaView; E, S and NE window layout inferred"
+  "notes": "Heights from NRCan HRDEM 1 m LiDAR (2020); roofs from City of Calgary (2026) and UCalgary (2012) aerials; S, SW and NE faces from Street View (Jul 2026), W faces from KartaView (2018)"
 }
