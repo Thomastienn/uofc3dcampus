@@ -13,7 +13,7 @@ import { screenRotation } from "../../map/location/heading";
 import { setIndoors } from "../../life/hooks";
 import type { minimap } from "./minimap";
 import type { router } from "../route";
-import { heading, nextStage, track, type Track } from "./walk";
+import { heading, track, type Track } from "./walk";
 
 const WALK_SPEED = 5.6; // m/s: 1× playback, 4× an average walking pace (1.4 m/s) so a preview does not drag
 const SPEEDS = [0.5, 1, 2, 4, 8];
@@ -96,7 +96,7 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
   function startWalk(nodes: NavNode[], meters: number) {
     const t = track(nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
     walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0 };
-    ui.set({ walk: { playing: false, s: 0, max: t.length, speed, view: "map", here: stageOf(nodes[0]), next: null, walked: 0, meters, live: false } });
+    ui.set({ walk: { playing: false, s: 0, max: t.length, cum: t.cum, speed, view: "map", here: stageOf(nodes[0]), walked: 0, meters, live: false } });
     mini.view("map");
     scene.add(marker);
     setPlaying(false);
@@ -136,7 +136,7 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
     const t = track(walk.nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
     walk.s *= t.length / (walk.track.length || 1);
     walk.track = t;
-    walkUI({ max: t.length });
+    walkUI({ max: t.length, cum: t.cum });
   }
 
   let tall = false;
@@ -205,7 +205,7 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
     if (!walk.playing || performance.now() - readoutAt >= 100) {
       readoutAt = performance.now();
       // the track also counts storey heights, the route's metres do not: report the route's, so both readouts agree
-      walkUI({ s: walk.s, here: stageOf(n), next: nextStage(walk.nodes.map(stageOf), i), walked: Math.round((walk.s / (walk.track.length || 1)) * walk.meters) });
+      walkUI({ s: walk.s, here: stageOf(n), walked: Math.round((walk.s / (walk.track.length || 1)) * walk.meters) });
     }
     mini.draw(walk.track, walk.nodes, x, z, i, human ? walk.yaw + walk.turn : walk.yaw);
     redraw();

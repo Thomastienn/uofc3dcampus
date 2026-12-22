@@ -64,6 +64,7 @@
 /* touch: 44 px rows in stacks, where a hit area grown past the control would take a neighbour's taps */
 @media (pointer: coarse) {
   .ui-floors button,
+  .overlay .ui-steps .astryx-list-item,
   .overlay .astryx-collapsible-trigger {
     min-height: 2.75rem;
   }

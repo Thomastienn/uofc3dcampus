@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chase, heading, nextStage, track, turnToward } from "./walk.ts";
-
-test("nextStage is the next other floor or building, null on the last one", () => {
-  const [es1, es2, out, ms1] = [{ b: "ES", level: "01" }, { b: "ES", level: "02" }, { b: "", level: "" }, { b: "MS", level: "01" }];
-  const route = [es1, { ...es1 }, es2, out, { ...out }, ms1, { ...ms1 }];
-  assert.deepEqual(route.map((_, i) => nextStage(route, i)), [es2, es2, out, ms1, ms1, null, null]);
-});
+import { chase, heading, track, turnToward } from "./walk.ts";
 
 test("track interpolates by distance, clamps at the ends, reports the segment", () => {
   const t = track([[0, 0, 0], [10, 0, 0], [10, 4, 0], [10, 4, -6]]);

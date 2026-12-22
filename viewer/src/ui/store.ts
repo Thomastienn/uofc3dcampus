@@ -9,6 +9,7 @@ import type { PlaceKind } from "../map/places/places";
 import type { Prefs } from "../route/nav";
 import type { RouteOption } from "../route/options.ts";
 import type { GroundLine } from "../route/ground.ts";
+import type { Step } from "../route/steps.ts";
 import type { Stage } from "../route/walkthrough/walk.ts";
 import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
 import type { Clock, Season } from "../life/clock.ts";
@@ -103,9 +104,10 @@ export interface UIState {
   /** By the hours (campus/facts/hours/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
    *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last.
    *  `ground`: what OpenStreetMap (fetched on `groundDay`) says of the walk outside (route/ground.ts).
+   *  `steps`: the way in words (route/steps.ts).
    *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts stillThrough). */
   route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; emergency?: number; ground?: GroundLine[]; groundDay?: string; via?: string; alts?: RouteAlt[];
-    warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; stuck?: boolean } | null;
+    warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; stuck?: boolean; steps?: Step[] } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
   /** What the weather did to the route (route/prefs.ts weatherSay), shown in Route options; "" when nothing or set by hand. */
@@ -119,8 +121,8 @@ export interface UIState {
   /** When the user plans to leave (ms since 1970), null for now; see routeClock (campus/facts/hours/spotHours.ts). */
   leaveAt: number | null;
   /** `live`: GPS has put the walker on this route (route/walkthrough/follow.ts), so the panel shows where you are, not the preview player. */
-  /** `here`: where the walker is; `next`: the building or floor after it, null once on the last. */
-  walk: { playing: boolean; s: number; max: number; speed: number; view: View; here: Stage; next: Stage | null; walked: number; meters: number; live: boolean } | null;
+  /** `here`: where the walker is; `cum`: metres along the walk at each node of its path, which `steps` count by. */
+  walk: { playing: boolean; s: number; max: number; cum: number[]; speed: number; view: View; here: Stage; walked: number; meters: number; live: boolean } | null;
   drone: boolean;
   canExplore: boolean;
   explore: Explorer | null;

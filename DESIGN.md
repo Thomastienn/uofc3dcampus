@@ -237,6 +237,7 @@ Start Directions with a pinned destination, then a Starting point field and “U
 
 - **Summary** pairs walking time and distance with departure time. Warnings (card access, emergency exits, barriers, closed hours) sit with it, above Preview route. Quiet notes (outdoor distance, stairs, buildings) sit below the button. A chevron folds desktop details. On phones, a swipe down keeps the summary visible and only Close ends the route.
 - **Preview route** opens playback with Play / Pause / Replay, distance slider, speed and Map / Follow / Walk views. Keep “Avoid the way ahead” with progress, including in the folded summary while tracking a live walk.
+- **Steps** say the way in words, folded under one heading right below Preview route: doors with the side of the building they are on, metres outside, stairs and elevators with their floors, the way through a joined building, the arrival. On phones the sheet opens down to that heading. One line per thing a walker notices, and nothing the plans do not show. A tap moves the preview there; the current step is filled in the accent tint. While walking, the next step and the metres to it stand under where you are.
 - **Stops and alternatives** follow the player. Offer shortest or manual order for several stops. Show the trade-off beside each alternative.
 - **Route options** summarizes preference and pace when closed. A selector offers Best, Fastest, Indoors, Fewer stairs and Accessible. Explain each choice, then offer walking pace, Round trip and Fine-tune sliders.
 

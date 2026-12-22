@@ -13,6 +13,7 @@ import { routeWeather, onClock } from "../life/hooks";
 import { defaultPrefs, fastestOutdoor, icy, PACES, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, SAME, shared, type RouteOption } from "./options";
 import { groundSay } from "./ground";
+import { routeSteps, sideOf } from "./steps";
 import { navGraph } from "./graphs";
 import { routeLines } from "./line/draw";
 import { stretchOf, type Track } from "./walkthrough/walk";
@@ -141,7 +142,10 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     const blds = legs.filter((b) => b !== "outside").filter((b, i, a) => b !== a[i - 1]); // the way outside between them is its own line
     const alts = lines.ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs, locked: x.o.locked.length, emergency: x.o.emergency.length,
       through: [...new Set(x.o.entries.map((e) => e.b).filter((b) => shut.has(b) && !w.o.entries.some((e) => e.b === b)))] }])); // what this way's warnings already say is left out
-    ui.set({ route: { ...r, busy: false, msg: "", stuck: stillThrough(nodes, avoid), meters, seconds, outside, stairs, locked, emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, alts,
+    const names = [...r.stops.map(spotName), ...(r.loop ? [""] : [])], reached = names.length > 1 ? lines.reached : [w.path.length - 1];
+    const steps = routeSteps(w.path, { ends: names.map((name, k) => ({ i: reached[k], name })), back: r.loop, side: (n) => sideOf(n.point, campus.floor(n.floorId)?.walls),
+      floor: (id) => { const b = campus.buildingOf(id), f = campus.floor(id); return b && f ? { b: b.id, level: f.level, rank: b.floors.indexOf(f) } : null; } });
+    ui.set({ route: { ...r, steps, busy: false, msg: "", stuck: stillThrough(nodes, avoid), meters, seconds, outside, stairs, locked, emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, alts,
       via: blds.length > 1 ? blds.join(" › ") : legs.length === 1 && floorIds.length > 1 ? `${floorIds.length} floors` : "",
       warnings: warnings(w.o.entries, hoursOf, leave, ui.get().pace), shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)] } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
