@@ -375,7 +375,7 @@ def shafts(floors, flights=True):
     """Which stairs (or elevators) of two floors are one: [(node below, node above, rise)]. floors: bottom up, each floor's
     [(polygon, node, y, number)]. One goes to the next floor up, at most SKIP further, where one is drawn over it: a
     mezzanine with other stairs, or a floor an elevator passes, is stepped over. Plans that draw a flight only on the floor it starts
-    or ends on put it beside the next: those left without one are joined to one that touches it (flights: stairs; the elevator car next
+    or ends on put it beside the next: those left without one are joined to another left without that touches it (flights: stairs; the elevator car next
     to one is another car), or that has the same number but for the floor (28Y and 128Y) up to BESIDE away."""
     out, up, down = [], set(), set()
 
@@ -396,7 +396,7 @@ def shafts(floors, flights=True):
         near = sorted((a[0].distance(b[0]), k, m) for k, a in enumerate(lo) for m, b in enumerate(hi) if a[0].distance(b[0]) <= BESIDE)
         for d, k, m in near:
             a, b = lo[k], hi[m]
-            if (a[1] not in up or b[1] not in down) and ((flights and d <= TOUCH) or (NUMBER.search(a[3]) and NUMBER.findall(a[3]) == NUMBER.findall(b[3]))):
+            if a[1] not in up and b[1] not in down and ((flights and d <= TOUCH) or (NUMBER.search(a[3]) and NUMBER.findall(a[3]) == NUMBER.findall(b[3]))):
                 join(a, b)
     return out
 

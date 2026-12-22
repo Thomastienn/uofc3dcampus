@@ -8,6 +8,7 @@ import { floorPlans } from "./campus/plan/plans";
 import { loadCampus } from "./campus/loadSequence";
 import { batchWarmer } from "./campus/plan/floorBatch";
 import { showCounts } from "./findings/countLayer.ts";
+import { framer } from "./camera/fit";
 import { campusFraming } from "./camera/framing";
 import { exploreView } from "./explore/explore";
 import { satelliteGround } from "./map/ground/satellite";
@@ -92,7 +93,7 @@ const explore = exploreView(st, () => ({
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved), explore },
   { pick, esc: () => walker.current && route.clear(), changed: viewChanged, redraw, offset: top.offset });
 const { look } = cam;
-const framing = campusFraming(st, look);
+const framing = campusFraming(st, look), frame = framer(camera, look, top.offset);
 /** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
 const link = viewLink({ camera, controls, y: st.y, go: cam.go, redraw, settled: () => settled(st, cam), dev });
 /** ?dev fly-to: next bus, animal, sidewalk plow (dev/flyTo.ts). */
@@ -134,7 +135,7 @@ const buildings = shownBuildings(st, campus, { exteriors, props, cam, walker: ()
 /** A building's floors, fetched. fillFloors' settings run first: they wait on the same promise. */
 const fill = (b: Built) => { if (!buildings.filled(b.id)) buildings.fillFloors(b); return b.fill(); };
 /** The building, floor, room or place picked (campus/selection/select.ts). */
-const { select, showFloor, goToRoom, goToPoi, pickSpot, clearPlace } = selection(st, campus, { cam, framing, tags, plans, props, loop, graph, buildings, walker: () => walker, search: () => search });
+const { select, showFloor, goToRoom, goToPoi, pickSpot, clearPlace } = selection(st, campus, { cam, framing, frame, tags, plans, props, loop, graph, buildings, walker: () => walker, search: () => search });
 /** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/location/floorWatch.ts). */
 const track = floorWatch(campus, { select, showFloor, setLevel: gps.setLevel });
 
@@ -188,7 +189,7 @@ const clearShown = () => (shown.clear(), ui.set({ shown: null }));
 
 /** Route finder, route line and readout (route/route.ts); it starts and ends the walk-through below. */
 const route = router(st, campus, {
-  startWalk: (nodes, m) => walker.start(nodes, m), endWalk: () => (walker.end(), follow.reset()), select, showFloor, look,
+  startWalk: (nodes, m) => walker.start(nodes, m), endWalk: () => (walker.end(), follow.reset()), select, showFloor, look, frame,
   fill: (b) => fill(b).then(() => warm.add(b.group)), // to the GPU, so the walk opens each building without a stall
   stairs: props.stairs,
 });

@@ -63,6 +63,7 @@ def shaft(x, y, name, number="", side=4):
     ([[shaft(0, 0, "a")], [shaft(4.3, 4, "b")]], [("a", "b", 4)]),  # flights side by side
     ([[shaft(0, 0, "a", "28Y")], [shaft(8, 4, "b", "128Y")]], [("a", "b", 4)]),  # same number, drawn apart
     ([[shaft(0, 0, "a", "28Y")], [shaft(8, 4, "b", "130Y")]], []),
+    ([[shaft(0, 0, "a")], [shaft(0, 4, "b"), shaft(4.3, 4, "its neighbour")]], [("a", "b", 4)]),
     ([[shaft(0, 0, "a", "28Y")], [shaft(20, 4, "b", "128Y")]], []),  # too far to be one
 ])
 def test_which_stairs_of_two_floors_are_one(floors, joined):
