@@ -5,16 +5,15 @@
     -114.1301872
   ],
   "height_m": 13.25,
-  "triangles": 5642,
-  "bytes": 95808,
-  "bytes_with_texture": 166300,
-  "draw_calls": 8,
+  "triangles": 4757,
+  "bytes": 91252,
+  "bytes_with_texture": 157740,
+  "draw_calls": 7,
   "materials": [
+    "cf_brick_buff",
     "cf_glass_clear",
-    "cf_mullion_black",
-    "cf_precast_cream",
+    "cf_mullion_bronze",
     "cf_ribbed_dark",
-    "cf_roof_gravel",
     "cf_roof_white",
     "cf_stucco",
     "cf_trim_white"
@@ -22,16 +21,15 @@
   "lods": {
     "md": {
       "file": "CHE_md.glb",
-      "triangles": 3980,
-      "bytes": 74344,
-      "bytes_with_texture": 144836,
-      "draw_calls": 8,
+      "triangles": 4033,
+      "bytes": 80200,
+      "bytes_with_texture": 146688,
+      "draw_calls": 7,
       "materials": [
+        "cf_brick_buff",
         "cf_glass_clear",
-        "cf_mullion_black",
-        "cf_precast_cream",
+        "cf_mullion_bronze",
         "cf_ribbed_dark",
-        "cf_roof_gravel",
         "cf_roof_white",
         "cf_stucco",
         "cf_trim_white"
@@ -39,12 +37,12 @@
     },
     "lo": {
       "file": "CHE_lo.glb",
-      "triangles": 1666,
-      "bytes": 33544,
-      "bytes_with_texture": 49288,
+      "triangles": 1077,
+      "bytes": 27348,
+      "bytes_with_texture": 45732,
       "draw_calls": 3,
       "materials": [
-        "cf_glass_clear",
+        "cf_ribbed_dark",
         "cf_roof_white",
         "cf_stucco"
       ]
