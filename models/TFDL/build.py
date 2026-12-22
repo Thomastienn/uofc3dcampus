@@ -76,7 +76,6 @@ PEDWAY = [(18.37, 10.9), (45.24, 23.96), (43.18, 27.48), (16.77, 14.7)]
 # Tower wall u-ranges that run down to grade (the rest starts on the podium roof) [plan, seen].
 TO_GRADE = {"S": [(20.33, 33.77)], "E": [(0.0, 1e9)], "N": [(0.0, 6.6)], "W": []}
 WING_TRANSOMS = (2.6, 8.1, 10.2)
-PIER_X = 34.0                    # pedway piers: 0.68 of the way to MacKimmie, sighted from the sv_N pano
 ENTRANCE = (34.05, 44.37)        # W face under the tower between the wing and the SW strip
 # E face grade cuts (u0, u1, top, floor) [seen la_E1/E2]: doors + flanking white piers under the pedway, service pair.
 E_HOLES = [(59.0, 67.0, F02 - 0.4, 0.08), (91.5, 93.5, 2.45, -0.25)]
@@ -345,7 +344,7 @@ def sw_block(K):
 
 def pedway(K):
     """Level-02 bridge to MacKimmie Block [plan]: all glass, a dark band below, a light vision band, a grey band above,
-    light roof, on one pair of concrete piers [seen MT sv_S_zoom Sep 2026, sv_N Jul 2026, aerial]."""
+    light roof [seen MT sv_S_zoom Sep 2026, sv_N Jul 2026, aerial]. Its one support, a white portal, is in models/HNSC."""
     for i in (0, 2):                                                     # long sides only; the ends abut buildings
         w = ak.Wall(PEDWAY[i], PEDWAY[i + 1])
         ak.curtain(K, w, F02 + 0.9, F02 + 3.0, GLASS, MUL, mullion=1.6, bar=(0.05, 0.08))
@@ -353,9 +352,6 @@ def pedway(K):
             w.quad(K, "lo", GLASS, 0, w.L, F02 - 0.4, F02 + 0.9)
         with K.tinted((0.40, 0.44, 0.44)):
             w.quad(K, "lo", WHITE, 0, w.L, F02 + 3.0, F02 + 4.3)
-        u = max(range(int(w.L)), key=lambda u: -abs(w.p(u, 0, 0)[0] - PIER_X))
-        with K.tinted((0.86, 0.87, 0.88)):
-            w.box(K, "md", CREAM, u - 0.45, u + 0.45, ZB, F02 + 4.25, -0.4, 0.5, back=True)
     K.poly("lo", ROOFW, PEDWAY, F02 + 4.3)
     with K.tinted(DARK):
         K.poly("lo", MUL, PEDWAY, F02 - 0.4, up=False)

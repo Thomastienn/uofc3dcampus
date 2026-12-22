@@ -51,7 +51,7 @@ so walls start at z = -0.6). LiDAR has crane jibs over the roof (MacKimmie works
 | SW strip | Smooth grey-cream panels 1.3 m wide, joints at 2.6, 5.1, 6.2, 8.8, 10.8 m; one full-height green glass strip 4.75-6.45 m S of the entrance corner, next to Craigie Hall, with a flush door-like panel; wall lamp (the "slanted slit" is the shadow of the lamp). The two slots on the N face are gone: they were this strip, read in the wrong wall | sv_W_main_zoom, Jul 2026 |
 | Taupe board wall with the brown door | Craigie Hall G (models/CHG), not TFDL | sv_W_main, Jul 2026 |
 | Roof | Brownish grey sheet with seams across the building, light grey podium roofs, four pairs of fat ducts round the plant yards, pale penthouse walls, two antenna groups | aerial, Sep 2026 (local/remodel/aerial_2026/TFDL.jpg); sv_W_main, Jul 2026 |
-| Pedway | Dark glass band below, vision band, grey band above, light roof, one pair of concrete piers at 0.68 of its length | MT sv_S_zoom, Sep 2026; sv_N, Jul 2026; aerial |
+| Pedway | Dark glass band below, vision band, grey band above, light roof, on the white portal modelled in `models/HNSC` | MT sv_S_zoom, Sep 2026; sv_N, Jul 2026; aerial |
 
 Where the list below differs, the table wins.
 
