@@ -45,9 +45,7 @@ Photos and URLs: `refs/SOURCES.md`. Plan plots: `plans/*.png`, `plans/outlines.j
   roof 8.8 (parapet to 9.2; lidar 8.7 is within 0.5 m), wing roof 4.5 + 0.6 = 5.1, penthouse
   top 19.1. Storey split 4.4 / 4.4 / 4.7 to the roof [inferred; 3 storeys seen].
   Lidar is 0.5 m above the old photo fit (13.4): lidar used.
-- White penthouse over the SW half, 5.6 m tall, 1.2 m behind the SE face, along 0.6-16 m from the
-  S corner, 6 m deep, louvre on its SE face, guard rail in front [seen ref1, hero; position from
-  ref1 fit and Esri].
+- Penthouse: see Faces, "Bar roof".
 - B1 not exposed on the SE face [seen]. Ground of the complex falls 1.9 m (City data); B1 may be
   partly exposed on the NE or NW sides [inferred, not modelled]. NE grade is +0.7 m [lidar]; the
   model keeps z 0 everywhere, so the E entrance has a 2-step landing [inferred].
@@ -60,7 +58,7 @@ against this model's walls. Node ids unavailable (Overpass blocked).
 
 | Door | OSM position (x, y), tags | Model | Status |
 |---|---|---|---|
-| Main, glazed "Craigie Hall" entrance, E corner recess wall (21.55,-4.49)-(25.67,-2.29), u 2.1 of 4.67 | (23.1, -3.0) entrance=yes, door=hinged, level 0 | 3 units (3 x 0.98 m leaves), 0.3 m recess, silver frames, 4-light transom, no canopy, steps or landing (level forecourt), opener post W of the doors, dark perforated screen above to the roof (MECH, dark tint); E wall (B-N): brown stone pier, green-grey louvre, plain pale wall | position, door count, recess, no canopy/steps, transom, screen, pier, louvre [seen sv_main_B_close, sv_main_A_close, sv_main_C, May-Jun 2026]; leaves per unit (1 vs 2) [inferred]; screen perforation not modelled |
+| Main, glazed "Craigie Hall" entrance, E corner recess wall (21.55,-4.49)-(25.67,-2.29), u 2.1 of 4.67 | (23.1, -3.0) entrance=yes, door=hinged, level 0 | 3 units (3 x 0.98 m leaves), 0.3 m recess, silver frames, 4-light transom, no canopy, steps or landing (level forecourt), opener post W of the doors, perforated screen above to the roof; fieldstone return wall W of it; NE wall (B-N) blank pale precast | position, door count, recess, no canopy/steps, transom, screen, stone, blank wall [seen sv_main_B_close, sv_main_A_close, sv_main_C, May-Jun 2026]; leaves per unit (1 vs 2) [inferred]; screen perforation not modelled |
 | Wing NE wall, u 4.7 | (13.1, 14.4) hinged, level 0 | 1 plain grey leaf, flush (0.05 m), no canopy, blank wall | [seen sv_wing_ne_D240 Sep 2026] (distant, roughly) |
 | Wing E facet (16.48,12.8)-(17.31,11.35) | (15.7, 13.9) door=double, level 1 | 1 leaf in the 1.7 m facet (a double did not fit) | [OSM] snapped 1.3 m; [inferred], not visible in any photo |
 | not modelled | (-11.4,-22.8), (-18.9,-9.3) | on the CHD side of the party wall | CHD |
@@ -71,35 +69,33 @@ Eye-level refs: Street View (UC Geospatial, May-Sep 2026), see `refs/view_only/S
 before/after `renders/cmp_ent_main_before_after.jpg`. Not modelled: wayfinding pylon, bins, bollards,
 black-railed ramp E of the entrance (model ground is flat) [seen].
 
-## Faces
+## Faces (remodel of 2026-12-21)
 
 | Face | Content | Status |
 |---|---|---|
-| SE (long, to University Way) | pale cream piers 1.6 m wide, 0.3 m proud, 3.05 m bay, darker beige aggregate panels, one white 1.1 x 1.2 m window (sill 0.9 m) per bay per storey, piers to the coping | [seen sv_se_face_S, sv_main_A_close May 2026, ref1]; bay [plan] |
-| NE end (to MFH) | entrance block with stone pier and louvre, then plain pale wall to u 9.9, punched precast beyond | [seen sv_main_C] up to u 9.9; rest [inferred] |
-| NW of bar above the wing, F03 setback wall | punched precast | [inferred] |
-| Theatre wing NE | windowless grey-beige precast | [seen sv_wing_ne_D240] |
-| Theatre wing NW / SW | windowless grey-beige precast | [inferred] (room 119 "no windows") |
-| SW (party wall with CHD) | plain precast | [inferred] |
-| Roofs | gravel, white penthouse with membrane top | [seen Esri] |
+| SE (long, to University Way) | bay 3.05 m: window field, cream rib 0.32 m, windowless aggregate field with a ledge per storey, rib. White sash 1.2 x 1.8 m with one horizontal meeting rail, sill 1.5 m; coping band; concrete foot from z -0.2 | [seen sv_se_face_S, sv_main_A_close, sv_main_B_close May 2026]; column positions [plan, ref1] |
+| Return wall W of the main door | brown fieldstone rubble from the ground to the roof | [seen BR_CHC_MFH/sv_SE Sep 2026] |
+| Main entrance wall | grey-green perforated screen over the doors, thin pale frame, blank dark sign band | [seen sv_main_B_close May 2026, BR_CHC_MFH/sv_SE Sep 2026] |
+| NE side of the entrance block | one blank pale precast wall, board lines, one joint at F02, no windows, no louvre | [seen BR_CHC_MFH/sv_SE, sv_SE_zoom Sep 2026] |
+| N end, NW of bar above the wing, F03 setback wall | same bays as the SE face | [inferred]; plan F03 draws the same saw-tooth |
+| Theatre wing NE | windowless grey-beige aggregate | [seen sv_wing_ne_D240 Jun 2026] |
+| Theatre wing NW / SW | windowless grey-beige aggregate | [inferred] (room 119 "no windows") |
+| SW (party wall with CHD) | plain | [inferred] |
+| Bar roof | tall white box (along 3.5-15.5, to 19.1) with two stacked louvres, lower white box behind it (18.1), cream box against CHD (18.95), small unit, rail on the SE parapet, curb between the bar's and the entrance block's roof | [aerial 2026, lidar 2020, CHD/sv_east May 2026] |
+| Wing roof | two pale air handlers on steel frames at the NW and NE corners (top 8.8), two hatches | [aerial 2026, lidar 2020]; NE one also sv_wing_ne_D240 |
 
-## Materials (archkit library; was the old trim sheet)
+Changed on 2026-12-21: the 1.6 m wide piers, square windows with a vertical mullion, stone strip and green louvre on the NE
+wall and the single penthouse box are gone. The audit's "wider window at the W end" is lens stretch at the edge of
+sv_se_face_S (it subtends 1.2 m), so all windows are equal. No sunk well either: lidar reads 13.9 m around the boxes.
 
-`cf_precast_cream` tinted beige (0.80, 0.77, 0.72) for walls, a darker tint for the piers [colour
-inferred from ref1, hero], `cf_glass_blue` windows, `cf_glass_clear` + `cf_mullion_silver` entrance
-storefront, `cf_concrete_grey` coping, sills, canopy, landing, `cf_roof_gravel` roofs,
-`cf_metal_white` penthouse, `cf_rooftop_mech` louvre, guard rail, wing doors and 3 rooftop units on
-the wing roof (Esri shows HVAC there; count and place [inferred]). Lo merges grey, silver, clear,
-mech onto cream, glass_blue, gravel; metal_white onto cream. No aggregate texture: piers are
-tinted precast.
+## Materials
+
+`cf_stucco` tinted grey-beige (aggregate; `cf_aggregate` is darker than the sunlit photo), `cf_trim_white` tinted cream
+(ribs, coping, foot, pale wall, boxes), `cf_glass_clear` (sashes, tinted for the blinds), `cf_sandstone` tinted brown (rubble,
+with loose stones in hi), `cf_mullion_silver` (doors), `cf_roof_grey`, `cf_rooftop_mech` (louvres, frames, wing doors).
 
 ## Known gaps
 
-No photo of the wing, NE or SW faces: windowless wing walls and 1.2 x 2.3 m windows on the same
-3.05 m rhythm elsewhere are [inferred]. No view-only photo was available in this pass
-(refs/view_only/ absent in worktrees): refs/SOURCES.md lists them for retrieval.
-
-Still [inferred]: SE-face service door ~15 m SW of the main entrance (dark recess in sv_se_face_S, unconfirmed,
-not modelled); wing level-1 door; NW face, SW end, NE side of bar beyond u 9.9; 1 vs 2 leaves per main door unit;
-window rhythm and 1.1 x 1.2 m size on non-SE faces. Colours are tints on the library textures
-(piers 0.84/0.82/0.77, panels x0.78, wing x0.82); the texture reads yellower than the photos.
+No library material has holes, so the screen is a flat mottled grey-green panel. No photo from 2020 or later shows the NW
+face of the bar or the wing's NW and SW walls. Still [inferred]: wing level-1 door, 1 vs 2 leaves per main door unit,
+height of the small roof unit (16.0). SE-face service door ~15 m SW of the entrance: unconfirmed, not modelled.
