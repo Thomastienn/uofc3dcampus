@@ -2,7 +2,7 @@
 // shows the sun's shadows.
 import * as THREE from "three";
 import { patch } from "../life/hooks";
-import type { terrain } from "../map/ground/terrain";
+import { LAND as UNDER, type terrain } from "../map/ground/terrain";
 import { NO_AO } from "../post";
 import { litGround } from "./look";
 
@@ -28,12 +28,12 @@ export function bareLand(renderer: THREE.WebGLRenderer, scene: THREE.Scene, inva
     g.index?.onUpload(function (this: THREE.BufferAttribute) { this.array = new Uint16Array(0); });
     shadowCatcher.geometry.dispose();
     shadowCatcher.geometry = g;
-    // the land as a solid surface just under the map fills (lowest at -0.95), so a gap shows the hillside, not what is under it;
+    // the land as a solid surface just under the map fills (lowest at -0.25), so a gap shows the hillside, not what is under it;
     // drawn after fills (renderOrder 5) so Early-Z skips the ~95% covered by campus fills and buildings
     const hills = new THREE.Mesh(g, hillsMat);
     hills.name = "hills"; // life/blades.ts grows grass on it
-    hills.receiveShadow = false; // lies at y = -1 under campus fills; outside campus no buildings cast shadows onto it
-    hills.position.y = -1;
+    hills.receiveShadow = false; // lies under campus fills; outside campus no buildings cast shadows onto it
+    hills.position.y = UNDER;
     hills.renderOrder = 5;
     hills.layers.set(NO_AO); // sits under campus fills and casts no shadow: neither AO nor the shadow map needs its 61k tris
     ground.add(hills);

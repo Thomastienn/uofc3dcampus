@@ -4,6 +4,7 @@ import type { BuiltFloor } from "../campus/scene";
 import { advance, jump, player, stride, type World } from "./motion.ts";
 import { partitions } from "./indoor/partitions.ts";
 import { bakeFooting, footing } from "./footing.ts";
+import { LAND } from "../map/ground/terrain.ts";
 
 const origin = { x: 0, z: 0, bearing: 0 };
 const open: World = { move: (x, z, dx, dz) => ({ x: x + dx, z: z + dz }), boom: () => 1 };
@@ -50,8 +51,8 @@ test("no second jump before landing and no step through a wall", () => {
 
 test("the uppermost paving wins over grass regardless of tile order", () => {
   const triangle = (y: number) => ({ fillPos: [-1,y,-1, 2,y,-1, -1,y,2] });
-  const data = bakeFooting([triangle(-0.75), triangle(-0.95)]);
-  assert.equal(footing(data, 0, 0), -0.75);
-  assert.equal(footing(data, 20, 20), -1);
-  assert.equal(footing(new Uint8Array(), 0, 0), -0.78);
+  const data = bakeFooting([triangle(-0.05), triangle(-0.25)]);
+  assert.equal(footing(data, 0, 0), -0.05);
+  assert.equal(footing(data, 20, 20), LAND);
+  assert.equal(footing(new Uint8Array(), 0, 0), -0.08);
 });

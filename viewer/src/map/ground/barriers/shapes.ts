@@ -14,7 +14,7 @@ export type Rgb = number[];
 const SHADE = 0.72; // sides against tops: the fill has no light of its own from the side
 export const shade = (c: Rgb, k = SHADE): Rgb => c.map((v) => v * k);
 /** World y of the map's surface at p, under the fills. */
-export const floor = (g: Terrain, p: Point) => g.y(...p) - 0.8;
+export const floor = (g: Terrain, p: Point) => g.y(...p) - 0.1;
 
 export function face(b: Batch, v: P3[], c: Rgb) {
   for (const k of [0, 1, 2, 0, 2, 3]) b.fillPos.push(...v[k]), b.fillCol.push(...c);

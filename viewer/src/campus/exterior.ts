@@ -10,6 +10,7 @@ import type { Stage } from "../stage";
 import { carved } from "../explore/indoor/carve";
 import { cullOnChange } from "../unchanged";
 import { buildingsIn, pool } from "./load";
+import { readFootings } from "./footings";
 import { loadModels, materialKey, modelPosition } from "./model";
 import { prep, setTextures } from "./modelLook";
 import { zoned } from "./modes/zoneShader";
@@ -98,6 +99,8 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
   const batchLive = new Map<THREE.BatchedMesh, number>();
   /** Models loaded since the last pack(), by building code. */
   const pending = new Map<string, { url: string; root: THREE.Object3D }>();
+  /** What stands under the models' walls (footings.ts), read with the first of them. */
+  let footings: Promise<Awaited<ReturnType<typeof readFootings>> | void> | undefined;
   /** The lighter tiers that exist (models.json), for tierUrl. */
   let tiers = new Set<string>();
   /** Release an entry's BatchedMesh slots before replacing it. */
@@ -181,6 +184,8 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       const o = await loadExterior(m, url);
       o.position.y = baseY(m.code, o.position.x, o.position.z);
       setTextures(o, textures());
+      const foot = (await footings)?.(m.code);
+      if (foot) o.add(foot);
       o.traverse((c) => {
         c.castShadow = c.receiveShadow = true;
         const mesh = c as THREE.Mesh;
@@ -248,6 +253,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
      * `lifted`: the loading screen is up no more. The models show after it: on a fast connection they are all in before the first frame,
      * and that frame would then build their shaders (1.1 s on an Intel GPU) with the screen still up. */
     async load(map: Promise<unknown>, lifted: Promise<unknown>) {
+      footings ??= readFootings().catch((e) => console.warn("no feet.bin: run npm run models", e));
       const manifest = await loadModels();
       tiers = new Set(manifest.tiers);
       const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));

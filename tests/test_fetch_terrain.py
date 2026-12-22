@@ -33,3 +33,13 @@ def test_fill_raises_only_the_pit():
     finally:
         ft.FILLS = old
     assert out[55, 55] == 99.0 and out[70, 70] == 105.0 and out[10, 10] == 100.0 and h[55, 55] == 95.0
+
+
+def test_sills_bring_the_ground_back_to_a_door():
+    # building over x 0..10 (base 0, levelled); the real ground is 3 up everywhere, the door on its west wall at x 0 on a floor at 3.2
+    lat, out, near = np.full((1, 31), 3.0), np.zeros((1, 31)), {"A": box(0, -1, 10, 1)}
+    ft.sills(out, lat, -40, 0, near, [{"x": 0, "z": 0, "y": 3.2, "reach": 24}])
+    at = dict(zip(range(-40, 21, 2), out[0].round(2).tolist()))
+    assert at[-2] == at[0] == at[2] == 3.2  # level with the door, and just behind it
+    assert at[-10] == 3.0 and at[-20] == 1.5 and at[-24] == 0  # the real ground, then back to what was there
+    assert at[4] == at[8] == 0  # inside the walls the ground floor's plan stays clear

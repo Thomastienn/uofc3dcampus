@@ -9,7 +9,7 @@ Only the campus window of the 186 GB cloud-optimised GeoTIFF is read, over HTTP 
   1 m data: small triangles where the ground bends, at most TOL m off it (tighter near the buildings)
 - buildings: y of each building's ground floor (models and floors stand on it): measured in data/floor_levels.json,
   else from the 1 m data; the ground within FLAT of a footprint is levelled to it, so the slope does not cut through
-  its ground-floor plan
+  its ground-floor plan; the doors listed in data/floor_levels.json get the real ground back
 Footprints farther than NEAR from the origin (Spy Hill, downtown, the observatory) are not covered: flat at y = 0.
 """
 
@@ -41,6 +41,7 @@ FLAT, RAMP = 4.0, 8.0  # m around a footprint levelled to its base, then m back 
 # m, ground this far below a measured base keeps its height (lower doors: ENG courtyard, SS east B1, CHD);
 # 0.75 vs 1.0 at 12 m: 1 m DTM float samples +9, buried samples -422 (local/ground/padexp.py metric)
 DROP = 0.75
+SILL = (3.0, 8.0)  # m from a listed door (floor_levels.json) level with its floor, then where the real ground is met
 # built over since the 2020 LiDAR: world box (x0, z0, x1, z1) -> finished grade in m above datumM; the DTM there is
 # the dig. shortcut: hand-drawn boxes from the dtm1m pit outline and 2026 Street View, redo with a newer DTM
 FILLS = {
@@ -97,6 +98,21 @@ def pads(lat, gx, gz, near, bases, measured):
         out[j0:j1, i0:i1] = np.where(d < dist[j0:j1, i0:i1], real + w * (y - real), out[j0:j1, i0:i1])
         dist[j0:j1, i0:i1] = np.minimum(d, dist[j0:j1, i0:i1])
     return out
+
+
+def sills(out, lat, gx, gz, near, doors):
+    """Bring the real ground (lat) back to the doors a pad cut off (floor_levels.json "doors", y in metres above datumM):
+    within `reach` m of a door the real ground stands again, met by the door's own floor within SILL m. Inside the walls
+    only the ground right behind the door moves: a hill would cover the ground floor's plan. Changes `out`."""
+    X, Z = np.meshgrid(gx + np.arange(lat.shape[1]) * LAT, gz + np.arange(lat.shape[0]) * LAT)
+    walls = shapely.unary_union(list(near.values()))
+    for q in doors:
+        r = np.hypot(X - q["x"], Z - q["z"])
+        at = r < q["reach"]
+        at[at] = (r[at] < SILL[0]) | ~shapely.contains_xy(walls, X[at], Z[at])
+        d, flat = r[at], np.clip((SILL[1] - r[at]) / (SILL[1] - SILL[0]), 0, 1)
+        ground = lat[at] + flat * (q["y"] - lat[at])
+        out[at] += np.clip((q["reach"] - d) / RAMP, 0, 1) * (ground - out[at])
 
 
 def tolerance(shape, gx, gz, near):
@@ -161,14 +177,17 @@ def build(h, x0, z0, nx, nz, near, layout):
     h = fill(h, x0, z0, datum)
     bases = {k: round(v - datum, 1) for k, r in sorted(near.items()) if (v := base(h, x0, z0, r)) is not None}
     # measured floor 01 height -> base: the y of the layout's floor 01 (F01, or F1) lands on it
-    levels = json.loads((DATA / "floor_levels.json").read_text())["buildings"]
+    file = json.loads((DATA / "floor_levels.json").read_text())
+    levels, doors = file["buildings"], file["doors"]
     one = lambda k: next(f["y"] for i, f in layout[k]["floors"].items() if i in (f"{k}/F01", f"{k}/F1"))
     measured = {k: round(v["floor01_y"] - one(k), 1) for k, v in levels.items() if k in near}
     bases |= measured
     gx, gz = x0 + STEP / 2, z0 + STEP / 2  # lattice point (0, 0)
     lat = lattice(h, nx, nz) - datum
     lat = np.where(np.isfinite(lat), lat, 0)  # shortcut: a hole in the LiDAR is drawn at the datum
-    n, v, t = tin(pads(lat, gx, gz, near, bases, measured), tolerance(lat.shape, gx, gz, near))
+    ground = pads(lat, gx, gz, near, bases, measured)
+    sills(ground, lat, gx, gz, near, doors)
+    n, v, t = tin(ground, tolerance(lat.shape, gx, gz, near))
     return {"source": "NRCan HRDEM 1 m mosaic DTM (LiDAR Calgary West 2020), Open Government Licence - Canada", "fetched": date.today().isoformat(),
             "note": "window: nx x nz cells of step m from (x0, z0), the ground spans their centres; tin: adaptive mesh "
                     "(scripts/rtin.py) on a lattice of step m from (x0, z0), an n x n tile cut to w x h cells, points "

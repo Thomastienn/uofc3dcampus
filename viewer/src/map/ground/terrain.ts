@@ -27,6 +27,9 @@ export interface TerrainFile {
   };
 }
 
+/** The bare land (lighting/land.ts), m over the terrain height: just under the lowest map fill (MAP_KINDS.grass). */
+export const LAND = -0.3;
+
 type V = [number, number]; // x, z
 
 /** Split a convex polygon by the line f = 0: [f <= 0 side, f >= 0 side]. */
