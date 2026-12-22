@@ -79,5 +79,7 @@ for (const dir of ["", "rooms/", "courses/"]) {
   for (const f of readdirSync(OUT + dir)) if (f.endsWith(".json")) rmSync(OUT + dir + f);
 }
 for (const [name, f] of Object.entries(files)) writeFileSync(`${OUT}${name}.json`, JSON.stringify(f));
-writeFileSync(OUT + "index.json", JSON.stringify({ files: Object.keys(files), modes } satisfies FoundIndex));
+// as it is, for src/staff/: here it is saved for offline with the rest of the campus, not at install as a root file would be
+if (existsSync(DATA + "staff.json")) writeFileSync(OUT + "staff.json", JSON.stringify(read("staff.json")));
+writeFileSync(OUT + "index.json",JSON.stringify({ files: Object.keys(files), modes } satisfies FoundIndex));
 console.log(`findings: ${list("findings").length} topics in ${Object.keys(files).length} files, map modes: ${Object.keys(modes).join(", ") || "none"}`);

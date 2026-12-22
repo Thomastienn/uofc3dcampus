@@ -49,4 +49,4 @@ export function staffSources({ sources }: StaffFile, p: Person): FactSource[] {
 
 let file: Promise<StaffFile | null> | undefined;
 /** Fetched when a search first needs it; null when it did not load, and tried again on the next search. */
-export const loadStaff = () => (file ??= fetch("/staff.json").then((r) => (r.ok ? (r.json() as Promise<StaffFile>) : Promise.reject(new Error(`staff.json ${r.status}`)))).catch(() => ((file = undefined), null)));
+export const loadStaff = () => (file ??= fetch("/found/staff.json").then((r) => (r.ok ? (r.json() as Promise<StaffFile>) : Promise.reject(new Error(`staff.json ${r.status}`)))).catch(() => ((file = undefined), null)));
