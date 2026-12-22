@@ -5,9 +5,9 @@
     -114.1221265
   ],
   "height_m": 12.3,
-  "triangles": 4670,
-  "bytes": 100864,
-  "bytes_with_texture": 163670,
+  "triangles": 5889,
+  "bytes": 125456,
+  "bytes_with_texture": 188262,
   "draw_calls": 7,
   "materials": [
     "cf_aggregate",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "OVC_md.glb",
-      "triangles": 3488,
-      "bytes": 82484,
-      "bytes_with_texture": 145290,
+      "triangles": 4707,
+      "bytes": 106512,
+      "bytes_with_texture": 169318,
       "draw_calls": 7,
       "materials": [
         "cf_aggregate",

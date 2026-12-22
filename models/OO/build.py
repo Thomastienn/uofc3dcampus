@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -270,6 +271,13 @@ def end_face(K, w, wd, doors, leaf):
             K.face("md", METAL, [g(*f[0], 0.18), g(*f[3], 0.18), g(*f[3], 0.02), g(*f[0], 0.02)], (-w.t[0] * s, -w.t[1] * s, -1))
 
 
+def name_over_doors(K, wd):
+    """The bilingual name in dark raised letters on the lintel over the NW doors [seen Street View, Jun 2026]."""
+    for text, du, width in (("Olympic Oval", -2.03, 2.7), ("Anneau olympique", 2.17, 3.7)):
+        letters(Pen(K, METAL), text, wd.p(wd.L / 2 + du, 0.04, 2.26), 0.29, right=wd.t, tint=(0.22, 0.22, 0.22),
+                max_w=width)
+
+
 def skylight(K, p, q, z0, z1, hw0, hw1=None, pitch=1.2):
     """Gabled glass roof along p -> q (u, v), eaves hw0 left and hw1 right, with its white pane grid [aerial]."""
     hw1 = hw1 or hw0
@@ -315,6 +323,7 @@ def annex(K):
               seg(KN[0], vb, ua, vb), seg(ua, vb, ua, db), seg(ua, da, ua, va)):
         base_wall(K, w)
     end_face(K, seg(ua, V2, ua, V1), seg(ua, db, ua, da), 6, 1.0)           # NW: 3 pairs [seen sv_ent_nw_close]
+    name_over_doors(K, seg(ua, db, ua, da))
     end_face(K, seg(ub, V1, ub, V2), seg(ub, da, ub, db), 2, 0.95)          # SE [inferred: pattern of the NW end, one pair]
     # roof of the glazed cross, its skylights, and the covered link to KNB
     cross = [W2(*p) for p in ((ua, V1), (U1, V1), (U1, V0), (U2, V0), (U2, V1), (ub, V1), (ub, V2), (U2, V2), (U2, V3), (U1, V3), (U1, V2), (ua, V2))]
@@ -400,6 +409,7 @@ VIEWS = {
     "vo_annex": (((-5.0, 85.0, 30.0), (35.0, 22.0, 3.0), 30.0), (1024, 640)),
     "vo_top": (((29.5, 4.95, 700.0), (29.5, 4.951, 0.0), 87.5), (768, 768)),
     "sv_ent_nw": ak.sv_cam(25.6, 42.8, 2.5, 151, 0, 70, (1280, 577)),   # pano 1115a moved 2.6 m to match, sv_ent_nw_close.png
+    "sv_name": ak.sv_cam(25.6, 42.8, 2.5, 151, 2, 30, (1280, 577)),     # zoom on the lettering
     "sv_hall_ne_a": ak.sv_cam(24.3, 45.0, 2.5, 236, 0, 80, (1280, 577)),   # pano 1115a, sv_hall_ne_a.png
     "sv_hall_ne_b": ak.sv_cam(24.3, 45.0, 2.5, 297, 0, 80, (1280, 577)),   # pano 1115a, sv_hall_ne_b.png
     "vo_link": (((9.0, 47.0, 10.0), (14.3, 7.4, 3.0), 26.0), (1024, 640)),
