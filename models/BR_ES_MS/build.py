@@ -17,7 +17,7 @@ import modelkit as mk  # noqa: E402
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 F = bk.Frame(HERE, 4973044)
-LO_MERGE = {"cf_roof_gravel": "cf_concrete_grey", "cf_mullion_black": "cf_trim_dark"}
+LO_MERGE = {"cf_roof_white": "cf_concrete_grey", "cf_mullion_black": "cf_trim_dark"}
 
 # ------------------------------------------------------------- BUILD ----
 NAME = "Earth Sciences - Mathematical Sciences link"
@@ -31,14 +31,20 @@ DECK = F.floor("MS/F01")        # MS 01; ES 01 is 0.1 m higher (step hidden in E
 # soffit (4.0 m over Campus Pl NW), top of the concrete deck band, glazing head, roof.
 Z = (-0.5, 0.35, 2.8, 3.4)
 MATS = {"band": "cf_concrete_grey", "glass": "cf_glass_dark", "frame": "cf_mullion_black",
-        "fascia": "cf_trim_dark", "roof": "cf_roof_gravel", "soffit": "cf_concrete_grey"}
+        "fascia": "cf_trim_dark", "roof": "cf_roof_white", "soffit": "cf_concrete_grey"}
+SEAM_X = (-55.9, -48.6, -37.7)  # raised light joints across the smooth pale roof [seen City aerial 2026-09]
 POST_X = (-5.9, 6.0)            # square concrete columns either side of the lane, under both faces [seen SV 2023]
 
 
 def build():
     K = ak.Kit()
+    K.tint["cf_roof_white"] = (0.80, 0.78, 0.74)          # pale grey-beige membrane [seen City aerial 2026-09]
     a, b, c, d = F.nb("MS", X_ES, Y0), F.nb("MS", X_MS, Y0), F.nb("MS", X_MS, Y1), F.nb("MS", X_ES, Y1)
     bk.pedway(K, mk.ring([a, b, c, d]), [(b, c), (d, a)], Z, MATS, mullion=2.0)
+    for x in SEAM_X:
+        ring = [F.nb("MS", *q) for q in ((x - 0.12, Y0 + 0.05), (x + 0.12, Y0 + 0.05), (x + 0.12, Y1 - 0.05), (x - 0.12, Y1 - 0.05))]
+        with K.tinted((1.15, 1.15, 1.15)):
+            ak.prism(K, mk.ring(ring), Z[3], Z[3] + 0.08, "cf_roof_white", "cf_roof_white", tag="hi")
     bk.tilt(K, a, DECK, b, DECK)
     clear = [bk.post(F, K, (x, y), 0.6, DECK + Z[0], "cf_concrete_grey")
              for x in POST_X for y in (a[1] + 0.4, d[1] - 0.4)]

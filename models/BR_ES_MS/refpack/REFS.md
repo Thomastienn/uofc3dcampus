@@ -42,3 +42,8 @@ z = 0 is the viewer terrain at the origin, `G0` in build.py (a port of `y()`), a
 neighbour level is converted with that neighbour's own base: z = base(code) + z_local - G0.
 The deck therefore meets the neighbour floors exactly as the viewer draws them. If
 `data/terrain.json` is regenerated, rebuild this model (build.py reads it at build time).
+
+## Roof 2026-12-21
+
+Smooth pale grey-beige roof with three raised light joints (MS frame x -55.9, -48.6, -37.7), was gravel. [seen City aerial 2026-09,
+local/remodel/aerial_2026/ES.jpg] Glazing, posts and fascia are unchanged: no photo newer than the May 2023 Street View note was found.
