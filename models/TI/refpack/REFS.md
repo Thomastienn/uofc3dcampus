@@ -48,7 +48,8 @@ the 2026 panos, so they still count where a 2026 tree hides the wall.
 | SE block raised middle | u -3.4..16.5, n -21.2..2.4, roof 13.1, parapet 13.5; juts 0.9 m out of the SE face | [lidar 13.5] [plan]; the NW end at n 2.4 [aerial 2026] [seen ref2] |
 | SE block NE strip | u 16.4..30.3, plus n 2.4..7.55 between the raised middle and the box; roof 11.1, parapet 11.5 | [lidar 11.5] [aerial 2026] |
 | Raised middle above the low roofs | grey panels between pale joints, no windows | [seen ref2]; NE and NW sides [inferred] |
-| Dark roof strips | flat, ~0.9 m wide, one on the raised middle, one on each low roof, one on the box, a pad round the penthouse | [aerial 2026]; walkway pads [inferred] |
+| Dark roof strips | flat, ~0.9 m wide, one on the raised middle, one on each low roof, one on the box, joined north of the raised middle, a pad round the penthouse | [aerial 2026]; walkway pads [inferred] |
+| Weathered roof rolls | light and dark strips 0.9-1.15 m wide along u, four tones, `ROLLS` in build.py; read off the aerial rectified per roof, tone per metre; lo has one mean tone per roof | [seen aerial Sep 2026]; NE strip's rolls at u < 19 are in shadow [inferred]; every other roll 5 % darker so that they read one by one [inferred] |
 | Penthouse | u 17.4..20.7, n 17.9..21.5, top 12.9 | [aerial 2026] [lidar 12.4-13.0] |
 | Spine ground storey | storefront at u -19.1 (head 3.35, at the soffit) and u 27.8 (header 3.0, glazed screen above) | [plan F01] [seen ref1, ref2, sv_sw] |
 | SW soffit | flat and pale to u -25.4, then timber sweeping down (steep, then flat) to z 2.5 at the SE block; 3.35 at the storefront; timber sides | [seen sv_SWdoor, sv_SWdoor_z2 2026, ref2]; low point +-0.4 m |
@@ -87,7 +88,7 @@ OSM nodes: A (18.7, 26.2) main, double, level 0 (NE spine end); B (-24.9, 1.3) m
 
 | Item | Model | Mark |
 |---|---|---|
-| A: NE spine end, n ~12.8; double leaf (gold-brown frame), sidelights, header at 3.0, glazed screen leaning out up into the open box, between two rust-brown timber cheeks; level concrete, no steps/ramp/canopy | `ak.entrance` doors=2, recess 1.0, head 2.4, top 3.0; cheeks 0.45 m wide, lean 1 m to z 5.2 | [seen sv_NE, sv_NEdoor_z 2026-05, sv_NW 2026-06, ref1] |
+| A: NE spine end, n ~12.8; double leaf (gold-brown frame), sidelights, header at 3.0, glazed screen leaning out up into the open box, between two timber cheeks, rust-brown at the front, orange-brown on the broad sides; level concrete, no steps/ramp/canopy | `ak.entrance` doors=2, recess 1.0, head 2.4, top 3.0; cheeks 0.45 m wide, lean 1 m to z 5.2 | [seen sv_NE, sv_NEdoor_z 2026-05, sv_NW 2026-06, ref1] |
 | A: exact leaf width, sidelight pane count, post lean angle | 0.95 m leaves, 3.6 m opening | [inferred] |
 | B: SW spine end under the sloped wood soffit, door pair, level | `ak.entrance` doors=2, head 2.4, top 3.35, n 13.9 (OSM B) | [seen sv SW 2026-06] |
 | B: 2 leaves vs OSM hinged | 2 leaves | [inferred], photos not conclusive |

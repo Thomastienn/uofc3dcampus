@@ -7,6 +7,7 @@ both ends, between a NW block and a SE block. The SE block has a raised middle t
 of the box. The blocks are clad in vertical strips of ~1.55 m between proud dark joint bars, each
 strip laid in 0.4 m courses: charcoal, some brown, a few pale. FACES lists windows and pale courses
 strip by strip, read off rectified photos of 2016-2026; the brown and mid-grey courses are random.
+ROLLS lists the light and dark weathered membrane rolls of each roof, read off the Sep 2026 aerial.
 The spine axis runs ~31 deg north of east; (u, n) below are metres along / across it.
 
 Run inside Blender (headless is fine):
@@ -15,6 +16,7 @@ Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.
 Outputs in OUT: TI.blend, TI.glb (hi), TI_md.glb, TI_lo.glb, meta.json, renders/.
 """
 
+import itertools
 import math
 import os
 import random
@@ -48,7 +50,8 @@ A = math.radians(31.0)
 COAL, MID, BROWN = (0.4, 0.395, 0.385), (0.46, 0.455, 0.445), (0.455, 0.425, 0.39)
 PALE, INFILL, BAR = (0.74, 0.735, 0.68), (0.6, 0.595, 0.57), (0.25, 0.235, 0.215)
 FIN, COPING, RUST = (0.37, 0.34, 0.3), (0.8, 0.8, 0.77), (0.62, 0.32, 0.22)
-PAD = (0.5, 0.5, 0.5)            # dark walkway strips on the roofs, on top of the roof tint
+CHEEK = (0.52, 0.37, 0.2)        # broad side of the timber cheeks at entrance A: orange-brown, not the rust of their front [sv_NW 2026]
+PAD = (0.36, 0.36, 0.36)           # dark walkway strips on the roofs, on top of the roof tint
 COURSE = 0.4
 LOW, UP = (0.65, 4.6), (6.15, 9.6)   # window sill, head: lower (transom at 3.2) and upper storey
 LOW_TOP = 6.05                   # a pale infill panel fills LOW head to here, and UP head to the coping
@@ -74,6 +77,19 @@ FACES = {
     "se_se": (0.5, 0.2, ["", "4.6", "7.4+", ""]),
     "mid_se": (0.2, 0.2, ["", "10.4", "8.2 5.4", "12.2", "7", "9.4+", "5.8", "11.4 8", "", "10.2 5", "7.4", "12", "U"]),
     "ne_se": (0, 0, ["", "4.7+ 3.6", "4.9", "", "", "", "L", "2.5+", ""]),
+}
+# Weathered membrane rolls along u, read off the rectified City aerial of Sep 2026: first (north) edge n, roll width, u0, u1, then one
+# entry per roll: tone up to that u, ... to the end. D / M / L = dark / mid / light grey, "." = the plain pale roof.
+TONES = {"D": 0.75, "M": 0.88, "L": 0.95, ".": 1.0}     # set on the render: 143, 165, 178, 191 in the aerial
+ROLLS = {
+    "box": (17.2, 0.92, -27.5, 40.3, "L -18 . / M -10 L / M -24 L -14 M -8 L 38 . / M -6 . 16 L / M -12 L -6 M 10 L 16 . 24 L"
+            " / M -6 . -2 M 10 L 26 . 34 L / M -6 . -2 M 10 L 30 . 36 L / M -8 . -2 M 28 . 36 L / M 4 D 18 M 26 L / M 26 L"),
+    "nw": (35.8, 1.15, -10.8, 23.5, ". 7 L / L / L 15 M / L -2 . / . / . / . / L 16 . / L / . -1 L / . / . -1 L"),
+    "mid": (2.0, 0.877, -3.0, 16.1, "D -1 L 6 M 13 . / M 6 D 12 M / M 6 D 13 L / D / D 7 M / M 2 D 11 M / D 13 L / D / M 0 D / D / D 7 L"
+            " / L 6 D / M 8 L / M 6 D / L / L / L 6 D 13 L / M / D 13 L / L / L / L / M 11 L / M 11 L / M / M 5 L"),
+    "ne": (7.1, 0.874, 16.8, 29.9, ". / . / . / . / . / L 22 . / L / L / . / L / M / M / M / M / M / L / . / . / L / M / M / M / L / M / M"
+           " / M / L / . / . / . / ."),     # u < 19 is in shadow there [inferred]
+    "sw": (7.1, 0.932, -10.6, -3.8, ". / . / . / . / . / . / . / L / . / L / . / . / L / . / L / L / . / L / M"),
 }
 
 
@@ -198,9 +214,30 @@ def soffit_z(u):
 
 
 def pad(K, z, u0, u1, n0, n1):
-    """Dark walkway strip lying on a roof at z."""
+    """Dark walkway strip lying on a roof at z, over its rolls."""
     with K.tinted(PAD):
-        K.poly("md", ROOF, rect(u0, u1, n0, n1), z + 0.03)
+        K.poly("md", ROOF, rect(u0, u1, n0, n1), z + 0.06)
+
+
+def rolls(K, name, z):
+    """Weathered rolls of ROLLS[name] on a roof at z; lo gets one patch in their mean tone."""
+    n, width, u0, u1, spec = ROLLS[name]
+    area = total = 0.0
+    top = n
+    with K.tinted(COPING):                              # the roof inside parapet() has this tint too
+        for i, row in enumerate(r.split() for r in spec.split(" / ")):
+            foot, seam = n - width, 0.95 if i % 2 else 1.0     # every other roll a touch darker: the rolls read one by one
+            a = u0
+            for tone, end in itertools.zip_longest(row[::2], row[1::2]):
+                b = u1 if end is None else float(end)
+                area, total = area + (b - a) * (n - foot), total + (b - a) * (n - foot) * TONES[tone]
+                if tone != ".":
+                    with K.tinted((TONES[tone] * seam,) * 3):
+                        K.poly("md", ROOF, rect(a, b, foot, n), z + 0.03)
+                a = b
+            n = foot
+        with K.tinted((total / area,) * 3):
+            K.poly("lo_only", ROOF, rect(u0, u1, n, top), z + 0.03)
 
 
 def parapet(K, ring, z):
@@ -227,6 +264,7 @@ def blocks(K):
             u = 0.55 + i * 1.04
             w_fins.box(K, "lo", PANEL, u - 0.05, u + 0.05, 0, hnw + 0.9, 0.05, 0.6, back=True)
     parapet(K, ring_un(nw), hnw)
+    rolls(K, "nw", hnw)
     pad(K, hnw, 15.6, 22.4, 18.0, 23.4)
     with K.tinted(COPING):
         ak.prism(K, rect(17.4, 20.7, 17.9, 21.5), hnw, 12.9, PANEL, ROOF)     # stair/lift penthouse [aerial 2026, lidar]
@@ -254,6 +292,7 @@ def blocks(K):
     with K.tinted(COAL):
         jamb1.quad(K, "lo", PANEL, 0, jamb1.L, 0, hsw + PAR)
     parapet(K, ring_un(sw), hsw)
+    rolls(K, "sw", hsw)
     pad(K, hsw, -4.8, -4.0, -9.5, 4.9)
 
     w_se, w_ne, w_in, w_step, *_ = walls_un(ne)
@@ -264,7 +303,9 @@ def blocks(K):
         w_in.quad(K, "lo", PANEL, at(w_in, 30.3, 7.55), at(w_in, UNE - 0.05, 7.55), 0, ZB)
         w_step.quad(K, "lo", PANEL, 0, w_step.L, hsw, hne + PAR)     # step up from the SW strip's roof
     parapet(K, ring_un(ne), hne)
-    pad(K, hne, 18.3, 19.3, -17.2, 4.5)
+    rolls(K, "ne", hne)
+    pad(K, hne, 18.3, 19.3, -17.2, 4.9)
+    pad(K, hne, -3.0, 18.3, 4.1, 4.9)                   # joins the two walkways [aerial 2026]
 
     head = 2.6                                          # ground storey of the raised middle: one low glass strip [seen sv_SEmid]
     w_se, *upper = walls_un(mid)
@@ -284,6 +325,7 @@ def blocks(K):
                 u = i * w.L / round(w.L / 1.55)
                 w.box(K, "md", PANEL, u - 0.05, u + 0.05, hsw + PAR, hhi + PAR - 0.12, 0, 0.06)
     parapet(K, ring_un(mid), hhi)
+    rolls(K, "mid", hhi)
     pad(K, hhi, 5.6, 6.5, -19.0, 1.2)
 
 
@@ -321,11 +363,12 @@ def screen(K, w, zh):
             u = i * w.L / 7
             ak.rod(K, "md", FRAME, P(u, o(za) - 0.27, za), P(u, o(zb) - 0.27, zb), 0.08)
     w.box(K, "md", FRAME, 0, w.L, zh - 0.1, zh + 0.05, 0, o(zh) - 0.25)
-    with K.tinted(RUST):
-        for u0, u1 in ((1.0, 1.45), (w.L - 1.45, w.L - 1.0)):
-            for za, zb in ((0, ZB), (ZB, zt)):
-                fa, fb = o(za), o(zb)
+    for u0, u1 in ((1.0, 1.45), (w.L - 1.45, w.L - 1.0)):
+        for za, zb in ((0, ZB), (ZB, zt)):
+            fa, fb = o(za), o(zb)
+            with K.tinted(RUST):
                 K.face("lo", PANEL, [P(u0, fa, za), P(u1, fa, za), P(u1, fb, zb), P(u0, fb, zb)], n)
+            with K.tinted(CHEEK):
                 for u, s in ((u0, -1), (u1, 1)):
                     K.face("lo", PANEL, [P(u, -3.8, za), P(u, fa, za), P(u, fb, zb), P(u, -3.8, zb)], (w.t[0] * s, w.t[1] * s, 0))
 
@@ -340,10 +383,11 @@ def glass_box(K):
             w.quad(K, "lo", PANEL, 0, w.L, ZT - 0.25, ZT)
     with K.tinted(COPING):
         ak.parapet(K, box, ZR, ZT - ZR, PANEL, PANEL, ROOF, t=0.25)
+    rolls(K, "box", ZR)
     pad(K, ZR, -8.0, 17.6, 14.1, 15.0)
 
     # NE cantilever: open below, so its inside shows: pale glass walls with white mullions, white ceiling [seen ref1, sv_NE 2026]
-    tip = rect(UNE, u1, n0 + 0.1, n1 - 0.1)
+    tip = rect(UNE, u1 - 0.1, n0 + 0.1, n1 - 0.1)      # inset on all three sides, or the rims' ends lie in the glass
     s, e, n, _ = ak.walls(tip)
     for w in (s, e, n):
         with K.tinted((0.8, 0.88, 0.84)):              # daylight through the glass: a light panel, not a dark mirror
