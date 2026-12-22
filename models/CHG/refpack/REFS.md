@@ -16,9 +16,9 @@ HRDEM 1 m (2020) DSM/DTM. **[sat]** = Esri World Imagery. **[plan]** = UCalgary 
   side relative to z 0: N +0.3, NE -0.1, E -0.5, S -0.2, W -0.3 [lidar]. Walls start at z -0.7.
 - Footprint: floor 01 plan outline (data/layout.json placement) [plan], the 0.5 m notches at the
   N tip and the E/SE corners dropped. OSM way/4976659 "University Theatre" agrees (IoU ~0.88).
-- Split into three volumes by the LiDAR roof steps [lidar]: HALL (auditorium room 100 + W lobby),
-  LOW (N office arm rooms 122-127 + stage room 102 and backstage, E), LINK (SW corridor
-  101Y/101Z to CHF).
+- Split by the LiDAR roof steps [lidar]: HALL (auditorium + lobby ring), STAGE (NE part of room 100, 0.5 m
+  lower), NARM (N office arm), BACK (backstage 102, E) and LINK (lobby 101Z / 201Y to CHF). Floor 02 of the
+  LINK (rooms 203-207) stands 1.9 m further out on the SE side than floor 01 [plan 02][aerial 2026].
 - Neighbours / shared walls: the NE faces (N arm and stage, (0.85, 32.3) to (28.4, -15.8)) abut
   TFDL, which was built against them in 2011 (LiDAR shows TFDL's 12 m podium right at the line;
   a 2022 Street View pano inside TFDL's Nickle Galleries shows a finned board-formed concrete wall,
@@ -29,32 +29,45 @@ HRDEM 1 m (2020) DSM/DTM. **[sat]** = Esri World Imagery. **[plan]** = UCalgary 
 
 | Part | z top (m) | Mark |
 |---|---|---|
-| HALL walls | 8.8, then a fascia flaring 0.3-1.3 m out to a smooth arc, top 9.7 | height [lidar 10.1 above datum]; flare [seen vo_sv_n_160z, 2019]; arc [sat] |
-| HALL roof | 9.4 inside a 0.3 m upstand, flat grey membrane | [lidar][sat] |
-| LOW (N arm + stage) | parapet top 7.8, roof 7.4 | [lidar 8.2] |
-| LINK | parapet top 8.1, roof 7.7 | [lidar 8.4-8.6] |
+| HALL roof | 9.7, roof 9.5; fascia 0.65 m, soffit sloping in and down from it | height [lidar]; fascia and soffit [seen Flickr 2008, 2011] |
+| STAGE roof | 9.2, overhangs its SE and NW walls by 0.7 m | [lidar 9.6 above datum][aerial 2026][seen 2008] |
+| NARM, BACK | parapet top 7.8, roof 7.4 | [lidar 8.2] |
+| LINK | parapet top 8.1, roof 7.7; floor 02 underside 3.9 | [lidar 8.4-8.6]; 3.9 [inferred] |
 
-- The W and S hall walls step in and out by about 1.2 m between facets (outer corners at R 19.5,
-  inner at R 18.2 about (2.14, 1.28)) [plan]; the roof fascia above them is one smooth arc [sat].
-- HALL E edge (line x 12-13) and N edge ((-8.7, 16.2) to (13, -3)) follow the LiDAR 10 m region,
-  within ~1 m; the SE corner of the hall is cut at (10.5, -17.25) instead of the LiDAR's ~(12, -19.5)
-  to avoid a 30 degree sliver [lidar, simplified].
+- HALL roof outline [aerial 2026, fitted to four plan corners, residual 0.12 m]: one circular arc, centre
+  (1.8, 1.1), R 20.8 m (rms 0.16 m), closed by two straight edges N and E. The walls below it step between
+  R 18.2 and 19.5 [plan], so the roof overhangs them by 1.3-2.6 m.
 
 ## Faces
 
 | Face | Treatment | Mark |
 |---|---|---|
-| N arm NW face (tip to (-13.5, 24)) | blank board-formed concrete, horizontal boards, thin coping, joint line at ~6 m | [seen] Street View Jul 2019 |
-| HALL W face (lobby) | stepped board-formed concrete facets, flared fascia on top; one door pair | facets/flare [seen 2019, through trees]; door [inferred] |
-| N arm W face | blank, one small flush dark brown door at stair 127Y | door look [seen sv 2026-06]; position [plan]; the photo wall top slopes up to the E and a pale vertical-fluted section lies E of it: not modelled, extent unverified [inferred absent] |
-| HALL S face | stepped facets, blank, exit door pair at stair 105Y (E end) | [plan]; S side hidden by trees in every source |
-| SE stage end (16.7 m) | blank concrete, overhead loading door 11.6-14.4 m from the W end, 3.6 m tall | [seen 2008 Flickr photo, via the earlier pack] |
-| LINK NW / SE faces | blank concrete | [inferred] (trees) |
+| N arm NW end | smooth board-formed concrete, flat top, one door | [seen] sv_N_door_zoom Jun 2026; flat top also 2011 |
+| N arm W | square vertical fins 0.15 m wide and deep at 0.3 m pitch on a smooth base (top 0.55 m above grade) that stands 0.1 m proud | [seen] la_N_fins 2025, sv_N_wall Jun 2026 |
+| HALL W, S | the same fins on every stepped facet, up to the soffit | first W facet [seen] 2011 (trees since); the rest [inferred] |
+| BACK SW | the same fins | [seen] Flickr 2008 |
+| BACK SE end | smooth boards, pale loading door in a pale frame | [seen] Flickr 2008; no newer photo |
+| LINK NW | tall dark windows (head 6.65 m) between concrete piers 1.3 m wide, 0.25 m proud | windows [seen] 2011; three piers and their places [plan 01, 02] (2020) |
+| LINK SE | blank, floor 02 stands out | outline [plan]; windows unknown, not drawn |
 | NE faces | blank, abut TFDL | [lidar][seen interior 2022] |
-| Concrete colour | tan-grey (tint 0.93, 0.91, 0.87) | [seen sv 2026-06, 2019] |
-| Roofs | grey membrane; 2 hatches, 3 small exhaust fans on the hall, a vent box on the stage roof, a hatch on the N arm | membrane [sat]; units [inferred] (sat shows only small spots) |
+| Roofs | neutral grey membrane; three pale raised joints on the hall; cowls along the hall E wall, a gooseneck on BACK | [aerial 2026][seen 2008] |
 
-Not modelled: the radial roof seams on the hall (sat), interior-facing details, any signage.
+Not modelled: puddle stains, the louvre grille in the base (one short piece seen 2025), the loading dock kerb
+and rail (2008; the terrain has the dock), any signage.
+
+## Changes 2026-12-21
+
+| Change | Photo and date |
+|---|---|
+| Vertical fins on a base instead of smooth concrete | la_N_fins 2025, sv_N_wall Jun 2026, Flickr 2008 and 2011 |
+| N door moved from the W face to the NW end wall, now a dark brown pair 1.8 x 2.5 m | sv_N_door_zoom Jun 2026: its edges lie on bearings 78.1 and 79.0 from the pano, 11-13 m from the W corner, at the end of corridor 126Z |
+| Smooth round hall roof with overhang, straight N and E edges, separate lower stage roof | City aerial Sep 2026, LiDAR 2020 |
+| Lobby windows and piers in the link, link floor 02 overhang | Flickr 2011, floor plans 2020 |
+| Invented hatches and fans removed, roof joints and seen vents added, neutral roof colour | City aerial Sep 2026 |
+| Loading door pale, floor at dock level | Flickr 2008, LiDAR |
+
+Searched 2026-12-21 without a view of CHG: Look Around at 51.077119,-114.130640, 51.076876,-114.129871 and
+51.076790,-114.129960 (they snap to University Court, the TFDL S walk and University Way).
 
 ## Cameras
 
@@ -63,12 +76,13 @@ Not modelled: the radial roof seams on the hall (sat), interior-facing details, 
 - View-only (`../renders/view_only/`): `vo_sv_n_170`, `vo_sv_n_160z` (Street View pano
   CIHM0ogKEICAgICUzMTz1AE, Jul 2019). The pano is listed at (0.9, 45.1) but the views only fit from
   about (-19.3, 36.4, 2.6): placed from the N arm wall-top elevation angle and the bearing of its
-  W corner. `vo_top` against `../refs/view_only/vo_esri.jpg` for the roof.
+  W corner. `vo_la_fins` (Look Around 2025),
+  `vo_fl_2011` (8 points, rms 7 px), `vo_fl_2008` (7 points, rms 5 px). `vo_top` against `../refs/view_only/vo_esri.jpg` for the roof.
 
 ## Entrances
 No OSM `entrance` node lies on the footprint (nearest public-looking ones, (8.3, 46.4) level 1 wheelchair and (-45.8, 9.9), are 15-30 m off and belong to TFDL/CHF; (-14.0, -16.9) and (-18.3, -19.2) are `access=private`). All four doors are modelled with `ak.entrance` (cameras `ent_N`, `ent_S`, `ent_Wlobby`, `ent_SE`):
 - `ent_Wlobby`: W lobby face, glazed pair with transom, dark frames. Position and look [inferred] (the plan shows a lobby, no photo shows its door). Likely the public entrance.
-- `ent_N` (exit stair 127Y): one 0.9 x 2.1 m single-leaf solid dark brown flush door, no canopy, steps, transom or glazing, [seen sv 2026-06, UC Geospatial pano, view-only]; position [plan] (matched to the photo by direction only). Cmp: `renders/cmp_ent_N_before_after.jpg`; view-only check `renders/view_only/cmp_vo_sv_n_door.jpg` (camera `vo_sv_n_door`).
+- `ent_N` (corridor 126Z, NW end wall): flush solid dark brown pair, no canopy, steps or glazing [seen sv 2026-06]. Check: `renders/view_only/vo_sv_n_door.png`.
 - `ent_S` (exit stair 105Y): solid metal pair. Position [plan], look [inferred].
-- Still [inferred] (no photo): Wlobby, S, SE position, N/NE face details, LINK faces, hall W/S facade rhythm, N arm wall-top slope.
-- `ent_SE`: SE stage-end loading door, 2.8 x 3.6 m, ribbed dark leaf. [seen 2008 Flickr, via the earlier pack].
+- Still [inferred] (no photo): Wlobby, S.
+- `ent_SE`: SE stage-end loading door, 2.8 m wide, pale leaf and frame. [seen 2008 Flickr].
