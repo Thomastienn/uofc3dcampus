@@ -6,12 +6,15 @@ import numpy as np
 import shapely
 from shapely.geometry import LineString, MultiPoint, Point, Polygon
 
+from floorplan_geom import flatten
+
 STEP = 0.4  # m, outline sampling for the medial axis
 SPUR = 1.6  # m, medial-axis branches into corners shorter than this are dropped
 SEG = 3.0  # m, longest corridor edge after simplification
 TREAD_RUN = (0.2, 0.5)  # m, offset between neighbouring tread lines of a step set (viewer/src/interior/steps.ts RUN)
 TREAD_WIDE = 3.5  # m, tread lines longer than this are a rail or ramp edge pair unless 4+ run side by side (steps.ts WIDE)
 CLEAR = 0.25  # m, bends of a path inside a space keep this far off its walls where the space is wide enough
+HOLE = 1.2  # m, longest side of a hole in a space left out: a pillar
 LOOK = 400  # candidate spots per space when looking for one that sees all its doors
 
 
@@ -34,9 +37,12 @@ def bends(area, a, b):
         if i is None or i == 1:
             break
         todo.discard(i)
-        for j in todo:
-            d = dist[i] + math.dist(pts[i], pts[j])
-            if d < dist.get(j, math.inf) and sees(area, pts[i], pts[j]):
+        # only what is nearer than before, and than b: no shortest walk to b goes past it
+        near = [(j, d) for j in todo if (d := dist[i] + math.dist(pts[i], pts[j])) < min(dist.get(j, math.inf), dist.get(1, math.inf))]
+        if not near:
+            continue
+        for (j, d), clear in zip(near, area.contains(shapely.linestrings([(pts[i], pts[j]) for j, _ in near]))):  # sees(), all at once
+            if clear or pts[i] == pts[j]:
                 dist[j], prev[j] = d, i
     if 1 not in dist:
         return None
@@ -262,3 +268,13 @@ def step_lines(lines):
 def polygon(xf, ring):
     p = Polygon(to_world(xf, ring))
     return p if p.is_valid else p.buffer(0)
+
+
+def space_polygon(xf, s, prims):
+    """A space as the plan draws it, holes and all: `polygon` is only the largest ring of its shape, and a block of rooms
+    inside a ring corridor touches it, doors included, along another. prims: {primitive id: primitive} of its floor.
+    shortcut: a second piece of a room (43 on campus) is still left out, take it in when one needs its doors."""
+    p = polygon(xf, s["polygon"])
+    rings = [polygon(xf, r) for i in s.get("shapeIds", ()) if i in prims for r in flatten(prims[i].get("commands", []))]
+    holes = [q for q in rings if max(q.bounds[2] - q.bounds[0], q.bounds[3] - q.bounds[1]) > HOLE and q.area < 0.99 * p.area] if len(rings) > 1 else []
+    return p.difference(shapely.union_all(holes)) if holes else p

@@ -1,6 +1,6 @@
 import math
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -259,6 +259,25 @@ def test_open_stair_has_no_door_a_stairwell_does():
     assert leaves([c, ("stair", box(5, 2, 6.5, 8))]) == []
     well = [[5, 2.1], [6, 2.1], [6, 2], [7, 2], [7, 2.1], [8, 2.1], [8, 8], [5, 8]]
     assert leaves([c, ("stair", well)]) == [(6.5, 2.0, 1.0)]
+    assert leaves([c, ("stair", box(5, 2, 6.1, 8)), ("room", box(0, 2.1, 4.9, 8)), ("room", box(6.2, 2.1, 9, 8))]) == [(5.55, 2.0, 1.1)]
+
+
+def test_doors_on_both_sides_of_a_column_in_the_wall():
+    """MS 205: two 1 m doorways with 1 m of wall (0.1 m) between them, a 0.5 m column in the middle of that wall."""
+    room = [[0, 2.1], [2, 2.1], [2, 2], [3, 2], [3, 2.1], [3.3, 2.1], [3.3, 2.6], [3.8, 2.6], [3.8, 2.1], [4, 2.1], [4, 2], [5, 2], [5, 2.1], [8, 2.1], [8, 8], [0, 8]]
+    assert leaves([("corridor", box(0, 0, 30, 2)), ("room", room)]) == [(2.5, 2.0, 1.0), (4.5, 2.0, 1.0)]
+
+
+def test_a_room_inside_a_ring_corridor_keeps_its_door():
+    """MS floor 5: a room in the hole of a corridor drawn as one shape of two rings, its door the 1 m where it meets the hole."""
+    path = lambda r: [["M", *r[0]], *(["L", *q] for q in r[1:]), ["Z"]]  # noqa: E731
+    outer, hole = box(0, 0, 20, 12), box(3, 3, 17, 9)
+    f = {"id": "B/F01", "order": 1, "primitives": [{"id": "p", "commands": path(outer) + path(hole)}], "spaces": [
+        {**space("B/F01/c", "corridor", outer), "shapeIds": ["p"]},
+        space("B/F01/r", "room", [[3.2, 3.2], [8, 3.2], [8, 3], [9, 3], [9, 3.2], [16.8, 3.2], [16.8, 8.8], [3.2, 8.8]])]}
+    d = {"floors": [f]}
+    g, _ = bg.build("B", d, entry(d))
+    assert [(n["point"], "rot" in n) for n in g["nodes"] if n["kind"] == "door"] == [([8.5, 3.0], True)]
 
 
 def test_rooms_side_by_side_with_no_wall_between_have_no_door_where_they_meet():
@@ -545,3 +564,81 @@ def test_a_floor_with_no_usable_space_is_empty_not_an_error():
     d = {"floors": [floor("B/F01", 1), {"id": "B/F02", "order": 2, "spaces": [space("B/F02/s", "room", [[0, 0], [1, 1]])]}]}
     g, _ = nav_building.build("B", d, entry(d))
     assert {n["floorId"] for n in g["nodes"] if n["floorId"] != "outdoor"} == {"B/F01"}
+
+
+def plan_of(bid):
+    d = nav_building.json.loads((bg.DATA / f"{bid}.json").read_text())
+    return d, nav_building.json.loads((bg.DATA / "layout.json").read_text())["buildings"][bid]
+
+
+def built(bid, *floors):
+    """Graph of some floors of a real building, as build_graph.py reads them, and {space label: node id}."""
+    d, e = plan_of(bid)
+    d["floors"] = [f for f in d["floors"] if f["id"] in floors]
+    g, _ = bg.build(bid, nav_building.by_hand(d, e["floors"]), e)
+    return g, {s["label"]: s["id"] for f in d["floors"] for s in f["spaces"]}
+
+
+def reached(g, start):
+    adj = defaultdict(set)
+    for e in g["edges"]:
+        adj[e["from"]].add(e["to"]), adj[e["to"]].add(e["from"])
+    seen, todo = {start}, [start]
+    while todo:
+        for v in adj[todo.pop()] - seen:
+            seen.add(v), todo.append(v)
+    return seen
+
+
+def test_printed_crossings_are_building_links():
+    """Crossings on the university's Indoor Building Routes map (2025-11-04) whose corridors the plans draw meeting."""
+    pairs = [("AD/F01", "SS/FB1"), ("TFDL/F02", "HNSC/F2"), ("HNSC/F1", "MT/F01"), ("END/FB1", "ENG/FB1"), ("SA/FB1", "ST/FB1")]
+    ys, graphs, walks = {}, defaultdict(lambda: {"nodes": [], "edges": []}), {}
+    for fid in {f for p in pairs for f in p}:
+        bid = fid.split("/")[0]
+        d, e = plan_of(bid)
+        d["floors"] = [f for f in d["floors"] if f["id"] == fid]
+        d, ys[fid] = nav_building.by_hand(d, e["floors"]), e["floors"][fid]["y"]
+        graphs[bid]["nodes"] += bg.build(bid, d, e)[0]["nodes"]
+        walks[fid] = bg.areas(d["floors"][0], e["floors"][fid])
+    for g in graphs.values():
+        g["nodes"] = [n for n in g["nodes"] if n["kind"] != "exit"]
+    g, _, _ = bg.campus(graphs, ys, [], ys, lambda x, z: 0.0, None, walks)
+    links = {frozenset(n.rsplit("/", 1)[0] for n in (e["from"], e["to"])) for e in g["edges"] if e["kind"] == "building_link"}
+    assert not [p for p in pairs if frozenset(p) not in links]
+
+
+def test_hand_read_shafts_ride_and_a_room_that_is_no_elevator_does_not():
+    """MacKimmie Tower draws its cars without numbers, 15X on B1 is a room; Mathison Hall's cars are on all four floors."""
+    g, _ = built("MT", "MT/FB1", "MT/F01", "MT/F02")
+    rides = Counter(tuple(n.rsplit("/", 1)[0] for n in (e["from"], e["to"])) for e in g["edges"] if e["kind"] == "elevator")
+    assert rides == {("MT/FB1", "MT/F01"): 2, ("MT/F01", "MT/F02"): 5}
+    g, _ = built("MTH", "MTH/F1", "MTH/F2", "MTH/F3", "MTH/F4")
+    rides = [e for e in g["edges"] if e["kind"] == "elevator"]
+    assert len(rides) == 6 and all(len([x for x in g["edges"] if e["from"] in (x["from"], x["to"]) and x["kind"] == "walk"]) for e in rides)
+
+
+def test_classrooms_behind_seat_rows_or_in_an_undivided_hall_are_reached():
+    g, at = built("ENE", "ENE/F2")
+    hall = next(n["id"] for n in g["nodes"] if n["kind"] == "corridor" and math.dist(n["point"], (-174, -250)) < 6)
+    assert {at["241"], at["243"]} <= reached(g, hall)
+    g, at = built("SS", "SS/FB1", "SS/F01")
+    assert at["109"] in reached(g, at["18"])
+
+
+def test_mathison_hall_is_entered_through_its_hall_not_through_rooms():
+    d, e = plan_of("MTH")
+    d["floors"] = [f for f in d["floors"] if f["id"] == "MTH/F1"]
+    door = tuple(bg.build_layout.to_world([[51.0764647, -114.1247145]])[0])  # OSM entrance=yes at 100Z
+    g, _ = bg.build("MTH", nav_building.by_hand(d, e["floors"]), e, [door])
+    g["edges"] = [x for x in g["edges"] if not x.get("room") and "space" not in {n["kind"] for n in g["nodes"] if n["id"] in (x["from"], x["to"])}]
+    lift = [n["id"] for n in g["nodes"] if n["kind"] == "elevator"]
+    assert set(lift) <= reached(g, next(n["id"] for n in g["nodes"] if n["kind"] == "exit"))
+
+
+def test_hand_read_facts_name_spaces_and_floors_that_exist():
+    m = nav_building.MANUAL
+    for r in m["kinds"] + m["doors"]:
+        d, _ = plan_of(r["space"].split("/")[0])
+        assert r["label"] == next(s["label"] for f in d["floors"] for s in f["spaces"] if s["id"] == r["space"])
+    assert all(f in plan_of(f.split("/")[0])[1]["floors"] for r in m["shafts"] for f in r["floors"])

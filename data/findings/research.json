@@ -1,0 +1,2886 @@
+{
+ "formatVersion": 1,
+ "topic": "research",
+ "title": "Research",
+ "sources": {
+  "nserc": {
+   "name": "Natural Sciences and Engineering Research Council of Canada, NSERC's Awards Data",
+   "url": "https://open.canada.ca/data/en/dataset/c1b0f627-8c29-427c-ab73-33968ad9176e",
+   "licence": "Open Government Licence - Canada",
+   "read": "2026-12-21",
+   "made": "fiscal years 1991 to 2025"
+  },
+  "openalex": {
+   "name": "OpenAlex",
+   "url": "https://api.openalex.org/institutions/I168635309",
+   "licence": "CC0",
+   "read": "2026-12-21",
+   "made": null
+  },
+  "chairs": {
+   "name": "Canada Research Chairs, chairholders",
+   "url": "https://www.chairs-chaires.gc.ca/chairholders-titulaires/index-eng.aspx",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2026-05-13"
+  }
+ },
+ "methods": {
+  "department-home": {
+   "formula": "The dollars NSERC paid in the fiscal year to awards of each department, put on the building the department is based in: where its own contact page puts its office, or else as nserc_manual.json explains. A department with a single award that year is counted on campus instead.",
+   "wrongIf": "The department's people and labs are also in other buildings, which most departments' are, or it has moved since.",
+   "check": "For 16 of 17 departments the building also holds the most offices of their instructors, or as many as any other, as their public pages print them (Civil Engineering: ENF, not ENE)."
+  }
+ },
+ "places": {
+  "AD": [
+   {
+    "key": "nserc-money",
+    "label": "Federal science research money",
+    "value": 603000,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "For departments based here. Their work may happen in other buildings too.",
+    "series": [
+     {
+      "points": [
+       [
+        1991,
+        309760
+       ],
+       [
+        1992,
+        340211
+       ],
+       [
+        1993,
+        308568
+       ],
+       [
+        1994,
+        304311
+       ],
+       [
+        1995,
+        286128
+       ],
+       [
+        1996,
+        258471
+       ],
+       [
+        1997,
+        243669
+       ],
+       [
+        1998,
+        394041
+       ],
+       [
+        1999,
+        505146
+       ],
+       [
+        2000,
+        514270
+       ],
+       [
+        2001,
+        440552
+       ],
+       [
+        2002,
+        526850
+       ],
+       [
+        2003,
+        531029
+       ],
+       [
+        2004,
+        501457
+       ],
+       [
+        2005,
+        571062
+       ],
+       [
+        2006,
+        587339
+       ],
+       [
+        2007,
+        577377
+       ],
+       [
+        2008,
+        610213
+       ],
+       [
+        2009,
+        640113
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        851536
+       ],
+       [
+        2011,
+        717761
+       ],
+       [
+        2012,
+        811956
+       ],
+       [
+        2013,
+        813724
+       ],
+       [
+        2014,
+        551520
+       ],
+       [
+        2015,
+        702100
+       ],
+       [
+        2016,
+        504100
+       ],
+       [
+        2017,
+        591390
+       ],
+       [
+        2018,
+        482685
+       ],
+       [
+        2019,
+        437090
+       ],
+       [
+        2020,
+        481334
+       ],
+       [
+        2021,
+        513000
+       ],
+       [
+        2022,
+        651000
+       ],
+       [
+        2023,
+        653000
+       ],
+       [
+        2024,
+        659333
+       ],
+       [
+        2025,
+        603000
+       ]
+      ]
+     }
+    ],
+    "method": "department-home"
+   },
+   {
+    "key": "nserc-departments",
+    "label": "Departments based here",
+    "value": "Psychology $603 thousand, 14 awards",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "method": "department-home"
+   }
+  ],
+  "BI": [
+   {
+    "key": "nserc-money",
+    "label": "Federal science research money",
+    "value": 5016257,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "For departments based here. Their work may happen in other buildings too.",
+    "series": [
+     {
+      "points": [
+       [
+        1991,
+        3130517
+       ],
+       [
+        1992,
+        2922714
+       ],
+       [
+        1993,
+        2410882
+       ],
+       [
+        1994,
+        2719173
+       ],
+       [
+        1995,
+        2694216
+       ],
+       [
+        1996,
+        2295071
+       ],
+       [
+        1997,
+        1904139
+       ],
+       [
+        1998,
+        2714626
+       ],
+       [
+        1999,
+        3060971
+       ],
+       [
+        2000,
+        2713993
+       ],
+       [
+        2001,
+        2528337
+       ],
+       [
+        2002,
+        2650040
+       ],
+       [
+        2003,
+        3069526
+       ],
+       [
+        2004,
+        3138076
+       ],
+       [
+        2005,
+        3338002
+       ],
+       [
+        2006,
+        3396714
+       ],
+       [
+        2007,
+        3955282
+       ],
+       [
+        2008,
+        4203146
+       ],
+       [
+        2009,
+        4009824
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        4522403
+       ],
+       [
+        2011,
+        3834494
+       ],
+       [
+        2012,
+        3840575
+       ],
+       [
+        2013,
+        3354918
+       ],
+       [
+        2014,
+        3679691
+       ],
+       [
+        2015,
+        3770516
+       ],
+       [
+        2016,
+        4250990
+       ],
+       [
+        2017,
+        3791238
+       ],
+       [
+        2018,
+        2923228
+       ],
+       [
+        2019,
+        3967938
+       ],
+       [
+        2020,
+        3704286
+       ],
+       [
+        2021,
+        4657763
+       ],
+       [
+        2022,
+        4147592
+       ],
+       [
+        2023,
+        4588976
+       ],
+       [
+        2024,
+        4333138
+       ],
+       [
+        2025,
+        5016257
+       ]
+      ]
+     }
+    ],
+    "method": "department-home"
+   },
+   {
+    "key": "nserc-departments",
+    "label": "Departments based here",
+    "value": "Biological Sciences $5.0 million, 64 awards",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "method": "department-home"
+   }
+  ],
+  "CCIT": [
+   {
+    "key": "nserc-money",
+    "label": "Federal science research money",
+    "value": 1282000,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "For departments based here. Their work may happen in other buildings too.",
+    "series": [
+     {
+      "points": [
+       [
+        2008,
+        52300
+       ],
+       [
+        2009,
+        74733
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        45500
+       ],
+       [
+        2011,
+        73500
+       ],
+       [
+        2012,
+        273186
+       ],
+       [
+        2013,
+        46000
+       ],
+       [
+        2014,
+        158500
+       ],
+       [
+        2015,
+        187500
+       ],
+       [
+        2016,
+        117500
+       ],
+       [
+        2017,
+        206166
+       ],
+       [
+        2018,
+        255500
+       ],
+       [
+        2019,
+        244000
+       ],
+       [
+        2020,
+        266276
+       ],
+       [
+        2021,
+        195000
+       ],
+       [
+        2022,
+        360000
+       ],
+       [
+        2023,
+        735500
+       ],
+       [
+        2024,
+        655333
+       ],
+       [
+        2025,
+        1282000
+       ]
+      ]
+     }
+    ],
+    "method": "department-home"
+   },
+   {
+    "key": "nserc-departments",
+    "label": "Departments based here",
+    "value": "Biomedical Engineering $1.3 million, 37 awards",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "method": "department-home"
+   }
+  ],
+  "ENB": [
+   {
+    "key": "nserc-money",
+    "label": "Federal science research money",
+    "value": 3569756,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "For departments based here. Their work may happen in other buildings too.",
+    "series": [
+     {
+      "points": [
+       [
+        1991,
+        707781
+       ],
+       [
+        1992,
+        725836
+       ],
+       [
+        1993,
+        706971
+       ],
+       [
+        1994,
+        760760
+       ],
+       [
+        1995,
+        939589
+       ],
+       [
+        1996,
+        814332
+       ],
+       [
+        1997,
+        906893
+       ],
+       [
+        1998,
+        1022902
+       ],
+       [
+        1999,
+        911609
+       ],
+       [
+        2000,
+        977254
+       ],
+       [
+        2001,
+        962280
+       ],
+       [
+        2002,
+        1128911
+       ],
+       [
+        2003,
+        1467216
+       ],
+       [
+        2004,
+        1186879
+       ],
+       [
+        2005,
+        1469527
+       ],
+       [
+        2006,
+        1823206
+       ],
+       [
+        2007,
+        1872751
+       ],
+       [
+        2008,
+        2091201
+       ],
+       [
+        2009,
+        2535410
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        3488185
+       ],
+       [
+        2011,
+        4085770
+       ],
+       [
+        2012,
+        2935382
+       ],
+       [
+        2013,
+        3622981
+       ],
+       [
+        2014,
+        4813014
+       ],
+       [
+        2015,
+        4692771
+       ],
+       [
+        2016,
+        5683723
+       ],
+       [
+        2017,
+        5064736
+       ],
+       [
+        2018,
+        3293914
+       ],
+       [
+        2019,
+        4632728
+       ],
+       [
+        2020,
+        6401727
+       ],
+       [
+        2021,
+        5294270
+       ],
+       [
+        2022,
+        5169136
+       ],
+       [
+        2023,
+        4597750
+       ],
+       [
+        2024,
+        4773114
+       ],
+       [
+        2025,
+        3569756
+       ]
+      ]
+     }
+    ],
+    "method": "department-home"
+   },
+   {
+    "key": "nserc-departments",
+    "label": "Departments based here",
+    "value": "Chemical and Petroleum Engineering $3.6 million, 45 awards",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "method": "department-home"
+   }
+  ],
+  "ENE": [
+   {
+    "key": "nserc-money",
+    "label": "Federal science research money",
+    "value": 5641948,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "For departments based here. Their work may happen in other buildings too.",
+    "series": [
+     {
+      "points": [
+       [
+        1991,
+        1253742
+       ],
+       [
+        1992,
+        1377603
+       ],
+       [
+        1993,
+        1420698
+       ],
+       [
+        1994,
+        1368386
+       ],
+       [
+        1995,
+        1163802
+       ],
+       [
+        1996,
+        1137838
+       ],
+       [
+        1997,
+        1240907
+       ],
+       [
+        1998,
+        1367877
+       ],
+       [
+        1999,
+        1892276
+       ],
+       [
+        2000,
+        2088368
+       ],
+       [
+        2001,
+        2080453
+       ],
+       [
+        2002,
+        2317881
+       ],
+       [
+        2003,
+        2244365
+       ],
+       [
+        2004,
+        2434391
+       ],
+       [
+        2005,
+        2190480
+       ],
+       [
+        2006,
+        2884500
+       ],
+       [
+        2007,
+        3593087
+       ],
+       [
+        2008,
+        3419347
+       ],
+       [
+        2009,
+        2885058
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        3298666
+       ],
+       [
+        2011,
+        3126376
+       ],
+       [
+        2012,
+        2802199
+       ],
+       [
+        2013,
+        2253994
+       ],
+       [
+        2014,
+        2708560
+       ],
+       [
+        2015,
+        2734736
+       ],
+       [
+        2016,
+        2880932
+       ],
+       [
+        2017,
+        2531515
+       ],
+       [
+        2018,
+        3637765
+       ],
+       [
+        2019,
+        2950115
+       ],
+       [
+        2020,
+        3267132
+       ],
+       [
+        2021,
+        3143620
+       ],
+       [
+        2022,
+        4152881
+       ],
+       [
+        2023,
+        3617230
+       ],
+       [
+        2024,
+        5285811
+       ],
+       [
+        2025,
+        5641948
+       ]
+      ]
+     }
+    ],
+    "method": "department-home"
+   },
+   {
+    "key": "nserc-departments",
+    "label": "Departments based here",
+    "value": "Civil Engineering $4.5 million, 43 awards; Geomatics Engineering $1.2 million, 21 awards",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "method": "department-home"
+   }
+  ],
+  "ES": [
+   {
+    "key": "nserc-money",
+    "label": "Federal science research money",
+    "value": 3803795,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "For departments based here. Their work may happen in other buildings too.",
+    "series": [
+     {
+      "points": [
+       [
+        1991,
+        992878
+       ],
+       [
+        1992,
+        1121078
+       ],
+       [
+        1993,
+        1140036
+       ],
+       [
+        1994,
+        1428324
+       ],
+       [
+        1995,
+        1138110
+       ],
+       [
+        1996,
+        1295062
+       ],
+       [
+        1997,
+        1256575
+       ],
+       [
+        1998,
+        1013765
+       ],
+       [
+        1999,
+        1531304
+       ],
+       [
+        2000,
+        1759789
+       ],
+       [
+        2001,
+        2124934
+       ],
+       [
+        2002,
+        2124804
+       ],
+       [
+        2003,
+        1929353
+       ],
+       [
+        2004,
+        1627020
+       ],
+       [
+        2005,
+        2235787
+       ],
+       [
+        2006,
+        1963838
+       ],
+       [
+        2007,
+        2005051
+       ],
+       [
+        2008,
+        2159777
+       ],
+       [
+        2009,
+        4017235
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        7122664
+       ],
+       [
+        2011,
+        7098565
+       ],
+       [
+        2012,
+        8676218
+       ],
+       [
+        2013,
+        4151937
+       ],
+       [
+        2014,
+        2946675
+       ],
+       [
+        2015,
+        3156985
+       ],
+       [
+        2016,
+        3209585
+       ],
+       [
+        2017,
+        3447105
+       ],
+       [
+        2018,
+        3983429
+       ],
+       [
+        2019,
+        3568693
+       ],
+       [
+        2020,
+        4231399
+       ],
+       [
+        2021,
+        4706983
+       ],
+       [
+        2022,
+        4441675
+       ],
+       [
+        2023,
+        3049855
+       ],
+       [
+        2024,
+        3484447
+       ],
+       [
+        2025,
+        3803795
+       ]
+      ]
+     }
+    ],
+    "method": "department-home"
+   },
+   {
+    "key": "nserc-departments",
+    "label": "Departments based here",
+    "value": "Earth, Energy, and Environment $2.8 million, 33 awards; Geography $540 thousand, 17 awards; Anthropology and Archaeology $452 thousand, 9 awards",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "method": "department-home"
+   }
+  ],
+  "ICT": [
+   {
+    "key": "nserc-money",
+    "label": "Federal science research money",
+    "value": 4941065,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "For departments based here. Their work may happen in other buildings too.",
+    "series": [
+     {
+      "points": [
+       [
+        1991,
+        1883283
+       ],
+       [
+        1992,
+        1434346
+       ],
+       [
+        1993,
+        1306504
+       ],
+       [
+        1994,
+        1567708
+       ],
+       [
+        1995,
+        1380970
+       ],
+       [
+        1996,
+        1490376
+       ],
+       [
+        1997,
+        1333148
+       ],
+       [
+        1998,
+        1609073
+       ],
+       [
+        1999,
+        1630205
+       ],
+       [
+        2000,
+        1690754
+       ],
+       [
+        2001,
+        1586737
+       ],
+       [
+        2002,
+        3306089
+       ],
+       [
+        2003,
+        3438693
+       ],
+       [
+        2004,
+        3866608
+       ],
+       [
+        2005,
+        4456242
+       ],
+       [
+        2006,
+        4031176
+       ],
+       [
+        2007,
+        4279032
+       ],
+       [
+        2008,
+        4271871
+       ],
+       [
+        2009,
+        3792494
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        4809039
+       ],
+       [
+        2011,
+        5534377
+       ],
+       [
+        2012,
+        5511415
+       ],
+       [
+        2013,
+        5107445
+       ],
+       [
+        2014,
+        4546386
+       ],
+       [
+        2015,
+        4432294
+       ],
+       [
+        2016,
+        4461327
+       ],
+       [
+        2017,
+        4705667
+       ],
+       [
+        2018,
+        4564796
+       ],
+       [
+        2019,
+        4052640
+       ],
+       [
+        2020,
+        3730767
+       ],
+       [
+        2021,
+        3690911
+       ],
+       [
+        2022,
+        4222627
+       ],
+       [
+        2023,
+        4384419
+       ],
+       [
+        2024,
+        5057015
+       ],
+       [
+        2025,
+        4941065
+       ]
+      ]
+     }
+    ],
+    "method": "department-home"
+   },
+   {
+    "key": "nserc-departments",
+    "label": "Departments based here",
+    "value": "Electrical and Software Engineering $3.4 million, 66 awards; Computer Science $1.5 million, 40 awards",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "method": "department-home"
+   }
+  ],
+  "KNB": [
+   {
+    "key": "nserc-money",
+    "label": "Federal science research money",
+    "value": 1057300,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "For departments based here. Their work may happen in other buildings too.",
+    "series": [
+     {
+      "points": [
+       [
+        1991,
+        69160
+       ],
+       [
+        1992,
+        79360
+       ],
+       [
+        1993,
+        102368
+       ],
+       [
+        1994,
+        106400
+       ],
+       [
+        1995,
+        109858
+       ],
+       [
+        1996,
+        97300
+       ],
+       [
+        1997,
+        75375
+       ],
+       [
+        1998,
+        63030
+       ],
+       [
+        1999,
+        146953
+       ],
+       [
+        2000,
+        226670
+       ],
+       [
+        2001,
+        233700
+       ],
+       [
+        2002,
+        238550
+       ],
+       [
+        2003,
+        340279
+       ],
+       [
+        2004,
+        316721
+       ],
+       [
+        2005,
+        306225
+       ],
+       [
+        2006,
+        457989
+       ],
+       [
+        2007,
+        354200
+       ],
+       [
+        2008,
+        305861
+       ],
+       [
+        2009,
+        454277
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        666253
+       ],
+       [
+        2011,
+        772330
+       ],
+       [
+        2012,
+        822711
+       ],
+       [
+        2013,
+        1182735
+       ],
+       [
+        2014,
+        1014300
+       ],
+       [
+        2015,
+        760038
+       ],
+       [
+        2016,
+        686700
+       ],
+       [
+        2017,
+        748322
+       ],
+       [
+        2018,
+        1256972
+       ],
+       [
+        2019,
+        1343373
+       ],
+       [
+        2020,
+        1413555
+       ],
+       [
+        2021,
+        1431854
+       ],
+       [
+        2022,
+        1498567
+       ],
+       [
+        2023,
+        1670730
+       ],
+       [
+        2024,
+        1334549
+       ],
+       [
+        2025,
+        1057300
+       ]
+      ]
+     }
+    ],
+    "method": "department-home"
+   },
+   {
+    "key": "nserc-departments",
+    "label": "Departments based here",
+    "value": "Kinesiology $1.1 million, 28 awards",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "method": "department-home"
+   }
+  ],
+  "MEB": [
+   {
+    "key": "nserc-money",
+    "label": "Federal science research money",
+    "value": 2800686,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "For departments based here. Their work may happen in other buildings too.",
+    "series": [
+     {
+      "points": [
+       [
+        1991,
+        525173
+       ],
+       [
+        1992,
+        506509
+       ],
+       [
+        1993,
+        495822
+       ],
+       [
+        1994,
+        636594
+       ],
+       [
+        1995,
+        819526
+       ],
+       [
+        1996,
+        867686
+       ],
+       [
+        1997,
+        727780
+       ],
+       [
+        1998,
+        907169
+       ],
+       [
+        1999,
+        1009720
+       ],
+       [
+        2000,
+        1103639
+       ],
+       [
+        2001,
+        768853
+       ],
+       [
+        2002,
+        699053
+       ],
+       [
+        2003,
+        885571
+       ],
+       [
+        2004,
+        1277191
+       ],
+       [
+        2005,
+        1485438
+       ],
+       [
+        2006,
+        1763651
+       ],
+       [
+        2007,
+        1473881
+       ],
+       [
+        2008,
+        1562360
+       ],
+       [
+        2009,
+        1333815
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        1288054
+       ],
+       [
+        2011,
+        1605117
+       ],
+       [
+        2012,
+        1333939
+       ],
+       [
+        2013,
+        1161438
+       ],
+       [
+        2014,
+        1705907
+       ],
+       [
+        2015,
+        1252418
+       ],
+       [
+        2016,
+        1485500
+       ],
+       [
+        2017,
+        1905848
+       ],
+       [
+        2018,
+        1665306
+       ],
+       [
+        2019,
+        2139603
+       ],
+       [
+        2020,
+        3342495
+       ],
+       [
+        2021,
+        3435532
+       ],
+       [
+        2022,
+        2172458
+       ],
+       [
+        2023,
+        2515235
+       ],
+       [
+        2024,
+        3439608
+       ],
+       [
+        2025,
+        2800686
+       ]
+      ]
+     }
+    ],
+    "method": "department-home"
+   },
+   {
+    "key": "nserc-departments",
+    "label": "Departments based here",
+    "value": "Mechanical and Manufacturing Engineering $2.8 million, 57 awards",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "method": "department-home"
+   }
+  ],
+  "MS": [
+   {
+    "key": "nserc-money",
+    "label": "Federal science research money",
+    "value": 1051568,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "For departments based here. Their work may happen in other buildings too.",
+    "series": [
+     {
+      "points": [
+       [
+        1991,
+        387186
+       ],
+       [
+        1992,
+        498429
+       ],
+       [
+        1993,
+        499967
+       ],
+       [
+        1994,
+        462968
+       ],
+       [
+        1995,
+        489339
+       ],
+       [
+        1996,
+        359528
+       ],
+       [
+        1997,
+        288437
+       ],
+       [
+        1998,
+        364123
+       ],
+       [
+        1999,
+        395589
+       ],
+       [
+        2000,
+        438913
+       ],
+       [
+        2001,
+        534345
+       ],
+       [
+        2002,
+        523624
+       ],
+       [
+        2003,
+        643000
+       ],
+       [
+        2004,
+        602305
+       ],
+       [
+        2005,
+        640505
+       ],
+       [
+        2006,
+        567161
+       ],
+       [
+        2007,
+        543771
+       ],
+       [
+        2008,
+        601505
+       ],
+       [
+        2009,
+        675195
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        876800
+       ],
+       [
+        2011,
+        906300
+       ],
+       [
+        2012,
+        770300
+       ],
+       [
+        2013,
+        763000
+       ],
+       [
+        2014,
+        689500
+       ],
+       [
+        2015,
+        739500
+       ],
+       [
+        2016,
+        752200
+       ],
+       [
+        2017,
+        608346
+       ],
+       [
+        2018,
+        748374
+       ],
+       [
+        2019,
+        947500
+       ],
+       [
+        2020,
+        959500
+       ],
+       [
+        2021,
+        820000
+       ],
+       [
+        2022,
+        1021500
+       ],
+       [
+        2023,
+        721500
+       ],
+       [
+        2024,
+        734333
+       ],
+       [
+        2025,
+        1051568
+       ]
+      ]
+     }
+    ],
+    "method": "department-home"
+   },
+   {
+    "key": "nserc-departments",
+    "label": "Departments based here",
+    "value": "Mathematics and Statistics $1.1 million, 31 awards",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "method": "department-home"
+   }
+  ],
+  "PF": [
+   {
+    "key": "nserc-money",
+    "label": "Federal science research money",
+    "value": 112000,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "For departments based here. Their work may happen in other buildings too.",
+    "series": [
+     {
+      "points": [
+       [
+        1991,
+        49941
+       ],
+       [
+        1992,
+        66483
+       ],
+       [
+        1993,
+        31550
+       ],
+       [
+        1994,
+        15940
+       ],
+       [
+        1996,
+        34320
+       ],
+       [
+        1997,
+        39767
+       ],
+       [
+        1998,
+        30048
+       ],
+       [
+        1999,
+        29550
+       ],
+       [
+        2000,
+        37650
+       ],
+       [
+        2001,
+        74450
+       ],
+       [
+        2002,
+        60583
+       ],
+       [
+        2003,
+        48556
+       ],
+       [
+        2004,
+        38300
+       ],
+       [
+        2005,
+        37000
+       ],
+       [
+        2006,
+        123500
+       ],
+       [
+        2007,
+        150189
+       ],
+       [
+        2008,
+        108600
+       ],
+       [
+        2009,
+        73800
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        35500
+       ],
+       [
+        2012,
+        74000
+       ],
+       [
+        2013,
+        54000
+       ],
+       [
+        2016,
+        101500
+       ],
+       [
+        2017,
+        47000
+       ],
+       [
+        2018,
+        47000
+       ],
+       [
+        2019,
+        72000
+       ],
+       [
+        2021,
+        92000
+       ],
+       [
+        2023,
+        68000
+       ],
+       [
+        2024,
+        115666
+       ],
+       [
+        2025,
+        112000
+       ]
+      ]
+     }
+    ],
+    "method": "department-home"
+   },
+   {
+    "key": "nserc-departments",
+    "label": "Departments based here",
+    "value": "Architecture, Planning and Landscape $112 thousand, 3 awards",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "method": "department-home"
+   }
+  ],
+  "SB": [
+   {
+    "key": "nserc-money",
+    "label": "Federal science research money",
+    "value": 6349867,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "For departments based here. Their work may happen in other buildings too.",
+    "series": [
+     {
+      "points": [
+       [
+        1991,
+        5856894
+       ],
+       [
+        1992,
+        5382068
+       ],
+       [
+        1993,
+        5530924
+       ],
+       [
+        1994,
+        3136580
+       ],
+       [
+        1995,
+        2426410
+       ],
+       [
+        1996,
+        2664558
+       ],
+       [
+        1997,
+        2471036
+       ],
+       [
+        1998,
+        3231361
+       ],
+       [
+        1999,
+        3475457
+       ],
+       [
+        2000,
+        2731024
+       ],
+       [
+        2001,
+        3562133
+       ],
+       [
+        2002,
+        2968491
+       ],
+       [
+        2003,
+        3579607
+       ],
+       [
+        2004,
+        3685351
+       ],
+       [
+        2005,
+        4034968
+       ],
+       [
+        2006,
+        3792679
+       ],
+       [
+        2007,
+        3888948
+       ],
+       [
+        2008,
+        5578238
+       ],
+       [
+        2009,
+        4979111
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        6427238
+       ],
+       [
+        2011,
+        5841872
+       ],
+       [
+        2012,
+        5384119
+       ],
+       [
+        2013,
+        4135234
+       ],
+       [
+        2014,
+        3977472
+       ],
+       [
+        2015,
+        3845937
+       ],
+       [
+        2016,
+        4885035
+       ],
+       [
+        2017,
+        5002813
+       ],
+       [
+        2018,
+        4418058
+       ],
+       [
+        2019,
+        4115503
+       ],
+       [
+        2020,
+        4015285
+       ],
+       [
+        2021,
+        4348500
+       ],
+       [
+        2022,
+        4188760
+       ],
+       [
+        2023,
+        5039343
+       ],
+       [
+        2024,
+        4889295
+       ],
+       [
+        2025,
+        6349867
+       ]
+      ]
+     }
+    ],
+    "method": "department-home"
+   },
+   {
+    "key": "nserc-departments",
+    "label": "Departments based here",
+    "value": "Chemistry $3.8 million, 58 awards; Physics and Astronomy $2.5 million, 38 awards",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "method": "department-home"
+   }
+  ],
+  "SH": [
+   {
+    "key": "nserc-money",
+    "label": "Federal science research money",
+    "value": 125500,
+    "unit": "$",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "For departments based here. Their work may happen in other buildings too.",
+    "series": [
+     {
+      "points": [
+       [
+        1993,
+        70500
+       ],
+       [
+        1994,
+        78500
+       ],
+       [
+        1995,
+        87500
+       ],
+       [
+        1996,
+        88500
+       ],
+       [
+        1997,
+        84000
+       ],
+       [
+        1998,
+        179067
+       ],
+       [
+        1999,
+        157122
+       ],
+       [
+        2000,
+        195301
+       ],
+       [
+        2001,
+        112479
+       ],
+       [
+        2002,
+        162376
+       ],
+       [
+        2003,
+        318342
+       ],
+       [
+        2004,
+        160800
+       ],
+       [
+        2005,
+        143400
+       ],
+       [
+        2006,
+        96500
+       ],
+       [
+        2007,
+        71500
+       ],
+       [
+        2008,
+        75000
+       ],
+       [
+        2009,
+        81000
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        71000
+       ],
+       [
+        2011,
+        75500
+       ],
+       [
+        2013,
+        71000
+       ],
+       [
+        2017,
+        96000
+       ],
+       [
+        2018,
+        96000
+       ],
+       [
+        2019,
+        66000
+       ],
+       [
+        2020,
+        66000
+       ],
+       [
+        2021,
+        148000
+       ],
+       [
+        2023,
+        49500
+       ],
+       [
+        2024,
+        81000
+       ],
+       [
+        2025,
+        125500
+       ]
+      ]
+     }
+    ],
+    "method": "department-home"
+   },
+   {
+    "key": "nserc-departments",
+    "label": "Departments based here",
+    "value": "Haskayne School of Business $126 thousand, 4 awards",
+    "mark": "signal",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "method": "department-home"
+   }
+  ],
+  "campus": [
+   {
+    "key": "nserc-total",
+    "label": "Federal science research money, whole university",
+    "value": 50227965,
+    "unit": "$",
+    "mark": "fact",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "From NSERC, all campuses. From 2010 its files also count Canada Research Chairs, 3 to 4 million dollars a year.",
+    "series": [
+     {
+      "points": [
+       [
+        1991,
+        15790703
+       ],
+       [
+        1992,
+        15061105
+       ],
+       [
+        1993,
+        14687028
+       ],
+       [
+        1994,
+        13760653
+       ],
+       [
+        1995,
+        12675633
+       ],
+       [
+        1996,
+        13950324
+       ],
+       [
+        1997,
+        13453216
+       ],
+       [
+        1998,
+        16053884
+       ],
+       [
+        1999,
+        17600520
+       ],
+       [
+        2000,
+        17350103
+       ],
+       [
+        2001,
+        18355777
+       ],
+       [
+        2002,
+        19905667
+       ],
+       [
+        2003,
+        21694150
+       ],
+       [
+        2004,
+        22261589
+       ],
+       [
+        2005,
+        22487855
+       ],
+       [
+        2006,
+        23419626
+       ],
+       [
+        2007,
+        25401723
+       ],
+       [
+        2008,
+        27804126
+       ],
+       [
+        2009,
+        27942022
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        36363847
+       ],
+       [
+        2011,
+        36583904
+       ],
+       [
+        2012,
+        36455575
+       ],
+       [
+        2013,
+        29928527
+       ],
+       [
+        2014,
+        31446778
+       ],
+       [
+        2015,
+        31187045
+       ],
+       [
+        2016,
+        36690730
+       ],
+       [
+        2017,
+        42584887
+       ],
+       [
+        2018,
+        44908796
+       ],
+       [
+        2019,
+        46547786
+       ],
+       [
+        2020,
+        49467704
+       ],
+       [
+        2021,
+        51156686
+       ],
+       [
+        2022,
+        51974879
+       ],
+       [
+        2023,
+        45411867
+       ],
+       [
+        2024,
+        48575173
+       ],
+       [
+        2025,
+        50227965
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "nserc-awards",
+    "label": "Science awards paid in the year",
+    "value": 819,
+    "mark": "fact",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025"
+   },
+   {
+    "key": "nserc-no-building",
+    "label": "Part of it we put on no building",
+    "value": 13873223,
+    "unit": "$",
+    "mark": "fact",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "Medicine, veterinary medicine, university offices, joint awards, and departments with a single award that year.",
+    "series": [
+     {
+      "points": [
+       [
+        1991,
+        624388
+       ],
+       [
+        1992,
+        606468
+       ],
+       [
+        1993,
+        662238
+       ],
+       [
+        1994,
+        1175009
+       ],
+       [
+        1995,
+        1140185
+       ],
+       [
+        1996,
+        2547282
+       ],
+       [
+        1997,
+        2881490
+       ],
+       [
+        1998,
+        3156802
+       ],
+       [
+        1999,
+        2854618
+       ],
+       [
+        2000,
+        2872478
+       ],
+       [
+        2001,
+        3346524
+       ],
+       [
+        2002,
+        3198415
+       ],
+       [
+        2003,
+        3198613
+       ],
+       [
+        2004,
+        3426490
+       ],
+       [
+        2005,
+        1579219
+       ],
+       [
+        2006,
+        1931373
+       ],
+       [
+        2007,
+        2636654
+       ],
+       [
+        2008,
+        2764707
+       ],
+       [
+        2009,
+        2389957
+       ]
+      ]
+     },
+     {
+      "label": "Counted from 2010 on",
+      "points": [
+       [
+        2010,
+        2861009
+       ],
+       [
+        2011,
+        2911942
+       ],
+       [
+        2012,
+        3219575
+       ],
+       [
+        2013,
+        3210121
+       ],
+       [
+        2014,
+        4655253
+       ],
+       [
+        2015,
+        4912250
+       ],
+       [
+        2016,
+        7671638
+       ],
+       [
+        2017,
+        13838741
+       ],
+       [
+        2018,
+        17535769
+       ],
+       [
+        2019,
+        18010603
+       ],
+       [
+        2020,
+        17587948
+       ],
+       [
+        2021,
+        18679253
+       ],
+       [
+        2022,
+        19948683
+       ],
+       [
+        2023,
+        13720829
+       ],
+       [
+        2024,
+        13732531
+       ],
+       [
+        2025,
+        13873223
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "nserc-no-building-parts",
+    "label": "What that part is",
+    "value": "Medicine, all departments $5.2 million, 113 awards; Veterinary Medicine $3.1 million, 47 awards; University offices $3.0 million, 9 awards; Joint, other or not stated $1.9 million, 13 awards; Schulich School of Engineering, no department named $499 thousand, 23 awards; Faculty of Science, no department named $154 thousand, 6 awards",
+    "mark": "fact",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025"
+   },
+   {
+    "key": "nserc-subjects",
+    "label": "Largest subjects by money",
+    "value": "Cell biology $2.3 million, 37 awards; Chemical engineering $2.1 million, 27 awards; Animal biology $2.0 million, 36 awards; Electrical and electronic engineering $2.0 million, 27 awards; Physics $2.0 million, 19 awards; Microbiology $1.8 million, 13 awards; Hydrology $1.8 million, 5 awards; Mechanical engineering $1.7 million, 32 awards",
+    "mark": "fact",
+    "sources": [
+     "nserc"
+    ],
+    "asOf": "fiscal year 2025",
+    "note": "NSERC names no subject for $14.6 million of the total."
+   },
+   {
+    "key": "works",
+    "label": "Papers, theses and other works by its researchers",
+    "value": 210706,
+    "mark": "fact",
+    "sources": [
+     "openalex"
+    ],
+    "asOf": "2026-12-21",
+    "note": "All campuses, all years, as OpenAlex counts them. Medicine is the largest field.",
+    "series": [
+     {
+      "points": [
+       [
+        1966,
+        128
+       ],
+       [
+        1967,
+        172
+       ],
+       [
+        1968,
+        230
+       ],
+       [
+        1969,
+        304
+       ],
+       [
+        1970,
+        369
+       ],
+       [
+        1971,
+        444
+       ],
+       [
+        1972,
+        535
+       ],
+       [
+        1973,
+        574
+       ],
+       [
+        1974,
+        523
+       ],
+       [
+        1975,
+        538
+       ],
+       [
+        1976,
+        552
+       ],
+       [
+        1977,
+        624
+       ],
+       [
+        1978,
+        684
+       ],
+       [
+        1979,
+        700
+       ],
+       [
+        1980,
+        692
+       ],
+       [
+        1981,
+        660
+       ],
+       [
+        1982,
+        793
+       ],
+       [
+        1983,
+        861
+       ],
+       [
+        1984,
+        972
+       ],
+       [
+        1985,
+        1054
+       ],
+       [
+        1986,
+        1111
+       ],
+       [
+        1987,
+        1256
+       ],
+       [
+        1988,
+        1432
+       ],
+       [
+        1989,
+        1531
+       ],
+       [
+        1990,
+        1599
+       ],
+       [
+        1991,
+        1650
+       ],
+       [
+        1992,
+        1678
+       ],
+       [
+        1993,
+        1869
+       ],
+       [
+        1994,
+        1891
+       ],
+       [
+        1995,
+        1880
+       ],
+       [
+        1996,
+        1930
+       ],
+       [
+        1997,
+        1910
+       ],
+       [
+        1998,
+        1968
+       ],
+       [
+        1999,
+        2130
+       ],
+       [
+        2000,
+        2375
+       ],
+       [
+        2001,
+        2451
+       ],
+       [
+        2002,
+        3144
+       ],
+       [
+        2003,
+        3192
+       ],
+       [
+        2004,
+        3611
+       ],
+       [
+        2005,
+        3650
+       ],
+       [
+        2006,
+        3920
+       ],
+       [
+        2007,
+        4137
+       ],
+       [
+        2008,
+        4475
+       ],
+       [
+        2009,
+        4937
+       ],
+       [
+        2010,
+        5135
+       ],
+       [
+        2011,
+        5302
+       ],
+       [
+        2012,
+        6055
+       ],
+       [
+        2013,
+        6751
+       ],
+       [
+        2014,
+        6784
+       ],
+       [
+        2015,
+        7225
+       ],
+       [
+        2016,
+        7564
+       ],
+       [
+        2017,
+        8104
+       ],
+       [
+        2018,
+        8851
+       ],
+       [
+        2019,
+        8995
+       ],
+       [
+        2020,
+        9705
+       ],
+       [
+        2021,
+        9989
+       ],
+       [
+        2022,
+        8951
+       ],
+       [
+        2023,
+        9061
+       ],
+       [
+        2024,
+        9165
+       ],
+       [
+        2025,
+        10093
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "works-fields",
+    "label": "Largest fields by works",
+    "value": "Medicine: 67,771; Social Sciences: 19,932; Engineering: 16,480; Biochemistry, Genetics and Molecular Biology: 12,749; Computer Science: 11,161; Earth and Planetary Sciences: 8,941; Psychology: 7,892; Environmental Science: 7,180",
+    "mark": "fact",
+    "sources": [
+     "openalex"
+    ],
+    "asOf": "2026-12-21"
+   },
+   {
+    "key": "works-open",
+    "label": "Works free to read",
+    "value": 49.1,
+    "unit": "%",
+    "mark": "fact",
+    "sources": [
+     "openalex"
+    ],
+    "asOf": "2026-12-21"
+   },
+   {
+    "key": "awards-funders",
+    "label": "Research awards on record, by funder",
+    "value": "Natural Sciences and Engineering Research Council of Canada: 11,751; Canadian Institutes of Health Research: 3,512; Social Sciences and Humanities Research Council of Canada: 2,925; Mitacs: 1,218; Canada Foundation for Innovation: 452; Canada Research Chairs: 155",
+    "mark": "fact",
+    "sources": [
+     "openalex"
+    ],
+    "asOf": "2026-12-21"
+   },
+   {
+    "key": "research-chairs",
+    "label": "Canada Research Chairs",
+    "value": 82,
+    "mark": "fact",
+    "sources": [
+     "chairs"
+    ],
+    "asOf": "2026-05-13"
+   },
+   {
+    "key": "research-chairs-split",
+    "label": "Chairs by tier and by federal agency",
+    "value": "Tier 1: 22; Tier 2: 60; Canadian Institutes of Health Research: 37; Natural Sciences and Engineering Research Council: 31; Social Sciences and Humanities Research Council: 14",
+    "mark": "fact",
+    "sources": [
+     "chairs"
+    ],
+    "asOf": "2026-05-13"
+   }
+  ]
+ },
+ "spots": []
+}

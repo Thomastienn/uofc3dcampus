@@ -1,0 +1,612 @@
+{
+ "about": "Hand-made parts of data/findings/history.json. pages: Built History page to building codes, empty for a thing with no building in the app. told: facts from a page's text in our own words. areaNotes: what is odd about a printed size. differs: where the Facilities page of data/building_info.json says otherwise, so both are shown. leed: the university's list of green buildings.",
+ "pages": {
+  "art-building-and-parkade": [
+   "AB"
+  ],
+  "arts-education": [
+   "AD"
+  ],
+  "aurora-hall": [
+   "AU"
+  ],
+  "biological-sciences": [
+   "BI"
+  ],
+  "bow-river-pump-station": [],
+  "calgary-centre-for-innovative-technology": [
+   "CCIT"
+  ],
+  "cascade-hall": [
+   "CD"
+  ],
+  "cenovus-spopi-solar-house": [
+   "CSSH"
+  ],
+  "central-heating-and-cooling-plant": [
+   "HP"
+  ],
+  "child-care-centre": [
+   "CC"
+  ],
+  "child-development-centre": [
+   "CDC"
+  ],
+  "craigie-hall-block-c": [
+   "CHC",
+   "CHD",
+   "CHE",
+   "CHF",
+   "CHG"
+  ],
+  "crowsnest-hall": [
+   "CR"
+  ],
+  "dining-centre": [
+   "DC"
+  ],
+  "earth-sciences": [
+   "ES"
+  ],
+  "education-classroom-block": [
+   "EDC",
+   "EDT"
+  ],
+  "energy-environment-experiential-learning": [
+   "EEEL"
+  ],
+  "engineering-complex": [
+   "ENA",
+   "ENB",
+   "ENC",
+   "END",
+   "ENE",
+   "ENF",
+   "ENG"
+  ],
+  "general-services-building": [
+   "GS"
+  ],
+  "glacier-hall": [
+   "GL",
+   "OL"
+  ],
+  "grounds-building": [
+   "GR"
+  ],
+  "information-and-communications-technology": [
+   "ICT"
+  ],
+  "kananaskis-hall": [
+   "KA",
+   "RU"
+  ],
+  "kinesiology-block-a": [
+   "KNA",
+   "KNB"
+  ],
+  "macewan-hall": [
+   "MH"
+  ],
+  "macewan-student-centre": [
+   "MSC"
+  ],
+  "mackimmie-library-block": [],
+  "mackimmie-library-tower": [
+   "MT"
+  ],
+  "mathematical-sciences": [
+   "MS"
+  ],
+  "mechanical-engineering-petro-canada": [
+   "MEB"
+  ],
+  "olympic-oval": [
+   "OO"
+  ],
+  "physical-plant": [
+   "PP"
+  ],
+  "professional-faculties-building": [
+   "PF",
+   "MFH"
+  ],
+  "reeve-theatre": [
+   "RT"
+  ],
+  "rozsa-centre": [
+   "RC"
+  ],
+  "science-a": [
+   "SA"
+  ],
+  "science-b": [
+   "SB"
+  ],
+  "science-theatres": [
+   "ST"
+  ],
+  "scurfield-hall": [
+   "SH"
+  ],
+  "social-sciences": [
+   "SS"
+  ],
+  "taylor-family-digital-library": [
+   "TFDL"
+  ],
+  "taylor-institute-for-teaching-and-learning": [
+   "TI"
+  ],
+  "yamnuska-hall": [
+   "YA"
+  ],
+  "varsity-courts-family-housing": [],
+  "nickle-arts-museum": [],
+  "norquay-hall": [],
+  "information-booth": [],
+  "swann-mall": [],
+  "demonstration-school": [],
+  "unbuilt-buildings-faculty-club": [],
+  "unbuilt-buildings-fine-arts-geodesic-dome": [],
+  "unbuilt-buildings-university-offices-building-centre-block": [],
+  "mcmahon-stadium": [],
+  "university-station": []
+ },
+ "told": {
+  "craigie-hall-block-c": [
+   {
+    "places": [
+     "CHC",
+     "CHD",
+     "CHE",
+     "CHF",
+     "CHG"
+    ],
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Peter Craigie, a professor who became Dean and Vice-President (Academic)",
+    "asOf": "1986",
+    "note": "It was Calgary Hall until then."
+   }
+  ],
+  "earth-sciences": [
+   {
+    "places": [
+     "ES"
+    ],
+    "key": "story",
+    "label": "From its history",
+    "value": "The Gallagher Library inside is named after Jack Gallagher, founder of Dome Petroleum, who supported it"
+   }
+  ],
+  "kinesiology-block-a": [
+   {
+    "places": [
+     "KNB"
+    ],
+    "key": "story",
+    "label": "From its history",
+    "value": "The Jack Simpson Gymnasium is named after the family that gave $1 million to the expansion of the mid-1980s"
+   }
+  ],
+  "macewan-hall": [
+   {
+    "places": [
+     "MH",
+     "MSC"
+    ],
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Grant MacEwan, Lieutenant Governor of Alberta and a former mayor of Calgary",
+    "asOf": "1967",
+    "note": "Students had proposed Harambee House, Swahili for a place where friends meet."
+   }
+  ],
+  "mackimmie-library-tower": [
+   {
+    "places": [
+     "MT"
+    ],
+    "key": "named-after",
+    "label": "Named after",
+    "value": "R.A. MacKimmie, a chair of the Board of Governors who gave to the university",
+    "asOf": "1984",
+    "note": "Tower and Block were named together."
+   }
+  ],
+  "mathematical-sciences": [
+   {
+    "places": [
+     "MS"
+    ],
+    "key": "story",
+    "label": "From its history",
+    "value": "It went up in two stages: the lower floors first, then five more storeys. Its first name was Science III B"
+   }
+  ],
+  "mechanical-engineering-petro-canada": [
+   {
+    "places": [
+     "MEB"
+    ],
+    "key": "story",
+    "label": "From its history",
+    "value": "Petro-Canada gave the building, valued at $6.9 million, to the university",
+    "asOf": "2004"
+   }
+  ],
+  "professional-faculties-building": [
+   {
+    "places": [
+     "MFH"
+    ],
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Murray Fraser, a former president of the university",
+    "asOf": "May 1998",
+    "note": "It was planned as one building with Professional Faculties, as its B Block."
+   }
+  ],
+  "rozsa-centre": [
+   {
+    "places": [
+     "RC"
+    ],
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Ted and Lola Rozsa, who gave $3.5 million towards it",
+    "asOf": "1997"
+   }
+  ],
+  "scurfield-hall": [
+   {
+    "places": [
+     "SH"
+    ],
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Ralph Scurfield, a Calgary businessman who offered to help pay for it and died before it was finished"
+   }
+  ],
+  "taylor-family-digital-library": [
+   {
+    "places": [
+     "TFDL"
+    ],
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Don and Ruth Taylor, who gave $25 million",
+    "asOf": "December 2006"
+   }
+  ],
+  "cascade-hall": [
+   {
+    "places": [
+     "CD"
+    ],
+    "key": "named-after",
+    "label": "Named after",
+    "value": "A mountain range in the Rockies, as the residences are by custom"
+   }
+  ],
+  "yamnuska-hall": [
+   {
+    "places": [
+     "YA"
+    ],
+    "key": "named-after",
+    "label": "Named after",
+    "value": "A Stoney name that means wall of stone, picked in a student contest"
+   }
+  ],
+  "arts-education": [
+   {
+    "places": [
+     "AD"
+    ],
+    "key": "story",
+    "label": "From its history",
+    "value": "One of the first two buildings on campus. It was called Arts and Education"
+   }
+  ],
+  "cenovus-spopi-solar-house": [
+   {
+    "places": [
+     "CSSH"
+    ],
+    "key": "story",
+    "label": "From its history",
+    "value": "Designed by students. Cenovus gave it to the university",
+    "asOf": "2012"
+   }
+  ],
+  "science-b": [
+   {
+    "places": [
+     "SB"
+    ],
+    "key": "story",
+    "label": "From its history",
+    "value": "The gargoyles on the link to MacEwan Hall come from an old Calgary Herald building downtown. The largest are caricatures of its staff"
+   }
+  ],
+  "olympic-oval": [
+   {
+    "places": [
+     "OO"
+    ],
+    "key": "story",
+    "label": "From its history",
+    "value": "Built for speed skating at the 1988 Winter Olympics. Over 300 world records have been set on its ice",
+    "asOf": "2019"
+   }
+  ],
+  "social-sciences": [
+   {
+    "places": [
+     "SS"
+    ],
+    "key": "story",
+    "label": "From its history",
+    "value": "In the 1970s students wrote a poem about Leon the Frog on the risers of the tower stairs, up to the top floor"
+   }
+  ],
+  "dining-centre": [
+   {
+    "places": [
+     "DC"
+    ],
+    "key": "story",
+    "label": "From its history",
+    "value": "Planned to seat 1,500 students at a time"
+   }
+  ],
+  "glacier-hall": [
+   {
+    "places": [
+     "GL",
+     "OL"
+    ],
+    "key": "story",
+    "label": "From its history",
+    "value": "Built for the 1988 Winter Olympics. The organizers left Olympus Hall's cost as a gift to the university"
+   }
+  ],
+  "child-development-centre": [
+   {
+    "places": [
+     "CDC"
+    ],
+    "key": "story",
+    "label": "From its history",
+    "value": "It has a child care centre for 80 children"
+   }
+  ],
+  "nickle-arts-museum": [
+   {
+    "places": [
+     "campus",
+     "TI"
+    ],
+    "key": "gone-nickle",
+    "label": "Gone: Nickle Arts Museum",
+    "value": "Built 1977 to 1978, torn down in 2013. The Taylor Institute stands on its foundation",
+    "asOf": "2013"
+   }
+  ],
+  "norquay-hall": [
+   {
+    "places": [
+     "campus"
+    ],
+    "key": "gone-norquay",
+    "label": "Gone: Norquay, Brewster and Castle halls",
+    "value": "Residences finished in 1983 and torn down in April and May 2015",
+    "asOf": "2015"
+   }
+  ],
+  "information-booth": [
+   {
+    "places": [
+     "campus"
+    ],
+    "key": "gone-booth",
+    "label": "Gone: Information Booth",
+    "value": "Stood by the University Drive entrance, where Lot 1 is now, from the 1970s to the 1980s",
+    "asOf": "1980s"
+   }
+  ],
+  "unbuilt-buildings-faculty-club": [
+   {
+    "places": [
+     "campus"
+    ],
+    "key": "unbuilt-faculty-club",
+    "label": "Never built: Faculty Club",
+    "value": "Planned to open by 1970, at a cost of $672,000",
+    "asOf": "1970"
+   }
+  ],
+  "unbuilt-buildings-university-offices-building-centre-block": [
+   {
+    "places": [
+     "campus"
+    ],
+    "key": "unbuilt-offices",
+    "label": "Never built: University Offices Building",
+    "value": "Meant for the ground where Murray Fraser Hall and Professional Faculties stand now"
+   }
+  ],
+  "swann-mall": [
+   {
+    "places": [
+     "campus"
+    ],
+    "key": "named-swann-mall",
+    "label": "Swann Mall is named after",
+    "value": "Gordon C. Swann, a former chair of the Board of Governors",
+    "asOf": "September 1975"
+   }
+  ],
+  "taylor-institute-for-teaching-and-learning": [
+   {
+    "places": [
+     "TI"
+    ],
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Don and Ruth Taylor, who paid for the building",
+    "asOf": "2013"
+   }
+  ],
+  "unbuilt-buildings-fine-arts-geodesic-dome": [
+   {
+    "places": [
+     "campus"
+    ],
+    "key": "unbuilt-dome",
+    "label": "Never built: a geodesic dome for the Department of Art",
+    "value": "Proposed in 1969 and priced at $658,323, foundation and fittings included",
+    "asOf": "1969"
+   }
+  ]
+ },
+ "areaNotes": {
+  "mathematical-sciences": "Likely a misprint. The energy plan's numbers come to about 17,800 m² for this building.",
+  "crowsnest-hall": "Likely square feet, not square metres: the energy plan's numbers come to about 18,600 m².",
+  "kananaskis-hall": "One page for Kananaskis and Rundle halls. The energy plan's numbers come to about 10,600 m² for each.",
+  "art-building-and-parkade": "With the parkade.",
+  "taylor-institute-for-teaching-and-learning": "The energy plan's numbers come to about 4,700 m², and the green building page says roughly 5,000 m².",
+  "professional-faculties-building": "One page for both buildings. The size fits Professional Faculties alone, by the energy plan's numbers.",
+  "mackimmie-library-tower": "Tower and Block together, before the Block was torn down."
+ },
+ "differs": {
+  "SA": [
+   "completion"
+  ],
+  "SH": [
+   "completion"
+  ],
+  "MSC": [
+   "completion",
+   "architect"
+  ],
+  "ES": [
+   "completion"
+  ],
+  "MEB": [
+   "architect"
+  ],
+  "GR": [
+   "architect"
+  ],
+  "ENA": [
+   "completion"
+  ],
+  "ENB": [
+   "completion"
+  ],
+  "ENC": [
+   "completion"
+  ],
+  "END": [
+   "completion"
+  ],
+  "ENE": [
+   "completion"
+  ],
+  "ENF": [
+   "completion"
+  ],
+  "ENG": [
+   "completion"
+  ]
+ },
+ "leed": [
+  {
+   "codes": [
+    "MT",
+    "HNSC"
+   ],
+   "level": "Platinum",
+   "note": "The MacKimmie Complex. It is also certified as a zero carbon building."
+  },
+  {
+   "codes": [
+    "EEEL"
+   ],
+   "level": "Platinum"
+  },
+  {
+   "codes": [
+    "CDC"
+   ],
+   "level": "Platinum",
+   "note": "The Owerko Centre inside it has its own Gold rating."
+  },
+  {
+   "codes": [
+    "ENG"
+   ],
+   "level": "Gold",
+   "note": "For the 2016 expansion."
+  },
+  {
+   "codes": [
+    "TI"
+   ],
+   "level": "Gold"
+  },
+  {
+   "codes": [
+    "TFDL"
+   ],
+   "level": "Gold"
+  },
+  {
+   "codes": [
+    "AD"
+   ],
+   "level": "Gold",
+   "note": "For the 2013 renovation."
+  },
+  {
+   "codes": [
+    "AU"
+   ],
+   "level": "Silver"
+  },
+  {
+   "codes": [
+    "CR"
+   ],
+   "level": "Silver"
+  },
+  {
+   "codes": [
+    "YA"
+   ],
+   "level": "Certified",
+   "note": "The first of the four levels."
+  },
+  {
+   "codes": [
+    "MTH"
+   ],
+   "level": "Platinum"
+  },
+  {
+   "codes": [
+    "CSB"
+   ],
+   "level": "Gold"
+  },
+  {
+   "codes": [
+    "HDL"
+   ],
+   "level": "Gold"
+  }
+ ]
+}

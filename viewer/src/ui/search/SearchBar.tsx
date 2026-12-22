@@ -18,6 +18,8 @@ import type { Kind } from "../../dates/list";
 import { EventHits, useEventHits } from "../../events/EventHits";
 import type { Listed } from "../../events/events";
 import { SpotItem, spotKey } from "../../map/places/cards/SpotItem";
+import { StaffHits, useStaffHits } from "../../staff/StaffHits";
+import type { Person } from "../../staff/staff";
 import { CampusMenu } from "../CampusMenu";
 import { size } from "../Header";
 import { actions, isSpot, type UIState } from "../store";
@@ -28,7 +30,7 @@ const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", 
 /** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
 let missShown = "";
 
-export function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, onEvent, onPulse, onDates, onNearest, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPulse: () => void; onDates: (k: Kind | null) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
+export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onCourse, onEvent, onPerson, onPulse, onDates, onNearest, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onPulse: () => void; onDates: (k: Kind | null) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef("");
@@ -57,8 +59,8 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, on
   // nothing typed: null, or each store write would draw this bar a second time
   const ds = useDeferredValue(norm(q) ? s : null);
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
-  const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic);
-  const hits = all.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0), spots = all.filter(isSpot).length;
+  const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq);
+  const hits = all.length + staff.hits.length +courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0), spots = all.filter(isSpot).length;
   const done = () => {
     pending.current = "";
     setQ("");
@@ -86,18 +88,19 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, on
   }
   const courseHits = <CourseHits {...courses} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
   const eventHits = <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />;
-  const dateHits = <DateHits {...dates} onDates={(k) => (onDates(k), done())} />;
+  const staffHits = <StaffHits hits={staff.hits} onPerson={(p) => (onPerson(p), done())} />;
+  const dateHits =<DateHits {...dates} onDates={(k) => (onDates(k), done())} />;
   return (
     <Card elevation="med" padding={2} className={`ui-search${compact ? "" : " ui-overview"}`}>
       <VStack ref={row} onKeyDown={keys} gap={1}>
       <VStack ref={rowRef} gap={2}>
         {!compact && <HStack gap={2} vAlign="center">
-          <StackItem size="fill"><CampusMenu current={s.campus} /></StackItem>
+          <StackItem size="fill"><CampusMenu current={s.campus} onNumbers={() => (done(), onNumbers())} /></StackItem>
           <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} />
         </HStack>}
         <HStack gap={1} vAlign="center">
           <StackItem size="fill">
-            <TextInput size="lg" label="Search rooms, buildings, places, courses and events" isLabelHidden type="search" startIcon="search" hasClear
+            <TextInput size="lg" label="Search rooms, buildings, places, courses, events and staff" isLabelHidden type="search" startIcon="search" hasClear
               placeholder="Search campus, rooms, courses…" value={q} onChange={setQ} enterKeyHint="search" />
           </StackItem>
           {compact && <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} />}
@@ -122,12 +125,14 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onCourse, on
             <List density="balanced" edge="flush">
               {dates.asked && dateHits}
               {events.asked && eventHits}
+              {staff.asked && staffHits}
               {courses.first && courseHits}
               {all.map((x) => isSpot(x) ? <SpotItem key={spotKey(x)} r={x} onPick={() => (actions.pickRoom(x), done())} /> : (
                 <ListItem key={x.id} label={x.name} description={x.sub} startContent={<Building2 size={18} />}
                   onClick={() => (actions.selectBuilding(x.id), done())} />
               ))}
               <BookHits hits={book} onPick={done} />
+              {!staff.asked && staffHits}
               {!courses.first && courseHits}
               {!events.asked && eventHits}
               {!dates.asked && dateHits}

@@ -7,7 +7,7 @@ import { navigation } from "./navigation.ts";
 
 /** A horizontal hallway at z=-2. The same-floor door to the room and another directly above it
  *  are deliberately in the middle of a continuous wall, just as in the plans. */
-function floor(rot?: number, w?: number) {
+function floor(rot: number | undefined = Math.PI, w?: number) {
   const id = "MS/F01", group = new THREE.Group();
   const shell = new THREE.Mesh();
   shell.name = "shell";
@@ -49,13 +49,26 @@ test("landing faces the long walk and keeps valid room centres and free map taps
   assert.ok(land({ x: 0, z: 6.5 }).z < 6);
 });
 
-test("an offset room number belongs to its room even when a corridor node is closer", () => {
+test("a room opens a step inside its own door, looking in, even when its number sits by the corridor", () => {
   const { land } = floor();
-  const at = land({ x: 4, z: -0.05 }, "103");
-  assert.equal(at.x, 0);
-  assert.equal(at.z, 3);
-  assert.equal(land(undefined, "103").z, 3);
+  for (const at of [land({ x: 4, z: -0.05 }, "103"), land(undefined, "103")]) {
+    assert.ok(Math.abs(at.x) < 1e-6);
+    assert.ok(at.z > 0.5 && at.z < 2);
+    assert.ok(Math.cos(at.bearing) < 0, "south, away from the door");
+  }
 });
+
+test("a floor opens in the corridor by its stairs, not in the longer one of an office suite", () => {
+  const { f, graph } = floor();
+  const node = (id: string, kind: NavNode["kind"], x: number, z: number) => graph.nodes.push({ id, floorId: f.id, kind, point: [x, z] });
+  node("stair", "stair", 7, -2);
+  for (const x of [-7, -2, 3, 7]) node(`suite${x}`, "corridor", x, 4.5);
+  graph.edges.push(...[["end", "stair"], ["suite-7", "suite-2"], ["suite-2", "suite3"], ["suite3", "suite7"]].map(([from, to]) =>
+    ({ from, to, kind: "walk" as const, accessible: true, meters: 5 })));
+  assert.equal(navigation(f, graph).land().z, -2);
+});
+
+test("a picked bearing is kept", () => assert.equal(floor().land({ x: 0, z: 3 }, undefined, 1.2).bearing, 1.2));
 
 test("wall collisions slide and shorten the line of sight, except through a door", () => {
   const { world } = floor();
@@ -66,7 +79,7 @@ test("wall collisions slide and shorten the line of sight, except through a door
   assert.equal(world.boom(0, -2, 0, 4), 1);
 });
 
-test("the clipping path and physical gap agree for an inferred door and a drawn double door", () => {
+test("the clipping path and physical gap agree for a drawn door and a double one", () => {
   const { door, world } = floor();
   assert.deepEqual(door({ x: 0, z: -1 }).map(n => n.id), ["hall", "door", "room"]);
   assert.deepEqual(door({ x: 4, z: 0 }), []);
@@ -75,15 +88,12 @@ test("the clipping path and physical gap agree for an inferred door and a drawn 
   assert.ok(floor(Math.PI, 1.9).world.move(0.6, -2, 0, 4).z > 1.9);
 });
 
-test("an oblique graph link opens both faces of a partition without editing the graph", () => {
+test("a door the plan does not draw leaves the wall standing", () => {
   const { f, graph } = floor();
-  f.walls = new Float32Array([-8, 0.26, 8, 0.26, ...f.walls!]);
-  graph.nodes.find(n => n.id === "room")!.point = [6, 3];
-  const nav = navigation(f, graph);
-  const cut = nav.door({ x: 0, z: 0 }).find(n => n.kind === "door")!;
-  assert.ok(Math.abs(cut.point[1] - 0.13) < 1e-5);
-  assert.ok(nav.world.move(0, -2, 0, 4).z > 1.9);
-  assert.deepEqual(graph.nodes.find(n => n.id === "door")!.point, [0, 0]);
+  delete graph.nodes.find(n => n.id === "door")!.rot;
+  const { door, world } = navigation(f, graph);
+  assert.ok(world.move(0, -2, 0, 4).z < 0);
+  assert.deepEqual(door({ x: 0, z: -1 }), []);
 });
 
 test("a floor with no cached graph can still open at a labelled room", () => {

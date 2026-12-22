@@ -1,0 +1,3053 @@
+{
+ "formatVersion": 1,
+ "topic": "history",
+ "title": "History",
+ "sources": {
+  "bh-art-building-and-parkade": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/art-building-and-parkade/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-arts-education": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/arts-education/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-aurora-hall": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/aurora-hall/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-biological-sciences": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/biological-sciences/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-calgary-centre-for-innovative-technology": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/calgary-centre-for-innovative-technology/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-cascade-hall": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/cascade-hall/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-cenovus-spopi-solar-house": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/cenovus-spopi-solar-house/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-central-heating-and-cooling-plant": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/central-heating-and-cooling-plant/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-child-care-centre": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/child-care-centre/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-child-development-centre": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/child-development-centre/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-craigie-hall-block-c": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/craigie-hall-block-c/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-crowsnest-hall": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/crowsnest-hall/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-dining-centre": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/dining-centre/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-earth-sciences": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/earth-sciences/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-education-classroom-block": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/education-classroom-block/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-energy-environment-experiential-learning": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/energy-environment-experiential-learning/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-engineering-complex": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/engineering-complex/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-general-services-building": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/general-services-building/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-glacier-hall": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/glacier-hall/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-grounds-building": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/grounds-building/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-information-and-communications-technology": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/information-and-communications-technology/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-information-booth": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/information-booth/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-kananaskis-hall": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/kananaskis-hall/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-kinesiology-block-a": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/kinesiology-block-a/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-macewan-hall": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/macewan-hall/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-macewan-student-centre": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/macewan-student-centre/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-mackimmie-library-tower": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/mackimmie-library-tower/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-mathematical-sciences": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/mathematical-sciences/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-mechanical-engineering-petro-canada": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/mechanical-engineering-petro-canada/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-nickle-arts-museum": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/nickle-arts-museum/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-norquay-hall": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/norquay-hall/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-olympic-oval": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/olympic-oval/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-physical-plant": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/physical-plant/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-professional-faculties-building": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/professional-faculties-building/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-reeve-theatre": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/reeve-theatre/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-rozsa-centre": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/rozsa-centre/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-science-a": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/science-a/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-science-b": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/science-b/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-science-theatres": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/science-theatres/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-scurfield-hall": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/scurfield-hall/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-social-sciences": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/social-sciences/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-swann-mall": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/swann-mall/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-taylor-family-digital-library": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/taylor-family-digital-library/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-taylor-institute-for-teaching-and-learning": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/taylor-institute-for-teaching-and-learning/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-unbuilt-buildings-faculty-club": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/unbuilt-buildings-faculty-club/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-unbuilt-buildings-fine-arts-geodesic-dome": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/unbuilt-buildings-fine-arts-geodesic-dome/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-unbuilt-buildings-university-offices-building-centre-block": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/unbuilt-buildings-university-offices-building-centre-block/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "bh-yamnuska-hall": {
+   "name": "University of Calgary Archives, Built History (Internet Archive copy)",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/yamnuska-hall/",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": "2019, copied 2020"
+  },
+  "facilities": {
+   "name": "University of Calgary Facilities, building pages",
+   "url": "https://www.ucalgary.ca/facilities/buildings-grounds/buildings",
+   "licence": null,
+   "read": "2026-12-10",
+   "made": null
+  },
+  "leed": {
+   "name": "University of Calgary, Green Buildings",
+   "url": "https://live-ucalgary.ucalgary.ca/sustainability/our-sustainable-campus/buildings/ucalgary-leed-buildings",
+   "licence": null,
+   "read": "2026-12-21",
+   "made": null
+  }
+ },
+ "methods": {},
+ "places": {
+  "AB": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "1986 to 1987",
+    "mark": "fact",
+    "sources": [
+     "bh-art-building-and-parkade"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "Art building cost: $23,966,000, Car park cost: $8,012,000",
+    "mark": "fact",
+    "sources": [
+     "bh-art-building-and-parkade"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "45,968 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-art-building-and-parkade"
+    ],
+    "note": "With the parkade."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Read Jones Christoffersen Ltd.",
+    "mark": "fact",
+    "sources": [
+     "bh-art-building-and-parkade"
+    ]
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Flamingo quartz",
+    "mark": "fact",
+    "sources": [
+     "bh-art-building-and-parkade"
+    ]
+   }
+  ],
+  "AD": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "October 1959 to September 1960",
+    "mark": "fact",
+    "sources": [
+     "bh-arts-education"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "Est. cost for A&E: $1,881,753",
+    "mark": "fact",
+    "sources": [
+     "bh-arts-education"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "11,904 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-arts-education"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-arts-education"
+    ]
+   },
+   {
+    "key": "story",
+    "label": "From its history",
+    "value": "One of the first two buildings on campus. It was called Arts and Education",
+    "mark": "fact",
+    "sources": [
+     "bh-arts-education"
+    ]
+   },
+   {
+    "key": "leed",
+    "label": "Green building rating",
+    "value": "LEED Gold",
+    "mark": "fact",
+    "sources": [
+     "leed"
+    ],
+    "note": "For the 2013 renovation."
+   }
+  ],
+  "BI": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "September 1970 to November 1972",
+    "mark": "fact",
+    "sources": [
+     "bh-biological-sciences"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$4.2 million",
+    "mark": "fact",
+    "sources": [
+     "bh-biological-sciences"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "33,223 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-biological-sciences"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "D.S. Stevens & Partners",
+    "mark": "fact",
+    "sources": [
+     "bh-biological-sciences"
+    ]
+   }
+  ],
+  "CC": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "June 1992 to June 1993",
+    "mark": "fact",
+    "sources": [
+     "bh-child-care-centre"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$1.2 million",
+    "mark": "fact",
+    "sources": [
+     "bh-child-care-centre"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "1,013 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-child-care-centre"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Goodfellow Savill Goss Architects",
+    "mark": "fact",
+    "sources": [
+     "bh-child-care-centre"
+    ]
+   }
+  ],
+  "CCIT": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "June 2001 to October 2002",
+    "mark": "fact",
+    "sources": [
+     "bh-calgary-centre-for-innovative-technology"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "9,530 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-calgary-centre-for-innovative-technology"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Dialog",
+    "mark": "fact",
+    "sources": [
+     "bh-calgary-centre-for-innovative-technology"
+    ]
+   }
+  ],
+  "CDC": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "March 2005 to October 2007",
+    "mark": "fact",
+    "sources": [
+     "bh-child-development-centre"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$37 million",
+    "mark": "fact",
+    "sources": [
+     "bh-child-development-centre"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "15,556 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-child-development-centre"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Kasian Architecture Interior Design and Planning Inc.",
+    "mark": "fact",
+    "sources": [
+     "bh-child-development-centre"
+    ]
+   },
+   {
+    "key": "story",
+    "label": "From its history",
+    "value": "It has a child care centre for 80 children",
+    "mark": "fact",
+    "sources": [
+     "bh-child-development-centre"
+    ]
+   },
+   {
+    "key": "leed",
+    "label": "Green building rating",
+    "value": "LEED Platinum",
+    "mark": "fact",
+    "sources": [
+     "leed"
+    ],
+    "note": "The Owerko Centre inside it has its own Gold rating."
+   }
+  ],
+  "CHC": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "July 1964 to March 1966",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "17,985 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Peter Craigie, a professor who became Dean and Vice-President (Academic)",
+    "asOf": "1986",
+    "note": "It was Calgary Hall until then.",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ]
+   }
+  ],
+  "CHD": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "July 1964 to March 1966",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "17,985 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Peter Craigie, a professor who became Dean and Vice-President (Academic)",
+    "asOf": "1986",
+    "note": "It was Calgary Hall until then.",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ]
+   }
+  ],
+  "CHE": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "July 1964 to March 1966",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "17,985 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Peter Craigie, a professor who became Dean and Vice-President (Academic)",
+    "asOf": "1986",
+    "note": "It was Calgary Hall until then.",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ]
+   }
+  ],
+  "CHF": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "July 1964 to March 1966",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "17,985 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Peter Craigie, a professor who became Dean and Vice-President (Academic)",
+    "asOf": "1986",
+    "note": "It was Calgary Hall until then.",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ]
+   }
+  ],
+  "CHG": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "July 1964 to March 1966",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "17,985 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Peter Craigie, a professor who became Dean and Vice-President (Academic)",
+    "asOf": "1986",
+    "note": "It was Calgary Hall until then.",
+    "mark": "fact",
+    "sources": [
+     "bh-craigie-hall-block-c"
+    ]
+   }
+  ],
+  "CSB": [
+   {
+    "key": "leed",
+    "label": "Green building rating",
+    "value": "LEED Gold",
+    "mark": "fact",
+    "sources": [
+     "leed"
+    ]
+   }
+  ],
+  "CSSH": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "2011 to 2013",
+    "mark": "fact",
+    "sources": [
+     "bh-cenovus-spopi-solar-house"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "93 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-cenovus-spopi-solar-house"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "University of Calgary students",
+    "mark": "fact",
+    "sources": [
+     "bh-cenovus-spopi-solar-house"
+    ]
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Photovoltaic panels",
+    "mark": "fact",
+    "sources": [
+     "bh-cenovus-spopi-solar-house"
+    ]
+   },
+   {
+    "key": "story",
+    "label": "From its history",
+    "value": "Designed by students. Cenovus gave it to the university",
+    "asOf": "2012",
+    "mark": "fact",
+    "sources": [
+     "bh-cenovus-spopi-solar-house"
+    ]
+   }
+  ],
+  "DC": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "August 1964 to September 1965",
+    "mark": "fact",
+    "sources": [
+     "bh-dining-centre"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "6,930 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-dining-centre"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-dining-centre"
+    ]
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Concrete, Steel",
+    "mark": "fact",
+    "sources": [
+     "bh-dining-centre"
+    ]
+   },
+   {
+    "key": "story",
+    "label": "From its history",
+    "value": "Planned to seat 1,500 students at a time",
+    "mark": "fact",
+    "sources": [
+     "bh-dining-centre"
+    ]
+   }
+  ],
+  "EDC": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "November 1966 to August 1968",
+    "mark": "fact",
+    "sources": [
+     "bh-education-classroom-block"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "23,703 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-education-classroom-block"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-education-classroom-block"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   }
+  ],
+  "EDT": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "November 1966 to August 1968",
+    "mark": "fact",
+    "sources": [
+     "bh-education-classroom-block"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "23,703 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-education-classroom-block"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-education-classroom-block"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   }
+  ],
+  "EEEL": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "May 2008 to July 2011",
+    "mark": "fact",
+    "sources": [
+     "bh-energy-environment-experiential-learning"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "24,531 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-energy-environment-experiential-learning"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Dialog with Busby Perkins + Will Canada",
+    "mark": "fact",
+    "sources": [
+     "bh-energy-environment-experiential-learning"
+    ]
+   },
+   {
+    "key": "leed",
+    "label": "Green building rating",
+    "value": "LEED Platinum",
+    "mark": "fact",
+    "sources": [
+     "leed"
+    ]
+   }
+  ],
+  "ENA": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "November 1963 to November 1964; September 2016 (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "54,733 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Read Jones Christoffersen Ltd (original); Diamond Schmitt/Gibbs Gage (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "built-facilities",
+    "label": "Finished, says Facilities",
+    "value": "Blocks A, B. C, D, and E: August 1968; Block F: 1982; Renovation and expansion: September 2016",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   }
+  ],
+  "ENB": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "November 1963 to November 1964; September 2016 (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "54,733 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Read Jones Christoffersen Ltd (original); Diamond Schmitt/Gibbs Gage (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "built-facilities",
+    "label": "Finished, says Facilities",
+    "value": "Blocks A, B. C, D, and E: August 1968; Block F: 1982; Renovation and expansion: September 2016",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   }
+  ],
+  "ENC": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "November 1963 to November 1964; September 2016 (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "54,733 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Read Jones Christoffersen Ltd (original); Diamond Schmitt/Gibbs Gage (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "built-facilities",
+    "label": "Finished, says Facilities",
+    "value": "Blocks A, B. C, D, and E: August 1968; Block F: 1982; Renovation and expansion: September 2016",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   }
+  ],
+  "END": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "November 1963 to November 1964; September 2016 (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "54,733 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Read Jones Christoffersen Ltd (original); Diamond Schmitt/Gibbs Gage (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "built-facilities",
+    "label": "Finished, says Facilities",
+    "value": "Blocks A, B. C, D, and E: August 1968; Block F: 1982; Renovation and expansion: September 2016",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   }
+  ],
+  "ENE": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "November 1963 to November 1964; September 2016 (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "54,733 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Read Jones Christoffersen Ltd (original); Diamond Schmitt/Gibbs Gage (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "built-facilities",
+    "label": "Finished, says Facilities",
+    "value": "Blocks A, B. C, D, and E: August 1968; Block F: 1982; Renovation and expansion: September 2016",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   }
+  ],
+  "ENF": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "November 1963 to November 1964; September 2016 (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "54,733 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Read Jones Christoffersen Ltd (original); Diamond Schmitt/Gibbs Gage (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "built-facilities",
+    "label": "Finished, says Facilities",
+    "value": "Blocks A, B. C, D, and E: August 1968; Block F: 1982; Renovation and expansion: September 2016",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   }
+  ],
+  "ENG": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "November 1963 to November 1964; September 2016 (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "54,733 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Read Jones Christoffersen Ltd (original); Diamond Schmitt/Gibbs Gage (expansion)",
+    "mark": "fact",
+    "sources": [
+     "bh-engineering-complex"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "built-facilities",
+    "label": "Finished, says Facilities",
+    "value": "Blocks A, B. C, D, and E: August 1968; Block F: 1982; Renovation and expansion: September 2016",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   },
+   {
+    "key": "leed",
+    "label": "Green building rating",
+    "value": "LEED Gold",
+    "mark": "fact",
+    "sources": [
+     "leed"
+    ],
+    "note": "For the 2016 expansion."
+   }
+  ],
+  "ES": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "April 1971 to October 1972",
+    "mark": "fact",
+    "sources": [
+     "bh-earth-sciences"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "Approx. $6 million",
+    "mark": "fact",
+    "sources": [
+     "bh-earth-sciences"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "25,940 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-earth-sciences"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Stevenson, Raines, Barrett, Hutton, Seton and Partners",
+    "mark": "fact",
+    "sources": [
+     "bh-earth-sciences"
+    ]
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Flamingo quartz",
+    "mark": "fact",
+    "sources": [
+     "bh-earth-sciences"
+    ]
+   },
+   {
+    "key": "story",
+    "label": "From its history",
+    "value": "The Gallagher Library inside is named after Jack Gallagher, founder of Dome Petroleum, who supported it",
+    "mark": "fact",
+    "sources": [
+     "bh-earth-sciences"
+    ]
+   },
+   {
+    "key": "built-facilities",
+    "label": "Finished, says Facilities",
+    "value": "September 1972",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   }
+  ],
+  "GR": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "August 1962 to 1967",
+    "mark": "fact",
+    "sources": [
+     "bh-grounds-building"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "1,322 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-grounds-building"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "University of Calgary",
+    "mark": "fact",
+    "sources": [
+     "bh-grounds-building"
+    ]
+   },
+   {
+    "key": "architect-facilities",
+    "label": "Architect, says Facilities",
+    "value": "Alberta Dept. of Public Works",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   }
+  ],
+  "GS": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "1983 to 1984",
+    "mark": "fact",
+    "sources": [
+     "bh-general-services-building"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "1,413 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-general-services-building"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "University of Calgary",
+    "mark": "fact",
+    "sources": [
+     "bh-general-services-building"
+    ]
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Prefabricated building",
+    "mark": "fact",
+    "sources": [
+     "bh-general-services-building"
+    ]
+   }
+  ],
+  "HDL": [
+   {
+    "key": "leed",
+    "label": "Green building rating",
+    "value": "LEED Gold",
+    "mark": "fact",
+    "sources": [
+     "leed"
+    ]
+   }
+  ],
+  "HNSC": [
+   {
+    "key": "leed",
+    "label": "Green building rating",
+    "value": "LEED Platinum",
+    "mark": "fact",
+    "sources": [
+     "leed"
+    ],
+    "note": "The MacKimmie Complex. It is also certified as a zero carbon building."
+   }
+  ],
+  "HP": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "December 1965 to April 1966",
+    "mark": "fact",
+    "sources": [
+     "bh-central-heating-and-cooling-plant"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "Plant: $2.1 million, utility tunnels, phases I and II: $3.7 million",
+    "mark": "fact",
+    "sources": [
+     "bh-central-heating-and-cooling-plant"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "5,097 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-central-heating-and-cooling-plant"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Original architect: Alberta Department of Public Works; Cogeneration Expansion: Cohos Evamy",
+    "mark": "fact",
+    "sources": [
+     "bh-central-heating-and-cooling-plant"
+    ]
+   }
+  ],
+  "ICT": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "October 1999 to September 2001",
+    "mark": "fact",
+    "sources": [
+     "bh-information-and-communications-technology"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$24.3 million",
+    "mark": "fact",
+    "sources": [
+     "bh-information-and-communications-technology"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "18,160 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-information-and-communications-technology"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Stantec, HOK, Barry Johns Architecture",
+    "mark": "fact",
+    "sources": [
+     "bh-information-and-communications-technology"
+    ]
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Concrete, Glass, Aluminum",
+    "mark": "fact",
+    "sources": [
+     "bh-information-and-communications-technology"
+    ]
+   }
+  ],
+  "KNA": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "February 1961 to September 1971",
+    "mark": "fact",
+    "sources": [
+     "bh-kinesiology-block-a"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$1.6 million",
+    "mark": "fact",
+    "sources": [
+     "bh-kinesiology-block-a"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "55,339 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-kinesiology-block-a"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-kinesiology-block-a"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Original building: Concrete frame, natural stone of Montana Quartzite and Terrazzo wall facings, glass and aluminium main entrance, wood windows, painted flashing; The Swimming Pool: smooth or textured concrete and brickwork; Olympic-era expansion: Flamingo Pink Quartz Aggregate",
+    "mark": "fact",
+    "sources": [
+     "bh-kinesiology-block-a"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   }
+  ],
+  "KNB": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "February 1961 to September 1971",
+    "mark": "fact",
+    "sources": [
+     "bh-kinesiology-block-a"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$1.6 million",
+    "mark": "fact",
+    "sources": [
+     "bh-kinesiology-block-a"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "55,339 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-kinesiology-block-a"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-kinesiology-block-a"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Original building: Concrete frame, natural stone of Montana Quartzite and Terrazzo wall facings, glass and aluminium main entrance, wood windows, painted flashing; The Swimming Pool: smooth or textured concrete and brickwork; Olympic-era expansion: Flamingo Pink Quartz Aggregate",
+    "mark": "fact",
+    "sources": [
+     "bh-kinesiology-block-a"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "story",
+    "label": "From its history",
+    "value": "The Jack Simpson Gymnasium is named after the family that gave $1 million to the expansion of the mid-1980s",
+    "mark": "fact",
+    "sources": [
+     "bh-kinesiology-block-a"
+    ]
+   }
+  ],
+  "MEB": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "1979",
+    "mark": "fact",
+    "sources": [
+     "bh-mechanical-engineering-petro-canada"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "6,766 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-mechanical-engineering-petro-canada"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Dialog",
+    "mark": "fact",
+    "sources": [
+     "bh-mechanical-engineering-petro-canada"
+    ]
+   },
+   {
+    "key": "story",
+    "label": "From its history",
+    "value": "Petro-Canada gave the building, valued at $6.9 million, to the university",
+    "asOf": "2004",
+    "mark": "fact",
+    "sources": [
+     "bh-mechanical-engineering-petro-canada"
+    ]
+   },
+   {
+    "key": "architect-facilities",
+    "label": "Architect, says Facilities",
+    "value": "Stevenson Raines Barrett Christie Hutton Seton & Partners",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   }
+  ],
+  "MFH": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "1993",
+    "mark": "fact",
+    "sources": [
+     "bh-professional-faculties-building"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "17,704.82 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-professional-faculties-building"
+    ],
+    "note": "One page for both buildings. The size fits Professional Faculties alone, by the energy plan's numbers."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Graham Edmunds",
+    "mark": "fact",
+    "sources": [
+     "bh-professional-faculties-building"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Murray Fraser, a former president of the university",
+    "asOf": "May 1998",
+    "note": "It was planned as one building with Professional Faculties, as its B Block.",
+    "mark": "fact",
+    "sources": [
+     "bh-professional-faculties-building"
+    ]
+   }
+  ],
+  "MH": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "April 1966 to September 1967",
+    "mark": "fact",
+    "sources": [
+     "bh-macewan-hall"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$1.9 million",
+    "mark": "fact",
+    "sources": [
+     "bh-macewan-hall"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Stevenson Raines Barrett et al",
+    "mark": "fact",
+    "sources": [
+     "bh-macewan-hall"
+    ]
+   },
+   {
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Grant MacEwan, Lieutenant Governor of Alberta and a former mayor of Calgary",
+    "asOf": "1967",
+    "note": "Students had proposed Harambee House, Swahili for a place where friends meet.",
+    "mark": "fact",
+    "sources": [
+     "bh-macewan-hall"
+    ]
+   }
+  ],
+  "MS": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "March 1968 to July 1972",
+    "mark": "fact",
+    "sources": [
+     "bh-mathematical-sciences"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "523.27 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-mathematical-sciences"
+    ],
+    "note": "Likely a misprint. The energy plan's numbers come to about 17,800 m² for this building."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works, Abugov & Sunderland",
+    "mark": "fact",
+    "sources": [
+     "bh-mathematical-sciences"
+    ]
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Concrete, steel, brick, anodized aluminum window frames, oak doors",
+    "mark": "fact",
+    "sources": [
+     "bh-mathematical-sciences"
+    ]
+   },
+   {
+    "key": "story",
+    "label": "From its history",
+    "value": "It went up in two stages: the lower floors first, then five more storeys. Its first name was Science III B",
+    "mark": "fact",
+    "sources": [
+     "bh-mathematical-sciences"
+    ]
+   }
+  ],
+  "MSC": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "April 1966 to September 1967",
+    "mark": "fact",
+    "sources": [
+     "bh-macewan-student-centre"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$1.9 million",
+    "mark": "fact",
+    "sources": [
+     "bh-macewan-student-centre"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Stevenson Raines Barrett et al",
+    "mark": "fact",
+    "sources": [
+     "bh-macewan-student-centre"
+    ]
+   },
+   {
+    "key": "built-facilities",
+    "label": "Finished, says Facilities",
+    "value": "December 1987",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   },
+   {
+    "key": "architect-facilities",
+    "label": "Architect, says Facilities",
+    "value": "Maurice Sunderland Architecture Inc.",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   }
+  ],
+  "MT": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "December 1962 to December 1972",
+    "mark": "fact",
+    "sources": [
+     "bh-mackimmie-library-tower"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "37,403 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-mackimmie-library-tower"
+    ],
+    "note": "Tower and Block together, before the Block was torn down."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-mackimmie-library-tower"
+    ]
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Concrete, synthetic granite, glass, bronze",
+    "mark": "fact",
+    "sources": [
+     "bh-mackimmie-library-tower"
+    ]
+   },
+   {
+    "key": "named-after",
+    "label": "Named after",
+    "value": "R.A. MacKimmie, a chair of the Board of Governors who gave to the university",
+    "asOf": "1984",
+    "note": "Tower and Block were named together.",
+    "mark": "fact",
+    "sources": [
+     "bh-mackimmie-library-tower"
+    ]
+   },
+   {
+    "key": "leed",
+    "label": "Green building rating",
+    "value": "LEED Platinum",
+    "mark": "fact",
+    "sources": [
+     "leed"
+    ],
+    "note": "The MacKimmie Complex. It is also certified as a zero carbon building."
+   }
+  ],
+  "MTH": [
+   {
+    "key": "leed",
+    "label": "Green building rating",
+    "value": "LEED Platinum",
+    "mark": "fact",
+    "sources": [
+     "leed"
+    ]
+   }
+  ],
+  "OO": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "March 1985 to May 1987",
+    "mark": "fact",
+    "sources": [
+     "bh-olympic-oval"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$40 million",
+    "mark": "fact",
+    "sources": [
+     "bh-olympic-oval"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "25,016 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-olympic-oval"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Graham McCourt Architects",
+    "mark": "fact",
+    "sources": [
+     "bh-olympic-oval"
+    ]
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Concrete, porcelain enamel tiles",
+    "mark": "fact",
+    "sources": [
+     "bh-olympic-oval"
+    ]
+   },
+   {
+    "key": "story",
+    "label": "From its history",
+    "value": "Built for speed skating at the 1988 Winter Olympics. Over 300 world records have been set on its ice",
+    "asOf": "2019",
+    "mark": "fact",
+    "sources": [
+     "bh-olympic-oval"
+    ]
+   }
+  ],
+  "PF": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "1993",
+    "mark": "fact",
+    "sources": [
+     "bh-professional-faculties-building"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "17,704.82 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-professional-faculties-building"
+    ],
+    "note": "One page for both buildings. The size fits Professional Faculties alone, by the energy plan's numbers."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Graham Edmunds",
+    "mark": "fact",
+    "sources": [
+     "bh-professional-faculties-building"
+    ],
+    "note": "One page for several buildings, so this is for all of them."
+   }
+  ],
+  "PP": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "April 1968 to February 1969",
+    "mark": "fact",
+    "sources": [
+     "bh-physical-plant"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "5,459 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-physical-plant"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "D.S. Stevens & Partners",
+    "mark": "fact",
+    "sources": [
+     "bh-physical-plant"
+    ]
+   }
+  ],
+  "RC": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "June 1996 to November 1997",
+    "mark": "fact",
+    "sources": [
+     "bh-rozsa-centre"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$7.2 million",
+    "mark": "fact",
+    "sources": [
+     "bh-rozsa-centre"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "3,731 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-rozsa-centre"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Culham Pedersen Valentine",
+    "mark": "fact",
+    "sources": [
+     "bh-rozsa-centre"
+    ]
+   },
+   {
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Ted and Lola Rozsa, who gave $3.5 million towards it",
+    "asOf": "1997",
+    "mark": "fact",
+    "sources": [
+     "bh-rozsa-centre"
+    ]
+   }
+  ],
+  "RT": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "January 1980 to March 1981",
+    "mark": "fact",
+    "sources": [
+     "bh-reeve-theatre"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$2 million?",
+    "mark": "fact",
+    "sources": [
+     "bh-reeve-theatre"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "2,618 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-reeve-theatre"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Hugh McMillan Architect Ltd.",
+    "mark": "fact",
+    "sources": [
+     "bh-reeve-theatre"
+    ]
+   }
+  ],
+  "SA": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "October 1959 to January 1965",
+    "mark": "fact",
+    "sources": [
+     "bh-science-a"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$2.7 million",
+    "mark": "fact",
+    "sources": [
+     "bh-science-a"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "14,558 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-science-a"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-science-a"
+    ]
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Concrete, terrazzo, granite, wood frames",
+    "mark": "fact",
+    "sources": [
+     "bh-science-a"
+    ]
+   },
+   {
+    "key": "built-facilities",
+    "label": "Finished, says Facilities",
+    "value": "January 1960",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   }
+  ],
+  "SB": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "February 1964 to September 1965",
+    "mark": "fact",
+    "sources": [
+     "bh-science-b"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "17,356 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-science-b"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Alberta Department of Public Work",
+    "mark": "fact",
+    "sources": [
+     "bh-science-b"
+    ]
+   },
+   {
+    "key": "story",
+    "label": "From its history",
+    "value": "The gargoyles on the link to MacEwan Hall come from an old Calgary Herald building downtown. The largest are caricatures of its staff",
+    "mark": "fact",
+    "sources": [
+     "bh-science-b"
+    ]
+   }
+  ],
+  "SH": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "October 1983 to December 1990",
+    "mark": "fact",
+    "sources": [
+     "bh-scurfield-hall"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "14,874 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-scurfield-hall"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Cook Culham Montogmery Pederson Valentine",
+    "mark": "fact",
+    "sources": [
+     "bh-scurfield-hall"
+    ]
+   },
+   {
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Ralph Scurfield, a Calgary businessman who offered to help pay for it and died before it was finished",
+    "mark": "fact",
+    "sources": [
+     "bh-scurfield-hall"
+    ]
+   },
+   {
+    "key": "built-facilities",
+    "label": "Finished, says Facilities",
+    "value": "December 1985",
+    "mark": "fact",
+    "sources": [
+     "facilities"
+    ],
+    "note": "The two sources disagree."
+   }
+  ],
+  "SS": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "March 1968 to December 1969",
+    "mark": "fact",
+    "sources": [
+     "bh-social-sciences"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$6.5 million",
+    "mark": "fact",
+    "sources": [
+     "bh-social-sciences"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "21,272 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-social-sciences"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "M.T. Moriarity and Associates for the Alberta Department of Public Works",
+    "mark": "fact",
+    "sources": [
+     "bh-social-sciences"
+    ]
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Precast concrete panels, aluminum frames with solar gray hard colour finish",
+    "mark": "fact",
+    "sources": [
+     "bh-social-sciences"
+    ]
+   },
+   {
+    "key": "story",
+    "label": "From its history",
+    "value": "In the 1970s students wrote a poem about Leon the Frog on the risers of the tower stairs, up to the top floor",
+    "mark": "fact",
+    "sources": [
+     "bh-social-sciences"
+    ]
+   }
+  ],
+  "ST": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "August 1969 to September 1970",
+    "mark": "fact",
+    "sources": [
+     "bh-science-theatres"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$2 million",
+    "mark": "fact",
+    "sources": [
+     "bh-science-theatres"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "10,361 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-science-theatres"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "McMillan Long & Associates, acoustics by R.H. Tanner",
+    "mark": "fact",
+    "sources": [
+     "bh-science-theatres"
+    ]
+   }
+  ],
+  "TFDL": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "December 2006 to January 2011",
+    "mark": "fact",
+    "sources": [
+     "bh-taylor-family-digital-library"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$145 million",
+    "mark": "fact",
+    "sources": [
+     "bh-taylor-family-digital-library"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "24,620 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-taylor-family-digital-library"
+    ]
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Kasian Architecture Interior Design and Planning",
+    "mark": "fact",
+    "sources": [
+     "bh-taylor-family-digital-library"
+    ]
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Glass, concrete",
+    "mark": "fact",
+    "sources": [
+     "bh-taylor-family-digital-library"
+    ]
+   },
+   {
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Don and Ruth Taylor, who gave $25 million",
+    "asOf": "December 2006",
+    "mark": "fact",
+    "sources": [
+     "bh-taylor-family-digital-library"
+    ]
+   },
+   {
+    "key": "leed",
+    "label": "Green building rating",
+    "value": "LEED Gold",
+    "mark": "fact",
+    "sources": [
+     "leed"
+    ]
+   }
+  ],
+  "TI": [
+   {
+    "key": "built",
+    "label": "Built",
+    "value": "August 2013 to February 2016",
+    "mark": "fact",
+    "sources": [
+     "bh-taylor-institute-for-teaching-and-learning"
+    ]
+   },
+   {
+    "key": "cost",
+    "label": "Cost to build",
+    "value": "$40 million",
+    "mark": "fact",
+    "sources": [
+     "bh-taylor-institute-for-teaching-and-learning"
+    ]
+   },
+   {
+    "key": "floor-area",
+    "label": "Floor area",
+    "value": "2,330 m²",
+    "mark": "fact",
+    "sources": [
+     "bh-taylor-institute-for-teaching-and-learning"
+    ],
+    "note": "The energy plan's numbers come to about 4,700 m², and the green building page says roughly 5,000 m²."
+   },
+   {
+    "key": "architect",
+    "label": "Architect",
+    "value": "Architect: Gibbs Gage Architects",
+    "mark": "fact",
+    "sources": [
+     "bh-taylor-institute-for-teaching-and-learning"
+    ]
+   },
+   {
+    "key": "materials",
+    "label": "Built of",
+    "value": "Glass, Vierendeel trusses",
+    "mark": "fact",
+    "sources": [
+     "bh-taylor-institute-for-teaching-and-learning"
+    ]
+   },
+   {
+    "key": "named-after",
+    "label": "Named after",
+    "value": "Don and Ruth Taylor, who paid for the building",
+    "asOf": "2013",
+    "mark": "fact",
+    "sources": [
+     "bh-taylor-institute-for-teaching-and-learning"
+    ]
+   },
+   {
+    "key": "leed",
+    "label": "Green building rating",
+    "value": "LEED Gold",
+    "mark": "fact",
+    "sources": [
+     "leed"
+    ]
+   }
+  ],
+  "campus": [
+   {
+    "key": "gone-booth",
+    "label": "Gone: Information Booth",
+    "value": "Stood by the University Drive entrance, where Lot 1 is now, from the 1970s to the 1980s",
+    "asOf": "1980s",
+    "mark": "fact",
+    "sources": [
+     "bh-information-booth"
+    ]
+   },
+   {
+    "key": "gone-nickle",
+    "label": "Gone: Nickle Arts Museum",
+    "value": "Built 1977 to 1978, torn down in 2013. The Taylor Institute stands on its foundation",
+    "asOf": "2013",
+    "mark": "fact",
+    "sources": [
+     "bh-nickle-arts-museum"
+    ]
+   },
+   {
+    "key": "gone-norquay",
+    "label": "Gone: Norquay, Brewster and Castle halls",
+    "value": "Residences finished in 1983 and torn down in April and May 2015",
+    "asOf": "2015",
+    "mark": "fact",
+    "sources": [
+     "bh-norquay-hall"
+    ]
+   },
+   {
+    "key": "named-swann-mall",
+    "label": "Swann Mall is named after",
+    "value": "Gordon C. Swann, a former chair of the Board of Governors",
+    "asOf": "September 1975",
+    "mark": "fact",
+    "sources": [
+     "bh-swann-mall"
+    ]
+   },
+   {
+    "key": "unbuilt-faculty-club",
+    "label": "Never built: Faculty Club",
+    "value": "Planned to open by 1970, at a cost of $672,000",
+    "asOf": "1970",
+    "mark": "fact",
+    "sources": [
+     "bh-unbuilt-buildings-faculty-club"
+    ]
+   },
+   {
+    "key": "unbuilt-dome",
+    "label": "Never built: a geodesic dome for the Department of Art",
+    "value": "Proposed in 1969 and priced at $658,323, foundation and fittings included",
+    "asOf": "1969",
+    "mark": "fact",
+    "sources": [
+     "bh-unbuilt-buildings-fine-arts-geodesic-dome"
+    ]
+   },
+   {
+    "key": "unbuilt-offices",
+    "label": "Never built: University Offices Building",
+    "value": "Meant for the ground where Murray Fraser Hall and Professional Faculties stand now",
+    "mark": "fact",
+    "sources": [
+     "bh-unbuilt-buildings-university-offices-building-centre-block"
+    ]
+   }
+  ]
+ },
+ "spots": [
+  {
+   "id": "AU",
+   "kind": "residence",
+   "name": "Aurora Hall",
+   "at": [
+    51.074965,
+    -114.134137
+   ],
+   "findings": [
+    {
+     "key": "built",
+     "label": "Built",
+     "value": "November 2013 to August 2015",
+     "mark": "fact",
+     "sources": [
+      "bh-aurora-hall"
+     ]
+    },
+    {
+     "key": "cost",
+     "label": "Cost to build",
+     "value": "$37.1 million",
+     "mark": "fact",
+     "sources": [
+      "bh-aurora-hall"
+     ]
+    },
+    {
+     "key": "floor-area",
+     "label": "Floor area",
+     "value": "121,800 gsf",
+     "mark": "fact",
+     "sources": [
+      "bh-aurora-hall"
+     ]
+    },
+    {
+     "key": "architect",
+     "label": "Architect",
+     "value": "NORR Architect",
+     "mark": "fact",
+     "sources": [
+      "bh-aurora-hall"
+     ]
+    },
+    {
+     "key": "leed",
+     "label": "Green building rating",
+     "value": "LEED Silver",
+     "mark": "fact",
+     "sources": [
+      "leed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CD",
+   "kind": "residence",
+   "name": "Cascade Hall",
+   "at": [
+    51.0760013,
+    -114.1374598
+   ],
+   "findings": [
+    {
+     "key": "built",
+     "label": "Built",
+     "value": "August 1999",
+     "mark": "fact",
+     "sources": [
+      "bh-cascade-hall"
+     ]
+    },
+    {
+     "key": "cost",
+     "label": "Cost to build",
+     "value": "$20.3 million",
+     "mark": "fact",
+     "sources": [
+      "bh-cascade-hall"
+     ]
+    },
+    {
+     "key": "architect",
+     "label": "Architect",
+     "value": "Chomik Architectural Group",
+     "mark": "fact",
+     "sources": [
+      "bh-cascade-hall"
+     ]
+    },
+    {
+     "key": "materials",
+     "label": "Built of",
+     "value": "Brick and stucco",
+     "mark": "fact",
+     "sources": [
+      "bh-cascade-hall"
+     ]
+    },
+    {
+     "key": "named-after",
+     "label": "Named after",
+     "value": "A mountain range in the Rockies, as the residences are by custom",
+     "mark": "fact",
+     "sources": [
+      "bh-cascade-hall"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR",
+   "kind": "residence",
+   "name": "Crowsnest Hall",
+   "at": [
+    51.0791616,
+    -114.1350187
+   ],
+   "findings": [
+    {
+     "key": "built",
+     "label": "Built",
+     "value": "November 2013 to August 2015",
+     "mark": "fact",
+     "sources": [
+      "bh-crowsnest-hall"
+     ]
+    },
+    {
+     "key": "cost",
+     "label": "Cost to build",
+     "value": "$50.4 million",
+     "mark": "fact",
+     "sources": [
+      "bh-crowsnest-hall"
+     ]
+    },
+    {
+     "key": "floor-area",
+     "label": "Floor area",
+     "value": "193,000 gsm",
+     "mark": "fact",
+     "sources": [
+      "bh-crowsnest-hall"
+     ],
+     "note": "Likely square feet, not square metres: the energy plan's numbers come to about 18,600 m²."
+    },
+    {
+     "key": "architect",
+     "label": "Architect",
+     "value": "NORR Architects",
+     "mark": "fact",
+     "sources": [
+      "bh-crowsnest-hall"
+     ]
+    },
+    {
+     "key": "leed",
+     "label": "Green building rating",
+     "value": "LEED Silver",
+     "mark": "fact",
+     "sources": [
+      "leed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GL",
+   "kind": "residence",
+   "name": "Glacier Hall",
+   "at": [
+    51.0756511,
+    -114.1360002
+   ],
+   "findings": [
+    {
+     "key": "built",
+     "label": "Built",
+     "value": "July 1986 to 1987",
+     "mark": "fact",
+     "sources": [
+      "bh-glacier-hall"
+     ],
+     "note": "One page for several buildings, so this is for all of them."
+    },
+    {
+     "key": "cost",
+     "label": "Cost to build",
+     "value": "$12 million",
+     "mark": "fact",
+     "sources": [
+      "bh-glacier-hall"
+     ],
+     "note": "One page for several buildings, so this is for all of them."
+    },
+    {
+     "key": "story",
+     "label": "From its history",
+     "value": "Built for the 1988 Winter Olympics. The organizers left Olympus Hall's cost as a gift to the university",
+     "mark": "fact",
+     "sources": [
+      "bh-glacier-hall"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "KA",
+   "kind": "residence",
+   "name": "Kananaskis Hall",
+   "at": [
+    51.0753493,
+    -114.1347964
+   ],
+   "findings": [
+    {
+     "key": "built",
+     "label": "Built",
+     "value": "April 1964 to May 1965",
+     "mark": "fact",
+     "sources": [
+      "bh-kananaskis-hall"
+     ],
+     "note": "One page for several buildings, so this is for all of them."
+    },
+    {
+     "key": "floor-area",
+     "label": "Floor area",
+     "value": "8,553 m²",
+     "mark": "fact",
+     "sources": [
+      "bh-kananaskis-hall"
+     ],
+     "note": "One page for Kananaskis and Rundle halls. The energy plan's numbers come to about 10,600 m² for each."
+    },
+    {
+     "key": "architect",
+     "label": "Architect",
+     "value": "Alberta Department of Public Works",
+     "mark": "fact",
+     "sources": [
+      "bh-kananaskis-hall"
+     ],
+     "note": "One page for several buildings, so this is for all of them."
+    }
+   ]
+  },
+  {
+   "id": "OL",
+   "kind": "residence",
+   "name": "Olympus Hall",
+   "at": [
+    51.0750249,
+    -114.1357476
+   ],
+   "findings": [
+    {
+     "key": "built",
+     "label": "Built",
+     "value": "July 1986 to 1987",
+     "mark": "fact",
+     "sources": [
+      "bh-glacier-hall"
+     ],
+     "note": "One page for several buildings, so this is for all of them."
+    },
+    {
+     "key": "cost",
+     "label": "Cost to build",
+     "value": "$12 million",
+     "mark": "fact",
+     "sources": [
+      "bh-glacier-hall"
+     ],
+     "note": "One page for several buildings, so this is for all of them."
+    },
+    {
+     "key": "story",
+     "label": "From its history",
+     "value": "Built for the 1988 Winter Olympics. The organizers left Olympus Hall's cost as a gift to the university",
+     "mark": "fact",
+     "sources": [
+      "bh-glacier-hall"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RU",
+   "kind": "residence",
+   "name": "Rundle Hall",
+   "at": [
+    51.0750276,
+    -114.1327786
+   ],
+   "findings": [
+    {
+     "key": "built",
+     "label": "Built",
+     "value": "April 1964 to May 1965",
+     "mark": "fact",
+     "sources": [
+      "bh-kananaskis-hall"
+     ],
+     "note": "One page for several buildings, so this is for all of them."
+    },
+    {
+     "key": "floor-area",
+     "label": "Floor area",
+     "value": "8,553 m²",
+     "mark": "fact",
+     "sources": [
+      "bh-kananaskis-hall"
+     ],
+     "note": "One page for Kananaskis and Rundle halls. The energy plan's numbers come to about 10,600 m² for each."
+    },
+    {
+     "key": "architect",
+     "label": "Architect",
+     "value": "Alberta Department of Public Works",
+     "mark": "fact",
+     "sources": [
+      "bh-kananaskis-hall"
+     ],
+     "note": "One page for several buildings, so this is for all of them."
+    }
+   ]
+  },
+  {
+   "id": "YA",
+   "kind": "residence",
+   "name": "Yamnuska Hall",
+   "at": [
+    51.0750893,
+    -114.1372153
+   ],
+   "findings": [
+    {
+     "key": "built",
+     "label": "Built",
+     "value": "2009 to 2011",
+     "mark": "fact",
+     "sources": [
+      "bh-yamnuska-hall"
+     ]
+    },
+    {
+     "key": "floor-area",
+     "label": "Floor area",
+     "value": "234,000 ft²",
+     "mark": "fact",
+     "sources": [
+      "bh-yamnuska-hall"
+     ]
+    },
+    {
+     "key": "architect",
+     "label": "Architect",
+     "value": "NORR Architects Planners and Dialog",
+     "mark": "fact",
+     "sources": [
+      "bh-yamnuska-hall"
+     ]
+    },
+    {
+     "key": "named-after",
+     "label": "Named after",
+     "value": "A Stoney name that means wall of stone, picked in a student contest",
+     "mark": "fact",
+     "sources": [
+      "bh-yamnuska-hall"
+     ]
+    },
+    {
+     "key": "leed",
+     "label": "Green building rating",
+     "value": "LEED Certified",
+     "mark": "fact",
+     "sources": [
+      "leed"
+     ],
+     "note": "The first of the four levels."
+    }
+   ]
+  }
+ ]
+}

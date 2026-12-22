@@ -8,6 +8,7 @@
 //   #cam=x,z,dist,pitch,bearing   the view: ground target (world metres), its distance, the camera's height angle above it
 //                        (degrees, 90 looks straight down) and the compass heading it looks along (0 north, 90 east);
 //                        pitch and bearing may be left off. Applied after b and place, and again on each hash change.
+//   ?numbers             open Campus in numbers (findings/NumbersPanel.tsx, read by ui/App.tsx)
 //   ?year=2010           the campus as a past year (campus/years/): its buildings and counted cars. ?date= sets the season and the hours only
 //   ?off=trees,room,shells       switch off layers, label and model kinds (`labels`, `models`: all of them) for this load, unsaved
 //   ?shot                hide the loading screen, the overlay and the ?dev log, leaving the map and its tags

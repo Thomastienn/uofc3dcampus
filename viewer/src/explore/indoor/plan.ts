@@ -1,7 +1,11 @@
+import { FILL, ICONS, isShaft, ROOM, WALL, type Amenity } from "../../campus/plan/key.ts";
 import type { BuiltFloor } from "../../campus/scene";
-import { toWorld } from "../../geometry.ts";
+import { inside, toWorld } from "../../geometry.ts";
 import { northMap } from "../minimap.ts";
+import type { Point } from "../motion";
 import { shellStart } from "./partitions.ts";
+import { kindOf } from "./surfaces/faces.ts";
+import type { Mark } from "./where.ts";
 
 /** Use the actual wall extents. Only plans without linework need their rotated page bounds. */
 export function floorBounds(floor: Pick<BuiltFloor, "walls" | "x" | "rooms" | "region">) {
@@ -22,42 +26,104 @@ export function floorBounds(floor: Pick<BuiltFloor, "walls" | "x" | "rooms" | "r
   return { x: (left + right) / 2, z: (top + bottom) / 2, width: Math.max(8, right - left), depth: Math.max(8, bottom - top) };
 }
 
+/** Exits and washrooms first: where two tiles would overlap, the rarer one stays. */
+const ORDER: Amenity[] = ["exit", "washroom", "elevator", "stair"];
+
+function tile(c: CanvasRenderingContext2D, { x, z }: Point, kind: Amenity, half: number) {
+  const [color, glyph] = ICONS[kind];
+  c.save();
+  c.translate(x - half, z - half);
+  c.fillStyle = color;
+  c.strokeStyle = "#fff";
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.roundRect(0, 0, 2 * half, 2 * half, 4);
+  c.stroke();
+  c.fill();
+  c.scale(half / 12, half / 12);
+  c.translate(3.6, 3.6);
+  c.scale(0.7, 0.7);
+  c.lineWidth = 3.2;
+  c.stroke(new Path2D(glyph));
+  c.restore();
+}
+
+function outline(ring: [number, number][]) {
+  const path = new Path2D();
+  for (const [x, z] of ring) path.lineTo(x, z);
+  path.closePath();
+  return path;
+}
+const size = (ring: [number, number][]) => Math.abs(ring.reduce((s, [x, z], i) => s + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * z, 0)) / 2;
+
 // The floor and campus tabs share one canvas. Retain only the most recent plan while switching.
 const last = new WeakMap<HTMLCanvasElement, { walls: Float32Array; map: ReturnType<typeof northMap> }>();
 
-/** The baked floor outline is a series of closed wall runs. Keep each run a separate path
- *  so courtyards stay outside. The interior walls are independent segments. */
-export function createPlan(canvas: HTMLCanvasElement, floor: BuiltFloor) {
+/** The floor in the plan's colours: spaces filled by kind, and the wall mass between them grey. The baked floor outline is a
+ *  series of closed wall runs. Keep each run a separate path so courtyards stay outside. The interior walls are independent
+ *  segments. */
+export function createPlan(canvas: HTMLCanvasElement, floor: BuiltFloor, marks: Mark[]) {
   const cached = last.get(canvas);
   if (cached && cached.walls === floor.walls) return cached.map;
   const walls = floor.walls ?? [], start = shellStart(floor);
-  const shell = new Path2D(), inside = new Path2D();
+  const shell = new Path2D(), partitions = new Path2D();
   for (let i = 0; i < walls.length; i += 4) {
-    const path = i < start ? inside : shell;
+    const path = i < start ? partitions : shell;
     if (i <= start || walls[i] !== walls[i - 2] || walls[i + 1] !== walls[i - 1]) path.moveTo(walls[i], walls[i + 1]);
     path.lineTo(walls[i + 2], walls[i + 3]);
   }
-  // Short room numbers before their suffixes when the labels would overlap.
-  const rooms = [...floor.rooms].sort((a, b) => a[0].length - b[0].length);
+  const spaces = (floor.areas ?? []).filter((a) => a.kind).map((a) => ({ ...a, kind: kindOf(a), path: outline(a.ring), size: size(a.ring) }));
+  // Larger spaces label first, each only where its number fits in it.
+  const rooms = floor.rooms.filter(([name]) => !isShaft(name)).map(([name, x, z, id]) => {
+    const space = spaces.find((a) => a.id === id) ?? spaces.find((a) => a.label === name);
+    return { name, x, z, kind: space?.kind, fit: space ? 1.5 * Math.sqrt(space.size) : Infinity };
+  }).sort((a, b) => b.fit - a.fit || a.name.length - b.name.length);
+  const icons = [...marks].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
   const map = northMap(canvas, floorBounds(floor), 29, (c, { width, height, scale, left, top }) => {
-    c.fillStyle = start < walls.length ? "#dae6e8" : "#fffefa";
+    c.fillStyle = start < walls.length ? "#dae6e8" : ROOM;
     c.fillRect(0, 0, width, height);
     c.save();
     c.scale(scale, scale);
     c.translate(-left, -top);
-    c.fillStyle = "#fffefa";
+    c.fillStyle = spaces.length ? WALL : ROOM;
     c.fill(shell, "evenodd");
-    c.strokeStyle = "#334e60";
-    c.lineWidth = 2 / scale;
-    c.stroke(shell);
-    c.strokeStyle = "#738a99";
-    c.lineWidth = 1.1 / scale;
-    c.stroke(inside);
-    c.restore();
-  }, (pixel, label) => {
-    for (const [name, rx, rz, , washroom] of rooms) {
-      label(washroom ? "WC" : name, pixel(rx, rz), washroom ? "#086795" : "#26363a");
+    // Smallest first in the list, so that a space inside another is painted over it.
+    for (const { kind, path } of [...spaces].reverse()) {
+      c.fillStyle = FILL[kind!] ?? ROOM;
+      c.fill(path);
     }
+    c.strokeStyle = "#4d5f6b";
+    c.lineWidth = 1.8 / scale;
+    c.stroke(shell);
+    c.strokeStyle = "#6d7b85";
+    c.lineWidth = 1 / scale;
+    c.stroke(partitions);
+    c.restore();
+  }, ({ pixel, scale, expanded }, label, reserve) => {
+    const half = expanded ? 8 : 7;
+    for (const { kind, x, z } of icons) {
+      const at = pixel(x, z), c = reserve(at, half);
+      if (c) tile(c, at, kind, half);
+    }
+    for (const { name, x, z, kind, fit } of rooms) {
+      const plain = !kind || kind === "room", at = pixel(x, z);
+      if (plain) label(name, at, undefined, fit * scale);
+      else if (expanded) label(name, kind === "corridor" ? at : { ...at, z: at.z + 15 }, kind === "corridor" ? "#7d5a10" : "#26363a", fit * scale);
+    }
+  }, {}, (c, { scale, left, top }, { x, z }) => {
+    const space = spaces.find((a) => inside([x, z], a.ring));
+    if (!space) return;
+    c.save();
+    c.scale(scale, scale);
+    c.translate(-left, -top);
+    c.globalCompositeOperation = "multiply"; // keeps the numbers under it dark
+    c.fillStyle = "#ffd3b0";
+    c.fill(space.path);
+    c.globalCompositeOperation = "source-over";
+    c.strokeStyle = "#c2410c";
+    c.lineWidth = 2 / scale;
+    c.stroke(space.path);
+    c.restore();
   });
   if (floor.walls) last.set(canvas, { walls: floor.walls, map });
   return map;

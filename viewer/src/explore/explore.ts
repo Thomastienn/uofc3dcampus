@@ -11,18 +11,22 @@ import { roomLight } from "../interior/propMeshes";
 import { SHELL_H } from "../campus/building";
 import { carve } from "./indoor/carve";
 import { outerWalls } from "./indoor/partitions";
-import { advance, clamp, jump, player, stride, type Start } from "./motion";
+import { advance, clamp, jump, player, stride, type Point, type Start } from "./motion";
 import { collisions, onCampus } from "./collision";
 import { spawn } from "./spawn";
 import { createMinimap } from "./minimap";
 import { createPlan } from "./indoor/plan";
 import { aim, along, glide } from "./step";
-import { travel, type Access, type Crossing } from "./travel";
+import type { Access } from "./interiors";
+import { travel, type Crossing } from "./travel";
 import { buildingAt, type Hall, type Location } from "./places";
+import type { Here, Near } from "./indoor/where";
 import { footing, readFooting } from "./footing";
 
 export type Explorer = {
   indoor: Location | null;
+  /** The space walked in, null outdoors and until it is known. */
+  here: Here | null;
   opening: string | null;
   /** The building loaded ahead, behind the nearest door. */
   next: string | null;
@@ -39,6 +43,9 @@ export type Explorer = {
   teleport(h: Hit): void;
   building(code: string): void;
   level(id: string): void;
+  /** The nearest stairs, elevator, washroom and exit from where the walker is. */
+  nearest(): Near[];
+  near(n: Near): void;
   forward(): void;
   stick(x: number, z: number): void;
   home(): void;
@@ -91,6 +98,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let p = player(start), ahead: string | null = null;
   let phasing = true;
+  let here: Here | null = null, asked: Point | null = null;
   let map: ReturnType<typeof createMinimap> | null = null, overview = false;
   let canvas: HTMLCanvasElement | null = null;
   const resize = new ResizeObserver(() => { dirty = true; });
@@ -139,7 +147,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
 
   function changePlace() {
     dirty = true;
-    ahead = null;
+    ahead = here = asked = null;
     ground.visible = !trip.floor;
     fog.near = trip.floor ? 55 : 65;
     fog.far = trip.floor ? 200 : 530;
@@ -174,7 +182,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     resize.disconnect();
     canvas = el;
     overview = campusMap;
-    map = el && (trip.floor && !overview ? createPlan(el, trip.floor.shown) : createMinimap(el, campus, world.grid, () => samples));
+    map = el && (trip.floor && !overview ? createPlan(el, trip.floor.shown, trip.floor.where.marks) : createMinimap(el, campus, world.grid, () => samples));
     if (el) resize.observe(el);
     dirty = true;
   }
@@ -183,7 +191,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   }
   function sync() {
     ui.set({ explore: {
-      phasing, indoor: trip.floor?.location ?? null, ahead,
+      phasing, indoor: trip.floor?.location ?? null, here, ahead,
       togglePhase() {
         phasing = !phasing;
         // A wall can contain the player when collisions resume. Return to a valid landing.
@@ -192,7 +200,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       },
       opening: trip.opening, next: trip.next, beside: trip.beside, failed: trip.failed, dismissError: trip.dismissError, minimap, pick, home, light,
       search: trip.search, teleport: trip.teleport, building(code) { void trip.building(code, p); }, outside() { void trip.leave(p); }, hall: trip.hall,
-      level(id) { trip.level(id, p); },
+      level(id) { trip.level(id, p, -p.yaw); },
+      nearest: () => trip.floor?.where.nearest(p) ?? [], near: trip.near,
       forward() {
         const d = trip.floor ? 2.5 : 6;
         walk(-Math.sin(p.yaw) * d, -Math.cos(p.yaw) * d);
@@ -239,6 +248,11 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       const code = along(world.grid, p, { x: -Math.sin(p.yaw), z: -Math.cos(p.yaw) }, 45);
       const next = code && campus.get(code) ? code : null;
       if (next !== ahead) { ahead = next; sync(); }
+    }
+    if (inside && !(asked && Math.hypot(p.x - asked.x, p.z - asked.z) < 0.5)) {
+      asked = { x: p.x, z: p.z };
+      const now = inside.where.at(p); // null in a wall: still where the walker was
+      if (now && (now.name !== here?.name || now.by !== here.by)) { here = now; sync(); }
     }
     map?.draw(p.x, p.z, p.yaw);
     redraw();

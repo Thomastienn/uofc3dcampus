@@ -12,7 +12,7 @@ What users can do, how they get there, and what proves it works. Read this page,
 ## Driving conventions
 
 - Commands are literal. Names are exact: copy the `·` and the curly `’` from here or from `$U tree`.
-- `SB='Search rooms, buildings, places, courses and events'` is the search field's label.
+- `SB='Search rooms, buildings, places, courses, events and staff'` is the search field's label.
 - Phone: the same recipes with `PHONE=1 $U open ...`. The card is a bottom sheet there.
 - The sheet's rise (after an Astryx upgrade or a change to `viewer/patches/`): `PHONE=1 $U open '?b=MS&floor=2'`, then `node .claude/skills/verify-campusfinder/sheet-rise.mjs <SESSION of dev-up.sh> tap`, and again after a fresh `open` with `up200` and `body`. It must start low (`start top=660` of 844), end at `330`, and pass through 15 or more positions after the release (`distinct tops`); on `up200` the `max finger error` stays near 15 px. One position, or a start at the top, means the patch is not installed: `npm install` in `viewer/` where `node_modules` lives.
 

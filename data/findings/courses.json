@@ -1,0 +1,82 @@
+{
+ "formatVersion": 1,
+ "topic": "courses",
+ "title": "Courses",
+ "sources": {
+  "calendar": {
+   "name": "University of Calgary Calendar (Coursedog)",
+   "url": "https://calendar.ucalgary.ca/courses",
+   "licence": null,
+   "read": "2026-12-10",
+   "made": null
+  },
+  "search": {
+   "name": "University of Calgary Class Schedule (public class search)",
+   "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
+   "licence": null,
+   "read": "2026-12-19",
+   "made": null
+  }
+ },
+ "methods": {},
+ "places": {
+  "campus": [
+   {
+    "key": "courses-full",
+    "label": "Courses with no seat left, Winter 2027",
+    "value": 318,
+    "mark": "fact",
+    "sources": [
+     "search"
+    ],
+    "asOf": "2026-12-19",
+    "note": "Of 1,241 courses on main campus whose seats are listed."
+   },
+   {
+    "key": "waiting",
+    "label": "Names on wait lists, Winter 2027",
+    "value": 3368,
+    "mark": "fact",
+    "sources": [
+     "search"
+    ],
+    "asOf": "2026-12-19",
+    "note": "One person can be on several lists."
+   },
+   {
+    "key": "seats-left",
+    "label": "Seats left, Winter 2027",
+    "value": 25963,
+    "mark": "fact",
+    "sources": [
+     "search"
+    ],
+    "asOf": "2026-12-19"
+   },
+   {
+    "key": "courses-not-run",
+    "label": "Calendar courses the class search never lists",
+    "value": 1685,
+    "mark": "fact",
+    "sources": [
+     "calendar",
+     "search"
+    ],
+    "asOf": "Fall 2024 to Winter 2027",
+    "note": "Of 6,095, spring and summer terms counted."
+   },
+   {
+    "key": "subjects-not-run",
+    "label": "Subjects the class search never lists",
+    "value": "Academic Writing (ACWR), Ancient & Medieval History (ANME), American Sign Language (ASL), Biostatistics (BIST), Central and East European Studies (CEST), East Asian Language Studies (EALS), Earth Science (EASC), Executive Business (EBUS), Education Bridge to Teaching (EDBT), Energy and Environmental Systems (EESS), Engineering Foundations (ENFD), Innovation (INNO), Interprofessional Health Education (IPHE), Managerial Business (MBUS), Professional Land Management (PLMA), Romance Studies (ROST), School of Creative and Performing Arts (SCPA), Slavic (SLAV), Social Innovation (SOIN), Space Physics (SPPH), Term Abroad Program (TAP)",
+    "mark": "fact",
+    "sources": [
+     "calendar",
+     "search"
+    ],
+    "asOf": "Fall 2024 to Winter 2027"
+   }
+  ]
+ },
+ "spots": []
+}

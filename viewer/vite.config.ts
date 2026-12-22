@@ -41,8 +41,20 @@ const preloadOverlay: Plugin = { name: "preload-overlay", transformIndexHtml(_ht
   return [...(mount.viteMetadata?.importedCss ?? [])].map((f) => link({ rel: "preload", as: "style", href: "/" + f }));
 } };
 
+// scripts/dev-up.sh sets IDLE_MIN: a server with no page open and no request for that long stops, as agents forget theirs.
+const idleExit: Plugin = { name: "idle-exit", configureServer: (s) => {
+  const min = Number(process.env.IDLE_MIN);
+  if (!min) return;
+  let last = Date.now();
+  s.middlewares.use((_req, _res, next) => { last = Date.now(); next(); });
+  setInterval(() => {
+    if (s.ws.clients.size) last = Date.now();
+    else if (Date.now() - last > min * 60e3) { console.log(`idle for ${min} min, stopping`); process.exit(); }
+  }, 5e3).unref();
+} };
+
 // Serve ../data (campus.json, <ID>.json, layout.json, images/) at the site root.
 // cacheDir: node_modules may be a link to another checkout's (scripts/dev-up.sh), whose servers use the default one.
 // dedupe: city/web (Ultra) has its own copy of three.
 // --mode phone (npm run phone): self-signed https, as phones only share GPS with a secure page.
-export default defineConfig(({ mode }) => ({ publicDir: "../data", cacheDir: ".vite", resolve: { dedupe: ["three"] }, plugins: [react(), worker, preloadOverlay, mode === "phone" && basicSsl()] }));
+export default defineConfig(({ mode }) => ({ publicDir: "../data", cacheDir: ".vite", resolve: { dedupe: ["three"] }, plugins: [idleExit, react(), worker, preloadOverlay, mode === "phone" && basicSsl()] }));

@@ -1,0 +1,5672 @@
+{
+ "formatVersion": 1,
+ "topic": "space",
+ "title": "Floor space",
+ "sources": {
+  "factbook": {
+   "name": "University of Calgary Fact Books, 1997-98 to 2008-09",
+   "url": "https://web.archive.org/web/20130108041124id_/http://oia.ucalgary.ca/system/files/2008-2009FB.pdf",
+   "licence": "May be reproduced with acknowledgment",
+   "read": "2026-12-21",
+   "made": "1990-91 to 2008-09"
+  }
+ },
+ "methods": {},
+ "places": {
+  "AB": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 43806,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        5783
+       ],
+       [
+        1992,
+        5783
+       ],
+       [
+        1994,
+        5783
+       ],
+       [
+        1996,
+        5783
+       ],
+       [
+        1997,
+        5783
+       ],
+       [
+        1998,
+        5783
+       ],
+       [
+        1999,
+        5766
+       ],
+       [
+        2000,
+        5766
+       ],
+       [
+        2001,
+        5757
+       ],
+       [
+        2002,
+        5757
+       ],
+       [
+        2003,
+        5757
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        46015
+       ],
+       [
+        2005,
+        46138
+       ],
+       [
+        2006,
+        46138
+       ],
+       [
+        2007,
+        46138
+       ],
+       [
+        2008,
+        43806
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "AD": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 11836,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        6739
+       ],
+       [
+        1992,
+        6670
+       ],
+       [
+        1994,
+        6680
+       ],
+       [
+        1996,
+        6678
+       ],
+       [
+        1997,
+        6706
+       ],
+       [
+        1998,
+        6874
+       ],
+       [
+        1999,
+        6860
+       ],
+       [
+        2000,
+        7161
+       ],
+       [
+        2001,
+        6998
+       ],
+       [
+        2002,
+        6998
+       ],
+       [
+        2003,
+        6998
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        11437
+       ],
+       [
+        2005,
+        11438
+       ],
+       [
+        2006,
+        11427
+       ],
+       [
+        2007,
+        11215
+       ],
+       [
+        2008,
+        11836
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "BI": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 31786,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare. The book prints 49,835 m² for 2006-07 and 32,064 the year after: shown as printed.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        17850
+       ],
+       [
+        1992,
+        17849
+       ],
+       [
+        1994,
+        17899
+       ],
+       [
+        1996,
+        17818
+       ],
+       [
+        1997,
+        16732
+       ],
+       [
+        1998,
+        17912
+       ],
+       [
+        1999,
+        18005
+       ],
+       [
+        2000,
+        18062
+       ],
+       [
+        2001,
+        18095
+       ],
+       [
+        2002,
+        18095
+       ],
+       [
+        2003,
+        18095
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        30997
+       ],
+       [
+        2005,
+        31139
+       ],
+       [
+        2006,
+        49835
+       ],
+       [
+        2007,
+        32064
+       ],
+       [
+        2008,
+        31786
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CC": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 755,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1994,
+        813
+       ],
+       [
+        1996,
+        813
+       ],
+       [
+        1997,
+        813
+       ],
+       [
+        1998,
+        813
+       ],
+       [
+        1999,
+        813
+       ],
+       [
+        2000,
+        813
+       ],
+       [
+        2001,
+        813
+       ],
+       [
+        2002,
+        813
+       ],
+       [
+        2003,
+        813
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        908
+       ],
+       [
+        2005,
+        908
+       ],
+       [
+        2006,
+        908
+       ],
+       [
+        2007,
+        908
+       ],
+       [
+        2008,
+        755
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CCIT": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 6866,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        2003,
+        3161
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        6672
+       ],
+       [
+        2005,
+        7523
+       ],
+       [
+        2006,
+        7523
+       ],
+       [
+        2007,
+        7523
+       ],
+       [
+        2008,
+        6866
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CDC": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 14648,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "series": [
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2008,
+        14648
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHC": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 18514,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        9480
+       ],
+       [
+        1992,
+        9449
+       ],
+       [
+        1994,
+        9449
+       ],
+       [
+        1996,
+        9458
+       ],
+       [
+        1997,
+        9402
+       ],
+       [
+        1998,
+        9404
+       ],
+       [
+        1999,
+        9397
+       ],
+       [
+        2000,
+        9336
+       ],
+       [
+        2001,
+        9433
+       ],
+       [
+        2002,
+        9433
+       ],
+       [
+        2003,
+        9497
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        16319
+       ],
+       [
+        2005,
+        16451
+       ],
+       [
+        2006,
+        16180
+       ],
+       [
+        2007,
+        16180
+       ],
+       [
+        2008,
+        18514
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHD": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 18514,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        9480
+       ],
+       [
+        1992,
+        9449
+       ],
+       [
+        1994,
+        9449
+       ],
+       [
+        1996,
+        9458
+       ],
+       [
+        1997,
+        9402
+       ],
+       [
+        1998,
+        9404
+       ],
+       [
+        1999,
+        9397
+       ],
+       [
+        2000,
+        9336
+       ],
+       [
+        2001,
+        9433
+       ],
+       [
+        2002,
+        9433
+       ],
+       [
+        2003,
+        9497
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        16319
+       ],
+       [
+        2005,
+        16451
+       ],
+       [
+        2006,
+        16180
+       ],
+       [
+        2007,
+        16180
+       ],
+       [
+        2008,
+        18514
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHE": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 18514,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        9480
+       ],
+       [
+        1992,
+        9449
+       ],
+       [
+        1994,
+        9449
+       ],
+       [
+        1996,
+        9458
+       ],
+       [
+        1997,
+        9402
+       ],
+       [
+        1998,
+        9404
+       ],
+       [
+        1999,
+        9397
+       ],
+       [
+        2000,
+        9336
+       ],
+       [
+        2001,
+        9433
+       ],
+       [
+        2002,
+        9433
+       ],
+       [
+        2003,
+        9497
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        16319
+       ],
+       [
+        2005,
+        16451
+       ],
+       [
+        2006,
+        16180
+       ],
+       [
+        2007,
+        16180
+       ],
+       [
+        2008,
+        18514
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHF": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 18514,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        9480
+       ],
+       [
+        1992,
+        9449
+       ],
+       [
+        1994,
+        9449
+       ],
+       [
+        1996,
+        9458
+       ],
+       [
+        1997,
+        9402
+       ],
+       [
+        1998,
+        9404
+       ],
+       [
+        1999,
+        9397
+       ],
+       [
+        2000,
+        9336
+       ],
+       [
+        2001,
+        9433
+       ],
+       [
+        2002,
+        9433
+       ],
+       [
+        2003,
+        9497
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        16319
+       ],
+       [
+        2005,
+        16451
+       ],
+       [
+        2006,
+        16180
+       ],
+       [
+        2007,
+        16180
+       ],
+       [
+        2008,
+        18514
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "CHG": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 18514,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        9480
+       ],
+       [
+        1992,
+        9449
+       ],
+       [
+        1994,
+        9449
+       ],
+       [
+        1996,
+        9458
+       ],
+       [
+        1997,
+        9402
+       ],
+       [
+        1998,
+        9404
+       ],
+       [
+        1999,
+        9397
+       ],
+       [
+        2000,
+        9336
+       ],
+       [
+        2001,
+        9433
+       ],
+       [
+        2002,
+        9433
+       ],
+       [
+        2003,
+        9497
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        16319
+       ],
+       [
+        2005,
+        16451
+       ],
+       [
+        2006,
+        16180
+       ],
+       [
+        2007,
+        16180
+       ],
+       [
+        2008,
+        18514
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "DC": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 6468,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        4440
+       ],
+       [
+        1992,
+        4440
+       ],
+       [
+        1994,
+        4442
+       ],
+       [
+        1996,
+        4453
+       ],
+       [
+        1997,
+        4453
+       ],
+       [
+        1998,
+        4453
+       ],
+       [
+        1999,
+        4395
+       ],
+       [
+        2000,
+        4390
+       ],
+       [
+        2001,
+        4301
+       ],
+       [
+        2002,
+        4301
+       ],
+       [
+        2003,
+        4301
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        6668
+       ],
+       [
+        2005,
+        6667
+       ],
+       [
+        2006,
+        6665
+       ],
+       [
+        2007,
+        6664
+       ],
+       [
+        2008,
+        6468
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "EDC": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 22807,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        12467
+       ],
+       [
+        1992,
+        12545
+       ],
+       [
+        1994,
+        12565
+       ],
+       [
+        1996,
+        12566
+       ],
+       [
+        1997,
+        12584
+       ],
+       [
+        1998,
+        12589
+       ],
+       [
+        1999,
+        12720
+       ],
+       [
+        2000,
+        12883
+       ],
+       [
+        2001,
+        13266
+       ],
+       [
+        2002,
+        13266
+       ],
+       [
+        2003,
+        13266
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        21724
+       ],
+       [
+        2005,
+        21079
+       ],
+       [
+        2006,
+        29377
+       ],
+       [
+        2007,
+        31082
+       ],
+       [
+        2008,
+        22807
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "EDT": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 22807,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        12467
+       ],
+       [
+        1992,
+        12545
+       ],
+       [
+        1994,
+        12565
+       ],
+       [
+        1996,
+        12566
+       ],
+       [
+        1997,
+        12584
+       ],
+       [
+        1998,
+        12589
+       ],
+       [
+        1999,
+        12720
+       ],
+       [
+        2000,
+        12883
+       ],
+       [
+        2001,
+        13266
+       ],
+       [
+        2002,
+        13266
+       ],
+       [
+        2003,
+        13266
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        21724
+       ],
+       [
+        2005,
+        21079
+       ],
+       [
+        2006,
+        29377
+       ],
+       [
+        2007,
+        31082
+       ],
+       [
+        2008,
+        22807
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ENA": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 33662,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        20507
+       ],
+       [
+        1992,
+        20531
+       ],
+       [
+        1994,
+        20560
+       ],
+       [
+        1996,
+        20405
+       ],
+       [
+        1997,
+        20532
+       ],
+       [
+        1998,
+        20496
+       ],
+       [
+        1999,
+        20578
+       ],
+       [
+        2000,
+        20578
+       ],
+       [
+        2001,
+        20595
+       ],
+       [
+        2002,
+        20595
+       ],
+       [
+        2003,
+        20595
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        34889
+       ],
+       [
+        2005,
+        34889
+       ],
+       [
+        2006,
+        34899
+       ],
+       [
+        2007,
+        34849
+       ],
+       [
+        2008,
+        33662
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ENB": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 33662,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        20507
+       ],
+       [
+        1992,
+        20531
+       ],
+       [
+        1994,
+        20560
+       ],
+       [
+        1996,
+        20405
+       ],
+       [
+        1997,
+        20532
+       ],
+       [
+        1998,
+        20496
+       ],
+       [
+        1999,
+        20578
+       ],
+       [
+        2000,
+        20578
+       ],
+       [
+        2001,
+        20595
+       ],
+       [
+        2002,
+        20595
+       ],
+       [
+        2003,
+        20595
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        34889
+       ],
+       [
+        2005,
+        34889
+       ],
+       [
+        2006,
+        34899
+       ],
+       [
+        2007,
+        34849
+       ],
+       [
+        2008,
+        33662
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ENC": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 33662,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        20507
+       ],
+       [
+        1992,
+        20531
+       ],
+       [
+        1994,
+        20560
+       ],
+       [
+        1996,
+        20405
+       ],
+       [
+        1997,
+        20532
+       ],
+       [
+        1998,
+        20496
+       ],
+       [
+        1999,
+        20578
+       ],
+       [
+        2000,
+        20578
+       ],
+       [
+        2001,
+        20595
+       ],
+       [
+        2002,
+        20595
+       ],
+       [
+        2003,
+        20595
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        34889
+       ],
+       [
+        2005,
+        34889
+       ],
+       [
+        2006,
+        34899
+       ],
+       [
+        2007,
+        34849
+       ],
+       [
+        2008,
+        33662
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "END": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 33662,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        20507
+       ],
+       [
+        1992,
+        20531
+       ],
+       [
+        1994,
+        20560
+       ],
+       [
+        1996,
+        20405
+       ],
+       [
+        1997,
+        20532
+       ],
+       [
+        1998,
+        20496
+       ],
+       [
+        1999,
+        20578
+       ],
+       [
+        2000,
+        20578
+       ],
+       [
+        2001,
+        20595
+       ],
+       [
+        2002,
+        20595
+       ],
+       [
+        2003,
+        20595
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        34889
+       ],
+       [
+        2005,
+        34889
+       ],
+       [
+        2006,
+        34899
+       ],
+       [
+        2007,
+        34849
+       ],
+       [
+        2008,
+        33662
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ENE": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 33662,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        20507
+       ],
+       [
+        1992,
+        20531
+       ],
+       [
+        1994,
+        20560
+       ],
+       [
+        1996,
+        20405
+       ],
+       [
+        1997,
+        20532
+       ],
+       [
+        1998,
+        20496
+       ],
+       [
+        1999,
+        20578
+       ],
+       [
+        2000,
+        20578
+       ],
+       [
+        2001,
+        20595
+       ],
+       [
+        2002,
+        20595
+       ],
+       [
+        2003,
+        20595
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        34889
+       ],
+       [
+        2005,
+        34889
+       ],
+       [
+        2006,
+        34899
+       ],
+       [
+        2007,
+        34849
+       ],
+       [
+        2008,
+        33662
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ENF": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 33662,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        20507
+       ],
+       [
+        1992,
+        20531
+       ],
+       [
+        1994,
+        20560
+       ],
+       [
+        1996,
+        20405
+       ],
+       [
+        1997,
+        20532
+       ],
+       [
+        1998,
+        20496
+       ],
+       [
+        1999,
+        20578
+       ],
+       [
+        2000,
+        20578
+       ],
+       [
+        2001,
+        20595
+       ],
+       [
+        2002,
+        20595
+       ],
+       [
+        2003,
+        20595
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        34889
+       ],
+       [
+        2005,
+        34889
+       ],
+       [
+        2006,
+        34899
+       ],
+       [
+        2007,
+        34849
+       ],
+       [
+        2008,
+        33662
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ENG": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 33662,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        20507
+       ],
+       [
+        1992,
+        20531
+       ],
+       [
+        1994,
+        20560
+       ],
+       [
+        1996,
+        20405
+       ],
+       [
+        1997,
+        20532
+       ],
+       [
+        1998,
+        20496
+       ],
+       [
+        1999,
+        20578
+       ],
+       [
+        2000,
+        20578
+       ],
+       [
+        2001,
+        20595
+       ],
+       [
+        2002,
+        20595
+       ],
+       [
+        2003,
+        20595
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        34889
+       ],
+       [
+        2005,
+        34889
+       ],
+       [
+        2006,
+        34899
+       ],
+       [
+        2007,
+        34849
+       ],
+       [
+        2008,
+        33662
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ERR": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 778,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "series": [
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        888
+       ],
+       [
+        2005,
+        884
+       ],
+       [
+        2006,
+        884
+       ],
+       [
+        2007,
+        844
+       ],
+       [
+        2008,
+        778
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ES": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 23770,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        15510
+       ],
+       [
+        1992,
+        15510
+       ],
+       [
+        1994,
+        15569
+       ],
+       [
+        1996,
+        15619
+       ],
+       [
+        1997,
+        15381
+       ],
+       [
+        1998,
+        15751
+       ],
+       [
+        1999,
+        15179
+       ],
+       [
+        2000,
+        15199
+       ],
+       [
+        2001,
+        15448
+       ],
+       [
+        2002,
+        15448
+       ],
+       [
+        2003,
+        15448
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        23556
+       ],
+       [
+        2005,
+        23556
+       ],
+       [
+        2006,
+        23532
+       ],
+       [
+        2007,
+        23724
+       ],
+       [
+        2008,
+        23770
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "GR": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 1385,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        882
+       ],
+       [
+        1992,
+        882
+       ],
+       [
+        1994,
+        882
+       ],
+       [
+        1996,
+        882
+       ],
+       [
+        1997,
+        882
+       ],
+       [
+        1998,
+        882
+       ],
+       [
+        1999,
+        882
+       ],
+       [
+        2000,
+        882
+       ],
+       [
+        2001,
+        882
+       ],
+       [
+        2002,
+        882
+       ],
+       [
+        2003,
+        882
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        1262
+       ],
+       [
+        2005,
+        1262
+       ],
+       [
+        2006,
+        1262
+       ],
+       [
+        2007,
+        1262
+       ],
+       [
+        2008,
+        1385
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "GS": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 1372,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        1319
+       ],
+       [
+        1992,
+        1319
+       ],
+       [
+        1994,
+        1319
+       ],
+       [
+        1996,
+        1453
+       ],
+       [
+        1997,
+        1453
+       ],
+       [
+        1998,
+        1453
+       ],
+       [
+        1999,
+        1453
+       ],
+       [
+        2000,
+        1453
+       ],
+       [
+        2001,
+        1453
+       ],
+       [
+        2002,
+        1453
+       ],
+       [
+        2003,
+        1453
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        1372
+       ],
+       [
+        2005,
+        1372
+       ],
+       [
+        2006,
+        1372
+       ],
+       [
+        2007,
+        1372
+       ],
+       [
+        2008,
+        1372
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "HMRB": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 19944,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        9588
+       ],
+       [
+        1992,
+        11681
+       ],
+       [
+        1994,
+        11318
+       ],
+       [
+        1996,
+        11318
+       ],
+       [
+        1997,
+        12365
+       ],
+       [
+        1998,
+        12408
+       ],
+       [
+        1999,
+        12403
+       ],
+       [
+        2000,
+        12403
+       ],
+       [
+        2001,
+        12403
+       ],
+       [
+        2002,
+        12403
+       ],
+       [
+        2003,
+        12403
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        19702
+       ],
+       [
+        2005,
+        19702
+       ],
+       [
+        2006,
+        19702
+       ],
+       [
+        2007,
+        21001
+       ],
+       [
+        2008,
+        19944
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "HSC": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 66819,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        30417
+       ],
+       [
+        1992,
+        30565
+       ],
+       [
+        1994,
+        32119
+       ],
+       [
+        1996,
+        32151
+       ],
+       [
+        1997,
+        32218
+       ],
+       [
+        1998,
+        32909
+       ],
+       [
+        1999,
+        32918
+       ],
+       [
+        2000,
+        32918
+       ],
+       [
+        2001,
+        32918
+       ],
+       [
+        2002,
+        32918
+       ],
+       [
+        2003,
+        32918
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        66563
+       ],
+       [
+        2005,
+        68659
+       ],
+       [
+        2006,
+        68507
+       ],
+       [
+        2007,
+        83079
+       ],
+       [
+        2008,
+        66819
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ICT": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 16495,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        2001,
+        9055
+       ],
+       [
+        2002,
+        9055
+       ],
+       [
+        2003,
+        9055
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        18528
+       ],
+       [
+        2005,
+        18528
+       ],
+       [
+        2006,
+        18484
+       ],
+       [
+        2007,
+        18450
+       ],
+       [
+        2008,
+        16495
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "KNA": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 43992,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        24496
+       ],
+       [
+        1992,
+        24501
+       ],
+       [
+        1994,
+        24511
+       ],
+       [
+        1996,
+        25463
+       ],
+       [
+        1997,
+        25463
+       ],
+       [
+        1998,
+        25463
+       ],
+       [
+        1999,
+        25472
+       ],
+       [
+        2000,
+        25472
+       ],
+       [
+        2001,
+        26321
+       ],
+       [
+        2002,
+        26321
+       ],
+       [
+        2003,
+        26321
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        49396
+       ],
+       [
+        2005,
+        51941
+       ],
+       [
+        2006,
+        51629
+       ],
+       [
+        2007,
+        51628
+       ],
+       [
+        2008,
+        43992
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "KNB": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 43992,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "All its blocks together. Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        24496
+       ],
+       [
+        1992,
+        24501
+       ],
+       [
+        1994,
+        24511
+       ],
+       [
+        1996,
+        25463
+       ],
+       [
+        1997,
+        25463
+       ],
+       [
+        1998,
+        25463
+       ],
+       [
+        1999,
+        25472
+       ],
+       [
+        2000,
+        25472
+       ],
+       [
+        2001,
+        26321
+       ],
+       [
+        2002,
+        26321
+       ],
+       [
+        2003,
+        26321
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        49396
+       ],
+       [
+        2005,
+        51941
+       ],
+       [
+        2006,
+        51629
+       ],
+       [
+        2007,
+        51628
+       ],
+       [
+        2008,
+        43992
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "MEB": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 5908,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1992,
+        3114
+       ],
+       [
+        1994,
+        3114
+       ],
+       [
+        1996,
+        3105
+       ],
+       [
+        1997,
+        3302
+       ],
+       [
+        1998,
+        3302
+       ],
+       [
+        1999,
+        3302
+       ],
+       [
+        2000,
+        3302
+       ],
+       [
+        2001,
+        3171
+       ],
+       [
+        2002,
+        3171
+       ],
+       [
+        2003,
+        3171
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        5760
+       ],
+       [
+        2005,
+        5747
+       ],
+       [
+        2006,
+        5654
+       ],
+       [
+        2007,
+        5654
+       ],
+       [
+        2008,
+        5908
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "MF": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 624,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "series": [
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        419
+       ],
+       [
+        2005,
+        470
+       ],
+       [
+        2006,
+        470
+       ],
+       [
+        2007,
+        470
+       ],
+       [
+        2008,
+        624
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "MFH": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 13536,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1994,
+        7729
+       ],
+       [
+        1996,
+        7729
+       ],
+       [
+        1998,
+        7729
+       ],
+       [
+        1999,
+        7722
+       ],
+       [
+        2000,
+        7722
+       ],
+       [
+        2001,
+        7634
+       ],
+       [
+        2002,
+        7634
+       ],
+       [
+        2003,
+        7634
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        13336
+       ],
+       [
+        2005,
+        13736
+       ],
+       [
+        2006,
+        13736
+       ],
+       [
+        2007,
+        13736
+       ],
+       [
+        2008,
+        13536
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "MH": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 14693,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        6404
+       ],
+       [
+        1992,
+        6512
+       ],
+       [
+        1994,
+        6507
+       ],
+       [
+        1996,
+        6412
+       ],
+       [
+        1997,
+        6331
+       ],
+       [
+        1998,
+        6331
+       ],
+       [
+        1999,
+        6299
+       ],
+       [
+        2000,
+        6299
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        15801
+       ],
+       [
+        2005,
+        14290
+       ],
+       [
+        2006,
+        14667
+       ],
+       [
+        2007,
+        14667
+       ],
+       [
+        2008,
+        14693
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "MS": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 16569,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        9359
+       ],
+       [
+        1992,
+        9360
+       ],
+       [
+        1994,
+        9360
+       ],
+       [
+        1996,
+        9361
+       ],
+       [
+        1997,
+        9473
+       ],
+       [
+        1998,
+        9432
+       ],
+       [
+        1999,
+        9574
+       ],
+       [
+        2000,
+        9574
+       ],
+       [
+        2001,
+        9386
+       ],
+       [
+        2002,
+        9386
+       ],
+       [
+        2003,
+        9386
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        16010
+       ],
+       [
+        2005,
+        16209
+       ],
+       [
+        2006,
+        16005
+       ],
+       [
+        2007,
+        16306
+       ],
+       [
+        2008,
+        16569
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "MSC": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 22175,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        11426
+       ],
+       [
+        1992,
+        11440
+       ],
+       [
+        1994,
+        17921
+       ],
+       [
+        1996,
+        17886
+       ],
+       [
+        1997,
+        11474
+       ],
+       [
+        1998,
+        17871
+       ],
+       [
+        1999,
+        12527
+       ],
+       [
+        2000,
+        18834
+       ],
+       [
+        2001,
+        18832
+       ],
+       [
+        2002,
+        18717
+       ],
+       [
+        2003,
+        18717
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        23406
+       ],
+       [
+        2005,
+        23418
+       ],
+       [
+        2006,
+        23358
+       ],
+       [
+        2007,
+        23358
+       ],
+       [
+        2008,
+        22175
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "MT": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 39928,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        21998
+       ],
+       [
+        1992,
+        22034
+       ],
+       [
+        1994,
+        22194
+       ],
+       [
+        1996,
+        22342
+       ],
+       [
+        1997,
+        22283
+       ],
+       [
+        1998,
+        22346
+       ],
+       [
+        1999,
+        22346
+       ],
+       [
+        2000,
+        22378
+       ],
+       [
+        2001,
+        22378
+       ],
+       [
+        2002,
+        22378
+       ],
+       [
+        2003,
+        22378
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        30575
+       ],
+       [
+        2005,
+        30583
+       ],
+       [
+        2006,
+        30550
+       ],
+       [
+        2007,
+        40090
+       ],
+       [
+        2008,
+        39928
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "OO": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 24059,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        18904
+       ],
+       [
+        1992,
+        19150
+       ],
+       [
+        1994,
+        19150
+       ],
+       [
+        1996,
+        19150
+       ],
+       [
+        1997,
+        19150
+       ],
+       [
+        1998,
+        19150
+       ],
+       [
+        1999,
+        18947
+       ],
+       [
+        2000,
+        18947
+       ],
+       [
+        2001,
+        19367
+       ],
+       [
+        2002,
+        19367
+       ],
+       [
+        2003,
+        19367
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        24059
+       ],
+       [
+        2005,
+        24059
+       ],
+       [
+        2006,
+        24059
+       ],
+       [
+        2007,
+        24059
+       ],
+       [
+        2008,
+        24059
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "OVC": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 4485,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        2904
+       ],
+       [
+        1992,
+        3076
+       ],
+       [
+        1994,
+        2853
+       ],
+       [
+        1996,
+        2853
+       ],
+       [
+        1997,
+        2853
+       ],
+       [
+        1998,
+        2853
+       ],
+       [
+        1999,
+        2853
+       ],
+       [
+        2000,
+        2853
+       ],
+       [
+        2001,
+        2871
+       ],
+       [
+        2002,
+        2871
+       ],
+       [
+        2003,
+        2871
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        4173
+       ],
+       [
+        2005,
+        4173
+       ],
+       [
+        2006,
+        4173
+       ],
+       [
+        2007,
+        4173
+       ],
+       [
+        2008,
+        4485
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PF": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 17009,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1994,
+        9926
+       ],
+       [
+        1996,
+        9881
+       ],
+       [
+        1997,
+        17610
+       ],
+       [
+        1998,
+        9881
+       ],
+       [
+        1999,
+        9879
+       ],
+       [
+        2000,
+        9879
+       ],
+       [
+        2001,
+        10245
+       ],
+       [
+        2002,
+        10245
+       ],
+       [
+        2003,
+        10245
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        16656
+       ],
+       [
+        2005,
+        16656
+       ],
+       [
+        2006,
+        16655
+       ],
+       [
+        2007,
+        16753
+       ],
+       [
+        2008,
+        17009
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "PP": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 5313,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        4527
+       ],
+       [
+        1992,
+        4521
+       ],
+       [
+        1994,
+        4548
+       ],
+       [
+        1996,
+        4484
+       ],
+       [
+        1997,
+        4469
+       ],
+       [
+        1998,
+        4469
+       ],
+       [
+        1999,
+        4256
+       ],
+       [
+        2000,
+        4256
+       ],
+       [
+        2001,
+        4256
+       ],
+       [
+        2002,
+        4256
+       ],
+       [
+        2003,
+        4256
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        5064
+       ],
+       [
+        2005,
+        5064
+       ],
+       [
+        2006,
+        5064
+       ],
+       [
+        2007,
+        5070
+       ],
+       [
+        2008,
+        5313
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "RC": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 3393,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1998,
+        1707
+       ],
+       [
+        1999,
+        1707
+       ],
+       [
+        2000,
+        1707
+       ],
+       [
+        2001,
+        1707
+       ],
+       [
+        2002,
+        1707
+       ],
+       [
+        2003,
+        1707
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        3384
+       ],
+       [
+        2005,
+        3384
+       ],
+       [
+        2006,
+        3374
+       ],
+       [
+        2007,
+        3374
+       ],
+       [
+        2008,
+        3393
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "RT": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 2447,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        1652
+       ],
+       [
+        1992,
+        1652
+       ],
+       [
+        1994,
+        1652
+       ],
+       [
+        1996,
+        1652
+       ],
+       [
+        1997,
+        1652
+       ],
+       [
+        1998,
+        1652
+       ],
+       [
+        1999,
+        1586
+       ],
+       [
+        2000,
+        1586
+       ],
+       [
+        2001,
+        1576
+       ],
+       [
+        2002,
+        1576
+       ],
+       [
+        2003,
+        1576
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        2422
+       ],
+       [
+        2005,
+        2428
+       ],
+       [
+        2006,
+        2424
+       ],
+       [
+        2007,
+        2424
+       ],
+       [
+        2008,
+        2447
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "SA": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 13760,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        9487
+       ],
+       [
+        1992,
+        9438
+       ],
+       [
+        1994,
+        9429
+       ],
+       [
+        1996,
+        9409
+       ],
+       [
+        1997,
+        9511
+       ],
+       [
+        1998,
+        9511
+       ],
+       [
+        1999,
+        9577
+       ],
+       [
+        2000,
+        9649
+       ],
+       [
+        2001,
+        9679
+       ],
+       [
+        2002,
+        9668
+       ],
+       [
+        2003,
+        9668
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        13695
+       ],
+       [
+        2005,
+        13695
+       ],
+       [
+        2006,
+        13686
+       ],
+       [
+        2007,
+        13760
+       ],
+       [
+        2008,
+        13760
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "SB": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 17275,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        9041
+       ],
+       [
+        1992,
+        9014
+       ],
+       [
+        1994,
+        9034
+       ],
+       [
+        1996,
+        8923
+       ],
+       [
+        1997,
+        9040
+       ],
+       [
+        1998,
+        9040
+       ],
+       [
+        1999,
+        9039
+       ],
+       [
+        2000,
+        9064
+       ],
+       [
+        2001,
+        9115
+       ],
+       [
+        2002,
+        9073
+       ],
+       [
+        2003,
+        9073
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        16563
+       ],
+       [
+        2005,
+        16561
+       ],
+       [
+        2006,
+        16564
+       ],
+       [
+        2007,
+        17120
+       ],
+       [
+        2008,
+        17275
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "SH": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 15060,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        7916
+       ],
+       [
+        1992,
+        7925
+       ],
+       [
+        1994,
+        7925
+       ],
+       [
+        1996,
+        7925
+       ],
+       [
+        1997,
+        7928
+       ],
+       [
+        1998,
+        8060
+       ],
+       [
+        1999,
+        8060
+       ],
+       [
+        2000,
+        8060
+       ],
+       [
+        2001,
+        8060
+       ],
+       [
+        2002,
+        7828
+       ],
+       [
+        2003,
+        7828
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        15147
+       ],
+       [
+        2005,
+        15093
+       ],
+       [
+        2006,
+        15093
+       ],
+       [
+        2007,
+        15102
+       ],
+       [
+        2008,
+        15060
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "SS": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 20086,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        12265
+       ],
+       [
+        1992,
+        12195
+       ],
+       [
+        1994,
+        12589
+       ],
+       [
+        1996,
+        12442
+       ],
+       [
+        1997,
+        12390
+       ],
+       [
+        1998,
+        12461
+       ],
+       [
+        1999,
+        12213
+       ],
+       [
+        2000,
+        12286
+       ],
+       [
+        2001,
+        12333
+       ],
+       [
+        2002,
+        12439
+       ],
+       [
+        2003,
+        12439
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        19930
+       ],
+       [
+        2005,
+        22359
+       ],
+       [
+        2006,
+        22350
+       ],
+       [
+        2007,
+        20837
+       ],
+       [
+        2008,
+        20086
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "ST": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 9898,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Net floor space from 2004-05 on, rooms given to a user before: the two do not compare.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        5093
+       ],
+       [
+        1992,
+        5093
+       ],
+       [
+        1994,
+        5093
+       ],
+       [
+        1996,
+        5062
+       ],
+       [
+        1997,
+        4685
+       ],
+       [
+        1998,
+        4699
+       ],
+       [
+        1999,
+        4947
+       ],
+       [
+        2000,
+        4998
+       ],
+       [
+        2001,
+        4998
+       ],
+       [
+        2002,
+        4931
+       ],
+       [
+        2003,
+        4931
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        9589
+       ],
+       [
+        2005,
+        9590
+       ],
+       [
+        2006,
+        9575
+       ],
+       [
+        2007,
+        9593
+       ],
+       [
+        2008,
+        9898
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "URC": [
+   {
+    "key": "floor-space",
+    "label": "Floor space",
+    "value": 26340,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "series": [
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2005,
+        23547
+       ],
+       [
+        2006,
+        23547
+       ],
+       [
+        2007,
+        23547
+       ],
+       [
+        2008,
+        26340
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "campus": [
+   {
+    "key": "floor-space",
+    "label": "Floor space, whole university",
+    "value": 776814,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2008-09",
+    "note": "Off-campus sites included, leased space not. Net floor space from 2004-05 on, rooms given to a user before. The printed totals of the 2006-07 to 2008-09 tables are 1 or 2 m² off their own rows.",
+    "series": [
+     {
+      "label": "Rooms given to a user",
+      "unit": "m²",
+      "points": [
+       [
+        1990,
+        340453
+       ],
+       [
+        1992,
+        346248
+       ],
+       [
+        1994,
+        370805
+       ],
+       [
+        1996,
+        371454
+       ],
+       [
+        1997,
+        373147
+       ],
+       [
+        1998,
+        376873
+       ],
+       [
+        1999,
+        377184
+       ],
+       [
+        2000,
+        378476
+       ],
+       [
+        2001,
+        400799
+       ],
+       [
+        2002,
+        401095
+       ],
+       [
+        2003,
+        405515
+       ]
+      ]
+     },
+     {
+      "label": "All net floor space",
+      "unit": "m²",
+      "points": [
+       [
+        2004,
+        732321
+       ],
+       [
+        2005,
+        733597
+       ],
+       [
+        2006,
+        758976
+       ],
+       [
+        2007,
+        767754
+       ],
+       [
+        2008,
+        776814
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "faculty:Architecture": [
+   {
+    "key": "faculty-floor-space",
+    "label": "Floor space by use, 1997 to 2003",
+    "value": 4177,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2003-04",
+    "note": "Rooms given to the faculty, in every building.",
+    "series": [
+     {
+      "label": "All",
+      "points": [
+       [
+        1997,
+        4023
+       ],
+       [
+        1998,
+        4023
+       ],
+       [
+        1999,
+        4023
+       ],
+       [
+        2000,
+        4023
+       ],
+       [
+        2001,
+        4177
+       ],
+       [
+        2002,
+        4177
+       ],
+       [
+        2003,
+        4177
+       ]
+      ]
+     },
+     {
+      "label": "Instructional",
+      "points": [
+       [
+        1997,
+        1973
+       ],
+       [
+        1998,
+        1973
+       ],
+       [
+        1999,
+        1973
+       ],
+       [
+        2000,
+        1973
+       ],
+       [
+        2001,
+        1971
+       ],
+       [
+        2002,
+        1971
+       ],
+       [
+        2003,
+        1971
+       ]
+      ]
+     },
+     {
+      "label": "Office",
+      "points": [
+       [
+        1997,
+        2050
+       ],
+       [
+        1998,
+        2050
+       ],
+       [
+        1999,
+        2050
+       ],
+       [
+        2000,
+        2050
+       ],
+       [
+        2001,
+        2206
+       ],
+       [
+        2002,
+        2206
+       ],
+       [
+        2003,
+        2206
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "faculty:Business": [
+   {
+    "key": "faculty-floor-space",
+    "label": "Floor space by use, 1997 to 2003",
+    "value": 5105,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2003-04",
+    "note": "Rooms given to the faculty, in every building.",
+    "series": [
+     {
+      "label": "All",
+      "points": [
+       [
+        1997,
+        4746
+       ],
+       [
+        1998,
+        4879
+       ],
+       [
+        1999,
+        4960
+       ],
+       [
+        2000,
+        4960
+       ],
+       [
+        2001,
+        5246
+       ],
+       [
+        2002,
+        5105
+       ],
+       [
+        2003,
+        5105
+       ]
+      ]
+     },
+     {
+      "label": "Instructional",
+      "points": [
+       [
+        1997,
+        1188
+       ],
+       [
+        1998,
+        1236
+       ],
+       [
+        1999,
+        1236
+       ],
+       [
+        2000,
+        1236
+       ],
+       [
+        2001,
+        1236
+       ],
+       [
+        2002,
+        1194
+       ],
+       [
+        2003,
+        1194
+       ]
+      ]
+     },
+     {
+      "label": "Office",
+      "points": [
+       [
+        1997,
+        3558
+       ],
+       [
+        1998,
+        3643
+       ],
+       [
+        1999,
+        3724
+       ],
+       [
+        2000,
+        3724
+       ],
+       [
+        2001,
+        4010
+       ],
+       [
+        2002,
+        3911
+       ],
+       [
+        2003,
+        3911
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "faculty:Education": [
+   {
+    "key": "faculty-floor-space",
+    "label": "Floor space by use, 1997 to 2003",
+    "value": 7826,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2003-04",
+    "note": "Rooms given to the faculty, in every building.",
+    "series": [
+     {
+      "label": "All",
+      "points": [
+       [
+        1997,
+        7970
+       ],
+       [
+        1998,
+        6605
+       ],
+       [
+        1999,
+        6570
+       ],
+       [
+        2000,
+        6333
+       ],
+       [
+        2001,
+        7826
+       ],
+       [
+        2002,
+        7826
+       ],
+       [
+        2003,
+        7826
+       ]
+      ]
+     },
+     {
+      "label": "Instructional",
+      "points": [
+       [
+        1997,
+        2281
+       ],
+       [
+        1998,
+        1920
+       ],
+       [
+        1999,
+        1916
+       ],
+       [
+        2000,
+        1802
+       ],
+       [
+        2001,
+        3254
+       ],
+       [
+        2002,
+        3254
+       ],
+       [
+        2003,
+        3254
+       ]
+      ]
+     },
+     {
+      "label": "Office",
+      "points": [
+       [
+        1997,
+        5398
+       ],
+       [
+        1998,
+        4543
+       ],
+       [
+        1999,
+        4545
+       ],
+       [
+        2000,
+        4434
+       ],
+       [
+        2001,
+        4486
+       ],
+       [
+        2002,
+        4486
+       ],
+       [
+        2003,
+        4486
+       ]
+      ]
+     },
+     {
+      "label": "Research",
+      "points": [
+       [
+        1997,
+        291
+       ],
+       [
+        1998,
+        142
+       ],
+       [
+        1999,
+        109
+       ],
+       [
+        2000,
+        97
+       ],
+       [
+        2001,
+        86
+       ],
+       [
+        2002,
+        86
+       ],
+       [
+        2003,
+        86
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "faculty:Engineering": [
+   {
+    "key": "faculty-floor-space",
+    "label": "Floor space by use, 1997 to 2003",
+    "value": 29697,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2003-04",
+    "note": "Rooms given to the faculty, in every building.",
+    "series": [
+     {
+      "label": "All",
+      "points": [
+       [
+        1997,
+        21738
+       ],
+       [
+        1998,
+        21739
+       ],
+       [
+        1999,
+        21790
+       ],
+       [
+        2000,
+        21876
+       ],
+       [
+        2001,
+        25680
+       ],
+       [
+        2002,
+        25975
+       ],
+       [
+        2003,
+        29697
+       ]
+      ]
+     },
+     {
+      "label": "Instructional",
+      "points": [
+       [
+        1997,
+        9499
+       ],
+       [
+        1998,
+        9499
+       ],
+       [
+        1999,
+        9022
+       ],
+       [
+        2000,
+        8987
+       ],
+       [
+        2001,
+        11174
+       ],
+       [
+        2002,
+        11506
+       ],
+       [
+        2003,
+        12370
+       ]
+      ]
+     },
+     {
+      "label": "Office",
+      "points": [
+       [
+        1997,
+        7050
+       ],
+       [
+        1998,
+        7080
+       ],
+       [
+        1999,
+        7306
+       ],
+       [
+        2000,
+        7403
+       ],
+       [
+        2001,
+        9144
+       ],
+       [
+        2002,
+        9144
+       ],
+       [
+        2003,
+        10749
+       ]
+      ]
+     },
+     {
+      "label": "Research",
+      "points": [
+       [
+        1997,
+        5189
+       ],
+       [
+        1998,
+        5160
+       ],
+       [
+        1999,
+        5462
+       ],
+       [
+        2000,
+        5486
+       ],
+       [
+        2001,
+        5362
+       ],
+       [
+        2002,
+        5325
+       ],
+       [
+        2003,
+        6578
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "faculty:Kinesiology": [
+   {
+    "key": "faculty-floor-space",
+    "label": "Floor space by use, 1997 to 2003",
+    "value": 30459,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2003-04",
+    "note": "Rooms given to the faculty, in every building.",
+    "series": [
+     {
+      "label": "All",
+      "points": [
+       [
+        1997,
+        29644
+       ],
+       [
+        1998,
+        29689
+       ],
+       [
+        1999,
+        29499
+       ],
+       [
+        2000,
+        29509
+       ],
+       [
+        2001,
+        30459
+       ],
+       [
+        2002,
+        30459
+       ],
+       [
+        2003,
+        30459
+       ]
+      ]
+     },
+     {
+      "label": "Instructional",
+      "points": [
+       [
+        1997,
+        1594
+       ],
+       [
+        1998,
+        1594
+       ],
+       [
+        1999,
+        1509
+       ],
+       [
+        2000,
+        1509
+       ],
+       [
+        2001,
+        1676
+       ],
+       [
+        2002,
+        1676
+       ],
+       [
+        2003,
+        1676
+       ]
+      ]
+     },
+     {
+      "label": "Office",
+      "points": [
+       [
+        1997,
+        5469
+       ],
+       [
+        1998,
+        5514
+       ],
+       [
+        1999,
+        5449
+       ],
+       [
+        2000,
+        5459
+       ],
+       [
+        2001,
+        5106
+       ],
+       [
+        2002,
+        5106
+       ],
+       [
+        2003,
+        5106
+       ]
+      ]
+     },
+     {
+      "label": "Research",
+      "points": [
+       [
+        1997,
+        864
+       ],
+       [
+        1998,
+        864
+       ],
+       [
+        1999,
+        830
+       ],
+       [
+        2000,
+        830
+       ],
+       [
+        2001,
+        831
+       ],
+       [
+        2002,
+        831
+       ],
+       [
+        2003,
+        831
+       ]
+      ]
+     },
+     {
+      "label": "Athletic and other",
+      "points": [
+       [
+        1997,
+        21717
+       ],
+       [
+        1998,
+        21717
+       ],
+       [
+        1999,
+        21711
+       ],
+       [
+        2000,
+        21711
+       ],
+       [
+        2001,
+        22846
+       ],
+       [
+        2002,
+        22846
+       ],
+       [
+        2003,
+        22846
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "faculty:Law": [
+   {
+    "key": "faculty-floor-space",
+    "label": "Floor space by use, 1997 to 2003",
+    "value": 1625,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2003-04",
+    "note": "Rooms given to the faculty, in every building.",
+    "series": [
+     {
+      "label": "All",
+      "points": [
+       [
+        1997,
+        1569
+       ],
+       [
+        1998,
+        1569
+       ],
+       [
+        1999,
+        1569
+       ],
+       [
+        2000,
+        1569
+       ],
+       [
+        2001,
+        1625
+       ],
+       [
+        2002,
+        1625
+       ],
+       [
+        2003,
+        1625
+       ]
+      ]
+     },
+     {
+      "label": "Instructional",
+      "points": [
+       [
+        1997,
+        687
+       ],
+       [
+        1998,
+        687
+       ],
+       [
+        1999,
+        687
+       ],
+       [
+        2000,
+        687
+       ],
+       [
+        2001,
+        689
+       ],
+       [
+        2002,
+        689
+       ],
+       [
+        2003,
+        689
+       ]
+      ]
+     },
+     {
+      "label": "Office",
+      "points": [
+       [
+        1997,
+        882
+       ],
+       [
+        1998,
+        882
+       ],
+       [
+        1999,
+        882
+       ],
+       [
+        2000,
+        882
+       ],
+       [
+        2001,
+        936
+       ],
+       [
+        2002,
+        936
+       ],
+       [
+        2003,
+        936
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "faculty:Medicine": [
+   {
+    "key": "faculty-floor-space",
+    "label": "Floor space by use, 1997 to 2003",
+    "value": 38885,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2003-04",
+    "note": "Rooms given to the faculty, in every building.",
+    "series": [
+     {
+      "label": "All",
+      "points": [
+       [
+        1997,
+        37959
+       ],
+       [
+        1998,
+        38692
+       ],
+       [
+        1999,
+        40895
+       ],
+       [
+        2000,
+        40895
+       ],
+       [
+        2001,
+        40895
+       ],
+       [
+        2002,
+        40895
+       ],
+       [
+        2003,
+        38885
+       ]
+      ]
+     },
+     {
+      "label": "Instructional",
+      "points": [
+       [
+        1997,
+        10841
+       ],
+       [
+        1998,
+        10810
+       ],
+       [
+        1999,
+        10799
+       ],
+       [
+        2000,
+        10799
+       ],
+       [
+        2001,
+        10799
+       ],
+       [
+        2002,
+        10799
+       ],
+       [
+        2003,
+        11601
+       ]
+      ]
+     },
+     {
+      "label": "Office",
+      "points": [
+       [
+        1997,
+        12616
+       ],
+       [
+        1998,
+        13358
+       ],
+       [
+        1999,
+        13412
+       ],
+       [
+        2000,
+        13412
+       ],
+       [
+        2001,
+        13412
+       ],
+       [
+        2002,
+        13412
+       ],
+       [
+        2003,
+        13768
+       ]
+      ]
+     },
+     {
+      "label": "Research",
+      "points": [
+       [
+        1997,
+        13530
+       ],
+       [
+        1998,
+        13552
+       ],
+       [
+        1999,
+        14497
+       ],
+       [
+        2000,
+        14497
+       ],
+       [
+        2001,
+        14497
+       ],
+       [
+        2002,
+        14527
+       ],
+       [
+        2003,
+        13516
+       ]
+      ]
+     },
+     {
+      "label": "Athletic and other",
+      "points": [
+       [
+        1997,
+        972
+       ],
+       [
+        1998,
+        972
+       ],
+       [
+        1999,
+        2187
+       ],
+       [
+        2000,
+        2187
+       ],
+       [
+        2001,
+        2187
+       ],
+       [
+        2002,
+        2157
+       ],
+       [
+        2003,
+        0
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "faculty:Nursing": [
+   {
+    "key": "faculty-floor-space",
+    "label": "Floor space by use, 1997 to 2003",
+    "value": 2847,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2003-04",
+    "note": "Rooms given to the faculty, in every building.",
+    "series": [
+     {
+      "label": "All",
+      "points": [
+       [
+        1997,
+        2812
+       ],
+       [
+        1998,
+        2812
+       ],
+       [
+        1999,
+        2671
+       ],
+       [
+        2000,
+        2671
+       ],
+       [
+        2001,
+        2847
+       ],
+       [
+        2002,
+        2847
+       ],
+       [
+        2003,
+        2847
+       ]
+      ]
+     },
+     {
+      "label": "Instructional",
+      "points": [
+       [
+        1997,
+        1534
+       ],
+       [
+        1998,
+        1534
+       ],
+       [
+        1999,
+        1406
+       ],
+       [
+        2000,
+        1406
+       ],
+       [
+        2001,
+        1472
+       ],
+       [
+        2002,
+        1472
+       ],
+       [
+        2003,
+        1472
+       ]
+      ]
+     },
+     {
+      "label": "Office",
+      "points": [
+       [
+        1997,
+        1278
+       ],
+       [
+        1998,
+        1278
+       ],
+       [
+        1999,
+        1265
+       ],
+       [
+        2000,
+        1265
+       ],
+       [
+        2001,
+        1375
+       ],
+       [
+        2002,
+        1375
+       ],
+       [
+        2003,
+        1375
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "faculty:Science": [
+   {
+    "key": "faculty-floor-space",
+    "label": "Floor space by use, 1997 to 2003",
+    "value": 44079,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2003-04",
+    "note": "Rooms given to the faculty, in every building.",
+    "series": [
+     {
+      "label": "All",
+      "points": [
+       [
+        1997,
+        41350
+       ],
+       [
+        1998,
+        41412
+       ],
+       [
+        1999,
+        38932
+       ],
+       [
+        2000,
+        39252
+       ],
+       [
+        2001,
+        44010
+       ],
+       [
+        2002,
+        43935
+       ],
+       [
+        2003,
+        44079
+       ]
+      ]
+     },
+     {
+      "label": "Instructional",
+      "points": [
+       [
+        1997,
+        13427
+       ],
+       [
+        1998,
+        13300
+       ],
+       [
+        1999,
+        12979
+       ],
+       [
+        2000,
+        13297
+       ],
+       [
+        2001,
+        14726
+       ],
+       [
+        2002,
+        14714
+       ],
+       [
+        2003,
+        15191
+       ]
+      ]
+     },
+     {
+      "label": "Office",
+      "points": [
+       [
+        1997,
+        13536
+       ],
+       [
+        1998,
+        13726
+       ],
+       [
+        1999,
+        12271
+       ],
+       [
+        2000,
+        12312
+       ],
+       [
+        2001,
+        15234
+       ],
+       [
+        2002,
+        15247
+       ],
+       [
+        2003,
+        15392
+       ]
+      ]
+     },
+     {
+      "label": "Research",
+      "points": [
+       [
+        1997,
+        13912
+       ],
+       [
+        1998,
+        13911
+       ],
+       [
+        1999,
+        13207
+       ],
+       [
+        2000,
+        13168
+       ],
+       [
+        2001,
+        13572
+       ],
+       [
+        2002,
+        13496
+       ],
+       [
+        2003,
+        13496
+       ]
+      ]
+     },
+     {
+      "label": "Athletic and other",
+      "points": [
+       [
+        1997,
+        475
+       ],
+       [
+        1998,
+        475
+       ],
+       [
+        1999,
+        475
+       ],
+       [
+        2000,
+        475
+       ],
+       [
+        2001,
+        478
+       ],
+       [
+        2002,
+        478
+       ],
+       [
+        2003,
+        0
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "faculty:Social Work": [
+   {
+    "key": "faculty-floor-space",
+    "label": "Floor space by use, 1997 to 2003",
+    "value": 1975,
+    "unit": "m²",
+    "mark": "fact",
+    "sources": [
+     "factbook"
+    ],
+    "asOf": "2003-04",
+    "note": "Rooms given to the faculty, in every building.",
+    "series": [
+     {
+      "label": "All",
+      "points": [
+       [
+        1997,
+        1864
+       ],
+       [
+        1998,
+        1864
+       ],
+       [
+        1999,
+        1850
+       ],
+       [
+        2000,
+        1850
+       ],
+       [
+        2001,
+        1975
+       ],
+       [
+        2002,
+        1975
+       ],
+       [
+        2003,
+        1975
+       ]
+      ]
+     },
+     {
+      "label": "Instructional",
+      "points": [
+       [
+        1997,
+        788
+       ],
+       [
+        1998,
+        788
+       ],
+       [
+        1999,
+        789
+       ],
+       [
+        2000,
+        789
+       ],
+       [
+        2001,
+        823
+       ],
+       [
+        2002,
+        823
+       ],
+       [
+        2003,
+        823
+       ]
+      ]
+     },
+     {
+      "label": "Office",
+      "points": [
+       [
+        1997,
+        1076
+       ],
+       [
+        1998,
+        1076
+       ],
+       [
+        1999,
+        1061
+       ],
+       [
+        2000,
+        1061
+       ],
+       [
+        2001,
+        1152
+       ],
+       [
+        2002,
+        1152
+       ],
+       [
+        2003,
+        1152
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "spots": []
+}

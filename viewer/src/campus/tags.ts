@@ -2,9 +2,10 @@
 // and a click on one is looked up here (MapControls takes the pointer, so tags get no clicks of their own).
 import * as THREE from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
-import type { CampusIndex } from "../../../schema/floorplan";
+import type { CampusIndex, NavGraph } from "../../../schema/floorplan";
 import type { LayoutEntry } from "./building";
 import type { Room } from "./floors";
+import { amenities, ICONS, isShaft, type Amenity } from "./plan/key.ts";
 import type { Built, BuiltFloor, CampusScene } from "./scene";
 import type { underTap } from "./selection/underTap";
 import type { Stage } from "../stage";
@@ -26,6 +27,7 @@ const SMALL: PoiRef["kind"][] = ["emergency", "outdoor"];
 const HIGH: Partial<Record<PoiRef["kind"], number>> = { residence: 12, art: 9, sport: 9 };
 /** Benches are many (352): only close up. Search's Show all on map pins them from any distance. */
 const BENCH_NEAR = 36;
+const SIGNS: Record<Amenity, string> = { stair: "Stairs", elevator: "Elevator", washroom: "Washroom", exit: "Exit" };
 
 export type Tags = ReturnType<typeof campusTags>;
 
@@ -54,7 +56,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
   let picked: HTMLElement | null = null;
   /** Indoor water points and places, for floors whose rooms are tagged after they arrive. */
   const indoor: { p: PoiRef; cls: string; near: number }[] = [];
-  let microwave = new Set<string>();
+  let microwave = new Set<string>(), counted: CSS2DObject[] = [];
 
   const at = new THREE.Vector3();
   let zoomDirty = false;
@@ -62,15 +64,16 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
     zoomDirty = false;
     const open = campus.current?.floors.some((f) => f.tags?.visible) ? campus.current.id : null;
     for (const o of pois.children) {
-      const el = (o as CSS2DObject).element, { floorId } = o.userData, f = floorId && campus.floor(floorId);
+      const { element: el } = o as CSS2DObject, { floorId, code, near } = o.userData, f = floorId && campus.floor(floorId);
       if (f) o.position.y = campus.y(f) + 0.6;
-      const nearby = camera.position.distanceTo(o.position) < o.userData.near;
-      const away = gone((floorId ?? o.userData.within ?? "").split("/")[0]); // first completed after the year shown
-      o.visible = !away && (el === picked || (nearby && !(campus.current && el.classList.contains("bench")) && !(open && floorId?.split("/")[0] === open)));
+      const nearby = camera.position.distanceTo(o.position) < near; // first, as few are: this runs for every tag as the camera moves
+      o.visible = (el === picked || (nearby && !(campus.current && el.classList.contains("bench")) && !(open && floorId && code === open)))
+        && !gone(code); // first completed after the year shown
     }
     for (const o of buildingTags) {
-      o.visible = !gone(o.element.dataset.id!);
-      o.element.classList.toggle("named", camera.position.distanceTo(o.getWorldPosition(at)) < NAME_NEAR);
+      o.visible = !gone(o.userData.code);
+      const named = camera.position.distanceTo(o.position) < NAME_NEAR; // in the scene itself: its position is the world's
+      if (named !== o.userData.named) o.element.classList.toggle("named", (o.userData.named = named));
     }
     // room tags sit in floor groups: their world y is the building's plus the floor's (at the current floor spacing)
     for (const f of campus.current?.floors ?? []) for (const o of f.tags?.children ?? [])
@@ -101,8 +104,9 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
   function poi(p: PoiRef, cls: string, text: string, x: number, y: number, z: number, near: number, routes?: string | null) {
     const o = make(p, cls, text, routes);
     o.position.set(x, st.y(x, z) + y, z);
-    Object.assign(o.userData, { near, within: p.within });
+    Object.assign(o.userData, { near, code: (p.within ?? "").split("/")[0] });
     pois.add(o);
+    return o;
   }
 
   /** An indoor place's tag while its floor is not the open one, so a closed building still says what is in it. Not in
@@ -110,7 +114,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
   function closedTag(p: PoiRef, cls: string, near: number) {
     const o = make(p, cls, p.name, null, false);
     o.position.set(p.x, st.y(p.x, p.z), p.z); // zoom() lifts it to its floor once the building is loaded
-    Object.assign(o.userData, { near, floorId: p.floorId });
+    Object.assign(o.userData, { near, floorId: p.floorId, code: p.floorId!.split("/")[0] });
     pois.add(o);
   }
 
@@ -145,6 +149,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
       tag.title = `${b.names.join(" / ")}${entry.status === "placed" ? "" : ` (${entry.status.replace("_", " ")}: position not on main campus map)`}`;
       const label = new CSS2DObject(tag);
       label.position.set(entry.center[0], top, entry.center[1]);
+      label.userData.code = b.id;
       buildingTags.push(label);
       st.scene.add(label);
     },
@@ -170,6 +175,13 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
       for (const o of buildingTags) o.element.classList.toggle("microwave", microwave.has(o.element.dataset.id!));
       zoom();
     },
+    /** The street counts of the layer (findings/countLayer.ts), each with its number; none takes them off. */
+    counts(list: [PoiRef, string][]) {
+      for (const o of counted) pois.remove(o);
+      counted = list.map(([p, text]) => poi(p, "place count", text, p.x, 3, p.z, Infinity));
+      zoom();
+      st.redraw();
+    },
     /** Campus place, residence, art and sports tags: on their floor when it is known, else over the ground at their spot. */
     places(places: ModelPlace[]) {
       for (const p of places) {
@@ -190,7 +202,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
         f.tags = new THREE.Group();
         for (const r of f.rooms) {
           const el = document.createElement("div");
-          el.className = r[4] ? "tag room washroom" : "tag room";
+          el.className = r[4] ? "tag room washroom" : isShaft(r[0]) ? "tag room shaft" : "tag room";
           el.textContent = r[0];
           roomOf.set(el, [b, f, r]);
           tagOf.set(r, el);
@@ -202,6 +214,31 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
         for (const t of indoor) if (t.p.floorId === f.id) floorTag(f, t);
         f.group.add(f.tags);
       }
+    },
+    /** Turns the number tags of floor f's stairs, elevators and washrooms into their signs, and adds one at each way out. Once per set of tags. */
+    signs(f: BuiltFloor, graph: NavGraph) {
+      if (!f.tags || f.tags.userData.signs) return;
+      f.tags.userData.signs = true;
+      const byNode = new Map(f.rooms.map((r) => [r[3], r]));
+      for (const [n, kind] of amenities(f, graph)) {
+        const r = byNode.get(n.id);
+        if (n.floorId !== f.id || (kind !== "exit" && !r)) continue;
+        const el = (r && tagOf.get(r)) ?? document.createElement("div"), [color, glyph] = ICONS[kind];
+        el.classList.remove("shaft"); // an elevator numbered as one
+        el.classList.add("tag", "room", "sign", kind);
+        el.title = `${SIGNS[kind]} ${r?.[0] ?? ""}`.trim();
+        el.role = "img";
+        el.ariaLabel = el.title;
+        el.style.setProperty("--poi", color);
+        el.style.setProperty("--icon", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='${glyph}'/></svg>`)}")`);
+        if (r) continue;
+        const o = new CSS2DObject(el);
+        o.position.set(n.point[0], 0.6, n.point[1]);
+        o.userData.near = ROOM_NEAR;
+        f.tags.add(o);
+      }
+      zoom();
+      st.redraw();
     },
     /** Drop a building's room tags and their elements, so closed buildings keep none in the DOM; rooms() makes them again. */
     dropRooms(b: Built) {

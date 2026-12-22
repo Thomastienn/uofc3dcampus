@@ -1,5 +1,5 @@
 import "./unchanged"; // patches three before anything builds the scene
-import { campusScene } from "./campus/scene";
+import { campusScene, type Built } from "./campus/scene";
 import { campusTags } from "./campus/tags";
 import { selection } from "./campus/selection/select";
 import { shownBuildings } from "./campus/selection/shown";
@@ -7,6 +7,7 @@ import { underTap } from "./campus/selection/underTap";
 import { floorPlans } from "./campus/plan/plans";
 import { loadCampus } from "./campus/loadSequence";
 import { batchWarmer } from "./campus/plan/floorBatch";
+import { showCounts } from "./findings/countLayer.ts";
 import { campusFraming } from "./camera/framing";
 import { exploreView } from "./explore/explore";
 import { satelliteGround } from "./map/ground/satellite";
@@ -83,7 +84,7 @@ const views = routeViews(camera, () => walker.current!, () => walker.place(), ca
 /** 2D / 3D map and the compass (camera/topDown.ts). */
 const top = topDown(camera, controls, labels.domElement);
 const explore = exploreView(st, () => ({
-  campus, exteriors, clip, fill: (b) => { if (!buildings.filled(b.id)) buildings.fillFloors(b); return b.fill(); },
+  campus, exteriors, clip, fill,
   refresh: () => { buildings.showExteriors(); tags.zoom(); st.invalidateAO(); },
 }));
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved), explore },
@@ -128,6 +129,8 @@ const props = propMeshes(st, campus, (code) => exteriors.visible(code) || gone(c
 const graph = dev ? devGraph(st, campus, navGraph) : null;
 /** Which exteriors show, and the floors fetched for the buildings without one (campus/selection/shown.ts). */
 const buildings = shownBuildings(st, campus, { exteriors, props, cam, walker: () => walker, dev });
+/** A building's floors, fetched. fillFloors' settings run first: they wait on the same promise. */
+const fill = (b: Built) => { if (!buildings.filled(b.id)) buildings.fillFloors(b); return b.fill(); };
 /** The building, floor, room or place picked (campus/selection/select.ts). */
 const { select, showFloor, goToRoom, goToPoi, pickSpot, clearPlace } = selection(st, campus, { cam, framing, tags, plans, props, loop, graph, buildings, walker: () => walker, search: () => search });
 /** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/location/floorWatch.ts). */
@@ -151,6 +154,7 @@ function setLayer(l: Layer, on: boolean) {
   else if (l === "shells") setVisible("shell", on);
   else if (l === "textures") exteriors.textures(on && st.graphics().scenery), redraw();
   else if (l === "graph") setVisible("nav", on);
+  else if (l === "counts") void showCounts(tags, on);
 }
 
 /** The Labels, Models and Traffic settings, set as saved (ui/settings/apply.ts). */
@@ -183,13 +187,12 @@ const clearShown = () => (shown.clear(), ui.set({ shown: null }));
 /** Route finder, route line and readout (route/route.ts); it starts and ends the walk-through below. */
 const route = router(st, campus, {
   startWalk: (nodes, m) => walker.start(nodes, m), endWalk: () => (walker.end(), follow.reset()), select, showFloor, look,
-  // fillFloors' settings run first: they wait on the same promise. Then to the GPU, so the walk opens each building without a stall
-  fill: (b) => (buildings.fillFloors(b), b.fill().then(() => warm.add(b.group))),
+  fill: (b) => fill(b).then(() => warm.add(b.group)), // to the GPU, so the walk opens each building without a stall
   stairs: props.stairs,
 });
 /** Walk-through along the route: marker, readout, minimap and walk view cut-aways (route/walkthrough/playback.ts). */
 const clip = walkClip(renderer, campus, props.onKit, () => layer("shells"));
-const walker = playback(st, campus, { cam, route, clip, mini: minimap(app, campus, exteriors.triangles), select, showFloor, showExteriors: buildings.showExteriors, prepareFloor: plans.prepare });
+const walker = playback(st, campus, { cam, route, clip, mini: minimap(app, campus, exteriors.triangles), select, showFloor, showExteriors: buildings.showExteriors, fill, prepareFloor: plans.prepare });
 
 /** GPS on a route: the walker and the dot snap to the path; off it for a while, a new route from the user (route/walkthrough/follow.ts). */
 const trackedFloor = () => { const t = track.state(); return t.kind === "indoor" ? t.floor : null; };
@@ -200,11 +203,6 @@ const follow = gpsFollow({
 
 /** Scene side of a camera mode step (see cameraModes): the drone's readout here, the route views' in playback. */
 function viewChanged(from: Mode, to: Mode) {
-  if (from === "explore" || to === "explore") {
-    plans.showOverlay(to !== "explore");
-    campus.showFloor(to === "explore" ? null : ui.get().floor);
-    props.restack();
-  }
   if (from === "drone" || to === "drone") {
     ui.set({ drone: to === "drone" });
     labels.domElement.classList.toggle("flying", to === "drone");
@@ -212,6 +210,13 @@ function viewChanged(from: Mode, to: Mode) {
     redraw();
   }
   walker.changed(from, to);
+  // at eye level a floor is drawn whole, without the map's plan on it and its cut-away
+  const eyeLevel = (m: Mode) => m === "explore" || m === "walk";
+  if (eyeLevel(from) || eyeLevel(to)) {
+    plans.showOverlay(!eyeLevel(to));
+    campus.showFloor(eyeLevel(to) ? null : ui.get().floor, to === "follow" ? walker.nearBuilt() : []);
+    props.restack();
+  }
 }
 
 /** Map view: a click on a tag, or on what is drawn (campus/selection/underTap.ts), picks its building, room or place; on the empty map it closes the open place card, or else the building (the whole campus); ?dev shift-click fakes the GPS fix there. */

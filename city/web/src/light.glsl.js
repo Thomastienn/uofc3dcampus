@@ -128,6 +128,7 @@ vec3 photo(vec2 p, vec2 dx, vec2 dy) {
     if (a < 1.) c += (1. - a) * TIER(tCore, 800.);
     if (a > 0. && b < 1.) c += a * (1. - b) * TIER(tSharp, 1700.);
     if (b > 0.) { vec3 k = TIER(tMid, 6700.); float e = smoothstep(6300., 6690., m); if (e > 0.) { vec2 q = p + vec2(35000., 0); k = mix(k, textureGrad(tFar, mapUv(q, 60000.), dx * f / 120000., dy * f / 120000.).rgb, e); } c += b * k; } }
+  float l = lum(c); c = mix(c, 1.4 * l * vec3(.95, 1.05, .8), smoothstep(0., .4, (c.b - c.r) / max(c.b, 1e-3)) * (1. - smoothstep(.08, .2, l))); // the photo's own shade is lit by blue sky alone: ours must not turn it teal
   c = pow(max(c, 0.), vec3(.84)); return max(mix(vec3(lum(c)), c, 1.04), 0.) * .64; // same treatment as in the stills
 }
 `;

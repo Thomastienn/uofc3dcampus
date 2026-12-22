@@ -1,4 +1,5 @@
 import type { BBox, Color, Floor, PathCommand } from "../../../../schema/floorplan";
+import type { Drawn } from "./cutaway";
 
 const rgba = (c: Color, a = 1) => `rgba(${c[0] * 255},${c[1] * 255},${c[2] * 255},${a})`;
 const CAP: CanvasLineCap[] = ["butt", "round", "square"];
@@ -61,7 +62,7 @@ export function clearOutside(px: Uint8ClampedArray, w: number, h: number) {
  * cropped to `region` (page pt). bake.ts already dropped context and map furniture.
  * `willReadFrequently`: CPU canvas, for callers that read the pixels back (bakeRaster.ts).
  */
-export async function drawFloor(floor: Pick<Floor, "primitives" | "clips">, region: BBox, maxPx: number, willReadFrequently = false) {
+export async function drawFloor(floor: Pick<Floor, "clips"> & { primitives: Drawn[] }, region: BBox, maxPx: number, willReadFrequently = false) {
   const [x0, y0, x1, y1] = region;
   const k = Math.min(maxPx / (x1 - x0), maxPx / (y1 - y0), 12);
   const canvas = document.createElement("canvas");
@@ -91,6 +92,7 @@ export async function drawFloor(floor: Pick<Floor, "primitives" | "clips">, regi
         ctx.lineCap = CAP[p.lineCap] ?? "butt";
         ctx.lineJoin = JOIN[p.lineJoin] ?? "miter";
         ctx.setLineDash(dashes(p.dashes));
+        if (p.op) ctx.globalCompositeOperation = p.op;
         ctx.stroke(path);
       }
     } else if (p.kind === "text") {

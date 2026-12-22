@@ -1,0 +1,975 @@
+{
+ "formatVersion": 1,
+ "source": "University of Calgary, Archives and Special Collections: Built History",
+ "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/buildings/",
+ "read": "2026-12-21",
+ "notRead": [],
+ "pages": [
+  {
+   "slug": "advancing-canadian-wastewater-assets",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/advancing-canadian-wastewater-assets/",
+   "codes": null,
+   "words": 298
+  },
+  {
+   "slug": "art-building-and-parkade",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/art-building-and-parkade/",
+   "codes": [
+    "AB"
+   ],
+   "words": 545,
+   "facts": {
+    "Construction start": "1986",
+    "Construction end": "1987",
+    "Size": "45,968 m²",
+    "Materials": "Flamingo quartz",
+    "Cost": "Art building cost: $23,966,000, Car park cost: $8,012,000",
+    "Design": "Read Jones Christoffersen Ltd.",
+    "Occupancy over time": "Department of Art; Little Gallery; 621 Gallery; Art Store"
+   },
+   "areaM2": 45968
+  },
+  {
+   "slug": "arts-education",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/arts-education/",
+   "codes": [
+    "AD"
+   ],
+   "words": 594,
+   "facts": {
+    "Construction start": "October 1959",
+    "Construction end": "September 1960",
+    "Size": "11,904 m²",
+    "Cost": "Est. cost for A&E: $1,881,753",
+    "Design": "Alberta Department of Public Works",
+    "Occupancy over time": "Executive Offices; Secretariat/Board of Governors Office; Chancellor/Senate Office; Legal Services; Department of Psychology"
+   },
+   "areaM2": 11904
+  },
+  {
+   "slug": "aurora-hall",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/aurora-hall/",
+   "codes": [
+    "AU"
+   ],
+   "words": 333,
+   "facts": {
+    "Construction start": "November 2013",
+    "Construction end": "August 2015",
+    "Size": "121,800 gsf",
+    "Cost": "$37.1 million",
+    "Design": "NORR Architect",
+    "Occupancy over time": "Upper year, international and transfer undergraduate students"
+   },
+   "areaM2": 11316
+  },
+  {
+   "slug": "bamfield-marine-sciences-centre",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/bamfield-marine-sciences-centre/",
+   "codes": null,
+   "words": 349
+  },
+  {
+   "slug": "banff-school-of-fine-arts",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/banff-school-of-fine-arts/",
+   "codes": null,
+   "words": 496
+  },
+  {
+   "slug": "barrier-lake-field-station",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/barrier-lake-field-station/",
+   "codes": null,
+   "words": 352
+  },
+  {
+   "slug": "biological-sciences",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/biological-sciences/",
+   "codes": [
+    "BI"
+   ],
+   "words": 457,
+   "facts": {
+    "Construction start": "September 1970",
+    "Construction end": "November 1972",
+    "Size": "33,223 m²",
+    "Cost": "$4.2 million",
+    "Design": "D.S. Stevens & Partners",
+    "Occupancy over time": "Faculty of Science, Dean's Office; Department of Biological Sciences; Calgary Institute for the Humanities; Herbarium; Zoology Museum"
+   },
+   "areaM2": 33223
+  },
+  {
+   "slug": "bow-river-pump-station",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/bow-river-pump-station/",
+   "codes": [],
+   "words": 174,
+   "facts": {
+    "Construction end": "1966",
+    "Materials": "Steel framing, concrete foundation, corrugated metal veneer, riverstones",
+    "Cost": "$518,550",
+    "Design": "Cheriton Bolstad Engineering Consultants Ltd."
+   },
+   "areaM2": null
+  },
+  {
+   "slug": "calgary-centre-for-innovative-technology",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/calgary-centre-for-innovative-technology/",
+   "codes": [
+    "CCIT"
+   ],
+   "words": 217,
+   "facts": {
+    "Construction start": "June 2001",
+    "Construction end": "October 2002",
+    "Size": "9,530 m²",
+    "Design": "Dialog",
+    "Occupancy over time": "Schulich School of Engineering"
+   },
+   "areaM2": 9530
+  },
+  {
+   "slug": "cascade-hall",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/cascade-hall/",
+   "codes": [
+    "CD"
+   ],
+   "words": 252,
+   "facts": {
+    "Construction end": "August 1999",
+    "Materials": "Brick and stucco",
+    "Cost": "$20.3 million",
+    "Design": "Chomik Architectural Group",
+    "Occupancy over time": "Scholars Advantage first year undergraduate students"
+   },
+   "areaM2": null
+  },
+  {
+   "slug": "cenovus-spopi-solar-house",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/cenovus-spopi-solar-house/",
+   "codes": [
+    "CSSH"
+   ],
+   "words": 236,
+   "facts": {
+    "Construction start": "2011",
+    "Construction end": "2013",
+    "Size": "93 m²",
+    "Materials": "Photovoltaic panels",
+    "Design": "University of Calgary students"
+   },
+   "areaM2": 93
+  },
+  {
+   "slug": "central-heating-and-cooling-plant",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/central-heating-and-cooling-plant/",
+   "codes": [
+    "HP"
+   ],
+   "words": 468,
+   "facts": {
+    "Construction start": "December 1965",
+    "Construction end": "April 1966",
+    "Size": "5,097 m²",
+    "Cost": "Plant: $2.1 million, utility tunnels, phases I and II: $3.7 million",
+    "Design": "Original architect: Alberta Department of Public Works; Cogeneration Expansion: Cohos Evamy"
+   },
+   "areaM2": 5097
+  },
+  {
+   "slug": "child-care-centre",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/child-care-centre/",
+   "codes": [
+    "CC"
+   ],
+   "words": 475,
+   "facts": {
+    "Construction start": "June 1992",
+    "Construction end": "June 1993",
+    "Size": "1,013 m²",
+    "Cost": "$1.2 million",
+    "Design": "Goodfellow Savill Goss Architects"
+   },
+   "areaM2": 1013
+  },
+  {
+   "slug": "child-development-centre",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/child-development-centre/",
+   "codes": [
+    "CDC"
+   ],
+   "words": 310,
+   "facts": {
+    "Construction start": "March 2005",
+    "Construction end": "October 2007",
+    "Size": "15,556 m²",
+    "Cost": "$37 million",
+    "Design": "Kasian Architecture Interior Design and Planning Inc.",
+    "Occupancy over time": "Alberta Children's Hospital Research Institute; University Child Care Centre"
+   },
+   "areaM2": 15556
+  },
+  {
+   "slug": "craigie-hall-block-c",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/craigie-hall-block-c/",
+   "codes": [
+    "CHC",
+    "CHD",
+    "CHE",
+    "CHF",
+    "CHG"
+   ],
+   "words": 493,
+   "facts": {
+    "Construction start": "July 1964",
+    "Construction end": "March 1966",
+    "Size": "17,985 m²",
+    "Design": "Alberta Department of Public Works",
+    "Occupancy over time": "School of Creative and Performing Arts; School of Languages, Linguistics, Literatures and Cultures; University Theatre main office; Boris Roubakine Recital Hall"
+   },
+   "areaM2": 17985
+  },
+  {
+   "slug": "crowsnest-hall",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/crowsnest-hall/",
+   "codes": [
+    "CR"
+   ],
+   "words": 246,
+   "facts": {
+    "Construction start": "November 2013",
+    "Construction end": "August 2015",
+    "Size": "193,000 gsm",
+    "Cost": "$50.4 million",
+    "Design": "NORR Architects",
+    "Occupancy over time": "Graduate and professional faculty students"
+   },
+   "areaM2": 193000
+  },
+  {
+   "slug": "demonstration-school",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/demonstration-school/",
+   "codes": [],
+   "words": 330,
+   "facts": {
+    "Construction end": "1968",
+    "Cost": "$500,000",
+    "Design": "A. Dale and Associates"
+   },
+   "areaM2": null
+  },
+  {
+   "slug": "dining-centre",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/dining-centre/",
+   "codes": [
+    "DC"
+   ],
+   "words": 475,
+   "facts": {
+    "Construction start": "August 1964",
+    "Construction end": "September 1965",
+    "Size": "6,930 m²",
+    "Materials": "Concrete, Steel",
+    "Design": "Alberta Department of Public Works",
+    "Occupancy over time": "Unicard Office; Alberta Room; Blue Room; Legacy Suite"
+   },
+   "areaM2": 6930
+  },
+  {
+   "slug": "downtown-campus",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/downtown-campus/",
+   "codes": null,
+   "words": 386
+  },
+  {
+   "slug": "earth-sciences",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/earth-sciences/",
+   "codes": [
+    "ES"
+   ],
+   "words": 449,
+   "facts": {
+    "Construction start": "April 1971",
+    "Construction end": "October 1972",
+    "Size": "25,940 m²",
+    "Materials": "Flamingo quartz",
+    "Cost": "Approx. $6 million",
+    "Design": "Stevenson, Raines, Barrett, Hutton, Seton and Partners",
+    "Occupancy over time": "Department of Anthropology and Archaeology, main office; Department of Geography, main office; Department of Geoscience, main office; Arctic Institute of North America; Gallagher Library"
+   },
+   "areaM2": 25940
+  },
+  {
+   "slug": "education-classroom-block",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/education-classroom-block/",
+   "codes": [
+    "EDC",
+    "EDT"
+   ],
+   "words": 643,
+   "facts": {
+    "Construction start": "November 1966",
+    "Construction end": "August 1968",
+    "Size": "23,703 m²",
+    "Materials": "Alberta Department of Public Works",
+    "Design": "Alberta Department of Public Works",
+    "Occupancy over time": "Werklund School of Education; Doucette Library of Teaching Resources"
+   },
+   "areaM2": 23703
+  },
+  {
+   "slug": "energy-environment-experiential-learning",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/energy-environment-experiential-learning/",
+   "codes": [
+    "EEEL"
+   ],
+   "words": 482,
+   "facts": {
+    "Construction start": "May 2008",
+    "Construction end": "July 2011",
+    "Size": "24,531 m²",
+    "Design": "Dialog with Busby Perkins + Will Canada",
+    "Occupancy over time": "Schulich School of Engineering Dean's Office"
+   },
+   "areaM2": 24531
+  },
+  {
+   "slug": "engineering-complex",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/engineering-complex/",
+   "codes": [
+    "ENA",
+    "ENB",
+    "ENC",
+    "END",
+    "ENE",
+    "ENF",
+    "ENG"
+   ],
+   "words": 834,
+   "facts": {
+    "Original name of building": "1964",
+    "Construction start": "November 1963",
+    "Construction end": "November 1964; September 2016 (expansion)",
+    "Size": "54,733 m²",
+    "Design": "Read Jones Christoffersen Ltd (original); Diamond Schmitt/Gibbs Gage (expansion)",
+    "Occupancy over time": "Schulich School of Engineering"
+   },
+   "areaM2": 54733
+  },
+  {
+   "slug": "foothills-school-of-nursing",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/foothills-school-of-nursing/",
+   "codes": null,
+   "words": 506
+  },
+  {
+   "slug": "general-services-building",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/general-services-building/",
+   "codes": [
+    "GS"
+   ],
+   "words": 242,
+   "facts": {
+    "Construction start": "1983",
+    "Construction end": "1984",
+    "Size": "1,413 m²",
+    "Materials": "Prefabricated building",
+    "Design": "University of Calgary",
+    "Occupancy over time": "Surplus Sales"
+   },
+   "areaM2": 1413
+  },
+  {
+   "slug": "glacier-hall",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/glacier-hall/",
+   "codes": [
+    "GL",
+    "OL"
+   ],
+   "words": 237,
+   "facts": {
+    "Construction start": "July 1986",
+    "Construction end": "1987",
+    "Cost": "$12 million"
+   },
+   "areaM2": null
+  },
+  {
+   "slug": "grounds-building",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/grounds-building/",
+   "codes": [
+    "GR"
+   ],
+   "words": 336,
+   "facts": {
+    "Construction start": "August 1962",
+    "Construction end": "1967",
+    "Size": "1,322 m²",
+    "Design": "University of Calgary",
+    "Occupancy over time": "Municipal Services and Grounds"
+   },
+   "areaM2": 1322
+  },
+  {
+   "slug": "health-research-innovation-centre",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/health-research-innovation-centre/",
+   "codes": null,
+   "words": 395
+  },
+  {
+   "slug": "health-sciences-centre",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/health-sciences-centre/",
+   "codes": null,
+   "words": 616
+  },
+  {
+   "slug": "heritage-medical-research-building",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/heritage-medical-research-building/",
+   "codes": null,
+   "words": 380
+  },
+  {
+   "slug": "high-density-library",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/high-density-library/",
+   "codes": null,
+   "words": 415
+  },
+  {
+   "slug": "higher-education-reserve-west-campus-lands-university-district",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/higher-education-reserve-west-campus-lands-university-district/",
+   "codes": null,
+   "words": 509
+  },
+  {
+   "slug": "information-and-communications-technology",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/information-and-communications-technology/",
+   "codes": [
+    "ICT"
+   ],
+   "words": 358,
+   "facts": {
+    "Construction start": "October 1999",
+    "Construction end": "September 2001",
+    "Size": "18,160 m²",
+    "Materials": "Concrete, Glass, Aluminum",
+    "Cost": "$24.3 million",
+    "Design": "Stantec, HOK, Barry Johns Architecture",
+    "Occupancy over time": "Department of Computer Science; Department of Electrical and Computer Engineering"
+   },
+   "areaM2": 18160
+  },
+  {
+   "slug": "information-booth",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/information-booth/",
+   "codes": [],
+   "words": 267,
+   "facts": {
+    "Construction end": "1970s",
+    "Demolition date": "1980s"
+   },
+   "areaM2": null
+  },
+  {
+   "slug": "kananaskis-hall",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/kananaskis-hall/",
+   "codes": [
+    "KA",
+    "RU"
+   ],
+   "words": 626,
+   "facts": {
+    "Construction start": "April 1964",
+    "Construction end": "May 1965",
+    "Size": "8,553 m²",
+    "Design": "Alberta Department of Public Works",
+    "Occupancy over time": "First year undergraduate students"
+   },
+   "areaM2": 8553
+  },
+  {
+   "slug": "kinesiology-block-a",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/kinesiology-block-a/",
+   "codes": [
+    "KNA",
+    "KNB"
+   ],
+   "words": 598,
+   "facts": {
+    "Construction start": "February 1961",
+    "Construction end": "September 1971",
+    "Size": "55,339 m²",
+    "Materials": "Original building: Concrete frame, natural stone of Montana Quartzite and Terrazzo wall facings, glass and aluminium main entrance, wood windows, painted flashing; The Swimming Pool: smooth or textured concrete and brickwork; Olympic-era expansion: Flamingo Pink Quartz Aggregate",
+    "Cost": "$1.6 million",
+    "Design": "Alberta Department of Public Works",
+    "Occupancy over time": "Faculty of Kinesiology; Active Living; Sport Medicine Clinic; Human Performance Lab; Jack Simpson Gym; Red Gym; Gold Gym"
+   },
+   "areaM2": 55339
+  },
+  {
+   "slug": "kluane-lake-research-station-klrs",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/kluane-lake-research-station-klrs/",
+   "codes": null,
+   "words": 296
+  },
+  {
+   "slug": "macewan-hall",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/macewan-hall/",
+   "codes": [
+    "MH"
+   ],
+   "words": 442,
+   "facts": {
+    "Construction start": "April 1966",
+    "Construction end": "September 1967",
+    "Cost": "$1.9 million",
+    "Design": "Stevenson Raines Barrett et al",
+    "Occupancy over time": "MacEwan Conference and Event Centre; NUTV; The Gauntlet CJSW Radio"
+   },
+   "areaM2": null
+  },
+  {
+   "slug": "macewan-student-centre",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/macewan-student-centre/",
+   "codes": [
+    "MSC"
+   ],
+   "words": 645,
+   "facts": {
+    "Construction start": "April 1966",
+    "Construction end": "September 1967",
+    "Cost": "$1.9 million",
+    "Design": "Stevenson Raines Barrett et al",
+    "Occupancy over time": "MacEwan Conference and Event Centre; NUTV; The Gauntlet CJSW Radio"
+   },
+   "areaM2": null
+  },
+  {
+   "slug": "mackimmie-library-block",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/mackimmie-library-block/",
+   "codes": [],
+   "words": 557,
+   "facts": {
+    "Construction start": "December 1962",
+    "Construction end": "September 1963",
+    "Size": "37,403 m²",
+    "Materials": "Concrete, synthetic granite, glass, bronze",
+    "Design": "Alberta Department of Public Works",
+    "Occupancy over time": "Office of the Registrar; Integrated Service Centre; Faculty of Graduate Studies"
+   },
+   "areaM2": 37403
+  },
+  {
+   "slug": "mackimmie-library-tower",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/mackimmie-library-tower/",
+   "codes": [
+    "MT"
+   ],
+   "words": 894,
+   "facts": {
+    "Construction start": "December 1962",
+    "Construction end": "December 1972",
+    "Size": "37,403 m²",
+    "Materials": "Concrete, synthetic granite, glass, bronze",
+    "Design": "Alberta Department of Public Works",
+    "Occupancy over time": "Office of the Registrar; Integrated Service Centre; Faculty of Graduate Studies"
+   },
+   "areaM2": 37403
+  },
+  {
+   "slug": "mathematical-sciences",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/mathematical-sciences/",
+   "codes": [
+    "MS"
+   ],
+   "words": 404,
+   "facts": {
+    "Construction start": "March 1968",
+    "Construction end": "July 1972",
+    "Size": "523.27 m²",
+    "Materials": "Concrete, steel, brick, anodized aluminum window frames, oak doors",
+    "Design": "Alberta Department of Public Works, Abugov & Sunderland",
+    "Occupancy over time": "Department of Mathematics and Statistics; IT Support Centre; Staff Wellness Centre"
+   },
+   "areaM2": 523
+  },
+  {
+   "slug": "mcmahon-stadium",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/mcmahon-stadium/",
+   "codes": [],
+   "words": 390,
+   "facts": {
+    "Construction start": "April 1960",
+    "Construction end": "August 1960",
+    "Size": "4,490 m²",
+    "Cost": "$700000",
+    "Design": "Rule Wynn and Rule Architects"
+   },
+   "areaM2": 4490
+  },
+  {
+   "slug": "mechanical-engineering-petro-canada",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/mechanical-engineering-petro-canada/",
+   "codes": [
+    "MEB"
+   ],
+   "words": 329,
+   "facts": {
+    "Construction end": "1979",
+    "Size": "6,766 m²",
+    "Design": "Dialog",
+    "Occupancy over time": "Department of Mechanical Engineering"
+   },
+   "areaM2": 6766
+  },
+  {
+   "slug": "nickle-arts-museum",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/nickle-arts-museum/",
+   "codes": [],
+   "words": 595,
+   "facts": {
+    "Construction start": "1977",
+    "Construction end": "1978",
+    "Size": "4,026 gsm",
+    "Cost": "$2.5 million",
+    "Demolition date": "2013"
+   },
+   "areaM2": 4026
+  },
+  {
+   "slug": "normal-school-mcdougall-school",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/normal-school-mcdougall-school/",
+   "codes": null,
+   "words": 309
+  },
+  {
+   "slug": "normal-school-sait",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/normal-school-sait/",
+   "codes": null,
+   "words": 323
+  },
+  {
+   "slug": "norquay-hall",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/norquay-hall/",
+   "codes": [],
+   "words": 495,
+   "facts": {
+    "Construction start": "July, 1982",
+    "Construction end": "July, 1983",
+    "Size": "3,256 m²",
+    "Cost": "$6.258,736",
+    "Design": "John D Rule Architect Ltd.",
+    "Demolition date": "April 2015"
+   },
+   "areaM2": 3256
+  },
+  {
+   "slug": "olympic-oval",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/olympic-oval/",
+   "codes": [
+    "OO"
+   ],
+   "words": 609,
+   "facts": {
+    "Construction start": "March 1985",
+    "Construction end": "May 1987",
+    "Size": "25,016 m²",
+    "Materials": "Concrete, porcelain enamel tiles",
+    "Cost": "$40 million",
+    "Design": "Graham McCourt Architects"
+   },
+   "areaM2": 25016
+  },
+  {
+   "slug": "physical-plant",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/physical-plant/",
+   "codes": [
+    "PP"
+   ],
+   "words": 253,
+   "facts": {
+    "Construction start": "April 1968",
+    "Construction end": "February 1969",
+    "Size": "5,459 m²",
+    "Design": "D.S. Stevens & Partners",
+    "Occupancy over time": "Facilities; Office of Sustainability; Supply Chain Management; Campus Planning"
+   },
+   "areaM2": 5459
+  },
+  {
+   "slug": "presidents-residence",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/presidents-residence/",
+   "codes": null,
+   "words": 320
+  },
+  {
+   "slug": "presidents-residences",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/presidents-residences/",
+   "codes": null,
+   "words": 458
+  },
+  {
+   "slug": "professional-faculties-building",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/professional-faculties-building/",
+   "codes": [
+    "PF",
+    "MFH"
+   ],
+   "words": 574,
+   "facts": {
+    "Construction end": "1993",
+    "Size": "17,704.82 m²",
+    "Design": "Graham Edmunds",
+    "Occupancy over time": "Faculty of Nursing; Faculty of Social Work; Faculty of Environmental Design"
+   },
+   "areaM2": 17705
+  },
+  {
+   "slug": "r-b-miller-field-station",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/r-b-miller-field-station/",
+   "codes": null,
+   "words": 192
+  },
+  {
+   "slug": "reeve-theatre",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/reeve-theatre/",
+   "codes": [
+    "RT"
+   ],
+   "words": 310,
+   "facts": {
+    "Construction start": "January 1980",
+    "Construction end": "March 1981",
+    "Size": "2,618 m²",
+    "Cost": "$2 million?",
+    "Design": "Hugh McMillan Architect Ltd.",
+    "Occupancy over time": "School of Creative and Performing Arts"
+   },
+   "areaM2": 2618
+  },
+  {
+   "slug": "rothney-astrophysical-observatory-rao",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/rothney-astrophysical-observatory-rao/",
+   "codes": null,
+   "words": 386
+  },
+  {
+   "slug": "rozsa-centre",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/rozsa-centre/",
+   "codes": [
+    "RC"
+   ],
+   "words": 467,
+   "facts": {
+    "Construction start": "June 1996",
+    "Construction end": "November 1997",
+    "Size": "3,731 m²",
+    "Cost": "$7.2 million",
+    "Design": "Culham Pedersen Valentine",
+    "Occupancy over time": "Eckhardt-Gramatte Hall; Husky Great Hall; CIBC Hub Room"
+   },
+   "areaM2": 3731
+  },
+  {
+   "slug": "science-a",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/science-a/",
+   "codes": [
+    "SA"
+   ],
+   "words": 389,
+   "facts": {
+    "Construction start": "October 1959",
+    "Construction end": "January 1965",
+    "Size": "14,558 m²",
+    "Materials": "Concrete, terrazzo, granite, wood frames",
+    "Cost": "$2.7 million",
+    "Design": "Alberta Department of Public Works",
+    "Occupancy over time": "Department of Chemistry, Main Office"
+   },
+   "areaM2": 14558
+  },
+  {
+   "slug": "science-b",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/science-b/",
+   "codes": [
+    "SB"
+   ],
+   "words": 349,
+   "facts": {
+    "Construction start": "February 1964",
+    "Construction end": "September 1965",
+    "Size": "17,356 m²",
+    "Design": "Alberta Department of Public Work",
+    "Occupancy over time": "Department of Physics and Astronomy; Sustainability Resource Centre"
+   },
+   "areaM2": 17356
+  },
+  {
+   "slug": "science-theatres",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/science-theatres/",
+   "codes": [
+    "ST"
+   ],
+   "words": 487,
+   "facts": {
+    "Construction start": "August 1969",
+    "Construction end": "September 1970",
+    "Size": "10,361 m²",
+    "Cost": "$2 million",
+    "Design": "McMillan Long & Associates, acoustics by R.H. Tanner"
+   },
+   "areaM2": 10361
+  },
+  {
+   "slug": "scurfield-hall",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/scurfield-hall/",
+   "codes": [
+    "SH"
+   ],
+   "words": 605,
+   "facts": {
+    "Construction start": "October 1983",
+    "Construction end": "December 1990",
+    "Size": "14,874 m²",
+    "Design": "Cook Culham Montogmery Pederson Valentine",
+    "Occupancy over time": "Haskayne School of Business; Business Library"
+   },
+   "areaM2": 14874
+  },
+  {
+   "slug": "social-sciences",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/social-sciences/",
+   "codes": [
+    "SS"
+   ],
+   "words": 700,
+   "facts": {
+    "Construction start": "March 1968",
+    "Construction end": "December 1969",
+    "Size": "21,272 m²",
+    "Materials": "Precast concrete panels, aluminum frames with solar gray hard colour finish",
+    "Cost": "$6.5 million",
+    "Design": "M.T. Moriarity and Associates for the Alberta Department of Public Works",
+    "Occupancy over time": "Faculty of Arts Dean's Office; Department of Communication, Media and Film; Department of Economics; Department of English; Department of Classics and Religion; Department of History; Department of Philosophy; Department of Political Science; Department of Sociology"
+   },
+   "areaM2": 21272
+  },
+  {
+   "slug": "sulphur-mountain-cosmic-station",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/sulphur-mountain-cosmic-station/",
+   "codes": null,
+   "words": 383
+  },
+  {
+   "slug": "swann-mall",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/swann-mall/",
+   "codes": [],
+   "words": 424,
+   "facts": {},
+   "areaM2": null
+  },
+  {
+   "slug": "taylor-family-digital-library",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/taylor-family-digital-library/",
+   "codes": [
+    "TFDL"
+   ],
+   "words": 757,
+   "facts": {
+    "Construction start": "December 2006",
+    "Construction end": "January 2011",
+    "Size": "24,620 m²",
+    "Materials": "Glass, concrete",
+    "Cost": "$145 million",
+    "Design": "Kasian Architecture Interior Design and Planning",
+    "Occupancy over time": "Nickle Galleries; Digital Media Commons; Archives and Special Collections; Canadian Music Centre; Student Success Centre; Visualization Studio"
+   },
+   "areaM2": 24620
+  },
+  {
+   "slug": "taylor-institute-for-teaching-and-learning",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/taylor-institute-for-teaching-and-learning/",
+   "codes": [
+    "TI"
+   ],
+   "words": 401,
+   "facts": {
+    "Construction start": "August 2013",
+    "Construction end": "February 2016",
+    "Size": "2,330 m²",
+    "Materials": "Glass, Vierendeel trusses",
+    "Cost": "$40 million",
+    "Design": "Architect: Gibbs Gage Architects",
+    "Occupancy over time": "Educational Development Unit"
+   },
+   "areaM2": 2330
+  },
+  {
+   "slug": "unbuilt-buildings-faculty-club",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/unbuilt-buildings-faculty-club/",
+   "codes": [],
+   "words": 290,
+   "facts": {
+    "Design": "Coho, Delesalle & Evamy"
+   },
+   "areaM2": null
+  },
+  {
+   "slug": "unbuilt-buildings-fine-arts-geodesic-dome",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/unbuilt-buildings-fine-arts-geodesic-dome/",
+   "codes": [],
+   "words": 475,
+   "facts": {},
+   "areaM2": null
+  },
+  {
+   "slug": "unbuilt-buildings-university-offices-building-centre-block",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/unbuilt-buildings-university-offices-building-centre-block/",
+   "codes": [],
+   "words": 527,
+   "facts": {},
+   "areaM2": null
+  },
+  {
+   "slug": "university-station",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/university-station/",
+   "codes": [],
+   "words": 781,
+   "facts": {
+    "Construction end": "1987",
+    "Occupancy over time": "Calgary Transit"
+   },
+   "areaM2": null
+  },
+  {
+   "slug": "varsity-courts-family-housing",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/varsity-courts-family-housing/",
+   "codes": [],
+   "words": 355,
+   "facts": {
+    "Construction start": "1969",
+    "Construction end": "1971",
+    "Size": "28,203 m²",
+    "Materials": "Concrete, brick, wood shingles, bronze aluminum frames",
+    "Cost": "$4 million",
+    "Design": "Cohos Delesalle & Evamy",
+    "Occupancy over time": "Those living with their spouse/common-law partner, with or without children and single parents. Includes University of Calgary students, staff, post-doctorates, researchers, visiting scholars and non-University of Calgary students who are attending other post-secondary institutions in Calgary."
+   },
+   "areaM2": 28203
+  },
+  {
+   "slug": "yamnuska-hall",
+   "url": "https://web.archive.org/web/2020/https://asc.ucalgary.ca/building/yamnuska-hall/",
+   "codes": [
+    "YA"
+   ],
+   "words": 263,
+   "facts": {
+    "Construction start": "2009",
+    "Construction end": "2011",
+    "Size": "234,000 ft²",
+    "Design": "NORR Architects Planners and Dialog",
+    "Occupancy over time": "Second year undergraduate students"
+   },
+   "areaM2": 21739
+  }
+ ]
+}

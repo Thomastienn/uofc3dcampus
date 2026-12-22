@@ -11,7 +11,7 @@ import shapely
 from shapely.geometry import LineString, Point
 
 import build_layout  # lat/lon -> world metres
-from nav_building import DOOR_MIN, Graph
+from nav_building import DOOR_MIN, MANUAL, Graph
 from nav_osm import ramped
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -22,15 +22,18 @@ SNAP = 60.0  # m, farthest an exit may be from a walkway
 JOINT = 2.5  # m, widest gap (walls, a vestibule) between two buildings' corridors on one storey that is a bridge/tunnel joint
 REACH = 15.0  # m, farthest a corridor node may be from the joint it links
 DEPTH = 4.0  # m, tunnel walk below the ground. shortcut: one storey, not measured per tunnel
+# {floor id, floor id}: a wider gap between their corridors that the university's map draws a route across
+GAPS = {frozenset(t["floors"]): t["meters"] for t in MANUAL["gaps"]}
 SAME_Y = 0.5  # m, floors of two buildings this close in height are one storey for a bridge/tunnel
 FLAT = 0.5  # m, most an exit or building_link edge may climb and still be step-free without a confirmed ramp
 # confirmed step-free ramps (data/ramps.json, which viewer/bake/auditGround.ts also reads): {floor id, floor id} whose
 # exit or building_link edges stay step-free past FLAT
 RAMPS = {frozenset(r["floors"]) for r in json.loads((DATA / "ramps.json").read_text())["ramps"]}
 # floors linked as one storey though their layout y differ, in place of a same-y link between those floors' buildings:
-# Indoor Routes map "Uneven Building Connection"s, and the CHC-MFH pedway (MFH F02 is 6.0 m up, FLOOR_Y)
+# Indoor Routes map "Uneven Building Connection"s, the CHC-MFH pedway (MFH F02 is 6.0 m up, FLOOR_Y), and AD-SS: the map
+# (2025-11-04) runs the 01 line from AD down a stair to SS's B1 door, and both plans draw AD 199Z ending at SS B1 16Z
 UNEVEN = {frozenset(("MFH/F01", "MT/FB1")), frozenset(("AD/F01", "PF/F02")), frozenset(("AB/F04", "CHE/F02")),
-          frozenset(("CHC/F02", "MFH/F02"))}
+          frozenset(("CHC/F02", "MFH/F02")), frozenset(("AD/F01", "SS/FB1"))}
 
 
 def climb(a, b, rise):
@@ -95,36 +98,37 @@ def decks(g, deck, ground, fixed):
         n["y"] = round(max(y, ground(*n["point"])), 2)
 
 
-def joints(a, b):
-    """Points where corridors a, b ((corridors, rooms, stairs) of two buildings' floors) meet: within JOINT, no room or
-    stair between, DOOR_MIN wide. One point per joint, in the gap between them (or their overlap)."""
+def joints(a, b, joint=JOINT):
+    """Points where corridors a, b ((corridors, rooms, stairs) of two buildings' floors) meet: within `joint`, no room or
+    stair between, DOOR_MIN wide. One (point, floor) per joint: the point in their overlap (or the gap between them), and
+    the floor that joins them there."""
     (wa, ra, sa), (wb, rb, sb) = a, b
     ra, rb = ra.union(sa), rb.union(sb)
-    near = wa.buffer(JOINT + 0.05).intersection(wb.buffer(JOINT + 0.05))
-    both = wa.union(wb).intersection(near.buffer(JOINT))  # only near the joint: closing a whole floor is slow
-    gap = both.buffer(JOINT / 2).buffer(-JOINT / 2).intersection(near).difference(ra.union(rb))  # closing fills gaps <= JOINT
+    near = wa.buffer(joint + 0.05).intersection(wb.buffer(joint + 0.05))
+    both = wa.union(wb).intersection(near.buffer(joint))  # only near the joint: closing a whole floor is slow
+    gap = both.buffer(joint / 2).buffer(-joint / 2).intersection(near).difference(ra.union(rb))  # closing fills gaps <= joint
     wide = gap.buffer(-DOOR_MIN / 2 + 0.05)  # a slot narrower than DOOR_MIN closes
     out = []
     for q in getattr(wide, "geoms", [wide]):
         if q.is_empty or not (q.intersects(wa) and q.intersects(wb)):
             continue
-        mid = q.difference(wa).difference(wb)
-        mid = mid if not mid.is_empty else q.intersection(wa).intersection(wb)
-        out.append((mid if not mid.is_empty else q).representative_point())
+        mid = q.intersection(wa).intersection(wb)
+        mid = mid if not mid.is_empty else q.difference(wa).difference(wb)
+        out.append(((mid if not mid.is_empty else q).representative_point(), q.buffer(DOOR_MIN / 2)))
     return out
 
 
-def reach(nodes, walk, c):
+def reach(nodes, walk, c, joint):
     """Nearest of corridor nodes within REACH of point c whose straight walk to c stays in its corridors (walk: corridors,
-    rooms, stairs) or the joint, through no room or stair."""
+    rooms, stairs) or the joint's floor, through no room or stair."""
     w, rooms, stairs = walk
     rooms = rooms.union(stairs)
-    inner = rooms.buffer(-0.1)
+    inner, floor = rooms.buffer(-0.1), w.buffer(JOINT / 2 + 0.05).union(joint)
     for n in sorted(nodes, key=lambda n: c.distance(Point(n["point"]))):
         if c.distance(Point(n["point"])) > REACH:
             return None
         line = LineString([n["point"], c.coords[0]])
-        if line.difference(w.buffer(JOINT / 2 + 0.05)).length <= 0.1 and line.intersection(inner).length <= 0.1:
+        if line.difference(floor).length <= 0.1 and line.intersection(inner).length <= 0.1:
             return n
     return None
 
@@ -221,15 +225,15 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})
     fids = [f for f in (walks or {}) if f in by_floor]
     ftree = shapely.STRtree([walks[f][0] for f in fids])
     linked = set()
-    for i, j in zip(*ftree.query([walks[f][0] for f in fids], predicate="dwithin", distance=JOINT)) if fids else ():
+    for i, j in zip(*ftree.query([walks[f][0] for f in fids], predicate="dwithin", distance=max([JOINT, *GAPS.values()]))) if fids else ():
         fa, fb = fids[i], fids[j]
         if i >= j or fa.split("/")[0] == fb.split("/")[0] or not storey(fa, fb):
             continue
         wa, wb = walks[fa], walks[fb]
         if frozenset((fa, fb)) in UNEVEN:  # its climb is often a stair between the corridors (AD-PF): walk the stairs
             wa, wb = ((w.union(st), r, shapely.Polygon()) for w, r, st in (wa, wb))
-        for c in joints(wa, wb):
-            na, nb = reach(by_floor[fa], wa, c), reach(by_floor[fb], wb, c)
+        for c, q in joints(wa, wb, GAPS.get(frozenset((fa, fb)), JOINT)):
+            na, nb = reach(by_floor[fa], wa, c, q), reach(by_floor[fb], wb, c, q)
             if na and nb and frozenset((na["id"], nb["id"])) not in linked:
                 linked.add(frozenset((na["id"], nb["id"])))
                 g.edge(na["id"], nb["id"], "building_link", c.distance(Point(na["point"])) + c.distance(Point(nb["point"])),

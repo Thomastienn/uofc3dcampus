@@ -8,37 +8,44 @@ import { dress } from "../dressing/dressing";
 import { buildHall } from "../hall/build";
 import { FACADE, HALL_FLOOR, HALL_LEVELS, OUT, hallCut, obstacles, prism, reshape } from "../hall/plan";
 import { locationOf } from "../places";
-import { decorate } from "./decor";
+import { decorate } from "./surfaces/decor";
+import { without } from "./surfaces/faces";
 import { tallScene } from "./tallScene";
 import type { Tall } from "./tallData";
 import { navigation } from "./navigation";
+import { whereabouts } from "./where";
 import { landscape } from "./landscape";
 import type { Fixture } from "./lighting";
 import { ahead, linkAt, meets, opened, passages, portals } from "./links";
-import { shellStart } from "./partitions";
+import { shellStart, type Opening } from "./partitions";
 
+/** `start`: where the walker lands, set by travel.ts on the way in. */
 export type Opened = ReturnType<typeof openFloor>;
 
 /** Keep the map selection intact. Isolate just this storey, including in buildings with overlapping mezzanines.
  *  ENG floor 01 is walked through the Engineering hall (explore/hall) instead of the plan's closed rooms 122 and 135.
  *  Other halls keep the plan and are dressed on it (explore/dressing).
- *  `doors`: the floor's own, `name(code)`: what a link's sign says. */
-export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: ReturnType<typeof walkClip>, lights: Fixture[], spaces: Tall[], doors: Door[], name: (code: string) => string) {
+ *  `ways`: openings to cut besides the links' own. `doors`: the floor's own, `name(code)`: what a link's sign says, `use(room)`: what a room's sign says under its number. */
+export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: ReturnType<typeof walkClip>, lights: Fixture[], spaces: Tall[], doors: Door[], name: (code: string) => string, use: (room: string) => string | undefined, ways: Opening[] = []) {
   const level = HALL_LEVELS[f.id], cut = level != null && f.walls ? hallCut(f.id) : null;
   const dressed = dress(b, f, spaces);
-  // The walked copy of floor 01: the plan's walls with the hall opened. The floor itself is not touched.
-  const shown: BuiltFloor = cut && f.id === HALL_FLOOR ? { ...f, ...reshape(f.walls!, shellStart(f)) } : dressed?.shown ?? f;
+  // The walked copy of floor 01: the plan's walls with the hall opened, and its rooms part of the open floor. The floor itself is not touched.
+  const areas = f.areas?.map((a) => (a.label === "122" || a.label === "135" ? { kind: "corridor" as const, ring: a.ring } : a));
+  const shown: BuiltFloor = cut && f.id === HALL_FLOOR ? { ...f, areas, ...reshape(f.walls!, shellStart(f)) } : dressed?.shown ?? f;
   const nav = navigation(shown, graph, cut ? obstacles(level) : dressed?.obstacles);
   const plan = dressed?.shown ?? f, walls = plan.walls ?? new Float32Array(), shell = shellStart(plan);
   const thresholds = doors.map((d) => (d.to && wallSide(nav, d, walls, shell)) || indoorSide(nav, d));
   const links = thresholds.filter((t) => t.door.to).map((t) => linkAt(t, name(t.door.to!.split("/")[0]), walls, shell, nav.world));
-  const gaps = links.map((l) => l.gap), portal = portals(links);
+  const gaps = [...links.map((l) => l.gap), ...ways], portal = portals(links);
   f.group.add(portal.group);
   const tall = tallScene(dressed ? { ...b, floors: dressed.floors } : b, plan, dressed?.spaces ?? spaces);
   const bareWall = (i: number) => !!(tall?.open(i) || dressed?.glazed(i)); // no facade there
   const lit = (l: Fixture) => (cut && f.id === HALL_FLOOR ? !cut.inside(l.x, l.z) : true) && (tall?.lit(l.x, l.z) ?? true) && (dressed?.lit(l.x, l.z) ?? true);
   const framed = dressed ? { ...graph, nodes: graph.nodes.filter((n) => n.floorId !== f.id || n.kind !== "door" || !dressed.replaces(...n.point)) } : graph;
-  const finish = decorate(shown, framed,lights.filter(lit), cut ?? undefined, tall || dressed ? { holes: tall?.holes ?? [], open: bareWall } : undefined, gaps);
+  const finish = decorate(shown, framed,lights.filter(lit), cut ?? undefined, tall || dressed ? { holes: tall?.holes ?? [], open: bareWall } : undefined, gaps, {
+    where: { code: b.id, name: b.name, level: f.level }, use, exits: doors.filter((d) => !d.to),
+    links: links.map((l) => ({ name: l.name, at: l, inner: l.t.door.inner })),
+  });
   const view = f.y >= 0 ? landscape(b, f, cut?.ground, tall?.pit) : null;
   const hide = [
     ...b.floors.filter((o) => o !== f).map((o) => o.group),
@@ -46,7 +53,8 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
   ].filter((o) => o.visible);
   for (const o of hide) o.visible = false;
   const left = opened(walls, shell, gaps);
-  const bare = clip.facadeOf(f, left.walls.filter((_, i) => i >= left.shell && !bareWall(left.from[i >> 2])));
+  const outer = left.walls.filter((_, i) => i >= left.shell && !bareWall(left.from[i >> 2]));
+  const bare = clip.facadeOf(f, outer, finish.clear.length ? { solid: without(outer, finish.clear), glass: finish.clear.flat() } : undefined);
   const hall = cut && buildHall(f.y), undress = dressed?.build();
   const glazing: THREE.Mesh[] = [];
   if (hall) {
@@ -64,7 +72,7 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
     !!dressed?.replaces(x, z) || !!hall && x >= OUT[0] && x <= OUT[2] && z >= OUT[1] && z <= OUT[3]);
   propMask.add(replaced);
   return {
-    b, f, shown, nav, thresholds, links, portal, start: nav.land(), location: locationOf(b, f),
+    b, f, shown, nav, where: whereabouts(shown, graph, nav.world), thresholds, links, portal, start: { x: 0, z: 0, bearing: 0 }, location: locationOf(b, f),
     ground: view?.mesh,
     dispose() {
       clip.door([], null);

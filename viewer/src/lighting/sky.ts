@@ -44,7 +44,10 @@ export function reflectSky<M extends THREE.Material>(m: M): M {
   return m;
 }
 
-/** The background at medium and high: the sky gradient by elevation with soft clouds low over the horizon, as an equirect
+/** The clear sky by elevation (degrees): pale only near the horizon, as real air is. skyDome.ts tells clouds from it by the same colours. */
+export const SKY_STOPS: [deg: number, color: string][] = [[90, "#4f86c4"], [18, "#8db8e0"], [6, "#bfd6ea"], [0, "#eef1f4"]];
+
+/** The background at low to high: the sky gradient by elevation with soft clouds low over the horizon, as an equirect
  *  canvas, so the clouds stay put when the camera turns. Painted once; costs no more per frame than the flat gradient. */
 export function cloudySky() {
   const W = 1024, H = 512;
@@ -53,14 +56,11 @@ export function cloudySky() {
   c.height = H;
   const g = c.getContext("2d")!;
   const y = (deg: number) => (H / 2) * (1 - deg / 90); // elevation to canvas row
-  // haze at the horizon, the flat gradient's top blue by ~18 degrees (the top of the screen at the lowest camera tilt)
   const grad = g.createLinearGradient(0, y(90), 0, y(0));
-  grad.addColorStop(0, "#a3c4e6");
-  grad.addColorStop(1 - 18 / 90, "#b9d3ec");
-  grad.addColorStop(1, "#eef1f4");
+  for (const [deg, c] of SKY_STOPS) grad.addColorStop(1 - deg / 90, c);
   g.fillStyle = grad;
   g.fillRect(0, 0, W, H / 2);
-  g.fillStyle = "#eef1f4";
+  g.fillStyle = SKY_STOPS.at(-1)![1];
   g.fillRect(0, H / 2, W, H / 2);
   // seeded, so every load paints the same sky
   let seed = 7;

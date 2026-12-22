@@ -8,9 +8,11 @@ const at = (az: number, el: number) => {
 };
 const near = (got: number[], want: number[]) => got.forEach((v, i) => assert.ok(Math.abs(v - want[i]) < 1e-6, `${got} is not ${want}`));
 
-test("the morning the city was baked for changes nothing", () => {
+test("the morning the city was baked for changes nothing but the white balance", () => {
   const s = at(96, 30), l = cityLight(s, 30, s);
-  for (const k of ["sunE", "skyE", "uGiK", "uSkyH", "uSkyTop"] as const) near(l[k], [1, 1, 1]);
+  for (const k of ["uSkyH", "uSkyTop"] as const) near(l[k], [1, 1, 1]);
+  near(l.sunE, [0.945, 1, 1.087]);
+  near(l.skyE, [1.46, 1.2, 1.0]);
   near(l.uGlow, [0, 0, 0]);
   near(l.uDay, [1, 0, 0, 0]);
   near(l.sun, [s.x, -s.z, s.y]);

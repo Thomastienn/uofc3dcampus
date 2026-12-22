@@ -8,7 +8,11 @@ Marks used below: **[seen]** = visible in a listed photo. **[plan]** = read from
 plans in `plans/`. **[inferred]** = deduced, not seen. Check inferred items before building them.
 
 Model frame everywhere: metres, +X east, +Y north, origin = vertex-mean centroid of OSM
-way/539331376 (51.0774536, -114.1298882), same projection as `models/_variants/TFDL_hq/build.py`.
+way/539331376 (51.0774536, -114.1298882), equirectangular (metres per degree: 111320 cos lat0
+east, 110540 north).
+
+`TFDL_hq` below is an older build of this library, since deleted. To read it:
+`git show 98ad6a8ec:models/_variants/TFDL_hq/build.py`.
 
 ## 2026 remodel (archkit, `../build.py`): what the model uses
 

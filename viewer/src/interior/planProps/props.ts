@@ -1,6 +1,7 @@
 // Interior props of one floor (schema/floorplan.ts Prop) from its plan and NavGraph. Pure, run offline by bake.ts.
 // Everything is computed on world points (toWorld), so a rotated page needs no extra care.
 import type { Floor, NavGraph, PathCommand, Point, Prop } from "../../../../schema/floorplan";
+import { PILLAR_MAX, VOID_MIN } from "../../campus/building.ts";
 import { inside, rings, toWorld, type Xform } from "../../geometry.ts";
 import { levelProps, type Line } from "../steps.ts";
 import { seating } from "./seating.ts";
@@ -9,9 +10,10 @@ import { angDiff, area, box, dist, inscribed, mid, obb, prop, r2, SAME, type Box
 const DOOR_W = 0.9, ENTRANCE_W = 1.8, LEAF = 0.1; // m
 /** How far each leaf of a door stands from the middle of its opening, w m wide: 0 for a single door. */
 export const pairOffset = (w = 0) => (w >= 2 * DOOR_W ? w / 4 : 0);
+/** Half the clear width of a doorway w m wide: door.glb's leaf (0.915 m) or pair, kept off the jambs (outlines count as touching up to 0.03 m apart). */
+export const doorHalf = (w = 1) => Math.min(0.46 + pairOffset(w), w / 2 - 0.03);
 const SIGN_X = 0.8, SIGN_OFF = 0.03; // m, washroom sign centre beside its door, off the wall on the corridor side
-const PILLAR_MIN = 0.2, PILLAR_MAX = 1.2; // m, side of a hole counted as a pillar
-const VOID_MIN = 3; // m, side of a hole in a corridor counted as an open void
+const PILLAR_MIN = 0.2; // m, side of a hole counted as a pillar
 const WALL_PROBE = 0.04; // m, a space this far past an outline edge makes it a split, not a wall (walls are 0.07+)
 const STAIR_GAP = 0.5; // m, stair-layer lines this close to a stair space are its run drawn past the outline
 
@@ -38,18 +40,23 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null, groun
   const prims = new Map(floor.primitives.map((p) => [p.id, p]));
   const spaces = floor.spaces.filter((s) => s.polygon.length > 2).map((s) => {
     const poly = s.polygon.map(W);
-    return { s, poly, a: area(poly) };
+    const xs = poly.map((p) => p[0]), zs = poly.map((p) => p[1]);
+    return { s, poly, a: area(poly), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
   });
-  const smallest = (p: Point) => spaces.filter((o) => inside(p, o.poly)).sort((a, b) => a.a - b.a)[0];
+  /** p is in space o; its box first, as a floor has hundreds of spaces and long outlines. */
+  const within = (p: Point, o: (typeof spaces)[number]) => p[0] >= o.x0 && p[0] <= o.x1 && p[1] >= o.z0 && p[1] <= o.z1 && inside(p, o.poly);
+  const smallest = (p: Point) => spaces.filter((o) => within(p, o)).sort((a, b) => a.a - b.a)[0];
   /** Edges of poly with no space past them (not a split between two spaces), probed WALL_PROBE out from their middle. */
   const walls = (poly: Point[]) => poly.map((p, i): Seg => [p, poly[(i + 1) % poly.length]]).filter(([a, b]) => {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = mid([a, b]), n: Point = [(a[1] - b[1]) / l, (b[0] - a[0]) / l];
-    return !l || ![1, -1].every((k) => spaces.some((o) => inside([m[0] + k * WALL_PROBE * n[0], m[1] + k * WALL_PROBE * n[1]], o.poly)));
+    return !l || ![1, -1].every((k) => spaces.some((o) => within([m[0] + k * WALL_PROBE * n[0], m[1] + k * WALL_PROBE * n[1]], o)));
   });
   const nodes = graph?.nodes.filter((n) => n.floorId === floor.id) ?? [];
   /** The room -> corridor door of a space drawn in the plan (rot), not one into the next room. */
   const corridorDoor = (id: string) =>
     graph?.edges.filter((e) => e.from === id && !e.room).map((e) => nodes.find((n) => n.id === e.to && n.rot !== undefined)).find((n) => n);
+  /** Has a doorway drawn in the plan: a V space with one is a closet one walks into, not a shaft. */
+  const entered = (id: string) => !!graph?.edges.some((e) => e.from === id && nodes.some((n) => n.id === e.to && n.rot !== undefined));
   const shafts = spaces.filter((o) => o.s.kind === "elevator" || /V$/.test(o.s.label ?? "")); // see shaft below
   const halls = nodes.filter((n) => n.kind === "corridor").map((n) => n.point);
   const out: Prop[] = [];
@@ -123,7 +130,7 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null, groun
         out.push(prop("elevator", sides.sort((p, q) => +q.open - +p.open || q.dot - p.dot)[0].c));
       }
     }
-    if (s.kind === "elevator" || /V$/.test(s.label ?? "")) out.push({ kind: "shaft", ring: poly.map(([a, b]) => [r2(a), r2(b)]) });
+    if (s.kind === "elevator" || /V$/.test(s.label ?? "") && !entered(s.id)) out.push({ kind: "shaft", ring: poly.map(([a, b]) => [r2(a), r2(b)]) });
     if (s.kind === "washroom") {
       // on the corridor side of the wall beside its corridor door, else outside its edge nearest a corridor node
       const n = corridorDoor(s.id);
@@ -152,7 +159,7 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null, groun
     // steps, ramps and rails: walked floor's lines off any stair (a stair's run is often drawn past its outline); not a
     // tiered room's (its aisle steps), nor a V space's (ladders, catwalk stairs)
     if (["corridor", "entrance", "unknown", "room"].includes(s.kind) && !/V$/.test(s.label ?? "") && !seats.length)
-      level.push(...own.map((l) => ({ s: l, walls: walls(poly) })));
+      level.push(...own.map((l) => ({ s: l, walls: walls(poly), room: s.kind === "room" })));
 
     // holes: the parser kept only the largest ring of each shape as the polygon
     for (const id of s.shapeIds) {

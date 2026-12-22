@@ -1,0 +1,470 @@
+{
+ "source": "https://www.ucalgary.ca/risk/emergency-management/drills/assembly-points-and-evacuation-maps",
+ "read": "2026-12-21",
+ "rows": [
+  {
+   "building": "Administration Building",
+   "code": "AD",
+   "point": "Social Sciences (Food Court)",
+   "drill": "Tuesday, Sept. 8 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/ad_.pdf"
+  },
+  {
+   "building": "Art Building",
+   "code": "AB",
+   "point": "Craigie Hall G (University Theatre Lobby)",
+   "drill": "Monday, Sept. 14 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/ab.pdf"
+  },
+  {
+   "building": "Biological Sciences",
+   "code": "BI",
+   "point": "Social Sciences (Food Court)",
+   "drill": "Tuesday, Sept. 8 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/2022-01/540839_UofC_BI_EvacuationMaps_FullSize.pdf"
+  },
+  {
+   "building": "Cal Wenzel Precision Health",
+   "code": "CWPH",
+   "point": "Health Research Innovation Centre (Atrium)",
+   "drill": "Thursday, Sept. 10 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/Emergency%20Management/CWPH_2022.pdf"
+  },
+  {
+   "building": "Calgary Centre for Innovative Technology",
+   "code": "CCIT",
+   "point": "MacEwan Student Centre (North Atrium)",
+   "drill": "Wednesday, Sept. 9 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/CCIT.pdf"
+  },
+  {
+   "building": "Central Heating and Cooling Plant",
+   "code": "HP",
+   "point": "Physical Plant (Room 100)",
+   "drill": "N/A",
+   "map": null
+  },
+  {
+   "building": "Child Care Centre",
+   "code": "CC",
+   "point": "Scurfield Hall (Atrium)",
+   "drill": "Wednesday, Sept. 16 at 9:30 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/CC-Child%20Care%20Centre_Fire%20Evac%20Map_8FEB2023.pdf"
+  },
+  {
+   "building": "Child Development Centre",
+   "code": "CDC",
+   "point": "Alberta Children's Hospital and Physical Plant (Room 100)",
+   "drill": "Friday, Sept. 25 at 2 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/cdc_May82023.pdf"
+  },
+  {
+   "building": "Clinical Skills Building",
+   "code": "CSB",
+   "point": "Veterinary Learning Commons",
+   "drill": "Thursday, Sept. 24 at 10:15 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/CSB.pdf"
+  },
+  {
+   "building": "Craigie Hall C",
+   "code": "CHC",
+   "point": "Professional Faculties (Food Court)",
+   "drill": "Thursday, Sept. 10 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/chc.pdf"
+  },
+  {
+   "building": "Craigie Hall D",
+   "code": "CHD",
+   "point": "Professional Faculties (Food Court)",
+   "drill": "Thursday, Sept. 10 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/chd.pdf"
+  },
+  {
+   "building": "Craigie Hall E",
+   "code": "CHE",
+   "point": "Professional Faculties (Food Court)",
+   "drill": "Thursday, Sept. 10 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/che.pdf"
+  },
+  {
+   "building": "Craigie Hall F",
+   "code": "CHF",
+   "point": "Professional Faculties (Food Court)",
+   "drill": "Thursday, Sept. 10 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/chf.pdf"
+  },
+  {
+   "building": "Craigie Hall G",
+   "code": "CHG",
+   "point": "Professional Faculties (Food Court)",
+   "drill": "Thursday, Sept. 10 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/chg.pdf"
+  },
+  {
+   "building": "Dining Centre",
+   "code": "DC",
+   "point": "Kinesiology B (Atrium)",
+   "drill": "Wednesday, Sept. 9 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/dc.pdf"
+  },
+  {
+   "building": "Downtown Campus",
+   "code": "DTC",
+   "point": "The Valentine (801 7 Ave SW)",
+   "drill": "Friday, Sept. 18 at 10:30 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/2026-DTC-to-SAPL-Assembly-Point-Map.pdf"
+  },
+  {
+   "building": "Earth Sciences",
+   "code": "ES",
+   "point": "ICT (Food Court)",
+   "drill": "Monday, Sept. 14 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/es.pdf"
+  },
+  {
+   "building": "Education Block",
+   "code": "EDC",
+   "point": "Scurfield Hall (Atrium)",
+   "drill": "Thursday, Sept. 10 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/edc.pdf"
+  },
+  {
+   "building": "Education Tower",
+   "code": "EDT",
+   "point": "Scurfield Hall (Atrium)",
+   "drill": "Friday, Sept. 11 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/EDT%20Level%203%20Fire%20Evac%20Maps%20Vertical%20Update_SPLIT_24AUG2023.pdf"
+  },
+  {
+   "building": "Energy Environment Experiential Learning",
+   "code": "EEEL",
+   "point": "ICT (Food Court)",
+   "drill": "Wednesday, Sept. 9 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/eeel.pdf"
+  },
+  {
+   "building": "Engineering A",
+   "code": "ENA",
+   "point": "ICT (Food Court)",
+   "drill": "Tuesday, Sept. 8 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/ena.pdf"
+  },
+  {
+   "building": "Engineering B",
+   "code": "ENB",
+   "point": "ICT (Food Court)",
+   "drill": "Tuesday, Sept. 8 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/enb.pdf"
+  },
+  {
+   "building": "Engineering C",
+   "code": "ENC",
+   "point": "ICT (Food Court)",
+   "drill": "Tuesday, Sept. 8 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/enc.pdf"
+  },
+  {
+   "building": "Engineering D",
+   "code": "END",
+   "point": "MacEwan Student Centre (North Atrium)",
+   "drill": "Tuesday, Sept. 8 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/Engineering%20Block%20D%20-%20maps%20-%20emergency%20evacuations%20procedures.pdf"
+  },
+  {
+   "building": "Engineering E",
+   "code": "ENE",
+   "point": "MacEwan Student Centre (North Atrium)",
+   "drill": "Tuesday, Sept. 8 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/Engineering%20Block%20E%20-%20maps%20-%20emergency%20evacuations%20procedures_0.pdf"
+  },
+  {
+   "building": "Engineering F",
+   "code": "ENF",
+   "point": "MacEwan Student Centre (North Atrium)",
+   "drill": "Tuesday, Sept. 8 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/Engineering%20Block%20F%20-%20maps%20-%20emergency%20evacuations%20procedures.pdf"
+  },
+  {
+   "building": "Engineering G",
+   "code": "ENG",
+   "point": "MacEwan Student Centre (North Atrium)",
+   "drill": "Tuesday, Sept. 8 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/Engineering%20Block%20G%20-%20maps%20-%20emergency%20evacuations%20procedures.pdf"
+  },
+  {
+   "building": "General Services",
+   "code": "GS",
+   "point": "Physical Plant (Room 100)",
+   "drill": "N/A",
+   "map": null
+  },
+  {
+   "building": "Grounds Building",
+   "code": "GR",
+   "point": "Physical Plant (Room 100)",
+   "drill": "Thursday, Sept. 17 at 10 a.m.",
+   "map": null
+  },
+  {
+   "building": "Health Research Innovation Centre",
+   "code": "HRIC",
+   "point": "Heritage Medical Research Building (Atrium)",
+   "drill": "Tuesday, Sept. 8 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/emergencyevacuationmap_hric.pdf"
+  },
+  {
+   "building": "Health Sciences Centre",
+   "code": "HSC",
+   "point": "Health Research Innovation Centre (Atrium)",
+   "drill": "Thursday, Sept. 10 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/hsc.pdf"
+  },
+  {
+   "building": "Heritage Medical Research Building",
+   "code": "HMRB",
+   "point": "Health Research Innovation Centre (Atrium)",
+   "drill": "Thursday, Sept. 10 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/evacuationmap_hmrb.pdf"
+  },
+  {
+   "building": "High Density Library",
+   "code": "HDL",
+   "point": "VLC (Veterinary Learning Commons) Ground Floor Lobby",
+   "drill": "Thursday, Sept. 24 at 11:15 a.m.",
+   "map": null
+  },
+  {
+   "building": "Hunter Student Commons",
+   "code": "HNSC",
+   "point": "Taylor Family Digital Library",
+   "drill": "Wednesday, Sept. 9 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/Emergency%20Management/HNSC%20Fire%20Evac%20Maps%201-4%20basement%20and%20level%205_DRAFT_22JULY2022.pdf"
+  },
+  {
+   "building": "Information and Communications Technology",
+   "code": "ICT",
+   "point": "Energy Environment Experiential Learning",
+   "drill": "Friday, Sept. 11 at 9:15 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/evacuation_procedures_ict_2018-09.pdf"
+  },
+  {
+   "building": "Kinesiology A",
+   "code": "KNA",
+   "point": "MacEwan Student Centre (North Atrium)",
+   "drill": "Friday, Sept. 11 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/kna_.pdf"
+  },
+  {
+   "building": "Kinesiology B",
+   "code": "KNB",
+   "point": "MacEwan Student Centre (North Atrium)",
+   "drill": "Friday, Sept. 11 at 9:15 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/knb_.pdf"
+  },
+  {
+   "building": "KC Science Station Lab (Barrier Lake Field Station)",
+   "code": "KSB",
+   "point": "Forestry Office - Parking Lot",
+   "drill": "Coordinated locally",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/KSB%20Fire%20Evac%20Maps%20Horizontal%20Update_22FEB2024.pdf"
+  },
+  {
+   "building": "MacEwan Hall",
+   "code": "MH",
+   "point": "Kinesiology B (Atrium)",
+   "drill": "Tuesday, Sept. 15 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/mh.pdf"
+  },
+  {
+   "building": "MacEwan Student Centre",
+   "code": "MSC",
+   "point": "Kinesiology B (Atrium)",
+   "drill": "Tuesday, Sept. 15 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/msc.pdf"
+  },
+  {
+   "building": "MacKimmie Tower",
+   "code": "MT",
+   "point": "Taylor Family Digital Library",
+   "drill": "Wednesday, Sept. 9 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/MT%20Fire%20Evac%20Maps%20-%20Basement%20-%20Level%2016-UPDATED%20April%202024.pdf"
+  },
+  {
+   "building": "Materials Handling",
+   "code": "MH",
+   "point": "Physical Plant (Room 100)",
+   "drill": "N/A",
+   "map": null
+  },
+  {
+   "building": "Math Sciences",
+   "code": "MS",
+   "point": "Social Sciences (Food Court)",
+   "drill": "Monday, Sept. 14 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/ms.pdf"
+  },
+  {
+   "building": "Mathison Hall",
+   "code": "MTH",
+   "point": "Education Block (Food Court)",
+   "drill": "Wednesday, Sept. 9 at 9:15 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/Emergency%20Management/MTH%20Fire%20Evac%20Maps%20Vertical_DRAFT_2DEC2022.pdf"
+  },
+  {
+   "building": "Mechanical Engineering Building",
+   "code": "MEB",
+   "point": "Energy Environment Experiential Learning",
+   "drill": "Tuesday, Sept. 8 at 9:45 a.m.",
+   "map": null
+  },
+  {
+   "building": "Murray Fraser Hall",
+   "code": "MFH",
+   "point": "Education Block (Food Court)",
+   "drill": "Friday, Sept. 11 at 9:15 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/mfh.pdf"
+  },
+  {
+   "building": "Olympic Oval",
+   "code": "OO",
+   "point": "Kinesiology B (Atrium)",
+   "drill": "Tuesday, Sept. 8 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/Emergency%20Management/oo%20updated%20Sept%202022.pdf"
+  },
+  {
+   "building": "Olympic Volunteer Centre",
+   "code": "OVC",
+   "point": "McMahon Stadium (Dressing Rooms)",
+   "drill": "Tuesday, Sept. 15 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/ovc.pdf"
+  },
+  {
+   "building": "Physical Plant",
+   "code": "PP",
+   "point": "Child Development Centre (Foyer)",
+   "drill": "Tuesday, Sept. 8 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/evacuationmap_pp.pdf"
+  },
+  {
+   "building": "Professional Faculties",
+   "code": "PF",
+   "point": "Education Block (Food Court)",
+   "drill": "Friday, Sept. 11 at 9:15 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/pf.pdf"
+  },
+  {
+   "building": "Reeve Theatre",
+   "code": "RT",
+   "point": "Craigie Hall G (University Theatre Lobby)",
+   "drill": "Thursday, Sept. 10 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/rt.pdf"
+  },
+  {
+   "building": "Rozsa Centre",
+   "code": "RC",
+   "point": "Craigie Hall G (University Theatre Lobby)",
+   "drill": "Monday, Sept. 14 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/rc.pdf"
+  },
+  {
+   "building": "School of Architecture, Planning and Landscape",
+   "code": "SAPL",
+   "point": "Downtown Campus (906 8 Ave SW)",
+   "drill": "Friday, Sept. 18 at 11:30 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/2026-SAPL-to-DTC-Assembly-Point-Map.pdf"
+  },
+  {
+   "building": "Science A",
+   "code": "SA",
+   "point": "Social Sciences (Food Court)",
+   "drill": "Thursday, Sept. 17 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/sca.pdf"
+  },
+  {
+   "building": "Science B",
+   "code": "SB",
+   "point": "ICT (Food Court)",
+   "drill": "Tuesday, Sept. 15 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/sb.pdf"
+  },
+  {
+   "building": "Science Theatres",
+   "code": "ST",
+   "point": "Professional Faculties (Food Court)",
+   "drill": "Wednesday, Sept. 9 at 9:15 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/st.pdf"
+  },
+  {
+   "building": "Scurfield Hall",
+   "code": "SH",
+   "point": "Education Block (Food Court)",
+   "drill": "Wednesday, Sept. 9 at 9:15 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/Emergency%20Management/SH%20Fire%20Evac%20Maps%20Vertical_DRAFT_2DEC2022_SPLIT.pdf"
+  },
+  {
+   "building": "Social Sciences",
+   "code": "SS",
+   "point": "Professional Faculties (Food Court)",
+   "drill": "Friday, Sept. 11 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/ss.pdf"
+  },
+  {
+   "building": "Taylor Family Digital Library",
+   "code": "TFDL",
+   "point": "Professional Faculties (Food Court)",
+   "drill": "Monday, Sept. 14 at 9:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/tfdl.pdf"
+  },
+  {
+   "building": "Taylor Institute for Teaching and Learning",
+   "code": "TI",
+   "point": "MacEwan Student Centre (North Atrium)",
+   "drill": "Tuesday, Sept. 15 at 1:45 p.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/evacuation-ti.pdf"
+  },
+  {
+   "building": "Trailer B - Math Sciences",
+   "code": "TRB",
+   "point": "Social Sciences (Food Court)",
+   "drill": "N/A",
+   "map": null
+  },
+  {
+   "building": "University Research Centre",
+   "code": "URC",
+   "point": "Parking Lot",
+   "drill": "Coordinated locally",
+   "map": null
+  },
+  {
+   "building": "Veterinary Learning Commons",
+   "code": "VLC",
+   "point": "Clinical Skills Building",
+   "drill": "Thursday, Sept. 24 at 11:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/VLC.pdf"
+  },
+  {
+   "building": "Veterinary Science Research Station",
+   "code": "VSRS",
+   "point": "Clinical Skills Building",
+   "drill": "Thursday, Sept. 24 at 10:45 a.m.",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/vsrs-evacuation.pdf"
+  },
+  {
+   "building": "W.A. Ranches (Bovine Unit Teaching Trailer)",
+   "code": "WA",
+   "point": "Parking Lot",
+   "drill": "Coordinated locally",
+   "map": "https://www.ucalgary.ca/risk/sites/default/files/teams/22/BTT%20Trailers%20BAS230058%20Fire%20Evac%20Map%20Horizontal_16JULY2024.pdf"
+  },
+  {
+   "building": "Wildlife Research Station",
+   "code": "WR",
+   "point": "Veterinary Science Research Station",
+   "drill": "Coordinated locally",
+   "map": null
+  }
+ ],
+ "siteMapDate": null,
+ "pageTagDate": "2024-06-28"
+}

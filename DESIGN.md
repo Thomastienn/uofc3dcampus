@@ -227,6 +227,7 @@ Use a 30rem dialog on desktop and a tall bottom sheet on phones. Map, Models, Gr
 - **Internal Padding:** 1rem.
 - **Header** with optional Back on the left, a headline and secondary subtitle, then Share and Close where available.
 - **Building and place actions** keep Directions first. On main campus, offer Visit inside for a building or Explore here for a place. Keep Parking compact beside these. A building's subtitle shows its code, selected level and floor count. Group matching hours by day and keep longer facts in expandable sections, closed at first. The classes guessed to be in a building are one of them: its closed line counts them and carries the Guess tag; open, each class is one row with its odds beside its time. Only a library's study space starts open.
+- **Findings** (what public records say of a place) follow a card's own sections, under at most five headings, folded: Rooms and classes, People and research, Access and safety, Past and planned, Energy and nature. A row is a quiet label over a semibold value, then a Guess or Signal token and its date; how a guess was worked out waits under Sources. A figure over time is a small line chart, cut where the source skips a year, with the same said in words under it. Several lines are told apart by accent, gray, dashes and dots, with a key where they have names. Campus in numbers uses the same headings for the whole campus, then one fold per faculty.
 - **New hours:** one small gray Token at the end of a building's or food outlet's open line, for 30 days after a refetch found its regular hours changed. A tap opens a popover: per run of days, Now (semibold) over Before (secondary). Nothing pops up by itself, and the card carries no other text about it.
 
 ### Floor Switcher (signature)
@@ -236,7 +237,7 @@ A vertical ToggleButtonGroup in a white elevated card at the right edge, top flo
 Start Directions with a pinned destination, then a Starting point field and “Use my location”. With a fix, offer nearby rooms as more precise starts. Add stop uses the same search and excludes existing stops.
 
 - **Summary** pairs walking time and distance with departure time. Warnings (card access, emergency exits, barriers, closed hours) sit with it, above Preview route. Quiet notes (outdoor distance, stairs, buildings) sit below the button. A chevron folds desktop details. On phones, a swipe down keeps the summary visible and only Close ends the route.
-- **Preview route** opens playback with Play / Pause / Replay, distance slider, speed and Map / Follow / Walk views. Keep “Avoid the way ahead” with progress, including in the folded summary while tracking a live walk.
+- **Preview route** opens playback with Play / Pause / Replay, distance slider, speed and Map / Follow / Walk views. Walk shows the rooms as Explore draws them. Keep “Avoid the way ahead” with progress, including in the folded summary while tracking a live walk.
 - **Stops and alternatives** follow the player. Offer shortest or manual order for several stops. Show the trade-off beside each alternative.
 - **Route options** summarizes preference and pace when closed. A selector offers Best, Fastest, Indoors, Fewer stairs and Accessible. Explain each choice, then offer walking pace, Round trip and Fine-tune sliders.
 
@@ -245,8 +246,10 @@ Start Directions with a pinned destination, then a Starting point field and “U
 The Explore 3D pill sits above the main campus controls when browsing without a selection, route or drone. Start at eye level and keep the centre clear. Map and Teleport sit at top left, with reset, help and available lighting controls at top right. Map returns to the previous camera, selection and lighting.
 
 - **Movement** uses click or tap to move, drag to look and scroll to zoom. Offer a forward arrow and an Enter prompt for a building ahead. Desktop adds WASD and Shift to run, listed behind the question mark button. Touch adds a left thumbstick.
-- **Teleport** searches main campus buildings, rooms and places. Indoors, show the arrival, floor picker and Outside action. Use a single mapped floor at a time.
-- **North-up map** follows the player at bottom left (12 × 9.5rem) or bottom right on touch and narrow screens (7.75 × 6.5rem). An orange arrow and viewing cone show where the camera faces. Expand to pick a path, building, room or hallway. Indoors, let users switch between floor and campus.
+- **Teleport** searches main campus buildings, rooms and places. Use a single mapped floor at a time.
+- **Where-am-I card** (indoors, top left) names the building, with its code on the building's accent (`indoor/surfaces/palette.ts`, shared with the signs), then the space walked in, in bold, and what it is by. Floor, Nearest and Outside sit below and stay put when the words change. A screen reader hears the space only where the walker stops.
+- **Nearest** is one short list: stairs, elevator, washroom, exit, each with its metres. A pick lands facing it.
+- **North-up map** follows the player at bottom left (12 × 9.5rem) or bottom right on touch and narrow screens (7.75 × 6.5rem). An orange arrow and viewing cone show where the camera faces. Expand to pick a path, building, room or hallway. Indoors, let users switch between floor and campus. The floor map uses the plan's fills by kind on grey wall mass, orange for the current space, and 14 to 16 px tiles for stairs, elevators, washrooms and exits. A room number shows only where it fits in its room; shaft numbers never show, corridor numbers only on the large map.
 - **Photo-inspired scenes** in Teleport open the Library, Mac Hall and Taylor Institute. Label each as an interpretation and offer Floor plan and Outside. The Engineering shortcut is no scene: it lands in ENG 122 on floor 01. Hide the minimap in these scenes because they have no mapped coordinates.
 
 ### Loading Screen
@@ -256,7 +259,9 @@ Inline HTML and CSS in `viewer/index.html` paint before the overlay loads: the c
 - **Building tags** use a bold code in a 1.5rem pill with a fine outline and low shadow. Hover lifts the tag and fills it orange. Within 400 m the full name follows in secondary text up to 12rem. Provisional buildings stay selectable with muted fills.
 - **Overlap** favours the selected pin, then building codes, places and room numbers. Show bench tags only at close range and hide them when looking inside a building.
 - **POI tags** open place details. Stops, stations and lots have an 18px icon disc. Stop route numbers use small blue pill badges at `--font-size-xs` bold.
-- **Room numbers:** flat chip, no shadow, 90% card background so it covers the number printed on the plan, inner radius, semibold 12px. Hover turns the text `--color-text-accent`.
+- **Room numbers:** flat chip, no shadow, 90% card background, inner radius, semibold 12px. Hover turns the text `--color-text-accent`. Shafts (numbers in U or V) show theirs only when picked.
+- **Signs** stand in for the numbers of stairs, elevators and washrooms and mark the ways out: a 20px tile in the sign's own colour with a white glyph, the number beside it once picked. Colours and glyphs are in `viewer/src/campus/plan/key.ts`, shared with Explore's floor map.
+- **Opened floor:** a cutaway at 1.2 m. Slate wall tops, near-black along the outer wall, over mid-gray wall faces; cream corridors and halls, white rooms, and the plan's orange, red and blue for stairs, elevators and washrooms (`viewer/src/campus/plan/cutaway.ts`). Floors under it are dimmed.
 - **Picked room pin:** route orange (`--color-accent`) pill, 1.75rem tall, `--color-on-accent` text, high shadow, with a 6px downward pointer whose tip sits on the room. Offsets use the CSS `translate` property because CSS2DRenderer owns `transform`.
 - **Touch:** on coarse pointers a transparent `::after` grows each tag's hit area to 44px without growing the chip.
 - **Route line:** route orange, 5 px, drawn over walls in map view.
