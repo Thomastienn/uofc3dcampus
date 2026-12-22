@@ -198,7 +198,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     // the lower the sun (3.3 or 1.6 at noon, stage.ts look), the more the rooms' lamps make up for it
     roomLight.value = inside ? Math.max(0, 1 - st.sun.intensity / (st.graphics().lighting ? 3.3 : 1.6)) : 0;
     const indoor = !!inside;
-    const space = inside?.nav.world ?? world;
+    // inside walls, doors and furniture let the walker through; a building's outer walls do not: the doors are the only ways in and out
+    const space = inside?.nav.hull ?? world;
     const moving = !!(keys.size || stick.x || stick.z || p.vx || p.vz || p.vy || p.lift || step || across);
     if (moving || dirty) {
       st.cameraMoved();

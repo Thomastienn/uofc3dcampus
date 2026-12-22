@@ -161,7 +161,7 @@ svg.explore-stick {
     max-width: calc(100vw - 2 * var(--edge));
   }
   .explore-enter {
-    bottom: 18dvh;
+    bottom: max(18dvh, calc(max(var(--edge), env(safe-area-inset-bottom)) + 8rem)); /* clear of the small map */
   }
   .explore-stick {
     width: 6rem;

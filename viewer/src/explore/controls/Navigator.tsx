@@ -82,8 +82,8 @@ export function Navigator({ game, panel, set }: { game: Explorer; panel: Panel; 
     </VStack>
     <Card className="explore-zoom" elevation="low" padding={0}>
       <VStack gap={0}>
-        <IconButton size="sm" variant="ghost" label="Zoom map in" icon={<Plus size={16} />} onClick={() => game.chart()?.zoom(STEP)} />
-        <IconButton size="sm" variant="ghost" label="Zoom map out" icon={<Minus size={16} />} onClick={() => game.chart()?.zoom(1 / STEP)} />
+        <IconButton size={full ? size : "sm"} variant="ghost" label="Zoom map in" icon={<Plus size={16} />} onClick={() => game.chart()?.zoom(STEP)} />
+        <IconButton size={full ? size : "sm"} variant="ghost" label="Zoom map out" icon={<Minus size={16} />} onClick={() => game.chart()?.zoom(1 / STEP)} />
       </VStack>
     </Card>
   </Card>;

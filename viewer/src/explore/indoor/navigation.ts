@@ -2,7 +2,7 @@ import type { NavGraph, NavNode } from "../../../../schema/floorplan";
 import type { BuiltFloor } from "../../campus/scene";
 import type { Point, Start } from "../motion";
 import { doorways } from "./doorways.ts";
-import { partitions } from "./partitions.ts";
+import { outerWalls, partitions } from "./partitions.ts";
 import { walk, ways } from "./walk.ts";
 
 const range = (x: number, z: number, n: NavNode) => Math.hypot(n.point[0] - x, n.point[1] - z);
@@ -25,6 +25,8 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
 
   const doors = doorways(nodes, links);
   const { world, clear } = partitions(f, doors, rings);
+  /** The building's outer walls alone, for walking through everything inside them. */
+  const hull = partitions({ ...f, walls: outerWalls(f), shell: 0 }, []).world;
   function door(p: Point): NavNode[] {
     let best = 2.5 ** 2, near: NavNode[] = [];
     for (const d of doors) {
@@ -133,5 +135,5 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
     return view(...near[0].n.point, near[0].n).start;
   }
 
-  return { world, clear, land, door };
+  return { world, hull, clear, land, door };
 }

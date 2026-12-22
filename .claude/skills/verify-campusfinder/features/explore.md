@@ -26,7 +26,7 @@ Preconditions: baseline.
 
 ## Gotchas
 
-- `$U ab keydown w` does nothing: agent-browser sends no key code, and the app needs one. Use the on-screen buttons; keyboard walking needs Claude in Chrome (`docs/agent-testing.md`).
+- `$U ab keydown w` does nothing: agent-browser sends no key code, and the app needs one. Click the ground to move; keyboard walking needs Claude in Chrome (`docs/agent-testing.md`).
 - Result names put the floor first here (`MS 211 Floor 02 · …`), unlike the map's search.
 - `verylow` draws no furniture. For indoor looks open with `'?quality=low'`.
 - Dragging the person onto the map is not driven yet.
