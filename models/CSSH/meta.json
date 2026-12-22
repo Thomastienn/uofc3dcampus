@@ -4,49 +4,49 @@
     51.079769,
     -114.1336557
   ],
-  "height_m": 5.58,
-  "triangles": 2440,
-  "bytes": 61044,
-  "bytes_with_texture": 137802,
+  "height_m": 5.62,
+  "triangles": 3566,
+  "bytes": 85844,
+  "bytes_with_texture": 169980,
   "draw_calls": 8,
   "materials": [
     "cf_cedar",
     "cf_concrete_board",
     "cf_glass_blue",
     "cf_glass_clear",
-    "cf_glass_dark",
-    "cf_metal_white",
     "cf_mullion_silver",
-    "cf_trim_dark"
+    "cf_precast_cream",
+    "cf_trim_dark",
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "CSSH_md.glb",
-      "triangles": 796,
-      "bytes": 34760,
-      "bytes_with_texture": 111518,
+      "triangles": 2068,
+      "bytes": 64168,
+      "bytes_with_texture": 148304,
       "draw_calls": 8,
       "materials": [
         "cf_cedar",
         "cf_concrete_board",
         "cf_glass_blue",
         "cf_glass_clear",
-        "cf_glass_dark",
-        "cf_metal_white",
         "cf_mullion_silver",
-        "cf_trim_dark"
+        "cf_precast_cream",
+        "cf_trim_dark",
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "CSSH_lo.glb",
-      "triangles": 484,
-      "bytes": 19948,
-      "bytes_with_texture": 91880,
+      "triangles": 730,
+      "bytes": 26852,
+      "bytes_with_texture": 37460,
       "draw_calls": 3,
       "materials": [
-        "cf_concrete_board",
         "cf_glass_blue",
-        "cf_metal_white"
+        "cf_precast_cream",
+        "cf_trim_white"
       ]
     }
   },
