@@ -26,15 +26,19 @@ float lifeIsPlaza(vec3 c) {
   return p;
 }`;
 
-const LEAF = 1.08, FRUIT = 1.9;
+const LEAF = 1.08, FRUIT = 4;
 /** A tree part's diffuse colour (trim texel x vertex tint, linear): foliage is greener than red or bluer than green (blue spruce,
  *  purple chokecherry); bark, fruit and berries are warm greys (red >= green >= blue). */
 export const isLeaf = ([r, g, b]: RGB) => g > r * LEAF || b > g * LEAF;
-/** Fruit and berries (crabapple, mountain ash): not foliage, and redder than any bark (red over green 1.68 at most); they fall with the leaves. */
+/** Fruit and berries (crabapple, mountain ash): not foliage, and redder than any bark (red over green 2.8 at most, a Scots pine; berries 5.7 up); they fall with the leaves. */
 export const isFruit = (c: RGB) => !isLeaf(c) && c[0] > c[1] * FRUIT;
+/** The linear texel of the trim's cream swatch, which every tree part but the palest bark is tinted over. */
+const CREAM: RGB = [222, 212, 192].map((v) => toLinear(v / 255)) as [number, number, number];
+/** A tree model's vertex tint as the part's drawn colour, for isLeaf and isFruit: grey bark over the warm swatch has a bluish tint. */
+export const overTrim = ([r, g, b]: RGB): RGB => [r * CREAM[0], g * CREAM[1], b * CREAM[2]];
 export const TREE_GLSL = `
 float lifeIsLeaf(vec3 c) { return max(step(c.r * ${LEAF}, c.g), step(c.g * ${LEAF}, c.b)); }
-float lifeIsFruit(vec3 c) { return (1.0 - lifeIsLeaf(c)) * step(c.g * ${FRUIT}, c.r); }`;
+float lifeIsFruit(vec3 c) { return (1.0 - lifeIsLeaf(c)) * step(c.g * ${FRUIT.toFixed(1)}, c.r); }`;
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
