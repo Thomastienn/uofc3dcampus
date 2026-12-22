@@ -64,6 +64,10 @@ test("park puts a plug post every second stall on each double row's head line, n
     const k = (plugs[i] - 2.7) / 5.4;
     assert.ok(Math.abs(k - Math.round(k)) < 1e-6, `stall line ${plugs[i]}`);
   }
+  const beside: number[] = []; // a road along the first head line: no post in it, the other row's stay
+  park([rect(60, 40)], [[[0, 5.5], [60, 5.5], 2]], beside);
+  assert.ok(beside.length > 0);
+  for (let i = 1; i < beside.length; i += 3) assert.ok(Math.abs(beside[i] - 5.5) > 2, `${beside[i]}`);
   const small: number[] = [];
   park([rect(30, 30)], [], small);
   assert.deepEqual(small, []);

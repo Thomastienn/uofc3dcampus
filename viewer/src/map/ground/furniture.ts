@@ -90,9 +90,11 @@ export const FURNITURE: Item[] = [
   { kind: "waste_basket", at: [51.0791244, -114.1273157], dir: 240 },
 ];
 
-/** Traffic and crossing signal poles, each foot read off the Esri aerial (z20, viewed only) at the end of its shadow. One on a street
- *  light's pole has that light's own position (data/lamps.json), so the two draw as the one pole they are. A mast's arm reaches to
- *  the left of `dir` seen from the driver it faces. All signals of data/osm_ground.json are here but the crosswalk under the bridge by (-5, 221), hidden from above. */
+/** Traffic and crossing signal poles, each foot read off the Esri aerial (z20, viewed only) at the end of its shadow; placing.ts then
+ *  moves one off a road or walk drawn wider than the real one, as a pole in the way looks wrong. One on a street light's pole has that
+ *  light's own position (data/lamps.json), so the two draw as the one pole they are. A mast's arm reaches to the left of `dir` seen
+ *  from the driver it faces. All signals of data/osm_ground.json are here but the crosswalk under the bridge by (-5, 221), hidden
+ *  from above. */
 export const SIGNALS: Item[] = [
   // 32 Avenue at Campus Drive and 31 Street
   { kind: "signal_mast", at: [51.0816491, -114.1308582], dir: 90 },
