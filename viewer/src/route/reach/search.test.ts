@@ -98,6 +98,13 @@ test("no line goes past a card door or into a building closed by then, or ends i
   assert.ok(shown(late, "o3", "B/x2", 0.5) < 1 && shown(late, "B/x2", "B/c", 0.5) < Infinity);
 });
 
+test("a straight walk over open floor is timed but gets no line of its own", () => {
+  const nav: NavGraph = { nodes: ["A", "B", "C"].map((id) => node(id, "corridor")), edges: [edge("A", "B", 80), edge("B", "C", 80), edge("A", "C", 80, { cut: true })] };
+  const r = reachFrom(navigator(nav).prices(at(nav.nodes[0]), prefs("best"))!, never);
+  assert.equal(shown(r, "A", "C", 0.5), Infinity);
+  assert.equal(shown(r, "B", "C", 1), 1);
+});
+
 test("the buildings in reach, soonest first, and the slider's minutes as the route panel rounds them", () => {
   const r = reachFrom(navigator(campus).prices(at(campus.nodes[0]), prefs("best"))!, never), b = buildingsReached(r, reachMinutes(r, "normal"));
   assert.equal(b.length, 2);

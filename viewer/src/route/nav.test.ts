@@ -13,7 +13,7 @@ const at = (id: string, floorId = "F1", x = 0) => ({ id, floorId, x, z: 0 });
 
 test("navigator routes by space id, picks the cheaper way, null when cut off or nothing to snap to", () => {
   const nav: NavGraph = {
-    nodes: [node("A"), node("B", "F1", 0, "corridor"), node("C"), node("D", "F2"), node("X"), node("E", "F1", 9, "corridor")],
+    nodes: [node("A"), node("B", "F1", 0, "corridor"), node("C"), node("D", "F2"), node("X", "F1", 99), node("E", "F1", 9, "corridor")],
     edges: [edge("A", "B", 1), edge("B", "D", 1), edge("A", "C", 5), edge("C", "D", 5), edge("B", "E", 3)],
   };
   const nav0 = navigator(nav), go = (a: Place, b: Place) => nav0(a, b, best);
@@ -24,6 +24,20 @@ test("navigator routes by space id, picks the cheaper way, null when cut off or 
   // no node of its own: nearest corridor node on its floor (E at x 9, not room C or B)
   assert.deepEqual(go(at("A"), at("hall", "F1", 8))!.nodes.map((n) => n.id), ["A", "B", "E"]);
   assert.equal(go(at("A"), at("hall", "F9")), null);
+});
+
+test("a room no door joins to the rest is met at the corridor beside it, both ways, and the route says so", () => {
+  const nav: NavGraph = {
+    nodes: [node("a"), node("c1", "F1", 10, "corridor"), node("c2", "F1", 20, "corridor"), node("shut", "F1", 24), node("far", "F1", 60), node("up", "F2", 20)],
+    edges: [edge("a", "c1", 10), edge("c1", "c2", 10)],
+  };
+  const find = navigator(nav), ids = (x: string, y: string) => find(at(x), at(y), best)?.nodes.map((n) => n.id);
+  assert.deepEqual(ids("a", "shut"), ["a", "c1", "c2"]);
+  assert.deepEqual(ids("shut", "a"), ["c2", "c1", "a"]);
+  assert.equal(find(at("a"), at("shut"), best)!.short, true);
+  assert.equal(find(at("a"), at("c2"), best)!.short, undefined);
+  assert.equal(find(at("a"), at("far"), best), null); // no corridor near enough to stand in
+  assert.equal(find(at("a"), at("up", "F2"), best), null); // nor on another floor
 });
 
 test("navigator snaps a map place to the nearest outdoor node", () => {

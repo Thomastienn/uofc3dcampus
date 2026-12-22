@@ -100,7 +100,7 @@ export function RoutePanel({ s, narrow, player, onPreview, onAddStop }: { s: UIS
       {!fold && found && s.walk && r.steps && r.steps.length > 1 && (
         <VStack data-peek={tracked || player ? undefined : "open"}><Steps steps={r.steps} w={s.walk} walking={tracked || player} onOpen={onPreview} /></VStack>
       )}
-      {found && (out || !!r.stairs || !!r.via || r.guess || !!ground.length || hours.some((n) => n.quiet)) && (
+      {found && (out || !!r.stairs || !!r.via || r.guess || r.short || !!ground.length || hours.some((n) => n.quiet)) && (
         <VStack gap={2}>
           {(out || !!r.stairs) && (
             <HStack gap={4} wrap="wrap">
@@ -110,6 +110,7 @@ export function RoutePanel({ s, narrow, player, onPreview, onAddStop }: { s: UIS
           )}
           {r.via && <Note icon={Building2} text={r.via} quiet />}
           {r.guess && <Note icon={DoorOpen} text="Door position is a guess" quiet />}
+          {r.short && <Note icon={DoorOpen} text="No door of one room is mapped, so the way uses the corridor beside it" quiet />}
           {groundNotes(false)}
           {!!ground.length && <Text type="supporting" color="secondary">{`Outside: © OpenStreetMap contributors, ${readOn(r.groundDay!)}`}</Text>}
           {hourNotes(false)}
