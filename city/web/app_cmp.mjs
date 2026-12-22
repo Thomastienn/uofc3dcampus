@@ -1,5 +1,5 @@
 // High against Ultra inside the app: same views, same camera moves, without what only ?dev draws.
-// node app_cmp.mjs <app url> [high,ultra] [60]; 60: at the screen's rate, as in use, else as fast as it goes. GPU=intel: on the Intel GPU, which desktop browsers use by default. VIEW=air,street: only those. PROFILE=1: also the functions that took the CPU. start the app with viewer/scripts/dev-up.sh first. Writes shots/app_<view>_<level>.png and prints timings.
+// node app_cmp.mjs <app url> [high,ultra] [60]; 60: at the screen's rate, as in use, else as fast as it goes. GPU=intel: on the Intel GPU, which desktop browsers use by default. VIEW=air,street: only those. OSM=1: with the OpenStreetMap layer on. PROFILE=1: also the functions that took the CPU. start the app with viewer/scripts/dev-up.sh first. Writes shots/app_<view>_<level>.png and prints timings.
 import puppeteer from "puppeteer-core";
 import { execSync } from "node:child_process";
 const [app, levels = "high,ultra", limit] = process.argv.slice(2), W = 1920, H = 1080, intel = process.env.GPU === "intel";
@@ -26,6 +26,11 @@ for (const level of levels.split(",")) {
       const { scene, campus, exteriors } = cf.raw;
       scene.traverse((o) => o.name === "nav" && (o.visible = false));
       for (const b of campus.buildings()) if (exteriors.visible(b.id)) b.group.visible = false, Object.defineProperty(b.group, "visible", { get: () => false, set() {} }); // for good: the app shows them again as the camera moves
+    });
+    if (process.env.OSM) await p.evaluate(async () => {
+      const [{ actions }, { osm }] = [await import("/src/ui/store.ts"), await import("/src/osm/live.ts")];
+      actions.setLayer("osm", true);
+      while (!osm.get().data) await new Promise((r) => setTimeout(r, 100));
     });
     const cdp = process.env.PROFILE && await p.createCDPSession();
     await cdp?.send("Profiler.enable");
