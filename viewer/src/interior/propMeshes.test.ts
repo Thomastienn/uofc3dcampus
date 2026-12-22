@@ -32,3 +32,29 @@ test("furniture and stairs that failed to load are asked for again", async (t) =
   assert.ok(scene.children.length > 0, "stairs stay with Indoor furniture off");
   assert.equal(indoor.children.length, 1);
 });
+
+test("on the opened floor a shaft is cut with the walls, on other floors it is a storey high", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url: string | Request) => {
+    const ring = [[0, 0], [2, 0], [2, 2]];
+    return new Response(JSON.stringify(url === "/props.json" ? { "AB/1": [{ kind: "shaft", ring }], "AB/2": [{ kind: "shaft", ring }] } : { asset: { version: "2.0" }, scenes: [{}], scene: 0 }));
+  });
+  const campus = campusScene(() => 0), scene = new THREE.Group();
+  const floors = [1, 2].map((order) => {
+    const group = new THREE.Group();
+    group.add(Object.assign(new THREE.Mesh(), { name: "wall" }));
+    return { id: `AB/${order}`, y: 4 * order, order, group };
+  });
+  campus.add({ id: "AB", base: 0, floors } as unknown as Built);
+  const props = propMeshes({ scene, camera: new THREE.PerspectiveCamera(), redraw() {}, part: () => new THREE.Group(), invalidateAO() {} } as unknown as Args[0], campus, () => false);
+  await props.ensure();
+  const heights = () => {
+    props.restack();
+    props.frame();
+    const im = scene.children.find((o): o is THREE.InstancedMesh => o instanceof THREE.InstancedMesh)!;
+    return [...Array(im.count).keys()].map((i) => im.instanceMatrix.array[16 * i + 5]);
+  };
+  assert.ok(heights().every((h) => h > 3));
+  campus.select("AB");
+  campus.showFloor("AB/2");
+  assert.deepEqual(heights().map((h) => h < 1.2), [false, false, false, true, true, true]);
+});
