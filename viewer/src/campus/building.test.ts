@@ -46,3 +46,8 @@ test("planWalls walls the block of rooms inside a ring corridor from both sides,
   assert.ok(Math.abs(of(0) - (64 + 40 - 1)) < 1e-6); // its outline and the hole's, less the door; the pillar is a prop
   assert.ok(Math.abs(of(1) - (38.4 + 0.4 - 1)) < 1e-6);
 });
+
+test("wallRuns walls every step of a curve, however short", () => {
+  const curve: [number, number][] = [[0, 0], [5, 0], [5.02, 0.01], [5.03, 0.03], [5, 5], [0, 5]];
+  assert.equal(wallRuns([curve], 1)[0].length, curve.length);
+});

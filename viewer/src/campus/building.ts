@@ -82,7 +82,7 @@ export function wallRuns(polys: Point[][], mpp: number): [Point, Point][][] {
     cover.sort((p, q) => p[0] - q[0]).push([len, len]);
     let t = 0;
     for (const [lo, hi] of cover) {
-      if (lo - t >= min) runs[k].push([at(t), at(lo)]);
+      if (lo - t >= min || (t === 0 && lo === len)) runs[k].push([at(t), at(lo)]); // a whole edge is no sliver: a curve is drawn in steps this short
       t = Math.max(t, hi);
     }
   }
