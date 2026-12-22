@@ -9,7 +9,8 @@ full height and carries cream three-sided bays under low gablets, with a narrow 
 that step back are tan stucco over a brick ground floor, two-lite windows in flat cream surrounds [seen].
 z = 0 is the floor at the main entrance, about 0.3 m over the LiDAR datum. Storey 2.75 m [seen, scaled on the wall corners].
 Roof [lidar 2020, seen aerial 2026]: slopes of 0.225 falling from one ridge line to eaves that follow the zigzag of the
-walls, ridges 8.9 (2-storey wings), 11.6 (3 storeys), 14.2 (4-storey north block), gable walls at the level steps.
+walls, ridges 8.9 (2-storey wings), 11.6 (3 storeys), 14.2 (4-storey north block), gable walls at the level steps,
+from wall corner to wall corner.
 Entrances:
   E1 main doors, OSM entrance=yes at (9.0, 20.0): glazed screen across the mouth of the notch between the middle wing
      and the north block, 1.4 m in front of the node, under an open barrel-arched porch on two round posts that runs
@@ -56,7 +57,9 @@ LO_MERGE = {BRICK: CREAM, STUCCO: CREAM, CONC: CREAM, FRAME: GLASS}
 TINT = {BRICK: (0.93, 0.95, 0.94), STUCCO: (0.95, 0.9, 0.8), ROOF: (0.89, 0.85, 0.79)}
 LO_TINT = {BRICK: (0.79, 0.73, 0.63), STUCCO: (0.96, 0.93, 0.86)}   # the same two colours on the cream of the lo tier
 FASCIA = (0.74, 0.66, 0.6)                    # brown metal edge, on the roof material [seen]
+BAY = (1.0, 0.98, 0.89)                       # pale yellow cream: (239,237,199) in the photo [seen sv_porch_E1_close]
 PEDIMENT = (1.0, 0.95, 0.79)                  # gablet and porch fronts are yellower than the bays [seen]
+SLOT = (0.88, 0.86, 0.84)                     # the slots between two bays: the same tan brick, a little darker [seen sv_porch_E1_close]
 SURROUND, BLIND = (1.0, 0.96, 0.84), (0.6, 0.63, 0.61)   # window surrounds; panes with a pale blind drawn [seen]
 
 # --------------------------------------------------------------------- ROOF ----
@@ -144,7 +147,9 @@ def courses(K, poly, z, pitch=0.8, width=0.09):
 
 
 def roofs(K, ring, off):
-    parts = {"low": off[65:] + off[:16], "mid": off[15:31] + off[59:66], "high": off[30:60]}
+    # at a level step both roofs meet over the line between the two wall corners, so the gable wall closes on both sides
+    parts = {"low": off[65:] + off[:16] + [ring[15], ring[65]], "mid": off[15:31] + [ring[30], ring[59]] + off[59:66] + [ring[65], ring[15]],
+             "high": off[30:60] + [ring[59], ring[30]]}
     for level, poly in parts.items():
         for keeps, z in REGIONS[level]:
             r = poly
@@ -163,13 +168,15 @@ def roofs(K, ring, off):
                 with K.tinted(FASCIA):
                     K.face("lo", ROOF, [f.p(t0 * f.L, 0, z0 - 0.35), f.p(t1 * f.L, 0, z1 - 0.35), f.p(t1 * f.L, 0, z1), f.p(t0 * f.L, 0, z0)], (*f.n, 0))
                     K.face("md", ROOF, [f.p(t0 * f.L, 0, z0 - 0.35), f.p(t1 * f.L, 0, z1 - 0.35), w.p(t1 * w.L, 0, z1 - 0.35), w.p(t0 * w.L, 0, z0 - 0.35)], (0, 0, -1))
-    for hi, lo, a, b in (("high", "mid", off[59], off[30]), ("mid", "low", off[65], off[15])):   # gable walls at the level steps
+    for hi, lo, i, j in (("high", "mid", 59, 30), ("mid", "low", 65, 15)):   # gable walls at the level steps
+        a, b = ring[i], ring[j]
         w = ak.Wall(a, b)
-        top, bot = profile(hi, a, b), profile(lo, a, b)
-        m = 0.8 / w.L                         # the wall stops at the ring, only the rake board runs out to the eave
-        inner = lambda pr: [(min(max(t, m), 1 - m), z) for t, z in pr]
-        plain(K, STUCCO, [w.p(t * w.L, 0, z - 0.1) for t, z in inner(bot)] + [w.p(t * w.L, 0, z - 0.02) for t, z in inner(top)[::-1]], w)
+        top = profile(hi, a, b)
+        plain(K, STUCCO, [w.p(t * w.L, 0, z - 0.1) for t, z in profile(lo, a, b)] + [w.p(t * w.L, 0, z) for t, z in top[::-1]], w)
         rake(K, w, top)
+        for p, q in ((off[i], a), (b, off[j])):    # ends of the two eaves, from the wall corner out
+            rake(K, ak.Wall(p, q), profile(hi, p, q), 0.36)
+            rake(K, ak.Wall(q, p), profile(lo, q, p), 0.36, 0.0)
     c = (A[0] + _d[0] * END_T, A[1] + _d[1] * END_T)
     s = END_DROP / SLOPE
     w = ak.Wall((c[0] - _d[1] * s, c[1] + _d[0] * s), (c[0] + _d[1] * s, c[1] - _d[0] * s))
@@ -178,10 +185,10 @@ def roofs(K, ring, off):
     rake(K, w, [(0, z - END_DROP), (0.5, z), (1, z - END_DROP)])
 
 
-def rake(K, w, top):
+def rake(K, w, top, h=0.3, o=0.05):
     with K.tinted(FASCIA):
         for (t0, z0), (t1, z1) in zip(top, top[1:]):
-            K.face("md", ROOF, [w.p(t0 * w.L, 0.05, z0 - 0.3), w.p(t1 * w.L, 0.05, z1 - 0.3), w.p(t1 * w.L, 0.05, z1 + 0.03), w.p(t0 * w.L, 0.05, z0 + 0.03)], (*w.n, 0))
+            K.face("md", ROOF, [w.p(t0 * w.L, o, z0 - h), w.p(t1 * w.L, o, z1 - h), w.p(t1 * w.L, o, z1 + 0.03), w.p(t0 * w.L, o, z0 + 0.03)], (*w.n, 0))
 
 
 def roof_details(K, off):
@@ -345,9 +352,10 @@ def bays(K, level, w, n, zt):
             K.face("md", BRICK, [P(u0, 0, 0), P(u0, -sd, 0), P(u0, -sd, zt), P(u0, 0, zt)], (*w.t, 0))
             K.face("md", BRICK, [P(u1, 0, 0), P(u1, -sd, 0), P(u1, -sd, zt), P(u1, 0, zt)], (-w.t[0], -w.t[1], 0))
             K.face("md", BRICK, [P(u0, 0, zt), P(u1, 0, zt), P(u1, -sd, zt), P(u0, -sd, zt)], (0, 0, -1))
-            with K.tinted((0.62, 0.57, 0.52)):
+            with K.tinted(SLOT):
                 w.quad(K, "md", BRICK, u0, u1, 0, zt, -sd)
-                w.quad(K, "lo_only", CREAM, u0, u1, 0, zt)
+                with K.tinted(LO_TINT[BRICK]):
+                    w.quad(K, "lo_only", CREAM, u0, u1, 0, zt)
             for s in range(n):
                 panes(K, w, u0 + 0.12, u1 - 0.12, s * ST + 0.95, s * ST + 2.25, -sd + 0.02, (1,))
     for u in (0.1, w.L - 0.1):                # downspouts at the ends of the brick piece [seen]
@@ -364,13 +372,15 @@ def bay(K, level, w, c, n, bw=3.0, out=0.55, sd=0.6):
     z0 = BASE - 0.1
     for j, (a, b) in enumerate(zip(pts, pts[1:])):
         F = ak.Wall(a[:2], b[:2])
-        F.quad(K, "lo", CREAM, 0, F.L, z0, zs + (0.75 if j == 1 else 0))
+        with K.tinted(BAY):
+            F.quad(K, "lo", CREAM, 0, F.L, z0, zs + (0.75 if j == 1 else 0))
         for s in range(1, n):
             z = s * ST + 1.05
             panes(K, F, 0.04, F.L - 0.04, z, z + 1.5, 0.02, (1,))
             F.quad(K, "lo_only", GLASS, 0.04, F.L - 0.04, z, z + 1.5, 0.04)
             F.box(K, "hi", FRAME, 0, F.L, z - 0.05, z, 0, 0.06)
-    K.poly("md", CREAM, [p[:2] for p in pts], z0, up=False)
+    with K.tinted(BAY):
+        K.poly("md", CREAM, [p[:2] for p in pts], z0, up=False)
     # gablet: yellow-cream front with a half-round opening, brown rakes, small roof back into the main slope
     hw, gf, za, r = 1.75, 0.74, zs + 1.05, 0.62
     arch = [w.p(c + r * math.cos(t), gf, zs + r * math.sin(t)) for t in [math.pi * i / 6 for i in range(7)]]

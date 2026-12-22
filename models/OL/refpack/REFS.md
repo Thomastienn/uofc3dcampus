@@ -29,14 +29,14 @@ z in the model frame (LiDAR datum + 0.3 m). Roof height over the plan: ridge - 0
 | North block | 4 | 14.2 | 12.1-12.4 | [lidar], storeys [seen, osm] |
 
 - Ridge line (-23.6,-27.7), (-6.4,-36.5), (11.9,-4.9), (-3.85,22.4), (18.6,35.35) [aerial 2026, lidar]; it runs on to a gable at the north-east end [aerial 2026].
-- Level steps on the lines between ring vertices 65-15 (2 to 3 storeys) and 59-30 (3 to 4), gable walls in stucco [lidar, seen sv_porch_E1].
+- Level steps on the lines between ring vertices 65-15 (2 to 3 storeys) and 59-30 (3 to 4), gable walls in stucco, closed against the walls on both sides [lidar, seen sv_porch_E1, Aug 2026].
 - South-west end: a hip 1.4 m lower with the main gable behind it [lidar, seen sv_E3_diag, aerial 2026].
 - Storey 2.75 m, brick base to 2.6 m [seen, scaled on the fitted wall corners]. Eave overhang 0.6 m [aerial 2026].
 
 ## Faces
 | Item | Content |
 |---|---|
-| Brick pieces | one three-sided cream bay per 4.4-4.8 m, 3.0 m wide, 0.55 m out [size scaled from the photos], window band on every upper storey, wide three-part window below; a slot 0.85 m wide with narrow windows between two bays; downspouts [seen] |
+| Brick pieces | one three-sided cream bay per 4.4-4.8 m, 3.0 m wide, 0.55 m out [size scaled from the photos], window band on every upper storey, wide three-part window below; bay fronts pale yellow cream, (239,237,199) in sv_porch_E1_close; a slot 0.85 m wide with narrow windows between two bays, its back wall the same tan brick; downspouts [seen] |
 | Which walls | east 22-23, 26-28, 33-35 [seen sv_porch_E1]; north 46-48 [seen sv_E2_from_NW]; west 60-61, 66-67, 70-71, 75-76, south-east 13-14, south 4-5 [aerial 2026: gablets; the storeys below them inferred from the seen bays] |
 | Gablets | low yellow-cream front with a half-round opening, flush with the eave, small roof running about 2.5 m back [seen, aerial 2026] |
 | Stucco pieces | two-lite brown windows of 1.35 x 1.25 m about every 3 m, flat cream surround 0.27 m on the upper storeys [seen on 20-21, 24-25, 49-50; the rest inferred] |
