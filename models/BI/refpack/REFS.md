@@ -118,5 +118,8 @@ Roof [seen drone, sat]
   with a double door, no step; floor at the local grade -3.1. Render `ent_SE` with MK_GROUND=-3.3.
 - NE bay [seen sv Jul 2026, low res]: dark ground glazing behind a low stepped concrete wall ~1 m (modelled
   as a plain block, planter and sign pillar not). Double door, sidelights, transom, canopy [inferred].
+- NE corner bay, the name: "BIO SCIENCES", dark bar with white letters about 3 x 0.55 m under the floor-02
+  window, left of its middle, just clear of the NE pier [seen Street View, Jul 2026,
+  https://www.google.com/maps/@51.0802654,-114.1248358,1116a,15y,267h,94t]. No projecting canopy shows in that zoom.
 - S tower, W chamfer [seen sv_sw_s, Jul 2026]: narrow dark solid single door ~0.8 m, floor at grade -3.35.
 - No web search beyond Street View (two OSM nodes, both placed). cmp: before | after `renders/ent_NE_before_after.jpg`.
