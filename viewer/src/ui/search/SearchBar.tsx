@@ -115,7 +115,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
           {CHIPS.map(([label, to, Icon]) => <Button key={label} size={size} label={label} icon={<Icon size={16} />} onClick={() => setQ(to)} />)}
           {!s.route && <Button size={size} label="Dates" icon={<CalendarClock size={16} />} onClick={() => (done(), onDates(null))} />}
           {!s.route && <Button size={size} label="How busy?" icon={<Gauge size={16} />} onClick={() => (done(), onPulse())} />}
-          {!s.route && <Button size={size} label="Campus in numbers" icon={<ChartNoAxesColumn size={16} />} onClick={() => (done(), onNumbers())} />}
+          <Button size={size} label="Campus in numbers" icon={<ChartNoAxesColumn size={16} />} onClick={() => (done(), onNumbers())} />
         </HStack>
       )}
       {n && (
