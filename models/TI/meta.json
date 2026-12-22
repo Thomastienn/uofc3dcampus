@@ -5,48 +5,46 @@
     -114.1312733
   ],
   "height_m": 14.6,
-  "triangles": 6508,
-  "bytes": 118636,
-  "bytes_with_texture": 133780,
-  "draw_calls": 8,
+  "triangles": 11900,
+  "bytes": 178232,
+  "bytes_with_texture": 187506,
+  "draw_calls": 7,
   "materials": [
     "cf_cedar",
     "cf_glass_dark",
     "cf_glass_skylight",
-    "cf_metal_silver",
-    "cf_metal_white",
     "cf_mullion_bronze",
+    "cf_mullion_silver",
     "cf_roof_white",
-    "cf_rooftop_mech"
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "TI_md.glb",
-      "triangles": 5108,
-      "bytes": 97320,
-      "bytes_with_texture": 112464,
-      "draw_calls": 8,
+      "triangles": 7088,
+      "bytes": 122116,
+      "bytes_with_texture": 131390,
+      "draw_calls": 7,
       "materials": [
         "cf_cedar",
         "cf_glass_dark",
         "cf_glass_skylight",
-        "cf_metal_silver",
-        "cf_metal_white",
         "cf_mullion_bronze",
+        "cf_mullion_silver",
         "cf_roof_white",
-        "cf_rooftop_mech"
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "TI_lo.glb",
-      "triangles": 536,
-      "bytes": 16116,
-      "bytes_with_texture": 23794,
+      "triangles": 2870,
+      "bytes": 55736,
+      "bytes_with_texture": 55736,
       "draw_calls": 3,
       "materials": [
+        "cf_glass_dark",
         "cf_glass_skylight",
-        "cf_metal_silver",
-        "cf_roof_white"
+        "cf_trim_white"
       ]
     }
   },

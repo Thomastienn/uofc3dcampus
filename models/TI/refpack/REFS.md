@@ -28,10 +28,14 @@ the SW plaza is 0.2-0.4 m lower, the street west of it ~0.9 m lower [lidar]. `bu
 | view_only/sv_NE*, sv_SW*, sv_SE*, sv_NW* (UC Geospatial spheres, refs/view_only/SHOTS.md) | May-Jul 2026 | entrances A, B, SE steps, NW face | entrances below |
 | view_only/lidar.* | 2020 | roofs | every roof height |
 | view_only/vo_esri_z20.png | current Esri | roof | roof layout, skylight, penthouse |
+| view_only/sv_NW.png, sv_NE.png, sv_SW*.png, sv_SE.png | May-Jun 2026 | all sides, see SHOTS.md | facade tables, rectified |
+| view_only/sv_W.png, sv_WN.png | May 2026 | NW block SW end, wing, fins | facade tables, fins |
+| view_only/sv_SEmid.png | Jun 2026 | SE block SE face, partly behind trees | SE faces, second service door |
+| City aerial (local/remodel/aerial_2026/TI.jpg, 0.094 m/px) | Sep 2026 | roofs | roof colour, dark strips, raised middle outline |
 
-Street View worked through agent-browser only in headed mode (headless rendered black). The
-UC Geospatial sphere positions are approximate: the sv_n / sv_w cameras do not line up (shown
-too close), so they were used by eye only.
+Street View worked through agent-browser only in headed mode (headless rendered black).
+The view_only/sv/ files listed above no longer exist. ref1 (2016) and ref2 (2017) show the same panels, course for course, as
+the 2026 panos, so they still count where a 2026 tree hides the wall.
 
 ## Massing
 
@@ -41,37 +45,40 @@ too close), so they were used by eye only.
 | Glass box | u -27.9..40.7, n 7.6..17.6, soffit 5.2, roof 14.3, coping 14.6 | [plan] [lidar 14.7 - 0.4], soffit [seen ref1/ref2 fits] |
 | NW block | u -11.2..24.0, n 17.65..36.2, SW wing u -20.8..-11.2 to n 24.9; roof 11.1, parapet 11.5 | [plan] [lidar 11.5] |
 | SE block SW strip | u -11..-3.3, roof 10.3, parapet 10.7; 1.7 m notch in the SW face | [lidar 10.7] [plan] |
-| SE block raised middle | u -3.4..16.5, roof 13.1, parapet 13.5; juts 0.9 m out of the SE face | [lidar 13.5] [plan] |
-| SE block NE strip | u 16.4..30.3, roof 11.1, parapet 11.5 | [lidar 11.5] |
-| Clerestory | ribbon windows on the middle's SW and NE faces above the low roofs | [seen ref2], NE [sat] |
-| Linear skylight | along n at u ~6.5 on the raised middle | [sat] |
-| Penthouse | stair/lift, u 15.5..22.5, n 18.6..24.4, top 12.5 | [lidar 12.4-13.0] [plan stair + lift] |
-| Rooftop units | three small boxes | [inferred] from small roof marks [sat] |
-| Spine ground storey | storefront at u -19.1 (head 3.7) and u 27.8 (to the soffit) | [plan F01] [seen ref1, ref2, sv_sw] |
-| SW soffit | wood, sloping from the box end (z 5.2) down to the entrance head (3.7) | [seen ref2, sv_sw] |
-| NE soffit | flat, light, at 5.2 | [seen ref1] |
+| SE block raised middle | u -3.4..16.5, n -21.2..2.4, roof 13.1, parapet 13.5; juts 0.9 m out of the SE face | [lidar 13.5] [plan]; the NW end at n 2.4 [aerial 2026] [seen ref2] |
+| SE block NE strip | u 16.4..30.3, plus n 2.4..7.55 between the raised middle and the box; roof 11.1, parapet 11.5 | [lidar 11.5] [aerial 2026] |
+| Raised middle above the low roofs | grey panels between pale joints, no windows | [seen ref2]; NE and NW sides [inferred] |
+| Dark roof strips | flat, ~0.9 m wide, one on the raised middle, one on each low roof, one on the box, a pad round the penthouse | [aerial 2026]; walkway pads [inferred] |
+| Penthouse | u 17.4..20.7, n 17.9..21.5, top 12.9 | [aerial 2026] [lidar 12.4-13.0] |
+| Spine ground storey | storefront at u -19.1 (head 3.35, at the soffit) and u 27.8 (header 3.0, glazed screen above) | [plan F01] [seen ref1, ref2, sv_sw] |
+| SW soffit | flat and pale to u -25.4, then timber sweeping down (steep, then flat) to z 2.5 at the SE block; 3.35 at the storefront; timber sides | [seen sv_SWdoor, sv_SWdoor_z2 2026, ref2]; low point +-0.4 m |
+| NE cantilever | open below: pale rim, white mullions inside, glazed screen above the doors | [seen sv_NE 2026, ref1] |
 
 ## Faces
 
-- **Cladding**: vertical metal panel strips ~1.2 m wide in four mixed warm grey-taupe shades,
-  short light accent bars on solid strips [seen all]. Windows recessed in one- or two-strip
-  columns, ground row 0.5-4.5, upper row 6.2 to 1.3 below the parapet top [seen sv_n, ref1];
-  the column positions are random within the measured share per face [inferred positions].
-- **NW face** (NW block): ~35 % glass ground, ~45 % upper [seen sv_n 2026].
-- **NE faces** (SE block, NW block): ~50 % glass [seen ref1, sv_ne 2019].
-- **SW faces**: SE block SW face and NW block SW end mostly solid, 10-15 % glass [seen ref2, sv_w];
-  NW wing SW face is dark glass behind 11 bronze fins 0.6 m deep [seen sv_w 2026, ref2].
-- **SE faces**: ~30 % glass, raised middle with a third window row under its parapet
-  [seen sv_se 2026 through trees; rhythm inferred].
-- **Glass box**: pale green-grey reflective glass, mullions ~1.65 m, three rows, light frame [seen].
+- **Cladding**: vertical strips on a 1.55 m grid, a proud dark bar at every joint, 0.4 m lap courses: charcoal, some
+  brown and mid grey, a few pale (single or double height) [seen all]. `FACES` in build.py lists every window and pale
+  course per strip, read off photos rectified to the wall plane (+-0.2 m) [seen]. Brown and mid-grey courses: random [inferred].
+- **Windows**: one strip wide. Lower 0.65-4.6 (transom 3.2), pale infill panel to 6.05; upper 6.15-9.6, pale infill panel
+  to the coping [seen ref1, sv_NW, sv_NE].
+- **NW face**: 11 upper, 9 lower windows [seen sv_NW]; strips 8, 9, 11 below z 5 are behind a tree, drawn solid.
+- **NE faces**: SE block [ref1, sv_NE; the lower part of its 4 leftmost strips is behind a tree], NW block [sv_NE].
+- **SW faces**: SE block solid but for two window columns [ref2 2017; in 2026 a tree hides them, the courses around them are
+  unchanged]; loading bay with a flush grey roll door, pier with pale courses wrapping its corner [sv_SW 2026];
+  NW block end: 4 upper windows, no lower [sv_W 2026]; wing: dark glass behind 7 fins 0.55 m deep that rise 0.5 m
+  past the coping [sv_W 2026, ref2]; wing NW face solid [sv_WN 2026].
+- **SE faces**: low glass strip at the ground of the raised middle, one upper window at its E end, second service door
+  and one lower window in the NE strip [sv_SEmid 2026]. Pale courses of the raised middle [inferred], trees hide them.
+- **Glass box**: pale green-grey, thin silver mullions ~1.65 m, transoms 8.4, 10.45, 11.15 [seen ref1, ref2, sv_SWdoor].
+
+The 2026-12-21 audit took the NW block's NE face, seen at a grazing angle in sv_NW and sv_NWface, for its SW end with
+"dense fins". The camera fit (pano 68 m N of the origin) and sv_W show it is the NE face; the fins are on the wing.
 
 ## Known gaps
 
-- Window positions per face are not mapped one by one (only the share per face).
-- The curved/swept wood soffit at the SW entrance is a flat slope here.
-- The small lower roof strip between the raised middle and the box (lidar ~12.5 at n 4-7) is
-  folded into the raised middle.
-- Grade: the render ground is flat at z 0; the SW plaza and street are lower (ref2 camera lifted 1 m).
+- Grade: the ground is flat at z 0; the SW plaza and street are lower (ref2 camera lifted 1 m).
+- The timber soffit's side is a sheet, without the panel joints and light slots of sv_SWdoor_z2.
+- No small roof drains, vents or stains; the louvre vent high on the SE block's pier is left out.
 
 ## Entrances (2026-12 pass)
 
@@ -80,15 +87,14 @@ OSM nodes: A (18.7, 26.2) main, double, level 0 (NE spine end); B (-24.9, 1.3) m
 
 | Item | Model | Mark |
 |---|---|---|
-| A: NE spine end, n ~12.8; double leaf (gold-brown frame), sidelights, thin transom, glazed screen to the soffit, 2 rust-red posts leaning in, level concrete, no steps/ramp/canopy | `ak.entrance` doors=2, recess 1.0, head 2.4, top = soffit; frame cf_mullion_bronze, dark glass, posts cedar tinted red | [seen sv NE 2026-05, commons ref1_east] |
+| A: NE spine end, n ~12.8; double leaf (gold-brown frame), sidelights, header at 3.0, glazed screen leaning out up into the open box, between two rust-brown timber cheeks; level concrete, no steps/ramp/canopy | `ak.entrance` doors=2, recess 1.0, head 2.4, top 3.0; cheeks 0.45 m wide, lean 1 m to z 5.2 | [seen sv_NE, sv_NEdoor_z 2026-05, sv_NW 2026-06, ref1] |
 | A: exact leaf width, sidelight pane count, post lean angle | 0.95 m leaves, 3.6 m opening | [inferred] |
-| B: SW spine end under the sloped wood soffit, door pair, level | `ak.entrance` doors=2, head 2.4, top 3.7, n 13.9 (OSM B) | [seen sv SW 2026-06] |
+| B: SW spine end under the sloped wood soffit, door pair, level | `ak.entrance` doors=2, head 2.4, top 3.35, n 13.9 (OSM B) | [seen sv SW 2026-06] |
 | B: 2 leaves vs OSM hinged | 2 leaves | [inferred], photos not conclusive |
-| NW block NE face: narrow plain grey single door ~6 m from A | opaque panel leaf 0.9 m, u 24 n 19.6 | [seen sv NE 2026-05], exact n [inferred] |
-| SE block SW strip, SE face: flush grey panel leaf, 3 concrete steps to a landing, no rail | steps z 0 to 0.5, leaf u -7.2 | [seen sv SE 2026-05], u and "working door" [inferred] |
-| Blank grey leaf on the SE block SW face (sv_SW) | taken as the same leaf, not modelled twice | [inferred] |
-| Panel wall: varied widths, grey-bronze shades, light bands | vertical strips, 4 shades, light bars; base colour darkened | [seen sv NE/NW 2026] |
-| SE block panels look horizontal-lap in sv_SE | kept as vertical strips | [seen], not modelled |
+| NW block NE face: narrow plain grey single door ~10 m from A's axis | opaque panel leaf 0.9 m, u 24 n 22.9 (4th strip) | [seen sv_NE 2026-05, rectified] |
+| SE block SW strip, SE face: flush grey panel leaf, 3 concrete steps to a landing, no rail | steps z 0 to 0.5, leaf u -8.1 (2nd strip) | [seen sv_SE, sv_SEdoor_z 2026-05]; "working door" [inferred] |
+| SE block NE strip, SE face: wide flush grey door under a small lamp, low landing and path | 2 opaque leaves, u 19.1, level | [seen sv_SEmid 2026-06]; leaf count [inferred] |
+| Blank grey leaf on the SE block SW face (sv_SW) | the loading bay's roll door, flat, not an entrance | [seen sv_SW 2026-06] |
 | Roof details, door hardware | none | [inferred] |
 
 Cameras: `sv_nedoor` (pano 51.0793784,-114.1307858, 239h, 30y) and `sv_swdoor` (pano 51.0788458,-114.131603,
