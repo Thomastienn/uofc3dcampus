@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -111,7 +112,39 @@ def side_wall(K, w, ops, z1):
 
 
 def plaque(K, w, u0, u1, z0, z1, o=0.0):
-    tb(K, "md", (0.95, 0.94, 0.90), w, u0, u1, z0, z1, o, o + 0.14)                  # sign panel, left blank
+    tb(K, "md", (0.95, 0.94, 0.90), w, u0, u1, z0, z1, o, o + 0.14)                  # sign panel
+
+
+def emblem(K, w, u0, u1, z0, z1):
+    """Calgary 1988 snowflake over the five Olympic rings on a sign panel [seen Street View sv_nw, sv_w, Jun 2024].
+    The small caption under the rings is unreadable and left out."""
+    W, H = u1 - u0, z1 - z0
+
+    def line(pts, hw, rgb, o):
+        with K.tinted(rgb):
+            for (au, az), (bu, bz) in zip(pts, pts[1:]):
+                d = math.hypot(bu - au, bz - az)
+                nu, nz = -(bz - az) / d * hw, (bu - au) / d * hw
+                K.face("md", TRIM, [w.p(u, o, z) for u, z in
+                                    ((au - nu, az - nz), (bu - nu, bz - nz), (bu + nu, bz + nz), (au + nu, az + nz))], (*w.n, 0))
+    cu, cz, r = u0 + W / 2, z0 + 0.71 * H, 0.41 * W
+
+    def at(a, ro, side=0.0):                                    # angle a from straight up, ro out, side across
+        return cu + ro * math.sin(a) + side * math.cos(a), cz + ro * math.cos(a) - side * math.sin(a)
+    for i in range(5):
+        a = 2 * math.pi * i / 5
+        for s in (1, -1):                                       # one pointed-oval petal
+            line([at(a, r * (0.22 + 0.78 * t / 8), s * r * 0.3 * math.sin(math.pi * t / 8)) for t in range(9)],
+                 0.042, RED, 0.145)
+        line([at(a, r * 0.24), at(a, r * 0.72)], 0.028, RED, 0.146)
+    line([at(2 * math.pi * i / 5, r * 0.55) for i in range(6)], 0.032, RED, 0.147)
+    line([(cu, z0 + 0.47 * H), (cu, z0 + 0.39 * H)], 0.04, RED, 0.145)
+    for i, (fu, fz, rgb) in enumerate(((0.255, 0.255, (0.05, 0.25, 0.6)), (0.385, 0.185, (0.95, 0.65, 0.05)),
+                                       (0.5, 0.255, BLACK), (0.615, 0.185, (0.05, 0.45, 0.2)),
+                                       (0.745, 0.255, RED))):
+        ring = [(u0 + fu * W + 0.115 * W * math.cos(math.tau * j / 20), z0 + fz * H + 0.115 * W * math.sin(math.tau * j / 20))
+                for j in range(21)]
+        line(ring, 0.022, rgb, 0.143 + 0.001 * i)
 
 
 def nw_face(K):
@@ -133,7 +166,11 @@ def nw_face(K):
             for zz, up in ((z, -1), (z + 0.22, 1)):
                 with K.tinted(RED):
                     K.face("hi", TRIM, [w.p(0, 0, zz), w.p(w.L, 0, zz), w.p(w.L, 0.05, zz), w.p(0, 0.05, zz)], (0, 0, up))
-    plaque(K, ak.Wall(P(30.2, -33.12), P(24.6, -33.12)), 2.0, 3.9, 3.0, 5.5)
+    sign = ak.Wall(P(30.2, -33.12), P(24.6, -33.12))
+    plaque(K, sign, 2.0, 3.9, 3.0, 5.5)
+    emblem(K, sign, 2.0, 3.9, 3.0, 5.5)
+    letters(Pen(K, TRIM), "CENTRE DES BÉNÉVOLES OLYMPIQUES", wr.p(2.2, 0.04, 3.55), 0.21, right=wr.t, tint=RED,
+            max_w=3.5)                                        # [seen sv_nw Jun 2024]
 
     g = ak.Wall(P(LU, G_NW), P(0, G_NW))                 # ground-floor plane, u from the N corner
     fins = [(4.2, 4.8), (11.7, 12.2), (23.3, 23.9), (29.5, 30.1), (49.3, 49.8)]
@@ -203,6 +240,7 @@ def sw_face(K):
         stripe(K, w, a, b, z)
     upright(K, w, 19.25, 4.0, 8.0)
     plaque(K, w, 3.4, 5.3, 5.05, 7.4)
+    emblem(K, w, 3.4, 5.3, 5.05, 7.4)
 
 
 def upper_windows(K, w, us, z0, z1):
