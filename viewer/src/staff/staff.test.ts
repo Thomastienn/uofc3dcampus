@@ -28,13 +28,14 @@ test("four letters of a name are enough, whole names first", () => {
 
 test("a title before a name is no part of it", () => {
   assert.deepEqual(names("dr ann lee"), ["Ann Lee"]);
-  assert.deepEqual(names("prof lee"), ["Ann Lee", "Bo Leeson"]);
+  assert.deepEqual(names("prof lee"), ["Ann Lee"]);
 });
 
 test("a unit's professors leave out its other staff", () => {
   const cy = person("Cy Day", "Lab Manager", "Faculty of Science, Department of Chemistry");
   assert.deepEqual(findStaff([cy, ann], "chemistry professors").hits, [ann]);
   assert.deepEqual(findStaff([cy, ann], "chemistry staff").hits, [cy, ann]);
+  assert.deepEqual(findStaff([person("Kim Chemis", "Advisor"), ann], "chem profs").hits, [ann]); // nor is a name that starts so one of them
 });
 
 test("a subject's code asks for its unit", () => {

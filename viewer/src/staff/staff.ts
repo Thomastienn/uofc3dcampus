@@ -36,11 +36,11 @@ export function findStaff(people: Person[], q: string, subjects: Record<string, 
   const all = words(q).filter((t) => !TITLES.has(t)), teach = all.some((t) => TEACHERS.has(t)), terms = all.filter((t) => !ASKED.has(t) && !TEACHERS.has(t)), asked = terms.length < all.length;
   if (asked && !terms.length) return { hits: [], asked, hint: true };
   if (terms.join("").length < 3) return { hits: [], asked: false };
-  const starts = (ws: string[], ts: string[]) => ts.every((t) => ws.some((w) => w.startsWith(t))), whole = (p: Person) => wordsOf(p).name.includes(terms[0]);
-  let named = people.filter((p) => starts(wordsOf(p).name, terms) && (asked || terms.length > 1 || terms[0].length > 3 || whole(p)));
+  const starts = (ws: string[], ts: string[]) => ts.every((t) => ws.some((w) => w.startsWith(t))), whole = (p: Person) => wordsOf(p).name.includes(terms[0]), teaches = (p: Person) => !teach || wordsOf(p).job.some((w) => TEACH.has(w));
+  let named = people.filter((p) => starts(wordsOf(p).name, terms) && (whole(p) || teaches(p)) && (asked || terms.length > 1 || terms[0].length > 3 || whole(p)));
   if (terms.length === 1) named = [...named.filter(whole), ...named.filter((p) => !whole(p))];
   if (!asked) return { hits: named.slice(0, MAX), asked };
-  const here = new Set(named), unit = (ts: string[]) => people.filter((p) => !here.has(p) && starts(wordsOf(p).job, ts) && (!teach || wordsOf(p).job.some((w) => TEACH.has(w))));
+  const here = new Set(named), unit = (ts: string[]) => people.filter((p) => !here.has(p) && starts(wordsOf(p).job, ts) && teaches(p));
   const hits = [...named, ...unit(terms)];
   return { hits: (hits.length ? hits : unit(terms.flatMap((t) => words(subjects[t.toUpperCase()] ?? t)))).slice(0, MAX_UNIT), asked };
 }
