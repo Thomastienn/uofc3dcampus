@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archgeo  # noqa: E402
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -341,7 +342,7 @@ def neck(K, w):
     rows between thin white bars over the white portal box, louvres near the top. The portal stands 2.7 m clear of the
     wall and takes the main door: pair in the N part of the opening, white frames, transom, sidelights; stair down to
     the plaza (-2.5) with blue rails. Door centre y -0.55, solved from sv_W30 with the camera fixed on two OSM corners
-    (OSM node 0.75 m N of it). Engraved name not modelled."""
+    (OSM node 0.75 m N of it). Engraved school name over the door, two lines and a rule [seen sv_W30, May 2023]."""
     U = lambda y: u_of(w, (-25.6, y))   # noqa: E731
     uc, u0, u1, ub0, ub1, zb, D, top = U(-0.55), U(0.8), U(-3.47), U(2.2), U(-7.0), 6.2, 2.73, 2.65
     w.quad(K, "lo", CONC, 0, w.L, ZG, ZB)
@@ -362,6 +363,11 @@ def neck(K, w):
     w2 = archgeo.Wall(w.p(0, D, 0)[:2], w.p(w.L, D, 0)[:2])
     for a, b, z0, z1 in ((ub0, u0, 0, zb), (u1, ub1, 0, zb), (u0, u1, top, zb)):
         w2.quad(K, "lo", WHITE, a, b, z0, z1)
+    um, grey_ink = (u0 + u1) / 2, (0.35, 0.36, 0.36)
+    for text, z, max_w in (("SCHULICH SCHOOL", 4.39, 3.05), ("OF ENGINEERING", 4.02, 2.92)):
+        letters(Pen(K, WHITE), text, w2.p(um, 0.04, z), 0.27, right=w2.t, tint=grey_ink, max_w=max_w)
+    with K.tinted(grey_ink):
+        w2.quad(K, "md", WHITE, um - 1.52, um + 1.52, 4.325, 4.355, 0.04)
     t = (*w.t, 0)
     for u, f in ((ub0, tuple(-c for c in t)), (ub1, t)):
         K.face("lo", WHITE, [w.p(u, 0, 0), w.p(u, D, 0), w.p(u, D, zb), w.p(u, 0, zb)], f)

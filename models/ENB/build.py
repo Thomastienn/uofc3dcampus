@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import schulich  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -25,6 +26,7 @@ F01 = 4.35
 CAMERAS = {}                     # overview set in main() (from the NE: the S and W faces are party walls); ent_E in build
 # view-only Street View (UC Geospatial photo spheres, Jul 2026), refs/view_only/sv_ne2.png; vo_top vs vo_esri_top.jpg
 VIEWS = {"vo_N_225": ak.sv_cam(27.12, 30.54, 3.06 - F01, 228.3, 0.7, 80, (1024, 462)),   # sv_N_225.png, fitted, rms 1.5 px
+         "vo_sv_sign": ak.sv_cam(27.13, 30.87, 2.93 - F01, 217.96, 18.89, 40, (1280, 800)),   # the E-face sign
          "vo_sv_ne": ak.sv_cam(30.76, 36.78, 1.92 - F01, 225.96, 7.25, 47.5, (1280, 720)),   # fitted, rms 2.8 px
          # E doors close-up, pano @51.0805999,-114.131038 t85 vfov30, heading 286 (URL h322 puts the doors off-frame; fitted so the double door sits where the photo has it) (refs/view_only/sv_E_doors_zoom.png)
          "vo_E_doors": ak.sv_cam(29.9, -9.44, 0.0, 286.0, -5.0, 30.0, (1280, 577)),
@@ -112,7 +114,9 @@ def east_face(K, w):
     ~3 m N of the double door]: single at u 4.15..5.45 (head 2.3), double at u 7.3..9.5 (head 2.5). Solid grey
     leaves, the double with one small square vision panel each [seen sv 2026-05]; no canopy [seen sv: only a flat
     sign plate + camera], flush with the forecourt, no steps. Wall N of the double door is blank [seen sv]. Frame
-    colour grey [seen]; transom none."""
+    colour grey [seen]; transom none.
+    Schulich School of Engineering name and gear high at the N end [seen sv_N_225 pano, vfov 40 h215 t108, Jul 2026],
+    u and z from a camera fitted on the windows and louvres (rms 4 px)."""
     wins = [(12.95 + 1.62 * i, 13.85 + 1.62 * i, 10.0, 12.05) for i in range(4)]
     h1, h2, t1, t2 = (4.15, 5.45), (7.3, 9.5), 2.4, 2.6               # facade holes at floor 0
     with K.tinted(TAN):
@@ -135,6 +139,7 @@ def east_face(K, w):
         w.box(K, "hi", STUCCO, 0.9, 0.95, 1.31, PTOP - 0.11, 0, 0.012)
     with K.tinted((0.94, 0.93, 0.92)):
         w.box(K, "md", STUCCO, 0, 0.9, 1.31, PTOP - 0.11, 0, 0.03)
+    schulich(K, w, 15.8, 19.3, 16.15, 0.66, (20.65, 16.0, 1.55), mat=SMOOTH)
     with K.tinted(FRAME):                                           # dark flashing along the roof edge
         ak.band(K, w, PTOP - 0.1, PTOP + 0.02, 0.08, BASE)
 
