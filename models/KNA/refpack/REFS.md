@@ -97,6 +97,8 @@ Not modelled: the stair with rails beside the Red box, the bracing behind the sc
 
 The dinosaur statue, the bike parking and the picnic tables on the entrance plaza are their own models: `../../ART_KNA_DINO`, `../../STR_KNA_BIKES`, `../../STR_KNA_TABLES`.
 
+The name "Dr. Roger Jackson Kinesiology Complex, Kinesiology A" with its red mark is on the glass over the SE plaza doors [seen sv_plaza2, May 2026].
+
 ## Entrances
 
 OSM entrance nodes within 1 m of the footprint (all sit on wall vertices, so the position along the wall is [inferred]).
