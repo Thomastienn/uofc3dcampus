@@ -14,7 +14,6 @@ import { tallScene } from "./tallScene";
 import type { Tall } from "./tallData";
 import { navigation } from "./navigation";
 import { whereabouts } from "./where";
-import { landscape } from "./landscape";
 import type { Fixture } from "./lighting";
 import { ahead, linkAt, meets, opened, passages, portals } from "./links";
 import { shellStart, type Opening } from "./partitions";
@@ -46,7 +45,6 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
     where: { code: b.id, name: b.name, level: f.level }, use, exits: doors.filter((d) => !d.to),
     links: links.map((l) => ({ name: l.name, at: l, inner: l.t.door.inner })),
   });
-  const view = f.y >= 0 ? landscape(b, f, cut?.ground, tall?.pit) : null;
   const hide = [
     ...b.floors.filter((o) => o !== f).map((o) => o.group),
     ...f.group.children.filter((o) => o.name === "line" || o.name === "fill"),
@@ -73,14 +71,13 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
   propMask.add(replaced);
   return {
     b, f, shown, nav, where: whereabouts(shown, graph, nav.world), thresholds, links, portal, start: { x: 0, z: 0, bearing: 0 }, location: locationOf(b, f),
-    ground: view?.mesh,
+    pit: [...cut ? [cut.ground] : [], ...tall?.pit ?? []],
     dispose() {
       clip.door([], null);
       bare();
       portal.dispose();
       finish.dispose();
       tall?.dispose();
-      view?.dispose();
       hall?.dispose();
       undress?.();
       for (const m of glazing) (m.material as THREE.Material).dispose();
@@ -114,8 +111,6 @@ export function join(a: Opened, b: Opened, step: number) {
       o.portal.show(near, true, d < 0 ? other.links[far] : undefined);
       other.portal.show(far, d > 0.25);
     }
-    if (o.ground) o.ground.visible = true;
-    if (other.ground) other.ground.visible = false;
   }
   return {
     walk,
@@ -125,10 +120,7 @@ export function join(a: Opened, b: Opened, step: number) {
     dispose() {
       set(false);
       for (const [i, j] of pairs) a.portal.show(i, true), b.portal.show(j, true);
-      [a, b].forEach(({ f, ground }, k) => {
-        f.group.position.copy(home[k]);
-        if (ground) ground.visible = true;
-      });
+      [a, b].forEach(({ f }, k) => f.group.position.copy(home[k]));
       mesh.removeFromParent();
       mesh.geometry.dispose();
       mesh.material.dispose();

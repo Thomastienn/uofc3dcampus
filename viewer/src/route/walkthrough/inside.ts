@@ -49,8 +49,8 @@ export function walkInside(st: Stage, access: Access, changed: () => void) {
 
   /** The other buildings' models, the ground and the lamps, as Explore has them (explore/explore.ts). */
   function settle() {
-    carve([floor, beside].flatMap((o) => o ? [{ id: o.f.id, outline: outerWalls(o.f), low: campus.y(o.f) - 0.3, high: campus.y(o.f) + SHELL_H }] : []));
-    if (floor) ground ??= st.ground.visible, (st.ground.visible = false);
+    carve([floor, beside].flatMap((o) => o ? [{ id: o.f.id, pit: o.pit, outline: outerWalls(o.f), low: campus.y(o.f) - 0.3, high: campus.y(o.f) + SHELL_H }] : []));
+    if (floor) ground ??= st.ground.visible, (st.ground.visible = ground && floor.f.y >= 0);
     else if (ground != null) st.ground.visible = ground, (ground = null);
     changed();
   }
