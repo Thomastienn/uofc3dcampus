@@ -42,7 +42,7 @@ export function climb(nodes: NavNode[], stairs: (floorId: string) => BoxProp[], 
 /** Kinds of node a route changes floor between. */
 const LIFTS = new Set<NavNode["kind"]>(["stair", "elevator"]);
 /** Whether a route goes from a to b by stairs or elevator: between floors, or along a stair's flights. */
-const climbs = (a: RouteNode, b: RouteNode) => LIFTS.has(b.kind) && a.kind === b.kind && (!!a.lift || !!b.lift || a.floorId !== b.floorId);
+export const climbs = (a: RouteNode, b: RouteNode) => LIFTS.has(b.kind) && a.kind === b.kind && (!!a.lift || !!b.lift || a.floorId !== b.floorId);
 
 /** A floor change on a route: nodes `at` to `end`, stair or elevator hops in a row (up two floors is one change). */
 export interface FloorChange { at: number; end: number; by: "stair" | "elevator" }

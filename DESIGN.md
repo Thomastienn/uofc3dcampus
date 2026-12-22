@@ -237,7 +237,7 @@ A vertical ToggleButtonGroup in a white elevated card at the right edge, top flo
 Start Directions with a pinned destination, then a Starting point field and “Use my location”. With a fix, offer nearby rooms as more precise starts. Add stop uses the same search and excludes existing stops.
 
 - **Summary** pairs walking time and distance with departure time. Warnings (card access, emergency exits, barriers, closed hours) sit with it, above Preview route. Quiet notes (outdoor distance, stairs, buildings) sit below the button. A chevron folds desktop details. On phones, a swipe down keeps the summary visible and only Close ends the route.
-- **Preview route** opens playback with Play / Pause / Replay, distance slider, speed and Map / Follow / Walk views. Keep “Avoid the way ahead” with progress, including in the folded summary while tracking a live walk.
+- **Preview route** opens playback with Play / Pause / Replay, distance slider, speed and Map / Follow / Walk views. Walk shows the rooms as Explore draws them. Keep “Avoid the way ahead” with progress, including in the folded summary while tracking a live walk.
 - **Stops and alternatives** follow the player. Offer shortest or manual order for several stops. Show the trade-off beside each alternative.
 - **Route options** summarizes preference and pace when closed. A selector offers Best, Fastest, Indoors, Fewer stairs and Accessible. Explain each choice, then offer walking pace, Round trip and Fine-tune sliders.
 
@@ -259,7 +259,9 @@ Inline HTML and CSS in `viewer/index.html` paint before the overlay loads: the c
 - **Building tags** use a bold code in a 1.5rem pill with a fine outline and low shadow. Hover lifts the tag and fills it orange. Within 400 m the full name follows in secondary text up to 12rem. Provisional buildings stay selectable with muted fills.
 - **Overlap** favours the selected pin, then building codes, places and room numbers. Show bench tags only at close range and hide them when looking inside a building.
 - **POI tags** open place details. Stops, stations and lots have an 18px icon disc. Stop route numbers use small blue pill badges at `--font-size-xs` bold.
-- **Room numbers:** flat chip, no shadow, 90% card background so it covers the number printed on the plan, inner radius, semibold 12px. Hover turns the text `--color-text-accent`.
+- **Room numbers:** flat chip, no shadow, 90% card background, inner radius, semibold 12px. Hover turns the text `--color-text-accent`. Shafts (numbers in U or V) show theirs only when picked.
+- **Signs** stand in for the numbers of stairs, elevators and washrooms and mark the ways out: a 20px tile in the sign's own colour with a white glyph, the number beside it once picked. Colours and glyphs are in `viewer/src/campus/plan/key.ts`, shared with Explore's floor map.
+- **Opened floor:** a cutaway at 1.2 m. Slate wall tops, near-black along the outer wall, over mid-gray wall faces; cream corridors and halls, white rooms, and the plan's orange, red and blue for stairs, elevators and washrooms (`viewer/src/campus/plan/cutaway.ts`). Floors under it are dimmed.
 - **Picked room pin:** route orange (`--color-accent`) pill, 1.75rem tall, `--color-on-accent` text, high shadow, with a 6px downward pointer whose tip sits on the room. Offsets use the CSS `translate` property because CSS2DRenderer owns `transform`.
 - **Touch:** on coarse pointers a transparent `::after` grows each tag's hit area to 44px without growing the chip.
 - **Route line:** route orange, 5 px, drawn over walls in map view.

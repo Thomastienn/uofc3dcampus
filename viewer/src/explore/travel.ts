@@ -1,21 +1,15 @@
-import type { Built, BuiltFloor, CampusScene } from "../campus/scene";
-import type { walkClip } from "../interior/walkClip";
-import { loadRoomFacts } from "../campus/facts/facts";
-import { typeLabel } from "../campus/facts/roomFacts";
-import { navGraph } from "../route/graphs";
+import type { Built, BuiltFloor } from "../campus/scene";
 import { actions, ui, type Hit } from "../ui/store";
 import type { CollisionWorld } from "./collision";
 import { blocks, leadsBack, nearest, outdoorSide, pushes, toward, type Door, type Sight, type Threshold } from "./doors";
 import type { Point, Start } from "./motion";
 import type { join, Opened } from "./indoor/floor";
 import type { Near } from "./indoor/where";
+import { interiors, type Access, type Parts } from "./interiors";
 import { disposeFinishes } from "./indoor/surfaces/finishes";
 import { buildingAt, destination, halls, inside, type Destination, type Hall } from "./places";
 import { spawn } from "./spawn";
-import { lighting } from "./indoor/lighting";
-import { tallSpaces } from "./indoor/tallData";
 
-export type Access = { campus: CampusScene; clip: ReturnType<typeof walkClip>; fill(b: Built): Promise<void> };
 /** Walking through a door, or straight on through the open link to the next building. */
 export type Crossing = "door" | "link" | null;
 type Change = { begin(): void; arrive(sameFloor: boolean, crossing: Crossing): void; sync(): void; beside(): void };
@@ -25,12 +19,14 @@ const LOAD = 15, FREE = 25;
 
 /** The floor walked owns the scene, with the next building's drawn beside it while a link joins them.
  * Keep the current one until the next is ready. A second teleport or Escape invalidates pending loads, including late failures. */
-export function travel({ campus, clip, fill }: Access, world: CollisionWorld, initial: Start, sight: Sight, change: Change) {
+export function travel(access: Access, world: CollisionWorld, initial: Start, sight: Sight, change: Change) {
+  const { campus } = access;
   let floor: Opened | null = null;
   let outside = initial, request = 0, opening: string | null = null, failed = false, crossing: Crossing = null;
   let doors: Door[] = [], live = true;
+  const { load, open } = interiors(access, () => doors);
   /** The floor behind the nearest door, loaded before it is reached. `open`: drawn beside the floor walked, `link` joining the two. */
-  let next: { floor: string; code: string; parts: ReturnType<typeof load>; open?: Opened; link?: ReturnType<typeof join> } | null = null;
+  let next: { floor: string; code: string; parts: Promise<Parts>; open?: Opened; link?: ReturnType<typeof join> } | null = null;
   /** The floor that could not be loaded ahead: left alone until the walker heads elsewhere, or goes through its door. */
   let lost: string | null = null;
   /** The door just come through, until a step no longer heads for it: a landing that faces it must not lead back. */
@@ -77,11 +73,6 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     crossing = null;
     change.arrive(sameFloor, walked);
   }
-  const load = (b: Built, f: BuiltFloor) =>
-    Promise.all([import("./indoor/floor"), navGraph(b.id), lighting(f.id), tallSpaces(b.id), fill(b), loadRoomFacts()]);
-  const open = (b: Built, f: BuiltFloor, [{ openFloor }, graph, lights, spaces, , facts]: Awaited<ReturnType<typeof load>>) =>
-    openFloor(b, f, graph, clip, lights, spaces, doors.filter((d) => d.floor === f.id), (code) => campus.get(code)?.name ?? code,
-      (room) => typeLabel(facts?.rooms[`${b.id} ${room}`] ?? {}));
   function prepare(id: string | undefined) {
     const code = id?.split("/")[0] ?? "", b = campus.get(code), f = b?.floors.find((o) => o.id === id);
     if (next?.floor === f?.id) return;
@@ -94,7 +85,7 @@ export function travel({ campus, clip, fill }: Access, world: CollisionWorld, in
     else change.sync();
   }
   /** Draw the floor loaded ahead beside the one walked, where a link between them can be walked straight through. */
-  function beside(b: Built, f: BuiltFloor, parts: Awaited<ReturnType<typeof load>>) {
+  function beside(b: Built, f: BuiltFloor, parts: Parts) {
     if (!floor || !next) return;
     exits(b.id); // while its model still stands, for the doors' outer side
     next.open = open(b, f, parts);

@@ -2,7 +2,8 @@
 import * as THREE from "three";
 import type { NavNode } from "../../../../schema/floorplan";
 import { SHELL_H, WALL_H } from "../../campus/building";
-import type { BuiltFloor, CampusScene } from "../../campus/scene";
+import { CEILING } from "../../explore/indoor/surfaces/slabs";
+import type { Built, BuiltFloor, CampusScene } from "../../campus/scene";
 import type { Mode } from "../../camera/camera";
 import type { cameraModes } from "../../camera/cameraModes";
 import { EYE } from "../../camera/walkView";
@@ -11,13 +12,14 @@ import type { Stage } from "../../stage";
 import { ui, type View } from "../../ui/store";
 import { screenRotation } from "../../map/location/heading";
 import { setIndoors } from "../../life/hooks";
+import { walkInside } from "./inside";
 import type { minimap } from "./minimap";
 import type { router } from "../route";
-import { heading, nextStage, track, type Track } from "./walk";
+import { heading, nextStage, storey, track, type Track } from "./walk";
 
 const WALK_SPEED = 5.6; // m/s: 1× playback, 4× an average walking pace (1.4 m/s) so a preview does not drag
 const SPEEDS = [0.5, 1, 2, 4, 8];
-/** m along the route, either way: a building the route enters or leaves within this opens beside the walker's, so a crossing shows both. */
+/** m along the route, either way: a building the route enters or leaves within this opens beside the walker's in follow view, so a crossing shows both, and loads ahead in walk view. */
 const NEAR = 40;
 
 /** Preview walker: a white puck, like the map's chips, holding a walker-blue arrow (Lucide navigation-2) that points along the route.
@@ -61,6 +63,8 @@ interface PlaybackHooks {
   showFloor(floorId: string): void;
   /** renew: the shadow map even when no exterior changed (a crossing's call passes false). */
   showExteriors(renew?: boolean): void;
+  /** A building's floors, fetched (once). */
+  fill(b: Built): Promise<void>;
   /** Draw a floor's plan ahead of showing it (campus/plan/plans.ts); null drops it. */
   prepareFloor(f: BuiltFloor | null): void;
 }
@@ -68,17 +72,30 @@ interface PlaybackHooks {
 /** Route view (walk, follow or map) a camera mode shows. */
 const viewOf = (m: Mode): View => (m === "walk" || m === "follow" ? m : "map");
 
-export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, { cam, route, mini, clip, ...hooks }: PlaybackHooks) {
+export function playback(st: Stage, campus: CampusScene, { cam, route, mini, clip, ...hooks }: PlaybackHooks) {
+  const { scene, labels, redraw } = st;
   /** Playback speed, a multiple of WALK_SPEED; kept across walks. */
   let speed = 1;
   /** Route being played back: its nodes and track, metres walked, the route's heading and the user's look offset (turn, pitch). */
-  let walk: { nodes: NavNode[]; meters: number; track: Track; s: number; playing: boolean; yaw: number; turn: number; pitch: number } | null = null;
+  let walk: { nodes: NavNode[]; meters: number; track: Track; s: number; playing: boolean; yaw: number; turn: number; pitch: number; eye: number } | null = null;
   /** Floor follow view last showed (it selects the walker's building and floor), and the pick before it, to give back after. */
   let followFloor = "", followBack: { b: string | null; f: string } = { b: null, f: "" };
   /** Building the walker is in ("" outside); its exterior is hidden in walk view. */
   let walkIn = "";
-  /** Other buildings the route passes within NEAR m of the walker: opened with walkIn in walk and follow view. */
+  /** Other buildings the route passes within NEAR m of the walker: opened with walkIn in follow view. */
   let near = new Set<string>();
+
+  /** Walk view's finished rooms; the models around them follow once they are drawn. */
+  const inside = walkInside(st, { campus, clip, fill: hooks.fill }, () => {
+    hooks.showExteriors(false);
+    if (walk) clip.facade(cam.mode === "walk" && !inside.open ? campus.floor(floorAt()) : undefined);
+    redraw();
+  });
+  /** The floor walk view is on, "" outdoors: up a stair it changes halfway, and at an exit's door. */
+  const floorAt = () => {
+    const { p, i } = walk!.track.at(walk!.s);
+    return storey(walk!.nodes, i, p[1], (id) => { const f = campus.floor(id); return f && campus.y(f); });
+  };
 
   const nearBuilt = () => [...near].flatMap((id) => campus.get(id) ?? []);
 
@@ -94,8 +111,9 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
   const stageOf = (n: NavNode) => ({ b: campus.buildingOf(n.floorId)?.id ?? "", level: campus.floor(n.floorId)?.level ?? "" });
 
   function startWalk(nodes: NavNode[], meters: number) {
+    inside.leave(); // another route cuts other openings
     const t = track(nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
-    walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0 };
+    walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0, eye: 0 };
     ui.set({ walk: { playing: false, s: 0, max: t.length, speed, view: "map", here: stageOf(nodes[0]), next: null, walked: 0, meters, live: false } });
     mini.view("map");
     scene.add(marker);
@@ -156,6 +174,7 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
       if (followBack.f) hooks.showFloor(followBack.f);
     } else if (v === "follow") followBack = { b: campus.current?.id ?? null, f: ui.get().floor ?? "" };
     walk.turn = walk.pitch = 0;
+    if (!human) inside.leave();
     tall = human;
     walls();
     route.depthTest(human); // over walls on the map; behind them at eye level
@@ -175,24 +194,28 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
     const human = cam.mode === "walk"; // its camera follows in the next frame (see routeViews)
     marker.position.set(x, y + 1.2, z);
     marker.visible = !human;
-    const n = walk.nodes[i], b = campus.buildingOf(n.floorId), bid = b?.id ?? "";
+    const n = walk.nodes[i], at = human ? floorAt() : n.floorId, b = campus.buildingOf(at), bid = b?.id ?? "", f = campus.floor(at);
+    // on a stair the eye stays between the floor and the ceiling of the storey drawn: only one is
+    const [low, high] = n.kind === "elevator" ? [EYE, EYE] : [0.4, CEILING - 0.25]; // riding, it stays at the height of someone standing
+    walk.eye = human && f ? THREE.MathUtils.clamp(y + EYE, campus.y(f) + low, campus.y(f) + high) : y + EYE;
     // follow view looks down into the walker's floor: their building selected (its exterior off) and the floors above cut away
     if (cam.mode === "follow" && n.floorId !== followFloor) {
       followFloor = n.floorId;
       if ((campus.current?.id ?? "") !== bid) hooks.select(b ? bid : null, false);
       if (b) hooks.showFloor(n.floorId);
     }
-    clip.facade(human ? campus.floor(n.floorId) : undefined);
-    clip.door(walk.nodes, human ? new THREE.Vector3(x, y + EYE, z) : null);
+    clip.door(walk.nodes, human ? new THREE.Vector3(x, walk.eye, z) : null);
     const ahead = new Set<string>();
     let next = ""; // the next floor the route reaches within NEAR m
     for (let k = walk.track.at(walk.s - NEAR).i, end = walk.track.at(walk.s + NEAR).i + 1; k <= end && k < walk.nodes.length; k++) {
       const id = walk.nodes[k].floorId, o = campus.buildingOf(id)?.id;
       if (o && o !== bid) ahead.add(o);
-      if (k > i && o && !next && id !== n.floorId) next = id;
+      const passing = human && walk.nodes[k].kind === "elevator" && walk.nodes[k + 1]?.kind === "elevator"; // a floor the ride goes past
+      if (k > i && o && !next && id !== at && !passing) next = id;
     }
     // follow view: its plan drawn and uploaded now, so reaching it does not stall
     if (cam.mode === "follow" && next) hooks.prepareFloor(campus.floor(next) ?? null);
+    if (human) void inside.show(f ? at : "", next, walk.nodes), inside.light(), clip.facade(inside.open ? undefined : f);
     const nearMoved = ahead.size !== near.size || [...ahead].some((o) => !near.has(o));
     near = ahead;
     if (bid !== walkIn || nearMoved) {
@@ -219,6 +242,8 @@ export function playback({ scene, labels, redraw }: Stage, campus: CampusScene, 
     get current() { return walk; },
     /** Building the walker is in ("" outside). */
     get walkIn() { return walkIn; },
+    /** The building walk view shows beside walkIn, across a link ("" for none). */
+    get beside() { return inside.beside; },
     /** Buildings the route passes near the walker (NEAR), besides walkIn; empty without a walk. */
     get near() { return near; },
     /** Those buildings, for campus.showFloor's cut-away. */

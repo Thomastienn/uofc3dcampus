@@ -39,7 +39,7 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
       const { layers } = ui.get();
       b.group.traverse((o) => (o.name === "wall" && (o.visible = layers.walls), o.name === "shell" && (o.visible = layers.shells)));
       walker().walls();
-      if (!ui.get().explore) campus.showFloor(ui.get().floor);
+      if (!ui.get().explore) campus.showFloor(cam.mode === "walk" ? null : ui.get().floor);
       showExteriors();
     }, (e) => console.error(b.id, e)) // its model stays; the next change of view tries again
       .finally(() => (filling.delete(b.id), ui.get().loading === OPENING && status("")));
@@ -50,8 +50,8 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
   function showExteriors(renew = true) {
     const { models, explore } = ui.get();
     // in walk view, also the one the walker is in: from inside, its model would wall them in
-    const open = (code: string) => code === campus.current?.id || (cam.mode === "walk" && code === walker().walkIn) ||
-      ((cam.mode === "walk" || cam.mode === "follow") && walker().near.has(code)); // a route crossing: the next building's floors too
+    const open = (code: string) => code === campus.current?.id || (cam.mode === "walk" && (code === walker().walkIn || code === walker().beside)) ||
+      (cam.mode === "follow" && walker().near.has(code)); // a route crossing: the next building's floors too
     // an opened building keeps its model until its floors are in, so it never shows empty
     const inside = (code: string) => explore ? explore.indoor?.id === code || explore.beside === code : open(code);
     if (exteriors.show((code) => models[exteriorKind(code)] && !gone(code) && !(inside(code) && filled.has(code)))) renew = true;

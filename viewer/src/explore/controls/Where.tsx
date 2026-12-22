@@ -11,7 +11,7 @@ import { loadRoomFacts, roomFile } from "../../campus/facts/facts";
 import { capacity, typeLabel } from "../../campus/facts/roomFacts";
 import { size } from "../../ui/Header";
 import type { Explorer } from "../explore";
-import type { Amenity } from "../indoor/where";
+import type { Amenity } from "../../campus/plan/key";
 import type { Location } from "../places";
 import { accent } from "../indoor/surfaces/palette";
 
