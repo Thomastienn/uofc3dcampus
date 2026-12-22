@@ -4,16 +4,17 @@
     51.0774158,
     -114.1269645
   ],
-  "height_m": 23.34,
-  "triangles": 7698,
-  "bytes": 131532,
-  "bytes_with_texture": 198514,
-  "draw_calls": 7,
+  "height_m": 23.46,
+  "triangles": 9802,
+  "bytes": 173168,
+  "bytes_with_texture": 243388,
+  "draw_calls": 8,
   "materials": [
     "cf_brick_buff",
-    "cf_glass_green",
+    "cf_glass_clear",
     "cf_glass_skylight",
     "cf_mullion_silver",
+    "cf_pavement",
     "cf_precast_cream",
     "cf_roof_grey",
     "cf_rooftop_mech"
@@ -21,14 +22,16 @@
   "lods": {
     "md": {
       "file": "PF_md.glb",
-      "triangles": 6514,
-      "bytes": 115140,
-      "bytes_with_texture": 182122,
-      "draw_calls": 6,
+      "triangles": 6088,
+      "bytes": 122332,
+      "bytes_with_texture": 192552,
+      "draw_calls": 8,
       "materials": [
         "cf_brick_buff",
-        "cf_glass_green",
+        "cf_glass_clear",
+        "cf_glass_skylight",
         "cf_mullion_silver",
+        "cf_pavement",
         "cf_precast_cream",
         "cf_roof_grey",
         "cf_rooftop_mech"
@@ -36,13 +39,13 @@
     },
     "lo": {
       "file": "PF_lo.glb",
-      "triangles": 960,
-      "bytes": 25384,
-      "bytes_with_texture": 85278,
+      "triangles": 1906,
+      "bytes": 44368,
+      "bytes_with_texture": 103080,
       "draw_calls": 3,
       "materials": [
         "cf_brick_buff",
-        "cf_glass_green",
+        "cf_glass_clear",
         "cf_precast_cream"
       ]
     }
@@ -52,5 +55,5 @@
   "osm": "way/4976658",
   "name": "Professional Faculties",
   "storeys": 4,
-  "notes": "z0 = floor 01 (1107.6 m asl, viewer base); SW court -1.9, S/E grade -0.3, N +2.8"
+  "notes": "z0 = floor 01 (1107.6 m asl, viewer base); SW plaza deck +1.9, S/E grade -0.3..-1.0, N/NE +2.6..3.6"
 }
