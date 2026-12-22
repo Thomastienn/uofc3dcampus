@@ -53,7 +53,7 @@ LiDAR top 37.2 m (99th pct 36.9) is above the orange bay: not modelled (tallest 
 | N slab south, both north faces | same materials [seen UCalgary hero for N slab south]; band positions [inferred] |
 | East ends | south to north: light strip, orange bay with slot windows, butter-yellow window column, tan panels with orange boxes (storeys 2, 3, top), red base, end door [seen UCalgary hero] |
 | West ends | mirror of the east ends [inferred; only a red strip is visible in the aerial] |
-| Link, pod | green glass below silver / dark-grey panels [inferred]; the pod's logo sign is left out on purpose |
+| Link, pod | green glass below silver / dark-grey panels [inferred]; the pod's south fascia carries its red tab and "Campus Food Hub" [seen sv_main_ramp, Jul 2026] |
 | Roofs | parapet, ducts, air handlers, orange east bay roofs [seen sat] |
 
 Windows sit 0.1 m back with reveals and projecting concrete sills (hi). The old build's pale window frames and the
