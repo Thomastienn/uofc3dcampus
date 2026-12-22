@@ -24,6 +24,10 @@ from OSM). Footprint: OSM way/392876765 (`refpack/osm.json`), tags `addr:city=Ca
 - **North-east long face** [seen `refs/view_only/sv_NE.png`, `sv_NE_ground.png`, Aug 2026, found in this pass]: storeys as on the
   other long faces; ground floor is a storefront with silver piers from the entrance corner to the stair bay, a single glazed
   door standing back 1.4 m under the bay, then red wall. Piers and door placed by bearing from the pano [fit, about 0.5 m].
+  Two concrete benches in front of that red wall [seen sv_NE_ground, Aug 2026].
+- **Main entrance rebuilt**: long red wall and one door pair at the north end, in a pocket; it was a short red wall and 13 m of
+  storefront with the doors at the south end. Details under Entrances [seen sv_E_door*, Jun-Aug 2026].
+- **lo tier**: square posts under the three tips, so they do not float from afar.
 - **Stair bays**: the glazing takes all of face C but its last 1.1 m (was 4.4 m of 7.5) [fit sv_NE, sv_S_a, 2026].
 - **Colour**: silver panels are `cf_metal_white` with a warm grey tint (metal_silver rendered twice as dark as the sunlit photo);
   glass `cf_glass_clear`, pale grey-green.
@@ -46,7 +50,7 @@ from OSM). Footprint: OSM way/392876765 (`refpack/osm.json`), tags `addr:city=Ca
 |---|---|
 | Three-pointed pinwheel plan | [seen] OSM, Esri aerial, DSM |
 | South-east side: red tip zone with ribbon windows on red ledges, grey panel face with punched windows, red ground floor, stair glazing with red lines, red tip face | [seen] vo_ucal_aurora_exterior, vo_ucal_aurora_2015 (aurora_hall_1) |
-| East tip on columns over the entrance | [seen] same; column count and positions [inferred] |
+| East tip on columns over the entrance | [seen] same, and sv_E_door* (2026); six columns [fit] |
 | West side | [seen] sv_S_a (Jul 2026), lower part behind trees; ground-floor windows [inferred] |
 | North-east long face | [seen] sv_NE, sv_NE_ground (Aug 2026) |
 | South and north-west tips on columns | [seen] sv_S, KA sv_exitE2 (2026) |
@@ -61,15 +65,16 @@ service/stair exit; not modelled. Node 1772231288 `entrance=yes` (-35.3, 41.2) i
 (279226357, 1772231314, ...) belong to buildings further north.
 
 - East entrance (`ent_east`), refs `refs/view_only/sv_E_*.png` (Street View, pano 51.074978,-114.1337429, Jun-Aug 2026, view only):
-  - [seen sv 2026-08] one glass double-door pair (2 leaves), pale silver frame, transom band, storefront glazing with narrow
-    mullions running north to the corner, doors about 1 m behind the column line (`recess=1.0`), no opener post.
-  - [seen sv 2026-08] round, thick pale-concrete columns (r 0.3 modelled), flat pale grey panel soffit (`GREY`), red wall south of the
-    doors with a bench and 2 dark bins at its foot (md boxes).
-  - [inferred] door centre u 6.0 (photo: doors nearer the north half than the red wall, no scale), hole u 4.2-17.5,
-    column count and positions (photo: 3 big + 2 further; positions guessed), door leaf width 0.95, bench/bin sizes; floor
-    mat, bollard and bike hoops not modelled; a second door pair is not visible (a column may hide it; none modelled).
-  - Camera `VIEWS["sv_ent_east"]` (view-only render, `renders/view_only/`): URL heading 270h is unreliable, rendered at 252 from
-    (30, 3.8); `renders/view_only/cmp_sv_ent_east.jpg` compares it. Committed before/after: `renders/cmp_ent_east_before_after.jpg`.
+  - [seen sv_E_door, sv_E_door2, sv_E_door_zoom, Jun-Aug 2026; same in vo_ucal_aurora_exterior] the entrance is a pocket. The stair glazing of
+    face C ends in a red post; from there a plain red wall runs north-west (bench, black bin cabinet with a pale top). At its
+    north end the door wall turns out to the north-east corner: narrow lights, one pale-framed door pair with a dark
+    transom, silver corner post. The long storefront is round that corner, on the north-east face.
+  - [fit] pano at (31.1, 5.3, 2.55), true heading = URL heading - 0.5, from the bearings of the north-east corner, stair bay and north-west
+    tip (all within 0.5 degrees). Inner corner (14.7, 2.5), about +-1 m: from its bearing, the slope of the wall feet in the photo and
+    the exterior photo. Red wall 10 m, door wall 5 m, doors 1.55-3.45 m from the inner corner, six round columns (r 0.3) by
+    crossing bearings from both photos. Bench and cabinet by bearing.
+  - Not modelled: floor mat, bollard, bike hoops, signs. Leaf width 0.95 [inferred].
+  - Cameras `VIEWS["sv_ent_east"]` (80y 270h) and `VIEWS["sv_ent_door"]` (45y 262h). Before/after: `renders/cmp_ent_east_before_after.jpg`.
 - [seen sv 2026-07] South faces (sv_S, sv_S_f, sv_S_h): no doors, red ground band with a long horizontal window strip (modelled on
   face A, u 11.1 to the stair glazing), red tip zone with ribbon windows on grey ledges, grey panel face with punched windows
   (about 1.2 m wide, 8 storeys, vertical rhythm), stair bay with red-framed glazing. Colours match the model tints. A sloped
@@ -80,8 +85,8 @@ service/stair exit; not modelled. Node 1772231288 `entrance=yes` (-35.3, 41.2) i
 
 Fitted to the view-only exterior photo (a cropped banner, so the principal point was freed): rms about 6 px at 1500 px wide,
 `loc [41.65, -35.46, 1.6]`, `euler [1.838, 0.015, 0.83]`, `lens 16.24` [fit]. Not in `CAMERAS` (no committable photo; no
-free-licence photo of Aurora Hall was found). Committed before/after: `renders/cmp_ent_east_before_after.jpg` (old modelkit
-model | archkit model, same camera).
+free-licence photo of Aurora Hall was found). Committed before/after: `renders/cmp_ent_east_before_after.jpg` (first
+2026-12-21 build | this one, camera `sv_ent_door`).
 
 ## Known gaps
 

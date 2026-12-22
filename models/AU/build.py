@@ -5,7 +5,8 @@ windows, then silver panels with staggered punched windows), a stair bay with re
 notch and all but the last metre of the short face C) and a red tip face D in a silver frame. All three tips stand on round
 columns under a silver level-2 band [seen Street View Jul-Aug 2026]; between the red ledges the sharp point is
 cut back to a silver corner panel. All sides [seen]; the west one partly behind trees. The north-east long face has a
-glazed ground floor with a door under its stair bay [seen sv 2026-08]. Main entrance under the east tip [seen sv 2026-08];
+glazed ground floor with a door and two benches under its stair bay [seen sv 2026-08]. Main entrance under the east tip, in a
+pocket: a long plain red wall with bench and bins, then one door pair next to the north-east corner [seen sv 2026-08];
 west door under the west stair bay [seen sv 2026-07]. No OSM entrance node lies on the footprint (nearest,
 node 5740242630 "exit", is 9.9 m off the west face). Roof plant and grey membrane: City aerial, Sep 2026.
 
@@ -55,8 +56,8 @@ GRID = [13.4 + 2.7 * i for i in range(9)]       # window centres on A, even stor
 NOTCH = 1.15                     # between the ledges the sharp tip is cut back to a grey corner panel [fit sv 2026-08]
 CUT = 6.5                        # red ground floor starts this far from the S and NW tips on A [fit sv 2026-07/08]
 TIP_COLS = [3.0, 6.3, 9.5, 12.6] # columns along D, metres from the tip: first three [fit sv 2026-08], fourth [inferred]
-ENT = (4.2, 17.5)                # entrance hole on the back wall of the covered tip: red wall u 0..4.2 (south), one door pair + storefront to the north end [seen sv 2026-08]
-COLUMNS = [(21.6, -3.2), (27.2, -0.4), (31.9, 1.8), (26.5, 3.2), (21.0, 4.6)]     # [seen sv 2026-08] round r 0.3; count/positions [inferred]
+POCKET = (14.7, 2.5)             # inner corner under the east tip, red wall to door wall, +-1 m [fit sv_E 2026-08, vo_ucal_aurora_exterior]
+COLUMNS = [(25.2, -2.35), (28.8, -0.7), (33.65, 1.95), (25.95, 4.03), (20.2, 5.58), (18.55, -0.2)]     # round, r 0.3 [fit, same photos]
 # Roof plant: (x, y, width, depth, top, material), turned 12 deg [seen City aerial 2026-09]; tops 29-31 [lidar], split [inferred]
 PLANT = [(-2.4, -6.2, 4.1, 7.7, 29.7, WHITE), (1.3, -3.0, 1.9, 8.0, 31.0, GREY), (-6.8, 2.1, 3.2, 1.9, 30.0, WHITE),
          (-3.8, -0.8, 4.4, 0.9, 29.0, MECH), (-2.3, 0.6, 1.0, 4.6, 29.4, MECH), (1.8, 2.8, 1.5, 3.4, 29.2, MECH),
@@ -64,9 +65,10 @@ PLANT = [(-2.4, -6.2, 4.1, 7.7, 29.7, WHITE), (1.3, -3.0, 1.9, 8.0, 31.0, GREY),
          (8.2, -1.4, 2.0, 1.7, 29.9, WHITE), (1.0, -8.9, 1.3, 3.2, 28.4, MECH)]
 
 CAMERAS = {}                     # name -> ((loc, target, lens), (w, h)); committable photos
-CAMERAS["ent_east"] = (((25.5, 1.2, 1.7), (17.5, -4.0, 1.6), 20.0), (1024, 640))
-# Street View pano (51.074978,-114.1337429) 80y 270h 90t (URL heading is unreliable: rendered at 252 from (30, 3.8) to centre the doors), in the model frame; view-only render [seen sv 2026-08]
-VIEWS = {"sv_ent_east": ak.sv_cam(30.0, 3.8, 1.8, 252, 0, 80, (1280, 577)),
+CAMERAS["ent_east"] = (((25.5, 0.5, 1.7), (16.0, 1.0, 1.5), 20.0), (1024, 640))
+# Street View pano (51.074978,-114.1337429) 80y 270h and 45y 262h: position and true heading (URL - 0.5) from bearings of the corners [fit sv 2026-08]
+VIEWS = {"sv_ent_east": ak.sv_cam(31.1, 5.3, 2.55, 269.5, 0, 80, (1280, 577)),
+         "sv_ent_door": ak.sv_cam(31.1, 5.3, 2.55, 261.5, 0, 45, (1280, 577)),
          "sv_S": ak.sv_cam(-3.9, -53.2, 2.57, 10.4, 0, 80, (1280, 577)),               # 24 Ave NW, Jul 2026
          "sv_S_a": ak.sv_cam(-45.4, -51.0, 1.8, 45, 0, 80, (1280, 577)),            # from the south-west, Jul 2026
          "sv_NW": ak.sv_cam(-10.7, 32.8, 2.37, 232, 0, 40, (1280, 577)),             # KA sv_exitE2, Aug 2026
@@ -187,6 +189,15 @@ def tip(K, d, a):
 def column(K, x, y):
     ak.prism(K, [(x + 0.3 * math.cos(i * math.pi / 6), y + 0.3 * math.sin(i * math.pi / 6)) for i in range(12)],
              SKIRT, SOFFIT, CONC, tag="md")
+    with K.tinted((0.95, 0.95, 0.95)):                        # lo: square posts, so the tips do not float from afar
+        ak.prism(K, mk.rect(x, y, 0.55, 0.55, 12), SKIRT, SOFFIT, GREY, tag="lo_only")
+
+
+def bench(K, w, u0, u1):
+    """Concrete bench on two legs, 0.35 m in front of wall w [seen sv 2026-08]."""
+    for a in (u0, u1 - 0.25):
+        w.box(K, "md", CONC, a, a + 0.25, SKIRT, 0.36, 0.38, 0.77)
+    w.box(K, "md", CONC, u0, u1, 0.36, 0.5, 0.35, 0.8)
 
 
 def undercroft(K, d, a):
@@ -215,6 +226,8 @@ def lounge(K, a, c, cut):
     side.quad(K, "lo", RED, 0, side.L, SKIRT, SOFFIT)
     K.poly("lo", GREY, [a.p(a.L, 0, 0)[:2], c.a, step, side.a], SOFFIT, up=False)
     c.quad(K, "lo", RED, 3.55, c.L, SKIRT, SOFFIT)
+    bench(K, c, 3.95, 5.6)
+    bench(K, c, 5.95, 7.6)                                       # [fit sv_NE_ground 2026-08]
 
 
 def build():
@@ -244,7 +257,7 @@ def build():
     w[west[0]].quad(K, "lo", RED, w[west[0]].L - A_GLASS, w[west[0]].L, SKIRT, SOFFIT)
     w[west[1][0]].quad(K, "lo", RED, 0, w[west[1][0]].L, SKIRT, SOFFIT)
     ak.parapet(K, ring, ROOF, TOP - ROOF, GREY, GREY, FLAT)
-    entrance(K, ring, raw)
+    entrance(K, w[SIDES[EAST][2]], ring[9], raw[12])
     for x, y, ww, dd, top, mat in PLANT:
         with K.tinted((0.88, 0.89, 0.88) if mat == WHITE else (1, 1, 1)):
             ak.prism(K, mk.rect(x, y, ww, dd, 12), ROOF, top, mat, mat, tag="lo" if ww * dd > 15 else "md")
@@ -264,21 +277,28 @@ def paint(K):
         K.cols[(tag, GREY)] += K.cols.pop((tag, m))
 
 
-def entrance(K, ring, raw):
-    """East tip on columns [seen]: back wall P8 -> P12 (red) with a lobby storefront, soffit and columns.
-    Red wall u 0..4.2, one door pair + storefront u 4.2-17.5, round columns, grey soffit [seen sv 2026-08]."""
-    E = ak.Wall(ring[7], raw[12])
-    e0, e1 = ENT
-    ak.entrance(K, E, e0, e1, z=0.05, doors=2, at=6.0, head=2.4, top=2.65, recess=1.0, glass=GLASS, frame=MUL, wall=GREY,
-                stone=CONC, transom=(0.5, 0.55, 0.6))      # one pair [seen sv 2026-08]; opener post not seen, dropped
-    E.quad(K, "lo", RED, 0, e0, SKIRT, SOFFIT)
-    E.quad(K, "lo", GREY, e1, E.L, SKIRT, SOFFIT)                # silver corner post [seen sv_NE 2026-08]
-    E.quad(K, "lo", RED, e0, e1, SKIRT, 0.05)
-    E.quad(K, "lo", GREY, e0, e1, 2.65, SOFFIT)
-    E.box(K, "md", CONC, 0.6, 2.4, 0.05, 0.5, 0.0, 0.5)      # bench at the red wall foot [seen sv 2026-08]
-    E.box(K, "md", MECH, 3.0, 3.5, 0.05, 1.0, 0.0, 0.5)      # 2 dark bins [seen sv 2026-08]
-    E.box(K, "md", MECH, 3.6, 4.1, 0.05, 1.0, 0.0, 0.5)
-    K.poly("lo", GREY, mk.ring([ring[7], ring[8], ring[9], raw[12]]), SOFFIT, up=False)     # flat pale grey soffit [seen sv 2026-08]
+def entrance(K, c, tip_pt, corner):
+    """East tip on columns: the glazing of face c ends in a red post; from there a plain red wall runs back to POCKET,
+    where the door wall (narrow lights, one pale door pair, silver post) turns out to the north-east corner. The tip
+    stands over both [seen sv_E 2026-08, vo_ucal_aurora_exterior]."""
+    foot = c.p(c.L - C_GREY + 0.4, 0, 0)[:2]
+    c.quad(K, "lo", RED, c.L - C_GREY, c.L - C_GREY + 0.4, SKIRT, SOFFIT)
+    R, E = ak.Wall(foot, POCKET), ak.Wall(POCKET, corner)
+    R.quad(K, "lo", RED, 0, R.L, SKIRT, SOFFIT)
+    bench(K, R, 2.8, 4.95)
+    with K.tinted((0.12, 0.12, 0.13)):
+        R.box(K, "md", CONC, 5.25, 7.35, SKIRT, 1.2, 0.0, 0.6)   # black bin cabinet with a pale top [seen]
+    R.box(K, "md", CONC, 5.2, 7.4, 1.2, 1.27, 0.0, 0.65)
+    e1 = E.L - 0.55
+    ak.entrance(K, E, 0, e1, z=0.05, doors=2, at=2.5, head=2.25, top=2.65, recess=0, glass=GLASS,
+                frame=(WHITE, (0.95, 0.94, 0.91)), transom=(0.5, 0.55, 0.6))
+    with K.tinted((0.95, 0.94, 0.91)):
+        for u in (0.5, 0.95):                                    # narrow lights south of the doors [seen]
+            E.box(K, "hi", WHITE, u - 0.03, u + 0.03, 0.12, 2.58, 0, 0.05)
+    E.quad(K, "lo", CONC, 0, e1, SKIRT, 0.05)
+    E.quad(K, "lo", GREY, 0, e1, 2.65, SOFFIT)
+    E.quad(K, "lo", GREY, e1, E.L, SKIRT, SOFFIT)                # silver corner post
+    K.poly("lo", GREY, mk.ring([foot, c.p(c.L, 0, 0)[:2], tip_pt, corner, POCKET]), SOFFIT, up=False)
     for x, y in COLUMNS:
         column(K, x, y)
 
