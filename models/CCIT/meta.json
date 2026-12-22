@@ -4,10 +4,10 @@
     51.0803784,
     -114.1334904
   ],
-  "height_m": 20.3,
-  "triangles": 6101,
-  "bytes": 101448,
-  "bytes_with_texture": 122412,
+  "height_m": 22.4,
+  "triangles": 8520,
+  "bytes": 147116,
+  "bytes_with_texture": 168080,
   "draw_calls": 8,
   "materials": [
     "cf_concrete_grey",
@@ -15,16 +15,16 @@
     "cf_glass_clear",
     "cf_metal_white",
     "cf_mullion_silver",
-    "cf_ribbed_silver",
     "cf_roof_grey",
-    "cf_rooftop_mech"
+    "cf_rooftop_mech",
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "CCIT_md.glb",
-      "triangles": 4061,
-      "bytes": 74264,
-      "bytes_with_texture": 95228,
+      "triangles": 3774,
+      "bytes": 70324,
+      "bytes_with_texture": 91288,
       "draw_calls": 8,
       "materials": [
         "cf_concrete_grey",
@@ -32,18 +32,19 @@
         "cf_glass_clear",
         "cf_metal_white",
         "cf_mullion_silver",
-        "cf_ribbed_silver",
         "cf_roof_grey",
-        "cf_rooftop_mech"
+        "cf_rooftop_mech",
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "CCIT_lo.glb",
-      "triangles": 885,
-      "bytes": 21340,
-      "bytes_with_texture": 24570,
-      "draw_calls": 2,
+      "triangles": 1228,
+      "bytes": 27808,
+      "bytes_with_texture": 41684,
+      "draw_calls": 3,
       "materials": [
+        "cf_concrete_grey",
         "cf_glass_blue",
         "cf_metal_white"
       ]

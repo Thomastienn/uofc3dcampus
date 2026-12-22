@@ -20,59 +20,65 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 | ../refs/view_only/sv_ne.png | Jun 2023 | Street View, NE road | NE face |
 | ../refs/view_only/sv_se_sphere.png | Oct 2022 | photo sphere on the field | SE face, canopy, NE drum |
 | ../refs/ref1_roof_soloviev.jpg (CC BY 4.0) | undated (TELUS canopy era) | near-nadir drone | roof, mech box, canopy, decks |
+| ../refs/ref2_field_side_soloviev.jpg (CC BY 4.0) | 2024-05-06 | oblique drone view from the SE | field side, patio, round blocks, roof plant |
 | ../refs/view_only/vo_uc_aerial.jpg | older ("ROGERS" canopy) | oblique aerial from the S | SE face massing |
 
 Street View: Google car panos render black headless; headed agent-browser worked. No 2025-26
 imagery found; nothing suggests exterior changes since 2022-24 (the F02 renovation was interior).
 
+## What changed on 2026-12-21
+
+| Part | Before | Now | Evidence |
+|---|---|---|---|
+| Field face | tall gridded glass above, low glass row below | tall black glass wall (0.6-6.1 m) with thin red lines, open patio at 7.3 m above it with posts, rail and the box wall behind | ref2 May 2024, sv_se_sphere Oct 2022 |
+| End blocks | yellow quarter drums, 5 slits | pale concrete, 5 tall light windows on the curve, green glass rail, straight window wall into the berm, planter and outside stair | ref1 2024, ref2 May 2024, sv_se_sphere Oct 2022, plans F01 and F02 |
+| Walls | concrete-like panels with black joints | smooth pale grey siding | sv_nw, sv_w Jun 2024 |
+| NW face | flat wall, red mullions | F02 bends in 1.1 m to a bowed centre bay and overhangs the ground floor; near-black ribbon, thin dark mullions, red foot line, rubble plinth, fins | sv_nw, sv_w Jun 2024; plans F01, F02 |
+| W corner | red door in a 1 m recess | dark door under the cut-away corner, pillar on the SW side | sv_w Jun 2024 |
+| Red stripes | one level | step up with the berm: 4.2, 4.7, 5.25, then an upright and 7.4 m | sv_w Jun 2024, sv_ne Jun 2023 |
+| Roof plant | solid white box | open trough: NW screen, sloped SE screen, fan units between, pipe runs | ref1 2024, LiDAR 2020 |
+
 ## Massing
+
+`P(u, o)`: u from the S corner along the SE face (54.1 m), o out toward the field.
 
 | Part | Plan | Heights | Mark |
 |---|---|---|---|
-| Main box | OSM corners N (8.5, 44.7), W (-39.9, 21.8), S (-25.9, -8.9), E (23.0, 14.4); 53.5 x 33.5 m | 2 storeys, F02 at 4.4 | [seen, plan] |
-| Roof | monoslope, rises to the SE | 8.5 at the NW edge to 10.4 at the SE edge; parapet +0.4 (NW top 8.9) | [lidar] |
-| Mech box | u 12.2-42.5, o -30.6 to -22.9 (NW half of the roof) | top 10.6, four fan units | [seen ref1, lidar] |
-| SE strip | u 6.6-47.3, o 0-8.1 | F01 to 4.4, F02 hall to 10.0 | [lidar, plan, seen] |
-| Canopy | u 5.5-50.5, o 0-8.7, curved white sign band | roof edge 10.8, crest 12.3 at o 6, foot 10.0 | [lidar, seen] |
-| End blocks | OSM wedges (rounded), u 0-6.6 and 47.3-54.1, out to o 16 | deck 7.3, rail 8.1 | [lidar, seen ref1, plan stairs] |
+| Main box | OSM corners N (8.5, 44.7), W (-39.9, 21.8), S (-25.9, -8.9), E (23.0, 14.4) | F02 soffit 2.5, roof 7.8 (NW) to 10.25 (SE), red coping top 8.4 to 10.6 | [OSM, lidar, seen] |
+| NW ground floor | o -31.75, straight, fins to the F02 line | 0-2.5 | [plan F01, seen] |
+| Roof plant | u 12.0-42.2, o -30.3 to -22.6 | NW screen 10.1, SE screen 11.3 sloping down to the roof | [seen ref1, lidar] |
+| Field glass wall | o 6.1 at both ends, 4.9 between u 12.7 and 42.3 | 0.6-6.1, red lines at 0.6, 2.15, 3.7 | [plan F01; line heights read from ref2, +-0.4 m] |
+| Patio slab | front at o 9.0 | 6.1-7.3, rail to 8.4 | [lidar, seen] |
+| Canopy | u 5.1-49.2, o 0-7.9 | crest 12.3, foot 10.0 | [lidar, seen ref1] |
+| Round blocks | quarter ellipses 6.6 (S) and 6.2 (E) x 7.2 m, out to o 16.2; straight wall 10.4 m further | deck 7.3 | [plan F01, OSM, seen ref1] |
 
-Ground: flat at 0 on the NW (parking) and SE (field) sides [lidar]. The stadium berms rise to
-6-7 m around both end blocks and along the SE half of the SW face [lidar, seen sv_w]; the model
-keeps walls down to z 0 there (viewer ground is flat).
+The LiDAR raster sits about 0.8 m further toward the field than OSM and the photos; o values are corrected for it.
 
 ## Faces
 
-- NW (parking) [seen sv_nw]: light grey metal panels; low plinth; continuous dark ground-floor
-  ribbon glazing 0.6-2.7 m with red frames; red stripes at 2.7 and 4.5-4.7; red band under a
-  light coping lip at the top. Centre bay (~6 m, mid-face) between two pilasters, extra red stripe
-  at 6.4 and a sign panel (modelled blank). Red louvre panel on F02 near the W corner [seen sv_w].
-  W-corner entrance glazing, 1.0 m recess [seen sv_w].
-- SW [seen sv_w]: no door; four tall F01 windows, two narrow F02 windows, red stripe
-  at F02 on the NW half, sign panel (blank). SE half buried in the berm [seen].
-- NE [seen sv_ne]: two F02 windows, two ground windows (sill 0.8) and a low grille near the N end, red stripe
-  at F02. Exact window positions read from an oblique view [inferred +-1 m].
-- SE (field) [seen sv_se_sphere, vo_uc_aerial]: white curved canopy band; dark F02 glazing behind a
-  balcony with a silver railing at 4.4; F01 dark glazing under a balcony-edge band; cream rounded
-  end blocks with vertical slot windows. F01 SE wall, F02 glass set-back (o 6) and mullion rhythm
-  [inferred: hidden by the end-zone fence/shadow].
-- Roof [seen ref1]: pale blue-grey membrane, red coping all round, white-topped mech box.
+- NW [seen sv_nw, sv_w]: siding, stripe at 4.2, a second one at 6.05 in the bay, pilasters, blank sign panel, red louvre with two dividers over
+  the entrance. N end: dark loading opening [seen through trees, extent inferred].
+- SW [seen sv_w]: four ground windows and two F02 windows with red frames, low stripe at 0.95 between the ground windows, blank sign panel.
+- NE [seen sv_ne]: two ground and two F02 windows with red frames, small 3 x 2 pane window, blank sign panel.
+- SE [seen ref2, sv_se_sphere]: see the table above. Glass joints every 3 m [inferred]. The wall behind the patio is the box siding [seen
+  sv_se_sphere: pale, vertically ribbed]; doors in it are not visible and not modelled.
+- Roof [seen ref1]: pale blue-grey membrane, red coping, pipe runs, guard rail round the hatch, six small vents.
 
 ## Known gaps
 
-- Canopy sign text, Olympic logos and banners omitted (signage rule).
-- Roof pipes, small units, hatch not modelled.
-- Berm/terrain not modelled; end blocks and the SW face show full height above flat ground.
+- Canopy sign, team logo, Olympic emblem and lettering left out (signage rule). Patio furniture and tents left out (movable).
+- The siding's fine vertical ribs are not drawn: they do not show from 25 m.
+- The berm is terrain. The app's 16 m terrain stays flat up to 3-4 m from the round blocks, so more of their foot shows than in the photos,
+  and the concourse behind them (6.5-7 m in LiDAR) is lower. The window wall and planter foot follow the app's ground.
+- The red fence and the paved concourse beside the building are not part of this model.
 
 ## Entrances (modelled with `ak.entrance`)
 
-No OSM entrance node within 100 m of the footprint (data/osm_paths.json). Position and look from the Street View shots (view only, Jun 2023/2024).
+No OSM entrance node within 100 m of the footprint (data/osm_paths.json).
 
 | Entrance | Where | Look | Mark |
 |---|---|---|---|
-| W corner, NW face | NW face, last 3.3-0.7 m before the W corner | 2 glazed leaves, transom, 1.0 m dark recess, no canopy, no steps, flat threshold | [seen sv_w Jun 2024]; leaf frame colour (dark, red-trimmed) [inferred] |
+| W corner, NW face | NW face, 3.7-0.5 m before the W corner, on the ground-floor plane | dark storefront, 2 glazed leaves, under the F02 corner, no canopy, no steps, flat threshold | [seen sv_w Jun 2024]; leaf widths [inferred] |
 
-Seen NOT to exist (removed): SW-face corner double door (photo shows windows there, sv_w); NE-face service doors (photo shows
-2 red-framed dark windows ~1 x 1.2 m, sill 0.8, now modelled as windows, sv_ne Jun 2023).
-NW centre bay red stripe is curved [seen sv_nw], modelled as a 0.35 m arch.
-Still [inferred]: leaf frame colour and exact leaf widths (dark glazing, no close shot); any F01 door on the SE (field) face (none visible, hidden by fence).
-Camera `ent_NW`; before/after `renders/ent_NW_before_after.jpg` (before = main-branch model | after).
+A dark door at the foot of each outside stair, under the terrace [plan F02, inferred look]. No door on the SW and NE faces [seen].
+Camera `ent_NW`; before and after in `renders/ent_NW_before_after.jpg`.

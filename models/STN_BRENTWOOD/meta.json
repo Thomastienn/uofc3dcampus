@@ -4,47 +4,45 @@
     51.0871744,
     -114.132098
   ],
-  "height_m": 16.37,
-  "triangles": 9513,
-  "bytes": 164488,
-  "bytes_with_texture": 268528,
-  "draw_calls": 7,
+  "height_m": 15.08,
+  "triangles": 19919,
+  "bytes": 328536,
+  "bytes_with_texture": 352768,
+  "draw_calls": 6,
   "materials": [
     "cf_concrete_grey",
-    "cf_glass_clear",
-    "cf_glass_green",
-    "cf_metal_white",
-    "cf_pavement",
+    "cf_glass_dark",
+    "cf_glass_skylight",
     "cf_rooftop_mech",
-    "cf_sandstone"
+    "cf_stucco",
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "STN_BRENTWOOD_md.glb",
-      "triangles": 3457,
-      "bytes": 67848,
-      "bytes_with_texture": 171888,
-      "draw_calls": 7,
+      "triangles": 5907,
+      "bytes": 112576,
+      "bytes_with_texture": 136808,
+      "draw_calls": 6,
       "materials": [
         "cf_concrete_grey",
-        "cf_glass_clear",
-        "cf_glass_green",
-        "cf_metal_white",
-        "cf_pavement",
+        "cf_glass_dark",
+        "cf_glass_skylight",
         "cf_rooftop_mech",
-        "cf_sandstone"
+        "cf_stucco",
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "STN_BRENTWOOD_lo.glb",
-      "triangles": 311,
-      "bytes": 11836,
-      "bytes_with_texture": 25712,
+      "triangles": 1229,
+      "bytes": 32528,
+      "bytes_with_texture": 43824,
       "draw_calls": 3,
       "materials": [
-        "cf_concrete_grey",
-        "cf_glass_green",
-        "cf_metal_white"
+        "cf_glass_skylight",
+        "cf_stucco",
+        "cf_trim_white"
       ]
     }
   },
@@ -66,9 +64,8 @@
     "way/1330535433",
     "way/1330535424",
     "way/270483741",
-    "way/1459372749",
     "way/1225411187",
     "way/1225411194"
   ],
-  "notes": "Footprints from OSM (ODbL), see refpack/REFS.md. Street/top of rail at z = -0.5, platform top 0.99 m over rail; heights from City of Calgary 3D Buildings (struct 1371964, 1371963) and photos; bridge deck level from stair step counts."
+  "notes": "Footprints from OSM (ODbL), see refpack/REFS.md. Street/top of rail at z = -0.5, platform top 0.99 m over rail; heights measured in Street View of Jul 2026 and checked against LiDAR 2020; roofs from the City aerial of Sep 2026."
 }

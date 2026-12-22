@@ -11,6 +11,25 @@ Marks: **[seen]** in a listed photo (ref = committable, vo = view-only), **[plan
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/270493221
 (51.0800603, -114.1325642). z 0 = floor 1.
 
+## Change 2026-12-21: the building as it stands in Jul 2026
+
+The south part and upper box were reclad in white after ref1 (2017). The model now follows the Jul 2026
+photos; from ref1 only what no newer source shows (W base, north wing panels) is kept.
+
+| Item | Value | Mark |
+|---|---|---|
+| S part, E face | white panels; 9 bays of 3.28 m, piers 0.5 x 0.4 m rising 0.3 m over the parapet, southernmost at y -51.3, blank S end; 3 rows of 2.4 x 1.45 m grey-green windows, sills 0.95 + 4.43 k; opening pane 0.62 m on alternating sides; slate fin 0.14 x 0.3 x 4.4 m beside the pane | [seen sv_E_lawn_w, sv_E_yard_sw, Jul 2026]; fin and pier depth [inferred] |
+| S part, W face | the same, 11 bays | [seen vo_esri_z20, date unknown]: piers, 3 rows, fins, blank S end, white down to a ledge near z 0 |
+| W base below z 0 | grey-beige, one 1.0 x 0.85 m window per bay under the ledge | [seen ref1, 2017]; not seen since |
+| NE corner block | cream panels, x to 20.7, y -20.8..-14.8, top 15.0, dark coping | [seen sv_E_yard_sw/w, Jul 2026]; top [lidar 2020]; W edge x 18 [inferred] |
+| Upper box | plain white, faint joints: a 2.1 m course under the rim, taller ones below, panels about 2.6 m wide, each course shifted half a panel; x -3.6..17.4, N edge y -39.2, roof 19.1, rim 20.1 | [seen sv_E_yard_sw, sv_E_lawn_w, Jul 2026] on the E face; joints on the other faces and the 3.6 m course height [inferred]; edges and rim [lidar 2020] |
+| S corners | the S part ends at y -55.2; W and E of the box the 3.4 m to ENF are open ground, the box runs down to grade there | [seen vo_esri_z20]; [lidar 2020]. OSM draws them filled |
+| North wing | no windows: smooth panels about 2.6 x 2.4 m, tan roof | S end wall [seen ref1, 2017, left edge]; other W walls [seen vo_esri_z20, plain]; E side [inferred], against ENG |
+| Roof | pale membrane; plant 4.2 x 1.4 x 2 m, 3 round stacks 1.1 m wide to z 21.9 | [seen vo_esri_z20, sv_E_yard_sw]; stack top [lidar 2020] over 21.7; plant height [inferred] |
+
+Eye heights of the Street View cameras are fitted to the pier tops (yard 2.3, lawn 0.0). The audit's "N wing narrow
+bays" are the S part's W face: the refitted ref1 camera puts them S of y -14.9.
+
 ## Photos
 
 | File | Licence | Viewpoint | Shows |
@@ -40,22 +59,24 @@ The Esri image matches it. Nodes shared with ENG (link and E edge) are moved 8-1
 |---|---|---|
 | Footprint | OSM ring, split at y -14.9 (Esri roof step; the ENG link lands on it) | [seen] aerial |
 | North wing (y > -14.9, sawtooth W face) | 3 window rows, roof 9.7, parapet top 10.3 (was 12.0 / 12.6) | 3 rows [seen] ref1; roof [lidar] NRCan HRDEM 2020 DSM 1125.24 m asl, flat (+-0.1) over 797 m2, 3.6 m under END's and the south part's roofs (1128.8); z 0 = 1115.5 m asl (viewer base). The south part and the upper box follow the same DSM (rows below) |
-| South part (y -14.9..-58.8) | 3 window rows over z 0, roof 13.3, parapet top 13.9 (was 13.8 / 14.4 from the Esri lean) | [lidar] DSM 1128.84 m asl, flat over 441 m2 (= END's roof) |
-| Upper box | x -3.7..16.1, y -39.4..S wall, top 19.1 (was 19.6 from the Esri lean) | [seen] Esri roof (lean-corrected); top [lidar] DSM 1134.64 m asl over 228 m2. Probably the lecture theatres [inferred]. ENF's P1 east box (19.4) stands right S of it |
-| Rooftop units | 6 x 2.5 x 1.5 m on the south part, N of the box | [seen] aerial; size [inferred] |
+| South part (y -14.9..-55.2) | 3 window rows over z 0, roof 13.3, parapet top 13.9 (was 13.8 / 14.4 from the Esri lean) | [lidar] DSM 1128.84 m asl, flat over 441 m2 (= END's roof) |
+| Upper box | x -3.6..17.4, y -39.2..S wall, roof 19.1, rim 20.1 | [seen] Esri roof (lean-corrected); top [lidar] DSM 1134.64 m asl over 228 m2. Probably the lecture theatres [inferred]. ENF's P1 east box (19.4) stands right S of it |
 | Walls below z 0 | every wall runs down to its lowest grade 1.5 m outside [lidar DTM]: W lot -5.5 and N-wing E court -4.5 as one B1 window row; elsewhere a plain plinth (S -5.0, NW end -2.9, W lane -2.1, E lane -1.8) | grade [lidar]; B1 windows on the W lot side [seen] ref1, elsewhere [inferred] |
 
 ## Materials (archkit, shared PBR library)
 
 | Face | Material | Mark |
 |---|---|---|
-| North wing, south part | `cf_precast_cream` tinted (0.86, 0.82, 0.75), windows `cf_glass_dark` recessed 0.2 m with `cf_concrete_grey` sills, piers 0.5 x 0.15 m between windows in a lighter tint (3 rows, 1.8 m wide every 3 m) | rows/piers [seen] ref1 (W face, sawtooth wing); E face of the south part [seen] vo; window width/pitch [inferred] |
-| Upper box | `cf_precast_cream` tinted (0.88, 0.83, 0.76), blank | [inferred] (seen only from above) |
-| Roofs | `cf_roof_grey`, `cf_trim_dark` coping, 0.6 m parapet | [seen] aerial; colours [inferred] |
-| Rooftop unit | `cf_rooftop_mech`, 6 x 2.5 x 1.5 m | [seen] aerial; size [inferred] |
+| North wing, W base | `cf_precast_cream` tinted (0.90, 0.91, 0.90), hairline joints | [seen] ref1 |
+| South part | `cf_trim_white`; fins `cf_mullion_silver` darkened to slate | [seen] sv |
+| Corner block | `cf_precast_cream` | [seen] sv |
+| Upper box | `cf_metal_white` | [seen] sv |
+| Windows | `cf_glass_clear` tinted (0.98, 0.97, 0.92) | [seen] sv |
+| Roofs | `cf_roof_white` tinted (0.78, 0.80, 0.80); north wing in its panel colour | [seen] sat |
+| Plant, stacks | `cf_mullion_silver`, darkened on the stacks | [seen] sv, sat |
 | Entrances | `cf_mullion_silver` frames, `cf_glass_clear` (service: `cf_trim_dark` panels) | [inferred] |
 
-lo tier merges coping onto roof, mullion/clear glass onto dark glass, rooftop unit and sills onto precast.
+lo tier merges box panels, roofs, fins and metal onto the white trim, dark trim onto glass.
 
 ## Entrances (ak.entrance; OSM nodes via models/_tools/osm_doors.py, ids not kept in data/osm_paths.json)
 
@@ -63,7 +84,7 @@ lo tier merges coping onto roof, mullion/clear glass onto dark glass, rooftop un
 |---|---|---|---|
 | main (-5.9, 3.1) | entrance=yes, wheelchair=yes, access=permissive | single leaf in the 1.38 m edge of the sawtooth notch on the W face, floor at W lane grade -2.1 (below z 0: B1 level) | position [seen] OSM; look [inferred] |
 | north (-5.8, 37.0) | entrance=yes | single leaf in the 1.0 m notch edge, grade -2.9 | position [seen] OSM; look [inferred] |
-| service (-7.5, -53.2) | entrance=service | double door, opaque dark panels, S part W face on the W lot, floor -5.48 | position [seen] OSM; look [inferred]. ref1 shows a door with steps near the middle of the W face, not matched to an OSM node |
+| service (-7.5, -53.2) | entrance=service | double door, opaque dark panels, centred on the node, S part W face on the W lot, floor -5.48 | position [seen] OSM; look [inferred]. ref1 shows a door with steps near the middle of the W face, not matched to an OSM node |
 
 Rejected nodes: (15.7, -11.6) level 1 = ENG link; (15.5, -1.0) level 0 = ENG side; (-19, 47) and
 the staircase / service nodes at y < -68 are in the yard, off the footprint. Eye-level cameras:
@@ -73,17 +94,18 @@ this remodel). No canopies, steps or ramps modelled: unseen.
 
 ## Known gaps
 
-Window width/pitch, glass colour, entrance looks, box facades, rooftop-unit sizes are [inferred].
+No photo of the W face, the north wing or any door since 2017; entrance looks are [inferred].
+ENF's N wall is now in view in the two open S corners; ENF models it plain there.
 Old modelkit build: git history of models/ENE/build.py.
 
 ## Neighbour checks
 
 Shapely on the glbs in the ENE frame (work/check.py, not committed): gap to END 0.076 m, ENF
 0.070 m, ENG 0.053 m, CCIT 12.6 m; no footprint overlap; no coplanar overlapping triangles. ENE's N
-parapet top (10.3, LiDAR) sits under END's, with the walls 7.6 cm apart.
+parapet top (10.3, LiDAR) sits under END's, with the walls 7.6 cm apart. Not rerun after 2026-12-21: the corner block
+(x 18..20.7) was only checked against the numbers in ENG's build.py (link ends x 17.3, y -14.7).
 
 ## ref1 camera
 
-Set by hand (no fit): loc (-91.0, -43.0, 1.6), target (8.03, -56.92, 19.95), 40 mm, matched on the
-context render (ENF's W end at the right edge, ENE's W face behind the trees). The first pass's fit
-(rms 12.6 px) had matched ENF's wall to ENE's south-west corner.
+Fitted to ENF's W end and the S part's NW corner (each within 10 px): eye (-102.2, -4.1, -3.3), heading 113.7,
+pitch 9.5, vertical fov 35.4; the photo's 2 degree roll is left out.

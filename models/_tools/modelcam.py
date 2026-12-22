@@ -119,33 +119,32 @@ def fit_camera(world, px, size, guess=None, iters=60):
 
 
 # -------------------------------------------------------------------- render ----
+SKY, SUN = 0.7, 2.6   # calibrated: 64 % grey on a sunlit wall renders 64 %
+
+
 def render_setup(scene=None, samples=32):
-    """Cycles CPU, sky + sun, dark-green ground; returns the temporary objects."""
+    """Cycles (on the GPU when there is one), neutral sky + white sun, dark-green ground; returns the temporary objects. A sunlit wall renders in its
+    own library colour. Env MK_GROUND: ground height in metres (default 0), for views of storeys below z = 0."""
     scene = scene or bpy.context.scene
     scene.render.engine = "CYCLES"
     pick_device(scene)
     scene.cycles.samples = samples
     scene.cycles.use_denoising = True
     scene.view_settings.view_transform = "Standard"
-    scene.view_settings.exposure = -0.9
+    scene.view_settings.exposure = 0
     world = bpy.data.worlds.new("World")
     scene.world = world
     nt = world.node_tree
     bg = nt.nodes["Background"]
-    sky = nt.nodes.new("ShaderNodeTexSky")
-    try:
-        sky.sun_elevation = math.radians(35)
-        sky.sun_rotation = math.radians(150)
-    except AttributeError:
-        pass
-    nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
-    bg.inputs["Strength"].default_value = 0.12
+    bg.inputs["Color"].default_value = (0.86, 0.93, 1.0, 1)  # near neutral: a warm or blue sky shifts every colour against the photo
+    bg.inputs["Strength"].default_value = SKY
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-    sun.data.energy = 2.5
-    sun.rotation_euler = (math.radians(50), 0, math.radians(150))
+    sun.data.energy = SUN
+    sun.rotation_euler = (math.radians(50), 0, math.radians(-30))  # from the SSW, as in most photos
     scene.collection.objects.link(sun)
     gm = bpy.data.meshes.new("ground")
-    gm.from_pydata([(-800, -800, -0.02), (800, -800, -0.02), (800, 800, -0.02), (-800, 800, -0.02)], [], [(0, 1, 2, 3)])
+    z = float(os.environ.get("MK_GROUND") or 0) - 0.02
+    gm.from_pydata([(-800, -800, z), (800, -800, z), (800, 800, z), (-800, 800, z)], [], [(0, 1, 2, 3)])
     mat = bpy.data.materials.new("ground")
     mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.14, 0.16, 0.13, 1)
     gm.materials.append(mat)

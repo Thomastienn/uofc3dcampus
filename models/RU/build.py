@@ -1,15 +1,15 @@
 """RU: Rundle Hall, 1965 Y-plan residence (twin of Kananaskis Hall, KA), archkit build.
-Three 7-storey wings (roof about 21 m) around a hexagonal centre (about 25 m) with a set-back
-penthouse (about 26.6 m), pier-and-spandrel precast facade over a half-sunk basement row.
-References and [seen]/[inferred] tags: refpack/REFS.md.
+Three 7-storey wings (roof about 21 m) around a hexagonal core (about 25 m) with a set-back penthouse (about
+26.6 m). Cream pier-and-spandrel precast over a half-sunk basement row; blank panelled wing ends; red and
+blue-grey stair glazing in the notch of each wing end and over the NE door; open roof terrace on the west.
+References and [seen]/[inferred] tags: refpack/REFS.md. Photos: Street View Jun-Aug 2026, City aerial Sep 2026.
 
 OSM way/25619424 ring (outlines.json osm_footprint), vertex ids below are indices into that ring.
 Entrances (OSM positions from data/osm_paths.json; node ids not looked up, Overpass blocked):
-  W junction (7,13), entrance=yes at (-10.4, 2.1): main entrance [position OSM; look seen sv 2026-06: dark leaves,
-    glazed top and transom, brick-infill side windows, 2 steps, thin canopy, rubble wall right]
-  NE junction (34,0), entrance=yes at (5.3, 6.4): courtyard entrance [position OSM; look seen sv 2026-06: dark leaves
-    in a recess, flush path, no canopy, no steps, red panels above]
-  SW wing end jog (18,19), entrance=exit at (-21.8, -27.0): single service/exit door [inferred look]
+  W junction (7,13), entrance=yes at (-10.4, 2.1): main entrance [look seen sv 2026-06]
+  NE junction (34,0), entrance=yes at (5.3, 6.4): courtyard entrance [look seen sv 2026-06]
+  SW wing end notch (17,19), entrance=exit at (-21.8, -27.0): stair exit [look from the same notch of the E wing,
+    seen sv_face_NE_wing 2026-06]
 z = 0 is the ground at the entrances (LiDAR ground is within 0.2 m all round).
 """
 
@@ -24,10 +24,10 @@ import modelkit as mk  # noqa: E402
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
-REFS = 1                         # ref1_qyd_aerial.jpg (distant winter aerial); KA photos are of the twin
-PRE, GLS, CON, GRV = "cf_precast_cream", "cf_glass_dark", "cf_concrete_grey", "cf_roof_gravel"
-BRZ, CLR, TEAL, RUST = "cf_mullion_bronze", "cf_glass_clear", "cf_glass_green", "cf_metal_corten"
-LO_MERGE = {CON: PRE, BRZ: GLS, CLR: GLS, TEAL: GLS, RUST: GLS}
+REFS = 1                         # ref1_qyd_aerial.jpg (distant winter aerial)
+PRE, GLS, CON, ROOFM = "cf_precast_cream", "cf_glass_blue", "cf_concrete_grey", "cf_roof_grey"
+BRZ, AGG = "cf_mullion_bronze", "cf_aggregate"
+LO_MERGE = {CON: PRE, AGG: PRE, BRZ: GLS}
 
 
 def _cam(w, u, du, out, z=1.7):
@@ -37,192 +37,278 @@ def _cam(w, u, du, out, z=1.7):
 _P = [tuple(p) for p in O["osm_footprint"]]
 _W = ak.walls([_P[i] for i in (7, 13)] + [(0, 0)])[0]      # W junction chord, for the camera only
 _NE = ak.walls([_P[i] for i in (34, 0)] + [(0, 0)])[0]
-_X = ak.walls([_P[18], _P[19], (0, 0)])[0]
+_X = ak.walls([_P[17], _P[19], (0, 0)])[0]
 CAMERAS = {"ent_W": _cam(_W, 5.16, 3.0, 11.0), "ent_NE": _cam(_NE, 5.3, 3.0, 11.0),
-           "ent_exit": _cam(_X, 0.75, 1.5, 7.0)}
-VIEWS = {"sv_W": ak.sv_cam(-35, 2, 2.5, 90, 0, 45, (768, 346)),
-         "sv_W_close": ak.sv_cam(-35, 2, 2.5, 90, 0, 20, (768, 346))}   # pano 25 m W of the door [seen sv 2026-06]
+           "ent_exit": _cam(_X, 1.3, 2.5, 9.0)}
+VIEWS = {"sv_W": ak.sv_cam(-32, 1.4, 2.6, 90, 0, 45, (768, 346)),          # panos: refs/view_only/SHOTS.md
+         "sv_W_close": ak.sv_cam(-32, 1.4, 2.6, 90, 0, 20, (768, 346)),
+         "sv_NE": ak.sv_cam(20.8, 24.6, 2.6, 220, 0, 40, (768, 346)),
+         "sv_NE_close": ak.sv_cam(20.8, 24.6, 2.6, 220, 0, 18, (768, 346)),
+         "sv_face_NE_wing": ak.sv_cam(20.8, 24.6, 2.6, 170, 0, 80, (768, 346)),
+         "sv_face_SW_wing": ak.sv_cam(-36, -20, 2.6, 60, 0, 80, (768, 346)),
+         "sv_E": ak.sv_cam(45, -9.2, 2.6, 270, 0, 80, (768, 346)),
+         "top": (((-1, 2, 160), (-1, 2.01, 0), 60.0), (768, 480)),
+         "terrace": (((-46, 14, 44), (-6, 0, 22), 50.0), (768, 480)),
+         "ends": (((60, 28, 22), (14, 0, 10), 32.0), (768, 480))}
 
 # ------------------------------------------------------------ heights ----
-# metres above z = 0 [lidar: HRDEM DSM minus ground 0.15 m: wing 21.2, hex 24.9, penthouse 26.7]
-BASE = 1.65                      # half-sunk basement row with low windows [seen KA ref1, vo_ucal_ka_exterior]
-STOREY = 2.75                    # 7 window rows over it [seen KA ref1; OSM building:levels=7]
-ROOF = BASE + 7 * STOREY         # 20.9
-WING_TOP = ROOF + 0.3            # parapet top 21.2 [lidar]
-CORE_TOP = 24.8                  # hexagonal centre [lidar 24.9]
-PENT_TOP = 26.6                  # [lidar 26.7; no taller plant, unlike KA]
-WALL = (0.93, 0.90, 0.84)        # tan precast spandrels [seen KA vo_ucal_ka_exterior]
-FOOT = (0.62, 0.60, 0.56)        # grey basement band [seen KA ref1]
+# metres above z = 0 [lidar: HRDEM DSM minus ground: wing roof 21.2, core 24.9, penthouse 26.7, terrace 21.3]
+BASE = 1.65                      # half-sunk basement row with low windows [seen sv 2026-06]
+STOREY = 2.75                    # 7 window rows over it [seen sv_face_NE_wing 2026-06]
+ROOF = 21.2                      # wing roof: flat, slab rim, no parapet [lidar; aerial 2026-09]
+CORE_TOP = 24.8
+PENT_TOP = 26.6
 Z0 = -0.3                        # wall foot: viewer ground along the ring varies -0.23..+0.06
 
+# tints: [sampled sv_face_NE_wing 2026-06 and aerial 2026-09]
+END = (1.0, 0.99, 0.98)          # wing ends: exposed aggregate, pinkish grey-beige
+RED, BLUE, DARK = (0.90, 0.31, 0.36), (1.0, 1.0, 1.0), (0.50, 0.55, 0.66)   # red is PRE, the others GLS
+GRAVEL, SLAB, SHEET, EDGE = (1.0, 0.96, 0.87), (0.76, 0.75, 0.73), (0.72, 0.76, 0.85), (0.5, 0.6, 0.7)
+BROWN, LEAF, RUBBLE = (0.55, 0.38, 0.30), (0.40, 0.31, 0.27), (0.60, 0.55, 0.50)
+
 CORE = [7, 13, 21, 24, 34, 0]
-WINGS = [[0, 1, 2, 3, 4, 6, 7], [13, 14, 15, 16, 17, 18, 19, 20, 21], [24, 25, 26, 27, 28, 31, 33, 34]]
-LONG = {(0, 1), (6, 7), (13, 14), (20, 21), (24, 25), (33, 34)}
-ENDS = {(3, 4), (16, 17), (27, 28)}
-RED, DARK = (0.78, 0.30, 0.28), (0.45, 0.5, 0.52)
-PANELS = [(RED, DARK), (TEAL, RED), (DARK, TEAL), (RED, TEAL), (TEAL, DARK), (DARK, RED), (RED, RED)]
+WINGS = [[0, 1, 2, 3, 4, 5, 6, 7], [13, 14, 15, 16, 17, 19, 20, 21], [24, 25, 26, 27, 28, 31, 32, 34]]
+LONG = {(0, 1), (6, 7), (13, 14), (20, 21), (24, 25), (32, 34)}
+NOTCH = {(4, 5): None, (17, 19): "exit", (28, 31): "exit"}
+R, D = RED, DARK
+# stair glazing per window row, from the 1st to the 7th storey; the rows between are blue-grey
+END_ROWS = [(D, R), (R, R), (D, R), (D, R), (R, R), (D, R), (D, R)]          # [seen sv_face_NE_wing 2026-06]
+NE_ROWS = [(R, D, R), (D, R, D), (R, D, R), (R, R, D), (D, R, R), (D, R, D), (R, D, R)]  # 1, 4, 5, 6 seen; 2, 3, 7 [inferred]
 
 
-def rows():
-    return [(BASE + k * STOREY + 0.85, BASE + k * STOREY + 2.25) for k in range(7)]
+def win_rows(k0=0):
+    return [(BASE + k * STOREY + 0.85, BASE + k * STOREY + 2.25) for k in range(k0, 7)]
 
 
-def _wall(K, w, ups, lows=(), u0=0.0, u1=None, top=WING_TOP):
-    """Basement band (grey, low windows) and the 7-storey pier-and-spandrel wall above it."""
-    with K.tinted(FOOT):
-        ak.punched(K, w, Z0, BASE, CON, lows, GLS, depth=0.1, frame=BRZ, u0=u0, u1=u1)
-    with K.tinted(WALL):
-        ak.punched(K, w, BASE, top, PRE, ups, GLS, depth=0.15, mullion=2.2, frame=BRZ, sill=CON, u0=u0, u1=u1)
+def windows(K, w, ops):
+    """Bronze bars of each window: a wide pane between narrow vents [seen sv_NE 2026-06]."""
+    for a, b, z0, z1 in ops:
+        for f in ((0.2, 0.8) if b - a < 2.5 else (0.17, 0.3, 0.8)) if z1 - z0 > 0.8 else (0.33, 0.67):
+            u = a + f * (b - a)
+            w.quad(K, "md", BRZ, u - 0.035, u + 0.035, z0, z1, -0.12)
+
+
+def wall(K, w, ops, u0=0.0, u1=None, z0=Z0, sill=None):
+    ak.punched(K, w, z0, ROOF, PRE, ops, GLS, depth=0.16, frame=BRZ, sill=sill, u0=u0, u1=u1)
+    windows(K, w, ops)
+
+
+def bow(K, w, mat, a, b, z0, z1, d):
+    """Spandrel that bows out between two piers [seen sv_face_NE_wing, sv_W 2026-06; depth about 0.12 m]."""
+    s = 0.27 * (b - a)
+    pts = [(a, 0), (a + s, d), (b - s, d), (b, 0)]
+    for (ua, oa), (ub, ob) in zip(pts, pts[1:]):
+        K.face("hi", mat, [w.p(ua, oa, z0), w.p(ub, ob, z0), w.p(ub, ob, z1), w.p(ua, oa, z1)], (*w.n, 0))
+    for z, up in ((z0, False), (z1, True)):
+        K.poly("hi", mat, [w.p(u, o, 0)[:2] for u, o in pts], z, up)
 
 
 def long_face(K, w):
     n = max(1, round(w.L / 3.75))
     bay = w.L / n
-    ops = [(i * bay + 0.4, (i + 1) * bay - 0.4) for i in range(n)]
-    rw = rows()
-    with K.tinted(WALL):            # bowed spandrels, approximated by a slab 7 cm proud [seen sv 2026-06; slab not curve]
-        for a, b in ops:
-            for k in range(6):
-                w.box(K, "hi", PRE, a, b, rw[k][1] + 0.02, rw[k + 1][0] - 0.02, 0.0, 0.07)
-    _wall(K, w, [(a, b, z0, z1) for a, b in ops for z0, z1 in rows()], [(a, b, 0.2, 0.95) for a, b in ops])
-    ak.piers(K, w, [min(max(i * bay, 0.23), w.L - 0.23) for i in range(n + 1)], 0.45, Z0 + 0.01, WING_TOP - 0.1, 0.22, PRE)
+    rw = win_rows()
+    ops = [(i * bay + 0.26, (i + 1) * bay - 0.26) for i in range(n)]
+    wall(K, w, [(a, b, z0, z1) for a, b in ops for z0, z1 in [(0.2, 0.95)] + rw])
+    lows = [0.95] + [z1 for _, z1 in rw]
+    highs = [z0 for z0, _ in rw] + [ROOF - 0.15]
+    for a, b in ops:
+        for z0, z1 in zip(lows, highs):
+            bow(K, w, PRE, a, b, z0 + 0.01, z1 - 0.01, 0.12)
+        with K.tinted(EDGE):
+            bow(K, w, BRZ, a, b, ROOF - 0.15, ROOF + 0.01, 0.17)
+    us = [min(max(i * bay, 0.23), w.L - 0.23) for i in range(n + 1)]
+    ak.piers(K, w, us, 0.45, Z0 + 0.01, ROOF - 0.13, 0.28, PRE)
+    for u in us:
+        w.quad(K, "lo_only", PRE, u - 0.22, u + 0.22, Z0, ROOF - 0.15, 0.06)
 
 
 def end_face(K, w):
-    c = w.L / 2
-    _wall(K, w, [])
-    panel_strip(K, w, c - 1.6, c + 1.6, BASE)
-    ak.piers(K, w, [c - 1.8, c + 1.8], 0.4, Z0 + 0.01, WING_TOP - 0.1, 0.22, PRE)
+    """Blank cast panels with open joints: 1.38 m high, about 2 m wide [seen sv_E, sv_exit 2026-06, aerial 2026-09]."""
+    n, g = max(1, round(w.L / 2.1)), 0.02
+    zs = [Z0] + [BASE + k * STOREY / 2 for k in range(14)] + [ROOF]
+    with K.tinted(END):
+        w.quad(K, "lo_only", AGG, 0, w.L, Z0, ROOF)
+        for z0, z1 in zip(zs, zs[1:]):
+            for i in range(n):
+                w.quad(K, "md", AGG, i * w.L / n + (g if i else 0), (i + 1) * w.L / n - (g if i < n - 1 else 0), z0 + g, z1 - g)
+        with K.tinted((0.45, 0.45, 0.45)):
+            for z0, z1 in zip(zs, zs[1:]):
+                w.quad(K, "md", AGG, 0, w.L, z1 - g, z1 + (g if z1 < ROOF else 0))
+                for i in range(1, n):
+                    w.quad(K, "md", AGG, i * w.L / n - g, i * w.L / n + g, z0 + g, z1 - g)
+            w.quad(K, "md", AGG, 0, w.L, Z0, Z0 + g)
 
 
-def short_face(K, w):
-    c, h = w.L / 2, min(0.8, w.L / 2 - 0.6)
-    _wall(K, w, [(c - h, c + h, z0, z1) for z0, z1 in rows()] if w.L >= 2.8 else [])
+def stair_glass(K, w, u0, u1, rows):
+    """Red and dark panels at the window rows, blue-grey between them, bronze bars; z from the door up."""
+    n, rw = len(rows[0]), win_rows()
+    cu = [u0 + i * (u1 - u0) / n for i in range(n + 1)]
+    bands = [(*rw[k], rows[k]) for k in range(7)] + [(rw[k][1], rw[k + 1][0], (BLUE,) * n) for k in range(6)]
+    for z0, z1, cols in bands:
+        for a, b, c in zip(cu, cu[1:], cols):
+            with K.tinted(c):
+                w.quad(K, "lo", PRE if c == RED else GLS, a, b, z0, z1)
+    for u in cu:
+        c = min(max(u, u0 + 0.035), u1 - 0.035)
+        w.box(K, "md", BRZ, c - 0.035, c + 0.035, rw[0][0], rw[6][1], 0, 0.06)
+    for z in [z for z0, z1 in rw for z in (z0, z1)]:
+        w.quad(K, "md", BRZ, u0, u1, z - 0.03, z + 0.03, 0.03)
+    w.quad(K, "lo", PRE, u0, u1, rw[6][1], ROOF)
 
 
-def panel_strip(K, w, u0, u1, z0):
-    """Red / dark / teal infill panels of the stair glazing [seen KA vo_ucal_ka_exterior, KA only]."""
-    mid, n = (u0 + u1) / 2, 14
-    for k in range(n):
-        za, zb = z0 + (ROOF - z0) * k / n, z0 + (ROOF - z0) * (k + 1) / n
-        for (a, b), c in zip(((u0, mid), (mid, u1)), PANELS[k % len(PANELS)]):
-            mat = TEAL if c == TEAL else RUST if c == RED else GLS
-            with K.tinted((1, 1, 1) if c == TEAL else (0.9, 0.5, 0.45) if c == RED else DARK):
-                w.quad(K, "md", mat, a + 0.05, b - 0.05, za + 0.07, zb - 0.07, 0.05)
+def dark_door(K, w, u0, u1, z, head, top, doors, at=None, **kw):
+    """Brown leaves glazed in the upper part, dark glass over them [seen sv_NE_close, sv_W_close 2026-06]."""
+    at = (u0 + u1) / 2 if at is None else at
+    ak.entrance(K, w, u0, u1, z=z, doors=doors, leaf=0.95, at=at, head=head, top=top, recess=0.2, glass=(GLS, DARK),
+                frame=(BRZ, BROWN), wall=(BRZ, BROWN), stone=(CON, (0.8, 0.8, 0.8)), **kw)
+    with K.tinted(LEAF):
+        for i in range(doors):
+            c = at + (i - (doors - 1) / 2) * 0.95
+            w.quad(K, "md", CON, c - 0.38, c + 0.38, z + 0.1, z + 1.2, -0.18)
+    with K.tinted((0.7, 0.7, 0.7)):
+        w.quad(K, "lo", CON, u0, u1, Z0, z)
 
 
-def louvres(K, w):
-    gap = (w.L - 1.2) / 3
-    with K.tinted((0.5, 0.5, 0.5)):
-        for i in range(3):
-            w.box(K, "hi", CON, 0.6 + i * gap + 0.25, 0.6 + (i + 1) * gap - 0.25, 23.3, 24.3, 0, 0.05)
-
-
-def junction(K, w, door, top=2.5):
-    """Chamfer between two wings: window, entrance or panel strip, window; runs up into the hex centre."""
-    c = w.L / 2
-    win = [(u - 0.95, u + 0.95, z0, z1) for u in (1.65, w.L - 1.65) for z0, z1 in rows()]
-    low = [(u - 0.95, u + 0.95, 0.2, 0.95) for u in (1.65, w.L - 1.65)]
+def notch(K, w, door):
+    """Stair glazing in the notch between a long face and the wing end. The door is seen on the E wing and mapped
+    on the SW wing; the NW notch keeps dark glass at the foot [inferred]."""
+    u0, u1, foot = 0.35, w.L - 0.06, win_rows()[0][0]
+    for a, b in ((0, u0), (u1, w.L)):
+        w.quad(K, "lo", PRE, a, b, Z0, ROOF)
+    w.box(K, "md", PRE, 0.0, 0.3, Z0 + 0.01, ROOF - 0.13, 0, 0.12)
     if door:
-        h0, h1 = c - 1.45, c + 1.45
-        _wall(K, w, [o for o in win if o[1] < h0], [o for o in low if o[1] < h0], 0.0, h0, ROOF + 0.3)
-        _wall(K, w, [o for o in win if o[0] > h1], [o for o in low if o[0] > h1], h1, None, ROOF + 0.3)
-        with K.tinted(WALL):
-            w.quad(K, "lo", PRE, h0, h1, top, ROOF + 0.3)
-        if top < 2.6:                # red/blue strip over the NE door only [seen sv 2026-06]; none over the W door
-            panel_strip(K, w, c - 1.0, c + 1.0, 3.2)
+        dark_door(K, w, u0, u1, 0.0, 2.1, foot, 1, u0 + 0.75)
     else:
-        _wall(K, w, win, low, top=ROOF + 0.3)
-        panel_strip(K, w, c - 1.0, c + 1.0, BASE)
-    with K.tinted(WALL):
-        w.quad(K, "lo", PRE, 0, w.L, ROOF + 0.3, CORE_TOP)
-    ak.piers(K, w, [0.23, 3.15, w.L - 3.15, w.L - 0.23], 0.45, Z0 + 0.06, ROOF, 0.22, PRE)
-    louvres(K, w)
-    return c
+        with K.tinted(DARK):
+            w.quad(K, "lo", GLS, u0, u1, Z0, foot)
+    stair_glass(K, w, u0, u1, END_ROWS)
 
 
-def exit_door(K, w):
-    """Single leaf in the 1.5 m jog of the SW wing end [OSM entrance=exit; look inferred]."""
-    with K.tinted(WALL):
-        w.quad(K, "lo", PRE, 0, 0.25, Z0, WING_TOP)
-        w.quad(K, "lo", PRE, 1.25, w.L, Z0, WING_TOP)
-        w.quad(K, "lo", PRE, 0.25, 1.25, 2.35, WING_TOP)
-    ak.entrance(K, w, 0.25, 1.25, z=0.0, doors=1, leaf=0.75, head=2.3, top=2.35, recess=0.12,
-                glass=(CON, (0.35, 0.35, 0.38)), frame=BRZ, wall=BRZ)
+def junction(K, w, kind):
+    """Face between two wings: three equal window columns between slim piers [seen sv_W 2026-06; S: pier shadows and
+    no strip in the aerial 2026-09, windows as on the twin, KA sv_faceN 2026-08]. NE: the middle one is the stair glazing over the door [seen sv_NE 2026-06]."""
+    c, p = w.L / 2, min(2.7, (w.L - 1.5) / 3)
+    h, rw = p / 2 - 0.27, win_rows()
+    for s in (-1, 1):
+        a, b = c + s * p - h, c + s * p + h
+        ops = [(a, b, z0, z1) for z0, z1 in ([(2.5, 3.4)] + rw[1:] if kind == "W" else [(0.2, 0.95)] + rw)]
+        wall(K, w, ops, *((0.0, c - h) if s < 0 else (c + h, w.L)), sill=PRE)
+    if kind == "S":
+        wall(K, w, [(c - h, c + h, z0, z1) for z0, z1 in [(0.2, 0.95)] + rw], c - h, c + h, sill=PRE)
+    elif kind == "W":
+        wall(K, w, [(c - h, c + h, z0, z1) for z0, z1 in rw[1:]], c - h, c + h, z0=3.35, sill=PRE)
+        main_door(K, w, c, p, h)
+    else:
+        dark_door(K, w, c - h, c + h, 0.0, 2.05, rw[0][0], 2)
+        stair_glass(K, w, c - h, c + h, NE_ROWS)
+    ak.piers(K, w, [0.23] + [c + f * p for f in (-1.5, -0.5, 0.5, 1.5)] + [w.L - 0.23], 0.45,
+             Z0 + 0.06, ROOF - 0.13, 0.26, PRE)
+    if kind != "W":
+        w.quad(K, "lo", PRE, 0, w.L, ROOF, CORE_TOP)
+    if kind == "NE":                 # slots under the core roof [seen aerial 2026-09 as a dark line; 3 groups as on KA, sv 2026-08]
+        gap = (w.L - 1.2) / 3
+        with K.tinted(DARK):
+            for i in range(3):
+                w.quad(K, "md", GLS, 0.85 + i * gap, 0.35 + (i + 1) * gap, 23.4, 24.3, 0.03)
 
 
-DOOR_BROWN = (0.16, 0.10, 0.07)
-BRICK = (0.42, 0.25, 0.20)
+def main_door(K, w, c, p, h):
+    """W main door [seen sv_W, sv_W_close 2026-06]: canopy over all three columns, a window over a rubble panel on each
+    side, platform with 3 steps between low rubble walls."""
+    dark_door(K, w, c - h, c + h, 0.4, 2.75, 3.35, 2,
+              canopy=dict(out=1.7, z=3.8, thick=0.15, fascia=0.3, u=(c - 1.5 * p - 0.3, c + 1.5 * p + 0.3), mat=PRE),
+              steps=dict(ground=0.0, n=3, run=0.33, landing=1.1, u=(c - 2.4, c + 2.4)))
+    for s in (-1, 1):
+        far = 1.5 * p + 0.3
+        a, b = sorted((c + s * 2.41, c + s * far))
+        w.box(K, "hi", CON, a, b, Z0, 0.39, 0.0, 1.05)
+        with K.tinted(RUBBLE):
+            w.box(K, "md", CON, c + s * p - h, c + s * p + h, 0.4, 2.4, 0.0, 0.05)
+            w.box(K, "hi", CON, a, b, Z0, 0.75, 1.05, 1.45, back=True)
+        w.box(K, "hi", CON, a - 0.04, b + 0.04, 0.76, 0.84, 1.0, 1.5, back=True)
 
 
-def main_door(K, w, c, canopy_w=2.6):
-    """W main door [seen sv 2026-06 sv_W, sv_W_close]: dark brown leaf pair, dark glazed upper part with a lighter
-    transom (leaf glazing is 1/3 of the leaf in the photo; modelled as dark glass all over), dark frame, 2 concrete
-    steps (about 0.4 m), thin flat canopy about 3 piers wide, brick-infill side windows, low rubble wall right."""
-    ak.entrance(K, w, c - 1.45, c + 1.45, z=0.4, doors=2, leaf=0.95, head=2.5, top=2.9, recess=0.4,
-                glass=(CLR, (0.14, 0.12, 0.11)), transom=(3.4, 4.0, 4.2), frame=(BRZ, DOOR_BROWN), wall=(BRZ, DOOR_BROWN),
-                stone=(CON, (0.8, 0.8, 0.8)),
-                canopy=dict(out=1.6, z=3.25, thick=0.15, fascia=0.2, u=(c - canopy_w, c + canopy_w), mat=CON),
-                steps=dict(ground=0.0, n=2, run=0.33, landing=0.8, u=(c - 1.7, c + 1.7)))
-    for u0, u1 in ((c - 2.65, c - 1.55), (c + 1.55, c + 2.65)):
-        with K.tinted(BRICK):
-            w.box(K, "hi", CON, u0, u1, 0.0, 1.45, 0.0, 0.05)
-        with K.tinted((0.25, 0.27, 0.3)):
-            w.box(K, "hi", GLS, u0, u1, 1.45, 2.85, 0.0, 0.04)
-    with K.tinted((0.3, 0.29, 0.28)):
-        w.box(K, "hi", CON, c + 1.75, c + 3.3, 0.0, 0.55, 0.15, 1.3)
+def flat_roof(K, ring, z, rim, skip_last=False):
+    """Roof flush with the wall head: thin dark edge, light slab rim, gravel-grey field [seen aerial 2026-09]."""
+    outer, inner = mk.offset_ring(ring, 0.05), mk.offset_ring(ring, -rim)
+    n = len(ring)
+    for i in range(n):
+        j = (i + 1) % n
+        with K.tinted(SLAB):
+            K.face("lo", PRE, [(*outer[i], z), (*outer[j], z), (*inner[j], z), (*inner[i], z)], (0, 0, 1))
+        if not (skip_last and i == n - 1):
+            w = ak.walls(outer)[i]
+            with K.tinted(EDGE):
+                w.quad(K, "lo", BRZ, 0, w.L, z - 0.13, z)
+                K.face("md", BRZ, [(*outer[i], z - 0.13), (*outer[j], z - 0.13), (*ring[j], z - 0.13), (*ring[i], z - 0.13)], (0, 0, -1))
+    with K.tinted(GRAVEL):
+        K.poly("lo", ROOFM, inner, z)
 
 
-def ne_door(K, w, c):
-    """NE courtyard door [seen sv 2026-06 sv_NE, sv_NE_close]: dark leaves in a recess, flush with the path,
-    no canopy, no steps; leaf count and glazing hidden by a tree [inferred: 2 leaves, dark]."""
-    ak.entrance(K, w, c - 1.45, c + 1.45, z=0.0, doors=2, leaf=0.95, head=2.4, top=2.5, recess=0.5,
-                glass=(CLR, (0.14, 0.12, 0.11)), frame=(BRZ, DOOR_BROWN), wall=(BRZ, DOOR_BROWN),
-                stone=(CON, (0.8, 0.8, 0.8)))
+# core roof plan [aerial 2026-09, checked with lidar]: A..D bound the covered part, west of it is the open terrace
+T_A, T_B, T_C, T_D = (-5.0, 9.08), (-6.0, 4.4), (-6.95, -1.2), (-8.3, -6.76)
+PENT = [(-4.6, 4.5), (-6.6, -1.0), (-3.9, -4.6), (-3.2, -7.0), (3.0, -5.6), (2.8, -2.4), (3.6, 0.9), (-0.6, 5.3)]
+CANOPY = [(-10.6, 1.3), (-11.5, -0.5), (-9.0, -3.4), (-7.5, -2.8), (-7.0, -1.3), (-6.65, 0.8)]
+
+
+def terrace(K, P):
+    """Open terrace behind a concrete frame of three bays with a solid rail [seen sv_face_SW_wing 2026-08, aerial 2026-09]."""
+    with K.tinted(GRAVEL):
+        K.poly("lo", ROOFM, [P[7], P[13], T_D, T_C, T_B, T_A], ROOF)
+    w, n, s = ak.walls([P[7], P[13], P[21]])[0], ak.walls([T_A, P[7], P[13]])[0], ak.walls([P[13], T_D, P[24]])[0]
+    p = min(2.7, (w.L - 1.5) / 3)
+    posts = [0.25, w.L / 2 - p / 2, w.L / 2 + p / 2, w.L - 0.25]
+    w.box(K, "lo", PRE, 0, w.L, CORE_TOP - 0.42, CORE_TOP, -0.3, 0.24, back=True)
+    for u in posts:
+        w.box(K, "lo", PRE, u - 0.22, u + 0.22, ROOF, CORE_TOP - 0.42, -0.28, 0.22, back=True)
+    for side, u in ((n, n.L / 2), (s, s.L / 2)):
+        side.box(K, "lo", PRE, 0, side.L, CORE_TOP - 0.4, CORE_TOP - 0.02, -0.3, 0.0, back=True)
+        side.box(K, "md", PRE, u - 0.18, u + 0.18, ROOF, CORE_TOP - 0.4, -0.28, -0.02, back=True)
+    with K.tinted((0.95, 0.90, 0.90)):
+        for a, b in zip(posts, posts[1:]):
+            w.box(K, "lo", CON, a + 0.22, b - 0.22, ROOF, ROOF + 1.25, -0.1, 0.0, back=True)
+    with K.tinted(EDGE):
+        w.box(K, "md", BRZ, 0, w.L, ROOF - 0.13, ROOF + 0.02, 0.0, 0.3)
+    with K.tinted(SHEET):
+        ak.prism(K, CANOPY, 23.35, 23.5, PRE, PRE, tag="md")
+        K.poly("md", PRE, CANOPY, 23.35, up=False)
+
+
+def core(K, P):
+    for e, kind in (((7, 13), "W"), ((21, 24), "S"), ((34, 0), "NE")):
+        junction(K, ak.walls([P[e[0]], P[e[1]], (0, 0)])[0], kind)
+    ring = [T_D, P[21], P[24], P[34], P[0], T_A, T_B, T_C]
+    for k, w in enumerate(ak.walls(ring)):
+        if k not in (1, 3):                              # the S and NE junctions run up by themselves
+            w.quad(K, "lo", PRE, 0, w.L, ROOF, CORE_TOP)
+    ak.prism(K, PENT, CORE_TOP, PENT_TOP, PRE)
+    flat_roof(K, ring, CORE_TOP, 0.5)
+    flat_roof(K, PENT, PENT_TOP, 0.3)
+    terrace(K, P)
 
 
 def build():
     K = ak.Kit()
     P = [tuple(p) for p in O["osm_footprint"]]
-    junctions = {(CORE[k], CORE[k + 1]) for k in (0, 2, 4)}
     for ids in WINGS:
         ring = [P[i] for i in ids]
-        assert mk.area(ring) > 0, "wing ring must be CCW"
-        for k, w in enumerate(ak.walls(ring)[:-1]):          # the closing edge lies on the hex centre
+        assert mk.area(ring) > 0 and mk.area(PENT) > 0, "rings must be CCW"
+        for k, w in enumerate(ak.walls(ring)[:-1]):          # the closing edge lies on the core
             e = (ids[k], ids[k + 1])
-            if e == (18, 19):
-                exit_door(K, w)
-            elif e in LONG:
+            if e in LONG:
                 long_face(K, w)
-            elif e in ENDS:
-                end_face(K, w)
+            elif e in NOTCH:
+                notch(K, w, NOTCH[e])
             else:
-                short_face(K, w)
-        ak.parapet(K, ring, ROOF, 0.3, PRE, CON, GRV, t=0.3)
-    hexa = [P[i] for i in CORE]
-    for k, w in enumerate(ak.walls(hexa)):
-        e = (CORE[k], CORE[(k + 1) % 6])
-        if e in junctions:
-            c = junction(K, w, e in {(7, 13), (34, 0)}, 2.9 if e == (7, 13) else 2.5)
-            if e == (7, 13):
-                main_door(K, w, c)
-            elif e == (34, 0):
-                ne_door(K, w, c)
-        else:                                                # wing root: only above the wing roof
-            with K.tinted(WALL):
-                w.quad(K, "lo", PRE, 0, w.L, ROOF, CORE_TOP)
-            louvres(K, w)
-    ak.parapet(K, hexa, CORE_TOP - 0.3, 0.3, PRE, CON, GRV, t=0.3)
-    cx, cy = sum(p[0] for p in hexa) / 6, sum(p[1] for p in hexa) / 6
-    pent = [(cx + (x - cx) * 0.7, cy + (y - cy) * 0.7) for x, y in hexa]
-    with K.tinted(WALL):
-        ak.prism(K, pent, CORE_TOP, PENT_TOP, PRE, GRV)
+                end_face(K, w)
+        flat_roof(K, ring, ROOF, 0.9, skip_last=True)
+    core(K, P)
     return K
 
 
 def main(render=True):
     return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS, name="Rundle Hall",
-                  storeys=7, notes="1965 twin of KA; levels from NRCan HRDEM; looks copied from KA [inferred]")
+                  storeys=7, notes="1965 twin of KA; levels from NRCan HRDEM; facades from Street View Jun-Aug 2026")
 
 
 if __name__ == "__main__":

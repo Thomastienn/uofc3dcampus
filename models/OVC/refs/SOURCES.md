@@ -3,6 +3,7 @@
 | File | Source | Author | Licence | Notes |
 |---|---|---|---|---|
 | ref1_roof_soloviev.jpg | https://commons.wikimedia.org/wiki/File:McMahon_Stadium_overhead_view_(Calgary,_Alberta).jpg | Quintin Soloviev | CC BY 4.0 | Crop (1400 x 1800 px at original scale, offset 0,1300) of the near-nadir drone view of McMahon Stadium, downscaled to 597 x 768. Shows the whole OVC roof, the curved "TELUS Patio" canopy and the field-side decks |
+| ref2_field_side_soloviev.jpg | https://commons.wikimedia.org/wiki/File:McMahon_Stadium.jpg | Quintin Soloviev | CC BY 4.0 | Crop (360 x 200 px at 1130,250 of the 1920 px version), enlarged to 720 x 400. 2024-05-06. Field (SE) side, patio, round blocks, roof |
 
 View only (`view_only/`, gitignored, never committed):
 

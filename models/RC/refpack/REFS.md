@@ -21,7 +21,31 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 | UCalgary aerial from the W (view only) | 2012-08 | all roofs, NW wing face, pavilion, octagon, S block SW face |
 | Esri World Imagery (view only) | recent | roof layout and colours |
 | NRCan HRDEM LiDAR (view only) | 2020 | every height and the ground slope |
-| Google Street View | tried 2026-12 | failed: every pano near RC rendered black in agent-browser (headless and headed); no UC Geospatial photo sphere near RC on the coverage layer; the pano thumbnail endpoint returned 403 (not bypassed) |
+| Google Street View, UC Geospatial (view only): sv_*.png here, `RT/refs/view_only/sv_N_west.png` | 2026-07 | S and SW faces, N faces of the link and the E block, E door |
+| City of Calgary aerial, 0.094 m/px (view only) | 2026-09 | roof colours, wing gable set back, planter, no units on the gravel roofs |
+
+## What changed on 2026-12-21
+
+Cameras were fitted to 4-12 known corners per photo; every u and z below is read from those fits (+-0.4 m).
+
+- Stone base: one level top at z 1.5 all round (fits: 1.35-1.7), so 3 m of stone at the S yard and 1.5 m at the N doors.
+  It was 1.4 m above the local grade. Untinted `cf_sandstone`, ledge on top [seen sv_S_door_zoom, sv_SW_zoom, 2026-07].
+- Walls: smooth white panels (`cf_trim_white`), was blotchy cream stucco; joints 1.1 m under the parapet, and at the
+  window heads on the S and W faces [seen, 2026-07].
+- NE link: white wall over stone with one 3 x 4 pane window, was a glazed corridor [seen sv_N_h165, 2026-07].
+- NE face: two windows 2.5 x 2.3 m, 2 x 4 panes. The narrow windows in sv_N_h165 are these two seen at a flat angle:
+  RT sv_N_west shows them from the front, and both fits give the same u [seen, 2026-07].
+- S face: 6-pane window down to the dock level, two 4-pane windows [seen sv_S_face, 2026-07].
+- SW face: two 2 x 2 pane windows [seen sv_SW_zoom, 2026-07; width UC aerial, 2012].
+- Service doors moved 4 m E along the wall, onto one dock with steps, pipe rail, bollards and a louvre
+  [seen sv_S_door_zoom, 2026-07; dock depth inferred].
+- Great Hall wing: gable 12 m wide, 1.9 m behind a road wall with its own parapet (z 5.0), its eave over the strip
+  between; tan post at each gable end [seen UC aerial, 2012; City aerial, 2026-09; SW post also ref2, 2018].
+  Was one gable over the full 15 m depth.
+- Wing road face: windows 2, 8 and 2 lights wide, 4 rows [seen UC aerial, 2012; the hedge hides them in 2026].
+- Pavilion and octagon windows, one window at the N end of the University Gate wall [seen UC aerial, 2012; ref2, 2018].
+- Roofs: plain light grey metal, grey-tan gravel (`cf_aggregate`: City aerial reads 156-164, 149-158, 131-139); five
+  inferred rooftop units removed, one hatch kept [seen City aerial, 2026-09].
 
 ## Heights [lidar]
 
@@ -32,7 +56,7 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 - Hall: walls t = +-12.5 m about the ridge, gable part s = +-16 m; eave 9.6, ridge 16.3 (DSM
   ridge 16.2-16.4 for 30 m). Beyond each gable a full-width lean-to roof falls from 9.6 to 5.4
   over 5.5 m (DSM is constant across the width there and falls 0.8 m per m along the axis).
-- Great Hall wing: walls on the OSM NW face, 15.1 m deep; eave 5.6, ridge 9.7 (DSM 9.2-9.7).
+- Great Hall wing: road wall on the OSM NW face, parapet 5.0 [UC aerial fit]; gable behind it, eave 5.6, ridge 9.7 (DSM 9.2-9.7).
 - W pavilion (whole OSM cross): roof 5.9, parapet 6.6 (DSM 6.2-6.7 on the arms); square
   pyramid 7 m, apex 9.1 at (-27.85, 2.85).
 - Link between pavilion and wing: roof 5.8, parapet 6.3 (DSM 6.2-6.4).
@@ -50,31 +74,24 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 
 ## Faces
 
-- Walls everywhere: white panels with horizontal reveal lines over a tan block base ~1.4 m
-  [seen ref2, UC aerial]. Coping white [seen].
-- NW (wing road face): clerestory ribbon under the eave, three pairs of tall narrow windows
-  [seen UC aerial; count inferred].
-- Wing SW gable end: one gridded window at base height [seen ref2]. Gable triangles white [seen].
-- W pavilion: blank faces with one tall slot on each long face [seen UC aerial].
-- WSW faces on University Gate: two pairs of tall windows (hall side), two double windows (S
-  block) [seen UC aerial, low detail]; SW wall of the S block: windows only, no door [seen sv_SW_zoom].
-- S/SSE faces (parking): double windows [seen ref1 at very low resolution; layout inferred].
-- NE face to the plaza: two double windows [inferred]. Main entrance doors and canopy on the
-  short ENE wall beside the octagon [plan; look inferred].
-- Octagon: tall lobby windows on its long facets [seen UC aerial].
-- E faces against the Reeve Theatre: blank [inferred, hidden].
-- Rooftop: a few vents and hatches only [seen UC aerial]; positions [inferred].
+- Window table with the source of each: `WINDOWS` in `build.py`. Blank: wing SW gable end [seen UC aerial], pavilion SSE
+  face [seen ref2], E faces against the Reeve Theatre [inferred, hidden].
+- No window is drawn where no photo shows one: octagon N and E facets, the University Gate wall behind the spruces.
 
 ## Materials
 
-- Walls `cf_stucco`; base `cf_sandstone` x (0.86, 0.80, 0.70); coping, fascias, canopy
-  `cf_trim_white`; flat roofs `cf_roof_gravel`; hall roof `cf_ribbed_silver`; wing and pyramid
-  roofs `cf_ribbed_silver` x (0.84, 0.88, 0.96) (blue-grey) [seen]; glass `cf_glass_dark`,
-  frames `cf_mullion_silver`; vents `cf_rooftop_mech`.
+- Walls, coping, frames of the windows `cf_trim_white`; base `cf_sandstone`; gravel `cf_aggregate`; metal roofs
+  `cf_ribbed_silver` x (1, 0.99, 0.94); glass `cf_glass_dark`; door frames `cf_mullion_silver`; concrete =
+  `cf_trim_white` x (0.72, 0.71, 0.67). In lo, stone and gravel are tinted wall material (3 materials).
 
 ## Known gaps
 
-- No ground photo of the E or NE faces; window layout there is inferred. S and SW faces: Street View Jul 2026 (view-only).
+- No photo from 2020 or later of the pavilion, the wing road face or the main door; the 2012 and 2018 photos stand in.
+- The library ashlar has 0.6 x 0.3 m blocks; the real split-face courses are smaller and random.
+- sv_N_main_far shows a tan pier about 2 m wide behind the octagon, near the wing NE gable; not placed, not modelled.
+- The app stands RC on y -1.5 (10th percentile of the ground around it, `data/terrain.json`), but z 0 here is 1109.3 m =
+  y 0, the N door grade. So the app shows the S yard at z 0 instead of -1.4 and buries the lower 0.75 m of the S doors.
+  Fix: an RC entry in `data/floor_levels.json` (`floor01_y` 0.0), not a change to this model.
 - ref2 suggests the pavilion core rises a little above its W arm; LiDAR puts the arms at the
   same level (the W arm is under trees), so the whole cross is one block.
 - Hall roof seams and wall panel joints come from textures only.
@@ -84,25 +101,17 @@ Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way
 | Entrance | Where | Look | Mark |
 |---|---|---|---|
 | Main (NE) | MAIN wall 16, the short ENE wall beside the octagon; OSM node `entrance=main` at (10.0, 15.6), its S end | 2 glazed leaves, transom, 0.3 m recess, flat white canopy 1.6 m out | position [OSM, plan]; look [inferred] (door hidden by trees in sv_N_main_far / sv_N_h165) |
-| W | LINK wall 3, in the notch between the pavilion and the wing | 2 glazed leaves, transom, 0.3 m recess, no canopy | position [plan marker]; look [inferred] (no photo) |
-| E | end wall of the NE link, OSM node (31.2, 1.5) `door=double`, level 0 | 2 glazed leaves, transom, 0.3 m recess, 3 steps down to grade -0.44 | position [OSM]; look [inferred] (no photo) |
-| S service, steel door | MAIN wall 4 (SSE face of the S block), u 3.7-5.0 | 1 grey steel leaf, no glass, no transom, floor 0.5 m above grade, 2 steps, pipe rail on the roll-up side, 0.1 m recess | look, steps, rail [seen sv Jul 2026 sv_S_door_zoom]; u position [inferred, +-1 m from pano heading] |
-| S service, dock | MAIN wall 4, u 5.6-8.9 | yellow roll-up door ~3 x 3.5 m, 0.5 m recess, raised concrete dock 1 m, 1.2 m deep | look [seen sv Jul 2026 sv_S_door_zoom]; u position [inferred]; bumpers, louvre, lamp, pallets not modelled |
+| W | LINK wall 4, in the notch between the pavilion and the wing | 2 glazed leaves, transom, 0.3 m recess, no canopy | position [plan marker]; look [inferred] (no photo) |
+| E | end wall of the NE link, OSM node (31.2, 1.5) `door=double`, level 0 | 2 leaves of 2 x 5 small panes, side lights, transom, set back 0.6 m beside a square stone-and-white pier; no canopy; 2 risers | position [OSM]; look [seen RT sv_N_west, 2026-07] |
+| S service, steel door | MAIN wall 4, u 7.75-8.8, floor -0.75 | grey steel leaf, head level with the stone top | [seen sv_S_door_zoom, 2026-07] |
+| S service, dock | MAIN wall 4, u 9.55-12.4, floor -0.75 | yellow roll-up door 2.85 x 4.05 m, 0.5 m recess; dock 6.9 m long, steps and rail on its W end | [seen sv_S_door_zoom, 2026-07]; dock depth 1.9 m [inferred] |
 | SW service door | MAIN wall 3 | REMOVED: photos of the SW wall show windows only | absence [seen sv Jul 2026 sv_SW_zoom] |
 
 Cameras `ent_NE`, `ent_W`, `ent_E`, `ent_S`; before/after of the main entrance `renders/ent_NE_before_after.jpg` (hand-made door | `ak.entrance`; main entrance unchanged this pass).
 The W camera sits in the 1.9 m wide notch. The E and S steps and the S dock foot are hidden under the render ground (z = -0.02; the S grade is -1.35).
-View-only Street View cameras (`VIEWS`, `MK_CAMS=sv_S_door_zoom,...`, `renders/view_only/`): sv_N_main_far, sv_S_face, sv_S_door_zoom, sv_SW_zoom. sv_N_main_far
-does not line up: the screenshot zoom is wider than the URL `25y`, so only the wall/window/base colours and rhythm were compared.
-
-## Facade colours and windows vs Street View (Jul 2026)
-
-- White stucco over tan split-face block base ~1.4 m, thin white roof cap: matches model (WALL / TAN) [seen sv].
-- N face (NE link / main): paired tall narrow dark-framed windows on a white wing, tan low base, flat roof edge: matches `pairs()` [seen sv_N_main_far].
-- SW wall of the S block (MAIN wall 3): 2-pane small window near the N corner and a 3-pane horizontal ribbon at the S end, both dark-framed and set high; no door [seen sv_SW_zoom]. Modelled at u 1.6-2.5 and 15.0-17.4 [positions inferred].
-- S service face (MAIN wall 4): one tall narrow 4-pane window right of the dock door [seen sv_S_face], modelled at u 10.6-11.5 [position inferred].
-- Not matched: S block roof is a pitched grey standing-seam gable behind a parapet in the photo; model has the flat gravel zone roof there. Dark brown taller wall with grey roll-up door and handrail ramp to the right of the S face: not confirmed as RC, not modelled.
+View-only cameras (`VIEWS`, `renders/view_only/`): sv_N_h165, sv_N_west (photo in RT), sv_S_face, sv_S_door_zoom,
+sv_SW_zoom, vo1_uc_aerial, all fitted; sv_N_main_far is not. Render them with `MK_GROUND=-1.45`.
 
 ## Still [inferred]
 
-Main NE, W and E entrance looks (no photo), canopy, E steps, NE-face and E-face windows, rooftop units, exact u positions on the S and SW walls.
+Main and W entrance looks (no photo), main canopy, dock depth, steps at the E door.

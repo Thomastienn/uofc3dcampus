@@ -5,48 +5,48 @@
     -114.1293176
   ],
   "height_m": 31.8,
-  "triangles": 8926,
-  "bytes": 140872,
-  "bytes_with_texture": 245622,
+  "triangles": 17343,
+  "bytes": 246420,
+  "bytes_with_texture": 368462,
   "draw_calls": 8,
   "materials": [
-    "cf_brick_red",
     "cf_concrete_grey",
-    "cf_glass_dark",
-    "cf_mullion_black",
+    "cf_glass_green",
+    "cf_mullion_silver",
     "cf_precast_cream",
-    "cf_roof_gravel",
+    "cf_ribbed_silver",
     "cf_roof_grey",
-    "cf_rooftop_mech"
+    "cf_sandstone",
+    "cf_stucco"
   ],
   "lods": {
     "md": {
       "file": "SB_md.glb",
-      "triangles": 6722,
-      "bytes": 111476,
-      "bytes_with_texture": 216226,
+      "triangles": 11833,
+      "bytes": 174720,
+      "bytes_with_texture": 296762,
       "draw_calls": 8,
       "materials": [
-        "cf_brick_red",
         "cf_concrete_grey",
-        "cf_glass_dark",
-        "cf_mullion_black",
+        "cf_glass_green",
+        "cf_mullion_silver",
         "cf_precast_cream",
-        "cf_roof_gravel",
+        "cf_ribbed_silver",
         "cf_roof_grey",
-        "cf_rooftop_mech"
+        "cf_sandstone",
+        "cf_stucco"
       ]
     },
     "lo": {
       "file": "SB_lo.glb",
-      "triangles": 1522,
-      "bytes": 34000,
-      "bytes_with_texture": 80698,
+      "triangles": 1985,
+      "bytes": 40740,
+      "bytes_with_texture": 62294,
       "draw_calls": 3,
       "materials": [
-        "cf_brick_red",
-        "cf_glass_dark",
-        "cf_precast_cream"
+        "cf_glass_green",
+        "cf_precast_cream",
+        "cf_stucco"
       ]
     }
   },
@@ -55,5 +55,5 @@
   "osm": "way/539325875",
   "name": "Science B",
   "storeys": 6,
-  "notes": "z0 = S plaza lobby floor (HRDEM 1111.2 m asl); N grade +0.8, SE tip -6"
+  "notes": "z0 = 1111.2 m asl (HRDEM); S plaza -0.55, N and W grade +0.8, SE tip -6"
 }

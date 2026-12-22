@@ -25,10 +25,11 @@ No committable ground photo found (Commons geosearch 200 m: none of the bridge).
   edges (6.2 m apart) to the OSM end nodes shared with the parkade, moved 0.45 m on along the
   axis: AB.glb's N face is 0.3 m past those nodes, so the end sits 0.15-0.2 m inside it
   [osm, measured on the models]. Both ends open (except one short AB edge, below).
-- Levels: on CHE floor 02 (layout CHE/F02 4.0), read from CHE's half so the two halves read as one
-  bridge: soffit CHE z 3.0, glass 4.9-6.9, roof 7.9 (CHE `Z_BR*`) [CHE: lidar, bands seen sv6].
-  The 2014 SV gives band : glazing : upper fascia 57 : 87 : 47 px (band ~1.4 m if the glazing is
-  2.2 m), thinner than CHE's 1.9 m band: not changed, it would break the join [seen SV 2014].
+- Levels: on CHE floor 02 (layout CHE/F02 4.0), soffit CHE z 3.0 and roof 7.9 read from CHE's half
+  (CHE `Z_BR0`, `Z_BR1`) [CHE: lidar].
+  Soffit and roof stay as CHE's half. Band : glazing : fascia = 57 : 93 : 35 of the 4.9 m on sv_W_zoom
+  (Jul 2026), so band 1.5 m, glazing 2.45 m, fascia 0.95 m. CHE's half still has 1.9 : 2.0 : 1.0 m, so the
+  lines step at the cut A-B until models/CHE takes the same numbers [seen sv Jul 2026].
   Evidence for 02: OSM tags the bridge level=1 (Craigie Hall 02) [osm], the CHE 02 corridor 201Z
   runs to the bridge root [plan], and University Way passes under it: the 1 m DTM gives
   1106.6-1107.9 m ASL there. At CHE 01 the soffit (1106.8 m ASL) sat on the road; at 02 it is at
@@ -38,22 +39,21 @@ No committable ground photo found (Commons geosearch 200 m: none of the bridge).
 - AB joint: rays along the axis at soffit, mid and roof height hit AB's N face 0.18-0.2 m inside the
   open end along the whole end. The last 0.15 m of edge E17-E16 is 0.14 m outside AB's side face,
   so that end edge is walled (inside AB, hidden) to avoid a slit [measured on the models].
-- No piers: one clear span over University Way between CHE's columns and AB [seen SV 2014; roof
-  shadow unbroken, Esri]. A cream column or portal stands under the AB end beside the dark glass
-  stair tower; not modelled (unclear whether it is AB's) [seen SV 2014].
+- No piers under this half: the slim columns by the road stand under CHE's half, and the two square pillars at the
+  S landing belong to AB's entrance frame, in models/AB [seen sv_W_zoom, sv_main_z, Jul 2026].
 
 ## Faces
 
-- archkit tiers, .blend kept; parts and materials as CHE's half (bridgekit `pedway`): cream
-  precast band, clear glass ribbon with black mullions on 1.5 m, cream upper fascia with coping,
-  ribbed dark soffit; lo merged like CHE [seen SV 2014, CHE sv6].
-- Colours [seen sv Jul 2026, sv_W_zoom/sv_E_zoom]: band taupe-grey (cf_concrete_grey), fascia dark brown-grey
-  (cf_mullion_bronze), mullions dark grey (cf_metal_dark). CHE's half is still cream/black, so a colour seam sits at
-  the cut A-B; fixing CHE is out of scope here. Window rhythm 1.5 m bays, ribbon ~1.2-1.5 m [seen sv Jul 2026].
+- Redone 2026-12-21 from sv_W_zoom (W face in sun) and sv_E_zoom (Jul 2026). The first round had read the shaded E
+  face as the colour.
+- Band: cream precast 223,209,165, one joint at mid height, vertical joints 5 m apart [seen sv_W_zoom].
+- Fascia: tan-brown 200,175,135, leaning in towards the top, a little proud of the glass [seen sv_W_zoom].
+- Glazing: brown-tinted panes about 1 m wide in dark bronze bars, steel truss behind them (posts every 3.6 m, V
+  diagonals) [seen sv_W_zoom, sv_E_zoom]. The app's glass is opaque, so the truss stands just proud of the glass.
+- Soffit: olive-brown slats along the span with a wide flat panel in the middle [seen AB sv_main_wide, Jul 2026].
+- The N half in models/CHE has other colours and proportions, so a seam shows at the cut A-B until CHE takes the values of
+  build.py `Z` and `TINT`, `TAN`, `OLIVE`.
 - Entrances: none on this bridge, no door leaves visible in any of the 6 shots [seen sv Jul 2026]. Both ends open into CHE/AB.
-- [inferred]: steel truss diagonals behind the glass (interior, left out); ~3 slim columns under the span at the
-  road edge (2026 SV) probably belong to CHE's N part, so "no piers" in this model stays [seen sv 2014] but is
-  contradicted by 2026 imagery if the columns are under this half; tan stair tower at the S landing is AB's.
 - Roof: gravel [seen Esri].
 
 ## How z = 0 is set

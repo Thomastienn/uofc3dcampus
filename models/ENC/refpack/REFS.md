@@ -19,7 +19,8 @@ B2 opens to the N lawn. Heights below are LiDAR levels minus 6.2.
 
 | Source | Date | Shows |
 |---|---|---|
-| Google Street View, UC Geospatial photo spheres (agent-browser) | captured May 2026, published Jul 2026 | N (pano at x -5, y 45), NW (x -26, y 44), W (x -45, y 40), E (x 45, y -3) |
+| Google Street View, UC Geospatial photo spheres (agent-browser) | captured May 2026, published Jul 2026 (the picture says Jul 2026) | N (pano at x -5, y 45), NW (x -26, y 44), W (x -45, y 40), E (x 45, y -3) |
+| Google Street View, `../../END/refs/view_only/sv_gpu_W_h90_2023-05.jpg`, `sv_gpu_W_h95_fov30_2023-05.jpg` | May 2023, the newest view of this side | W face and W entrance of the S block (pano at x -82, y -7) |
 | NRCan HRDEM 1 m DSM/DTM | 2020 | all roof levels, penthouse edges, stacks, grade |
 | Esri World Imagery | undated (leaf-on) | roof layout, dock canopy outline, exhaust fans (roofs lean ~0.18 m/m NE) |
 | OSM way/1174097740 | current | footprint |
@@ -32,11 +33,11 @@ committable cmp exists; view-only cmps are in `renders/view_only/`.
 
 | Part | Outline | Heights |
 |---|---|---|
-| S block | OSM x -42.2..-1.6, y -14.1..-31.8 [plan, OSM] | B1 + F01-F04 [plan]; roof 18.8, parapet 19.4 [lidar 25.0]; storeys 4.7 [inferred: roof / 4] |
+| S block | OSM x -42.2..-1.6, y -14.1..-31.8 [plan, OSM] | B1 + F01-F04 [plan]; roof 18.8, parapet 19.4 [lidar 25.0]; glass rows every 4.35 from F01, top storey taller [seen sv_gpu_W_h90 2023-05]; underside of the glass box -0.45 on a ground storey set back 0.5 m on the N, 0.15 m on the W [seen; set-backs inferred] |
 | Plant penthouse | x -22.57..-1.5, y -33.93..-19.58 [lidar shoulders, merged EN DSM]; one roof with ENB's part E of x -1.5 (no parapet on that seam); S strip stands 2.1 m out over ENG's roof (18.6) | top 26.0, roof 25.6 [lidar 32.2] |
 | Exhaust stacks | two ~2.5 m fans on a plant box at x -27, y -26 / -29 [sat, lidar] | to 29.0 [lidar 35.3] |
-| Middle (B1 hall) | x -21.5..8.45, y -14.1..27 [OSM] | roof 0.5 [lidar 6.7], fascia to 1.2 [inferred] |
-| Loading-dock canopy | sawtooth W edge x -32..-21.55, y -14..29.5 [sat, lidar]; not in OSM or plans | roof -0.2 [lidar 6.0] |
+| Middle (B1 hall) | x -21.5..8.45, y -14.1..27 [OSM]; the N wall leans back 13 degrees, foot 1.6 m N of the roof edge [seen sv_N_LT_brick 2026-07, lidar] | roof 0.5 [lidar 6.7], dark roof edge to 0.85 [seen, ~] |
+| Loading-dock canopy | sawtooth W edge x -32..-21.55, y -14..29.5 [sat, lidar]; not in OSM or plans | roof -0.2 [lidar 6.0], fascia 0.65 [seen sv_NW_dock 2026-07] |
 | E strip + entrance cube | x 8.45..20.2, y -8.35..8.7 [OSM] | roof 3.9 [lidar 10.1], parapet 4.4 |
 | 2016 lecture theatre | x 8.45..31.8, y 8.7..37 [OSM] | roof 5.1 [lidar 11.3], parapet 5.7 |
 
@@ -44,37 +45,42 @@ committable cmp exists; view-only cmps are in `renders/view_only/`.
 
 | Face | Content |
 |---|---|
-| S block N and W | Curtain wall, silver mullion fins ~1.6 m, grey spandrel band at each floor, small dark vent panes [seen N, NW, W]; from grade W of the middle, above the middle roof E of it. W face below 13.4 hidden by END |
+| S block N and W | Glass box: silver fins 0.3 m deep every 1.6 m; per floor a sill row, a window row, a clear strip and a spandrel row, all neutral grey-green and close in tone, thin dark joints; thin-framed opening vents in every 2nd bay [seen sv_gpu_W_h95_fov30 2023-05, sv_W_mid, sv_N_LT_brick 2026-07]. Below it a beige precast ground storey with dark-framed windows [seen sv_gpu_W_h95_fov30 2023-05, sv_NW_dock 2026-07]. W face S of y -25.1 hidden by END below 13.4 |
 | S block S and E | Party walls with ENG and ENB (both as tall); flat glass [inferred] |
 | Penthouse | Plain light-grey panels, louvre panel on the N face [seen N] |
-| Middle N and W | Broad concrete piers, thin concrete fins, deep-set dark glazing, concrete fascia [seen N, NW]. Fins in the photo are angled; modelled straight |
-| Dock canopy | Thick concrete slab on columns, service wall behind [seen NW]; columns [inferred] |
-| E strip E face, entrance cube | Two storeys of clear glazing in dark frames, 3 double-door pairs (2 in the cube E face, 1 in the E strip E face) in silver frames, no recess [seen sv 2026-05] |
-| Lecture theatre E and S | Glass panels angled in plan between silver fins, over a recessed dark-glazed ground storey on columns [seen E] |
-| Lecture theatre N | Charcoal brick base; fin skin on the E ~3/4, brick full height at the W end [seen N] |
-| Lecture theatre W | Charcoal brick, a tall glazed slot near the NW corner [seen N; position inferred] |
+| Middle N | Leaning wall: blank concrete panels, slim concrete piers between them, blue glass in rows, thin dark roof edge [seen sv_N_LT_brick, sv_N_S_curtain, sv_NW_dock 2026-07] |
+| Middle W | Plain concrete under the dock canopy [inferred, not seen] |
+| Dock canopy | Thin light grey metal fascia, dark underside, slim dark steel posts, enclosed concrete service strip behind [seen sv_NW_dock, sv_W_mid 2026-07]; post positions [inferred] |
+| E strip E face, entrance cube | Two storeys of pale, clear grey-green glazing in dark frames, 3 double-door pairs (2 in the cube E face, 1 in the E strip E face) in wide white frames, no recess [seen sv_entE_zoom, sv_E_cube_N 2026-07] |
+| Lecture theatre E and S | Flat pale green glass in rows, a darker row at the bottom, a dark head, pale blades 0.4 m deep every 1.7 m that rise over the head; below, a recessed dark-glazed ground storey on slim round columns [seen sv_E_cube_N, sv_entE_zoom 2026-07] |
+| Lecture theatre N | The same glass and blades over the full width, on a set-back charcoal brick base [seen sv_N_LT_brick 2026-07] |
+| Lecture theatre W | The glass wraps the first 4 m from the NW corner; the rest is plain charcoal brick [seen sv_N_LT_brick 2026-07] |
 | Roofs | Light membrane with dark lichen spots [sat]; small rooftop units on the middle and the theatre [sat, lidar] |
 
 ## Known gaps
 
-- The old pass (precast punched S block, penthouse at x -30) predated or misread the 2016
-  re-cladding; LiDAR and 2026 photos replace it.
-- Storey lines on the curtain wall are evenly split [inferred]; the photo shows ~5 rows from grade.
-- Pano camera heights read ~1-2 m low against the photos (Street View altitude uncertainty).
+- Library glass is opaque: the lobby that shows through the E entrance glass, and the lit rooms behind the tower
+  glass, are not modelled. The tints give the colour only.
+- The two W photos are from May 2023; the N photos of 2026-07 show the same glass and beige base, so they still hold.
+- `npm run check:ground -- ENC` reports FAIL, float 5.32 m: that is the open underside of the dock canopy, 5 m above the
+  apron, as on the building. Every wall foot is at or below the drawn ground (highest -0.02 m, 2026-12-21).
+- S block S and E faces, the middle's W wall and the roofs have no eye-level photo.
+- Pano camera heights read ~1-2 m low against the photos; the cameras in build.py are fitted to building corners.
 
 ## Entrances
 
 OSM nodes within 30 m (data/osm_paths.json): (20.2, 0.8) entrance=yes, access=permissive, on the glass cube's E face.
-(37.1, -19.1) is ENB's E door node. Emergency node (46, -53) is far SE. No other OSM entrance on ENC; other doors
-(N plaza, B1 hall, dock) have no refs in the worktree and are not modelled.
+(37.1, -19.1) is ENB's E door node. Emergency node (46, -53) is far SE. No other OSM entrance on ENC.
 
-| Entrance (camera `ent_E`) | Position | Look | Mark |
+| Entrance | Position (camera) | Look | Mark |
 |---|---|---|---|
-| E cube face, 2 pairs u 1.1..3.1 and 4.0..6.0, floor -4.1 | OSM node (20.2, 0.8) + [seen sv 2026-05 sv_entE, sv_entE_zoom, sv_E_cube_N] | 2 double-door pairs, 4 leaves 0.9 m, light grey/silver frames, one large pane per leaf, transom line 2.5 m, no recess, canopy, steps or ramp; dark-frame curtain wall around | pair count, frames, no recess/canopy/steps [seen sv 2026-05]; u positions, leaf width [inferred from pixel scale] |
-| E strip E face, pair u 2.9..4.9, floor -4.1 | [seen sv 2026-05 sv_entE_zoom], left of the cube | 1 double-door pair, same look | existence [seen sv 2026-05]; u [inferred] |
-| LT E face, recessed ground storey, single door u 2.3..3.5, floor -4.5 | [seen sv 2026-05 sv_E_cube_N, sv_E_LT] | 1 glazed leaf 1.0 m, light frame, on the recessed plane | existence, frame [seen sv 2026-05]; u, width [inferred] |
+| E cube face, 2 pairs, u 1.1..3.1 and 4.0..6.0, floor -4.1 | OSM node (20.2, 0.8) (`ent_E`, `vo_sv_entE_zoom`) | 4 leaves 0.9 m, wide white frames, a middle rail in each leaf, transom line 2.5 m, no recess, canopy, steps or ramp | [seen sv_entE_zoom, sv_E_cube_N 2026-07]; leaf width [inferred from pixel scale] |
+| E strip E face, 1 pair, u 1.6..3.6, floor -4.1 | left of the cube (`vo_sv_entE_zoom`) | same look | [seen sv_entE_zoom 2026-07] |
+| Lecture theatre S side, 1 pair, u 11.9..13.9, floor -4.3 | on the recessed ground storey, x 21.4, y 10.2 (`vo_sv_E_cube_N`) | 2 glazed leaves, white frame, no middle rail | [seen sv_E_cube_N, sv_entE_zoom 2026-07]; floor [lidar grade] |
+| S block W face, 3 single doors, u 4.85..9.0 from the NW corner, floor -4.25 | x -42.05, y -21.5 (`vo_sv_gpu_W_h95_fov30`) | 3 glazed leaves 0.92 m in white frames between dark glass, brown surround, dark brown canopy that swoops down to END | [seen sv_gpu_W_h95_fov30 2023-05: 3 leaves, a van hides their lower half]; canopy depth 2.6 m and post line [inferred] |
 
-Not seen: OSM node (37.1, -19.1) (no door at the wall base in sv_E_LT_S; ENB's door anyway), (-60.7, -52.5) (no pano), a possible second LT door at the far S end of the E face (sv_E_LT, unclear), doors of the S block S/E/W faces and the middle's N face (none seen).
-SHOTS.md placed a 3rd pair "on the cube's N return": from the pano (SE of the cube) a N return is not visible, so the pair at the left is on the E strip's E face [reasoned].
-Cmp: renders/cmp_entE_before_after.jpg (model before | after); view-only: renders/view_only/cmp_entE.jpg (model | sv_entE, camera vo_sv_entE).
-Walls, trim, roof and window rhythm checked against all 10 shots: S block curtain, middle piers, dock slab, LT fins/brick match [seen]; glass reads bluer than the green-grey tint in the photos (kept); the beige board-formed wall W of the cube is ENB's, not ENC's.
+Not seen: a door at OSM node (37.1, -19.1) (none at the wall base in sv_E_LT_S; ENB's door anyway), a possible 2nd
+lecture-theatre door at the far S end (sv_E_LT, unclear), doors of the dock and of the middle's N face.
+The 3rd pair that SHOTS.md puts "on the cube's N return" is on the E strip: the pano is SE of the cube, so a N return cannot be seen.
+The beige board-formed wall W of the cube is ENB's, not ENC's.
+Comparisons with the photos: `renders/view_only/vo_<photo>.png`, one per photo, same view (not committed).

@@ -18,53 +18,52 @@ or comparison image is committed.
 
 ## Per face
 
-- **Roof** [seen, lidar]: arch from the north deck level over a ridge to a south eave. 7 PV columns
-  on silver rails with white brackets under the overhang, 3 dark units across the ridge [sat]. Ridge
-  5.5 m mid-house [lidar], about 4.2 m at the west rim; eave 2.34 m over the deck at the west corner
-  and deck 0.9 m (4 steps) from the 2014 SW photo, about +/- 0.3 m.
-- **West** [seen]: recessed boarded end wall, boarded bump-out with a high window, grey panel and meter on its SOUTH face [seen flickr 2014] (moved from the west face), glass door south of it, tall window north of it, stairs at the SW, concrete
-  ramp at the NW, black railings.
+- **Roof** [seen, lidar]: white arch from the north deck level over a ridge to a south eave; ridge 5.5 m mid-house [lidar],
+  about 4.2 m at the west rim; deck 0.9 m (4 steps) from the 2014 SW photo, about +/- 0.3 m. Slim white rim with a grey
+  galvanised lip inside it [seen flickr 2014, ideas-be 2011].
+- **Solar array** [seen sat 2024-08-29, flickr 2014, ideas-be 2011]: 7 x 5 blue modules in silver frames, about 1.65 x 1 m each,
+  on their own even slope of about 21 degrees, clear of the shell, up to 1.2 m past the wall at the two south corners. Two loose
+  modules and a narrow dark strip north of it [sat].
+- **West** [seen flickr 2014]: recessed boarded end wall; box of weathered horizontal boards with a high window, grey panel and
+  meter on its WEST face; glass door south of it with a lamp above; stairs at the SW, black railings.
 - **North** [seen]: white shell down to the deck. No openings were visible; none modelled.
-- **South** [seen flickr 2014]: long closed run of weathered silver-brown vertical boards, NO windows (the two
-  windows from the 2011 rendering were removed), one glazed door pair (2 leaves, thin silver frame, no
-  transom, no canopy) at the far east end on plan segment 3 (u 1.3..3.1), grey-weathered horizontal deck skirt,
-  short railing at the east end. Board texture in the model is horizontal (tool limit), colour only matched.
-- **East** [seen, 2011]: recessed cedar end wall and bump-out (floor plan) with a tall narrow window
-  mid-box, a square window north of it and a door south of it, from the 2011 Solar Decathlon photos.
-  Not checked against a recent photo.
+- **South** [seen flickr 2014, ideas-be 2011, plan]: vertical boards about 0.14 m wide, silver-tan with orange-brown patches
+  low down (2014); door pair at x -1.0..1.1 (gap in the plan's thick wall, same place in the 2014 photo); two square windows east
+  of it, x 1.3..3.6 (2011 photos; the curve hides them in the 2014 photo). Sizes about +/- 0.2 m.
+- **East** [seen ideas-be 2011]: recessed cedar end wall, box with a slot window, door south of it with a small window beside it;
+  square window north of the box from the 2011 DOE photos. The weathered colour of the box is [inferred] from the west one.
+- **Deck** [seen flickr 2014, sat]: straight edges with square south corners, south edge at y -7.4 (+/- 0.4 m); skirt of narrow
+  horizontal slats, about 14 on the deck height.
 - **Footprint** [plan]: end walls, bump-outs and the curved north and south walls follow the floor
   plan outline. Roof extent follows the aerial.
 - **Review 2026-12-03**: render from the Flickr SW viewpoint and a top view checked side by side
   against the photo and the aerial (view-only, renders/view_only/). Door sills raised 2 cm off the deck
   (z-fight fix). Hi tier 3572 -> 1888 tris (redo from the 2026-12-02 version).
-- **Ground** [seen]: the 6 pale strips are visible from above only. Their use and height are
-  unknown; they are drawn as flat slabs.
+- **Remodel 2026-12-21**: array, vertical boards, door pair and windows, west box window side, deck shape, slats and rim
+  redone from the photos above. Newest eye-level photo is still 2014: Street View has nothing, and a web search found only 2011 photos.
+- **Not modelled**: the 6 white pieces of about 0.7 x 1.8 m in a row on the south deck (sat 2024-08). They have the size of
+  folding tables, are absent in 2014 and no source tells their height, so they count as furniture.
 
 ## Left out
 
-Name sign and logo, shrubs, temporary fencing and bins, rafter tails, lamp and alarm bell.
+Name sign and logo, shrubs, temporary fencing and bins, rafter tails, conduits and alarm bell.
 
 ## Notes
 
 - Plan outline against OSM: IoU 0.77. The OSM ring has no end notches and a straight south edge.
   The plan outline matches the aerial roof width, so it was used.
 - The model's z = 0 is the ground; the interior floor is the deck at 0.9 m.
-- The trim sheet has no wood tile. `concrete_board` tinted brown stands in (turned a quarter for
-  vertical boards). PV modules use the `glass_black` swatch.
-- QA (`qa_check.py --profile game`, hi tier, 2026-12-03): accepted findings: UV overlap (shared trim
-  sheet), hidden back-to-back faces, glass and PV panels standing off their frames/rails (reported as
-  floating), 3 inconsistent-winding edges on the shared `ak.stairs` steps, 1 coplanar tri pair inside
-  the west/east cedar end-wall n-gon.
+- The library has no vertical-board or blue cell material: the boards are single strips of `cf_precast_cream` in wood tints over a
+  dark ground, the modules are `cf_glass_blue` tinted blue.
 
 ## Entrances (ak.entrance)
 
-- No OSM entrance node on the house (nearest: a private staircase 16 m away). Three doors from the
-  photo notes above, all modelled with `ak.entrance` (hole in the boards / cedar wall, 12 cm recess):
-  S glazed pair [seen flickr 2014, far east end], W single glazed door in the recessed end
-  wall [seen, 2014 SW photo], E single glazed door [seen, 2011 elevation]. Leaf width 0.8 m [inferred, photo foreshortened]; frame silver, no transom [seen flickr 2014]; handles [inferred]. Door sills 2 cm over the deck.
+- No OSM entrance node on the house (nearest: a private staircase 16 m away). Three doors, all `ak.entrance`, 12 cm recess, sills
+  2 cm over the deck: S glazed pair in the middle of the wall [seen flickr 2014, ideas-be 2011, plan], W single glazed door [seen flickr 2014],
+  E single door [seen ideas-be 2011; glass leaf inferred]. Handles [inferred].
 - Cameras `ent_S` (before/after: `renders/ent_S_before_after.jpg`), `ent_W`, `ent_E`. No web search.
 
 ## Still [inferred] (no photo shows it)
-- E door, E bump-out window positions, north faces, leaf widths, door handles, exact S door pair u position.
+- North face, door handles, E square window position, how far the boards have weathered since 2014.
 - No Street View, Commons or Mapillary imagery exists for CSSH, so no sv_cam view and no committed photos.
-  renders/ent_S_before_after.jpg: left = after (ent_S camera moved to the east end), right = before.
+  `renders/ent_S_before_after.jpg`: left = before 2026-12-21, right = after.

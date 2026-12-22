@@ -24,6 +24,8 @@ along 119.7 deg (NW). Plan vs OSM IoU 0.94 on every floor.
 | Google Street View car, Collegiate Blvd (pano HWfn1Tiv_aZJxrQSnrYL2A): `sv_n_jun2024`, `sv_n_ne`, `sv_n_sw` | Jun 2024 | N wing NW front |
 | UC Geospatial photo spheres (Google Maps): `sv_nwhall`, `sv_nwhall_far` (NW lot), `sv_e_court`, `sv_ne_wing`, `sv_e_low` (E court), `sv_sw` (SW path) | Jun-Jul 2026 | hall NW face and towers, N wing NE end, 1-storey E block, SW wall (behind trees) |
 | Google trekker (pano wM9jFwsaJxZ_9n0d1PNq9Q): `sv_se_2014` | May 2014 | SE section NE face |
+| City aerial 0.094 m/px (`local/remodel/aerial_2026/KNB.jpg`, not committed) | Sep 2026 | roof colours, skylight shapes and grids, roof units |
+| UC Geospatial sphere (SW path): `sv_hall_sw` | Jun 2026 | hall SW face, partly behind trees |
 | ref1_badger_n.jpg (committable) | May 2015 | N wing during the expansion (outdated, framing guessed) |
 | ref2_qyd_aerial_crop.jpg (committable) | pre-2015 | roof layout (coarse, outdated) |
 
@@ -31,6 +33,30 @@ Street View worked through `agent-browser` only in headed mode: headless rendere
 black. Photo-sphere headings are not reliable (the cmps are off by up to ~40 deg), so the
 view-only cmps (`renders/view_only/`) are for eyeballing, not fitted. Commons geosearch (200 m)
 found no other free photo of KNB.
+
+## What changed on 2026-12-21
+
+Checked against the newest photo of each face. Where this list and the older text below differ, this list is right.
+
+- N wing NW front [seen sv_nwing_nw, Jun 2024; measured with the pano fitted to the wall ends and the 13.9 m parapet]:
+  ribbons at 0.9-2.28, 5.2-6.55 and 9.73-11.12 m with a lighter smooth strip over each. F1 and F2 stand 3 m back
+  behind 0.54 m round blue columns (two storeys high) from u 38.7 to 14.6, flush after that. The F2 band runs on as a box
+  (u 22.1 to 14.6, z 2.9-5.35) over the entrance. The door is in the set-back wall at u 11.8-13.7, beside a curved precast wall. Brown rail.
+- Penthouse on the N wing [seen sv_nwing_nw 2024; lidar]: u 29.1-38.7, v 30-49.8, to 18.3 m, dark brown horizontal ribbed
+  metal with louvres. The precast stair block is u 38.7-44.5, v 45.5-51.75; the strip behind it is 16.9 m high.
+- Hall NW [seen sv_hall_nw, Jul 2026; lidar, plan F01]: base wall at v 22.9 (it was 24.3), quarter-round lapped boards from 3.6 to
+  9.2 m with a joint every 7 m, then a plain dark wall leaning back to the 11.7 m roof. Darker inset panels in the base.
+- Towers [seen sv_hall_nw 2026; lidar]: front at v 24.6, roof 15.6 + 0.4; pale panel over a rounded glass hood with blue-grey
+  frames on a low precast drum. The recessed door under the hood is not visible in any photo: not modelled.
+- Hall SW [seen sv_hall_sw, Jun 2026]: panel rows over a low strip of pale framed panes (0.8-2.1 m); strip length [inferred].
+- E block [seen sv_ne_wing_door, sv_ne_wing_sw, Jul 2026]: deep precast fascia over precast walls with ribbon windows and
+  square precast columns (the blue columns and full-height glass were wrong). The single door is in this block, 4-5.4 m from its SE corner;
+  it was drawn on the N wing NE end before.
+- Skylights [seen aerial Sep 2026; lidar]: gables with white pane grids on the SE section (16.5 x 14.2 m, to 12.7 m) and the N wing
+  (16.6 x 7.5 m, to 19.9 m; the older text calls this one a PV array), a stepped one on the hall, small pyramids on the four tower tops.
+- Roofs [seen aerial Sep 2026]: grey-beige pavers; only the N wing is white.
+- No photo from 2020 or later: SE section (2014 trekker only, no newer pano found 2026-12-21), N wing SW end (pattern carried over
+  [inferred]), S lobe faces.
 
 ## Massing (u, v in m; heights m above the datum)
 

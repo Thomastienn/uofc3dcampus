@@ -30,3 +30,6 @@ Floor plans: (c) University of Calgary; only the derived outline plots in `../re
 Height data added in the archkit remodel: NRCan HRDEM 1 m LiDAR DSM/DTM (2020, Open Government Licence - Canada),
 read with `models/_tools/lidar_heights.py URC` (datum 1107.92 m asl; derived rasters stay in the gitignored
 `view_only/`). The CANA photos were re-saved to `view_only/` (gitignored, not committed).
+
+Remodel of 2026-12-21 (view only, not committed): Google Street View, image capture Jul 2026, (c) Google, panos in `view_only/SHOTS.md`;
+City of Calgary aerial "Pictometry_Calgary_Web_2026" (EagleView, 16-18 Sep 2026).

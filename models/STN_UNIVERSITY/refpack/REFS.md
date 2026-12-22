@@ -27,10 +27,10 @@ and `osm_roads.json` (roads, used only to keep piers off the carriageways).
 | way/1225411175, way/1225411154 | railway=light_rail | track centre lines: platform frame and the 1.5 m train envelope |
 | way/1304124411, way/1287031273, way/1577015123, way/13345749 | highway=motorway(_link), Crowchild Trail | pier clearance only |
 
-## Photos (view-only, not committed, deleted after use)
+## Photos
 
-The user allowed any photo for looking and measuring. None is stored in the repo; every
-photo and every cmp made from one was deleted when the model was done.
+`refs/`: the two free Wikimedia photos (2005 and Jan 2017). `refs/view_only/` (git-ignored, list in SHOTS.md):
+Street View Jun-Jul 2026, Flickr Jun 2023 and Jun 2026, City aerial Sep 2026.
 
 - ref1: https://commons.wikimedia.org/wiki/File:Calgary,_January_17_(2)_(32579975945).jpg
   (from the bridge looking south along the west face and the platform)
@@ -40,60 +40,53 @@ photo and every cmp made from one was deleted when the model was done.
   IMG_6432-6440, 2023): platform, shelters, headhouse from the south, spiral ramp
 - Flickr 51035797337@N01/4523477144 "Looking east from University Station": platform end railings
 
-## Model, per part
+## Model, per part (remodel 2026-12-21)
 
 Levels (model z, metres): street and top of rail -0.5; platform top 0.49 (S200 floor 0.99 m
 above rail, models/_transit/SOURCES.md); foundations -1.0.
 
-- Platform: OSM outline [osm], clipped to stay 1.5 m from both track centre lines (the OSM east
-  edge is only 1.0 m from the east track); concrete; yellow tactile strips along both edges [seen].
-- Headhouse lower storey: brick with windows, eave 2.8 m above the platform [seen ref1, scaled
-  from a pedestrian]; walls 2.6-3.0 m either side of the centre line [inferred].
-- Headhouse upper storey (bridge-level concourse): overhangs the brick storey with a white
-  soffit, blue vertical siding, then a glazed band with white mullions, white fascia, eave
-  ~8.2 m above the platform, blue standing-seam hip roof [seen ref1, ref2]. OSM's 12.7 m width
-  is taken as the roof outline; walls stay within the platform [inferred].
-- West cross gable with an arched window, a third of the way from the north end [seen ref2];
-  size [inferred].
-- South wing: single storey, blue hip roof, eave at the soffit line [seen ref1, ref2].
-- Shelter: glass box, blue hip roof [seen ref1, IMG_6152].
-- Bridge: deck at z 5.6 (6.1 m above road/rail, same as the concourse floor), 1.0 m deep
-  girder, 1.1 m open railings (top rail and posts). Deck height [inferred]: the
-  photos give the concourse glazing at ~5 m above the platform; clearance over Crowchild was
-  not verified. Piers placed between the carriageways and the tracks [inferred].
-- Spiral ramp: 2 turns [seen IMG_6432 shows at least two tiers], white concrete; turn count and
-  columns [inferred].
-- West switchback stairs, east stair, east ramp: OSM plan positions [osm]; they run all the
-  way down to the flat viewer ground. OSM step counts (16 per west flight, 22 east) suggest the
-  ground beside Crowchild is 1.5-3 m higher than the road, which the flat map cannot show,
-  so the flights are steeper than the real ones [inferred].
-- Benches: four on the open platform south of the headhouse [inferred positions].
-- Not modelled: tracks, catenary, lamp posts, small platform wind screens, help points, the
-  traction substation (way/1329935729), roads, trains.
+How it was measured: NRCan LiDAR 2020 (1 m) for heights; a camera fitted to 7 roof corners of the 2005 west photo
+(residual ~2 px), which then gives the platform at z 0.5 and every post and band of the west face; the City aerial of
+Sep 2026 for the roof plan.
+
+| Part | Now | Source |
+|---|---|---|
+| Headhouse roof | hip 22.2 x 12.7 m, eave 8.25, ridge 10.35; cross gables 7 m wide on the W, E and N sides; two vents on the N gable | [seen aerial, Sep 2026] [lidar] |
+| Second hip | 7.5 m wide, same eave, runs 5.9 m further south | [seen aerial Sep 2026, IMG_6149 Jun 2023] [lidar] |
+| Wing roof | eave 3.7, ridge 5.3, small gable at the south end; drawn 7.7 m wide (OSM 8.7) to clear the train envelope | [seen aerial, IMG_6149] [lidar] |
+| Low shed roof with white edges between the two | s 17.4-19.9 | [seen 2005, Jan 2017] |
+| Roof colour | pale blue-grey ribbed metal | [seen aerial Sep 2026, IMG_6149 Jun 2023] |
+| Upper storey walls | dark blue ribbed siding, small white panes (0.72 x 0.56 m) between slate posts, white band and fascia | [seen 2005, Jan 2017]; the south face still so in Jun 2023 (IMG_6149) |
+| West bay | 6.3 m wide, arched window with fan bars, a two-pane window each side, ribbed base, white cap | [seen 2005]; its gable [seen aerial Sep 2026] |
+| East bay | as the west bay | gable [seen aerial]; bay [inferred] |
+| North gable wall | plain white | [inferred] |
+| Brick storey, west | posts every 2.9 m; bays in BAYS (build.py): brick, windows, two display cases, glazed door, grey service door, stepped sill | rhythm [seen 2005, Jan 2017]; panes, sill panels, doors, cases [seen IMG_8871-8873, Jun 2026], wing [seen IMG_6437, Jun 2023] |
+| Brick storey, east | as the west side | [inferred]; glass and a door there are seen through the west window in IMG_8872 |
+| Shelter | 10.6 x 2.8 m, curved ribbed roof, silver posts, clear walls (drawn as open frames), bench | [seen IMG_8874, IMG_8876, Jun 2026; aerial Sep 2026]; the blue hip roof of 2017 is gone |
+| Bridge | solid concrete parapets with a thin rail; glass screen with the station name above the platform | [seen IMG_8870 Jun 2026]; letters after "UNI" and the screen's west end [inferred] |
+| West landing | portal of square piers with a deep beam, steps with three pipe rails, stair up to a half-height loop (z 2.6) and back to the deck, concrete newels | [seen sv_w_mid_ne Jun 2026, aerial Sep 2026] [osm] [lidar]; the old model had the two flights the wrong way round |
+| Spiral ramp | 2 turns, 2.7 m wide, four pairs of piers inside the ring standing above the ramp | [seen aerial, sv_w_mid Jun 2026]; turn count [lidar: 2.4-3 m per turn] |
+| Railings | blue-grey vertical pickets, drawn 0.17 m apart (real ~0.12 m), 1.1 m high | [seen sv_w_mid_ne Jun 2026] |
+| East stair and ramp | end at z 1.0: the street there is higher than Crowchild | [lidar] |
+
+- Deck height stays 5.6, flat; LiDAR gives 4.9 at the ends and 5.55 in the middle.
+- Steps down to the campus path end at z -1.6 (LiDAR -2.1): the map's ground is higher there.
+- Platform: OSM outline [osm], clipped to stay 1.5 m from both track centre lines; yellow tactile strips [seen].
+- Benches: four on the open platform [seen Jun 2023, positions inferred].
+- Not modelled: tracks, catenary, lamp posts, cabinets, river-stone slope, signs and maps on the platform, wall lamps,
+  the traction substation (way/1329935729), roads, trains.
 
 ## Entrances (ak.entrance)
 
-OSM entrance nodes within ~30 m (data/osm_paths.json), projected to (s, v); no committable eye-level photo.
-
-| Where | OSM node(s) | Position | Look |
+| Where | Source | Position | Look |
 |---|---|---|---|
-| Upper storey (concourse) N face, bridge level z 5.6, two pairs | entrance=yes, layer 1, at s -7.5, v -2.1 and v 2.8 (bridge-deck nodes meet the headhouse here) | [seen] nodes | glazed pairs with transom, silver frames [inferred] |
-| South wing S end, platform level | entrance=yes, s 32.5, v 0.2 (0.7 m off the wall) | [seen] node | one glazed pair with transom [inferred] |
+| Upper storey N face, bridge level z 5.6, two pairs | OSM entrance=yes, layer 1 | s -7.2, v -2.1 and 2.8 [seen] nodes | glazed pairs, white frames [inferred] |
+| Wing S end, platform level | OSM entrance=yes at s 32.5, under the eave | wall at s 29.1 [seen Jan 2017: eave runs 3.7 m past the last post] | one glazed pair with transom [inferred] |
+| Brick storey W, bay s 5.4-8.2 | IMG_8871, Jun 2026 | [seen]; moved from s 11.3, where every photo shows brick | glazed leaf with kick panel [seen], pair [inferred] |
+| Brick storey W, bay s 11.1-14.1 | IMG_8872, Jun 2026 | south end of the bay [seen] | grey single door [seen] |
+| Brick storey E, both | mirrored | [inferred] | [inferred] |
 
-Cameras: renders/ent_N (from the bridge deck side), ent_S (from the platform; the shelter blocks a view
-from further south). No before/after photo cmp: no committable photo of the doors exists.
+Views: `ref1_bridge_s`, `ref2_west`, `img_*`, `sv_*` and `aerial` in build.py (renders/view_only/).
 
-## Photo pass 2026-12 (photo tags)
-
-- [seen sv Jun-Jul 2026] Bridge, spiral ramp, west steps exist where modelled. Railings and frames are dark
-  blue-grey painted pickets, not silver: all frames/railings now `cf_mullion_black`.
-- [seen commons commons_University_Ctrain_Station.jpg] West brick storey: red-brown brick, dark frames, grouped
-  tall panes (~2.2 m groups, now modelled), one glazed door pair near the right end of the headhouse part
-  (added at s 11.3; leaf width 0.9 inferred). White fascia, blue siding, hip roofs, arched gable already matched.
-- [seen commons, low confidence] Recessed balcony band with white rail cap on the north part of the west upper
-  storey: modelled only as a white cap ledge (no recess).
-- [inferred] N face: two bridge-level door pairs; S wing end door (dark frame, transom). No photo shows them
-  (Street View of the headhouse is black or absent). Exact pane counts and positions in the brick storey.
-- Checks: renders/cmp_ent_Wd.jpg (render | commons photo); Street View cam `sv_w_mid` (view-only,
-  renders/view_only/) vs the west-steps pano: ramp form and rail colour match. Steps are hidden under the
-  render ground (z -0.02), so not comparable.
+Ground check (`npm run check:ground`): float 0.28 m; sink 1.01 m at the platform's north end, where the map's 16 m
+terrain stands at z 1.02 and LiDAR reads 0.25 or less. That is a terrain fault; before the remodel the worst sink was 1.98 m.

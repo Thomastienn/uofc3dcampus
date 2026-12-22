@@ -4,43 +4,33 @@
     51.0764149,
     -114.1433004
   ],
-  "height_m": 8.0,
-  "triangles": 556,
-  "bytes": 17704,
-  "bytes_with_texture": 34220,
-  "draw_calls": 6,
+  "height_m": 8.4,
+  "triangles": 2028,
+  "bytes": 35616,
+  "bytes_with_texture": 35616,
+  "draw_calls": 1,
   "materials": [
-    "cf_concrete_grey",
-    "cf_metal_dark",
-    "cf_metal_silver",
-    "cf_ribbed_silver",
-    "cf_rooftop_mech",
-    "cf_trim_dark"
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "MF_md.glb",
-      "triangles": 164,
-      "bytes": 10308,
-      "bytes_with_texture": 26824,
-      "draw_calls": 5,
+      "triangles": 288,
+      "bytes": 7468,
+      "bytes_with_texture": 7468,
+      "draw_calls": 1,
       "materials": [
-        "cf_concrete_grey",
-        "cf_metal_dark",
-        "cf_ribbed_silver",
-        "cf_rooftop_mech",
-        "cf_trim_dark"
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "MF_lo.glb",
-      "triangles": 40,
-      "bytes": 4164,
-      "bytes_with_texture": 6804,
-      "draw_calls": 2,
+      "triangles": 64,
+      "bytes": 3060,
+      "bytes_with_texture": 3060,
+      "draw_calls": 1,
       "materials": [
-        "cf_ribbed_silver",
-        "cf_rooftop_mech"
+        "cf_trim_white"
       ]
     }
   },
@@ -49,5 +39,5 @@
   "osm": "way/652311075",
   "name": "Materials Handling",
   "storeys": 1,
-  "notes": "Gable metal shed with roof plant; shell 23.1 x 22.6 m from the floor plan, ~2.4 m east of the OSM way centre (aerial roof, LiDAR plant). Single north door [inferred]. East, south and west walls are plain (not visible in imagery)."
+  "notes": "Gable metal shed with roof plant; shell 23.1 x 22.6 m from the floor plan, ~2.4 m east of the OSM way centre (aerial roof, LiDAR plant). Two west doors [inferred: plan, aerial]. East and west walls are not visible in any photo; they carry the siding of the north and south walls."
 }

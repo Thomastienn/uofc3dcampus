@@ -2,106 +2,76 @@
 
 Mechanical Engineering Building (MEB, building 6, 40 Research Place NW), University of Calgary.
 Built 1978 by Petro-Canada in the University Research Park and later donated to the university
-(~60 000 sq ft); houses Mechanical and Manufacturing Engineering (Schulich). Renovated 1998 and 2018.
+(~60 000 sq ft); houses Mechanical and Manufacturing Engineering (Schulich). Renovated 1998 and 2018
+(red canopy, white panels; the precast skin stayed).
 
-Marks: **[seen]** = visible in a listed photo (all photos are view-only, see `../refs/SOURCES.md`),
-**[plan]** = read from the floor plans in `plans/`, **[inferred]** = deduced, not seen.
+Marks: **[seen file, date]**, **[aerial]** = City of Calgary aerial, Sep 2026, **[lidar]** = NRCan HRDEM 2020,
+**[plan]** = floor plans in `plans/`, **[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/23647433
-(51.0822312, -114.1304339). z = 0 = L1 floor (E loading yard; the S/N entrances are at L2, z 4.0).
+(51.0822312, -114.1304339). z = 0 = L1 floor, E loading yard, 1109.33 m; LiDAR script heights + 0.25 m.
 
-## Photos
+## Sources
 
-- `../refs/ref1_kv_ne.jpg` (KartaView 28332540, CC BY-SA 4.0): from the east road NE of the wing,
-  looking S. Wing E face, NE stair tower of the bar. Cmp: `../renders/cmp_ref1_kv_ne.jpg`.
-- View only (`../refs/view_only/`): `uc_hero.jpg` (UCalgary, S face of the west block, L2 entrance;
-  cmp in `../renders/view_only/cmp_vo_hero.jpg`), `sat_esri.jpg` (Esri World Imagery, 150 m square,
-  EPSG:3857, roof layout).
-- Height data (not a photo): City of Calgary Open Data "3D Buildings - Citywide" (cchr-krqg),
-  struct_id 1006144 (one polygon = OSM ring). Ground 1109.33 at (46.8, 12.0) (wing E face, loading
-  yard), 1113.24 at (-12.4, 11.6) (bar N face); roof max 1137.52 at (-4.2, -4.1) (penthouse).
+- `../refs/view_only/uc_hero.jpg` (UCalgary page; path 2020-04, taken after the canopy of 2018 was up): W and S faces
+  round the main entrance, from the **SW**. Camera fitted to 47 points of the OSM ring, rms 2.7 px: position (-39.3, -21.2),
+  eye z 4.5. Every width and height below marked uc_hero comes from that fit (about 0.1 m).
+- `../refs/ref1_kv_ne.jpg` (KartaView 28332540, 2017-04-19, CC BY-SA 4.0): NE stair tower, N face corner of the E block, wing E
+  face. Camera fitted to 9 points (4 px); it confirms tower 24.45, bar 20.45 and wing 6.55. Cmp: `../renders/cmp_ref1_kv_ne.jpg`.
+- `local/remodel/aerial_2026/MEB.jpg` (City Pictometry tiles, Sep 2026, view only): roofs, canopy outline, forecourt. Roofs lean
+  about 0.17 m W per metre of height.
+- LiDAR 2020 (`_tools/lidar_heights.py`), City 3D Buildings struct 1006144 (ground 1109.33 E, 1113.24 N; roof max 1137.52).
+- No Street View or Mapillary here. New search 2026-12-21 (web): no exterior photo from 2020 or later on the ground.
 
 ## Plans and placement
 
-- F01 matches OSM (IoU 0.92). F02-F06 were misplaced (~13 m NE) in the old layout.json; after
-  its fix they sit inside OSM (96-99 %). **The F07 sheet is still misplaced**: same shape and scale,
-  shifted north-east; offset to apply to the plotted outline about (-6, -12.5) m.
-  F06 and F07 sheets have a different mpp; their sizes are only approximate.
-- F01: stepped bar (W-E, south face stepping south toward the E) plus a N-S wing along the E
-  (x 29..46, y -19..39). [plan]
-- F02: bar plus the S end of the wing (offices over the lab). [plan]
-- F03-F05: bar only, east end stepping over the SW corner of the wing to x 33. [plan]
-- F06: sheet shows only part of the level (west block plus a strip, 435 m2 vs 899 m2 on F05,
-  doubtful mpp). Not used: the hero photo shows L6 on the bar east of the west block too. [seen]
-- F07: mechanical penthouse over the bar centre with rooftop units (satellite). Modelled at
-  x -8.5..9.4, y -6..4.8 (F07 shape moved ~3 m north toward the lean-corrected satellite outline),
-  z 24-28. [plan + satellite, top from City 3D data]
-- M1: mezzanine inside L1, no exterior effect.
+- F01-F05 sit on the OSM ring within about 1 m. F06 (`602V`, stairs, duct corridors `604V` and `606V`) is the plant storey over
+  the west block. **F07 is misplaced on the sheet**: moved by (-20.6, -8.4) it matches the LiDAR 28.1 m roof
+  (x -23.7..-4.5, y -3.7..5.5) and the middle stair. (The earlier guess (-6, -12.5) put the penthouse over the bar centre: wrong.)
+- M1 is a mezzanine inside L1.
 
-## Heights
+## Massing
 
-- Storey 4.0 m: City ground on the N face (1113.24) is 3.9 m above the E loading yard (1109.33),
-  i.e. one storey, L2 at grade on the N. [City 3D data]
-- Bar and west block L1-L6, roof z 24, parapet 0.6. The hero photo shows L2 (entrance) plus L3-L6
-  above the S grade on the west block and on the stepped part east of it. [seen, view-only photo]
-  The first pass had the bar at L1-L5 (z 20) and only the west block at L6.
-- Penthouse z 24-28: City roof max 1137.52 - E grade 1109.33 = 28.2 m. [City 3D data]
-- Wing 8.0 m plus 0.6 m parapet: KartaView ref1 shows one tall blank storey; ratio to the bar
-  matches the cmp. [seen, approximate]
-- Site slope: L1 exposed only on the E (loading yard); L2 at grade on the N (parking) and on the S
-  entrance. The model keeps z = 0 at L1 and adds a concrete grade terrace along the whole S face of
-  the west block. [City 3D data + seen (S)]
-- Satellite lean on this Esri tile is about 0.25 m WEST per metre of height (east facades visible;
-  wing E roof edge 1.6 m and west block W roof edge 6 m west of the ground outline), unlike the
-  0.37 m east measured elsewhere on campus. Roof outlines were corrected for it.
+| Part | Top z | Source |
+|---|---|---|
+| Bar, L1-L5 at 4.0 m | 20.45 | lidar 20.2, uc_hero (four ribbons above the entrance storey line, coping over L5) |
+| W stair tower, E stair tower (L-shaped, two shafts) | 24.45 | lidar, F06, ref1 |
+| Plant storeys on the west block, S 9 m | 28.35 | lidar, F06, F07 |
+| Its N part: dark roof sloping from 28.35 down to 24.0 at the N face | | lidar rows, aerial |
+| Middle stair tower | 29.3 | lidar |
+| Duct corridors on the bar roof, dark sides | 22.6 | lidar, F06, ref1 (dark wall over the N coping) |
+| Lab wing | 6.55 | lidar 6.3, ref1 |
 
-## Faces
+## Facade (uc_hero, heights above each floor)
 
-- **S face, west block**: beige precast panels with dark ribbon windows, projecting precast bays;
-  glazed L2 lobby under a red band that spans almost the whole face (x -24..-9.4), red leg at the
-  x -9.4 step. [seen, view-only] Tiles: `ribbon_window` tinted
-  beige, `storefront`, red = tinted `neutral`.
-- **S face, stepped east part**: same precast/ribbon system, L2-L6, rooftop stacks. [seen near the
-  west block in uc_hero; further east inferred]
-- **N face, W face**: same system. [inferred: no photo found]
-- **E lab wing**: blank beige precast E face with a darker top fascia [seen, ref1]; loading doors on
-  the E face [inferred positions]; ribbon windows on the 2 storeys at its S end [inferred].
-- **Bar NE corner**: tall blank stair tower rising slightly above the roof [seen, ref1; not modelled].
-- **Roofs**: light grey membrane on all levels [seen, satellite]; rooftop units shown as the
-  penthouse box [inferred simplification].
+- Ribbon window 0.70-2.05, plain precast strip, dark ridged band -0.07-0.28 that wraps every step, plain spandrel up to the next
+  band. Panes about 0.74 m. A dark fluted panel at each outer corner (1.3 m on the long side, 0.5 m on the return), one of 1.5 m
+  in the middle of a long run, 0.75 m of precast at inner corners. Returns: 2.15 m of glass next to the corner.
+- Corner bays (OSM steps of about 2.5-2.9 m): glass runs down to the band.
+- Blank stair tower: two joints per storey. L1 on the S is blank below the band [seen at the W end, rest inferred].
+- E tower, E face: small windows on L3-L5 near the inner corner [seen ref1 (two), aerial (three)].
+- N face, E part of the S face, W end of the N face: the same system carried over [inferred; ref1 shows the NE corner agrees].
 
-## archkit remodel (3 LOD tiers, 8 library materials)
+## Main entrance (S, at the SW corner of the west block)
 
-- Facade [seen uc_hero S face; other faces inferred]: cream precast (`cf_precast_cream`) with dark
-  ribbon windows (`cf_glass_dark`, recessed 0.2 m, mullion 1.7 m), piers between window bays (0.9 x 0.3 m,
-  slightly darker tint) and dark slab bands (`cf_trim_dark`) between piers at each storey line. Window
-  pitch 4.8 m / width 3.4 m is [inferred] from the hero photo; projecting bays are modelled as piers only.
-- Main entrance [seen uc_hero]: S face of the west block (wall u 6.4..9.4 of 15.1 m): recessed (0.8 m)
-  double door with transom in a glazed L2 lobby (u 0.6..14.6, z 4-7), 3 steps with two handrails, opener
-  post, terrace (`cf_concrete_grey`, top z 3.5, 5 m deep) in front. Door position along the face from the
-  hero pixel ratio [inferred]; no OSM entrance node exists in `data/osm_paths.json` and Overpass was
-  unreachable (IP banned), so no node id. Red portal band z 7.0-7.9 projecting 0.6 m over u 0.3..14.9 with
-  a red leg at the x -9.4 step [seen]: `cf_trim_white` tinted (0.80, 0.10, 0.08).
-- N entrance [inferred]: N face of the west block, L2 at grade on the parking side (City 3D ground 3.9 m
-  above the E yard); double door, 1.8 m canopy, 3 steps. No photo, no OSM node.
-- Wing E face [seen ref1 blank + dark top fascia; door positions inferred]: two 4 x 4.5 m loading doors
-  (service, `cf_trim_dark` panels) with small canopies, fascia band; wing S face ribbon windows on 2 storeys.
-- Rooftop units [inferred]: 2 boxes on the bar roof (hi tier) plus the penthouse (`cf_rooftop_mech` louvre
-  band z 25.6-28).
-- Pass 2026-12-10 vs uc_hero [seen uc_hero 2026-12-10]: white panel strip (`cf_trim_white`, z 7.9-8.9) above the
-  red band; grey cladding piers (tinted `cf_concrete_grey`) either side of the door zone; glazing W of the door
-  is a dark strip, E of it a low dark ribbon only (z 4.9-6.2); steps widened (door zone +-1 m), 3 low treads,
-  rails removed (none visible); S-face upper storeys: every 2nd window column is a projecting bay (0.5 m,
-  dark-reveal `cf_trim_dark` box, glass face), flat ribbon windows between [seen]; the splay (angled sides)
-  is [inferred] not modelled. Wall/trim/roof colours (beige precast, dark bands, grey roof) already match.
-  Window pitch/width stay [inferred] on S (photo shows bays about 1 per 4.8 m, close). Street View and
-  Mapillary have NO imagery here, so no `ak.sv_cam` view could be set; `vo_hero` (uc_hero camera, hand
-  placed) is checked in `renders/view_only/cmp_vo_hero.jpg` (not committed).
-  Still [inferred]: door leaf count (2), transom, frame colour (dark, photo only shows dark glass), N entrance,
-  E loading doors, all faces except S of the west block.
-- Cameras: `ent_S`, `ent_N`, `ent_Eload`, `ref1_kv_ne` (rough, not fitted); view-only `vo_hero`.
+- Red canopy, wedge-shaped in plan: corner (-26.5, -6.2), 0.7 m out at its E end, runs back along the W return; z 6.72-7.45, white
+  soffit; red leg x -12.4..-11.4 [seen uc_hero; F02 and aerial show the same wedge].
+- White metal panels from the canopy to the L3 ribbon, on the S face and the W return, and a white strip E of the leg.
+- Under it: light grey panels, dark grey panels at the corner and x -17.4..-15.9, windows z 4.55-6.1, dark double door
+  x -23.1..-20.8 in a recess (the older model had it 5 m too far E). Leaf count 2 [inferred].
+- Forecourt with a curved edge [aerial], smaller than the real one. The three steps of uc_hero are not in the aerial of 2026.
 
-## Not modelled
+## Other doors
 
-Projecting precast bays and chamfered corners (too small), stair towers (SW and NE, seen), exhaust stacks, the
-F01 link stub north of x -6..-3 (not in OSM).
+- N door on the parking side, L2 [inferred]: position and look unchanged, no photo.
+- Wing E face: two 4 x 4.5 m loading doors [inferred, skips hide the wall in ref1]. Wing S windows [inferred].
+
+## Roof plant [aerial, heights lidar]
+
+Two fan units with two round stacks each (top 26.2), two chillers N of the W corridor, one air handler on the wing beside the E tower.
+
+## Known gaps
+
+- The app digs its ground down to L1 (`data/terrain.json`, building base) round the whole building, so L2 at the S and N doors stands
+  about 4 m above the drawn ground; in reality lawn and parking lie at L2 on the W half. The forecourt and the N terrace are blocks.
+- Not modelled: planter, bollard sculpture, name sign, small roof vents, four beams beside the SE stair (purpose unclear).

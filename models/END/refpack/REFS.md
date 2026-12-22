@@ -18,6 +18,8 @@ model by DZ 1.46, so glb z 0 = the EN F01 viewer base 1115.5 m asl: roof 13.34, 
 |---|---|---|---|
 | p2_150.jpg, p2_200.jpg | Google pano 2025 | N parking lot, pano B0cEgk7Iw5hjfWV2phLPNA (51.0808419, -114.1326767), looking SSE / SSW | whole N face, B1, NE end at the glass block |
 | p1_up.jpg, p1_135.jpg, p1_175.jpg, th1.jpg | Google pano, 2026 watermark | NW service lane, pano wJOEpugwM7OOR1Y1zIKkmg (51.0807897, -114.1329741), looking SSE | NW corner, W face, CCIT link |
+| sv_face_2023-05.png | Google pano, May 2023 | N parking lot, solved at (-5.9, 42.3), heading 172.7 | whole N face head-on: the source for its windows, fins, heights and colours |
+| (ENC) sv_W_mid.png | UC Geospatial, Jul 2026 | 65 m N of the face | same window rhythm and colours today |
 | esri/mosaic.jpg | Esri World Imagery z20 (undated, 2020s) | vertical, roofs lean ~3 m east | roof split, units, stains |
 | lidar.npz, lidar_heights.txt | HRDEM 1 m, 2020 | | roof level, units, neighbours' heights |
 
@@ -31,7 +33,7 @@ headless Chrome). No user photo spheres near END; both panos are Google's own.
 | Footprint | OSM rectangle trimmed to x -13.35..17.33, y -8.50..14.29 (5-8 cm clear of CCIT, ENE, ENG, ENC) | [plan] IoU 0.91-0.94 |
 | Roof | 14.8 (membrane 17.8 m over the N wall base, 475 m2 peak) | [lidar] |
 | N grade | -3.0: B1 shows ~3.0 m under the F01 ledge, 1/6 of grade-to-top in both panos; B1 walls run to -3.3, the lowest N/W grade | [seen]; [lidar] DTM N -3.0..-3.1, W -2.9..-3.27 |
-| Storeys | F01-F03 at 4.93 m (roof / 3); B1 floor ~ -4.5 (half sunk) | [lidar] + [seen] count |
+| Storeys (N face) | panel feet at F01 1.75, F02 5.98, F03 10.42, parapet 14.57; ledge 0.6-0.93 over B1; B1 floor ~ -4.5 (half sunk) | [seen sv_face 2023-05], solved with camera vo_sv_face on 36 points, 0.8 px rms, about 0.1 m (were 3 equal storeys of 4.93) |
 | Parapet | top 15.4; fin heads 0.12 m above it | [seen]; height [inferred] (lidar shows no step) |
 | Machine room | x -11.0..-5.9, y -2.9..0.6, 1.3 m | [sat] + [lidar] +1 m |
 | Exhaust fan / stack | (1.2, -0.3), base 2.4 x 2.6 x 1.2, stack to 3.8 m over the roof | [lidar] peak +4 m, [sat] |
@@ -42,10 +44,11 @@ headless Chrome). No user photo spheres near END; both panos are Google's own.
 
 | Face | Description | Mark |
 |---|---|---|
-| N F01-F03 | exposed-aggregate tan precast in shallow V bays 3.19 m wide, 0.37 m deep, a smooth light fin (0.25 x 0.42 m) at each valley; F02 bays shifted half a bay, so fins and window pairs stagger storey to storey; one tall narrow window (0.9 x 2.5 m) on each V face, the pair close at the peak; plain fascia over F03 with the fin heads poking up | [seen] both panos, bay pitch [plan] F01 serrations |
-| N B1 | warm tan-grey limestone-like block (tint 0.88,0.84,0.76; was cool grey, retinted [seen sv 2023-05]), a few small windows high in the wall, light precast ledge under F01 | [seen sv 2023-05]; window positions approx |
+| N F01-F03 | rows of V-shaped exposed-aggregate panels, pink-brown, 3.19 m wide, 0.37 m deep, F02 shifted half a bay; a flat strip about 0.8 m high on top of each row; a smooth light beige fin (0.25 x 0.45 m) in each valley that runs down over the strip below; a parapet row of the same panels with short fins and a dark thin flashing | [seen sv_face 2023-05; same in ENC sv_W_mid 2026-07], bay pitch [plan] F01 serrations |
+| N windows | F01 and F03: a pair in every second bay, blank bays between, one window in the last bay E; F02: one per bay, W of the peak. 0.95 x 2.6 m, dark frame, grey-green reflecting glass | [seen sv_face 2023-05] |
+| N B1 | pale board-marked concrete under the precast ledge; six windows 0.92 x 1.0 m at x 14.4, 11.2, 7.9, 1.5, -1.7, -11.3; the skirt fins end on it 0.8 m under the ledge | [seen sv_face 2023-05]; trees hide x -10.5..-2.2, left blank |
 | W | blue horizontally ribbed metal overcladding, full height, thin white reveals at the floor lines; a row of 5 slit windows (F02, y 3-7) and one window on F03 (y ~1) | [seen] 2026 pano; slit positions approx |
-| S | x < -3.2 faces a courtyard; ENE covers the rest up to ~11.4 | flat precast with window pairs [inferred], ENE height [lidar] |
+| S | x < -3.2 faces a courtyard; ENE covers the rest up to ~11.4 | flat precast with the window rhythm of the N face [inferred], ENE height [lidar] |
 | E | hidden by ENG and ENC | plain [inferred] |
 
 ## Cmps (view only, `renders/view_only/`)
@@ -65,6 +68,15 @@ render ground to the N grade so B1 shows).
   model keeps x 17.33.
 - `cmp_vo_sv_nw.jpg` also sets the W cladding tint: steel navy (photo hue ~211, render ~215).
 
+- `cmp_vo_sv_face.jpg` (2026-12-21): the N face head-on against the May 2023 pano; windows, fins, ledge and roof line agree
+  within about 0.1 m.
+
+## Changed 2026-12-21
+
+N face rebuilt from the May 2023 whole-face photo: half as many windows on F01 and F03, one per bay on F02, storey heights, fins
+that run past the panels, parapet row, board-marked B1 with its real windows, pink-brown panels, light fins, grey-green glass.
+S face carries the same rhythm [inferred]. W face, doors, roof and massing unchanged.
+
 ## Neighbours / shared walls
 
 - In the EN frame (z 0 = 1115.5 m asl) END's roof is 13.34, top 13.94 (before the DZ fix: 14.8 / 15.4); ENE's north wing
@@ -78,7 +90,9 @@ render ground to the N grade so B1 shows).
 - No free-licence photo: refs/ has no committable images and no committed cmp.
 - Library ribbed metal runs vertical: the W face uses blue-tinted cf_metal_silver plus geometric
   horizontal ribs (hi only).
-- Window heights, the S face and the E face are [inferred].
+- The S face and the E face are [inferred]. The W face was last seen in the 2026 pano thumbnails listed above, never head-on:
+  Street View in headless Chrome stays black there (tried again 2026-12-21, two viewpoints).
+- Library glass and mullions: window frames are cf_glass_dark, panes a tinted cf_glass_clear quad in front of them.
 
 ## Entrances
 

@@ -4,14 +4,14 @@
     51.0799971,
     -114.1278979
   ],
-  "height_m": 36.4,
-  "triangles": 8481,
-  "bytes": 119368,
-  "bytes_with_texture": 189182,
+  "height_m": 35.85,
+  "triangles": 10428,
+  "bytes": 185192,
+  "bytes_with_texture": 261240,
   "draw_calls": 8,
   "materials": [
     "cf_concrete_grey",
-    "cf_glass_clear",
+    "cf_concrete_ribbed",
     "cf_glass_dark",
     "cf_mullion_bronze",
     "cf_pavement",
@@ -22,13 +22,13 @@
   "lods": {
     "md": {
       "file": "MS_md.glb",
-      "triangles": 4711,
-      "bytes": 75036,
-      "bytes_with_texture": 142210,
+      "triangles": 7028,
+      "bytes": 134304,
+      "bytes_with_texture": 207712,
       "draw_calls": 7,
       "materials": [
         "cf_concrete_grey",
-        "cf_glass_clear",
+        "cf_concrete_ribbed",
         "cf_glass_dark",
         "cf_mullion_bronze",
         "cf_pavement",
@@ -38,9 +38,9 @@
     },
     "lo": {
       "file": "MS_lo.glb",
-      "triangles": 651,
-      "bytes": 18404,
-      "bytes_with_texture": 70862,
+      "triangles": 1454,
+      "bytes": 30460,
+      "bytes_with_texture": 81736,
       "draw_calls": 3,
       "materials": [
         "cf_glass_dark",
@@ -52,5 +52,5 @@
   "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 0,
   "osm": "way/1316801140",
-  "notes": "Mathematical Sciences (1969 lower 3 floors, 1972 upper 5). No free exterior photo found; penthouse top from City of Calgary 3D Buildings (struct 1557074), main roof and facades from a view-only UCalgary drone photo and satellite. S and W faces inferred. B1 exposed on the W face (W grade 4 m lower) and under the E wing; raised walkway over the B1 extension E of the E wing (LiDAR 2020). The W link to Earth Sciences is BR_ES_MS."
+  "notes": "Mathematical Sciences (1969 lower 3 floors, 1972 upper 5). No free exterior photo found; heights from LiDAR 2020 and City of Calgary 3D Buildings (struct 1557074), N face from Street View 2026-07, roof from the City aerial of 2026-09, E end from a UCalgary drone photo of 2019. S face: same grid, seen only from above; W end: slabs and slot seen only from above. B1 exposed on the W face (W grade 4 m lower) and under the E wing; raised walkway over the B1 extension E of the E wing (LiDAR 2020). The W link to Earth Sciences is BR_ES_MS."
 }

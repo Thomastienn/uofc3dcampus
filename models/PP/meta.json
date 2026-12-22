@@ -4,10 +4,10 @@
     51.0750928,
     -114.1432753
   ],
-  "height_m": 7.8,
-  "triangles": 3260,
-  "bytes": 64304,
-  "bytes_with_texture": 171584,
+  "height_m": 8.75,
+  "triangles": 5660,
+  "bytes": 103428,
+  "bytes_with_texture": 206886,
   "draw_calls": 8,
   "materials": [
     "cf_aggregate",
@@ -15,16 +15,16 @@
     "cf_concrete_grey",
     "cf_glass_dark",
     "cf_metal_dark",
+    "cf_metal_white",
     "cf_precast_cream",
-    "cf_ribbed_silver",
     "cf_roof_grey"
   ],
   "lods": {
     "md": {
       "file": "PP_md.glb",
-      "triangles": 2094,
-      "bytes": 49644,
-      "bytes_with_texture": 156924,
+      "triangles": 3472,
+      "bytes": 75128,
+      "bytes_with_texture": 178586,
       "draw_calls": 8,
       "materials": [
         "cf_aggregate",
@@ -32,16 +32,16 @@
         "cf_concrete_grey",
         "cf_glass_dark",
         "cf_metal_dark",
+        "cf_metal_white",
         "cf_precast_cream",
-        "cf_ribbed_silver",
         "cf_roof_grey"
       ]
     },
     "lo": {
       "file": "PP_lo.glb",
-      "triangles": 492,
-      "bytes": 15304,
-      "bytes_with_texture": 62394,
+      "triangles": 1146,
+      "bytes": 29120,
+      "bytes_with_texture": 76210,
       "draw_calls": 3,
       "materials": [
         "cf_aggregate",
@@ -55,5 +55,5 @@
   "osm": "way/25619408",
   "name": "Physical Plant",
   "storeys": "B1 + 1",
-  "notes": "footprint = UCalgary plan 01 outline shifted (-1.17, +0.28) m onto OSM way/25619408 (ODbL); north block parapet 7.8 m [lidar, City of Calgary struct 1401353]; office wing 5.0 m [inferred]"
+  "notes": "footprint = UCalgary plan 01 outline shifted (-1.17, +0.28) m onto OSM way/25619408 (ODbL); roof edges 8.15 m north block, 4.35 m wing, 5.0 m connector [NRCan LiDAR 2020]"
 }

@@ -4,7 +4,7 @@ Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/END/build.py")["main"]()
 Env overrides (self-tests): MK_CODE, MK_OUT (output dir), MK_OUTLINES (outlines.json path).
 Outputs in OUT: END.blend, END.glb (hi), END_md.glb, END_lo.glb, meta.json, renders/.
-References and marks: refpack/REFS.md.
+References and marks: refpack/REFS.md. N face from the May 2023 whole-face photo (camera vo_sv_face), unchanged in Jul 2026.
 """
 
 import os
@@ -29,13 +29,16 @@ VIEWS = {
     "vo_sv_n": ak.sv_cam(-5.0, 36.8, -0.6 - DZ, 200, 12, 73.74, (1024, 768)),    # pano B0cEgk7I.., N lot
     # 2023-05 shot of the same pano, h200 80y (vertical fov 80, Maps URL) on 1463 x 674
     "vo_sv_n23": ak.sv_cam(-5.0, 36.8, -0.6 - DZ, 200, 0, 80, (1024, 472)),
+    # 2023-05 shot of the whole N face, solved on 36 fin ends and roof points (0.8 px rms): sv_face_2023-05.png
+    "vo_sv_face": ak.sv_cam(-5.9, 42.3, -1.55 - DZ, 172.7, 4.8, 78.8, (1024, 719)),
+    "vo_close": ak.sv_cam(-6.0, 24.0, 5.0 - DZ, 215, 12, 62, (1024, 719)),        # self-check of the NW corner
     "vo_sv_ne": ak.sv_cam(-5.0, 36.8, -0.6 - DZ, 150, 12, 73.74, (1024, 768)),
     "vo_sv_nw": ak.sv_cam(-24.0, 34.2, -1.7 - DZ, 160, 22, 59.8, (1024, 768)),   # pano wJOEpugw.., NW lane
     "vo_top": (((-1.9, 4.8, 700.0), (-1.9, 4.81, 0.0), 350.0), (768, 768)),  # Esri z20 mosaic, 72 m
 }
-# lo: 3 materials (precast, glass, metal); roofs read as light grey metal from above
-LO_MERGE = {"cf_concrete_grey": "cf_aggregate", "cf_rooftop_mech": "cf_aggregate",
-            "cf_metal_white": "cf_metal_silver", "cf_roof_white": "cf_metal_silver", "cf_roof_grey": "cf_metal_silver"}
+# lo: 3 materials (precast, glass, metal)
+LO_MERGE = {"cf_precast_cream": "cf_aggregate", "cf_concrete_board": "cf_aggregate", "cf_glass_dark": "cf_glass_clear",
+            "cf_metal_white": "cf_metal_silver", "cf_roof_white": "cf_metal_silver"}
 
 # -------------------------------------------------------------------- BUILD ----
 # Footprint: OSM way/270493218 (plan IoU 0.91-0.94), trimmed 5-8 cm clear of the neighbours:
@@ -48,20 +51,27 @@ X0, X1, YS, Y0 = -13.35, 17.33, -8.50, 14.29
 # F01 viewer base 1115.5 m asl (data/terrain.json, data/floor_levels.json): roof 13.34, N grade -4.46.
 GR = -3.3                        # B1 wall foot: lowest N / W grade [lidar: N -3.0..-3.1, W -2.9..-3.27]
 ROOF = 14.8
-H = ROOF / 3
 TOP = ROOF + 0.6                 # parapet fascia top [seen: thin band over F03; lidar shows no step]
-# N face [plan F01 serrations + seen]: shallow V bays 3.19 m wide, 0.37 m deep, a precast fin at
-# each valley; F02's bays are shifted half a bay (windows and fins staggered storey to storey).
+# N face [seen sv 2023-05 whole-face shot, heights and x solved with camera vo_sv_face, about 0.1 m; still so 2026-07]:
+# every storey is a row of precast panels, V-shaped in plan (3.19 m wide, 0.37 m deep, [plan F01 serrations]), over a flat
+# strip on top of the storey below. The rows are staggered by half a bay: F01 and F03 on phase 0, F02, the skirt strip
+# under F01 and the parapet on phase 1. A fin stands at each valley and runs down over the strip below to the next panel.
 P, A, PH0 = 3.19, 0.37, -11.3
-FIN_W, FIN_D = 0.25, 0.42
-WIN_W, SILL, HEAD = 0.9, 1.2, 3.7   # one tall window on each V face [seen]
-BEIGE = (0.9, 0.86, 0.82)         # exposed-aggregate precast, tan
+PANEL = [(1.75, 5.18), (5.98, 9.28), (10.42, 13.88)]    # foot and top of the panels of F01-F03
+PAR = 14.57                      # foot of the parapet panels
+LEDGE = (0.6, 0.93)              # precast ledge over the B1 wall
+SKIRT_FIN = -0.17                # the skirt fins end on the B1 wall, 0.8 m under the ledge
+FIN_W, FIN_D = 0.25, 0.45
+WIN_W, SILL, HEAD = 0.95, 0.5, 3.12  # window in a panel, heights over the panel foot
+B1_WIN = (14.4, 11.16, 7.86, 1.48, -1.65, -11.34)       # x; trees hide the wall between -2.2 and -10.5
+SLINE = 4.93                     # pitch of the white lines on the W face [seen, approx]
+BEIGE = (1.0, 0.93, 0.9)         # exposed-aggregate precast, pink-brown [seen sv 2023-05, 2026-07]
 BLUE = (0.08, 0.3, 0.56)         # W face ribbed metal overcladding, steel navy [seen 2025-26, matched to p1 pano]
-CMU = (0.88, 0.84, 0.76)         # B1 block: warm tan-grey limestone-like [seen sv 2023-05, was cool grey]
-FIN = (1.0, 0.95, 0.88)          # fins and the F01 ledge: smooth precast, lighter than the panels [seen]
-# W entrance: OSM node (-13.4, -2.9) [entrance=yes, no other tags], S of CCIT's link. Position [seen: OSM];
-# look [inferred] (sv 2023-05 shots show only the N face and a glimpse of the W blue cladding; N face has no door [seen sv 2023-05]): no eye-level photo exists, so a glazed double door with sidelights, recessed 0.2 m,
-# at the B1 grade (W grade -2.9..-3.27 [lidar]) in the blue overcladding.
+FIN = (1.0, 0.98, 0.96)          # fins and the F01 ledge: smooth beige precast, lighter than the panels [seen]
+BOARD = (1.0, 0.95, 0.85)        # B1: pale board-marked concrete [seen sv 2023-05]
+PANE = (0.74, 0.81, 0.8)         # grey-green reflecting glass [seen]
+DARK = (0.16, 0.16, 0.17)        # window frames are cf_glass_dark; this is the roof-edge flashing (on cf_metal_white)
+UNIT = (0.68, 0.69, 0.7)         # rooftop units (on cf_metal_white)
 E0, E1 = 15.9, 18.5              # u on the W wall (from the NW corner, +u south): y -1.6..-4.2
 ENT_Z, ENT_TOP = -3.28, -0.55
 ROOF_SPLIT = 7.5                # Esri: pale membrane W of x 7.5, grey E of it
@@ -75,58 +85,72 @@ def eye(w, u, out, du, zg):
 CAMERAS["ent_W"] = eye(ak.Wall((X0, Y0), (X0, YS)), 17.2, 10.0, 3.0, ENT_Z)
 
 
-def phase(s):
-    return PH0 + (P / 2 if s == 1 else 0.0)
-
-
-def depth(x, s):
-    """V-bay offset out of the y = Y0 plane at x on storey s (0 at the fins, A mid-bay)."""
-    f = ((x - phase(s)) % P) / P
+def depth(x, ph):
+    """Panel offset out of the y = Y0 plane at x, in a row of phase ph (0 at the fins, A mid-bay)."""
+    f = ((x - PH0 - ph * P / 2) % P) / P
     return A * (1 - abs(2 * f - 1))
 
 
-def breaks(s, step):
-    """x of the bay breakpoints (every `step` of a bay, phase of storey s) inside X0..X1, plus the ends."""
-    k0 = int((X0 - phase(s)) // step)
-    xs = [phase(s) + k * step for k in range(k0, k0 + int((X1 - X0) / step) + 3)]
+def breaks(ph, step=P / 2):
+    """x of the bay breakpoints (every `step` of a bay) of a row of phase ph inside X0..X1, plus the ends."""
+    o = PH0 + ph * P / 2
+    k0 = int((X0 - o) // step)
+    xs = [o + k * step for k in range(k0, k0 + int((X1 - X0) / step) + 3)]
     return [X0] + [x for x in xs if X0 + 1e-3 < x < X1 - 1e-3] + [X1]
 
 
-def n_storey(K, s):
-    """One storey of the serrated N face: each V face is a short wall with one punched window."""
-    z0, z1 = s * H, (ROOF - 0.02 if s == 2 else (s + 1) * H)
-    xs = breaks(s, P / 2)[::-1]                        # east to west: the faces look north
+def windows(s):
+    """x centres on storey s [seen]: F01 and F03 a pair in every second bay (one window in the last bay, E); F02 one per
+    bay, W of the panel's peak."""
+    if s == 1:
+        return [PH0 - P / 2 + k * P + P / 2 - 0.15 - WIN_W / 2 for k in range(9)]
+    peaks = [PH0 + (k + 0.5) * P for k in range(0, 9, 2)]
+    return [x + d for x in peaks for d in (-0.28 - WIN_W / 2, 0.28 + WIN_W / 2) if x + d < 16]
+
+
+def panels(K, ph, z0, z1, wins=()):
+    """One row of V panels: two short walls per bay with their windows, the soffit and the top."""
+    xs = breaks(ph)[::-1]                              # east to west: the faces look north
     for xa, xb in zip(xs, xs[1:]):
-        w = ak.Wall((xa, Y0 + depth(xa, s)), (xb, Y0 + depth(xb, s)))
-        u = 0.15 if depth(xa, s) > depth(xb, s) else w.L - 0.15 - WIN_W     # pairs close at the V peak [seen]
-        win = [(u, u + WIN_W, z0 + SILL, z0 + HEAD)] if w.L > 1.3 else []
-        ak.punched(K, w, z0, z1, "cf_aggregate", win, "cf_glass_dark", depth=0.12)
-    wN = ak.Wall((X1, Y0), (X0, Y0))
-    fins = [X1 - x for x in breaks(s, P)[1:-1] if depth(x, s) < 1e-6]
+        da, db = depth(xa, ph), depth(xb, ph)
+        w = ak.Wall((xa, Y0 + da), (xb, Y0 + db))
+        ops = [(u - WIN_W / 2, u + WIN_W / 2, z0 + SILL, z0 + HEAD)
+               for u in ((xa - x) / (xa - xb) * w.L for x in wins if xb < x < xa)]
+        ak.punched(K, w, z0, z1, "cf_aggregate", ops, "cf_glass_dark", depth=0.12)
+        with K.tinted(PANE):                           # the pane stands in front of its dark frame
+            for a, b, za, zb in ops:
+                w.quad(K, "md", "cf_glass_clear", a + 0.07, b - 0.07, za + 0.13, zb - 0.07, o=-0.08)
+        tri = [(xa, Y0), (xb, Y0)] + [(x, Y0 + d) for x, d in ((xb, db), (xa, da)) if d > 1e-6]
+        for z, up in ((z0, -1), (z1, 1)):
+            K.face("lo", "cf_aggregate", [(x, y, z) for x, y in tri], (0, 0, up))
+
+
+def n_face(K, wN):
+    ak.punched(K, wN, GR, LEDGE[0], "cf_concrete_board", [(X1 - x - 0.46, X1 - x + 0.46, -1.37, -0.38) for x in B1_WIN],
+               "cf_glass_dark", depth=0.12)
+    with K.tinted(PANE):
+        for x in B1_WIN:
+            wN.quad(K, "md", "cf_glass_clear", X1 - x - 0.39, X1 - x + 0.39, -1.3, -0.45, o=-0.08)
+    strips = [LEDGE[1]] + [z for p in PANEL for z in p] + [PAR]
+    for za, zb in zip(strips[::2], strips[1::2]):      # flat strips between the rows
+        wN.quad(K, "lo", "cf_aggregate", 0, wN.L, za, zb)
+    for s, (z0, z1) in enumerate(PANEL):
+        panels(K, s % 2, z0, z1, windows(s))
+    panels(K, 1, PAR, TOP)
     with K.tinted(FIN):
-        ak.piers(K, wN, fins, FIN_W, z0 + (0.02 if s else 0), (TOP + 0.12 if s == 2 else z1 - 0.02), FIN_D, "cf_concrete_grey")
-
-
-def ledge(K, s):
-    """Horizontal faces where storey s sits on storey s - 1 (their V bays are staggered)."""
-    xs = sorted(set(breaks(s, P / 4) + breaks(s - 1, P / 4)))
-    for xa, xb in zip(xs, xs[1:]):
-        xm = (xa + xb) / 2
-        lo_out = depth(xm, s - 1) > depth(xm, s)       # lower storey sticks out: an up-facing ledge
-        pts = [(xa, Y0 + depth(xa, s)), (xb, Y0 + depth(xb, s)), (xb, Y0 + depth(xb, s - 1)), (xa, Y0 + depth(xa, s - 1))]
-        pts = [p for i, p in enumerate(pts) if abs(p[0] - pts[i - 1][0]) + abs(p[1] - pts[i - 1][1]) > 1e-4]
-        if len(pts) >= 3:
-            K.face("lo", "cf_aggregate", [(x, y, s * H) for x, y in pts], (0, 0, 1 if lo_out else -1))
-
-
-def bay_windows(z0):
-    """Window pairs in the N-face rhythm (one per half bay) as openings on the S wall (u = x - X0)."""
-    out = []
-    for x in breaks(0, P / 2)[:-1]:
-        xc = x + P / 4
-        if X0 + 0.8 < xc < X1 - 0.8:
-            out.append((xc - X0 - WIN_W / 2, xc - X0 + WIN_W / 2, z0 + SILL, z0 + HEAD))
-    return out
+        wN.box(K, "lo", "cf_precast_cream", 0, wN.L, *LEDGE, 0, 0.32)
+        rows = [(1, SKIRT_FIN, PANEL[0][0]), (0, LEDGE[1], PANEL[1][0]), (1, PANEL[0][1], PANEL[2][0]),
+                (0, PANEL[1][1], PAR), (1, PANEL[2][1], TOP + 0.14)]
+        for ph, z0, z1 in rows:
+            fins = [X1 - x for x in breaks(ph)[1:-1] if depth(x, ph) < 1e-6]
+            ak.piers(K, wN, fins, FIN_W, z0 + 0.02, z1 - 0.02, FIN_D, "cf_precast_cream")
+        for u in (0.1, wN.L - 0.15):                   # end strips close the V ends
+            wN.box(K, "md", "cf_precast_cream", u - 0.1 - (u > 1) * 0.05, u + 0.1 + (u > 1) * 0.05, LEDGE[1] + 0.01, TOP - 0.01, 0, 0.42)
+    with K.tinted(DARK):                               # dark flashing along the V-shaped roof edge
+        xs = breaks(1)[::-1]
+        for xa, xb in zip(xs, xs[1:]):
+            w = ak.Wall((xa, Y0 + depth(xa, 1)), (xb, Y0 + depth(xb, 1)))
+            w.box(K, "md", "cf_metal_white", 0, w.L, TOP + 0.01, TOP + 0.08, -0.35, 0.04)
 
 
 def ribs(K, w, openings, pitch=0.35):
@@ -134,7 +158,7 @@ def ribs(K, w, openings, pitch=0.35):
     and at the white reveals."""
     z = GR + pitch / 2
     while z < TOP - 0.2:
-        if all(abs(z - r) > 0.1 for r in (0.0, H, 2 * H)):
+        if all(abs(z - r) > 0.1 for r in (0.0, SLINE, 2 * SLINE)):
             u = 0.0
             for a, b, za, zb in sorted(o for o in openings if o[2] - 0.05 < z < o[3] + 0.05):
                 ak.band(K, w, z - 0.06, z + 0.06, 0.03, "cf_metal_silver", u, a, tag="hi")
@@ -147,26 +171,10 @@ def build():
     K = ak.Kit()
     K.tint["cf_aggregate"] = BEIGE
     K.tint["cf_metal_silver"] = BLUE
-    K.tint["cf_concrete_grey"] = CMU
-    K.tint["cf_rooftop_mech"] = (0.92, 0.92, 0.92)
+    K.tint["cf_concrete_board"] = BOARD
     K.tint["cf_roof_white"] = (0.86, 0.86, 0.85)        # weathered, Esri
 
-    # N face: B1 grey block with small windows [seen], F01 ledge, three serrated precast storeys
-    wN = ak.Wall((X1, Y0), (X0, Y0))
-    b1win = [(u, u + 1.2, -2.1, -1.0) for u in (2.0, 8.4, 14.8, 21.2, 27.0)]   # sparse [seen, positions approx]
-    ak.punched(K, wN, GR, -0.5, "cf_concrete_grey", b1win, "cf_glass_dark", depth=0.1)
-    with K.tinted(FIN):
-        wN.box(K, "lo", "cf_concrete_grey", -0.05, wN.L + 0.05, -0.5, -0.02, 0, 0.5)
-    for s in range(3):
-        n_storey(K, s)
-    for s in (1, 2):
-        ledge(K, s)
-    for u in (0.125, wN.L - 0.125):                    # corner fins close the V ends
-        with K.tinted(FIN):
-            wN.box(K, "md", "cf_concrete_grey", u - FIN_W / 2, u + FIN_W / 2, 0.0, TOP + 0.12, 0, FIN_D)
-    wN.quad(K, "lo", "cf_aggregate", 0, wN.L, ROOF - 0.02, TOP, o=A)     # parapet fascia, flush with the V peaks
-    K.face("lo", "cf_aggregate", [(X0, Y0, ROOF - 0.02), (X1, Y0, ROOF - 0.02), (X1, Y0 + A, ROOF - 0.02),
-                                  (X0, Y0 + A, ROOF - 0.02)], (0, 0, -1))
+    n_face(K, ak.Wall((X1, Y0), (X0, Y0)))
 
     # W face: blue ribbed metal overcladding, full height [seen]; CCIT's link covers y -1.3..2.4 up to ~8.9 [lidar]
     wW = ak.Wall((X0, Y0), (X0, YS))
@@ -175,30 +183,36 @@ def build():
     ak.punched(K, wW, GR, TOP, "cf_metal_silver", [], "cf_glass_dark", u0=E1)
     ak.punched(K, wW, ENT_TOP, TOP, "cf_metal_silver", [], "cf_glass_dark", u0=E0, u1=E1)   # over the door
     ak.entrance(K, wW, E0, E1, z=ENT_Z, doors=2, leaf=0.95, head=ENT_Z + 2.25, top=ENT_TOP, recess=0.2,
-                glass="cf_glass_dark", frame="cf_metal_white", wall="cf_metal_silver", stone="cf_concrete_grey")
-    for z in (0.0, H, 2 * H):                          # white horizontal reveals [seen]
+                glass="cf_glass_dark", frame="cf_metal_white", wall="cf_metal_silver", stone="cf_precast_cream")
+    for z in (0.0, SLINE, 2 * SLINE):                          # white horizontal reveals [seen]
         ak.band(K, wW, z - 0.04, z + 0.04, 0.05, "cf_metal_white")
     ribs(K, wW, slits + [(E0, E1, ENT_Z, ENT_TOP)])
 
-    # S face: precast with window pairs [inferred]; ENE covers x > -3.2 up to ~11.4 [lidar]
+    # S face: flat precast with the N face's window rhythm [inferred]; ENE covers x > -3.2 up to ~11.4 [lidar]
     wS = ak.Wall((X0, YS), (X1, YS))
     swin = []
-    for s in range(3):
-        swin += [o for o in bay_windows(s * H) if s == 2 or o[1] < -3.2 - X0]
+    for s, (z0, _) in enumerate(PANEL):
+        swin += [(x - X0 - WIN_W / 2, x - X0 + WIN_W / 2, z0 + SILL, z0 + HEAD) for x in windows(s) if s == 2 or x < -3.9]
     ak.punched(K, wS, GR, TOP, "cf_aggregate", swin, "cf_glass_dark", depth=0.12)
+    with K.tinted(PANE):
+        for a, b, za, zb in swin:
+            wS.quad(K, "md", "cf_glass_clear", a + 0.07, b - 0.07, za + 0.13, zb - 0.07, o=-0.08)
     ak.Wall((X1, YS), (X1, Y0)).quad(K, "lo", "cf_aggregate", 0, Y0 - YS, GR, TOP)   # E face: hidden by ENG, ENC
 
-    # Roof [lidar, Esri]: the parapet ring reaches the V peaks on the N
-    PR = mk.ring([(X0, YS), (X1, YS), (X1, Y0 + A), (X0, Y0 + A)])
-    ak.parapet(K, PR, ROOF, TOP - ROOF, "cf_aggregate", "cf_concrete_grey", "cf_roof_white")
-    K.poly("lo", "cf_roof_grey", [(ROOF_SPLIT, YS + 0.3), (X1 - 0.3, YS + 0.3), (X1 - 0.3, Y0 + A - 0.3),
-                                  (ROOF_SPLIT, Y0 + A - 0.3)], ROOF + 0.02)
-    ak.prism(K, mk.rect(-8.45, -1.15, 5.1, 3.5), ROOF, ROOF + 1.3, "cf_rooftop_mech", "cf_rooftop_mech")  # machine room
-    ak.prism(K, mk.rect(1.0, -0.5, 2.4, 2.6), ROOF, ROOF + 1.2, "cf_rooftop_mech", "cf_rooftop_mech", tag="md")
-    ak.cylinder(K, (1.2, -0.3), 0.5, ROOF + 1.2, ROOF + 3.8, "cf_rooftop_mech", top="cf_rooftop_mech", n=10, tag="hi")
-    for c, w, d, h in (((0.5, 8.0), 2.0, 1.6, 1.0), ((7.0, -0.5), 2.5, 1.4, 1.0), ((-3.5, 5.0), 1.0, 1.0, 0.6),
-                       ((12.0, 3.0), 1.2, 1.2, 0.7)):
-        ak.prism(K, mk.rect(*c, w, d), ROOF, ROOF + h, "cf_rooftop_mech", "cf_rooftop_mech", tag="hi")
+    # Roof [lidar, Esri]; the V panels of the parapet stand in front of its N edge
+    PR = mk.ring([(X0, YS), (X1, YS), (X1, Y0), (X0, Y0)])
+    ak.parapet(K, PR, ROOF, TOP - ROOF, "cf_aggregate", "cf_precast_cream", "cf_roof_white", lip=0.0)
+    with K.tinted((0.68, 0.68, 0.68)):
+        K.poly("lo", "cf_roof_white", [(ROOF_SPLIT, YS + 0.3), (X1 - 0.3, YS + 0.3), (X1 - 0.3, Y0 - 0.3),
+                                       (ROOF_SPLIT, Y0 - 0.3)], ROOF + 0.02)
+    with K.tinted(UNIT):
+        U = "cf_metal_white"
+        ak.prism(K, mk.rect(-8.45, -1.15, 5.1, 3.5), ROOF, ROOF + 1.3, U, U)  # machine room
+        ak.prism(K, mk.rect(1.0, -0.5, 2.4, 2.6), ROOF, ROOF + 1.2, U, U, tag="md")
+        ak.cylinder(K, (1.2, -0.3), 0.5, ROOF + 1.2, ROOF + 3.8, U, top=U, n=10, tag="hi")
+        for c, w, d, h in (((0.5, 8.0), 2.0, 1.6, 1.0), ((7.0, -0.5), 2.5, 1.4, 1.0), ((-3.5, 5.0), 1.0, 1.0, 0.6),
+                           ((12.0, 3.0), 1.2, 1.2, 0.7)):
+            ak.prism(K, mk.rect(*c, w, d), ROOF, ROOF + h, U, U, tag="hi")
     for fs in K.parts.values():                       # z 0 = EN F01 viewer base (see DZ)
         fs[:] = [[(x, y, z - DZ) for x, y, z in f] for f in fs]
     return K

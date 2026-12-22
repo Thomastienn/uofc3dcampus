@@ -5,44 +5,44 @@
     -114.1328741
   ],
   "height_m": 18.6,
-  "triangles": 6785,
-  "bytes": 110108,
-  "bytes_with_texture": 161220,
+  "triangles": 8760,
+  "bytes": 151256,
+  "bytes_with_texture": 217056,
   "draw_calls": 7,
   "materials": [
-    "cf_brick_brown",
-    "cf_glass_clear",
-    "cf_glass_skylight",
+    "cf_brick_buff",
+    "cf_glass_dark",
     "cf_mullion_silver",
     "cf_precast_cream",
     "cf_ribbed_silver",
-    "cf_roof_grey"
+    "cf_roof_grey",
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "KNA_md.glb",
-      "triangles": 6045,
-      "bytes": 99112,
-      "bytes_with_texture": 150224,
+      "triangles": 5756,
+      "bytes": 106068,
+      "bytes_with_texture": 171868,
       "draw_calls": 7,
       "materials": [
-        "cf_brick_brown",
-        "cf_glass_clear",
-        "cf_glass_skylight",
+        "cf_brick_buff",
+        "cf_glass_dark",
         "cf_mullion_silver",
         "cf_precast_cream",
         "cf_ribbed_silver",
-        "cf_roof_grey"
+        "cf_roof_grey",
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "KNA_lo.glb",
-      "triangles": 647,
-      "bytes": 18824,
-      "bytes_with_texture": 33254,
+      "triangles": 1718,
+      "bytes": 39612,
+      "bytes_with_texture": 52860,
       "draw_calls": 3,
       "materials": [
-        "cf_glass_clear",
+        "cf_glass_dark",
         "cf_precast_cream",
         "cf_ribbed_silver"
       ]
@@ -51,5 +51,5 @@
   "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
   "osm": "relation/18112238",
-  "notes": "Heights from NRCan HRDEM 2020 DSM: base 4.9, wing 8.3, annex 7.0, gyms 10.8, pool roof 18.6 falling to 8.3 SE. Courtyard way/1320026143, gym parts way/749349006, way/749349007 (ODbL)."
+  "notes": "Heights from NRCan HRDEM 2020 DSM: base 4.9, wing 8.3, annex 7.0, gyms 10.8, pool roof 18.6 falling to 8.3 SE. Courtyard way/1320026143, gym parts way/749349006, way/749349007 (ODbL). Facades from Street View May-Jul 2026, roofs from the City aerial of Sep 2026."
 }

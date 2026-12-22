@@ -34,11 +34,12 @@ weathered timber, rails with many balusters [seen sv 2026-07]. Saved view-only i
 
 - East main: OSM entrance=main at x 11.2 y 0.4 (osm_paths.json, edge 11, u 6.5), between the two east
   doors [osm]. Two single doors 1.0 m wide at y -0.35 and y 1.15, head 2.1 m [seen, ~0.1 m],
-  tan leaf with small lite, on a 2.1 x 3.6 m timber deck at floor level, 4 stairs east (y 0.1..2.3,
-  run 0.425, rise 0.16), railed plank ramp south-east (y -1.3..0, 4.2 m long, length approximate:
-  trees hide its foot) [seen]. Camera ent_E.
+  khaki leaf with small white-framed lite, on a 2.5 x 3.7 m timber deck at floor level (rail on its north edge
+  [seen sv_E 2026-07]), stairs east over the whole deck [seen; width from the 2023 aerial]. Wheelchair ramp: 1.2 m wide
+  along the wall to y -4.75, then 1.4 m wide east at y -6.15..-4.75, railed [plan: aerials 2023, 2025, 2026-09];
+  its slope and foot are [inferred]. The old straight ramp at y -1.3..0 is not in the aerials: removed. Camera ent_E.
 - North west: single door 0.95 m wide at x -5.65 on a 1.15 x 1.95 m deck (rails north, west) with
-  stairs running along the wall [seen]. Camera ent_N.
+  stairs running along the wall [seen]. Deck now x -7.1..-5.0 [seen sv_N 2026-07, aerial 2025]. Camera ent_N.
 - South west: deck at x -6.55..-4.2 with stairs west, no door added [inferred from aerial and OSM].
   Camera ent_SW.
 - Second OSM entrance node (x 19.1 y -21.2, entrance=yes) is 16 m from the footprint: not this building.
@@ -46,23 +47,19 @@ weathered timber, rails with many balusters [seen sv 2026-07]. Saved view-only i
 
 ## Faces
 
-- North: six white-framed windows in three pairs, 3 x 3 panes, white grid and sills, about 1.1 x 0.95 m,
-  centres x 6.4, 4.9, 1.6, 0.1, -2.9, -4.4 (about 1 m accuracy) [seen sv 2026-07 sv_N]. Stairs with dark
-  treads rise along the wall to the west end [seen sv 2026-07 sv_N_door]. The NW door leaf, frame and
-  landing are hidden by a tree: door at x -5.65 and its look [inferred, from 2023 notes]. Two small
-  low grilles at the wall foot not modelled. Wall: tan grooved board, dark brown roof band [seen].
-- East: two doors on a railed deck with stairs [seen]. Leaves and frames grey-khaki like the wall, thin dark
-  frame edge, one small white-framed lite centred in the upper third, no transom, no canopy [seen sv 2026-07
-  sv_E]. Siding vertical corrugated sheet, khaki, vertical joint trim at y about 4.3, lighter horizontal band
-  about 0.55 m above ground, dark downpipe at y about 2.7, one grey vent hood high at y 6-6.9 [seen sv 2026-07].
-  The old second hood (y -6) was not in frame: dropped [inferred absent]. Small wall boxes, room plate: left out. A railed ramp leaves
-  the deck eastward [seen]; its length is approximate because trees hide its foot.
+- North: six white-framed windows in three pairs, 1.3 x 0.93 m, two sashes of 2 x 3 panes, z 0.9-1.83, centres x 7.8,
+  6.15, 2.6, 0.95, -2.45, -4.1 [seen sv_N 2026-07, solved with camera sv_N, about 0.3 m; were 1.6 m too far west]. Two small
+  white grilles in the skirt at x 6.75 and -2.1. Seams at z -0.2 and 0.8 as on the east. Stairs with dark treads rise along
+  the wall to the west end [seen sv_N_door]. The NW door leaf, frame and landing are hidden by a tree [inferred].
+- East [seen sv_E, sv_E_b 2026-07]: khaki corrugated sheet (0.15 m) over the whole face, seams at z -0.2 (skirt top) and 0.8,
+  plain skirt below, module joint at y 4.2, dark downpipe at y 2.73, smooth pale grey hood with a quarter-round front at
+  y 6.35-6.92, z 1.87-2.58, small box under it, flat wall light, brown door plate (left blank).
 - West: blank siding [seen sv 2023-05, no longer resolves; the 2026 pano does not cover it].
 - South: not visible in any panorama. Blank [inferred]. The south-west landing and stairs are
   from the aerial view and the OSM outline; no door is added above them.
-- Roof edge: dark brown band 0.3 m, 0.08 m proud [seen sv 2026-07]. North/south/west grooves every 1.22 m [inferred spacing]; east face ribs every 0.15 m [seen].
-- Roof: flat white membrane, small silver dome vent near (3, 7) [seen sv 2026-07 sv_N], other vent [seen from above]; black unit near the north-east corner
-  [seen, position approximate].
+- Roof edge: brown band 0.4 m, 0.08 m proud, thin pale lip on top [seen sv_E, sv_N 2026-07].
+- Roof: white membrane in three modules, raised joints at y 4.2 and -3.2, two dome vents at x -1.4, small vents at the NE and
+  SE corners [aerials 2025, 2026-09]; cream air conditioner at (9.6, 5.9), 0.65 x 0.65 x 0.95 m [seen sv_E 2026-07 + aerial].
 
 ## Left out
 
@@ -75,28 +72,26 @@ Yellow bin, parking sign, lamp post, trees.
 | Body | rectangle x -7.4..11.2, y -7.3..7.8 (OSM way without its three stair bumps) | [osm] |
 | Roof | 3.8 m above ground = z 3.0, flat | [lidar] |
 | Deck / floor | 0.8 m above ground | [seen] |
-| Windows (N) | 6 x 1.1 m in 3 pairs, z 1.15-2.1; centres x 6.4, 4.9, 1.6, 0.1, -2.9, -4.4; ~1 m accuracy | [seen sv 2026-07] |
-| Vent hood (E) | 0.9 x 0.7 m x 0.4 deep at y 5.95-6.85 (z 1.95-2.65) | [seen sv 2026-07] |
-| Roof unit | black/grey, x 9.1-9.8, y 5.1-5.8, 0.9 m, near NE corner | [seen from above, position approximate] |
-| Roof vent | 0.45 m square, 0.35 m, at (-2.2, -4.8) | [seen from above] |
-| Deck legs, rails | 0.12 m legs, 1.0 m rails, balusters every 0.45 m | [inferred] |
+| Windows (N) | 6 x 1.3 m in 3 pairs, z 0.9-1.83; centres x 7.8, 6.15, 2.6, 0.95, -2.45, -4.1; ~0.3 m | [seen sv 2026-07] |
+| Vent hood (E) | 0.57 wide x 0.71 high x 0.4 m deep at y 6.35-6.92 | [seen sv 2026-07] |
+| Roof unit | cream air conditioner 0.65 x 0.65 x 0.95 m at (9.6, 5.9) | [seen sv 2026-07 + aerial] |
+| Roof vents | dome vents (-1.35, 6.0), (-1.4, -5.2); small ones at the NE and SE corners | [aerial 2025, 2026-09] |
+| Deck rails | 1.0 m, flat 0.09 m balusters every 0.2 m [seen sv_E 2026-07]; 0.12 m legs [inferred] | |
 
-Materials: stucco (tinted tan) siding, cedar (tinted grey) timber, trim_dark roof edge, trim_white
-frames, glass_dark, roof_white, rooftop_mech.
+Materials: stucco (tinted khaki; also band and downpipe), concrete_ribbed (tinted khaki: the corrugated sheet),
+concrete_board (tinted grey: timber), trim_white (frames, hood, units), glass_dark, roof_white.
 
 ## Review cameras
 
-Render ent_* from TRB.blend with the ground plane moved to z = -0.82 (stairs sit below the default
--0.02 ground). Committed: renders/overview.jpg, renders/ent_E_before_after.jpg (old model left, new
-right). View-only cmp with the 2026-07 pano: renders/view_only/ (not committed).
+MK_GROUND=-0.82 with MK_CAMS=ent_E,ent_N,ent_SW,sv_E,sv_N (stairs sit below the default -0.02 ground). ent_E_before_after.jpg
+shows the first remodel, not this one.
 
 ## Still [inferred]
 
-NW door leaf/landing (tree hides it), exact window x on the north face, west and south faces
-(no coverage), the south-west deck and stairs, south end of the east face (second hood assumed
-absent), deck leg/rail details, groove spacing on N/S/W, roof unit positions.
+NW door leaf and landing (tree hides it), west and south faces (no photo from 2020 or later), the south-west deck and stairs,
+south end of the east face, ramp heights and foot, groove spacing on N/S/W.
 
 ## View-only check (2026-07 pano)
 
-Camera `sv_E` in build.py (heading 270, vfov 80; position set by eye, about 5 m east of the face):
-renders/view_only/cmp_sv_E.jpg (not committed). Doors, joint, downpipe, hood, rail agree.
+Cameras `sv_E` and `sv_N` in build.py, solved on wall corners, roof seam and height; they sit 11.7 and 16.1 m apart as the
+pano lat/lon say. Doors, joint, downpipe, hood, rail and windows agree. `vo_top` against data/ref orthophoto_2025.

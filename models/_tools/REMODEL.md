@@ -113,8 +113,8 @@ People find a building by its doors, so every public entrance is modelled, alway
 - **Cameras**: one eye-level camera per entrance in `CAMERAS`, `ent_<face>` (1.7 m high, 8-15 m
   out, e.g. `((w.p(u + du, out, 1.7), w.p(u, 0, 1.6), 24.0), (1024, 640))`), plus a before/after
   `cmp.sh` pair of the main entrance. Cmps against view-only refs go to `renders/view_only/`.
-- The render ground sits at z = -0.02: steps down to a lower grade are hidden under it. Render
-  those cameras from the saved `.blend` with the ground plane (`mk.render_setup()[0]`) moved down.
+- The render ground sits at z = -0.02: storeys and steps below it are hidden. For those cameras set
+  env `MK_GROUND=<z in metres>` with `MK_CAMS`.
 
 ## Budgets (checked by `ak.budget`; the build raises when over)
 

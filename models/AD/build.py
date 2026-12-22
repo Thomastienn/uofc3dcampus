@@ -1,5 +1,7 @@
 """AD (Administration Building) exterior with real depth and library PBR materials
 (models/_tools/REMODEL.md). Sources and marks: refpack/REFS.md.
+Dec 2026: facades, three entrances with butterfly canopies and the N exit stair redone from the
+Jun-Jul 2026 Street View panoramas; massing and roof unchanged (LiDAR 2020, satellite).
 
 Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/AD/build.py")["main"]()
@@ -20,7 +22,7 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 3                         # committable reference photos in refs/ (none shows the exterior well)
-LO_MERGE = {"cf_metal_white": "cf_precast_cream", "cf_sandstone": "cf_precast_cream",
+LO_MERGE = {"cf_sandstone": "cf_trim_white", "cf_concrete_grey": "cf_trim_white",
             "cf_mullion_silver": "cf_glass_dark", "cf_glass_skylight": "cf_glass_dark",
             "cf_rooftop_mech": "cf_roof_white"}
 
@@ -32,10 +34,15 @@ def ll(lat, lon):
     return ((lon - LON0) * 111320 * math.cos(math.radians(LAT0)), (lat - LAT0) * 110540)
 
 
-def sv(lat, lon, ground, heading, pitch=5, vfov=90):
-    """Street View screenshot (1600 x 1000, Google's fov is vertical) -> camera at 768 x 480.
+def sv(lat, lon, ground, heading, pitch=5, vfov=90, size=(768, 480)):
+    """Street View screenshot (Google's fov is vertical) -> camera.
     z = LiDAR ground at the pano (above datum) + 2.5 m, shifted to the model z."""
-    return ak.sv_cam(*ll(lat, lon), ground - Z0 + 2.5, heading, pitch, vfov, (768, 480))
+    return ak.sv_cam(*ll(lat, lon), ground - Z0 + 2.5, heading, pitch, vfov, size)
+
+
+def shot(lat, lon, ground, heading):
+    """sv_*.png of Jun-Jul 2026: 1280 x 577 cut from a 1280 x 720 view of 80 deg, so 68 deg remain (bay pitch checked)."""
+    return sv(lat, lon, ground, heading, 0, 68, (1024, 462))
 
 
 CAMERAS = {}                     # no committable exterior photo (ref1, ref3 interiors; ref2 roof far off)
@@ -43,7 +50,10 @@ CAMERAS = {}                     # no committable exterior photo (ref1, ref3 int
 VIEWS = {"sv_w": sv(51.0780941, -114.1277721, 0.28, 60),
          "sv_sw": sv(51.0777786, -114.1274563, -0.10, 40),
          "sv_n": sv(51.0787976, -114.1276403, 0.30, 150),
-         "sv_W4": ak.sv_cam(*ll(51.0781834, -114.1277956), 0.28 - Z0 + 2.5, 60, 0, 80, (768, 346)),   # sv_W4.png Jul 2026
+         "sv_W4": shot(51.0781834, -114.1277956, 0.93, 60),         # sv_W4.png Jul 2026
+         "sv_NW": shot(51.0784072, -114.1279947, 0.6, 70),          # sv_NW.png Jul 2026
+         "sv_E3": shot(51.0780065, -114.1263732, -0.14, 240),       # sv_E3.png Jun 2026
+         "sv_N": shot(51.0787457, -114.12776, -0.6, 150),           # sv_N.png Jul 2026
          "vo_top": (((0.0, 3.2, 700.0), (0.0, 3.201, 0.0), 223.8), (768, 768)),
          "close_w": (((-42.3, 4.8, 2.0), (-33.1, 17.0, 4.0), 24.0), (768, 480))}
 
@@ -59,30 +69,36 @@ BRIDGE = [(15.7, 85.2), (12.0, 82.9), (18.5, 70.9), (11.8, 46.7), (2.07, 41.15),
           (16.2, 43.3), (19.2, 54.0), (24.2, 52.7), (25.2, 57.6), (25.6, 57.8), (20.6, 59.1),
           (24.1, 71.6), (16.8, 84.4), (16.4, 84.0)]
 
-# Heights, model z (floor 01 = 0) [lidar roof 9.5 m above datum; storey lines from Street View 2026]
+# Heights, model z (floor 01 = 0) [lidar roof 9.5 m above datum; storey lines from sv_W4, sv_E3 2026]
 BASE = -1.0                      # walls run below grade (ground -0.15 W, -0.85 E)
-PLINTH = 0.6                     # rubble sandstone plinth top [seen sv_e]
-SILL, HEAD1 = 1.1, 3.1           # ground-floor windows
-SILL2, HEAD2 = 5.0, 7.2          # upper windows; panel above them to the wall head
+PLINTH = 0.1                     # rubble sandstone plinth top; the bays start on it [seen sv_E3, sv_N]
+SILL, HEAD1 = 0.95, 2.95         # ground-floor windows
+SILL2, HEAD2 = 4.8, 7.0          # upper windows
 WALL_TOP = 7.85                  # wall head; sloped soffit rises out to the fascia
-SOFFIT, ROOF = 8.35, 8.65        # fascia bottom, roof [lidar 9.5 - Z0]
+SOFFIT, ROOF = 8.35, 8.65        # fascia bottom, roof [lidar 9.5 - Z0]; level along both faces [lidar, sv waves are stitching]
 EAVE = 1.2                       # overhang [OSM ring, lidar edges]
-CANOPY = 3.3
+GLAZING = 3.3                    # bottom of the glass panel over the entrances
+DOOR_TOP = 2.6                   # porch ceiling = canopy underside at the wall [seen sv_W4, sv_E3]
 
-PANEL = (0.74, 0.81, 0.83)       # pale blue-grey spandrel panels [seen]
-DARK = (0.32, 0.33, 0.35)        # dark fascia / frames on mullion silver
+W = "cf_trim_white"              # every painted part: smooth, no speckle [seen sv_NW, sv_W4]; tints below
+PANEL = (0.68, 0.73, 0.74)       # sage-grey spandrel panels
+SOFFITC = (0.98, 0.95, 0.9)      # soffits, a little warmer than the walls
+FASCIA = (0.42, 0.4, 0.385)      # dark brown-grey roof and canopy edge
+FRAME = (0.91, 0.92, 0.91)       # pale window frames and mullions
+DOOR = (0.93, 0.9, 0.82)         # cream door frames
+STONE = (0.62, 0.67, 0.74)       # plinth and exit stair walls, greyer than the library sandstone [seen sv_N, sv_E3]
+DARK = (0.32, 0.33, 0.35)        # bridge frames on mullion silver
 BAY_W, DEPTH = 2.5, 0.2
 
 # Doors: OSM entrance nodes (no ids in data/osm_paths.json) at model (-35.3, 18.1) WSW bay 4, (-3.5, -37.2)
-# WSW bay 17 and (36.0, -14.7) ENE bay 3, each on the wall [seen: bays in sv_w/sv_e; leaf count and
-# look inferred]. Nodes at (10.1, 40.3) (bridge link) and (40.7, -38.6) (exit, 9 m off the SSE end) not modelled.
-# ak.entrance extras per face (index into the wall list). WSW: flush glazed pair under a thin canopy
-# [seen sv_W4, sv_NW: canopy corners swept up, see wings() in build; recess inferred]. ENE: 2.6 m deep porch [plan notch] with steps down to grade
-# (ground -0.66 [lidar]), no canopy (the upper glazing overhangs it), low wide steps with a stone side wall
-# on the right, no rails [seen sv_E3 Jun 2026; riser count inferred].
-ENTRANCE = {1: lambda a, b: dict(recess=0.5, canopy=dict(out=2.4, z=3.3, thick=0.35, u=(a - 0.8, b + 0.8),
-                                                         mat="cf_metal_white"), opener=(b - 0.3, 0.8)),
-            3: lambda a, b: dict(recess=2.6, steps=dict(ground=-0.66, n=4, run=0.33, landing=0.3, u=(a + 0.3, b - 0.3)))}   # no rails [seen sv_E3]
+# WSW bay 17 and (36.0, -14.7) ENE bay 3, each on the wall. Nodes at (10.1, 40.3) (bridge link) and
+# (40.7, -38.6) (exit, 9 m off the SSE end) not modelled.
+# All three: four leaves under a transom row in a 2.6 m deep porch [plan notch; seen sv_W4, sv_E3 2026; W17 as W4].
+# Canopy (half width, half width of the level middle, reach, rise of the tips) [measured on sv_W4 / sv_E3].
+CANOPY = {1: (3.35, 2.1, 2.7, 0.28), 3: (2.2, 1.3, 1.2, 0.1)}
+CANOPY_T, CANOPY_RISE = 0.13, 0.55
+# ENE: low wide steps down to grade (ground -0.66 [lidar]), running past the porch on the right [seen sv_E3; riser count inferred].
+STEPS = {3: lambda a, b: dict(steps=dict(ground=-0.66, n=4, run=0.33, landing=2.0, u=(a - 0.1, b + 1.3)))}
 
 # Entrance review cameras, eye level (1.7 m, 12 m out); ent_WSW_N is also the before/after pair.
 _WL = ak.walls(WALL)
@@ -130,129 +146,189 @@ def flat(K, w, z0, z1, mat, rects):
         w.quad(K, "lo_only", mat, u, w.L, za, zb)
 
 
-def windows(K, w, u0, u1, rows, panes, lo):
-    """Glass in a bay recess, 3 cm proud of its back panel (md), frames round each window and
-    `panes` - 1 mullions (hi); lo stand-in rects appended to `lo`."""
-    o = -DEPTH + 0.03
+def tbox(K, w, tag, tint, *a):
+    with K.tinted(tint):
+        w.box(K, tag, W, *a)
+
+
+def bay(K, w, u0, u1, kind, lo):
+    """Fill one recess (glass at -DEPTH): sage panels over, between and under the windows, pale frame
+    lines, and a post on the bay centre ('win', 'tall') or dark mullions ('ribbon', the end faces)."""
+    rows = [(SILL, HEAD2)] if kind == "tall" else [(SILL, HEAD1), (SILL2, HEAD2)]
+    zs = [PLINTH, *(z for r in rows for z in r), WALL_TOP]
+    a, b, uc = u0 + 0.005, u1 - 0.005, (u0 + u1) / 2
+    for za, zb in zip(zs[::2], zs[1::2]):
+        tbox(K, w, "md", PANEL, a, b, za, zb, -DEPTH, -0.1)
+        lo.append((u0, u1, za, zb, W, PANEL))
     for za, zb in rows:
-        w.quad(K, "md", "cf_glass_dark", u0, u1, za, zb, o=o)
         lo.append((u0, u1, za, zb, "cf_glass_dark", (1, 1, 1)))
-        with K.tinted((0.95, 0.95, 0.95)):
-            for a, b, c, d in ((u0, u1, za, za + 0.06), (u0, u1, zb - 0.06, zb),
-                               (u0, u0 + 0.06, za + 0.06, zb - 0.06), (u1 - 0.06, u1, za + 0.06, zb - 0.06)):
-                w.box(K, "hi", "cf_mullion_silver", a, b, c, d, o, o + 0.05)
-            for i in range(1, panes):
-                uc = u0 + i * (u1 - u0) / panes
-                w.box(K, "hi", "cf_mullion_silver", uc - 0.03, uc + 0.03, za + 0.06, zb - 0.06, o, o + 0.06)
+        for z0, z1 in ((za - 0.03, za + 0.05), (zb - 0.05, zb + 0.03)):
+            tbox(K, w, "hi", FRAME, a, b, z0, z1, -DEPTH, -0.07)
+        if kind == "ribbon":
+            for i in range(1, 4):
+                u = u0 + i * (u1 - u0) / 4
+                tbox(K, w, "hi", (0.25, 0.25, 0.25), u - 0.025, u + 0.025, za + 0.05, zb - 0.05, -DEPTH, -0.15)
+    for s in (a, b - 0.05):
+        tbox(K, w, "hi", FRAME, s, s + 0.05, PLINTH, WALL_TOP, -DEPTH, -0.05)
+    if kind != "ribbon":
+        tbox(K, w, "md", FRAME, uc - 0.07, uc + 0.07, PLINTH, WALL_TOP, -DEPTH, 0.0)
 
 
-DOOR_TOP = 2.95                  # entrance opening top = canopy underside (CANOPY - 0.35)
+def glass_panel(K, w, u0, u1, lo):
+    """Two-storey panel over an entrance: 11 narrow lights in a pale frame; every other light has two
+    more cross bars [seen sv_W4, sv_E3 2026]."""
+    a, b, o = u0 + 0.15, u1 - 0.15, -DEPTH
+    lo.append((u0, u1, GLAZING, WALL_TOP, "cf_glass_dark", (1, 1, 1)))
+    for s0, s1 in ((u0 + 0.005, a), (b, u1 - 0.005)):
+        tbox(K, w, "md", FRAME, s0, s1, GLAZING, WALL_TOP, o, -0.03)
+    for z0, z1 in ((GLAZING, GLAZING + 0.1), (WALL_TOP - 0.22, WALL_TOP)):
+        tbox(K, w, "md", FRAME, a, b, z0, z1, o, -0.05)
+    p = (b - a) / 11
+    for i in range(1, 11):
+        tbox(K, w, "md", FRAME, a + i * p - 0.03, a + i * p + 0.03, GLAZING + 0.1, WALL_TOP - 0.22, o, -0.08)
+        with K.tinted(FRAME):
+            w.quad(K, "lo_only", W, a + i * p - 0.03, a + i * p + 0.03, GLAZING, WALL_TOP, 0.05)
+    for z in (4.15, 5.0, 6.95):
+        tbox(K, w, "md", FRAME, a, b, z - 0.025, z + 0.025, o, -0.1)
+    for i in range(0, 11, 2):
+        for z in (5.65, 6.3):
+            tbox(K, w, "hi", FRAME, a + i * p, a + (i + 1) * p, z - 0.025, z + 0.025, o, -0.1)
 
 
-def facade(K, w, bays, plinth_gaps=(), doors=None):
-    """Cream precast wall with recessed bays (u0, u1, kind): 'win' two window rows over panels,
-    'tall' two-storey glass, 'door' entrance bay (hole 0..DOOR_TOP for ak.entrance, curtain glazing
-    above the canopy). doors: {bay start u: ak.entrance kwargs} (recess, canopy, steps, ...)."""
+def canopy(K, w, uc, half, mid, out, tip):
+    """Thin butterfly plate: lowest at the wall over the doors, rising outwards and, past +-mid, to
+    pointed tips; two lights in the soffit and a bent downpipe at each side [seen sv_W4, sv_NW, sv_E3 2026]."""
+    def under(u, o):
+        return DOOR_TOP + CANOPY_RISE * o / out + tip * max(0.0, abs(u) - mid) / (half - mid)
+
+    def P(u, o, dz=0.0):
+        return w.p(uc + u, o, under(u, o) + dz)
+
+    t, n = (*w.t, 0), (*w.n, 0)
+    us = [-half, -mid, mid, half]
+    for a, b in zip(us, us[1:]):
+        with K.tinted(SOFFITC):
+            K.face("lo", W, [P(a, 0), P(b, 0), P(b, out), P(a, out)], (0, 0, -1))
+        with K.tinted(FASCIA):
+            K.face("lo", W, [P(a, 0, CANOPY_T), P(b, 0, CANOPY_T), P(b, out, CANOPY_T), P(a, out, CANOPY_T)], (0, 0, 1))
+            K.face("lo", W, [P(a, out), P(b, out), P(b, out, CANOPY_T), P(a, out, CANOPY_T)], n)
+    with K.tinted(FASCIA):
+        for u, f in ((-half, tuple(-c for c in t)), (half, t)):
+            K.face("lo", W, [P(u, 0), P(u, out), P(u, out, CANOPY_T), P(u, 0, CANOPY_T)], f)
+    for s in (-1, 1):
+        u, o = s * 1.15 * min(1.0, mid / 1.6), out * 0.4
+        z = under(u, o)
+        tbox(K, w, "hi", (0.25, 0.22, 0.2), uc + u - 0.22, uc + u + 0.22, z - 0.1, z + 0.1, o - 0.15, o + 0.15)
+        tbox(K, w, "hi", (1, 0.93, 0.7), uc + u - 0.15, uc + u + 0.15, z - 0.115, z - 0.05, o - 0.09, o + 0.09)
+        d = uc + s * 2.17
+        pts = [w.p(d, 0.35, under(s * 2.1, 0.35) + 0.02), w.p(d, 0.35, DOOR_TOP - 0.12), w.p(d, 0.1, DOOR_TOP - 0.4),
+               w.p(d, 0.1, 0.45), w.p(d + s * 0.3, 0.2, 0.1)]
+        with K.tinted((0.3, 0.31, 0.29)):
+            for p, q in zip(pts, pts[1:]):
+                ak.rod(K, "hi", W, p, q, 0.045)
+
+
+def facade(K, w, bays, doors=None):
+    """Off-white wall with recessed bays (u0, u1, kind): 'win' two window rows, 'tall' two-storey glass,
+    'ribbon' wide end-face bay, 'door' entrance bay (hole 0..DOOR_TOP for ak.entrance, glass panel
+    above the canopy). doors: {bay start u: extra ak.entrance kwargs}."""
     ops, lo, holes = [], [], []
     for u0, u1, kind in bays:
         if kind == "door":
             holes.append((u0, u1))
             lo.append((u0, u1, 0.0, DOOR_TOP, None, (1, 1, 1)))
-            lo.append((u0, u1, CANOPY, WALL_TOP, "cf_glass_dark", (1, 1, 1)))
-            o = -DEPTH
-            with K.tinted((0.95, 0.95, 0.95)):
-                for i in range(1, 4):            # curtain grid above the canopy [seen sv_w]
-                    uc = u0 + i * (u1 - u0) / 4
-                    w.box(K, "hi", "cf_mullion_silver", uc - 0.04, uc + 0.04, CANOPY + 0.01, WALL_TOP, o, o + 0.08)
-                for z in (CANOPY + 0.4, 4.5, 5.4, 6.3, HEAD2):
-                    w.box(K, "hi", "cf_mullion_silver", u0, u1, z - 0.04, z + 0.04, o, o + 0.06)
-            continue
-        ops.append((u0, u1, SILL, WALL_TOP, "cf_metal_white"))
-        rows = [(SILL + 0.05, HEAD1), (SILL2, HEAD2)] if kind != "tall" else [(SILL + 0.05, HEAD2)]
-        sub = []
-        windows(K, w, u0 + 0.08, u1 - 0.08, rows, max(2, round((u1 - u0) / 1.3)), sub)
-        lo += split_panel(u0, u1, sub)
-    rec = {("md", "cf_metal_white"): PANEL}      # recess back panels only, not the soffit
+            glass_panel(K, w, u0, u1, lo)
+        else:
+            ops.append((u0, u1, PLINTH, WALL_TOP))
+            bay(K, w, u0, u1, kind, lo)
     cuts = [0.0, *(x for h in holes for x in h), w.L]
-    for a, b in zip(cuts[::2], cuts[1::2]):      # wall between the entrance bays
-        md_only(K, ak.punched, w, BASE, WALL_TOP, "cf_precast_cream", [o for o in ops if a <= o[0] and o[1] <= b],
-                "cf_glass_dark", depth=DEPTH, u0=a, u1=b, recolor=rec)
-    for a, b in holes:                           # plinth wall below the floor, band over the doors, glazing above
-        md_only(K, ak.punched, w, BASE, 0.0, "cf_precast_cream", [], "cf_glass_dark", u0=a, u1=b)
-        md_only(K, ak.punched, w, DOOR_TOP, WALL_TOP, "cf_precast_cream", [(a, b, CANOPY, WALL_TOP, "cf_glass_dark")],
+    for a, b in zip(cuts[::2], cuts[1::2]):      # wall between the entrance bays, on its plinth
+        md_only(K, ak.punched, w, BASE, WALL_TOP, W, [o for o in ops if a <= o[0] and o[1] <= b],
                 "cf_glass_dark", depth=DEPTH, u0=a, u1=b)
-        ak.entrance(K, w, a, b, z=0.0, doors=2, leaf=0.95, head=2.4, top=DOOR_TOP, glass="cf_glass_dark",
-                    frame="cf_mullion_silver", wall="cf_precast_cream", stone=("cf_precast_cream", (0.75, 0.75, 0.75)),
-                    **doors[a])
-    flat(K, w, BASE, WALL_TOP, "cf_precast_cream", lo)
-    u = 0.0                                      # plinth band between entrances [seen sv_e]
-    with K.tinted((0.78, 0.74, 0.7)):
-        for a, b in [*plinth_gaps, (w.L, w.L)]:
-            ak.band(K, w, BASE, PLINTH, 0.08, "cf_sandstone", u, a)
-            u = b
+        with K.tinted(STONE):
+            ak.band(K, w, BASE, PLINTH - 0.01, 0.08, "cf_sandstone", a, b)
+    for a, b in holes:                           # wall below the floor, band over the doors, glazing above
+        md_only(K, ak.punched, w, BASE, 0.0, W, [], "cf_glass_dark", u0=a, u1=b)
+        md_only(K, ak.punched, w, DOOR_TOP, WALL_TOP, W, [(a, b, GLAZING, WALL_TOP, "cf_glass_dark")],
+                "cf_glass_dark", depth=DEPTH, u0=a, u1=b)
+        ak.entrance(K, w, a, b, z=0.0, doors=4, leaf=0.9, head=2.05, top=DOOR_TOP, recess=2.6, glass="cf_glass_dark",
+                    frame=(W, DOOR), wall=W, stone="cf_concrete_grey", **doors[a])
+        uc = (a + b) / 2
+        for i in range(-2, 2):                   # each leaf split into two lites by a wide lock rail
+            tbox(K, w, "hi", DOOR, uc + i * 0.9 + 0.09, uc + i * 0.9 + 0.81, 0.78, 0.95, -2.62, -2.565)
+        with K.tinted((0.3, 0.27, 0.27)):        # dark mat [seen sv_W4, sv_E3]
+            K.face("hi", "cf_concrete_grey", [w.p(a + 0.4, -2.4, 0.015), w.p(b - 0.4, -2.4, 0.015),
+                                              w.p(b - 0.4, -0.1, 0.015), w.p(a + 0.4, -0.1, 0.015)], (0, 0, 1))
+    flat(K, w, BASE, WALL_TOP, W, lo)
 
 
-def split_panel(u0, u1, sub):
-    """lo rects of one window bay: panel bands between the window rows."""
-    zs = [SILL] + [z for r in sub for z in r[2:4]] + [WALL_TOP]
-    out = [(u0, u1, a, b, "cf_metal_white", PANEL) for a, b in zip(zs[::2], zs[1::2]) if b > a]
-    return out + [(u0, u1, r[2], r[3], r[4], r[5]) for r in sub]
+def joints(K, w, bays, us=()):
+    """Fine horizontal panel joints on the piers [seen sv_E3, sv_W4]; us: full-height expansion joints."""
+    with K.tinted((0.85, 0.85, 0.84)):
+        for (_, a, _), (b, _, _) in zip([(0, 0.0, 0), *bays], [*bays, (w.L, 0, 0)]):
+            for z in (1.3, 2.65, 4.0, 5.35, 6.7):
+                w.quad(K, "hi", W, a, b, z - 0.01, z + 0.01, 0.01)
+    with K.tinted((0.5, 0.5, 0.49)):
+        for u in us:
+            w.quad(K, "hi", W, u - 0.025, u + 0.025, PLINTH, WALL_TOP, 0.015)
 
 
-def wings(K, w, u0, u1):
-    """Canopy front corners swept up (winged) [seen sv_W4, sv_NW]."""
-    z, out = CANOPY, 2.4
-    with K.tinted((0.9, 0.9, 0.9)):
-        for u, d in ((u0, -1), (u1, 1)):
-            ak.rod(K, "hi", "cf_metal_white", w.p(u, out, z + 0.15), w.p(u + d * 0.3, out + 0.15, z + 0.55), 0.06)
-            ak.rod(K, "hi", "cf_metal_white", w.p(u, 0.4, z + 0.15), w.p(u + d * 0.3, out + 0.15, z + 0.55), 0.04)
+def exit_stair(K, w):
+    """Covered basement exit stair against the blank N corner: stone side walls, dark sloping top
+    [seen sv_N Jul 2026; plan B1; extent and slope from LiDAR]."""
+    a, m, b, o, zt, zb = 0.2, 1.8, 5.7, 3.2, 2.1, -0.6
+    t, n = (*w.t, 0), (*w.n, 0)
+    with K.tinted(STONE):
+        K.face("lo", "cf_sandstone", [w.p(a, o, BASE), w.p(m, o, BASE), w.p(m, o, zt), w.p(a, o, zt)], n)
+        K.face("lo", "cf_sandstone", [w.p(m, o, BASE), w.p(b, o, BASE), w.p(b, o, zb), w.p(m, o, zt)], n)
+        K.face("lo", "cf_sandstone", [w.p(a, 0, BASE), w.p(a, o, BASE), w.p(a, o, zt), w.p(a, 0, zt)], tuple(-c for c in t))
+        K.face("lo", "cf_sandstone", [w.p(b, 0, BASE), w.p(b, o, BASE), w.p(b, o, zb), w.p(b, 0, zb)], t)
+    with K.tinted((0.3, 0.3, 0.32)):
+        K.face("lo", W, [w.p(a, 0, zt), w.p(m, 0, zt), w.p(m, o, zt), w.p(a, o, zt)], (0, 0, 1))
+        K.face("lo", W, [w.p(m, 0, zt), w.p(b, 0, zb), w.p(b, o, zb), w.p(m, o, zt)], (0, 0, 1))
 
 
 def build():
     K = ak.Kit()
+    K.tint[W] = (1.0, 0.99, 0.975)                       # off-white paint, neutral in the photos
     K.tint["cf_roof_white"] = (0.76, 0.77, 0.77)          # light grey membrane [sat]
     ring = WALL
     wl = ak.walls(ring)
-    # long faces: 20-bay grid, 2.5 m window bays between ~2.1 m cream piers [seen sv_w, sv_e, sv_sw]
+    # long faces: 20-bay grid, 2.5 m window bays between ~2.1 m off-white piers [seen sv_W4, sv_NW, sv_E3]
     for i, doors, tall in ((1, (4, 17), (16,)), (3, (3,), (4,))):
         w = wl[i]
         P = w.L / 20
-        bays, gaps, kw = [], [], {}
+        bays, kw = [], {}
         for k in range(1, 20):
             uc = k * P
             if k in doors:
-                bays.append((uc - 2.0, uc + 2.0, "door"))
-                gaps.append((uc - 2.0, uc + 2.0))
-                kw[uc - 2.0] = ENTRANCE[i](uc - 2.0, uc + 2.0)
+                a, b = uc - 2.0, uc + 2.0
+                bays.append((a, b, "door"))
+                kw[a] = STEPS[i](a, b) if i in STEPS else {}
+                canopy(K, w, uc, *CANOPY[i])
             else:
                 bays.append((uc - BAY_W / 2, uc + BAY_W / 2, "tall" if k in tall else "win"))
-        facade(K, w, bays, gaps, kw)
-        if i == 1:
-            for a, b in gaps:
-                wings(K, w, a - 0.8, b + 0.8)
-        else:
-            for a, b in gaps:                    # low stone wall right of the steps [seen sv_E3]
-                with K.tinted((0.78, 0.74, 0.7)):
-                    w.box(K, "hi", "cf_sandstone", b - 0.3, b - 0.1, -0.66, 0.45, 0.0, 2.6)
-    # end faces: blank 8 m corners, four ribbon-window bays between thin piers [seen sv_n; SSE inferred]
+        facade(K, w, bays, kw)
+        joints(K, w, bays, (5.5 * P,) if i == 1 else ())      # expansion joint S of bay 5 [seen sv_W4]
+    # end faces: blank 9.6 m corners, four 6 m ribbon-window bays between sage piers [seen sv_N; SSE inferred]
     for i in (0, 2):
         w = wl[i]
-        s = (w.L - 16.0) / 4
-        facade(K, w, [(8.0 + j * s + 0.22, 8.0 + (j + 1) * s - 0.22, "win") for j in range(4)])
-    # stone-clad stair well at the W corner of the NNW end, 3 low walls [seen sv_N; size inferred]
-    w = wl[0]
-    with K.tinted((0.78, 0.74, 0.7)):
-        w.box(K, "hi", "cf_sandstone", w.L - 7.0, w.L - 1.0, -0.66, 0.5, 2.8, 3.1)
-        w.box(K, "hi", "cf_sandstone", w.L - 7.0, w.L - 6.7, -0.66, 0.5, 0.0, 2.8)
-        w.box(K, "hi", "cf_sandstone", w.L - 1.3, w.L - 1.0, -0.66, 0.5, 0.0, 2.8)
+        s = (w.L - 19.2) / 4
+        facade(K, w, [(9.6 + j * s + 0.3 * (j > 0), 9.6 + (j + 1) * s - 0.3 * (j < 3), "ribbon") for j in range(4)])
+        for j in (1, 2, 3):
+            u = 9.6 + j * s
+            with K.tinted(PANEL):
+                w.quad(K, "md", W, u - 0.3, u + 0.3, PLINTH, WALL_TOP, 0.012)
+                w.quad(K, "lo_only", W, u - 0.3, u + 0.3, PLINTH, WALL_TOP, 0.05)
+    exit_stair(K, wl[0])
     # roof: sloped white soffit, thin dark fascia, flat membrane roof [seen sv; lidar; sat]
     eave = mk.offset_ring(ring, EAVE)
-    for j in range(4):
-        a, b = ring[j], ring[(j + 1) % 4]
-        K.face("lo", "cf_metal_white", [(*a, WALL_TOP), (*b, WALL_TOP), (*eave[(j + 1) % 4], SOFFIT), (*eave[j], SOFFIT)],
-               (0, 0, -1))
-    with K.tinted(DARK):
-        ak.prism(K, eave, SOFFIT, ROOF, "cf_mullion_silver")
+    with K.tinted(SOFFITC):
+        for j in range(4):
+            a, b = ring[j], ring[(j + 1) % 4]
+            K.face("lo", W, [(*a, WALL_TOP), (*b, WALL_TOP), (*eave[(j + 1) % 4], SOFFIT), (*eave[j], SOFFIT)], (0, 0, -1))
+    with K.tinted(FASCIA):
+        ak.prism(K, eave, SOFFIT, ROOF, W)
     K.poly("lo", "cf_roof_white", eave, ROOF)
     roof_top(K)
     bridge(K)
@@ -263,15 +339,15 @@ def roof_top(K):
     # glazed barrel vault over the atrium: U -25.5..23, centred V -1.5, 11.5 m wide, curb 0.5 m,
     # ridge 11.35 [lidar 12.2 - Z0; sat]
     a, b = uv(-25.5, -1.5), uv(23.0, -1.5)
-    W, z = 11.5, ROOF + 0.5
-    curb = uvring([(-25.5 - 0.1, -1.5 - W / 2 - 0.1), (23.1, -1.5 - W / 2 - 0.1), (23.1, -1.5 + W / 2 + 0.1),
-                   (-25.6, -1.5 + W / 2 + 0.1)])
+    VW, z = 11.5, ROOF + 0.5
+    curb = uvring([(-25.5 - 0.1, -1.5 - VW / 2 - 0.1), (23.1, -1.5 - VW / 2 - 0.1), (23.1, -1.5 + VW / 2 + 0.1),
+                   (-25.6, -1.5 + VW / 2 + 0.1)])
     with K.tinted((0.85, 0.85, 0.85)):
-        ak.prism(K, curb, ROOF, z, "cf_metal_white", "cf_metal_white")
+        ak.prism(K, curb, ROOF, z, W, W)
     rise, n = 2.2, 6
-    ak.vault(K, a, b, W, z + 0.01, rise, "cf_glass_skylight", n=n)
+    ak.vault(K, a, b, VW, z + 0.01, rise, "cf_glass_skylight", n=n)
     vw = ak.Wall(a, b)                           # glazing ribs and purlins (hi)
-    prof = [(W / 2 * math.cos(math.pi * k / n), z + 0.01 + rise * math.sin(math.pi * k / n)) for k in range(n + 1)]
+    prof = [(VW / 2 * math.cos(math.pi * k / n), z + 0.01 + rise * math.sin(math.pi * k / n)) for k in range(n + 1)]
     with K.tinted((0.9, 0.9, 0.9)):
         for m in range(1, 20):
             u = vw.L * m / 20
@@ -300,7 +376,7 @@ def bridge(K):
     zf, zg, zh, zr = -0.6, 0.9, 3.2, 3.6     # roof 3.6 [lidar 4.45 - Z0]; low wall, glass [ref3]
     for w in ak.walls(ring):
         with K.tinted((0.8, 0.8, 0.78)):
-            w.quad(K, "lo", "cf_precast_cream", 0, w.L, zf, zg)
+            w.quad(K, "lo", W, 0, w.L, zf, zg)
         if w.L > 2.0:
             md_only(K, ak.curtain, w, zg, zh, "cf_glass_dark", "cf_mullion_silver", mullion=1.5,
                     bar=(0.08, 0.08), recolor={("md", "cf_mullion_silver"): DARK})
@@ -310,9 +386,9 @@ def bridge(K):
             w.quad(K, "lo", "cf_mullion_silver", 0, w.L, zh, zr)
     K.poly("lo", "cf_roof_white", ring, zr)
     with K.tinted((0.6, 0.6, 0.6)):
-        K.poly("lo", "cf_precast_cream", ring, zf, up=False)
+        K.poly("lo", W, ring, zf, up=False)
         for x, y in ((17.9, 63.0), (18.6, 74.0)):              # supports over the dip [inferred]
-            ak.prism(K, mk.rect(x, y, 0.6, 0.6, 15), -4.5, zf, "cf_precast_cream", tag="hi")
+            ak.prism(K, mk.rect(x, y, 0.6, 0.6, 15), -4.5, zf, W, tag="hi")
 
 
 def main(render=True):

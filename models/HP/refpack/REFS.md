@@ -28,8 +28,8 @@ Coverage per face:
 | Face | Committable | View only |
 |---|---|---|
 | E | 1 (ref1, S hall only) | 4 (hero, 3 KartaView) + 8 Street View shots (SHOTS.md, view only, Jul-Aug 2026) |
-| S | 0 | 0 |
-| W | 0 | 1 (rendering, far) |
+| S | 0 | 2 Street View (sv_SE_stairs_red, sv_SW_W, Jul 2026) |
+| W | 0 | 1 Street View (sv_W_face, Aug 2026) |
 | N | 0 | 1 (rendering, far) + 1 Street View |
 | Roof | 0 | 2 (Esri) + LiDAR [lidar] |
 
@@ -55,68 +55,53 @@ and S hall all read 9.5-9.8 m. Model: tall roof top 13.35 (coping), low roofs 9.
 datum-to-floor offset, parapets 0.6 / 0.5 m [inferred]. City of Calgary 3D (struct 1401348): 13.3-13.5 m [data].
 Rooftop plant (DSM bumps above 10.4 m on the low roofs): (-11..1, 6..16) to 14.5 m, (-18..-11, 0..7) to 13.8,
 and about six smaller ones 10.5-11.8 m: modelled as boxes (hi tier), tops [lidar], footprints approximate.
-**Stack**: DSM peak 24.6 m centred about (-34.3, 24.3), r about 2.2-2.8 m at 13-24 m, against the W face of the
-tall hall. The old build put it at (-37.4, 24.7) from the Esri disc/shadow (30 m tall, 7 m base disc): LiDAR
-reads only 5 m at that point, so the disc there is a low pad (not modelled) [lidar vs sat]. Model: 12-sided
-taper r 2.8 -> 1.8, top 24.45 [lidar position and height; profile inferred].
+**Stack**: LiDAR half-heights span x -36.9..-28.5, y 20..28 (r 4.1), centre (-32.7, 24.3), top 24.6. With the
+4 m offset below it stands beside the hall's W wall: model centre (-36.0, 25.4).
 
-## Massing (model rings HALL and LOW in build.py; OSM way/271935039 vertices)
+## Position
 
-| Block | Extent | Roof z (m) | Source |
-|---|---|---|---|
-| N tall hall + cogen addition (HALL) | x -32.5..20.1, y 16.3..34.1, with a 0.8 m bump E at y 16.3..21.7 | 13.35 | [lidar] 13.5, City 3D 13.3-13.5 [data], hero ratios [seen] |
-| Low union (LOW): old boiler hall M | x -31..6.4, y -6.8..16.3 | 9.55 | [lidar] (old 11.5 was [inferred] from shadows) |
-| E office strip (2 storeys) | x 6.4..14.7, y -14.5..16.3 | 9.55 | [lidar]; 2 storeys [plan 02], [seen hero far] |
-| Low link C | x -12..6.4, y -14.5..-6.8 | 9.55 | [lidar] (old 7.6) |
-| E annex | x 14.7..19.3, y -14.5..-5.5 | 9.55 | [lidar] 9.6 (old 4.5; light roof [seen Esri]); walls [inferred] |
-| S hall | x -15.7..16, y -37..-13.6 | 9.55 | [lidar] 9.6-9.8; banding and 1 m overhang [seen ref1] |
-| Stack | see above | 24.45 | [lidar] |
+LiDAR (2020), the City aerial (Sep 2026) and the City 3D polygon all put the plant about 4 m E of the OSM ring:
+the LiDAR E edges are 24.0 (hall), 18.9 (office strip), 19.6 (S hall) against OSM 20.1, 14.7, 16.0. The model
+keeps the OSM position, because the floor plans and the map use it. Street View cameras are moved W by the same 4 m.
 
-The old build split the low part into five rings along roof joints read from Esri; the new build uses one
-union ring (one roof, one parapet) and keeps the facade styles by region.
+## Changes of 2026-12-21 (facades refitted to Street View Jul-Aug 2026)
 
-## Facades
+Sizes come from camera fits on building corners, about +-0.3 m near and +-1 m far. Earlier notes that the hall is
+13.35 m high from y 16.3, that the main door is at y 7.7..10.2 and that the stair is on the E face were wrong.
 
-- Tall hall [seen hero, E face]: base 0-6.6 m (red on the cogen addition's long E face, green on the other
-  faces [inferred] and on the E bump), grey vertical louvre band 6.6-12.6 m (divider 1.8 m, blade pitch
-  0.3 m [inferred]), thin green cap to the parapet. Panel joints about 1.2 x 1.5 m [inferred].
-- S hall [seen ref1]: concrete base to 4.2 m set back 1 m under the overhanging upper part; dark-green band 4.2-4.9,
-  light grey panels (about 1.2 m courses), dark-green top band. M and C faces copy it [inferred].
-- Office strip [seen hero, far]: green panels, two strip-window rows, red accent piers, black canopy. Window pitch
-  3.0 m, width 2.4 m, red pier pitch 6 m [inferred].
-- Annex walls [inferred]: concrete base to 4 m, green above.
-- Parapet inner face and roof: white membrane [seen Esri]; coping black [inferred].
-- Colours: green 0.27/0.60/0.45, dark green 0.20/0.42/0.30, red 0.72/0.12/0.15 on cf_metal_white [seen hero].
+| Part | Model | Source |
+|---|---|---|
+| Tall hall | x -31.6..20.1, y 21.74..34.1, top 13.35 | [lidar], [seen sv_hallE_long_N, Aug 2026] |
+| Strip S of the hall | y 16.3..21.74, top 9.55, E face in line with the hall | [lidar 9.6-9.9], [aerial Sep 2026], [seen sv_hallE_long_N, sv_W_face] |
+| Hall skin | green base to 4.6, light horizontal blades 4.6..7.7 in 1.75 m bays, green panels (0.95 m courses) above | [seen sv_hallE_long_N, sv_N_face, sv_W_face, Aug 2026] |
+| NE corner | black glazed box, 1.5 m on E, 2.9 m on N, rails every 0.95 m, 0..7.7 | [seen sv_hallE_long_N, Aug 2026] |
+| Office strip E wall | y -14.5..16.3, two window bands (0.15..3.8 and 5.7..8.0); panes 1.015 m in groups 2, 3, 3, 4 with red, grey, blue, grey piers between; mint upper panes, whole panes mint in the 2 N groups | [seen sv_office_E_door_b, sv_office_E_door, Aug 2026]; the S-most group is hidden by a tree [inferred] |
+| Entrance portal | black box x 14.65..17.9, y -14.5..-5.5, top 5.3 | [plan 01 rooms 111Z, 114], [lidar], [aerial], [seen sv_office_E_door, Aug 2026] |
+| S hall and middle block | concrete base to 4.25, green band to 5.3, light panels to 7.95, green top band; S hall base set back 0.4 with brown steel corner posts | [seen sv_SE_stairs_red, sv_SW_W, Jul 2026]; W wall [seen sv_W_face, Aug 2026]; notch W of the link [inferred] |
+| Stack | drum r 4.1 with ring ledges, collar r 3.4, cone, top r 2.2, z 24.45 | [lidar], [seen sv_N_face, sv_hallE_long_N, sv_W_face, Aug 2026]; ledge heights approximate |
+| Roof | white, green coping; 4 round vents, 11 units | [aerial Sep 2026], tops [lidar] |
+
+The old "vent cap" on the N roof was this stack, seen behind the roof edge: removed.
 
 ## Entrances
 
-OSM has no entrance node within 30 m of HP (`osm_doors.py HP`; nearer ones at x -41..-56 are emergency
-entrances of neighbours). Overpass is blocked from this machine: no node ids. All positions are
-[seen hero] or [inferred]; none is [seen] at eye level.
+OSM has no entrance node within 30 m of HP (`osm_doors.py HP`), so there are no node ids.
 
-| Door | Where (wall, u) | Look | Mark |
+| Door | Where | Look | Mark |
 |---|---|---|---|
-| Hall E, big door | tall hall E face (x 19.26), u 3.0-6.4 from the S end | ONE flush red panel door, 3 m wide x 3.5 m, no glazing, no canopy, no steps (replaces the old 2 x 2.55 m pair, 6 m high) | [seen sv 2026-08 hallE_long_N, hallE_long_door]; u approximate (trees) |
-| Hall E, man door | same face, u 7.0-8.2 | flush red single leaf, 2.2 m | [seen sv 2026-08 hallE_long_door]; u [inferred] (was 10.5-11.7, moved: the NE glazed strip now sits there) |
-| Hall E bump, man door | bump E face (x 20.1), u 1.9-3.2 | flush red leaf in the dark green base | [seen sv 2026-08 hallE_long_N]; u approximate |
-| Hall NE corner strip | E face u 10.2-12.4 and N face u 0-2.2 | full-height (12.6 m) black-framed glazed strip, transoms every 3 m | [seen sv 2026-08 hallE_long_N]; width approximate |
-| Office main entrance | office strip E face (x 14.7), u 13.45-15.95, y about 7.7-10.2 | glazed pair, light grey frames, narrow sidelites, green transom, recess 0.4 under a near-black block; thin dark steel-and-glass canopy 2.3 m out, no columns; white pedestal S of it; flush concrete pad | [seen sv 2026-08 office_E_door, _b]; wall position [inferred] (no OSM node) |
-| Office storefront | same face, u 15.95-20.8 | 4 glazed bays, grey frames, green transom row, under the same canopy | [seen sv 2026-08]; extent approximate |
-| S hall E, steel stair | S hall E face, u 1-11 | galvanised switchback stair (2 flights both rising N, rails both sides) to a landing at 4.9 m | [seen sv 2026-07 SE_stairs_red]; position [inferred] (angle); mesh enclosure under it NOT modelled |
-| S hall E, upper door | upper plane u 9.9-11.1, z 4.9 | single dark steel leaf, landing with rail | [seen sv 2026-07]; position [inferred] |
-| S hall E, ground door | base wall u 9.4-10.6 | single flush red steel door, no canopy | [seen sv 2026-07]; position [inferred] |
+| Main entrance | portal E face, y -13.1..-10.9 | glazed pair in grey frames, set back 0.4; storefront N of it to y -6.4, mint row above, glass canopy 2.1 m out on 6 dark brackets, white sign post (left blank) | [seen sv_office_E_door, Aug 2026], [plan 01 lobby 111Z] |
+| Hall big door | hall E wall, y 22.8..26.7, 4.1 m high | flush red, in a red base y 21.9..29.5 | [seen sv_hallE_long_N, Aug 2026] |
+| Hall man door | same wall, y 28.1..29.1 | flush red | [seen sv_hallE_long_N, sv_hallE_long_door, Aug 2026] |
+| Strip door | E face, y 17.9..20.3, 2.4 m high | wide flush red | [seen sv_office_E_door_b, Aug 2026] |
+| N door | hall N wall, x -29.7..-24.7, 2.9 m high | wide flush red | [seen sv_N_face, Aug 2026], far: position +-2 m |
+| S stair and upper door | S wall at the SE corner, sill 4.9 | galvanised switchback stair, dark steel door | [seen sv_SE_stairs_red, Jul 2026], [plan 01 stair] |
+| S ground door | S base wall, x 13.6..14.6 | flush red | [seen sv_SE_stairs_red, Jul 2026] |
+| W stair and upper door | W wall, y -1..0, sill 4.9 | same stair, dark steel door | [seen sv_W_face, Aug 2026], [aerial]; lower flight hidden in the photo, copied from the S stair [inferred] |
 
-Colours [seen sv Aug 2026, overcast]: hall and office panels are dark grey-green (0.16, 0.30, 0.25), not the
-brighter hero green; office has grey, blue and red accent piers (3 m pitch), light green glazing, near-black block
-at the door. Hall louvre band and red base as before. Window rhythm of the office (~3 m bays, 2 rows) kept [seen].
-Not covered by any photo (still [inferred]): W and S faces, annex, N face door (none seen), roof plant, parapet.
-Vent cap on the N roof [seen sv N face], position approximate.
-
-Cameras: `ent_E_office`, `ent_E_hall`, `ent_E_bump`, `ent_E_stair` in build.py; view-only `sv_office_E_door` (hand-placed, pano position inconsistent with the footprint); main-entrance before/after in
-`../renders/cmp_main_entrance_before_after.jpg` (old model left, new right).
+Cameras: `ent_E_office`, `ent_E_hall`, `ref1_kv_e`; view-only: one per Street View shot (`VIEWS` in build.py).
 
 ## Known gaps
 
-- No S, W or N face photo (only far renderings); those faces repeat the E styles [inferred].
-- The vo_hero camera is hand-placed and only roughly matches the photo.
-- Rooftop plant footprints and the low pad at the old stack position are approximate / missing.
+- Not modelled: the walled equipment yards W and S, their pipes, the duct from the stack to the hall, the mesh under
+  the stairs, the louvred box at the N wall.
+- No photo shows the notch between the S hall and the middle block; it repeats the neighbours.

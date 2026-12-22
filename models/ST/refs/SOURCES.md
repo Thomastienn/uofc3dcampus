@@ -46,3 +46,5 @@ found. The two Commons files named after the building are interior views:
 Flickr search pages (https://www.flickr.com/search/?text=science%20theatres%20calgary and
 ?text=ucalgary%20science%20theatres) gave interior and event shots only; thumbnails were viewed
 in the gitignored `work/` dir and not kept as references.
+| sv_Eface.png, sv_NE.png, sv_Eporch.png | same contributor, Jun-Jul 2026 (see SHOTS.md) | Google Maps terms, view only | yes: E and SE faces, low N wing, porch |
+| aerial_2025.jpg, aerial_2026.jpg | City of Calgary orthophoto 2025 and EagleView Pictometry Sep 2026, z20 tiles (see SHOTS.md) | view only | yes: whole roof |

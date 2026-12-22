@@ -14,6 +14,37 @@ City of Calgary 3D buildings, [plan] read from the UCalgary plans, [inferred] de
 - View-only: Esri World Imagery (roof), UCalgary facilities hero photo (west dock, close up),
   more KartaView frames (north road, east approaches: trees hide the east faces).
 
+## 2026-12-21 update (wins over the older sections below)
+
+Photos, all UC Geospatial photospheres of Sep 2026, view-only: `sv_main_s_close`, `sv_stair_e`, `sv_stair_e2`, and three new
+ones from the east lot: `sv_e_lot`, `sv_e_sw`, `sv_e_zoom`. Heights: NRCan 1 m LiDAR 2020. Roof: Esri 2024-08-29.
+Two tries for a recent pano of the north road and the west lot found none.
+
+- Heights [lidar]: roof 1123.47 m north block, 1119.47 m wing = z 8.1 / 4.1; roof edges 8.15 and 4.35 (were 7.8 and 5.0).
+  Connector edge 5.0 [lidar 0.4-0.8 m above the wing; seen higher in sv_e_sw]. East lot z -3.8, south lawn about -1.8 [lidar].
+- Wing long faces [seen sv_main_s_close, sv_e_sw]: groups 2.8 m wide every 4.55 m, 0.5 / 1.1 / 0.5 m panes between square
+  concrete fins, glass z 1.15-3.1, pale lime panel z 0.5-1.15, smooth band z -0.5-0.5, B1 windows below (low on the south
+  side, z -3.1 to -0.5 on the north side), aggregate panels 1.75 m between groups. North face: 6 groups and a pair at the
+  east end after a blank panel [seen]. South face: same grid [seen for 5 groups]; east pair and the part west of the entry [inferred].
+- Fascia [seen]: smooth concrete, wing 1.0 m, north block 1.65 m, 0.22 m proud [inferred], pale metal flashing 0.3 m.
+- North block east face [seen sv_e_zoom]: 7 bays of 5.5 m between flush concrete ribs; six 0.95 m windows with lime panels in
+  bays 2-4 (from the south); smooth band z -0.2-0.8; B1: garage doors in bays 2, 3, 4, narrow dark windows, and in bay 6 a
+  brick infill with a dark door pair, one window and a pale sign panel (text left out). Doors drawn closed.
+- Connector east side [seen sv_e_sw]: four lights between concrete posts, projecting band with pale top at z 0.5-1.6, glazed B1
+  entry with a dark door pair below it. Projection 0.9 m, recess 0.6 m, leaf 1.0 m [inferred].
+- Wing east end [seen sv_stair_e, sv_stair_e2]: the bump is blank; a slot window (0.65 m) with lime panel and a B1 window left
+  of it; the exit is a single dark door on the SOUTH side of the bump, in the corner, floor z -1.7 (it was on the east side).
+- South entry 100Z [plan outline, seen sv_main_s*]: a vestibule 4.4 x 3.5 m in front of the wing, own flat roof at z 3.0 and
+  fascia, door pair with side lights. The plan, the size of the door in the photo and its lower roof line agree; the
+  "recess in the wall" reading below was wrong. Ramp 4 m wide, 8.5 m long [seen], drop 0.7 m [lidar]; flat steel plate rail on
+  the east, barred railing on the west [seen]. The paver apron is left out: the drawn ground rises there.
+- Colour: aggregate and concrete tinted to a cool light grey against the sunlit wall of sv_main_s_close.
+- Roof [Esri 2024-08]: north-south expansion rib, three low units and seven vents on the north block, two units on the wing;
+  unit heights [inferred].
+- North face, west face, connector west side, wing west end: no photo after 2018. North and west keep the panels, ribs, dock
+  and doors of the 2017-2018 photos and get the same fascia; the north floor band [inferred from the east face]; the west end of
+  the wing mirrors the east end [inferred from the plan].
+
 ## Placement
 
 - Plan 01 outline vs OSM IoU 0.855. layout.json places CDC and PP as one group, fitted on CDC,

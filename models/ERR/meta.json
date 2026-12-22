@@ -4,13 +4,13 @@
     51.0838109,
     -114.133557
   ],
-  "height_m": 9.3,
-  "triangles": 2557,
-  "bytes": 54384,
-  "bytes_with_texture": 108170,
+  "height_m": 10.7,
+  "triangles": 6032,
+  "bytes": 100616,
+  "bytes_with_texture": 166416,
   "draw_calls": 8,
   "materials": [
-    "cf_brick_red",
+    "cf_brick_buff",
     "cf_glass_clear",
     "cf_glass_dark",
     "cf_mullion_silver",
@@ -22,12 +22,12 @@
   "lods": {
     "md": {
       "file": "ERR_md.glb",
-      "triangles": 2303,
-      "bytes": 50256,
-      "bytes_with_texture": 104042,
+      "triangles": 2544,
+      "bytes": 55016,
+      "bytes_with_texture": 120816,
       "draw_calls": 8,
       "materials": [
-        "cf_brick_red",
+        "cf_brick_buff",
         "cf_glass_clear",
         "cf_glass_dark",
         "cf_mullion_silver",
@@ -39,13 +39,13 @@
     },
     "lo": {
       "file": "ERR_lo.glb",
-      "triangles": 553,
-      "bytes": 16472,
-      "bytes_with_texture": 55828,
+      "triangles": 1074,
+      "bytes": 26908,
+      "bytes_with_texture": 90068,
       "draw_calls": 3,
       "materials": [
-        "cf_brick_red",
-        "cf_glass_dark",
+        "cf_brick_buff",
+        "cf_precast_cream",
         "cf_roof_grey"
       ]
     }
@@ -55,5 +55,5 @@
   "osm": "way/23647426",
   "name": "Energy Resources Research Building",
   "storeys": 2,
-  "notes": "Massing from LiDAR (HRDEM 2020) and Esri shadows; facade from one view-only KartaView frame (N wing W face), other faces inferred. Entrance inferred (no OSM node, no photo)."
+  "notes": "Heights from LiDAR (HRDEM 2020); facades from KartaView photos of the N wing W face (2018) and the walls seen in City orthophotos 2017-2026; N and S end walls blank as the N one in 2017. Depth of the covered W entrance and all door leaves inferred."
 }

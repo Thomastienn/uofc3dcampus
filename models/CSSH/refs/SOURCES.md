@@ -12,4 +12,6 @@ Floor plan outline: (c) University of Calgary, derived plot only.
 | Google Maps aerial and Street View (pano Jcdw1YMs_hYXZg9uKYvTqA) | https://www.google.com/maps/@51.07975,-114.13366,75m/data=!3m1!1e3 | Google, Airbus, Maxar |
 | "Cenorus Spo-pi Solar House" (2014) | https://www.flickr.com/photos/ladyartemis/20448093651/ | Arty-chan (ladyartemis) |
 | Green Energy Futures photos (interiors, competition rendering) | https://www.flickr.com/photos/greenenergyfutures/albums/72157644988445567/ | Green Energy Futures |
+| Spo'pi Solar House, 3 photos (2011) | https://ideas-be.ca/data/spopi-solar-house/ | IDEAS-BE |
+| "How a student project became a permanent fixture on campus" (photo of 2011) | https://educationnewscanada.com/article/education/level/university/1/1232107/ | University of Calgary |
 | TRTL description | https://www.greenbuildingadvisor.com/blogs/dept/solar-decathlon/solar-decathlon-2011-team-canadas-turtle-trtl | Green Building Advisor |

@@ -4,45 +4,47 @@
     51.0768819,
     -114.130663
   ],
-  "height_m": 9.4,
-  "triangles": 1944,
-  "bytes": 47064,
-  "bytes_with_texture": 108584,
+  "height_m": 10.9,
+  "triangles": 4121,
+  "bytes": 79516,
+  "bytes_with_texture": 148160,
   "draw_calls": 7,
   "materials": [
     "cf_aggregate",
-    "cf_glass_dark",
+    "cf_glass_clear",
+    "cf_mullion_silver",
     "cf_precast_cream",
     "cf_roof_grey",
-    "cf_rooftop_mech",
-    "cf_trim_dark",
+    "cf_stucco",
     "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "CHF_md.glb",
-      "triangles": 1048,
-      "bytes": 29052,
-      "bytes_with_texture": 87932,
-      "draw_calls": 5,
+      "triangles": 2871,
+      "bytes": 62184,
+      "bytes_with_texture": 130828,
+      "draw_calls": 7,
       "materials": [
         "cf_aggregate",
-        "cf_glass_dark",
+        "cf_glass_clear",
+        "cf_mullion_silver",
         "cf_precast_cream",
         "cf_roof_grey",
-        "cf_trim_dark"
+        "cf_stucco",
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "CHF_lo.glb",
-      "triangles": 216,
-      "bytes": 9452,
-      "bytes_with_texture": 56542,
+      "triangles": 814,
+      "bytes": 20636,
+      "bytes_with_texture": 36380,
       "draw_calls": 3,
       "materials": [
-        "cf_aggregate",
-        "cf_glass_dark",
-        "cf_roof_grey"
+        "cf_glass_clear",
+        "cf_roof_grey",
+        "cf_stucco"
       ]
     }
   },
@@ -53,5 +55,5 @@
   "osm_context": "way/4973053 (Craigie Hall, all blocks; cross-check)",
   "footprint": "plan floor 01 outline (layout.json); party walls with CHG (E link) and CHE (SE end)",
   "storeys": 2,
-  "notes": "W face from KartaView photos (2017-18); NW end, E face and entrance inferred; heights from NRCan LiDAR"
+  "notes": "W face from Street View (May 2023), SE end from a 2026 photo sphere, roof from the City aerial (Sep 2026), NW end from Street View 2014; E face inferred; heights from NRCan LiDAR"
 }

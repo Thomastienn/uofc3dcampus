@@ -4,49 +4,47 @@
     51.0771695,
     -114.1353252
   ],
-  "height_m": 21.12,
-  "triangles": 12794,
-  "bytes": 225224,
-  "bytes_with_texture": 256178,
-  "draw_calls": 8,
+  "height_m": 21.34,
+  "triangles": 9730,
+  "bytes": 170200,
+  "bytes_with_texture": 192906,
+  "draw_calls": 7,
   "materials": [
-    "cf_concrete_grey",
-    "cf_glass_clear",
-    "cf_glass_skylight",
+    "cf_glass_blue",
+    "cf_metal_white",
     "cf_mullion_silver",
     "cf_pavement",
     "cf_precast_cream",
     "cf_roof_grey",
-    "cf_roof_white"
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "OO_md.glb",
-      "triangles": 9692,
-      "bytes": 179456,
-      "bytes_with_texture": 210410,
-      "draw_calls": 8,
+      "triangles": 8016,
+      "bytes": 145268,
+      "bytes_with_texture": 167974,
+      "draw_calls": 7,
       "materials": [
-        "cf_concrete_grey",
-        "cf_glass_clear",
-        "cf_glass_skylight",
+        "cf_glass_blue",
+        "cf_metal_white",
         "cf_mullion_silver",
         "cf_pavement",
         "cf_precast_cream",
         "cf_roof_grey",
-        "cf_roof_white"
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "OO_lo.glb",
-      "triangles": 1832,
-      "bytes": 40192,
-      "bytes_with_texture": 56430,
+      "triangles": 2042,
+      "bytes": 52488,
+      "bytes_with_texture": 66326,
       "draw_calls": 3,
       "materials": [
-        "cf_glass_clear",
-        "cf_precast_cream",
-        "cf_roof_white"
+        "cf_glass_blue",
+        "cf_metal_white",
+        "cf_precast_cream"
       ]
     }
   },
@@ -55,5 +53,5 @@
   "osm": "way/4976471",
   "name": "Olympic Oval",
   "storeys": 3,
-  "notes": "heights from NRCan LiDAR 2020; z 0 = annex entrance grade, SW/S/W grade ~+1.3 m; buttress count from PCI Journal (28 beams); terrace deck height inferred"
+  "notes": "heights from NRCan LiDAR 2020; z 0 = annex entrance grade, SW/S/W grade ~+1.3 m; roof lattice and 28 buttresses from the City aerial of Sep 2026"
 }

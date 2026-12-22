@@ -29,36 +29,33 @@ Marks: [seen] in a photo or Street View, [plan] floor plans, [lidar] NRCan HRDEM
 | Part | z (m) | Mark |
 |---|---|---|
 | Main bar, 2 storeys | base -1.5, roof 8.85, parapet/fins 9.3 | [lidar] roof; storeys [seen sv1] |
-| Penthouse, a -8.1..19.3, o -1.8..8.6 | 8.85 .. 12.9, parapet 13.25 | [plan P1, lidar, sat]; set back 0.85 m from the NE fins [inferred] |
+| Penthouse, a -11.2..16.2, o -1.95..8.2 | 8.85 .. 12.9, parapet 13.25 | [lidar, aerial 2026-09] |
 | RT link half | -0.3 .. 3.85, fascia to 4.2 | [OSM, lidar, seen sv1b] |
 | Bridge half (landing + deck) | soffit 3.0, glass 4.9-6.9, roof 7.9 | [OSM, lidar]; bands [seen sv6]; deck on F02 |
 | Ground | NE/SW lawn ~0, S end -0.9, SE -1.45, under bridge -1.3 | [lidar] |
 
 ## Faces
-- SW (Jul 2026) [seen sv1, sv1b, sv1c, sv1d]: sawtooth of 3.04 m bays [plan]: each bay a blank
-  angled panel and a flat window panel, separated by white smooth fins; one window per storey per
-  window bay (about 1.05 x 1.6 m, white frames, double-hung with a mid meeting rail, blinds) [seen sv 2026-07 sv_S_close, sv_SW]. Low plinth band ~0.7 m with recessed panels, river-stone strip at the foot: band modelled, stone strip not [seen sv_S_close]. Panels pale yellow-cream pebble-dash
-  (cf_stucco, tinted). Thin light coping. 13 bays + plain NW stretch behind the RT link.
-- NE [seen UCalgary 2022, shade only]: same fin rhythm, 9 bays; the S part is CHD's party wall.
-  Bay count and windows [inferred] from the SW face.
-- SE end [seen sv6, sv6b]: same sawtooth, blank (no windows), two dark mesh grilles in adjacent
-  bays near the middle; 5 bays [count inferred, ~11 fins seen].
-- S end under the bridge landing [seen sv3b]: recessed dark entrance with steps; door size [inferred].
+Remodelled 2026-12-21. Precast bay, shared with CHF: smooth cream ribs 0.24 m wide, 0.26 m proud, every 1.525 m; between
+them exposed-aggregate strips. Camera pose, rib pitch, window and ledge heights fitted to `sv_SW.png` (+-0.1 m).
+- SW [seen sv_SW, sv_S_close, RT sv_E_far, 2026-05]: windowless strips (one panel per storey, foot flaring out 0.1 m, so a
+  ledge shows at z 4.45) alternate with window strips: 1.1 x 1.75 m, white frame, horizontal meeting rail, pale blinds, sills at
+  1.38 and 5.65. 14 window strips; the plan's saw-tooth folds are these strips [plan]. Cream head band and foot. Walls and coping
+  run straight [aerial 2026-09]. The upper window of the last strip is left out: the bridge landing covers it.
+- SE end [seen sv_SE_b 2026-05, aerial 2026-09]: 11 windowless strips; the 6th and 7th are grey-green cast screens; plinth with
+  sunk panels. The last 1.9 m towards CHD is plain [inferred].
+- NE: ribs [seen in the aerial 2026-09]; 9 window strips and their position [inferred from SW and plan].
 - NW end: party walls with CHF [inferred finish].
-- Penthouse: plain cream walls, white coping [inferred; not visible from any pano]; roof door on
-  the NW wall [inferred].
-- Roofs: tan membrane on the main roof and penthouse, a few small hatches [sat]; gravel on the
-  link and bridge [sat].
-- RT link [seen sv1b]: glazed corridor walls with black mullions, dark ribbed fascia.
-- Bridge [seen sv6, sv3]: cream concrete lower and upper fascias, glass ribbon with dark mullions,
-  brown ribbed soffit, square cream columns (positions [inferred] from sv3b and sv6).
+- Penthouse walls: plain [inferred]; roof door on the NW wall [inferred].
+- Roof [aerial Sep 2026]: grey-beige gravel with raised light metal joints, a paler strip beside CHF behind a low wall. Penthouse
+  a -11.2..16.2, o -1.95..8.2 [aerial, LiDAR 2020]; the P1 plan placement was about 3 m too far SE.
+- RT link [seen RT sv_E_far 2026-05]: olive-brown ribbed fascia, dark glass, brown frames with a rail at 1 m, buff brick pier at CHE.
+- Bridge [seen sv_S_a, sv_SE_b 2026-05]: tan aggregate fascias, the lower one in two bands; dark glass, brown ribbed soffit.
+  Outline [OSM]: sv_S_close suggests the landing starts about 2 m nearer the S corner; trees hide it from the air and LiDAR.
 
 ## Entrances
-- `ent_S`: S end under the bridge landing, 2 leaves, dark frames, 4 steps down 0.9 m, no handrails. Position, recess ~2 m wide, cream jambs, flat lintel, 4 steps, no rails, no outside ramp/canopy [seen sv 2026-07: sv_S_a, sv_S_close, sv_S_under]; leaf count/colour/transom [inferred: dark recess]. No OSM node within 30 m of it.
+- `ent_S`: S end under the bridge landing. Cream portal round an open recess 2.2 m wide, dark stone walls, steps up inside it to the door 3 m behind the face, no rails [seen sv_S_close, sv_S_under 2026-05]. Centre a = 17.85 [plan F01 stair 102Z, sv_S_close]; it was 1.15 m further NW before. Two leaves [count inferred]. No OSM node within 30 m.
 - OSM `entrance=yes` nodes at (-25.8, 10.7) and (-22.0, 4.8) sit on the RT link's cut edge (RT side), (-11.3, 23.6) on the CHF party wall, (15.0, -2.1) beyond the NE wall in CHD: none modelled here [inferred to belong to RT/CHF/CHD].
 
 ## Known gaps
-- Window size and the window-bay/blank-bay assignment (flat vs angled) are estimated from oblique
-  panos; the real sawtooth is a plan simplification.
-- NE face and penthouse unseen: all [inferred]. SE-end bay count inferred. No other doors seen on SW/SE faces.
-- Horizontal panel joints of the pebble-dash panels not modelled.
+- NE face and penthouse walls: no photo. CHD abuts the NE face from a ~8.4.
+- River-stone strip at the foot of the SW face not modelled.

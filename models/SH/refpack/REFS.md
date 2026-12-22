@@ -15,32 +15,31 @@ v across toward NW. Faces: SE and NW (long), NE and SW (short).
 ## Archkit remodel (build.py, 2026-12)
 
 Heights re-measured with `lidar_heights.py SH` (NRCan HRDEM 2020, view only `refs/view_only/lidar*`).
-z = 0 is floor 01 = LiDAR datum + ~2.0 m: the annex roof reads 7.3-7.4 above datum and Street View puts it
-at 5.3 above floor 01, so both agree on +2.0 [lidar + seen]. Ground by side above datum: N +1.2, NE +1.5, E +4.5,
+z = 0 is floor 01 = LiDAR datum + ~2.0 m. Ground by side above datum: N +1.2, NE +1.5, E +4.5,
 SE 0.0 (Mathison dig pit), S +0.2, SW +1.0, W +1.5, NW +1.3.
 
 | Item | Value | Tag |
 |---|---|---|
 | Footprint | OSM way/4973048 (ODbL): 77.9 x 47.6 m rectangle (centre (-1.35, 10.05), 29.6 deg) + annex ring; modelled as rectangle + annex ring from the OSM vertices | OSM |
 | Flat roof | 18.1 above floor 01 (LiDAR peak 20.1, 1946 m2; the old model had 16.3 from ref1 px) | [lidar] |
-| Parapet | 0.6 m, top 18.7 | [inferred] |
-| Ribbon bands | ground glazing 0-3.3, cream 3.3-5.3, glass 5.65-8.07, cream, 9.69-12.46, cream, 14.08-16.85, top band to 18.7 (old ref1 bands stretched x1.155 above 5.3 to fit the LiDAR roof) | [seen ref1 proportions] [lidar total] |
-| Skylight | gable v -1.0..12.0 (from the centre toward NW), ridge v 5.5, ridge z 22.3 (LiDAR transect: 20.1 at v -4, 22.3 at v 1, ridge 24.3 above datum at v 5, 21.0 at v 11); 0.4 m curb; glazing bars every ~3 m; metal end gables | [lidar] [inferred bars/gables] |
-| Pilasters | 1.3 m wide, 0.6 m proud every 12 m from u 8.9 (long faces), 11.9 / 23.8 / 35.7 (short faces) | [plan] [seen ref1] |
-| Annex | one storey, roof 5.3, fascia 3.8-5.3, charcoal panel u 0-13.3, curtain glazing, 2 entrances; SW end slanted as OSM | [seen SV 2026] [lidar] |
-| Rooftop units | none (LiDAR 22.3 m / 161 m2 peak is the skylight slope) | |
+| Parapet | 0.6 m, top 18.7, thin dark cap | [lidar edge cells] [seen sv_annex_right, sv_a2] |
+| Window rows | sill-head of floors 01-04: 0.35-2.9, 4.46-7.47, 9.05-12.16, 13.63-16.74 (camera fit, see below); floor 01 sill behind shrubs | [seen sv_main, sv_annex_right, sv_ne, sv_a2] [inferred: floor 01 sill] |
+| Skylight | gable v -1.0..12.0 (from the centre toward NW), ridge v 5.5, ridge z 22.3 (LiDAR transect: 20.1 at v -4, 22.3 at v 1, ridge 24.3 above datum at v 5, 21.0 at v 11); 0.4 m curb; panes 1.2 m x 5 rows, light bars on the slopes, glazed end gables with a dark grid of about 1.2 x 1 m | [lidar] [seen aerial_2026, sv_nwA, sv_a2] |
+| Columns | round, r 0.65, every 12 m from u 8.9 (long faces), 11.9 / 23.8 / 35.7 (short faces); they show only in the window rows, the bands run past them flush; glass 0.5 m behind the bands | [plan] [seen sv_annex_right, sv_ne, sv_f] |
+| Annex | one storey, roof 4.85 above its floor, fascia from 3.4, charcoal panel u 0-12, clear dark glass 12-18.5 with two double doors, frosted grey-green panes 18.5 to the end; SW end slanted as OSM | [seen sv_main, sv_annex_right, fit] |
+| Roof | beige gravel (169,162,146), paver strip along the skylight, four walled wells 3.6 x 6.3 m in the corners with red-brown ducts; annex roof light grey | [seen aerial_2026] [inferred: well heights] |
 
-Materials (8): cf_precast_cream, cf_glass_blue, cf_glass_dark, cf_glass_skylight, cf_mullion_black, cf_trim_dark,
-cf_concrete_grey, cf_roof_white. Cream tinted (0.95, 0.93, 0.88).
+Materials (8): cf_precast_cream, cf_glass_clear, cf_glass_dark, cf_glass_skylight, cf_mullion_black, cf_trim_dark,
+cf_concrete_grey, cf_roof_white (tinted to the gravel colour). Cream tinted (0.93, 0.91, 0.87).
 
 ### Entrances (OSM nodes by position from `osm_doors.py SH`; node ids not looked up on Overpass)
 
 | Door | Position (model frame) | Look | Cam |
 |---|---|---|---|
-| Main, annex front u 15.2 | (17.49, -15.35) entrance=yes | two side-by-side full-glass doors, black frames, dark transom band, glazing both sides, charcoal solid panel left, black overhanging fascia, opener post right [seen sv 2026-05 sv_main, sv_annex_right]; leaf split per door not distinguishable [inferred] | ent_main, view sv_main |
+| Main, annex front u 15.2 | (17.49, -15.35) entrance=yes | two side-by-side full-glass doors, black frames, dark transom band, glazing both sides, charcoal solid panel left, black overhanging fascia, opener post right [seen sv 2026-05 sv_main, sv_annex_right]; two double doors, 4 leaves of ~0.84 m [seen sv_main]; the photo puts their centre ~0.9 m further left than the OSM node, the node is kept | ent_main, view sv_main |
 | Annex front u 23.7 | (24.82, -11.02) entrance=yes | REMOVED: right end of the annex is continuous curtain glazing, no door [seen sv 2026-05 sv_annex_right]; the OSM node probably marks the glazing end | none |
-| NE end u 32.9 | (27.97, 37.12) entrance=yes | recessed dark double doors, small dark canopy, level paving, ramp handrail to the left, narrow window left, wide ribbons above the bay [seen sv 2026-05 sv_ne]; canopy is flat here (photo gabled/hipped) and rail geometry [inferred] | ent_ne, view sv_ne |
-| SW end u 15.1 | (-39.6, -1.7) door=double, wheelchair, level 0 | recessed bay under the level-2 link bridge (separate model BR_EDT_SH), glass doors, dark frames, sign post, no steps [seen sv 2026-05 sv_sw, sv_swS]; leaf count and opener post [inferred] | ent_sw |
+| NE end u 32.9 | (27.97, 37.12) entrance=yes | dark glazed box u 30.95-34.85 with 4 leaves and a hipped grey-green metal roof (eave 2.95, top 3.75), level paving, ramp handrail to the left [seen sv 2026-05 sv_ne]; the box stands 1.5 m out [inferred], rail geometry [inferred] | ent_ne, view sv_ne |
+| SW end u 15.1 | (-39.6, -1.7) door=double, wheelchair, level 0 | the same dark box with a hipped roof under the level-2 link bridge (separate model BR_EDT_SH), no steps [seen sv 2026-05 sv_sw_corner, sv_a2]; leaf count as NE and depth [inferred] | ent_sw |
 | SW end u 6.3 | (-43.9, 6.0) entrance=staircase, level 0 | single dark-framed glass door under a small dark canopy, no steps [seen sv 2026-05 sv_swS] | ent_sw |
 | SE exit u 1.7 | (-20.3, -31.8) entrance=exit, 3.2 m off the wall | single glazed service door [node moved onto the wall; no photo: [inferred]] | ent_exit |
 
@@ -128,20 +127,32 @@ it is no longer modelled. Esri World Imagery shows the flat annex roof on the OS
 (`refs/view_only/vo_esri_annex_osm.jpg`).
 
 Ground: the 2020 LiDAR DTM has a 4.8-5.0 m-below-datum pit (2.5 m under floor 01) along the SE
-face at u 24-52 and across the MTH site. That was the Mathison Hall dig. In 2026 the plaza runs
-level from the MTH colonnade (MTH F1 = floor 01 here) to the annex doors, so nothing was
-modelled below z 0. The pit is still in the DTM and in the viewer terrain.
+face at u 24-52 and across the MTH site. That was the Mathison Hall dig.
+
+**The SE plaza is at floor 02, not floor 01** [seen sv_main, sv_annex_right Jun 2026, ref2, ref4]: 3 storeys stand above
+the plaza there, 4 above the ground at the NE, NW and SW. The camera fit puts the annex doors at z 4.95. Plan F02 has the
+lobby and the walk to it, and LiDAR has the E ground at +4.5. `scripts/fetch_terrain.py` (`MTH` pad, "plaza = SH/MTH
+floor 01") fills the pit to floor 01 instead, and the route to the main door ends there. So the annex stands at z 0 and
+floor 01 is drawn on the SE face, where the real one is underground. When the pad is raised, lift the annex by 4.95.
+MTH already has its E plaza 3.8 above z 0.
 
 NE face lettering "Scurfield Hall / Haskayne School of Business" with a small red square (2026 street level
 survey, view only; height and position along the face inferred).
 
-## Photo match, 2026-12 (view only Street View May/Jun 2026, `refs/view_only/SHOTS.md`)
+## Faces, 2026-12-21 (Street View May 2023 and May/Jun 2026, `refs/view_only/SHOTS.md`)
 
-- Precast is warm grey-beige, tinted (0.72, 0.72, 0.69) [seen sv all faces]; pilasters are round (10-sided half columns r 0.65, every 12 m) [seen sv_annex_right, sv_nwA].
-- Ribbon glass is dark grey in dark frames (cf_glass_dark), annex curtain stays grey-blue [seen sv_main, sv_nwA].
-- NW ground floor: small dark punched windows (1.4 x 1.8 m, 3 m pitch), not curtain [seen sv_nwA; size and pitch inferred].
-- SW end: u 0-8 bay has tall narrow single-pane windows (1.1 m), ribbons only in the south end bay [seen sv_sw; counts inferred]. The level-2 glazed link over the entrance bay is BR_EDT_SH, not repeated here.
-- NE end: ribbons above the door bay (u 28-37.5) plus end-bay stack, narrow ground window left of the door [seen sv_ne; u positions approx].
-- Annex fascia 1.5 m deep and 0.45 m proud [seen sv_main, sv_annex_right].
-- Still [inferred]: SE exit door, SE long face away from the annex (no photo), NW ribbon sizes, leaf counts at SW, rail/canopy shapes, skylight, parapet.
-- View cams sv_main, sv_annex_right, sv_ne, sv_nwA (renders/view_only/cmp_sv_*.jpg): URL y underestimates the real vertical fov here (scaled ~1.4x by eye).
+Positions were measured, not judged by eye: each Street View camera was fitted on the column axes and window rows (least
+squares, rms 1.1 px for the SE pair, 2-3 px for sv_ne, sv_nwA and sv_a2, 6 px for sv_f). Those cameras are VIEWS in `build.py`.
+This replaces the older per-face notes above where they differ.
+
+- **SE, NW**: ribbons in 3 bands (dark panel, clear strip, dark panel), lights of 3 m, on all floors [seen sv_main, sv_annex_right, sv_nwA].
+  E end: 2 lights, solid from u 73.25 [seen sv_annex_right]. N end: solid strip, one 1.4 m window, column, ribbon [seen sv_nwA].
+  S and W ends mirror them [inferred; ref4 shows a short ribbon at S].
+- **SW**: all-glass bay between the columns at u 11.9 and 23.8, 4 lights x 3 pane rows, on floors 03-04; on floors 01-02 only the part right
+  of the skybridge and the entrance box [seen sv_a2 May 2023]. The rest is solid with panel joints, shadow grooves around the
+  hidden column at u 35.7 and at the corners, a wall hatch and a service door [seen sv_f Jun 2026; door u within 1 m]. One narrow window
+  per floor at u 5-6.4 [seen sv_a2] and u 41.2-42.6 [seen ref4, ~2007].
+- **NE**: the same bay between u 23.8 and 35.7 on floors 02-04, louvres at u 17.9-23.2, a floor 01 window u 24.6-30, narrow windows at u 41.2-42.6
+  [seen sv_ne] and u 5-6.4 [seen sv_nwA], grooves at u 11.9 and the corners [seen sv_nwA].
+- Annex fascia 0.45 m proud [seen sv_main, sv_annex_right].
+- Still [inferred]: SE exit door, SE face behind Mathison Hall, S half of NW, depth of the entrance boxes, door leaves at SW.

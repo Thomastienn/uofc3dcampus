@@ -5,46 +5,46 @@
     -114.1328926
   ],
   "height_m": 23.6,
-  "triangles": 11278,
-  "bytes": 180192,
-  "bytes_with_texture": 259212,
+  "triangles": 10411,
+  "bytes": 197412,
+  "bytes_with_texture": 318666,
   "draw_calls": 7,
   "materials": [
+    "cf_brick_buff",
     "cf_concrete_board",
     "cf_glass_blue",
     "cf_glass_clear",
-    "cf_metal_white",
     "cf_mullion_silver",
-    "cf_ribbed_dark",
-    "cf_roof_grey"
+    "cf_roof_grey",
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "IH_md.glb",
-      "triangles": 10562,
-      "bytes": 168348,
-      "bytes_with_texture": 247368,
+      "triangles": 6177,
+      "bytes": 117804,
+      "bytes_with_texture": 239058,
       "draw_calls": 7,
       "materials": [
+        "cf_brick_buff",
         "cf_concrete_board",
         "cf_glass_blue",
         "cf_glass_clear",
-        "cf_metal_white",
         "cf_mullion_silver",
-        "cf_ribbed_dark",
-        "cf_roof_grey"
+        "cf_roof_grey",
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "IH_lo.glb",
-      "triangles": 1262,
-      "bytes": 29556,
-      "bytes_with_texture": 101488,
+      "triangles": 2139,
+      "bytes": 52200,
+      "bytes_with_texture": 120902,
       "draw_calls": 3,
       "materials": [
         "cf_concrete_board",
-        "cf_glass_blue",
-        "cf_metal_white"
+        "cf_glass_clear",
+        "cf_trim_white"
       ]
     }
   },
@@ -54,7 +54,7 @@
   "name": "International House",
   "levels": {
     "level2_z": 4.2,
-    "roof_z": 23.0,
+    "roof_z": 22.7,
     "skirt_z": -2.03
   }
 }

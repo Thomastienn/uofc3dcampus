@@ -26,10 +26,10 @@ Coverage per face:
 | Face | Committable | View only |
 |---|---|---|
 | SW (long) | 1 (ref1, far) | 1 (flickr, identity probable) |
-| SE (short) | 1 (ref1, far) | 0 |
-| NE (long) | 0 | 1 (drone, far, partly hidden by EDT) |
-| NW (short) | 0 | 0 |
-| Roof | 1 (ref1) | 2 (Esri x2) |
+| SE (short) | 1 (ref1, far) | 1 (sv_SEface) |
+| NE (long) | 0 | 5 (sv_link_E, sv_link_E2, sv_Eface, sv_N, EDT sv_sw) |
+| NW (short) | 0 | 1 (sv_NW, trees) |
+| Roof | 1 (ref1) | 3 (City aerial Sep 2026, Esri x2) |
 
 Searched (pass 1): Commons categories and full text, Daderot set, Flickr web search, UCalgary
 facilities, Taylor Institute, history and news pages. Pass 2: Commons geosearch (250 m: no EDC
@@ -49,7 +49,7 @@ roof 1161.3, and a 9.5 m structure 4893 north of the N corner).
 | 01 | 2439 | 0.819 (footprint 0.979) | ground floor recessed 3-4 m on SW, SE, NE; walls of the ground storey [plan] |
 | 02 | 2980 | 0.979 | full rectangle 70.8 x 42.3 m, axis 29.5 deg; upper box [plan] |
 | 03 | 2980 | 0.979 | same as 02 [plan] |
-| 04 | 127 | 0.043 | penthouse outline. Vertex mean (7.5, -32.1). Shape and angle match the satellite (16.3 x 7.7 m). An Esri overlay at 0.15 m/px puts the real box ~2.9 m W of that, so build.py recentres it (vertex mean to (4.6, -31.6), roof-box centre (4.4, -29.3)) |
+| 04 | 127 | 0.043 | penthouse outline. Vertex mean (7.5, -32.1). Shape and angle match the satellite (16.3 x 7.7 m). Used as it is: the City aerial of Sep 2026 agrees within 1 m |
 
 ## Heights ([lidar] NRCan HRDEM 1 m DSM/DTM, 2020; `lidar_heights.py EDC`, saved in refs/view_only/)
 
@@ -58,35 +58,37 @@ Roof levels above datum: 13.5 m (2472 m2, main roof) and 16.5 m (131 m2, penthou
 Model: ZR 13.4, penthouse top 16.4 (the old build had 12.5 / 15.5 [inferred]; LiDAR replaces them).
 Roof grid is flat 13.4-13.6 everywhere; penthouse block x 3..15, y -26..-32 (cells 16.3-16.4).
 
-## Massing
+## Massing and facades (rebuilt 2026-12-21; sv = Street View Jul 2026, sat = City aerial Sep 2026)
 
-(Heights below: the [lidar] section overrides the old inferred 12.5 / 15.5.)
-
-- Ground floor 01, z 0-4.5: dark glazing on the F01 outline [plan]; glazed entrance on SW [seen]
-  vo flickr; height 4.5 m [inferred].
-- Columns 0.6 m every ~7 m along the outer line where 01 is recessed: SW [seen] vo flickr; spacing
-  and SE/NE columns [inferred].
-- Upper box 02-03, z 4.5-12.5, F02 rectangle [plan], cream precast [seen] ref1, drone. Parapet
-  top 13.1 m: Esri shadow of the SW parapet ~16 m vs 3.8 m for the penthouse gives a ratio of
-  4.2, consistent with 13.1 / 3.0. Storey heights 4.0 m [inferred].
-- Precast pilasters 0.4 m wide, 0.3 m deep, every ~3 m on all faces, up to the coping: SW [seen]
-  vo flickr, NE [seen] vo drone; SE, NW [inferred]; spacing approximate.
-- Slot windows: SW face only, groups of 4 tall slots (one per pilaster bay, z 5.1-11.9) every
-  6 bays [seen] vo flickr, group count [inferred]. NE face blank [seen] vo drone. SE and NW blank
-  [inferred] (ref1 too far to tell).
-- Parapet 0.6 m with white coping [seen] Esri; gravel roof [seen] Esri.
-- Penthouse z 12.5-15.5, F04 outline placed on the Esri roof box: centre (4.4, -29.3), 16.3 x
-  7.7 m, long side across the building [seen] Esri. Height 3.0 m from the Esri shadow ratio
-  (above) [seen, +-0.7 m]. White walls [seen] ref1, gravel top [seen] Esri.
-- Link to Education Tower: one storey (0-4.2), dark glazing, only the 4 m half nearest EDC,
-  between (7.8, 6.5) and (3.6, 18.9) on the NE face [plan] F01 notch + Esri roof; height
-  [inferred].
-- NW face: not photographed; built like SE [inferred].
+- Ground floor 01, z 0-4.5, on the F01 outline [plan], 2.6 m behind the box: dark grey-brown brick, full-height slits 0.4 m wide
+  every 2 m with a light pane at head and foot [seen sv_link_E, EDT sv_sw, sv_SEface]. No slits north of the link, a louvre
+  there [seen sv_N]. Slits on NW and SW [inferred].
+- Facade grid: piers 1.6 m wide, 5 or 6 panels of 1.4 m between them. NE from the E corner 5, 6, 6, 6, 6, 5, 5; SE from the S corner
+  5, 6, 6, 5. It fits every visible pier edge within 11 px of 1280 in five Street View shots and closes on the 70.8 x 42.3 m
+  outline [seen]. NW and SW mirror them [inferred]; the SW coping step in sat falls on the predicted entrance bay.
+- Piers run from the ground into the box, with a capital 0.12 m proud up to z 6.4 [seen sv_SEface, sv_sw].
+- Panels: tilted fields with wide soft bevels, set back at the head, ending in a thick projecting sill at the foot, smooth 0.7 m top
+  band, 0.6 m foot band, straight parapet [seen sv_SEface, sv_N, sv_Eface]. The depths (0.12 m at the head and foot, sill 0.24 m) are by eye.
+- Glazed slots: one group of 4 above the SE entrance (3 seen in sv_SEface, a tree hides the 4th [inferred]) and one group of 4 above
+  the SW main entrance [seen vo flickr, undated; not visible in any photo since 2020]. All other bays are blind. Pale spandrel at
+  z 8.3-9.2, grey reflecting glass, pale green upper panes above z 10.2 on SE [seen sv_SEface, heights from the fitted camera];
+  whether those are blinds is [inferred], and the SW slots leave them out. Recess 0.6 m by eye.
+- NE panels behind the link of EDT are flat: hidden.
+- Parapet 0.6 m, white coping 0.6 m wide; it steps out 0.3 m over the SW entrance bay [sat]. Neutral grey gravel with raised white
+  joint strips (2 long, 3 across), hatch and vents [sat]. The strip height (0.12 m) is [inferred].
+- Penthouse z 13.4-16.4 on the F04 corners, no recentring: they match sat within 1 m (the older Esri overlay was 2.9 m off).
+  Cream walls [seen ref1, old]; no newer source shows them.
+- SE side: fieldstone terrace wall with concrete cap, slatted dark rail on its return, ramp, generator and fenced yard
+  [seen sv_SEface; positions sat and LiDAR steps]. NW side: low fieldstone garden wall [seen sv_NW], length by eye.
+  The terrace wall stands 8.0 m in front of the SE face, z -1.25 to 0.8: there the rays of sv_SEface, the LiDAR step and the east end
+  of the wall agree. Stones about 0.27 m, grey, tan, pink and mauve, colours sampled in sv_SEface.
+- Link to the Education Tower: all of it is in models/EDT. EDC keeps only the cream return wall with the dark double door beside it.
+  Checked by rendering both models together from sv_N, sv_link_E and EDT sv_sw: no hole, one door pair at each end of the slat screen.
 
 ## Cameras
 
 ref1: fitted from 6 points (3 roof corners, 2 soffit corners, penthouse top centre, now
-(4.4, -29.3, 15.5)), rms 7.5 px. The view is near-affine, so lens/distance come from the guess.
+(7.5, -30.1, 16.4)), rms 7.5 px. The view is near-affine, so lens/distance come from the guess.
 
 ## Entrances (archkit `ak.entrance`)
 
@@ -96,32 +98,23 @@ OSM entrance nodes (`osm_doors.py EDC`; node ids not available, Overpass blocked
 | Node pos | Tags | Model |
 |---|---|---|
 | (-30.7, -6.6) | door=hinged, wheelchair=yes, level 0 | MAIN entrance, SW face, 2 leaves, dark recess, silver frame. Position [osm]; look [inferred]: trees hide it in sv_SW (glazed doors in a dark recess under the box, two waste bins left: [seen], faint). Glass, leaf count, canopy [inferred] |
-| (10.8, 22.3) | door=double, wheelchair=yes, level 0 | Link outer face (NE), brass-frame double door [seen sv 2026-07 sv_N]: 2 leaves each with upper and lower glass panel, dark fixed glass above, brick-tile piers 2.5 m wide each side, thin flat canopy slab at 3.3 m, low black-framed glazing beside, no steps. Position [osm] +-2 m; the link is 8 m deep so its face reaches the node [seen]. Face orientation: in sv_N it faces the camera (N), the model keeps the EDC grid (NE) [inferred]. The 4-storey dark curtain wall above is EDT, not modelled |
-| (10.5, 11.6) | door=double, wheelchair=limited, level 0 | on the EDC face, inside the link: not modelled separately |
-| (20.0, 16.8) | door=double | EDT yard, 9 m off the link face: not modelled |
-| none in OSM, about (5, -43) | not in OSM | SE alcove (plan notch, 4.8 m wide): glazed double door, silver/aluminium frames, side lights, no transom bar [seen sv 2026-07 sv_SEface]; position from bearing +-4 m [inferred] |
-| none in OSM, about (14, -43) | not in OSM | SE face: dark service door, signage-free, ramp with dark rails to its left [seen sv 2026-07 sv_SEface]; position +-3 m [inferred] |
-| none in OSM, SE side of the link | not in OSM | Two glass door sets at the ends of a wood-slat screen wall [seen sv 2026-07 sv_link_E, sv_link_E2: small and distant, leaf count and frame colour not resolvable: single leaf, black frame [inferred]] |
+| (10.8, 22.3) | door=double, wheelchair=yes, level 0 | brown-tile portal of the link [seen sv 2026-07 sv_N]: in models/EDT |
+| (10.5, 11.6) | door=double, wheelchair=limited, level 0 | plaza door pair beside EDC: in models/EDT |
+| (20.0, 16.8) | door=double | plaza door pair beside the tower: in models/EDT |
+| none in OSM, about (9, -42) | not in OSM | SE recess (plan notch, 4.8 m wide): two door pairs with light frames, glazed panel between them [seen sv 2026-07 sv_SEface] |
+| none in OSM, about (20, -37) | not in OSM | SE dock bay: dark loading door and dark service doors at its right end [seen sv 2026-07 sv_SEface]; position +-1 m, z [inferred] |
+| none in OSM, (8.9, 7.1) | not in OSM | dark double door in the cream return wall beside the link, facing SE [seen sv 2026-07 EDT sv_sw]; may be the OSM node (10.5, 11.6) |
+| plaza side of the link | (10.5, 11.6) and (20.0, 16.8) above | a door pair at each end of the slat screen [seen sv 2026-07 sv_link_E]: in models/EDT |
 
-Cameras `ent_sw`, `ent_link`, `ent_se`; view-only camera `sv_N` (renders/view_only/, cmp_sv_N.jpg: model vs photo,
-door sits left of its photo spot because the real face is turned toward the camera). Before/after cmp of
-the link entrance: `renders/cmp_ent_link_before_after.jpg` (left old, right new).
+Cameras `ent_sw`, `ent_se`, `ent_dock`; view-only cameras `sv_SEface`, `sv_link_E`, `sv_sw`, `sv_N`, `sv_Eface`, fitted to the pier edges.
 
-## Facade colours and rhythm (all [seen sv 2026-07] unless marked)
+## Colours
 
-- Upper box: tan/beige precast, tint (0.86, 0.82, 0.72) (was near-white), deep vertical fins at 3 m bays
-  (0.45 x 0.4 m) [sv_SEface, sv_Eface]. Narrow tall slit windows, groups of 3 on the SE face in some bays
-  [sv_SEface]; groups of 4 on the SW face [vo flickr]; NE blank [vo drone]; E and NW stretches show none.
-- Ground storey: dark brown solid recess under the cantilever with narrow slit windows (1.2 x 2.6 m bays at
-  3 m), not curtain wall [sv_Eface, sv_SEface], brick-brown with tint (0.55, 0.5, 0.45). Columns in front of it
-  keep the F01 recess [plan].
-- Parapet coping: same cream as the walls (no separate white trim) [vo drone, sv_SEface: no white band seen].
-- Roof: gravel [vo Esri]. Penthouse walls cream [ref1].
-- SE retaining wall: fieldstone (sandstone material) 1 m high in front of the service door, position [inferred].
-- Link: brick-tile base (brown) [sv_N]; wood slats on the SE side screen [sv_link_E].
+- Precast: cf_precast_cream, tint (0.95, 0.97, 0.9); sunlit photo (180, 180, 150) [seen sv_SEface].
+- Brick: cf_brick_buff, tint (0.5, 0.56, 0.6): half as bright as the precast in the same shade [seen EDT sv_sw: (44, 44, 36) to (88, 87, 69)].
+- Roof: cf_aggregate, tint (0.9, 0.96, 0.99) [sat].
 
 ## Known gaps / still [inferred]
 
-SW main door look, NW face (sv_NW: no door visible, hidden by shrubs, dark brown wall base [seen]), exact column spacing,
-NE face door positions beyond the link, door positions on the SE face (+-3-4 m), link face orientation, SE retaining wall
-extent. No rooftop units, roof seams or penthouse door modelled.
+SW main door look (spruces and crab-apples hide the whole face in every Street View pano; three more viewpoints tried on 2026-12-21 have none),
+NW upper wall and slits, SW slits, loading door size, SE service doors +-1 m, penthouse walls.

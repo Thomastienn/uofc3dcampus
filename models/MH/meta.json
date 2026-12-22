@@ -5,43 +5,41 @@
     -114.1303086
   ],
   "height_m": 16.85,
-  "triangles": 10067,
-  "bytes": 171168,
-  "bytes_with_texture": 319666,
-  "draw_calls": 8,
+  "triangles": 11022,
+  "bytes": 183840,
+  "bytes_with_texture": 331806,
+  "draw_calls": 7,
   "materials": [
-    "cf_concrete_grey",
     "cf_glass_blue",
     "cf_mullion_black",
     "cf_precast_cream",
-    "cf_ribbed_dark",
     "cf_ribbed_silver",
     "cf_roof_gravel",
-    "cf_sandstone"
+    "cf_sandstone",
+    "cf_stucco"
   ],
   "lods": {
     "md": {
       "file": "MH_md.glb",
-      "triangles": 6525,
-      "bytes": 123900,
-      "bytes_with_texture": 272398,
-      "draw_calls": 8,
+      "triangles": 7056,
+      "bytes": 130320,
+      "bytes_with_texture": 278286,
+      "draw_calls": 7,
       "materials": [
-        "cf_concrete_grey",
         "cf_glass_blue",
         "cf_mullion_black",
         "cf_precast_cream",
-        "cf_ribbed_dark",
         "cf_ribbed_silver",
         "cf_roof_gravel",
-        "cf_sandstone"
+        "cf_sandstone",
+        "cf_stucco"
       ]
     },
     "lo": {
       "file": "MH_lo.glb",
-      "triangles": 2723,
-      "bytes": 57400,
-      "bytes_with_texture": 109858,
+      "triangles": 2888,
+      "bytes": 63268,
+      "bytes_with_texture": 114544,
       "draw_calls": 3,
       "materials": [
         "cf_glass_blue",

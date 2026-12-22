@@ -4,10 +4,10 @@
     51.0782119,
     -114.1317099
   ],
-  "height_m": 20.2,
-  "triangles": 11672,
-  "bytes": 178852,
-  "bytes_with_texture": 208026,
+  "height_m": 20.25,
+  "triangles": 14827,
+  "bytes": 222508,
+  "bytes_with_texture": 250500,
   "draw_calls": 8,
   "materials": [
     "cf_concrete_grey",
@@ -22,10 +22,10 @@
   "lods": {
     "md": {
       "file": "MSC_md.glb",
-      "triangles": 8900,
-      "bytes": 138572,
-      "bytes_with_texture": 167746,
-      "draw_calls": 8,
+      "triangles": 9863,
+      "bytes": 148848,
+      "bytes_with_texture": 174200,
+      "draw_calls": 7,
       "materials": [
         "cf_concrete_grey",
         "cf_glass_blue",
@@ -33,15 +33,14 @@
         "cf_mullion_bronze",
         "cf_mullion_silver",
         "cf_precast_cream",
-        "cf_roof_grey",
-        "cf_rooftop_mech"
+        "cf_roof_grey"
       ]
     },
     "lo": {
       "file": "MSC_lo.glb",
-      "triangles": 1124,
-      "bytes": 28424,
-      "bytes_with_texture": 44662,
+      "triangles": 2388,
+      "bytes": 44832,
+      "bytes_with_texture": 59888,
       "draw_calls": 3,
       "materials": [
         "cf_glass_blue",
@@ -55,5 +54,5 @@
   "osm": "way/4973040",
   "name": "MacEwan Student Centre",
   "storeys": 4,
-  "notes": "OSM footprint; storey rings and heights from the NRCan HRDEM 1 m DSM (2020) and Esri imagery; facades from Google Street View (2022, 2026). See refpack/REFS.md"
+  "notes": "OSM footprint; storey rings and heights from the NRCan HRDEM 1 m DSM (2020) and the City aerial of Sep 2026; facades from Google Street View (2014, 2022, 2026). See refpack/REFS.md"
 }

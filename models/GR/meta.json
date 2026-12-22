@@ -5,43 +5,41 @@
     -114.1406226
   ],
   "height_m": 4.55,
-  "triangles": 2342,
-  "bytes": 42900,
-  "bytes_with_texture": 65008,
-  "draw_calls": 6,
+  "triangles": 5842,
+  "bytes": 87228,
+  "bytes_with_texture": 94316,
+  "draw_calls": 5,
   "materials": [
     "cf_glass_dark",
-    "cf_metal_white",
     "cf_mullion_bronze",
-    "cf_precast_cream",
-    "cf_roof_grey",
-    "cf_rooftop_mech"
+    "cf_roof_white",
+    "cf_rooftop_mech",
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "GR_md.glb",
-      "triangles": 1584,
-      "bytes": 31380,
-      "bytes_with_texture": 50848,
-      "draw_calls": 5,
+      "triangles": 2910,
+      "bytes": 47680,
+      "bytes_with_texture": 52128,
+      "draw_calls": 4,
       "materials": [
         "cf_glass_dark",
-        "cf_metal_white",
         "cf_mullion_bronze",
-        "cf_precast_cream",
-        "cf_roof_grey"
+        "cf_roof_white",
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "GR_lo.glb",
-      "triangles": 232,
-      "bytes": 9724,
-      "bytes_with_texture": 25962,
+      "triangles": 400,
+      "bytes": 12672,
+      "bytes_with_texture": 17120,
       "draw_calls": 3,
       "materials": [
         "cf_glass_dark",
-        "cf_precast_cream",
-        "cf_roof_grey"
+        "cf_roof_white",
+        "cf_trim_white"
       ]
     }
   },

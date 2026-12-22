@@ -35,7 +35,10 @@ The old notes' pano at 51.07701,-114.12568 heading 330 has no imagery. View-only
 | Part | Status |
 |---|---|
 | Z plan, ends at both walls | [osm] [sat]; EDT wall 0.35 m inside the OSM end, walls run 0.25 m into SH |
-| Tall single panes, no transoms, black frames, ~2 m bays (13 on the E-leg S face, 4 on the middle W face) | [seen] A, B |
+| Tall single panes, no transoms, black frames: 12 on the W-leg N face, 9 on its S face, 4 on the middle W face, 13 on the E-leg S face; ~2 m elsewhere | [seen] A, B (sv_a3, sv_b3, May 2023) |
+| Bronze-tinted glass (cf_glass_clear, tinted: the library has no see-through glass) | [seen] A, B, E |
+| Wood handrail behind the glass on every leg | [seen] A, B; drawn just in front of the glass; height by ratio |
+| Ribbed metal deck soffit 0.45 m above the foot of the concrete edge beams | [seen] E, sv_a3; depth [inferred] |
 | Opaque dark panel 0.6 m each side of every corner | [seen] A, B |
 | Dark fascia (cf_trim_dark), black frames (cf_mullion_black), light grey concrete band and soffit, grey roof | [seen] A, B (sampled #3A3E44, #121216-#2A2F36, #969084), roof [sat] #B3BDB6 |
 | 12 square 0.5 m concrete columns, aligned with the legs, ~0.45 m inside the faces | [seen] A, B, E, F; positions by rays, +-0.7 m; E-leg N column at s ~23 seen only from F |

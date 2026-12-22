@@ -3,7 +3,7 @@ archkit tiers. References in refpack/REFS.md; frame and helpers in models/_tools
 
 Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/BR_EDT_SH/build.py")["main"]()
-MK_VIEWS=1 also renders the view-only Street View cameras to renders/view_only/.
+MK_VIEWS=1 or any MK_CAMS (blend.sh BR_EDT_SH views) also renders the view-only Street View cameras to renders/view_only/.
 """
 
 import math
@@ -20,7 +20,8 @@ import modelkit as mk  # noqa: E402
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 F = bk.Frame(HERE, 106778987)
-LO_MERGE = {"cf_roof_grey": "cf_concrete_grey", "cf_mullion_black": "cf_trim_dark", "cf_rooftop_mech": "cf_trim_dark"}
+LO_MERGE = {"cf_roof_grey": "cf_concrete_grey", "cf_mullion_black": "cf_trim_dark", "cf_rooftop_mech": "cf_trim_dark",
+            "cf_ribbed_silver": "cf_concrete_grey"}
 
 # ------------------------------------------------------------- BUILD ----
 NAME = "Education Tower - Scurfield Hall skybridge"
@@ -30,8 +31,12 @@ DECK = F.floor("EDT/F02")       # reported deck (auditGround); the skin below us
 # concrete band 0.75; posted clearance 3.66 m]: soffit, top of band, sill, head, roof.
 SOFFIT, BAND, SILL, HEAD, ROOF = 4.2, 4.95, 5.1, 7.5, 8.1
 PANEL = 0.6                     # opaque dark panel each side of every corner [seen]
-MATS = {"band": "cf_concrete_grey", "rail": "cf_trim_dark", "glass": "cf_glass_dark", "frame": "cf_mullion_black",
-        "fascia": "cf_trim_dark", "roof": "cf_roof_grey", "soffit": "cf_concrete_grey"}
+MATS = {"band": "cf_concrete_grey", "rail": "cf_trim_dark", "glass": "cf_glass_clear", "frame": "cf_mullion_black",
+        "fascia": "cf_trim_dark", "roof": "cf_roof_grey", "soffit": "cf_ribbed_silver"}
+BRONZE = (0.62, 0.55, 0.47)     # bronze-tinted glass: the library has no see-through one [seen sv_a3, sv_b3 2023-05]
+WOOD = (0.95, 0.74, 0.48)       # handrail behind the glass, z 5.65-5.85, on every leg [seen sv_a3, sv_b3]
+PANES = {3: 12, 7: 9, 11: 4, 12: 13}        # panes per face, by the OSM vertex the face starts at [seen sv_a3, sv_b3]; others 2 m
+EDGE, DECK_UP = 0.45, 0.45      # concrete edge beams; the ribbed deck sits this far above their foot [seen sv_e 2026-06, sv_a3]
 INTO_SH = 0.25                  # SH's wall is 0.06 m past the OSM end; EDT's wall is 0.35 m inside it
 EDT_END, SH_END = (5, 7), (13, 0)           # OSM vertex ids across each end
 WEST = [2, 3, 5, 7, 11, 12]                 # W + middle legs, flat [osm, lidar]
@@ -74,7 +79,7 @@ def inside(c, ring, gap=0.45):
     return x, y
 
 
-def skin(K, ring, shut):
+def skin(K, ring, ids, shut):
     for i, w in enumerate(ak.walls(ring)):
         if {ring[i], ring[(i + 1) % len(ring)]} in shut:
             continue
@@ -82,7 +87,11 @@ def skin(K, ring, shut):
         w.quad(K, "lo", MATS["rail"], 0, w.L, BAND, SILL)
         for u0, u1 in ((0, PANEL), (w.L - PANEL, w.L)):
             w.quad(K, "lo", MATS["fascia"], u0, u1, SILL, HEAD)
-        ak.curtain(K, w, SILL, HEAD, MATS["glass"], MATS["frame"], u0=PANEL, u1=w.L - PANEL, mullion=2.0)
+        n = PANES.get(ids[i], round((w.L - 2 * PANEL) / 2))
+        with K.tinted(BRONZE):
+            ak.curtain(K, w, SILL, HEAD, MATS["glass"], MATS["frame"], u0=PANEL, u1=w.L - PANEL, mullion=(w.L - 2 * PANEL) / n)
+        with K.tinted(WOOD):
+            w.quad(K, "md", MATS["band"], PANEL, w.L - PANEL, 5.65, 5.85, o=0.03)
         w.quad(K, "lo", MATS["fascia"], 0, w.L, HEAD, ROOF)
         w.box(K, "hi", MATS["fascia"], 0, w.L, ROOF - 0.12, ROOF + 0.05, 0, 0.05)       # coping lip
 
@@ -90,16 +99,25 @@ def skin(K, ring, shut):
 def build():
     K = ak.Kit()
     p = ends()
-    ring = [p[i] for i in (0, 2, 3, 5, 7, 11, 12, 13)]
-    skin(K, ring, [{p[a], p[b]} for a, b in (EDT_END, SH_END)])
+    ids = (0, 2, 3, 5, 7, 11, 12, 13)
+    ring = [p[i] for i in ids]
+    skin(K, ring, ids, [{p[a], p[b]} for a, b in (EDT_END, SH_END)])
+    q = dict(zip(ids, mk.offset_ring(ring, -EDGE)))
     for part in (WEST, EAST):
         K.poly("lo", MATS["roof"], [p[i] for i in part], ROOF)
-        K.poly("lo", MATS["soffit"], [p[i] for i in part], SOFFIT, up=False)
+        K.poly("lo_only", MATS["band"], [p[i] for i in part], SOFFIT, up=False)
+        with K.tinted((0.75, 0.74, 0.7)):
+            K.poly("md", MATS["soffit"], [q[i] for i in part], SOFFIT + DECK_UP, up=False)
+    for i, a in enumerate(ids):                # edge beams: foot and inner face
+        b = ids[(i + 1) % len(ids)]
+        K.face("md", MATS["band"], [(*p[a], SOFFIT), (*p[b], SOFFIT), (*q[b], SOFFIT), (*q[a], SOFFIT)], (0, 0, -1))
+        w = ak.Wall(q[a], q[b])
+        w.quad(K, "md", MATS["band"], 0, w.L, SOFFIT, SOFFIT + DECK_UP, facing=-1)
     for x, y in HATCHES:
         ak.prism(K, mk.rect(x, y, 1.2, 1.0, ANGLE), ROOF, ROOF + 0.35, "cf_rooftop_mech", "cf_rooftop_mech", "md")
     posts = {k: inside(c, ring) for k, c in POSTS.items()}
     for a, b in BEAMS:
-        bk.beam(K, posts[a], posts[b], SOFFIT, 0.4, 0.4, "cf_concrete_grey")
+        bk.beam(K, posts[a], posts[b], SOFFIT + DECK_UP, 0.4 + DECK_UP, 0.4, "cf_concrete_grey")
     for key, faces in K.parts.items():         # E leg falls toward SH (planar per leg, walls stay vertical)
         K.parts[key] = [[(x, y, z + fall(x, y)) for x, y, z in face] for face in faces]
     t = (math.cos(math.radians(ANGLE)), math.sin(math.radians(ANGLE)))
@@ -129,11 +147,13 @@ def sv(lat, lon, heading, pitch, vfov):
 OVERVIEW = ((12.0, -42.0, 18.0), (4.0, 2.0, 6.0), 22.0)
 CAMERAS = {"ref1_aerial_qyd": sh_camera()}
 VIEWS = {"view_only/sv_a2": sv(51.0770042, -114.1256816, 10, 8, 70),       # Google car May 2023, see REFS
-         "view_only/sv_b2": sv(51.0773333, -114.1259706, 165, 6, 60)}
+         "view_only/sv_b2": sv(51.0773333, -114.1259706, 165, 6, 60),
+         "view_only/sv_a3": sv(51.0770042, -114.1256816, 350, 2, 60),       # same pano
+         "view_only/sv_b3": sv(51.0773333, -114.1259706, 140, 2, 60)}
 
 
 def main(render=True):
-    cams = {**CAMERAS, **(VIEWS if os.environ.get("MK_VIEWS") else {})}
+    cams = {**CAMERAS, **(VIEWS if os.environ.get("MK_VIEWS") or os.environ.get("MK_CAMS") else {})}
     return bk.run(build(), F, CODE, OUT, LO_MERGE, ("EDT", "SH"), OVERVIEW, cams, render, refs=1, name=NAME,
                   joins=JOINS, levels={"soffit_z": SOFFIT, "deck_z": round(DECK, 2), "roof_z": ROOF,
                                        "viewer_ground_y_at_origin": round(F.G0, 2)})

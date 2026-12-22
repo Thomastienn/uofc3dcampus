@@ -20,7 +20,8 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 F = bk.Frame(HERE, 35961865)
 MFH = runpy.run_path(os.path.join(HERE, "..", "MFH", "build.py"))
-LO_MERGE = {"cf_precast_cream": "cf_glass_green", "cf_roof_white": "cf_concrete_grey", "cf_mullion_black": "cf_concrete_grey"}
+LO_MERGE = {"cf_roof_white": "cf_precast_cream", "cf_mullion_silver": "cf_glass_clear",
+            "cf_glass_skylight": "cf_glass_clear"}
 
 # ------------------------------------------------------------- BUILD ----
 NAME = "Craigie Hall C - Murray Fraser Hall pedway"
@@ -36,8 +37,10 @@ AX = (_d[0] / math.hypot(*_d), _d[1] / math.hypot(*_d))
 NE_FACE = (F.nb("CHC", 5.41, 23.31), F.nb("CHC", 13.78, 9.36))
 BUMP = (F.nb("CHC", 17.31, 11.35), F.nb("CHC", 16.48, 12.8))
 SOFFIT, DECK, ROOF = (F.nbz("MFH", z) for z in MFH["PED_Z"])    # as MFH's half [roof: lidar 11.1]
-BRICK = MFH["BRICK"]
-SPANDREL = MFH["CREAM"]                             # tinted pale grey-green below [seen sv SE 2026-09]
+DZ = F.nbz("MFH", 0)                                # MFH height -> this frame
+BRICK, CREAM, GLASS = (MFH[m] for m in ("BRICK", "CREAM", "PED_GLASS"))
+PIER = (10.3, 1.3, 2.9)                             # pier under the beam: s from the MFH wall, length, width
+LINK = 0.8                                          # full-height glazed bay between the brick and the CHC wall (S face)
 
 
 def meet(p, a, b, into=0.1):
@@ -48,37 +51,43 @@ def meet(p, a, b, into=0.1):
 
 
 def build():
+    """The faces come from MFH's ped_face(), so windows, beam and brick run on across the joint [sv_SE_zoom, Sep 2026]."""
     K = ak.Kit()
-    K.tint[BRICK] = (1.0, 0.9, 0.95)                # salmon brick, as MFH [seen sv SE 2026-09: orange-salmon]
-    K.tint[SPANDREL] = (0.78, 0.88, 0.82)
+    K.tint.update(MFH["TINT"])
     a2, b2 = meet(A, *NE_FACE), meet(Bm, *BUMP)
     ring = mk.ring([A, a2, b2, Bm])
+    ped = {("N" if w.n[1] > 0 else "S"): w.L - MFH["PED_START"]["N" if w.n[1] > 0 else "S"]
+           for w in ak.walls(mk.ring(MFH["PED"])) if w.L > 5}         # s at the joint
     for i, w in enumerate(ak.walls(ring)):
         if {ring[i], ring[(i + 1) % 4]} == {A, Bm}:
             continue                                # joins MFH's half
-        w.quad(K, "lo", "cf_concrete_grey", 0, w.L, SOFFIT, DECK)
-        if w.L < 5:                                 # shut far end against the CHC wing: plain brick [unseen]
-            w.quad(K, "lo", BRICK, 0, w.L, DECK, ROOF)
-            continue
-        # Panes ~3.4 m wide on ~4.6 m pitch (brick piers ~1.2 m) [seen sv SE 2026-09]; pale spandrel on the lower
-        # 40% of each pane [seen sv SE 2026-09]. Sill/head heights (DECK+1.0 / ROOF-1.5) stay as MFH's half
-        # [seen MFH sv_nw4]; the photo suggests a lower sill and a 1 m brick head [inferred: lidar roof 11.1 m
-        # may include a parapet/plant the photo does not separate].
-        ops = []
-        for a, b in ak.spaced(w.L, 3.4, 4.6, 0.6):
-            zm = DECK + 1.0 + 0.4 * (ROOF - 2.5 - DECK)
-            ops += [(a, b, DECK + 1.0, zm, SPANDREL), (a, b, zm, ROOF - 1.5)]
-        MFH["windows"](K, w, DECK, ROOF, BRICK, ops, mullion=1.7)
-    K.poly("lo", "cf_roof_white", ring, ROOF)
-    K.poly("lo", "cf_concrete_grey", ring, SOFFIT, up=False)
+        if {ring[i], ring[(i + 1) % 4]} == {a2, b2}:  # shut far end against the CHC wing: plain brick [unseen]
+            w.quad(K, "lo", CREAM, 0, w.L, SOFFIT, 6.9 + DZ)
+            w.quad(K, "lo", BRICK, 0, w.L, 6.9 + DZ, ROOF)
+        elif w.n[1] > 0:
+            MFH["ped_face"](K, w, -ped["N"], 1, MFH["PED_WIN"]["N"], 0, w.L, DZ, MFH["PED_WIN"]["N"][1:])
+        else:
+            u = LINK + 0.1                          # 0.1 m of the edge is inside the CHC wall
+            MFH["ped_face"](K, w, w.L + ped["S"], -1, MFH["PED_WIN"]["S"], u, w.L, DZ, MFH["PED_WIN"]["S"][1:])
+            w.quad(K, "lo", CREAM, 0, u, SOFFIT, 6.9 + DZ)
+            with K.tinted(MFH["PED_PANE"]):
+                w.quad(K, "lo", GLASS, 0, u, 6.9 + DZ, ROOF, o=-0.1)
+            MFH["bars"](K, w, 0, u, 6.9 + DZ, ROOF, (), (8.1 + DZ, 9.65 + DZ), -0.1)
+    c, n = ak.Wall(A, a2), PIER[0] - ped["N"]
+    x, y = c.p(n, -math.dist(A, Bm) / 2, 0)[:2]
+    ak.prism(K, mk.rect(x, y, PIER[1], PIER[2], math.degrees(math.atan2(c.t[1], c.t[0]))),
+             F.ground(x, y) - 0.9, SOFFIT, CREAM, None)          # the terrain drops 0.9 m across it
+    with K.tinted(MFH["PED_ROOF"]):
+        K.poly("lo", "cf_roof_white", ring, ROOF)
+    K.poly("lo", CREAM, ring, SOFFIT, up=False)
     return K
 
 
 # ----------------------------------------------------------- cameras ----
 OVERVIEW = ((-22.0, 26.0, 14.0), (0.0, -1.0, DECK), 35.0)
-# Street View (view only, renders/view_only/): pano 51.0766103,-114.1285434, heading 330, tilt 98, vfov 35 [sv_SE_zoom]
-_PX, _PY = F.osm(51.0766103, -114.1285434)
-VIEWS = {"sv_SE": ak.sv_cam(_PX, _PY, F.ground(_PX, _PY) + 1.0, 322, 6, 35, (1280, 577))}
+# Street View (view only, renders/view_only/): sv_SE_zoom.png, fitted on the bridge ends and its three edges.
+_PX, _PY = F.nb("MFH", -20.1, -50.9)
+VIEWS = {"sv_SE": ak.sv_cam(_PX, _PY, F.nbz("MFH", 0.9), 327.7, 16.5, 35, (1280, 577))}
 
 
 def main(render=True):

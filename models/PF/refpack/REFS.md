@@ -30,8 +30,21 @@ Not PF: `vo_kv_205625743.jpg` (KartaView, geotag 90 m S of PF, heading unreliabl
 salmon fan-shaped Murray Fraser Hall, not PF. The other UCalgary hero images in `view_only/`
 are interiors or graphics.
 
-Coverage per face: SW end [seen: ref1, hero, ancillary, SV 2014]; SE face, both halves [seen: ref1,
-hero]; roof [seen: ref1, Esri]; NW face and NE end [inferred] (no photo found).
+Newer photos, which win over the ones above (2026-12-21 remodel). Street View and Apple Look Around are view only:
+
+| File | Date | Shows |
+|---|---|---|
+| ../refs/view_only/sv_SWmain.png | Street View, Sep 2026 | SW end: entrance recess behind the corner column, wing ribbons, F03 windows |
+| local/refs/outdoor-east/survey_la_mem2_0.jpg | Apple Look Around, seen 2026-12-04 | the whole SW end and the plaza side of the wing |
+| local/refs/outdoor-east/mfh_apron_grate_la_N.jpg, _la_W.jpg | Apple Look Around, seen 2026-12-03 | SE face at the bridge, S door, window pattern F01-F03 |
+| local/refs/outdoor-east/mfh_terrace_east_la_E.jpg | Apple Look Around, seen 2026-12-03 | NW face over the meadow |
+| ../refs/view_only/sv_S.png, sv_SEface.png | Street View, Jul and Jun 2026 | SE face NE of the bridge, start of the glass ribbon |
+| ../refs/view_only/sv_Ecorner.png | Street View, Jun 2026 | E corner: glass F02 and F03, SE return of the bar, loading dock, brick service box |
+| ../refs/view_only/sv_NEend.png | Street View, Jun 2026 | NE end over the trees: wide windows, precast frame on its N half |
+| data/ref/pictometry_2026 (City aerial, 0.094 m/px) | Sep 2026 | roofs, skylights, roof step, copings; the N 25 m are missing |
+
+Coverage per face: SW, SE, E, NW [seen 2026]; NE end [seen 2026, partly behind trees]; N block (walls facing NE, NW and SW at y > 17) and
+the walls that stand back on the podium roof [inferred: pattern of the matching face].
 
 Heights (current): NRCan HRDEM 1 m LiDAR (`models/_tools/lidar_heights.py PF`): podium roof 10.9, F03 roof 15.3,
 bar roof 19.7 (SW part) and 21.1 (NE of ~74 m along), NE ridge skylight to 25.4, NW sloped glazing
@@ -61,41 +74,46 @@ applied.
 
 ## Massing summary (build.py, archkit)
 
-- **Podium F01-F02** [plan, seen]: OSM ring, z -2.0-8.94 (F02 at 4.47 [inferred, pedway lidar]); the walls run down
-  to the sunken court on the W/SW (MFH E forecourt, -1.9 [lidar]), the SW glazed entrance from -1.6 (court grade at its doors). Light precast with
-  recessed glazing where the bar/F03 walls rise flush; 2-storey glazed SW entrance u 12-16.5 m
-  [seen hero, SV]. Elsewhere salmon brick with punched windows, brick parapet +0.6.
-- **F03**: F03 outline, z 8.94-13.34, salmon brick. **Bar**: SW part to 17.74, NE part (past 74 m) to 19.14 [lidar].
-- **Colours**: `cf_brick_buff` tinted (1.0, 0.9, 0.97) toward the salmon-pink seen [SV, hero].
-  The audit's "deep red-brown brick with grey ribbon windows" is not borne out by SV 2014/2026.
-- **Skylights** [ref1, Esri, lidar]: NW sloped glazing along 20-43 m; NE gabled roof light along
-  75-95 m by the SE edge; two round rooftop units.
-- **Links**: level-02 pedway S to EDC (z 4.47-8.87, lidar roof 8.7-9.2; precast [inferred cladding]); elevated, open under.
+- **Levels** [measured on sv_SWmain with a fitted camera, within 0.1 m]: window sills 5.2 / 9.62 / 14.05, heads 7.85 / 12.35 / 16.65 (F02-F04).
+  The SW plaza is a deck at +1.9 (LiDAR DSM 3.8 over datum; the DTM runs under it at -1.86), the same deck as `PLAZA_Z` in models/MFH.
+- **Bays** [plan 01 column notches, confirmed by the fitted Look Around cameras, rms 2-7 px]: piers 1.2 m wide every 6.49 m on the SE and NW faces,
+  one short bay of 5.0 m under the bridge (S door).
+- **Precast base** [la_W, la_N, la_E]: one storey. Fascia 3.87-5.15, lintel 3.25-3.87, proud piers, two-light windows with a transom, brick panel under each.
+- **Brick F02, F03** on the long faces: one 5.1 m window per bay, wide pane, narrow pale panel, wide pane.
+- **SW end** [survey_la_mem2_0, sv_SWmain; outline plan 02]: recess 4.55 m wide, 2.5 m deep, 6 m high at the W corner behind one 0.95 m brick column, open to both
+  sides, glass back and side walls. S of it a two-storey precast frame up to the F03 sills; brick with 8 windows per row above.
+- **S corner** [plans 01 and 02; corner column seen in sv_SWmain and MFH sv_E]: F01 and F02 follow the podium line, F03 and F04 overhang
+  them; the two middle columns and the windows behind [inferred].
+- **Wing on the plaza** [survey_la_mem2_0, sv_SWmain]: ribbon and single window on F02 and F03, blind precast base with brick infill and wall lamps.
+- **E corner** [sv_Ecorner, sv_SEface]: F02 glass from u 66 m of the SE face round to the bar, F03 glass set back (starts where the City aerial shows
+  the coping change from cream to metal), pale spandrel panes between dark ones; brick service box, three dock doors.
+- **NE end** [sv_NEend, sv_Ecorner, plan 02]: recess behind the E corner column (its side opening is visible from the dock), precast frame over F02 and F03 on the N half.
+- **Bridge to EDC** [la_N, sv_S, models/EDC sv_NW]: two precast beams, brick with wide windows; the third window per side [inferred]. Vines not modelled.
+- **Roof** [City aerial Sep 2026, lidar]: step across the bar at the podium angle, two mirrored wedge skylights, shaft, two hatches, six cowls, cream copings.
+- **Colours**: brick as models/MFH; glass teal, darker and less blue on the shaded ground floor.
+
+## What changed on 2026-12-21
+
+Main entrance moved from the S end to the W corner of the SW end (the OSM node (-46.2, -41.7) agrees); its floor from -1.6 to the deck at +1.9.
+S door moved 4 m to under the bridge. NE door moved from 9.6 m along the NE face into the corner recess, floor 0 to 3.8 (ground there is 3.6).
+NW notch door floor 0 to 0.7 (lidar ground). All four faces, the base, the glass E corner, the bridge, both skylights and the glass colour are new.
 
 ## Not modelled
 
-F01 W link to Murray Fraser Hall (the "white glazed SW box": no photo evidence) and the N stub
-(F01 only, N grade +4.7 m), column notches, raised plaza and railing, canopies and signs, B1.
+F01 link rooms under the plaza (only their deck, up to the MFH deck edge), N stub (F01), curved retaining wall and dock at the NE end, planters, vines, B1, signs.
 
 ## Entrances (modelled with `ak.entrance`)
 
 OSM entrance nodes within 30 m (data/osm_paths.json, local frame): (-2.2, 8.4) yes; (46.2, 35.6) yes; (29.5, 39.6) exit, wheelchair=no
-(not modelled, exit only); (-46.2, -41.7) yes, hinged, wheelchair=yes, level 0 (3.9 m off the SW face; not modelled, see gaps);
-(-55.0, -9.2) yes, hinged, level 0; (-61.3, -12.8), (-74.7, -18.3), (-68.1, -56.6) and two at (-14.7, 40.9), (24.8, 63.4) are
-beyond or on neighbouring buildings (MFH link) and not modelled.
+(not modelled, exit only); (-46.2, -41.7) yes, hinged, wheelchair=yes, level 0 (SW main); (-55.0, -9.2) yes, hinged, level 0; (-61.3, -12.8), (-74.7, -18.3),
+(-68.1, -56.6) and two at (-14.7, 40.9), (24.8, 63.4) are beyond or on neighbouring buildings (MFH link) and not modelled.
 
 | Entrance | Where | Look | Mark |
 |---|---|---|---|
-| SW main | SW end, wall from vertex (-43.0, -39.3), u 12-16.5, floor -1.6 (court) | 2 glazed leaves (a pair) at the base of a 2-storey glazed bay, sidelights, transom, 0.3 m recess, brick wall around the bay | 2 doors, full-height glazed bay, brick (not precast) wall at the SW end base [seen sv 2026-09]; recess depth, door width [inferred] |
-| S pair | S face, wall from vertex (1.4, -29.0), u 8.2-10.6, floor -0.3 | 2 leaves, dark transom, light frames, 0.3 m recess, under the pedway bridge; brick sill band under the wide ground windows | look [seen sv 2026-07 sv_S]; position +-2 m, steps and mat omitted [inferred] |
-| W | wall from vertex (-49.4, -8.8), u 1.45-3.7; OSM node (-55.0, -9.2) | 2 leaves, transom, 0.3 m recess, floor on the court | pair of light-framed doors in a sunken court glimpsed [seen sv 2026-09 sv_Wpath_E/S]; level, recess, transom [inferred] |
-| NE end | wall from vertex (46.2, 35.6), u 0.3-2.6; OSM node (46.2, 35.6) | 2 leaves, transom | position [OSM, shifted onto the wall]; look and floor 0 [inferred] |
-| NW notch | wall from vertex (-0.6, 10.1), u 0.1-2.3; OSM node (-2.2, 8.4) | 2 narrower leaves, transom | position [OSM, shifted onto the wall]; look and floor 0 [inferred] |
+| SW main | back wall of the W corner recess, floor 1.9 | light-framed pair with two panes per leaf, sidelights, glass above | [seen sv_SWmain, survey_la_mem2_0] |
+| S pair | SE face under the bridge, floor -0.3 | the same leaves, 1.25 m transom, set back about 1 m | [seen sv_S, la_N] |
+| W | NW face, last bay, floor -1.6; OSM node (-55.0, -9.2) | pair, transom | glimpsed [sv_Wpath_E/S]; level and look [inferred] |
+| NE | back wall of the E corner recess, floor 3.8; OSM node (46.2, 35.6), 6 m away | as SW main | recess [plan 02, sv_Ecorner]; doors [inferred] |
+| NW notch | bar wall between the two NW podium parts, floor 0.7; OSM node (-2.2, 8.4) | pair, transom | position [OSM]; look [inferred] |
 
-Not seen, still [inferred]: NE door, NW notch door, W door detail, SE-face podium pier rhythm (photo bays 3-5 m, model 3.2 m pitch), S pair steps and mat.
-SE face ground floor: wavy orange-brick sill band under wide dark glazing between pale precast piers; modelled as a flat brick band [seen sv 2026-06 sv_SEface].
-View-only cams `vo_sv_swmain` (heading 45, approximate: tower sits right in the photo) and `vo_sv_s`; cmps in renders/view_only/ (gitignored).
-Gaps: the OSM SW node (-46.2, -41.7) conflicts with the SW main position taken from the hero photo (about 14 m apart), unresolved
-without photos; the SW end may carry a second door near the W corner. No eye-level photo of the NE, NW or W doors exists locally.
-Cameras `ent_SW`, `ent_W`, `ent_NE`, `ent_NW` (SW/W renders use a ground lowered to -1.9 via `MK_CAMS`);
-before/after `renders/ent_SW_before_after.jpg` (left: now, 2 doors, brick base; right: before, 4 doors, precast base). Added `ent_S`.
+Cameras: `ent_*` per entrance, `vo_*` at the photo viewpoints (positions fitted, the reported pano positions are 2-10 m off). Set MK_GROUND as noted in build.py.
