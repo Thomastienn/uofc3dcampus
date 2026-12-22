@@ -43,7 +43,7 @@
   },
   "name": "Field 2",
   "levels": {
-    "pitch_fill_z": -0.91,
+    "pitch_fill_z": -0.21,
     "terrain_m_at_origin": 1.93,
     "note": "objects stand on data/terrain.json, relative to the origin"
   }

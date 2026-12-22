@@ -3,7 +3,7 @@ written for the residence halls): terrain grading, export and the kept <CODE>.bl
 
 Frame: +X east, +Y north, metres; origin = the OSM ring's vertex-mean centroid. The viewer stands the
 model at the terrain height of that origin (these codes have no data/terrain.json building base) and
-draws the map ground 0.75-0.95 m under the terrain (viewer/src/map/ground/osmGround.ts). So build() works
+draws the map ground 0.05-0.25 m under the terrain (viewer/src/map/ground/osmGround.ts). So build() works
 with z = 0 at the ground floor, and run() lowers the finished mesh to meta "ground_floor_z".
 shortcut: if data/terrain.json ever gets a base for one of these codes, rebuild that model.
 """
@@ -21,8 +21,8 @@ import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 from sportkit import KX, KY, LAT0, LON0, terrain_y  # noqa: E402
 
-FILL = -0.85            # visible map ground below the terrain (middle of the fills)
-LOWEST = -0.95          # lowest map fill
+FILL = -0.15            # visible map ground below the terrain (middle of the fills)
+LOWEST = -0.25          # lowest map fill
 SINK = 0.25             # the plinth goes this far under the lowest ground at the walls
 FLOOR_PCT = 10          # ground floor at this percentile of the ground around the walls
 

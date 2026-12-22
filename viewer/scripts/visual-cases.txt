@@ -29,3 +29,8 @@ floor-SS ?shot&b=SS&floor=1&quality=verylow#cam=210,-126,60,50,0 the same: its u
 found-campus ?quality=verylow&numbers&time=13:00&date=11-16&weather=10 not a bug: Campus in numbers open, its headings folded; with a data/found (bake/findings.ts) a value under each, else "No figures for the campus yet."
 found-building ?quality=verylow&b=ST&time=13:00&date=11-16&weather=10 not a bug: Science Theatres' card, the findings' headings after About this building, folded, Sources last
 found-year ?quality=verylow&year=2010&time=13:00&date=11-16&weather=10 not a bug: the year card with the campus figures for 2010, and no line for a figure that has none that year
+ground-tfdl ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-6,59,18,6,67 the glass doors stood 0.75 m over the path, all buildings hovered (fills lay under the terrain height); path and sill must meet
+ground-knb ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-197.9,-24.9,16,5,150 walls ended in the air over the lawn; a concrete foot must run into the grass
+ground-ab ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-1,229,16,8,150 the ground was dug down to floor 01, 2.9 m under the north doors; the walk must reach them
+ground-eng ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-113,-214,20,8,0 the plaza broke off before the 01 doors; it must run up to them
+ground-trb-stairs ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=140,-257,16,12,180 the stairs of the trailer ended over the ground; the last step must land on the walk

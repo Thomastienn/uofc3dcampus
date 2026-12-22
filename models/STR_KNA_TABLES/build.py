@@ -6,7 +6,7 @@ both sides, two on one side only. References: refpack/REFS.md.
 
 Frame: +X east, +Y north, +Z up, metres; origin = centroid_latlon. Built standing on z = 0 for the
 AO bake, then lowered by DROP onto the plaza the viewer draws there (as STR_KNA_BIKES) with the
-ground runners run down to -0.85 for the map ground under it.
+ground runners run down to -0.4, under the lawn beside it.
 Writes <CODE>.glb, meta.json, <CODE>.blend and renders/.
 """
 
@@ -34,7 +34,7 @@ V = (-U[1], U[0])                                                        # acros
 LENGTH = 1.7                     # tables and benches [seen, fit]
 TOP, TOP_W = 0.76, 0.8           # [inferred height, fit consistent]
 SEAT, SEAT_W, SIDE = 0.45, 0.34, 0.65   # bench height, width, centre line from the table's
-DROP = 0.29
+DROP = 0.12
 HEIGHT = TOP - DROP
 # table centre (m from the origin), the sides that have a bench (+1 north-east, -1 south-west) [seen]
 TABLES = (
@@ -93,8 +93,7 @@ def main(render=True, max_tris=2000, max_bytes=250_000):
     B = mk.Builder()
     build(B)
     obj = mk.finish(B, CODE)
-    for v in obj.data.vertices:
-        v.co.z = -0.85 if v.co.z < 0.001 else v.co.z - DROP
+    mt.stand(obj, -DROP, -0.4)
     bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods, **EXTRA)
     if render:

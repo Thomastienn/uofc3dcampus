@@ -23,7 +23,7 @@ import modelkit as mk  # noqa: E402
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = {"centroid_latlon": [51.0760746, -114.1341301], "osm": {"id": "node/12259750121"}}
-LAWN = -0.95                                    # viewer/src/map/ground/osmGround.ts MAP_KINDS.grass
+LAWN = -0.25                                    # viewer/src/map/ground/osmGround.ts MAP_KINDS.grass
 SIZE = (1.0, 0.85, 0.95)                        # width, depth, height: upright, rounded top [seen, SV; depth inferred]
 HEIGHT = SIZE[2]
 PAINT = ((0.52, 0.32, 0.64),) * 9 + ((0.92, 0.90, 0.94),)   # purple, a little white lettering paint [seen]

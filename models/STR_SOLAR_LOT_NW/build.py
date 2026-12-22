@@ -6,7 +6,7 @@ Run inside Blender (headless is fine), from any .blend:
     import runpy; ns = runpy.run_path("/abs/models/STR_SOLAR_LOT_NW/build.py"); result = ns["main"]()
 
 Frame: +X east, +Y north, +Z up, metres; origin = centre of the trailer roof read off Esri World
-Imagery, z = 0 = ground there. The skirt runs 0.3 m below ground for the terrain.
+Imagery, z = 0 = ground there. The skirt runs 0.7 m below ground for the terrain.
 """
 
 import math
@@ -55,7 +55,7 @@ def tface(B, pts, tile, tint=(1, 1, 1), facing=None):
 def build():
     B = mk.Builder()
     body = mk.rect(0, 0, L, W)
-    mk.extrude(B, mk.ring(mk.offset_ring(body, -0.15)), [(-0.3, SKIRT, "grey_dark")], roof=None)
+    mk.extrude(B, mk.ring(mk.offset_ring(body, -0.15)), [(-0.7, SKIRT, "grey_dark")], roof=None)
     mk.extrude(B, body, [(SKIRT, BODY - 0.25, "ribbed_metal", WHITE), (BODY - 0.25, BODY, "dark_band")], roof="grey_dark")
     # solar array: one tilted plane of 2 rows of panels on a low rack [seen, Esri: 12 x 4 panel grid]
     x0, x1, y0, y1 = X_PV + 0.2, L / 2 - 0.2, -W / 2 + 0.2, W / 2 - 0.2
@@ -66,7 +66,7 @@ def build():
     q = [(x0, y1, BODY), (x1, y1, BODY), (x1, y1, PV_N), (x0, y1, PV_N)]
     B.face(q, B.uv_flat("metal_light", q), facing=(0, 1, 0))
     # entry landing and steps at the west end [seen, gsv: stair with a rail]
-    mk.prism(B, mk.rect(-L / 2 - 0.8, -0.8, 1.6, 1.6), -0.3, SKIRT + 0.3, "concrete", top="grey_mid")
+    mk.prism(B, mk.rect(-L / 2 - 0.8, -0.8, 1.6, 1.6), -0.7, SKIRT + 0.3, "concrete", top="grey_mid")
     return mk.finish(B, CODE)
 
 

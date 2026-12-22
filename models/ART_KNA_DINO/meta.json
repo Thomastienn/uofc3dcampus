@@ -4,10 +4,10 @@
     51.0774258,
     -114.1324377
   ],
-  "height_m": 1.89,
+  "height_m": 2.06,
   "triangles": 4980,
-  "bytes": 121128,
-  "bytes_with_texture": 281260,
+  "bytes": 121876,
+  "bytes_with_texture": 282014,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "ART_KNA_DINO_md.glb",
       "triangles": 2756,
-      "bytes": 73228,
-      "bytes_with_texture": 233360,
+      "bytes": 73620,
+      "bytes_with_texture": 233758,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_KNA_DINO_lo.glb",
       "triangles": 1176,
-      "bytes": 36116,
-      "bytes_with_texture": 196248,
+      "bytes": 36248,
+      "bytes_with_texture": 196386,
       "draw_calls": 1,
       "materials": 1
     }

@@ -69,10 +69,11 @@ def main(render=True, max_tris=1500, max_bytes=250_000):
     B = mk.Builder()
     build(B)
     obj = mk.finish(B, CODE)
+    mt.stand(obj, mt.LAWN)
     bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods, **EXTRA)
     if render:
-        mk.render_setup()
+        mk.render_setup()[0].location.z = mt.LAWN
         r = max(HEIGHT, SPAN) * 2.2
         mk.render(os.path.join(OUT, "renders", "overview.png"),
                   ((-r * 0.75, -r * 0.95, r * 0.6), (0.0, 0.0, HEIGHT * 0.4), 35.0), (960, 640))

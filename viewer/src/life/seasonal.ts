@@ -23,9 +23,9 @@ const DUCKS: [number, number, number, number][] = [
   [-127.7, 20.9, -1.23, GRASS], [-127.5, 20.7, -1.25, GRASS], [-127.2, 20.6, -1.15, GRASS], // MacEwan Student Centre
   [202.4, -220, 1.18, GRASS], [202.1, -219.9, -2.33, GRASS], [201.8, -219.8, -3.06, GRASS], // Science Theatres
   [32.5, -236.8, 1.43, GRASS], [32.2, -236.8, 1.66, GRASS], [31.9, -236.8, 1.54, GRASS], // ICT
-  [187.1, -120.55, 0.52, 0.1], [187.3, -120.2, 0.52, 0.1], [187.5, -119.85, 0.52, 0.1], // Social Sciences: a row on a seat block
+  [187.1, -120.55, 0.52, 0.35], [187.3, -120.2, 0.52, 0.35], [187.5, -119.85, 0.52, 0.35], // Social Sciences: a row on a seat block
   [108, -89, -0.9, PAVED], [108.3, -89.2, -0.95, PAVED], // Science A
-  [62.3, -127.5, 2.1, 0.38], [62.6, -127.5, -0.4, 0.38], // Science B: on a bench
+  [62.3, -127.5, 2.1, 0.83], [62.6, -127.5, -0.4, 0.83], // Science B: on a bench
   [87.2, 150.1, -3.1, LAND], [87.2, 150.4, -3.13, LAND], // Craigie Hall
 ];
 /** x, z of the umbrellas on the open lawn northeast of MacEwan Student Centre, on its grass. */

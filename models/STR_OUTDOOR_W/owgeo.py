@@ -16,8 +16,7 @@ KX, KY = _RAD * _R * math.cos(51.078 * _RAD), _RAD * _R        # viewer projecti
 T = json.load(open(os.path.join(HERE, "..", "..", "data", "terrain.json")))
 
 # map ground below the terrain height (viewer/src/map/ground/osmGround.ts MAP_KINDS)
-LAWN, PAVED = -0.95, -0.73
-FLOOR_PAD = -0.50               # the Kananaskis floor plan's own lawn, drawn at the tunnel pavilion
+LAWN, PAVED = -0.25, -0.03
 
 
 sys.path.insert(0, os.path.join(HERE, "..", "..", "scripts"))

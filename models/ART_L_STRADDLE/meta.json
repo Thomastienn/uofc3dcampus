@@ -6,8 +6,8 @@
   ],
   "height_m": 2.04,
   "triangles": 4032,
-  "bytes": 99800,
-  "bytes_with_texture": 259932,
+  "bytes": 99416,
+  "bytes_with_texture": 259554,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "ART_L_STRADDLE_md.glb",
       "triangles": 2032,
-      "bytes": 55196,
-      "bytes_with_texture": 215328,
+      "bytes": 55020,
+      "bytes_with_texture": 215158,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_L_STRADDLE_lo.glb",
       "triangles": 736,
-      "bytes": 24128,
-      "bytes_with_texture": 184260,
+      "bytes": 24068,
+      "bytes_with_texture": 184206,
       "draw_calls": 1,
       "materials": 1
     }

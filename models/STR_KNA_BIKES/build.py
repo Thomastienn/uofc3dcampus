@@ -5,8 +5,8 @@
     flatpak run org.blender.Blender -b --factory-startup --python /abs/models/STR_KNA_BIKES/build.py
 
 Frame: +X east, +Y north, +Z up, metres; origin = centroid_latlon. Built standing on z = 0 for the
-AO bake, then lowered by DROP onto the plaza the viewer draws there (the Kinesiology plan ground,
-z = -0.3) with the pads run down to -0.85 for the map ground under it.
+AO bake, then lowered by DROP onto the plaza the viewer draws there (osmGround.ts
+MAP_KINDS.plaza, z = -0.13) with the pads run down to -0.4, under the lawn beside it.
 Writes <CODE>.glb, meta.json, <CODE>.blend and renders/.
 """
 
@@ -40,7 +40,7 @@ ROWS = (
     ((-0.75, -4.75), 7.10, [0.39 + 0.79 * i for i in range(9)]),
 )
 STATION = 6.86 - 0.45            # on the north pad
-DROP = 0.29
+DROP = 0.12
 HEIGHT = 1.6 - DROP               # repair station arm
 
 
@@ -103,8 +103,7 @@ def main(render=True, max_tris=2000, max_bytes=250_000):
     B = mk.Builder()
     build(B)
     obj = mk.finish(B, CODE)
-    for v in obj.data.vertices:
-        v.co.z = -0.85 if v.co.z < 0.001 else v.co.z - DROP
+    mt.stand(obj, -DROP, -0.4)
     bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods)
     if render:

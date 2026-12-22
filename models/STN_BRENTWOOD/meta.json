@@ -5,9 +5,9 @@
     -114.132098
   ],
   "height_m": 15.08,
-  "triangles": 19919,
-  "bytes": 328536,
-  "bytes_with_texture": 352768,
+  "triangles": 20185,
+  "bytes": 334988,
+  "bytes_with_texture": 359220,
   "draw_calls": 6,
   "materials": [
     "cf_concrete_grey",
@@ -20,9 +20,9 @@
   "lods": {
     "md": {
       "file": "STN_BRENTWOOD_md.glb",
-      "triangles": 5907,
-      "bytes": 112576,
-      "bytes_with_texture": 136808,
+      "triangles": 5975,
+      "bytes": 114016,
+      "bytes_with_texture": 138248,
       "draw_calls": 6,
       "materials": [
         "cf_concrete_grey",
@@ -35,9 +35,9 @@
     },
     "lo": {
       "file": "STN_BRENTWOOD_lo.glb",
-      "triangles": 1229,
-      "bytes": 32528,
-      "bytes_with_texture": 43824,
+      "triangles": 1227,
+      "bytes": 32656,
+      "bytes_with_texture": 43952,
       "draw_calls": 3,
       "materials": [
         "cf_glass_skylight",
@@ -67,5 +67,5 @@
     "way/1225411187",
     "way/1225411194"
   ],
-  "notes": "Footprints from OSM (ODbL), see refpack/REFS.md. Street/top of rail at z = -0.5, platform top 0.99 m over rail; heights measured in Street View of Jul 2026 and checked against LiDAR 2020; roofs from the City aerial of Sep 2026."
+  "notes": "Footprints from OSM (ODbL), see refpack/REFS.md. Top of rail at z = -0.5, platform top 0.99 m over rail; heights measured in Street View of Jul 2026 and checked against LiDAR 2020; roofs from the City aerial of Sep 2026."
 }

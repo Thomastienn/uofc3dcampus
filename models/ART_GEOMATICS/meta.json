@@ -6,8 +6,8 @@
   ],
   "height_m": 1.03,
   "triangles": 464,
-  "bytes": 8120,
-  "bytes_with_texture": 168252,
+  "bytes": 8216,
+  "bytes_with_texture": 168354,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "ART_GEOMATICS_md.glb",
       "triangles": 464,
-      "bytes": 8128,
-      "bytes_with_texture": 168260,
+      "bytes": 8224,
+      "bytes_with_texture": 168362,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_GEOMATICS_lo.glb",
       "triangles": 464,
-      "bytes": 8128,
-      "bytes_with_texture": 168260,
+      "bytes": 8224,
+      "bytes_with_texture": 168362,
       "draw_calls": 1,
       "materials": 1
     }

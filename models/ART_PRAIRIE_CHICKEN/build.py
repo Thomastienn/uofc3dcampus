@@ -173,11 +173,12 @@ CMP = {"ref1_mound2005": (((2.0, -24.0, 1.2), (0.0, 0.0, 3.6), 32.0), (768, 576)
 def main(render=True, max_tris=4000, max_bytes=250_000):
     mk.reset()
     obj = mk.finish(build(), CODE)
+    mt.stand(obj, mt.LAWN)
     bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
                          name="Prairie Chicken (Untitled, George Norris)", artist="George A. Norris", year=1975)
     if render:
-        mk.render_setup()
+        mk.render_setup()[0].location.z = mt.LAWN
         mk.render(os.path.join(OUT, "renders", "overview.png"), ((-11.0, -12.0, 7.0), (0.0, 0.0, 2.8), 35.0), (960, 640))
         for name, (cam, size) in CMP.items():
             mk.render(os.path.join(OUT, "renders", f"{name}.png"), cam, size)

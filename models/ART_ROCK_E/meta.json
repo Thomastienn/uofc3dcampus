@@ -6,8 +6,8 @@
   ],
   "height_m": 1.5,
   "triangles": 58,
-  "bytes": 3560,
-  "bytes_with_texture": 163692,
+  "bytes": 3580,
+  "bytes_with_texture": 163718,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "ART_ROCK_E_md.glb",
       "triangles": 58,
-      "bytes": 3568,
-      "bytes_with_texture": 163700,
+      "bytes": 3584,
+      "bytes_with_texture": 163722,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_ROCK_E_lo.glb",
       "triangles": 58,
-      "bytes": 3568,
-      "bytes_with_texture": 163700,
+      "bytes": 3584,
+      "bytes_with_texture": 163722,
       "draw_calls": 1,
       "materials": 1
     }

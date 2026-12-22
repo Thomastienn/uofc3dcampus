@@ -5,7 +5,7 @@ Run inside Blender (headless is fine), from any .blend:
     import runpy; ns = runpy.run_path("/abs/models/STR_TANKS_EEEL/build.py"); result = ns["main"]()
 
 Frame: +X east, +Y north, +Z up, metres; origin = centre of the middle tower (Esri aerial),
-z = 0 = ground there. Towers stand on a slab that runs 0.3 m below ground for the terrain.
+z = 0 = ground there. Towers stand on a slab that runs 0.8 m below ground for the terrain.
 """
 
 import math
@@ -31,7 +31,7 @@ PITCH = 2.8             # centre spacing along the north-south line [seen, Esri]
 Z_SOLID = 1.7           # plain lower drum [seen, gsv: ~40 % of the height]
 Z_LOUV = 3.9            # top of the louvred drum [seen, gsv: height ~1.5 x diameter]
 Z_CAP = 4.2             # apex of the shallow conical cap [seen, gsv]
-BASE = -0.3
+BASE = -0.8
 N = 16                  # sides per tower
 
 
