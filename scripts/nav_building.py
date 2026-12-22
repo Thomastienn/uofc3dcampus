@@ -337,16 +337,20 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
             attach(q, d, *to)
         else:
             g.edge(to, d)
+        return d
 
     cs = [(tuple(c), nid) for _, _, ids, pts in corridor for c, nid in zip(pts, ids)]
+    find = groups(g, {n["id"] for n in g.nodes if n["floorId"] == fid and n["kind"] != "space"})
+    halls = {find(nid) for _, nid in cs}
     for q in map(Point, doors):
-        to = stands_on(q, IN_REACH, False)
+        to, d = stands_on(q, IN_REACH, False), None
         if to is not None:
-            way_out(q, to)
-        elif cs:  # its vestibule is not on the plan: straight to the nearest corridor
+            d = way_out(q, to)
+        # its vestibule is not on the plan, or the stair it opens on is drawn with no door to the hall: straight to the nearest corridor
+        if cs and (to is None or (not isinstance(to, tuple) and g.nodes[g.ids[to]]["kind"] == "stair" and find(to) not in halls)):
             c, nid = min(cs, key=lambda t: q.distance(Point(t[0])))
             if q.distance(Point(c)) < DOOR_REACH:
-                g.edge(nid, g.node(fid, (q.x, q.y), "exit"))
+                g.edge(nid, d or g.node(fid, (q.x, q.y), "exit"))
     if guess and corridor:
         outline = shapely.union_all([p.buffer(WALL) for _, p in spaces]).buffer(-WALL)
         rim = shapely.union_all([q.exterior for q in shapely.get_parts(outline)])  # outer walls; courtyards ignored

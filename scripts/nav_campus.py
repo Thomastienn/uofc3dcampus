@@ -297,13 +297,15 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})
             reached[i] = dijkstra(net, directed=False, indices=i, limit=5 * BESIDE)
         return reached[i][j]
 
-    snapped = 0
+    snapped, joined = 0, set()
     for n in exits:
         p = Point(n["point"])
         reached.clear()
         links = door_links(p, on_foot, out, tree, blocks, walk) if out else []
         for i in links:
             leave(n["id"], on_foot[i]["id"], out[i].distance(p))
+            joined.add((n["id"], on_foot[i]["id"]))
         snapped += bool(links)
+    g.edges = [e for e in g.edges if not (e.get("cut") and (e["from"], e["to"]) in joined)]  # the same walk over a plaza
 
     return {"nodes": g.nodes, "edges": g.edges, "ways": {i: t for i, t in way_tags.items() if i in used}}, snapped, len(exits)
