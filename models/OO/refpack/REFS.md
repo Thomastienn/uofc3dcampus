@@ -71,7 +71,8 @@ the B1 outline runs ~15 m outside OSM on the SW straight (bermed rooms, not mode
 - The real hall stands ~1 m further NE and is turned 0.7 deg from the OSM outline [lidar, aerial]. The model keeps
   the OSM placement, because the floor plans and paths use it.
 - No photo from 2020 or later at eye level: annex SE, SW and NE faces, SE entrance, SW side and both ends of the hall.
-- The lettering over the NW doors is not drawn.
+- NW door lintel carries "Olympic Oval" and "Anneau olympique" in dark letters [seen Street View, Jun 2026]: drawn.
+  No Olympic rings or emblem in any eye-level picture of the annex.
 - The deck has a planted ditch with a dark window band under its NW edge [seen sv_hall_ne_a]; the flat ground hides it.
 
 ## Entrances (position [seen]: OSM entrance=yes nodes at both ends of the glazed cross, NW also in sv)

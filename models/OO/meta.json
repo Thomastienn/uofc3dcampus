@@ -5,9 +5,9 @@
     -114.1353252
   ],
   "height_m": 21.34,
-  "triangles": 9730,
-  "bytes": 170200,
-  "bytes_with_texture": 192906,
+  "triangles": 10246,
+  "bytes": 181348,
+  "bytes_with_texture": 204054,
   "draw_calls": 7,
   "materials": [
     "cf_glass_blue",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "OO_md.glb",
-      "triangles": 8016,
-      "bytes": 145268,
-      "bytes_with_texture": 167974,
+      "triangles": 8532,
+      "bytes": 156620,
+      "bytes_with_texture": 179326,
       "draw_calls": 7,
       "materials": [
         "cf_glass_blue",
