@@ -78,7 +78,8 @@ export async function loadCampus(st: Stage, campus: CampusScene, { overlay, link
   redraw();
   const map = Promise.all([buildingsIn, link.first]).then(() => loadMap(st)).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
   /** Search finds all it ever will (map/places/sources.ts): a link's place is picked then (camera/link.ts). */
-  const found = Promise.all([loadSources(search, tags, addPlaces), spotsWhenAsked((s) => (search.setSpots(s), void loadRoomFacts().then((f) => f && (search.setRooms(f.rooms), ui.set({})))))]);
+  const found = Promise.all([loadSources(search, tags, addPlaces), spotsWhenAsked(search.setSpots)]);
+  void loadRoomFacts().then((f) => f && (search.setRooms(f.rooms), ui.set({})));
   loadDining(addCredits), void loadAcademic();
 
   let done = 0;

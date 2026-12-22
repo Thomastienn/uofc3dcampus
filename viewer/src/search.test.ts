@@ -213,6 +213,10 @@ test("what people type lists the place they mean first", () => {
   })) assert.equal(name(u.search(q)[0]), first, q);
   assert.match((u.search("schulich")[0] as { id: string }).id, /^EN/, "the engineering blocks, not a jogging loop or a study room");
   assert.ok(u.search("food").slice(0, 5).every((h) => ["food", "cafe"].includes((h as PoiRef).kind)), "places to eat, not Food Lockers");
+  for (const q of ["starbucks mac hall", "tim hortons mac hall"]) {
+    const hits = u.search(q) as PoiRef[];
+    assert.ok(hits.length && hits.every((h) => /^(MSC|MH)\//.test(h.floorId ?? "")), `${q}: the outlets in the two buildings people call that`);
+  }
 });
 
 test("closest: what matches the most words when nothing matches them all, by whole words; search itself never guesses", () => {
@@ -235,6 +239,7 @@ test("a floor beside other words keeps that floor's rooms", () => {
 test("a room is found by what it is, once its facts are in, and says so", () => {
   s.setRooms({ "ES 162": { type: "LCTR", cap: 166 } });
   for (const q of ["lecture theatre", "lecture hall", "lecture hall es"]) assert.deepEqual(names(q), ["ES 162"], q);
+  assert.ok(!names("hall").includes("ES 162"), "hall alone is not a lecture hall");
   assert.equal((s.search("es 162")[0] as { note?: string }).note, "Lecture theatre · 166 seats · 100 m");
   s.setRooms({});
 });

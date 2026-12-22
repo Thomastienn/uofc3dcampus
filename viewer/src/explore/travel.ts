@@ -234,7 +234,7 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
     near: ({ floor: id, stand }: Near) => floor && go(turned(inside(floor.b, id, stand), stand.bearing)),
     teleport: (h: Hit) => go(hit(h)),
     search(q: string) {
-      const list: Hit[] = q.trim() ? actions.closest(q) :
+      const list: Hit[] = q.trim() ? actions.search(q) :
         ui.get().buildings.map((b) => ({ ...b, sub: b.id })).sort((a, b) => a.name.localeCompare(b.name));
       return list.filter(hit);
     },

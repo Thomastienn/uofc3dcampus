@@ -85,8 +85,10 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     const microwaves = new Map(amenities?.microwave.map((m) => [m.b, m.note]));
     // a unit that is a place already (Student Success Centre, with its room) lists as that place only
     const placed = new Set(places.map((p) => words(p.name).join(" ")));
+    /** What a building is called, as where the things in it are: "starbucks mac hall". */
+    const called = new Map(bs.map((b) => [b.id, [b.id, b.name, ...(BUILDING_NAMES[b.id] ?? [])].map(words)]));
     for (const b of bs) {
-      const [x, z] = b.entry.center, mw = microwaves.get(b.id), site = siteOf(b.id), inB = [words(b.id), words(b.name)], facts = osm?.buildings[b.id]?.tags;
+      const [x, z] = b.entry.center, mw = microwaves.get(b.id), site = siteOf(b.id), inB = called.get(b.id)!, facts = osm?.buildings[b.id]?.tags;
       // its campus too: "foothills" lists the Foothills buildings
       add({ rank: "building", id: b.id, site, x, z, keys: [b.id, b.name, ...(site ? [site] : []), ...(BUILDING_NAMES[b.id] ?? []), ...osmNames(facts)].map(words), tags: mw ? TAGS.microwave : [], said: said(facts), context: [],
         make: (m) => ({ id: b.id, name: b.name, sub: [b.id, site, mw && `Microwaves · ${mw}`].filter(Boolean).join(" · ") + away(m) }) });
@@ -98,7 +100,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
         const lecture = !!type && /theatre/i.test(type), kind = lecture ? "Lecture theatre" : type;
         const note = r[4] ? washroomNote(notes, b.id, r[0]) : kind && [kind, seats && `${seats} seats`].filter(Boolean).join(" · ");
         add({ rank: "room", site, floor: floorKey(f.level), x: r[1], z: r[2], keys: [r[0], ...osmNames(wc)].map(words), said: said(wc), context: inB,
-          tags: r[4] ? [...TAGS.washroom, ...(notes.has(at) ? [words(note!)] : []), ...(note === ALL_GENDER ? [words("gender neutral"), words("unisex")] : [])] : kind ? [words(kind), ...(lecture ? [words("lecture hall")] : [])] : [],
+          tags: r[4] ? [...TAGS.washroom, ...(notes.has(at) ? [words(note!)] : []), ...(note === ALL_GENDER ? [words("gender neutral"), words("unisex")] : [])] : kind ? [words(kind)] : [],
           make: (m) => ({ ...ref(b, f, r), ...(note && { note: note + away(m) }) }) });
       }
     }
@@ -107,7 +109,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     const addPlace = (p: PoiRef, sub = (m: number) => p.sub + away(m)) => {
       const [name, where] = split(p), kind = p.sub.split(" · ")[0], facts = factOf(osm, p)?.tags, [b, level] = p.floorId?.split("/") ?? [p.within];
       add({ rank: MINOR.has(p.kind) || kind === "Campus service" ? "minor" : "place", site: siteOf(b ?? null), floor: level && floorKey(level.slice(1)), x: p.x, z: p.z,
-        keys: [name, ...(PLACE_NAMES[name] ?? []), ...osmNames(facts)].map(words), said: said(facts), context: [words(where), words(p.kind === "emergency" && p.spotId ? p.sub.split(" · ")[1] ?? "" : p.sub)], // not an AED's "by the elevator"
+        keys: [name, ...(PLACE_NAMES[name] ?? []), ...osmNames(facts)].map(words), said: said(facts), context: [words(where), words(p.kind === "emergency" && p.spotId ? p.sub.split(" · ")[1] ?? "" : p.sub), ...(called.get(b ?? "") ?? [])], // not an AED's "by the elevator"
         tags: [words(kind), ...(TAGS[p.kind] ?? []), ...[...(PLACE_WORDS[p.placeId ?? ""] ?? []), ...(SERVICE_WORDS[p.placeId ?? ""] ?? [])].map(words),
           ...(p.kind === "lot" && /hourly|flat rate/i.test(p.sub) ? [words("visitor")] : [])], // paid by the hour or the day: no permit needed
         make: (m) => ({ ...p, sub: sub(m) }) });
@@ -188,7 +190,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     setInside: (by: Record<string, string[] | undefined>) => void (inside = by),
     /** AEDs, help phones and street counts (findings/spots.ts), once search is first used. */
     setSpots: (s: typeof spots) => void (spots = s),
-    /** data/room_facts.json, once search is first used; without it rooms are found by number only. */
+    /** data/room_facts.json; without it rooms are found by number only. */
     setRooms: (r: typeof types) => void (types = r),
     /** data/osm_facts.json; without it things are found by their names and kinds only. */
     setOsm: (o: OsmFacts) => void (osm = o),

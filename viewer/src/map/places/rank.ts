@@ -41,8 +41,12 @@ const FLOOR = /\b(?:(?:floor|level)\s*(b?\d{1,2})|(b?\d{1,2})(?:st|nd|rd|th)?\s*
 /** A floor's level as a query says it: "3" for "03", "b1" for "B1". */
 export const floorKey = (level: string) => level.toLowerCase().replace(/^0+(?=\d)/, "");
 
+/** "Lecture hall" is a lecture theatre, also half typed; as a category word its "hall" would match every hall. */
+const LECTURE = /\blecture ha?l{0,2}s?\b/i;
+
 /** The query's words, and the floor it names beside them ("tfdl 3rd floor"). */
-export function readQuery(q: string): Query {
+export function readQuery(typed: string): Query {
+  const q = typed.replace(LECTURE, "lecture theatre");
   const said = q.toLowerCase().replace(new RegExp(`\\b(${ORDINALS.join("|")})(?= (floor|level)\\b)`), (w) => `${ORDINALS.indexOf(w) + 1}`);
   const m = FLOOR.exec(said), rest = m ? words(said.replace(m[0], " ")) : [];
   return m && rest.some((t) => !FILLER.has(t)) ? { terms: rest, floor: floorKey(m[1] ?? m[2] ?? "b1") } : { terms: words(q) };
@@ -53,7 +57,7 @@ const best = (t: string, ws: string[][], typos: boolean, runs: boolean) => Math.
 const top = (t: string, ws: string[][], typos: boolean, runs: boolean) => ws.reduce((s, w) => Math.max(s, termScore(t, w, typos, undefined, runs)), 0);
 
 /** How well e matches the query, 0 for no match: each word takes its best match in e, and all but fillers must match.
- *  typos: names and category words match one typo off too. loose: some words may match nothing, the more the lower.
+ *  typos: names and category words match one typo off too, and a room's building, but not a place's: "study" is not Student Centre. loose: some words may match nothing, the more the lower.
  *  A name the query spells out whole is one step up: "lot 1" lists Lot 1 before Lot 1 East. */
 export function score(e: Entry, { terms, floor }: Query, typos = false, loose = false): number {
   if (floor && e.rank !== "building" && e.floor !== floor) return 0;
@@ -62,7 +66,7 @@ export function score(e: Entry, { terms, floor }: Query, typos = false, loose = 
   for (const [i, t] of terms.entries()) {
     const filler = asked && FILLER.has(t);
     let s = top(t, e.keys, typos, runs);
-    const g = Math.max(top(t, e.tags, typos, false), top(t, e.said, false, false)), c = best(t, e.context, typos, true);
+    const g = Math.max(top(t, e.tags, typos, false), top(t, e.said, false, false)), c = best(t, e.context, typos && e.rank === "room", true);
     // "a" is not the start of Administration, unless it is still being typed; a guess (loose) is by whole words only
     if ((loose || (filler && i < terms.length - 1)) && Math.max(s, g, c) < EXACT) continue;
     // a word that names e's kind as well as its name does (whole word, start, typo; not where in the name) is a

@@ -38,7 +38,7 @@ export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Buil
   // deferred like the search bar's: the field updates at once, the list when React has time
   const s = useSyncExternalStore(ui.subscribe, ui.get);
   const dq = useDeferredValue(q), ds = useDeferredValue(s);
-  const results = useMemo(() => (norm(dq) ? actions.closest(dq) : []), [dq, ds]);
+  const results = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
   const taken = new Set((stop && ds.route ? ds.route.stops : [to]).map(hitKey));
   const hits = results.filter((h) => !taken.has(hitKey(h)));
   // Pin nearby rooms on the first usable fix. Later fixes update the start without reordering the list under a finger.

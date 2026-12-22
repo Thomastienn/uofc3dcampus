@@ -22,15 +22,14 @@ import { StaffHits, useStaffHits } from "../../staff/StaffHits";
 import type { Person } from "../../staff/staff";
 import { CampusMenu } from "../CampusMenu";
 import { size } from "../Header";
-import { actions, hitKey, isSpot, type Hit, type UIState } from "../store";
-import { norm, nothingMatches } from "./results";
+import { BUILDING_NAMES } from "../../map/places/places";
+import { actions, hitKey, isSpot, spotName, type Hit, type UIState } from "../store";
+import { aboveSubject, norm, nothingMatches } from "./results";
 
 /** Searches offered under the empty, focused search field: they show what search finds, courses and events too. */
 const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Events", "events", CalendarDays], ["Courses", "courses", GraduationCap], ["Book a room", "bookable", CalendarCheck]];
 /** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
 let missShown = "";
-/** Places listed above a subject typed by its code alone: "art" is a building first, then ART's courses. */
-const TOP = 3;
 
 export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onCourse, onEvent, onPerson, onPulse, onDates, onNearest, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onPulse: () => void; onDates: (k: Kind | null) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
@@ -66,6 +65,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   // no guess at a place while something else is what was asked for, or while a list is still for the old query
   const guesses = useMemo(() => (norm(dq) && !all.length && !others ? actions.closest(dq) : []), [dq, all, others]);
   const places = all.length ? all : guesses, hits = places.length + others, spots = places.filter(isSpot).length;
+  const top = courses.subject ? aboveSubject(dq, places.map((h) => (isSpot(h) ? [spotName(h)] : [h.name, ...(BUILDING_NAMES[h.id] ?? [])]))) : 0;
   const done = () => {
     pending.current = "";
     setQ("");
@@ -135,9 +135,9 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
               {staff.asked && staffHits}
               {courses.first && courseHits}
               {!!guesses.length && <ListItem label={`Nothing matches all of “${q}”. Closest:`} />}
-              {places.slice(0, TOP).map(placeHit)}
+              {places.slice(0, top).map(placeHit)}
               {courses.subject && courseHits}
-              {places.slice(TOP).map(placeHit)}
+              {places.slice(top).map(placeHit)}
               <BookHits hits={book} onPick={done} />
               {!staff.asked && staffHits}
               {!courses.first && !courses.subject && courseHits}

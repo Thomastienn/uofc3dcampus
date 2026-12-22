@@ -74,7 +74,9 @@ export const TRANSIT_WORDS = { station: ["train", "ctrain", "c train", "lrt"], s
 export const BUILDING_NAMES: Record<string, string[]> = {
   MSC: ["Mac Hall"], MS: ["Math Sciences"],
 };
-/** What is in a building besides what its own page lists (data/building_info.json `inside`): the engineering blocks' school. */
+/** What is in a building besides what its own page lists (data/building_info.json `inside`): the engineering blocks' school
+ *  (the seven are one complex with its departments: ucalgary.ca/facilities/buildings-grounds/buildings/canadian-natural-resources-engineering-complex;
+ *  its Dean's Office is in ENC: schulich.ucalgary.ca/contact; read 2026-12-22). */
 export const BUILDING_UNITS: Record<string, string[]> =
   Object.fromEntries(["ENA", "ENB", "ENC", "END", "ENE", "ENF", "ENG"].map((b) => [b, ["Schulich School of Engineering"]]));
 /** What people call a place besides its name, by that name. */
