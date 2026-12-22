@@ -5,12 +5,11 @@
     -114.126119
   ],
   "height_m": 58.9,
-  "triangles": 21324,
-  "bytes": 300876,
-  "bytes_with_texture": 327810,
-  "draw_calls": 8,
+  "triangles": 13824,
+  "bytes": 232128,
+  "bytes_with_texture": 253054,
+  "draw_calls": 7,
   "materials": [
-    "cf_cedar",
     "cf_glass_clear",
     "cf_metal_white",
     "cf_mullion_black",
@@ -22,12 +21,11 @@
   "lods": {
     "md": {
       "file": "EDT_md.glb",
-      "triangles": 11610,
-      "bytes": 174284,
-      "bytes_with_texture": 201218,
-      "draw_calls": 8,
+      "triangles": 7854,
+      "bytes": 140564,
+      "bytes_with_texture": 161490,
+      "draw_calls": 7,
       "materials": [
-        "cf_cedar",
         "cf_glass_clear",
         "cf_metal_white",
         "cf_mullion_black",
@@ -39,9 +37,9 @@
     },
     "lo": {
       "file": "EDT_lo.glb",
-      "triangles": 732,
-      "bytes": 17772,
-      "bytes_with_texture": 34010,
+      "triangles": 1914,
+      "bytes": 24096,
+      "bytes_with_texture": 39152,
       "draw_calls": 3,
       "materials": [
         "cf_glass_clear",
@@ -55,5 +53,5 @@
   "osm": "way/4973049",
   "name": "Education Tower",
   "storeys": 14,
-  "notes": "LiDAR heights (NRCan HRDEM 2020); facades from Street View 2026; entrance wing clipped against EDC; BR_EDT_SH models the NE skybridge"
+  "notes": "LiDAR heights (NRCan HRDEM 2020); facades from Street View 2026; the glazed link to EDC is all in this model; BR_EDT_SH models the NE skybridge"
 }
