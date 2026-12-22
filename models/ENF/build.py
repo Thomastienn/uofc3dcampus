@@ -2,7 +2,7 @@
 
 As the building stands in 2026 (sources and dates: refpack/REFS.md): S and N faces of folded precast with
 one-storey piers shifted half a bay per floor (folded), smooth E and W ends with two dark glazed slots, a
-two-step top band and the school name with its gear (blank, glazed_slot, sign), P1 boxes on the roof.
+two-step top band and the school name with its gear (blank, glazed_slot, lettering.schulich), P1 boxes on the roof.
 
 Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/ENF/build.py")["main"]()
@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
-from lettering import letters  # noqa: E402
+from lettering import schulich  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -198,20 +198,6 @@ def lo_floor(K, w, x, z0, z1, row, k):
         w.quad(K, "lo_only", CREAM, u, w.L, s, h)
 
 
-class Lettering:
-    """lettering.letters() draws into an mk.Builder; this forwards its faces to the Kit as one material."""
-
-    def __init__(self, K, mat, tag="hi"):
-        self.K, self.mat, self.tag = K, mat, tag
-
-    def uv_flat(self, sw, q):
-        return None                                   # archkit sets the UVs itself
-
-    def face(self, q, uv, tint, facing):
-        with self.K.tinted(tint):
-            self.K.face(self.tag, self.mat, q, facing)
-
-
 def blank(K, w, zb, doors=(), slot=None):
     """Smooth precast wall (E and W ends, bumps): panel joints on the floor lines of the folded faces, short
     panels between ledge and nose, two-step top band [seen sv_E, Jul 2026; ref4, Aug 2017].
@@ -284,29 +270,6 @@ def overhead_door(K, w, u0, u1, z, top):
             w.quad(K, "hi", "cf_metal_white", u0, u1, zz - 0.015, zz + 0.015, d + 0.02)
 
 
-def sign(K, w, u0, u1, z, h, gear):
-    """School name (two lines, u0..u1) and the round gear, open to the left, right of it [seen sv_E, ref4]."""
-    for text, zz, hh in (("SCHULICH", z, h), ("School of Engineering", z - 0.65 * h, 0.4 * h)):
-        letters(Lettering(K, "cf_metal_white", "md"), text, w.p((u0 + u1) / 2, 0.04, zz), hh, right=w.t,
-                tint=(0.4, 0.37, 0.32), max_w=u1 - u0)
-    cu, cz, r = gear
-    n, ring = 60, []
-    for i in range(n + 1):
-        a = math.radians(-162 + 324 * i / n)
-        ro = r if i % 4 < 2 else 0.87 * r
-        c, s = math.cos(a), math.sin(a)
-        cx = -0.2 * r                                        # inner circle off centre: a crescent
-        ring.append(((cu + ro * c, cz + ro * s), (cu + cx + 0.68 * r * c, cz + 0.68 * r * s)))
-    for i, ((p, q), (p1, q1)) in enumerate(zip(ring, ring[1:])):
-        t = 0.62 + 0.22 * math.sin(math.radians(-162 + 324 * i / n))           # brushed metal: pale top, darker foot
-        with K.tinted((t, t, t * 1.03)):
-            K.face("md", "cf_metal_white", [w.p(*p1[:1], 0.05, p1[1]), w.p(p[0], 0.05, p[1]), w.p(q[0], 0.05, q[1]),
-                                            w.p(q1[0], 0.05, q1[1])], (*w.n, 0))
-    with K.tinted((0.8, 0.62, 0.25)):                        # small gold crest in its middle
-        K.face("md", "cf_metal_white", [w.p(cu + a * r, 0.05, cz + b * r) for a, b in
-                                        ((-0.35, -0.05), (-0.2, -0.22), (-0.05, -0.05), (-0.05, 0.22), (-0.35, 0.22))], (*w.n, 0))
-
-
 def build():
     K = ak.Kit()
     K.tint[CREAM] = CREAM_T
@@ -340,9 +303,9 @@ def build():
             if s == "W" and slot[0] == 0:                 # loading yard: overhead door
                 v = u_at(w, -25.1, -7.4)
                 doors = [(v - 1.75, v + 1.75, Z_W, Z_W + 4.4, None)]
-                sign(K, w, 2.75, 6.1, 12.0, 0.68, (7.45, 11.6, 1.5))           # [seen ref4]
+                schulich(K, w, 2.75, 6.1, 12.0, 0.68, (7.45, 11.6, 1.5))           # [seen ref4]
             elif s == "E" and slot[0] > 0:
-                sign(K, w, 2.4, 4.75, 11.65, 0.52, (5.9, 11.5, 1.12))           # [seen sv_E, Jul 2026]
+                schulich(K, w, 2.4, 4.75, 11.65, 0.52, (5.9, 11.5, 1.12))           # [seen sv_E, Jul 2026]
             blank(K, w, Z_W - 0.6 if s == "W" else -0.3, doors, slot)
             if doors:                                     # man door at the foot of the slot [inferred, dark in ref4]
                 g = ak.Wall(w.p(0, 0, 0), w.p(SLOT, 0, 0))

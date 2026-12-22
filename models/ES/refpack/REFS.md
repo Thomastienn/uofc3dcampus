@@ -89,6 +89,7 @@ Not modelled: OSM node (26.0, 21.9) entrance=service access=no (NE areaway); nod
 - Window rhythm: strip rows with thin deep fins; fin pitch now ~1.3 m (was 1.6). [seen commons daderot153]
 - Rib: per storey projecting precast box (alternately deeper), 3-pane blue-grey glazing, capped ledge, dark fluted panel
   between (`cf_ribbed_dark`). [seen commons daderot153]
+- "EARTH SCIENCES": dark bar with white letters, about 3 x 0.5 m, on the N stair rib over the F02 window. [seen sv 2026-07, commons daderot153]
 - W rib door: see table above. [seen sv 2026-07]
 - Still [inferred] (no photo): W podium 4-door entrance (leaves, canopy, steps); E vestibule 2-door entrance; E
   service door node (26.0,21.9) (not modelled); node (-17.0,-39.4) (not ES); E, N, S face window rhythm and base

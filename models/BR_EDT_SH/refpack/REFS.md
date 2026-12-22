@@ -45,7 +45,7 @@ The old notes' pano at 51.07701,-114.12568 heading 330 has no imagery. View-only
 | Concrete beams under the soffit between column pairs across a leg | [seen] A, E; across-leg pairing [inferred] for the E leg |
 | Black downpipes beside 6 columns | [seen] A, B, F |
 | 3 roof hatches | [sat], sizes [inferred] |
-| Left out | clearance sign, Werklund name sign (signage) |
+| Left out | clearance sign; the Werklund name seen under the bridge is on EDT's annex slab (models/EDT) |
 
 ## Credits
 

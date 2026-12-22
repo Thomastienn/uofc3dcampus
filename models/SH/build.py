@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -244,6 +245,22 @@ def annex(K, se):
         w.box(K, "hi", CONC, 0, w.L, Z_ANX, Z_ANX + 0.08, 0.0, 0.1)
 
 
+def signs(K, ne, annex_wall):
+    """Name lettering with its red square: dark grey on the NE band right of the column, white on the annex's
+    charcoal panel [seen SV, May 2026]."""
+    with K.tinted((0.62, 0.05, 0.06)):
+        ne.quad(K, "md", ROOF, 23.96, 24.22, 8.24, 8.72, 0.04)
+        annex_wall.quad(K, "md", ROOF, 7.53, 7.68, 2.22, 2.52, 0.04)
+    for w, mat, tint, u, rows in (
+            (ne, CONC, (0.42, 0.42, 0.42), 24.45, (("Scurfield Hall", 8.33, 0.38, 2.8),
+                                                   ("Haskayne School of Business", 7.85, 0.29, 4.45))),
+            (annex_wall, ROOF, (0.95, 0.98, 1.0), 7.77, (("Haskayne School of Business", 2.29, 0.18, 2.82),
+                                                         ("Mathison Hall", 2.05, 0.14, None),
+                                                         ("Scurfield Hall", 1.82, 0.14, None)))):
+        for text, z, h, width in rows:
+            letters(Pen(K, mat), text, w.p(u, 0.04, z), h, right=w.t, tint=tint, max_w=width, align="LEFT")
+
+
 def skylight(K):
     """Glazed gable over the atrium, full length, ridge at v 5.5 [lidar transect]; panes 1.2 m x 5 rows, glazed ends
     [seen aerial_2026, sv_nwA, sv_a2]."""
@@ -331,6 +348,7 @@ def build():
     skylight(K)
     roof(K)
     annex(K, se)
+    signs(K, ne, ak.walls(ANNEX)[1])
     return K
 
 
@@ -363,6 +381,8 @@ CAMERAS["ent_exit"] = _eye(_R[0], 1.8, 3.0, 9.0)
 _SV = (1024, 462)
 VIEWS.update({
     "sv_main": ak.sv_cam(27.59, -32.01, 2.29, 326.5, -0.6, 47.1, _SV),
+    "sv_ne_sign": ak.sv_cam(49.64, 44.01, 1.51, 238.6, 13.4, 15.0, (1024, 640)),
+    "sv_annex_sign": ak.sv_cam(27.59, -32.01, 2.29, 308.5, 0.4, 20.0, (1024, 640)),
     "sv_annex_right": ak.sv_cam(27.59, -32.01, 2.29, 348.3, -1.2, 48.7, _SV),
     "sv_ne": ak.sv_cam(49.64, 44.01, 1.51, 237.6, 3.4, 61.0, _SV),
     "sv_nwA": ak.sv_cam(33.3, 69.65, 2.7, 177.3, -1.1, 66.7, _SV),

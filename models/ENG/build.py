@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -32,6 +33,7 @@ CAMERAS = {"ref1_jgcab": (((82.9, -101.9, 1.7), (12.1, -73.8, 26.1), 16.1), (768
 # Pano z = LiDAR ground + 2.5 m - F01 datum (court pano ground -4.0, plaza pano ground 0.0).
 VIEWS = {"vo_mainDoors": ak.sv_cam(26.76, -41.59, 2.5, 0, 0, 35, (768, 346)),   # sv_mainDoors URL, Jun 2026
          "vo_mainS": ak.sv_cam(28.76, -49.0, 2.5, 0, 0, 80, (768, 346)),
+         "vo_name": ak.sv_cam(28.76, -49.0, 2.5, 0, 8, 25, (1024, 640)),
          "vo_c330": ak.sv_cam(4.49, -24.76, -1.5, 330, 25, 100, (768, 480)),
          "vo_c040": ak.sv_cam(4.49, -24.76, -1.5, 40, 20, 100, (768, 480)),
          "vo_w1": ak.sv_cam(-13.2, -35.8, 2.5, 30, 15, 90, (768, 480)),
@@ -256,6 +258,16 @@ def pair(K, w, u0, u1, z, h):
             w.box(K, "hi", DOOR[0], a, a + 0.11, z + 0.2, z + h - 0.2, -0.112, -0.062)
 
 
+def name_sign(K, w):
+    """Building and school name in white on the lower glass of the pavilion's S face, a small red mark in front
+    [seen SV Jun 2026, 51.079739,-114.1316 looking N]."""
+    for text, z, h, end in (("Canadian Natural Resources Limited", 5.48, 0.29, 6.82), ("Engineering Complex", 5.1, 0.29, 4.24),
+                            ("Schulich School of Engineering", 4.79, 0.22, 4.7)):
+        letters(Pen(K, WHITE), text, w.p(0.66, 0.06, z), h, right=w.t, max_w=end - 0.66, align="LEFT")
+    with K.tinted((0.85, 0.12, 0.12)):
+        w.quad(K, "md", WHITE, 0.27, 0.48, 5.46, 5.81, 0.06)
+
+
 def pavilion(K):
     """SE pavilion: a three-storey glass box over a set-back glazed base with the main entrance; dark stone
     and the stair to the plaza on the court side [sv mainS, mainDoors, courtW, courtClose 2026; ad 2016]."""
@@ -264,6 +276,7 @@ def pavilion(K):
     top = PAV_TOP - 0.4                            # white roof edge over the glass
     rows = (7.0, 10.65)
     glazing(K, south, 0, south.L, BOX, top, ((BOX, top, BLUE),), even(0, south.L, 2.4), rows, 0.04, 0.04)
+    name_sign(K, south)
     foot = ((BOX, 4.65, BLUE_LOW), (4.65, top, BLUE))
     glazing(K, west, 0, west.L, BOX, top, foot, [0.03, *(1.35 + (west.L - 1.38) * i / 7 for i in range(8))], rows, 0.05, 0.05)
     glazing(K, east, 0, east.L, BOX, top, foot, even(0, east.L, 2.6), rows, 0.05, 0.05)

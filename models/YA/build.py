@@ -26,6 +26,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 
@@ -307,6 +308,18 @@ def notch_face(K, w):
     stair_glass(K, w, a, b)
 
 
+def shop_names(K, w):
+    """Tenants' fixed names on the shopfront of the S face: Starbucks Coffee west of the entrance, Domino's and its
+    tile east of it [seen sv_S_main_zoom, Jul 2026; the tile's left half is behind a pole there]."""
+    w2, at_x = inset(w, REC), lambda x: at(w, x, w.a[1])
+    letters(Pen(K, PANEL), "STARBUCKS COFFEE", w2.p(at_x(-15.2), 0.16, 2.5), 0.34, right=w2.t, max_w=4.4)
+    letters(Pen(K, PANEL), "Domino's", w2.p(at_x(2.95), 0.16, 2.45), 0.32, right=w2.t, max_w=1.6, align="LEFT")
+    u, z, r = at_x(2.45), 2.62, 0.38
+    for tint, s in (((0.75, 0.08, 0.08), 1), ((0.05, 0.25, 0.55), -1)):       # red over blue, on its corner
+        with K.tinted(tint):
+            K.face("md", PANEL, [w2.p(u - r, 0.16, z), w2.p(u, 0.16, z + s * r), w2.p(u + r, 0.16, z)], (*w2.n, 0))
+
+
 def entrance_S(K, w, hole):
     """Main entrance [OSM node (-3.6, -31.9) entrance=main, covered=yes, wheelchair=yes; look seen sv_S_main_zoom]:
     one glazed door pair (2 leaves), flush, no steps, on the shopfront line behind the piers."""
@@ -423,6 +436,7 @@ def build():
             hole = (u - 1.6, u + 1.6)
             panel_face(K, w, rng, hole=hole, shop=True)
             entrance_S(K, w, hole)
+            shop_names(K, w)
         elif abs(mid[1] - 23.75) < 0.3:                   # north face, behind the wing
             wu = (at(w, 0.6, 23.75), at(w, -11.85, 23.75))
             panel_face(K, w, rng, lambda u, z: z < WING_H and wu[0] - 2.4 < u < wu[1] + 1.0, solid=wu)

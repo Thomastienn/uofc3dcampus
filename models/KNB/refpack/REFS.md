@@ -82,7 +82,7 @@ Checked against the newest photo of each face. Where this list and the older tex
 - N wing NW front (Collegiate Blvd) [seen 2024]: ground storey glazed ~1.8 m behind the face
   under the floors above, slim round blue steel columns; beige precast with ribbon windows at
   5.2-6.7 m and 10.6-12.1 m; a tall solid band between them carries the centre's name and crest
-  (left out: signage). Blank precast stair block at the NE end (u 38-44) [seen].
+  (drawn, with "Sport Medicine Centre" on the wall and the curved wall below; the motto ribbon stays blank). Blank precast stair block at the NE end (u 38-44) [seen].
 - N wing NE end [seen 2026]: same ribbon storeys, 4 storeys on the 17.7 m block; ground storey
   ribbons at 1.0-3.6 m [inferred height].
 - 4th-storey blocks: ribbon at 15.0-16.5 m [inferred: matches the storey rhythm; the 2016
@@ -120,7 +120,7 @@ heading unreliable), so they are eyeballed only.
 
 ## Known gaps
 
-- The NW front's curved sport-medicine wall bay, handrail, signage, bike racks: not modelled.
+- The NW front's handrail and bike racks: not modelled.
 - Monitor side walls are plain precast [inferred]: clerestory glazing could exist.
 - Roof units on the hall and N wing are approximate in size [sat].
 - Storey heights inside the hall/SE blocks are [inferred] from the roof levels.

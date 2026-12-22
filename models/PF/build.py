@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -204,6 +205,9 @@ def se_face(K):
     door = (35.75, 38.05, -0.3, 3.1, dict(doors=2, leaf=0.85, head=1.85, recess=0.8))
     frame(K, w, 0, w.L, -1.2, BASE, ps, ops, door, ends=(0.0, 0.1))
     door_rails(K, inset(w, -0.28), 36.9, 0.85, -0.3, -0.8)
+    for i, text in enumerate(("PROFESSIONAL", "FACULTIES", "BUILDING")):   # on the transom over the left leaf [seen SV Jul 2026]
+        letters(Pen(K, PRE), text, inset(w, -0.28).p(36.04, -0.74, 2.62 - 0.19 * i), 0.13, right=w.t,
+                tint=(0.72, 0.86, 0.8), max_w=0.9, align="LEFT")
     c = [(a + b) / 2 for a, b in clear(ps)]
     brick(K, w, BASE[2], F3R, wide([0.0 + c[0], *c[1:5]]), (0, 1), u1=34.9)
     brick(K, w, BASE[2], POD, wide(c[6:10]), (0,), u0=34.9, u1=RIBBON)
@@ -544,6 +548,7 @@ VIEWS = {"vo_sv_swmain": ak.sv_cam(-55.7, -45.8, 4.63, 45, 0, 80, (1280, 577)),
          "vo_sv_ne": ak.sv_cam(87.6, 46.8, 5.0, 245, 5, 80, (1280, 577)),
          "vo_sv_se": ak.sv_cam(40.0, -14.0, 1.4, 8, 0, 80, (1280, 577)),
          "vo_sv_s": ak.sv_cam(15.0, -30.0, 1.4, 0, 0, 80, (1280, 577)),
+         "vo_sv_s_sign": ak.sv_cam(15.0, -30.0, 1.4, 350, 3, 45, (1024, 640)),   # Jul 2026
          "vo_ne_air": (((150.0, 120.0, 90.0), (15.0, 10.0, 5.0), 45.0), (1024, 700)),
          "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 150.0), (768, 768))}
 

@@ -107,7 +107,7 @@ Remaining [inferred] / not matched:
 - The second gabled door bay on the right of sv_ne belongs to the building across the path, 10 m from the pano.
 - The left shoulder of the blank wall in the N court slopes in the photo; the model keeps it level.
 - NE white tube rail around the planted bed not modelled.
-- Name board on the hall: a plain dark board, no text.
+- Name board on the hall: dark board with "MacEWAN HALL" in pale letters [seen sv_lobby2, Jul 2026].
 - Not modelled: (-31.7, -45.8) shop (MSC side), (-59.4, -36.7), (-69, -40.5), (-83.4, -9.1) (MSC / far W, beyond
   8 m of this footprint), service (-14.7, -54.6), (-47.6, -56.5), (46.4, 42.9) (13 m off): no pano.
 - Street View checks: the `vo_sv_*` cams (pano position uncertain, render ground flat) only roughly align;

@@ -20,6 +20,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 
@@ -382,6 +383,15 @@ def link_pod(K, ring, z_roof, glass_h, panel, glass, skip, dim):
     ak.parapet(K, ring, z_roof, 0.3, SIL, SIL, ROOF, t=0.25)
 
 
+def food_hub(K, ring):
+    """Red tab and "Campus Food Hub" on the pod's south fascia [seen sv_main_ramp, Jul 2026].
+    The name is tagged hi: md is 41 triangles under its budget."""
+    w = max((w for w in ak.walls(ring) if w.n[1] < -0.9), key=lambda w: w.L)
+    with K.tinted((0.75, 0.10, 0.07)):
+        w.quad(K, "md", WHT, -13.5 - w.a[0], -13.22 - w.a[0], 3.12, 3.55, 0.05)
+    letters(Pen(K, WHT, "hi"), "Campus Food Hub", w.p(-13.0 - w.a[0], 0.05, 3.2), 0.28, right=w.t, max_w=2.3, align="LEFT")
+
+
 def roof_grid(K, x0, y0, x1, y1, z, nx, ny):
     """White steel grid over a dark well [seen aerial Sep 2026]; height above the deck [inferred]."""
     with K.tinted(PALE):
@@ -456,6 +466,7 @@ def build():
     parts = {k: mk.ring(v["ring"]) for k, v in O["parts"].items()}
     link_pod(K, parts["link"], 4.0, 3.0, SILVER, GL, (16.4, -7.35), 0.8)
     link_pod(K, parts["pod"], 4.1, 2.8, DARK, GL, (-21.75,), 0.55)
+    food_hub(K, mk.ring(parts["pod"]))
     ak.prism(K, mk.rect(-9.0, 3.0, 1.6, 6.0), 4.3, 5.4, SIL, SIL, tag="hi")      # link roof unit
     ak.prism(K, mk.rect(3.0, 13.4, 3.6, 4.0), 4.3, 7.7, SIL, SIL, tag="hi")      # tall roof box on the link bump [lidar 7.7]
     return K

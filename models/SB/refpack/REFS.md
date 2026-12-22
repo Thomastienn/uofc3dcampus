@@ -61,4 +61,4 @@ Not modelled: nodes (-23.5, -65.0) and (-12.6, 67.2), 15 and 26 m off the footpr
 ## Still [inferred]
 
 Tower N face above the ground storey; W half of the N ground windows; brick faces of the pods on the E side and of the N bar; both single doors.
-The "SCIENCE B" letters on the E wing are left out (no signage).
+"SCIENCE B": white letters, cap about 0.25 m, on the brick of the E wing S face right of the lobby fascia [seen Street View, Jul 2026; Daderot DSC00133, Sep 2013].

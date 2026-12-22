@@ -5,9 +5,9 @@
     -114.126119
   ],
   "height_m": 58.9,
-  "triangles": 13824,
-  "bytes": 232128,
-  "bytes_with_texture": 253054,
+  "triangles": 15302,
+  "bytes": 264264,
+  "bytes_with_texture": 285190,
   "draw_calls": 7,
   "materials": [
     "cf_glass_clear",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "EDT_md.glb",
-      "triangles": 7854,
-      "bytes": 140564,
-      "bytes_with_texture": 161490,
+      "triangles": 9332,
+      "bytes": 172708,
+      "bytes_with_texture": 193634,
       "draw_calls": 7,
       "materials": [
         "cf_glass_clear",

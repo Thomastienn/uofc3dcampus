@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -53,6 +54,7 @@ VIEWS = {"sv_nw": ak.sv_cam(-26.9, 10.2, 2.5, 107.4, 0, 80, SV),              # 
          "sv_ne": ak.sv_cam(19.7, 24.3, 2.3, 225.0, 0, 80, SV),               # Jun 2026
          "sv_face_e": ak.sv_cam(24.9, -5.5, 2.3, 263.5, 0, 80, SV),           # Jun 2026
          "sv_b2": ak.sv_cam(9.8, 27.8, 2.5, 161.9, 6, 60, (960, 600)),        # May 2023, BR_EDT_SH/refs/view_only
+         "sv_plaza_sign": ak.sv_cam(-0.5, -30.3, 2.6, 336.0, 1.0, 20.0, (1024, 640)),   # Jul 2026
          "vo_top": (((4.0, -2.2, 700.0), (4.0, -2.19, 0.0), 280), (768, 768))}
 
 # -------------------------------------------------------------------- BUILD ----
@@ -310,6 +312,21 @@ def rails(K, w, u, leaf, n, o):
             w.quad(K, "hi", "cf_glass_clear", a, b, 0.26, 0.88, o=o + 0.02)
 
 
+def name_signs(K):
+    """The school's name: white with its red mark on the dark panel over the plaza door next to the tower [seen SV Jul
+    2026], dark letters across both end faces of the annex slab [seen SV May 2023 NW, Jun 2026 SE]."""
+    w = across(SE_U + 0.3, LV0, LV1)
+    a = PLAZA_DOORS[1][0] - LV0
+    with K.tinted((0.75, 0.1, 0.08)):
+        w.quad(K, "md", "cf_metal_white", a - 0.06, a + 0.14, 2.84, 3.13, 0.08)
+    for text, z, width in (("Werklund", 2.93, 0.82), ("School of Education", 2.68, 1.65)):
+        letters(Pen(K, "cf_metal_white"), text, w.p(a + 0.21, 0.08, z), 0.17, right=w.t, max_w=width, align="LEFT")
+    for e in ak.walls(box_uv(*AN_U, TV - 0.4, AN_V)):
+        if e.L < 4:                                                     # the two ends, not the road side and the back
+            letters(Pen(K, "cf_metal_white"), "Werklund School of Education", e.p(e.L / 2, 0.04, 3.55), 0.2,
+                    right=e.t, tint=(0.12, 0.11, 0.1), max_w=2.95)
+
+
 def link(K):
     """Entrance link between the tower and EDC (the whole of it: EDC draws none)."""
     link_front(K, across(SE_U, LV0, LV1), 0.3)
@@ -362,6 +379,7 @@ def build():
     penthouse(K)
     link(K)
     annex(K)
+    name_signs(K)
     return K
 
 

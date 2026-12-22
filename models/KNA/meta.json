@@ -5,9 +5,9 @@
     -114.1328741
   ],
   "height_m": 18.6,
-  "triangles": 8760,
-  "bytes": 151256,
-  "bytes_with_texture": 217056,
+  "triangles": 9770,
+  "bytes": 167768,
+  "bytes_with_texture": 233568,
   "draw_calls": 7,
   "materials": [
     "cf_brick_buff",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "KNA_md.glb",
-      "triangles": 5756,
-      "bytes": 106068,
-      "bytes_with_texture": 171868,
+      "triangles": 6766,
+      "bytes": 122964,
+      "bytes_with_texture": 188764,
       "draw_calls": 7,
       "materials": [
         "cf_brick_buff",

@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -456,6 +457,11 @@ def arches(K):
         if door:
             ak.entrance(K, w, x1, x2, leaf=0.93, head=2.32, top=2.4, recess=0.12, glass=GLASS, frame=(FRAME, (1, 1, 0.98)),
                         wall=(CREAM, PANEL), stone=(CREAM, GREY), opener=(x2 + 0.6, 1.0) if c == VAULT_U[0] else None)
+        if c == VAULT_U[0]:                                  # name over the SE doors [seen sv_plaza2, May 2026]
+            for i, text in enumerate(("Dr. Roger Jackson", "Kinesiology Complex", "Kinesiology A")):
+                letters(Pen(K, CREAM), text, w.p(x1 + 0.27, 0.03, 3.0 - 0.24 * i), 0.15, right=w.t, max_w=x2 - x1 - 0.32, align="LEFT")
+            with K.tinted((0.7, 0.08, 0.08)):
+                w.quad(K, "md", CREAM, x1 + 0.08, x1 + 0.19, 2.97, 3.17, 0.03)
         for x in (x1, x2):
             w.box(K, "lo", FRAME, x - 0.035, x + 0.035, 2.4 if door else 0, under(x - h) + 0.02, 0, 0.1)
         for z in (2.4, 4.8):
