@@ -149,6 +149,27 @@
 .tag.room:hover {
   color: var(--color-text-accent);
 }
+/* stairs, elevators, washrooms and ways out: the tile Explore's floor map has for them (tags.ts signs); the number shows once picked */
+.tag.room.sign:not(.picked) {
+  padding: 0;
+  font-size: 0;
+}
+.tag.room.sign::before {
+  content: "";
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--radius-inner);
+  outline: 1px solid var(--color-on-dark);
+  background: var(--poi) var(--icon) center / 1rem no-repeat;
+}
+.tag.room.exit {
+  pointer-events: none;
+}
+/* a pipe or duct shaft or a service space: a tap on it still names it */
+.tag.room.shaft:not(.picked) {
+  display: none;
+}
 @media (pointer: coarse) {
   .tag.room::after {
     inset: -0.75rem -0.5rem;
