@@ -34,50 +34,61 @@ View-only cmps: `../renders/view_only/cmp_vo_entry.jpg`, `../renders/view_only/c
 - LiDAR (HRDEM 2020, datum 1106.59 m asl; ground N/NE/E +0.2, S/SE/SW/W 0.0): flat roofs 4.1 m (345 m2, coping
   included) [lidar]; 5.5 m patches (96 m2: roof units, trees, the drum edge; not modelled) [lidar]; top 9.3 m
   over the hip [lidar]. Matches the City 3D Buildings ridge 1115.79 - 1106.5 = 9.3 m [seen].
-- Flat roofs at 3.8 m, teal coping band top 4.1 m [seen: photo proportions; lidar 4.1].
-- Hip roof over the central playroom: eave rectangle 16.4 x 10.9 m centred (-4.88, 1.96), long axis A
-  [seen: Esri]. Ridge 9.3 m [lidar]. Eave 5.0 m and the clerestory drum (3.8-5.0 m, inset 0.5 m) [inferred].
-- Entry gable: porch 6.2 m wide x ~4.5 m deep [seen: OSM + Esri], apex 8.0 m, eave 4.1 m [seen: photo
-  proportions], ridge along A, roof 4.6 m deep with 0.3 m overhang [inferred]; back gable wall [inferred].
-- Barrel-vault skylights on 0.3 m curbs: NW 4.2 x 8.4 m centred (-9.77, 14.35); SE 4.8 x 9.0 m centred
-  (5.3, -9.85); rise 0.75 x half-width [seen: Esri, rise inferred].
+- Flat roofs at 3.8 m. Parapet tops: NW and SE wings 4.1 m, middle part and the two S corner blocks 4.5 m [seen sv Jun
+  2026: ray-cast; lidar 4.1-4.6]. The higher parapet also crosses the roof on both sides of the hip [sat 2024-08-29].
+- Hip roof over the central playroom: eave rectangle 17.2 x 11.1 m centred (-4.5, 1.11), long axis A [sat 2024; lidar].
+  Ridge 9.3 m, eave 5.3 m [lidar; eave seen sv]. Stucco drum under it, green gutter [seen sv].
+- Entry gable: 5.0 m wide (the OSM porch is 6.2 m; its WSW side is moved in 1.2 m) [sat 2024: roof 4.7 m wide; sv
+  proportions], apex 7.0 m [lidar], eave 5.2 m [slope seen sv], roof 5.4 m deep [sat, lidar]; back gable wall [inferred].
+- Barrel vaults on 0.35 m curbs: NW 4.6 x 7.6 m centred (-9.49, 14.97); SE 4.8 x 9.4 m centred (6.82, -10.1); top 5.55 m
+  [sat 2024, lidar].
+
+## Remodel of 2026-12-21: what changed
+
+Positions come from ray casting the Street View shots onto the footprint, with the camera fitted to the wall corners
+(residual 0.2-0.4 deg on the S and W panos, 1.5 deg on the entrance pano). Fitted cameras: `vo_fit_*` in `build.py`.
+
+- Roofs: dark slate hip and gable, dark green vaults and mid-grey flats became pale green-white standing seam (0.45 m), mint
+  vaults and light cool grey [sv_W_h30, sv_S_h60 Jun 2026; Esri 2024-08-29].
+- S wing: red door and wide window moved from the SSE end wall to the WSW wall (edge 35), where the photos show them [sv_S_h60,
+  sv_S_h330 Jun 2026].
+- Brick: flat red paint became pink-tan brick with courses: a 0.85 m base on the walls, full height on part of the two S
+  blocks [sv_S_h60, sv_S_wing, sv_front_zoom Jun 2026].
+- W windows, parapet steps, stucco joint lines, plain arch edge, lower gable: as listed below.
 
 ## Entrances
 
 Street View refs (c) Google, Jun 2026, view-only (`refs/view_only/`, SHOTS.md); no free photo exists.
 
-- NNW main entrance A (no OSM node): semicircular arched portal in the gable front, tall, under a steep
-  gable [seen sv Jun 2026]. Arch infill = horizontal ribbed/louvre panel [seen sv Jun 2026]; below it a dark brown
-  door area in a brown-framed deep recess [seen sv Jun 2026]. Red-brown arch surround 0.3 m [inferred: SV shows plain
-  stucco jambs, kept from the UCalgary photos]. Door leaf count (2 x 0.9 m), glazing, transom, steps (none, level path) are
-  [inferred]: tree-occluded. Bike rack at the foot [seen sv, not modelled]. Model: `front_wall()` + `ak.entrance`.
-  Camera `ent_NNW`; before/after `renders/cmp_ent_NNW_before_after.jpg`; view-only check `renders/view_only/cmp_sv_front_zoom.jpg`.
-- S wing door: one flush dark-red leaf in a recessed wall at u 2.2-3.3 of edge 36, beside the 3x2 white window
-  grid [seen sv Jun 2026]. Camera `ent_S`.
-- W wing door: recessed dark door under a small flat canopy on two posts, play-yard side, edge 23 u 5.0-6.1
-  [seen sv Jun 2026]. Exact position along the wall [inferred]. Camera `ent_W`.
-- E door: OSM entrance node (14.9, 0.6), `{"entrance": "yes"}` (osm_doors.py CC; node id not looked up), snapped to
-  edge 4 (u 2.8 = its corner). Single 0.9 m glazed leaf at u 1.3-2.5 [inferred]. No pano within ~60 m on that side,
-  so existence and look are unverified [inferred]. Kept (OSM lists it). Camera `ent_E`.
+- NNW main entrance A (no OSM node): semicircular portal 2.9 m wide, top 4.55 m, plain stucco to the edge, horizontal slats
+  down to 2.45 m [seen sv_front_zoom]. Dark maroon doors in a deep recess [seen]; leaf count (2 x 0.9 m), recess depth 1.2 m,
+  level path [inferred]: a tree hides them. Bike rack not modelled. Camera `ent_NNW`.
+- S wing door: flush dark-red leaf on edge 35, u 0.45-1.4, left of a 3-light window with top lights [seen sv_S_h60, sv_S_h330].
+  Camera `ent_S`.
+- W door: dark door on edge 25, u 3.4-4.3 (it was on edge 23, where the photos show a window), beside a light flat canopy
+  on posts [seen sv_W_h30, sv_W_wing]; canopy depth 2.0 m [inferred]. Camera `ent_W`.
+- Play-yard door: dark opening on edge 27, u 4.15-5.0, against a 2-light window, behind a garden gazebo [seen sv_W_h30]; leaf
+  look [inferred].
+- E door: OSM entrance node (14.9, 0.6), `{"entrance": "yes"}`, snapped to edge 4 (u 2.8 = its corner). Single 0.9 m glazed
+  leaf at u 1.3-2.5 [inferred]. No pano within ~60 m on that side. Kept (OSM lists it). Camera `ent_E`.
+- A path leads to the recess between the two S blocks (edge 40) [sat 2024]; no photo shows a door, so none is modelled.
 
 ## Faces
 
-- Walls: beige stucco [seen sv Jun 2026]; coping/trim cream-white, not teal [seen sv Jun 2026] (earlier model: teal).
-- NNW (entry): gable with arched portal [seen]. NNW walls of the NE wing: stucco with coping [seen].
-- S/SSE wing (edges 36, 40, 44): red-brick base band ~1 m [seen sv Jun 2026], stucco above, flat roofs with stepped-up
-  stucco parapet blocks [seen sv Jun 2026; step positions and 0.6 m height inferred]. Window sill ~1 m.
-- Windows: white frames, grouped 2-3 pane (3x2 grid at S door; 2-light and narrow windows) not an even ribbon
-  [seen sv Jun 2026]. Group positions on the other walls repeat the rhythm: [inferred]. Walls with no photo (N, E,
-  NE wing, SW) use the same rhythm and stucco [inferred].
-- Roofs: hip and gable in light grey/green standing-seam metal [seen sv + Esri; the 1993 photo shows red]. Skylights
-  pale green-grey [seen: Esri]. Flat roofs: membrane [seen].
+- Walls: beige stucco with thin joint lines at 3.1 m (and 2.35 m on edges 22, 23, 33), metal coping close to the stucco colour,
+  brick base [seen sv Jun 2026].
+- W (edges 22-31): white-framed groups of 2-3 lights under top lights, about 0.95-2.15 m, at measured positions [seen sv_W_h30,
+  sv_W_wing, sv_front_zoom]. Left end of the group on edge 29 [inferred]: behind a tree.
+- S blocks (edges 36, 44): deep stucco band from 2.6 m to the top, wall set back 0.27 m under it; half stucco with one
+  window, half brick with a narrow window, pier at the end [seen sv_S_h60, sv_S_wing].
+- N, E and the recess between the S blocks: no photo from 2020 or later. One window group per wall, brick base and joints
+  carried over from the W face [inferred].
 
 ## Materials
 
-stucco (beige tint), trim_white (cream-white tint: coping, sills, window frames), glass_blue, mullion_silver, metal_silver (grey tint: hip and
-gable roofs), roof_grey (membrane, skylight curbs), glass_green (vaults). The surround is stucco tinted red-brown.
+stucco (beige), brick_buff (pink tint), trim_white (window frames, coping; tinted: standing-seam roofs and vaults), roof_white (cool grey
+tint: flat roofs), glass_blue (neutral tint), mullion_silver (door frames).
 
 ## Not modelled
 
-Playground sheds, the dark canopy/shade structure on the WSW side (outside the OSM footprint),
-fences, rooftop vents and mechanical units, the louvre on the gable side wall [seen in 1993 photo].
+Playground sheds, gazebos and fences (outside the OSM footprint), wall lights, rooftop vents and mechanical units, bike rack.
