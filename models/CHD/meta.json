@@ -4,49 +4,47 @@
     51.0764481,
     -114.1296185
   ],
-  "height_m": 30.2,
-  "triangles": 8324,
-  "bytes": 131892,
-  "bytes_with_texture": 312736,
-  "draw_calls": 8,
+  "height_m": 30.55,
+  "triangles": 14654,
+  "bytes": 263240,
+  "bytes_with_texture": 364728,
+  "draw_calls": 7,
   "materials": [
-    "cf_aggregate",
-    "cf_glass_dark",
+    "cf_glass_clear",
     "cf_mullion_black",
-    "cf_mullion_silver",
-    "cf_precast_cream",
-    "cf_roof_gravel",
+    "cf_roof_grey",
     "cf_rooftop_mech",
-    "cf_sandstone"
+    "cf_sandstone",
+    "cf_stucco",
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "CHD_md.glb",
-      "triangles": 4170,
-      "bytes": 75264,
-      "bytes_with_texture": 256108,
-      "draw_calls": 8,
+      "triangles": 6380,
+      "bytes": 106964,
+      "bytes_with_texture": 208452,
+      "draw_calls": 7,
       "materials": [
-        "cf_aggregate",
-        "cf_glass_dark",
+        "cf_glass_clear",
         "cf_mullion_black",
-        "cf_mullion_silver",
-        "cf_precast_cream",
-        "cf_roof_gravel",
+        "cf_roof_grey",
         "cf_rooftop_mech",
-        "cf_sandstone"
+        "cf_sandstone",
+        "cf_stucco",
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "CHD_lo.glb",
-      "triangles": 2118,
-      "bytes": 40280,
-      "bytes_with_texture": 92738,
+      "triangles": 2166,
+      "bytes": 44404,
+      "bytes_with_texture": 60148,
       "draw_calls": 3,
       "materials": [
-        "cf_glass_dark",
-        "cf_precast_cream",
-        "cf_roof_gravel"
+        "cf_glass_clear",
+        "cf_roof_grey",
+        "cf_stucco"
       ]
     }
   },
@@ -57,5 +55,5 @@
   "storeys": 6,
   "osm_crosscheck": "way/4973053 (Craigie Hall, whole complex)",
   "footprint": "UCalgary plan outlines CHD F01-F06, P1 placed by data/layout.json",
-  "notes": "Block D only; ends 5 cm short of CHE (W) and CHC (E); the F04-F06 overhang and P1 stand on the CHC roof (walls from 13.02 m, no soffit)."
+  "notes": "Block D only; ends 5 cm short of CHE (W) and CHC (E); the F04-F06 overhang, shaft and P1 stand on the CHC roof (walls from 12.4 m, no soffit)."
 }

@@ -31,12 +31,13 @@ No Street View or free photo covers the NW face west of the core or the west cor
 
 | Part | Footprint (u, v) | z | Mark |
 |---|---|---|---|
-| Slab | u -21.3..20.1, slot plane v -7.65 / 5.95, piers 0.4 proud | -1.8..26.0 roof, 26.6 coping/teeth | [plan] [lidar 27.6 above datum] |
+| Slab | u -21.3..20.1, wall plane v -7.65 / 5.95, ribs 0.3 proud | -1.8..26.0 roof, 26.6 coping/blocks | [plan] [lidar 27.6 above datum] |
 | Storeys | 6 x 4.35 m (F01-F06), B1 below | | [lidar roof / 6; matches CHC] |
 | West core | u -25.65..-21.3, v -4.3..9.3, NW bump to u -18.6 | to 26.6 | [plan F04] [lidar 25.6-25.9] |
 | F01 vestibule | u -25.65..-21.1, v 9.3..12.3 | 0..4.0 | [plan F01] height [inferred] |
 | East core + glass stair | u 19.8..24.66, v -7.1..7.65 | to 26.6 | [plan F04] [lidar 27.7] |
-| F04-F06 overhang over CHC | u 24.6..28.1, v -1.0..7.65 | 13.02..26.0 | [plan F04-F06]; walls start 2 cm above the CHC roof (13.0), no gap [seen SV east] |
+| F04-F06 overhang over CHC | u 24.6..28.1, v -1.0..7.65 | 12.4..26.0 | [plan F04-F06]; walls start inside the CHC roof, no gap [seen SV east] |
+| Shaft E of the stair, over CHC | u 24.6..27.9, v -4.0..-1.0 | 12.4..26.6 | [aerial 2026, seen sv_east]; absent from the plans |
 | P1 stone tower | u 19.8..28.1, v -1.0..7.65 | 26.0..30.2 | [plan P1] [lidar 31.8 above datum] |
 | NE F01 bump | u 19.9..24.3, v 7.65..8.9 | 0..4.2 | [plan F01] height [inferred] |
 
@@ -44,27 +45,27 @@ Ground: SE side 1.6 m below F01, NW and E sides at F01 level [lidar]; walls star
 
 ## Facades
 
-SE slab face:
-- 13 light grey-beige precast piers, 12 slots 1.4 m wide on a 3.05 m bay [plan saw-tooth, seen SV].
-- In each slot per storey: exposed-aggregate spandrel panel, then a window ~1.4 m tall with a
-  centre mullion, recessed 0.15 m [seen SV detail]. Taller F06 windows under the fascia [seen ref1].
-- B1 windows low in the middle slots where the grade drops [seen SV].
-- Projecting fascia with a tooth over each pier [seen SV, ref1, fl; teeth seen from above in sat].
-- Solid end bay (u 15.4..20.1) [plan]; then the glass stair, recessed 0.55 m, dark frames,
-  stone jambs [seen ref1, SV]; the stair's stone east face [seen SV].
+- SE face [seen sv_se_mid, sv_east May 2026]: bay 3.05 m = window field, cream rib 0.32 m, windowless aggregate field with
+  a ledge per storey, rib. 13 window columns (the 13th beside the glass stair: commons_1, sv_east). F01-F05: white sash
+  1.2 x 1.8 m, one horizontal meeting rail, sill 1.5 m over the floor. Concrete foot from z -0.1 with a basement window
+  under every column.
+- F06: a dark window 2.85 m high in every half bay, under aggregate blocks that project 0.7 m, one per half bay [seen
+  commons_1 2016, unchanged in sv_east May 2026].
+- NW face: same bays, no basement windows [inferred; aerial 2026 shows the blocks].
 
-NW slab face: same pier/slot rhythm, 12 slots [plan F04, approx.], taller F06 windows [seen fl
-east part; west part inferred].
+East end [seen sv_east May 2026, commons_1 2016]: glass stair with one mullion near its W side and rows of dark glass and
+pale spandrels by turns (second row from the top is dark in 2026); dark brown side wall, 3.1 m deep; then a shaft over the CHC roof
+(front at v -4.0 [aerial 2026]): aggregate strip, dark brown panel that turns the corner, cream strip; then the tower of
+pale coursed split stone (single ledge stones stand out in hi), with a dark vertical joint on its E face and a louvre of dark
+fins on its SE face. NE core NW face: stone with a full-height glass strip [seen fl 2011].
 
-East end: light panelled F04-F06 overhang over the CHC roof (SE and E faces) [seen SV, ref1];
-stone NE core with a full-height glass strip rising into P1 [seen fl]; P1 stone with a dark
-louvred plant panel at its SW corner [seen ref1, SV].
+West core: full-height glazed stair on the SE face, light frames [seen sv_se_mid]; W end wall of brown-grey split stone with a 1.5 m
+cream strip at its NW corner [seen sv_wcore_a May 2026]; NW face cream [inferred]. Vestibule glazed NW front [inferred].
 
-West core: full-height glazed stair on the SE face, light frames [seen SV]; W and NW faces
-cream precast [inferred; CHE hides most of the W face]. Vestibule glazed NW front [inferred].
+Roof: grey gravel, cream coping, long glazed strip with cross frames, u -13..16.5 [aerial 2026]; P1 roof gravel [aerial 2026].
 
-Roof: gravel, white coping [sat]; long glazed strip with cross frames SE of the slab centre
-line, u -13..16.5 [sat]; P1 roof gravel [inferred].
+Changed on 2026-12-21: 1.65 m wide piers, square windows with a vertical mullion, the cream box over CHC, the smooth
+orange stone and the cream west end wall are gone.
 
 ## Entrances
 
@@ -78,8 +79,7 @@ OSM `entrance` nodes (data/osm_paths.json, ODbL) within ~3 m of the walls; ent_S
 
 - CHE (W): CHD west face at u -25.65, 5 cm short of the CHE wall (u -25.7) [plan].
 - CHC (NE): CHD east line (24.66, -7.1) -> (24.30, 7.65) stays 5+ cm inside the shared line;
-  the overhang walls start at 13.02 m, 2 cm above the CHC roof (13.0; LiDAR ~13.1), with no
-  soffit face, so no slit shows between them. LiDAR puts the P1/overhang edges ~1.8 m further E and
+  the overhang and shaft walls start at 12.4 m, under the CHC roof deck, with no soffit face. LiDAR puts the P1/overhang edges ~1.8 m further E and
   S than the plan, but CHC's own SE/NE faces read 1-2.5 m outward too (blur, lean): plan kept. CHC's white penthouse (~18.3 m) stands SE of the overhang, not under it.
 - RT link touches CHE/CHF, not CHD. No CHF/CHG link meets a CHD wall.
 
@@ -95,6 +95,6 @@ OSM `entrance` nodes (data/osm_paths.json, ODbL) within ~3 m of the walls; ent_S
 
 ## Known gaps
 
-- Panel joints, the pier chamfers and door hardware beyond ak.entrance is not modelled.
-- NW slot positions are approximate; the west core's W/NW faces and the vestibule are inferred.
-- The overhang base depends on CHC's roof height (13.0); recheck if CHC's roof moves.
+- Rib chamfers and panel texture relief are not modelled.
+- NW slot positions are approximate; the west core's NW face, the vestibule and the NE door are inferred: no photo from 2020 or later.
+- The overhang base depends on CHC's roof height (deck 12.7 in this frame; walls start at 12.4); recheck if CHC's roof moves.
