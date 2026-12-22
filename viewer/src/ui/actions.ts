@@ -13,6 +13,8 @@ import type { Building, BuildingRef, Hit, Layer, Spot, View } from "./store.ts";
 export interface Actions {
   /** spotsOnly: no buildings; best: only the hits matching as well as the first. */
   search(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
+  /** search, or what matches the most words when nothing matches them all (search.ts): for a list someone picks from. */
+  closest(q: string): Hit[];
   pickRoom(r: Spot): void;
   /** Pin the best-matching rooms and places of the search for q on the map at once (map/places/shown.ts). */
   showAll(q: string): void;

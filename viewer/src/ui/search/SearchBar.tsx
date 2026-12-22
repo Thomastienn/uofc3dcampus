@@ -3,7 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { List } from "@astryxdesign/core/List";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -22,8 +22,9 @@ import { StaffHits, useStaffHits } from "../../staff/StaffHits";
 import type { Person } from "../../staff/staff";
 import { CampusMenu } from "../CampusMenu";
 import { size } from "../Header";
-import { actions, hitKey, isSpot, type UIState } from "../store";
-import { norm, nothingMatches } from "./results";
+import { BUILDING_NAMES } from "../../map/places/places";
+import { actions, hitKey, isSpot, spotName, type Hit, type UIState } from "../store";
+import { aboveSubject, norm, nothingMatches } from "./results";
 
 /** Searches offered under the empty, focused search field: they show what search finds, courses and events too. */
 const CHIPS: [label: string, q: string, icon: typeof Bus][] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Events", "events", CalendarDays], ["Courses", "courses", GraduationCap], ["Book a room", "bookable", CalendarCheck]];
@@ -60,7 +61,11 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   const ds = useDeferredValue(norm(q) ? s : null);
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
   const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq);
-  const hits = all.length + staff.hits.length +courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0), spots = all.filter(isSpot).length;
+  const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0);
+  // no guess at a place while something else is what was asked for, or while a list is still for the old query
+  const guesses = useMemo(() => (norm(dq) && !all.length && !others ? actions.closest(dq) : []), [dq, all, others]);
+  const places = all.length ? all : guesses, hits = places.length + others, spots = places.filter(isSpot).length;
+  const top = courses.subject ? aboveSubject(dq, places.map((h) => (isSpot(h) ? [spotName(h)] : [h.name, ...(BUILDING_NAMES[h.id] ?? [])]))) : 0;
   const done = () => {
     pending.current = "";
     setQ("");
@@ -86,6 +91,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
     const next = buttons.indexOf(e.target as HTMLButtonElement) + (e.key === "ArrowDown" ? 1 : -1);
     (buttons[next] ?? row.current?.querySelector("input"))?.focus();
   }
+  const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => (isSpot(x) ? actions.pickRoom(x) : actions.selectBuilding(x.id), done())} />;
   const courseHits = <CourseHits {...courses} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
   const eventHits = <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />;
   const staffHits = <StaffHits hits={staff.hits} onPerson={(p) => (onPerson(p), done())} />;
@@ -128,10 +134,13 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
               {events.asked && eventHits}
               {staff.asked && staffHits}
               {courses.first && courseHits}
-              {all.map((x) => <HitItem key={hitKey(x)} h={x} onPick={() => (isSpot(x) ? actions.pickRoom(x) : actions.selectBuilding(x.id), done())} />)}
+              {!!guesses.length && <ListItem label={`Nothing matches all of “${q}”. Closest:`} />}
+              {places.slice(0, top).map(placeHit)}
+              {courses.subject && courseHits}
+              {places.slice(top).map(placeHit)}
               <BookHits hits={book} onPick={done} />
               {!staff.asked && staffHits}
-              {!courses.first && courseHits}
+              {!courses.first && !courses.subject && courseHits}
               {!events.asked && eventHits}
               {!dates.asked && dateHits}
             </List>

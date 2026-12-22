@@ -8,7 +8,7 @@ Project-specific guidance for AI coding agents.
   - `bake/` offline node scripts that write the git-ignored files under `../data/` (order: `package.json` `bake`, `models`)
   - `src/campus/` buildings, floors, plan drawing (`plan/`), exterior models, what is picked and what shows for it (`selection/`), the order everything loads in (`loadSequence.ts`), and the map as a past year (`years/`)
   - `src/map/ground/` OSM ground, roads, map dressing, terrain
-  - `src/map/places/` POIs, campus places, amenities, car parks (`parking/`), the cards and rows of places (`cards/`), walking loops (`loops.ts`, from `data/loops.json`), label declutter, fuzzy match
+  - `src/map/places/` POIs, campus places, amenities, car parks (`parking/`), the cards and rows of places (`cards/`), walking loops (`loops.ts`, from `data/loops.json`), label declutter, fuzzy match (`match.ts`) and what search lists first (`rank.ts`)
   - `src/map/location/` GPS you-are-here dot, heading, motion, walk-in floor tracking and indoor dead reckoning on the nav graph (`reckon.ts`)
   - `src/interior/` props (those read off a floor's plan in `planProps/`), stairs, walk-view clipping
   - `src/route/` routing, its panels, the way in words (`steps.ts`), the nav graphs (`graphs.ts`), the nearest places by the walk and the door a route leaves or enters a building by (`walks.ts`), picking the start (`start/`: the Directions panel, places used lately, suggested starts), the route's lines and marks on the map (`line/`), playback, minimap and walk track (`walkthrough/`), and the reach map (`reach/`: everywhere within some minutes' walk of a place)

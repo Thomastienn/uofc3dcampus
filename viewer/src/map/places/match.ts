@@ -3,10 +3,12 @@
 // ST 148; "lot" does not find Life Sciences Innovation Hub. Scores are a few coarse steps, so equal matches are left
 // for search.ts to order by distance. Pure, so it can be tested.
 
-/** A query word is a whole word of the text, starts one, runs over the starts of several, or is one typo off. */
-const EXACT = 8, PREFIX = 6, HUMPS = 4, TYPO = 3;
-/** Added when the match is at the text's first word: "hall" puts Hall of Fame over MacEwan Hall. */
-const FIRST = 2;
+/** A query word is a whole word of the text, starts one or is its plural, runs over the starts of several, or is one typo off. */
+export const EXACT = 8;
+const PREFIX = 6, HUMPS = 4, TYPO = 3;
+/** Added when the match is at the text's first word: "hall" puts Hall of Fame over MacEwan Hall. Small, as few people start
+ *  from the first word: "library" is the Taylor Family Digital Library before the Library book return (rank.ts). */
+const FIRST = 1;
 
 /** Lower-case words without accents or apostrophes ("carls" finds Carl's Jr., "stor" Stör), split at camelCase and at
  *  a letter-to-digit step too: MacEwan is mac, ewan and ST148 is st, 148; 104A stays one word. Prepare a text once. */
@@ -35,15 +37,20 @@ function typo(term: string, text: string): boolean {
   return rest(i + 1, i + 1) || rest(i + 1, i) || rest(i, i + 1) || (term[i] === text[i + 1] && term[i + 1] === text[i] && rest(i + 2, i + 2));
 }
 
+/** "washrooms" and "libraries" for washroom and library. */
+const plural = (term: string, w: string) => w.length > 2 && (term === `${w}s` || (w.endsWith("y") && term === `${w.slice(0, -1)}ies`));
+
 /** How well one word of a query matches a text's words, 0 for no match. typos: also one typo off, its first letter right.
- *  first: added at the text's first word; 0 compares only how the word matches. */
-export function termScore(term: string, ws: string[], typos = false, first = FIRST): number {
+ *  first: added at the text's first word; 0 compares only how the word matches. runs: also over the starts of several
+ *  words, which suits a name and not a sentence: "mac hall" is not "Materials collected on all campuses".
+ *  Up to three letters are initials, from the first word on: "es" is not MacEwan Student Centre. */
+export function termScore(term: string, ws: string[], typos = false, first = FIRST, runs = true): number {
   let best = 0;
   for (let i = 0; i < ws.length && best < EXACT + first; i++) {
     const w = ws[i];
     if (w[0] !== term[0]) continue;
     // a typo is read against the words run together, so "macewna" is off MacEwan
-    const s = w === term ? EXACT : w.startsWith(term) ? PREFIX : humps(term, 0, ws, i) ? HUMPS : typos && typo(term, ws.slice(i).join("")) ? TYPO : 0;
+    const s = w === term ? EXACT : w.startsWith(term) || plural(term, w) ? PREFIX : runs && (i === 0 || term.length > 3) && humps(term, 0, ws, i) ? HUMPS : typos && typo(term, ws.slice(i).join("")) ? TYPO : 0;
     if (s) best = Math.max(best, s + (i ? 0 : first));
   }
   return best;
