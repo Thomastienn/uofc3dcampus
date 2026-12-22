@@ -59,8 +59,8 @@ function campus() {
     const ground = head.ground ?? [];
     for (const p of [...ground, ...floorParts]) {
       const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
-      // mesh.ts mesh(): walls expand 6 int16 per segment to 18 (two triangles) and get float32 normals
-      geometry += wall ? p.len * 3 * 2 + p.len * 3 * 4 : p.len * 2;
+      // mesh.ts mesh(): walls expand 6 int16 per segment to 18 (two triangles) and get a 4-byte normal at each of the 6 corners
+      geometry += wall ? p.len * 3 * 2 + p.len * 4 : p.len * 2;
       if (p.col !== undefined) geometry += p.len;
     }
     for (const p of ground) {

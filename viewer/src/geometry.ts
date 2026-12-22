@@ -174,6 +174,13 @@ export function wallQuads<T extends Float32Array | Int16Array>(seg: T): T {
   return out;
 }
 
+/** Unit normals (xyz floats) in 4 bytes each instead of 12: normalized int8 xyz and a spare byte, as GPUs want 4-byte steps. */
+export function packNormals(n: ArrayLike<number>): Int8Array {
+  const out = new Int8Array((n.length / 3) * 4);
+  for (let i = 0, o = 0; i < n.length; i += 3, o += 4) for (let c = 0; c < 3; c++) out[o + c] = Math.round(n[i + c] * 127);
+  return out;
+}
+
 /** Quantize to normalized int16 per axis; `axis[i % axis.length]` says which xyz axis value i is on. */
 export function quantize(v: number[], axis: number[]) {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];

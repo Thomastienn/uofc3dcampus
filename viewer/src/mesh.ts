@@ -1,7 +1,7 @@
 // Baked .bin parts (bin.ts) as three.js meshes, for the buildings and the map under them.
 import * as THREE from "three";
 import { buffers, squares, type Part } from "./bin";
-import { wallQuads } from "./geometry";
+import { packNormals, wallQuads } from "./geometry";
 import { litGround } from "./lighting/look";
 import { surface } from "./life/hooks";
 
@@ -35,7 +35,7 @@ export function mesh(buf: ArrayBuffer, body: number, p: Part, onGround = false):
   if (col) g.setAttribute("color", new THREE.BufferAttribute(col, 3, true));
   if (onGround) index?.reverse(); // the map is baked bottom up (grass, roads, paths, paint): the top first, so what it covers is not shaded
   if (index) g.setIndex(new THREE.BufferAttribute(index, 1));
-  if (wall) g.computeVertexNormals();
+  if (wall) g.computeVertexNormals(), g.setAttribute("normal", new THREE.BufferAttribute(packNormals(g.attributes.normal.array), 4, true));
   g.computeBoundingSphere(); // frustum culling needs it, and positions are gone after upload
   for (const a of [...Object.values(g.attributes), ...(g.index ? [g.index] : [])]) (a as THREE.BufferAttribute).onUpload(release);
   const o = p.mat === "line" ? new THREE.LineSegments(g, mats.line) : new THREE.Mesh(g, onGround && p.mat === "fill" ? mats.ground : mats[p.mat]);

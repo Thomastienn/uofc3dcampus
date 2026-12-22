@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { quantize, rings, triangulate, wallQuads } from "./geometry.ts";
+import { packNormals, quantize, rings, triangulate, wallQuads } from "./geometry.ts";
 
 const area = (tris: [number, number][][]) =>
   tris.reduce((s, [a, b, c]) => s + Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2, 0);
@@ -28,6 +28,15 @@ test("wallQuads expands one segment to two triangles spanning y0..y1", () => {
   assert.equal(q.length, 18);
   assert.deepEqual([...q.subarray(0, 9)], [0, 1, 0, 2, 1, 0, 2, 3, 0]);
   assert.deepEqual([...q.subarray(15)], [0, 3, 0]);
+});
+
+test("packNormals keeps a direction within half a degree, in 4 bytes", () => {
+  const n = [1, 0, 0, 0, -1, 0, Math.SQRT1_2, 0, -Math.SQRT1_2, 0.6, 0, 0.8, Math.cos(1), 0, Math.sin(1)], q = packNormals(n);
+  assert.equal(q.byteLength, (n.length / 3) * 4);
+  for (let i = 0; i < n.length / 3; i++) {
+    const [x, y, z] = q.subarray(i * 4), dot = x * n[i * 3] + y * n[i * 3 + 1] + z * n[i * 3 + 2];
+    assert.ok(Math.acos(Math.min(1, dot / Math.hypot(x, y, z))) < Math.PI / 360);
+  }
 });
 
 test("quantize round-trips within 1/32767 of each axis half-range", () => {
