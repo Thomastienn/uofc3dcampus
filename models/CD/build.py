@@ -1,7 +1,7 @@
 """CD (Cascade Hall) exterior on archkit. Sources, tags and gaps: refpack/REFS.md.
 
-Residence of pale buff brick on a sawtooth plan. Each long wall has a white-framed glazed bay stack between two columns of
-white windows with teal lintels; south stacks carry open louvres. Grey metal entrance box under a grey-green stair recess.
+Residence of pale buff brick (visible courses) on a sawtooth plan. Each long wall has a white-framed glazed
+bay stack between two columns of white windows with teal lintels; south stacks carry open louvres. Pale metal entrance box under a grey-green stair recess.
 Facades follow Street View of Jun-Aug 2026, roofs the City aerial of Sep 2026, heights LiDAR 2020.
 
 Run inside Blender (headless is fine):
@@ -22,11 +22,13 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 2                         # ref1_cd_s (S front), ref2_cd_e (E wing)
-# The wall is pale buff brick, sunlit (234, 229, 194) [seen sv_chamfer 2026-08]. cf_brick_buff is far darker and a tint only
-# darkens, so the cream precast stands in for it: right colour, no brick courses.
-BRICK, GLASS, WHITE, SILVER = "cf_precast_cream", "cf_glass_blue", "cf_trim_white", "cf_metal_silver"
+# The wall is pale buff brick, sunlit (234, 229, 194), in units of 0.3 x 0.1 m [seen sv_chamfer 2026-08]. cf_brick_buff is far
+# darker and a tint only darkens, so this is the library's brick relief on its white sheet, tinted buff in build(). Lo merges
+# the white parts into it: on a white sheet they keep their own colours.
+BRICK, GLASS, WHITE, METAL = "cf_brick_white", "cf_glass_blue", "cf_trim_white", "cf_metal_white"
+ak.LIB[BRICK] = {**ak.LIB["cf_brick_buff"], "base": ak.LIB["cf_roof_white"]["base"], "tile_m": 1.8}
 CONC, ROOFM = "cf_concrete_grey", "cf_roof_grey"
-LO_MERGE = {CONC: BRICK, WHITE: BRICK, SILVER: BRICK}
+LO_MERGE = {CONC: BRICK, WHITE: BRICK, METAL: BRICK}
 TEAL, PANEL, STAIR = (0.3, 0.47, 0.55), (0.88, 0.95, 0.93), (0.62, 0.64, 0.54)   # on WHITE: lintels, spandrels, stair cladding
 ROOFC = (0.96, 0.95, 0.91)       # neutral grey roof [seen City aerial 2026-09]
 ST, N = 2.95, 5                  # storey height, storeys [lidar: roof 15.5 m over datum, floor 0 = datum + 0.4]
@@ -210,26 +212,35 @@ def roof(K, ring, z, h, side, rgb=(1, 1, 1)):
 
 
 def entrance_box(K, w):
-    """Main entrance: grey metal box standing out of the stair recess; two pairs of doors under a deep canopy whose soffit rises
+    """Main entrance: pale metal box standing out of the stair recess; two pairs of doors under a deep canopy whose soffit rises
     to the front [seen sv_main 2026-06, ref1; plan size from the City aerial 2026-09]."""
-    a, b, D, F, zt = 0.45, 5.8, 4.4, 8.3, 4.05               # u span, door plane, canopy front, top
+    a, b, D, F, zt = 0.45, 5.8, 4.4, 7.6, 4.05               # u span, door plane, canopy front, top
     P, t = w.p, (*w.t, 0)
     nt = tuple(-c for c in t)
     for u, f in ((a, nt), (b, t)):
-        K.face("lo", SILVER, [P(u, 0, 0), P(u, D, 0), P(u, D, zt), P(u, 0, zt)], f)
-        K.face("lo", SILVER, [P(u, D, 2.35), P(u, F, 3.1), P(u, F, zt), P(u, D, zt)], f)
-    w.quad(K, "lo", SILVER, a, b, 3.1, zt, o=F)
+        K.face("lo", METAL, [P(u, 0, 0), P(u, D, 0), P(u, D, zt), P(u, 0, zt)], f)
+        K.face("lo", METAL, [P(u, D, 2.35), P(u, F, 3.1), P(u, F, zt), P(u, D, zt)], f)
+    w.quad(K, "lo", METAL, a, b, 3.1, zt, o=F)
     with K.tinted((0.86, 0.87, 0.88)):
         K.face("lo", WHITE, [P(a, D, 2.35), P(b, D, 2.35), P(b, F, 3.1), P(a, F, 3.1)], (0, 0, -1))
+    under = lambda u, s: P(u, D + s * (F - D), 2.335 + s * 0.75)
+    with K.tinted((0.4, 0.4, 0.38)):                         # panel joints of the soffit, running on up the fascia
+        for u in (2.0, 3.5, 5.0):
+            K.face("hi", WHITE, [under(u - 0.015, 0), under(u + 0.015, 0), under(u + 0.015, 1), under(u - 0.015, 1)], (0, 0, -1))
+            w.quad(K, "hi", WHITE, u - 0.015, u + 0.015, 3.1, zt, o=F + 0.01)
+        for s in (0.33, 0.67):
+            K.face("hi", WHITE, [under(a, s), under(b, s), under(b, s + 0.01), under(a, s + 0.01)], (0, 0, -1))
+    for u in (1.25, 4.25):                                   # lights
+        K.face("hi", WHITE, [under(u + x, 0.5 + y) for x, y in ((-0.1, 0.0), (0.0, -0.03), (0.1, 0.0), (0.0, 0.03))], (0, 0, -1))
     ring = [P(u, o, 0)[:2] for u, o in ((a, 0.02), (a, F), (b, F), (b, 0.02))]
-    roof(K, ring, zt - 0.15, 0.15, SILVER)
+    roof(K, ring, zt - 0.15, 0.15, METAL)
     d = ak.walls([P(u, o, 0)[:2] for u, o in ((a, D), (b, D), (b, 0), (a, 0))])[0]
     for u0, u1 in ((0, 0.7), (4.65, d.L)):
-        d.quad(K, "lo", SILVER, u0, u1, 0, 2.35)
+        d.quad(K, "lo", METAL, u0, u1, 0, 2.35)
     d.quad(K, "lo", GLASS, 2.55, 2.8, 0, 2.35)               # fixed glass between the pairs
     for u0 in (0.7, 2.8):
         ak.entrance(K, d, u0, u0 + 1.85, z=0.0, doors=2, leaf=0.83, head=2.3, top=2.35, recess=0.0, glass=GLASS,
-                    frame=WHITE, wall=SILVER, stone=CONC)
+                    frame=WHITE, wall=METAL, stone=CONC)
 
 
 def stair_wall(K, w):
@@ -313,7 +324,7 @@ def annex(K):
 
 def build():
     K = ak.Kit()
-    K.tint[BRICK] = (1.0, 0.985, 0.93)
+    K.tint[BRICK] = (0.935, 0.88, 0.745)
     K.tint[ROOFM] = ROOFC
     osm = mk.ring(O["osm_footprint"])
     # low end blocks: OSM vertices 13..21 (W) and 61..68 (E), roof one storey down
@@ -334,6 +345,8 @@ def build():
         mx, my = w.p(w.L / 2, 0, 0)[:2]
         if w.n[1] < -0.7 and abs(my + 24.3) < 0.4 and w.L > 10:      # south face above the low blocks
             w.quad(K, "lo", BRICK, 0, w.L, LOW, TOP)
+            if mx > 0:                                       # its west end sticks out past the E block
+                w.quad(K, "lo", BRICK, 0, east[0][0] - w.p(0, 0, 0)[0] + 0.05, 0, LOW)
         elif near(w, -6.4, -4.5):
             stair_wall(K, w)
         elif near(w, -48.3, -23.1) or near(w, 36.1, -22.9):
@@ -343,8 +356,12 @@ def build():
         else:
             wall(K, w, N)
             if near(w, 49.0, 10.1):                          # low glazed box in the notch [seen sv_chamfer, aerial]
-                w.box(K, "md", GLASS, 2.7, 5.95, 0, 0.75, 0.0, 1.5)
-                w.box(K, "md", WHITE, 2.65, 5.97, 0.75, 1.25, 0.0, 1.55)
+                w.box(K, "md", WHITE, 2.65, 5.97, 0, 1.25, 0.0, 1.5)
+                for i in range(5):                           # white panels over a low row of glass
+                    u = 2.65 + i * 0.664
+                    w.quad(K, "md", GLASS, u + 0.04, u + 0.624, 0.08, 0.48, o=1.515)
+                    if i:
+                        white(K, w, "hi", u - 0.012, u + 0.012, 0.54, 1.2, 1.51, (0.6, 0.62, 0.63))
     roof(K, tall, ROOF, PAR, BRICK)
     annex(K)
     penthouse(K, mk.rect(-6.5, 4.4, 5.6, 7.7), 19.6, 0.6)
@@ -356,7 +373,8 @@ def build():
     for x, y in ((-44.8, 13.7), (-43.3, 8.4), (-44.8, 1.8), (-30.7, 1.2), (-15.3, 1.2), (0.7, 1.2), (16.1, 1.4), (-44.8, -14.7),
                  (31.7, -14.7), (47.0, 26.8), (47.0, 17.4), (39.2, 9.0), (-44.7, -25.7)):   # vents [seen aerial 2026-09]
         z = LOW if y < -24.4 else ROOF
-        ak.prism(K, mk.rect(x, y, 0.6, 0.6), z, z + 1.0, SILVER, SILVER, tag="hi")
+        with K.tinted((0.75, 0.76, 0.78)):
+            ak.prism(K, mk.rect(x, y, 0.6, 0.6), z, z + 1.0, METAL, METAL, tag="hi")
     return K
 
 
