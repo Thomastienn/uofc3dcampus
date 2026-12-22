@@ -35,11 +35,24 @@ so walls start at z = -0.6). LiDAR has crane jibs over the roof (MacKimmie works
 | Twin white ducts N and S of the penthouse, W side | traced from the satellite | 29.9-31.2 | [sat], position +-2 m |
 | Level-02 pedway to MacKimmie Block | plan F02 | 5.1-9.8 | [plan, seen sv_E5] |
 
+### Facade pass, 2026-12-21 (newest photos win)
+
+| What | Now | Source, date |
+|---|---|---|
+| Tower pattern | Traced cell by cell (`PATTERN`, 0.75 m cells, N 0.845 m) from rectified photos. Two tones: opaque pale green glass panels and one dark glass, thin flush joints, two level joints per storey, a white fin at one edge of each dark strip | W F04-F06: sv_W_main, Jul 2026 (N 72 m; behind trees beyond [inferred: same rhythm]). N: ref1, 2013, the same pattern in sv_N, Jul 2026. E: aerial, Sep 2026, all six storeys, and models/MT/refs/view_only/sv_S_door.png, Sep 2026; E F01-F02 N of the pedway lie in shade [inferred] |
+| F03 | Greenish vision-glass band on W and most of N; E keeps the panel pattern on F03 | sv_W2, Jul 2026; sv_N, Jul 2026; sv_S_door, Sep 2026 |
+| S face | N end mirrored, E rows wrapped on the part to grade [inferred]. No photo from 2020 or later; Street View has no pano S of it (tried 51.07683,-114.12948 and 51.07692,-114.12925 on 2026-12-21) | - |
+| Wing veil | See-through net of 6.5 cm strips at 0.2 m, lower edge bent out 0.45 m on struts, light posts at 6 m; lo uses one solid sheet of the mixed colour | sv_W2, sv_W_main, Jul 2026 |
+| Wing glazing | Thin silver grid at 2.6, 8.1, 10.2 m; the F02 slab is only a darker stripe at 4.9-6.0 m | sv_N, Jul 2026; ref1 for the levels |
+| SW strip | Smooth grey-cream panels 1.3 m wide, joints at 2.6, 5.1, 6.2, 8.8, 10.8 m; one full-height green glass strip 4.75-6.45 m S of the entrance corner, next to Craigie Hall, with a flush door-like panel; wall lamp (the "slanted slit" is the shadow of the lamp). The two slots on the N face are gone: they were this strip, read in the wrong wall | sv_W_main_zoom, Jul 2026 |
+| Taupe board wall with the brown door | Craigie Hall G (models/CHG), not TFDL | sv_W_main, Jul 2026 |
+| Roof | Brownish grey sheet with seams across the building, light grey podium roofs, four pairs of fat ducts round the plant yards, pale penthouse walls, two antenna groups | aerial, Sep 2026 (local/remodel/aerial_2026/TFDL.jpg); sv_W_main, Jul 2026 |
+| Pedway | Dark glass band below, vision band, grey band above, light roof, one pair of concrete piers at 0.68 of its length | MT sv_S_zoom, Sep 2026; sv_N, Jul 2026; aerial |
+
+Where the list below differs, the table wins.
+
 Faces as modelled:
-- **Tower, all faces** [seen ref1, sv_W, sv_E4]: F04-F06 random vertical strips of white panels,
-  deep-blue and light-blue glass in 0.875 m multiples, new run per storey; F03 is a continuous
-  light glass band; mullions every ~1.75 m and slab-edge transoms; thin white fins at the edges of
-  most glass strips (very visible on the E face, Sep 2026). The pattern is random, not traced.
+- **Tower, all faces**: see the table.
 - **Tower to grade**: whole E face, the E 6.6 m of the N face, the E 13 m of the S face [plan, seen
   ref1, sv_E]: the same pattern on F01-F02. Loading dock on the E laneway: not seen, not modelled.
 - **Entrance** (W face between wing and SW strip) [seen sv_W, sv14_W2, sv 2026-07 sv_W_main_zoom]: 2-storey glazed atrium, flat light-grey [seen sv 2026-07]
@@ -54,10 +67,8 @@ Faces as modelled:
 - **N wing exit** (NE face, OSM node 12251409190) [bay inferred]: single glass door in the curtain wall.
 - **NW wing NW/NE faces** [seen ref1, sv_N]: 2-storey clear curtain wall, mullions 1.5 m, F02 slab band.
 - **NW wing W face + W 20 m of S face** [seen sv_W2, sv_NW2]: glass behind a stainless woven-mesh
-  screen 1.1 m proud, 4.5 m to 12.1 m, 6 m bays with dark joints and outriggers. Mesh is modelled
-  opaque (ribbed silver), the real one is see-through.
-- **SW strip (cream precast)** [seen sv_W, sv_W2]: one tall storey, two vertical slot windows on
-  the N face, blank elsewhere. The lower stone block with vertical fins S of it in sv_W2 is
+  screen 1.1 m proud, 4.5 m to 12.1 m, 6 m bays with dark joints and outriggers. See the table.
+- **SW strip**: see the table. The lower stone block with vertical fins S of it in sv_W2 is
   **Craigie Hall**, not TFDL (LiDAR: ~9.5 m mass W of the OSM edge). Red banners/signage skipped.
 - **S lip and SW face** [inferred]: blank cream precast (no photo; abuts Craigie Hall G).
 - **Roofs** [sat]: grey membrane, metal copings.

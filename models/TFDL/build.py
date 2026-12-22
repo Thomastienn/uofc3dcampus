@@ -1,5 +1,7 @@
 """TFDL (Taylor Family Digital Library) exterior with real depth and library PBR materials
 (models/_tools/REMODEL.md). Sources and every [seen]/[plan]/[lidar]/[sat]/[inferred] mark: refpack/REFS.md.
+Dec 2026: the tower pattern is traced storey by storey (PATTERN) from Street View Jul/Sep 2026 and the Sep 2026
+aerial, in pale green panels and dark glass; the wing veil is a see-through net; the SW strip is panelled.
 
 Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/TFDL/build.py")["main"]()
@@ -8,7 +10,6 @@ Outputs in OUT: TFDL.blend, TFDL.glb (hi), TFDL_md.glb, TFDL_lo.glb, meta.json, 
 """
 
 import os
-import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,14 +30,17 @@ CAMERAS = {
 # Street View (UC Geospatial, Jun/Jul 2026) and satellite: view-only. z = LiDAR ground + 2.5 - 1.0 (our z = 0).
 VIEWS = {
     "sv_W": ak.sv_cam(-68.66, -3.54, 2.7, 75, 10, 90, (1280, 800)),
-    "sv_W2": ak.sv_cam(-53.37, -17.85, 2.3, 60, 12, 90, (1280, 800)),
-    "sv_Wmain": ak.sv_cam(-53.37, -17.85, 2.3, 64, 0, 35, (1280, 577)),
-    "sv_N": ak.sv_cam(-12.93, 90.1, 2.4, 170, 8, 90, (1280, 800)),
+    "sv_W2": ak.sv_cam(-54.9, -20.0, 2.3, 20, 0, 80, (1280, 577)),       # photo facts: refs/view_only/SHOTS.md
+    "sv_Wzoom": ak.sv_cam(-54.9, -20.0, 2.3, 64, 0, 35, (1280, 577)),
+    "sv_Wmain": ak.sv_cam(-54.9, -20.0, 2.3, 64, 0, 80, (1280, 577)),
+    "sv_N": ak.sv_cam(-12.93, 90.1, 2.4, 190, 0, 80, (1280, 577)),
+    # Sep 2026, MT/refs/view_only/sv_S_door.png; eye and heading solved from the TFDL roof line
+    "sv_E": ak.sv_cam(63.0, -42.8, 2.0, 342.4, 0, 80, (1280, 577)),
+    "vo_S": (((60.0, -115.0, 22.0), (24.0, -45.0, 13.0), 30.0), (1024, 640)),   # S end, inferred: no photo
     "vo_top": (((6.0, -3.0, 700.0), (6.0, -2.999, 0.0), 194.0), (768, 768)),
 }
-LO_MERGE = {"cf_glass_clear": "cf_glass_blue", "cf_mullion_silver": "cf_metal_white",
-            "cf_precast_cream": "cf_metal_white", "cf_ribbed_silver": "cf_roof_grey",
-            "cf_rooftop_mech": "cf_roof_grey"}   # lo tier: glass, white panels, grey roofs
+LO_MERGE = {"cf_mullion_silver": "cf_trim_white", "cf_precast_cream": "cf_trim_white", "cf_roof_white": "cf_trim_white",
+            "cf_rooftop_mech": "cf_roof_grey"}   # lo tier: glass, light panels, grey roofs
 
 # -------------------------------------------------------------------- BUILD ----
 # Heights [lidar]: HRDEM datum 1108.34 m asl; z = 0 is the W entrance plaza (datum + 1.0).
@@ -48,29 +52,64 @@ TOWER = [POD, 15.6, 20.15, 24.7, 29.3]   # F03..F06 floors + roof [lidar 30.3 - 
 TOP = 29.6                       # thin tower coping [seen ref1]
 PH = 33.7                        # penthouse top [lidar 34.7]
 
-GLASS, CLEAR, WHITE = "cf_glass_blue", "cf_glass_clear", "cf_metal_white"
-MUL, CREAM, MESH = "cf_mullion_silver", "cf_precast_cream", "cf_ribbed_silver"
-ROOF, MECH = "cf_roof_grey", "cf_rooftop_mech"
-DARK = (0.45, 0.45, 0.47)        # dark frames on silver (mesh joints, pedway, door frames)
+GLASS, WHITE, MUL, CREAM = "cf_glass_blue", "cf_trim_white", "cf_mullion_silver", "cf_precast_cream"
+ROOF, ROOFW, MECH = "cf_roof_grey", "cf_roof_white", "cf_rooftop_mech"
+# Tints, measured on the sunlit parts of sv_W_main (Jul 2026) and the aerial (Sep 2026).
+GREEN = (0.72, 0.795, 0.755)      # opaque pale green glass panels on WHITE
+JOINT = (0.42, 0.50, 0.47)       # their thin joints
+NIGHT = (0.62, 0.74, 0.74)       # the one dark blue-black tower glass, on GLASS
+SEA = (0.95, 1.0, 0.94)          # greener, lighter glass: F03 band, atrium, wing
+PALE = (0.80, 0.80, 0.75)        # smooth grey-cream panels of the SW strip, on WHITE
+VEIL = (0.66, 0.66, 0.62)        # warm grey woven steel, on WHITE
+DARK = (0.45, 0.45, 0.47)        # dark frames on silver (pedway, door frames)
 
 # Tower rectangle [plan F03-F06], CCW: SW, SE, NE, NW.
 T = [(10.9, -58.42), (42.03, -45.31), (1.37, 51.27), (-29.76, 38.16)]
 # Podium blocks from OSM way/539331376, snapped onto the tower faces they share.
 WING = [(-16.56, 6.8), (-44.1, 12.72), (-53.36, 34.72), (-39.59, 42.83), (-13.42, 57.67),
         (-4.63, 48.74), (-29.76, 38.16)]
-SW = [(-12.56, -2.69), (-25.46, -8.03), (-22.54, -13.3), (5.36, -61.52), (6.69, -63.51),
+SW = [(-12.56, -2.69), (-25.46, -8.03), (5.36, -61.52), (6.69, -63.51),
       (29.95, -50.96), (29.64, -50.53), (10.9, -58.42)]
 # Level-02 bridge to MacKimmie Block (now HNSC) [plan]; the E end runs 0.1 m into the HNSC wall
 # (side rays on HNSC.glb placed by meta.json origins hit it at (45.15, 23.92) and (43.09, 27.44)).
 PEDWAY = [(18.37, 10.9), (45.24, 23.96), (43.18, 27.48), (16.77, 14.7)]
 # Tower wall u-ranges that run down to grade (the rest starts on the podium roof) [plan, seen].
 TO_GRADE = {"S": [(20.33, 33.77)], "E": [(0.0, 1e9)], "N": [(0.0, 6.6)], "W": []}
+WING_TRANSOMS = (2.6, 8.1, 10.2)
+PIER_X = 34.0                    # pedway piers: 0.68 of the way to MacKimmie, sighted from the sv_N pano
 ENTRANCE = (34.05, 44.37)        # W face under the tower between the wing and the SW strip
 # E face grade cuts (u0, u1, top, floor) [seen la_E1/E2]: doors + flanking white piers under the pedway, service pair.
 E_HOLES = [(59.0, 67.0, F02 - 0.4, 0.08), (91.5, 93.5, 2.45, -0.25)]
-# Twin roof ducts in the tower frame (a east, b north) [sat, approximate].
-DUCTS = [[(-10.5, 12), (-10.5, 33), (-1, 33)], [(-8.7, 12), (-8.7, 31.2), (-1, 31.2)],
-         [(-9.5, -12), (-9.5, -39), (2, -39)], [(-7.7, -12), (-7.7, -37.2), (2, -37.2)]]
+# Twin roof ducts in the tower frame (a east, b north) [seen aerial Sep 2026].
+DUCTS = [[(-12.1, 13), (-12.1, 33.2), (-1.2, 33.2)], [(-10.0, 13), (-10.0, 31.1), (-1.2, 31.1)],
+         [(-12.1, -13.5), (-12.1, -36.2), (-1.2, -36.2)], [(-10.0, -13.5), (-10.0, -34.1), (-1.2, -34.1)],
+         [(11.9, -13.5), (11.9, -24.3), (3.0, -24.3), (3.0, -22.2)], [(9.7, -13.5), (9.7, -20.8), (7.8, -20.8)],
+         [(11.9, 13), (11.9, 21.0), (8.0, 21.0)], [(9.7, 13), (9.7, 18.8), (8.0, 18.8)]]
+
+# Facade pattern, one string per storey along the wall, read off rectified photos cell by cell:
+# "#" dark glass, "." opaque green panel, "=" lighter green vision glass. Rows F01..F06.
+# N [seen ref1 2013, the same in sv_N Jul 2026]; W F04-F06 [seen sv_W_main Jul 2026] up to cell 96, behind trees
+# beyond [inferred: the same rhythm]; E [seen aerial Sep 2026 and MT sv_S_door Sep 2026], F01-F02 N of the pedway in shade
+# [inferred]. S has no photo from 2020 or later: the N end mirrored, E rows wrapped to grade [inferred].
+PATTERN = {
+    "N": ["#..#####" + "=" * 32,
+          ".###.###" + "=" * 32,
+          "##.###" + "=" * 34,
+          "...###.###...##..##.#.########..##..##..",
+          "###....####..###...#..##..#.##......##..",
+          "#..#.####....##..####.##.#..####..#..##."],
+    "W": ["=" * 140] * 3 + [
+          ".......................#####..##.#..##..##..##..###.....##......####..##..##..........###.##....##..#.##......####..##.....###...##..#..##..",
+          ".#...#####..#####..###.#..####..#.##....##.#..#####...##..##.#....####..##..###..##.#####..#.#....#.####..##....###..##.#...####..##...###..",
+          "#..#.######.##...#..####..##..#.##..#####.##..##....##..##..#.##..####..####.....##.#..##..##.#.####..##..#...####..##.#..##....####..#.##.."],
+    "E": ["............#.#.................#........###############..#...###.....#....#............................#.....##......#....##....#...#......",
+          "....####...#....##.#.....#......#....###...##..##........####......####..##.....#.......#...##....#..#....#...####......#..###..##..####.##.",
+          "......##......##....##..####......####................###...#......####..##.....#.....####..####...#.###..##..##.#######..####....#######...",
+          ".....#..##....######.#....#.....#...##...##............##......##..........##...#.......#.#...#####.........###.##......#######..####.......",
+          ".......###....####..#...#...##....#.......#####..................##.......##....#...##....###...##..###.####..#...####..######..#####.#...##",
+          "................##...#....#.....#...#.........#####...............###..#..###.......##....####..######..##.....##.....#####.##..##..##....#."],
+}
+PATTERN["S"] = ["=" * 24 + PATTERN["E"][k][15::-1] for k in (0, 1)] + [r[::-1] for r in PATTERN["N"][2:]]
 
 
 def eye(w, u, out, du=0.0, z=1.7, tz=1.6):
@@ -85,6 +124,7 @@ CAMERAS |= {
     "ent_E": eye(_E, 63.0, 12.0, -2.0, z=0.9, tz=1.8),
     "ent_E2": eye(_E, 66.0, 13.0, 12.0, z=1.3, tz=0.5),
     "ent_Esvc": eye(_E, 92.5, 9.0, -3.0, z=1.45, tz=1.2),
+    "vo_mesh": (((-66.0, 2.0, 3.0), (-45.0, 14.0, 7.5), 30.0), (1024, 640)),   # veil corner, close
     "ent_Nexit": eye(ak.Wall(WING[4], WING[3]), 27.8, 8.0, -2.0),
 }
 
@@ -94,57 +134,53 @@ def tower_frame(a, b):
     return (6.135 + 0.9217 * a - 0.388 * b, -3.575 + 0.388 * a + 0.9217 * b)
 
 
-def pattern(K, w, u0, u1, rows, rng):
-    """TFDL's random vertical strips [seen]: white panels, light and deep blue glass in 0.875 m
-    multiples, a new random run per storey row, flat in the wall plane (lo). Thin vertical fins
-    stand at the edges of most glass strips [seen sv E, Sep 2026] (hi)."""
-    for z0, z1 in rows:
-        u, white = u0, rng.random() < 0.5
-        while u < u1 - 0.01:
-            n = rng.choice((1, 2, 2, 3, 4, 5) if white else (1, 1, 2, 3, 4))
-            v = min(u + n * 0.875, u1)
-            if u1 - v < 0.875:
-                v = u1
-            if white:
-                with K.tinted(rng.choice(((1, 1, 1), (1, 1, 1), (0.9, 0.92, 0.95)))):
-                    w.quad(K, "lo", WHITE, u, v, z0, z1)
-            else:
-                w.quad(K, "lo", CLEAR if rng.random() < 0.35 else GLASS, u, v, z0, z1)
-                for f in (u, v):
-                    if u0 + 0.2 < f < u1 - 0.2 and rng.random() < 0.6:
-                        w.box(K, "hi", WHITE, f - 0.03, f + 0.03, z0 + 0.15, z1 - 0.15, 0.0, 0.4)
-            u, white = v, not white
+def pattern(K, w, name, row, a, b, z0, z1, holes=()):
+    """One storey of the flush curtain wall between a and b: dark glass, green panels, vision glass (lo),
+    a thin projecting fin at the N or far edge of each dark strip (hi) [seen MT sv_S_door, Sep 2026]."""
+    cells = PATTERN[name][row]
+    p = w.L / len(cells)
+    edges = sorted({a, b, *(i * p for i in range(1, len(cells)) if cells[i] != cells[i - 1] and a < i * p < b),
+                    *(x for h in holes for x in h[:2] if a < x < b)})
+    for u, v in zip(edges, edges[1:]):
+        c = cells[min(int((u + v) / 2 / p), len(cells) - 1)]
+        zb = max([z0, *(h[2] for h in holes if h[0] < (u + v) / 2 < h[1])])
+        if zb >= z1:
+            continue
+        with K.tinted({"#": NIGHT, "=": SEA, ".": GREEN}[c]):
+            w.quad(K, "lo", WHITE if c == "." else GLASS, u, v, zb, z1)
+        if c == "#" and v < b - 0.2 and zb == z0:
+            with K.tinted((0.92, 0.95, 0.93)):
+                w.box(K, "hi", WHITE, v - 0.03, v + 0.03, max(z0, 0.35) + 0.04, z1 - 0.04, 0.0, 0.28)
 
 
-def bars(K, w, u0, u1, z0, z1, floors, pitch=1.75, holes=()):
-    """Curtain-wall relief standing in front of the pattern: full-height mullions, slab-edge transoms (md).
-    Mullions over a door hole (u0, u1, top, ...) start at its top."""
-    k = max(1, round((u1 - u0) / pitch))
-    for i in range(1, k):
-        u = u0 + i * (u1 - u0) / k
-        zb = max([h[2] + 0.005 for h in holes if h[0] - 0.05 < u < h[1] + 0.05], default=z0)   # 5 mm off the soffit plane
-        w.box(K, "md", MUL, u - 0.04, u + 0.04, zb, z1, 0, 0.1)
-    for z in floors:
-        w.box(K, "md", MUL, u0, u1, z - 0.12, z + 0.12, 0, 0.08)
+def joints(K, w, name, a, b, rows, holes=()):
+    """Thin flush joints of the curtain wall: one every 2 cells (~1.5 m), two level ones per storey (hi) [seen sv_W_main, ref1]."""
+    n = len(PATTERN[name][0])
+    with K.tinted(JOINT):
+        for u in (i * w.L / n for i in range(2, n, 2)):
+            if not a + 0.1 < u < b - 0.1:
+                continue
+            zb = max([rows[0][0], *(h[2] for h in holes if h[0] - 0.05 < u < h[1] + 0.05)])
+            w.quad(K, "hi", WHITE, u - 0.02, u + 0.02, zb, rows[-1][1], 0.03)
+        for z0, z1 in rows:
+            for z in (z0, z0 + 0.2 * (z1 - z0), z0 + 0.6 * (z1 - z0)):
+                us = [a, *(x for h in holes if z < h[2] for x in h[:2] if a < x < b), b]
+                for u, v in zip(us[::2], us[1::2]):
+                    w.quad(K, "hi", WHITE, u, v, z - 0.02, z + 0.02, 0.035)
 
 
-def tower(K, rng):
+def tower(K):
+    low, high = [(ZB, F02), (F02, POD)], list(zip(TOWER, TOWER[1:]))
     for name, w in zip("SENW", ak.walls(T)):
-        low = TO_GRADE[name]
-        cuts = sorted({0.0, w.L, *(min(x, w.L) for r in low for x in r)})
-        holes = E_HOLES if name == "E" else []
+        cuts = sorted({0.0, w.L, *(min(x, w.L) for r in TO_GRADE[name] for x in r)})
         for a, b in zip(cuts, cuts[1:]):
-            grade = any(r[0] <= a and min(r[1], w.L) >= b for r in low)
-            if grade:                                                    # door holes: pattern only above them
-                us = sorted({a, b, *(x for h in holes for x in h[:2] if a < x < b)})
-                for c, d in zip(us, us[1:]):
-                    top = next((h[2] for h in holes if h[0] <= c and d <= h[1]), ZB)
-                    pattern(K, w, c, d, [(top, F02), (F02, POD)], rng)
-            pattern(K, w, a, b, list(zip(TOWER[1:], TOWER[2:])), rng)
-            w.quad(K, "lo", CLEAR, a, b, TOWER[0], TOWER[1])            # F03: clear glass band [seen ref1]
+            grade = any(r[0] <= a and min(r[1], w.L) >= b for r in TO_GRADE[name])
+            holes = E_HOLES if grade and name == "E" else []
+            rows = low + high if grade else high
+            for k, (z0, z1) in enumerate(rows, 6 - len(rows)):
+                pattern(K, w, name, k, a, b, z0, z1, holes if k == 0 else ())
             w.quad(K, "lo", WHITE, a, b, TOWER[-1], TOP)                 # roof-edge fascia
-            bars(K, w, a, b, ZB if grade else POD, TOWER[-1], TOWER[1:-1] + ([F02, POD] if grade else []),
-                 holes=holes if grade else ())
+            joints(K, w, name, a, b, rows, holes)
         if name == "W":
             entrance_W(K, w)
         if name == "E":
@@ -157,14 +193,14 @@ def entrance_W(K, w):
     0.5 m, 4 leaves S of centre, sidelights, level plaza (no steps); light-grey canopy [seen sv 2026-07] with a deep fascia on one front column and
     hangers up to the 2-storey atrium curtain wall [seen sv 2026-07]. Opener post [inferred; not visible in sv 2026-07]."""
     e0, e1 = ENTRANCE
-    ak.entrance(K, w, e0, e1, z=0.05, doors=4, at=40.5, head=2.4, top=3.6, recess=0.5, glass=CLEAR,
+    ak.entrance(K, w, e0, e1, z=0.05, doors=4, at=40.5, head=2.4, top=3.6, recess=0.5, glass=GLASS,
                 frame=MUL, wall=WHITE, stone=(CREAM, (0.8, 0.8, 0.8)),
                 canopy=dict(out=2.6, z=4.2, fascia=0.4, u=(e0 + 0.1, e1 - 0.3), cols=[e0 + 0.4], mat=(WHITE, (0.78, 0.8, 0.82))),
                 opener=(43.6, 1.0))
     with K.tinted((0.8, 0.8, 0.8)):
         w.quad(K, "lo", CREAM, e0, e1, ZB, 0.05)                         # threshold
-    ak.curtain(K, w, 3.6, POD, CLEAR, MUL, e0, e1, mullion=1.15, transoms=[4.6, 6.9, 8.2, 9.5])
-    ak.band(K, w, F02 - 0.3, F02 + 0.3, 0.15, MUL, e0, e1)
+    with K.tinted(SEA):                                                  # dark green glass, thin grid [seen sv_W_main_zoom 2026]
+        ak.curtain(K, w, 3.6, POD, GLASS, MUL, e0, e1, mullion=1.15, transoms=[4.6, 6.9, 8.2, 9.5], bar=(0.05, 0.08))
     k = round((e1 - e0) / 1.15)
     with K.tinted(DARK):                                                 # canopy hangers, on the mullions
         for i in range(1, k):
@@ -176,7 +212,7 @@ def entrances_E(K, w):
     """E entrance under the pedway [seen la_E2, OSM node 12215142006]: 4 leaves, dark 2-row transom
     up to the pedway, white piers, 5 steps with 3 handrails, ramp N along the wall [seen la_E1], opener
     post. Service pair N of it [seen la_E1; position inferred]: solid leaves, no transom. Concrete plinth."""
-    ak.entrance(K, w, 60.0, 66.0, z=0.08, doors=4, leaf=0.92, top=F02 - 0.4, glass=CLEAR, frame=MUL,
+    ak.entrance(K, w, 60.0, 66.0, z=0.08, doors=4, leaf=0.92, top=F02 - 0.4, glass=GLASS, frame=MUL,
                 wall=WHITE, stone=(CREAM, (0.8, 0.8, 0.8)), transom=(0.4, 0.4, 0.45),
                 steps=dict(ground=-0.8, n=5, run=0.35, landing=2.6, u=(58.6, 66.6), rails=[58.75, 63.0, 66.45]),
                 ramp=dict(length=9.0, drop=0.48, width=1.8), opener=(66.2, 1.2))
@@ -197,22 +233,26 @@ def on_tower(w):
     return ak.on_ring(w.p(w.L / 2, 0, 0)[:2], T, 0.1, True)
 
 
+def glazing(K, w, u0=0.0, u1=None):
+    """Wing curtain wall: thin silver grid, the F02 slab only a darker glass stripe [seen ref1, sv_N Jul 2026]."""
+    with K.tinted(SEA):
+        ak.curtain(K, w, ZB, POD, GLASS, MUL, u0, u1, mullion=1.5, transoms=WING_TRANSOMS, bar=(0.05, 0.08))
+    with K.tinted(NIGHT):
+        w.quad(K, "md", GLASS, u0, w.L if u1 is None else u1, 4.9, 6.0, 0.03)
+
+
 def wing(K):
     """NW wing, 2 storeys: glass NW/NE faces [seen ref1, sv_N], mesh-screened W/S faces [seen sv_W2]."""
     ring = mk.ring(WING)
     for w in ak.walls(ring):
         if on_tower(w):
             continue
-        if w.n[0] < -0.5 and abs(w.n[1]) < 0.6 or w.n[1] < -0.9:        # W and S faces: glass behind the mesh
-            ak.curtain(K, w, ZB, POD, CLEAR, MUL, mullion=1.5, transoms=[4.4, F02 + 0.3])
-        elif w.a == WING[4]:                                             # NE face with the exit door
+        if w.a == WING[4]:                                               # NE face with the exit door
             wing_exit(K, w)
-            ak.band(K, w, F02 - 0.35, F02 + 0.35, 0.16, MUL)
         else:
-            ak.curtain(K, w, ZB, POD, CLEAR, MUL, mullion=1.5, transoms=[4.0, 8.2])
-            ak.band(K, w, F02 - 0.35, F02 + 0.35, 0.16, MUL)              # F02 slab band
+            glazing(K, w)
         w.quad(K, "lo", MUL, 0, w.L, POD, POD_TOP)                       # metal fascia under the coping
-    ak.parapet(K, ring, POD, POD_TOP - POD, WHITE, MUL, ROOF)
+    ak.parapet(K, ring, POD, POD_TOP - POD, WHITE, MUL, ROOFW)
     mesh(K)
 
 
@@ -222,88 +262,142 @@ def wing_exit(K, w):
     p = w.L / round(w.L / 1.5)                                           # the curtain's mullion pitch
     a, b = 18 * p + 0.03, 19 * p - 0.03                                  # bay 18 of 20, between its mullions
     for u0, u1 in ((0, a), (b, w.L)):
-        ak.curtain(K, w, ZB, POD, CLEAR, MUL, u0, u1, mullion=1.5, transoms=[4.0, 8.2])
-    ak.entrance(K, w, a, b, doors=1, head=2.3, top=2.45, recess=0.15, glass=CLEAR, frame=MUL, wall=MUL)
-    w.quad(K, "lo", CLEAR, a, b, 2.45, POD)
-    for z in (2.475, 4.0, 8.2, POD - 0.03):                              # 1 cm into the bay mullions, thinner
-        w.box(K, "md", MUL, a - 0.01, b + 0.01, z - 0.025, z + 0.025, 0, 0.09)   # and shallower: no shared planes
+        glazing(K, w, u0, u1)
+    ak.entrance(K, w, a, b, doors=1, head=2.3, top=2.45, recess=0.15, glass=GLASS, frame=MUL, wall=MUL)
+    with K.tinted(SEA):
+        w.quad(K, "lo", GLASS, a, b, 2.45, POD)
+        for z in (2.475, *WING_TRANSOMS, POD - 0.03):                    # 1 cm into the bay mullions, thinner
+            w.box(K, "md", MUL, a - 0.01, b + 0.01, z - 0.02, z + 0.02, 0, 0.055)   # and shallower: no shared planes
+    with K.tinted(NIGHT):
+        w.quad(K, "md", GLASS, a, b, 4.9, 6.0, 0.03)
     with K.tinted(DARK):
         w.quad(K, "lo", MUL, a, b, ZB, 0.0)                              # sill
 
 
 def mesh(K):
-    """Woven stainless mesh screen [seen sv_W2, NW2]: 1.1 m proud of the NW wing W face and the W
-    20 m of its S face, from 4.5 m to above the parapet; 6 m bays with dark joints; outriggers."""
+    """See-through woven steel veil [seen sv_W2, sv_W_main Jul 2026]: 1.1 m proud of the NW wing W face and the W
+    20 m of its S face, from 5 m to above the parapet, its lower edge bent outward on struts; light posts
+    at 6 m. A net of thin strips, a bit under half open (md); a solid sheet of the mixed colour in lo."""
     a, c = (-53.36, 34.72), (-44.1, 12.72)
     s = ak.Wall(c, (-16.56, 6.8))
     corner = ak.offset_ring([a, c, s.p(20.0, 0, 0)[:2]], 1.1)[1]          # mitred corner
+    z0, z1, zl, out = 5.0, POD_TOP + 0.5, 4.3, 0.45
     for w in (ak.Wall(ak.Wall(a, c).p(0, 1.1, 0)[:2], corner), ak.Wall(corner, s.p(20.0, 1.1, 0)[:2])):
-        w.box(K, "lo", MESH, 0, w.L, 4.5, POD_TOP + 0.5, 0, 0.1, back=True)
+        with K.tinted((0.50, 0.505, 0.47)):
+            for f in (1, -1):
+                w.quad(K, "lo_only", WHITE, 0, w.L, zl, z1, 0, f)
+        with K.tinted(VEIL):
+            n = round(w.L / 0.2)
+            for i in range(n):
+                u = (i + 0.3) * w.L / n
+                w.quad(K, "md", WHITE, u, u + 0.065, z0, z1)
+                K.face("md", WHITE, [w.p(u, out, zl), w.p(u + 0.065, out, zl), w.p(u + 0.065, 0, z0), w.p(u, 0, z0)], (*w.n, 0))
+            n = round((z1 - z0) / 0.2)
+            for i in range(n):
+                z = z0 + (i + 0.3) * (z1 - z0) / n
+                w.quad(K, "md", WHITE, 0, w.L, z, z + 0.065, 0.01)
         bays = max(1, round(w.L / 6.0))
-        with K.tinted(DARK):
+        with K.tinted((0.88, 0.88, 0.84)):
+            ak.rod(K, "md", WHITE, w.p(0, out, zl), w.p(w.L, out, zl), 0.05)          # bent lower edge
+            ak.rod(K, "md", WHITE, w.p(0, 0, z1), w.p(w.L, 0, z1), 0.05)
             for i in range(bays + 1):
                 u = min(max(i * w.L / bays, 0.06), w.L - 0.06)
-                w.box(K, "hi", MUL, u - 0.06, u + 0.06, 4.5, POD_TOP + 0.5, 0.1, 0.16)
-                w.box(K, "hi", MUL, u - 0.06, u + 0.06, 4.3, 4.5, -1.1, -0.02)   # outriggers
-                w.box(K, "hi", MUL, u - 0.06, u + 0.06, POD_TOP + 0.3, POD_TOP + 0.5, -1.1, -0.02)
+                w.box(K, "hi", WHITE, u - 0.05, u + 0.05, z0, z1 - 0.06, 0.02, 0.1)
+                for p, q in ((w.p(u, -1.08, zl + 0.7), w.p(u, out, zl)), (w.p(u, -1.08, z0 + 2.6), w.p(u, 0, z0 + 2.6)),
+                             (w.p(u, -0.9, z1 - 0.3), w.p(u, 0, z1 - 0.3))):
+                    ak.rod(K, "hi", WHITE, p, q, 0.05)                    # struts back to the slab and parapet
 
 
 def sw_block(K):
-    """Cream precast strip SW of the tower, one tall storey [plan, lidar, seen sv_W/W2]."""
+    """Smooth grey-cream panel strip SW of the tower, one tall storey [plan, lidar]; panels ~1.3 m wide with thin
+    joints and one full-height green glass strip beside Craigie Hall [seen sv_W_main_zoom, sv_W2 Jul 2026]."""
     ring = mk.ring(SW)
+    levels = (2.6, 5.1, 6.2, 8.8, 10.8)
     for w in ak.walls(ring):
         if on_tower(w):
             continue
-        if w.n[1] > 0.8 and w.L > 10:                                    # N face onto the entrance plaza
-            ops = [(1.2, 2.4, 0.0, POD - 0.6), (w.L - 4.0, w.L - 2.8, 0.0, POD - 0.6)]   # vertical slot windows
-            ak.punched(K, w, ZB, POD_TOP, CREAM, ops, CLEAR, depth=0.25)
-        else:
-            w.quad(K, "lo", CREAM, 0, w.L, ZB, POD_TOP)
-            if w.L > 10:                                                 # panel joints [seen sv_W2]
-                with K.tinted((0.85, 0.85, 0.85)):
-                    for z in (3.7, 7.4):
-                        ak.band(K, w, z - 0.04, z + 0.04, 0.03, CREAM, 0.1, w.L - 0.1)
-    ak.parapet(K, ring, POD, POD_TOP - POD, CREAM, MUL, ROOF)
+        glass = (4.75, 6.45) if w.n[0] < -0.8 and w.L > 50 else None
+        with K.tinted(PALE):
+            for a, b in ((0, glass[0]), (glass[1], w.L)) if glass else ((0, w.L),):
+                w.quad(K, "lo", WHITE, a, b, ZB, POD_TOP)
+        if glass:
+            with K.tinted(GREEN):
+                w.quad(K, "lo", WHITE, *glass, ZB, POD_TOP)
+        if w.L < 3:
+            continue
+        with K.tinted(tuple(0.72 * c for c in PALE)):
+            for i in range(1, round(w.L / 1.3)):
+                u = i * w.L / round(w.L / 1.3)
+                if not glass or not glass[0] - 0.4 < u < glass[1] + 0.4:
+                    w.quad(K, "hi", WHITE, u - 0.015, u + 0.015, ZB, POD_TOP, 0.03)
+            for z in levels:
+                w.quad(K, "hi", WHITE, 0, w.L, z - 0.015, z + 0.015, 0.035)
+        if glass:
+            with K.tinted(JOINT):                                        # its frame, and a flush door-like panel at the foot
+                for u in (glass[0], glass[1], 5.92):
+                    w.box(K, "hi", WHITE, u - 0.025, u + 0.025, ZB, POD_TOP - 0.05, 0, 0.05)
+                for u in (4.95, 5.72):
+                    w.quad(K, "hi", WHITE, u - 0.015, u + 0.015, 0.05, 2.45, 0.03)
+                w.quad(K, "hi", WHITE, 4.95, 5.72, 2.42, 2.45, 0.03)
+            w.box(K, "hi", MUL, 3.55, 3.95, 3.45, 3.6, 0, 0.3)            # wall lamp [seen sv_W_main_zoom]
+    ak.parapet(K, ring, POD, POD_TOP - POD, WHITE, MUL, ROOFW)
 
 
 def pedway(K):
-    """Level-02 glazed bridge to MacKimmie Block [plan, seen sv E]: glass between dark fascias."""
+    """Level-02 bridge to MacKimmie Block [plan]: all glass, a dark band below, a light vision band, a grey band above,
+    light roof, on one pair of concrete piers [seen MT sv_S_zoom Sep 2026, sv_N Jul 2026, aerial]."""
     for i in (0, 2):                                                     # long sides only; the ends abut buildings
         w = ak.Wall(PEDWAY[i], PEDWAY[i + 1])
-        ak.curtain(K, w, F02 + 0.4, F02 + 3.6, CLEAR, MUL, mullion=1.6)
-        with K.tinted(DARK):
-            w.quad(K, "lo", MUL, 0, w.L, F02 - 0.4, F02 + 0.4)
-            w.quad(K, "lo", MUL, 0, w.L, F02 + 3.6, F02 + 4.3)
+        ak.curtain(K, w, F02 + 0.9, F02 + 3.0, GLASS, MUL, mullion=1.6, bar=(0.05, 0.08))
+        with K.tinted(NIGHT):
+            w.quad(K, "lo", GLASS, 0, w.L, F02 - 0.4, F02 + 0.9)
+        with K.tinted((0.40, 0.44, 0.44)):
+            w.quad(K, "lo", WHITE, 0, w.L, F02 + 3.0, F02 + 4.3)
+        u = max(range(int(w.L)), key=lambda u: -abs(w.p(u, 0, 0)[0] - PIER_X))
+        with K.tinted((0.86, 0.87, 0.88)):
+            w.box(K, "md", CREAM, u - 0.45, u + 0.45, ZB, F02 + 4.25, -0.4, 0.5, back=True)
+    K.poly("lo", ROOFW, PEDWAY, F02 + 4.3)
     with K.tinted(DARK):
-        K.poly("lo", ROOF, PEDWAY, F02 + 4.3)
         K.poly("lo", MUL, PEDWAY, F02 - 0.4, up=False)
 
 
 def roof(K):
-    """Penthouse and roof structures [plan P1, lidar], ducts [sat, approximate]."""
+    """Penthouse and roof structures [plan P1, lidar], ducts, sheet seams and antennas [seen aerial Sep 2026, sv_W_main]."""
     ph, core, north, s1, s2 = [mk.ring(p["exterior"]) for p in O["floors"]["P1"]["polygons"]]
-    ak.prism(K, ph, TOWER[-1], PH, MECH)                                 # louvred penthouse [seen sv_W]
-    ak.parapet(K, ph, PH - 0.5, 0.5, MECH, MUL, ROOF)
+    with K.tinted((0.84, 0.86, 0.83)):                                   # pale screen walls [seen sv_W_main]
+        ak.prism(K, ph, TOWER[-1], PH, WHITE)
+    ak.parapet(K, ph, PH - 0.5, 0.5, WHITE, MUL, ROOF)
     ak.prism(K, core, TOWER[-1], PH + 0.5, MECH, ROOF)                   # SE stair/elevator core [lidar 35]
     ak.prism(K, north, TOWER[-1], 31.7, MECH, ROOF)                      # N mechanical box [lidar 32.5]
     for r in (s1, s2):
         ak.prism(K, r, TOWER[-1], 31.4, MECH, ROOF, tag="hi")
-    for path in DUCTS:                                                   # white ducts on low stands
-        pts = [tower_frame(a, b) for a, b in path]
-        for k, (p, q) in enumerate(zip(pts, pts[1:])):
-            w, h = ak.Wall(p, q), 0.7 - 0.03 * k                          # unequal widths: no shared planes at elbows
-            w.box(K, "hi", WHITE, -0.7, w.L + 0.7, 29.9 + 0.02 * k, 31.2 - 0.02 * k, -h, h, back=True)
+    with K.tinted((0.72, 0.72, 0.72)):                                   # seams of the ribbed sheet, across the building
+        for i in range(48):
+            b = -51.0 + i * 2.17
+            K.poly("hi", ROOF, [tower_frame(x, y) for x, y in ((-16.5, b), (16.5, b), (16.5, b + 0.14), (-16.5, b + 0.14))], TOWER[-1] + 0.04)
+        for i in range(12):
+            b = -12.0 + i * 2.17
+            K.poly("hi", ROOF, [tower_frame(x, y) for x, y in ((-12.6, b), (12.0, b), (12.0, b + 0.14), (-12.6, b + 0.14))], PH - 0.46)
+    with K.tinted((0.88, 0.89, 0.9)):
+        for path in DUCTS:                                                   # fat round-topped ducts on low stands
+            pts = [tower_frame(a, b) for a, b in path]
+            for k, (p, q) in enumerate(zip(pts, pts[1:])):
+                w, h = ak.Wall(p, q), 0.9 - 0.03 * k                      # unequal widths: no shared planes at elbows
+                z0, z1 = 29.7 + 0.02 * k, 31.0 - 0.02 * k
+                w.box(K, "md", WHITE, -h if k else 0, w.L + h, z0, z1, -h, h, back=True)
+                w.box(K, "hi", WHITE, (-h if k else 0) + 0.35, w.L + h - 0.35, z1, z1 + 0.35, -h + 0.35, h - 0.35, back=True)
     for a, b in ((5, 40), (-6, 44), (8, 28), (-4, -24), (6, -48), (-8, -46)):   # roof hatches and vents
-        ak.prism(K, mk.rect(*tower_frame(a, b), 1.2, 1.2, 23), TOWER[-1], 30.2, MECH, MECH, tag="hi")
-    for a, b, h in ((4, 2, 4.0), (-6, -6, 3.0)):                         # masts [seen sv_W]
-        ak.prism(K, mk.rect(*tower_frame(a, b), 0.25, 0.25, 0), PH - 0.5, PH + h, MUL, MUL, tag="hi")
+        ak.prism(K, mk.rect(*tower_frame(a, b), 0.8, 0.8, 23), TOWER[-1], 29.9, MECH, MECH, tag="hi")
+    for b in (9.6, 10.6, 11.8, -7.0, -8.2, -9.4):                        # two antenna groups on the W edge [seen sv_W_main]
+        ak.prism(K, mk.rect(*tower_frame(-13.4, b), 0.22, 0.22, 23), PH - 0.5, PH + 1.6, WHITE, WHITE, tag="hi")
 
 
 def build():
     K = ak.Kit()
-    K.tint[ROOF] = (0.86, 0.88, 0.9)                                     # cooler grey membrane [sat]
-    rng = random.Random(2011)                                            # fixed seed: same pattern every build
-    tower(K, rng)
+    K.tint[ROOF] = (0.94, 0.925, 0.885)                                   # brownish grey sheet [seen aerial Sep 2026]
+    K.tint[ROOFW] = (0.72, 0.715, 0.69)                                  # light grey podium membrane [same]
+    K.tint[MECH] = (0.92, 0.91, 0.87)
+    tower(K)
     wing(K)
     sw_block(K)
     pedway(K)
