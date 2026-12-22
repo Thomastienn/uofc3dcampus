@@ -1,4 +1,3 @@
-import { Button } from "@astryxdesign/core/Button";
 import { BottomSheet } from "@astryxdesign/core/BottomSheet";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
@@ -15,7 +14,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Box, ChartNoAxesColumn, Download, Gauge, Layers3, ListTree, MapPinned, SlidersHorizontal, Square, Sun, Tags } from "lucide-react";
+import { Box, Download, Gauge, Layers3, ListTree, MapPinned, SlidersHorizontal, Square, Sun, Tags } from "lucide-react";
 import { memo, useState, type ReactNode } from "react";
 import type { Graphics, Quality } from "../../quality";
 import type { Traffic } from "../../life/movers/cars/rush";
@@ -25,7 +24,6 @@ import { Header, size, touch } from "../Header";
 import { LABEL_KINDS } from "./labels";
 import { OSM, PLANS } from "../../campus/facts/placeSources";
 import { CAMPUSES } from "../../campus/sites";
-import { YearSlider } from "../../campus/years/YearSlider";
 import { GRAPHICS_KINDS, MODEL_KINDS, type ModelKind } from "./models";
 import { BARE } from "../../quality";
 import { SEASONS, TIMES, type Clock } from "../../life/clock";
@@ -38,7 +36,6 @@ import { ReachKey } from "../../route/reach/ReachPanel";
 
 /** Layer switches with what each shows; Textures needs Scenery on (main.ts). */
 const LAYERS: [Layer, string, string][] = [
-  ["counts", "Counts and busy spots", "Where the City counted people, bikes or cars, and the share of walks between classrooms we guess pass a spot. Tap one to read it."],
   ["ground", "Ground", "Roads, paths, grass and water."],
   ["textures", "Building textures", "Brick, glass and roofs on the 3D buildings."],
   ["shells", "Outer walls", "The outside walls of an open floor."],
@@ -114,7 +111,7 @@ const enabled = (values: boolean[]) => `${values.filter(Boolean).length} of ${va
 /** Closed, it keeps its last drawing: the dialog draws its content even then, on every store write (each frame of a route preview). */
 export const SettingsScreen = memo(Screen, (was, is) => !was.isOpen && !is.isOpen && was.narrow === is.narrow);
 
-function Screen({ s, isOpen, onClose, onNumbers, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; onNumbers: () => void; narrow: boolean }) {
+function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
   const [tab, setTab] = useState<TabName>("map");
   const tabs: Record<TabName, ReactNode> = {
     map: <>
@@ -125,7 +122,6 @@ function Screen({ s, isOpen, onClose, onNumbers, narrow }: { s: UIState; isOpen:
           {CAMPUSES.map((c) => <RadioListItem key={c} value={c} label={c} onClick={() => (actions.setCampus(c), onClose())} />)}
         </RadioList>
       </Details>
-      <Button size={size} label="Campus in numbers" icon={<ChartNoAxesColumn size={16} />} onClick={onNumbers} width="100%" />
       <Divider />
       <Details title="Labels" icon={Tags} summary={enabled(Object.values(s.labels))}>
         <Switches label="All labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
@@ -241,7 +237,6 @@ function GraphicsSettings({ s, onClose }: { s: UIState; onClose: () => void }) {
         </HStack>
         <Text type="supporting" color="secondary">{!g.scenery ? "Turn on Scenery to change time and season."
           : "Auto follows Calgary’s time or season, including live snow and cloud cover when online."}</Text>
-        <YearSlider s={s} />
         <VStack gap={1}>
           <Selector label="Traffic" size={size} width="100%" value={s.traffic} onChange={(v) => actions.setTraffic(v as Traffic)}
             options={Object.entries(TRAFFIC).map(([value, label]) => ({ value, label }))} />
