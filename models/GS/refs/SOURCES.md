@@ -11,3 +11,5 @@ No committable photos. Heights: NRCan HRDEM 1 m LiDAR 2020 (OGL-Canada), view-on
 |---|---|---|
 | Google Maps satellite tiles and Esri World Imagery, zoom 20 | Google; Esri, Maxar and partners | Roof shape, size check, ridge units, round vent |
 | Google Street View panoramas (hqyVfQq4poM5r5qZW0M-uw, 8MYbotBFEyx_lrmUm_12_Q) | Google | North face, wall and roof heights, part of the east face |
+| Google Street View panorama A9sjjczHvqE7KHnRdNqIoQ (Jun 2024) | Google | North face: bay, doors, lights, colours |
+| City of Calgary aerial, Sep 2026, 0.093 m/px | City of Calgary / EagleView | Roof colour, vent, south stoop |

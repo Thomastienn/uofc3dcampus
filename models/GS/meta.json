@@ -4,44 +4,33 @@
     51.0762772,
     -114.144056
   ],
-  "height_m": 6.1,
-  "triangles": 564,
-  "bytes": 17412,
-  "bytes_with_texture": 23282,
-  "draw_calls": 6,
+  "height_m": 6.13,
+  "triangles": 3352,
+  "bytes": 55476,
+  "bytes_with_texture": 55476,
+  "draw_calls": 1,
   "materials": [
-    "cf_metal_silver",
-    "cf_metal_white",
-    "cf_ribbed_dark",
-    "cf_ribbed_silver",
-    "cf_rooftop_mech",
-    "cf_trim_dark"
+    "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "GS_md.glb",
-      "triangles": 174,
-      "bytes": 10428,
-      "bytes_with_texture": 16298,
-      "draw_calls": 5,
+      "triangles": 324,
+      "bytes": 7640,
+      "bytes_with_texture": 7640,
+      "draw_calls": 1,
       "materials": [
-        "cf_metal_silver",
-        "cf_metal_white",
-        "cf_ribbed_dark",
-        "cf_ribbed_silver",
-        "cf_trim_dark"
+        "cf_trim_white"
       ]
     },
     "lo": {
       "file": "GS_lo.glb",
-      "triangles": 32,
-      "bytes": 5236,
-      "bytes_with_texture": 11106,
-      "draw_calls": 3,
+      "triangles": 74,
+      "bytes": 3196,
+      "bytes_with_texture": 3196,
+      "draw_calls": 1,
       "materials": [
-        "cf_metal_silver",
-        "cf_ribbed_dark",
-        "cf_ribbed_silver"
+        "cf_trim_white"
       ]
     }
   },
@@ -50,5 +39,5 @@
   "osm": "way/271935037",
   "name": "General Services Building",
   "storeys": 1,
-  "notes": "Gable metal shed; plan outline 30.7 x 45.5 m, not geo-registered. East, south and west walls are plain (hardly visible in imagery)."
+  "notes": "Gable metal shed; plan outline 30.7 x 45.5 m, not geo-registered. East, south and west walls carry the siding of the north wall (hardly visible in imagery)."
 }
