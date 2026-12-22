@@ -89,9 +89,7 @@ Cameras were fitted to 4-12 known corners per photo; every u and z below is read
 - No photo from 2020 or later of the pavilion, the wing road face or the main door; the 2012 and 2018 photos stand in.
 - The library ashlar has 0.6 x 0.3 m blocks; the real split-face courses are smaller and random.
 - sv_N_main_far shows a tan pier about 2 m wide behind the octagon, near the wing NE gable; not placed, not modelled.
-- The app stands RC on y -1.5 (10th percentile of the ground around it, `data/terrain.json`), but z 0 here is 1109.3 m =
-  y 0, the N door grade. So the app shows the S yard at z 0 instead of -1.4 and buries the lower 0.75 m of the S doors.
-  Fix: an RC entry in `data/floor_levels.json` (`floor01_y` 0.0), not a change to this model.
+- z 0 here is 1109.3 m = y 0 in the app (data/floor_levels.json), the N door grade; until 2026-12-22 the app used -1.5.
 - ref2 suggests the pavilion core rises a little above its W arm; LiDAR puts the arms at the
   same level (the W arm is under trees), so the whole cross is one block.
 - Hall roof seams and wall panel joints come from textures only.

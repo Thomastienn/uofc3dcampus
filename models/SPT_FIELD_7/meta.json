@@ -6,8 +6,8 @@
   ],
   "height_m": 2.6,
   "triangles": 184,
-  "bytes": 4264,
-  "bytes_with_texture": 164402,
+  "bytes": 4268,
+  "bytes_with_texture": 164406,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,23 +27,23 @@
     "md": {
       "file": "SPT_FIELD_7_md.glb",
       "triangles": 184,
-      "bytes": 4268,
-      "bytes_with_texture": 164406,
+      "bytes": 4272,
+      "bytes_with_texture": 164410,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "SPT_FIELD_7_lo.glb",
       "triangles": 184,
-      "bytes": 4268,
-      "bytes_with_texture": 164406,
+      "bytes": 4272,
+      "bytes_with_texture": 164410,
       "draw_calls": 1,
       "materials": 1
     }
   },
   "name": "Field 7",
   "levels": {
-    "pitch_fill_z": -0.91,
+    "pitch_fill_z": -0.21,
     "terrain_m_at_origin": 3.58,
     "note": "objects stand on data/terrain.json, relative to the origin"
   }

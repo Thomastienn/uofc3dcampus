@@ -7,8 +7,9 @@ Run inside Blender (headless is fine):
 No floor plans: every footprint comes from OpenStreetMap (refpack/osm_overpass.json, ODbL), roof plan from the
 City aerial of Sep 2026, heights from LiDAR 2020, faces from photos of 2005-2026 (REFS.md says which part from which).
 Frame: +X east, +Y north, +Z up, metres; origin = vertex-mean centroid of platform way/206185225,
-projected like the viewer (viewer/src/campus/model.ts). Street and top of rail are z = -0.5 (the viewer
-stands trains, cars and trees at y = -0.5); foundations run down to z = -1.0.
+projected like the viewer (viewer/src/campus/model.ts). Laid out with street and top of rail at z = -0.5,
+then raised by LIFT so they meet the rails the viewer draws and stands the trains on (z = -0.01). Stairs,
+ramps, piers and track railings end on the drawn ground under them (land(): rebuild if data/terrain.json changes).
 """
 
 import json
@@ -22,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+import outdoor  # noqa: E402  terrain heights
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -46,8 +48,11 @@ def xy(way):
 
 
 # -------------------------------------------------------------- levels ----
+# heights below are in the layout frame; build() raises the finished geometry by LIFT
 GROUND = -0.5           # street = top of rail
-FOUND = -1.0            # foundations, piers and stair bases
+LIFT = -0.01 - GROUND   # top of rail onto the drawn rails (viewer/src/map/ground/osmGround.ts MAP_KINDS.rail)
+PATH, BARE = -0.05, -0.3    # drawn paths (MAP_KINDS.path) and bare land (terrain.ts LAND) under the terrain height
+FOUND = -1.5            # foundations, piers and stair bases
 PLAT = GROUND + 0.99    # S200 floor height above rail = platform top
 DECK = 5.6              # bridge deck top = concourse floor (6.1 m above road and rail) [inferred]
 GIRDER = 1.0            # deck structure depth -> underside 5.1 m above road and rail
@@ -71,6 +76,11 @@ PLINTH = (0.8, 0.8, 0.8)
 
 
 # ---------------------------------------------------------------- frame ----
+def land(x, y, fill=PATH):
+    """Layout z of the drawn ground at model (x, y)."""
+    return outdoor.ground(O["centroid_latlon"], x, y) + fill - LIFT
+
+
 def _unit(v):
     v = np.asarray(v, float)
     return v / np.linalg.norm(v)
@@ -209,10 +219,18 @@ def rail(K, pts, z, **kw):
     rail3(K, [(*p, z) for p in pts], **kw)
 
 
-def walkway(K, secs, thick, tag, floor=FOUND):
+def walkway(K, secs, thick, tag):
     """Sloped or curved walkway: secs = [(left, right)] 3D top-surface points in walking order;
-    underside clamped to >= floor; railings on both edges."""
-    lo = lambda p: (p[0], p[1], max(p[2] - thick, floor))
+    underside clamped to >= FOUND, and into the ground where the walkway meets it; railings on both edges."""
+    grounded = lambda p: p[2] - land(*p[:2]) < 0.7
+    def lo(p):
+        z = max(p[2] - thick, FOUND)
+        return (p[0], p[1], min(z, land(*p[:2]) - 0.4) if grounded(p) else z)
+
+    for (l, r), (l1, _) in ((secs[0], secs[1]), (secs[-1], secs[-2])):    # end wall where it meets the ground
+        if grounded(l) or grounded(r):
+            with K.tinted(PLINTH):
+                K.face(tag, CONC, [lo(l), lo(r), r, l], (*np.subtract(l, l1)[:2], 0))
     for (l0, r0), (l1, r1) in zip(secs[:-1], secs[1:]):
         K.face(tag, PAVE, [r0, r1, l1, l0], (0, 0, 1))
         with K.tinted(PLINTH):
@@ -231,11 +249,11 @@ def straight(a, b, w):
             ((b[0] + n[0], b[1] + n[1], b[2]), (b[0] - n[0], b[1] - n[1], b[2]))]
 
 
-def flight(K, lo, hi, w, riser=0.17, floor=FOUND):
+def flight(K, lo, hi, w, riser=0.17):
     """Stair from centre lo up to centre hi (3D): sloped mass (md) plus steps (hi) standing on its
     slope (each riser foot and tread end on the slope line, so no face shares its plane)."""
     secs = straight(lo, hi, w)
-    walkway(K, secs, 0.4, "md", floor)
+    walkway(K, secs, 0.4, "md")
     (l0, r0), (l1, r1) = secs
     n = max(1, round((hi[2] - lo[2]) / riser))
     at = lambda p, q, i, z: (p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n, z)
@@ -252,6 +270,8 @@ def flight(K, lo, hi, w, riser=0.17, floor=FOUND):
 
 
 def column(K, c, w, d, z0, z1, angle=0.0, tag="md", top=False):
+    """Pier from z0, or from 0.4 m under the drawn ground where that is lower, up to z1."""
+    z0 = min(z0, land(*c) - 0.4)
     with K.tinted(PLINTH):
         ring = mk.ring(mk.rect(c[0], c[1], w, d, angle))
         ak.prism(K, ring, z0, z1, CONC, tag=tag)
@@ -655,17 +675,20 @@ def bridge(K):
     f0, f1 = np.add(pw, d * 0.5 + along * 0.5), np.add(pe, -d * 0.5 + along * 0.5)
     for c in (f0, f1, f0 + along * 5.0, f1 + along * 5.0):
         column(K, c, 0.95, 0.95, FOUND - 0.5, DECK - GIRDER, axis, "lo")
-    column(K, (f0 + f1) / 2, 0.7, math.dist(f0, f1) - 0.95, DECK - 1.75, DECK - GIRDER, axis, "lo")
     with K.tinted(PLINTH):
-        K.poly("lo", CONC, mk.ring(mk.rect(*((f0 + f1) / 2), 0.7, math.dist(f0, f1) - 0.95, axis)), DECK - 1.75, up=False)
+        beam = mk.ring(mk.rect(*((f0 + f1) / 2), 0.7, math.dist(f0, f1) - 0.95, axis))
+        ak.prism(K, beam, DECK - 1.75, DECK - GIRDER, CONC, tag="lo")
+        K.poly("lo", CONC, beam, DECK - 1.75, up=False)
     w = ak.Wall(tuple(f0 + d * 0.5 - along * 0.1), tuple(f1 - d * 0.5 - along * 0.1))
-    zg = GROUND - 1.1
+    zg = land(*w.p(w.L / 2, 1.5, 0)[:2])
+    n = max(1, round((GROUND - zg) / 0.12))
+    foot = n * 0.33 + 0.13
     with K.tinted(PLINTH):
         w.box(K, "md", CONC, 0, w.L, GROUND - 0.3, GROUND + 0.02, -5.5, 0)
-        ak.stairs(K, w, 0, w.L, zg, GROUND, 9, CONC, 0.33)
+        ak.stairs(K, w, 0, w.L, zg - 0.4, GROUND, n, CONC, 0.33)
     for u in (0.1, w.L * 0.5, w.L - 0.1):
         with K.tinted(RAIL):
-            a, b, c = w.p(u, 0.1, GROUND + 0.9), w.p(u, 3.1, zg + 0.9), w.p(u, 3.1, zg)
+            a, b, c = w.p(u, 0.1, GROUND + 0.9), w.p(u, foot, zg + 0.9), w.p(u, foot, zg)
             ak.rod(K, "hi", WHITE, a, b, 0.025)
             ak.rod(K, "hi", WHITE, b, c, 0.025)
             ak.rod(K, "hi", WHITE, w.p(u, 0.1, GROUND), a, 0.025)
@@ -676,7 +699,7 @@ def bridge(K):
         return tuple(np.mean([xy(a)[0], xy(b)[0]], axis=0)), tuple(np.mean([xy(a)[-1], xy(b)[-1]], axis=0))
     up0, up1 = mid(197609430, 197609433)
     lo0, lo1 = mid(47470804, 197609434)
-    flight(K, (*lo0, GROUND), (*lo1, zm), 2.1)
+    flight(K, (*lo0, land(*lo0)), (*lo1, zm), 2.1)
     flight(K, (*up0, zm), (*up1, DECK), 2.4)
     loop = [(-47.6, -1.0), (-48.6, -1.6), (-49.1, -2.9), (-48.8, -4.7), (-47.6, -6.5), (-46.2, -7.7), (-44.8, -8.4)]
     deck(K, mk.ring(loop + [(-45.7, -6.1), (-46.7, -4.0)]), zm - 0.3, zm)
@@ -694,10 +717,11 @@ def bridge(K):
     r_in, r_out = r_mid - 1.35, r_mid + 1.35
     a_top = math.atan2(*(sp[0] - C)[::-1])
     nseg, turns = 48, 2
+    z_end = land(*sp[0])                                      # two whole turns: it ends under its start
     secs = []
     for i in range(nseg + 1):
         a = a_top - 2 * math.pi * turns * i / nseg
-        z = DECK - (DECK - GROUND) * i / nseg
+        z = DECK - (DECK - z_end) * i / nseg
         cs, sn = math.cos(a), math.sin(a)
         secs.append(((C[0] + r_out * cs, C[1] + r_out * sn, z), (C[0] + r_in * cs, C[1] + r_in * sn, z)))  # clockwise: outer edge on the left
     walkway(K, secs[:39], 0.35, "lo")
@@ -706,19 +730,19 @@ def bridge(K):
     for g in (118, 28, -62, -152):                            # four pairs of piers inside the ring, standing above the upper turn [aerial, sv_w_mid]
         for e in (-13, 13):
             a = math.radians(g + e)
-            z = DECK - (DECK - GROUND) * (((a_top - a) / (2 * math.pi)) % 1) / turns
+            z = DECK - (DECK - z_end) * (((a_top - a) / (2 * math.pi)) % 1) / turns
             r = r_in - 0.32
             column(K, (C[0] + r * math.cos(a), C[1] + r * math.sin(a)), 0.6, 0.6, FOUND, z + 1.0, g + e, top=True)
 
-    # east stair north to Castle Road (steps way/206185226) and ramp south (way/19151034); the street there lies
-    # about 1 m above the station's z = 0 [lidar], so both end higher than the road
+    # east stair north to Castle Road (steps way/206185226) and ramp south (way/19151034), higher than the rails [lidar]
     st = xy(206185226)                                        # bottom (north) -> top (landing)
-    flight(K, (*st[0], 1.0), (*st[1], DECK), 2.4, floor=0.85)
+    flight(K, (*st[0], land(*st[0])), (*st[1], DECK), 2.4)
     rp = xy(19151034)                                         # top (landing) -> bottom (south)
-    walkway(K, straight((*rp[0], DECK), (*rp[1], 1.0), 2.6), 0.5, "lo", floor=0.6)
+    zr = land(*rp[1])
+    walkway(K, straight((*rp[0], DECK), (*rp[1], zr), 2.6), 0.5, "lo")
     for f in (0.25, 0.55):
         c = np.add(rp[0], np.subtract(rp[1], rp[0]) * f)
-        column(K, c, 0.6, 1.6, 0.0, DECK - (DECK - 1.0) * f - 0.5, math.degrees(math.atan2(*(np.subtract(rp[1], rp[0]))[::-1])))
+        column(K, c, 0.6, 1.6, 0.0, DECK - (DECK - zr) * f - 0.5, math.degrees(math.atan2(*(np.subtract(rp[1], rp[0]))[::-1])))
 
 
 GLYPHS = {   # strokes on a 0..1 x 0..1 cell
@@ -748,9 +772,9 @@ def letters(K, w1, w2):
 
 
 def railings(K):
-    """Metal railings between the tracks north of the platform (barrier=fence ways), at track level."""
+    """Metal railings between the tracks north of the platform (barrier=fence ways), on the ground there."""
     for w in RAILINGS[:-1]:
-        rail(K, [clampv(p) for p in xy(w)], GROUND, pitch=0)
+        rail3(K, [(*p, land(*p, BARE)) for p in map(clampv, xy(w))], pitch=0)
 
 
 def build():
@@ -763,6 +787,8 @@ def build():
     bridge(K)
     railings(K)
     check_envelope(K)
+    for part, faces in K.parts.items():
+        K.parts[part] = [[(x, y, z + LIFT) for x, y, z in f] for f in faces]
     return K
 
 
@@ -816,12 +842,12 @@ VIEWS = {   # cameras matched to photos: renders/view_only/, only with MK_CAMS
 
 # ----------------------------------------------------------------- pipeline ----
 def main(render=True):
-    # modelkit's AO and render grounds sit at z = 0; our street is z = -0.5: lift each tier 0.5 m
-    # while its AO bakes, and drop the render ground to street level (local wrappers, restored after).
+    # modelkit's AO and render grounds sit at z = 0: stand each tier's street there while its AO bakes. The cameras are
+    # in the layout frame: drop the tiers and the render ground to it (local wrappers, restored after).
     bake, setup = mk.bake_ao, mk.render_setup
 
     def bake_at_street(ob, *a, **kw):
-        ob.location.z = -GROUND
+        ob.location.z = -(GROUND + LIFT)
         try:
             return bake(ob, *a, **kw)
         finally:
@@ -830,6 +856,9 @@ def main(render=True):
     def setup_at_street(*a, **kw):
         objs = setup(*a, **kw)
         objs[0].location.z = GROUND + 0.02
+        for c in mk.bpy.data.collections:
+            for ob in c.objects:
+                ob.location.z = -LIFT
         return objs
 
     mk.bake_ao, mk.render_setup = bake_at_street, setup_at_street
@@ -843,8 +872,8 @@ def main(render=True):
                                 "west_steps": ["way/197609430", "way/197609433", "way/47470804", "way/197609434"],
                                 "railings": [f"way/{w}" for w in RAILINGS],
                                 "tracks": ["way/1225411175", "way/1225411154"]},
-                      levels={"street_and_rail_z": GROUND, "platform_z": PLAT, "deck_z": DECK,
-                              "foundation_z": FOUND})
+                      levels={"street_and_rail_z": round(GROUND + LIFT, 2), "platform_z": round(PLAT + LIFT, 2),
+                              "deck_z": round(DECK + LIFT, 2), "foundation_z": round(FOUND + LIFT, 2)})
     finally:
         mk.bake_ao, mk.render_setup = bake, setup
 

@@ -225,11 +225,11 @@ if (existsSync(DATA + "osm_ground.json")) {
   const osm = read("osm_ground.json");
   const doc = { ...osm, props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [] };
-  const { tiles, upright, heights, trees, treeKinds, cars, marks, props } = bakeOsmGround(doc, land);
+  const { tiles, upright, heights, trees, treeKinds, cars, marks, props, propY } = bakeOsmGround(doc, land);
   const header = binWriter().pack({ format: "footing" });
   write("bin/footing.bin", gzipSync(Buffer.concat([header, heights]), { level: 9 }));
   const { parts, pack } = batchWriter();
-  const gz = pack({ ground: [...tiles.flatMap((t) => parts(t, "wall")), ...parts(upright, "wall", "wall", "upright")], trees, treeKinds, cars, marks, props, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : []), banks: snowBanks(doc) });
+  const gz = pack({ ground: [...tiles.flatMap((t) => parts(t, "wall")), ...parts(upright, "wall", "wall", "upright")], trees, treeKinds, cars, marks, props, propY, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : []), banks: snowBanks(doc) });
   write("bin/osm.bin", gz);
   // the stops, stations and car parks again, small: search and their tags must not wait for the map (map/places/sources.ts)
   write("marks.json",JSON.stringify({ stops: marks.stops, stations: marks.stations, lots: marks.lots }));

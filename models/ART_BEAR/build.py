@@ -19,6 +19,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import blobkit as bk  # noqa: E402
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 from blobkit import hull  # noqa: E402
 
@@ -76,10 +77,10 @@ CAMERAS = {"walk_w": (((-6.0, -1.5, 1.6), (0.0, 0.0, 1.8), 35.0), (640, 960))}
 # ----------------------------------------------------------------- pipeline ----
 def main(render=True, max_tris=5000, max_bytes=300_000):
     mk.reset()
-    bud, lods = bk.export(build, CODE, OUT, max_tris, max_bytes)      # hi/md/lo glbs + <CODE>.blend
+    bud, lods = bk.export(build, CODE, OUT, max_tris, max_bytes, post=mt.stand)      # hi/md/lo glbs + <CODE>.blend
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods, **EXTRA)
     if render:
-        mk.render_setup()
+        mk.render_setup()[0].location.z = mt.LAWN
         r = max(HEIGHT, SPAN) * 2.2
         mk.render(os.path.join(OUT, "renders", "overview.png"),
                   ((-r * 0.75, -r * 0.95, r * 0.6), (0.0, 0.0, HEIGHT * 0.4), 35.0), (960, 640))

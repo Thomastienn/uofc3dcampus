@@ -51,6 +51,17 @@ def tier_object(obj, tier):
     return ob
 
 
+LAWN, PLAZA, PATH = -0.25, -0.13, -0.05     # drawn fills under the terrain height (viewer/src/map/ground/osmGround.ts MAP_KINDS)
+
+
+def stand(obj, ground=LAWN, foot=-0.6):
+    """Put a finished mesh built standing on z = 0 (= the terrain height) onto the ground the viewer draws there: z = 0 goes to
+    `ground`; what ends at or under it runs down to `foot`, so a slope shows no gap. Call before export()."""
+    for ob in filter(None, (obj, bpy.data.objects.get(f"{obj.name}_lo_only"))):
+        for v in ob.data.vertices:
+            v.co.z = foot if v.co.z < 0.001 else v.co.z + ground
+
+
 def export(obj, out, code, max_tris=10_000, max_bytes=250_000):
     """Write the three glbs and <CODE>.blend; return (hi budget, {"md": {...}, "lo": {...}})."""
     bud = mk.budget(mk.export_glb(obj, os.path.join(out, f"{code}.glb")), max_tris, max_bytes)

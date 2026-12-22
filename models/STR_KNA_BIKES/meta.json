@@ -4,10 +4,10 @@
     51.07733,
     -114.1323046
   ],
-  "height_m": 1.31,
+  "height_m": 1.48,
   "triangles": 1424,
-  "bytes": 21092,
-  "bytes_with_texture": 181224,
+  "bytes": 21012,
+  "bytes_with_texture": 181150,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "STR_KNA_BIKES_md.glb",
       "triangles": 1424,
-      "bytes": 21100,
-      "bytes_with_texture": 181232,
+      "bytes": 21020,
+      "bytes_with_texture": 181158,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "STR_KNA_BIKES_lo.glb",
       "triangles": 1424,
-      "bytes": 21100,
-      "bytes_with_texture": 181232,
+      "bytes": 21020,
+      "bytes_with_texture": 181158,
       "draw_calls": 1,
       "materials": 1
     }

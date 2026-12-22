@@ -2,6 +2,7 @@
 // While they run, the parked trains map/dressing.ts stands at those stations hide.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
+import { MAP_KINDS } from "../../map/ground/osmGround";
 import { onDressed } from "../hooks";
 import { mapLines, type Track } from "./lines";
 import { fleet, glbMesh, movers } from "./movers";
@@ -10,7 +11,6 @@ import { nearestArc, path, sample, schedule } from "./path";
 const V = 15.3, A = 0.9, DWELL = 30; // m/s (55 km/h), m/s², s at each station
 const EVERY = 180; // s between trains each way
 const KINDS = ["sd160", "s200"];
-const SINK = -0.5; // map/dressing.ts SINK: what the parked trains stand on
 
 export function train(st: Stage) {
   const parked: THREE.InstancedMesh[] = [];
@@ -75,7 +75,7 @@ export function train(st: Stage) {
           const c = end + s + k * len;
           sample(p, c - len / 2, a), sample(p, c + len / 2, b);
           const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2;
-          m.makeRotationY(Math.atan2(a[1] - b[1], b[0] - a[0])).setPosition(x, st.y(x, z) + SINK, z);
+          m.makeRotationY(Math.atan2(a[1] - b[1], b[0] - a[0])).setPosition(x, st.y(x, z) + MAP_KINDS.rail.y, z);
           im.setMatrixAt(im.count++, m);
         }
       }

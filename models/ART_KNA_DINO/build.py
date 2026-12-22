@@ -6,8 +6,8 @@ metaball surface (models/_tools/blobkit.py) decimated per tier. References: refp
     flatpak run org.blender.Blender -b --factory-startup --python /abs/models/ART_KNA_DINO/build.py
 
 Frame: +X east, +Y north, +Z up, metres; origin = centroid_latlon. Built standing on z = 0 for the
-AO bake, then lowered by DROP onto the plaza the viewer draws there (the Kinesiology plan ground,
-z = -0.3) with the base run down to -0.85 for the map ground under it.
+AO bake, then lowered by DROP onto the plaza the viewer draws there (osmGround.ts
+MAP_KINDS.plaza, z = -0.13) with the base run down to -0.4, under the lawn beside it.
 Writes <CODE>.glb, <CODE>_md.glb, <CODE>_lo.glb, meta.json, <CODE>.blend and renders/.
 """
 
@@ -21,6 +21,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import blobkit as bk  # noqa: E402
+import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -39,7 +40,7 @@ STONE = (0.74, 0.75, 0.74)       # [seen] pale concrete base (#B5B9BB sunlit)
 PLAQUE = (0.62, 0.64, 0.66)      # [seen] grey lectern panel
 HEADING = 60.0                   # nose, deg east of north [seen front-on from the NE pano; faces out from the
                                  # glass wall (OSM way bearing 150.6), sideways in the SE photos]
-DROP = 0.29
+DROP = 0.12
 BASE_R = 0.74                    # [seen] base about 1.5 m across, 0.12 m high
 HEIGHT = 2.18 - DROP             # top of head 2.18 m above the paving [seen: NE pano at 14.9 m, sign photo]
 
@@ -179,11 +180,7 @@ def build(B, tier="hi"):
 def main(render=True, max_tris=12_000, max_bytes=400_000):
     mk.reset()
 
-    def drop(obj):
-        for v in obj.data.vertices:
-            v.co.z = -0.85 if v.co.z < 0.001 else v.co.z - DROP
-
-    bud, lods = bk.export(build, CODE, OUT, max_tris, max_bytes, post=drop)   # hi/md/lo glbs + <CODE>.blend
+    bud, lods = bk.export(build, CODE, OUT, max_tris, max_bytes, post=lambda ob: mt.stand(ob, -DROP, -0.4))   # hi/md/lo glbs + <CODE>.blend
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods, **EXTRA)
     if render:
         mk.render_setup()

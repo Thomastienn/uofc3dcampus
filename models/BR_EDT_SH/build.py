@@ -123,7 +123,7 @@ def build():
     t = (math.cos(math.radians(ANGLE)), math.sin(math.radians(ANGLE)))
     for k in SPOUTS:
         x, y = posts[k][0] + 0.4 * t[0], posts[k][1] + 0.4 * t[1]
-        ak.prism(K, mk.rect(x, y, 0.12, 0.12, ANGLE), F.ground(x, y) - 0.1, SOFFIT + fall(x, y) + 0.05,
+        ak.prism(K, mk.rect(x, y, 0.12, 0.12, ANGLE), F.ground(x, y) - 0.45, SOFFIT + fall(x, y) + 0.05,
                  "cf_mullion_black", None, "hi")
     with K.tinted((1.0, 0.98, 0.94)):         # warm grey concrete [seen]
         clear = {k: bk.post(F, K, c, POST, SOFFIT + fall(*c), "cf_concrete_grey", ANGLE) for k, c in posts.items()}

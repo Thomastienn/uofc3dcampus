@@ -37,7 +37,7 @@ export function landscape(b: Built, f: BuiltFloor, away?: THREE.Plane[], pit: Po
   map.colorSpace = THREE.SRGBColorSpace;
   const mesh = new THREE.Mesh(pit.length ? square(width, x, z, pit) : new THREE.PlaneGeometry(width, width), new THREE.MeshLambertMaterial({ map, clippingPlanes: away ?? null, clipIntersection: true }));
   mesh.rotation.x = -Math.PI / 2;
-  mesh.position.set(x, -f.group.position.y - 0.8, z);
+  mesh.position.set(x, -f.group.position.y - 0.1, z);
   f.group.add(mesh);
   return { mesh, dispose() {
     mesh.removeFromParent();

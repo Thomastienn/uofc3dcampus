@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bakeOsmGround, kerb, lineWidth, marks, park, project, props, ribbon } from "./osmGround.ts";
+import { bakeOsmGround, kerb, lineWidth, MAP_KINDS, marks, park, project, props, ribbon } from "./osmGround.ts";
+import { LAND } from "./terrain.ts";
 
 test("project puts the layout origin at 0,0 with x east and z south", () => {
   assert.deepEqual(project([51.078, -114.13]).map((v) => v + 0), [0, 0]); // + 0: -0 to 0
@@ -150,4 +151,19 @@ test("surface and width tags show: a dirt path in its own colour, as wide as tag
   assert.deepEqual(draw({ surface: "never seen" }).fillCol, draw({}).fillCol);
   const deep = (b: { fillPos: number[] }) => { const z = b.fillPos.filter((_, i) => i % 3 === 2); return Math.max(...z) - Math.min(...z); };
   assert.ok(Math.abs(deep(draw({}, 1)) - 1) < 0.01 && deep(draw({})) > 2.4);
+});
+
+test("every map fill lies between the bare land and the ground floors, a path within a step of its door", () => {
+  for (const [kind, { y }] of Object.entries(MAP_KINDS)) assert.ok(y > LAND && y < 0, kind);
+  assert.ok(MAP_KINDS.path.y > -0.1);
+});
+
+test("each prop and stop stands on the surface under it", () => {
+  const at = [51.078, -114.13], ring = [[51.0775, -114.131], [51.0775, -114.129], [51.0785, -114.129], [51.0785, -114.131]];
+  const doc = { areas: [{ kind: "plaza", rings: [ring] }], lines: [], trees: [], stops: [{ at }], stations: [], trainStops: [], lots: [],
+    props: [{ kind: "bench", at, dir: 0 }] } as unknown as Parameters<typeof bakeOsmGround>[0];
+  const { props, propY, marks } = bakeOsmGround(doc);
+  assert.equal(propY.bench.length, props.bench.length / 3);
+  assert.equal(propY.bench[0], MAP_KINDS.plaza.y);
+  assert.equal(marks.stops[0].y, MAP_KINDS.plaza.y);
 });

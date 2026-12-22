@@ -1,7 +1,8 @@
 import { fill, grid } from "../campus/modes/territory.ts";
 import { readBin } from "../bin.ts";
+import { LAND } from "../map/ground/terrain.ts";
 
-// Half-metre samples of the topmost map fill, stored as centimetres above the land mesh.
+// Half-metre samples of the topmost map fill, stored as centimetres above the bare land (LAND).
 // The LiDAR height is added at runtime so a hillside still has a smooth slope.
 const W = 3600, H = 3500, X = -1100, Z = -900;
 const col = (x: number) => 2 * (x - X), row = (z: number) => 2 * (z - Z);
@@ -11,7 +12,7 @@ export function bakeFooting(tiles: Iterable<{ fillPos: number[] }>) {
   const layers = new Map<number, number[]>();
   for (const { fillPos: p } of tiles) {
     for (let i = 0; i < p.length; i += 9) {
-      const height = Math.round(100 * (1 + p[i + 1]));
+      const height = Math.round(100 * (p[i + 1] - LAND));
       const layer = layers.get(height) ?? layers.set(height, []).get(height)!;
       layer.push(col(p[i]), row(p[i + 2]), col(p[i + 3]), row(p[i + 5]), col(p[i + 6]), row(p[i + 8]));
     }
@@ -23,7 +24,7 @@ export function bakeFooting(tiles: Iterable<{ fillPos: number[] }>) {
 
 export function footing(data: Uint8Array, x: number, z: number) {
   const i = Math.floor(col(x)), j = Math.floor(row(z));
-  return data.length === W * H && i >= 0 && i < W && j >= 0 && j < H ? data[j * W + i] / 100 - 1 : -0.78;
+  return data.length === W * H && i >= 0 && i < W && j >= 0 && j < H ? (data[j * W + i] + Math.round(100 * LAND)) / 100 : -0.08;
 }
 
 export async function readFooting() {

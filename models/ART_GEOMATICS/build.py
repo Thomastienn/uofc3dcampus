@@ -76,7 +76,7 @@ def main(render=True):
         {"overview": ((2.2, 2.6, 1.6), (0.0, 0.0, 0.55), 35.0), "pano_bz": ((7.1, 10.0, 2.0), (0.0, 0.0, 0.6), 85.0)},
         {"name": "Geomatics monument (Engineering courtyard)",
          "note": "measured from Street View panos (view only), about 15 %; plaque text not modelled"},
-        render=render)
+        render=render, ground=od.mt.LAWN)
 
 
 if __name__ == "__main__":

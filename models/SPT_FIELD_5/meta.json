@@ -27,23 +27,23 @@
     "md": {
       "file": "SPT_FIELD_5_md.glb",
       "triangles": 352,
-      "bytes": 6540,
-      "bytes_with_texture": 166678,
+      "bytes": 6628,
+      "bytes_with_texture": 166766,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "SPT_FIELD_5_lo.glb",
       "triangles": 352,
-      "bytes": 6540,
-      "bytes_with_texture": 166678,
+      "bytes": 6628,
+      "bytes_with_texture": 166766,
       "draw_calls": 1,
       "materials": 1
     }
   },
   "name": "Field 5",
   "levels": {
-    "pitch_fill_z": -0.91,
+    "pitch_fill_z": -0.21,
     "terrain_m_at_origin": -0.2,
     "note": "objects stand on data/terrain.json, relative to the origin"
   }

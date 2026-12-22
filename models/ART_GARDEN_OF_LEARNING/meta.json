@@ -6,8 +6,8 @@
   ],
   "height_m": 4.2,
   "triangles": 544,
-  "bytes": 11316,
-  "bytes_with_texture": 171448,
+  "bytes": 11336,
+  "bytes_with_texture": 171474,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "ART_GARDEN_OF_LEARNING_md.glb",
       "triangles": 544,
-      "bytes": 11324,
-      "bytes_with_texture": 171456,
+      "bytes": 11344,
+      "bytes_with_texture": 171482,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_GARDEN_OF_LEARNING_lo.glb",
       "triangles": 544,
-      "bytes": 11324,
-      "bytes_with_texture": 171456,
+      "bytes": 11344,
+      "bytes_with_texture": 171482,
       "draw_calls": 1,
       "materials": 1
     }

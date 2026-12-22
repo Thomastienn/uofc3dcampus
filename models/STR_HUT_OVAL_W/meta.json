@@ -4,7 +4,7 @@
     51.0765333,
     -114.1364813
   ],
-  "height_m": 8.65,
+  "height_m": 9.35,
   "triangles": 306,
   "bytes": 9352,
   "bytes_with_texture": 169490,
@@ -42,6 +42,6 @@
     }
   },
   "name": null,
-  "ground_floor_z": -3.19,
+  "ground_floor_z": -2.49,
   "notes": "One-storey painted block building on a slope; the street (west) face is taller."
 }
