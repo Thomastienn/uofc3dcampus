@@ -227,6 +227,7 @@ if (existsSync(DATA + "graph/campus.json")) {
 if (existsSync(DATA + "osm_ground.json")) {
   const osm = read("osm_ground.json");
   const doc = { ...osm, props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
+    homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring),
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [] };
   const { tiles, upright, heights, trees, treeKinds, cars, marks, props, propY } = bakeOsmGround(doc, land);
   const header = binWriter().pack({ format: "footing" });

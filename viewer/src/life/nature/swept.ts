@@ -1,7 +1,7 @@
 // Where the leaves blown off the footways lie (leaves.ts uploads it for the litter, litter.ts, and the piles, leafmap.ts): the
 // grounds crews keep the paths clear through the fall, leaving a low windrow on the grass along each edge, parted where paths meet.
 // Pure.
-import { segDist } from "../../map/ground/osmGround.ts";
+import { segDist } from "../../map/ground/placing.ts";
 
 /** m a cell. */
 const CELL = 1;

@@ -25,6 +25,11 @@ export const RESTYLE: Record<string, string> = {
   "51.0808309,-114.1299998": "seat_arch", // EEEL: the mapped backless bench is the pair of stone arch seats
 };
 
+/** OSM props mapped metres off, by "lat,lon" of data/osm_ground.json: where the Esri aerial shows their foot. */
+export const MOVED: Record<string, number[]> = {
+  "51.0767512,-114.1315686": [51.0767464, -114.131518], // Alberta flag by Dining Centre: 3.6 m E, off the walk
+};
+
 export const FURNITURE: Item[] = [
   // EEEL shared street
   { kind: "stone_block", at: [51.08073, -114.1303], dir: 180 }, // west end of the kerb run, 3.5 m W of the survey pin onto the block in Esri
@@ -49,7 +54,7 @@ export const FURNITURE: Item[] = [
   { kind: "waste_basket", at: [51.08041, -114.13009], dir: 250 },
   { kind: "boulder", at: [51.08044, -114.1301], dir: 250 },
   // MSC west round planters (the second from the aerial only)
-  { kind: "planter_round", at: [51.078521, -114.13235], dir: 0 },
+  { kind: "planter_round", at: [51.078514, -114.132339], dir: 0 },
   { kind: "planter_round", at: [51.0785, -114.13249], dir: 0 },
   // Engineering south court: red adirondack chairs
   { kind: "chair_adirondack", at: [51.079946, -114.132067], dir: 180 },
@@ -83,4 +88,70 @@ export const FURNITURE: Item[] = [
   ...row("bench_grey_long", [51.0791206, -114.1274344], [51.0790396, -114.12736], 5, 60),
   { kind: "waste_basket", at: [51.0791556, -114.1273443], dir: 240 },
   { kind: "waste_basket", at: [51.0791244, -114.1273157], dir: 240 },
+];
+
+/** Traffic and crossing signal poles, each foot read off the Esri aerial (z20, viewed only) at the end of its shadow; placing.ts then
+ *  moves one off a road or walk drawn wider than the real one, as a pole in the way looks wrong. One on a street light's pole has that
+ *  light's own position (data/lamps.json), so the two draw as the one pole they are. A mast's arm reaches to the left of `dir` seen
+ *  from the driver it faces. All signals of data/osm_ground.json are here but the crosswalk under the bridge by (-5, 221), hidden
+ *  from above. */
+export const SIGNALS: Item[] = [
+  // 32 Avenue at Campus Drive and 31 Street
+  { kind: "signal_mast", at: [51.0816491, -114.1308582], dir: 90 },
+  { kind: "signal_mast", at: [51.0816351, -114.1304867], dir: 180 },
+  { kind: "signal_mast", at: [51.0813608, -114.1307300], dir: 0 },
+  { kind: "signal_mast", at: [51.0813841, -114.1303393], dir: 270 },
+  { kind: "ped_signal", at: [51.0813347, -114.1304437], dir: 270 },
+  { kind: "ped_signal", at: [51.0813760, -114.1304151], dir: 0 },
+  { kind: "ped_signal", at: [51.0813832, -114.1307515], dir: 0 },
+  { kind: "ped_signal", at: [51.0816135, -114.1305125], dir: 180 },
+  // 32 Avenue at Charleswood Drive
+  { kind: "signal_mast", at: [51.0835965, -114.1251932], dir: 130 },
+  { kind: "signal_mast", at: [51.0834904, -114.1253979], dir: 44 },
+  { kind: "signal_mast", at: [51.0833968, -114.1249756], dir: 233 },
+  { kind: "signal_mast", at: [51.0832961, -114.1251145], dir: 309 },
+  // University Drive at Unwin Road (the east pole under trees: from its arm)
+  { kind: "signal_mast", at: [51.0723163, -114.1263069], dir: 151 },
+  { kind: "signal_mast", at: [51.0722012, -114.1266604], dir: 61 },
+  { kind: "signal_mast", at: [51.0720654, -114.1265144], dir: 331 },
+  { kind: "signal_mast", at: [51.0721248, -114.1261396], dir: 239 },
+  // Crowchild Trail at 24 Avenue
+  { kind: "signal_mast", at: [51.0746249, -114.1181262], dir: 126 },
+  { kind: "signal_mast", at: [51.0744414, -114.1187603], dir: 84 },
+  { kind: "signal_mast", at: [51.0743820, -114.1181978], dir: 168 },
+  { kind: "signal_mast", at: [51.0741284, -114.1185914], dir: 348 },
+  { kind: "signal_mast", at: [51.0741572, -114.1180790], dir: 270 },
+  { kind: "ped_signal", at: [51.0742300, -114.1187159], dir: 0 },
+  { kind: "ped_signal", at: [51.0744387, -114.1182021], dir: 270 },
+  { kind: "ped_signal", at: [51.0745286, -114.1180832], dir: 225 },
+  // 32 Avenue at Collegiate Boulevard
+  { kind: "signal_mast", at: [51.0816045, -114.1377441], dir: 90 },
+  { kind: "signal_mast", at: [51.0813698, -114.1373519], dir: 270 },
+  { kind: "ped_signal", at: [51.0815994, -114.1373625], dir: 180 },
+  { kind: "ped_signal", at: [51.0813761, -114.1376978], dir: 90 },
+  { kind: "ped_signal", at: [51.0813778, -114.1373862], dir: 270 },
+  // University Drive at 24 Avenue
+  { kind: "signal_mast", at: [51.0745455, -114.1287379], dir: 67 },
+  { kind: "signal_mast", at: [51.0745918, -114.1282216], dir: 161 },
+  { kind: "signal_mast", at: [51.0742716, -114.1285300], dir: 342 },
+  { kind: "signal_mast", at: [51.0743348, -114.1279976], dir: 254 },
+  { kind: "ped_signal", at: [51.0744099, -114.1286502], dir: 0 },
+  // 32 Avenue, the junction east of Campus Drive
+  { kind: "signal_mast", at: [51.0821872, -114.1273962], dir: 60 },
+  { kind: "signal_mast", at: [51.0822826, -114.1271872], dir: 142 },
+  { kind: "signal_mast", at: [51.0821125, -114.1269583], dir: 226 },
+  { kind: "ped_signal", at: [51.0820074, -114.1271901], dir: 328 },
+  { kind: "ped_signal", at: [51.0820038, -114.1270970], dir: 53 },
+  { kind: "ped_signal", at: [51.0820901, -114.1272974], dir: 150 },
+  // Collegiate Boulevard crosswalk
+  { kind: "ped_signal", at: [51.0789749, -114.1337361], dir: 162 },
+  { kind: "ped_signal", at: [51.0787626, -114.1336745], dir: 342 },
+  // 24 Avenue crosswalk at Upton Place (the south pole under trees: a guess at the kerb)
+  { kind: "ped_signal", at: [51.0745109, -114.1353965], dir: 180 },
+  { kind: "ped_signal", at: [51.0743416, -114.1353293], dir: 0 },
+  { kind: "ped_signal", at: [51.0742265, -114.1353722], dir: 0 },
+  // 24 Avenue crosswalk east of it
+  { kind: "ped_signal", at: [51.0745151, -114.1313942], dir: 180 },
+  { kind: "ped_signal", at: [51.0743667, -114.1313914], dir: 180 },
+  { kind: "ped_signal", at: [51.0742573, -114.1313812], dir: 0 },
 ];

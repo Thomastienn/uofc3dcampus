@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAP_KINDS } from "../../map/ground/osmGround.ts";
 import { PAVING, SURFACES } from "../../map/ground/outdoor.ts";
-import { autumn, frozen, groundKind, isFruit, isLeaf } from "./kinds.ts";
+import { autumn, frozen, groundKind, isFruit, isLeaf, overTrim } from "./kinds.ts";
 
 const bytes = (hex: number) => [(hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255] as const;
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -20,12 +20,12 @@ test("map fills: water, soft ground, plaza, paved", () => {
   assert.equal(groundKind(bytes(0xd9dfcc).map(lin) as [number, number, number]), "soft");
 });
 
-// models/_trees: a part's colour is drawn as the trim swatch's texel x (hex / swatch), cream unless a channel is over it, then white
+// models/_trees: a part's vertex tint is its hex over the trim swatch's, cream unless a channel is over it, then white; what is
+// drawn is that tint over the swatch's texel, and overTrim makes it for foliage.ts, which swaps the leaves and keeps the trunk
 const CREAM = [222, 212, 192], WHITE = [236, 238, 238];
 const drawn = (hex: number) => {
-  const c = bytes(hex).map((v) => v * 255);
-  const sw = c.every((v, i) => v <= CREAM[i]) ? CREAM : WHITE;
-  return c.map((v, i) => lin(sw[i] / 255) * (v / sw[i])) as [number, number, number];
+  const c = bytes(hex).map((v) => v * 255), sw = c.every((v, i) => v <= CREAM[i]) ? CREAM : WHITE;
+  return overTrim(c.map((v, i) => lin(v / sw[i])) as [number, number, number]);
 };
 const BROADLEAF = [0x5d8a3c, 0x557f36, 0x7fa64c, 0x4a7339, 0x6c9845, 0x3e6331, 0x6a9a40, 0x3b6634, 0x5e2c3c, 0x4b7536, 0x5a8a3c, 0x567d3b, 0x8fb35a];
 const CONIFER = [0x3f6a45, 0x7896a0, 0x4b6a3a, 0x4d6b55];
