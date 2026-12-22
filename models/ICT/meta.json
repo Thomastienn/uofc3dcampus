@@ -5,12 +5,12 @@
     -114.13032
   ],
   "height_m": 43.3,
-  "triangles": 14275,
-  "bytes": 168432,
-  "bytes_with_texture": 298074,
+  "triangles": 14277,
+  "bytes": 170008,
+  "bytes_with_texture": 299650,
   "draw_calls": 8,
   "materials": [
-    "cf_glass_skylight",
+    "cf_glass_clear",
     "cf_metal_silver",
     "cf_mullion_silver",
     "cf_roof_gravel",
@@ -22,12 +22,12 @@
   "lods": {
     "md": {
       "file": "ICT_md.glb",
-      "triangles": 10863,
-      "bytes": 133624,
-      "bytes_with_texture": 263266,
+      "triangles": 10865,
+      "bytes": 134732,
+      "bytes_with_texture": 264374,
       "draw_calls": 8,
       "materials": [
-        "cf_glass_skylight",
+        "cf_glass_clear",
         "cf_metal_silver",
         "cf_mullion_silver",
         "cf_roof_gravel",
@@ -39,14 +39,14 @@
     },
     "lo": {
       "file": "ICT_lo.glb",
-      "triangles": 2135,
-      "bytes": 45352,
-      "bytes_with_texture": 89250,
+      "triangles": 2137,
+      "bytes": 45788,
+      "bytes_with_texture": 132122,
       "draw_calls": 3,
       "materials": [
-        "cf_glass_skylight",
+        "cf_glass_clear",
         "cf_metal_silver",
-        "cf_roof_gravel"
+        "cf_sandstone"
       ]
     }
   },

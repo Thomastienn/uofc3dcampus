@@ -27,9 +27,15 @@ the building were modelled on the wrong side:
 | SE corner: glazed single door, round columns, block wall with a louvre band under the overhang | d139 (2013), sv_SE_a (Jun 2026) |
 | Wedge S side: four glass slots, a bay of smooth grey-beige panels, stone to the top; stone now pale buff | sv_SE_a, sv_SE20 (Jun 2026) |
 | W wing: pale plinth, glass up to a thin dark cap | sv_W (Jul 2026) |
+| Glass: reflective grey-green on the tower, blue-grey on the W wing (was one flat teal) | sv_N_door, sv_W (Jul 2026) |
+| SE corner: the block wall under the overhang joins the wedge wall (a 0.1 m slit was open) | sv_SE_a (Jun 2026), d139 (2013) |
+| Lo tier: the wedge keeps its buff stone; the roofs borrow that material, darkened to the gravel's mean colour | same colours as hi |
 
-Not done: the two yellow panes over the W doors in sv_W_zoom. They show only the upper part of two lights, right
-above the mirrored building opposite, so they read as a reflection of a yellow wall, not as coloured glass.
+Not done on purpose: the two yellow panes over the W doors in sv_W and sv_W_zoom are the mirror image of the yellow
+penthouse of ENG. The yellow stands on the mirrored roof line, runs on from cell to cell and ends in the middle of a
+light. Geometry agrees: from the pano at (-44.9, -7.4, 1.0), the ENG penthouse (E face x -93, y -7..14, z 18.6-27)
+mirrored in the W face (x -22.1) falls near y -7.3..-2.2, z 5.3-7.3:
+the row and the bays of the photo, to about 1 m (ENG and ICT ground levels taken as equal).
 
 Marks: **[seen]** visible in a listed photo, **[plan]** UCalgary floor plans (`plans/`),
 **[lidar]** NRCan HRDEM 2020, **[sat]** Esri z19 imagery, **[inferred]** deduced, not seen.

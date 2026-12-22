@@ -2,6 +2,7 @@
 
 2026-12-21: ends rebuilt on the plan lines, storey and module pattern of the tower glazing, N and SE doors, slots and
 panel bay of the wedge, from Street View Jun/Jul 2026 and the 2013 Commons photos (refpack/REFS.md says which).
+Later the same day: SE corner closed at F01, greyer reflective glass, buff wedge stone in the lo tier too.
 
 Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/ICT/build.py")["main"]()
@@ -51,7 +52,7 @@ VIEWS = {
     "vo_top": (((-8.4, 0.0, 700.0), (-8.4, 0.01, 0.0), 175.0), (768, 480)),   # vs refs/view_only/esri_z19.jpg
 }
 LO_MERGE = {"cf_mullion_silver": "cf_metal_silver", "cf_trim_dark": "cf_metal_silver", "cf_trim_white": "cf_metal_silver",
-            "cf_rooftop_mech": "cf_metal_silver", "cf_sandstone": "cf_roof_gravel"}
+            "cf_rooftop_mech": "cf_metal_silver", "cf_roof_gravel": "cf_sandstone"}     # roofs: see build()
 
 # -------------------------------------------------------------------- BUILD ----
 # z = 0: F01 floor = LiDAR datum + 1.5 m (ground on the N, S and W sides; the E side falls to -1.5).
@@ -66,7 +67,7 @@ WEDGE, WEDGE_TOP = 7.0, 7.6      # E lecture wedge [lidar 8.5]
 BASE = -1.6                      # E side ground [lidar E +0.0 above datum]
 FLOORS = [G + i * ST for i in range(N - 1)]   # F02-F07 floor levels
 
-SILVER, GLASS, MULL, WHITE = "cf_metal_silver", "cf_glass_skylight", "cf_mullion_silver", "cf_trim_white"
+SILVER, GLASS, MULL, WHITE = "cf_metal_silver", "cf_glass_clear", "cf_mullion_silver", "cf_trim_white"
 ROOFM, BLOCK, MECH, DARK = "cf_roof_gravel", "cf_sandstone", "cf_rooftop_mech", "cf_trim_dark"
 # tints of WHITE [seen d139, d155; same in sv_SE_a, sv_W 2026]
 SILL, PALE, MAUVE = (0.9, 0.93, 0.95), (0.76, 0.79, 0.76), (0.46, 0.42, 0.47)
@@ -269,6 +270,7 @@ def under_south(K):
         column(K, x, y, G, z0=Z)
     w = ak.Wall((4.4, -22.4), (14.9, -22.4))                             # block wall with a louvre band at its head
     w.quad(K, "lo", BLOCK, 0, w.L, Z, G)
+    ak.Wall((14.9, -22.4), (14.9, -22.3)).quad(K, "lo", BLOCK, 0, 0.1, Z, G)   # return to the wedge wall
     w.quad(K, "lo", DARK, 2.0, 9.9, 3.2, G - 0.1, 0.05)
     for i in range(6):
         w.box(K, "hi", MULL, 2.0, 9.9, 3.24 + 0.21 * i, 3.32 + 0.21 * i, 0.05, 0.14)
@@ -413,7 +415,8 @@ def wing(K):
             # pale plinth, glass to a thin dark cap, pairs of close transoms [seen sv_W 2026-07]
             with K.tinted(SILL):
                 w.quad(K, "lo", WHITE, 0, w.L, 0, 0.6)
-            ak.curtain(K, w, 0.6, WING_TOP - 0.1, GLASS, MULL, mullion=1.6, transoms=[2.6, G - 0.1, G + 0.6, 9.2, 9.9])
+            with K.tinted((1, 0.96, 1)):                                  # bluer than the tower glass [seen sv_W 2026-07]
+                ak.curtain(K, w, 0.6, WING_TOP - 0.1, GLASS, MULL, mullion=1.6, transoms=[2.6, G - 0.1, G + 0.6, 9.2, 9.9])
             w.box(K, "md", DARK, 0, w.L, WING_TOP - 0.3, WING_TOP - 0.12, 0, 0.25)
         elif abs(w.t[0]) > 0.5 and min(w.a[0], w.a[0] + w.t[0] * w.L) < BRIDGE[1]:   # N face, S diagonal
             u0, u1 = sorted((x - w.a[0]) / w.t[0] for x in BRIDGE[:2])
@@ -435,7 +438,7 @@ def slot(K, w, u0, u1):
     a blue-grey ledge, clear glass, white sill [seen sv_SE_a, sv_SE20 2026-06]."""
     zs = [BASE, -1.15, 1.4, 3.5, 6.2, WEDGE_TOP]
     for za, zb, mat, tint in zip(zs, zs[1:], (WHITE, GLASS, GLASS, GLASS, WHITE),
-                                 (SILL, (0.75,) * 3, (0.75,) * 3, (1, 1, 1), (0.6, 0.68, 0.76))):
+                                 (SILL, (0.7, 0.8, 0.74), (0.7, 0.8, 0.74), (0.88, 1, 0.93), (0.6, 0.68, 0.76))):
         with K.tinted(tint):
             w.box(K, "lo", mat, u0, u1, za, zb, 0, 0.2)
     for z in (1.4, 6.2, WEDGE_TOP):
@@ -495,12 +498,16 @@ def wedge(K):
 def build():
     K = ak.Kit()
     K.tint[ROOFM] = (0.92, 0.9, 0.86)
-    K.tint[GLASS] = (0.5, 0.65, 0.61)                        # grey-green glass [seen d155, sv 2026]
+    K.tint[GLASS] = (0.92, 1.0, 0.97)                        # grey-green tower glass [seen sv_N_door 2026-07, d155]
     K.tint[BLOCK] = (0.95, 0.96, 1.0)                        # pale buff split-face block [seen sv_SE20 2026-06]
     tower(K)
     roof(K)
     wing(K)
     wedge(K)
+    # The lo tier has three materials: its roofs borrow the pale stone, darkened to the mean colour of the gravel.
+    faces, cols = K.parts.pop(("lo", ROOFM)), K.cols.pop(("lo", ROOFM))
+    K.parts["md", ROOFM], K.cols["md", ROOFM] = faces, cols
+    K.parts["lo_only", ROOFM], K.cols["lo_only", ROOFM] = list(faces), [(0.7, 0.72, 0.81)] * len(faces)
     return K
 
 
