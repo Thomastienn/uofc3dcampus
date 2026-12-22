@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -548,6 +549,8 @@ def build():
         ak.entrance(K, w, u - hw / 2, u + hw / 2, doors=doors, leaf=leaf, top=top,
                     glass=M_CLEAR, frame=M_MUL, wall=M_MUL, **extra)
         ENT_CAMS[f"ent_{name}"] = ((w.p(u + 2.0, 8.0, 1.7), w.p(u, 0, 1.6), 24.0), (1024, 640))
+        if name == "wing":
+            wing_name(K, w, u + 2.3)
 
     # white portal around the TFDL bridge at the main entrance [seen sv_wsw, sv_wing_from_s 2026-09; place from the City aerial]
     with K.tinted((0.88, 0.88, 0.86)):
@@ -561,6 +564,14 @@ def build():
     trellis(K)
     ENT_CAMS["overview_ne"] = (ak.overview(K, bearing=70), (640, 480))
     return K
+
+
+def wing_name(K, w, u):
+    """Name over the wing door, two white lines with a red bar before them [seen TFDL sv_E_far, Jul 2026]."""
+    for text, z in (("Hunter Student Commons", 3.56), ("& MacKimmie Tower", 2.97)):
+        letters(Pen(K, M_MET), text, w.p(u - 3.9, 0.08, z), 0.42, right=w.t, max_w=6.5, align="LEFT")
+    with K.tinted((0.7, 0.08, 0.08)):
+        w.box(K, "md", M_MET, u - 4.35, u - 4.1, 2.95, 4.0, 0, 0.08)
 
 
 def main(render=True):
