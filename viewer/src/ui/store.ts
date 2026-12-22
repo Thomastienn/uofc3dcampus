@@ -272,7 +272,8 @@ export const previewing = ({ route, walk: w }: Pick<UIState, "route" | "walk">, 
   !!route && (w ? w.playing || (!w.live && (opened || w.s !== 0 || w.view !== "map")) : opened && route.busy);
 /** The building a spot is in, if known: a room's, or a map place's floor or `within`. */
 export const buildingOf = (s: Spot) => ("kind" in s ? s.floorId?.split("/")[0] ?? s.within : s.b);
-export const spotKey = (r: Spot) => ("kind" in r ? `${r.kind}/${r.name}/${r.x},${r.z}/${r.floorId ?? ""}` : `${r.f}/${r.room}`);
+/** One per spot: two help phones in one building stand at its centre, and React never takes away a row whose key another has. */
+export const spotKey = (r: Spot) => ("kind" in r ? `${r.kind}/${r.name}/${r.x},${r.z}/${r.floorId ?? ""}${r.spotId ? `/${r.spotId}` : ""}` : `${r.f}/${r.room}`);
 /** spotKey for buildings too: a building and the way in a walk to it ends at (route/graphs.ts waysIn) have the same key. */
 export const hitKey = (h: Spot | BuildingRef) => {
   const b = !isSpot(h) ? h.id : "kind" in h && h.kind === "entrance" ? buildingOf(h) : null;
