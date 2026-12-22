@@ -4,8 +4,10 @@ import type { BBox, Floor } from "../../../../schema/floorplan";
 import type { BinFloor } from "../../bin";
 import { toWorld, type Xform } from "../../geometry";
 import { phone, type Stage } from "../../stage";
-import { drawFloor } from "./drawFloor";
+import { WALL_H } from "../building";
 import type { BuiltFloor } from "../scene";
+import { cutaway, WALL_ALPHA } from "./cutaway";
+import { drawFloor } from "./drawFloor";
 
 // phones: 2048 px overlay (16 MB texture) instead of 4096 (64 MB)
 const OVERLAY_PX = phone ? 2048 : 4096;
@@ -22,6 +24,31 @@ async function floorPrims(id: string): Promise<FloorPrims> {
 
 // raster-only floors, painted and keyed at bake time by bakeRaster.ts; decoded off the main thread
 const rasterPng = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none" });
+
+/** The plan's own picture with only its wall mass left in (cutaway.ts), so the top of the walls costs no texture of its own. */
+function capMaterial(map: THREE.Texture) {
+  const m = new THREE.MeshBasicMaterial({ map, alphaTest: WALL_ALPHA / 2 });
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>\nif (diffuseColor.a > ${(1 + WALL_ALPHA) / 2}) discard;`);
+  };
+  m.customProgramCacheKey = () => "cap";
+  return m;
+}
+
+/** The tops of a floor's walls: gone with the walls (the Room walls switch), and in walk view, where the walls rise over eye level. */
+class Caps extends THREE.Group {
+  private floor: THREE.Group;
+  constructor(floor: THREE.Group) {
+    super();
+    this.floor = floor;
+  }
+  /** Runs on every render, as FloorBatch's. */
+  override updateMatrixWorld(force?: boolean) {
+    const wall = this.floor.children.find((o) => o.name === "wall");
+    this.visible = !!wall?.visible && wall.scale.y < WALL_H;
+    super.updateMatrixWorld(force);
+  }
+}
 
 export type Plans = ReturnType<typeof floorPlans>;
 
@@ -45,8 +72,10 @@ export function floorPlans({ renderer, redraw }: Stage) {
 
   /** Floor f's vector plan as TILE-px planes, uploaded one a frame: one 64 MB upload stalled the frame a floor showed in. */
   async function tiled(f: BuiltFloor) {
-    const c = await drawFloor(await floorPrims(f.id), f.region, OVERLAY_PX), g = new THREE.Group();
+    const { primitives, clips } = await floorPrims(f.id);
+    const c = await drawFloor({ primitives: cutaway(primitives, f), clips }, f.region, OVERLAY_PX), g = new THREE.Group(), caps = new Caps(f.group);
     const [x0, y0, x1, y1] = f.region, kx = (x1 - x0) / c.width, ky = (y1 - y0) / c.height;
+    g.add(caps);
     for (let y = 0; y < c.height; y += TILE) for (let x = 0; x < c.width; x += TILE) {
       await new Promise(requestAnimationFrame);
       const t = document.createElement("canvas");
@@ -54,7 +83,11 @@ export function floorPlans({ renderer, redraw }: Stage) {
       t.height = Math.min(TILE, c.height - y);
       t.getContext("2d")!.drawImage(c, x, y, t.width, t.height, 0, 0, t.width, t.height);
       const m = rasterPlane(t, f.x, [x0 + x * kx, y0 + y * ky, x0 + (x + t.width) * kx, y0 + (y + t.height) * ky], 0.12);
-      renderer.initTexture((m.material as THREE.MeshBasicMaterial).map!);
+      const { map } = m.material as THREE.MeshBasicMaterial, cap = new THREE.Mesh(m.geometry, capMaterial(map!));
+      cap.position.set(m.position.x, WALL_H, m.position.z);
+      cap.quaternion.copy(m.quaternion);
+      caps.add(cap);
+      renderer.initTexture(map!);
       g.add(m);
     }
     c.width = c.height = 0;
