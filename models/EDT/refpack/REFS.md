@@ -66,7 +66,8 @@ Rebuilt 2026-12-21; the round before had single 0.25 m fins 0.32 m deep, 0.9 m w
   clear transom, a 0.18 m cream slab.
 - SE ground: dark glass 0.3 m back, a light-framed door pair at each end, and 1 m in front a screen of vertical slats
   (9.5 x 3.5-3.9 m, 5.5 cm slats every 10 cm) on concrete blocks, with the word EDUCATION in red (cell letters).
-- The dark sign panels above the plaza doors are plain dark glass: lettering left out.
+- "Werklund School of Education" in white with its red mark on the dark panel over the plaza door next to the tower
+  [seen SV Jul 2026], and in dark letters across both end faces of the annex slab [seen May 2023 NW, Jun 2026 SE].
 - models/EDC still draws its own brick half of the link in the same place (`link_face`, `link_side`): remove it there.
 
 ## Annex [seen sv_ne, sv_face_e Jun 2026, sv_b2 May 2023]

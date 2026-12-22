@@ -70,11 +70,15 @@ penthouse SW top (-18.9, -5, 27) -> (523.5, 275); SE top (30.5, -5, 27) -> (659.
 The penthouse moved to y -3.4..17.4, x ..29.35 (LiDAR, 2026-12); the camera was kept: on the new
 corners it misses by 0.9, 0.8, 10.8 (NE top) and 3.8 px, rms 5.8 px.
 
+## Name on the pavilion
+
+White lettering and a small red mark on the S face glass, z 4.8-5.8 [seen SV Jun 2026, 51.079739,-114.1316]. The red mark is drawn
+as a plain block: no picture shows its shape.
+
 ## Known gaps
 
 - No photo from 2020 on of the W, N and E faces (party walls, W seen only from above).
 - The library glass is opaque: lit floors and yellow walls behind it are only hinted at by the tints.
-- The building-name lettering on the pavilion is left out (company name).
 - check:ground reports a float at the S face: that is the soffit and the fins hanging over the court, 1.5 m out of the B1 glass.
 - Below-grade faces (court, z < 0) need the viewer to show the sunken court; the AO bake and the
   renders put the ground at z -4.4 (local patch in build.py).

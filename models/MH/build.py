@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -38,6 +39,7 @@ CAMERAS = {"ref1_daderot": (((90.5, 4.4, 2.2 - DZ), (51.1, 7.7, 8.5 - DZ), 44.7)
 VIEWS = {"vo_sv_s1": ak.sv_cam(16.5, -41.3, 2.9 - DZ, 340, 10, 75, (768, 480)),
          "vo_sv_s4": ak.sv_cam(16.5, -41.3, 2.9 - DZ, 300, 20, 60, (768, 480)),
          "vo_sv_main_n": ak.sv_cam(-40.6, 28.7, 6.6 - DZ, 159, -0.5, 45, (1024, 462)),   # sv_main_n.png
+         "vo_sv_name": ak.sv_cam(17.4, -41.0, 2.9 - DZ, 359, 10, 15, (1024, 640)),
          "vo_sv_lobby2": ak.sv_cam(17.4, -41.0, 2.9 - DZ, 354.1, 0, 45, (1024, 462)),   # sv_lobby2.png, position fitted to the slab feet
          "vo_sv_lobby": ak.sv_cam(19.9, -29.9, 2.8 - DZ, 312.6, 0, 60, (1024, 462)),    # sv_lobby.png, fitted
          "vo_sv_sw2": ak.sv_cam(17.4, -41.0, 2.9 - DZ, 309.1, 0, 45, (1024, 462)),      # sv_sw_2.png, fitted
@@ -588,7 +590,9 @@ def hall(K):
         ak.prism(K, [(19.0, -8.0), (23.6, -8.0), (23.6, -5.5), (19.0, -5.5)], 4.7, HALL_ROOF + 0.15, METAL)   # bump with the name board [sat, lidar]
     K.poly("lo", ROOF, HALL_TOP, HALL_ROOF + 0.1)
     K.poly("lo", ROOF, [(19.0, -8.0), (23.6, -8.0), (23.6, -5.9), (19.0, -5.9)], HALL_ROOF + 0.1)
-    ak.Wall((19.6, -8.0), (23.0, -8.0)).box(K, "hi", MULL, 0, 3.4, 8.9, 9.9, 0.0, 0.15)      # name board, no text
+    board = ak.Wall((19.6, -8.0), (23.0, -8.0))                      # name board [seen sv_lobby2, Jul 2026]
+    board.box(K, "md", MULL, 0, 3.4, 8.9, 9.9, 0.0, 0.15)
+    letters(Pen(K, CREAM), "MacEWAN HALL", board.p(1.7, 0.18, 9.22), 0.34, right=board.t, max_w=3.0)
     for cx in (17.8, 27.8):                                          # roof hatches [sat Sep 2026]
         ak.prism(K, mk.rect(cx, 4.7, 1.8, 1.8), HALL_ROOF, HALL_ROOF + 0.9, METAL, METAL, tag="hi")
     # E gable [seen ref1, 2013; sat Sep 2026]: pale foot with two doors, a block panel in front of the metal

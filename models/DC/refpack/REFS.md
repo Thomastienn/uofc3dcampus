@@ -92,5 +92,7 @@ other sides sit at their own grade and the walls run down to z = 0.
 | Dock | wing N face | none in OSM | [seen sv_dock]: three dock doors, one in a projecting shelter |
 
 Not modelled: (20.9, 39.1) emergency and (39.2, 37.5) main, on the neighbour to the N. Also left out: the planters by the NW
-posts, the name sign on the wing, the bollards and bins at the dock.
+posts, the bollards and bins at the dock.
+The name board on the wing's end face ("DINING CENTRE") is modelled [seen sv_dock, May 2014; only "...CENTRE"
+legible, the first word from the building's name; size and place measured off that one picture].
 Cameras: `ent_<face>` and `vo_<face>` in `build.py`; before and after of the NW door: `renders/cmp_ent_NW_before_after.jpg`.

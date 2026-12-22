@@ -43,9 +43,10 @@ cf_concrete_grey, cf_roof_white (tinted to the gravel colour). Cream tinted (0.9
 | SW end u 6.3 | (-43.9, 6.0) entrance=staircase, level 0 | single dark-framed glass door under a small dark canopy, no steps [seen sv 2026-05 sv_swS] | ent_sw |
 | SE exit u 1.7 | (-20.3, -31.8) entrance=exit, 3.2 m off the wall | single glazed service door [node moved onto the wall; no photo: [inferred]] | ent_exit |
 
-Not modelled (no-signage rule): lettering "Scurfield Hall / Haskayne School of Business" on the NE face
-(2026 survey, second-storey band, ~0.55 m and 0.34 m letters, grey) and the small red square beside it.
-The old build drew them; history keeps the script. The red portal and sign box of ref1-3 are gone (see annex).
+Modelled [seen SV May 2026]: "Scurfield Hall / Haskayne School of Business" with the red mark on the NE
+face band (cap 0.38 / 0.29 m, view sv_ne_sign), and the white "Haskayne School of Business / Mathison Hall /
+Scurfield Hall" on the annex's charcoal panel (view sv_annex_sign).
+The red portal and sign box of ref1-3 are gone (see annex).
 Old build.py facts kept above: bands from ref1 (145 px per 3.8 m storey), pilaster 12 m bay, SW face ribbons
 only in the 8 m end bays (aerial), skylight on plan holes F03/F04.
 `refs/view_only/` was empty in this worktree (view-only files are gitignored); no Street View was re-read.
@@ -136,8 +137,8 @@ floor 01") fills the pit to floor 01 instead, and the route to the main door end
 floor 01 is drawn on the SE face, where the real one is underground. When the pad is raised, lift the annex by 4.95.
 MTH already has its E plaza 3.8 above z 0.
 
-NE face lettering "Scurfield Hall / Haskayne School of Business" with a small red square (2026 street level
-survey, view only; height and position along the face inferred).
+NE face lettering "Scurfield Hall / Haskayne School of Business" with a small red square (measured and
+modelled, see above).
 
 ## Faces, 2026-12-21 (Street View May 2023 and May/Jun 2026, `refs/view_only/SHOTS.md`)
 

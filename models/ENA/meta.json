@@ -5,9 +5,9 @@
     -114.1314034
   ],
   "height_m": 18.7,
-  "triangles": 3553,
-  "bytes": 68184,
-  "bytes_with_texture": 180136,
+  "triangles": 4271,
+  "bytes": 79704,
+  "bytes_with_texture": 191656,
   "draw_calls": 8,
   "materials": [
     "cf_aggregate",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "ENA_md.glb",
-      "triangles": 3109,
-      "bytes": 60516,
-      "bytes_with_texture": 172468,
+      "triangles": 3827,
+      "bytes": 71892,
+      "bytes_with_texture": 183844,
       "draw_calls": 8,
       "materials": [
         "cf_aggregate",

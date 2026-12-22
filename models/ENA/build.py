@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import schulich  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -32,6 +33,7 @@ VIEWS = {"vo_E_far": ak.sv_cam(29.91, -14.57, 1.54, 268.5, 0, 90, (1024, 462)),
          "vo_sv0": ak.sv_cam(4.91, -46.5, 1.87, 10, 10, 90, (768, 480)),
          "vo_sv7": ak.sv_cam(30.88, -15.13, 0.11, 280, 15, 90, (768, 480)),
          "vo_sv11": ak.sv_cam(18.2, 31.1, 0.4, 215, 25, 110, (768, 480)),
+         "vo_S_logo": ak.sv_cam(-4.87, -43.7, 1.87, 2, 22, 60, (1024, 640)),
          "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 500.0), (480, 864))}
 LO_MERGE = {"cf_aggregate": "cf_stucco", "cf_precast_cream": "cf_stucco",
             "cf_trim_dark": "cf_glass_clear", "cf_roof_gravel": "cf_roof_white", "cf_rooftop_mech": "cf_roof_white"}
@@ -172,7 +174,7 @@ def south_face(K, w_ph, w_lo):
     Door pair at u 5.9..8.1 (x -4.0..-1.8) [seen sv0]; OSM entrance node (-2.1, -29.1): entrance=yes,
     door=double, locked=yes, access=permissive [OSM]. Two near-black solid leaves, flush dark frame, no
     transom, no canopy, steps, ramp or opener (only a small wall light, not modelled) [seen sv S Jun 2026].
-    The Schulich logo is not modelled (signage)."""
+    School name and gear high on the penthouse part [seen SV Jul 2026, 51.0798617,-114.1314731 looking up]."""
     d0, d1, top = 5.9, 8.1, 2.6                                     # facade hole d0..d1 x 0..top
     for u0, u1, z0, z1 in ((0, d0, S_BOT, PH_TOP), (d1, w_ph.L, S_BOT, PH_TOP), (d0, d1, S_BOT, 0.0), (d0, d1, top, PH_TOP)):
         with K.tinted(SMOOTH):
@@ -182,6 +184,7 @@ def south_face(K, w_ph, w_lo):
     with K.tinted((0.62, 0.58, 0.52)):                              # louvres
         w_ph.box(K, "md", MECH, 0.5, 1.3, 3.1, 4.3, 0, 0.05)
         w_lo.box(K, "md", MECH, 0.6, 1.6, 11.7, 12.7, 0, 0.05)
+    schulich(K, w_ph, 3.0, 5.15, 15.1, 0.55, (6.2, 15.0, 1.12), mat=CREAM)
     ak.entrance(K, w_ph, d0, d1, z=0.0, doors=2, leaf=0.95, head=2.4, top=top, recess=0.2, glass=DARK,
                 frame=DARK, wall=(STUCCO, SMOOTH))
 

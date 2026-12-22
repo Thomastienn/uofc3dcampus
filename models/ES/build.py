@@ -23,6 +23,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -66,6 +67,7 @@ VIEWS = {"sv_W4": ak.sv_cam(-43.7, 20.8, 1.8, 90, 0, 80, (768, 346)),
          "sv_W4_zoom": ak.sv_cam(-43.7, 20.8, 1.8, 88, -5, 25, (768, 346)),
          "sv_S_tower": ak.sv_cam(-37.8, -61.0, 1.8, 24, 20, 35, (1024, 462)),
          "sv_E_base": ak.sv_cam(68.7, 33.8, -1.5, 232, 2, 25, (1024, 462)),
+         "vo_sv_sign": ak.sv_cam(4.3, 73.8, 1.5, 180, 12, 25, (1280, 800)),   # [seen sv Jul 2026] the name on the N rib
          "vo_top": (((-2.7, 6.0, 700.0), (-2.7, 6.001, 0.0), 300.0), (768, 768))}
 
 TOWER = [(-23.8, -1.8), (19.5, -1.8), (19.5, 41.2), (-23.8, 41.2)]            # F01-F10 (plan 03), ribs apart
@@ -279,6 +281,13 @@ def rib_w(K, w, a, b):
                 frame=TRIM, wall=TRIM, stone=STONE, transom=(0.3, 0.3, 0.3))
 
 
+def name_bar(K, w, u, z):
+    """Dark bar with the white raised name on the N stair rib, over the F02 window [seen Street View, Jul 2026;
+    commons daderot153, Sep 2013]."""
+    w.box(K, "md", TRIM, u - 1.5, u + 1.5, z - 0.26, z + 0.26, RIB_OUT, RIB_OUT + 0.08)
+    letters(Pen(K, STONE), "EARTH SCIENCES", w.p(u, RIB_OUT + 0.1, z - 0.13), 0.26, right=w.t, max_w=2.7)
+
+
 def tower(K):
     ring, top = R(TOWER), ROOF + PAR
     ak.parapet(K, ring, ROOF, PAR, CREAM, STONE, ROOFM, lip=0.14)
@@ -294,6 +303,7 @@ def tower(K):
     for v, fl, zb in ((e, [B1] + TFL, ZB), (n, TFL, -1.0)):
         stack(K, v, v.L / 2 - RIB / 2, v.L / 2 + RIB / 2, RIB_OUT, storeys(fl, zb), side=0.6)
     rib_w(K, w, w.L / 2 - RIB / 2, w.L / 2 + RIB / 2)
+    name_bar(K, n, n.L / 2, F02 + 3.07)
 
 
 def core(K):

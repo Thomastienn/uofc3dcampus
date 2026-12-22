@@ -12,7 +12,7 @@ red tab, code boxes, dark base), so all monoliths use v2; the older grey monolit
 | main_entrance | rebuilt lettering: crest, UNIVERSITY OF / CALGARY left, address right | Street View at https://www.openstreetmap.org/node/5517415709 (S, W, NW sides) |
 | avenue_wall | rebuilt: 1.15 m black band on a 0.45 m red plinth, measured layout | https://www.google.com/maps/@51.0818252,-114.1273483,1116a,25y,172h,85t |
 | pylon_east | rebuilt: near-black slab, silver edges, gold crest and "1", Campus Gate NW | https://www.google.com/maps/@51.0753713,-114.1228993,1109a,25y,291h,90t |
-| pylon_west | rebuilt as pylon_east with "3"; gate name unread (bars) | https://www.google.com/maps/@51.0745197,-114.1313211,1110a,35y,85h,90t |
+| pylon_west | rebuilt as pylon_east with "3", University Gate NW [read Jul 2026] | https://www.google.com/maps/@51.0745197,-114.1313211,1110a,35y,85h,90t |
 | taylor | v2, TI; moved 14 m N to the grass tip (Esri shadow, fits the Jul 2026 pano); faces 331 as seen face-on from the NW pano | https://www.google.com/maps/@51.0794189,-114.1309374,1118a,35y,145h,75t |
 | kinesiology | v2, moved to the seen spot; name bars | https://www.google.com/maps/@51.0773996,-114.1318837,1117a,15y,271h,87t |
 | science_a | v2, two blocks: Science Theatres ST, Social Sciences Tower SS (Look Around 2025) | https://www.google.com/maps/@51.0787457,-114.12776,1113a,15y,42h,90t |
@@ -23,5 +23,5 @@ red tab, code boxes, dark base), so all monoliths use v2; the older grey monolit
 | macewan_hall, science_b, ict, msc_west, engineering | added v2 (msc_west name unread: bars) | Apple Look Around 2025 + Esri, see local/streetscape/survey.json |
 | educ | kept | https://www.google.com/maps/@51.0771806,-114.1264795,1116a,35y,237h,85t |
 | lot12 | rebuilt: 0.7 x 1.9 m blue panel, P, bars, big 12 | https://www.google.com/maps/@51.0793967,-114.1343076,1116a,15y,354.5h,94t |
-| gate | kept; round columns and ring spokes added, inscription left blank | https://www.google.com/maps/@51.0787457,-114.12776,1113a,35y,335h,93t |
+| gate | kept; round columns and ring spokes added, the motto "MO SHÙILE TOGAM SUAS" on the right lintel [read Jul 2026], plaques blank | https://www.google.com/maps/@51.0787457,-114.12776,1113a,35y,335h,93t |
 | scurfield, murray_fraser, lot54 | deleted: no sign found in the views | https://www.google.com/maps/@51.077765,-114.1246391,1111a,35y,105h,85t , https://www.google.com/maps/@51.0775405,-114.1278091,1114a,40y,205h,65t , https://www.google.com/maps/@51.0754176,-114.1424717,1112a,35y,356h,85t |

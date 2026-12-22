@@ -99,7 +99,9 @@ The OSM node at (-32.4, -41.1), level=1, is 21 m outside the footprint: not mode
 
 ## Not built, though seen
 
-Wall signs, steps and rails at the main door (they lead down from the forecourt; the model ground is flat), roof ducts and the
+The name "Hunter Student Commons & MacKimmie Tower" with its red bar is on the wing ENE face by the door [seen TFDL sv_E_far, Jul 2026].
+
+Other wall signs, steps and rails at the main door (they lead down from the forecourt; the model ground is flat), roof ducts and the
 finer half of the trellis grid.
 
 ## Camera check

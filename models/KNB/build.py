@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -188,6 +189,48 @@ def under(K, w, ua, ub, zs, d, wins=(), door=None, cols=(), a_in=0.0, ends=(True
         w.box(K, "md", CREAM, u - 0.25, u + 0.25, 0, zs, -0.55, -0.05, back=True)
 
 
+class Curved(Pen):
+    """Pen that wraps flat lettering (x along the wall, z up) onto the polyline `pts` (xy), 6 cm proud."""
+
+    def __init__(self, K, mat, pts):
+        super().__init__(K, mat)
+        self.pts = pts
+
+    def face(self, q, _uv, tint, facing=None):
+        out, n = [], (0, -1, 0)
+        for x, _, z in q:
+            d = x
+            for (ax, ay), (bx, by) in zip(self.pts, self.pts[1:]):
+                seg = math.hypot(bx - ax, by - ay)
+                if d <= seg or (bx, by) == self.pts[-1]:
+                    break
+                d -= seg
+            ex, ey = (bx - ax) / seg, (by - ay) / seg
+            n = (ey, -ex, 0)
+            out.append((ax + ex * d + n[0] * 0.06, ay + ey * d + n[1] * 0.06, z))
+        super().face(out, None, tint, n)
+
+
+def crest(K, w, s, z):
+    """University of Calgary arms, centre (s, z), 2.2 x 2.3 m, the ribbon left without its motto."""
+    def poly(pts, rgb, o):
+        with K.tinted(rgb):
+            K.face("md", METAL, [w.p(s + a, o, z + b) for a, b in pts], (*w.n, 0))
+    red, gold, dark, white = (0.66, 0.07, 0.05), (0.98, 0.66, 0.08), (0.08, 0.08, 0.1), (0.95, 0.95, 0.92)
+    poly([(-0.8, 1.15), (-0.8, -0.1), (-0.55, -0.6), (0, -0.95), (0.55, -0.6), (0.8, -0.1), (0.8, 1.15)], red, 0.04)
+    poly([(-0.72, 0.6), (-0.72, -0.08), (-0.5, -0.53), (0, -0.85), (0.5, -0.53), (0.72, -0.08), (0.72, 0.6)], gold, 0.045)
+    for a in (-0.5, 0.5):                                                       # the two books in the chief
+        poly([(a - 0.2, 0.73), (a + 0.2, 0.73), (a + 0.2, 1.03), (a - 0.2, 1.03)], white, 0.05)
+    poly([(0.17 * math.cos(math.tau * i / 8), 0.88 + 0.17 * math.sin(math.tau * i / 8)) for i in range(8)], white, 0.05)
+    for sg in (1, -1):                                                          # red flanks of the V, horns
+        poly([(sg * 0.66, 0.35), (sg * 0.1, -0.7), (sg * 0.45, -0.45), (sg * 0.68, 0.0)][::sg], red, 0.05)
+        poly([(sg * 0.14, 0.3), (sg * 0.5, 0.52), (sg * 0.36, 0.2)][::sg], dark, 0.055)
+    poly([(-0.26, 0.32), (-0.13, -0.2), (0, -0.32), (0.13, -0.2), (0.26, 0.32)], dark, 0.06)     # bull's head
+    for sg in (1, -1):
+        poly([(0, -0.92), (sg * 0.6, -0.74), (sg * 1.1, -0.2), (sg * 0.93, -0.12), (sg * 0.52, -0.55), (0, -0.7)][::sg],
+             white, 0.065)
+
+
 def front(K, w):
     """N wing NW front, s from the stair block (0) to the SW corner (43.5) [measured in sv_nwing_nw, Jun 2024]:
     F1-F2 set back 3 m behind blue columns up to s 24.1, flush after it; the F2 band runs on as a box over the entrance."""
@@ -223,6 +266,16 @@ def front(K, w):
         for s, z0, z1 in ((2.0, 0, zs), (9.5, 0, zs), (17.1, 0, Z_CAN), (17.1, 5.35, zs), (24.65, 0, Z_CAN)):
             ak.prism(K, ccw(ak.circle(w.p(s, -0.8, 0)[:2], 0.27, 10)), z0, z1, METAL, None, tag="md")
     ak.railing(K, [w.p(s, 1.6, 0)[:2] for s in (-2.0, 1.5, 5.0, 8.5, 12.0)], 0.1, BRONZE)
+    # names and arms fixed to the precast [seen sv_nwing_nw, sv_nwing_door, Jun 2024]
+    ink = (0.13, 0.13, 0.17)
+    crest(K, w, 3.45, 8.15)
+    letters(Pen(K, METAL), "Roger Jackson Centre for Health and Wellness Research", w.p(21.4, 0.04, 7.7), 1.04,
+            right=w.t, tint=ink, max_w=33.4)
+    letters(Pen(K, METAL), "Sport Medicine Centre", w.p(28.5, 0.04, 3.9), 0.34, right=w.t, tint=ink, max_w=4.7)
+    wrap = Curved(K, METAL, [w.p(sa, oa, 0)[:2] for sa, oa in arc])
+    mid = sum(math.dist(w.p(*a, 0), w.p(*b, 0)) for a, b in zip(arc, arc[1:])) * 0.55
+    for text, z, width in (("Sport Medicine", 1.73, 3.4), ("Centre", 1.23, 1.6)):
+        letters(wrap, text, (mid, 0, z), 0.34, tint=ink, max_w=width)
 
 
 def hallwall(K, w, ua, ub, z0, z1):

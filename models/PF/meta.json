@@ -5,9 +5,9 @@
     -114.1269645
   ],
   "height_m": 23.46,
-  "triangles": 9802,
-  "bytes": 173168,
-  "bytes_with_texture": 243388,
+  "triangles": 10241,
+  "bytes": 184456,
+  "bytes_with_texture": 254676,
   "draw_calls": 8,
   "materials": [
     "cf_brick_buff",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "PF_md.glb",
-      "triangles": 6088,
-      "bytes": 122332,
-      "bytes_with_texture": 192552,
+      "triangles": 6527,
+      "bytes": 133224,
+      "bytes_with_texture": 203444,
       "draw_calls": 8,
       "materials": [
         "cf_brick_buff",

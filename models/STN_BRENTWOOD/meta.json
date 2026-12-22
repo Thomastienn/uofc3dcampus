@@ -5,9 +5,9 @@
     -114.132098
   ],
   "height_m": 15.08,
-  "triangles": 20185,
-  "bytes": 334988,
-  "bytes_with_texture": 359220,
+  "triangles": 20565,
+  "bytes": 344440,
+  "bytes_with_texture": 368672,
   "draw_calls": 6,
   "materials": [
     "cf_concrete_grey",
@@ -20,9 +20,9 @@
   "lods": {
     "md": {
       "file": "STN_BRENTWOOD_md.glb",
-      "triangles": 5975,
-      "bytes": 114016,
-      "bytes_with_texture": 138248,
+      "triangles": 6355,
+      "bytes": 123288,
+      "bytes_with_texture": 147520,
       "draw_calls": 6,
       "materials": [
         "cf_concrete_grey",

@@ -17,6 +17,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 import modelkit as mk  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
@@ -234,6 +235,9 @@ def build():
     facade(K, w[5], [], [], u0=d0, u1=d1, z1=0.0)
     entrance(K, w[5], d0, d1, z=0.0, at=3.0, head=2.4, top=3.15,
              canopy=dict(out=1.4, z=3.6, thick=0.45, u=(0.6, vis), mat=CREAM))
+    # "BIO SCIENCES": dark bar with white letters under the floor-02 window, left, clear of the NE pier [seen sv Jul 2026]
+    w[5].box(K, "md", FRAME, d0 + 0.7, d0 + 3.7, 4.13, 4.67, 0, 0.08)
+    letters(Pen(K, MECH), "BIO SCIENCES", w[5].p(d0 + 2.2, 0.1, 4.26), 0.28, right=w[5].t, max_w=2.6)
     # low stepped concrete wall ~1 m high in front of the bay [seen sv Jul 2026]
     ak.prism(K, [w[5].p(u, o, 0)[:2] for u, o in ((d0, 2.2), (d1, 2.2), (d1, 2.7), (d0, 2.7))], 0.0, 1.0, CREAM, CREAM)
     facade(K, w[7], far, six, u0=B - 27.8)
@@ -325,6 +329,7 @@ VIEWS["sv_ne1"] = ak.sv_cam(69.4, 35.8, 3.4, 240.4, 6, 90, (1280, 800))  # fitte
 VIEWS["sv_seB1"] = ak.sv_cam(6.2, -54.6, -2.1, 335, 0, 35, (1280, 577))  # Street View Jun 2026, entrance 1; URL in refpack/REFS.md
 VIEWS["sv_ne_wide"] = ak.sv_cam(67.5, 34.1, 1.2, 258.9, 0.2, 80, (1280, 577))  # Street View Jul 2026, NE face; fitted, rms ~1.5 px
 VIEWS["sv_sw_s"] = ak.sv_cam(-22.5, -51.8, -2.0, 17.7, 0, 80, (1280, 577))  # Street View Jul 2026, SW face; fitted (MK_GROUND=-3.3)
+VIEWS["vo_sv_sign"] = ak.sv_cam(59.1 - 1.2, 39.7 + 2.0, 3.0, 267, 4, 15, (1280, 800))  # Street View Jul 2026, the name
 VIEWS["vo_top"] = (((2.0, 0.0, 700.0), (2.0, 0.01, 0.0), 36.0 * 700 / 110.0), (768, 768))
 
 

@@ -95,7 +95,7 @@ spacings tall, blue strip 1.32x, W strip 1.09x, fin 1.36x. Absolute scale +-1.5 
   windows; the rest [inferred] same.
 - **N (NW block, recess, high bay)** [inferred]: same grey punched panels; high-bay top band blank.
 - **E block S and E faces** [inferred]: same grey punched panels (ref1 shows only a light colour).
-- Entrances: see Entrances below. Signage [inferred: not modelled].
+- Entrances: see Entrances below. "SCHULICH SCHOOL OF ENGINEERING" engraved over the W door, on the portal front, modelled [seen sv_W30, May 2023]; other signage not modelled.
 - Penthouse side walls: metal_panel_h, light [inferred].
 
 ## Entrances

@@ -10,7 +10,7 @@ Frame: +X east, +Y north, +Z up, metres; origin = mean of the sign positions; ea
 viewer terrain (data/terrain.json), so rebuild if that file changes. A sign is drawn in its own frame
 (front faces -y, x to the reader's right) and then turned to its facing bearing.
 [seen] = in a street level view (dated where it matters); [inferred] = my choice where none gave a value.
-No mottos, inscriptions, people or slogans: crests are plain squares, unread text is plain bars.
+No people or slogans: crests are plain squares, unread text is plain bars.
 Credits: v2 monoliths (eeel, science_a, taylor, macewan_hall, science_b, ict, msc_west, engineering) from Apple Look Around
 2025 panoramas and Esri World Imagery, viewed only (survey local/streetscape/survey.json, 2026-12-03); building names as on
 the signs (UCalgary exterior signage standard 5.13.4.4 building identification). Taylor, kinesiology, yamnuska_ne, eeel and
@@ -257,7 +257,7 @@ def lot12(K, Kb):
 
 # memorial gate [seen, SV Jul 2026 and May 2014]: two white post-and-lintel frames side by side, 2 pillars
 # (left) and 3 pillars (right), flat lintels under an overhanging cap, two black plaques in every bay and a
-# white ring standing between the frames. The lintel inscription and plaque texts are left blank (content rules).
+# white ring standing between the frames. The right lintel carries the university's motto; the plaque texts are too small to read.
 GATE_FRAMES = ((-3.2, -1.4), (0.2, 1.8, 3.4))      # pillar centres; 7.3 m overall matches the aerial
 PIL, LINTEL, CAP = 0.36, (3.25, 3.6), (3.6, 3.72)  # pillar side; lintel and cap z [seen: plaque top at 0.69 of the lintel]
 RING_C, RING_R, RING_Y = (-0.6, 3.7), 0.65, 0.45   # ring centre (x, z), radius, set back behind the lintels [seen; post inferred]
@@ -270,6 +270,8 @@ def gate(K, Kb):
         x0, x1 = xs[0] - PIL / 2 - 0.3, xs[-1] + PIL / 2 + 0.3
         box(K, x0, x1, -0.2, 0.2, LINTEL[0], LINTEL[1], PRECAST, bottom=True)
         box(K, x0 - 0.12, x1 + 0.12, -0.28, 0.28, CAP[0], CAP[1], PRECAST, bottom=True)
+        if len(xs) == 3:
+            text(K, "MO SHÙILE TOGAM SUAS", (x0 + x1) / 2, LINTEL[0] + 0.1, 0.15, 0.2, (0.45, 0.43, 0.4), max_w=2.5)  # [seen, Jul 2026]
         for a, b in zip(xs, xs[1:]):                                     # two blank plaques per bay
             m = (a + b) / 2
             for p0, p1 in ((a + PIL / 2 + 0.04, m - 0.03), (m + 0.03, b - PIL / 2 - 0.04)):
@@ -299,7 +301,7 @@ SITES = {
     "main_entrance": (51.07492, -114.12823, 195, main_entrance),        # OSM node/5517415709; facing [inferred]
     "avenue_wall": (51.08174, -114.12733, 15, avenue_wall),             # faces about NNE [seen]
     "pylon_east": (51.07540, -114.12317, 90, entry_pylon("1", ["Campus", "Gate NW"])),  # OSM node/5517415707 [seen, Jun 2026]
-    "pylon_west": (51.07453, -114.13114, 270, entry_pylon("3")),       # OSM node/5517415710; faces W [seen, May 2021]
+    "pylon_west": (51.07453, -114.13114, 270, entry_pylon("3", ["University", "Gate NW"])),       # OSM node/5517415710; faces W [seen, May 2021]
     # v2 monoliths [seen, Apple Look Around 2025 and Street View Jul 2026]; facing the walk beside them [inferred]
     "eeel": (51.08082, -114.12995, 180, monolith_v2([(["Energy Environment", "Experiential", "Learning Building"], "EEEL", True)])),
     "science_a": (51.07890, -114.12762, 220, monolith_v2([(["Science Theatres"], "ST", True),     # this face reads two buildings

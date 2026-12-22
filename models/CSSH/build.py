@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -384,6 +385,16 @@ def board(K, w, a, b, z0, za, zb, n):
         K.face("md", "cf_precast_cream", [w.p(a, 0.02, cuts[-1]), w.p(b, 0.02, cuts[-1]), w.p(b, 0.02, zb), w.p(a, 0.02, za)], (*w.n, 0))
 
 
+def name_sign(K):
+    """The house's name and red square west of the door pair, black letters on the boards [seen flickr 2014]."""
+    w0, w1 = ak.walls(SOUTH)[:2]                    # it runs round the first bend: one word on w0, the rest on w1
+    with K.tinted((0.62, 0.05, 0.06)):
+        w0.quad(K, "md", "cf_trim_white", 2.35, 2.48, 2.29, 2.58, 0.06)
+    for text, w, u, width in (("Cenovus", w0, 2.57, 0.78), ("Spo'pi Solar House", w1, 0.04, 1.18)):
+        letters(Pen(K, "cf_trim_white"), text, w.p(u, 0.06, 2.37), 0.17, right=w.t, tint=(0.08, 0.08, 0.09),
+                max_w=width, align="LEFT")
+
+
 def south_wall(K):
     """Weathered vertical boards on the curved wall, door pair in the middle, two windows east of it. Top follows the eave."""
     n = 0
@@ -483,6 +494,7 @@ def build():
     pv(K)
     spare_modules(K)
     south_wall(K)
+    name_sign(K)
     ends(K)
     deck(K)
     return K
