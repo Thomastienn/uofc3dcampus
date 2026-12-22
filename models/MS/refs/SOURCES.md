@@ -32,6 +32,7 @@ ICT photos and the Qyd aerial (MS a few pixels, not identifiable) were checked a
 |---|---|---|---|
 | vo_st_drone.jpg | https://www.ucalgary.ca/live-uc-ucalgary-site/sites/default/files/2020-06/DJI_0866-Pano%20%281%29%20Science%20Theatres.jpg | All rights reserved | yes: E face, N face (oblique), roof, penthouse, N band roof, E wing (used for cmp) |
 | vo_drone_ms.jpg | crop 900x1050+3000+1850 of vo_st_drone.jpg, resized to 686x800 | All rights reserved | cmp reference |
+| aerial_2026.jpg | City of Calgary tiles z20, Pictometry_Calgary_Web_2026 (tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH), 16-18 Sep 2026 | City of Calgary, view only | roof, penthouse, end slabs, S face from above |
 | vo_esri_wide.jpg | Esri World Imagery export (server.arcgisonline.com World_Imagery/MapServer/export, 320 m box) | Proprietary | roof: panel grid, penthouse, N band |
 | vo_fac_hero.jpg | https://www.ucalgary.ca/live-uc-ucalgary-site/sites/default/files/2020-04/Math%20Sciences.jpg | All rights reserved | not certain: cream ribbed slab + tower, does not match the drone view of MS; not used |
 | sv_main_door_n.png, sv_main_door_detail.png, sv_n_band_glazing.png, sv_n_lowbldg_a.png, sv_n_lowbldg_b.png | Google Street View, UC Geospatial photospheres Jul 2026 (URLs in refs/view_only/SHOTS.md, main checkout) | All rights reserved (view only) | yes: main entrance box, N band, tower windows; lowbldg_a/b: a beige low building, part not identified |
