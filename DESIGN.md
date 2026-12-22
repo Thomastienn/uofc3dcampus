@@ -205,7 +205,7 @@ Gently rounded throughout: containers 0.75rem, controls 0.625rem, slider thumb f
 - **Touch size:** on a touch screen every overlay control has a hit area of at least 44 by 44 px. "lg" is drawn 36 px, so keep 8 px between two controls: Astryx grows each hit area into half of that gap. Where there is no gap to grow into (stacked rows, the edge of a scrolling strip), draw the row 44 px tall. These rules are in the `pointer: coarse` blocks of `viewer/src/ui/map.css`, `viewer/src/ui/overlay.css` and `viewer/src/campus/tags.css`.
 
 ### Search Bar
-The desktop overview groups the campus picker and Settings above the search field. Nearby, Food and Washrooms stay visible. On phones or with details open, only the field and Settings remain. Focus an empty field to see a two-column grid of shortcuts including Parking, Events, Courses, Book a room and Campus in numbers.
+The desktop overview groups the campus picker and Settings above the search field. Nearby, Food, Washrooms and More stay visible. On phones or with details open, only the field and Settings remain. Focus an empty field to see a two-column grid of at most ten shortcuts: what most people look for (Parking, Events, Courses, Book a room, Staff, Dates) and, last, More. More opens a menu, in sections, of everything else search finds, How busy? and Campus in numbers: a new topic goes there, so none is found only by knowing its word.
 
 Press `/` to focus search. Up and Down move through results, Enter opens the first match from the field, and Escape dismisses search. Keep the field responsive while results update. Results scroll within the card, up to 22rem or 30dvh on phones. Offer “Show all on map” for multiple places.
 

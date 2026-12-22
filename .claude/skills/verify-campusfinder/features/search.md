@@ -1,6 +1,6 @@
 # Search
 
-One field finds rooms, buildings, places, courses and events. Picking a result opens its card and moves the map to it.
+One field finds rooms, buildings, places, courses, events and staff. Picking a result opens its card and moves the map to it.
 
 ## Sub-features
 
@@ -11,6 +11,8 @@ One field finds rooms, buildings, places, courses and events. Picking a result o
 - `tap-place` opens the card of the residence, public art or sports facility whose model is tapped, as its tag does.
 - `search-miss` keeps the building and floor when a tap lands on a corridor or beside the building: only the room's card closes.
 - `search-clear` empties the field and brings the quick buttons back.
+- `search-more` lists every other topic in the More menu under the empty field, by mouse, touch and keyboard.
+- `search-staff` finds staff by name or unit, and says what to type where only staff was asked for.
 - `search-link` opens the same card from a shared link, or says the place was not found.
 
 ## How to get to it (user POV)
@@ -33,6 +35,8 @@ Preconditions: baseline.
 - **Tap a model with no card.** `$U open '#cam=100.6,-233.6,60,50,0'`, tap `195 370` (the bridge between Earth Sciences and Mathematical Sciences): no card opens, `Explore 3D` stays.
 - **No match.** `$U open ''`, `$U fill "$SB" 'zzqqx'`, `$U see 'Nothing matches “zzqqx”'`.
 - **Clear.** `$U click button "Clear $SB"`, `$U see 'Washrooms'`.
+- **More.** `$U open ''` (again with `PHONE=1`: there the shortcuts show only with the focus), `$U click searchbox "$SB"`, `$U click button More`, `$U click menuitem 'Public art'`, `$U see 'The Rock (painted)'`. By keyboard on the desktop page: Tab ten times from the field, Enter opens the menu, Escape closes only it.
+- **Staff.** `$U click button "Clear $SB"`, `$U click button Staff`, `$U see 'Find university staff'`, then `$U fill "$SB" 'cpsc professors'`: rows of people, each with a job.
 - **Link.** `$U open '?place=MS%20211'`, `$U see 'Building open'`.
 - **Broken link.** `$U open '?place=zzqqx'`, `$U see 'was not found'`. The field holds `zzqqx`.
 

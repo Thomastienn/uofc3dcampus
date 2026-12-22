@@ -15,6 +15,11 @@ export interface StaffFile { sources: Record<string, FindingSource>; people: Per
 /** Rows shown for a name, and for a unit's staff. */
 const MAX = 8, MAX_UNIT = 60;
 const ASKED = new Set(["staff", "directory", "people"]);
+/** These ask too, for those with a teaching title: "chemistry professors", "prof lee". */
+const TEACHERS = new Set(["professor", "professors", "prof", "profs", "instructor", "instructors", "teacher", "teachers"]);
+const TEACH = new Set(["professor", "instructor", "lecturer"]);
+/** Typed before a name, and in none the directory prints. */
+const TITLES = new Set(["dr", "mr", "mrs", "ms"]);
 
 /** Each person's words, kept: the directory has thousands of people and search asks on every key press. */
 const kept = new WeakMap<Person, { name: string[]; job: string[] }>();
@@ -25,15 +30,19 @@ function wordsOf(p: Person) {
 }
 
 /** The people q names, or, where it asks for staff ("chemistry staff"), those whose title or unit it names. asked: it asks for staff, so they come first.
- *  A name needs two words, or one typed whole: "science" or "ma" is a place or a course before it is a person. */
-export function findStaff(people: Person[], q: string): { hits: Person[]; asked: boolean } {
-  const all = words(q), terms = all.filter((t) => !ASKED.has(t)), asked = terms.length < all.length;
-  if (!terms.length || terms.join("").length < 3) return { hits: [], asked: false };
-  const starts = (ws: string[]) => terms.every((t) => ws.some((w) => w.startsWith(t)));
-  const named = people.filter((p) => { const ws = wordsOf(p).name; return starts(ws) && (asked || terms.length > 1 || ws.includes(terms[0])); });
+ *  A name needs two words, one typed whole, or four letters of one: "sci" is a place or a course before it is a person.
+ *  subjects: each subject's name by code, so "cpsc staff" asks for computer science. hint: q asks for staff and says no more. */
+export function findStaff(people: Person[], q: string, subjects: Record<string, string> = {}): { hits: Person[]; asked: boolean; hint?: boolean } {
+  const all = words(q).filter((t) => !TITLES.has(t)), teach = all.some((t) => TEACHERS.has(t)), terms = all.filter((t) => !ASKED.has(t) && !TEACHERS.has(t)), asked = terms.length < all.length;
+  if (asked && !terms.length) return { hits: [], asked, hint: true };
+  if (terms.join("").length < 3) return { hits: [], asked: false };
+  const starts = (ws: string[], ts: string[]) => ts.every((t) => ws.some((w) => w.startsWith(t))), whole = (p: Person) => wordsOf(p).name.includes(terms[0]);
+  let named = people.filter((p) => starts(wordsOf(p).name, terms) && (asked || terms.length > 1 || terms[0].length > 3 || whole(p)));
+  if (terms.length === 1) named = [...named.filter(whole), ...named.filter((p) => !whole(p))];
   if (!asked) return { hits: named.slice(0, MAX), asked };
-  const here = new Set(named);
-  return { hits: [...named, ...people.filter((p) => !here.has(p) && starts(wordsOf(p).job))].slice(0, MAX_UNIT), asked };
+  const here = new Set(named), unit = (ts: string[]) => people.filter((p) => !here.has(p) && starts(wordsOf(p).job, ts) && (!teach || wordsOf(p).job.some((w) => TEACH.has(w))));
+  const hits = [...named, ...unit(terms)];
+  return { hits: (hits.length ? hits : unit(terms.flatMap((t) => words(subjects[t.toUpperCase()] ?? t)))).slice(0, MAX_UNIT), asked };
 }
 
 /** "Professor · Department of Chemistry": the first job, its unit without the faculty before it. */
