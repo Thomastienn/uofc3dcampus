@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # usage: [HEADED=1] [ANGLE=gl-egl] [READY_MS=150000] viewer/scripts/shot.sh <url-suffix> <out.jpg> [<url-suffix> <out.jpg>...]  e.g. shot.sh '?dev&quality=low' a.jpg
 #        viewer/scripts/shot.sh --cases <out-dir> [<name>...]  the views of visual-cases.txt
-# Screenshots 1280x800 CSS px saved as 1000x625 JPEG. Prints the GPU and the output path; several pairs print only <first>-montage.jpg, the one to read.
+# Screenshots 1280x800 CSS px saved as 1000x625 JPEG; a suffix with phone=1 is drawn 390x844 (the phone layout). Prints the GPU and the output path; several pairs print only <first>-montage.jpg, the one to read.
 # Suffixes that differ only in #cam share one page load: put them next to each other.
 set -euo pipefail
 here=$(dirname "$0")
@@ -34,7 +34,6 @@ ab=(unlocked agent-browser --session "$SESSION-$angle${HEADED:+-headed}")
 [[ ${HEADED:-} == 1 ]] && ab+=(--headed)
 ab+=(--args "--ignore-gpu-blocklist,--use-angle=$angle,--disable-backgrounding-occluded-windows,--disable-renderer-backgrounding")
 trap '"${ab[@]}" close >/dev/null 2>&1 || true' EXIT
-"${ab[@]}" set viewport 1280 800 0.78125 >/dev/null # 0.78125 = 1000/1280: the JPEG comes out 1000 px wide
 
 labels=() outs=() page= cases=${pairs+1}
 while (($#)); do
@@ -43,6 +42,8 @@ while (($#)); do
     # same page, new view: the app clears the ready flag on hashchange (camera/link.ts) and sets it once the view is drawn
     "${ab[@]}" eval "new Promise((r) => { const h = '#${1#*#}'; if (location.hash === h) return r(0); addEventListener('hashchange', () => r(1), { once: true }); location.hash = h; })" >/dev/null
   else
+    [[ $base == *phone=1* ]] && view=(390 844 1) || view=(1280 800 0.78125) # 0.78125 = 1000/1280: the JPEG comes out 1000 px wide
+    "${ab[@]}" set viewport "${view[@]}" >/dev/null
     "${ab[@]}" open "$URL/$1" >/dev/null
   fi
   # ready flag (data-ready on <html>, main.ts)

@@ -1,8 +1,8 @@
 // The route on screen, top to bottom: summary and warnings, one "Preview route" button (or the player, or where GPS has you) with the
-// add-stop button beside it (App.tsx searches for the stop), what else the route is like, other routes,
+// add-stop button beside it (App.tsx searches for the stop), the steps in words (walkthrough/Steps.tsx), what else the route is like, other routes,
 // the stops of a route with several, then everything else folded into Route options
 // (RouteOptions.tsx). While walked (GPS or the player), "Avoid the way ahead" shows under where you are.
-// Collapsible on desktop (header and summary only); on phones the sheet's stops do the same: it opens down to the preview
+// Collapsible on desktop (header and summary only); on phones the sheet's stops do the same: it opens down to the Steps heading
 // ([data-peek="open"]) and folds to the time and length (the first [data-peek]), or both end at the avoid button while GPS has you.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
@@ -18,9 +18,10 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Accessibility, ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, Footprints, IdCard, LocateFixed, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, Snowflake, StairsArrowUpRight, ThermometerSun, TrafficCone, Trees, Umbrella, X } from "lucide-react";
+import { Accessibility, ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, DoorOpen, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, Snowflake, StairsArrowUpRight, ThermometerSun, TrafficCone, Trees, Umbrella, X } from "lucide-react";
 import { useState } from "react";
 import type { GroundLine } from "./ground";
+import { Progress, Steps } from "./walkthrough/Steps";
 import { ALTERNATIVES, minutes, PRESETS, presetOf } from "./prefs";
 import { RouteOptions } from "./RouteOptions";
 import { MAX_STOPS } from "./tour";
@@ -96,7 +97,10 @@ export function RoutePanel({ s, narrow, player, onPreview, onAddStop }: { s: UIS
       {!fold && <VStack data-peek={!tracked && (found || r.busy) ? "open" : undefined}>
         {found && s.walk ? <Preview s={s} w={s.walk} onAddStop={onAddStop} full={full} player={player} onOpen={onPreview} /> : add}
       </VStack>}
-      {found && (out || !!r.stairs || !!r.via || !!ground.length || hours.some((n) => n.quiet)) && (
+      {!fold && found && s.walk && r.steps && r.steps.length > 1 && (
+        <VStack data-peek={tracked || player ? undefined : "open"}><Steps steps={r.steps} w={s.walk} walking={tracked || player} onOpen={onPreview} /></VStack>
+      )}
+      {found && (out || !!r.stairs || !!r.via || r.guess || r.short || !!ground.length || hours.some((n) => n.quiet)) && (
         <VStack gap={2}>
           {(out || !!r.stairs) && (
             <HStack gap={4} wrap="wrap">
@@ -105,6 +109,8 @@ export function RoutePanel({ s, narrow, player, onPreview, onAddStop }: { s: UIS
             </HStack>
           )}
           {r.via && <Note icon={Building2} text={r.via} quiet />}
+          {r.guess && <Note icon={DoorOpen} text="Door position is a guess" quiet />}
+          {r.short && <Note icon={DoorOpen} text="No way to one of the rooms is mapped, so this uses the corridor nearest it" quiet />}
           {groundNotes(false)}
           {!!ground.length && <Text type="supporting" color="secondary">{`Outside: © OpenStreetMap contributors, ${readOn(r.groundDay!)}`}</Text>}
           {hourNotes(false)}
@@ -207,28 +213,6 @@ function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
         <SegmentedControlItem value="listed" label="My order" />
       </SegmentedControl>
     </VStack>
-  );
-}
-
-/** Where the walker is, what comes next (the place it goes to on the last floor), and the time left: "ES Floor 01 › MS, 2 min left". */
-function Progress({ s, w, live }: { s: UIState; w: NonNullable<UIState["walk"]>; live: boolean }) {
-  const r = s.route!, { here, next } = w, left = 1 - w.walked / (w.meters || 1), arrived = w.walked >= Math.round(w.meters);
-  const Icon = live ? LocateFixed : here.b ? Building2 : Trees;
-  const then = !next ? spotName(r.loop ? r.from : r.to) : !next.b ? "Outside" : next.b === here.b ? `Floor ${next.level}` : next.b;
-  return (
-    <HStack gap={2} vAlign="center">
-      <Icon size={16} color={live ? "var(--color-icon-accent)" : "var(--color-icon-secondary)"} aria-label={live ? "You are here" : undefined} />
-      <StackItem size="fill">
-        <HStack gap={1} vAlign="center" wrap="wrap">
-          <Text hasTabularNumbers><Text weight="semibold">{here.b || "Outside"}</Text>{here.b && ` Floor ${here.level}`}</Text>
-          {!arrived && <>
-            <ChevronRight size={16} color="var(--color-icon-secondary)" aria-label="then" />
-            <Text color="secondary" hasTabularNumbers>{then}</Text>
-          </>}
-        </HStack>
-      </StackItem>
-      <Text weight="semibold" hasTabularNumbers>{arrived ? "Arrived" : `${minutes(w.meters * left, s.pace, (r.seconds ?? 0) * left)} min left`}</Text>
-    </HStack>
   );
 }
 

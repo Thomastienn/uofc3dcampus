@@ -1,6 +1,7 @@
 // The building, floor, room or place picked, and the view of it: its floors, tags, plan and camera.
 import * as THREE from "three";
 import type { cameraModes } from "../../camera/cameraModes";
+import { STEEP, type framer } from "../../camera/fit.ts";
 import type { campusFraming } from "../../camera/framing";
 import type { devGraph } from "../../dev/navGraph";
 import type { propMeshes } from "../../interior/propMeshes";
@@ -21,6 +22,7 @@ import { OPENING, type ShownBuildings } from "./shown";
 interface Deps {
   cam: ReturnType<typeof cameraModes>;
   framing: ReturnType<typeof campusFraming>;
+  frame: ReturnType<typeof framer>;
   tags: Tags;
   plans: Plans;
   props: ReturnType<typeof propMeshes>;
@@ -32,7 +34,7 @@ interface Deps {
   search: () => ReturnType<typeof campusSearch>;
 }
 
-export function selection(st: Stage, campus: CampusScene, { cam, framing, tags, plans, props, loop, graph, buildings, walker, search }: Deps) {
+export function selection(st: Stage, campus: CampusScene, { cam, framing, frame, tags, plans, props, loop, graph, buildings, walker, search }: Deps) {
   const { renderer, scene, ground, redraw } = st;
   const { look } = cam;
 
@@ -82,7 +84,8 @@ export function selection(st: Stage, campus: CampusScene, { cam, framing, tags, 
     showFloor(f.id);
     ui.set({ place: search().ref(b, f, r) });
     tags.pin(r, `${b.id} ${label}`, f.group, x, 1.5, z);
-    look(new THREE.Vector3(x, campus.y(f), z), 40, 1200);
+    const { place } = ui.get();
+    frame([new THREE.Vector3(x, campus.y(f), z)], () => ui.get().place === place, STEEP);
   }
 
   function goToPoi(p: PoiRef) {

@@ -56,11 +56,11 @@ def levels(tags):
 
 
 def halls(graph):
-    """(edge, floor id, its line) of every corridor edge on one floor."""
+    """(edge, floor id, its line) of every corridor edge on one floor, the centrelines only."""
     at = {n["id"]: n for n in graph["nodes"]}
     for e in graph["edges"]:
         a, b = at[e["from"]], at[e["to"]]
-        if e["kind"] == "walk" and a["floorId"] == b["floorId"] and not {a["kind"], b["kind"]} - {"corridor", "exit"}:
+        if e["kind"] == "walk" and "cut" not in e and a["floorId"] == b["floorId"] and not {a["kind"], b["kind"]} - {"corridor", "exit"}:
             yield e, a["floorId"], LineString([a["point"], b["point"]])
 
 
@@ -101,3 +101,12 @@ def public(graph, order, home, ways):
     for e in done:
         e["public"] = True
     return round(sum(e["meters"] for e in done))
+
+
+def open_floor(graph):
+    """Mark, in place, the straight walks across a hall (NavEdge.cut) public when both ends lie on public corridor: the same floor,
+    in sight, between two places the public walks."""
+    on = {n for e in graph["edges"] if e.get("public") for n in (e["from"], e["to"])}
+    for e in graph["edges"]:
+        if e.get("cut") and e["from"] in on and e["to"] in on:
+            e["public"] = True

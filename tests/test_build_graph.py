@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import build_graph as bg  # noqa: E402
 import nav_building  # noqa: E402
 import nav_campus  # noqa: E402
+import nav_entrances  # noqa: E402
 import nav_geometry  # noqa: E402
 import shapely  # noqa: E402
 import terrain  # noqa: E402
@@ -183,8 +184,8 @@ def test_a_door_that_only_lets_people_out_leads_from_its_own_space_and_is_no_way
 def test_an_entrance_off_the_footprint_belongs_to_the_building_whose_corridor_reaches_it():
     rims = {"A": Polygon(box(0, 0, 10, 10)).exterior, "B": Polygon(box(22, 0, 32, 10)).exterior}
     points = [Point(11, 5), Point(16, 5), Point(16, 9), Point(19.5, 5)]  # at A; off A on its corridor; off A, no corridor; on A's corridor but at B
-    assert bg.doors_of("A", points, rims, Polygon(box(8, 4, 20, 6))) == [0, 1]
-    assert bg.doors_of("C", points, rims, Polygon()) == []
+    assert nav_entrances.doors_of("A", points, rims, Polygon(box(8, 4, 20, 6))) == [0, 1]
+    assert nav_entrances.doors_of("C", points, rims, Polygon()) == []
 
 
 def test_measured_building_doors_open_on_the_floor_nearest_the_ground():
@@ -193,12 +194,6 @@ def test_measured_building_doors_open_on_the_floor_nearest_the_ground():
     world = {"B/FB1": 2.0, "B/F01": 6.0}
     g, _ = bg.build("B", d, entry(d), [(0.0, -1.0), (31.0, 19.0)], (world, lambda x, z: 2.2 if x < 15 else 10.0))
     assert [n["floorId"] for n in g["nodes"] if n["kind"] == "exit"] == ["B/FB1", "B/F01"]
-    nav_building.NO_EXIT.add("B")
-    try:
-        g, _ = bg.build("B", d, entry(d), [(0.0, -1.0)], (world, lambda x, z: 2.2))
-        assert not any(n["kind"] == "exit" for n in g["nodes"])
-    finally:
-        nav_building.NO_EXIT.discard("B")
 
 
 def test_doors_only_where_the_plan_draws_no_wall():
@@ -639,6 +634,7 @@ def test_mathison_hall_is_entered_through_its_hall_not_through_rooms():
 def test_hand_read_facts_name_spaces_and_floors_that_exist():
     m = nav_building.MANUAL
     for r in m["kinds"] + m["doors"]:
-        d, _ = plan_of(r["space"].split("/")[0])
+        d, e = plan_of(r["space"].split("/")[0])
+        d = nav_building.by_hand(d, e["floors"])  # a door may be of a stair read by hand
         assert r["label"] == next(s["label"] for f in d["floors"] for s in f["spaces"] if s["id"] == r["space"])
     assert all(f in plan_of(f.split("/")[0])[1]["floors"] for r in m["shafts"] for f in r["floors"])

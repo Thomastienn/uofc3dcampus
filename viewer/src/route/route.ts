@@ -13,6 +13,7 @@ import { routeWeather, onClock } from "../life/hooks";
 import { defaultPrefs, fastestOutdoor, icy, PACES, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, SAME, shared, type RouteOption } from "./options";
 import { groundSay } from "./ground";
+import { guessedDoor, routeSteps, sideOf } from "./steps";
 import { navGraph } from "./graphs";
 import { routeLines } from "./line/draw";
 import { stretchOf, type Track } from "./walkthrough/walk";
@@ -34,11 +35,13 @@ interface RouteHooks {
   /** Fetch a building's floors (Built.fill, with the view's settings), for their walls. */
   fill(b: Built): Promise<void>;
   look(at: THREE.Vector3, dist: number, ms: number): void;
+  /** Brings every point into view, until `shown` says they are gone (camera/fit.ts). */
+  frame(points: THREE.Vector3[], shown: () => boolean): void;
   /** Each floor's stair props (interior/propMeshes.ts), for the route up their flights. */
   stairs: () => Promise<(floorId: string) => BoxProp[]>;
 }
 
-export function router({ scene, camera, labels, y, redraw }: Stage, campus: CampusScene, hooks: RouteHooks) {
+export function router({ scene, camera, labels, redraw }: Stage, campus: CampusScene, hooks: RouteHooks) {
   /** One route finder over every loaded building joined by the campus graph, built on first use. */
   let osmDay = ""; // the day the campus graph's OSM tags were fetched
   let finder: Promise<ReturnType<typeof navigator>> | null = null;
@@ -124,11 +127,7 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     if (mode === "fastest") for (const o of opts) o.seconds += (fastestOutdoor(routeWeather()) * o.outside / PACES.normal) * 60;
     lines.draw(opts, legs, stairs);
     choose(0);
-    const xs = opts.flatMap((o) => o.nodes.map((n) => n.point[0])), zs = opts.flatMap((o) => o.nodes.map((n) => n.point[1]));
-    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-    const one = new Set(opts.flatMap((o) => o.nodes.map((n) => campus.buildingOf(n.floorId)?.id ?? "outside"))).size === 1;
-    const h = one ? campus.nodeY(opts[0].nodes[0]) : y((x0 + x1) / 2, (z0 + z1) / 2);
-    hooks.look(new THREE.Vector3((x0 + x1) / 2, h, (z0 + z1) / 2), Math.max(x1 - x0, z1 - z0, 40), 1200);
+    hooks.frame(opts.flatMap((o) => o.nodes.map((n) => new THREE.Vector3(n.point[0], campus.nodeY(n), n.point[1]))), () => t === routeToken && !ui.get().walk?.s);
   }
 
   /** Walk way i: its line on top in the route colour, its readout, and the other ways listed beside it. */
@@ -143,7 +142,10 @@ export function router({ scene, camera, labels, y, redraw }: Stage, campus: Camp
     const blds = legs.filter((b) => b !== "outside").filter((b, i, a) => b !== a[i - 1]); // the way outside between them is its own line
     const alts = lines.ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs, locked: x.o.locked.length, emergency: x.o.emergency.length,
       through: [...new Set(x.o.entries.map((e) => e.b).filter((b) => shut.has(b) && !w.o.entries.some((e) => e.b === b)))] }])); // what this way's warnings already say is left out
-    ui.set({ route: { ...r, busy: false, msg: "", stuck: stillThrough(nodes, avoid), meters, seconds, outside, stairs, locked, emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, alts,
+    const names = [...r.stops.map(spotName), ...(r.loop ? [""] : [])], reached = names.length > 1 ? lines.reached : [w.path.length - 1];
+    const steps = routeSteps(w.path, { ends: names.map((name, k) => ({ i: reached[k], name })), back: r.loop, side: (n) => sideOf(n.point, campus.floor(n.floorId)?.walls),
+      floor: (id) => { const b = campus.buildingOf(id), f = campus.floor(id); return b && f ? { b: b.id, level: f.level, rank: b.floors.indexOf(f) } : null; } });
+    ui.set({ route: { ...r, steps, guess: guessedDoor(w.path, reached), short: w.o.short, busy: false, msg: "", stuck: stillThrough(nodes, avoid), meters, seconds, outside, stairs, locked, emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, alts,
       via: blds.length > 1 ? blds.join(" › ") : legs.length === 1 && floorIds.length > 1 ? `${floorIds.length} floors` : "",
       warnings: warnings(w.o.entries, hoursOf, leave, ui.get().pace), shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)] } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);

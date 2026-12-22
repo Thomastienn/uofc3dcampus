@@ -44,7 +44,7 @@ export function reckonGraph(g: NavGraph): ReckonGraph {
     const a = at.get(e.from), b = at.get(e.to);
     if (!a || !b) continue;
     if (e.kind === "stair" || e.kind === "elevator") (push(shafts, e.from, { to: e.to, kind: e.kind }), push(shafts, e.to, { to: e.from, kind: e.kind }));
-    if (e.kind !== "walk" || a.floorId !== b.floorId) continue;
+    if (e.kind !== "walk" || e.cut || a.floorId !== b.floorId) continue; // a step across a hall is matched to its corridors: crossing walks would blur the turns
     const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
     const bearing = len < 0.05 ? NaN : (Math.atan2(dx, -dz) * 180) / Math.PI;
     push(out, e.from, { from: e.from, to: e.to, len, bearing });

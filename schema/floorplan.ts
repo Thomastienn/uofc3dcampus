@@ -242,6 +242,8 @@ export interface NavNode {
   w?: number;
   /** Exits that only let people out, from OSM entrance=exit or emergency (scripts/build_graph.py): no way in. */
   out?: "exit" | "emergency";
+  /** Doors and exits no source draws: the place is worked out (scripts/build_graph.py), so it may be off. */
+  guess?: true;
   /** Outdoor nodes on a bridge only: world y of its deck (the terrain's datum); other outdoor nodes are on the ground. */
   y?: number;
   /** What OSM says of this spot, raw (scripts/nav_osm.py): a walkway node's kerb or crossing, an exit's door; absent = unknown. */
@@ -346,7 +348,9 @@ export interface NavEdge {
   public?: true; // corridor along an OSM indoor=yes way or a line of the university's Indoor Routes map: the public walks through (scripts/nav_access.py); absent = unknown
   /** For "building_link" edges: target building id, e.g. "SS" via the AD 199Z bridge. */
   toBuildingId?: string;
-  /** Walkway edges: the OSM way it is a piece of, its tags in NavGraph.ways. */
+  /** A straight walk over open floor, a hall or a plaza, in sight all the way: nothing draws it as a way (scripts/nav_geometry.py cuts). */
+  cut?: true;
+  /** Walkway edges: the OSM way it is a piece of, its tags in NavGraph.ways; negative: a multipolygon's id (a plaza). */
   way?: number;
 }
 

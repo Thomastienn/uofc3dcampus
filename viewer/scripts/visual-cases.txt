@@ -36,3 +36,8 @@ ground-eng ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-11
 ground-trb-stairs ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=142,-256,17,14,250 the trailer's deck and steps were in the ground up to the doors; three steps must lead up from the walk
 ground-tfdl-steps ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=29,47,17,14,240 the five steps to the east doors were buried; they must rise from the plaza
 ground-rc-dock ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-104,216,17,14,330 the dock and both service doors were 0.7 m in the ground; the dock must stand over the yard
+route-phone-ICT ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&from=ICT%20102&to=KNB%20126 the route opened with neither end on screen (issue 24): both ends show between the search bar and the sheet
+route-phone-ENA ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&from=University%20station&to=ENA%20101 the same
+route-ICT ?quality=verylow&time=13:00&date=07-15&weather=20&from=ICT%20102&to=KNB%20126 the same routes on a desktop: both ends show beside the panel
+route-ENA ?quality=verylow&time=13:00&date=07-15&weather=20&from=University%20station&to=ENA%20101 the same
+room-phone-ST148 ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&place=ST%20148 a picked room filled a phone screen with no building edge or way in to place it by (issue 24); 40 m around it show, the building edge and the automatic doors too, and SS does not stand in front

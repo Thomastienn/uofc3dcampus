@@ -4,7 +4,9 @@ From a place's card, pick a start and get a walking route: time, distance, floor
 
 ## Sub-features
 
-- `route-pick` makes a route from a searched start.
+- `route-pick` makes a route from a searched start: a room, place or building.
+- `route-starts` lists a few starts before anything is typed.
+- `route-steps` says the way in words.
 - `route-preview` plays the walk in Map, Follow and Walk views, to `Arrived`.
 - `route-options` changes the preference, pace or round trip.
 - `route-close` returns to the plain map.
@@ -24,6 +26,7 @@ Preconditions: baseline.
 - **Open.** `$U open ''`, `$U fill "$SB" 'MS 211'`, `$U see 'MS 211Y'`, `$U click button 'MS 211 Mathematical Sciences · Floor 02'`, `$U see 'Building open'`, `$U click button 'Directions'`, `$U see 'Use my location'`.
 - **Pick the start.** `$U fill 'Starting point' 'ST 140'`, `$U see 'Science Theatres'`, `$U click button 'ST 140 Science Theatres · Floor 01'`, `$U see 'Preview route'`. The heading is `MS 211` with `From ST 140`, `2 min`, `109 m`, `1 floor by stairs` and `ST › MS`. The map draws the line.
 - **Proof.** `$U proof directions-route`.
+- **Building start, steps.** `$U open '?place=EDC%20255'`, `$U click button 'Directions'`: `University station` and nearby buildings are listed. `$U fill 'Starting point' 'mac hall'`, click the `MacEwan Hall` row, `$U click button 'Steps (6)'` (the count comes from the data): `Leave MH on the east side`, down to `Arrive at EDC 255`.
 - **Preview.** `$U click button 'Preview route'`, `$U click radio 'Walk'`, `$U see 'min left'`, `$U proof directions-walk`, then `$U see 'Arrived'` (about 20 s from the start). The slider `Distance along the route` grows; the button turns from `Pause` to `Replay`.
 - **Options.** `$U open '?from=MS%20211&to=ST%20140'`, `$U click button 'Route options Best · Normal pace'`, `$U click radio 'Slow'`, `$U see 'Slow pace'`.
 - **Close.** `$U click button 'Close'`, `$U see 'Washrooms'`.

@@ -25,6 +25,7 @@ import type { RoomUse } from "../src/interior/roomUse/recipes.ts";
 import { studyFurniture } from "../src/interior/roomUse/study.ts";
 import { roomUseProps } from "../src/interior/roomUse/roomUse.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
+import { drawn } from "../src/route/graphs.ts";
 import { BUILDINGS, matchBookable, type Manual } from "../src/booking/match.ts";
 import { interiorInfos } from "./interiorModels.ts";
 
@@ -149,7 +150,7 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
   total += gz.length + gzFloors.length;
 
   // doors come from the graph (rebuilt above when stale)
-  const graph: NavGraph | null = existsSync(DATA + `graph/${b.id}.json`) ? read(`graph/${b.id}.json`) : null;
+  const graph: NavGraph | null = existsSync(DATA + `graph/${b.id}.json`) ? drawn(read(`graph/${b.id}.json`)) : null;
   let props = 0;
   for (const floor of d.floors) {
     const keep = planFilter(floor);

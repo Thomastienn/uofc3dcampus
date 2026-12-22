@@ -10,6 +10,7 @@ import type { BuiltFloor } from "../src/campus/scene";
 import { doorways } from "../src/explore/indoor/doorways.ts";
 import { partitions, runs } from "../src/explore/indoor/partitions.ts";
 import { inside, rings, toWorld } from "../src/geometry.ts";
+import { drawn } from "../src/route/graphs.ts";
 import { read } from "./groundFit.ts";
 
 const OUT = process.argv[2] ?? `${tmpdir()}/door_audit.json`, ONLY = process.argv.slice(3);
@@ -22,7 +23,7 @@ const layout: Record<string, LayoutEntry> = read("data/layout.json").buildings;
 
 for (const [b, entry] of Object.entries(layout)) {
   if (ONLY.length && !ONLY.includes(b) || !entry.floors || !Object.keys(entry.floors).length) continue;
-  const d: BuildingFile = read(`data/${b}.json`), graph: NavGraph = read(`data/graph/${b}.json`);
+  const d: BuildingFile = read(`data/${b}.json`), graph: NavGraph = drawn(read(`data/graph/${b}.json`));
   for (const floor of d.floors) {
     const x = entry.floors[floor.id], spaces = floor.spaces;
     if (!x || !spaces.length) continue;

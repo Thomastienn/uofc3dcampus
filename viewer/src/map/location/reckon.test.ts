@@ -28,6 +28,7 @@ function graph(): NavGraph {
   walk("st2", "m1", "m2");
   edges.push({ from: "st1", to: "st2", kind: "stair", meters: 1, accessible: false, rise: 4 });
   edges.push({ from: "c10", to: "OTHER/F1/a", kind: "walk", meters: 3, accessible: true }); // into the next building: not in this graph
+  edges.push({ from: "s2", to: "u1", kind: "walk", meters: 10, accessible: true, cut: true }); // straight over open floor: no corridor to follow
   return { nodes, edges };
 }
 const g = reckonGraph(graph());

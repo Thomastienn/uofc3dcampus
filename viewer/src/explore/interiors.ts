@@ -3,7 +3,7 @@ import type { Built, BuiltFloor, CampusScene } from "../campus/scene";
 import { loadRoomFacts } from "../campus/facts/facts";
 import { typeLabel } from "../campus/facts/roomFacts";
 import type { walkClip } from "../interior/walkClip";
-import { navGraph } from "../route/graphs";
+import { drawn, navGraph } from "../route/graphs";
 import type { Door } from "./doors";
 import { lighting } from "./indoor/lighting";
 import type { Opening } from "./indoor/partitions";
@@ -11,7 +11,7 @@ import { tallSpaces } from "./indoor/tallData";
 
 export type Access = { campus: CampusScene; clip: ReturnType<typeof walkClip>; fill(b: Built): Promise<void> };
 const parts = (b: Built, f: BuiltFloor, fill: Access["fill"]) =>
-  Promise.all([import("./indoor/floor"), navGraph(b.id), lighting(f.id), tallSpaces(b.id), fill(b), loadRoomFacts()]);
+  Promise.all([import("./indoor/floor"), navGraph(b.id).then(drawn), lighting(f.id), tallSpaces(b.id), fill(b), loadRoomFacts()]);
 /** What a floor is opened from. */
 export type Parts = Awaited<ReturnType<typeof parts>>;
 

@@ -3,12 +3,12 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { List, ListItem } from "@astryxdesign/core/List";
+import { List } from "@astryxdesign/core/List";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Building2, Bus, CalendarCheck, CalendarClock, CalendarDays, ChartNoAxesColumn, Footprints, Gauge, GraduationCap, MapPinned, Settings, SquareParking, Toilet, Utensils } from "lucide-react";
+import { Bus, CalendarCheck, CalendarClock, CalendarDays, ChartNoAxesColumn, Footprints, Gauge, GraduationCap, MapPinned, Settings, SquareParking, Toilet, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { BookHits, useBookHits } from "../../booking/BookHits";
 import { CourseHits, useCourses } from "../../courses/CourseHits";
@@ -17,12 +17,12 @@ import { DateHits, useDateHits } from "../../dates/DateHits";
 import type { Kind } from "../../dates/list";
 import { EventHits, useEventHits } from "../../events/EventHits";
 import type { Listed } from "../../events/events";
-import { SpotItem, spotKey } from "../../map/places/cards/SpotItem";
+import { HitItem } from "../../map/places/cards/SpotItem";
 import { StaffHits, useStaffHits } from "../../staff/StaffHits";
 import type { Person } from "../../staff/staff";
 import { CampusMenu } from "../CampusMenu";
 import { size } from "../Header";
-import { actions, isSpot, type UIState } from "../store";
+import { actions, hitKey, isSpot, type UIState } from "../store";
 import { norm, nothingMatches } from "./results";
 
 /** Searches offered under the empty, focused search field: they show what search finds, courses and events too. */
@@ -128,10 +128,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
               {events.asked && eventHits}
               {staff.asked && staffHits}
               {courses.first && courseHits}
-              {all.map((x) => isSpot(x) ? <SpotItem key={spotKey(x)} r={x} onPick={() => (actions.pickRoom(x), done())} /> : (
-                <ListItem key={x.id} label={x.name} description={x.sub} startContent={<Building2 size={18} />}
-                  onClick={() => (actions.selectBuilding(x.id), done())} />
-              ))}
+              {all.map((x) => <HitItem key={hitKey(x)} h={x} onPick={() => (isSpot(x) ? actions.pickRoom(x) : actions.selectBuilding(x.id), done())} />)}
               <BookHits hits={book} onPick={done} />
               {!staff.asked && staffHits}
               {!courses.first && courseHits}
