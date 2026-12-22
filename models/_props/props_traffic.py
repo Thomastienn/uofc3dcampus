@@ -1,4 +1,5 @@
-"""Road furniture kinds: signal_mast, ped_signal, stop_sign, yield_sign (placed by viewer/src/map/ground/roads.ts).
+"""Road furniture kinds: signal_mast, ped_signal, stop_sign, yield_sign (signals
+placed by SIGNALS in viewer/src/map/ground/furniture.ts, signs by roads.ts).
 Sizes and looks: Apple Look Around of the campus junctions (refpack/REFS.md, "Road furniture"). Frame as propkit (front -Y);
 every kind keeps its origin at the pole (PIVOTS). A mast's front faces the approaching driver, its arm reaching over the lanes
 to the driver's left (-X); a ped signal's head faces across the crosswalk (-Y), its push button the waiting walker (+Y)."""

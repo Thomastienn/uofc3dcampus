@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bakeOsmGround, kerb, lineWidth, MAP_KINDS, marks, park, project, props, ribbon } from "./osmGround.ts";
+import { bakeOsmGround, lineWidth, MAP_KINDS, marks, park, project, ribbon } from "./osmGround.ts";
 import { LAND } from "./terrain.ts";
 
 test("project puts the layout origin at 0,0 with x east and z south", () => {
@@ -36,7 +36,8 @@ test("bakeOsmGround splits far features into separate tiles", () => {
   // the fences stand in a batch of their own
   assert.equal(tiles.length, 2);
   assert.ok([...tiles, upright].every((b) => b.fillPos.length > 0));
-  assert.deepEqual(trees.map((v) => v + 0), [0, 0, 0, 0]);
+  assert.equal(trees.length, 4);
+  assert.ok(Math.abs(trees[1]) > 2.25 || trees[0] < -2.25, `on the 4.5 m road: ${trees}`); // mapped on it: moved beside it
 });
 
 test("park fills a lot with cars inside it, off the road through it, and skips bike-rack sized lots", () => {
@@ -68,16 +69,6 @@ test("park puts a plug post every second stall on each double row's head line, n
   assert.deepEqual(small, []);
 });
 
-test("kerb moves a stop off the road and turns it to face the road", () => {
-  const road: [[number, number], [number, number], number] = [[0, 0], [100, 0], 4]; // eastbound, 8 m wide
-  const north = kerb([50, -2], [road]); // in the lane, north side
-  assert.deepEqual([north.x, north.z], [50, -5.5]);
-  assert.ok(Math.abs(Math.cos(north.turn) - 1) < 1e-6); // local +z (front) -> +z, south, towards the road
-  const onLine = kerb([50, 0], [road]);
-  assert.deepEqual([onLine.x, onLine.z], [50, 5.5]); // right of travel heading east is south
-  assert.deepEqual(kerb([50, -60], [road]), { x: 50, z: -60, turn: 0 }); // no road near
-});
-
 test("marks puts one train per station on the nearest track and shortens names", () => {
   const [lat, lon] = [51.078, -114.13];
   const m = marks({
@@ -92,42 +83,6 @@ test("marks puts one train per station on the nearest track and shortens names",
   assert.ok(Math.abs(m.trains[0].z - 3) < 0.05 && m.trains[0].turn === 0); // on the east-west track, local +x east
   assert.deepEqual([m.stations[0].name, m.lots[0].name, m.stops[0].name, m.stops[0].routes], ["University station", "Lot 10", "Bus stop", "9, 20"]);
   assert.equal(m.stops[1].name, "University of Calgary Bus Terminal"); // OSM typo
-});
-
-test("props keep a tagged direction, else step off the nearest path and face it; bollards stay put", () => {
-  const at = [51.078, -114.13]; // world 0, 0
-  const path: [[number, number], [number, number], number] = [[-50, 2], [50, 2], 1.25]; // east-west path, 2.5 m wide, 2 m south
-  const p = props([
-    { kind: "bench", at, dir: 90 }, // faces east
-    { kind: "bench", at, dir: null },
-    { kind: "bollard", at, dir: null },
-    { kind: "lamp", at: [51.079, -114.13], dir: null }, // ~111 m north: no path within 15 m
-  ], [path]);
-  assert.deepEqual(Object.keys(p).sort(), ["bench", "bollard", "lamp"]);
-  const [x0, z0, t0, x1, z1, t1] = p.bench;
-  assert.deepEqual([x0 + 0, z0 + 0], [0, 0]);
-  assert.ok(Math.abs(Math.sin(t0) - 1) < 0.01 && Math.abs(Math.cos(t0)) < 0.01); // local +z -> +x, east
-  assert.deepEqual([x1 + 0, z1], [0, 0]); // 2 m from the centre line is past the 1.25 m edge + 0.6 m gap: stays
-  assert.ok(Math.abs(Math.cos(t1) - 1) < 0.01); // faces +z, south, the path
-  const onPath = props([{ kind: "bench", at, dir: null }], [[[-50, 0.5], [50, 0.5], 1.25]]).bench;
-  assert.ok(Math.abs(onPath[1] - (0.5 - 1.85)) < 0.06); // off the path surface, onto its north edge
-  assert.deepEqual(p.bollard.map((v) => v + 0), [0, 0, 0]);
-  assert.equal(p.lamp[2], 0);
-});
-
-test("furniture a model draws is not drawn twice", () => {
-  assert.deepEqual(props([{ kind: "bike_rack", at: [51.0773352, -114.1323016], dir: null }, { kind: "bike_repair", at: [51.07735, -114.1323308], dir: null }], []), {});
-});
-
-test("the MSC food-court tables are dropped and EEEL plaza bollards are steel, stood where mapped", () => {
-  const p = props([
-    { kind: "picnic_table", at: [51.078166, -114.1311025], dir: null },
-    { kind: "bollard", at: [51.08072, -114.1299], dir: null },
-    { kind: "bollard", at: [51.078, -114.13], dir: null },
-  ], []);
-  assert.deepEqual(Object.keys(p).sort(), ["bollard", "bollard_steel"]);
-  const [x, z] = project([51.08072, -114.1299]);
-  assert.deepEqual(p.bollard_steel, [Math.round(x * 10) / 10, Math.round(z * 10) / 10, 0]);
 });
 
 test("line width: tagged width, else lanes x 3.5 m + 1 m; one-way carriageways narrow so divided roads keep their medians", () => {

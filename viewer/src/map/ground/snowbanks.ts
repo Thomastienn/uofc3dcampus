@@ -2,7 +2,8 @@
 // ground at bake time (bake.ts ships them in osm.bin) for life/winter/banks.ts to draw while snow lies. Pure (no three.js).
 import type { Point } from "../../../../schema/floorplan";
 import { inside } from "../../geometry.ts";
-import { lineWidth, MAP_KINDS, project, segDist, type OsmGround, type Seg } from "./osmGround.ts";
+import { lineWidth, MAP_KINDS, project, type OsmGround } from "./osmGround.ts";
+import { segDist, type Seg } from "./placing.ts";
 import { hash } from "./instancing/variants.ts";
 
 /** ridges: windrows as [height m, x, z, x, z...] along their centre line, the road or lot they were plowed off on their right; piles: flat x, z, radius (m), plowed heaps at lot corners. */
