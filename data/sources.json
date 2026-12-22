@@ -1427,6 +1427,26 @@
    "fetched": "2026-12-21"
   },
   {
+   "name": "UCalgary Profiles, people directory",
+   "url": "https://profiles.ucalgary.ca/people-directory",
+   "gives": [
+    "Staff: names, jobs, offices, work email and phone"
+   ],
+   "script": "scripts/fetch_staff.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Haskayne School of Business, directory",
+   "url": "https://haskayne.ucalgary.ca/contacts/directory",
+   "gives": [
+    "Staff: names, jobs, offices, work email and phone"
+   ],
+   "script": "scripts/fetch_staff.py",
+   "licence": null,
+   "fetched": "2026-12-21"
+  },
+  {
    "name": "UCalgary student club",
    "url": "https://suuofc.campuslabs.ca/engage/events",
    "gives": [
@@ -3634,6 +3654,26 @@
    ],
    "script": "scripts/fetch_city_permits.py",
    "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Natural Sciences and Engineering Research Council of Canada, NSERC's Awards Data",
+   "url": "https://open.canada.ca/data/en/dataset/c1b0f627-8c29-427c-ab73-33968ad9176e",
+   "gives": [
+    "Single research awards"
+   ],
+   "script": "scripts/fetch_awards.py",
+   "licence": "Open Government Licence - Canada",
+   "fetched": "2026-12-21"
+  },
+  {
+   "name": "Canadian Institutes of Health Research, CIHR Grants and Awards",
+   "url": "https://open.canada.ca/data/en/dataset/49edb1d7-5cb4-4fa7-897c-515d1aad5da3",
+   "gives": [
+    "Single research awards"
+   ],
+   "script": "scripts/fetch_awards.py",
+   "licence": "Open Government Licence - Canada",
    "fetched": "2026-12-21"
   }
  ]

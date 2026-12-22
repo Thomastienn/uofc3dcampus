@@ -8,7 +8,7 @@ import { methodSay } from "../campus/facts/sources.ts";
 import { colorOf, legend, type Facts } from "../campus/modes/mapModes.ts";
 import { latLonToWorld } from "../campus/model.ts";
 import { fixture } from "./fixture.test.ts";
-import { amount, foundSources, groupsOf, yearSays, type Found, type FoundIndex } from "./found.ts";
+import { amount, findAwards, foundSources, groupsOf, yearSays, type Found, type FoundIndex } from "./found.ts";
 import { caption, charts, runs, scale } from "./series.ts";
 import { countTags, spotRef } from "./spots.ts";
 import { foundAt } from "./useFound.ts";
@@ -18,13 +18,14 @@ after(() => rmSync(DIR, { recursive: true }));
 const BUILDINGS = ["ST", "MS", "SA", "SB"];
 const load = <T = Found>(f: string): T => JSON.parse(readFileSync(`${DIR}found/${f}.json`, "utf8"));
 /** Bakes these topics, four main campus buildings and one elsewhere. */
-function bake(topics: ReturnType<typeof fixture>, offices?: object) {
+function bake(topics: ReturnType<typeof fixture>, offices?: object, awards?: object) {
   rmSync(DIR, { recursive: true, force: true });
   mkdirSync(DIR + "sections", { recursive: true });
   const component = (b: string) => ({ component: b === "HSC" ? 1 : 0 });
   writeFileSync(DIR + "layout.json", JSON.stringify({ buildings: Object.fromEntries([...BUILDINGS, "HSC"].map((b) => [b, component(b)])) }));
   writeFileSync(DIR + "sections/1.json", JSON.stringify({ sections: [{ subject: "CPSC", number: "219", instructors: ["Made Up,"] }, { subject: "MATH", number: "211", instructors: ["No Office"] }] }));
   if (offices) writeFileSync(DIR + "instructor_offices.json", JSON.stringify(offices));
+  if (awards) writeFileSync(DIR + "awards.json", JSON.stringify(awards));
   if (topics.length) mkdirSync(DIR + "findings");
   for (const t of topics) writeFileSync(`${DIR}findings/${t.topic}.json`, JSON.stringify(t));
   execFileSync("node", [new URL("../../bake/findings.ts", import.meta.url).pathname, DIR], { stdio: ["ignore", "ignore", "ignore"] });
@@ -46,6 +47,15 @@ test("each place gets its own file, with only the sources and methods it needs",
   assert.equal(groupsOf(room, "ST 140")[0].parts[0].findings[0].label, "Last renovated"); // written "st 140" there
   assert.deepEqual([Object.keys(room.sources), Object.keys(room.methods)], [["history/a"], []]);
   assert.deepEqual(Object.keys(load("courses/CPSC").offices!), ["Made Up"]); // no list of everyone's offices
+});
+
+test("a single award is on its department's building and on campus, with its source, and is found by topic or person", () => {
+  const award = { funder: "NSERC", id: "1", title: "Salt in water", holder: "Made Up", program: "Discovery", department: "Chemistry", building: "ST", dollars: 1200 };
+  bake([], undefined, { sources: { NSERC: { name: "Made-up funder", url: "https://example.org/n", licence: null, read: "2026-12-21", made: "2025" } }, awards: [award, { ...award, id: "2", title: null, building: null }] });
+  assert.deepEqual([load("ST").awards!.length, load("campus").awards!.length, load<FoundIndex>("index").files.includes("SA")], [1, 2, false]);
+  assert.deepEqual(foundSources(load("ST"), ["ST"]).map((r) => [r.what, r.source, r.kind]), [["Research awards", "Made-up funder", "fact"]]);
+  const all = load("campus").awards!;
+  assert.deepEqual([findAwards(all, "salt").length, findAwards(all, "made chem").length, findAwards(all, "pepper").length, findAwards(all, " ").length], [1, 2, 0, 2]);
 });
 
 test("a residence, a spot as it has no floor plan, has a file and a card like a building's", () => {

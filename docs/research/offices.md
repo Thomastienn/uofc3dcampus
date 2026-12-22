@@ -27,7 +27,8 @@ No public page lists office hours, so the course card should not show any.
 
 ## How instructors were matched
 
-- Only names already in the public class search are looked up. This is not a staff list.
+- Only names already in the public class search are looked up. The staff directory in search is a separate file,
+  `data/staff.json` (`scripts/fetch_staff.py`), and the two are not joined.
 - 1,085 Profiles pages carry the name of one instructor each. A page counts only when its unit teaches a subject the person
   teaches. A name with two pages, a page with a student title and a page whose unit does not fit are left out.
 - Kept from a page: title, unit, building, room, address of the page, day it was read. Nothing else.

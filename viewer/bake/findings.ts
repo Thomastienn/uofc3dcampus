@@ -1,11 +1,11 @@
 // Offline: data/findings/*.json (scripts/findings.py; schema/findings.ts) -> data/found/: what a card shows of one place, so opening
 // one fetches only its own. <CODE>.json a building, rooms/<CODE>.json its rooms, courses/<SUBJECT>.json its courses with their
-// teachers' offices (data/instructor_offices.json), campus.json the campus and faculties, spots.json AEDs, help phones and street
+// teachers' offices (data/instructor_offices.json), single research awards (data/awards.json) in their building's file and in campus.json, campus.json the campus and faculties, spots.json AEDs, help phones and street
 // counts, index.json which of them there are and the map modes' numbers. Shapes: src/findings/found.ts. Run: node bake/findings.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import type { Finding, FindingsFile } from "../../schema/findings.ts";
+import type { Finding, FindingSource, FindingsFile } from "../../schema/findings.ts";
 import { instructors, type Section } from "../src/courses/courses.ts";
-import { MODE_KEYS, type Found, type FoundIndex, type FoundModeName, type Office } from "../src/findings/found.ts";
+import { MODE_KEYS, type Award, type Found, type FoundIndex, type FoundModeName, type Office } from "../src/findings/found.ts";
 
 /** The data folder, or one given, ending in a slash (src/findings/found.test.ts). */
 const DATA = process.argv[2] ?? new URL("../../data/", import.meta.url).pathname, OUT = DATA + "found/";
@@ -66,11 +66,20 @@ const offices: Record<string, Office> = existsSync(DATA + "instructor_offices.js
 if (Object.keys(offices).length) for (const f of list("sections")) for (const s of read(`sections/${f}`).sections as Section[])
   for (const who of instructors(s)) if (offices[who]) (file(`courses/${s.subject}`).offices ??= {})[who] = offices[who];
 
+const paid: { sources: Record<string, FindingSource>; awards: Award[] } | null = existsSync(DATA + "awards.json") ? read("awards.json") : null;
+for (const a of paid?.awards ?? []) for (const name of ["campus", ...(a.building ? [a.building] : [])]) {
+  const f = file(name);
+  (f.awards ??= []).push(a);
+  f.sources[`awards/${a.funder}`] = paid!.sources[a.funder];
+}
+
 // emptied, not removed: a running dev server can lose its watch on a folder removed and remade
 for (const dir of ["", "rooms/", "courses/"]) {
   mkdirSync(OUT + dir, { recursive: true });
   for (const f of readdirSync(OUT + dir)) if (f.endsWith(".json")) rmSync(OUT + dir + f);
 }
 for (const [name, f] of Object.entries(files)) writeFileSync(`${OUT}${name}.json`, JSON.stringify(f));
-writeFileSync(OUT + "index.json", JSON.stringify({ files: Object.keys(files), modes } satisfies FoundIndex));
+// as it is, for src/staff/: here it is saved for offline with the rest of the campus, not at install as a root file would be
+if (existsSync(DATA + "staff.json")) writeFileSync(OUT + "staff.json", JSON.stringify(read("staff.json")));
+writeFileSync(OUT + "index.json",JSON.stringify({ files: Object.keys(files), modes } satisfies FoundIndex));
 console.log(`findings: ${list("findings").length} topics in ${Object.keys(files).length} files, map modes: ${Object.keys(modes).join(", ") || "none"}`);

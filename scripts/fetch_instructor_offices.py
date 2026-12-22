@@ -15,6 +15,7 @@ the unit and the office; the page's other fields are never written.
 {name: {title, unit, building, room, url, read}}, the shape the course card reads. room is the label on our plan, or of the room it
 is part of; without one only the building is known. "also" lists the other offices of the few who have two.
 """
+import gzip
 import json
 import sys
 import time
@@ -31,12 +32,19 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 OUT = DATA / "instructor_offices.json"
 SITE = "https://profiles.ucalgary.ca"
 HASKAYNE = "https://haskayne.ucalgary.ca/contacts/directory"
-AGENT = {"User-Agent": "Mozilla/5.0 (compatible; campus-map-research)"}
+AGENT = {"User-Agent": "Mozilla/5.0 (compatible; campus-map-research)", "Accept-Encoding": "gzip"}
 PAUSE_S = 1.6
+# After a dropped connection: one more try, this much later. A second drop ends the run.
+DROPPED_S = 120
+
+
+def ask(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=40) as r:
+        return gzip.decompress(r.read()) if r.headers.get("Content-Encoding") == "gzip" else r.read()
 
 
 def get(url, path):
-    """The page's text from the cache, or from the server after a pause; None when the page is gone."""
+    """The page's text from the cache, or from the server after a pause; empty when the page is gone."""
     if path.exists():
         return path.read_text(errors="replace")
     refused = path.parent / "refused"
@@ -44,7 +52,13 @@ def get(url, path):
         raise SystemExit(f"an earlier run was refused, so nothing more is asked: {refused.read_text()}")
     time.sleep(PAUSE_S)
     try:
-        body = urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=40).read()
+        try:
+            body = ask(url)
+        except (ConnectionError, TimeoutError, urllib.error.URLError) as e:
+            if isinstance(e, urllib.error.HTTPError):
+                raise
+            time.sleep(DROPPED_S)
+            body = ask(url)
     except urllib.error.HTTPError as e:
         if e.code in (404, 410):
             body = b""

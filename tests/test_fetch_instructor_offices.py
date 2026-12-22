@@ -1,7 +1,13 @@
+import gzip
+import io
 import sys
+import urllib.error
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import fetch_instructor_offices as fo  # noqa: E402
 import instructor_match as im  # noqa: E402
 import plan_rooms  # noqa: E402
 
@@ -88,3 +94,37 @@ def test_two_directories_that_disagree_are_both_kept():
 def test_a_room_the_plan_lacks_is_not_made_up():
     assert plan_rooms.on_plan("102", {"10", "1020", "02"}) is None
     assert plan_rooms.on_plan("706-015", {"706"}) == "706"
+
+
+def test_a_dropped_connection_is_tried_once_more_and_a_refusal_never(tmp_path, monkeypatch):
+    asked = []
+
+    def answer(*results):
+        left = iter(results)
+
+        def ask(url):
+            asked.append(url)
+            r = next(left)
+            if isinstance(r, Exception):
+                raise r
+            return r
+        asked.clear()
+        monkeypatch.setattr(fo, "ask", ask)
+
+    monkeypatch.setattr(fo.time, "sleep", lambda s: None)
+    answer(urllib.error.URLError("reset"), b"page")
+    assert (fo.get("u", tmp_path / "a.html"), len(asked)) == ("page", 2)
+    answer(urllib.error.HTTPError("u", 429, "slow down", {}, None))
+    with pytest.raises(SystemExit):
+        fo.get("u", tmp_path / "b.html")
+    assert len(asked) == 1
+    with pytest.raises(SystemExit):  # and nothing more is asked after it
+        fo.get("u", tmp_path / "c.html")
+    assert len(asked) == 1
+
+
+def test_a_page_sent_packed_is_unpacked(monkeypatch):
+    class Reply(io.BytesIO):
+        headers = {"Content-Encoding": "gzip"}
+    monkeypatch.setattr(fo.urllib.request, "urlopen", lambda *a, **k: Reply(gzip.compress(b"page")))
+    assert fo.ask("https://example.org") == b"page"
