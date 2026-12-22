@@ -48,3 +48,7 @@ stair-TFDL ?shot&b=TFDL&floor=3&quality=low#cam=31,87,30,60,0 no plan draws its 
 explore-window ?explore&b=MS&floor=1&quality=medium&time=13:00&date=07-15&weather=20 the view out of a window was a flat green plane with painted paths; the real trees, paths, terrain and shadows must show, and none of it in the room
 sign-ENA ?shot&quality=high&off=labels,trees&time=13:00&date=07-15&weather=20#cam=-98,-236,66,9,0 the Schulich name and gear were missing from the blank wall right of the glass entrance; both show, not mirrored
 explore-button ?quality=verylow&time=13:00&date=07-15&weather=20 the Explore 3D button was a hand-drawn figure on an orange disc, unlike every other control; a line icon in the same white pill as the map controls under it
+poles-24ave ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=110,396,60,45,0 traffic poles stood metres off their corners, some in the road beside a second street light pole; each stands on its kerb or island by the aerial, off the drawn road, one pole with its light
+poles-32ave ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-45,-389,60,45,0 the same at Campus Drive
+props-walks ?shot&quality=high&off=labels,trees&time=13:00&date=07-15&weather=20#cam=205,160,45,40,0 bus shelters, lamps and racks stood on the walks; all stand beside them
+aspen-trunks ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-66,-418,24,15,0 crowns hung in the air over a stump: aspens and Scots pines lost their trunks; the pale trunk runs from the ground to the crown

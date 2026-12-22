@@ -3,8 +3,9 @@
 import type { Color, Point } from "../../../../schema/floorplan";
 import { Batch, inside } from "../../geometry.ts";
 import { barriers } from "./barriers/build.ts";
-import { bleachers, DROPPED, PAVING, PLACED, STEEL_BOLLARDS, SURFACES, treads } from "./outdoor.ts";
-import { FURNITURE, RESTYLE } from "./furniture.ts";
+import { bleachers, PAVING, PLACED, SURFACES, treads } from "./outdoor.ts";
+import { FURNITURE, SIGNALS } from "./furniture.ts";
+import { kerb, nearest, props, segDist, settleAll, settler, type Seg, type Settle } from "./placing.ts";
 import { away, hash, leafOf, mergeTrees, plantRow, scatter, type Plant, type Top } from "./planting.ts";
 import { roadDetails, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
@@ -90,6 +91,8 @@ export interface OsmGround {
   crossings?: { at: number[]; style: string; signals: boolean; dir: number | null }[];
   signals?: { at: number[]; dir: number | null }[];
   signs?: { kind: string; at: number[]; dir: number | null }[];
+  /** Outlines of the campus buildings (data/osm.json), [lat, lon]: no prop stands in one. */
+  homes?: number[][][];
 }
 
 /** Map markers in world metres; turn is three.js rotation.y. Stops face the road (local +z), trains run along local +x. */
@@ -118,42 +121,15 @@ export function ribbon(line: Point[], width: number): Point[][] {
   return out;
 }
 
-/** Road or path segment and its half width (m). */
-export type Seg = [Point, Point, number];
-
-const closest = ([px, pz]: Point, [[ax, az], [bx, bz]]: Seg): Point => {
-  const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
-  const t = l2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / l2)) : 0;
-  return [ax + t * dx, az + t * dz];
-};
-export const segDist = (p: Point, s: Seg) => { const q = closest(p, s); return Math.hypot(p[0] - q[0], p[1] - q[1]); };
-
-/** The segment nearest p, closer than max, with its closest point; null if none. */
-function nearest(p: Point, segs: Seg[], max: number) {
-  let best: { s: Seg; q: Point; d: number } | null = null;
-  for (const s of segs) {
-    const d = segDist(p, s);
-    if (d < max && (!best || d < best.d)) best = { s, q: closest(p, s), d };
-  }
-  return best;
-}
-
 const r1 = (v: number) => Math.round(v * 10) / 10, r2 = (v: number) => Math.round(v * 100) / 100;
 
-/** Bus stop pushed off the road onto the kerb (gap m past its edge), turned to face the road; untouched when no road is within max m. */
-export function kerb(p: Point, roads: Seg[], max = 30, gap = 1.5) {
-  const n = nearest(p, roads, max);
-  if (!n) return { x: r1(p[0]), z: r1(p[1]), turn: 0 };
-  const [[ax, az], [bx, bz]] = n.s;
-  // road -> stop; a stop on the centre line goes to the right of travel (Canada drives on the right)
-  let [dx, dz] = n.d > 0.1 ? [p[0] - n.q[0], p[1] - n.q[1]] : [-(bz - az), bx - ax];
-  const l = Math.hypot(dx, dz), off = Math.max(n.d, n.s[2] + gap);
-  [dx, dz] = [dx / l, dz / l];
-  return { x: r1(n.q[0] + dx * off), z: r1(n.q[1] + dz * off), turn: r2(Math.atan2(-dx, -dz)) };
-}
-
-/** Markers: stops on the kerb, short station and lot names, and one train per station on the track at its first stop position. */
-export function marks(doc: OsmGround, roads: Seg[], rails: Seg[]): Marks {
+/** Markers: stops on the kerb clear of the ways and buildings, short station and lot names, and one train per station on the track at its first stop position. */
+export function marks(doc: OsmGround, roads: Seg[], rails: Seg[], settle: Settle = settler(roads, [])): Marks {
+  const stand = (s: OsmGround["stops"][number]) => {
+    const { x, z, turn } = kerb(project(s.at), roads), kind = s.shelter ? "bus_shelter" : "bus_sign";
+    const [sx, sz] = settleAll(kind, [x, z, turn], settle);
+    return { x: sx ?? x, z: sz ?? z, turn };
+  };
   const short = (n: string) => n.replace(/^University of Calgary /, "");
   const trains: Marks["trains"] = [];
   for (const st of doc.stations) {
@@ -164,31 +140,11 @@ export function marks(doc: OsmGround, roads: Seg[], rails: Seg[]): Marks {
     trains.push({ x: r1(n.q[0]), z: r1(n.q[1]), turn: r2(Math.atan2(-(bz - az), bx - ax)) });
   }
   return {
-    stops: doc.stops.map((s) => ({ ...kerb(project(s.at), roads), name: s.name?.replace("Unversity", "University") ?? "Bus stop", ref: s.ref ?? null, routes: s.routes?.replaceAll(";", ", ") ?? null, shelter: s.shelter, bench: s.bench })),
+    stops: doc.stops.map((s) => ({ ...stand(s), name: s.name?.replace("Unversity", "University") ?? "Bus stop", ref: s.ref ?? null, routes: s.routes?.replaceAll(";", ", ") ?? null, shelter: s.shelter, bench: s.bench })),
     stations: doc.stations.map((s) => { const [x, z] = project(s.at); return { x: r1(x), z: r1(z), name: `${s.name ?? ""} station`.trim() }; }),
     lots: doc.lots.map((l) => { const [x, z] = project(l.at); return { x: r1(x), z: r1(z), name: short(l.name) }; }),
     trains,
   };
-}
-
-/** Mapped furniture a building model draws in its real layout, as "lat,lon" of data/osm_ground.json:
- *  the Kinesiology bike racks and repair station (models/STR_KNA_BIKES). */
-const MODELLED = new Set(["51.0773352,-114.1323016", "51.07735,-114.1323308"]);
-
-/** Street furniture per kind as flat x, z, turn (front = local +z, like stops). A tagged direction is kept as mapped; otherwise
- *  it steps off the nearest path or road and faces it. Bollards stay where mapped: they stand in the way on purpose. */
-export function props(items: NonNullable<OsmGround["props"]>, ways: Seg[]): Record<string, number[]> {
-  const out: Record<string, number[]> = {};
-  const [la0, la1, lo0, lo1] = STEEL_BOLLARDS;
-  for (const { kind: k, at, dir } of items) {
-    if (MODELLED.has(at.join()) || DROPPED.has(at.join())) continue;
-    const kind = RESTYLE[at.join()] ?? (k === "bollard" && at[0] >= la0 && at[0] <= la1 && at[1] >= lo0 && at[1] <= lo1 ? "bollard_steel" : k);
-    const p = project(at);
-    const { x, z, turn } = dir !== null ? { x: r1(p[0]), z: r1(p[1]), turn: r2(Math.PI - dir * RAD) }
-      : k.startsWith("bollard") ? { x: r1(p[0]), z: r1(p[1]), turn: 0 } : kerb(p, ways, 15, 0.6);
-    (out[kind] ??= []).push(x, z, turn);
-  }
-  return out;
 }
 
 /** Parked cars in a lot: double rows of stalls along its longest edge, some empty, none on a road or path. Flat x, z, heading.
@@ -222,7 +178,10 @@ export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[]): num
         const p: Point = [u * ux - v * uz, u * uz + v * ux];
         if (near.some((s) => segDist(p, s) < s[2] + 1.2)) continue;
         // post on the head line (row 0's far end, shared with row 1) at the line between this stall and the one before, outlets along v
-        if (plugs && !row && i % 2) plugs.push(r1(p[0] - ux * STALL_W / 2 + -uz * STALL_D / 2), r1(p[1] - uz * STALL_W / 2 + ux * STALL_D / 2), r2(Math.atan2(-uz, ux)));
+        if (plugs && !row && i % 2) {
+          const q: Point = [p[0] - ux * STALL_W / 2 - uz * STALL_D / 2, p[1] - uz * STALL_W / 2 + ux * STALL_D / 2];
+          if (!near.some((s) => segDist(q, s) < s[2] + 0.3)) plugs.push(r1(q[0]), r1(q[1]), r2(Math.atan2(-uz, ux)));
+        }
         if (hash(i + u0, j + v0) > CAR_FILL) continue;
         out.push(Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10, Math.round((turn + (hash(j + v0, i + u0) < 0.5 ? Math.PI : 0)) * 100) / 100);
       }
@@ -270,8 +229,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
     if (l) at(c).fill([Array.from({ length: 20 }, (_, k): Point => [c[0] + TURN_R * Math.cos(k * Math.PI / 10), c[1] + TURN_R * Math.sin(k * Math.PI / 10)])], MAP_KINDS.road.y, rgb(colorOf(l)));
   }
   const road = roadDetails({ crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
-    signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })),
-    walks: lines.filter((l) => l.kind === "path").sort((a, b) => +!!b.crossing - +!!a.crossing).map((l) => l.pts) }, lanes);
+    signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })) }, lanes);
   for (const q of road.paint) at(q[0]).fill([q], MAP_KINDS.road.y + 0.01, rgb(PAINT));
   const heights = bakeFooting(tiles.values());
   for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
@@ -291,10 +249,18 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   const rows = (doc.rows ?? []).map((r) => ({ line: r.line.map(project), kind: leafOf(r.tags) }));
   const mapped = doc.trees.map((t): Plant => [...project(t.at), leafOf(t.tags)]);
   const { trees, kinds: treeKinds } = mergeTrees(mapped, [...wood, ...rows.flatMap((r) => plantRow(r.line, r.kind))], lidar, rows);
-  const placed: Record<string, number[]> = { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE], [...segsOf("road"), ...segsOf("path")]), ...road.props, plug_post: plugs };
+  const settle = settler(segsOf("road"), segsOf("path"), doc.homes?.map((h) => h.map(project)));
+  for (let i = 0; i < trees.length; i += 4) { // a top seen over a way: its trunk stands beside it
+    const y = footing(heights, trees[i], trees[i + 1]);
+    if (y !== MAP_KINDS.road.y && y !== MAP_KINDS.path.y) continue;
+    const q = settle([trees[i], trees[i + 1]], 0, "tree");
+    if (q) [trees[i], trees[i + 1]] = q.map(r1);
+  }
+  const placed: Record<string, number[]> = { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE, ...SIGNALS], [...segsOf("road"), ...segsOf("path")], project, settle),
+    ...Object.fromEntries(Object.entries(road.props).map(([k, v]) => [k, settleAll(k, v, settle)])), plug_post: plugs };
   /** The surface each prop stands on, per kind in the order of `props`. */
   const propY = Object.fromEntries(Object.entries(placed).map(([k, v]) => [k, Array.from({ length: v.length / 3 }, (_, i) => footing(heights, v[3 * i], v[3 * i + 1]))]));
-  const { stops, ...rest } = marks(doc, segsOf("road"), segsOf("rail"));
+  const { stops, ...rest } = marks(doc, segsOf("road"), segsOf("rail"), settle);
   return { tiles: [...tiles.values()], upright, heights, trees, treeKinds, cars, marks: { ...rest, stops: stops.map((s) => ({ ...s, y: footing(heights, s.x, s.z) })) },
     props: placed, propY };
 }

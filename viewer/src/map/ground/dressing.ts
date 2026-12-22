@@ -13,7 +13,7 @@ import type { ModelKind } from "../../ui/settings/models";
 import { MAP_KINDS, type Marks } from "./osmGround";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
 import { foliage, leafShadow } from "./instancing/foliage";
-import { isFruit, isLeaf } from "../../life/nature/kinds";
+import { isFruit, isLeaf, overTrim } from "../../life/nature/kinds";
 import { gotBanks, type Banks } from "./snowbanks";
 import { stopSigns } from "./stopSigns";
 import { hash, pickTree, type Variant } from "./instancing/variants";
@@ -169,7 +169,7 @@ export async function loadMap(st: Stage) {
     const shown = treePts.filter((t) => thin(t) < graphics().trees);
     const got = await Promise.all(kinds.map((v, k) => Promise.all(steps.map(async (l) => {
       const { geo, mat } = await model(`/models/_trees/${v.kind}.glb`, l, false);
-      const leafy = foliage(geo, l, v.group === "c", k + 1, (c) => (isLeaf(c) ? 1 : isFruit(c) ? 0.5 : 0));
+      const leafy = foliage(geo, l, v.group === "c", k + 1, (tint) => { const c = overTrim(tint); return isLeaf(c) ? 1 : isFruit(c) ? 0.5 : 0; });
       geo.dispose();
       return { geo: leafy, mat };
     }))));
