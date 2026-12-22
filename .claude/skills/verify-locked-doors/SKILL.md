@@ -25,8 +25,8 @@ $C --all        # every preset in every weather step, 129 settings, about 30 min
 ## Does my change need it?
 
 ```bash
-git diff --stat cdceeba28 -- viewer/src/route/nav.ts viewer/src/route/ground.ts viewer/src/route/alt.ts viewer/src/route/prefs.ts scripts/build_graph.py schema/floorplan.ts
-sha256sum data/graph/inputs.json | cut -c1-12   # 36d57f3ab9b4 when last confirmed
+git diff --stat 2d5c85882 -- viewer/src/route/nav.ts viewer/src/route/ground.ts viewer/src/route/alt.ts viewer/src/route/prefs.ts scripts/build_graph.py schema/floorplan.ts
+sha256sum data/graph/inputs.json | cut -c1-12   # e811e6c0c9e0 when last confirmed
 ```
 
 Any output from the first, or another hash from the second: run it.
@@ -39,7 +39,7 @@ Any output from the first, or another hash from the second: run it.
 | the search | `alt.ts`: `route`, `landmarks` (25 routes a setting, compared with a plain search) |
 | the settings tried | `prefs.ts`: `PRESETS`, `toK`, `ICY`, `fastestOutdoor` |
 
-**Last confirmed** at commit `cdceeba28`, graph `36d57f3ab9b4`. Move both forward only after a pass *and* after reading that the table and the rules below still describe the code.
+**Last confirmed** at commit `2d5c85882`, graph `e811e6c0c9e0`. Move both forward only after a pass *and* after reading that the table and the rules below still describe the code.
 
 ## What a pass means
 
