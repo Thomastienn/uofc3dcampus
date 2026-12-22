@@ -37,18 +37,20 @@ No committable photo found (Commons geosearch 200 m: none of the pedway).
 
 ## Faces
 
-- archkit tiers (hi = md, lo 3 materials), .blend kept. Same parts as MFH's half (MFH `windows`
-  and `BRICK` reused): concrete slab edge [seen sv SE 2026-09], salmon brick (1 m) / ~3.4 m panes on a
-  4.6 m pitch (piers ~1.2 m) with a pale grey-green spandrel on the lower 40% of each pane [seen sv SE
-  2026-09, rough: 2 panes] / brick (1.5 m); brick-red edge in the Esri image [seen Esri].
-- Sill (DECK+1.0) and head (ROOF-1.5) heights kept from MFH's half [seen MFH sv_nw4]; the photo suggests
-  a lower sill, ~1.8 m pane height and ~1 m brick head [inferred: roof z is lidar 11.1 m, which the photo
-  cannot confirm]. Slab/soffit two-tone band, clearance sign, ramp: not modelled.
+Both halves use `ped_face()` and `PED_WIN` in models/MFH/build.py, so windows run on across the joint.
+
+- **S face** [seen view_only/sv_SE_zoom.png, Sep 2026]: from MFH 2.6 m of brick, two ribbon windows 4.7 and 4.85 m wide with
+  a 0.85 m brick pier between, 0.3 m of brick, then a 0.8 m full-height glazed bay at the CHC wall. Each window: 4 lights,
+  pale frames, a transom, a pale green panel in the lowest third, white steel diagonals behind the glass.
+- **N face** [seen models/MFH/refs/view_only/sv_NW.png, Sep 2026]: three such windows, about 4.5 m wide with 1 m piers.
+- **Below**: concrete beam 1.9 m deep (soffit 5.0 to 6.9 in MFH heights), 0.12 m proud of the brick, on one pier 1.3 m wide
+  3 m from the CHC wall [seen sv_SE_zoom, models/CHC/refs/view_only/sv_wing_ramp_D200.png]; the pier's depth across the deck [inferred].
+  Brick starts at 6.9 and window rows match MFH's F02 (7.0 to 9.65).
+- **Roof**: narrow grey-beige gravel strip [seen City aerial, Sep 2026].
 - No entrances: enclosed pedway, no exterior door [seen sv SE 2026-09]. Check cam `sv_SE` (view only,
   renders/view_only/) matches the pedway layout; surroundings differ (pano position approximate).
-- Not seen, [inferred]: N face, W/E ends, roof, deck interior (no Street View; Mapillary/Flickr not tried).
+- Not seen: the ends and the deck interior.
 - Shut far end against the CHC wing: plain brick [unseen, no windows invented].
-- Roof white membrane as MFH's half [seen Esri, MFH]. Soffit concrete [inferred].
 
 ## How z = 0 is set
 
