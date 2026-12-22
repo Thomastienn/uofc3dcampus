@@ -16,7 +16,9 @@ import { bankMesh, type Banks } from "./map/ground/snowbanks.ts";
 // download 15 -> 16 MB: the map's tree, car and train kinds (hi tiers) add ~0.7 MB
 // download 16 -> 18 MB: campus grew to 125 models (~17.3 MB); 18 leaves room for the life/ movers
 // download 18 -> 50 MB: allowed for phones; the adaptive ground (bin/terrain.bin ~0.1 MB, its drape in osm.bin +0.7 MB)
-const BUDGET = { gpuMB: 250, downloadMB: 50, drawCalls: 2000 };
+// GPU 250 -> 350 MB: room for the remodelled buildings, whose full models are counted here though phones start on the _lo ones;
+// provisional, not measured on a phone: lower it again if High proves too heavy
+const BUDGET = { gpuMB: 350, downloadMB: 50, drawCalls: 2000 };
 // shortcut: copies of campus/plan/plans.ts constants (importing it pulls in three.js and the DOM), update both together
 const RASTER_PX = 512; // phone raster-only floor texture, longest side
 const OVERLAY_MB = 16; // phone selected-floor overlay, 2048 px
