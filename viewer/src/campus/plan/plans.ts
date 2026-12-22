@@ -96,7 +96,8 @@ export function floorPlans({ renderer, redraw }: Stage) {
   const dispose = (g: THREE.Object3D) =>
     g.traverse((m) => m instanceof THREE.Mesh && ((m.material as THREE.MeshBasicMaterial).map?.dispose(), m.material.dispose(), m.geometry.dispose()));
 
-  let overlay: THREE.Group | null = null;
+  type Shown = { f: BuiltFloor; g: THREE.Group };
+  let overlay: Shown | null = null, kept: Shown | null = null;
   let show = true;
   let token = 0;
   /** Plans drawn ahead (a route's next floor) by floor id: one at most, besides the shown one. */
@@ -116,28 +117,32 @@ export function floorPlans({ renderer, redraw }: Stage) {
   return {
     showOverlay(visible: boolean) {
       show = visible;
-      if (overlay) overlay.visible = visible;
+      if (overlay) overlay.g.visible = visible;
     },
     /** Load a raster-only floor's image into its group fg. */
     raster: (fg: THREE.Group, f: Pick<BinFloor, "id" | "x" | "region">) =>
       rasterPng.loadAsync(`/floor_png/${RASTER_PX}/${f.id}.png`).then((b) => (fg.add(rasterPlane(b, f.x, f.region, 0.05)), redraw()), (e) => console.error(f.id, e)),
-    /** Drop the shown plan overlay; a draw still rendering is cancelled. */
+    /** Drop the shown plan overlay; a draw still rendering is cancelled. It is freed once this task is over, unless draw() asked for it
+     *  again: a room picked on the open floor shows that floor anew, and the floor below would flash through. */
     clear() {
       ++token;
-      overlay?.removeFromParent();
-      if (overlay) dispose(overlay);
+      if (!overlay) return;
+      const k = (kept = overlay);
+      setTimeout(() => kept === k && ((kept = null), dispose(k.g)), 0);
+      overlay.g.removeFromParent();
       overlay = null;
     },
     prepare,
     /** Render floor f's vector plan over it (the one drawn ahead, if it is f's); false when clear() came first, even if it failed. */
     async draw(f: BuiltFloor) {
-      const t = token, p = prepare(f)!;
-      ready.delete(f.id);
+      const t = token, p = kept?.f === f ? Promise.resolve(kept.g) : prepare(f)!;
+      if (kept?.f === f) kept = null;
+      else ready.delete(f.id);
       const g = await p.catch((e) => {
         if (t === token) throw e;
       });
       if (!g || t !== token) return (g && dispose(g), false);
-      overlay = g;
+      overlay = { f, g };
       g.visible = show;
       f.group.add(g);
       redraw();

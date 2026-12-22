@@ -131,7 +131,7 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
 }
-/* room numbers: many per floor, so a flat chip (no shadow) that still covers the number printed on the plan below */
+/* room numbers: many per floor, so a flat chip (no shadow) */
 .tag.room {
   height: auto;
   padding: 0.0625rem 0.25rem;
@@ -151,7 +151,9 @@
 }
 /* stairs, elevators, washrooms and ways out: the tile Explore's floor map has for them (tags.ts signs); the number shows once picked */
 .tag.room.sign:not(.picked) {
+  gap: 0;
   padding: 0;
+  background: none;
   font-size: 0;
 }
 .tag.room.sign::before {

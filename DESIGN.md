@@ -259,7 +259,9 @@ Inline HTML and CSS in `viewer/index.html` paint before the overlay loads: the c
 - **Building tags** use a bold code in a 1.5rem pill with a fine outline and low shadow. Hover lifts the tag and fills it orange. Within 400 m the full name follows in secondary text up to 12rem. Provisional buildings stay selectable with muted fills.
 - **Overlap** favours the selected pin, then building codes, places and room numbers. Show bench tags only at close range and hide them when looking inside a building.
 - **POI tags** open place details. Stops, stations and lots have an 18px icon disc. Stop route numbers use small blue pill badges at `--font-size-xs` bold.
-- **Room numbers:** flat chip, no shadow, 90% card background so it covers the number printed on the plan, inner radius, semibold 12px. Hover turns the text `--color-text-accent`.
+- **Room numbers:** flat chip, no shadow, 90% card background, inner radius, semibold 12px. Hover turns the text `--color-text-accent`. Shafts (numbers in U or V) show theirs only when picked.
+- **Signs** stand in for the numbers of stairs, elevators and washrooms and mark the ways out: a 20px tile in the sign's own colour with a white glyph, the number beside it once picked. Colours and glyphs are in `viewer/src/campus/plan/key.ts`, shared with Explore's floor map.
+- **Opened floor:** a cutaway at 1.2 m. Slate wall tops, near-black along the outer wall, over mid-gray wall faces; cream corridors and halls, white rooms, and the plan's orange, red and blue for stairs, elevators and washrooms (`viewer/src/campus/plan/cutaway.ts`). Floors under it are dimmed.
 - **Picked room pin:** route orange (`--color-accent`) pill, 1.75rem tall, `--color-on-accent` text, high shadow, with a 6px downward pointer whose tip sits on the room. Offsets use the CSS `translate` property because CSS2DRenderer owns `transform`.
 - **Touch:** on coarse pointers a transparent `::after` grows each tag's hit area to 44px without growing the chip.
 - **Route line:** route orange, 5 px, drawn over walls in map view.
