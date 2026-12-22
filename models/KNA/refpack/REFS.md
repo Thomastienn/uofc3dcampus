@@ -43,14 +43,10 @@ Entrances (photo review Dec 2026):
 
 | Item | Look | Mark |
 |---|---|---|
-| Plaza vault door (32.2, 45.6) | One glass pair, white frame, side lites, no steps, no canopy; arch front dark-tinted panes in 3 columns (door + 2 side panes, 2.6 m) | [seen sv_plaza2 2026] |
 | W-face door (-59.5, -14.2) | Pair, brown/tan (bronze tint) frame, dark canopy, flush walk; wall around it hidden by a mesh hoarding in 2026 | [seen sv_Wnear 2026]; open curtain wall [inferred] |
 | W alcove door (-78.5, 18.7), SW end door (-34.2, -58.1), OSM main node (-3.2, -82.9), NW faces | no photo | [inferred] |
-| Gym SE glass box | grey-green ribbed metal, 1.8 m plinth, clear + translucent panes | [seen sv_SE_g 2026]; stair with rails beside it not modelled (position unknown) |
-| W face walls | brick, grey piers, tan fascia, brown-grey ribbed roof, grey-glass band | [seen sv_Wc, sv_Wdoor 2026] |
-| Plaza wall | white panel wall, dark strips, louvred screen above | [seen sv_plaza, sv_plaza2 2026] |
 
-Coverage per face: W, NW, SE gym, NE plaza [seen]; roof [sat, lidar]; N gym and courtyard [inferred].
+Coverage per face: W, SE gym, NE gym, NE plaza, N block [seen, 2026]; NW [seen a, b]; roof [aerial Sep 2026, lidar]; SW end and courtyard [inferred].
 
 ## Plans (`plans/`)
 
@@ -69,28 +65,35 @@ Source: `data/KNA.json` (UCalgary wayfinding maps), placed by `data/layout.json`
 |---|---|---|
 | Footprint | OSM relation/18112238 outer ring, courtyard way/1320026143 cut out; the stair hut off the SW finger is `STR_OUTDOOR_W` | [osm] |
 | Base | 0-4.9 m, flat roof | [lidar] |
-| Pool wing + N office bar | Ring traced on the DSM, roof 8.3 m; annex N of it 7.0 m | [lidar] |
+| Pool wing + N office bar | Ring traced on the DSM, roof 8.3 m; annex N of it 7.0 m. Its W wall is at v = -56.1 (fascia -56.9): the strip out to the OSM line v = -58.7 is the slatted canopy, 4.75 m at the wall, 3.05 m at the eave | [lidar; aerial Sep 2026] |
 | Pool hall | Monoslope roof 18.6 m at the NW end falling to 8.3 m at u = -0.5 (SE); sides lean in from the wing roof and run out at the SE end | [lidar]; shape [seen c, d; sat] |
-| Red and Gold gyms | OSM ways 749349006 / 749349007, roof 10.8 m | [osm, lidar] |
-| Entrance vaults | Three glass barrel vaults, 7.5 m wide, walls 3.5 m, crown 7.25 m | [sat, lidar, seen i] |
-| Plaza screen | Dark glazed screen on the plaza wall, 6.4 m at the wall, its roof sloping 2 m back | [seen i, lidar] |
+| Red and Gold gyms | OSM ways 749349006 / 749349007, walls on the footprint, roof 10.8 m, edge 11.1 m; corner boxes 10.7 m | [osm, lidar] |
+| Entrance arches | Three shallow arches, pitch 6.25 m, underside 5.6 m at the valleys and 6.95 m at the crowns, 0.3 m shell, 1.5 m past the glass | [aerial Sep 2026; lidar; seen sv_plaza2] |
+| Plaza screen | Free-standing louvre screen on the roof edge, 4.9-7.0 m | [seen sv_plaza2; lidar] |
 | OSM `height=27.5` | Not used | [lidar] |
 
-## Materials (archkit library)
+## Facades and materials (archkit library), remodel of 2026-12-21
 
-| Item | Material | Mark |
+Street View captures are from May-Jul 2026 (`../refs/view_only/SHOTS.md`), the aerial is the City of Calgary one of Sep 2026.
+
+| Item | Built as | Mark |
 |---|---|---|
-| W face | `cf_glass_clear` storefront, `cf_ribbed_silver` dark canopy, `cf_brick_brown`, grey `cf_precast_cream` piers, tan precast fascia | [seen c, d] |
-| Pool hall sides and roof | `cf_ribbed_silver` tinted brown-grey; light strip at the SE end | [seen c, d; sat] |
-| Gym SE and SW faces | `cf_ribbed_silver` tinted grey-green over a grey plinth; slot spacing [inferred]; SW face [inferred] | [seen e, f, g] |
-| Gym N and NW faces | `cf_brick_brown`, dark ribbed coping | [seen i]; NW [inferred] |
-| Glass corner boxes | `cf_glass_clear` 0-3.6 m, `cf_glass_skylight` above | [seen g, h] |
-| Plaza wall | white `cf_precast_cream`, strip window 1.0-2.5 m | [seen i] |
-| Other base and wing walls, courtyard | tan precast, strip window in the courtyard | [inferred] |
-| Roofs | `cf_roof_grey`, Red gym darker | [sat] |
+| Plaza arches | `cf_glass_dark` from the ground to the arch, 3 lights wide, transoms 2.4 and 4.8 m, light frames, pale jambs, cream soffit, dark edge, ends turned up; a glazed pair in the SE and the NW arch | [seen sv_plaza2 May 2026, sv_plaza Jul 2026] |
+| Plaza low wing | White-grey precast with fine joints to 2.7 m, window band 2.75-3.85 m in 7 bays of 3.1 m between white piers, dark eave, flush grey door, two-tier louvre screen | [seen sv_plaza2, sv_plaza] |
+| Gym corner boxes | Translucent panels (`cf_trim_white` tinted) in 2 rows, lights 1.8 m, white frames, 0.4 m past the base; clear dark glass at the outer corner, translucent for the rest, 0.6 m plinth | [seen sv26_SE_glassbox May 2026, sv_SE_g Jul 2026]; Gold NE side and its doors [seen sv26_NE_gym Jun 2026]; Red SW side [inferred] |
+| Gym SE face | Grey-green ribbed metal over a 1.8 m plinth, louvred slots at v = 13.2 and 26.8, low window at v = 6.2 | [seen sv_SE_g, sv26_SE_glassbox] |
+| Gym NE face | Dark ribbed wall, columns every 6.7 m, translucent clerestory, 2.4 m seamed grey fascia 0.9 m out; was brick | [seen sv26_NE_gym Jun 2026]; the two bays behind trees [inferred] |
+| Gym NW face | Tan-red brick (`cf_brick_buff` tinted), seamed fascia, one clerestory light over the screen | [seen sv26_N May 2026, sv_plaza]; W of the plaza wall [inferred] |
+| W face | Olive ribbed fascia 1.7 m, taupe wall in its shade, concrete piers 0.95 m every 6.3 m, slatted canopy, dark glazing with light frames over a 0.8 m sill | [seen sv_Wdoor, sv_Wnear May 2026]; S of u = 10 [inferred] |
+| N block | Olive split-face brick, dark openings 0.95 x 2.7 m in pairs with a cream pier, dark brown seamed mansard 3.7-5.0 m | [seen sv26_N May 2026]; pairs other than x = 9.75 and the NW side [inferred] |
+| Pool hall | Brown ribbed sides, smooth brown roof straight into the grey roof (no cream strip) | [seen sv_Wdoor; aerial Sep 2026] |
+| Roofs | `cf_roof_grey`; Red gym tan gravel; light metal strip along the SE gym edge | [aerial Sep 2026] |
+| Roof plant | 3 air handlers, 5 silver duct runs, plant room 6.4 m, 10 small vents | [aerial Sep 2026; lidar] |
+| Courtyard, NW faces, finger end, gym SW face, wing SE face | ribbon windows, plain concrete, or the metal of the matching face | [inferred], no photo |
 
-Not modelled: roof plant, the dark louvre detail inside the screen, the 6.3 m raised roof behind
-the plaza wall (u -17..3, v 26..42, [lidar] only).
+Two audit numbers were measured again: W piers are 6.3 m apart (not 5), box lights 1.8 m wide (not 2.4), both fitted on LiDAR heights.
+Not modelled: the stair with rails beside the Red box, the bracing behind the screen, stains on the roofs.
+`renders/cmp_ref1_aerial.jpg` shows the model before this remodel (the 2007 photo adds nothing to the 2026 ones).
 
 The dinosaur statue, the bike parking and the picnic tables on the entrance plaza are their own models: `../../ART_KNA_DINO`, `../../STR_KNA_BIKES`, `../../STR_KNA_TABLES`.
 
@@ -101,8 +104,10 @@ Built with `ak.entrance`; cameras `ent_*` in `build.py`.
 
 | Entrance | Node | Position | Look |
 |---|---|---|---|
-| Plaza, front of the SE glass vault | (32.2, 45.6) entrance=yes | [seen i] arched glass front; door bay centred [inferred] | Pair of glazed leaves with transom, recess 0.3, white jambs, opener post [inferred] |
-| W face, near the S end of the storefront | (-60.0, -13.3) entrance=yes wheelchair=limited | [inferred] 1 m along the wall | Glazed pair, transom, under the dark ribbed canopy [seen c, d] |
+| Plaza, SE arch | (32.2, 45.6) entrance=yes | [seen sv_plaza2 2026] middle light of the arch | Pair of glazed leaves, light frame, head 2.3 m, flush; opener post [inferred] |
+| Plaza, NW arch | no node | [seen sv_plaza Jul 2026] middle light | As above |
+| Gold corner box, side facing the path | no node | [seen sv26_NE_gym Jun 2026] | Glazed pair under the box |
+| W face, near the S end of the storefront | (-60.0, -13.3) entrance=yes wheelchair=limited | [inferred] 1 m along the wall | Glazed pair, tan frame, transom, under the slatted canopy [seen sv_Wnear 2026] |
 | SW end | (-34.2, -58.1) entrance=yes wheelchair=yes level 0 | [inferred] | As above, opener post [inferred] |
 | W alcove | (-77.2, 16.6) entrance=yes wheelchair=yes | [inferred] | As above, opener post [inferred] |
 
