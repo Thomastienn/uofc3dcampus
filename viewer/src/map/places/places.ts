@@ -79,13 +79,15 @@ export const BUILDING_UNITS: Record<string, string[]> =
   Object.fromEntries(["ENA", "ENB", "ENC", "END", "ENE", "ENF", "ENG"].map((b) => [b, ["Schulich School of Engineering"]]));
 /** What people call a place besides its name, by that name. */
 export const PLACE_NAMES: Record<string, string[]> = { "Tim Hortons": ["Tims", "Timmies"] };
-/** Words one place is also found by, by its id: what someone who needs it types, and what its page lists as drop-in
- *  (recreation/read.ts; pages read 2026-12-18). */
-export const PLACE_WORDS: Record<string, string[]> = {
+/** What someone who needs a service types, by the place's id. */
+export const SERVICE_WORDS: Record<string, string[]> = {
   "health-and-wellness-clinic-msc": ["doctor", "nurse", "medical", "walk in clinic"],
   "campus-print-shop-edt": ["print", "printer", "printing", "photocopy"],
   "university-child-care-centre-cc": ["daycare", "day care", "childcare"],
   "enrolment-services-hnsc": ["registrar"],
+};
+/** Words one place is also found by, by its id: what its page lists as drop-in (recreation/read.ts; pages read 2026-12-18). */
+export const PLACE_WORDS: Record<string, string[]> = {
   "red-gym-kna": ["drop in", "open gym", "badminton", "pickleball", "soccer"],
   "gold-gym-kna": ["drop in", "open gym", "badminton", "basketball", "ball hockey", "hockey", "soccer", "volleyball"],
   "jack-simpson-gym-knb": ["drop in", "basketball"],
