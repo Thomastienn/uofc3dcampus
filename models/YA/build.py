@@ -14,7 +14,8 @@ Entrances (OSM node ids not queried; positions from osm_doors.py / osm_paths.jso
   wing N   (-5.9, 48.0) entrance=main, level 1: porch under the wing roof, 2 round columns, red portal with 2 double doors
            4.8 m behind the fascia (depth inferred), 6 risers between stepped seats [sv_wingN_zoom]
   E end    (32.2, 15.2) entrance=yes, level 0: glazed double door at the foot of the stair strip, grey steel door just N [sv_E_end_zoom]
-  no OSM node: grey steel doors at the E end of the S bar [sv_E_end], the W end of the N bar [sv_W_end] and the W end of the
+  no OSM node: grey steel doors at the E end of the S bar [sv_E_end], the W end of the N bar (up a 4-riser side
+           stair with a railing) [sv_W_end] and the W end of the
            S front, beside a red wall [yamnuska_wall]
 """
 
@@ -118,7 +119,8 @@ def ground_storey(K, w, u0, u1, hole=None, shop=False, solid=None):
     and N face 2026-08; other faces inferred]. shop: dark shopfront glass (S), else a dark grey wall.
     hole = the entrance bay; solid = (a, b) where the wing stands against the wall."""
     w2, m = inset(w, REC), (u1 - u0) / round((u1 - u0) / MODULE)
-    segs = [(0.0, w.L)] if hole is None else [(0.0, hole[0]), (hole[1], w.L)]
+    e0, e1 = u0 / 2, (u1 + w.L) / 2                                     # stop inside the end walls, not flush with their outer face
+    segs = [(e0, e1)] if hole is None else [(e0, hole[0]), (hole[1], e1)]
     for a, b in segs:
         if shop:
             with K.tinted((0.42, 0.44, 0.45)):
@@ -129,8 +131,8 @@ def ground_storey(K, w, u0, u1, hole=None, shop=False, solid=None):
                 foot(K, w2, PANEL, DROP, a, b, z=1.2, step=8.0, tag="lo")
     with K.tinted((0.62, 0.64, 0.66)):
         if shop:
-            foot(K, w2, CONC, DROP, step=6.0)                           # base and piers reach the sloping ground [lidar]
-        w.box(K, "md", CONC, 0, w.L, SOFFIT, SOFFIT + 0.1, -REC, -0.01)
+            foot(K, w2, CONC, DROP, e0, e1, step=6.0)                           # base and piers reach the sloping ground [lidar]
+        w.box(K, "md", CONC, e0, e1, SOFFIT, SOFFIT + 0.1, -REC, -0.01)
     with K.tinted((0.80, 0.80, 0.78)):
         for k in range(4, round((u1 - u0) / m), 4):
             u = u0 + k * m
@@ -252,18 +254,20 @@ def stair_glass(K, w, a, b, hole=None):
             w.quad(K, "hi", MUL, a, b, Z1 + s * STOREY + 0.6, Z1 + s * STOREY + 0.65, 0.05)
 
 
-def end_face(K, w, hole=None, door=None):
+def end_face(K, w, hole=None, door=None, rise=0.0):
     """Bar end: blank pale cream wall, a 3 m glazed stair strip in the middle, a grey steel door beside it
-    [seen sv_E_end (both E ends), sv_W_end 2026-08; W end of the S bar inferred]. No other windows."""
+    [seen sv_E_end (both E ends), sv_W_end 2026-08; W end of the S bar inferred]. No other windows.
+    rise: door sill over the ground."""
     a, b, z = w.L / 2 - 1.5, w.L / 2 + 1.5, low(w)
     for x0, x1 in ((0, a), (b, w.L)):
         if door is not None and x0 < door < x1:
-            d0, d1 = max(z, ground(w, door + 0.5)), door + 1.1
+            d0, d1 = max(z, ground(w, door + 0.5)) + rise, door + 1.1
             cream(K, w, x0, door, z, d0 + 2.2)
             cream(K, w, d1, x1, z, d0 + 2.2)
+            cream(K, w, door, d1, z, d0)
             cream(K, w, x0, x1, d0 + 2.2, TOP_WALL)
             with K.tinted(GREY):
-                w.quad(K, "lo", PANEL, door, d1, z, d0 + 2.2)
+                w.quad(K, "lo", PANEL, door, d1, d0, d0 + 2.2)
             with K.tinted((0.6, 0.6, 0.6)):
                 for q in ((door, door + 0.06, d0, d0 + 2.2), (d1 - 0.06, d1, d0, d0 + 2.2), (door, d1, d0 + 2.14, d0 + 2.2)):
                     w.box(K, "hi", TRIM, *q, 0, 0.03)
@@ -271,6 +275,26 @@ def end_face(K, w, hole=None, door=None):
             cream(K, w, x0, x1, z, TOP_WALL)
     cream(K, w, 0, w.L, TOP_WALL, TOP_WALL + END_UP, -END_T, 0, box=True)
     stair_glass(K, w, a, b, hole)
+
+
+def side_stair(K, w, u0, u1, z, rise, out=1.4):
+    """Concrete landing u0..u1 at z with 4 risers down along the wall towards u = 0, and a dark picket railing on the open
+    sides [seen sv_W_end 2026-08; sizes from the fitted camera]."""
+    r, run, base = rise / 4, 0.3, z - rise - 0.1
+    with K.tinted((0.80, 0.80, 0.78)):
+        w.box(K, "md", CONC, u0, u1, z - 0.15, z, 0, out)
+        w.box(K, "md", CONC, u0, u1 - 0.05, base, z - 0.15, 0, out - 0.05)
+        for i in range(1, 4):
+            w.box(K, "md", CONC, u0 - run * i, u0 - run * (i - 1), base, z - r * i, 0, out)
+    o, foot_u = out - 0.08, u0 - run * 3 + 0.05
+    top, end = w.p(u0 + 0.05, o, z + 1.0), w.p(foot_u, o, z - r * 3 + 1.0)
+    with K.tinted(GREY):
+        corner = w.p(u1 - 0.08, o, 0)[:2]
+        ak.railing(K, [w.p(u0 + 0.05, o, 0)[:2], corner, w.p(u1 - 0.08, 0.05, 0)[:2]], z, MUL, h=1.0, post=0.2)
+        ak.rod(K, "hi", MUL, top, end)
+        for i in range(1, 4):                             # one picket per tread
+            u = u0 + 0.05 - run * i + (0.05 if i == 3 else 0)
+            ak.rod(K, "hi", MUL, w.p(u, o, z - r * i), w.p(u, o, z - r * i + 1.0), 0.02)
 
 
 def notch_face(K, w):
@@ -327,11 +351,14 @@ def wing(K):
             w.box(K, "lo", PANEL, u0, u1, top - 0.4, top, 0, 0.25)
         front = 48.2 - gy
         fw = (u0 - 0.1, u1 + 0.1)                         # the flight, a little wider than the portal
-        with K.tinted((0.92, 0.91, 0.88)):
-            for i in range(3):                            # platform and two seats, 2 risers each
-                w.box(K, "lo", CONC, 0.4 - 0.9 * i, w.L - 0.4 + 0.9 * i, 1.35, z - 0.36 * i, 0, front - 0.3 + 0.7 * i)
-            for i in range(3):                            # the risers between them
-                w.box(K, "md", CONC, *fw, 1.35, z - 0.18 - 0.36 * i, front - 0.4, front + 0.05 + 0.7 * i)
+        # platform and two seats, 2 risers each, then the risers between them: pale treads over grey risers [seen sv_wingN_zoom]
+        for tag, a, b, zt, o0, o1 in (
+                *(("lo", 0.4 - 0.9 * i, w.L - 0.4 + 0.9 * i, z - 0.36 * i, 0, front - 0.3 + 0.7 * i) for i in range(3)),
+                *(("md", *fw, z - 0.18 - 0.36 * i, front - 0.4, front + 0.05 + 0.7 * i) for i in range(3))):
+            with K.tinted((0.72, 0.72, 0.70)):
+                w.box(K, tag, CONC, a, b, 1.35, zt - 0.05, o0, o1)
+            with K.tinted((0.82, 0.81, 0.77)):
+                w.box(K, tag, PANEL, a, b, zt - 0.05, zt, o0, o1 + 0.02)
         for u in fw:
             hi, lo = w.p(u, front - 0.45, z + 0.9), w.p(u, front + 1.5, z - 1.08 + 0.9)
             with K.tinted((0.9, 0.9, 0.9)):
@@ -378,8 +405,9 @@ def build():
                 end_face(K, w, hole, door=side)
             elif mid[0] > 40:
                 end_face(K, w, door=side)
-            elif mid[0] < -50:                            # N bar W end: door 1 m from the N corner [seen sv_W_end]
-                end_face(K, w, door=1.1)
+            elif mid[0] < -50:                            # N bar W end: door 1.85 m from the N corner, up 4 risers [seen sv_W_end]
+                end_face(K, w, door=1.85, rise=0.72)
+                side_stair(K, w, 1.2, 3.1, max(low(w), ground(w, 2.35)) + 0.72, 0.72)
             else:
                 end_face(K, w)
         elif abs(nx) > 0.7:                               # the 1 m returns beside the notches

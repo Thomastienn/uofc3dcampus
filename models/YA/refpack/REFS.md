@@ -43,7 +43,7 @@ The old modelkit build (repo history, before the archkit remodel) is the source 
 | S main | OSM entrance=main, covered=yes, wheelchair=yes, level 0, node at (-3.6, -31.9) [osm] | 2 leaves (1 pair), dark frames, transom, flush on the shopfront line 2.5 m behind the piers, no canopy, no steps, level forecourt [seen sv 2026-07, sv_S_main_zoom]; setback depth, leaf width [inferred] |
 | Wing N (red portal) | OSM entrance=main, level 1, access=private, (-5.9, 48.0) [osm] | porch under the wing roof: 2 round concrete columns, red portal 5.7 m wide (0.4 m posts) with 2 double doors, dark glass to its W, platform with 2 stepped seats all round, 6 risers with 2 rails in front of the doors [seen sv_wingN_zoom 2026-08]; glazed end 4.8 m behind the fascia, sizes from the fitted camera [inferred]; benches and bins omitted |
 | E end | OSM entrance=yes, level 0, access=private, (32.2, 15.2) [osm] | glazed double door (2 leaves, grey frame, transom) flush under the stair strip, no canopy, no steps; centred in the stair strip; solid grey single door just north of the strip [seen sv 2026-08, sv_E_end_zoom]; leaf widths [inferred] |
-| W end | no OSM node | solid grey single door 1.0 m at the north corner base [seen sv 2026-08, sv_W_end]; ramp/rail beside it omitted |
+| W end | no OSM node | solid grey single door 1.85 m from the north corner, 0.72 m over the ground: concrete landing, 4 risers down to the N along the wall, dark picket railing [seen sv_W_end 2026-08]; sizes from the fitted camera, riser count from the height [inferred] |
 | S bar E end | no OSM node | grey steel door just N of the stair strip [seen sv_E_end 2026-08] |
 
 The old bar-north red box (x 4.5..10, y 23.75) was removed: sv_wingN shows the canopied red entry at the wing end, and the old door heads were mis-set. Whether the UCalgary news photo showed the bar north face is unresolved [inferred].
@@ -59,3 +59,7 @@ OSM node (76.7, -26.4), entrance=yes, lies 30 m outside the footprint: not model
 Side windows on the bar ends removed; stair strips readable; random window offsets replaced by the real 8-cell rule; S bar north
 was a glass wall from an undated photo, now the panel facade that Street View Aug 2026 shows; wing entrance rebuilt as a porch;
 roof grey, ducts added; walls start at the drawn ground (check:ground passes).
+
+Second pass, same day: the soffit, setback wall and S shopfront stop inside the end walls (they were flush with the outer face and drew
+dark lines on the blank ends, which sv_E_end, sv_E_end_zoom and sv_W_end of Aug 2026 show plain); W end door raised on its side stair and
+moved 0.75 m S to match sv_W_end; porch steps and seats have pale treads over grey risers [seen sv_wingN_zoom 2026-08].
