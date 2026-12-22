@@ -13,10 +13,12 @@ import bpy
 CAP = 0.729  # cap height of Blender's font per unit of size
 
 
-def letters(B, text, at, h, right=(1.0, 0.0), tint=(1, 1, 1), max_w=None, sw="white", align="CENTER"):
-    """Add `text` with cap height h (m) to mk.Builder B; max_w squeezes a long line. Returns its width (m)."""
+def letters(B, text, at, h, right=(1.0, 0.0), tint=(1, 1, 1), max_w=None, sw="white", align="CENTER", weight=0.0, spacing=1.0):
+    """Add `text` with cap height h (m) to mk.Builder B; max_w squeezes a long line;
+    weight thickens the strokes (share of the font size), spacing spreads the letters. Returns its width (m)."""
     cu = bpy.data.curves.new("txt", "FONT")
-    cu.body, cu.size, cu.align_x, cu.resolution_u = text, h / CAP, align, 3
+    cu.body, cu.size, cu.align_x, cu.resolution_u, cu.offset = text, h / CAP, align, 3, weight * h / CAP
+    cu.space_character = spacing
     ob = bpy.data.objects.new("txt", cu)
     bpy.context.scene.collection.objects.link(ob)
     dg = bpy.context.evaluated_depsgraph_get()

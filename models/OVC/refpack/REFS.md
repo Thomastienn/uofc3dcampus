@@ -68,7 +68,9 @@ The LiDAR raster sits about 0.8 m further toward the field than OSM and the phot
 
 - NW and SW sign panels carry the Calgary 1988 snowflake and Olympic rings; "CENTRE DES BÉNÉVOLES OLYMPIQUES" in red
   right of the NW bay [seen sv_nw, sv_w, Jun 2024]: drawn. The NE panel is mostly behind a tree, so it stays blank.
-- Canopy sign and team logo left out. Patio furniture and tents left out (movable).
+- Canopy: "TELUS Patio" between two team logos [seen sv_se_sphere Oct 2022, ref1, ref2 May 2024; no newer picture]. The logo is traced
+  from small pictures, so only its larger red marks are drawn. "OLYMPIC VOLUNTEER CENTRE" (blurred in ref2, read with the building's name)
+  and "CENTRE DES BÉNÉVOLES OLYMPIQUES" in red on the patio edge [seen ref2]. Patio furniture and tents left out (movable).
 - The siding's fine vertical ribs are not drawn: they do not show from 25 m.
 - The berm is terrain. The app's 16 m terrain stays flat up to 3-4 m from the round blocks, so more of their foot shows than in the photos,
   and the concourse behind them (6.5-7 m in LiDAR) is lower. The window wall and planter foot follow the app's ground.
