@@ -6,9 +6,9 @@ import type { Graph } from "./cars/graph.ts";
 import type { Road } from "./lines.ts";
 import { path } from "./path.ts";
 
-/** The streets as cars/traffic.ts drives them, for buses.ts to put its buses on: the graph (null: not loaded yet), the buses out, and
+/** The streets as cars/traffic.ts drives them, for buses.ts to put its buses on: the graph (null: not loaded yet), the cars, the buses out, and
  *  how far the frame drawn lies from the step before the last to the last (0..1). */
-export const street = { g: null as Graph | null, buses: [] as Car[], f: 1 };
+export const street = { g: null as Graph | null, cars: [] as Car[], buses: [] as Car[], f: 1 };
 
 /** A bus's driver: steady, in no hurry, and never one to lose a gap by looking away. */
 const DRIVER: Driver = { T: 1.8, s0: 2.5, a: 1.2, b: 1.6, v0: 0.92, react: 0.8, amber: 3.5, lat: 1.8, drift: 0.2, gap: 5, pause: 1.5, jerk: 1.4, short: 0.5, kind: 0.7, doze: 0 };
@@ -65,3 +65,6 @@ export function newBus(g: Graph, { way, from, stops }: Route, s: number, len: nu
   return newCar({ e: way[k], n: way[k + 1] ?? -1, on: way.slice(k + 2, k + 9), p: way[k - 1] ?? -1, pp: way[k - 2] ?? -1, s: Math.min(g.edges[way[k]].p.len, Math.max(0, s - from[k])),
     v: 5, rank, len, half: 1.3, base, nose, trip, d: DRIVER });
 }
+
+/** The ones of cars that stand where bus b is put: on its edge, less than their lengths apart. */
+export const under = (b: Car, cars: Car[]) => cars.filter((c) => c.e === b.e && Math.abs(c.s - b.s) < (c.len + b.len) / 2);

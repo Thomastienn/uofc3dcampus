@@ -6,7 +6,7 @@
 import { base, bends, BUSY, prio, SPEED, turnR, type Graph } from "./graph.ts";
 import { sample } from "../path.ts";
 import { behind, bendSpeed, driver, ease, free, h01, MAX_DEC, type Driver } from "./driver.ts";
-import { hold, LINE, STAND, yielding, type Ctx } from "./junction.ts";
+import { hold, STAND, waits, yielding, type Ctx } from "./junction.ts";
 import { mull } from "./lanes.ts";
 import { CELL, nearby } from "./nearby.ts";
 import { pickDest, pickLot, route, side } from "./route.ts";
@@ -29,7 +29,7 @@ export interface Car {
   x: number; z: number; dx: number; dz: number; y: number; vy: number; reach: number; k: number; side: number; dest: number; blink: number; brake: number;
   acc: number; want: number; since: number; lag: number; hold: number; stood: number; wait: number; ghost: number; still: number; go: number; halt: number; d?: Driver; trip?: Trip;
 }
-/** A bus's way (busway.ts): its edges, the stops on each (m along it), the one it is on, how far along that it has served the stops,
+/** A bus's way (busway.ts): its edges, the stops on each (m along it), the one it is on, how far along that it last stood (under 0: before it),
  *  and s left standing at one. */
 export interface Trip { way: number[]; stops: number[][]; k: number; done: number; left: number }
 /** A car stood at the start of nowhere in particular, but for what is given. */
@@ -138,8 +138,14 @@ export function drive(g: Graph, cars: Car[], js: number[][], t: number, dt: numb
   }
 }
 
-/** Where on its edge a bus stops next (Infinity: not on this one). */
-const stopAt = (r: Trip) => r.stops[r.k].find((s) => s > r.done) ?? Infinity;
+/** m on to where bus c stops next (Infinity: on none of the edges it has planned). */
+function toStop(g: Graph, c: Car, { stops, k, done }: Trip) {
+  for (let i = 0, e = c.e, d = 0; e >= 0; d += g.edges[e].p.len, e = (i++ ? c.on[i - 2] : c.n) ?? -1) {
+    const s = stops[k + i]?.find((s) => d + s > done + 0.01);
+    if (s !== undefined) return d + s - c.s;
+  }
+  return Infinity;
+}
 
 /** Where on its edge a car's trip to a lot ends, ahead of it (-1: not here). */
 const parkAt = (g: Graph, c: Car) => {
@@ -190,12 +196,12 @@ function think(g: Graph, cars: Car[], i: number, nb: ReturnType<typeof nearby>, 
     // its lines: a standing car where it holds
     for (const st of e.stops) {
       const dist = d0s[k] + st.s, at = dist > look ? NaN : hold(cx, c, d, es[k], k ? (k + 1 < n ? es[k + 1] : -1) : c.n, k, st, dist, room);
-      if (!isNaN(at)) ask(behind(d, v, at - LINE - d.short + d.s0, 0), 1);
+      if (!isNaN(at)) ask(behind(d, v, at - waits(c, st) - d.short + d.s0, 0), 1);
     }
   }
   if (park >= 0) cap(park - c.s, PARK);
-  const halt = c.trip ? stopAt(c.trip) : Infinity;
-  if (halt - c.s < look) ask(behind(d, v, halt - c.s + d.s0, 0), 1);
+  const halt = c.trip ? toStop(g, c, c.trip) : Infinity;
+  if (halt < look) ask(behind(d, v, halt + d.s0, 0), 1);
   if (c.trip && c.trip.left > 0) ask(MAX_DEC, 1);
   ask(follow, 2);
   if (E.lanes.length > 1 && !E.inner) {
@@ -203,7 +209,7 @@ function think(g: Graph, cars: Car[], i: number, nb: ReturnType<typeof nearby>, 
     // room for one signalling into its lane just ahead, by a driver who cares to
     if (d.kind > 0.4) for (const q of nb.on(c.e, beside)) if (q.lc === c.lane && q.s > c.s + 2 && q.s - c.s < LET) ask(Math.min(EASY, behind(d, v, q.s - c.s - LEN, q.v)), 2);
   } else c.lc = -1;
-  if (E.next.length > 1 && E.lanes.length > 1 && v > 1 && !c.trip && E.p.len - c.s < MISS + v && c.n >= 0 && c.go !== c.e && !turnable(g, c, c.e, c.n)) miss(g, c);
+  if (E.next.length > 1 && E.lanes.length > 1 && !c.trip && E.p.len - c.s < MISS + v && c.n >= 0 && c.go !== c.e && !turnable(g, c, c.e, c.n)) miss(g, c);
   c.ghost -= dt;
   ask(others(g, c, d, nb.near(c.x + (c.dx * AHEAD) / 2, c.z + (c.dz * AHEAD) / 2), t, need), queued ? 2 : 3);
   // jam breakers: through a crossing car after STUCK s; off the road after QUIT s held by any (a full loop of short oneways)
@@ -294,15 +300,15 @@ function move(g: Graph, c: Car, dt: number, rnd: () => number) {
   }
   c.brake = c.hold > 0 ? 1 : 0;
   // a bus at its stop stands there for its riders, then pulls out again
-  const r = c.trip, halt = r ? stopAt(r) : Infinity;
+  const r = c.trip, halt = r ? toStop(g, c, r) : Infinity;
   if (r && r.left > 0) r.left -= dt;
-  else if (r && c.v < STAND && halt - c.s < BERTH) (r.done = halt), (r.left = DWELL * (0.5 + h01(c.rank + halt, 21)));
+  else if (r && c.v < STAND && halt < BERTH) (r.done = c.s + halt), (r.left = DWELL * (0.5 + h01(c.rank + r.done, 21)));
   if (park >= 0 && c.s >= park - 0.5) return void (c.e = -1);
   for (let hops = 0; c.e >= 0 && c.s > g.edges[c.e].p.len && hops < 8; hops++) {
+    if (r) r.k++, (r.done -= g.edges[c.e].p.len);
     c.s -= g.edges[c.e].p.len;
     if (c.n >= 0 && g.edges[c.n].lanes.length > 1) c.lane = laneInto(g, c, c.e, c.n);
     (c.pp = c.p), (c.p = c.e), (c.e = c.n), (c.n = c.on.shift() ?? -1), (c.go = c.halt = c.lc = -1);
-    if (r) r.k++, (r.done = -1);
     if (c.e >= 0) onward(g, c, rnd);
   }
   if (c.e < 0) return;
@@ -314,7 +320,7 @@ function move(g: Graph, c: Car, dt: number, rnd: () => number) {
   if (c.p !== -2) c.blink = pull < soon ? 1 : c.n >= 0 && len - c.s < soon ? side(g, c.e, c.n) : 0;
   if (!c.blink && c.p >= 0 && c.s < PAST) c.blink = side(g, c.p, c.e);
   if (!c.blink && c.p !== -2) c.blink = c.lc >= 0 ? Math.sign(c.lane - c.lc) : Math.abs(c.vy) > 0.4 ? Math.sign(c.vy) : 0;
-  if (r && !c.blink) c.blink = halt - c.s < soon || r.left > 2 ? 1 : r.left > 0 || (r.done >= 0 && c.s - r.done < PAST) ? -1 : 0;
+  if (r && !c.blink) c.blink = halt < soon || r.left > 2 ? 1 : r.left > 0 || c.s - r.done < PAST ? -1 : 0;
   steer(g, c, dt, reach(g, c), g.edges[c.e].hw === "service" ? 0 : KERB * Math.max(0, 1 - pull / PULL));
 }
 

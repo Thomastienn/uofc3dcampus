@@ -6,7 +6,7 @@ import { loadModels } from "../../campus/model";
 import { tierUrl } from "../../quality";
 import type { Stage } from "../../stage";
 import { sceneDate } from "../clock";
-import { newBus, routeOf, street, type Route } from "./busway";
+import { newBus, routeOf, street, under, type Route } from "./busway";
 import type { Car } from "./cars/drive";
 import type { Graph } from "./cars/graph";
 import { mapLines, type BusLine } from "./lines";
@@ -59,6 +59,8 @@ export function buses(st: Stage) {
     // the front sign is on the windscreen: a bus is as long as twice that; its axles a fair share of it
     const l = long ? art.length : 2 * cfg!.kinds[kinds[k]].signs.find((q) => q.cell === "front")!.o[2];
     const c = newBus(g, r.way, s, l + 0.9, long ? art.ahead - art.mid : l * 0.5, long ? art.ahead : l * 0.28, (r.sent * 0.618034) % 1);
+    if (under(c, out.map((b) => b.c)).length) return; // two lines' buses on one spot: this one is not seen
+    for (const x of under(c, street.cars)) x.e = -1; // off on a new trip
     out.push({ c, r: i, k, was: [0, 0, 0, 0], rear: null });
   };
   const g = movers(st, "traffic", (t) => {

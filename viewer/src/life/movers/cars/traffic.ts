@@ -115,7 +115,7 @@ export function traffic(st: Stage) {
     lamps = carLamps(kinds.map((k) => k.lamps), cars.length, (x, z) => st.y(x, z) + MAP_KINDS.road.y, dark);
     // only now: till g is set nothing places them, and a fleet's instances start at the identity (a pile at the origin)
     group.add(...ims, lamps.group);
-    (g = street.g = gr), (signs = s), (signals = far);
+    (street.cars = cars), (g = street.g = gr), (signs = s), (signals = far);
     out();
   }
 }

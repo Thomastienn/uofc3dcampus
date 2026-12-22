@@ -9,7 +9,9 @@ import { HARD, type Driver } from "./driver.ts";
 import { ends, type Graph, type Stop } from "./graph.ts";
 import { side } from "./route.ts";
 
-export const LINE = 2.5; // m: a car's centre back from a stop line it waits at
+const NOSE = 0.25; // m over a stop line a vehicle's front may be
+/** m vehicle c's middle is back from line st as it waits there: its front at the line (in a box, as far as that has room for it). */
+export const waits = (c: Car, st: Stop) => Math.min(c.len / 2 - NOSE, st.kind === "box" ? st.s : Infinity);
 export const STAND = 0.3; // m/s a car counts as standing under
 const HALTED = 1.5; // m: a car standing this near where it waits at its line has stopped there
 const SEEN = 100; // m up a road a driver looks for cars coming
@@ -147,7 +149,7 @@ function facing({ g, js, t, on }: Ctx, e: number, j: number) {
  *  not known; room: m ahead its back can get before stood traffic beyond), or NaN: it goes on. Going on into a junction it gives
  *  way at, it commits (c.go) once it is too near to stop easily, and does not look again. */
 export function hold(cx: Ctx, c: Car, d: Driver, e: number, x: number, k: number, st: Stop, dist: number, room: number) {
-  const { g, t, js } = cx, len = g.edges[e].p.len, v = c.v, at0 = LINE + d.short, reach = at0 + (v * v) / (2 * d.b) + 2;
+  const { g, t, js } = cx, len = g.edges[e].p.len, v = c.v, LINE = waits(c, st), at0 = LINE + d.short, reach = at0 + (v * v) / (2 * d.b) + 2;
   if (!k && dist > -1.5 && dist < at0 + HALTED && v < STAND && c.halt < 0) c.halt = t;
   const gap = d.gap * (c.halt < 0 ? 1 : Math.max(EAGER, 1 - ((1 - EAGER) * (t - c.halt)) / TIRE));
   // don't block the box: no room past its far side, and the car can stop easily for it

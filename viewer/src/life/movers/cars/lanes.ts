@@ -27,6 +27,7 @@ export function mull(c: Car, d: Driver, i: number, dt: number, lanes: number, ne
     if (gap < LEAST || room < LEAST || theirs > (must ? FORCE : SAFE) || mine > (must ? FORCE : SAFE)) return -Infinity;
     return need - mine - d.kind * Math.max(0, theirs - 0.5) + (must ? 0.6 + 3 * (1 - dist / PLAN) : k < now ? BACK : 0);
   };
+  if (goal >= 0 && c.lc >= 0 && Math.abs(c.lc - goal) >= Math.abs(now - goal)) c.lc = -1; // it wanted by, but its turn has come up
   if (c.lc >= 0) {
     if (c.mull > 0) return;
     // it has signalled: over if it still can; else it keeps signalling for its turn, or thinks better of it

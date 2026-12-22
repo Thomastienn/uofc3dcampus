@@ -31,3 +31,11 @@ test("a driver gets over into the lane its turn is made from, before it gets the
   }
   assert.equal(c.e, n); // north, a left turn
 });
+
+test("a driver who has signalled to pass stops signalling when its turn from the lane it is in comes up", () => {
+  const g = road([{ hw: "secondary", w: 8, pts: [0, 0, 0, 900] }]);
+  const e = g.edges.findIndex((e) => e.p.pts[0] === -2000), n = g.edges.findIndex((e) => e.p.pts.at(-1) === 900);
+  const c = newCar({ e, n, s: g.edges[e].p.len - 150, v: 10, lane: 0, lc: 1, mull: 5 });
+  for (let t = 0; t < 1; t += 0.05) drive(g, [c], [], t, 0.05, 1);
+  assert.ok(c.lc === -1 && c.lane === 0);
+});
