@@ -32,9 +32,10 @@ O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 3                         # committable reference photos in refs/ (Daderot 141, 147, 150)
 CAMERAS = {}                     # name -> ((loc, target, lens) or mk.fit_camera dict, (w, h)); committable photos
 VIEWS = {}                       # same, view-only photos (Street View)
-GLASS, MUL, MET, BRK = "cf_glass_clear", "cf_mullion_silver", "cf_metal_silver", "cf_brick_brown"
+GLASS, MUL, MET, BRK = "cf_glass_clear", "cf_mullion_silver", "cf_trim_white", "cf_concrete_board"
 CONC, ROOFM, CEDAR, GRASSM = "cf_concrete_grey", "cf_roof_white", "cf_cedar", "cf_roof_green"
-WHITE = MET                      # canopy fascia, lime louvres, pavilion roof: tinted silver metal (8-material budget)
+WHITE = MET                      # one plain light metal, tinted: shingles, shelves, fins, fascia, lime louvres (the panel textures add false joints)
+# BRK: no charcoal brick in the library, and brown brick cannot be tinted grey; the boards give its long thin courses
 LO_MERGE = {MUL: MET, BRK: CONC, CEDAR: CONC, GRASSM: CONC, ROOFM: MET}   # lo tier: 3 materials
 
 # -------------------------------------------------------------------- BUILD ----
@@ -47,13 +48,14 @@ S = 5.0                                       # upper storeys x4 [monitor top = 
 ROOF = G + 4 * S                              # 25.8 underside of roof slab
 TOP = ROOF + 0.7                              # 26.5 top of fascia / roof surface
 ZP = -1.4                                     # plinth bottom: LiDAR grade -0.9 NW of the tower, -1.3 N of the berm
-GREEN = (0.5, 1.0, 0.3)                       # lime louvre blocks: tint the silver metal
-DARK = (0.4, 0.42, 0.45)
+SILVER, SHADE = (0.95, 0.97, 0.96), (0.82, 0.85, 0.86)   # whole material; shingles a shade below shelves and fins [seen sv_E]
+GREEN = (0.52, 0.86, 0.42)                       # lime louvre blocks: tint the silver metal
+DARK = (0.3, 0.31, 0.33)
 # glass tints: the ends, the south strips, the ground storey, the north ribbons (paler, they mirror the sky) [seen]
-G_END, G_S, GROUND, G_N = (0.6, 0.64, 0.58), (0.55, 0.58, 0.54), (0.5, 0.55, 0.55), (0.8, 0.85, 0.88)
+G_END, G_S, GROUND, G_N = (0.6, 0.61, 0.57), (0.55, 0.56, 0.52), (0.5, 0.55, 0.55), (0.8, 0.85, 0.88)
 PALE = (0.93, 0.94, 0.95)                     # pale-grey canopy fascia [seen sv_Eside, sv_W2]
 BX0, BX1, BY = -33.0, -10.5, 20.5             # north charcoal-brick block [seen Look Around 2025; top LiDAR]
-BRICK, GRASS = (0.45, 0.5, 0.6), (0.7, 0.85, 0.55)
+BRICK, GRASS = (0.5, 0.5, 0.52), (0.7, 0.85, 0.55)
 SOUTH, EAST, NORTH, WEST = range(4)
 TOWER = [(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)]
 STAIRS = ((-36.4, -33.4), (33.7, 36.7))        # stair wells: glass reaches lower here on both long faces [plan 01, seen]
@@ -98,7 +100,8 @@ def glaze(K, w, z0, z1, u0=0.0, u1=None, mullion=1.5, transoms=()):
 def shingle(K, w, u0, u1, z0, z1, rows, tile=1.4):
     """Overlapping puffed metal shingles [seen sv_E, sv_Wcanopy, d_147]: each course leans out to a lip at its foot.
     lo: flat; md: whole courses with bright seams; hi: single tiles, each a shade off its neighbours."""
-    w.quad(K, "lo_only", MET, u0, u1, z0, z1)
+    with K.tinted(SHADE):
+        w.quad(K, "lo_only", MET, u0, u1, z0, z1)
     n, h = max(1, round((u1 - u0) / tile)), (z1 - z0) / rows
     t = (u1 - u0) / n
     out, down = (*w.n, 0), (0, 0, -1)
@@ -108,10 +111,12 @@ def shingle(K, w, u0, u1, z0, z1, rows, tile=1.4):
         K.face(tag, MET, [w.p(a, 0, z), w.p(b, 0, z), w.p(b, o + 0.07, z), w.p(a, o + 0.07, z)], down)
     for r in range(rows):
         z = z0 + r * h
-        lap("md", u0, u1, z, 0.01)
+        with K.tinted(SHADE):
+            lap("md", u0, u1, z, 0.01)
         for i in range(n):
-            with K.tinted((0.86 + 0.028 * ((3 * r + 2 * i + r * i) % 6),) * 3):
+            with K.tinted(tuple(c * (0.96 + 0.012 * ((3 * r + 2 * i + r * i) % 6)) for c in SHADE)):
                 lap("hi", u0 + i * t + 0.03, u0 + (i + 1) * t - 0.03, z, 0.04)
+        w.quad(K, "hi", MET, u0, u1, z, z + 0.05, 0.12)         # the lip catches the sky [seen sv_E, sv_Eside]
     for i in range(1, n):
         w.quad(K, "md", MET, u0 + i * t - 0.025, u0 + i * t + 0.025, z0, z1, 0.125)
     for a in (u0, u1 - 0.08):                                   # end trims close the open ends of the courses
@@ -167,6 +172,8 @@ VIEWS["sv_N"] = (mk.fit_camera(
      (36.7, Y1, 6.8), (33.7, Y1, 9.5), (X0 - OV, Y1 + OV, TOP), (X1 + OV, Y1 + OV, TOP)],
     [(171, 182), (169, 215), (168, 255), (166, 293), (164, 331), (162, 368), (392, 264), (392, 382), (414, 360), (633, 325), (158, 60)],
     (1050, 737), guess=((68, 46, 3.5), (24, 22, 8), 14.5)), (1050, 737))
+VIEWS["la_brick"] = ak.sv_cam(0.0, 44.0, 2.0, 215, 2, 60, (768, 525))   # Look Around 2025, eeel_north_brick_la_SW, placed by eye
+
 
 
 def south(K, w):
@@ -175,7 +182,8 @@ def south(K, w):
     shelves show in Street View are stitching: Look Around and the 2013 photos show them straight."""
     D0, D1 = 90.9, 93.3                           # small glazed double door in the east stair, x 34..36.4 [plan 130Y, seen sv_Stower]
     st = [(a - X0, b - X0) for a, b in STAIRS]
-    blocks = [(LIME[0] - X0, LIME[1] - X0, 11.0, 14.2), (LIME[0] - X0, LIME[1] - X0, 14.4, 17.7),
+    a, b = LIME[0] + 0.5 - X0, LIME[1] - 1.4 - X0   # a little narrower than the north block [seen sv_Stower]
+    blocks = [(a, b, 11.0, 14.2), (a, b, 14.4, 17.7),
               (-27.6 - X0, -11.6 - X0, 5.9, 9.4)]                               # over the pavilion [seen sv_eeel_s]
     for b in blocks:
         lime(K, w, *b)
@@ -194,9 +202,9 @@ def south(K, w):
         shingle(K, w, 0, st[0][0], foot, z, 3, 1.8)
         shingle(K, w, st[0][1], st[1][0], foot, z, 3, 1.8)
         shingle(K, w, st[1][1], w.L, foot, z, 3, 1.8)
-        with K.tinted(G_END):
-            for a, b in st:                       # glass one course lower at the stairs [seen sv_Stower, daderot_141]
-                shingle(K, w, a, b, foot, z - 1.2, 1, 1.5)
+        for a, b in st:                           # glass one course lower at the stairs [seen sv_Stower, daderot_141]
+            shingle(K, w, a, b, foot, z - 1.2, 1, 1.5)
+            with K.tinted(G_END):
                 glaze(K, w, z - 1.2, z, a, b)
         foot = z + 2.6
         with K.tinted(G_S):
@@ -232,9 +240,10 @@ def north(K, w):
         z = G + k * S + 1.0
         for u0, u1 in ((0, st[0][0]), (st[0][1], st[1][0]), (st[1][1], w.L)):
             shingle(K, w, u0, u1, foot, z, 3, 1.6)
+        for u0, u1 in st:
+            shingle(K, w, u0, u1, foot, z - 0.9, 2, 1.5)
         with K.tinted(G_N):
             for u0, u1 in st:
-                shingle(K, w, u0, u1, foot, z - 0.9, 2, 1.5)
                 glaze(K, w, z - 0.9, z, u0, u1)
             foot = z + 2.7
             glaze(K, w, z, foot, mullion=1.6, transoms=(z + 0.75,))
@@ -270,6 +279,8 @@ def end(K, w, base, p0, p1, f0, f1, flip, ground, e0, e1, doors, leaf, cu, at=No
             for a, b in ((p0, e0), (e1, p1)):
                 glaze(K, w, 0, g1, a, b, mullion=2.0, transoms=(2.4,))
     with K.tinted(PALE):
+        if cols:                                                # lo: the 19 m west canopy as one slab
+            w.box(K, "lo_only", WHITE, cu[0], cu[1], 4.6, 5.2, 0, 4.6)
         ak.canopy(K, w, cu[0], cu[1], 5.2, 4.6, WHITE, thick=0.6, soffit=CEDAR, tag="md")
         for c in cols:
             w.box(K, "md", WHITE, c - 0.2, c + 0.2, 0, 4.6, 4.1, 4.5, back=True)
@@ -286,12 +297,12 @@ def end(K, w, base, p0, p1, f0, f1, flip, ground, e0, e1, doors, leaf, cu, at=No
 def loading(K, w, u0):
     """East ground storey north of the door [seen sv_E 2026-05]: plain grey panels, two high windows, a loading door
     under a second flat canopy (its depth is inferred)."""
-    with K.tinted((0.8, 0.82, 0.82)):
+    with K.tinted((0.6, 0.61, 0.61)):
         w.quad(K, "lo", MET, u0, w.L, 0, 4.7)
     with K.tinted(GROUND):
         for a, b in ((14.0, 17.2), (18.6, 21.9)):
             w.box(K, "md", GLASS, a, b, 2.6, 3.45, 0, 0.04)
-    with K.tinted((0.35, 0.36, 0.38)):
+    with K.tinted((0.26, 0.27, 0.28)):
         w.box(K, "md", MET, 28.8, 32.9, 0, 3.4, 0, 0.05)
     with K.tinted(PALE):
         ak.canopy(K, w, 24.5, 35.5, 4.5, 3.0, WHITE, thick=0.4, soffit=WHITE, tag="md")
@@ -346,6 +357,10 @@ def north_block(K):
     w.box(K, "md", GLASS, 19.7, 21.9, 0.9, 6.2, 0, 0.05)        # slot ~0.6 m from the NW corner
     for u in (19.7, 21.85):
         w.box(K, "md", MUL, u, u + 0.05, 0.9, 6.2, 0, 0.09)
+    with K.tinted((0.2, 0.2, 0.21)):                            # long dark joints between the brick courses [seen eeel_north_brick_la_SW 2025]
+        for u0, u1 in ((0, 19.65), (21.95, w.L)):
+            for z in (2.2, 3.8, 5.4):
+                w.quad(K, "md", BRK, u0, u1, z, z + 0.07, 0.03)
 
     def face(pts, facing):
         with K.tinted(GRASS):
@@ -371,14 +386,17 @@ def roof(K):
     K.poly("lo", ROOFM, r, TOP + 5.5)
     for x0, x1, y0, y1, h in ((23.2, 49.2, -13.0, -0.2, 6.3), (36.0, 42.0, -20.5, -13.0, 3.3), (43.5, 49.2, -18.0, -13.0, 2.6),
                               (-39.7, -33.0, -11.5, -0.5, 6.3), (-36.5, -32.0, -19.5, -11.5, 3.0), (-51.0, -43.5, -6.5, -3.5, 3.3)):
-        ak.prism(K, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], TOP, TOP + h, MET, ROOFM)
+        with K.tinted(SHADE):
+            ak.prism(K, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], TOP, TOP + h, MET, ROOFM)
     # exhaust duct along the north half of the roof, its ends turn south to the penthouses [sat, lidar]
     for x0, x1, y0, y1 in ((-48.6, 46.6, 4.8, 6.4), (-48.6, -47.0, -3.5, 4.8), (45.0, 46.6, -0.2, 4.8)):
-        ak.prism(K, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], TOP + 0.8, TOP + 2.4, MET, MET, tag="hi")
+        with K.tinted(SHADE):
+            ak.prism(K, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], TOP + 0.8, TOP + 2.4, MET, MET, tag="hi")
 
 
 def build():
     K = ak.Kit()
+    K.tint[MET] = SILVER
     tower(K)
     pavilion(K)
     north_block(K)

@@ -36,8 +36,8 @@ photos (Daderot 141, 147, 150) agree with them on every face they show, so they 
   of shingles, dark glass, four shelves (z 2.1, 2.95, 4.05, 4.76).
 - The shelves are straight. They look wavy in Street View only: the bends grow with height and vanish at eye level, canopies in the same
   panoramas bend too, and Look Around 2025 and the 2013 photos show straight lines.
-- Lime louvre block x 15.8..33.6, two panels (z 11.0-14.2, 14.4-17.7), 0.95 m out, about one fold per metre [seen sv_Stower;
-  x and z from the ref_150 fit]. One panel over the pavilion x -27.6..-11.6, z 5.9-9.4 [seen sv_eeel_s 2026-07].
+- Lime louvre block x 16.3..32.2, two panels (z 11.0-14.2, 14.4-17.7), 0.95 m out, about one fold per metre [seen sv_Stower,
+  which gives x; z from the ref_150 fit]. One panel over the pavilion x -27.6..-11.6, z 5.9-9.4 [seen sv_eeel_s 2026-07].
 - Glazed stair columns x -36.4..-33.4 and 33.7..36.7 (stairs on plan 01): glass one course lower per storey [seen sv_Stower, 141].
 - One-storey glazed entrance pavilion x -32.5..-11.3, 4.2 m out [plan 01, seen 141].
 
@@ -65,7 +65,8 @@ photos (Daderot 141, 147, 150) agree with them on every face they show, so they 
 - Ground storey: glass from the brick block to the east stair; east of it shingles with one low window x 37.9..48.4,
   z 1.2-2.9 [seen sv_eeel_e].
 - Two-storey charcoal-brick block x -33..-10.5 to y 20.5, top 7 m, with a tall glass slot
-  (2.2 m wide, z 0.9-6.2) about 0.6 m from its west end; grass bank (~1 m) from its base to the
+  (2.2 m wide, z 0.9-6.2) about 0.6 m from its west end; long thin charcoal-grey courses with dark horizontal joints
+  about 1.6 m apart [seen eeel_north_brick_la_SW, eeel_north_canopy_la_S 2025]; grass bank (~1 m) from its base to the
   sidewalk, low mound in front of the glass east of it [seen: Apple Look Around 2025 at
   https://maps.apple.com/?ll=51.08140,-114.13000&z=19 heading S, view only; top height LiDAR].
 - The canopy walk with steps and stone plinth west of the block is its own model, `models/STR_EEEL_ARCHES` (x -58.8..-33 here).
@@ -84,14 +85,16 @@ photos (Daderot 141, 147, 150) agree with them on every face they show, so they 
 - `ref_150`: 6 points (3 roof-overhang corners, 3 base corners; far bases partly hidden), rms 8.7 px.
 - `ref_147`: 6 points (2 roof corners, 2 bases, canopy ends), rms 15.2 px (far SW corner uncertain).
 - `sv_N` (view-only sv_eeel_e.png): 11 points on the north face, rms 3.8 px. `sv_Stower`, `sv_W2`: placed by hand.
+- `la_brick` (view-only eeel_north_brick_la_SW.jpg): placed by eye.
 - `daderot_141` has no visible building corner, so no camera.
 
 ## Archkit remodel (this build)
 
 Materials (8): cf_glass_clear (tinted per face: north ribbons pale, ends and south darker), cf_mullion_silver,
-cf_metal_silver (shingles, shelves, blades, fascia, penthouses, duct; lime louvres = tinted), cf_brick_brown (north block,
-tinted charcoal), cf_concrete_grey, cf_roof_white, cf_cedar (soffits), cf_roof_green (grass bank).
-lo merges to glass / silver metal / concrete.
+cf_trim_white tinted silver (shingles, shelves, blades, fascia, penthouses, duct; lime louvres), cf_concrete_board (north block,
+tinted charcoal: brown brick cannot be tinted grey, and the boards give the long thin courses), cf_concrete_grey, cf_roof_white, cf_cedar (soffits), cf_roof_green (grass bank).
+lo merges to glass / silver / concrete; its west canopy is one slab.
+cf_metal_silver is not used: its panel texture draws joints that the shingles do not have.
 Shingles: `lo` flat, `md` whole courses with bright seams, `hi` single tiles in slightly different shades.
 The tower footprint stays the plan rectangle (X0..X1, Y0..Y1); the OSM ring is only the roof-slab outline (+0.7 m overhang).
 
@@ -115,6 +118,6 @@ views `sv_W`, `sv_Wcanopy`, `sv_E`, `sv_Eside`, `sv_Stower` (view-only, `MK_CAMS
 ## Known gaps
 
 - Shingle puffs are flat laps, shelf tops are solid (louvred in reality), exit door on the north face missing.
-- Shingles in shade read darker and more like stone than the bright metal in sv_E: the joints of the cf_metal_silver texture
-  add false tile lines. `renders/overview.jpg` and `ent_*.jpg` still show the build before 2026-12-21.
+- The shingles are painted silver, not mirror metal: they do not reflect the sky as the real ones do [seen sv_E].
+- lo tier: the 10 m east canopy is left out.
 - View-only pano positions are approximate (sv_W camera shifted to centre the doors).
