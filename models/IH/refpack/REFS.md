@@ -1,55 +1,68 @@
 # IH: International House, reference pack (archkit remodel)
 
-No floor plan exists in `data/`. Footprint: OSM way/273190755 (`refpack/osm.json`), tags
-`height=23`.
+No floor plan exists in `data/`. Footprint: OSM way/273190755 (`refpack/osm.json`), tags `height=23`.
+Origin: vertex mean of the OSM ring; z = 0 is the viewer's ground at the origin.
 
-## Frame and heights
+## Sources (view only unless said; refs/view_only/SHOTS.md has the URLs)
 
-- Origin: vertex mean of the OSM ring; z = 0 is the viewer's ground at the origin.
-- [DSM] NRCan HRDEM 1 m surface minus terrain: one flat roof at about 22.8 over all three wings;
-  low part at the south-east corner about 3-5 m.
-- The viewer's 16 m terrain grid drops to -1.73 m along the south wing, while the 1 m DTM there is
-  close to 0. Walls go down to -2.03 so nothing floats; in the viewer the south end shows up to
-  about 1.7 m more slate base than the real building.
+| Short name | What | Date |
+|---|---|---|
+| ext | `ucal_ext_2026-10.jpg`, UCalgary residence page: north face, corner stair, west wing. Camera fitted (VIEWS `ext`) | uploaded Oct 2026 |
+| sv_SE | `sv_SE_h250, h290, h340, h20_2023-05.png`, Google Street View on University Gate: south-east faces, main entrance, low part | May 2023 |
+| ih_n | `sv_ih_n, ih_n2, ih_n3_2026.jpg`, Street View by UC Geospatial: north faces, west end | 2026 |
+| aerial | City of Calgary / EagleView, 9 cm a pixel; tall parts lean about 6 m west in it | Sep 2026 |
+| lidar | NRCan HRDEM 1 m; datum 1108.27 m, z = 0 is datum + 0.7 | 2020 |
+| mapillary | committed in refs/, CC BY-SA 4.0: north-east piers, glass ribbon | Aug 2019 |
 
-## What each part rests on
+## Massing
+
+| Part | Value | Status |
+|---|---|---|
+| High roof: strip 9.2 m wide along the south-east side, and the west wing | 22.7 (22.4 at the eave, 22.9 inside) | [lidar] [aerial] |
+| Low roof: north strip and centre | 21.7 | [lidar] [aerial] |
+| Plant room, about 6.5 x 3.6 m | 23.6 | [lidar] [aerial] |
+| Courtyard part west of the south wing | 7.7; LiDAR shows a flat 8.4 m roof, not tree crowns as noted before | [lidar] [aerial] |
+| Low triangle at the south end | roof 4.5, fascia to 4.9 | [lidar] [seen sv_SE] |
+| Glazed link to the Dining Centre | 3.0, to match the DC model's half | place [aerial], glass [inferred] |
+| Upper floors start at 3.45; window sills at 5.1 + 2.78 k | | [seen sv_SE], measured from the pano |
+
+Walls stay on the OSM outline: pano bearings to the corners and the door agree with it within about 1 m. The LiDAR edge lies
+1-2.5 m further out on the south sides (1 m cells). The viewer's 16 m terrain drops to about -1.8 along the west and south
+sides, so walls go down to -2.03.
+
+## Facades
 
 | Part | Status |
 |---|---|
-| Bent three-wing plan | [seen] OSM, Esri aerial, DSM |
-| White panel bands, six upper window rows with a ledge under each, yellow panels low and orange on the top two rows, dark roof fascia | [seen] vo_ucal_ih_exterior (south and north-east wings, south-east side) |
-| Curved stair glazing between those wings | [seen] same |
-| Glazed ground floor, slate base at the south end, columns under the north-east end | [seen] same; extents and column positions [inferred] |
-| Bay count and panel order along each wall | [inferred] |
-| West wing, north-west faces, all end walls, their stone ground floor | **[inferred]**: no photo |
-| Level 2 at 4.2 m, storey 2.95 m | [inferred] split of the DSM height |
-| Low south-east part | [seen] DSM, aerial; its walls [inferred] |
-| Photo faces mapped to the south and north-east wings | [inferred] from the facade lengths and the curve in the footprint |
+| Five colour rows on every long face: 3 yellow, 2 orange, orange shifted about half a bay; bay 6.4 m, panel 2.5 m in three sheets | [seen ext, sv_SE, ih_n] |
+| Window: wide pane, white casement, slate pier, white casement, wide pane | [seen ext] |
+| South-east spandrels stand out, soffit slopes back over the windows below; level 7 a glass ribbon under a deep white eave; white end slabs | [seen sv_SE] |
+| North spandrels are flat, with a ledge under each window row whose soffit slopes back; level 7 dark slate-blue cladding with ribbon windows | [seen ext, ih_n2]; ribbon lengths on the north-east wing [inferred] |
+| Glass stair strips: curved one on the south-east side, 2.1 m one in the north corner, slate band per floor | [seen sv_SE, ih_n] |
+| Ground floor: glass to the ground with one transom, blank slate, 0.8 m plinth near the corners, set back under the upper floors | [seen ext, ih_n, sv_SE, mapillary] |
+| Open ground floor at the north-east end, pale piers, some leaning | [seen sv_SE, ih_n3, mapillary]; pier positions [inferred] |
+| Open ground floor of the west wing: 3 pairs of dark columns, steps with rails, slate core with a glass door | [seen ih_n2]; depth and step count [inferred] |
+| West end wall: dark cladding | [seen ih_n2]; no windows seen |
+| North-east end wall: dark cladding, one window per floor | [seen aerial, mapillary]; window size [inferred] |
+| West wing south face: south-east pattern | [inferred]; the white roof edge is in the aerial |
+| Courtyard faces (from level 3 up): north pattern | [inferred] |
+| South end wall: one window per floor | [inferred], kept from the older model |
+| West face of the south wing below the courtyard corner, courtyard part's walls | [inferred], plain |
 
-2009 construction photo (view only) shows the same banding. No camera was fitted. No
-free-licence photo was found, so there is no committed camera or comparison image.
-No name band on the wall: the slate segment beside the north doors is blank; the name is on a low freestanding sign in front (not modelled). Google Street View 2026, view only: https://www.google.com/maps/@51.0764297,-114.1328452,3a,60y,110h,87t
-
-## Remodel (archkit) additions
-
-- Frame: `refpack/plans/outlines.json` written from refpack/osm.json (no entry in data/osm.json); origin = vertex mean of way/273190755, REMODEL lat/lon formula. Walls foot at skirt z -2.03 (see above).
-- [lidar] NRCan HRDEM 1 m (2020), datum 1108.27 m asl, ground +0.2..+0.8 around: flat roof 23.5 (656 m2), i.e. 22.8 above z = 0; top 24.5 (99th pct 24.3); low roof 5.3 (22 m2) -> LOW 4.5 (old 4.0); rooftop unit about 24.3 at x -6, y -4..-8 [lidar], size [inferred]. An 8.5 m patch (40 m2) at x -14..-10, y -4..-16 is probably tree crowns (not modelled) [inferred].
-- Materials: white panels cf_metal_white (tint), slate base cf_concrete_board (dark tint), roof band and stair bands cf_ribbed_dark, glazing cf_glass_blue / clear + cf_mullion_silver, roofs cf_roof_grey. Yellow rows 1-4, orange rows 5-6 as flush panels [seen]. Ledge under each window row [seen].
-- Street View 2026 (view only): no name band on the wall, blank slate beside the north doors; name on a low freestanding sign (not modelled). https://www.google.com/maps/@51.0764297,-114.1328452,3a,60y,110h,87t
-- Heights kept: G 4.2 [inferred], storey 2.95 [seen 6 rows], fascia 22.1 [seen], top 23.0.
-
-## Entrances (OSM positions from data/osm_paths.json via osm_doors.py; node ids unavailable, Overpass blocked)
+## Entrances (OSM positions from data/osm_paths.json; node ids unavailable, Overpass blocked)
 
 | Entrance | Position | Status |
 |---|---|---|
-| Main, SE face wall 24 | OSM entrance=main (27.0, 8.8), u 15.5 | position [osm]; double glass door, sidelights, transom, flat canopy, opener post [inferred] (render ent_main) |
-| North, wall 31 corner | OSM entrance=main door=hinged (-1.9, 7.1), 1.3 m off the corner | position [osm], snapped u [inferred]; pair + canopy beside the blank slate [seen SV: doors there], leaf look [inferred] (render ent_north) |
-| Not modelled | entrance=emergency (-10.1,-23.5), (-20.2, 8.8), (-20.3,-10.3); entrance=yes level 1 (-22.7,-6.2) 5.9 m off; level 0 (-38.3,-1.4) 7.8 m off, (-32.9, 32.0) 16.6 m off; 2x entrance=main level 0.5 at (-56.9,-0.3), (-60.7,-2.5) 18-22 m off, not on this building | private or off-footprint |
+| Main, south-east face | OSM entrance=main (27.0, 8.8), the pano bearing agrees | [seen sv_SE May 2023]: white frame, two sliding leaves and side lights, 17.7 m canopy hung on rods, blank slate beside it |
+| North pair | OSM entrance=main door=hinged (-1.9, 7.1); wall u 46.2-48.3 | [seen ih_n, ih_n2 2026]: white frame in the glass, no canopy |
+| North single door | wall u 28.1-29.3 | [seen ext, ih_n 2026] |
+| Glass door in the west slate core | u 24.4-25.6 of the west wing, drawn flat | [seen ih_n2 2026] |
+| Not modelled | entrance=emergency (-10.1,-23.5), (-20.2, 8.8), (-20.3,-10.3); entrance=yes (-22.7,-6.2) on the Dining Centre link, (-38.3,-1.4), (-32.9, 32.0); 2x entrance=main at (-56.9,-0.3), (-60.7,-2.5), another building | private or off the footprint |
 
-No free-licence photo exists: no committed ref cmp. Before/after of the main entrance: renders/cmp_ent_main_before_after.jpg (old modelkit model | archkit, same camera).
+No name band on the wall: the name is on a low sign in front (not part of this model).
 
-## Photo check (Mapillary, committed in refs/, CC BY-SA 4.0)
+## What changed on 2026-12-21
 
-- [seen mapillary 492748925265071] NE end: pale grey concrete columns (about 1 m, square and slanted) and pale soffit under the cantilever; model now pale, columns 0.8 m. Slanted columns not modelled. Upper volume there reads dark blue-grey panels with lilac window frames, unlike the white bands modelled elsewhere: kept white [inferred], one face only.
-- [seen mapillary 1128408497662708] SE-wing ground floor: dark 2-row glass ribbon over a 0.8 m pale concrete plinth, pale grey fascia; model glass_runs now matches (dark glass, 0.8 m plinth, pale fascia). Wall index not matched, so applied to all glazed runs [low confidence].
-- Street View: all IH tiles 403; no door photo exists. Both entrances, door leaves, frame, canopy, transom, steps, ramp stay [inferred]. No ent_main sv_cam view set (no main-door SV URL). The existing SV 2026 note (north pair, blank slate) is unchanged.
+Compared with the 2026-12-10 model: two roof heights instead of one flat roof; courtyard part 7.7 m instead of six storeys;
+5 colour rows and a level-7 storey instead of 6 colour rows; sloped ledges and spandrels; stair strips at both corners;
+glass and slate ground floor, open at the north-east end and under the west wing; main entrance and canopy as photographed.
