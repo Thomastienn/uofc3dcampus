@@ -5,9 +5,9 @@
     -114.1310855
   ],
   "height_m": 7.86,
-  "triangles": 17896,
-  "bytes": 181224,
-  "bytes_with_texture": 249952,
+  "triangles": 18808,
+  "bytes": 187368,
+  "bytes_with_texture": 254914,
   "draw_calls": 8,
   "materials": [
     "cf_concrete_grey",
@@ -24,7 +24,7 @@
       "file": "STR_SIGNS_md.glb",
       "triangles": 1906,
       "bytes": 34588,
-      "bytes_with_texture": 103316,
+      "bytes_with_texture": 102134,
       "draw_calls": 8,
       "materials": [
         "cf_concrete_grey",
