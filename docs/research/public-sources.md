@@ -27,7 +27,6 @@ Tried in the sweep and left out:
 | City map of summer heat | its classes could not be decoded; Landsat gives the same in degrees |
 | OpenStreetMap's edit history | the host refused |
 | SSHRC award files | the host's `robots.txt` bars several AI crawlers; OpenAlex gives the count of awards |
-| CIHR award files | readable, but most of the money goes to departments on the Foothills campus; the count is shown |
 | Cars by year, which paths are dark | too little data to say anything sure |
 | Office hours of instructors | no public page lists them: see [offices.md](offices.md) |
 | Anything on cameras, guards, alarms, control rooms, or stored chemicals and animals | not for a campus map, public or not |

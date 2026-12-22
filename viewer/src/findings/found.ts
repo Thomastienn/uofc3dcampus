@@ -3,6 +3,7 @@
 import type { Finding, FindingSource, Method, Spot } from "../../../schema/findings.ts";
 import type { FactSource } from "../campus/facts/sources.ts";
 import { readOn } from "../campus/facts/sources.ts";
+import { words } from "../map/places/match.ts";
 
 /** Where a teacher's office is, as the university's directory prints it; building and room only where it says. also: the others of the few who have two. */
 export interface Office { title?: string | null; unit?: string | null; building?: string | null; room?: string | null; url: string; read: string; also?: Office[] }
@@ -11,9 +12,14 @@ export interface FoundTopic { topic: string; title: string; by: Record<string, F
 /** data/found/<file>.json. Source and method ids are "<topic>/<id>", as two topics may use the same one.
  *  offices: courses/<SUBJECT>.json only, by the name in the class search. spots: spots.json only, their findings under topics. */
 export type FoundSpot = Omit<Spot, "findings"> & { /** its place in the source's words, which tells apart the several of one building */ where?: string };
+/** One grant or research chair a federal funder paid in its last fiscal year (data/awards.json, scripts/fetch_awards.py). dollars: that year's payment.
+ *  building: where its department is based, so not always where the work is done; null for none. */
+export interface Award { funder: string; id: string; title: string | null; holder: string | null; program: string; department: string | null; building: string | null; dollars: number }
 export interface Found {
   topics: FoundTopic[]; sources: Record<string, FindingSource>; methods: Record<string, Method>;
   offices?: Record<string, Office>; spots?: FoundSpot[];
+  /** Largest first: a building's file has those of the departments based there, campus.json all. Their sources are "awards/<funder>". */
+  awards?: Award[];
 }
 /** The numbers a map mode colours by, by building code. */
 export interface FoundMode { unit?: string; values: Record<string, number> }
@@ -73,7 +79,17 @@ export function foundSources(found: Found | null | undefined, places: string[]):
     } });
     rows.get(k)!.labels.add(f.label);
   }
+  for (const funder of new Set(found?.awards?.map((a) => a.funder))) {
+    const s = found!.sources[`awards/${funder}`];
+    rows.set(`awards/${funder}`, { labels: new Set(["Research awards"]), row: { kind: "fact", source: s.name, url: s.url, date: [s.made, readOn(s.read), s.licence].filter(Boolean).join(" · ") } });
+  }
   return [...rows.values()].map(({ labels, row }) => ({ what: [...labels].join(", "), ...row }));
+}
+
+/** The awards with every word of q starting a word of what a row shows; all of them for no words. */
+export function findAwards(awards: Award[], q: string): Award[] {
+  const terms = words(q);
+  return terms.length ? awards.filter((a) => { const ws = words([a.title, a.holder, a.program, a.department, a.funder].join(" ")); return terms.every((t) => ws.some((w) => w.startsWith(t))); }) : awards;
 }
 
 const saying = (label: string, unit?: string) => (unit && label.toLowerCase().split(/\W+/).includes(unit.toLowerCase()) ? undefined : unit); // not "Students: 22,222 students"

@@ -16,7 +16,7 @@ try {
     const ready = await (await p.waitForFunction("document.documentElement.dataset.ready", { timeout: 280000, polling: 500 })).jsonValue();
     if (ready !== "1") throw new Error(`data-ready is "${ready}"`);
     const shows = (text) => p.waitForFunction((t) => document.querySelector(".overlay").innerText.includes(t), { polling: 250 }, text);
-    await p.locator("aria/Search rooms, buildings, places, courses and events").fill("MS 211");
+    await p.locator("aria/Search rooms, buildings, places, courses, events and staff").fill("MS 211");
     await shows("MS 211Y");
     await p.locator("aria/MS 211 Mathematical Sciences · Floor 02[role=\"button\"]").click();
     await shows("Building open");

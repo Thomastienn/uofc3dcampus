@@ -7,6 +7,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Sources } from "../campus/facts/Sources";
 import { Header, size } from "../ui/Header";
+import { AwardList } from "./AwardList";
 import { FindingGroups, Parts } from "./FindingGroups";
 import { foundSources, groupsOf } from "./found";
 import { inHand, useFound } from "./useFound";
@@ -25,7 +26,7 @@ export function NumbersPanel({ onClose }: { onClose: () => void }) {
         {got === undefined && <Spinner size="sm" />}
         {got === null && <Text color="secondary">No figures for the campus yet.</Text>}
       </VStack>
-      {(got === "failed" || campus.length > 0) && <CollapsibleGroup hasDividers density={density}><FindingGroups found={got} place="campus" /></CollapsibleGroup>}
+      {(got === "failed" || campus.length > 0) && <CollapsibleGroup hasDividers density={density}><FindingGroups found={got} place="campus" /><AwardList found={found ?? null} /></CollapsibleGroup>}
       {faculties.length > 0 && (
         <VStack gap={2}>
           <Heading level={3}>By faculty</Heading>

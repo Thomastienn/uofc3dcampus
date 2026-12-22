@@ -18,6 +18,7 @@ import { BUILDINGS, INSIDE, isLibrary } from "../../libraryhours/map";
 import { libraryOf, liveRow, type Live } from "../../libraryhours/place";
 import { unitAt } from "../../libraryhours/state";
 import { MAIN } from "../sites";
+import { AwardList } from "../../findings/AwardList";
 import { FindingGroups } from "../../findings/FindingGroups";
 import { foundSources } from "../../findings/found";
 import { inHand, useFound } from "../../findings/useFound";
@@ -156,6 +157,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
               </Collapsible>
             )}
             <FindingGroups found={found} place={b.id} />
+            <AwardList found={inHand(found) ?? null} building />
             <Sources list={sources} />
           </CollapsibleGroup>
         </>

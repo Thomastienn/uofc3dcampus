@@ -1,4 +1,4 @@
-// Where a section's teacher has their office, under their name on the course card, and its sources. Only here: search has no row for it.
+// Where a section's teacher has their office, under their name on the course card, and its sources. The staff directory in search is staff/, which this is not joined to.
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { Fragment } from "react";
@@ -8,7 +8,7 @@ import { actions, isSpot, type RoomRef } from "../ui/store";
 import type { Office } from "./found";
 
 /** The room as our plans have it; undefined where they do not, so the line is plain text. */
-function roomOf({ building, room }: Office): RoomRef | undefined {
+export function roomOf({ building, room }: Pick<Office, "building" | "room">): RoomRef | undefined {
   const hit = building && room ? actions.search(`${building} ${room}`, true)[0] : undefined;
   return hit && isSpot(hit) && !("kind" in hit) && hit.b === building && hit.room.toUpperCase() === room!.toUpperCase() ? hit : undefined;
 }

@@ -217,12 +217,20 @@ def other():
               fetched=min(o["read"] for o in load("instructor_offices.json").values()))
           for name, url in (("UCalgary Profiles", "https://profiles.ucalgary.ca/people-directory"),
                             ("Haskayne School of Business, directory", "https://haskayne.ucalgary.ca/contacts/directory"))),
+        *(row(s["name"], s["url"], ["Staff: names, jobs, offices, work email and phone"], "scripts/fetch_staff.py", s["licence"], s["read"])
+          for s in load("staff.json")["sources"].values()),
     ]
+
+
+def awards():
+    """The single awards' sources. NSERC's page has a second row, from found(), as another script reads its totals."""
+    return [row(s["name"], s["url"], ["Single research awards"], "scripts/fetch_awards.py", s["licence"], s["read"])
+            for s in load("awards.json")["sources"].values()]
 
 
 def build():
     rows = credited() + other() + feeds()
-    return {"formatVersion": 1, "sources": rows + found({r["url"] for r in rows})}
+    return {"formatVersion": 1, "sources": rows + found({r["url"] for r in rows}) + awards()}
 
 
 if __name__ == "__main__":
