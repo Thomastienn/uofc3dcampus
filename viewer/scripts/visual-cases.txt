@@ -45,4 +45,3 @@ stair-AB ?shot&b=AB&floor=3&quality=low#cam=45.7,287,26,65,60 stairs were one bo
 stair-MH ?shot&b=MH&floor=2&quality=low#cam=-42.9,-67.2,24,55,180 the same: the wide stair turns a corner, two flights at a right angle
 stair-ES ?shot&b=ES&floor=3&quality=low#cam=82.3,-263,26,60,0 the same: first flight away from the west doors, second back to them
 stair-TFDL ?shot&b=TFDL&floor=3&quality=low#cam=31,87,30,60,0 no plan draws its treads: a guess, two flights along the side walls in the square part, none through the L's inner corner
-stair-guess-card ?quality=verylow&b=TFDL&time=13:00&date=11-16&weather=10 not a bug: the library's card lists "Shape of some stairs" as a guess under Sources
