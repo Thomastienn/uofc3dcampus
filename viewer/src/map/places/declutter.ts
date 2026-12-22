@@ -1,3 +1,5 @@
+import type { Tag } from "./tagLayer.ts";
+
 type Rect = { left: number; top: number; right: number; bottom: number };
 
 /** A rect with m px more on every side. */
@@ -20,55 +22,53 @@ const MINOR = ["door", "bench", "bike", "outdoor"];
 export const rank = (e: Pick<HTMLElement, "classList" | "dataset">) => e.classList.contains("picked") || e.classList.contains("pin") ? 3 :
   e.dataset.id ? 2 : e.classList.contains("room") ? 0 : MINOR.some((k) => e.classList.contains(k)) ? 0.5 : 1;
 
-const ZERO: Rect = { left: 0, top: 0, right: 0, bottom: 0 };
-/** The px the labels renderer moved a tag by: the last translate() of its inline transform. */
-const MOVED = /translate\((-?[\d.e+-]+)px, ?(-?[\d.e+-]+)px\)/;
+/** The tags that compete for screen space; the rest (route readouts, how full a library is) always show. */
+const COMPETES = ".tag[data-id], .tag.poi, .tag.room, .tag.pin";
 
-/** A tag's screen rect, as getBoundingClientRect gives it, without making the browser lay the page out on every frame (a third
- *  of a frame's time with a building's rooms on screen): the labels renderer only moves tags, so a tag is measured once and its
- *  rect then follows its transform. A tag is measured again when its size changes (text, a class, shown or hidden), and `changed`
- *  is called for one more frame then. */
-function tagRects(changed: () => void) {
-  // a tag's rect less its move, and its size when measured
-  const at = new WeakMap<Element, Rect & { w: number; h: number }>(), watched = new WeakSet<Element>();
-  const sizes = new ResizeObserver((entries) => {
-    let stale = false;
-    for (const e of entries) {
-      const a = at.get(e.target), size = e.borderBoxSize[0];
-      // off screen the labels renderer hides a tag (no box): it comes back the size it was
-      if ((e.target as HTMLElement).style.display === "none") continue;
-      if (a && (Math.abs(a.w - size.inlineSize) > 0.5 || Math.abs(a.h - size.blockSize) > 0.5)) at.delete(e.target), (stale = true);
-    }
-    if (stale) changed();
-  });
-  return (el: HTMLElement): Rect => {
-    const m = MOVED.exec(el.style.transform);
-    if (!m) return el.getBoundingClientRect();
-    const tx = +m[1], ty = +m[2];
-    let a = at.get(el);
-    if (!a) {
-      const r = el.getBoundingClientRect();
-      at.set(el, (a = { left: r.left - tx, top: r.top - ty, right: r.right - tx, bottom: r.bottom - ty, w: el.offsetWidth, h: el.offsetHeight }));
-      if (!watched.has(el)) watched.add(el), sizes.observe(el);
-    }
-    // hidden by a style rule: no box, which getBoundingClientRect gives as all zeros
-    return a.w || a.h ? { left: a.left + tx, top: a.top + ty, right: a.right + tx, bottom: a.bottom + ty } : ZERO;
-  };
-}
+/** What the pass keeps of a tag: its rect less its move (null: not measured yet) and, for the classes it had, its turn and margin. */
+interface Seen { box: Rect | null; cls: string; rank: number; margin: number }
 
 /** Codes and places compete for screen space too. Prioritize the pin, then building codes, places, doors and the like, then rooms,
- *  nearer before farther (the labels renderer gives nearer tags a higher z-index). Places stay placeGap
- *  px farther apart (phones). Returns the pass to run after each labels render; `changed` asks for another frame. */
-export function tagDeclutter(layer: HTMLElement, placeGap: number, changed: () => void) {
-  const rect = tagRects(changed);
-  return () => {
-    // rank and depth read once per tag, not on every compare of the sort
-    const els = [...layer.querySelectorAll<HTMLElement>(".tag[data-id], .tag.poi, .tag.room, .tag.pin")].filter((e) => e.style.display !== "none")
-      .map((e) => ({ e, rank: rank(e), z: +e.style.zIndex })).sort((a, b) => b.rank - a.rank || b.z - a.z).map((t) => t.e);
-    const keep = apart(els.map((e) => grow(rect(e), e.classList.contains("place") ? Math.max(4, placeGap) : 1)));
-    els.forEach((e, i) => {
-      const v = keep[i] ? "" : "hidden";
-      if (e.style.visibility !== v) e.style.visibility = v;
-    });
-  };
+ *  nearer before farther. Places stay placeGap px farther apart (phones). Returns the pass: it says which of the tags on screen, the
+ *  nearest first, are covered, and has them drawn.
+ *  Reading a tag's rect makes the browser lay the page out there and then, a third of a frame's time and the worst of its spikes. The
+ *  tag layer only moves tags, so a tag is measured once and its rect then follows it. A new tag, or one whose size changed (text, a
+ *  class, shown or hidden), is measured when the browser has laid the page out anyway (ResizeObserver, before the frame is painted),
+ *  and the pass runs again; until then a new one is covered. */
+export function tagDeclutter(placeGap: number, draw: (tags: Tag[]) => void) {
+  const seen = new WeakMap<Element, Seen>();
+  let last: Tag[] = [];
+  const sizes = new ResizeObserver((entries) => {
+    const at = new Map(last.map((t) => [t.el as Element, t]));
+    let stale = false;
+    for (const { target } of entries) {
+      const t = at.get(target); // none: off screen (no box); it comes back the size it was
+      if (!t) continue;
+      const r = target.getBoundingClientRect(), s = seen.get(target)!, { drawnX: x, drawnY: y } = t;
+      const box = { left: r.left - x, top: r.top - y, right: r.right - x, bottom: r.bottom - y };
+      if (s.box && (["left", "top", "right", "bottom"] as const).every((k) => Math.abs(s.box![k] - box[k]) < 0.5)) continue;
+      (s.box = box), (stale = true);
+    }
+    if (stale) pass(last);
+  });
+  function pass(tags: Tag[]) {
+    last = tags;
+    const turns: { t: Tag; s: Seen }[] = [];
+    for (const t of tags) {
+      let s = seen.get(t.el);
+      if (!s || s.cls !== t.el.className) {
+        const competes = t.el.matches(COMPETES), box = s?.box ?? null;
+        if (competes && !(s && s.rank >= 0)) sizes.observe(t.el);
+        seen.set(t.el, (s = { box, cls: t.el.className, rank: competes ? rank(t.el) : -1, margin: t.el.classList.contains("place") ? Math.max(4, placeGap) : 1 }));
+      }
+      // hidden by a style rule: no size, and it takes no space
+      t.covered = s.rank >= 0 && !(s.box && s.box.right > s.box.left);
+      if (s.rank >= 0 && !t.covered) turns.push({ t, s });
+    }
+    turns.sort((a, b) => b.s.rank - a.s.rank);
+    const keep = apart(turns.map(({ t: { x, y }, s: { box, margin } }) => grow({ left: box!.left + x, top: box!.top + y, right: box!.right + x, bottom: box!.bottom + y }, margin)));
+    turns.forEach(({ t }, i) => (t.covered = !keep[i]));
+    draw(tags);
+  }
+  return pass;
 }

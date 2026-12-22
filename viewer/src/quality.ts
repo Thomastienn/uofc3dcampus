@@ -14,7 +14,7 @@ const ORDER: Level[] = ["verylow", "low", "medium", "high"];
 
 /** The Graphics settings. resolution: pixel ratio cap; smooth: MSAA (fixed when the WebGL context is made, so a change shows after
  *  a reload); detail: the model tier loaded (tierUrl); lighting: high's lit ground, ambient occlusion, idle supersampling, sky tint
- *  and sharper sun shadows; satellite: aerial ground (sharp adds the campus core); trees, cars: the share of map trees and parked
+ *  and sharper sun shadows; satellite: aerial ground (sharp: finer, and on roofs too); trees, cars: the share of map trees and parked
  *  cars drawn (scenery no one navigates by; map/ground/dressing.ts thins them); motion: the scene moves (wind, water, traffic: else
  *  it holds still and renders only on a change); scenery: time of day, night, seasons, clouds, textures and the BARE models;
  *  ultra: the map, buildings, trees and parked cars as the photo city (ultra/city.ts), which has its own satellite and lighting. */
@@ -27,7 +27,7 @@ export const PRESETS: Record<Level, Graphics> = {
   high: { resolution: 2, smooth: true, detail: "high", lighting: true, satellite: "sharp", trees: 1, cars: 1, motion: true, scenery: true, ultra: false },
   // phones are fill-bound: dpr 1.5 without MSAA rendered faster than with it
   medium: { resolution: 1.5, smooth: false, detail: "medium", lighting: false, satellite: "standard", trees: 0.6, cars: 0.5, motion: true, scenery: true, ultra: false },
-  low: { resolution: 1, smooth: false, detail: "low", lighting: false, satellite: "standard", trees: 0.35, cars: 0.25, motion: false, scenery: true, ultra: false },
+  low: { resolution: 1, smooth: false, detail: "medium", lighting: false, satellite: "standard", trees: 0.35, cars: 0.25, motion: false, scenery: true, ultra: false },
   verylow: { resolution: 1, smooth: false, detail: "low", lighting: false, satellite: "off", trees: 0, cars: 0, motion: false, scenery: false, ultra: false },
 };
 /** Not a Level: it loads High's models, and Auto never goes there. */

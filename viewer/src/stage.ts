@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { campusAt, MAIN, type Campuses } from "./campus/sites";
-import { tagDeclutter } from "./map/places/declutter";
+import { tagLayer } from "./map/places/tagLayer";
 import { terrain, type TerrainFile } from "./map/ground/terrain";
 import { post } from "./post";
 import { bareLand } from "./lighting/land";
@@ -13,6 +13,7 @@ import { mats } from "./mesh";
 import { AMBIENT_MS, readPhone, type Graphics, type Level } from "./quality";
 import { sunShadows } from "./lighting/shadows";
 import { bakeSky, cloudySky } from "./lighting/sky";
+import { softMoves } from "./softMoves";
 import { graphicsSetting } from "./ui/settings/graphics";
 import type { ModelKind } from "./ui/settings/models";
 import { ui } from "./ui/store";
@@ -64,7 +65,7 @@ export function stage(app: HTMLElement) {
   app.append(labels.domElement);
 
   const scene = new THREE.Scene();
-  // world matrices are worked out once a frame in run(), not by each of its renders (the frame, AO's depth pass, the labels)
+  // world matrices are worked out once a frame in run(), not by each of its renders (the frame, the shadows, the labels)
   scene.matrixWorldAutoUpdate = false;
   // sky gradient: blue overhead fading to the haze colour at the horizon; fog uses the same haze colour
   const HAZE = 0xeef1f4;
@@ -110,10 +111,11 @@ export function stage(app: HTMLElement) {
   // ~38 degrees up: longer shadows show building height
   sun.position.set(-300, 280, 200);
   sun.castShadow = true;
-  const shadowSize = (g: Graphics) => (g.lighting && !phone ? 1536 : 1024);
+  // drawn only on a change, so its size costs memory, not frames; Ultra's city brings its own maps
+  const shadowSize = (g: Graphics) => (phone || !g.scenery ? 1024 : g.ultra ? 1536 : g.lighting ? 4096 : 2048);
   sun.shadow.mapSize.setScalar(shadowSize(g));
   sun.shadow.bias = -0.0005;
-  sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free
+  sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free (shadows.ts sets it but on very low)
   scene.add(sun, sun.target); // the target moves with the shadow fit
   const shadows = sunShadows(renderer, sun, camera, (x, z) => ground3d.y(x, z));
   bakeSky(renderer, sun.position);
@@ -170,7 +172,7 @@ export function stage(app: HTMLElement) {
     redraw();
   });
 
-  const declutter = tagDeclutter(labels.domElement, phone ? 8 : 0, redraw);
+  const drawTags = tagLayer(labels, scene, phone ? 8 : 0);
 
   return {
     renderer, labels, scene, camera, controls,
@@ -221,7 +223,8 @@ export function stage(app: HTMLElement) {
     /** Start the render loop: `tick` every frame, `prerender` only before frames that render; `probe` wraps each frame
      *  (?dev dev/perf.ts). */
     run(tick: (dt: number) => void, prerender: () => void, probe?: { begin(): void; end(drew: boolean): void }) {
-      let lastFrame = performance.now(), lastMotion = lastFrame, rendered = false, wasReal = false;
+      let lastFrame = performance.now(), lastMotion = lastFrame, rendered = false, wasReal = false, fewer = false;
+      const soft = softMoves(); // fewer: the last frame had fewer pixels by it
       // The ground's three shaders take a GPU up to half a second each to build, one after the other, and a frame that needs one
       // stops the page until it is built. So ask for all three here and draw no frame until they are in: the loading screen covers
       // the map, and the page goes on loading meanwhile. Here and not in stage(): life/'s shader edits are all in by now, and they
@@ -245,7 +248,7 @@ export function stage(app: HTMLElement) {
         const real = graphics.now.ultra && graphics.now.scenery && !indoor && ui.get().year === null && city.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
         shadowCatcher.visible = !graphics.now.lighting && !indoor;
-        if (!indoor && shadows.frame(now, graphics.now.lighting, !graphics.now.ultra)) redraw();
+        if (!indoor && shadows.frame(now, graphics.now.scenery, !graphics.now.ultra)) redraw();
         if (indoor) renderer.shadowMap.needsUpdate = false;
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
         const live = !indoor && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
@@ -254,25 +257,31 @@ export function stage(app: HTMLElement) {
           for (const f of motion) f(sceneT, dt / 1000);
           (lastMotion = now), redraw();
         }
-        if (!dirty) return void ((rendered = false), real ? city.refine() : live || frame.refine(graphics.now.lighting && !indoor), probe?.end(false));
+        const slowable = !real && (graphics.now.motion || graphics.now.lighting); // not Very low and Low, nor Ultra's city, which draws itself
+        if (fewer && !(slowable && soft.at(now))) redraw(); // at rest: every pixel again
+        if (!dirty) return void ((rendered = false), real ? city.refine() : live || fewer || frame.refine(graphics.now.lighting && !indoor), probe?.end(false));
         if (!moves && !indoor) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
-        if (moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading) graphics.timed(ms);
+        const timed = moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading;
+        if (timed) graphics.timed(ms);
+        if (moved && slowable) soft.moved(now, timed ? ms : null, frame.busy());
+        fewer = slowable && soft.at(now);
         rendered = true;
         moved = false;
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
+        frame.keep(!real && graphics.now.lighting, slowable);
         scene.updateMatrixWorld();
         if (real) city.draw();
-        else frame.render(graphics.now.lighting && !indoor);
+        else frame.render(graphics.now.lighting && !indoor, fewer);
+        if (slowable) frame.sent();
         // their promises settle after this callback, so after the labels below too
         for (const done of waiting.splice(0)) done();
         // wind, water and traffic move no tag: skip laying out hundreds of them every frame
         if (asked && !ui.get().explore) {
           labelCamera.copy(camera, false).updateProjectionMatrix();
           flatten(labelCamera);
-          labels.render(scene, labelCamera);
-          declutter();
+          drawTags(labelCamera);
         }
         probe?.end(true);
       });

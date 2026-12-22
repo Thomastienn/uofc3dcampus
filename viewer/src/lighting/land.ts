@@ -35,7 +35,7 @@ export function bareLand(renderer: THREE.WebGLRenderer, scene: THREE.Scene, inva
     hills.receiveShadow = false; // lies at y = -1 under campus fills; outside campus no buildings cast shadows onto it
     hills.position.y = -1;
     hills.renderOrder = 5;
-    hills.layers.set(NO_AO); // sits under campus fills and casts no shadow: skip 61k tris in AO depth pass
+    hills.layers.set(NO_AO); // sits under campus fills and casts no shadow: neither AO nor the shadow map needs its 61k tris
     ground.add(hills);
     invalidate();
   }
@@ -61,7 +61,7 @@ export function bareLand(renderer: THREE.WebGLRenderer, scene: THREE.Scene, inva
   const land = new THREE.Mesh(new THREE.PlaneGeometry(4e4, 4e4).rotateX(-Math.PI / 2), landMat);
   land.receiveShadow = false; // outer horizon skirt beyond campus shadows
   land.renderOrder = farLand ? 10 : -1;
-  land.layers.set(NO_AO); // outer horizon skirt beyond AO clip box: skip in AO depth pass
+  land.layers.set(NO_AO); // outer horizon skirt beyond AO's clip box
   ground.add(land);
 
   return { ground, land, hillsMat, shadowCatcher, catchOnTerrain };
