@@ -1,4 +1,4 @@
-// Where a route starts, or one more stop of it, picked by search, from the user's position or from the rooms near it.
+// Where a route starts, or one more stop of it, picked by search, from the user's position or the rooms near it, or from a few likely starts.
 import { Button } from "@astryxdesign/core/Button";
 import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -10,10 +10,10 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { LocateFixed, MapPin } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { HitItem, SpotItem, spotSub } from "../map/places/cards/SpotItem";
-import { Header, size, touch } from "../ui/Header";
-import { norm, nothingMatches } from "../ui/search/results";
-import { actions, hitKey, isSpot, spotKey, spotName, ui, type Building, type BuildingRef, type Spot } from "../ui/store";
+import { HitItem, SpotItem, spotSub } from "../../map/places/cards/SpotItem";
+import { Header, size, touch } from "../../ui/Header";
+import { norm, nothingMatches } from "../../ui/search/results";
+import { actions, hitKey, isSpot, spotKey, spotName, ui, type Building, type BuildingRef, type Hit, type Spot } from "../../ui/store";
 
 /** Picks the start of a route to `to`; with `stop`, one more stop of the route there (no "near you": a stop is not where you are).
  *  onStart: false when there is no way between them, said here. */
@@ -21,6 +21,15 @@ export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Buil
   const [q, setQ] = useState("");
   /** The pick whose route is being looked for (a building's best door takes a moment), then whether there is none. */
   const [tried, setTried] = useState<{ name: string; none: boolean } | null>(null);
+  const busy = !!tried && !tried.none;
+  /** Starts to tap with nothing typed (suggest.ts), found once per destination so the rows stay put. */
+  const [starts, setStarts] = useState<Hit[]>([]);
+  useEffect(() => {
+    if (stop) return;
+    let live = true;
+    void actions.starts(to).then((h) => live && setStarts(h));
+    return () => void (live = false);
+  }, [to, stop]);
   const pick = async (h: Spot | BuildingRef) => {
     const name = isSpot(h) ? spotName(h) : h.name;
     setTried({ name, none: false });
@@ -65,8 +74,8 @@ export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Buil
       <TextInput size={size} width="100%" label={stop ? "New stop" : "Starting point"} type="search" startIcon="search"
         hasClear hasAutoFocus={!touch} placeholder="Room, building or place" value={q} onChange={(v) => (setQ(v), setAsked(false), setTried(null))} />
       {tried?.none && <Text role="status">{`No route found ${stop ? "to" : "from"} ${tried.name}. Try another ${stop ? "stop" : "start"}.`}</Text>}
-      {tried && !tried.none && <HStack gap={2} vAlign="center" role="status"><Spinner size="sm" /><Text color="secondary">Finding a route…</Text></HStack>}
-      {norm(q) && (!tried || tried.none) && (
+      {busy && <HStack gap={2} vAlign="center" role="status"><Spinner size="sm" /><Text color="secondary">Finding a route…</Text></HStack>}
+      {norm(q) && !busy && (
         <VStack isScrollable className="ui-results">
           {nothingMatches(q, dq, hits.length) ? <Text color="secondary" role="status">
             {!results.length ? "No matches. Try a room number, or a building or place name."
@@ -75,7 +84,7 @@ export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Buil
             : <List density="compact">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => void pick(h)} />)}</List>}
         </VStack>
       )}
-      {!norm(q) && !stop && (here && !asked ? <>
+      {!norm(q) && !stop && !busy && (here && !asked ? <>
         <List density="compact"><SpotItem r={here} onPick={() => void pick(here)} /></List>
         <VStack gap={1}>
           {!!near.length && <Text weight="semibold">Nearby rooms</Text>}
@@ -86,6 +95,7 @@ export function DirectionsPanel({ to, onBack, onStart, stop }: { to: Spot | Buil
         <Button size={size} label={finding ? "Finding location…" : "Use my location"} width="100%" variant="secondary"
           icon={<LocateFixed size={18} />} isDisabled={finding} onClick={() => (setAsked(!s.gps.fixed), actions.locate())} />
         {s.gps.msg && <Text type="supporting" color="secondary" role="status">Location unavailable. Try searching for a nearby room to start there.</Text>}
+        {!!starts.length && <List density="compact">{starts.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => void pick(h)} />)}</List>}
       </>)}
     </VStack>
   );

@@ -9,7 +9,7 @@ import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { backCloses } from "./back";
-import { DirectionsPanel } from "../route/DirectionsPanel";
+import { DirectionsPanel } from "../route/start/DirectionsPanel";
 import { size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { PanelGuard } from "./PanelGuard";

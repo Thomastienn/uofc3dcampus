@@ -16,8 +16,8 @@ import { termScore, words } from "./map/places/match.ts";
 import { PLACE_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "./map/places/places.ts";
 import { ui, type Hit, type PoiRef, type RoomRef, type Spot } from "./ui/store.ts";
 
-/** A kind Nearest can rank (ofKind): washrooms (allGender: only those a source says are), water, microwaves, or a kind of place. */
-export type NearKind = "washroom" | "allGender" | "water" | "microwave" | PlaceKind;
+/** A kind ofKind lists: washrooms (allGender: only those a source says are), water, microwaves, train stations, bus stops, or a kind of place. */
+export type NearKind = "washroom" | "allGender" | "water" | "microwave" | "station" | "stop" | PlaceKind;
 
 /** Results shown at most. */
 const MAX = 50;

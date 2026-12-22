@@ -22,6 +22,8 @@ export interface Actions {
   /** `from` by the walk from each to `to` on the user's route preferences, nearest first (route/nav.ts nearest); those with no way there are left out.
    *  `to` a building: the walk to its way in nearest each; `end` is where that walk ends, to route there. */
   walksTo<T extends Spot>(from: T[], to: Spot | Building): Promise<{ place: T; walk: { meters: number; seconds: number; end: Spot } }[]>;
+  /** A few starts to offer for a route to `to` before anything is typed (route/start/suggest.ts). */
+  starts(to: Spot | BuildingRef): Promise<Hit[]>;
   /** Where a route from `from` through `stops` starts and stops: at a building, its way in with the least walk (route/walks.ts), else the
    *  place itself. `miss`: the first of [from, ...stops] with no way to it, or none out of it. */
   ends(from: Spot | BuildingRef, stops: (Spot | BuildingRef)[]): Promise<{ from: Spot; stops: Spot[] } | { miss: number }>;
