@@ -76,10 +76,11 @@ export function createPlan(canvas: HTMLCanvasElement, floor: BuiltFloor, marks: 
   // Larger spaces label first, each only where its number fits in it.
   const rooms = floor.rooms.filter(([name]) => !isShaft(name)).map(([name, x, z, id]) => {
     const space = spaces.find((a) => a.id === id) ?? spaces.find((a) => a.label === name);
-    return { name, x, z, kind: space?.kind, fit: space ? 1.5 * Math.sqrt(space.size) : Infinity };
+    return { id, name, x, z, kind: space?.kind, fit: space ? 1.5 * Math.sqrt(space.size) : Infinity };
   }).sort((a, b) => b.fit - a.fit || a.name.length - b.name.length);
   const icons = [...marks].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
-  const map = northMap(canvas, floorBounds(floor), 29, (c, { width, height, scale, left, top }) => {
+  const under = ({ x, z }: Point) => spaces.find((a) => inside([x, z], a.ring));
+  const map = northMap(canvas, { bounds: floorBounds(floor), span: 29, paint(c, { width, height, scale, left, top }) {
     c.fillStyle = start < walls.length ? "#dae6e8" : ROOM;
     c.fillRect(0, 0, width, height);
     c.save();
@@ -99,7 +100,7 @@ export function createPlan(canvas: HTMLCanvasElement, floor: BuiltFloor, marks: 
     c.lineWidth = 1 / scale;
     c.stroke(partitions);
     c.restore();
-  }, ({ pixel, scale, expanded }, label, reserve) => {
+  }, names({ pixel, scale, expanded }, label, reserve) {
     const half = expanded ? 8 : 7;
     for (const { kind, x, z } of icons) {
       const at = pixel(x, z), c = reserve(at, half);
@@ -107,24 +108,30 @@ export function createPlan(canvas: HTMLCanvasElement, floor: BuiltFloor, marks: 
     }
     for (const { name, x, z, kind, fit } of rooms) {
       const plain = !kind || kind === "room", at = pixel(x, z);
-      if (plain) label(name, at, undefined, fit * scale);
-      else if (expanded) label(name, kind === "corridor" ? at : { ...at, z: at.z + 15 }, kind === "corridor" ? "#7d5a10" : "#26363a", fit * scale);
+      if (plain) label(name, at, { fit: fit * scale });
+      else if (expanded) label(name, kind === "corridor" ? at : { ...at, z: at.z + 15 }, { color: kind === "corridor" ? "#7d5a10" : undefined, fit: fit * scale });
     }
-  }, {}, (c, { scale, left, top }, { x, z }) => {
-    const space = spaces.find((a) => inside([x, z], a.ring));
-    if (!space) return;
+  }, spot(at) {
+    const space = under(at), name = space && (rooms.find((r) => r.id === space.id)?.name ?? space.label);
+    return space && { id: String(spaces.indexOf(space)), name: name ?? "" };
+  }, under(c, { scale, left, top }, at, hot) {
     c.save();
     c.scale(scale, scale);
     c.translate(-left, -top);
-    c.globalCompositeOperation = "multiply"; // keeps the numbers under it dark
-    c.fillStyle = "#ffd3b0";
-    c.fill(space.path);
-    c.globalCompositeOperation = "source-over";
-    c.strokeStyle = "#c2410c";
-    c.lineWidth = 2 / scale;
-    c.stroke(space.path);
+    // the space pointed at in the accent, the walker's own in the blue of the walker
+    const own = under(at), aim = hot && spaces[+hot.id];
+    for (const [space, fill, line] of [[own === aim ? undefined : own, "#c9d6fb", "#1d4ed8"], [aim, "#ffd3b0", "#c2410c"]] as const) {
+      if (!space) continue;
+      c.globalCompositeOperation = "multiply"; // keeps the lines under it dark
+      c.fillStyle = fill;
+      c.fill(space.path);
+      c.globalCompositeOperation = "source-over";
+      c.strokeStyle = line;
+      c.lineWidth = 2 / scale;
+      c.stroke(space.path);
+    }
     c.restore();
-  });
+  } });
   if (floor.walls) last.set(canvas, { walls: floor.walls, map });
   return map;
 }

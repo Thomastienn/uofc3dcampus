@@ -2,15 +2,15 @@
 
 Drag the **Explore 3D** button onto the main campus map. Drop on a path or lawn to stand there, or on a building or its label to go inside. A drop on a building opens its entrance floor.
 
-Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start near the centre of the map. To reach a particular room, search for it and choose **Explore here**. **Map** returns to the view and selection you left.
+Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start near the centre of the map. To reach a particular room, search for it and choose **Explore here**. **Back to map** returns to the view and selection you left.
 
 ![Daytime campus map with search and quick actions](explore/map.jpg)
 
 ## Get around
 
-Drag to look around. Click or tap the ground to move, use the forward arrow to take a step or pick a building to enter. **Teleport** searches buildings, rooms and places across the main campus. Try **MS 211** or **MacEwan Student Centre**.
+Drag to look around. Click or tap the ground to move, or a building to enter it. **Enter** names the building ahead. **Teleport** searches buildings, rooms and places across the main campus. Try **MS 211** or **MacEwan Student Centre**.
 
-The ghost button starts on. Walk through inside walls, doors and furniture with the keyboard or joystick. A building's outer walls always stop you, so the doors are the only ways in and out. Turn the ghost off to return to the last landing with solid walls. The four-corner button hides controls on the map or in Explore. Tap it again to bring them back.
+You walk through inside walls, doors and furniture. A building's outer walls always stop you, so its doors are the only ways in and out. You walk at 6 m/s outdoors and 4 m/s indoors, and sprint at 16 and 8. The four-corner button hides controls on the map or in Explore. Tap it again to bring them back.
 
 ![Walking toward the Olympic Arch in Explore 3D](explore/campus.jpg)
 
@@ -21,22 +21,22 @@ The ghost button starts on. Walk through inside walls, doors and furniture with 
 | Sprint | Hold Shift | Push the stick to the edge |
 | Jump | Space | — |
 | Zoom | Scroll wheel | — |
-| Return to the last landing | R or the reset button | Reset button |
-| Leave Explore | Esc or Map | Map |
+| Zoom the small map | Scroll over it, or + and − | Open it first |
+| Leave Explore | Esc or Back to map | Back to map |
 
-Explore starts with the map's time of day and season, which follow Calgary's clock and calendar unless you picked others in Settings. The sun button previews a different time and season in Explore. Opening hours and route estimates remain independent of this preview.
+Explore starts with the map's time of day and season, which follow Calgary's clock and calendar unless you picked others in Settings.
 
 ## Building floors
 
 The card at top left says where you are as you walk: the building, the room, corridor, stairs or washroom you stand in, and the two rooms whose doors come next in a corridor. A room also shows its use and seats where a source gives them. **Nearest** lists the closest stairs, elevator, washroom and exit with the metres to walk, measured on the navigation graph. It avoids card doors and ways through rooms when there is another. An exit on another floor names the stairs or elevator to take. Pick one to stand in front of it.
 
-Use **Floor** to change levels. You keep your spot and the way you look, so a stair or elevator leads to itself. Open the small map to see the whole floor with north at the top, in the plan's colours: cream corridors, white rooms, orange stairs, red elevators, blue washrooms, grey walls and your own space outlined. Tap a room or corridor to jump there. Switch to **Campus** to pick a different building or path. **Outside** takes you out of the nearest door, and **Enter** takes you in through the nearest one.
+Use **Floor** to change levels. You keep your spot and the way you look, so a stair or elevator leads to itself. Open the small map to see the whole floor with north at the top, in the plan's colours: cream corridors, white rooms, orange stairs, red elevators, blue washrooms, grey walls and your own space in blue. Drag it to move, and scroll, pinch or use + and − to zoom. The room or building under the pointer turns orange and is named below the map. Tap it to jump there. Switch to **Campus** to pick a different building or path. **Outside** takes you out of the nearest door, and **Enter** takes you in through the nearest one.
 
 ![MacEwan Student Centre corridor with room signs](explore/hallway.jpg)
 
 ![Tap a room or hallway on the expanded floor plan](explore/floor.jpg)
 
-The walls, doorways and room labels follow the campus plans. Where a plan shows no doorway into a room, the wall stays closed: use the ghost, the floor map or **Teleport** to get in. Landing points move to nearby walkable space. Some floors have limited detail. Signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions. A stair takes its flights from the tread lines of its plans, and climbs the way they show: the flight cut by a break line, or the only one on the lowest floor, goes up first. Where no floor of a stairwell draws its treads (about a third, such as the library's), its flights are a guess from the outline and the doors, `guess` in `data/props.json`: on stairs whose plans do draw them, the same guess gets the way up right for 87% and the side it starts on for about half.
+The walls, doorways and room labels follow the campus plans. Where a plan shows no doorway into a room, the wall is drawn closed: walk through it, or use the floor map or **Teleport**. Landing points move to nearby walkable space. Some floors have limited detail. Signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions. A stair takes its flights from the tread lines of its plans, and climbs the way they show: the flight cut by a break line, or the only one on the lowest floor, goes up first. Where no floor of a stairwell draws its treads (about a third, such as the library's), its flights are a guess from the outline and the doors, `guess` in `data/props.json`: on stairs whose plans do draw them, the same guess gets the way up right for 87% and the side it starts on for about half.
 
 ## What the insides look like
 

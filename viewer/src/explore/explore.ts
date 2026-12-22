@@ -3,9 +3,7 @@ import type { Stage } from "../stage";
 import { groundAt } from "../dev/groundAt";
 import type { campusExteriors } from "../campus/exterior";
 import type { ModeHandler } from "../camera/camera";
-import type { Clock } from "../life/clock";
 import { ui, type Hit } from "../ui/store";
-import { setClock } from "../life/hooks";
 import { closeGround } from "../lighting/look";
 import { roomLight } from "../interior/propMeshes";
 import { SHELL_H } from "../campus/building";
@@ -14,7 +12,7 @@ import { outerWalls } from "./indoor/partitions";
 import { advance, clamp, jump, player, stride, type Point, type Start } from "./motion";
 import { collisions, onCampus } from "./collision";
 import { spawn } from "./spawn";
-import { createMinimap } from "./minimap";
+import { createMinimap, type NorthMap } from "./minimap";
 import { createPlan } from "./indoor/plan";
 import { aim, along, glide } from "./step";
 import type { Access } from "./interiors";
@@ -35,9 +33,9 @@ export type Explorer = {
   ahead: string | null;
   failed: boolean;
   dismissError(): void;
-  phasing: boolean;
-  togglePhase(): void;
   minimap(el: HTMLCanvasElement | null, campus?: boolean): void;
+  /** The map drawn now, to zoom, move and point at. */
+  chart(): NorthMap | null;
   pick(u: number, v: number): void;
   search(q: string): Hit[];
   teleport(h: Hit): void;
@@ -46,12 +44,9 @@ export type Explorer = {
   /** The nearest stairs, elevator, washroom and exit from where the walker is. */
   nearest(): Near[];
   near(n: Near): void;
-  forward(): void;
   stick(x: number, z: number): void;
-  home(): void;
   outside(): void;
   hall(code: Hall): void;
-  light(clock: Clock): void;
 };
 type Exterior = ReturnType<typeof campusExteriors>;
 type Deps = Access & { exteriors: Exterior; refresh(): void };
@@ -88,7 +83,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   const { campus, exteriors, refresh, clip } = deps;
   const { camera, controls, labels, fog, ground, redraw } = st;
   const saved = { fov: camera.fov, reach: camera.far, near: fog.near, far: fog.far,
-    clock: ui.get().clock, mode: ui.get().mapMode, ground: ground.visible };
+    mode: ui.get().mapMode, ground: ground.visible };
   const world = collisions(exteriors.triangles, campus.buildings());
   const center = campus.current?.entry.center, spot = ui.get().place;
   const target = spot && "kind" in spot ? spot : center ? { x: center[0], z: center[1] } :
@@ -97,9 +92,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   const keys = new Set<string>(), stick = { x: 0, z: 0 };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let p = player(start), ahead: string | null = null;
-  let phasing = true;
   let here: Here | null = null, asked: Point | null = null;
-  let map: ReturnType<typeof createMinimap> | null = null, overview = false;
+  let map: NorthMap | null = null, overview = false;
   let canvas: HTMLCanvasElement | null = null;
   const resize = new ResizeObserver(() => { dirty = true; });
   let samples: Uint8Array = new Uint8Array(), live = true;
@@ -177,7 +171,6 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     y = NaN;
     dirty = true;
   }
-  function light(clock: Clock) { setClock(clock, false); dirty = true; }
   function minimap(el: HTMLCanvasElement | null, campusMap = false) {
     resize.disconnect();
     canvas = el;
@@ -187,25 +180,15 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     dirty = true;
   }
   function pick(u: number, v: number) {
-    if (map) trip.map(map.pick(u, v, p), overview);
+    if (map) trip.map(map.pick(u, v), overview);
   }
   function sync() {
     ui.set({ explore: {
-      phasing, indoor: trip.floor?.location ?? null, here, ahead,
-      togglePhase() {
-        phasing = !phasing;
-        // A wall can contain the player when collisions resume. Return to a valid landing.
-        if (!phasing) home();
-        sync();
-      },
-      opening: trip.opening, next: trip.next, beside: trip.beside, failed: trip.failed, dismissError: trip.dismissError, minimap, pick, home, light,
+      indoor: trip.floor?.location ?? null, here, ahead,
+      opening: trip.opening, next: trip.next, beside: trip.beside, failed: trip.failed, dismissError: trip.dismissError, minimap, chart: () => map, pick,
       search: trip.search, teleport: trip.teleport, building(code) { void trip.building(code, p); }, outside() { void trip.leave(p); }, hall: trip.hall,
       level(id) { trip.level(id, p, -p.yaw); },
       nearest: () => trip.floor?.where.nearest(p) ?? [], near: trip.near,
-      forward() {
-        const d = trip.floor ? 2.5 : 6;
-        walk(-Math.sin(p.yaw) * d, -Math.cos(p.yaw) * d);
-      },
       stick(x, z) { step = null; stick.x = x; stick.z = z; },
     } });
   }
@@ -215,8 +198,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     // the lower the sun (3.3 or 1.6 at noon, stage.ts look), the more the rooms' lamps make up for it
     roomLight.value = inside ? Math.max(0, 1 - st.sun.intensity / (st.graphics().lighting ? 3.3 : 1.6)) : 0;
     const indoor = !!inside;
-    // passing through walls still stops at a building's outer walls: the doors are the only ways in and out
-    const space = (phasing ? inside?.nav.hull : inside?.nav.world) ?? world;
+    // inside walls, doors and furniture let the walker through; a building's outer walls do not: the doors are the only ways in and out
+    const space = inside?.nav.hull ?? world;
     const moving = !!(keys.size || stick.x || stick.z || p.vx || p.vz || p.vy || p.lift || step || across);
     if (moving || dirty) {
       st.cameraMoved();
@@ -290,14 +273,13 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       dirty = true;
     },
     key(e) {
-      if (!/^(Key[WASDR]|Shift(Left|Right)|Arrow(Up|Down|Left|Right)|Space)$/.test(e.code)) return;
+      if (!/^(Key[WASD]|Shift(Left|Right)|Arrow(Up|Down|Left|Right)|Space)$/.test(e.code)) return;
       if (e.type === "keydown" && (e.ctrlKey || e.altKey || e.metaKey)) return;
       e.preventDefault();
       if (e.type === "keyup") { keys.delete(e.code); return; }
       if (e.repeat) return;
       step = null;
       if (e.code === "Space") jump(p);
-      else if (e.code === "KeyR") home();
       else keys.add(e.code);
     },
     blur: clear,
@@ -315,7 +297,6 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       camera.fov = saved.fov;
       ground.visible = saved.ground;
       ui.set({ explore: null, mapMode: saved.mode });
-      if (ui.get().clock !== saved.clock) light(saved.clock);
       refresh();
     },
   };

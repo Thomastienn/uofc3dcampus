@@ -29,7 +29,7 @@ export function advance(p: Player, world: World, keys: Set<string>, stick: Point
   const a = key("KeyD") - key("KeyA") + stick.x;
   const f = key("KeyW") + key("ArrowUp") - key("KeyS") - key("ArrowDown") - stick.z;
   const rush = key("ShiftLeft") || key("ShiftRight") || Math.hypot(stick.x, stick.z) > 0.88;
-  const v = (rush ? (indoor ? 3.6 : 6.2) : 2.3) / Math.max(1, Math.hypot(a, f));
+  const v = (rush ? (indoor ? 8 : 16) : indoor ? 4 : 6) / Math.max(1, Math.hypot(a, f));
   const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
   p.vx = ease(p.vx, (a * c - f * s) * v, 16, dt);
   p.vz = ease(p.vz, (-a * s - f * c) * v, 16, dt);

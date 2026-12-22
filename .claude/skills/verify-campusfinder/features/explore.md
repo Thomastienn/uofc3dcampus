@@ -20,13 +20,13 @@ Stand on campus at eye level, move around, teleport into a room, and return to t
 Preconditions: baseline.
 
 - **Enter.** `$U open ''`, `$U click button 'Explore 3D'`, `$U see 'Teleport'`, `$U proof explore-enter`. The arch stands ahead over a path.
-- **Move.** `$U click button 'Move forward'`, `$U proof explore-move`. The arch is nearer.
+- **Move.** Click the ground ahead: `$U ab mouse move 640 600`, `$U ab mouse down`, `$U ab mouse up`, `$U proof explore-move`. The arch is nearer.
 - **Teleport.** `$U click button 'Teleport'`, `$U fill 'Teleport to a destination' 'MS 211'`, `$U see 'MS 211Y'`, `$U click button 'MS 211 Floor 02 · Mathematical Sciences'`, `$U see 'Arrival'`, `$U proof explore-teleport`. The controls name `MS` `211` and `Floor 02`, and the picture is inside a room.
-- **Leave.** `$U click button 'Map'`, `$U see 'Washrooms'`.
+- **Leave.** `$U click button 'Back to map'`, `$U see 'Washrooms'`.
 
 ## Gotchas
 
-- `$U ab keydown w` does nothing: agent-browser sends no key code, and the app needs one. Use the on-screen buttons; keyboard walking needs Claude in Chrome (`docs/agent-testing.md`).
+- `$U ab keydown w` does nothing: agent-browser sends no key code, and the app needs one. Click the ground to move; keyboard walking needs Claude in Chrome (`docs/agent-testing.md`).
 - Result names put the floor first here (`MS 211 Floor 02 · …`), unlike the map's search.
 - `verylow` draws no furniture. For indoor looks open with `'?quality=low'`.
 - Dragging the person onto the map is not driven yet.
