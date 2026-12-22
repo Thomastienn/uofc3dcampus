@@ -20,22 +20,24 @@ The 1990 CANA photos are no longer used for looks. Not redistributable, so no ph
 | Part | Now | Mark |
 |---|---|---|
 | Walls | near-white panels, no beige | [seen] all sv_* |
-| N face | four segments; ribbon storeys that step out 1.35 m per floor towards the ground, sills 4.4 / 8.3 / 12.1, heads 6.2 / 10.1 / 13.9; louvre row 15.4-17.8; white eave slope 18.4 to 21.1 | [seen] sv_NE_h233, sv_NW_h172, heights measured on both; aerial (5 bars), [lidar] |
+| N face | four segments; ribbon storeys that step out 1.35 m per floor towards the ground, sills 4.4 / 8.3 / 12.1, heads 6.2 / 10.1 / 13.9; louvre row 16.4-19.1 of horizontal slats, six or seven panels per segment; white eave slope 19.8 to 21.1 | [seen] sv_NE_h233, sv_NW_h172, heights measured on both; aerial (5 bars), [lidar] |
 | N face, storey 1 ribbon | 0.6-2.3, same pattern | [inferred]: behind trees |
 | Grille slots | N corners, E end of the third segment, the three S towers | [seen] sv_NE, sv_NW_h172, sv_S, sv_SW2 |
-| W and E portals | gabled red frame, eaves 19.2, peak 22.3; W y 31.4..41.8, E y 13.7..23.7; white glazing bars | [seen] sv_E, aerial; bar heights partly [inferred] |
+| NE corner | closed white walls; end wall 18.5 high, cut to 16.6 at the corner; a white slope rises from it to the N roof 2.4 m behind | [seen] sv_NE_h233 (Jul 2026), [lidar] |
+| Crest and name | university shield with motto ribbon and "UNIVERSITY OF / CALGARY" in dark letters, 6 m wide; E end wall (name 11.8-13.6, crest 15.1-17.8) and N wall over the entrance (17.7-19.5) | [seen] sv_NE_h233, sv_E, sv_NW_h146 (Jul 2026); motto text left out, letter shapes are Blender's font |
+| W and E portals | gabled red frame, eaves 19.2, peak 22.3, white cheeks down to the roof [inferred]; W y 31.4..41.8, E y 13.7..23.7; white glazing bars | [seen] sv_E, aerial; bar heights partly [inferred] |
 | E wall | N of the portal blank and as tall as the offices; ribbons with red heads S of it | [seen] sv_E, sv_NE; the S end of the ribbons is behind trees [inferred] |
 | W wall | red-headed ribbons in two groups | [seen] aerial, sv_SW3 (partly hidden) |
 | S walls | three lab storeys 5.7 m apart, ribbons 0.9-2.5, 6.6-8.2, 12.3-13.9 with a red strip over each; core ribbons without red, red roof rails | [seen] sv_S*, sv_SW*; walls of the two E parts partly [inferred] from the W wing |
-| N entrance | blank white wall with a red gable, glass behind the vestibule; walkway with a pitched glass roof and three red gables | [seen] sv_NW_h146, aerial; gable sizes +-0.7 m; door pair kept from before |
+| N entrance | white wall with a gabled recess 9 m wide (eaves 14.0, peak 16.5), splayed white reveal and a thin red frame round the glass; walkway with a level pitched glass roof (eaves 7.0, ridge 8.7, y 49.6 to 62.5) and two red gables (peak 10.0) | [seen] sv_NW_h146, aerial, [lidar]; sizes +-0.7 m; its bend to the W at the N end is left out; door pair kept from before |
 | Atrium roofs | one white slope per segment from the N roof down to the lab roofs, glass with a white 1.25 m grid | [seen] aerial, [lidar] slope |
 | Raised blocks, towers | sloped white N and S edges; two 25.6 m plant towers | [seen] sv_S, sv_SW_h45, aerial, [lidar] |
 | Plant | three open white cages round fans, ribbed units and white ducts on the core | [seen] aerial; heights [lidar] |
 | S terrace | five tilted solar panels in red frames. The old 8.4 m "roof level" there was LiDAR hitting these panels | [seen] aerial, sv_SW_h45 |
 | S annex | blank white walls, two blue yard doors | [seen] sv_SW_h45; E and S sides [inferred] |
-| W shed, S yard building | white roof slope over a red fascia; ribs and louvres on the street side; ribbed shed W of it; yard wall 2.9 m | [seen] sv_S, sv_SW3, aerial. Not in OSM |
+| W shed, S yard building | white roof slope over a red fascia; ribs and horizontal-slat louvres on the street side; W of it a shed in vertical ribbed steel, 4.8 to 5.4 high, behind a 2.6 m concrete panel wall; yard wall 2.9 m | [seen] sv_S, sv_SW3, aerial. Not in OSM |
 
-Not modelled: the university crest and name on the N and E walls, flagpoles, the berm, yard tanks and bins, storage pens on the E side.
+Not modelled: flagpoles, the duct hood on the shed, the berm, yard tanks and bins, storage pens on the E side.
 
 ## Photos and data
 

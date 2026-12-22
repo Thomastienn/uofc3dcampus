@@ -1,7 +1,7 @@
 """URC exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
 University Research Centre, ex Esso / Imperial Oil Research Centre (CANA, 1990). Notes: refpack/REFS.md.
 Looks as in Street View of 2026-07 (refs/view_only/SHOTS.md) and the City aerial of 2026-09: white panel walls, N office
-storeys that step out towards the ground, gabled red portals, red window heads on the lab sides, white-gridded atrium roofs.
+storeys that step out towards the ground, gabled red portals, the university crest and name on the N and E walls, red window heads on the lab sides, white-gridded atrium roofs.
 
 Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/URC/build.py")["main"]()
@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -30,7 +31,8 @@ SKY = (0.72, 0.70, 0.74)         # glass on the atrium roofs, darker [seen aeria
 RED = (0.85, 0.13, 0.12)         # metal_white x RED: portals, window heads, rails, fascia [seen]
 BLUE = (0.10, 0.36, 0.78)        # yard doors [seen sv_SW_h45]
 PV = (0.16, 0.27, 0.52)          # solar panels [seen aerial]
-LO_MERGE = {METAL: CREAM, MECH: ROOF, DARK: GLASS, MULL: GLASS}   # lo tier: white (red by tint), glass, gravel
+RIBS = "cf_ribbed_silver"        # yard shed cladding [seen sv_S_h345]
+LO_MERGE = {METAL: CREAM, RIBS: CREAM, MECH: ROOF, DARK: GLASS, MULL: GLASS}   # lo tier: white (red by tint), glass, gravel
 
 # -------------------------------------------------------------------- BUILD ----
 # Footprint: OSM way/23647430 (refpack/plans/outlines.json). z = 0 is the N entrance floor, about 0.3 m above
@@ -38,8 +40,9 @@ LO_MERGE = {METAL: CREAM, MECH: ROOF, DARK: GLASS, MULL: GLASS}   # lo tier: whi
 # plan positions of roof parts are the City aerial of 2026-09 (T/audit/aerial/URC.jpg) minus its lean
 # (0.23 m east per metre of height, none N-S). Facades: Street View 2026-07, refs/view_only/SHOTS.md.
 R1Z, R2Z, R3Z = 21.1, 17.3, 15.6     # roof surfaces: N offices, lab wings, core
-EAVE = 18.4                          # top of the vertical N wall; a white slope 3 m deep rises from it to R1Z
+EAVE = 19.8                          # top of the vertical N wall [measured on sv_NE_h233, sv_NW_h146]; a white slope 3 m deep rises to R1Z
 END_TOP = 18.3                       # W and E end walls
+NE_CUT, NE_TOP = 16.6, 18.5          # E end wall: top at its N corner and S of y 30.7 [sv_NE_h233; lidar]
 YARD = 5.7                           # S annex roof and solar terrace
 VESTIBULE_TOP = 10.7                 # [lidar] (12, 48) DSM 11.0
 XW, XWI, XEI, XE = -51.7, -48.0, 65.8, 68.22      # W end wall, W/E inner lines of the end strips, E end wall
@@ -61,6 +64,8 @@ CAMERAS = {
 SV = (1280, 800)
 VIEWS = {
     "chk_NE": (((130.0, 110.0, 75.0), (5.0, 5.0, 8.0), 35.0), (768, 576)),
+    "chk_corner": (((86.0, 55.0, 26.0), (66.0, 30.0, 16.0), 35.0), (1024, 640)),
+    "chk_entN": (((-6.0, 72.0, 9.0), (12.0, 46.0, 11.5), 28.0), (1024, 640)),
     "chk_NW": (((-110.0, 120.0, 60.0), (-10.0, 10.0, 8.0), 35.0), (768, 576)),
     "chk_S": (((-20.0, -120.0, 60.0), (5.0, -5.0, 6.0), 35.0), (1024, 640)),
     "chk_roof": (((20.0, -40.0, 70.0), (-5.0, 18.0, 14.0), 35.0), (1024, 640)),
@@ -123,11 +128,11 @@ def offices(K):
     for x0, x1, y, ra, rb in N_SEG:
         w = ak.Wall((x1, y), (x0, y))
         for a, b in ((0.0, x1 - rb), (x1 - ra, w.L)):
-            if b > a:
+            if b > a and (a, y) != (0.0, 45.83):             # vestibule() draws the wall round the N entrance
                 w.quad(K, "lo", CREAM, a, b, 0, EAVE)
         ribbon_block(K, w, x1 - rb, x1 - ra)
     w = ak.Wall((44.54, 38.9), (20.64, 38.9))
-    slot(K, w, 0.9, 2.1, 0.0, EAVE - 0.4)
+    slot(K, w, 0.9, 2.1, 0.0, 14.6)                          # [seen sv_NW_h146]
 
 
 def slot(K, w, a, b, z0, z1):
@@ -137,6 +142,19 @@ def slot(K, w, a, b, z0, z1):
         w.box(K, "hi", CREAM, u, u + 0.12, z0, z1 + 0.12, 0.0, 0.16)
     for i in range(1, 5):
         w.box(K, "hi", MULL, a, b, z0 + (z1 - z0) * i / 5, z0 + (z1 - z0) * i / 5 + 0.08, 0.04, 0.1)
+
+
+def louvre(K, w, u0, u1, z0, z1, n):
+    """Louvre of n horizontal slats over a dark back; one mean grey in lo [seen sv_S_h10, sv_NE_h233]."""
+    with K.tinted((0.6, 0.61, 0.62)):
+        w.quad(K, "lo_only", CREAM, u0, u1, z0, z1, o=0.03)
+    with K.tinted((0.3, 0.31, 0.32)):
+        w.quad(K, "md", CREAM, u0, u1, z0, z1, o=0.03)
+    d = (z1 - z0) / n
+    with K.tinted((0.8, 0.82, 0.83)):
+        for i in range(n):
+            z = z0 + d * i
+            K.face("md", CREAM, [w.p(u0, 0.12, z), w.p(u1, 0.12, z), w.p(u1, 0.05, z + d * 0.7), w.p(u0, 0.05, z + d * 0.7)], (*w.n, 0.5))
 
 
 def ribbon_block(K, w, a, b):
@@ -159,11 +177,11 @@ def ribbon_block(K, w, a, b):
                 K.face("lo", m, [w.p(u, 0, za), w.p(u, o, za), w.p(u, o, zb), w.p(u, 0, zb)], f)
     foot = N_ROWS[-1][2]
     w.quad(K, "lo", CREAM, a, b, foot, EAVE)
-    m = max(5, round((b - a) / 4.1))
+    m = round((b - a) / 3.3)
     for k in range(m):                                       # louvre panels between white piers
-        w.quad(K, "lo", DARK, a + (b - a) * k / m + 0.25, a + (b - a) * (k + 1) / m - 0.25, 15.4, 17.8, o=0.03)
-        w.box(K, "md", CREAM, a + (b - a) * k / m - 0.2, a + (b - a) * k / m + 0.2, 15.4, 17.8, 0.0, 0.2)
-    w.box(K, "md", CREAM, a - 0.2, b + 0.2, 17.8, 18.1, 0.0, 0.22)
+        louvre(K, w, a + (b - a) * k / m + 0.25, a + (b - a) * (k + 1) / m - 0.25, 16.4, 19.1, 13)
+        w.box(K, "md", CREAM, a + (b - a) * k / m - 0.2, a + (b - a) * k / m + 0.2, 16.4, 19.1, 0.0, 0.2)
+    w.box(K, "md", CREAM, a - 0.2, b + 0.2, 19.1, 19.4, 0.0, 0.22)
 
 
 def labs(K):
@@ -172,18 +190,24 @@ def labs(K):
     K.poly("lo", ROOF, [ww[1], (-21.0, -4.0), (-21.0, 30.4), ww[0]], R2Z)
     K.poly("lo", ROOF, mk.rect(30.92, 5.54, 27.24, 26.12), R2Z)                              # x 17.3..44.54
     K.poly("lo", ROOF, mk.rect(56.38, 0.375, 23.68, 25.45), R2Z)                              # x 44.54..68.22
-    K.poly("lo", ROOF, mk.rect(67.01, 23.265, 2.42, 20.33), R2Z)
+    K.poly("lo", ROOF, mk.rect(67.01, 16.0, 2.42, 5.8), R2Z)
     K.poly("lo", ROOF, [(-21.0, 1.0), (-5.5, 1.0), (-5.5, -9.2), (17.3, -9.2), (17.3, 25.3), (-21.0, 25.3)], R3Z)
     ak.Wall((17.3, 18.6), (17.3, 13.8)).quad(K, "lo", CREAM, 0, 4.8, R3Z, R2Z)
     ak.Wall((-21.0, 23.7), (-21.0, 25.4)).quad(K, "lo", CREAM, 0, 1.7, R3Z, R2Z)
+    K.poly("lo", ROOF, mk.rect((XW + XWI) / 2, 31.0, XWI - XW, 1.2), R2Z)                    # up to the W portal cheek
     # NW corner unit behind the W wall
     K.face("lo", ROOF, [(XW + 0.1, 48.6, END_TOP), (XW + 0.1, 36.9, END_TOP), (XWI, 36.9, END_TOP), (XWI, 48.6, END_TOP)], (0, 0, 1))
     K.face("lo", METAL, [(XW + 0.2, 51.0, 16.2), (XWI, 51.0, 16.2), (XWI, 48.6, END_TOP), (XW + 0.2, 48.6, END_TOP)], (0, 1, 1))
-    extrude(K, XEI, XE, [(33.43, 0.0), (33.43, 16.4), (30.4, R1Z), (18.9, R1Z), (18.9, R2Z)], [None, METAL, ROOF, CREAM], R2Z, 0.0)
-    for x0, x1, y in ((XW + 0.2, XWI, 51.0), (XEI, XE, 33.43)):
+    # E end strip: a white slope rises from the end wall to the N roof; the N corner is cut lower [seen sv_NE_h233, lidar]
+    K.face("lo", CREAM, [(XE, 18.9, 0), (XE, 33.43, 0), (XE, 33.43, NE_CUT), (XE, 30.7, NE_TOP), (XE, 18.9, NE_TOP)], (1, 0, 0))
+    K.face("lo", CREAM, [(XE, 18.9, NE_TOP), (XE, 30.7, NE_TOP), (XEI, 30.4, R1Z), (XEI, 18.9, R1Z)], (1, 0, 1))
+    K.face("lo", CREAM, [(XE, 33.43, NE_CUT), (XEI, 30.4, R1Z), (XE, 30.7, NE_TOP)], (0, 1, 1))
+    K.face("lo", CREAM, [(XE, 33.43, NE_CUT), (XEI, 33.43, NE_CUT), (XEI, 30.4, R1Z)], (0, 1, 1))
+    K.face("lo", CREAM, [(XE, 18.9, R2Z), (XE, 18.9, NE_TOP), (XEI, 18.9, R1Z), (XEI, 18.9, R2Z)], (0, -1, 0))
+    for x0, x1, y, top, a, b in ((XW + 0.2, XWI, 51.0, 16.2, 1.0, 2.9), (XEI, XE, 33.43, NE_CUT, 0.3, 1.7)):
         w = ak.Wall((x1, y), (x0, y))
-        w.quad(K, "lo", CREAM, 0, w.L, 0, 16.2)
-        slot(K, w, 1.0, w.L - 0.4, 0.0, 15.8)
+        w.quad(K, "lo", CREAM, 0, w.L, 0, top)
+        slot(K, w, a, b, 0.0, 15.8)
     # raised blocks: N and S edges sloped white [seen aerial, sv_S; lidar]
     for x0, x1, ya, yb, we, ea in [(XWI, -21.0, 23.8, 10.2, R2Z, R3Z), (17.9, 41.3, 13.8, 0.0, None, R2Z), (41.3, XEI, 6.3, -7.7, R2Z, R2Z)]:
         extrude(K, x0, x1, [(ya, R3Z), (ya, 19.4), (ya - 2.2, 22.0), (yb + 2.2, 22.0), (yb, 19.4), (yb, R2Z)],
@@ -274,6 +298,8 @@ def portal(K, w, y0, y1):
     for z in (3.7, 7.6, 11.5, 15.4, 18.5):
         w.box(K, "md", METAL, u0 + f, u1 - f, z, z + 0.14, 0.05, 0.14)
     gable(K, w, u0, u1, 0.0, ez, pz, f, -3.6, 1.1)
+    for u, s in ((u0, -1), (u1, 1)):                         # cheeks behind the wall, down to the lab roof [inferred]
+        K.face("lo", CREAM, [w.p(u, -3.6, R2Z), w.p(u, 0, R2Z), w.p(u, 0, ez - 0.6 * f), w.p(u, -3.6, ez - 0.6 * f)], (w.t[0] * s, w.t[1] * s, 0))
 
 
 def gable(K, w, u0, u1, z0, ez, pz, f, o0, o1):
@@ -342,18 +368,24 @@ def annex(K):
             for u in range(1, 8):                            # panel ribs and louvres on the street side [seen sv_S]
                 low.box(K, "md", CREAM, u * 3.85 - 0.2, u * 3.85 + 0.2, 0, eave - 0.45, 0.0, 0.2)
             for u in (1.35, 5.2, 12.9, 16.75):
-                low.quad(K, "md", DARK, u, u + 1.15, 0.9, 1.9, o=0.03)
-    with K.tinted((0.84, 0.85, 0.86)):
-        ak.prism(K, mk.rect(-20.6, -51.1, 7.0, 12.6), 0.0, 5.4, METAL, METAL)                # ribbed shed W of it [seen sv_S, aerial]
+                louvre(K, low, u, u + 1.15, 0.9, 1.9, 10)
+    ring = [(-24.1, -57.4, 4.8), (-17.1, -57.4, 5.4), (-17.1, -44.8, 5.4), (-24.1, -44.8, 4.8)]     # shed W of it, ribbed steel [seen sv_S_h345, aerial]
+    for p, q, f in zip(ring, ring[1:] + ring[:1], ((0, -1, 0), (1, 0, 0), (0, 1, 0), (-1, 0, 0))):
+        K.face("lo", RIBS, [(*p[:2], 0), (*q[:2], 0), q, p], f)
+    K.face("lo", METAL, ring, (0, 0, 1))
+    w = ak.Wall((-28.0, -57.6), (-17.1, -57.6))              # concrete panel wall in front of it
+    w.box(K, "lo", CREAM, 0, w.L, 0, 2.6, -0.1, 0.1, back=True)
+    for u in (3.9, 7.9):
+        w.box(K, "md", CREAM, u - 0.2, u + 0.2, 0, 2.7, 0.1, 0.25)
     fence = [(13.8, -57.3), (23.0, -57.3), (23.0, -19.0)]    # precast yard wall [seen sv_S, aerial]
-    for a, b in [((-28.0, -57.6), (-17.1, -57.6)), *zip(fence, fence[1:])]:
+    for a, b in zip(fence, fence[1:]):
         ak.Wall(a, b).box(K, "lo", CREAM, 0, ak.Wall(a, b).L, 0, 2.9, -0.1, 0.1, back=True)
 
 
 def vestibule(K):
-    """N entrance [seen CANA photo, Bing; no OSM entrance node]: glazed vestibule (plan F02 bump) in a tall red
+    """N entrance [seen sv_NW_h146; no OSM entrance node]: glazed vestibule (plan F02 bump) in a gabled recess with a thin red
     frame, then a glazed walkway to the berm stair with two lower red arches. Door look [inferred]."""
-    ring = mk.ring([(9.4, 45.8), (14.0, 45.8), (14.0, 49.5), (9.4, 49.5)])
+    ring = mk.ring([(9.4, 44.7), (14.0, 44.7), (14.0, 49.5), (9.4, 49.5)])
     top = VESTIBULE_TOP
     _, e, n, wv = ak.walls(ring)
     bars = [3.6, 7.2]
@@ -366,24 +398,76 @@ def vestibule(K):
     ak.entrance(K, n, u0, u1, z=0.0, doors=2, leaf=1.0, head=2.5, top=3.4, recess=0.3, glass=GLASS,
                 frame=MULL, wall=MULL, stone=CREAM)
     K.poly("lo", ROOF, ring, top)
-    gable(K, ak.Wall((16.4, 45.83), (7.0, 45.83)), 0.0, 9.4, 0.0, 12.6, 16.4, 1.0, 0.0, 1.0)      # red gable on the blank wall [seen sv_NW_h146]
-    w = ak.Wall((16.4, 45.83), (7.0, 45.83))
-    K.face("lo", GLASS, [w.p(1.0, 0.04, 0), w.p(8.4, 0.04, 0), w.p(8.4, 0.04, 12.0), w.p(4.7, 0.04, 15.2), w.p(1.0, 0.04, 12.0)], (0, 1, 0))
+    # white wall with a gabled recess: splayed white reveal, thin red frame, glass [measured on sv_NW_h146]
+    w, c = ak.Wall((20.64, 45.83), (3.8, 45.83)), 8.94
+    path = [[w.p(c + h * s, o, z) for s, z in ((-1, 0), (-1, e), (0, pk), (1, e), (1, 0))]
+            for h, e, pk, o in ((4.5, 14.0, 16.5, 0.0), (3.75, 13.6, 15.7, -1.0), (3.3, 13.35, 15.15, -1.0), (3.3, 13.35, 15.15, -1.15))]
+    K.face("lo", CREAM, [w.p(0, 0, 0), path[0][0], path[0][1], path[0][2], w.p(c, 0, EAVE), w.p(0, 0, EAVE)], (0, 1, 0))
+    K.face("lo", CREAM, [w.p(w.L, 0, 0), path[0][4], path[0][3], path[0][2], w.p(c, 0, EAVE), w.p(w.L, 0, EAVE)], (0, 1, 0))
+    for p, q, red in zip(path, path[1:], (False, True, True)):
+        with K.tinted(RED if red else (1, 1, 1)):
+            for i, f in enumerate(((-1, 0), (-1, -1), (1, -1), (1, 0))):
+                K.face("lo", METAL if red else CREAM, [p[i], p[i + 1], q[i + 1], q[i]], (0, 1, 0) if q is path[2] else (w.t[0] * -f[0], 0.2, f[1]))
+    K.face("lo", GLASS, path[3], (0, 1, 0))
+    K.face("md", CREAM, [(*p[:2], 0.02) for p in (path[0][0], path[0][4], path[3][4], path[3][0])], (0, 0, 1))
     for i in range(1, 6):
-        u = 1.0 + 7.4 * i / 6
-        w.box(K, "md", METAL, u - 0.06, u + 0.06, top, 12.0 + 6.0 * (0.5 - abs(i / 6 - 0.5)), 0.04, 0.14)
-    w.box(K, "md", METAL, 1.0, 8.4, 11.9, 12.05, 0.04, 0.13)
-    # glazed gabled walkway x 10.4..15.6 out to the berm, three red gables [seen sv_NW_h146, sv_NE, aerial]
-    for s, x in ((-1, 10.4), (1, 15.6)):
-        K.face("lo", GLASS, [(x, 49.6, 4.0), (x, 65.0, 4.0), (13.0, 65.0, 5.6), (13.0, 49.6, 5.6)], (s, 0, 1))
-        K.face("md", GLASS, [(x, 49.6, 3.98), (x, 65.0, 3.98), (13.0, 65.0, 5.58), (13.0, 49.6, 5.58)], (-s, 0, -1))
-        ak.rod(K, "md", METAL, (x, 49.6, 4.0), (x, 65.0, 4.0), 0.12)
-        for i in range(13):
-            y = 49.7 + 15.2 * i / 12
-            ak.rod(K, "hi", METAL, (x, y, 4.05), (13.0, y, 5.65), 0.05)
-    for y in (53.0, 58.5, 64.0):
-        g = 0.33 + max(0.0, y - 52) * 0.27                   # ground rises to the berm walkway (+2.8 at y 60) [lidar]
-        gable(K, ak.Wall((16.8, y), (9.2, y)), 0.0, 7.6, 0.0, max(g + 3.0, 5.0), max(g + 5.2, 7.2), 0.6, -0.3, 0.3)
+        u = 6.6 * (i / 6 - 0.5)
+        w.box(K, "md", METAL, c + u - 0.05, c + u + 0.05, top, 15.15 - 1.8 * abs(u) / 3.3, -1.15, -1.06)
+    w.box(K, "md", METAL, c - 3.3, c + 3.3, 12.0, 12.12, -1.15, -1.07)
+    sign(K, w, 9.64, 17.7, 4.64, 17.75, 1.8)
+    # glazed gabled walkway out to the berm, level, under two red gables [measured on sv_NW_h146; lidar, aerial]. The real roof
+    # bends W at its N end; the S gable stands at y 48.5, here just N of the vestibule.
+    ya, yb, xm, ze, zr = 49.6, 62.5, 13.0, 7.0, 8.7
+    for s, x in ((-1, xm - 2.4), (1, xm + 2.4)):
+        K.face("lo", GLASS, [(x, ya, ze), (x, yb, ze), (xm, yb, zr), (xm, ya, zr)], (s, 0, 1))
+        K.face("md", GLASS, [(x, ya, ze - 0.02), (x, yb, ze - 0.02), (xm, yb, zr - 0.02), (xm, ya, zr - 0.02)], (-s, 0, -1))
+        ak.rod(K, "md", METAL, (x, ya, ze), (x, yb, ze), 0.12)
+        for i in range(11):
+            y = ya + 0.05 + (yb - ya - 0.1) * i / 10
+            ak.rod(K, "hi", METAL, (x, y, ze + 0.05), (xm, y, zr + 0.05), 0.05)
+    ak.rod(K, "md", METAL, (xm - 2.4, yb, ze), (xm + 2.4, yb, ze), 0.12)
+    for y in (50.2, 54.3):
+        gable(K, ak.Wall((xm + 2.85, y), (xm - 2.85, y)), 0.0, 5.7, 0.0, 8.2, 10.0, 0.6, -0.3, 0.3)
+
+
+class Pen:
+    """lettering.letters() draws into an mk.Builder; this forwards its faces to the Kit."""
+    def __init__(self, K):
+        self.K = K
+
+    def uv_flat(self, *_):
+        return None
+
+    def face(self, pts, _uv, tint, facing=None):
+        with self.K.tinted(tint):
+            self.K.face("md", CREAM, pts, facing)
+
+
+def sign(K, w, u, z, uc, zc, h):
+    """University name (two lines 6 m wide, centred on u, foot z) and crest (centre uc, foot zc, height h) [seen sv_NE_h233, sv_NW_h146]."""
+    for text, dz, cap in (("UNIVERSITY OF", 1.23, 0.55), ("CALGARY", 0.0, 1.0)):
+        letters(Pen(K), text, w.p(u, 0.05, z + dz), cap, right=w.t, tint=(0.12, 0.14, 0.15), max_w=6.0)
+
+    def patch(rgb, o, pts):
+        with K.tinted(rgb):
+            K.face("md", CREAM, [w.p(uc + a * h, o, zc + b * h) for a, b in pts], (*w.n, 0))
+
+    def both(pts):                                           # left half, top to foot -> closed symmetric outline
+        return pts + [(-a, b) for a, b in reversed(pts) if a]
+    red, gold, white, ink = (0.72, 0.14, 0.13), (1.0, 0.74, 0.38), (0.97, 0.97, 0.97), (0.22, 0.24, 0.32)
+    outer = [(-0.47, 0.44), (-0.4, 0.22), (-0.22, 0.07), (0, 0), (0.22, 0.07), (0.4, 0.22), (0.47, 0.44)]
+    inner = [(-0.385, 0.53), (-0.3, 0.33), (-0.16, 0.19), (0, 0.125), (0.16, 0.19), (0.3, 0.33), (0.385, 0.53)]
+    for i in range(6):                                       # motto ribbon with a dark edge
+        p, q, r, s_ = outer[i], outer[i + 1], inner[i + 1], inner[i]
+        patch(white, 0.06, [p, q, r, s_])
+        patch(ink, 0.03, [(p[0] * 1.05, p[1] - 0.03), (q[0] * 1.05, q[1] - 0.03), (r[0], r[1] + 0.03), (s_[0], s_[1] + 0.03)])
+    patch(red, 0.08, both([(-0.335, 1.0), (-0.335, 0.55), (-0.27, 0.38), (-0.14, 0.25), (0, 0.18)]))
+    patch(gold, 0.11, both([(-0.16, 0.79), (-0.31, 0.74), (-0.31, 0.55), (-0.25, 0.4), (-0.13, 0.28), (0, 0.215)]))
+    patch(white, 0.11, [(0.07, 0.9), (0.035, 0.96), (-0.035, 0.96), (-0.07, 0.9), (-0.035, 0.84), (0.035, 0.84)])
+    for k in (-1, 1):
+        patch(white, 0.11, [(k * a, b) for a, b in ((0.12, 0.85), (0.28, 0.85), (0.28, 0.96), (0.12, 0.96))])
+        patch(red, 0.14, [(k * a, b) for a, b in ((0.29, 0.62), (0.15, 0.5), (0.13, 0.36), (0.22, 0.42))])
+    patch(ink, 0.14, both([(-0.15, 0.7), (-0.07, 0.6), (-0.045, 0.46)]))
 
 
 def build():
@@ -396,6 +480,7 @@ def build():
     vestibule(K)
     portal(K, W_WALL, 31.4, 41.8)      # [seen aerial]
     portal(K, E_WALL, 13.7, 23.7)      # [seen sv_E]
+    sign(K, E_WALL, 40.45, 11.8, 40.45, 15.05, 2.75)
     return K
 
 
