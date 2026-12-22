@@ -5,48 +5,48 @@
     -114.1265308
   ],
   "height_m": 16.4,
-  "triangles": 4190,
-  "bytes": 78548,
-  "bytes_with_texture": 246344,
+  "triangles": 8072,
+  "bytes": 162116,
+  "bytes_with_texture": 266700,
   "draw_calls": 8,
   "materials": [
-    "cf_brick_brown",
+    "cf_aggregate",
+    "cf_brick_buff",
     "cf_glass_clear",
     "cf_glass_dark",
+    "cf_metal_white",
     "cf_mullion_black",
     "cf_mullion_silver",
-    "cf_precast_cream",
-    "cf_roof_gravel",
-    "cf_sandstone"
+    "cf_precast_cream"
   ],
   "lods": {
     "md": {
       "file": "EDC_md.glb",
-      "triangles": 3098,
-      "bytes": 63820,
-      "bytes_with_texture": 231616,
+      "triangles": 4396,
+      "bytes": 97004,
+      "bytes_with_texture": 201588,
       "draw_calls": 8,
       "materials": [
-        "cf_brick_brown",
+        "cf_aggregate",
+        "cf_brick_buff",
         "cf_glass_clear",
         "cf_glass_dark",
+        "cf_metal_white",
         "cf_mullion_black",
         "cf_mullion_silver",
-        "cf_precast_cream",
-        "cf_roof_gravel",
-        "cf_sandstone"
+        "cf_precast_cream"
       ]
     },
     "lo": {
       "file": "EDC_lo.glb",
-      "triangles": 254,
-      "bytes": 10276,
-      "bytes_with_texture": 62734,
+      "triangles": 1400,
+      "bytes": 29624,
+      "bytes_with_texture": 82874,
       "draw_calls": 3,
       "materials": [
+        "cf_aggregate",
         "cf_glass_dark",
-        "cf_precast_cream",
-        "cf_roof_gravel"
+        "cf_precast_cream"
       ]
     }
   },
@@ -55,5 +55,5 @@
   "osm": "way/4973050",
   "name": "Education Classroom Block",
   "storeys": 3,
-  "notes": "LiDAR roof 13.4 / penthouse 16.4 above z0; F04 penthouse placed on the Esri roof box; 3 m pilasters; ground floor recess from F01; entrances: SW main (OSM door), NE link (OSM door, brass) + 2 on its SE side, SE alcove door, SE service door"
+  "notes": "LiDAR roof 13.4 / penthouse 16.4 above z0; F04 penthouse; tray panels of 1.4 m between 1.6 m piers; ground floor recess from F01; entrances: SW main (OSM door), NE link (OSM door, brass) + 2 on its SE side, NE door beside the link, SE recess (2 pairs), SE service doors"
 }
