@@ -5,9 +5,9 @@
     -114.1320662
   ],
   "height_m": 30.2,
-  "triangles": 6547,
-  "bytes": 98236,
-  "bytes_with_texture": 119200,
+  "triangles": 8379,
+  "bytes": 112608,
+  "bytes_with_texture": 133572,
   "draw_calls": 8,
   "materials": [
     "cf_concrete_grey",
@@ -22,9 +22,9 @@
   "lods": {
     "md": {
       "file": "ENG_md.glb",
-      "triangles": 3997,
-      "bytes": 67140,
-      "bytes_with_texture": 88104,
+      "triangles": 5829,
+      "bytes": 80792,
+      "bytes_with_texture": 101756,
       "draw_calls": 7,
       "materials": [
         "cf_concrete_grey",
