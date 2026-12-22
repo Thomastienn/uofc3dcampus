@@ -32,18 +32,20 @@ export function osmLayer(st: Stage, look: (at: THREE.Vector3, size: number) => v
   st.scene.add(group);
   let on = false, shown: OsmPick | null = null;
   // made when first drawn: the layer is off for most visits
-  let mats: { thin: LineMaterial; thick: LineMaterial; dots: THREE.PointsMaterial; big: THREE.PointsMaterial } | null = null;
+  let mats: { thin: THREE.LineBasicMaterial; thick: LineMaterial; dots: THREE.PointsMaterial; big: THREE.PointsMaterial } | null = null;
   const materials = () => (mats ??= (() => {
     const map = dot(), line = { color: COLOR, depthTest: false, depthWrite: false, transparent: true, toneMapped: false };
     const points = { map, sizeAttenuation: false, depthTest: false, depthWrite: false, transparent: true, toneMapped: false };
-    return { thin: new LineMaterial({ ...line, linewidth: 1.5 }), thick: new LineMaterial({ ...line, linewidth: 5 }),
+    // 50,000 segments: as LineMaterial's wide ones they cost a weak GPU more than all of campus, as the GPU's own 1 px lines next to nothing
+    return { thin: new THREE.LineBasicMaterial(line), thick: new LineMaterial({ ...line, linewidth: 5 }),
       dots: new THREE.PointsMaterial({ ...points, size: 8 }), big: new THREE.PointsMaterial({ ...points, size: 20 }) };
   })());
 
   const up = (x: number, z: number) => [x, st.y(x, z) + LIFT, z];
-  function draw(to: THREE.Group, points: [number, number][], lines: number[][], line: LineMaterial, point: THREE.PointsMaterial, order: number) {
+  function draw(to: THREE.Group, points: [number, number][], lines: number[][], line: LineMaterial | THREE.LineBasicMaterial, point: THREE.PointsMaterial, order: number) {
     const seg = lines.flatMap((l) => along(l, STEP).flatMap(([x, z], i, all) => (i ? [...up(...all[i - 1]), ...up(x, z)] : [])));
-    if (seg.length) to.add(new LineSegments2(new LineSegmentsGeometry().setPositions(seg), line));
+    if (seg.length) to.add(line instanceof LineMaterial ? new LineSegments2(new LineSegmentsGeometry().setPositions(seg), line)
+      : new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(seg, 3)), line));
     if (points.length) to.add(new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(points.flatMap((p) => up(...p)), 3)), point));
     for (const o of to.children) o.renderOrder = order;
   }
@@ -53,7 +55,7 @@ export function osmLayer(st: Stage, look: (at: THREE.Vector3, size: number) => v
   function showPick(pick: OsmPick | null) {
     clear(mark);
     const { data } = osm.get(), top = pick?.open.at(-1);
-    materials().thin.opacity = top ? 0.3 : 0.75; // the marked one stands out
+    materials().thin.opacity = top ? 0.3 : 1; // the marked one stands out
     if (!pick || !data) return;
     const { at: points, lines } = top ? shapeOf(data, top) : { at: [[pick.x, pick.z] as [number, number]], lines: [] };
     draw(mark, points, lines, materials().thick, materials().big, 10);
