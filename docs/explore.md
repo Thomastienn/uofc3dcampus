@@ -36,7 +36,7 @@ Use **Floor** to change levels. You keep your spot and the way you look, so a st
 
 ![Tap a room or hallway on the expanded floor plan](explore/floor.jpg)
 
-The walls, doorways and room labels follow the campus plans. Where a plan shows no doorway into a room, the wall stays closed: use the ghost, the floor map or **Teleport** to get in. Landing points move to nearby walkable space. Some floors have limited detail. Signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions.
+The walls, doorways and room labels follow the campus plans. Where a plan shows no doorway into a room, the wall stays closed: use the ghost, the floor map or **Teleport** to get in. Landing points move to nearby walkable space. Some floors have limited detail. Signs and furnishings are illustrative. Study-space and library listings inform furniture layouts in rooms with a known use and capacity. Other rooms can be empty. Use the campus map for accessibility information and directions. A stair takes its flights from the tread lines of its plans, and climbs the way they show: the flight cut by a break line, or the only one on the lowest floor, goes up first. Where no floor of a stairwell draws its treads (about a third, such as the library's), its flights are a guess from the outline and the doors, `guess` in `data/props.json`: on stairs whose plans do draw them, the same guess gets the way up right for 87% and the side it starts on for about half.
 
 ## What the insides look like
 

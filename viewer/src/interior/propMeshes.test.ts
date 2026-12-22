@@ -16,7 +16,7 @@ test("furniture and stairs that failed to load are asked for again", async (t) =
   t.mock.method(globalThis, "fetch", async (url: string | Request) => {
     const list = url === "/props.json";
     if (list ? !props : !glbs) throw new TypeError("Failed to fetch");
-    return new Response(JSON.stringify(list ? { "AB/1": [{ kind: "stair", x: 0, z: 0, rot: 0 }, { kind: "item", model: "paint", x: 0, z: 0, rot: 0 }] } : { asset: { version: "2.0" }, scenes: [{}], scene: 0 }));
+    return new Response(JSON.stringify(list ? { "AB/1": [{ kind: "stair", x: 0, z: 0, rot: 0, runs: [{ x: 0, z: 0, rot: 0, w: 1, d: 3, n: 12 }] }, { kind: "item", model: "paint", x: 0, z: 0, rot: 0 }] } : { asset: { version: "2.0" }, scenes: [{}], scene: 0 }));
   });
   const campus = campusScene(() => 0), scene = new THREE.Group(), indoor = new THREE.Group();
   campus.add({ id: "AB", base: 0, floors: [{ id: "AB/1", y: 0, group: new THREE.Group() }] } as unknown as Built);

@@ -20,6 +20,7 @@ import type { Places } from "../src/map/places/places.ts";
 import { authoredProps, checkInteriors, type Bounds, type InteriorFile } from "../src/interior/authored.ts";
 import { placeProps } from "../src/interior/placeProps.ts";
 import { floorProps } from "../src/interior/planProps/props.ts";
+import { stairWells } from "../src/interior/planProps/wells.ts";
 import { roomProps, type Water } from "../src/interior/roomProps.ts";
 import type { RoomUse } from "../src/interior/roomUse/recipes.ts";
 import { studyFurniture } from "../src/interior/roomUse/study.ts";
@@ -151,13 +152,14 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
 
   // doors come from the graph (rebuilt above when stale)
   const graph: NavGraph | null = existsSync(DATA + `graph/${b.id}.json`) ? drawn(read(`graph/${b.id}.json`)) : null;
+  const wells = graph ? stairWells(d.floors, layout.buildings[b.id].floors, graph) : undefined;
   let props = 0;
   for (const floor of d.floors) {
     const keep = planFilter(floor);
     const x = layout.buildings[b.id].floors[floor.id];
     const own = x ? authoredProps(floor, x, authored, placeById, models) : { props: [], warnings: [] };
     for (const w of own.warnings) console.warn(`WARNING data/interiors ${w}`);
-    const p = x ? [...floorProps(floor, x, graph, x.y === 0), ...placeProps(floor, x, graph, places), ...own.props] : [];
+    const p = x ? [...floorProps(floor, x, graph, x.y === 0, wells), ...placeProps(floor, x, graph, places), ...own.props] : [];
     if (x) p.push(...roomProps(floor, x, graph, water, p));
     if (x) {
       const u = roomUseProps(floor, x, graph, (label) => {

@@ -41,3 +41,7 @@ route-phone-ENA ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&from=U
 route-ICT ?quality=verylow&time=13:00&date=07-15&weather=20&from=ICT%20102&to=KNB%20126 the same routes on a desktop: both ends show beside the panel
 route-ENA ?quality=verylow&time=13:00&date=07-15&weather=20&from=University%20station&to=ENA%20101 the same
 room-phone-ST148 ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&place=ST%20148 a picked room filled a phone screen with no building edge or way in to place it by (issue 24); 40 m around it show, the building edge and the automatic doors too, and SS does not stand in front
+stair-AB ?shot&b=AB&floor=3&quality=low#cam=45.7,287,26,65,60 stairs were one box climbing whichever way their treads were drawn; up from the door on the left on the flight nearest the hall, back beside it
+stair-MH ?shot&b=MH&floor=2&quality=low#cam=-42.9,-67.2,24,55,180 the same: the wide stair turns a corner, two flights at a right angle
+stair-ES ?shot&b=ES&floor=3&quality=low#cam=82.3,-253,26,65,0 the same: first flight away from the west doors, second back to them
+stair-TFDL ?shot&b=TFDL&floor=3&quality=low#cam=29.6,95,30,60,0 no plan draws its treads: a guess, two flights along the side walls in the square part, none through the L's inner corner

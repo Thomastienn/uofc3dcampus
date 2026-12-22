@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Point } from "../../../../schema/floorplan";
+import { flights } from "./flights.ts";
+import type { Seg } from "./shapes.ts";
+import { climbs, stairProp, type Well } from "./stairs.ts";
+
+// a stairwell 3 m wide (x) and 6 m long (z), its door at the z = 0 end
+const POLY: Point[] = [[0, 0], [3, 0], [3, 6], [0, 6]];
+/** Tread lines 0.28 m apart from z0, in the left or right half. */
+const treads = (side: 0 | 1, n: number, z0 = 1.5): Seg[] => Array.from({ length: n }, (_, i) => [[0.1 + 1.5 * side, z0 + 0.28 * i], [1.4 + 1.5 * side, z0 + 0.28 * i]]);
+/** The same flight with a break line across it: four treads cut short by it. */
+const cut = (side: 0 | 1): Seg[] => [...treads(side, 11).map((s, i): Seg => (i > 3 && i < 8 ? [s[0], [s[0][0] + 0.5, s[0][1]]] : s)), [[0.1 + 1.5 * side, 3.6], [1.4 + 1.5 * side, 2.7]]];
+const well = (id: string, segs: Seg[], up?: string, extra: Partial<Well> = {}): Well => {
+  const all = flights(segs, 2);
+  return { id, poly: POLY, doors: [[1.5, 0]], flights: all.filter((f) => f.n > 2), small: all.filter((f) => f.n === 2), up, ...extra };
+};
+const side = (c: { x: number }) => (c.x < 1.5 ? 0 : 1);
+
+test("a flight cut by its break line is one flight, and known as cut", () => {
+  const [a, b, ...more] = flights([...cut(0), ...treads(1, 11)]).sort((p, q) => p.x - q.x);
+  assert.equal(more.length, 0);
+  assert.deepEqual([a.n, b.n, b.ragged], [11, 11, 0]);
+  assert.ok(a.ragged >= 2);
+});
+
+test("up from the door along the flight the plan cuts, back along the other", () => {
+  for (const s of [0, 1] as const) {
+    const other = (1 - s) as 0 | 1;
+    const { run, guess } = climbs([well("1", [...cut(s), ...treads(other, 11)], "2"), well("2", [...treads(0, 11), ...treads(1, 11)])]).get("1")!;
+    assert.equal(guess, false);
+    assert.deepEqual(run.map(side), [s, other]);
+    assert.ok(run[0].uz > 0.99 && run[1].uz < -0.99, "away from the door, then back to it");
+  }
+});
+
+test("the lowest floor draws only the first flight; every floor above climbs the same way", () => {
+  const both = [...treads(0, 11), ...treads(1, 11)];
+  const all = climbs([well("1", treads(1, 5), "2"), well("2", both, "3"), well("3", [], "4"), well("4", both)]);
+  assert.deepEqual(["1", "2", "3"].map((id) => all.get(id)!.run.map(side)), [[1, 0], [1, 0], [1, 0]]);
+  assert.equal(all.get("1")!.run[0].n, 11); // as long as the floor above draws it
+  assert.ok(!all.has("4"), "nothing climbs from the top");
+});
+
+test("no treads on any floor: a marked guess, two flights along the longer side, up from the door", () => {
+  const { run, guess } = climbs([well("1", [], "2"), well("2", [])]).get("1")!;
+  assert.ok(guess);
+  assert.equal(run.length, 2);
+  assert.ok(run[0].uz > 0.99 && run[1].uz < -0.99);
+  const far = climbs([well("1", [], "2", { doors: [[1.5, 6]] }), well("2", [], undefined, { doors: [[1.5, 6]] })]).get("1")!.run;
+  assert.ok(far[0].uz < -0.99, "the door at the other end turns it round");
+});
+
+test("the prop: box up the first flight, a landing past both flights to the wall", () => {
+  const w = well("1", [...cut(0), ...treads(1, 11)], "2");
+  const p = stairProp(w, climbs([w, well("2", [])]).get("1")!);
+  assert.deepEqual([p.x, p.z, p.rot + 0, p.w, p.d, p.guess], [1.5, 3, 0, 3, 6, undefined]);
+  const between = p.pads!.filter((q) => q.after === 0);
+  assert.ok(between.length >= 2 && between.every((q) => q.z - q.d / 2 > 4.2 && q.z + q.d / 2 <= 6.05));
+});

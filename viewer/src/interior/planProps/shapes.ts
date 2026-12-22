@@ -1,6 +1,5 @@
 // Segments, polylines and oriented boxes on a floor's world points, and a box as a prop. Pure.
 import type { BoxProp, Point } from "../../../../schema/floorplan";
-import { inside } from "../../geometry.ts";
 
 export const SAME = 0.15; // m, lines (and pillars) closer than this are one: the plans draw many tread lines twice
 
@@ -23,19 +22,6 @@ export function box(pts: Point[], ux: number, uz: number): Box {
   }
   const u = (u0 + u1) / 2, v = (v0 + v1) / 2;
   return { x: u * ux + v * uz, z: u * uz - v * ux, ux, uz, w: v1 - v0, d: u1 - u0 };
-}
-
-/** b shrunk about its centre until its corners (less a 0.1 m wall margin) are inside poly.
- * The largest of one or both sides shortened by up to half. */
-export function inscribed(b: Box, poly: Point[]): Box {
-  const fits = (w: number, d: number) => [[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([sx, sz]) => {
-    const hx = sx * (w / 2 - 0.1), hz = sz * (d / 2 - 0.1);
-    return inside([b.x + hx * b.uz + hz * b.ux, b.z - hx * b.ux + hz * b.uz], poly);
-  });
-  const ks = Array.from({ length: 11 }, (_, i) => 1 - 0.05 * i);
-  const sizes = ks.flatMap((k) => [[b.w, b.d * k], [b.w * k, b.d], [b.w * k, b.d * k]]).sort((p, q) => q[0] * q[1] - p[0] * p[1]);
-  const [w, d] = sizes.find(([w, d]) => fits(w, d)) ?? [b.w, b.d]; // none: centre outside, an L-shaped or spiral stair
-  return { ...b, w, d };
 }
 
 /** Smallest-area box aligned with one of the outline's edges. */

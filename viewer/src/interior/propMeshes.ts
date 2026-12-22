@@ -166,10 +166,10 @@ export function propMeshes({ scene, camera, redraw, part, invalidateAO }: Stage,
         const { x, z, rot, w = 1, d = 1 } = p;
         if (p.kind === "stair" || p.kind === "steps" || p.kind === "ramp" || p.kind === "rail") {
           if (p.kind === "stair") stairs.push({ f, p });
-          const turn = new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z);
-          for (const s of p.kind === "stair" ? stairPieces(w, d, STOREY, p.treads, p.flights) : levelPieces(p.kind, w, d, p.treads)) {
+          const turn = p.kind === "stair" ? new THREE.Matrix4() : new THREE.Matrix4().makeRotationY(rot).setPosition(x, 0, z); // a stair's pieces are in the world
+          for (const s of p.kind === "stair" ? stairPieces(p, STOREY) : levelPieces(p.kind, w, d, p.treads)) {
             m.position.set(s.x, s.y, s.z);
-            m.rotation.set(-(s.pitch ?? 0), 0, 0);
+            m.rotation.set(-(s.pitch ?? 0), s.rot ?? 0, 0, "YXZ");
             m.scale.set(s.w, s.h, s.d);
             m.updateMatrix();
             add(s.part, m.matrix.premultiply(turn));
