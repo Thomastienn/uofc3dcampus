@@ -6,8 +6,8 @@
   ],
   "height_m": 4.0,
   "triangles": 744,
-  "bytes": 12216,
-  "bytes_with_texture": 172354,
+  "bytes": 12212,
+  "bytes_with_texture": 172350,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,8 +27,8 @@
     "md": {
       "file": "SPT_CASCADE_COURTS_md.glb",
       "triangles": 744,
-      "bytes": 12224,
-      "bytes_with_texture": 172362,
+      "bytes": 12220,
+      "bytes_with_texture": 172358,
       "draw_calls": 1,
       "materials": 1
     },
@@ -43,7 +43,7 @@
   },
   "name": "Cascade Athletic Courts",
   "levels": {
-    "pitch_fill_z": -0.91,
+    "pitch_fill_z": -0.21,
     "terrain_m_at_origin": -0.55,
     "note": "objects stand on data/terrain.json, relative to the origin"
   },

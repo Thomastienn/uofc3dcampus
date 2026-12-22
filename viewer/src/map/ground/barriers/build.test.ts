@@ -21,13 +21,13 @@ test("a fence stands on the ground and leaves a gate where a way crosses it", ()
   assert.ok(gated.fillPos.length > 0);
   assert.ok(axis(gated, 0).every((x) => x <= 8 || x >= 12));
   assert.ok(axis(gated, 0).some((x) => x > 7.5 && x < 8)); // only as wide as the way
-  assert.deepEqual([Math.min(...axis(whole, 1)), Math.max(...axis(whole, 1))].map(r2), [-0.8, 0.7]);
+  assert.deepEqual([Math.min(...axis(whole, 1)), Math.max(...axis(whole, 1))].map(r2), [-0.1, 1.4]);
 });
 
 // only what the mapped barriers add: the survey's own fences are projected out of the way
 const build = (lines: Barrier[], spots: Spot[] = [], ways: Way[] = []) => barriers(lines, spots, ways, flat, () => [0, 0]);
 const line = (barrier: string, tags = {}, type: string | null = null): Barrier => ({ barrier, type, line: [[0, 0], [20, 0]], tags });
-const top = (b: Batch) => r2(Math.max(...axis(b, 1)) + 0.8);
+const top = (b: Batch) => r2(Math.max(...axis(b, 1)) + 0.1);
 
 test("each kind of barrier stands at its tagged height, else its usual one", () => {
   assert.equal(build([]).fillPos.length, 0);

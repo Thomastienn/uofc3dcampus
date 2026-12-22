@@ -115,7 +115,7 @@ def main(render=True):
          "osm_ways": {"stone": "node/2762720947"},
          "note": "Apple Look Around (view only) and Esri imagery, about 0.3-0.5 m; paving rings, bollard lights "
                  "and the stone's surface detail not modelled"},
-        render=render)
+        render=render, ground=od.mt.PLAZA)
 
 
 if __name__ == "__main__":

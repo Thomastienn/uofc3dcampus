@@ -4,7 +4,7 @@
     51.0781805,
     -114.1327376
   ],
-  "height_m": 2.95,
+  "height_m": 3.65,
   "triangles": 110,
   "bytes": 4872,
   "bytes_with_texture": 165010,
@@ -27,21 +27,21 @@
     "md": {
       "file": "STR_LINK_KNB_md.glb",
       "triangles": 110,
-      "bytes": 4876,
-      "bytes_with_texture": 165014,
+      "bytes": 4880,
+      "bytes_with_texture": 165018,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "STR_LINK_KNB_lo.glb",
       "triangles": 110,
-      "bytes": 4876,
-      "bytes_with_texture": 165014,
+      "bytes": 4880,
+      "bytes_with_texture": 165018,
       "draw_calls": 1,
       "materials": 1
     }
   },
   "name": null,
-  "ground_floor_z": -1.27,
+  "ground_floor_z": -0.57,
   "notes": "Glazed one-storey link; only its north-west face was seen at street level."
 }

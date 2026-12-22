@@ -49,6 +49,7 @@ RIB_W, RIB_D, BAYS = 0.2, 0.5, 42         # 43 thin ribs per long face
 S_TOP, SOFFIT, RAISED = 3.45, 2.8, 4.9    # south podium roof edge, its fascia's underside, raised roof of the SW wing [lidar]
 N_LOW, N_POD, N_BAR = 3.75, 4.4, 4.9      # north podium: low roof between the pods, pods, north bar [lidar]
 PLINTH = -6.2                             # grade falls to the SE (lowest at the SE tip) [lidar]
+DZ = -0.5                                 # viewer base (1110.7 m asl, floor 01 at the S lobby) - height datum below; build() lifts the model by it
 PLAZA, N_GRADE = -0.55, 0.8               # ground at the S lobby; ground at the W end and N path [lidar]
 PH, STACK_TOP = 3.65, 31.8                # penthouse over the roof, exhaust drum tops [lidar]
 
@@ -453,12 +454,19 @@ def build():
     tower(K, mk.ring(O["floors"]["02"]["polygons"][0]["exterior"]))
     roofscape(K)
     podium(K, POD)
+    for fs in K.parts.values():                       # z 0 = viewer base (see DZ)
+        fs[:] = [[(x, y, z - DZ) for x, y, z in f] for f in fs]
     return K
 
 
+def lowered(cams):
+    """The review cameras in the exported model's heights."""
+    return {n: (((*c[0][:2], c[0][2] - DZ), (*c[1][:2], c[1][2] - DZ), *c[2:]), size) for n, (c, size) in cams.items()}
+
+
 def main(render=True):
-    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, {**CAMERAS, **ent_cams()}, render, views=VIEWS, name="Science B",
-                  storeys=6, notes="z0 = 1111.2 m asl (HRDEM); S plaza -0.55, N and W grade +0.8, SE tip -6")
+    return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, lowered({**CAMERAS, **ent_cams()}), render, views=lowered(VIEWS), name="Science B",
+                  storeys=6, notes="z0 = 1110.7 m asl (viewer base, the S lobby floor); N and W grade +1.3, SE tip -5.5")
 
 
 if __name__ == "__main__":

@@ -158,11 +158,12 @@ def build():
 def main(render=True, max_tris=1500, max_bytes=250_000):
     mk.reset()
     obj = mk.finish(build(), CODE)
+    mt.stand(obj, mt.LAWN)
     bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
                          name="Garden of Learning", artist="Katie Ohe", year=1996)
     if render:
-        mk.render_setup()
+        mk.render_setup()[0].location.z = mt.LAWN
         mk.render(os.path.join(OUT, "renders", "overview.png"), ((-9.0, -10.0, 5.5), (0.0, 0.0, 1.2), 35.0), (960, 640))
         # roughly the view of the view-only waymarking photos (from the south-west, low)
         mk.render(os.path.join(OUT, "renders", "view_only", "wm_sw.png"), ((-3.0, -9.5, 1.6), (0.0, 0.0, 1.3), 30.0), (700, 480))

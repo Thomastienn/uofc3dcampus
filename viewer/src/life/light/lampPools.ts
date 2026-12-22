@@ -5,8 +5,8 @@ import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { noAO } from "./noAO";
 
-/** Over the map fills (0.71-0.95 m under the terrain height, map/osmGround.ts) and building ground patches (0.3-0.5, campus/building.ts). */
-const LIFT = -0.25;
+/** Over the map fills (0.01-0.25 m under the terrain height, map/osmGround.ts). */
+const LIFT = 0.05;
 const UP = new THREE.Vector3(0, 1, 0);
 /** Pool radius in lamp heights: the tail is ~6% at the rim. */
 const REACH = 4;

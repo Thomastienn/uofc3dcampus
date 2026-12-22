@@ -6,8 +6,8 @@
   ],
   "height_m": 4.2,
   "triangles": 240,
-  "bytes": 6476,
-  "bytes_with_texture": 166608,
+  "bytes": 6428,
+  "bytes_with_texture": 166566,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "STR_TANKS_EEEL_md.glb",
       "triangles": 240,
-      "bytes": 6480,
-      "bytes_with_texture": 166612,
+      "bytes": 6436,
+      "bytes_with_texture": 166574,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "STR_TANKS_EEEL_lo.glb",
       "triangles": 240,
-      "bytes": 6480,
-      "bytes_with_texture": 166612,
+      "bytes": 6436,
+      "bytes_with_texture": 166574,
       "draw_calls": 1,
       "materials": 1
     }

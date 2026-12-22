@@ -8,7 +8,7 @@ the parts that every site repeats. Run a site inside Blender (headless is fine):
 
 Frame: +X east, +Y north, +Z up, metres; origin = the site's centroid_latlon, projected like the
 viewer (viewer/src/campus/model.ts). The viewer stands a model at the terrain height of its origin and
-draws the map fills 0.71-0.95 m below the terrain (pitch fill at -0.91, viewer/src/map/ground/osmGround.ts).
+draws the map fills 0.01-0.25 m below the terrain (pitch fill at -0.21, viewer/src/map/ground/osmGround.ts).
 A site spans up to 130 m of sloping ground, so every object here stands on the terrain under it
 (data/terrain.json, same interpolation as viewer/src/map/ground/terrain.ts), relative to the origin.
 """
@@ -33,7 +33,7 @@ import modelkit as mk  # noqa: E402
 LAT0, LON0, R = 51.078, -114.13, 6371008.8
 RAD = math.pi / 180
 KX, KY = RAD * R * math.cos(LAT0 * RAD), RAD * R
-FILL = -0.91        # pitch fill below the terrain (osmGround.ts MAP_KINDS.pitch.y)
+FILL = -0.21        # pitch fill below the terrain (osmGround.ts MAP_KINDS.pitch.y)
 SINK = 0.15         # feet go this far under the fill, so a slope inside a footprint leaves no gap
 
 WHITE, ONE = (1, 1, 1), (1, 1, 1)

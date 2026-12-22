@@ -35,7 +35,7 @@ DECK_W, STRIP_W = 2.3, 1.8
 RAIL_WEST = ((-12.7, -7.0), (-9.6, 9.5))  # walkway's west edge, along the west pond [sat + seen pw_0]
 RAIL_PATH = ((-13.6, -7.3), (-21.6, 8.6))  # diagonal path's east edge, the west pond's west side [sat + seen wk_0]
 RAIL_PATH_W = ((-16.3, -8.6), (-20.6, 0.0))  # its west edge by the planted bank, south half only [seen wk_0]
-WATER = 0.9                               # fascia depth: the viewer draws water 0.87 m under the ground there
+WATER = 0.9                               # fascia depth: well under the water, drawn 0.17 m below the ground there
 
 
 def g(x, y):

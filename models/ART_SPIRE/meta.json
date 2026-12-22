@@ -6,8 +6,8 @@
   ],
   "height_m": 20.0,
   "triangles": 508,
-  "bytes": 10900,
-  "bytes_with_texture": 171032,
+  "bytes": 11128,
+  "bytes_with_texture": 171266,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "ART_SPIRE_md.glb",
       "triangles": 508,
-      "bytes": 10904,
-      "bytes_with_texture": 171036,
+      "bytes": 11136,
+      "bytes_with_texture": 171274,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_SPIRE_lo.glb",
       "triangles": 508,
-      "bytes": 10904,
-      "bytes_with_texture": 171036,
+      "bytes": 11136,
+      "bytes_with_texture": 171274,
       "draw_calls": 1,
       "materials": 1
     }

@@ -73,17 +73,20 @@ def bar(B, a, b, w, h, tint):
     prism(B, ring, lo, [z + h for z in lo], tint, bottom=True)
 
 
-def pipeline(code, here, origin, osm, build, height, views, extra, render=True, max_tris=6000, max_bytes=250_000):
+def pipeline(code, here, origin, osm, build, height, views, extra, render=True, max_tris=6000, max_bytes=250_000, ground=None):
+    """ground: for a model built standing on z = 0, the drawn fill to put it on (mt.stand)."""
     out = os.environ.get("MK_OUT") or here
     mk.reset()
     B = mk.Builder()
     build(B)
     obj = mk.finish(B, code)
+    if ground is not None:
+        mt.stand(obj, ground)
     bud, lods = mt.export(obj, out, code, max_tris, max_bytes)
     meta = mk.write_meta(out, code, {"centroid_latlon": list(origin), "osm": {"id": osm}}, height,
                          bud, 0, lods=lods, **extra)
     if render:
-        mk.render_setup()
+        mk.render_setup()[0].location.z = ground or 0
         for name, cam in views.items():
             mk.render(os.path.join(out, "renders", f"{name}.png"), cam, (960, 640))
     print("MODEL", meta)

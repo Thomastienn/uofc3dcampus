@@ -6,8 +6,8 @@
   ],
   "height_m": 3.45,
   "triangles": 44,
-  "bytes": 3008,
-  "bytes_with_texture": 163140,
+  "bytes": 3004,
+  "bytes_with_texture": 163142,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "STR_SOLAR_LOT_NW_md.glb",
       "triangles": 44,
-      "bytes": 3016,
-      "bytes_with_texture": 163148,
+      "bytes": 3012,
+      "bytes_with_texture": 163150,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "STR_SOLAR_LOT_NW_lo.glb",
       "triangles": 44,
-      "bytes": 3016,
-      "bytes_with_texture": 163148,
+      "bytes": 3012,
+      "bytes_with_texture": 163150,
       "draw_calls": 1,
       "materials": 1
     }

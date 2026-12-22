@@ -1,4 +1,4 @@
-"""Facade patches and UV clean-up for the small service structures (STR_DOCK_ENC, STR_HUT_OVAL_W, STR_LINK_KNB).
+"""Facade patches and UV clean-up for the small service structures (STR_HUT_OVAL_W, STR_LINK_KNB).
 Exported through models/_residence/reskit.py, which also keeps <CODE>.blend.
 """
 

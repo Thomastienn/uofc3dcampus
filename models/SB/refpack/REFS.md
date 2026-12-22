@@ -6,7 +6,8 @@ Marks: **[seen]** = visible in a listed photo. **[lidar]** = NRCan HRDEM 1 m, 20
 **[inferred]** = deduced, not seen.
 
 Model frame: metres, +X east, +Y north, origin = vertex-mean centroid of OSM way/539325875 (51.0794614, -114.1293176).
-z = 0 is 1111.2 m asl. Ground: S plaza -0.55, W end and N path +0.8, E side -0.7 to -1.5, SE tip -6 [lidar].
+Heights in build.py and below are from 1111.2 m asl; build() lifts the model by 0.5 (DZ), so the exported z 0 is
+floor 01 at the S lobby = 1110.7 m asl, the viewer base (data/floor_levels.json). Ground: S plaza -0.55, W end and N path +0.8, E side -0.7 to -1.5, SE tip -6 [lidar].
 
 ## Sources
 

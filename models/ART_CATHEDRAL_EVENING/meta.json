@@ -6,8 +6,8 @@
   ],
   "height_m": 2.16,
   "triangles": 132,
-  "bytes": 4592,
-  "bytes_with_texture": 164724,
+  "bytes": 4596,
+  "bytes_with_texture": 164734,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "ART_CATHEDRAL_EVENING_md.glb",
       "triangles": 132,
-      "bytes": 4600,
-      "bytes_with_texture": 164732,
+      "bytes": 4604,
+      "bytes_with_texture": 164742,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_CATHEDRAL_EVENING_lo.glb",
       "triangles": 132,
-      "bytes": 4600,
-      "bytes_with_texture": 164732,
+      "bytes": 4604,
+      "bytes_with_texture": 164742,
       "draw_calls": 1,
       "materials": 1
     }

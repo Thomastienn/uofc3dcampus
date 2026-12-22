@@ -27,7 +27,7 @@ import modelkit as mk  # noqa: E402
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 sys.path.insert(0, HERE)
-from owgeo import (LAT0, LON0, KX, KY, PAVED, FLOOR_PAD, ONE, at, ground, Frame,  # noqa: E402
+from owgeo import (LAT0, LON0, KX, KY, PAVED, ONE, at, ground, Frame,  # noqa: E402
                    use, face, hull, box, frustum, bar)
 
 O = {"centroid_latlon": [LAT0, LON0], "osm": None}
@@ -109,7 +109,7 @@ def shelter(B):
 def pavilion(B):
     # square hut with cut corners (3.4 and 1.7 m sides, as on the Kananaskis-side floor plan outline), one long
     # face normal on bearing 104; centre triangulated from three views
-    F = Frame(51.0764029, -114.1332609, 104, FLOOR_PAD)          # u+ = bearing 104, v+ = bearing 194
+    F = Frame(51.0764029, -114.1332609, 104, PAVED)              # u+ = bearing 104, v+ = bearing 194
     tan, roof = (0.48, 0.43, 0.37), (0.45, 0.42, 0.37)           # taupe frames and roof [seen, SV Jul 2026]
     R = 2.9                                                      # half width across the long faces
 

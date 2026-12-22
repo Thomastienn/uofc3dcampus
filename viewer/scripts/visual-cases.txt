@@ -29,6 +29,13 @@ floor-SS ?shot&b=SS&floor=1&quality=verylow#cam=210,-126,60,50,0 the same: its u
 found-campus ?quality=verylow&numbers&time=13:00&date=11-16&weather=10 not a bug: Campus in numbers open, its headings folded; with a data/found (bake/findings.ts) a value under each, else "No figures for the campus yet."
 found-building ?quality=verylow&b=ST&time=13:00&date=11-16&weather=10 not a bug: Science Theatres' card, the findings' headings after About this building, folded, Sources last
 found-year ?quality=verylow&year=2010&time=13:00&date=11-16&weather=10 not a bug: the year card with the campus figures for 2010, and no line for a figure that has none that year
+ground-tfdl ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-6,59,18,6,67 the glass doors stood 0.75 m over the path, all buildings hovered (fills lay under the terrain height); path and sill must meet
+ground-knb ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-197.9,-24.9,16,5,150 walls ended in the air over the lawn; a concrete foot must run into the grass
+ground-ab ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-1,229,16,8,150 the ground was dug down to floor 01, 2.9 m under the north doors; the walk must reach them
+ground-eng ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-113,-214,20,8,0 the plaza broke off before the 01 doors; it must run up to them
+ground-trb-stairs ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=142,-256,17,14,250 the trailer's deck and steps were in the ground up to the doors; three steps must lead up from the walk
+ground-tfdl-steps ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=29,47,17,14,240 the five steps to the east doors were buried; they must rise from the plaza
+ground-rc-dock ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-104,216,17,14,330 the dock and both service doors were 0.7 m in the ground; the dock must stand over the yard
 route-phone-ICT ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&from=ICT%20102&to=KNB%20126 the route opened with neither end on screen (issue 24): both ends show between the search bar and the sheet
 route-phone-ENA ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&from=University%20station&to=ENA%20101 the same
 route-ICT ?quality=verylow&time=13:00&date=07-15&weather=20&from=ICT%20102&to=KNB%20126 the same routes on a desktop: both ends show beside the panel

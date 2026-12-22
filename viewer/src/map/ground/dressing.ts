@@ -18,9 +18,6 @@ import { gotBanks, type Banks } from "./snowbanks";
 import { stopSigns } from "./stopSigns";
 import { hash, pickTree, type Variant } from "./instancing/variants";
 
-/** m under the terrain height a model's origin (its lowest point) goes by default: the old floorplan lawn height (no longer drawn),
- *  which props, stops and trains have stood on since the map came in. The OSM fills lie lower (MAP_KINDS y). */
-const SINK = -0.5;
 /** Trees step down once more, to very low's crown (foliage.ts CROWN): a hull and a few cards read as a tree from there. */
 const TREE_UNTIL: Record<Level, number> = { high: 100, medium: 260, low: 420, verylow: Infinity };
 const CAR_UNTIL: Record<Level, number> = { high: 90, medium: 280, low: Infinity, verylow: Infinity };
@@ -29,7 +26,7 @@ const PROP_UNTIL: Record<Level, number> = { high: 80, medium: 220, low: Infinity
 const SOLO_PROP = new Set(["flagpole", "signal_mast", "ped_signal"]);
 const LAMP_PROP = new Set(["lamp", "road_lamp"]);
 
-/** A copy of a model: map position, rotation.y, scale, instance colour, height over the terrain (default SINK). */
+/** A copy of a model: map position, rotation.y, scale, instance colour, height over the terrain (default the rails: the trains). */
 interface At { x: number; z: number; turn: number; size?: number; color?: THREE.Color; y?: number }
 /** 0..1 per spot: a copy draws at a level while this is under the share Graphics gives (quality.ts), so a lower level shows a subset of a higher one. */
 const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
@@ -44,11 +41,11 @@ export async function loadMap(st: Stage) {
   // unpack osm.bin in a block so long-lived onLevel/plant/park closures never pin the 10 MB ArrayBuffer or ground/bank/mover JSON
   let treePts!: { x: number; z: number; h: number; want: string }[];
   let carCoords!: number[];
-  let propData!: Record<string, number[]>;
+  let propData!: Record<string, number[]>, propY!: Record<string, number[]>;
   let stops!: Marks["stops"];
   let trains!: Marks["trains"];
   {
-    const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; movers?: MoverLines; banks?: Banks }>("/bin/osm.bin");
+    const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; propY?: Record<string, number[]>; movers?: MoverLines; banks?: Banks }>("/bin/osm.bin");
     addAll(ground, head.ground.flatMap((p) => mapSquares(buf, body, p)));
     gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
@@ -57,9 +54,10 @@ export async function loadMap(st: Stage) {
       ({ x: head.trees[4 * i], z: head.trees[4 * i + 1], h: head.trees[4 * i + 2], want: head.treeKinds[head.trees[4 * i + 3]] }));
     carCoords = head.cars;
     propData = head.props ?? {};
+    propY = head.propY ?? {};
   }
   const m = new THREE.Object3D();
-  stopSigns(st, stops, SINK);
+  stopSigns(st, stops);
   redraw();
 
   /** Instanced meshes by model url (models/_<family>/<kind>.glb), re-pointed at the level's tier on a level change. */
@@ -109,7 +107,7 @@ export async function loadMap(st: Stage) {
     }
     for (const list of cells.values()) {
       const im = new THREE.InstancedMesh(k.geo, k.mat, list.length);
-      list.forEach(({ x, z, turn, size = 1, color, y = SINK }, i) => {
+      list.forEach(({ x, z, turn, size = 1, color, y = MAP_KINDS.rail.y }, i) => {
         m.position.set(x, st.y(x, z) + y, z);
         m.rotation.y = turn;
         m.scale.setScalar(size);
@@ -138,7 +136,7 @@ export async function loadMap(st: Stage) {
     if (!ok.length) return;
     const src = ok[0].tiers[0].mat;
     const mat = ownMat ? surface(reflectSky(src.clone())) : (sharedPropMat ??= surface(reflectSky(src.clone())));
-    const copies: Copy[] = ok.flatMap((e, k) => e.at.map(({ x, z, turn, size = 1, y = SINK }) =>
+    const copies: Copy[] = ok.flatMap((e, k) => e.at.map(({ x, z, turn, size = 1, y = MAP_KINDS.path.y }) =>
       ({ kind: k, x, y: st.y(x, z) + y, z, turn, size })));
     const b = tierBatch(ok.map((e) => e.tiers.map((t) => t.geo)), mat, copies, steps, PROP_UNTIL);
     for (const e of ok) for (const t of e.tiers) t.geo.dispose();
@@ -234,11 +232,13 @@ export async function loadMap(st: Stage) {
     { url: "/models/_props/bus_sign.glb", at: stops.filter((s) => !s.shelter) },
   ];
   const propEntries = Object.entries(propData);
+  /** A kind's copies, each on the map surface under it. */
+  const stand = (k: string) => xz(propData[k], 3).map((a, i) => ({ ...a, y: propY[k]?.[i] ?? MAP_KINDS.path.y }));
   const furnItems = propEntries.filter(([k]) => !SOLO_PROP.has(k) && !LAMP_PROP.has(k) && !/signal|_sign$/.test(k))
-    .map(([k, xzt]) => ({ url: `/models/_props/${k}.glb`, at: xz(xzt, 3) }));
+    .map(([k]) => ({ url: `/models/_props/${k}.glb`, at: stand(k) }));
   const sigItems = propEntries.filter(([k]) => !SOLO_PROP.has(k) && /signal|_sign$/.test(k))
-    .map(([k, xzt]) => ({ url: `/models/_props/${k}.glb`, at: xz(xzt, 3) }));
-  const lampItems = propEntries.filter(([k]) => LAMP_PROP.has(k)).map(([k, xzt]) => ({ k, at: xz(xzt, 3) }));
+    .map(([k]) => ({ url: `/models/_props/${k}.glb`, at: stand(k) }));
+  const lampItems = propEntries.filter(([k]) => LAMP_PROP.has(k)).map(([k]) => ({ k, at: stand(k) }));
   const soloItems = propEntries.filter(([k]) => SOLO_PROP.has(k));
   const rebuildProps = () => Promise.all([
     batchProps("stops", "/models/_props/stops.glb", "stops", stopItems, false),
@@ -251,7 +251,7 @@ export async function loadMap(st: Stage) {
     plant().catch((e) => console.warn("no trees", e)),
     park().catch((e) => console.warn("no cars", e)),
     rebuildProps().catch((e) => console.warn("no props", e)),
-    ...soloItems.map(([k, xzt]) => instance(`/models/_props/${k}.glb`, /signal|_sign$/.test(k) ? "signals" : "furniture", () => xz(xzt, 3))),
+    ...soloItems.map(([k]) => instance(`/models/_props/${k}.glb`, /signal|_sign$/.test(k) ? "signals" : "furniture", () => stand(k))),
     // trains: one car lies along local +x, three cars of one kind per train
     family("_transit", "trains", trains, (_, t, geo) => {
       const len = (geo.computeBoundingBox(), geo.boundingBox!.max.x - geo.boundingBox!.min.x);

@@ -1,5 +1,6 @@
 // Ground fit of built models: how far a model's bottom floats above, or sinks under, the drawn ground (data/terrain.json),
 // placed the way the viewer places it (stage.ts baseY). Read-only. Also the model part of bake/auditGround.ts.
+// The lawn lies 0.25 m under that ground (MAP_KINDS); bake/feet.ts covers a foot that ends so close over it.
 // Usage: node bake/groundFit.ts CODE [CODE ...]   (npm run check:ground -- CODE)
 // Exits 1 if any model (BR_* bridges skipped) floats or sinks more than FLAG m: walls stop short of the ground, or the ground covers them.
 // shortcut: measured against the drawn 16 m terrain, not the 1 m LiDAR ground (not in the repo), so a float can be a

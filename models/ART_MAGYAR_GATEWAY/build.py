@@ -210,11 +210,12 @@ def build():
 def main(render=True, max_tris=3000, max_bytes=250_000):
     mk.reset()
     obj = mk.finish(build(), CODE)
+    mt.stand(obj, mt.LAWN)
     bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
                          name="Magyar Centennial Gateway", artist="Roy J. Hamill", year=1994)
     if render:
-        mk.render_setup()
+        mk.render_setup()[0].location.z = mt.LAWN
         front = p(-1.0, 16.0, 2.0)
         mk.render(os.path.join(OUT, "renders", "overview.png"), (tuple(p(-9.0, 11.0, 6.0)), (0.0, 0.0, 2.4), 35.0), (960, 640))
         # roughly the view of the view-only waymarking front photo

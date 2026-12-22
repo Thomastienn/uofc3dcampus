@@ -4,10 +4,10 @@
     51.0772626,
     -114.1322507
   ],
-  "height_m": 0.47,
+  "height_m": 0.64,
   "triangles": 1296,
   "bytes": 17808,
-  "bytes_with_texture": 177940,
+  "bytes_with_texture": 177946,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -28,7 +28,7 @@
       "file": "STR_KNA_TABLES_md.glb",
       "triangles": 1296,
       "bytes": 17816,
-      "bytes_with_texture": 177948,
+      "bytes_with_texture": 177954,
       "draw_calls": 1,
       "materials": 1
     },
@@ -36,7 +36,7 @@
       "file": "STR_KNA_TABLES_lo.glb",
       "triangles": 1296,
       "bytes": 17816,
-      "bytes_with_texture": 177948,
+      "bytes_with_texture": 177954,
       "draw_calls": 1,
       "materials": 1
     }

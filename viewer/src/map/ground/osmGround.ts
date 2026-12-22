@@ -10,20 +10,21 @@ import { roadDetails, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 import { bakeFooting, footing } from "../../explore/footing.ts";
 
-/** Map kinds: legend label, colour (sRGB hex) and height. All sit below the plans' neighbour blocks. */
+/** Map kinds: legend label, colour (sRGB hex) and height over the terrain, where buildings, doors and routes stand: a path meets
+ *  its door, all lie just under the ground floors (0). */
 export const MAP_KINDS = {
-  grass: { label: "Grass", color: 0xc8d9b4, y: -0.95 },
-  wood: { label: "Trees", color: 0xa8c495, y: -0.93 },
-  pitch: { label: "Sports field", color: 0xa9d18e, y: -0.91 },
-  track: { label: "Running track", color: 0xd4a48a, y: -0.89 },
-  water: { label: "Water", color: 0xaacbe3, y: -0.87 },
-  parking: { label: "Parking", color: 0xd5d6da, y: -0.85 },
-  plaza: { label: "Plaza", color: 0xf2efe8, y: -0.83 },
-  platform: { label: "Transit platform", color: 0xdcd3c4, y: -0.81 },
-  road: { label: "Road", color: 0xbfc2c9, y: -0.79 },
-  island: { label: "Traffic island", color: 0xe2e0da, y: -0.77 },
-  path: { label: "Path", color: 0xf7f5f0, y: -0.75 },
-  rail: { label: "Rail", color: 0x8e8e96, y: -0.71 },
+  grass: { label: "Grass", color: 0xc8d9b4, y: -0.25 },
+  wood: { label: "Trees", color: 0xa8c495, y: -0.23 },
+  pitch: { label: "Sports field", color: 0xa9d18e, y: -0.21 },
+  track: { label: "Running track", color: 0xd4a48a, y: -0.19 },
+  water: { label: "Water", color: 0xaacbe3, y: -0.17 },
+  parking: { label: "Parking", color: 0xd5d6da, y: -0.15 },
+  plaza: { label: "Plaza", color: 0xf2efe8, y: -0.13 },
+  platform: { label: "Transit platform", color: 0xdcd3c4, y: -0.11 },
+  road: { label: "Road", color: 0xbfc2c9, y: -0.09 },
+  island: { label: "Traffic island", color: 0xe2e0da, y: -0.07 },
+  path: { label: "Path", color: 0xf7f5f0, y: -0.05 },
+  rail: { label: "Rail", color: 0x8e8e96, y: -0.01 },
 } as const;
 export type MapKind = keyof typeof MAP_KINDS;
 
@@ -93,7 +94,8 @@ export interface OsmGround {
 
 /** Map markers in world metres; turn is three.js rotation.y. Stops face the road (local +z), trains run along local +x. */
 export interface Marks {
-  stops: { x: number; z: number; turn: number; name: string; ref: string | null; routes: string | null; shelter: boolean; bench: boolean }[];
+  /** y: the map surface it stands on, m over the terrain height. */
+  stops: { x: number; z: number; y?: number; turn: number; name: string; ref: string | null; routes: string | null; shelter: boolean; bench: boolean }[];
   stations: { x: number; z: number; name: string }[];
   /** sub: what the lot is, on the university's own lots put in at run time (map/places/parking/parking.ts). */
   lots: { x: number; z: number; name: string; sub?: string }[];
@@ -289,6 +291,10 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   const rows = (doc.rows ?? []).map((r) => ({ line: r.line.map(project), kind: leafOf(r.tags) }));
   const mapped = doc.trees.map((t): Plant => [...project(t.at), leafOf(t.tags)]);
   const { trees, kinds: treeKinds } = mergeTrees(mapped, [...wood, ...rows.flatMap((r) => plantRow(r.line, r.kind))], lidar, rows);
-  return { tiles: [...tiles.values()], upright, heights, trees, treeKinds, cars, marks: marks(doc, segsOf("road"), segsOf("rail")),
-    props: { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE], [...segsOf("road"), ...segsOf("path")]), ...road.props, plug_post: plugs } };
+  const placed: Record<string, number[]> = { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE], [...segsOf("road"), ...segsOf("path")]), ...road.props, plug_post: plugs };
+  /** The surface each prop stands on, per kind in the order of `props`. */
+  const propY = Object.fromEntries(Object.entries(placed).map(([k, v]) => [k, Array.from({ length: v.length / 3 }, (_, i) => footing(heights, v[3 * i], v[3 * i + 1]))]));
+  const { stops, ...rest } = marks(doc, segsOf("road"), segsOf("rail"));
+  return { tiles: [...tiles.values()], upright, heights, trees, treeKinds, cars, marks: { ...rest, stops: stops.map((s) => ({ ...s, y: footing(heights, s.x, s.z) })) },
+    props: placed, propY };
 }

@@ -6,8 +6,8 @@
   ],
   "height_m": 3.35,
   "triangles": 3992,
-  "bytes": 86788,
-  "bytes_with_texture": 246920,
+  "bytes": 86236,
+  "bytes_with_texture": 246374,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "ART_BEAR_md.glb",
       "triangles": 1992,
-      "bytes": 47628,
-      "bytes_with_texture": 207760,
+      "bytes": 47364,
+      "bytes_with_texture": 207502,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_BEAR_lo.glb",
       "triangles": 696,
-      "bytes": 20132,
-      "bytes_with_texture": 180264,
+      "bytes": 20052,
+      "bytes_with_texture": 180190,
       "draw_calls": 1,
       "materials": 1
     }

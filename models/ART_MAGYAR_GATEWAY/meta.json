@@ -6,8 +6,8 @@
   ],
   "height_m": 5.8,
   "triangles": 966,
-  "bytes": 22016,
-  "bytes_with_texture": 182148,
+  "bytes": 22020,
+  "bytes_with_texture": 182158,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -27,16 +27,16 @@
     "md": {
       "file": "ART_MAGYAR_GATEWAY_md.glb",
       "triangles": 966,
-      "bytes": 22024,
-      "bytes_with_texture": 182156,
+      "bytes": 22028,
+      "bytes_with_texture": 182166,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_MAGYAR_GATEWAY_lo.glb",
       "triangles": 966,
-      "bytes": 22024,
-      "bytes_with_texture": 182156,
+      "bytes": 22028,
+      "bytes_with_texture": 182166,
       "draw_calls": 1,
       "materials": 1
     }

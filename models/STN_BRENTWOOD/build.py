@@ -12,7 +12,9 @@ Run inside Blender (headless is fine):
 Outputs: STN_BRENTWOOD.blend, STN_BRENTWOOD.glb (hi), _md.glb, _lo.glb, meta.json, renders/overview.jpg.
 
 Frame: +X east, +Y north, +Z up, metres; origin = vertex-mean centroid of the platform OSM way
-(way/206186311). Street and top of rail are at z = -0.5 (viewer contract), foundations go to -1.
+(way/206186311). The station is level, top of rail at z = -0.5; the ground under it falls 1.7 m from NW to SE, and the
+tracks the viewer drapes on it average z = -0.7. Stairs, ramps and the lift door end on the drawn ground (street()),
+foundations go under it: rebuild if data/terrain.json changes.
 Geometry is laid out in a station frame (u along the platform, to the SE; v across, to the NE).
 """
 
@@ -81,7 +83,13 @@ T_NE, T_SW = way_uv(TRACK_NE), way_uv(TRACK_SW)
 O = {"osm_footprint": [tuple(p) for p in _pts], "centroid_latlon": [round(CLAT, 7), round(CLON, 7)],
      "osm": {"id": f"way/{PLATFORM}"}, "floors": {}}
 
-DROP = drop_fn(O["centroid_latlon"])
+_drop = drop_fn(O["centroid_latlon"])
+DROP = lambda x, y: _drop(x, y) + 0.3       # to the bare land the viewer draws (viewer/src/map/ground/terrain.ts LAND)
+
+
+def street(u, v):
+    """Local z of the paths drawn at station-frame (u, v): 0.05 m under the terrain height (osmGround.ts MAP_KINDS.path)."""
+    return -_drop(*P(u, v, 0)[:2]) - 0.05
 
 
 def gz(u, v):
@@ -118,7 +126,7 @@ LO_MERGE = {CONC: STUC, DARK: GLASS, LOUVRE: METAL}
 # -------------------------------------------------------------------- BUILD ----
 # Every height and u position of the station below is measured in the Jul 2026 Street View (sv_*) with the cameras above and
 # checked against LiDAR 2020 (z = elevation - 1107.63); roofs from the City aerial of Sep 2026. See refpack/REFS.md.
-Z_RAIL = -0.5                   # street and top of rail (viewer contract)
+Z_RAIL = -0.5                   # top of rail
 Z_FOUND = -1.0                  # foundations, piers and stair bases
 Z_PLAT = Z_RAIL + 0.99          # S200 floor height above TOR (Siemens data sheet, _transit/SOURCES.md)
 DECK = Z_RAIL + 6.4             # bridge walking level [sv_NE_B kerb top 5.96, lidar 6.0-6.3]
@@ -264,10 +272,11 @@ def frame(a, b, w):
     return L, (du / L, dv / L), (-dv / L * w / 2, du / L * w / 2)
 
 
-def flight(K, a, b, w, za, zb, steps=True, t=0.35, tint=GREY):
-    """Stair flight or ramp from a (u, v; level za) down to b (zb): sloped slab (md, ends butt the
+def flight(K, a, b, w, za, zb=None, steps=True, t=0.35, tint=GREY):
+    """Stair flight or ramp from a (u, v; level za) down to b (zb; None: the street there): sloped slab (md, ends butt the
     deck/landing/street), steps on it (hi), railings both sides (hi)."""
     L, (du, dv), (nu, nv) = frame(a, b, w)
+    down, zb = zb is None, street(*b) if zb is None else zb
     aL, aR, bL, bR = (a[0] + nu, a[1] + nv), (a[0] - nu, a[1] - nv), (b[0] + nu, b[1] + nv), (b[0] - nu, b[1] - nv)
     K.face("md", CONC, [P(*aR, za), P(*bR, zb), P(*bL, zb), P(*aL, za)], (0, 0, 1))
     with K.tinted(WHITE):
@@ -286,7 +295,7 @@ def flight(K, a, b, w, za, zb, steps=True, t=0.35, tint=GREY):
                 K.face("hi", STUC, [P(*p(s0, side), z0), P(*p(s0, side), z1), P(*p(s1, side), z1)], vec(side * nu, side * nv))
     for side in (1, -1):
         rail(K, (a[0] + side * nu, a[1] + side * nv), (b[0] + side * nu, b[1] + side * nv), za, zb, tint=tint)
-    if zb == Z_RAIL:
+    if down:
         fill(K, a, b, w, za, zb, t)
 
 
@@ -512,7 +521,7 @@ def masonry(K):
         K.poly("md", STUC, rect(U_SE + 0.09, 65.0, -4.6, 3.0), 1.1)
     for v in (-4.0, 2.6):
         pier(K, 64.4, v, 0.35, 0.2)
-    flight(K, (65.0, 1.0), (68.0, 1.0), 1.8, 1.1, Z_RAIL, tint=NAVY)
+    flight(K, (65.0, 1.0), (68.0, 1.0), 1.8, 1.1, tint=NAVY)
     for a, b in (((62.6, -4.55), (64.95, -4.55)), ((64.95, -4.55), (64.95, 0.1)), ((64.95, 1.9), (64.95, 2.95)), ((64.95, 2.95), (62.6, 2.95))):
         rail(K, a, b, 1.1, 1.1, tint=NAVY)
 
@@ -787,20 +796,20 @@ def bridges(K):
     deck(K, 7.9, 60.5, (0,), {BR_U1: [(33.9, 35.8), (58.6, 60.5)], BR_U0: [(58.5, 60.5)]})
     for v in (8.75, 38.0, 59.0):
         pier(K, 55.0, v, soff)
-    flight(K, (BR_U1, 34.85), (71.2, 34.1), 1.9, DECK, Z_RAIL)                 # way/196795534
+    flight(K, (BR_U1, 34.85), (71.2, 34.1), 1.9, DECK)                 # way/196795534
     flight(K, (BR_U1, 59.4), (63.3, 59.2), 1.6, DECK, zl)                      # way/274197521
     landing(K, 63.3, 65.1, 58.4, 63.6, zl)
     pier(K, 64.2, 61.0, zl - 0.35, 0.25)
-    flight(K, (63.3, 62.7), (56.8, 63.0), 1.6, zl, Z_RAIL)
+    flight(K, (63.3, 62.7), (56.8, 63.0), 1.6, zl)
     # switchback ramp (way/274197522): two legs and a turn landing
     flight(K, (BR_U0, 59.6), (10.5, 63.3), 2.2, DECK, zl, steps=False)
     landing(K, 8.0, 10.5, 62.2, 67.4, zl)
-    flight(K, (10.5, 66.2), (55.0, 63.6), 2.2, zl, Z_RAIL, steps=False)
+    flight(K, (10.5, 66.2), (55.0, 63.6), 2.2, zl, steps=False)
     for u in (44.0, 33.0, 22.0):
         f = (u - BR_U0) / (10.5 - BR_U0)
         pier(K, u, 59.6 + 3.7 * f, DECK + (zl - DECK) * f - 0.35, 0.2)
         g = (u - 10.5) / (55.0 - 10.5)
-        pier(K, u, 66.2 - 2.6 * g, zl + (Z_RAIL - zl) * g - 0.35, 0.2)
+        pier(K, u, 66.2 - 2.6 * g, zl + (street(55.0, 63.6) - zl) * g - 0.35, 0.2)
     pier(K, 9.25, 64.8, zl - 0.35, 0.25)
     # SW bridge (way/270483740) over the SB lanes to the bus loop
     deck(K, -92.3, -7.9, (2,), {BR_U1: [(-53.4, -51.4)], BR_U0: [(-53.4, -51.5), (-91.5, -86.5)]})
@@ -809,7 +818,7 @@ def bridges(K):
     flight(K, (BR_U0, -52.45), (47.2, -51.9), 1.9, DECK, zl)                  # way/23457818
     landing(K, 45.6, 47.2, -52.9, -50.9, zl)
     pier(K, 46.4, -51.9, zl - 0.35, 0.25)
-    flight(K, (45.6, -51.6), (39.6, -51.1), 1.9, zl, Z_RAIL)                  # way/1330535433
+    flight(K, (45.6, -51.6), (39.6, -51.1), 1.9, zl)                  # way/1330535433
     with K.tinted(WHITE):                                                    # link to the elevator
         box(K, "lo", STUC, BR_U1, 59.6, -53.4, -51.4, DECK - 0.6, DECK, bottom=STUC, skip=(1, 3))
     K.poly("lo", CONC, rect(BR_U1, 59.6, -53.4, -51.4), DECK)
@@ -820,7 +829,7 @@ def bridges(K):
     flight(K, (BR_U0, -87.3), (47.2, -87.3), 1.6, DECK, zl)
     landing(K, 45.4, 47.2, -91.8, -86.2, zl)
     pier(K, 46.3, -89.0, zl - 0.35, 0.25)
-    flight(K, (47.2, -90.7), (BR_U0, -90.7), 1.6, zl, Z_RAIL)
+    flight(K, (47.2, -90.7), (BR_U0, -90.7), 1.6, zl)
     for v, d in ((13.0, 1), (24.0, -1), (46.0, 1), (-16.0, -1), (-38.0, 1), (-62.0, -1), (-80.0, 1)):
         lamp(K, 55.0 + d * 2.05, v, d)
 
@@ -892,14 +901,17 @@ def build():
 
 
 def lift_door(K, w, eave):
-    """Bus-loop elevator tower NW face: one lift door at street level (z -0.5), beside the deck link."""
-    a, b, z = 1.7, 2.9, Z_RAIL + 0.02
+    """Bus-loop elevator tower NW face: one lift door at street level, beside the deck link."""
+    a, b = 1.7, 2.9
+    z = street(*to_uv(*w.p((a + b) / 2, 0, 0)[:2])) + 0.02
     top = z + 2.7
-    foot(K, w, STUC, DROP, z=Z_FOUND)
+    foot(K, w, STUC, DROP, a, b, z=z)
     for u0, u1 in ((0, a), (b, w.L)):
+        foot(K, w, STUC, DROP, u0, u1, z=Z_FOUND)
         granite(K, w, Z_FOUND, Z_GR0, u0, u1)
         glazed(K, w, Z_GR0, eave, [DECK], u0=u0, u1=u1, mid=False)
-    granite(K, w, Z_FOUND, z, a, b)
+    if z > Z_FOUND:
+        granite(K, w, Z_FOUND, z, a, b)
     glazed(K, w, top, eave, [DECK], u0=a, u1=b, mid=False)
     ak.entrance(K, w, a, b, z=z, doors=1, leaf=1.0, head=z + 2.4, top=top, recess=0.3, glass=GLASS,
                 frame=(METAL, TEAL), wall=(METAL, TEAL), stone=CONC)
@@ -918,7 +930,7 @@ CAMERAS |= {
 
 def street_ground():
     """shortcut: mk.bake_ao and mk.render_setup put the ground at z = 0, but this model's street is
-    at z = -0.5 (viewer contract); wrap both to lower it. Drop when modelkit takes a ground height."""
+    at z = -0.5; wrap both to lower it. Drop when modelkit takes a ground height."""
     import mathutils
     if getattr(mk.bake_ao, "street", False):        # already wrapped (second run in one session)
         return
@@ -946,7 +958,7 @@ def main(render=True):
     street_ground()
     return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
                   name="Brentwood station", osm_ways=[f"way/{w}" for w in OSM_WAYS],
-                  notes="Footprints from OSM (ODbL), see refpack/REFS.md. Street/top of rail at z = -0.5, "
+                  notes="Footprints from OSM (ODbL), see refpack/REFS.md. Top of rail at z = -0.5, "
                         "platform top 0.99 m over rail; heights measured in Street View of Jul 2026 "
                         "and checked against LiDAR 2020; roofs from the City aerial of Sep 2026.")
 
