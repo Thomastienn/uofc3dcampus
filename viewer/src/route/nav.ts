@@ -50,7 +50,7 @@ export const EMERGENCY = 80;
 /** A corridor not mapped as public (NavEdge.public) costs this many times more, on floors where some are: there the unmapped
  *  ones are more often back corridors behind a card door. A guess, so it only steers; such a corridor is still walked when shorter by half. */
 const UNPROVEN = 2;
-/** A room no mapped door joins to the rest is stood in for by a corridor this near (m) on its floor: a guess that it opens there, and said so. */
+/** A room the plans do not join to the rest is stood in for by a corridor this near (m) on its floor, walls or not: a guess, and the route says so. */
 const NO_DOOR = 15;
 /** Edges of another way offered (route/options.ts) cost this many times more, so the next way found is a different one. */
 const DETOUR = 2;
@@ -173,7 +173,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   /** avoid: node ids; an edge with both ends in it costs AVOID more, in detour DETOUR times more (raising costs keeps the landmarks exact).
    *  closed: building ids closed when the route gets there; a way into one costs CLOSED more (not on top of a card door's LOCKED).
    *  Also returns the route's `entries` into buildings, and the `closed` ones it still goes into. short: it starts or ends in the corridor
-   *  beside a room, which no mapped door joins to the rest (NO_DOOR). */
+   *  nearest a room, which the plans do not join to the rest (NO_DOOR). */
   const find = (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; cost: number; nodes: NavNode[]; short?: boolean } | null => {
     let s = resolve(from), t = resolve(to), short = false;
     if (s === undefined || t === undefined) return null;

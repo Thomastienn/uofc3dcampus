@@ -107,8 +107,9 @@ export function App() {
   const addStop = over && over.stops.length < MAX_STOPS && !over.stops.some((x) => spotKey(x) === spotKey(s.place!))
     ? () => (actions.tour(start(over), [...over.stops, s.place!], over.listed, over.loop), actions.clearPlace()) : undefined;
   /** Route between two places, a building by its best way in; false when there is no way. Nothing starts if Directions closed meanwhile. */
-  const dirNow = useRef(dirTo);
+  const dirNow = useRef(dirTo), addNow = useRef(adding);
   dirNow.current = dirTo;
+  addNow.current = adding;
   const setOff = async (from: Spot | BuildingRef, to: Spot | Building) => {
     const at = await actions.ends(from, [to]);
     if ("miss" in at) return false;
@@ -117,10 +118,11 @@ export function App() {
     setDirTo(null);
     return true;
   };
-  /** One more stop, last on the route on screen; false when there is no way there. */
+  /** One more stop, last on the route on screen; false when there is no way there. Nothing is added if the panel closed meanwhile. */
   const addLast = async (x: Spot | BuildingRef) => {
     const r = s.route!, at = await actions.ends(r.to, [x]);
     if ("miss" in at) return false;
+    if (!addNow.current) return true;
     const now = ui.get().route;
     if (now && now.stops === r.stops && !r.stops.some((y) => hitKey(y) === hitKey(x))) void actions.tour(start(now), [...r.stops, at.stops[0]], r.listed, r.loop);
     setAdding(false);

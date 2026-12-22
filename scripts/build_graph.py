@@ -184,7 +184,7 @@ def main(ids):
     placed = {b: g for b, g in graphs.items() if layout[b]["status"] == "placed"}
     ways = osm["ways"]
     every = json.loads((DATA / "osm_all.json").read_text())
-    prints = [Polygon(r) for r in rims.values() if r.geom_type == "LinearRing"]
+    prints = [Polygon(r) for r in rims.values() if r.geom_type == "LinearRing"] + nav_plazas.houses(every["elements"], build_layout.to_world)
     ys = {fid: f["y"] for e in layout.values() for fid, f in e["floors"].items()}
     walks = {}  # floor id -> (its corridors, rooms, stairs), world: building links join where corridors meet
     for b in (b for b in index if b["id"] in placed):

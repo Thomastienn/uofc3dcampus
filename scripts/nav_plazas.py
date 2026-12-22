@@ -34,6 +34,12 @@ def area_of(e, to_world):
     return shapely.union_all([shapely.make_valid(p) for p in out]).difference(shapely.union_all([shapely.make_valid(p) for p in holes])) if out else None
 
 
+def houses(elements, to_world):
+    """The outline of every building OSM maps, world: more than the ones with plans. Not what people walk under or over."""
+    at = [area_of(e, to_world) for e in elements if e["osm"][0] != "n" and (e.get("tags") or {}).get("building") not in (None, "no", "roof", "bridge")]
+    return [q for a in at if a is not None for q in shapely.get_parts(a) if q.geom_type == "Polygon"]
+
+
 def plazas(elements, to_world, footprints):
     """(open floor of every plaza, world; [(its area, way id, tags)]). A multipolygon's id is negative: OSM numbers it apart from ways."""
     flat, block = [], [p.buffer(-1) for p in footprints]  # 1 m: a plaza is drawn up to a wall by eye

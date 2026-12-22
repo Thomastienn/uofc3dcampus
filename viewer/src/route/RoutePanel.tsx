@@ -110,7 +110,7 @@ export function RoutePanel({ s, narrow, player, onPreview, onAddStop }: { s: UIS
           )}
           {r.via && <Note icon={Building2} text={r.via} quiet />}
           {r.guess && <Note icon={DoorOpen} text="Door position is a guess" quiet />}
-          {r.short && <Note icon={DoorOpen} text="No door of one room is mapped, so the way uses the corridor beside it" quiet />}
+          {r.short && <Note icon={DoorOpen} text="No way to one of the rooms is mapped, so this uses the corridor nearest it" quiet />}
           {groundNotes(false)}
           {!!ground.length && <Text type="supporting" color="secondary">{`Outside: © OpenStreetMap contributors, ${readOn(r.groundDay!)}`}</Text>}
           {hourNotes(false)}

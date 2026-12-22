@@ -30,7 +30,7 @@ export function fitDistance(points: Vector3[], center: Vector3, back: Vector3, f
 export const STEEP = MathUtils.degToRad(20);
 
 /** frame(points, shown, tilt): flies to them. The panel that names them grows as it fills in, so they are framed again when what the
- *  overlay covers changes, until the user touches anything or `shown` says they are gone. */
+ *  overlay covers changes, until the user touches anything, a link's own view is set (stop) or `shown` says they are gone. */
 export function framer(camera: PerspectiveCamera, look: (at: Vector3, size: number, ms: number, tilt?: number) => void, offset: (size: number, tilt?: number) => Vector3) {
   let again: (() => void) | null = null, insets = ui.get().insets;
   for (const e of ["pointerdown", "wheel", "keydown"]) addEventListener(e, () => (again = null), { capture: true, passive: true });
@@ -39,7 +39,7 @@ export function framer(camera: PerspectiveCamera, look: (at: Vector3, size: numb
     insets = ui.get().insets;
     again?.();
   });
-  return (points: Vector3[], shown: () => boolean, tilt?: number) => {
+  return Object.assign((points: Vector3[], shown: () => boolean, tilt?: number) => {
     const center = new Box3().setFromPoints(points).getCenter(new Vector3());
     const all = [...points, ...[[AROUND, 0], [-AROUND, 0], [0, AROUND], [0, -AROUND]].map(([x, z]) => new Vector3(x, 0, z).add(center))];
     again = () => {
@@ -48,5 +48,5 @@ export function framer(camera: PerspectiveCamera, look: (at: Vector3, size: numb
       look(center, fitDistance(all, center, back, camera.fov, innerWidth, innerHeight, ui.get().insets) / back.length(), 1200, tilt);
     };
     again();
-  };
+  }, { stop: () => (again = null) });
 }

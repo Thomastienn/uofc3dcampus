@@ -96,7 +96,7 @@ test("a guessed door is told of when the route goes in or out by it, or reaches 
   const p = path("AB/01 space 0,0", "AB/01 door 0,3", "AB/01 corridor 0,5", "AB/01 door 9,5", "AB/01 exit 20,5", "outdoor outdoor 30,5", "CD/01 exit 40,5", "CD/01 door 44,5", "CD/01 space 46,5");
   const guess = (i: number, ends = [8]) => guessedDoor(p.map((n, k) => (k === i ? { ...n, guess: true as const } : n)), ends);
   assert.equal(guessedDoor(p, [8]), false);
-  assert.deepEqual([4, 6, 7].map((i) => guess(i)), [true, true, true]); // out, in, and the last door
-  assert.deepEqual([1, 3].map((i) => guess(i)), [false, false]); // doors on the way: the walker sees them
+  assert.deepEqual([1, 4, 6, 7].map((i) => guess(i)), [true, true, true, true]); // the first door, out, in, and the last door
+  assert.equal(guess(3), false); // a door on the way: the walker sees it
   assert.equal(guess(3, [4, 8]), true); // the last door before the first of two stops
 });

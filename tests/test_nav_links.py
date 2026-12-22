@@ -115,6 +115,15 @@ def test_a_plaza_is_crossed_straight_and_around_the_grass():
     assert round_it and all(LineString([a, b]).intersection(grass).length < 0.01 for a, b, _ in round_it)
 
 
+def test_a_building_osm_maps_blocks_a_plaza_whether_or_not_it_has_plans():
+    area = lambda n, t, *box_: {"osm": n, "tags": t, "line": [*box(*box_), box(*box_)[0]]}  # noqa: E731
+    found = [area("w1", {"highway": "pedestrian"}, 0, 0, 40, 40), area("w2", {"building": "university"}, 10, 10, 30, 30), area("w3", {"building": "roof"}, 0, 0, 5, 5)]
+    houses = nav_plazas.houses(found, lambda line: line)
+    assert [h.bounds for h in houses] == [(10, 10, 30, 30)]
+    floor, _ = nav_plazas.plazas(found, lambda line: line, houses)
+    assert floor.distance(Point(20, 20)) > 5 and floor.contains(Point(3, 3))
+
+
 def test_a_door_beside_a_plaza_opens_onto_it():
     new = plaza(doors={"B/F01/n1": (-1.0, 20.0)})
     assert any((-1.0, 20.0) in (tuple(a), tuple(b)) for a, b, _ in new)

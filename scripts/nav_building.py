@@ -191,7 +191,7 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
     def room_door(i, j, mid, ang, wide=0, **said):
         d = g.node(fid, (mid.x, mid.y), "door", **leaf(vals[i][0], mid, ang, wide), **said)
         for a in (i, j):
-            g.edge(vals[a][1], d, room=True)  # flagged so the viewer can price routes to keep to corridors
+            g.edge(vals[a][1], d, **({} if stair[i] and stair[j] else {"room": True}))  # flagged so the viewer can price routes to keep to corridors
         links[i].add(j), links[j].add(i)
 
     # doors and openings: where a room's outline is drawn on a corridor's or another room's, no wall gap between.
