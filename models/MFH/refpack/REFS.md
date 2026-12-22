@@ -68,9 +68,12 @@ Precast runs up to the F02 sill (6.9), brick above it [seen, all three].
 - **Plaza wall** (x 16.1): F02 two ribbons 7.9 and 8.1 m wide, F03 one, 4 lights each with wide end lights; F01 two
   precast bands with open joints, brick set back below, wall lamps, one 2 m window near the N end [seen la_mem1, la_mem2].
 - **SW face**: 3-light windows 4.75 m wide every 6.55 m on F02 and F03, single 1.95 m windows every 3.25 m on the F04
-  arc, F01 precast with 3.6 m windows under them [seen sv_NW]. S of the pedway: two deep windows on F01, ribbon across
+  arc, starting 0.85 m from the W corner. F04 stands flush on F03 for the first 8.8 m (3 windows, brick runs through);
+  the F03 coping starts where the arc leaves the wall. F01 precast with 3.6 m windows under them [seen sv_NW]. S of the pedway: two deep windows on F01, ribbon across
   the recessed wall on F02 [seen BR sv_SE]; F03 there and the two short side walls [inferred].
-- **NW face**: brick, blank but for one 3-light window 5.1 m wide per floor by the W corner [seen sv_NW]. N wing NW
+- **NW face**: brick in one plane over F02 to F04, no coping between them, blank but for one 3-light window 5.1 m wide
+  per floor (F02, F03, F04) by the W corner [seen sv_NW].
+- **Pedway**: light see-through glass (cf_glass_skylight) and a pale blue-green lower band [seen BR sv_SE_zoom, sv_NW]. N wing NW
   walls: brick with cream coping [seen sv_NW, windows inferred].
 - **NE terraces** (inner arcs over the lecture theatres): brick and a 0.3 m cream coping; two windows at each end of F02,
   two at the E end of F03, caged ladder on F02 [seen la_mem1, la_mem2]; one per facet on F04, every other on F03
@@ -86,7 +89,7 @@ Precast runs up to the F02 sill (6.9), brick above it [seen, all three].
 
 cf_brick_buff tinted salmon (photo brick 1 : 0.80 : 0.72 [la_mem1], render 1 : 0.80 : 0.68); cf_precast_cream (portico,
 bands, coping) and a tan tint for the other F01 and plaza walls; cf_glass_clear tinted pale teal for the transom lights,
-darker blue-teal for the panes; cf_mullion_silver (frames, rails, lamps darkened); cf_roof_white tinted neutral grey;
+darker blue-teal for the panes; cf_glass_skylight (pedway); cf_mullion_silver (frames, rails, lamps darkened); cf_roof_white tinted neutral grey;
 cf_pavement (plaza); cf_rooftop_mech. The lo tier merges to brick, cream, glass.
 
 ## Known gaps

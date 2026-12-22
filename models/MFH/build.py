@@ -1,7 +1,8 @@
 """MFH (Murray Fraser Hall) exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
 References: refpack/REFS.md, refs/SOURCES.md. Facades follow Sep 2026 photo spheres and Apple Look Around: two-storey
-precast portico on the S and E faces, ribbon windows on the plaza, 3-light windows on the SW face, entrance recess in the
-NE corner of the SE block. models/BR_CHC_MFH imports PED*, TINT, ped_face() and bars() from here: rebuild it after a change.
+precast portico on the S and E faces, ribbon windows on the plaza, 3-light windows on the SW face and by the W corner
+of the NW face, entrance recess in the NE corner of the SE block. models/BR_CHC_MFH imports PED*, TINT,
+ped_face() and bars() from here: rebuild it after a change.
 
 Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/MFH/build.py")["main"]()
@@ -22,9 +23,9 @@ CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
 O = mk.load_outlines(CODE, os.environ.get("MK_OUTLINES"))
 REFS = 1                         # committable reference photos in refs/
-LO_MERGE = {"cf_roof_white": "cf_precast_cream", "cf_concrete_grey": "cf_precast_cream",
+LO_MERGE = {"cf_roof_white": "cf_precast_cream",
             "cf_pavement": "cf_precast_cream", "cf_rooftop_mech": "cf_precast_cream",
-            "cf_mullion_silver": "cf_glass_clear"}
+            "cf_mullion_silver": "cf_glass_clear", "cf_glass_skylight": "cf_glass_clear"}
 
 # -------------------------------------------------------------------- BUILD ----
 # z = 0: F01 floor at the E forecourt = viewer base for MFH (data/terrain.json -3.5 -> 1105.8 m asl),
@@ -38,7 +39,9 @@ PAR = 0.65                       # parapet above each roof
 PLAZA_Z = 3.7                    # E plaza deck over the F01 rooms [lidar 3.7-4.3]
 BRICK, CREAM, GLASS, FRAME = "cf_brick_buff", "cf_precast_cream", "cf_glass_clear", "cf_mullion_silver"
 TAN = (0.93, 0.89, 0.84)         # F01 precast walls a shade darker than the piers [seen NE pano, Swann]
-PALE = (0.62, 0.78, 0.74)        # opaque pale green panel behind the glass [sv_S2, BR_CHC_MFH sv_SE_zoom]
+PED_GLASS = "cf_glass_skylight"  # pedway: light see-through glass, lit from both sides [BR_CHC_MFH sv_SE_zoom, sv_NW]
+PED_PANE = (0.8, 1.0, 0.97)
+PALE = (0.75, 1.0, 0.98)         # its opaque pale blue-green lower band, on cf_roof_white [BR_CHC_MFH sv_SE_zoom]
 TINT = {BRICK: (1.0, 0.9, 1.0),                  # salmon brick, photo 1 : 0.80 : 0.72 [la_mem1]
         GLASS: (0.72, 1.0, 1.0),                 # pale teal transom lights [la_mem1, la_mem2]
         "cf_roof_white": (0.74, 0.74, 0.72)}     # neutral grey membrane [City aerial, Sep 2026]
@@ -46,7 +49,8 @@ VISION = (0.7, 0.88, 0.92)       # on top of it: the darker blue-teal panes belo
 SHADOW = (0.3, 0.29, 0.27)       # open joints between precast bands
 
 # Simplified plan outlines (column notches dropped; F02 without the pedway or the E-entrance notch).
-F02 = [(-10.8, 13.8), (-14.3, 19.0), (-43.2, 2.6), (-29.3, -21.7), (-26.7, -26.2), (-20.1, -22.5),
+# F02 has a point on the straight NW wall where F03 begins: only the part before it is a roof edge [sv_NW].
+F02 = [(-10.8, 13.8), (-14.3, 19.0), (-22.5, 14.4), (-43.2, 2.6), (-29.3, -21.7), (-26.7, -26.2), (-20.1, -22.5),
        (-10.9, -27.8), (-11.0, -35.7), (22.75, -35.7), (22.75, -11.9), (16.1, -11.5), (16.2, 7.6),
        (10.5, 9.2), (6.0, 11.4), (1.9, 14.2), (-2.3, 18.4)]
 F03 = [(-19.0, 8.9), (-22.5, 14.4), (-43.2, 2.6), (-26.7, -26.2), (-19.8, -22.6), (-10.9, -27.8),
@@ -71,6 +75,7 @@ GROUND = [(23, -36, 1.6), (23, -22, 0.0), (21, -12, 0.0), (11, 20, 0.0), (5, 25,
 # Windows of the brick storeys: wall start (x, y) -> [(u0, u1, mullion positions)], per storey list.
 R1 = (0.45, 8.35, (2.97, 4.5, 5.95))               # ribbons on the plaza face: wide end lights
 R2 = (9.74, 17.86, (12.3, 13.85, 15.4))
+SETBACK = 8.8                    # SW face: F04 stands flush on F03 up to here, then its arc leaves the wall [sv_NW]
 SW = [(a, a + 4.75, (a + 1.55, a + 3.2)) for a in (0.85, 7.45, 14.0, 20.5, 27.05)]
 E = [(0.9, 2.9, ()), (3.7, 5.6, ()), (9.7, 11.5, ()), (12.9, 14.7, ()), (20.2, 22.85, (21.5,))]
 S = [(a, b, tuple(a + (b - a) * f for f in (0.33, 0.67))) for a, b in
@@ -81,7 +86,9 @@ WIN = {
     (16.2, 7.6): {1: [(0.45, 2.15, ()), (3.2, 5.2, ())]},                         # F02 terrace, E end [la_mem1]
     (1.9, 14.2): {1: [(0.2, 1.5, ()), (2.4, 4.3, ())]},                           # F02 terrace, W end [la_mem1]
     (16.2, -2.0): {2: [(0.8, 2.85, ()), (3.8, 5.3, ())]},                         # F03 terrace, E end [la_mem2]
-    (-43.2, 2.6): {1: SW[:4], 2: SW},                                             # SW face [sv_NW]
+    (-43.2, 2.6): {1: SW[:4], 2: SW,                                              # SW face [sv_NW]
+                   3: [(0.85, 2.6, ()), (3.7, 5.35, ()), (6.45, 8.1, ())]},
+    (-38.8, -5.0): {3: [(0.7, 2.4, ()), (4.0, 5.7, ())]},                         # F04 arc past the set-back [sv_NW]
     (-29.3, -21.7): {1: []},                                                      # pedway joins here
     (22.8, -35.7): {2: E, 3: E},                                                  # E face [sv_E_b, la_mem2]
     (-11.0, -35.7): {2: S},                                                       # S face [sv_S2]
@@ -131,7 +138,7 @@ def holed(K, w, tag, mat, z0, z1, holes):
 def entrance(K, w):
     u0, u1, z, h, kw = ENT[key(w)]
     ak.entrance(K, w, u0, u1, z=z, top=z + h, glass=GLASS, frame=FRAME, wall=CREAM,
-                stone="cf_concrete_grey", **kw)
+                stone="cf_pavement", **kw)
 
 
 def ent_hole(w):
@@ -199,8 +206,9 @@ def nw_face(w):
     return w.n[1] > 0.8 and w.n[0] < -0.4 and w.L > 15
 
 
-def parapet_edge(K, ring, i, z_roof, top, t=0.45, lip=0.05):
-    """Parapet inner face and wide cream coping on edge i of ring only (exposed roof edge) [City aerial, la_mem1]."""
+def parapet_edge(K, ring, i, z_roof, top, t=0.45, lip=0.05, cap=()):
+    """Parapet inner face and wide cream coping on edge i of ring only (exposed roof edge) [City aerial, la_mem1].
+    cap: ends (0 = start, 1 = end) where the coping stops against a flush wall and needs its lip closed."""
     inner, outer = ak.offset_ring(ring, -t), ak.offset_ring(ring, lip)
     j = (i + 1) % len(ring)
     ak.Wall(inner[i], inner[j]).quad(K, "lo", BRICK if z_roof > 7 else CREAM, 0,
@@ -209,6 +217,11 @@ def parapet_edge(K, ring, i, z_roof, top, t=0.45, lip=0.05):
     K.face("lo", CREAM, [(*outer[i], top), (*outer[j], top), (*inner[j], top), (*inner[i], top)], (0, 0, 1))
     K.face("lo", CREAM, [(*outer[i], top - 0.3), (*outer[j], top - 0.3), (*ring[j], top - 0.3),
                          (*ring[i], top - 0.3)], (0, 0, -1))
+    for e in cap:
+        n = (i, j)[e]
+        t = ak.Wall(ring[i], ring[j]).t
+        K.face("lo", CREAM, [(*p, z) for p, z in ((ring[n], top - 0.3), (outer[n], top - 0.3), (outer[n], top), (ring[n], top))],
+               ((2 * e - 1) * t[0], (2 * e - 1) * t[1], 0))
 
 
 def on_se(w):
@@ -266,11 +279,13 @@ def upper_wall(K, w, k, z0, z1, idx):
     L = w.L
     if key(w) in WIN:
         ops = WIN[key(w)].get(k, [])
+    elif nw_face(w):                                           # blank but for one stack by the W corner [sv_NW]
+        ops = [(L - 6.3, L - 1.15, (L - 4.4, L - 3.05))]
     elif terrace(w):
         sparse = k == 1 or (k == 2 and idx % 2) or L < 3.5     # F04 one per facet, F03 every other [seen NE pano]
         ops = [] if sparse else [(L / 2 - 0.85, L / 2 + 0.85, ())]
-    elif w.n[1] > 0.8 and w.n[0] < -0.4:                       # NW: blank but for one stack by the W corner [sv_NW]
-        ops = [(L - 6.3, L - 1.15, (L - 4.4, L - 3.05))] if L > 15 else []
+    elif w.n[1] > 0.8 and w.n[0] < -0.4:                       # short NW walls: blank [sv_NW]
+        ops = []
     elif k == 3:                                               # F04 arc: single windows [sv_NW]
         ops = [(a, b, ()) for a, b in ak.spaced(L, 1.95, 3.25, 0.6)]
     else:
@@ -333,7 +348,10 @@ def floors(K):
              mk.ring(O["floors"]["04"]["polygons"][0]["exterior"])]
     # F02 starts at x -11 on the S face: move the OSM vertex there so the F01 parapet ends with it
     rings[0] = [(-11.0, -35.7) if (round(x, 1), round(y, 1)) == (-10.3, -35.7) else (x, y) for x, y in rings[0]]
-    snap = {(22.6, -11.9): (22.75, -11.9), (22.5, -35.5): (22.75, -35.7)}     # F04 stands flush on F03 there [sv_S]
+    a, b = F03[2], F03[3]
+    back = tuple(p + (q - p) * SETBACK / math.dist(a, b) for p, q in zip(a, b))
+    snap = {(22.6, -11.9): (22.75, -11.9), (22.5, -35.5): (22.75, -35.7),     # F04 stands flush on F03 there [sv_S]
+            (-43.2, 2.6): a, (-43.2, 2.7): a, (-39.2, -3.7): back}            # and at the W corner [sv_NW]
     rings[3] = [snap.get((round(x, 1), round(y, 1)), (x, y)) for x, y in rings[3]]
     for k, ring in enumerate(rings):
         upper = rings[k + 1] if k < 3 else None
@@ -341,16 +359,19 @@ def floors(K):
         for i, w in enumerate(ak.walls(ring)):
             if (k == 0 and on_se(w)) or (k == 1 and key(w) in SE_KEYS):
                 continue                              # two-storey SE block walls, below
-            cov = covered(w, upper)
+            cov = covered(w, upper) or (k == 2 and key(w) == F03[2])
             z1 = BASE[k + 1] if cov else top
             if k == 0:
                 f01_wall(K, w, z1)
             else:
                 upper_wall(K, w, k, BASE[k], z1, i)
                 if k == 1 and not covered(w, rings[0]):   # behind an F01 roof: brick down to it
-                    w.quad(K, "lo", BRICK, 0, w.L - (11.4 if w.L > 30 else 0), ROOF[0] - 0.05, BASE[1])
+                    w.quad(K, "lo", BRICK, 0, w.L - (11.4 if nw_face(w) else 0), ROOF[0] - 0.05, BASE[1])
             if not cov:
-                parapet_edge(K, ring, i, ROOF[k], top)
+                parapet_edge(K, ring, i, ROOF[k], top, cap=(1,) if k == 1 and key(w) == F02[1] else ())
+            elif k == 2 and key(w) == F03[2]:             # free roof edge only past the set-back
+                w.quad(K, "lo", BRICK, SETBACK, w.L, BASE[3], top)
+                parapet_edge(K, ring[:i + 1] + [back] + ring[i + 1:], i + 1, ROOF[k], top, cap=(0,))
         K.poly("lo", "cf_roof_white", f01_roof(ring) if k == 0 else ring, ROOF[k])
     s, e, n = (ak.Wall(a, b) for a, b in zip(SE, SE[1:]))
     us = [0.6] + [x - s.a[0] for x in S_FLAT[1:] + S_PIERS] + [s.L - 0.6]
@@ -380,9 +401,10 @@ def ped_face(K, w, c, sgn, wins, u0, u1, dz=0.0, trusses=()):
     for a, b, full0, full1 in ops:
         w.quad(K, "lo", BRICK, u, a, zs, zh)
         u, d = b, -0.18
-        w.quad(K, "lo", GLASS, a, b, zs, zh, o=d)
+        with K.tinted(PED_PANE):
+            w.quad(K, "lo", PED_GLASS, a, b, zs, zh, o=d)
         with K.tinted(PALE):
-            w.quad(K, "lo", CREAM, a, b, zs, zm, o=d + 0.02)
+            w.quad(K, "lo", "cf_roof_white", a, b, zs, zm, o=d + 0.02)
         P, t = w.p, w.t
         for v, true, f in ((a, a == full0, 1), (b, b == full1, -1)):
             if true:

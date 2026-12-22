@@ -5,14 +5,14 @@
     -114.1283236
   ],
   "height_m": 22.9,
-  "triangles": 8097,
-  "bytes": 142384,
-  "bytes_with_texture": 222900,
+  "triangles": 8284,
+  "bytes": 144972,
+  "bytes_with_texture": 215192,
   "draw_calls": 8,
   "materials": [
     "cf_brick_buff",
-    "cf_concrete_grey",
     "cf_glass_clear",
+    "cf_glass_skylight",
     "cf_mullion_silver",
     "cf_pavement",
     "cf_precast_cream",
@@ -22,14 +22,14 @@
   "lods": {
     "md": {
       "file": "MFH_md.glb",
-      "triangles": 5367,
-      "bytes": 100764,
-      "bytes_with_texture": 178640,
+      "triangles": 5522,
+      "bytes": 102872,
+      "bytes_with_texture": 170452,
       "draw_calls": 7,
       "materials": [
         "cf_brick_buff",
-        "cf_concrete_grey",
         "cf_glass_clear",
+        "cf_glass_skylight",
         "cf_mullion_silver",
         "cf_pavement",
         "cf_precast_cream",
@@ -38,9 +38,9 @@
     },
     "lo": {
       "file": "MFH_lo.glb",
-      "triangles": 1129,
-      "bytes": 27452,
-      "bytes_with_texture": 86164,
+      "triangles": 1148,
+      "bytes": 27764,
+      "bytes_with_texture": 86476,
       "draw_calls": 3,
       "materials": [
         "cf_brick_buff",
