@@ -4,16 +4,14 @@
     51.0758705,
     -114.13348
   ],
-  "height_m": 12.45,
-  "triangles": 5240,
-  "bytes": 85300,
-  "bytes_with_texture": 172880,
-  "draw_calls": 8,
+  "height_m": 12.65,
+  "triangles": 9410,
+  "bytes": 150052,
+  "bytes_with_texture": 157140,
+  "draw_calls": 6,
   "materials": [
-    "cf_concrete_board",
     "cf_glass_clear",
     "cf_glass_dark",
-    "cf_precast_cream",
     "cf_roof_grey",
     "cf_rooftop_mech",
     "cf_trim_dark",
@@ -22,15 +20,13 @@
   "lods": {
     "md": {
       "file": "DC_md.glb",
-      "triangles": 3340,
-      "bytes": 57516,
-      "bytes_with_texture": 142456,
-      "draw_calls": 7,
+      "triangles": 6206,
+      "bytes": 100308,
+      "bytes_with_texture": 104756,
+      "draw_calls": 5,
       "materials": [
-        "cf_concrete_board",
         "cf_glass_clear",
         "cf_glass_dark",
-        "cf_precast_cream",
         "cf_roof_grey",
         "cf_trim_dark",
         "cf_trim_white"
@@ -38,19 +34,19 @@
     },
     "lo": {
       "file": "DC_lo.glb",
-      "triangles": 278,
-      "bytes": 10936,
-      "bytes_with_texture": 27174,
+      "triangles": 1616,
+      "bytes": 36904,
+      "bytes_with_texture": 41352,
       "draw_calls": 3,
       "materials": [
         "cf_glass_dark",
-        "cf_precast_cream",
-        "cf_roof_grey"
+        "cf_roof_grey",
+        "cf_trim_white"
       ]
     }
   },
   "kit": "archkit (models/_tools/REMODEL.md)",
   "refs": 1,
   "osm": "way/25603078",
-  "notes": "Irregular octagon from the OSM way edge lines plus wing and annexes (IoU 0.987 vs OSM); drum from Esri satellite; heights from NRCan HRDEM LiDAR (roof 8.3, drum 11.7) and City of Calgary 3D Buildings struct 1383020; F01 plan sheet within ~0.4 m of OSM, unused."
+  "notes": "Regular octagons fitted to the NRCan HRDEM LiDAR (2020) and the City aerial of Sep 2026: upper block 8.4 m, lower S block 7.4 m, drum 11.75 m; faces from Street View (May 2014, Aug 2026) and the UCalgary entrance photo (2020)."
 }
