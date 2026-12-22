@@ -70,7 +70,7 @@ was found (Commons, Flickr, KartaView, UCalgary pages, CANA, architectuul search
 | N court | glazed pavilion in a silver grid, dark slot with a spandrel, blank precast with panel joints and a grey door, then four slim columns before a dark two-storey recess with the doors | [seen sv_main_n, May 2026] |
 | Stepped N wing | split-face buff block, recessed ground glazing (3.4 m) and an upper ribbon | [inferred] from sv_nw |
 | S lobby | free-standing wedge slabs of split-face block, both ends leaning, tops falling E; between them glazed slots, 6 rows, silver-beige bars | [seen sv_lobby2, sv_lobby, Jun 2026] |
-| Main S entrance | glazed bay 5.8 x 8.6 m: 2 lights, broad post, 4 lights, 8 rows; two door pairs at the foot. W of it the tall pier, a smooth strip and a slot 3 lights wide | [seen sv_sw_2, sv_lobby, Jun 2026] |
+| Main S entrance | glazed bay 5.8 x 8.6 m: 2 lights, broad post, 4 lights, smooth end pier, 8 rows, pale beige frames; two door pairs at the foot, solid up to 1.35 m. Above and behind it the E end of the 1967 block: smooth cream panels in a 2 m deep fascia over dark glazing and fins. W of it the tall pier, a smooth strip and a slot 3 lights wide | [seen sv_sw_2, sv_lobby, Jun 2026] |
 | NE entrance | plain block, 4 pale leaves with transoms under a flat canopy, clerestory 4 x 3 lights with a rising head, block post; the glazing past the post [inferred] | [seen sv_ne, May 2026] |
 | E gable | metal down to z 4, block panel 6.1 x 5.5 m, pale foot with two doors, two pairs of blades with terrace glazing between them, low walls | [seen ref1, 2013: the newest photo of this face]; plan confirmed by the Sep 2026 aerial |
 | N lobby | slabs and slots as on the S side | [inferred], plan [sat Sep 2026] |
@@ -83,7 +83,8 @@ was found (Commons, Flickr, KartaView, UCalgary pages, CANA, architectuul search
 - N annex and N wing glazing layout (only sv_n2 and sv_nw, partly hidden by trees).
 - Rooftop unit positions and sizes beyond the larger ones the LiDAR shows.
 - The vo_sv_nw camera does not line up well (pano position uncertain); used for materials only.
-- Split-face block is `cf_sandstone` tinted (no split-face block in the library).
+- Split-face block is `cf_sandstone` with its texture scaled to 0.4 x 0.2 m units (no rock-faced block in the library); unit size judged from sv_lobby.
+- E gable: the glass between the blades looks narrower than in ref1 (2013). Kept: the blades follow the Sep 2026 aerial.
 
 ## Entrances (OSM node positions [seen in OSM]; looks per row)
 

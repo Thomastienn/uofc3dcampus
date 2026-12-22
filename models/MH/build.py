@@ -1,8 +1,8 @@
 """MH (MacEwan Hall) exterior with real depth and library PBR materials (models/_tools/REMODEL.md).
 References and the [seen]/[lidar]/[sat]/[plan]/[inferred] marks: refpack/REFS.md.
 2026-12-21: the 2002 wing redrawn from Street View (May-Jun 2026) and the Sep 2026 aerial: wedge slabs, glazed
-entrance bay, NE clerestory, N court columns, E gable blades (photo of 2013), two roof monitors. N cameras need
-MK_GROUND=3.6, the ground there.
+entrance bay under the smooth precast fascia, NE clerestory, N court columns, E gable blades (photo of 2013), two
+roof monitors. N cameras need MK_GROUND=3.6, the ground there.
 
 Run inside Blender (headless is fine):
     import runpy; meta = runpy.run_path("/abs/models/MH/build.py")["main"]()
@@ -45,7 +45,7 @@ VIEWS = {"vo_sv_s1": ak.sv_cam(16.5, -41.3, 2.9 - DZ, 340, 10, 75, (768, 480)),
          "vo_sv_nw": ak.sv_cam(-39.9, 27.9, 5.8 - DZ, 150, 5, 75, (768, 480)),
          "vo_sv_ne": ak.sv_cam(68.3, 37.5, 4.9 - DZ, 225, 5, 75, (768, 480)),
          "vo_top": (((-10.0, -5.0, 700.0), (-10.0, -4.999, 0.0), 194.0), (768, 600))}
-LO_MERGE = {"cf_sandstone": "cf_precast_cream", "cf_concrete_grey": "cf_precast_cream",
+LO_MERGE = {"cf_sandstone": "cf_precast_cream", "cf_stucco": "cf_precast_cream",
             "cf_mullion_black": "cf_glass_blue",
             "cf_ribbed_silver": "cf_roof_gravel"}
 
@@ -57,7 +57,9 @@ LO_MERGE = {"cf_sandstone": "cf_precast_cream", "cf_concrete_grey": "cf_precast_
 # DSM + 0.2 m [lidar] unless marked. build() lowers the model by DZ so z 0 = floor 01 = 1109.6 m, the
 # viewer base (data/floor_levels.json: 01 doors at grade, 0.25-0.36 above 1109.3); grade() keeps the
 # ground-floor openings at or above that floor.
-CREAM, BLOCK, PANEL = "cf_precast_cream", "cf_sandstone", "cf_concrete_grey"
+CREAM, BLOCK, PANEL = "cf_precast_cream", "cf_sandstone", "cf_stucco"     # PANEL: smooth pale beige trim and frames, see K.tint
+GREY = (0.9, 0.92, 1.0)          # PANEL as plain grey concrete
+ak.LIB[BLOCK] = {**ak.LIB[BLOCK], "tile_m": 1.6}     # small rock-faced units with faint joints, 0.4 x 0.2 m [seen sv_lobby]
 GLASS, MULL = "cf_glass_blue", "cf_mullion_black"
 ROOF, METAL = "cf_roof_gravel", "cf_ribbed_silver"
 PAR = 0.5                        # parapet above every flat roof [inferred]
@@ -159,11 +161,11 @@ ZONES = [
     ("pav", PAV, 8.5, "pav"),
     ("w_c", BLANK, 12.5, "blank"),
     ("w_a", cut(BODY, xl(XW), yl(YA), vg(-11.0)), 11.4, "w67"),      # NW wing, square base, W wing, centre
-    ("w_n", cut(BODY, xl(XA), yg(YA)), 11.4, "nblock"),          # stepped N wing in block [seen sv_nw]
+    ("w_n", [p for p in cut(BODY, xl(XA), yg(YA)) if p[1] < 38], 11.4, "nblock"),   # stepped N wing in block [seen sv_nw]; no sliver along the annex
     ("w_s1", cut(BODY, xl(XW), vg(VT), vl(-11.0), ug(UT)), 11.4, "tall"),
     ("w_s2", cut(BODY, xl(XW), vg(VC), vl(-11.0), ug(-47.0), ul(-18.7)), 11.4, "w67"),
     ("w_s3", cut(BODY, xl(XW), vg(-15.3), vl(-11.0), ug(-18.7), ul(UT)), 11.4, "w67"),
-    ("w_p", cut(BODY, xl(XW), vg(VC), vl(-15.3), ug(-18.7), ul(UT)), 4.4, "low"),    # low block bay [seen sv_s4]
+    ("w_p", [p for p in cut(BODY, xl(XW), vg(VC), vl(-15.3), ug(-18.7), ul(UT)) if p[0] > -9.0], 4.4, "low"),   # low block bay [seen sv_s4]; no spike at u -18.7
     ("w_p2", cut(BODY, xl(XW), vg(VC), vl(VT), ug(UT)), 3.8, "low"),    # behind the low wall
     ("w_sl", cut(BODY, xl(XW), vg(VC), vl(-11.0), ul(-47.0)), 7.3, "w67"),   # low wing at MSC
     ("annex", cut(BODY, xg(XA), xl(XA1), yg(YA)), 7.7, "annex"),
@@ -300,15 +302,18 @@ def grid(K, w, z0, z1, u0, u1, pitch, rows):
 
 
 def bay(K, w, g, top):
-    """Main S entrance: glazed bay 6.6 x 8.6 m, two lights, a broad post, four lights; two door pairs at the
-    foot under a beige head [seen sv_lobby, sv_sw_2, Jun 2026]."""
+    """Main S entrance: glazed bay 8.6 m high, two lights, a broad post, four lights, a smooth end pier; two door
+    pairs at the foot, solid up to 1.35 m, under a beige head [seen sv_lobby, sv_sw_2, Jun 2026]."""
     rows, head, zt = [3.26, 3.92, 4.58, 5.3, 7.55, 8.21], 2.67, top - 0.12
     L = w.L
-    grid(K, w, head, zt, 0.0, 2.1, 1.05, rows)
-    grid(K, w, head, zt, 2.45, L, 1.0, rows)
-    w.box(K, "lo", PANEL, 2.1, 2.45, g, zt, -0.1, 0.16)
-    grid(K, w, g, head, 0.0, 2.1, 1.05, [])
-    for a, b in ((2.45, (L + 2.45) / 2), ((L + 2.45) / 2, L)):
+    p0, p1, e = 1.55, 1.85, L - 0.55                                # post, end pier
+    grid(K, w, head, zt, 0.0, p0, 0.78, rows)
+    grid(K, w, head, zt, p1, e, 0.85, rows)
+    for a, b in ((p0, p1), (e, L)):
+        w.box(K, "lo", PANEL, a, b, g, zt, -0.1, 0.16)
+    grid(K, w, g, head, 0.0, p0, 0.78, [])
+    w.box(K, "lo", PANEL, 0, e, g, g + 1.35, 0.0, 0.025)
+    for a, b in ((p1, (p1 + e) / 2), ((p1 + e) / 2, e)):
         ak.entrance(K, w, a, b, z=g, doors=2, leaf=0.74, top=head, recess=0.0, glass=GLASS, frame=PANEL, wall=PANEL, stone=PANEL)
     w.quad(K, "lo", PANEL, 0, L, 0, g)
     w.box(K, "md", PANEL, 0, L, head - 0.12, head + 0.06, 0.0, 0.14)
@@ -395,6 +400,8 @@ def fpav(K, w, z0, g, top, roof):
 def fblank(K, w, z0, g, top, roof):
     """Blank precast with square panel joints and a flush grey door [seen sv_main_n]."""
     w.quad(K, "lo", CREAM, 0, w.L, z0, top)
+    if w.L < 2.0:                                                   # return beside the dark slot
+        return
     with K.tinted((0.45, 0.43, 0.4)):
         for z in (g + 1.0, g + 2.9, g + 4.8, g + 6.7):
             w.box(K, "hi", CREAM, 0, w.L, z, z + 0.03, 0.0, 0.01)
@@ -430,12 +437,14 @@ def sw_front(K):
     """SW front on v = VT: the entrance bay, and W of it a 12.9 m block wall with a tall glazed slot three lights wide, a smooth precast strip
     and the 14.9 m pier [seen sv_sw_2, sv_lobby, Jun 2026; lidar 14.8]."""
     bay(K, ak.Wall(OSM[64], OSM[66]), DZ, 9.0)
+    e = ak.Wall(OSM[64], (XW, -19.26))                               # end of the 1967 block between pier and fascia
+    e.quad(K, "lo", CREAM, 0, e.L, 8.5, 11.9)
     w, z0, z1 = ak.Wall(XY(UT, VT), XY(UP, VT)), 0.0, 12.9
     for a, b in ((0, 0.8), (3.5, 4.3)):
         w.box(K, "lo", BLOCK, a, b, z0, z1, -0.6, 0.0, back=True)
     w.box(K, "lo", PANEL, 4.3, 5.0, z0, z1 - 0.3, -0.6, -0.2, back=True)
     i = ak.Wall(w.p(0, -0.2, 0)[:2], w.p(5, -0.2, 0)[:2])
-    grid(K, i, 4.0, z1 - 0.2, 0.8, 3.5, 0.9, [5.3, 6.2, 6.8, 7.42, 8.11, 10.2, 10.9, 11.6, 12.2])
+    grid(K, i, 3.8, z1 - 0.2, 0.8, 3.5, 0.9, [5.3, 6.2, 6.8, 7.42, 8.11, 10.2, 10.9, 11.6, 12.2])
     w.box(K, "lo", PANEL, 0.8, 3.5, z1 - 0.2, z1, -0.6, 0.0, back=True)
     K.face("lo", PANEL, [w.p(0.8, -0.6, 11), w.p(3.5, -0.6, 11), w.p(3.5, -0.6, z1 - 0.2), w.p(0.8, -0.6, z1 - 0.2)],
            (-w.n[0], -w.n[1], 0))
@@ -475,16 +484,39 @@ def slot_wall(K, w, z0, g, top, roof):
     w.box(K, "md", CREAM, 0, w.L, g + 1.9, g + 2.8, 0.0, 0.25)
 
 
+def pieces(w):
+    """Wall w cut where a corner of another zone touches it, so each piece has one neighbour."""
+    us = {0.0, w.L}
+    for _, r, _, _ in ZONES:
+        for x, y in r:
+            dx, dy = x - w.a[0], y - w.a[1]
+            u = dx * w.t[0] + dy * w.t[1]
+            if abs(dx * w.n[0] + dy * w.n[1]) < 0.05 and all(abs(u - c) > 0.05 for c in us) and 0 < u < w.L:
+                us.add(u)
+    us = sorted(us)
+    return [w] if len(us) == 2 else [ak.Wall(w.p(a, 0, 0)[:2], w.p(b, 0, 0)[:2]) for a, b in zip(us, us[1:])]
+
+
+def fascia(K, w, z0, top):
+    """E end of the 1967 block over the entrance bay: dark glazing between precast fins under a 2 m deep
+    fascia of smooth panels [seen sv_sw_2, sv_lobby, Jun 2026]."""
+    zf = top - 2.0
+    w.quad(K, "lo", GLASS, 0, w.L, z0, zf)
+    for a, b in ak.spaced(w.L, 0.2, 1.3, 0.6):
+        w.box(K, "hi", CREAM, a, b, z0, zf, 0.0, 0.3)
+    w.box(K, "lo", CREAM, 0, w.L, zf, top - 0.01, 0.0, 0.5, bottom=CREAM)
+
+
 def zones(K):
     for name, r, z, style in ZONES:
         top = z + PAR
-        mat = CREAM if style in ("w67", "pav", "blank") else BLOCK
-        for w in ak.walls(r):
+        mat = CREAM if style in ("w67", "pav", "blank") or name == "l_sw" else BLOCK
+        for w in (q for e in ak.walls(r) for q in pieces(e)):
             if w.L < 0.05:
                 continue
             out = w.p(w.L / 2, 0.25, 0)[:2]
             nn, nz = zone_at(out)
-            if name in ("w_s1", "l_sw") and nn in ("w_p2", None, "l_sw") and abs(V(out) - VT) < 0.6:   # sw_front() stands here
+            if name in ("w_s1", "l_sw") and nn in ("w_p2", None) and abs(V(out) - VT) < 0.6:   # sw_front() stands here
                 continue
             if nz is None:                                          # outer facade (or onto the courtyard)
                 f = STYLE[style]
@@ -504,22 +536,26 @@ def zones(K):
                     f(K, w, 0.0, grade(out), top, z)
                 if style == "lobby" and flat(w):
                     continue
-            elif nz + PAR < top:                                    # step down to a lower neighbour
-                if z - nz > 5.0 and style == "w67" and not ak.inside(out, HALL_TOP):
+            elif nz < z:                                            # step down to a lower neighbour: no parapet there
+                w.quad(K, "lo", mat, 0, w.L, nz, nz + PAR)
+                if name in ("w_a", "w_s1") and nn == "l_sw" and w.L > 1:
+                    fascia(K, w, nz + PAR, top)
+                elif z - nz > 5.0 and style == "w67" and abs(w.a[0] - XW) > 0.01:
                     f1967(K, w, nz + PAR, nz + PAR, top, z)         # 1967 face above a low roof
                 else:
                     w.quad(K, "lo", mat, 0, w.L, nz + PAR, top)
             else:
                 continue
             w.quad(K, "lo", mat, 0, w.L, z, top, o=-0.3, facing=-1)       # parapet inner face
-            w.box(K, "lo", PANEL, 0, w.L, top, top + 0.08, -0.3, 0.05)     # coping
-        K.poly("lo", ROOF, r, z)
+            with K.tinted(GREY):
+                w.box(K, "lo", PANEL, 0, w.L, top, top + 0.08, -0.3, 0.05)     # coping
+        K.poly("lo", ROOF, cut(r, vg(VT + 0.6)) if name == "w_s1" else r, z)     # the slot glass stands 0.2 m back
 
 
 # --------------------------------------------------------------- upper ----
 def upper(K):
     # square block: blank precast panels with one reveal [seen sv_w], parapet, raised NE strip [lidar]
-    with K.tinted((0.93, 0.91, 0.86)):
+    with K.tinted((0.85, 0.85, 0.91)):
         ak.prism(K, SQUARE, 11.0, SQ_ROOF + PAR, PANEL)
         for w in ak.walls(SQUARE):
             ak.band(K, w, 12.9, 13.02, 0.04, PANEL, 0.1, w.L - 0.1, tag="hi")
@@ -578,12 +614,14 @@ def details(K):
     # courtyard planter walls along its outer edges [seen sv_sw]
     for w in ak.walls(COURT):
         if w.L > 0.5 and ak.on_ring(w.p(w.L / 2, 0, 0)[:2], OSM):
-            w.box(K, "hi", PANEL, 0, w.L, 0, 1.0, -0.3, 0.0, back=True)
+            with K.tinted(GREY):
+                w.box(K, "hi", PANEL, 0, w.L, 0, 1.0, -0.3, 0.0, back=True)
 
 
 def build():
     K = ak.Kit()
-    K.tint[BLOCK] = (1.0, 0.985, 0.935)
+    K.tint[BLOCK] = (1.0, 1.0, 0.95)
+    K.tint[PANEL] = (0.82, 0.82, 0.74)   # pale beige [seen sv_sw_2, sv_lobby]
     K.tint[CREAM] = (0.97, 0.94, 0.86)
     K.tint[ROOF] = (1.0, 0.98, 0.93)    # beige gravel [sat Sep 2026]
     K.tint[GLASS] = (0.82, 0.79, 0.72)   # dark grey-green [seen sv_lobby2, sv_main_n]
