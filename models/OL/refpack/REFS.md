@@ -43,7 +43,7 @@ z in the model frame (LiDAR datum + 0.3 m). Roof height over the plan: ridge - 0
 | North block, ground floor, wall 49-50 | one window, then 5 pairs of high panes [seen sv_E2_from_NW, sv_north_block_N] |
 | Blinds | about 2 panes in 5 show a pale blind [seen]; which ones is arbitrary |
 | Roof | grey-brown tiles, courses (every second one drawn), raised seams at the steps, light ventilators, small dormer on the SW wing [aerial 2026; dormer height inferred] |
-| Not modelled | name sign (it is in STR_SIGNS), planters and bins at the porch |
+| Not modelled | name sign on the lawn, planters and bins at the porch |
 
 ## Entrances (osm_doors.py positions)
 | Id | Position | Look |
