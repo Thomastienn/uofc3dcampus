@@ -104,10 +104,10 @@ export interface UIState {
   /** By the hours (campus/facts/hours/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
    *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last.
    *  `ground`: what OpenStreetMap (fetched on `groundDay`) says of the walk outside (route/ground.ts).
-   *  `steps`: the way in words (route/steps.ts).
+   *  `steps`: the way in words; `guess`: a door on it is where nothing draws one (route/steps.ts).
    *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts stillThrough). */
   route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; emergency?: number; ground?: GroundLine[]; groundDay?: string; via?: string; alts?: RouteAlt[];
-    warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; stuck?: boolean; steps?: Step[] } | null;
+    warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; stuck?: boolean; steps?: Step[]; guess?: boolean } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
   /** What the weather did to the route (route/prefs.ts weatherSay), shown in Route options; "" when nothing or set by hand. */

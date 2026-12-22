@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavNode } from "../../../schema/floorplan.ts";
-import { routeSteps, sideOf, stepAt, type FloorAt } from "./steps.ts";
+import { guessedDoor, routeSteps, sideOf, stepAt, type FloorAt } from "./steps.ts";
 
 /** Two buildings a street apart, AB (B1, 01, 02) with its joined wing AC (its floors a level lower), and CD, 100 m east. */
 const LEVELS: Record<string, string[]> = { AB: ["B1", "01", "02", "03"], AC: ["B2", "B1", "01"], AD: ["B1", "01"], CD: ["01", "02"], EF: ["1"] };
@@ -90,4 +90,13 @@ test("a door's side is where none of the building is beyond it", () => {
   // the north wall of a wing at the south end: not where someone outside looks for a north door
   assert.equal(sideOf([50, 12], [...box, 30, 12, 60, 12, 60, 12, 60, 20, 60, 20, 30, 20]), "");
   assert.equal(sideOf([0, 0], undefined), "");
+});
+
+test("a guessed door is told of when the route goes in or out by it, or reaches a stop by it", () => {
+  const p = path("AB/01 space 0,0", "AB/01 door 0,3", "AB/01 corridor 0,5", "AB/01 door 9,5", "AB/01 exit 20,5", "outdoor outdoor 30,5", "CD/01 exit 40,5", "CD/01 door 44,5", "CD/01 space 46,5");
+  const guess = (i: number, ends = [8]) => guessedDoor(p.map((n, k) => (k === i ? { ...n, guess: true as const } : n)), ends);
+  assert.equal(guessedDoor(p, [8]), false);
+  assert.deepEqual([4, 6, 7].map((i) => guess(i)), [true, true, true]); // out, in, and the last door
+  assert.deepEqual([1, 3].map((i) => guess(i)), [false, false]); // doors on the way: the walker sees them
+  assert.equal(guess(3, [4, 8]), true); // the last door before the first of two stops
 });

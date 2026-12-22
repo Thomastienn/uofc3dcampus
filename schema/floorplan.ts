@@ -242,6 +242,8 @@ export interface NavNode {
   w?: number;
   /** Exits that only let people out, from OSM entrance=exit or emergency (scripts/build_graph.py): no way in. */
   out?: "exit" | "emergency";
+  /** Doors and exits no source draws: the place is worked out (scripts/build_graph.py), so it may be off. */
+  guess?: true;
   /** Outdoor nodes on a bridge only: world y of its deck (the terrain's datum); other outdoor nodes are on the ground. */
   y?: number;
   /** What OSM says of this spot, raw (scripts/nav_osm.py): a walkway node's kerb or crossing, an exit's door; absent = unknown. */

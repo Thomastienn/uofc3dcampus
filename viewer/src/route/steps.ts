@@ -137,3 +137,9 @@ export function stepAt(steps: Step[], cum: number[], s: number): { now: number; 
   const on = steps.reduce((on, x, k) => (cum[x.i] <= s + 0.05 && s < cum[x.end] + LINGER ? k : on), -1);
   return { now: on >= 0 ? on : next, next };
 }
+
+/** Whether a walk goes in or out by a door whose place is a guess, or gets to one of the places it goes to (`ends`: their nodes) by one. */
+export function guessedDoor(path: NavNode[], ends: number[]): boolean {
+  const last = ends.map((e, k) => path.slice(k ? ends[k - 1] : 0, e + 1).filter((n) => n.kind === "door").at(-1));
+  return path.some((n) => n.kind === "exit" && n.guess) || last.some((n) => n?.guess);
+}
