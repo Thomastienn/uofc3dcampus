@@ -124,7 +124,7 @@ The Astryx neutral theme uses route orange for primary actions and the paths the
 
 **Key Characteristics:**
 - Elevated cards over a full-bleed map.
-- A white Lucide MapPin on a rounded orange tile ties the loading screen to desktop search.
+- The icon (`viewer/icon.svg`): a room on a floor plan with its door open, which is also a C, and the orange route walked in to the spot. Black, white and route orange on a white tile, every edge on the 16 px grid.
 - Lucide line icons at 18 px (16 px inside text buttons).
 - Map tags are white chips in the overlay's own type, so map and panels read as one app.
 - The camera recentres the map in the area the overlay leaves uncovered.

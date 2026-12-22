@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- a room on a floor plan, its door open (and a C, for campus), with the route walked in to the spot. Every edge sits on the 16 px grid -->
+  <rect width="32" height="32" rx="7" fill="#fff"/>
+  <path fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round" d="M26 10V6H6v20h20v-4"/>
+  <path fill="#c2410c" d="M19.46 14H32v4H19.46a4 4 0 1 1 0-4z"/>
+</svg>

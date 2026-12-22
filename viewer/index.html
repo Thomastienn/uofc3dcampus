@@ -6,6 +6,8 @@
     <!-- pinch is for the map only: a pinch landing on a tag or panel must not zoom the page (iOS ignores user-scalable) -->
     <script>document.addEventListener("gesturestart", (e) => e.preventDefault());</script>
     <title>Campus 3D preview</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" /> <!-- icon.svg at 180 px with square corners: iOS rounds them itself -->
     <!-- fetched by main.ts right after start; preloading overlaps them with the JS download -->
     <link rel="preload" href="/campus.json" as="fetch" crossorigin />
     <link rel="preload" href="/layout.json" as="fetch" crossorigin />
