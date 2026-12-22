@@ -4,49 +4,47 @@
     51.0750249,
     -114.1357476
   ],
-  "height_m": 13.8,
-  "triangles": 8279,
-  "bytes": 157040,
-  "bytes_with_texture": 226754,
-  "draw_calls": 8,
+  "height_m": 14.33,
+  "triangles": 11357,
+  "bytes": 217624,
+  "bytes_with_texture": 302026,
+  "draw_calls": 7,
   "materials": [
-    "cf_brick_brown",
+    "cf_brick_buff",
     "cf_concrete_grey",
     "cf_glass_dark",
-    "cf_mullion_black",
+    "cf_mullion_bronze",
     "cf_precast_cream",
     "cf_roof_grey",
-    "cf_stucco",
-    "cf_trim_dark"
+    "cf_stucco"
   ],
   "lods": {
     "md": {
       "file": "OL_md.glb",
-      "triangles": 5905,
-      "bytes": 121152,
-      "bytes_with_texture": 190866,
-      "draw_calls": 8,
+      "triangles": 7596,
+      "bytes": 150644,
+      "bytes_with_texture": 235046,
+      "draw_calls": 7,
       "materials": [
-        "cf_brick_brown",
+        "cf_brick_buff",
         "cf_concrete_grey",
         "cf_glass_dark",
-        "cf_mullion_black",
+        "cf_mullion_bronze",
         "cf_precast_cream",
         "cf_roof_grey",
-        "cf_stucco",
-        "cf_trim_dark"
+        "cf_stucco"
       ]
     },
     "lo": {
       "file": "OL_lo.glb",
-      "triangles": 1638,
-      "bytes": 37056,
-      "bytes_with_texture": 52800,
+      "triangles": 2054,
+      "bytes": 47364,
+      "bytes_with_texture": 62420,
       "draw_calls": 3,
       "materials": [
         "cf_glass_dark",
-        "cf_roof_grey",
-        "cf_stucco"
+        "cf_precast_cream",
+        "cf_roof_grey"
       ]
     }
   },
@@ -55,5 +53,5 @@
   "osm": "way/25619421",
   "name": "Olympus Hall",
   "storeys": "2-3 wings, 4 north block",
-  "notes": "Wing heights from LiDAR (HRDEM 2020); storey count of the low wings, windows, bays [inferred] from the kit pattern; porch [seen ref1]. See refpack/REFS.md."
+  "notes": "Roof heights from LiDAR (HRDEM 2020) and the City aerial of Sep 2026; bays, slots, windows and porch from Street View Aug 2026; window rhythm of the south and west faces [inferred] from the seen ones. See refpack/REFS.md."
 }

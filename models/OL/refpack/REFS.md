@@ -11,35 +11,48 @@ about 0.3 m above the LiDAR datum (10th percentile of ground outside the walls, 
 - ref1: KartaView photo 25982857 (2017-04-10, heading 231, CC BY-SA 4.0), `refs/ref1_ol_e.jpg`: east side with the porch.
 - Street View, Aug 2026, UC Geospatial (view-only, `refs/view_only/SHOTS.md`, gitignored): E1 x3, E3 x1, north block x3. Tag `[seen sv Aug 2026]`.
 - Viewed only, not stored: UCalgary residence page hero photo; KartaView 30415002; Esri World Imagery z20 (roof ridges, entrance corner).
+- City of Calgary aerial, 16-18 Sep 2026, 0.094 m/px (cached in `data/ref/pictometry_2026/z20`, git-ignored): roof shape, seams, gablets, ventilators, porch roof. Tag `[aerial 2026]`. It leans: roofs of the north block sit about 2 m too far east in it.
+
+## What changed on 2026-12-21
+Rebuilt from the Street View photos of Aug 2026 and the aerial of Sep 2026. ref1 (2017) agrees with them.
+- Brick is light tan (was red-brown) and covers the full height of every wall piece that steps forward; the pieces that step back are stucco over a brick ground floor [seen sv_porch_E1, sv_porch_E1_close, sv_E2_from_NW].
+- The main entrance is in the notch between the middle wing and the north block, on the OSM node. The older build had the porch on the east wall at (13.1, 12.7), where the photos and the aerial show two bays [seen sv_porch_E1, aerial 2026].
+- Roof: one slope per side of the ridge down to eaves that follow the zigzag (was: rectangular hips that stuck out past the walls) [aerial 2026, lidar].
 
 ## Massing
-| Part | Eave | Ridge | Source |
-|---|---|---|---|
-| Low wings (SW wing, south end of the middle wing, y < -13) | 5.8 | 8.4 | ridge [lidar] grid 7-9 m; eave and 2 storeys [inferred] |
-| Middle wings (y -13 .. split line) | 8.7 | 11.3 | 3 storeys, eave 8.7 [seen ref1]; ridge [lidar] 11-11.6 minus 0.3 |
-| North 4-storey block (north of the split line) | 11.5 | 13.8 | OSM 4 levels 13 m, eave [osm, seen]; ridge [lidar] grid 13-14.3 |
+z in the model frame (LiDAR datum + 0.3 m). Roof height over the plan: ridge - 0.225 x distance from the ridge line.
 
-- Zigzag footprint, four wings [osm, seen aerial]. Ridge polyline (-23.6,-27.7), (-6.4,-36.5), (11.9,-4.9), (-3.85,22.4), north ridge (-2.4,23.2)-(18.6,35.35) [seen aerial]. Hip roofs, half width 7.8 m [inferred; the old build used 8.6 / 9.2, which overhung the walls].
-- Split line (-6.62,11.6)-(10.4,17.39) where the 4-storey block starts [lidar grid, inferred]. The old build put it further north, (5.8,18.4)-(-12.7,22.4).
-- Storey 2.9 m [old build, inferred].
+| Part | Storeys | Ridge | Roof at the walls | Source |
+|---|---|---|---|---|
+| South-west wing and south part of the middle wing | 2 | 8.9 | 6.5-7.2 | [lidar] |
+| Middle wing | 3 | 11.6 | 9.4-9.8 | [lidar], storeys [seen] |
+| North block | 4 | 14.2 | 12.1-12.4 | [lidar], storeys [seen, osm] |
+
+- Ridge line (-23.6,-27.7), (-6.4,-36.5), (11.9,-4.9), (-3.85,22.4), (18.6,35.35) [aerial 2026, lidar]; it runs on to a gable at the north-east end [aerial 2026].
+- Level steps on the lines between ring vertices 65-15 (2 to 3 storeys) and 59-30 (3 to 4), gable walls in stucco [lidar, seen sv_porch_E1].
+- South-west end: a hip 1.4 m lower with the main gable behind it [lidar, seen sv_E3_diag, aerial 2026].
+- Storey 2.75 m, brick base to 2.6 m [seen, scaled on the fitted wall corners]. Eave overhang 0.6 m [aerial 2026].
 
 ## Faces
 | Item | Content |
 |---|---|
-| East side by the porch | brick ground floor, tan stucco, cream three-sided bays under gablets (3.5 m wide, 0.95 m out), gabled porch on round columns [seen ref1] |
-| Bays and windows elsewhere | bays forced at wall midpoints (15.3, 6.05), (20.55, -3.25) [seen]; other walls ~7.5 m sections, a bay on wide ones alternating, windows 1.4 x 1.35 every ~2.9 m [inferred, generated from wall length] |
-| Roof | brown, low pitch, hipped ends [seen aerial] |
-| Colours | brick tan-brown (tint lightened, was too red), stucco beige-tan, cream bays, brown roofing, dark fascia [seen ref1, seen sv Aug 2026]; upper-floor windows have cream surrounds and grey/dark frames, north block ground floor has a ribbon window [seen sv, north block rhythm not rebuilt] |
-| Not modelled | name sign in ref1 |
+| Brick pieces | one three-sided cream bay per 4.4-4.8 m, 3.0 m wide, 0.55 m out [size scaled from the photos], window band on every upper storey, wide three-part window below; a slot 0.85 m wide with narrow windows between two bays; downspouts [seen] |
+| Which walls | east 22-23, 26-28, 33-35 [seen sv_porch_E1]; north 46-48 [seen sv_E2_from_NW]; west 60-61, 66-67, 70-71, 75-76, south-east 13-14, south 4-5 [aerial 2026: gablets; the storeys below them inferred from the seen bays] |
+| Gablets | low yellow-cream front with a half-round opening, flush with the eave, small roof running about 2.5 m back [seen, aerial 2026] |
+| Stucco pieces | two-lite brown windows of 1.35 x 1.25 m about every 3 m, flat cream surround 0.27 m on the upper storeys [seen on 20-21, 24-25, 49-50; the rest inferred] |
+| North block, ground floor, wall 49-50 | one window, then 5 pairs of high panes [seen sv_E2_from_NW, sv_north_block_N] |
+| Blinds | about 2 panes in 5 show a pale blind [seen]; which ones is arbitrary |
+| Roof | grey-brown tiles, courses (every second one drawn), raised seams at the steps, light ventilators, small dormer on the SW wing [aerial 2026; dormer height inferred] |
+| Not modelled | name sign (it is in STR_SIGNS), planters and bins at the porch |
 
 ## Entrances (osm_doors.py positions)
 | Id | Position | Look |
 |---|---|---|
-| E1 east porch (13.1, 12.7), mid of the wall (15.21,9.12)-(11.01,16.34) | no OSM node; position [seen ref1, aerial] | 4.6 m wide, 5 m deep gabled porch, two round columns, cream arched front, brown shingle roof, dark fascia (canopy now dark), glazed double door in dark frames, no steps or ramp, bollard beside the path (position approx) [seen sv Aug 2026]; leaf width, transom [inferred, dark interior] |
-| E2 (9.0, 20.0), edge 30 u 3.6 | OSM entrance=yes [osm]; moved 0.6 m along the wall [inferred] | in the alcove between the middle wing and the north block; single door, 0.4 m recess, small canopy [inferred]; NOT visible in any Street View pano, unconfirmed |
-| E3 (-26.0, -19.2), edge 78 u 2.1 | OSM entrance=yes [osm] | west end of the SW wing; single door, 0.5 m recess (deeper), small brown canopy [seen sv Aug 2026, tree-covered]; leaf colour [inferred] |
+| E1 main doors | OSM entrance=yes at (9.0, 20.0) [osm]; the glazed screen stands 1.4 m in front of it, across the mouth of the notch [seen, position from the two porch photos] | double door in a dark glazed screen; open barrel arch in a cream gable, two round cream posts 2.8 m apart, tiled roof 6.5 m long along the path [seen sv_porch_E1, sv_porch_E1_close, aerial 2026] |
+| E3 south-west door | OSM entrance=yes at (-26.0, -19.2) [osm]; the photo shows it in the inner corner, 2.5 m further along the wall | single door, 0.5 m recess, hipped tiled canopy round the corner [seen sv_E3_diag]; leaf colour [inferred] |
 | (23.5, 62.1) | OSM entrance, access=private, 19 m off the footprint | not modelled |
 
 ## Gaps
-No eye-level photo of the west, south and north faces: window and bay rhythm there is generated.
-Low-wing storey count and the split line are guesses from LiDAR. Not checked in the running viewer.
+- No photo from 2020 or later of the south side, the south-east side and the west courtyard: windows there follow the seen pattern [inferred]. Nothing in the aerial shows gablets on 7-8 and 9-10, so they are plain stucco pieces.
+- Real strips of the roof step by up to about 0.3 m at the seams; here one plane runs through and only the seam is raised.
+- `check:ground` reports a sink of 1.4 m at the north tip, before and after this round: the drawn terrain is higher there than the LiDAR ground (+0.5 to +0.8 m over the datum) and the photos, which show the full brick base.
