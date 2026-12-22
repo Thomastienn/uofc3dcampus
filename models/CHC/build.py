@@ -27,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -251,7 +252,8 @@ def holed(K, w, u0, u1, top, zt):
 
 
 def screen_wall(K, w, top):
-    """Main entrance wall: perforated screen over the doors in a thin pale frame, blank dark sign band [seen sv]."""
+    """Main entrance wall: perforated screen over the doors in a thin pale frame, dark sign band with "Craigie Hall"
+    [seen sv_main_B_close, May 2026]."""
     with K.tinted(SCREEN):
         w.quad(K, "lo", PANEL, 0, w.L, E_TOP, top)
     with K.tinted((0.8, 0.8, 0.8)):
@@ -264,7 +266,8 @@ def screen_wall(K, w, top):
                              (0.1, w.L - 0.42, E_TOP, E_TOP + 0.18)):
             w.box(K, "md", WHITE, a, b, za, zb, 0, 0.12)
     with K.tinted((0.25, 0.25, 0.25)):
-        w.box(K, "hi", MUL, 0.4, 3.6, E_TOP + 0.75, E_TOP + 1.25, 0, 0.14)
+        w.box(K, "md", MUL, 0.4, 3.6, E_TOP + 0.75, E_TOP + 1.25, 0, 0.14)
+    letters(Pen(K, WHITE), "Craigie Hall", w.p(2.0, 0.18, E_TOP + 0.86), 0.28, right=w.t, max_w=2.8)
 
 
 def bar(K):

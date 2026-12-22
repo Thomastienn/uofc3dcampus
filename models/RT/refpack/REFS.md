@@ -77,7 +77,8 @@ the drum is shifted back by that much.
 - N front: trees hide the bay x 0.6-3.1 in every photo, so whether it holds a door is not known.
 - No photo from 2020 or later of the wing W wall, the SE wing E wall and the W side.
 - Brick mortar is paler in the photos than in the shared brick texture.
-- Not modelled: the name letters (signage), red fire connections, a small sign.
+- Name letters "REEVE THEATRE" modelled on the board [seen sv N sphere, Jun 2026].
+- Not modelled: red fire connections, a small sign.
 
 ## Materials
 

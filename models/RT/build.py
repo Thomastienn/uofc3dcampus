@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
 import modelkit as mk  # noqa: E402
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -59,6 +60,7 @@ VIEWS = {
     "sv_E_wall": ak.sv_cam(*PANO_E, 215, 0, 80, SV),        # NE wall brick half, drum
     "sv_S": ak.sv_cam(*PANO_S, 0, 0, 80, SV),               # S wings, drum S facets
     "sv_S_w": ak.sv_cam(*PANO_S, 320, 0, 80, SV),           # SW wing
+    "sv_name": ak.sv_cam(*PANO_N, 190, 3, 30, (1024, 640)),  # the name board
     "vo_top": (((0.0, 0.0, 700.0), (0.0, 0.001, 0.0), 315.0), (768, 768)),   # vs the City aerial of 2026
 }
 LO_MERGE = {"cf_glass_clear": "cf_ribbed_silver", "cf_mullion_bronze": "cf_ribbed_silver"}
@@ -308,7 +310,7 @@ def seams(K, x, y, w, d, deg, z):
 
 def north_front(K, w):
     """N lobby front [measured in sv_N_main, sv_N_storefront, sv_N_west, Jun 2026]: brick at both ends (room 103 and
-    the vestibule), 15 m of glass, a blank name board, and a ribbed metal roof sloping up into the drum.
+    the vestibule), 15 m of glass, the name board with "REEVE THEATRE" [seen sv, Jun 2026], and a ribbed metal roof sloping up into the drum.
     The double door sits in the only bay the trees hide in every photo [inferred]; the other five bays show a
     continuous mid rail. The cream double door W of the brick pier (OSM -14.9, 22.9) belongs to RC.
     Returns the roof's (u0, u1)."""
@@ -332,7 +334,9 @@ def north_front(K, w):
     with K.tinted([c * 0.8 for c in OLIVE]):
         w.quad(K, "lo", "cf_ribbed_silver", ra, rb, Z_BRICK, up(0) - 0.14)
     a, b = sorted(u_at(w, x) for x in (-0.6, -5.2))
-    w.box(K, "hi", "cf_mullion_bronze", a, b, 3.02, 3.42, 0, 0.05)
+    w.box(K, "md", "cf_mullion_bronze", a, b, 3.02, 3.42, 0, 0.05)
+    letters(Pen(K, "cf_roof_white"), "REEVE THEATRE", w.p((a + b) / 2, 0.09, 3.08), 0.28, right=w.t,
+            tint=(0.75, 0.7, 0.58), max_w=b - a - 0.4)
     P = lambda u, k, z: w.p(u, -k, z)
     out, inw = (*w.n, 0), (0, 0, 1)
     q = [P(ra, -EAVE_OUT, EAVE_Z), P(rb, -EAVE_OUT, EAVE_Z), P(rb, ROOF_IN, up(ROOF_IN)), P(ra, ROOF_IN, up(ROOF_IN))]

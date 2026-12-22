@@ -5,9 +5,9 @@
     -114.1291299
   ],
   "height_m": 19.12,
-  "triangles": 6682,
-  "bytes": 125472,
-  "bytes_with_texture": 226960,
+  "triangles": 6953,
+  "bytes": 133492,
+  "bytes_with_texture": 234980,
   "draw_calls": 7,
   "materials": [
     "cf_glass_clear",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "CHC_md.glb",
-      "triangles": 2950,
-      "bytes": 60932,
-      "bytes_with_texture": 162420,
+      "triangles": 3231,
+      "bytes": 68700,
+      "bytes_with_texture": 170188,
       "draw_calls": 7,
       "materials": [
         "cf_glass_clear",

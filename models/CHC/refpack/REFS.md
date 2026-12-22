@@ -75,7 +75,7 @@ black-railed ramp E of the entrance (model ground is flat) [seen].
 |---|---|---|
 | SE (long, to University Way) | bay 3.05 m: window field, cream rib 0.32 m, windowless aggregate field with a ledge per storey, rib. White sash 1.2 x 1.8 m with one horizontal meeting rail, sill 1.5 m; coping band; concrete foot from z -0.2 | [seen sv_se_face_S, sv_main_A_close, sv_main_B_close May 2026]; column positions [plan, ref1] |
 | Return wall W of the main door | brown fieldstone rubble from the ground to the roof | [seen BR_CHC_MFH/sv_SE Sep 2026] |
-| Main entrance wall | grey-green perforated screen over the doors, thin pale frame, blank dark sign band | [seen sv_main_B_close May 2026, BR_CHC_MFH/sv_SE Sep 2026] |
+| Main entrance wall | grey-green perforated screen over the doors, thin pale frame, dark sign band with white "Craigie Hall" | [seen sv_main_B_close May 2026, BR_CHC_MFH/sv_SE Sep 2026] |
 | NE side of the entrance block | one blank pale precast wall, board lines, one joint at F02, no windows, no louvre | [seen BR_CHC_MFH/sv_SE, sv_SE_zoom Sep 2026] |
 | N end, NW of bar above the wing, F03 setback wall | same bays as the SE face | [inferred]; plan F03 draws the same saw-tooth |
 | Theatre wing NE | windowless grey-beige aggregate | [seen sv_wing_ne_D240 Jun 2026] |
