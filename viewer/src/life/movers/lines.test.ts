@@ -16,7 +16,7 @@ test("lines cut to the radius in runs, short ones dropped", () => {
   assert.deepEqual(runs, [[[0, 0], [100, 0]]]);
 });
 
-test("a real bus route: one line per run inside the map, stops by it, its ways marked, the headsign from its name", () => {
+test("a real bus route: one line per run inside the map, stops by it, the headsign from its name", () => {
   // x east, z south (m) to lat, lon round the world origin, as osmGround.ts project inverts
   const ll = ([x, z]: number[]) => [51.078 - z / 111195, -114.13 + x / (111195 * Math.cos((51.078 * Math.PI) / 180))];
   const road = (osm: number, highway: string, pts: number[][]) => ({ osm: `way/${osm}`, kind: "road" as const, highway, line: pts.map(ll) });
@@ -25,13 +25,12 @@ test("a real bus route: one line per run inside the map, stops by it, its ways m
   const line = [[-1000, 0], [0, 0], [400, 0], [1400, 0], [1600, 0], [1600, 400], [1400, 400], [1000, 400]].map(ll);
   // one by the road, one too far off it, one too near the start, one on the second run
   const stops = [[-500, 7], [-200, 40], [-950, 7], [1200, 407]].map(ll);
-  const { bus, on } = busLines([west, east, side], [{ ref: "9", name: "9 Chinook Station", to: null, ways: [1, 2, 9], line, stops }]);
+  const bus = busLines([west, east, side], [{ ref: "9", name: "9 Chinook Station", to: null, ways: [1, 2, 9], line, stops }]);
   assert.equal(bus.length, 2);
   const [a, b] = bus;
   assert.deepEqual([a.ref, a.to, a.hw, b.to], ["9", "Chinook Station", "tertiary", "Chinook Station"]);
   assert.ok(Math.abs(a.stops[0] - 500) < 0.5 && a.stops.length === 1, `${a.stops}`);
   assert.ok(Math.abs(b.stops[0] - 200) < 0.5 && b.stops.length === 1, `${b.stops}`);
-  assert.ok(on.has(west) && on.has(east) && !on.has(side));
 });
 
 test("headsigns lose the route number and the line's name", () => {

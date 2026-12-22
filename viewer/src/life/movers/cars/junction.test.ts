@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { drive, type Car } from "./drive.ts";
+import { drive, newCar, type Car } from "./drive.ts";
 import { driver } from "./driver.ts";
 import { roadGraph, stopLines, type Signs } from "./graph.ts";
 
-const car = (e: number, s: number, rank = 0): Car => ({ e, n: -1, p: -1, s, v: 8, lane: 0, rank, wait: 0, ghost: 0, still: 0, x: 0, z: 0, dx: 0, dz: 1, dest: -1, blink: 0, brake: 0, acc: 0, lag: 0, hold: 0, go: -1, halt: -1 });
+const car = (e: number, s: number, rank = 0) => newCar({ e, s, v: 8, rank });
 // a main road west-east and a side street north-south crossing at the origin (x east, z south), out to the map's edge
 const cross = (ns = "residential") => roadGraph([{ hw: "tertiary", w: 12, pts: [-1100, 0, 0, 0, 1100, 0] }, { hw: ns, w: 8, pts: [0, -1100, 0, 0, 0, 1100] }]);
 const edge = (g: ReturnType<typeof cross>, x0: number, z0: number, x1: number, z1: number) =>
@@ -38,7 +38,7 @@ test("a car at a stop sign or a side street's end waits for the crossing car on 
     stopLines(g, [], signs);
     const N = edge(g, 0, -1100, 0, 0), S = edge(g, 0, 0, 0, 1100), W = edge(g, -1100, 0, 0, 0), E = edge(g, 0, 0, 1100, 0);
     assert.deepEqual(g.edges[N].stops.map((s) => s.kind), [signs ? "stop" : "minor"]);
-    assert.equal(g.edges[W].stops.length, 0);
+    assert.deepEqual(g.edges[W].stops.map((s) => s.kind), ["keep"]); // it waits for no one, only leaves the mouth clear in a queue
     const c = { ...car(N, g.edges[N].p.len - 30), v: 6, n: S, d: { ...driver(0.5), gap: 4 } };
     const b = { ...car(W, g.edges[W].p.len - 50, 0.5), v: 12, n: E, d: { ...driver(0.5), v0: 1 } };
     let passed = -1;

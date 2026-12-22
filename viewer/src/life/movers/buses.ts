@@ -1,89 +1,97 @@
-// Calgary Transit buses on their real routes (lines.ts, from OpenStreetMap): each direction one way in its kerb lane, halting at
-// its stops, a bus sent every timetable.ts headway by the clock, each one a model by the fleet's real mix (timetable.ts busKind);
-// in and out at the map's edge or the route's end.
+// Calgary Transit buses on their real routes (lines.ts, from OpenStreetMap): driven in the traffic (busway.ts, cars/drive.ts), so
+// they keep to the lights and queue like anyone, halting at their stops, a bus sent every timetable.ts headway by the clock, each
+// one a model by the fleet's real mix (timetable.ts busKind); in and out at the map's edge or the route's end.
 import * as THREE from "three";
-import { MAP_KINDS } from "../../map/ground/osmGround";
 import { loadModels } from "../../campus/model";
 import { tierUrl } from "../../quality";
 import type { Stage } from "../../stage";
 import { sceneDate } from "../clock";
-import { busLane, mapLines } from "./lines";
-import { fleet, glbMesh, movers } from "./movers";
-import { lane, path, schedule, type Path } from "./path";
+import { newBus, routeOf, street, under, type Route } from "./busway";
+import type { Car } from "./cars/drive";
+import type { Graph } from "./cars/graph";
+import { mapLines, type BusLine } from "./lines";
+import { fleet, glbMesh, movers, ride } from "./movers";
+import { path, schedule } from "./path";
 import { busSigns, signMaterial, signRow, signText, type Panel } from "./signs";
 import { busiest, busKind, headway } from "./timetable";
 
-/** m/s by highway class (a bus cruises a little under the cars), m/s², s at each stop. */
+/** m/s by highway class, m/s², s at each stop: how far a bus sent before the map was opened has come by now. */
 const SPEED: Record<string, number> = { trunk: 16, primary: 14, secondary: 13, tertiary: 11, unclassified: 8 };
 const A = 1.2, DWELL = 18;
 const DIR = "/models/_vehicles/";
 /** models/_vehicles/buses.json (build_bus.py): each bus kind's sign panels; the artic's two sections (front origin on its middle axle,
  *  rear on the joint) and where its axles and joint sit, m ahead of the whole bus's centre. */
-interface Buses { kinds: Record<string, { signs: Panel[] }>; artic: { front: string; rear: string; ahead: number; mid: number; joint: number; behind: number } }
+interface Buses { kinds: Record<string, { signs: Panel[] }>; artic: { front: string; rear: string; ahead: number; mid: number; joint: number; behind: number; length: number } }
 /** Kinds with full-colour signs, white text (the Nova LFS CNG); the rest amber. */
 const WHITE = new Set(["bus_nova_cng"]);
 
-/** A bus line's run: path, schedule, lane offset; next: when its next bus sets off (scene s), every: s between them (0: none);
+/** A bus line's run: its line and way on the streets, its schedule; next: when its next bus sets off (scene s), every: s between them (0: none);
  *  sent: buses sent so far, for each one's kind. */
-interface Run { ref: string; p: Path; at: (t: number) => number; time: number; off: number; next: number; every: number; sent: number }
+interface Run { ref: string; l: BusLine; way: Route | null; at: (t: number) => number; time: number; next: number; every: number; sent: number }
+
+/** A bus out: the car that drives it, its run and kind (indices), its pose (x, z, dx, dz) at the street's last step (seen) and the one
+ *  before (was), and an artic's rear axle (x, z). */
+interface Bus { c: Car; r: number; k: number; was: number[]; seen?: number[]; rear: number[] | null }
 
 export function buses(st: Stage) {
   let asked = false, cfg: Buses | undefined, kinds: string[] = [], tiers = new Set<string>();
-  let ims: THREE.InstancedMesh[] = [], signs: ReturnType<typeof busSigns>[] = [];
-  const runs: Run[] = [], out: { r: number; t0: number; k: number }[] = []; // buses on the road: run index, when it set off, kind
-  const m = new THREE.Matrix4(), o = [0, 0, 0, 0], f = [0, 0, 0, 0], b = [0, 0, 0, 0];
+  let ims: THREE.InstancedMesh[] = [], cap = 0, signs: ReturnType<typeof busSigns>[] = [];
+  const runs: Run[] = [], m = new THREE.Matrix4();
+  let out: Bus[] = []; // buses on the road
   const tick = () => {
     const d = sceneDate(location.search);
     for (const r of runs) r.every = headway(r.ref, d);
   };
   setInterval(tick, 60e3);
-  /** The run's kerb-lane point at arc s (o: x, z, dx, dz), carried on straight past either end (an artic's axles overhang them). */
-  const along = (r: Run, s: number, q: number[]) => {
-    const c = Math.max(0, Math.min(r.p.len, s));
-    lane(r.p, c, r.off, q);
-    q[0] += q[2] * (s - c), q[1] += q[3] * (s - c);
-    return q;
-  };
-  /** Kind k's next instance at x, z heading dx, dz (a propkit vehicle's front is local +z), its sign showing atlas row. */
-  const put = (k: number, x: number, z: number, dx: number, dz: number, row: number) => {
-    m.makeRotationY(Math.atan2(dx, dz)).setPosition(x, st.y(x, z) + MAP_KINDS.road.y, z);
+  /** Kind k's next instance at x, z heading dx, dz, its sign showing atlas row; reach: m to its wheels either way. */
+  const put = (k: number, x: number, z: number, dx: number, dz: number, row: number, reach: number) => {
+    ride(st, m, x, z, dx, dz, reach);
     const i = ims[k].count++;
     ims[k].setMatrixAt(i, m);
     signs[k].place(i, m, row);
   };
+  /** Sends a bus of run r (index i), s m along its line by now. */
+  const send = (r: Run, i: number, s: number, g: Graph) => {
+    // each bus its kind by the route's fleet mix, spread evenly over the buses sent
+    const k = kinds.indexOf(busKind(r.ref, (r.sent++ * 0.618034 + i * 0.381966) % 1)), art = cfg!.artic, long = k === kinds.indexOf(art.front);
+    r.way ??= routeOf(g, r.l.pts, r.l.stops);
+    if (k < 0 || s < 0 || !r.way.way.length || out.length >= cap) return; // a kind buses.json lacks
+    // the front sign is on the windscreen: a bus is as long as twice that; its axles a fair share of it
+    const l = long ? art.length : 2 * cfg!.kinds[kinds[k]].signs.find((q) => q.cell === "front")!.o[2];
+    const c = newBus(g, r.way, s, l + 0.9, long ? art.ahead - art.mid : l * 0.5, long ? art.ahead : l * 0.28, (r.sent * 0.618034) % 1);
+    if (under(c, out.map((b) => b.c)).length) return; // two lines' buses on one spot: this one is not seen
+    for (const x of under(c, street.cars)) x.e = -1; // off on a new trip
+    out.push({ c, r: i, k, was: [0, 0, 0, 0], rear: null });
+  };
   const g = movers(st, "traffic", (t) => {
     if (!asked) (asked = true), load().catch((e) => console.warn("no buses", e));
-    if (!ims.length || !cfg) return;
-    const art = cfg.artic, front = kinds.indexOf(art.front), rear = kinds.indexOf(art.rear);
+    if (!ims.length || !cfg || !street.g) return;
+    const art = cfg.artic, front = kinds.indexOf(art.front), rear = kinds.indexOf(art.rear), n = out.length;
     runs.forEach((r, i) => {
       // back-filled at load (or back on show after a while): the line already has its buses, staggered between lines
-      if (r.next < t - r.time) r.next = t - r.time + ((i * 0.618034) % 1) * (r.every || 60);
-      for (; r.next <= t; r.next += r.every || 60) {
-        // each bus its kind by the route's fleet mix, spread evenly over the buses sent
-        if (r.every) out.push({ r: i, t0: r.next, k: kinds.indexOf(busKind(r.ref, (r.sent++ * 0.618034 + i * 0.381966) % 1)) });
-      }
+      if (r.next < t - r.time) (r.next = t - r.time + ((i * 0.618034) % 1) * (r.every || 60)), (out = out.filter((b) => b.r !== i));
+      for (; r.next <= t; r.next += r.every || 60) if (r.every) send(r, i, r.at(t - r.next), street.g!);
     });
+    out = out.filter((b) => b.c.e >= 0); // off the line's end
+    if (n !== out.length || street.buses.length !== out.length) street.buses = out.map((b) => b.c);
     for (const im of ims) im.count = 0;
-    let n = 0;
-    for (const bus of out) {
-      const r = runs[bus.r], s = r.at(t - bus.t0);
-      if (s < 0 || bus.k < 0) continue; // off the line's end; a kind buses.json lacks
-      out[n++] = bus;
-      const row = signRow(bus.r, +WHITE.has(kinds[bus.k]));
-      if (bus.k !== front) {
-        along(r, s, o);
-        put(bus.k, o[0], o[1], o[2], o[3], row);
+    for (const b of out) {
+      const { c, seen } = b, row = signRow(b.r, +WHITE.has(kinds[b.k]));
+      if (!c.x && !c.z) continue; // not on the road till the traffic's next step
+      // the street's step before the last, to slide from
+      if (!seen || seen[0] !== c.x || seen[1] !== c.z) (b.was = seen ?? [c.x, c.z, c.dx, c.dz]), (b.seen = [c.x, c.z, c.dx, c.dz]);
+      const f = street.f, q = b.was, x = q[0] + (c.x - q[0]) * f, z = q[1] + (c.z - q[1]) * f, ux = q[2] + (c.dx - q[2]) * f, uz = q[3] + (c.dz - q[3]) * f, l = Math.hypot(ux, uz) || 1, dx = ux / l, dz = uz / l;
+      if (b.k !== front) {
+        put(b.k, x, z, dx, dz, row, c.base / 2);
         continue;
       }
-      // the artic: front section from its front axle to its middle axle, the rear one from the joint back to its rear axle
-      along(r, s + art.ahead, f), along(r, s + art.mid, o), along(r, s + art.behind, b);
-      let dx = f[0] - o[0], dz = f[1] - o[1], l = Math.hypot(dx, dz) || 1;
-      put(front, o[0], o[1], dx, dz, row);
-      const jx = o[0] + (dx / l) * (art.joint - art.mid), jz = o[1] + (dz / l) * (art.joint - art.mid);
-      (dx = jx - b[0]), (dz = jz - b[1]);
-      put(rear, jx, jz, dx, dz, row);
+      // the artic: the front section on its middle axle, the rear one trailing from the joint, its own axle drawn along behind
+      const jx = x + dx * art.joint, jz = z + dz * art.joint, L = art.joint - art.behind, [rx, rz] = b.rear ?? [jx - dx * L, jz - dz * L];
+      const d = Math.hypot(jx - rx, jz - rz) || 1, ex = (jx - rx) / d, ez = (jz - rz) / d;
+      b.rear = [jx - ex * L, jz - ez * L];
+      put(front, x + dx * art.mid, z + dz * art.mid, dx, dz, row, c.base / 2);
+      put(rear, jx, jz, ex, ez, row, L / 2);
     }
-    out.length = n;
     ims.forEach((im, k) => ((im.instanceMatrix.needsUpdate = true), signs[k].done(im.count)));
   });
   /** Every kind at the level's tier (models.json lists the _md/_lo ones). */
@@ -95,11 +103,10 @@ export function buses(st: Stage) {
       loadModels().catch(() => ({ tiers: [] as string[] })),
     ]);
     (cfg = c), (kinds = Object.keys(c.kinds)), (tiers = new Set(manifest.tiers));
-    let cap = 0;
     for (const l of bus) {
       const p = path(l.pts);
-      runs.push({ ref: l.ref, p, ...schedule(p.len, l.stops, SPEED[l.hw] ?? 10, A, DWELL), off: busLane(l.hw, l.w), next: -Infinity, every: 0, sent: 0 });
-      cap += Math.ceil(runs[runs.length - 1].time / busiest(l.ref)) + 1;
+      runs.push({ ref: l.ref, l, way: null, ...schedule(p.len, l.stops, SPEED[l.hw] ?? 10, A, DWELL), next: -Infinity, every: 0, sent: 0 });
+      cap += 2 * Math.ceil(runs[runs.length - 1].time / busiest(l.ref)); // twice what a clear road holds: the lights hold them up
     }
     tick();
     const ms = await models(), mat = signMaterial(bus.map((l) => signText(l.ref, l.to)));

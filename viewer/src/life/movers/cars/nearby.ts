@@ -2,6 +2,7 @@
 // every edge's cars in order along it for the one ahead in its lane, however far down the road. Pure (no three.js).
 import type { Car } from "./drive.ts";
 import type { Graph } from "./graph.ts";
+import { laneAt } from "./steer.ts";
 
 export const CELL = 24; // m: a grid cell; a search covers the 3 x 3 cells round a point
 /** The search grid over a graph's roads: per cell the first and last car in it (their index, -1: none), each car linking to the next
@@ -28,8 +29,9 @@ const found: Car[] = [];
 
 /** Files the cars on the roads (posed) for this frame. put(i): files car i (just come on); near(x, z): the cars round a point;
  *  on(e, out): the cars on edge e (as filed) into out, by s;
- *  ahead(i, es, d0s, n): the first car in car i's lane down the edges es[0..n) (es[0] its own, starting d0s m from it), with its
- *  distance (m, centre to centre) in `gap`, or null. */
+ *  ahead(i, es, d0s, n, lane): the first car in a lane down the edges es[0..n) (es[0] car i's own, starting d0s m from it), or
+ *  partly in it, or in car i's way where it is now (till the road turns, bend m ahead), with its distance (m, centre to centre) in `gap`, or null;
+ *  astern(i, lane): the nearest one behind car i in a lane of its edge or of the one it came off, the same way. */
 export function nearby(g: Graph, cars: Car[]) {
   const { x0, z0, w, h, head, tail } = cells(g), E = g.edges.length;
   head.fill(-1);
@@ -66,12 +68,16 @@ export function nearby(g: Graph, cars: Car[]) {
     return out;
   };
   const res = { b: null as Car | null, gap: 0 };
-  const ahead = (i: number, es: number[], d0s: number[], n: number) => {
+  const inLane = (c: Car, b: Car, lane: number) => {
+    const E = g.edges[b.e];
+    return Math.min(b.lane, E.lanes.length - 1) === Math.min(lane, E.lanes.length - 1) || Math.abs(b.y - laneAt(E, lane)) < b.half + c.half;
+  };
+  const ahead = (i: number, es: number[], d0s: number[], n: number, lane: number, bend = Infinity) => {
     const c = cars[i];
     res.b = null;
     for (let k = 0; k < n; k++) for (let j = k ? first[es[k]] : slot[i] + 1; j < first[es[k] + 1]; j++) {
-      const b = cars[list[j]], L = b.e < 0 ? 1 : g.edges[b.e].lanes.length;
-      if (b === c || b.e < 0 || b.lane % L !== c.lane % L) continue;
+      const b = cars[list[j]];
+      if (b === c || b.e < 0 || !(inLane(c, b, lane) || (lane === c.lane && (b.e === c.e || d0s[k] < bend) && Math.abs(b.y - c.y) < b.half + c.half))) continue;
       // where it is now (it may have moved on this frame): down this run of edges, or turned off it
       let at = -1;
       for (let m = 0; m < n; m++) if (es[m] === b.e) (at = d0s[m] + b.s), (m = n);
@@ -80,5 +86,18 @@ export function nearby(g: Graph, cars: Car[]) {
     }
     return res;
   };
-  return { put, near, on, ahead };
+  const astern = (i: number, lane: number) => {
+    const c = cars[i];
+    res.b = null;
+    for (let j = slot[i] - 1; j >= first[c.e]; j--) {
+      const b = cars[list[j]];
+      if (b.e === c.e && inLane(c, b, lane)) return (res.b = b), (res.gap = c.s - b.s), res;
+    }
+    if (c.p >= 0) for (let j = first[c.p + 1] - 1; j >= first[c.p]; j--) {
+      const b = cars[list[j]];
+      if (b.e === c.p && b.n === c.e && inLane(c, b, lane)) return (res.b = b), (res.gap = c.s + g.edges[c.p].p.len - b.s), res;
+    }
+    return res;
+  };
+  return { put, near, on, ahead, astern };
 }

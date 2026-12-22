@@ -25,12 +25,14 @@ test("oneway: one edge; a oneway into nothing in town is never turned onto; a de
     { hw: "tertiary", w: 12, pts: [0, 0, 50, 0], oneway: 1 },
     { hw: "tertiary", w: 12, pts: [0, 0, 0, 80] },
   ]);
-  assert.equal(g.edges.length, 5);
+  assert.equal(g.edges.length, 6); // one of them the loop round the dead end
   const trap = g.edges.findIndex((e) => e.rev < 0);
   assert.ok(g.cut.has(trap));
   assert.ok(g.edges.every((e) => !e.next.includes(trap)));
   const stub = g.edges.find((e) => e.p.pts.at(-1) === 80)!;
-  assert.deepEqual(stub.next, [stub.rev]);
+  const [loop] = stub.next;
+  assert.equal(g.edges[loop].hw, "loop");
+  assert.deepEqual(g.edges[loop].next, [stub.rev]);
 });
 
 test("stop lines where an edge comes into a junction, on the clock of its heading; none leaving it", () => {

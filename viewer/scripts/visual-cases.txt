@@ -52,3 +52,4 @@ poles-24ave ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=1
 poles-32ave ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-45,-389,60,45,0 the same at Campus Drive
 props-walks ?shot&quality=high&off=labels,trees&time=13:00&date=07-15&weather=20#cam=205,160,45,40,0 bus shelters, lamps and racks stood on the walks; all stand beside them
 aspen-trunks ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-66,-418,24,15,0 crowns hung in the air over a stump: aspens and Scots pines lost their trunks; the pale trunk runs from the ground to the crown
+traffic-24ave ?shot&quality=high&off=labels,trees&time=17:00&date=2026-10-07&weather=20#cam=110,410,60,60,0 traffic drove as if programmed: cars pivoted in turns, never changed lanes, and buses ran through them; each vehicle stands in a lane or on its turn, none overlap

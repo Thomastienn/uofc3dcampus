@@ -35,7 +35,7 @@ export const WIDTH: Record<string, number> = {
   busway: 7, service: 4.5, steps: 2, pedestrian: 4,
 };
 const KIND_WIDTH = { road: 6, path: 2.5, rail: 3 };
-const LANE = 3.5, GUTTER = 1; // m: a Calgary arterial lane (3.5-3.7), kerb gutters or shoulders of both sides together
+export const LANE = 3.5, GUTTER = 1; // m: a Calgary arterial lane (3.5-3.7), kerb gutters or shoulders of both sides together
 /** Lanes of an untagged one-way carriageway (one side of a divided road) by class; links and the rest: one. */
 const ONEWAY_LANES: Record<string, number> = { motorway: 2, trunk: 2, primary: 2, secondary: 2, tertiary: 2 };
 

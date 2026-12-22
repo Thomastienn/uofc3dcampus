@@ -47,7 +47,7 @@ function additive(dark: { value: number }, vert: string | null, frag: string, px
   return mat;
 }
 
-/** Writes m times a scale (sx, sy, sz) at (x, y, z) into instance i of a, straight: m is a car's matrix (a turn about y and a
+/** Writes m times a scale (sx, sy, sz) at (x, y, z) into instance i of a, straight: m is a car's matrix (a turn and a
  *  move), so its columns scale and only the origin needs the product. Thousands of these a frame. */
 export function rigid(a: THREE.TypedArray, i: number, m: THREE.Matrix4, x: number, y: number, z: number, sx: number, sy: number, sz: number) {
   const e = m.elements, o = 16 * i;
@@ -91,10 +91,10 @@ export function carGlow(lamps: number, cars: number, ground: (x: number, z: numb
       for (let i = 4 * slot; i < 4 * slot + 4; i++) hide(G, i);
       hide(B, slot);
     },
-    /** Car slot's headlight pool from its bumper z in its frame (matrix m), pitched to the road ahead; off: none. */
+    /** Car slot's headlight pool from its bumper z in its frame (matrix m), pitched to the road ahead, however the car itself is; off: none. */
     beam(slot: number, m: THREE.Matrix4, z: number, on: boolean) {
       if (!on) return void hide(B, slot);
-      const e = m.elements, d = z + BEAM / 2, p = Math.atan2(ground(e[12] + e[8] * d, e[14] + e[10] * d) - e[13], d);
+      const e = m.elements, d = z + BEAM / 2, p = Math.atan2(ground(e[12] + e[8] * d, e[14] + e[10] * d) - e[13], d) - Math.asin(Math.max(-1, Math.min(1, e[9])));
       const cs = Math.cos(p), sn = Math.sin(p), o = 16 * slot;
       // m times: up LIFT and out z, pitched up by p about x, scaled SPREAD x 1 x BEAM
       for (let r = 0; r < 3; r++) {

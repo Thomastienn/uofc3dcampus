@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CYCLE, junctions } from "./junctions.ts";
+import { CYCLE, farJunctions, junctions } from "./junctions.ts";
 
 test("poles of one junction share a clock, other junctions get their own", () => {
   // two junctions 150 m apart, poles on their corners; one straddles x = 80 (a grid hash would split it)
@@ -14,3 +14,9 @@ test("poles of one junction share a clock, other junctions get their own", () =>
 });
 
 test("no poles, no junctions", () => assert.deepEqual(junctions([]), []));
+
+test("signals out where the map draws no poles are junctions too, those by drawn poles are not again", () => {
+  const near = junctions([[0, 0], [20, 0]]);
+  assert.deepEqual(farJunctions(near, [15, 5, 500, 0, 510, 10]).map((j) => j.slice(0, 2)), [[505, 5]]);
+  assert.deepEqual(farJunctions(near), []);
+});
