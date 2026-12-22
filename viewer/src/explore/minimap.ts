@@ -1,34 +1,42 @@
 import type { CampusScene } from "../campus/scene";
 import { mapLines, type MoverLines } from "../life/movers/lines.ts";
-import { MAP_KINDS, type MapKind } from "../map/ground/osmGround.ts";
+import { MAP_KINDS } from "../map/ground/osmGround.ts";
+import { LAND } from "../map/ground/terrain.ts";
 import type { CollisionWorld } from "./collision";
 import { buildingAt } from "./places.ts";
-import type { Point } from "./motion";
+import { clamp, type Point } from "./motion.ts";
 
 type Grid = CollisionWorld["grid"];
 type Extent = { x: number; z: number; width: number; depth: number };
-const ORANGE = "#c2410c", INK = "#26363a", DPR = 2;
+/** The theme's accent and walker blue (DESIGN.md), as the route minimap has them. */
+const ACCENT = "#c2410c", WALKER = "#1d4ed8", DPR = 2;
+/** How far the small map and the large one zoom, as a share of their first and their whole view. */
+const NEAR = [0.35, 3], FAR = [1, 10];
 let streets: MoverLines | undefined;
 mapLines.then((lines) => (streets = lines));
 
-/** North up, so world +z is down. Clicks and labels share the same projection, independent of pixel ratio. */
-export function projection(width: number, height: number, x: number, z: number, span: number, bounds: Extent) {
-  const expanded = width >= 260;
-  const scale = expanded ? Math.min((width - 32) / bounds.width, (height - 32) / bounds.depth) : width / span;
-  const cx = expanded ? bounds.x : x, cz = expanded ? bounds.z : z;
-  const left = cx - width / (2 * scale), top = cz - height / (2 * scale);
+/** `x`, `z` in the middle, north up, so world +z is down. Clicks and labels share the same projection, independent of pixel ratio. */
+export function projection(width: number, height: number, x: number, z: number, scale: number) {
   return {
-    expanded, left, top, scale, width, height,
-    pixel: (x: number, z: number) => ({ x: (x - cx) * scale + width / 2, z: (z - cz) * scale + height / 2 }),
-    pick: (u: number, v: number) => ({ x: cx + (u - 0.5) * width / scale, z: cz + (v - 0.5) * height / scale }),
+    left: x - width / (2 * scale), top: z - height / (2 * scale), scale, width, height,
+    pixel: (px: number, pz: number) => ({ x: (px - x) * scale + width / 2, z: (pz - z) * scale + height / 2 }),
+    pick: (u: number, v: number) => ({ x: x + (u - 0.5) * width / scale, z: z + (v - 0.5) * height / scale }),
   };
+}
+
+/** The large map, `zoom` times as close as where all of `bounds` fits. It moves no farther than the edge of those. */
+export function framed(width: number, height: number, bounds: Extent, zoom: number, at: Point) {
+  const scale = zoom * Math.min((width - 32) / bounds.width, (height - 32) / bounds.depth);
+  const slack = (size: number, view: number) => Math.max(0, (size + (32 - view) / scale) / 2);
+  const x = slack(bounds.width, width), z = slack(bounds.depth, height);
+  return projection(width, height, clamp(at.x, bounds.x - x, bounds.x + x), clamp(at.z, bounds.z - z, bounds.z + z), scale);
 }
 
 function player(c: CanvasRenderingContext2D, yaw: number, length: number) {
   c.rotate(-yaw); // three.js looks along (-sin yaw, -cos yaw)
   const cone = c.createRadialGradient(0, 0, 0, 0, 0, length);
-  cone.addColorStop(0, "#ff7a24b0");
-  cone.addColorStop(1, "#ff7a2400");
+  cone.addColorStop(0, WALKER + "90");
+  cone.addColorStop(1, WALKER + "00");
   c.fillStyle = cone;
   c.beginPath();
   c.moveTo(0, 0);
@@ -43,29 +51,49 @@ function player(c: CanvasRenderingContext2D, yaw: number, length: number) {
   c.lineWidth = 4;
   c.strokeStyle = "#fff";
   c.stroke();
-  c.fillStyle = ORANGE;
+  c.fillStyle = WALKER;
   c.fill();
 }
 
-type View = ReturnType<typeof projection>;
-/** `fit`: the pixels a label may take, any when left out. */
-type Label = (name: string, p: Point, color?: string, fit?: number) => boolean | void;
+type View = ReturnType<typeof projection> & { expanded: boolean };
+/** `fit`: the pixels a label may take, any when left out. `chip`: on a tag as the map's, filled with the accent when hot. */
+type Style = { color?: string; fit?: number; chip?: "plain" | "hot" };
+type Label = (name: string, p: Point, style?: Style) => Box | undefined;
+type Box = { x: number; z: number; half: number };
 /** Keeps a square of `half` pixels each way free of labels, and gives the canvas to draw it on unless it is taken. */
 type Reserve = (p: Point, half: number) => CanvasRenderingContext2D | void;
 type Tile = { image: HTMLCanvasElement; left: number; top: number; scale: number; source?: object };
-type Tiles = { local?: Tile; overview?: Tile };
+type Tiles = { local?: Tile; overview?: Tile; near?: number };
+/** What a press would pick: its name, and where to land when that is not the spot pressed. */
+export type Spot = { id: string; name: string; at?: Point };
+type Chart = {
+  bounds: Extent;
+  /** Metres across the small map before any zoom, and the zoom the large one opens at. */
+  span: number; open?: number;
+  paint(c: CanvasRenderingContext2D, view: View): void;
+  names(view: View, label: Label, reserve: Reserve, hot?: Spot): void;
+  /** What lies at a point of the world, drawn at `px` on the map. */
+  spot(at: Point, px: Point): Spot | undefined;
+  /** Over the map and under its names. */
+  under?(c: CanvasRenderingContext2D, view: View, at: Point, hot?: Spot): void;
+};
+export type NorthMap = ReturnType<typeof northMap>;
 // Both maps use the same canvas. Skip an unchanged frame only while that map still owns the pixels.
 const owner = new WeakMap<HTMLCanvasElement, symbol>();
 
-/** Cache a padded patch under the moving map and a separate overview with all its labels.
- * The local labels still dodge the edges and pointer as the map scrolls. */
-export function northMap(canvas: HTMLCanvasElement, bounds: Extent, span: number,
-  paint: (c: CanvasRenderingContext2D, view: View) => void,
-  names: (view: View, label: Label, reserve: Reserve) => void, tiles: Tiles = {},
-  under?: (c: CanvasRenderingContext2D, view: View, at: Point) => void) {
-  const c = canvas.getContext("2d")!, font = getComputedStyle(canvas).fontFamily;
+/** Cache a padded patch under the moving map. The names dodge the edges and each other as it scrolls. */
+export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, paint, names, spot, under }: Chart, tiles: Tiles = {}) {
+  const c = canvas.getContext("2d")!, look = getComputedStyle(canvas);
   const key = Symbol();
-  let last: { x: number; z: number; yaw: number; source?: object } | undefined;
+  let last: { x: number; z: number; yaw: number; source?: object } = { x: bounds.x, z: bounds.z, yaw: 0 };
+  let stale = true, zoomed = open, centre: Point | null = null, hot: Spot | undefined;
+
+  const large = () => canvas.clientWidth >= 260;
+  function view(): View {
+    const width = canvas.clientWidth, height = canvas.clientHeight, expanded = large();
+    return { expanded, ...expanded ? framed(width, height, bounds, zoomed, centre ?? last)
+      : projection(width, height, last.x, last.z, width / span * (tiles.near ?? 1)) };
+  }
   function draw(x: number, z: number, yaw: number, source?: object) {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) return;
@@ -73,105 +101,129 @@ export function northMap(canvas: HTMLCanvasElement, bounds: Extent, span: number
     if (canvas.width !== width * d || canvas.height !== height * d) {
       canvas.width = width * d;
       canvas.height = height * d;
-    } else if (last && last.x === x && last.z === z && last.yaw === yaw &&
+    } else if (!stale && last.x === x && last.z === z && last.yaw === yaw &&
       last.source === source && owner.get(canvas) === key) return;
+    stale = false;
     last = { x, z, yaw, source };
     owner.set(canvas, key);
-    const view = projection(width, height, x, z, span, bounds);
-    const { pixel, expanded } = view;
-    const at = pixel(x, z);
-    const occupied = [{ x: width / 2, z: 13, half: 10 }];
+    if (!large()) zoomed = open, centre = null, hot = undefined; // folded: it opens afresh
+    const now = view(), { pixel, expanded } = now;
+    const at = pixel(x, z), ink = look.color, card = look.backgroundColor;
+    const occupied: Box[] = [{ x: width / 2, z: 13, half: 10 }];
     if (!expanded) occupied.push({ ...at, half: 12 }, { x: width - 16, z: height - 16, half: 16 }); // the walker, the expand icon
     c.setTransform(d, 0, 0, d, 0, 0);
     c.lineJoin = c.lineCap = "round";
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.font = `700 ${width < 145 || (expanded && width < 400) ? 10 : width >= 500 ? 12 : 11}px ${font}`;
-    const mode = expanded ? "overview" : "local", pad = expanded ? 0 : 48;
+    c.font = `700 ${width < 145 ? 10 : width >= 500 ? 12 : 11}px ${look.fontFamily}`;
+    const mode = expanded ? "overview" : "local", pad = 48;
     let tile = tiles[mode];
     const tw = width + 2 * pad, th = height + 2 * pad;
     if (!tile || tile.image.width !== tw * d || tile.image.height !== th * d ||
-        tile.scale !== view.scale || tile.source !== source ||
-        !expanded && Math.max(Math.abs(tile.left - view.left), Math.abs(tile.top - view.top)) * view.scale > pad - 1) {
+        tile.scale !== now.scale || tile.source !== source ||
+        Math.max(Math.abs(tile.left - now.left), Math.abs(tile.top - now.top)) * now.scale > pad - 1) {
       const image = tile?.image ?? document.createElement("canvas");
       image.width = tw * d;
       image.height = th * d;
       const layer = image.getContext("2d")!;
       layer.scale(d, d);
       layer.lineJoin = layer.lineCap = "round";
-      paint(layer, { ...view, width: tw, height: th, left: view.left - pad / view.scale, top: view.top - pad / view.scale });
-      if (expanded) {
-        layer.textAlign = "center";
-        layer.textBaseline = "middle";
-        layer.font = c.font;
-        names(view, label(layer), reserve(layer));
-      }
-      tile = tiles[mode] = { image, left: view.left, top: view.top, scale: view.scale, source };
+      paint(layer, { ...now, width: tw, height: th, left: now.left - pad / now.scale, top: now.top - pad / now.scale });
+      tile = tiles[mode] = { image, left: now.left, top: now.top, scale: now.scale, source };
     }
-    c.drawImage(tile.image, (tile.left - view.left) * view.scale - pad, (tile.top - view.top) * view.scale - pad, tw, th);
-    under?.(c, view, { x, z });
-    if (!expanded) names(view, label(c), reserve(c));
+    c.drawImage(tile.image, (tile.left - now.left) * now.scale - pad, (tile.top - now.top) * now.scale - pad, tw, th);
+    under?.(c, now, { x, z }, hot);
+    names(now, label, reserve, hot);
 
-    function reserve(c: CanvasRenderingContext2D): Reserve {
-      return (p, half) => {
-        if (p.x < half || p.x > width - half || p.z < half || p.z > height - half) return;
-        if (occupied.some((o) => Math.abs(o.x - p.x) < half + o.half && Math.abs(o.z - p.z) < 2 * half)) return;
-        occupied.push({ ...p, half });
-        return c;
-      };
+    function reserve(p: Point, half: number) {
+      if (p.x < half || p.x > width - half || p.z < half || p.z > height - half) return;
+      if (occupied.some((o) => Math.abs(o.x - p.x) < half + o.half && Math.abs(o.z - p.z) < 2 * half)) return;
+      occupied.push({ ...p, half });
+      return c;
     }
-    function label(c: CanvasRenderingContext2D): Label {
-      return (name, p, color = INK, fit = Infinity) => {
-        if (p.x < 0 || p.x > width || p.z < 10 || p.z > height - 10) return;
-        const half = c.measureText(name).width / 2 + 2;
-        if (2 * half > fit) return;
-        if (p.x < half || p.x > width - half) return;
-        if (occupied.some((o) => Math.abs(o.x - p.x) < half + o.half && Math.abs(o.z - p.z) < (expanded ? 13 : 15))) return;
-        occupied.push({ ...p, half });
+    function label(name: string, p: Point, { color = ink, fit = Infinity, chip }: Style = {}) {
+      if (p.x < 0 || p.x > width || p.z < 10 || p.z > height - 10) return;
+      const half = c.measureText(name).width / 2 + (chip ? 6 : 2);
+      if (2 * half > fit) return;
+      if (p.x < half || p.x > width - half) return;
+      if (occupied.some((o) => Math.abs(o.x - p.x) < half + o.half && Math.abs(o.z - p.z) < (chip ? 19 : 14))) return;
+      const box = { ...p, half };
+      occupied.push(box);
+      if (chip) {
+        c.beginPath();
+        c.roundRect(p.x - half, p.z - 9, 2 * half, 18, 9);
+        c.fillStyle = chip === "hot" ? ACCENT : card;
+        c.shadowColor = "#0004";
+        c.shadowBlur = 3 * d;
+        c.shadowOffsetY = d;
+        c.fill();
+        c.shadowColor = "transparent";
+      } else {
         c.lineWidth = 3;
         c.strokeStyle = "#fffffff0";
         c.strokeText(name, p.x, p.z);
-        c.fillStyle = color;
-        c.fillText(name, p.x, p.z);
-        return true;
-      };
-    }
-    function disc(x: number, y: number, color: string, radius: number) {
-      c.beginPath();
-      c.arc(x, y, radius, 0, Math.PI * 2);
-      c.fillStyle = color;
-      c.fill();
-      c.strokeStyle = "#fff";
-      c.lineWidth = 2;
-      c.stroke();
+      }
+      c.fillStyle = chip === "hot" ? "#fff" : color;
+      c.fillText(name, p.x, p.z + (chip ? 0.5 : 0));
+      return box;
     }
     c.save();
     c.translate(at.x, at.z);
-    if (expanded) c.scale(0.78, 0.78);
     player(c, yaw, expanded ? 40 : height * 0.4);
     c.restore();
-    disc(width / 2, 13, INK, 8.5);
-    c.fillStyle = "#fff";
-    c.fillText("N", width / 2, 13);
+    c.beginPath();
+    c.arc(width / 2, 13, 8.5, 0, Math.PI * 2);
+    c.fillStyle = card;
+    c.fill();
+    c.fillStyle = ink;
+    c.fillText("N", width / 2, 13.5);
   }
-  // A tap can arrive after expanding the map but before the next animation frame.
-  function pick(u: number, v: number, at: Point) {
-    return projection(canvas.clientWidth, canvas.clientHeight, at.x, at.z, span, bounds).pick(u, v);
+  /** Draw a new zoom, middle or spot pointed at, without a frame of the scene behind it. */
+  function again() {
+    stale = true;
+    draw(last.x, last.z, last.yaw, last.source);
   }
-  return { draw, pick };
+  function aimed(u: number, v: number) {
+    const at = view().pick(u, v);
+    return { at, found: spot(at, { x: u * canvas.clientWidth, z: v * canvas.clientHeight }) };
+  }
+  return {
+    draw,
+    pick(u: number, v: number): Point {
+      const { at, found } = aimed(u, v);
+      return found?.at ?? at;
+    },
+    /** Light up what a press at (u, v) would pick. Its name, if it has one. */
+    point(u?: number, v?: number) {
+      const found = u === undefined || v === undefined ? undefined : aimed(u, v).found;
+      if (found?.id !== hot?.id) hot = found, again();
+      return found?.name;
+    },
+    /** Closer by a factor, holding the spot at (u, v) of the large map still. The small one keeps the walker in the middle. */
+    zoom(by: number, u = 0.5, v = 0.5) {
+      if (large()) {
+        const held = view().pick(u, v);
+        zoomed = clamp(zoomed * by, FAR[0], FAR[1]);
+        const { scale, width, height } = view();
+        centre = { x: held.x - (u - 0.5) * width / scale, z: held.z - (v - 0.5) * height / scale };
+      } else tiles.near = clamp((tiles.near ?? 1) * by, NEAR[0], NEAR[1]);
+      again();
+    },
+    /** Move the large map by pixels, as dragged. */
+    pan(dx: number, dy: number) {
+      const { pick, scale } = view(), { x, z } = pick(0.5, 0.5);
+      centre = { x: x - dx / scale, z: z - dy / scale };
+      again();
+    },
+  };
 }
 
 /** One native-endian word per RGBA pixel, avoiding a typed-array copy per sample. */
 const rgba = (rgb: number, alpha = 255) => new Uint32Array(Uint8Array.of(rgb >> 16, rgb >> 8, rgb, alpha).buffer)[0];
+const hex = (rgb: number) => `#${rgb.toString(16).padStart(6, "0")}`;
 /** Centimetres in footing.bin identify the ground layers (footing.ts). */
 const terrain = new Uint32Array(256);
-const color: Record<MapKind, number> = {
-  grass: 0xafd1b2, wood: 0x8cba95, pitch: 0x95c99a, track: 0xd3a495, water: 0x93c7e4,
-  parking: 0xe2e1db, plaza: 0xf6f1e8, platform: 0xe6dcd0, road: 0xfffefd, island: 0xf1eee6, path: 0xfffaf0, rail: 0xa6a29f,
-};
-for (const [kind, { y }] of Object.entries(MAP_KINDS)) {
-  terrain[Math.round(100 * (1 + y))] = rgba(color[kind as MapKind]);
-}
+for (const { color, y } of Object.values(MAP_KINDS)) terrain[Math.round(100 * (y - LAND))] = rgba(color);
 
 /** Sample the collision and ground grids once at the displayed resolution. */
 function paintTile(ctx: CanvasRenderingContext2D, grid: Grid, { left, top, scale, width, height }: View, samples?: Uint8Array) {
@@ -180,7 +232,7 @@ function paintTile(ctx: CanvasRenderingContext2D, grid: Grid, { left, top, scale
   const ox = (left - x0) / step + dx / 2, oz = (top - z0) / step + dx / 2;
   const columns = width * DPR, rows = height * DPR;
   const image = ctx.createImageData(columns, rows), pixels = new Uint32Array(image.data.buffer);
-  const edge = rgba(0x6f7f8e), roof = rgba(0xc0c9d3), shade = rgba(0x515f5c, 75);
+  const edge = rgba(0x6a6a6a), roof = rgba(0x9b9b9b), shade = rgba(0x474747, 60);
   const fills = samples?.length === cells.length ? samples : null;
   const x = Int32Array.from({ length: columns }, (_, i) => Math.floor(ox + i * dx));
   const i0 = Math.max(0, Math.ceil(-ox / dx)), i1 = Math.min(columns, Math.ceil((w - ox) / dx));
@@ -202,7 +254,7 @@ function paintTile(ctx: CanvasRenderingContext2D, grid: Grid, { left, top, scale
   ctx.scale(scale, scale);
   ctx.translate(-left, -top);
   if (streets && !fills) {
-    ctx.strokeStyle = "#fffaf0";
+    ctx.strokeStyle = hex(MAP_KINDS.path.color);
     ctx.lineJoin = ctx.lineCap = "round";
     for (const { w, pts } of [...streets.roads, ...(streets.paths ?? [])]) {
       ctx.lineWidth = w;
@@ -211,7 +263,7 @@ function paintTile(ctx: CanvasRenderingContext2D, grid: Grid, { left, top, scale
       ctx.stroke();
     }
   }
-  ctx.fillStyle = "#afd1b2";
+  ctx.fillStyle = hex(MAP_KINDS.grass.color);
   ctx.fillRect(left, top, width / scale, height / scale);
   ctx.restore();
 }
@@ -219,31 +271,62 @@ function paintTile(ctx: CanvasRenderingContext2D, grid: Grid, { left, top, scale
 // Reopening the campus overview reuses its image while the session still owns the collision grid.
 const campusTiles = new WeakMap<Grid, Tiles>();
 
-/** Small map follows the walker. Expanding it shows the entire playable main campus. */
-export function createMinimap(canvas: HTMLCanvasElement, campus: CampusScene, grid: Grid, samples?: () => Uint8Array) {
-  const { step, x0, z0, w, h } = grid;
+/** Small map follows the walker. Expanding it shows the playable main campus, from around the walker out to all of it. */
+export function createMinimap(canvas: HTMLCanvasElement, campus: CampusScene, grid: Grid, samples?: () => Uint8Array): NorthMap {
+  const { cells, codes, step, x0, z0, w, h } = grid;
   const width = w * step, depth = h * step;
   // Prefer landmarks and larger buildings. Keep alternative anchors on the building itself
   // so tapping a displaced label on a courtyard or L-shaped plan goes to the right place.
   const landmarks = new Set(["TFDL", "MSC", "ENG"]);
-  const buildings = [...campus.buildings()].map(({ entry, id }) => {
+  const buildings = [...campus.buildings()].map(({ entry, id, name }) => {
     const [x, z] = entry.center, [w, d] = entry.size;
     const anchors = [{ x, z }];
     for (const offset of [0.18, 0.36]) for (const s of [-1, 1])
       anchors.push({ x, z: z + s * d * offset }, { x: x + s * w * offset, z });
     const valid = anchors.filter((p) => buildingAt(grid, p) === id);
-    return { id, anchors: valid, priority: w * d + (landmarks.has(id) ? 1e6 : 0) };
+    return { id, name, entry, anchors: valid, priority: w * d + (landmarks.has(id) ? 1e6 : 0) };
   }).sort((a, b) => b.priority - a.priority);
+  const byId = new Map(buildings.map((b) => [b.id, b]));
+  let chips: (Box & { id: string; at: Point })[] = [];
   const tiles = campusTiles.get(grid) ?? {};
   campusTiles.set(grid, tiles);
-  const map = northMap(canvas, { x: x0 + width / 2, z: z0 + depth / 2, width, depth }, 176,
-    (c, view) => paintTile(c, grid, view, samples?.()), ({ pixel }, label) => {
-      for (const { id, anchors } of buildings)
-        for (const p of anchors) if (label(id, pixel(p.x, p.z))) break;
-    }, tiles);
-  function draw(x: number, z: number, yaw: number) {
+  const map = northMap(canvas, {
+    bounds: { x: x0 + width / 2, z: z0 + depth / 2, width, depth }, span: 176, open: 2.5,
+    paint: (c, view) => paintTile(c, grid, view, samples?.()),
+    names({ pixel }, label, _, hot) {
+      chips = [];
+      const first = hot && byId.get(hot.id); // named even where it is too small to have a tag
+      for (const b of first ? [first, ...buildings] : buildings) {
+        if (b === first && chips.length) continue;
+        for (const at of b.anchors) {
+          const box = label(b.id, pixel(at.x, at.z), { chip: b === first ? "hot" : "plain" });
+          if (box) { chips.push({ ...box, id: b.id, at }); break; }
+        }
+      }
+    },
+    spot(at, px) {
+      const chip = chips.find((o) => Math.abs(o.x - px.x) <= o.half && Math.abs(o.z - px.z) <= 9);
+      const b = byId.get(chip?.id ?? buildingAt(grid, at) ?? "");
+      return b && { id: b.id, name: b.name, at: chip?.at };
+    },
+    under(c, { scale, left, top }, _, hot) {
+      const b = hot && byId.get(hot.id), id = b ? codes.indexOf(b.id) : -1;
+      if (!b || id < 0) return;
+      const [x, z] = b.entry.center, reach = Math.max(...b.entry.size) / step; // models can stand past their plan's box
+      const i0 = Math.max(0, Math.floor((x - x0) / step - reach)), i1 = Math.min(w, Math.ceil((x - x0) / step + reach));
+      const j0 = Math.max(0, Math.floor((z - z0) / step - reach)), j1 = Math.min(h, Math.ceil((z - z0) / step + reach));
+      c.fillStyle = ACCENT + "90";
+      c.beginPath();
+      for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) {
+        const from = i;
+        while (i < i1 && cells[j * w + i] === id) i++;
+        if (i > from) c.rect((x0 + from * step - left) * scale, (z0 + j * step - top) * scale, (i - from) * step * scale, step * scale);
+      }
+      c.fill();
+    },
+  }, tiles);
+  return { ...map, draw(x, z, yaw) {
     const data = samples?.();
     map.draw(x, z, yaw, data?.length ? data : streets);
-  }
-  return { draw, pick: map.pick };
+  } };
 }

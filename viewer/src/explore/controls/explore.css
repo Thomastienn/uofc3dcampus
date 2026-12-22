@@ -10,7 +10,7 @@
   pointer-events: none !important;
 }
 .explore-nav, .explore-tools, .explore-map, .explore-atlas, .explore-title,
-.explore-panel, .explore-stick, .explore-error, .explore-forward {
+.explore-panel, .explore-stick, .explore-error, .overlay .explore-enter {
   position: absolute;
   user-select: none;
   --edge: var(--spacing-4);
@@ -21,7 +21,7 @@
 .explore-nav, .explore-teleport, .explore-levels, .explore-near, .explore-title, .explore-map, .explore-atlas {
   left: var(--edge);
 }
-.explore-tools, .explore-lighting, .explore-help {
+.explore-tools, .explore-help {
   right: var(--edge);
 }
 .explore-map, .explore-atlas {
@@ -57,22 +57,16 @@
   max-height: min(53dvh, 28rem);
   overscroll-behavior: contain;
 }
-.explore-forward, .explore-error {
+.explore-enter, .explore-error {
   left: 50%;
   translate: -50% 0;
   white-space: nowrap;
 }
-.overlay :is(.explore-forward, .explore-expand) {
+.overlay .explore-expand {
   pointer-events: none;
 }
-.overlay .explore-forward button {
-  pointer-events: auto;
-}
-.explore-forward {
+.explore-enter {
   bottom: max(12%, 5rem);
-}
-.explore-forward .explore-step, .explore-forward button[aria-label="Move forward"] {
-  border-radius: var(--radius-full);
 }
 .explore-help {
   width: auto;
@@ -94,6 +88,8 @@
   display: block;
   border-radius: var(--radius-inner);
   font-family: var(--font-family-body);
+  color: var(--color-text-primary); /* minimap.ts reads both for its tags */
+  background: var(--color-background-card);
 }
 .explore-map canvas {
   width: 12rem;
@@ -118,7 +114,18 @@
 .explore-atlas canvas {
   width: min(40rem, 100vw - 2 * var(--edge) - 1.25rem, max(17rem, 100dvh - 10rem));
   aspect-ratio: 1;
-  cursor: crosshair;
+  cursor: pointer;
+  touch-action: none;
+}
+.explore-zoom {
+  position: absolute;
+  top: var(--spacing-2);
+  right: var(--spacing-2);
+}
+.explore-atlas .explore-zoom {
+  top: auto;
+  bottom: 2.75rem;
+  right: var(--spacing-4);
 }
 .explore-error {
   top: 40%;
@@ -147,10 +154,13 @@ svg.explore-stick {
     width: 7.75rem;
     height: 6.5rem;
   }
+  .explore-map .explore-zoom {
+    display: none; /* too small for a finger: zoom on the large map */
+  }
   .explore-title {
     max-width: calc(100vw - 2 * var(--edge));
   }
-  .explore-forward {
+  .explore-enter {
     bottom: 18dvh;
   }
   .explore-stick {
@@ -163,7 +173,7 @@ svg.explore-stick {
   .explore-tools {
     top: 4rem;
   }
-  .explore-lighting, .explore-teleport { top: 7.5rem; max-height: calc(100dvh - 9rem); }
+  .explore-teleport { top: 7.5rem; max-height: calc(100dvh - 9rem); }
   .explore-title {
     top: 7.5rem;
   }

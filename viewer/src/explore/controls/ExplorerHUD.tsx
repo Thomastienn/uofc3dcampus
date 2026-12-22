@@ -4,13 +4,12 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ChevronUp, CircleQuestionMark, DoorOpen, Map, Maximize2, RotateCcw, Search, Sun, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Ghost, Maximize, Minimize } from "lucide-react";
-import { TIMES, SEASONS, type Clock } from "../../life/clock";
+import { ArrowLeft, CircleQuestionMark, DoorOpen, Maximize, Minimize, Search, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { actions } from "../../ui/store";
 import { size, touch } from "../../ui/Header";
 import type { Explorer } from "../explore";
+import { Navigator, type Panel } from "./Navigator";
 import { Teleport } from "./Teleport";
 import { Nearest, Where } from "./Where";
 
@@ -47,61 +46,10 @@ function Joystick({ game }: { game: Explorer }) {
   </svg>;
 }
 
-function Lighting({ game, clock }: { game: Explorer; clock: Clock }) {
-  return (
-    <VStack gap={3}>
-      <Text weight="bold">Scene lighting</Text>
-      <HStack gap={1} wrap="wrap">
-        {(Object.keys(TIMES) as (keyof typeof TIMES)[]).map((time) =>
-          <Button key={time} size={size} label={TIMES[time]} variant={time === clock.time ? "primary" : "secondary"}
-            onClick={() => game.light({ ...clock, time })} />)}
-      </HStack>
-      <Text weight="bold">Season</Text>
-      <HStack gap={1} wrap="wrap">
-        {(Object.keys(SEASONS) as (keyof typeof SEASONS)[]).map((season) =>
-          <Button key={season} size={size} label={SEASONS[season]} variant={season === clock.season ? "primary" : "secondary"}
-            onClick={() => game.light({ ...clock, season })} />)}
-      </HStack>
-      <Text type="supporting" color="secondary">Your map settings return when you leave Explore.</Text>
-    </VStack>
-  );
-}
-
-const KEYS = [["Click", "Move there"], ["Drag", "Look around"], ["WASD", "Walk"], ["Shift", "Run"], ["Space", "Jump"], ["Scroll", "Zoom"], ["R", "Back to start"], ["Esc", "Back to the map"]];
+const KEYS = [["Click", "Move there"], ["Drag", "Look around"], ["WASD", "Walk"], ["Shift", "Run"], ["Space", "Jump"], ["Scroll", "Zoom"], ["Esc", "Back to the map"]];
 const Help = () => <VStack gap={1}>{KEYS.map(([key, does]) => <Text key={key}><kbd>{key}</kbd> {does}</Text>)}</VStack>;
 
-type Panel = "help" | "teleport" | "lighting" | "levels" | "near" | "floor" | "campus" | null;
-
-function Navigator({ game, panel, set }: { game: Explorer; panel: Panel; set(p: Panel): void }) {
-  const full = panel === "floor" || panel === "campus", overview = panel === "campus";
-  const attach = useCallback((el: HTMLCanvasElement | null) => game.minimap(el, overview), [game.minimap, overview]);
-  const expand = () => set(game.indoor ? "floor" : "campus");
-  return <Card className={full ? "explore-atlas" : "explore-map"} padding={full ? 2 : 1} elevation={full ? "high" : "med"}>
-    <VStack gap={1}>
-      {full && <HStack vAlign="center" hAlign="between" gap={1}>
-        {game.indoor ? <HStack gap={1}>
-          <Button label={`${game.indoor.id} · ${game.indoor.level}`} size={size} variant={overview ? "ghost" : "primary"} onClick={() => set("floor")} />
-          <Button label="Campus" size={size} variant={overview ? "primary" : "ghost"} onClick={() => set("campus")} />
-        </HStack> : <Text weight="bold">Main campus</Text>}
-        <IconButton size={size} label="Close teleport map" icon={<X size={18} />} variant="ghost" onClick={() => set(null)} />
-      </HStack>}
-      <canvas ref={attach} role={full ? "img" : "button"} tabIndex={full ? undefined : 0}
-        aria-label={full ? "Teleport map, north up" : "Expand teleport map"}
-        onKeyDown={(e) => { if (!full && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); expand(); } }}
-        onClick={(e) => {
-          if (!full) return expand();
-          const rect = e.currentTarget.getBoundingClientRect();
-          if (!rect.width || !rect.height) return;
-          game.pick((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height);
-          set(null);
-        }} />
-      {full ? <Text type="supporting" color="secondary">{overview ? "Pick a building to enter or a path to teleport." : "Pick a room or hallway to teleport."}</Text>
-        : <Maximize2 className="explore-expand" size={22} />}
-    </VStack>
-  </Card>;
-}
-
-export function ExplorerHUD({ game, clock, scenery, narrow }: { game: Explorer; clock: Clock; scenery: boolean; narrow: boolean }) {
+export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [minimal, setMinimal] = useState(false);
   const mobile = touch || narrow;
@@ -126,7 +74,7 @@ export function ExplorerHUD({ game, clock, scenery, narrow }: { game: Explorer; 
   return <>
     <HStack className="explore-nav" gap={2} vAlign="center">
       <Card elevation="med" padding={0}>
-        <Button size={size} variant="ghost" label="Map" icon={<Map size={18} />} onClick={() => actions.setExplore(false)} />
+        <Button size={size} variant="ghost" label="Back to map" icon={<ArrowLeft size={18} />} onClick={() => actions.setExplore(false)} />
       </Card>
       <Button size={size} elevation="med" variant="primary" label="Teleport"
         icon={panel === "teleport" ? <X size={18} /> : <Search size={18} />} isLoading={!!game.opening}
@@ -134,12 +82,6 @@ export function ExplorerHUD({ game, clock, scenery, narrow }: { game: Explorer; 
     </HStack>
     <Card className="explore-tools" elevation="med" padding={0.5}>
       <HStack gap={0.5}>
-        <IconButton label={game.phasing ? "Turn off pass-through and reset" : "Walk through walls"}
-          tooltip={game.phasing ? "Pass-through on · turn off and reset" : "Walk through walls"} size={size}
-          variant={game.phasing ? "primary" : "ghost"} icon={<Ghost size={18} />} onClick={game.togglePhase} />
-        {scenery && <IconButton label="Time and season" tooltip="Time and season" size={size} variant="ghost"
-          icon={<Sun size={18} />} onClick={() => open("lighting")} />}
-        <IconButton label="Back to start" tooltip="Back to start" size={size} variant="ghost" icon={<RotateCcw size={18} />} onClick={game.home} />
         {!mobile && <IconButton label="How to move" tooltip="How to move" size={size} variant="ghost"
           icon={<CircleQuestionMark size={18} />} onClick={() => open("help")} />}
         <IconButton label="Hide Explore controls" tooltip="Hide controls" size={size} variant="ghost" icon={<Maximize size={18} />}
@@ -148,12 +90,8 @@ export function ExplorerHUD({ game, clock, scenery, narrow }: { game: Explorer; 
     </Card>
     {indoor && <Where game={game} indoor={indoor} open={open} />}
     <Navigator game={game} panel={panel} set={setPanel} />
-    {!panel && <VStack className="explore-forward" hAlign="center" gap={3}>
-      {ahead && <Button size={size} label={`Enter ${ahead}`} variant="secondary" elevation="med" icon={<DoorOpen size={16} />} onClick={() => game.building(ahead)} />}
-      <Card elevation="med" padding={0} className="explore-step">
-        <IconButton label="Move forward" size="lg" variant="ghost" icon={<ChevronUp size={26} strokeWidth={3} />} onClick={game.forward} />
-      </Card>
-    </VStack>}
+    {!panel && ahead && <Button className="explore-enter" size="lg" label={`Enter ${ahead}`} variant="primary" elevation="high"
+      icon={<DoorOpen size={18} />} onClick={() => game.building(ahead)} />}
     {mobile && <Joystick game={game} />}
     {game.failed && <Card className="explore-error" elevation="med" padding={3}>
       <HStack gap={2} vAlign="center">
@@ -161,9 +99,8 @@ export function ExplorerHUD({ game, clock, scenery, narrow }: { game: Explorer; 
         <IconButton label="Dismiss error" size={size} variant="ghost" icon={<X size={18} />} onClick={game.dismissError} />
       </HStack>
     </Card>}
-    {(panel === "help" || panel === "teleport" || panel === "lighting" || panel === "levels" || panel === "near") && <Card className={`explore-panel explore-${panel}`} padding={3} elevation="high">
-      {panel === "help" ? <Help /> : panel === "lighting" ? <Lighting game={game} clock={clock} /> :
-        panel === "teleport" ? <Teleport game={game} close={close} /> :
+    {(panel === "help" || panel === "teleport" || panel === "levels" || panel === "near") && <Card className={`explore-panel explore-${panel}`} padding={3} elevation="high">
+      {panel === "help" ? <Help /> : panel === "teleport" ? <Teleport game={game} close={close} /> :
         panel === "near" ? <Nearest game={game} close={close} /> :
           <VStack gap={2}>
             <Text weight="bold">{indoor?.name}</Text>
