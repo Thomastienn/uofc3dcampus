@@ -31,10 +31,18 @@ def test_students_and_pages_with_no_job_are_left_out():
 
 
 def test_postdocs_and_residents_are_left_out_and_those_who_run_their_programs_are_not():
-    for title in ("Postdoctoral Associate", "Post-Doctoral Fellow", "Postdoc", "Postdcotoral Scholar", "Resident Physician", "Chief Resident", "Resident"):
+    for title in ("Postdoctoral Associate", "Post-Doctoral Fellow", "Postdoc", "Postdcotoral Scholar", "Resident Physician", "Chief Resident", "Resident",
+                  "Medical Physics Resident", "Clinical and Research Fellow", "PhD Researcher", "PhD (ABD)", "Master of Science (Biology)", "Co-op Intern, Events Coordinator"):
         assert fs.trainee(title), title
-    for title in ("Associate Dean (Graduate and Postdoctoral Scholars)", "Postdoctoral Program Coordinator", "President", "Resident Services Manager", "Professor"):
+    assert fs.from_page(page(title="Fellow"), "u", PLANS) is None
+    for title in ("Research Fellow", "Resident Program Administrator", "Assistant Director, Master of Physician Assistant Studies Program","Associate Dean (Graduate and Postdoctoral Scholars)", "Postdoctoral Program Coordinator", "President", "Resident Services Manager", "Professor"):
         assert not fs.trainee(title), title
+
+
+def test_titles_before_a_name_are_not_part_of_it():
+    for heading in ("Dr. Ann Lee", "Professor/Dr. Ann Lee", "Ms Ann Lee", "Professor Emerita of English Ann Lee", "Ann Lee (On Leave)"):
+        assert fs.name_of(heading, "ann-lee-0") == "Ann Lee", heading
+    assert fs.name_of("Drew Msimang", "drew-msimang") == "Drew Msimang"
 
 
 def test_the_business_directory_adds_rooms_and_people_but_no_students():

@@ -23,12 +23,21 @@ from fetch_instructor_offices import DATA, HASKAYNE, SITE, get, read_on
 
 OUT = DATA / "staff.json"
 # Trainees besides students, spelling slips of the source included; not the people who run their programs.
-TRAINEE = re.compile(r"\bpost[- ]?d(oc|co)|\bresident physician|\b(chief|medical|surgical) resident\b|^resident\b(?! (services|life))|\bclinical fellow\b", re.I)
+TRAINEE = re.compile(r"\bpost[- ]?d(oc|co)|\bresident physician|\b(chief|medical|surgical|physics) resident\b|^resident\b(?! (services|life))"
+                     r"|\bclinical (and )?(research )?fellow\b|\b(phd|doctoral|undergraduate) researcher\b|\(ABD\)|^master of\b", re.I)
 RUNS_IT = re.compile(r"\b(dean|director|manager|coordinator|advisor|specialist|officer|administrator|lead|assistant)\b", re.I)
+NEVER = re.compile(r"\bco-op intern\b|^alumni,", re.I)  # whatever else the title says
 
 
 def trainee(title):
-    return bool(im.STUDENT.search(title) or (TRAINEE.search(title) and not RUNS_IT.search(title)))
+    return bool(im.STUDENT.search(title) or NEVER.search(title) or (TRAINEE.search(title) and not RUNS_IT.search(title)))
+
+
+def name_of(heading, slug):
+    """The name without the titles some headings put before it: "Professor Emerita of English Ann Lee" on ann-lee is "Ann Lee"."""
+    if " of " in heading:
+        return " ".join(heading.split()[-len(re.sub(r"-\d+$", "", slug).split("-")):])
+    return re.sub(r"^((Dr|Prof|Professor|Mr|Mrs|Ms)\b[./ ]+)+| \(On Leave\)$", "", heading)
 
 
 def contact(page):
@@ -45,7 +54,7 @@ def contact(page):
 def person(name, jobs, url, source):
     """None for a student or other trainee, or for someone the directory gives no job."""
     jobs = [{"title": t, **({"unit": u} if u else {})} for t, u in dict.fromkeys(jobs) if t]
-    if not name or not jobs or any(trainee(j["title"]) for j in jobs):
+    if not name or not jobs or any(trainee(j["title"]) for j in jobs) or {j["title"] for j in jobs} == {"Fellow"}:  # "Fellow" alone: may be a trainee
         return None
     return {"name": name, "jobs": jobs, "url": url, "source": source}
 
@@ -57,7 +66,7 @@ def with_offices(p, at):
 def from_page(page, url, plans):
     heading = re.search(r"(?s)<h1[^>]*>(.*?)</h1>", page)
     jobs, where = im.profile(page)
-    p = person(re.sub(r"^(Dr|Prof|Professor)\.? ", "", im.plain(heading[1])) if heading else "", jobs, url, "profiles")
+    p = person(name_of(im.plain(heading[1]), url.split("/")[-1]) if heading else "", jobs, url, "profiles")
     if not p:
         return None
     email, phone = contact(page)
