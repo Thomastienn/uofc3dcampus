@@ -27,7 +27,7 @@ test("a section's instructors are listed once each, without the search's commas 
 
 test("a subject alone is one row; its start lists subjects under places", () => {
   assert.deepEqual(labels("art"), ["ART:1"]);
-  assert.equal(findCourses(ix, "art").first, true);
+  assert.deepEqual([findCourses(ix, "art").first, findCourses(ix, "art").subject], [false, true], "may be a place too");
   assert.deepEqual(labels("cps"), ["CPSC:4"]);
   assert.equal(findCourses(ix, "cps").first, false);
 });

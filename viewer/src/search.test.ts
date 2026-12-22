@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type { CampusScene } from "./campus/scene";
 import { placeRef, type Places } from "./map/places/places.ts";
 import { campusSearch } from "./search.ts";
-import { spotName, type Hit, type PoiRef } from "./ui/store.ts";
+import { hitKey, spotName, type Hit, type PoiRef } from "./ui/store.ts";
 
 const building = (id: string, name: string, x: number, rooms: [string, number, number, string, 1?][] = []) =>
   ({ id, name, entry: { center: [x, 0] }, floors: [{ id: `${id}/F01`, level: "01", rooms }] });
@@ -61,7 +61,7 @@ test("one typo still finds it: a swapped, wrong or extra letter", () => {
 
 test("equal matches list nearest first; query words match across name, category and context", () => {
   assert.deepEqual(names("162"), ["ES 162", "MH 162"], "a room number without its building");
-  assert.deepEqual(names("es"), ["ES", "ES 162", "ES 170", "Good Earth"], "the building, its rooms, then what is in it");
+  assert.deepEqual(names("es"), ["ES", "Good Earth", "ES 162", "ES 170"], "the building, what is in it, then its rooms");
   assert.deepEqual(names("washroom in es"), ["ES 170"]);
   assert.deepEqual(names("toilet earth"), ["ES 170"]);
   assert.deepEqual(names("coffee es"), ["Good Earth"]);
@@ -185,4 +185,77 @@ test("same-name places stacked on two floors both stay; a repeat on one floor st
   const on = (floorId: string) => ({ ...place("study", "Breakout Room", "Study spot", 25), floorId });
   u.add([on("EEEL/F02"), on("EEEL/F03"), on("EEEL/F03")]);
   assert.deepEqual(u.ofKind(["study"]).map((x) => (x as PoiRef).floorId), ["EEEL/F02", "EEEL/F03"]);
+});
+
+/** Search over the campus's real buildings (no rooms), what is in them and data/places.json, seen from the middle of campus. */
+function real() {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url), "utf8"));
+  const at = read("layout.json").buildings as Record<string, { center: [number, number] }>;
+  const bs = (read("campus.json").buildings as { id: string; names: string[] }[]).filter((b) => at[b.id])
+    .map((b) => ({ id: b.id, name: b.names[0], entry: { center: at[b.id].center }, floors: [] }));
+  const u = campusSearch({ buildings: () => bs, current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, () => ({ x: 0, z: 0 }));
+  u.add((read("places.json") as Places).places.map(placeRef));
+  u.setInside(Object.fromEntries(Object.entries(read("building_info.json").buildings as Record<string, { inside?: string[] }>).map(([b, f]) => [b, f.inside])));
+  return u;
+}
+
+test("what people type lists the place they mean first", () => {
+  const u = real();
+  u.add([place("loop", "Werklund Wellness Walk", "Walking and running loop", 5), place("loop", "Schulich Stroll", "Walking and running loop", 5),
+    place("station", "University station", "Train station", 500), place("lot", "Lot 4", "Parking · Annual permit", 5), place("lot", "Lot 62", "Parking · Hourly", 230)]);
+  for (const [q, first] of Object.entries({
+    library: "TFDL", lib: "TFDL", libary: "TFDL", libraries: "TFDL", "where is the library": "TFDL", tfdl: "TFDL", "tfdl 3rd floor": "TFDL",
+    "mac hall": "MSC", "macewan hall": "MH", math: "MS", law: "Bennett Jones Law Library", art: "AB", haskayne: "SH", nursing: "PF", "computer science": "ICT", "admin building": "AD",
+    health: "Health and Wellness Clinic", clinic: "Health and Wellness Clinic", doctor: "Health and Wellness Clinic", wellness: "Health and Wellness Clinic",
+    security: "Campus Security", registrar: "Enrolment Services", "career services": "Centre for Career and Personal Development",
+    "lost and found": "Info Centre / Lost & Found", printer: "Campus Print Shop", daycare: "University Child Care Centre", bookstore: "UCalgary Bookstore",
+    tims: "Tim Hortons", timmies: "Tim Hortons", "a&w": "A&W", ctrain: "University station", "visitor parking": "Lot 62", "hunter hub": "Hunter Hub",
+  })) assert.equal(name(u.search(q)[0]), first, q);
+  assert.match((u.search("schulich")[0] as { id: string }).id, /^EN/, "the engineering blocks, not a jogging loop or a study room");
+  assert.ok(u.search("food").slice(0, 5).every((h) => ["food", "cafe"].includes((h as PoiRef).kind)), "places to eat, not Food Lockers");
+  for (const q of ["starbucks mac hall", "tim hortons mac hall"]) {
+    const hits = u.search(q) as PoiRef[];
+    assert.ok(hits.length && hits.every((h) => /^(MSC|MH)\//.test(h.floorId ?? "")), `${q}: the outlets in the two buildings people call that`);
+  }
+});
+
+test("closest: what matches the most words when nothing matches them all, by whole words; search itself never guesses", () => {
+  const u = real();
+  assert.deepEqual(u.search("quiet study"), []);
+  assert.ok(u.closest("quiet study").length > 0);
+  assert.equal(name(u.closest("library nap pods")[0]), "TFDL");
+  assert.deepEqual(u.closest("hotel alma"), [], "not the Amazon Locker");
+  assert.deepEqual(u.closest("library").map(name), u.search("library").map(name));
+});
+
+test("a floor beside other words keeps that floor's rooms", () => {
+  const c = { buildings: () => [{ ...building("ES", "Earth Sciences", 100), floors: [
+    { id: "ES/FB1", level: "B1", rooms: [["12", 0, 0, "a", 1]] }, { id: "ES/F03", level: "03", rooms: [["310", 0, 0, "b"], ["311W", 0, 0, "c", 1]] }] }],
+  current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, u = campusSearch(c, () => ({ x: 0, z: 0 }));
+  for (const q of ["es 3rd floor", "es floor 3", "third floor es", "level 03 es"]) assert.deepEqual(u.search(q).map(name), ["ES", "ES 310", "ES 311W"], q);
+  assert.deepEqual(u.search("washroom es basement").map(name), ["ES 12"]);
+});
+
+test("a room is found by what it is, once its facts are in, and says so", () => {
+  s.setRooms({ "ES 162": { type: "LCTR", cap: 166 } });
+  for (const q of ["lecture theatre", "lecture hall", "lecture hall es"]) assert.deepEqual(names(q), ["ES 162"], q);
+  assert.ok(!names("hall").includes("ES 162"), "hall alone is not a lecture hall");
+  assert.equal((s.search("es 162")[0] as { note?: string }).note, "Lecture theatre · 166 seats · 100 m");
+  s.setRooms({});
+});
+
+test("a building's name lists a few of its rooms, not all of them", () => {
+  const rooms = Array.from({ length: 60 }, (_, i): [string, number, number, string] => [`${100 + i}`, i, 0, `n${i}`]);
+  const u = campusSearch({ buildings: () => [building("SH", "Scurfield Hall", 0, rooms)], current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, () => ({ x: 0, z: 0 }));
+  assert.ok(u.search("scurfield").length < 20);
+  assert.equal(u.search("scurfield 1").length, 50);
+});
+
+test("no two rows share a key: React would leave one on the list for every later search", () => {
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  const phone = (id: string, where: string) => ({ id, name: "Help phone, Earth Sciences", kind: "helpPhone", building: "ES", where });
+  u.setSpots([phone("p1", "North door"), phone("p2", "South door")] as unknown as Parameters<typeof u.setSpots>[0]);
+  u.add([place("stop", "Twin", "Bus stop 1", 5), place("stop", "Twin", "Bus stop 2", 5.2)]);
+  for (const q of ["help phone", "twin", "es"]) { const ks = u.search(q).map(hitKey); assert.equal(new Set(ks).size, ks.length, q); }
+  assert.equal(u.search("help phone").length, 2, "both phones list");
 });

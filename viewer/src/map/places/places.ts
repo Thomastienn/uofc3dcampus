@@ -68,6 +68,26 @@ export const WORDS: Record<string, PlaceKind[]> = {
   outdoors: ["outdoor"], picnic: ["outdoor"], art: ["art"], sculpture: ["art"], statue: ["art"], sports: ["sport"], field: ["sport"],
   study: ["study"], "study spot": ["study"], "study space": ["study"], seating: ["study"],
 };
+/** The same for the map's own points (poi.ts). */
+export const TRANSIT_WORDS = { station: ["train", "ctrain", "c train", "lrt"], stop: ["bus", "transit"], lot: ["parking", "park", "parkade", "car park"] };
+/** What people call a building besides its name. Mac Hall: arts.ucalgary.ca/news/abcs-ucalgary, su.ucalgary.ca. */
+export const BUILDING_NAMES: Record<string, string[]> = {
+  MSC: ["Mac Hall"], MS: ["Math Sciences"],
+};
+/** What is in a building besides what its own page lists (data/building_info.json `inside`): the engineering blocks' school
+ *  (the seven are one complex with its departments: ucalgary.ca/facilities/buildings-grounds/buildings/canadian-natural-resources-engineering-complex;
+ *  its Dean's Office is in ENC: schulich.ucalgary.ca/contact; read 2026-12-22). */
+export const BUILDING_UNITS: Record<string, string[]> =
+  Object.fromEntries(["ENA", "ENB", "ENC", "END", "ENE", "ENF", "ENG"].map((b) => [b, ["Schulich School of Engineering"]]));
+/** What people call a place besides its name, by that name. */
+export const PLACE_NAMES: Record<string, string[]> = { "Tim Hortons": ["Tims", "Timmies"] };
+/** What someone who needs a service types, by the place's id. */
+export const SERVICE_WORDS: Record<string, string[]> = {
+  "health-and-wellness-clinic-msc": ["doctor", "nurse", "medical", "walk in clinic"],
+  "campus-print-shop-edt": ["print", "printer", "printing", "photocopy"],
+  "university-child-care-centre-cc": ["daycare", "day care", "childcare"],
+  "enrolment-services-hnsc": ["registrar"],
+};
 /** Words one place is also found by, by its id: what its page lists as drop-in (recreation/read.ts; pages read 2026-12-18). */
 export const PLACE_WORDS: Record<string, string[]> = {
   "red-gym-kna": ["drop in", "open gym", "badminton", "pickleball", "soccer"],
