@@ -4,16 +4,16 @@
     51.0822312,
     -114.1304339
   ],
-  "height_m": 28.0,
-  "triangles": 4802,
-  "bytes": 83116,
-  "bytes_with_texture": 112290,
+  "height_m": 29.3,
+  "triangles": 9894,
+  "bytes": 157024,
+  "bytes_with_texture": 185016,
   "draw_calls": 8,
   "materials": [
     "cf_concrete_grey",
     "cf_glass_dark",
-    "cf_mullion_black",
     "cf_precast_cream",
+    "cf_ribbed_dark",
     "cf_roof_grey",
     "cf_rooftop_mech",
     "cf_trim_dark",
@@ -22,15 +22,15 @@
   "lods": {
     "md": {
       "file": "MEB_md.glb",
-      "triangles": 4276,
-      "bytes": 74540,
-      "bytes_with_texture": 103714,
+      "triangles": 5186,
+      "bytes": 94084,
+      "bytes_with_texture": 122076,
       "draw_calls": 8,
       "materials": [
         "cf_concrete_grey",
         "cf_glass_dark",
-        "cf_mullion_black",
         "cf_precast_cream",
+        "cf_ribbed_dark",
         "cf_roof_grey",
         "cf_rooftop_mech",
         "cf_trim_dark",
@@ -39,9 +39,9 @@
     },
     "lo": {
       "file": "MEB_lo.glb",
-      "triangles": 978,
-      "bytes": 21800,
-      "bytes_with_texture": 38038,
+      "triangles": 1302,
+      "bytes": 30516,
+      "bytes_with_texture": 45572,
       "draw_calls": 3,
       "materials": [
         "cf_glass_dark",
@@ -54,6 +54,6 @@
   "refs": 1,
   "osm": "way/23647433",
   "name": "Mechanical Engineering Building",
-  "storeys": 6,
-  "notes": "OSM + plan rings (F03 east end; F07 penthouse sheet misplaced, shifted ~(-6, -12.5) m). Bar L1-L6 (24 m) from the view-only UCalgary photo; penthouse top 28 m from City 3D Buildings (struct 1006144). L1 exposed only on the E (loading yard); L2 at grade on the N and S. S entrance [seen]; N entrance, bays on unseen faces, loading doors, rooftop units [inferred]. One committable KartaView photo (NE, wing E face)."
+  "storeys": 5,
+  "notes": "OSM ring, E end from F03. Heights LiDAR 2020: bar L1-L5 20.45 m, stair towers 24.45 m, plant storeys L6-L7 over the west block 28.35 m with a roof sloping N, lab wing 6.55 m. Ribbon facade measured from the UCalgary photo of the 2018 renovation; roof from the City aerial of Sep 2026. L1 is blank and exposed on the E. S entrance [seen]; N entrance, ribbons on faces without a photo, loading doors, wing S windows [inferred]."
 }
