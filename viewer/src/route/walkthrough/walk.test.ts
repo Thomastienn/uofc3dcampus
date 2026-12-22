@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chase, heading, nextStage, track, turnToward } from "./walk.ts";
+import type { RouteNode } from "../line/climb.ts";
+import { chase, heading, nextStage, storey, track, turnToward } from "./walk.ts";
 
 test("nextStage is the next other floor or building, null on the last one", () => {
   const [es1, es2, out, ms1] = [{ b: "ES", level: "01" }, { b: "ES", level: "02" }, { b: "", level: "" }, { b: "MS", level: "01" }];
@@ -40,4 +41,17 @@ test("turnToward takes the short way round", () => {
   near(turnToward(3, -3, 1), 2 * Math.PI - 3); // past pi, not back through 0
   near(turnToward(-3, 3, 0.5), -3 - (2 * Math.PI - 6) / 2);
   near(turnToward(1, 1 + 4 * Math.PI, 1), 1);
+});
+
+test("storey changes halfway up a stair, once in an elevator, and at an exit's door", () => {
+  const heights: Record<string, number> = { "A/1": 0, "A/2": 4, "A/3": 8 };
+  const node = (kind: RouteNode["kind"], floorId: string, t?: number): RouteNode =>
+    ({ id: "", kind, floorId, point: [0, 0], ...(t != null && { lift: { floorId: "A/2", t } }) });
+  const at = (path: RouteNode[], i: number, y: number) => storey(path, i, y, (id) => heights[id]);
+  const stair = [node("stair", "A/1"), node("stair", "A/1", 0.5), node("stair", "A/2"), node("corridor", "A/2")];
+  assert.deepEqual([at(stair, 0, 0), at(stair, 0, 1.9), at(stair, 1, 2.1), at(stair, 2, 4)], ["A/1", "A/1", "A/2", "A/2"]);
+  const ride = [node("elevator", "A/1"), node("elevator", "A/2"), node("elevator", "A/3")];
+  assert.deepEqual([at(ride, 0, 3), at(ride, 1, 5)], ["A/1", "A/3"]); // never A/2
+  const out = [node("corridor", "A/1"), node("exit", "A/1"), node("outdoor", "")];
+  assert.deepEqual([at(out, 0, 0), at(out, 1, 0), at(out, 2, 0)], ["A/1", "", ""]);
 });

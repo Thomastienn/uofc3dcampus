@@ -196,7 +196,8 @@ export function playback(st: Stage, campus: CampusScene, { cam, route, mini, cli
     marker.visible = !human;
     const n = walk.nodes[i], at = human ? floorAt() : n.floorId, b = campus.buildingOf(at), bid = b?.id ?? "", f = campus.floor(at);
     // on a stair the eye stays between the floor and the ceiling of the storey drawn: only one is
-    walk.eye = human && f ? THREE.MathUtils.clamp(y + EYE, campus.y(f) + 0.4, campus.y(f) + CEILING - 0.25) : y + EYE;
+    const [low, high] = n.kind === "elevator" ? [EYE, EYE] : [0.4, CEILING - 0.25]; // riding, it stays at the height of someone standing
+    walk.eye = human && f ? THREE.MathUtils.clamp(y + EYE, campus.y(f) + low, campus.y(f) + high) : y + EYE;
     // follow view looks down into the walker's floor: their building selected (its exterior off) and the floors above cut away
     if (cam.mode === "follow" && n.floorId !== followFloor) {
       followFloor = n.floorId;
@@ -209,7 +210,8 @@ export function playback(st: Stage, campus: CampusScene, { cam, route, mini, cli
     for (let k = walk.track.at(walk.s - NEAR).i, end = walk.track.at(walk.s + NEAR).i + 1; k <= end && k < walk.nodes.length; k++) {
       const id = walk.nodes[k].floorId, o = campus.buildingOf(id)?.id;
       if (o && o !== bid) ahead.add(o);
-      if (k > i && o && !next && id !== at) next = id;
+      const passing = human && walk.nodes[k].kind === "elevator" && walk.nodes[k + 1]?.kind === "elevator"; // a floor the ride goes past
+      if (k > i && o && !next && id !== at && !passing) next = id;
     }
     // follow view: its plan drawn and uploaded now, so reaching it does not stall
     if (cam.mode === "follow" && next) hooks.prepareFloor(campus.floor(next) ?? null);
