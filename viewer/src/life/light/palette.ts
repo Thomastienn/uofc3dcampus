@@ -14,8 +14,8 @@ const NIGHT = set({ sun: 0x9fb6e6, sky: 0x6878a8, ground: 0x30323c, fog: 0x1b243
 export const MOON = new THREE.Vector3(0.35, 0.8, 0.45).normalize();
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
-/** 0..1, how golden: full with the sun a few degrees either side of the horizon, none by 14 degrees up or 6 under. */
-export const golden = (e: number) => clamp((14 - e) / 12) * clamp((e + 6) / 6);
+/** 0..1, how golden: full with the sun a few degrees either side of the horizon, none by 20 degrees up or 6 under. */
+export const golden = (e: number) => clamp((20 - e) / 16) * clamp((e + 6) / 6);
 
 /** Lights, fog (the sky's horizon) and sky zenith for sun elevation e (degrees). */
 export function palette(e: number) {

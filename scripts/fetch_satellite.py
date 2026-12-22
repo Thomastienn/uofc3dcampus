@@ -1,5 +1,6 @@
 """Fetch Esri World Imagery for the terrain.json window -> data/images/satellite_{hi,md}.webp,
-or with `core` for the sharper campus-core overlay -> data/images/satellite_core.webp (High only).
+or with `core` for the sharper campus-core overlay -> data/images/satellite_core.webp (High)
+and satellite_core_md.webp (Low, Medium).
 
 Usage: python3 scripts/fetch_satellite.py [core]
 
@@ -35,6 +36,7 @@ MY = RAD * EARTH_R
 ZOOM = 17  # ~0.75 m/px at 51.08 N, matching 4096 px over ~3.1 km
 HI_MAX_PX = 4096
 MD_MAX_PX = 2048
+CORE_MD_MAX_PX = 2868  # 0.6 m/px
 # Main campus (building centroids + ~100 m), local metres; keep equal to SAT_CORE_RECT in viewer/src/map/ground/satellite.ts
 CORE_RECT = (-850.0, -870.0, 1500.0, 1720.0)  # x_min, z_min, width, height
 CORE_ZOOM = 18  # ~0.38 m/px source for the ~0.42 m/px core texture
@@ -157,7 +159,9 @@ def main_core():
     img = resample_mosaic(x_min, z_min, x_min + w_m, z_min + h_m, w, h, CORE_ZOOM)
     path = DATA / "images" / "satellite_core.webp"
     img.save(path, "WEBP", quality=82, method=4)
-    print(f"Wrote {path.name} ({w}x{h}, {path.stat().st_size / 1e6:.2f} MB)")
+    md = path.with_name("satellite_core_md.webp")
+    img.resize(dimensions(w_m, h_m, CORE_MD_MAX_PX), Image.Resampling.LANCZOS).save(md, "WEBP", quality=75, method=4)
+    print(f"Wrote {path.name} ({w}x{h}, {path.stat().st_size / 1e6:.2f} MB) and {md.name} ({md.stat().st_size / 1e6:.2f} MB)")
 
 
 def main():

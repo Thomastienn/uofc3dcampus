@@ -19,6 +19,8 @@ years-2010 ?shot&quality=low&time=13:00&date=07-15&weather=20&year=2010#cam=-40,
 years-2012 ?shot&quality=low&time=13:00&date=07-15&weather=20&year=2012#cam=-40,-100,620,55,0 the same: TFDL and EEEL both stand
 food-MFH ?shot&quality=low&time=13:00&date=07-15&weather=20#cam=140,105,150 no food or coffee on Murray Fraser Hall from outside: indoor places were tagged only once their floor was open; Brew & Blendz shows with the building closed
 loop-sciences ?shot&quality=low&place=Sciences%20Loop&time=13:00&date=07-15&weather=20 the university's walking loops were downloaded and never shown; one closed orange line in a white casing, over roofs and all in view, its name on a pin that stands on it
+shade-high ?shot&quality=high&time=13:00&date=07-15&weather=20#cam=-10,20,60,8,60 everything in shade was saturated teal-navy: lawn blue-green, walls teal (sky fill in life/light/grade.ts); shaded grass is still green, concrete grey, only a little cool, and glass is dark, not blue paint
+shade-low ?shot&quality=low&time=13:00&date=07-15&weather=20#cam=30,20,300,30,330 the same: MacKimmie Tower's glass was one flat saturated blue
 explore-MS ?explore&b=MS&floor=2&quality=low interiors looked like the backrooms: corridor walls, doors, signs, windows
 explore-SS ?explore&b=SS&floor=1&quality=low the open hall of a floor with one large unnumbered space
 found-campus ?quality=verylow&numbers&time=13:00&date=11-16&weather=10 not a bug: Campus in numbers open, its headings folded; with a data/found (bake/findings.ts) a value under each, else "No figures for the campus yet."

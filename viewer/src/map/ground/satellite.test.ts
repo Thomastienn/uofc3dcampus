@@ -13,7 +13,8 @@ test("satelliteUrl and the core follow the Satellite ground setting", () => {
   assert.equal(satelliteUrl("sharp"), "/images/satellite_hi.webp");
   assert.equal(satelliteFarUrl("off"), null);
   assert.equal(satelliteFarUrl("standard"), "/images/satellite_far.webp");
-  assert.equal(satelliteCoreUrl("standard"), null);
+  assert.equal(satelliteCoreUrl("off"), null);
+  assert.equal(satelliteCoreUrl("standard"), "/images/satellite_core_md.webp");
   assert.equal(satelliteCoreUrl("sharp"), "/images/satellite_core.webp");
 });
 

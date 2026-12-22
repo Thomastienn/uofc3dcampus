@@ -48,3 +48,41 @@ test("a batch culls again only when the view, an instance or the sort order chan
   b.onBeforeShadow(null!, null!, camera, new THREE.OrthographicCamera(), null!, null!, null!);
   assert.equal(render(clear), 6);
 });
+
+test("the draw lists are three's own, as the camera, an instance's place and its geometry change", () => {
+  const make = () => {
+    const b = new THREE.BatchedMesh(300, 200, 200, new THREE.MeshBasicMaterial());
+    const geos = [new THREE.PlaneGeometry(1, 1), new THREE.BoxGeometry(4, 9, 2)].map((g) => b.addGeometry(g)), m = new THREE.Matrix4();
+    for (let i = 0; i < 300; i++) b.setMatrixAt(b.addInstance(geos[i % 2]), m.makeRotationY(i).scale(new THREE.Vector3(1, 1 + (i % 3), 1)).setPosition((i * 37) % 211 - 100, 0, (i * 53) % 197 - 100));
+    b.position.set(5, 0, -3);
+    b.updateMatrixWorld();
+    return { b, geos };
+  };
+  const { b: ours, geos } = make(), { b: threes } = make(), camera = new THREE.PerspectiveCamera(45, 1.5, 1, 500), m = new THREE.Matrix4();
+  cullOnChange(ours);
+  const draw = (b: any) => (b.onBeforeRender({}, null, camera, b.geometry, b.material, null), [...Array(b._multiDrawCount).keys()].map((k) => [b._indirectTexture.image.data[k], b._multiDrawStarts[k], b._multiDrawCounts[k]]));
+  let drawn = 0;
+  const one = new THREE.BatchedMesh(1, 8, 12, new THREE.MeshBasicMaterial());
+  one.addInstance(one.addGeometry(new THREE.PlaneGeometry()));
+  cullOnChange(one);
+  camera.position.z = 5;
+  camera.updateMatrixWorld();
+  assert.equal(draw(one).length, 1);
+  assert.equal((one as any)._indirectTexture.version, 1, "a lone instance's list reaches the GPU, though it is the zeros the texture starts with");
+  for (let k = 0; k < 40; k++) {
+    for (const b of [ours, threes]) {
+      if (k % 4 === 1) b.setMatrixAt(k, m.makeTranslation(k, 0, 0));
+      if (k % 4 === 2) b.setGeometryIdAt(k, geos[(k >> 2) % 2]);
+      if (k % 4 === 3) b.setVisibleAt(k, false);
+      b.sortObjects = k % 5 > 1;
+      (b.material as THREE.Material).transparent = k % 5 === 4;
+    }
+    camera.position.set(90 * Math.sin(k), 30, 90 * Math.cos(k));
+    camera.lookAt(k, 0, 0);
+    camera.updateMatrixWorld();
+    const list = draw(ours);
+    assert.deepEqual(list, draw(threes), `view ${k}`);
+    drawn += list.length;
+  }
+  assert.ok(drawn > 1000 && drawn < 40 * 290, "the views cull some and keep some");
+});

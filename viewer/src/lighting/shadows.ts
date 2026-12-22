@@ -7,9 +7,11 @@ import { pixelRay } from "../camera/flat.ts";
 const REST = 250;
 /** m added round the seen ground: roofs at the view's edges stand off it, and the view's own shadows come from just outside it. */
 const MARGIN = 40;
+/** m a shadow's edge is blurred over, whatever the zoom, so a refit does not change how soft shadows look; in texels, what five taps can hide. */
+const SOFT = { m: 0.6, min: 1.2, max: 3.5 };
 
 /** An eye this near the ground (m) looks to the horizon, which no square covers sharply: one of half-size r, ahead of it, does what is near;
- *  kept until the eye is `keep` m off it. Its bias is a share of the one that suits the whole campus's texels. */
+ *  kept until the eye is `keep` m off it. Where shadows are not sharp, its bias is a share of the one that suits the whole campus's texels. */
 const WALK = { height: 15, r: 110, ahead: 60, keep: 25, bias: 0.3 };
 
 /** A shadow square: half-size r around x, y, z. */
@@ -48,14 +50,16 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
   axes();
   let whole: Fit = { x: 0, y: 0, z: 0, r: 1000 }, cur: Fit = { ...whole, r: 0 };
   const seen = new THREE.Matrix4(), vp = new THREE.Matrix4();
-  let moved = 0;
-  const bias = sun.shadow.bias, look = new THREE.Vector3();
+  let moved = 0, fine = false, size = 0;
+  const { bias, radius } = sun.shadow, look = new THREE.Vector3();
 
   /** Put the shadow camera on f; the depth range stays the campus fit's, so casters and the bias in metres do not change. */
   function apply(f: Fit) {
     if (f.x === cur.x && f.y === cur.y && f.z === cur.z && f.r === cur.r) return false;
     cur = f;
-    sun.shadow.bias = bias * (f.r <= WALK.r * 2 ? WALK.bias : 1);
+    const texel = (2 * f.r) / sun.shadow.mapSize.x; // m
+    sun.shadow.radius = fine ? Math.min(SOFT.max, Math.max(SOFT.min, SOFT.m / texel)) : radius;
+    sun.shadow.bias = fine ? -(0.05 + 0.8 * texel) / (whole.r * 4) : bias * (f.r <= WALK.r * 2 ? WALK.bias : 1); // a texel or so: a shadow starts where its wall stands
     sun.target.position.set(f.x, f.y, f.z);
     sun.position.copy(dir).multiplyScalar(whole.r * 2).add(sun.target.position);
     Object.assign(sun.shadow.camera, { left: -f.r, right: f.r, top: f.r, bottom: -f.r, near: 1, far: whole.r * 4 });
@@ -90,19 +94,20 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
       axes();
       cur = { ...cur, r: 0 };
     },
-    /** Call every frame; sharp: fit to the view once the camera rests; close: fit to what is near an eye near the ground. True when the
-     *  shadow map must re-render. */
+    /** Call every frame; sharp: soft edges, fitted to the view once the camera rests; close: fit to what is near an eye near the ground.
+     *  True when the shadow map must re-render. */
     frame(now: number, sharp: boolean, close: boolean) {
+      if (sharp !== fine || size !== sun.shadow.mapSize.x) (fine = sharp), (size = sun.shadow.mapSize.x), (cur = { ...cur, r: 0 }); // apply() again, as it depends on both
       camera.updateMatrixWorld();
       vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       if (!vp.equals(seen)) (seen.copy(vp), (moved = now));
       const near = close && walk();
       if (near) return apply(near);
       const want = (sharp && view()) || whole;
-      if (now - moved >= REST) return apply(want);
-      // moving: keep the fit while it still covers the view, else the whole campus until the camera rests
+      // keep the fit while it still covers the view: moving, whatever its size, and at rest unless a new one is clearly sharper
       const covered = Math.hypot(want.x - cur.x, want.z - cur.z) + want.r <= cur.r;
-      return !covered && apply(whole);
+      if (now - moved >= REST) return !(covered && cur.r < want.r * 1.9) && apply(want);
+      return !covered && apply(whole); // the whole campus until the camera rests
     },
   };
 }

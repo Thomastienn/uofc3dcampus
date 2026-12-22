@@ -2,12 +2,20 @@
 // toward the sun and warm-lit clouds at golden hour, navy with dim clouds and stars at night. Drawn first, without depth.
 // Low on it, the Rockies and downtown (horizon.ts), hazed and lit the same way, darker than the sky at night.
 import * as THREE from "three";
+import { SKY_STOPS } from "../../lighting/sky";
 import { paintHorizon, STRIP } from "./horizon";
 
 /** data/horizon.png's window (scripts/fetch_horizon.py, update both together): bearings b0..b1, elevations e0..e1 degrees. */
 export const ROCKIES = { b0: 195, b1: 305, e0: -0.5, e1: 2 };
 /** m to the Rockies' ridgeline, about (horizon.png's haze: 70-80 km for most of it). */
 const ROCKIES_M = 70e3;
+
+const srgb = (hex: string) => `vec3(${[1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(4)).join(", ")})`;
+/** sky.ts's clear gradient at `deg` degrees up, in GLSL, sRGB. */
+const CLEAR = SKY_STOPS.reduceRight((g, [deg, c], i) => {
+  const under = SKY_STOPS[i + 1]?.[0];
+  return under === undefined ? srgb(c) : `mix(${g}, ${srgb(c)}, clamp((deg - ${under}.0) / ${deg - under}.0, 0.0, 1.0))`;
+}, "");
 
 const vertexShader = /* glsl */ `
 varying vec3 vDir;
@@ -43,10 +51,8 @@ void main() {
   vec3 d = normalize(vDir);
   vec3 c = textureLod(sky, equirectUv(d), 0.0).rgb; // lod 0: the sky is always magnified, and mips would seam where u wraps
   // cloud cover: how much redder (whiter) the canvas is than its clear gradient here (cloudySky's stops)
-  float t = asin(clamp(d.y, 0.0, 1.0)) / PI_HALF;
-  vec3 g = t < 0.2 ? mix(vec3(0.933, 0.945, 0.957), vec3(0.725, 0.827, 0.925), t / 0.2)
-                   : mix(vec3(0.725, 0.827, 0.925), vec3(0.639, 0.769, 0.902), (t - 0.2) / 0.8);
-  g = pow(g, vec3(2.2));
+  float deg = degrees(asin(clamp(d.y, 0.0, 1.0)));
+  vec3 g = pow(${CLEAR}, vec3(2.2));
   float cloud = clamp((c.r - g.r) / max(1.0 - g.r, 0.15) * 1.5, 0.0, 1.0);
   // the canvas is the haze colour at the horizon, so tintH turns it into the fog colour there
   c *= mix(tintH, tintTop, smoothstep(0.0, 0.31, d.y));
@@ -63,6 +69,9 @@ void main() {
   c = mix(c, pow(vec3(0.933, 0.945, 0.957), vec3(2.2)) * tintH, far * smoothstep(0.02 + 0.06 * far, 0.0, d.y));
   // the horizon: bearing clockwise from north (world x east, z south) and elevation, in degrees
   vec2 be = vec2(mod(degrees(atan(d.x, -d.z)), 360.0), degrees(asin(clamp(d.y, -1.0, 1.0))));
+  // the land from the map's edge to the Rockies' feet, hazed, white in winter
+  vec3 plain = mix(vec3(0.34, 0.43, 0.48), vec3(0.62, 0.68, 0.76), smoothstep(0.65, 0.4, snowLine)) * tintH * (1.0 - 0.45 * stars);
+  c = mix(c, plain, 0.8 * (1.0 - far) * smoothstep(0.75, 0.25, be.y));
   // both are painted for an eye on campus ground. From lift m up the Rockies dip atan(lift / D) lower; downtown, 6 km off, would
   // sink under the map's land plane, which hides most of it even from 60 m, so it fades out instead by 200 m, before it floats
   vec2 rb = be + vec2(0.0, degrees(atan(lift / ${ROCKIES_M.toFixed(1)})));
