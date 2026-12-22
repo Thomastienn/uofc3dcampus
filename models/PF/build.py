@@ -40,7 +40,6 @@ BRICK, PRE, GLASS, FRAME = "cf_brick_buff", "cf_precast_cream", "cf_glass_clear"
 ROOFG, PALE, MECH, PAVE = "cf_roof_grey", "cf_glass_skylight", "cf_rooftop_mech", "cf_pavement"
 LO_MERGE = {ROOFG: PRE, MECH: PRE, PALE: GLASS, FRAME: PRE, PAVE: PRE}
 SHADOW = (0.3, 0.29, 0.27)                         # open joints between precast bands
-LOUVRE = (0.35, 0.36, 0.36)
 
 # Corners [OSM ring, collinear vertices dropped]
 _a, _b, _c, _d, _e, _f = (45.72, 21.74), (52.86, 28.76), (35.94, 45.78), (28.59, 38.67), (23.86, 47.28), (0.34, 34.01)
