@@ -108,7 +108,8 @@ Footbridges
 ## Not verified
 
 - SW end stair layout; the pier positions marked above; NW canopy posts; SW and NW faces of the lift tower.
-- The transit logo on the SE bay and the station name over the doors are left out (no signs in the model).
+- Station name on both portal lintels [seen commons_ctrain1.jpg 2006, sv_NE_gable Jul 2026] and the Calgary Transit
+  roundel on the SE bay [seen sv_SE_plaza, Jul 2026]; sizes measured off those pictures, 10-20 % uncertain.
 - Ground is flat at z = -0.5 in the model; walls continue down to the drawn terrain.
 
 ## Entrances (ak.entrance)
