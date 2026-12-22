@@ -22,7 +22,7 @@ import type { Stage } from "../stage";
 import { addCredits, ui, type PoiRef } from "../ui/store";
 import type { closedLook } from "./closedLook";
 import type { campusExteriors } from "./exterior";
-import { loadAcademic, loadDining } from "./facts/facts";
+import { loadAcademic, loadDining, loadRoomFacts } from "./facts/facts";
 import { buildingsIn, campusFiles, loadBuildings } from "./load";
 import type { Plans } from "./plan/plans";
 import type { CampusScene } from "./scene";
@@ -78,7 +78,7 @@ export async function loadCampus(st: Stage, campus: CampusScene, { overlay, link
   redraw();
   const map = Promise.all([buildingsIn, link.first]).then(() => loadMap(st)).catch((e) => console.error("osm.bin", e)); // the map is optional: buildings load without it
   /** Search finds all it ever will (map/places/sources.ts): a link's place is picked then (camera/link.ts). */
-  const found = Promise.all([loadSources(search, tags, addPlaces), spotsWhenAsked(search.setSpots)]);
+  const found = Promise.all([loadSources(search, tags, addPlaces), spotsWhenAsked((s) => (search.setSpots(s), void loadRoomFacts().then((f) => f && (search.setRooms(f.rooms), ui.set({})))))]);
   loadDining(addCredits), void loadAcademic();
 
   let done = 0;

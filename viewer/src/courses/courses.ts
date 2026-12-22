@@ -46,8 +46,9 @@ export type CourseHit = CourseRef | { subject: string; name: string; count: numb
 /** Courses for a search. Only codes match: "cpsc 219" and "CPSC2" list courses, "cpsc" its subject (one row),
  *  "cps" the subjects starting so (3+ letters: shorter is a building code), "courses" every subject, "cpsc courses"
  *  every CPSC course. "no prerequisites" or "no prereqs" with any of these lists from ix.free only. first: the query
- *  names courses, so they list above places. all: it asks for every subject. free: it asks for no prerequisites. */
-export function findCourses(ix: CourseIndex, q: string): { hits: CourseHit[]; first: boolean; all?: boolean; free?: boolean } {
+ *  names courses, so they list above places. subject: it is a subject's code and nothing more, which
+ *  may be a place too ("art", "law"). all: it asks for every subject. free: it asks for no prerequisites. */
+export function findCourses(ix: CourseIndex, q: string): { hits: CourseHit[]; first: boolean; subject?: boolean; all?: boolean; free?: boolean } {
   const codes = q.toUpperCase().replace(/\b(NO|WITHOUT)[\s-]+PRE-?REQ(UISITE)?S?\b/, " COURSES "), free = codes !== q.toUpperCase();
   const from = free ? ix.free?.subjects ?? {} : ix.subjects, is = free ? { free } : {};
   const all = codes.split(/[^A-Z0-9.]+/).filter(Boolean), rest = all.filter((w) => !/^COURSES?$/.test(w));
@@ -59,7 +60,7 @@ export function findCourses(ix: CourseIndex, q: string): { hits: CourseHit[]; fi
   const [, subject, number] = m, list = from[subject];
   if (number || (list && asked))
     return { hits: (list ?? []).filter(([n]) => n.startsWith(number ?? "")).map(([n, title]) => ({ subject, number: n, title })), first: true, ...is };
-  if (list) return { hits: [row(subject)], first: true };
+  if (list) return { hits: [row(subject)], first: false, subject: true };
   if (!asked && subject.length < 3) return none;
   return { hits: Object.keys(from).filter((s) => s.startsWith(subject)).sort().map(row), first: asked, ...is };
 }

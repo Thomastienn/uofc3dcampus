@@ -116,7 +116,7 @@ export function NearestPanel({ s, onClose, onPick }: { s: UIState; onClose: () =
 function StartPicker({ located, onPick, onBack }: { located: boolean; onPick: (from: Spot | BuildingRef) => void; onBack?: () => void }) {
   const [q, setQ] = useState("");
   const dq = useDeferredValue(q);
-  const hits = useMemo(() => (dq.trim() ? actions.search(dq) : []), [dq]);
+  const hits = useMemo(() => (dq.trim() ? actions.closest(dq) : []), [dq]);
   return (
     <VStack gap={3}>
       <TextInput size={size} label="Where are you?" type="search" startIcon="search" hasClear hasAutoFocus={!touch}
