@@ -1,5 +1,5 @@
 // Frame times while walking Explore on a fixed route: MS to ES to SB, MSC to MH, out of a door of MS and back in.
-// usage: node viewer/scripts/walk-bench.mjs <app url> [<name>=<app url> ...] [RUNS=3] [PROFILE=<out.cpuprofile>] [SHOTS=<dir>]
+// usage: node viewer/scripts/walk-bench.mjs <app url> [<name>=<app url> ...] [RUNS=3] [PROFILE=<out.cpuprofile>, with the slow frames beside it in <out>.slow.json] [SHOTS=<dir>]
 // Several urls (two builds): their runs alternate, and a table compares the medians. Start each app first (dev-up.sh, or vite preview).
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
@@ -29,9 +29,11 @@ function tools() {
   async function until(f) { for (let i = 0; i < 400; i++) { if (f()) return; await sleep(50); } throw new Error(`never got there: ${at()}`); }
   async function frames(ms) {
     const out = [], from = performance.now();
-    for (let last = from; last - from < ms; ) { await new Promise(requestAnimationFrame); const now = performance.now(); out.push(now - last); last = now; }
+    window.slow ??= [];
+    for (let last = from; last - from < ms; ) { await new Promise(requestAnimationFrame); const now = performance.now(); out.push(now - last); if (now - last > 30) slow.push([last, now]); last = now; }
     return out;
   }
+  window.benchMark = () => { const t = performance.now(); while (performance.now() - t < 5); return t; }; // seen in the profile: ties its clock to the frames
   window.bench = {
     at,
     async stand(floor, x, z, bearing) {
@@ -84,13 +86,14 @@ async function run(name, url, n) {
     }
     const cdp = PROFILE && await p.createCDPSession();
     if (cdp) await cdp.send("Profiler.enable"), await cdp.send("Profiler.setSamplingInterval", { interval: 500 }), await cdp.send("Profiler.start");
+    const mark = cdp && await p.evaluate("benchMark()");
     for (const { name: leg, floor, x, z, bearing, keys, ms, ends } of LEGS) {
       if (floor) await p.evaluate((...a) => bench.stand(...a), floor, x, z, bearing);
       const r = out.legs[leg] = await p.evaluate((...a) => bench.leg(...a), keys, ms);
       if (r.at !== ends) console.log(name, `${leg} ended on ${r.at} at ${r.x}, ${r.z}, not ${ends}`);
     }
     out.floors = await p.evaluate("bench.floors()");
-    if (cdp) writeFileSync(PROFILE, JSON.stringify((await cdp.send("Profiler.stop")).profile));
+    if (cdp) writeFileSync(`${PROFILE}.slow.json`, JSON.stringify({ mark, slow: await p.evaluate("slow") })), writeFileSync(PROFILE, JSON.stringify((await cdp.send("Profiler.stop")).profile));
     out.gpu = await p.evaluate("cf.stats().then((s) => s.gpu)");
     const s = stats(Object.values(out.legs).flatMap((l) => l.frames));
     console.log(`${name} run ${n}: ready ${out.start} ms, load ${loadavg()[0].toFixed(0)}, ${out.gpu}, ${Object.entries(s).map(([k, v]) => `${k} ${v.toFixed(0)}`).join(", ")}`);

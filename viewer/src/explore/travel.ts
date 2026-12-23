@@ -57,7 +57,7 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
 
   /** Walk another floor, or outdoors. The one left stays ready for the way back until the walker is far from it. */
   function walk(to: Opened | null) {
-    if (floor) near.put({ b: floor.b, f: floor.f, ready: Promise.resolve(floor), opened: floor, joins: floor.join });
+    if (floor) near.put({ b: floor.b, f: floor.f, pace: {}, ready: Promise.resolve(floor), opened: floor, joins: floor.join });
     floor = to;
     if (!to) access.clip.door([], null);
     near.walk(to);

@@ -1,5 +1,6 @@
 // What the signs hung over the corridors say: at each crossing, for each way one can come to it, what lies ahead, left and right.
 import type { Point } from "../../../../../schema/floorplan";
+import type { Steps } from "../../paced.ts";
 import type { Part, Row } from "./panels.ts";
 import type { Branch, Kind, Ways } from "./ways.ts";
 
@@ -100,33 +101,39 @@ function straight({ spots, onward }: Ways, end: number) {
 }
 
 /** Before each crossing, for each way one comes to it. */
-function atCrossings(ways: Ways): Board[] {
-  const { spots, branches, rooms } = ways;
-  return crossings(ways).flatMap((group) => {
+function* atCrossings(ways: Ways): Steps<Board[]> {
+  const { spots, branches, rooms } = ways, all: Board[] = [];
+  for (const group of crossings(ways)) {
+    yield;
     const at = [0, 1].map((k) => group.reduce((sum, i) => sum + spots[i].at[k], 0) / group.length) as Point, off = branches(group);
-    if (off.filter((w) => w.length >= LEADS || w.places.length > 2 || w.places.some((p) => p.place.kind !== "room")).length < 3) return [];
-    return off.filter((w) => w.length >= LEADS).flatMap((from) => {
+    if (off.filter((w) => w.length >= LEADS || w.places.length > 2 || w.places.some((p) => p.place.kind !== "room")).length < 3) continue;
+    all.push(...off.filter((w) => w.length >= LEADS).flatMap((from) => {
       const [ux, uz] = unit(from.toward, at), rows = rowsFor(at, off, rooms, [ux, uz]);
       return new Set(rows.map((r) => r.arrow)).size > 1 ? [{ x: at[0] - 1.6 * ux, z: at[1] - 1.6 * uz, ux, uz, rows }] : [];
-    });
-  });
+    }));
+  }
+  return all;
 }
 
 /** Over each side of a door across a corridor: what is behind it. */
-function overDoors({ spots, gates, branches, rooms }: Ways): Board[] {
-  return gates().flatMap(({ at, a, b }) => [[a, b], [b, a]].flatMap(([from, to]) => {
+function* overDoors({ spots, gates, branches, rooms }: Ways): Steps<Board[]> {
+  const all: Board[] = [];
+  for (const { at, a, b } of gates()) for (const [from, to] of [[a, b], [b, a]]) {
+    yield;
     const [ux, uz] = unit(spots[from].at, spots[to].at);
     const rows = rowsFor(spots[from].at, branches([from]), rooms, [ux, uz]).filter((r) => r.arrow === 0).slice(0, 2);
-    return rows.length ? [{ x: at[0] - DOOR * ux, z: at[1] - DOOR * uz, ux, uz, rows }] : [];
-  }));
+    if (rows.length) all.push({ x: at[0] - DOOR * ux, z: at[1] - DOOR * uz, ux, uz, rows });
+  }
+  return all;
 }
 
 /** Between the signs already `up`: one wherever a long way has none, and at its blind ends. */
-function between(ways: Ways, up: Board[]): Board[] {
+function* between(ways: Ways, up: Board[]): Steps<Board[]> {
   const { spots, onward, branches, rooms } = ways, all = [...up];
-  spots.forEach((s, i) => {
+  for (const [i, s] of spots.entries()) {
+    yield;
     const on = s.hall ? onward(i) : [], [x, z] = s.at;
-    if (on.length !== 2 && !(on.length === 1 && straight(ways, i) > LONG)) return;
+    if (on.length !== 2 && !(on.length === 1 && straight(ways, i) > LONG)) continue;
     let off: Branch[] | undefined;
     for (const to of on) {
       const [ux, uz] = unit(spots[on.find((j) => j !== to) ?? i].at, spots[to].at);
@@ -140,12 +147,14 @@ function between(ways: Ways, up: Board[]): Board[] {
       const rows = rowsFor(s.at, off, rooms, [ux, uz]);
       if (rows.length) all.push({ x: x + start * ux, z: z + start * uz, ux, uz, rows });
     }
-  });
+  }
   return all;
 }
 
 /** The signs of a storey. */
-export const boards = (ways: Ways) => between(ways, [...apart(atCrossings(ways)), ...overDoors(ways)]); // a door hides the signs behind it
+export function* boards(ways: Ways): Steps<Board[]> {
+  return yield* between(ways, [...apart(yield* atCrossings(ways)), ...yield* overDoors(ways)]); // a door hides the signs behind it
+}
 
 /** Leave out a sign that says what the one before it said, and one that hangs right behind another. */
 export function apart(all: Board[]) {

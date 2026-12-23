@@ -1,6 +1,7 @@
 // Draws the signs of a storey: every board, blade and plate in one mesh, with one atlas of their white lettering (as interior/placeSigns.ts).
 import * as THREE from "three";
 import { ATLAS_W, maskMaterial } from "../../../interior/placeSigns.ts";
+import type { Steps } from "../../paced.ts";
 import { drawArrow, icon, type Icon } from "./pictograms.ts";
 
 export type Part = { text: string } | { icon: Icon };
@@ -73,7 +74,7 @@ function pack(panels: Panel[]) {
   return { at, height: y + tall, find: (p: Panel, f: Face) => at.get(key(p, f))! };
 }
 
-export function signMesh(panels: Panel[]) {
+export function* signMesh(panels: Panel[]): Steps<THREE.Mesh> {
   const { at, height, find } = pack(panels);
   const canvas = Object.assign(document.createElement("canvas"), { width: ATLAS_W, height });
   const c = canvas.getContext("2d")!;
@@ -81,10 +82,14 @@ export function signMesh(panels: Panel[]) {
   c.fillStyle = c.strokeStyle = "#fff";
   c.textBaseline = "middle";
   c.lineJoin = c.lineCap = "round";
-  for (const { face, x, y, w, h, edge } of at.values()) draw(c, face, x, y, w, h, edge);
+  for (const { face, x, y, w, h, edge } of at.values()) {
+    yield;
+    draw(c, face, x, y, w, h, edge);
+  }
 
   const pos: number[] = [], uv: number[] = [], col: number[] = [], tint = new THREE.Color();
   for (const p of panels) {
+    yield;
     const cos = Math.cos(p.rot), sin = Math.sin(p.rot);
     /** A box about the sign's own axes, its two large faces lettered if given. */
     function box(cx: number, y0: number, y1: number, w: number, d: number, front?: Face, back?: Face) {

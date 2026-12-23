@@ -2,6 +2,7 @@
 // keep the texel density independent of the size of the building.
 import * as THREE from "three";
 import { SHELL_H } from "../../../campus/building.ts";
+import type { Steps } from "../../paced.ts";
 import type { Fixture } from "../lighting";
 import { look, mix, type Look } from "./palette.ts";
 
@@ -23,13 +24,27 @@ const KEEP = 5;
 export function finishes(building: string): Finishes {
   const old = kept.get(building), l = look(building);
   kept.delete(building);
-  const set = old ?? { wall: walls(l), corridor: hallway(l), room: carpet(l), tile: tiles(), ceiling: ceiling(l) };
+  const set = old ?? asAsked({ wall: () => walls(l), corridor: () => hallway(l), room: () => carpet(l), tile: tiles, ceiling: () => ceiling(l) });
   kept.set(building, set);
   for (const [id, maps] of kept) if (kept.size > KEEP) free(maps), kept.delete(id);
   return set;
 }
 
-const free = (set: Finishes) => Object.values(set).forEach((map) => map.dispose());
+/** Each texture is painted when first read, so readyFinishes can pause between them. */
+function asAsked(paint: Record<keyof Finishes, () => THREE.CanvasTexture>) {
+  const set = {} as Finishes;
+  for (const k of Object.keys(paint) as (keyof Finishes)[])
+    Object.defineProperty(set, k, { enumerable: true, configurable: true, get() { const value = paint[k](); Object.defineProperty(set, k, { enumerable: true, value }); return value; } });
+  return set;
+}
+
+/** Paint a building's finishes ahead of their first use. */
+export function* readyFinishes(building: string): Steps<void> {
+  const set = finishes(building);
+  for (const k of Object.keys(set) as (keyof Finishes)[]) void set[k], yield;
+}
+
+const free = (set: Finishes) => Object.values(Object.getOwnPropertyDescriptors(set)).forEach((map) => map.value?.dispose()); // the painted ones
 
 export function disposeFinishes() {
   kept.forEach(free);

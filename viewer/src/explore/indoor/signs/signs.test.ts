@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavEdge, NavGraph, NavNode } from "../../../../../schema/floorplan";
 import type { Room } from "../../../campus/floors";
+import { atOnce } from "../../paced.ts";
 import { apart, boards, ranges, type Board } from "./directions.ts";
 import { landmarks } from "./landmarks.ts";
 import type { Row } from "./panels.ts";
@@ -32,7 +33,7 @@ function floor(rooms: Record<string, [number, number]>, extra: { nodes?: Partial
   for (const n of extra.nodes ?? []) nodes.push({ floorId, point: [0, 0], ...n } as NavNode);
   for (const e of extra.edges ?? []) edge(e.from!, e.to!, e);
   const graph: NavGraph = { nodes, edges };
-  return { f: { id: floorId, rooms: list }, graph, signs: (links?: Link[]) => boards(walkways({ id: floorId, rooms: list }, graph, links)) };
+  return { f: { id: floorId, rooms: list }, graph, signs: (links?: Link[]) => atOnce(boards(walkways({ id: floorId, rooms: list }, graph, links))) };
 }
 const ROOMS: Record<string, [number, number]> = { 101: [-6, 0], 102: [-10, 0], 103: [-14, 0], 110: [6, 0], 111: [10, 0], 112: [14, 0], 120: [0, 10], 121: [0, 14] };
 
@@ -97,7 +98,7 @@ test("a long corridor without crossings is signed too, both ways", () => {
     nodes: [...at.map((x): NavNode => ({ id: "c" + x, floorId: id, kind: "corridor", point: [x, 0] })), ...rooms.map(([, x, z, r]): NavNode => ({ id: r, floorId: id, kind: "space", point: [x, z] }))],
     edges: [...at.slice(1).map((x): NavEdge => ({ from: "c" + (x - 2), to: "c" + x, kind: "walk", meters: 2, accessible: true })), ...[0, 40].map((x): NavEdge => ({ from: "c" + x, to: "r" + x, kind: "walk", meters: 2, accessible: true }))],
   };
-  const all = boards(walkways({ id, rooms }, graph));
+  const all = atOnce(boards(walkways({ id, rooms }, graph)));
   for (const [ux, text] of [[1, "\u2191 140"], [-1, "\u2191 101"]] as const) {
     const mine = all.filter((b) => b.ux === ux);
     assert.ok(mine.length > 0 && mine.length < 4);

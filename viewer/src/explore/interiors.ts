@@ -8,6 +8,7 @@ import type { Door } from "./doors";
 import { lighting } from "./indoor/lighting";
 import type { Opening } from "./indoor/partitions";
 import { tallSpaces } from "./indoor/tallData";
+import { paced, type Pace } from "./paced";
 
 export type Access = { campus: CampusScene; clip: ReturnType<typeof walkClip>; fill(b: Built): Promise<void> };
 const parts = (b: Built, f: BuiltFloor, fill: Access["fill"]) =>
@@ -18,13 +19,9 @@ export type Parts = Awaited<ReturnType<typeof parts>>;
 export function interiors({ campus, clip, fill }: Access, doors: () => Door[]) {
   return {
     load: (b: Built, f: BuiltFloor) => parts(b, f, fill),
-    /** `ways`: more openings to cut in its walls. */
-    open: async (b: Built, f: BuiltFloor, [{ openFloor }, graph, lights, spaces, , facts]: Parts, ways?: Opening[]) => {
-      const start = performance.now();
-      const o = openFloor(b, f, graph, clip, lights, spaces, doors().filter((d) => d.floor === f.id), (code) => campus.get(code)?.name ?? code,
-        (room) => typeLabel(facts?.rooms[`${b.id} ${room}`] ?? {}), ways);
-      performance.measure(`floor ${f.id}`, { start }); // scripts/walk-bench.mjs adds these up
-      return o;
-    },
+    /** Built in turns of the main thread. `ways`: more openings to cut in its walls. */
+    open: (b: Built, f: BuiltFloor, [{ openFloor }, graph, lights, spaces, , facts]: Parts, pace: Pace, ways?: Opening[]) =>
+      paced(openFloor(b, f, graph, clip, lights, spaces, doors().filter((d) => d.floor === f.id), (code) => campus.get(code)?.name ?? code,
+        (room) => typeLabel(facts?.rooms[`${b.id} ${room}`] ?? {}), ways), pace, `floor ${f.id}`),
   };
 }

@@ -2,6 +2,7 @@
 // The plans mark no windows. GUESS: a face with only the outer wall behind it has them, in the building's style (palette.ts).
 import type { Area } from "../../../campus/selection/underTap.ts";
 import type { BuiltFloor } from "../../../campus/scene";
+import type { Steps } from "../../paced.ts";
 import { nearby, within } from "../nearby.ts";
 import type { Glazing } from "./palette.ts";
 
@@ -21,7 +22,7 @@ const extent = (r: Area["ring"]) => Math.abs(r.reduce((s, [x, z], i) => s + x * 
 export const kindOf = (a: Area) => (a.kind === "room" && !a.label && extent(a.ring) > HALL ? "corridor" : a.kind);
 
 /** The faces of the inner walls (those before `shell`). `closed(j)`: shell wall `j` has no outside behind it. `glassy`: corridors at the outer wall are glass from the floor up. */
-export function faces(f: BuiltFloor, walls: Float32Array, shell: number, glazing: Glazing, glassy: boolean, closed: (j: number) => boolean = () => false): Face[] {
+export function* faces(f: BuiltFloor, walls: Float32Array, shell: number, glazing: Glazing, glassy: boolean, closed: (j: number) => boolean = () => false): Steps<Face[]> {
   const spaces = (f.areas ?? []).filter((a) => a.kind).map((a) => {
     const xs = a.ring.map((p) => p[0]), zs = a.ring.map((p) => p[1]);
     return { a, has: within(a.ring), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
@@ -100,6 +101,7 @@ export function faces(f: BuiltFloor, walls: Float32Array, shell: number, glazing
 
   const out: Face[] = [];
   for (let i = 0; i < shell; i += 4) {
+    if (i % 64 === 0) yield;
     const x = walls[i], z = walls[i + 1], length = Math.hypot(walls[i + 2] - x, walls[i + 3] - z);
     if (length < 1e-3) continue;
     const ux = (walls[i + 2] - x) / length, uz = (walls[i + 3] - z) / length, mx = x + ux * length / 2, mz = z + uz * length / 2;
