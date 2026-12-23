@@ -71,8 +71,8 @@ class End:
                     if lk:
                         n = self.normal(s * (a + b) / 2)
                         n[2] = 0.3 if z0 >= self.S["zs"] else 0
-                        smooth(ps.face(B, [self.at(s * a, z0), self.at(s * b, z0), self.at(s * b, z1), self.at(s * a, z1)],
-                                       lk, n))
+                        f = ps.face(B, [self.at(s * a, z0), self.at(s * b, z0), self.at(s * b, z1), self.at(s * a, z1)], lk, n)
+                        f.smooth = lk != ck.GLASS          # a raked windscreen stays flat: shaded with the hood it goes white
         if top:
             z = self.levels[-1][0]
             ps.face(B, [self.at(-u, z) for u in self.u[:0:-1]] + [self.at(u, z) for u in self.u[1:]], top, (0, 0, 1))

@@ -28,7 +28,7 @@ def van(P):
     """Express nose, hood, windscreen and cab doors."""
     E = End(SV, True, [(0.72, 0.0), (0.93, 0.07), (1.0, 0.26), (1.0, BACK)],
             [(0.40, 0.02), (0.62, 0.0), (1.02, 0.02), (1.16, 0.12), (1.32, 1.00), (2.30, 1.75)])
-    E.shell(P, lambda i, k: GLASS if k == 4 and i < 2 else WHITE)
+    E.shell(P, lambda i, k: ck.GLASS if k == 4 and i < 2 else WHITE)
     E.band(P.md, -0.80, 0.80, 0.62, 1.03, FRAME, 0.006)
     E.band(P.md, -0.80, 0.80, 0.84, 0.90, ck.CHROME, 0.014)
     for z in (0.67, 0.72, 0.77, 0.94, 0.99):
