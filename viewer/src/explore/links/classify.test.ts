@@ -55,3 +55,12 @@ test("a way seen from the other building is the same way", () => {
   const [x, z] = world(w, w.stretches[0].t[0], w.stretches[0].near), [t, s] = local(back, x, z);
   near(t, back.stretches[0].t[1]), near(s, back.stretches[0].far);
 });
+
+test("the start of the other's corridor on this plan ends in no wall; a jamb at the opening is kept", () => {
+  const b = side(0.4, 30, 3), a = side(-20, 0, 2);
+  const stub = (x: number) => ({ ...a, walls: [...Array.from(a.walls), ...[[0, -1.9, x, -1.9], [x, -1.9, x + 1, 1.9], [x + 1, 1.9, 0, 1.9]].flat()] }); // cut off at a slant
+  const w = meet(stub(9), b, at, to)!;
+  near(w.trim![0], 10), assert.equal(w.trim![1], 0);
+  assert.deepEqual(turned(w).trim, [w.trim![1], w.trim![0]]);
+  assert.equal(meet(stub(0.3), b, at, to)!.trim, undefined);
+});

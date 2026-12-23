@@ -6,6 +6,7 @@ import type { BuiltFloor } from "../../campus/scene";
 import type { Area } from "../../campus/selection/underTap";
 import type { Storey } from "../indoor/carve";
 import { outerWalls, shellStart, opened, type Opening } from "../indoor/partitions.ts";
+import { strays } from "../indoor/strays.ts";
 import type { Point } from "../motion";
 import type { Door } from "../doors";
 import { local, world, type Stretch, type Way } from "./classify.ts";
@@ -57,7 +58,7 @@ function half(w: Way) {
   return { rings, sides };
 }
 
-/** An area that is a way's own: the plan's outline does not hold it, so the slab is widened by it (decor.ts). */
+/** An area that is a way's own, or a corridor past the outline: the plan's outline does not hold it, so the slab is widened by it (decor.ts). */
 export interface PassageArea extends Area { passage: true }
 export const passages = (f: BuiltFloor) => (f.areas ?? []).filter((a): a is PassageArea => "passage" in a).map((a) => a.ring);
 
@@ -66,7 +67,8 @@ export const passages = (f: BuiltFloor) => (f.areas ?? []).filter((a): a is Pass
  *  that, `from(i)` the wall of `f` that wall i was. */
 export function extended(f: BuiltFloor, ways: Way[], party: number[] = []) {
   const walls = f.walls;
-  if (!walls || !ways.length && !party.length) return { f, solid: () => 0, from: (i: number) => i };
+  const past = strays(f.areas, outerWalls(f)); // a bridge to the next building
+  if (!walls || !ways.length && !party.length && !past.length) return { f, solid: () => 0, from: (i: number) => i };
   const start = shellStart(f), halves = ways.map(half), out: number[] = [], was: number[] = [], solid = new Map<number, number>();
   for (let i = 0; i < start; i++) out.push(walls[i]);
   for (let i = 0; i < start; i += 4) was.push(i);
@@ -92,7 +94,7 @@ export function extended(f: BuiltFloor, ways: Way[], party: number[] = []) {
     add(1, 0);
   }
   const rings = halves.flatMap((h) => h.rings).map((ring): PassageArea => ({ kind: "corridor", ring, passage: true }));
-  return { f: { ...f, walls: Float32Array.from(out), shell, areas: f.areas && [...rings, ...f.areas] }, solid: (i: number) => solid.get(i) ?? 0, from: (i: number) => was[i >> 2] };
+  return { f: { ...f, walls: Float32Array.from(out), shell, areas: f.areas && [...rings, ...f.areas.map((a) => past.includes(a.ring) ? { ...a, passage: true } : a)] }, solid: (i: number) => solid.get(i) ?? 0, from: (i: number) => was[i >> 2] };
 }
 
 /** The outer walls with another building right behind them, to draw whole: a hair outside the plan's line, where an inner wall can lie. */
@@ -172,7 +174,8 @@ export function storeys({ f, pit, ways }: { f: BuiltFloor; pit: Pair[][]; ways: 
     const ring = patch(w, t, [Math.min(near, w.slope?.on === "here" ? -w.slope.length : 0), Math.max(far, 0) + EDGE]);
     return ring.flatMap((p, i) => [...p, ...ring[(i + 1) % 4]]);
   })), rises = ways.map(({ way: w }) => (w.slope?.on === "here" ? w.step : 0)), low = y - 0.3, high = y + SHELL_H;
-  const own = { id: f.id, pit, outline: outerWalls(f), low, high };
+  const outer = outerWalls(f), past = strays(f.areas, outer).map((r) => r.flatMap((p, i) => [...p, ...r[(i + 1) % r.length]]));
+  const own = { id: f.id, pit, outline: past.length ? Float32Array.of(...outer, ...past.flat()) : outer, low, high };
   return outline.length ? [own, { id: `${f.id} ways`, pit: [], outline: Float32Array.from(outline), low: low + Math.min(0, ...rises), high: high + Math.max(0, ...rises) }] : [own];
 }
 

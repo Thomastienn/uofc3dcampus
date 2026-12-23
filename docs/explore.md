@@ -66,11 +66,11 @@ Large letters on a field of the building's accent, such as **MS 1**, say the bui
 
 ## Doors
 
-You go in or out of a building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 261 outside doors and 122 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
+You go in or out of a building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 261 outside doors and 122 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Up to three buildings behind the links round you stand ready, from 60 m away indoors, and up to two behind the outside doors within 30 m, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
 
 ### From building to building
 
-A link is no door: you walk from one floor onto the next, as in the real corridors. Both floors are drawn at once, and halfway between them the one you walk on changes, which changes nothing you see. The next building's name hangs over the way. Until its floor is loaded, the way stands open and fades to a soft light. An outer wall with the next building right behind it has no windows. An outside door drawn inside such a way lets you in, but from inside you walk on through the way.
+A link is no door: you walk from one floor onto the next, as in the real corridors. Both floors are drawn at once, and halfway between them the one you walk on changes, which changes nothing you see. The next building's name hangs over the way. Until its floor is loaded, the way stands open and fades to a soft light. An outer wall with the next building right behind it has no windows. A plan often shows the start of the next building's bridge, cut off where the sheet ends: that end is not drawn as a wall, and each stretch is drawn once, by the building walked there. A corridor that lies past its own floor's outline gets a slab and outer walls like the rest. An outside door drawn inside such a way lets you in, but from inside you walk on through the way.
 
 `viewer/src/explore/links/classify.ts` reads what stands at each link off the two plans:
 

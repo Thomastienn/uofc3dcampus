@@ -1,6 +1,7 @@
 // What stands where two buildings meet, worked out from the plans of both sides. bake/linkPlans.ts runs it over every link and bake.ts
 // writes the answers to data/doors.json. The app only reads them.
 import type { Area } from "../../campus/selection/underTap.ts";
+import { inside } from "../../geometry.ts";
 import type { Point } from "../motion";
 import { kindOf } from "../indoor/surfaces/faces.ts";
 
@@ -24,6 +25,7 @@ const SPAN = 24, DEEP = 30, NEAR = 3, COLUMN = 0.1, HAIR = 0.1; // m: how far al
 const GAP = 3.4; // m, the widest gap between two floors that is one way (graph_manual.json has one of 3.3)
 const LEAST = 0.9, PILLAR = 1.2; // m: the narrowest way, and the widest pillar that stands in one
 const ROUGH = 3; // m, the widest way where a plan was traced off a picture: its spaces are too rough to say more
+const STUB = 0.5, JAMB = 1.5; // m past the line and off the way's sides from where an outer wall is one across the other's corridor, and the depth of one that belongs to the opening
 const BESIDE = 0.5; // m each floor must go on past the other's end where the plans overlap: less, and they only lie side by side
 
 /** Whether people walk there: a corridor, or open floor the plan gives no use or number. */
@@ -162,6 +164,9 @@ export function meet(a: Side, b: Side, from: Point, to: Point, step = 0, known: 
     if (known.trim || past.some((v) => v > 0.2)) way.trim = known.trim ?? past, way.aside = known.aside ?? 0.6;
     way.slope = { on: down, length: cm(Math.min(room, gate, Math.max(1, h * (known.stairs ? 1.75 : h > GENTLE ? 4 : 6)))), ...known.stairs && { steps: true } };
   }
+  // the start of the other building's corridor, drawn on this one's plan as far as the sheet goes: its end is no wall
+  const stubs = [stub(a, q, way), stub(b, p, turned(way))];
+  if (!known.trim && stubs.some((v) => v > 0)) way.trim = stubs.map((v, i) => cm(Math.max(v, way.trim?.[i] ?? 0))) as [number, number], way.aside ??= 0.6;
   // a doorway one of the plans draws between the two floors
   const drawn = way.kind !== "open" ? [] : [a, b].flatMap((s) => s.shell >= s.walls.length ? [] : s.doors).flatMap(([dx, dz, rot, w]) => {
     const [t, s] = local(way, dx, dz), r = way.stretches.find((r) => t > r.t[0] && t < r.t[1]);
@@ -177,6 +182,20 @@ export function meet(a: Side, b: Side, from: Point, to: Point, step = 0, known: 
     }
   }
   return way;
+}
+
+/** Metres past the line to where the outer walls of `side` end in the other building's corridors, 0 if none do. */
+function stub({ walls, shell }: Side, other: Spaces, w: Way) {
+  const [t0, t1] = [w.stretches[0].t[0], w.stretches.at(-1)!.t[1]];
+  let far = 0;
+  for (let i = shell; i < walls.length; i += 4) {
+    const [ax, az, bx, bz] = [walls[i], walls[i + 1], walls[i + 2], walls[i + 3]], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5);
+    for (let k = 0; k <= n; k++) {
+      const x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n, [t, s] = local(w, x, z);
+      if (s > STUB && s < DEEP && t > t0 + STUB && t < t1 - STUB && other.find(({ ring }) => inside([x, z], ring))?.open) far = Math.max(far, local(w, ax, az)[1], local(w, bx, bz)[1]);
+    }
+  }
+  return far > JAMB ? far + HAIR : 0;
 }
 
 /** A point in a way's frame: metres along the wall, metres out. */

@@ -5,6 +5,7 @@ import { doorways } from "./doorways.ts";
 import type { Way } from "../links/classify";
 import { hull as passable, openings } from "../links/passage.ts";
 import { outerWalls, partitions } from "./partitions.ts";
+import { joined, strays } from "./strays.ts";
 import { walk, ways } from "./walk.ts";
 
 const range = (x: number, z: number, n: NavNode) => Math.hypot(n.point[0] - x, n.point[1] - z);
@@ -28,7 +29,7 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
   const doors = doorways(nodes, links);
   const gaps = through.flatMap(openings), { world, clear } = partitions(f, [...doors, ...gaps], rings);
   /** The building's outer walls alone, open at the ways to the next buildings, for walking through everything inside them. */
-  const hull = partitions({ ...f, walls: passable(outerWalls(f), through), shell: 0 }, []).world;
+  const hull = partitions({ ...f, walls: passable(joined(outerWalls(f), strays(f.areas, outerWalls(f))), through), shell: 0 }, []).world;
   function door(p: Point): NavNode[] {
     let best = 2.5 ** 2, near: NavNode[] = [];
     for (const d of doors) {
