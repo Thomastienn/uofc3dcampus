@@ -1,15 +1,15 @@
 // A person's card, from the public staff directory: jobs, office, work email and phone as it prints them, and the way to the office.
-import { Button } from "@astryxdesign/core/Button";
-import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Link } from "@astryxdesign/core/Link";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { BriefcaseBusiness, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Sources } from "../campus/facts/Sources";
 import { roomOf } from "../findings/OfficeLine";
-import { Header, size } from "../ui/Header";
+import { ActionRow } from "../ui/card/ActionRow";
+import { Fold } from "../ui/card/Fold";
+import { Header } from "../ui/Header";
 import { actions, ui } from "../ui/store";
 import { loadStaff, officeText, staffSources, type Person, type StaffFile } from "./staff";
 
@@ -28,9 +28,14 @@ export function StaffPanel({ person: p, onClose }: { person: Person; onClose: ()
   return (
     <VStack gap={4}>
       <VStack gap={3} data-peek="open">
-        <Header title={p.name} sub={p.jobs[0].title} onClose={onClose} />
+        <Header title={p.name} sub={[p.jobs[0].title, p.jobs[0].unit].filter(Boolean).join(", ")} onClose={onClose} />
+        <ActionRow actions={[
+          ...(p.offices ?? []).map((o, _, all) => ({ label: all.length > 1 ? officeText(o) : "Show on map", icon: MapPin, hint: `Show ${officeText(o)} on the map`, onClick: () => show(o) })),
+          !!p.email && { label: "Email", icon: Mail, href: `mailto:${p.email}` },
+          !!p.phone && { label: "Call", icon: Phone, href: `tel:+1-${p.phone}` },
+          { label: "Directory", icon: ExternalLink, hint: "Page in the staff directory", href: p.url },
+        ]} />
         <VStack gap={2}>
-          {p.jobs[0].unit && <Text>{p.jobs[0].unit}</Text>}
           {p.offices?.map((o) => (
             <Row key={officeText(o)} icon={MapPin}>
               <Text>{`Office ${o.room ? officeText(o) : `in ${ui.get().buildings.find((b) => b.id === o.building)?.name ?? o.building}`}`}</Text>
@@ -41,17 +46,13 @@ export function StaffPanel({ person: p, onClose }: { person: Person; onClose: ()
           {p.email && <Row icon={Mail}><Link href={`mailto:${p.email}`}>{p.email}</Link></Row>}
           {p.phone && <Row icon={Phone}><Link href={`tel:+1-${p.phone}`}>{p.phone}</Link></Row>}
         </VStack>
-        <HStack gap={2} wrap="wrap">
-          {p.offices?.map((o, i) => <Button key={officeText(o)} size={size} variant={i ? "secondary" : "primary"} icon={<MapPin size={16} />} label={`Show ${officeText(o)} on the map`} onClick={() => show(o)} />)}
-          <Button size={size} label="Directory page" href={p.url} target="_blank" rel="noopener" />
-        </HStack>
       </VStack>
       {p.jobs.length > 1 && (
-        <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Other roles</Text>}>
+        <Fold defaultIsOpen={false} icon={BriefcaseBusiness} hue="teal" title="Other roles" hint={p.jobs.slice(1).map((j) => j.title).join(", ")}>
           <VStack gap={2} paddingBlock={2}>
             {p.jobs.slice(1).map((j, i) => <VStack key={i} gap={0}><Text>{j.title}</Text>{j.unit && <Text type="supporting">{j.unit}</Text>}</VStack>)}
           </VStack>
-        </Collapsible>
+        </Fold>
       )}
       {file && <Sources list={staffSources(file, p)} />}
     </VStack>
