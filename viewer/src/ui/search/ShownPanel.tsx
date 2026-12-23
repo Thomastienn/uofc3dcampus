@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 import { routeClock } from "../../campus/facts/hours/spotHours";
 import { OpenNow, SpotItem } from "../../map/places/cards/SpotItem";
 import { spotOpen } from "../../map/places/cards/spotOpen";
+import { notePlaces } from "../../route/start/recent";
 import { Header, size } from "../Header";
 import { actions, spotKey, ui, type UIState } from "../store";
 import { rowWords } from "./results";
@@ -40,9 +41,9 @@ export function ShownPanel({ shown: { q, spots, open } }: { shown: NonNullable<U
       </VStack>
       <List density="compact">
         {listed.slice(0, more).map((x, i) => {
-          const hours = spotOpen(x, at);
+          const own = spotOpen(x, at), hours = "kind" in x ? own : { ...own, building: false }; // a washroom has no hours but its building's
           return <SpotItem key={spotKey(x)} r={x} {...words(x)} data-peek={i === Math.min(PEEK, listed.length - 1) ? "open" : undefined}
-            status={hours.state !== "unknown" && <OpenNow open={hours} at={at} />} onPick={() => actions.pickRoom(x)} />;
+            status={hours.state !== "unknown" && <OpenNow open={hours} at={at} />} onPick={() => (notePlaces([x]), actions.pickRoom(x))} />;
         })}
       </List>
       {!listed.length && <Text color="secondary" data-peek="open">None is open now.</Text>}
