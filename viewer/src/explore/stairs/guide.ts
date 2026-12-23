@@ -39,7 +39,11 @@ export function lead(wells: Well[], base: (w: Well) => number, p: Point & { pitc
       let way: 1 | -1;
       if (first || end) { // on the floor at its foot or head: only a step into it
         way = first ? 1 : -1;
-        if (!(same && last.way === way) && way * with_ < INTO) continue;
+        if (same && last.way !== way) { // off the stair: the walker's own way again
+          if (off < near) near = off, best = null;
+          continue;
+        }
+        if (!same && way * with_ < INTO) continue;
       } else if (by !== ay) { // on a flight
         if (!same && Math.abs(with_) < ALONG) continue;
         way = same ? last.way : with_ > 0 ? 1 : -1;

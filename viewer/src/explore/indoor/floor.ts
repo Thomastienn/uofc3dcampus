@@ -60,7 +60,8 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
   f.group.add(shaft.group);
   const tall = tallScene(dressed ? { ...b, floors: dressed.floors } : b, plan, dressed?.spaces ?? spaces);
   const bareWall = (i: number) => !!(tall?.open(i) || dressed?.glazed(i)); // no facade there
-  const lit = (l: Fixture) => !open.ceiling.some((h) => within(h, l.x, l.z)) && (cut && f.id === HALL_FLOOR ? !cut.inside(l.x, l.z) : true) && (tall?.lit(l.x, l.z) ?? true) && (dressed?.lit(l.x, l.z) ?? true);
+  const held = (l: Fixture) => [-0.5, 0, 0.5].every((k) => !open.ceiling.some((h) => within(h, l.x + k * l.length * Math.cos(l.yaw), l.z - k * l.length * Math.sin(l.yaw)))); // no lamp half over a stairwell
+  const lit = (l: Fixture) => held(l) && (cut && f.id === HALL_FLOOR ? !cut.inside(l.x, l.z) : true) && (tall?.lit(l.x, l.z) ?? true) && (dressed?.lit(l.x, l.z) ?? true);
   const framed = dressed ? { ...graph, nodes: graph.nodes.filter((n) => n.floorId !== f.id || n.kind !== "door" || !dressed.replaces(...n.point)) } : graph;
   const finish = decorate(shown, framed,lights.filter(lit), cut ?? undefined, tall || dressed ? { holes: tall?.holes ?? [], open: bareWall } : undefined, gaps, {
     where: { code: b.id, name: b.name, level: f.level }, use, exits: doors.filter((d) => !d.to),

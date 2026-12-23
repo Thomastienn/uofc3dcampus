@@ -44,6 +44,9 @@ test("W alone climbs a stair that turns back, and comes down it, without a jolt"
     const r = climb([back, above], back, up);
     assert.ok(r.ok, JSON.stringify(r));
     assert.ok(r.jump < 0.1 && r.time < 5, `${r.jump} m at once, ${r.time} s`);
+    const { x, z } = r.p;
+    for (let i = 0; i < 60; i++) advance(r.p, open, new Set(["KeyW"]), none, 1 / 60, true, storey([back, above], r.floor));
+    assert.ok(Math.hypot(r.p.x - x, r.p.z - z) > 2, `stays at ${r.p.x},${r.p.z} ${JSON.stringify(r.p.climb)}, came from ${x},${z}`);
   }
 });
 
