@@ -1,12 +1,12 @@
 // What the findings say of a place on its card: a closed section per heading (found.ts), each value with its mark, its date and its years as a chart.
-import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
-import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
+import { History, Info, Leaf, Presentation, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import type { Finding } from "../../../schema/findings.ts";
-import { size } from "../ui/Header";
+import type { Hue } from "../ui/card/Disc";
+import { Fold } from "../ui/card/Fold";
 import type { Spot } from "../ui/store";
 import { groupsOf, markOf, said, type Found, type Group } from "./found";
 import { foundAt, inHand, useFound } from "./useFound";
@@ -20,7 +20,7 @@ function Row({ f }: { f: Finding }) {
       <VStack gap={0}>
         <Text type="supporting">{f.label}</Text>
         <HStack gap={2} vAlign="center" wrap="wrap">
-          <Text weight={long ? undefined : "semibold"} color={f.value === null ? "secondary" : undefined} hasTabularNumbers>{said(f)}</Text>
+          <Text type={long ? "body" : "large"} weight={long ? undefined : "semibold"} color={f.value === null ? "secondary" : undefined} hasTabularNumbers>{said(f)}</Text>
           {mark && <Token size="sm" label={mark} />}
           {f.asOf && f.asOf !== f.value && <Text type="supporting" hasTabularNumbers>{f.asOf}</Text>}
         </HStack>
@@ -30,6 +30,12 @@ function Row({ f }: { f: Finding }) {
     </VStack>
   );
 }
+
+/** How each heading (found.ts GROUPS) looks. */
+const LOOK: Record<string, [LucideIcon, Hue]> = {
+  "Rooms and classes": [Presentation, "blue"], "People and research": [Users, "teal"], "Access and safety": [ShieldCheck, "red"],
+  "Past and planned": [History, "purple"], "Energy and nature": [Leaf, "green"],
+};
 
 /** A heading's findings; each topic is named where there are several. */
 export const Parts = ({ parts }: Pick<Group, "parts">) => (
@@ -46,20 +52,18 @@ export const Parts = ({ parts }: Pick<Group, "parts">) => (
 /** The sections, for a card's CollapsibleGroup. */
 export function FindingGroups({ found, place }: { found: Found | null | undefined | "failed"; place: string }) {
   if (found === "failed") return <Text type="supporting">What public records say of it did not load. Open the card again to retry.</Text>;
-  return groupsOf(found, place).map((g) => (
-    <Collapsible key={g.title} defaultIsOpen={false} trigger={<Text weight="semibold">{g.title}</Text>}><Parts parts={g.parts} /></Collapsible>
-  ));
+  return groupsOf(found, place).map((g) => {
+    const [icon, hue] = LOOK[g.title] ?? [Info, "gray"], [first] = g.parts[0].findings;
+    // several topics: their names; one alone is its heading over again, so its first figure
+    const hint = g.parts.length > 1 ? g.parts.map((p, i) => (i ? p.title.toLowerCase() : p.title)).join(", ") : `${first.label}: ${said(first)}`;
+    return <Fold key={g.title} defaultIsOpen={false} icon={icon} hue={hue} title={g.title} hint={hint}><Parts parts={g.parts} /></Fold>;
+  });
 }
 
-/** The same on a room's or spot's card, which has no such group of its own. */
+/** The same on a room's or spot's card. */
 export function PlaceFindings({ place }: { place: Spot }) {
-  const at = foundAt(place), found = useFound(at?.file ?? null), groups = at ? groupsOf(inHand(found), at.key) : [];
-  if (!at || (found !== "failed" && !groups.length)) return null;
-  if (at.file === "spots" && found !== "failed") return <><Divider /><Parts parts={groups.flatMap((g) => g.parts)} /></>; // all its card has: shown at once
-  return (
-    <>
-      <Divider />
-      <CollapsibleGroup key={at.key} hasDividers density={size === "lg" ? "spacious" : "balanced"}><FindingGroups found={found} place={at.key} /></CollapsibleGroup>
-    </>
-  );
+  const at = foundAt(place), found = useFound(at?.file ?? null);
+  if (!at) return null;
+  if (at.file === "spots" && found !== "failed") return <Parts parts={groupsOf(inHand(found), at.key).flatMap((g) => g.parts)} />; // all its card has: shown at once
+  return <FindingGroups found={found} place={at.key} />;
 }
