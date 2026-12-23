@@ -1,5 +1,5 @@
 // Outdoor movement and camera clearance share one overhead map, built once when the player enters.
-import { grid } from "../campus/modes/territory.ts";
+import { fill, grid } from "../campus/modes/territory.ts";
 import type { Built } from "../campus/scene";
 import { exteriorKind } from "../ui/settings/models.ts";
 
@@ -12,8 +12,8 @@ const x0 = -1100, z0 = -900, step = 0.5;
 const width = 1800, depth = 1750;
 export const onCampus = (x: number, z: number) => x >= x0 && x < x0 + width && z >= z0 && z < z0 + depth;
 const BODY = 0.52, CAMERA = 0.22;
-/** Eight spots of a cell looked at, one in each row and each column of an 8 by 8 board, and the share of them set in each byte. */
-const SPOTS = [1, 5, 3, 7, 0, 4, 2, 6].map((x, y) => [(x + 0.5) / 8, (y + 0.5) / 8]);
+/** Eight spots of a cell looked at, one in each row and each column of an 8 by 8 board: how far along each row. And the share of them set in each byte. */
+const SPOTS = [1, 5, 3, 7, 0, 4, 2, 6].map((x) => (x + 0.5) / 8);
 const SHARE = Float32Array.from({ length: 256 }, (_, b) => SPOTS.filter((_, k) => b >> k & 1).length / 8);
 /** Ways out of a disc looked along, the four of the map among them. */
 const ROUND = Array.from({ length: 24 }, (_, k) => [Math.round(1e9 * Math.cos(k * Math.PI / 12)) / 1e9, Math.round(1e9 * Math.sin(k * Math.PI / 12)) / 1e9]);
@@ -22,17 +22,17 @@ const ROUND = Array.from({ length: 24 }, (_, k) => [Math.round(1e9 * Math.cos(k 
 export function collisions(triangles: Triangles, buildings: Iterable<Building> = []) {
   const g = grid(width / step, depth / step), { w, h, cells } = g;
   const cover = new Uint8Array(w * h); // a bit for each of a cell's spots with a building on it
-  /** Mark the cells whose middle lies under a triangle (grid units), and the spots of all it touches. */
+  /** Mark what lies under a triangle (grid units): the cells by their middle, and each row of spots from edge to edge. */
   function mark(code: number, ax: number, ay: number, bx: number, by: number, cx: number, cy: number) {
-    const s = Math.sign((bx - ax) * (cy - ay) - (by - ay) * (cx - ax));
-    if (!s) return; // a wall, seen from above
-    const under = (x: number, y: number) => s * ((bx - ax) * (y - ay) - (by - ay) * (x - ax)) >= 0 && s * ((cx - bx) * (y - by) - (cy - by) * (x - bx)) >= 0
-      && s * ((ax - cx) * (y - cy) - (ay - cy) * (x - cx)) >= 0;
-    const x1 = Math.min(w - 1, Math.max(ax, bx, cx)), y1 = Math.min(h - 1, Math.max(ay, by, cy));
-    for (let y = Math.max(0, Math.floor(Math.min(ay, by, cy))); y <= y1; y++) for (let x = Math.max(0, Math.floor(Math.min(ax, bx, cx))); x <= x1; x++) {
-      const k = y * w + x;
-      if (cover[k] !== 255) for (let i = 0; i < 8; i++) if (!(cover[k] >> i & 1) && under(x + SPOTS[i][0], y + SPOTS[i][1])) cover[k] |= 1 << i;
-      if (under(x + 0.5, y + 0.5)) cells[k] = code;
+    fill(g, code, ax, ay, bx, by, cx, cy);
+    const last = Math.min(8 * h - 1, Math.floor(8 * Math.max(ay, by, cy) - 0.5));
+    for (let row = Math.max(0, Math.ceil(8 * Math.min(ay, by, cy) - 0.5)); row <= last; row++) {
+      const y = (row + 0.5) / 8, bit = row & 7, from = (row >> 3) * w, off = SPOTS[bit];
+      let l = Infinity, r = -Infinity;
+      if (ay > y !== by > y) { const x = ax + (y - ay) / (by - ay) * (bx - ax); l = Math.min(l, x), r = Math.max(r, x); }
+      if (by > y !== cy > y) { const x = bx + (y - by) / (cy - by) * (cx - bx); l = Math.min(l, x), r = Math.max(r, x); }
+      if (cy > y !== ay > y) { const x = cx + (y - cy) / (ay - cy) * (ax - cx); l = Math.min(l, x), r = Math.max(r, x); }
+      for (let i = Math.max(0, Math.ceil(l - off - 1e-6)), end = Math.min(w - 1, Math.floor(r - off + 1e-6)); i <= end; i++) cover[from + i] |= 1 << bit;
     }
   }
   const codes = [""], ids = new Map<string, number>();
@@ -90,6 +90,7 @@ export function collisions(triangles: Triangles, buildings: Iterable<Building> =
    *  contact at a corner before committing, so the next move always starts outside the buildings. */
   function move(x: number, z: number, dx: number, dz: number) {
     const n = Math.ceil(Math.hypot(dx, dz) / (BODY / 2));
+    if (n && !clear(x, z, BODY / 2)) return { x: x + dx, z: z + dz }; // set down in a wall or a gap too tight: walk out of it
     for (let i = 0; i < n; i++) {
       let a = x + dx / n, b = z + dz / n;
       for (let k = 0; k < 4; k++) {
