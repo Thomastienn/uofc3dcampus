@@ -14,6 +14,7 @@ import { MAP_KINDS, type Marks } from "./osmGround";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
 import { foliage, leafShadow } from "./instancing/foliage";
 import { isFruit, isLeaf, overTrim } from "../../life/nature/kinds";
+import { paintOnly } from "../../life/movers/cars/paint";
 import { gotBanks, type Banks } from "./snowbanks";
 import { drawRail, railY } from "./rail/draw";
 import type { Railway } from "./rail/line";
@@ -212,7 +213,7 @@ export async function loadMap(st: Stage) {
     const steps = ladder(level());
     const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_vehicles/${v.kind}.glb`, l, false)))));
     const index = new Map(kinds.map((v, i) => [v, i]));
-    const carMat = surface(reflectSky(got[0][0].mat.clone()));
+    const carMat = paintOnly(surface(reflectSky(got[0][0].mat.clone())));
     // on the lot's parking fill; index i is car i, so carU lines up
     const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), carMat, xz(coords, 3).map(({ x, z, turn }): Copy => {
       const v = pickTree(kinds, x, z), { paints } = v;
