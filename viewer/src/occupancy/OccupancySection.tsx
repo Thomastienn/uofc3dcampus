@@ -45,12 +45,12 @@ export function useUsual(on: boolean): Usual | null {
   return now;
 }
 
-/** A floor, or an area of one, on one line: its name, how full it is as a bar, and the number. The library's word for it stands under the name and colours the bar. */
-const Bar = ({ r, name = r.name, emptiest }: { r: Row; name?: string; emptiest?: string | false }) => (
+/** A floor, or an area of one, on one line: its name, how full it is as a bar, and the number. The library's word for it stands under the name and colours the bar. emptiest: bold, as the button over the floors names it. */
+const Bar = ({ r, name = r.name, emptiest }: { r: Row; name?: string; emptiest: boolean }) => (
   <HStack gap={2} vAlign="center">
     <VStack gap={0} className="occupancy-name">
       <Text type={r.depth ? "supporting" : "body"} weight={emptiest ? "semibold" : undefined}>{name}</Text>
-      <Text type="supporting">{[r.status, emptiest].filter(Boolean).join(" · ")}</Text>
+      <Text type="supporting">{r.status}</Text>
     </VStack>
     <StackItem size="fill"><ProgressBar className="occupancy-bar" label={`${name}, ${r.status}`} isLabelHidden value={r.percent} variant={tone(r.status)} /></StackItem>
     <Text className="occupancy-percent" justify="end" weight={emptiest ? "semibold" : undefined} hasTabularNumbers>{`${r.percent}%`}</Text>
@@ -81,13 +81,13 @@ export function OccupancySection({ b, closed, usually, onFind }: { b: Building; 
         {rows.map((r, i) => {
           if (r.depth) return null;
           const next = rows.findIndex((x, j) => j > i && !x.depth), areas = rows.slice(i + 1, next < 0 ? undefined : next);
-          const bar = <Bar r={r} emptiest={r === best ? "Emptiest" : r === bestFloor && "Emptiest area"} />;
+          const bar = <Bar r={r} emptiest={r === bestFloor} />;
           // a floor with no areas leaves the arrow's width free, so every bar is as long as the next
           if (!areas.length) return <VStack key={r.name} className="occupancy-floor" vAlign="center" paddingInlineEnd={6}>{bar}</VStack>;
           return (
             <Collapsible key={r.name} defaultIsOpen={false} trigger={<VStack paddingInlineEnd={2}>{bar}</VStack>}>
               <VStack gap={2} paddingInlineEnd={6} paddingBlock={1}>
-                {areas.map((a) => <Bar key={a.name} r={a} name={areaName(a.name)} emptiest={a === best && "Emptiest"} />)}
+                {areas.map((a) => <Bar key={a.name} r={a} name={areaName(a.name)} emptiest={a === best} />)}
               </VStack>
             </Collapsible>
           );
