@@ -64,8 +64,8 @@ const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
 const FIXED = new Set([...KIT, ...STRETCH, "shaft", "guard", "cap", "tread", "tread_edge", "ramp", "ramp_end", "handrail"]);
 
 /** Instances sharing one matrix list: `base` holds their matrices relative to their floor, which restackProps follows;
- * `shaft`: as high as the cut walls on the opened floor; `tint` their colours, for tinted kinds. */
-interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; stretch: boolean; shaft: boolean; tint?: Float32Array }
+ * `own`: those floors, each once; `shaft`: as high as the cut walls on the opened floor; `tint` their colours, for tinted kinds. */
+interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; own: BuiltFloor[]; stretch: boolean; shaft: boolean; tint?: Float32Array }
 
 /** Explore leaves out the props its own scenery replaces (explore/indoor/floor.ts): those of floor f at x, z. Set before the next restack. */
 export const propMask = new Set<(f: BuiltFloor, x: number, z: number) => boolean>();
@@ -202,7 +202,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
         homes.push([im, FIXED.has(k) ? scene : part("indoor")]);
         return im;
       });
-      made.push({ ims, base: new Float32Array(m), floors, stretch: STRETCH.has(k), shaft: k === "shaft", tint });
+      made.push({ ims, base: new Float32Array(m), floors, own: [...new Set(floors)], stretch: STRETCH.has(k), shaft: k === "shaft", tint });
     }
     for (const m of new Set(homes.map(([im]) => im.material as THREE.Material))) lampLit(m);
     // their shaders first: left to the frame that shows them, they hold it up for a tenth of a second each
@@ -240,12 +240,18 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
     signs?.boards.place((i) => (shown(signs!.floors[i]) ? campus.y(signs!.floors[i]) : null));
     leon?.place((f) => (shown(f) ? campus.y(f) : null));
     const cut = new Set([...campus.buildings()].flatMap((b) => b.floors).filter((f) => f.group.children.some((c) => c.userData.look === "cut")));
-    for (const { ims, base, floors, stretch, shaft, tint } of propSets) {
+    const masks = [...propMask];
+    for (const { ims, base, floors, own, stretch, shaft, tint } of propSets) {
+      // an empty set (its floors behind their exterior models: most of the campus) still costs its draw set-up, so hide it
+      if (!own.some(shown)) {
+        for (const im of ims) (im.count = 0), (im.visible = false), (im.boundingSphere ??= new THREE.Sphere());
+        continue;
+      }
       const colours = ims[0].instanceColor;
       const a = ims[0].instanceMatrix.array as Float32Array;
       let n = 0;
       floors.forEach((f, i) => {
-        if (!shown(f) || [...propMask].some((hide) => hide(f, base[16 * i + 12], base[16 * i + 14]))) return;
+        if (!shown(f) || masks.some((hide) => hide(f, base[16 * i + 12], base[16 * i + 14]))) return;
         const o = 16 * n++;
         a.set(base.subarray(16 * i, 16 * i + 16), o);
         if (tint) colours!.array.set(tint.subarray(3 * i, 3 * i + 3), (3 * o) / 16);
@@ -255,7 +261,6 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
       });
       ims[0].instanceMatrix.needsUpdate = true;
       if (colours) colours.needsUpdate = true;
-      // an empty set (its floors behind their exterior models: most of the campus) still costs its draw set-up, so hide it
       for (const im of ims) (im.count = n), (im.visible = n > 0), im.computeBoundingSphere();
     }
   }
