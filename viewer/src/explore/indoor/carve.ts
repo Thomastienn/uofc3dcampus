@@ -90,8 +90,8 @@ export function carve(floors: Storey[]) {
   if (!(x1 > x0)) return;
   x0 -= 1, z0 -= 1, x1 += 1, z1 += 1;
   const scale = Math.min(1 / STEP, SIZE / Math.max(x1 - x0, z1 - z0));
-  const grid = { w: Math.ceil((x1 - x0) * scale), h: Math.ceil((z1 - z0) * scale), x0, z0, scale }, data = new Uint8Array(4 * grid.w * grid.h);
-  const paint = (channel: number) => (from: number, to: number) => { for (let i = 4 * from + channel; i < 4 * to; i += 4) data[i] = 255; };
+  const grid = { w: Math.ceil((x1 - x0) * scale), h: Math.ceil((z1 - z0) * scale), x0, z0, scale }, data = new Uint8Array(4 * grid.w * grid.h), words = new Uint32Array(data.buffer);
+  const paint = (channel: number) => (from: number, to: number) => { for (let i = from; i < to; i++) words[i] |= 0xff << (8 * channel); };
   const bands = [[Infinity, -Infinity], [Infinity, -Infinity]]; // m: low and high of the red and the green floors
   for (const { outline, low, high, pit } of floors) {
     const k = +(Math.abs(low - floors[0].low) > LEVEL), band = bands[k];
