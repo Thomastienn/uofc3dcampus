@@ -1,6 +1,6 @@
 import { Vector3, type PerspectiveCamera } from "three";
-import type { Player, Point, World } from "./motion";
-import { clamp } from "./motion.ts";
+import type { Player, Point, Terrain, World } from "./motion";
+import { clamp, tread } from "./motion.ts";
 import type { CollisionWorld } from "./collision";
 import { buildingAt } from "./places.ts";
 
@@ -30,12 +30,14 @@ export function along(grid: CollisionWorld["grid"], p: Point, delta: Point, reac
 export function glide(delta: Point, instant: boolean) {
   const started = performance.now();
   let prev = 0;
-  return (p: Player, world: World) => {
+  return (p: Player, world: World, on?: Terrain) => {
     const t = instant ? 1 : clamp((performance.now() - started) / 410, 0, 1);
     const s = t * t * (3 - 2 * t);
-    const next = world.move(p.x, p.z, delta.x * (s - prev), delta.z * (s - prev));
-    p.x = next.x;
-    p.z = next.z;
+    const dx = delta.x * (s - prev), dz = delta.z * (s - prev), n = on ? Math.ceil(Math.hypot(dx, dz) / 0.05) : 1;
+    for (let i = 0; i < n; i++) {
+      if (on) tread(p, world, dx / n, dz / n, on.ground);
+      else ({ x: p.x, z: p.z } = world.move(p.x, p.z, dx, dz));
+    }
     prev = s;
     return t < 1;
   };

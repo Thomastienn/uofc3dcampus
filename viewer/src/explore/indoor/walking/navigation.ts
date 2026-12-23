@@ -1,15 +1,18 @@
-import type { NavGraph, NavNode } from "../../../../schema/floorplan";
-import type { BuiltFloor } from "../../campus/scene";
-import type { Point, Start } from "../motion";
+import type { NavGraph, NavNode } from "../../../../../schema/floorplan";
+import type { BuiltFloor } from "../../../campus/scene";
+import type { Point, Start } from "../../motion";
 import { doorways } from "./doorways.ts";
+import type { Way } from "../../links/classify";
+import { hull as passable, openings } from "../../links/passage.ts";
 import { outerWalls, partitions } from "./partitions.ts";
+import { joined, strays } from "./strays.ts";
 import { walk, ways } from "./walk.ts";
 
 const range = (x: number, z: number, n: NavNode) => Math.hypot(n.point[0] - x, n.point[1] - z);
 
 /** Free walking on one loaded floor. Graph links supply the doorway cut directions and good viewpoints,
  *  while the actual wall lines constrain the player between graph nodes. */
-export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, number][][]) {
+export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, number][][], through: Way[] = []) {
   const nodes = graph.nodes.filter(n => n.floorId === f.id);
   // A plan can load without its graph (partial offline cache).
   if (!nodes.length) for (const [, x, z, id] of f.rooms) nodes.push({ id, floorId: f.id, kind: "space", point: [x, z] });
@@ -24,9 +27,9 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
   }
 
   const doors = doorways(nodes, links);
-  const { world, clear } = partitions(f, doors, rings);
-  /** The building's outer walls alone, for walking through everything inside them. */
-  const hull = partitions({ ...f, walls: outerWalls(f), shell: 0 }, []).world;
+  const gaps = through.flatMap(openings), { world, clear } = partitions(f, [...doors, ...gaps], rings);
+  /** The building's outer walls alone, open at the ways to the next buildings, for walking through everything inside them. */
+  const hull = partitions({ ...f, walls: passable(joined(outerWalls(f), strays(f.areas, outerWalls(f))), through), shell: 0 }, []).world;
   function door(p: Point): NavNode[] {
     let best = 2.5 ** 2, near: NavNode[] = [];
     for (const d of doors) {

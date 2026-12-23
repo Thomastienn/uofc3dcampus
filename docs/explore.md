@@ -8,29 +8,33 @@ Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start
 
 ## Get around
 
-Drag to look around. Click or tap the ground to move, or a building to enter it. **Enter** names the building ahead. **Teleport** searches buildings, rooms and places across the main campus. Try **MS 211** or **MacEwan Student Centre**.
+Walk with W A S D. The first step takes the mouse: from then on it looks around with no button held. Esc frees it again for the buttons on the screen, and the next Esc leaves Explore. With a free mouse, drag to look around, click or tap the ground to move, or a building to enter it. **Enter** names the building ahead. **Teleport** searches buildings, rooms and places across the main campus. Try **MS 211** or **MacEwan Student Centre**.
 
-You walk through inside walls, doors and furniture. A building's outer walls always stop you, so its doors are the only ways in and out. You walk at 6 m/s outdoors and 4 m/s indoors, and sprint at 16 and 8. The four-corner button hides controls on the map or in Explore. Tap it again to bring them back.
+You walk through inside walls, doors and furniture. A building's outer walls always stop you, so its doors are the only ways in and out. You walk at 6 m/s outdoors, 4.5 m/s indoors and 3 m/s on stairs, and sprint at 16, 8 and 5. The four-corner button hides controls on the map or in Explore. Tap it again to bring them back.
 
 ![Walking toward the Olympic Arch in Explore 3D](explore/campus.jpg)
 
 | Action | Desktop | Phone |
 | --- | --- | --- |
 | Move continuously | W A S D or ↑ ↓ | Drag the left stick |
-| Turn | Drag the scene or press ← → | Drag the scene with a second finger |
+| Turn | Move the mouse once you walk, drag the scene, or press ← → | Drag the scene with a second finger |
+| Climb stairs | Walk onto them and keep W held | Walk onto them |
 | Sprint | Hold Shift | Push the stick to the edge |
 | Jump | Space | — |
 | Zoom | Scroll wheel | — |
 | Zoom the small map | Scroll over it, or + and − | Open it first |
-| Leave Explore | Esc or Back to map | Back to map |
+| Free the mouse | Esc | — |
+| Leave Explore | Esc with a free mouse, or Back to map | Back to map |
 
 Explore starts with the map's time of day and season, which follow Calgary's clock and calendar unless you picked others in Settings.
 
 ## Building floors
 
-The card at top left says where you are as you walk: the building, the room, corridor, stairs or washroom you stand in, and the two rooms whose doors come next in a corridor. A room also shows its use and seats where a source gives them. **Nearest** lists the closest stairs, elevator, washroom and exit with the metres to walk, measured on the navigation graph. It avoids card doors and ways through rooms when there is another. An exit on another floor names the stairs or elevator to take. Pick one to stand in front of it.
+The card at top left says where you are as you walk: the building, the room, corridor, stairs or washroom you stand in, and the two rooms whose doors come next in a corridor. A room also shows its use and seats where a source gives them. The same line names the building you face, up to 180 m ahead. When you come to another building or floor, its name shows for three seconds, once in half a minute at most. **Nearest** lists the closest stairs, elevator, washroom and exit with the metres to walk, measured on the navigation graph. It avoids card doors and ways through rooms when there is another. An exit on another floor names the stairs or elevator to take. Pick one to stand in front of it.
 
-Use **Floor** to change levels. You keep your spot and the way you look, so a stair or elevator leads to itself. Open the small map to see the whole floor with north at the top, in the plan's colours: cream corridors, white rooms, orange stairs, red elevators, blue washrooms, grey walls and your own space in blue. Drag it to move, and scroll, pinch or use + and − to zoom. The room or building under the pointer turns orange and is named below the map. Tap it to jump there. Switch to **Campus** to pick a different building or path. **Outside** takes you out of the nearest door, and **Enter** takes you in through the nearest one.
+Walk up and down any stair. Step onto its foot or its head and keep walking: it turns you at the landings, and at the end you go on along the floor, or up the next flight. Half way the other floor takes over, with no wait when it is ready. The stairwell is open, so you see up and down it, and a board on its edge names the floor each flight leads to. Where a stair up and one down start at the same spot, look down to go down.
+
+**Floor** changes levels at once, and its buttons come up by themselves when you stand in an elevator. You keep your spot and the way you look, so a stair or elevator leads to itself. The small map names your building, and at its edges tags point to the buildings around it: always the nearer of the library and Mac Hall, then the nearest others. Open it to see the whole floor with north at the top, in the plan's colours: cream corridors, white rooms, orange stairs, red elevators, blue washrooms, grey walls and your own space in blue. Drag it to move, and scroll, pinch or use + and − to zoom. The room or building under the pointer turns orange and is named below the map. Tap it to jump there. Switch to **Campus** to pick a different building or path. **Outside** takes you out of the nearest door, and **Enter** takes you in through the nearest one.
 
 ![MacEwan Student Centre corridor with room signs](explore/hallway.jpg)
 
@@ -40,13 +44,19 @@ The walls, doorways and room labels follow the campus plans. Where a plan shows 
 
 ## What the insides look like
 
-Each building has an accent colour and one of five families of finishes: brick, wood, concrete, white with pale wood, or lab. Two buildings joined by a link never share an accent. The floor tells the kind of space. Corridors are hard floor with a stripe in the accent along the walls, broken at every doorway. Rooms are carpet, washrooms small tiles, and stairs have their own colour on the floor and the lower wall.
+Each building has an accent colour, and its halls have their own walls, floor, ceiling and tone of light: red-brown quarry tiles under white ducts in Social Sciences, cream tiles and dark block in the MacEwan Student Centre, wood slats over grey stone in Science Theatres. Two buildings joined by a link never share an accent. The floor tells the kind of space. Corridors are hard floor with a stripe in the accent along the walls, broken at every doorway. Rooms are carpet, washrooms small tiles, and stairs have their own colour on the floor and the lower wall.
 
-All of this is a guess, not the real paint or material:
+None of it is exact, and part of it is a guess:
 
-- The family follows the year and the outside of the building (`data/building_info.json`, `models/<CODE>`). The accent is picked by hand to keep neighbours apart. Both are in `viewer/src/explore/indoor/surfaces/palette.ts`. A building not in that table gets the wood family.
+- For 13 buildings the kind and colour of the materials come from a photo of a hall or lobby, for 7 from photos of their classrooms (`docs/research/interiors.md`). That all halls of the building look like that spot is a guess. `viewer/src/explore/indoor/surfaces/materials.ts` says which is which.
+- The other buildings have the materials of one of five families (brick, wood, concrete, white with pale wood, lab). The family follows the year and the outside of the building (`data/building_info.json`, `models/<CODE>`) and also sets the windows and door frames of every building. A building not in the table gets the wood family.
+- The accent is picked by hand to keep neighbours apart (`palette.ts`).
 - The plans mark no windows. A wall has them where only the outer wall lies behind it, at most 1.5 m thick, on floors at or above the ground floor. Washrooms, shafts and lifts have none, nor do rooms over 200 m² (theatres and gyms) outside the white family. Their size and spacing follow the family. The exterior models are not asked, so a wall that is blank outside can have a window inside.
 - The ground floors of Social Sciences and the Education Classroom Block have one large space without a number. It is drawn as a corridor.
+
+### Seats in the halls
+
+Benches, couches, chairs, stools and cubicles stand in the halls and open areas where the university's list of study spaces has them, such as the row of cubicles in Mathematical Sciences between Earth Sciences and Science Theatres. The list gives the kind, the number of seats (at most 24 are drawn for one row) and a point or the hall. The exact place along the nearest walls and the look are a guess. A row of the list that names no furniture, such as "Hallway", gets none. `viewer/src/interior/roomUse/hallSeats.ts` places them when the data is baked, clear of doors and walking lines, and they show on the map's floor plans too.
 
 ## Signs
 
@@ -54,14 +64,32 @@ Signs hang over the corridors in the building's own colour. At each crossing, ov
 
 `viewer/src/explore/indoor/signs/` works all of this out from the floor's navigation graph. Everything lies the way the shortest walk goes. No sign points through a locked door or a room, or to an emergency exit. What the graph does not join to the corridors is left out. In a range such as 202 – 223, no room of the floor in between lies another way, except a room whose own door is at the crossing. The look and the places of the signs are illustrative.
 
+## Wall graphics
+
+Large letters on a field of the building's accent, such as **MS 1**, say the building and the floor from 20 m away. They stand on the wall you face where a corridor ends or turns, opposite stairs and elevators, ahead of and beside the entrances and links, and along a long corridor. They keep clear of doors, windows, corners and signs, and stand at least 9 m apart. They are not there in the real buildings: their look and places are illustrative. `viewer/src/explore/indoor/signs/murals.ts` places them, and they share the one mesh and atlas of the signs.
+
 ## Doors
 
-You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 239 outside doors and 121 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
+You go in or out of a building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 261 outside doors and 122 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Up to three buildings behind the links round you stand ready, from 60 m away indoors, and up to two behind the outside doors within 30 m, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
 
-A link is a framed opening with the next building's name over it. Once the floor behind is loaded, it is drawn beside yours, so you see into the next building and walk straight in. Five outside doors stand right before such a link (CHC to CHD): they let you in, but from inside they lead on through the link, not outdoors. 74 of the main campus's 91 links work this way (Explore does not open other sites, which have the other 12). The other 17 have a pair of shut doors that place you at the far side, because the two plans do not meet there: their openings are more than 4 m apart (KNB to MSC) or the floors differ by more than 0.65 m (ENA to ICT).
+### From building to building
 
-- **Plan**: which floors a link joins, and the outer wall it goes through.
-- **Guessed**: the exact spot in that wall, the width of the opening (1 to 1.9 m, no wider than the corridor), the frame, sign and doors, and the short passage that closes the gap between the two plans. Plans overlap or stop short by up to a metre or so.
+A link is no door: you walk from one floor onto the next, as in the real corridors. Both floors are drawn at once, and halfway between them the one you walk on changes, which changes nothing you see. The next building's name hangs over the way. Until its floor is loaded, the way stands open and fades to a soft light. An outer wall with the next building right behind it has no windows. A plan often shows the start of the next building's bridge, cut off where the sheet ends: that end is not drawn as a wall, and each stretch is drawn once, by the building walked there. A corridor that lies past its own floor's outline gets a slab and outer walls like the rest. An outside door drawn inside such a way lets you in, but from inside you walk on through the way.
+
+`viewer/src/explore/links/classify.ts` reads what stands at each link off the two plans:
+
+| Class | What it means | Main campus | All |
+| --- | --- | --- | --- |
+| open | corridor or open floor on both sides, joined at full width around any pillars | 108 | 119 |
+| doors | the plan draws doors across the way: a door frame you walk through | 1 (MFH to PF, floor 01) | 1 |
+| shut | joined on the map but not indoors: a pair of shut doors that place you at the far side | 1 (SB to MH, a sloped outdoor walk) | 1 |
+| none | no way found between the plans: the same shut doors | 0 | 1 (HMRB to HSC, floor G1) |
+
+Of the 108 open ways on the main campus, 67 are level, 40 have a ramp and one has stairs (AD down to SS B1). Explore does not open the other sites. `node bake/links.ts` in `viewer/` lists every link with its class, width, gap and step, and walks each one both ways. Add `--write` after a change to `classify.ts` or `data/links_manual.json`: it rewrites `data/doors.json` and `data/party_walls.json` (the outer walls without windows), as the bake does. Links that the plans alone get wrong are in `data/links_manual.json`, each with its reason.
+
+- **Plan**: which floors a link joins, where the way is, how wide it is, its pillars, how far apart the two floors end and how much higher one lies.
+- **Guessed**: the floor and side walls of a gap between the plans (up to 3.4 m, half drawn with each floor), and the name board. The plans give the step between two floors, but not how it is climbed: the place, length and shape of each ramp are a guess, held to the length of the corridor. Three come out steeper than a real ramp: ENA to ICT (2.7 m over 5.7 m), RC to RT (0.9 m over 1.9 m) and MFH to MT (1 m over 2.3 m). Stairs may stand there in reality.
+- **Source**: the university's [Indoor Building Routes map](https://ucalgary.ca/sites/default/files/teams/223/Indoor%20Routes%20Map%20-%20s%20-%2020251104.pdf) (2025-11-04) for uneven connections, the outdoor walk between SB and MH, and the stairs from AD to SS.
 
 The outside models do not follow the plans to the metre, so `indoor/carve.ts` leaves out the part of any model that stands in a floor you walk or see into.
 
@@ -81,7 +109,7 @@ Left out: the lights and furniture on the other floors, doors and signs there, a
 
 Four halls are drawn by hand on their real floor plans: the library, the Mac Hall food court, the Taylor Institute atrium and the Engineering hall. The shortcuts in **Teleport** stand you in them, and so do `?explore=TFDL`, `MSC`, `TI` and `ENG`. They are part of the normal floors: walk in from the corridors, change floors and leave as anywhere else.
 
-The walls, stairs, columns, shops and entrances come from the plan, a drawing or a clear photo. Furniture, colours and small details may be close guesses. Where no source shows something that matters for finding your way, it is left out and listed here. Floors are flat in Explore, so stairs and stepped seating are scenery: use **Floor** to go up. The code is in `explore/dressing/`, one file group per building. The references were viewed on December 11–12, 2026. They are not part of the app.
+The walls, stairs, columns, shops and entrances come from the plan, a drawing or a clear photo. Furniture, colours and small details may be close guesses. Where no source shows something that matters for finding your way, it is left out and listed here. You walk up and down the stairs as they are drawn here; stepped seating is scenery. The code is in `explore/dressing/`, one file group per building. The references were viewed on December 11–12, 2026. They are not part of the app.
 
 ### Taylor Family Digital Library
 
@@ -105,7 +133,6 @@ The west seating hall of the food court on floor 02 (MSC 249), seen from floor 0
 - **Plan**: the room, the shop fronts, the stair 249Y, the columns, the high part of the hall and its edges on floor 03.
 - **Photos**: the half-round stair, the terracotta columns, the fixed tables with black stools, the cream tiles, the light panels, the high glass and the indoor tree.
 - **Guessed**: the number and rows of the tables, the bins, the place of the tree and the round opening above it, part of the glass on floor 03 and all colours.
-- **Left out**: the flight down to floor 01 is not drawn on floor 02, and floor 03 is drawn solid over the stair.
 
 Credits: [UCalgary](https://esl.ucalgary.ca/japanese/university-calgary-jp), [Calgary Herald](https://ca.news.yahoo.com/now-time-u-c-students-215154217.html), [CANA](https://cana.ca/project-details/University-of-Calgary-MacEwan-Student-Centre) and [Starcraft Construction](https://starcraftconstruction.com/gallery-retail-machall-food-court.htm).
 
@@ -127,7 +154,7 @@ Credits: architects Diamond Schmitt and Gibbs Gage. Photographs by Ed White, Tom
 
 ![The Engineering hall from its west end, looking east](explore/atrium.jpg)
 
-ENG floors 01 to 04 are drawn through the hall (ENG 122, 135 and 135Y) on the real floor plans. On floor 01, the **Engineering** shortcut and `?explore=ENG` stand you at the west end of ENG 122 looking east. You can walk between corridors 115Z and 121Z and the court and between the seats. You cannot walk through seats or columns, or past the head of the seating steps and stair 135Y: floors are flat in Explore, so the edge stops you. Floor 01 has the court, steps and stair. Floors 02 to 04 have the galleries, with a glass rail where the plan had window glazing along the void. Basement floor B1 is not changed: its rooms lie under the steps and are still drawn as plans.
+ENG floors 01 to 04 are drawn through the hall (ENG 122, 135 and 135Y) on the real floor plans. On floor 01, the **Engineering** shortcut and `?explore=ENG` stand you at the west end of ENG 122 looking east. You can walk between corridors 115Z and 121Z and the court, and down stair 135Y to floor B1. The head of the seating steps stops you. Floor 01 has the court, steps and stair. Floors 02 to 04 have the galleries, with a glass rail where the plan had window glazing along the void. Basement floor B1 is not changed: its rooms lie under the steps and are still drawn as plans.
 
 What comes from where:
 
@@ -146,10 +173,12 @@ The room lighting files in `data/interiors/lighting/` are illustrative layouts i
 
 Run the usual viewer bake to generate `data/bin/footing.bin`. This compressed grid records the topmost map surface over the terrain at half-metre intervals. It loads on entry. Older caches fall back to an approximate foot height. Building collisions use projected exteriors with a layout-box fallback. Vehicles, smaller props, trees, water and public art do not block movement.
 
-A route's **Walk** view draws the same rooms (`viewer/src/route/walkthrough/inside.ts`, through `explore/interiors.ts`): the walker's floor, and the next building's beside it where a link joins them. It changes floor halfway up a stair and once in an elevator. Where the route passes a door the plan does not draw, the wall has a plain gap without a frame. Outdoors the buildings keep their outside models.
+`viewer/src/explore/stairs/` makes stairs walkable, without a scene. `wells.ts` turns each stair of `data/props.json` into its slopes, its walking line and the holes it needs, and reads from the navigation graph which floor it leads to. `storey.ts` puts together what one floor has: the height under the walker, the turn at a landing (`guide.ts`) and the moment the next floor takes over, 55% of the way along. The floors a stair within 16 m leads to load ahead, and are drawn over and under yours. A storey lower than 3.4 m is climbed as 4 m. Anything else to stand on, such as a sloped passage between buildings, plugs in as a `Ground` (`ground.ts`): the height at x, z for someone at height y, or null where there is none. `node --test src/explore/stairs/stairs.test.ts` walks every stair of the main campus up and down with W alone, and names each one that does not arrive.
+
+A route's **Walk** view draws the same rooms (`viewer/src/route/walkthrough/inside.ts`, through `explore/loading/interiors.ts`): the walker's floor, and the next building's beside it where a link joins them. It changes floor halfway up a stair and once in an elevator. Where the route passes a door the plan does not draw, the wall has a plain gap without a frame. Outdoors the buildings keep their outside models.
 
 Doors, stairs, elevators and columns are drawn at every graphics level. Furniture and place signs need Low or higher, with **Indoor furniture** on.
 
 The active floor loads on demand. Explore keeps its lighting, wall geometry and floor map only for the visit. Windows show the real outdoors, moving scenery and weather included, cut out of the floors walked (`viewer/src/explore/indoor/carve.ts`); a basement draws none of it. Public study-space and library data supply fallback furniture hints when a local Astra record is unavailable. The bake skips tentative library matches and retains authored furniture.
 
-For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. Take each shortcut in **Teleport**, change floors there and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Go inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.
+For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. From `?explore&place=MS%20511Y&quality=low`, hold W up two storeys and come back down. Press Esc once to free the mouse and again to leave. Take each shortcut in **Teleport**, change floors there and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Go inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.

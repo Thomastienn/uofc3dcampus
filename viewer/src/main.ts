@@ -88,7 +88,7 @@ const views = routeViews(camera, () => walker.current!, () => walker.place(), ca
 /** 2D / 3D map and the compass (camera/topDown.ts). */
 const top = topDown(camera, controls, labels.domElement);
 const explore = exploreView(st, () => ({
-  campus, exteriors, clip, fill,
+  campus, exteriors, clip, fill, stairs: props.stairs,
   refresh: () => { buildings.showExteriors(); tags.zoom(); st.invalidateAO(); },
 }));
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved), explore },

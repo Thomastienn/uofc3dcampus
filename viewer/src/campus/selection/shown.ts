@@ -60,7 +60,7 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
     const open = (code: string) => code === campus.current?.id || (cam.mode === "walk" && (code === walker().walkIn || code === walker().beside)) ||
       (cam.mode === "follow" && walker().near.has(code)); // a route crossing: the next building's floors too
     // an opened building keeps its model until its floors are in, so it never shows empty
-    const inside = (code: string) => explore ? explore.indoor?.id === code || explore.beside === code : open(code);
+    const inside = (code: string) => explore ? explore.indoor?.id === code || explore.beside.includes(code) : open(code);
     // on the map its model stays round the floors, cut open over them; not with the floors spread apart, or at eye level
     const cuts = layers.shells && campus.explode === 1 && !explore && cam.mode !== "walk";
     if (exteriors.show((code) => models[exteriorKind(code)] && !gone(code) && (!(inside(code) && filled.has(code)) ? "whole" : cuts && "cut"))) renew = true;
@@ -72,7 +72,7 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
       // floors are fetched when first shown; while the models load every building looks bare, so only an opened one counts
       if (!filled.has(b.id) && (open(b.id) || (b.group.visible && (modelsIn || dev)))) fillFloors(b);
       // hidden behind its model again: free its floors (a route keeps its buildings', for the walk)
-      else if (filled.has(b.id) && !b.group.visible && !open(b.id) && explore?.opening !== b.id && explore?.next !== b.id && !inside(b.id) && !ui.get().route) filled.delete(b.id), b.unload();
+      else if (filled.has(b.id) && !b.group.visible && !open(b.id) && explore?.opening !== b.id && !explore?.ready.includes(b.id) && !inside(b.id) && !ui.get().route) filled.delete(b.id), b.unload();
     }
     props.restack();
     if (renew) renderer.shadowMap.needsUpdate = true;

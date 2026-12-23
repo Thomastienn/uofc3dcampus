@@ -1,13 +1,14 @@
 // Draws the signs of a storey: every board, blade and plate in one mesh, with one atlas of their white lettering (as interior/placeSigns.ts).
 import * as THREE from "three";
 import { ATLAS_W, maskMaterial } from "../../../interior/placeSigns.ts";
+import type { Steps } from "../../../paced.ts";
 import { drawArrow, icon, type Icon } from "./pictograms.ts";
 
 export type Part = { text: string } | { icon: Icon };
 /** One line: `arrow` in eighths of a turn clockwise from up; `size` its share of the height, 1 when absent. */
 export interface Row { arrow?: number; parts: Part[]; size?: number }
 /** What one side shows: big marks as tall as the sign, then rows. */
-export interface Face { marks?: Part[]; rows: Row[] }
+export interface Face { marks?: Part[]; rows: Row[]; mural?: { big: string; name: string } }
 /** A flat box of w by h by d metres, its bottom centre at (x, y, z), turned by `rot` so that `front` faces local +z.
  *  `rods`: hung from the ceiling at this height. */
 export interface Panel { x: number; y: number; z: number; rot: number; w: number; h: number; d: number; color: string; front?: Face; back?: Face; rods?: number }
@@ -28,7 +29,20 @@ export function faceWidth({ marks = [], rows }: Face, h: number) {
     + Math.max(0, ...rows.map((r) => rowWidth(r, inner * (r.size ?? 1) / share(rows), guess)));
 }
 
-function draw(c: CanvasRenderingContext2D, { marks = [], rows }: Face, x: number, y: number, w: number, h: number, edge: number) {
+/** Painted letters over the whole face, and the building's name under them, on two lines if it is long. */
+function paint(c: CanvasRenderingContext2D, { big, name }: NonNullable<Face["mural"]>, x: number, y: number, w: number, h: number) {
+  const font = (weight: number, px: number) => `${weight} ${px}px Figtree, system-ui, sans-serif`;
+  c.font = font(800, h * 0.86);
+  c.fillText(big, x, y + h * 0.36, w);
+  c.fillRect(x + w * 0.01, y + h * 0.7, w * 0.12, h * 0.02);
+  c.font = font(600, h * 0.13);
+  const words = name.split(" "), half = words.findIndex((_, i) => words.slice(0, i + 1).join(" ").length >= name.length / 2) + 1;
+  if (c.measureText(name).width <= w || half >= words.length) c.fillText(name, x + w * 0.01, y + h * 0.82, w * 0.98);
+  else [words.slice(0, half), words.slice(half)].forEach((line, i) => c.fillText(line.join(" "), x + w * 0.01, y + h * (0.8 + 0.13 * i), w * 0.98));
+}
+
+function draw(c: CanvasRenderingContext2D, { marks = [], rows, mural }: Face, x: number, y: number, w: number, h: number, edge: number) {
+  if (mural) return paint(c, mural, x, y, w, h);
   const font = (px: number) => `600 ${px}px system-ui, sans-serif`, inner = h - 2 * edge, right = x + w - edge;
   const letters = (text: string, px: number) => (c.font = font(px), c.measureText(text).width);
   /** One row from `left`, squeezed if it is too long. */
@@ -73,7 +87,7 @@ function pack(panels: Panel[]) {
   return { at, height: y + tall, find: (p: Panel, f: Face) => at.get(key(p, f))! };
 }
 
-export function signMesh(panels: Panel[]) {
+export function* signMesh(panels: Panel[]): Steps<THREE.Mesh> {
   const { at, height, find } = pack(panels);
   const canvas = Object.assign(document.createElement("canvas"), { width: ATLAS_W, height });
   const c = canvas.getContext("2d")!;
@@ -81,10 +95,14 @@ export function signMesh(panels: Panel[]) {
   c.fillStyle = c.strokeStyle = "#fff";
   c.textBaseline = "middle";
   c.lineJoin = c.lineCap = "round";
-  for (const { face, x, y, w, h, edge } of at.values()) draw(c, face, x, y, w, h, edge);
+  for (const { face, x, y, w, h, edge } of at.values()) {
+    yield;
+    draw(c, face, x, y, w, h, edge);
+  }
 
   const pos: number[] = [], uv: number[] = [], col: number[] = [], tint = new THREE.Color();
   for (const p of panels) {
+    yield;
     const cos = Math.cos(p.rot), sin = Math.sin(p.rot);
     /** A box about the sign's own axes, its two large faces lettered if given. */
     function box(cx: number, y0: number, y1: number, w: number, d: number, front?: Face, back?: Face) {

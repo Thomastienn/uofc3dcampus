@@ -39,7 +39,9 @@ export function Where({ game, indoor, open }: { game: Explorer; indoor: Location
       </HStack>
       <VStack gap={0} className="explore-here">
         <Text weight="bold" type="large">{place}</Text>
-        <Text type="supporting" color="secondary">{here?.by ?? (here?.room && useOf(`${indoor.id} ${here.room}`))}</Text>
+        <Text type="supporting" color="secondary" maxLines={1}>
+          {[here?.by ?? (here?.room && useOf(`${indoor.id} ${here.room}`)), game.faces && `Facing ${game.faces}`].filter(Boolean).join(" · ")}
+        </Text>
       </VStack>
       <HStack vAlign="center" gap={2}>
         <Button label={`Floor ${indoor.level}`} size={size} icon={<Layers size={16} />} onClick={() => open("levels")} />

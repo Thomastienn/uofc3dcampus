@@ -1,6 +1,7 @@
 // The Engineering hall (ENG 122, 135, 135Y and the void east of them) in world metres, heights relative to ENG floor 01.
 // Numbers come from the architects' plan and sections and from the floor plan data, see docs/explore.md. Guesses are marked.
 import * as THREE from "three";
+import type { BoxProp } from "../../../../schema/floorplan";
 
 export type Rect = [x0: number, z0: number, x1: number, z1: number];
 type P = [number, number];
@@ -20,6 +21,11 @@ export const BASE = -126.53; // the foot of the steps, from here east the baseme
 export const SOUTH = -271.1; // corridor 121Z
 export const NORTH = -282.4; // face of the stone wall
 export const STAIR_Z: P = [-279.93, -278.33]; // stair 135Y, beside the steps on the north
+export const FLIGHT = 3.4, LANDING = (BASE - TOP - 3 * FLIGHT) / 2; // its three flights and two landings, metres along x
+const flights = [2, 1, 0].map((k) => ({ x: TOP + k * (FLIGHT + LANDING) + FLIGHT / 2, z: (STAIR_Z[0] + STAIR_Z[1]) / 2, rot: -Math.PI / 2, w: STAIR_Z[1] - STAIR_Z[0], d: FLIGHT, n: 8 }));
+/** Stair 135Y to walk on, in the place of the plan's guess: its box holds the graph's spot on both floors. */
+export const STAIR: BoxProp = { kind: "stair", x: -132.4, z: -275.5, rot: 0, w: 12.6, d: 9.4, runs: flights,
+  pads: flights.slice(0, 2).map((f, after) => ({ x: f.x - (FLIGHT + LANDING) / 2, z: f.z, rot: f.rot, w: f.w, d: LANDING, after })) };
 /** Face of old block A, a slanted line from the north-east to the south-east corner. */
 export const FACE: P[] = [[-121.28, NORTH], [-121.21, -281.86], [-120.8, -279.91], [-120.73, -279.93], [-120.32, -278],
   [-120.28, -277.74], [-119.87, -275.81], [-119.83, -275.55], [-119.42, -273.62], [-119.36, -273.37], [-118.97, -271.43], [-118.9, -271.06]];

@@ -1,4 +1,4 @@
-import type { NavGraph, NavNode } from "../../../../schema/floorplan";
+import type { NavGraph, NavNode } from "../../../../../schema/floorplan";
 
 /** Added for a card door or a way through a room: taken only when there is no other. Longer than any walk in a building. */
 const AVOID = 10000;

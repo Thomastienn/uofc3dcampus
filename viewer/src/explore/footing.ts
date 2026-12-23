@@ -27,6 +27,13 @@ export function footing(data: Uint8Array, x: number, z: number) {
   return data.length === W * H && i >= 0 && i < W && j >= 0 && j < H ? (data[j * W + i] + Math.round(100 * LAND)) / 100 : -0.08;
 }
 
+/** The same under whoever walks there: a kerb or a step is a short ramp, half a metre long. */
+export function underfoot(data: Uint8Array, x: number, z: number) {
+  const u = col(x) - 0.5, v = row(z) - 0.5, i = u - Math.floor(u), j = v - Math.floor(v);
+  const at = (a: number, b: number) => footing(data, x + (a - i) / 2, z + (b - j) / 2);
+  return (1 - j) * ((1 - i) * at(0, 0) + i * at(1, 0)) + j * ((1 - i) * at(0, 1) + i * at(1, 1));
+}
+
 export async function readFooting() {
   const { buf, body } = await readBin("/bin/footing.bin");
   return new Uint8Array(buf, body);

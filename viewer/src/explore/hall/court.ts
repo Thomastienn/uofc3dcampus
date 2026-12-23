@@ -1,7 +1,7 @@
 // The floor of the hall: terrazzo court, the six wide seating steps down to the basement, the walking stair 135Y beside them,
 // the basement floor and the glass rails (hall_plans.png, hall_section_EW.png, ad_Schulich-Atrium1_.jpg).
 import type { Parts } from "./parts";
-import { BASE, BASEMENT, COURT, COURT_WEST, FACE, NORTH, RISERS, SOUTH, STAIR_Z, TOP, TREAD, faceX, stepTop } from "./plan";
+import { BASE, BASEMENT, COURT, COURT_WEST, FACE, FLIGHT, LANDING, NORTH, RISERS, SOUTH, STAIR_Z, TOP, TREAD, faceX, stepTop } from "./plan";
 
 const TERRAZZO = 0xf3f2ee, CONCRETE = 0xc6c7c3, STAIR = 0xe3e1db, METAL = 0x8d9499;
 
@@ -24,7 +24,7 @@ export function court(s: Parts, g: Parts) {
     s.box(TERRAZZO, TOP + (k - 1) * TREAD, BASEMENT, STAIR_Z[1], TOP + k * TREAD, stepTop(k), SOUTH);
 
   // Stair 135Y: three flights of eight rises, two landings, falling east from the court to the basement.
-  const rise = 4 / 3 / 8, flight = 3.4, landing = (BASE - TOP - 3 * flight) / 2;
+  const rise = 4 / 3 / 8, flight = FLIGHT, landing = LANDING;
   let x = TOP, y = 0;
   for (let f = 0; f < 3; f++) {
     for (let j = 1; j <= 7; j++)

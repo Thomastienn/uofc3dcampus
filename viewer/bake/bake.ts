@@ -25,12 +25,14 @@ import { floorProps } from "../src/interior/planProps/props.ts";
 import { stairWells } from "../src/interior/planProps/wells.ts";
 import { roomProps, type Water } from "../src/interior/roomProps.ts";
 import type { RoomUse } from "../src/interior/roomUse/recipes.ts";
+import { hallSeats } from "../src/interior/roomUse/hallSeats.ts";
 import { studyFurniture } from "../src/interior/roomUse/study.ts";
 import { roomUseProps } from "../src/interior/roomUse/roomUse.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
 import { drawn } from "../src/route/graphs.ts";
 import { BUILDINGS, matchBookable, type Manual } from "../src/booking/match.ts";
 import { interiorInfos } from "./interiorModels.ts";
+import { findWays, partyWalls, plans } from "./linkPlans.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
@@ -179,6 +181,7 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
         if (q.kind === "item" && !models.has(q.model)) missing.set(q.model, (missing.get(q.model) ?? 0) + 1);
         else p.push(q), useProps++;
       }
+      p.push(...hallSeats(floor, x, graph, places, p));
     }
     props += p.length;
     if (p.length) allProps[floor.id] = p;
@@ -226,7 +229,10 @@ if (existsSync(DATA + "graph/campus.json")) {
     const away = ([x, z]: number[]) => Math.hypot(x - n.point[0], z - n.point[1]);
     return (allProps[n.floorId] ?? []).flatMap((p) => (p.kind === "entrance" ? [[p.x, p.z, p.rot]] : [])).sort((a, b) => away(a) - away(b))[0];
   });
+  const floors = plans();
+  findWays(floors, doors); // what stands at each link: node bake/links.ts lists them
   write("doors.json", JSON.stringify(doors));
+  write("party_walls.json", JSON.stringify(partyWalls(floors)));
   console.log("doors:", doors.filter((d) => !d.to).length, "outside,", doors.filter((d) => d.to).length / 2, "links");
 } else console.warn("WARNING no data/graph: doors.json not written, Explore has no doors to walk through");
 

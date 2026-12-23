@@ -30,7 +30,8 @@ import { stateAt } from "./hours/closed";
 import { openSay } from "./hours/dining";
 import { routeClock } from "./hours/spotHours";
 import { buildingAbout, buildingAccess, osmRow, type OsmFact } from "./osmFacts";
-import { GUESSED_STAIRS, hoursRow } from "./placeSources";
+import { GUESSED_RAMPS, GUESSED_STAIRS, hoursRow } from "./placeSources";
+import { useGuessedRamps } from "./guessedRamps";
 import { Sources } from "./Sources";
 import { readOn, type FactSource } from "./sources";
 
@@ -98,7 +99,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
   const { osm } = ui.get(), access = buildingAccess(osm, b.id), own = osm?.buildings[b.id], mapped = buildingAbout(own?.tags);
   // on a day it is closed, past weeks say nothing of now
   const kept = useUsual(b.id === "TFDL"), usually = state.state === "closed" ? null : kept;
-  const found = useFound(b.id);
+  const found = useFound(b.id), ramps = useGuessedRamps((selected ? [selected] : b.floors).map((x) => x.id));
   const sources = [
     ...(facts && f ? sourcesOf(facts, f, lib?.live) : []),
     ...(usually ? [usualSource(usually)] : []),
@@ -106,6 +107,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
     ...(access.from.length ? [osmRow(access.from, "Accessibility", "fact", "Only what volunteers have mapped: there may be more.")] : []),
     ...(mapped.length ? [osmRow([own as OsmFact], mapped.map(([label]) => label).join(", "))] : []),
     ...((selected ? [selected] : b.floors).some((x) => x.guessedStairs) ? [GUESSED_STAIRS] : []),
+    ...(ramps ? [GUESSED_RAMPS] : []),
     ...foundSources(inHand(found), [b.id]),
   ];
   const density = narrow ? "spacious" : "balanced";

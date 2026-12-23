@@ -10,7 +10,7 @@
   pointer-events: none !important;
 }
 .explore-nav, .explore-tools, .explore-map, .explore-atlas, .explore-title,
-.explore-panel, .explore-stick, .explore-error, .overlay .explore-enter {
+.explore-panel, .explore-stick, .explore-error, .explore-hint, .overlay .explore-enter {
   position: absolute;
   user-select: none;
   --edge: var(--spacing-4);
@@ -53,17 +53,37 @@
 .explore-here {
   min-height: 2.75rem;
 }
+/* over the scene, on its own: nothing moves for it, and it is never in the way of a press */
+.explore-arrival {
+  position: absolute;
+  top: max(var(--spacing-4), env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  max-width: calc(100vw - 2 * var(--spacing-4));
+  pointer-events: none;
+  animation: explore-arrival 3s both;
+}
+@keyframes explore-arrival {
+  0%, 100% { opacity: 0; }
+  8%, 85% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .explore-arrival { animation: none; }
+}
 .teleport-list {
   max-height: min(53dvh, 28rem);
   overscroll-behavior: contain;
 }
-.explore-enter, .explore-error {
+.explore-enter, .explore-error, .explore-hint {
   left: 50%;
   translate: -50% 0;
   white-space: nowrap;
 }
 .overlay .explore-expand {
   pointer-events: none;
+}
+.explore-hint {
+  bottom: var(--edge);
 }
 .explore-enter {
   bottom: max(12%, 5rem);
@@ -168,6 +188,9 @@ svg.explore-stick {
     height: 6rem;
     left: var(--spacing-3);
   }
+}
+@media (max-width: 840px) {
+  .explore-arrival { top: 40dvh; } /* clear of the card and the buttons */
 }
 @media (max-width: 465px) {
   .explore-tools {

@@ -27,6 +27,8 @@ export interface BuiltFloor {
   walls?: Float32Array;
   /** What a tap on the floor lands on (underTap.ts), once the floors are filled. */
   areas?: Area[];
+  /** Metres drawn higher than it is, for the moment (raise): Explore walks a low storey as high as any. */
+  raised?: number;
   /** Index in `walls` of the first shell wall, when `walls` was edited (explore/hall): else it follows from the shell mesh. */
   shell?: number;
 }
@@ -81,7 +83,12 @@ export function campusScene(ground: (x: number, z: number) => number) {
     buildingOf: (floorId: string) => built.get(buildingId(floorId)),
     floor: (floorId: string) => of(floorId)?.[1],
     /** World y of a floor at the current floor spacing. */
-    y: (f: BuiltFloor) => floorY(owner.get(f)!, f, explode),
+    y: (f: BuiltFloor) => floorY(owner.get(f)!, f, explode) + (f.raised ?? 0),
+    /** Draw a floor `by` metres higher than it is. */
+    raise(f: BuiltFloor, by: number) {
+      f.group.position.y += by - (f.raised ?? 0);
+      f.raised = by;
+    },
     /** Height of a graph node: its floor's at floor spacing ex; outdoor nodes on their bridge deck (y), else on the ground.
      *  A route point partway up a stair (route/line/climb.ts `lift`): that share of the way to the floor it climbs to. */
     nodeY(n: NavNode & { lift?: { floorId: string; t: number } }, ex = explode): number {

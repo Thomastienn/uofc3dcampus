@@ -3,7 +3,9 @@ import type { NavGraph } from "../../../../../schema/floorplan";
 import type { BuiltFloor } from "../../../campus/scene";
 import type { Face, Panel } from "./panels.ts";
 import type { Icon } from "./pictograms.ts";
+import type { Spot } from "./murals.ts";
 import { spaceDoors } from "./rooms.ts";
+import { CEILING } from "../surfaces/slabs.ts";
 
 export interface Where { code: string; name: string; level: string }
 /** "2" for level 02; B1 stays. */
@@ -11,6 +13,14 @@ export const floorNumber = (level: string) => level.replace(/^0+(?=.)/, "");
 /** The floor number at full height beside the building. */
 const here = ({ code, name, level }: Where): Face =>
   ({ marks: [{ text: floorNumber(level) }], rows: [{ parts: [{ text: code }] }, { parts: [{ text: name }], size: 0.7 }] });
+
+/** The same as big as the wall allows: a field of the accent from floor to ceiling over a stretch of wall `w` wide, and the letters on it. */
+export function mural({ code, name, level }: Where, color: string, { x, z, nx, nz, w }: Spot): Panel[] {
+  const big = `${code} ${floorNumber(level)}`, wide = 0.66 * big.length, size = Math.min(1.25, (w - 0.3) / wide), rot = Math.atan2(nx, nz);
+  const at = (off: number) => ({ x: x + off * nx, z: z + off * nz, rot, d: 0.01, color });
+  return [{ ...at(0.018), y: 0.1, w, h: CEILING - 0.1 },
+    { ...at(0.03), y: 1.75 - 0.75 * size, w: wide * size, h: 1.3 * size, front: { rows: [], mural: { big, name } } }];
+}
 
 /** The same, small, for the back of a sign. */
 export const behind = ({ code, name, level }: Where): Face =>

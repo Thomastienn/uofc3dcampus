@@ -20,7 +20,7 @@ test("furniture and stairs that failed to load are asked for again", async (t) =
   });
   const campus = campusScene(() => 0), scene = new THREE.Group(), indoor = new THREE.Group();
   campus.add({ id: "AB", base: 0, floors: [{ id: "AB/1", y: 0, group: new THREE.Group() }] } as unknown as Built);
-  const { ensure, stairs } = propMeshes({ scene, camera: new THREE.PerspectiveCamera(), redraw() {}, part: () => indoor, invalidateAO() {} } as unknown as Args[0], campus, () => false);
+  const { ensure, stairs } = propMeshes({ renderer: { async compileAsync() {} }, scene, camera: new THREE.PerspectiveCamera(), redraw() {}, part: () => indoor, invalidateAO() {} } as unknown as Args[0], campus, () => false);
   await ensure();
   await assert.rejects(stairs());
   props = true; // the list comes, the models do not
@@ -45,7 +45,7 @@ test("a shaft is cut with the walls of its floor, and a storey high where they a
     return { id: `AB/${order}`, y: 4 * order, order, group };
   });
   campus.add({ id: "AB", base: 0, floors } as unknown as Built);
-  const props = propMeshes({ scene, camera: new THREE.PerspectiveCamera(), redraw() {}, part: () => new THREE.Group(), invalidateAO() {} } as unknown as Args[0], campus, () => false);
+  const props = propMeshes({ renderer: { async compileAsync() {} }, scene, camera: new THREE.PerspectiveCamera(), redraw() {}, part: () => new THREE.Group(), invalidateAO() {} } as unknown as Args[0], campus, () => false);
   await props.ensure();
   const heights = () => {
     props.restack();
