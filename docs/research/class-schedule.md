@@ -184,7 +184,8 @@ Education, Nursing or Communication and Media Studies, so their classes stay unk
 **Rule.** `scripts/build_class_buildings.py` states it. In short: a course's share of past classes in a building, weighed
 with how well such shares held for that building and kind of class, then turned into odds by the test below. A course with
 no past of its own goes by its subject's. A course the calendar calls "formerly Geology 305" takes that code's past, unless
-that code was split into several courses. Each
+that code was split into several courses. Labs have gone by a second rule since 2026-12-23: the course's past, filled in the
+less there is of it from its subject's (see "A second rule and a model of our own" below). Each
 guess keeps its three likeliest buildings. Every guess is shown with its odds, strong or weak (owner's decision, 2026-12-18;
 the first version, a day older, hid all below 80%).
 
@@ -194,34 +195,34 @@ guess is marked on its own answers. How often buildings given these odds were ri
 
 | Odds given | Lectures | Labs | Tutorials and seminars |
 |---|---|---|---|
-| 10% | 10% of 4036 | 5% of 721 | 10% of 1928 |
-| 20% | 17% of 2580 | 27% of 332 | 23% of 754 |
-| 30% | 35% of 419 | 36% of 767 | 27% of 353 |
-| 40% | none | 25% of 208 | 37% of 151 |
-| 50% | 48% of 200 | 80% of 75 | 29% of 14 |
-| 60% | 55% of 112 | 53% of 81 | none |
-| 70% | 72% of 152 | 34% of 38 | 84% of 57 |
-| 80% | 82% of 83 | 87% of 83 | none |
-| 90% | none | 92% of 1485 | 95% of 688 |
+| 10% | 10% of 4036 | 8% of 1739 | 10% of 1928 |
+| 20% | 17% of 2580 | 42% of 222 | 23% of 754 |
+| 30% | 35% of 419 | 13% of 187 | 27% of 353 |
+| 40% | none | 53% of 378 | 37% of 151 |
+| 50% | 48% of 200 | 35% of 170 | 29% of 14 |
+| 60% | 55% of 112 | 39% of 41 | none |
+| 70% | 72% of 152 | 65% of 147 | 84% of 57 |
+| 80% | 82% of 83 | 82% of 91 | none |
+| 90% | none | 93% of 1454 | 95% of 688 |
 
 The odds are in tens, as the test is no finer. Nothing says more than 90%. Read the table with care:
 
-- Rows with few guesses (labs from 40% to 70%, tutorials at 50%) are an edge effect: leaving a term out moves the edges
-  between odds, and few guesses land there.
+- Labs from 20% to 60% do not rise in order: right 13% to 53% of the time, so read them all as "maybe". Few guesses land
+  there, and leaving a term out moves the edges between odds. The same goes for tutorials at 50%.
 - Fall 2023 covers six departments only and winter 2024 four. Four terms close together are also a weak stand-in for
   Winter 2027.
-- Odds under 5% (right 3% to 4% of the time) and one 80% tutorial are left out here. All counts are under `tested` in
+- Odds under 5% (right 1% to 3% of the time) and one 80% tutorial are left out here. All counts are under `tested` in
   `data/class_buildings.json`.
 
 Best odds of the Winter 2027 main campus sections (business lectures are the 267 at 90%):
 
 | Best odds | Lectures | Labs | Tutorials and seminars |
 |---|---|---|---|
-| 90% | 267 | 519 | 110 |
-| 50% to 80% | 174 | 188 | 146 |
-| 30% to 40% | 135 | 467 | 226 |
-| 20% or less | 765 | 0 | 240 |
-| Unknown: no past | 213 | 132 | 88 |
+| 90% | 267 | 641 | 110 |
+| 50% to 80% | 174 | 214 | 146 |
+| 30% to 40% | 135 | 297 | 226 |
+| 20% or less | 761 | 37 | 240 |
+| Unknown: no past | 214 | 138 | 88 |
 
 - **Most lectures are weak guesses.** They go to shared theatres that change each term.
 - **Business lectures are apart.** Mathison Hall opened in January 2023 and took over half of Haskayne's classes, which broke
@@ -345,6 +346,47 @@ Best odds of the Winter 2027 main campus sections (business lectures are the 267
   them, not the blend. Not shipped: no gain past noise on both numbers. The patch is kept as
   `local/building-guess/arena/size-blend.patch`. These terms have now been scored about eight times, so do not pick
   a ranking by scoring them again.
+
+**A second rule and a model of our own (2026-12-23).** Labs changed, lectures and tutorials did not. Both newcomers go only by
+where a course, its subject and the campus's classes of that kind met, never by class size, time or a building's name.
+
+- *Lab rule:* the course's past, filled in the less there is of it from its subject's courses of the same level (300s, 400s),
+  then the subject's, then the campus's. A term counts half as much every year. It names only buildings the subject used.
+- *Model:* `predict.fit` on five numbers per building: the lab rule's chance, and the share of the course's last term, of the
+  course, of the subject and of the campus there. It learns from terms 2 to 4 years after what they are guessed from, none
+  later than the term known, as "a trap" above asks.
+
+Both were tuned on fall 2019 and winter 2020 (2 years ahead) and fall 2021 and winter 2022 (4 years ahead). A shorter
+half-life for the course's past was the largest gain on labs. The share rule's raw odds as one more number made the model worse
+where few past terms were known. The test to pass was written down first: the mean of two errors (the likeliest building wrong,
+none of the three right) falls in 95% of redraws by course, and neither hit rate falls. Then fall 2022 to winter 2024 was
+scored once, against the share rule as the app ranks it. Likeliest building right, and one of three, counting classes:
+
+| | Share rule | Lab rule | Model |
+|---|---|---|---|
+| Labs (2313 classes, 429 courses) | 75.3%, 85.9% | **75.4%, 90.1%** | 78.2%, 89.3% |
+| Lectures (2667, 1715) | **29.6%, 47.1%** | 29.2%, 52.3% | 30.9%, 51.8% |
+| Tutorials and seminars (1694, 413) | **57.6%, 70.5%** | 55.0%, 70.0% | 53.7%, 74.3% |
+
+Gain in the mean of the two, in points, with the range of 95% of redraws. Bold above is what the app uses.
+
+| | Lab rule over share rule | Model over share rule | Model over lab rule |
+|---|---|---|---|
+| Labs | +2.1 (+0.6 to +3.8) | +3.1 (+0.5 to +5.9) | +1.0 (-0.8 to +3.2) |
+| Lectures | +2.4 (+1.2 to +3.6) | +3.0 (+1.7 to +4.4) | +0.6 (-0.3 to +1.5) |
+| Tutorials and seminars | -1.6 (-4.2 to +1.0) | -0.1 (-1.9 to +1.8) | +1.5 (-0.8 to +4.0) |
+
+- **Labs** take the lab rule. The gain is in the second and third building, not the first. Counting students it is smaller:
+  73.3% and 87.1% before, 73.2% and 87.7% after. The model is not surely better than the lab rule, so the simpler one stays.
+- **Lectures are a close call, and keep the share rule.** The lab rule names the likeliest building less often, so it fails the
+  test as written. The model passes against the share rule but not against the lab rule, which the test asked for. The test did
+  not say what to do when the lab rule itself fails. Counting students the model gains 1.8 points on the likeliest building
+  (17.8% to 19.6%) and loses 3.6 on one of three (39.9% to 36.3%).
+- **Tutorials** keep the share rule. It weighs in each building's own record, and its odds were better too.
+- **The limit** is classes that went where their course had not been: 81% of labs, 62% of tutorials and 39% of lectures met in
+  a building of the course's known past, and 90% to 98% in one of their subject's.
+- The later terms have now been scored about nine times: read a gain of 2 or 3 points with care. The script prints this
+  comparison on every run. Do not tune by it.
 
 **Privacy.** The university removed rooms for safety, so a guess is a building, by course and kind of class, never for one
 section. The course card does show it above the sections, which name their instructors and times, and a building's list of
