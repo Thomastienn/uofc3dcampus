@@ -4,21 +4,22 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Locate, LocateFixed, Minus, Navigation2, Plus, Maximize, Minimize } from "lucide-react";
+import { Compass, Locate, LocateFixed, Minimize, Minus, Navigation2, Plus } from "lucide-react";
 import { useState } from "react";
 import { DropPerson } from "../explore/controls/DropPerson";
 import { MAIN } from "../campus/sites";
 import { MapLegend, MapModePicker } from "../campus/modes/MapModePicker";
-import { size } from "./Header";
+import { size, touch } from "./Header";
 import { actions, type UIState } from "./store";
 
 /** Height the control takes at the bottom right (lg button, card padding, gap), px; the phone floor switcher stops above it. */
 export const LOCATE_H = 56;
 
-/** Locate me at the bottom right (on phones above the sheet, `bottom` px up) beside the map mode picker, the compass and the 2D / 3D switch,
- *  its message, the tracked floor, and in dev mode the raw fix, the tracker state and the recorder. */
+/** Locate me and Layers (how the map looks) at the bottom right, on phones above the sheet, `bottom` px up. A wide screen adds the
+ *  weather, zoom and a compass; a phone shows its compass only while the map is turned. Over them Explore 3D, Locate me's message,
+ *  the tracked floor, and in dev mode the raw fix, the tracker state and the recorder. */
 export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
-  const g = s.gps, legend = s.mapMode !== "none" && !bottom; // over a phone's open sheet it would cover what map is left
+  const g = s.gps, wide = bottom === null, legend = s.mapMode !== "none" && !bottom; // over a phone's open sheet it would cover what map is left
   const [minimal, setMinimal] = useState(false);
   const overview = !s.place && !s.building && !bottom && !s.drone && !s.route && !s.shown;
   if (minimal && overview) return (
@@ -28,8 +29,12 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
       </Card>
     </VStack>
   );
+  // the needle points north on screen: camera/topDown.ts updates its transform directly once per frame
+  const compass = <IconButton size={size} variant={s.headingUp ? "secondary" : "ghost"} onClick={actions.compass}
+    label={s.headingUp ? "Turning with your phone: tap for north up" : s.turned ? "Turn the map north up" : "North up; tap again to turn with your phone"}
+    icon={<Navigation2 size={18} ref={actions.compassNeedle} />} />;
   return (
-    <VStack gap={2} hAlign="end" className="ui-locate" style={bottom === null ? undefined : { bottom: bottom + 8 }}>
+    <VStack gap={2} hAlign="end" className="ui-locate" style={wide ? undefined : { bottom: bottom + 8 }}>
       {g.msg && <Card elevation="low" padding={2}><Text>{g.msg}</Text></Card>}
       {g.floor && <Card elevation="low" padding={2}><Text>{g.floor}</Text></Card>}
       {s.dev && (g.raw || g.track) && (
@@ -41,33 +46,32 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
         </Card>
       )}
       {s.dev && g.on && <Button size={size} elevation="low" label={g.rec === null ? "Record" : `Stop and save (${g.rec})`} onClick={actions.record} />}
-      {s.canExplore && s.campus === MAIN && overview && (
-        <DropPerson />
-      )}
-      <HStack gap={2} vAlign={legend ? "end" : "center"}>
-      {/* the map mode's legend, else the live weather, quietly beside the map controls so the column keeps its height */}
-      {legend ? <MapLegend s={s} /> : s.weather && <Card elevation="low" padding={2}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
-      {bottom === null && !s.drone && !s.route && <Card className="ui-zoom" padding={1} elevation="med">
-        <HStack gap={0.5}>
-          <IconButton size={size} variant="ghost" label="Zoom out" tooltip="Zoom out" icon={<Minus size={18} />} onClick={() => actions.zoom(false)} />
-          <IconButton size={size} variant="ghost" label="Zoom in" tooltip="Zoom in" icon={<Plus size={18} />} onClick={() => actions.zoom(true)} />
-        </HStack>
-      </Card>}
-      <Card className="ui-tools" elevation="med" padding={0.5} style={{ flexShrink: 0 }}>
-        <HStack gap={0.5}>
-          {overview && !s.loading && <IconButton size={size} variant="ghost" label="Hide map controls" tooltip="Hide controls"
-            icon={<Maximize size={18} />} onClick={() => setMinimal(true)} />}
-          <MapModePicker s={s} />
-          {/* the needle points north on screen: camera/topDown.ts updates its transform directly once per frame */}
-          <IconButton size={size} variant={s.headingUp ? "primary" : "ghost"} onClick={actions.compass}
-            label={s.headingUp ? "Turning with your phone: tap for north up" : "North up; tap again to turn with your phone"}
-            icon={<Navigation2 size={18} ref={actions.compassNeedle} />} />
-          <Button size={size} variant="ghost" label={s.topDown ? "2D" : "3D"} tooltip={s.topDown ? "Flat 2D map from above; tap for tilted 3D" : "Tilted 3D map; tap for flat 2D"}
-            onClick={() => actions.setTopDown(!s.topDown)} />
-          <IconButton size={size} label={g.on ? "Centre on my location" : "Show my location"} variant="ghost" isLoading={g.on && !g.fixed}
-            icon={g.on ? <LocateFixed size={18} /> : <Locate size={18} />} onClick={actions.locate} />
-        </HStack>
-      </Card>
+      <HStack gap={2} vAlign="end" className="ui-through">
+        {legend && <MapLegend s={s} />}
+        <VStack gap={2} hAlign="end" className="ui-through">
+          {s.canExplore && s.campus === MAIN && overview && <DropPerson />}
+          <HStack gap={2} vAlign="center" className="ui-through">
+            {/* a wide screen's live weather, quietly beside the map controls so the column keeps its height */}
+            {wide && !legend && s.weather && <Card elevation="low" padding={2}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
+            {wide && !s.drone && !s.route && <Card className="ui-zoom" padding={1} elevation="med">
+              <HStack gap={0.5}>
+                <IconButton size={size} variant="ghost" label="Zoom out" tooltip="Zoom out" icon={<Minus size={18} />} onClick={() => actions.zoom(false)} />
+                <IconButton size={size} variant="ghost" label="Zoom in" tooltip="Zoom in" icon={<Plus size={18} />} onClick={() => actions.zoom(true)} />
+              </HStack>
+            </Card>}
+            {/* a phone's compass is a card of its own, left of the others, so none of them moves when it comes or goes */}
+            {!wide && (s.turned || s.headingUp) && <Card className="ui-tools" padding={1} elevation="med">{compass}</Card>}
+            <Card className="ui-tools" elevation="med" padding={1} style={{ flexShrink: 0 }}>
+              <HStack gap={0.5}>
+                <MapModePicker s={s} weather={!wide} onHide={overview && !s.loading ? () => setMinimal(true) : undefined} />
+                {wide && compass}
+                <IconButton size={size} variant={g.on && s.headingUp ? "secondary" : "ghost"} isLoading={g.on && !g.fixed} onClick={actions.locate}
+                  label={!g.on ? "Show my location" : s.headingUp ? "Turning with your phone: tap to stop" : touch ? "Centre on my location; tap again to turn the map with your phone" : "Centre on my location"}
+                  icon={!g.on ? <Locate size={18} /> : s.headingUp ? <Compass size={18} /> : <LocateFixed size={18} />} />
+              </HStack>
+            </Card>
+          </HStack>
+        </VStack>
       </HStack>
     </VStack>
   );

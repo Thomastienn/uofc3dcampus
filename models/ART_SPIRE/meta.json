@@ -4,10 +4,10 @@
     51.0779009,
     -114.1352516
   ],
-  "height_m": 20.0,
-  "triangles": 508,
-  "bytes": 11128,
-  "bytes_with_texture": 171266,
+  "height_m": 18.4,
+  "triangles": 2480,
+  "bytes": 36992,
+  "bytes_with_texture": 197130,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "ART_SPIRE_md.glb",
-      "triangles": 508,
-      "bytes": 11136,
-      "bytes_with_texture": 171274,
+      "triangles": 870,
+      "bytes": 17268,
+      "bytes_with_texture": 177406,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_SPIRE_lo.glb",
-      "triangles": 508,
-      "bytes": 11136,
-      "bytes_with_texture": 171274,
+      "triangles": 320,
+      "bytes": 8684,
+      "bytes_with_texture": 168822,
       "draw_calls": 1,
       "materials": 1
     }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { NavGraph, NavNode } from "../../../schema/floorplan";
 import { collisions } from "./collision.ts";
 import { blocks, findDoors, indoorSide, outdoorSide, pushes, type Door } from "./doors.ts";
-import { partitions } from "./indoor/partitions.ts";
+import { partitions } from "./indoor/walking/partitions.ts";
 import * as THREE from "three";
 
 const node = (id: string, kind: NavNode["kind"], x: number, z: number): NavNode =>

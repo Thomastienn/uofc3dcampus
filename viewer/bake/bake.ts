@@ -1,11 +1,11 @@
-// Offline: floorplan JSON -> per-building geometry (data/bin/<ID>.bin, <ID>.floors.bin) and per-floor plan
-// primitives (data/floors/<floorId>.json), plus every floor's interior props (data/props.json),
+// Offline: floorplan JSON -> per-building geometry (data/bin/<ID>.bin, <ID>.floors.bin) and the plan
+// primitives of the scanned floors (data/floors/<floorId>.json), plus every floor's interior props (data/props.json),
 // so phones skip JSON parsing and triangulation.
 // Run after build_layout.py: node bake/bake.ts [--strict] [ID ...] (--strict: fail if data/graph/ is stale, else warn;
 // IDs: only those buildings' geometry and props over an earlier full bake, seconds instead of minutes)
 // .bin format: src/bin.ts.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../../schema/floorplan";
@@ -14,7 +14,9 @@ import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "../src/
 import { quantize, type Batch } from "../src/geometry.ts";
 import { findDoors } from "../src/explore/doors.ts";
 import { bakeOsmGround } from "../src/map/ground/osmGround.ts";
+import { BUS_LOOP } from "../src/map/ground/outdoor.ts";
 import { moverLines } from "../src/life/movers/lines.ts";
+import { railway } from "../src/map/ground/rail/line.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
 import type { Places } from "../src/map/places/places.ts";
 import { authoredProps, checkInteriors, type Bounds, type InteriorFile } from "../src/interior/authored.ts";
@@ -23,12 +25,14 @@ import { floorProps } from "../src/interior/planProps/props.ts";
 import { stairWells } from "../src/interior/planProps/wells.ts";
 import { roomProps, type Water } from "../src/interior/roomProps.ts";
 import type { RoomUse } from "../src/interior/roomUse/recipes.ts";
+import { hallSeats } from "../src/interior/roomUse/hallSeats.ts";
 import { studyFurniture } from "../src/interior/roomUse/study.ts";
 import { roomUseProps } from "../src/interior/roomUse/roomUse.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
 import { drawn } from "../src/route/graphs.ts";
 import { BUILDINGS, matchBookable, type Manual } from "../src/booking/match.ts";
 import { interiorInfos } from "./interiorModels.ts";
+import { findWays, partyWalls, plans } from "./linkPlans.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
@@ -146,9 +150,13 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
   const { parts, pack } = batchWriter(), inside = batchWriter();
   const header: { ground: Part[]; floors: BinFloor[] } = {
     ground: parts(blocks, "block"),
-    floors: floors.map(({ plan, shell, areas, ...f }) => f),
+    floors: floors.map(({ plan, shell, cut, areas, ...f }) => f),
   };
-  const floorParts: FloorParts = { floors: floors.map(({ plan, shell, areas }) => ({ areas, parts: [...inside.parts(plan, "wall"), ...inside.parts(shell, "shell", "shell")] })) };
+  const floorParts: FloorParts = { floors: floors.map(({ plan, shell, cut, areas }) => ({ areas, parts: [
+    ...inside.parts(plan, "wall"), ...inside.parts(shell, "shell", "shell"),
+    ...cut ? [...inside.parts(cut.fill, "wall"), ...(["room", "hall", "wet"] as const).flatMap((k) => inside.parts(cut[k], "wall", "wall", k)),
+      ...inside.parts(cut.top, "wall", "wall", "top").map((p) => Object.assign(p, { name: "top" })), ...inside.parts(cut.rim, "wall", "rim")] : [],
+  ] })) };
   const gz = pack(header), gzFloors = inside.pack(floorParts);
   write(`bin/${b.id}.bin`, gz);
   write(`bin/${b.id}.floors.bin`, gzFloors);
@@ -173,11 +181,14 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
         if (q.kind === "item" && !models.has(q.model)) missing.set(q.model, (missing.get(q.model) ?? 0) + 1);
         else p.push(q), useProps++;
       }
+      p.push(...hallSeats(floor, x, graph, places, p));
     }
     props += p.length;
     if (p.length) allProps[floor.id] = p;
     else delete allProps[floor.id];
-    write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
+    // the app draws a scan from its primitives (campus/plan/plans.ts), the other plans from the shapes above; an older bake wrote all
+    if (floors.find((f) => f.id === floor.id)?.raster) write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
+    else rmSync(`${DATA}floors/${floor.id}.json`, { force: true });
   }
   console.log(b.id, (gz.length / 2 ** 20).toFixed(2), "+", (gzFloors.length / 2 ** 20).toFixed(2), "MB gzipped (campus + floors),", props, "props");
 }
@@ -218,7 +229,10 @@ if (existsSync(DATA + "graph/campus.json")) {
     const away = ([x, z]: number[]) => Math.hypot(x - n.point[0], z - n.point[1]);
     return (allProps[n.floorId] ?? []).flatMap((p) => (p.kind === "entrance" ? [[p.x, p.z, p.rot]] : [])).sort((a, b) => away(a) - away(b))[0];
   });
+  const floors = plans();
+  findWays(floors, doors); // what stands at each link: node bake/links.ts lists them
   write("doors.json", JSON.stringify(doors));
+  write("party_walls.json", JSON.stringify(partyWalls(floors)));
   console.log("doors:", doors.filter((d) => !d.to).length, "outside,", doors.filter((d) => d.to).length / 2, "links");
 } else console.warn("WARNING no data/graph: doors.json not written, Explore has no doors to walk through");
 
@@ -226,15 +240,17 @@ if (existsSync(DATA + "graph/campus.json")) {
 // bus routes: data/osm_bus.json from scripts/fetch_osm.py bus; street lights OSM lacks: data/lamps.json from scripts/fetch_lamps.py
 if (existsSync(DATA + "osm_ground.json")) {
   const osm = read("osm_ground.json");
-  const doc = { ...osm, props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
+  const doc = { ...osm, areas: [...osm.areas, BUS_LOOP], props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
     homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring),
-    lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [] };
+    lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
+    spaces: existsSync(DATA + "osm_all.json") ? read("osm_all.json").elements.filter((e: { line?: number[][]; tags?: Record<string, string> }) => e.line && e.tags?.parking_space === "disabled")
+      .map((e: { line: number[][]; tags: Record<string, string> }) => ({ ring: e.line, n: Number(e.tags.capacity) || 1 })) : [] };
   const { tiles, upright, heights, trees, treeKinds, cars, marks, props, propY } = bakeOsmGround(doc, land);
   const header = binWriter().pack({ format: "footing" });
   write("bin/footing.bin", gzipSync(Buffer.concat([header, heights]), { level: 9 }));
   const { parts, pack } = batchWriter();
   const signals = existsSync(DATA + "osm_all.json") ? read("osm_all.json").elements.filter((e: { at?: number[]; tags?: Record<string, string> }) => e.at && e.tags?.highway === "traffic_signals").map((e: { at: number[] }) => e.at) : [];
-  const gz = pack({ ground: [...tiles.flatMap((t) => parts(t, "wall")), ...parts(upright, "wall", "wall", "upright")], trees, treeKinds, cars, marks, props, propY, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : [], signals, cars), banks: snowBanks(doc) });
+  const gz = pack({ ground: [...tiles.flatMap((t) => parts(t, "wall")), ...parts(upright, "wall", "wall", "upright")], trees, treeKinds, cars, marks, props, propY, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : [], signals, cars), banks: snowBanks(doc), rail: railway(doc, land) });
   write("bin/osm.bin", gz);
   // the stops, stations and car parks again, small: search and their tags must not wait for the map (map/places/sources.ts)
   write("marks.json",JSON.stringify({ stops: marks.stops, stations: marks.stations, lots: marks.lots }));

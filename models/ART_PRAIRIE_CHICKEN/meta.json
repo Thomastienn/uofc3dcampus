@@ -5,9 +5,9 @@
     -114.1281177
   ],
   "height_m": 5.6,
-  "triangles": 1124,
-  "bytes": 20808,
-  "bytes_with_texture": 180946,
+  "triangles": 2796,
+  "bytes": 54348,
+  "bytes_with_texture": 214486,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "ART_PRAIRIE_CHICKEN_md.glb",
-      "triangles": 1124,
-      "bytes": 20816,
-      "bytes_with_texture": 180954,
+      "triangles": 1636,
+      "bytes": 36004,
+      "bytes_with_texture": 196142,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_PRAIRIE_CHICKEN_lo.glb",
-      "triangles": 1124,
-      "bytes": 20816,
-      "bytes_with_texture": 180954,
+      "triangles": 906,
+      "bytes": 22632,
+      "bytes_with_texture": 182770,
       "draw_calls": 1,
       "materials": 1
     }

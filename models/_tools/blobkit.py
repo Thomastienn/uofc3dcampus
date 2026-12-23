@@ -1,5 +1,5 @@
 """Organic (sculpted-looking) parts for modelkit builds, and a tier export that builds each tier at
-its own resolution. Used by the ART_* statues (models/ART_KNA_DINO is the worked example).
+its own resolution. Used by the ART_* statues (models/ART_BEAR is the worked example).
 
     import blobkit as bk
     v, f = bk.blob(bk.tube([(x, y, z, r), ...]) + [((x, y, z), r)], tris=6000)
@@ -94,6 +94,14 @@ def pipe(B, pts, r, sw, tint=(1, 1, 1), n=6, caps=True):
     if caps:
         face(B, rings[0], sw, tint, out=tuple(-T[0]))
         face(B, rings[-1], sw, tint, out=tuple(T[-1]))
+
+
+def tubing(B, pts, r, sw, tint=(1, 1, 1), n=8, closed=False):
+    """pipe() shaded round: smooth sides, flat ends; closed joins the last point to the first."""
+    first = len(B.bm.faces)
+    pipe(B, [*pts, *pts[:2]] if closed else pts, r, sw, tint, n, caps=not closed)
+    for f in list(B.bm.faces)[first:]:
+        f.smooth = len(f.verts) == 4 or closed
 
 
 # ---------------------------------------------------------------- blobs ----

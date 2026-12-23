@@ -11,9 +11,9 @@ test("a new build copies unchanged files, fetches changed ones again, drops gone
   assert.deepEqual(carryOver(old, now, ["/a.json", "/floors/AB/F1.json", "/gone.json", "/offline.json"]), { copy: ["/a.json"], refetch: ["/floors/AB/F1.json"] });
 });
 
-test("stats count buildings by floor folder and what is left to download", () => {
-  const s = stats(m({ "/floors/AB/F1.json": "1", "/floors/AB/F2.json": "1", "/floors/ICT/F1.json": "1", "/campus.json": "1" }), ["/floors/AB/F1.json", "/floors/AB/F2.json", "/campus.json"]);
-  assert.deepEqual(s, { buildings: 1, bytes: 30, left: 4, todo: ["/floors/ICT/F1.json"] });
+test("stats count buildings by their floors' file and what is left to download", () => {
+  const s = stats(m({ "/bin/AB.bin": "1", "/bin/AB.floors.bin": "1", "/bin/ICT.floors.bin": "1", "/campus.json": "1" }), ["/bin/AB.bin", "/bin/AB.floors.bin", "/campus.json"]);
+  assert.deepEqual(s, { buildings: 1, bytes: 30, left: 4, todo: ["/bin/ICT.floors.bin"] });
 });
 
 test("bake input and debug output stay out, the shell has the page, code and map", () => {

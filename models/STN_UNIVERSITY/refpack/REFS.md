@@ -62,7 +62,7 @@ Sep 2026 for the roof plan.
 | North gable wall | plain white | [inferred] |
 | Brick storey, west | posts every 2.9 m; bays in BAYS (build.py): brick, windows, two display cases, glazed door, grey service door, stepped sill | rhythm [seen 2005, Jan 2017]; panes, sill panels, doors, cases [seen IMG_8871-8873, Jun 2026], wing [seen IMG_6437, Jun 2023] |
 | Brick storey, east | as the west side | [inferred]; glass and a door there are seen through the west window in IMG_8872 |
-| Shelter | 10.6 x 2.8 m, curved ribbed roof, silver posts, clear walls (drawn as open frames), bench | [seen IMG_8874, IMG_8876, Jun 2026; aerial Sep 2026]; the blue hip roof of 2017 is gone |
+| Shelter | 8.6 x 2.4 m at s 37.9-46.5 [osm, aerial Sep 2026], curved ribbed roof, silver posts, clear walls (drawn as open frames), bench | [seen IMG_8874, IMG_8876, Jun 2026; aerial Sep 2026]; the blue hip roof of 2017 is gone |
 | Bridge | solid concrete parapets with a thin rail; glass screen with the station name above the platform | [seen IMG_8870 Jun 2026]; letters after "UNI" and the screen's west end [inferred] |
 | West landing | portal of square piers with a deep beam, steps with three pipe rails, stair up to a half-height loop (z 2.6) and back to the deck, concrete newels | [seen sv_w_mid_ne Jun 2026, aerial Sep 2026] [osm] [lidar]; the old model had the two flights the wrong way round |
 | Spiral ramp | 2 turns, 2.7 m wide, four pairs of piers inside the ring standing above the ramp | [seen aerial, sv_w_mid Jun 2026]; turn count [lidar: 2.4-3 m per turn] |
@@ -72,9 +72,36 @@ Sep 2026 for the roof plan.
 - Deck height stays 5.6, flat; LiDAR gives 4.9 at the ends and 5.55 in the middle.
 - Steps down to the campus path end at z -1.6 (LiDAR -2.1): the map's ground is higher there.
 - Platform: OSM outline [osm], clipped to stay 1.5 m from both track centre lines; yellow tactile strips [seen].
-- Benches: four on the open platform [seen Jun 2023, positions inferred].
-- Not modelled: tracks, catenary, lamp posts, cabinets, river-stone slope, signs and maps on the platform, wall lamps,
-  the traction substation (way/1329935729), roads, trains.
+- Not modelled: tracks, catenary and its poles, cabinets by the west track, river-stone slope, ticket machines and
+  validators (inside the headhouse, no photo), the lift and inner stair, wall lamps (only in photos before 2012), the
+  traction substation (way/1329935729), roads, trains. No clock is seen in any photo.
+
+## Platform furniture and ends (furniture.py, 2026-12-23)
+
+Positions: City aerial of 16-18 Sep 2026 (0.094 m/px) turned into the (s, v) frame of build.py, 0.6 m taken off v because the
+aerial shows both tracks that much further east than OSM. Heights from shadows: they point due north (solar noon, sun at 41 degrees).
+Looks: Flickr, Andy E. Nystrom, 24917258@N05 (view only): IMG_6145 (53083060872), 6147, 6148 (53084121488), 6150 (53084121428),
+6152 (53084121013), 6153 of 13 Jun 2023; IMG_8466 (55573205064), 8467, 8869 (55573454025), 8870, 8874, 8876, 8877 of Jun 2026.
+
+| Item | Where | Source |
+|---|---|---|
+| Seven cluster light poles, 4.55 m, two lamp arms, navy feet | s -25.8, -18.3, 35.9, 48.3, 55.3, 62.8, 70.1 | [seen aerial, IMG_6148, 8870, 8876] |
+| Speaker or camera on the mast | s -25.8, 48.3, 55.3 | [seen IMG_8870, 8876, 6147] |
+| Next-train display, two six-sided boxes each | s -18.3, 35.9 | [seen aerial, IMG_8874]; screens and text (Tuscany, Somerset, the Red Line's ends) [inferred] |
+| Name signs, navy, white "University", ring, red foot strip | s -17, 34.6, 61.5, 71.4 | [seen IMG_6147, 6148, 8874; shadows and top edges in the aerial]; the symbol in the ring is unread |
+| Information stands with "?" | s 59.9-62.2 (two bays), -20.6..-19.7 | [seen IMG_6148, 6149, 8870]; map and text simplified |
+| "Help" panel | s 63.4, v -1 | [seen IMG_6145, 6147] |
+| Slatted benches with hoops | s 64.9, 68.0 | [seen IMG_6145, 6147, aerial] |
+| Blue recycling bins, round garbage bins | s -19.1, 35.2, 49.1, 70.8; 36.8, 50 | [seen IMG_6153, 8874, 8876, aerial] |
+| Stainless cabinet, 2 m | s 51.6-53.6 | [seen IMG_6152, aerial] |
+| Tactile strip 0.75 m; slab joints; five iron covers | edges | [seen IMG_6148, 6433, aerial]; joint spacing [inferred] |
+| Corner posts with dome cameras | s -29, 75.4 | north-east one [seen IMG_8870], the others by their shadows |
+| Lights under the eaves | both brick walls | west [seen IMG_8466, 8872], east [inferred] |
+| North end: landing, four gates, stair, ramp of 15.4 m, kiosk | s -46.4..-29.3 | [seen IMG_8868, 8869, aerial]; gates [osm nodes 13297283740-43] |
+| South end: landing, gates, stair 4 m wide, ramp with yellow strips, cabinet | s 75.7..94 | [seen aerial]; gate count and railing look [inferred from the north end] |
+| "No Entry" and "Emergency Exit" signs | gates | [seen IMG_8869] and Flickr 4523477144 (2010) |
+| Barrier beside southbound Crowchild | v -8.75 | [seen aerial, refs/commons_2017_bridge_south.jpg] |
+| Wire fence beside northbound, posts 3.1 m, on a low wall north of the bridge | v 11.1 to 10.1 | [seen aerial, IMG_6147, 8868]; between s -18 and 20 [inferred] |
 
 ## Entrances (ak.entrance)
 

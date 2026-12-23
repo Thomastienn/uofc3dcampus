@@ -165,7 +165,7 @@
   outline: 1px solid var(--color-on-dark);
   background: var(--poi) var(--icon) center / 1rem no-repeat;
 }
-.tag.room.exit {
+.tag.room:is(.exit, .print) {
   pointer-events: none;
 }
 /* a pipe or duct shaft or a service space: a tap on it still names it */

@@ -1,20 +1,18 @@
-// A course's card: what the calendar says, when its sections meet in the terms not over, and the building each kind of
-// class is probably in and when it usually meets (where.ts), and its PASS study sessions (pass/); then, folded, the courses that name it, its outlines
-// and the sources. Directions go to a study session's room only: no source says which room a class is in (courses.ts).
-import { Button } from "@astryxdesign/core/Button";
+// A course's card, in the order a student asks: when its sections meet in the terms not over, with their seats and teachers
+// (Sections.tsx), the next deadline and what it needs first; then, folded, its PASS study sessions (pass/), what the calendar
+// says of it, the courses that name it, its outlines, past terms and usual times (where.ts) and the sources. Directions go to
+// a study session's room only: no source says which room a class is in (courses.ts).
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
-import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
-import { Link } from "@astryxdesign/core/Link";
-import { List, ListItem } from "@astryxdesign/core/List";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Spinner } from "@astryxdesign/core/Spinner";
-import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Ban, BookOpen, CalendarClock, History } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { loadAcademic } from "../campus/facts/facts";
 import type { AcademicDates } from "../campus/facts/hours/academic";
 import { campusIso } from "../campus/facts/hours/hours";
@@ -22,25 +20,24 @@ import { Sources } from "../campus/facts/Sources";
 import { isOld, LIMIT, readOn, type FactSource } from "../campus/facts/sources";
 import { sceneDate } from "../life/clock";
 import { FindingGroups } from "../findings/FindingGroups";
-import { foundSources, type Office } from "../findings/found";
+import { foundSources } from "../findings/found";
+import { officeSources } from "../findings/OfficeLine";
 import { inHand, useFound } from "../findings/useFound";
-import { OfficeLine, officeSources } from "../findings/OfficeLine";
+import { Disc } from "../ui/card/Disc";
+import { Fold } from "../ui/card/Fold";
 import { Header, size } from "../ui/Header";
 import { ui, type RoomRef } from "../ui/store";
 import { CourseOutlines, outlineSource } from "./CourseOutlines";
-import { instructors, loadCourses, loadSubject, MAIN, openTerms, rateUrl, seasons, times, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
+import { instructors, loadCourses, loadSubject, openTerms, seasons, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
 import { deadlineSay } from "./deadlines";
 import { LeadsTo } from "./LeadsTo";
 import { PassCard, passSource } from "./pass/PassCard";
 import { loadPass, sessionsOf, type Pass } from "./pass/pass";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
-import { asOf, seatLines, seatsRead } from "./seats";
-import { guessOf, LIKELY, loadWhere, named, odds, rest, usualTimes, whereSource, why, whyUsual, type Guess, type Where } from "./where";
-
-/** The class search's status words, short beside their dot. */
-const STATUS: Record<string, [word: string, dot: "success" | "warning" | "error"]> = { Open: ["Open", "success"], "Wait List": ["Wait list", "warning"], Closed: ["Closed", "error"] };
-const KINDS: Record<string, string> = { LEC: "Lectures", LAB: "Labs", TUT: "Tutorials", SEM: "Seminars" };
+import { asOf, seatsRead } from "./seats";
+import { guessed, KINDS, Sections } from "./Sections";
+import { loadWhere, named, odds, rest, usualTimes, whereSource, why, whyUsual, type Guess, type Where } from "./where";
 
 /** The calendar, the class search for the term shown, and the past lists behind a guessed building.
  *  leads: the card lists courses that name this one. */
@@ -53,20 +50,18 @@ function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, wher
     ...(past ? [{ what: "Past terms", kind: "fact" as const, source: past.source, url: past.url, date: `terms since ${ix.since}` }] : []),
     ...(term && search ? [{ what: `Times${sections.every((s) => s.seats) ? "" : ", seats"} and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched) }] : []),
     ...(seats && search ? [{ what: `Seats and waitlists, ${term!.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(seats), note: "Classes taught together share their seats, so only how many wait for each is shown." }] : []),
-    ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, `${why(g, sections[0].subject)} The university does not publish where classes meet.`)),
+    ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, `${likely(g)} ${why(g, sections[0].subject)} The university does not publish where classes meet.`)),
   ];
 }
 
-/** The kinds of class among the sections whose building is guessed. */
-const guessed = (where: Where | null, sections: Section[]) => [...new Map(sections.map((s) => [s.component, s])).values()].flatMap((s) => {
-  const g = KINDS[s.component] && s.location === MAIN && guessOf(where, s);
-  return g ? [{ k: s.component, g }] : [];
-});
-/** Whether some class has no building to show: none is guessed, or a kind that meets on main campus has no guess. */
-const unplaced = (where: Where | null, sections: Section[]) => {
-  const kinds = guessed(where, sections).map(({ k }) => k);
-  return !kinds.length || sections.some((s) => s.location === MAIN && !kinds.includes(s.component));
-};
+/** The card says the likeliest building only; here are the others too. */
+function likely(g: Guess) {
+  const all = ui.get().buildings, more = rest(g, all);
+  return `${named(g.at[0], all)} ${odds(g.at[0])}${more ? `. ${more.replace(/\.$/, "")}` : ""}.`;
+}
+
+/** What it needs before or with it: always in sight. The other labels (antirequisites, notes) are folded. */
+const NEEDS = /^(Pre|Coreq)/;
 
 /** onRoom: directions to a study session's room. */
 export function CoursePanel({ course: { subject, number, title }, onClose, onOpen, onRoom }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void; onRoom: (r: RoomRef) => void }) {
@@ -77,7 +72,6 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
   const [dates, setDates] = useState<AcademicDates | null>(null);
   const [pass, setPass] = useState<Pass | null>(null);
   const [termId, setTermId] = useState<string>();
-  const [more, setMore] = useState(false);
   useEffect(() => {
     let live = true; // a slow subject must not land on the course opened after it
     setFile(undefined);
@@ -88,7 +82,6 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
     Promise.all([loadPass(), loadAcademic()]).then(([p, d]) => (setDates(d), setPass(p)));
     return () => void (live = false);
   }, [subject]);
-  useEffect(() => setMore(false), [subject, number]);
   const today = campusIso(sceneDate(location.search)).slice(0, 10);
   const found = useFound(`courses/${subject}`), offices = inHand(found)?.offices, code = `${subject} ${number}`;
   const c = file?.courses[number], { min, max } = c?.units ?? { min: 0, max: 0 };
@@ -101,114 +94,72 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
   const study = useMemo(() => sessionsOf(pass, subject, number), [pass, subject, number]);
   const deadline = term && deadlineSay(dates, term.name, file!.sections[number]![term.id]!, today);
   const missing = terms.filter((t) => !offered.includes(t)).map((t) => t.name).join(" or ");
+  const sections = (term && file!.sections[number]![term.id]) ?? [];
+  const requirement = (r: (typeof reqs)[number]) => <Requirement key={r.label + r.text} {...r} self={code} ix={ix} onOpen={onOpen} />;
+  const needs = reqs.filter((r) => NEEDS.test(r.label)), anti = reqs.filter((r) => r.label === "Antirequisites"), notes = reqs.filter((r) => !needs.includes(r) && !anti.includes(r));
+  const before = ix?.since && (past ? `Ran before in ${seasons(past)}.` : `Not seen in a past term since ${ix.since}.`);
+  const runs = (
+    <VStack gap={2}>
+      {before && <Text color="secondary" hasTabularNumbers>{before}</Text>}
+      {usual.length > 0 && <Text type="label" color="secondary">Usual times, if it runs again</Text>}
+      {usual.map((u) => (
+        <HStack key={u.say} gap={2} vAlign="center" wrap="wrap">
+          <Text hasTabularNumbers>{u.say}</Text>
+          <Token size="sm" label={`Guess, ${odds(u)} likely`} />
+        </HStack>
+      ))}
+    </VStack>
+  );
   return (
     <VStack gap={4}>
-      <Header title={`${subject} ${number}`} sub={title} onClose={onClose} />
+      <VStack gap={0} data-peek><Header title={code} sub={title} onClose={onClose} /></VStack>
       {file === undefined ? <Spinner size="sm" />
         : !c ? <Text color="secondary">This course could not be loaded. Check your connection, then open it again.</Text>
         : (
           <>
-            <Text color="secondary" hasTabularNumbers>
-              {[`${min === max ? min : `${min} to ${max}`} units`, c.components.map((k) => k.name).join(", ")].filter(Boolean).join(" · ")}
-            </Text>
-            {about.length > 0 && (
-              <VStack gap={1} hAlign="start">
-                {more ? <VStack gap={2}>{about.map((p, i) => <Text key={i}>{p}</Text>)}</VStack>
-                  : <Text maxLines={3} hasTruncateTooltip={false}>{about.join(" ")}</Text>}
-                <Button size="sm" variant="ghost" label={more ? "Show less" : "Show more"} onClick={() => setMore(!more)} />
-              </VStack>
+            {!term ? <VStack gap={3} data-peek="open"><Text weight="semibold">{`No sections in ${missing || "the coming terms"}.`}</Text>{runs}</VStack> : (
+              <>
+                {offered.length > 1 && (
+                  <SegmentedControl label="Term" layout="fill" size={size} value={term.id} onChange={setTermId}>
+                    {offered.map((t) => <SegmentedControlItem key={t.id} value={t.id} label={t.name} />)}
+                  </SegmentedControl>
+                )}
+                {(offered.length < 2 || missing) && <Text type="label" color="secondary">{[offered.length < 2 && term.name, missing && `Not offered in ${missing}.`].filter(Boolean).join(". ")}</Text>}
+                {/* keyed so a long list closes on the next pick */}
+                <Sections key={code + term.id} sections={sections} where={where} cleared={term.cleared} today={today} offices={offices} onRoom={onRoom} />
+                <Text type="supporting">{[asOf(isOld(term.fetched, LIMIT.sections) ? term.fetched : undefined, seatsRead(sections)).trim(),
+                  sections.some((s) => instructors(s).length) && "Teacher names open a search on Rate My Professors."].filter(Boolean).join(" ")}</Text>
+                {deadline && (
+                  <HStack gap={3} vAlign="center">
+                    <Disc icon={CalendarClock} hue="red" />
+                    <StackItem size="fill"><VStack gap={0}><Text>{deadline.what}</Text><Text type="supporting" hasTabularNumbers>{deadline.when}</Text></VStack></StackItem>
+                  </HStack>
+                )}
+              </>
             )}
-            {reqs.map((r, i) => (
-              <Requirement key={i} {...r} self={`${subject} ${number}`} ix={ix} onOpen={onOpen} />
-            ))}
-            <Divider />
-            <VStack gap={3}>
-              <Heading level={3}>Schedule</Heading>
-              {!term ? <Text color="secondary">{`No sections in ${missing || "the coming terms"}.`}</Text> : (
-                <>
-                  {offered.length > 1 && (
-                    <SegmentedControl label="Term" layout="fill" size={size} value={term.id} onChange={setTermId}>
-                      {offered.map((t) => <SegmentedControlItem key={t.id} value={t.id} label={t.name} />)}
-                    </SegmentedControl>
-                  )}
-                  {deadline && <Text hasTabularNumbers>{deadline}</Text>}
-                  {missing && <Text color="secondary">{`Not offered in ${missing}.`}</Text>}
-                  <Sections sections={file!.sections[number]![term.id]!} where={where} cleared={term.cleared} offices={offices} onRoom={onRoom} />
-                  {/* a guessed building has its Guess tag, and its source says why it is a guess */}
-                  <Text type="supporting">{[asOf(isOld(term.fetched, LIMIT.sections) ? term.fetched : undefined, seatsRead(file!.sections[number]![term.id]!)).trim(),
-                    unplaced(where, file!.sections[number]![term.id]!) && "The university does not publish where classes meet.",
-                    file!.sections[number]![term.id]!.some((s) => instructors(s).length) && "Instructor names open a search on Rate My Professors."].filter(Boolean).join(" ")}</Text>
-                </>
-              )}
-              {ix?.since && <Text color="secondary" hasTabularNumbers>{past ? `Ran before in ${seasons(past)}.` : `Not seen in a past term since ${ix.since}.`}</Text>}
-              {usual.length > 0 && (
-                <VStack gap={2}>
-                  <Text type="label" color="secondary">Usual times, if it runs again</Text>
-                  {usual.map((u) => (
-                    <HStack key={u.say} gap={2} vAlign="center" wrap="wrap">
-                      <Text hasTabularNumbers>{u.say}</Text>
-                      <Token size="sm" label={`Guess, ${odds(u)} likely`} />
-                    </HStack>
-                  ))}
-                </VStack>
-              )}
-            </VStack>
-            {study.length > 0 && <PassCard key={`${subject} ${number} PASS`} pass={pass!} sessions={study} dates={dates} today={today} onRoom={onRoom} />}
-            <Text type="supporting">{[c.career, c.faculty.replace(/^\w+ - /, ""), c.gfcHours && `Hours ${c.gfcHours}`].filter(Boolean).join(" · ")}</Text>
+            {needs.map(requirement)}
             <Divider />
             {/* keyed by course so the sections close on the next pick */}
-            <CollapsibleGroup key={`${subject} ${number}`} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
+            <CollapsibleGroup key={code} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
+              {study.length > 0 && <PassCard pass={pass!} sessions={study} dates={dates} today={today} onRoom={onRoom} />}
+              <Fold value="about" icon={BookOpen} hue="blue" title="About this course" hint={[`${min === max ? min : `${min} to ${max}`} units`, c.components.map((k) => k.name).join(", ")].filter(Boolean).join(" · ")}>
+                <VStack gap={3} paddingBlock={2}>
+                  {about.map((p, i) => <Text key={i}>{p}</Text>)}
+                  {notes.map(requirement)}
+                  <Text type="supporting">{[c.career, c.faculty.replace(/^\w+ - /, ""), c.gfcHours && `Hours ${c.gfcHours}`].filter(Boolean).join(" · ")}</Text>
+                </VStack>
+              </Fold>
+              {anti.length > 0 && <Fold value="anti" icon={Ban} title="Antirequisites" hint="Courses you cannot also get credit for"><VStack gap={3} paddingBlock={2}>{anti.map(requirement)}</VStack></Fold>}
               {leads && <LeadsTo leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
               <CourseOutlines outlines={file!.outlines?.[number]} term={term?.name} />
+              {term && before && <Fold value="past" icon={History} hue="blue" title={usual.length ? "Past terms and usual times" : "Past terms"} hint={before}><VStack paddingBlock={2}>{runs}</VStack></Fold>}
               <FindingGroups found={found} place={code} />
-              {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, (term && file!.sections[number]![term.id]) ?? []),
+              {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, sections),
               ...(usual.length ? ix.credits.filter((c) => c.what.startsWith("Days and start times of past")).map((c) => ({ what: "Usual times", kind: "guess" as const, source: c.source, url: c.url, date: readOn(c.read!), note: whyUsual(usual) })) : []),
-              ...(deadline ? dates!.credits.map((c) => ({ what: `Deadlines, ${term!.name}`, kind: "fact" as const, source: c.source, url: c.url, date: readOn(dates!.fetched) })) : []), ...(study.length ? [passSource(pass!)] : []), ...outlineSource(ix, file!.outlines?.[number]), ...foundSources(inHand(found), [code]), ...officeSources(offices, (term && file!.sections[number]![term.id]) ?? [])]} />}
+              ...(deadline ? dates!.credits.map((c) => ({ what: `Deadlines, ${term!.name}`, kind: "fact" as const, source: c.source, url: c.url, date: readOn(dates!.fetched) })) : []), ...(study.length ? [passSource(pass!)] : []), ...outlineSource(ix, file!.outlines?.[number]), ...foundSources(inHand(found), [code]), ...officeSources(offices, sections)]} />}
             </CollapsibleGroup>
           </>
         )}
     </VStack>
   );
-}
-
-/** The building a kind of class is likeliest in, its odds, and the next likeliest. */
-function Place({ g }: { g: Guess }) {
-  const all = ui.get().buildings, [best] = g.at, more = rest(g, all);
-  return (
-    <>
-      <HStack gap={2} vAlign="center" wrap="wrap">
-        <Text>{`${best.pct >= LIKELY ? "Probably" : "Maybe"} in ${named(best, all)}`}</Text>
-        <Token size="sm" label={`Guess, ${odds(best)} likely`} />
-      </HStack>
-      {more && <Text type="supporting">{more}</Text>}
-    </>
-  );
-}
-
-/** A term's sections, one list per kind (lectures, tutorials...) in the order the class search gives them. */
-function Sections({ sections, where, cleared, offices, onRoom }: { sections: Section[]; where: Where | null; cleared: string | undefined; offices: Record<string, Office> | undefined; onRoom: (r: RoomRef) => void }) {
-  const at = new Map(guessed(where, sections).map(({ k, g }) => [k, g])), today = campusIso(sceneDate(location.search)).slice(0, 10);
-  return [...new Set(sections.map((s) => s.component))].map((k) => (
-    <List key={k} density="compact" edge="flush" header={
-      <VStack gap={1}>
-        <Text type="label" color="secondary">{KINDS[k] ?? k}</Text>
-        {at.has(k) && <Place g={at.get(k)!} />}
-      </VStack>}>
-      {sections.filter((s) => s.component === k).map((s) => {
-        const status = s.seats?.status ?? s.status, [word, dot] = STATUS[status ?? ""] ?? [status, "neutral" as const], who = instructors(s);
-        const lines = s.seats ? seatLines(s.seats, cleared, today) : [];
-        return (
-          <ListItem key={s.section} label={<Text hasTabularNumbers>{times(s)}</Text>}
-            description={lines.length || who.length ? (
-              <VStack>
-                {lines.map((l, i) => <Text key={i} color="secondary" hasTabularNumbers>{l}</Text>)}
-                {who.length > 0 && <Text color="secondary">{who.map((n, i) => <Fragment key={n}>{i > 0 && ", "}<Link href={rateUrl(n)} isExternalLink>{n}</Link></Fragment>)}</Text>}
-                {who.map((n) => offices?.[n] && <OfficeLine key={n} office={offices[n]} who={who.length > 1 ? n : undefined} onRoom={onRoom} />)}
-              </VStack>) : undefined}
-            startContent={<Text weight="semibold" hasTabularNumbers>{s.section}</Text>}
-            endContent={word && <HStack gap={1} vAlign="center"><StatusDot variant={dot} label={word} /><Text color="secondary">{word}</Text></HStack>} />
-        );
-      })}
-    </List>
-  ));
 }

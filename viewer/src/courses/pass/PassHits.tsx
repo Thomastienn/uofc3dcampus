@@ -9,6 +9,7 @@ import type { AcademicDates } from "../../campus/facts/hours/academic";
 import { campusIso } from "../../campus/facts/hours/hours";
 import { sceneDate } from "../../life/clock";
 import { day, loadCourses, type CourseIndex, type CourseRef } from "../courses";
+import { Disc } from "../../ui/card/Disc";
 import { asksPass, loadPass, passToday, type Pass } from "./pass";
 
 export type PassToday = ReturnType<typeof passToday> & { fetched: string };
@@ -27,18 +28,18 @@ export function usePassToday(ix: CourseIndex | null, q: string): PassToday | und
 export function PassOffer({ onOpen }: { onOpen: () => void }) {
   const [n, setN] = useState(0);
   useEffect(() => void loadCourses().then((ix) => ix && load(([p, a]) => p && setN(passToday(p, a, ix, today()).courses.length))), []);
-  return n > 0 && <ListItem label="Study sessions today" description={`PASS, ${count(n)}`} startContent={<Users size={18} />} onClick={onOpen} />;
+  return n > 0 && <ListItem label="Study sessions today" description={`PASS, ${count(n)}`} startContent={<Disc icon={Users} hue="blue" />} onClick={onOpen} />;
 }
 
 export function PassHits({ pass: { courses, say, fetched }, onCourse }: { pass: PassToday; onCourse: (c: CourseRef) => void }) {
   return (
     <>
-      <ListItem align="first-line" startContent={<Users size={18} />} label={courses.length ? `${count(courses.length)} with a study session today` : "No study sessions to list today"}
+      <ListItem align="first-line" startContent={<Disc icon={Users} hue="blue" />} label={courses.length ? `${count(courses.length)} with a study session today` : "No study sessions to list today"}
         description={<Text type="supporting" color="secondary" hasTabularNumbers>
           {`${say || "PASS sessions are group study, not classes. Open a course for the rooms."} Schedule read ${day(fetched)}.`}
         </Text>} />
       {courses.map(({ at, ...c }) => (
-        <ListItem key={`${c.subject} ${c.number}`} label={`${c.subject} ${c.number}`} startContent={<BookOpen size={18} />} onClick={() => onCourse(c)}
+        <ListItem key={`${c.subject} ${c.number}`} label={`${c.subject} ${c.number}`} startContent={<Disc icon={BookOpen} hue="blue" />} onClick={() => onCourse(c)}
           description={<Text type="supporting" color="secondary" hasTabularNumbers>{`${at.map((s) => `${s.start}${s.only ? ` (${s.only})` : ""}`).join(", ")} · ${c.title}`}</Text>} />
       ))}
     </>

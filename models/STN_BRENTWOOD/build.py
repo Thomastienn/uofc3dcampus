@@ -26,7 +26,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import archkit as ak  # noqa: E402
-from lettering import Pen, letters  # noqa: E402
+import bpy  # noqa: E402
+from lettering import CAP, Pen, letters  # noqa: E402
 import modelkit as mk  # noqa: E402
 import numpy as np  # noqa: E402
 
@@ -162,6 +163,7 @@ WHITE = (0.94, 0.95, 0.98)      # bridge and plaza concrete
 SOFFIT = (0.72, 0.70, 0.68)
 CAST = (0.86, 0.86, 0.86)       # shaft and SE bay [sv_SE_plaza #c2baad]
 NAVY = (0.28, 0.33, 0.46)       # railings of the SE landing [sv_SE_plaza]
+DARK_NAVY = (0.09, 0.13, 0.27)  # Calgary Transit sign boards [sv_pN*]
 GREY = (0.62, 0.65, 0.66)       # galvanised railings, canopy steel
 BENCH = (0.35, 0.37, 0.40)      # dark painted steel benches [inferred]
 
@@ -382,8 +384,91 @@ def platform(K):
     for (la, a), (lb, b), (mat, tint) in zip(off, off[1:], look):
         with K.tinted(tint):
             K.poly("lo", mat, [P(u, v + a, 0)[:2] for u, v in la] + [P(u, v + b, 0)[:2] for u, v in lb[::-1]], Z_PLAT)
-    for u in (-20.0, -8.0, 4.0, 13.0):              # benches on the centre line under the canopy
-        bench(K, u, (track_v(T_SW, u) + track_v(T_NE, u)) / 2 - 0.2)
+    mid = lambda u: (track_v(T_SW, u) + track_v(T_NE, u)) / 2
+    for u in (-21.0, -18.5, -8.0, 4.0, 13.0):     # benches on the centre line under the canopy [sv_pN3]
+        bench(K, u, mid(u) - 0.2)
+    furniture(K, mid)
+
+
+def word(K, text, at, h, right):
+    """White lettering as lettering.letters, on straight strokes only: a third of its triangles, for the many small name signs."""
+    cu = bpy.data.curves.new("word", "FONT")
+    cu.body, cu.size, cu.align_x, cu.resolution_u = text, h / CAP, "CENTER", 1
+    ob = bpy.data.objects.new("word", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    with K.tinted((0.95, 0.95, 0.95)):
+        for p in me.polygons:
+            q = [me.vertices[i].co for i in p.vertices]
+            K.face("hi", METAL, [(at[0] + c.x * right[0], at[1] + c.x * right[1], at[2] + c.y) for c in q], (right[1], -right[0], 0))
+    bpy.data.objects.remove(ob)
+    bpy.data.curves.remove(cu)
+
+
+def plate(K, tag, u0, u1, v0, v1, z0, z1, tint, text="", h=0.13, sides=(-1, 1), at=None):
+    """Sign board, its long faces towards -v and +v; text in white on `sides` (hi), centred on `at` along u."""
+    with K.tinted(tint):
+        box(K, tag, METAL, u0, u1, v0, v1, z0, z1, METAL, METAL)
+    for s in sides if text else ():
+        p = P((u0 + u1) / 2 if at is None else at, v1 + 0.012 if s > 0 else v0 - 0.012, (z0 + z1 - h) / 2)
+        word(K, text, p, h, (-s * UX[0], -s * UX[1]))
+
+
+def panel(K, tag, u0, u1, v, z0, z1, tint):
+    """Flat patch on both faces of something 2 |v| thick about the plane `v[0]`."""
+    with K.tinted(tint):
+        for s in (-1, 1):
+            K.face(tag, METAL, [P(u, v[0] + s * v[1], z) for u, z in ((u0, z0), (u1, z0), (u1, z1), (u0, z1))], vec(0, s))
+
+
+def furniture(K, mid):
+    """What stands on the platform in Jul 2026: sign bands under the canopy edges, name boards, map boards, displays, bins, the
+    twin lamps of the open NW end [seen sv_pN*, sv_pS*, positions aerial 2026]."""
+    zb = Z_PLAT + 2.72
+    for i in range(8):                                       # navy bands between the columns
+        u0, u1 = -24.6 + 6.0 * i + 0.9, -24.6 + 6.0 * (i + 1) - 0.9
+        for s in (-1, 1):
+            v = s * 2.75
+            plate(K, "md", u0, u1, v - 0.05, v + 0.05, zb, zb + 0.36, DARK_NAVY, {1: "Brentwood", 5: "Brentwood", 3: "Exit", 7: "Exit"}.get(i, ""), 0.14, (s,), u0 + (1.0 if s < 0 else 3.2))
+    for u in (-16.0, 8.0):                                   # train time displays hung over the middle
+        plate(K, "md", u - 0.15, u + 0.15, -0.9, 0.9, Z_PLAT + 2.6, Z_PLAT + 3.05, (0.10, 0.11, 0.12))
+        with K.tinted((0.85, 0.42, 0.12)):
+            for d in (-1, 1):
+                on_u(K, "hi", METAL, u + d * 0.156, d, [(-0.7, Z_PLAT + 2.72), (0.7, Z_PLAT + 2.72), (0.7, Z_PLAT + 2.8), (-0.7, Z_PLAT + 2.8)])
+    for u, s in ((-51.0, -1), (-25.3, -1), (1.2, -1), (-51.0, 1), (-25.3, 1), (0.2, 1)):   # name boards across the tracks, read from the platform
+        v = (track_v(T_SW, u) - 2.75) if s < 0 else (track_v(T_NE, u) + 2.75)
+        plate(K, "md", u - 1.3, u + 1.3, v - 0.04, v + 0.04, Z_PLAT + 0.75, Z_PLAT + 1.4, DARK_NAVY, "Brentwood", 0.24, (-s,))
+        sticks(K, "md", 0.05, [((u + d, v, -street_drop(u + d, v)), (u + d, v, Z_PLAT + 1.45)) for d in (-1.36, 1.36)], (0.72, 0.70, 0.66))
+    for u, n in ((-74.0, 3), (-31.3, 3)):                    # map boards: white panels under a navy head
+        v = mid(u) + 0.3
+        for k in range(n):
+            a = u + (k - n / 2) * 1.05
+            plate(K, "md", a + 0.04, a + 1.01, v - 0.05, v + 0.05, Z_PLAT + 0.05, Z_PLAT + 1.95, (0.86, 0.87, 0.87))
+            panel(K, "hi", a + 0.2, a + 0.85, (v, 0.056), Z_PLAT + 0.75, Z_PLAT + 1.65, (0.62, 0.68, 0.66))
+        plate(K, "md", u - n * 0.525, u + n * 0.525, v - 0.06, v + 0.06, Z_PLAT + 1.95, Z_PLAT + 2.2, DARK_NAVY)
+    for v in (-1.3, 1.0):                                    # pair of cabinets across the platform
+        plate(K, "md", -45.3, -44.7, mid(-45) + v - 0.65, mid(-45) + v + 0.65, Z_PLAT, Z_PLAT + 2.1, (0.72, 0.74, 0.75))
+    for u in (-74.6, -67.5, -55.3, -48.0, -40.6, -33.2):     # twin lamps, navy foot
+        v = mid(u)
+        sticks(K, "md", 0.07, [((u, v, Z_PLAT), (u, v, Z_PLAT + 5.0))], (0.70, 0.72, 0.73))
+        sticks(K, "hi", 0.1, [((u, v, Z_PLAT), (u, v, Z_PLAT + 0.35))], DARK_NAVY)
+        sticks(K, "hi", 0.04, [((u, v - 1.7, Z_PLAT + 5.2), (u, v, Z_PLAT + 4.9)), ((u, v + 1.7, Z_PLAT + 5.2), (u, v, Z_PLAT + 4.9))], (0.70, 0.72, 0.73))
+        sticks(K, "md", 0.09, [((u, v + s * 1.2, Z_PLAT + 5.12), (u, v + s * 2.0, Z_PLAT + 5.22)) for s in (-1, 1)], (0.80, 0.82, 0.82))
+        if u in (-48.0, -33.2):                       # station name on the pole
+            plate(K, "md", u - 2.2, u - 0.1, v - 0.05, v + 0.05, Z_PLAT + 2.75, Z_PLAT + 3.2, DARK_NAVY, "Brentwood", 0.18, (-1 if u > -40 else 1,))
+    for u in (-65.0, -36.0):
+        bench(K, u, mid(u) - 1.1)
+    for u in (-51.6, 7.0):                                   # blue recycling box and a dark bin
+        v = mid(u) + 0.6
+        plate(K, "md", u - 0.35, u + 0.35, v - 0.3, v + 0.3, Z_PLAT, Z_PLAT + 1.35, (0.07, 0.20, 0.50))
+        panel(K, "hi", u - 0.2, u + 0.2, (v, 0.306), Z_PLAT + 0.5, Z_PLAT + 0.85, (0.92, 0.92, 0.9))
+        with K.tinted((0.14, 0.15, 0.16)):
+            ak.cylinder(K, P(u + 0.9, v, 0)[:2], 0.27, Z_PLAT, Z_PLAT + 0.95, METAL, METAL, n=8, tag="md")
+
+
+def street_drop(u, v):
+    """Metres the drawn ground at station-frame (u, v) lies under z = 0."""
+    return -street(u, v) + 0.1
 
 
 def rooflight(K, u0, u1, z):
@@ -830,7 +915,7 @@ def bridges(K):
     pier(K, 9.25, 64.8, zl - 0.35, 0.25)
     # SW bridge (way/270483740) over the SB lanes to the bus loop
     deck(K, -92.3, -7.9, (2,), {BR_U1: [(-53.4, -51.4)], BR_U0: [(-53.4, -51.5), (-91.5, -86.5)]})
-    for v in (-8.75, -30.0, -49.0, -71.0, -91.3):
+    for v in (-8.75, -30.0, -55.0, -71.5, -91.3):       # -55 and -71.5 by their bearing in Street View
         pier(K, 55.0, v, soff)
     flight(K, (BR_U0, -52.45), (47.2, -51.9), 1.9, DECK, zl)                  # way/23457818
     landing(K, 45.6, 47.2, -52.9, -50.9, zl)

@@ -1,10 +1,10 @@
 """Shared pieces for the Calgary Transit buses (build_bus.py): looks, the spec, flat livery walls on the body, sign
-panels (recorded for buses.json), wheels, mirrors, roof pods, spoiler, bellows and the lo block.
+panels (recorded for buses.json), roof pods, bellows and the lo block.
 
 Kinds work in d = metres back from the front bumper (the spec sheet's numbers, local/refs/calgary_buses.md); Y(S, d)
 turns d into the model frame (propkit: +X right, +Y back, +Z up, front -Y), so a pivot kind (an XD60 section) only
-moves its origin S["o"]. Side s = KERB = -1 is the kerb side with the doors. Livery walls lie 4 mm off the body,
-details 6-9 mm, sign panels OFF = 8 mm: never coplanar, so no z-fighting.
+moves its origin S["o"]. Side s = KERB = -1 is the kerb side with the doors. Livery walls lie 4 mm off the body, the
+window band 7 mm, doors 9, panes 12-14, trims 17, sign panels OFF = 20 mm: never coplanar, so no z-fighting.
 """
 
 import math
@@ -15,29 +15,22 @@ import propshapes as ps
 WHITE = ck.PAINT                              # #F2F2F0 body
 RED = ("white", (0.85, 0.07, 0.19))           # Calgary Transit red #C8102E
 TAUPE = ("white", (0.45, 0.41, 0.38))         # warm grey skirt #6B625B (white swatch: not metallic)
-BAND = ck.GLASS                               # black window band #1E2328
-PILLAR = ("glass_black", (0.6, 0.6, 0.6))     # window pillars, a shade under the glass
+GLASS = ("grey_mid", (0.40, 0.48, 0.55))      # tinted panes, a shade above their black frames in any light
+FRAME = ("grey_dark", (0.38, 0.38, 0.38))     # window band, pillars and door frames, matt against the glass
 BLACK = ("grey_dark", (0.5, 0.47, 0.42))      # bumpers, grilles #1A1A1A
 SIGN = ("grey_dark", (0.30, 0.30, 0.30))      # unlit LED sign face; the viewer lays the text TEXT in front of it
-FOLD, FOLD_DK = ("grey_mid", (0.80, 0.80, 0.80)), ("grey_mid", (0.62, 0.62, 0.62))   # bellows
+FOLD, FOLD_DK = ("white", (0.92, 0.93, 0.95)), ("white", (0.74, 0.75, 0.77))   # bellows; the baked AO darkens the folds
 KERB = -1
 W = 1.295                                     # half width: 2.59 m
-OFF, TEXT = 0.008, 0.007
+OFF, TEXT = 0.020, 0.007
 SIGNS = {}                                    # kind -> {cell: {"cell", "o", "a", "b"}} (glTF frame), for buses.json
 
 
-def spec(kind, stations, axles, o=None, **kw):
-    """carkit spec plus the d frame. stations: [(d, z_under, z_top, width factor)] front to back; axles: d; o: d of
-    the origin (default the middle)."""
-    d0, d1 = stations[0][0], stations[-1][0]
+def spec(kind, d0, d1, sec, o=None, W=W):
+    """d0, d1: ends of the body; sec: cross-section [(z, half width)] underside to roof, flat up to its second height
+    (zs), then turning in; o: d of the origin (default the middle)."""
     o = (d0 + d1) / 2 if o is None else o
-    S = dict(kind=kind, o=o, W=W, r=0.50, tw=0.30, shoulder=2.92, arch=0.58, arch_off=0.009, hub_look=ck.CHROME,
-             paint=WHITE, d0=d0, d1=d1, st=stations)
-    S.update(kw)
-    S["body"] = [(d - o, zb, zt, wf) for d, zb, zt, wf in stations]
-    S["axles"] = tuple(d - o for d in axles)
-    S["yc"] = (d0 + d1) / 2 - o
-    return S
+    return dict(kind=kind, o=o, W=W, d0=d0, d1=d1, sec=sec, zs=sec[1][0], yc=(d0 + d1) / 2 - o)
 
 
 def Y(S, d):
@@ -94,29 +87,6 @@ def sidepoly(B, S, x, pts, look, off=0.004):
     return ps.face(B, [(x + s * off, Y(S, d), z) for d, z in pts], look, (s, 0, 0))
 
 
-def corners(S, front):
-    """The tapered stations at the front (rear) end, end station first, up to the first full-width one."""
-    out = []
-    for t in (S["st"] if front else S["st"][::-1]):
-        out.append(t)
-        if t[3] >= 1:
-            break
-    return out
-
-
-def wrap(B, S, front, z0, z1, look, off=0.004, face=True, segs=None):
-    """Band z0..z1 round the front (rear) corners and (face) across the end face; segs: only the first n corner
-    segments from the end."""
-    st = corners(S, front)
-    pairs = list(zip(st, st[1:]))[:segs]
-    for s in (-1, 1):
-        for a, b in pairs:
-            wall(B, S, (s * S["W"] * a[3], a[0]), (s * S["W"] * b[3], b[0]), z0, z1, look, off)
-    if face:
-        w = S["W"] * st[0][3]
-        wall(B, S, (-w, st[0][0]), (w, st[0][0]), z0, z1, look, off)
-
-
 def endpoly(B, S, d, pts, look, off=0.004):
     """Convex polygon [(x, z)] on the end face at d (front or rear, by side of the middle), `off` out."""
     n = -1 if Y(S, d) < S["yc"] else 1
@@ -125,12 +95,6 @@ def endpoly(B, S, d, pts, look, off=0.004):
 
 def end(B, S, d, x0, x1, z0, z1, look, off=0.004):
     return endpoly(B, S, d, [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], look, off)
-
-
-def disc(B, S, d, x, z, r, look, n=8, off=0.008, rz=None):
-    """Round (rz: oval) lamp on the end face."""
-    a = [2 * math.pi * (k + 0.5) / n for k in range(n)]
-    return endpoly(B, S, d, [(x + r * math.cos(t), z + (rz or r) * math.sin(t)) for t in a], look, off)
 
 
 def sign(B, S, cell, c, n, w, h):
@@ -148,30 +112,15 @@ def sign(B, S, cell, c, n, w, h):
                                                  a=g((w * rx, w * ry, 0)), b=g((0, 0, h)))
 
 
-def wheels(P, S, axles=None):
-    ck.wheels(P.md_only, S, 8, 3, hub=False, axles=axles)
-    ck.wheels(P.hi, S, 12, 5, axles=axles)
-
-
 def rod(B, p, q, t, look):
-    """Square bar of side t from p to q (3D): mirror arms."""
+    """Square bar of side t from p to q (3D), open ends: mirror arms, bike rack."""
     u = [b - a for a, b in zip(p, q)]
     v = (u[1], -u[0], 0.0) if abs(u[0]) + abs(u[1]) > 1e-6 else (1.0, 0.0, 0.0)
     w = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
     nv, nw = math.hypot(*v), math.hypot(*w)
     sq = lambda c: [tuple(ci + t / 2 * (a * vi / nv + b * wi / nw) for ci, vi, wi in zip(c, v, w))
                     for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    ps.solid(B, [sq(p), sq(q)], look, (True, True))
-
-
-def mirrors(B, S, d=0.12, z=2.62, reach=0.20, ahead=0.30, h=0.42, look=BLACK):
-    """Mirrors on arms from the front corners, hanging ahead of the windscreen corners."""
-    for s in (-1, 1):
-        x = s * S["W"] * ck.lerp_at(S, Y(S, d), 3)
-        tip = (s * (S["W"] + reach), Y(S, d - ahead), z - 0.10)
-        rod(B, (x - s * 0.03, Y(S, d), z), tip, 0.04, look)
-        ps.box(B, *sorted((s * (S["W"] + reach - 0.07), s * (S["W"] + reach + 0.07))), tip[1] - 0.05, tip[1] + 0.05,
-               tip[2] - h, tip[2] + 0.03, look, bottom=True)
+    ps.solid(B, [sq(p), sq(q)], look, (False, False))
 
 
 def ring(y, zb, zt, w):
@@ -187,19 +136,9 @@ def pod(B, S, d0, d1, zt, w, look=WHITE, ramp=0.3, zb=3.0):
     ps.solid(B, [ring(Y(S, d), zb, z, w * f) for d, z, f in st], lambda k, i: None if i == 0 else look, (True, True))
 
 
-def spoiler(B, S, d0, zt, w, look=RED):
-    """Rear roof fairing: a wedge from the roof at d0 up to zt at the back (2 cm inside the rear face); returns the
-    d of its back face for grille slots."""
-    d1, zr = S["d1"] - 0.02, S["st"][-1][2] - 0.05
-    prof = [(d0, 3.0), (d1, zr), (d1, zt), (d1 - 0.35, zt)]
-    ps.solid(B, [[(x, Y(S, d), z) for d, z in prof] for x in (-w, w)], lambda k, i: None if i == 0 else look,
-             (True, True))
-    return d1
-
-
 def bellows(P, S, d0, d1, w, zt, folds=8, zb=0.40):
     """Grey accordion from d0 to d1: plain in md / lo, folds in hi. No faces at its ends or underside."""
-    rings = lambda n: [ring(Y(S, d0 + (d1 - d0) * j / n), zb, zt - 0.05 * (j % 2), w - 0.05 * (j % 2))
+    rings = lambda n: [ring(Y(S, d0 + (d1 - d0) * j / n), zb, zt - 0.03 * (j % 2), w - 0.03 * (j % 2))
                        for j in range(n + 1)]
     plain = lambda k, i: None if i == 0 else FOLD
     ps.solid(P.lo_only, rings(1), plain, (False, False))

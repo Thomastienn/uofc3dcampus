@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import type { BuiltFloor } from "../../campus/scene";
-import { partitions } from "../indoor/partitions.ts";
+import { partitions } from "../indoor/walking/partitions.ts";
 import { obstacles, reshape } from "./plan.ts";
 
 type P = [number, number];

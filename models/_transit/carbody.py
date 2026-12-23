@@ -1,240 +1,221 @@
-"""C-Train car geometry shared by every kind (build_ctrain.py): lofted carbody with livery bands, cab ends,
-articulation, window and door patches, trucks, pantograph. A kind is a Car spec plus livery functions.
+"""C-Train carbody as one surface with the livery cut into it, shared by every kind (build_ctrain.py). Running gear: gear.py.
 
-Frame: +X along the car, +Y across, +Z up, metres, origin at the car centre on top of rail (z = 0).
-The car is mirror-symmetric in X except the pantograph (on the +X half). Nothing reaches past the
-coupler faces at +-L/2, so the viewer can butt cars end to end by bounding-box length.
+Frame: +X along the car, +Y across, +Z up, metres, origin at the car centre on top of rail (z = 0). A quarter of the shell is
+P(s, z): s = 0..m runs over the cab plan points from the front centre round the corner to the cab's rear edge, beyond m it is
+metres back along the body side. The other quarters are mirrored. Overlays use side(x, z) and front(y, z), points on that surface.
 """
 
 import math
 
+import bpy
+
 import propshapes as ps
+from lettering import CAP
 
 ONE = ps.ONE
 GLASS = ("glass_black", ONE)
-SEAM = ("grey_dark", (0.45, 0.45, 0.45))     # door gaps, bellows, underframe
-TRUCK = ("grey_dark", (0.6, 0.6, 0.6))
-WHEEL = ("grey_dark", (0.42, 0.42, 0.42))
-STEEL = ("metal_light", (0.8, 0.8, 0.8))
-ROOFBOX = ("grey_mid", ONE)
-GRILLE = ("grey_dark", (0.8, 0.8, 0.8))
-LAMP = ("metal_light", ONE)
-
-ZB = 0.55            # carbody underside above top of rail (skirt bottom), datasheet drawings
-EAVE = 3.10          # top of the vertical side
-GAUGE = 1.435
-WHEELBASE = 1.8      # power and centre trucks, Siemens datasheets
-R_WHEEL = 0.36       # 720 mm new wheel
-ART = 0.30           # half length of the articulation (bellows) gap
-OFF = 0.004          # patch lift over a face (no coplanar faces)
-
-# Edge band names of the full section, bottom to roof edge (one per profile segment); then the flat roof.
-BANDS = ("tuck", "skirt", "red", "belt", "win", "upper", "shoulder", "roofside")
-LO_BANDS = ("skirt", "red", "belt", "win", "upper", "roofside")
+SEAM = ("grey_dark", (0.30, 0.30, 0.30))     # door gaps, rubber, underframe
+OFF = 0.006          # overlay lift over the shell; stacked overlays use multiples
+QUARTERS = [(sx, sy) for sx in (1, -1) for sy in (1, -1)]
 
 
-class Car:
-    """Dimensions of one car type. Positions along X are from the car centre (articulation) on one half."""
-
-    def __init__(self, **kw):
-        self.__dict__.update(kw)
-        self.W = self.width / 2
-
-    def wave(self, x):
-        """(skirt top z, red band top z) at |x|: the livery 'wave' rolls once along each half."""
-        a = 2 * math.pi * x / self.H
-        return self.skirt_z + self.skirt_amp * math.sin(a + 0.6), self.red_z + self.red_amp * math.sin(a)
-
-    def nose(self, x):
-        """(width scale, roof drop, rake fraction t) at |x|; 1, 0, 0 behind the cab nose."""
-        d = self.H - x
-        if d >= self.nose_d[0][0]:
-            return 1.0, 0.0, 0.0
-        for (d0, s0, r0), (d1, s1, r1) in zip(self.nose_d, self.nose_d[1:]):
-            if d1 <= d <= d0:
-                f = (d0 - d) / (d0 - d1)
-                return s0 + f * (s1 - s0), r0 + f * (r1 - r0), 1 - d / self.nose_d[0][0]
-        return self.nose_d[-1][1], self.nose_d[-1][2], 1.0
+def lerp(keys, x):
+    """Piecewise linear through sorted (x, value) keys, flat outside; values may be tuples."""
+    if x <= keys[0][0]:
+        return keys[0][1]
+    for (xa, a), (xb, b) in zip(keys, keys[1:]):
+        if x <= xb:
+            f = (x - xa) / (xb - xa)
+            return tuple(p + f * (q - p) for p, q in zip(a, b)) if isinstance(a, tuple) else a + f * (b - a)
+    return keys[-1][1]
 
 
-def profile(car, x, lo=False):
-    """Half section at |x| as (|y|, z), bottom to the flat-roof edge."""
-    W = car.W
-    if lo:
-        return [(W - 0.08, ZB), (W, car.skirt_z), (W, car.red_z), (W, car.sill), (W, car.head), (W, EAVE), (W - 0.36, car.roof)]
-    skirt, red = car.wave(x)
-    return [(W - 0.10, ZB), (W, ZB + 0.10), (W, skirt), (W, red), (W, car.sill), (W, car.head), (W, EAVE),
-            (W - 0.12, car.roof - 0.12), (W - 0.40, car.roof)]
+def wave(keys):
+    """Smooth curve through sorted (x, z) keys (cosine between them): a livery stripe's edge."""
+    def f(x):
+        x = min(max(x, keys[0][0]), keys[-1][0])
+        for (xa, a), (xb, b) in zip(keys, keys[1:]):
+            if x <= xb:
+                return a + (b - a) * (1 - math.cos(math.pi * (x - xa) / (xb - xa))) / 2
+    return f
 
 
-def ring(car, x, sign, inset=False, lo=False):
-    """Closed loop at x = sign * |x|: right side (-y) bottom to top, then left side top to bottom."""
-    pts = profile(car, x, lo)
-    s, drop, t = car.nose(x)
+class Shell:
+    """section: (z, half width) of the body, bottom to roof edge. cab: (z, [(x, y), ...]) plan points from the front centre
+    towards cab_x, whose own point is added; the same number of points in every row."""
+
+    def __init__(self, cab_x, section, cab):
+        self.cab_x, self.section, self.cab = cab_x, section, cab
+        self.W = max(w for _, w in section)
+        self.z0, self.top = section[0][0], section[-1][0]
+        self.m = len(cab[0][1])
+        self.kinks = sorted({round(z, 4) for z, _ in section} | {round(z, 4) for z, _ in cab})
+
+    def far(self, points, rows):
+        """A cheaper shell for the far tier: only these cab plan points and rows, the side one flat wall and a roof slope."""
+        flat = [self.section[0], next((z, w) for z, w in self.section if z > 3.05), self.section[-1]]
+        return Shell(self.cab_x, flat, [(z, [p[i] for i in points]) for z, p in self.cab if z in rows])
+
+    def plan(self, z):
+        """Cab outline at height z: [(x, y), ...] from the front centre to (cab_x, half width)."""
+        rows = [[(r[0], p) for r in self.cab for p in (r[1][i],)] for i in range(self.m)]
+        return [lerp(k, z) for k in rows] + [(self.cab_x, lerp(self.section, z))]
+
+    def P(self, s, z):
+        if s >= self.m:
+            return self.cab_x - (s - self.m), lerp(self.section, z), z
+        pl, i = self.plan(z), int(s)
+        (xa, ya), (xb, yb) = pl[i], pl[i + 1]
+        return xa + (s - i) * (xb - xa), ya + (s - i) * (yb - ya), z
+
+    def x_of(self, s):
+        """Plan x used to look a livery curve up."""
+        return self.P(s, 1.3)[0]
+
+    def side(self, x, z, sy=1, off=0.0):
+        """Point on the car side at x (signed), lifted off along the side's slope."""
+        def y(ax, z):
+            pl = self.plan(z)[::-1]
+            return lerp(self.section, z) if ax <= self.cab_x else lerp([(px, py) for px, py in pl], ax)
+        ax = abs(x)
+        dy = (y(ax, z + 0.01) - y(ax, z - 0.01)) / 0.02
+        dx = (y(ax + 0.01, z) - y(ax, z)) / 0.01 if ax > self.cab_x else 0.0
+        k = off / math.sqrt(1 + dy * dy + dx * dx)
+        return x - math.copysign(1, x) * dx * k, sy * (y(ax, z) + k), z - dy * k
+
+    def front(self, y, z, sx=1, off=0.0):
+        """Point on the cab front at y (signed), lifted off along the front's rake."""
+        def x(ay, z):
+            return lerp([(py, px) for px, py in self.plan(z)], ay)
+        ay = abs(y)
+        dz, dy = (x(ay, z + 0.01) - x(ay, z - 0.01)) / 0.02, (x(ay + 0.01, z) - x(ay, z)) / 0.01
+        k = off / math.sqrt(1 + dz * dz + dy * dy)
+        return sx * (x(ay, z) + k), y - math.copysign(1, y) * dy * k, z - dz * k
+
+
+def tri_face(B, pts, look, flip=False, smooth=False):
+    """Face from points wound counter-clockwise seen from outside; repeated points are dropped, a sliver is skipped."""
     out = []
-    for y, z in pts:
-        if inset:                                  # bellows: narrower and lower than the body
-            y, z = 0.93 * y, min(max(z, ZB + 0.12), car.roof - 0.10)
-        if drop and z > car.head:
-            z -= drop * (z - car.head) / (car.roof - car.head)
-        rake = t * car.rake * max(0.0, z - 1.3) / (car.roof - 1.3)
-        out.append((sign * (x - rake), -y * s, z))
-    return out + [(px, -py, pz) for px, py, pz in reversed(out)]
+    for p in pts:
+        if not any(math.dist(p, q) < 0.0015 for q in out):
+            out.append(p)
+    if len(out) < 3:
+        return
+    sw, tint = look
+    B.face(out[::-1] if flip else out, B.uv_flat(sw, out), tint).smooth = smooth
 
 
-def stations(car, lo=False):
-    """Sorted (x, inset) for the whole car, -H .. +H."""
-    if lo:
-        half = [(car.H - car.nose_d[0][0], False), (car.H, False)]
-    else:
-        n = max(2, round(car.H - car.nose_d[0][0]))
-        xs = {ART + (car.H - car.nose_d[0][0] - ART) * k / n for k in range(n + 1)}
-        xs = {round(x, 4) for x in xs | {car.cab_x} | {car.H - d for d, _, _ in car.nose_d}}
-        half = [(ART - 0.02, True)] + [(x, False) for x in sorted(xs)]
-    return [(-x, i) for x, i in reversed(half)] + half
+def skin(B, sh, cols, bands, roof, smooth=lambda s, z: False):
+    """The whole shell. cols: s breaks, front to articulation; bands(s_mid) -> [(top(x), look), ...] bottom to top; the
+    first top is the foot (its look is unused)."""
+    for sa, sb in zip(cols, cols[1:]):
+        xa, xb = sh.x_of(sa), sh.x_of(sb)
+        st, kinks = bands((sa + sb) / 2), sh.kinks if sa < sh.m else [round(z, 4) for z, _ in sh.section]
+        for (f, _), (g, look) in zip(st, st[1:]):
+            for k0, k1 in zip(kinks, kinks[1:]):
+                q = _clip([(p[1], p[0]) for p in ((0, f(xa)), (1, f(xb)), (1, max(f(xb), g(xb))), (0, max(f(xa), g(xa))))], k0, k1)
+                pts = [sh.P(sa + t * (sb - sa), z) for z, t in q]
+                for sx, sy in QUARTERS:
+                    tri_face(B, [(sx * x, sy * y, z) for x, y, z in pts], look, sx * sy < 0,
+                             smooth((sa + sb) / 2, (k0 + k1) / 2))
+        a, b = sh.P(sa, sh.top), sh.P(sb, sh.top)
+        for sx in (1, -1):                                                              # flat roof
+            tri_face(B, [(sx * a[0], -a[1], a[2]), (sx * a[0], a[1], a[2]), (sx * b[0], b[1], b[2]), (sx * b[0], -b[1], b[2])],
+                     roof(sa), sx < 0, smooth((sa + sb) / 2, sh.top + 0.01))
 
 
-def body(B, car, side, front, lo=False):
-    """Lofted carbody, both cab fronts as horizontal strips. side(xm, band) / front(band) -> look."""
-    st = stations(car, lo)
-    rings = [ring(car, abs(x), 1 if x > 0 else -1, i, lo) for x, i in st]
-    bands = LO_BANDS if lo else BANDS
-    n = len(bands)
-
-    def look(k, i):
-        (xa, ia), (xb, ib) = st[k], st[k + 1]
-        if ia and ib:
-            return SEAM                                         # bellows
-        if i == n:
-            band = "roof"
-        elif i == 2 * n + 1:
-            band = "bottom"
-        else:
-            band = bands[i if i < n else 2 * n - i]
-        return side(abs(xa + xb) / 2, band) if band != "bottom" else SEAM
-
-    ps.solid(B, rings, look, caps=(False, False))
-    for r, sign in ((rings[0], -1), (rings[-1], 1)):
-        for i, band in enumerate(bands):
-            a, b, c, d = r[i], r[-1 - i], r[-2 - i], r[i + 1]       # right, left (bottom), left, right (top)
-            ps.face(B, [a, b, c, d], front(band), (sign, 0, 0))
-    return rings
+def rrect(x0, x1, z0, z1, r, n=3):
+    """Rounded rectangle, counter-clockwise from the lower left."""
+    if not r:
+        return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+    out = []
+    for cx, cz, a0 in ((x0 + r, z0 + r, 180), (x1 - r, z0 + r, 270), (x1 - r, z1 - r, 0), (x0 + r, z1 - r, 90)):
+        out += [(cx + r * math.cos(math.radians(a0 + 90 * k / n)), cz + r * math.sin(math.radians(a0 + 90 * k / n))) for k in range(n + 1)]
+    return out
 
 
-def front_quad(rings, sign, i):
-    """Strip i of a cab front as a quad wound for ps.patch (u across the car, v up, normal outward)."""
-    r = rings[-1] if sign > 0 else rings[0]
-    a, b, c, d = r[i], r[-1 - i], r[-2 - i], r[i + 1]
-    return [a, b, c, d] if sign > 0 else [b, a, d, c]
+def on_side(B, sh, poly, look, lift=1, quarters=QUARTERS):
+    """A polygon (x, z), counter-clockwise, on the car side in each quarter; x is measured from the car centre."""
+    for sx, sy in quarters:
+        tri_face(B, [sh.side(sx * x, z, sy, lift * OFF) for x, z in poly], look, sx * sy > 0)
 
 
-def side_rect(B, car, x0, x1, z0, z1, look, off=OFF, mirror_x=True):
-    """Flat rectangle on both car sides at |y| = W + off, x0..x1 on the +X half (and mirrored on -X)."""
-    for sx in ((1, -1) if mirror_x else (1,)):
-        for sy in (1, -1):
-            xa, xb = sorted((sx * x0, sx * x1))
-            y = sy * (car.W + off)
-            ps.face(B, [(xa, y, z0), (xb, y, z0), (xb, y, z1), (xa, y, z1)], look, (0, sy, 0))
+def on_front(B, sh, poly, look, lift=1, both=True, ends=(1, -1)):
+    """A polygon (y, z), counter-clockwise with y to the right as seen from ahead, on the cab front; both: also mirrored."""
+    for sx in ends:
+        for sy in (1, -1) if both else (1,):
+            tri_face(B, [sh.front(sx * sy * y, z, sx, lift * OFF) for y, z in poly], look, sy < 0)
 
 
-def windows(B, car, look=GLASS):
-    for x0, x1 in car.windows:
-        side_rect(B, car, x0, x1, car.sill, car.head, look)
+def across(y1, z0, z1, r, n=3):
+    """A rounded panel centred on the car as its right-hand half (y, z), so it can fold at the front's middle crease."""
+    return [(0.0, z0)] + [p for p in rrect(-y1, y1, z0, z1, r, n) if p[0] > 1e-6] + [(0.0, z1)]
 
 
-def doors(B, car, glass_z):
-    """Door leaf windows, two per door."""
-    z0, z1 = glass_z
-    for xc in car.doors:
-        w = car.door_w / 2
-        for a, b in ((xc - w + 0.14, xc - 0.10), (xc + 0.10, xc + w - 0.14)):
-            side_rect(B, car, a, b, z0, z1, GLASS)
+def panel(B, sh, y1, z0, z1, r, look, lift=1, n=3):
+    """A rounded panel over the front, split at y = 0 and at every cab plan point it crosses."""
+    half = across(y1, z0, z1, r, n)
+    cuts = [0.0] + [y for _, y in sh.plan((z0 + z1) / 2)[1:-1] if y < y1 - r] + [y1]
+    for a, b in zip(cuts, cuts[1:]):
+        on_front(B, sh, _clip(half, a, b), look, lift)
 
 
-def door_gaps(B, car):
-    """Dark door gaps: two jambs, the centre parting line and the head, lifted over the leaf windows."""
-    for xc in car.doors:
-        w = car.door_w / 2
-        for a, b in ((xc - w, xc - w + 0.03), (xc - 0.012, xc + 0.012), (xc + w - 0.03, xc + w)):
-            side_rect(B, car, a, b, car.floor - 0.03, car.door_top, SEAM, off=2 * OFF)
-        side_rect(B, car, xc - w + 0.03, xc + w - 0.03, car.door_top - 0.03, car.door_top, SEAM, off=2 * OFF)
+def _clip(poly, a, b):
+    """Convex polygon between a and b along its first coordinate."""
+    for lim, sg in ((a, 1), (b, -1)):
+        out = []
+        for p, q in zip(poly, poly[1:] + poly[:1]):
+            dp, dq = sg * (p[0] - lim), sg * (q[0] - lim)
+            if dp >= 0:
+                out.append(p)
+            if dp * dq < 0:
+                f = dp / (dp - dq)
+                out.append((p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1])))
+        poly = out
+    return poly
 
 
-def ycyl(B, xc, zc, r, y0, y1, look, n=10, caps=(True, True)):
-    """Cylinder along Y (a wheel), a vertex at the bottom (touches z = zc - r)."""
-    circ = lambda y: [(xc + r * math.sin(2 * math.pi * k / n), y, zc - r * math.cos(2 * math.pi * k / n)) for k in range(n)]
-    ps.solid(B, [circ(y0), circ(y1)], look, caps)
+def _glyphs(text, h, res):
+    """Flat faces [(u, v), ...] of a line of text centred on u = 0, baseline v = 0, cap height h. res: segments per curve;
+    lettering.letters() always takes 3, which costs a car's small roof lettering a third of its file size."""
+    cu = bpy.data.curves.new("txt", "FONT")
+    cu.body, cu.size, cu.align_x, cu.resolution_u = text, h / CAP, "CENTER", res
+    ob = bpy.data.objects.new("txt", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    out = [[(me.vertices[i].co.x, me.vertices[i].co.y) for i in p.vertices] for p in me.polygons]
+    ev.to_mesh_clear()
+    bpy.data.objects.remove(ob)
+    bpy.data.curves.remove(cu)
+    return out
 
 
-def trucks_box(B, car):
-    """md/lo stand-in: one dark block per truck from the rail to the carbody underside (sides only)."""
-    for xc in (-car.truck_x, 0.0, car.truck_x):
-        ps.box(B, xc - 1.35, xc + 1.35, -0.95, 0.95, 0.0, ZB + 0.03, lambda k, i: TRUCK if i >= 0 else None)
+def text_side(B, sh, text, x, z, h, look, quarters=QUARTERS, lift=2, res=1):
+    """Text on the car side, centred at |x|, baseline z, cap height h, reading left to right from outside."""
+    for q in _glyphs(text, h, res):
+        for sx, sy in quarters:
+            pts = [sh.side(sx * x - sy * u, z + v, sy, lift * OFF) for u, v in q]
+            B.face(pts, B.uv_flat(look[0], pts), look[1], facing=(0, sy, 0.2))
 
 
-def trucks(B, car):
-    """Three trucks: four wheels on the rails, outside side frames with axle boxes, bolster; motors on the
-    two power trucks."""
-    yw = GAUGE / 2 + 0.035                   # wheel tread centre over the rail head
-    for xc in (-car.truck_x, 0.0, car.truck_x):
-        for ax in (-WHEELBASE / 2, WHEELBASE / 2):
-            for sy in (-1, 1):
-                y0, y1 = sorted((sy * (yw - 0.07), sy * (yw + 0.07)))
-                ycyl(B, xc + ax, R_WHEEL, R_WHEEL, y0, y1, WHEEL, 12, caps=(sy < 0, sy > 0))
-                ps.box(B, xc + ax - 0.18, xc + ax + 0.18, *sorted((sy * 0.86, sy * 1.02)), 0.22, 0.52, TRUCK, bottom=True)
-            ps.box(B, xc + ax - 0.06, xc + ax + 0.06, -0.90, 0.90, R_WHEEL - 0.05, R_WHEEL + 0.05, WHEEL, bottom=True)   # axle
-        for sy in (-1, 1):                    # side frame, slung low between the axle boxes
-            ps.box(B, xc - 1.25, xc + 1.25, *sorted((sy * 0.87, sy * 0.99)), 0.30, 0.48, TRUCK, bottom=True)
-        ps.box(B, xc - 0.30, xc + 0.30, -0.90, 0.90, 0.40, ZB + 0.02, TRUCK, bottom=True)          # bolster
-        if xc:                                                                                       # traction motors
-            for ax in (-0.45, 0.45):
-                ps.box(B, xc + ax - 0.22, xc + ax + 0.22, -0.55, 0.55, 0.28, 0.62, SEAM, bottom=True)
-
-
-def bar(B, a, b, hy, hz, look):
-    """Beam from point a to point b (mostly along X), cross-section 2hy x 2hz."""
-    sq = lambda p: [(p[0], p[1] - hy, p[2] - hz), (p[0], p[1] + hy, p[2] - hz), (p[0], p[1] + hy, p[2] + hz), (p[0], p[1] - hy, p[2] + hz)]
-    ps.solid(B, [sq(a), sq(b)], look, caps=(True, True))
-
-
-def pantograph(B, car, x0):
-    """Single-arm pantograph locked down on the +X half: insulators, base frame, lower arm, upper arm
-    folded back over it, collector head across the car with horns. Top at car.panto_top."""
-    R, top = car.roof, car.panto_top
-    k = ("grey_dark", (0.75, 0.75, 0.75))
-    for x in (x0, x0 + 2.0):                                                                        # insulators
-        for y in (-0.45, 0.45):
-            ps.cyl(B, x, y, [(0.07, R - 0.02), (0.05, R + 0.18)], ("cream", (0.75, 0.7, 0.62)), n=6)
-    for y in (-0.45, 0.45):                                                                          # base frame
-        ps.box(B, x0 - 0.12, x0 + 2.12, y - 0.05, y + 0.05, R + 0.16, R + 0.24, k, bottom=True)
-    for x in (x0 + 0.05, x0 + 1.95):
-        ps.box(B, x - 0.05, x + 0.05, -0.42, 0.42, R + 0.17, R + 0.23, k, bottom=True)
-    zh = top - 0.05                                                                                  # head strip centre
-    elbow = (x0 + 0.05, 0.0, R + 0.30)                                                              # folded flat
-    for y in (-0.30, 0.30):                                                                          # lower arm frame
-        bar(B, (x0 + 1.90, y, R + 0.27), (elbow[0], y * 0.15, elbow[2]), 0.03, 0.03, k)
-    bar(B, (elbow[0] - 0.04, 0.0, elbow[2] + 0.02), (x0 + 1.62, 0.0, zh - 0.08), 0.025, 0.025, k)              # upper arm
-    for dx in (1.52, 1.72):                                                                          # contact strips
-        ps.box(B, x0 + dx - 0.04, x0 + dx + 0.04, -0.70, 0.70, zh - 0.05, top, k, bottom=True)
-    ps.box(B, x0 + 1.47, x0 + 1.77, -0.10, 0.10, zh - 0.10, zh - 0.04, k, bottom=True)              # head frame
-    for sy in (-1, 1):                                                                               # horns, bent down
-        ps.solid(B, [[(x0 + 1.48, sy * y, z - 0.02), (x0 + 1.76, sy * y, z - 0.02), (x0 + 1.76, sy * y, z + 0.02),
-                      (x0 + 1.48, sy * y, z + 0.02)] for y, z in ((0.68, zh - 0.01), (0.95, zh - 0.18))], k, caps=(True, True))
-
-
-def roof_boxes(B, car, boxes, look=ROOFBOX):
-    """Roof equipment: (x0, x1, half width, height) on both halves, sunk 2 cm into the roof."""
-    for x0, x1, hw, h in boxes:
+def text_front(B, sh, text, y, z, h, look, lift=2, res=2):
+    """Text on both cab fronts, centred at y to the right of the middle as seen from ahead."""
+    for q in _glyphs(text, h, res):
         for sx in (1, -1):
-            a, b = sorted((sx * x0, sx * x1))
-            ps.box(B, a, b, -hw, hw, car.roof - 0.02, car.roof + h, look)
+            pts = [sh.front(sx * (y + u), z + v, sx, lift * OFF) for u, v in q]
+            B.face(pts, B.uv_flat(look[0], pts), look[1], facing=(sx, 0, 0))
 
 
-def couplers(B, car):
-    """Coupler shank and head out to the coupler face at +-L/2 (sets the car's bounding-box length)."""
-    L2 = car.L / 2
-    for sx in (1, -1):
-        a, b = sorted((sx * (car.H - 0.10), sx * (L2 - 0.15)))
-        ps.box(B, a, b, -0.10, 0.10, 0.52, 0.68, SEAM, bottom=True)
-        a, b = sorted((sx * (L2 - 0.18), sx * L2))
-        ps.box(B, a, b, -0.20, 0.20, 0.44, 0.76, TRUCK, bottom=True)
+# maple leaf on a window: right half (x, z) in units of its height, foot at the origin
+_LEAF = ((0.02, 0.0), (0.02, 0.22), (0.27, 0.18), (0.23, 0.27), (0.46, 0.46), (0.40, 0.50), (0.44, 0.66), (0.31, 0.63), (0.28, 0.70),
+         (0.15, 0.56), (0.20, 0.86), (0.11, 0.81), (0.0, 1.0))
+
+
+def leaf(B, sh, x, z, h, look, quarters, lift=3):
+    for sx, sy in quarters:
+        for k in (1, -1):                                       # a fan from inside each half: the outline is star-shaped about it
+            pts = [(k * u * h, z + v * h) for u, v in _LEAF]
+            c = (0.0, z + 0.45 * h)
+            for p, q in zip(pts, pts[1:]):
+                ps.face(B, [sh.side(sx * x + u, w, sy, lift * OFF) for u, w in (c, p, q)], look, (0, sy, 0))

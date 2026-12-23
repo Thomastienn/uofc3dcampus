@@ -12,7 +12,7 @@ export const PREFIX = "campus-";
 export const cacheName = (version: string) => PREFIX + version;
 
 /** Root files the app fetches (files.test.ts checks src for others). Every other root file is bake input left in data/. */
-export const ROOT = ["/index.html", "/campus.json", "/layout.json","/amenities.json", "/places.json", "/osm_facts.json", "/building_info.json", "/dining.json", "/academic_dates.json", "/parking.json", "/parking_seen.json", "/loops.json", "/models.json", "/marks.json","/osm.json", "/props.json", "/entrances.json", "/doors.json", "/room_facts.json", "/course_index.json", "/class_buildings.json", "/pass.json", "/bookable_rooms.json"];
+export const ROOT = ["/index.html", "/campus.json", "/layout.json","/amenities.json", "/places.json", "/osm_facts.json", "/building_info.json", "/dining.json", "/academic_dates.json", "/parking.json", "/parking_seen.json", "/loops.json", "/models.json", "/marks.json","/osm.json", "/props.json", "/entrances.json", "/doors.json", "/party_walls.json", "/room_facts.json", "/course_index.json", "/class_buildings.json", "/pass.json", "/bookable_rooms.json"];
 /** Folders the app fetches from; raster_fit_check/ is a bake debug picture. */
 const DIRS = /^\/(assets|bin|enrolment|floors|found|graph|floor_png|images|interiors|models|osm|parking_seen_years|subjects)\//;
 
@@ -36,7 +36,7 @@ export function carryOver(old: Manifest, now: Manifest, saved: string[]) {
 /** What is saved: buildings with a floor plan, bytes on disk, and the files and wire bytes left for the whole campus. */
 export function stats(m: Manifest, saved: string[]) {
   const have = new Set(saved);
-  const buildings = new Set(saved.map((p) => /^\/floors\/([^/]+)\//.exec(p)?.[1]).filter(Boolean)).size;
+  const buildings = new Set(saved.filter((p) => /^\/bin\/.+\.floors\.bin$/.test(p))).size;
   let bytes = 0, left = 0;
   const todo: string[] = [];
   for (const [p, [, size, wire]] of Object.entries(m.files)) {

@@ -34,7 +34,7 @@ test("a failed fetch of the floors is tried again, and leaves no second copy of 
   net.down = false;
   await b.fill();
   assert.equal(net.asked, 2);
-  assert.deepEqual(drawn(), [["wall"], ["raster"]]);
+  assert.deepEqual(drawn(), [["wall", "shade"], ["raster"]]);
 });
 
 test("floors are fetched once, freed by unload, and fetched again after it", async () => {
@@ -48,5 +48,5 @@ test("floors are fetched once, freed by unload, and fetched again after it", asy
   assert.ok(!b.group.children.some((o) => o.name === "floorBatch"));
   await b.fill();
   assert.equal(net.asked, 2);
-  assert.deepEqual(drawn(), [["wall"], ["raster"]]);
+  assert.deepEqual(drawn(), [["wall", "shade"], ["raster"]]);
 });

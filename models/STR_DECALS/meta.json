@@ -1,0 +1,138 @@
+{
+  "building": "STR_DECALS",
+  "centroid_latlon": [
+    51.0778514,
+    -114.1311652
+  ],
+  "height_m": 9.0,
+  "triangles": 18573,
+  "bytes": 219400,
+  "bytes_with_texture": 230046,
+  "draw_calls": 2,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_trim_white"
+  ],
+  "lods": {
+    "md": {
+      "file": "STR_DECALS_md.glb",
+      "triangles": 1868,
+      "bytes": 23920,
+      "bytes_with_texture": 34566,
+      "draw_calls": 2,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_trim_white"
+      ]
+    },
+    "lo": {
+      "file": "STR_DECALS_lo.glb",
+      "triangles": 434,
+      "bytes": 9048,
+      "bytes_with_texture": 19694,
+      "draw_calls": 2,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_trim_white"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": null,
+  "sites": {
+    "eeel": [
+      51.08082,
+      -114.12995
+    ],
+    "science_a": [
+      51.0789,
+      -114.12762
+    ],
+    "taylor": [
+      51.07936,
+      -114.13086
+    ],
+    "macewan_hall": [
+      51.07836,
+      -114.13022
+    ],
+    "macewan_hall_ne": [
+      51.078848,
+      -114.129554
+    ],
+    "science_b": [
+      51.07917,
+      -114.12916
+    ],
+    "ict": [
+      51.08042,
+      -114.13012
+    ],
+    "msc": [
+      51.078525,
+      -114.13239
+    ],
+    "engineering": [
+      51.080824,
+      -114.131082
+    ],
+    "kinesiology_a": [
+      51.077403,
+      -114.132193
+    ],
+    "yamnuska": [
+      51.075497,
+      -114.137061
+    ],
+    "cascade": [
+      51.075853,
+      -114.137529
+    ],
+    "crowsnest": [
+      51.078813,
+      -114.135459
+    ],
+    "rundle": [
+      51.075191,
+      -114.132596
+    ],
+    "aurora": [
+      51.074991,
+      -114.133722
+    ],
+    "scurfield": [
+      51.077753,
+      -114.12445
+    ],
+    "mathison": [
+      51.076404,
+      -114.124754
+    ],
+    "tfdl": [
+      51.0775,
+      -114.130288
+    ],
+    "administration": [
+      51.078386,
+      -114.127768
+    ],
+    "craigie": [
+      51.076572,
+      -114.128759
+    ],
+    "earth_sciences": [
+      51.080342,
+      -114.129573
+    ],
+    "glacier": [
+      51.075483,
+      -114.13625
+    ],
+    "olympus": [
+      51.075168,
+      -114.135441
+    ]
+  },
+  "note": "Positions: street level views (Google Street View, UC Geospatial 2026 panoramas; Apple Look Around 2025; view only, nothing stored). Terrain: NRCan HRDEM."
+}

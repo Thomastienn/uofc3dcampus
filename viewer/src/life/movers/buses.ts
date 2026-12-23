@@ -10,6 +10,7 @@ import { newBus, routeOf, street, under, type Route } from "./busway";
 import type { Car } from "./cars/drive";
 import type { Graph } from "./cars/graph";
 import { mapLines, type BusLine } from "./lines";
+import { farTier } from "./farTier";
 import { fleet, glbMesh, movers, ride } from "./movers";
 import { path, schedule } from "./path";
 import { busSigns, signMaterial, signRow, signText, type Panel } from "./signs";
@@ -18,6 +19,7 @@ import { busiest, busKind, headway } from "./timetable";
 /** m/s by highway class, m/s², s at each stop: how far a bus sent before the map was opened has come by now. */
 const SPEED: Record<string, number> = { trunk: 16, primary: 14, secondary: 13, tertiary: 11, unclassified: 8 };
 const A = 1.2, DWELL = 18;
+const FAR = 150; // m from the camera a bus changes to its plainer model
 const DIR = "/models/_vehicles/";
 /** models/_vehicles/buses.json (build_bus.py): each bus kind's sign panels; the artic's two sections (front origin on its middle axle,
  *  rear on the joint) and where its axles and joint sit, m ahead of the whole bus's centre. */
@@ -109,10 +111,10 @@ export function buses(st: Stage) {
       cap += 2 * Math.ceil(runs[runs.length - 1].time / busiest(l.ref)); // twice what a clear road holds: the lights hold them up
     }
     tick();
-    const ms = await models(), mat = signMaterial(bus.map((l) => signText(l.ref, l.to)));
+    const ms = await models(), far = await Promise.all(kinds.map((k) => glbMesh(`${DIR}${k}_md.glb`))), mat = signMaterial(bus.map((l) => signText(l.ref, l.to)));
     // any kind may take every bus on the road
     signs = kinds.map((k) => busSigns(c.kinds[k].signs, mat, Math.max(1, cap)));
-    ims = ms.map(({ geo, mat }) => fleet(geo, mat, Math.max(1, cap)));
+    ims = ms.map(({ geo, mat }, k) => farTier(fleet(geo, mat, Math.max(1, cap)), far[k].geo, FAR));
     g.add(...ims, ...signs.map((s) => s.mesh));
   }
   st.onLevel(() => ims.length ? models().then((ms) => ms.forEach(({ geo, mat }, k) => {

@@ -4,6 +4,7 @@ import type { Built, BuiltFloor } from "../../campus/scene";
 import { inside } from "../../geometry.ts";
 import { Parts } from "../hall/parts.ts";
 import type { Tall } from "../indoor/tallData.ts";
+import { well } from "../stairs/wells.ts";
 import { dress, type P } from "./dressing.ts";
 import { taylor, VOID } from "./taylor.ts";
 import { PODS, w } from "./taylorPods.ts";
@@ -30,6 +31,13 @@ test("no obstacle covers a stair, lift, entrance or door", () => {
   for (const level of [0, 4]) for (const o of taylor.obstacles(level)) {
     for (const p of level ? DOORS_F02 : POINTS) assert.ok(!inside(p, o), `level ${level} obstacle covers ${p}`);
   }
+});
+
+test("the main stair is climbed east, the way it is drawn", () => {
+  const { line } = well(taylor.climbs!({ kind: "stair", x: -92.25, z: -132.18, rot: 0 })!, "TI/F01", "TI/F02", 4);
+  const near = ([x, , z]: number[], p: P) => Math.hypot(x - p[0], z - p[1]) < 0.2;
+  assert.ok(near(line[1], w(3.4, 18.25)) && near(line.at(-2)!, w(13.64, 18.25)), JSON.stringify(line));
+  assert.equal(taylor.climbs!({ kind: "stair", x: -80.92, z: -141.97, rot: 0 }), undefined);
 });
 
 test("obstacles do not overlap each other or the storefront glass", () => {
@@ -76,7 +84,7 @@ test("the pods have no doors on floor 02 only", () => {
 test("each floor's drawing stays under the triangle budget", () => {
   for (const level of [0, 2, 4]) {
     const solid = new Parts(), glass = new Parts();
-    taylor.draw(solid, glass, level);
+    taylor.draw(solid, glass, level, () => []);
     assert.ok((solid.pos.length + glass.pos.length) / 9 < 60000, `level ${level}`);
   }
 });

@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import type { AcademicDates } from "../campus/facts/hours/academic";
 import { campusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
+import { Disc } from "../ui/card/Disc";
 import { dateRows, findDates, leftText, whenText, type Kind } from "./list";
 
 export function useDateHits(q: string, dates: AcademicDates | null) {
@@ -17,9 +18,9 @@ export function DateHits({ hits, asked, today, onDates }: ReturnType<typeof useD
     <>
       {hits.map((r, i) => (
         <ListItem key={i} label={r.text} description={[whenText(r), leftText(r, today), r.term].filter(Boolean).join(" · ")}
-          startContent={<CalendarClock size={18} />} onClick={() => onDates(r.kind)} />
+          startContent={<Disc icon={CalendarClock} hue="red" />} onClick={() => onDates(r.kind)} />
       ))}
-      {asked && <ListItem label="All university dates" startContent={<CalendarClock size={18} />} onClick={() => onDates(null)} />}
+      {asked && <ListItem label="All university dates" startContent={<Disc icon={CalendarClock} hue="red" />} onClick={() => onDates(null)} />}
     </>
   );
 }

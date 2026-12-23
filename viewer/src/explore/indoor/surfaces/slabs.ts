@@ -5,12 +5,17 @@ import type { Area } from "../../../campus/selection/underTap.ts";
 import type { BuiltFloor } from "../../../campus/scene";
 import { triangulate } from "../../../geometry.ts";
 import type { Cut } from "../../hall/plan.ts";
+import type { Steps } from "../../../paced.ts";
 import type { Fixture } from "../lighting";
+import { triangles as cutTriangles, without } from "../../stairs/wells.ts";
 import { kindOf, type Face } from "./faces.ts";
-import { BAY, finishes, occlusion } from "./finishes.ts";
+import { BAY, finishes } from "./textures/finishes.ts";
 import { look, mix } from "./palette.ts";
+import { occlusion } from "./textures/shade.ts";
 
 export const CEILING = 3.2;
+/** What the stairs and the ways to other buildings leave out of a floor and of the ceiling over it, as convex outlines. */
+export interface Gone { floor: Point[][]; ceiling: Point[][] }
 
 /** Shell edges are the closed rings from bakeBuilding, in drawing order.
  * Scanned plans with traced walls have no shell. Use their movement bounds.
@@ -81,15 +86,15 @@ export function bands(all: Face[]): Point[][] {
   });
 }
 
-export function slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Float32Array, plan: ReturnType<typeof slabPlan>, lights: Fixture[], cut?: Cut) {
+export function* slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Float32Array, plan: ReturnType<typeof slabPlan>, lights: Fixture[], cut?: Cut, gone?: Gone): Steps<void> {
   const { x, z, span, angle } = plan, building = f.id.split("/")[0], maps = finishes(building), { accent, frame } = look(building);
   const cos = Math.cos(angle), sin = Math.sin(angle);
   /** `parts`: triangles, their colour and the size of the pattern on them. */
-  function geometry(parts: { triangles: Point[][]; color?: string; scale?: number }[]) {
+  function geometry(parts: { triangles: Point[][]; color?: string; scale?: number }[], holes = gone?.floor) {
     const pos: number[] = [], uv: number[] = [], shade: number[] = [], color: number[] = [], tint = new THREE.Color();
     for (const { triangles, color: c = "#ffffff", scale = 1 } of parts) {
       tint.set(c);
-      for (const tri of triangles) for (const [px, pz] of tri) {
+      for (const tri of holes?.length ? cutTriangles(without(triangles, holes)) : triangles) for (const [px, pz] of tri) {
         const dx = px - x, dz = pz - z;
         pos.push(px, 0, pz);
         uv.push((dx * cos + dz * sin) / BAY / scale, (dz * cos - dx * sin) / BAY / scale);
@@ -104,7 +109,9 @@ export function slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Flo
     g.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
     return g;
   }
-  const aoMap = occlusion(walls, x, z, span, lights);
+  yield;
+  const aoMap = yield* occlusion(walls, x, z, span, lights);
+  yield;
   // The hall's drawing replaces the floor under the court and the ceiling over the open hall (clip boxes, as walkClip's doorway).
   function slab(g: THREE.BufferGeometry, y: number, map: THREE.Texture, aoMapIntensity: number, away?: THREE.Plane[]) {
     const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, aoMap, aoMapIntensity, vertexColors: true, side: THREE.DoubleSide,
@@ -117,18 +124,23 @@ export function slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Flo
   // Between the spaces (a doorway) the floor is a dark threshold. Traced plans are too rough for that.
   const base = slab(geometry([{ triangles: plan.triangles, color: spaces.length && !plan.surround.length ? mix(frame, "#8a8a86", 0.4) : undefined }]), 0.005, maps.corridor, 1, cut?.floor);
   base.renderOrder = -4;
+  yield;
   // The spaces lie flat on each other: drawn larger first (corridors, then the rooms on them) without depth, right after the slab that has it.
   const lay = (kinds: (Area["kind"])[], tint: (a: Area) => { color?: string; scale?: number }) => spaces.filter((a) => kinds.includes(kindOf(a))).reverse()
     .map((a) => ({ triangles: triangulate([grown(a.ring, 0.05)]), ...tint(a) }));
-  [
+  let order = base.renderOrder;
+  for (const { map, parts } of [
     { map: maps.corridor, parts: [...lay(["corridor", "unknown"], () => ({})), { triangles: bands(all), color: mix(accent, "#8a8a86", 0.2) }] },
     { map: maps.room, parts: lay(["room"], () => ({})) },
     { map: maps.tile, parts: lay(["stair", "washroom", "elevator"], (a) => a.kind === "washroom" ? {} : { color: mix(accent, "#6d7175", 0.5), scale: 4 }) },
-  ].forEach(({ map, parts }, i) => {
-    if (!parts.some((p) => p.triangles.length)) return;
+  ]) {
+    yield;
+    order++;
+    if (!parts.some((p) => p.triangles.length)) continue;
     const mesh = slab(geometry(parts), 0.015, map, 1, cut?.floor);
     mesh.material.depthWrite = false;
-    mesh.renderOrder = i - 3;
-  });
-  slab(geometry([{ triangles: plan.ceiling }]), CEILING, maps.ceiling, 0.58, cut?.ceiling);
+    mesh.renderOrder = order;
+  }
+  yield;
+  slab(geometry([{ triangles: plan.ceiling }], gone?.ceiling), CEILING, maps.ceiling, 0.58, cut?.ceiling);
 }

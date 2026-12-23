@@ -2,9 +2,11 @@
 // the heights of the floors stay where data/ has them. A dressing only says what an edge is made of (glass, an open gallery)
 // and draws finishes and furniture on top. The Engineering hall (explore/hall) also changes the plan and has its own path.
 import * as THREE from "three";
+import type { BoxProp, Point } from "../../../../schema/floorplan";
 import type { Built, BuiltFloor } from "../../campus/scene";
+import { STAIR } from "../hall/plan.ts";
 import { Parts } from "../hall/parts.ts";
-import { shellStart } from "../indoor/partitions.ts";
+import { shellStart } from "../indoor/walking/partitions.ts";
 import { alongPieces, CLEAR, RAIL, type Piece, type Tall } from "../indoor/tallData.ts";
 import { foodCourt } from "./foodCourt.ts";
 import { library } from "./library.ts";
@@ -27,13 +29,18 @@ export interface Dressing {
   obstacles(level: number): P[][];
   /** Whether the dressing draws the plan's column or stair at x, z itself, on the floor at `level`. */
   replaces?(x: number, z: number, level: number): boolean;
+  /** A stair the sources show climbing otherwise than the plan's guess, as it is drawn here. The same object each time. */
+  climbs?(p: BoxProp): BoxProp | undefined;
   /** Whether it has its own lamps at x, z, so the plain ceiling bars go. */
   lamps?(x: number, z: number, level: number): boolean;
-  /** Solid and glass faces, world metres, heights above floor 01. `level`: the floor walked. */
-  draw(solid: Parts, glass: Parts, level: number): void;
+  /** Solid and glass faces, world metres, heights above floor 01. `level`: the floor walked. `holes`: the stairwells open in a floor. */
+  draw(solid: Parts, glass: Parts, level: number, holes: (floor: string) => Point[][]): void;
 }
 
 const DRESSINGS: Record<string, Dressing> = { TFDL: library, MSC: foodCourt, TI: taylor };
+/** A building's stair as it is climbed: as the hall it stands in draws it. */
+export const climbed = (code: string, p: BoxProp) =>
+  code === "ENG" && Math.hypot(p.x + 129.26, p.z + 275.52) < 0.5 ? STAIR : DRESSINGS[code]?.climbs?.(p) ?? p;
 
 const pieces = (edges: Edge[]): Piece[] => edges.flatMap(({ line }) => line.slice(1).map((b, i): Piece => [...line[i], ...b, 0, 0]));
 
@@ -63,9 +70,9 @@ export function dress(b: Built, f: BuiltFloor, all: Tall[], d = DRESSINGS[b.id])
     glazed: alongPieces(shown.walls ?? new Float32Array(), on(f.id, "glass")),
     replaces: (x: number, z: number) => !!d.replaces?.(x, z, level),
     lit: (x: number, z: number) => !d.lamps?.(x, z, level),
-    build() {
+    build(holes: (floor: string) => Point[][]) {
       const solid = new Parts(), glass = new Parts();
-      d.draw(solid, glass, level);
+      d.draw(solid, glass, level, holes);
       const meshes = [
         solid.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })),
         glass.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide })),

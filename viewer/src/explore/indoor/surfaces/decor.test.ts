@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import type { BuiltFloor } from "../../../campus/scene";
+import { atOnce } from "../../../paced.ts";
 import { decorate } from "./decor.ts";
 import { slabPlan } from "./slabs.ts";
 
@@ -26,7 +27,7 @@ test("scanned plans use traced bounds, leaving untraced floors untouched", () =>
   const f = floor();
   const scan = new THREE.Mesh();
   f.group.add(scan);
-  const decor = decorate(f, { nodes: [], edges: [] });
+  const decor = atOnce(decorate(f, { nodes: [], edges: [] }));
   decor.dispose();
   assert.equal(f.group.children[0], scan);
   assert.equal(scan.visible, true);

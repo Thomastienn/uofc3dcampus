@@ -20,7 +20,7 @@ test("furniture and stairs that failed to load are asked for again", async (t) =
   });
   const campus = campusScene(() => 0), scene = new THREE.Group(), indoor = new THREE.Group();
   campus.add({ id: "AB", base: 0, floors: [{ id: "AB/1", y: 0, group: new THREE.Group() }] } as unknown as Built);
-  const { ensure, stairs } = propMeshes({ scene, camera: new THREE.PerspectiveCamera(), redraw() {}, part: () => indoor, invalidateAO() {} } as unknown as Args[0], campus, () => false);
+  const { ensure, stairs } = propMeshes({ renderer: { async compileAsync() {} }, scene, camera: new THREE.PerspectiveCamera(), redraw() {}, part: () => indoor, invalidateAO() {} } as unknown as Args[0], campus, () => false);
   await ensure();
   await assert.rejects(stairs());
   props = true; // the list comes, the models do not
@@ -33,7 +33,7 @@ test("furniture and stairs that failed to load are asked for again", async (t) =
   assert.equal(indoor.children.length, 1);
 });
 
-test("on the opened floor a shaft is cut with the walls, on other floors it is a storey high", async (t) => {
+test("a shaft is cut with the walls of its floor, and a storey high where they are (walk view)", async (t) => {
   t.mock.method(globalThis, "fetch", async (url: string | Request) => {
     const ring = [[0, 0], [2, 0], [2, 2]];
     return new Response(JSON.stringify(url === "/props.json" ? { "AB/1": [{ kind: "shaft", ring }], "AB/2": [{ kind: "shaft", ring }] } : { asset: { version: "2.0" }, scenes: [{}], scene: 0 }));
@@ -45,7 +45,7 @@ test("on the opened floor a shaft is cut with the walls, on other floors it is a
     return { id: `AB/${order}`, y: 4 * order, order, group };
   });
   campus.add({ id: "AB", base: 0, floors } as unknown as Built);
-  const props = propMeshes({ scene, camera: new THREE.PerspectiveCamera(), redraw() {}, part: () => new THREE.Group(), invalidateAO() {} } as unknown as Args[0], campus, () => false);
+  const props = propMeshes({ renderer: { async compileAsync() {} }, scene, camera: new THREE.PerspectiveCamera(), redraw() {}, part: () => new THREE.Group(), invalidateAO() {} } as unknown as Args[0], campus, () => false);
   await props.ensure();
   const heights = () => {
     props.restack();
@@ -53,8 +53,7 @@ test("on the opened floor a shaft is cut with the walls, on other floors it is a
     const im = scene.children.find((o): o is THREE.InstancedMesh => o instanceof THREE.InstancedMesh)!;
     return [...Array(im.count).keys()].map((i) => im.instanceMatrix.array[16 * i + 5]);
   };
+  assert.ok(heights().every((h) => h < 1.2));
+  for (const { group } of floors) group.children[0].scale.y = 1.8;
   assert.ok(heights().every((h) => h > 3));
-  campus.select("AB");
-  campus.showFloor("AB/2");
-  assert.deepEqual(heights().map((h) => h < 1.2), [false, false, false, true, true, true]);
 });

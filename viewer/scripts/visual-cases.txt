@@ -27,7 +27,7 @@ floor-MS ?shot&b=MS&floor=2&quality=verylow#cam=130,-224,45,50,0 an opened floor
 floor-ENG ?shot&b=ENG&floor=1&quality=verylow#cam=-141,-250,60,50,0 the same: a floor with several stairs and shafts
 floor-SS ?shot&b=SS&floor=1&quality=verylow#cam=210,-126,60,50,0 the same: its unnumbered hall is cream like a corridor
 found-campus ?quality=verylow&numbers&time=13:00&date=11-16&weather=10 not a bug: Campus in numbers open, its headings folded; with a data/found (bake/findings.ts) a value under each, else "No figures for the campus yet."
-found-building ?quality=verylow&b=ST&time=13:00&date=11-16&weather=10 not a bug: Science Theatres' card, the findings' headings after About this building, folded, Sources last
+found-building ?quality=verylow&b=ST&time=13:00&date=11-16&weather=10 not a bug: Science Theatres' card, its open state and a few closed folds, the findings and Sources in More about this building
 found-year ?quality=verylow&year=2010&time=13:00&date=11-16&weather=10 not a bug: the year card with the campus figures for 2010, and no line for a figure that has none that year
 ground-tfdl ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-6,59,18,6,67 the glass doors stood 0.75 m over the path, all buildings hovered (fills lay under the terrain height); path and sill must meet
 ground-knb ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-197.9,-24.9,16,5,150 walls ended in the air over the lawn; a concrete foot must run into the grass
@@ -45,6 +45,10 @@ stair-AB ?shot&b=AB&floor=3&quality=low#cam=45.7,287,26,65,60 stairs were one bo
 stair-MH ?shot&b=MH&floor=2&quality=low#cam=-42.9,-67.2,24,55,180 the same: the wide stair turns a corner, two flights at a right angle
 stair-ES ?shot&b=ES&floor=3&quality=low#cam=82.3,-263,26,60,0 the same: first flight away from the west doors, second back to them
 stair-TFDL ?shot&b=TFDL&floor=3&quality=low#cam=31,87,30,60,0 no plan draws its treads: a guess, two flights along the side walls in the square part, none through the L's inner corner
+climb-MS ?explore&place=MS%20511Y&quality=low&time=13:00&date=07-15&weather=20 stairs could not be walked and the floor above closed them off; the stairwell is open up to floor 06 and down to 04, with no ceiling or floor across it, a rail at the hole and boards naming the floors
+climb-TFDL ?explore&place=TFDL%20352Y&quality=low&time=13:00&date=07-15&weather=20 the same where the flights are a guess
+climb-AB ?explore&place=AB%20303Y&quality=low&time=13:00&date=07-15&weather=20 the same where storeys are lower than the 4 m drawn; the floor below must not stand in this one
+climb-MSC ?explore&place=MSC%20255Y&quality=low&time=13:00&date=07-15&weather=20 the same beside a tall space: a plain grey copy of the floor lay over the stair down; its treads and floor 01 show
 explore-window ?explore&b=MS&floor=1&quality=medium&time=13:00&date=07-15&weather=20 the view out of a window was a flat green plane with painted paths; the real trees, paths, terrain and shadows must show, and none of it in the room
 sign-ENA ?shot&quality=high&off=labels,trees&time=13:00&date=07-15&weather=20#cam=-98,-236,66,9,0 the Schulich name and gear were missing from the blank wall right of the glass entrance; both show, not mirrored
 explore-button ?quality=verylow&time=13:00&date=07-15&weather=20 the Explore 3D button was a hand-drawn figure on an orange disc, unlike every other control; a line icon in the same white pill as the map controls under it
@@ -53,3 +57,15 @@ poles-32ave ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-
 props-walks ?shot&quality=high&off=labels,trees&time=13:00&date=07-15&weather=20#cam=205,160,45,40,0 bus shelters, lamps and racks stood on the walks; all stand beside them
 aspen-trunks ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-66,-418,24,15,0 crowns hung in the air over a stump: aspens and Scots pines lost their trunks; the pale trunk runs from the ground to the crown
 traffic-24ave ?shot&quality=high&off=labels,trees&time=17:00&date=2026-10-07&weather=20#cam=110,410,60,60,0 traffic drove as if programmed: cars pivoted in turns, never changed lanes, and buses ran through them; each vehicle stands in a lane or on its turn, none overlap
+link-KNB-MSC ?explore&b=KNB&floor=1&place=KNB%20134Z&quality=low&time=13:00&date=07-15&weather=20 the way on to MacEwan Student Centre was a wall with a pair of shut doors; the glazed corridor stands open at its full width, with its far end in sight
+link-MH-MSC ?explore&b=MH&floor=2&quality=low&time=13:00&date=07-15&weather=20 MacEwan Hall ended at a wall with one narrow opening, though it is one space with the food court; the floor runs on into it between the pillars, with the red signs of MSC in sight
+dino ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-170.3,63.8,7,12,240 the Kinesiology dinosaur was a smooth orange blob: boxy head with eyes and two rows of teeth, one clean yellow stripe, thick tail curling forward
+track-univ ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=489,-227.9,60,18,40 the C-Train line had no track: ballast, ties, two rails per track and the overhead wire
+track-crowchild ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=363.3,-355.8,70,18,320 the same along Crowchild Trail, with lane paint on the road
+brentwood-bus ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-153.7,-956.3,45,14,40 bus stops stood on a lawn, two shelters inside each other: raised platforms, bays, one shelter per stop
+cars-close ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=215.5,208.7,40,14,0 parked cars were boxes with black slabs for glass: curved bodies, wheel arches, lamps, plates
+road-paint ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-59.4,-372.5,35,12,200 roads had no lane lines or arrows
+preview-ICT ?shot&quality=high&off=labels&b=ICT&time=13:00&date=07-15&weather=20#cam=-24,-244,150,45,20 a building opened by its label was a stack of plain white floors, unlike an opened floor; its real walls stand cut open round the furnished plan, in the same look as the next one
+preview-ICT-3 ?shot&quality=high&off=labels&b=ICT&floor=3&time=13:00&date=07-15&weather=20#cam=-24,-244,110,35,40 the same building with a floor picked: floors above gone, the same walls, floors and furniture
+preview-TFDL ?shot&quality=high&off=labels&b=TFDL&time=13:00&date=07-15&weather=20#cam=3,64,120,30,30 not a bug: plan and model part by decimetres here; no floor edges stand out of the outside walls
+preview-ES ?shot&quality=high&off=labels&b=ES&time=13:00&date=07-15&weather=20#cam=66,-241,90,30,200 not a bug: one floor's plan reaches past those above; no pale strips across the windows

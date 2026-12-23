@@ -21,7 +21,14 @@ export const RESTYLE: Record<string, string> = {
   "51.0807257,-114.1299904": "stone_block",
   "51.0807247,-114.1300591": "stone_block",
   "51.0807243,-114.1301254": "stone_block",
-  "51.080636,-114.1299143": "lamp_arc_red", // EEEL: slim arc pole with a red banner
+  "51.0808309,-114.1295331": "bench_slab", // EEEL: weathered boards on precast ends (Street View Jul 2026)
+  "51.080636,-114.1299143": "lamp_arc_red", // EEEL: arc pole with a red banner
+  "51.0806375,-114.1301989": "lamp_arc_campaign", // the next one west, amber (Street View Jul 2026)
+  "51.0791932,-114.1259819": "lamp_banner_om", // Social Sciences east, across the drive (Street View Jul 2026)
+  // Dining Centre: OSM names the east pair; the university's flag on the west pair (news photo Sep 2022), the other pole bare (Look Around)
+  "51.0767512,-114.1315686": "flag_alberta",
+  "51.0767689,-114.1315164": "flag_canada",
+  "51.0765812,-114.1320422": "flag_ucalgary",
   "51.0808309,-114.1299998": "seat_arch", // EEEL: the mapped backless bench is the pair of stone arch seats
 };
 
@@ -31,6 +38,12 @@ export const MOVED: Record<string, number[]> = {
 };
 
 export const FURNITURE: Item[] = [
+  // South entrance, behind the name wall, west to east (Look Around; feet from the Esri aerial). The fourth, white and black, read as Treaty 7
+  { kind: "flag_canada", at: [51.0749546, -114.128244], dir: 180 },
+  { kind: "flag_alberta", at: [51.0749546, -114.1282068], dir: 180 },
+  { kind: "flag_ucalgary", at: [51.0749546, -114.1281693], dir: 180 },
+  { kind: "flag_treaty7", at: [51.0749546, -114.1281311], dir: 180 },
+  { kind: "signal_cabinet", at: [51.074324, -114.127913], dir: 315 }, // SE corner of University Drive and 24 Avenue (Look Around, +-4 m)
   // EEEL shared street
   { kind: "stone_block", at: [51.08073, -114.1303], dir: 180 }, // west end of the kerb run, 3.5 m W of the survey pin onto the block in Esri
   { kind: "boulder", at: [51.08084, -114.13003], dir: 180 }, // nudged 1 m N into the bed
@@ -39,16 +52,17 @@ export const FURNITURE: Item[] = [
   // Engineering NE corner: campaign banner arc lamp on its Esri pole shadow, arm over the corner
   { kind: "lamp_arc_campaign", at: [51.08084, -114.13073], dir: 135 },
   // Swann Mall post-top banner lamps, banners facing along the mall
-  { kind: "lamp_banner_om", at: [51.077809, -114.12826], dir: 329 },
-  { kind: "lamp_banner_oy", at: [51.077956, -114.128399], dir: 329 },
-  { kind: "lamp_banner_rr", at: [51.078782, -114.1268895], dir: 200 }, // Social Sciences south walk: nudged 4 m WSW from under the link bridge
+  { kind: "lamp_banner_om", at: [51.077809, -114.12826], dir: 149 },
+  { kind: "lamp_banner_oy", at: [51.077956, -114.128399], dir: 149 },
+  { kind: "lamp_banner_om", at: [51.078782, -114.1268895], dir: 270 }, // Social Sciences south walk: nudged 4 m WSW from under the link bridge
+  { kind: "lamp_banner_rr", at: [51.0790194, -114.126221], dir: 268 }, // Social Sciences east, 4 m E of the Street View spot
   // MacKimmie east, along Swann Mall
   { kind: "bench_backless", at: [51.077965, -114.128473], dir: 157 },
   { kind: "bench_backless", at: [51.077938, -114.128553], dir: 157 },
   // Science B court
   ...row("bench_grey", [51.07915, -114.1291029], [51.07915, -114.1290771], 2, 0),
   { kind: "waste_basket", at: [51.07912, -114.12911], dir: 0 },
-  { kind: "grit_box", at: [51.07914, -114.12906], dir: 0 },
+  { kind: "grit_box", at: [51.07914, -114.12903], dir: 0 },
   { kind: "boulder_plaque", at: [51.079176, -114.12903], dir: 180 }, // under the overhang: nudged 1.5 m S out of the footprint
   // ICT east
   { kind: "waste_basket", at: [51.08041, -114.13009], dir: 250 },
@@ -65,8 +79,8 @@ export const FURNITURE: Item[] = [
   ...row("bench_block", [51.079344, -114.130823], [51.07931, -114.130786], 3, 56),
   { kind: "bin_single", at: [51.079298, -114.130773], dir: 56 },
   // Administration west
-  { kind: "bench_block", at: [51.07804, -114.12776], dir: 90 },
-  { kind: "bench_block", at: [51.07812, -114.12778], dir: 90 },
+  { kind: "bench_platform", at: [51.0780674, -114.1277369], dir: 90 }, // both moved 4 to 6 m onto the slabs on the Sep 2026 aerial
+  { kind: "bench_platform", at: [51.0781358, -114.1276982], dir: 240 },
   { kind: "ash_post", at: [51.07833, -114.12768], dir: 90 },
   // Kinesiology west
   { kind: "bench_block", at: [51.07745, -114.13225], dir: 180 },

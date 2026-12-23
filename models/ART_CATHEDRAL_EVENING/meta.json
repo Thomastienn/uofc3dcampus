@@ -5,9 +5,9 @@
     -114.1235592
   ],
   "height_m": 2.16,
-  "triangles": 132,
-  "bytes": 4596,
-  "bytes_with_texture": 164734,
+  "triangles": 576,
+  "bytes": 14236,
+  "bytes_with_texture": 174374,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "ART_CATHEDRAL_EVENING_md.glb",
-      "triangles": 132,
-      "bytes": 4604,
-      "bytes_with_texture": 164742,
+      "triangles": 576,
+      "bytes": 14244,
+      "bytes_with_texture": 174382,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_CATHEDRAL_EVENING_lo.glb",
-      "triangles": 132,
-      "bytes": 4604,
-      "bytes_with_texture": 164742,
+      "triangles": 422,
+      "bytes": 11604,
+      "bytes_with_texture": 171742,
       "draw_calls": 1,
       "materials": 1
     }

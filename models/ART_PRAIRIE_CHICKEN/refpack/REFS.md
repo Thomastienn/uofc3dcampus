@@ -8,13 +8,17 @@ Tags: [osm] OpenStreetMap, [seen] photo or aerial, [inferred] deduced, not seen.
 
 | Item | Value | Source |
 |---|---|---|
-| Position | sculpture foot 1.5 m east of node/2762619626, on flat lawn (no mound now) | [osm]; offset [seen] Esri aerial z20 |
+| Position | 1.5 m east of node/2762619626, on flat lawn | [osm]; offset [seen] Esri aerial z20 |
 | Height | 5.6 m | [seen] sources (18 ft) |
-| Footprint | ~6 x 6 m crown, legs spread ~4.6 m | [seen] aerial |
-| Legs | three tall tapered fins with flared feet, rising to a ring at 2.8 m (about half the height) | [seen] ref1; count and height [seen], azimuths [inferred] |
-| Crown | asymmetric: a fan of 7 long blades sweeping out low to one side with tips curling up, 6 arched blades looping over the top, upright feathers round the hub, an open ribbed bowl on the other side, 2 big darker folded plates | [seen] ref1 |
-| Orientation | fan to the west, bowl to the east | [inferred] from the aerial (dark scoop west, bright blades east, long shadow west) |
-| Material | stainless steel: metal_light swatch, some blades darker | [seen] |
+| Legs | four, rolled plate, slim under the ring, sweeping out to a 6.3 m spread | [seen] art guide photo 2022; azimuths [inferred] |
+| West | big tube hoop with a fan of crescent plumes; low pointed wing | [seen] |
+| East | second tube as the rim of a bowl of plumes, dark pointed scales on its south half, nested ribbed crescents under it | [seen] |
+| Orientation | fan west, bowl east | [inferred] from the aerial |
+| Material | stainless: `metal_light`, inner faces and scales darker | [seen] |
+
+Photos used, all view only, saved outside the repo in `local/objects/refs/art-b/`:
+- https://www.calgarypublicartguide.com/works/untitled-prairie-chicken (seen 2026-12-23): from below after the 2022 re-installation
+- https://everydaytourist.ca/calgary-visitor-information/2018/5/10/university-of-calgarys-public-art-gets-no-respect (2018 photos, seen 2026-12-23): the other side, on the old mound
 
 Compare: renders/cmp_ref1_mound2005.jpg (camera by eye; the old mound is not modelled).
 Simplified: blades are ellipse arcs, Bezier curves and ellipsoid meridians, not the real twisted ribbons.

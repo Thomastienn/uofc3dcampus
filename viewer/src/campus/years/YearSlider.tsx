@@ -6,8 +6,10 @@ import { Slider } from "@astryxdesign/core/Slider";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { History } from "lucide-react";
 import { YearFigures } from "../../findings/YearFigures";
 import { useYearSeen } from "../../map/places/parking/LotSeen";
+import { Fold } from "../../ui/card/Fold";
 import { size } from "../../ui/Header";
 import type { UIState } from "../../ui/store";
 import { setYear, THIS_YEAR } from "./past";
@@ -44,12 +46,16 @@ export function YearNote({ s, year }: { s: UIState; year: number }) {
           <Slider label="Year" isLabelHidden min={FIRST_YEAR} max={THIS_YEAR - 1} value={year} onChange={(y: number) => void setYear(y)} valueDisplay="none" width="100%" />
         </StackItem>
         <Text>{s.facts ? yearLine(year, s.facts, s.buildings) : "The completion dates did not load, so every building is shown."}</Text>
-        <Cars s={s} year={year} />
-        <YearFigures year={year} />
-        <Text type="supporting" color="secondary">
-          Only which buildings stand, the counted cars and any figures above are that year’s. Ground, trees, roads and the look of buildings are today’s. Demolished buildings, moving traffic and the satellite photo are left out.
-          {s.facts && ` ${undatedCount(s.facts, s.buildings)} buildings and the residences have no known year and always show.`}
-        </Text>
+        <Fold defaultIsOpen={false} icon={History} hue="cyan" title={`More about ${year}`} hint="Students, parked cars, what is not as it was">
+          <VStack gap={2} paddingBlockStart={1}>
+            <Cars s={s} year={year} />
+            <YearFigures year={year} />
+            <Text type="supporting" color="secondary">
+              Only which buildings stand, the counted cars and any figures above are that year’s. Ground, trees, roads and the look of buildings are today’s. Demolished buildings, moving traffic and the satellite photo are left out.
+              {s.facts && ` ${undatedCount(s.facts, s.buildings)} buildings and the residences have no known year and always show.`}
+            </Text>
+          </VStack>
+        </Fold>
       </VStack>
     </Card>
   );

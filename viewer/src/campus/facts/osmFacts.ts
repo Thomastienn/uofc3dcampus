@@ -120,12 +120,14 @@ export function heightLimit(signs: OsmFact[] = []): string | null {
   return `${(Math.floor(low * 100 + 1e-6) / 100).toFixed(2)} m (${Math.floor(inches / 12)}′${inches % 12}″)`;
 }
 
-/** What helps someone get around building id: its own access, its elevators, and its washrooms with a word on access. */
-export function buildingAccess(o: OsmFacts | null, id: string): { lines: string[]; from: OsmFact[] } {
-  const b = o?.buildings[id], up = b?.elevators ?? [], lines: string[] = [], from: OsmFact[] = [];
-  if (b?.tags && wheelchair(b.tags)) lines.push(wheelchair(b.tags)), from.push(b as OsmFact);
+/** What helps someone get around building id: its own access, its elevators, and its washrooms with a word on access.
+ *  short: what the lines are about, in a few words each. */
+export function buildingAccess(o: OsmFacts | null, id: string): { lines: string[]; short: string[]; from: OsmFact[] } {
+  const b = o?.buildings[id], up = b?.elevators ?? [], lines: string[] = [], short: string[] = [], from: OsmFact[] = [];
+  if (b?.tags && wheelchair(b.tags)) lines.push(wheelchair(b.tags)), short.push(wheelchair(b.tags)), from.push(b as OsmFact);
   if (up.length) {
     const ok = up.filter((e) => wheelchair(e.tags) === WHEELCHAIR.yes).length;
+    short.push(`${up.length} ${up.length === 1 ? "elevator" : "elevators"}`);
     lines.push(`${up.length} ${up.length === 1 ? "elevator" : "elevators"} mapped${ok ? `, ${ok} marked wheelchair accessible` : ""}`), from.push(...up);
   }
   const rooms = Object.entries(o?.washrooms ?? {}).filter(([k]) => k.startsWith(`${id} `)).map(([k, f]): [string, OsmFact] => [k.slice(id.length + 1), f!]);
@@ -136,7 +138,9 @@ export function buildingAccess(o: OsmFacts | null, id: string): { lines: string[
     const line = `${room ? `Washroom ${room}` : floor ? `Washroom on floor ${floor}, room not known` : "Washroom, floor not known"}: ${say}`;
     said.set(line, (said.get(line) ?? 0) + 1), from.push(f);
   }
-  return { lines: [...lines, ...[...said].map(([l, n]) => (n > 1 ? l.replace("Washroom", `${n} washrooms`) : l))], from };
+  const washrooms = [...said.values()].reduce((n, x) => n + x, 0);
+  if (washrooms) short.push(`${washrooms} ${washrooms === 1 ? "washroom" : "washrooms"}`);
+  return { short, lines: [...lines, ...[...said].map(([l, n]) => (n > 1 ? l.replace("Washroom", `${n} washrooms`) : l))], from };
 }
 /** Facts about the building itself that no better source has. */
 export const buildingAbout = (t: Tags = {}): [string, string][] =>

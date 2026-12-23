@@ -1,5 +1,6 @@
 // Taylor Institute: the main stair 132Y, the west stair 138Y and the aerial amphitheatre they lead to (deck and tiers over the west lobby).
 // Marks: PLAN = data/TI.json and data/props.json, PHOTO = local/refs/ti pictures (am_ed8b, aerial-amphitheatre 1 and 2), GUESS = made up.
+import type { BoxProp } from "../../../../schema/floorplan";
 import type { Parts } from "../hall/parts.ts";
 import type { P } from "./dressing.ts";
 import { balustrade, flat, glazing } from "./shapes.ts";
@@ -28,6 +29,12 @@ function mainStair(s: Parts, g: Parts) {
   }
   for (const n of [17.45, 19.05]) rod(s, 8.7, n, y(12), TOP, 0.03); // hanger rods at the landing
 }
+
+/** The same stair to walk on. The plan has no treads, and the guess from its outline climbs west. */
+const EAST = Math.atan2(w(1, 0)[0] - w(0, 0)[0], w(1, 0)[1] - w(0, 0)[1]);
+const piece = (u0: number, u1: number) => { const [x, z] = w((u0 + u1) / 2, 18.25); return { x, z, rot: EAST, w: 1.5, d: u1 - u0 }; };
+export const MAIN: BoxProp = { kind: "stair", x: -92.25, z: -132.18, rot: EAST, w: 2.91, d: 13.59,
+  runs: [{ ...piece(3.4, 8), n: 12 }, { ...piece(9.4, 13.64), n: 12 }], pads: [{ ...piece(8, 9.4), after: 0 }] };
 
 /** West stair 138Y: straight along the south side of the lobby, rising west to the deck at 2.9 m (PLAN u -9.98..-4.5, n 8.42..10.15). */
 function westStair(s: Parts, g: Parts) {

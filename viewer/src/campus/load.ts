@@ -2,10 +2,12 @@ import * as THREE from "three";
 import type { CampusIndex } from "../../../schema/floorplan";
 import { buffers, readBin, type BinFloor, type FloorParts, type Part } from "../bin";
 import { addAll, mesh } from "../mesh";
+import { paced, type Steps } from "../paced";
 import type { Stage } from "../stage";
 import { SHELL_H, type LayoutEntry } from "./building";
 import { floorBatches } from "./plan/floorBatch";
 import type { Plans } from "./plan/plans";
+import { shade } from "./plan/shade";
 import type { Built, BuiltFloor } from "./scene";
 import type { Tags } from "./tags";
 import { readArea } from "./selection/underTap";
@@ -20,7 +22,7 @@ export const pool = (tasks: (() => Promise<unknown>)[], n: number) =>
 function wallLines(buf: ArrayBuffer, body: number, parts: Part[]) {
   const out: number[] = [];
   for (const p of parts) {
-    if (p.mat !== "wall" && p.mat !== "shell") continue;
+    if (p.name !== "wall" && p.name !== "shell") continue;
     const { pos } = buffers(buf, body, p);
     for (let i = 0; i < pos.length; i += 6) for (let k = 0; k < 4; k++) out.push(p.o[k % 2 ? 2 : 0] + (p.s[k % 2 ? 2 : 0] * pos[i + k]) / 32767);
   }
@@ -70,22 +72,38 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
       const fg = new THREE.Group();
       fg.position.y = f.y;
       group.add(fg);
-      return { ...f, group: fg };
+      return { ...f, raster, group: fg };
     });
+  }
+  /** The floors' geometry, in steps (paced.ts). They get all of it with the last one. */
+  function* unpack({ buf, head, body }: Awaited<ReturnType<typeof readBin<FloorParts>>>): Steps<void> {
+    const made: [Float32Array, BuiltFloor["areas"], THREE.Mesh[]][] = [];
+    for (const f of head.floors) {
+      const ms: THREE.Mesh[] = [];
+      made.push([wallLines(buf, body, f.parts), f.areas?.map(readArea), ms]); // no areas in a bake from before them (scripts/dev-up.sh borrows the main checkout's)
+      for (const p of f.parts) {
+        yield;
+        ms.push(mesh(buf, body, p) as THREE.Mesh);
+      }
+      const walls = f.parts.find((p) => p.name === "wall");
+      if (!walls || floors[made.length - 1].raster) continue;
+      yield;
+      ms.push(shade(walls, buffers(buf, body, walls).pos));
+    }
+    yield;
+    const batches = floorBatches(made.flatMap(([, , ms]) => ms));
+    made.forEach(([walls, areas, ms], i) => {
+      Object.assign(floors[i], { walls, areas });
+      addAll(floors[i].group, ms);
+    });
+    addAll(group, batches);
   }
   let filled: Promise<void> | undefined;
   const fill = () => (filled ??= (async () => {
     // raster-only page: its walls are an image, so show a low-res lossless render instead of vectors
     const rasters = Promise.all(rasterMeta.map(({ i, f }) => plans.raster(floors[i].group, f)));
     const bin = await readBin<FloorParts>(`/bin/${b.id}.floors.bin`).finally(() => rasters);
-    const parts = bin.head.floors.flatMap((f, i) => {
-      floors[i].walls = wallLines(bin.buf, bin.body, f.parts);
-      floors[i].areas = f.areas?.map(readArea); // none in a bake from before them (scripts/dev-up.sh borrows the main checkout's)
-      const ms = f.parts.map((p) => mesh(bin.buf, bin.body, p) as THREE.Mesh);
-      addAll(floors[i].group, ms);
-      return ms;
-    });
-    addAll(group, floorBatches(parts));
+    await paced(unpack(bin), { hurry: true }, `fill ${b.id}`);
   })().catch((e) => {
     unload(); // a dropped connection: the next call tries again, and draws the raster plans anew
     throw e;

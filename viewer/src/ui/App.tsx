@@ -10,6 +10,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { backCloses } from "./back";
 import { DirectionsPanel } from "../route/start/DirectionsPanel";
+import { edited } from "../route/start/edited";
 import { size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { PanelGuard } from "./PanelGuard";
@@ -17,7 +18,7 @@ import { RoutePanel } from "../route/RoutePanel";
 import { SearchBar } from "./search/SearchBar";
 import { ShownPanel } from "./search/ShownPanel";
 import { SettingsScreen } from "./settings/Settings";
-import { actions, hitKey, leavePreview, previewing, spotKey, ui, type Building, type BuildingRef, type Spot, type UIState } from "./store";
+import { actions, leavePreview, previewing, spotKey, ui, type Building, type BuildingRef, type Spot, type UIState } from "./store";
 import { MAX_STOPS } from "../route/tour";
 import { reach } from "../route/reach/live";
 import { ReachPanel } from "../route/reach/ReachPanel";
@@ -65,14 +66,18 @@ export function App() {
   const [typed, setTyped] = useState(false), clearQ = useRef(() => {});
   /** Directions being set up: the destination, waiting for a start. */
   const [dirTo, setDirTo] = useState<Spot | Building | null>(null);
-  /** A stop being picked for the route on screen (Add stop in its panel). */
-  const [adding, setAdding] = useState(false);
-  useEffect(() => { if (!s.route) setAdding(false); }, [!s.route]);
+  /** Another start, or one more stop, being picked for the route on screen ("From …" and Add stop in its panel). */
+  const [edit, setEdit] = useState<"start" | "stop" | null>(null);
+  useEffect(() => { if (!s.route) setEdit(null); }, [!s.route]);
   /** Car parks being listed for a place (Parking on its card). */
   const [parkTo, setParkTo] = useState<Spot | Building | null>(null);
   /** Nearest washroom, water, food and so on being listed (the Nearest chip under the search field). */
   const [near, setNear] = useState(false);
+  /** Nearest's start being changed ("From …" in its panel). */
+  const [nearFrom, setNearFrom] = useState(false);
+  useEffect(() => { if (!near) setNearFrom(false); }, [near]);
   useEffect(() => (setParkTo(null), setNear(false)), [s.place, s.building?.id, !s.route]); // the lists are for the card they were opened on
+  useEffect(() => { if (s.shown) setParkTo(null), setNear(false), setDirTo(null), reach.close(); }, [s.shown]); // a topic picked over them wins
   /** A course picked in search: its card shows over whatever is open, until that changes. Directions to its study session are set up over it, and Back returns to it. */
   const [opened, setCourse] = useState<CourseRef | null>(null), course = dirTo ? null : opened;
   /** An event picked in search, the same way; its Directions are set up over it, and Back returns to it. */
@@ -91,7 +96,7 @@ export function App() {
   const onNumbers = () => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNumbers(true));
   /** A spot tapped with the OpenStreetMap layer on (osm/layer.ts): what OSM has there shows over whatever is open, until that changes. */
   const mapped = useSyncExternalStore(osm.subscribe, osm.get), spot = mapped.data && mapped.pick;
-  useEffect(osm.close, [course, picked, person, pulse, dates, numbers, near, dirTo, parkTo, adding, s.place, s.building?.id, !s.route, s.shown]);
+  useEffect(osm.close, [course, picked, person, pulse, dates, numbers, near, dirTo, parkTo, edit, s.place, s.building?.id, !s.route, s.shown]);
 
   /** The reach map (route/reach/): its panel stays while buildings and floors are looked at under its lines. */
   const walks = useSyncExternalStore(reach.subscribe, reach.get);
@@ -100,16 +105,16 @@ export function App() {
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
   /** The route's preview was opened by its button; a new route, or one more stop, starts without it. */
   const [previewed, setPreviewed] = useState(false), preview = previewing(s, previewed);
-  useEffect(() => setPreviewed(false), [!s.route, !!over, adding]);
+  useEffect(() => setPreviewed(false), [!s.route, !!over, edit]);
   // a GPS start is where you were then: route on from where you are now
   const start = (r: NonNullable<UIState["route"]>) => ("kind" in r.from && r.from.kind === "here" ? actions.here() ?? r.from : r.from);
   /** The place as one more stop of the route, where it takes one. */
   const addStop = over && over.stops.length < MAX_STOPS && !over.stops.some((x) => spotKey(x) === spotKey(s.place!))
     ? () => (actions.tour(start(over), [...over.stops, s.place!], over.listed, over.loop), actions.clearPlace()) : undefined;
   /** Route between two places, a building by its best way in; false when there is no way. Nothing starts if Directions closed meanwhile. */
-  const dirNow = useRef(dirTo), addNow = useRef(adding);
+  const dirNow = useRef(dirTo), editNow = useRef(edit);
   dirNow.current = dirTo;
-  addNow.current = adding;
+  editNow.current = edit;
   const setOff = async (from: Spot | BuildingRef, to: Spot | Building) => {
     const at = await actions.ends(from, [to]);
     if ("miss" in at) return false;
@@ -118,14 +123,15 @@ export function App() {
     setDirTo(null);
     return true;
   };
-  /** One more stop, last on the route on screen; false when there is no way there. Nothing is added if the panel closed meanwhile. */
-  const addLast = async (x: Spot | BuildingRef) => {
-    const r = s.route!, at = await actions.ends(r.to, [x]);
+  /** The route on screen from another start, or with one more stop, its last; false when there is no way there. Nothing changes if the panel closed meanwhile. */
+  const editRoute = async (x: Spot | BuildingRef) => {
+    const r = s.route!, at = await (edit === "start" ? actions.ends(x, [r.stops[0]]) : actions.ends(r.to, [x]));
     if ("miss" in at) return false;
-    if (!addNow.current) return true;
+    if (editNow.current !== edit) return true;
     const now = ui.get().route;
-    if (now && now.stops === r.stops && !r.stops.some((y) => hitKey(y) === hitKey(x))) void actions.tour(start(now), [...r.stops, at.stops[0]], r.listed, r.loop);
-    setAdding(false);
+    const to = now && now.stops === r.stops && edited(edit!, { from: start(now), stops: r.stops }, x, at);
+    if (to) void actions.tour(to.from, to.stops, r.listed, r.loop);
+    setEdit(null);
     return true;
   };
   const panel = spot ? <OsmPanel pick={spot} data={mapped.data!} />
@@ -136,10 +142,10 @@ export function App() {
     : numbers ? <NumbersPanel onClose={() => setNumbers(false)} />
     : event ? <EventPanel event={event} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
-    : s.route && adding ? <DirectionsPanel stop to={s.route.to} onBack={() => setAdding(false)} onStart={addLast} />
-    : s.route ? <RoutePanel s={s} narrow={narrow} player={preview} onPreview={() => setPreviewed(true)} onAddStop={() => setAdding(true)} />
+    : s.route && edit ? <DirectionsPanel edit={edit} to={s.route.to} onBack={() => setEdit(null)} onStart={editRoute} />
+    : s.route ? <RoutePanel s={s} narrow={narrow} player={preview} onPreview={() => setPreviewed(true)} onEdit={setEdit} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => setOff(from, dirTo)} />
-    : near ? <NearestPanel s={s} onClose={() => setNear(false)} onPick={(from, to) => (actions.route(from, to), setNear(false))} />
+    : near ? <NearestPanel s={s} asking={nearFrom} onAsk={setNearFrom} onClose={() => setNear(false)} onPick={(from, to) => (actions.route(from, to), setNear(false))} />
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />
     : walks.from ? <ReachPanel s={s} r={walks} from={walks.from} />
     : s.place ? <PlacePanel key={spotKey(s.place)} place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} />
@@ -183,9 +189,9 @@ export function App() {
   /** What is open, the top layer first, each with what closes it. */
   const cards: [open: unknown, close: () => void][] = [
     [spot, osm.close], [course, () => setCourse(null)], [person, () => setPerson(null)], [pulse, () => setPulse(false)], [dates, () => setDates(null)], [numbers, () => setNumbers(false)], [event, () => setPicked(null)], [over, actions.clearPlace],
-    [s.route && adding, () => setAdding(false)], [preview, () => (setPreviewed(false), leavePreview())], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
+    [s.route && edit, () => setEdit(null)], [preview, () => (setPreviewed(false), leavePreview())], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
     [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], // under their Directions
-    [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
+    [near && nearFrom, () => setNearFrom(false)], [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
     [s.shown, actions.clearShown], [s.building, () => actions.selectBuilding(null)],
   ];
   const close = () => cards.find(([open]) => open)?.[1]();

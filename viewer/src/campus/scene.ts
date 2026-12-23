@@ -4,7 +4,6 @@ import type { LayoutEntry } from "./building";
 import type { Xform } from "../geometry";
 import type { RoomRef } from "../ui/store";
 import { buildingId, floorIn, floorY, resolve, type Room } from "./floors.ts";
-import type { Look } from "./plan/floorBatch";
 import type { Area } from "./selection/underTap";
 
 export interface BuiltFloor {
@@ -17,13 +16,19 @@ export interface BuiltFloor {
   x: Xform;
   region: BBox;
   rooms: Room[];
+  /** Numbers the plan prints that no room has: [text, world x, world z]. */
+  prints?: [string, number, number][];
   guessedStairs?: true;
+  /** A scanned page: its plan is a picture (plan/plans.ts), not baked shapes. */
+  raster?: boolean;
   /** Room number tags, made when the building is first selected (roomTags). */
   tags?: THREE.Group;
   /** Plan and shell walls as world [ax, az, bx, bz, ...], once the floors are filled: route/line/smooth.ts keeps the route off them. */
   walls?: Float32Array;
   /** What a tap on the floor lands on (underTap.ts), once the floors are filled. */
   areas?: Area[];
+  /** Metres drawn higher than it is, for the moment (raise): Explore walks a low storey as high as any. */
+  raised?: number;
   /** Index in `walls` of the first shell wall, when `walls` was edited (explore/hall): else it follows from the shell mesh. */
   shell?: number;
 }
@@ -51,10 +56,10 @@ export function campusScene(ground: (x: number, z: number) => number) {
   const owner = new Map<BuiltFloor, Built>();
   let current: Built | null = null;
   let explode = 1;
-  /** Floors above the shown one and its vector plan, hidden by showFloor until the next. */
+  /** Floors above the shown one, hidden by showFloor until the next. */
   let hidden: THREE.Object3D[] = [];
-  /** The parts it gave a look (plan/floorBatch.ts), until the next. */
-  let looked: THREE.Object3D[] = [];
+  /** The parts under the shown floor, dimmed (plan/floorBatch.ts), until the next. */
+  let dimmed: THREE.Object3D[] = [];
   const of = (floorId: string) => floorIn(built, floorId);
 
   return {
@@ -78,7 +83,12 @@ export function campusScene(ground: (x: number, z: number) => number) {
     buildingOf: (floorId: string) => built.get(buildingId(floorId)),
     floor: (floorId: string) => of(floorId)?.[1],
     /** World y of a floor at the current floor spacing. */
-    y: (f: BuiltFloor) => floorY(owner.get(f)!, f, explode),
+    y: (f: BuiltFloor) => floorY(owner.get(f)!, f, explode) + (f.raised ?? 0),
+    /** Draw a floor `by` metres higher than it is. */
+    raise(f: BuiltFloor, by: number) {
+      f.group.position.y += by - (f.raised ?? 0);
+      f.raised = by;
+    },
     /** Height of a graph node: its floor's at floor spacing ex; outdoor nodes on their bridge deck (y), else on the ground.
      *  A route point partway up a stair (route/line/climb.ts `lift`): that share of the way to the floor it climbs to. */
     nodeY(n: NavNode & { lift?: { floorId: string; t: number } }, ex = explode): number {
@@ -102,9 +112,9 @@ export function campusScene(ground: (x: number, z: number) => number) {
      *  Returns the floor, undefined when it is not in the selected building. */
     showFloor(floorId: string | null, also: Iterable<Built> = []) {
       for (const o of hidden) o.visible = true;
-      for (const o of looked) delete o.userData.look;
+      for (const o of dimmed) delete o.userData.below;
       hidden = [];
-      looked = [];
+      dimmed = [];
       const f = current?.floors.find((x) => x.id === floorId);
       // the picked floor's room tags only: floors below it stay drawn, and tags show through floors
       for (const b of built.values()) for (const o of b.floors) if (o.tags) o.tags.visible = b === current && o === f;
@@ -116,10 +126,8 @@ export function campusScene(ground: (x: number, z: number) => number) {
       for (const o of current.floors) if (o.order > f.order) hide(o.group); // cut away floors above
       const top = floorY(current, f, explode) + 1; // m: a neighbour's floor level with this one, give or take, stays
       for (const b of also) if (b !== current) for (const o of b.floors) if (floorY(b, o, explode) > top) hide(o.group);
-      for (const c of f.group.children) if (c.name === "fill" || c.name === "line") hide(c);
-      const look = (o: THREE.Object3D, as: Look) => ((o.userData.look = as), o);
-      looked = current.floors.flatMap(({ order, group: { children } }) => order < f.order ? children.map((c) => look(c, "below"))
-        : order === f.order ? children.filter((c) => c.name === "wall").map((c) => look(c, "cut")) : []);
+      dimmed = current.floors.flatMap((o) => (o.order < f.order ? o.group.children : []));
+      for (const o of dimmed) o.userData.below = true;
       return f;
     },
   };

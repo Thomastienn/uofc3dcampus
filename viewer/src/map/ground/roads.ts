@@ -39,13 +39,20 @@ export function band(p: Point, u: Point, d: Point) {
 }
 const quad = (at: (s: number, b: number) => Point, s0: number, s1: number, b0: number, b1: number) => [at(s0, b0), at(s1, b0), at(s1, b1), at(s0, b1)];
 
+/** The walk across the road at p: the road's direction u and half width h, and the walk's own direction d (dir as for crosswalk). */
+export function walk(p: Point, dir: number | null, lanes: Lane[]) {
+  const r = under(p, lanes);
+  if (!r) return null;
+  const n = right(r.u), w = dir === null ? n : heading(dir);
+  return { u: r.u, h: r.h, d: Math.abs(dot(w, n)) < 0.5 ? n : w };
+}
+
 /** Crosswalk paint across the road at p: lines = two side lines, ladder = side lines and bars between, zebra = bars only.
  *  dir: bearing of the walk, null (or one too oblique to paint) = square to the road. */
 export function crosswalk(p: Point, style: string, dir: number | null, lanes: Lane[]): Point[][] {
-  const r = under(p, lanes);
+  const r = walk(p, dir, lanes);
   if (!r) return [];
-  const n = right(r.u), w = dir === null ? n : heading(dir);
-  const d = Math.abs(dot(w, n)) < 0.5 ? n : w, at = band(p, r.u, d), h = r.h - KERB, S = BAND / 2;
+  const at = band(p, r.u, r.d), h = r.h - KERB, S = BAND / 2;
   const out = style === "zebra" ? [] : [quad(at, -S, -S + LINE, -h, h), quad(at, S - LINE, S, -h, h)];
   if (style === "lines") return out;
   const s = style === "zebra" ? S : S - LINE, k = Math.floor((2 * h + GAP) / (BAR + GAP));

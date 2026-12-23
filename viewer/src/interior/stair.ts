@@ -13,7 +13,7 @@ const SLAB = 0.2; // m, waist under each step and landing thickness
 const STAND = 0.6; // m, the walking line starts and ends this far off the flights
 
 /** Each flight with its risers and the heights of its foot and head: the rise shared out by the tread lines drawn. */
-function levels(runs: StairRun[], rise: number) {
+export function levels(runs: StairRun[], rise: number) {
   const all = runs.reduce((s, r) => s + r.n, 0);
   let y = 0;
   return runs.map((r) => {

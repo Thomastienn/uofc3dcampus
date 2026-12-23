@@ -7,7 +7,7 @@ Project-specific guidance for AI coding agents.
 - Layout. Tests sit next to their module.
   - `bake/` offline node scripts that write the git-ignored files under `../data/` (order: `package.json` `bake`, `models`)
   - `src/campus/` buildings, floors, plan drawing (`plan/`), exterior models, what is picked and what shows for it (`selection/`), the order everything loads in (`loadSequence.ts`), and the map as a past year (`years/`)
-  - `src/map/ground/` OSM ground, roads, map dressing, terrain
+  - `src/map/ground/` OSM ground, roads, map dressing, terrain, and the C-Train line (`rail/`: bed, ties, rails, overhead line; the trains run on its heights), road and car park paint (`paint/`; what was read off aerials in `seen.ts`)
   - `src/map/places/` POIs, campus places, amenities, car parks (`parking/`), the cards and rows of places (`cards/`), walking loops (`loops.ts`, from `data/loops.json`), label declutter, fuzzy match (`match.ts`) and what search lists first (`rank.ts`)
   - `src/map/location/` GPS you-are-here dot, heading, motion, walk-in floor tracking and indoor dead reckoning on the nav graph (`reckon.ts`)
   - `src/interior/` props (those read off a floor's plan in `planProps/`), stairs, walk-view clipping
@@ -23,7 +23,7 @@ Project-specific guidance for AI coding agents.
   - `src/booking/` booking a library room: its card and search rows, and `worker.ts`, the Cloudflare Worker behind every `/api/` path (booking, events, dates, occupancy, library hours, recreation); `libcal.ts` talks to the library and runs in the Worker and vite only
   - `src/occupancy/` how full each TFDL floor is (`read.ts` in the Worker), its usual day and history
   - `src/libraryhours/` the libraries' opening hours (`read.ts` in the Worker)
-  - `src/explore/` Explore 3D at eye level (`../docs/explore.md`): moving, collision, doors, the halls and what dresses them
+  - `src/explore/` Explore 3D at eye level (`../docs/explore.md`): moving, collision, doors, walking on stairs (`stairs/`, no scene but `shaft.ts`), the halls and what dresses them, the ways between buildings (`links/`), and which floors are loaded, built and kept (`loading/`, in short turns by `src/paced.ts`)
   - `src/ultra/` the Ultra graphics level: loads the photo city from `../city/web/src/` and draws the app's scene over it
   - `src/dev/` `?dev` overlays
   - `src/offline/` service worker, offline cache and its UI (`bake/offline.ts` writes `dist/offline.json` and `dist/sw.js` after `vite build`)

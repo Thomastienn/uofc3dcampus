@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { Parts } from "../hall/parts.ts";
 import { foodCourt } from "./foodCourt.ts";
 
 type P = [number, number];
@@ -52,6 +53,21 @@ test("obstacles do not overlap each other, nor the glass and rail lines of their
     const p: P = [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t];
     for (const o of foodCourt.obstacles(foodCourt.levels[f])) assert.ok(overlap(box(p[0], p[1], 0.01), o) <= 0, `edge at ${p}`);
   }
+});
+
+test("no tile lies over the stairwell down to floor 01", () => {
+  const hole: P[] = [[-121, -24], [-117, -26.3], [-116.4, -25.2], [-120.4, -22.9]], over = (holes: P[][]) => {
+    const s = new Parts();
+    foodCourt.draw(s, new Parts(), 4, () => holes);
+    let n = 0;
+    for (let i = 0; i < s.pos.length; i += 9) {
+      const at = [0, 3, 6].map((k): P => [s.pos[i + k], s.pos[i + k + 2]]);
+      if ([1, 4, 7].every((k) => Math.abs(s.pos[i + k] - 4.035) < 0.01) && overlap(at, hole) > 0.01) n++;
+    }
+    return n;
+  };
+  assert.ok(over([]) > 0);
+  assert.equal(over([hole]), 0);
 });
 
 test("only floor 02 has obstacles, and the plan's columns and stair are replaced there", () => {

@@ -1,7 +1,7 @@
-"""ART_SPIRE: "Spire" (the Paperclip), Charles R. (Bob) Boyce, 1987-88: 20 m of red steel pipe,
-nested inverted-U frames with ladder rungs and two long legs splayed to the ground, at the north
-entrance of the Olympic Oval (OSM node/2762720973 = base of the tower). References in
-refpack/REFS.md.
+"""ART_SPIRE: "Spire" (the Paperclip), Charles R. (Bob) Boyce, 1987-88: red steel pipe over the walk
+to the north entrance of the Olympic Oval (OSM node/2762720973 = base of the tower). Five hairpins of one pipe size fan out
+along the walk, each leaning further than the last: the tallest hangs with its ends cut off in the air, the lowest reaches out to the
+long legs. A cross bar ties each one's legs. Sizes solved from four photos (refpack/REFS.md).
 
 Run inside Blender (headless is fine), from any .blend:
     import runpy; ns = runpy.run_path("/abs/models/ART_SPIRE/build.py"); result = ns["main"]()
@@ -17,9 +17,9 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import blobkit as bk  # noqa: E402
 import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
-from blobkit import pipe  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -30,50 +30,49 @@ EXTRA = {"name": "Spire (the Paperclip)", "artist": "Charles R. Boyce"}
 
 # ---------------------------------------------------------------- BUILD ----
 RED = (0.86, 0.17, 0.15)        # sRGB tint on `neutral` (236): ~ (203, 40, 35) signal red [seen]
-SPAN = 20.0
-HEIGHT = 20.0                   # "20 metres high (about six storeys)" [seen, everydaytourist]
-R = 0.2                         # pipe radius [seen, ~0.4 m against people in ref spire2]
-# nested inverted-U frames: (apex height, half base width, plane azimuth from north in degrees)
-FRAMES = ((HEIGHT, 4.5, 0.0), (16.0, 3.5, 35.0), (12.0, 2.6, -30.0), (8.0, 1.8, 60.0))
-# long splayed legs: tower point -> ground foot (feet seen on Esri and Bing aerials)
-LEGS = (((0.0, 0.0, 7.0), (-20.4, 6.8, 0.0)), ((0.0, 0.5, 7.0), (3.5, 19.0, 0.0)))
+SPAN = 14.0
+HEIGHT = 18.4                   # [seen, solved from the photos; the web says 20 m, LiDAR peaks at 19 m]
+R = 0.21                        # pipe radius [seen]
+AXIS = 327.0                    # heading of the walk the frames straddle, degrees from north [seen, panos and aerials]
+# hairpins in the vertical plane of the walk, u metres along AXIS: (apex u, apex z, foot u, foot half-spread, foot z, cross bar z) [seen]
+FRAMES = ((-3.75, 8.2, 14.95, 12.9, 0.0, 4.9), (-3.15, 11.8, 8.0, 7.2, 0.0, 6.2), (-0.7, 15.4, 3.5, 4.65, 0.0, 8.2),
+          (2.75, 17.7, -0.9, 2.95, 0.0, 9.7), (5.9, 18.4, -2.4, 1.3, 4.95, 12.4))
+BEND = 0.42                     # radius of the hairpin bend, pipe centre [seen]
+SIDES = {"hi": (12, 8), "md": (7, 4), "lo": (4, 2)}     # round the pipe, along a bend
 
 
-def frame(B, h, w, az):
-    """Inverted U: two straight legs and a rounded apex (radius 0.7 m) in a vertical plane."""
-    d = np.array([math.sin(math.radians(az)), math.cos(math.radians(az)), 0.0])
-    ra = 0.7
-    slope = math.atan2(h - ra, w - ra)                  # leg angle from horizontal
-    pts = [-w * d]
-    for k in range(5):                                  # arc over the apex
-        a = math.pi / 2 + slope - 2 * slope * k / 4     # outward normal: -d leg tangent point to +d leg
-        pts.append(np.array([0, 0, h - ra]) + ra * (math.cos(a) * d + np.array([0, 0, math.sin(a)])))
-    pts.append(w * d)
-    pipe(B, pts, R, "neutral", RED)
-    return d
+def at(u, v, z):
+    """(along the walk, right of it, up) -> model."""
+    a = math.radians(AXIS)
+    return np.array([u * math.sin(a) + v * math.cos(a), u * math.cos(a) - v * math.sin(a), z])
 
 
-def build(B):
-    for i, (h, w, az) in enumerate(FRAMES):
-        d = frame(B, h, w, az)
-        for z in np.arange(3.5, h - 2.0, 4.0 if i == 0 else 5.0):     # ladder rungs [seen, ref spire3]
-            u = w * (1 - z / h)
-            pipe(B, [-u * d + (0, 0, z), u * d + (0, 0, z)], R * 0.6, "neutral", RED, caps=False)
-    for a, b in LEGS:
-        pipe(B, [a, b], R, "neutral", RED)
-    pipe(B, [(-2.6, 0.3, 6.5), (2.6, 0.3, 6.5)], 0.32, "neutral", RED, n=8)   # fat horizontal beam [seen, ref spire1]
+def build(B, tier):
+    n, arc = SIDES[tier]
+    for ua, za, uf, w, zf, zb in FRAMES:
+        top, foot = np.array([ua, za - R]), np.array([uf, zf])
+        run = np.linalg.norm(foot - top)
+        down = (foot - top) / run                           # along the lean, in (u, z)
+        phi = math.atan2(w, run - BEND)                     # the legs touch the bend at +-turn from "down"
+        turn = phi + math.acos(BEND / math.hypot(w, run - BEND))
+        bend = [math.pi - (math.pi - turn) * k / arc for k in range(-arc, arc + 1)]
+        plane = [(run, -w)] + [(BEND + BEND * math.cos(a), -BEND * math.sin(a)) for a in bend[::-1]] + [(run, w)]
+        pts = [at(*(top + down * s)[:1], v, (top + down * s)[1]) for s, v in plane]
+        if zf == 0:                                         # into the ground, straight on
+            pts[0], pts[-1] = (q + (q - p) * 0.5 / (p[2] - q[2]) for p, q in ((pts[1], pts[0]), (pts[-2], pts[-1])))
+        bk.tubing(B, pts, R, "neutral", RED, n)
+        t = (za - R - zb) / (za - R - zf)                   # the bar sits on the legs at height zb
+        u, half = ua + (uf - ua) * t, w * (t * run - BEND) / (run - BEND)
+        bk.tubing(B, [at(u, -half, zb), at(u, half, zb)], R * 0.8, "neutral", RED, n)
 
-CAMERAS = {"walk_n": (((-6.0, 34.0, 1.7), (0.0, 0.0, 8.0), 28.0), (720, 960))}
+
+CAMERAS = {"walk_s": (((11.4, -17.4, 2.7), (3.0, -4.6, 8.0), 60.0), (640, 640)), "walk_n": (((-21.5, 33.0, 1.7), (0.0, 0.0, 8.0), 50.0), (960, 640))}
 
 
 # ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=1500, max_bytes=250_000):
+def main(render=True, max_tris=4000, max_bytes=250_000):
     mk.reset()
-    B = mk.Builder()
-    build(B)
-    obj = mk.finish(B, CODE)
-    mt.stand(obj, mt.PATH)
-    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    bud, lods = bk.export(build, CODE, OUT, max_tris, max_bytes, post=lambda ob: mt.stand(ob, mt.PATH))      # hi/md/lo glbs + <CODE>.blend
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods, **EXTRA)
     if render:
         mk.render_setup()[0].location.z = mt.PATH

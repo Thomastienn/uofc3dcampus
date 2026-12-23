@@ -56,9 +56,10 @@ function player(c: CanvasRenderingContext2D, yaw: number, length: number) {
 }
 
 type View = ReturnType<typeof projection> & { expanded: boolean };
-/** `fit`: the pixels a label may take, any when left out. `chip`: on a tag as the map's, filled with the accent when hot. */
-type Style = { color?: string; fit?: number; chip?: "plain" | "hot" };
-type Label = (name: string, p: Point, style?: Style) => Box | undefined;
+/** `fit`: the pixels a label may take, any when left out. `chip`: on a tag as the map's, filled with the accent when hot, or with `fill`.
+ *  `hold`: moved inside the edge of the map instead of left out. `toward`: the tag points that way. */
+type Style = { color?: string; fit?: number; chip?: "plain" | "hot"; fill?: string; hold?: boolean; toward?: Point };
+export type Label = (name: string, p: Point, style?: Style) => Box | undefined;
 type Box = { x: number; z: number; half: number };
 /** Keeps a square of `half` pixels each way free of labels, and gives the canvas to draw it on unless it is taken. */
 type Reserve = (p: Point, half: number) => CanvasRenderingContext2D | void;
@@ -111,6 +112,7 @@ export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, pa
     const at = pixel(x, z), ink = look.color, card = look.backgroundColor;
     const occupied: Box[] = [{ x: width / 2, z: 13, half: 10 }];
     if (!expanded) occupied.push({ ...at, half: 12 }, { x: width - 16, z: height - 16, half: 16 }); // the walker, the expand icon
+    if (!expanded && width >= 145) occupied.push({ x: width - 22, z: 22, half: 16 }, { x: width - 22, z: 50, half: 16 }); // the zoom buttons
     c.setTransform(d, 0, 0, d, 0, 0);
     c.lineJoin = c.lineCap = "round";
     c.textAlign = "center";
@@ -141,10 +143,11 @@ export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, pa
       occupied.push({ ...p, half });
       return c;
     }
-    function label(name: string, p: Point, { color = ink, fit = Infinity, chip }: Style = {}) {
-      if (p.x < 0 || p.x > width || p.z < 10 || p.z > height - 10) return;
+    function label(name: string, p: Point, { color = ink, fit = Infinity, chip, fill, hold, toward }: Style = {}) {
       const half = c.measureText(name).width / 2 + (chip ? 6 : 2);
       if (2 * half > fit) return;
+      if (hold) p = { x: clamp(p.x, half + 9, width - half - 9), z: clamp(p.z, 16, height - 16) };
+      if (p.x < 0 || p.x > width || p.z < 10 || p.z > height - 10) return;
       if (p.x < half || p.x > width - half) return;
       if (occupied.some((o) => Math.abs(o.x - p.x) < half + o.half && Math.abs(o.z - p.z) < (chip ? 19 : 14))) return;
       const box = { ...p, half };
@@ -152,7 +155,14 @@ export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, pa
       if (chip) {
         c.beginPath();
         c.roundRect(p.x - half, p.z - 9, 2 * half, 18, 9);
-        c.fillStyle = chip === "hot" ? ACCENT : card;
+        if (toward) {
+          const { x: u, z: v } = toward, t = Math.min(half / Math.abs(u || 1e-6), 9 / Math.abs(v || 1e-6));
+          const x = p.x + u * (t - 3), z = p.z + v * (t - 3), wide = 5;
+          c.moveTo(x + v * wide, z - u * wide); // the way round the tag is drawn, or the two cut each other out
+          c.lineTo(p.x + u * (t + 6), p.z + v * (t + 6));
+          c.lineTo(x - v * wide, z + u * wide);
+        }
+        c.fillStyle = fill ?? (chip === "hot" ? ACCENT : card);
         c.shadowColor = "#0004";
         c.shadowBlur = 3 * d;
         c.shadowOffsetY = d;
@@ -163,7 +173,7 @@ export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, pa
         c.strokeStyle = "#fffffff0";
         c.strokeText(name, p.x, p.z);
       }
-      c.fillStyle = chip === "hot" ? "#fff" : color;
+      c.fillStyle = fill || chip === "hot" ? "#fff" : color;
       c.fillText(name, p.x, p.z + (chip ? 0.5 : 0));
       return box;
     }

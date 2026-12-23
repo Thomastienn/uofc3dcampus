@@ -4,7 +4,6 @@
 // asked; never the camera. A tap routes there. Places open at the route clock (spotHours.ts routeClock) list first; each row
 // says whether it is open when the walk gets there, where hours are known (a food outlet's own, else its building's).
 // Under Fitness, places with a drop-in time on then (recreation/sessions.ts) say it and list before those.
-import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List } from "@astryxdesign/core/List";
 import { Spinner } from "@astryxdesign/core/Spinner";
@@ -14,42 +13,47 @@ import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton
 import { VStack } from "@astryxdesign/core/VStack";
 import { Banknote, Coffee, Droplet, Dumbbell, Info, LampDesk, Microwave, ShoppingBag, Toilet, Utensils } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { FromButton, fromName } from "../../../route/start/FromButton";
+import { LocateButton, useMyLocation } from "../../../route/start/MyLocation";
 import { minutes, presetOf, PRESETS } from "../../../route/prefs";
 import type { NearKind } from "../../../search";
+import { Disc, type Hue } from "../../../ui/card/Disc";
 import { Header, size, touch } from "../../../ui/Header";
-import { actions, buildingOf, hitKey, isSpot, spotKey, spotName, type BuildingRef, type Spot, type UIState } from "../../../ui/store";
+import { actions, buildingOf, hitKey, isSpot, spotKey, type BuildingRef, type Spot, type UIState } from "../../../ui/store";
 import { eta } from "../../../campus/facts/hours/closed";
 import { openSay } from "../../../campus/facts/hours/dining";
 import { openAt, routeClock } from "../../../campus/facts/hours/spotHours";
 import { useRecreation } from "../../../recreation/live";
 import { dropInPlace, onNow } from "../../../recreation/sessions";
-import { HitItem, SpotItem } from "./SpotItem";
+import { HitItem, HUES, SpotItem } from "./SpotItem";
+import "./nearest.css";
 
-/** What can be asked for: its label, as one ("No washroom…"), and the kinds of room and place it lists. */
-const KINDS: { id: string; label: string; one: string; icon: typeof Toilet; kinds: NearKind[] }[] = [
+/** What can be asked for: its label (hint: in full, where the tile has no room), as one ("No washroom…"), and the kinds of room and place it lists. */
+const KINDS: { id: string; label: string; hint?: string; one: string; icon: typeof Toilet; kinds: NearKind[] }[] = [
   { id: "washroom", label: "Washroom", one: "washroom", icon: Toilet, kinds: ["washroom"] },
-  { id: "allGender", label: "All-gender washroom", one: "all-gender washroom", icon: Toilet, kinds: ["allGender"] },
+  { id: "allGender", label: "All-gender", hint: "All-gender washroom", one: "all-gender washroom", icon: Toilet, kinds: ["allGender"] },
   { id: "water", label: "Water", one: "water point", icon: Droplet, kinds: ["water"] },
   { id: "food", label: "Food", one: "food outlet", icon: Utensils, kinds: ["food", "cafe", "vending"] },
   { id: "cafe", label: "Coffee", one: "café", icon: Coffee, kinds: ["cafe"] },
-  { id: "study", label: "Study spot", one: "study spot", icon: LampDesk, kinds: ["study"] },
+  { id: "study", label: "Study", hint: "Study spot", one: "study spot", icon: LampDesk, kinds: ["study"] },
   { id: "microwave", label: "Microwave", one: "microwave", icon: Microwave, kinds: ["microwave"] },
   { id: "atm", label: "ATM", one: "ATM", icon: Banknote, kinds: ["atm"] },
   { id: "shop", label: "Shop", one: "shop", icon: ShoppingBag, kinds: ["shop"] },
   { id: "gym", label: "Fitness", one: "fitness place", icon: Dumbbell, kinds: ["gym"] },
   { id: "service", label: "Services", one: "student service", icon: Info, kinds: ["service"] },
 ];
+/** As on its map pin (campus/tags.css). */
+const hueOf = ([k]: NearKind[]): Hue => (k === "washroom" || k === "allGender" ? "purple" : HUES[k]);
 /** Results listed: the nearest and two to fall back on. */
 const SHOWN = 3;
 type Walks = Awaited<ReturnType<typeof actions.walksFrom<Spot>>>;
 
-/** onPick: where the walk starts (the start, or a building's way in) and the place to route to. */
-export function NearestPanel({ s, onClose, onPick }: { s: UIState; onClose: () => void; onPick: (from: Spot, to: Spot) => void }) {
+/** asking: another start is being picked (App.tsx, so Back leaves that first). onPick: where the walk starts (the start, or a building's way in) and the place to route to. */
+export function NearestPanel({ s, asking, onAsk, onClose, onPick }: { s: UIState; asking: boolean; onAsk: (on: boolean) => void; onClose: () => void; onPick: (from: Spot, to: Spot) => void }) {
   const [kind, setKind] = useState(KINDS[0]);
   // the fix as it was on open, so a new one does not reorder the list under the user's finger
   const [here] = useState(actions.here);
   const [picked, setPicked] = useState<Spot | BuildingRef | null>(null);
-  const [asking, setAsking] = useState(false);
   const from: Spot | BuildingRef | null = picked ?? here ?? s.place ?? s.building;
   const inside = from ? (isSpot(from) ? buildingOf(from) : from.id) : undefined; // its own building's hours do not keep anyone in
   const [walks, setWalks] = useState<Walks | null>(null);
@@ -81,53 +85,59 @@ export function NearestPanel({ s, onClose, onPick }: { s: UIState; onClose: () =
   }, [kind, from, s.prefs, s.pace, s.buildings.length, s.leaveAt, s.dining, s.facts, rec]);
   const clock = routeClock();
   const preset = PRESETS.find((p) => p.id === presetOf(s.prefs))?.label ?? "Custom";
-  const start = !from ? "" : !isSpot(from) ? `From ${from.name}, by its nearest way in` : "kind" in from && from.kind === "here" ? "From your location" : `From ${spotName(from)}`;
+  if (asking || !from) return (
+    <VStack gap={3}>
+      <Header title={asking ? "Change start" : "Nearest"} back={asking ? () => onAsk(false) : undefined} onClose={onClose} />
+      <StartPicker onPick={(x) => (setPicked(x), onAsk(false))} />
+    </VStack>
+  );
   return (
     <VStack gap={3}>
-      <Header title="Nearest" sub={asking || !from ? "By the shortest walk, floors and stairs counted" : start} onClose={onClose} />
-      {asking || !from ? <StartPicker located={s.gps.fixed} onPick={(x) => (setPicked(x), setAsking(false))} onBack={from ? () => setAsking(false) : undefined} /> : (
-        <>
-          <HStack className="ui-kinds">
-            <ToggleButtonGroup size={size} label="Nearest what" value={kind.id} onChange={(v) => setKind(KINDS.find((k) => k.id === v) ?? kind)}>
-              {KINDS.map(({ id, label, icon: Icon }) => <ToggleButton key={id} value={id} label={label} icon={<Icon size={16} />}>{label}</ToggleButton>)}
-            </ToggleButtonGroup>
-          </HStack>
-          {!walks ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Finding the shortest walks…</Text></HStack>
-            : !walks.length ? <Text>{any ? `No ${kind.one} has a walking route from here on your route options.` : `No ${kind.one} is in the map data.`}</Text>
-            : (
-              <List density="compact">
-                {walks.map(({ place, walk }) => {
-                  const there = eta(clock, walk, s.pace), open = openAt(place, there, inside), on = onNow(rec, dropInPlace(place), there);
-                  const status = on && open.state !== "closed" ? on : [on, openSay(open, there)].filter(Boolean).join(" · ");
-                  return <SpotItem key={spotKey(place)} r={place} onPick={() => onPick(walk.start, walk.end)} status={status}
-                    end={<Text hasTabularNumbers>{`${minutes(walk.meters, s.pace, walk.seconds)} min walk`}</Text>} />;
-                })}
-              </List>
-            )}
-          <Text type="supporting" color="secondary">{`Nearest first on your route options (${preset}); ${rec ? "ones with a drop-in time on first, then open ones" : "open ones first"}${s.leaveAt === null ? "" : " at your leave time"}.`}</Text>
-          <HStack><Button size={size} label="Change start" onClick={() => setAsking(true)} /></HStack>
-        </>
-      )}
+      <VStack gap={0}>
+        <Header title="Nearest" onClose={onClose} />
+        <HStack><FromButton name={isSpot(from) ? fromName(from) : `${from.name}, nearest door`} onClick={() => onAsk(true)} /></HStack>
+      </VStack>
+      <HStack className="ui-nearest">
+        <ToggleButtonGroup size={size} label="Nearest what" value={kind.id} onChange={(v) => setKind(KINDS.find((k) => k.id === v) ?? kind)}>
+          {KINDS.map(({ id, label, hint, icon, kinds }) => (
+            <ToggleButton key={id} value={id} label={hint ?? label}><VStack gap={1} hAlign="center"><Disc icon={icon} hue={hueOf(kinds)} size="lg" />{label}</VStack></ToggleButton>
+          ))}
+        </ToggleButtonGroup>
+      </HStack>
+      {!walks ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Finding the shortest walks…</Text></HStack>
+        : !walks.length ? <Text>{any ? `No ${kind.one} has a walking route from here on your route options.` : `No ${kind.one} is in the map data.`}</Text>
+        : (
+          <List density="compact">
+            {walks.map(({ place, walk }) => {
+              const there = eta(clock, walk, s.pace), open = openAt(place, there, inside), on = onNow(rec, dropInPlace(place), there);
+              const status = on && open.state !== "closed" ? on : [on, openSay(open, there)].filter(Boolean).join(" · ");
+              return <SpotItem key={spotKey(place)} r={place} onPick={() => onPick(walk.start, walk.end)} status={status}
+                end={<Text size="lg" weight="bold" hasTabularNumbers>{`${minutes(walk.meters, s.pace, walk.seconds)} min`}</Text>} />;
+            })}
+          </List>
+        )}
+      <Text type="supporting" color="secondary">{`${rec ? "Drop-in time on first, then open" : "Open ones first"}${s.leaveAt === null ? "" : " at your leave time"} · ${preset} route`}</Text>
     </VStack>
   );
 }
 
-/** Asks where the user is: a room, building or place from search. located: a fix is in, so Locate me is not the advice. */
-function StartPicker({ located, onPick, onBack }: { located: boolean; onPick: (from: Spot | BuildingRef) => void; onBack?: () => void }) {
+/** Asks where the user is: the phone, or a room, building or place from search. */
+function StartPicker({ onPick }: { onPick: (from: Spot | BuildingRef) => void }) {
   const [q, setQ] = useState("");
   const dq = useDeferredValue(q);
   const hits = useMemo(() => (dq.trim() ? actions.search(dq) : []), [dq]);
+  const mine = useMyLocation(onPick), { here, asked } = mine;
   return (
     <VStack gap={3}>
-      <TextInput size={size} label="Where are you?" type="search" startIcon="search" hasClear hasAutoFocus={!touch}
-        placeholder="Room, building or place you are at" value={q} onChange={setQ} />
-      {q.trim() ? (
+      {!q.trim() && (here && !asked ? <List density="compact"><SpotItem r={here} onPick={() => onPick(here)} /></List> : <LocateButton {...mine} />)}
+      <TextInput size={size} width="100%" label="Where are you?" isLabelHidden type="search" startIcon="search" hasClear hasAutoFocus={!touch}
+        placeholder="Or the room number on the nearest door" value={q} onChange={(v) => (setQ(v), mine.callOff())} />
+      {!!q.trim() && (
         <VStack isScrollable className="ui-results">
           {dq === q && !hits.length ? <Text color="secondary">Nothing matches “{q}”.</Text>
             : <List density="compact">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => onPick(h)} />)}</List>}
         </VStack>
-      ) : <Text color="secondary">{located ? "Type the room number on the nearest door." : "Type the room number on the nearest door, or close this and tap Locate me."}</Text>}
-      {onBack && <HStack><Button size={size} label="Keep the start" onClick={onBack} /></HStack>}
+      )}
     </VStack>
   );
 }

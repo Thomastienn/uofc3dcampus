@@ -1,5 +1,8 @@
-// What tells one building's inside from the next: an accent colour and a family of finishes. Illustrative, not the real paint:
-// the family follows the year and outside of the building (data/building_info.json, models/<CODE>), the accent only keeps neighbours apart.
+// What tells one building's inside from the next: an accent colour, the materials of its halls (materials.ts) and its family, which
+// sets the windows and door frames. Illustrative: the family follows the year and outside of the building (data/building_info.json,
+// models/<CODE>), the accent only keeps neighbours apart.
+import { skin } from "./materials.ts";
+
 const RED = "#b82a38", OCHRE = "#a35a12", OLIVE = "#66711c", GREEN = "#2a7a4b", TEAL = "#17707c", BLUE = "#2b5fa8", PURPLE = "#7a4fa3", PLUM = "#a0336f";
 const HUES = [RED, OCHRE, OLIVE, GREEN, TEAL, BLUE, PURPLE, PLUM];
 
@@ -44,7 +47,7 @@ const STYLES: Record<Family, { paint: string; frame: string; glazing: Glazing }>
 
 /** The finishes of a building. The accent tints its paint a little, so two of one family still differ. */
 export function look(building: string) {
-  const family = BUILDINGS[building]?.[1] ?? "wood", style = STYLES[family], hue = accent(building);
-  return { ...style, family, accent: hue, paint: mix(style.paint, hue, 0.05), carpet: mix("#8d8a86", hue, 0.32) };
+  const family = BUILDINGS[building]?.[1] ?? "wood", style = STYLES[family], hue = accent(building), halls = skin(building, family);
+  return { ...style, ...halls, family, accent: hue, paint: mix(halls.paint ?? style.paint, hue, 0.05), carpet: mix("#8d8a86", hue, 0.32) };
 }
 export type Look = ReturnType<typeof look>;

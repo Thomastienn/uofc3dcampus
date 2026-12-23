@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { BuiltFloor } from "../campus/scene";
 import { advance, jump, player, stride, type World } from "./motion.ts";
-import { partitions } from "./indoor/partitions.ts";
-import { bakeFooting, footing } from "./footing.ts";
+import { partitions } from "./indoor/walking/partitions.ts";
+import { bakeFooting, footing, underfoot } from "./footing.ts";
 import { LAND } from "../map/ground/terrain.ts";
 
 const origin = { x: 0, z: 0, bearing: 0 };
@@ -55,4 +55,31 @@ test("the uppermost paving wins over grass regardless of tile order", () => {
   assert.equal(footing(data, 0, 0), -0.05);
   assert.equal(footing(data, 20, 20), LAND);
   assert.equal(footing(new Uint8Array(), 0, 0), -0.08);
+});
+
+test("a kerb is a short ramp to walk over", () => {
+  const data = bakeFooting([{ fillPos: [-9, -0.05, -9, 9, -0.05, -9, 9, -0.05, 0, -9, -0.05, -9, 9, -0.05, 0, -9, -0.05, 0] }]);
+  let rise = 0, last = underfoot(data, 0, -2);
+  assert.ok(Math.abs(last + 0.05) < 1e-9);
+  for (let z = -2; z < 2; z += 0.02) {
+    const y = underfoot(data, 0, z);
+    rise = Math.max(rise, Math.abs(y - last));
+    last = y;
+  }
+  assert.ok(Math.abs(last - LAND) < 1e-9);
+  assert.ok(rise < 0.1 * Math.abs(LAND + 0.05), `${rise} m in 2 cm`);
+});
+
+test("a walk is the same at 30 and at 144 frames a second", () => {
+  const [slow, fast] = [30, 144].map((fps) => {
+    const p = player(origin), keys = new Set(["KeyW", "ArrowRight"]);
+    jump(p);
+    for (let i = 0; i < 2 * fps; i++) {
+      if (i === fps) keys.clear();
+      advance(p, open, keys, origin, 1 / fps, true);
+    }
+    return p;
+  });
+  assert.ok(Math.hypot(slow.x - fast.x, slow.z - fast.z) < 0.03, `${Math.hypot(slow.x - fast.x, slow.z - fast.z)} m apart`);
+  assert.ok(Math.abs(slow.yaw - fast.yaw) < 1e-6);
 });

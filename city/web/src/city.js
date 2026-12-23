@@ -135,6 +135,8 @@ async function build(renderer, { models = 0, lite = false, draco }) {
   let frame = 0;
   /** What dress() changed since the last frame: 0 nothing, 1 a little (the frames before still count), 2 much. */
   let stale = 0;
+  /** Which drawing of the app's cut-open floors (dress, s.cut) is in use. */
+  let cuts = 0;
   const light = { SUNE: U.SUNE.value.clone(), SKYE: U.SKYE.value.clone() }, aimed = sun.clone(), want = new THREE.Vector3(), shown = { ground: true, around: true, trees: 1, cars: true };
   const AROUND = /^(inner|outer)/;
   /** Time, season and what to show, as city.d.ts Look. True when the picture changes. */
@@ -158,6 +160,7 @@ async function build(renderer, { models = 0, lite = false, draco }) {
     if (trees.dress(sun, s.uLeaf[1], s.trees)) cast = true;
     const b = app?.dress(s.buildings) ?? null;
     if (b !== null) (stale = 2), (cast ||= b);
+    if (app && cuts !== s.cut.drawn) (stale = 2), (cuts = s.cut.drawn), (U.tCut.value = s.cut.map.value), (U.uCutAll.value = s.cut.all.value), U.uCutRect.value.copy(s.cut.rect.value);
     if (s.ground !== shown.ground || s.around !== shown.around || (s.ground && s.cars) !== shown.cars) {
       Object.assign(shown, { ground: s.ground, around: s.around, cars: s.ground && s.cars });
       for (const o of scene.children) if (o.userData.group) o.visible = s.ground && (s.around || !AROUND.test(o.userData.group));

@@ -1,4 +1,4 @@
-// Flags: the flag baked into flagpole.glb waves, more toward the fly end. Moved in the vertex shader, so no per-copy work.
+// Flags: the cloths of the flagpole batch ripple in the wind, more toward the fly end. Moved in the vertex shader, so no per-copy work.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { INSTANCE } from "../glsl";
@@ -17,14 +17,21 @@ export function flags(st: Stage) {
     done.add(m);
     patch(m, "flags", (s) => {
       Object.assign(s.uniforms, { lifeFlag: waveU, lifeFlagT: timeU });
-      // the flag (models/_props/props_poles.py flagpole): x 0.03..1.86 off the pole (radius <= 0.12), y 8.95..9.85, flat in z
+      // the cloth (models/_props/props_flags.py Cloth): x 0.1..1.8 off the pole, high up; nothing else of a pole is there.
+      // Three swells run down the fly, a gust changes their size, and the free end lifts and drops; the normal follows the slope.
       s.vertexShader = s.vertexShader
         .replace("#include <common>", "#include <common>\nuniform float lifeFlag, lifeFlagT;")
-        .replace("#include <begin_vertex>", `#include <begin_vertex>
-          if (lifeFlag > 0.0 && transformed.x > 0.1 && transformed.y > 8.9 && transformed.y < 9.9) {${INSTANCE}
-            float u = transformed.x / 1.86, t = lifeFlagT * 5.0 + dot(( modelMatrix * lifeI[ 3 ] ).xz, vec2(0.37, 0.21));
-            transformed.z += lifeFlag * u * (0.15 * sin(u * 7.0 - t) + 0.04 * sin(u * 13.0 + transformed.y * 3.0 - t * 1.7));
-          }`);
+        .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
+          vec3 lifeCloth = vec3(0.0);
+          if (lifeFlag > 0.0 && position.x > 0.1 && position.y > 6.0) {${INSTANCE}
+            float u = min((position.x - 0.1) / 1.7, 1.0), p = dot((modelMatrix * lifeI[3]).xz, vec2(0.37, 0.21));
+            float t = lifeFlagT * 4.6 + p, gust = 0.75 + 0.25 * sin(lifeFlagT * 0.7 + p * 2.0);
+            float a = u * 6.5 - t + position.y * 0.1, b = u * 11.0 - t * 1.6, c = u * 3.0 - t * 0.45;
+            lifeCloth = lifeFlag * gust * u * vec3(0.0, 0.07 * sin(c), 0.11 * sin(a) + 0.035 * sin(b) + 0.10 * sin(c));
+            float slope = lifeFlag * gust * (u * (0.715 * cos(a) + 0.385 * cos(b) + 0.30 * cos(c)) + 0.11 * sin(a) + 0.035 * sin(b) + 0.10 * sin(c)) / 1.7;
+            objectNormal = normalize(objectNormal + vec3(-slope * objectNormal.z, 0.0, 0.0));
+          }`)
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\n          transformed += lifeCloth;");
     });
   });
 }

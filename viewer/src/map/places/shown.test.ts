@@ -19,3 +19,7 @@ test("a pin whose chips would cover one placed before it folds; off-screen pins 
   const p = (x: number, y: number) => ({ x, y, w: 100, h: 44 });
   assert.deepEqual(declutter([p(0, 100), p(50, 120), p(300, 100), null, p(300, 300)]), [false, true, false, false, false]);
 });
+
+test("a tower of chips folds even with nothing under it", () => {
+  assert.deepEqual(declutter([{ x: 100, y: 400, w: 90, h: 264, tall: true }, { x: 300, y: 400, w: 90, h: 44 }]), [true, false]);
+});

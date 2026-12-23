@@ -4,7 +4,7 @@ import type { BuiltFloor } from "../../campus/scene";
 import { inside } from "../../geometry.ts";
 import type { Point, Start, World } from "../motion";
 import { kindOf } from "./surfaces/faces.ts";
-import { walk, ways } from "./walk.ts";
+import { walk, ways } from "./walking/walk.ts";
 
 /** The space walked in. `room`: its number, for a room; `by`: the rooms whose doors a corridor passes here. */
 export type Here = { name: string; room?: string; by?: string };

@@ -1,5 +1,4 @@
 import { BottomSheet } from "@astryxdesign/core/BottomSheet";
-import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -14,12 +13,14 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Box, Download, Gauge, Layers3, ListTree, MapPinned, SlidersHorizontal, Square, Sun, Tags } from "lucide-react";
+import { Box, Download, Gauge, Layers3, ListTree, MapPinned, SlidersHorizontal, Square, Sun, Tags, type LucideIcon } from "lucide-react";
 import { memo, useState, type ReactNode } from "react";
 import type { Graphics, Quality } from "../../quality";
 import type { Traffic } from "../../life/movers/cars/rush";
 import type { Credit } from "../../map/places/amenities";
 import { MAP_KINDS } from "../../map/ground/osmGround";
+import { Disc, type Hue } from "../card/Disc";
+import { Fold } from "../card/Fold";
 import { Header, size, touch } from "../Header";
 import { LABEL_KINDS } from "./labels";
 import { OSM, PLANS } from "../../campus/facts/placeSources";
@@ -35,12 +36,9 @@ import { OsmSwitch } from "../../osm/OsmSwitch";
 import { ReachKey } from "../../route/reach/ReachPanel";
 
 /** Layer switches with what each shows; Textures needs Scenery on (main.ts). */
-const LAYERS: [Layer, string, string][] = [
-  ["ground", "Ground", "Roads, paths, grass and water."],
-  ["textures", "Building textures", "Brick, glass and roofs on the 3D buildings."],
-  ["shells", "Outer walls", "The outside walls of an open floor."],
-  ["walls", "Room walls", "The walls between rooms on an open floor."],
-];
+const LAYERS: [Layer, string][] = [["ground", "Roads, paths, grass and water"], ["textures", "Brick, glass and roofs"]];
+/** Seen once a floor is open. */
+const FLOOR_LAYERS: [Layer, string][] = [["shells", "Outer walls"], ["walls", "Room walls"]];
 type TabName = "map" | "models" | "graphics" | "about" | "dev";
 const TABS: [TabName, string][] = [["map", "Map"], ["models", "Models"], ["graphics", "Graphics"], ["about", "About"], ["dev", "Dev"]];
 /** Model switches: those Graphics owns are not here (models.ts GRAPHICS_KINDS). */
@@ -55,6 +53,7 @@ const MAP_CREDITS: Credit[] = [
   { what: "Ground heights", source: "NRCan HRDEM, LiDAR Calgary West 2020 (Open Government Licence – Canada)", url: "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b" },
   { what: "Building heights", source: "City of Calgary Open Data, 3D Buildings – Citywide (Open Government Licence – City of Calgary)", url: "https://data.calgary.ca/d/cchr-krqg" },
   { what: "Tree species", source: "City of Calgary Open Data, Public Trees (Open Data Terms of Use)", url: "https://data.calgary.ca/d/tfs4-3wwa" },
+  { what: "Track, road paint and street furniture: places", source: "City of Calgary aerial photos, 2025 and Sep 2026; looks after Google Street View by UC Geospatial, 2026", url: "https://maps.calgary.ca/" },
   { what: "Satellite imagery", source: "Esri, Maxar, Earthstar Geographics, and the GIS User Community", url: "https://www.esri.com/en-us/legal/terms/data-attributions" },
   { what: "Weather: snow on the ground, clouds, wind, and routes in the cold", source: "Weather data by Open-Meteo.com (CC BY 4.0)", url: "https://open-meteo.com/" },
 ];
@@ -90,59 +89,52 @@ const credit = (c: Credit) => <VStack key={`${c.what} ${c.url}`} gap={0.5}>
 </VStack>;
 
 /** A short summary lets people check a setting without expanding its controls. */
-function Details({ title, icon: Icon, summary, open, children }: {
-  title: string; icon: typeof Box; summary?: string; open?: boolean; children: ReactNode;
-}) {
-  return (
-    <Collapsible defaultIsOpen={!!open} trigger={
-      <HStack gap={3} vAlign="center" paddingBlock={2}>
-        <Icon size={18} color="var(--color-icon-secondary)" aria-hidden />
-        <StackItem size="fill"><Text weight="semibold">{title}</Text></StackItem>
-        {summary && <Text color="secondary" hasTabularNumbers>{summary}</Text>}
-      </HStack>
-    }>
-      <VStack gap={3} paddingBlockStart={1} paddingBlockEnd={3}>{children}</VStack>
-    </Collapsible>
-  );
-}
+const Details = ({ summary, open, children, ...fold }: { title: string; icon: LucideIcon; hue: Hue; summary?: string; open?: boolean; children: ReactNode }) => (
+  <Fold {...fold} defaultIsOpen={!!open} end={summary && <Text color="secondary" hasTabularNumbers>{summary}</Text>}>
+    <VStack gap={3} paddingBlockStart={2} paddingBlockEnd={3}>{children}</VStack>
+  </Fold>
+);
 
-const enabled = (values: boolean[]) => `${values.filter(Boolean).length} of ${values.length}`;
+const enabled = (values: boolean[]) => (values.every(Boolean) ? "All on" : values.some(Boolean) ? `${values.filter(Boolean).length} of ${values.length} on` : "All off");
 
 /** Closed, it keeps its last drawing: the dialog draws its content even then, on every store write (each frame of a route preview). */
 export const SettingsScreen = memo(Screen, (was, is) => !was.isOpen && !is.isOpen && was.narrow === is.narrow);
 
 function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
   const [tab, setTab] = useState<TabName>("map");
+  const layer = ([l, label]: [Layer, string]) => {
+    const off = l === "textures" && !s.graphics.scenery;
+    return <Switch key={l} label={label} description={off ? NEEDS_SCENERY : undefined} value={s.layers[l]} isDisabled={off}
+      onChange={(on) => actions.setLayer(l, on)} labelPosition="start" labelSpacing="spread" width="100%" />;
+  };
   const tabs: Record<TabName, ReactNode> = {
     map: <>
-      <Details title="Campus" icon={MapPinned} summary={s.campus}>
-        <Text type="supporting" color="secondary">Choose a campus to centre the map. Your last campus opens next time.</Text>
+      <Details title="Campus" icon={MapPinned} hue="red" summary={s.campus}>
+        <Text type="supporting" color="secondary">The map opens here next time too.</Text>
         {/* onClick, not onChange: picking the campus already checked flies back to it */}
         <RadioList label="Campus" isLabelHidden value={s.campus} onChange={() => {}}>
           {CAMPUSES.map((c) => <RadioListItem key={c} value={c} label={c} onClick={() => (actions.setCampus(c), onClose())} />)}
         </RadioList>
       </Details>
       <Divider />
-      <Details title="Labels" icon={Tags} summary={enabled(Object.values(s.labels))}>
+      <Details title="Labels" icon={Tags} hue="blue" summary={enabled(Object.values(s.labels))}>
         <Switches label="All labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
       </Details>
       <Divider />
-      <Details title="Layers" icon={Layers3} summary={enabled([s.layers.osm, ...LAYERS.map(([k]) => s.layers[k])])} open>
+      <Details title="On the map" icon={Layers3} hue="green" summary={enabled([s.layers.osm, ...[...LAYERS, ...FLOOR_LAYERS].map(([k]) => s.layers[k])])} open>
+        {LAYERS.map(layer)}
         <OsmSwitch on={s.layers.osm} />
-        {LAYERS.map(([l, label, say]) => {
-          const off = l === "textures" && !s.graphics.scenery;
-          return <Switch key={l} label={label} description={off ? NEEDS_SCENERY : say} value={s.layers[l]} isDisabled={off}
-            onChange={(on) => actions.setLayer(l, on)} labelPosition="start" labelSpacing="spread" width="100%" />;
-        })}
-        <Slider label="Floor spacing" description="Spread floors apart in an open building." min={1} max={4} step={0.1} value={s.explode} onChange={(v: number) => actions.setExplode(v)}
+        <Text type="label" color="secondary">Once you open a floor</Text>
+        {FLOOR_LAYERS.map(layer)}
+        <Slider label="Space between floors" min={1} max={4} step={0.1} value={s.explode} onChange={(v: number) => actions.setExplode(v)}
           formatValue={(v) => `${v.toFixed(1)}×`} width="100%" />
       </Details>
       <Divider />
-      <Details title="Offline maps" icon={Download} summary={s.offline.version ? `${s.offline.buildings} saved` : undefined}>
+      <Details title="Offline maps" icon={Download} hue="teal" summary={s.offline.version ? `${s.offline.buildings} saved` : undefined}>
         <OfflineSettings o={s.offline} />
       </Details>
       <Divider />
-      <Details title="Map key" icon={ListTree}>
+      <Details title="Map key" icon={ListTree} hue="purple">
         {Object.values(MAP_KINDS).map((k) => (
           <HStack key={k.label} gap={2} vAlign="center">
             <Square size={14} fill={hex(k.color)} color={hex(k.color)} aria-hidden />
@@ -154,7 +146,7 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
       </Details>
     </>,
     models: <Section title="3D models" icon={Box}>
-      <Text color="secondary">Choose what appears on the map. Adjust trees, parked cars and traffic in Graphics.</Text>
+      <Text type="supporting" color="secondary">{`What stands on the map. Trees, parked cars and traffic are in Graphics.${s.graphics.scenery ? "" : " The grey ones need Scenery, which is there too."}`}</Text>
       <Switches label="All models" names={MODEL_SWITCHES} value={s.models} set={actions.setModels} why={(k) =>
         !s.graphics.scenery && BARE.includes(k) ? NEEDS_SCENERY : k === "surroundings" && s.graphics.detail !== "high" ? "Needs High model detail (Graphics tab)." : undefined} />
     </Section>,
@@ -236,16 +228,16 @@ function GraphicsSettings({ s, onClose }: { s: UIState; onClose: () => void }) {
           ))}
         </HStack>
         <Text type="supporting" color="secondary">{!g.scenery ? "Turn on Scenery to change time and season."
-          : "Auto follows Calgary’s time or season, including live snow and cloud cover when online."}</Text>
+          : "Auto follows Calgary’s clock, season and live weather."}</Text>
         <VStack gap={1}>
           <Selector label="Traffic" size={size} width="100%" value={s.traffic} onChange={(v) => actions.setTraffic(v as Traffic)}
             options={Object.entries(TRAFFIC).map(([value, label]) => ({ value, label }))} />
           <Text type="supporting" color="secondary">{!g.scenery ? "Turn on Scenery to show traffic."
-            : g.motion ? "Auto matches car and bus traffic to the time of day." : "Turn on Moving scenery in Advanced graphics to animate traffic."}</Text>
+            : g.motion ? "Auto follows the time of day." : "Turn on Moving scenery in Advanced graphics to animate traffic."}</Text>
         </VStack>
       </VStack>
       <Divider />
-      <Details title="Advanced graphics" icon={SlidersHorizontal} open={s.quality === "custom"}>
+      <Details title="Advanced graphics" icon={SlidersHorizontal} hue="gray" open={s.quality === "custom"}>
         {CHOICES.map(([k, label, names]) => (
           <VStack key={k} gap={1}>
             <Text weight="medium">{label}</Text>
@@ -266,7 +258,7 @@ function GraphicsSettings({ s, onClose }: { s: UIState; onClose: () => void }) {
 }
 
 /** A main switch for a group of category switches, on while any is, and the categories under it; why(k): a reason k does nothing now,
- *  shown under it, greyed out. Kinds not in names keep their value. */
+ *  greyed out, shown under it unless it is Scenery, which many wait for and the group's own text says. Kinds not in names keep their value. */
 function Switches<K extends string>({ label, names, value, set, why }: { label: string; names: Partial<Record<K, string>>; value: Record<K, boolean>; set: (v: Record<K, boolean>) => void; why?: (k: K) => string | undefined }) {
   const kinds = Object.keys(names) as K[];
   return (
@@ -274,19 +266,20 @@ function Switches<K extends string>({ label, names, value, set, why }: { label: 
       <Switch label={label} value={kinds.some((k) => value[k])} onChange={(on) => set({ ...value, ...Object.fromEntries(kinds.map((k) => [k, on])) })}
         labelPosition="start" labelSpacing="spread" width="100%" />
       <VStack gap={3} paddingInlineStart={5}>
-        {kinds.map((k) => (
-          <Switch key={k} label={names[k]!} description={why?.(k)} isDisabled={!!why?.(k)} value={value[k]} onChange={(on) => set({ ...value, [k]: on })}
-            labelPosition="start" labelSpacing="spread" width="100%" />
-        ))}
+        {kinds.map((k) => {
+          const reason = why?.(k);
+          return <Switch key={k} label={names[k]!} description={reason === NEEDS_SCENERY ? undefined : reason} disabledMessage={reason} isDisabled={!!reason} value={value[k]}
+            onChange={(on) => set({ ...value, [k]: on })} labelPosition="start" labelSpacing="spread" width="100%" />;
+        })}
       </VStack>
     </>
   );
 }
 
-const Section = ({ title, icon: Icon, children }: { title: string; icon?: typeof Box; children: ReactNode }) => (
+const Section = ({ title, icon, children }: { title: string; icon?: LucideIcon; children: ReactNode }) => (
   <VStack gap={3}>
     <HStack gap={2} vAlign="center">
-      {Icon && <Icon size={18} aria-hidden />}
+      {icon && <Disc icon={icon} hue="blue" />}
       <Heading level={3}>{title}</Heading>
     </HStack>
     {children}
