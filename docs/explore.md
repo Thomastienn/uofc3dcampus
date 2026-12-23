@@ -54,6 +54,10 @@ Signs hang over the corridors in the building's own colour. At each crossing, ov
 
 `viewer/src/explore/indoor/signs/` works all of this out from the floor's navigation graph. Everything lies the way the shortest walk goes. No sign points through a locked door or a room, or to an emergency exit. What the graph does not join to the corridors is left out. In a range such as 202 – 223, no room of the floor in between lies another way, except a room whose own door is at the crossing. The look and the places of the signs are illustrative.
 
+## Wall graphics
+
+Large letters on a field of the building's accent, such as **MS 1**, say the building and the floor from 20 m away. They stand on the wall you face where a corridor ends or turns, opposite stairs and elevators, ahead of and beside the entrances and links, and along a long corridor. They keep clear of doors, windows, corners and signs, and stand at least 9 m apart. They are not there in the real buildings: their look and places are illustrative. `viewer/src/explore/indoor/signs/murals.ts` places them, and they share the one mesh and atlas of the signs.
+
 ## Doors
 
 You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 239 outside doors and 121 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
