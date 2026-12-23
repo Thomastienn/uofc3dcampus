@@ -1,6 +1,7 @@
 """University of Calgary car parks -> data/parking.json: where each lot is, who may park there, what it costs and how many stalls it has.
 
 Usage: python3 scripts/fetch_parking.py
+       python3 scripts/fetch_parking.py --offline   (only the guesses again: stalls, expect and expectRange, from what data/parking.json holds)
 
 Three sources, kept apart in each lot:
 - attrs: the university's public Parking_Points map layer (data/map_layers.json, scripts/fetch_map_layers.py). Gives the name and the point.
@@ -15,7 +16,8 @@ seen: the cars counted on an aerial photo (data/parking_seen.json, scripts/count
 photos: the same count on each of the City's photos (data/parking_seen_years/<year>.json and the 2026 one), as {year: cars}. The day each
 was flown over campus where known, and what kind of day it shows (WHEN), sit in the document's "photos", marked where that is a guess.
 expect: how full the lot likely is at midday on each kind of day, from all its photos (scripts/parking_expect.py: a guess, shown as one);
-the document's "terms" are the university's term and class dates, to tell the kind of day a date is.
+expectRange is where 80% of lots with such a guess were on past photos, for the kinds of day it held on; the document's "expectMiss" is how far off
+the guesses were on average on the newest photo of each kind. The document's "terms" are the university's term and class dates, to tell the kind of day a date is.
 """
 
 import json
@@ -31,13 +33,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_layout import to_world  # noqa: E402  lat/lon -> world metres
 from fetch_amenities import CAMPUS  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
-from parking_expect import expect, terms  # noqa: E402
+from parking_expect import expect, miss, past, ranges, terms  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 SEEN = DATA / "parking_seen.json"
 YEARS = DATA / "parking_seen_years"
 # Gross lot area a stall takes, with its share of the aisles. Checked 2026-12-10 against the 28 surface lots within 3 km that OSM
 # maps with a capacity: 13 to 70 m2 a stall, median 30 (32 over the 13 lots of 20 stalls and up). So an estimate can be a third off.
+# A median, a power law of area and one with the lot's width, each fitted on the other lots, guess no better at the sizes estimated
+# here (tests/test_fetch_parking.py). Kerbside stalls with no aisle take 17 m2, but every such lot here has a mapped capacity.
 M2_PER_STALL = 30
 # OSM maps a lot's planted islands as natural=tree_row lines, no width; a guess at an island's width, in m
 TREE_ROW_M = 4
@@ -185,11 +189,10 @@ def build(points, manual, elements, grounds, greens=Polygon(), seen=None, photos
                for e in by_key.get(key(name), [])]
         counted = seen_of(osm, seen or {})
         shots = {d["photo"]["taken"][0][:4]: c["cars"] for d in photos if (c := seen_of(osm, d["lots"]))}
-        n = stalls(osm, counted["cars"] if counted else 0)
         (x, z), = to_world([[lat, lon]])
         return {"name": name, "label": manual["names"].get(name), "at": at, "x": round(float(x), 1), "z": round(float(z), 1), "lat": lat, "lon": lon,
-                "kinds": kinds_of(name, manual), "stalls": n, "seen": counted,
-                "photos": shots, "expect": expect(shots, {y: w[0] for y, w in WHEN.items()}, n and n["n"], max(shots)) if shots else None,
+                "kinds": kinds_of(name, manual), "stalls": None, "seen": counted,
+                "photos": shots, "expect": None,
                 "attrs": attrs, "osm": osm}
 
     lots = [lot(f["attrs"]["NAME"], "ucalgary", f["lat"], f["lon"], f["attrs"]) for f in points
@@ -200,7 +203,31 @@ def build(points, manual, elements, grounds, greens=Polygon(), seen=None, photos
         if key(name) not in have and found:
             lots.append(lot(name, "osm", *centre(max(found, key=area)), None))
     lots.sort(key=lambda l: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", l["name"])])
+    guess(lots)
     return lots
+
+
+def guess(lots):
+    """Sets what is worked out from each lot's outlines and counts: stalls, expect and expectRange. Returns expect's miss()."""
+    when = {y: w[0] for y, w in WHEN.items()}
+    for l in lots:
+        l["stalls"] = stalls(l["osm"], l["seen"]["cars"] if l["seen"] else 0)
+        l["expect"] = expect(l["photos"], when, l["stalls"] and l["stalls"]["n"], max(l["photos"])) if l["photos"] else None
+    asked = past({l["name"]: (l["stalls"]["n"], l["photos"]) for l in lots if l["stalls"] and l["photos"]}, when)
+    for l in lots:
+        l.pop("expectRange", None)
+        if l["expect"] and (r := ranges(l["expect"], asked)):
+            l["expectRange"] = r
+    return miss(asked)
+
+
+def write(doc):
+    (DATA / "parking.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+
+
+def offline():
+    doc = json.loads((DATA / "parking.json").read_text())
+    write({**doc, "expectMiss": guess(doc["lots"])})
 
 
 def main():
@@ -221,8 +248,8 @@ def main():
         OSM_CREDIT, *seen_doc["credits"], *years_credits(years),
         {"what": "Term and class dates", "source": "University of Calgary academic calendar (Coursedog)", "url": "https://calendar.ucalgary.ca/"}]
     doc = {"formatVersion": 1, "checked": manual["checked"], "osmRead": date.today().isoformat(), "ratesYear": manual["ratesYear"], "sources": manual["sources"], "credits": credits,
-           "publicAfter": manual["publicAfter"]["hour"], "payment": manual["payment"], "photos": photo_list(photos), "terms": terms(), "lots": lots}
-    (DATA / "parking.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+           "publicAfter": manual["publicAfter"]["hour"], "payment": manual["payment"], "photos": photo_list(photos), "terms": terms(), "lots": lots, "expectMiss": guess(lots)}
+    write(doc)
     for l in lots:
         s = l["stalls"]
         print(f"{l['name']:14} {l['at']:8} {','.join(k['id'] for k in l['kinds']) or '-':40} {f'{s['n']} ({s['basis']})' if s else '-':16} {len(l['osm'])} osm"
@@ -233,4 +260,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    offline() if "--offline" in sys.argv else main()
