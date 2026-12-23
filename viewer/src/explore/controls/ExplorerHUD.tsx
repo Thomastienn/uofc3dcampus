@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { actions } from "../../ui/store";
 import { size, touch } from "../../ui/Header";
 import type { Explorer } from "../explore";
+import { Arrival } from "./Arrival";
 import { Navigator, type Panel } from "./Navigator";
 import { Teleport } from "./Teleport";
 import { Nearest, Where } from "./Where";
@@ -68,9 +69,9 @@ export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean 
     addEventListener("pointerdown", dismiss);
     return () => { removeEventListener("keydown", escape, true); removeEventListener("pointerdown", dismiss); };
   }, [panel]);
-  if (minimal) return <Card className="explore-tools" padding={1} elevation="med">
+  if (minimal) return <><Arrival key="arrival" at={indoor} /><Card className="explore-tools" padding={1} elevation="med">
     <IconButton label="Show Explore controls" size={size} variant="ghost" icon={<Minimize size={18} />} onClick={() => setMinimal(false)} />
-  </Card>;
+  </Card></>;
   return <>
     <HStack className="explore-nav" gap={2} vAlign="center">
       <Card elevation="med" padding={0}>
@@ -88,6 +89,7 @@ export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean 
           onClick={() => { close(); setMinimal(true); }} />
       </HStack>
     </Card>
+    <Arrival key="arrival" at={indoor} />
     {indoor && <Where game={game} indoor={indoor} open={open} />}
     <Navigator game={game} panel={panel} set={setPanel} />
     {!panel && ahead && <Button className="explore-enter" size="lg" label={`Enter ${ahead}`} variant="primary" elevation="high"

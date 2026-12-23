@@ -3,7 +3,7 @@ import type { Stage } from "../stage";
 import { groundAt } from "../dev/groundAt";
 import type { campusExteriors } from "../campus/exterior";
 import type { ModeHandler } from "../camera/camera";
-import { ui, type Hit } from "../ui/store";
+import { actions, ui, type Hit } from "../ui/store";
 import { closeGround } from "../lighting/look";
 import { roomLight } from "../interior/propMeshes";
 import { SHELL_H } from "../campus/building";
@@ -19,12 +19,15 @@ import type { Access } from "./interiors";
 import { travel, type Crossing } from "./travel";
 import { buildingAt, type Hall, type Location } from "./places";
 import type { Here, Near } from "./indoor/where";
+import { facing, landmark, type Landmark } from "./outlook";
 import { footing, readFooting } from "./footing";
 
 export type Explorer = {
   indoor: Location | null;
   /** The space walked in, null outdoors and until it is known. */
   here: Here | null;
+  /** The building the walker faces indoors, by name. */
+  faces: string | null;
   opening: string | null;
   /** The building loaded ahead, behind the nearest door. */
   next: string | null;
@@ -92,7 +95,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   const keys = new Set<string>(), stick = { x: 0, z: 0 };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let p = player(start), ahead: string | null = null;
-  let here: Here | null = null, asked: Point | null = null;
+  let here: Here | null = null, asked: Point | null = null, faces: string | null = null, looked = { x: NaN, z: 0, yaw: 0 };
   let map: NorthMap | null = null, overview = false;
   let canvas: HTMLCanvasElement | null = null;
   const resize = new ResizeObserver(() => { dirty = true; });
@@ -141,7 +144,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
 
   function changePlace() {
     dirty = true;
-    ahead = here = asked = null;
+    ahead = here = asked = faces = null;
+    looked.x = NaN;
     ground.visible = !trip.floor || trip.floor.f.y >= 0; // a basement has no view out
     fog.near = 65;
     fog.far = 530;
@@ -175,16 +179,22 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     resize.disconnect();
     canvas = el;
     overview = campusMap;
-    map = el && (trip.floor && !overview ? createPlan(el, trip.floor.shown, trip.floor.where.marks) : createMinimap(el, campus, world.grid, () => samples));
+    map = el && (trip.floor && !overview ? createPlan(el, trip.floor.shown, trip.floor.where.marks, trip.floor.location, landmarks()) : createMinimap(el, campus, world.grid, () => samples));
     if (el) resize.observe(el);
     dirty = true;
+  }
+  /** What the small map names around a floor. */
+  function landmarks(): Landmark[] {
+    const station = actions.search("University station").find((h) => "kind" in h && h.kind === "station");
+    return [...[...campus.buildings()].filter((b) => onCampus(b.entry.center[0], b.entry.center[1])).map((b) => landmark(b.id, b.entry.center, b.entry.size)),
+      ...station && "x" in station ? [{ id: "station", tag: "CTrain", x: station.x, z: station.z, w: 20, d: 60 }] : []];
   }
   function pick(u: number, v: number) {
     if (map) trip.map(map.pick(u, v), overview);
   }
   function sync() {
     ui.set({ explore: {
-      indoor: trip.floor?.location ?? null, here, ahead,
+      indoor: trip.floor?.location ?? null, here, faces, ahead,
       opening: trip.opening, next: trip.next, beside: trip.beside, failed: trip.failed, dismissError: trip.dismissError, minimap, chart: () => map, pick,
       search: trip.search, teleport: trip.teleport, building(code) { void trip.building(code, p); }, outside() { void trip.leave(p); }, hall: trip.hall,
       level(id) { trip.level(id, p, -p.yaw); },
@@ -236,6 +246,11 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       asked = { x: p.x, z: p.z };
       const now = inside.where.at(p); // null in a wall: still where the walker was
       if (now && (now.name !== here?.name || now.by !== here.by)) { here = now; sync(); }
+    }
+    if (inside && !(Math.hypot(p.x - looked.x, p.z - looked.z) < 2 && Math.abs(p.yaw - looked.yaw) < 0.1)) {
+      looked = { x: p.x, z: p.z, yaw: p.yaw };
+      const now = campus.get(facing(world.grid, inside.b.id, p, p.yaw) ?? "")?.name ?? null;
+      if (now !== faces) { faces = now; sync(); }
     }
     map?.draw(p.x, p.z, p.yaw);
     redraw();
