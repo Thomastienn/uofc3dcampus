@@ -1,7 +1,6 @@
 {
 "source": "Google Maps satellite and Street View, checked by eye 2026-12; no imagery stored",
-"note": "kinds: [lat, lon, kind] for the LiDAR top within 3 m (c conifer, b broadleaf or a models/_trees kind); drop: [lat, lon] false hits (lamp posts, roof edges, trees since felled); add: [lat, lon, h, kind]; conifer: shoulder under this is a conifer (~70% right on these labels); not_tree: shoulder under this is no tree",
-"conifer": 0.9,
+"note": "kinds: [lat, lon, kind] for the LiDAR top within 3 m (c conifer, b broadleaf or a models/_trees kind); drop: [lat, lon] false hits (lamp posts, roof edges, trees since felled); add: [lat, lon, h, kind]; not_tree: shoulder under this is no tree",
 "not_tree": 0.55,
 "kinds": [
 [
