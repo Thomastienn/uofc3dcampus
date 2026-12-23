@@ -101,7 +101,7 @@ test("usual: other weekdays, other times and today itself do not count", () => {
 
 test("the words: an estimate, with its dates, and a guess in Sources", () => {
   const u = usual(TUESDAYS, new Date(ms(`${DAY}T14:07`)))!;
-  assert.match(usualLine(u), /^Floors are usually about 70% full on Tuesdays at 14:00 \(estimate from past readings, Nov\.? 24 to Dec\.? 8\)$/);
+  assert.match(usualLine(u), /^Usually about 70% full on Tuesdays at 14:00, by readings Nov\.? 24 to Dec\.? 8$/);
   const s = usualSource(u);
   assert.equal(s.kind, "guess");
   assert.match(s.date, /Nov\.? 24, 2026 to Dec\.? 8, 2026/);

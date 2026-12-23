@@ -8,6 +8,7 @@ import { loadAcademic } from "../campus/facts/facts";
 import { academicDay, offSay, type AcademicDates } from "../campus/facts/hours/academic";
 import { campusClock, campusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
+import { Disc } from "../ui/card/Disc";
 import { PassHits, PassOffer, usePassToday, type PassToday } from "./pass/PassHits";
 import { classesNow, day, findCourses, loadCourses, openTerms, type CourseIndex, type CourseRef } from "./courses";
 
@@ -29,7 +30,7 @@ function ClassesNow() {
   const at = sceneDate(location.search), date = campusIso(at).slice(0, 10);
   const c = classesNow(ix.load, dates, date, campusClock(at).min), why = offSay(academicDay(dates, date)), n = (k: number) => `${k.toLocaleString("en-CA")} ${k === 1 ? "class" : "classes"}`;
   return (
-    <ListItem align="first-line" startContent={<Gauge size={18} />}
+    <ListItem align="first-line" startContent={<Disc icon={Gauge} hue="cyan" />}
       label={c ? `${c.now ? n(c.now) : "No classes"} scheduled now on main campus` : "No classes scheduled today on main campus"}
       description={<Text type="supporting" color="secondary" hasTabularNumbers>
         {`${c ? `Most today: ${n(c.peak)} at ${c.at}. ` : why && `${why}. `}Classes, not people. Schedule as of ${day(openTerms(ix.terms, date)[0].fetched)}.`}
@@ -45,9 +46,9 @@ function Free({ onFree }: { onFree?: () => void }) {
   if (!ix?.free || !term) return null;
   const n = Object.values(ix.free.subjects).flat().length;
   return onFree ? (
-    <ListItem label="No prerequisites, seats open" description={`${n} courses in ${term.name}`} startContent={<DoorOpen size={18} />} onClick={onFree} />
+    <ListItem label="No prerequisites, seats open" description={`${n} courses in ${term.name}`} startContent={<Disc icon={DoorOpen} hue="blue" />} onClick={onFree} />
   ) : (
-    <ListItem align="first-line" startContent={<DoorOpen size={18} />} label={`${n} courses in ${term.name}`}
+    <ListItem align="first-line" startContent={<Disc icon={DoorOpen} hue="blue" />} label={`${n} courses in ${term.name}`}
       description={<Text type="supporting" color="secondary" hasTabularNumbers>
         {`The calendar lists no prerequisites, and seats were open on ${day(term.fetched)}. Some may be kept for students of a program.`}
       </Text>} />
@@ -62,10 +63,10 @@ export function CourseHits({ hits, all, free, pass, onSearch, onCourse }: { hits
       {pass && <PassHits pass={pass} onCourse={onCourse} />}
       {hits.map((h) => "count" in h ? (
         <ListItem key={h.subject} label={`${h.subject} courses`} description={`${h.name} · ${h.count} ${free ? "with no prerequisites" : "in the calendar"}`}
-          startContent={<GraduationCap size={18} />} onClick={() => onSearch(`${h.subject} courses${free ? " no prerequisites" : ""}`)} />
+          startContent={<Disc icon={GraduationCap} hue="blue" />} onClick={() => onSearch(`${h.subject} courses${free ? " no prerequisites" : ""}`)} />
       ) : (
         <ListItem key={h.number} label={`${h.subject} ${h.number}`} description={h.title}
-          startContent={<BookOpen size={18} />} onClick={() => onCourse(h)} />
+          startContent={<Disc icon={BookOpen} hue="blue" />} onClick={() => onCourse(h)} />
       ))}
     </>
   );

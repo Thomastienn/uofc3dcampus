@@ -57,10 +57,10 @@ test("none after the term's last one, for a term not on the page, or with no dat
 
 test("the card's line: for regular sections only, and it says so when the course has others", () => {
   const a = { other } as AcademicDates, of = (...sessions: string[]) => sessions.map((session) => ({ session }) as Section);
-  assert.equal(deadlineSay(a, W, of("Regular"), "2027-01-20"), "Next deadline, Jan 21: Last day to drop a Winter class without financial penalty.");
-  assert.equal(deadlineSay(a, W, of("Regular"), "2027-01-18"), "Next deadline, today: All waitlists cleared (purge). Course enrolment becomes first-come, first-served.");
-  assert.equal(deadlineSay(a, S, of("Regular"), "2027-05-06"), "Next deadline, today: Last day to drop a class without penalty. Last day to add/swap a course.");
-  assert.equal(deadlineSay(a, W, of("Block Wk", "Regular"), "2027-01-30"), "Next deadline for regular term sections, Apr 13: Last day to withdraw from a Winter course.");
+  assert.deepEqual(deadlineSay(a, W, of("Regular"), "2027-01-20"), { when: "Next deadline, Jan 21", what: "Last day to drop a Winter class without financial penalty" });
+  assert.deepEqual(deadlineSay(a, W, of("Regular"), "2027-01-18"), { when: "Next deadline, today", what: "All waitlists cleared (purge). Course enrolment becomes first-come, first-served" });
+  assert.deepEqual(deadlineSay(a, S, of("Regular"), "2027-05-06"), { when: "Next deadline, today", what: "Last day to drop a class without penalty. Last day to add/swap a course" });
+  assert.deepEqual(deadlineSay(a, W, of("Block Wk", "Regular"), "2027-01-30"), { when: "Next deadline for regular term sections, Apr 13", what: "Last day to withdraw from a Winter course" });
   for (const s of ["Block Wk", "Non-Standa", "Part B", "LawRegAcad", "Law Part B", "LawBlockWk", "MD Regular"]) assert.equal(deadlineSay(a, W, of(s), "2027-01-20"), null);
   assert.equal(deadlineSay(null, W, of("Regular"), "2027-01-20"), null);
 });

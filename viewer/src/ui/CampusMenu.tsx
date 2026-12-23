@@ -4,6 +4,7 @@ import { Popover } from "@astryxdesign/core/Popover";
 import { ChartNoAxesColumn, Check, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { CAMPUSES, MAIN } from "../campus/sites";
+import { Disc } from "./card/Disc";
 import { actions } from "./store";
 import { size } from "./Header";
 
@@ -14,7 +15,7 @@ export function CampusMenu({ current, onNumbers }: { current: string; onNumbers:
     <List edge="flush">
       {CAMPUSES.map((c) => <ListItem key={c} label={c} isSelected={c === current}
         endContent={c === current && <Check size={16} />} onClick={() => { setOpen(false); actions.setCampus(c); }} />)}
-      <ListItem label="Campus in numbers" startContent={<ChartNoAxesColumn size={18} />} onClick={() => { setOpen(false); onNumbers(); }} />
+      <ListItem label="Campus in numbers" startContent={<Disc icon={ChartNoAxesColumn} hue="cyan" />} onClick={() => { setOpen(false); onNumbers(); }} />
     </List>
   }>
     <Button size={size} variant="ghost" label={current || MAIN} endContent={<ChevronDown size={14} />} />

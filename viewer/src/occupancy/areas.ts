@@ -3,7 +3,7 @@
 import type { Occupancy, Row } from "./read.ts";
 
 /** The rooms an area covers, read by eye off the floor maps the library's page links to. The first carries the area's
- *  label and is where Find space leads. guess: how the rooms were matched where the two plans disagree. */
+ *  label and is where the way to the emptiest area leads. guess: how the rooms were matched where the two plans disagree. */
 export interface Area { f: string; rooms: string[]; guess?: string }
 export const AREAS: Record<string, Area> = {
   "1st Floor": { f: "TFDL/F01", rooms: ["150", "150A", "150B", "150C", "150D", "150E", "151", "151B", "151C", "151Y", "156Z", "157", "157Z", "158", "159", "102Z"] },

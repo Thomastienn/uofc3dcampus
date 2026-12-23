@@ -11,6 +11,7 @@ One field finds rooms, buildings, places, courses, events and staff. Picking a r
 - `tap-place` opens the card of the residence, public art or sports facility whose model is tapped, as its tag does.
 - `search-miss` keeps the building and floor when a tap lands on a corridor or beside the building: only the room's card closes.
 - `search-clear` empties the field and brings the quick buttons back.
+- `search-topic` pins every place of a topic from its pill on the plain map, with what is open now.
 - `search-more` lists every other topic in the More menu under the empty field, by mouse, touch and keyboard.
 - `search-staff` finds staff by name or unit, and says what to type where only staff was asked for.
 - `search-link` opens the same card from a shared link, or says the place was not found.
@@ -25,17 +26,18 @@ One field finds rooms, buildings, places, courses, events and staff. Picking a r
 Preconditions: baseline.
 
 - **Match.** `$U open ''`, `$U fill "$SB" 'MS 211'`, `$U see 'MS 211Y'`. Two rows: `MS 211` and `MS 211Y`, both `Mathematical Sciences · Floor 02`.
-- **Open.** `$U click button 'MS 211 Mathematical Sciences · Floor 02'`, `$U see 'Building open'`. The card's heading is `MS 211`, with `Directions`, `Explore here` and `I'm here`. The map shows floor 02 with 211 marked.
+- **Open.** `$U click button 'MS 211 Mathematical Sciences · Floor 02'`, `$U see 'Building open'`. The card's heading is `MS 211`, with `Directions`, `3D view`, `Parking`, `I'm here` and `Reach` in one row. The map shows floor 02 with 211 marked.
 - **Proof.** `$U proof search-room`.
 - **Tap in a room.** With that card open, wait until the map stands still, then `$U ab mouse move 50 340` (phone page, `PHONE=1`; `700 420` on the desktop page), `$U ab mouse down`, `$U ab mouse up` (off every tag, on the room's wall or floor), `$U see 'MS 217'`. The map centres on 217 and keeps floor 02.
-- **Missed tap.** Open the `MS 211` card again and wait until the map stands still. Tap the corridor, off its `210Z` tag: `60 230` (phone page; a wall counts as the room it stands before, so stay on the corridor's floor; `700 508` on the desktop page), `$U see 'Visit inside'`. The room card closes as its `Close` does: the `Mathematical Sciences` card shows and the map keeps floor 02.
+- **Missed tap.** Open the `MS 211` card again and wait until the map stands still. Tap the corridor, off its `210Z` tag: `60 230` (phone page; a wall counts as the room it stands before, so stay on the corridor's floor; `700 508` on the desktop page), `$U see 'Go inside'`. The room card closes as its `Close` does: the `Mathematical Sciences` card shows and the map keeps floor 02.
 - **Close the building.** `$U click button Close`, `$U see 'Explore 3D'`. The map backs out until the whole building, its `MS` tag and its neighbours show: no close-up of a roof.
 - **Tap a building.** `$U open ''`, wait until the map stands still, tap `200 540` (phone page: the library's roof, off its tag), `$U see 'Taylor Family Digital Library'`. `110 330` is on the lawn 5 px off the Taylor Institute and opens it: a finger covers that gap.
 - **Tap a residence or art.** Phone page, each from a fresh load (see Gotchas) once the map stands still. `$U open '#cam=-335,295,220,52,0'`, tap `232 466` (the hall's south wing, off its tag), `$U see 'Kananaskis Hall'`. `$U open '#cam=-43,86,45,40,0'`, tap `190 418` (the statue, under its tag), `$U see 'Bear'`. The card is the one a tap on the tag opens, and the tag turns red.
 - **Tap a model with no card.** `$U open '#cam=100.6,-233.6,60,50,0'`, tap `195 370` (the bridge between Earth Sciences and Mathematical Sciences): no card opens, `Explore 3D` stays.
 - **No match.** `$U open ''`, `$U fill "$SB" 'zzqqx'`, `$U see 'Nothing matches “zzqqx”'`.
 - **Clear.** `$U click button "Clear $SB"`, `$U see 'Washrooms'`.
-- **More.** `$U open ''` (again with `PHONE=1`: there the shortcuts show only with the focus), `$U click searchbox "$SB"`, `$U click button More`, `$U click menuitem 'Public art'`, `$U see 'The Rock (painted)'`. By keyboard on the desktop page: Tab ten times from the field, Enter opens the menu, Escape closes only it.
+- **One tap.** `PHONE=1 $U open ''`, `$U click button Food`, `$U see 'Open now'`: pins on the map, a `Food` sheet with the count and rows saying `Open until …` or `Closed`. `Open now` leaves only the open ones, on the map too.
+- **More.** `$U open ''` (again with `PHONE=1`), `$U click searchbox "$SB"`, `$U click button More`, `$U click menuitem 'Public art'`, `$U see 'The Rock (painted)'`. By keyboard on the desktop page: Tab from the field to More, Enter opens the menu, Escape closes only it.
 - **Staff.** `$U click button "Clear $SB"`, `$U click button Staff`, `$U see 'Find university staff'`, then `$U fill "$SB" 'cpsc professors'`: rows of people, each with a job.
 - **Link.** `$U open '?place=MS%20211'`, `$U see 'Building open'`.
 - **Broken link.** `$U open '?place=zzqqx'`, `$U see 'was not found'`. The field holds `zzqqx`.

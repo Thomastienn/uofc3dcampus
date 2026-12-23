@@ -1,15 +1,15 @@
-import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Clock } from "lucide-react";
+import { Clock, DoorClosed, DoorOpen } from "lucide-react";
 import type { ReactNode } from "react";
+import { Status } from "../../ui/card/Status";
 import { newHours, rowWeek } from "./hours/changed";
 import type { OpenState } from "./hours/closed";
-import { openParts } from "./hours/dining";
 import { campusClock, printed, type HoursRow } from "./hours/hours";
 import { NewHours } from "./hours/NewHours";
+import { openLook } from "./openNow";
 import { isOld, LIMIT } from "./sources";
 
 const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -34,37 +34,25 @@ export function WeekRows({ week, today }: { week: string[]; today: number }) {
     return (
       <HStack key={first} hAlign="between" gap={2}>
         <Text color="secondary">{name}</Text>
-        <Text hasTabularNumbers weight={run.includes(today) ? "semibold" : "normal"}>{week[first].replace("-", "–")}</Text>
+        <Text hasTabularNumbers weight={run.includes(today) ? "semibold" : "normal"}>{week[first].replaceAll("-", "–")}</Text>
       </HStack>
     );
   });
 }
 
-/** Keep the next change visible, with the full schedule by entrance a tap away. lib: the library's live hours for the building,
- *  which win over Campus Security's for today: its `line` says today's hours, its `body` goes first in the fold. */
-export function BuildingHours({ rows, listed, at, state, lib }: { rows: HoursRow[]; listed?: string; at: Date; state: OpenState; lib?: { state: OpenState & { say?: string }; line: string; body: ReactNode } }) {
-  const open = openParts(lib?.state ?? state, at), { day } = campusClock(at);
+/** The building card's first line: open, closing soon or closed, with the schedule by entrance and its caveats a tap away. lib: the
+ *  library's live hours for the building, which win over Campus Security's for today; its `body` goes first in the fold. */
+export function BuildingHours({ rows, listed, at, state, lib }: { rows: HoursRow[]; listed?: string; at: Date; state: OpenState; lib?: { state: OpenState & { say?: string }; body: ReactNode } }) {
+  const look = openLook(lib?.state ?? state, at) ?? { tone: "neutral" as const, say: "Building hours" }, { day } = campusClock(at);
   const changes = rows.flatMap((r) => {
     const c = r.changed && newHours(r.changed.date, rowWeek(r), rowWeek(r.changed.was));
     return c ? [{ ...c, door: r.door }] : [];
   });
   return (
-    <HStack gap={2} vAlign="start">
+    <HStack gap={2} vAlign="center">
       <StackItem size="fill">
-        <Collapsible defaultIsOpen={false} trigger={
-          <HStack gap={2} vAlign="start">
-            <Clock aria-hidden size={18} className="ui-fact-icon"
-              style={open ? { color: open.open ? "var(--color-icon-success)" : "var(--color-icon-error)" } : undefined} />
-            <VStack gap={0.5}>
-              <Text hasTabularNumbers>
-                <Text weight="semibold">{open?.state ?? "Building hours"}</Text>
-                {open?.when && <Text color="secondary">{`${open.open ? " " : " · "}${open.when}`}</Text>}
-              </Text>
-              <Text type="supporting" hasTabularNumbers>{lib ? lib.line : listed && isOld(listed, LIMIT.hours) ? `Hours from ${listed} · Holidays may differ` : "Holidays may differ"}</Text>
-            </VStack>
-          </HStack>
-        }>
-          <VStack gap={3} paddingBlock={2} paddingInlineStart={6}>
+        <Status {...look} icon={look.tone === "neutral" ? Clock : look.tone === "error" ? DoorClosed : DoorOpen}>
+          <VStack gap={3} paddingBlock={2}>
             {lib?.body}
             {lib && <Text weight="semibold">Campus Security hours</Text>}
             {rows.map((row, i) => (
@@ -73,8 +61,9 @@ export function BuildingHours({ rows, listed, at, state, lib }: { rows: HoursRow
                 <Week row={row} today={day} />
               </VStack>
             ))}
+            <Text type="supporting" hasTabularNumbers>{listed && isOld(listed, LIMIT.hours) ? `Hours from ${listed} · Holidays may differ` : "Holidays may differ"}</Text>
           </VStack>
-        </Collapsible>
+        </Status>
       </StackItem>
       <NewHours changes={changes} />
     </HStack>
