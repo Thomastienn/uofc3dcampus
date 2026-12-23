@@ -1,5 +1,5 @@
 """Site kinds from the census of the south and west campus: dumpster, dumpster_grey, sign_fire_lane, pay_kiosk, mailbox_red,
-scooter, boat_rack, player_shelter, bleacher_small, planter_drum, height_bar, cabinet_green.
+scooter, boat_rack, player_shelter, bleacher_small, planter_drum, cabinet_green.
 Seen on the City aerial of 2026 (0.09 m/px) and in Street View of Jul 2026: refpack/REFS.md "South-west census".
 Frame as propkit (front -Y)."""
 
@@ -8,7 +8,7 @@ import math
 import propshapes as ps
 from lettering import letters
 from props_lamps import hexlook
-from propparts import BLACK, BLACK_DK, GALV, PANE, STEEL, WHITE, both, front, rtube
+from propparts import BLACK, BLACK_DK, GALV, PANE, STEEL, WHITE, front, rtube
 
 BIN_YELLOW, BIN_YELLOW_DK = hexlook("E3C52E"), hexlook("BFA324")
 BIN_GREY, BIN_GREY_DK = hexlook("A9ABA4"), hexlook("8B8D87")
@@ -229,18 +229,6 @@ def planter_drum(P):
             mid = [i[k][c] + i[m][c] for c in (0, 1)]
             ps.face(B, [i[k], i[m], s[m], s[k]], DRUM, (-mid[0], -mid[1], 0))
         ps.face(B, s, SOIL, (0, 0, 1))
-
-
-def height_bar(P):
-    """Parkade ramp height bar: two posts 9.6 m apart, a beam at 2.6 m and a yellow and black clearance bar hung below it."""
-    for x in (-4.8, 4.8):
-        ps.box(P.lo, x - 0.08, x + 0.08, -0.08, 0.08, 0, 2.75, GALV)
-        ps.box(P.hi, x - 0.17, x + 0.17, -0.17, 0.17, 0, 0.03, STEEL)
-    ps.box(P.lo, -4.72, 4.72, -0.06, 0.06, 2.6, 2.74, GALV, bottom=True)
-    ps.box(P.lo, -4.3, 4.3, -0.05, 0.05, 2.2, 2.35, BIN_YELLOW, bottom=True)
-    both(P.md, -4.3, 4.3, 2.2, 2.35, -0.05, 0.05, [(k / 12 + 0.04, k / 12 + 0.08, 0, 1, BLACK) for k in range(12)])
-    for x in (-3.9, -0.3, 0.3, 3.9):
-        ps.box(P.hi, x - 0.01, x + 0.01, -0.01, 0.01, 2.34, 2.61, STEEL)                       # chains
 
 
 def cabinet_green(P):

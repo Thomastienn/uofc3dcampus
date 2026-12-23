@@ -52,6 +52,7 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "chair_adirondack", at: [51.078276, -114.135591], dir: 180 },
   { kind: "chair_adirondack", at: [51.075440, -114.133753], dir: 75 },
   { kind: "chair_adirondack", at: [51.075427, -114.133749], dir: 75 },
+  { kind: "chair_adirondack", at: [51.075447, -114.133792], dir: 20 },
   { kind: "chair_adirondack", at: [51.075341, -114.133484], dir: 230 },
   { kind: "chair_adirondack", at: [51.075316, -114.133507], dir: 15 },
   { kind: "chair_adirondack", at: [51.075314, -114.133491], dir: 15 },
@@ -66,8 +67,7 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "grit_box", at: [51.078528, -114.132123], dir: 280 },
   { kind: "waste_basket", at: [51.078502, -114.132196], dir: 345 },
   { kind: "planter_drum", at: [51.077800, -114.131502], dir: 180 },
-  // Mac Hall parkade ramp: height bar over both lanes (height guessed), electrical cabinet
-  { kind: "height_bar", at: [51.078881, -114.132986], dir: 270 },
+  // electrical cabinet beside the Mac Hall parkade ramp
   { kind: "cabinet_green", at: [51.078822, -114.133007], dir: 240 },
   // Lot 10 and Kinesiology B west (Street View Jul 2026): pay machine with its bollard, bench and bin under the trees (about 2 m)
   { kind: "pay_kiosk", at: [51.078433, -114.134289], dir: 30 },
@@ -79,8 +79,7 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "scooter", at: [51.076261, -114.133199], dir: 15 },
   { kind: "scooter", at: [51.076263, -114.133209], dir: 15 },
   { kind: "scooter", at: [51.076264, -114.133224], dir: 15 },
-  { kind: "scooter", at: [51.076266, -114.133234], dir: 15 },
-  { kind: "scooter", at: [51.076270, -114.133258], dir: 15 },
+  { kind: "scooter", at: [51.076259, -114.133188], dir: 15 },
   // Outdoor Centre boat yard
   { kind: "boat_rack", at: [51.076930, -114.133912], dir: 60 },
   { kind: "boat_rack", at: [51.076889, -114.133884], dir: 60 },

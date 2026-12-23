@@ -113,5 +113,4 @@ Street View, UC Geospatial, Jul 2026. Both viewed only, 2026-12-23. Heights with
 | player_shelter | 4.0 x 1.5 m team shelter: dark frame, clear panels, red base, bench | plan, frame and red base [aerial] Hawkings Field; height and panels [inferred] |
 | bleacher_small | aluminium stand 5.2 m, five rows, aisle, back rail | rows, aisle and rail shadow [aerial] Field 5; step size [inferred] |
 | planter_drum | concrete drum 4.3 m across, tan top | plan [aerial] Mac Hall south plaza; 0.6 m height from its shadow, soil [inferred] |
-| height_bar | two posts and a beam over the ramp, clearance bar below | posts and beam [aerial] Mac Hall parkade ramp; heights and bar paint [inferred]; clearance not lettered as no source gives it |
 | cabinet_green | green two-door cabinet 1.1 x 0.7 m on a pad | green box [aerial] beside that ramp; doors and height [inferred] |

@@ -98,7 +98,7 @@ export const settleAll = (kind: string, flat: number[], settle: Settle) =>
 const MODELLED = new Set(["51.0773352,-114.1323016", "51.07735,-114.1323308"]);
 
 /** Kinds that stand in the way on purpose. */
-const BLOCKS = /^(bollard|stone_block|height_bar)/;
+const BLOCKS = /^(bollard|stone_block)/;
 
 /** Street furniture per kind as flat x, z, turn (front = local +z, like stops). A tagged direction is kept as mapped; otherwise it
  *  steps off the nearest path or road and faces it. Then each settles clear of the ways and buildings, bar the BLOCKS. */
