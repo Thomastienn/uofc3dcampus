@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAP_KINDS } from "../../map/ground/osmGround.ts";
+import { TONES } from "../../map/ground/paint/paint.ts";
 import { PAVING, SURFACES } from "../../map/ground/outdoor.ts";
 import { autumn, frozen, groundKind, isFruit, isLeaf, overTrim } from "./kinds.ts";
 
@@ -12,6 +13,7 @@ const linHex = (hex: number) => bytes(hex).map(lin) as [number, number, number];
 test("map fills: water, soft ground, plaza, paved", () => {
   const want = { water: "water", grass: "soft", wood: "soft", pitch: "soft", plaza: "plaza" } as Record<string, string>;
   for (const [k, { color }] of Object.entries(MAP_KINDS)) assert.equal(groundKind(linHex(color)), want[k] ?? "paved", k);
+  for (const [k, color] of Object.entries(TONES)) assert.equal(groundKind(linHex(color)), "paved", `${k} paint`); // its blue is no water
   for (const color of Object.values(PAVING)) assert.equal(groundKind(linHex(color)), "plaza", color.toString(16));
   const soft = new Set([SURFACES.path!.grass, SURFACES.island!.grass]);
   for (const [k, fills] of Object.entries(SURFACES))

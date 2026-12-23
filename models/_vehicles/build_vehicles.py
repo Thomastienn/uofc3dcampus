@@ -5,8 +5,9 @@
 Writes models/_vehicles/<kind>.glb, <kind>_md.glb, <kind>_lo.glb, variants.json, vehicles.blend and
 renders/overview.png (propkit, models/_tools/PROPS.md), then lamps.py adds lamp anchors to variants.json. Frame: +X right, +Y back, +Z up, origin on the
 ground at the footprint centre, front -Y. The paint is the near-white `white` swatch, so the viewer's
-per-instance colour (variants.json paints) tints it; glass, tyres and trim are dark enough to stay dark.
-Kinds live in kinds_cars / kinds_suvs / kinds_work / kinds_rare on the carkit + carparts helpers.
+per-instance colour (variants.json paints) tints it; glass, tyres and trim stay dark under it.
+Kinds live in kinds_cars / kinds_suvs / kinds_work / kinds_rare: spec data for carshape.py (the curved body), fitted out with
+cartrim.py and carparts.py.
 """
 
 import os
@@ -19,6 +20,7 @@ import kinds_cars as kc  # noqa: E402
 import kinds_rare as kr  # noqa: E402
 import kinds_suvs as ks  # noqa: E402
 import kinds_work as kw  # noqa: E402
+from cartrim import smooth  # noqa: E402
 
 # Paint palettes, roughly the 2020s North American mix: mostly white, black, greys and silver; some blue
 # and red; green / orange / yellow only on kinds often bought in them. A repeated colour is weighted up.
@@ -38,6 +40,7 @@ KINDS = {
     "convertible": kc.convertible, "microcar": kc.microcar, "muscle_car": kr.muscle_car, "beetle": kr.beetle,
     "camper_van": kw.camper_van, "dinos_car": kr.dinos_car, "gullwing": kr.gullwing,
 }
+KINDS = {k: smooth(draw) for k, draw in KINDS.items()}
 
 PAINTS = {
     "pickup_full": TRUCK, "suv_compact": CAR + ["#3a4a5c"], "sedan": CAR, "suv_mid": CAR + ["#4a3a33"],
@@ -64,7 +67,22 @@ WEIGHTS = {
 # Kinds without paints are fixed liveries (campus white, cube-van white, Dinos red and gold, bare steel).
 VARIANTS = [dict(kind=k, weight=WEIGHTS[k], **({"paints": PAINTS[k]} if k in PAINTS else {})) for k in KINDS]
 
-if __name__ == "__main__":
-    pk.run(HERE, KINDS, VARIANTS)
+
+
+def finish():
+    """propkit's own ending, once every model shows again: draw() hides the earlier ones, whose shade the AO bake would catch."""
+    import archkit as ak
+    import bpy
+    grid = [[bpy.data.objects[f"{k}_{t}"] for t in pk.ORDER] for k in KINDS]
+    for o in (o for row in grid for o in row):
+        o.hide_render = False
+    ak.save_blend(os.path.join(HERE, "vehicles.blend"))
+    pk.overview(grid, os.path.join(HERE, "renders", "overview.png"))
     import lamps                    # lamp anchors for the moving cars, into variants.json
     lamps.write(HERE, KINDS)
+
+
+if __name__ == "__main__":
+    pk.run(HERE, KINDS, VARIANTS, render=False)
+    if not os.environ.get("PK_ONLY"):
+        finish()

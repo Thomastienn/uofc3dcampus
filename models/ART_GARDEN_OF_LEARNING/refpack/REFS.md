@@ -9,12 +9,13 @@ Tags: [osm] OpenStreetMap, [seen] photo or aerial, [inferred] deduced, not seen.
 | Item | Value | Source |
 |---|---|---|
 | Position | ring centre at node/2762619790 (within 0.4 m) | [osm], [seen] aerial |
-| Pad | light round pad ~6.8 m across, in a gravel ring ~9.4 m (gravel not modelled) | [seen] aerial |
-| Ring | steel ring ~5.2 m across lying on the pad, with a star of flat bars inside | [seen] aerial, photos |
-| Bowls | three hemispherical bowls ~1.3 m across, rim ~1.05 m, on the ring | [seen] photos; sizes [inferred] |
-| West bowl | bundle of five blades, tallest 4.2 m | [seen] photos, long shadow west in the aerial; height [inferred] |
-| North-north-west bowl | flat spinning disc ~1.7 m across | [seen] round shape in the aerial, photos |
-| South-east bowl | ribbon loop ~2.6 m high | [seen] photos; shape simplified |
-| Material | stainless steel (metal_light), pad white x 0.85 | [seen] |
+| Pad | light round concrete pad 6.9 m across; dark gravel inside the ring (the bark round the pad is not modelled) | [seen] Esri z20 |
+| Ring | pipe ring 5.0 m across, with 14 crossing bars traced from the aerial | [seen] |
+| Bowls | three round-bottomed bowls 1.45 m across, rim 0.98 m, at bearings W, NNE and SE of the ring | [seen] aerial, photos |
+| West bowl | sheaf of five pipes, straight, then bent outwards; longest tip 5.1 m | [seen] photos, scaled by the bowl |
+| North-north-east bowl | tilted wheel 2.0 m across with crossing bars | [seen] |
+| South-east bowl | closed pipe loop 2.7 m long, bent up at both ends | [seen] |
+| Material | brushed stainless, slightly warm (metal_light) | [seen] |
 
-The kinetic parts are modelled in one fixed pose. View-only comparison: renders/view_only/cmp_wm.jpg.
+The kinetic parts are modelled in one fixed pose. Looked at 2026-12-23 (view only): the five Waymarking photos, Esri z20 tiles, and
+UC Geospatial, Jul 2026: https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=51.0779472,-114.1275573&heading=150&pitch=-5&fov=60

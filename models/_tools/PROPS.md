@@ -9,10 +9,10 @@ of `modelkit.py` (Builder, shared trim material, AO bake, Draco export, `mk.budg
 
 | Family | Folder | Build script | hi / md / lo triangles per instance |
 |---|---|---|---|
-| vehicles (parked cars) | `models/_vehicles/` | `build_vehicles.py` | 600 / 200 / 40 |
+| vehicles (parked cars) | `models/_vehicles/` | `build_vehicles.py` | 2000 / 350 / 40 |
 | trees | `models/_trees/` | `build_trees.py` | 1500 / 400 / 80 |
-| props (street furniture) | `models/_props/` | `build_props.py` | 800 / 250 / 60 |
-| transit (C-Train car) | `models/_transit/` | `build_ctrain.py` | 10000 / 3000 / 500 |
+| props (street furniture) | `models/_props/` | `build_props.py` | 1500 / 300 / 60 |
+| transit (C-Train car) | `models/_transit/` | `build_ctrain.py` | 14000 / 3000 / 500 |
 | animals (lawn wildlife) | `models/_animals/` | `build_animals.py` | 800 / 350 / 150 |
 
 - Per kind: `<kind>.glb` (hi), `<kind>_md.glb`, `<kind>_lo.glb`. Each is ONE mesh, ONE primitive,
@@ -33,8 +33,7 @@ of `modelkit.py` (Builder, shared trim material, AO bake, Draco export, `mk.budg
   whole model by the instance colour, so glass, tyres and trim must be dark to stay dark.
   Fixed-livery kinds (bus, taxi) are coloured in the model and use a white instance colour
   (`paints` omitted).
-- `renders/overview.png`: contact sheet, one row per kind (first kind in front), columns hi, md, lo
-  left to right. Commit it.
+- `renders/overview.png`: contact sheet, a block per kind (hi, md, lo left to right), small kinds in front. Commit it.
 
 ## Run
 
@@ -81,6 +80,9 @@ the ground) with a look function returning `None`.
 
    Expected and accepted: `zero-area UV faces` (swatch faces map to one texel by design) and
    `floating` decals lifted 3-5 mm (lights, grilles, rockers). Fix everything else.
+
+Quick look at some kinds: set `PK_ONLY=sedan,pickup` (flatpak: `--env=PK_ONLY=...`). It writes only their glbs and a front and a back
+close-up of each tier to `renders/view_only/`, not `variants.json`, the `.blend` or the overview. Finish with a full run.
 
 Views at other angles: write a throwaway script under `<family>/renders/view_only/` (gitignored)
 that includes all collections and calls `mk.render_setup()` and `mk.render(...)`.

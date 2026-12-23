@@ -5,9 +5,9 @@
     -114.123028
   ],
   "height_m": 12.74,
-  "triangles": 15131,
-  "bytes": 254636,
-  "bytes_with_texture": 307250,
+  "triangles": 24808,
+  "bytes": 448824,
+  "bytes_with_texture": 501438,
   "draw_calls": 6,
   "materials": [
     "cf_brick_red",
@@ -20,9 +20,9 @@
   "lods": {
     "md": {
       "file": "STN_UNIVERSITY_md.glb",
-      "triangles": 4997,
-      "bytes": 100420,
-      "bytes_with_texture": 153034,
+      "triangles": 5923,
+      "bytes": 119024,
+      "bytes_with_texture": 171638,
       "draw_calls": 6,
       "materials": [
         "cf_brick_red",
@@ -36,8 +36,8 @@
     "lo": {
       "file": "STN_UNIVERSITY_lo.glb",
       "triangles": 1231,
-      "bytes": 29080,
-      "bytes_with_texture": 42366,
+      "bytes": 29016,
+      "bytes_with_texture": 42302,
       "draw_calls": 3,
       "materials": [
         "cf_concrete_grey",

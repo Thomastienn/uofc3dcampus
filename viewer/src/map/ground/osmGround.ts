@@ -3,10 +3,14 @@
 import type { Color, Point } from "../../../../schema/floorplan";
 import { Batch, inside } from "../../geometry.ts";
 import { barriers } from "./barriers/build.ts";
-import { bleachers, PAVING, PLACED, SURFACES, treads } from "./outdoor.ts";
+import { bleachers, DROPPED, PAVING, PLACED, POSTS, SURFACES, treads } from "./outdoor.ts";
 import { FURNITURE, SIGNALS } from "./furniture.ts";
 import { kerb, nearest, props, segDist, settleAll, settler, type Seg, type Settle } from "./placing.ts";
 import { away, hash, leafOf, mergeTrees, plantRow, scatter, type Plant, type Top } from "./planting.ts";
+import { clearCars, type Stall } from "./paint/lots.ts";
+import { coat } from "./paint/coat.ts";
+import { groundPaint, painted, TONES } from "./paint/paint.ts";
+import { HATCHED } from "./paint/seen.ts";
 import { roadDetails, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 import { bakeFooting, footing } from "../../explore/footing.ts";
@@ -48,8 +52,8 @@ export function lineWidth(l: Pick<OsmGround["lines"][number], "kind" | "highway"
   if (!l.oneway) return l.lanes ? Math.max(base, l.lanes * LANE + GUTTER) : base;
   return (l.lanes ?? ONEWAY_LANES[l.highway ?? ""] ?? 1) * LANE + GUTTER;
 }
+const UNDER_BED = -0.28; // m over the terrain: the flat strip under the track rail/draw.ts lays, seen at Very low
 const STEP_EDGE = 0xa9a59c; // stair treads over the path colour
-const PAINT = 0xf4f4ef; // road paint: crosswalks, stop bars
 const STALL_W = 2.7, STALL_D = 5.5, AISLE = 7; // m: parking stall width and depth, aisle between double rows
 const CAR_FILL = 0.65; // share of stalls taken
 // shortcut: bicycle_parking shares the "parking" kind, so lots under this are skipped as likely bike racks; split the kind in osm_kinds.py on the next refetch
@@ -67,7 +71,7 @@ export const project = ([lat, lon]: number[]): Point => [(lon - LON0) * RAD * R 
 type Tags = Record<string, string>;
 export interface OsmGround {
   areas: { osm?: string; kind: MapKind; rings: number[][][]; tags?: Tags }[];
-  lines: { kind: "road" | "path" | "rail"; highway: string | null; line: number[][]; oneway?: boolean; crossing?: boolean;
+  lines: { osm?: string; kind: "road" | "path" | "rail"; highway: string | null; line: number[][]; oneway?: boolean; crossing?: boolean;
     /** OSM lanes (roads) and width (m) tags, when tagged as plain numbers. */
     lanes?: number; width?: number; tags?: Tags }[];
   trees: { at: number[]; tags: Tags }[];
@@ -91,14 +95,16 @@ export interface OsmGround {
   crossings?: { at: number[]; style: string; signals: boolean; dir: number | null }[];
   signals?: { at: number[]; dir: number | null }[];
   signs?: { kind: string; at: number[]; dir: number | null }[];
+  /** Outlines of the mapped accessible parking spaces and how many cars each holds (data/osm_all.json). */
+  spaces?: { ring: number[][]; n: number }[];
   /** Outlines of the campus buildings (data/osm.json), [lat, lon]: no prop stands in one. */
   homes?: number[][][];
 }
 
 /** Map markers in world metres; turn is three.js rotation.y. Stops face the road (local +z), trains run along local +x. */
 export interface Marks {
-  /** y: the map surface it stands on, m over the terrain height. */
-  stops: { x: number; z: number; y?: number; turn: number; name: string; ref: string | null; routes: string | null; shelter: boolean; bench: boolean }[];
+  /** y: the map surface it stands on, m over the terrain height; post: a terminal's tall sign post, its shelter part of a model (outdoor.ts POSTS). */
+  stops: { x: number; z: number; y?: number; turn: number; name: string; ref: string | null; routes: string | null; shelter: boolean; bench: boolean; post?: boolean }[];
   stations: { x: number; z: number; name: string }[];
   /** sub: what the lot is, on the university's own lots put in at run time (map/places/parking/parking.ts). */
   lots: { x: number; z: number; name: string; sub?: string }[];
@@ -126,6 +132,8 @@ const r1 = (v: number) => Math.round(v * 10) / 10, r2 = (v: number) => Math.roun
 /** Markers: stops on the kerb clear of the ways and buildings, short station and lot names, and one train per station on the track at its first stop position. */
 export function marks(doc: OsmGround, roads: Seg[], rails: Seg[], settle: Settle = settler(roads, [])): Marks {
   const stand = (s: OsmGround["stops"][number]) => {
+    const post = POSTS.at[s.ref ?? ""];
+    if (post) { const [x, z] = project(post); return { x: r1(x), z: r1(z), y: POSTS.y, turn: r2(Math.PI - POSTS.dir * Math.PI / 180), post: true }; }
     const { x, z, turn } = kerb(project(s.at), roads), kind = s.shelter ? "bus_shelter" : "bus_sign";
     const [sx, sz] = settleAll(kind, [x, z, turn], settle);
     return { x: sx ?? x, z: sz ?? z, turn };
@@ -148,8 +156,9 @@ export function marks(doc: OsmGround, roads: Seg[], rails: Seg[], settle: Settle
 }
 
 /** Parked cars in a lot: double rows of stalls along its longest edge, some empty, none on a road or path. Flat x, z, heading.
- *  Given plugs (and a lot of PLUG_LOT up), adds a plug_post (flat x, z, turn) every second stall on the head line of each double row. */
-export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[]): number[] {
+ *  Given plugs (and a lot of PLUG_LOT up), adds a plug_post (flat x, z, turn) every second stall on the head line of each double row.
+ *  Given stalls, adds every stall, taken or not (paint/lots.ts). */
+export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[], stalls?: Stall[]): number[] {
   const outer = rings[0];
   let ux = 1, uz = 0, best = 0, area = 0;
   for (let i = 1; i < outer.length; i++) {
@@ -177,6 +186,7 @@ export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[]): num
         if (![[-1, -2.4], [1, -2.4], [1, 2.4], [-1, 2.4]].every(([du, dv]) => inLot([u + du, v + dv]))) continue;
         const p: Point = [u * ux - v * uz, u * uz + v * ux];
         if (near.some((s) => segDist(p, s) < s[2] + 1.2)) continue;
+        stalls?.push({ p, u: [ux, uz], row: j, i });
         // post on the head line (row 0's far end, shared with row 1) at the line between this stall and the one before, outlets along v
         if (plugs && !row && i % 2) {
           const q: Point = [p[0] - ux * STALL_W / 2 - uz * STALL_D / 2, p[1] - uz * STALL_W / 2 + ux * STALL_D / 2];
@@ -204,7 +214,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   const wood: Plant[] = [];
   const lines = doc.lines.map((l) => ({ ...l, pts: l.line.map(project), w: lineWidth(l) }));
   const segs = lines.flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
-  const cars: number[] = [], plugs: number[] = [];
+  const cars: number[] = [], plugs: number[] = [], stalls: Stall[][] = [];
   for (const a of doc.areas) {
     const rs = a.rings.map((r) => r.map(project));
     const k = MAP_KINDS[a.kind];
@@ -213,13 +223,13 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
     if (paving) at(rs[0][0]).fill(rs, k.y + 0.01, rgb(paving));
     if (a.kind === "wood") wood.push(...scatter(rs));
     const [lat, lon] = a.rings[0][0], [la0, la1, lo0, lo1] = PLUG_BOX;
-    if (a.kind === "parking") cars.push(...park(rs, segs, lat > la0 && lat < la1 && lon > lo0 && lon < lo1 ? plugs : undefined));
+    if (a.kind === "parking") cars.push(...park(rs, segs, lat > la0 && lat < la1 && lon > lo0 && lon < lo1 ? plugs : undefined, painted([lat, lon]) ? stalls[stalls.push([]) - 1] : undefined));
   }
   for (const { pts, w, kind, highway, crossing, tags } of lines) {
     const k = MAP_KINDS[kind], color = rgb(colorOf({ kind, tags }));
     const b = at(pts[0]);
     // a crosswalk's footway goes under the road, so its paint shows instead of a path-coloured strip
-    for (const q of ribbon(pts, w)) b.fill([q], crossing ? MAP_KINDS.road.y - 0.01 : k.y, color);
+    for (const q of ribbon(pts, w)) b.fill([q], crossing ? MAP_KINDS.road.y - 0.01 : kind === "rail" && Math.hypot(...pts[0]) < 2500 ? UNDER_BED : k.y, color);
     if (highway === "steps") for (const q of treads(pts, w)) b.fill([q], k.y + 0.01, rgb(STEP_EDGE));
   }
   const lanes = lines.filter((l) => l.kind === "road").flatMap(({ pts, w, oneway }) => pts.slice(1).map((b, i): Lane => [pts[i], b, w / 2, !!oneway]));
@@ -230,14 +240,20 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   }
   const road = roadDetails({ crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
     signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })) }, lanes);
-  for (const q of road.paint) at(q[0]).fill([q], MAP_KINDS.road.y + 0.01, rgb(PAINT));
-  const heights = bakeFooting(tiles.values());
+  const heights = bakeFooting(tiles.values()); // before the paint, a coat no one stands higher on
+  for (const q of road.paint) at(q[0]).fill([q], MAP_KINDS.road.y + 0.01, rgb(TONES.white));
   for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
+  const near = lines.filter((l) => l.line.some(painted));
+  for (const { ring, color, on } of groundPaint({ lanes, stalls, stall: [STALL_W, STALL_D],
+    ways: near.filter((l) => l.kind === "road").map((l) => ({ id: l.osm ?? "", cls: l.highway ?? "", pts: l.pts, h: l.w / 2, one: !!l.oneway, tags: l.tags ?? {} })),
+    paths: near.filter((l) => l.kind === "path" && l.tags?.cycle_network && !l.crossing).map((l) => l.pts),
+    crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
+    spaces: (doc.spaces ?? []).map((s) => ({ n: s.n, ring: s.ring.map(project) })) })) coat(at(ring[0]), ring, MAP_KINDS[on].y + 0.01, rgb(TONES[color]), ground);
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   // every barrier in one batch of its own (upright, so not draped): one draw call
   const main = ([lat, lon]: number[]) => lat > BARRIER_BOX[0] && lat < BARRIER_BOX[1] && lon > BARRIER_BOX[2] && lon < BARRIER_BOX[3];
-  const upright = barriers((doc.barriers ?? []).filter((b) => main(b.line[0])).map((b) => ({ ...b, line: b.line.map(project) })),
-    (doc.points ?? []).filter((p) => main(p.at)).map((p) => ({ at: project(p.at), tags: p.tags })), segs, ground, project);
+  const upright = barriers((doc.barriers ?? []).filter((b) => main(b.line[0]) && !DROPPED.has(b.line[0].join())).map((b) => ({ ...b, line: b.line.map(project) })),
+    (doc.points ?? []).filter((p) => main(p.at) && !DROPPED.has(p.at.join())).map((p) => ({ at: project(p.at), tags: p.tags })), segs, ground, project);
   const fields = doc.areas.filter((a) => a.kind === "pitch" || a.kind === "track").map((a) => a.rings[0].map(project));
   for (const { rings } of doc.stands ?? []) {
     const ring = rings[0].map(project), m = middle(ring);
@@ -245,7 +261,9 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   }
   // LiDAR locates the top of a canopy, not its trunk. Don't plant a guessed trunk on a path
   // (one crown directly over the Olympic Arch approach blocked the entire view). Keep mapped trees.
-  const lidar = (doc.lidar ?? []).map(([lat, lon, h, kind]): Top => [...project([lat, lon]), h, kind]).filter(([x, z]) => footing(heights, x, z) !== MAP_KINDS.path.y);
+  // A top by a track is a pole of its overhead line (rail/survey.ts).
+  const rails = segsOf("rail");
+  const lidar = (doc.lidar ?? []).map(([lat, lon, h, kind]): Top => [...project([lat, lon]), h, kind]).filter(([x, z]) => footing(heights, x, z) !== MAP_KINDS.path.y && !nearest([x, z], rails, 4));
   const rows = (doc.rows ?? []).map((r) => ({ line: r.line.map(project), kind: leafOf(r.tags) }));
   const mapped = doc.trees.map((t): Plant => [...project(t.at), leafOf(t.tags)]);
   const { trees, kinds: treeKinds } = mergeTrees(mapped, [...wood, ...rows.flatMap((r) => plantRow(r.line, r.kind))], lidar, rows);
@@ -258,9 +276,11 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   }
   const placed: Record<string, number[]> = { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE, ...SIGNALS], [...segsOf("road"), ...segsOf("path")], project, settle),
     ...Object.fromEntries(Object.entries(road.props).map(([k, v]) => [k, settleAll(k, v, settle)])), plug_post: plugs };
+  const bins = ["dumpster", "dumpster_grey", "rolloff"].flatMap((k) => placed[k] ?? []);
+  for (let i = cars.length - 3; i >= 0; i -= 3) if (bins.some((x, j) => j % 3 === 0 && Math.hypot(x - cars[i], bins[j + 1] - cars[i + 1]) < 3.8)) cars.splice(i, 3); // no car on a waste bin
   /** The surface each prop stands on, per kind in the order of `props`. */
   const propY = Object.fromEntries(Object.entries(placed).map(([k, v]) => [k, Array.from({ length: v.length / 3 }, (_, i) => footing(heights, v[3 * i], v[3 * i + 1]))]));
   const { stops, ...rest } = marks(doc, segsOf("road"), segsOf("rail"), settle);
-  return { tiles: [...tiles.values()], upright, heights, trees, treeKinds, cars, marks: { ...rest, stops: stops.map((s) => ({ ...s, y: footing(heights, s.x, s.z) })) },
+  return { tiles: [...tiles.values()], upright, heights, trees, treeKinds, cars: clearCars(cars, HATCHED), marks: { ...rest, stops: stops.map((s) => ({ ...s, y: s.y ?? footing(heights, s.x, s.z) })) },
     props: placed, propY };
 }

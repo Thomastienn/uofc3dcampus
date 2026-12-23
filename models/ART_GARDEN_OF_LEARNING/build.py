@@ -1,7 +1,7 @@
 """ART_GARDEN_OF_LEARNING: "Garden of Learning" (Katie Ohe, 1996), a kinetic stainless steel
-sculpture west of the Administration Building (OSM node/2762619790): a ring with a spoked
-pattern lying on a round pad, and three bowls on the ring carrying a tall bundle of blades, a
-looped ribbon and a spinning disc. References in refpack/REFS.md.
+sculpture west of the Administration Building (OSM node/2762619790): a pipe ring with crossing
+bars lying on a round concrete pad, and three bowls on the ring carrying a sheaf of five tall stems, a long
+bent loop and a tilted wheel; each turns. References in refpack/REFS.md.
 
 Run inside Blender (headless is fine), from any .blend:
     import runpy; ns = runpy.run_path("/abs/models/ART_GARDEN_OF_LEARNING/build.py"); result = ns["main"]()
@@ -14,11 +14,9 @@ import math
 import os
 import sys
 
-import bmesh
-import numpy as np
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+import blobkit as bk  # noqa: E402
 import mktiers as mt  # noqa: E402
 import modelkit as mk  # noqa: E402
 
@@ -27,139 +25,94 @@ OUT = os.environ.get("MK_OUT") or HERE
 REFS = 0                        # committable reference photos in refs/ (all view-only)
 O = {"centroid_latlon": [51.0778737, -114.12756], "osm": {"id": "node/2762619790"}}
 
-R_PAD = 3.4             # light concrete pad (aerial: ~6.8 m across) [seen]
-R_RING = 2.6            # steel ring (aerial: ~5.2 m across) [seen]
-HEIGHT = 4.2            # top of the blade bundle (~3.5x the bowl height in the photos) [inferred]
-STEEL = "metal_light"
-T = 0.03
+R_PAD = 3.45            # light concrete pad (aerial: 6.9 m across) [seen]
+R_RING = 2.5            # pipe ring (aerial: 5.1 m across) [seen]
+HEIGHT = 5.1            # tip of the longest stem, scaled by the bowls in the photos [seen]
+BOWL, RIM = 0.72, 0.98  # bowl radius (aerial 1.5 m across), height of its rim [seen]
+STEEL, WARM = "metal_light", (0.93, 0.87, 0.8)      # brushed stainless, a little bronze in every photo [seen]
+# bars inside the ring, ends in fractions of its radius (east, north) [seen, aerial]
+BARS = ((-0.72, 0.55, -0.05, 0), (-0.95, 0.15, -0.31, 0.32), (-0.13, 0.67, -0.35, 0.19), (-0.09, 0.9, 0.36, 0.04), (0.36, 0.52, 0.17, -0.15),
+        (0.65, 0.63, 0.17, -0.15), (0.65, 0.63, 0.93, -0.19), (0.93, -0.19, 0.36, 0.11), (-0.97, -0.22, 0.17, 0.07), (-0.57, -0.22, -0.27, -0.52),
+        (-0.64, -0.7, -0.01, -0.37), (-0.01, -0.15, -0.05, -0.95), (-0.01, -0.59, 0.76, 0.04), (0.13, -0.93, 0.61, -0.26))
+# stems left to right along their row: (sideways reach of the tip, height above the rim) [seen]
+STEMS = ((-0.7, 2.5), (-0.36, 3.05), (0.86, 4.12), (0.94, 3.4), (0.86, 2.5))
+FINE = {"hi": (36, 8, 20, 7), "md": (20, 5, 12, 4), "lo": (12, 3, 8, 2)}      # round a ring, round a pipe, round a bowl, along a stem
 
 
-def uv(B, tile):
-    u, v = mk.TRIM["swatches"][tile]["uv"]
-    return (u, 1 - v)
-
-
-def unit(v):
-    v = np.asarray(v, float)
-    return v / np.linalg.norm(v)
-
-
-def face(B, pts, tint=(1, 1, 1), facing=None, tile=STEEL):
-    f = B.face([tuple(map(float, p)) for p in pts], [uv(B, tile)] * len(pts), tint, facing)
-    if len(pts) > 4:
-        bmesh.ops.triangulate(B.bm, faces=[f])
-
-
-def strip(B, left, right, tint=(1, 1, 1)):
-    """Thin blade between two polylines, both faces."""
-    for a0, a1, b0, b1 in zip(left[:-1], left[1:], right[:-1], right[1:]):
-        q = np.array([a0, a1, b1, b0])
-        n = unit(np.cross(q[1] - q[0], q[3] - q[0]))
-        face(B, q, tint, tuple(n))
-        face(B, (q - n * T)[::-1], tint, tuple(-n))
-
-
-def circ(c, r, z, n, a0=0.0):
-    return [(c[0] + r * math.cos(a0 + 2 * math.pi * i / n), c[1] + r * math.sin(a0 + 2 * math.pi * i / n), z) for i in range(n)]
-
-
-def pad(B):
-    ring = circ((0, 0), R_PAD, 0.0, 16)
-    face(B, [(x, y, 0.06) for x, y, _ in ring], (0.85, 0.85, 0.85), (0, 0, 1), tile="white")
-    for i in range(16):
-        a, b = ring[i], ring[(i + 1) % 16]
-        face(B, [(*a[:2], -0.2), (*b[:2], -0.2), (*b[:2], 0.06), (*a[:2], 0.06)], (0.85, 0.85, 0.85),
-             (a[0] + b[0], a[1] + b[1], 0), tile="white")
-
-
-def ring_tube(B, n=20, h=0.16, w=0.14):
-    """Steel ring lying on the pad: outer, top and inner faces."""
-    zo, zt = 0.06, 0.06 + h
-    for i in range(n):
-        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
-        p = lambda a, r, z: (r * math.cos(a), r * math.sin(a), z)
-        ro, ri = R_RING + w / 2, R_RING - w / 2
-        face(B, [p(a0, ro, zo), p(a1, ro, zo), p(a1, ro, zt), p(a0, ro, zt)], facing=p((a0 + a1) / 2, 1, 0))
-        face(B, [p(a0, ri, zt), p(a1, ri, zt), p(a1, ro, zt), p(a0, ro, zt)], facing=(0, 0, 1))
-        face(B, [p(a0, ri, zo), p(a1, ri, zo), p(a1, ri, zt), p(a0, ri, zt)], facing=p((a0 + a1) / 2, -1, 0))
-
-
-def spokes(B):
-    """Flat bars inside the ring (star pattern seen in the aerial and the photos)."""
-    pts = [(R_RING * math.cos(math.radians(a)), R_RING * math.sin(math.radians(a))) for a in range(0, 360, 45)]
-    for i in range(8):
-        a, b = np.array(pts[i]), np.array(pts[(i + 3) % 8])
-        n = unit((a - b)[::-1] * (1, -1)) * 0.05
-        z = 0.1
-        face(B, [(*(a + n), z), (*(b + n), z), (*(b - n), z), (*(a - n), z)], (0.9, 0.9, 0.92), (0, 0, 1))
-
-
-def bowl(B, c, r=0.65, z_rim=1.05, n=10):
-    """Hemispherical bowl on a short stem standing on the ring; flat lid at the rim."""
-    rings = [(r * math.sin(t), z_rim - r * math.cos(t)) for t in (0.0, 0.6, 1.1, math.pi / 2)]
-    for (r0, z0), (r1, z1) in zip(rings[:-1], rings[1:]):
-        lo, hi = circ(c, r0, z0, n), circ(c, r1, z1, n)
-        for i in range(n):
-            j = (i + 1) % n
-            q = [lo[i], lo[j], hi[j], hi[i]] if r0 > 0.01 else [lo[i], hi[j], hi[i]]
-            face(B, q, facing=(math.cos(2 * math.pi * (i + 0.5) / n), math.sin(2 * math.pi * (i + 0.5) / n), -0.3))
-    face(B, circ(c, r, z_rim, n), (0.85, 0.85, 0.88), (0, 0, 1))
-    stem = circ(c, 0.1, 0, 4, math.pi / 4)
-    for i in range(4):
-        a, b = stem[i], stem[(i + 1) % 4]
-        face(B, [(*a[:2], 0.1), (*b[:2], 0.1), (*b[:2], z_rim - r + 0.05), (*a[:2], z_rim - r + 0.05)],
-             facing=(a[0] + b[0] - 2 * c[0], a[1] + b[1] - 2 * c[1], 0))
-
-
-def blades(B, c):
-    """Tall bundle of grass-like blades, curling outwards at the top."""
-    for k, (az, h, lean) in enumerate(((0, HEIGHT, 0.25), (72, 3.6, 0.7), (144, 3.9, 0.5), (216, 3.3, 0.8), (288, 3.0, 0.9))):
-        d = np.array([math.cos(math.radians(az)), math.sin(math.radians(az)), 0])
-        s = np.cross((0, 0, 1), d) * 0.07
-        line = [np.array([c[0], c[1], 1.0]) + d * (0.08 + lean * (i / 4) ** 2) + (0, 0, (h - 1.0) * i / 4) for i in range(5)]
-        strip(B, [p - s for p in line], [p + s for p in line])
-
-
-def loop(B, c, az=30):
-    """Ribbon looped up from the bowl rim (handle shape, ~2.6 m high)."""
-    d = np.array([math.cos(math.radians(az)), math.sin(math.radians(az)), 0])
-    w = np.array([0, 0, 0]) + np.cross((0, 0, 1), d) * 0.09
-    pts = [np.array([c[0], c[1], 1.0]) + d * 0.5 * math.cos(t) + (0, 0, 1.55 * math.sin(t)) for t in np.linspace(0, math.pi, 11)]
-    strip(B, [p - w for p in pts], [p + w for p in pts])
-
-
-def disc(B, c, r=0.85, z=1.2, n=12):
-    """Flat spinning disc on the third bowl, tilted ~8 degrees."""
-    tilt = math.radians(8)
-    top = [(x, y, z + (x - c[0]) * math.tan(tilt)) for x, y, _ in circ(c, r, 0, n)]
-    bot = [(x, y, zz - 0.06) for x, y, zz in top]
-    face(B, top, facing=(0, 0, 1))
-    face(B, bot[::-1], (0.8, 0.8, 0.82), (0, 0, -1))
+def pad(B, n):
+    out, inn = bk.ring((0, 0), R_PAD, 0.13, n), bk.ring((0, 0), R_RING, 0.13, n)
+    bk.face(B, bk.ring((0, 0), R_RING, 0.12, n), "concrete", (0.46, 0.4, 0.36), out=(0, 0, 1))      # dark gravel inside the ring [seen]
     for i in range(n):
         j = (i + 1) % n
-        face(B, [bot[i], bot[j], top[j], top[i]], facing=(top[i][0] + top[j][0] - 2 * c[0], top[i][1] + top[j][1] - 2 * c[1], 0))
+        bk.face(B, [inn[i], out[i], out[j], inn[j]], "concrete", out=(0, 0, 1))
+        bk.face(B, [(*out[i][:2], 0), (*out[j][:2], 0), out[j], out[i]], "concrete", (0.9, 0.9, 0.9), out=(*out[i][:2], 0))
 
 
-def build():
-    B = mk.Builder()
-    pad(B)
-    ring_tube(B)
-    spokes(B)
-    # bowls on the ring: blades west (long shadow in the aerial), disc north-north-west, loop south-east
-    at = lambda az: (R_RING * math.cos(math.radians(az)), R_RING * math.sin(math.radians(az)))
-    for az, part in ((180, blades), (100, disc), (-40, loop)):
-        c = at(az)
-        bowl(B, c)
-        part(B, c)
-    return B
+def bowl(B, c, n):
+    """Round-bottomed bowl on a short stem, closed at the rim."""
+    m = n // 4
+    rings = [bk.ring(c, BOWL * math.sin(t), RIM - 0.68 * math.cos(t), n) for t in (math.pi / 2 * k / m for k in range(1, m + 1))]
+    foot = (c[0], c[1], RIM - 0.68)
+    for i in range(n):
+        j = (i + 1) % n
+        for q in [[foot, rings[0][j], rings[0][i]]] + [[a[i], a[j], b[j], b[i]] for a, b in zip(rings, rings[1:])]:
+            f = B.face(q, B.uv_flat(STEEL, q), WARM, tuple(sum(p[k] for p in q) / len(q) - (*c, RIM)[k] for k in range(3)))
+            f.smooth = True
+    bk.face(B, rings[-1], STEEL, (0.8, 0.76, 0.7), out=(0, 0, 1))
+    bk.tubing(B, [(*c, 0.1), (*c, RIM - 0.6)], 0.1, STEEL, WARM, max(4, n // 2))
+
+
+def stems(B, c, fine):
+    """A sheaf of five pipes, straight, then bending out of the row [seen]."""
+    row = math.radians(65)
+    for k, (reach, h) in enumerate(STEMS):
+        x0 = (k - 2) * 0.115
+        pts = []
+        for i in range(fine[3] + 1):
+            t = i / fine[3]
+            s = x0 + (reach - x0) * max(0.0, (t - 0.45) / 0.55) ** 2
+            pts.append((c[0] + s * math.cos(row), c[1] + s * math.sin(row), RIM + h * t))
+        bk.tubing(B, pts, 0.055, STEEL, WARM, fine[1])
+
+
+def loop(B, c, fine):
+    """A long closed loop bent up at both ends, one end higher [seen]."""
+    a = math.radians(45)
+    pts = []
+    for i in range(fine[0]):
+        t = 2 * math.pi * i / fine[0]
+        x, y = 1.35 * math.cos(t), 0.42 * math.sin(t)
+        pts.append((c[0] + x * math.cos(a) - y * math.sin(a), c[1] + x * math.sin(a) + y * math.cos(a), RIM + 0.14 + (1.2 if x > 0 else 0.42) * (x / 1.35) ** 2))
+    bk.tubing(B, pts, 0.055, STEEL, WARM, fine[1], closed=True)
+    bk.tubing(B, [(*c, RIM), (*c, RIM + 0.16)], 0.09, STEEL, WARM, fine[1])
+    bk.tubing(B, [(c[0] + 0.42 * s * math.sin(a), c[1] - 0.42 * s * math.cos(a), RIM + 0.14) for s in (-1, 1)], 0.04, STEEL, WARM, fine[1])
+
+
+def wheel(B, c, fine, r=1.02):
+    """A ring with crossing bars, tilted about 9 degrees on a post [seen]."""
+    at = lambda x, y: (c[0] + x * r, c[1] + y * r, RIM + 0.3 + 0.16 * r * x)       # noqa: E731
+    bk.tubing(B, [at(math.cos(t), math.sin(t)) for t in (2 * math.pi * i / fine[0] for i in range(fine[0]))], 0.05, STEEL, WARM, fine[1], closed=True)
+    for x0, y0, x1, y1 in ((-0.9, 0.43, 0.7, -0.71), (-0.3, 0.95, -0.12, -0.12), (0.8, 0.6, -0.12, -0.12), (0.25, 0.2, 0.98, -0.15), (-0.98, -0.2, 0.0, -0.2), (-0.35, -0.2, -0.1, -0.98)):
+        bk.tubing(B, [at(x0, y0), at(x1, y1)], 0.03, STEEL, WARM, max(3, fine[1] - 3))
+    bk.tubing(B, [(*c, RIM), (*c, RIM + 0.3)], 0.07, STEEL, WARM, fine[1])
+
+
+def build(B, tier):
+    fine = FINE[tier]
+    pad(B, fine[0])
+    bk.tubing(B, bk.ring((0, 0), R_RING, 0.23, fine[0]), 0.12, STEEL, WARM, fine[1], closed=True)
+    for x0, y0, x1, y1 in BARS:
+        bk.tubing(B, [(x0 * R_RING, y0 * R_RING, 0.2), (x1 * R_RING, y1 * R_RING, 0.2)], 0.06, STEEL, WARM, max(3, fine[1] - 2))
+    for az, part in ((180, stems), (66, wheel), (-52, loop)):           # bearings of the bowls [seen, aerial]
+        c = (R_RING * math.cos(math.radians(az)), R_RING * math.sin(math.radians(az)))
+        bowl(B, c, fine[2])
+        part(B, c, fine)
 
 
 # ----------------------------------------------------------------- pipeline ----
-def main(render=True, max_tris=1500, max_bytes=250_000):
+def main(render=True, max_tris=4000, max_bytes=250_000):
     mk.reset()
-    obj = mk.finish(build(), CODE)
-    mt.stand(obj, mt.LAWN)
-    bud, lods = mt.export(obj, OUT, CODE, max_tris, max_bytes)        # also _md/_lo.glb and <CODE>.blend
+    bud, lods = bk.export(build, CODE, OUT, max_tris, max_bytes, post=mt.stand)      # hi/md/lo glbs + <CODE>.blend
     meta = mk.write_meta(OUT, CODE, O, HEIGHT, bud, REFS, lods=lods,
                          name="Garden of Learning", artist="Katie Ohe", year=1996)
     if render:

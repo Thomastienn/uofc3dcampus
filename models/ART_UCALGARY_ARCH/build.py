@@ -31,11 +31,12 @@ HALF = 20.0             # half span between the springings (arch ends ~39-43 m a
 Z_SPRING = 2.2          # centre line at the springing, on top of the abutments
 Z_CROWN = 11.0          # centre line at the crown (rise / span ~0.24 in ref1/ref2) [inferred]
 DEPTH0, DEPTH1 = 0.6, 1.4   # rib depth at the crown and at the springing (tapers, ref2)
+WEB = 0.14              # thickness of the side webs at the lip [inferred]
 WIDTH = 1.2             # rib width (two red edges ~1-2 m apart in the aerial) [inferred]
 HEIGHT = Z_CROWN + DEPTH0 / 2
 RED = (0.89, 0.15, 0.13)    # neutral (236) x tint ~ sRGB (210, 35, 31)
 CONC = (0.95, 0.93, 0.9)
-NSEG = 20
+NSEG = 28
 
 
 def uv(B, tile):
@@ -59,29 +60,28 @@ def P(s, a, z):
 
 
 def rib(B):
-    """Circular-arc box rib, depth tapering from the springings to the crown."""
+    """Circular-arc rib, depth tapering from the springings to the crown. Its underside is a trough: the two side webs hang
+    below the soffit plate, so at the steep ends you see two flanges with a dark groove between them [seen, art guide photo]."""
     c = HALF
     h = Z_CROWN - Z_SPRING
     R = (c * c + h * h) / (2 * h)
     zc = Z_CROWN - R
     a0 = math.asin(c / R)
+    w, i = WIDTH / 2, WIDTH / 2 - WEB
     secs = []
-    for i in range(NSEG + 1):
-        t = -a0 + 2 * a0 * i / NSEG
+    for k in range(NSEG + 1):
+        t = -a0 + 2 * a0 * k / NSEG
         s, z = R * math.sin(t), zc + R * math.cos(t)
-        n = (math.sin(t), math.cos(t))                    # outward normal in the (s, z) plane
         d = DEPTH0 + (DEPTH1 - DEPTH0) * (abs(s) / c) ** 2
-        top, bot = (s + n[0] * d / 2, z + n[1] * d / 2), (s - n[0] * d / 2, z - n[1] * d / 2)
-        w = WIDTH / 2
-        secs.append([P(top[0], -w, top[1]), P(top[0], w, top[1]), P(bot[0], w, bot[1]), P(bot[0], -w, bot[1])])
+        at = lambda a, o: P(s + math.sin(t) * o, a, z + math.cos(t) * o)
+        top, bot, sof = d / 2, -d / 2, d / 2 - 0.45 * d
+        secs.append([at(-w, top), at(w, top), at(w, bot), at(i, bot), at(i, sof), at(-i, sof), at(-i, bot), at(-w, bot)])
+    ax = math.radians(ROT)
+    north = np.array([-math.sin(ax), math.cos(ax), 0.0])
     for k0, k1 in zip(secs[:-1], secs[1:]):
-        for j in range(4):                                 # top, north side, bottom, south side
-            q = [k0[j], k1[j], k1[(j + 1) % 4], k0[(j + 1) % 4]]
-            cen = np.mean(k0 + k1, axis=0)
-            fc = np.mean(q, axis=0) - cen
-            face(B, q, "neutral", RED, facing=tuple(fc))
-    for sec, sgn in ((secs[0], -1), (secs[-1], 1)):       # end caps, buried in the abutments
-        face(B, sec, "neutral", RED, facing=(sgn * math.cos(math.radians(ROT)), sgn * math.sin(math.radians(ROT)), 0))
+        up = np.subtract(k0[0], k0[7])
+        for j, out in enumerate((up, north, -up, -north, -up, north, -up, -north)):   # top, side, lip, inside, soffit, inside, lip, side
+            face(B, [k0[j], k1[j], k1[(j + 1) % 8], k0[(j + 1) % 8]], "neutral", RED, facing=tuple(out))
 
 
 def abutment(B, s0, s1):

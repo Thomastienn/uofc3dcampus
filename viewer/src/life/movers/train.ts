@@ -3,14 +3,17 @@
 import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { MAP_KINDS } from "../../map/ground/osmGround";
+import { railY } from "../../map/ground/rail/draw";
 import { onDressed } from "../hooks";
 import { mapLines, type Track } from "./lines";
+import { farTier } from "./farTier";
 import { fleet, glbMesh, movers } from "./movers";
 import { nearestArc, path, sample, schedule } from "./path";
 
 const V = 15.3, A = 0.9, DWELL = 30; // m/s (55 km/h), m/s², s at each station
 const EVERY = 180; // s between trains each way
 const KINDS = ["sd160", "s200"];
+const FAR = 150; // m from the camera a train changes to its plainer model
 
 export function train(st: Stage) {
   const parked: THREE.InstancedMesh[] = [];
@@ -23,7 +26,9 @@ export function train(st: Stage) {
   });
   let runs: ReturnType<typeof run>[] = [];
   let cars: THREE.InstancedMesh[] = [], len = 0, asked = false;
-  const m = new THREE.Matrix4(), a = [0, 0, 0, 0], b = [0, 0, 0, 0];
+  const m = new THREE.Matrix4(), e = new THREE.Euler(), a = [0, 0, 0, 0], b = [0, 0, 0, 0];
+  /** Rail heads, where the wheels stand. */
+  const height = (x: number, z: number) => railY(x, z) ?? st.y(x, z) + MAP_KINDS.rail.y;
   /** A track's schedule for the train's middle, kept 1.5 cars off each end so the whole train is on the line. */
   const run = (t: Track) => {
     const p = path(t.pts), end = 1.5 * len;
@@ -53,12 +58,12 @@ export function train(st: Stage) {
   const g = movers(st, "trains", (t) => {
     if (!asked) {
       asked = true;
-      Promise.all([mapLines, ...KINDS.map((k) => glbMesh(`/models/_transit/${k}.glb`))]).then(([lines, ...ks]) => {
+      Promise.all([mapLines, Promise.all(KINDS.map((k) => glbMesh(`/models/_transit/${k}_md.glb`))), ...KINDS.map((k) => glbMesh(`/models/_transit/${k}.glb`))]).then(([lines, far, ...ks]) => {
         ks[0].geo.computeBoundingBox();
         len = ks[0].geo.boundingBox!.max.x - ks[0].geo.boundingBox!.min.x;
         runs = lines.rail.map(run);
         const most = Math.ceil(Math.max(...runs.map((r) => r.time)) / EVERY) + 1;
-        cars = ks.map(({ geo, mat }) => fleet(geo, mat, 3 * most * runs.length));
+        cars = ks.map(({ geo, mat }, k) => farTier(fleet(geo, mat, 3 * most * runs.length), far[k].geo, FAR));
         g.add(...cars);
         hide(g.visible);
       }, (e) => console.warn("no train", e));
@@ -75,7 +80,8 @@ export function train(st: Stage) {
           const c = end + s + k * len;
           sample(p, c - len / 2, a), sample(p, c + len / 2, b);
           const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2;
-          m.makeRotationY(Math.atan2(a[1] - b[1], b[0] - a[0])).setPosition(x, st.y(x, z) + MAP_KINDS.rail.y, z);
+          const ya = height(a[0], a[1]), yb = height(b[0], b[1]);
+          m.makeRotationFromEuler(e.set(0, Math.atan2(a[1] - b[1], b[0] - a[0]), Math.atan2(yb - ya, len), "YXZ")).setPosition(x, (ya + yb) / 2, z);
           im.setMatrixAt(im.count++, m);
         }
       }

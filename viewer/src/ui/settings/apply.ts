@@ -6,6 +6,8 @@ import { ui } from "../store";
 import { LABEL_KINDS, LABELS_KEY, readLabels, recall, remember, type LabelKind, type Labels } from "./labels";
 import { MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./models";
 
+const RAIL_OPENED = 1987; // the C-Train reached University in September 1987 (models/STN_UNIVERSITY/refpack/REFS.md)
+
 interface Deps {
   exteriors: { textures(on: boolean): void };
   surr: { setEnabled(on: boolean): void };
@@ -29,7 +31,9 @@ export function applySettings(st: Stage, { exteriors, surr, showExteriors, keep 
     ui.set({ models: m });
     const bare = !st.graphics().scenery;
     const still = ui.get().traffic === "off" || ui.get().year !== null; // hides the moving cars, buses and plow (traffic.ts parks none either): a past year shows counted cars only
-    for (const k of Object.keys(MODEL_KINDS) as ModelKind[]) st.part(k).visible = m[k] && !(bare && BARE.includes(k)) && !(still && k === "traffic");
+    const noRail = (ui.get().year ?? RAIL_OPENED) < RAIL_OPENED; // the track and its trains
+    for (const k of Object.keys(MODEL_KINDS) as ModelKind[])
+      st.part(k).visible = m[k] && !(bare && BARE.includes(k)) && !(still && k === "traffic") && !(noRail && k === "trains");
     surr.setEnabled(m.surroundings);
     if (keep) remember(MODELS_KEY, JSON.stringify(m));
     showExteriors(); // redraws and renews the shadow map

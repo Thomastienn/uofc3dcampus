@@ -2,7 +2,7 @@
 
     bus_nova_cng    Nova Bus LFS CNG 40 ft, roof tank pod (most of the fleet)
     bus_nova        Nova Bus LFS diesel 40 ft
-    bus_xd40        New Flyer Xcelsior XD40
+    bus_xd40        New Flyer Xcelsior XD40, red roof fairings
     bus_d40lf       New Flyer D40LF in the old three-stripe livery
     bus_xd60_front  New Flyer Xcelsior XD60 artic, front section (origin: the middle axle, its pivot)
     bus_xd60_rear   XD60 rear section (origin: the joint)
@@ -12,9 +12,10 @@
 
 Writes models/_vehicles/<kind>.glb, _md, _lo, buses.blend, renders/buses.png and buses.json: the sign panels per kind
 and the artic numbers (below). Frame as the cars: +X right, +Y back, +Z up, front -Y, origin on the ground at the
-footprint centre (the XD60 sections: their pivots). Doors and the side sign on -X, the kerb. Pieces: bus_kit.py (shared
-helpers), bus_body.py (shell, side livery, fronts and rears), bus_kinds.py, bus_arboc.py. No logos, fleet numbers or
-ads; the route signs are dark panels, the viewer lays the text TEXT (7 mm) in front of them.
+footprint centre (the XD60 sections: their pivots). Doors and the side sign on -X, the kerb. Pieces: bus_kit.py (looks, side
+bands, signs), bus_ends.py (curved ends, hull), bus_parts.py (windows, doors, wheels, fittings), bus_text.py (lettering,
+decals), bus_body.py (fronts and rears), bus_kinds.py, bus_arboc.py. Fleet numbers are real units (one per kind); no ads.
+The route signs are dark panels, the viewer lays the text TEXT (7 mm) in front of them.
 
 buses.json, in the glb (three.js) frame (x, z, -y): kinds.<kind>.signs = [{cell: front | side | rear, o, a, b}], o the
 text's bottom-left corner as seen from outside, a along the text, b up (a x b points out). artic: metres ahead of the

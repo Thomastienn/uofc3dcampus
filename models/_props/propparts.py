@@ -5,7 +5,9 @@ Frame as propkit: +X right, +Y back, +Z up, front -Y.
 """
 
 import math
+from contextlib import contextmanager
 
+import bmesh
 import propshapes as ps
 
 ONE = ps.ONE
@@ -27,14 +29,14 @@ LAMP_LENS = ("white", (1.0, 0.97, 0.88))     # warm diffuser
 LAWN = ("white", (0.56, 0.72, 0.45))
 WATER = ("white", (0.50, 0.70, 0.88))
 BUILDING = ("white", (0.80, 0.74, 0.62))
-# bus stops: colours as viewer/src/map/ground/dressing.ts (glass #a9c8d8, frame #4a5058, plate #1f5fae, pole #6b6f75, bench #8a6a4a)
-SH_GLASS = ("white", (0.716, 0.840, 0.908))
-SH_FRAME = ("white", (0.314, 0.336, 0.370))
-SH_FRIT = ("white", (0.90, 0.93, 0.95))      # bird-safe dot band on the glass
+# bus stops
+SH_GLASS = ("white", (0.76, 0.86, 0.82))      # pale green safety glass (Street View Jul 2026, campus bus terminal)
+SH_SHEEN = ("white", (0.86, 0.94, 0.91))     # reflections on it
+SH_FRAME = ("white", (0.60, 0.62, 0.62))     # mill-finish aluminium posts and rails
+SH_LINE = ("white", (0.20, 0.27, 0.42))      # dark blue line across the glass at waist height
 TRANSIT_BLUE = ("white", (0.131, 0.399, 0.731))
 POLE_GREY = ("white", (0.453, 0.466, 0.490))
-SH_WOOD = ("white", (0.585, 0.445, 0.311))
-PANE = ("white", (0.68, 0.80, 0.86))         # pay shelter panes (opaque: the props share one material)
+PANE = ("white", (0.72, 0.82, 0.78))         # pay shelter panes (opaque: the props share one material)
 FRAME = ("white", (0.45, 0.47, 0.50))        # pay shelter frames
 
 
@@ -120,3 +122,39 @@ def tilted_slats(B, x0, x1, a, b, th, n, gap, looks=(WOOD, WOOD_DK)):
         s0, s1 = k * (w + gap), k * (w + gap) + w
         q = [(x, ya + dy * s, za + dz * s) for x, s in ((x0, s0), (x1, s0), (x1, s1), (x0, s1))]
         ps.solid(B, [q, [(x, y + dz * th, z - dy * th) for x, y, z in q]], looks[k % len(looks)], caps=(True, True))
+
+
+@contextmanager
+def smooth(*Bs, angle=50):
+    """Smooth-shade the faces drawn inside the `with` block; edges sharper than `angle` degrees stay hard."""
+    had = {id(B): (B, set(B.bm.faces)) for B in Bs}
+    yield
+    for B, old in had.values():
+        verts = {v for f in B.bm.faces if f not in old for v in f.verts}
+        bmesh.ops.remove_doubles(B.bm, verts=list(verts), dist=1e-5)
+        new = [f for f in B.bm.faces if f not in old]
+        for f in new:
+            f.smooth = True
+        for e in {e for f in new for e in f.edges}:
+            if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(angle):
+                e.smooth = False
+
+
+def board(B, x0, x1, y0, y1, z0, z1, look, c=0.007):
+    """Plank along X with its two long top edges eased by c."""
+    prof = [(y0, z0), (y1, z0), (y1, z1 - c), (y1 - c, z1), (y0 + c, z1), (y0, z1 - c)]
+    ps.solid(B, [[(x, y, z) for y, z in prof] for x in (x0, x1)], look, (True, True))
+
+
+def boards(B, x0, x1, y0, y1, z0, z1, n, gap, looks=(WOOD, WOOD_DK), c=0.007):
+    """slats() with eased edges, for the hi tier."""
+    w = (y1 - y0 - gap * (n - 1)) / n
+    for k in range(n):
+        board(B, x0, x1, y0 + k * (w + gap), y0 + k * (w + gap) + w, z0, z1, looks[k % len(looks)], c)
+
+
+def disc(B, c, r, n, look, u=(1, 0, 0), v=(0, 0, 1), sy=1.0):
+    """Flat n-gon decal (a bolt head, a round sign) around c, facing u x v (default the front, -Y); sy squashes it along v."""
+    pts = [tuple(cc + r * (math.cos(a) * uu + sy * math.sin(a) * vv) for cc, uu, vv in zip(c, u, v))
+           for a in (2 * math.pi * (k + 0.5) / n for k in range(n))]
+    ps.face(B, pts, look, _cross(u, v))

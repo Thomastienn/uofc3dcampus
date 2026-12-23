@@ -11,3 +11,5 @@ All seen 2026-12-03.
 | Street View pano CIABIhBCEkxJIyZd8Sw5VexdE967 | https://www.google.com/maps/@51.077493,-114.1322533,3a,15y,241h,0t/data=!3m4!1e1!3m2!1sCIABIhBCEkxJIyZd8Sw5VexdE967!2e10 | UC Geospatial (Google Maps) | Google terms, view only | 2026, late spring | front view from 14.9 m: height, width, heading |
 | Street View pano CIABIhAuJjkm6yNoT5OimHJUWtra | https://www.google.com/maps/@51.0773716,-114.132131,3a,40y,290h,0t/data=!3m4!1e1!3m2!1sCIABIhAuJjkm6yNoT5OimHJUWtra!2e10 | UC Geospatial (Google Maps) | Google terms, view only | 2026-07, summer | statue still in place, seen past the bike stands |
 | OpenStreetMap | https://www.openstreetmap.org (Kinesiology building outline) | OpenStreetMap contributors | ODbL | 2026 | glass wall 1.4 m south-west, bearing 150.6 deg |
+
+The first three were looked at again on 2026-12-23 as full-size originals (4032, 2000 and 2000 px wide): head, teeth, toes, pad edge and plaque.
