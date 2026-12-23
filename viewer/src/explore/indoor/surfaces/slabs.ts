@@ -6,11 +6,14 @@ import type { BuiltFloor } from "../../../campus/scene";
 import { triangulate } from "../../../geometry.ts";
 import type { Cut } from "../../hall/plan.ts";
 import type { Fixture } from "../lighting";
+import { triangles as cutTriangles, without } from "../../stairs/wells.ts";
 import { kindOf, type Face } from "./faces.ts";
 import { BAY, finishes, occlusion } from "./finishes.ts";
 import { look, mix } from "./palette.ts";
 
 export const CEILING = 3.2;
+/** What the stairs take out of a floor and out of the ceiling over it, as convex outlines (stairs/wells.ts holesIn). */
+export interface Stairwells { floor: Point[][]; ceiling: Point[][] }
 
 /** Shell edges are the closed rings from bakeBuilding, in drawing order.
  * Scanned plans with traced walls have no shell. Use their movement bounds.
@@ -81,15 +84,15 @@ export function bands(all: Face[]): Point[][] {
   });
 }
 
-export function slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Float32Array, plan: ReturnType<typeof slabPlan>, lights: Fixture[], cut?: Cut) {
+export function slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Float32Array, plan: ReturnType<typeof slabPlan>, lights: Fixture[], cut?: Cut, stairs?: Stairwells) {
   const { x, z, span, angle } = plan, building = f.id.split("/")[0], maps = finishes(building), { accent, frame } = look(building);
   const cos = Math.cos(angle), sin = Math.sin(angle);
   /** `parts`: triangles, their colour and the size of the pattern on them. */
-  function geometry(parts: { triangles: Point[][]; color?: string; scale?: number }[]) {
+  function geometry(parts: { triangles: Point[][]; color?: string; scale?: number }[], holes = stairs?.floor) {
     const pos: number[] = [], uv: number[] = [], shade: number[] = [], color: number[] = [], tint = new THREE.Color();
     for (const { triangles, color: c = "#ffffff", scale = 1 } of parts) {
       tint.set(c);
-      for (const tri of triangles) for (const [px, pz] of tri) {
+      for (const tri of holes?.length ? cutTriangles(without(triangles, holes)) : triangles) for (const [px, pz] of tri) {
         const dx = px - x, dz = pz - z;
         pos.push(px, 0, pz);
         uv.push((dx * cos + dz * sin) / BAY / scale, (dz * cos - dx * sin) / BAY / scale);
@@ -130,5 +133,5 @@ export function slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Flo
     mesh.material.depthWrite = false;
     mesh.renderOrder = i - 3;
   });
-  slab(geometry([{ triangles: plan.ceiling }]), CEILING, maps.ceiling, 0.58, cut?.ceiling);
+  slab(geometry([{ triangles: plan.ceiling }], stairs?.ceiling), CEILING, maps.ceiling, 0.58, cut?.ceiling);
 }

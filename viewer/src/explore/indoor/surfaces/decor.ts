@@ -15,13 +15,13 @@ import { finishes } from "./finishes.ts";
 import { hardware } from "./hardware.ts";
 import { look } from "./palette.ts";
 import { paneling } from "./panels.ts";
-import { slabPlan, slabs } from "./slabs.ts";
+import { slabPlan, slabs, type Stairwells } from "./slabs.ts";
 
 export type Tall = Pick<NonNullable<ReturnType<typeof tallScene>>, "holes" | "open">;
 
 /** Attach a temporary interior. With no traced geometry leave the scanned plan alone.
- * `gaps`: the openings of links to other buildings, left out of the walls. `info`: what the signs say beyond the graph; none without it. */
-export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [], cut?: Cut, whole?: Tall, gaps: Opening[] = [], info?: SignInfo) {
+ * `gaps`: the openings of links to other buildings, left out of the walls. `info`: what the signs say beyond the graph; none without it. `stairs`: the holes they need. */
+export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [], cut?: Cut, whole?: Tall, gaps: Opening[] = [], info?: SignInfo, stairs?: Stairwells) {
   const group = new THREE.Group(), hidden: THREE.Object3D[] = [];
   if (!f.walls?.length) return { clear: [], dispose() {} };
   const plan = slabPlan(f.walls, shellStart(f), whole?.holes);
@@ -33,7 +33,7 @@ export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [],
   const all = faces(f, walls, shell, style.glazing, glassy, tall?.open);
   // a link has its own frame, and a hall its own doors
   const doors = doorSets(f, graph, all, (x, z) => !!cut?.inside(x, z) || gaps.some((g) => Math.hypot(g.x - x, g.z - z) < 1.2));
-  slabs(group, f, all, walls, plan, lights, cut);
+  slabs(group, f, all, walls, plan, lights, cut, stairs);
   // In basements the glazed band over walkClip's sill gets a solid lining.
   const lining = f.y < 0 ? Array.from(walls.subarray(shell)).filter((_, k) => !tall?.open(shell + (k & ~3))) : [];
   const surround = plan.surround.flatMap(([x, z], i) => {
@@ -42,7 +42,7 @@ export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [],
   });
   paneling(group, f, all, style.glazing, doors, lining, surround, wall);
   hardware(group, f, walls, shell, lights, all, doors, cut, tall);
-  const boards = info && signs(f, graph, info, whole?.holes, cut);
+  const boards = info && signs(f, graph, info, [...whole?.holes ?? [], ...stairs?.ceiling ?? []], cut);
   if (boards) group.add(boards);
   for (const o of f.group.children) {
     const raster = o instanceof THREE.Mesh && o.geometry instanceof THREE.PlaneGeometry && o.position.y === 0.05;

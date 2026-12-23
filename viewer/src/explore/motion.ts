@@ -44,7 +44,9 @@ export function advance(p: Player, world: World, keys: Set<string>, stick: Point
 
 function slice(p: Player, world: World, keys: Set<string>, stick: Point, dt: number, indoor: boolean, on?: Terrain) {
   const key = (code: string) => +keys.has(code);
-  p.yaw += (key("ArrowLeft") - key("ArrowRight")) * 2.3 * dt;
+  const turned = (key("ArrowLeft") - key("ArrowRight")) * 2.3 * dt;
+  p.yaw += turned;
+  p.hand += Math.abs(turned);
   const a = key("KeyD") - key("KeyA") + stick.x;
   const f = key("KeyW") + key("ArrowUp") - key("KeyS") - key("ArrowDown") - stick.z;
   const rush = key("ShiftLeft") || key("ShiftRight") || Math.hypot(stick.x, stick.z) > 0.88, size = Math.hypot(a, f);

@@ -20,6 +20,7 @@ import { travel, type Crossing } from "./travel";
 import { buildingAt, type Hall, type Location } from "./places";
 import type { Here, Near } from "./indoor/where";
 import { footing, readFooting } from "./footing";
+import { footing as onFloor } from "./stairs/storey";
 
 export type Explorer = {
   indoor: Location | null;
@@ -130,6 +131,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   function crossed(by: Crossing) {
     const { start } = trip;
     if (trip.failed) return changePlace();
+    p.y = 0;
     if (by === "link") across = start;
     else {
       ({ x: p.x, z: p.z } = start);
@@ -166,6 +168,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   function home() {
     clear();
     p = player(trip.start);
+    if (trip.floor) Object.assign(p, onFloor(trip.floor.stairs, trip.floor.nav.clear, p));
     fov = trip.floor || camera.aspect < 0.8 ? 70 : 59;
     p.pitch = trip.floor ? -0.055 : 0.075;
     y = NaN;
@@ -213,15 +216,23 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     if (across) {
       if (stride(p, across, dt)) across = null;
     } else if (!trip.crossing) {
-      advance(p, space, keys, stick, dt, indoor);
-      if (step && !step(p, space)) step = null;
+      const was = p.y;
+      advance(p, space, keys, stick, dt, indoor, inside?.stairs);
+      if (step && !step(p, space, inside?.stairs)) step = null;
+      // off a stair that ends in or outside the outer wall of this floor's plan: on to the floor
+      if (inside && was && !p.y && !inside.nav.clear(p.x, p.z)) across = { ...onFloor(inside.stairs, inside.nav.clear, p), bearing: 0 };
     }
-    if (!passing) {
+    const moved = trip.climb(p);
+    if (moved != null) {
+      y += moved;
+      changePlace();
+    } else if (!passing) {
+      trip.approach(p);
       const pushing = p.vx || p.vz;
       trip.door(p, pushing ? p.vx : p.x - x, pushing ? p.vz : p.z - z);
       if (trip.floor !== inside) return;
     }
-    const floor = inside ? campus.y(inside.f) : st.y(p.x, p.z) + footing(samples, p.x, p.z);
+    const floor = trip.floor ? campus.y(trip.floor.f) + p.y : st.y(p.x, p.z) + footing(samples, p.x, p.z);
     y = Number.isNaN(y) ? floor : floor + (y - floor) * Math.exp(-16 * dt);
     camera.position.set(p.x, y + EYE + p.lift, p.z);
     camera.rotation.set(p.pitch, p.yaw, 0, "YXZ");
@@ -265,6 +276,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     },
     turn(dx, dy) {
       p.yaw -= dx * 0.58;
+      p.hand += Math.abs(dx * 0.58);
       p.pitch = clamp(p.pitch - dy * 0.48, -1.22, 1.2);
       dirty = true;
     },

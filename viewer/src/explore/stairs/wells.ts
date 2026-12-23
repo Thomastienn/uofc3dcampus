@@ -120,8 +120,8 @@ export function wellsOf(graph: NavGraph, stairs: (floorId: string) => BoxProp[])
 }
 
 const APRON = 0.65; // m of floor kept before the foot of a stair that starts over the one below
-/** The holes in floor `id` over the stairs that come up to it, but for the floor before the ones that go on up. */
-export const holesIn = (all: Well[], id: string) => without(all.filter((w) => w.to === id).flatMap((w) => w.holes),
+/** The holes in floor `id` over the stairs that come up to it (from floor `from` only, if given), but for the floor before the ones that go on up. */
+export const holesIn = (all: Well[], id: string, from?: string) => without(all.filter((w) => w.to === id && (!from || w.from === from)).flatMap((w) => w.holes),
   all.filter((w) => w.from === id).map(({ slopes: [{ x, z, rot, w, d }] }) => {
     const back = (d + APRON) / 2;
     return corners({ x: x - back * Math.sin(rot), z: z - back * Math.cos(rot), rot, w, d: APRON }, 0.01);

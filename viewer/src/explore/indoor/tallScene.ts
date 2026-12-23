@@ -79,24 +79,30 @@ export function tallScene(b: Built, w: BuiltFloor, all: Tall[]) {
   const { stand, beside } = around(b, w, all), spaces = [...stand, ...beside];
   if (!spaces.length || b.floors.some((f) => HALL_LEVELS[f.id] != null)) return null;
   const floors = new Map(b.floors.map((f) => [f.id, f]));
-  const parts = new Parts(), glass = new Parts(), tall = stretch(b), paint = parseInt(look(w.id.split("/")[0]).paint.slice(1), 16);
+  const parts = new Parts(), other = new Map<string, Parts>(), glass = new Parts(), tall = stretch(b), paint = parseInt(look(w.id.split("/")[0]).paint.slice(1), 16);
   const ids = new Set(spaces.flatMap((s) => [s.floor, ...Object.keys(s.edges)]));
   ids.delete(w.id);
   for (const id of ids) {
     const g = floors.get(id);
     const holes = all.filter((s) => s.floor === id && (spaces.includes(s) || !s.rings.length)).flatMap((s) => s.cut);
-    if (g) scenery(parts, g, (g.y - w.y) * tall, holes, spaces.flatMap((s) => s.edges[id] ?? []), paint);
+    if (g) scenery(other.set(id, new Parts()).get(id)!, g, (g.y - w.y) * tall, holes, spaces.flatMap((s) => s.edges[id] ?? []), paint);
   }
   for (const s of spaces) if (s.rings.length) outline(parts, glass, s, floors, w, tall, paint);
   const solid = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   const pane = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.3, depthWrite: false });
-  const meshes = [parts.mesh(solid), glass.mesh(pane)];
+  const floorsDrawn = new Map([...other].map(([id, p]) => [id, p.mesh(solid)]));
+  const own = [parts.mesh(solid), glass.mesh(pane)], meshes = [...own, ...floorsDrawn.values()];
   w.group.add(...meshes);
   const rings = stand.flatMap((s) => s.rings);
   return {
     holes: stand.flatMap((s) => s.cut),
     lit: (x: number, z: number) => rings.filter((r) => inside([x, z], r)).length % 2 === 0,
     open: alongPieces(w.walls ?? new Float32Array(), spaces.flatMap((s) => s.edges[w.id] ?? [])),
+    /** `others`: floors drawn for real, so not as scenery. Not `walked`: another floor of the building draws the spaces. */
+    among(others: Set<string>, walked: boolean) {
+      for (const m of own) m.visible = walked;
+      for (const [id, m] of floorsDrawn) m.visible = walked && !others.has(id);
+    },
     pit: beside.filter((s) => floors.get(s.floor)!.y < 0).map((s) => s.rings[0]),
     dispose() {
       for (const m of meshes) { m.removeFromParent(); m.geometry.dispose(); }
