@@ -222,5 +222,53 @@
   {
     "kind": "leaf_pile_3",
     "weight": 1
+  },
+  {
+    "kind": "dumpster",
+    "weight": 1
+  },
+  {
+    "kind": "dumpster_grey",
+    "weight": 1
+  },
+  {
+    "kind": "sign_fire_lane",
+    "weight": 1
+  },
+  {
+    "kind": "pay_kiosk",
+    "weight": 1
+  },
+  {
+    "kind": "mailbox_red",
+    "weight": 1
+  },
+  {
+    "kind": "scooter",
+    "weight": 1
+  },
+  {
+    "kind": "boat_rack",
+    "weight": 1
+  },
+  {
+    "kind": "player_shelter",
+    "weight": 1
+  },
+  {
+    "kind": "bleacher_small",
+    "weight": 1
+  },
+  {
+    "kind": "planter_drum",
+    "weight": 1
+  },
+  {
+    "kind": "height_bar",
+    "weight": 1
+  },
+  {
+    "kind": "cabinet_green",
+    "weight": 1
   }
 ]

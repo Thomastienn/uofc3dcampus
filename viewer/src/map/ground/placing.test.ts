@@ -89,3 +89,10 @@ test("things mapped on one spot move as one, neighbours never onto each other", 
   assert.deepEqual(a, b);
   assert.ok(Math.hypot(a[0] - c[0], a[1] - c[1]) >= 0.6);
 });
+
+test("a parkade height bar stays over its road; a dumpster clears the road with its whole footprint", () => {
+  const at = [51.078, -114.13], road: Seg[] = [[[0, -50], [0, 50], 4]];
+  const p = props([{ kind: "height_bar", at, dir: 270 }, { kind: "dumpster", at: [51.078, -114.13 + 3 / 69859.6], dir: 90 }], road, project, settler(road, []));
+  assert.deepEqual(p.height_bar.slice(0, 2).map((v) => v + 0), [0, 0]);
+  assert.ok(p.dumpster[0] - 0.85 >= 4, `${p.dumpster}`);
+});

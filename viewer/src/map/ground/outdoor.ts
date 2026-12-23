@@ -40,6 +40,78 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   // Lot 11's pay station, same design, on its OSM footprint way/1353419628 (Street View Jul 2026)
   { kind: "pay_shelter", at: [51.079041, -114.135603], dir: 252 },
   ...UC_RACKS.map((at) => ({ kind: "bike_rack", at, dir: null })),
+  // South-west census (City aerial of Sep 2026, 0.09 m/px, unless a line names another source)
+  // red Adirondack chairs on the library quad, by the Spire, Dining Centre patio, Craigie and Haskayne lawns, Crowsnest patio (facing guessed)
+  { kind: "chair_adirondack", at: [51.077094, -114.131492], dir: 120 },
+  { kind: "chair_adirondack", at: [51.077053, -114.131493], dir: 60 },
+  { kind: "chair_adirondack", at: [51.077107, -114.131371], dir: 230 },
+  { kind: "chair_adirondack", at: [51.077100, -114.131353], dir: 230 },
+  { kind: "chair_adirondack", at: [51.077323, -114.131295], dir: 260 },
+  { kind: "chair_adirondack", at: [51.077271, -114.131387], dir: 80 },
+  { kind: "chair_adirondack", at: [51.078276, -114.135607], dir: 180 },
+  { kind: "chair_adirondack", at: [51.078276, -114.135591], dir: 180 },
+  { kind: "chair_adirondack", at: [51.075440, -114.133753], dir: 75 },
+  { kind: "chair_adirondack", at: [51.075427, -114.133749], dir: 75 },
+  { kind: "chair_adirondack", at: [51.075341, -114.133484], dir: 230 },
+  { kind: "chair_adirondack", at: [51.075316, -114.133507], dir: 15 },
+  { kind: "chair_adirondack", at: [51.075314, -114.133491], dir: 15 },
+  { kind: "chair_adirondack", at: [51.075311, -114.133477], dir: 15 },
+  { kind: "chair_adirondack", at: [51.076279, -114.130485], dir: 200 },
+  { kind: "chair_adirondack", at: [51.076466, -114.128750], dir: 200 },
+  { kind: "chair_adirondack", at: [51.078912, -114.135256], dir: 270 },
+  { kind: "chair_adirondack", at: [51.078902, -114.135273], dir: 0 },
+  // Mac Hall west doors (Street View Jul 2026): two letter boxes, grit box, bins; round planter on the south plaza
+  { kind: "mailbox_red", at: [51.078536, -114.132110], dir: 280 },
+  { kind: "mailbox_red", at: [51.078545, -114.132107], dir: 280 },
+  { kind: "grit_box", at: [51.078528, -114.132123], dir: 280 },
+  { kind: "waste_basket", at: [51.078502, -114.132196], dir: 345 },
+  { kind: "planter_drum", at: [51.077800, -114.131502], dir: 180 },
+  // Mac Hall parkade ramp: height bar over both lanes (height guessed), electrical cabinet
+  { kind: "height_bar", at: [51.078881, -114.132986], dir: 270 },
+  { kind: "cabinet_green", at: [51.078822, -114.133007], dir: 240 },
+  // Lot 10 and Kinesiology B west (Street View Jul 2026): pay machine with its bollard, bench and bin under the trees (about 2 m)
+  { kind: "pay_kiosk", at: [51.078433, -114.134289], dir: 30 },
+  { kind: "bollard", at: [51.078440, -114.134296], dir: null },
+  { kind: "bench", at: [51.078459, -114.134160], dir: 235 },
+  { kind: "bin_single", at: [51.078470, -114.134171], dir: 235 },
+  // University Court: fire lane sign at the crosswalk, scooters parked at Global Village (Street View Jul 2026)
+  { kind: "sign_fire_lane", at: [51.076523, -114.133742], dir: 230 },
+  { kind: "scooter", at: [51.076261, -114.133199], dir: 15 },
+  { kind: "scooter", at: [51.076263, -114.133209], dir: 15 },
+  { kind: "scooter", at: [51.076264, -114.133224], dir: 15 },
+  { kind: "scooter", at: [51.076266, -114.133234], dir: 15 },
+  { kind: "scooter", at: [51.076270, -114.133258], dir: 15 },
+  // Outdoor Centre boat yard
+  { kind: "boat_rack", at: [51.076930, -114.133912], dir: 60 },
+  { kind: "boat_rack", at: [51.076889, -114.133884], dir: 60 },
+  { kind: "boat_rack", at: [51.076882, -114.133994], dir: 155 },
+  // dumpsters: Rundle, Reeve Theatre lot, Art Parkade west, Craigie and MacKimmie service lane, Dining Centre dock
+  { kind: "dumpster", at: [51.075003, -114.134432], dir: 250 },
+  { kind: "dumpster", at: [51.074911, -114.134495], dir: 295 },
+  { kind: "dumpster", at: [51.074931, -114.134463], dir: 290 },
+  { kind: "dumpster", at: [51.074934, -114.134419], dir: 290 },
+  { kind: "dumpster", at: [51.076069, -114.131220], dir: 235 },
+  { kind: "dumpster", at: [51.076047, -114.131184], dir: 235 },
+  { kind: "dumpster", at: [51.075362, -114.131105], dir: 215 },
+  { kind: "dumpster", at: [51.075351, -114.131066], dir: 235 },
+  { kind: "dumpster", at: [51.076800, -114.129860], dir: 60 },
+  { kind: "dumpster", at: [51.075848, -114.132949], dir: 105 },
+  { kind: "dumpster_grey", at: [51.076933, -114.129585], dir: 155 },
+  { kind: "dumpster_grey", at: [51.076946, -114.129543], dir: 155 },
+  { kind: "dumpster_grey", at: [51.076900, -114.129695], dir: 155 },
+  // Hawkings Field team shelters; Field 5 stands and shelter; bins beside them (kind guessed from their shadows)
+  { kind: "player_shelter", at: [51.077505, -114.140209], dir: 180 },
+  { kind: "player_shelter", at: [51.077505, -114.140013], dir: 180 },
+  { kind: "player_shelter", at: [51.077836, -114.138035], dir: 156 },
+  { kind: "bleacher_small", at: [51.077790, -114.138188], dir: 157 },
+  { kind: "bleacher_small", at: [51.077698, -114.138566], dir: 155 },
+  { kind: "bin_single", at: [51.077518, -114.140510], dir: 180 },
+  { kind: "bin_single", at: [51.077543, -114.139609], dir: 180 },
+  { kind: "bin_single", at: [51.077512, -114.139452], dir: 180 },
+  { kind: "bin_single", at: [51.077697, -114.138504], dir: 155 },
+  // Oval terrace table, Crowsnest rack
+  { kind: "picnic_table", at: [51.077479, -114.135242], dir: 150 },
+  { kind: "bike_rack", at: [51.079153, -114.135395], dir: 90 },
 ];
 
 /** OSM props and surveyed lamps left out, as "lat,lon". */

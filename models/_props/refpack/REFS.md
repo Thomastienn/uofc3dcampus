@@ -96,3 +96,22 @@ Fall (autumn) dressing (props_fall.py); no photo used, sizes and colours [inferr
 | pumpkin | plain field pumpkin 0.4 m across, 0.29 m tall, ten ribs, #d9661f with #bf5619 grooves, short tilted #5c5a2e stem; no carved face | [inferred] |
 | straw_bale | small square bale 0.9 x 0.45 x 0.35 m, #d8bf6a straw, #c4a957 cut ends, two #8a6f3a twine bands | [inferred] |
 | leaf_pile | raked leaf mound 1.4 m across, 0.35 m tall, lumpy, faces mottled gold #d9a52b, amber #c97a1e, rust #a8481f, brown #7a4f26 | [inferred] |
+
+## South-west census
+
+Kinds in props_site_sw.py. [aerial] = City of Calgary aerial, Pictometry_Calgary_Web_2026, Sep 2026, 0.09 m/px; [street] = Google
+Street View, UC Geospatial, Jul 2026. Both viewed only, 2026-12-23. Heights without a source are [inferred].
+
+| Kind | Model | Basis |
+|---|---|---|
+| dumpster, dumpster_grey | front-load bin 1.9 x 1.6 m, 1.5 m at the back, two black lid halves, fork pockets; yellow or grey | plan size, yellow body and black lid [aerial] Rundle Hall, Reeve Theatre lot, Art Parkade; grey ones south of MacKimmie; height, ribs and pockets [inferred] |
+| sign_fire_lane | white 0.3 x 0.45 m plate at 2.2 m on a galvanized post: red ring and bar over P, FIRE LANE, arrows | [street] University Court crosswalk |
+| pay_kiosk | orange-red cabinet 1.95 m, dark front, tilted solar panel | [street] Lot 10 north corner; position [aerial]; button layout [inferred] |
+| mailbox_red | red street letter box on a dark plinth, blue and white label, no lettering | [street] Mac Hall west doors, two side by side |
+| scooter | shared e-scooter, teal stem, black deck and bars, no brand | [street] a row at Global Village |
+| boat_rack | two-tier rack with ten hulls, keel up, red, orange, yellow and blue | hull colours, length and spacing [aerial] Outdoor Centre yard; posts and second tier [inferred] |
+| player_shelter | 4.0 x 1.5 m team shelter: dark frame, clear panels, red base, bench | plan, frame and red base [aerial] Hawkings Field; height and panels [inferred] |
+| bleacher_small | aluminium stand 5.2 m, five rows, aisle, back rail | rows, aisle and rail shadow [aerial] Field 5; step size [inferred] |
+| planter_drum | concrete drum 4.3 m across, tan top | plan [aerial] Mac Hall south plaza; 0.6 m height from its shadow, soil [inferred] |
+| height_bar | two posts and a beam over the ramp, clearance bar below | posts and beam [aerial] Mac Hall parkade ramp; heights and bar paint [inferred]; clearance not lettered as no source gives it |
+| cabinet_green | green two-door cabinet 1.1 x 0.7 m on a pad | green box [aerial] beside that ramp; doors and height [inferred] |
