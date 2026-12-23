@@ -9,6 +9,7 @@ import { roomLight } from "../interior/propMeshes";
 import { SHELL_H } from "../campus/building";
 import { carve } from "./indoor/carve";
 import { outerWalls } from "./indoor/partitions";
+import { toGpu } from "./indoor/toGpu";
 import { advance, clamp, jump, player, stride, type Point, type Start } from "./motion";
 import { collisions, onCampus } from "./collision";
 import { spawn } from "./spawn";
@@ -49,7 +50,7 @@ export type Explorer = {
   hall(code: Hall): void;
 };
 type Exterior = ReturnType<typeof campusExteriors>;
-type Deps = Access & { exteriors: Exterior; refresh(): void };
+type Deps = Omit<Access, "ready"> & { exteriors: Exterior; refresh(): void };
 
 /** Eye height above the floor, metres. */
 const EYE = 1.62;
@@ -101,7 +102,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   let step: ReturnType<typeof glide> | null = null;
   /** The landing being walked to across a link. */
   let across: Start | null = null;
-  const trip = travel(deps, world, start, sight, {
+  const trip = travel({ ...deps, ready: toGpu(st) }, world, start, sight, {
     begin: clear,
     arrive(sameFloor, crossing) {
       if (crossing) return crossed(crossing);

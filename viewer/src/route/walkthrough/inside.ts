@@ -5,6 +5,7 @@ import type { Door } from "../../explore/doors";
 import { carve } from "../../explore/indoor/carve";
 import type { join, Opened } from "../../explore/indoor/floor";
 import { outerWalls, type Opening } from "../../explore/indoor/partitions";
+import { toGpu } from "../../explore/indoor/toGpu";
 import { disposeFinishes } from "../../explore/indoor/surfaces/finishes";
 import { interiors, type Access, type Parts } from "../../explore/interiors";
 import { doorHalf } from "../../interior/planProps/props";
@@ -24,10 +25,10 @@ export function passed(nodes: NavNode[]): (Opening & { floor: string })[] {
 }
 
 /** `changed`: other floors are drawn than before. */
-export function walkInside(st: Stage, access: Access, changed: () => void) {
+export function walkInside(st: Stage, access: Omit<Access, "ready">, changed: () => void) {
   const { campus } = access;
   let doors: Door[] | null = null;
-  const rooms = interiors(access, () => doors ?? []);
+  const rooms = interiors({ ...access, ready: toGpu(st) }, () => doors ?? []);
   let on = "", ahead = "", token = 0;
   let floor: Opened | null = null, beside: Opened | null = null, link: ReturnType<typeof join> | null = null;
   let ground: boolean | null = null; // its visibility before the walk went indoors
