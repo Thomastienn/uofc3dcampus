@@ -20,7 +20,7 @@ import math
 import mathutils
 
 import propshapes as ps
-from carkit import GLASS, PAINT, TRIM, WELL
+from carkit import PAINT, PANE as GLASS, TRIM, WELL
 
 XF = (0.0, 0.5, 0.9, 1.0)               # across a screen and the roof, 1 = the pillar
 ARC = (24, 47, 70, 90, 110, 133, 156)   # degrees of the arch columns; md takes two

@@ -5,7 +5,7 @@ import propshapes as ps
 import carkit as ck
 import carparts as cp
 import cartrim as ct
-from carkit import AMBER, GLASS as G, HEAD, PAINT as P_, TAIL, TRIM
+from carkit import AMBER, PANE as G, HEAD, PAINT as P_, TAIL, TRIM
 from kinds_cars import K, bulbs, fogs
 from kinds_suvs import SUV_MID, suv_dress
 
@@ -47,7 +47,7 @@ def bed(C):
 # Full-size crew-cab pickup, 5.5 ft box (F-150 / Silverado / Ram 1500 class): 5.89 x 2.03 x 1.96 m, wheelbase 3.69 m,
 # 275/65R18 tyres.
 PICKUP_FULL = dict(
-    L=(-2.945, 2.945), W=1.0, r=0.41, R=0.475, tw=0.27, axles=(-1.99, 1.70), cw=0.03, flare=0.008, spokes=6, rim=0.66, out=0.01,
+    md_rim=5, L=(-2.945, 2.945), W=1.0, r=0.41, R=0.475, tw=0.27, axles=(-1.99, 1.70), cw=0.03, flare=0.008, spokes=6, rim=0.66, out=0.01,
     nose=[(0, 0), (0.34, 0.01), (0.62, 0.035), (0.84, 0.09), (0.95, 0.18), (0.985, 0.34)],
     tail=[(0, 0), (0.34, 0.0), (0.62, 0.005), (0.87, 0.015), (0.96, 0.04), (0.985, 0.12)],
     front=[(0.40, 0.12), (0.58, 0.0), (0.80, 0.0), (1.13, 0.04), (1.24, 0.12)],
@@ -81,7 +81,7 @@ PICKUP_MID = dict(
 def pickup(P, S):
     """Crew-cab pickup with an open box, tailgate seam and pull, bumper step."""
     C = ct.car(P, S)
-    b, y = S["back"], S["L"][1]
+    b = S["back"]
     ct.panel(P.hi, C, 0.0, 0.10, b[3][0] - 0.06, b[3][0] - 0.01, TRIM, front=False, both=True)  # tailgate pull
     ct.panel(P.hi, C, 0.0, 0.80, b[2][0] - 0.012, b[2][0] + 0.012, ct.SEAM, front=False, both=True)
     ct.panel(P.hi, C, 0.822, 0.834, b[2][0], b[4][0] - 0.02, ct.SEAM, front=False, both=True)
@@ -122,7 +122,7 @@ def service_pickup(P):
     C = pickup(P, S)
     cp.box_bar(P, 1.92, -0.05, (AMBER, AMBER), 0.50)
     y = S["cols"][-1][0]
-    ps.box(P.hi, -0.88, 0.88, y + 0.10, y + 0.52, 1.20, 1.46, ct.CHROME)                     # toolbox
+    ps.box(P.hi, -0.88, 0.88, y + 0.10, y + 0.52, 1.20, 1.46, lambda k, i: None if i in (1, 3) else ct.CHROME)   # toolbox, wall to wall
     cp.top(P.md_only, -0.88, 0.88, y + 0.10, y + 0.52, 1.40, ct.CHROME)
     for x in (-0.80, 0.80):                                                             # headache rack
         ps.box(P.hi, x - 0.025, x + 0.025, y + 0.04, y + 0.08, 1.33, 1.88, TRIM)
@@ -204,7 +204,7 @@ CAMPER = dict(
 
 
 def camper_van(P):
-    C = van(P, CAMPER)
+    van(P, CAMPER)
     tent, z = ("grey_mid", ps.ONE), 2.02
     for B, ks in ((P.hi, ((z, 1.0), (z + 0.17, 1.0), (z + 0.25, 0.90))), (P.md_only, ((z, 1.0), (z + 0.25, 0.94)))):
         ps.solid(B, [[(-0.62 * k, 0.6 - 1.15 * k, h), (0.62 * k, 0.6 - 1.15 * k, h), (0.62 * k, 0.6 + 1.15 * k, h), (-0.62 * k, 0.6 + 1.15 * k, h)] for h, k in ks],
@@ -268,7 +268,7 @@ CART = dict(
 
 def utility_cart(P):
     S = CART
-    lo = dict(S, body=[(-1.5, 0.0, 0.6, 0.88), (-0.85, 0.0, 1.88, 1.0), (0.55, 0.0, 1.88, 1.0), (1.5, 0.0, 0.95, 1.0)],
+    lo = dict(S, pane=G, body=[(-1.5, 0.0, 0.6, 0.88), (-0.85, 0.0, 1.88, 1.0), (0.55, 0.0, 1.88, 1.0), (1.5, 0.0, 0.95, 1.0)],
               lo_ys=(-1.5, -0.85, 0.55, 1.5), lo_glass=(0,), band=0.2)
     ck.lo_block(P.lo_only, lo)
     ck.body(P.md, S)

@@ -18,6 +18,7 @@ import propshapes as ps
 ONE = ps.ONE
 PAINT = ("white", ONE)
 GLASS = ("glass_black", ONE)
+PANE = ("metal_light", (0.21, 0.27, 0.35))    # the cars' glass: dark blue-grey, shiny enough to take the sky
 TYRE = ("grey_dark", (0.45, 0.45, 0.45))
 WELL = ("grey_dark", (0.22, 0.22, 0.22))      # wheel-well shadow, darker than the tyre so the tyre reads
 TRIM = ("grey_dark", ONE)                     # grille, rocker, bumpers, underside
@@ -78,11 +79,11 @@ def lamps(B, S, rings=None):
 def lo_block(B, S, cab=None):
     """lo stand-in: three-ring body with a dark wheel band (no underside), and a glass-sided cab box."""
     st, paint = S["body"], S.get("paint", PAINT)
-    band, glass = S.get("band", S["r"] * 0.75), S.get("lo_glass", ())
+    band, glass, pane = S.get("band", S["r"] * 0.75), S.get("lo_glass", ()), S.get("pane", GLASS)
     ys = S.get("lo_ys") or (st[0][0], S["cabin"][0][1], st[-1][0])
     rings = [section(y, 0.0, lerp_at(S, y, 2), lerp_at(S, y, 3), S["W"], band) for y in ys]
-    ps.solid(B, rings, lambda k, i: None if i == 0 else (TRIM if i in (1, 5) else GLASS if k in glass and i in (2, 3, 4)
+    ps.solid(B, rings, lambda k, i: None if i == 0 else (TRIM if i in (1, 5) else pane if k in glass and i in (2, 3, 4)
                                                          else paint), caps=(True, True))
     if "cabin" in S:
         c0, c1 = S["cabin"][0], S["cabin"][-1]
-        ps.solid(B, cab or [rect(*c0), rect(*c1)], lambda k, i: paint if i == -1 else GLASS)
+        ps.solid(B, cab or [rect(*c0), rect(*c1)], lambda k, i: paint if i == -1 else pane)

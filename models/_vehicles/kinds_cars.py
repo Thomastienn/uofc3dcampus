@@ -4,7 +4,7 @@ named with each spec (common in Alberta in the 2020s); no makes or badges. Spec 
 import propshapes as ps
 import carparts as cp
 import cartrim as ct
-from carkit import GLASS as G, HEAD, PAINT as P_, TAIL, TRIM
+from carkit import PANE as G, HEAD, PAINT as P_, TAIL, TRIM
 
 K = ("glass_black", (0.55, 0.55, 0.55))               # gloss-black door pillars
 GR, LENS = ct.GRILLE, ct.LENS

@@ -4,11 +4,10 @@ gold and a stainless 80s gull-wing with its doors up. No badges. Spec keys: cars
 import math
 
 import propshapes as ps
-import carkit as ck
 import carparts as cp
 import cartrim as ct
-from carkit import CHROME, GLASS as G, HEAD, PAINT as P_, TAIL, TRIM
-from kinds_cars import COUPE, K, SEDAN, bulbs
+from carkit import CHROME, PANE as G, HEAD, PAINT as P_, TAIL, TRIM
+from kinds_cars import COUPE, SEDAN, bulbs
 
 STRIPE = ("grey_dark", ps.ONE)
 DINO_RED = ("white", (0.80, 0.06, 0.12))
@@ -20,7 +19,7 @@ def top_bands(B, C, bands, look, off=0.006):
     """Racing stripes over hood, roof and deck: laid on every upward face of the car near the centre line; bands [(x0, x1)]."""
     if not C.B.bm.faces:                                                # the scratch builder of another tier
         return
-    bm, glass = C.B.bm, C.B.uv_flat("glass_black", [0])[0]
+    bm, glass = C.B.bm, C.B.uv_flat(G[0], [0])[0]
     faces = [f for f in bm.faces if f.normal.z > 0.55 and math.dist(f.loops[0][C.B.uv].uv, glass) > 0.01 and min(abs(v.co.x) for v in f.verts) < 0.45 and max(v.co.z for v in f.verts) > 0.6]
     out = []
     for f in faces:
@@ -43,7 +42,7 @@ def top_bands(B, C, bands, look, off=0.006):
 
 # Late-60s muscle fastback (Mustang / Charger era): 4.72 x 1.88 x 1.31 m, wheelbase 2.75 m, chrome bumpers.
 MUSCLE = dict(
-    COUPE, md_rows=(0, 2, 3, 4), L=(-2.36, 2.36), W=0.93, r=0.34, R=0.39, tw=0.24, axles=(-1.36, 1.38), rim=0.62, rim_look=ct.RIM,
+    COUPE, md_rim=5, md_rows=(0, 2, 3, 4), L=(-2.36, 2.36), W=0.93, r=0.34, R=0.39, tw=0.24, axles=(-1.36, 1.38), rim=0.62, rim_look=ct.RIM,
     nose=[(0, 0), (0.34, 0.0), (0.60, 0.01), (0.84, 0.04), (0.95, 0.10), (0.985, 0.24)],
     tail=[(0, 0), (0.34, 0.0), (0.60, 0.01), (0.86, 0.04), (0.95, 0.10), (0.985, 0.24)],
     front=[(0.26, 0.10), (0.42, 0.04), (0.48, 0.05), (0.72, 0.0), (0.80, 0.05)],
@@ -97,7 +96,7 @@ def dinos_car(P):
 # (1.9 m with the doors open), wheelbase 2.41 m. Unpainted brushed steel: fixed livery.
 STEEL = ("metal_light", (0.92, 0.92, 0.93))
 GULL = dict(
-    COUPE, md_rows=(0, 2, 3, 4), md_nose=(0, 4), L=(-2.135, 2.135), W=0.985, r=0.32, R=0.37, tw=0.24, axles=(-1.23, 1.18), paint=STEEL, rim=0.68, rim_look=ct.RIM, spokes=6,
+    COUPE, md_rim=5, md_rows=(0, 2, 3, 4), md_nose=(0, 4), L=(-2.135, 2.135), W=0.985, r=0.32, R=0.37, tw=0.24, axles=(-1.23, 1.18), paint=STEEL, rim=0.68, rim_look=ct.RIM, spokes=6,
     nose=[(0, 0), (0.34, 0.01), (0.60, 0.03), (0.84, 0.08), (0.95, 0.16), (0.985, 0.30)],
     tail=[(0, 0), (0.34, 0.0), (0.60, 0.01), (0.86, 0.03), (0.95, 0.08), (0.985, 0.20)],
     front=[(0.18, 0.10), (0.34, 0.0), (0.46, 0.01), (0.58, 0.03), (0.64, 0.12)],

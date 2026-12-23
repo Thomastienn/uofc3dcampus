@@ -4,7 +4,7 @@ Same frame and looks as carkit."""
 import math
 
 import propshapes as ps
-from carkit import AMBER, GLASS, PAINT, TRIM
+from carkit import AMBER, PAINT, PANE as GLASS, TRIM
 
 
 def yring(cx, y, cz, r, n=8):

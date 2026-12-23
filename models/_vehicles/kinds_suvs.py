@@ -4,7 +4,7 @@ fleet); no makes or badges. Spec keys: carshape.py."""
 import propshapes as ps
 import carparts as cp
 import cartrim as ct
-from carkit import GLASS as G, HEAD, PAINT as P_, TAIL, TRIM
+from carkit import PANE as G, HEAD, PAINT as P_, TAIL, TRIM
 from kinds_cars import K, bulbs, fogs
 
 GR, LENS, CLAD = ct.GRILLE, ct.LENS, ct.CLAD

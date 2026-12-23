@@ -8,17 +8,18 @@ import bpy
 
 import carkit as ck
 import propshapes as ps
-from carkit import AMBER, GLASS, HEAD, PAINT, TAIL, TRIM, TYRE
+from carkit import PANE as GLASS, TRIM, TYRE
 from carshape import Car, at
 
 RIM = ("metal_light", (0.86, 0.87, 0.88))
+RIM_FAR = ("grey_mid", (0.82, 0.83, 0.85))          # md: spokes and the dark between them as one tone
 RIM_DARK = ("grey_dark", (0.8, 0.8, 0.82))
 DISC = ("grey_dark", (0.36, 0.36, 0.38))            # brake and shadow behind the spokes
 SEAM = ("grey_dark", (0.55, 0.55, 0.58))
 CLAD = ("grey_dark", (0.82, 0.82, 0.84))            # unpainted black plastic
 GRILLE = ("grey_dark", (0.42, 0.42, 0.45))
 CHROME = ("metal_light", ps.ONE)
-PLATE, PLATE_RED = ("white", ps.ONE), ("white", (0.80, 0.10, 0.12))
+PLATE, PLATE_RED = ("cream", (0.97, 1.0, 1.0)), ("white", (0.80, 0.10, 0.12))
 LENS = ("metal_light", (0.80, 0.84, 0.90))         # clear lamp cover; the bulbs inside are HEAD
 
 
@@ -40,19 +41,22 @@ def wheels(B, S, lod=1, axles=None, w=None, rim=RIM, spokes=5):
             band(ring(r, xo - tw), ring(r, xo - 0.02 * lod), TYRE, 0)
             if not lod:
                 ps.face(B, ring(r, xo), TYRE, (s, 0, 0))
-                ps.face(B, ring(r * k * 0.94, xo + 0.006, 5), rim, (s, 0, 0))
+                ps.face(B, ring(r * k * 0.94, xo + 0.006, S.get("md_rim", 6)), RIM_FAR if rim is RIM else rim, (s, 0, 0))
                 continue
+            ps.face(B, [p for p in ring(r, xo - tw) if p[2] < 1.01 * r], TYRE, (-s, 0, 0))      # inner side, seen under the car
             lip, bowl = ring(r * k, xo), ring(r * (k - 0.05), xo - 0.035)
             band(ring(r, xo - 0.02), lip, TYRE, 4)
             band(lip, bowl, rim, 4)
             ps.face(B, bowl, DISC, (s, 0, 0))
+            hub = 0.0 if S.get("lean") else 0.10 * r
             for m in range(spokes):
                 a = 2 * math.pi * (m + 0.25) / spokes
                 u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
                 p = lambda d, e, x: (s * x, yc + u[0] * d + v[0] * e, r + u[1] * d + v[1] * e)
                 tip, half = r * (k - 0.03), 0.30 * r / spokes
-                ps.face(B, [p(0.10 * r, -half * 1.5, xo - 0.012), p(tip, -half * 0.8, xo - 0.006), p(tip, half * 0.8, xo - 0.006), p(0.10 * r, half * 1.5, xo - 0.012)], rim, (s, 0, 0))
-            ps.face(B, [(s * (xo - 0.008), y, z) for _, y, z in ps.circle((0, yc, r), 0.16 * r, 6, "x")], rim, (s, 0, 0))
+                ps.face(B, [p(hub, -half * 1.5, xo - 0.012), p(tip, -half * 0.8, xo - 0.006), p(tip, half * 0.8, xo - 0.006), p(hub, half * 1.5, xo - 0.012)], rim, (s, 0, 0))
+            if hub:
+                ps.face(B, [(s * (xo - 0.008), y, z) for _, y, z in ps.circle((0, yc, r), 0.16 * r, 6, "x")], rim, (s, 0, 0))
 
 
 # ------------------------------------------------------------- side details ----
@@ -111,7 +115,6 @@ def mirrors(B, C, y=None, z=None, look=None, size=(0.20, 0.10, 0.14)):
     for s in (-1, 1):
         x0 = x + 0.03
         ps.solid(B, [[(s * a, b, c) for a, b, c in ring(px, k)] for px, k in ((x0, 0.9), (x0 + lx * 0.75, 1.0), (x0 + lx, 0.55))], look, caps=(True, True))
-        q = ring(x0, 0.9)
         ps.face(B, [(s * a, y + ly * 0.3 + 0.004, c) for a, c in ((x0 + 0.02, z + 0.02), (x0 + lx * 0.8, z + 0.02), (x0 + lx * 0.8, z + lz - 0.02), (x0 + 0.02, z + lz - 0.02))], GLASS, (0, 1, 0))
         ps.box(B, *sorted((s * (x - 0.07), s * (x0 + 0.03))), y - 0.05, y + 0.01, z - 0.01, z + 0.05, TRIM, bottom=True)
 
@@ -154,7 +157,7 @@ def wiper(B, C, front=True):
     rows = C.glass if not front else None
     if front:
         c = C.S["cols"]
-        base, top = C.edge(c[0][0], 0.02), C.over[0]
+        base = C.edge(c[0][0], 0.02)
         bow = C.S.get("cowl", 0.14)
         for x0, x1 in ((-0.62, 0.02), (0.06, 0.66)):
             p = [(x * base[0], c[0][0] - bow * (1 - x * x) - 0.018, base[2] + C.S.get("crown", 0.05) * 0.8 * (1 - x * x) + 0.012) for x in (x0, x1)]
@@ -228,7 +231,7 @@ def far(B, S, top=True):
             (y1 - S["tail"][2][1], 0, S["back"][-1][0], S["tail"][3][0])]
     e = lambda k: at(S["roof"], c[k][1]) - 0.02
     cab = [ck.rect(rows(c[0][0])[0] - 0.05, c[0][0], c[-1][0], S["W"] - rows(0)[1] - 0.02), ck.rect(max(e(0), e(-1)), c[0][1], c[-1][1], S["wr"])]
-    ck.lo_block(B, dict(S, body=body, shoulder=rows(0)[0] - 0.06, cabin=[(0, c[0][0]), (0, 0)]), cab=cab)
+    ck.lo_block(B, dict(S, pane=GLASS, body=body, shoulder=rows(0)[0] - 0.06, cabin=[(0, c[0][0]), (0, 0)]), cab=cab)
 
 
 def car(P, S, open_top=None):
