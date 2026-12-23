@@ -8,7 +8,7 @@ import { onSurface, patch } from "../../life/hooks.ts";
 const uniforms = {
   cfCarve: { value: null as THREE.Texture | null },
   cfCarveRect: { value: new THREE.Vector4(0, 0, 1, 1) },
-  /** Low and high world y of the first floor (red in the map), then of the second (green). */
+  /** Low and high world y of the first floor and those level with it (red in the map), then of the others (green). */
   cfCarveY: { value: new THREE.Vector4() },
 };
 
@@ -67,14 +67,14 @@ export function carved(m: THREE.Material) {
   });
 }
 
-const EDGE = 0.15, STEP = 0.1, SIZE = 1024; // m carved past the outline (a wall's thickness), m and most pixels of the map
+const EDGE = 0.15, STEP = 0.1, SIZE = 2048, LEVEL = 1; // m carved past the outline (a wall's thickness), m and most pixels of the map, m between floors that count as level
 /** A storey: its outline as [ax, az, bx, bz, ...] closed runs, and its low and high world y. `pit`: outlines of its spaces
  *  reaching below the ground (a void in the floor is no part of its outline), cut out of the ground alone (blue in the map). */
 export interface Storey { id: string; outline: Float32Array; low: number; high: number; pit: Point[][] }
 let shown = "";
-/** Carve these floors (two at most) out of the outside models; none on the map. */
+/** Carve these floors, the walked one first, out of the outside models; none on the map. */
 export function carve(floors: Storey[]) {
-  const key = floors.map((f) => f.id).sort().join(" ");
+  const key = [floors[0]?.id, ...floors.slice(1).map((f) => f.id).sort()].join(" ").trim();
   if (key === shown) return;
   shown = key;
   uniforms.cfCarve.value?.dispose();
@@ -93,7 +93,9 @@ export function carve(floors: Storey[]) {
   c.setTransform(scale, 0, 0, scale, -x0 * scale, -z0 * scale);
   c.globalCompositeOperation = "lighter";
   c.lineWidth = 2 * EDGE;
-  floors.forEach(({ outline: o, low, high, pit }, k) => {
+  const bands = [[Infinity, -Infinity], [Infinity, -Infinity]]; // m: low and high of the red and the green floors
+  for (const { outline: o, low, high, pit } of floors) {
+    const k = +(Math.abs(low - floors[0].low) > LEVEL), band = bands[k];
     const path = new Path2D();
     for (let i = 0; i < o.length; i += 4) {
       if (!i || o[i] !== o[i - 2] || o[i + 1] !== o[i - 1]) path.moveTo(o[i], o[i + 1]);
@@ -108,8 +110,9 @@ export function carve(floors: Storey[]) {
       for (const [x, z] of ring) c.lineTo(x, z);
       c.fill();
     }
-    uniforms.cfCarveY.value.setComponent(2 * k, low).setComponent(2 * k + 1, high);
-  });
+    band[0] = Math.min(band[0], low), band[1] = Math.max(band[1], high);
+  }
+  uniforms.cfCarveY.value.set(...bands[0] as [number, number], ...(bands[1][0] < bands[1][1] ? bands[1] : [0, 0]) as [number, number]);
   const map = new THREE.CanvasTexture(canvas);
   map.flipY = false;
   map.generateMipmaps = false;

@@ -39,6 +39,7 @@ export function walkInside(st: Stage, access: Access, changed: () => void) {
   }
   function drop() {
     release();
+    if (floor) access.clip.door([], null);
     floor?.dispose();
     floor = null;
   }
@@ -80,11 +81,18 @@ export function walkInside(st: Stage, access: Access, changed: () => void) {
         access.clip.facade(undefined); // the plain facade of the wait: taken off later, it would put the shell back over the finished one
         return rooms.open(campus.buildingOf(f)!, campus.floor(f)!, p, gaps.filter((g) => g.floor === f));
       };
-      if (parts) floor = open(id, parts), settle();
+      if (parts) {
+        const o = await open(id, parts);
+        if (mine !== token) return o.dispose();
+        floor = o;
+        settle();
+      }
       if (!floor || beside || !soon || !doors!.some((d) => d.floor === id && d.to === next)) return;
       const far = await soon;
       if (mine !== token || !floor) return;
-      beside = open(next, far);
+      const o = await open(next, far);
+      if (mine !== token || !floor) return o.dispose();
+      beside = o;
       link = far[0].join(floor, beside, campus.y(beside.f) - campus.y(floor.f));
       if (link.count) link.walk(floor), settle();
       else release();

@@ -19,7 +19,7 @@ export function interiors({ campus, clip, fill }: Access, doors: () => Door[]) {
   return {
     load: (b: Built, f: BuiltFloor) => parts(b, f, fill),
     /** `ways`: more openings to cut in its walls. */
-    open: (b: Built, f: BuiltFloor, [{ openFloor }, graph, lights, spaces, , facts]: Parts, ways?: Opening[]) =>
+    open: async (b: Built, f: BuiltFloor, [{ openFloor }, graph, lights, spaces, , facts]: Parts, ways?: Opening[]) =>
       openFloor(b, f, graph, clip, lights, spaces, doors().filter((d) => d.floor === f.id), (code) => campus.get(code)?.name ?? code,
         (room) => typeLabel(facts?.rooms[`${b.id} ${room}`] ?? {}), ways),
   };

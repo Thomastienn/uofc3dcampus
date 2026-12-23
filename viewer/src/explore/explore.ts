@@ -26,10 +26,10 @@ export type Explorer = {
   /** The space walked in, null outdoors and until it is known. */
   here: Here | null;
   opening: string | null;
-  /** The building loaded ahead, behind the nearest door. */
-  next: string | null;
-  /** The building drawn beside the one walked, seen through the link between them. */
-  beside: string | null;
+  /** The buildings made ready behind the doors round the walker. */
+  ready: string[];
+  /** Those drawn beside the one walked, seen through the links between them. */
+  beside: string[];
   ahead: string | null;
   failed: boolean;
   dismissError(): void;
@@ -185,10 +185,10 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   function sync() {
     ui.set({ explore: {
       indoor: trip.floor?.location ?? null, here, ahead,
-      opening: trip.opening, next: trip.next, beside: trip.beside, failed: trip.failed, dismissError: trip.dismissError, minimap, chart: () => map, pick,
+      opening: trip.opening, ready: trip.near, beside: trip.beside, failed: trip.failed, dismissError: trip.dismissError, minimap, chart: () => map, pick,
       search: trip.search, teleport: trip.teleport, building(code) { void trip.building(code, p); }, outside() { void trip.leave(p); }, hall: trip.hall,
       level(id) { trip.level(id, p, -p.yaw); },
-      nearest: () => trip.floor?.where.nearest(p) ?? [], near: trip.near,
+      nearest: () => trip.floor?.where.nearest(p) ?? [], near: trip.visit,
       stick(x, z) { step = null; stick.x = x; stick.z = z; },
     } });
   }

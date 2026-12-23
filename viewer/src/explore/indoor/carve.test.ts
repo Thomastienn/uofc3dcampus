@@ -33,6 +33,11 @@ test("a pit is cut out of the ground alone, a storey out of the buildings too", 
   carve([{ id: "A/F01", outline, low: 1, high: 4, pit: [[[2, 2], [4, 2], [4, 4]]] }]);
   assert.deepEqual(fills, ["#ff0000", "#0000ff"]);
   assert.deepEqual(carveArea.uniforms.cfCarveY.value.toArray(), [1, 4, 0, 0]);
+  const at = (id: string, low: number) => ({ id, outline, low, high: low + 3, pit: [] });
+  fills.length = 0;
+  carve([at("A/F01", 1), at("B/F01", 1.5), at("C/F01", 0.5), at("A/F02", 5)]); // the links' floors with the walked one, the one upstairs apart
+  assert.deepEqual(fills, ["#ff0000", "#ff0000", "#ff0000", "#00ff00"]);
+  assert.deepEqual(carveArea.uniforms.cfCarveY.value.toArray(), [0.5, 4.5, 5, 8]);
   carve([]);
   assert.equal(carveArea.uniforms.cfCarve.value, null);
 });

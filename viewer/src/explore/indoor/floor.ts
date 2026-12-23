@@ -21,6 +21,18 @@ import { shellStart, type Opening } from "./partitions";
 /** `start`: where the walker lands, set by travel.ts on the way in. */
 export type Opened = ReturnType<typeof openFloor>;
 
+/** Per building with an opened floor shown: those floors, and which of its floors were on before. */
+const isolated = new Map<Built, { on: Set<BuiltFloor>; was: boolean[] }>();
+/** Draw only a building's opened floors, or all it had once none is. */
+function isolate(b: Built, f: BuiltFloor, show: boolean) {
+  const own = isolated.get(b) ?? { on: new Set(), was: b.floors.map((o) => o.group.visible) };
+  if (show) own.on.add(f);
+  else own.on.delete(f);
+  if (own.on.size) isolated.set(b, own);
+  else isolated.delete(b);
+  b.floors.forEach((o, i) => { o.group.visible = own.was[i] && (!own.on.size || own.on.has(o)); });
+}
+
 /** Keep the map selection intact. Isolate just this storey, including in buildings with overlapping mezzanines.
  *  ENG floor 01 is walked through the Engineering hall (explore/hall) instead of the plan's closed rooms 122 and 135.
  *  Other halls keep the plan and are dressed on it (explore/dressing).
@@ -31,6 +43,7 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
   // The walked copy of floor 01: the plan's walls with the hall opened, and its rooms part of the open floor. The floor itself is not touched.
   const areas = f.areas?.map((a) => (a.label === "122" || a.label === "135" ? { kind: "corridor" as const, ring: a.ring } : a));
   const shown: BuiltFloor = cut && f.id === HALL_FLOOR ? { ...f, areas, ...reshape(f.walls!, shellStart(f)) } : dressed?.shown ?? f;
+  const before = new Map(f.group.children.map((o) => [o, o.visible]));
   const nav = navigation(shown, graph, cut ? obstacles(level) : dressed?.obstacles);
   const plan = dressed?.shown ?? f, walls = plan.walls ?? new Float32Array(), shell = shellStart(plan);
   const thresholds = doors.map((d) => (d.to && wallSide(nav, d, walls, shell)) || indoorSide(nav, d));
@@ -45,11 +58,6 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
     where: { code: b.id, name: b.name, level: f.level }, use, exits: doors.filter((d) => !d.to),
     links: links.map((l) => ({ name: l.name, at: l, inner: l.t.door.inner })),
   });
-  const hide = [
-    ...b.floors.filter((o) => o !== f).map((o) => o.group),
-    ...f.group.children.filter((o) => o.name === "line" || o.name === "fill"),
-  ].filter((o) => o.visible);
-  for (const o of hide) o.visible = false;
   const left = opened(walls, shell, gaps);
   const outer = left.walls.filter((_, i) => i >= left.shell && !bareWall(left.from[i >> 2]));
   const bare = clip.facadeOf(f, outer, finish.clear.length ? { solid: without(outer, finish.clear), glass: finish.clear.flat() } : undefined);
@@ -68,12 +76,27 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
   // the hall has its own stair and columns, and a link its own doors
   const replaced = (p: BuiltFloor, x: number, z: number) => p === f && (links.some((l) => Math.hypot(l.x - x, l.z - z) < 1.2) ||
     !!dressed?.replaces(x, z) || !!hall && x >= OUT[0] && x <= OUT[2] && z >= OUT[1] && z <= OUT[3]);
-  propMask.add(replaced);
+  // what this added to the floor, and what gives way to it
+  const added = f.group.children.filter((o) => !before.has(o));
+  const hide = [...before].filter(([o, on]) => on && (!o.visible || o.name === "line" || o.name === "fill")).map(([o]) => o);
+  let on: boolean | null = null;
+  /** Put it in the scene in place of the plain floor, or take it out again. Built once, so this costs nothing. */
+  function show(to: boolean) {
+    if (on === to) return;
+    if (on != null || to) isolate(b, f, to);
+    on = to;
+    for (const o of added) o.visible = to;
+    for (const o of hide) o.visible = !to;
+    if (to) propMask.add(replaced);
+    else propMask.delete(replaced);
+  }
+  show(true);
   return {
+    show, join,
     b, f, shown, nav, where: whereabouts(shown, graph, nav.world), thresholds, links, portal, start: { x: 0, z: 0, bearing: 0 }, location: locationOf(b, f),
     pit: [...cut ? [cut.ground] : [], ...tall?.pit ?? []],
     dispose() {
-      clip.door([], null);
+      show(false);
       bare();
       portal.dispose();
       finish.dispose();
@@ -81,8 +104,6 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
       hall?.dispose();
       undress?.();
       for (const m of glazing) (m.material as THREE.Material).dispose();
-      propMask.delete(replaced);
-      for (const o of hide) o.visible = true;
     },
   };
 }

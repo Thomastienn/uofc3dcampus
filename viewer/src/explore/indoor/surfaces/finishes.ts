@@ -16,9 +16,9 @@ const COUNT = Object.keys(ROWS).length, ROW = 512; // px a row
 export const wallV = (row: Row, h: number) => 1 - (ROWS[row] + 1 - Math.min(1 - 1 / ROW, Math.max(1 / ROW, h / SHELL_H))) / COUNT;
 
 type Finishes = Record<"wall" | "corridor" | "room" | "tile" | "ceiling", THREE.CanvasTexture>;
-// Kept on the GPU between storeys, for the buildings walked last (two can be drawn at once), and released when the session ends.
+// Kept on the GPU between storeys, for the buildings walked last (four can be drawn at once), and released when the session ends.
 const kept = new Map<string, Finishes>();
-const KEEP = 3;
+const KEEP = 5;
 
 export function finishes(building: string): Finishes {
   const old = kept.get(building), l = look(building);
