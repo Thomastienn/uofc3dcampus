@@ -15,6 +15,7 @@ import { satelliteGround } from "./map/ground/satellite";
 import { surroundings } from "./map/ground/surroundings";
 import { located } from "./map/location/gps";
 import { levelOf } from "./map/location/floorTrack";
+import { locateTap } from "./map/location/heading";
 import { locator } from "./map/location/here";
 import { floorWatch } from "./map/location/floorWatch";
 import { roomsNearYou } from "./map/location/nearRooms";
@@ -246,6 +247,7 @@ bind({
   closest: search.closest,
   pickRoom: pickSpot,
   showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.closest(q, true, true) as Spot[]) } }),
+  showOpen: (open) => { const s = ui.get().shown; if (s) shown.show(open ?? s.spots), ui.set({ shown: { q: s.q, spots: s.spots, ...(open && { open }) } }); },
   clearShown,
   route: (from, to) => (clearShown(), route.to(from, to).then(noteFound)),
   starts: startRows(campus, search),
@@ -288,6 +290,7 @@ bind({
   setTopDown: top.setTopDown,
   setMapMode: (mapMode) => ui.set({ mapMode }),
   compass: top.compass,
+  turnWithPhone: (on) => (on ? top.withPhone() : top.compass()),
   compassNeedle: top.setNeedle,
   setQuality: st.setQuality,
   setGraphics: st.setGraphics,
@@ -296,7 +299,12 @@ bind({
   scrub: walker.scrub,
   nextSpeed: walker.nextSpeed,
   setView: (v) => walker.current && cam.go(v),
-  locate: () => (gps.locate(), track.start()),
+  locate: () => {
+    const next = locateTap(controls.enabled && gps.centred(controls.target), ui.get().headingUp);
+    if (next !== "centre") return next === "turn" ? top.withPhone() : top.compass();
+    gps.locate();
+    track.start();
+  },
   imHere: (place) => (void track.here(place), gps.locate()), // the place first, for locate() to centre on; both in the tap, for the prompts
   record: track.record,
   nextBus,

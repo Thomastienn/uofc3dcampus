@@ -4,6 +4,7 @@ import { ListItem } from "@astryxdesign/core/List";
 import { CalendarDays } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { addCredits } from "../ui/store";
+import { Disc } from "../ui/card/Disc";
 import { findEvents, joinFeeds, loadEvents, placeText, timeText, type Listed } from "./events";
 import { FEEDS, type FeedStore } from "./feeds";
 
@@ -36,13 +37,13 @@ export function EventHits({ hits, more, asked, note, onMore, onEvent }: ReturnTy
   const now = Date.now();
   return (
     <>
-      {note && <ListItem label={note} startContent={<CalendarDays size={18} />} />}
+      {note && <ListItem label={note} startContent={<Disc icon={CalendarDays} hue="pink" />} />}
       {hits.map((e) => (
         <ListItem key={`${e.feed}/${e.start}/${e.title}/${e.place}`} label={e.title} description={`${timeText(e, now)} · ${placeText(e)}${e.price ? ` · ${e.price}` : ""}`}
-          startContent={<CalendarDays size={18} />} onClick={() => onEvent(e)} />
+          startContent={<Disc icon={CalendarDays} hue="pink" />} onClick={() => onEvent(e)} />
       ))}
       {more > 0 && <ListItem label={`${more} more ${more === 1 ? "event" : "events"}`} description={asked ? "Add a club, place or topic to narrow the list" : undefined}
-        startContent={<CalendarDays size={18} />} onClick={asked ? undefined : onMore} />}
+        startContent={<Disc icon={CalendarDays} hue="pink" />} onClick={asked ? undefined : onMore} />}
     </>
   );
 }

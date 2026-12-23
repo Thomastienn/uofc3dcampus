@@ -102,8 +102,8 @@ export interface UIState {
   place: Spot | null;
   /** A link's place (camera/link.ts) that search found nothing for: the search box opens with it; "" for none. */
   linkMiss: string;
-  /** A search's spots pinned on the map all at once (Show all on map): its query and the spots pinned, nearest first. */
-  shown: { q: string; spots: Spot[] } | null;
+  /** A search's spots pinned on the map all at once (Show all on map): its query and its spots, nearest first; open: only these are pinned, the ones open now. */
+  shown: { q: string; spots: Spot[]; open?: Spot[] } | null;
   /** A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, the emergency exits it leaves by, and the other ways offered until the walk starts.
    *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */
   /** By the hours (campus/facts/hours/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
@@ -135,6 +135,8 @@ export interface UIState {
   topDown: boolean;
   /** The map turns with the phone's compass heading; false once the user turns it or taps the compass. */
   headingUp: boolean;
+  /** The map is turned away from north up (camera/topDown.ts): a phone shows its compass button only then. */
+  turned: boolean;
   /** What the map is coloured by (campus/modes/); "none": the normal map. */
   mapMode: MapMode;
   /** The past year the map shows (campus/years/past.ts); null: today. */
@@ -218,6 +220,7 @@ let state: UIState = {
   explore: null,
   topDown: false,
   headingUp: false,
+  turned: false,
   mapMode: "none",
   year: null,
   layers: { ground: true, walls: true, shells: true, textures: true, graph: true, osm: false, counts: false },

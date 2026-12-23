@@ -1,40 +1,41 @@
-// The route in words: the list of its steps, folded under one heading, and where a walker is on it with the step that comes next.
-import { Collapsible } from "@astryxdesign/core/Collapsible";
+// The route in words: the list of its steps, folded under the first of them, and where a walker is on it with the step that comes next.
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowUpDown, Building2, Footprints, ListOrdered, LocateFixed, LogIn, LogOut, MapPin, StairsArrowDownLeft, StairsArrowUpRight, Trees, Waypoints } from "lucide-react";
+import { ArrowUpDown, Building2, DoorOpen, ListOrdered, LocateFixed, LogOut, MapPin, StairsArrowDownLeft, StairsArrowUpRight, Trees, Waypoints, type LucideIcon } from "lucide-react";
+import { useState } from "react";
+import { Disc, type Hue } from "../../ui/card/Disc";
+import { Fold } from "../../ui/card/Fold";
 import { actions, type UIState } from "../../ui/store";
 import { minutes } from "../prefs";
 import { stepAt, type Step } from "../steps";
 
 type Walk = NonNullable<UIState["walk"]>;
 
-const ICON: Record<Step["kind"], typeof Trees> = { leave: LogOut, enter: LogIn, walk: Footprints, through: Waypoints, stair: StairsArrowUpRight, elevator: ArrowUpDown, arrive: MapPin };
-const iconOf = (s: Step) => (s.kind === "stair" && s.down ? StairsArrowDownLeft : ICON[s.kind]);
+export const FLOOR_ICON = (kind: "stair" | "elevator", down: boolean) => (kind === "elevator" ? ArrowUpDown : down ? StairsArrowDownLeft : StairsArrowUpRight);
+/** Inside, outside and between floors in the strip's hues (WayStrip.tsx). */
+const LOOK: Record<Exclude<Step["kind"], "stair" | "elevator">, [LucideIcon, Hue]> = { leave: [LogOut, "purple"], enter: [DoorOpen, "purple"], walk: [Trees, "green"], through: [Waypoints, "purple"], arrive: [MapPin, "orange"] };
+const lookOf = (s: Step): [LucideIcon, Hue] => (s.kind === "stair" || s.kind === "elevator" ? [FLOOR_ICON(s.kind, !!s.down), "cyan"] : LOOK[s.kind]);
 /** Metres of the route from s to s + d on the walk's track: the track counts storey heights too, the route's metres do not. */
 const metres = (w: Walk, d: number) => Math.round((d / (w.max || 1)) * w.meters);
 
-/** `walking`: the step the walker is on is marked. A tap on a step moves the preview to it (`onOpen` opens it). */
+/** Closed, the first step is read without a tap. `walking`: the step the walker is on is marked, and Progress says the next. A tap on a step moves the preview to it (`onOpen` opens it). */
 export function Steps({ steps, w, walking, onOpen }: { steps: Step[]; w: Walk; walking: boolean; onOpen: () => void }) {
-  const { now } = stepAt(steps, w.cum, w.s);
+  const { now } = stepAt(steps, w.cum, w.s), [open, setOpen] = useState(false);
+  const [icon, hue]: [LucideIcon, Hue] = open || walking ? [ListOrdered, "gray"] : lookOf(steps[0]), more = steps.length - 1;
   return (
-    <Collapsible defaultIsOpen={false} trigger={
-      <HStack gap={2} vAlign="center" paddingBlock={1}>
-        <ListOrdered size={18} color="var(--color-icon-secondary)" aria-hidden />
-        <Text weight="semibold">{`Steps (${steps.length})`}</Text>
-      </HStack>
-    }>
+    <Fold isOpen={open} onOpenChange={setOpen} icon={icon} hue={hue} title={open || walking ? `Steps (${steps.length})` : steps[0].text}
+      hint={open || walking ? undefined : `Then ${more} more ${more === 1 ? "step" : "steps"}`}>
       <List className="ui-steps" density="compact">
         {steps.map((x, k) => {
-          const Icon = iconOf(x), after = metres(w, w.cum[x.i] - (k ? w.cum[steps[k - 1].end] : 0));
-          return <ListItem key={k} label={<Text>{x.text}</Text>} description={after >= 10 && x.kind !== "walk" ? `After ${after} m` : undefined} isSelected={walking && k === now}
-            startContent={<Icon size={18} aria-hidden />} onClick={() => (onOpen(), actions.scrub(w.cum[x.i]))} />;
+          const [icon, hue] = lookOf(x), after = metres(w, w.cum[x.i] - (k ? w.cum[steps[k - 1].end] : 0));
+          return <ListItem key={k} label={<Text type="large">{x.text}</Text>} description={after >= 10 && x.kind !== "walk" ? `After ${after} m` : undefined} isSelected={walking && k === now}
+            startContent={<Disc icon={icon} hue={hue} />} onClick={() => (onOpen(), actions.scrub(w.cum[x.i]))} />;
         })}
       </List>
-    </Collapsible>
+    </Fold>
   );
 }
 
@@ -42,7 +43,7 @@ export function Steps({ steps, w, walking, onOpen }: { steps: Step[]; w: Walk; w
 export function Progress({ s, w, live }: { s: UIState; w: Walk; live: boolean }) {
   const r = s.route!, { here } = w, left = 1 - w.walked / (w.meters || 1), arrived = w.walked >= Math.round(w.meters);
   const Icon = live ? LocateFixed : here.b ? Building2 : Trees;
-  const next = arrived ? undefined : r.steps?.[stepAt(r.steps, w.cum, w.s).next], Next = next && iconOf(next);
+  const next = arrived ? undefined : r.steps?.[stepAt(r.steps, w.cum, w.s).next], Next = next && lookOf(next)[0];
   return (
     <VStack gap={1}>
       <HStack gap={2} vAlign="center">

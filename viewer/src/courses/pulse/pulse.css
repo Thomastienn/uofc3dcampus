@@ -44,6 +44,14 @@
   background: linear-gradient(to top, var(--level) calc(var(--share) * 100%), var(--color-neutral) 0);
   box-shadow: 0 3px 0 var(--color-text-primary);
 }
+/* now: a line up the whole chart, its word under it, whichever bar is picked */
+.pulse-bars i[data-now] {
+  outline: 1px dashed var(--color-text-primary);
+}
+.pulse-hours [data-now] {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
 /* one hue, stronger as it gets busier */
 [data-level="Quiet"] {
   --level: color-mix(in oklab, var(--color-accent) 30%, var(--color-background-card));

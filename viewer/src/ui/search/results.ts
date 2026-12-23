@@ -1,5 +1,7 @@
 // What the search list says, pure so it can be tested (SearchBar.tsx).
+import { cutAway } from "../../map/places/cards/cutAway.ts";
 import { words } from "../../map/places/match.ts";
+import type { Spot } from "../store.ts";
 
 /** A query's letters and digits; "" when there is nothing to search for. */
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -15,4 +17,17 @@ const TOP = 3;
 export function aboveSubject(code: string, names: string[][]): number {
   const n = names.slice(0, TOP).findIndex((ns) => !ns.some((name) => words(name).includes(norm(code))));
   return n < 0 ? TOP : n;
+}
+
+/** What a row says of a place in a list of its own kind (ShownPanel.tsx). The kind goes where every such place in the list has
+ *  the same ("Café"): the list's name or the row's icon says it. A washroom goes by whose it is, then its room and floor. */
+export function rowWords(spots: Spot[]): (s: Spot) => { label?: string; sub?: string } {
+  const kindOf = (sub: string) => sub.split(" · ")[0], kinds = new Map<string, Set<string>>();
+  for (const s of spots) if ("kind" in s) kinds.set(s.kind, (kinds.get(s.kind) ?? new Set()).add(kindOf(s.sub)));
+  return (s) => {
+    if ("kind" in s) return kinds.get(s.kind)!.size === 1 && s.sub.includes(" · ") ? { sub: s.sub.slice(kindOf(s.sub).length + 3) } : {};
+    if (!/washroom/i.test(s.note ?? "")) return {};
+    const { sub: whose, away } = cutAway(s.note!);
+    return { label: whose, sub: [`${s.b} ${s.room}`, `Floor ${s.level}`, away].filter(Boolean).join(" · ") };
+  };
 }

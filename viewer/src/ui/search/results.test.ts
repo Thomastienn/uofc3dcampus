@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aboveSubject, nothingMatches } from "./results.ts";
+import { aboveSubject, nothingMatches, rowWords } from "./results.ts";
 
 test("nothing matches only when the empty list is for the query typed", () => {
   assert.equal(nothingMatches("Good Earth", "Good Earth", 0), true);
@@ -13,4 +13,14 @@ test("above a subject's courses go only the places called by its code", () => {
   assert.equal(aboveSubject("math", [["Mathematical Sciences", "Math Sciences"]]), 3);
   assert.equal(aboveSubject("cpsc", [["Cascade Hall"], ["Cascade Athletic Courts"]]), 0);
   assert.equal(aboveSubject("cpsc", []), 3);
+});
+
+test("in a list of one kind a row leaves its kind out, and a washroom goes by whose it is", () => {
+  const poi = (kind: "cafe" | "stop", sub: string) => ({ kind, name: "x", sub, x: 0, z: 0 });
+  const cafes = [poi("cafe", "Café · TFDL floor 01 · 49 m"), poi("cafe", "Café · MH floor 02 · 86 m")], stops = [poi("stop", "Bus stop 1 · Routes 9"), poi("stop", "Bus stop 2 · Routes 20")];
+  const wc = { b: "ICT", bName: "ICT", f: "ICT/F01", level: "01", room: "102W", note: "Women's washroom · 22 m" };
+  const words = rowWords([...cafes, ...stops, wc]);
+  assert.deepEqual(words(cafes[0]), { sub: "TFDL floor 01 · 49 m" });
+  assert.deepEqual(words(stops[0]), {}); // its number is not its kind
+  assert.deepEqual(words(wc), { label: "Women's washroom", sub: "ICT 102W · Floor 01 · 22 m" });
 });

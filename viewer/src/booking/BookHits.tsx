@@ -4,6 +4,7 @@ import { ListItem } from "@astryxdesign/core/List";
 import { CalendarCheck, ExternalLink } from "lucide-react";
 import { useMemo } from "react";
 import { actions, ui } from "../ui/store";
+import { Disc } from "../ui/card/Disc";
 import { findItems, itemUrl, type Item } from "./bookable";
 import { itemSub, useBookable } from "./BookSection";
 
@@ -20,7 +21,7 @@ export function BookHits({ hits, onPick }: { hits: Item[]; onPick: () => void })
   return hits.map((i) => {
     const sub = itemSub(d, i);
     if (!i.label) return <ListItem key={i.eid} label={i.name} description={`${sub} · Not on the map: opens the library's page`}
-      startContent={<ExternalLink size={18} />} href={itemUrl(i.eid)} target="_blank" rel="noopener noreferrer" />;
+      startContent={<Disc icon={ExternalLink} hue="green" />} href={itemUrl(i.eid)} target="_blank" rel="noopener noreferrer" />;
     const bName = ui.get().buildings.find((b) => b.id === i.b)?.name ?? i.b!;
     // level is not in the data: picking looks the room up by building, floor and label, and its panel has the level
     const pick = () => {
@@ -29,6 +30,6 @@ export function BookHits({ hits, onPick }: { hits: Item[]; onPick: () => void })
       if (place && !("kind" in place)) ui.set({ place: { ...place, eid: i.eid } });
       onPick();
     };
-    return <ListItem key={i.eid} label={i.name} description={`${i.b} ${i.label} · ${sub}`} startContent={<CalendarCheck size={18} />} onClick={pick} />;
+    return <ListItem key={i.eid} label={i.name} description={`${i.b} ${i.label} · ${sub}`} startContent={<Disc icon={CalendarCheck} hue="green" />} onClick={pick} />;
   });
 }

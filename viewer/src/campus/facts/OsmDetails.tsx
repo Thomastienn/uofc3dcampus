@@ -1,26 +1,16 @@
-// What OpenStreetMap adds to a place's or washroom's card (osmFacts.ts): hours no better source gives, access, what it
-// serves, how to reach it, and the rest folded. Who says so, and when, is under Sources.
-import { Collapsible } from "@astryxdesign/core/Collapsible";
+// What OpenStreetMap adds to a place's or washroom's card (osmFacts.ts): what it serves, access, how to reach it, and the rest
+// folded; its hours are in the card's first line (PlaceHours.tsx). Who says so, and when, is under Sources.
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Accessibility, Baby, Clock, Phone, Utensils, type LucideIcon } from "lucide-react";
+import { Accessibility, Baby, Info, Phone, Utensils, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { isLibrary } from "../../libraryhours/map";
-import { buildingOf, ui, type Spot } from "../../ui/store";
-import { WeekRows } from "./BuildingHours";
-import { campusClock } from "./hours/hours";
-import { hoursOf, outletOf, routeClock } from "./hours/spotHours";
-import { changingTable, contacts, day, details, factOf, offer, osmWeek, shownHours, wheelchair } from "./osmFacts";
-
-/** The better sources of a spot's hours there are, for shownHours. */
-export function betterHours(s: Spot) {
-  const b = buildingOf(s);
-  return { own: !!outletOf(s) || ("kind" in s && !!s.placeId && isLibrary({ placeId: s.placeId })), building: !!b && !!hoursOf(b)?.length };
-}
+import { Fold } from "../../ui/card/Fold";
+import { ui, type Spot } from "../../ui/store";
+import { changingTable, contacts, details, factOf, offer, wheelchair } from "./osmFacts";
 
 const Row = ({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) => (
   <HStack gap={2} vAlign="start">
@@ -30,25 +20,15 @@ const Row = ({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }
 );
 
 export function OsmDetails({ place }: { place: Spot }) {
-  const f = factOf(ui.get().osm, place);
-  if (!f) return null;
-  const t = f.tags, hours = shownHours(f, betterHours(place)), week = hours && osmWeek(hours);
-  const access = wheelchair(t), table = changingTable(t), serves = offer(t), reach = contacts(t), more = details(t);
-  if (!hours && !access && !table && !serves && !reach.length && !more.length) return null;
+  const t = factOf(ui.get().osm, place)?.tags;
+  if (!t) return null;
+  const access = wheelchair(t), table = changingTable(t), serves = offer(t), reach = contacts(t);
+  if (!access && !table && !serves && !reach.length) return null;
   return (
     <VStack gap={2}>
-      {hours && (
-        <Row icon={Clock}>
-          <VStack gap={0.5}>
-            {week ? <WeekRows week={week.week} today={campusClock(routeClock()).day} /> : <Text>{hours}</Text>}
-            {week && week.holidays && <HStack hAlign="between" gap={2}><Text color="secondary">Holidays</Text><Text hasTabularNumbers>{week.holidays}</Text></HStack>}
-            <Text type="supporting">{`Hours from OpenStreetMap, last edited ${day(f.edited)}. They may have changed.`}</Text>
-          </VStack>
-        </Row>
-      )}
+      {serves && <Row icon={Utensils}><Text>{serves}</Text></Row>}
       {access && <Row icon={Accessibility}><Text>{access}</Text></Row>}
       {table && <Row icon={Baby}><Text>{table}</Text></Row>}
-      {serves && <Row icon={Utensils}><Text>{serves}</Text></Row>}
       {!!reach.length && (
         <Row icon={Phone}>
           <HStack gap={3} wrap="wrap">
@@ -56,13 +36,19 @@ export function OsmDetails({ place }: { place: Spot }) {
           </HStack>
         </Row>
       )}
-      {!!more.length && (
-        <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">More details</Text>}>
-          <MetadataList label={{ position: "start", width: "44%" }}>
-            {more.map(([label, value]) => <MetadataListItem key={label} label={label}>{value}</MetadataListItem>)}
-          </MetadataList>
-        </Collapsible>
-      )}
     </VStack>
+  );
+}
+
+/** The rest of its tags worth reading, as one of the card's closed sections. */
+export function OsmMore({ place }: { place: Spot }) {
+  const f = factOf(ui.get().osm, place), more = f ? details(f.tags) : [];
+  if (!more.length) return null;
+  return (
+    <Fold defaultIsOpen={false} icon={Info} title="More details" hint={more.map(([label], i) => (i ? label.toLowerCase() : label)).join(", ")}>
+      <MetadataList label={{ position: "start", width: "44%" }}>
+        {more.map(([label, value]) => <MetadataListItem key={label} label={label}>{value}</MetadataListItem>)}
+      </MetadataList>
+    </Fold>
   );
 }
