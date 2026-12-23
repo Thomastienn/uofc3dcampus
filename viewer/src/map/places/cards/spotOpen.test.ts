@@ -15,6 +15,9 @@ test("a place's own mapped hours close it in a building still open", () => {
   assert.equal(at("13:00").state, "open");
   assert.equal(at("13:00").until?.toISOString(), "2026-07-14T01:00:00.000Z");
   assert.equal(at("20:30").state, "closed");
+  assert.equal(at("23:00").until?.toISOString(), "2026-07-14T13:00:00.000Z"); // its own 07:00, not the building's 06:00
+  hours("Mo-Su 07:00-23:30");
+  assert.deepEqual([at("23:00").state, at("23:00").building], ["closed", true]);
 });
 
 test("hours past midnight are not guessed at", () => {
