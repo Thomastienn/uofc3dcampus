@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Floor, Point } from "../../../schema/floorplan";
-import { planWalls, wallRuns } from "./building.ts";
+import { bakeBuilding, planWalls, wallRuns } from "./building.ts";
 
 const sq = (x0: number, y0: number, x1: number, y1: number): Point[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const total = (rs: [Point, Point][]) => rs.reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
@@ -50,4 +50,14 @@ test("planWalls walls the block of rooms inside a ring corridor from both sides,
 test("wallRuns walls every step of a curve, however short", () => {
   const curve: [number, number][] = [[0, 0], [5, 0], [5.02, 0.01], [5.03, 0.03], [5, 5], [0, 5]];
   assert.equal(wallRuns([curve], 1)[0].length, curve.length);
+});
+
+test("a number the plan prints that no labelled space has is kept; the building's name and the scale bar are not", () => {
+  const path = (id: string, r: Point[]) => ({ id, kind: "path", bbox: [0, 0, 20, 12], commands: [["M", ...r[0]], ...r.slice(1).map((p) => ["L", ...p]), ["Z"]] });
+  const text = (t: string, ...origin: Point) => ({ id: t, kind: "text", text: t, origin, bbox: [...origin, ...origin] });
+  const floor = { id: "A/F01", level: "1", order: 1, annotations: { title: {} }, pageSize: [100, 100], walls: [], furniture: [], features: [{ id: "o", kind: "floor_outline", shapeIds: ["plate"], bbox: [0, 0, 20, 12] }],
+    primitives: [path("plate", sq(0, 0, 20, 12)), text("101", 5, 5), text("102A", 12, 5), text("Art Building", 8, 8), text("10", 60, 60)],
+    spaces: [{ id: "s0", kind: "room", label: "101", polygon: sq(1, 1, 9, 9), centroid: [5, 5], shapeIds: ["plate"] }] };
+  const { floors } = bakeBuilding({ id: "A", floors: [floor] } as never, { floors: { "A/F01": { y: 0, mpp: 1, origin: [0, 0] } } } as never, { placedIds: new Set(["A"]), placedBoxes: [], blockKeys: new Set() });
+  assert.deepEqual(floors[0].prints, [["102A", 12, 5]]);
 });

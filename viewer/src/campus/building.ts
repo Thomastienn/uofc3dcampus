@@ -2,6 +2,8 @@
 import type { BBox, BuildingFile, Floor, Point, Primitive } from "../../../schema/floorplan";
 import { Batch, CONTEXT, FURNITURE, inside, rings, roles, toWorld, unionBBox, type Xform } from "../geometry.ts";
 import type { Room } from "./floors.ts";
+import { cutaway, type Cutaway } from "./plan/cutaway.ts";
+import { sided } from "./plan/shade.ts";
 import type { Area } from "./selection/underTap.ts";
 
 export interface LayoutEntry {
@@ -23,7 +25,6 @@ const OPEN_TOL = 0.03, MIN_WALL = 0.03; // m: an edge this close to a neighbour'
 /** m, longest side of a hole in a space that is a pillar, and least of one that is an opening onto the storey below. */
 export const PILLAR_MAX = 1.2, VOID_MIN = 3;
 
-const white = (c: number[] | null) => !!c && c.every((v) => v > 0.99);
 const within = (b: BBox, r: BBox) => b[0] >= r[0] && b[1] >= r[1] && b[2] <= r[2] && b[3] <= r[3];
 const pad = (b: BBox, m: number): BBox => [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
 
@@ -104,12 +105,12 @@ function holes(floor: Floor, mpp: number) {
 }
 
 /** Walls of a floor's spaces, page pt, each with the index of its space. An elevator shaft is closed even where its door is drawn open. */
-export function planWalls(floor: Floor, mpp: number): { space: number; run: Point[] }[] {
+export function planWalls(floor: Floor, mpp: number): { space: number; run: Point[]; ring: Point[] }[] {
   const cut = holes(floor, mpp);
   const all = floor.spaces.flatMap((s, space) => s.polygon.length > 2 ? [s.polygon, ...cut[space]].map((ring) => ({ space, ring })) : []);
   return wallRuns(all.map((a) => a.ring), mpp).flatMap((runs, i) => {
     const { space, ring } = all[i];
-    return (floor.spaces[space].kind === "elevator" ? [[...ring, ring[0]]] : runs).map((run) => ({ space, run }));
+    return (floor.spaces[space].kind === "elevator" ? [[...ring, ring[0]]] : runs).map((run) => ({ space, run, ring }));
   });
 }
 
@@ -173,8 +174,12 @@ export interface BakedFloor {
   raster: boolean;
   plan: Batch;
   shell: Batch;
+  /** The plan as it is drawn; null for a raster-only page. */
+  cut: Cutaway | null;
   /** Labelled spaces: [label, world x, world z] at the centroid, space id (= its NavGraph node id), 1 for a washroom. */
   rooms: Room[];
+  /** Numbers the plan prints that no labelled space has: [text, world x, world z]. Left out when there are none. */
+  prints?: [string, number, number][];
   /** What a tap on the floor lands on (underTap.ts). */
   areas: BakedArea[];
   /** The plans draw no steps in some stairs up from it: their shape is a guess (interior/planProps/stairs.ts). */
@@ -199,7 +204,8 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
       if (s.kind === "washroom") r.push(1);
       return r;
     });
-    floors.push({ id: floor.id, level: floor.level, order: floor.order, y, x, region, raster, plan, shell, rooms, areas: floorAreas(floor, x) });
+    const baked: BakedFloor = { id: floor.id, level: floor.level, order: floor.order, y, x, region, raster, plan, shell, cut: null, rooms, areas: floorAreas(floor, x) };
+    floors.push(baked);
     if (floor === groundFloor && !raster) { // raster pages: "roads" found there are plan lines
       blocks = new Batch(x);
       addGround(floor, x, c, blocks);
@@ -213,15 +219,19 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
     for (const p of floor.primitives) {
       if (p.kind !== "path" || !keep(p)) continue;
       const r = role.get(p.id) ?? "";
-      if (r === "halo" || (r === "" && white(p.fill) && white(p.stroke))) continue; // label halos
-      const rs = rings(p.commands);
-      const y = r === "floor_outline" ? 0 : r === "space" ? 0.03 : 0.06;
-      if (p.fill && p.fillOpacity > 0) plan.fill(rs, y, p.fill);
-      if (p.stroke) plan.stroke(rs, 0.09, p.stroke);
-      if (r === "floor_outline") for (const ring of rs) shell.walls(ring, 0, SHELL_H);
+      if (r === "floor_outline") for (const ring of rings(p.commands)) shell.walls(ring, 0, SHELL_H);
     }
     // corridors too: the plan's wall is as thick as the gap to the next space, a face on each side
-    for (const { run } of planWalls(floor, x.mpp)) plan.walls(run, 0, WALL_H);
+    for (const { run, ring } of planWalls(floor, x.mpp)) for (const wall of sided(run, ring, 1 / x.mpp)) plan.walls(wall, 0, WALL_H);
+    const named = new Set(rooms.map((r) => r[0])), outlines = floor.features.filter((f) => f.kind === "floor_outline").flatMap((f) => f.shapeIds);
+    const plates = floor.primitives.flatMap((p) => (p.kind === "path" && outlines.includes(p.id) ? rings(p.commands) : []));
+    const prints = floor.primitives.flatMap((p): [string, number, number][] => { // no digit: the building's name; off the plate: the scale bar's
+      if (p.kind !== "text" || !/\d/.test(p.text) || named.has(p.text) || !plates.some((r) => inside(p.origin, r))) return [];
+      const [wx, wz] = toWorld(x, ...p.origin);
+      return [[p.text, Math.round(wx * 10) / 10, Math.round(wz * 10) / 10]];
+    });
+    if (prints.length) baked.prints = prints;
+    baked.cut = cutaway({ primitives: floor.primitives.filter(keep) }, x, WALL_H, d.id);
   }
   return { blocks, floors };
 }

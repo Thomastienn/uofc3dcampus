@@ -66,8 +66,9 @@ export function selection(st: Stage, campus: CampusScene, { cam, framing, frame,
     st.invalidateAO();
     ui.set({ floor: f ? f.id : null });
     if (!f) return status("");
-    status(`Rendering floor ${f.level}…`);
     navGraph(campus.current!.id).then((g) => tags.signs(f, g), () => {}); // no graph: they keep their numbers
+    if (!f.raster) return void (ui.get().loading === OPENING || status("")); // the building's own fetch ends that one (shown.ts)
+    status(`Rendering floor ${f.level}…`);
     try {
       if (await plans.draw(f)) status("");
     } catch (e) {

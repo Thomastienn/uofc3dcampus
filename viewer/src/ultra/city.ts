@@ -6,6 +6,7 @@ import dracoWasm from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url
 import dracoJs from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";
 import type { City, Look } from "../../../city/web/src/city.js";
 import { zoneUniforms } from "../campus/modes/zoneShader";
+import { cuts } from "../campus/plan/cut";
 import { sunAt } from "../life/clock";
 import { lookDate } from "../life/hooks";
 import { greenU } from "../life/nature/grass";
@@ -50,7 +51,7 @@ export function photoCity({ renderer, scene, camera, sun, ground, parts, graphic
       uLeaf: [goldU.value, dropU.value, freshU.value],
       uPlain: [ui.get().layers.textures ? 0 : 1, 0],
       ground: ground.visible, around: shown("surroundings"), trees: shown("trees") ? g.trees : 0, cars: shown("cars") && g.cars > 0,
-      buildings: exterior, zones: zoneUniforms,
+      buildings: exterior, cut: cuts, zones: zoneUniforms,
     };
   }
 

@@ -14,6 +14,7 @@ import { readFootings } from "./footings";
 import { loadModels, materialKey, modelPosition } from "./model";
 import { prep, setTextures } from "./modelLook";
 import { zoned } from "./modes/zoneShader";
+import { CUT, cuttable } from "./plan/cut";
 
 const newDraco = () => new DRACOLoader().setDecoderPath({ js: dracoJs, wasm: dracoWasm });
 let draco = newDraco();
@@ -87,9 +88,9 @@ const releaseAttr = function (this: THREE.BufferAttribute) {
   this.array = new (this.array.constructor as new (n: number) => THREE.TypedArray)(0);
 };
 
-/** tint: multiplies the building's colours (campus/closedLook.ts), kept across tier swaps. */
-interface Entry { url: string; visible: boolean; slots: [THREE.BatchedMesh, number][]; tint?: THREE.Color }
-const WHITE = new THREE.Color(1, 1, 1);
+/** tint: multiplies the building's colours (campus/closedLook.ts), kept across tier swaps. cut: open over its floors (plan/cut.ts). */
+interface Entry { url: string; visible: boolean; slots: [THREE.BatchedMesh, number][]; tint?: THREE.Color; cut: boolean }
+const WHITE = new THREE.Color(1, 1, 1), paint = ({ slots, tint: { r, g, b } = WHITE, cut }: Entry) => slots.forEach(([batch, id]) => batch.setColorAt(id, new THREE.Vector4(r, g, b, cut ? CUT : 1)));
 
 /** Exterior models by building code; buildings without one show only their floors and shells.
  * `textures()`: the textures layer is on; `shown()`: called as each model comes in, to set its visibility. */
@@ -128,7 +129,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
     for (const [code, { url, root }] of todo) {
       const old = all.get(code);
       if (old) clearEntry(old);
-      all.set(code, { url, visible: old?.visible ?? true, slots: [], tint: old?.tint });
+      all.set(code, { url, visible: old?.visible ?? true, slots: [], tint: old?.tint, cut: old?.cut ?? false });
       root.updateMatrixWorld(true);
       root.traverse((c) => {
         const mesh = c as THREE.Mesh;
@@ -144,6 +145,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
     for (const [mat, bySig] of groups) {
       zoned(mat);
       carved(mat);
+      cuttable(mat);
       for (const list of bySig.values()) {
         let maxV = 0, maxI = 0;
         for (const { mesh } of list) {
@@ -161,8 +163,8 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
           b.setMatrixAt(id, mesh.matrixWorld);
           b.setVisibleAt(id, all.get(code)!.visible);
           const e = all.get(code)!;
-          b.setColorAt(id, e.tint ?? WHITE); // every batch has its colours from the start: a tint later needs no new shader
           e.slots.push([b, id]);
+          paint(e); // every batch has its colours from the start: a tint later needs no new shader
           codes.add(code);
         }
         b.computeBoundingBox();
@@ -199,27 +201,33 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
     }
   }
   return {
-    /** The building's exterior model is shown. */
-    visible: (code: string) => !!all.get(code)?.visible,
-    /** Resolve the visible roof or facade, even when the ground behind it is a path. */
-    pick(ray: THREE.Ray, far: number) {
+    /** The building's exterior model is shown whole, hiding its floors. */
+    visible: (code: string) => !!all.get(code)?.visible && !all.get(code)!.cut,
+    /** Resolve the visible roof or facade, even when the ground behind it is a path. `stands`: a point of a building cut open is still drawn. */
+    pick(ray: THREE.Ray, far: number, stands: (at: THREE.Vector3) => boolean = () => false) {
       const cast = new THREE.Raycaster(ray.origin, ray.direction, 0, far);
-      const hit = cast.intersectObjects([...batchLive.keys()], false)[0];
-      if (!hit) return;
-      for (const [code, e] of all)
-        if (e.slots.some(([b, id]) => b === hit.object && id === hit.batchId)) return code;
+      const hits = cast.intersectObjects([...batchLive.keys()], false);
+      if (!hits.length) return;
+      for (const h of hits) for (const [code, e] of all)
+        if (e.slots.some(([b, id]) => b === h.object && id === h.batchId)) {
+          if (e.cut && !stands(h.point)) break; // cut away: what is behind takes the tap
+          return code;
+        }
     },
     /** Metres along a ray to the first model shown, or `far`. */
     reach: (ray: THREE.Ray, far: number) =>
       new THREE.Raycaster(ray.origin, ray.direction, 0, far).intersectObjects([...batchLive.keys()], false)[0]?.distance ?? far,
-    /** Show the exteriors `on` picks; true when one changed. */
-    show(on: (code: string) => boolean) {
+    /** The building's exterior model is shown cut open (plan/cut.ts). */
+    cut: (code: string) => !!all.get(code)?.visible && all.get(code)!.cut,
+    /** Show the exteriors `as` picks, whole or cut open over their floors; true when one changed. */
+    show(as: (code: string) => "whole" | "cut" | false) {
       let changed = false;
       for (const [code, e] of all) {
-        const v = on(code);
-        changed ||= e.visible !== v;
-        e.visible = v;
-        for (const [b, id] of e.slots) b.setVisibleAt(id, v);
+        const v = as(code), visible = !!v, cut = v === "cut";
+        if (e.cut !== cut) (changed = true), (e.cut = cut), paint(e);
+        changed ||= e.visible !== visible;
+        e.visible = visible;
+        for (const [b, id] of e.slots) b.setVisibleAt(id, visible);
       }
       return changed;
     },
@@ -228,7 +236,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       const e = all.get(code);
       if (!e || (e.tint ?? null) === c || (c && e.tint?.equals(c))) return false;
       e.tint = c ?? undefined;
-      for (const [b, id] of e.slots) b.setColorAt(id, c ?? WHITE);
+      paint(e);
       return true;
     },
     /** Each packed building's triangles as they stand on the map, for campus/modes/: `f` gets world x, z of the corners. */

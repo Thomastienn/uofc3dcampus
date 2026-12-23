@@ -38,7 +38,7 @@ test("a place in a closed building has a tag at its floor's height; its floor op
   try {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera();
     const st = { scene, camera, controls: { addEventListener() {} }, y: () => 0, redraw() {} } as unknown as Stage;
-    const f = { id: "MFH/F01", tags: undefined as THREE.Group | undefined, rooms: [], group: new THREE.Group() };
+    const f = { id: "MFH/F01", tags: undefined as THREE.Group | undefined, rooms: [], prints: [["102A", 3, 4]], group: new THREE.Group() };
     const b = { id: "MFH", floors: [f] };
     const campus = { current: null as typeof b | null, y: () => 5, floor: () => f };
     const tags = campusTags(st, campus as unknown as CampusScene, undefined, { hit: () => null });
@@ -51,7 +51,7 @@ test("a place in a closed building has a tag at its floor's height; its floor op
     tags.rooms(b as never);
     tags.zoom();
     assert.equal(outside[0].visible, false);
-    assert.equal(f.tags!.children.length, 2);
+    assert.equal(f.tags!.children.length, 3, "two places and a printed number");
     f.tags!.visible = false; // the building open with no floor picked
     tags.zoom();
     assert.equal(outside[0].visible, true);
