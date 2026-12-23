@@ -77,7 +77,7 @@ function merge(a: Flight[], b: Flight[]) {
 }
 
 /** What a floor's plan says of the first flight up from it: the flight, and whether it is cut to its foot end (a floor with no stair below draws nothing else). */
-function clue(w: Well, lowest: boolean): { f: Flight; stub: boolean } | null {
+export function clue(w: Well, lowest: boolean): { f: Flight; stub: boolean } | null {
   const [a, b] = [...w.flights].sort((p, q) => q.ragged - p.ragged);
   if (!a) return null;
   if (lowest && (!b || w.flights.every((f) => f === a || overlap({ ...f, d: 99 }, { ...a, d: 99 }) > 0.5))) return { f: a, stub: true };
@@ -97,7 +97,8 @@ const usable = (fs: Flight[], w: Well, stub?: Flight, above?: Well) => {
 
 /** Flights guessed for a stairwell drawn without any: in its largest rectangle, along the longer side, two against the
  * side walls with a landing at each end, or one where only one fits. Of the 333 switchbacks campus plans draw, 331 run along
- * the longer side, and half have flights 0.40 to 0.44 of its width. */
+ * the longer side, and half have flights 0.40 to 0.44 of its width. Laid over flights a plan draws, half the ground under
+ * either is under both; other lengths, landings and a trained model did no better (scripts/check_stair_guess.py). */
 export function guess(poly: Point[]): Flight[] {
   const r = largest(poly), two = r.w >= TWO && r.d < 4 * r.w, per = two ? 11 : 22;
   const fw = two ? Math.min(1.8, 0.43 * r.w) : Math.min(1.8, r.w - 0.1);
@@ -109,7 +110,7 @@ export function guess(poly: Point[]): Flight[] {
 }
 
 /** The largest rectangle inside poly along its best-fitting box's sides, +u along its longer side. */
-function largest(poly: Point[]): Box {
+export function largest(poly: Point[]): Box {
   const b = obb(poly), at = poly.map((p) => local(b, p));
   const cuts = (k: 0 | 1) => [...at.map((p) => p[k])].sort((p, q) => p - q).filter((v, i, s) => !i || v - s[i - 1] > 0.1);
   const vs = cuts(0), us = cuts(1);
