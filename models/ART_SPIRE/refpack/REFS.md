@@ -22,16 +22,21 @@ node/2762720973: position (base of the tower).
 
 Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web search (UCalgary news and art pages, everydaytourist.ca, Avenue Calgary, Waymarking, Herringer Kiss Gallery, the Gauntlet). No Mapillary (needs a key). No free-licence photo of this piece was found, so refs/ holds none.
 
+## Looked at 2026-12-23 (view only, not stored in the repo)
+
+- UC Geospatial, Jun 2026: https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=51.0777446,-114.1350889&heading=327&pitch=20&fov=80 (on the axis, from the S)
+- UC Geospatial, Jun 2026: https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=51.0780795,-114.1353019&heading=190&pitch=20&fov=85 (from the N)
+- vo_spire2.jpg, vo_spire3.jpg at full size
+
 ## Model
 
 | Item | Value | Source |
 |---|---|---|
-| Height | 20 m, kept | [seen] (everydaytourist: 20 m, six storeys). Checked 2026-12: NRCan 1 m LiDAR DSM peaks at 19 m within 3 m of the origin, but spruces stand close by; UC Geospatial Jun 2026 pano 51.0777446,-114.1350889 h327 against walkers near the feet gives about 16 m (camera height unknown). Not clear enough to change. |
+| Layout | five hairpins of one pipe straddle the walk on heading 327 deg and fan out along it; tallest at the north end, its two ends cut off 5 m up; the lowest leans south and reaches 15 m north to the long legs | [seen] all photos |
+| Sizes | apex heights 18.4 / 17.7 / 15.4 / 11.8 / 8.2 m; feet at half-spreads 2.95 / 4.65 / 7.2 / 12.9 m | [seen] least-squares fit of about 60 points in four photos (two panos with known position), most within 5 px; about 0.5 m |
+| Height | 18.4 m | [seen] same fit; the web says 20 m, LiDAR DSM peaks at 19 m |
+| Cross bars | one per hairpin, at 4.9 / 6.2 / 8.2 / 9.7 / 12.4 m | [seen] same fit |
+| Pipes | radius 0.21 m, bars 0.17 m | [seen] |
 | Colour | signal red paint, `neutral` x (0.86, 0.17, 0.15) | [seen] |
-| Pipes | radius 0.2 m, 6 sides; rungs 0.12 m | [seen] size against people (spire2) |
-| Tower | 4 nested inverted-U frames, apexes 20 / 16 / 12 / 8 m, base half-widths 4.5 / 3.5 / 2.6 / 1.8 m, planes at azimuth 0 / 35 / -30 / 60 deg | silhouette [seen]; plan footprint ~6 x 9 m [seen, aerials]; exact frame count and angles [inferred] |
-| Rungs | horizontal bars every 4-5 m | [seen] (spire3) |
-| Long legs | from z 7 m on the tower to feet 21.5 m WNW and 19.3 m NNE | [seen] feet on both aerials; attachment height [inferred] |
-| Horizontal beam | radius 0.32 m, 5.2 m long, z 6.5 m, E-W | [seen] (spire1); position [inferred] |
 
 Budget: one mesh, the shared trim material; sizes and triangles in meta.json.

@@ -5,9 +5,9 @@
     -114.1306174
   ],
   "height_m": 3.35,
-  "triangles": 3992,
-  "bytes": 86236,
-  "bytes_with_texture": 246374,
+  "triangles": 3622,
+  "bytes": 115388,
+  "bytes_with_texture": 275526,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "ART_BEAR_md.glb",
-      "triangles": 1992,
-      "bytes": 47364,
-      "bytes_with_texture": 207502,
+      "triangles": 1140,
+      "bytes": 39832,
+      "bytes_with_texture": 199970,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_BEAR_lo.glb",
-      "triangles": 696,
-      "bytes": 20052,
-      "bytes_with_texture": 180190,
+      "triangles": 558,
+      "bytes": 20532,
+      "bytes_with_texture": 180670,
       "draw_calls": 1,
       "materials": 1
     }

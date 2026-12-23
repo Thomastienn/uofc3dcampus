@@ -96,6 +96,14 @@ def pipe(B, pts, r, sw, tint=(1, 1, 1), n=6, caps=True):
         face(B, rings[-1], sw, tint, out=tuple(T[-1]))
 
 
+def tubing(B, pts, r, sw, tint=(1, 1, 1), n=8, closed=False):
+    """pipe() shaded round: smooth sides, flat ends; closed joins the last point to the first."""
+    first = len(B.bm.faces)
+    pipe(B, [*pts, *pts[:2]] if closed else pts, r, sw, tint, n, caps=not closed)
+    for f in list(B.bm.faces)[first:]:
+        f.smooth = len(f.verts) == 4 or closed
+
+
 # ---------------------------------------------------------------- blobs ----
 
 def tube(pts, n_min=2):

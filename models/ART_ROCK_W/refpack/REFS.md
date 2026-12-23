@@ -19,12 +19,17 @@ node/2762619752: position (tourism=artwork, artwork_type=stone; moved in 2024 by
 
 Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web search (UCalgary news and art pages, everydaytourist.ca, Avenue Calgary, Waymarking, Herringer Kiss Gallery, the Gauntlet). No Mapillary (needs a key). No free-licence photo of this piece was found, so refs/ holds none.
 
+## Looked at 2026-12-23 (view only, not stored in the repo)
+
+- UC Geospatial, Jul 2026: https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=51.0779871,-114.1307081&heading=50&pitch=-22&fov=45 (close, from the SW)
+- UC Geospatial, Jul 2026: https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=51.078074,-114.130666&heading=180&pitch=-10&fov=50 (from the N, yellow patches, base)
+
 ## Model
 
 | Item | Value | Source |
 |---|---|---|
-| Plan | 1.0 x 0.9 m upright egg | [seen] UC Geospatial Jul 2026 pano 51.0779871,-114.1307081 h44 (bike rack for scale); Bing blob 1.6 x 1.4 m includes shadow [inferred] |
-| Height | 1.3 m | [seen] same pano |
-| Paint | white base, red and yellow bands, no text (real paint has slogans; kept generic) | [seen] white base + bands in pano; colours [inferred] |
+| Shape | upright blunt boulder, about 1.0 x 0.95 m, 1.35 m tall, steep sides, lumpy crown | [seen] both panos, against bicycle wheels (0.68 m); 10 % |
+| Base | round concrete base, about 1.8 m across, splashed with pale blue and white paint | [seen] |
+| Paint | thick white coat, two hand-brushed bands with wandering edges, yellow patches low down, bare stone on the crown | [seen]; upper band is green in the photo, drawn blue so the piece takes no side; the words are left off |
 
 Budget: one mesh, the shared trim material; sizes and triangles in meta.json.
