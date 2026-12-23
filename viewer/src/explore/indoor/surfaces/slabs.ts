@@ -9,9 +9,9 @@ import type { Steps } from "../../../paced.ts";
 import type { Fixture } from "../lighting";
 import { triangles as cutTriangles, without } from "../../stairs/wells.ts";
 import { kindOf, type Face } from "./faces.ts";
-import { BAY, finishes } from "./finishes.ts";
+import { BAY, finishes } from "./textures/finishes.ts";
 import { look, mix } from "./palette.ts";
-import { occlusion } from "./shade.ts";
+import { occlusion } from "./textures/shade.ts";
 
 export const CEILING = 3.2;
 /** What the stairs and the ways to other buildings leave out of a floor and of the ceiling over it, as convex outlines. */

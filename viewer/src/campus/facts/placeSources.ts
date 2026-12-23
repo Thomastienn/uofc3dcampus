@@ -18,6 +18,10 @@ export const OSM: Credit = { what: "Buildings, roads, paths, bus stops and parki
 export const GUESSED_STAIRS: FactSource = { what: "Shape of some stairs", kind: "guess", source: PLANS.source, url: PLANS.url, date: "read date not recorded",
   note: "The floor plans show where every stairwell is but draw no steps in some, so which way those climb was guessed from their walls and doors." };
 
+/** The ramps Explore draws where two joined buildings' floors do not meet. */
+export const GUESSED_RAMPS: FactSource = { what: "Ramps to the next buildings, inside in 3D", kind: "guess", source: PLANS.source, url: PLANS.url, date: "read date not recorded",
+  note: "The floor plans say how much higher one building's floor is than the next one's, but not how you climb it. Where the ramp is, how long it is, and whether it is a ramp or stairs, was guessed." };
+
 /** What the rows are made from. open: the hours the card shows (hours/spotHours.ts openAt). */
 export interface Known {
   credits: Credit[]; facts: Facts | null; dining: Dining | null; bookable: Bookable | null; room?: RoomFacts;

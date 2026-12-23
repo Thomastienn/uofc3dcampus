@@ -1,8 +1,8 @@
 // The light of a walked storey as a map over its floor and ceiling: brighter under the lamps, darker along the walls.
 import * as THREE from "three";
-import type { Steps } from "../../../paced.ts";
-import type { Fixture } from "../lighting";
-import { distances } from "../raster.ts";
+import type { Steps } from "../../../../paced.ts";
+import type { Fixture } from "../../lighting";
+import { distances } from "../../raster.ts";
 
 /** Half as wide as each strip of shade along a wall, metres; they add up towards it. */
 const STRIPS = [1.1, 0.74, 0.47, 0.28, 0.16].map((width) => width / 2);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Point } from "../../../../schema/floorplan";
+import type { Point } from "../../../../../schema/floorplan";
 import { partitions } from "./partitions.ts";
 import { joined, strays } from "./strays.ts";
 

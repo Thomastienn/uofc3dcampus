@@ -2,7 +2,7 @@
 import type { Door } from "../src/explore/doors.ts";
 import { local, world, type Way } from "../src/explore/links/classify.ts";
 import { across, extended, joints, rise } from "../src/explore/links/passage.ts";
-import { navigation } from "../src/explore/indoor/navigation.ts";
+import { navigation } from "../src/explore/indoor/walking/navigation.ts";
 import type { plans } from "./linkPlans.ts";
 
 const STEP = 0.07, ON = 1.2, ASIDE = 0.6; // m: a frame's walk at 4 m/s, and how far past the other floor's edge counts as there, and how far from the edge of an opening the walks along its sides go: a wall there can stand out a little

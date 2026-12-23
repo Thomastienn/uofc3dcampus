@@ -1,9 +1,9 @@
-import type { NavGraph, NavNode } from "../../../../schema/floorplan";
-import type { BuiltFloor } from "../../campus/scene";
-import type { Point, Start } from "../motion";
+import type { NavGraph, NavNode } from "../../../../../schema/floorplan";
+import type { BuiltFloor } from "../../../campus/scene";
+import type { Point, Start } from "../../motion";
 import { doorways } from "./doorways.ts";
-import type { Way } from "../links/classify";
-import { hull as passable, openings } from "../links/passage.ts";
+import type { Way } from "../../links/classify";
+import { hull as passable, openings } from "../../links/passage.ts";
 import { outerWalls, partitions } from "./partitions.ts";
 import { joined, strays } from "./strays.ts";
 import { walk, ways } from "./walk.ts";

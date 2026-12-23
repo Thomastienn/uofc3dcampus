@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
 import { leadsBack, pushes, toward, wallSide, type Door, type Threshold } from "../doors.ts";
-import { opened, partitions } from "../indoor/partitions.ts";
+import { opened, partitions } from "../indoor/walking/partitions.ts";
 import { linkAt } from "./shut.ts";
 
 /** A floor 10 m square round (x, 0): one inner wall, then the outer ones from index 4 on. */

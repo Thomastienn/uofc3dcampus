@@ -1,8 +1,8 @@
 // Corridors a plan draws past its own floor outline, most often a bridge to the next building. They get a slab and outer walls like the rest.
-import type { Point } from "../../../../schema/floorplan";
-import type { Area } from "../../campus/selection/underTap";
-import { inside, triangulate } from "../../geometry.ts";
-import { kindOf } from "./surfaces/faces.ts";
+import type { Point } from "../../../../../schema/floorplan";
+import type { Area } from "../../../campus/selection/underTap";
+import { inside, triangulate } from "../../../geometry.ts";
+import { kindOf } from "../surfaces/faces.ts";
 
 /** Whether (x, z) lies within closed walls [ax, az, bx, bz, ...]. */
 function within(walls: ArrayLike<number>, x: number, z: number) {

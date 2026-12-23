@@ -6,7 +6,7 @@ import type { BoxProp, Point } from "../../../../schema/floorplan";
 import type { Built, BuiltFloor } from "../../campus/scene";
 import { STAIR } from "../hall/plan.ts";
 import { Parts } from "../hall/parts.ts";
-import { shellStart } from "../indoor/partitions.ts";
+import { shellStart } from "../indoor/walking/partitions.ts";
 import { alongPieces, CLEAR, RAIL, type Piece, type Tall } from "../indoor/tallData.ts";
 import { foodCourt } from "./foodCourt.ts";
 import { library } from "./library.ts";

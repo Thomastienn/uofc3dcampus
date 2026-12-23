@@ -1,6 +1,6 @@
 // The floor and ceiling textures of a building, 3.6 m square.
 import { chance, finish, paint, SIZE } from "./grain.ts";
-import { mix, type Look } from "./palette.ts";
+import { mix, type Look } from "../palette.ts";
 
 /** Joints every 3.6 m / `n`. */
 function grid(c: CanvasRenderingContext2D, n: number, color: string, width: number) {

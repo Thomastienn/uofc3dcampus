@@ -1,5 +1,5 @@
-import type { NavNode } from "../../../../schema/floorplan";
-import { doorHalf } from "../../interior/planProps/props.ts";
+import type { NavNode } from "../../../../../schema/floorplan";
+import { doorHalf } from "../../../interior/planProps/props.ts";
 
 /** The doorways the plan draws (graph doors with a `rot`), which Explore cuts open: an elevator's shaft is baked closed, and a
  *  scanned plan's walls run on past its doors. The graph's other doors cut nothing: they are open floor, where no wall

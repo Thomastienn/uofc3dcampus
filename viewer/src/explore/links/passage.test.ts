@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { BuiltFloor } from "../../campus/scene";
 import { leadsBack, type Door } from "../doors.ts";
-import { partitions } from "../indoor/partitions.ts";
+import { partitions } from "../indoor/walking/partitions.ts";
 import { slabPlan } from "../indoor/surfaces/slabs.ts";
 import type { Way } from "./classify.ts";
 import { triangles, without } from "../stairs/wells.ts";

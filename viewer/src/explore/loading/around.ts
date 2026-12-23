@@ -1,8 +1,8 @@
 // The floors kept ready round the one walked: loaded and built before they are reached, and drawn beside it where a link joins them.
-import type { Built, BuiltFloor } from "../campus/scene";
-import type { join, Opened } from "./indoor/floor";
+import type { Built, BuiltFloor } from "../../campus/scene";
+import type { join, Opened } from "../indoor/floor";
 import type { Parts, interiors } from "./interiors";
-import { paced, type Pace, type Steps } from "../paced";
+import { paced, type Pace, type Steps } from "../../paced.ts";
 
 type Rooms = Pick<ReturnType<typeof interiors>, "load" | "open">;
 /** `ready` settles once built, `opened` is the same then. `link`: what joins it to the floor walked. Hidden without one. */

@@ -1,9 +1,9 @@
 // Interior finishes of a building, by its materials (materials.ts). Small repeating textures
 // keep the texel density independent of the size of the building.
 import * as THREE from "three";
-import type { Steps } from "../../../paced.ts";
+import type { Steps } from "../../../../paced.ts";
 import { carpet, ceiling, hallway, tiles } from "./flats.ts";
-import { look } from "./palette.ts";
+import { look } from "../palette.ts";
 import { walls } from "./walls.ts";
 
 export const BAY = 3.6; // six 60 cm tiles per light

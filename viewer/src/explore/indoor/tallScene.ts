@@ -10,7 +10,7 @@ import { Parts } from "../hall/parts.ts";
 import type { Steps } from "../../paced.ts";
 import { CEILING, slabPlan } from "./surfaces/slabs.ts";
 import { look } from "./surfaces/palette.ts";
-import { shellStart } from "./partitions.ts";
+import { shellStart } from "./walking/partitions.ts";
 import { alongPieces, around, CLEAR, NONE, RAIL, type Piece, type Tall } from "./tallData.ts";
 
 const SLAB = 4 - CEILING; // m between a ceiling and the floor above it

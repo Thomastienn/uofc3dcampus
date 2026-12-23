@@ -1,23 +1,23 @@
 // A building's floors finished to be walked at eye level, for Explore (travel.ts) and a route's walk view (route/walkthrough/inside.ts).
-import type { Built, BuiltFloor, CampusScene } from "../campus/scene";
-import { loadRoomFacts } from "../campus/facts/facts";
-import { typeLabel } from "../campus/facts/roomFacts";
-import type { walkClip } from "../interior/walkClip";
-import { drawn, navGraph } from "../route/graphs";
-import type { BoxProp } from "../../../schema/floorplan";
-import type { Door } from "./doors";
-import { wellsOf } from "./stairs/wells";
-import { lighting } from "./indoor/lighting";
-import type { Opening } from "./indoor/partitions";
-import { tallSpaces } from "./indoor/tallData";
-import type { toGpu } from "./indoor/toGpu";
-import { paced, type Pace } from "../paced";
+import type { Built, BuiltFloor, CampusScene } from "../../campus/scene";
+import { loadRoomFacts } from "../../campus/facts/facts";
+import { typeLabel } from "../../campus/facts/roomFacts";
+import type { walkClip } from "../../interior/walkClip";
+import { drawn, navGraph } from "../../route/graphs";
+import type { BoxProp } from "../../../../schema/floorplan";
+import type { Door } from "../doors";
+import { wellsOf } from "../stairs/wells";
+import { lighting } from "../indoor/lighting";
+import type { Opening } from "../indoor/walking/partitions";
+import { tallSpaces } from "../indoor/tallData";
+import type { toGpu } from "../indoor/toGpu";
+import { paced, type Pace } from "../../paced";
 
 export type Access = { campus: CampusScene; clip: ReturnType<typeof walkClip>; fill(b: Built): Promise<void>; ready: ReturnType<typeof toGpu>;
   /** Each floor's stair props, where stairs are walked (Explore). */
   stairs?(): Promise<(floorId: string) => BoxProp[]> };
 const parts = (b: Built, f: BuiltFloor, { fill, stairs }: Access) =>
-  Promise.all([import("./indoor/floor"), navGraph(b.id).then(drawn), lighting(f.id), tallSpaces(b.id), fill(b), loadRoomFacts(), partyWalls(), stairs?.().catch(() => undefined)]);
+  Promise.all([import("../indoor/floor"), navGraph(b.id).then(drawn), lighting(f.id), tallSpaces(b.id), fill(b), loadRoomFacts(), partyWalls(), stairs?.().catch(() => undefined)]);
 let party: Promise<Record<string, number[]>> | undefined;
 /** Per floor its outer walls with another building right behind them (bake/linkPlans.ts). Without the file those have windows as the others. */
 const partyWalls = () => party ??= fetch("/party_walls.json").then((r) => r.json()).catch(() => ({}));

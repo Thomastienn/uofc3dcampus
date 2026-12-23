@@ -2,7 +2,7 @@
 // bake.ts finds them in the nav graphs (data/doors.json). Here they get the spots a walker touches and lands on.
 import type { NavGraph, NavNode } from "../../../schema/floorplan";
 import type { CollisionWorld } from "./collision";
-import type { navigation } from "./indoor/navigation";
+import type { navigation } from "./indoor/walking/navigation";
 import type { Way } from "./links/classify";
 import type { Point, Start } from "./motion";
 

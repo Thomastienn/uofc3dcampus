@@ -5,7 +5,7 @@ import { northMap } from "../minimap.ts";
 import type { Point } from "../motion";
 import { around, compass, type Landmark } from "../outlook.ts";
 import type { Location } from "../places";
-import { shellStart } from "./partitions.ts";
+import { shellStart } from "./walking/partitions.ts";
 import { floorNumber } from "./signs/landmarks.ts";
 import { kindOf } from "./surfaces/faces.ts";
 import { accent } from "./surfaces/palette.ts";

@@ -4,10 +4,10 @@ import * as THREE from "three";
 import type { SignProp } from "../../../../schema/floorplan";
 import { signBoards } from "../../interior/placeSigns.ts";
 import { Parts } from "../hall/parts.ts";
-import { BAY, finishes } from "../indoor/surfaces/finishes.ts";
+import { BAY, finishes } from "../indoor/surfaces/textures/finishes.ts";
 import { accent } from "../indoor/surfaces/palette.ts";
 import { CEILING } from "../indoor/surfaces/slabs.ts";
-import { wallV } from "../indoor/surfaces/walls.ts";
+import { wallV } from "../indoor/surfaces/textures/walls.ts";
 import { world, type Way } from "./classify.ts";
 import { breadth, lifted, LOBBY } from "./passage.ts";
 

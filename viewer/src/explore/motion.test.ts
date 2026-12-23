@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { BuiltFloor } from "../campus/scene";
 import { advance, jump, player, stride, type World } from "./motion.ts";
-import { partitions } from "./indoor/partitions.ts";
+import { partitions } from "./indoor/walking/partitions.ts";
 import { bakeFooting, footing, underfoot } from "./footing.ts";
 import { LAND } from "../map/ground/terrain.ts";
 

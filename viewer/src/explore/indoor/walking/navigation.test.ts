@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import type { NavGraph, NavNode } from "../../../../schema/floorplan";
-import type { BuiltFloor } from "../../campus/scene";
+import type { NavGraph, NavNode } from "../../../../../schema/floorplan";
+import type { BuiltFloor } from "../../../campus/scene";
 import { navigation } from "./navigation.ts";
 
 /** A horizontal hallway at z=-2. The same-floor door to the room and another directly above it

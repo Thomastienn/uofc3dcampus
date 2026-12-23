@@ -1,29 +1,23 @@
-import type { Built } from "../campus/scene";
-import { actions, ui, type Hit } from "../ui/store";
-import type { CollisionWorld } from "./collision";
-import { blocks, leadsBack, nearest, outdoorSide, pushes, toward, type Door, type Sight, type Threshold } from "./doors";
-import type { Player, Point, Start } from "./motion";
-import type { Opened } from "./indoor/floor";
-import type { Near } from "./indoor/where";
+import type { Built } from "../../campus/scene";
+import { actions, ui, type Hit } from "../../ui/store";
+import type { CollisionWorld } from "../collision";
+import { blocks, leadsBack, nearest, outdoorSide, pushes, toward, type Door, type Sight, type Threshold } from "../doors";
+import type { Player, Point, Start } from "../motion";
+import type { Opened } from "../indoor/floor";
+import type { Near } from "../indoor/where";
+import { ahead, flights } from "./ahead";
 import { around } from "./around";
 import { interiors, type Access } from "./interiors";
-import type { Steps } from "../paced";
-import { disposeFinishes } from "./indoor/surfaces/finishes";
-import { buildingAt, destination, halls, inside, type Destination, type Hall } from "./places";
-import { across, bars, open } from "./links/passage";
-import { spawn } from "./spawn";
-import { inBox } from "./stairs/wells";
+import type { Steps } from "../../paced";
+import { disposeFinishes } from "../indoor/surfaces/textures/finishes";
+import { buildingAt, destination, halls, inside, type Destination, type Hall } from "../places";
+import { across, bars, open } from "../links/passage";
+import { spawn } from "../spawn";
 
 /** Walking through a door, or on through an open way to the next building. */
 export type Crossing = "door" | "link" | null;
 type Change = { begin(): void; arrive(sameFloor: boolean, crossing: Crossing): void; sync(): void; beside(): void };
 type Inside = Extract<Destination, { building: Built }>;
-/** Metres to a door at which the floor behind it is made ready, and let go again, and how many at once. Indoors far enough that a
- * link is open before it is seen: a floor takes a second or two. */
-const INDOORS = { load: 60, free: 75, most: 3 }, OUTDOORS = { load: 30, free: 45, most: 2 };
-/** Metres to a stair at which the floors it leads to are made ready, let go again, and drawn. */
-const STAIRS = { load: 16, free: 30, seen: 7 };
-const STAY = 8; // m a floor made ready counts as nearer
 
 /** The floor walked owns the scene, with the next buildings' drawn beside it while links join them (around.ts).
  * Keep the current one until the next is ready. A second teleport or Escape invalidates pending loads, including late failures. */
@@ -77,36 +71,13 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
     crossing = null;
     change.arrive(sameFloor, walked);
   }
-  /** The floors the nearest stair up and the nearest one down lead to, when close enough to look up or down it, and how much higher each is. */
-  function flights(o: Opened, p: Point) {
-    const at = new Map<string, number>(), { up, down } = o.stairs;
-    for (const [list, other, sign] of [[up, "to", 1], [down, "from", -1]] as const) {
-      const w = list.map((w) => ({ w, away: Math.hypot(w.prop.x - p.x, w.prop.z - p.z) })).sort((a, b) => a.away - b.away)[0]?.w;
-      if (w && inBox(w.prop, p.x, p.z, STAIRS.seen + (drawn.has(w[other]) ? 2 : 0))) at.set(w[other], sign * w.rise);
-    }
-    drawn = at;
-    return at;
-  }
   let drawn: ReadonlyMap<string, number> = new Map();
   let wanted = "";
   /** Keep the floors behind the doors round the walker ready, nearest first. */
   function approach(p: Point) {
     if (failed || opening) return;
-    const { load, free, most } = floor ? INDOORS : OUTDOORS;
-    const at = new Map<string, number>();
-    for (const d of doors) {
-      if (!byDoor(d, p, free) || (floor ? !d.to || d.floor !== floor.f.id : d.to)) continue;
-      const id = d.to ?? d.floor, away = Math.hypot(d.at.x - p.x, d.at.z - p.z);
-      if (away < (near.has(id) ? free : load)) at.set(id, Math.min(away - (near.has(id) ? STAY : 0), at.get(id) ?? Infinity)); // between two doors, not back and forth
-    }
-    for (const w of floor ? [...floor.stairs.up, ...floor.stairs.down] : []) {
-      const id = w.to === floor!.f.id ? w.from : w.to, has = near.has(id);
-      if (!inBox(w.prop, p.x, p.z, has ? STAIRS.free : STAIRS.load)) continue;
-      const away = Math.max(0, Math.hypot(w.prop.x - p.x, w.prop.z - p.z) - 3) - (has ? STAY : 0);
-      at.set(id, Math.min(away, at.get(id) ?? Infinity));
-    }
-    const ids = [...at].sort((a, b) => a[1] - b[1]).slice(0, most).map(([id]) => id), key = (floor?.f.id ?? "") + ">" + ids.join();
-    if (floor) near.climbs(flights(floor, p));
+    const ids = ahead(floor && { id: floor.f.id, stairs: floor.stairs }, doors, p, near.has), key = (floor?.f.id ?? "") + ">" + ids.join();
+    if (floor) near.climbs(drawn = flights(floor.stairs, p, drawn));
     if (key === wanted) return;
     wanted = key;
     near.want(ids.flatMap((id) => {
@@ -219,7 +190,7 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
       failed = false;
       used = null;
       near.take(o.b, o.f);
-      walk(o, flights(o, next));
+      walk(o, drawn = flights(o.stairs, next, drawn));
       p.y = next.y;
       o.start = { x: p.x, z: p.z, bearing: -p.yaw };
       return campus.y(o.f) - was;

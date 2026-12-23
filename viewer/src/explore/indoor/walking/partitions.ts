@@ -1,6 +1,6 @@
 import type { Mesh } from "three";
-import type { BuiltFloor } from "../../campus/scene";
-import type { World } from "../motion";
+import type { BuiltFloor } from "../../../campus/scene";
+import type { World } from "../../motion";
 
 /** bake.ts writes shell last. Each segment has four floats in f.walls and six vertices
  *  in the proxy geometry retained by floorBatch.ts for the walk facade. */

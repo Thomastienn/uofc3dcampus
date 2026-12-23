@@ -8,7 +8,7 @@ import type { BuiltFloor } from "../src/campus/scene";
 import { readArea } from "../src/campus/selection/underTap.ts";
 import { leadsBack, type Door } from "../src/explore/doors.ts";
 import { local, meet, turned, world, type Known, type Side } from "../src/explore/links/classify.ts";
-import { outerWalls } from "../src/explore/indoor/partitions.ts";
+import { outerWalls } from "../src/explore/indoor/walking/partitions.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
 import { drawn } from "../src/route/graphs.ts";
 import { ROOT } from "./groundFit.ts";

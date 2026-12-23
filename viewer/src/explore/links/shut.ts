@@ -6,7 +6,7 @@ import { signBoards } from "../../interior/placeSigns.ts";
 import type { Threshold } from "../doors.ts";
 import { Parts } from "../hall/parts.ts";
 import type { World } from "../motion";
-import type { Opening } from "../indoor/partitions.ts";
+import type { Opening } from "../indoor/walking/partitions.ts";
 
 const HALF = 0.95, HEAD = 2.4, CEILING = 3.2; // m: half width and height of an opening, the ceiling above it (decor.ts)
 const WALL = 0xe4dfd3, FRAME = 0x9aa4a8, LEAF = 0xb98a5a, PUSH = 0x8d9699;

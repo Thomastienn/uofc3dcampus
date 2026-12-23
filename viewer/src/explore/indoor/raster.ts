@@ -1,4 +1,4 @@
-// Shapes drawn straight into arrays of pixels, for the maps a walked floor needs (carve.ts, surfaces/shade.ts). A canvas holds a frame up
+// Shapes drawn straight into arrays of pixels, for the maps a walked floor needs (carve.ts, surfaces/textures/shade.ts). A canvas holds a frame up
 // for as long as it takes to draw them all; these can pause (paced.ts), and draw only the pixels near a wall.
 import type { Steps } from "../../paced.ts";
 

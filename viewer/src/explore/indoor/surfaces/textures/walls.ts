@@ -1,7 +1,7 @@
 // The wall texture of a building: a row for each kind of space, one bay wide and a storey high.
-import { SHELL_H } from "../../../campus/building.ts";
+import { SHELL_H } from "../../../../campus/building.ts";
 import { chance, finish, paint } from "./grain.ts";
-import { mix, type Look } from "./palette.ts";
+import { mix, type Look } from "../palette.ts";
 
 /** Rows of the wall texture, top to bottom, each a whole storey high. */
 const ROWS = { corridor: 0, room: 1, washroom: 2, stair: 3 };

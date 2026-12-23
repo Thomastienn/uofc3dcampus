@@ -6,7 +6,7 @@ import type { BoxProp, NavGraph, Prop } from "../../../../schema/floorplan";
 import { buffers, parseBin, type FloorParts } from "../../bin.ts";
 import type { BuiltFloor } from "../../campus/scene";
 import { siteOf } from "../../campus/sites.ts";
-import { partitions } from "../indoor/partitions.ts";
+import { partitions } from "../indoor/walking/partitions.ts";
 import { advance, player, type World } from "../motion.ts";
 import { footing, storey } from "./storey.ts";
 import { well, wellsOf, without, within, type Well } from "./wells.ts";
