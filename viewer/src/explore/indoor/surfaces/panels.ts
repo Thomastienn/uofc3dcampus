@@ -5,8 +5,9 @@ import { SHELL_H, SILL } from "../../../campus/building.ts";
 import type { BuiltFloor } from "../../../campus/scene";
 import type { DoorSet } from "./doorSets.ts";
 import { kindOf, type Face } from "./faces.ts";
-import { BAY, finishes, wallV, type Row } from "./finishes.ts";
+import { BAY, finishes } from "./finishes.ts";
 import type { Glazing } from "./palette.ts";
+import { wallV, type Row } from "./walls.ts";
 
 const LIFT = 0.01; // m, how far the two faces of a wall without thickness stand apart
 const ROWS: Partial<Record<SpaceKind, Row>> = { corridor: "corridor", elevator: "corridor", washroom: "washroom", stair: "stair" };

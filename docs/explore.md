@@ -40,11 +40,13 @@ The walls, doorways and room labels follow the campus plans. Where a plan shows 
 
 ## What the insides look like
 
-Each building has an accent colour and one of five families of finishes: brick, wood, concrete, white with pale wood, or lab. Two buildings joined by a link never share an accent. The floor tells the kind of space. Corridors are hard floor with a stripe in the accent along the walls, broken at every doorway. Rooms are carpet, washrooms small tiles, and stairs have their own colour on the floor and the lower wall.
+Each building has an accent colour, and its halls have their own walls, floor, ceiling and tone of light: red-brown quarry tiles under white ducts in Social Sciences, cream tiles and dark block in the MacEwan Student Centre, wood slats over grey stone in Science Theatres. Two buildings joined by a link never share an accent. The floor tells the kind of space. Corridors are hard floor with a stripe in the accent along the walls, broken at every doorway. Rooms are carpet, washrooms small tiles, and stairs have their own colour on the floor and the lower wall.
 
-All of this is a guess, not the real paint or material:
+None of it is exact, and part of it is a guess:
 
-- The family follows the year and the outside of the building (`data/building_info.json`, `models/<CODE>`). The accent is picked by hand to keep neighbours apart. Both are in `viewer/src/explore/indoor/surfaces/palette.ts`. A building not in that table gets the wood family.
+- For 13 buildings the kind and colour of the materials come from a photo of a hall or lobby, for 7 from photos of their classrooms (`docs/research/interiors.md`). That all halls of the building look like that spot is a guess. `viewer/src/explore/indoor/surfaces/materials.ts` says which is which.
+- The other buildings have the materials of one of five families (brick, wood, concrete, white with pale wood, lab). The family follows the year and the outside of the building (`data/building_info.json`, `models/<CODE>`) and also sets the windows and door frames of every building. A building not in the table gets the wood family.
+- The accent is picked by hand to keep neighbours apart (`palette.ts`).
 - The plans mark no windows. A wall has them where only the outer wall lies behind it, at most 1.5 m thick, on floors at or above the ground floor. Washrooms, shafts and lifts have none, nor do rooms over 200 m² (theatres and gyms) outside the white family. Their size and spacing follow the family. The exterior models are not asked, so a wall that is blank outside can have a window inside.
 - The ground floors of Social Sciences and the Education Classroom Block have one large space without a number. It is drawn as a corridor.
 
