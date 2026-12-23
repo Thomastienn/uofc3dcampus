@@ -1,19 +1,20 @@
 // The card of a place or room picked in search or on the map: what can be done with it, then what is known about it.
+import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowLeft, MapPinCheck, Navigation, PersonStanding, Plus, SquareParking, Waypoints } from "lucide-react";
 import { BookSection } from "../../../booking/BookSection";
 import { placeQuery } from "../../../camera/link";
-import { OsmDetails } from "../../../campus/facts/OsmDetails";
+import { OsmDetails, OsmMore } from "../../../campus/facts/OsmDetails";
 import { PlaceSources } from "../../../campus/facts/PlaceSources";
-import { PlaceFacts, RoomDetails } from "../../../campus/facts/RoomFacts";
+import { PlaceFacts, Recreation, RoomDetails, RoomPhotos } from "../../../campus/facts/RoomFacts";
 import { MAIN } from "../../../campus/sites";
 import { PlaceFindings } from "../../../findings/FindingGroups";
 import { reach } from "../../../route/reach/live";
 import { ActionRow } from "../../../ui/card/ActionRow";
-import { Header } from "../../../ui/Header";
-import { actions, spotName, ui, type Spot, type UIState } from "../../../ui/store";
+import { Header, size } from "../../../ui/Header";
+import { actions, spotKey, spotName, ui, type Spot, type UIState } from "../../../ui/store";
 import { lotOf } from "../parking/parking";
-import { LotFacts } from "../parking/ParkingPanel";
+import { LotDetails, LotFacts } from "../parking/ParkingPanel";
 import { exactSpot } from "../poi";
 import { spotSub } from "./SpotItem";
 
@@ -24,7 +25,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack
   return (
     <VStack gap={4}>
       <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} onClose={actions.clearPlace} share={placeQuery(place)} />
-      <VStack gap={4} data-peek="open">
+      <VStack gap={3} data-peek="open">
         <ActionRow actions={[
           { label: onBack ? "Go here" : "Directions", hint: onBack ? "Route here instead" : undefined, icon: Navigation, onClick: onDirections },
           onAdd && { label: "Add stop", icon: Plus, onClick: onAdd },
@@ -36,12 +37,18 @@ export function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack
         ]} />
         <PlaceFacts place={place} />
       </VStack>
-      <OsmDetails place={place} />
-      {!("kind" in place) && <RoomDetails room={place} />}
-      <BookSection place={place} />
       {lot && <LotFacts lot={lot} p={parking!} />}
-      <PlaceFindings place={place} />
-      <PlaceSources place={place} />
+      <OsmDetails place={place} />
+      <BookSection place={place} />
+      {!("kind" in place) && <RoomPhotos room={place} />}
+      <CollapsibleGroup key={spotKey(place)} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
+        <Recreation place={place} />
+        {lot && <LotDetails lot={lot} p={parking!} />}
+        {!("kind" in place) && <RoomDetails room={place} />}
+        <OsmMore place={place} />
+        <PlaceFindings place={place} />
+        <PlaceSources place={place} />
+      </CollapsibleGroup>
     </VStack>
   );
 }

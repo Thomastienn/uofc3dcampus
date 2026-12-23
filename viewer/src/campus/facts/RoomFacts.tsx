@@ -1,28 +1,22 @@
-// A place's opening status and room capacity, with the Classroom Search Tool details grouped by topic.
-import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
-import { Divider } from "@astryxdesign/core/Divider";
+// A place's opening status and room capacity, a gym's times, and the Classroom Search Tool details grouped by topic.
 import { HStack } from "@astryxdesign/core/HStack";
-import { Link } from "@astryxdesign/core/Link";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { Text } from "@astryxdesign/core/Text";
-import { VStack } from "@astryxdesign/core/VStack";
-import { BookOpen, Briefcase, CalendarClock, ClipboardList, DoorClosed, DoorOpen, FlaskConical, Hammer, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Sofa, Users, type LucideIcon } from "lucide-react";
+import { Accessibility, Armchair, BookOpen, Briefcase, Camera, ClipboardList, ExternalLink, FlaskConical, Hammer, Info, Lamp, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Projector, Sofa, Users, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import { LibraryToday, useLibraryHours } from "../../libraryhours/LibraryToday";
-import { isLibrary } from "../../libraryhours/map";
 import { DropInTimes } from "../../recreation/DropIns";
 import { bookedAt, examRoom, SEATING } from "../../recreation/exams";
 import { useRecreation } from "../../recreation/live";
 import { dropInPlace, dropIns } from "../../recreation/sessions";
-import { size } from "../../ui/Header";
-import { ui, type RoomRef, type Spot } from "../../ui/store";
+import { Disc, type Hue } from "../../ui/card/Disc";
+import { Fold } from "../../ui/card/Fold";
+import type { RoomRef, Spot } from "../../ui/store";
 import { loadRoomFacts, roomFile } from "./facts";
-import { newHours, scheduleWeek } from "./hours/changed";
-import { openParts, scheduleOn, ymd } from "./hours/dining";
-import { NewHours } from "./hours/NewHours";
-import { openAt, outletOf, routeClock } from "./hours/spotHours";
+import { roomHint } from "./hints";
+import { routeClock } from "./hours/spotHours";
+import { PlaceHours } from "./PlaceHours";
 import { capacity, classroomRows, typeLabel, type RoomFacts as Facts } from "./roomFacts";
-import { isOld, LIMIT, readOn } from "./sources";
 
 void loadRoomFacts(); // with the app, not the first panel: facts coming in late would push its buttons from under a finger
 
@@ -39,78 +33,73 @@ const ICONS: [RegExp, LucideIcon][] = [
   [/music/i, Music], [/studio/i, Palette], [/lounge/i, Sofa], [/reading/i, BookOpen], [/workshop/i, Hammer], [/department/i, Briefcase],
 ];
 
-/** One fact: its icon, what matters in bold, the rest grey. */
-function Fact({ icon: Icon, color, bold, rest }: { icon: LucideIcon; color?: string; bold: string; rest?: string }) {
-  return (
-    <HStack gap={2} vAlign="start">
-      <Icon size={18} style={color ? { color } : undefined} aria-hidden className="ui-fact-icon" />
-      <Text hasTabularNumbers><Text weight="semibold">{bold}</Text>{rest && <Text color="secondary">{` ${rest}`}</Text>}</Text>
-    </HStack>
-  );
-}
+/** One fact: its icon and what matters. */
+const Fact = ({ icon: Icon, bold }: { icon: LucideIcon; bold: string }) => (
+  <HStack gap={2} vAlign="start">
+    <Icon size={18} aria-hidden className="ui-fact-icon" />
+    <Text weight="semibold" hasTabularNumbers>{bold}</Text>
+  </HStack>
+);
 
 /** All there is to know before picking a button: open or closed, what the room is, how many it fits. */
 export function PlaceFacts({ place }: { place: Spot }) {
-  const library = "kind" in place && place.placeId && isLibrary({ placeId: place.placeId }) ? place.placeId : undefined;
-  useLibraryHours(!!library); // the library's own hours come in while its card is up (openAt takes them)
-  const now = routeClock(), at = openAt(place, now), open = openParts(at, now), f = useFacts("kind" in place ? null : place);
-  const type = f && typeLabel(f), seats = f && capacity(f);
-  /** The day an outlet's own hours were read, once that is long ago. */
-  const read = ui.get().dining?.fetched, old = !at.building && !at.live && read && isOld(read, LIMIT.dining) ? readOn(read) : null;
-  // not in a special period (Block Week): the open line beside it is then not the regular hours that changed
-  const outlet = outletOf(place), week = outlet && scheduleOn(outlet.location.aemAttributes.hoursOfOperation.schedule, ymd(now));
-  const change = outlet?.changed && week?.type === "standard" && newHours(outlet.changed.date, scheduleWeek(week), scheduleWeek(outlet.changed.was));
-  const gym = examRoom(place), active = dropInPlace(place), rec = useRecreation(!!gym || !!active);
-  const booked = gym && bookedAt(rec, gym, now), drop = active && dropIns(rec, active, now);
-  if (!open && !type && !seats && !gym && !drop) return null;
-  return (
-    <VStack gap={2}>
-      {open && (
-        <HStack gap={2} vAlign="center" wrap="wrap">
-          <Fact icon={open.open ? DoorOpen : DoorClosed} color={`var(--color-icon-${open.open ? "success" : "error"})`} bold={open.state} rest={open.when && (open.open ? open.when : `· ${open.when}`)} />
-          <NewHours changes={change ? [change] : []} />
-        </HStack>
-      )}
-      {open && old && <Text type="supporting">{`Hours ${old}. They may have changed`}</Text>}
-      {library && <LibraryToday to={{ placeId: library }} at={now} />}
-      {(type || seats) && (
-        <HStack gap={4} wrap="wrap">
-          {type && <Fact icon={ICONS.find(([re]) => re.test(type))?.[1] ?? LayoutGrid} bold={type} />}
-          {seats && <Fact icon={Users} bold={`Capacity ${seats}`} />}
-        </HStack>
-      )}
-      {drop && <Fact icon={CalendarClock} bold={drop.bold} rest={drop.rest} />}
-      {drop && <DropInTimes drop={drop} />}
-      {booked && <Fact icon={ClipboardList} bold="Booked for exams" rest={booked} />}
-      {gym && <Text type="supporting">{SEATING}</Text>}
-    </VStack>
-  );
+  const now = routeClock(), f = useFacts("kind" in place ? null : place), type = f && typeLabel(f), seats = f && capacity(f);
+  return <>
+    <PlaceHours place={place} at={now} />
+    {(type || seats) && (
+      <HStack gap={4} wrap="wrap">
+        {type && <Fact icon={ICONS.find(([re]) => re.test(type))?.[1] ?? LayoutGrid} bold={type} />}
+        {seats && <Fact icon={Users} bold={/class|lecture|theatre|seminar/i.test(type ?? "") ? `${seats} seats` : `Fits ${seats}`} />}
+      </HStack>
+    )}
+  </>;
 }
 
-const TOPICS: Record<string, string> = {
-  Teaching: "Teaching equipment", Room: "Room features", Access: "Accessibility and entrances", Other: "Other details",
+/** A gym's, pool's or rink's drop-in times and exam bookings, as closed sections of its card. */
+export function Recreation({ place }: { place: Spot }) {
+  const now = routeClock(), gym = examRoom(place), active = dropInPlace(place), rec = useRecreation(!!gym || !!active);
+  const booked = gym && bookedAt(rec, gym, now), drop = active && dropIns(rec, active, now);
+  return <>
+    {drop && <DropInTimes drop={drop} />}
+    {gym && (
+      <Fold defaultIsOpen={false} icon={ClipboardList} hue="red" title={booked ? "Booked for exams" : "Exams here"} hint={booked ? booked.replace("· ", "") : SEATING.split(". ")[0]}>
+        <Text>{SEATING}</Text>
+      </Fold>
+    )}
+  </>;
+}
+
+/** How each group of a classroom's rows (roomFacts.ts) looks as a section. */
+const TOPICS: Record<string, { title: string; icon: LucideIcon; hue: Hue }> = {
+  Seating: { title: "Seating", icon: Armchair, hue: "purple" }, Teaching: { title: "Teaching equipment", icon: Projector, hue: "blue" },
+  Room: { title: "Room features", icon: Lamp, hue: "orange" }, Access: { title: "Accessibility and entrances", icon: Accessibility, hue: "teal" },
 };
 
+/** The Classroom Search Tool's details of a room and its photo page, as sections of its card. */
 export function RoomDetails({ room }: { room: RoomRef }) {
   const c = useFacts(room)?.classroom;
   if (!c) return null;
-  const groups = classroomRows(c);
-  if (!groups.length && !c.url) return null;
-  return (
-    <VStack gap={3}>
-      <Divider />
-      {c.url && <Link href={c.url} isExternalLink>Classroom photos and details</Link>}
-      {!!groups.length && (
-        <CollapsibleGroup key={`${room.b} ${room.room}`} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
-          {groups.map(([group, rows]) => (
-            <Collapsible key={group} value={group} trigger={<Text weight="semibold">{TOPICS[group] ?? group}</Text>}>
-              <MetadataList label={{ position: "start", width: "44%" }}>
-                {rows.map(([label, value]) => <MetadataListItem key={label} label={label}>{value}</MetadataListItem>)}
-              </MetadataList>
-            </Collapsible>
-          ))}
-        </CollapsibleGroup>
-      )}
-    </VStack>
-  );
+  return <>
+    {classroomRows(c).map(([group, rows]) => {
+      const { title, icon, hue } = TOPICS[group] ?? { title: "Other details", icon: Info };
+      return (
+        <Fold key={group} value={group} icon={icon} hue={hue} title={title} hint={roomHint(rows)}>
+          <MetadataList label={{ position: "start", width: "44%" }}>
+            {rows.map(([label, value]) => <MetadataListItem key={label} label={label}>{value}</MetadataListItem>)}
+          </MetadataList>
+        </Fold>
+      );
+    })}
+  </>;
+}
+
+/** The room's page with its photos, on the university's site. */
+export function RoomPhotos({ room }: { room: RoomRef }) {
+  const url = useFacts(room)?.classroom?.url;
+  return url ? (
+    <List edge="flush">
+      <ListItem style={{ gap: "var(--spacing-3)" }} label={<Text weight="semibold">Classroom photos</Text>} description="On ucalgary.ca" startContent={<Disc icon={Camera} hue="pink" />}
+        endContent={<ExternalLink size={16} aria-hidden />} href={url} target="_blank" rel="noopener noreferrer" />
+    </List>
+  ) : null;
 }
