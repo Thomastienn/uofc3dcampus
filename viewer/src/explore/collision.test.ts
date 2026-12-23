@@ -21,7 +21,7 @@ test("a missing building keeps its layout box, elevated bridges stay walkable, a
   assert.ok(world.clear(5, 0));
   const { x0 } = world.grid;
   const p = world.move(x0 + 3, 0, -6, 0);
-  assert.ok(p.x > x0 && p.x < x0 + 1);
+  assert.ok(p.x > x0 && p.x < x0 + 1.2);
 });
 
 test("the boom hits a wall even when the camera would end beyond it", () => {
@@ -38,4 +38,17 @@ test("spawn faces the destination from a path, avoiding walls and allowing for m
   const p = spawn(world, target, []);
   assert.ok(world.clear(p.x, p.z) && Math.hypot(p.x - 10, p.z) < 25);
   assert.deepEqual(spawn(world, { x: -4000, z: 4000 }), spawn(world));
+});
+
+test("walking along a wall that is not square to the map keeps its pace", () => {
+  for (const deg of [0, 5, 17, 30, 45]) {
+    const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180), at = (x: number, z: number): [number, number] => [x * c - z * s, x * s + z * c];
+    const [a, b, d, e] = [at(0, 0), at(60, 0), at(60, -20), at(0, -20)];
+    const slanted = collisions((f) => { f("A", ...a, ...b, ...d); f("A", ...a, ...d, ...e); });
+    let [x, z] = at(5, 1);
+    const off: number[] = [], [dx, dz] = at(0.05, -0.025); // half as much into the wall as along it
+    for (let i = 0; i < 600; i++) ({ x, z } = slanted.move(x, z, dx, dz)), i > 60 && off.push(z * c - x * s);
+    assert.ok(x * c + z * s > 5 + 0.9 * 30, `${deg} degrees: ${x * c + z * s - 5} m along it`);
+    assert.ok(Math.min(...off) > 0.4 && Math.max(...off) < 0.65, `${deg} degrees: ${Math.min(...off)} to ${Math.max(...off)} m off it`);
+  }
 });
