@@ -71,7 +71,7 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
   const left = opened(walls, shell, gaps);
   const outer = left.walls.filter((_, i) => i >= left.shell && !bareWall(left.from[i >> 2]));
   const bare = clip.facadeOf(f, outer, finish.clear.length ? { solid: without(outer, finish.clear), glass: finish.clear.flat() } : undefined);
-  const hall = cut && buildHall(f.y), from = f.group.children.length, undress = dressed?.build(), dressing = f.group.children.slice(from);
+  const hall = cut && buildHall(f.y), from = f.group.children.length, undress = dressed?.build((id) => holesIn(wells, id)), dressing = f.group.children.slice(from);
   const glazing: THREE.Mesh[] = [];
   if (hall) {
     f.group.add(hall.group);
@@ -90,13 +90,14 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
   const added = f.group.children.filter((o) => !before.has(o));
   const hide = [...before].filter(([o, on]) => on && (!o.visible || o.name === "line" || o.name === "fill")).map(([o]) => o);
   const rise = stairs.up.some((w) => w.rise !== STOREY) ? (x: number, z: number) => stairs.up.find((w) => inBox(w.prop, x, z, 0.5))?.rise : null;
-  let on: boolean | null = null;
+  let on: boolean | null = null, company: Parameters<typeof among> | null = null;
   /** Put it in the scene in place of the plain floor, or take it out again. Built once, so this costs nothing. */
   function show(to: boolean) {
     if (on === to) return;
     if (on != null || to) isolate(b, f, to);
     on = to;
     for (const o of added) o.visible = to;
+    if (to && company) among(...company); // that turned on what the other floors drawn replace
     for (const o of hide) o.visible = !to;
     if (to) propMask.add(replaced);
     else propMask.delete(replaced);
@@ -105,6 +106,7 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
   }
   /** The other floors of this building drawn with it. `walked`: the high spaces they share are drawn from this one. */
   function among(others: Set<string>, walked: boolean) {
+    company = [others, walked];
     shaft.open(others);
     tall?.among(others, walked);
     for (const o of [...dressing, ...hall ? [hall.group] : []]) o.visible = walked;

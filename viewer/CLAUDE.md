@@ -23,7 +23,7 @@ Project-specific guidance for AI coding agents.
   - `src/booking/` booking a library room: its card and search rows, and `worker.ts`, the Cloudflare Worker behind every `/api/` path (booking, events, dates, occupancy, library hours, recreation); `libcal.ts` talks to the library and runs in the Worker and vite only
   - `src/occupancy/` how full each TFDL floor is (`read.ts` in the Worker), its usual day and history
   - `src/libraryhours/` the libraries' opening hours (`read.ts` in the Worker)
-  - `src/explore/` Explore 3D at eye level (`../docs/explore.md`): moving, collision, doors, the halls and what dresses them
+  - `src/explore/` Explore 3D at eye level (`../docs/explore.md`): moving, collision, doors, walking on stairs (`stairs/`, no scene but `shaft.ts`), the halls and what dresses them
   - `src/ultra/` the Ultra graphics level: loads the photo city from `../city/web/src/` and draws the app's scene over it
   - `src/dev/` `?dev` overlays
   - `src/offline/` service worker, offline cache and its UI (`bake/offline.ts` writes `dist/offline.json` and `dist/sw.js` after `vite build`)

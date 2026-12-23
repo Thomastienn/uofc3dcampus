@@ -85,7 +85,7 @@ Left out: the lights and furniture on the other floors, doors and signs there, a
 
 Four halls are drawn by hand on their real floor plans: the library, the Mac Hall food court, the Taylor Institute atrium and the Engineering hall. The shortcuts in **Teleport** stand you in them, and so do `?explore=TFDL`, `MSC`, `TI` and `ENG`. They are part of the normal floors: walk in from the corridors, change floors and leave as anywhere else.
 
-The walls, stairs, columns, shops and entrances come from the plan, a drawing or a clear photo. Furniture, colours and small details may be close guesses. Where no source shows something that matters for finding your way, it is left out and listed here. Floors are flat in Explore, so stairs and stepped seating are scenery: use **Floor** to go up. The code is in `explore/dressing/`, one file group per building. The references were viewed on December 11–12, 2026. They are not part of the app.
+The walls, stairs, columns, shops and entrances come from the plan, a drawing or a clear photo. Furniture, colours and small details may be close guesses. Where no source shows something that matters for finding your way, it is left out and listed here. You walk up and down the stairs as they are drawn here; stepped seating is scenery. The code is in `explore/dressing/`, one file group per building. The references were viewed on December 11–12, 2026. They are not part of the app.
 
 ### Taylor Family Digital Library
 
@@ -109,7 +109,6 @@ The west seating hall of the food court on floor 02 (MSC 249), seen from floor 0
 - **Plan**: the room, the shop fronts, the stair 249Y, the columns, the high part of the hall and its edges on floor 03.
 - **Photos**: the half-round stair, the terracotta columns, the fixed tables with black stools, the cream tiles, the light panels, the high glass and the indoor tree.
 - **Guessed**: the number and rows of the tables, the bins, the place of the tree and the round opening above it, part of the glass on floor 03 and all colours.
-- **Left out**: the flight down to floor 01 is not drawn on floor 02, and floor 03 is drawn solid over the stair.
 
 Credits: [UCalgary](https://esl.ucalgary.ca/japanese/university-calgary-jp), [Calgary Herald](https://ca.news.yahoo.com/now-time-u-c-students-215154217.html), [CANA](https://cana.ca/project-details/University-of-Calgary-MacEwan-Student-Centre) and [Starcraft Construction](https://starcraftconstruction.com/gallery-retail-machall-food-court.htm).
 
@@ -131,7 +130,7 @@ Credits: architects Diamond Schmitt and Gibbs Gage. Photographs by Ed White, Tom
 
 ![The Engineering hall from its west end, looking east](explore/atrium.jpg)
 
-ENG floors 01 to 04 are drawn through the hall (ENG 122, 135 and 135Y) on the real floor plans. On floor 01, the **Engineering** shortcut and `?explore=ENG` stand you at the west end of ENG 122 looking east. You can walk between corridors 115Z and 121Z and the court and between the seats. You cannot walk through seats or columns, or past the head of the seating steps and stair 135Y: floors are flat in Explore, so the edge stops you. Floor 01 has the court, steps and stair. Floors 02 to 04 have the galleries, with a glass rail where the plan had window glazing along the void. Basement floor B1 is not changed: its rooms lie under the steps and are still drawn as plans.
+ENG floors 01 to 04 are drawn through the hall (ENG 122, 135 and 135Y) on the real floor plans. On floor 01, the **Engineering** shortcut and `?explore=ENG` stand you at the west end of ENG 122 looking east. You can walk between corridors 115Z and 121Z and the court, and down stair 135Y to floor B1. The head of the seating steps stops you. Floor 01 has the court, steps and stair. Floors 02 to 04 have the galleries, with a glass rail where the plan had window glazing along the void. Basement floor B1 is not changed: its rooms lie under the steps and are still drawn as plans.
 
 What comes from where:
 
@@ -150,10 +149,12 @@ The room lighting files in `data/interiors/lighting/` are illustrative layouts i
 
 Run the usual viewer bake to generate `data/bin/footing.bin`. This compressed grid records the topmost map surface over the terrain at half-metre intervals. It loads on entry. Older caches fall back to an approximate foot height. Building collisions use projected exteriors with a layout-box fallback. Vehicles, smaller props, trees, water and public art do not block movement.
 
+`viewer/src/explore/stairs/` makes stairs walkable, without a scene. `wells.ts` turns each stair of `data/props.json` into its slopes, its walking line and the holes it needs, and reads from the navigation graph which floor it leads to. `storey.ts` puts together what one floor has: the height under the walker, the turn at a landing (`guide.ts`) and the moment the next floor takes over, 55% of the way along. The floors a stair within 16 m leads to load ahead, and are drawn over and under yours. A storey lower than 3.4 m is climbed as 4 m. Anything else to stand on, such as a sloped passage between buildings, plugs in as a `Ground` (`ground.ts`): the height at x, z for someone at height y, or null where there is none. `node --test src/explore/stairs/stairs.test.ts` walks every stair of the main campus up and down with W alone, and names each one that does not arrive.
+
 A route's **Walk** view draws the same rooms (`viewer/src/route/walkthrough/inside.ts`, through `explore/interiors.ts`): the walker's floor, and the next building's beside it where a link joins them. It changes floor halfway up a stair and once in an elevator. Where the route passes a door the plan does not draw, the wall has a plain gap without a frame. Outdoors the buildings keep their outside models.
 
 Doors, stairs, elevators and columns are drawn at every graphics level. Furniture and place signs need Low or higher, with **Indoor furniture** on.
 
 The active floor loads on demand. Explore keeps its lighting, wall geometry and floor map only for the visit. Windows show the real outdoors, moving scenery and weather included, cut out of the floors walked (`viewer/src/explore/indoor/carve.ts`); a basement draws none of it. Public study-space and library data supply fallback furniture hints when a local Astra record is unavailable. The bake skips tentative library matches and retains authored furniture.
 
-For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. Take each shortcut in **Teleport**, change floors there and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Visit inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.
+For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. From `?explore&place=MS%20511Y&quality=low`, hold W up two storeys and come back down. Press Esc once to free the mouse and again to leave. Take each shortcut in **Teleport**, change floors there and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Visit inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.

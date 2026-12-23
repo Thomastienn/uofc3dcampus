@@ -2,7 +2,7 @@
 // the heights of the floors stay where data/ has them. A dressing only says what an edge is made of (glass, an open gallery)
 // and draws finishes and furniture on top. The Engineering hall (explore/hall) also changes the plan and has its own path.
 import * as THREE from "three";
-import type { BoxProp } from "../../../../schema/floorplan";
+import type { BoxProp, Point } from "../../../../schema/floorplan";
 import type { Built, BuiltFloor } from "../../campus/scene";
 import { STAIR } from "../hall/plan.ts";
 import { Parts } from "../hall/parts.ts";
@@ -33,8 +33,8 @@ export interface Dressing {
   climbs?(p: BoxProp): BoxProp | undefined;
   /** Whether it has its own lamps at x, z, so the plain ceiling bars go. */
   lamps?(x: number, z: number, level: number): boolean;
-  /** Solid and glass faces, world metres, heights above floor 01. `level`: the floor walked. */
-  draw(solid: Parts, glass: Parts, level: number): void;
+  /** Solid and glass faces, world metres, heights above floor 01. `level`: the floor walked. `holes`: the stairwells open in a floor. */
+  draw(solid: Parts, glass: Parts, level: number, holes: (floor: string) => Point[][]): void;
 }
 
 const DRESSINGS: Record<string, Dressing> = { TFDL: library, MSC: foodCourt, TI: taylor };
@@ -70,9 +70,9 @@ export function dress(b: Built, f: BuiltFloor, all: Tall[], d = DRESSINGS[b.id])
     glazed: alongPieces(shown.walls ?? new Float32Array(), on(f.id, "glass")),
     replaces: (x: number, z: number) => !!d.replaces?.(x, z, level),
     lit: (x: number, z: number) => !d.lamps?.(x, z, level),
-    build() {
+    build(holes: (floor: string) => Point[][]) {
       const solid = new Parts(), glass = new Parts();
-      d.draw(solid, glass, level);
+      d.draw(solid, glass, level, holes);
       const meshes = [
         solid.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })),
         glass.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide })),

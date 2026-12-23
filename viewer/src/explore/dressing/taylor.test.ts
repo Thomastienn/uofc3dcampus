@@ -84,7 +84,7 @@ test("the pods have no doors on floor 02 only", () => {
 test("each floor's drawing stays under the triangle budget", () => {
   for (const level of [0, 2, 4]) {
     const solid = new Parts(), glass = new Parts();
-    taylor.draw(solid, glass, level);
+    taylor.draw(solid, glass, level, () => []);
     assert.ok((solid.pos.length + glass.pos.length) / 9 < 60000, `level ${level}`);
   }
 });
