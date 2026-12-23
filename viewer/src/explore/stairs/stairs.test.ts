@@ -81,6 +81,15 @@ test("a stair is entered at its foot or head only, and the hole over it is no wa
   assert.ok(p.y === 0 && p.x < -1.3, JSON.stringify(p));
 });
 
+test("where the next flight stands right ahead of a stair's end, W goes round it", () => {
+  // the way out at the head runs north from (0.7, -1.3): a flight that crosses it there climbs west
+  const across = well({ ...prop([run(0.4, -3, -Math.PI / 2)], []), x: 0.4, z: -3 }, "A/2", "A/3", 4), all = [back, across], r = climb(all, back, true);
+  assert.ok(r.ok, JSON.stringify(r));
+  const { x, z } = r.p;
+  for (let i = 0; i < 60; i++) advance(r.p, open, new Set(["KeyW"]), none, 1 / 60, true, storey(all, r.floor));
+  assert.ok(Math.hypot(r.p.x - x, r.p.z - z) > 1.5, `stays at ${r.p.x},${r.p.z}, came from ${x},${z}`);
+});
+
 test("a hole is cut out of a slab and nothing else", () => {
   const slab: [number, number][] = [[-5, -5], [5, -5], [5, 5], [-5, 5]], left = without([slab], back.holes);
   const area = (r: [number, number][]) => Math.abs(r.reduce((s, [x, z], i) => s + x * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * z, 0)) / 2;
@@ -90,12 +99,10 @@ test("a hole is cut out of a slab and nothing else", () => {
   assert.ok(100 - left.reduce((s, r) => s + area(r), 0) > 8);
 });
 
-// two guessed stairs in one shaft: the next one up starts right over the head of this one, and W takes that
-const KNOWN = /^MT\/F13 down at 76.1,64.64/;
 const DATA = new URL("../../../../data/", import.meta.url), baked = existsSync(new URL("props.json", DATA)) && existsSync(new URL("graph/MS.json", DATA));
 test("every stair of the main campus is walked up and down with W alone", { skip: !baked && "needs the baked data" }, () => {
   const read = (f: string) => JSON.parse(readFileSync(new URL(f, DATA), "utf8"));
-  const props: Record<string, Prop[]> = read("props.json"), missed: string[] = [];
+  const props: Record<string, Prop[]> = read("props.json"), missed: string[] = [], stuck: string[] = [];
   let count = 0, slowest = 0;
   for (const file of readdirSync(new URL("graph/", DATA))) {
     const code = file.replace(".json", ""), bin = new URL(`bin/${code}.floors.bin`, DATA);
@@ -122,9 +129,14 @@ test("every stair of the main campus is walked up and down with W alone", { skip
         const to = footing(storey(all, r.floor), hull(r.floor).clear, r.p), far = Math.hypot(to.x - r.p.x, to.z - r.p.z);
         if (far > 1) console.log(`${at}: arrives ${far.toFixed(1)} m from the floor`);
         if (!hull(r.floor).clear(to.x, to.z)) missed.push(`${at}: arrives outside the outer wall`);
+        // still holding W: on along the floor, or up or down the next stair. Outer walls left out
+        const { x, z } = r.p, on = storey(all, r.floor);
+        for (let i = 0; i < 90; i++) advance(r.p, open, new Set(["KeyW"]), none, 1 / 60, true, on);
+        if (Math.hypot(r.p.x - x, r.p.z - z) < 0.8) stuck.push(`${at}: stands still at ${r.p.x.toFixed(2)},${r.p.z.toFixed(2)}`);
       }
     }
   }
-  console.log(`${count - missed.length} of ${count} walks arrive, the slowest in ${slowest.toFixed(1)} s\n${missed.join("\n")}`);
-  assert.deepEqual(missed.filter((m) => !KNOWN.test(m)), []);
+  console.log(`${count - missed.length} of ${count} walks arrive, the slowest in ${slowest.toFixed(1)} s\n${missed.join("\n")}\n${stuck.length} arrive in a corner they must turn out of\n${stuck.join("\n")}`);
+  assert.deepEqual(missed, []);
+  assert.ok(stuck.length <= 4, stuck.join("\n"));
 });

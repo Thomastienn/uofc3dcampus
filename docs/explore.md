@@ -8,21 +8,23 @@ Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start
 
 ## Get around
 
-Drag to look around. Click or tap the ground to move, or a building to enter it. **Enter** names the building ahead. **Teleport** searches buildings, rooms and places across the main campus. Try **MS 211** or **MacEwan Student Centre**.
+Walk with W A S D. The first step takes the mouse: from then on it looks around with no button held. Esc frees it again for the buttons on the screen, and the next Esc leaves Explore. With a free mouse, drag to look around, click or tap the ground to move, or a building to enter it. **Enter** names the building ahead. **Teleport** searches buildings, rooms and places across the main campus. Try **MS 211** or **MacEwan Student Centre**.
 
-You walk through inside walls, doors and furniture. A building's outer walls always stop you, so its doors are the only ways in and out. You walk at 6 m/s outdoors and 4 m/s indoors, and sprint at 16 and 8. The four-corner button hides controls on the map or in Explore. Tap it again to bring them back.
+You walk through inside walls, doors and furniture. A building's outer walls always stop you, so its doors are the only ways in and out. You walk at 6 m/s outdoors, 4.5 m/s indoors and 3 m/s on stairs, and sprint at 16, 8 and 5. The four-corner button hides controls on the map or in Explore. Tap it again to bring them back.
 
 ![Walking toward the Olympic Arch in Explore 3D](explore/campus.jpg)
 
 | Action | Desktop | Phone |
 | --- | --- | --- |
 | Move continuously | W A S D or ↑ ↓ | Drag the left stick |
-| Turn | Drag the scene or press ← → | Drag the scene with a second finger |
+| Turn | Move the mouse once you walk, drag the scene, or press ← → | Drag the scene with a second finger |
+| Climb stairs | Walk onto them and keep W held | Walk onto them |
 | Sprint | Hold Shift | Push the stick to the edge |
 | Jump | Space | — |
 | Zoom | Scroll wheel | — |
 | Zoom the small map | Scroll over it, or + and − | Open it first |
-| Leave Explore | Esc or Back to map | Back to map |
+| Free the mouse | Esc | — |
+| Leave Explore | Esc with a free mouse, or Back to map | Back to map |
 
 Explore starts with the map's time of day and season, which follow Calgary's clock and calendar unless you picked others in Settings.
 
@@ -30,7 +32,9 @@ Explore starts with the map's time of day and season, which follow Calgary's clo
 
 The card at top left says where you are as you walk: the building, the room, corridor, stairs or washroom you stand in, and the two rooms whose doors come next in a corridor. A room also shows its use and seats where a source gives them. **Nearest** lists the closest stairs, elevator, washroom and exit with the metres to walk, measured on the navigation graph. It avoids card doors and ways through rooms when there is another. An exit on another floor names the stairs or elevator to take. Pick one to stand in front of it.
 
-Use **Floor** to change levels. You keep your spot and the way you look, so a stair or elevator leads to itself. Open the small map to see the whole floor with north at the top, in the plan's colours: cream corridors, white rooms, orange stairs, red elevators, blue washrooms, grey walls and your own space in blue. Drag it to move, and scroll, pinch or use + and − to zoom. The room or building under the pointer turns orange and is named below the map. Tap it to jump there. Switch to **Campus** to pick a different building or path. **Outside** takes you out of the nearest door, and **Enter** takes you in through the nearest one.
+Walk up and down any stair. Step onto its foot or its head and keep walking: it turns you at the landings, and at the end you go on along the floor, or up the next flight. Half way the other floor takes over, with no wait when it is ready. The stairwell is open, so you see up and down it, and a board on its edge names the floor each flight leads to. Where a stair up and one down start at the same spot, look down to go down.
+
+**Floor** changes levels at once, and its buttons come up by themselves when you stand in an elevator. You keep your spot and the way you look, so a stair or elevator leads to itself. Open the small map to see the whole floor with north at the top, in the plan's colours: cream corridors, white rooms, orange stairs, red elevators, blue washrooms, grey walls and your own space in blue. Drag it to move, and scroll, pinch or use + and − to zoom. The room or building under the pointer turns orange and is named below the map. Tap it to jump there. Switch to **Campus** to pick a different building or path. **Outside** takes you out of the nearest door, and **Enter** takes you in through the nearest one.
 
 ![MacEwan Student Centre corridor with room signs](explore/hallway.jpg)
 

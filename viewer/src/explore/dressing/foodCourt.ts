@@ -111,9 +111,7 @@ export const foodCourt: Dressing = {
     ceiling(s);
     highWalls(s, g);
     drawTables(s, level === FLOOR);
-    if (level === FLOOR) {
-      flat(s, 0xf3f6ff, [DOME], 7.97, false); // the skylight over the tree
-      drawStair(s, g); // from floor 03 the plan's slab hides it
-    }
+    drawStair(s, g);
+    if (level === FLOOR) flat(s, 0xf3f6ff, [DOME], 7.97, false); // the skylight over the tree
   },
 };

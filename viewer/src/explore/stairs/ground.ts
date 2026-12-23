@@ -27,8 +27,9 @@ export function floorGround(up: Well[], down: Well[], holes: Point[][]): Ground 
       if (gap > STEP && gap < BODY + WAIST) low = true; // hangs too low over the floor to walk under
       if (Math.abs(gap) <= STEP && Math.abs(h) <= SHUT * w.rise) on = on == null ? h : going ? Math.min(on, h) : Math.max(on, h);
     }
-    if (going ? on != null : low && on == null) return on;
     const flat = slab(x, z, y);
+    if (going && y < 0.05 && flat != null && on != null && on > 0) return flat; // the stair up that stands across the head of the one down
+    if (going ? on != null : low && on == null) return on;
     return on == null || flat == null ? on ?? flat : Math.max(on, flat);
   };
 }

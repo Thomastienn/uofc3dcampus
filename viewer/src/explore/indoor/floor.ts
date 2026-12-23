@@ -21,6 +21,7 @@ import { CEILING } from "./surfaces/slabs";
 import { shafts } from "../stairs/shaft";
 import { storey } from "../stairs/storey";
 import { holesIn, inBox, within, type Well } from "../stairs/wells";
+export { climbed } from "../dressing/dressing"; // interiors.ts loads this module late
 
 /** `start`: where the walker lands, set by travel.ts on the way in. */
 export type Opened = ReturnType<typeof openFloor>;
