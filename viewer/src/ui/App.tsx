@@ -76,6 +76,7 @@ export function App() {
   const [nearFrom, setNearFrom] = useState(false);
   useEffect(() => { if (!near) setNearFrom(false); }, [near]);
   useEffect(() => (setParkTo(null), setNear(false)), [s.place, s.building?.id, !s.route]); // the lists are for the card they were opened on
+  useEffect(() => { if (s.shown) setParkTo(null), setNear(false), setDirTo(null), reach.close(); }, [s.shown]); // a topic picked over them wins
   /** A course picked in search: its card shows over whatever is open, until that changes. Directions to its study session are set up over it, and Back returns to it. */
   const [opened, setCourse] = useState<CourseRef | null>(null), course = dirTo ? null : opened;
   /** An event picked in search, the same way; its Directions are set up over it, and Back returns to it. */
