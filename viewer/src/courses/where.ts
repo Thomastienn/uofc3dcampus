@@ -57,7 +57,7 @@ export function usualTimes(usual: Usual | undefined, posted: { name: string }[])
 }
 /** Why the usual times say what they do (the test: docs/research/class-schedule.md). */
 export const whyUsual = (times: { kind: string; terms: string[] }[]) =>
-  `Guessed from its ${[...new Set(times.map((t) => t.kind))].map((k) => `${k}s in ${seasons(times.flatMap((t) => (t.kind === k ? t.terms : [])))}`).join(", and its ")}. The percentage is how often guesses like it were right in a later term the course ran in: one of its sections had exactly those days and start times. Other sections can meet at other times. The test guessed fall and winter terms from the two before them: spring and summer guesses, and guesses from three past terms, use those percentages untested.`;
+  `Guessed from its ${[...new Set(times.map((t) => t.kind))].map((k) => `${k}s in ${seasons(times.flatMap((t) => (t.kind === k ? t.terms : [])))}`).join(", and its ")}. The percentage is how often guesses like it were right in a later term the course ran in, raised or lowered by how well guesses for its subject held. Right means one of its sections had exactly those days and start times. Other sections can meet at other times. The test guessed fall and winter terms from the two before them: spring and summer guesses, and guesses from three past terms, use those percentages untested.`;
 
 /** One class that may be in a building on the day shown. on: it is on now. or: the other building it is as likely in. */
 export interface Here { s: Enrolled; start: string; end: string; on: boolean; pct: number; or?: string }

@@ -71,6 +71,7 @@ test("the usual times are for the next terms with no schedule yet, soonest first
     ["Winter 2028: maybe a lecture Mon Wed 13:00, Tue 11:00", 50],
   ]);
   assert.match(whyUsual(times), /^Guessed from its tutorials in Spring 2025, and its lectures in Fall 2024, 2026 · Winter 2027\./);
+  assert.match(whyUsual(times), /raised or lowered by how well guesses for its subject held\./);
   assert.match(whyUsual(times), /spring and summer guesses.* untested\.$/);
   // a time picked from several as likely says so
   assert.equal(usualTimes({ LEC: { Fall: { ...u("Mo 09:00", 70, "Fall 2026"), ties: 3 } } }, posted)[0].say, "Fall 2027: probably a lecture Mon 09:00, or 3 other times as likely");

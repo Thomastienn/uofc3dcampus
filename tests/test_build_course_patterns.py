@@ -24,17 +24,39 @@ def test_a_pattern_counts_main_campus_sections_and_keeps_no_name():
 
 
 def test_the_guess_is_the_newest_slot_that_held_longest():
-    assert b.guess([{"A": 5, "B": 1}]) == ("A", "first")
-    assert b.guess([{"A": 1}, {"A": 1, "B": 9}]) == ("A", "both")
-    assert b.guess([{"A": 3}, {"A": 3}, {"B": 1}]) == ("B", "latest")
-    assert b.guess([{"A": 1}, {"B": 1}, {}]) == ("B", "older")
-    # a tie: seen in the same terms, with as many sections
-    assert b.rank([{"A": 2, "B": 2}, {"A": 1}], "A") != b.rank([{"A": 2, "B": 2}, {"A": 1}], "B")
-    assert b.rank([{"A": 2, "B": 2}], "A") == b.rank([{"A": 2, "B": 2}], "B")
+    k = ("CPSC 231", "LEC")
+
+    def guess(*falls):
+        return b.guess(b.ranked({f"Fall {i}": {k: p} if p else {} for i, p in enumerate(falls)}, "Fall")[k])
+    assert guess({"A": 5, "B": 1}) == ("A", "first")
+    assert guess({"A": 1}, {"A": 1, "B": 9}) == ("A", "both")
+    assert guess({"A": 3}, {"A": 3}, {"B": 1}) == ("B", "latest")
+    assert guess({"A": 1}, {"B": 1}, {}) == ("B", "older")
+
+
+def test_a_slot_of_another_season_is_no_candidate_and_does_not_break_a_tie():
+    k = ("CPSC 231", "LEC")
+    slots = b.ranked({"Fall 2024": {k: {"A": 2, "B": 2}}, "Winter 2025": {k: {"A": 1, "C": 1}}}, "Fall")[k]
+    assert slots == {"A": ((True,), 2, 1, 3), "B": ((True,), 2, 0, 2)}
+    assert b.guess(slots) == ("B", "first")
 
 
 def test_a_term_is_guessed_from_earlier_ones_only_and_right_when_any_section_met_then():
     k, gone = ("CPSC 231", "LEC"), ("CPSC 599", "LEC")
-    tested, again = b.replay({"Fall": {"Fall 2024": {k: {"A": 1}, gone: {"A": 1}}, "Fall 2025": {k: {"A": 1, "B": 4}}, "Fall 2026": {k: {"B": 1}}}})
-    assert tested == {"LEC": {"first": {"Fall 2025": [1, 1]}, "both": {"Fall 2026": [0, 1]}}}
+    past, again = b.replay({"Fall 2024": {k: {"A": 1}, gone: {"A": 1}}, "Fall 2025": {k: {"A": 1, "B": 4}}, "Fall 2026": {k: {"B": 1}}})
+    assert b.tested(past) == {"LEC": {"first": {"Fall 2025": [1, 1]}, "both": {"Fall 2026": [0, 1]}}}
     assert again == {"LEC": [2, 4]}
+
+
+def test_a_winter_is_guessed_without_the_fall_just_before_it():
+    k = ("CPSC 231", "LEC")
+    past, _ = b.replay({"Winter 2025": {k: {"A": 1}}, "Fall 2025": {k: {"A": 1}}, "Winter 2026": {k: {"A": 1}}})
+    assert [(p.term, p.slots) for p in past] == [("Winter 2026", {"A": ((True,), 1, 0, 1)})]
+
+
+def test_odds_follow_how_the_subject_held_and_a_new_subject_gets_the_plain_rate():
+    past = [b.Past("Fall 2026", f"{subject} {n}", "LEC", {}, "A", "both", {"A" if right else "B": 1})
+            for subject, right in (("LAW", True), ("RELS", False)) for n in range(8)]
+    chance = b.odds(past)
+    assert chance("CPSC 231", "LEC", "both") == .5
+    assert round(chance("LAW 1", "LEC", "both"), 3) == .667 and round(chance("RELS 1", "LEC", "both"), 3) == .333
