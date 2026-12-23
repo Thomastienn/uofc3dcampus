@@ -94,5 +94,11 @@ test("a manhole stays in the walk it lies in; a waste bin clears it with its who
   const at = [51.078, -114.13], walk: Seg = [[-50, 0], [50, 0], 1.25]; // world 0, 0
   const p = put([{ kind: "manhole", at, dir: 0 }, { kind: "dumpster", at: [51.07799, -114.13], dir: 0 }], [walk]);
   assert.deepEqual(p.manhole.slice(0, 2).map((v) => v + 0), [0, 0]);
-  assert.ok(Math.abs(p.dumpster[1]) - 0.7 >= 1.25, `${p.dumpster}`);
+  assert.ok(Math.abs(p.dumpster[1]) - 0.85 >= 1.25, `${p.dumpster}`);
+});
+
+test("a dumpster clears the road with its whole footprint", () => {
+  const road: Seg[] = [[[0, -50], [0, 50], 4]];
+  const [x] = props([{ kind: "dumpster", at: [51.078, -114.13 + 3 / 69859.6], dir: 90 }], road, project, settler(road, [])).dumpster;
+  assert.ok(x - 0.85 >= 4, `${x}`);
 });

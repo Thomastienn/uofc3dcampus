@@ -1,4 +1,4 @@
-"""Site objects of the north-east campus (Street View and the City's Sep 2026 aerial): dumpster, rolloff, util_cabinet, sign_accessible,
+"""Site objects of the north-east campus (Street View and the City's Sep 2026 aerial): rolloff, util_cabinet, sign_accessible,
 sign_crosswalk, manhole, catch_basin, bench_slab, bench_platform, picnic_grey, rock_upright.
 Sizes and looks: refpack/REFS.md, "Site objects, north-east". Frame as propkit (front -Y)."""
 
@@ -46,25 +46,6 @@ def _plate(P, w, z0, z1, look, top):
     q = lambda y: [(-w / 2, y, z0), (w / 2, y, z0), (w / 2, y, z1), (-w / 2, y, z1)]
     ps.solid(P.lo, [q(-0.032), q(-0.044)], lambda k, i: SIGN_BACK if k == -1 else look, caps=(True, True))
     return -0.048
-
-
-def dumpster(P):
-    """Front-load waste bin 1.9 x 1.3 m, 1.35 m high at the back and 1.1 m at the front: yellow steel, two black lids sloping to the
-    front, fork pockets on the sides, ribs, two runners."""
-    side = lambda x: [(x, -0.65, 0.12), (x, 0.65, 0.12), (x, 0.65, 1.32), (x, -0.65, 1.07)]
-    ps.solid(P.lo, [side(-0.95), side(0.95)], lambda k, i: None if i == 2 else BIN_YELLOW, caps=(True, True))
-    lid = lambda x0, x1, B: ps.solid(B, [[(x, -0.71, 1.06), (x, 0.66, 1.32), (x, 0.66, 1.37), (x, -0.71, 1.11)] for x in (x0, x1)], BLACK, caps=(True, True))
-    lid(-0.97, 0.97, P.lo_only)
-    lid(-0.97, -0.01, P.md)
-    lid(0.01, 0.97, P.md)
-    for s in (-1, 1):
-        ps.box(P.md, *sorted((s * 0.945, s * 1.05)), -0.45, 0.45, 0.62, 0.80, BIN_YELLOW, bottom=True)              # fork pocket
-        ps.patch(P.hi, front(*sorted((s * 0.945, s * 1.05)), 0.62, 0.80, -0.45), 0.2, 0.8, 0.15, 0.85, BLACK_DK)     # its open mouth
-        ps.box(P.lo, s * 0.78 - 0.05, s * 0.78 + 0.05, -0.6, 0.6, 0, 0.125, BLACK_DK)                               # runner
-        ps.box(P.hi, s * 0.5 - 0.03, s * 0.5 + 0.03, -0.69, -0.64, 0.12, 1.04, BIN_YELLOW, bottom=True)              # front rib
-    ps.box(P.md, -0.95, 0.95, -0.68, -0.64, 0.12, 0.22, BIN_YELLOW, bottom=True)                                    # sill
-    ps.patch(P.hi, front(-0.95, 0.95, 0.12, 1.07, -0.65), 0.38, 0.62, 0.52, 0.76, WHITE)                            # blank label
-    ps.xcyl(P.hi, 0.68, 1.33, 0.02, -0.95, 0.95, BLACK_DK, n=6, caps=(True, True))                                 # hinge rod
 
 
 def bench_slab(P):

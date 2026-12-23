@@ -274,7 +274,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   }
   const placed: Record<string, number[]> = { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE, ...SIGNALS], [...segsOf("road"), ...segsOf("path")], project, settle),
     ...Object.fromEntries(Object.entries(road.props).map(([k, v]) => [k, settleAll(k, v, settle)])), plug_post: plugs };
-  const bins = ["dumpster", "rolloff"].flatMap((k) => placed[k] ?? []);
+  const bins = ["dumpster", "dumpster_grey", "rolloff"].flatMap((k) => placed[k] ?? []);
   for (let i = cars.length - 3; i >= 0; i -= 3) if (bins.some((x, j) => j % 3 === 0 && Math.hypot(x - cars[i], bins[j + 1] - cars[i + 1]) < 3.8)) cars.splice(i, 3); // no car on a waste bin
   /** The surface each prop stands on, per kind in the order of `props`. */
   const propY = Object.fromEntries(Object.entries(placed).map(([k, v]) => [k, Array.from({ length: v.length / 3 }, (_, i) => footing(heights, v[3 * i], v[3 * i + 1]))]));

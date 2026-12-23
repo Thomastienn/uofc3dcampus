@@ -107,7 +107,6 @@ Placed by viewer/src/map/ground/outdoor.ts.
 |---|---|---|
 | bench_slab | 2.1 x 0.5 m backless, weathered grey boards on two white precast blocks | [seen] SV EEEL shared street and Earth Sciences north; height [inferred] |
 | rock_upright | dark slate slab set on edge, 0.75 x 0.3 x 1.25 m | [seen] SV EEEL east bed; size estimated from the photo |
-| dumpster | yellow front-load bin 1.9 x 1.3 m, two black lids | yellow body, dark lids and footprint [aerial] Biological Sciences dock; height, pockets and label [inferred] |
 | rolloff | yellow open container 5.6 x 2.3 m | colour and footprint [aerial] Science B east; height, ribs [inferred] |
 | util_cabinet | light grey cabinet on a pad, 1.4 x 1.1 m | box and size [aerial] Science B and Campus Drive; doors, label, louvres [inferred] |
 | sign_accessible | 0.3 x 0.45 m plate, wheelchair on blue under a ringed P | painted stalls [aerial]; plate: Canadian RB-71A look [inferred] |
@@ -130,3 +129,21 @@ The Red Line beside campus, drawn by viewer/src/map/ground/rail/ (survey.ts hold
 | wires | contact 5.0 m, messenger 6.2 m with droppers, feeder at the pole tops | [seen] arrangement, same; heights and sag [inferred] |
 | barriers | concrete, 0.85 m, both sides of the median | [seen] same |
 | cut | concrete walls with a chain-link fence on top | [seen] Street View, 51.07749, -114.12129, Jul 2026 |
+
+## South-west census
+
+Kinds in props_site_sw.py. [aerial] = City of Calgary aerial, Pictometry_Calgary_Web_2026, Sep 2026, 0.09 m/px; [street] = Google
+Street View, UC Geospatial, Jul 2026. Both viewed only, 2026-12-23. Heights without a source are [inferred].
+
+| Kind | Model | Basis |
+|---|---|---|
+| dumpster, dumpster_grey | front-load bin 1.9 x 1.6 m, 1.5 m at the back, two black lid halves, fork pockets; yellow or grey | plan size, yellow body and black lid [aerial] Rundle Hall, Reeve Theatre lot, Art Parkade; grey ones south of MacKimmie; height, ribs and pockets [inferred] |
+| sign_fire_lane | white 0.3 x 0.45 m plate at 2.2 m on a galvanized post: red ring and bar over P, FIRE LANE, arrows | [street] University Court crosswalk |
+| pay_kiosk | orange-red cabinet 1.95 m, dark front, tilted solar panel | [street] Lot 10 north corner; position [aerial]; button layout [inferred] |
+| mailbox_red | red street letter box on a dark plinth, blue and white label, no lettering | [street] Mac Hall west doors, two side by side |
+| scooter | shared e-scooter, teal stem, black deck and bars, no brand | [street] a row at Global Village |
+| boat_rack | two-tier rack with ten hulls, keel up, red, orange, yellow and blue | hull colours, length and spacing [aerial] Outdoor Centre yard; posts and second tier [inferred] |
+| player_shelter | 4.0 x 1.5 m team shelter: dark frame, clear panels, red base, bench | plan, frame and red base [aerial] Hawkings Field; height and panels [inferred] |
+| bleacher_small | aluminium stand 5.2 m, five rows, aisle, back rail | rows, aisle and rail shadow [aerial] Field 5; step size [inferred] |
+| planter_drum | concrete drum 4.3 m across, tan top | plan [aerial] Mac Hall south plaza; 0.6 m height from its shadow, soil [inferred] |
+| cabinet_green | green two-door cabinet 1.1 x 0.7 m on a pad | green box [aerial] beside that ramp; doors and height [inferred] |
