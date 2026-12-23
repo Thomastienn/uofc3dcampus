@@ -13,8 +13,9 @@ export interface Stretch { t: [number, number]; near: number; far: number; sides
 export interface Slope { on: "here" | "there"; length: number; steps?: true }
 /** The way from one floor to the next building's. Its frame: `x`, `z` on the line where the walked floor changes, (ux, uz) out of this
  *  building, and along the wall (uz, -ux). `step`: how much higher the other floor is, metres.
- *  `trim`: metres past the line that this floor, and the other, leave to each other where both plans draw the same place at two heights. */
-export interface Way { kind: Meeting; x: number; z: number; ux: number; uz: number; step: number; stretches: Stretch[]; slope?: Slope; trim?: [number, number] }
+ *  `trim`: metres past the line that this floor, and the other, leave to each other where both plans draw the same place at two heights,
+ *  and `aside`: how far beyond the sides of the way. */
+export interface Way { kind: Meeting; x: number; z: number; ux: number; uz: number; step: number; stretches: Stretch[]; slope?: Slope; trim?: [number, number]; aside?: number }
 
 /** A floor of one side: what the plan draws. `doors`: [x, z, rot, width] of the doorways drawn. */
 export interface Side { areas: Area[]; walls: ArrayLike<number>; shell: number; doors: [number, number, number, number][] }
@@ -93,7 +94,7 @@ function directions(a: Side, b: Side, x: number, z: number) {
 }
 
 /** What the plans cannot tell (data/links_manual.json). `width`: the widest the way is, m. `at`: where it is, if not halfway between the ends of the link. `stairs`: the floor whose plan has the stairs between the two. */
-export interface Known { kind?: Meeting; width?: number; stairs?: "here" | "there"; at?: [number, number]; out?: [number, number]; near?: number; far?: number; trim?: [number, number] }
+export interface Known { kind?: Meeting; width?: number; stairs?: "here" | "there"; at?: [number, number]; out?: [number, number]; near?: number; far?: number; trim?: [number, number]; aside?: number }
 const LEVEL = 0.02, GENTLE = 0.35; // m: a step that is none, and the highest that a gentle slope takes
 const middle = (list: number[]) => [...list].sort((p, q) => p - q)[list.length >> 1];
 type Found = { t: number; c: NonNullable<Column> };
@@ -158,7 +159,7 @@ export function meet(a: Side, b: Side, from: Point, to: Point, step = 0, known: 
     const gate = Math.min(Infinity, ...own.flatMap(([dx, dz]) => { const [t, s] = local(way, dx, dz); return s * sign > 1 && t > way.stretches[0].t[0] && t < way.stretches.at(-1)!.t[1] ? [s * sign - 0.4] : []; }));
     const room = middle(all.map((c) => down === "here" ? line - (c.near - c.back) : c.far + c.ahead - line)) - 0.3, h = Math.abs(step);
     const past = [Math.max(0, ...way.stretches.map((r) => r.near)), Math.max(0, ...way.stretches.map((r) => -r.far))] as [number, number];
-    if (known.trim || past.some((v) => v > 0.2)) way.trim = known.trim ?? past;
+    if (known.trim || past.some((v) => v > 0.2)) way.trim = known.trim ?? past, way.aside = known.aside ?? 0.6;
     way.slope = { on: down, length: cm(Math.min(room, gate, Math.max(1, h * (known.stairs ? 1.75 : h > GENTLE ? 4 : 6)))), ...known.stairs && { steps: true } };
   }
   // a doorway one of the plans draws between the two floors

@@ -5,7 +5,7 @@ import { carve } from "../../explore/indoor/carve";
 import type { join, Opened } from "../../explore/indoor/floor";
 import type { Opening } from "../../explore/indoor/partitions";
 import { disposeFinishes } from "../../explore/indoor/surfaces/finishes";
-import { storeys } from "../../explore/links/passage";
+import { rise, storeys } from "../../explore/links/passage";
 import { interiors, type Access, type Parts } from "../../explore/interiors";
 import { doorHalf } from "../../interior/planProps/props";
 import { roomLight } from "../../interior/propMeshes";
@@ -104,6 +104,8 @@ export function walkInside(st: Stage, access: Access, changed: () => void) {
     show,
     /** The walker's floor is drawn finished. */
     get open() { return floor?.f.id === on; },
+    /** Metres the drawn floor lies over the walker's storey at a point: on the slope to the next building. */
+    rise: (x: number, z: number) => (floor ? rise(floor.ways.map((w) => w.way), { x, z }) : 0),
     /** The building drawn beside the walker's, "" for none. */
     get beside() { return beside?.b.id ?? ""; },
     /** The lower the sun, the more the rooms' lamps make up for it (explore/explore.ts). */

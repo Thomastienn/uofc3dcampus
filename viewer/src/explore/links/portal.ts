@@ -80,6 +80,15 @@ function veil(w: Way) {
   return parts.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
 }
 
+/** Outward planes round the first way that climbs under a lifted ceiling: with clipIntersection they cut the building's other floors out of it. */
+export function shaft(ways: Way[]) {
+  // shortcut: one, as a material takes one box; more if two such ways ever leave one floor
+  const w = ways.find(lifted);
+  if (!w) return null;
+  const [t0, t1] = breadth(w), plane = (nx: number, nz: number, [x, z]: number[]) => new THREE.Plane(new THREE.Vector3(nx, 0, nz), -(nx * x + nz * z));
+  return [plane(w.uz, -w.ux, world(w, t1, 0)), plane(-w.uz, w.ux, world(w, t0, 0)), plane(w.ux, w.uz, world(w, 0, LOBBY)), plane(-w.ux, -w.uz, world(w, 0, -w.slope!.length))];
+}
+
 /** `names`: the building each way leads to. */
 export function portals(ways: Way[], names: string[], building: string) {
   const group = new THREE.Group(), rods = new Parts();
@@ -93,7 +102,7 @@ export function portals(ways: Way[], names: string[], building: string) {
     return { kind: "sign", place: "room", text: names[i], c: accent(building), x, z, rot: Math.atan2(-w.ux, -w.uz), y, w: width };
   });
   const veils = ways.map(veil);
-  group.add(...veils, ...ways.flatMap((w) => (w.slope?.on === "here" ? slope(w, building) : [])));
+  for (const m of [...veils, ...ways.flatMap((w) => (w.slope?.on === "here" ? slope(w, building) : []))]) group.add(m);
   const board = signs.length ? signBoards(signs) : null;
   if (board) board.place(() => 0), group.add(board.mesh, rods.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
   return {

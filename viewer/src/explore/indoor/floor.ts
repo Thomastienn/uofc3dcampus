@@ -16,8 +16,8 @@ import type { Tall } from "./tallData";
 import { navigation } from "./navigation";
 import { whereabouts } from "./where";
 import type { Fixture } from "./lighting";
-import { bars, blind, extended, gone, inWay, joints, lifted, meets, nudge, open, openings, thresholds as endings } from "../links/passage";
-import { portals } from "../links/portal";
+import { bars, blind, extended, gone, inWay, joints, meets, nudge, open, openings, thresholds as endings } from "../links/passage";
+import { portals, shaft } from "../links/portal";
 import { linkAt, shutDoors } from "../links/shut";
 import { opened, shellStart, type Opening } from "./partitions";
 
@@ -55,10 +55,10 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
   const gaps = [...links.map((l) => l.gap), ...through.flatMap(openings), ...passed];
   const portal = portals(through, ways.map((w) => name(w.door.to!.split("/")[0])), b.id), shut = shutDoors(links);
   f.group.add(portal.group, shut.group);
-  const tall = tallScene(dressed ? { ...b, floors: dressed.floors } : b, plan, dressed?.spaces ?? spaces);
+  const tall = tallScene(dressed ? { ...b, floors: dressed.floors } : b, plan, dressed?.spaces ?? spaces, shaft(through));
   const none = (i: number) => !!(tall?.open(i) || dressed?.glazed(spread.from(i))), bareWall = (i: number) => none(i) || !!spread.solid(i); // no facade there
-  const holes = gone(through), raised = through.flatMap((w) => { const r = lifted(w); return r ? [r] : []; });
-  const lit = (l: Fixture) => (cut && f.id === HALL_FLOOR ? !cut.inside(l.x, l.z) : true) && (tall?.lit(l.x, l.z) ?? true) && (dressed?.lit(l.x, l.z) ?? true) && !raised.some((r) => inside([l.x, l.z], r));
+  const holes = gone(through);
+  const lit = (l: Fixture) => (cut && f.id === HALL_FLOOR ? !cut.inside(l.x, l.z) : true) && (tall?.lit(l.x, l.z) ?? true) && (dressed?.lit(l.x, l.z) ?? true) && !holes.ceiling.some((r) => inside([l.x, l.z], r));
   const outerGaps = through.flatMap(endings), left = opened(walls, shell, gaps, outerGaps);
   const framed = dressed ? { ...graph, nodes: graph.nodes.filter((n) => n.floorId !== f.id || n.kind !== "door" || !dressed.replaces(...n.point)) } : graph;
   const finish = decorate(shown, framed,lights.filter(lit), cut ?? undefined, { holes: tall?.holes ?? [], open: (i) => none(i) || !!wide.solid(i), solid: blind(left, (i) => (none(i) ? 0 : spread.solid(i))) }, gaps, {

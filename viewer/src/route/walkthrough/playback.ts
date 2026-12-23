@@ -14,6 +14,7 @@ import { screenRotation } from "../../map/location/heading";
 import { setIndoors } from "../../life/hooks";
 import { walkInside } from "./inside";
 import type { minimap } from "./minimap";
+import { climbs } from "../line/climb";
 import type { router } from "../route";
 import { heading, storey, track, type Track } from "./walk";
 
@@ -197,7 +198,9 @@ export function playback(st: Stage, campus: CampusScene, { cam, route, mini, cli
     const n = walk.nodes[i], at = human ? floorAt() : n.floorId, b = campus.buildingOf(at), bid = b?.id ?? "", f = campus.floor(at);
     // on a stair the eye stays between the floor and the ceiling of the storey drawn: only one is
     const [low, high] = n.kind === "elevator" ? [EYE, EYE] : [0.4, CEILING - 0.25]; // riding, it stays at the height of someone standing
-    walk.eye = human && f ? THREE.MathUtils.clamp(y + EYE, campus.y(f) + low, campus.y(f) + high) : y + EYE;
+    // over a link the slope drawn, not the straight line between the route's points
+    const m = walk.nodes[i + 1] ?? n, flat = human && f && inside.open && !climbs(n, m) && n.kind !== "exit" && m.kind !== "exit";
+    walk.eye = flat ? campus.y(f) + inside.rise(x, z) + EYE : human && f ? THREE.MathUtils.clamp(y + EYE, campus.y(f) + low, campus.y(f) + high) : y + EYE;
     // follow view looks down into the walker's floor: their building selected (its exterior off) and the floors above cut away
     if (cam.mode === "follow" && n.floorId !== followFloor) {
       followFloor = n.floorId;

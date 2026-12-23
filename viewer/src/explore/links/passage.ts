@@ -26,17 +26,24 @@ export const joints = (doors: Door[]) => doors.filter(open).map((door): Joint =>
 export const meets = (j: Joint, back: Joint) => j.door.to === back.door.floor && back.door.to === j.door.floor && j.way.x === back.way.x && j.way.z === back.way.z;
 
 /** What is left out of this floor's walls. Where the plans overlap it keeps its walls up to the line, and the other's stand from there on. */
-export const openings = (w: Way): Opening[] => w.stretches.map((r) => {
-  const from = Math.min(r.near, 0) - EDGE, to = reach(r) + PAST, wide = r.near > 0.5 ? PAST : 0, [t0, t1] = r.t;
-  const [x, z] = world(w, (t0 + t1) / 2, (from + to) / 2);
-  return { x, z, rot: Math.atan2(w.ux, w.uz), half: (t1 - t0) / 2 + wide, deep: (to - from) / 2 };
-});
+export const openings = (w: Way): Opening[] => {
+  const high = w.slope?.on === "here" && Math.abs(w.step) > 0.35; // a frame drawn there would stand at the height of the floor
+  const across = w.stretches.map((r) => {
+    const wide = r.near > 0.5 ? PAST : 0;
+    return { ...opening(w, [r.t[0] - wide, r.t[1] + wide], [Math.min(r.near, 0) - EDGE, reach(r) + PAST]), ...high && { framed: true as const } };
+  });
+  return w.trim?.[0] ? [...across, opening(w, yielded(w), [PAST, w.trim[0] + EDGE])] : across;
+};
+/** A rectangle of a way's frame, [t0, t1] by [s0, s1], as an opening. */
+function opening(w: Way, [t0, t1]: number[], [s0, s1]: number[]): Opening {
+  const [x, z] = world(w, (t0 + t1) / 2, (s0 + s1) / 2);
+  return { x, z, rot: Math.atan2(w.ux, w.uz), half: (t1 - t0) / 2, deep: (s1 - s0) / 2 };
+}
+/** From where to where along the wall this floor leaves the place past the line to the other. */
+const yielded = (w: Way) => [w.stretches[0].t[0] - w.aside!, w.stretches.at(-1)!.t[1] + w.aside!];
 
 /** And out of its outer walls alone: an outline can end before the corridor in it does. Not quite as wide, for the walls along its sides. */
-export const thresholds = (w: Way): Opening[] => w.stretches.map((r) => {
-  const to = Math.min(r.near, 0), [t0, t1] = r.t, [x, z] = world(w, (t0 + t1) / 2, to - SHORT / 2);
-  return { x, z, rot: Math.atan2(w.ux, w.uz), half: (t1 - t0) / 2 - 0.1, deep: SHORT / 2 };
-});
+export const thresholds = (w: Way): Opening[] => w.stretches.map(({ t, near }) => opening(w, [t[0] + 0.1, t[1] - 0.1], [Math.min(near, 0) - SHORT, Math.min(near, 0)]));
 
 /** This floor's half of the gap: its outlines, and the walls at its sides. */
 function half(w: Way) {
@@ -108,10 +115,8 @@ export function hull(outer: Float32Array, ways: Way[]) {
   return Float32Array.of(...opened(outer, 0, ways.flatMap((w) => [...openings(w), ...thresholds(w)])).walls, ...held);
 }
 /** All the room a way takes, as openings. */
-const lobby = (w: Way): Opening[] => w.stretches.map(({ t: [t0, t1], near, far }) => {
-  const from = Math.min(near, 0) - 0.5, to = Math.max(far, 0) + LOBBY, [x, z] = world(w, (t0 + t1) / 2, (from + to) / 2);
-  return { x, z, rot: Math.atan2(w.ux, w.uz), half: (t1 - t0) / 2 - 0.05, deep: (to - from) / 2 - 0.05 };
-});
+const lobby = (w: Way): Opening[] => w.stretches.map(({ t, near, far }) =>
+  opening(w, [t[0] + 0.05, t[1] - 0.05], [Math.min(near, 0) - 0.45, Math.max(far, 0) + LOBBY - 0.05]));
 /** The walls of one way. A slope is closed at its sides too, where it stands off the floor. */
 function rails(w: Way) {
   const out: number[] = [];
@@ -158,8 +163,8 @@ export const patch = (w: Way, [t0, t1]: number[], [s0, s1]: number[]): Pair[] =>
 /** All of a way's stretches with what stands between them. */
 export const breadth = (w: Way) => [w.stretches[0].t[0], w.stretches.at(-1)!.t[1]];
 
-/** Where the ceiling is lifted over a slope that climbs more than a little. */
-export const lifted = (w: Way) => (w.slope?.on === "here" && w.step > 0.35 ? patch(w, breadth(w), [-w.slope.length, 0]) : null);
+/** Where the ceiling is lifted over a slope that climbs more than a little: to the last of the floor's outline. */
+export const lifted = (w: Way) => (w.slope?.on === "here" && w.step > 0.35 ? patch(w, breadth(w), [-w.slope.length, PAST]) : null);
 
 /** What walked floor `f`, at world height y, takes out of the outside models (carve.ts): its storey, and its ways, as low and high as a slope goes. */
 export function storeys({ f, pit, ways }: { f: BuiltFloor; pit: Pair[][]; ways: Joint[] }, y: number): Storey[] {
@@ -173,8 +178,8 @@ export function storeys({ f, pit, ways }: { f: BuiltFloor; pit: Pair[][]; ways: 
 
 /** What the ways take out of a floor's slab and out of its ceiling, as outlines: a flight down, a ceiling lifted over a climb, and what the other building draws at another height. */
 export function gone(ways: Way[]) {
-  const pits = ways.filter((w) => w.slope?.on === "here" && w.step < 0).map((w) => patch(w, breadth(w), [-w.slope!.length, 0]));
-  const over = ways.filter((w) => w.trim?.[0]).map((w) => { const [t0, t1] = breadth(w); return patch(w, [t0 - 0.6, t1 + 0.6], [0, w.trim![0] + 0.1]); });
+  const pits = ways.filter((w) => w.slope?.on === "here" && w.step < 0).map((w) => patch(w, breadth(w), [-w.slope!.length, PAST]));
+  const over = ways.filter((w) => w.trim?.[0]).map((w) => patch(w, yielded(w), [0, w.trim![0] + 0.1]));
   return { floor: [...pits, ...over], ceiling: [...ways.map(lifted).filter((r) => r != null), ...over] };
 }
 
