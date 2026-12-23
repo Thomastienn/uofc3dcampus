@@ -22,15 +22,19 @@ node/10139147844: position (tagged only artwork_type=statue).
 
 Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web search (UCalgary news and art pages, everydaytourist.ca, Avenue Calgary, Waymarking, Herringer Kiss Gallery, the Gauntlet). No Mapillary (needs a key). No free-licence photo of this piece was found, so refs/ holds none.
 
-## Model
+## Model (reworked 2026-12-23)
 
 | Item | Value | Source |
 |---|---|---|
-| Height | 4.9 m (16 ft) to the branch tip | [seen] |
-| Plinth | round concrete, 1.6 m across, 0.55 m tall | [seen] |
-| Legs | bronze, `metal_light` x (0.55, 0.52, 0.42), to z 2.05 | [seen] |
-| Planes | two flat triangles folded like a tent, apex 4.57 m, `grey_dark` | front plane [seen]; back plane position [inferred] |
-| Branch, leaves | thin branch and two verdigris leaves, `neutral` x (0.36, 0.58, 0.45) | [seen] |
-| Facing | south, to the plaza | [seen] (photo taken from the plaza with EEEL behind) |
+| Height | 4.9 m (16 ft) to the branch tip; all heights at 7.15 mm per pixel in both photos | [seen] |
+| Plinth | round concrete, 1.6 m across, 0.52 m tall | [seen] |
+| Legs | twice life size, bare, grey-green patina: `grey_mid` x (0.60, 0.70, 0.62); intimate detail left out | [seen] |
+| Folded sheet | near-black tent over head and body: flat triangle to the south, two creased faces to the west with a pleat, low corners at 3.0, 2.6, 2.3 and 2.0 m | south and west sides [seen]; north-east side from SV Jul 2026 [seen], its crease [inferred] |
+| Branch, leaves | forked bare branch out of the west crease, two serrated verdigris leaves | [seen] |
+| Facing | south, to the plaza | [seen] |
+
+Photos used, all view only, saved outside the repo in `local/objects/refs/art-b/`:
+- https://www.herringerkissgallery.com/hkg-project-eeel : from the south
+- https://everydaytourist.ca/calgary-visitor-information/2018/5/10/university-of-calgarys-public-art-gets-no-respect (2018 photos, seen 2026-12-23): from the west, and the leaves close up
 
 Budget: one mesh, the shared trim material; sizes and triangles in meta.json.

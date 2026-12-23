@@ -20,12 +20,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
 import mktiers as mt  # noqa: E402
 import outdoor as od  # noqa: E402
+from blobkit import hull  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 ORIGIN = (51.0771518, -114.127861)
 # colours sampled from the Look Around photos (sRGB), lit/shade averaged
 WALL, RIM, SOIL = (0.72, 0.63, 0.58), (0.66, 0.62, 0.57), (0.36, 0.31, 0.26)
-TIMBER, GRASS, SHRUB, STONE = (0.80, 0.73, 0.63), (0.64, 0.60, 0.38), (0.30, 0.38, 0.20), (0.80, 0.80, 0.79)
+TIMBER, GRASS, SHRUB, STONE = (0.80, 0.73, 0.63), (0.76, 0.64, 0.42), (0.42, 0.52, 0.26), (0.86, 0.86, 0.85)
+LEAF = (0.47, 0.54, 0.30)       # green of the ornamental grass under its buff plumes [seen]
 
 
 def sector(B, r0, r1, a0, a1, z0, z1, tint, step=8.0, sides="tioe"):
@@ -67,14 +69,47 @@ def planter(B, r0, r1, a0, a1, h, rim, plant, ph, every):
 
 
 def tuft(B, x, y, z, w, h, tint):
-    """Clump: grass splays wider at the top, shrubs narrow."""
-    s = w * (1.3 if tint == GRASS else 0.45)
-    lo = [(x - w, y - w, z), (x + w, y - w, z), (x + w, y + w, z), (x - w, y + w, z)]
-    hi = [(x - s, y - s, z + h), (x + s, y - s, z + h), (x + s, y + s, z + h), (x - s, y + s, z + h)]
-    od.face(B, hi, tint, (0, 0, 1))              # no bottom: it sits on the soil
-    for i, out in enumerate(((0, -1, 0), (1, 0, 0), (0, 1, 0), (-1, 0, 0))):
-        j = (i + 1) % 4
-        od.face(B, [lo[i], lo[j], hi[j], hi[i]], tint, out)
+    """Clump of plants. Grass: green blades arching out all round, buff plumes standing above them; shrub or daylily:
+    a low round mound. Near: thin blades; far (md): a plain cone or mound."""
+    turn = (x * 7.3 + y * 4.1) % 1.0
+    grass = tint == GRASS
+    leaf = LEAF if grass else tint
+    with mt.tier(B, "md"):
+        n = 5
+        ring = [(x + math.cos(2 * math.pi * (k + turn) / n) * w * r, y + math.sin(2 * math.pi * (k + turn) / n) * w * r, z + zz)
+                for r, zz in (((0.85, 0.40 * h), (0.6, 0.0)) if grass else ((1.05, 0.34 * h), (1.25, 0.0))) for k in range(n)]
+        top = (x, y, z + (0.80 if grass else 0.75) * h)
+        shade = tuple(0.82 * c for c in leaf)
+        for k in range(n):
+            j = (k + 1) % n
+            c = math.cos(2 * math.pi * (k + 0.5 + turn) / n), math.sin(2 * math.pi * (k + 0.5 + turn) / n)
+            od.face(B, [ring[k], ring[j], top], leaf, (*c, 1.0))
+            od.face(B, [ring[n + k], ring[n + j], ring[j], ring[k]], shade, (*c, -0.2))
+    with mt.tier(B, "hi"):
+        n = 8 if grass else 6
+        for k in range(n):                                       # arching blades, two-sided
+            a = 2 * math.pi * (k + turn) / n + 0.5 * math.sin(k * 2.4)
+            c, s = math.cos(a), math.sin(a)
+            r = w * (1.25 + 0.3 * math.sin(k * 1.7))
+            t = 0.03 if grass else 0.05
+            p0, p1, p2 = (x + c * w * 0.3, y + s * w * 0.3, z + 0.2 * h), (x + c * r * 0.75, y + s * r * 0.75, z + h * (0.95 if grass else 0.85)), (x + c * r * 1.2, y + s * r * 1.2, z + h * (0.70 if grass else 0.45))
+            side = lambda p, m: (p[0] - s * m, p[1] + c * m, p[2])
+            for out in (1, -1):
+                od.face(B, [side(p0, t), side(p0, -t), side(p1, -t), side(p1, t)], leaf, (-c * out, -s * out, 0.6 * out))
+                od.face(B, [side(p1, t), side(p1, -t), p2], leaf, (c * out, s * out, 1.2 * out))
+    if grass:
+        for k in range(6):                                       # feathery plumes; every other one goes with distance
+            with mt.tier(B, "hi" if k % 2 else "md"):
+                a = 2 * math.pi * (k + turn) / 6
+                c, s = math.cos(a), math.sin(a)
+                r, zz = w * (0.45 + 0.3 * (k % 2)), z + h * (1.35 + 0.18 * math.sin(k * 2.1 + turn * 6))
+                b0, tip = (x + c * r * 0.6, y + s * r * 0.6, zz - 0.85 * h), (x + c * r * 1.3, y + s * r * 1.3, zz)
+                m = [0.4 * b0[i] + 0.6 * tip[i] for i in range(3)]
+                for q in range(3):
+                    e0, e1 = ((m[0] + 0.075 * math.cos(2 * math.pi * (q + d) / 3), m[1] + 0.075 * math.sin(2 * math.pi * (q + d) / 3), m[2]) for d in (0, 1))
+                    f = (math.cos(2 * math.pi * (q + 0.5) / 3), math.sin(2 * math.pi * (q + 0.5) / 3), 0)
+                    od.face(B, [e0, e1, tip], tint, f)
+                    od.face(B, [e0, e1, b0], tint, f)
 
 
 def bench(B, r0, r1, a0, a1):
@@ -97,8 +132,9 @@ def build(B):
         for x, y in ((-1.4, 1.2), (0.4, 1.8), (1.6, 0.6), (-1.6, -0.6), (0.0, 0.0), (1.4, -1.2), (-0.6, -1.7)):
             tuft(B, x, y, 0.35, 0.45, 0.6, SHRUB)
         tuft(B, -0.4, 0.9, 0.35, 0.3, 1.1, GRASS)
-    od.hexa(B, [(-0.1, -2.55, 0.3), (1.1, -2.5, 0.3), (1.15, -1.95, 0.3), (-0.05, -2.0, 0.3)],
-            [(0.05, -2.45, 0.72), (0.95, -2.42, 0.78), (1.0, -2.05, 0.75), (0.1, -2.1, 0.7)], STONE)
+    stone = [(-0.12, -2.50, 0.3), (0.30, -2.62, 0.3), (0.95, -2.55, 0.3), (1.18, -2.20, 0.3), (0.85, -1.92, 0.3), (0.10, -1.98, 0.3),      # a
+             (0.02, -2.38, 0.58), (0.38, -2.50, 0.74), (0.72, -2.40, 0.86), (1.00, -2.24, 0.70), (0.66, -2.06, 0.80), (0.22, -2.12, 0.66)]   # rough boulder
+    hull(B, stone, "neutral", STONE)
     # low south-east shrub planter, r 5.8-7.6, -90..-22 deg [sat + seen mem2_1]
     planter(B, 5.8, 7.6, -90, -22, 0.45, 0.2, SHRUB, 0.55, 1.2)
     # thin seat-high wall on the east, r 7.2-7.6, -22..35 deg [sat + seen mem2_1]

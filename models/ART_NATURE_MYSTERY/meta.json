@@ -5,9 +5,9 @@
     -114.1301634
   ],
   "height_m": 4.9,
-  "triangles": 174,
-  "bytes": 6320,
-  "bytes_with_texture": 166458,
+  "triangles": 2896,
+  "bytes": 70796,
+  "bytes_with_texture": 230934,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "ART_NATURE_MYSTERY_md.glb",
-      "triangles": 174,
-      "bytes": 6328,
-      "bytes_with_texture": 166466,
+      "triangles": 1044,
+      "bytes": 31004,
+      "bytes_with_texture": 191142,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_NATURE_MYSTERY_lo.glb",
-      "triangles": 174,
-      "bytes": 6328,
-      "bytes_with_texture": 166466,
+      "triangles": 408,
+      "bytes": 15376,
+      "bytes_with_texture": 175514,
       "draw_calls": 1,
       "materials": 1
     }

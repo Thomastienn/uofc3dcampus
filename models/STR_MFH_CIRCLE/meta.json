@@ -5,9 +5,9 @@
     -114.127861
   ],
   "height_m": 1.9,
-  "triangles": 1090,
-  "bytes": 22300,
-  "bytes_with_texture": 182438,
+  "triangles": 2915,
+  "bytes": 67308,
+  "bytes_with_texture": 227446,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "STR_MFH_CIRCLE_md.glb",
-      "triangles": 1090,
-      "bytes": 22304,
-      "bytes_with_texture": 182442,
+      "triangles": 1697,
+      "bytes": 43200,
+      "bytes_with_texture": 203338,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "STR_MFH_CIRCLE_lo.glb",
-      "triangles": 720,
-      "bytes": 15352,
-      "bytes_with_texture": 175490,
+      "triangles": 728,
+      "bytes": 16136,
+      "bytes_with_texture": 176274,
       "draw_calls": 1,
       "materials": 1
     }

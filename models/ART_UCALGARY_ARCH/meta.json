@@ -5,9 +5,9 @@
     -114.1287239
   ],
   "height_m": 11.3,
-  "triangles": 184,
-  "bytes": 4164,
-  "bytes_with_texture": 164296,
+  "triangles": 468,
+  "bytes": 8984,
+  "bytes_with_texture": 169122,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "ART_UCALGARY_ARCH_md.glb",
-      "triangles": 184,
-      "bytes": 4172,
-      "bytes_with_texture": 164304,
+      "triangles": 468,
+      "bytes": 8988,
+      "bytes_with_texture": 169126,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_UCALGARY_ARCH_lo.glb",
-      "triangles": 184,
-      "bytes": 4172,
-      "bytes_with_texture": 164304,
+      "triangles": 468,
+      "bytes": 8988,
+      "bytes_with_texture": 169126,
       "draw_calls": 1,
       "materials": 1
     }

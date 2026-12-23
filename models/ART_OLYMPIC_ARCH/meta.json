@@ -5,9 +5,9 @@
     -114.1319095
   ],
   "height_m": 4.5,
-  "triangles": 7328,
-  "bytes": 24304,
-  "bytes_with_texture": 184442,
+  "triangles": 3980,
+  "bytes": 107836,
+  "bytes_with_texture": 267974,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "ART_OLYMPIC_ARCH_md.glb",
-      "triangles": 3728,
-      "bytes": 16064,
-      "bytes_with_texture": 176202,
+      "triangles": 1756,
+      "bytes": 52560,
+      "bytes_with_texture": 212698,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_OLYMPIC_ARCH_lo.glb",
-      "triangles": 1808,
-      "bytes": 11048,
-      "bytes_with_texture": 171186,
+      "triangles": 748,
+      "bytes": 25688,
+      "bytes_with_texture": 185826,
       "draw_calls": 1,
       "materials": 1
     }

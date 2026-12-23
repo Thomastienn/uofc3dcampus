@@ -28,17 +28,21 @@ node/2762720959: position.
 
 Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web search (UCalgary news and art pages, everydaytourist.ca, Avenue Calgary, Waymarking, Herringer Kiss Gallery, the Gauntlet). No Mapillary (needs a key). No free-licence photo of this piece was found, so refs/ holds none.
 
-## Model
+## Model (reworked 2026-12-23)
 
 | Item | Value | Source |
 |---|---|---|
-| Material | bronze: `metal_light` x (0.62, 0.5, 0.36) | [seen] |
-| Pose | straddle L-support: straight arms on the bar, torso leaning forward, legs forward and slightly spread, toes pointed; no face detail | [seen] SV pano A |
-| Bar | 1.5 x 0.12 x 0.15 m bronze, top 1.2 m above the grass | [seen] SV, scale from the bar |
-| Post | one dark square post (0.14 m) under the bar, off centre | [seen] SV |
-| Plinth | low dark square pad under the post | [seen] SV, size [inferred] |
-| Height | 2.04 m (top of the head, 0.84 m above the bar) | [seen] SV scale |
-| Orientation | bar across view A (11 deg CCW from east), legs to the WSW | [seen] SV |
-| Organic figure | metaball blob (models/_tools/blobkit.py), hi/md/lo tiers | |
+| Pose | straddle L-support: hands together on the bar, straight arms, shoulders over them, hips 0.2 m behind and clear of the bar, legs level and about 140 degrees apart, toes pointed, head up and turned a little to her left | [seen] both photos, SV pano A |
+| Hair | combed back in strands, two short bunches | [seen] |
+| Clothes | none can be made out in the bronze; the body is left smooth | [seen], simplified |
+| Bronze | worn grey-brown, soft sheen: `white` x (0.62, 0.53, 0.45), hair a shade darker; the beam browner; the post dark | [seen] |
+| Beam | 1.5 x 0.12 x 0.15 m, chamfered edges, top 1.2 m above the grass | [seen] SV scale |
+| Post | one square post 0.13 m under the beam, off centre, base plate on a low concrete pad | post [seen]; pad [inferred] |
+| Height | about 2.05 m to the crown | [seen] SV scale |
+| Orientation | beam across view A (11 deg CCW from east), she faces WSW | [seen] SV |
+
+Photos used, all view only, saved outside the repo in `local/objects/refs/art-b/`:
+- https://www.calgarypublicartguide.com/works/l-straddle (seen 2026-12-23): whole figure from her front right
+- https://everydaytourist.ca/calgary-visitor-information/2018/5/10/university-of-calgarys-public-art-gets-no-respect (2018 photos, seen 2026-12-23): body and head close up
 
 Budget: one mesh, the shared trim material; sizes and triangles in meta.json.

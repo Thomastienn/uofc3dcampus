@@ -19,14 +19,19 @@ node/2762720966: name; the model sits 2.7 m WNW of the node, on the yellow frame
 
 Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web search (UCalgary news and art pages, everydaytourist.ca, Avenue Calgary, Waymarking, Herringer Kiss Gallery, the Gauntlet). No Mapillary (needs a key). No free-licence photo of this piece was found, so refs/ holds none.
 
-## Model
+## Model (reworked 2026-12-23)
 
 | Item | Value | Source |
 |---|---|---|
-| Colour | yellow paint, `neutral` x (1.0, 0.78, 0.12) | [seen] aerial |
-| Form | one central 0.3 m I-beam column on a base plate and a small paving pad; deep girder (0.5 m) at ~1.1 m with a stub toward the walk and connection plates; beam at ~2.1 m with a bracket; truss of verticals and diagonals on top to 3.3 m | [seen] UC Geospatial Street View pano 51.0791207,-114.1323167 heading 350, Jul 2026 (view only), sizes scaled from the column |
+| Colour | yellow paint, `neutral` x (1.0, 0.78, 0.12); galvanised bolt heads | [seen] |
+| Column | 0.3 m wide-flange on a base plate with stiffeners, splice plates at mid height, 2.4 x 2.3 m concrete pad | [seen] |
+| Lower level | deep girders west and east, deck with purlins on the west one, hung stubs, south arm with end stiffener and coped beam, round brace up to the column | [seen] |
+| Upper level | south and north girders with cross beams, square-tube truss west, wide-flange truss east with rising top chord, two light open-web joists | [seen]; what stands behind the column [inferred] |
+| Plaque | grey plate with a white rim on a leaning post, south-west. Readable: Presented to the University of Calgary by the Calgary Steel Fabricators Association and Canadian Institute of Steel Construction (Alberta Region) and Iron Workers Local; two columns of donors. Drawn as lines, too small to read at eye level | [seen] |
 | Orientation | beam plane -8 deg from east | [seen] aerial |
-| Plaque | dark lectern south-west of the column, no text modelled | [seen] SV |
-| Previous model | 4 columns, # beam grid and a 3.4 m slab: replaced, not seen in SV | |
+
+Photos used, all view only, saved outside the repo in `local/objects/refs/art-b/`:
+- https://everydaytourist.ca/calgary-visitor-information/2018/5/10/university-of-calgarys-public-art-gets-no-respect (2018 photos, seen 2026-12-23): from the south-west
+- UC Geospatial Street View pano 51.0791207,-114.1323167 heading 350, Jul 2026
 
 Budget: one mesh, the shared trim material; sizes and triangles in meta.json.

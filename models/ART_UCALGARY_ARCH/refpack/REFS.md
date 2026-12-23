@@ -10,12 +10,16 @@ Tags: [osm] OpenStreetMap, [seen] photo or aerial, [inferred] deduced, not seen.
 | Item | Value | Source |
 |---|---|---|
 | Position | node/2762720954 at the crown, over the two carriageways of University Gate | [osm], [seen] aerial |
-| Axis | about 4 degrees CCW from east (east end ~2.8 m north of the west end) | [seen] Esri aerial z20 |
-| Span | ~40 m between springings (39 m of red visible, west end under trees) | [seen] aerial |
-| Abutments | light concrete blocks ~3 x 2.4 m, ~2 m high, under each end | [seen] ref1, ref2; size [inferred] |
-| Rise | crown top 11.3 m above the road (rise/span ~0.24 in ref1/ref2) | [inferred] |
-| Rib | box rib, 0.6 m deep at the crown, 1.4 m at the springings, 1.2 m wide | depth taper [seen] ref1; sizes [inferred] |
-| Colour | bright red paint (University red), matte | [seen] Calgary Public Art Guide photo (view only) |
+| Axis | about 4 degrees CCW from east | [seen] Esri aerial z20 |
+| Span | about 40 m between springings | [seen] aerial |
+| Abutments | light concrete blocks about 3 x 2.4 m, 2 m high | [seen] ref1, ref2; size [inferred] |
+| Rise | crown top 11.3 m above the road (rise/span about 0.24 in ref1/ref2) | [inferred] |
+| Rib | 0.6 m deep at the crown, 1.4 m at the springings, 1.2 m wide; the underside is a trough between two side webs, seen as two flanges with a groove at the east end | [seen] art guide photo; sizes [inferred] |
+| Lettering | none on the arch in any photo (2007, 2021 Street View, art guide). The 2007 roadside sign is not in the later ones | [seen] |
+| Colour | bright red paint, matte | [seen] |
+
+Photos used, all view only, saved outside the repo in `local/objects/refs/art-b/`:
+- https://www.calgarypublicartguide.com/works/the-arch (seen 2026-12-23): red arch in the snow from the south
 
 Compare: renders/cmp_ref1_arch2.jpg (camera matched by eye; the photo predates the red paint).
 Not modelled: "The University of Calgary" sign, the time capsule, lamp posts.
