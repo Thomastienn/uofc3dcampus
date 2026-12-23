@@ -246,6 +246,7 @@ bind({
   closest: search.closest,
   pickRoom: pickSpot,
   showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.closest(q, true, true) as Spot[]) } }),
+  showOpen: (open) => { const s = ui.get().shown; if (s) shown.show(open ?? s.spots), ui.set({ shown: { q: s.q, spots: s.spots, ...(open && { open }) } }); },
   clearShown,
   route: (from, to) => (clearShown(), route.to(from, to).then(noteFound)),
   starts: startRows(campus, search),

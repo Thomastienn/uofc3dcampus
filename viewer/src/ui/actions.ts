@@ -18,6 +18,8 @@ export interface Actions {
   pickRoom(r: Spot): void;
   /** Pin the best-matching rooms and places of the search for q on the map at once (map/places/shown.ts). */
   showAll(q: string): void;
+  /** Pin only these of the shown spots, the ones open now; null: all of them again. */
+  showOpen(open: Spot[] | null): void;
   clearShown(): void;
   /** Resolves once the route is found, or found to have no way. */
   route(from: Spot, to: Spot): Promise<void>;
