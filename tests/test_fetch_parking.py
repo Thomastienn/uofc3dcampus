@@ -1,10 +1,13 @@
+import json
 import sys
 from pathlib import Path
 
+import numpy as np
 from shapely.geometry import box
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import fetch_parking as fp  # noqa: E402
+import predict  # noqa: E402
 
 LAT, LON = 51.078, -114.13
 GROUNDS = box(LON - 0.01, LAT - 0.01, LON + 0.01, LAT + 0.01)
@@ -105,3 +108,33 @@ def test_build_keeps_each_photos_count_and_what_day_it_shows():
     assert lot9["photos"] == {"2023": 40, "2024": 60, "2026": 100}
     assert lot9["expect"] == {"summer": 0.42, "term": 0.83, "exams": 0.62} and lot9["seen"] == {"cars": 100}  # of 120 stalls
     assert [(p["year"], p["when"], p["guess"]) for p in fp.photo_list(photos)] == [("2023", "summer", True), ("2024", "summer", False), ("2026", "term", False)]
+
+
+def test_no_fitted_estimate_of_stalls_beats_the_constant_on_lots_osm_has_a_count_for():
+    """Each lot guessed from the others. Only lots as large as those estimated in data/parking.json (490 m2 and up)."""
+    lots = {}
+    for e in json.loads((fp.DATA / "osm_all.json").read_text())["elements"]:
+        t = e["tags"]
+        if t.get("amenity") == "parking" and t.get("capacity", "").isdigit() and t.get("parking", "surface") in ("surface", "street_side"):
+            points = lambda line: [{"lat": lat, "lon": lon} for lat, lon in line]  # noqa: E731
+            s = fp.shape({"type": "way" if "line" in e else "relation" if "members" in e else "node", "geometry": points(e.get("line", [])),
+                          "members": [{**m, "geometry": points(m["line"])} for m in e.get("members", []) if "line" in m]})
+            if s.area >= 490:
+                lots[e["osm"]] = s.area, s.length, int(t["capacity"])
+    area, edge, count = np.array(list(lots.values()), float).T
+    half = edge / 4
+    size = np.log(area)
+    width = np.log(area / (half + np.sqrt(np.maximum(half ** 2 - area, 0))))  # of the rectangle with this area and outline
+    per = np.log(area / count)
+
+    def fitted(*numbers):
+        x = np.stack([np.ones(len(per)), *numbers], 1)
+        others = [np.arange(len(per)) != i for i in range(len(per))]
+        return np.array([x[i] @ np.linalg.lstsq(x[o], per[o])[0] for i, o in enumerate(others)])
+    median = np.array([np.median(np.delete(per, i)) for i in range(len(per))])
+    used = abs(np.log([fp.stalls([{"tags": {}, "area": a}])["n"] for a in area]) - np.log(count))
+    assert len(lots) >= 10 and used.mean() < 0.25  # off by a factor of 1.3 on average
+    for name, guess in {"median": median, "power law": fitted(size), "power law and width": fitted(size, width)}.items():
+        gain = predict.better(used, abs(per - guess), list(lots))
+        print(f"{len(lots)} lots, {name}: {used.mean():.3f} now, {abs(per - guess).mean():.3f} fitted, gain {gain}")
+        assert gain[1] <= 0, name

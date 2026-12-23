@@ -15,12 +15,14 @@ export interface LotKind { id: string; label: string; detail: string; public: "a
 /** name: the university's ("Lot 10", "NOR"); label: what a code stands for ("North Oval"). stalls: OSM's count, or an
  *  estimate from the lot's area (basis). seen: the cars counted on the aerial photo of data/parking_seen.json; null when not counted.
  *  photos: cars counted on each year's photo (Parking.photos); expect: the share of stalls likely taken at midday on each kind of day,
- *  from all those photos (a guess; exams has no photo), null without a class-day photo.
+ *  from all those photos (a guess; exams has no photo), null without a class-day photo. expectRange: the lowest and highest share likely,
+ *  held by 8 lots in 10 on past photos; only for the kinds of day it held on when tested (not class days).
  *  attrs: its row of the university's map layer, whose DETAILS may say a kind the pages do not. */
 export interface Lot {
   name: string; label: string | null; x: number; z: number; kinds: LotKind[];
   stalls: { n: number; basis: "osm" | "estimate"; accessible?: number } | null; seen?: { cars: number } | null;
   photos?: Record<string, number>; expect?: Partial<Record<DayKind, number>> | null;
+  expectRange?: Partial<Record<DayKind, [number, number]>>;
   attrs: { DETAILS?: string | null } | null; osm: { id?: string; tags: { name?: string } }[];
 }
 /** One year's aerial photo. day: the day it was flown over campus, null when not known (guess then says which it likely was in why).
@@ -30,10 +32,11 @@ export interface Photo { year: string; day: string | null; when: "term" | "summe
 export type DayKind = "term" | "exams" | "summer" | "off";
 /** A term and its undergraduate classes, first and last day ("2026-09-01"). */
 export interface Term { name: string; start: string; end: string; classes: [string, string] }
-/** checked: the day the pages were read; osmRead: the day OSM was; publicAfter: the hour "later" lots open to everyone on a weekday. */
+/** expectMiss: how far off Lot.expect was on average, as a share of a lot, tested on the newest photo of each kind of day.
+ *  checked: the day the pages were read; osmRead: the day OSM was; publicAfter: the hour "later" lots open to everyone on a weekday. */
 export interface Parking {
   formatVersion: 1; checked: string; osmRead: string; ratesYear: string; sources: { find: string; rates: string }; credits: Credit[];
-  publicAfter: number; payment: string[]; lots: Lot[]; photos?: Photo[]; terms?: Term[];
+  publicAfter: number; payment: string[]; lots: Lot[]; photos?: Photo[]; terms?: Term[]; expectMiss?: Partial<Record<DayKind, number>>;
 }
 
 export const lotName = (l: Lot) => (l.label ? `${l.label} (${l.name})` : l.name);
@@ -84,6 +87,13 @@ export function ratesRow(p: Parking): FactSource | undefined {
   return c && { ...row(c, "Who may park, and rates"), url: p.sources.rates, date: readOn(p.checked) };
 }
 
+/** How far off the guesses of how full were, or "" where not tested: a driver told "some room" should know how much to trust it. */
+function missSay({ expectMiss: m }: Parking): string {
+  if (m?.term == null || m.summer == null || m.off == null) return "";
+  const [term, summer, off] = [m.term, m.summer, m.off].map((s) => `${Math.round(s * 100)}%`);
+  return ` Tested on newer photos, guesses were off by ${term} of the spaces on a class day, ${summer} in summer and ${off} on a day off.`;
+}
+
 /** Each source behind a lot's card, with what it leaves out. */
 export function lotSources(l: Lot, p: Parking, a: AcademicDates | null): FactSource[] {
   const s = l.stalls, credit = (start: string) => p.credits.find((c) => c.what.startsWith(start));
@@ -96,7 +106,7 @@ export function lotSources(l: Lot, p: Parking, a: AcademicDates | null): FactSou
     s ? osmRow("Number of spaces", guess ? "guess" : "fact", guess ? "Estimated from the lot’s paved area, and never below the cars seen on the photo." : undefined)
       : osmRow("Number of spaces", "unknown", "This source gives no count for this lot."),
     s && l.seen && photo && {
-      ...row(photo, "How full at midday", "guess", `Cars counted by software on ${years > 1 ? `${years} years of aerial photos` : "an aerial photo"}.`), date: "latest photo September 2026",
+      ...row(photo, "How full at midday", "guess", `Cars counted by software on ${years > 1 ? `${years} years of aerial photos` : "an aerial photo"}.${l.expect ? missSay(p) : ""}`), date: "latest photo September 2026",
     },
     a && (l.expect || l.kinds.some((k) => k.public === "later")) && { ...row(a.credits[0], "Holidays and term breaks"), date: readOn(a.fetched) },
   ].filter((x): x is FactSource => !!x);
