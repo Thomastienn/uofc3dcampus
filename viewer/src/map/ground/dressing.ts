@@ -227,9 +227,10 @@ export async function loadMap(st: Stage) {
   };
   onYearCars((cars) => ((past = cars), park()));
   const stopItems = [
-    { url: "/models/_props/bus_shelter.glb", at: stops.filter((s) => s.shelter) },
-    { url: "/models/_props/shelter_bench.glb", at: stops.filter((s) => s.shelter && s.bench) },
-    { url: "/models/_props/bus_sign.glb", at: stops.filter((s) => !s.shelter) },
+    { url: "/models/_props/bus_shelter.glb", at: stops.filter((s) => s.shelter && !s.post) },
+    { url: "/models/_props/shelter_bench.glb", at: stops.filter((s) => s.shelter && s.bench && !s.post) },
+    { url: "/models/_props/bus_sign.glb", at: stops.filter((s) => !s.shelter && !s.post) },
+    { url: "/models/_props/stop_post.glb", at: stops.filter((s) => s.post) },
   ];
   const propEntries = Object.entries(propData);
   /** A kind's copies, each on the map surface under it. */

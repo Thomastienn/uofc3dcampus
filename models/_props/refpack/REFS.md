@@ -28,6 +28,7 @@ Three LOD tiers per kind (propkit, models/_tools/PROPS.md): hi adds the small pa
 | pay_shelter | Lot 32 pay station: four-bay shelter open to the front, five grey posts a side, glass back and ends, curved green glass roof (eave 2.35 m, peak 2.55 m) overhanging the front, a red pay machine per bay, pad running SW under the help phone, four yellow bollards in front; PAY HERE lettering left out | footprint 5.0 x 2.5 m OSM way/1353419647; look [seen] Street View Jul 2026 |
 | bus_shelter | Calgary Transit glass shelter 3.8 x 1.7 x 2.56 m on a pad: dark frame and roof, glass back and end walls, frit band, stop sign pole beside the right end | footprint, colours and sign plate as the boxes viewer/src/map/ground/dressing.ts drew (shelter=yes stops); details [inferred] |
 | bus_sign | grey pole 2.8 m, blue plate 0.45 x 0.55 m at 2.55 m (route face drawn by the viewer), timetable case | as dressing.ts sign(); Calgary Transit blue [inferred] |
+| stop_post | terminal stop post 3.95 m: square galvanized post, white route plate 0.55 x 0.6 m over a smaller stop plate, both faces (lettering drawn by the viewer), timetable case | Brentwood bus loop [seen City aerial Sep 2026, Flickr jk-yyc Jan 2025 - Feb 2026, Street View Jul 2026: ../STR_BRENTWOOD_BUS/refpack/REFS.md]; plate sizes about 10 cm |
 | shelter_bench | 2.2 x 0.4 m bench, three boards on two pedestals, against the shelter back wall, origin at the shelter origin | as dressing.ts (bench=yes stops) |
 
 The outdoor gym station has no kind here: models/SPT_FITNESS_DC covers it.

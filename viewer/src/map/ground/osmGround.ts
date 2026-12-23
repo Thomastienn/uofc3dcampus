@@ -3,7 +3,7 @@
 import type { Color, Point } from "../../../../schema/floorplan";
 import { Batch, inside } from "../../geometry.ts";
 import { barriers } from "./barriers/build.ts";
-import { bleachers, PAVING, PLACED, SURFACES, treads } from "./outdoor.ts";
+import { bleachers, PAVING, PLACED, POSTS, SURFACES, treads } from "./outdoor.ts";
 import { FURNITURE, SIGNALS } from "./furniture.ts";
 import { kerb, nearest, props, segDist, settleAll, settler, type Seg, type Settle } from "./placing.ts";
 import { away, hash, leafOf, mergeTrees, plantRow, scatter, type Plant, type Top } from "./planting.ts";
@@ -97,8 +97,8 @@ export interface OsmGround {
 
 /** Map markers in world metres; turn is three.js rotation.y. Stops face the road (local +z), trains run along local +x. */
 export interface Marks {
-  /** y: the map surface it stands on, m over the terrain height. */
-  stops: { x: number; z: number; y?: number; turn: number; name: string; ref: string | null; routes: string | null; shelter: boolean; bench: boolean }[];
+  /** y: the map surface it stands on, m over the terrain height; post: a terminal's tall sign post, its shelter part of a model (outdoor.ts POSTS). */
+  stops: { x: number; z: number; y?: number; turn: number; name: string; ref: string | null; routes: string | null; shelter: boolean; bench: boolean; post?: boolean }[];
   stations: { x: number; z: number; name: string }[];
   /** sub: what the lot is, on the university's own lots put in at run time (map/places/parking/parking.ts). */
   lots: { x: number; z: number; name: string; sub?: string }[];
@@ -126,6 +126,8 @@ const r1 = (v: number) => Math.round(v * 10) / 10, r2 = (v: number) => Math.roun
 /** Markers: stops on the kerb clear of the ways and buildings, short station and lot names, and one train per station on the track at its first stop position. */
 export function marks(doc: OsmGround, roads: Seg[], rails: Seg[], settle: Settle = settler(roads, [])): Marks {
   const stand = (s: OsmGround["stops"][number]) => {
+    const post = POSTS.at[s.ref ?? ""];
+    if (post) { const [x, z] = project(post); return { x: r1(x), z: r1(z), y: POSTS.y, turn: r2(Math.PI - POSTS.dir * Math.PI / 180), post: true }; }
     const { x, z, turn } = kerb(project(s.at), roads), kind = s.shelter ? "bus_shelter" : "bus_sign";
     const [sx, sz] = settleAll(kind, [x, z, turn], settle);
     return { x: sx ?? x, z: sz ?? z, turn };
@@ -261,6 +263,6 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   /** The surface each prop stands on, per kind in the order of `props`. */
   const propY = Object.fromEntries(Object.entries(placed).map(([k, v]) => [k, Array.from({ length: v.length / 3 }, (_, i) => footing(heights, v[3 * i], v[3 * i + 1]))]));
   const { stops, ...rest } = marks(doc, segsOf("road"), segsOf("rail"), settle);
-  return { tiles: [...tiles.values()], upright, heights, trees, treeKinds, cars, marks: { ...rest, stops: stops.map((s) => ({ ...s, y: footing(heights, s.x, s.z) })) },
+  return { tiles: [...tiles.values()], upright, heights, trees, treeKinds, cars, marks: { ...rest, stops: stops.map((s) => ({ ...s, y: s.y ?? footing(heights, s.x, s.z) })) },
     props: placed, propY };
 }
