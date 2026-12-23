@@ -2,22 +2,22 @@
 import type { Built, BuiltFloor } from "../campus/scene";
 import type { join, Opened } from "./indoor/floor";
 import type { Parts, interiors } from "./interiors";
-import type { Pace } from "../paced";
+import { paced, type Pace, type Steps } from "../paced";
 
 type Rooms = Pick<ReturnType<typeof interiors>, "load" | "open">;
 /** `ready` settles once built, `opened` is the same then. `link`: what joins it to the floor walked. Hidden without one. */
 export interface Near { b: Built; f: BuiltFloor; pace: Pace; ready?: Promise<Opened>; opened?: Opened; joins?: typeof join; link?: ReturnType<typeof join> }
 
-/** `before(code)`: called while the building's model still stands. `changed(drawn)`: another floor is ready, or (`drawn`) other floors are drawn.
+/** `before(code)`: done while the building's model still stands. `changed(drawn)`: another floor is ready, or (`drawn`) other floors are drawn.
  * `rise(f)`: a floor's height in the world. */
-export function around({ load, open }: Rooms, before: (code: string) => void, rise: (f: BuiltFloor) => number, changed: (drawn: boolean) => void) {
+export function around({ load, open }: Rooms, before: (code: string) => Steps<void>, rise: (f: BuiltFloor) => number, changed: (drawn: boolean) => void) {
   const kept = new Map<string, Near>(), lost = new Set<string>();
   let walked: Opened | null = null, busy = false, taken: Near | null = null;
 
   /** Load and build it, or what is under way. */
   function start(n: Near) {
     return n.ready ??= load(n.b, n.f).then(async (parts: Parts) => {
-      before(n.b.id);
+      await paced(before(n.b.id), n.pace, `doors ${n.b.id}`);
       n.joins = parts[0].join;
       n.opened = await open(n.b, n.f, parts, n.pace);
       n.opened.show(false);
