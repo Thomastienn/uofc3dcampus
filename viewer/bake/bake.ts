@@ -229,7 +229,9 @@ if (existsSync(DATA + "osm_ground.json")) {
   const osm = read("osm_ground.json");
   const doc = { ...osm, props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
     homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring),
-    lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [] };
+    lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
+    spaces: existsSync(DATA + "osm_all.json") ? read("osm_all.json").elements.filter((e: { line?: number[][]; tags?: Record<string, string> }) => e.line && e.tags?.parking_space === "disabled")
+      .map((e: { line: number[][]; tags: Record<string, string> }) => ({ ring: e.line, n: Number(e.tags.capacity) || 1 })) : [] };
   const { tiles, upright, heights, trees, treeKinds, cars, marks, props, propY } = bakeOsmGround(doc, land);
   const header = binWriter().pack({ format: "footing" });
   write("bin/footing.bin", gzipSync(Buffer.concat([header, heights]), { level: 9 }));

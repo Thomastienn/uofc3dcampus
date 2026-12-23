@@ -7,6 +7,10 @@ import { bleachers, DROPPED, PAVING, PLACED, SURFACES, treads } from "./outdoor.
 import { FURNITURE, SIGNALS } from "./furniture.ts";
 import { kerb, nearest, props, segDist, settleAll, settler, type Seg, type Settle } from "./placing.ts";
 import { away, hash, leafOf, mergeTrees, plantRow, scatter, type Plant, type Top } from "./planting.ts";
+import { clearCars, type Stall } from "./paint/lots.ts";
+import { coat } from "./paint/coat.ts";
+import { groundPaint, painted, TONES } from "./paint/paint.ts";
+import { HATCHED } from "./paint/seen.ts";
 import { roadDetails, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 import { bakeFooting, footing } from "../../explore/footing.ts";
@@ -50,7 +54,6 @@ export function lineWidth(l: Pick<OsmGround["lines"][number], "kind" | "highway"
 }
 const UNDER_BED = -0.28; // m over the terrain: the flat strip under the track rail/draw.ts lays, seen at Very low
 const STEP_EDGE = 0xa9a59c; // stair treads over the path colour
-const PAINT = 0xf4f4ef; // road paint: crosswalks, stop bars
 const STALL_W = 2.7, STALL_D = 5.5, AISLE = 7; // m: parking stall width and depth, aisle between double rows
 const CAR_FILL = 0.65; // share of stalls taken
 // shortcut: bicycle_parking shares the "parking" kind, so lots under this are skipped as likely bike racks; split the kind in osm_kinds.py on the next refetch
@@ -68,7 +71,7 @@ export const project = ([lat, lon]: number[]): Point => [(lon - LON0) * RAD * R 
 type Tags = Record<string, string>;
 export interface OsmGround {
   areas: { osm?: string; kind: MapKind; rings: number[][][]; tags?: Tags }[];
-  lines: { kind: "road" | "path" | "rail"; highway: string | null; line: number[][]; oneway?: boolean; crossing?: boolean;
+  lines: { osm?: string; kind: "road" | "path" | "rail"; highway: string | null; line: number[][]; oneway?: boolean; crossing?: boolean;
     /** OSM lanes (roads) and width (m) tags, when tagged as plain numbers. */
     lanes?: number; width?: number; tags?: Tags }[];
   trees: { at: number[]; tags: Tags }[];
@@ -92,6 +95,8 @@ export interface OsmGround {
   crossings?: { at: number[]; style: string; signals: boolean; dir: number | null }[];
   signals?: { at: number[]; dir: number | null }[];
   signs?: { kind: string; at: number[]; dir: number | null }[];
+  /** Outlines of the mapped accessible parking spaces and how many cars each holds (data/osm_all.json). */
+  spaces?: { ring: number[][]; n: number }[];
   /** Outlines of the campus buildings (data/osm.json), [lat, lon]: no prop stands in one. */
   homes?: number[][][];
 }
@@ -149,8 +154,9 @@ export function marks(doc: OsmGround, roads: Seg[], rails: Seg[], settle: Settle
 }
 
 /** Parked cars in a lot: double rows of stalls along its longest edge, some empty, none on a road or path. Flat x, z, heading.
- *  Given plugs (and a lot of PLUG_LOT up), adds a plug_post (flat x, z, turn) every second stall on the head line of each double row. */
-export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[]): number[] {
+ *  Given plugs (and a lot of PLUG_LOT up), adds a plug_post (flat x, z, turn) every second stall on the head line of each double row.
+ *  Given stalls, adds every stall, taken or not (paint/lots.ts). */
+export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[], stalls?: Stall[]): number[] {
   const outer = rings[0];
   let ux = 1, uz = 0, best = 0, area = 0;
   for (let i = 1; i < outer.length; i++) {
@@ -178,6 +184,7 @@ export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[]): num
         if (![[-1, -2.4], [1, -2.4], [1, 2.4], [-1, 2.4]].every(([du, dv]) => inLot([u + du, v + dv]))) continue;
         const p: Point = [u * ux - v * uz, u * uz + v * ux];
         if (near.some((s) => segDist(p, s) < s[2] + 1.2)) continue;
+        stalls?.push({ p, u: [ux, uz], row: j, i });
         // post on the head line (row 0's far end, shared with row 1) at the line between this stall and the one before, outlets along v
         if (plugs && !row && i % 2) {
           const q: Point = [p[0] - ux * STALL_W / 2 - uz * STALL_D / 2, p[1] - uz * STALL_W / 2 + ux * STALL_D / 2];
@@ -205,7 +212,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   const wood: Plant[] = [];
   const lines = doc.lines.map((l) => ({ ...l, pts: l.line.map(project), w: lineWidth(l) }));
   const segs = lines.flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
-  const cars: number[] = [], plugs: number[] = [];
+  const cars: number[] = [], plugs: number[] = [], stalls: Stall[][] = [];
   for (const a of doc.areas) {
     const rs = a.rings.map((r) => r.map(project));
     const k = MAP_KINDS[a.kind];
@@ -214,7 +221,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
     if (paving) at(rs[0][0]).fill(rs, k.y + 0.01, rgb(paving));
     if (a.kind === "wood") wood.push(...scatter(rs));
     const [lat, lon] = a.rings[0][0], [la0, la1, lo0, lo1] = PLUG_BOX;
-    if (a.kind === "parking") cars.push(...park(rs, segs, lat > la0 && lat < la1 && lon > lo0 && lon < lo1 ? plugs : undefined));
+    if (a.kind === "parking") cars.push(...park(rs, segs, lat > la0 && lat < la1 && lon > lo0 && lon < lo1 ? plugs : undefined, painted([lat, lon]) ? stalls[stalls.push([]) - 1] : undefined));
   }
   for (const { pts, w, kind, highway, crossing, tags } of lines) {
     const k = MAP_KINDS[kind], color = rgb(colorOf({ kind, tags }));
@@ -231,9 +238,15 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   }
   const road = roadDetails({ crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
     signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })) }, lanes);
-  for (const q of road.paint) at(q[0]).fill([q], MAP_KINDS.road.y + 0.01, rgb(PAINT));
-  const heights = bakeFooting(tiles.values());
+  const heights = bakeFooting(tiles.values()); // before the paint, a coat no one stands higher on
+  for (const q of road.paint) at(q[0]).fill([q], MAP_KINDS.road.y + 0.01, rgb(TONES.white));
   for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
+  const near = lines.filter((l) => l.line.some(painted));
+  for (const { ring, color, on } of groundPaint({ lanes, stalls, stall: [STALL_W, STALL_D],
+    ways: near.filter((l) => l.kind === "road").map((l) => ({ id: l.osm ?? "", cls: l.highway ?? "", pts: l.pts, h: l.w / 2, one: !!l.oneway, tags: l.tags ?? {} })),
+    paths: near.filter((l) => l.kind === "path" && l.tags?.cycle_network && !l.crossing).map((l) => l.pts),
+    crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
+    spaces: (doc.spaces ?? []).map((s) => ({ n: s.n, ring: s.ring.map(project) })) })) coat(at(ring[0]), ring, MAP_KINDS[on].y + 0.01, rgb(TONES[color]), ground);
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   // every barrier in one batch of its own (upright, so not draped): one draw call
   const main = ([lat, lon]: number[]) => lat > BARRIER_BOX[0] && lat < BARRIER_BOX[1] && lon > BARRIER_BOX[2] && lon < BARRIER_BOX[3];
@@ -266,6 +279,6 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   /** The surface each prop stands on, per kind in the order of `props`. */
   const propY = Object.fromEntries(Object.entries(placed).map(([k, v]) => [k, Array.from({ length: v.length / 3 }, (_, i) => footing(heights, v[3 * i], v[3 * i + 1]))]));
   const { stops, ...rest } = marks(doc, segsOf("road"), segsOf("rail"), settle);
-  return { tiles: [...tiles.values()], upright, heights, trees, treeKinds, cars, marks: { ...rest, stops: stops.map((s) => ({ ...s, y: footing(heights, s.x, s.z) })) },
+  return { tiles: [...tiles.values()], upright, heights, trees, treeKinds, cars: clearCars(cars, HATCHED), marks: { ...rest, stops: stops.map((s) => ({ ...s, y: footing(heights, s.x, s.z) })) },
     props: placed, propY };
 }

@@ -6,19 +6,20 @@ import { PAVING, SURFACES } from "../../map/ground/outdoor.ts";
 type RGB = readonly [number, number, number];
 
 export const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const WATER = 0.15, SOFT = 0.015, NEAR = 0.01;
+const WATER = 0.15, PALE = 0.45, SOFT = 0.015, NEAR = 0.01;
 /** Plain plaza fills, linear as Batch.fill stores them: the OSM plaza and its paving (outdoor.ts PAVING, SURFACES). */
 const PLAZA = [MAP_KINDS.plaza.color, ...Object.values(PAVING), ...Object.values(SURFACES.plaza!)].map((h) => [h >> 16, (h >> 8) & 255, h & 255].map((v) => toLinear(v / 255)));
-/** A map fill's colour (map/osmGround.ts MAP_KINDS: vertex colour bytes / 255, as the shader sees them): water (blue over red),
+/** A map fill's colour (map/osmGround.ts MAP_KINDS: vertex colour bytes / 255, as the shader sees them): water (pale, blue over red: a deeper blue is the paint of
+ *  an accessible parking space),
  *  soft ground where snow lies (green over red and blue: grass, woods, pitches, the land), plaza (cleared in part in winter),
  *  else paved (plowed). */
 export function groundKind([r, g, b]: RGB) {
-  if (b - r > WATER && b >= g) return "water";
+  if (b - r > WATER && b >= g && g > PALE) return "water";
   if (g - Math.max(r, b) > SOFT) return "soft";
   return PLAZA.some((p) => Math.hypot(r - p[0], g - p[1], b - p[2]) < NEAR) ? "plaza" : "paved";
 }
 export const GROUND_GLSL = `
-float lifeIsWater(vec3 c) { return step(${WATER}, c.b - c.r) * step(c.g, c.b); }
+float lifeIsWater(vec3 c) { return step(${WATER}, c.b - c.r) * step(c.g, c.b) * step(${PALE}, c.g); }
 float lifeIsSoft(vec3 c) { return (1.0 - lifeIsWater(c)) * step(${SOFT}, c.g - max(c.r, c.b)); }
 float lifeIsPlaza(vec3 c) {
   float p = 0.0;
