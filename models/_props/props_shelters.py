@@ -117,7 +117,7 @@ def bus_shelter(P):
     _route_map(P, 0.75, 1.35, 1.0, 1.9, 0.7)
 
 
-ROOF_GLASS = ("white", (0.42, 0.58, 0.51))      # green-tinted roof glass (opaque: the props share one material)
+ROOF_GLASS = ("white", (0.27, 0.43, 0.36))      # green-tinted roof glass (opaque: the props share one material)
 PAY_RED = ("white", (0.86, 0.20, 0.12))         # pay machines
 PAY_FACE = ("white", (0.80, 0.80, 0.77))
 BOOT = ("white", (0.12, 0.16, 0.36))            # dark blue post feet
