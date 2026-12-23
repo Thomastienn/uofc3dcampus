@@ -115,38 +115,56 @@ body:has(.drop-preview) .labels .tag[data-id] {
   z-index: 5;
   translate: -50% calc(-100% - 0.375rem);
 }
-/* Keep the map visible between the controls. Search wins over the underlying details card. */
-.overlay .ui-search {
-  flex: none;
-  max-height: calc(100dvh - 2 * var(--spacing-3));
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.ui-search .ui-results, .ui-card {
+.ui-chips, .ui-results, .ui-card {
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-.ui-search.ui-overview .ui-chips {
-  display: flex;
-  padding-inline: 0;
-  padding-bottom: 0;
+/* a topic: its disc over its name, the whole cell the button. As ui-action (card/card.css) */
+.overlay .ui-topic {
+  height: auto;
+  min-width: 0;
+  padding: var(--spacing-1) 0;
+  font-size: var(--font-size-sm);
 }
-.ui-search.ui-overview:not(.ui-focus) .ui-chips > button {
-  flex: auto;
-  padding-inline: var(--spacing-2); /* four fit one row */
+.ui-topic > span:has(.ui-disc) {
+  flex-direction: column;
+  gap: var(--spacing-1);
 }
-/* the first three and More, the last button */
-.ui-search.ui-overview:not(.ui-focus) .ui-chips > button:nth-of-type(n+4):not(:last-of-type) {
-  display: none;
+.ui-topic span:has(> .ui-disc) {
+  width: auto;
+  height: auto;
 }
-.ui-search.ui-focus .ui-chips {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.ui-recent {
+  padding-inline: var(--spacing-3);
 }
-.ui-search.ui-focus .ui-chips > button {
-  justify-content: start;
+/* a filter that reads as one while off too */
+.overlay .ui-filter {
+  border-radius: var(--radius-full);
 }
-.ui-card, .ui-search, .ui-locate > button, .ui-floors {
+.overlay .ui-filter:not([aria-pressed="true"]) {
+  background-color: var(--color-background-muted);
+}
+.overlay .ui-filter[aria-pressed="true"] {
+  background-color: var(--color-background-green);
+  color: var(--color-text-green);
+}
+/* the topics on the map: white pills in one row, to the screen's edge, so the last is cut and reads as one of more */
+.overlay .ui-strip {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: var(--spacing-1);
+}
+.ui-strip[data-hidden] {
+  visibility: hidden;
+}
+.overlay .ui-pill {
+  flex: none;
+  border-radius: var(--radius-full);
+  background-color: var(--color-background-card);
+  box-shadow: var(--shadow-med);
+}
+.ui-card, .ui-field, .ui-drop, .ui-locate > button, .ui-floors {
   box-shadow: var(--shadow-med);
 }
 .ui-floors button {
@@ -179,6 +197,11 @@ body:has(.drop-preview) .labels .tag[data-id] {
     left: var(--spacing-4);
     max-height: calc(100dvh - 2 * var(--spacing-4));
   }
+  /* past the card's edge, over the map */
+  .ui-strip {
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--spacing-4));
+  }
   .overlay .ui-locate {
     bottom: var(--spacing-4);
     right: var(--spacing-4);
@@ -191,14 +214,14 @@ body:has(.drop-preview) .labels .tag[data-id] {
   .overlay .ui-left {
     top: max(var(--spacing-2), env(safe-area-inset-top));
   }
-  .overlay .ui-search {
+  .overlay .ui-field {
     padding: var(--spacing-1);
+  }
+  .ui-strip {
+    margin-inline: calc(-1 * var(--spacing-2));
+    padding-inline: var(--spacing-2);
   }
   .overlay .ui-locate {
     padding-bottom: env(safe-area-inset-bottom);
-  }
-  .ui-search .ui-chips {
-    max-height: 40dvh; /* five rows, More the last, on a short phone too */
-    overflow-y: auto;
   }
 }

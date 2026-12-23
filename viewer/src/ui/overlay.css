@@ -19,18 +19,31 @@
 .ui-left > * {
   pointer-events: auto;
 }
+.ui-left > .ui-top {
+  pointer-events: none;
+}
+.ui-top > * {
+  pointer-events: auto;
+}
 .ui-search {
+  position: relative;
+  z-index: 1; /* its dropped card, over what comes after it */
+}
+.ui-field, .ui-drop {
   border-radius: var(--radius-container);
+}
+/* the topics or the results: over the strip, and the card under it on a desktop */
+.ui-drop {
+  position: absolute;
+  top: calc(100% + var(--spacing-1));
+  inset-inline: 0;
 }
 .ui-results {
   max-height: min(50dvh, 22rem);
 }
-/* search suggestions: only while the search field (or a chip) has focus; they wrap, so every label stays whole */
 .ui-chips {
-  display: none;
-}
-.ui-search.ui-focus .ui-chips {
-  display: flex;
+  max-height: min(70dvh, 32rem);
+  overflow-y: auto;
 }
 .ui-card {
   overflow-y: auto;
@@ -174,8 +187,12 @@
     right: var(--spacing-2);
     transform: none;
   }
+  /* clear of the keyboard */
   .ui-results {
-    max-height: 30dvh;
+    max-height: 38dvh;
+  }
+  .ui-chips {
+    max-height: 48dvh;
   }
   .ui-locate {
     right: var(--spacing-2);

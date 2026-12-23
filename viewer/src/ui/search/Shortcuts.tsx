@@ -1,9 +1,20 @@
-// The shortcuts under the empty search field: what most people look for as buttons, everything else search finds under More.
+// What search offers before anything is typed: a strip of chips on the map, and under the empty field the places used lately and a
+// grid of topics, with everything else search finds under More.
 import { Button } from "@astryxdesign/core/Button";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
+import { Grid } from "@astryxdesign/core/Grid";
 import { HStack } from "@astryxdesign/core/HStack";
-import { Accessibility, Armchair, Banknote, Bike, Bus, CalendarCheck, CalendarClock, CalendarDays, ChartNoAxesColumn, Coffee, Droplet, Dumbbell, Ellipsis, Footprints, Gauge, GraduationCap, House, Info, LampDesk, Microwave, Palette, ShoppingBag, Siren, SquareParking, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Utensils, Waves } from "lucide-react";
+import { List } from "@astryxdesign/core/List";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import { ChartNoAxesColumn, Ellipsis, Gauge } from "lucide-react";
+import { useState } from "react";
+import { HitItem } from "../../map/places/cards/SpotItem";
+import { findRecent, readRecent } from "../../route/start/recent";
+import { Disc } from "../card/Disc";
 import { size } from "../Header";
+import { actions, hitKey, type Hit } from "../store";
+import { MORE, TOPICS, type Topic } from "./topics";
 
 /** A panel picked in More's menu: the menu gives the focus back to its button, which would keep the shortcuts open over the panel. */
 const then = (open: () => void) => () => {
@@ -11,35 +22,42 @@ const then = (open: () => void) => () => {
   requestAnimationFrame(() => document.querySelector<HTMLElement>(".ui-chips :focus")?.blur());
 };
 
-type Search = [label: string, q: string, icon: typeof Bus];
-/** "staff " ends in a space: a name or a unit is typed on after it. */
-const FIRST: Search[] = [["Food", "food", Utensils], ["Washrooms", "washroom", Toilet], ["Parking", "parking", SquareParking], ["Events", "events", CalendarDays], ["Courses", "courses", GraduationCap], ["Book a room", "bookable", CalendarCheck], ["Staff", "staff ", UserRound]];
-const MORE: [title: string, Search[]][] = [
-  ["Places", [["Study spots", "study", LampDesk], ["Coffee", "coffee", Coffee], ["Gyms", "gym", Dumbbell], ["Swimming", "swimming", Waves], ["Shops", "shop", ShoppingBag], ["Student services", "service", Info],
-    ["Residences", "residence", House], ["Theatres", "theatre", Theater], ["Sports fields", "sports", Trophy], ["Public art", "sculpture", Palette], ["Outdoor spots", "outdoors", Trees]]],
-  ["Useful nearby", [["Help phones and first aid", "emergency", Siren], ["Water", "water", Droplet], ["Microwaves", "microwave", Microwave], ["ATMs", "atm", Banknote], ["Benches", "bench", Armchair], ["Automatic doors", "automatic door", Accessibility]]],
-  ["Getting here", [["CTrain", "ctrain", TrainFront], ["Bus stops", "bus", Bus], ["Bike racks", "bike rack", Bike]]],
-];
+/** The topics on the plain map, in one row that scrolls sideways. isHidden: its room is kept. */
+export const Strip = ({ onTopic, isHidden }: { onTopic: (t: Topic) => void; isHidden: boolean }) => (
+  <HStack gap={2} className="ui-strip" data-hidden={isHidden || undefined} role="group" aria-label="Find on campus">
+    {TOPICS.map((t) => <Button key={t.label} size={size} label={t.label} className="ui-pill" onClick={() => onTopic(t)}
+      icon={<t.icon size={16} color={`var(--color-icon-${t.hue})`} />} />)}
+  </HStack>
+);
+
+/** Places used lately on top. */
+const RECENT = 3;
 
 /** onRoute: a route is shown, whose panel stays over Nearby's, Dates' and How busy's. */
-export function Shortcuts({ onRoute, onSearch, onNearest, onDates, onPulse, onNumbers }: { onRoute: boolean; onSearch: (q: string) => void; onNearest: () => void; onDates: () => void; onPulse: () => void; onNumbers: () => void }) {
-  const menu = ([label, q, Icon]: Search) => ({ label, icon: <Icon size={16} />, onClick: () => onSearch(q) });
+export function Shortcuts({ onRoute, onTopic, onPlace, onPulse, onNumbers }: { onRoute: boolean; onTopic: (t: Topic) => void; onPlace: (h: Hit) => void; onPulse: () => void; onNumbers: () => void }) {
+  // as the field was opened: a row coming in later would push the grid from under a finger
+  const [recent] = useState(() => readRecent().flatMap((r) => findRecent(r, actions.search) ?? []).slice(0, RECENT));
   return (
-    // shown while the field or one of these has focus (ui-focus, SearchBar.tsx); mouse down keeps the field's, so a click lands before they hide
-    <HStack gap={1} padding={1} wrap="wrap" className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
-      {/* not a search: the nearest by the walk (NearestPanel) */}
-      {!onRoute && <Button size={size} label="Nearby" icon={<Footprints size={16} />} onClick={onNearest} />}
-      {FIRST.map(([label, q, Icon]) => <Button key={label} size={size} label={label} icon={<Icon size={16} />} onClick={() => onSearch(q)} />)}
-      {!onRoute && <Button size={size} label="Dates" icon={<CalendarClock size={16} />} onClick={onDates} />}
-      <DropdownMenu button={{ label: "More", size, icon: <Ellipsis size={16} /> }} hasChevron={false} menuWidth={240} alignment="end"
-        items={[
-          { type: "section", title: "Campus", items: [
-            // how busy campus is through the day (PulsePanel)
-            ...(onRoute ? [] : [{ label: "How busy?", icon: <Gauge size={16} />, onClick: then(onPulse) }]),
-            { label: "Campus in numbers", icon: <ChartNoAxesColumn size={16} />, onClick: then(onNumbers) },
-          ] },
-          ...MORE.map(([title, searches]) => ({ type: "section" as const, title, items: searches.map(menu) })),
-        ]} />
-    </HStack>
+    // mouse down keeps the field's focus, so a click lands before these hide
+    <VStack gap={2} className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
+      {!!recent.length && <List density="compact" header={<Text type="supporting" color="secondary" className="ui-recent">Recent</Text>}>
+        {recent.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => onPlace(h)} />)}
+      </List>}
+      <Grid columns={4} gap={1}>
+        {TOPICS.filter((t) => !onRoute || !("open" in t)).map((t) => (
+          <Button key={t.label} variant="ghost" label={t.label} className="ui-topic" icon={<Disc icon={t.icon} hue={t.hue} size="lg" />} onClick={() => onTopic(t)} />
+        ))}
+        <DropdownMenu button={{ label: "More", variant: "ghost", className: "ui-topic", icon: <Disc icon={Ellipsis} size="lg" /> }} hasChevron={false} menuWidth={240} alignment="end"
+          items={[
+            { type: "section", title: "Campus", items: [
+              // how busy campus is through the day (PulsePanel)
+              ...(onRoute ? [] : [{ label: "How busy?", icon: <Gauge size={16} color="var(--color-icon-cyan)" />, onClick: then(onPulse) }]),
+              { label: "Campus in numbers", icon: <ChartNoAxesColumn size={16} color="var(--color-icon-cyan)" />, onClick: then(onNumbers) },
+            ] },
+            ...MORE.map(([title, topics]) => ({ type: "section" as const, title,
+              items: topics.map((t) => ({ label: t.label, icon: <t.icon size={16} color={`var(--color-icon-${t.hue})`} />, onClick: () => onTopic(t) })) })),
+          ]} />
+      </Grid>
+    </VStack>
   );
 }
