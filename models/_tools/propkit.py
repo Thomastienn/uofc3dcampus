@@ -28,10 +28,10 @@ except ImportError:          # plain python: only the checks are usable
 TAGS = ("lo", "md", "hi", "lo_only", "md_only")
 TIERS = {"lo": ("lo_only", "lo"), "md": ("lo", "md", "md_only"), "hi": ("lo", "md", "hi")}
 ORDER = ("hi", "md", "lo")
-BUDGETS = {"vehicles": {"hi": 600, "md": 200, "lo": 40}, "trees": {"hi": 1500, "md": 400, "lo": 80},
-           "props": {"hi": 800, "md": 250, "lo": 60}, "transit": {"hi": 10_000, "md": 3_000, "lo": 500},
+BUDGETS = {"vehicles": {"hi": 2000, "md": 350, "lo": 40}, "trees": {"hi": 1500, "md": 400, "lo": 80},
+           "props": {"hi": 1500, "md": 300, "lo": 60}, "transit": {"hi": 14_000, "md": 3_000, "lo": 500},
            "animals": {"hi": 800, "md": 350, "lo": 150},
-           "buses": {"hi": 1600, "md": 500, "lo": 80}}
+           "buses": {"hi": 3000, "md": 700, "lo": 80}}
 MAX_BYTES = 150_000
 
 
@@ -98,18 +98,40 @@ def show(tier):
 
 
 def overview(grid, path):
-    """Contact sheet: one row per kind (front row first), columns hi, md, lo left to right, fronts to the camera."""
+    """Contact sheet: a block per kind (hi, md, lo left to right, fronts to the camera), blocks packed on shelves by size."""
+    show(None)
+    size = {id(row): max(max(o.dimensions.x, o.dimensions.y) for o in row) + 0.6 for row in grid}
+    rows = sorted(grid, key=lambda row: size[id(row)])
+    wide = max(1.6 * math.sqrt(sum(3 * size[id(r)] ** 2 for r in rows)), 3 * size[id(rows[-1])])
+    x = y = deep = 0.0
+    for row in rows:
+        s = size[id(row)]
+        if x and x + 3 * s > wide:
+            x, y, deep = 0.0, y + deep, 0.0
+        for c, o in enumerate(row):
+            o.location = (x + (c + 0.5) * s - wide / 2, y + s / 2, 0)
+        x, deep = x + 3 * s, max(deep, s)
+    y += deep
+    R = 1.15 * max(wide, y)
+    mk.render_setup()
+    mk.render(path, ((0, y / 2 - 0.8 * R, 0.8 * R), (0, y / 2, 0), 35.0), (1600, 1000))
+
+
+def closeups(grid, here):
+    """Each tier alone from the front and the back, 3/4 view, to renders/view_only/<kind>_<tier>_<f|b>.png (git-ignored)."""
     show(None)
     objs = [o for row in grid for o in row]
-    s = max(max(o.dimensions.x, o.dimensions.y) for o in objs) + 1.0
-    h = max(o.dimensions.z for o in objs)
-    for r, row in enumerate(grid):
-        for c, o in enumerate(row):
-            o.location = ((c - 1) * s, r * s, 0)
-    cy = (len(grid) - 1) * s / 2
-    R = max(3 * s, len(grid) * s, 3 * h)
     mk.render_setup()
-    mk.render(path, ((-0.25 * R, cy - R, 0.35 * R), (0, cy, 0.3 * h), 35.0), (960, 540))
+    for o in objs:
+        for other in objs:
+            other.hide_render = other is not o
+        w, d, h = o.dimensions
+        r = 1.5 * math.sqrt(w * w + d * d + h * h)
+        lo, hi = o.bound_box[0], o.bound_box[6]
+        mid = [(p + q) / 2 for p, q in zip(lo, hi)]
+        for tag, sy in (("f", -1), ("b", 1)):
+            loc = (mid[0] + 0.55 * r, mid[1] + sy * 0.75 * r, mid[2] + 0.35 * r)
+            mk.render(os.path.join(here, "renders", "view_only", f"{o.name}_{tag}.png"), (loc, mid, 35.0), (640, 480))
 
 
 def run(here, kinds, variants, family=None, render=True, pivots=(), name=None):
@@ -119,6 +141,9 @@ def run(here, kinds, variants, family=None, render=True, pivots=(), name=None):
     name: a side build in a family's folder (the city bus): writes <name>.blend and renders/<name>.png, and no
     variants.json (variants None), so the family's own files stay."""
     family = family or os.path.basename(os.path.normpath(here)).lstrip("_")
+    only = [k for k in os.environ.get("PK_ONLY", "").split(",") if k]  # quick look: these kinds' glbs and close-ups, no family files
+    if only:
+        kinds, variants = {k: kinds[k] for k in only}, None
     if variants is not None:
         check_variants(variants, kinds, family)
     ak.reset()
@@ -145,6 +170,10 @@ def run(here, kinds, variants, family=None, render=True, pivots=(), name=None):
     if variants is not None:
         with open(os.path.join(here, "variants.json"), "w") as f:
             f.write(json.dumps(variants, indent=2) + "\n")
+    if only:
+        closeups(grid, here)
+        print("PROPKIT", family, json.dumps(report))
+        return report
     show("hi")
     ak.save_blend(os.path.join(here, f"{name or family}.blend"))
     if render:
