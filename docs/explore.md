@@ -50,6 +50,10 @@ None of it is exact, and part of it is a guess:
 - The plans mark no windows. A wall has them where only the outer wall lies behind it, at most 1.5 m thick, on floors at or above the ground floor. Washrooms, shafts and lifts have none, nor do rooms over 200 m² (theatres and gyms) outside the white family. Their size and spacing follow the family. The exterior models are not asked, so a wall that is blank outside can have a window inside.
 - The ground floors of Social Sciences and the Education Classroom Block have one large space without a number. It is drawn as a corridor.
 
+### Seats in the halls
+
+Benches, couches, chairs, stools and cubicles stand in the halls and open areas where the university's list of study spaces has them, such as the row of cubicles in Mathematical Sciences between Earth Sciences and Science Theatres. The list gives the kind, the number of seats (at most 24 are drawn for one row) and a point or the hall. The exact place along the nearest walls and the look are a guess. A row of the list that names no furniture, such as "Hallway", gets none. `viewer/src/interior/roomUse/hallSeats.ts` places them when the data is baked, clear of doors and walking lines, and they show on the map's floor plans too.
+
 ## Signs
 
 Signs hang over the corridors in the building's own colour. At each crossing, over a door across a corridor and along a long corridor, an arrow shows which way the rooms, the nearest stairs, elevator and washrooms, the exits and the next building lie. A sign that would repeat the one before it is left out. The back of a sign names the floor and the building. Stairs and elevators have a board with the floor number over their door, and a pictogram that stands out from the wall. Washrooms have a neutral pictogram, because the plans do not say for whom they are. A room's sign also says what the room is for when a source does.
