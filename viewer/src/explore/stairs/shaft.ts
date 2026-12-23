@@ -5,14 +5,15 @@ import type { Point, SignProp } from "../../../../schema/floorplan";
 import { signBoards } from "../../interior/placeSigns.ts";
 import { Parts } from "../hall/parts.ts";
 import type { Storey } from "./storey.ts";
-import { holesIn, within, type Well } from "./wells.ts";
+import { nearby } from "../indoor/nearby.ts";
+import { holesIn, span, within, type Well } from "./wells.ts";
 
 const SIDE = 0xd9d6cc, RAIL = 0x4a4d50, LID = 0xe9e8e3, PLATE = 0x9c958c, BOARD = "#253b4a";
 const BIT = 0.1, RAIL_H = 1.07; // m: how finely an edge is looked at, and the rail's height
 
 /** The outline of convex shapes laid over each other, as [ax, az, bx, bz, nx, nz], the unit vector pointing out. `keep`: asked per bit of edge. */
 export function rim(holes: Point[][], keep: (x: number, z: number, nx: number, nz: number) => boolean = () => true) {
-  const out: number[][] = [];
+  const out: number[][] = [], by = nearby(holes.length, (i) => span(holes[i]));
   for (const h of holes) {
     const turn = Math.sign(h.reduce((s, [x, z], i) => s + x * h[(i + 1) % h.length][1] - h[(i + 1) % h.length][0] * z, 0));
     h.forEach(([ax, az], i) => {
@@ -22,7 +23,7 @@ export function rim(holes: Point[][], keep: (x: number, z: number, nx: number, n
       let from = -1;
       for (let k = 0; k <= n; k++) {
         const t = (k + 0.5) / n, x = ax + t * (bx - ax), z = az + t * (bz - az);
-        const edge = k < n && !holes.some((o) => o !== h && within(o, x + 0.03 * nx, z + 0.03 * nz)) && keep(x, z, nx, nz);
+        const edge = k < n && !by(x, z, x, z, 0.03).some((o) => holes[o] !== h && within(holes[o], x + 0.03 * nx, z + 0.03 * nz)) && keep(x, z, nx, nz);
         if (edge && from < 0) from = k;
         if (edge || from < 0) continue;
         const p = from / n, q = k / n;
@@ -56,8 +57,10 @@ export function shafts(all: Well[], floor: string, on: Storey, walls: Float32Arr
   }
   for (const from of new Set(on.down.map((w) => w.from))) lid(from, PLATE, holesIn(all, floor, from), -0.03);
 
+  const wallsBy = nearby(walls.length / 4, (k) => walls.subarray(4 * k, 4 * k + 4));
   const beside = (x: number, z: number) => {
-    for (let i = 0; i < walls.length; i += 4) {
+    for (const k of wallsBy(x, z, x, z, 0.3)) {
+      const i = 4 * k;
       const dx = walls[i + 2] - walls[i], dz = walls[i + 3] - walls[i + 1], l2 = dx * dx + dz * dz || 1;
       const t = Math.min(1, Math.max(0, ((x - walls[i]) * dx + (z - walls[i + 1]) * dz) / l2));
       if (Math.hypot(walls[i] + t * dx - x, walls[i + 1] + t * dz - z) < 0.3) return true;

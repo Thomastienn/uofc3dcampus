@@ -20,6 +20,7 @@ import { bars, blind, extended, gone, inWay, joints, meets, nudge, open, opening
 import { portals, shaft } from "../links/portal";
 import { linkAt, shutDoors } from "../links/shut";
 import { opened, shellStart, type Opening } from "./partitions";
+import { readyFinishes } from "./surfaces/finishes";
 import { CEILING } from "./surfaces/slabs";
 import { shafts } from "../stairs/shaft";
 import { storey } from "../stairs/storey";
@@ -60,11 +61,13 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const thresholds = doors.filter((d) => !open(d)).map((d) => (d.to && wallSide(nav, d, walls, shell)) || indoorSide(nav, d));
   const links = thresholds.filter((t) => t.door.to).map((t) => linkAt(t, name(t.door.to!.split("/")[0]), walls, shell, nav.world));
   const gaps = [...links.map((l) => l.gap), ...through.flatMap(openings), ...passed];
-  yield;
+  yield* readyFinishes(b.id);
   const portal = portals(through, ways.map((w) => name(w.door.to!.split("/")[0])), b.id), shut = shutDoors(links);
+  yield;
   const stairs = storey(wells, f.id), taken = gone(through);
   const over = [...new Set(stairs.up.map((w) => w.to))].flatMap((to) => holesIn(wells, to, f.id));
   const holes = { floor: [...taken.floor, ...holesIn(wells, f.id)], ceiling: [...taken.ceiling, ...over] };
+  yield;
   const well = shafts(wells, f.id, stairs, f.walls ?? new Float32Array(), CEILING, (id) => b.floors.find((o) => o.id === id)?.level ?? "");
   parts.add(portal.group, shut.group, well.group);
   yield;

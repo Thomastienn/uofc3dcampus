@@ -128,16 +128,19 @@ export function* slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Fl
   // The spaces lie flat on each other: drawn larger first (corridors, then the rooms on them) without depth, right after the slab that has it.
   const lay = (kinds: (Area["kind"])[], tint: (a: Area) => { color?: string; scale?: number }) => spaces.filter((a) => kinds.includes(kindOf(a))).reverse()
     .map((a) => ({ triangles: triangulate([grown(a.ring, 0.05)]), ...tint(a) }));
-  [
+  let order = base.renderOrder;
+  for (const { map, parts } of [
     { map: maps.corridor, parts: [...lay(["corridor", "unknown"], () => ({})), { triangles: bands(all), color: mix(accent, "#8a8a86", 0.2) }] },
     { map: maps.room, parts: lay(["room"], () => ({})) },
     { map: maps.tile, parts: lay(["stair", "washroom", "elevator"], (a) => a.kind === "washroom" ? {} : { color: mix(accent, "#6d7175", 0.5), scale: 4 }) },
-  ].forEach(({ map, parts }, i) => {
-    if (!parts.some((p) => p.triangles.length)) return;
+  ]) {
+    yield;
+    order++;
+    if (!parts.some((p) => p.triangles.length)) continue;
     const mesh = slab(geometry(parts), 0.015, map, 1, cut?.floor);
     mesh.material.depthWrite = false;
-    mesh.renderOrder = i - 3;
-  });
+    mesh.renderOrder = order;
+  }
   yield;
   slab(geometry([{ triangles: plan.ceiling }], gone?.ceiling), CEILING, maps.ceiling, 0.58, cut?.ceiling);
 }

@@ -57,6 +57,9 @@ export function without(rings: Point[][], holes: Point[][]): Point[][] {
 /** Convex outlines as triangles, for the slabs (surfaces/slabs.ts). */
 export const triangles = (rings: Point[][]) => rings.flatMap((r) => r.slice(2).map((p, i): Point[] => [r[0], r[i + 1], p]));
 
+/** Its corners farthest apart, [x, z, x, z]. */
+export const span = (r: Point[]) => [Math.min(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[0])), Math.max(...r.map((p) => p[1]))];
+
 /** Whether (x, z) lies in a convex outline. */
 export function within(ring: Point[], x: number, z: number) {
   let left = false, right = false;
