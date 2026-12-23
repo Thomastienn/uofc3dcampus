@@ -26,8 +26,8 @@ export const KINDS: Record<string, string> = { LEC: "Lectures", LAB: "Labs", TUT
 const FEW = 3;
 
 /** The kinds of class among the sections whose building is guessed. */
-export const guessed = (where: Where | null, sections: Section[]) => [...new Map(sections.map((s) => [s.component, s])).values()].flatMap((s) => {
-  const g = KINDS[s.component] && s.location === MAIN && guessOf(where, s);
+export const guessed = (where: Where | null, sections: Section[]) => [...new Map(sections.filter((s) => s.location === MAIN).map((s) => [s.component, s])).values()].flatMap((s) => {
+  const g = KINDS[s.component] && guessOf(where, s);
   return g ? [{ k: s.component, g }] : [];
 });
 
