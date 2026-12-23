@@ -32,7 +32,7 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
   let modelsIn = false;
   /** Fetch b's floors, then set them as the view is now: layers, walk-view walls, the shown floor's cut-away. */
   function fillFloors(b: Built) {
-    props.ensure();
+    const furnished = props.ensure();
     if (filling.has(b.id)) return;
     filling.add(b.id);
     b.fill().then(() => {
@@ -43,7 +43,11 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
       if (!ui.get().explore) campus.showFloor(cam.mode === "walk" ? null : ui.get().floor);
       showExteriors();
     }, (e) => console.error(b.id, e)) // its model stays; the next change of view tries again
-      .finally(() => (filling.delete(b.id), ui.get().loading === OPENING && status("")));
+      .finally(async () => {
+        filling.delete(b.id);
+        await furnished; // stairs, doors and furniture come after the floors, the first time
+        if (ui.get().loading === OPENING) status("");
+      });
   }
 
   const cut = cutter(renderer);

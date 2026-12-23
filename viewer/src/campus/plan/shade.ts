@@ -6,7 +6,7 @@ import type { Part } from "../../bin.ts";
 import { floorMats } from "./floorLook.ts";
 
 /** m the shade reaches from the wall, its height over the floor, and what it leaves of the floor's colour at the wall. */
-const REACH = 0.7, UP = 0.06, DARK = 0.62;
+const REACH = 0.7, UP = 0.12, DARK = 0.62;
 
 /** A wall's run as single walls that each have their space, outlined by `ring`, on the side (dz, -dx): the side the shade falls on. */
 export const sided = (run: Point[], ring: Point[], m: number): [Point, Point][] => run.slice(1).map((b, i) => {

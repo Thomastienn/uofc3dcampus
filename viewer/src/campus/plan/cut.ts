@@ -81,6 +81,14 @@ for (const m of [plate, mats.wall, mats.line, ...Object.values(floorMats)]) patc
 #include <clipping_planes_fragment>`);
 });
 
+/** The shadows on the ground (lighting/land.ts) are not drawn under a shown plan: on a hill they would cut through its ground floor. */
+export const offPlans = (m: THREE.Material) => patch(m, "off plans", (s) => {
+  world(s);
+  Object.assign(s.uniforms, uniforms);
+  s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>${TOP}`)
+    .replace("#include <logdepthbuf_fragment>", `#include <logdepthbuf_fragment>\nif (cfTop(vLifeW.xz) > ${NONE + 1}.0) discard;`);
+});
+
 /** Writes each fragment's world y. */
 const height = new THREE.ShaderMaterial({
   side: THREE.DoubleSide,
