@@ -166,8 +166,11 @@ def run(here, kinds, variants, family=None, render=True, pivots=(), name=None):
             check_frame(obj.bound_box, obj.name, kind not in pivots)
             b = check_glb(mk.export_glb(obj, glb_path(here, kind, tier)), family, tier, kind)
             report.setdefault(kind, {})[tier] = (b["triangles"], b["bytes"])
+            obj.hide_render = True  # the next one is baked on the same spot: without this one's shade
             row.append(obj)
         grid.append(row)
+    for o in (o for row in grid for o in row):
+        o.hide_render = False
     if variants is not None:
         with open(os.path.join(here, "variants.json"), "w") as f:
             f.write(json.dumps(variants, indent=2) + "\n")
