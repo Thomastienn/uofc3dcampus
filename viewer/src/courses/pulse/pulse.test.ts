@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
-import { clock, daySlots, dayToShow, level, termPeak, type Enrolled } from "./pulse.ts";
+import { clock, daySlots, dayToShow, level, outlook, termPeak, type Enrolled } from "./pulse.ts";
 
 const s = (number: string, days: string, start: string, end: string, enrolled: number | null, from = "2027-01-11", to = "2027-04-13"): Enrolled => ({
   subject: "CPSC", number, section: "01", component: "LEC", session: "Regular", location: "Main UofC Campus", classNbr: number, enrolled, capacity: null,
@@ -61,4 +61,13 @@ test("a level is a third of the term's peak, which a holiday does not set", () =
   const top = termPeak([A, B, C, s("9", "Mo", "09:00", "10:00", 999, "2027-02-15", "2027-02-15")], dates);
   assert.equal(top, 130);
   assert.deepEqual([0, 10, 50, 130].map((x) => level(x, top)), ["No classes", "Quiet", "Steady", "Busy"]);
+});
+
+test("the outlook names the next change that holds for an hour", () => {
+  const day = (...students: number[]) => students.map((n, i) => ({ slot: 20 + i, on: [], students: n })), say = (d: ReturnType<typeof day>, i = 0) => outlook(d, d[i], 90);
+  assert.equal(say(day(80, 80, 40, 40)), "Busy now, quieter from 11:00");
+  assert.equal(say(day(80, 40, 80, 40, 10)), "Busy now, quieter from 11:30");
+  assert.equal(say(day(10, 10, 40, 80)), "Quiet now, busier from 11:00");
+  assert.equal(say(day(10, 10, 10)), "Quiet now, and for the rest of the day");
+  assert.equal(say(day(80, 10)), "Busy now, quieter from 10:30");
 });

@@ -2,20 +2,21 @@
 // hour, the biggest classes on at the picked one, and what the numbers leave out. The search field finds any course, so
 // the panel lists no more than those. Tried and dropped, as too much at a glance: a chart of classes starting and ending,
 // a list of stretches, day and term pickers, and every class on at a time.
-import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
+import { Info } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { loadAcademic } from "../../campus/facts/facts";
 import { academicDay, offSay, type AcademicDates } from "../../campus/facts/hours/academic";
 import { campusClock, campusIso } from "../../campus/facts/hours/hours";
 import { sceneDate } from "../../life/clock";
+import { Fold } from "../../ui/card/Fold";
 import { Header } from "../../ui/Header";
 import { day, loadCourses, type CourseIndex, type CourseRef, type Section } from "../courses";
-import { clock, daySlots, dayToShow, level, LEVELS, loadEnrolment, termPeak, type Enrolment } from "./pulse";
+import { clock, daySlots, dayToShow, level, LEVELS, loadEnrolment, outlook, termPeak, type Enrolment } from "./pulse";
 import "./pulse.css";
 
 const n = (x: number) => x.toLocaleString("en-CA");
@@ -52,18 +53,18 @@ export function PulsePanel({ picked, onPick, onClose, onCourse }: { picked: numb
   const title = (x: Section) => ix?.subjects[x.subject]?.find(([num]) => num === x.number)?.[1] ?? "";
   return (
     <VStack gap={5}>
-      <Header title={s === now ? `${is} now` : picked == null ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
+      <Header title={s === now ? outlook(slots, now, top) : picked == null ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
         sub={`${why && `${why}. `}${isToday ? "Today" : "Next weekday classes"}: ${dayName(date)}`} onClose={onClose} />
-      <VStack gap={3}>
+      <VStack gap={3} data-peek="open">
         <div className="pulse-chart" style={{ "--slots": slots.length, "--at": i } as CSSProperties}>
           <output className="pulse-value" data-side={i < 5 ? "start" : i > slots.length - 6 ? "end" : undefined}>{`${n(s.students)} students`}</output>
           <div className="pulse-bars" aria-hidden>
-            {slots.map((x) => <i key={x.slot} data-level={level(x.students, top)} data-picked={x === s || undefined} style={{ "--share": x.students / (top || 1) } as CSSProperties} />)}
+            {slots.map((x) => <i key={x.slot} data-level={level(x.students, top)} data-picked={x === s || undefined} data-now={x === now || undefined} style={{ "--share": x.students / (top || 1) } as CSSProperties} />)}
           </div>
           {/* one slider over the bars: a tap, a drag and the arrow keys all pick a time */}
           <input type="range" min={0} max={slots.length - 1} value={i} aria-label="Time of day" aria-valuetext={`${clock(s.slot)}, ${n(s.students)} students, ${is}`}
             onChange={(e) => onPick(slots[+e.target.value].slot)} />
-          <div className="pulse-hours" aria-hidden>{slots.map((x) => <span key={x.slot}>{x.slot % 8 ? "" : clock(x.slot)}</span>)}</div>
+          <div className="pulse-hours" aria-hidden>{slots.map((x) => <span key={x.slot} data-now={x === now || undefined}>{x === now ? "Now" : x.slot % 8 || (now && Math.abs(x.slot - now.slot) < 4) ? "" : clock(x.slot)}</span>)}</div>
         </div>
         <HStack gap={3} vAlign="center">
           {LEVELS.map((x) => <HStack key={x} gap={1} vAlign="center"><i className="pulse-key" data-level={x} /><Text type="supporting">{x}</Text></HStack>)}
@@ -78,14 +79,14 @@ export function PulsePanel({ picked, onPick, onClose, onCourse }: { picked: numb
           ))}
         </List>
       )}
-      <Collapsible defaultIsOpen={false} trigger={<Text color="secondary">About these numbers</Text>}>
+      <Fold defaultIsOpen={false} icon={Info} hue="cyan" title="About these numbers" hint="Students enrolled, not people seen">
         <VStack gap={2} paddingBlock={2}>
           <Text type="supporting">{`Students enrolled, not people seen. Read ${day(campusIso(new Date(file.to)).slice(0, 10))}.`}</Text>
           <Text type="supporting">Quiet, steady and busy are our estimate.</Text>
           <Text type="supporting">{`Left out: online classes, classes with no set time${file.gone.length ? `, ${file.gone.length} no longer in the class search` : ""}${unknown ? `, ${unknown} with no number given` : ""}${file.subjects < file.subjectsOf ? `, ${file.subjectsOf - file.subjects} subjects not read yet` : ""}.`}</Text>
           <Text type="supporting">{dates && academicDay(dates, date).kind !== "unknown" ? `Holidays and term breaks are the Registrar’s, read ${day(dates.fetched)}.` : "Holidays and term breaks are not known for this day, so it shows as a normal one."}</Text>
         </VStack>
-      </Collapsible>
+      </Fold>
     </VStack>
   );
 }
