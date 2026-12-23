@@ -60,18 +60,6 @@ def test_raw_odds_follow_the_building_s_own_record():
     assert 0.4 < raw("LAB", "course", "NEW", 1.0) < 0.5
 
 
-def test_bands_only_rise_and_are_big_enough():
-    table = b.bands([(0.1, False)] * 150 + [(0.2, True)] * 30 + [(0.3, True)] * 60 + [(0.3, False)] * 60 + [(0.9, True)] * 100)
-    assert [r for _, r in table] == sorted(r for _, r in table)
-    assert b.odds(table, 0.05) == b.odds(table, 0.1) == 0
-    assert b.odds(table, 0.95) == 1 and b.tens(1) == 90 and b.tens(0.04) == 0
-
-
-def test_a_term_is_tested_on_the_odds_of_the_other_terms():
-    scored = [("f22", "LAB", 0.9, True)] * 100 + [("w23", "LAB", 0.9, False)] * 100
-    assert b.hold(scored) == {"LAB": {0: [100, 100], 90: [0, 100]}}
-
-
 def test_business_before_mathison_hall_does_not_count():
     rows = {("f22", "ACCT", "217", "LAB", "1"): ST, ("w23", "ACCT", "217", "LAB", "1"): SA}
     assert b.history(rows)["ACCT", "217", "LAB"] == {"w23": [SA]}

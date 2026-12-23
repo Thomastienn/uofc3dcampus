@@ -18,7 +18,8 @@ By course, kind of class (LEC, LAB, TUT, SEM) and season, main campus only; neve
 import collections, json
 from pathlib import Path
 
-from build_class_buildings import MAIN, tens
+from build_class_buildings import MAIN
+from predict import tens
 
 ROOT = Path(__file__).resolve().parent.parent
 PAST, NOW, OUT = ROOT / "local" / "peoplesoft", ROOT / "data" / "sections", ROOT / "data" / "course_patterns.json"

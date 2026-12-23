@@ -19,10 +19,12 @@ Why, and the test: docs/research/class-schedule.md.
 import collections, datetime, html, json, re
 from pathlib import Path
 
+from predict import bands, hold, odds, tens
+
 ROOT = Path(__file__).resolve().parent.parent
 PAGES, DATA, OUT = ROOT / "local" / "contacts", ROOT / "data", ROOT / "data" / "class_buildings.json"
 MAIN = "Main UofC Campus"
-HALF_LIFE, CAUTION, BAND = 3, 10, 100
+HALF_LIFE, CAUTION = 3, 10
 BUSINESS = {"ACCT", "BTMA", "ENTI", "FNCE", "MGIS", "MGST", "MKTG", "OBHR", "OPMA", "REAL", "RMIN", "SCMA", "SGMA"}
 BUSINESS_FROM, BUSINESS_IN = "w23", ["SH", "MTH"]
 NOWHERE = {"TBA", "WEB", "OFF", "ONLINE", "NO", "REMOTE"}
@@ -137,48 +139,6 @@ def fit(replayed):
         (right, of), (here, times) = (n.get(k, (0, 0)) for k in ((kind, by, step(share)), (kind, by, step(share), b)))
         return (here + CAUTION * (right + 1) / (of + 10)) / (times + CAUTION)
     return raw
-
-
-def bands(scored):
-    """[(lowest raw odds, how often right)]: guesses in order of raw odds, pooled until each band is BAND or more and beats the one below."""
-    out = []
-    for raw, right in sorted(scored):
-        if out and out[-1][0] == raw:
-            out[-1][1] += right
-            out[-1][2] += 1
-        else:
-            out.append([raw, int(right), 1])
-        # a band is judged once the next one starts, so equal raw odds stay together
-        while len(out) > 2 and (out[-3][2] < BAND or out[-3][1] * out[-2][2] >= out[-2][1] * out[-3][2]):
-            _, r, of = out.pop(-2)
-            out[-2][1] += r
-            out[-2][2] += of
-    while len(out) > 1 and (out[-1][2] < BAND or out[-2][2] < BAND or out[-2][1] * out[-1][2] >= out[-1][1] * out[-2][2]):
-        _, r, of = out.pop()
-        out[-1][1] += r
-        out[-1][2] += of
-    return [(raw, right / of) for raw, right, of in out]
-
-
-def odds(table, raw):
-    return next((rate for low, rate in reversed(table) if raw >= low), table[0][1])
-
-
-def tens(rate):
-    """Shown in tens, as the test is no finer, and never as certain."""
-    return min(90, round(rate * 10) * 10)
-
-
-def hold(scored):
-    """{kind: {odds given: [right, guesses]}} from [(term, kind, raw odds, right)]: each term's odds set by the other terms alone."""
-    n = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0]))
-    for out, k in sorted({x[:2] for x in scored}):
-        others = bands([(raw, right) for term, kind, raw, right in scored if kind == k and term != out])
-        for term, kind, raw, right in scored:
-            if others and (term, kind) == (out, k):
-                n[k][tens(odds(others, raw))][0] += right
-                n[k][tens(odds(others, raw))][1] += 1
-    return {k: dict(sorted(v.items())) for k, v in sorted(n.items())}
 
 
 def main():
