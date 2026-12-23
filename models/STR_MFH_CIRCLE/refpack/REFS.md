@@ -1,6 +1,6 @@
 # STR_MFH_CIRCLE - circle plaza between MFH, Administration and PF: references
 
-Frame: origin 51.0771518, -114.127861 (centre of the round planter), +X east, +Y north; the plaza is level.
+Frame: origin 51.0771518, -114.127861 (centre of the round planter), +X east, +Y north; the plaza lies on MFH's upper terrace, 3.73 m over the ground at the origin (MFH.glb top face; it was buried under it until 2026-12-23).
 Tags: [seen] photo, [sat] Esri World Imagery, [osm].
 Photos are view only (Apple Look Around), kept outside the repo in `local/refs/outdoor-east/` (SOURCES.md).
 Look Around links open the map at the given point; the panorama is a few metres away.

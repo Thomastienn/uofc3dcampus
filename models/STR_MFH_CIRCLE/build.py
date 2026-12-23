@@ -8,8 +8,8 @@ See refpack/REFS.md.
 
     flatpak run org.blender.Blender -b --factory-startup --python /abs/models/STR_MFH_CIRCLE/build.py
 
-Frame: +X east, +Y north, +Z up, metres; origin = centroid_latlon at the centre of the round planter; the
-plaza is level (terrain within 0.05 m over the circle).
+Frame: +X east, +Y north, +Z up, metres; origin = centroid_latlon at the centre of the round planter; z = 0 is
+the ground under MFH's terrace, the plaza itself is at z = TERRACE.
 """
 
 import math
@@ -24,6 +24,7 @@ from blobkit import hull  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 ORIGIN = (51.0771518, -114.127861)
+TERRACE = 3.73      # the circle lies on MFH's upper terrace, this far over the ground at the origin (top face of MFH.glb there) [seen: railings over the lower court]
 # colours sampled from the Look Around photos (sRGB), lit/shade averaged
 WALL, RIM, SOIL = (0.72, 0.63, 0.58), (0.66, 0.62, 0.57), (0.36, 0.31, 0.26)
 TIMBER, GRASS, SHRUB, STONE = (0.80, 0.73, 0.63), (0.76, 0.64, 0.42), (0.42, 0.52, 0.26), (0.86, 0.86, 0.85)
@@ -74,10 +75,12 @@ def tuft(B, x, y, z, w, h, tint):
     turn = (x * 7.3 + y * 4.1) % 1.0
     grass = tint == GRASS
     leaf = LEAF if grass else tint
+    if not grass:                                                # spreading: the clumps close up over the soil [seen]
+        w, h = 1.65 * w, 0.75 * h
     with mt.tier(B, "md"):
-        n = 5
+        n = 5 if grass else 7
         ring = [(x + math.cos(2 * math.pi * (k + turn) / n) * w * r, y + math.sin(2 * math.pi * (k + turn) / n) * w * r, z + zz)
-                for r, zz in (((0.85, 0.40 * h), (0.6, 0.0)) if grass else ((1.05, 0.34 * h), (1.25, 0.0))) for k in range(n)]
+                for r, zz in (((0.85, 0.40 * h), (0.6, 0.0)) if grass else ((0.8, 0.62 * h), (1.2, 0.0))) for k in range(n)]
         top = (x, y, z + (0.80 if grass else 0.75) * h)
         shade = tuple(0.82 * c for c in leaf)
         for k in range(n):
@@ -86,13 +89,13 @@ def tuft(B, x, y, z, w, h, tint):
             od.face(B, [ring[k], ring[j], top], leaf, (*c, 1.0))
             od.face(B, [ring[n + k], ring[n + j], ring[j], ring[k]], shade, (*c, -0.2))
     with mt.tier(B, "hi"):
-        n = 8 if grass else 6
+        n = 8 if grass else 10
         for k in range(n):                                       # arching blades, two-sided
             a = 2 * math.pi * (k + turn) / n + 0.5 * math.sin(k * 2.4)
             c, s = math.cos(a), math.sin(a)
             r = w * (1.25 + 0.3 * math.sin(k * 1.7))
-            t = 0.03 if grass else 0.05
-            p0, p1, p2 = (x + c * w * 0.3, y + s * w * 0.3, z + 0.2 * h), (x + c * r * 0.75, y + s * r * 0.75, z + h * (0.95 if grass else 0.85)), (x + c * r * 1.2, y + s * r * 1.2, z + h * (0.70 if grass else 0.45))
+            t = 0.03
+            p0, p1, p2 = (x + c * w * 0.3, y + s * w * 0.3, z + 0.2 * h), (x + c * r * 0.75, y + s * r * 0.75, z + h * (0.95 if grass else 1.1)), (x + c * r * 1.2, y + s * r * 1.2, z + h * (0.70 if grass else 0.8))
             side = lambda p, m: (p[0] - s * m, p[1] + c * m, p[2])
             for out in (1, -1):
                 od.face(B, [side(p0, t), side(p0, -t), side(p1, -t), side(p1, t)], leaf, (-c * out, -s * out, 0.6 * out))
@@ -139,19 +142,21 @@ def build(B):
     planter(B, 5.8, 7.6, -90, -22, 0.45, 0.2, SHRUB, 0.55, 1.2)
     # thin seat-high wall on the east, r 7.2-7.6, -22..35 deg [sat + seen mem2_1]
     sector(B, 7.2, 7.6, -22, 35, 0, 0.45, RIM)
+    for v in B.bm.verts:                         # up onto the terrace; feet 5 cm into its slab
+        v.co.z = TERRACE + (v.co.z if v.co.z > 0.001 else -0.05)
 
 
 def main(render=True):
     return od.pipeline(
-        CODE, HERE, ORIGIN, "node/2762720947", build, 1.9,
-        {"overview": ((-14.0, -16.0, 10.0), (0.0, 0.0, 0.0), 30.0),
-         "circle_N": ((-4.0, -9.4, 1.7), (-0.5, 6.0, 0.3), 13.0),      # Look Around 51.07706,-114.12793 heading N
-         "bench_S": ((-1.0, 4.6, 1.7), (-5.0, -7.0, 0.3), 13.0)},      # Look Around 51.07722,-114.1279 heading S
+        CODE, HERE, ORIGIN, "node/2762720947", build, TERRACE + 1.9,
+        {"overview": ((-14.0, -16.0, 10.0 + TERRACE), (0.0, 0.0, TERRACE), 30.0),
+         "circle_N": ((-4.0, -9.4, 1.7 + TERRACE), (-0.5, 6.0, 0.3 + TERRACE), 13.0),      # Look Around 51.07706,-114.12793 heading N
+         "bench_S": ((-1.0, 4.6, 1.7 + TERRACE), (-5.0, -7.0, 0.3 + TERRACE), 13.0)},      # Look Around 51.07722,-114.1279 heading S
         {"name": "Circle plaza between MFH, Administration and PF: planters, bench ledges, white stone",
          "osm_ways": {"stone": "node/2762720947"},
          "note": "Apple Look Around (view only) and Esri imagery, about 0.3-0.5 m; paving rings, bollard lights "
                  "and the stone's surface detail not modelled"},
-        render=render, ground=od.mt.PLAZA)
+        render=render, ground=None)
 
 
 if __name__ == "__main__":

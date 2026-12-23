@@ -32,7 +32,7 @@ EXTRA = {"name": "Nature, an Eternal Mystery", "artist": "Reinhard Skoracki"}
 
 # ---------------------------------------------------------------- BUILD ----
 # heights scaled from refs nature_hkg (from the south) and nature_et (from the west): 1 px = 7.15 mm in both [seen]
-BRONZE = (0.60, 0.70, 0.62)     # sRGB tint on `grey_mid`: grey-green patina of the legs [seen]
+BRONZE = (0.74, 0.86, 0.77)     # sRGB tint on `grey_mid`: grey-green patina of the legs [seen]
 PLANE = (0.95, 0.98, 0.90)      # sRGB tint on `grey_dark` (52, 56, 62): near-black patina of the folded sheet [seen]
 STEM = (0.62, 0.60, 0.56)       # sRGB tint on `grey_mid`: branch, bare dark bronze [seen]
 LEAF, LEAF2 = (0.24, 0.50, 0.40), (0.36, 0.66, 0.56)    # sRGB tint on `neutral`: verdigris, the two halves of a leaf [seen]

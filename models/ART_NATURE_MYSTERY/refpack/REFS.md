@@ -28,7 +28,7 @@ Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web 
 |---|---|---|
 | Height | 4.9 m (16 ft) to the branch tip; all heights at 7.15 mm per pixel in both photos | [seen] |
 | Plinth | round concrete, 1.6 m across, 0.52 m tall | [seen] |
-| Legs | twice life size, bare, grey-green patina: `grey_mid` x (0.60, 0.70, 0.62); intimate detail left out | [seen] |
+| Legs | twice life size, bare, grey-green patina: `grey_mid` x (0.74, 0.86, 0.77); intimate detail left out | [seen] |
 | Folded sheet | near-black tent over head and body: flat triangle to the south, two creased faces to the west with a pleat, low corners at 3.0, 2.6, 2.3 and 2.0 m | south and west sides [seen]; north-east side from SV Jul 2026 [seen], its crease [inferred] |
 | Branch, leaves | forked bare branch out of the west crease, two serrated verdigris leaves | [seen] |
 | Facing | south, to the plaza | [seen] |

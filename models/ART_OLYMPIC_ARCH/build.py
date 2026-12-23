@@ -32,7 +32,7 @@ EXTRA = {"name": "Olympic Arch", "artist": "Colette Whiten, Paul Kipps, Jack Dia
 
 # ---------------------------------------------------------------- BUILD ----
 CORTEN = (0.42, 0.29, 0.23)     # sRGB tint on `neutral`: rusted weathering steel [seen]
-BRONZE = (0.52, 0.62, 0.56)     # sRGB tint on `grey_mid`: bronze gone dark green [seen, art guide photo]
+BRONZE = (0.64, 0.77, 0.69)     # sRGB tint on `grey_mid`: bronze gone dark green [seen, art guide photo]
 HEIGHT = 4.5                    # apex [seen, ref arch1, people for scale]
 SPAN = 10.0
 HALF = 3.0                      # feet +-3.0 m along the pad axis [seen, aerials]
@@ -40,7 +40,8 @@ WIDTH = 4.0                     # plate width [seen: 4.3-4.7 m on Esri and Bing;
 T = 0.06                        # plate thickness [inferred]
 AX = np.array([-0.0637, 0.998])          # pad long axis (N-S, 3.7 deg west of north) [osm]
 AC = np.array([AX[1], -AX[0]])           # across: along the E-W walk
-TRIS = {"hi": 470, "md": 200, "lo": 80}   # per figure
+TRIS = {"hi": 464, "md": 200, "lo": 80}   # per figure
+PAD = 0.03                      # top of the pads: level with the lawn [seen]
 EDGE = 0.45                     # lower edge of the plate above the pad: it hangs in the hands of the figures [seen]
 
 
@@ -113,7 +114,9 @@ def person(p):
 
 def build(B, tier):
     for s in (-1, 1):                                  # a low concrete pad under each foot [seen, SV 2014]
-        hull(B, [P(s * (HALF + ds), w, z) for ds in (-1.0, 2.0) for w in (-2.92, 2.92) for z in (-0.1, 0.1)], "concrete")
+        # in two slabs that meet under the plate's edge: bake/feet.ts then finds ground there and fills no wall under it
+        for d0, d1 in ((-1.0, HALF * (T0 - 1)), (HALF * (T0 - 1), 2.0)):
+            hull(B, [P(s * (HALF + ds), w, z) for ds in (d0, d1) for w in (-2.92, 2.92) for z in (-0.1, PAD)], "concrete")
     n = {"hi": 24, "md": 16, "lo": 10}[tier]
     curve = [bow(T0 * (-1 + 2 * i / n)) for i in range(n + 1)]
     ends = []
@@ -142,7 +145,7 @@ def build(B, tier):
         v, f = fk.sculpt(person(pose()), TRIS[tier], voxel=0.009, focus=[(pose()["head"][0], 0.15, 0.1)] if tier == "hi" else ())
         for s in (-1, 1):
             bk.add(B, v, f, lambda q, nn: BRONZE, "grey_mid",
-                   lambda q, s=s, c=c: P(s * (HALF + q[0]), -s * (c + q[1]), q[2] + 0.1))
+                   lambda q, s=s, c=c: P(s * (HALF + q[0]), -s * (c + q[1]), q[2] + PAD))
 
 
 CAMERAS = {"south": (((3.6, -9.6, 1.6), (0.3, -1.6, 1.7), 30.0), (900, 600)),          # as the art guide photo

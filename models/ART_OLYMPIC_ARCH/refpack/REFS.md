@@ -31,7 +31,7 @@ Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web 
 | Plate | 4.0 m wide, 0.06 m thick, weathering steel `neutral` x (0.42, 0.29, 0.23) | width [seen] aerials; thickness [inferred] |
 | Figures | four life-size at the south foot, from its east edge: folded over with the back to the plate and hands behind the knees at the edge; sitting back against the plate, arms down to the edge; pushing with both palms; stooped, one palm on the plate and one hand under the edge | [seen] art guide photo |
 | Figures, north foot | the same four turned round; the photo shows only their feet | count [seen], poses [inferred] |
-| Bronze | dark green patina, `grey_mid` x (0.52, 0.62, 0.56) | [seen] |
+| Bronze | dark green patina, `grey_mid` x (0.64, 0.77, 0.69) | [seen] |
 
 Photos used, all view only, saved outside the repo in `local/objects/refs/art-b/`:
 - https://www.calgarypublicartguide.com/works/olympic-arch (seen 2026-12-23): south foot with its four figures; it stood at the Athletes' Village in 1988, back on campus in 1991
