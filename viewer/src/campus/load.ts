@@ -6,6 +6,7 @@ import type { Stage } from "../stage";
 import { SHELL_H, type LayoutEntry } from "./building";
 import { floorBatches } from "./plan/floorBatch";
 import type { Plans } from "./plan/plans";
+import { shade } from "./plan/shade";
 import type { Built, BuiltFloor } from "./scene";
 import type { Tags } from "./tags";
 import { readArea } from "./selection/underTap";
@@ -20,7 +21,7 @@ export const pool = (tasks: (() => Promise<unknown>)[], n: number) =>
 function wallLines(buf: ArrayBuffer, body: number, parts: Part[]) {
   const out: number[] = [];
   for (const p of parts) {
-    if (p.mat !== "wall" && p.mat !== "shell") continue;
+    if (p.name !== "wall" && p.name !== "shell") continue;
     const { pos } = buffers(buf, body, p);
     for (let i = 0; i < pos.length; i += 6) for (let k = 0; k < 4; k++) out.push(p.o[k % 2 ? 2 : 0] + (p.s[k % 2 ? 2 : 0] * pos[i + k]) / 32767);
   }
@@ -70,7 +71,7 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
       const fg = new THREE.Group();
       fg.position.y = f.y;
       group.add(fg);
-      return { ...f, group: fg };
+      return { ...f, raster, group: fg };
     });
   }
   let filled: Promise<void> | undefined;
@@ -82,6 +83,8 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
       floors[i].walls = wallLines(bin.buf, bin.body, f.parts);
       floors[i].areas = f.areas?.map(readArea); // none in a bake from before them (scripts/dev-up.sh borrows the main checkout's)
       const ms = f.parts.map((p) => mesh(bin.buf, bin.body, p) as THREE.Mesh);
+      const walls = f.parts.find((p) => p.name === "wall");
+      if (walls && !floors[i].raster) ms.push(shade(walls, buffers(bin.buf, bin.body, walls).pos));
       addAll(floors[i].group, ms);
       return ms;
     });

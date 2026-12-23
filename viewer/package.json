@@ -36,6 +36,7 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "clipper2-ts": "^3.0.1",
     "patch-package": "^8.0.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"

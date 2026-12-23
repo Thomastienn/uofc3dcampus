@@ -104,7 +104,7 @@ st.run((dt) => {
   warm.frame();
   walker.frame(dt);
   cam.frame(dt);
-}, () => (top.project(), tags.frame(), props.frame(), gps.frame()), dev ? perfHud(renderer, redraw, st.level) : undefined);
+}, () => (top.project(), tags.frame(), props.frame(), gps.frame(), buildings.frame()), dev ? perfHud(renderer, redraw, st.level) : undefined);
 
 // ---------- building geometry (baked offline by bake.ts) ----------
 
@@ -154,7 +154,7 @@ function setLayer(l: Layer, on: boolean) {
   ui.set({ layers: { ...ui.get().layers, [l]: on } });
   if (l === "ground") (ground.visible = on), (renderer.shadowMap.needsUpdate = true), redraw();
   else if (l === "walls") setVisible("wall", on);
-  else if (l === "shells") setVisible("shell", on);
+  else if (l === "shells") setVisible("shell", on), buildings.showExteriors();
   else if (l === "textures") exteriors.textures(on && st.graphics().scenery), redraw();
   else if (l === "graph") setVisible("nav", on);
   else if (l === "counts") void showCounts(tags, on);

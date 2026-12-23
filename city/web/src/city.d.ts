@@ -18,7 +18,9 @@ export interface Light {
 export interface Look extends Light {
   /** Land, trees, cars and the measured buildings; around: those buildings alone; trees: the share drawn. */
   ground: boolean; around: boolean; trees: number; cars: boolean;
-  buildings: (code: string) => { visible: boolean; tint?: { r: number; g: number; b: number } } | undefined;
+  buildings: (code: string) => { visible: boolean; tint?: { r: number; g: number; b: number }; cut?: boolean } | undefined;
+  /** Where the cut-open buildings end (viewer/src/campus/plan/cut.ts); drawn: goes up as it changes. */
+  cut: { map: { value: unknown }; rect: { value: unknown }; all: { value: number }; drawn: number };
   /** The app's map mode uniforms (campus/modes/zoneShader.ts). */
   zones: Record<"cfZone" | "cfZoneMap" | "cfZoneRect" | "cfStops" | "cfStep", { value: unknown }>;
 }

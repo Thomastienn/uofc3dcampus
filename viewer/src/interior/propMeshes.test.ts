@@ -33,7 +33,7 @@ test("furniture and stairs that failed to load are asked for again", async (t) =
   assert.equal(indoor.children.length, 1);
 });
 
-test("on the opened floor a shaft is cut with the walls, on other floors it is a storey high", async (t) => {
+test("a shaft is cut with the walls of its floor, and a storey high where they are (walk view)", async (t) => {
   t.mock.method(globalThis, "fetch", async (url: string | Request) => {
     const ring = [[0, 0], [2, 0], [2, 2]];
     return new Response(JSON.stringify(url === "/props.json" ? { "AB/1": [{ kind: "shaft", ring }], "AB/2": [{ kind: "shaft", ring }] } : { asset: { version: "2.0" }, scenes: [{}], scene: 0 }));
@@ -53,8 +53,7 @@ test("on the opened floor a shaft is cut with the walls, on other floors it is a
     const im = scene.children.find((o): o is THREE.InstancedMesh => o instanceof THREE.InstancedMesh)!;
     return [...Array(im.count).keys()].map((i) => im.instanceMatrix.array[16 * i + 5]);
   };
+  assert.ok(heights().every((h) => h < 1.2));
+  for (const { group } of floors) group.children[0].scale.y = 1.8;
   assert.ok(heights().every((h) => h > 3));
-  campus.select("AB");
-  campus.showFloor("AB/2");
-  assert.deepEqual(heights().map((h) => h < 1.2), [false, false, false, true, true, true]);
 });

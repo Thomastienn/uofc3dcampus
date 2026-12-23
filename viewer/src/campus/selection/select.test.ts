@@ -13,7 +13,7 @@ const { ui } = await import("../../ui/store.ts");
 const idle = (more = {}): never => new Proxy(more, { get: (o, k) => (k in o ? o[k as keyof typeof o] : () => {}) }) as never;
 
 const stage = idle({ renderer: { shadowMap: {} }, ground: new THREE.Group() }), campus = campusScene(() => 0);
-const floors = [0, 1].map((i) => ({ id: `AB/${i}`, level: `${i}`, order: i, y: 4 * i, group: new THREE.Group(), rooms: [] }));
+const floors = [0, 1].map((i) => ({ id: `AB/${i}`, level: `${i}`, order: i, y: 4 * i, group: new THREE.Group(), rooms: [], raster: true }));
 campus.add({ id: "AB", base: 0, floors } as unknown as Built);
 campus.select("AB");
 const { showFloor } = selection(stage, campus, { cam: idle(), framing: idle(), frame: idle(), tags: idle(), plans: floorPlans(stage), props: idle(), loop: idle(), graph: null, buildings: idle(), walker: idle, search: idle });

@@ -7,16 +7,22 @@ import { cullOnChange } from "../../unchanged";
 import { WALL_H } from "../building";
 
 // a material shared by a batch and plain meshes (the ground's fill) would switch shader programs on every draw
-const batchFill = mats.fill.clone();
+/** What the plates under the floors are drawn with (cut.ts finds them by it). */
+export const plate = mats.fill.clone();
 const NONE = new THREE.BufferGeometry();
 const m = new THREE.Matrix4(), at = new THREE.Vector3(); // scratch for sync
 
-/** A part's `userData.look` (scene.ts showFloor) as a multiplier of its colour: the shown floor's wall faces, darker than its floors,
- *  and what is under that floor, dimmed. None in walk view, where the walls stand at full height. */
-export type Look = "cut" | "below";
-const LOOKS: Record<Look, THREE.Color> = { cut: new THREE.Color("#9aa6b0"), below: new THREE.Color("#c3c8cc") }, PLAIN = new THREE.Color(1, 1, 1);
+/** A part's `userData.below` (scene.ts showFloor): under the shown floor, dimmed. */
+const BELOW = new THREE.Color("#c3c8cc"), PLAIN = new THREE.Color(1, 1, 1);
 
-interface Item { part: THREE.Mesh; y: number; h: number; look?: Look }
+/** Parts that go with walls cut low: gone with them (the Room walls switch), and in walk view, where the walls rise over eye level. */
+const CUT_ONLY = new Set(["top", "rim"]);
+export function low(floor: THREE.Object3D) {
+  const wall = floor.children.find((o) => o.name === "wall");
+  return !!wall?.visible && wall.scale.y < WALL_H;
+}
+
+interface Item { part: THREE.Mesh; y: number; h: number; below: boolean }
 
 class FloorBatch extends THREE.BatchedMesh {
   private items: Item[] = [];
@@ -24,13 +30,13 @@ class FloorBatch extends THREE.BatchedMesh {
   constructor(parts: THREE.Mesh[]) {
     const sum = (f: (g: THREE.BufferGeometry) => number) => parts.reduce((s, p) => s + f(p.geometry), 0);
     const material = parts[0].material as THREE.Material;
-    super(parts.length, sum((g) => g.attributes.position.count), sum((g) => g.index?.count ?? 0), material === mats.fill ? batchFill : material);
+    super(parts.length, sum((g) => g.attributes.position.count), sum((g) => g.index?.count ?? 0), material === mats.fill ? plate : material);
     this.name = "floorBatch";
     // BatchedMesh is a Mesh, so the renderer would draw triangles: flag lines as lines
     if (material === mats.line) Object.assign(this, { isMesh: false, isLine: true, isLineSegments: true });
     for (const part of parts) {
       this.addInstance(this.addGeometry(part.geometry));
-      this.items.push({ part, y: NaN, h: NaN });
+      this.items.push({ part, y: NaN, h: NaN, below: false });
       part.layers.disableAll();
       // walkClip builds the walked floor's facade from its shell: keep that one (int16 positions only until used)
       if (part.name === "shell") part.geometry.deleteAttribute("normal");
@@ -41,15 +47,16 @@ class FloorBatch extends THREE.BatchedMesh {
     cullOnChange(this as THREE.BatchedMesh);
   }
 
-  /** Copy each proxy's visibility, height (floor spacing) and wall height to its instance. */
+  /** `userData.cut` of the building's group (selection/shown.ts): its outside model stands round the floors, so no shell.
+   *  Copy each proxy's visibility, height (floor spacing) and wall height to its instance. */
   private sync() {
     let moved = false;
     this.items.forEach((it, i) => {
-      const { part } = it, floor = part.parent!, on = floor.visible && part.visible;
+      const { part } = it, floor = part.parent!, on = floor.visible && part.visible && (!CUT_ONLY.has(part.name) || low(floor)) && !(part.name === "shell" && this.parent!.userData.cut);
       if (this.getVisibleAt(i) !== on) this.setVisibleAt(i, on);
       const y = floor.position.y + part.position.y, h = part.scale.y;
-      const look: Look | undefined = part.name === "wall" && h > WALL_H ? undefined : part.userData.look;
-      if (look !== it.look) this.setColorAt(i, (it.look = look) ? LOOKS[look!] : PLAIN);
+      const below = !!part.userData.below;
+      if (below !== it.below) this.setColorAt(i, (it.below = below) ? BELOW : PLAIN);
       if (y === it.y && h === it.h) return;
       (it.y = y), (it.h = h), (moved = true);
       this.setMatrixAt(i, m.compose(at.set(part.position.x, y, part.position.z), part.quaternion, part.scale));

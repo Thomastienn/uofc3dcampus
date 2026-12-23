@@ -6,7 +6,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { from, json, stats } from "./load.js";
 import { MODEL, MODEL_VERT } from "./model.glsl.js";
-import { toCity } from "./orbit.js";
+import { appMatrix, toCity } from "./orbit.js";
 
 const RAD = Math.PI / 180, EARTH = 6371008.8, LAT = 51.078, LON = -114.13; // the app's map projection
 const CENTRE = [30, 20]; // app metres: middle of the test block
@@ -52,6 +52,9 @@ export async function loadModels(radius, ground, U, raw, draco = "./node_modules
   const meshes = [], look = new THREE.DataTexture(new Uint8Array(codes.length * 4).fill(255), codes.length, 1);
   look.needsUpdate = true;
   U.tLook = { value: look };
+  const whole = new THREE.DataTexture(new Float32Array([-1000]), 1, 1, THREE.RedFormat, THREE.FloatType);
+  whole.needsUpdate = true;
+  Object.assign(U, { tCut: { value: whole }, uCutRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uCutAll: { value: 0 }, uCutTo: { value: new THREE.Matrix4().fromArray(appMatrix(height)).invert() } });
   const lean = await new THREE.TextureLoader().loadAsync(`${from.app}images/roof_lean.png`);
   Object.assign(lean, { flipY: false, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const [x0, z0, w, h] = LEAN_RECT, [left, top] = toCity(x0, z0), [right, bottom] = toCity(x0 + w, z0 + h);
@@ -65,12 +68,12 @@ export async function loadModels(radius, ground, U, raw, draco = "./node_modules
     meshes.push(o);
   }
   grow(mask);
-  /** of(code): { visible, tint (a colour or nothing) }, or nothing to show it as it is. True when a building came or went, false when only a
+  /** of(code): { visible, tint (a colour or nothing), cut (open over its floors) }, or nothing to show it as it is. True when a building came, went or was cut open, false when only a
    *  tint changed, null when nothing did. */
   function dress(of) {
     let did = null;
     codes.forEach((code, i) => {
-      const l = of(code), t = l?.tint, now = [t?.r ?? 1, t?.g ?? 1, t?.b ?? 1, (l?.visible ?? true) ? 1 : 0].map((v) => Math.round(Math.min(1, v) * 255));
+      const l = of(code), t = l?.tint, now = [t?.r ?? 1, t?.g ?? 1, t?.b ?? 1, (l?.visible ?? true) ? (l?.cut ? 0.75 : 1) : 0].map((v) => Math.round(Math.min(1, v) * 255));
       const was = look.image.data.subarray(i * 4, i * 4 + 4);
       if (now.every((v, k) => v === was[k])) return;
       did = did || now[3] !== was[3];
