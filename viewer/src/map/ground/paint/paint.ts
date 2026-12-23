@@ -1,7 +1,7 @@
 // All the paint on the campus roads, paths and car parks beyond the crosswalks (../roads.ts), for the ground batch. Pure: osmGround.ts bakes it.
 import type { Point } from "../../../../../schema/floorplan";
 import { heading, walk, type Lane, type RoadMarks } from "../roads.ts";
-import { bump, hatchedKerbs, onLine, pathLine, redKerbs } from "./kerbs.ts";
+import { hatchedKerbs, onLine, pathLine, redKerbs } from "./kerbs.ts";
 import { clearOf, lanePaint, LINE, type Band, type Way } from "./lanes.ts";
 import { accessible, hatch, marksOn, stallLines, type Stall } from "./lots.ts";
 import { ACCESSIBLE, ARROWS, HATCHED, LINES } from "./seen.ts";
@@ -23,7 +23,6 @@ export interface PaintDoc {
   paths: Point[][];
   crossings: RoadMarks["crossings"];
   lanes: Lane[];
-  bumps: Point[];
   stalls: Stall[][];
   /** Outlines of mapped accessible spaces and how many cars each holds. */
   spaces: { ring: Point[]; n: number }[];
@@ -31,7 +30,7 @@ export interface PaintDoc {
   stall: [number, number];
 }
 
-export function groundPaint({ ways, paths, crossings, lanes, bumps, stalls, spaces, stall }: PaintDoc): Mark[] {
+export function groundPaint({ ways, paths, crossings, lanes, stalls, spaces, stall }: PaintDoc): Mark[] {
   const bands = crossings.flatMap((c): Band[] => {
     const w = walk(c.at, c.dir, lanes);
     return w ? [{ p: c.at, u: [-w.d[1], w.d[0]], reach: REACH, half: w.h }] : [];
@@ -43,7 +42,7 @@ export function groundPaint({ ways, paths, crossings, lanes, bumps, stalls, spac
     ...lanePaint(ways, bands),
     ...marksOn("road", "white", LINES.filter((l) => road(l[0])).flatMap((l) => strip(l, [0, arcs(l).at(-1)!], LINE))),
     ...ARROWS.filter(([x, z]) => road([x, z])).flatMap(([x, z, b, turn, color]) => marksOn("road", color, put(arrow(turn)!, [x, z], heading(b)))),
-    ...marksOn("road", "yellow", [...bumps.flatMap((p) => { const b = bump(p, ways); return b ? [b] : []; }), ...hatchedKerbs(ways)]),
+    ...marksOn("road", "yellow", hatchedKerbs(ways)),
     ...marksOn("road", "red", redKerbs(ways, clearOf(ways, bands))),
     ...marksOn("path", "yellow", paths.flatMap(pathLine)),
     ...marksOn("parking", "yellow", lots),

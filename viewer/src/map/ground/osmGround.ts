@@ -245,7 +245,6 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
     ways: near.filter((l) => l.kind === "road").map((l) => ({ id: l.osm ?? "", cls: l.highway ?? "", pts: l.pts, h: l.w / 2, one: !!l.oneway, tags: l.tags ?? {} })),
     paths: near.filter((l) => l.kind === "path" && l.tags?.cycle_network && !l.crossing).map((l) => l.pts),
     crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
-    bumps: (doc.points ?? []).filter((p) => p.tags.traffic_calming === "bump" && painted(p.at)).map((p) => project(p.at)),
     spaces: (doc.spaces ?? []).map((s) => ({ n: s.n, ring: s.ring.map(project) })) })) coat(at(ring[0]), ring, MAP_KINDS[on].y + 0.01, rgb(TONES[color]), ground);
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   // every barrier in one batch of its own (upright, so not draped): one draw call

@@ -4,6 +4,7 @@
 import type { Point } from "../../../../../schema/floorplan";
 import { metres } from "../../../campus/facts/osmFacts.ts";
 import { Batch } from "../../../geometry.ts";
+import { TONES } from "../paint/paint.ts"; // the campus bumps are painted all yellow [seen Esri 2026]
 import type { Terrain } from "../terrain.ts";
 import { cycleBarrier, gate, heightBar, liftGate, type Opening } from "./gates.ts";
 import { fence, hedge, wall } from "./lines.ts";
@@ -33,8 +34,8 @@ export const FENCES: { line: number[][]; h: number; color: number }[] = [
   { h: 1.2, color: 0x3f6b4a, line: [[51.0782, -114.12433], [51.07814, -114.12427], [51.07807, -114.12446], [51.07813, -114.12451], [51.0782, -114.12433]] },
 ];
 
-const CONCRETE = 0xc4c1ba, RUBBER = 0x84868b;
-const BUMP = 0.5, BUMP_H = 0.07; // m: how far a speed bump runs along the road, and its height
+const CONCRETE = 0xc4c1ba;
+const BUMP = 0.9, BUMP_H = 0.07; // m: how far a speed bump runs along the road, and its height
 
 const NEAR = 0.6; // m: a node is on the way or barrier this close
 /** Direction along the closest segment within NEAR of p, and its half width; null when none is. */
@@ -70,7 +71,7 @@ export function barriers(lines: Barrier[], spots: Spot[], ways: Way[], ground: T
     else if (kind === "cycle_barrier") cycleBarrier(b, o, ground);
     else if (tags.traffic_calming === "bump") {
       const [x, z] = at, h = way.half - 0.2, n = [-way.u[1] * h, way.u[0] * h];
-      wall(b, [[x - n[0], z - n[1]], [x + n[0], z + n[1]]], BUMP_H, BUMP, RUBBER, ground, []);
+      wall(b, [[x - n[0], z - n[1]], [x + n[0], z + n[1]]], BUMP_H, BUMP, TONES.yellow, ground, []);
     }
   }
   for (const { barrier, type, line, tags } of lines) {

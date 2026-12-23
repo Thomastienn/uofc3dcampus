@@ -4,7 +4,7 @@ import type { Point } from "../../../../../schema/floorplan";
 import { inside } from "../../../geometry.ts";
 import { park } from "../osmGround.ts";
 import { accessible, clearCars, hatch, stallLines, type Stall } from "./lots.ts";
-import { hatchedKerbs, bump, onLine } from "./kerbs.ts";
+import { hatchedKerbs, onLine } from "./kerbs.ts";
 import { arrow, put, word } from "./symbols.ts";
 import { lay } from "./coat.ts";
 import { groundPaint } from "./paint.ts";
@@ -42,10 +42,8 @@ test("symbols face the way traffic goes", () => {
   assert.equal(word("BUS ZONE", 1).length, "BUSZONE".split("").reduce((n, c) => n + word(c, 1).length, 0));
 });
 
-test("bumps cross the road they are on; the terminal's kerb is hatched on its side", () => {
+test("the terminal's kerb is hatched on its side", () => {
   const w = { id: "way/4609305", cls: "tertiary", pts: [[180, 0], [180, 300]] as Point[], h: 4, one: true, tags: {} };
-  assert.ok(bump([180.4, 20], [w])!.every(([x, z]) => near(Math.abs(x - 180), 3.65) && near(Math.abs(z - 20), 0.45)));
-  assert.equal(bump([190, 20], [w]), null);
   assert.ok(hatchedKerbs([w]).flat().every(([x]) => x > 181 && x < 184)); // a and b are east of the line
   assert.deepEqual(onLine(w.pts, [182, 50]), { s: 50, d: 2, right: false });
 });
@@ -61,7 +59,7 @@ test("a line over a crest is cut there and stays on the ground; on even ground i
 test("groundPaint puts road, path and lot paint on its own fill", () => {
   const stalls: Stall[] = [];
   park([rect(60, 40)], [], undefined, stalls);
-  const marks = groundPaint({ ways: [{ id: "", cls: "tertiary", pts: [[0, 60], [80, 60]], h: 4.5, one: false, tags: {} }], paths: [[[0, 80], [30, 80]]], crossings: [], lanes: [], bumps: [], stalls: [stalls], spaces: [], stall: [2.7, 5.5] });
+  const marks = groundPaint({ ways: [{ id: "", cls: "tertiary", pts: [[0, 60], [80, 60]], h: 4.5, one: false, tags: {} }], paths: [[[0, 80], [30, 80]]], crossings: [], lanes: [], stalls: [stalls], spaces: [], stall: [2.7, 5.5] });
   const at = (on: string) => marks.filter((m) => m.on === on && m.color === "yellow").flatMap((m) => m.ring).filter(([x, z]) => x >= -1 && x < 90 && z >= 0 && z < 100);
   assert.ok(at("path").every((p) => Math.abs(p[1] - 80) < 0.1) && at("path").length > 0);
   assert.ok(at("parking").every((p) => p[1] <= 40.01) && at("parking").length > 100);

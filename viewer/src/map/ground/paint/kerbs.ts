@@ -1,11 +1,10 @@
-// Paint across and beside the roads and paths: speed bumps, hatched and red kerbs, the pathways' centre line. Pure.
+// Paint beside the roads and down the paths: hatched and red kerbs, the pathways' centre line. Pure.
 import type { Point } from "../../../../../schema/floorplan";
 import type { Way } from "./lanes.ts";
 import { KERBS, SEEN } from "./seen.ts";
 import { along, arcs, runs, shift, strip } from "./stripe.ts";
 import { put, word } from "./symbols.ts";
 
-const BUMP = 0.9, SHORT = 0.35; // m: a bump along the road; its paint short of the kerbs
 const RUNG = 1.05, THIN = 0.13, GAP = 5.5, TALL = 0.75; // m: between the bars of a hatched kerb; a line; the gap for a word, its height
 const EDGE = 0.2; // m: a red kerb's top, inside the road's edge
 
@@ -21,14 +20,6 @@ export function onLine(pts: Point[], p: Point) {
     if (d < best.d) best = { s: at[i - 1] + k, d, right: e[1] * u[0] - e[0] * u[1] > 0 };
   }
   return best;
-}
-
-/** A speed bump at p: a bar painted across the whole road (OSM traffic_calming=bump). */
-export function bump(p: Point, ways: Way[]): Point[] | null {
-  const w = ways.map((w) => ({ w, n: onLine(w.pts, p) })).sort((a, b) => a.n.d - b.n.d)[0];
-  if (!w || w.n.d > 1.5) return null;
-  const { p: q, u } = along(w.w.pts, w.n.s), h = w.w.h - SHORT;
-  return put([[[-h, -BUMP / 2], [h, -BUMP / 2], [h, BUMP / 2], [-h, BUMP / 2]]], q, u)[0];
 }
 
 /** The hatched kerbs (KERBS): a line off the kerb, bars to the kerb between, a gap for each word, which reads from the road. */

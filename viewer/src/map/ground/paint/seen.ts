@@ -7,6 +7,7 @@ interface Red { side: "left" | "right"; from?: Point; to?: Point }
 /** By OSM way: how its middle is painted; its red kerbs. */
 export const SEEN: Record<string, { centre?: Centre; red?: Red[] }> = {
   "way/4609300": { centre: "broken" }, // University Court
+  "way/19149630": { centre: "broken" }, // the lane with two speed bumps, east side
   "way/26787070": { centre: "none" },
   "way/605119735": { centre: "none", red: [{ side: "left" }] },
   "way/458251444": { centre: "none" }, // Campus Drive past Campus Gate
