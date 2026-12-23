@@ -1,10 +1,11 @@
 // How full a lot likely is today at midday (Lot.expect, from every aerial photo, for today's kind of day): a verdict in
-// words and a bar, and the lot drawn from above as on the 2026 photo (data/parking_seen.json, scripts/count_parked.py),
+// words and a bar. LotDrawing: the lot drawn from above as on the 2026 photo (data/parking_seen.json, scripts/count_parked.py),
 // north up, with every car the counter found where it stood. Years: a bar for each year's photo (all but 2026 flown May to August), shown in Details.
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Gauge } from "lucide-react";
@@ -67,8 +68,8 @@ export function Years({ lot, photos }: { lot: Lot; photos: Photo[] }) {
 }
 
 /** How full, as a bar with its share: the bar says it at a glance. */
-const Full = ({ label, share }: { label: string; share: number }) => (
-  <ProgressBar label={label} value={Math.round(share * 100)} hasValueLabel variant="neutral" />
+const Full = ({ label, share, tone = "neutral" }: { label: string; share: number; tone?: "neutral" | "success" | "warning" | "error" }) => (
+  <ProgressBar className="occupancy-bar" label={label} value={Math.round(share * 100)} hasValueLabel variant={tone} />
 );
 
 /** What was counted on a past year's photo; undefined while it loads (or for no year), null when it did not. */
@@ -105,22 +106,25 @@ const TODAY: Record<DayKind, string> = { term: "a class day", exams: "a weekday 
 /** The fullness fact of a picked lot: likely today where its expect has today's `kind`, else as on the 2026 photo; nothing for a
  *  lot the photo's count does not cover. */
 export function LotSeen({ lot, kind }: { lot: Lot; kind: DayKind | null }) {
-  const [seen, setSeen] = useState<Seen | null>(null);
-  useEffect(() => void loadSeen().then(setSeen), []);
   const likely = kind ? lot.expect?.[kind] : undefined;
   const f = likely != null && lot.stalls ? fullness(lot, likely * lot.stalls.n) : fullness(lot);
   if (!f || !lot.seen || !lot.stalls) return null;
   return (
-    <HStack gap={2} vAlign="start">
-      <Gauge size={16} aria-hidden className="ui-fact-icon" />
-      <StackItem size="fill">
-        <VStack gap={2}>
-          <Text weight="semibold">{`${f.say} at midday`}</Text>
-          <Full label={likely != null ? `Likely today, ${TODAY[kind!]}` : "Fall term weekday, 2026"} share={f.share} />
-          {seen && <Drawing lot={lot} seen={seen} />}
-          <Text type="supporting">{likely != null ? "A guess, not live. Drawing: September 2026." : "Aerial photo, September 2026. Not live."}</Text>
-        </VStack>
-      </StackItem>
-    </HStack>
+    <VStack gap={1}>
+      <HStack gap={2} vAlign="center">
+        <Gauge size={18} aria-hidden className="ui-fact-icon" />
+        <StackItem size="fill"><Text weight="semibold">{`${f.say} at midday`}</Text></StackItem>
+        {likely != null && <Token size="sm" label="Guess" />}
+      </HStack>
+      <Full label={likely != null ? `Likely today, ${TODAY[kind!]}` : "Fall term weekday, September 2026"} share={f.share} tone={f.share >= 0.9 ? "error" : f.share >= 0.7 ? "warning" : "success"} />
+      <Text type="supporting">{likely != null ? "From aerial photos, not live." : "Aerial photo, not live."}</Text>
+    </VStack>
   );
+}
+
+/** The lot as the September 2026 photo has it. */
+export function LotDrawing({ lot }: { lot: Lot }) {
+  const [seen, setSeen] = useState<Seen | null>(null);
+  useEffect(() => void loadSeen().then(setSeen), []);
+  return seen && <VStack gap={1}><Drawing lot={lot} seen={seen} /><Text type="supporting">Drawn from the September 2026 aerial photo, north up.</Text></VStack>;
 }

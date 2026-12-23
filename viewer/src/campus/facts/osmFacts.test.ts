@@ -47,5 +47,6 @@ test("a washroom by its room, and a building's washrooms no room was given", () 
   assert.equal(factOf(o, { b: "MSC", bName: "", f: "MSC/F04", level: "04", room: "487W" })?.tags.changing_table, "yes");
   assert.deepEqual(buildingAccess(o, "MSC").lines, ["2 elevators mapped, 1 marked wheelchair accessible", "Washroom 487W: wheelchair accessible, changing table",
     "2 washrooms, floor not known: wheelchair accessible", "Washroom on floor 2, room not known: no changing table"]);
+  assert.deepEqual(buildingAccess(o, "MSC").short.slice(0, 1), ["2 elevators"]);
   assert.deepEqual(buildingAccess(o, "MS").lines, []);
 });

@@ -59,6 +59,14 @@ export function termPeak(sections: Enrolled[], a: AcademicDates | null) {
 export const LEVELS = ["Quiet", "Steady", "Busy"];
 export const level = (students: number, top: number) => (students === 0 ? "No classes" : LEVELS[students < top / 3 ? 0 : students < (top * 2) / 3 ? 1 : 2]);
 
+/** How it is at `now` and when that changes: "Busy now, quieter from 16:00". A change counts once it holds for an hour, as the
+ *  level can dip for the half hour between two classes. */
+export function outlook(slots: Slot[], now: Slot, top: number): string {
+  const rank = (s: Slot | undefined) => (s ? ["No classes", ...LEVELS].indexOf(level(s.students, top)) : 0), at = rank(now);
+  const turn = slots.slice(slots.indexOf(now) + 1).find((s, i, rest) => rank(s) !== at && Math.sign(rank(s) - at) === Math.sign(rank(rest[i + 1]) - at));
+  return `${level(now.students, top)} now, ${turn ? `${rank(turn) > at ? "busier" : "quieter"} from ${clock(turn.slot)}` : "and for the rest of the day"}`;
+}
+
 const files = new Map<string, Promise<Enrolment | null>>();
 /** A term's enrolment, fetched once; null when the network is down, and tried again on the next open. */
 export function loadEnrolment(term: string): Promise<Enrolment | null> {

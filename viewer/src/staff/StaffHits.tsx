@@ -3,6 +3,7 @@ import { ListItem } from "@astryxdesign/core/List";
 import { UserRound } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { loadCourses } from "../courses/courses";
+import { Disc } from "../ui/card/Disc";
 import { findStaff, jobLine, loadStaff, officeText, type Person, type StaffFile } from "./staff";
 
 /** The people for q; none until the directory is in, which the first typed search fetches. */
@@ -13,8 +14,8 @@ export function useStaffHits(q: string): ReturnType<typeof findStaff> {
 }
 
 export const StaffHits = ({ hits, hint, onPerson }: { hits: Person[]; hint?: boolean; onPerson: (p: Person) => void }) => hint
-  ? <ListItem label="Find university staff" description="Add a name, or a unit like “chemistry staff”" startContent={<UserRound size={18} />} />
+  ? <ListItem label="Find university staff" description="Add a name, or a unit like “chemistry staff”" startContent={<Disc icon={UserRound} hue="teal" />} />
   : hits.map((p) => (
     <ListItem key={`${p.url} ${p.name}`} label={p.name} description={[p.offices && officeText(p.offices[0]), jobLine(p)].filter(Boolean).join(" · ")}
-      startContent={<UserRound size={18} />} onClick={() => onPerson(p)} />
+      startContent={<Disc icon={UserRound} hue="teal" />} onClick={() => onPerson(p)} />
   ));

@@ -30,6 +30,9 @@ export function screenRotation(camera: THREE.Camera, at: THREE.Vector3, deg: num
 
 let started = false;
 const listeners = new Set<(deg: number, e: CompassEvent) => void>();
+/** What a tap on Locate me does: centre on you, then turn the map with the phone, then back to north. */
+export const locateTap = (centred: boolean, headingUp: boolean) => (!centred ? "centre" : headingUp ? "north" : "turn");
+
 /** Start compass updates (call from a tap: iOS asks for permission) and send them to `on` too. Laptops send none. */
 export function watchHeading(on: (deg: number, e: CompassEvent) => void) {
   listeners.add(on);

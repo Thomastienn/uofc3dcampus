@@ -51,3 +51,10 @@
 .shown-pin.far::after {
   top: calc(100% + 0.125rem);
 }
+/* one place needs no count */
+.shown-pin.far[data-n="1"]::before {
+  content: "";
+}
+.shown-pin.far[data-n="1"]::after {
+  display: none;
+}

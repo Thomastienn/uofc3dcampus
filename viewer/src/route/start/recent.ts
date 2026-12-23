@@ -1,6 +1,7 @@
-// Places a route lately started or ended at, newest first, saved in one localStorage key: the first starts Directions offers (suggest.ts).
+// Places a route lately started or ended at, or picked in search, newest first, saved in one localStorage key: the first starts
+// Directions offers (suggest.ts), and on top of the empty search field (ui/search/Shortcuts.tsx).
 // A name and a key only: the place itself is found again in today's data, so one that is gone is not offered.
-import { hitKey, isSpot, spotName, type BuildingRef, type Spot } from "../../ui/store.ts";
+import { hitKey, isSpot, spotName, type BuildingRef, type Hit, type Spot } from "../../ui/store.ts";
 import { recall, remember } from "../../ui/settings/labels.ts";
 
 export interface Recent { name: string; key: string }
@@ -17,10 +18,17 @@ export function readRecent(saved = recall(RECENT_KEY)): Recent[] {
   }
 }
 
-/** Remember a route's ends: where it led is the likeliest next start, so that goes first, the start last. Never the user's own position. */
-export function noteTrip({ from, stops }: { from: Spot | BuildingRef; stops: (Spot | BuildingRef)[] }) {
-  const now = [...stops].reverse().concat(from).filter((h) => !(isSpot(h) && "kind" in h && h.kind === "here"))
+/** The place again in today's data, by a search for its name; undefined when it is gone. */
+export const findRecent = (r: Recent, search: (q: string) => Hit[]) =>
+  search(r.name).find((h) => hitKey(h) === r.key || hitKey(h).startsWith(`${r.key}/`)); // saved before keys had a spotId
+
+/** Remember places used, the likeliest next one first. Never the user's own position. */
+export function notePlaces(places: (Spot | BuildingRef)[]) {
+  const now = places.filter((h) => !(isSpot(h) && "kind" in h && h.kind === "here"))
     .map((h): Recent => ({ name: isSpot(h) ? spotName(h) : h.name, key: hitKey(h) }));
   const all = [...now, ...readRecent()];
   remember(RECENT_KEY, JSON.stringify(all.filter((r, i) => all.findIndex((x) => x.key === r.key) === i).slice(0, KEEP)));
 }
+
+/** A route's ends: where it led is the likeliest next start, so that goes first, the start last. */
+export const noteTrip = ({ from, stops }: { from: Spot | BuildingRef; stops: (Spot | BuildingRef)[] }) => notePlaces([...stops].reverse().concat(from));

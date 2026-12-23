@@ -12,7 +12,7 @@ Stand on campus at eye level, move around, teleport into a room, and return to t
 ## How to get to it (user POV)
 
 - `Explore 3D` on the map: click it, or drag it onto a spot.
-- `Explore here` on a room's card, `Visit inside` on a building's.
+- `3D view` on a room's card, `Go inside` on a building's.
 - Open a shared link, `?explore&place=MS%20211`.
 
 ## Driving it with ui.sh

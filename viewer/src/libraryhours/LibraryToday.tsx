@@ -1,4 +1,4 @@
-// The library's own hours on a card: today in its words, and the units under it (service desks, cafe, galleries) with theirs,
+// The library's own hours in a card's hours fold: its week, and the units under it (service desks, cafe, galleries) today,
 // folded. Shown only once the hours are in (live.ts), so a card without them reads as before.
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -19,7 +19,7 @@ const off = () => () => {};
 export const useLibraryHours = (on: boolean): LibraryHours | null => useSyncExternalStore(on ? libraryHours.subscribe : off, libraryHours.get);
 
 /** The library's words for a day, with a dash for its hyphen. */
-export const said = (d: Day) => d.rendered.replace(" - ", " – ");
+const said = (d: Day) => d.rendered.replace(" - ", " – ");
 const dateOf = (at: Date) => campusIso(at).slice(0, 10);
 const day = (u: Unit, at: Date) => u.days.find((d) => d.date === dateOf(at));
 
@@ -57,21 +57,14 @@ export function LibraryWeek({ unit, at }: { unit: Unit; at: Date }) {
   );
 }
 
-/** The building card's folded part: the week, then the units under the library today. */
-export function LibraryBody({ to, at }: { to: { building: string }; at: Date }) {
+/** The folded part of a building's or place's hours: the week, then the units under the library today. */
+export function LibraryBody({ to, at }: { to: { building?: string; placeId?: string }; at: Date }) {
   const l = libraryOf(useLibraryHours(true), to);
   return l && <VStack gap={3}><LibraryWeek unit={l.unit} at={at} /><Units kids={l.kids} at={at} /></VStack>;
 }
 
-/** A place card's line under its open line: today's hours as the library words them (not when the open line says all there is:
- *  a closed day), and the units under it. */
-export function LibraryToday({ to, at }: { to: { placeId: string }; at: Date }) {
-  const l = libraryOf(useLibraryHours(true), to), d = l && day(l.unit, at), s = l && unitAt(l.unit, at);
-  if (!l || !d) return null;
-  return (
-    <VStack gap={1}>
-      {d.status !== "closed" && !s?.say && d.rendered && <Text type="supporting" hasTabularNumbers>{`Library hours today ${said(d)}`}</Text>}
-      <Units kids={l.kids} at={at} />
-    </VStack>
-  );
+/** Today's hours of a place as the library words them; undefined on a closed day, which its state already says. */
+export function saidOn(h: LibraryHours, to: { placeId: string }, at: Date): string | undefined {
+  const l = libraryOf(h, to), d = l && day(l.unit, at);
+  return d && d.status !== "closed" && !unitAt(l.unit, at).say && d.rendered ? said(d) : undefined;
 }

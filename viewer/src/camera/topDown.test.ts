@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
+import { ui } from "../ui/store.ts";
 import { topDown } from "./topDown.ts";
 
 function fakeDom() {
@@ -59,6 +60,16 @@ test("topDown rotates the compass needle in project() without mutating documentE
     // Second project() with unchanged azimuth skips redundant DOM write
     top.project();
     assert.equal(transformWrites, 2);
+
+    // Turned: past two degrees, until back within half a degree of north
+    const turnedAt = (deg: number) => {
+      camera.position.set(300 * Math.sin(deg * Math.PI / 180), 300, 300 * Math.cos(deg * Math.PI / 180));
+      controls.update();
+      top.project();
+      return ui.get().turned;
+    };
+    assert.deepEqual([90, 1, 0, 1, -3, -1, 0].map(turnedAt), [true, true, false, false, true, true, false]);
+    transformWrites = 2;
 
     // 2D two-finger twist also avoids writing documentElement or needle inside pointermove
     top.setTopDown(true);
