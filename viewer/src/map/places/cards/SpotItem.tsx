@@ -1,10 +1,14 @@
 // A room, map place or building as a list row, with its kind's icon: search results, a route's start, pinned searches, Nearest.
 import { ListItem } from "@astryxdesign/core/List";
-import { Armchair, Banknote, Bed, Bike, Building2, Bus, ChartNoAxesColumn, Coffee, CupSoda, DoorClosed, DoorOpen, Drama, Droplet, Dumbbell, HeartPulse, Info, LampDesk, Microwave, Navigation, Palette, Route, ShoppingBag, SquareParking, TrainFront, Trees, Trophy, Utensils, type LucideIcon } from "lucide-react";
+import { Text } from "@astryxdesign/core/Text";
+import { Armchair, Banknote, Bed, Bike, Building2, Bus, ChartNoAxesColumn, Coffee, CupSoda, DoorClosed, DoorOpen, Drama, Droplet, Dumbbell, HeartPulse, Info, LampDesk, Microwave, Navigation, Palette, Route, ShoppingBag, SquareParking, Toilet, TrainFront, Trees, Trophy, Utensils, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { openParts } from "../../../campus/facts/hours/dining";
+import { routeClock } from "../../../campus/facts/hours/spotHours";
 import { unnamedSite } from "../../../campus/sites";
 import { Disc, type Hue } from "../../../ui/card/Disc";
 import { isSpot, spotName, type Hit, type PoiRef, type Spot } from "../../../ui/store";
+import { cutAway, spotOpen } from "./spotOpen";
 
 export const ICONS: Record<PoiRef["kind"], typeof Bus> = {
   stop: Bus, station: TrainFront, lot: SquareParking, loop: Route, art: Palette, sport: Trophy, water: Droplet, microwave: Microwave, here: Navigation, entrance: DoorOpen, count: ChartNoAxesColumn,
@@ -19,11 +23,31 @@ export const HUES: Record<PoiRef["kind"], Hue> = {
 };
 /** Note, building, campus (if not the main one) and floor for a room; kind, stop number and routes for a map place. */
 export const spotSub = (r: Spot) => ("kind" in r ? r.sub : [r.note, r.bName, unnamedSite(r.b, r.bName), `Floor ${r.level}`].filter(Boolean).join(" · "));
-/** end: shown at the row's end, e.g. the walk there in minutes; status: before the subtitle, so a narrow row cuts the subtitle, not it, e.g. "Open until 19:00". */
-export const SpotItem = ({ r, onPick, end, status }: { r: Spot; onPick: () => void; end?: ReactNode; status?: string | null }) => {
-  const [icon, hue]: [LucideIcon, Hue] = "kind" in r ? [ICONS[r.kind], HUES[r.kind]] : [DoorOpen, "gray"];
-  return <ListItem label={spotName(r)} description={status ? `${status} · ${spotSub(r)}` : spotSub(r)} startContent={<Disc icon={icon} hue={hue} />} endContent={end} onClick={onPick} />;
+/** A washroom is a room whose note says so. */
+export const isWashroom = (r: Spot) => !("kind" in r) && /washroom/i.test(r.note ?? "");
+/** Kinds someone goes to while they are open: their rows in search say it. */
+const OPENS = new Set<PoiRef["kind"]>(["food", "cafe", "shop", "gym"]);
+
+/** Open or closed at `at`, the state in its colour: "Open until 19:00", "Closed · opens Mon 07:00"; nothing when not known. */
+export function OpenNow({ open, at }: { open: Parameters<typeof openParts>[0]; at: Date }) {
+  const p = openParts(open, at);
+  return p && <><span style={{ color: `var(--color-text-${p.open ? "green" : "red"})` }}>{p.state}</span>{p.when && `${p.open ? " " : " · "}${p.when}`}</>;
+}
+
+/** end: shown at the row's end, e.g. the walk there in minutes, else how far search says it is; status: before the subtitle, so a narrow row
+ *  cuts the subtitle, not it, e.g. "Open until 19:00". label, sub: said instead of its name and spotSub. */
+export const SpotItem = ({ r, onPick, end, status, label = spotName(r), sub = spotSub(r), ...rest }: { r: Spot; onPick: () => void; end?: ReactNode; status?: ReactNode; label?: string; sub?: string; "data-peek"?: "open" }) => {
+  const [icon, hue]: [LucideIcon, Hue] = "kind" in r ? [ICONS[r.kind], HUES[r.kind]] : isWashroom(r) ? [Toilet, "purple"] : [DoorOpen, "gray"];
+  const cut = "kind" in r && r.kind === "loop" ? { sub } : cutAway(sub); // a loop's own length is not how far it is
+  return <ListItem {...rest} label={label} description={<Text type="supporting" color="secondary" maxLines={1}>{status}{status && cut.sub && " · "}{cut.sub}</Text>}
+    startContent={<Disc icon={icon} hue={hue} />} endContent={end ?? (cut.away && <Text type="supporting" color="secondary" hasTabularNumbers>{cut.away}</Text>)} onClick={onPick} />;
 };
 /** Anything search lists: a room or place as above, or a building. */
-export const HitItem = ({ h, onPick }: { h: Hit; onPick: () => void }) =>
-  isSpot(h) ? <SpotItem r={h} onPick={onPick} /> : <ListItem label={h.name} description={h.sub} startContent={<Disc icon={Building2} />} onClick={onPick} />;
+export function HitItem({ h, onPick }: { h: Hit; onPick: () => void }) {
+  if (isSpot(h)) {
+    const at = routeClock(), open = "kind" in h && OPENS.has(h.kind) ? spotOpen(h, at) : null;
+    return <SpotItem r={h} onPick={onPick} status={open && open.state !== "unknown" && <OpenNow open={open} at={at} />} />;
+  }
+  const { sub, away } = cutAway(h.sub);
+  return <ListItem label={h.name} description={sub} startContent={<Disc icon={Building2} />} endContent={away && <Text type="supporting" color="secondary" hasTabularNumbers>{away}</Text>} onClick={onPick} />;
+}
