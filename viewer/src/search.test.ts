@@ -259,3 +259,25 @@ test("no two rows share a key: React would leave one on the list for every later
   for (const q of ["help phone", "twin", "es"]) { const ks = u.search(q).map(hitKey); assert.equal(new Set(ks).size, ks.length, q); }
   assert.equal(u.search("help phone").length, 2, "both phones list");
 });
+
+test("the names other sources give a building or a place find it: the score kept in docs/research/guesses.md", () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url), "utf8"));
+  const all: { id: string; ids: string[]; names: string[] }[] = read("campus.json").buildings;
+  const u = campusSearch({ buildings: () => all.map((b) => building(b.id, b.names[0] ?? b.id, 0)), current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, () => ({ x: 0, z: 0 }));
+  const listed = (read("places.json") as Places).places;
+  u.add(listed.map(placeRef));
+  const codes = new Map(all.flatMap((b) => b.ids.map((i) => [i, b.id])));
+  const buildings: [string, string][] = [
+    ...read("records/assembly_points.json").rows.map((r: { building: string; code: string }) => [r.building, codes.get(r.code)]),
+    ...read("facilities.json").features.filter((f: { matchedBy: string }) => f.matchedBy === "BLD_ID").map((f: { b: string; attributes: { BuildingName: string } }) => [f.attributes.BuildingName, f.b]),
+  ];
+  // OpenStreetMap's name for a place, which is not yet in the index here
+  const places = Object.entries(read("osm_facts.json").places as Record<string, { tags: { name?: string } }>).flatMap(([id, f]): [string, string][] => {
+    const p = listed.find((x) => x.id === id);
+    return p && f.tags.name && p.source !== "OpenStreetMap points" ? [[f.tags.name, p.name]] : [];
+  });
+  const found = (rows: [string, string][], within: number) => rows.filter(([q, want]) => want && (u.search(q).length ? u.search(q) : u.closest(q)).slice(0, within).map(name).includes(want)).length / rows.filter((r) => r[1]).length;
+  // not first: Materials Handling, to which the source gives MacEwan Hall's code; MacEwan Hall twice, tied with MSC's "Mac Hall"; Child Care Centre
+  assert.ok(found(buildings, 1) >= 0.96, `building first: ${found(buildings, 1)}`);
+  assert.ok(found(places, 3) >= 0.92, `place in the first three: ${found(places, 3)}`);
+});
