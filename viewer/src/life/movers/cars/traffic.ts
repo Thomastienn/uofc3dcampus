@@ -16,6 +16,7 @@ import { drive, newCar, type Car } from "./drive";
 import { carLamps } from "./lamps";
 import { base, BUSY, roadGraph, stopLines, type Graph, type Signs } from "./graph";
 import { mapLines } from "../lines";
+import { farTier } from "../farTier";
 import { fleet, glbMesh, movers, ride } from "../movers";
 import { share } from "../path";
 import { paintOnly } from "./paint";
@@ -26,6 +27,7 @@ import { ui } from "../../../ui/store";
 // cars in all at the PM peak (a ninth of the ~8400 parked: more and queues back up across the junctions the rules hold them at),
 // m between cars on one lane at the start
 const CARS = 900, GAP = 12;
+const FAR = 300; // m from the camera a car changes to its plainest model
 const STEP = 0.03; // s between steps of the driving: cars slide from pose to pose on the frames between them
 // a body on its springs: rad it dips per m/s² of braking and leans per m/s² round a bend, and how fast it gives (1/s)
 const NOD = 0.007, LEAN = 0.009, GIVE = 6;
@@ -104,8 +106,8 @@ export function traffic(st: Stage) {
     });
     await Promise.all([...by].map(async ([v, list]) => {
       // moving cars are seen in motion along the perimeter roads: the _md tier cuts ~200k triangles with identical look
-      const { geo, mat } = await glbMesh(`/models/_vehicles/${v.kind}_md.glb`);
-      const im = fleet(geo, paintOnly(mat), list.length), size = (geo.computeBoundingBox(), geo.boundingBox!).getSize(new THREE.Vector3());
+      const [{ geo, mat }, far] = await Promise.all(["md", "lo"].map((t) => glbMesh(`/models/_vehicles/${v.kind}_${t}.glb`)));
+      const im = farTier(fleet(geo, paintOnly(mat), list.length), far.geo, FAR), size = (geo.computeBoundingBox(), geo.boundingBox!).getSize(new THREE.Vector3());
       // a hand's room at its ends; its mirrors stick out of the width; the axles where most vehicles have them
       const fit = { len: size.z + 0.6, half: size.x / 2 - 0.1, base: size.z * 0.6, nose: size.z * 0.3 };
       im.count = list.length;

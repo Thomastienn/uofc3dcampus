@@ -6,12 +6,14 @@ import { MAP_KINDS } from "../../map/ground/osmGround";
 import { railY } from "../../map/ground/rail/draw";
 import { onDressed } from "../hooks";
 import { mapLines, type Track } from "./lines";
+import { farTier } from "./farTier";
 import { fleet, glbMesh, movers } from "./movers";
 import { nearestArc, path, sample, schedule } from "./path";
 
 const V = 15.3, A = 0.9, DWELL = 30; // m/s (55 km/h), m/s², s at each station
 const EVERY = 180; // s between trains each way
 const KINDS = ["sd160", "s200"];
+const FAR = 150; // m from the camera a train changes to its plainer model
 
 export function train(st: Stage) {
   const parked: THREE.InstancedMesh[] = [];
@@ -56,12 +58,12 @@ export function train(st: Stage) {
   const g = movers(st, "trains", (t) => {
     if (!asked) {
       asked = true;
-      Promise.all([mapLines, ...KINDS.map((k) => glbMesh(`/models/_transit/${k}.glb`))]).then(([lines, ...ks]) => {
+      Promise.all([mapLines, Promise.all(KINDS.map((k) => glbMesh(`/models/_transit/${k}_md.glb`))), ...KINDS.map((k) => glbMesh(`/models/_transit/${k}.glb`))]).then(([lines, far, ...ks]) => {
         ks[0].geo.computeBoundingBox();
         len = ks[0].geo.boundingBox!.max.x - ks[0].geo.boundingBox!.min.x;
         runs = lines.rail.map(run);
         const most = Math.ceil(Math.max(...runs.map((r) => r.time)) / EVERY) + 1;
-        cars = ks.map(({ geo, mat }) => fleet(geo, mat, 3 * most * runs.length));
+        cars = ks.map(({ geo, mat }, k) => farTier(fleet(geo, mat, 3 * most * runs.length), far[k].geo, FAR));
         g.add(...cars);
         hide(g.visible);
       }, (e) => console.warn("no train", e));

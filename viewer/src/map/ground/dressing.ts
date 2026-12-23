@@ -95,9 +95,11 @@ export async function loadMap(st: Stage) {
     const mat = ownMat ? surface(reflectSky((one.material as THREE.Material).clone())) : (one.material as THREE.Material);
     return { geo: one.geometry.applyMatrix4(one.matrixWorld), mat };
   };
+  /** The parked trains are drawn at any distance, so at most at the medium tier. */
+  const copyTier = (url: string) => (level() === "high" && url.startsWith("/models/_transit/") ? "medium" : level());
   /** Place copies of url's model: one instanced mesh when sparse (<= 250 copies), else chunked per 600 m square. */
   const instance = async (url: string, kind: ModelKind, copies: (geo: THREE.BufferGeometry) => At[]) => {
-    const k = await model(url).catch((e) => console.warn("no model", url, e));
+    const k = await model(url, copyTier(url)).catch((e) => console.warn("no model", url, e));
     if (!k) return;
     const allCopies = copies(k.geo);
     if (!allCopies.length) return void k.geo.dispose();
@@ -273,7 +275,7 @@ export async function loadMap(st: Stage) {
     const cars = park().catch((e) => console.warn("no cars", e));
     const props = rebuildProps().catch((e) => console.warn("no props", e));
     return Promise.all([trees, cars, props, ...[...placed].map(([url, ims]) =>
-      model(url).then(({ geo, mat }) => {
+      model(url, copyTier(url)).then(({ geo, mat }) => {
         const old = ims[0].geometry;
         for (const im of ims) (im.geometry = geo), (im.material = mat), im.computeBoundingSphere();
         old.dispose();

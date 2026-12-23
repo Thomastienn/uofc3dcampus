@@ -21,7 +21,12 @@ export function movers(st: Stage, kind: ModelKind, step: (t: number, dt: number)
     g.visible = on;
     show?.(on);
   };
-  st.animate((t, dt) => (set(part.visible), g.visible && step(t, dt)));
+  st.animate((t, dt) => {
+    set(part.visible);
+    if (!g.visible) return;
+    step(t, dt);
+    for (const o of g.children) o.userData.sort?.(st.camera.position); // farTier.ts
+  });
   st.onLevel(() => set(false));
   return g;
 }
