@@ -56,12 +56,26 @@ Signs hang over the corridors in the building's own colour. At each crossing, ov
 
 ## Doors
 
-You go in, out or on to a connected building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 239 outside doors and 121 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
+You go in or out of a building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 261 outside doors and 122 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Within 15 m of a door, the building behind it loads, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
 
-A link is a framed opening with the next building's name over it. Once the floor behind is loaded, it is drawn beside yours, so you see into the next building and walk straight in. Five outside doors stand right before such a link (CHC to CHD): they let you in, but from inside they lead on through the link, not outdoors. 74 of the main campus's 91 links work this way (Explore does not open other sites, which have the other 12). The other 17 have a pair of shut doors that place you at the far side, because the two plans do not meet there: their openings are more than 4 m apart (KNB to MSC) or the floors differ by more than 0.65 m (ENA to ICT).
+### From building to building
 
-- **Plan**: which floors a link joins, and the outer wall it goes through.
-- **Guessed**: the exact spot in that wall, the width of the opening (1 to 1.9 m, no wider than the corridor), the frame, sign and doors, and the short passage that closes the gap between the two plans. Plans overlap or stop short by up to a metre or so.
+A link is no door: you walk from one floor onto the next, as in the real corridors. Both floors are drawn at once, and halfway between them the one you walk on changes, which changes nothing you see. The next building's name hangs over the way. Until its floor is loaded, the way stands open and fades to a soft light. An outer wall with the next building right behind it has no windows. An outside door drawn inside such a way lets you in, but from inside you walk on through the way.
+
+`viewer/src/explore/links/classify.ts` reads what stands at each link off the two plans:
+
+| Class | What it means | Main campus | All |
+| --- | --- | --- | --- |
+| open | corridor or open floor on both sides, joined at full width around any pillars | 108 | 119 |
+| doors | the plan draws doors across the way: a door frame you walk through | 1 (MFH to PF, floor 01) | 1 |
+| shut | joined on the map but not indoors: a pair of shut doors that place you at the far side | 1 (SB to MH, a sloped outdoor walk) | 1 |
+| none | no way found between the plans: the same shut doors | 0 | 1 (HMRB to HSC, floor G1) |
+
+Of the 108 open ways on the main campus, 67 are level, 40 have a ramp and one has stairs (AD down to SS B1). Explore does not open the other sites. `node bake/links.ts` in `viewer/` lists every link with its class, width, gap and step, and walks each one both ways. Add `--write` after a change to `classify.ts` or `data/links_manual.json`: it rewrites `data/doors.json` and `data/party_walls.json` (the outer walls without windows), as the bake does. Links that the plans alone get wrong are in `data/links_manual.json`, each with its reason.
+
+- **Plan**: which floors a link joins, where the way is, how wide it is, its pillars, how far apart the two floors end and how much higher one lies.
+- **Guessed**: the floor and side walls of a gap between the plans (up to 3.4 m, half drawn with each floor), and the name board. The plans give the step between two floors, but not how it is climbed: the place, length and shape of each ramp are a guess, held to the length of the corridor. Three come out steeper than a real ramp: ENA to ICT (2.7 m over 5.7 m), RC to RT (0.9 m over 1.9 m) and MFH to MT (1 m over 2.3 m). Stairs may stand there in reality.
+- **Source**: the university's [Indoor Building Routes map](https://ucalgary.ca/sites/default/files/teams/223/Indoor%20Routes%20Map%20-%20s%20-%2020251104.pdf) (2025-11-04) for uneven connections, the outdoor walk between SB and MH, and the stairs from AD to SS.
 
 The outside models do not follow the plans to the metre, so `indoor/carve.ts` leaves out the part of any model that stands in a floor you walk or see into.
 
