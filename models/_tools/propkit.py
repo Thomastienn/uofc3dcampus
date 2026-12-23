@@ -32,6 +32,7 @@ BUDGETS = {"vehicles": {"hi": 2000, "md": 350, "lo": 40}, "trees": {"hi": 1500, 
            "props": {"hi": 1500, "md": 300, "lo": 60}, "transit": {"hi": 14_000, "md": 3_000, "lo": 500},
            "animals": {"hi": 800, "md": 350, "lo": 150},
            "buses": {"hi": 3000, "md": 700, "lo": 80}}
+KIND_HI = {"lamp_banner_rr": 1900}   # hi triangles over the family limit: 50 letters of print on both sides, two copies on campus
 MAX_BYTES = 150_000
 
 
@@ -75,9 +76,9 @@ def check_frame(corners, name, centred=True):
         raise ValueError(f"{name}: origin off the ground centre (min z {min(zs):.3f}, bbox centre {c})")
 
 
-def check_glb(path, family, tier):
+def check_glb(path, family, tier, kind=None):
     """Tier triangle budget, 150 KB, one mesh, one primitive, one material, Draco (raises when over)."""
-    b = mk.budget(path, max_tris=BUDGETS[family][tier], max_bytes=MAX_BYTES)
+    b = mk.budget(path, max_tris=KIND_HI.get(kind, 0) if tier == "hi" and kind in KIND_HI else BUDGETS[family][tier], max_bytes=MAX_BYTES)
     js, _ = mk.read_glb(path)
     assert len(js["meshes"]) == 1, f"{path}: {len(js['meshes'])} meshes"
     return b
@@ -163,7 +164,7 @@ def run(here, kinds, variants, family=None, render=True, pivots=(), name=None):
             scene.collection.objects.unlink(obj)
             collection(f"{kind}_{tier}", kc).objects.link(obj)
             check_frame(obj.bound_box, obj.name, kind not in pivots)
-            b = check_glb(mk.export_glb(obj, glb_path(here, kind, tier)), family, tier)
+            b = check_glb(mk.export_glb(obj, glb_path(here, kind, tier)), family, tier, kind)
             report.setdefault(kind, {})[tier] = (b["triangles"], b["bytes"])
             row.append(obj)
         grid.append(row)

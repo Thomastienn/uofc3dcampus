@@ -25,8 +25,10 @@ const TREE_UNTIL: Record<Level, number> = { high: 100, medium: 260, low: 420, ve
 const CAR_UNTIL: Record<Level, number> = { high: 90, medium: 280, low: Infinity, verylow: Infinity };
 const PROP_UNTIL: Record<Level, number> = { high: 80, medium: 220, low: Infinity, verylow: Infinity };
 /** Props whose material or matrices life/ mutates per URL (flags, traffic signals, street lamps). */
-const SOLO_PROP = new Set(["flagpole", "signal_mast", "ped_signal"]);
-const LAMP_PROP = new Set(["lamp", "road_lamp"]);
+const SOLO_PROP = new Set(["signal_mast", "ped_signal"]);
+/** ...or per group: kinds in one batch under one url. A lamp group shares one lens spot (models/_props/props_lamps.py). */
+const GROUPS: [string, RegExp][] = [["lamp", /^lamp$|^lamp_banner/], ["road_lamp", /^road_lamp|^lamp_arc/], ["flagpole", /^flag/]];
+const grouped = (k: string) => GROUPS.some(([, re]) => re.test(k));
 
 /** A copy of a model: map position, rotation.y, scale, instance colour, height over the terrain (default the rails: the trains). */
 interface At { x: number; z: number; turn: number; size?: number; color?: THREE.Color; y?: number }
@@ -238,17 +240,17 @@ export async function loadMap(st: Stage) {
   const propEntries = Object.entries(propData);
   /** A kind's copies, each on the map surface under it. */
   const stand = (k: string) => xz(propData[k], 3).map((a, i) => ({ ...a, y: propY[k]?.[i] ?? MAP_KINDS.path.y }));
-  const furnItems = propEntries.filter(([k]) => !SOLO_PROP.has(k) && !LAMP_PROP.has(k) && !/signal|_sign$/.test(k))
+  const furnItems = propEntries.filter(([k]) => !SOLO_PROP.has(k) && !grouped(k) && !/signal|_sign$/.test(k))
     .map(([k]) => ({ url: `/models/_props/${k}.glb`, at: stand(k) }));
   const sigItems = propEntries.filter(([k]) => !SOLO_PROP.has(k) && /signal|_sign$/.test(k))
     .map(([k]) => ({ url: `/models/_props/${k}.glb`, at: stand(k) }));
-  const lampItems = propEntries.filter(([k]) => LAMP_PROP.has(k)).map(([k]) => ({ k, at: stand(k) }));
+  const groupItems = GROUPS.map(([key, re]) => ({ key, items: propEntries.filter(([k]) => re.test(k)).map(([k]) => ({ url: `/models/_props/${k}.glb`, at: stand(k) })) }));
   const soloItems = propEntries.filter(([k]) => SOLO_PROP.has(k));
   const rebuildProps = () => Promise.all([
     batchProps("stops", "/models/_props/stops.glb", "stops", stopItems, false),
     batchProps("furniture", "/models/_props/furniture.glb", "furniture", furnItems, false),
     batchProps("signals", "/models/_props/signals.glb", "signals", sigItems, false),
-    ...lampItems.map(({ k, at }) => batchProps(k, `/models/_props/${k}.glb`, "furniture", [{ url: `/models/_props/${k}.glb`, at }], true)),
+    ...groupItems.map(({ key, items }) => batchProps(key, `/models/_props/${key}.glb`, "furniture", items, true)),
   ]);
   await Promise.all([
     // most trees and cars stand on OSM fills, not plans: the grass and the lot's parking fill

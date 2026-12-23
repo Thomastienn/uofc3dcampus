@@ -44,7 +44,7 @@ export const SIZE: Record<string, [number, number]> = { bus_shelter: [5.4, 1.8],
   boat_rack: [4.2, 4.6], player_shelter: [4.1, 1.6], bleacher_small: [5.2, 3.2], planter_drum: [3, 3] }; // the drum is round: a square inside it
 const GAP = 0.1; // m left beside a thing
 const REACH = 4, NUDGE = 1.75; // m: how far a thing may leave its mapped spot; a surveyed post only for a path, as it may well stand on one
-const POST = /lamp|signal|flagpole/;
+const POST = /lamp|signal|^flag/;
 const APART = 0.6; // m between two things moved
 const SHELTER = "bus_shelter"; // two stops mapped side by side: the second one's shelter moves up to its own length and a half
 
@@ -91,7 +91,7 @@ export function settler(roads: Seg[], paths: Seg[], homes: Point[][] = []) {
       for (let r = 0; r <= REACH; r += 0.25) { const q: Point = [p[0] - r * s, p[1] - r * c]; if (free(q, cars)) return q; }
       return null;
     };
-    const spot = free(p, all) ? p : (kind === "road_lamp" && !free(p, cars) ? back() : null)
+    const spot = free(p, all) ? p : (kind.startsWith("road_lamp") && !free(p, cars) ? back() : null)
       ?? find(all, POST.test(kind) ? NUDGE : reach) ?? (free(p, cars) ? p : find(cars, reach)) ?? (by.some((h) => inside(p, h)) ? null : p);
     if (spot) taken.push(spot);
     if (spot && kind === SHELTER) shelters.push(outline(spot, turn, size));

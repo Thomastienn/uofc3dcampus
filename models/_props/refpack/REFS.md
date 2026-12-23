@@ -6,8 +6,6 @@ Three LOD tiers per kind (propkit, models/_tools/PROPS.md): hi adds the small pa
 
 | Kind | Model | Basis |
 |---|---|---|
-| lamp | 3.58 m black pole on a flanged 0.45 m base, flat round head 0.77 m across over a white diffuser | shape and colour [seen] TFDL quad, fall35; height 3.5 m [osm] (43 lamps), colour=black [osm] |
-| road_lamp | 8 m galvanized tapered pole on a bolted base plate, curved arm 2 m over the road, cobra head with a lens | lamp_mount=bent_mast, direction [osm]; height and look [inferred] |
 | bench | 1.8 m seat of five eased boards at 0.46 m on two bent black tube frames, three back boards leaning 10 degrees, wooden arm pads, bolts, foot plates | backrest=yes, material=wood [osm]; dark frames [seen] south courtyard; sizes and joinery [inferred] |
 | bench_backless | three heavier eased planks on two inverted-U black frames with a stretcher, bolts, no back | backrest=no [osm]; plank benches [seen] Swann Mall |
 | bike_rack | (not at the Kinesiology entrance: models/STR_KNA_BIKES) five grey square-tube inverted-U stands with rounded shoulders, 0.85 m tall, 0.8 m apart, on foot plates bolted to a pale concrete strip | bicycle_parking=stands most common [osm]; look [seen] active-living.ucalgary.ca IMG_0252 (May 2025); one model for every capacity [inferred] |
@@ -21,7 +19,6 @@ Three LOD tiers per kind (propkit, models/_tools/PROPS.md): hi adds the small pa
 | hydrant | 0.8 m pillar: lime-yellow barrel with bolted flanges, black bonnet, nozzle caps, nut, cap chains | fire_hydrant:type=pillar [osm]; colours [seen] type_rock_bed_river_ss.jpg (Look Around 2025, Social Sciences); bolts and chains [inferred] |
 | info_board | campus directory: 1.14 x 1.3 m abstract map face (lawns, water, buildings, paths, a red dot; no lettering) both sides, red header, roof cap, two dark posts, 2.34 m | information=map/board [osm]; look [inferred] (UCalgary red) |
 | guidepost | 3.0 m slim black pole with a cap, five white finger arms 0.7 x 0.11 m stacked 2.2-2.85 m, each pointing its own way (no lettering) | information=guidepost [osm]; fingerpost [seen] Street View Sep 2026 by Scurfield Hall (3.58 m lamp beside for scale); arm count and bearings [inferred] |
-| flagpole | 10.2 m aluminium pole, ball finial, halyard and cleat, waving 1.8 x 0.9 m Canada flag (red-white-red, diamond leaf) | man_made=flagpole, one Canada and one Alberta flag [osm]; height [inferred]; every pole gets the red flag |
 | help_phone | 2.0 m light-grey square pylon 0.26 m, blue head box with a white handset mark each face, dark speaker and button panel to the front; the side ASSISTANCE lettering is left out | emergency=phone [osm]; look [seen] Street View at EEEL and Lot 32 (2026); panel [inferred] |
 | bike_repair | red sheet-steel column 1.5 m with an open front and tools on cables, three instruction plates, two hanger arms on top, red pump box with a T handle at its right | [seen] Street View (UC Geospatial) Jun 2026, 51.07699,-114.12534; the dark one at Kinesiology is models/STR_KNA_BIKES; the Science B one [inferred] the same |
 | firepit, bbq, drinking_water | concrete ring 1.4 m with ash and logs; pedestal grill 0.6 x 0.4 m with grate and wind guards; steel pedestal fountain with bubbler | built for completeness; none on the core main campus in OSM today [inferred] |
@@ -46,13 +43,10 @@ within 15 m (viewer/src/map/ground/osmGround.ts `props`). Bollards stay where ma
 From the 2026 streetscape survey (local/streetscape/survey.json, kept outside the repo). [seen] = Apple Look Around
 panoramas, viewed only; the reference file names below are the survey's local crops (local/refs/streetscape/, not
 committed). Positions: Esri World Imagery, viewed only (viewer/src/map/ground/furniture.ts). Colours sampled from
-the photos. Banners are plain colours with a white crest square at most: no lettering, logos or slogans.
+the photos.
 
 | Kind | Model | Basis |
 |---|---|---|
-| lamp_banner_om, _oy, _rr | 4.6 m black post-top, glass lantern widening upwards under a black cone cap; two 0.6 x 1.5 m banners (bottom 2.6 m) either side of the pole on black brackets: orange/magenta, orange/mustard, rust/red | [seen] type_banner_double_swann(_zoom).jpg (Swann Mall), type_banner_double_ss.jpg (Social Sciences); heights [inferred] from the photo |
-| lamp_arc_red | 7 m slim black pole, arm curving 1.2 m over the front to a flat head; one 0.55 x 1.4 m red banner with a white crest square | [seen] eeel_shared_street_sat.jpg, type_seat_half_cylinder_eeel_n.jpg (EEEL shared street); restyles OSM lamp 51.080636,-114.1299143 |
-| lamp_arc_campaign | the same pole, two banners: cream and orange (the photo's abstract print left out) | [seen] eng_ne_walk_sat.jpg, survey Engineering NE walk |
 | stone_block | rough red-brown quarried kerb stone 0.8 x 0.42 x 0.42 m | [seen] type_stone_block_shared_street_eeel.jpg, eeel_arches_la_W.jpg; restyles 6 OSM bollards |
 | seat_arch | pair of staggered half-cylinder seats, radius 0.6 m, 1.4 m long: split slate shell slabs over stacked tan stone ends | [seen] type_seat_half_cylinder_eeel_n.jpg, type_stone_block_shared_street_eeel.jpg; restyles OSM bench 51.0808309,-114.1299998 |
 | boulder, boulder_pale, boulder_plaque | split-face boulders: tan 1.5 x 0.9 x 0.7 m; squarish pale limestone 0.9 x 0.6 x 0.45 m; dark 1.0 x 0.7 x 0.5 m with a pinkish metal plate leaning on its front | [seen] type_bin_quad_station_ict.jpg (ICT), type_boulder_limestone_sa.jpg (Student Activity lawn), type_boulder_plaque_sb.jpg (Science B court; the text, not legible, is plain lines) |
@@ -81,9 +75,6 @@ Placed by viewer/src/map/ground/roads.ts from OpenStreetMap nodes (scripts/osm_r
 |---|---|---|
 | crosswalk paint | lines: two 0.25 m side lines 3 m apart; ladder: side lines plus 0.5 m bars (0.6 m gaps) parallel to the traffic; zebra: bars only; 0.3 m short of the kerb | [seen] Apple Look Around (2025), Campus Dr ladder ~51.0759,-114.1277; Esri World Imagery aerials of campus junctions |
 | stop bar | 0.5 m white bar across the approach lanes at directional signals | [seen] Look Around, Campus Dr / 32 Ave NW |
-| signal_mast | galvanized 7.5 m pole on the far right corner, 7.5 m arm at 6 m, two horizontal yellow 3-light heads, a vertical head on the pole, two black ped heads (orange hand over white walking person on one face), yellow push button | [seen] Look Around, Campus Dr / 32 Ave NW ~51.0814,-114.1309; lenses lit in turn by viewer/src/life/light/signals.ts, 60 s cycle [inferred] |
-| ped_signal | 3 m galvanized pole, black ped head facing across the crosswalk, push button | [seen] same junction |
-| stop_sign | 0.75 m red octagon, white border and STOP, bottom 2 m up, aluminium back, round post | [seen] Look Around, all-way stop ~51.0796,-114.1343 |
 | yield_sign | 0.9 m inverted triangle, red border, white middle | no campus example found; standard Canadian RA-2 design [inferred] |
 
 Apple Look Around and Esri World Imagery were viewed only; no imagery is stored in the repo.
@@ -148,3 +139,26 @@ Street View, UC Geospatial, Jul 2026. Both viewed only, 2026-12-23. Heights with
 | bleacher_small | aluminium stand 5.2 m, five rows, aisle, back rail | rows, aisle and rail shadow [aerial] Field 5; step size [inferred] |
 | planter_drum | concrete drum 4.3 m across, tan top | plan [aerial] Mac Hall south plaza; 0.6 m height from its shadow, soil [inferred] |
 | cabinet_green | green two-door cabinet 1.1 x 0.7 m on a pad | green box [aerial] beside that ramp; doors and height [inferred] |
+
+## Poles, banners and flags
+
+SV = Google Street View photospheres by UC Geospatial (Jun to Sep 2026), LA = Apple Look Around (about 2025), Esri = World Imagery z20. All viewed only.
+
+| Kind | Model | Basis |
+|---|---|---|
+| lamp | 4.5 m black pole, four slanted flat struts, 0.62 m flat disc with LEDs under it | [seen] SV 51.07902,-114.12628 and 51.07811,-114.12821; height scaled from the first (OSM says 3.5 m) |
+| lamp_banner_om | that lamp with two 0.55 x 1.5 m banners: orange with crest and UNIVERSITY OF CALGARY, magenta with "Start something." | [seen] SV 51.07882,-114.12699 and 51.07774,-114.12817 |
+| lamp_banner_oy | orange crest banner and amber "Start something." | colours [seen] SV Swann Mall; print of the amber one [inferred] from lamp_banner_rr |
+| lamp_banner_rr | amber with a red spark, "Start something." and loose lines; orange to red with "Canada's entrepreneurial university." | [seen] SV 51.07902,-114.12628, read letter by letter |
+| road_lamp, road_lamp_black | 8 m davit pole bent in one curve, flat LED head, footing, base cover, hand-hole; galvanized on city poles, black on university ones | curve and black [seen] SV 51.07634,-114.13189; galvanized [seen] LA 24 Avenue; who owns which: scripts/fetch_lamps.py; base details [inferred] |
+| lamp_arc_red, lamp_arc_campaign | the black davit with one 0.6 x 1.8 m banner, magenta or amber | [seen] SV 51.08079,-114.12988 (both); the Engineering NE one from the 2026 survey; print [inferred] from the path lamps |
+| flagpole | 9 m aluminium, base collar, bell truck, halyard, cleat, no flag | [seen] LA 51.0750,-114.1282; height scaled from the 1.6 m name wall |
+| flag_canada, flag_alberta | 1.8 x 0.9 m | [seen] LA south entrance; [osm] Dining Centre pair; red flag [seen] SV Swann Mall |
+| flag_ucalgary | white, crest over UNIVERSITY OF CALGARY | [seen] ucalgary.ca news photo, 30 Sep 2022, Dining Centre; white flag [seen] LA south entrance; which of the west pair flies it [inferred] |
+| flag_treaty7 | white, round picture over seven black feathers | a white and black flag [seen] LA on the fourth pole; that it is Treaty 7's [inferred] from the one carried in the 2022 photo; the picture is simplified |
+| signal_mast | 7.5 m pole, arm rising to 6.2 m, yellow heads on yellow backplates, three lenses under black visors, ped heads, button, footing | [seen] LA 51.0747,-114.1285 and Campus Dr / 32 Ave; base bolts [inferred] |
+| ped_signal | 3 m pole, black hooded head: orange hand over a white walking person, button | [seen] LA Campus Dr / 32 Ave |
+| signal_cabinet | 1.0 x 0.65 x 1.5 m aluminium cabinet on a pad, louvred door | [seen] LA, SE corner of University Dr and 24 Ave, +-4 m; door details [inferred] |
+| stop_sign | 0.75 m octagon, STOP in type, two bolts | [seen] LA 51.0796,-114.1343 |
+
+The line-up at the south entrance changes: LA shows Canada, Alberta, white, white and black from the west on one pass, and only Canada and Alberta on another.
