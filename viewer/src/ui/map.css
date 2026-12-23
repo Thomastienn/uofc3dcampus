@@ -11,6 +11,28 @@ body:has(.ui-minimal) .labels > * {
 .overlay .ui-tools button, .overlay .ui-zoom button, .overlay .explore-tools button {
   border-radius: var(--radius-full);
 }
+/* a map mode's tile in the Layers panel: its disc over its name */
+.overlay .ui-modes .ui-mode {
+  height: 100%;
+  min-height: 2.75rem;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-container);
+  line-height: var(--text-body-leading);
+}
+.ui-modes .astryx-grid .ui-mode > span:has(.ui-disc) {
+  flex-direction: column;
+  align-self: start;
+  gap: var(--spacing-0-5);
+}
+/* Astryx keeps an icon's slot at the icon's size: here it holds the disc */
+.ui-mode span:has(> .ui-disc) {
+  width: auto;
+  height: auto;
+}
+.overlay .ui-modes .ui-mode[aria-pressed="true"] {
+  outline: 2px solid var(--color-border-emphasized);
+  outline-offset: -2px;
+}
 body:has(.drop-preview) .labels .tag[data-id] {
   color: var(--color-text-accent);
   outline: thin solid var(--color-accent);
@@ -25,34 +47,24 @@ body:has(.drop-preview) .labels .tag[data-id] {
 /* touch: every control takes a finger, 44 px. Astryx grows a control's hit area to 44 by itself but stops halfway to the next one
    and at a clipping edge, so most of these rules only make room: 36 px buttons need 8 px between them */
 @media (pointer: coarse) {
-  .overlay .astryx-stack[data-direction="horizontal"]:is([data-gap="0.5"], [data-gap="1"]):has(> .astryx-button),
-  .ui-modes .astryx-grid {
+  .overlay .astryx-stack[data-direction="horizontal"]:is([data-gap="0.5"], [data-gap="1"]):has(> .astryx-button) {
     gap: var(--spacing-2);
   }
   /* what the wider gap adds to a place's two rows of actions comes off the room above them, so the sheet opens no higher */
   .astryx-bottom-sheet .astryx-stack[data-wrap="wrap"][data-gap="1"]:has(> .astryx-button) {
     margin-top: calc(-1 * var(--spacing-1));
   }
-  /* map controls: "3D" is 44 px wide as drawn, so it needs no room beside it and its neighbours take 4 of the 5 px left there.
-     Between this card and the weather the map takes the tap */
-  .ui-tools > .astryx-stack > .astryx-button:not([aria-label]) {
-    min-width: 2.75rem;
-    margin-inline: -0.1875rem;
-  }
+  /* map controls and a legend's X */
+  .ui-tools > .astryx-button::after,
+  .ui-legend .astryx-button::after,
   .ui-tools > .astryx-stack > .astryx-button::after,
   .ui-tools > .astryx-stack > div > .astryx-button::after {
     content: "";
     position: absolute;
     inset: -0.25rem;
   }
-  .ui-tools > .astryx-stack > .astryx-button:not([aria-label])::after {
-    inset-inline: 0;
-  }
-  .overlay .ui-locate > .astryx-stack {
-    pointer-events: none;
-  }
-  .overlay .ui-locate > .astryx-stack > * {
-    pointer-events: auto;
+  .ui-legend .astryx-button::after {
+    inset: -0.5rem;
   }
   /* a panel title's Back, Share and Close: the sheet's handle is right above them, so they grow down only */
   .overlay .astryx-stack:has(> .astryx-stack-item .astryx-heading) > .astryx-button::after {
