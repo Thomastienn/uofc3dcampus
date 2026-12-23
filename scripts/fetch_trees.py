@@ -1,20 +1,25 @@
 """Trees around the main campus from LiDAR -> data/trees.json (viewer bake.ts, map/ground/osmGround.ts).
 
-Usage: python3 scripts/fetch_trees.py   (needs rasterio and scipy)
+Usage: python3 scripts/fetch_trees.py           (needs rasterio and scipy)
+       python3 scripts/fetch_trees.py --kinds   (no network: tests the conifer rule on the trees whose kind is known, then
+                                                 guesses the others in data/trees.json again; needs data/ref/canopy.npy)
 
 Source: NRCan HRDEM 1 m mosaic, DSM minus bare-earth DTM (LiDAR "Calgary West", 2020), Open Government Licence -
 Canada; building outlines (masked out) from OpenStreetMap, (c) OpenStreetMap contributors, ODbL.
 - crowns: canopy over MIN_H m, off buildings and bridges, rough like foliage (roofs are smooth planes), MIN_AREA m2 or more
 - tops: local maxima of the smoothed canopy, one per crown radius (~0.15 x height)
 - not a tree: a top whose canopy drops away within 2.5 m (shoulder under NOT_TREE) is a pole or wall edge, dropped
-- kind: "c" conifer when the crown falls away steeply from its top (shoulder < CONIFER), else "b" broadleaf;
-  data/tree_survey.json (Street View, 2026) overrides that per tree, drops false hits and adds trees planted since 2020
+- kind: "c" conifer when the canopy drops more than CONIFER m within 1 m of its top, as a spruce is a point and an ash a dome,
+  else "b" broadleaf; data/tree_survey.json (Street View, 2026) overrides that per tree, drops false hits and adds trees
+  planted since 2020
 - species: scripts/fetch_city_trees.py names the tops that a City of Calgary tree record stands on (5th item: its WAM_ID)
 The window is data/terrain.json's (main campus, Foothills and the Oval with their 450 m margin).
 """
 
 import json
 import os
+import sys
+import zlib
 from datetime import date
 from pathlib import Path
 
@@ -24,11 +29,13 @@ from scipy import ndimage as nd
 
 import build_layout  # lat/lon <-> world metres
 import fetch_city_trees
+import predict
 from fetch_osm import overpass
 from fetch_terrain import DTM
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
+CANOPY = DATA / "ref" / "canopy.npy"  # metres above ground, kept for --kinds (git-ignored, 31 MB)
 DSM = DTM.replace("-dtm.tif", "-dsm.tif")
 MIN_H = 2.5  # m canopy counted as a crown
 TOP_H = 5.0  # m, lowest tree top kept: the survey found over half of 3-5 m tops were poles, walls or shrubs
@@ -36,9 +43,10 @@ MAX_H = 30.0  # m, taller is a crane or mast (MacKimmie was a building site in 2
 MIN_AREA = 6  # m2 of canopy in one blob: lamp posts and signs are 1-4
 ROUGH = 0.25  # m mean residual of the DSM from its blur over a blob: roofs, shelters and bridges are below
 PAD = 2  # m around building outlines: the LiDAR edge of a roof spills past the outline
-CONIFER = 0.0  # shoulder (canopy 1.5-2.5 m from the top / top height) under this is a conifer; set from tree_survey.json
+CONIFER = 0.54  # m, set by --kinds, whose test it won over the rule before it (shoulder under 0.9)
 NOT_TREE = 0.0  # shoulder under this is a pole, wall or roof edge, not a crown; set from tree_survey.json
 SNAP = 3.0  # m, a survey point labels the nearest top within this
+BLOCK = 100  # m: trees planted together are of one kind, so --kinds tests whole blocks of ground
 
 
 def read(url, x0, z0, w, h):
@@ -80,8 +88,25 @@ def buildings(x0, z0, w, h):
     return nd.binary_dilation(np.array(img, bool), iterations=PAD)
 
 
+def ring(chm, j, i, r):
+    """Mean canopy height r m around the cells (j, i)."""
+    return np.mean([chm[np.clip(j + np.round(r * np.sin(a)).astype(int), 0, chm.shape[0] - 1),
+                        np.clip(i + np.round(r * np.cos(a)).astype(int), 0, chm.shape[1] - 1)]
+                    for a in np.linspace(0, 2 * np.pi, 16, endpoint=False)], 0)
+
+
+def shoulder(chm, j, i):
+    """Canopy 1.5-2.5 m from the top / top height."""
+    return (ring(chm, j, i, 1.5) + ring(chm, j, i, 2.5)) / 2 / chm[j, i]
+
+
+def drop(chm, j, i):
+    """Metres the canopy drops within 1 m of the top."""
+    return chm[j, i] - ring(chm, j, i, 1)
+
+
 def tops(chm, dsm, roofs):
-    """Tree tops as (row, col, height, shoulder) arrays."""
+    """Tree tops as (row, col) arrays."""
     res = nd.uniform_filter(np.abs(dsm - nd.gaussian_filter(dsm, 1.0)), 3)
     tall = (chm > MIN_H) & ~roofs
     lab, n = nd.label(tall)
@@ -98,11 +123,7 @@ def tops(chm, dsm, roofs):
         r = max(2, round(0.15 * hs[k]))
         taken[max(0, j[k] - r):j[k] + r + 1, max(0, i[k] - r):i[k] + r + 1] = True
         keep.append(k)
-    j, i, hs = j[keep], i[keep], hs[keep]
-    ang = np.linspace(0, 2 * np.pi, 16, endpoint=False)
-    ring = lambda r: np.mean([chm[np.clip(j + np.round(r * np.sin(a)).astype(int), 0, chm.shape[0] - 1),
-                                  np.clip(i + np.round(r * np.cos(a)).astype(int), 0, chm.shape[1] - 1)] for a in ang], 0)
-    return j, i, hs, (ring(1.5) + ring(2.5)) / 2 / hs
+    return j[keep], i[keep]
 
 
 def survey(trees):
@@ -128,12 +149,14 @@ def main():
     x0, z0, w, h = t["x0"], t["z0"], t["nx"] * t["step"], t["nz"] * t["step"]
     dtm, dsm = read(DTM, x0, z0, w, h), read(DSM, x0, z0, w, h)
     chm = np.clip(np.nan_to_num(dsm - dtm), 0, None)
-    j, i, hs, sh = tops(chm, np.nan_to_num(dsm), buildings(x0, z0, w, h))
+    CANOPY.parent.mkdir(exist_ok=True)
+    np.save(CANOPY, chm)
+    j, i = tops(chm, np.nan_to_num(dsm), buildings(x0, z0, w, h))
     lat, lon = to_latlon(x0 + i + 0.5, z0 + j + 0.5)
     cal = json.loads((DATA / "tree_survey.json").read_text()) if (DATA / "tree_survey.json").exists() else {}
-    conifer, not_tree = cal.get("conifer", CONIFER), cal.get("not_tree", NOT_TREE)
-    trees = [[round(float(a), 6), round(float(o), 6), round(float(e), 1), "c" if s < conifer else "b"]
-             for a, o, e, s in zip(lat, lon, hs, sh) if s >= not_tree]
+    not_tree = cal.get("not_tree", NOT_TREE)
+    trees = [[round(float(a), 6), round(float(o), 6), round(float(e), 1), "c" if d > CONIFER else "b"]
+             for a, o, e, d, s in zip(lat, lon, chm[j, i], drop(chm, j, i), shoulder(chm, j, i)) if s >= not_tree]
     trees = fetch_city_trees.apply(survey(trees), fetch_city_trees.read())
     doc = {"source": "NRCan HRDEM 1 m DSM - DTM (LiDAR Calgary West 2020), Open Government Licence - Canada; building mask "
                      "(c) OpenStreetMap contributors, ODbL; kinds checked in Google Street View (data/tree_survey.json)"
@@ -145,5 +168,49 @@ def main():
           f"height median {np.median([t[2] for t in trees]):.1f} m")
 
 
+def known(trees, doc, city):
+    """{row: "c" or "b"} of the trees whose kind a source states. doc: tree_survey.json; city: fetch_city_trees.read()."""
+    group = lambda kind: "c" if kind == "c" or kind in fetch_city_trees.CONIFERS else "b"
+    records = {r["WAM_ID"]: r for r in city}
+    out = {k: group(fetch_city_trees.kind(records[t[4]])) for k, t in enumerate(trees) if len(t) > 4}
+    xz = build_layout.to_world([t[:2] for t in trees])
+    for lat, lon, *_, kind in doc.get("kinds", []) + doc.get("add", []):
+        d = np.hypot(*(xz - build_layout.to_world([[lat, lon]])[0]).T)
+        if d.min() <= SNAP:
+            out[int(d.argmin())] = group(kind)
+    return out
+
+
+def steepest(drops, conifer):
+    """The drop past which "conifer" is right most often."""
+    return max(np.unique(drops), key=lambda at: np.mean((drops > at) == conifer))
+
+
+def kinds():
+    """Tests the rule against the one before it, each block of ground by a limit set on the others, then guesses again."""
+    read = lambda name: json.loads((DATA / name).read_text())
+    doc, t, chm = read("trees.json"), read("terrain.json"), np.load(CANOPY)
+    trees = doc["trees"]
+    xz = build_layout.to_world([r[:2] for r in trees])
+    i, j = np.floor(xz - (t["x0"], t["z0"])).astype(int).T
+    drops, said = drop(chm, j, i), known(trees, read("tree_survey.json"), fetch_city_trees.read())
+    rows = np.array(sorted(said))
+    conifer, city = np.array([said[k] == "c" for k in rows]), np.array([len(trees[k]) > 4 for k in rows])
+    blocks = np.array(["{:.0f},{:.0f}".format(*p // BLOCK) for p in xz[rows]])
+    fold, new = np.array([zlib.crc32(b.encode()) % 10 for b in blocks]), np.zeros(len(rows), bool)
+    for f in range(10):
+        new[fold == f] = drops[rows][fold == f] > steepest(drops[rows][fold != f], conifer[fold != f])
+    old = shoulder(chm, j, i)[rows] < 0.9
+    print(f"limit {steepest(drops[rows], conifer):.2f} m; trees of a known kind in blocks the limit was not set on:")
+    for what, m in (("all", city | True), ("on campus, by the survey", ~city), ("by city records", city)):
+        gain, low, high = predict.better(old[m] != conifer[m], new[m] != conifer[m], blocks[m])
+        print(f"  {what} ({m.sum()} trees, {len(set(blocks[m]))} blocks): right {np.mean(new[m] == conifer[m]):.1%}, the old rule "
+              f"{np.mean(old[m] == conifer[m]):.1%}, gain {gain:+.1%} ({low:+.1%} to {high:+.1%})")
+    out = [r if k in said else [*r[:3], "c" if d > CONIFER else "b"] for k, (r, d) in enumerate(zip(trees, drops))]
+    (DATA / "trees.json").write_text(json.dumps({**doc, "trees": out}, separators=(",", ":")))
+    count = lambda rows: sum(r[3] == "c" for r in rows)
+    print(f"{sum(a != b for a, b in zip(trees, out))} of {len(trees)} trees change kind; conifers {count(trees)} before, {count(out)} now")
+
+
 if __name__ == "__main__":
-    main()
+    kinds() if "--kinds" in sys.argv else main()
