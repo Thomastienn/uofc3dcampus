@@ -42,7 +42,7 @@ export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [],
   });
   paneling(group, f, all, style.glazing, doors, lining, surround, wall);
   hardware(group, f, walls, shell, lights, all, doors, cut, tall);
-  const boards = info && signs(f, graph, info, whole?.holes, cut);
+  const boards = info && signs(f, graph, info, all, whole?.holes, cut);
   if (boards) group.add(boards);
   for (const o of f.group.children) {
     const raster = o instanceof THREE.Mesh && o.geometry instanceof THREE.PlaneGeometry && o.position.y === 0.05;

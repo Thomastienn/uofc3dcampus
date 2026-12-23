@@ -3,8 +3,12 @@ import type { BuiltFloor } from "../../campus/scene";
 import { inside, toWorld } from "../../geometry.ts";
 import { northMap } from "../minimap.ts";
 import type { Point } from "../motion";
+import { around, compass, type Landmark } from "../outlook.ts";
+import type { Location } from "../places";
 import { shellStart } from "./partitions.ts";
+import { floorNumber } from "./signs/landmarks.ts";
 import { kindOf } from "./surfaces/faces.ts";
+import { accent } from "./surfaces/palette.ts";
 import type { Mark } from "./where.ts";
 
 /** Use the actual wall extents. Only plans without linework need their rotated page bounds. */
@@ -61,8 +65,8 @@ const last = new WeakMap<HTMLCanvasElement, { walls: Float32Array; map: ReturnTy
 
 /** The floor in the plan's colours: spaces filled by kind, and the wall mass between them grey. The baked floor outline is a
  *  series of closed wall runs. Keep each run a separate path so courtyards stay outside. The interior walls are independent
- *  segments. */
-export function createPlan(canvas: HTMLCanvasElement, floor: BuiltFloor, marks: Mark[]) {
+ *  segments. The small one names the building and, at its edges, the `landmarks` around it. */
+export function createPlan(canvas: HTMLCanvasElement, floor: BuiltFloor, marks: Mark[], here: Location, landmarks: Landmark[]) {
   const cached = last.get(canvas);
   if (cached && cached.walls === floor.walls) return cached.map;
   const walls = floor.walls ?? [], start = shellStart(floor);
@@ -100,7 +104,10 @@ export function createPlan(canvas: HTMLCanvasElement, floor: BuiltFloor, marks: 
     c.lineWidth = 1 / scale;
     c.stroke(partitions);
     c.restore();
-  }, names({ pixel, scale, expanded }, label, reserve) {
+  }, names(view, label, reserve) {
+    const { pixel, scale, expanded, width } = view, n = floorNumber(here.level);
+    if (!expanded) compass(label, view, around(landmarks, view.pick(0.5, 0.5), here.id, width < 145 ? 3 : 4),
+      width < 145 ? [`${here.id} ${n}`] : [`${here.name} ${n}`, `${here.id} ${n}`], accent(here.id));
     const half = expanded ? 8 : 7;
     for (const { kind, x, z } of icons) {
       const at = pixel(x, z), c = reserve(at, half);

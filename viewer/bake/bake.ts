@@ -23,6 +23,7 @@ import { floorProps } from "../src/interior/planProps/props.ts";
 import { stairWells } from "../src/interior/planProps/wells.ts";
 import { roomProps, type Water } from "../src/interior/roomProps.ts";
 import type { RoomUse } from "../src/interior/roomUse/recipes.ts";
+import { hallSeats } from "../src/interior/roomUse/hallSeats.ts";
 import { studyFurniture } from "../src/interior/roomUse/study.ts";
 import { roomUseProps } from "../src/interior/roomUse/roomUse.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
@@ -173,6 +174,7 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
         if (q.kind === "item" && !models.has(q.model)) missing.set(q.model, (missing.get(q.model) ?? 0) + 1);
         else p.push(q), useProps++;
       }
+      p.push(...hallSeats(floor, x, graph, places, p));
     }
     props += p.length;
     if (p.length) allProps[floor.id] = p;
