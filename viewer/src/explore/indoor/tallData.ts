@@ -1,6 +1,7 @@
 // Spaces open over several storeys, from scripts/build_tall_spaces.py (data/interiors/tall/<building>.json).
 import type { Point } from "../../../../schema/floorplan";
 import type { Built, BuiltFloor } from "../../campus/scene";
+import { nearby } from "./nearby.ts";
 
 /** Piece kinds. CLEAR is never in the data: a dressing draws that piece itself (explore/dressing). */
 export const RAIL = 1, NONE = 2, CLEAR = 3;
@@ -39,14 +40,16 @@ export function around(b: Built, w: BuiltFloor, all: Tall[]) {
 
 /** Whether shell wall `i` of `walls` runs along one of the pieces (most of its length within 30 cm and parallel). */
 export function alongPieces(walls: Float32Array, pieces: Piece[]) {
+  const by = nearby(pieces.length, (i) => pieces[i]);
   return (i: number) => {
     const ax = walls[i], az = walls[i + 1], dx = walls[i + 2] - ax, dz = walls[i + 3] - az, length = Math.hypot(dx, dz);
     if (length < 0.2) return false;
+    const close = by(ax, az, ax + dx, az + dz, 0.31);
     let near = 0;
-    for (const t of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+    if (close.length) for (const t of [0.1, 0.3, 0.5, 0.7, 0.9]) {
       const x = ax + dx * t, z = az + dz * t;
-      if (pieces.some(([px, pz, qx, qz]) => {
-        const ux = qx - px, uz = qz - pz, len = Math.hypot(ux, uz);
+      if (close.some((k) => {
+        const [px, pz, qx, qz] = pieces[k], ux = qx - px, uz = qz - pz, len = Math.hypot(ux, uz);
         if (len < 1e-6 || Math.abs(ux * dx + uz * dz) < 0.97 * len * length) return false;
         const s = Math.max(0, Math.min(1, ((x - px) * ux + (z - pz) * uz) / (len * len)));
         return Math.hypot(px + s * ux - x, pz + s * uz - z) < 0.3;

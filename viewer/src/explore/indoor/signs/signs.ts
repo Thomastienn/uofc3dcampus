@@ -3,6 +3,7 @@
 import type { NavGraph, Point } from "../../../../../schema/floorplan";
 import type { BuiltFloor } from "../../../campus/scene";
 import { inside } from "../../../geometry.ts";
+import { nearby } from "../nearby.ts";
 import { accent } from "../surfaces/palette.ts";
 import { CEILING } from "../surfaces/slabs.ts";
 import { boards, type Board } from "./directions.ts";
@@ -38,6 +39,9 @@ export function layout(f: BuiltFloor, graph: NavGraph, info: SignInfo, off: (x: 
   // the wall goes on over a door
   for (const { floorId, kind, rot, w = 1, point: [x, z] } of graph.nodes) if (floorId === f.id && kind === "door" && rot != null)
     walls.push([x - w / 2 * Math.cos(rot), z + w / 2 * Math.sin(rot), x + w / 2 * Math.cos(rot), z - w / 2 * Math.sin(rot)]);
+  const wallsBy = nearby(walls.length, (i) => walls[i]);
+  const free = (x: number, z: number, ux: number, uz: number, far: number) =>
+    reach(wallsBy(x, z, x + ux * far, z + uz * far, 0.01).map((i) => walls[i]), x, z, ux, uz, far);
 
   const clear = (p: Panel) => {
     const at = fitted(p, p.w);
@@ -49,7 +53,7 @@ export function layout(f: BuiltFloor, graph: NavGraph, info: SignInfo, off: (x: 
       const a = o.w / 2 + room, c = Math.cos(o.rot), s = Math.sin(o.rot);
       return [o.x - a * c, o.z + a * s, o.x + a * c, o.z - a * s];
     };
-    const free = !off(p.x, p.z) && up.every((o) => {
+    const alone = !off(p.x, p.z) && up.every((o) => {
       if (Math.abs(o.x - p.x) + Math.abs(o.z - p.z) > 4 || o.y >= p.y + p.h || p.y >= o.y + o.h) return true;
       if (Math.abs(Math.sin(o.rot - p.rot)) < 0.5) { // side by side or one behind the other
         const dx = p.x - o.x, dz = p.z - o.z, c = Math.cos(o.rot), s = Math.sin(o.rot);
@@ -58,13 +62,13 @@ export function layout(f: BuiltFloor, graph: NavGraph, info: SignInfo, off: (x: 
       const [ax, az, bx, bz] = line(p, 0.05), l = Math.hypot(bx - ax, bz - az);
       return reach([line(o, 0.05)], ax, az, (bx - ax) / l, (bz - az) / l, l) === l;
     });
-    if (free) up.push(p);
-    return free;
+    if (alone) up.push(p);
+    return alone;
   }
   /** The widest the sign can be there, moved to the middle of the gap between the walls if it is too narrow; null when that is under `least`. */
   function fitted(p: Panel, least: number): Panel | null {
     const c = Math.cos(p.rot), s = Math.sin(p.rot), half = p.w / 2 + 0.08;
-    const right = reach(walls, p.x, p.z, c, -s, 2 * half), left = reach(walls, p.x, p.z, -c, s, 2 * half), w = Math.min(p.w, left + right - 0.16);
+    const right = free(p.x, p.z, c, -s, 2 * half), left = free(p.x, p.z, -c, s, 2 * half), w = Math.min(p.w, left + right - 0.16);
     if (w < least) return null;
     const by = Math.min(right - w / 2 - 0.08, Math.max(0, w / 2 + 0.08 - left));
     return { ...p, w, x: p.x + by * c, z: p.z - by * s };

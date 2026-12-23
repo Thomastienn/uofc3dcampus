@@ -2,7 +2,7 @@
 // The plans mark no windows. GUESS: a face with only the outer wall behind it has them, in the building's style (palette.ts).
 import type { Area } from "../../../campus/selection/underTap.ts";
 import type { BuiltFloor } from "../../../campus/scene";
-import { inside } from "../../../geometry.ts";
+import { nearby, within } from "../nearby.ts";
 import type { Glazing } from "./palette.ts";
 
 /** A window, metres along its face. `deep`: from the face to the outside of the wall. `full`: glass from the floor up. */
@@ -24,9 +24,17 @@ export const kindOf = (a: Area) => (a.kind === "room" && !a.label && extent(a.ri
 export function faces(f: BuiltFloor, walls: Float32Array, shell: number, glazing: Glazing, glassy: boolean, closed: (j: number) => boolean = () => false): Face[] {
   const spaces = (f.areas ?? []).filter((a) => a.kind).map((a) => {
     const xs = a.ring.map((p) => p[0]), zs = a.ring.map((p) => p[1]);
-    return { a, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+    return { a, has: within(a.ring), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
   });
-  const at = (x: number, z: number) => spaces.find((s) => x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && inside([x, z], s.a.ring))?.a;
+  const spacesBy = nearby(spaces.length, (i) => { const { x0, z0, x1, z1 } = spaces[i]; return [x0, z0, x1, z1]; });
+  const at = (x: number, z: number) => {
+    for (const i of spacesBy(x, z, x, z)) {
+      const s = spaces[i];
+      if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && s.has(x, z)) return s.a;
+    }
+  };
+  const innerBy = nearby(shell / 4, (k) => walls.subarray(4 * k, 4 * k + 4));
+  const outerBy = nearby((walls.length - shell) / 4, (k) => walls.subarray(shell + 4 * k, shell + 4 * k + 4));
   const lit = new Map<Area, boolean>(); // whether a space may have windows
   const windowed = (a: Area) => {
     if (!lit.has(a)) {
@@ -55,8 +63,8 @@ export function faces(f: BuiltFloor, walls: Float32Array, shell: number, glazing
   function panes(face: Face): Pane[] {
     const near: number[] = [], out: Pane[] = [], { x, z, ux, uz, nx, nz, length, space } = face;
     if (length < MIN_PANE || !space || !windowed(space)) return out;
-    for (let j = shell; j < walls.length; j += 4) {
-      const dx = walls[j + 2] - walls[j], dz = walls[j + 3] - walls[j + 1], l = Math.hypot(dx, dz);
+    for (const k of outerBy(x, z, x + ux * length, z + uz * length, DEEP + 0.05)) { // outer() asks for no wall farther behind the face
+      const j = shell + 4 * k, dx = walls[j + 2] - walls[j], dz = walls[j + 3] - walls[j + 1], l = Math.hypot(dx, dz);
       const off = (x - walls[j]) * nx + (z - walls[j + 1]) * nz;
       if (l > CELL && Math.abs(dx * ux + dz * uz) > 0.985 * l && Math.abs(off) < 0.2 * (length + l) + DEEP && !closed(j)) near.push(j);
     }
@@ -80,8 +88,8 @@ export function faces(f: BuiltFloor, walls: Float32Array, shell: number, glazing
 
   /** Whether another inner wall runs along wall `i`, less than the probe off its point (x, z) on the side (nx, nz). */
   function backed(i: number, x: number, z: number, nx: number, nz: number) {
-    for (let j = 0; j < shell; j += 4) {
-      const ax = walls[j] - x, az = walls[j + 1] - z, dx = walls[j + 2] - walls[j], dz = walls[j + 3] - walls[j + 1], run = dx * -nz + dz * nx;
+    for (const k of innerBy(x, z, x, z, PROBE + 0.06)) {
+      const j = 4 * k, ax = walls[j] - x, az = walls[j + 1] - z, dx = walls[j + 2] - walls[j], dz = walls[j + 3] - walls[j + 1], run = dx * -nz + dz * nx;
       const s = -(ax * -nz + az * nx) / run;
       if (j === i || !(s >= 0 && s <= 1) || Math.abs(dx * nx + dz * nz) > 0.1 * Math.abs(run)) continue;
       const off = (ax + s * dx) * nx + (az + s * dz) * nz;
