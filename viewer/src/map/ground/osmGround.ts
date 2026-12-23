@@ -3,7 +3,7 @@
 import type { Color, Point } from "../../../../schema/floorplan";
 import { Batch, inside } from "../../geometry.ts";
 import { barriers } from "./barriers/build.ts";
-import { bleachers, PAVING, PLACED, SURFACES, treads } from "./outdoor.ts";
+import { bleachers, DROPPED, PAVING, PLACED, SURFACES, treads } from "./outdoor.ts";
 import { FURNITURE, SIGNALS } from "./furniture.ts";
 import { kerb, nearest, props, segDist, settleAll, settler, type Seg, type Settle } from "./placing.ts";
 import { away, hash, leafOf, mergeTrees, plantRow, scatter, type Plant, type Top } from "./planting.ts";
@@ -236,8 +236,8 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   // every barrier in one batch of its own (upright, so not draped): one draw call
   const main = ([lat, lon]: number[]) => lat > BARRIER_BOX[0] && lat < BARRIER_BOX[1] && lon > BARRIER_BOX[2] && lon < BARRIER_BOX[3];
-  const upright = barriers((doc.barriers ?? []).filter((b) => main(b.line[0])).map((b) => ({ ...b, line: b.line.map(project) })),
-    (doc.points ?? []).filter((p) => main(p.at)).map((p) => ({ at: project(p.at), tags: p.tags })), segs, ground, project);
+  const upright = barriers((doc.barriers ?? []).filter((b) => main(b.line[0]) && !DROPPED.has(b.line[0].join())).map((b) => ({ ...b, line: b.line.map(project) })),
+    (doc.points ?? []).filter((p) => main(p.at) && !DROPPED.has(p.at.join())).map((p) => ({ at: project(p.at), tags: p.tags })), segs, ground, project);
   const fields = doc.areas.filter((a) => a.kind === "pitch" || a.kind === "track").map((a) => a.rings[0].map(project));
   for (const { rings } of doc.stands ?? []) {
     const ring = rings[0].map(project), m = middle(ring);
@@ -245,7 +245,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   }
   // LiDAR locates the top of a canopy, not its trunk. Don't plant a guessed trunk on a path
   // (one crown directly over the Olympic Arch approach blocked the entire view). Keep mapped trees.
-  const lidar = (doc.lidar ?? []).map(([lat, lon, h, kind]): Top => [...project([lat, lon]), h, kind]).filter(([x, z]) => footing(heights, x, z) !== MAP_KINDS.path.y);
+  const lidar = (doc.lidar ?? []).filter(([lat, lon]) => !DROPPED.has(`${lat},${lon}`)).map(([lat, lon, h, kind]): Top => [...project([lat, lon]), h, kind]).filter(([x, z]) => footing(heights, x, z) !== MAP_KINDS.path.y);
   const rows = (doc.rows ?? []).map((r) => ({ line: r.line.map(project), kind: leafOf(r.tags) }));
   const mapped = doc.trees.map((t): Plant => [...project(t.at), leafOf(t.tags)]);
   const { trees, kinds: treeKinds } = mergeTrees(mapped, [...wood, ...rows.flatMap((r) => plantRow(r.line, r.kind))], lidar, rows);
