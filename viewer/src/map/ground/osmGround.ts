@@ -48,6 +48,7 @@ export function lineWidth(l: Pick<OsmGround["lines"][number], "kind" | "highway"
   if (!l.oneway) return l.lanes ? Math.max(base, l.lanes * LANE + GUTTER) : base;
   return (l.lanes ?? ONEWAY_LANES[l.highway ?? ""] ?? 1) * LANE + GUTTER;
 }
+const UNDER_BED = -0.28; // m over the terrain: the flat strip under the track rail/draw.ts lays, seen at Very low
 const STEP_EDGE = 0xa9a59c; // stair treads over the path colour
 const PAINT = 0xf4f4ef; // road paint: crosswalks, stop bars
 const STALL_W = 2.7, STALL_D = 5.5, AISLE = 7; // m: parking stall width and depth, aisle between double rows
@@ -219,7 +220,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
     const k = MAP_KINDS[kind], color = rgb(colorOf({ kind, tags }));
     const b = at(pts[0]);
     // a crosswalk's footway goes under the road, so its paint shows instead of a path-coloured strip
-    for (const q of ribbon(pts, w)) b.fill([q], crossing ? MAP_KINDS.road.y - 0.01 : k.y, color);
+    for (const q of ribbon(pts, w)) b.fill([q], crossing ? MAP_KINDS.road.y - 0.01 : kind === "rail" && Math.hypot(...pts[0]) < 2500 ? UNDER_BED : k.y, color);
     if (highway === "steps") for (const q of treads(pts, w)) b.fill([q], k.y + 0.01, rgb(STEP_EDGE));
   }
   const lanes = lines.filter((l) => l.kind === "road").flatMap(({ pts, w, oneway }) => pts.slice(1).map((b, i): Lane => [pts[i], b, w / 2, !!oneway]));

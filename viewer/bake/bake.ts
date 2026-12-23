@@ -15,6 +15,7 @@ import { quantize, type Batch } from "../src/geometry.ts";
 import { findDoors } from "../src/explore/doors.ts";
 import { bakeOsmGround } from "../src/map/ground/osmGround.ts";
 import { moverLines } from "../src/life/movers/lines.ts";
+import { railway } from "../src/map/ground/rail/line.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
 import type { Places } from "../src/map/places/places.ts";
 import { authoredProps, checkInteriors, type Bounds, type InteriorFile } from "../src/interior/authored.ts";
@@ -234,7 +235,7 @@ if (existsSync(DATA + "osm_ground.json")) {
   write("bin/footing.bin", gzipSync(Buffer.concat([header, heights]), { level: 9 }));
   const { parts, pack } = batchWriter();
   const signals = existsSync(DATA + "osm_all.json") ? read("osm_all.json").elements.filter((e: { at?: number[]; tags?: Record<string, string> }) => e.at && e.tags?.highway === "traffic_signals").map((e: { at: number[] }) => e.at) : [];
-  const gz = pack({ ground: [...tiles.flatMap((t) => parts(t, "wall")), ...parts(upright, "wall", "wall", "upright")], trees, treeKinds, cars, marks, props, propY, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : [], signals, cars), banks: snowBanks(doc) });
+  const gz = pack({ ground: [...tiles.flatMap((t) => parts(t, "wall")), ...parts(upright, "wall", "wall", "upright")], trees, treeKinds, cars, marks, props, propY, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : [], signals, cars), banks: snowBanks(doc), rail: railway(doc, land) });
   write("bin/osm.bin", gz);
   // the stops, stations and car parks again, small: search and their tags must not wait for the map (map/places/sources.ts)
   write("marks.json",JSON.stringify({ stops: marks.stops, stations: marks.stations, lots: marks.lots }));
