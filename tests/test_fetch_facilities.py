@@ -74,6 +74,12 @@ def test_join_marks_how_each_match_was_made():
                                                          (["DTC"], "name"), ([], None)]
 
 
+def test_an_id_used_again_on_another_campus_goes_to_the_building_with_our_name():
+    feats = [{"attributes": {"BLD_ID": "ST", "BuildingName": n, "Link": None}} for n in ("Science Theatres", "FMC South Tower")]
+    ff.join([], feats, [{"id": "ST", "ids": ["ST"], "names": ["Science Theatres"]}])
+    assert [f["b"] for f in feats] == ["ST", None]
+
+
 @pytest.mark.parametrize("flag", [{"exceededTransferLimit": True}, {"properties": {"exceededTransferLimit": True}}])
 def test_a_layer_that_outgrew_one_request_stops(monkeypatch, flag):
     monkeypatch.setattr(ff, "get", lambda url: json.dumps({"features": [], **flag}))

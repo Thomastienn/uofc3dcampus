@@ -83,9 +83,12 @@ def join(pages, feats, buildings):
     """Sets "b" and "matchedBy" on pages and features (see the module docstring). buildings: campus.json's."""
     ids = {i: b["id"] for b in buildings for i in b["ids"]}
     names = {norm(n): b["id"] for b in buildings for n in b["names"]}
+    # an id is used again on another campus: "ST" is Science Theatres and the Foothills' South Tower. Where one of them has our name, the rest are not ours
+    ours = {a["BLD_ID"] for a in (f["attributes"] for f in feats) if a["BLD_ID"] in ids and names.get(norm(a["BuildingName"])) == ids[a["BLD_ID"]]}
     for f in feats:
         a = f["attributes"]
-        f["b"], f["matchedBy"] = ((ids[a["BLD_ID"]], "BLD_ID") if a["BLD_ID"] in ids
+        same = a["BLD_ID"] in ids and (a["BLD_ID"] not in ours or names.get(norm(a["BuildingName"])) == ids[a["BLD_ID"]])
+        f["b"], f["matchedBy"] = ((ids[a["BLD_ID"]], "BLD_ID") if same
                                   else (names[norm(a["BuildingName"])], "name") if norm(a["BuildingName"]) in names
                                   else (None, None))
     for p in pages:
