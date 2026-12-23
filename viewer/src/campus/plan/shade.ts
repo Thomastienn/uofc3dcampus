@@ -29,5 +29,5 @@ export function shade({ o, s }: Pick<Part, "o" | "s">, walls: Int16Array): THREE
   g.setAttribute("color", new THREE.BufferAttribute(col, 3, true));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   g.computeBoundingSphere();
-  return Object.assign(new THREE.Mesh(g, floorMats.shade), { name: "fill" });
+  return Object.assign(new THREE.Mesh(g, floorMats.shade), { name: "shade" });
 }

@@ -47,7 +47,7 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
   });
   const hide = [
     ...b.floors.filter((o) => o !== f).map((o) => o.group),
-    ...f.group.children.filter((o) => o.name === "line" || o.name === "fill"),
+    ...f.group.children.filter((o) => ["line", "fill", "shade"].includes(o.name)),
   ].filter((o) => o.visible);
   for (const o of hide) o.visible = false;
   const left = opened(walls, shell, gaps);

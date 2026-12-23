@@ -17,6 +17,8 @@ const BELOW = new THREE.Color("#c3c8cc"), PLAIN = new THREE.Color(1, 1, 1);
 
 /** Parts that go with walls cut low: gone with them (the Room walls switch), and in walk view, where the walls rise over eye level. */
 const CUT_ONLY = new Set(["top", "rim"]);
+/** The Room walls are on. */
+const walled = (floor: THREE.Object3D) => !!floor.children.find((o) => o.name === "wall")?.visible;
 export function low(floor: THREE.Object3D) {
   const wall = floor.children.find((o) => o.name === "wall");
   return !!wall?.visible && wall.scale.y < WALL_H;
@@ -52,10 +54,10 @@ class FloorBatch extends THREE.BatchedMesh {
   private sync() {
     let moved = false;
     this.items.forEach((it, i) => {
-      const { part } = it, floor = part.parent!, on = floor.visible && part.visible && (!CUT_ONLY.has(part.name) || low(floor)) && !(part.name === "shell" && this.parent!.userData.cut);
+      const { part } = it, floor = part.parent!, on = floor.visible && part.visible && (!CUT_ONLY.has(part.name) || low(floor)) && (part.name !== "shade" || walled(floor)) && !(part.name === "shell" && this.parent!.userData.cut);
       if (this.getVisibleAt(i) !== on) this.setVisibleAt(i, on);
       const y = floor.position.y + part.position.y, h = part.scale.y;
-      const below = !!part.userData.below;
+      const below = !!part.userData.below && part.name !== "shade"; // it multiplies the floor, which is dimmed itself
       if (below !== it.below) this.setColorAt(i, (it.below = below) ? BELOW : PLAIN);
       if (y === it.y && h === it.h) return;
       (it.y = y), (it.h = h), (moved = true);

@@ -56,3 +56,4 @@ traffic-24ave ?shot&quality=high&off=labels,trees&time=17:00&date=2026-10-07&wea
 preview-ICT ?shot&quality=high&off=labels&b=ICT&time=13:00&date=07-15&weather=20#cam=-24,-244,150,45,20 a building opened by its label was a stack of plain white floors, unlike an opened floor; its real walls stand cut open round the furnished plan, in the same look as the next one
 preview-ICT-3 ?shot&quality=high&off=labels&b=ICT&floor=3&time=13:00&date=07-15&weather=20#cam=-24,-244,110,35,40 the same building with a floor picked: floors above gone, the same walls, floors and furniture
 preview-TFDL ?shot&quality=high&off=labels&b=TFDL&time=13:00&date=07-15&weather=20#cam=3,64,120,30,30 not a bug: plan and model part by decimetres here; no floor edges stand out of the outside walls
+preview-ES ?shot&quality=high&off=labels&b=ES&time=13:00&date=07-15&weather=20#cam=66,-241,90,30,200 not a bug: one floor's plan reaches past those above; no pale strips across the windows

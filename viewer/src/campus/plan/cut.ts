@@ -29,18 +29,18 @@ const DECL = `${TOP}
 uniform float cfCutAll;
 varying float vCut;`;
 // (city/web/src/model.glsl.js has the same formula)
-// a model's wall inside the plan's outline goes down to the plan's floor (the plan draws the wall there); one outside it stands as high as the plan's walls
+// a model's wall inside the plan's outline goes down to the plan's floor (the plan draws the wall there); one outside it stands as high as the plan's walls,
+// and so does a tower's wall just outside its own floors but over a wider one below; that one's roof does not
 const BODY = `
+vec3 cutN = cross(dFdx(vLifeW), dFdy(vLifeW));
 if (vCut > 0.5) {
-  float top = cfTop(vLifeW.xz);
-  if (top > ${NONE + 1}.0) top -= 0.25;
-  else {
-    for (int i = 0; i < 16; i++) {
-      float a = float(i) * 0.785398;
-      top = max(top, cfTop(vLifeW.xz + (i < 8 ? 0.7 : 2.0) * vec2(cos(a), sin(a))));
-    }
-    top = top > ${NONE + 1}.0 ? top + ${WALL_H.toFixed(2)} : cfCutAll;
+  float here = cfTop(vLifeW.xz), top = here;
+  bool on = here > ${NONE + 1}.0;
+  if (!on || abs(cutN.y) < 0.5 * length(cutN)) for (int i = 0; i < (on ? 8 : 16); i++) {
+    float a = float(i) * 0.785398;
+    top = max(top, cfTop(vLifeW.xz + (i < 8 ? 0.7 : 2.0) * vec2(cos(a), sin(a))));
   }
+  top = on && top < here + 1.0 ? here - 0.25 : top > ${NONE + 1}.0 ? top + ${WALL_H.toFixed(2)} : cfCutAll;
   if (vLifeW.y > top) discard;
 }
 #include <clipping_planes_fragment>`;
@@ -64,12 +64,21 @@ export function cuttable(m: THREE.Material) {
   });
 }
 
-// A floor is not drawn where a higher one shows over it: its edge would stand out of the outside wall where plan and model part.
+// The edge of a floor under a higher one, or a sliver of it beside one, is not drawn: it would stand out of the outside wall where plan and
+// model part. Only where no floor of its height goes on beyond (a hall under a tower does); the rest shows through glass and under overhangs.
 for (const m of [plate, mats.wall, mats.line, ...Object.values(floorMats)]) patch(m, "covered", (s) => {
   world(s);
   Object.assign(s.uniforms, uniforms);
-  s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>${TOP}`)
-    .replace("#include <clipping_planes_fragment>", "if (vLifeW.y < cfTop(vLifeW.xz) - 1.0) discard;\n#include <clipping_planes_fragment>");
+  s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>${TOP}\nuniform float cfCutAll;`)
+    .replace("#include <clipping_planes_fragment>", `if (vLifeW.y < cfCutAll - ${(WALL_H + 1).toFixed(2)}) { // not the topmost floor
+      float hi = cfTop(vLifeW.xz), lo = hi;
+      for (int i = 0; i < 8; i++) {
+        float a = float(i) * 0.785398, t = cfTop(vLifeW.xz + 1.5 * vec2(cos(a), sin(a)));
+        hi = max(hi, t), lo = min(lo, t);
+      }
+      if (hi > vLifeW.y + 1.0 && lo < vLifeW.y - ${(WALL_H + 0.5).toFixed(2)}) discard;
+    }
+#include <clipping_planes_fragment>`);
 });
 
 /** Writes each fragment's world y. */

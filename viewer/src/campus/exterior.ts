@@ -203,14 +203,14 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
   return {
     /** The building's exterior model is shown whole, hiding its floors. */
     visible: (code: string) => !!all.get(code)?.visible && !all.get(code)!.cut,
-    /** Resolve the visible roof or facade, even when the ground behind it is a path. */
-    pick(ray: THREE.Ray, far: number) {
+    /** Resolve the visible roof or facade, even when the ground behind it is a path. `stands`: a point of a building cut open is still drawn. */
+    pick(ray: THREE.Ray, far: number, stands: (at: THREE.Vector3) => boolean = () => false) {
       const cast = new THREE.Raycaster(ray.origin, ray.direction, 0, far);
       const hits = cast.intersectObjects([...batchLive.keys()], false);
       if (!hits.length) return;
       for (const h of hits) for (const [code, e] of all)
         if (e.slots.some(([b, id]) => b === h.object && id === h.batchId)) {
-          if (e.cut) break; // its floors take the tap
+          if (e.cut && !stands(h.point)) break; // cut away: what is behind takes the tap
           return code;
         }
     },

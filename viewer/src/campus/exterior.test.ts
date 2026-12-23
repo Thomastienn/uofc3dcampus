@@ -39,6 +39,7 @@ test("a building keeps its model on the map until every other tier is in", async
   assert.ok(ext.show((code) => (code === "AB" ? "cut" : "whole")));
   assert.ok(ext.cut("AB") && !ext.visible("AB"), "cut open, it hides no floors");
   assert.equal(ext.pick(down, 100), undefined, "a tap on the roof cut away reaches the floors");
+  assert.equal(ext.pick(down, 100, (p) => p.y < 11), "AB", "what stands of it takes the tap");
   ext.show(() => "whole");
   assert.equal(ext.pick(down, 100), "AB");
   level = "low";

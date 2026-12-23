@@ -24,10 +24,9 @@ vec3 roofPhoto(vec3 px, vec3 py) {
 uniform sampler2D tCut; uniform vec4 uCutRect; uniform float uCutAll; uniform mat4 uCutTo; // world y of those floors, their map's place in the app's metres, where a building ends off its plan, city metres to the app's
 float cutTop(vec2 xz) { return texture(tCut, (xz - uCutRect.xy) / uCutRect.zw).r; }
 bool cutOff() {
-  vec3 p = (uCutTo * vec4(vP, 1)).xyz; float top = cutTop(p.xz);
-  if (top > -999.) return p.y > top - .25;
-  for (int i = 0; i < 16; i++) { float a = float(i) * .785398; top = max(top, cutTop(p.xz + (i < 8 ? .7 : 2.) * vec2(cos(a), sin(a)))); }
-  return p.y > (top > -999. ? top + 1.2 : uCutAll);
+  vec3 p = (uCutTo * vec4(vP, 1)).xyz; float here = cutTop(p.xz), top = here; bool on = here > -999.;
+  if (!on || abs(vN.z) < .5) for (int i = 0; i < (on ? 8 : 16); i++) { float a = float(i) * .785398; top = max(top, cutTop(p.xz + (i < 8 ? .7 : 2.) * vec2(cos(a), sin(a)))); }
+  return p.y > (on && top < here + 1. ? here - .25 : top > -999. ? top + 1.2 : uCutAll);
 }
 void main() {
   if (vCut > .5 && cutOff()) discard;

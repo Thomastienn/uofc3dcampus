@@ -5,7 +5,7 @@ import type { Floor, Point } from "../../../../schema/floorplan";
 import type { Stage } from "../../stage.ts";
 import { floorAreas } from "../building.ts";
 import type { CampusScene } from "../scene.ts";
-import { floorUnder, readArea, underTap } from "./underTap.ts";
+import { floorUnder, readArea, stands, underTap } from "./underTap.ts";
 
 const sq = (x0: number, y0: number, x1: number, y1: number): Point[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
 /** Page 1 pt = 0.5 m, 10 m east: a corridor (z 0..5) north of room 1 (z 5..15), a closet in the room, an unlabelled space beside it. */
@@ -90,4 +90,11 @@ test("a tap on a model of no building says which one, a building close beside it
   assert.deepEqual(at(194, "TI"), { id: "TI", model: "ART_SPIRE" });
   assert.deepEqual(at(210, "TI"), { id: "TI" });
   assert.equal(at(206).model, undefined, "6 px off the art");
+});
+
+test("an open building's outside is there to tap up to its topmost floor, beside the plan up to the plan's walls", () => {
+  const at = (x: number, y: number, z = 8) => stands(new THREE.Vector3(x, y, z), [{ f: { areas }, y: 5 }]); // the plate ends at x = 9
+  assert.deepEqual([at(12, 4), at(12, 5.5), at(8.5, 6), at(8.5, 7), at(0, 1)], [true, false, true, false, false]);
+  const low = [{ x: -20, z: -20 }, { x: 60, z: -20 }, { x: 60, z: 60 }, { x: -20, z: 60 }].map((p): Point => [p.x, p.z]);
+  assert.ok(stands(new THREE.Vector3(8.5, 6, 8), [{ f: { areas }, y: 5 }, { f: { areas: [{ ring: [...low, low[0]] }] }, y: 0 }]), "a tower's wall over a wider lower floor");
 });
