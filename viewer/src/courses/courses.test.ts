@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { addLoad, classesNow, findCourses, instructors, openTerms, outlinesByTerm, rateUrl, refetchDue, seasons, seatsLeft, termOrder, termStart, times, when, type CourseIndex, type Section } from "./courses.ts";
+import { addLoad, aside, classesNow, findCourses, instructors, openTerms, outlinesByTerm, rateUrl, refetchDue, seasons, seatsLeft, termOrder, termStart, when, type CourseIndex, type Section } from "./courses.ts";
 
 const ix: CourseIndex = {
   credits: [], fetched: "2026-12-10", terms: [], load: {}, names: {},
@@ -68,14 +68,14 @@ test("no subject code is a building code, so a subject on top never hides a buil
   assert.deepEqual(data("campus.json").buildings.map((b: { id: string }) => b.id.toUpperCase()).filter((id: string) => subjects.has(id)), []);
 });
 
-test("section times: each once, dates off the regular session, the place off main campus", () => {
+test("section times, with dates off the regular session and the place off main campus", () => {
   const s = (over: Partial<Section>): Section => ({ subject: "A", number: "1", section: "01", component: "LEC", session: "Regular", location: "Main UofC Campus", meetings: [], ...over });
   assert.equal(when({ days: "MoWeFr", start: "09:00", end: "09:50" }), "Mon Wed Fri 09:00–09:50");
   assert.equal(when({ time: "TBA" }), "Time to be announced");
-  assert.equal(times(s({ meetings: [{ days: "MoWe", start: "14:00", end: "14:50" }, { days: "Fr", start: "14:00", end: "14:50" }] })), "Mon Wed 14:00–14:50, Fri 14:00–14:50");
+  assert.equal(aside(s({ meetings: [{ days: "MoWe", start: "14:00", end: "14:50", from: "2027-01-11", to: "2027-04-13" }] })), "");
   const one = (d: string) => ({ days: "We", start: "14:00", end: "16:45", from: d, to: d });
-  assert.equal(times(s({ session: "Part B", meetings: [one("2027-01-27"), one("2027-04-07")] })), "Wed 14:00–16:45 · Jan 27 to Apr 7");
-  assert.equal(times(s({ location: "Web Based Course", meetings: [{ time: "TBA" }] })), "Time to be announced · Web Based Course");
+  assert.equal(aside(s({ session: "Part B", meetings: [one("2027-01-27"), one("2027-04-07")] })), "Jan 27 to Apr 7");
+  assert.equal(aside(s({ location: "Web Based Course", meetings: [{ time: "TBA" }] })), "Web Based Course");
 });
 
 test("terms not over are shown, else the last", () => {

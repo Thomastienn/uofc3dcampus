@@ -96,11 +96,10 @@ export const day = (d: string) => new Date(d + "T00:00").toLocaleDateString("en-
 export const weekdays = (days: string) => days.match(/../g)!.map((d) => DAYS[d] ?? d).join(" ");
 /** "Mon Wed 12:30–13:45". */
 export const when = (m: Meeting) => (m.days && m.start ? `${weekdays(m.days)} ${m.start}–${m.end}` : "Time to be announced");
-/** When a section meets, each time once; its dates when it does not run the whole term, and where it is when not on main campus. */
-export function times(s: Section): string {
+/** What a section's times leave out: its dates when it does not run the whole term, and where it is when not on main campus. */
+export function aside(s: Section): string {
   const dates = s.meetings.flatMap((m) => (m.from && m.to ? [m.from, m.to] : [])).sort();
   return [
-    [...new Set(s.meetings.map(when))].join(", "),
     s.session !== "Regular" && dates.length && `${day(dates[0])} to ${day(dates.at(-1)!)}`,
     s.location !== MAIN && s.location,
   ].filter(Boolean).join(" · ");
