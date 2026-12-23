@@ -96,3 +96,22 @@ Fall (autumn) dressing (props_fall.py); no photo used, sizes and colours [inferr
 | pumpkin | plain field pumpkin 0.4 m across, 0.29 m tall, ten ribs, #d9661f with #bf5619 grooves, short tilted #5c5a2e stem; no carved face | [inferred] |
 | straw_bale | small square bale 0.9 x 0.45 x 0.35 m, #d8bf6a straw, #c4a957 cut ends, two #8a6f3a twine bands | [inferred] |
 | leaf_pile | raked leaf mound 1.4 m across, 0.35 m tall, lumpy, faces mottled gold #d9a52b, amber #c97a1e, rust #a8481f, brown #7a4f26 | [inferred] |
+
+## Site objects, north-east
+
+Census of Engineering to the bus terminal (Dec 2026; list with coordinates: local/objects/reports/census-ne-list.md, not committed). Photos and
+aerials viewed only. SV = Google Street View, UC Geospatial, Jul 2026. Aerial = City of Calgary Pictometry_Calgary_Web_2026, Sep 2026, 0.094 m/px.
+Placed by viewer/src/map/ground/outdoor.ts.
+
+| Kind | Model | Basis |
+|---|---|---|
+| bench_slab | 2.1 x 0.5 m backless, weathered grey boards on two white precast blocks | [seen] SV EEEL shared street and Earth Sciences north; height [inferred] |
+| rock_upright | dark slate slab set on edge, 0.75 x 0.3 x 1.25 m | [seen] SV EEEL east bed; size estimated from the photo |
+| dumpster | yellow front-load bin 1.9 x 1.3 m, two black lids | yellow body, dark lids and footprint [aerial] Biological Sciences dock; height, pockets and label [inferred] |
+| rolloff | yellow open container 5.6 x 2.3 m | colour and footprint [aerial] Science B east; height, ribs [inferred] |
+| util_cabinet | light grey cabinet on a pad, 1.4 x 1.1 m | box and size [aerial] Science B and Campus Drive; doors, label, louvres [inferred] |
+| sign_accessible | 0.3 x 0.45 m plate, wheelchair on blue under a ringed P | painted stalls [aerial]; plate: Canadian RB-71A look [inferred] |
+| sign_crosswalk | 0.6 x 0.75 m white plate, black walking figure, both faces | [seen] SV Campus Drive at Biological Sciences, there on the lamp pole |
+| bench_platform | 3.3 x 1.5 m, 0.45 m high: weathered boards on a precast base | [seen] SV west of Administration; footprint [aerial] (tapered in life, drawn square) |
+| picnic_grey | grey board table 1.9 x 0.8 m, a separate bench each side | [seen] SV Science B court and EEEL east door |
+| manhole, catch_basin | iron cover 0.85 m; grate 0.65 m, both flat in the paving | position and size [aerial]; pattern [inferred] |

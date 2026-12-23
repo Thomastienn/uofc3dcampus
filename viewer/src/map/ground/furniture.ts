@@ -22,6 +22,7 @@ export const RESTYLE: Record<string, string> = {
   "51.0807247,-114.1300591": "stone_block",
   "51.0807243,-114.1301254": "stone_block",
   "51.080636,-114.1299143": "lamp_arc_red", // EEEL: slim arc pole with a red banner
+  "51.0808309,-114.1295331": "bench_slab", // EEEL: weathered boards on precast ends (Street View Jul 2026)
   "51.0808309,-114.1299998": "seat_arch", // EEEL: the mapped backless bench is the pair of stone arch seats
 };
 
@@ -65,8 +66,8 @@ export const FURNITURE: Item[] = [
   ...row("bench_block", [51.079344, -114.130823], [51.07931, -114.130786], 3, 56),
   { kind: "bin_single", at: [51.079298, -114.130773], dir: 56 },
   // Administration west
-  { kind: "bench_block", at: [51.07804, -114.12776], dir: 90 },
-  { kind: "bench_block", at: [51.07812, -114.12778], dir: 90 },
+  { kind: "bench_platform", at: [51.0780674, -114.1277369], dir: 90 }, // both moved 4 to 6 m onto the slabs on the Sep 2026 aerial
+  { kind: "bench_platform", at: [51.0781358, -114.1276982], dir: 240 },
   { kind: "ash_post", at: [51.07833, -114.12768], dir: 90 },
   // Kinesiology west
   { kind: "bench_block", at: [51.07745, -114.13225], dir: 180 },
