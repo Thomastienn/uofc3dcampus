@@ -2,7 +2,7 @@
 
 Drag the **Explore 3D** button onto the main campus map. Drop on a path or lawn to stand there, or on a building or its label to go inside. A drop on a building opens its entrance floor.
 
-Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start near the centre of the map. To reach a particular room, search for it and choose **Explore here**. **Back to map** returns to the view and selection you left.
+Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start near the centre of the map. To reach a particular room, search for it and choose **3D view**. **Back to map** returns to the view and selection you left.
 
 ![Daytime campus map with search and quick actions](explore/map.jpg)
 
