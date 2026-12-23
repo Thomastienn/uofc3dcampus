@@ -7,8 +7,8 @@ Points are world metres [x east, z south] (the viewer's ground plane), so floors
 - corridors: medial axis (centreline) of each floor's corridor polygons
 - doors: where two outlines are drawn on one line with no wall gap between (the plans' doors and
   openings): room -> corridor, and room -> room flagged `room`. Only doorways get a door leaf (rot, and w: the opening's
-  width): door-wide, wall at both ends (nav_doors.py); open floor (ending at columns or more floor) gets none. Rooms the plans give no way in get the
-  old guess: a door where they share the most wall with a corridor, and one to every room they touch
+  width): door-wide, wall at both ends (nav_doors.py); open floor (ending at columns or more floor) gets none. A room the plans give no way in
+  gets one guessed door, the likeliest place on its walls by what the drawn doors taught (nav_guess.py)
 - open floor: straight walks between points in sight of each other where the centrelines go a long way round, flagged `cut` (nav_geometry.cuts)
 - steps: corridor edges across tread lines (stair_lines in a corridor, e.g. AD 199Z) are not accessible
 - stairs / elevators: linked to the next floor up where their polygons overlap, or are one by touch or number, with the `rise` (nav_building.shafts)
@@ -50,6 +50,7 @@ import nav_access  # noqa: E402  which doors are locked
 import nav_doors  # noqa: E402  which openings are doorways
 import nav_entrances  # noqa: E402  where the doors to outside are
 import nav_geometry  # noqa: E402  floor plan geometry
+import nav_guess  # noqa: E402  where a door no source draws is
 import nav_osm  # noqa: E402  what OSM says about the walk
 import nav_plazas  # noqa: E402  straight walks over plazas
 import terrain  # noqa: E402  ground heights, as the viewer draws them
@@ -67,7 +68,7 @@ def input_hashes():
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
     files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "osm_all.json", "terrain.json", "ramps.json", "access.json", "graph_manual.json", "map_layers.json", "ref/indoor_routes.json")] + \
         [DATA / b["file"] for b in index] + [Path(__file__)] + \
-        [Path(m.__file__) for m in (build_layout, terrain, nav_geometry, nav_building, nav_doors, nav_entrances, nav_campus, nav_access, nav_osm, nav_plazas)]
+        [Path(m.__file__) for m in (build_layout, terrain, nav_geometry, nav_building, nav_guess, nav_doors, nav_entrances, nav_campus, nav_access, nav_osm, nav_plazas)]
     return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None for f in files}
 
 

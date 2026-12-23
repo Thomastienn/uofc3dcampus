@@ -10,14 +10,13 @@ import numpy as np
 import shapely
 from shapely.geometry import LineString, Point
 
-from nav_doors import DOOR, OPEN, doorway, side
-from nav_geometry import CLEAR, bends, cuts, facing, lookout, mend, on_top, polygon, sees, shared_wall, skeleton, space_polygon, step_lines, treads, walls
+import nav_guess
+from nav_access import STAFF
+from nav_doors import DOOR_MIN, OPEN, WALK, both, doorway, openings, outlines, side
+from nav_geometry import CLEAR, bends, cuts, facing, lookout, mend, on_top, polygon, sees, shared_wall, skeleton, step_lines, treads
 
-WALK = {"corridor"}
 WALL = 0.5  # m, gap between neighbouring space polygons still counted as one wall
 THICK = 2.0  # m, the thickest wall between a room and what it opens into, for a room that would have no way in otherwise
-DOOR_MIN = DOOR[0]  # m of shared wall needed for a door
-MISFIT = 0.035  # m, half the thinnest wall: corridor outlines closer than twice this are one floor, drawn a bit apart
 EXIT_GAP = 3.0  # m, a corridor dead end this close to the outer wall is an exit
 DOOR_FIT = 2.0  # m, a measured building's OSM door this close to another corridor floor's height opens on that floor
 DOOR_REACH = 20.0  # m, farthest corridor point an OSM entrance may lead to
@@ -103,13 +102,7 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
     (x, z, "exit" | "emergency"). Every door and exit no source draws is marked `guess`.
     Returns {space id: (polygon, node id)}."""
     fid = floor["id"]
-    prims = {p["id"]: p for p in floor.get("primitives", [])}
-    spaces = [(s, space_polygon(xf, s, prims)) for s in floor["spaces"] if len(s["polygon"]) > 2]
-    spaces = [(s, p) for s, p in spaces if not p.is_empty]
-    walk = shapely.union_all([p.buffer(MISFIT) for s, p in spaces if s["kind"] in WALK]).buffer(-MISFIT)
-    # rooms drawn on top of a corridor (stairs, elevators, kiosks in an atrium) leave no hole in it: cut them out
-    walk = walk.difference(shapely.union_all(on_top(walk, [p for s, p in spaces if s["kind"] not in WALK])))
-    parts = [p for p in shapely.get_parts(walk) if p.area > 1]
+    spaces, walk, parts = outlines(floor, xf)
 
     # step sets in a corridor, clear of any stair space (a stair's run is often drawn past its outline); the layer's
     # ramp ends and rails are not steps
@@ -156,6 +149,7 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
         for x, y in zip(chain, chain[1:]):
             g.edge(x, y, **extra)
 
+    labels = {s["id"]: s.get("label") or "" for s, _ in spaces}
     rooms, free = {}, {}  # free: node id -> its room less the rooms drawn on top of it (offices in a suite)
     others = [p for s, p in spaces if s["kind"] not in WALK]
     within = shapely.STRtree(others)
@@ -194,25 +188,19 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
             g.edge(vals[a][1], d, **({} if stair[i] and stair[j] else {"room": True}))  # flagged so the viewer can price routes to keep to corridors
         links[i].add(j), links[j].add(i)
 
-    # doors and openings: where a room's outline is drawn on a corridor's or another room's, no wall gap between.
-    # A door leaf (rot) only in a doorway, see nav_doors
     cors = [p for s, p in spaces if s["kind"] in WALK]
-    plan, floor_walk = shapely.STRtree([p for _, p in spaces]), side(walk, cors)
+    plan = shapely.STRtree([p for _, p in spaces])
     stair = [g.nodes[g.ids[n]]["kind"] == "stair" for _, n in vals]
-    both = lambda p, q: max(walls(p, q.buffer(OPEN)), walls(q, p.buffer(OPEN)), key=lambda w: sum(t[0] for t in w))  # noqa: E731
-    cor = walk.buffer(OPEN)
     tree = shapely.STRtree([p for p, _ in vals])
-    for i, (p, _) in enumerate(vals):
-        for run in walls(p, cor):
-            if run[0] >= DOOR_MIN:
-                corridor_door(i, run[1], run[2], doorway(plan, side(p), floor_walk, *run, strict=stair[i], stair=stair[i]) and run[0])
-        for j in tree.query(p.buffer(OPEN)):
-            if j <= i:
-                continue
-            # both ways: a room drawn inside another shares its whole outline, the outer one only a bit
-            for run in both(p, vals[j][0]):
-                if run[0] >= DOOR_MIN:
-                    room_door(i, j, run[1], run[2], doorway(plan, side(p), side(vals[j][0]), *run, strict=stair[i] and stair[j]) and run[0])
+    drawn = []  # (space, space, x, z) of each door the plan draws: rooms by their place in vals, then the corridor parts
+    for i, j, mid, ang, wide in openings(spaces, walk):
+        if j is None:
+            corridor_door(i, mid, ang, wide)
+            k = next((k for k, c in enumerate(corridor) if c[0].contains(mid)), None)
+            drawn += [] if k is None else [(i, len(vals) + k, mid.x, mid.y)]
+        else:
+            room_door(i, j, mid, ang, wide)
+            drawn.append((i, int(j), mid.x, mid.y))
 
     for t in floor.get("doors", ()):  # read by eye, off the traced outlines: straight across to the nearest corridor
         q = Point(t["at"])
@@ -245,29 +233,62 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
                 attach(mid, d, *corridor[a]), attach(mid, d, *corridor[b])
                 find.root[ra] = rb
 
-    # rooms the plans give no way in: cut off, through drawn doors, from the floor's main part. Guess for them (no rot: no door leaf drawn): a door on the longest wall shared with
-    # each corridor part, and one to every room they touch
+    # rooms the plans give no way in: cut off, through drawn doors, from the floor's main part. Guess for them (no rot: no door leaf
+    # drawn). A stair or elevator: a door on the longest wall shared with each corridor part, or without any, to every room it touches
     on = {n["id"] for n in g.nodes if n["floorId"] == fid}
     if not on:  # no space with a usable outline
         return rooms
-    find = groups(g, on)
-    size = Counter(find(n) for n in on)
-    main = size.most_common(1)[0][0]
-    seen = {i for i, (_, n) in enumerate(vals) if find(n) == main}
+
+    def main():
+        """groups() of this floor as linked by now, and the root of the largest."""
+        find = groups(g, {n["id"] for n in g.nodes if n["floorId"] == fid})
+        return find, find(Counter(find(n) for n in on).most_common(1)[0][0])
+
+    find, most = main()
     grown = [p.buffer(WALL) for p, _ in vals]
-    for i in (i for i in range(len(vals)) if i not in seen):
-        p = vals[i][0]
-        for part in corridor:
-            if (i, id(part)) not in onto and part[0].intersects(p):
-                length, mid, ang = shared_wall(p, part[0])
-                if length >= DOOR_MIN:
-                    corridor_door(i, mid, ang, guess=True)
-        for j in tree.query(grown[i]):
+    for i, (p, n) in enumerate(vals):
+        if g.nodes[g.ids[n]]["kind"] == "space" or find(n) == most:
+            continue
+        for part in (c for c in corridor if (i, id(c)) not in onto and c[0].intersects(p)):
+            length, mid, ang = shared_wall(p, part[0])
+            if length >= DOOR_MIN:
+                corridor_door(i, mid, ang, guess=True)
+        for j in tree.query(grown[i]) if not any(a == i for a, _ in onto) else ():
             if j != i and j not in links[i]:
                 length, mid, ang = max(shared_wall(p, grown[j]), shared_wall(vals[j][0], grown[i]), key=lambda t: t[0])
                 if length >= DOOR_MIN:
                     room_door(i, j, mid, ang, guess=True)
 
+    # a room, or rooms joined by drawn doors: the one likeliest door (nav_guess), to the rest or to others cut off, which then ask
+    # together. One whose walls lead only to its own corridor asks the rooms beyond it
+    seen = nav_guess.Plan([p for p, _ in vals] + parts, [False] * len(vals) + [True] * len(parts), [labels[k] for k in keys] + [""] * len(parts), drawn)
+    space = [n for _, n in vals] + [c[2][0] for c in corridor]
+    ask = [i for i, (_, n) in enumerate(vals) if g.nodes[g.ids[n]]["kind"] == "space"]
+
+    def join(staff):
+        """A guessed door for each part still cut off; staff: also by a door of a staff-only room, which is locked."""
+        find, most = main()
+        for i in [i for i in ask if find(space[i]) != most]:
+            while find(space[i]) != most:
+                own = {k for k, n in enumerate(space) if find(n) == find(space[i])}
+                shut = {k for k in ask if STAFF.search(labels[keys[k]])}
+                shut = set() if staff or own & set(ask) <= shut else shut
+                near = {int(k) for o in own for k in seen.tree.query(seen.outlines[o], predicate="dwithin", distance=nav_guess.REACH)}
+                mine, rest = ([k for k in ask if k in ks - shut] for ks in (own, near - own))
+                found = nav_guess.door(seen, mine, set(range(len(space))) - own - shut) or nav_guess.door(seen, rest, own - shut)
+                if found is None:
+                    break
+                k, j, x, z = found
+                q = vals[k][0].boundary.interpolate(vals[k][0].boundary.project(Point(x, z)))
+                if j < len(vals):
+                    room_door(k, j, q, 0, guess=True)
+                else:
+                    door = g.node(fid, (q.x, q.y), "door", guess=True)
+                    g.edge(vals[k][1], door)
+                    attach(q, door, *corridor[j - len(vals)])
+                find.root[find(space[i])] = find(space[j if k in own else k])
+
+    join(False)
     # rooms still cut off: the walls drawn or traced around them are thicker than WALL. A guessed door to what is nearest, a
     # corridor before a room; those with a stair or elevator among them are left to the floors above and below
     while True:
@@ -291,6 +312,7 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
             door = g.node(fid, (q.x, q.y), "door", guess=True)
             g.edge(vals[i][1], door)
             attach(q, door, *corridor[k])
+    join(True)
 
     # each room's node where it sees its doors (the centre unless it is L- or U-shaped); doors still out of sight around corners
     out = {}
@@ -314,8 +336,6 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
                 via(nid, way, e["to"], kind, **{k: v for k, v in e.items() if k in ("accessible", "room")})
             else:
                 e["meters"] = round(math.dist(spot, q), 2)
-
-    labels = {s["id"]: s.get("label") or "" for s, _ in spaces}
 
     def stands_on(q, reach, rooms_too):
         """What a door at q opens into: the corridor or stair nearest to it, or a room when it is clearly nearer (rooms_too)
