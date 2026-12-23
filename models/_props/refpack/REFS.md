@@ -8,27 +8,27 @@ Three LOD tiers per kind (propkit, models/_tools/PROPS.md): hi adds the small pa
 |---|---|---|
 | lamp | 3.58 m black pole on a flanged 0.45 m base, flat round head 0.77 m across over a white diffuser | shape and colour [seen] TFDL quad, fall35; height 3.5 m [osm] (43 lamps), colour=black [osm] |
 | road_lamp | 8 m galvanized tapered pole on a bolted base plate, curved arm 2 m over the road, cobra head with a lens | lamp_mount=bent_mast, direction [osm]; height and look [inferred] |
-| bench | 1.8 m seat of four wooden boards at 0.46 m, two black steel frames with armrests, three back boards leaning 10 degrees | backrest=yes, material=wood [osm]; dark frames [seen] south courtyard; sizes [inferred] |
-| bench_backless | three heavier planks on two inverted-U black frames, no back | backrest=no [osm]; plank benches [seen] Swann Mall |
-| bike_rack | (not at the Kinesiology entrance: models/STR_KNA_BIKES) five galvanized round-tube inverted-U stands, 0.85 m tall, 0.8 m apart, on two ground rails | bicycle_parking=stands most common [osm]; stands [seen] fall71; one model for every capacity [inferred] |
-| picnic_table | 1.8 m top of five boards at 0.76 m, two boards a side at 0.46 m, A-frame legs, seat bearers, cleats | colour #b5835a [osm]; design [inferred] |
+| bench | 1.8 m seat of five eased boards at 0.46 m on two bent black tube frames, three back boards leaning 10 degrees, wooden arm pads, bolts, foot plates | backrest=yes, material=wood [osm]; dark frames [seen] south courtyard; sizes and joinery [inferred] |
+| bench_backless | three heavier eased planks on two inverted-U black frames with a stretcher, bolts, no back | backrest=no [osm]; plank benches [seen] Swann Mall |
+| bike_rack | (not at the Kinesiology entrance: models/STR_KNA_BIKES) five grey square-tube inverted-U stands with rounded shoulders, 0.85 m tall, 0.8 m apart, on foot plates bolted to a pale concrete strip | bicycle_parking=stands most common [osm]; look [seen] active-living.ucalgary.ca IMG_0252 (May 2025); one model for every capacity [inferred] |
+| picnic_table | 1.8 m top of five boards at 0.76 m, two boards a side at 0.46 m, A-frame legs, seat bearers, cleats, long braces, bolts | colour #b5835a [osm]; design [inferred] |
 | patio_table | grey composite table 4.8 x 0.8 m at 0.76 m on three leg frames, a separate 4.8 m backless bench each side | [seen] Street View 2023 and Esri aerial, Scurfield Hall east patio (2 sets) |
 | lounger | grey composite recliner 2.0 x 0.7 m, bed 0.36 m, backrest to 0.95 m | [seen] Street View 2023 and Esri aerial, Scurfield Hall east patio (4 along the NW edge) |
 | bollard | 0.3 m round, 0.93 m, domed top, yellow, two white reflective bands | material=concrete, colour=yellow [osm] |
 | bollard_steel | 0.11 m stainless post, 1.0 m, domed top | [seen] Street View Jun 2022 at the EEEL north plaza (viewer/src/map/ground/outdoor.ts STEEL_BOLLARDS swaps the kind there) |
 | plug_post | 1.07 m galvanized 0.1 m square post on a base plate, cap plate, a yellow weatherproof outlet box with a dark hinged cover front and back at 0.78-0.96 m | Alberta block-heater plug-in post, one per two stalls at the stall heads [inferred]; placed by viewer/src/map/ground/osmGround.ts park() in main campus lots of 1500 m² up, not mapped in OSM |
-| waste_basket | black four-stream cabinet 2.0 x 0.6 x 1.18 m with a lid lip, dark gaps between bays, a throw slot and a label panel per bay (grey, blue, blue, green; no lettering) | colour=black [osm]; cabinet [seen] Street View Jun 2022 at EEEL and the Taylor Institute; every waste_basket gets it |
-| hydrant | 0.8 m yellow pillar: flanged barrel, bonnet, operating nut, two capped side nozzles, capped pumper nozzle to the front | fire_hydrant:type=pillar, colour=yellow [osm]; shape [inferred] |
+| waste_basket | four-stream station 2.0 x 0.6 x 1.18 m under a grey lid arching down to the front; each bay's whole front in its stream's colour with a white pictogram and name: PAPER & CARDBOARD (blue), ORGANICS (green), LANDFILL (charcoal, X in a ring), BEVERAGE CONTAINERS (blue, round hole) | [seen] Street View (UC Geospatial) Jun 2026, 51.07696,-114.12527; lid and size as Look Around 2025; older stations with small label panels (Craigie Hall, 2025) get the same; small print is a plain line |
+| hydrant | 0.8 m pillar: lime-yellow barrel with bolted flanges, black bonnet, nozzle caps, nut, cap chains | fire_hydrant:type=pillar [osm]; colours [seen] type_rock_bed_river_ss.jpg (Look Around 2025, Social Sciences); bolts and chains [inferred] |
 | info_board | campus directory: 1.14 x 1.3 m abstract map face (lawns, water, buildings, paths, a red dot; no lettering) both sides, red header, roof cap, two dark posts, 2.34 m | information=map/board [osm]; look [inferred] (UCalgary red) |
 | guidepost | 3.0 m slim black pole with a cap, five white finger arms 0.7 x 0.11 m stacked 2.2-2.85 m, each pointing its own way (no lettering) | information=guidepost [osm]; fingerpost [seen] Street View Sep 2026 by Scurfield Hall (3.58 m lamp beside for scale); arm count and bearings [inferred] |
 | flagpole | 10.2 m aluminium pole, ball finial, halyard and cleat, waving 1.8 x 0.9 m Canada flag (red-white-red, diamond leaf) | man_made=flagpole, one Canada and one Alberta flag [osm]; height [inferred]; every pole gets the red flag |
 | help_phone | 2.0 m light-grey square pylon 0.26 m, blue head box with a white handset mark each face, dark speaker and button panel to the front; the side ASSISTANCE lettering is left out | emergency=phone [osm]; look [seen] Street View at EEEL and Lot 32 (2026); panel [inferred] |
-| bike_repair | 1.55 m post with hanger arm and rubber hooks, tool holders, pump with gauge and hose, on a concrete pad | amenity=bicycle_repair_station [osm]; Dero Fixit type [inferred] |
+| bike_repair | red sheet-steel column 1.5 m with an open front and tools on cables, three instruction plates, two hanger arms on top, red pump box with a T handle at its right | [seen] Street View (UC Geospatial) Jun 2026, 51.07699,-114.12534; the dark one at Kinesiology is models/STR_KNA_BIKES; the Science B one [inferred] the same |
 | firepit, bbq, drinking_water | concrete ring 1.4 m with ash and logs; pedestal grill 0.6 x 0.4 m with grate and wind guards; steel pedestal fountain with bubbler | built for completeness; none on the core main campus in OSM today [inferred] |
-| pay_shelter | Lot 32 pay station: four-bay shelter open to the front, five grey posts a side, glass back and ends, curved green glass roof (eave 2.35 m, peak 2.55 m) overhanging the front, a red pay machine per bay, pad running SW under the help phone, four yellow bollards in front; PAY HERE lettering left out | footprint 5.0 x 2.5 m OSM way/1353419647; look [seen] Street View Jul 2026 |
-| bus_shelter | Calgary Transit glass shelter 3.8 x 1.7 x 2.56 m on a pad: dark frame and roof, glass back and end walls, frit band, stop sign pole beside the right end | footprint, colours and sign plate as the boxes viewer/src/map/ground/dressing.ts drew (shelter=yes stops); details [inferred] |
+| pay_shelter | Lot 32 pay station: grey round posts in dark blue feet, clear glass behind, at the ends and in the outer front bays, dark blue waist line, barrel roof of green glass (eave 2.3 m, crown 2.62 m) between silver bands, PAY HERE in red on the back glass, a red machine with a pale face plate and blue P per bay, pad running SW under the help phone, four yellow bollards | footprint 5.0 x 2.5 m OSM way/1353419647; look [seen] Street View (UC Geospatial) Jul 2026, 51.07654,-114.12292; the grey cabinet with the ATTENTION notice behind the phone is left out |
+| bus_shelter | Calgary Transit shelter 3.8 x 1.7 x 2.54 m on a pad: square aluminium posts, pale green glass on the back, ends and left half of the front, dark blue waist line, low vaulted glass roof, route map case on the back glass, stop sign pole beside the right end | look [seen] Street View (UC Geospatial) Jul 2026, campus bus terminal 51.07609,-114.12695; footprint as viewer/src/map/ground/dressing.ts; map case after a Calgary Transit case at the airport (Commons, Calgary_Transit_bay_32), its place in the shelter [inferred] |
 | bus_sign | grey pole 2.8 m, blue plate 0.45 x 0.55 m at 2.55 m (route face drawn by the viewer), timetable case | as dressing.ts sign(); Calgary Transit blue [inferred] |
-| shelter_bench | 2.2 x 0.4 m bench, three boards on two pedestals, against the shelter back wall, origin at the shelter origin | as dressing.ts (bench=yes stops) |
+| shelter_bench | 2.2 x 0.4 m grey seat with a rolled front edge and drain slots on two pedestals, in front of the shelter's back glass, origin at the shelter origin | grey seat on a pedestal [seen] same view; slots [inferred]; bench=yes stops |
 
 The outdoor gym station has no kind here: models/SPT_FITNESS_DC covers it.
 
@@ -52,19 +52,19 @@ the photos. Banners are plain colours with a white crest square at most: no lett
 | lamp_banner_om, _oy, _rr | 4.6 m black post-top, glass lantern widening upwards under a black cone cap; two 0.6 x 1.5 m banners (bottom 2.6 m) either side of the pole on black brackets: orange/magenta, orange/mustard, rust/red | [seen] type_banner_double_swann(_zoom).jpg (Swann Mall), type_banner_double_ss.jpg (Social Sciences); heights [inferred] from the photo |
 | lamp_arc_red | 7 m slim black pole, arm curving 1.2 m over the front to a flat head; one 0.55 x 1.4 m red banner with a white crest square | [seen] eeel_shared_street_sat.jpg, type_seat_half_cylinder_eeel_n.jpg (EEEL shared street); restyles OSM lamp 51.080636,-114.1299143 |
 | lamp_arc_campaign | the same pole, two banners: cream and orange (the photo's abstract print left out) | [seen] eng_ne_walk_sat.jpg, survey Engineering NE walk |
-| stone_block | 0.8 x 0.4 x 0.4 m brown-grey stone kerb block, chamfered top | [seen] type_stone_block_shared_street_eeel.jpg; colour #635A4D sampled; restyles 6 OSM bollards |
+| stone_block | rough red-brown quarried kerb stone 0.8 x 0.42 x 0.42 m | [seen] type_stone_block_shared_street_eeel.jpg, eeel_arches_la_W.jpg; restyles 6 OSM bollards |
 | seat_arch | pair of staggered half-cylinder seats, radius 0.6 m, 1.4 m long: split slate shell slabs over stacked tan stone ends | [seen] type_seat_half_cylinder_eeel_n.jpg, type_stone_block_shared_street_eeel.jpg; restyles OSM bench 51.0808309,-114.1299998 |
-| boulder, boulder_pale, boulder_plaque | angular boulders: tan 1.5 x 0.9 x 0.7 m; pale limestone 0.9 x 0.6 x 0.45 m; dark 1.0 x 0.7 x 0.4 m with a blank plaque | [seen] type_bin_quad_station_ict.jpg (ICT), type_boulder_limestone_sa.jpg (Student Activity lawn), type_boulder_plaque_sb.jpg (Science B court; plaque text left out) |
+| boulder, boulder_pale, boulder_plaque | split-face boulders: tan 1.5 x 0.9 x 0.7 m; squarish pale limestone 0.9 x 0.6 x 0.45 m; dark 1.0 x 0.7 x 0.5 m with a pinkish metal plate leaning on its front | [seen] type_bin_quad_station_ict.jpg (ICT), type_boulder_limestone_sa.jpg (Student Activity lawn), type_boulder_plaque_sb.jpg (Science B court; the text, not legible, is plain lines) |
 | planter_round | precast round planter 1.8 m across, 0.8 m tall, light concrete, soil edge and shrub mound | [seen] type_planter_round_msc_w.jpg |
 | seat_block | plain light precast block 1.5 x 1.2 x 0.6 m | [seen] type_table_red_patio_ss_sw.jpg |
-| table_red | red table 1.6 x 0.8 m on four legs, a red chair each long side | [seen] type_table_red_patio_ss_sw.jpg |
-| bench_grey | 1.8 m grey slatted bench with a back on dark frames | [seen] type_bench_bin_sb_court.jpg |
-| bench_grey_long | 2.4 m backless grey slat bench on dark frames | [seen] type_table_red_patio_ss_sw.jpg, ss_sw_entrance_bins_benches.jpg |
-| bench_block | 2.0 m light concrete block, walnut slat top overhanging 5 cm | [seen] type_bench_concrete_wood_top_admin_w.jpg |
-| bin_twin, bin_single | black slatted bin modules 0.6 x 0.5 x 0.9 m under grey caps with a slot; two side by side, or one | [seen] type_bin_twin_black_yamnuska.jpg; the Taylor door bin [seen] in the survey, module look [inferred] |
-| grit_box | yellow sand box 0.9 x 0.7 m, lid sloping to the front | [seen] type_bench_bin_sb_court.jpg, survey EEEL |
-| ash_post | 1.0 m black cylinder, 0.25 m across, domed top | [seen] admin_nw_door_ash_post.jpg, craigie_n_wall_bin_ash_post.jpg |
-| chair_adirondack | red adirondack chair 0.75 x 0.9 x 0.95 m | [seen] type_chair_adirondack_red_eng_court.jpg; four red dots on the Esri aerial |
+| table_red | red table 1.6 x 0.8 m on two round pedestals, a red folding slat chair on crossed legs each long side | [seen] type_table_red_patio_ss_sw.jpg |
+| bench_grey | 1.8 m grey six-slat bench on dark box legs, one wide back board bolted to two flat uprights | [seen] type_bench_bin_sb_court.jpg |
+| bench_grey_long | 2.4 m backless grey seven-slat bench on dark box legs | [seen] type_table_red_patio_ss_sw.jpg, ss_sw_entrance_bins_benches.jpg |
+| bench_block | 2.0 m row of three light concrete blocks, weathered grey-brown planks overhanging 5 cm on bearers | [seen] type_bench_concrete_wood_top_admin_w.jpg |
+| bin_twin, bin_single | two bays (1.3 m, two lids) or one bay (0.62 m) of the waste_basket station | station and lids [seen] type_bin_twin_black_yamnuska.jpg (its back); which streams [inferred] |
+| grit_box | yellow plastic tub 0.9 x 0.7 m narrowing to the ground, overhanging lid sloping to the front, latch | [seen] type_bench_bin_sb_court.jpg, survey EEEL; ribs, latch and hinges [inferred] |
+| ash_post | 1.0 m black bottle-shaped smokers' post, foot 0.31 m across, narrow neck, head with holes | [seen] admin_nw_door_ash_post.jpg; Craigie Hall's is light grey with a drum foot |
+| chair_adirondack | red adirondack chair 0.75 x 0.9 x 0.95 m, five fanned back boards with an arched top | [seen] type_chair_adirondack_red_eng_court.jpg; four red dots on the Esri aerial |
 
 The quad recycling stations reuse waste_basket. Skipped: the Science B picnic group and the Social Sciences river-rock bed
 (layout not traceable), the service-lane lamp (position ambiguous), the MSC east grit box (no position), the
@@ -94,7 +94,7 @@ Fall (autumn) dressing (props_fall.py); no photo used, sizes and colours [inferr
 | Kind | Model | Basis |
 |---|---|---|
 | pumpkin | plain field pumpkin 0.4 m across, 0.29 m tall, ten ribs, #d9661f with #bf5619 grooves, short tilted #5c5a2e stem; no carved face | [inferred] |
-| straw_bale | small square bale 0.9 x 0.45 x 0.35 m, #d8bf6a straw, #c4a957 cut ends, two #8a6f3a twine bands | [inferred] |
+| straw_bale | small square bale 0.9 x 0.45 x 0.35 m, #d8bf6a straw, #c4a957 cut ends, two #8a6f3a twine bands, loose straws | [inferred] |
 | leaf_pile | raked leaf mound 1.4 m across, 0.35 m tall, lumpy, faces mottled gold #d9a52b, amber #c97a1e, rust #a8481f, brown #7a4f26 | [inferred] |
 
 ## Site objects, north-east
