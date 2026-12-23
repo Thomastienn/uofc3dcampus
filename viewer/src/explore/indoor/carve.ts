@@ -92,14 +92,16 @@ export function carve(floors: Storey[]) {
   const scale = Math.min(1 / STEP, SIZE / Math.max(x1 - x0, z1 - z0));
   const grid = { w: Math.ceil((x1 - x0) * scale), h: Math.ceil((z1 - z0) * scale), x0, z0, scale }, data = new Uint8Array(4 * grid.w * grid.h), words = new Uint32Array(data.buffer);
   const paint = (channel: number) => (from: number, to: number) => { for (let i = from; i < to; i++) words[i] |= 0xff << (8 * channel); };
+  const apart = floors.map(({ low }) => Math.abs(low - floors[0].low) > LEVEL);
+  floors.forEach(({ outline }, i) => { if (!apart[i]) fill(grid, outline, (from, to) => words.fill(0xff, from, to)); }); // the red ones first, over nothing: whole rows at once
   const bands = [[Infinity, -Infinity], [Infinity, -Infinity]]; // m: low and high of the red and the green floors
-  for (const { outline, low, high, pit } of floors) {
-    const k = +(Math.abs(low - floors[0].low) > LEVEL), band = bands[k];
-    fill(grid, outline, paint(k));
+  floors.forEach(({ outline, low, high, pit }, n) => {
+    const k = +apart[n], band = bands[k];
+    if (k) fill(grid, outline, paint(k));
     atOnce(distances(grid, outline, EDGE + 1 / scale, (i, d) => { data[4 * i + k] = Math.max(data[4 * i + k], 255 * Math.min(1, EDGE * scale - d + 0.5)); }));
     for (const ring of pit) fill(grid, ring.flatMap((a, i) => [...a, ...ring[(i + 1) % ring.length]]), paint(2));
     band[0] = Math.min(band[0], low), band[1] = Math.max(band[1], high);
-  }
+  });
   uniforms.cfCarveY.value.set(...bands[0] as [number, number], ...(bands[1][0] < bands[1][1] ? bands[1] : [0, 0]) as [number, number]);
   const map = new THREE.DataTexture(data, grid.w, grid.h);
   map.minFilter = map.magFilter = THREE.LinearFilter;
