@@ -1,12 +1,13 @@
 // On a course's card, one of its folded sections: links to the outlines of the newest term that has some, then of every
 // older one (data/outlines.json, data/past_outlines.json). Not every faculty posts them, so a course without any says nothing.
-import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { FileText } from "lucide-react";
 import { readOn, type FactSource } from "../campus/facts/sources";
+import { Fold } from "../ui/card/Fold";
 import { termOrder, type CourseIndex, type Outlines } from "./courses";
 
 const host = (url: string) => new URL(url).host;
@@ -19,9 +20,9 @@ export function CourseOutlines({ outlines, term }: { outlines: Outlines[] | unde
   const note = newest.term === term ? "For the term shown."
     : !term || termOrder(newest.term) < termOrder(term) ? "From a past term. Grading, exam dates and the textbook may change."
       : `For a later term than ${term}.`;
-  const title = `Course outline${newest.links.length > 1 || older.length ? "s" : ""}, ${newest.term}${older.length ? ` and ${older.length} older term${older.length > 1 ? "s" : ""}` : ""}`;
+  const hint = `${newest.term}${older.length ? ` and ${older.length} older term${older.length > 1 ? "s" : ""}` : ""}`;
   return (
-    <Collapsible value="outlines" trigger={<Text weight="semibold" hasTabularNumbers>{title}</Text>}>
+    <Fold value="outlines" icon={FileText} hue="blue" title={`Course outline${newest.links.length > 1 || older.length ? "s" : ""}`} hint={hint}>
       <VStack gap={1} paddingBlock={2}>
         <Text type="supporting">{note}</Text>
         <List density="compact" edge="flush">
@@ -43,7 +44,7 @@ export function CourseOutlines({ outlines, term }: { outlines: Outlines[] | unde
           </List>
         )}
       </VStack>
-    </Collapsible>
+    </Fold>
   );
 }
 
