@@ -3,7 +3,7 @@ import * as THREE from "three";
 import type { Point, SpaceKind } from "../../../../../schema/floorplan";
 import { SHELL_H, SILL } from "../../../campus/building.ts";
 import type { BuiltFloor } from "../../../campus/scene";
-import type { Steps } from "../../paced.ts";
+import type { Steps } from "../../../paced.ts";
 import type { DoorSet } from "./doorSets.ts";
 import { kindOf, type Face } from "./faces.ts";
 import { BAY, finishes, wallV, type Row } from "./finishes.ts";

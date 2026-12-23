@@ -1,6 +1,6 @@
 // What the signs hung over the corridors say: at each crossing, for each way one can come to it, what lies ahead, left and right.
 import type { Point } from "../../../../../schema/floorplan";
-import type { Steps } from "../../paced.ts";
+import type { Steps } from "../../../paced.ts";
 import type { Part, Row } from "./panels.ts";
 import type { Branch, Kind, Ways } from "./ways.ts";
 

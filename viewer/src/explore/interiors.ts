@@ -9,7 +9,7 @@ import { lighting } from "./indoor/lighting";
 import type { Opening } from "./indoor/partitions";
 import { tallSpaces } from "./indoor/tallData";
 import type { toGpu } from "./indoor/toGpu";
-import { paced, type Pace } from "./paced";
+import { paced, type Pace } from "../paced";
 
 export type Access = { campus: CampusScene; clip: ReturnType<typeof walkClip>; fill(b: Built): Promise<void>; ready: ReturnType<typeof toGpu> };
 const parts = (b: Built, f: BuiltFloor, fill: Access["fill"]) =>

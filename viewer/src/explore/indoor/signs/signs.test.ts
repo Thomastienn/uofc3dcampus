@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavEdge, NavGraph, NavNode } from "../../../../../schema/floorplan";
 import type { Room } from "../../../campus/floors";
-import { atOnce } from "../../paced.ts";
+import { atOnce } from "../../../paced.ts";
 import { apart, boards, ranges, type Board } from "./directions.ts";
 import { landmarks } from "./landmarks.ts";
 import type { Row } from "./panels.ts";

@@ -4,7 +4,7 @@ import type { NavGraph, Point } from "../../../../../schema/floorplan";
 import type { BuiltFloor } from "../../../campus/scene";
 import { inside } from "../../../geometry.ts";
 import { nearby } from "../nearby.ts";
-import type { Steps } from "../../paced.ts";
+import type { Steps } from "../../../paced.ts";
 import { accent } from "../surfaces/palette.ts";
 import { CEILING } from "../surfaces/slabs.ts";
 import { boards, type Board } from "./directions.ts";

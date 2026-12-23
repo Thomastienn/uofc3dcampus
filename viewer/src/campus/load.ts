@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { CampusIndex } from "../../../schema/floorplan";
 import { buffers, readBin, type BinFloor, type FloorParts, type Part } from "../bin";
 import { addAll, mesh } from "../mesh";
+import { paced, type Steps } from "../paced";
 import type { Stage } from "../stage";
 import { SHELL_H, type LayoutEntry } from "./building";
 import { floorBatches } from "./plan/floorBatch";
@@ -73,19 +74,31 @@ export async function loadBuilding({ ground, baseY }: Stage, plans: Plans, tags:
       return { ...f, group: fg };
     });
   }
+  /** The floors' geometry, in steps (paced.ts). They get all of it with the last one. */
+  function* unpack({ buf, head, body }: Awaited<ReturnType<typeof readBin<FloorParts>>>): Steps<void> {
+    const made: [Float32Array, BuiltFloor["areas"], THREE.Mesh[]][] = [];
+    for (const f of head.floors) {
+      const ms: THREE.Mesh[] = [];
+      made.push([wallLines(buf, body, f.parts), f.areas?.map(readArea), ms]); // no areas in a bake from before them (scripts/dev-up.sh borrows the main checkout's)
+      for (const p of f.parts) {
+        yield;
+        ms.push(mesh(buf, body, p) as THREE.Mesh);
+      }
+    }
+    yield;
+    const batches = floorBatches(made.flatMap(([, , ms]) => ms));
+    made.forEach(([walls, areas, ms], i) => {
+      Object.assign(floors[i], { walls, areas });
+      addAll(floors[i].group, ms);
+    });
+    addAll(group, batches);
+  }
   let filled: Promise<void> | undefined;
   const fill = () => (filled ??= (async () => {
     // raster-only page: its walls are an image, so show a low-res lossless render instead of vectors
     const rasters = Promise.all(rasterMeta.map(({ i, f }) => plans.raster(floors[i].group, f)));
     const bin = await readBin<FloorParts>(`/bin/${b.id}.floors.bin`).finally(() => rasters);
-    const parts = bin.head.floors.flatMap((f, i) => {
-      floors[i].walls = wallLines(bin.buf, bin.body, f.parts);
-      floors[i].areas = f.areas?.map(readArea); // none in a bake from before them (scripts/dev-up.sh borrows the main checkout's)
-      const ms = f.parts.map((p) => mesh(bin.buf, bin.body, p) as THREE.Mesh);
-      addAll(floors[i].group, ms);
-      return ms;
-    });
-    addAll(group, floorBatches(parts));
+    await paced(unpack(bin), { hurry: true }, `fill ${b.id}`);
   })().catch((e) => {
     unload(); // a dropped connection: the next call tries again, and draws the raster plans anew
     throw e;

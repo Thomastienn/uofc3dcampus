@@ -2,7 +2,7 @@
 import type { Built, BuiltFloor } from "../campus/scene";
 import type { join, Opened } from "./indoor/floor";
 import type { Parts, interiors } from "./interiors";
-import type { Pace } from "./paced";
+import type { Pace } from "../paced";
 
 type Rooms = Pick<ReturnType<typeof interiors>, "load" | "open">;
 /** `ready` settles once built, `opened` is the same then. `link`: what joins it to the floor walked. Hidden without one. */

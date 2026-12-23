@@ -7,7 +7,7 @@ import type { Built, BuiltFloor } from "../../campus/scene";
 import { inside, triangulate } from "../../geometry.ts";
 import { HALL_LEVELS } from "../hall/plan.ts";
 import { Parts } from "../hall/parts.ts";
-import type { Steps } from "../paced.ts";
+import type { Steps } from "../../paced.ts";
 import { CEILING, slabPlan } from "./surfaces/slabs.ts";
 import { look } from "./surfaces/palette.ts";
 import { shellStart } from "./partitions.ts";

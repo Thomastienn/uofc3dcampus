@@ -3,7 +3,7 @@ import { test } from "node:test";
 import * as THREE from "three";
 import type { Built, BuiltFloor } from "../../campus/scene";
 import type { Tall } from "./tallData.ts";
-import { atOnce } from "../paced.ts";
+import { atOnce } from "../../paced.ts";
 import { tallScene } from "./tallScene.ts";
 
 const ring = (x0: number, x1: number) => [x0, 0, x1, 0, x1, 0, x1, 10, x1, 10, x0, 10, x0, 10, x0, 0];

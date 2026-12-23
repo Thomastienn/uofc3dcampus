@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import type { BuiltFloor } from "../../../campus/scene";
-import { atOnce } from "../../paced.ts";
+import { atOnce } from "../../../paced.ts";
 import { decorate } from "./decor.ts";
 import { slabPlan } from "./slabs.ts";
 

@@ -4,7 +4,7 @@ import * as THREE from "three";
 import type { NavGraph, Point } from "../../../../../schema/floorplan";
 import type { BuiltFloor } from "../../../campus/scene";
 import type { Cut } from "../../hall/plan.ts";
-import type { Steps } from "../../paced.ts";
+import type { Steps } from "../../../paced.ts";
 import type { Fixture } from "../lighting";
 import { opened } from "../links.ts";
 import { runs, shellStart, type Opening } from "../partitions.ts";

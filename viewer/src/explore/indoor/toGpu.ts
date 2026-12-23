@@ -1,7 +1,7 @@
 // A built floor to the GPU before it is first drawn: its shaders, textures and shapes. Left to its first frame, that frame waits for all of them.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
-import { paced, LetGo, type Pace, type Steps } from "../paced";
+import { paced, LetGo, type Pace, type Steps } from "../../paced";
 
 /** Shaders kept for the next floor: three drops one with the last material that uses it, and every floor brings its own materials. */
 const kept = new WeakSet<object>();

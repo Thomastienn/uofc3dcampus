@@ -5,7 +5,7 @@ import type { Area } from "../../../campus/selection/underTap.ts";
 import type { BuiltFloor } from "../../../campus/scene";
 import { triangulate } from "../../../geometry.ts";
 import type { Cut } from "../../hall/plan.ts";
-import type { Steps } from "../../paced.ts";
+import type { Steps } from "../../../paced.ts";
 import type { Fixture } from "../lighting";
 import { kindOf, type Face } from "./faces.ts";
 import { BAY, finishes, occlusion } from "./finishes.ts";

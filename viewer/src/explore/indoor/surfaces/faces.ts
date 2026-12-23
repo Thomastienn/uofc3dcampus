@@ -2,7 +2,7 @@
 // The plans mark no windows. GUESS: a face with only the outer wall behind it has them, in the building's style (palette.ts).
 import type { Area } from "../../../campus/selection/underTap.ts";
 import type { BuiltFloor } from "../../../campus/scene";
-import type { Steps } from "../../paced.ts";
+import type { Steps } from "../../../paced.ts";
 import { nearby, within } from "../nearby.ts";
 import type { Glazing } from "./palette.ts";
 

@@ -1,7 +1,7 @@
 // Draws the signs of a storey: every board, blade and plate in one mesh, with one atlas of their white lettering (as interior/placeSigns.ts).
 import * as THREE from "three";
 import { ATLAS_W, maskMaterial } from "../../../interior/placeSigns.ts";
-import type { Steps } from "../../paced.ts";
+import type { Steps } from "../../../paced.ts";
 import { drawArrow, icon, type Icon } from "./pictograms.ts";
 
 export type Part = { text: string } | { icon: Icon };

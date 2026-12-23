@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Area } from "../../../campus/selection/underTap.ts";
 import type { BuiltFloor } from "../../../campus/scene";
-import { atOnce } from "../../paced.ts";
+import { atOnce } from "../../../paced.ts";
 import { faces, without } from "./faces.ts";
 
 type P = [number, number];

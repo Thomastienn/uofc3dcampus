@@ -7,7 +7,7 @@ import { indoorSide, leadsBack, wallSide, type Door } from "../doors";
 import { dress } from "../dressing/dressing";
 import { buildHall } from "../hall/build";
 import { FACADE, HALL_FLOOR, HALL_LEVELS, OUT, hallCut, obstacles, prism, reshape } from "../hall/plan";
-import type { Steps } from "../paced";
+import type { Steps } from "../../paced";
 import { locationOf } from "../places";
 import { decorate } from "./surfaces/decor";
 import { without } from "./surfaces/faces";

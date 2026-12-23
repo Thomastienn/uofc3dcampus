@@ -2,7 +2,7 @@
 // keep the texel density independent of the size of the building.
 import * as THREE from "three";
 import { SHELL_H } from "../../../campus/building.ts";
-import type { Steps } from "../../paced.ts";
+import type { Steps } from "../../../paced.ts";
 import type { Fixture } from "../lighting";
 import { look, mix, type Look } from "./palette.ts";
 
