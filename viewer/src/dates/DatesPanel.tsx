@@ -113,7 +113,7 @@ export function DatesPanel({ kind, onKind, onClose }: { kind: Kind | null; onKin
       {next && <Next r={next} today={today} />}
       <HStack className="ui-kinds dates-kinds">
         <ToggleButtonGroup size={size} label="Kind of date" value={kind} onChange={(v) => onKind(v as Kind | null)}>
-          {KINDS.filter((k) => left.some((r) => r.kind === k.id)).map((k) => <ToggleButton key={k.id} value={k.id} label={k.label} icon={<Icon k={k.id} />}>{k.label}</ToggleButton>)}
+          {KINDS.filter((k) => left.some((r) => r.kind === k.id)).map((k) => <ToggleButton key={k.id} value={k.id} label={k.label} icon={<Icon k={k.id} />}>{k.label.split(" and ")[0]}</ToggleButton>)}
         </ToggleButtonGroup>
       </HStack>
       {!months.length && <Text color="secondary">None still to come on the Registrar’s page.</Text>}

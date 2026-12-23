@@ -48,3 +48,7 @@
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
+/* a long hint is cut with an ellipsis instead of pushing the chevron off the card */
+.astryx-collapsible-trigger > span:has(> * > .ui-disc) {
+  min-width: 0;
+}
