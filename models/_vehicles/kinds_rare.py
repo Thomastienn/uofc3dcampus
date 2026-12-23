@@ -1,124 +1,172 @@
-"""Rare and easter-egg cars (weight <= 1): a 60s/70s muscle fastback, a round vintage beetle, a Dinos
-red-and-gold coupe and a stainless 80s gull-wing with its doors up. Generic shapes, no badges."""
+"""Rare and easter-egg cars (weight <= 1): a late-60s muscle fastback, a vintage round beetle, a coupe in Dinos red and
+gold and a stainless 80s gull-wing with its doors up. No badges. Spec keys: carshape.py."""
+
+import math
 
 import propshapes as ps
 import carkit as ck
 import carparts as cp
-from kinds_cars import COUPE
+import cartrim as ct
+from carkit import CHROME, GLASS as G, HEAD, PAINT as P_, TAIL, TRIM
+from kinds_cars import COUPE, K, SEDAN, bulbs
 
-ONE = ps.ONE
-STRIPE = ("grey_dark", ONE)
+STRIPE = ("grey_dark", ps.ONE)
 DINO_RED = ("white", (0.80, 0.06, 0.12))
 DINO_GOLD = ("white", (0.98, 0.76, 0.10))
+GR = ct.GRILLE
 
-# Late-60s / early-70s muscle fastback: 4.75 x 1.88 x 1.31 m, wheelbase 2.75 m, long hood, chrome bumpers.
+
+def top_bands(B, C, bands, look, off=0.006):
+    """Racing stripes over hood, roof and deck: laid on every upward face of the car near the centre line; bands [(x0, x1)]."""
+    if not C.B.bm.faces:                                                # the scratch builder of another tier
+        return
+    bm, glass = C.B.bm, C.B.uv_flat("glass_black", [0])[0]
+    faces = [f for f in bm.faces if f.normal.z > 0.55 and math.dist(f.loops[0][C.B.uv].uv, glass) > 0.01 and min(abs(v.co.x) for v in f.verts) < 0.45 and max(v.co.z for v in f.verts) > 0.6]
+    out = []
+    for f in faces:
+        for x0, x1 in bands:
+            pts = [tuple(v.co) for v in f.verts]
+            for lim, sign in ((x0, 1), (x1, -1)):                       # clip to x0 <= x <= x1
+                cut = []
+                for p, q in zip(pts, pts[1:] + pts[:1]):
+                    a, b = sign * (p[0] - lim), sign * (q[0] - lim)
+                    if a >= 0:
+                        cut.append(p)
+                    if a * b < 0:
+                        cut.append(tuple(u + (v - u) * a / (a - b) for u, v in zip(p, q)))
+                pts = cut
+            if len(pts) > 2:
+                out.append(([(x, y, z + off) for x, y, z in pts], tuple(f.normal)))
+    for pts, n in out:
+        ps.face(B, pts, look, n)
+
+
+# Late-60s muscle fastback (Mustang / Charger era): 4.72 x 1.88 x 1.31 m, wheelbase 2.75 m, chrome bumpers.
 MUSCLE = dict(
-    W=0.94, r=0.35, tw=0.24, axles=(-1.32, 1.43), shoulder=0.76, arch=0.42,
-    body=[(-2.375, 0.30, 0.74, 0.94), (-2.28, 0.24, 0.84, 0.98), (-1.0, 0.22, 0.90, 1.0), (1.30, 0.22, 0.92, 1.0),
-          (2.15, 0.22, 0.95, 1.0), (2.375, 0.30, 0.90, 0.97)],
-    cabin=[(0.86, -0.95, 1.95, 0.82), (1.25, -0.30, 1.05, 0.70), (1.31, -0.22, 0.72, 0.62)],
-    head=(0.56, 0.68, 0.55, 0.80), grille=(0.46, 0.70, 0.52), tail=(0.60, 0.74, 0.30, 0.82),
-    pillars=((0.0, 0.07), (0.60, 0.64)), hub_look=("metal_light", ONE))
+    COUPE, md_rows=(0, 2, 3, 4), L=(-2.36, 2.36), W=0.93, r=0.34, R=0.39, tw=0.24, axles=(-1.36, 1.38), rim=0.62, rim_look=ct.RIM,
+    nose=[(0, 0), (0.34, 0.0), (0.60, 0.01), (0.84, 0.04), (0.95, 0.10), (0.985, 0.24)],
+    tail=[(0, 0), (0.34, 0.0), (0.60, 0.01), (0.86, 0.04), (0.95, 0.10), (0.985, 0.24)],
+    front=[(0.26, 0.10), (0.42, 0.04), (0.48, 0.05), (0.72, 0.0), (0.80, 0.05)],
+    back=[(0.30, 0.10), (0.44, 0.04), (0.56, 0.05), (0.78, 0.02), (0.89, 0.03)],
+    side=[(-2.0, [(0.24, 0.05), (0.40, 0.03), (0.56, 0.01), (0.74, 0.0), (0.83, 0.06)]),
+          (-0.60, [(0.20, 0.07), (0.34, 0.04), (0.56, 0.01), (0.78, 0.0), (0.88, 0.07)]),
+          (1.0, [(0.20, 0.07), (0.34, 0.04), (0.56, 0.01), (0.82, 0.0), (0.93, 0.09)]),
+          (2.05, [(0.28, 0.05), (0.42, 0.03), (0.58, 0.01), (0.80, 0.0), (0.92, 0.09)])],
+    fcells=[(0, 4, 2, 3, GR), (0, 5, 0, 1, TRIM)], rcells=[(1, 4, 2, 3, TAIL), (0, 1, 2, 3, GR), (0, 5, 0, 1, TRIM)],
+    doors=(-0.62, 0.52), cowl=0.12, crown=0.04, bulge=0.02, stern=0.06, puff=0.02,
+    cols=[(-0.70, -0.22, P_), (-0.62, -0.15, G), (0.50, 0.42, P_), (0.56, 0.48, G), (0.92, 0.66, P_), (1.86, 0.84, P_)],
+    roof=[(-0.24, 1.25), (0.05, 1.30), (0.45, 1.31), (0.84, 1.26)], wr=0.60, pulls=((0.36,), 0.74), pull_look=CHROME, plate=0.35, mirror_look=CHROME, mirror=(0.13, 0.08, 0.10))
+
+
+def chrome_bumpers(P, S, z0, z1, w, rear=True, d=0.09):
+    """Chrome bumper bars across the ends."""
+    for y, s in ((S["L"][0], -1), (S["L"][1], 1))[: 2 if rear else 1]:
+        path = [(-w, y - s * 0.16), (-w * 0.92, y + s * 0.02), (w * 0.92, y + s * 0.02), (w, y - s * 0.16)]
+        ps.solid(P.hi, [[(x, yy, z0), (x, yy + s * d * 0.6, (z0 * 2 + z1) / 3), (x, yy + s * d * 0.6, (z0 + 2 * z1) / 3), (x, yy, z1)] for x, yy in path], CHROME, caps=(True, True))
+
+
+def round_lamps(P, y, z, xs, r, look=HEAD, s=-1, n=12):
+    """Round lamps with a chrome ring on the end plane y."""
+    for x in xs:
+        for sx in (-1, 1):
+            for k, (q, lk) in enumerate(((r, CHROME), (r * 0.82, look))):
+                ps.face(P.hi, [(a, y + s * 0.004 * (k + 1), b) for a, _, b in cp.yring(sx * x, 0, z, q, n)], lk, (0, s, 0))
 
 
 def muscle_car(P):
-    S = MUSCLE
-    rings, _ = ck.car(P, S)
-    for y, d in ((S["body"][0][0] - 0.004, -1), (S["body"][-1][0] + 0.004, 1)):             # chrome bumpers
-        ps.face(P.hi, [(-0.86, y, 0.31), (0.86, y, 0.31), (0.86, y, 0.43), (-0.86, y, 0.43)], ck.CHROME, (0, d, 0))
-    ps.box(P.md, -0.12, 0.12, -1.90, -1.40, 0.85, 0.96, lambda k, i: ck.TRIM if i == 0 else ck.PAINT)  # hood scoop
-    xs = ((0.30, 0.40), (0.60, 0.70))
-    cp.top_stripes(P.hi, rings, (0, 1, 3, 4), xs, STRIPE)
-    cp.roof_stripes(P.hi, S, xs, STRIPE)
+    C = ct.car(P, MUSCLE)
+    top_bands(P.hi, C, ((-0.24, -0.06), (0.06, 0.24)), STRIPE)
+    chrome_bumpers(P, MUSCLE, 0.40, 0.50, 0.90)
+    round_lamps(P, C.end_y(0.68, 0.60) - 0.012, 0.60, (0.66,), 0.095)
+    ps.box(P.hi, -0.17, 0.17, -1.72, -1.20, 0.82, 0.935, lambda k, i: TRIM if i == 0 else P_)            # hood scoop
 
 
 def dinos_car(P):
-    """UCalgary Dinos colours on a coupe: red body, twin gold stripes nose to tail, gold wheels."""
-    S = dict(COUPE, paint=DINO_RED, hub_look=DINO_GOLD)
-    rings, _ = ck.car(P, S)
-    xs = ((0.36, 0.46), (0.54, 0.64))
-    cp.top_stripes(P.md, rings, (0, 1, 2, 4, 5), xs, DINO_GOLD)
-    cp.roof_stripes(P.md, S, xs, DINO_GOLD)
+    """UCalgary Dinos colours on a coupe: red body, twin gold stripes over it, gold wheels, DINOS along the sills."""
+    S = dict(COUPE, paint=DINO_RED, rim_look=DINO_GOLD, md_rows=(0, 3, 4))
+    C = ct.car(P, S)
+    bulbs(P, C, 0.71, x=0.64)
+    top_bands(P.hi, C, ((-0.27, -0.09), (0.09, 0.27)), DINO_GOLD)
+    for s in (-1, 1):
+        ct.write(P.hi, C, "DINOS", -0.10, 0.40, 0.17, ("white", ps.ONE), s, bold=0.24)
+        ct.strip(P.hi, C, -0.94, 0.86, 0.33, 0.36, DINO_GOLD, off=0.006, sides=(s,))
+    top_bands(P.md_only, C.far, ((-0.27, 0.27),), DINO_GOLD)
 
 
 # Stainless 80s gull-wing sports car (rear-engined wedge, louvred back glass), doors up: 4.27 x 1.99 x 1.14 m
 # (1.9 m with the doors open), wheelbase 2.41 m. Unpainted brushed steel: fixed livery.
+STEEL = ("metal_light", (0.92, 0.92, 0.93))
 GULL = dict(
-    W=0.995, r=0.33, tw=0.22, axles=(-1.20, 1.21), shoulder=0.62, arch=0.40, paint=("metal_light", ONE),
-    body=[(-2.135, 0.30, 0.60, 0.90), (-1.98, 0.22, 0.68, 0.98), (-0.70, 0.20, 0.84, 1.0), (1.55, 0.20, 0.92, 1.0),
-          (2.135, 0.28, 0.90, 0.97)],
-    cabin=[(0.84, -0.70, 1.55, 0.84), (1.14, 0.0, 0.85, 0.68)],
-    head=(0.46, 0.54, 0.40, 0.78), grille=(0.42, 0.56, 0.36), tail=(0.62, 0.76, 0.30, 0.84), plate=(0.36, 0.48, 0.42),
-    pillars=((0.0, 0.06), (0.84, 1.0)), mirror=(-0.62, 0.86, 0.84))
+    COUPE, md_rows=(0, 2, 3, 4), md_nose=(0, 4), L=(-2.135, 2.135), W=0.985, r=0.32, R=0.37, tw=0.24, axles=(-1.23, 1.18), paint=STEEL, rim=0.68, rim_look=ct.RIM, spokes=6,
+    nose=[(0, 0), (0.34, 0.01), (0.60, 0.03), (0.84, 0.08), (0.95, 0.16), (0.985, 0.30)],
+    tail=[(0, 0), (0.34, 0.0), (0.60, 0.01), (0.86, 0.03), (0.95, 0.08), (0.985, 0.20)],
+    front=[(0.18, 0.10), (0.34, 0.0), (0.46, 0.01), (0.58, 0.03), (0.64, 0.12)],
+    back=[(0.26, 0.10), (0.44, 0.0), (0.60, 0.02), (0.80, 0.03), (0.90, 0.06)],
+    side=[(-1.75, [(0.18, 0.03), (0.32, 0.0), (0.46, 0.0), (0.60, 0.02), (0.70, 0.12)]),
+          (-0.70, [(0.17, 0.04), (0.28, 0.0), (0.54, 0.0), (0.74, 0.03), (0.84, 0.11)]),
+          (1.0, [(0.17, 0.04), (0.28, 0.0), (0.56, 0.0), (0.78, 0.03), (0.90, 0.12)]),
+          (1.8, [(0.22, 0.03), (0.36, 0.0), (0.58, 0.0), (0.80, 0.03), (0.92, 0.12)])],
+    fcells=[(0, 4, 2, 3, GR), (0, 5, 0, 1, TRIM), (0, 5, 1, 2, ("grey_mid", ps.ONE))], rcells=[(1, 4, 2, 3, TAIL), (0, 1, 2, 3, GR), (0, 5, 0, 2, ("grey_mid", ps.ONE))],
+    doors=(-0.66, 0.62), cowl=0.16, crown=0.03, bulge=0.0, stern=0.0,
+    cols=[(-0.76, 0.06, P_), (-0.60, 0.16, TRIM), (0.60, 0.62, P_), (0.72, 0.66, P_), (1.40, 0.82, P_)], md_cols=(0, 1, 2, 4),
+    roof=[(0.04, 1.10), (0.30, 1.14), (0.60, 1.14), (0.82, 1.12)], drop=0.03, wr=0.58, puff=0.01, pulls=None, plate=0.52, mirror_look=TRIM)
 
 
 def gullwing(P):
-    S = GULL
-    _, cab = ck.car(P, S)
-    a, b = cab[0], cab[1]
-    for j in range(6):                                                  # louvres on the back glass
-        v0 = 0.08 + j * 0.15
-        ps.patch(P.hi, [a[2], a[3], b[3], b[2]], 0.06, 0.94, v0, v0 + 0.07, ("grey_mid", ONE))
+    S = {k: v for k, v in GULL.items() if k != "pulls"}
+    C = ct.car(P, S)
+    lo, hi = C.glass[0], C.glass[-1]
+    for j in range(6):                                                  # louvres over the back glass
+        a, b = [[(1 - t) * u + t * v for u, v in zip(lo[1], hi[1])] for t in (0.10 + j * 0.14, 0.19 + j * 0.14)]
+        ps.face(P.hi, [(-0.52, a[1] + 0.03, a[2] + 0.03), (0.52, a[1] + 0.03, a[2] + 0.03), (0.52, b[1] + 0.05, b[2] + 0.05), (-0.52, b[1] + 0.05, b[2] + 0.05)], ("grey_mid", ps.ONE), (0, 0.6, 1))
+    round_lamps(P, C.end_y(0.60, 0.52) - 0.010, 0.52, (0.50, 0.66), 0.052, n=4)
     for s in (-1, 1):                                                   # doors hinged at the roof spine, up
-        hx, hz, tx, tz, t = s * 0.30, 1.13, s * 0.88, 1.86, 0.04
-        sec = lambda y: [(hx, y, hz), (tx, y, tz), (tx - s * t, y, tz + t * 0.8), (hx - s * t, y, hz + t)]
-        rings = [sec(-0.62), sec(0.72)]
-        ps.solid(P.md, rings, lambda k, i: ck.TRIM if i == 0 else S["paint"], caps=(True, True))
-        outer = (rings[1][3], rings[0][3], rings[0][2], rings[1][2]) if s > 0 else \
-            (rings[0][3], rings[1][3], rings[1][2], rings[0][2])
-        ps.patch(P.hi, outer, 0.08, 0.92, 0.0, 0.42, ck.GLASS)
+        sec = lambda y, k: [(s * 0.30, y, 1.13), (s * 0.62, y, 1.13 + 0.42 * k), (s * 0.90, y, 1.13 + 0.74 * k), (s * 0.86, y, 1.17 + 0.77 * k), (s * 0.58, y, 1.18 + 0.44 * k), (s * 0.27, y, 1.17)]
+        rings = [sec(-0.62, 0.94), sec(0.66, 1.0)]
+        ps.solid(P.hi, rings, lambda k, i: G if i == 3 else TRIM if i in (0, 1) else STEEL, caps=(True, True))
+        ps.solid(P.md_only, [[r[0], r[2], r[3], r[5]] for r in rings], lambda k, i: TRIM if i == 0 else STEEL, caps=(False, False))
 
 
-# Vintage round beetle-style car: 4.08 x 1.54 x 1.50 m, wheelbase 2.40 m; a domed pod with four separate
-# mudguards, running boards, round lamps on the front guards and chrome hubcaps.
+# Vintage round beetle: 4.07 x 1.54 x 1.50 m, wheelbase 2.40 m; a domed pod between four separate mudguards.
 BEETLE = dict(
-    W=0.62, r=0.32, tw=0.16, axles=(-1.20, 1.20), hub_look=ck.CHROME, hub=0.7,
-    body=[(-2.04, 0.30, 0.62, 0.80), (-1.75, 0.26, 0.80, 0.96), (-0.62, 0.26, 0.92, 1.06), (-0.10, 0.26, 1.47, 1.0),
-          (0.75, 0.26, 1.48, 0.98), (2.04, 0.30, 0.60, 0.82)])
-BELT = 0.84
-
-
-def pod(y, zb, zt, wf):
-    """8-point rounded section: underside, flank up to the belt, cant rail, roof."""
-    w = BEETLE["W"] * wf
-    z1 = min(BELT, zt - 0.12)
-    z2 = z1 + 0.55 * (zt - z1)
-    half = [(0.9 * w, zb), (w, z1), (0.93 * w, z2), (0.66 * w, zt)]
-    return [(-0.9 * w, y, zb)] + [(x, y, z) for x, z in half] + [(-x, y, z) for x, z in reversed(half[1:])]
-
-
-def beetle_look(k, i):
-    if i == 0:
-        return ck.TRIM
-    if (k == 2 and i in (2, 3, 4, 5, 6)) or (k == 3 and i in (2, 6)):
-        return ck.GLASS
-    return ck.PAINT
+    SEDAN, lean=True, md_rows=(0, 2, 4), L=(-1.98, 1.98), W=0.60, r=0.32, R=0.37, tw=0.16, out=0.16, axles=(-1.20, 1.20), rim=0.62, rim_look=CHROME, cw=0.02,
+    nose=[(0, 0), (0.30, 0.03), (0.55, 0.10), (0.78, 0.22), (0.92, 0.34), (0.985, 0.50)],
+    tail=[(0, 0), (0.30, 0.03), (0.55, 0.10), (0.78, 0.22), (0.92, 0.34), (0.985, 0.50)],
+    front=[(0.28, 0.04), (0.40, 0.0), (0.50, 0.02), (0.60, 0.07), (0.70, 0.18)],
+    back=[(0.28, 0.06), (0.40, 0.0), (0.50, 0.02), (0.62, 0.08), (0.72, 0.17)],
+    side=[(-1.60, [(0.28, 0.02), (0.42, 0.0), (0.56, 0.0), (0.68, 0.03), (0.78, 0.12)]),
+          (-0.62, [(0.26, 0.0), (0.40, -0.03), (0.62, -0.05), (0.82, -0.03), (0.93, 0.02)]),
+          (0.60, [(0.26, 0.0), (0.40, -0.03), (0.62, -0.05), (0.84, -0.03), (0.95, 0.02)]),
+          (1.60, [(0.28, 0.02), (0.42, 0.0), (0.56, 0.0), (0.68, 0.03), (0.80, 0.12)])],
+    fcells=[(0, 5, 0, 1, TRIM)], rcells=[(0, 5, 0, 1, TRIM)], doors=(-0.60, 0.42), cowl=0.10, crown=0.12, stern=0.10, rcrown=0.12,
+    cols=[(-0.66, -0.38, P_), (-0.56, -0.30, G), (0.38, 0.34, P_), (0.48, 0.44, G), (0.95, 0.76, P_), (1.36, 0.98, P_)], md_cols=(0, 1, 4, 5),
+    roof=[(-0.40, 1.39), (-0.10, 1.48), (0.25, 1.50), (0.65, 1.46), (0.98, 1.35)], drop=0.09, wr=0.46, barrel=0.12, puff=0.05, rear=(0.35, 0.88), taper=(0.92, 0.88),
+    pulls=((0.28,), 0.80), pull_look=CHROME, mirror=(0.11, 0.07, 0.10), mirror_look=CHROME)
 
 
 def beetle(P):
-    S = BEETLE
-    lo = dict(S, W=0.70, body=[(-2.04, 0.0, 0.62, 0.75), (-0.62, 0.0, 0.92, 1.0), (0.5, 0.0, 1.50, 0.86),
-                               (2.04, 0.0, 0.60, 0.75)], lo_ys=(-2.04, -0.62, 0.5, 2.04), lo_glass=(1,), band=0.3)
-    ck.lo_block(P.lo_only, lo)
-    rings = [pod(*st) for st in S["body"]]
-    ps.solid(P.md, rings, beetle_look, caps=(True, True))
-    for yc in S["axles"]:                                               # mudguards: arched lofts over the tyres
-        for s in (-1, 1):
-            xi, xo = s * 0.44, s * 0.78
-            sec = lambda y, zb, zt: [(xi, y, zb), (xo, y, zb), (xo, y, zt), (xi, y, zt - 0.06)]
-            g = [sec(yc - 0.55, 0.30, 0.46), sec(yc, 0.68, 0.84), sec(yc + 0.52, 0.30, 0.46)]
-            ps.solid(P.md, g, lambda k, i: None if i in (0, 3) else ck.PAINT, caps=(True, True))
-            for k, look in ((0, ck.HEAD) if yc < 0 else (1, ck.TAIL),):
-                a, b = g[k], g[k + 1]
-                q = (a[3], a[2], b[2], b[3]) if s > 0 else (a[2], a[3], b[3], b[2])
-                ps.patch(P.hi, q, 0.3, 0.7, 0.45 if yc < 0 else 0.2, 0.9 if yc < 0 else 0.6, look)
-    W = dict(S, body=[(-3, S["r"] + 0.02, 1, 1), (3, S["r"] + 0.02, 1, 1)], W=0.56, out=0.02)
-    ck.wheels(P.md_only, dict(W, body=[(-3, 0.2, 1, 1), (3, 0.2, 1, 1)]), 8, 3, hub=False, arch=False)
-    ck.wheels(P.hi, W, 12, 5, arch=False)
-    for s in (-1, 1):                                                   # running boards
-        ps.box(P.hi, *sorted((s * 0.50, s * 0.74)), -0.72, 0.71, 0.29, 0.34, ck.TRIM, bottom=True)
-    for y in (-2.10, 2.02):                                             # chrome bumper bars
-        ps.box(P.hi, -0.72, 0.72, y, y + 0.08, 0.32, 0.40, ck.CHROME, bottom=True)
-    a, b = rings[4], rings[5]                                           # split rear window on the engine slope
-    for u0, u1 in ((0.30, 0.49), (0.51, 0.70)):
-        ps.patch(P.hi, [a[5], a[4], b[4], b[5]], u0, u1, 0.03, 0.22, ck.GLASS)
+    S = {k: v for k, v in BEETLE.items() if k != "plate"}
+    C = ct.car(P, S)
+    for B, n in ((P.hi, 9), (P.md_only, 4)):
+        for yc in S["axles"]:                                           # mudguards: round arches from the pod out over the tyre
+            for s in (-1, 1):
+                rows = []
+                for k in range(n):
+                    a = math.radians(-8 + 196 * k / (n - 1))
+                    c, d = math.cos(a), math.sin(a)
+                    stretch = 1.12 if (c > 0) == (yc > 0) else 1.0      # longer towards the bumper
+                    p = lambda x, q: (s * x, yc + q * c * stretch, S["r"] + q * d)
+                    rows.append([p(0.50, 0.53), p(0.66, 0.50), p(0.76, 0.42), p(0.765, 0.36)] if n > 4 else [p(0.50, 0.52), p(0.76, 0.44)])
+                for a, b in zip(rows, rows[1:]):
+                    for i in range(len(a) - 1):
+                        m = [sum(v) / 4 for v in zip(a[i], a[i + 1], b[i], b[i + 1])]
+                        ps.face(B, [a[i], a[i + 1], b[i + 1], b[i]], C.paint, (m[0] * 0.8, m[1] - yc, m[2] - S["r"]))
+    for s in (-1, 1):                                                   # running boards, lamps standing on the guards
+        ps.box(P.hi, *sorted((s * 0.56, s * 0.74)), -0.72, 0.72, 0.28, 0.33, TRIM, bottom=True)
+        for y, d, r, look, z in ((-1.70, -1, 0.10, HEAD, 0.66), (1.72, 1, 0.065, TAIL, 0.62)):
+            ring = lambda q, yy: cp.yring(s * 0.63, yy, z, q, 10)
+            ps.solid(P.hi, [ring(r * 0.7, y - d * 0.16), ring(r, y)], C.paint, caps=(False, False))
+            ps.face(P.hi, ring(r, y), CHROME, (0, d, 0))
+            ps.face(P.hi, ring(r * 0.84, y + d * 0.006), look, (0, d, 0))
+    chrome_bumpers(P, S, 0.36, 0.44, 0.70)
+    ct.plate(P.hi, C, 0.56, y=2.0)
