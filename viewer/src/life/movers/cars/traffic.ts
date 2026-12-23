@@ -18,6 +18,7 @@ import { base, BUSY, roadGraph, stopLines, type Graph, type Signs } from "./grap
 import { mapLines } from "../lines";
 import { fleet, glbMesh, movers, ride } from "../movers";
 import { share } from "../path";
+import { paintOnly } from "./paint";
 import { plan, pickDest, route } from "./route";
 import { carShare, lotTrips } from "./rush";
 import { ui } from "../../../ui/store";
@@ -104,7 +105,7 @@ export function traffic(st: Stage) {
     await Promise.all([...by].map(async ([v, list]) => {
       // moving cars are seen in motion along the perimeter roads: the _md tier cuts ~200k triangles with identical look
       const { geo, mat } = await glbMesh(`/models/_vehicles/${v.kind}_md.glb`);
-      const im = fleet(geo, mat, list.length), size = (geo.computeBoundingBox(), geo.boundingBox!).getSize(new THREE.Vector3());
+      const im = fleet(geo, paintOnly(mat), list.length), size = (geo.computeBoundingBox(), geo.boundingBox!).getSize(new THREE.Vector3());
       // a hand's room at its ends; its mirrors stick out of the width; the axles where most vehicles have them
       const fit = { len: size.z + 0.6, half: size.x / 2 - 0.1, base: size.z * 0.6, nose: size.z * 0.3 };
       im.count = list.length;
