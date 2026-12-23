@@ -30,6 +30,7 @@ import { terrain } from "../src/map/ground/terrain.ts";
 import { drawn } from "../src/route/graphs.ts";
 import { BUILDINGS, matchBookable, type Manual } from "../src/booking/match.ts";
 import { interiorInfos } from "./interiorModels.ts";
+import { findWays, partyWalls, plans } from "./linkPlans.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
@@ -220,7 +221,10 @@ if (existsSync(DATA + "graph/campus.json")) {
     const away = ([x, z]: number[]) => Math.hypot(x - n.point[0], z - n.point[1]);
     return (allProps[n.floorId] ?? []).flatMap((p) => (p.kind === "entrance" ? [[p.x, p.z, p.rot]] : [])).sort((a, b) => away(a) - away(b))[0];
   });
+  const floors = plans();
+  findWays(floors, doors); // what stands at each link: node bake/links.ts lists them
   write("doors.json", JSON.stringify(doors));
+  write("party_walls.json", JSON.stringify(partyWalls(floors)));
   console.log("doors:", doors.filter((d) => !d.to).length, "outside,", doors.filter((d) => d.to).length / 2, "links");
 } else console.warn("WARNING no data/graph: doors.json not written, Explore has no doors to walk through");
 

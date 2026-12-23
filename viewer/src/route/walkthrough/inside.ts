@@ -1,11 +1,11 @@
 // Walk view's indoors: the walker's floor finished as Explore walks it (explore/indoor), with the next building's beside it across a link.
-import { SHELL_H } from "../../campus/building";
 import type { NavNode } from "../../../../schema/floorplan";
 import type { Door } from "../../explore/doors";
 import { carve } from "../../explore/indoor/carve";
 import type { join, Opened } from "../../explore/indoor/floor";
-import { outerWalls, type Opening } from "../../explore/indoor/partitions";
+import type { Opening } from "../../explore/indoor/partitions";
 import { disposeFinishes } from "../../explore/indoor/surfaces/finishes";
+import { rise, storeys } from "../../explore/links/passage";
 import { interiors, type Access, type Parts } from "../../explore/interiors";
 import { doorHalf } from "../../interior/planProps/props";
 import { roomLight } from "../../interior/propMeshes";
@@ -50,7 +50,7 @@ export function walkInside(st: Stage, access: Access, changed: () => void) {
 
   /** The other buildings' models, the ground and the lamps, as Explore has them (explore/explore.ts). */
   function settle() {
-    carve([floor, beside].flatMap((o) => o ? [{ id: o.f.id, pit: o.pit, outline: outerWalls(o.f), low: campus.y(o.f) - 0.3, high: campus.y(o.f) + SHELL_H }] : []));
+    carve([floor, beside].flatMap((o) => o ? storeys(o, campus.y(o.f)) : []));
     if (floor) ground ??= st.ground.visible, (st.ground.visible = ground && floor.f.y >= 0);
     else if (ground != null) st.ground.visible = ground, (ground = null);
     changed();
@@ -65,7 +65,6 @@ export function walkInside(st: Stage, access: Access, changed: () => void) {
     if (moved && beside?.f.id === id) {
       // across the link: both are drawn, and the floor left goes
       [floor, beside] = [beside, floor];
-      link!.walk(floor);
       release();
       settle();
     } else if (moved && floor) drop(), settle();
@@ -93,8 +92,8 @@ export function walkInside(st: Stage, access: Access, changed: () => void) {
       const o = await open(next, far);
       if (mine !== token || !floor) return o.dispose();
       beside = o;
-      link = far[0].join(floor, beside, campus.y(beside.f) - campus.y(floor.f));
-      if (link.count) link.walk(floor), settle();
+      link = far[0].join(floor, beside);
+      if (link.count) settle();
       else release();
     } catch (e) {
       console.error("walk view", id, e); // the plan's plain walls stay
@@ -105,6 +104,8 @@ export function walkInside(st: Stage, access: Access, changed: () => void) {
     show,
     /** The walker's floor is drawn finished. */
     get open() { return floor?.f.id === on; },
+    /** Metres the drawn floor lies over the walker's storey at a point: on the slope to the next building. */
+    rise: (x: number, z: number) => (floor ? rise(floor.ways.map((w) => w.way), { x, z }) : 0),
     /** The building drawn beside the walker's, "" for none. */
     get beside() { return beside?.b.id ?? ""; },
     /** The lower the sun, the more the rooms' lamps make up for it (explore/explore.ts). */

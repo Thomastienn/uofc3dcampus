@@ -74,8 +74,8 @@ function outline(parts: Parts, glass: Parts, s: Tall, floors: Map<string, BuiltF
 
 /** What floor `w` shows of the tall spaces of its building, or null when it has none (or is the hand-built Engineering hall).
  * `holes`: outlines to cut out of its ceiling. `lit`: whether a ceiling fixture may stay. `open(i)`: wall `i` of `w.walls` lies
- * on a void edge, so it has no facade. `pit`: outlines of spaces reaching below the ground, cut out of it (carve.ts). */
-export function tallScene(b: Built, w: BuiltFloor, all: Tall[]) {
+ * on a void edge, so it has no facade. `pit`: outlines of spaces reaching below the ground, cut out of it (carve.ts). `away`: outward planes round what it leaves out. */
+export function tallScene(b: Built, w: BuiltFloor, all: Tall[], away: THREE.Plane[] | null = null) {
   const { stand, beside } = around(b, w, all), spaces = [...stand, ...beside];
   if (!spaces.length || b.floors.some((f) => HALL_LEVELS[f.id] != null)) return null;
   const floors = new Map(b.floors.map((f) => [f.id, f]));
@@ -88,8 +88,8 @@ export function tallScene(b: Built, w: BuiltFloor, all: Tall[]) {
     if (g) scenery(parts, g, (g.y - w.y) * tall, holes, spaces.flatMap((s) => s.edges[id] ?? []), paint);
   }
   for (const s of spaces) if (s.rings.length) outline(parts, glass, s, floors, w, tall, paint);
-  const solid = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-  const pane = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.3, depthWrite: false });
+  const solid = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, clippingPlanes: away, clipIntersection: true });
+  const pane = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.3, depthWrite: false, clippingPlanes: away, clipIntersection: true });
   const meshes = [parts.mesh(solid), glass.mesh(pane)];
   w.group.add(...meshes);
   const rings = stand.flatMap((s) => s.rings);

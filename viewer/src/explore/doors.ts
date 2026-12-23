@@ -3,10 +3,12 @@
 import type { NavGraph, NavNode } from "../../../schema/floorplan";
 import type { CollisionWorld } from "./collision";
 import type { navigation } from "./indoor/navigation";
+import type { Way } from "./links/classify";
 import type { Point, Start } from "./motion";
 
-/** `out` points away from the building and `inner` is the graph node behind the door, on `floor`. `to`: the floor a link leads to. */
-export interface Door { floor: string; at: Point; out: Point; inner: Point; to?: string }
+/** `out` points away from the building and `inner` is the graph node behind the door, on `floor`. `to`: the floor a link leads to,
+ *  and `way`: how it gets there (links/classify.ts). */
+export interface Door { floor: string; at: Point; out: Point; inner: Point; to?: string; way?: Way }
 /** Where a door is used from: the landing, facing away from the door, and the unit vector from there to the door. */
 export interface Threshold extends Start { door: Door; ux: number; uz: number }
 type Nav = Pick<ReturnType<typeof navigation>, "world" | "clear" | "land">;

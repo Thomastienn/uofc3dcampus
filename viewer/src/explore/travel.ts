@@ -9,9 +9,10 @@ import { around } from "./around";
 import { interiors, type Access } from "./interiors";
 import { disposeFinishes } from "./indoor/surfaces/finishes";
 import { buildingAt, destination, halls, inside, type Destination, type Hall } from "./places";
+import { across, bars, open } from "./links/passage";
 import { spawn } from "./spawn";
 
-/** Walking through a door, or straight on through the open link to the next building. */
+/** Walking through a door, or on through an open way to the next building. */
 export type Crossing = "door" | "link" | null;
 type Change = { begin(): void; arrive(sameFloor: boolean, crossing: Crossing): void; sync(): void; beside(): void };
 type Inside = Extract<Destination, { building: Built }>;
@@ -27,7 +28,7 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
   let floor: Opened | null = null;
   let outside = initial, request = 0, opening: string | null = null, failed = false, crossing: Crossing = null;
   let doors: Door[] = [], live = true;
-  const near = around(interiors(access, () => doors), (code) => exits(code), campus.y, (drawn) => { if (live) drawn ? change.beside() : change.sync(); });
+  const near = around(interiors(access, () => doors), (code) => exits(code), (drawn) => { if (live) drawn ? change.beside() : change.sync(); });
   /** The door just come through, until a step no longer heads for it: a landing that faces it must not lead back. */
   let used: Threshold | null = null;
   const ready = fetch("/doors.json").then((r) => r.json()).then((list) => { if (live) doors = list; }, () => {}); // without it the buttons still work
@@ -90,7 +91,8 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
   /** Stand where `to` says, or at its door, or just beside that when `from` is free on this side too. */
   function stand(o: Opened, { point, label, bearing, door }: Inside, from?: Point) {
     const t = door && o.thresholds.find((t) => t.door === door);
-    if (!t) o.start = o.nav.land(point, label, bearing);
+    if (from && door && open(door)) o.start = { ...from, bearing: 0 }; // one space: the walker is there already
+    else if (!t) o.start = o.nav.land(point, label, bearing);
     else o.start = from && o.nav.clear(from.x, from.z) && o.nav.world.boom(t.x, t.z, from.x - t.x, from.z - t.z) === 1 ? { ...t, ...from } : t;
     if (t && from) used = t;
     const [x, z] = o.b.entry.center;
@@ -102,7 +104,7 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
     if (to === undefined) return;
     const id = ++request;
     failed = false;
-    crossing = from ? "door" : null;
+    crossing = !from ? null : to && "door" in to && to.door && open(to.door) ? "link" : "door";
     used = null;
     if (!from) change.begin();
     if (to === null || "outside" in to) {
@@ -118,8 +120,6 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
       return arrive(true);
     }
     const { building: b, floor: f } = to;
-    // both floors are drawn: the walker only moves from one to the other
-    if (from && to.door && near.through(f.id, to.door)) crossing = "link";
     const n = near.take(b, f);
     if (!n.opened) {
       opening = b.id;
@@ -178,11 +178,13 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
     get beside() { return near.drawn.map((o) => o.b.id); },
     /** The floors drawn: the one walked and those beside it. */
     get drawn() { return [...floor ? [floor] : [], ...near.drawn]; },
-    /** Go through the door a step from `p` pushes against, if any. */
+    /** Go through the door a step from `p` pushes against, if any, or on into the next building where a way there is open. */
     door(p: Point, dx: number, dz: number) {
       if (failed || opening) return;
       approach(p);
       if (used && !toward(used, dx, dz)) used = null;
+      const w = floor?.ways.find(({ way }) => across(way, p)), beyond = w && doors.find((d) => leadsBack(w.door, d));
+      if (beyond) return void enterAt({ x: p.x, z: p.z, bearing: 0, ux: 0, uz: 0, door: beyond }, beyond.floor.split("/")[0], { x: p.x, z: p.z });
       const list = floor ? floor.thresholds : doors.filter((d) => !d.to && byDoor(d, p, 20)).map(outdoor);
       const touched = list.filter((t) => t && pushes(t, p, dx, dz)), t = touched.find((t) => t!.door.to) ?? touched[0];
       if (!t || t === used) return;
@@ -191,7 +193,7 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
       else if (door.to) {
         const back = doors.find((d) => leadsBack(door, d));
         if (back) void enterAt({ ...t, door: back }, code(door.to), { x, z });
-      } else if (!floor.links.some((l) => blocks(door, l.t.door))) {
+      } else if (!floor.ways.some((w) => bars(w, door)) && !floor.thresholds.some((l) => l.door.to && blocks(door, l.door))) {
         const out = outdoor(door);
         if (out) void leaveAt(out, { x, z });
       }

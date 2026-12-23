@@ -7,9 +7,8 @@ type Rooms = Pick<ReturnType<typeof interiors>, "load" | "open">;
 /** `ready` settles once built, `opened` is the same then. `link`: what joins it to the floor walked. Hidden without one. */
 export interface Near { b: Built; f: BuiltFloor; ready?: Promise<Opened>; opened?: Opened; joins?: typeof join; link?: ReturnType<typeof join> }
 
-/** `before(code)`: called while the building's model still stands. `changed(drawn)`: another floor is ready, or (`drawn`) other floors are drawn.
- * `rise(f)`: a floor's height in the world. */
-export function around({ load, open }: Rooms, before: (code: string) => void, rise: (f: BuiltFloor) => number, changed: (drawn: boolean) => void) {
+/** `before(code)`: called while the building's model still stands. `changed(drawn)`: another floor is ready, or (`drawn`) other floors are drawn. */
+export function around({ load, open }: Rooms, before: (code: string) => void, changed: (drawn: boolean) => void) {
   const kept = new Map<string, Near>(), lost = new Set<string>();
   let walked: Opened | null = null, busy = false;
 
@@ -32,13 +31,12 @@ export function around({ load, open }: Rooms, before: (code: string) => void, ri
     if (n.opened) n.opened.dispose();
     else n.ready?.then((o) => o.dispose(), () => {});
   }
-  /** Draw it beside the floor walked where a link between them can be walked straight through. */
+  /** Draw it beside the floor walked where a link between them is open. */
   function place(n: Near) {
     if (!n.opened) return;
     part(n);
-    const link = walked && n.joins?.(walked, n.opened, rise(n.f) - rise(walked.f));
-    if (link?.count) (n.link = link).walk(walked!);
-    else link?.dispose();
+    const link = walked && n.joins?.(walked, n.opened);
+    if (link?.count) n.link = link;
     n.opened.show(!!n.link);
   }
   /** One at a time, nearest first: each takes a while of the main thread. */
@@ -86,8 +84,6 @@ export function around({ load, open }: Rooms, before: (code: string) => void, ri
       o?.show(true);
     },
     has: (id: string) => kept.has(id),
-    /** Whether the way through a door to this floor is open and drawn. */
-    through: (id: string, d: Parameters<ReturnType<typeof join>["through"]>[0]) => !!kept.get(id)?.link?.through(d),
     get drawn() { return [...kept.values()].flatMap((n) => n.link && n.opened ? [n.opened] : []); },
     get codes() { return [...new Set([...kept.values()].map((n) => n.b.id))]; },
     dispose() {
