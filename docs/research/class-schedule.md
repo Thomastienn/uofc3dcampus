@@ -402,7 +402,7 @@ shows lectures, or the first other kind the course had.
 
 **Test.** Right means one of the course's sections of that kind had exactly those days and start times. Fall 2026 and Winter
 2027 were each guessed from the two terms of their season before them, as every guess shown has two or more. The odds shown
-are these rates, rounded to tens:
+start from these rates:
 
 | The guessed time was last seen | Lectures | Labs | Tutorials | Seminars |
 |---|---|---|---|---|
@@ -412,12 +412,40 @@ are these rates, rounded to tens:
 
 - **Only for a term the course runs in.** Of lecture courses with a past in a season, 3908 of 5391 ran in it again.
 - **A course with many sections is easier to be right about,** as one section at that time is enough.
-- **Odds are not held out.** Each rate is the plain count over both terms. The two terms are within 5 points of each
-  other for lectures, but up to 19 apart for seminars and 22 for tutorials, and the last row but for lectures is too few to
-  trust. All counts are under `tested` in `data/course_patterns.json`.
+- **The rates move between terms.** The two terms are within 5 points of each other for lectures, but up to 19 apart for
+  seminars and 22 for tutorials, and the last row but for lectures is too few to trust. All counts are under `tested` in
+  `data/course_patterns.json`.
 - **Spring and summer borrow fall and winter's odds,** having only two terms each. One term ahead of one, they held for 102 of
   123 and 49 of 60 lectures.
 - **Not seen in the test:** fall and winter guesses now have three terms behind them, where the test had two.
+
+**Odds by subject.** Since 2026-12-23 the rate is multiplied by (right + 8) / (expected + 8), over all past guesses for the
+subject, expected being what the table's rates give. Some subjects keep their times and some move them: guesses held 195 times
+where 153 were expected in KNES, and 40 where 75 were in POLI. Tested on the same two terms, each guess's odds coming from the
+other terms only, in tens as shown (Brier score, the average squared error: smaller is better):
+
+| Odds | Brier score | Said 40% | 50% | 60% | 70% | 80% | 90% |
+|---|---|---|---|---|---|---|---|
+| The table's rates alone | 0.2136 | 37% of 145 | 60% of 387 | 55% of 424 | 72% of 1252 | 73% of 797 | 76% of 71 |
+| Raised or lowered by subject | 0.1997 | 55% of 233 | 53% of 324 | 67% of 589 | 65% of 488 | 77% of 794 | 85% of 495 |
+
+The gain is 0.0139 (0.0097 to 0.0181, redrawing courses). On Winter 2027 with only older terms to learn from it is 0.0144
+(0.0099 to 0.0199); by kind it is past noise there for lectures and seminars, not for labs and tutorials. The 8 was chosen on
+the terms to Summer 2026. A trained model given these odds and how common the slot is came to 0.1999, no better, so it is not used.
+
+**Other ways to pick the time, tried 2026-12-23, not used.** Both were tuned on the terms to Summer 2026, then scored once on
+the 3144 guesses of Fall 2026 and Winter 2027:
+
+| | Lectures | Labs | Tutorials | Seminars | All | Against the rule in use |
+|---|---|---|---|---|---|---|
+| Rule in use | 65.5% | 64.9% | 70.3% | 67.5% | 66.1% | |
+| Its ties broken by the course's other seasons, then by how common a slot is | 65.5% | 65.6% | 71.4% | 67.5% | 66.3% | +0.3 points (-0.3 to +0.8) |
+| Trained model on the same facts | 64.1% | 64.0% | 69.4% | 65.5% | 64.8% | -1.3 points (-2.1 to -0.5) |
+
+On the days alone the rule in use is right for 81.7%, on the start time alone for 71.8%. Little is left to win by picking
+better: 1928 of the 3144 had one slot to choose from, and a perfect pick among the season's past slots would be right for
+71.4%, as the other classes moved to a time new for the season. Slots from the course's other seasons raise that only to 73.2%.
+`prove()` in the script prints the test.
 
 ## Dead ends checked 2026-12-17
 
