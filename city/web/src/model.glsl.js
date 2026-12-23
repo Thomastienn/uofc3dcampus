@@ -4,23 +4,32 @@ import { ROOM } from "./surface.glsl.js";
 
 export const MODEL_VERT = /* glsl */ `
 precision highp float;
-in vec3 position, normal, color; in vec2 uv; in float aB; uniform mat4 viewMatrix, projectionMatrix; uniform sampler2D tLook; // a texel per building: tint, shown
-out vec3 vP, vN, vC; out vec2 vUv; flat out vec3 vTint;
-void main() { vec4 look = texelFetch(tLook, ivec2(int(aB), 0), 0); if (look.a < .5) { gl_Position = vec4(0, 0, -1, 1); return; } vTint = look.rgb; vP = position; vN = normal; vC = color; vUv = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1); }`;
+in vec3 position, normal, color; in vec2 uv; in float aB; uniform mat4 viewMatrix, projectionMatrix; uniform sampler2D tLook; // a texel per building: tint, shown (three quarters: cut open)
+out vec3 vP, vN, vC; out vec2 vUv; flat out vec3 vTint; flat out float vCut;
+void main() { vec4 look = texelFetch(tLook, ivec2(int(aB), 0), 0); if (look.a < .5) { gl_Position = vec4(0, 0, -1, 1); return; } vTint = look.rgb; vCut = look.a < .9 ? 1. : 0.; vP = position; vN = normal; vC = color; vUv = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1); }`;
 
 /** For the shadow maps: position only, hidden buildings left out. */
 export const MODEL_DEPTH_VERT = `precision highp float; in vec3 position; in float aB; uniform mat4 viewMatrix, projectionMatrix; uniform sampler2D tLook;
 void main() { gl_Position = texelFetch(tLook, ivec2(int(aB), 0), 0).a < .5 ? vec4(0, 0, -1, 1) : projectionMatrix * viewMatrix * vec4(position, 1); }`;
 
 export const MODEL = HEAD + LIGHT + PHOTO + ROOM + /* glsl */ `
-in vec3 vP, vN, vC; in vec2 vUv; flat in vec3 vTint; out vec4 o;
+in vec3 vP, vN, vC; in vec2 vUv; flat in vec3 vTint; flat in float vCut; out vec4 o;
 uniform sampler2D tMap, tNrm, tMr; uniform vec2 uPlain; uniform vec3 uCol, uMat; // uMat: roughness, metalness, kind (1 glass, 2 the trim sheet, 3 a roof)
 uniform sampler2D tLean; uniform vec4 uLean; // the app's scripts/fit_roof_lean.py: how far a roof lies from its place in the photo, per metre above the ground; uLean: scale, offset from city metres to its uv
 vec3 roofPhoto(vec3 px, vec3 py) {
   vec2 k = (texture(tLean, vP.xy * uLean.xy + uLean.zw).rg - .5) * 1.28;
   return photo(vP.xy + (vP.z - texture(tHI, mapUv(vP.xy, uVI.y)).r) * vec2(k.x, -k.y), px.xy, py.xy);
 }
+// the app's open buildings (viewer/src/campus/plan/cut.ts), same formula: each column ends just over the topmost floor shown there
+uniform sampler2D tCut; uniform vec4 uCutRect; uniform float uCutAll; uniform mat4 uCutTo; // world y of those floors, their map's place in the app's metres, where a building ends off its plan, city metres to the app's
+float cutTop(vec2 xz) { return texture(tCut, (xz - uCutRect.xy) / uCutRect.zw).r; }
+bool cutOff() {
+  vec3 p = (uCutTo * vec4(vP, 1)).xyz; float here = cutTop(p.xz), top = here; bool on = here > -999.;
+  if (!on || abs(vN.z) < .5) for (int i = 0; i < (on ? 8 : 16); i++) { float a = float(i) * .785398; top = max(top, cutTop(p.xz + (i < 8 ? .7 : 2.) * vec2(cos(a), sin(a)))); }
+  return p.y > (on && top < here + 1. ? here - .25 : top > -999. ? top + 1.2 : uCutAll);
+}
 void main() {
+  if (vCut > .5 && cutOff()) discard;
   vec3 px = dFdx(vP), py = dFdy(vP), V = uCam - vP, Ng = normalize(vN); float d = length(V); V /= d; if (dot(Ng, V) < 0.) Ng = -Ng;
   vec2 dx = dFdx(vUv), dy = dFdy(vUv); vec3 base = texture(tMap, vUv).rgb * uCol * vC, N = Ng, inside = vec3(0), lamp = vec3(0);
   float rough = uMat.x, metal = uMat.y, glass = uMat.z == 1. ? 1. : 0.; bool roof = uMat.z == 3. && Ng.z > .5;

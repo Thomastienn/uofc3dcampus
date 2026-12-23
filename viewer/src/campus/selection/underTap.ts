@@ -32,6 +32,13 @@ export function floorUnder<F extends { areas?: Area[] }>({ origin: o, direction:
   return hit;
 }
 
+/** A point of a cut-open building's outside is left standing: under the topmost of `floors` there, or beside its plan (plan/cut.ts cuts the drawing by the same rule). */
+export function stands(p: THREE.Vector3, floors: { f: { areas?: Area[] }; y: number }[]) {
+  const top = (x: number, z: number) => Math.max(...floors.filter(({ f }) => f.areas?.some((a) => inside([x, z], a.ring))).map(({ y }) => y));
+  const here = top(p.x, p.z), near = Math.max(here, ...[0.7, 2].flatMap((r) => (r > 1 && here > -Infinity ? [] : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => top(p.x + r * Math.cos((i * Math.PI) / 4), p.z + r * Math.sin((i * Math.PI) / 4))))));
+  return p.y < (near < here + 1 ? here - 0.25 : near + WALL_H);
+}
+
 /** px a tap may miss a building by while none is open: a finger covers the gap, and a miss there does nothing. */
 const REACH = 8;
 
@@ -53,7 +60,7 @@ export function underTap({ camera, renderer }: Stage, campus: CampusScene, exter
       const wall = floorUnder(ray, [{ f: shown, y: campus.y(shown) + WALL_H }]);
       if (wall?.area.id && wall.t < (floor?.t ?? Infinity)) floor = wall; // on the room's wall, which hides the corridor behind it
     }
-    const model = exteriors.pick(ray, floor?.t ?? Infinity); // in front of the floor, if any
+    const model = exteriors.pick(ray, floor?.t ?? Infinity, (p) => stands(p, [...drawn()])); // in front of the floor, if any
     const b = model ? campus.get(model) : floor && campus.buildingOf(floor.f.id);
     if (!b) return { id: null, model };
     if (b !== campus.current || !shown) return { id: b.id };

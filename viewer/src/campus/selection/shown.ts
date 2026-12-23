@@ -9,6 +9,7 @@ import type { campusExteriors } from "../exterior";
 import { status } from "../loadSequence";
 import type { Built, CampusScene } from "../scene";
 import { gone } from "../years/past";
+import { cutter } from "../plan/cut";
 
 interface Deps {
   exteriors: ReturnType<typeof campusExteriors>;
@@ -31,7 +32,7 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
   let modelsIn = false;
   /** Fetch b's floors, then set them as the view is now: layers, walk-view walls, the shown floor's cut-away. */
   function fillFloors(b: Built) {
-    props.ensure();
+    const furnished = props.ensure();
     if (filling.has(b.id)) return;
     filling.add(b.id);
     b.fill().then(() => {
@@ -42,22 +43,31 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
       if (!ui.get().explore) campus.showFloor(cam.mode === "walk" ? null : ui.get().floor);
       showExteriors();
     }, (e) => console.error(b.id, e)) // its model stays; the next change of view tries again
-      .finally(() => (filling.delete(b.id), ui.get().loading === OPENING && status("")));
+      .finally(async () => {
+        filling.delete(b.id);
+        await furnished; // stairs, doors and furniture come after the floors, the first time
+        if (ui.get().loading === OPENING) status("");
+      });
   }
 
-  /** Exteriors on in the campus view, by their Settings switch; the selected building's is hidden so its floors show.
+  const cut = cutter(renderer);
+
+  /** Exteriors on in the campus view, by their Settings switch; the selected building's is cut open so its floors show.
    *  renew: the shadow map even when no exterior changed (new floors in, other models toggled). */
   function showExteriors(renew = true) {
-    const { models, explore } = ui.get();
+    const { models, layers, explore } = ui.get();
     // in walk view, also the one the walker is in: from inside, its model would wall them in
     const open = (code: string) => code === campus.current?.id || (cam.mode === "walk" && (code === walker().walkIn || code === walker().beside)) ||
       (cam.mode === "follow" && walker().near.has(code)); // a route crossing: the next building's floors too
     // an opened building keeps its model until its floors are in, so it never shows empty
     const inside = (code: string) => explore ? explore.indoor?.id === code || explore.beside === code : open(code);
-    if (exteriors.show((code) => models[exteriorKind(code)] && !gone(code) && !(inside(code) && filled.has(code)))) renew = true;
+    // on the map its model stays round the floors, cut open over them; not with the floors spread apart, or at eye level
+    const cuts = layers.shells && campus.explode === 1 && !explore && cam.mode !== "walk";
+    if (exteriors.show((code) => models[exteriorKind(code)] && !gone(code) && (!(inside(code) && filled.has(code)) ? "whole" : cuts && "cut"))) renew = true;
     // a shown exterior is opaque and hides its building's floors: skip drawing them (most of the campus's draw calls).
     // ?dev keeps them, so a floor plan off its model pokes through and shows the misalignment
     for (const b of campus.buildings()) {
+      b.group.userData.cut = exteriors.cut(b.id);
       b.group.visible = !gone(b.id) && ((dev && !explore) || !exteriors.visible(b.id));
       // floors are fetched when first shown; while the models load every building looks bare, so only an opened one counts
       if (!filled.has(b.id) && (open(b.id) || (b.group.visible && (modelsIn || dev)))) fillFloors(b);
@@ -71,6 +81,8 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
 
   return {
     fillFloors,
+    /** Before each render: the cut follows the floors shown. */
+    frame: () => cut([...campus.buildings()].filter((b) => b.group.userData.cut), campus.y),
     showExteriors,
     /** The building's floors are in. */
     filled: (id: string) => filled.has(id),
