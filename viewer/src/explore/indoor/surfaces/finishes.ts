@@ -15,7 +15,7 @@ const COUNT = Object.keys(ROWS).length, ROW = 512; // px a row
 /** Texture v of a height (m) on a wall of this row, half a pixel inside it. */
 export const wallV = (row: Row, h: number) => 1 - (ROWS[row] + 1 - Math.min(1 - 1 / ROW, Math.max(1 / ROW, h / SHELL_H))) / COUNT;
 
-type Finishes = Record<"wall" | "corridor" | "room" | "tile" | "ceiling", THREE.CanvasTexture>;
+type Finishes = Record<"wall" | "corridor" | "room" | "tile" | "ceiling", THREE.DataTexture>;
 // Kept on the GPU between storeys, for the buildings walked last (four can be drawn at once), and released when the session ends.
 const kept = new Map<string, Finishes>();
 const KEEP = 5;
@@ -30,7 +30,7 @@ export function finishes(building: string): Finishes {
 }
 
 /** Each texture is painted when first read, so readyFinishes can pause between them. */
-function asAsked(paint: Record<keyof Finishes, () => THREE.CanvasTexture>) {
+function asAsked(paint: Record<keyof Finishes, () => THREE.DataTexture>) {
   const set = {} as Finishes;
   for (const k of Object.keys(paint) as (keyof Finishes)[])
     Object.defineProperty(set, k, { enumerable: true, configurable: true, get() { const value = paint[k](); Object.defineProperty(set, k, { enumerable: true, value }); return value; } });
@@ -71,8 +71,10 @@ function finish(c: CanvasRenderingContext2D, grain: number) {
     pixels.data[i + 1] += n;
     pixels.data[i + 2] += n;
   }
-  c.putImageData(pixels, 0, 0);
-  const t = new THREE.CanvasTexture(c.canvas);
+  const t = new THREE.DataTexture(pixels.data, c.canvas.width, c.canvas.height); // not the canvas: the browser would read that once more to send it
+  t.flipY = t.generateMipmaps = t.needsUpdate = true;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 8;
