@@ -20,9 +20,8 @@ export function stairLines(floor: Floor, x: Xform): { s: Seg; id: string }[] {
 
 const PASSAGE = 0.9; // m, narrowest pair of treads on a landing taken for a flight
 
-/** What stands in each stair space a stair joins, by space id: the stair up from it, or on the top floor the treads of the flights
- * that come up to it, flat. at: each floor's place on the map. */
-export function stairWells(floors: Floor[], at: Record<string, Xform>, graph: NavGraph): Map<string, BoxProp[]> {
+/** Every stair space of a building, by id, with what its plan draws in it. at: each floor's place on the map. */
+export function readWells(floors: Floor[], at: Record<string, Xform>, graph: NavGraph): Map<string, Well> {
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
   const up = new Map(graph.edges.filter((e) => e.kind === "stair").map((e) => [e.from, e.to]));
   const doors = new Map<string, Point[]>();
@@ -42,7 +41,13 @@ export function stairWells(floors: Floor[], at: Record<string, Xform>, graph: Na
   }
   // stairs read by eye (data/graph_manual.json) have no outline
   for (const { up: id } of [...wells.values()]) if (id && !wells.has(id)) wells.set(id, { id, poly: [], doors: doors.get(id) ?? [], flights: [], small: [], up: up.get(id) });
-  const out = new Map<string, BoxProp[]>();
+  return wells;
+}
+
+/** What stands in each stair space a stair joins, by space id: the stair up from it, or on the top floor the treads of the flights
+ * that come up to it, flat. at: each floor's place on the map. */
+export function stairWells(floors: Floor[], at: Record<string, Xform>, graph: NavGraph): Map<string, BoxProp[]> {
+  const wells = readWells(floors, at, graph), out = new Map<string, BoxProp[]>();
   for (const [id, c] of climbs([...wells.values()])) {
     const w = wells.get(id)!, above = wells.get(w.up!)!;
     if (!c.run.length || !w.poly.length) continue;
