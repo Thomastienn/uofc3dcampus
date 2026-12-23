@@ -6,15 +6,14 @@ refpack/REFS.md.
 Run inside Blender (headless is fine), from any .blend:
     import runpy; ns = runpy.run_path("/abs/models/ART_CATHEDRAL_EVENING/build.py"); result = ns["main"]()
 
-Frame: +X east, +Y north, +Z up, metres; origin = the OSM node, z = 0 = lawn. Silhouette only: a
-row of upright rust-brown plates, a tall back-left plate and slanted plates sloping down to the
-right, as in the view-only Calgary Public Art Guide photo. The long side faces south-west to the
+Frame: +X east, +Y north, +Z up, metres; origin = the OSM node, z = 0 = lawn. Bent and
+flat plates in rust, violet and blue-black lacquer: a tall back wall falling to the right, a row of
+upright plates in front, as in the view-only Calgary Public Art Guide photo. The long side faces south-west to the
 open lawn (the trees are north and east of it in the aerial) [inferred].
 """
 
 import math
 import os
-import random
 import sys
 
 import numpy as np
@@ -31,7 +30,9 @@ O = {"centroid_latlon": [51.0796011, -114.1235592], "osm": {"id": "node/27627209
 
 HEIGHT = 2.16           # 85 in (artist's CV) [seen]
 ROT = 30.0              # long axis, degrees CCW from east: the front faces south-south-east..south-west [inferred]
-TILE = "brick"          # closest swatch to dark rust-brown lacquered steel; tinted per plate
+TILE = "grey_mid"       # dull metal; tinted per plate
+# lacquered steel: rust, violet-brown, blue-black and ochre patches [seen, art guide photo]
+RUST, VIOLET, BLUE, OCHRE, DARK = (1.0, 0.76, 0.65), (0.86, 0.71, 0.71), (0.60, 0.64, 0.68), (0.92, 0.77, 0.61), (0.52, 0.43, 0.42)
 
 
 def uv(B):
@@ -45,62 +46,72 @@ def P(x, y, z):
     return (x * math.cos(r) - y * math.sin(r), x * math.sin(r) + y * math.cos(r), z)
 
 
-def slab(B, rng, x0, x1, y, z0, z1, t=0.05, yaw=0.0, tilt=0.0, z1b=None):
-    """Upright steel plate x0..x1 at depth y, t thick; yaw turns it about z, tilt leans it back,
-    z1b: top height at the x1 end (a sloping top edge)."""
-    k = rng.uniform(0.85, 1.0)
-    tint = (0.62 * k, 0.78 * k, 0.88 * k)    # brick (150, 78, 60) -> dark rust ~ (93, 61, 53)
-    z1b = z1 if z1b is None else z1b
-    cx = (x0 + x1) / 2
-    cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-    lean = math.tan(math.radians(tilt))
-
-    def q(x, d, z):
-        dx = x - cx
-        return P(cx + dx * cy - d * sy, y + dx * sy + d * cy + z * lean, z)
-
-    zt = lambda x: z1 + (z1b - z1) * (x - x0) / (x1 - x0)
-    front = [q(x0, 0, z0), q(x1, 0, z0), q(x1, 0, zt(x1)), q(x0, 0, zt(x0))]
-    back = [q(x1, t, z0), q(x0, t, z0), q(x0, t, zt(x0)), q(x1, t, zt(x1))]
-    c = np.mean(front + back, axis=0)
-    quads = [front, back,
-             [back[1], front[0], front[3], back[2]], [front[1], back[0], back[3], front[2]],   # ends
-             [front[3], front[2], back[3], back[2]]]                                         # top edge
-    for quad in quads:
-        B.face(quad, [uv(B)] * 4, tint, tuple(np.mean(quad, axis=0) - c))
-
-
-def plate(B, rng, pts):
-    """Slanted plate from local (x, y, z) corners, both faces."""
-    k = rng.uniform(0.8, 0.95)
-    tint = (0.62 * k, 0.78 * k, 0.88 * k)
-    a = np.array([P(*p) for p in pts])
-    n = np.cross(a[1] - a[0], a[2] - a[0])
-    n = n / np.linalg.norm(n)
-    B.face([tuple(v) for v in a], [uv(B)] * len(a), tint, tuple(n))
-    B.face([tuple(v) for v in (a - n * 0.04)[::-1]], [uv(B)] * len(a), tint, tuple(-n))
+def sheet(B, a, b, z0, za, zb, tint, bow=0.0, foot=None, zm=None, t=0.022, n=4, edge=None):
+    """Upright bent plate from plan point a to b (x, y): foot height z0, top za at a and zb at b (zm: top in the middle,
+    a curved edge), bowed forward by `bow`; foot = (a, b) puts the lower edge elsewhere, so the plate leans or twists."""
+    a, b = np.array(a, float), np.array(b, float)
+    fa, fb = (np.array(q, float) for q in foot) if foot else (a, b)
+    n = n if bow or zm is not None else 1
+    d = (b - a) / np.linalg.norm(b - a)
+    out = np.array([d[1], -d[0]])                        # the front: towards -y for a plate running +x
+    ts = np.linspace(0, 1, n + 1)
+    row = lambda p, q, k: [p + (q - p) * u + out * (bow * 4 * u * (1 - u) + k) for u in ts]
+    top = [za + (zb - za) * u + (0 if zm is None else (zm - (za + zb) / 2) * 4 * u * (1 - u)) for u in ts]
+    V = {k: ([P(*q, z0) for q in row(fa, fb, k)], [P(*q, z) for q, z in zip(row(a, b, k), top)]) for k in (0.0, -t)}
+    f, k = V[0.0], V[-t]
+    o3 = np.subtract(P(*out, 0), P(0, 0, 0))
+    d3 = np.subtract(P(*d, 0), P(0, 0, 0))
+    rim = edge or tuple(0.8 * q for q in tint)
+    quad = lambda q, tn, nn, sm=False: setattr(B.face(q, [uv(B)] * 4, tn, tuple(nn)), "smooth", sm)
+    with mt.tier(B, "md"):
+        for i in range(n):
+            quad([f[1][i], f[1][i + 1], k[1][i + 1], k[1][i]], rim, (0, 0, 1))
+    for i in range(n):
+        quad([f[0][i], f[0][i + 1], f[1][i + 1], f[1][i]], tint, o3, n > 1)
+        quad([k[0][i], k[0][i + 1], k[1][i + 1], k[1][i]], tint, -o3, n > 1)
+    quad([f[0][0], f[1][0], k[1][0], k[0][0]], rim, -d3)
+    quad([f[0][-1], f[1][-1], k[1][-1], k[0][-1]], rim, d3)
 
 
 def build():
+    """Plates read off the art guide photo, left to right: 1 px = 4.75 mm across (4.37 m) and 4.36 mm up (2.16 m); how far
+    back each stands is judged from its foot in the grass and what it covers [seen; depths inferred]."""
     B = mk.Builder()
-    rng = random.Random(7)
-    # tall back-left plates (2.16 m) and the left front panel
-    slab(B, rng, -2.18, -1.55, 0.3, -0.05, HEIGHT, yaw=-80)
-    slab(B, rng, -2.15, -1.25, 0.95, -0.05, HEIGHT - 0.05, z1b=1.85)
-    slab(B, rng, -2.15, -1.6, -1.15, -0.05, 1.5)
-    # slanted plates falling from the top left towards the middle (the "roof")
-    plate(B, rng, [(-1.75, -0.2, 2.1), (0.45, -0.3, 1.5), (0.5, 0.6, 1.4), (-1.7, 0.9, 2.0)])
-    plate(B, rng, [(-1.0, -0.4, 1.7), (0.6, -0.4, 1.05), (0.6, 0.3, 1.2), (-0.9, 0.3, 1.85)])
-    # front row of upright plates, 1.0-1.4 m, slightly turned
-    for x0, x1, h, yaw, y in ((-1.5, -1.05, 1.3, 4, -1.2), (-1.0, -0.6, 1.05, -6, -1.05), (-0.55, -0.1, 1.25, 8, -1.25),
-                              (-0.05, 0.4, 1.15, -10, -1.0), (0.45, 0.85, 1.0, 5, -1.3), (0.9, 1.3, 1.0, -4, -1.1)):
-        slab(B, rng, x0, x1, y, -0.05, h, yaw=yaw)
-    # middle and back fill
-    slab(B, rng, -1.2, 0.4, 0.2, -0.05, 1.45, yaw=3, z1b=1.2)
-    slab(B, rng, 0.3, 1.0, -0.4, -0.05, 1.35)
-    # right-hand low wall with a sloping top, and the leaning strut
-    slab(B, rng, 1.25, 2.18, -0.6, -0.05, 1.05, yaw=-25, z1b=0.85)
-    plate(B, rng, [(2.1, -0.75, 0.0), (2.25, -0.75, 0.0), (2.0, -0.6, 1.05), (1.95, -0.6, 1.05)])
+    G = -0.05
+    # back wall: tall, falling to the right in one curve, with its left end returned forwards
+    sheet(B, (-2.16, 0.95), (-2.18, -0.35), G, 2.16, 2.12, DARK)
+    sheet(B, (-2.15, 0.62), (-1.46, 0.95), G, 2.16, 2.08, VIOLET, -0.05)
+    sheet(B, (-1.45, 0.90), (-0.64, 1.10), G, 2.08, 1.78, BLUE, -0.05, zm=1.86)
+    sheet(B, (-1.42, 0.86), (-0.62, 1.05), G, 1.74, 1.74, OCHRE, -0.05)
+    sheet(B, (-0.64, 1.10), (0.30, 1.35), G, 1.78, 1.56, OCHRE, 0.0, zm=1.60)
+    # big leaning plate in the middle of the wall, catching the light
+    sheet(B, (-0.62, 0.98), (0.27, 1.22), 0.92, 1.77, 1.55, VIOLET, 0.03, foot=((-0.92, 0.50), (-0.05, 0.72)), zm=1.62)
+    sheet(B, (-2.06, 0.05), (-1.16, 0.30), 0.90, 1.51, 1.47, RUST, 0.0)                 # level plate behind the front post
+    # low plates behind the middle, right
+    sheet(B, (0.30, 0.95), (0.86, 0.90), G, 1.12, 1.07, RUST, 0.08, zm=1.05)
+    sheet(B, (0.05, 0.85), (0.33, 0.62), G, 1.12, 1.10, OCHRE)
+    sheet(B, (0.85, 0.80), (1.35, 0.70), G, 0.90, 0.88, VIOLET)
+    # front row, left to right
+    sheet(B, (-2.09, -0.62), (-1.53, -0.56), G, 1.40, 1.41, RUST, 0.012)
+    sheet(B, (-2.09, -0.62), (-2.04, -0.05), G, 1.40, 1.38, DARK)
+    sheet(B, (-1.52, -0.20), (-1.40, -0.10), G, 0.84, 0.84, VIOLET)
+    sheet(B, (-1.40, -0.62), (-1.36, -0.05), G, 0.93, 0.93, VIOLET)
+    sheet(B, (-1.38, -0.60), (-0.88, -0.42), G, 0.93, 0.93, BLUE, -0.07)
+    sheet(B, (-0.89, -0.48), (-0.63, -0.40), G, 0.95, 0.95, OCHRE)
+    sheet(B, (-0.65, -0.62), (-0.57, -0.10), G, 1.15, 1.13, OCHRE)
+    sheet(B, (-0.57, -0.50), (-0.24, -0.32), G, 1.09, 1.09, BLUE, -0.05)
+    sheet(B, (-0.25, -0.70), (0.12, -0.62), G, 1.16, 1.10, RUST, 0.03)
+    sheet(B, (0.11, -0.45), (0.29, -0.40), G, 1.09, 1.09, BLUE)
+    sheet(B, (0.29, -0.75), (0.36, -0.15), G, 1.10, 1.08, OCHRE, 0.05)
+    sheet(B, (0.36, -0.72), (0.62, -0.70), G, 0.95, 0.96, RUST, 0.05, foot=((-0.01, -0.92), (0.52, -0.78)))   # twisted
+    sheet(B, (0.62, -0.60), (0.64, 0.10), G, 0.93, 0.90, DARK)
+    sheet(B, (0.66, -0.52), (0.97, -0.42), G, 0.90, 0.93, BLUE, -0.05)
+    sheet(B, (0.97, -0.85), (1.34, -0.80), G, 0.97, 0.96, RUST, 0.09)
+    sheet(B, (0.97, -0.85), (0.93, -0.25), G, 0.97, 0.99, VIOLET, 0.04)
+    # right-hand wall with its sloping top, returned at the near edge, and the strut leaning on its end
+    sheet(B, (1.35, -0.62), (1.44, -0.55), G, 0.98, 0.97, RUST)
+    sheet(B, (1.44, -0.56), (2.14, -0.30), G, 0.97, 0.72, BLUE, -0.03)
+    sheet(B, (2.15, -0.22), (2.19, -0.20), G, 0.70, 0.70, RUST, foot=((2.36, -0.42), (2.40, -0.40)))
     return B
 
 

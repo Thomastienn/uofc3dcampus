@@ -4,10 +4,10 @@
     51.0760746,
     -114.1341301
   ],
-  "height_m": 0.95,
-  "triangles": 56,
-  "bytes": 3512,
-  "bytes_with_texture": 163650,
+  "height_m": 1.35,
+  "triangles": 2360,
+  "bytes": 78876,
+  "bytes_with_texture": 239014,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "ART_ROCK_DC_md.glb",
-      "triangles": 56,
-      "bytes": 3520,
-      "bytes_with_texture": 163658,
+      "triangles": 726,
+      "bytes": 27068,
+      "bytes_with_texture": 187206,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_ROCK_DC_lo.glb",
-      "triangles": 56,
-      "bytes": 3520,
-      "bytes_with_texture": 163658,
+      "triangles": 200,
+      "bytes": 8768,
+      "bytes_with_texture": 168906,
       "draw_calls": 1,
       "materials": 1
     }

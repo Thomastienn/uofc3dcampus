@@ -1,0 +1,51 @@
+{
+  "building": "STR_BRENTWOOD_BUS",
+  "centroid_latlon": [
+    51.0866784,
+    -114.132505
+  ],
+  "height_m": 9.6,
+  "triangles": 6233,
+  "bytes": 92376,
+  "bytes_with_texture": 252514,
+  "draw_calls": 1,
+  "materials": 1,
+  "texture_px": [
+    [
+      1024,
+      2048
+    ],
+    [
+      256,
+      512
+    ]
+  ],
+  "trim": "models/_shared/facade_trim.json (v2, 1024x2048)",
+  "refs": 0,
+  "osm": "way/4651974",
+  "lods": {
+    "md": {
+      "file": "STR_BRENTWOOD_BUS_md.glb",
+      "triangles": 2973,
+      "bytes": 47256,
+      "bytes_with_texture": 207394,
+      "draw_calls": 1,
+      "materials": 1
+    },
+    "lo": {
+      "file": "STR_BRENTWOOD_BUS_lo.glb",
+      "triangles": 546,
+      "bytes": 11256,
+      "bytes_with_texture": 171394,
+      "draw_calls": 1,
+      "materials": 1
+    }
+  },
+  "name": "Brentwood station bus loop: platforms, shelters, lamps, bollards",
+  "osm_ways": {
+    "island": "way/275853548",
+    "kerb-side platform": "way/275854079",
+    "blue shelter": "way/1353419467"
+  },
+  "note": "City aerial of Sep 2026 (about 0.3 m), photos of 2025-2026; clear shelter panes and the fence mesh are not drawn"
+}

@@ -4,10 +4,10 @@
     51.0780014,
     -114.1306863
   ],
-  "height_m": 1.3,
-  "triangles": 478,
-  "bytes": 15340,
-  "bytes_with_texture": 175478,
+  "height_m": 1.35,
+  "triangles": 2980,
+  "bytes": 102804,
+  "bytes_with_texture": 262942,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,21 +26,21 @@
   "lods": {
     "md": {
       "file": "ART_ROCK_W_md.glb",
-      "triangles": 218,
-      "bytes": 8636,
-      "bytes_with_texture": 168774,
+      "triangles": 1006,
+      "bytes": 38036,
+      "bytes_with_texture": 198174,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_ROCK_W_lo.glb",
-      "triangles": 106,
-      "bytes": 5384,
-      "bytes_with_texture": 165522,
+      "triangles": 247,
+      "bytes": 11160,
+      "bytes_with_texture": 171298,
       "draw_calls": 1,
       "materials": 1
     }
   },
   "name": "The Rock (painted)",
-  "note": "at the OSM node; a ~1.5 m painted stone shows there on Bing"
+  "note": "at the OSM node; shape and size from Street View (Jul 2026)"
 }

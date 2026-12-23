@@ -18,7 +18,7 @@ function lensOf(geo: THREE.BufferGeometry) {
   const c = new THREE.Vector3();
   let n = 0;
   for (let i = 0; col && i < col.count; i++)
-    if (col.getX(i) > 0.7 && col.getZ(i) < col.getX(i) * 0.95) c.add(new THREE.Vector3().fromBufferAttribute(pos, i)), n++;
+    if (col.getX(i) > 0.7 && col.getY(i) > 0.8 * col.getX(i) && col.getZ(i) < col.getX(i) * 0.95) c.add(new THREE.Vector3().fromBufferAttribute(pos, i)), n++;
   if (n) return c.divideScalar(n);
   geo.computeBoundingBox();
   return new THREE.Vector3(0, geo.boundingBox!.max.y, 0);

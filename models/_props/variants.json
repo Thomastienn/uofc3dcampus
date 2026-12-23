@@ -222,5 +222,117 @@
   {
     "kind": "leaf_pile_3",
     "weight": 1
+  },
+  {
+    "kind": "rolloff",
+    "weight": 1
+  },
+  {
+    "kind": "util_cabinet",
+    "weight": 1
+  },
+  {
+    "kind": "sign_accessible",
+    "weight": 1
+  },
+  {
+    "kind": "bench_platform",
+    "weight": 1
+  },
+  {
+    "kind": "sign_crosswalk",
+    "weight": 1
+  },
+  {
+    "kind": "manhole",
+    "weight": 1
+  },
+  {
+    "kind": "catch_basin",
+    "weight": 1
+  },
+  {
+    "kind": "bench_slab",
+    "weight": 1
+  },
+  {
+    "kind": "rock_upright",
+    "weight": 1
+  },
+  {
+    "kind": "picnic_grey",
+    "weight": 1
+  },
+  {
+    "kind": "dumpster",
+    "weight": 1
+  },
+  {
+    "kind": "dumpster_grey",
+    "weight": 1
+  },
+  {
+    "kind": "sign_fire_lane",
+    "weight": 1
+  },
+  {
+    "kind": "pay_kiosk",
+    "weight": 1
+  },
+  {
+    "kind": "mailbox_red",
+    "weight": 1
+  },
+  {
+    "kind": "scooter",
+    "weight": 1
+  },
+  {
+    "kind": "boat_rack",
+    "weight": 1
+  },
+  {
+    "kind": "player_shelter",
+    "weight": 1
+  },
+  {
+    "kind": "bleacher_small",
+    "weight": 1
+  },
+  {
+    "kind": "planter_drum",
+    "weight": 1
+  },
+  {
+    "kind": "cabinet_green",
+    "weight": 1
+  },
+  {
+    "kind": "stop_post",
+    "weight": 1
+  },
+  {
+    "kind": "road_lamp_black",
+    "weight": 1
+  },
+  {
+    "kind": "flag_canada",
+    "weight": 1
+  },
+  {
+    "kind": "flag_alberta",
+    "weight": 1
+  },
+  {
+    "kind": "flag_ucalgary",
+    "weight": 1
+  },
+  {
+    "kind": "flag_treaty7",
+    "weight": 1
+  },
+  {
+    "kind": "signal_cabinet",
+    "weight": 1
   }
 ]

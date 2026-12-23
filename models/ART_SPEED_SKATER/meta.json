@@ -4,10 +4,10 @@
     51.0769664,
     -114.1345229
   ],
-  "height_m": 4.0,
-  "triangles": 3484,
-  "bytes": 47604,
-  "bytes_with_texture": 207742,
+  "height_m": 3.9,
+  "triangles": 2612,
+  "bytes": 44500,
+  "bytes_with_texture": 204638,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "ART_SPEED_SKATER_md.glb",
-      "triangles": 1324,
-      "bytes": 22072,
-      "bytes_with_texture": 182210,
+      "triangles": 860,
+      "bytes": 19520,
+      "bytes_with_texture": 179658,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_SPEED_SKATER_lo.glb",
-      "triangles": 244,
-      "bytes": 7664,
-      "bytes_with_texture": 167802,
+      "triangles": 372,
+      "bytes": 10124,
+      "bytes_with_texture": 170262,
       "draw_calls": 1,
       "materials": 1
     }

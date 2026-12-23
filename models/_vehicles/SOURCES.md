@@ -1,8 +1,8 @@
 # Vehicle references and credits
 
-All vehicle kinds are generic low-poly shapes drawn in code (`build_vehicles.py`, `kinds_*.py`). No
-images, logos, badges, names or lettering are stored or reproduced. The references below were used
-only for proportions, frequencies and colours.
+All cars are low-poly shapes drawn in code (`build_vehicles.py`, `kinds_*.py`, `carshape.py`, `cartrim.py`). No images
+are stored and no maker's badges are drawn; the two campus fleet kinds carry the lettering of the real fleet. The
+references below were used for proportions, frequencies, colours and liveries.
 
 - **Dimensions** (length, width, height, wheelbase, tyre size) are class averages taken from the
   manufacturers' published specification sheets and the Wikipedia articles for representative 2020s
@@ -16,22 +16,32 @@ only for proportions, frequencies and colours.
   older student cars.
 - **Paint palettes** follow the Axalta Global Automotive Color Popularity Report (North America):
   mostly white, black, grey and silver, some blue and red, and rare green, orange and yellow.
-- **Campus kinds** carry no university marks or lettering. The facilities cart and pickup are
-  plain white with amber beacons and a reflective stripe. The security car is white with red trim
-  in the University of Calgary red. The Dinos car uses the colours of the University of Calgary
-  Dinos athletics teams, red and gold.
-- **City bus** (`build_bus.py` with `bus_kit.py`, `bus_body.py`, `bus_kinds.py`, `bus_arboc.py`; `buses.blend`,
-  `buses.json`) is the Calgary Transit fleet in the regular red, white and taupe livery (red front cap, roof band,
-  waist band and rear fairing, black window band; Calgary Transit red is Pantone 186): `bus_nova_cng` (Nova Bus LFS
-  CNG with the roof tank pod, most of the fleet), `bus_nova` (LFS diesel), `bus_xd40` (New Flyer Xcelsior XD40),
-  `bus_d40lf` (New Flyer D40LF in the old sky, magenta and navy three-stripe livery), `bus_xd60_front` and
-  `bus_xd60_rear` (the two sections of the XD60 artic with a grey bellows) and `bus_arboc` (ARBOC Freedom shuttle on a
-  Chevrolet Express cutaway). Dimensions (lengths, widths, heights, wheelbases) come from the New Flyer Xcelsior
-  brochure, Nova Bus specifications and Wikipedia; door, sign and livery positions are estimated from photos.
-  Reference photos: James L. Bures, barp.ca (viewed only, not stored). Fleet counts: transit55.ca. Route numbers and
-  destinations are drawn by the viewer on the dark sign panels listed in `buses.json`. No logos, fleet numbers or
-  advertising.
-- **Sidewalk plow** (`build_plow.py`, `plow.blend`) is the generic compact four-wheel tractor class cities and campuses
-  run on sidewalks and pathways in winter: boxy glass cab, short engine hood, front blade wider than the tractor,
-  amber beacon. Proportions (about 3.0 m long, 1.5 m blade, 2.1 m tall) are estimated from public photos of such
-  machines; no single make is modelled. Plain municipal orange, no makes, logos or lettering.
+- **Body shapes** (photos viewed, not stored; Wikimedia Commons unless said, seen 2026-12-23): Toyota RAV4 XA50
+  front and rear (File:Toyota_RAV4_2019_(XA50)_CUV_Quarter_Front.jpg, File:2019_Toyota_RAV4_Adventure_in_black,_rear_right.jpg)
+  for the compact SUV: black cladding round the arches, lamp height, skid plate; Ford F-150 2021
+  (File:2021_Ford_F-150_(fourteenth_generation)_front_view_01.png) for the pickup: tall lamps beside a slatted grille, crew cab
+  with a 5.5 ft box; Tesla Model Y 2025 (File:Tesla_Model_Y_(2025)_MYLE_Festival_2025_DSC_9565.jpg) for the EV: closed nose, dark
+  roof and wheels. Other kinds: general knowledge of the class and the published dimensions [inferred].
+- **Campus Security SUV** (`security_car`) [seen, ucalgary.ca/risk/campus-security/about-us, photo `_MG_9327`, 2019, through the
+  Wayback Machine]: Explorer-class SUV, white with black cladding, a yellow over orange-red stripe, CAMPUS SECURITY and the
+  university shield on the doors, fleet number 141 on the fender, light bar with clear lenses. It was a sedan before.
+- **Facilities pickup** (`service_pickup`) [livery seen, ucalgary.ca news of 2018-10-24 on the electric fleet cars]: plain white,
+  shield and UNIVERSITY OF CALGARY on the front door, fleet number 502 on the fender. That photo shows a hatchback; the same
+  livery on a pickup, and its amber light bar, rack and toolbox, are [inferred].
+- **Dinos car**: no photo of such a car was found. It is an easter egg in the Dinos athletics colours, red and gold, with the word
+  DINOS; the livery is [inferred].
+- **Plates**: Alberta issues a rear plate only, white with red characters; the characters are plain blocks.
+- **City bus** (`build_bus.py` with the `bus_*.py` files; `buses.blend`, `buses.json`) is the Calgary Transit fleet:
+  `bus_nova_cng`, `bus_nova`, `bus_xd40`, `bus_d40lf` (old three-stripe livery), `bus_xd60_front` and `bus_xd60_rear`
+  (the artic's two sections) and `bus_arboc`. Lengths, widths, heights and wheelbases come from the New Flyer Xcelsior
+  brochure, Nova Bus specifications and Wikipedia. Shape, livery, lettering, fleet numbers, lamps, roof units and decals
+  are read off photos by James L. Bures, barp.ca (viewed only, not stored here), one unit per kind:
+  8523 (Nova CNG, Aug 2025), 8191 (Nova diesel, Aug 2025), 8226, 8253 and 8265 (XD40, 2023 to 2025), 6082 and 6087
+  (XD60, 2015 and 2022), 7988 and 7995 (D40LF, Aug 2025), 1369 (ARBOC, Aug 2025). Inferred, not seen: the kerb side of the
+  ARBOC and the rear of the Nova diesel (drawn as the CNG's). Every bus of a kind carries the same number. The adverts
+  the real buses carry are left out. Fleet counts: transit55.ca. Route numbers and destinations are drawn by the viewer
+  on the sign panels listed in `buses.json`.
+- **Sidewalk plow** (`build_plow.py`, `plow.blend`) has the shape of the Trackless MT7, a common sidewalk tractor of
+  Canadian cities, from the maker's and a dealer's photos (tracklessvehicles.com, jjei.com, seen Dec 2026): cab in front,
+  engine box behind the joint, amber lamps in the roof rack, curved blade. Which machine campus uses is not known
+  [inferred]. No makes, logos or lettering.

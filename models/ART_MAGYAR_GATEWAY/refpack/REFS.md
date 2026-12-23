@@ -8,13 +8,18 @@ Tags: [osm] OpenStreetMap, [seen] photo or aerial, [inferred] deduced, not seen.
 
 | Item | Value | Source |
 |---|---|---|
-| Position | gate centre 1.9 m west, 1.3 m north of node/2762720949 (the node sits by the plaques) | [osm], [seen] aerial |
-| Axis | bearing 12 degrees east of north; front with the plaques faces east-south-east | [seen] aerial, photos |
-| Size | roof 7.2 x 1.1 m, panel 6.8 m long, eave 4.85 m, ridge 5.3 m, crest tips 5.8 m | roof [seen] aerial; heights scaled from the front photo [seen]/[inferred] |
-| Panel | light brushed stainless (`metal_light`), round window, small arched door panel and a big arched fan panel a shade darker, ring gap round the fan | [seen] UC Geospatial Street View pano 51.0794892,-114.1239289 heading 294, Jun 2026 (view only); older photos looked dark charcoal (shade) |
-| Accents | red eave frieze with darker running waves; fan of 8 seams with 7 copper, gold and cream tulips; gold sun disc and 3 small cream tulips on the door panel; green running waves along the bottom; orange strips on the post ends and crest ornaments (older photos) | [seen] SV 2026; shapes simplified |
-| Roof | low silver gable roof (metal_light) | [seen] |
-| Base | pinkish paver strip 7.6 x 1.6 m; plaque block with a red face ~4.7 m in front | [seen] aerial, photos |
+| Position | gate centre 1.9 m west, 1.3 m north of node/2762720949 | [osm], [seen] aerial |
+| Axis | bearing 12 degrees east of north; front faces east-south-east | [seen] |
+| Size | panel 6.8 m, eave 4.75 m, ridge 5.7 m, birds 6.3 m; read at 9.65 mm per pixel off SV 2026 | [seen], length from the aerial |
+| Wall | bright brushed stainless above 2.05 m, three charcoal posts below; round window; both openings arch higher than the leaves in them | [seen] |
+| Leaves | charcoal fan with seven black ribs and seven copper tulips; small door with a sun disc and three tulips; both feet cut as breaking waves with the lawn showing through (the older model's green waves were that lawn) | [seen] |
+| Roof | hipped stainless roof, orange-red wave board along both eaves, three dark red spires, birds on two | [seen]; bird outline simplified |
+| Post ends | dark red carved boards | [seen]; pattern [inferred] |
+| Ground | pinkish paver strip, black boulder and plaque block under the big arch, black tapered block with orange tulips in front | [seen] |
+
+Photos used, all view only, saved outside the repo in `local/objects/refs/art-b/`:
+- https://www.calgarypublicartguide.com/works/magyar-centennial-gateway (seen 2026-12-23): front, 2020s
+- UC Geospatial Street View pano 51.0794892,-114.1239289 heading 294, Jun 2026
 
 Not modelled: the wave cut-outs along the bottom, fan spokes, the plaque lectern.
 View-only comparison: renders/view_only/cmp_front.jpg.

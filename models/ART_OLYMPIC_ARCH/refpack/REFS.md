@@ -22,14 +22,19 @@ Street View 2014 (view only, not stored): panos 51.0773288,-114.1316692 heading 
 
 Searched: Wikimedia Commons geosearch (120 m; only building photos nearby), web search (UCalgary news and art pages, everydaytourist.ca, Avenue Calgary, Waymarking, Herringer Kiss Gallery, the Gauntlet). No Mapillary (needs a key). No free-licence photo of this piece was found, so refs/ holds none.
 
-## Model
+## Model (reworked 2026-12-23)
 
 | Item | Value | Source |
 |---|---|---|
-| Pads | two low concrete pads, one under each foot, 3 m along x 5.84 m across | [seen] Street View 2014 |
-| Arch | feet +-3.0 m along the pad, apex 4.5 m, round crown and straight splayed legs | [seen] photo and aerials |
-| Plate | 4.0 m wide across the arch, 0.06 m thick, no skew | width [seen] aerials and Street View 2014 (north foot about 3.9 m); the 2026 audit's 1.5-2 m is not supported; thickness [inferred] |
-| Colour | weathering steel, `neutral` x (0.42, 0.29, 0.23) | [seen] |
-| Figures | three standing, bent-over bronze figures at each foot, hands on the plate at about 1.1 m, green patina (0.42, 0.5, 0.44); smooth blob bodies, no faces | count and pose [seen] Street View 2014 (the text source says four); detail [inferred] |
+| Pads | two low concrete pads, one under each foot, 3 m along x 5.84 m across | [seen] SV 2014 |
+| Arch | feet +-3.0 m along the pad, apex 4.5 m, round crown and straight splayed legs; the lower edges hang 0.45 m above the pads, in the figures' hands | [seen]; 0.45 m scaled from the figures |
+| Plate | 4.0 m wide, 0.06 m thick, weathering steel `neutral` x (0.42, 0.29, 0.23) | width [seen] aerials; thickness [inferred] |
+| Figures | four life-size at the south foot, from its east edge: folded over with the back to the plate and hands behind the knees at the edge; sitting back against the plate, arms down to the edge; pushing with both palms; stooped, one palm on the plate and one hand under the edge | [seen] art guide photo |
+| Figures, north foot | the same four turned round; the photo shows only their feet | count [seen], poses [inferred] |
+| Bronze | dark green patina, `grey_mid` x (0.64, 0.77, 0.69) | [seen] |
+
+Photos used, all view only, saved outside the repo in `local/objects/refs/art-b/`:
+- https://www.calgarypublicartguide.com/works/olympic-arch (seen 2026-12-23): south foot with its four figures; it stood at the Athletes' Village in 1988, back on campus in 1991
+- https://everydaytourist.ca/calgary-visitor-information/2018/5/10/university-of-calgarys-public-art-gets-no-respect (2018 photos, seen 2026-12-23): the arch from the front, three figures close up
 
 Budget: one mesh, the shared trim material; sizes and triangles in meta.json.

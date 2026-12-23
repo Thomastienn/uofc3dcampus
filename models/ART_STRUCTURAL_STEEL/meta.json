@@ -5,9 +5,9 @@
     -114.1323288
   ],
   "height_m": 3.3,
-  "triangles": 444,
-  "bytes": 12508,
-  "bytes_with_texture": 172646,
+  "triangles": 1902,
+  "bytes": 36628,
+  "bytes_with_texture": 196766,
   "draw_calls": 1,
   "materials": 1,
   "texture_px": [
@@ -26,17 +26,17 @@
   "lods": {
     "md": {
       "file": "ART_STRUCTURAL_STEEL_md.glb",
-      "triangles": 444,
-      "bytes": 12516,
-      "bytes_with_texture": 172654,
+      "triangles": 1122,
+      "bytes": 22844,
+      "bytes_with_texture": 182982,
       "draw_calls": 1,
       "materials": 1
     },
     "lo": {
       "file": "ART_STRUCTURAL_STEEL_lo.glb",
-      "triangles": 444,
-      "bytes": 12516,
-      "bytes_with_texture": 172654,
+      "triangles": 1050,
+      "bytes": 21812,
+      "bytes_with_texture": 181950,
       "draw_calls": 1,
       "materials": 1
     }

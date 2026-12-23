@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 import shapely
 from scipy import ndimage
-from shapely.geometry import Point, Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
 
 import build_layout  # lat/lon -> world metres
 import rtin
@@ -35,6 +35,7 @@ STEP = 16  # m, window cell (the extent fetch_satellite.py and fetch_trees.py co
 LAT = 2  # m, mesh lattice: each point the mean of LAT x LAT 1 m samples
 # m, the mesh's largest height error: TOL[0] within TOL_AT[0] m of a footprint, rising to TOL[1] past TOL_AT[1]
 TOL, TOL_AT = (0.2, 1.0), (50.0, 300.0)
+TRACK_TOL, TRACK_AT = 0.15, 6.0  # m: the error allowed within TRACK_AT m of a light rail line, so its bed lies on the real ground
 RIM = 2.0  # m outside the walls, where the base height is sampled
 BASE_PCT = 10  # percentile of the ground around the walls taken as the base
 FLAT, RAMP = 4.0, 8.0  # m around a footprint levelled to its base, then m back to the real ground
@@ -48,6 +49,10 @@ FILLS = {
     "HNSC": ((24, -8, 90, 44), -0.9),  # pit to -5.3; doors at grade -0.6..-1.0
     "MTH": ((326, 64, 406, 166), -2.3),  # pit to -4.9 (SH SE face, MTH; west edge at x 326-352 to -3.5); plaza = SH/MTH floor 01
 }
+# the stations' level track (viewer/src/map/ground/rail/survey.ts STATIONS): a point on the platform, m from its ground up to the rail heads,
+# the track's ends. The LiDAR smears the platform over the rails beside it.
+STATIONS = [((487.8, -232.8), -0.01, (522.9, -160.7), (473.2, -261.1)), ((-146.6, -1020.0), -0.5, (-100.5, -980.4), (-209.8, -1074.1))]
+TRENCH = 3.0, 25.0, 0.3  # m from a track's centre, m past its level part, m under the rail heads: the ground there stands no higher
 
 
 def base(h, x0, z0, ring):
@@ -115,13 +120,33 @@ def sills(out, lat, gx, gz, near, doors):
         out[at] += np.clip((q["reach"] - d) / RAMP, 0, 1) * (ground - out[at])
 
 
-def tolerance(shape, gx, gz, near):
-    """Per lattice point, the mesh's allowed height error (TOL, TOL_AT) by its distance from the nearest footprint."""
+def tolerance(shape, gx, gz, near, tracks=()):
+    """Per lattice point, the mesh's allowed height error (TOL, TOL_AT) by its distance from the nearest footprint; TRACK_TOL by a track."""
     from rasterio import features
     from rasterio.transform import from_origin
     inside = features.rasterize(near.values(), out_shape=shape, transform=from_origin(gx - LAT / 2, gz - LAT / 2, LAT, -LAT))
     d = ndimage.distance_transform_edt(inside == 0) * LAT
-    return (TOL[0] + (TOL[1] - TOL[0]) * np.clip((d - TOL_AT[0]) / (TOL_AT[1] - TOL_AT[0]), 0, 1)).astype(np.float32)
+    tol = TOL[0] + (TOL[1] - TOL[0]) * np.clip((d - TOL_AT[0]) / (TOL_AT[1] - TOL_AT[0]), 0, 1)
+    if len(tracks):
+        by = features.rasterize([t.buffer(TRACK_AT) for t in tracks], out_shape=shape, transform=from_origin(gx - LAT / 2, gz - LAT / 2, LAT, -LAT))
+        tol = np.where(by, np.minimum(tol, TRACK_TOL), tol)
+    return tol.astype(np.float32)
+
+
+def tracks():
+    """The light rail lines of data/osm_ground.json in world metres."""
+    lines = json.loads((DATA / "osm_ground.json").read_text())["lines"]
+    return [LineString(build_layout.to_world(l["line"])) for l in lines if l["kind"] == "rail" and l["tags"]["railway"] == "light_rail"]
+
+
+def trench(out, gx, gz, lines):
+    """Lower the ground along the stations' level track under the rails (STATIONS, TRENCH). Changes `out`."""
+    X, Z = np.meshgrid(gx + np.arange(out.shape[1]) * LAT, gz + np.arange(out.shape[0]) * LAT)
+    near = shapely.distance(shapely.union_all(lines), shapely.points(X, Z)) < TRENCH[0]
+    for (x, z), rail, a, b in STATIONS:
+        head = out[round((z - gz) / LAT), round((x - gx) / LAT)] + rail
+        at = near & (shapely.distance(LineString([a, b]), shapely.points(X, Z)) < 9 + TRENCH[1])  # 9 m: half the width of the two tracks
+        out[at] = np.minimum(out[at], head - TRENCH[2])
 
 
 def tin(lat, tol):
@@ -187,7 +212,9 @@ def build(h, x0, z0, nx, nz, near, layout):
     lat = np.where(np.isfinite(lat), lat, 0)  # shortcut: a hole in the LiDAR is drawn at the datum
     ground = pads(lat, gx, gz, near, bases, measured)
     sills(ground, lat, gx, gz, near, doors)
-    n, v, t = tin(ground, tolerance(lat.shape, gx, gz, near))
+    rails = tracks()
+    trench(ground, gx, gz, rails)
+    n, v, t = tin(ground, tolerance(lat.shape, gx, gz, near, rails))
     return {"source": "NRCan HRDEM 1 m mosaic DTM (LiDAR Calgary West 2020), Open Government Licence - Canada", "fetched": date.today().isoformat(),
             "note": "window: nx x nz cells of step m from (x0, z0), the ground spans their centres; tin: adaptive mesh "
                     "(scripts/rtin.py) on a lattice of step m from (x0, z0), an n x n tile cut to w x h cells, points "

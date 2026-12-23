@@ -107,6 +107,7 @@ def main():
     for m in marked:  # a road lamp's arm reaches over the road, not the nearer sidewalk
         if m["kind"] == "road_lamp":
             m["dir"] = toward_road(m["at"], roads)
+            m["kind"] = "road_lamp_black"  # the university's own are black, the city's galvanized
     doc = {"source": "City of Calgary Streetlight Poles (vt3t-jpfj), Open Government Licence - City of Calgary; "
                      "data/lamp_survey.json (Esri World Imagery, viewed only)",
            "fetched": date.today().isoformat(),
