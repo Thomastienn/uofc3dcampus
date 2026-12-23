@@ -1,5 +1,5 @@
 // What the search list says, pure so it can be tested (SearchBar.tsx).
-import { cutAway } from "../../map/places/cards/spotOpen.ts";
+import { cutAway } from "../../map/places/cards/cutAway.ts";
 import { words } from "../../map/places/match.ts";
 import type { Spot } from "../store.ts";
 

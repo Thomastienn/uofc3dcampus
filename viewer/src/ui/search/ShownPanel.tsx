@@ -6,9 +6,8 @@ import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Check, Clock } from "lucide-react";
 import { useMemo, useState } from "react";
-import { routeClock } from "../../campus/facts/hours/spotHours";
+import { openAt, routeClock } from "../../campus/facts/hours/spotHours";
 import { OpenNow, SpotItem } from "../../map/places/cards/SpotItem";
-import { spotOpen } from "../../map/places/cards/spotOpen";
 import { notePlaces } from "../../route/start/recent";
 import { Header, size } from "../Header";
 import { actions, spotKey, ui, type UIState } from "../store";
@@ -28,7 +27,7 @@ export function ShownPanel({ shown: { q, spots, open } }: { shown: NonNullable<U
   const at = routeClock(), listed = open ?? spots, words = useMemo(() => rowWords(spots), [spots]);
   // the hours come in on their own time (facts, dining, osm)
   const [isOpen, known] = useMemo(() => {
-    const states = spots.map((x) => spotOpen(x, at).state);
+    const states = spots.map((x) => openAt(x, at).state);
     return [spots.filter((_, i) => states[i] === "open"), states.some((x) => x !== "unknown")];
   }, [spots, facts, dining, osm, leaveAt]);
   return (
@@ -41,7 +40,7 @@ export function ShownPanel({ shown: { q, spots, open } }: { shown: NonNullable<U
       </VStack>
       <List density="compact">
         {listed.slice(0, more).map((x, i) => {
-          const own = spotOpen(x, at), hours = "kind" in x ? own : { ...own, building: false }; // a washroom has no hours but its building's
+          const own = openAt(x, at), hours = "kind" in x ? own : { ...own, building: false }; // a washroom has no hours but its building's
           return <SpotItem key={spotKey(x)} r={x} {...words(x)} data-peek={i === Math.min(PEEK, listed.length - 1) ? "open" : undefined}
             status={hours.state !== "unknown" && <OpenNow open={hours} at={at} />} onPick={() => (notePlaces([x]), actions.pickRoom(x))} />;
         })}

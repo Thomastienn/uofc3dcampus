@@ -21,7 +21,7 @@ export const GUESSED_STAIRS: FactSource = { what: "Shape of some stairs", kind: 
 /** What the rows are made from. open: the hours the card shows (hours/spotHours.ts openAt). */
 export interface Known {
   credits: Credit[]; facts: Facts | null; dining: Dining | null; bookable: Bookable | null; room?: RoomFacts;
-  open: { state: string; building?: boolean; live?: Live };
+  open: { state: string; building?: boolean; osm?: boolean; live?: Live };
 }
 
 /** A credit as a row. */
@@ -85,7 +85,7 @@ function bookingRows(d: Bookable | null, f?: string, label?: string): Maybe[] {
 export function placeSources(s: Spot, k: Known): FactSource[] {
   const credit = k.credits.find((c) => c.what === s.credit);
   const hours = k.open.state !== "unknown" && (k.open.live ? liveRow(k.open.live, `The library’s “${k.open.live.name}” was matched to this place by name.`)
-    : k.open.building ? hoursRow(k.facts) : k.dining
+    : k.open.building ? hoursRow(k.facts) : !k.open.osm /* spotRow credits those */ && k.dining
     && { what: "Hours", kind: "fact" as const, source: "University of Calgary Dining", url: k.dining.source, date: readOn(k.dining.fetched), note: "The outlet on that page was matched to this place by hand." });
   return [hours, ...("kind" in s ? poiRows(s, credit) : roomRows(s, credit, k)), ...bookingRows(k.bookable, "kind" in s ? s.floorId : s.f, s.room)].filter((x): x is FactSource => !!x);
 }

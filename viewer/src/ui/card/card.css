@@ -11,6 +11,13 @@
   width: 3rem;
   height: 3rem;
 }
+/* a Fold's or Status's line keeps to the card's width, so a long hint is cut and the arrow stays in view */
+.astryx-collapsible-trigger:has(.ui-disc) {
+  gap: var(--spacing-2);
+}
+.astryx-collapsible-trigger > span:has(.ui-disc) {
+  min-width: 0;
+}
 .overlay .ui-actions {
   gap: 0;
 }
@@ -51,4 +58,24 @@
 /* a long hint is cut with an ellipsis instead of pushing the chevron off the card */
 .astryx-collapsible-trigger > span:has(> * > .ui-disc) {
   min-width: 0;
+}
+/* open or closed (Status): the word in its colour; closed and closing soon also fill the line, not the week under it */
+.ui-status-line[data-tone="success"] .ui-status-say {
+  color: var(--color-text-success);
+}
+.ui-status-line[data-tone="error"] .ui-status-say {
+  color: var(--color-text-error);
+}
+.ui-status-line[data-tone="warning"] {
+  --ui-status-fill: var(--color-warning-muted);
+}
+.ui-status-line[data-tone="error"] {
+  --ui-status-fill: var(--color-error-muted);
+}
+.ui-status-line:is([data-tone="warning"], [data-tone="error"]) > :not(:has(> .astryx-collapsible-trigger)),
+.ui-status-line:is([data-tone="warning"], [data-tone="error"]) > * > .astryx-collapsible-trigger {
+  --color-text-secondary: var(--color-text-primary);
+  padding: var(--spacing-2);
+  border-radius: var(--radius-container);
+  background: var(--ui-status-fill);
 }

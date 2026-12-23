@@ -1,35 +1,33 @@
 // Building and floor details. A phone sheet opens down to the hours; folded it keeps the title and actions in view.
-import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
-import { Divider } from "@astryxdesign/core/Divider";
-import { HStack } from "@astryxdesign/core/HStack";
+import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
-import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { DoorOpen, MapPin, Navigation, SquareParking } from "lucide-react";
+import { Accessibility, Building2, DoorOpen, Info, LampDesk, Navigation, SquareParking } from "lucide-react";
 import { ClassesHere, useClasses } from "../../courses/ClassesHere";
 import type { CourseRef } from "../../courses/courses";
-import { LibraryBody, said, useLibraryHours } from "../../libraryhours/LibraryToday";
+import { LibraryBody, useLibraryHours } from "../../libraryhours/LibraryToday";
 import { BUILDINGS, INSIDE, isLibrary } from "../../libraryhours/map";
 import { libraryOf, liveRow, type Live } from "../../libraryhours/place";
 import { unitAt } from "../../libraryhours/state";
 import { MAIN } from "../sites";
 import { AwardList } from "../../findings/AwardList";
 import { FindingGroups } from "../../findings/FindingGroups";
-import { foundSources } from "../../findings/found";
+import { foundSources, groupsOf } from "../../findings/found";
 import { inHand, useFound } from "../../findings/useFound";
 import { ActionRow } from "../../ui/card/ActionRow";
+import { Fold } from "../../ui/card/Fold";
 import { Header } from "../../ui/Header";
 import { OccupancySection, useUsual } from "../../occupancy/OccupancySection";
 import { usualSource } from "../../occupancy/usual";
 import { actions, ui, type RoomRef, type UIState } from "../../ui/store";
 import type { BuildingFacts } from "./facts";
 import { BuildingHours } from "./BuildingHours";
+import { firstOf } from "./hints";
 import { stateAt } from "./hours/closed";
 import { openSay } from "./hours/dining";
-import { campusIso } from "./hours/hours";
 import { routeClock } from "./hours/spotHours";
 import { buildingAbout, buildingAccess, osmRow, type OsmFact } from "./osmFacts";
 import { GUESSED_STAIRS, hoursRow } from "./placeSources";
@@ -48,6 +46,26 @@ function sourcesOf(facts: NonNullable<UIState["facts"]>, f: BuildingFacts, live?
   ];
 }
 const lines = (xs: string[]) => xs.map((x) => <Text key={x} display="block">{x}</Text>);
+
+/** The building's own record: its address, dates, who built it, and what OSM maps of it. */
+const About = ({ f, mapped }: { f?: BuildingFacts; mapped: [string, string][] }) => (
+  <VStack gap={2}>
+    <MetadataList label={{ position: "start", width: "44%" }}>
+      {f?.address && <MetadataListItem label="Address">{lines(f.address.split(/, (?=[A-Z]{2,4} \d)/))}</MetadataListItem>}
+      {f?.number && <MetadataListItem label="Building number">{f.number}</MetadataListItem>}
+      {f?.completion && <MetadataListItem label={f.completion.label}>{lines(f.completion.dates)}</MetadataListItem>}
+      {!!f?.architect?.length && <MetadataListItem label="Architect">{lines(f.architect)}</MetadataListItem>}
+      {!!f?.contractor?.length && <MetadataListItem label="Contractor">{lines(f.contractor)}</MetadataListItem>}
+      {mapped.map(([label, value]) => <MetadataListItem key={label} label={label}>{value}</MetadataListItem>)}
+    </MetadataList>
+    {f?.url && (
+      <VStack gap={0.5}>
+        <Link href={f.url} isExternalLink>Facilities page</Link>
+        {f.guessed && <Text type="supporting">Matched to this building by name.</Text>}
+      </VStack>
+    )}
+  </VStack>
+);
 
 interface Props {
   b: NonNullable<UIState["building"]>;
@@ -76,7 +94,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
   const lib = library && mine && mine.state !== "unknown" ? { ...library, state: mine } : undefined, state = lib?.state ?? door;
   const listed = facts?.hoursUpdated?.replace("Updated ", "");
   const classes = useClasses(b.id, at);
-  const about = !!(f?.number || f?.completion || f?.architect?.length || f?.contractor?.length || f?.url || buildingAbout(ui.get().osm?.buildings[b.id]?.tags).length);
+  const about = !!(f?.address || f?.number || f?.completion || f?.architect?.length || f?.contractor?.length || f?.url || buildingAbout(ui.get().osm?.buildings[b.id]?.tags).length);
   const { osm } = ui.get(), access = buildingAccess(osm, b.id), own = osm?.buildings[b.id], mapped = buildingAbout(own?.tags);
   // on a day it is closed, past weeks say nothing of now
   const kept = useUsual(b.id === "TFDL"), usually = state.state === "closed" ? null : kept;
@@ -90,7 +108,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
     ...((selected ? [selected] : b.floors).some((x) => x.guessedStairs) ? [GUESSED_STAIRS] : []),
     ...foundSources(inHand(found), [b.id]),
   ];
-  const today = lib?.unit.days.find((d) => d.date === campusIso(at).slice(0, 10));
+  const density = narrow ? "spacious" : "balanced";
   return (
     <VStack gap={3}>
       <VStack gap={3} data-peek={f?.hours?.length ? true : "open"}>
@@ -102,62 +120,43 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
         ]} />
       </VStack>
       {!!f?.hours?.length && <VStack data-peek="open"><BuildingHours rows={f.hours} state={door} at={at} listed={listed}
-        lib={lib && { state: lib.state, line: today ? `Library hours today ${lib.state.say ?? said(today)}` : "Library hours", body: <LibraryBody to={{ building: b.id }} at={at} /> }} /></VStack>}
-      {f?.address && (
-        <HStack gap={2} vAlign="start">
-          <MapPin size={18} aria-hidden className="ui-fact-icon" />
-          <StackItem size="fill"><VStack gap={0.5}>{lines(f.address.split(/, (?=[A-Z]{2,4} \d)/))}</VStack></StackItem>
-        </HStack>
-      )}
+        lib={lib && { state: lib.state, body: <LibraryBody to={{ building: b.id }} at={at} /> }} /></VStack>}
       {(b.id === "TFDL" || !!f?.inside?.length || about || !!sources.length || found === "failed") && (
-        <>
-          <Divider />
-          <CollapsibleGroup hasDividers density={narrow ? "spacious" : "balanced"}>
-            {b.id === "TFDL" && (
-              <Collapsible defaultIsOpen={localStorage.getItem(SPACE_KEY) !== "closed"}
-                onOpenChange={(open) => localStorage.setItem(SPACE_KEY, open ? "open" : "closed")} trigger={<Text weight="semibold">Study space availability</Text>}>
-                <OccupancySection b={b} closed={state.state === "closed"} usually={usually} onFind={onFind} />
-              </Collapsible>
-            )}
-            {classes && <ClassesHere classes={classes} onCourse={onCourse} />}
-            {!!f?.inside?.length && (
-              <Collapsible value="inside" trigger={<Text weight="semibold">What’s inside</Text>}>
-                <List density="compact" edge="flush">{f.inside.map((u) => {
-                  const unit = b.id in BUILDINGS && INSIDE[u] !== undefined ? library?.kids.find((k) => k.lid === INSIDE[u]) : undefined, s = unit && unitAt(unit, at);
-                  const say = s && (openSay(s, at) ?? s.note);
-                  return <ListItem key={u} label={u} endContent={say ? <Text type="supporting" hasTabularNumbers>{say}</Text> : undefined} />;
-                })}</List>
-              </Collapsible>
-            )}
-            {!!access.lines.length && (
-              <Collapsible value="access" trigger={<Text weight="semibold">Accessibility</Text>}>
-                <VStack gap={1} paddingBlock={2}>{lines(access.lines)}</VStack>
-              </Collapsible>
-            )}
-            {about && (
-              <Collapsible value="about" trigger={<Text weight="semibold">About this building</Text>}>
-                <VStack gap={3} paddingBlock={2}>
-                  <MetadataList label={{ position: "top" }}>
-                    {f?.number && <MetadataListItem label="Building number">{f.number}</MetadataListItem>}
-                    {f?.completion && <MetadataListItem label={f.completion.label}>{lines(f.completion.dates)}</MetadataListItem>}
-                    {!!f?.architect?.length && <MetadataListItem label="Architect">{lines(f.architect)}</MetadataListItem>}
-                    {!!f?.contractor?.length && <MetadataListItem label="Contractor">{lines(f.contractor)}</MetadataListItem>}
-                    {mapped.map(([label, value]) => <MetadataListItem key={label} label={label}>{value}</MetadataListItem>)}
-                  </MetadataList>
-                  {f?.url && (
-                    <VStack gap={0.5}>
-                      <Link href={f.url} isExternalLink>Facilities page</Link>
-                      {f.guessed && <Text type="supporting">Matched to this building by name.</Text>}
-                    </VStack>
-                  )}
-                </VStack>
-              </Collapsible>
-            )}
-            <FindingGroups found={found} place={b.id} />
-            <AwardList found={inHand(found) ?? null} building />
-            <Sources list={sources} />
-          </CollapsibleGroup>
-        </>
+        <CollapsibleGroup hasDividers density={density}>
+          {b.id === "TFDL" && (
+            <Fold defaultIsOpen={localStorage.getItem(SPACE_KEY) !== "closed"} icon={LampDesk} hue="purple" title="Study space"
+              onOpenChange={(open) => localStorage.setItem(SPACE_KEY, open ? "open" : "closed")}>
+              <OccupancySection b={b} closed={state.state === "closed"} usually={usually} onFind={onFind} />
+            </Fold>
+          )}
+          {!!f?.inside?.length && (
+            <Fold value="inside" icon={Building2} hue="orange" title="What’s inside" hint={firstOf(f.inside)}>
+              <List density="compact" edge="flush">{f.inside.map((u) => {
+                const unit = b.id in BUILDINGS && INSIDE[u] !== undefined ? library?.kids.find((k) => k.lid === INSIDE[u]) : undefined, s = unit && unitAt(unit, at);
+                const say = s && (openSay(s, at) ?? s.note);
+                return <ListItem key={u} label={u} endContent={say ? <Text type="supporting" hasTabularNumbers>{say}</Text> : undefined} />;
+              })}</List>
+            </Fold>
+          )}
+          {classes && <ClassesHere classes={classes} onCourse={onCourse} />}
+          {!!access.lines.length && (
+            <Fold value="access" icon={Accessibility} hue="teal" title="Accessibility" hint={access.short.join(", ")}>
+              <VStack gap={1}>{lines(access.lines)}</VStack>
+            </Fold>
+          )}
+          {(about || !!sources.length || found === "failed") && (
+            <Fold value="more" icon={Info} title="More about this building" hint={[f?.address, ...groupsOf(inHand(found), b.id).map((g) => g.title)].filter(Boolean).join(" · ") || undefined}>
+              <VStack gap={3}>
+                {about && <About f={f} mapped={mapped} />}
+                <CollapsibleGroup hasDividers density={density}>
+                  <FindingGroups found={found} place={b.id} />
+                  <AwardList found={inHand(found) ?? null} building />
+                  <Sources list={sources} />
+                </CollapsibleGroup>
+              </VStack>
+            </Fold>
+          )}
+        </CollapsibleGroup>
       )}
       <Text type="supporting">{selected ? "Select a room number to see its details." : "Choose a floor on the right to see rooms."}</Text>
     </VStack>

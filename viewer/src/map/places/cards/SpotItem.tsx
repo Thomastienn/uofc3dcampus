@@ -4,11 +4,11 @@ import { Text } from "@astryxdesign/core/Text";
 import { Armchair, Banknote, Bed, Bike, Building2, Bus, ChartNoAxesColumn, Coffee, CupSoda, DoorClosed, DoorOpen, Drama, Droplet, Dumbbell, HeartPulse, Info, LampDesk, Microwave, Navigation, Palette, Route, ShoppingBag, SquareParking, Toilet, TrainFront, Trees, Trophy, Utensils, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { openParts } from "../../../campus/facts/hours/dining";
-import { routeClock } from "../../../campus/facts/hours/spotHours";
+import { openAt, routeClock } from "../../../campus/facts/hours/spotHours";
 import { unnamedSite } from "../../../campus/sites";
 import { Disc, type Hue } from "../../../ui/card/Disc";
 import { isSpot, spotName, type Hit, type PoiRef, type Spot } from "../../../ui/store";
-import { cutAway, spotOpen } from "./spotOpen";
+import { cutAway } from "./cutAway";
 
 export const ICONS: Record<PoiRef["kind"], typeof Bus> = {
   stop: Bus, station: TrainFront, lot: SquareParking, loop: Route, art: Palette, sport: Trophy, water: Droplet, microwave: Microwave, here: Navigation, entrance: DoorOpen, count: ChartNoAxesColumn,
@@ -45,7 +45,7 @@ export const SpotItem = ({ r, onPick, end, status, label = spotName(r), sub = sp
 /** Anything search lists: a room or place as above, or a building. */
 export function HitItem({ h, onPick }: { h: Hit; onPick: () => void }) {
   if (isSpot(h)) {
-    const at = routeClock(), open = "kind" in h && OPENS.has(h.kind) ? spotOpen(h, at) : null;
+    const at = routeClock(), open = "kind" in h && OPENS.has(h.kind) ? openAt(h, at) : null;
     return <SpotItem r={h} onPick={onPick} status={open && open.state !== "unknown" && <OpenNow open={open} at={at} />} />;
   }
   const { sub, away } = cutAway(h.sub);
