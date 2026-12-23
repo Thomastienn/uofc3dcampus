@@ -49,6 +49,10 @@ FILLS = {
     "HNSC": ((24, -8, 90, 44), -0.9),  # pit to -5.3; doors at grade -0.6..-1.0
     "MTH": ((326, 64, 406, 166), -2.3),  # pit to -4.9 (SH SE face, MTH; west edge at x 326-352 to -3.5); plaza = SH/MTH floor 01
 }
+# the stations' level track (viewer/src/map/ground/rail/survey.ts STATIONS): a point on the platform, m from its ground up to the rail heads,
+# the track's ends. The LiDAR smears the platform over the rails beside it.
+STATIONS = [((487.8, -232.8), -0.01, (522.9, -160.7), (473.2, -261.1)), ((-146.6, -1020.0), -0.5, (-100.5, -980.4), (-209.8, -1074.1))]
+TRENCH = 3.0, 25.0, 0.3  # m from a track's centre, m past its level part, m under the rail heads: the ground there stands no higher
 
 
 def base(h, x0, z0, ring):
@@ -135,6 +139,16 @@ def tracks():
     return [LineString(build_layout.to_world(l["line"])) for l in lines if l["kind"] == "rail" and l["tags"]["railway"] == "light_rail"]
 
 
+def trench(out, gx, gz, lines):
+    """Lower the ground along the stations' level track under the rails (STATIONS, TRENCH). Changes `out`."""
+    X, Z = np.meshgrid(gx + np.arange(out.shape[1]) * LAT, gz + np.arange(out.shape[0]) * LAT)
+    near = shapely.distance(shapely.union_all(lines), shapely.points(X, Z)) < TRENCH[0]
+    for (x, z), rail, a, b in STATIONS:
+        head = out[round((z - gz) / LAT), round((x - gx) / LAT)] + rail
+        at = near & (shapely.distance(LineString([a, b]), shapely.points(X, Z)) < 9 + TRENCH[1])  # 9 m: half the width of the two tracks
+        out[at] = np.minimum(out[at], head - TRENCH[2])
+
+
 def tin(lat, tol):
     """Adaptive mesh of the lattice (rtin.py; padded to a power-of-2 square by its edge heights, triangles wholly past
     the lattice dropped): its used points [i, j, dm, ...] (dm: lat in decimetres) and triangles [a, b, c, ...] (indices
@@ -198,7 +212,9 @@ def build(h, x0, z0, nx, nz, near, layout):
     lat = np.where(np.isfinite(lat), lat, 0)  # shortcut: a hole in the LiDAR is drawn at the datum
     ground = pads(lat, gx, gz, near, bases, measured)
     sills(ground, lat, gx, gz, near, doors)
-    n, v, t = tin(ground, tolerance(lat.shape, gx, gz, near, tracks()))
+    rails = tracks()
+    trench(ground, gx, gz, rails)
+    n, v, t = tin(ground, tolerance(lat.shape, gx, gz, near, rails))
     return {"source": "NRCan HRDEM 1 m mosaic DTM (LiDAR Calgary West 2020), Open Government Licence - Canada", "fetched": date.today().isoformat(),
             "note": "window: nx x nz cells of step m from (x0, z0), the ground spans their centres; tin: adaptive mesh "
                     "(scripts/rtin.py) on a lattice of step m from (x0, z0), an n x n tile cut to w x h cells, points "

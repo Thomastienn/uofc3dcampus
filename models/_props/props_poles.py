@@ -11,18 +11,18 @@ PHONE_GREY = ("white", (0.80, 0.81, 0.82))   # help-phone pylon
 
 
 def _pole_sign(B_lo, B_md, B_hi, x, y, n):
-    """Calgary Transit stop sign as viewer/src/map/ground/dressing.ts sign(): grey pole r 0.04 m, 2.8 m, at (x, y) and the blue
-    plate 0.45 x 0.55 x 0.04 m centred 2.55 m up with its front face 0.08 m in front of the pole centre (y - 0.08):
+    """Calgary Transit stop sign as viewer/src/map/ground/dressing.ts sign(): grey pole r 0.04 m, 2.8 m, at (x, y) and the aluminium
+    plate 0.32 x 0.64 x 0.04 m centred 2.5 m up with its front face 0.08 m in front of the pole centre (y - 0.08):
     the viewer lays the route face 5 mm in front of it."""
-    ps.box(B_lo, x - 0.225, x + 0.225, y - 0.08, y - 0.04, 2.275, 2.825, TRANSIT_BLUE, bottom=True)
+    ps.box(B_lo, x - 0.16, x + 0.16, y - 0.08, y - 0.04, 2.18, 2.82, POLE_GREY, bottom=True)
     ps.cyl(B_md, x, y, [(0.04, 0), (0.04, 2.8)], POLE_GREY, n=n)
-    for z in (2.33, 2.77):                                                                 # clamp bands
+    for z in (2.24, 2.76):                                                                 # clamp bands
         ps.cyl(B_hi, x, y, [(0.046, z - 0.025), (0.046, z + 0.025)], POLE_GREY, n=n, caps=(True, True))
     ps.cyl(B_hi, x, y, [(0.043, 2.8), (0.03, 2.82)], POLE_GREY, n=n)                       # pole cap
 
 
 def bus_sign(P):
-    """Calgary Transit bus stop pole sign: galvanized-grey pole, blue plate (route face drawn by the viewer), timetable case."""
+    """Calgary Transit bus stop pole sign: galvanized-grey pole, aluminium plate (route face drawn by the viewer), timetable case."""
     ps.box(P.lo_only, -0.03, 0.03, -0.045, 0.015, 0, 2.8, POLE_GREY)
     _pole_sign(P.lo, P.md_only, P.scratch, 0, 0, 6)
     _pole_sign(P.scratch, P.hi, P.hi, 0, 0, 10)
