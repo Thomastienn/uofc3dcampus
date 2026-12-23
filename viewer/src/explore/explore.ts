@@ -6,10 +6,9 @@ import type { ModeHandler } from "../camera/camera";
 import { ui, type Hit } from "../ui/store";
 import { closeGround } from "../lighting/look";
 import { roomLight } from "../interior/propMeshes";
-import { SHELL_H } from "../campus/building";
 import { carve } from "./indoor/carve";
-import { outerWalls } from "./indoor/partitions";
-import { advance, clamp, jump, player, stride, type Point, type Start } from "./motion";
+import { rise, storeys } from "./links/passage";
+import { advance, clamp, jump, player, type Point } from "./motion";
 import { collisions, onCampus } from "./collision";
 import { spawn } from "./spawn";
 import { createMinimap, type NorthMap } from "./minimap";
@@ -99,8 +98,6 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   let samples: Uint8Array = new Uint8Array(), live = true;
   let dirty = true, settling = 0, y = NaN, fov = 70;
   let step: ReturnType<typeof glide> | null = null;
-  /** The landing being walked to across a link. */
-  let across: Start | null = null;
   const trip = travel(deps, world, start, sight, {
     begin: clear,
     arrive(sameFloor, crossing) {
@@ -119,23 +116,21 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   }
 
   function clear() {
-    if (across) ({ x: p.x, z: p.z } = across); // never left standing between two buildings
-    step = across = null;
+    step = null;
     keys.clear();
     stick.x = stick.z = p.vx = p.vz = 0;
   }
 
-  /** Through a door: same stride and direction, standing on the floor there at once. An open link to the next building is
-   * walked across. Small height steps between buildings are climbed on the way. */
+  /** Through a door: same stride and direction, standing on the floor there at once. Through an open way to the next
+   * building nothing changes but the floor walked. */
   function crossed(by: Crossing) {
     const { start } = trip;
     if (trip.failed) return changePlace();
-    if (by === "link") across = start;
-    else {
+    if (by === "door") {
       ({ x: p.x, z: p.z } = start);
       y = NaN;
+      step = null;
     }
-    step = null;
     changePlace();
   }
 
@@ -153,7 +148,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   /** Other floors are drawn than before. */
   function redrawn() {
     dirty = true;
-    carve(trip.drawn.map(({ f, pit }) => ({ id: f.id, pit, outline: outerWalls(f), low: campus.y(f) - 0.3, high: campus.y(f) + SHELL_H })));
+    carve(trip.drawn.flatMap((o) => storeys(o, campus.y(o.f))));
     sync();
     refresh();
   }
@@ -200,7 +195,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     const indoor = !!inside;
     // inside walls, doors and furniture let the walker through; a building's outer walls do not: the doors are the only ways in and out
     const space = inside?.nav.hull ?? world;
-    const moving = !!(keys.size || stick.x || stick.z || p.vx || p.vz || p.vy || p.lift || step || across);
+    const moving = !!(keys.size || stick.x || stick.z || p.vx || p.vz || p.vy || p.lift || step);
     if (moving || dirty) {
       st.cameraMoved();
       settling = 0.16;
@@ -209,19 +204,14 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     settling -= dt;
     dirty = false;
     const x = p.x, z = p.z;
-    const passing = !!across;
-    if (across) {
-      if (stride(p, across, dt)) across = null;
-    } else if (!trip.crossing) {
+    if (trip.crossing !== "door") {
       advance(p, space, keys, stick, dt, indoor);
       if (step && !step(p, space)) step = null;
     }
-    if (!passing) {
-      const pushing = p.vx || p.vz;
-      trip.door(p, pushing ? p.vx : p.x - x, pushing ? p.vz : p.z - z);
-      if (trip.floor !== inside) return;
-    }
-    const floor = inside ? campus.y(inside.f) : st.y(p.x, p.z) + footing(samples, p.x, p.z);
+    const pushing = p.vx || p.vz;
+    trip.door(p, pushing ? p.vx : p.x - x, pushing ? p.vz : p.z - z);
+    if (trip.floor !== inside) return frame(0); // seen from there at once: no frame is missed
+    const floor = inside ? campus.y(inside.f) + rise(inside.ways.map((w) => w.way), p) : st.y(p.x, p.z) + footing(samples, p.x, p.z);
     y = Number.isNaN(y) ? floor : floor + (y - floor) * Math.exp(-16 * dt);
     camera.position.set(p.x, y + EYE + p.lift, p.z);
     camera.rotation.set(p.pitch, p.yaw, 0, "YXZ");

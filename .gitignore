@@ -19,6 +19,7 @@ data/floors
 data/props.json
 data/entrances.json
 data/doors.json
+data/party_walls.json
 data/marks.json
 data/room_facts.json
 data/bookable_rooms.json

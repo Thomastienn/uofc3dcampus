@@ -1,0 +1,21 @@
+{
+ "note": "What the plans of two linked buildings do not tell of the way between them. Read by viewer/bake/links.ts, which works out all other links from the plans alone (viewer/src/explore/links/classify.ts). walked: spaces the plan names as rooms that are open floor, besides the corridors of data/graph_manual.json kinds. links: `kind` shut = joined on the map, but not indoors; `at` = where the way is, world metres; `width` = the widest the way is, metres; `out` = the way read off both plans by eye instead: the direction out of the first floor, with where the first one ends (`near`) and the second starts (`far`), metres from `at`, and `trim` = how much of each floor past `at` the other one draws; `stairs` = the floor whose plan has the stairs between the two.",
+ "walked": [
+  {"floor": "MSC/F02", "label": "249", "why": "the food court's seating: the plan draws no wall between it and the corridors 248Z and 249Z, and photos show it open (UCalgary, Calgary Herald, credited in docs/explore.md)"},
+  {"floor": "MSC/F02", "label": "294C", "why": "more seating of the food court, open to 249Z on the plan; the app's owner, who walks there, says it is one space with MacEwan Hall (2026-12)"},
+  {"floor": "PF/F02", "label": "2259Y", "why": "the stairs at the wall to AD 148Z: the Indoor Building Routes map of 2025-11-04 marks an uneven connection there, AD01 to PF02"}
+ ],
+ "links": [
+  {"floors": ["SB/F01", "MH/F01"], "kind": "shut", "why": "the Indoor Building Routes map dashes it: a sloped outdoor walk with handrails (data/ramps.json)"},
+  {"floors": ["AD/F01", "SS/FB1"], "stairs": "AD/F01", "why": "the Indoor Building Routes map runs the 01 line from AD down a stair to the B1 door of SS"},
+  {"floors": ["EDC/F01", "EDT/F01"], "at": [248.6, 115.3], "why": "the EDC plan draws the floor as one outline, which ends at the west wall of EDT 151Z, 12 m from the graph's link"},
+  {"floors": ["ENB/F01", "ENC/F01"], "width": 2.6, "why": "two corridors side by side for 16 m, with both plans' walls between them; the way through is at ENB 102Z, as wide as that"},
+  {"floors": ["CHC/F02", "MFH/F02"], "at": [72.4, 136.8], "out": [-0.452, -0.892], "width": 3.2, "near": 0.3, "far": -3.6, "why": "the two plans overlap at a corner: MFH 2002Z leaves the corridor of CHC through its north-west wall"},
+  {"floors": ["EDT/F02", "SH/F02"], "at": [294.2, 88.8], "out": [0.855, -0.519], "width": 3.2, "near": 9, "far": -9, "why": "both plans draw the whole bridge between the buildings; the walked floor changes halfway"},
+  {"floors": ["MFH/F01", "PF/F01"], "at": [164.6, 103.4], "out": [0.7, 0.714], "width": 2, "near": -0.3, "far": 0.3, "trim": [5.5, 0], "why": "both plans draw the same room, MFH 149Z and PF 1240Z: the way is the door drawn from MFH 150Z into it"},
+  {"floors": ["ENE/F3", "ENG/F03"], "at": [-169.8, -213.8], "out": [0, -1], "width": 2.3, "near": -0.4, "far": 0.4, "why": "the traced plan of ENE puts corridor 331Z a corridor's width west of ENG 311Z, which it runs into"},
+  {"floors": ["MT/F03", "HNSC/F3"], "at": [71.3, 38.5], "out": [-0.5, -0.866], "width": 2.2, "near": 0.9, "far": -0.9, "why": "traced plans that overlap: between the two jambs drawn at MT 320 and HNSC 300Z"},
+  {"floors": ["MT/F04", "HNSC/F4"], "at": [69.5, 45.0], "out": [-0.5, -0.866], "width": 1.8, "near": -1.2, "far": 1.2, "why": "traced plans: corridor MT 420Z ends at the wall to HNSC 400"},
+  {"floors": ["ENE/F2", "ENG/F02"], "at": [-166.1, -269.6], "out": [1, 0], "width": 1.8, "near": -0.4, "far": 0.4, "why": "the traced plan of ENE ends in the notch of the wall of ENG 220Z"}
+ ]
+}

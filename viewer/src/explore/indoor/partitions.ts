@@ -19,8 +19,8 @@ export function outerWalls(f: BuiltFloor) {
   return new Float32Array([l, t, r, t, r, t, r, b, r, b, l, b, l, b, l, t]);
 }
 
-/** `deep`: half depth across the wall, walkClip's unless given. */
-export interface Opening { x: number; z: number; rot: number; half: number; deep?: number }
+/** `deep`: half depth across the wall, walkClip's unless given. `framed`: whatever cuts it draws a frame there. */
+export interface Opening { x: number; z: number; rot: number; half: number; deep?: number; framed?: true }
 interface Wall { x: number; z: number; dx: number; dz: number; len2: number }
 const BODY = 0.255, CAMERA = 0.14, CELL = 3;
 const bucket = (x: number, z: number) => Math.floor(x / CELL) + Math.floor(z / CELL) * 65536;
@@ -54,6 +54,21 @@ export function runs(doors: Opening[], x: number, z: number, dx: number, dz: num
   }
   if (t < 1) left.push([t, 1]);
   return left;
+}
+
+/** The walls with the links' openings taken out, those of `outer` out of the outer walls (from `shell` on) too. `from[i / 4]`: the index of the wall that wall i was. */
+export function opened(walls: Float32Array, shell: number, gaps: Opening[], outer: Opening[] = []) {
+  const out: number[] = [], from: number[] = [], all = [...gaps, ...outer];
+  let start = 0;
+  for (let i = 0; i < walls.length; i += 4) {
+    if (i === shell) start = out.length;
+    const [x, z] = [walls[i], walls[i + 1]], dx = walls[i + 2] - x, dz = walls[i + 3] - z;
+    for (const [a, b] of runs(i < shell ? gaps : all, x, z, dx, dz)) {
+      out.push(x + a * dx, z + a * dz, x + b * dx, z + b * dz);
+      from.push(i);
+    }
+  }
+  return { walls: new Float32Array(out), shell: shell < walls.length ? start : out.length, from };
 }
 
 /** Open the plan at graph doors but leave the facade intact. Walls are indexed in all cells

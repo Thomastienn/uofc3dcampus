@@ -74,7 +74,7 @@ export interface Storey { id: string; outline: Float32Array; low: number; high: 
 let shown = "";
 /** Carve these floors, the walked one first, out of the outside models; none on the map. */
 export function carve(floors: Storey[]) {
-  const key = [floors[0]?.id, ...floors.slice(1).map((f) => f.id).sort()].join(" ").trim();
+  const key = floors.map((f) => f.id).sort().join(" "); // the same whichever is walked
   if (key === shown) return;
   shown = key;
   uniforms.cfCarve.value?.dispose();

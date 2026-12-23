@@ -11,7 +11,10 @@ import { tallSpaces } from "./indoor/tallData";
 
 export type Access = { campus: CampusScene; clip: ReturnType<typeof walkClip>; fill(b: Built): Promise<void> };
 const parts = (b: Built, f: BuiltFloor, fill: Access["fill"]) =>
-  Promise.all([import("./indoor/floor"), navGraph(b.id).then(drawn), lighting(f.id), tallSpaces(b.id), fill(b), loadRoomFacts()]);
+  Promise.all([import("./indoor/floor"), navGraph(b.id).then(drawn), lighting(f.id), tallSpaces(b.id), fill(b), loadRoomFacts(), partyWalls()]);
+let party: Promise<Record<string, number[]>> | undefined;
+/** Per floor its outer walls with another building right behind them (bake/linkPlans.ts). Without the file those have windows as the others. */
+const partyWalls = () => party ??= fetch("/party_walls.json").then((r) => r.json()).catch(() => ({}));
 /** What a floor is opened from. */
 export type Parts = Awaited<ReturnType<typeof parts>>;
 
@@ -19,8 +22,8 @@ export function interiors({ campus, clip, fill }: Access, doors: () => Door[]) {
   return {
     load: (b: Built, f: BuiltFloor) => parts(b, f, fill),
     /** `ways`: more openings to cut in its walls. */
-    open: async (b: Built, f: BuiltFloor, [{ openFloor }, graph, lights, spaces, , facts]: Parts, ways?: Opening[]) =>
+    open: async (b: Built, f: BuiltFloor, [{ openFloor }, graph, lights, spaces, , facts, party]: Parts, ways?: Opening[]) =>
       openFloor(b, f, graph, clip, lights, spaces, doors().filter((d) => d.floor === f.id), (code) => campus.get(code)?.name ?? code,
-        (room) => typeLabel(facts?.rooms[`${b.id} ${room}`] ?? {}), ways),
+        (room) => typeLabel(facts?.rooms[`${b.id} ${room}`] ?? {}), ways, party[f.id]),
   };
 }
