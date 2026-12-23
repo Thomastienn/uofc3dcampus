@@ -16,14 +16,17 @@ import json
 import math
 import os
 import sys
+from types import SimpleNamespace
 
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "_tools"))
+sys.path[:0] = [os.path.join(HERE, "..", "_tools"), HERE]
 import archkit as ak  # noqa: E402
+import furniture  # noqa: E402  platform furniture and end ramps
 import modelkit as mk  # noqa: E402
 import outdoor  # noqa: E402  terrain heights
+from lettering import Pen, letters  # noqa: E402
 
 CODE = os.environ.get("MK_CODE") or os.path.basename(HERE)
 OUT = os.environ.get("MK_OUT") or HERE
@@ -71,7 +74,6 @@ SILVER, STEEL = (0.72, 0.74, 0.76), (0.5, 0.54, 0.58)     # shelter, benches, ca
 BAND = (0.35, 0.55, 0.8)             # blue strip on the shelter glass [IMG_8876 Jun 2026]
 SILL = (0.66, 0.71, 0.78)           # grey-blue panels under the windows [IMG_8872 Jun 2026]
 SCREEN, ETCH = (0.84, 0.95, 0.94), (0.45, 0.56, 0.59)     # pale green glass screen and its letters [IMG_8870 Jun 2026]
-YELLOW = (1.0, 0.8, 0.1)            # tactile strips on trim white
 PLINTH = (0.8, 0.8, 0.8)
 
 
@@ -355,16 +357,6 @@ def flagpole(K, s, v, z):
         ak.rod(K, "hi", WHITE, (*P(s, v), z - 0.1), (*P(s, v), z + 2.2), 0.04)
 
 
-def bench(K, s, v):
-    """Metal platform bench (hi): seat, back, two legs, long side along s."""
-    w = ak.Wall(P(s - 0.9, v), P(s + 0.9, v))
-    with K.tinted(SILVER):
-        w.box(K, "hi", WHITE, 0, 1.8, PLAT + 0.42, PLAT + 0.47, -0.22, 0.22, back=True)
-        w.box(K, "hi", WHITE, 0, 1.8, PLAT + 0.47, PLAT + 0.85, 0.16, 0.21, back=True)
-        for u in (0.12, 1.62):
-            w.box(K, "hi", WHITE, u, u + 0.06, PLAT, PLAT + 0.42, -0.2, 0.2, back=True)
-
-
 # ---------------------------------------------------------------- BUILD ----
 # Heights and bay positions: camera fitted to the west photo (7 roof corners, rms ~2 px), roof heights LiDAR 2020.
 ZB, ZS, ZG = 3.35, 3.7, 5.65     # top of the brick, of the white band, of the blue siding
@@ -383,19 +375,10 @@ def platform(K):
     for a, m in ENV:                                         # stay >= 1.5 m from both tracks
         ring = clip(ring, a, m, ENV_HALF + 0.01)
     ring = mk.ring(ring)
-    K.poly("lo", PAVE, ring, PLAT)
     with K.tinted(PLINTH):
         ak.prism(K, ring, GROUND, PLAT, CONC)
     ss = [sv(p)[0] for p in ring]
-    s0, s1 = min(ss) + 0.3, max(ss) - 0.3
-    with K.tinted(YELLOW):
-        for side in (1, -1):                                 # tactile edge strips
-            a, b = clampv(P(s0, 20 * side)), clampv(P(s1, 20 * side))
-            k = -0.6 * side
-            a2, b2 = (a[0] + N[0] * k, a[1] + N[1] * k), (b[0] + N[0] * k, b[1] + N[1] * k)
-            K.poly("md", WHITE, mk.ring([a, b, b2, a2]), PLAT + 0.015)
-    rail(K, [clampv(p) for p in xy(1449726007)], PLAT)       # across the north end
-    return s1
+    furniture.paving(furniture.Pencil(K, FRAME), ring, min(ss) + 0.05, max(ss) - 0.05)
 
 
 def south_door(K, w):
@@ -582,9 +565,9 @@ def headhouse(K):
 
 
 def shelter(K):
-    """Glass waiting shelter 10.6 x 2.8 m: silver posts, clear walls, curved glass roof on ribs
+    """Glass waiting shelter 8.6 x 2.4 m (OSM way/197609298): silver posts, clear walls, curved glass roof on ribs
     [seen IMG_8874, IMG_8876 Jun 2026; plan from the aerial Sep 2026; it replaced the blue hip roof of 2017]."""
-    s0, s1, v0, v1 = 35.6, 46.2, -1.0, 1.8
+    s0, s1, v0, v1 = 37.9, 46.5, -1.1, 1.3
     vm, h, z0, z1 = (v0 + v1) / 2, (v1 - v0) / 2, PLAT, PLAT + 2.45
     with K.tinted(SILVER):
         for side, w in rect(s0, s1, v0, v1)[1].items():
@@ -603,7 +586,9 @@ def shelter(K):
         w.box(K, "hi", WHITE, 0, w.L, z0 + 0.42, z0 + 0.48, -0.2, 0.2, back=True)     # bench inside, on hoops
         for i in range(6):
             u = 0.1 + (w.L - 0.2) * i / 5
-            w.box(K, "hi", WHITE, u - 0.03, u + 0.03, z0, z0 + 0.8, -0.03, 0.03, back=True)
+            foot = lambda o, z: w.p(u, o, z0 + z)
+            for a, b in ((foot(-0.2, 0), foot(-0.2, 0.68)), (foot(-0.2, 0.68), foot(0.2, 0.68)), (foot(0.2, 0.68), foot(0.2, 0))):
+                ak.rod(K, "hi", WHITE, a, b, 0.018)
         ov, rise, n = 0.2, 0.45, 6
         pt = lambda i, d=0.0: (vm - (h + ov) * math.cos(math.pi * i / n * 0.7 + math.pi * 0.15) / math.cos(math.pi * 0.15),
                                z1 + 0.05 + d + rise * (math.sin(math.pi * i / n * 0.7 + math.pi * 0.15) - math.sin(math.pi * 0.15)) / (1 - math.sin(math.pi * 0.15)))
@@ -622,7 +607,6 @@ def shelter(K):
             ak.rod(K, "md", WHITE, p(sa, q), p(sb, q), 0.05)
         for s, f in ((s0, -D), (s1, D)):                      # curved end plates
             K.face("lo", WHITE, [p(s, pt(i, -0.01)) for i in range(n + 1)], (*f, 0))
-    return s0, s1, vm
 
 
 def bridge(K):
@@ -659,7 +643,7 @@ def bridge(K):
         with K.tinted(STEEL):
             w.box(K, "md", WHITE, u - 0.06, u + 0.06, DECK - 0.1, DECK + 1.6, 0.065, 0.1)
             w.box(K, "md", WHITE, u - 0.06, u + 0.06, DECK, DECK + 1.6, -0.02, 0.045, back=True)
-    letters(K, w1, w2)
+    screen_name(K, w1, w2)
     for pts in ([el0, el1], [wl0, *ln[:2], ln[2]], [ln[3], ln[4], ln[5], pw, pe], [sp4, sp5, sp6]):
         rail(K, pts, DECK)
 
@@ -745,46 +729,32 @@ def bridge(K):
         column(K, c, 0.6, 1.6, 0.0, DECK - (DECK - zr) * f - 0.5, math.degrees(math.atan2(*(np.subtract(rp[1], rp[0]))[::-1])))
 
 
-GLYPHS = {   # strokes on a 0..1 x 0..1 cell
-    "U": [((0, 1), (0, 0.2)), ((0, 0.2), (0.3, 0)), ((0.3, 0), (0.7, 0)), ((0.7, 0), (1, 0.2)), ((1, 0.2), (1, 1))],
-    "N": [((0, 0), (0, 1)), ((0, 1), (1, 0)), ((1, 0), (1, 1))], "I": [((0.5, 0), (0.5, 1))],
-    "V": [((0, 1), (0.5, 0)), ((0.5, 0), (1, 1))], "E": [((0, 0), (0, 1)), ((0, 1), (0.9, 1)), ((0, 0.5), (0.8, 0.5)), ((0, 0), (0.9, 0))],
-    "R": [((0, 0), (0, 1)), ((0, 1), (0.9, 0.9)), ((0.9, 0.9), (0.9, 0.55)), ((0.9, 0.55), (0, 0.5)), ((0.4, 0.5), (1, 0))],
-    "S": [((1, 0.85), (0.6, 1)), ((0.6, 1), (0.05, 0.8)), ((0.05, 0.8), (0.95, 0.3)), ((0.95, 0.3), (0.5, 0)), ((0.5, 0), (0, 0.15))],
-    "T": [((0.5, 0), (0.5, 1)), ((0, 1), (1, 1))], "Y": [((0, 1), (0.5, 0.5)), ((1, 1), (0.5, 0.5)), ((0.5, 0.5), (0.5, 0))]}
-
-
-def letters(K, w1, w2):
+def screen_name(K, w1, w2):
     """Station name etched on the glass screen, read from the north [seen IMG_8870, Jun 2026: "UNI..."; the rest inferred]."""
-    word = "UNIVERSITY"
-    total = w1.L + w2.L
-    hw, z0, h, cw = 0.07, DECK + 0.35, 1.1, 0.8
-    with K.tinted(ETCH):
-        for i, ch in enumerate(word):
-            u = total * (i + 0.5) / len(word) - cw / 2
-            w, u = (w1, u) if u + cw < w1.L else (w2, max(u - w1.L, 0.05))
-            for (x0, y0), (x1, y1) in GLYPHS[ch]:
-                a, b = np.array([u + x0 * cw, z0 + y0 * h]), np.array([u + x1 * cw, z0 + y1 * h])
-                e = (b - a) / np.linalg.norm(b - a)
-                n = np.array([-e[1], e[0]]) * hw
-                a, b = a + e * 0.05, b - e * 0.05              # stencil gaps: no overlapping strokes
-                K.face("hi", WHITE, [w.p(float(q[0]), 0.075, float(q[1])) for q in (a - n, b - n, b + n, a + n)], (*w.n, 0))
+    word, total = "UNIVERSITY", w1.L + w2.L
+    for i, ch in enumerate(word):
+        u = total * (i + 0.5) / len(word)
+        w, u = (w1, u) if u < w1.L else (w2, u - w1.L)
+        letters(Pen(K, WHITE, "hi"), ch, w.p(u, 0.075, DECK + 0.3), 1.2, right=w.t, tint=ETCH)
 
 
 def railings(K):
-    """Metal railings between the tracks north of the platform (barrier=fence ways), on the ground there."""
-    for w in RAILINGS[:-1]:
+    """Pipe railings between the tracks beyond the north ramp (barrier=fence ways), on the ground there."""
+    for w in (RAILINGS[0], RAILINGS[2]):
         rail3(K, [(*p, land(*p, BARE)) for p in map(clampv, xy(w))], pitch=0)
+
+
+FRAME = SimpleNamespace(P=P, D=D, N=N, sv=sv, clampv=clampv, land=land, PLAT=PLAT, GROUND=GROUND,
+                        rail3=rail3, walkway=walkway, straight=straight, flight=flight)
 
 
 def build():
     K = ak.Kit()
-    s_end = platform(K)
+    platform(K)
     headhouse(K)
-    s0, s1, vm = shelter(K)
-    for s in (s1 + 4.0, s1 + 10.0, s1 + 16.0, s_end - 6.0):          # benches on the open platform [seen Jun 2023, positions inferred]
-        bench(K, s, vm)
+    shelter(K)
     bridge(K)
+    furniture.furnish(K, FRAME)
     railings(K)
     check_envelope(K)
     for part, faces in K.parts.items():
@@ -835,6 +805,11 @@ VIEWS = {   # cameras matched to photos: renders/view_only/, only with MK_CAMS
     # Street View UC Geospatial Jun 2026, https://www.google.com/maps/@51.0799289,-114.1237568,1123a,80y,90h,90t
     "sv_w_mid": ak.sv_cam((-114.1237568 - LON0) * KX, (51.0799289 - LAT0) * KY, GROUND + 0.6, 85, 0, 80, (1280, 577)),
     "sv_w_mid_ne": ak.sv_cam((-114.1237568 - LON0) * KX, (51.0799289 - LAT0) * KY, GROUND + 0.6, 50, 0, 62, (1280, 577)),
+    "img_6148": (((*P(66.0, 1.2), PLAT + 1.6), (*P(50.0, 0.6), PLAT + 1.5), 26.0), (1024, 768)),    # by eye: Flickr IMG_6148, Jun 2023
+    "img_8874": (((*P(37.5, -4.6), PLAT + 1.8), (*P(37.2, 2.0), PLAT + 1.7), 24.0), (1024, 768)),   # by eye: flickr_IMG_8874.jpg, Jun 2026
+    "img_6153": (((*P(52.0, -1.2), PLAT + 1.6), (*P(40.0, -1.6), PLAT + 1.5), 26.0), (1024, 768)),   # by eye: flickr_IMG_6153.jpg, Jun 2023
+    "img_8869": (((*P(-40.5, -5.0), PLAT + 1.7), (*P(-31.0, 5.0), PLAT + 0.9), 26.0), (1024, 768)),  # by eye: Flickr IMG_8869, Jun 2026
+    "south_end": (((*P(90.0, -4.0), PLAT + 3.0), (*P(77.0, 0.5), PLAT + 0.3), 28.0), (1024, 768)),
     "close": (((*P(-1.0, -17.0), 14.0), (*P(7.0, -3.0), 6.5), 30.0), (1024, 700)),       # gable, bay and eaves from above
     "aerial": (((0.0, 0.0, 700.0), (0.0, 0.01, 0.0), 240.0), (1000, 1000)),     # straight down, north up, 105 m wide: City aerial, 16-18 Sep 2026
 }
@@ -861,6 +836,7 @@ def main(render=True):
                 ob.location.z = -LIFT
         return objs
 
+    ak.MAX_BYTES = 460_000        # platform furniture and the bridge's 600 m of pickets: 26 000 triangles allowed here (Dec 2026)
     mk.bake_ao, mk.render_setup = bake_at_street, setup_at_street
     try:
         return ak.run(build(), CODE, OUT, O, REFS, LO_MERGE, CAMERAS, render, views=VIEWS,
