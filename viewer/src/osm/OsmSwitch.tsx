@@ -11,7 +11,7 @@ import { actions } from "../ui/store";
 import { osm } from "./live";
 
 export const OsmSwitch = ({ on }: { on: boolean }) => (
-  <Switch label="OpenStreetMap" description="Everything volunteers mapped here. Tap to read it."
+  <Switch label="OpenStreetMap" description="All that volunteers mapped. Tap to read it."
     value={on} onChange={(v) => actions.setLayer("osm", v)} labelPosition="start" labelSpacing="spread" width="100%" />
 );
 
