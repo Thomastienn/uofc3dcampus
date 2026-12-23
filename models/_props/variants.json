@@ -222,5 +222,45 @@
   {
     "kind": "leaf_pile_3",
     "weight": 1
+  },
+  {
+    "kind": "dumpster",
+    "weight": 1
+  },
+  {
+    "kind": "rolloff",
+    "weight": 1
+  },
+  {
+    "kind": "util_cabinet",
+    "weight": 1
+  },
+  {
+    "kind": "sign_accessible",
+    "weight": 1
+  },
+  {
+    "kind": "sign_no_parking",
+    "weight": 1
+  },
+  {
+    "kind": "sign_crosswalk",
+    "weight": 1
+  },
+  {
+    "kind": "manhole",
+    "weight": 1
+  },
+  {
+    "kind": "catch_basin",
+    "weight": 1
+  },
+  {
+    "kind": "bench_slab",
+    "weight": 1
+  },
+  {
+    "kind": "rock_upright",
+    "weight": 1
   }
 ]

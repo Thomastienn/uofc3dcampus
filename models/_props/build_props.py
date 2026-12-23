@@ -29,6 +29,8 @@ from props_fall import pumpkin, straw_bale  # noqa: E402
 from props_leaves import leaf_pile, leaf_pile_2, leaf_pile_3  # noqa: E402
 from props_campus import (ash_post, bench_block, bench_grey, bench_grey_long, bin_single, bin_twin, chair_adirondack,  # noqa: E402
                           grit_box, table_red)
+from props_site_ne import (bench_slab, catch_basin, dumpster, manhole, rock_upright, rolloff,  # noqa: E402
+                           sign_accessible, sign_crosswalk, sign_no_parking, util_cabinet)
 
 KINDS = {"lamp": lamp, "road_lamp": road_lamp, "bench": bench, "bench_backless": bench_backless, "bike_rack": bike_rack,
          "picnic_table": picnic_table, "bollard": bollard, "waste_basket": waste_basket, "hydrant": hydrant,
@@ -45,11 +47,15 @@ KINDS = {"lamp": lamp, "road_lamp": road_lamp, "bench": bench, "bench_backless":
          "grit_box": grit_box, "ash_post": ash_post, "chair_adirondack": chair_adirondack, "table_red": table_red,
          "beach_umbrella": beach_umbrella, "plug_post": plug_post,
          "pumpkin": pumpkin, "straw_bale": straw_bale, "leaf_pile": leaf_pile,
-         "leaf_pile_2": leaf_pile_2, "leaf_pile_3": leaf_pile_3}
+         "leaf_pile_2": leaf_pile_2, "leaf_pile_3": leaf_pile_3,
+         "dumpster": dumpster, "rolloff": rolloff, "util_cabinet": util_cabinet, "sign_accessible": sign_accessible,
+         "sign_no_parking": sign_no_parking, "sign_crosswalk": sign_crosswalk, "manhole": manhole, "catch_basin": catch_basin, "bench_slab": bench_slab,
+         "rock_upright": rock_upright}
 # props are placed by kind (OSM tags, outdoor.ts, bus stops), never picked at random: every weight is 1
 VARIANTS = [{"kind": k, "weight": 1} for k in KINDS]
 # origin at a pivot, not the bbox centre: the pole under a lamp arm, a flag, a signal arm or a sign; the bench sits at the shelter's origin
-PIVOTS = ("road_lamp", "lamp_arc_red", "lamp_arc_campaign", "flagpole", "shelter_bench", "signal_mast", "ped_signal", "stop_sign", "yield_sign")
+PIVOTS = ("road_lamp", "lamp_arc_red", "lamp_arc_campaign", "flagpole", "shelter_bench", "signal_mast", "ped_signal", "stop_sign", "yield_sign",
+          "sign_accessible", "sign_no_parking", "sign_crosswalk")
 
 if __name__ == "__main__":
     pk.run(HERE, KINDS, VARIANTS, pivots=PIVOTS)
