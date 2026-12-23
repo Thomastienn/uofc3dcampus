@@ -49,7 +49,7 @@ export const FURNITURE: Item[] = [
   // Science B court
   ...row("bench_grey", [51.07915, -114.1291029], [51.07915, -114.1290771], 2, 0),
   { kind: "waste_basket", at: [51.07912, -114.12911], dir: 0 },
-  { kind: "grit_box", at: [51.07914, -114.12906], dir: 0 },
+  { kind: "grit_box", at: [51.07914, -114.12903], dir: 0 },
   { kind: "boulder_plaque", at: [51.079176, -114.12903], dir: 180 }, // under the overhang: nudged 1.5 m S out of the footprint
   // ICT east
   { kind: "waste_basket", at: [51.08041, -114.13009], dir: 250 },

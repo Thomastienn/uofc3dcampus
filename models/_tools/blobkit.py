@@ -1,5 +1,5 @@
 """Organic (sculpted-looking) parts for modelkit builds, and a tier export that builds each tier at
-its own resolution. Used by the ART_* statues (models/ART_KNA_DINO is the worked example).
+its own resolution. Used by the ART_* statues (models/ART_BEAR is the worked example).
 
     import blobkit as bk
     v, f = bk.blob(bk.tube([(x, y, z, r), ...]) + [((x, y, z), r)], tris=6000)

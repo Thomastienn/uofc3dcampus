@@ -40,7 +40,7 @@ export function kerb(p: Point, roads: Seg[], max = 30, gap = 1.5) {
 }
 
 /** Width and depth (m) of the kinds too long to place by a spot half a metre square. */
-export const SIZE: Record<string, [number, number]> = { bus_shelter: [5.4, 1.8], bike_rack: [3.8, 0.8], dumpster: [2.1, 1.7], dumpster_grey: [2.1, 1.7], rolloff: [5.7, 2.5], util_cabinet: [1.7, 1.4],
+export const SIZE: Record<string, [number, number]> = { bus_shelter: [5.4, 1.8], bike_rack: [3.8, 0.9], dumpster: [2.1, 1.7], dumpster_grey: [2.1, 1.7], rolloff: [5.7, 2.5], util_cabinet: [1.7, 1.4],
   boat_rack: [4.2, 4.6], player_shelter: [4.1, 1.6], bleacher_small: [5.2, 3.2], planter_drum: [3, 3] }; // the drum is round: a square inside it
 const GAP = 0.1; // m left beside a thing
 const REACH = 4, NUDGE = 1.75; // m: how far a thing may leave its mapped spot; a surveyed post only for a path, as it may well stand on one

@@ -145,9 +145,9 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "chair_adirondack", at: [51.078912, -114.135256], dir: 270 },
   { kind: "chair_adirondack", at: [51.078902, -114.135273], dir: 0 },
   // Mac Hall west doors (Street View Jul 2026): two letter boxes, grit box, bins; round planter on the south plaza
-  { kind: "mailbox_red", at: [51.078536, -114.132110], dir: 280 },
-  { kind: "mailbox_red", at: [51.078545, -114.132107], dir: 280 },
-  { kind: "grit_box", at: [51.078528, -114.132123], dir: 280 },
+  { kind: "mailbox_red", at: [51.078531, -114.132110], dir: 280 },
+  { kind: "mailbox_red", at: [51.078540, -114.132107], dir: 280 },
+  { kind: "grit_box", at: [51.078523, -114.132123], dir: 280 },
   { kind: "waste_basket", at: [51.078502, -114.132196], dir: 345 },
   { kind: "planter_drum", at: [51.077800, -114.131502], dir: 180 },
   // electrical cabinet beside the Mac Hall parkade ramp
