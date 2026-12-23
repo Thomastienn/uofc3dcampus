@@ -3,6 +3,8 @@
 import type { NavGraph, Point } from "../../../../../schema/floorplan";
 import type { BuiltFloor } from "../../../campus/scene";
 import { inside } from "../../../geometry.ts";
+import { nearby } from "../nearby.ts";
+import type { Steps } from "../../../paced.ts";
 import { accent } from "../surfaces/palette.ts";
 import { CEILING } from "../surfaces/slabs.ts";
 import { boards, type Board } from "./directions.ts";
@@ -22,12 +24,15 @@ export interface SignInfo {
 }
 
 /** Every sign of the storey, each where it hangs free, and the graphics on the walls `all`. `off`: spots with no ceiling to hang from. */
-export function layout(f: BuiltFloor, graph: NavGraph, info: SignInfo, all: Face[], off: (x: number, z: number) => boolean = () => false) {
+export function* layout(f: BuiltFloor, graph: NavGraph, info: SignInfo, all: Face[], off: (x: number, z: number) => boolean = () => false): Steps<Panel[]> {
   const color = accent(info.where.code), up: Panel[] = [], walls: Segment[] = [];
   for (let i = 0; f.walls && i < f.walls.length; i += 4) walls.push([f.walls[i], f.walls[i + 1], f.walls[i + 2], f.walls[i + 3]]);
   // the wall goes on over a door
   for (const { floorId, kind, rot, w = 1, point: [x, z] } of graph.nodes) if (floorId === f.id && kind === "door" && rot != null)
     walls.push([x - w / 2 * Math.cos(rot), z + w / 2 * Math.sin(rot), x + w / 2 * Math.cos(rot), z - w / 2 * Math.sin(rot)]);
+  const wallsBy = nearby(walls.length, (i) => walls[i]);
+  const span = (x: number, z: number, ux: number, uz: number, far: number) =>
+    reach(wallsBy(x, z, x + ux * far, z + uz * far, 0.01).map((i) => walls[i]), x, z, ux, uz, far);
 
   const clear = (p: Panel) => {
     const at = fitted(p, p.w);
@@ -53,7 +58,7 @@ export function layout(f: BuiltFloor, graph: NavGraph, info: SignInfo, all: Face
   /** The widest the sign can be there, moved to the middle of the gap between the walls if it is too narrow; null when that is under `least`. */
   function fitted(p: Panel, least: number): Panel | null {
     const c = Math.cos(p.rot), s = Math.sin(p.rot), half = p.w / 2 + 0.08;
-    const right = reach(walls, p.x, p.z, c, -s, 2 * half), left = reach(walls, p.x, p.z, -c, s, 2 * half), w = Math.min(p.w, left + right - 0.16);
+    const right = span(p.x, p.z, c, -s, 2 * half), left = span(p.x, p.z, -c, s, 2 * half), w = Math.min(p.w, left + right - 0.16);
     if (w < least) return null;
     const by = Math.min(right - w / 2 - 0.08, Math.max(0, w / 2 + 0.08 - left));
     return { ...p, w, x: p.x + by * c, z: p.z - by * s };
@@ -69,8 +74,9 @@ export function layout(f: BuiltFloor, graph: NavGraph, info: SignInfo, all: Face
   }
   for (const places of marks.blades) places.some((p) => clear(p) && put(p));
 
-  const ways = walkways(f, graph, info.links), hung = boards(ways), backs = new Set<Board>();
+  const ways = walkways(f, graph, info.links), hung = yield* boards(ways), backs = new Set<Board>();
   for (const b of hung) {
+    yield;
     if (backs.has(b)) continue;
     // two signs in one place are the two sides of one
     const other = hung.find((o) => o !== b && o.ux * b.ux + o.uz * b.uz < -0.9 && Math.hypot(o.x - b.x, o.z - b.z) < 0.2);
@@ -81,12 +87,18 @@ export function layout(f: BuiltFloor, graph: NavGraph, info: SignInfo, all: Face
     if (at) put(at);
   }
 
+  yield;
   const rooms = roomSigns(f, graph, color, info.use);
   for (const p of rooms.plates) {
+    yield;
     const at = fitted(p, 0.4);
     if (at) put(at);
   }
-  for (const p of rooms.blades) if (clear(p)) put(p);
+  for (const p of rooms.blades) {
+    yield;
+    if (clear(p)) put(p);
+  }
+  yield;
 
   /** Coming in at a door that opens along (x, z): the wall ahead, and those beside one's first steps. */
   const coming = (at: { x: number; z: number }, x: number, z: number): Look[] => [
@@ -101,7 +113,7 @@ export function layout(f: BuiltFloor, graph: NavGraph, info: SignInfo, all: Face
   return up;
 }
 
-export function signs(f: BuiltFloor, graph: NavGraph, info: SignInfo, faces: Face[] = [], holes: Point[][] = [], cut?: { inside(x: number, z: number): boolean }) {
-  const all = layout(f, graph, info, faces, (x, z) => !!cut?.inside(x, z) || holes.some((ring) => inside([x, z], ring)));
-  return all.length ? signMesh(all) : null;
+export function* signs(f: BuiltFloor, graph: NavGraph, info: SignInfo, faces: Face[] = [], holes: Point[][] = [], cut?: { inside(x: number, z: number): boolean }) {
+  const all = yield* layout(f, graph, info, faces, (x, z) => !!cut?.inside(x, z) || holes.some((ring) => inside([x, z], ring)));
+  return all.length ? yield* signMesh(all) : null;
 }

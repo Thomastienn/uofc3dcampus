@@ -4,6 +4,7 @@ import type { Door } from "../../explore/doors";
 import { carve } from "../../explore/indoor/carve";
 import type { join, Opened } from "../../explore/indoor/floor";
 import type { Opening } from "../../explore/indoor/partitions";
+import { toGpu } from "../../explore/indoor/toGpu";
 import { disposeFinishes } from "../../explore/indoor/surfaces/finishes";
 import { rise, storeys } from "../../explore/links/passage";
 import { interiors, type Access, type Parts } from "../../explore/interiors";
@@ -24,10 +25,10 @@ export function passed(nodes: NavNode[]): (Opening & { floor: string })[] {
 }
 
 /** `changed`: other floors are drawn than before. */
-export function walkInside(st: Stage, access: Access, changed: () => void) {
+export function walkInside(st: Stage, access: Omit<Access, "ready">, changed: () => void) {
   const { campus } = access;
   let doors: Door[] | null = null;
-  const rooms = interiors(access, () => doors ?? []);
+  const rooms = interiors({ ...access, ready: toGpu(st) }, () => doors ?? []);
   let on = "", ahead = "", token = 0;
   let floor: Opened | null = null, beside: Opened | null = null, link: ReturnType<typeof join> | null = null;
   let ground: boolean | null = null; // its visibility before the walk went indoors
@@ -76,10 +77,7 @@ export function walkInside(st: Stage, access: Access, changed: () => void) {
       const parts = floor || !id ? null : await load(id);
       if (mine !== token) return;
       const gaps = passed(nodes);
-      const open = (f: string, p: Parts) => {
-        access.clip.facade(undefined); // the plain facade of the wait: taken off later, it would put the shell back over the finished one
-        return rooms.open(campus.buildingOf(f)!, campus.floor(f)!, p, gaps.filter((g) => g.floor === f));
-      };
+      const open = (f: string, p: Parts) => rooms.open(campus.buildingOf(f)!, campus.floor(f)!, p, { hurry: f === id }, gaps.filter((g) => g.floor === f));
       if (parts) {
         const o = await open(id, parts);
         if (mine !== token) return o.dispose();

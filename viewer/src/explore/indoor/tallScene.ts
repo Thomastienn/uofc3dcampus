@@ -7,6 +7,7 @@ import type { Built, BuiltFloor } from "../../campus/scene";
 import { inside, triangulate } from "../../geometry.ts";
 import { HALL_LEVELS } from "../hall/plan.ts";
 import { Parts } from "../hall/parts.ts";
+import type { Steps } from "../../paced.ts";
 import { CEILING, slabPlan } from "./surfaces/slabs.ts";
 import { look } from "./surfaces/palette.ts";
 import { shellStart } from "./partitions.ts";
@@ -26,14 +27,18 @@ function lay(parts: Parts, color: number, y: number, tris: Point[][], up: boolea
 }
 
 /** Another floor of the building: its slab, ceiling (cut where a space stands on it) and walls. */
-function scenery(parts: Parts, g: BuiltFloor, y: number, holes: Point[][], pieces: Piece[], paint: number) {
+function* scenery(parts: Parts, g: BuiltFloor, y: number, holes: Point[][], pieces: Piece[], paint: number): Steps<void> {
   const walls = g.walls;
   if (!walls?.length) return;
   const shell = shellStart(g), plan = slabPlan(walls, shell, holes), open = alongPieces(walls, pieces);
+  yield;
   lay(parts, FLOOR, y + 0.015, plan.triangles, true);
+  yield;
   lay(parts, CEIL, y + CEILING, plan.ceiling, false);
-  for (let i = 0; i < walls.length; i += 4)
+  for (let i = 0; i < walls.length; i += 4) {
+    if (i % 256 === 0) yield;
     if (i < shell || !open(i)) parts.wall(i < shell ? paint : OUTER, walls[i], walls[i + 1], walls[i + 2], walls[i + 3], y, y + CEILING);
+  }
 }
 
 /** Metres a real metre of height is drawn as: a building whose storeys layout.json fits lower than the walked 4 m (AB, 2.9 m)
@@ -72,10 +77,13 @@ function outline(parts: Parts, glass: Parts, s: Tall, floors: Map<string, BuiltF
   lay(parts, CEIL, top, triangulate(s.rings), false);
 }
 
-/** What floor `w` shows of the tall spaces of its building, or null when it has none (or is the hand-built Engineering hall).
- * `holes`: outlines to cut out of its ceiling. `lit`: whether a ceiling fixture may stay. `open(i)`: wall `i` of `w.walls` lies
- * on a void edge, so it has no facade. `pit`: outlines of spaces reaching below the ground, cut out of it (carve.ts). `away`: outward planes round what it leaves out. */
-export function tallScene(b: Built, w: BuiltFloor, all: Tall[], away: THREE.Plane[] | null = null) {
+/** `holes`: outlines to cut out of its ceiling. `lit`: whether a ceiling fixture may stay. `open(i)`: wall `i` of `w.walls` lies
+ * on a void edge, so it has no facade. `pit`: outlines of spaces reaching below the ground, cut out of it (carve.ts).
+ * `among`: the floors `others` are drawn for real, so not as scenery; not `walked`: another floor of the building draws the spaces. */
+export interface TallScene { holes: Point[][]; lit(x: number, z: number): boolean; open(i: number): boolean; among(others: Set<string>, walked: boolean): void; pit: Point[][]; dispose(): void }
+
+/** What floor `w` shows of the tall spaces of its building, or null when it has none (or is the hand-built Engineering hall). `away`: outward planes round what it leaves out. */
+export function* tallScene(b: Built, w: BuiltFloor, all: Tall[], away: THREE.Plane[] | null = null): Steps<TallScene | null> {
   const { stand, beside } = around(b, w, all), spaces = [...stand, ...beside];
   if (!spaces.length || b.floors.some((f) => HALL_LEVELS[f.id] != null)) return null;
   const floors = new Map(b.floors.map((f) => [f.id, f]));
@@ -85,9 +93,9 @@ export function tallScene(b: Built, w: BuiltFloor, all: Tall[], away: THREE.Plan
   for (const id of ids) {
     const g = floors.get(id);
     const holes = all.filter((s) => s.floor === id && (spaces.includes(s) || !s.rings.length)).flatMap((s) => s.cut);
-    if (g) scenery(other.set(id, new Parts()).get(id)!, g, (g.y - w.y) * tall, holes, spaces.flatMap((s) => s.edges[id] ?? []), paint);
+    if (g) yield* scenery(other.set(id, new Parts()).get(id)!, g, (g.y - w.y) * tall, holes, spaces.flatMap((s) => s.edges[id] ?? []), paint);
   }
-  for (const s of spaces) if (s.rings.length) outline(parts, glass, s, floors, w, tall, paint);
+  for (const s of spaces) if (s.rings.length) yield, outline(parts, glass, s, floors, w, tall, paint);
   const solid = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, clippingPlanes: away, clipIntersection: true });
   const pane = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.3, depthWrite: false, clippingPlanes: away, clipIntersection: true });
   const floorsDrawn = new Map([...other].map(([id, p]) => [id, p.mesh(solid)]));
@@ -98,8 +106,7 @@ export function tallScene(b: Built, w: BuiltFloor, all: Tall[], away: THREE.Plan
     holes: stand.flatMap((s) => s.cut),
     lit: (x: number, z: number) => rings.filter((r) => inside([x, z], r)).length % 2 === 0,
     open: alongPieces(w.walls ?? new Float32Array(), spaces.flatMap((s) => s.edges[w.id] ?? [])),
-    /** `others`: floors drawn for real, so not as scenery. Not `walked`: another floor of the building draws the spaces. */
-    among(others: Set<string>, walked: boolean) {
+    among(others, walked) {
       for (const m of own) m.visible = walked;
       for (const [id, m] of floorsDrawn) m.visible = walked && !others.has(id);
     },

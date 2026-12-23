@@ -10,6 +10,7 @@ import { low } from "../campus/plan/floorBatch";
 import { buildingId } from "../campus/floors";
 import type { BuiltFloor, CampusScene } from "../campus/scene";
 import { indoorModel } from "../explore/indoor/carve";
+import { compiled } from "../explore/indoor/toGpu";
 import { cell } from "../geometry";
 import { patch } from "../life/hooks";
 import type { Stage } from "../stage";
@@ -64,8 +65,8 @@ const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
 const FIXED = new Set([...KIT, ...STRETCH, "shaft", "guard", "cap", "tread", "tread_edge", "ramp", "ramp_end", "handrail"]);
 
 /** Instances sharing one matrix list: `base` holds their matrices relative to their floor, which restackProps follows;
- * `shaft`: as high as the walls where they are cut low; `tint` their colours, for tinted kinds. */
-interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; stretch: boolean; shaft: boolean; tint?: Float32Array }
+ * `own`: those floors, each once; `shaft`: as high as the walls where they are cut low; `tint` their colours, for tinted kinds. */
+interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; own: BuiltFloor[]; stretch: boolean; shaft: boolean; tint?: Float32Array }
 
 /** Explore leaves out the props its own scenery replaces (explore/indoor/floor.ts): those of floor f at x, z. Set before the next restack. */
 export const propMask = new Set<(f: BuiltFloor, x: number, z: number) => boolean>();
@@ -85,7 +86,7 @@ export const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
 });
 
 /** `hidden(code)`: the building's exterior model (opaque) is shown, so its props are left out. */
-export function propMeshes({ scene, camera, redraw, part, invalidateAO }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
+export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO }: Stage, campus: CampusScene, hidden: (code: string) => boolean) {
   // lazy: every building with props has an opaque exterior, so skip fetching props.json (3.7 MB) and ~30 interior glbs
   // until an interior is actually opened (or a route asks for stairs)
   const getProps = once<Record<string, Prop[]>>("/props.json");
@@ -193,6 +194,7 @@ export function propMeshes({ scene, camera, redraw, part, invalidateAO }: Stage,
         else put(p.kind === "washroom" ? "washroom_sign" : p.kind, x, 0, z, rot);
       }
     }
+    const made: PropSet[] = [], homes: [THREE.InstancedMesh, THREE.Object3D][] = [];
     for (const { k, m, floors, c } of at.values()) {
       const shared = new THREE.InstancedBufferAttribute(new Float32Array(m.length), 16); // one upload for all the kind's materials
       const parts = k === "door" ? [...glbs.door, ...farDoor] : glbs[k] ?? PARTS[k];
@@ -201,18 +203,22 @@ export function propMeshes({ scene, camera, redraw, part, invalidateAO }: Stage,
       const ims = parts.map(([geo, mat]) => {
         const im = Object.assign(new THREE.InstancedMesh(geo, mat, floors.length), { instanceMatrix: shared, instanceColor: colours ?? null, name: "props", matrixAutoUpdate: false }); // at the origin for good
         if (k === "door") im.userData.far = mat === farDoor[0][1];
-        (FIXED.has(k) ? scene : part("indoor")).add(im);
+        homes.push([im, FIXED.has(k) ? scene : part("indoor")]);
         return im;
       });
-      propSets.push({ ims, base: new Float32Array(m), floors, stretch: STRETCH.has(k), shaft: k === "shaft", tint });
+      made.push({ ims, base: new Float32Array(m), floors, own: [...new Set(floors)], stretch: STRETCH.has(k), shaft: k === "shaft", tint });
     }
+    for (const m of new Set(homes.map(([im]) => im.material as THREE.Material))) lampLit(m);
+    // their shaders first: left to the frame that shows them, they hold it up for a tenth of a second each
+    await compiled({ renderer, scene, camera }, Object.assign(new THREE.Group(), { children: homes.map(([im]) => im) }));
+    propSets.push(...made);
+    for (const [im, home] of homes) home.add(im);
     if (boards.length) {
       signs = { boards: signBoards(boards), floors: boardFloors };
       part("indoor").add(signs.boards.mesh);
     }
     const panels = leonPanels(stairs);
-    if (panels.length) part("indoor").add((leon = leonWall(panels)).mesh);
-    for (const m of new Set([...propSets.flatMap((s) => s.ims), ...(leon ? [leon.mesh] : [])].map((im) => im.material as THREE.Material))) lampLit(m);
+    if (panels.length) part("indoor").add((leon = leonWall(panels)).mesh), lampLit(leon.mesh.material as THREE.Material);
     restack = true;
     redraw();
   }
@@ -238,12 +244,18 @@ export function propMeshes({ scene, camera, redraw, part, invalidateAO }: Stage,
     signs?.boards.place((i) => (shown(signs!.floors[i]) ? campus.y(signs!.floors[i]) : null));
     leon?.place((f) => (shown(f) ? campus.y(f) : null));
     const cut = new Set([...campus.buildings()].flatMap((b) => b.floors).filter((f) => low(f.group)));
-    for (const { ims, base, floors, stretch, shaft, tint } of propSets) {
+    const masks = [...propMask];
+    for (const { ims, base, floors, own, stretch, shaft, tint } of propSets) {
+      // an empty set (its floors behind their exterior models: most of the campus) still costs its draw set-up, so hide it
+      if (!own.some(shown)) {
+        for (const im of ims) (im.count = 0), (im.visible = false), (im.boundingSphere ??= new THREE.Sphere());
+        continue;
+      }
       const colours = ims[0].instanceColor;
       const a = ims[0].instanceMatrix.array as Float32Array;
       let n = 0;
       floors.forEach((f, i) => {
-        if (!shown(f) || [...propMask].some((hide) => hide(f, base[16 * i + 12], base[16 * i + 14]))) return;
+        if (!shown(f) || masks.some((hide) => hide(f, base[16 * i + 12], base[16 * i + 14]))) return;
         const o = 16 * n++;
         a.set(base.subarray(16 * i, 16 * i + 16), o);
         if (tint) colours!.array.set(tint.subarray(3 * i, 3 * i + 3), (3 * o) / 16);
@@ -256,7 +268,6 @@ export function propMeshes({ scene, camera, redraw, part, invalidateAO }: Stage,
       });
       ims[0].instanceMatrix.needsUpdate = true;
       if (colours) colours.needsUpdate = true;
-      // an empty set (its floors behind their exterior models: most of the campus) still costs its draw set-up, so hide it
       for (const im of ims) (im.count = n), (im.visible = n > 0), im.computeBoundingSphere();
     }
   }

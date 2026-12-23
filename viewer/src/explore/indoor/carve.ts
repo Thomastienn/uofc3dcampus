@@ -4,6 +4,8 @@ import * as THREE from "three";
 import type { Point } from "../../../../schema/floorplan";
 import { fragDecl, world } from "../../life/glsl.ts";
 import { onSurface, patch } from "../../life/hooks.ts";
+import { atOnce } from "../../paced.ts";
+import { distances, fill } from "./raster.ts";
 
 const uniforms = {
   cfCarve: { value: null as THREE.Texture | null },
@@ -88,35 +90,22 @@ export function carve(floors: Storey[]) {
   if (!(x1 > x0)) return;
   x0 -= 1, z0 -= 1, x1 += 1, z1 += 1;
   const scale = Math.min(1 / STEP, SIZE / Math.max(x1 - x0, z1 - z0));
-  const canvas = Object.assign(document.createElement("canvas"), { width: Math.ceil((x1 - x0) * scale), height: Math.ceil((z1 - z0) * scale) });
-  const c = canvas.getContext("2d")!;
-  c.setTransform(scale, 0, 0, scale, -x0 * scale, -z0 * scale);
-  c.globalCompositeOperation = "lighter";
-  c.lineWidth = 2 * EDGE;
+  const grid = { w: Math.ceil((x1 - x0) * scale), h: Math.ceil((z1 - z0) * scale), x0, z0, scale }, data = new Uint8Array(4 * grid.w * grid.h), words = new Uint32Array(data.buffer);
+  const paint = (channel: number) => (from: number, to: number) => { for (let i = from; i < to; i++) words[i] |= 0xff << (8 * channel); };
+  const apart = floors.map(({ low }) => Math.abs(low - floors[0].low) > LEVEL);
+  floors.forEach(({ outline }, i) => { if (!apart[i]) fill(grid, outline, (from, to) => words.fill(0xff, from, to)); }); // the red ones first, over nothing: whole rows at once
   const bands = [[Infinity, -Infinity], [Infinity, -Infinity]]; // m: low and high of the red and the green floors
-  for (const { outline: o, low, high, pit } of floors) {
-    const k = +(Math.abs(low - floors[0].low) > LEVEL), band = bands[k];
-    const path = new Path2D();
-    for (let i = 0; i < o.length; i += 4) {
-      if (!i || o[i] !== o[i - 2] || o[i + 1] !== o[i - 1]) path.moveTo(o[i], o[i + 1]);
-      path.lineTo(o[i + 2], o[i + 3]);
-    }
-    c.fillStyle = c.strokeStyle = k ? "#00ff00" : "#ff0000";
-    c.fill(path, "evenodd");
-    c.stroke(path);
-    c.fillStyle = "#0000ff";
-    for (const ring of pit) {
-      c.beginPath();
-      for (const [x, z] of ring) c.lineTo(x, z);
-      c.fill();
-    }
+  floors.forEach(({ outline, low, high, pit }, n) => {
+    const k = +apart[n], band = bands[k];
+    if (k) fill(grid, outline, paint(k));
+    atOnce(distances(grid, outline, EDGE + 1 / scale, (i, d) => { data[4 * i + k] = Math.max(data[4 * i + k], 255 * Math.min(1, EDGE * scale - d + 0.5)); }));
+    for (const ring of pit) fill(grid, ring.flatMap((a, i) => [...a, ...ring[(i + 1) % ring.length]]), paint(2));
     band[0] = Math.min(band[0], low), band[1] = Math.max(band[1], high);
-  }
+  });
   uniforms.cfCarveY.value.set(...bands[0] as [number, number], ...(bands[1][0] < bands[1][1] ? bands[1] : [0, 0]) as [number, number]);
-  const map = new THREE.CanvasTexture(canvas);
-  map.flipY = false;
-  map.generateMipmaps = false;
-  map.minFilter = THREE.LinearFilter;
+  const map = new THREE.DataTexture(data, grid.w, grid.h);
+  map.minFilter = map.magFilter = THREE.LinearFilter;
+  map.needsUpdate = true;
   uniforms.cfCarve.value = map;
-  uniforms.cfCarveRect.value.set(x0, z0, canvas.width / scale, canvas.height / scale);
+  uniforms.cfCarveRect.value.set(x0, z0, grid.w / scale, grid.h / scale);
 }

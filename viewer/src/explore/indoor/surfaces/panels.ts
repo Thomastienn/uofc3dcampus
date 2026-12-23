@@ -3,6 +3,7 @@ import * as THREE from "three";
 import type { Point, SpaceKind } from "../../../../../schema/floorplan";
 import { SHELL_H, SILL } from "../../../campus/building.ts";
 import type { BuiltFloor } from "../../../campus/scene";
+import type { Steps } from "../../../paced.ts";
 import type { DoorSet } from "./doorSets.ts";
 import { kindOf, type Face } from "./faces.ts";
 import { BAY, finishes } from "./finishes.ts";
@@ -16,7 +17,7 @@ const rowOf = (f: Face): Row => (f.space && ROWS[kindOf(f.space)!]) ?? "room";
 /** Reuse walkClip's live door planes. Each face between two openings is a textured
  * rectangle, so its baseboard and panelling disappear with the opened door.
  * `lining`: outer walls to close above walkClip's sill. */
-export function paneling(group: THREE.Group, f: BuiltFloor, all: Face[], glazing: Glazing, doors: DoorSet[], lining: number[], surround: [Point, Point][], wall?: THREE.Mesh) {
+export function* paneling(group: THREE.Group, f: BuiltFloor, all: Face[], glazing: Glazing, doors: DoorSet[], lining: number[], surround: [Point, Point][], wall?: THREE.Mesh): Steps<void> {
   const pos: number[] = [], uv: number[] = [], color: number[] = [];
   /** A flat piece from a to b (ground plan) between two heights. */
   function panel(row: Row, ax: number, az: number, bx: number, bz: number, low: number, high = SHELL_H) {
@@ -38,6 +39,7 @@ export function paneling(group: THREE.Group, f: BuiltFloor, all: Face[], glazing
     }
   }
   for (const face of all) {
+    yield;
     const { x, z, ux, uz, nx, nz, length, panes } = face, row = rowOf(face), lift = face.shared ? LIFT : 0;
     const at = (s: number, off = lift): Point => [x + ux * s + nx * off, z + uz * s + nz * off];
     let done = 0;
@@ -58,6 +60,7 @@ export function paneling(group: THREE.Group, f: BuiltFloor, all: Face[], glazing
   // Avoid looking into empty space past a traced plan's movement bounds.
   for (const [a, b] of surround) panel("room", ...a, ...b, 0);
   // A doorway in the drawing breaks the whole wall up to the ceiling. Close it over the door, level with the wall on both sides.
+  yield;
   for (const { x, z, rot, width, sides } of doors) for (const { off, face } of sides) {
     const ux = Math.cos(rot) * width / 2, uz = -Math.sin(rot) * width / 2, cx = x + Math.sin(rot) * off, cz = z + Math.cos(rot) * off;
     panel(face ? rowOf(face) : "room", cx - ux, cz - uz, cx + ux, cz + uz, 2.2);

@@ -5,11 +5,13 @@ import type { Area } from "../../../campus/selection/underTap.ts";
 import type { BuiltFloor } from "../../../campus/scene";
 import { triangulate } from "../../../geometry.ts";
 import type { Cut } from "../../hall/plan.ts";
+import type { Steps } from "../../../paced.ts";
 import type { Fixture } from "../lighting";
 import { triangles as cutTriangles, without } from "../../stairs/wells.ts";
 import { kindOf, type Face } from "./faces.ts";
-import { BAY, finishes, occlusion } from "./finishes.ts";
+import { BAY, finishes } from "./finishes.ts";
 import { look, mix } from "./palette.ts";
+import { occlusion } from "./shade.ts";
 
 export const CEILING = 3.2;
 /** What the stairs and the ways to other buildings leave out of a floor and of the ceiling over it, as convex outlines. */
@@ -84,7 +86,7 @@ export function bands(all: Face[]): Point[][] {
   });
 }
 
-export function slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Float32Array, plan: ReturnType<typeof slabPlan>, lights: Fixture[], cut?: Cut, gone?: Gone) {
+export function* slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Float32Array, plan: ReturnType<typeof slabPlan>, lights: Fixture[], cut?: Cut, gone?: Gone): Steps<void> {
   const { x, z, span, angle } = plan, building = f.id.split("/")[0], maps = finishes(building), { accent, frame } = look(building);
   const cos = Math.cos(angle), sin = Math.sin(angle);
   /** `parts`: triangles, their colour and the size of the pattern on them. */
@@ -107,7 +109,9 @@ export function slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Flo
     g.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
     return g;
   }
-  const aoMap = occlusion(walls, x, z, span, lights);
+  yield;
+  const aoMap = yield* occlusion(walls, x, z, span, lights);
+  yield;
   // The hall's drawing replaces the floor under the court and the ceiling over the open hall (clip boxes, as walkClip's doorway).
   function slab(g: THREE.BufferGeometry, y: number, map: THREE.Texture, aoMapIntensity: number, away?: THREE.Plane[]) {
     const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, aoMap, aoMapIntensity, vertexColors: true, side: THREE.DoubleSide,
@@ -120,6 +124,7 @@ export function slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Flo
   // Between the spaces (a doorway) the floor is a dark threshold. Traced plans are too rough for that.
   const base = slab(geometry([{ triangles: plan.triangles, color: spaces.length && !plan.surround.length ? mix(frame, "#8a8a86", 0.4) : undefined }]), 0.005, maps.corridor, 1, cut?.floor);
   base.renderOrder = -4;
+  yield;
   // The spaces lie flat on each other: drawn larger first (corridors, then the rooms on them) without depth, right after the slab that has it.
   const lay = (kinds: (Area["kind"])[], tint: (a: Area) => { color?: string; scale?: number }) => spaces.filter((a) => kinds.includes(kindOf(a))).reverse()
     .map((a) => ({ triangles: triangulate([grown(a.ring, 0.05)]), ...tint(a) }));
@@ -133,5 +138,6 @@ export function slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Flo
     mesh.material.depthWrite = false;
     mesh.renderOrder = i - 3;
   });
+  yield;
   slab(geometry([{ triangles: plan.ceiling }], gone?.ceiling), CEILING, maps.ceiling, 0.58, cut?.ceiling);
 }

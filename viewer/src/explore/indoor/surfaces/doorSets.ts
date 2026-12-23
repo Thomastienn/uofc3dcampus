@@ -1,6 +1,7 @@
 // The doors drawn on a walked storey, measured against the wall they stand in, so frame, head and the wall above read as one door.
 import type { NavGraph } from "../../../../../schema/floorplan";
 import type { BuiltFloor } from "../../../campus/scene";
+import { nearby } from "../nearby.ts";
 import type { Face } from "./faces.ts";
 
 /** `sides`: the two wall faces beside the door, metres off its middle along (sin rot, cos rot), low then high. */
@@ -10,11 +11,13 @@ const THICK = 0.6, HALF = 0.07; // m: the thickest wall looked for, and half the
 
 /** `skip`: a door something else draws. */
 export function doorSets(f: BuiltFloor, graph: NavGraph, all: Face[], skip: (x: number, z: number) => boolean): DoorSet[] {
+  const by = nearby(all.length, (i) => { const f = all[i]; return [f.x, f.z, f.x + f.ux * f.length, f.z + f.uz * f.length]; });
   return graph.nodes.flatMap((n) => {
     if (n.floorId !== f.id || n.kind !== "door" || n.rot == null || skip(...n.point)) return [];
     const [x, z] = n.point, rot = n.rot, width = n.w ?? 1, ux = Math.cos(rot), uz = -Math.sin(rot);
     let low = { off: -HALF, face: undefined as Face | undefined, far: Infinity }, high = { ...low, off: HALF };
-    for (const face of all) {
+    for (const i of by(x, z, x, z, width / 2 + 1)) { // the 30 cm past the opening's edge and THICK, with room to spare
+      const face = all[i];
       if (Math.abs(face.ux * ux + face.uz * uz) < 0.98) continue;
       const a = (face.x - x) * ux + (face.z - z) * uz, b = a + face.length * (face.ux * ux + face.uz * uz);
       const off = (face.x - x) * -uz + (face.z - z) * ux;

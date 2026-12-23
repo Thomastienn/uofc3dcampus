@@ -29,8 +29,10 @@ export function finish(c: CanvasRenderingContext2D, grain: number, light?: strin
     pixels.data[i + 1] += n;
     pixels.data[i + 2] += n;
   }
-  c.putImageData(pixels, 0, 0);
-  const t = new THREE.CanvasTexture(c.canvas);
+  const t = new THREE.DataTexture(pixels.data, c.canvas.width, c.canvas.height); // not the canvas: the browser would read that once more to send it
+  t.flipY = t.generateMipmaps = t.needsUpdate = true;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 8;

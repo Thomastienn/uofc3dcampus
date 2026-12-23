@@ -75,13 +75,14 @@ export function walkways(f: Pick<BuiltFloor, "id" | "rooms">, graph: NavGraph, l
   /** The ways off a spot, or off a few that make one crossing. Everything is on the way that reaches it in the fewest metres;
    *  no way leads through a locked door except to the rooms right behind it, nor through a room except to the rooms behind that. */
   function branches(from: number[]): Branch[] {
-    const d = new Float64Array(spots.length).fill(Infinity), via = new Int32Array(spots.length).fill(-1), done = new Set<number>();
+    const d = new Float64Array(spots.length).fill(Infinity), via = new Int32Array(spots.length).fill(-1), seen = new Uint8Array(spots.length), done: number[] = [];
     const heap = new Heap();
     for (const i of from) d[i] = 0, heap.push(0, i);
     while (heap.size) {
       const u = heap.pop();
-      if (done.has(u)) continue;
-      done.add(u);
+      if (seen[u]) continue;
+      seen[u] = 1;
+      done.push(u);
       const s = spots[u], leave = d[u] + (s.hall || s.door || !d[u] ? 0 : THROUGH);
       for (const [v, meters] of s.next) {
         if (leave >= THROUGH && spots[v].hall || s.locked && spots[v].place?.kind !== "room" || !(leave + meters < d[v])) continue;
