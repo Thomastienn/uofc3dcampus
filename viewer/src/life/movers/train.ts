@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { MAP_KINDS } from "../../map/ground/osmGround";
+import { railY } from "../../map/ground/rail/draw";
 import { onDressed } from "../hooks";
 import { mapLines, type Track } from "./lines";
 import { fleet, glbMesh, movers } from "./movers";
@@ -23,7 +24,9 @@ export function train(st: Stage) {
   });
   let runs: ReturnType<typeof run>[] = [];
   let cars: THREE.InstancedMesh[] = [], len = 0, asked = false;
-  const m = new THREE.Matrix4(), a = [0, 0, 0, 0], b = [0, 0, 0, 0];
+  const m = new THREE.Matrix4(), e = new THREE.Euler(), a = [0, 0, 0, 0], b = [0, 0, 0, 0];
+  /** Rail heads, where the wheels stand. */
+  const height = (x: number, z: number) => railY(x, z) ?? st.y(x, z) + MAP_KINDS.rail.y;
   /** A track's schedule for the train's middle, kept 1.5 cars off each end so the whole train is on the line. */
   const run = (t: Track) => {
     const p = path(t.pts), end = 1.5 * len;
@@ -75,7 +78,8 @@ export function train(st: Stage) {
           const c = end + s + k * len;
           sample(p, c - len / 2, a), sample(p, c + len / 2, b);
           const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2;
-          m.makeRotationY(Math.atan2(a[1] - b[1], b[0] - a[0])).setPosition(x, st.y(x, z) + MAP_KINDS.rail.y, z);
+          const ya = height(a[0], a[1]), yb = height(b[0], b[1]);
+          m.makeRotationFromEuler(e.set(0, Math.atan2(a[1] - b[1], b[0] - a[0]), Math.atan2(yb - ya, len), "YXZ")).setPosition(x, (ya + yb) / 2, z);
           im.setMatrixAt(im.count++, m);
         }
       }

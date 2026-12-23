@@ -125,15 +125,15 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   ...UC_RACKS.map((at) => ({ kind: "bike_rack", at, dir: null })),
 ];
 
-/** OSM props, gates and barriers (by their first point), surveyed lamps and LiDAR trees left out, as "lat,lon". */
+/** OSM props, gates and barriers (by their first point) and surveyed lamps left out, as "lat,lon". */
 export const DROPPED = new Set([
   "51.078166,-114.1311025", "51.078149,-114.1310887", // MSC picnic tables: indoor food-court seating (Street View 2018)
   "51.0767708,-114.1315113", "51.0767464,-114.131518", // the Dining Centre flagpoles, marked as lamps on the aerial
   "51.0778097,-114.1282591", "51.0779555,-114.1283932", // Swann Mall banner lamps (furniture.ts)
-  // University station: railings, gates and the light pole models/STN_UNIVERSITY draws, and two wire poles LiDAR took for trees (aerial Sep 2026)
+  // University station: railings, gates and the light pole models/STN_UNIVERSITY draws
   "51.0803366,-114.1231944", "51.0803263,-114.1232282", "51.0803163,-114.1232612",
   "51.0803204,-114.1232476", "51.0803243,-114.1232348", "51.0803287,-114.1232205", "51.0803341,-114.1232025",
-  "51.079654,-114.1226654", "51.080361,-114.123122", "51.079686,-114.122578",
+  "51.079654,-114.1226654",
 ]);
 
 /** EEEL north plaza bollards are stainless posts, not the yellow default (Street View): [lat0, lat1, lon0, lon1]. */

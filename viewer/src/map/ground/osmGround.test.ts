@@ -15,12 +15,6 @@ test("ribbon covers a segment with one quad and rounds both ends", () => {
   assert.deepEqual(r[0].map(([x, z]) => [x, Math.abs(z)]), [[0, 2], [10, 2], [10, 2], [0, 2]]);
 });
 
-test("a tree at a dropped point is not planted, one beside it is", () => {
-  const at = (lat: number, lon: number): [number, number, number, string] => [lat, lon, 6, "c"];
-  const { trees } = bakeOsmGround({ areas: [], lines: [], trees: [], stops: [], stations: [], trainStops: [], lots: [], lidar: [at(51.080361, -114.123122), at(51.0805, -114.1235)] });
-  assert.equal(trees.length, 4);
-});
-
 test("a canopy above a path does not plant a trunk in it, while a nearby tree remains", () => {
   const { trees } = bakeOsmGround({
     areas: [], trees: [], stops: [], stations: [], trainStops: [], lots: [],

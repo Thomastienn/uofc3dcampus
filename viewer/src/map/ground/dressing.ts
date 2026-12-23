@@ -15,6 +15,8 @@ import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
 import { foliage, leafShadow } from "./instancing/foliage";
 import { isFruit, isLeaf, overTrim } from "../../life/nature/kinds";
 import { gotBanks, type Banks } from "./snowbanks";
+import { drawRail, railY } from "./rail/draw";
+import type { Railway } from "./rail/line";
 import { stopSigns } from "./stopSigns";
 import { hash, pickTree, type Variant } from "./instancing/variants";
 
@@ -45,10 +47,11 @@ export async function loadMap(st: Stage) {
   let stops!: Marks["stops"];
   let trains!: Marks["trains"];
   {
-    const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; propY?: Record<string, number[]>; movers?: MoverLines; banks?: Banks }>("/bin/osm.bin");
+    const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; propY?: Record<string, number[]>; movers?: MoverLines; banks?: Banks; rail?: Railway }>("/bin/osm.bin");
     addAll(ground, head.ground.flatMap((p) => mapSquares(buf, body, p)));
     gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
+    drawRail(st, head.rail);
     ({ stops, trains } = head.marks);
     treePts = Array.from({ length: head.trees.length / 4 }, (_, i) =>
       ({ x: head.trees[4 * i], z: head.trees[4 * i + 1], h: head.trees[4 * i + 2], want: head.treeKinds[head.trees[4 * i + 3]] }));
@@ -107,8 +110,8 @@ export async function loadMap(st: Stage) {
     }
     for (const list of cells.values()) {
       const im = new THREE.InstancedMesh(k.geo, k.mat, list.length);
-      list.forEach(({ x, z, turn, size = 1, color, y = MAP_KINDS.rail.y }, i) => {
-        m.position.set(x, st.y(x, z) + y, z);
+      list.forEach(({ x, z, turn, size = 1, color, y }, i) => {
+        m.position.set(x, y === undefined ? (railY(x, z) ?? st.y(x, z) + MAP_KINDS.rail.y) : st.y(x, z) + y, z);
         m.rotation.y = turn;
         m.scale.setScalar(size);
         m.updateMatrix();

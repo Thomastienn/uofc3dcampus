@@ -115,3 +115,18 @@ Placed by viewer/src/map/ground/outdoor.ts.
 | bench_platform | 3.3 x 1.5 m, 0.45 m high: weathered boards on a precast base | [seen] SV west of Administration; footprint [aerial] (tapered in life, drawn square) |
 | picnic_grey | grey board table 1.9 x 0.8 m, a separate bench each side | [seen] SV Science B court and EEEL east door |
 | manhole, catch_basin | iron cover 0.85 m; grate 0.65 m, both flat in the paving | position and size [aerial]; pattern [inferred] |
+
+## Railway
+
+The Red Line beside campus, drawn by viewer/src/map/ground/rail/ (survey.ts holds the positions). Images were viewed only.
+
+| Part | Look | Source |
+|---|---|---|
+| positions | 89 poles, signals, cabinets, barriers, slab track, crossings, to about 0.3 m | [seen] City of Calgary orthophoto, 7.5 cm, July and August 2025 (tiles.arcgis.com, CurrentOrthophoto_WMASP) |
+| ties | concrete, every 0.68 m | spacing [seen] same photo, by Fourier transform at five places; size 2.5 x 0.25 m [inferred] |
+| rails | 1.435 m gauge, bright head, rusty sides | [osm] gauge; [seen] Street View, Jul 2026; 0.17 m high [inferred] |
+| bed | tan-grey ballast; concrete slab in the cut south of University, at Banff Trail and on the Charleswood Drive bridge | [seen] orthophoto |
+| poles | round galvanized, 7.8 m over the rails, two clamps, a top tie, a raking tube and a steady arm; centre poles hold both tracks | [seen] Street View, Jul 2026; height judged against a 3.8 m train |
+| wires | contact 5.0 m, messenger 6.2 m with droppers, feeder at the pole tops | [seen] arrangement, same; heights and sag [inferred] |
+| barriers | concrete, 0.85 m, both sides of the median | [seen] same |
+| cut | concrete walls with a chain-link fence on top | [seen] Street View, 51.07749, -114.12129, Jul 2026 |
