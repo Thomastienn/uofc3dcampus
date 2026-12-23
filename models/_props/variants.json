@@ -306,5 +306,9 @@
   {
     "kind": "cabinet_green",
     "weight": 1
+  },
+  {
+    "kind": "stop_post",
+    "weight": 1
   }
 ]

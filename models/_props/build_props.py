@@ -5,7 +5,7 @@
 Writes models/_props/<kind>.glb, <kind>_md.glb, <kind>_lo.glb, variants.json, props.blend and renders/overview.png
 (propkit, models/_tools/PROPS.md). Kinds: the ones scripts/osm_kinds.py prop() emits, the ones viewer/src/map/ground/outdoor.ts
 places by hand, plug_post (viewer/src/map/ground/osmGround.ts park(): stall heads of main campus lots) and the bus
-stop pieces viewer/src/map/ground/dressing.ts instances (bus_shelter, bus_sign, shelter_bench).
+stop pieces viewer/src/map/ground/dressing.ts instances (bus_shelter, bus_sign, shelter_bench, stop_post).
 Frame: +X right, +Y back, +Z up, origin on the ground at the footprint centre; the front (a sitter's view, a lamp
 arm, a board face) points -Y, which the glTF export turns into three.js +z. PIVOTS keep their origin at the pole or
 at the shelter origin instead. Sizes and looks: refpack/REFS.md; drawing code: props_*.py, propparts.py.
@@ -33,6 +33,7 @@ from props_site_ne import (bench_platform, bench_slab, catch_basin, manhole, pic
                            rock_upright, rolloff, sign_accessible, sign_crosswalk, util_cabinet)
 from props_site_sw import (bleacher_small, boat_rack, cabinet_green, dumpster, dumpster_grey, mailbox_red,  # noqa: E402
                            pay_kiosk, planter_drum, player_shelter, scooter, sign_fire_lane)
+from props_transit import stop_post  # noqa: E402
 
 KINDS = {"lamp": lamp, "road_lamp": road_lamp, "bench": bench, "bench_backless": bench_backless, "bike_rack": bike_rack,
          "picnic_table": picnic_table, "bollard": bollard, "waste_basket": waste_basket, "hydrant": hydrant,
@@ -55,7 +56,8 @@ KINDS = {"lamp": lamp, "road_lamp": road_lamp, "bench": bench, "bench_backless":
          "rock_upright": rock_upright, "picnic_grey": picnic_grey,
          "dumpster": dumpster, "dumpster_grey": dumpster_grey, "sign_fire_lane": sign_fire_lane, "pay_kiosk": pay_kiosk,
          "mailbox_red": mailbox_red, "scooter": scooter, "boat_rack": boat_rack, "player_shelter": player_shelter,
-         "bleacher_small": bleacher_small, "planter_drum": planter_drum, "cabinet_green": cabinet_green}
+         "bleacher_small": bleacher_small, "planter_drum": planter_drum, "cabinet_green": cabinet_green,
+         "stop_post": stop_post}
 # props are placed by kind (OSM tags, outdoor.ts, bus stops), never picked at random: every weight is 1
 VARIANTS = [{"kind": k, "weight": 1} for k in KINDS]
 # origin at a pivot, not the bbox centre: the pole under a lamp arm, a flag, a signal arm or a sign; the bench sits at the shelter's origin

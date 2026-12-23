@@ -14,6 +14,7 @@ import { bakeBuilding, planFilter, type Campus, type LayoutEntry } from "../src/
 import { quantize, type Batch } from "../src/geometry.ts";
 import { findDoors } from "../src/explore/doors.ts";
 import { bakeOsmGround } from "../src/map/ground/osmGround.ts";
+import { BUS_LOOP } from "../src/map/ground/outdoor.ts";
 import { moverLines } from "../src/life/movers/lines.ts";
 import { railway } from "../src/map/ground/rail/line.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
@@ -227,7 +228,7 @@ if (existsSync(DATA + "graph/campus.json")) {
 // bus routes: data/osm_bus.json from scripts/fetch_osm.py bus; street lights OSM lacks: data/lamps.json from scripts/fetch_lamps.py
 if (existsSync(DATA + "osm_ground.json")) {
   const osm = read("osm_ground.json");
-  const doc = { ...osm, props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
+  const doc = { ...osm, areas: [...osm.areas, BUS_LOOP], props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
     homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring),
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
     spaces: existsSync(DATA + "osm_all.json") ? read("osm_all.json").elements.filter((e: { line?: number[][]; tags?: Record<string, string> }) => e.line && e.tags?.parking_space === "disabled")

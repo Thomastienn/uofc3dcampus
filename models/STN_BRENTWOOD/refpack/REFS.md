@@ -48,6 +48,20 @@ the same portal stands in 2026).
 | steel gable portico at the doors | removed, gone in 2026 | sv_NE_gable, sv_SE_plaza |
 | deck at z 6.7 | deck at z 5.9 | sv_NE_B, lidar |
 
+## Changed 2026-12-23 (platform furniture)
+
+Street View Jul 2026, panos 06daI0AffwDrMnTd_LHCXA (NE) and 3N3--JPEADsSAuvC-awkZQ (SW), at narrow fields of view; positions along u from the
+City aerial of Sep 2026 turned into the station frame.
+
+| Added | Basis |
+|---|---|
+| navy sign bands between the canopy columns, some lettered Brentwood or Exit | [seen]; which bay says what [inferred] |
+| navy name boards on two posts across the tracks | SW side at u -51, -25, 1 [seen aerial]; NE at u 0 [seen], -25 and -51 [inferred, in shadow] |
+| map boards under a navy head at u -74 and -31; cabinets at u -45 | [seen aerial; the -31 one also in Street View] |
+| twin lamps on the open NW end, every 7.3 m, a name sign on some poles | [seen aerial, Street View]; height 5 m [inferred] |
+| two displays under the canopy, blue recycling boxes and bins | [seen]; their u to about 2 m |
+| bridge piers at v -55 and -71.5 (were -49, -71) | [seen] bearings from panos oYVh2edECfckPAhTOP7KgA; one ray each, about 1 m |
+
 ## OSM ways used
 
 | Way | Tags | Used for |

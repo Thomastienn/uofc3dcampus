@@ -29,6 +29,7 @@ Three LOD tiers per kind (propkit, models/_tools/PROPS.md): hi adds the small pa
 | bus_shelter | Calgary Transit shelter 3.8 x 1.7 x 2.54 m on a pad: square aluminium posts, pale green glass on the back, ends and left half of the front, dark blue waist line, low vaulted glass roof, route map case on the back glass, stop sign pole beside the right end | look [seen] Street View (UC Geospatial) Jul 2026, campus bus terminal 51.07609,-114.12695; footprint as viewer/src/map/ground/dressing.ts; map case after a Calgary Transit case at the airport (Commons, Calgary_Transit_bay_32), its place in the shelter [inferred] |
 | bus_sign | grey pole 2.8 m, blue plate 0.45 x 0.55 m at 2.55 m (route face drawn by the viewer), timetable case | as dressing.ts sign(); Calgary Transit blue [inferred] |
 | shelter_bench | 2.2 x 0.4 m grey seat with a rolled front edge and drain slots on two pedestals, in front of the shelter's back glass, origin at the shelter origin | grey seat on a pedestal [seen] same view; slots [inferred]; bench=yes stops |
+| stop_post | terminal stop post 3.95 m: square galvanized post, white route plate 0.55 x 0.6 m over a smaller stop plate, both faces (lettering drawn by the viewer), timetable case | Brentwood bus loop [seen City aerial Sep 2026, Flickr jk-yyc Jan 2025 - Feb 2026, Street View Jul 2026: ../STR_BRENTWOOD_BUS/refpack/REFS.md]; plate sizes about 10 cm |
 
 The outdoor gym station has no kind here: models/SPT_FITNESS_DC covers it.
 

@@ -40,27 +40,41 @@ export function kerb(p: Point, roads: Seg[], max = 30, gap = 1.5) {
 }
 
 /** Width and depth (m) of the kinds too long to place by a spot half a metre square. */
-const SIZE: Record<string, [number, number]> = { bus_shelter: [5.4, 1.8], bike_rack: [3.8, 0.8], dumpster: [2.1, 1.7], dumpster_grey: [2.1, 1.7], rolloff: [5.7, 2.5], util_cabinet: [1.7, 1.4],
+export const SIZE: Record<string, [number, number]> = { bus_shelter: [5.4, 1.8], bike_rack: [3.8, 0.8], dumpster: [2.1, 1.7], dumpster_grey: [2.1, 1.7], rolloff: [5.7, 2.5], util_cabinet: [1.7, 1.4],
   boat_rack: [4.2, 4.6], player_shelter: [4.1, 1.6], bleacher_small: [5.2, 3.2], planter_drum: [3, 3] }; // the drum is round: a square inside it
 const GAP = 0.1; // m left beside a thing
 const REACH = 4, NUDGE = 1.75; // m: how far a thing may leave its mapped spot; a surveyed post only for a path, as it may well stand on one
 const POST = /lamp|signal|flagpole/;
 const APART = 0.6; // m between two things moved
+const SHELTER = "bus_shelter"; // two stops mapped side by side: the second one's shelter moves up to its own length and a half
+
+/** Whether two convex outlines overlap: no edge of either has the other wholly outside it. */
+export const overlap = (a: Point[], b: Point[]) => [[a, b], [b, a]].every(([p, q]) => p.every(([x, z], i) => {
+  const [ex, ez] = p[(i + 1) % p.length], side = ([u, v]: Point) => (ex - x) * (v - z) - (ez - z) * (u - x), s = Math.sign(side(p[(i + 2) % p.length]));
+  return q.some((c) => side(c) * s > 0);
+}));
+/** Corners of a w by d thing standing at p, turned by turn. */
+export const outline = ([x, z]: Point, turn: number, [w, d]: [number, number]): Point[] => {
+  const c = Math.cos(turn), s = Math.sin(turn);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]): Point => [x + (i * w * c + j * d * s) / 2, z + (-i * w * s + j * d * c) / 2]);
+};
 
 /** Moves mapped spots clear of the ways and buildings: roads and paths as drawn, `homes` the building outlines. */
 export function settler(roads: Seg[], paths: Seg[], homes: Point[][] = []) {
-  const spots = new Map<string, Point | null>(), taken: Point[] = [];
+  const spots = new Map<string, Point | null>(), taken: Point[] = [], shelters: Point[][] = [];
   /** The spot nearest p where a `kind` turned by `turn` stands clear of everything, or else of the roads and buildings; p when none
-   *  is near; null inside a building with none near (a rack in a parkade), where nothing is drawn. Two things mapped on one spot stay together. */
+   *  is near; null inside a building with none near (a rack in a parkade), where nothing is drawn. Two things mapped on one spot stay together, bar shelters. */
   return (p: Point, turn: number, kind: string): Point | null => {
     const known = spots.get(p.join());
-    if (known !== undefined) return known;
-    const size = SIZE[kind], [w, d] = size ?? [0.5, 0.5], c = Math.cos(turn), s = Math.sin(turn), far = REACH + w;
+    if (known !== undefined && kind !== SHELTER) return known;
+    const size = SIZE[kind], [w, d] = size ?? [0.5, 0.5], c = Math.cos(turn), s = Math.sin(turn);
+    const clear = (q: Point) => kind !== SHELTER || !shelters.some((o) => overlap(outline(q, turn, size), o));
+    const reach = clear(p) ? REACH : 1.5 * w, far = reach + w;
     const foot = [-0.5, 0, 0.5].flatMap((i) => [-0.5, 0, 0.5].map((j): Point => [i * w * c + j * d * s, -i * w * s + j * d * c]));
     const near = (ways: Seg[]) => ways.filter((b) => segDist(p, b) < b[2] + far);
     const cars = near(roads), all = [...cars, ...near(paths)];
     const by = homes.filter((h) => inside(p, h) || h.some((a, i) => i && segDist(p, [h[i - 1], a, 0]) < far));
-    const free = (q: Point, ways: Seg[]) => foot.every(([x, z]) => {
+    const free = (q: Point, ways: Seg[]) => clear(q) && foot.every(([x, z]) => {
       const f: Point = [q[0] + x, q[1] + z];
       return ways.every((b) => segDist(f, b) >= b[2] + GAP) && !by.some((h) => inside(f, h));
     });
@@ -78,8 +92,9 @@ export function settler(roads: Seg[], paths: Seg[], homes: Point[][] = []) {
       return null;
     };
     const spot = free(p, all) ? p : (kind === "road_lamp" && !free(p, cars) ? back() : null)
-      ?? find(all, POST.test(kind) ? NUDGE : REACH) ?? (free(p, cars) ? p : find(cars, REACH)) ?? (by.some((h) => inside(p, h)) ? null : p);
+      ?? find(all, POST.test(kind) ? NUDGE : reach) ?? (free(p, cars) ? p : find(cars, reach)) ?? (by.some((h) => inside(p, h)) ? null : p);
     if (spot) taken.push(spot);
+    if (spot && kind === SHELTER) shelters.push(outline(spot, turn, size));
     spots.set(p.join(), spot);
     return spot;
   };

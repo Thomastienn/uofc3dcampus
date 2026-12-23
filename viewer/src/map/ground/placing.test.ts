@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Point } from "../../../../schema/floorplan";
-import { project } from "./osmGround.ts";
-import { kerb, props, settler, type Seg } from "./placing.ts";
+import { bakeOsmGround, project } from "./osmGround.ts";
+import { kerb, outline, overlap, props, settler, SIZE, type Seg } from "./placing.ts";
 
 const put = (items: Parameters<typeof props>[0], paths: Seg[] = []) => props(items, paths, project, settler([], paths));
 
@@ -101,4 +102,20 @@ test("a dumpster clears the road with its whole footprint", () => {
   const road: Seg[] = [[[0, -50], [0, 50], 4]];
   const [x] = props([{ kind: "dumpster", at: [51.078, -114.13 + 3 / 69859.6], dir: 90 }], road, project, settler(road, [])).dumpster;
   assert.ok(x - 0.85 >= 4, `${x}`);
+});
+
+test("shelters of stops mapped side by side or on one spot stand apart", () => {
+  const settle = settler([[[-50, -5], [50, -5], 3]], []), size = SIZE.bus_shelter;
+  const at = [[0, 0], [2, 0.5], [0, 0]].map((p) => outline(settle(p as Point, 0, "bus_shelter")!, 0, size));
+  assert.ok(!overlap(at[0], at[1]) && !overlap(at[0], at[2]) && !overlap(at[1], at[2]));
+  assert.ok(overlap(at[0], outline([1, 0], 1, size)));
+});
+
+test("no two bus shelters of the map stand in each other, and each terminal stop has its own post", () => {
+  const { marks: { stops } } = bakeOsmGround(JSON.parse(readFileSync(new URL("../../../../data/osm_ground.json", import.meta.url), "utf8")));
+  const all = stops.filter((s) => s.shelter && !s.post).map((s) => ({ s, o: outline([s.x, s.z], s.turn, SIZE.bus_shelter) }));
+  for (const [i, a] of all.entries()) for (const b of all.slice(0, i)) assert.ok(!overlap(a.o, b.o), `${a.s.name} ${a.s.ref} and ${b.s.name} ${b.s.ref}`);
+  const posts = stops.filter((s) => s.post);
+  assert.equal(posts.length, 11);
+  for (const [i, a] of posts.entries()) for (const b of posts.slice(0, i)) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 2, `${a.ref} and ${b.ref}`);
 });
