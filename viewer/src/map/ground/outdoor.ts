@@ -205,6 +205,7 @@ export const DROPPED = new Set([
   "51.0803366,-114.1231944", "51.0803263,-114.1232282", "51.0803163,-114.1232612",
   "51.0803204,-114.1232476", "51.0803243,-114.1232348", "51.0803287,-114.1232205", "51.0803341,-114.1232025",
   "51.079654,-114.1226654",
+  "51.0778779,-114.1275966", // stems of the Garden of Learning sculpture, taken for a lamp on the aerial
 ]);
 
 /** EEEL north plaza bollards are stainless posts, not the yellow default (Street View): [lat0, lat1, lon0, lon1]. */
