@@ -1,5 +1,5 @@
 """Site objects of the north-east campus (Street View and the City's Sep 2026 aerial): dumpster, rolloff, util_cabinet, sign_accessible,
-sign_no_parking, sign_crosswalk, manhole, catch_basin, bench_slab, rock_upright.
+sign_crosswalk, manhole, catch_basin, bench_slab, bench_platform, picnic_grey, rock_upright.
 Sizes and looks: refpack/REFS.md, "Site objects, north-east". Frame as propkit (front -Y)."""
 
 import math
@@ -18,7 +18,6 @@ OLD_WOOD_DK = ("white", (0.55, 0.52, 0.47))
 SLATE = ("white", (0.36, 0.36, 0.36))
 SLATE_LT = ("white", (0.46, 0.45, 0.43))
 SIGN_BLUE = ("white", (0.06, 0.28, 0.62))
-SIGN_RED = ("white", (0.78, 0.08, 0.12))
 SIGN_BACK = ("metal_light", (0.80, 0.81, 0.82))
 
 
@@ -141,14 +140,26 @@ def sign_accessible(P):
     _disc(P.hi, -0.008, 2.018, 0.012, 0.024, y, BLACK, 6, -90, 90)
 
 
-def sign_no_parking(P):
-    """No parking sign (RB-51 look): 0.3 x 0.3 m white plate, top 2.1 m, black P under a red ring and slash."""
-    y = _plate(P, 0.3, 1.8, 2.1, WHITE, 2.12)
-    _disc(P.hi, 0, 1.95, 0.098, 0.128, y, SIGN_RED, 20)
-    ps.face(P.md_only, front(-0.1, 0.1, 1.85, 2.05, y), SIGN_RED, (0, -1, 0))
-    _bar(P.hi, (-0.028, 1.88), (-0.028, 2.02), 0.024, y, BLACK)
-    _disc(P.hi, -0.012, 1.982, 0.018, 0.04, y, BLACK, 8, -90, 90)
-    _bar(P.hi, (-0.075, 2.025), (0.075, 1.875), 0.024, y - 0.004, SIGN_RED)
+def bench_platform(P):
+    """Lawn seat 3.3 x 1.5 m, 0.45 m high: weathered boards running the short way over a precast base set back all round."""
+    ps.box(P.lo, -1.5, 1.5, -0.62, 0.62, 0, 0.33, PRECAST)
+    ps.box(P.lo_only, -1.65, 1.65, -0.75, 0.75, 0.33, 0.45, OLD_WOOD, bottom=True)
+    ps.box(P.md, -1.62, 1.62, -0.72, 0.72, 0.33, 0.40, OLD_WOOD_DK, bottom=True)
+    for B, n in ((P.md_only, 8), (P.hi, 26)):
+        w = 3.3 / n
+        for k in range(n):
+            ps.box(B, -1.65 + k * w, -1.65 + (k + 1) * w - 0.018, -0.75, 0.75, 0.395, 0.45, OLD_WOOD if k % 2 else OLD_WOOD_DK, bottom=True)
+
+
+def picnic_grey(P):
+    """Grey picnic table: 1.9 x 0.8 m board top at 0.75 m, a separate backless bench each side, slab legs."""
+    ps.box(P.lo_only, -0.95, 0.95, -0.4, 0.4, 0.69, 0.75, OLD_WOOD, bottom=True)
+    slats(P.md, -0.95, 0.95, -0.4, 0.4, 0.69, 0.75, 4, 0.015, (OLD_WOOD, OLD_WOOD_DK))
+    for s in (-1, 1):
+        ps.box(P.lo, *sorted((s * 0.72, s * 0.64)), -0.3, 0.3, 0, 0.688, BOX_DK)
+        ps.box(P.lo, -0.95, 0.95, *sorted((s * 0.62, s * 0.92)), 0.39, 0.45, OLD_WOOD, bottom=True)
+        for x in (-0.68, 0.68):
+            ps.box(P.md, x - 0.04, x + 0.04, *sorted((s * 0.66, s * 0.88)), 0, 0.389, BOX_DK)
 
 
 def sign_crosswalk(P):

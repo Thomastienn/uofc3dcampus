@@ -240,7 +240,7 @@
     "weight": 1
   },
   {
-    "kind": "sign_no_parking",
+    "kind": "bench_platform",
     "weight": 1
   },
   {
@@ -261,6 +261,10 @@
   },
   {
     "kind": "rock_upright",
+    "weight": 1
+  },
+  {
+    "kind": "picnic_grey",
     "weight": 1
   }
 ]

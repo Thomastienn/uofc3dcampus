@@ -66,8 +66,8 @@ export const FURNITURE: Item[] = [
   ...row("bench_block", [51.079344, -114.130823], [51.07931, -114.130786], 3, 56),
   { kind: "bin_single", at: [51.079298, -114.130773], dir: 56 },
   // Administration west
-  { kind: "bench_block", at: [51.0780674, -114.1277369], dir: 90 }, // both moved 4 to 6 m onto the slabs on the Sep 2026 aerial
-  { kind: "bench_block", at: [51.0781358, -114.1276982], dir: 240 },
+  { kind: "bench_platform", at: [51.0780674, -114.1277369], dir: 90 }, // both moved 4 to 6 m onto the slabs on the Sep 2026 aerial
+  { kind: "bench_platform", at: [51.0781358, -114.1276982], dir: 240 },
   { kind: "ash_post", at: [51.07833, -114.12768], dir: 90 },
   // Kinesiology west
   { kind: "bench_block", at: [51.07745, -114.13225], dir: 180 },
