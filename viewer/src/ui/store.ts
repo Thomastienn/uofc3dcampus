@@ -135,6 +135,8 @@ export interface UIState {
   topDown: boolean;
   /** The map turns with the phone's compass heading; false once the user turns it or taps the compass. */
   headingUp: boolean;
+  /** The map is turned away from north up (camera/topDown.ts): a phone shows its compass button only then. */
+  turned: boolean;
   /** What the map is coloured by (campus/modes/); "none": the normal map. */
   mapMode: MapMode;
   /** The past year the map shows (campus/years/past.ts); null: today. */
@@ -218,6 +220,7 @@ let state: UIState = {
   explore: null,
   topDown: false,
   headingUp: false,
+  turned: false,
   mapMode: "none",
   year: null,
   layers: { ground: true, walls: true, shells: true, textures: true, graph: true, osm: false, counts: false },

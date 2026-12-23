@@ -296,7 +296,11 @@ bind({
   scrub: walker.scrub,
   nextSpeed: walker.nextSpeed,
   setView: (v) => walker.current && cam.go(v),
-  locate: () => (gps.locate(), track.start()),
+  locate: () => {
+    if (controls.enabled && gps.centred(controls.target)) return ui.get().headingUp ? top.compass() : top.withPhone();
+    gps.locate();
+    track.start();
+  },
   imHere: (place) => (void track.here(place), gps.locate()), // the place first, for locate() to centre on; both in the tap, for the prompts
   record: track.record,
   nextBus,

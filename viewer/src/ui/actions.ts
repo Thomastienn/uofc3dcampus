@@ -79,7 +79,7 @@ export interface Actions {
   scrub(s: number): void;
   nextSpeed(): void;
   setView(v: View): void;
-  /** Start GPS (from a tap) and centre on the position; again to recentre. */
+  /** Start GPS (from a tap) and centre on the position; again to recentre, or, once centred, to turn the map with the phone and back to north up. */
   locate(): void;
   /** "I'm here" on a place with an exact spot (poi.ts exactSpot): the user's position, and floor when known, start there (map/location/floorWatch.ts). */
   imHere(place: Spot): void;
