@@ -8,8 +8,9 @@ import type { Cut } from "../../hall/plan.ts";
 import type { Steps } from "../../../paced.ts";
 import type { Fixture } from "../lighting";
 import { kindOf, type Face } from "./faces.ts";
-import { BAY, finishes, occlusion } from "./finishes.ts";
+import { BAY, finishes } from "./finishes.ts";
 import { look, mix } from "./palette.ts";
+import { occlusion } from "./shade.ts";
 
 export const CEILING = 3.2;
 
@@ -106,7 +107,7 @@ export function* slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Fl
     return g;
   }
   yield;
-  const aoMap = occlusion(walls, x, z, span, lights);
+  const aoMap = yield* occlusion(walls, x, z, span, lights);
   yield;
   // The hall's drawing replaces the floor under the court and the ceiling over the open hall (clip boxes, as walkClip's doorway).
   function slab(g: THREE.BufferGeometry, y: number, map: THREE.Texture, aoMapIntensity: number, away?: THREE.Plane[]) {

@@ -3,7 +3,6 @@
 import * as THREE from "three";
 import { SHELL_H } from "../../../campus/building.ts";
 import type { Steps } from "../../../paced.ts";
-import type { Fixture } from "../lighting";
 import { look, mix, type Look } from "./palette.ts";
 
 const SIZE = 512;
@@ -55,7 +54,7 @@ function paint(width = SIZE, height = SIZE) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  return canvas.getContext("2d")!;
+  return canvas.getContext("2d", { willReadFrequently: true })!;
 }
 
 /** A still random number 0..1 for a brick, a plank or a tile. */
@@ -243,39 +242,4 @@ function ceiling({ family }: Look) {
     grid(c, family === "lab" ? 3 : 6, "#aeb2b1", 2);
   }
   return finish(c, 3);
-}
-
-/** Soft contact shading along all walls, shared by the floor and ceiling.
- * One channel at up to ~10 pixels per metre, even on large plans. */
-export function occlusion(walls: Float32Array, x: number, z: number, span: number, lights: Fixture[]) {
-  const size = Math.min(1024, Math.ceil(span * 10));
-  const c = paint();
-  c.canvas.width = c.canvas.height = size;
-  c.fillStyle = lights.length ? "#a9a9ad" : "#fff";
-  c.fillRect(0, 0, size, size);
-  c.scale(size / span, size / span);
-  c.translate(-x, -z);
-  for (const { x, z, length } of lights) {
-    const r = 1.6 + length * 0.65;
-    const g = c.createRadialGradient(x, z, 0, x, z, r);
-    g.addColorStop(0, "#fff");
-    g.addColorStop(1, "rgba(255,255,255,0)");
-    c.fillStyle = g;
-    c.fillRect(x-r, z-r, 2*r, 2*r);
-  }
-  c.lineCap = "round";
-  c.beginPath();
-  for (let i = 0; i < walls.length; i += 4) {
-    c.moveTo(walls[i], walls[i + 1]);
-    c.lineTo(walls[i + 2], walls[i + 3]);
-  }
-  for (const width of [1.1, 0.74, 0.47, 0.28, 0.16]) {
-    c.lineWidth = width;
-    c.strokeStyle = "rgba(0,0,0,.18)";
-    c.stroke();
-  }
-  const t = new THREE.CanvasTexture(c.canvas);
-  t.format = THREE.RedFormat;
-  t.channel = 1;
-  return t;
 }
