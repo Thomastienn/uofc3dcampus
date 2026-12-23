@@ -222,5 +222,29 @@
   {
     "kind": "leaf_pile_3",
     "weight": 1
+  },
+  {
+    "kind": "road_lamp_black",
+    "weight": 1
+  },
+  {
+    "kind": "flag_canada",
+    "weight": 1
+  },
+  {
+    "kind": "flag_alberta",
+    "weight": 1
+  },
+  {
+    "kind": "flag_ucalgary",
+    "weight": 1
+  },
+  {
+    "kind": "flag_treaty7",
+    "weight": 1
+  },
+  {
+    "kind": "signal_cabinet",
+    "weight": 1
   }
 ]

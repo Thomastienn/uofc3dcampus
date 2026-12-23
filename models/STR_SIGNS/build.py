@@ -1,7 +1,7 @@
 """STR_SIGNS: the free-standing outdoor signs of main campus in one model: entrance walls, pylons,
 building-name monoliths, the Yamnuska Hall and Child Development Centre walls, the EDUC cubes, the
 Lot 12 sign and the white two-frame memorial gate by Science A. archkit tiers (REMODEL.md):
-lo = slabs and pillars, md = panels, plaques, beds, stones and shrubs, hi = lettering, flags.
+lo = slabs and pillars, md = panels, plaques, beds, stones and shrubs, hi = lettering. The flags behind the main entrance wall: models/_props/props_flags.py.
 
     flatpak run org.blender.Blender -b --factory-startup --python-expr \
       "import runpy; runpy.run_path('/abs/models/STR_SIGNS/build.py')['main']()"
@@ -111,16 +111,6 @@ def bed(Kb, x0, x1, y0, y1, tint):
             Kb.face("md", GRAVEL_M, [(x, y0, -0.3), (x, y1, -0.3), (x, y1, 0.05), (x, y0, 0.05)], f)
 
 
-def flagpole(K, x, y):
-    """Aluminium flagpole, 10 m, ball finial, a 1.8 x 0.9 m red flag both sides."""
-    lathe(K, x, y, [(0.08, 0), (0.04, 10)], POLE, n=6, tag="hi")
-    lathe(K, x, y, [(0.07, 10), (0.07, 10.12), (0.0, 10.18)], POLE, n=6, tag="hi")
-    for s in (-1, 1):
-        with K.tinted(RED):
-            K.face("hi", PAINT, [(x + 0.05, y + s * 0.01, 8.95), (x + 1.85, y + s * 0.01, 8.95),
-                                 (x + 1.85, y + s * 0.01, 9.85), (x + 0.05, y + s * 0.01, 9.85)], (0, s, 0))
-
-
 # --------------------------------------------------------------------- signs ----
 def main_entrance(K, Kb):
     box(K, -5.0, 5.0, -0.22, 0.22, -0.4, 1.6, PAINT, BLACK)               # 10 x 1.6 m wall [seen]
@@ -134,8 +124,6 @@ def main_entrance(K, Kb):
     for x, y, r in ((-1.9, -2.0, 0.45), (1.5, -2.2, 0.35), (3.6, -2.3, 0.4)):
         mound(K, x, y, r, 0.45, CONC, STONE)
     lathe(K, -0.2, -1.8, [(0.28, 0.04), (0.55, 0.45), (0.62, 0.55)], PRECAST, n=10)   # planter bowl
-    for x in (-3.0, 0.0, 3.0):                                           # three flagpoles behind [seen]
-        flagpole(K, x, 4.5)
 
 
 def avenue_wall(K, Kb):

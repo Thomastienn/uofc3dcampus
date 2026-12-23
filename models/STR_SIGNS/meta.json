@@ -5,9 +5,9 @@
     -114.1310855
   ],
   "height_m": 7.86,
-  "triangles": 18808,
-  "bytes": 187368,
-  "bytes_with_texture": 254914,
+  "triangles": 18694,
+  "bytes": 185860,
+  "bytes_with_texture": 253406,
   "draw_calls": 8,
   "materials": [
     "cf_concrete_grey",

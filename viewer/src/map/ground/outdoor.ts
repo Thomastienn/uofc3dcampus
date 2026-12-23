@@ -25,7 +25,7 @@ const UC_RACKS = [
 
 /** Street furniture OSM does not have (kinds and dir as in OsmGround.props). */
 export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
-  { kind: "flagpole", at: [51.07765, -114.12804], dir: 180 }, // Swann Mall, in the triangular planter (Street View)
+  { kind: "flag_canada", at: [51.07765, -114.12804], dir: 180 }, // Swann Mall, in the triangular planter (Street View)
   { kind: "help_phone", at: [51.076558, -114.123038], dir: 128 }, // Lot 32, at the pay shelter's SW end (Street View)
   { kind: "bike_rack", at: [51.079318, -114.130757], dir: null }, // Taylor Institute east entrance (UC ArcGIS), on the racks in the Esri aerial
   // Scurfield Hall east patio (Street View, Esri aerial): two long tables with benches, four loungers on the NW edge
@@ -47,6 +47,7 @@ export const DROPPED = new Set([
   "51.078166,-114.1311025", "51.078149,-114.1310887", // MSC picnic tables: indoor food-court seating (Street View 2018)
   "51.0767708,-114.1315113", "51.0767464,-114.131518", // the Dining Centre flagpoles, marked as lamps on the aerial
   "51.0778097,-114.1282591", "51.0779555,-114.1283932", // Swann Mall banner lamps (furniture.ts)
+  "51.0749558,-114.1281317", // a south entrance flagpole, marked as a road light on the aerial
 ]);
 
 /** EEEL north plaza bollards are stainless posts, not the yellow default (Street View): [lat0, lat1, lon0, lon1]. */

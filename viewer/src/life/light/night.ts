@@ -53,10 +53,10 @@ function windows(m: THREE.Material) {
   });
 }
 
-/** The lamp lens (models/_props/propparts.py LAMP_LENS, warm white) by its vertex colour: the poles are black or galvanised. */
+/** The lamp lens (models/_props/propparts.py LAMP_LENS, warm white) by its vertex colour: the poles are black or galvanised, the banners redder. */
 const lens = /* glsl */ `
 #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
-totalEmissiveRadiance += cfNight * step(0.7, vColor.r) * step(vColor.b, vColor.r * 0.95) * vec3(1.0, 0.8, 0.55) * 4.0;
+totalEmissiveRadiance += cfNight * step(0.7, vColor.r) * step(vColor.r * 0.8, vColor.g) * step(vColor.b, vColor.r * 0.95) * vec3(1.0, 0.8, 0.55) * 4.0;
 #endif`;
 const LAMPS = /\/(road_)?lamp\.glb$/;
 
