@@ -10,6 +10,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { backCloses } from "./back";
 import { DirectionsPanel } from "../route/start/DirectionsPanel";
+import { edited } from "../route/start/edited";
 import { size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { PanelGuard } from "./PanelGuard";
@@ -17,7 +18,7 @@ import { RoutePanel } from "../route/RoutePanel";
 import { SearchBar } from "./search/SearchBar";
 import { ShownPanel } from "./search/ShownPanel";
 import { SettingsScreen } from "./settings/Settings";
-import { actions, hitKey, leavePreview, previewing, spotKey, ui, type Building, type BuildingRef, type Spot, type UIState } from "./store";
+import { actions, leavePreview, previewing, spotKey, ui, type Building, type BuildingRef, type Spot, type UIState } from "./store";
 import { MAX_STOPS } from "../route/tour";
 import { reach } from "../route/reach/live";
 import { ReachPanel } from "../route/reach/ReachPanel";
@@ -128,10 +129,8 @@ export function App() {
     if ("miss" in at) return false;
     if (editNow.current !== edit) return true;
     const now = ui.get().route;
-    if (now && now.stops === r.stops) {
-      if (edit === "start") void actions.tour(at.from, r.stops, r.listed, r.loop);
-      else if (!r.stops.some((y) => hitKey(y) === hitKey(x))) void actions.tour(start(now), [...r.stops, at.stops[0]], r.listed, r.loop);
-    }
+    const to = now && now.stops === r.stops && edited(edit!, { from: start(now), stops: r.stops }, x, at);
+    if (to) void actions.tour(to.from, to.stops, r.listed, r.loop);
     setEdit(null);
     return true;
   };

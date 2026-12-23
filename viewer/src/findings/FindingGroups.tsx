@@ -64,6 +64,9 @@ export function FindingGroups({ found, place }: { found: Found | null | undefine
 export function PlaceFindings({ place }: { place: Spot }) {
   const at = foundAt(place), found = useFound(at?.file ?? null);
   if (!at) return null;
-  if (at.file === "spots" && found !== "failed") return <Parts parts={groupsOf(inHand(found), at.key).flatMap((g) => g.parts)} />; // all its card has: shown at once
+  if (at.file === "spots" && found !== "failed") { // all its card has: shown at once
+    const parts = groupsOf(inHand(found), at.key).flatMap((g) => g.parts);
+    return parts.length ? <Parts parts={parts} /> : null;
+  }
   return <FindingGroups found={found} place={at.key} />;
 }

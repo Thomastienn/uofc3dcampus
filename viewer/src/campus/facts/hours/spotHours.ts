@@ -25,9 +25,9 @@ export function mappedHours(s: Spot) {
   return shownHours(factOf(ui.get().osm, s), { own, building: !!b && !!hoursOf(b)?.length });
 }
 /** A spot's hours at `at`: the library's own when it is one of the library's units (libraryhours/map.ts) and its live hours are
- *  in, else its food outlet's (data/dining.json), else its own on OpenStreetMap (`osm`) while its building is open, else its building's, unless that is `inside` (the user is in it already:
+ *  in, else its food outlet's (data/dining.json), else its own on OpenStreetMap (`osm`; `capped`: until its building closes) while its building is open, else its building's, unless that is `inside` (the user is in it already:
  *  leaving is free); unknown outdoors. `label`: a special period that closes the outlet ("Block Week"); `live`: the library read. */
-export function openAt(s: Spot, at: Date, inside?: string): OpenState & Partial<UnitState> & { label?: string | null; building?: boolean; osm?: boolean; live?: Live } {
+export function openAt(s: Spot, at: Date, inside?: string): OpenState & Partial<UnitState> & { label?: string | null; building?: boolean; osm?: boolean; capped?: boolean; live?: Live } {
   const lib = "kind" in s && s.placeId ? libraryAt({ placeId: s.placeId }, at) : undefined;
   if (lib) return lib;
   const o = outletOf(s);
@@ -39,5 +39,6 @@ export function openAt(s: Spot, at: Date, inside?: string): OpenState & Partial<
   const mine = osmState(mapped, at, (d) => academicDay(ui.get().academic, d).kind === "closure");
   if (mine.state === "unknown") return around;
   // in a building that closes first, the place does too
-  return { ...mine, osm: true, until: mine.state === "open" && around.until && (!mine.until || around.until < mine.until) ? around.until : mine.until };
+  const capped = mine.state === "open" && !!around.until && (!mine.until || around.until < mine.until);
+  return { ...mine, osm: true, capped, until: capped ? around.until : mine.until };
 }

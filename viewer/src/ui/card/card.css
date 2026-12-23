@@ -55,10 +55,6 @@
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
-/* a long hint is cut with an ellipsis instead of pushing the chevron off the card */
-.astryx-collapsible-trigger > span:has(> * > .ui-disc) {
-  min-width: 0;
-}
 /* open or closed (Status): the word in its colour; closed and closing soon also fill the line, not the week under it */
 .ui-status-line[data-tone="success"] .ui-status-say {
   color: var(--color-text-success);

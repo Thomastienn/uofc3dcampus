@@ -44,12 +44,12 @@ test("a place's own hours on OpenStreetMap win while its building is open, and e
   const at = (own: string, h: string, inside?: string) => {
     hours(false);
     ui.set({ osm: { places: { [placeId]: { osm: "n1", edited: "2026-09-18", tags: { opening_hours: own } } }, washrooms: {}, buildings: {} } as never, dining: null });
-    const { state, until, building } = openAt({ ...cafe, placeId }, fromCampusIso(`2026-12-14T${h}`), inside);
-    return [state, until && campusIso(until).slice(8, 16), !!building];
+    const { state, until, building, capped } = openAt({ ...cafe, placeId }, fromCampusIso(`2026-12-14T${h}`), inside);
+    return [state, until && campusIso(until).slice(8, 16), capped ? "capped" : !!building];
   };
   assert.deepEqual(at("Mo-Fr 09:00-15:00", "12:00"), ["open", "14T15:00", false]);
   assert.deepEqual(at("Mo-Fr 09:00-15:00", "16:00"), ["closed", "15T09:00", false]);
-  assert.deepEqual(at("Mo-Su 09:00-23:00", "12:00"), ["open", "14T20:00", false], "until the building closes");
+  assert.deepEqual(at("Mo-Su 09:00-23:00", "12:00"), ["open", "14T20:00", "capped"], "until the building closes");
   assert.deepEqual(at("Mo-Su 09:00-23:00", "21:00"), ["closed", "15T08:00", true], "shut with its building");
   assert.deepEqual(at("Mo-Fr 09:00-15:00", "16:00", "MSC"), ["closed", "15T09:00", false], "inside the building already");
   assert.deepEqual(at("sunrise-sunset", "12:00"), ["open", "14T20:00", true], "not understood: the building's");

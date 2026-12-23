@@ -216,7 +216,7 @@ On the plain map one row of white pills floats under the search: Food, Washrooms
 
 Focus an empty field to see up to three places used lately, then the topics as an icon grid, four to a row, and, last, More. More opens a menu, in sections, of everything else search finds, How busy? and Campus in numbers: a new topic goes there, so none is found only by knowing its word.
 
-Press `/` to focus search. Up and Down move through results, Enter opens the first match from the field, and Escape dismisses search. Keep the field responsive while results update. Results scroll within the card, up to 22rem or 30dvh on phones. Offer “Show all on map” for multiple places.
+Press `/` to focus search. Up and Down move through results, Enter opens the first match from the field, and Escape dismisses search. Keep the field responsive while results update. Results scroll within the card, up to 22rem or 38dvh on phones. Offer “Show all on map” for multiple places.
 
 - **Nearby** lists the three shortest walks for a chosen amenity from GPS, the selection or a searched start. The kinds are coloured tiles; the minutes stand large at the row's end. Without a start, offer "Use my location" right there. A pick starts directions.
 - **How busy?** has the answer as its title ("Busy now, quieter from 15:30"), then attendance in half-hour steps with now marked. A tap, drag or arrow key moves across the orange bars. Show the biggest classes and explain the estimate, folded. Hide this shortcut and Nearby during a route.

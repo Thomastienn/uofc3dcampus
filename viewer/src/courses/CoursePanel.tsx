@@ -124,7 +124,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                     {offered.map((t) => <SegmentedControlItem key={t.id} value={t.id} label={t.name} />)}
                   </SegmentedControl>
                 )}
-                {offered.length < 2 && <Text type="label" color="secondary">{`${term.name}${missing && `. Not offered in ${missing}.`}`}</Text>}
+                {(offered.length < 2 || missing) && <Text type="label" color="secondary">{[offered.length < 2 && term.name, missing && `Not offered in ${missing}.`].filter(Boolean).join(". ")}</Text>}
                 {/* keyed so a long list closes on the next pick */}
                 <Sections key={code + term.id} sections={sections} where={where} cleared={term.cleared} today={today} offices={offices} onRoom={onRoom} />
                 <Text type="supporting">{[asOf(isOld(term.fetched, LIMIT.sections) ? term.fetched : undefined, seatsRead(sections)).trim(),

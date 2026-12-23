@@ -1,3 +1,14 @@
+/* the kinds wrap on a desktop card; on phones they stay on one row, scrolled sideways */
+@media (max-width: 640px) {
+  .ui-kinds {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ui-kinds .astryx-toggle-button-group {
+    flex-wrap: nowrap;
+    max-width: none;
+  }
+}
 /* phones: the row of kinds runs to the card's edge and fades there, so the cut chip reads as more to come */
 @media (max-width: 640px) {
   .overlay .dates-kinds {

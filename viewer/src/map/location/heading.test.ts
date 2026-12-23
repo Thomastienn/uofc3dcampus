@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { headingOf, screenRotation } from "./heading.ts";
+import { headingOf, locateTap, screenRotation } from "./heading.ts";
 
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
 
@@ -25,4 +25,8 @@ test("screenRotation: top-down map with north up turns the arrow counter-clockwi
   near(screenRotation(cam, at, 90), -Math.PI / 2); // east: right, clockwise
   near(screenRotation(cam, at, 270), Math.PI / 2); // west: left
   near(Math.abs(screenRotation(cam, at, 180)), Math.PI);
+});
+
+test("Locate me centres first, then turns the map with the phone, then goes back to north", () => {
+  assert.deepEqual([locateTap(false, false), locateTap(false, true), locateTap(true, false), locateTap(true, true)], ["centre", "centre", "turn", "north"]);
 });

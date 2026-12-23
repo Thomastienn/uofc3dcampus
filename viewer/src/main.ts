@@ -15,6 +15,7 @@ import { satelliteGround } from "./map/ground/satellite";
 import { surroundings } from "./map/ground/surroundings";
 import { located } from "./map/location/gps";
 import { levelOf } from "./map/location/floorTrack";
+import { locateTap } from "./map/location/heading";
 import { locator } from "./map/location/here";
 import { floorWatch } from "./map/location/floorWatch";
 import { roomsNearYou } from "./map/location/nearRooms";
@@ -289,6 +290,7 @@ bind({
   setTopDown: top.setTopDown,
   setMapMode: (mapMode) => ui.set({ mapMode }),
   compass: top.compass,
+  turnWithPhone: (on) => (on ? top.withPhone() : top.compass()),
   compassNeedle: top.setNeedle,
   setQuality: st.setQuality,
   setGraphics: st.setGraphics,
@@ -298,7 +300,8 @@ bind({
   nextSpeed: walker.nextSpeed,
   setView: (v) => walker.current && cam.go(v),
   locate: () => {
-    if (controls.enabled && gps.centred(controls.target)) return ui.get().headingUp ? top.compass() : top.withPhone();
+    const next = locateTap(controls.enabled && gps.centred(controls.target), ui.get().headingUp);
+    if (next !== "centre") return next === "turn" ? top.withPhone() : top.compass();
     gps.locate();
     track.start();
   },

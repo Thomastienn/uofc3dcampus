@@ -45,12 +45,12 @@ export function useUsual(on: boolean): Usual | null {
   return now;
 }
 
-/** A floor, or an area of one, on one line: its name, how full it is as a bar, and the number. The library's word for it colours the bar. */
+/** A floor, or an area of one, on one line: its name, how full it is as a bar, and the number. The library's word for it stands under the name and colours the bar. */
 const Bar = ({ r, name = r.name, emptiest }: { r: Row; name?: string; emptiest?: string | false }) => (
   <HStack gap={2} vAlign="center">
     <VStack gap={0} className="occupancy-name">
       <Text type={r.depth ? "supporting" : "body"} weight={emptiest ? "semibold" : undefined}>{name}</Text>
-      {emptiest && <Text type="supporting">{emptiest}</Text>}
+      <Text type="supporting">{[r.status, emptiest].filter(Boolean).join(" · ")}</Text>
     </VStack>
     <StackItem size="fill"><ProgressBar className="occupancy-bar" label={`${name}, ${r.status}`} isLabelHidden value={r.percent} variant={tone(r.status)} /></StackItem>
     <Text className="occupancy-percent" justify="end" weight={emptiest ? "semibold" : undefined} hasTabularNumbers>{`${r.percent}%`}</Text>

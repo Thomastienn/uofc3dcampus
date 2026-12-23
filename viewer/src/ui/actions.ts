@@ -71,6 +71,8 @@ export interface Actions {
   setMapMode(m: MapMode): void;
   /** Compass: back to north up, or from north up turn the map with the phone. */
   compass(): void;
+  /** Turn the map with the phone, or stop and go back to north. */
+  turnWithPhone(on: boolean): void;
   /** Attach the compass needle SVG element so camera/topDown.ts rotates it directly once per frame. */
   compassNeedle(el: SVGElement | null): void;
   setQuality(q: Quality): void;

@@ -11,13 +11,13 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, GraduationCap, History, LampDesk, Layers, Map, Maximize, Mountain, Square, Toilet, Utensils, X, Zap, type LucideIcon } from "lucide-react";
+import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, GraduationCap, History, LampDesk, Layers, Map, Maximize, Mountain, Navigation2, Square, Toilet, Utensils, X, Zap, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { sceneDate } from "../../life/clock";
 import { loadIndex } from "../../findings/load";
 import { hourSay } from "../../map/places/parking/parking";
 import { Disc, type Hue } from "../../ui/card/Disc";
-import { size } from "../../ui/Header";
+import { size, touch } from "../../ui/Header";
 import { actions, type UIState } from "../../ui/store";
 import { leaveSay } from "../facts/hours/closed";
 import { noPastYears, pastYears } from "../years/YearSlider";
@@ -67,6 +67,7 @@ export function MapModePicker({ s, weather, onHide }: { s: UIState; weather: boo
           <Text type="label" color="secondary">With any mode</Text>
           {extra("Past years", noPast ?? "Campus as it stood since 1960", History, s.year !== null, pastYears, !!noPast)}
           {extra("Busy spots", "Street counts, and our guess of busy walks", Footprints, s.layers.counts, (on) => actions.setLayer("counts", on))}
+          {touch && extra("Turn with my phone", "The way you face is up", Navigation2, s.headingUp, actions.turnWithPhone)}
         </VStack>
         {((weather && s.weather) || onHide) && (
           <HStack gap={2} vAlign="center">
