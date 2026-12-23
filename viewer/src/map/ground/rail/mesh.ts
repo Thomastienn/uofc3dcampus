@@ -7,8 +7,8 @@ type V = [number, number, number];
 type Ground = (x: number, z: number) => number;
 /** sRGB 0..1, read off the Street View of July 2026 and the 2025 orthophoto. */
 const hex = (h: number): V => [(h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
-const STONES = hex(0xa79d90), CONCRETE = hex(0xbdb7ab), PAVED = hex(0x9c9a96), STEEL = hex(0xc3c2bf), RUST = hex(0x6b5243),
-  GALV = hex(0xa4a8a9), DARK = hex(0x2b2d2e), CABINET = hex(0xb9bcb8);
+const STONES = hex(0x837b70), CONCRETE = hex(0xa39e94), PAVED = hex(0x85837f), STEEL = hex(0xc3c2bf), RUST = hex(0x6b5243),
+  GALV = hex(0x8f9494), DARK = hex(0x2b2d2e), CABINET = hex(0xb9bcb8);
 /** Half widths (m) of the bed's top, and the farthest its foot reaches; the ground is drawn up to 0.3 m under the terrain (terrain.ts LAND). */
 const TOP = { [BALLAST]: 1.6, [SLAB]: 1.55, [PAVING]: 1.9 }, FOOT = 3.1, SINK = 0.36;
 /** m, the ties' tops over the ballast between them. */
@@ -144,7 +144,7 @@ export function fences(y: Ground, near: (x: number, z: number) => { x: number; z
     const at = (f: number, h: number): V => [a[0] + f * (b[0] - a[0]) + nx * 0.17, top[0] + f * (top[1] - top[0]) + h, a[1] + f * (b[1] - a[1]) + nz * 0.17];
     for (const h of [0.05, 1.5]) out.push(...at(0, h), ...at(1, h));
     for (let k = 0; k < 4; k++) out.push(...at(k / 4, 0), ...at(k / 4, 1.55));
-    for (let k = 0; k < 40; k++) for (const [p, q] of [[k, k + 6], [k + 6, k]]) if (Math.max(p, q) <= 40) out.push(...at(p / 40, 0.05), ...at(q / 40, 1.5));
+    for (let k = 0; k < 24; k++) for (const [p, q] of [[k, k + 4], [k + 4, k]]) if (Math.max(p, q) <= 24) out.push(...at(p / 24, 0.05), ...at(q / 24, 1.5));
   });
   return out;
 }

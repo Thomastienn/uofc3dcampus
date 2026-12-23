@@ -40,11 +40,12 @@ describe("the Red Line's track", () => {
 
 describe("the overhead line", () => {
   const roads = doc.lines.filter((l) => l.kind === "road").flatMap((l) => { const p = l.line.map(project); return p.slice(1).map((b, i): [typeof b, typeof b, number] => [p[i], b, lineWidth(l) / 2]); });
-  it("stands no pole or barrier on a road or a track, and each pole holds a wire", () => {
-    const spots = [...r.poles.map((q) => [q.x, q.z]), ...r.barriers.flatMap((b) => Array.from({ length: b.length / 2 }, (_, i) => [b[2 * i], b[2 * i + 1]]))] as [number, number][];
-    for (const p of spots) {
+  it("stands no pole on a road or a track, no barrier across either, and each pole holds a wire", () => {
+    const spots = [...r.poles.map((q) => [q.x, q.z, 0]), ...r.barriers.flatMap((b) => Array.from({ length: b.length / 2 }, (_, i) => [b[2 * i], b[2 * i + 1], 1]))] as [number, number, number][];
+    for (const [x, z, into] of spots) {
+      const p: [number, number] = [x, z];
       assert.ok(at(...p, 20)!.d > CLEAR - 0.05);
-      assert.equal(roads.some((s) => segDist(p, s) < s[2]), false);
+      assert.equal(roads.some((s) => segDist(p, s) < s[2] - into), false);
     }
     assert.ok(r.poles.length > 80);
     assert.equal(r.poles.every((q) => q.arms.length), true);

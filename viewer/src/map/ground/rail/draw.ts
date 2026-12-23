@@ -46,7 +46,7 @@ const paint = (m: THREE.Material) => patch(m, "railBed", (s) => {
     float rail = abs(v - ${(GAUGE / 2 + 0.035).toFixed(4)});
     // brake dust and rust lie along the rails, darkest on the ties
     float rust = (1.0 - smoothstep(0.05, 0.38, rail)) * (1.0 - paved);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.40, 0.36, 0.31), tie * mix(0.35, 0.75, ballast));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.33, 0.30, 0.25), tie * mix(0.35, 0.75, ballast));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.075, 0.045), rust * mix(0.3, 0.62, tie));
     float line = clamp((0.06 - rail) / fv + 0.5, 0.0, 1.0) * min(1.0, 0.14 / fv);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.11, 0.08), line);
@@ -65,7 +65,7 @@ const fade = (m: THREE.Material) => patch(m, "railWire", (s) => {
 
 function tiesNear(all: number[], redraw: () => void) {
   const g = new THREE.BoxGeometry(0.25, 0.2, 2.5).translate(0, -0.1, 0);
-  const m = new THREE.InstancedMesh(g, surface(new THREE.MeshLambertMaterial({ color: 0xaaa294 })), TIES);
+  const m = new THREE.InstancedMesh(g, surface(new THREE.MeshLambertMaterial({ color: 0x9d968a })), TIES);
   const o = new THREE.Object3D(), last = new THREE.Vector3(Infinity, 0, 0);
   m.count = 0;
   m.frustumCulled = false; // its instances move with the camera
@@ -95,6 +95,7 @@ export function drawRail(st: Stage, r: Railway | undefined) {
   if (!r) return; // an osm.bin baked before the track
   head = headAt(r.tracks);
   const near = (x: number, z: number) => head!(x, z, 12), { y } = st, group = new THREE.Group(), fine = new THREE.Group();
+  group.name = "rail";
   const bed = surface(new THREE.MeshLambertMaterial({ vertexColors: true }));
   paint(bed);
   group.add(mesh(beds(r, y), "aRail", 3, bed), fine);

@@ -246,7 +246,9 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   }
   // LiDAR locates the top of a canopy, not its trunk. Don't plant a guessed trunk on a path
   // (one crown directly over the Olympic Arch approach blocked the entire view). Keep mapped trees.
-  const lidar = (doc.lidar ?? []).map(([lat, lon, h, kind]): Top => [...project([lat, lon]), h, kind]).filter(([x, z]) => footing(heights, x, z) !== MAP_KINDS.path.y);
+  // A top by a track is a pole of its overhead line (rail/survey.ts).
+  const rails = segsOf("rail");
+  const lidar = (doc.lidar ?? []).map(([lat, lon, h, kind]): Top => [...project([lat, lon]), h, kind]).filter(([x, z]) => footing(heights, x, z) !== MAP_KINDS.path.y && !nearest([x, z], rails, 4));
   const rows = (doc.rows ?? []).map((r) => ({ line: r.line.map(project), kind: leafOf(r.tags) }));
   const mapped = doc.trees.map((t): Plant => [...project(t.at), leafOf(t.tags)]);
   const { trees, kinds: treeKinds } = mergeTrees(mapped, [...wood, ...rows.flatMap((r) => plantRow(r.line, r.kind))], lidar, rows);

@@ -96,3 +96,18 @@ Fall (autumn) dressing (props_fall.py); no photo used, sizes and colours [inferr
 | pumpkin | plain field pumpkin 0.4 m across, 0.29 m tall, ten ribs, #d9661f with #bf5619 grooves, short tilted #5c5a2e stem; no carved face | [inferred] |
 | straw_bale | small square bale 0.9 x 0.45 x 0.35 m, #d8bf6a straw, #c4a957 cut ends, two #8a6f3a twine bands | [inferred] |
 | leaf_pile | raked leaf mound 1.4 m across, 0.35 m tall, lumpy, faces mottled gold #d9a52b, amber #c97a1e, rust #a8481f, brown #7a4f26 | [inferred] |
+
+## Railway
+
+The Red Line beside campus, drawn by viewer/src/map/ground/rail/ (survey.ts holds the positions). Images were viewed only.
+
+| Part | Look | Source |
+|---|---|---|
+| positions | 89 poles, signals, cabinets, barriers, slab track, crossings, to about 0.3 m | [seen] City of Calgary orthophoto, 7.5 cm, July and August 2025 (tiles.arcgis.com, CurrentOrthophoto_WMASP) |
+| ties | concrete, every 0.68 m | spacing [seen] same photo, by Fourier transform at five places; size 2.5 x 0.25 m [inferred] |
+| rails | 1.435 m gauge, bright head, rusty sides | [osm] gauge; [seen] Street View, Jul 2026; 0.17 m high [inferred] |
+| bed | tan-grey ballast; concrete slab in the cut south of University, at Banff Trail and on the Charleswood Drive bridge | [seen] orthophoto |
+| poles | round galvanized, 7.8 m over the rails, two clamps, a top tie, a raking tube and a steady arm; centre poles hold both tracks | [seen] Street View, Jul 2026; height judged against a 3.8 m train |
+| wires | contact 5.0 m, messenger 6.2 m with droppers, feeder at the pole tops | [seen] arrangement, same; heights and sag [inferred] |
+| barriers | concrete, 0.85 m, both sides of the median | [seen] same |
+| cut | concrete walls with a chain-link fence on top | [seen] Street View, 51.07749, -114.12129, Jul 2026 |

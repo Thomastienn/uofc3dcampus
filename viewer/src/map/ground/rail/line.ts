@@ -124,10 +124,10 @@ export function railway(doc: OsmGround, ground: Pick<Terrain, "y">): Railway {
     });
     return [{ x: r2(p[0]), z: r2(p[1]), y: r2(ground.y(...p) - 0.3), arms }];
   });
-  // cut where a road crosses
+  // cut where a road crosses; up to a metre into Crowchild's fill where the map draws the road wider than it is
   const barriers = BARRIERS.flatMap((line) => {
     const runs: number[][] = [[]];
-    for (const p of resample(line, 4).map((q) => place(q, 0.35))) {
+    for (const p of resample(line, 4).map((q) => place(q, 0.35) ?? place(q, -1))) {
       if (p) runs[runs.length - 1].push(r2(p[0]), r2(p[1]));
       else runs.push([]);
     }
