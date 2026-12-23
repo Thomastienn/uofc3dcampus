@@ -6,7 +6,7 @@ import { leadsBack, type Door } from "../doors.ts";
 import { partitions } from "../indoor/partitions.ts";
 import { slabPlan } from "../indoor/surfaces/slabs.ts";
 import type { Way } from "./classify.ts";
-import { cutOut } from "./cut.ts";
+import { triangles, without } from "../stairs/wells.ts";
 import { across, bars, blind, extended, gone, hull, inWay, joints, meets, nudge, rise } from "./passage.ts";
 
 /** Out of the east wall of a floor 10 m square round (0, 0), 4 m wide, with 1 m between the plans. */
@@ -57,8 +57,8 @@ test("the gap is part of the floor, and a wall with a building behind it is told
 test("a hole is cut out of a floor to the millimetre", () => {
   const area = (list: number[][][]) => list.reduce((s, [a, b, c]) => s + Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2, 0);
   const slab: [number, number][][] = [[[0, 0], [4, 0], [4, 4]], [[0, 0], [4, 4], [0, 4]]];
-  for (const hole of [[[1, 1], [2, 1], [2, 3], [1, 3]], [[1, 3], [2, 3], [2, 1], [1, 1]]] as [number, number][][]) assert.ok(Math.abs(area(cutOut(slab, [hole])) - 14) < 1e-9);
-  assert.ok(Math.abs(area(cutOut(slab, [[[9, 9], [10, 9], [10, 10]]])) - 16) < 1e-9);
+  for (const hole of [[[1, 1], [2, 1], [2, 3], [1, 3]], [[1, 3], [2, 3], [2, 1], [1, 1]]] as [number, number][][]) assert.ok(Math.abs(area(triangles(without(slab, [hole]))) - 14) < 1e-9);
+  assert.ok(Math.abs(area(triangles(without(slab, [[[9, 9], [10, 9], [10, 10]]]))) - 16) < 1e-9);
 });
 
 const door = (from: string, to: string | undefined, w?: Way): Door => ({ floor: from, to, way: w, at: { x: 6, z: 0 }, inner: { x: 4, z: 0 }, out: { x: 1, z: 0 } });

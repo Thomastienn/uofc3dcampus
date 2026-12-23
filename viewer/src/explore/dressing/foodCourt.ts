@@ -1,9 +1,11 @@
 // MacEwan Student Centre food court: seating hall 249 and its strips on floor 02, seen from the gallery on floor 03.
 // Plan: outlines, columns, the high part of the hall and the floor 03 slab edge. Photos (ucalgary_machall_011A9454,
 // herald_msc2016_0, see local/refs/msc/FACTS.md): finishes, glass, tables, lamps. Guesses are marked on each group.
-import { inside } from "../../geometry.ts";
+import type { Point } from "../../../../schema/floorplan";
+import { inside, triangulate } from "../../geometry.ts";
 import type { Parts } from "../hall/parts.ts";
 import { hollow } from "../indoor/tallData.ts";
+import { without } from "../stairs/wells.ts";
 import type { Dressing, P } from "./dressing.ts";
 import { drawStair, STAIR, stairObstacles } from "./foodCourtStair.ts";
 import { drawTables, hallAt, hallObstacles, ROT, TREE } from "./foodCourtTables.ts";
@@ -44,12 +46,13 @@ const near = (x: number, z: number, [px, pz]: P, r: number) => Math.hypot(x - px
 const onStair = (x: number, z: number) =>
   Math.abs((x - STAIR[0]) * Math.cos(-1.039) - (z - STAIR[1]) * Math.sin(-1.039)) < 2.8 && Math.abs((x - STAIR[0]) * Math.sin(-1.039) + (z - STAIR[1]) * Math.cos(-1.039)) < 3.5;
 
-/** Cream square tile with grey joints every 0.3 m over the whole of 249 and the strips (photo). */
-function tiles(s: Parts) {
-  for (const ring of TILED) flat(s, TILE, [ring], FLOOR + 0.03);
+/** Cream square tile with grey joints every 0.3 m over the whole of 249 and the strips (photo), but for the stairwell. */
+function tiles(s: Parts, holes: Point[][]) {
+  const lay = (color: number, rings: Point[][], y: number) => without(rings, holes).forEach((r) => flat(s, color, [r], y));
+  lay(TILE, TILED.flatMap((r) => triangulate([r])), FLOOR + 0.03);
   const strip = ([ax, az]: P, [bx, bz]: P) => {
-    const l = Math.hypot(bx - ax, bz - az), px = -(bz - az) / l * 0.006, pz = (bx - ax) / l * 0.006, y = FLOOR + 0.04;
-    s.face(JOINT, [ax + px, y, az + pz], [bx + px, y, bz + pz], [bx - px, y, bz - pz], [ax - px, y, az - pz]);
+    const l = Math.hypot(bx - ax, bz - az), px = -(bz - az) / l * 0.006, pz = (bx - ax) / l * 0.006;
+    lay(JOINT, [[[ax + px, az + pz], [bx + px, bz + pz], [bx - px, bz - pz], [ax - px, az - pz]]], FLOOR + 0.04);
   };
   for (let u = -9.4; u <= 29.8; u += 0.3) strip(hallAt(u, -2.8), hallAt(u, 12.4));
   for (let v = -2.8; v <= 12.4; v += 0.3) strip(hallAt(-9.4, v), hallAt(29.8, v));
@@ -105,15 +108,13 @@ export const foodCourt: Dressing = {
   spaces: (all) => [...all, hollow(F02, 8, DOME, []), hollow(F02, 8, WELL, [])],
   obstacles: (level) => level === FLOOR ? [...COLUMNS.map(([x, z]) => [[x - 0.3, z - 0.3], [x + 0.3, z - 0.3], [x + 0.3, z + 0.3], [x - 0.3, z + 0.3]] as P[]), ...hallObstacles(), ...stairObstacles()] : [],
   replaces: (x, z, level) => level === FLOOR && (COLUMNS.some((c) => near(x, z, c, 0.3)) || onStair(x, z)),
-  draw(s, g, level) {
-    tiles(s);
+  draw(s, g, level, holes) {
+    tiles(s, holes(F02));
     columns(s);
     ceiling(s);
     highWalls(s, g);
     drawTables(s, level === FLOOR);
-    if (level === FLOOR) {
-      flat(s, 0xf3f6ff, [DOME], 7.97, false); // the skylight over the tree
-      drawStair(s, g); // from floor 03 the plan's slab hides it
-    }
+    drawStair(s, g);
+    if (level === FLOOR) flat(s, 0xf3f6ff, [DOME], 7.97, false); // the skylight over the tree
   },
 };

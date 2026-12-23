@@ -47,18 +47,36 @@ function Joystick({ game }: { game: Explorer }) {
   </svg>;
 }
 
-const KEYS = [["Click", "Move there"], ["Drag", "Look around"], ["WASD", "Walk"], ["Shift", "Run"], ["Space", "Jump"], ["Scroll", "Zoom"], ["Esc", "Back to the map"]];
+const KEYS = [["WASD", "Walk, also on stairs"], ["Mouse", "Look around once you walk"], ["Shift", "Run"], ["Space", "Jump"], ["Scroll", "Zoom"],
+  ["Esc", "Free the mouse, then back to the map"], ["Drag", "Look around with a free mouse"], ["Click", "Move there"]];
 const Help = () => <VStack gap={1}>{KEYS.map(([key, does]) => <Text key={key}><kbd>{key}</kbd> {does}</Text>)}</VStack>;
 
 export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [minimal, setMinimal] = useState(false);
   const mobile = touch || narrow;
-  const { indoor, ahead } = game;
+  const { indoor, ahead, looking } = game;
+  /** The first time the mouse is taken, for as long as it takes to read. */
+  const [hint, setHint] = useState<"new" | "shown" | "old">("new");
+  useEffect(() => { if (looking) setHint((h) => (h === "new" ? "shown" : h)); }, [looking]);
+  useEffect(() => {
+    if (hint !== "shown") return;
+    const t = setTimeout(setHint, 5000, "old");
+    return () => clearTimeout(t);
+  }, [hint]);
+  /** The floor whose elevator the walker stands in, and the one they just rode to. */
+  const lift = indoor && game.here?.name.startsWith("Elevator") ? indoor.floor : null, rode = useRef<string | null>(null);
+  useEffect(() => {
+    if (!lift) return;
+    if (rode.current !== lift) setPanel("levels");
+    rode.current = null;
+    return () => setPanel((p) => (p === "levels" ? null : p));
+  }, [lift]);
   const close = () => setPanel(null);
   const open = (name: Panel) => setPanel(panel === name ? null : name);
   useEffect(() => {
     if (!panel) return;
+    document.exitPointerLock?.();
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape") { e.stopPropagation(); setPanel(null); }
     }
@@ -95,6 +113,9 @@ export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean 
     {!panel && ahead && <Button className="explore-enter" size="lg" label={`Enter ${ahead}`} variant="primary" elevation="high"
       icon={<DoorOpen size={18} />} onClick={() => game.building(ahead)} />}
     {mobile && <Joystick game={game} />}
+    {hint === "shown" && looking && <Card className="explore-hint" elevation="med" padding={2}>
+      <Text role="status">The mouse looks around. <kbd>Esc</kbd> frees it.</Text>
+    </Card>}
     {game.failed && <Card className="explore-error" elevation="med" padding={3}>
       <HStack gap={2} vAlign="center">
         <Text>Interior unavailable. Check your connection and try again.</Text>
@@ -109,7 +130,7 @@ export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean 
             <HStack gap={1} wrap="wrap">
               {indoor?.floors.map((f) =>
                 <Button key={f.id} size="lg" label={f.level} variant={f.id === indoor.floor ? "primary" : "secondary"}
-                  onClick={() => { close(); if (f.id !== indoor.floor) game.level(f.id); }} />)}
+                  onClick={() => { close(); if (lift) rode.current = f.id; if (f.id !== indoor.floor) game.level(f.id); }} />)}
             </HStack>
           </VStack>}
     </Card>}

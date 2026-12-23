@@ -18,6 +18,8 @@ export interface ModeHandler {
   wheel?(e: WheelEvent): void;
   /** keydown (not Esc, not in a text field) and keyup. */
   key?(e: KeyboardEvent): void;
+  /** True when the mode used this Esc up; else it leaves the mode. */
+  esc?(): boolean;
   /** The window lost focus: keyup will not come. */
   blur?(): void;
   /** A click on the map (not the end of a drag). */

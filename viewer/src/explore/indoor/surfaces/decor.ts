@@ -22,7 +22,7 @@ import { slabPlan, slabs, type Gone } from "./slabs.ts";
 export type Tall = Pick<NonNullable<ReturnType<typeof tallScene>>, "holes" | "open"> & { solid?: [Point, Point][] };
 
 /** Attach a temporary interior. With no traced geometry leave the scanned plan alone.
- * `gaps`: the openings of links to other buildings, left out of the walls. `info`: what the signs say beyond the graph; none without it. `gone`: what the ways to them take out of the floor and the ceiling, `outer`: and out of the outer walls alone. */
+ * `gaps`: the openings of links to other buildings, left out of the walls. `info`: what the signs say beyond the graph; none without it. `gone`: what the stairs and the ways to them take out of the floor and the ceiling, `outer`: and out of the outer walls alone. */
 export function decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = [], cut?: Cut, whole?: Tall, gaps: Opening[] = [], info?: SignInfo, gone?: Gone, outer?: Opening[]) {
   const group = new THREE.Group(), hidden: THREE.Object3D[] = [];
   if (!f.walls?.length) return { clear: [], dispose() {} };

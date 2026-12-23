@@ -7,10 +7,14 @@ type Rooms = Pick<ReturnType<typeof interiors>, "load" | "open">;
 /** `ready` settles once built, `opened` is the same then. `link`: what joins it to the floor walked. Hidden without one. */
 export interface Near { b: Built; f: BuiltFloor; ready?: Promise<Opened>; opened?: Opened; joins?: typeof join; link?: ReturnType<typeof join> }
 
-/** `before(code)`: called while the building's model still stands. `changed(drawn)`: another floor is ready, or (`drawn`) other floors are drawn. */
-export function around({ load, open }: Rooms, before: (code: string) => void, changed: (drawn: boolean) => void) {
+/** `before(code)`: called while the building's model still stands. `changed(drawn)`: another floor is ready, or (`drawn`) other floors are drawn.
+ * `rise(f)`: a floor's height in the world, `raise(f, by)`: draw it that much higher than it is. */
+export function around({ load, open }: Rooms, before: (code: string) => void, rise: (f: BuiltFloor) => number, raise: (f: BuiltFloor, by: number) => void, changed: (drawn: boolean) => void) {
   const kept = new Map<string, Near>(), lost = new Set<string>();
   let walked: Opened | null = null, busy = false;
+  /** The floors above and below drawn too, as a stair to them is near: how much higher than the one walked each is drawn. */
+  let climbs: ReadonlyMap<string, number> = new Map();
+  const seen = (n: Near) => !!n.link || !!n.opened && climbs.has(n.f.id);
 
   /** Load and build it, or what is under way. */
   function start(n: Near) {
@@ -28,17 +32,27 @@ export function around({ load, open }: Rooms, before: (code: string) => void, ch
   }
   function free(n: Near) {
     part(n);
+    raise(n.f, 0);
     if (n.opened) n.opened.dispose();
     else n.ready?.then((o) => o.dispose(), () => {});
   }
-  /** Draw it beside the floor walked where a link between them is open. */
+  /** Draw it beside the floor walked where a link between them is open, and over or under it at a stair. */
   function place(n: Near) {
     if (!n.opened) return;
     part(n);
+    raise(n.f, 0);
+    const up = climbs.get(n.f.id);
+    n.opened.among(new Set(walked ? [walked.f.id] : []), up == null);
+    if (walked && up != null) {
+      raise(n.f, up - (rise(n.f) - rise(walked.f)));
+      return n.opened.show(true);
+    }
     const link = walked && n.joins?.(walked, n.opened);
     if (link?.count) n.link = link;
     n.opened.show(!!n.link);
   }
+  /** Tell the floor walked which others of its building are drawn. */
+  const tell = () => walked?.among(new Set([...kept.values()].filter((n) => n.opened && climbs.has(n.f.id)).map((n) => n.f.id)), true);
   /** One at a time, nearest first: each takes a while of the main thread. */
   function pump() {
     const n = !busy && [...kept.values()].find((k) => !k.ready);
@@ -47,7 +61,8 @@ export function around({ load, open }: Rooms, before: (code: string) => void, ch
     start(n).then(() => {
       if (kept.get(n.f.id) !== n) return; // let go of or walked meanwhile
       place(n);
-      changed(!!n.link);
+      tell();
+      changed(seen(n));
     }, (e) => {
       console.error("Could not load ahead", n.f.id, e);
       if (kept.get(n.f.id) === n) kept.delete(n.f.id), lost.add(n.f.id); // its door tries again
@@ -58,12 +73,13 @@ export function around({ load, open }: Rooms, before: (code: string) => void, ch
     /** Keep these floors ready, nearest first, and let go of the others. */
     want(list: { b: Built; f: BuiltFloor }[]) {
       let drawn = false;
-      for (const [id, n] of kept) if (!list.some(({ f }) => f.id === id)) kept.delete(id), drawn ||= !!n.link, free(n);
+      for (const [id, n] of kept) if (!list.some(({ f }) => f.id === id)) kept.delete(id), drawn ||= seen(n), free(n);
       for (const id of lost) if (!list.some(({ f }) => f.id === id)) lost.delete(id);
       const had = new Map(kept);
       kept.clear();
       let more = false;
       for (const { b, f } of list) if (!lost.has(f.id)) more ||= !had.has(f.id), kept.set(f.id, had.get(f.id) ?? { b, f });
+      if (drawn) tell();
       if (drawn || more) changed(drawn);
       pump();
     },
@@ -76,15 +92,29 @@ export function around({ load, open }: Rooms, before: (code: string) => void, ch
       return n;
     },
     put(n: Near) { kept.set(n.f.id, n); },
-    /** `o` is walked from now on (null: outdoors), and the others stand beside it. */
-    walk(o: Opened | null) {
+    /** `o` is walked from now on (null: outdoors), and the others stand beside it, or over and under it by its stairs. */
+    walk(o: Opened | null, stairs: ReadonlyMap<string, number> = new Map()) {
       kept.forEach(part);
       walked = o;
+      climbs = stairs;
+      if (o) raise(o.f, 0);
       kept.forEach(place);
+      tell();
       o?.show(true);
     },
+    /** Draw these floors over and under the one walked, and no others. */
+    climbs(stairs: ReadonlyMap<string, number>) {
+      const was = [...kept.values()].filter(seen).length, moved = [...kept.values()].filter((n) => climbs.get(n.f.id) !== stairs.get(n.f.id));
+      if (!moved.length && climbs.size === stairs.size) return;
+      climbs = stairs;
+      moved.forEach(place);
+      tell();
+      if (was || moved.some(seen)) changed(true);
+    },
     has: (id: string) => kept.has(id),
-    get drawn() { return [...kept.values()].flatMap((n) => n.link && n.opened ? [n.opened] : []); },
+    /** That floor, once it is built. */
+    built: (id: string) => kept.get(id)?.opened,
+    get drawn() { return [...kept.values()].flatMap((n) => n.opened && seen(n) ? [n.opened] : []); },
     get codes() { return [...new Set([...kept.values()].map((n) => n.b.id))]; },
     dispose() {
       kept.forEach(free);

@@ -69,6 +69,9 @@ interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: Buil
 /** Explore leaves out the props its own scenery replaces (explore/indoor/floor.ts): those of floor f at x, z. Set before the next restack. */
 export const propMask = new Set<(f: BuiltFloor, x: number, z: number) => boolean>();
 
+/** How high the stair with a piece at x, z climbs, for the floors walked in Explore that have one that is not STOREY. Set as propMask is. */
+export const stairRise = new Map<BuiltFloor, (x: number, z: number) => number | undefined>();
+
 /** Light from a room's own lamps on the props, beside the sky's: explore.ts sets it inside a building, so they do not go dark at night. 0 on the map. */
 export const roomLight = { value: 0 };
 export const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
@@ -243,7 +246,10 @@ export function propMeshes({ scene, camera, redraw, part, invalidateAO }: Stage,
         const o = 16 * n++;
         a.set(base.subarray(16 * i, 16 * i + 16), o);
         if (tint) colours!.array.set(tint.subarray(3 * i, 3 * i + 3), (3 * o) / 16);
-        if (stretch) for (const k of [1, 5, 9, 13]) a[o + k] *= campus.explode;
+        if (stretch) {
+          const rise = stairRise.get(f)?.(base[16 * i + 12], base[16 * i + 14]) ?? STOREY * campus.explode;
+          for (const k of [1, 5, 9, 13]) a[o + k] *= rise / STOREY;
+        }
         if (shaft && cut.has(f)) a[o + 5] = WALL_H - 0.02; // under the wall tops the plan draws there
         a[o + 13] += campus.y(f); // building ground + floor
       });

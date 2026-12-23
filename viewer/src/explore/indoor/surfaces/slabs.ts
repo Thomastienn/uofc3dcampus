@@ -6,13 +6,13 @@ import type { BuiltFloor } from "../../../campus/scene";
 import { triangulate } from "../../../geometry.ts";
 import type { Cut } from "../../hall/plan.ts";
 import type { Fixture } from "../lighting";
-import { cutOut } from "../../links/cut.ts";
+import { triangles as cutTriangles, without } from "../../stairs/wells.ts";
 import { kindOf, type Face } from "./faces.ts";
 import { BAY, finishes, occlusion } from "./finishes.ts";
 import { look, mix } from "./palette.ts";
 
 export const CEILING = 3.2;
-/** What is left out of a floor and of the ceiling over it, as convex outlines. */
+/** What the stairs and the ways to other buildings leave out of a floor and of the ceiling over it, as convex outlines. */
 export interface Gone { floor: Point[][]; ceiling: Point[][] }
 
 /** Shell edges are the closed rings from bakeBuilding, in drawing order.
@@ -92,7 +92,7 @@ export function slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Flo
     const pos: number[] = [], uv: number[] = [], shade: number[] = [], color: number[] = [], tint = new THREE.Color();
     for (const { triangles, color: c = "#ffffff", scale = 1 } of parts) {
       tint.set(c);
-      for (const tri of holes?.length ? cutOut(triangles, holes) : triangles) for (const [px, pz] of tri) {
+      for (const tri of holes?.length ? cutTriangles(without(triangles, holes)) : triangles) for (const [px, pz] of tri) {
         const dx = px - x, dz = pz - z;
         pos.push(px, 0, pz);
         uv.push((dx * cos + dz * sin) / BAY / scale, (dz * cos - dx * sin) / BAY / scale);

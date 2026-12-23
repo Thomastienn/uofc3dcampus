@@ -8,7 +8,7 @@ import { closeGround } from "../lighting/look";
 import { roomLight } from "../interior/propMeshes";
 import { carve } from "./indoor/carve";
 import { rise, storeys } from "./links/passage";
-import { advance, clamp, jump, player, type Point } from "./motion";
+import { advance, clamp, jump, player, stride, type Point } from "./motion";
 import { collisions, onCampus } from "./collision";
 import { spawn } from "./spawn";
 import { createMinimap, type NorthMap } from "./minimap";
@@ -19,10 +19,14 @@ import { travel, type Crossing } from "./travel";
 import { buildingAt, type Hall, type Location } from "./places";
 import type { Here, Near } from "./indoor/where";
 import { facing, landmark, type Landmark } from "./outlook";
-import { footing, readFooting } from "./footing";
+import { readFooting, underfoot } from "./footing";
+import { mouseLook } from "./controls/mouseLook";
+import { footing as onFloor } from "./stairs/storey";
 
 export type Explorer = {
   indoor: Location | null;
+  /** The mouse looks round with no button held (controls/mouseLook.ts). */
+  looking: boolean;
   /** The space walked in, null outdoors and until it is known. */
   here: Here | null;
   /** The building the walker faces indoors, by name. */
@@ -76,6 +80,7 @@ export function exploreView(st: Stage, deps: () => Deps): ModeHandler & { drop(e
     turn(dx, dy) { active?.turn?.(dx, dy); },
     wheel(e) { active?.wheel?.(e); },
     key(e) { active?.key?.(e); },
+    esc: () => !!active?.esc?.(),
     blur() { active?.blur?.(); },
     leave() { active?.leave?.(); active = null; },
   };
@@ -101,6 +106,9 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   let samples: Uint8Array = new Uint8Array(), live = true;
   let dirty = true, settling = 0, y = NaN, fov = 70;
   let step: ReturnType<typeof glide> | null = null;
+  /** The free floor being walked to from a stair that ends in a wall. */
+  let landing: Point | null = null;
+  const mouse = mouseLook(labels.domElement, turn, sync);
   const trip = travel(deps, world, start, sight, {
     begin: clear,
     arrive(sameFloor, crossing) {
@@ -129,6 +137,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   function crossed(by: Crossing) {
     const { start } = trip;
     if (trip.failed) return changePlace();
+    p.y = 0;
     if (by === "door") {
       ({ x: p.x, z: p.z } = start);
       y = NaN;
@@ -165,6 +174,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   function home() {
     clear();
     p = player(trip.start);
+    if (trip.floor) Object.assign(p, onFloor(trip.floor.stairs, trip.floor.nav.clear, p));
     fov = trip.floor || camera.aspect < 0.8 ? 70 : 59;
     p.pitch = trip.floor ? -0.055 : 0.075;
     y = NaN;
@@ -189,13 +199,20 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   }
   function sync() {
     ui.set({ explore: {
-      indoor: trip.floor?.location ?? null, here, faces, ahead,
+      indoor: trip.floor?.location ?? null, looking: mouse.held, here, faces, ahead,
       opening: trip.opening, ready: trip.near, beside: trip.beside, failed: trip.failed, dismissError: trip.dismissError, minimap, chart: () => map, pick,
       search: trip.search, teleport: trip.teleport, building(code) { void trip.building(code, p); }, outside() { void trip.leave(p); }, hall: trip.hall,
       level(id) { trip.level(id, p, -p.yaw); },
       nearest: () => trip.floor?.where.nearest(p) ?? [], near: trip.visit,
       stick(x, z) { step = null; stick.x = x; stick.z = z; },
     } });
+  }
+
+  function turn(dx: number, dy: number) {
+    p.yaw -= dx * 0.58;
+    p.hand += Math.abs(dx * 0.58);
+    p.pitch = clamp(p.pitch - dy * 0.48, -1.22, 1.2);
+    dirty = true;
   }
 
   function frame(dt: number) {
@@ -214,15 +231,28 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     settling -= dt;
     dirty = false;
     const x = p.x, z = p.z;
-    if (trip.crossing !== "door") {
-      advance(p, space, keys, stick, dt, indoor);
-      if (step && !step(p, space)) step = null;
+    const passing = !!landing;
+    if (landing) {
+      if (stride(p, landing, dt)) landing = null;
+    } else if (trip.crossing !== "door") {
+      const was = p.y;
+      advance(p, space, keys, stick, dt, indoor, inside?.stairs);
+      if (step && !step(p, space, inside?.stairs)) step = null;
+      // off a stair that ends in or outside the outer wall of this floor's plan: on to the floor
+      if (inside && was && !p.y && !inside.nav.clear(p.x, p.z)) landing = onFloor(inside.stairs, inside.nav.clear, p);
     }
-    const pushing = p.vx || p.vz;
-    trip.door(p, pushing ? p.vx : p.x - x, pushing ? p.vz : p.z - z);
-    if (trip.floor !== inside) return frame(0); // seen from there at once: no frame is missed
-    const floor = inside ? campus.y(inside.f) + rise(inside.ways.map((w) => w.way), p) : st.y(p.x, p.z) + footing(samples, p.x, p.z);
-    y = Number.isNaN(y) ? floor : floor + (y - floor) * Math.exp(-16 * dt);
+    const moved = trip.climb(p);
+    if (moved != null) {
+      y += moved;
+      changePlace();
+    } else if (!passing) {
+      trip.approach(p);
+      const pushing = p.vx || p.vz;
+      trip.door(p, pushing ? p.vx : p.x - x, pushing ? p.vz : p.z - z);
+      if (trip.floor !== inside) return frame(0); // seen from there at once: no frame is missed
+    }
+    const floor = trip.floor ? campus.y(trip.floor.f) + p.y + rise(trip.floor.ways.map((w) => w.way), p) : st.y(p.x, p.z) + underfoot(samples, p.x, p.z);
+    y = Number.isNaN(y) ? floor : floor + (y - floor) * Math.exp(-(trip.floor ? 16 : 10) * dt);
     camera.position.set(p.x, y + EYE + p.lift, p.z);
     camera.rotation.set(p.pitch, p.yaw, 0, "YXZ");
     camera.fov = fov;
@@ -260,7 +290,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   return {
     frame,
     click(e) {
-      if (trip.opening) return;
+      if (trip.opening || mouse.held) return;
       const r = labels.domElement.getBoundingClientRect();
       const v = (e.clientY - r.top) / r.height, indoor = !!trip.floor;
       const delta = aim(camera, y, p, (e.clientX - r.left) / r.width, v, indoor);
@@ -268,11 +298,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       if (code && campus.get(code)) return void trip.building(code, p);
       walk(delta.x, delta.z);
     },
-    turn(dx, dy) {
-      p.yaw -= dx * 0.58;
-      p.pitch = clamp(p.pitch - dy * 0.48, -1.22, 1.2);
-      dirty = true;
-    },
+    turn,
+    esc: mouse.esc,
     wheel(e) {
       fov = clamp(fov * Math.exp(e.deltaY * 0.001), 28, 85);
       dirty = true;
@@ -286,10 +313,12 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       step = null;
       if (e.code === "Space") jump(p);
       else keys.add(e.code);
+      if (e.code.startsWith("Key")) mouse.take();
     },
     blur: clear,
     leave() {
       live = false;
+      mouse.dispose();
       resize.disconnect();
       trip.dispose();
       carve([]);
