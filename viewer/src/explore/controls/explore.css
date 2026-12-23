@@ -10,7 +10,7 @@
   pointer-events: none !important;
 }
 .explore-nav, .explore-tools, .explore-map, .explore-atlas, .explore-title,
-.explore-panel, .explore-stick, .explore-error, .overlay .explore-enter {
+.explore-panel, .explore-stick, .explore-error, .explore-hint, .overlay .explore-enter {
   position: absolute;
   user-select: none;
   --edge: var(--spacing-4);
@@ -57,13 +57,16 @@
   max-height: min(53dvh, 28rem);
   overscroll-behavior: contain;
 }
-.explore-enter, .explore-error {
+.explore-enter, .explore-error, .explore-hint {
   left: 50%;
   translate: -50% 0;
   white-space: nowrap;
 }
 .overlay .explore-expand {
   pointer-events: none;
+}
+.explore-hint {
+  bottom: var(--edge);
 }
 .explore-enter {
   bottom: max(12%, 5rem);

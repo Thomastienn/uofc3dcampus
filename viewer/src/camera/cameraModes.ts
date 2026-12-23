@@ -77,7 +77,7 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
   addEventListener("keydown", (e) => {
     if ((e.target as HTMLElement).closest?.("input, select, textarea")) return;
     if (e.code === "Space" && (e.target as HTMLElement).closest?.("button, [role=button]")) return;
-    if (e.code === "Escape") return free(mode) ? hooks.esc() : go("esc");
+    if (e.code === "Escape") return active().esc?.() ? undefined : free(mode) ? hooks.esc() : go("esc");
     active().key?.(e);
   });
   addEventListener("keyup", (e) => active().key?.(e));
@@ -86,6 +86,7 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
   // 2 pi per screen height like the map's right-drag
   let down: { x: number; y: number; id: number } | null = null, drag: { x: number; y: number; id: number } | null = null;
   el.addEventListener("pointerdown", (e) => {
+    if (document.pointerLockElement) return; // the mouse looks round by itself, and cannot be captured
     down = { x: e.clientX, y: e.clientY, id: e.pointerId };
     if (!active().turn || (e.pointerType === "mouse" && e.button !== 2 && mode !== "explore")) return;
     drag = down;

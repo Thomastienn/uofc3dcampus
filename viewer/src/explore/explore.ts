@@ -19,11 +19,14 @@ import type { Access } from "./interiors";
 import { travel, type Crossing } from "./travel";
 import { buildingAt, type Hall, type Location } from "./places";
 import type { Here, Near } from "./indoor/where";
-import { footing, readFooting } from "./footing";
+import { readFooting, underfoot } from "./footing";
+import { mouseLook } from "./controls/mouseLook";
 import { footing as onFloor } from "./stairs/storey";
 
 export type Explorer = {
   indoor: Location | null;
+  /** The mouse looks round with no button held (controls/mouseLook.ts). */
+  looking: boolean;
   /** The space walked in, null outdoors and until it is known. */
   here: Here | null;
   opening: string | null;
@@ -75,6 +78,7 @@ export function exploreView(st: Stage, deps: () => Deps): ModeHandler & { drop(e
     turn(dx, dy) { active?.turn?.(dx, dy); },
     wheel(e) { active?.wheel?.(e); },
     key(e) { active?.key?.(e); },
+    esc: () => !!active?.esc?.(),
     blur() { active?.blur?.(); },
     leave() { active?.leave?.(); active = null; },
   };
@@ -102,6 +106,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   let step: ReturnType<typeof glide> | null = null;
   /** The landing being walked to across a link. */
   let across: Start | null = null;
+  const mouse = mouseLook(labels.domElement, turn, sync);
   const trip = travel(deps, world, start, sight, {
     begin: clear,
     arrive(sameFloor, crossing) {
@@ -187,13 +192,20 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   }
   function sync() {
     ui.set({ explore: {
-      indoor: trip.floor?.location ?? null, here, ahead,
+      indoor: trip.floor?.location ?? null, looking: mouse.held, here, ahead,
       opening: trip.opening, ready: trip.near, beside: trip.beside, failed: trip.failed, dismissError: trip.dismissError, minimap, chart: () => map, pick,
       search: trip.search, teleport: trip.teleport, building(code) { void trip.building(code, p); }, outside() { void trip.leave(p); }, hall: trip.hall,
       level(id) { trip.level(id, p, -p.yaw); },
       nearest: () => trip.floor?.where.nearest(p) ?? [], near: trip.visit,
       stick(x, z) { step = null; stick.x = x; stick.z = z; },
     } });
+  }
+
+  function turn(dx: number, dy: number) {
+    p.yaw -= dx * 0.58;
+    p.hand += Math.abs(dx * 0.58);
+    p.pitch = clamp(p.pitch - dy * 0.48, -1.22, 1.2);
+    dirty = true;
   }
 
   function frame(dt: number) {
@@ -232,8 +244,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       trip.door(p, pushing ? p.vx : p.x - x, pushing ? p.vz : p.z - z);
       if (trip.floor !== inside) return;
     }
-    const floor = trip.floor ? campus.y(trip.floor.f) + p.y : st.y(p.x, p.z) + footing(samples, p.x, p.z);
-    y = Number.isNaN(y) ? floor : floor + (y - floor) * Math.exp(-16 * dt);
+    const floor = trip.floor ? campus.y(trip.floor.f) + p.y : st.y(p.x, p.z) + underfoot(samples, p.x, p.z);
+    y = Number.isNaN(y) ? floor : floor + (y - floor) * Math.exp(-(trip.floor ? 16 : 10) * dt);
     camera.position.set(p.x, y + EYE + p.lift, p.z);
     camera.rotation.set(p.pitch, p.yaw, 0, "YXZ");
     camera.fov = fov;
@@ -266,7 +278,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   return {
     frame,
     click(e) {
-      if (trip.opening) return;
+      if (trip.opening || mouse.held) return;
       const r = labels.domElement.getBoundingClientRect();
       const v = (e.clientY - r.top) / r.height, indoor = !!trip.floor;
       const delta = aim(camera, y, p, (e.clientX - r.left) / r.width, v, indoor);
@@ -274,12 +286,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       if (code && campus.get(code)) return void trip.building(code, p);
       walk(delta.x, delta.z);
     },
-    turn(dx, dy) {
-      p.yaw -= dx * 0.58;
-      p.hand += Math.abs(dx * 0.58);
-      p.pitch = clamp(p.pitch - dy * 0.48, -1.22, 1.2);
-      dirty = true;
-    },
+    turn,
+    esc: mouse.esc,
     wheel(e) {
       fov = clamp(fov * Math.exp(e.deltaY * 0.001), 28, 85);
       dirty = true;
@@ -293,10 +301,12 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       step = null;
       if (e.code === "Space") jump(p);
       else keys.add(e.code);
+      if (e.code.startsWith("Key")) mouse.take();
     },
     blur: clear,
     leave() {
       live = false;
+      mouse.dispose();
       resize.disconnect();
       trip.dispose();
       carve([]);
