@@ -99,13 +99,11 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "boulder_pale", at: [51.0780692, -114.1241984], dir: 60 },
   { kind: "boulder_pale", at: [51.0780764, -114.1241826], dir: 220 },
   { kind: "bench", at: [51.0780585, -114.1244517], dir: 180 },
-  // Lot 21 accessible stalls, a sign at the head of each painted one; crosswalk signs on Campus Drive (the first one's face seen, Street View Jul 2026)
+  // Lot 21 accessible stalls, seen painted on the Sep 2026 aerial; the plate at the head of each [inferred]
   { kind: "sign_accessible", at: [51.0802240, -114.1271242], dir: 0 },
   { kind: "sign_accessible", at: [51.0802249, -114.1270770], dir: 0 },
   { kind: "sign_accessible", at: [51.0802267, -114.1270298], dir: 0 },
-  { kind: "sign_crosswalk", at: [51.0801961, -114.1249470], dir: 325 },
-  { kind: "sign_crosswalk", at: [51.0807933, -114.1283223], dir: 260 },
-  { kind: "sign_crosswalk", at: [51.0808419, -114.1278786], dir: 80 },
+  { kind: "sign_crosswalk", at: [51.0801961, -114.1249470], dir: 325 }, // Campus Drive (Street View Jul 2026)
   // Manhole covers and storm drains in the walks and roads
   { kind: "manhole", at: [51.0790549, -114.1293702], dir: 0 },
   { kind: "manhole", at: [51.0790495, -114.1293100], dir: 0 },
@@ -230,6 +228,9 @@ export const DROPPED = new Set([
   "51.079654,-114.1226654",
   "51.0778779,-114.1275966", // stems of the Garden of Learning sculpture, taken for a lamp on the aerial
   "51.0749558,-114.1281317", // a south entrance flagpole, marked as a road light on the aerial
+  // guideposts that are the gate pylons of models/STR_SIGNS
+  "51.0748845,-114.127019", "51.07453,-114.1311392", "51.0745134,-114.1323752", "51.0745263,-114.1353891",
+  "51.0745015,-114.138294", "51.0744957,-114.136249", "51.0745623,-114.1404577",
 ]);
 
 /** EEEL north plaza bollards are stainless posts, not the yellow default (Street View): [lat0, lat1, lon0, lon1]. */

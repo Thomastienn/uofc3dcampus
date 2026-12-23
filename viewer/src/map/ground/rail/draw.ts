@@ -1,16 +1,12 @@
-// The Red Line's track beside campus: four draw calls. The bed at Low and up, with ties and rails painted by its shader; from Medium
-// the rails, poles and barriers as one mesh, the wires as one set of lines, and the ties within NEAR of the camera as instances.
+// The Red Line's track beside campus: four draw calls. The bed always, with ties and rails painted by its shader; from the Detail
+// level Medium the rails, poles and barriers as one mesh, the wires as one set of lines, and the ties within NEAR of the camera as instances.
 // Nothing at Very low (the "trains" kind is hidden there), where the map's flat strip shows.
 import * as THREE from "three";
-import { onYear, THIS_YEAR } from "../../../campus/years/past";
 import { patch, surface } from "../../../life/hooks";
-import { PRESETS } from "../../../quality";
 import type { Stage } from "../../../stage";
-import { ui } from "../../../ui/store.ts";
 import { GAUGE, headAt, TIE, wires, type Railway } from "./line";
 import { beds, fences, rails, Shape, stands, ties } from "./mesh";
 
-const OPENED = 1987; // the line reached University in September 1987 (models/STN_UNIVERSITY/refpack/REFS.md)
 const NEAR = 85, MOVE = 8; // m: ties as models round the camera; how far it moves before they are picked again
 const FAR_RAIL = 220; // m past which the rails are only painted
 const TIES = 900; // the most ties within NEAR: four tracks at a crossover
@@ -102,9 +98,7 @@ export function drawRail(st: Stage, r: Railway | undefined) {
   st.part("trains").add(group);
   let made = false;
   const show = () => {
-    const { year } = ui.get();
-    group.visible = (year ?? THIS_YEAR) >= OPENED;
-    fine.visible = st.graphics().trees > PRESETS.low.trees; // Low: the bed alone
+    fine.visible = st.level() !== "low";
     if (fine.visible && !made) {
       made = true;
       const solid = rails(r, stands(r, y, near));
@@ -120,6 +114,5 @@ export function drawRail(st: Stage, r: Railway | undefined) {
     st.redraw();
   };
   show();
-  onYear(show);
   st.onLevel(async () => show());
 }
