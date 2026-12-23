@@ -211,6 +211,12 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
           o.userData.near = ROOM_NEAR;
           f.tags.add(o);
         }
+        for (const [text, x, z] of f.prints ?? []) { // a number with no room behind it: read, not picked
+          const o = new CSS2DObject(Object.assign(document.createElement("div"), { className: isShaft(text) ? "tag room shaft" : "tag room print", textContent: text }));
+          o.position.set(x, 0.6, z);
+          o.userData.near = ROOM_NEAR;
+          f.tags.add(o);
+        }
         for (const t of indoor) if (t.p.floorId === f.id) floorTag(f, t);
         f.group.add(f.tags);
       }

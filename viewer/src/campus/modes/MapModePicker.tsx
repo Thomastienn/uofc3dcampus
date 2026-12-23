@@ -1,59 +1,84 @@
-// The map mode picker and its colour legend, beside the compass (ui/LocateMe.tsx).
+// The Layers button with its panel (2D or 3D, the map modes and the rest of how the map looks) and a mode's colour legend, beside Locate me (ui/LocateMe.tsx).
+import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Grid } from "@astryxdesign/core/Grid";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Popover } from "@astryxdesign/core/Popover";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { StackItem } from "@astryxdesign/core/Stack";
+import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, GraduationCap, History, LampDesk, Layers, Map, Mountain, Square, Toilet, Utensils, Zap, type LucideIcon } from "lucide-react";
+import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, GraduationCap, History, LampDesk, Layers, Map, Maximize, Mountain, Navigation2, Square, Toilet, Utensils, X, Zap, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { sceneDate } from "../../life/clock";
 import { loadIndex } from "../../findings/load";
 import { hourSay } from "../../map/places/parking/parking";
-import { size } from "../../ui/Header";
+import { Disc, type Hue } from "../../ui/card/Disc";
+import { size, touch } from "../../ui/Header";
 import { actions, type UIState } from "../../ui/store";
 import { leaveSay } from "../facts/hours/closed";
 import { noPastYears, pastYears } from "../years/YearSlider";
 import { GROUPS, isFound, legend, MAP_MODES, type MapMode } from "./mapModes";
 
-const ICONS: Record<MapMode, LucideIcon> = {
-  none: Map, open: DoorOpen, study: LampDesk, food: Utensils, seats: Armchair, parking: CircleParking,
-  washrooms: Toilet, energy: Zap, faculty: GraduationCap, year: CalendarDays, height: Building2, ground: Mountain,
+const TILES: Record<MapMode, [LucideIcon, Hue]> = {
+  none: [Map, "gray"], open: [DoorOpen, "green"], study: [LampDesk, "purple"], food: [Utensils, "orange"], seats: [Armchair, "blue"], parking: [CircleParking, "gray"],
+  washrooms: [Toilet, "purple"], energy: [Zap, "orange"], faculty: [GraduationCap, "teal"], year: [CalendarDays, "red"], height: [Building2, "cyan"], ground: [Mountain, "green"],
 };
+/** Under a tile's name, where the name alone does not say what is coloured. */
+const HINTS: Partial<Record<MapMode, string>> = { seats: "in classrooms", parking: "who can park", washrooms: "seats for each", energy: "per m²", ground: "of the ground" };
 
-/** The modes as tiles, one on at a time. A pick closes them, as they cover the legend (and much of the map on a phone).
- *  Under them, what goes on or off with any mode: past years and the street counts. */
-export function MapModePicker({ s }: { s: UIState }) {
+/** Layers: how the map looks, in one panel. 2D or 3D; the modes as tiles, one on at a time; what goes on or off with any mode (past
+ *  years and the street counts); then the weather, where the screen has no room for it (`weather`), and Hide controls. Picking a
+ *  mode closes it, as it covers the legend (and much of the map on a phone). */
+export function MapModePicker({ s, weather, onHide }: { s: UIState; weather: boolean; onHide?: () => void }) {
   const [open, setOpen] = useState(false), mode = s.mapMode, found = s.foundModes, noPast = noPastYears(s);
   const extra = (name: string, what: string, Icon: LucideIcon, on: boolean, set: (on: boolean) => void, off = false) =>
-    <ToggleButton size={size} label={name} tooltip={what} icon={<Icon size={16} />} isPressed={on} isDisabled={off} onPressedChange={(v) => { set(v); setOpen(false); }}>{name}</ToggleButton>;
+    <Switch label={name} description={what} labelIcon={<Icon size={18} />} value={on} isDisabled={off} onChange={(v) => { set(v); setOpen(false); }} labelPosition="start" labelSpacing="spread" width="100%" />;
   const tile = (m: MapMode) => {
-    const [name, what] = MAP_MODES[m], Icon = ICONS[m];
-    return <ToggleButton key={m} size={size} label={name} tooltip={what} icon={<Icon size={16} />} isPressed={m === mode} onPressedChange={() => { actions.setMapMode(m); setOpen(false); }}>{name}</ToggleButton>;
+    const [name, what] = MAP_MODES[m], [icon, hue] = TILES[m];
+    return (
+      <ToggleButton key={m} className="ui-mode" label={name} tooltip={what} icon={<Disc icon={icon} hue={hue} />} isPressed={m === mode}
+        isDisabled={isFound(m) && !found?.[m]} onPressedChange={() => { actions.setMapMode(m); setOpen(false); }}>
+        <VStack gap={0}>
+          <Text weight={m === mode ? "semibold" : "medium"}>{name}</Text>
+          {HINTS[m] && <Text type="supporting" color="secondary">{HINTS[m]}</Text>}
+        </VStack>
+      </ToggleButton>
+    );
   };
   return (
-    <Popover label="Map mode" placement="above" alignment="end" width={420} isOpen={open} onOpenChange={(o) => { if (o) loadIndex().catch((e) => console.warn("no map modes from the findings", e)); setOpen(o); }} content={
+    <Popover label="Layers" placement="above" alignment="end" width={400} isOpen={open} onOpenChange={(o) => { if (o) loadIndex().catch((e) => console.warn("no map modes from the findings", e)); setOpen(o); }} content={
       <VStack gap={3} className="ui-modes">
+        <SegmentedControl size={size} label="Flat or tilted map" layout="fill" value={s.topDown ? "2D" : "3D"} onChange={(v) => actions.setTopDown(v === "2D")}>
+          <SegmentedControlItem value="2D" label="2D" />
+          <SegmentedControlItem value="3D" label="3D" />
+        </SegmentedControl>
         {tile("none")}
         {Object.entries(GROUPS).map(([g, title]) => (
           <VStack key={g} gap={1} role="group" aria-label={title}>
             <Text type="label" color="secondary">{title}</Text>
-            <Grid columns={{ minWidth: 124, max: 3 }} gap={1}>{(Object.keys(MAP_MODES) as MapMode[]).filter((m) => MAP_MODES[m][2] === g && (!isFound(m) || found?.[m])).map(tile)}</Grid>
+            <Grid columns={3} gap={1}>{(Object.keys(MAP_MODES) as MapMode[]).filter((m) => MAP_MODES[m][2] === g).map(tile)}</Grid>
           </VStack>
         ))}
         <VStack gap={1} role="group" aria-label="With any mode">
           <Text type="label" color="secondary">With any mode</Text>
-          <Grid columns={{ minWidth: 124, max: 3 }} gap={1}>
-            {extra("Past years", noPast ?? "Campus as it stood in a year since 1960", History, s.year !== null, pastYears, !!noPast)}
-            {extra("Busy spots", "Where people, bikes or cars were counted, and where we guess walks between classes pass", Footprints, s.layers.counts, (on) => actions.setLayer("counts", on))}
-          </Grid>
+          {extra("Past years", noPast ?? "Campus as it stood since 1960", History, s.year !== null, pastYears, !!noPast)}
+          {extra("Busy spots", "Street counts, and our guess of busy walks", Footprints, s.layers.counts, (on) => actions.setLayer("counts", on))}
+          {touch && extra("Turn with my phone", "The way you face is up", Navigation2, s.headingUp, actions.turnWithPhone)}
         </VStack>
+        {((weather && s.weather) || onHide) && (
+          <HStack gap={2} vAlign="center">
+            <StackItem size="fill">{weather && s.weather && <Text type="supporting" color="secondary" hasTabularNumbers>{`Weather now: ${s.weather}`}</Text>}</StackItem>
+            {onHide && <Button size={size} variant="ghost" label="Hide controls" icon={<Maximize size={16} />} onClick={onHide} />}
+          </HStack>
+        )}
       </VStack>
     }>
-      <IconButton size={size} variant={mode === "none" ? "ghost" : "secondary"} icon={<Layers size={18} />} tooltip="Map mode"
-        label={mode === "none" ? "Map mode" : `Map mode: ${MAP_MODES[mode][0]}`} />
+      <IconButton size={size} variant={mode === "none" ? "ghost" : "secondary"} icon={<Layers size={18} />} tooltip="Layers"
+        label={mode === "none" ? "Layers" : `Layers: ${MAP_MODES[mode][0]}`} />
     </Popover>
   );
 }
@@ -62,9 +87,12 @@ export function MapModePicker({ s }: { s: UIState }) {
 export function MapLegend({ s }: { s: UIState }) {
   const later = s.mapMode === "open" && s.leaveAt !== null;
   return (
-    <Card elevation="med" padding={2}>
-      <VStack gap={1}>
-        <Text weight="semibold">{later ? "Open when you leave" : MAP_MODES[s.mapMode][1]}</Text>
+    <Card elevation="med" padding={2} className="ui-legend">
+      <VStack gap={0.5}>
+        <HStack gap={2} vAlign="start">
+          <StackItem size="fill"><Text weight="semibold">{later ? "Open when you leave" : MAP_MODES[s.mapMode][1]}</Text></StackItem>
+          <IconButton size="sm" variant="ghost" label="Back to the normal map" tooltip="Back to the normal map" icon={<X size={16} />} onClick={() => actions.setMapMode("none")} />
+        </HStack>
         {later && <Text type="supporting" color="secondary" hasTabularNumbers>{leaveSay(new Date(s.leaveAt!), sceneDate(location.search))}</Text>}
         {legend(s.mapMode, s.parking ? hourSay(s.parking.publicAfter) : undefined, s.foundModes).map((r) => (
           <HStack key={r.label} gap={2} vAlign="center">

@@ -17,6 +17,8 @@ const DEG = Math.PI / 180;
 const NO_COMPASS_MS = 3000;
 /** 2D looks flat (camera/flat.ts) within this of straight down, eased out by here: under 3D's lowest tilt, 10 degrees. */
 const FLAT = 8 * DEG;
+/** The map counts as turned past this, until it is back within half a degree of north: in between, a phone's compass button neither comes nor goes. */
+const TURNED = 2 * DEG;
 
 /** Shortest turn from angle a to b, radians, in -pi..pi. */
 const turn = (a: number, b: number) => ((((b - a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
@@ -81,13 +83,16 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
   }
 
   /** The compass needle element (LocateMe.tsx) and the last azimuth written to it; updated once per frame in project() so
-   *  two-finger pointermoves do not dirty DOM styles between OrbitControls' clientHeight reads. */
+   *  two-finger pointermoves do not dirty DOM styles between OrbitControls' clientHeight reads. Tells the overlay when the map
+   *  starts or stops being turned, not each angle. */
   let needle: SVGElement | null = null, drawnNorth = NaN;
   function drawNorth() {
     const th = controls.getAzimuthalAngle();
-    if (!needle || th === drawnNorth) return;
+    if (th === drawnNorth) return;
     drawnNorth = th;
-    needle.style.transform = `rotate(${th}rad)`;
+    if (needle) needle.style.transform = `rotate(${th}rad)`;
+    const was = ui.get().turned, turned = Math.abs(th) > (was ? DEG / 2 : TURNED);
+    if (turned !== was) ui.set({ turned });
   }
 
   /** The user turning the map ends heading up. */
@@ -127,7 +132,17 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
   ui.set({ topDown: saved, headingUp: false });
   limits();
 
+  /** Turn the map with the phone (from a tap: iOS asks), until the user turns it or no compass reading comes. */
+  function withPhone() {
+    const asked = performance.now();
+    easeNext = true;
+    ui.set({ headingUp: true });
+    watchHeading(onHeading);
+    setTimeout(() => headingAt < asked && ui.get().headingUp && ((easeNext = false), ui.set({ headingUp: false })), NO_COMPASS_MS);
+  }
+
   return {
+    withPhone,
     /** Before each frame: 2D, and easing into or out of it, looks flat near straight down; walk view tilts out of it. */
     project() {
       const down = -camera.getWorldDirection(fwd).y, a = Math.min(1, Math.acos(Math.min(1, down)) / FLAT);
@@ -159,17 +174,13 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
       if (!controls.enabled) return limits(); // walk, follow or drone view: the map camera takes it when it comes back
       ease(on ? TOP : tilted, controls.getAzimuthalAngle());
     },
-    /** The compass button: turned or heading up, back to north up; north up, the map turns with the phone (a tap: iOS asks). */
+    /** The compass button: turned or heading up, back to north up; north up, the map turns with the phone. */
     compass() {
       if (ui.get().headingUp || Math.abs(turn(controls.getAzimuthalAngle(), 0)) > DEG / 2) {
         ui.set({ headingUp: false });
         return ease(controls.getPolarAngle(), 0);
       }
-      const asked = performance.now();
-      easeNext = true;
-      ui.set({ headingUp: true });
-      watchHeading(onHeading);
-      setTimeout(() => headingAt < asked && ui.get().headingUp && ((easeNext = false), ui.set({ headingUp: false })), NO_COMPASS_MS);
+      withPhone();
     },
   };
 }

@@ -16,8 +16,9 @@ test("an opened building's floors are fetched, tried again after a failure, and 
     id: "AB", base: 0, floors: [], group: new THREE.Group(),
     fill: async () => { calls.push("fill"); if (down) throw new TypeError("Failed to fetch"); }, unload: () => calls.push("unload"),
   } as unknown as Built);
-  let model = true;
-  const exteriors = { visible: () => model, show: (on: (code: string) => boolean) => { const was = model; model = on("AB"); return model !== was; } };
+  let model: "whole" | "cut" | false = "whole";
+  const now = (): string | false => model; // the compiler does not see show() change it
+  const exteriors = { visible: () => now() === "whole", cut: () => now() === "cut", show: (as: (code: string) => typeof model) => { const was = model; model = as("AB"); return model !== was; } };
   const b = shownBuildings({ renderer: { shadowMap: {} }, redraw() {} } as never, campus, {
     exteriors, props: { ensure() {}, restack() {} }, cam: { mode: "map" }, walker: () => ({ walls() {}, near: new Set() }), dev: false,
   } as unknown as Parameters<typeof shownBuildings>[2]);
@@ -28,15 +29,19 @@ test("an opened building's floors are fetched, tried again after a failure, and 
   campus.select("AB");
   b.showExteriors();
   await settle();
-  assert.ok(model && !b.filled("AB"), "it keeps its model while its floors are not in");
+  assert.ok(now() === "whole" && !b.filled("AB"), "it keeps its model while its floors are not in");
   down = false;
   b.showExteriors();
   await settle();
-  assert.ok(!model && b.filled("AB"));
+  assert.ok(now() === "cut" && b.filled("AB"), "its model stands cut open round its floors");
+  campus.setExplode(2);
+  b.showExteriors();
+  assert.equal(now(), false, "floors spread apart stand without it");
+  campus.setExplode(1);
 
   campus.select(null);
   b.showExteriors();
-  assert.ok(model && !b.filled("AB"));
+  assert.ok(now() === "whole" && !b.filled("AB"));
   campus.select("AB");
   b.showExteriors();
   await settle();

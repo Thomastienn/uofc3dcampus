@@ -92,7 +92,7 @@ export function openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Return
     !!dressed?.replaces(x, z) || !!hall && x >= OUT[0] && x <= OUT[2] && z >= OUT[1] && z <= OUT[3]);
   // what this added to the floor, and what gives way to it
   const added = f.group.children.filter((o) => !before.has(o));
-  const hide = [...before].filter(([o, on]) => on && (!o.visible || o.name === "line" || o.name === "fill")).map(([o]) => o);
+  const hide = [...before].filter(([o, on]) => on && (!o.visible || ["line", "fill", "shade"].includes(o.name))).map(([o]) => o);
   const rise = stairs.up.some((w) => w.rise !== STOREY) ? (x: number, z: number) => stairs.up.find((w) => inBox(w.prop, x, z, 0.5))?.rise : null;
   const aside = nudge(b.id);
   let on: boolean | null = null, company: Parameters<typeof among> | null = null;

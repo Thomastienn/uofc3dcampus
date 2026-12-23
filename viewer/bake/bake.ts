@@ -1,11 +1,11 @@
-// Offline: floorplan JSON -> per-building geometry (data/bin/<ID>.bin, <ID>.floors.bin) and per-floor plan
-// primitives (data/floors/<floorId>.json), plus every floor's interior props (data/props.json),
+// Offline: floorplan JSON -> per-building geometry (data/bin/<ID>.bin, <ID>.floors.bin) and the plan
+// primitives of the scanned floors (data/floors/<floorId>.json), plus every floor's interior props (data/props.json),
 // so phones skip JSON parsing and triangulation.
 // Run after build_layout.py: node bake/bake.ts [--strict] [ID ...] (--strict: fail if data/graph/ is stale, else warn;
 // IDs: only those buildings' geometry and props over an earlier full bake, seconds instead of minutes)
 // .bin format: src/bin.ts.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import type { BuildingFile, CampusIndex, NavGraph, Prop } from "../../schema/floorplan";
@@ -148,9 +148,13 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
   const { parts, pack } = batchWriter(), inside = batchWriter();
   const header: { ground: Part[]; floors: BinFloor[] } = {
     ground: parts(blocks, "block"),
-    floors: floors.map(({ plan, shell, areas, ...f }) => f),
+    floors: floors.map(({ plan, shell, cut, areas, ...f }) => f),
   };
-  const floorParts: FloorParts = { floors: floors.map(({ plan, shell, areas }) => ({ areas, parts: [...inside.parts(plan, "wall"), ...inside.parts(shell, "shell", "shell")] })) };
+  const floorParts: FloorParts = { floors: floors.map(({ plan, shell, cut, areas }) => ({ areas, parts: [
+    ...inside.parts(plan, "wall"), ...inside.parts(shell, "shell", "shell"),
+    ...cut ? [...inside.parts(cut.fill, "wall"), ...(["room", "hall", "wet"] as const).flatMap((k) => inside.parts(cut[k], "wall", "wall", k)),
+      ...inside.parts(cut.top, "wall", "wall", "top").map((p) => Object.assign(p, { name: "top" })), ...inside.parts(cut.rim, "wall", "rim")] : [],
+  ] })) };
   const gz = pack(header), gzFloors = inside.pack(floorParts);
   write(`bin/${b.id}.bin`, gz);
   write(`bin/${b.id}.floors.bin`, gzFloors);
@@ -180,7 +184,9 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
     props += p.length;
     if (p.length) allProps[floor.id] = p;
     else delete allProps[floor.id];
-    write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
+    // the app draws a scan from its primitives (campus/plan/plans.ts), the other plans from the shapes above; an older bake wrote all
+    if (floors.find((f) => f.id === floor.id)?.raster) write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
+    else rmSync(`${DATA}floors/${floor.id}.json`, { force: true });
   }
   console.log(b.id, (gz.length / 2 ** 20).toFixed(2), "+", (gzFloors.length / 2 ** 20).toFixed(2), "MB gzipped (campus + floors),", props, "props");
 }

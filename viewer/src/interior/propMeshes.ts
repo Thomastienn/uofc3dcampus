@@ -6,6 +6,7 @@ import type { BoxProp, Prop, SignProp } from "../../../schema/floorplan";
 import { once } from "../bin";
 import { SHELL_H, WALL_H } from "../campus/building";
 import { loadGlb } from "../campus/exterior";
+import { low } from "../campus/plan/floorBatch";
 import { buildingId } from "../campus/floors";
 import type { BuiltFloor, CampusScene } from "../campus/scene";
 import { indoorModel } from "../explore/indoor/carve";
@@ -63,7 +64,7 @@ const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
 const FIXED = new Set([...KIT, ...STRETCH, "shaft", "guard", "cap", "tread", "tread_edge", "ramp", "ramp_end", "handrail"]);
 
 /** Instances sharing one matrix list: `base` holds their matrices relative to their floor, which restackProps follows;
- * `shaft`: as high as the cut walls on the opened floor; `tint` their colours, for tinted kinds. */
+ * `shaft`: as high as the walls where they are cut low; `tint` their colours, for tinted kinds. */
 interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; stretch: boolean; shaft: boolean; tint?: Float32Array }
 
 /** Explore leaves out the props its own scenery replaces (explore/indoor/floor.ts): those of floor f at x, z. Set before the next restack. */
@@ -236,7 +237,7 @@ export function propMeshes({ scene, camera, redraw, part, invalidateAO }: Stage,
     const shown = (f: BuiltFloor) => seen.get(f) ?? seen.set(f, f.group.visible && !hidden(buildingId(f.id))).get(f)!;
     signs?.boards.place((i) => (shown(signs!.floors[i]) ? campus.y(signs!.floors[i]) : null));
     leon?.place((f) => (shown(f) ? campus.y(f) : null));
-    const cut = new Set([...campus.buildings()].flatMap((b) => b.floors).filter((f) => f.group.children.some((c) => c.userData.look === "cut")));
+    const cut = new Set([...campus.buildings()].flatMap((b) => b.floors).filter((f) => low(f.group)));
     for (const { ims, base, floors, stretch, shaft, tint } of propSets) {
       const colours = ims[0].instanceColor;
       const a = ims[0].instanceMatrix.array as Float32Array;
@@ -250,7 +251,7 @@ export function propMeshes({ scene, camera, redraw, part, invalidateAO }: Stage,
           const rise = stairRise.get(f)?.(base[16 * i + 12], base[16 * i + 14]) ?? STOREY * campus.explode;
           for (const k of [1, 5, 9, 13]) a[o + k] *= rise / STOREY;
         }
-        if (shaft && cut.has(f)) a[o + 5] = WALL_H - 0.02; // under the wall tops the plan draws there
+        if (shaft && cut.has(f)) a[o + 5] = WALL_H - 0.02; // under the tops of the walls there
         a[o + 13] += campus.y(f); // building ground + floor
       });
       ims[0].instanceMatrix.needsUpdate = true;

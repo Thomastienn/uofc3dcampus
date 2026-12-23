@@ -1,19 +1,17 @@
-// On a course's card: its PASS study sessions, each with the way to its room. Outside the schedule's term it says so first
-// and folds them, with no directions (pass.ts passDay). Its term is its own, not the one picked above it under Schedule.
-import { Collapsible } from "@astryxdesign/core/Collapsible";
-import { Divider } from "@astryxdesign/core/Divider";
-import { Heading } from "@astryxdesign/core/Heading";
+// On a course's card, one of its folded sections: its PASS study sessions, each with the way to its room. Outside the
+// schedule's term it says so first, with no directions (pass.ts passDay). Its term is its own, not the one picked above it under Schedule.
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Navigation } from "lucide-react";
+import { Navigation, Users } from "lucide-react";
 import { useMemo } from "react";
 import type { AcademicDates } from "../../campus/facts/hours/academic";
 import { readOn, type FactSource } from "../../campus/facts/sources";
 import { findRoom } from "../../events/place";
+import { Fold } from "../../ui/card/Fold";
 import { actions, isSpot, type RoomRef } from "../../ui/store";
 import { oddTime, passDay, sessionTime, type Pass, type Session } from "./pass";
 
@@ -21,19 +19,15 @@ import { oddTime, passDay, sessionTime, type Pass, type Session } from "./pass";
 export function PassCard({ pass, sessions, dates, today, onRoom }: { pass: Pass; sessions: Session[]; dates: AcademicDates | null; today: string; onRoom: (r: RoomRef) => void }) {
   const { kind, say } = passDay(pass, dates, today), now = kind === "on" || kind === "off" || kind === "exams";
   return (
-    <>
-      <Divider />
-      <VStack gap={2}>
-        <Heading level={3}>{`PASS study sessions, ${pass.term}`}</Heading>
+    <Fold value="pass" icon={Users} hue="purple" title={`PASS study sessions, ${pass.term}`} hint={say || `${sessions.length} a week, led by students, not classes`}>
+      <VStack gap={2} paddingBlock={2}>
         {say && <Text hasTabularNumbers>{`${say} Schedule ${readOn(pass.fetched)}.`}</Text>}
         {kind === "exams" && pass.examReviews && <Link href={pass.examReviews} isExternalLink>Final exam review sessions</Link>}
         {kind === "ended" && <Link href={pass.page} isExternalLink>Look for a newer schedule</Link>}
         <Text type="supporting">{`Group study led by students, not classes${now ? ". Times can change at short notice: check the course's D2L page" : ""}.`}</Text>
-        {now ? <Sessions sessions={sessions} onRoom={onRoom} /> : (
-          <Collapsible defaultIsOpen={false} trigger={<Text type="supporting">{`Sessions in ${pass.term}`}</Text>}><Sessions sessions={sessions} /></Collapsible>
-        )}
+        <Sessions sessions={sessions} onRoom={now ? onRoom : undefined} />
       </VStack>
-    </>
+    </Fold>
   );
 }
 

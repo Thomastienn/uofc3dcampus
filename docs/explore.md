@@ -2,7 +2,7 @@
 
 Drag the **Explore 3D** button onto the main campus map. Drop on a path or lawn to stand there, or on a building or its label to go inside. A drop on a building opens its entrance floor.
 
-Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start near the centre of the map. To reach a particular room, search for it and choose **Explore here**. **Back to map** returns to the view and selection you left.
+Click **Explore 3D** for the Olympic Arch approach, or zoom close first to start near the centre of the map. To reach a particular room, search for it and choose **3D view**. **Back to map** returns to the view and selection you left.
 
 ![Daytime campus map with search and quick actions](explore/map.jpg)
 
@@ -181,4 +181,4 @@ Doors, stairs, elevators and columns are drawn at every graphics level. Furnitur
 
 The active floor loads on demand. Explore keeps its lighting, wall geometry and floor map only for the visit. Windows show the real outdoors, moving scenery and weather included, cut out of the floors walked (`viewer/src/explore/indoor/carve.ts`); a basement draws none of it. Public study-space and library data supply fallback furniture hints when a local Astra record is unavailable. The bake skips tentative library matches and retains authored furniture.
 
-For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. From `?explore&place=MS%20511Y&quality=low`, hold W up two storeys and come back down. Press Esc once to free the mouse and again to leave. Take each shortcut in **Teleport**, change floors there and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Visit inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.
+For browser checks, follow [agent testing](agent-testing.md). Open `?explore&quality=low`, walk under the arch. Try `?explore&place=MS%20211&quality=low`, change floors, open the map and jump to a corridor. From `?explore&place=MS%20511Y&quality=low`, hold W up two storeys and come back down. Press Esc once to free the mouse and again to leave. Take each shortcut in **Teleport**, change floors there and go outside. Check `?b=TFDL&floor=2&phone=1&quality=verylow` at 390 by 844 and return from **Go inside** to the selected floor. Run `npm run verify` in `viewer/` for automated checks.

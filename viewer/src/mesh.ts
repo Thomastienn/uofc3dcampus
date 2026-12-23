@@ -4,8 +4,10 @@ import { buffers, squares, type Part } from "./bin";
 import { packNormals, wallQuads } from "./geometry";
 import { litGround } from "./lighting/look";
 import { surface } from "./life/hooks";
+import { floorMats } from "./campus/plan/floorLook";
 
 export const mats = {
+  ...floorMats,
   fill: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
   line: new THREE.LineBasicMaterial({ vertexColors: true }),
   wall: new THREE.MeshLambertMaterial({ color: 0xe4e0d8, side: THREE.DoubleSide }),

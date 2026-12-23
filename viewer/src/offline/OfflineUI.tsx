@@ -7,6 +7,7 @@ import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { useEffect } from "react";
+import { size } from "../ui/Header";
 import type { UIState } from "../ui/store";
 import { refresh, saveAll, update } from "./offline";
 
@@ -20,9 +21,9 @@ export function OfflineSettings({ o }: { o: UIState["offline"] }) {
   return (
     <>
       <Text type="supporting" color="secondary">Buildings you open are saved, so they work without a connection.</Text>
-      <Text hasTabularNumbers>{`${saved(o)} · ${mb(o.bytes)}`}</Text>
+      <Text hasTabularNumbers weight="medium">{`${saved(o)} · ${mb(o.bytes)}`}</Text>
       {o.progress !== null ? <ProgressBar label="Downloading campus…" value={o.progress * 100} hasValueLabel />
-        : o.left > 0 ? <Button label={`Download whole campus (about ${mb(o.left)})`} isDisabled={!o.online} onClick={saveAll} />
+        : o.left > 0 ? <Button size={size} label={`Download whole campus (about ${mb(o.left)})`} isDisabled={!o.online} onClick={saveAll} />
         : <Text type="supporting" color="secondary">The whole campus is saved for offline use.</Text>}
       {o.msg && <Text type="supporting" color="secondary">{o.msg}</Text>}
     </>

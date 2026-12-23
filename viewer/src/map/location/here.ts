@@ -131,6 +131,8 @@ export function locator(d: Scene) {
       const p = located();
       if (p && campus) show(p);
     },
+    /** The dot is in the middle of the map (`at`: what the camera looks at), and this phone has a compass to turn the map by. */
+    centred: (at: THREE.Vector3) => heading !== null && !!here.parent && here.position.distanceTo(at) < d.camera.position.distanceTo(at) / 10,
     locate() {
       centre = true;
       watchHeading(turn); // in the tap itself: iOS asks for motion permission only from a gesture

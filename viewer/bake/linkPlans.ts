@@ -30,10 +30,10 @@ export function plans() {
       const out: number[] = [];
       let shell = 0;
       for (const p of head.floors[i].parts) {
-        if (p.mat !== "wall" && p.mat !== "shell") continue;
+        if (p.name !== "wall" && p.name !== "shell") continue;
         const { pos } = buffers(buf, body, p);
         for (let j = 0; j < pos.length; j += 6) for (let k = 0; k < 4; k++) out.push(p.o[k % 2 ? 2 : 0] + p.s[k % 2 ? 2 : 0] * pos[j + k] / 32767);
-        if (p.mat === "wall") shell = out.length;
+        if (p.name === "wall") shell = out.length;
       }
       return [h.id, { ...h, walls: Float32Array.from(out), shell, areas: head.floors[i].areas?.map(readArea) } as unknown as BuiltFloor];
     }));

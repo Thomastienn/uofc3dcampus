@@ -27,7 +27,7 @@ floor-MS ?shot&b=MS&floor=2&quality=verylow#cam=130,-224,45,50,0 an opened floor
 floor-ENG ?shot&b=ENG&floor=1&quality=verylow#cam=-141,-250,60,50,0 the same: a floor with several stairs and shafts
 floor-SS ?shot&b=SS&floor=1&quality=verylow#cam=210,-126,60,50,0 the same: its unnumbered hall is cream like a corridor
 found-campus ?quality=verylow&numbers&time=13:00&date=11-16&weather=10 not a bug: Campus in numbers open, its headings folded; with a data/found (bake/findings.ts) a value under each, else "No figures for the campus yet."
-found-building ?quality=verylow&b=ST&time=13:00&date=11-16&weather=10 not a bug: Science Theatres' card, the findings' headings after About this building, folded, Sources last
+found-building ?quality=verylow&b=ST&time=13:00&date=11-16&weather=10 not a bug: Science Theatres' card, its open state and a few closed folds, the findings and Sources in More about this building
 found-year ?quality=verylow&year=2010&time=13:00&date=11-16&weather=10 not a bug: the year card with the campus figures for 2010, and no line for a figure that has none that year
 ground-tfdl ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-6,59,18,6,67 the glass doors stood 0.75 m over the path, all buildings hovered (fills lay under the terrain height); path and sill must meet
 ground-knb ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-197.9,-24.9,16,5,150 walls ended in the air over the lawn; a concrete foot must run into the grass
@@ -59,3 +59,7 @@ aspen-trunks ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=
 traffic-24ave ?shot&quality=high&off=labels,trees&time=17:00&date=2026-10-07&weather=20#cam=110,410,60,60,0 traffic drove as if programmed: cars pivoted in turns, never changed lanes, and buses ran through them; each vehicle stands in a lane or on its turn, none overlap
 link-KNB-MSC ?explore&b=KNB&floor=1&place=KNB%20134Z&quality=low&time=13:00&date=07-15&weather=20 the way on to MacEwan Student Centre was a wall with a pair of shut doors; the glazed corridor stands open at its full width, with its far end in sight
 link-MH-MSC ?explore&b=MH&floor=2&quality=low&time=13:00&date=07-15&weather=20 MacEwan Hall ended at a wall with one narrow opening, though it is one space with the food court; the floor runs on into it between the pillars, with the red signs of MSC in sight
+preview-ICT ?shot&quality=high&off=labels&b=ICT&time=13:00&date=07-15&weather=20#cam=-24,-244,150,45,20 a building opened by its label was a stack of plain white floors, unlike an opened floor; its real walls stand cut open round the furnished plan, in the same look as the next one
+preview-ICT-3 ?shot&quality=high&off=labels&b=ICT&floor=3&time=13:00&date=07-15&weather=20#cam=-24,-244,110,35,40 the same building with a floor picked: floors above gone, the same walls, floors and furniture
+preview-TFDL ?shot&quality=high&off=labels&b=TFDL&time=13:00&date=07-15&weather=20#cam=3,64,120,30,30 not a bug: plan and model part by decimetres here; no floor edges stand out of the outside walls
+preview-ES ?shot&quality=high&off=labels&b=ES&time=13:00&date=07-15&weather=20#cam=66,-241,90,30,200 not a bug: one floor's plan reaches past those above; no pale strips across the windows
