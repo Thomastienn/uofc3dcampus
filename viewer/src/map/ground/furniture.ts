@@ -51,8 +51,8 @@ export const FURNITURE: Item[] = [
   // Engineering NE corner: campaign banner arc lamp on its Esri pole shadow, arm over the corner
   { kind: "lamp_arc_campaign", at: [51.08084, -114.13073], dir: 135 },
   // Swann Mall post-top banner lamps, banners facing along the mall
-  { kind: "lamp_banner_om", at: [51.077809, -114.12826], dir: 329 },
-  { kind: "lamp_banner_oy", at: [51.077956, -114.128399], dir: 329 },
+  { kind: "lamp_banner_om", at: [51.077809, -114.12826], dir: 149 },
+  { kind: "lamp_banner_oy", at: [51.077956, -114.128399], dir: 149 },
   { kind: "lamp_banner_om", at: [51.078782, -114.1268895], dir: 270 }, // Social Sciences south walk: nudged 4 m WSW from under the link bridge
   { kind: "lamp_banner_rr", at: [51.0790194, -114.126221], dir: 268 }, // Social Sciences east, 4 m E of the Street View spot
   // MacKimmie east, along Swann Mall

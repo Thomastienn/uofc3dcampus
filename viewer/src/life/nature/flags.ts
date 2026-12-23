@@ -26,7 +26,7 @@ export function flags(st: Stage) {
           if (lifeFlag > 0.0 && position.x > 0.1 && position.y > 6.0) {${INSTANCE}
             float u = min((position.x - 0.1) / 1.7, 1.0), p = dot((modelMatrix * lifeI[3]).xz, vec2(0.37, 0.21));
             float t = lifeFlagT * 4.6 + p, gust = 0.75 + 0.25 * sin(lifeFlagT * 0.7 + p * 2.0);
-            float a = u * 6.5 - t + position.y * 0.35, b = u * 11.0 - t * 1.6, c = u * 3.0 - t * 0.45;
+            float a = u * 6.5 - t + position.y * 0.1, b = u * 11.0 - t * 1.6, c = u * 3.0 - t * 0.45;
             lifeCloth = lifeFlag * gust * u * vec3(0.0, 0.07 * sin(c), 0.11 * sin(a) + 0.035 * sin(b) + 0.10 * sin(c));
             float slope = lifeFlag * gust * (u * (0.715 * cos(a) + 0.385 * cos(b) + 0.30 * cos(c)) + 0.11 * sin(a) + 0.035 * sin(b) + 0.10 * sin(c)) / 1.7;
             objectNormal = normalize(objectNormal + vec3(-slope * objectNormal.z, 0.0, 0.0));

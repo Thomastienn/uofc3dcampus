@@ -39,12 +39,14 @@ class Cloth:
     """Draws flat shapes (u along the fly, v up, m from the hoist foot) on both faces of the hanging cloth, cut at its columns so
     each piece lies on the cloth however it waves. Passed to letters() in a builder's place."""
 
-    def __init__(self, B, cols):
-        self.B, self.cols = B, cols
+    def __init__(self, B, cols, gap=0.01):
+        self.B, self.cols, self.gap = B, cols, gap      # gap between layers: more than the cloth bends within a column (flags.ts)
 
     def at(self, u, v, side, off):
-        t = u / W
-        return (X0 + u * (1 - 0.06 * t), 0.10 * t * math.sin(5.5 * t) + side * off, Z1 - H + v - 0.30 * t ** 1.5)
+        k = max(0, min(self.cols - 1, int(u / W * self.cols)))
+        (y0, z0), (y1, z1) = ((0.10 * t * math.sin(5.5 * t), 0.30 * t ** 1.5) for t in (k / self.cols, (k + 1) / self.cols))
+        f = u / W * self.cols - k                                     # straight between columns, as the cloth's own faces are
+        return (X0 + 0.95 * u, y0 + f * (y1 - y0) + side * off, Z1 - H + v - z0 - f * (z1 - z0))
 
     def shape(self, pts, look, layer):
         if len(pts) > 4:
@@ -57,7 +59,7 @@ class Cloth:
                 q = [p for p, n in zip(q, q[1:] + q[:1]) if math.dist(p, n) > 1e-5]
                 if len(q) > 2:
                     for s in (-1, 1):
-                        ps.face(self.B, [self.at(u, v, s, 0.004 + 0.006 * layer) for u, v in q], look, (0, s, 0))
+                        ps.face(self.B, [self.at(u, v, s, 0.004 + self.gap * layer) for u, v in q], look, (0, s, 0))
 
     def print(self, text, u, v, h, look):
         me = self
@@ -67,7 +69,7 @@ class Cloth:
 
             def face(_, q, _uv, _tint, facing=None):
                 for s in (-1, 1):                                     # each side reads left to right
-                    ps.face(me.B, [me.at(u - s * x, v + z, s, 0.010) for x, _y, z in q], look, (0, s, 0))
+                    ps.face(me.B, [me.at(u - s * x, v + z, s, 0.004 + me.gap) for x, _y, z in q], look, (0, s, 0))
         letters(Pen(), text, (0, 0, 0), h, align="CENTER", weight=0.015, res=1)
 
 
@@ -134,7 +136,7 @@ def _pole(flag):
         if flag:
             for z in (Z1 - 0.03, Z1 - H + 0.03):
                 ps.box(P.hi, 0.05, X0 + 0.02, -0.012, 0.012, z - 0.012, z + 0.012, GALV, bottom=True)   # snap hooks
-            flag(Cloth(P.hi, 10), True), flag(Cloth(P.md_only, 4), False)
+            flag(Cloth(P.hi, 12), True), flag(Cloth(P.md_only, 6, 0.022), False)
             C = Cloth(P.lo_only, 1)
             {canada: lambda: [C.shape(_rect(a * W, 0, b * W, H), c, 0) for a, b, c in ((0, .25, RED), (.25, .75, WHITE), (.75, 1, RED))],
              alberta: lambda: C.shape(_rect(0, 0, W, H), BLUE, 0)}.get(flag, lambda: C.shape(_rect(0, 0, W, H), WHITE, 0))()
