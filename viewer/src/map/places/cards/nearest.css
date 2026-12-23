@@ -1,0 +1,21 @@
+/* Nearest's kinds: a round icon over a word each. Unlayered, so these win over Astryx's button. They wrap on a desktop card; on
+   phones they stay on one row, scrolled sideways, so the results stay in the sheet's first screen */
+.overlay .ui-nearest .astryx-toggle-button-group {
+  gap: 0;
+}
+.overlay .ui-nearest button {
+  height: auto;
+  width: 4.5rem;
+  padding: var(--spacing-1) 0;
+  font-size: var(--font-size-sm);
+}
+@media (max-width: 640px) {
+  .ui-nearest {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ui-nearest .astryx-toggle-button-group {
+    flex-wrap: nowrap;
+    max-width: none;
+  }
+}

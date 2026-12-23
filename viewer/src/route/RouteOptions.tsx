@@ -1,6 +1,5 @@
 // The route options, folded away under a route and under the reach map: preset, pace, round trip and the fine-tune sliders.
 import { Collapsible } from "@astryxdesign/core/Collapsible";
-import { HStack } from "@astryxdesign/core/HStack";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Slider } from "@astryxdesign/core/Slider";
@@ -11,6 +10,7 @@ import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "./nav";
 import { insideSay, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "./prefs";
+import { Fold } from "../ui/card/Fold";
 import { size } from "../ui/Header";
 import { actions, type UIState } from "../ui/store";
 
@@ -39,15 +39,7 @@ export function RouteOptions({ s }: { s: UIState }) {
   );
   const name = PRESETS.find((p) => p.id === preset)?.label ?? "Custom";
   return (
-    <Collapsible defaultIsOpen={false} trigger={
-      <HStack gap={2} vAlign="center" paddingBlock={1}>
-        <SlidersHorizontal size={18} color="var(--color-icon-secondary)" aria-hidden />
-        <VStack gap={0.5}>
-          <Text weight="semibold">Route options</Text>
-          <Text type="supporting" color="secondary">{`${name} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace`}</Text>
-        </VStack>
-      </HStack>
-    }>
+    <Fold defaultIsOpen={false} icon={SlidersHorizontal} title="Route options" hint={`${name} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace`}>
       <VStack gap={4} paddingBlock={2}>
         <VStack gap={1}>
           <Selector label="Route preference" width="100%" size={size} value={preset === "custom" ? undefined : preset} placeholder="Custom"
@@ -81,6 +73,6 @@ export function RouteOptions({ s }: { s: UIState }) {
           </VStack>
         </Collapsible>
       </VStack>
-    </Collapsible>
+    </Fold>
   );
 }

@@ -1,13 +1,12 @@
-// The route on screen, top to bottom: summary and warnings, one "Preview route" button (or the player, or where GPS has you) with the
-// add-stop button beside it (App.tsx searches for the stop), the steps in words (walkthrough/Steps.tsx), what else the route is like, other routes,
-// the stops of a route with several, then everything else folded into Route options
-// (RouteOptions.tsx). While walked (GPS or the player), "Avoid the way ahead" shows under where you are.
-// Collapsible on desktop (header and summary only); on phones the sheet's stops do the same: it opens down to the Steps heading
+// The route on screen, top to bottom: where from (a tap changes it, App.tsx), warnings, the time, length and arrival, the way as a strip
+// (walkthrough/WayStrip.tsx), one "Show me the way" button (or the player, or where GPS has you) with the add-stop button beside it (App.tsx
+// searches for the stop), the steps in words (walkthrough/Steps.tsx), what else the route is like, the stops of a route with several, other
+// routes, then everything else folded into Route options (RouteOptions.tsx). While walked (GPS or the player), "Avoid the way ahead" shows
+// under where you are.
+// Collapsible on desktop (header and summary only); on phones the sheet's stops do the same: it opens down to the first step
 // ([data-peek="open"]) and folds to the time and length (the first [data-peek]), or both end at the avoid button while GPS has you.
 import { Button } from "@astryxdesign/core/Button";
-import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { DateTimeInput, type ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
-import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { List, ListItem } from "@astryxdesign/core/List";
@@ -18,20 +17,25 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Accessibility, ArrowUp, Building2, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, DoorOpen, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, Snowflake, StairsArrowUpRight, ThermometerSun, TrafficCone, Trees, Umbrella, X } from "lucide-react";
+import { Accessibility, ArrowUp, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, DoorOpen, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, StairsArrowUpRight, ThermometerSun, TrafficCone, Umbrella, X } from "lucide-react";
 import { useState } from "react";
 import type { GroundLine } from "./ground";
+import { FromButton, fromName } from "./start/FromButton";
 import { Progress, Steps } from "./walkthrough/Steps";
+import { WayStrip } from "./walkthrough/WayStrip";
 import { ALTERNATIVES, minutes, PRESETS, presetOf } from "./prefs";
 import { RouteOptions } from "./RouteOptions";
 import { MAX_STOPS } from "./tour";
-import { hoursNotes, leaveSay, throughSay } from "../campus/facts/hours/closed";
+import { eta, hoursNotes, leaveSay, throughSay } from "../campus/facts/hours/closed";
 import { readOn } from "../campus/facts/sources";
 import { campusIso, fromCampusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
+import { Disc } from "../ui/card/Disc";
+import { Fold } from "../ui/card/Fold";
 import { Header, size, touch } from "../ui/Header";
 import { routeQuery } from "../camera/link";
 import { actions, spotName, type Spot, type UIState, type View } from "../ui/store";
+import "./route.css";
 
 const VIEW_HINT: Partial<Record<View, string>> = touch
   ? { follow: "Drag to turn the view, pinch to zoom.", walk: "Drag to look around." }
@@ -45,23 +49,31 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const facts = (outside: number, stairs: number, locked = 0, emergency = 0) =>
   [outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`, locked > 0 && "card needed", emergency > 0 && "emergency exit"].filter(Boolean).join(" · ");
 
-export function RoutePanel({ s, narrow, player, onPreview, onAddStop }: { s: UIState; narrow: boolean; player: boolean; onPreview: () => void; onAddStop: () => void }) {
+export function RoutePanel({ s, narrow, player, onPreview, onEdit }: { s: UIState; narrow: boolean; player: boolean; onPreview: () => void; onEdit: (what: "start" | "stop") => void }) {
   const r = s.route!;
   const [folded, setFolded] = useState(false);
   const fold = !narrow && folded, found = !r.busy && r.meters !== undefined;
   /** GPS has the walker: where you are and the way round go up with the time, so a folded sheet shows them. */
   const tracked = found && !!s.walk?.live && !s.walk.playing;
-  const out = facts(r.outside ?? 0, 0);
+  const onAddStop = () => onEdit("stop");
   const full = r.stops.length >= MAX_STOPS;
   const add = !r.busy && <AddStop full={full} onClick={onAddStop} />;
   const ground = r.ground ?? [], hours = found ? hoursNotes(r.warnings ?? [], r.shut ?? [], r.buildings?.at(-1)) : [];
   const groundNotes = (warn: boolean) => ground.filter((g) => (g.kind === "barrier") === warn).map((g) => <Note key={g.text} icon={GROUND_ICON[g.kind]} text={g.text} quiet={!warn} />);
   const hourNotes = (warn: boolean) => hours.filter((n) => !n.quiet === warn).map((n) => <Note key={n.text} icon={n.closed ? DoorClosed : Clock} text={n.text} quiet={!warn} />);
   return (
-    <VStack gap={4}>
-      <Header title={r.loop ? "Round trip" : spotName(r.to)} onClose={actions.clearRoute} share={routeQuery(r)}
-        sub={`From ${spotName(r.from)}${r.stops.length > 1 ? ` · ${r.stops.length} stops` : r.loop ? ` · ${spotName(r.to)} and back` : ""}`} />
+    <VStack gap={3}>
+      <VStack gap={0}>
+        <Header title={r.loop ? "Round trip" : spotName(r.to)} onClose={actions.clearRoute} share={routeQuery(r)} />
+        <HStack><FromButton name={fromName(r.from)} more={r.stops.length > 1 ? ` · ${r.stops.length} stops` : r.loop ? ` · ${spotName(r.to)} and back` : ""} onClick={() => onEdit("start")} /></HStack>
+      </VStack>
       <VStack gap={2}>
+        {found && <>
+          {!!r.locked && <Note icon={IdCard} text={`Card access needed at ${plural(r.locked, "door")}`} />}
+          {!!r.emergency && <Note icon={Siren} text={`Leaves by ${r.emergency === 1 ? "an emergency exit" : `${r.emergency} emergency exits`}, which may sound an alarm`} />}
+          {groundNotes(true)}
+          {hourNotes(true)}
+        </>}
         {/* the same row in every state, so the leave time's picker stays open while the route is found again */}
         <HStack gap={2} vAlign="center">
           <StackItem size="fill">
@@ -70,12 +82,9 @@ export function RoutePanel({ s, narrow, player, onPreview, onAddStop }: { s: UIS
             ) : r.meters === undefined ? (
               <Text>{r.msg}</Text>
             ) : (
-              <HStack gap={2} vAlign="center" wrap="wrap" data-peek={tracked ? undefined : true}>
-                <HStack gap={1} vAlign="center">
-                  <Footprints size={18} color="var(--color-icon-accent)" aria-hidden />
-                  <Text size="xl" weight="semibold" hasTabularNumbers>{`${minutes(r.meters, s.pace, r.seconds)} min`}</Text>
-                </HStack>
-                <Text color="secondary" hasTabularNumbers>{`${Math.round(r.meters)} m`}</Text>
+              <HStack gap={2} vAlign="end" wrap="wrap" data-peek={tracked ? undefined : true}>
+                <Text size="3xl" weight="bold" hasTabularNumbers>{`${minutes(r.meters, s.pace, r.seconds)} min`}</Text>
+                <Text color="secondary" hasTabularNumbers>{`${Math.round(r.meters)} m · arrive ${arrival(s)}`}</Text>
               </HStack>
             )}
           </StackItem>
@@ -85,30 +94,18 @@ export function RoutePanel({ s, narrow, player, onPreview, onAddStop }: { s: UIS
               icon={fold ? <ChevronDown size={18} /> : <ChevronUp size={18} />} onClick={() => setFolded(!fold)} />
           )}
         </HStack>
+        {found && !fold && s.walk && <WayStrip r={r} w={s.walk} icy={s.icy} />}
         {tracked && <Underway s={s} w={s.walk!} live />}
-        {found && <>
-          {!!r.locked && <Note icon={IdCard} text={`Card access needed at ${plural(r.locked, "door")}`} />}
-          {!!r.emergency && <Note icon={Siren} text={`Leaves by ${r.emergency === 1 ? "an emergency exit" : `${r.emergency} emergency exits`}, which may sound an alarm`} />}
-          {groundNotes(true)}
-          {hourNotes(true)}
-        </>}
       </VStack>
       {/* no way found: the sheet shows all of it, the options to change included */}
       {!fold && <VStack data-peek={!tracked && (found || r.busy) ? "open" : undefined}>
         {found && s.walk ? <Preview s={s} w={s.walk} onAddStop={onAddStop} full={full} player={player} onOpen={onPreview} /> : add}
       </VStack>}
       {!fold && found && s.walk && r.steps && r.steps.length > 1 && (
-        <VStack data-peek={tracked || player ? undefined : "open"}><Steps steps={r.steps} w={s.walk} walking={tracked || player} onOpen={onPreview} /></VStack>
+        <VStack data-peek={tracked || player ? undefined : "open"}><Steps key={r.steps[0].text} steps={r.steps} w={s.walk} walking={tracked || player} onOpen={onPreview} /></VStack>
       )}
-      {found && (out || !!r.stairs || !!r.via || r.guess || r.short || !!ground.length || hours.some((n) => n.quiet)) && (
+      {found && (r.guess || r.short || !!ground.length || hours.some((n) => n.quiet)) && (
         <VStack gap={2}>
-          {(out || !!r.stairs) && (
-            <HStack gap={4} wrap="wrap">
-              {out && <Note icon={s.icy ? Snowflake : Trees} text={`${out}${s.icy ? ", icy" : ""}`} quiet />}
-              {!!r.stairs && <Note icon={StairsArrowUpRight} text={facts(0, r.stairs)} quiet />}
-            </HStack>
-          )}
-          {r.via && <Note icon={Building2} text={r.via} quiet />}
           {r.guess && <Note icon={DoorOpen} text="Door position is a guess" quiet />}
           {r.short && <Note icon={DoorOpen} text="No way to one of the rooms is mapped, so this uses the corridor nearest it" quiet />}
           {groundNotes(false)}
@@ -118,7 +115,6 @@ export function RoutePanel({ s, narrow, player, onPreview, onAddStop }: { s: UIS
       )}
       {!fold && <>
         {!r.busy && r.stops.length > 1 && <Stops r={r} />}
-        <Divider />
         {found && <Alternatives s={s} />}
         <RouteOptions s={s} />
       </>}
@@ -133,12 +129,18 @@ function AddStop({ full, compact, onClick }: { full: boolean; compact?: boolean;
     : <Button size={size} label={full ? `${MAX_STOPS} max` : "Add stop"} variant="secondary" isDisabled={full} tooltip={full ? limit : undefined} icon={icon} onClick={onClick} />;
 }
 
-/** One thing to know about the route, icon first: warnings in the warning colour, `quiet` ones (what it went round) grey. */
+/** When the route gets there, campus time. */
+function arrival(s: UIState) {
+  const r = s.route!, at = s.leaveAt === null ? sceneDate(location.search) : new Date(s.leaveAt);
+  return campusIso(eta(at, { meters: r.meters!, seconds: r.seconds ?? 0 }, s.pace)).slice(11, 16);
+}
+
+/** One thing to know about the route, icon first: warnings on the warning colour, `quiet` ones (what it went round) grey. */
 function Note({ icon: Icon, text, quiet = false }: { icon: typeof Clock; text: string; quiet?: boolean }) {
   return (
-    <HStack gap={1} vAlign="start">
-      <Icon size={16} color={quiet ? "var(--color-icon-gray)" : "var(--color-icon-warning)"} aria-hidden />
-      <Text color={quiet ? "secondary" : undefined}>{text}</Text>
+    <HStack gap={2} vAlign="center" className={quiet ? undefined : "ui-warn"}>
+      <Icon size={quiet ? 16 : 20} color={quiet ? "var(--color-icon-gray)" : "var(--color-icon-warning)"} aria-hidden style={{ flexShrink: 0 }} />
+      <Text color={quiet ? "secondary" : undefined} weight={quiet ? undefined : "semibold"}>{text}</Text>
     </HStack>
   );
 }
@@ -169,22 +171,17 @@ function Alternatives({ s }: { s: UIState }) {
     return d ? `${d > 0 ? "+" : ""}${d} min` : `Same time (${dm >= 0 ? "+" : ""}${dm} m)`;
   };
   return (
-    <Collapsible defaultIsOpen={false} trigger={
-      <HStack gap={2} vAlign="center" paddingBlock={1}>
-        <Route size={18} color="var(--color-icon-secondary)" aria-hidden />
-        <Text weight="semibold">{`Other routes (${r.alts.length})`}</Text>
-      </HStack>
-    }>
+    <Fold defaultIsOpen={false} icon={Route} title="Other routes" hint={r.alts.map((a) => minutes(a.meters, s.pace, a.seconds)).sort((a, b) => a - b).map((m) => `${m} min`).join(" · ")}>
       <List density="compact">
         {r.alts.map((a) => {
           const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs, s.outdoorMode))?.label ?? "Your options"
             : a.kind === "card" ? throughSay(a.through) : ALTERNATIVES.find((x) => x.id === a.kind)?.label ?? "Other way";
           const Icon = a.kind === "warm" ? ThermometerSun : a.kind === "easy" ? StairsArrowUpRight : a.kind === "card" ? IdCard : Route;
           return <ListItem key={a.i} label={label} description={[extra(a.meters, a.seconds), facts(a.outside, a.stairs, a.locked + a.through.length, a.emergency)].filter(Boolean).join(" · ")}
-            startContent={<Icon size={18} />} endContent={<ChevronRight size={18} />} onClick={() => actions.chooseRoute(a.i)} />;
+            startContent={<Disc icon={Icon} />} endContent={<ChevronRight size={18} />} onClick={() => actions.chooseRoute(a.i)} />;
         })}
       </List>
-    </Collapsible>
+    </Fold>
   );
 }
 
@@ -229,14 +226,14 @@ function Underway({ s, w, live = false, onAvoid }: { s: UIState; w: NonNullable<
   );
 }
 
-/** One "Preview route" button until used, then the `player` (play, scrub, speed; store.ts previewing), where it is and the camera view.
+/** One "Show me the way" button until used, then the `player` (play, scrub, speed; store.ts previewing), where it is and the camera view.
  *  While GPS has the walker (`live`), only the view shows (so GPS navigation can use Follow and Walk), the preview below. */
 function Preview({ s, w, full, onAddStop, player, onOpen }: { s: UIState; w: NonNullable<UIState["walk"]>; full: boolean; onAddStop: () => void; player: boolean; onOpen: () => void }) {
   const replay = !w.playing && w.s >= w.max;
   const preview = (
     <HStack gap={2} vAlign="center">
       <StackItem size="fill">
-        <Button size={size} label="Preview route" variant={w.live ? "ghost" : "primary"} width="100%" icon={<Play size={16} />} onClick={() => (onOpen(), actions.setPlaying(true))} />
+        <Button size={size} label="Show me the way" variant={w.live ? "ghost" : "primary"} width="100%" icon={<Play size={16} />} onClick={() => (onOpen(), actions.setPlaying(true))} />
       </StackItem>
       <AddStop full={full} onClick={onAddStop} />
     </HStack>

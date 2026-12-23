@@ -1,12 +1,12 @@
 // The reach map's panel: the minutes slider, what the lines' colours mean, how many buildings are in reach, and the route options
 // its walks go by. Folded on a phone it keeps the slider, so the map shows what the slider does.
-import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Slider } from "@astryxdesign/core/Slider";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Square } from "lucide-react";
+import { Building2, Square } from "lucide-react";
+import { Disc } from "../../ui/card/Disc";
 import { Header } from "../../ui/Header";
 import { RouteOptions } from "../RouteOptions";
 import { spotName, type Spot, type UIState } from "../../ui/store";
@@ -40,10 +40,9 @@ export function ReachPanel({ s, r, from }: { s: UIState; r: ReachState; from: Sp
       {!r.msg && <>
         <ReachKey />
         {r.busy ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Finding every walk…</Text></HStack>
-          : <Text>{`${n} ${n === 1 ? "building" : "buildings"} in reach`}</Text>}
-        <Text type="supporting" color="secondary">Lines follow mapped corridors and walkways. Ways through doors known to need a card, or into buildings known to be closed when you get there, are left out.</Text>
+          : <HStack gap={2} vAlign="center"><Disc icon={Building2} hue="purple" /><Text weight="semibold">{`${n} ${n === 1 ? "building" : "buildings"} in reach`}</Text></HStack>}
+        <Text type="supporting" color="secondary">By mapped corridors and walkways, without doors that need a card or buildings closed by then.</Text>
       </>}
-      <Divider />
       <RouteOptions s={s} />
     </VStack>
   );
