@@ -22,3 +22,14 @@
   --color-text-warning: light-dark(oklch(0.64 0.12 70), oklch(0.78 0.11 78));
   --color-text-error: light-dark(oklch(0.56 0.14 28), oklch(0.7 0.12 28));
 }
+/* the names and numbers keep one width, so the bars between them start and end together */
+.occupancy-name {
+  width: 6rem;
+}
+.occupancy-percent {
+  width: 2.75rem;
+}
+.occupancy-floor,
+.occupancy-floors .astryx-collapsible-trigger {
+  min-height: 2.75rem;
+}

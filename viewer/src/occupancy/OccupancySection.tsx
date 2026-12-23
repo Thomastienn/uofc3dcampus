@@ -1,5 +1,5 @@
 // How full each TFDL floor is now, on its building card: the library's own counts with their age and a link to its page,
-// each floor's study areas folded under it, and the way to the least full one.
+// a bar per floor with its study areas folded under it, and the way to the least full one.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -7,6 +7,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Navigation } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -15,7 +16,7 @@ import type { Building, RoomRef } from "../ui/store";
 import { AREAS, areaName, isLive, mostSpace, tone } from "./areas";
 import type { History } from "./history";
 import { occupancy } from "./live";
-import { PAGE } from "./read";
+import { PAGE, type Row } from "./read";
 import { usual, usualLine, type Usual } from "./usual";
 
 /** Who may come in after hours, last updated July 2024; the library's hours page still lists overnight access (read December 2026). */
@@ -44,6 +45,18 @@ export function useUsual(on: boolean): Usual | null {
   return now;
 }
 
+/** A floor, or an area of one, on one line: its name, how full it is as a bar, and the number. The library's word for it colours the bar. */
+const Bar = ({ r, name = r.name, emptiest }: { r: Row; name?: string; emptiest?: string | false }) => (
+  <HStack gap={2} vAlign="center">
+    <VStack gap={0} className="occupancy-name">
+      <Text type={r.depth ? "supporting" : "body"} weight={emptiest ? "semibold" : undefined}>{name}</Text>
+      {emptiest && <Text type="supporting">{emptiest}</Text>}
+    </VStack>
+    <StackItem size="fill"><ProgressBar className="occupancy-bar" label={`${name}, ${r.status}`} isLabelHidden value={r.percent} variant={tone(r.status)} /></StackItem>
+    <Text className="occupancy-percent" justify="end" weight={emptiest ? "semibold" : undefined} hasTabularNumbers>{`${r.percent}%`}</Text>
+  </HStack>
+);
+
 /** closed: as the card's hours line says, so the two never disagree. */
 export function OccupancySection({ b, closed, usually, onFind }: { b: Building; closed: boolean; usually: Usual | null; onFind: (to: RoomRef) => void }) {
   const { data, tried } = useSyncExternalStore(occupancy.subscribe, occupancy.get);
@@ -51,42 +64,38 @@ export function OccupancySection({ b, closed, usually, onFind }: { b: Building; 
   const area = best && AREAS[best.name], level = b.floors.find((f) => f.id === area?.f)?.level ?? "";
   /** "4th Floor, 440s"; a floor with no areas is its own name. */
   const bestName = best && (best.depth ? `${rows.slice(0, rows.indexOf(best)).reverse().find((r) => !r.depth)?.name}, ${areaName(best.name)}` : best.name);
+  /** The floor the least full area is on. */
+  const bestFloor = best && rows.slice(0, rows.indexOf(best) + 1).reverse().find((r) => !r.depth);
   return (
     <VStack gap={2}>
-      <Text type="supporting" hasTabularNumbers>{live ? `Updated ${age(data.at)}` : tried ? "No live data from the library right now" : "Reading the library’s counts…"}</Text>
-      {usually && <Text type="supporting" hasTabularNumbers>{usualLine(usually)}</Text>}
       {area && (
-        // stacked: side by side, a phone cut the button's label short
-        <VStack gap={1} hAlign="start">
-          <Button size={size} label="Find space" icon={<Navigation size={16} />} onClick={() => onFind({ b: b.id, bName: b.name, f: area.f, level, room: area.rooms[0] })} />
-          <Text type="supporting" hasTabularNumbers>{`Least full: ${bestName}, ${best.percent}%`}</Text>
-        </VStack>
+        <Button size={size} label={`Go to the emptiest: ${bestName}, ${best.percent}%`} icon={<Navigation size={16} />} onClick={() => onFind({ b: b.id, bName: b.name, f: area.f, level, room: area.rooms[0] })} />
       )}
+      {usually && <HStack gap={2} vAlign="center"><StackItem size="fill"><Text type="supporting" hasTabularNumbers>{usualLine(usually)}</Text></StackItem><Token size="sm" label="Guess" /></HStack>}
       {live && closed && (
         <Text type="supporting">
           During term, students and staff can still get in with a Unicard, at the east and west doors. <Link type="inherit" href={OVERNIGHT} isExternalLink>Overnight access, 2024</Link>
         </Text>
       )}
-      {rows.map((r, i) => {
-        if (r.depth) return null;
-        const next = rows.findIndex((x, j) => j > i && !x.depth), areas = rows.slice(i + 1, next < 0 ? undefined : next);
-        const bar = <ProgressBar className="occupancy-bar" label={r.name} value={r.percent} hasValueLabel formatValueLabel={(v) => `${r.status} · ${v}%`} variant={tone(r.status)} />;
-        // a floor with no areas leaves the arrow's width free, so every bar is as long as the next
-        if (!areas.length) return <VStack key={r.name} paddingInlineEnd={6}>{bar}</VStack>;
-        return (
-          <Collapsible key={r.name} defaultIsOpen={false} trigger={<VStack paddingInlineEnd={2}>{bar}</VStack>}>
-            <VStack gap={2} paddingInlineStart={3} paddingInlineEnd={6} paddingBlock={1}>
-              {areas.map((a) => (
-                <HStack key={a.name} gap={2}>
-                  <StackItem size="fill"><Text type="supporting">{areaName(a.name)}</Text></StackItem>
-                  <Text type="supporting" hasTabularNumbers>{`${a.percent}%`}</Text>
-                </HStack>
-              ))}
-            </VStack>
-          </Collapsible>
-        );
-      })}
-      <Link href={PAGE} isExternalLink>University of Calgary Libraries</Link>
+      <VStack gap={0} className="occupancy-floors">
+        {rows.map((r, i) => {
+          if (r.depth) return null;
+          const next = rows.findIndex((x, j) => j > i && !x.depth), areas = rows.slice(i + 1, next < 0 ? undefined : next);
+          const bar = <Bar r={r} emptiest={r === best ? "Emptiest" : r === bestFloor && "Emptiest area"} />;
+          // a floor with no areas leaves the arrow's width free, so every bar is as long as the next
+          if (!areas.length) return <VStack key={r.name} className="occupancy-floor" vAlign="center" paddingInlineEnd={6}>{bar}</VStack>;
+          return (
+            <Collapsible key={r.name} defaultIsOpen={false} trigger={<VStack paddingInlineEnd={2}>{bar}</VStack>}>
+              <VStack gap={2} paddingInlineEnd={6} paddingBlock={1}>
+                {areas.map((a) => <Bar key={a.name} r={a} name={areaName(a.name)} emptiest={a === best && "Emptiest"} />)}
+              </VStack>
+            </Collapsible>
+          );
+        })}
+      </VStack>
+      <Text type="supporting" hasTabularNumbers>
+        {live ? `Updated ${age(data.at)} · ` : tried ? "No live data from the library right now · " : "Reading the library’s counts… "}<Link type="inherit" href={PAGE} isExternalLink>University of Calgary Libraries</Link>
+      </Text>
     </VStack>
   );
 }
