@@ -94,6 +94,13 @@ function missSay({ expectMiss: m }: Parking): string {
   return ` Tested on newer photos, guesses were off by ${term} of the spaces on a class day, ${summer} in summer and ${off} on a day off.`;
 }
 
+/** Where 8 in 10 lots with such a guess were on past photos, or "" for a kind of day it did not hold on. */
+function rangeSay({ expectRange: r }: Lot): string {
+  const say = ([k, when]: [DayKind, string]) => (r?.[k] ? [`${Math.round(r[k][0] * 100)} to ${Math.round(r[k][1] * 100)}% full ${when}`] : []);
+  const said = ([["summer", "on a summer weekday"], ["off", "on a weekend or holiday"]] as [DayKind, string][]).flatMap(say);
+  return said.length ? ` This lot is likely ${said.join(" and ")}: 8 in 10 lots with such a guess were in that range.` : "";
+}
+
 /** Each source behind a lot's card, with what it leaves out. */
 export function lotSources(l: Lot, p: Parking, a: AcademicDates | null): FactSource[] {
   const s = l.stalls, credit = (start: string) => p.credits.find((c) => c.what.startsWith(start));
@@ -106,7 +113,7 @@ export function lotSources(l: Lot, p: Parking, a: AcademicDates | null): FactSou
     s ? osmRow("Number of spaces", guess ? "guess" : "fact", guess ? "Estimated from the lot’s paved area, and never below the cars seen on the photo." : undefined)
       : osmRow("Number of spaces", "unknown", "This source gives no count for this lot."),
     s && l.seen && photo && {
-      ...row(photo, "How full at midday", "guess", `Cars counted by software on ${years > 1 ? `${years} years of aerial photos` : "an aerial photo"}.${l.expect ? missSay(p) : ""}`), date: "latest photo September 2026",
+      ...row(photo, "How full at midday", "guess", `Cars counted by software on ${years > 1 ? `${years} years of aerial photos` : "an aerial photo"}.${l.expect ? missSay(p) + rangeSay(l) : ""}`), date: "latest photo September 2026",
     },
     a && (l.expect || l.kinds.some((k) => k.public === "later")) && { ...row(a.credits[0], "Holidays and term breaks"), date: readOn(a.fetched) },
   ].filter((x): x is FactSource => !!x);

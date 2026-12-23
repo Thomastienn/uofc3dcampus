@@ -68,9 +68,10 @@ test("a lot's sources: each thing on its card once, a count from area is a guess
   assert.match(of("Lot 58").find((r) => r.what.startsWith("Name"))!.source, /Geospatial/);
   assert.equal(ratesRow(p)!.url, p.sources.rates);
   // how full: says how far off such guesses were, and nothing of it in a file from before they were tested
-  const full = (q: Parking) => lotSources(p.lots.find((l) => l.name === "Lot 12")!, q, dates).find((r) => r.what === "How full at midday")!.note!;
-  assert.match(full({ ...p, expectMiss: { term: 0.26, summer: 0.08, off: 0.1 } }), /off by 26% of the spaces on a class day, 8% in summer and 10% on a day off\.$/);
-  assert.match(full({ ...p, expectMiss: undefined }), /aerial photos\.$/);
+  const full = (q: Parking) => lotSources(q.lots.find((l) => l.name === "Lot 12")!, q, dates).find((r) => r.what === "How full at midday")!.note!;
+  assert.match(full({ ...p, expectMiss: { term: 0.26, summer: 0.08, off: 0.1 } }), /off by 26% of the spaces on a class day, 8% in summer and 10% on a day off\. This lot is likely \d+ to \d+% full on a summer weekday and \d+ to \d+% full on a weekend or holiday: 8 in 10 lots with such a guess were in that range\.$/);
+  const plain = { ...p, expectMiss: undefined, lots: p.lots.map((l) => ({ ...l, expectRange: undefined })) };
+  assert.match(full(plain), /aerial photos\.$/);
 });
 
 test("a lot's fullness is the cars seen over its spaces, in words a driver reads at a glance", () => {
