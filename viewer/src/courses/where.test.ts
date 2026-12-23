@@ -55,6 +55,7 @@ test("a guess is by kind of class, and says its odds and what it goes by", () =>
   assert.match(why(w.courses["BIOL 241"].LAB, "BIOL"), /9 past terms, the latest Winter 2023\./);
   assert.match(why(w.courses["BIOL 241"].LEC, "BIOL"), /1 past term,/);
   assert.match(why({ at: [], by: "kind" }, "PHYS"), /other PHYS classes/);
+  assert.match(why({ ...w.courses["BIOL 241"].LAB, mixed: true }, "BIOL"), /the latest Winter 2023, weighed with where other BIOL classes and other classes of this kind on campus met\. The/);
   assert.match(why(w.courses["ACCT 217"].LEC, "ACCT"), /only two terms ahead/);
 });
 
@@ -100,7 +101,7 @@ test("every guess gives its odds, likeliest first, and no row names a room or a 
   const guesses = Object.values(file.courses).flatMap((c) => Object.values(c));
   assert.ok(guesses.length > 1500);
   for (const g of guesses) {
-    assert.ok(Object.keys(g).every((k) => ["at", "by", "terms", "last"].includes(k)));
+    assert.ok(Object.keys(g).every((k) => ["at", "by", "terms", "last", "mixed"].includes(k)));
     assert.ok(g.at.length >= 1 && g.at.length <= 3);
     g.at.forEach((p, i) => {
       assert.ok(p.in.every((id) => /^[A-Z]{2,5}$/.test(id)), String(p.in));

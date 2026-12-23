@@ -54,6 +54,33 @@ def test_replay_sees_nothing_after_the_known_term():
     assert b.replay(rows, {"f22": "f18"}) == [("f22", "LAB", "course", "ST", 1.0, False)]
 
 
+def test_a_lab_with_little_past_leans_on_its_subject_and_one_with_much_stays_put():
+    rows = {("w20", "BIOL", "241", "LAB", "1"): ST} | {("w20", "BIOL", "311", "LAB", str(i)): SA for i in range(20)} | {("w20", "BIOL", "315", "LAB", str(i)): ST for i in range(20)}
+    rows |= {("w20", "PHYS", "211", "LAB", str(i)): frozenset({"SB"}) for i in range(99)}
+    guess = b.by_nearest(b.history(rows), "w20")
+    little, much, none = guess("BIOL", "241", "LAB"), guess("BIOL", "311", "LAB"), guess("BIOL", "399", "LAB")
+    assert abs(sum(little.values()) - 1) < 1e-9
+    assert little["ST"] > little["SA"] > 0.1 and much["SA"] > 0.9  # a building new to the course has a chance
+    assert abs(none["SA"] - none["ST"]) < 0.01
+    assert "SB" not in little and guess("CHEM", "201", "LAB") == {}  # never a building its subject did not use
+
+
+def test_a_past_as_old_counts_the_same_whenever_it_is_seen_from():
+    at = lambda term: b.by_nearest(b.history({(term, "BIOL", "241", "LAB", "1"): ST, (term, "BIOL", "311", "LAB", "1"): SA}), term)("BIOL", "241", "LAB")
+    assert abs(at("w16")["ST"] - at("w23")["ST"]) < 1e-9
+
+
+def test_a_lab_of_a_subject_no_lab_met_near_goes_by_the_subject_alone():
+    rows = {("w20", "BIOL", "241", "LAB", "1"): ST, ("w20", "PHYS", "211", "LEC", "1"): SA}
+    assert b.by_nearest(b.history(rows), "w20")("PHYS", "211", "LAB") == {"SA": 1}
+
+
+def test_the_model_s_numbers_are_the_same_many_for_every_building_and_course():
+    rows = {("w20", "BIOL", "241", "LAB", "1"): ST, ("w19", "BIOL", "241", "LEC", "1"): SA, ("w20", "PHYS", "211", "LEC", "1"): SA}
+    guess = b.numbers(b.history(rows), "w20")
+    assert {len(x) for course in (("BIOL", "241", "LAB"), ("BIOL", "9", "TUT"), ("PHYS", "1", "LAB")) for x in guess(*course).values()} == {5}
+
+
 def test_raw_odds_follow_the_building_s_own_record():
     raw = b.fit([("f18", "LAB", "course", "ST", 1.0, True)] * 50 + [("f18", "LAB", "course", "SA", 1.0, False)] * 50)
     assert raw("LAB", "course", "ST", 1.0) > 0.85 and raw("LAB", "course", "SA", 1.0) < 0.15

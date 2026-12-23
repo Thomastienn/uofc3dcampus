@@ -11,8 +11,9 @@ import { dayToShow, meeting, type Enrolled } from "./pulse/pulse.ts";
 
 /** One likely place: a building code, or two it is in either of. pct: how often a guess like it was right on past terms, in tens. */
 export interface Place { in: string[]; pct: number }
-/** at: likeliest first. by: whose past it goes by: the course's own, else its subject's. terms, last: how much past of its own the course has. */
-export interface Guess { at: Place[]; by: "course" | "kind" | "subject" | "school"; terms?: number; last?: string }
+/** at: likeliest first. by: whose past it goes by: the course's own, else its subject's. terms, last: how much past of its own the course has.
+ *  mixed: that past is weighed with where its subject's and the campus's other classes of the kind met, so a building can be new to the course. */
+export interface Guess { at: Place[]; by: "course" | "kind" | "subject" | "school"; terms?: number; last?: string; mixed?: true }
 /** tested: by kind, how often each of the odds was right (docs/research/class-schedule.md). captured: the first and last day the past lists were archived. */
 export interface Where { credits: Credit[]; captured: [string, string]; tested: Record<string, Record<string, [right: number, of: number]>>; courses: Record<string, Record<string, Guess>> }
 
@@ -38,7 +39,7 @@ export const why = (g: Guess, subject: string) => ({
   kind: `No past room is known for it, so this goes by where other ${subject} classes of this kind met`,
   subject: `No past room is known for it, so this goes by where other ${subject} classes met`,
   school: "Nearly all business lectures met in one of these two buildings from 2023 to winter 2024, the latest term known",
-}[g.by] + (g.by === "school" ? ". Tested only two terms ahead." : ". The percentage is how often guesses like it were right four years ahead."));
+}[g.by] + (g.mixed ? `, weighed with where ${g.by === "course" ? `other ${subject} classes and ` : ""}other classes of this kind on campus met` : "") + (g.by === "school" ? ". Tested only two terms ahead." : ". The percentage is how often guesses like it were right four years ahead."));
 
 export const whereSource = (w: Where, what: string, note: string): FactSource =>
   ({ what, kind: "guess", source: w.credits[0].source, url: w.credits[0].url, date: `archived ${w.captured[0].slice(0, 4)} to ${w.captured[1].slice(0, 4)}`, note });
