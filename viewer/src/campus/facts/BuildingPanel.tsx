@@ -1,9 +1,7 @@
 // Building and floor details. A phone sheet opens down to the hours; folded it keeps the title and actions in view.
-import { Button } from "@astryxdesign/core/Button";
 import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
@@ -22,7 +20,8 @@ import { AwardList } from "../../findings/AwardList";
 import { FindingGroups } from "../../findings/FindingGroups";
 import { foundSources } from "../../findings/found";
 import { inHand, useFound } from "../../findings/useFound";
-import { Header, size } from "../../ui/Header";
+import { ActionRow } from "../../ui/card/ActionRow";
+import { Header } from "../../ui/Header";
 import { OccupancySection, useUsual } from "../../occupancy/OccupancySection";
 import { usualSource } from "../../occupancy/usual";
 import { actions, ui, type RoomRef, type UIState } from "../../ui/store";
@@ -96,14 +95,11 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
     <VStack gap={3}>
       <VStack gap={3} data-peek={f?.hours?.length ? true : "open"}>
         <Header title={b.name} sub={sub} share={`?${share}`} onClose={() => actions.selectBuilding(null)} />
-        {(onDirections || onPark || explore) && <HStack gap={narrow ? 1 : 2} wrap="wrap">
-          {onDirections && <Button size={size} label="Directions" variant="primary" icon={<Navigation size={16} />} onClick={onDirections} />}
-          {explore && <Button size={size} label="Visit inside" variant={onDirections ? "secondary" : "primary"} icon={<DoorOpen size={16} />}
-            tooltip={selected ? `Walk floor ${selected.level} in 3D` : "Walk inside in 3D"} onClick={() => actions.setExplore(true)} />}
-          {onPark && (explore && onDirections
-            ? <IconButton size={size} label="Parking" tooltip="Find parking" icon={<SquareParking size={18} />} onClick={onPark} />
-            : <Button size={size} label="Parking" icon={<SquareParking size={16} />} onClick={onPark} />)}
-        </HStack>}
+        <ActionRow actions={[
+          onDirections && { label: "Directions", icon: Navigation, onClick: onDirections },
+          explore && { label: "Go inside", hint: selected ? `Walk floor ${selected.level} in 3D` : "Walk inside in 3D", icon: DoorOpen, onClick: () => actions.setExplore(true) },
+          onPark && { label: "Parking", hint: "Find parking", icon: SquareParking, onClick: onPark },
+        ]} />
       </VStack>
       {!!f?.hours?.length && <VStack data-peek="open"><BuildingHours rows={f.hours} state={door} at={at} listed={listed}
         lib={lib && { state: lib.state, line: today ? `Library hours today ${lib.state.say ?? said(today)}` : "Library hours", body: <LibraryBody to={{ building: b.id }} at={at} /> }} /></VStack>}

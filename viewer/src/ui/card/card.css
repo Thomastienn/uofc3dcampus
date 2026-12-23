@@ -1,0 +1,50 @@
+/* The pieces every card is made of (Disc, ActionRow, Fold). Unlayered, so these win over Astryx's button. */
+.ui-disc {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+}
+.ui-disc[data-size="lg"] {
+  width: 3rem;
+  height: 3rem;
+}
+.overlay .ui-actions {
+  gap: 0;
+}
+/* the whole column takes the tap: its circle, its word and the room beside them */
+.overlay .ui-action {
+  flex: 1 1 0;
+  max-width: 6rem;
+  min-width: 0;
+  height: auto;
+  padding: var(--spacing-1) 0;
+  background: none;
+  font-size: var(--font-size-sm);
+}
+.ui-action > span:has(.ui-action-icon) {
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+/* Astryx keeps an icon's slot at the icon's size: here it holds the circle */
+.ui-action span:has(> .ui-action-icon) {
+  width: auto;
+  height: auto;
+}
+.ui-action-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-full);
+  background: var(--color-background-gray);
+}
+.ui-action:hover .ui-action-icon {
+  background: var(--color-border-emphasized);
+}
+.ui-action[data-main] .ui-action-icon {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
