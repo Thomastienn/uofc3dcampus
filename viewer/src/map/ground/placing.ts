@@ -40,7 +40,7 @@ export function kerb(p: Point, roads: Seg[], max = 30, gap = 1.5) {
 }
 
 /** Width and depth (m) of the kinds too long to place by a spot half a metre square. */
-const SIZE: Record<string, [number, number]> = { bus_shelter: [5.4, 1.8], bike_rack: [3.8, 0.8] };
+const SIZE: Record<string, [number, number]> = { bus_shelter: [5.4, 1.8], bike_rack: [3.8, 0.8], dumpster: [2.1, 1.4], rolloff: [5.7, 2.5], util_cabinet: [1.7, 1.4] };
 const GAP = 0.1; // m left beside a thing
 const REACH = 4, NUDGE = 1.75; // m: how far a thing may leave its mapped spot; a surveyed post only for a path, as it may well stand on one
 const POST = /lamp|signal|flagpole/;
@@ -96,8 +96,8 @@ export const settleAll = (kind: string, flat: number[], settle: Settle) =>
  *  the Kinesiology bike racks and repair station (models/STR_KNA_BIKES). */
 const MODELLED = new Set(["51.0773352,-114.1323016", "51.07735,-114.1323308"]);
 
-/** Kinds that stand in the way on purpose. */
-const BLOCKS = /^(bollard|stone_block)/;
+/** Kinds that stand in the way on purpose, or lie flat in it. */
+const BLOCKS = /^(bollard|stone_block|manhole|catch_basin)/;
 
 /** Street furniture per kind as flat x, z, turn (front = local +z, like stops). A tagged direction is kept as mapped; otherwise it
  *  steps off the nearest path or road and faces it. Then each settles clear of the ways and buildings, bar the BLOCKS. */
