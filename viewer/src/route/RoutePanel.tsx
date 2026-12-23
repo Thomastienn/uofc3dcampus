@@ -26,7 +26,7 @@ import { WayStrip } from "./walkthrough/WayStrip";
 import { ALTERNATIVES, minutes, PRESETS, presetOf } from "./prefs";
 import { RouteOptions } from "./RouteOptions";
 import { MAX_STOPS } from "./tour";
-import { eta, hoursNotes, leaveSay, throughSay } from "../campus/facts/hours/closed";
+import { hoursNotes, leaveSay, throughSay } from "../campus/facts/hours/closed";
 import { readOn } from "../campus/facts/sources";
 import { campusIso, fromCampusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
@@ -102,7 +102,7 @@ export function RoutePanel({ s, narrow, player, onPreview, onEdit }: { s: UIStat
         {found && s.walk ? <Preview s={s} w={s.walk} onAddStop={onAddStop} full={full} player={player} onOpen={onPreview} /> : add}
       </VStack>}
       {!fold && found && s.walk && r.steps && r.steps.length > 1 && (
-        <VStack data-peek={tracked || player ? undefined : "open"}><Steps key={r.steps[0].text} steps={r.steps} w={s.walk} walking={tracked || player} onOpen={onPreview} /></VStack>
+        <VStack data-peek={tracked || player ? undefined : "open"}><Steps steps={r.steps} w={s.walk} walking={tracked || player} onOpen={onPreview} /></VStack>
       )}
       {found && (r.guess || r.short || !!ground.length || hours.some((n) => n.quiet)) && (
         <VStack gap={2}>
@@ -129,10 +129,10 @@ function AddStop({ full, compact, onClick }: { full: boolean; compact?: boolean;
     : <Button size={size} label={full ? `${MAX_STOPS} max` : "Add stop"} variant="secondary" isDisabled={full} tooltip={full ? limit : undefined} icon={icon} onClick={onClick} />;
 }
 
-/** When the route gets there, campus time. */
+/** When the route gets there, campus time, by the minutes shown. */
 function arrival(s: UIState) {
   const r = s.route!, at = s.leaveAt === null ? sceneDate(location.search) : new Date(s.leaveAt);
-  return campusIso(eta(at, { meters: r.meters!, seconds: r.seconds ?? 0 }, s.pace)).slice(11, 16);
+  return campusIso(new Date(at.getTime() + minutes(r.meters!, s.pace, r.seconds) * 60_000)).slice(11, 16);
 }
 
 /** One thing to know about the route, icon first: warnings on the warning colour, `quiet` ones (what it went round) grey. */

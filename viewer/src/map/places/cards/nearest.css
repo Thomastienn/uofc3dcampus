@@ -18,4 +18,8 @@
     flex-wrap: nowrap;
     max-width: none;
   }
+  /* cuts a tile at the edge of common phones, so the row reads as one that scrolls */
+  .overlay .ui-nearest button {
+    width: 4.625rem;
+  }
 }
