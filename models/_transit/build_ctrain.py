@@ -27,7 +27,7 @@ RED = ("white", (0.80, 0.07, 0.14))           # Calgary Transit red
 ROOF = ("grey_mid", (0.92, 0.92, 0.92))
 RUBBER = ("grey_dark", (0.40, 0.40, 0.40))    # window gaskets
 PLASTIC = ("grey_dark", (0.24, 0.24, 0.26))   # the S200's mask
-BLACK = ("glass_black", (0.42, 0.40, 0.38))   # glossy black between the S200's windows
+BLACK = ("grey_dark", (0.20, 0.20, 0.22))     # black panels between the S200's windows
 TAIL = ("white", (0.90, 0.05, 0.05))
 AMBER = ("white", (1.0, 0.52, 0.08))
 LAMP = ("white", ONE)
@@ -271,8 +271,8 @@ def s200(P):
         line(P.hi, sh, x, x + 0.012, 0.87, 1.61, ("grey_mid", (0.6, 0.6, 0.6)))
     for x in (5.6, 9.1, 10.7):
         line(P.hi, sh, x, x + 0.02, 1.16, 1.28, SEAM, 2)                                # hatch latches
-    line(P.hi, sh, 11.10, 11.34, 0.50, 0.72, SEAM)                                      # yellow marker on the front skirt
-    line(P.hi, sh, 11.13, 11.31, 0.53, 0.69, gear.YELLOW, 2)
+    line(P.hi, sh, 11.35, 11.46, 0.50, 0.70, SEAM)                                      # yellow marker on the front skirt
+    line(P.hi, sh, 11.365, 11.445, 0.53, 0.67, gear.YELLOW, 2)
     for sx, sy in cb.QUARTERS:                                                          # camera ball behind the cab
         y0, y1 = gear.pair(sy, S_W - 0.02, S_W + 0.13)
         gear.ycyl(P.hi, sx * 10.17, 2.68, 0.075, y0, y1, PLASTIC, 10, (sy < 0, sy > 0), smooth=True)
@@ -318,7 +318,7 @@ def gears(P, length, trucks, x_in, panto_x, roof, cuts, boxes):
     for B in (P.lo_only, P.md_only):
         gear.trucks_box(B, trucks)
     gear.trucks(P.hi, trucks)
-    gear.underframe(P.md, 1.327, [(0.0, 11.0)], boxes)
+    gear.underframe(P.md, 1.327, [(0.0, 10.3)], boxes)
     gear.couplers(P.lo_only, length / 2, x_in, False)
     gear.couplers(P.md_only, length / 2, x_in, False)
     gear.couplers(P.hi, length / 2, x_in, True)
