@@ -1,51 +1,42 @@
 {
   "building": "STR_SIGNS",
   "centroid_latlon": [
-    51.0779362,
-    -114.1310855
+    51.0759869,
+    -114.1322847
   ],
-  "height_m": 7.86,
-  "triangles": 18808,
-  "bytes": 187368,
-  "bytes_with_texture": 254914,
-  "draw_calls": 8,
+  "height_m": 6.19,
+  "triangles": 18903,
+  "bytes": 162104,
+  "bytes_with_texture": 187428,
+  "draw_calls": 4,
   "materials": [
     "cf_concrete_grey",
-    "cf_glass_green",
-    "cf_metal_white",
-    "cf_mullion_silver",
     "cf_pavement",
     "cf_precast_cream",
-    "cf_roof_green",
     "cf_trim_white"
   ],
   "lods": {
     "md": {
       "file": "STR_SIGNS_md.glb",
-      "triangles": 1906,
-      "bytes": 34588,
-      "bytes_with_texture": 102134,
-      "draw_calls": 8,
+      "triangles": 1985,
+      "bytes": 30292,
+      "bytes_with_texture": 55616,
+      "draw_calls": 4,
       "materials": [
         "cf_concrete_grey",
-        "cf_glass_green",
-        "cf_metal_white",
-        "cf_mullion_silver",
         "cf_pavement",
         "cf_precast_cream",
-        "cf_roof_green",
         "cf_trim_white"
       ]
     },
     "lo": {
       "file": "STR_SIGNS_lo.glb",
-      "triangles": 690,
-      "bytes": 12908,
-      "bytes_with_texture": 26784,
-      "draw_calls": 3,
+      "triangles": 446,
+      "bytes": 8804,
+      "bytes_with_texture": 19450,
+      "draw_calls": 2,
       "materials": [
         "cf_concrete_grey",
-        "cf_metal_white",
         "cf_trim_white"
       ]
     }
@@ -55,81 +46,65 @@
   "osm": null,
   "sites": {
     "main_entrance": [
-      51.07492,
-      -114.12823
+      51.074929,
+      -114.12821
     ],
     "avenue_wall": [
       51.08174,
       -114.12733
     ],
-    "pylon_east": [
+    "gate_1": [
       51.0754,
       -114.12317
     ],
-    "pylon_west": [
+    "gate_2": [
+      51.0748845,
+      -114.127019
+    ],
+    "gate_3": [
       51.07453,
-      -114.13114
+      -114.1311392
     ],
-    "eeel": [
-      51.08082,
-      -114.12995
+    "gate_4": [
+      51.0745134,
+      -114.1323752
     ],
-    "science_a": [
-      51.0789,
-      -114.12762
+    "gate_5": [
+      51.0745263,
+      -114.1353891
     ],
-    "taylor": [
-      51.07936,
-      -114.13086
+    "gate_6": [
+      51.074497,
+      -114.136236
     ],
-    "macewan_hall": [
-      51.07836,
-      -114.13022
+    "gate_7": [
+      51.0745581,
+      -114.1382829
     ],
-    "science_b": [
-      51.07917,
-      -114.12916
-    ],
-    "ict": [
-      51.08042,
-      -114.13012
-    ],
-    "msc_west": [
-      51.07853,
-      -114.13243
-    ],
-    "engineering": [
-      51.080824,
-      -114.131082
-    ],
-    "yamnuska_ne": [
-      51.07556,
-      -114.13712
-    ],
-    "kinesiology": [
-      51.077403,
-      -114.132193
+    "gate_8": [
+      51.0745623,
+      -114.1404577
     ],
     "yamnuska_wall": [
       51.0748,
       -114.13785
     ],
-    "child_centre": [
-      51.0745,
-      -114.14335
-    ],
     "educ": [
       51.07712,
       -114.12663
     ],
-    "lot12": [
+    "lot_12": [
       51.07959,
       -114.13438
+    ],
+    "lot_49": [
+      51.075313,
+      -114.138012
     ],
     "gate": [
       51.07884,
       -114.12779
     ]
   },
-  "note": "Positions: OpenStreetMap (ODbL) nodes and street level views (Google Street View incl. UC Geospatial 2026 panoramas, Apple Look Around 2025 and Esri World Imagery for the v2 monoliths; view only, nothing stored). Terrain: NRCan HRDEM."
+  "note": "Positions: OpenStreetMap (ODbL) nodes and street level views (Google Street View, UC Geospatial 2026 panoramas; view only, nothing stored). Terrain: NRCan HRDEM."
 }
