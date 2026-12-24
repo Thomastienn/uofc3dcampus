@@ -10,7 +10,7 @@
     "models": "node bake/models.ts && node bake/feet.ts",
     "phone": "npm run build && vite preview --host --mode phone",
     "deploy": "npm test && npm run build && npx wrangler deploy",
-    "reports": "npx wrangler d1 execute campusfinder-reports --remote --command \"SELECT at, kind, about, text, link, device, browser FROM reports ORDER BY at DESC LIMIT 50\"",
+    "reports": "npx wrangler d1 execute campusfinder-reports --remote --command \"SELECT count(*) AS n, kind, about, max(at) AS last, group_concat(nullif(text, ''), ' | ') AS said, max(link) AS link, group_concat(DISTINCT CASE kind WHEN 'broken' THEN device || ', ' || browser END) AS devices FROM reports GROUP BY kind, about, CASE kind WHEN 'idea' THEN id END ORDER BY n DESC, last DESC LIMIT 50\"",
     "bench": "node bake/bench.ts",
     "check": "tsc --noEmit",
     "check:ground": "node bake/groundFit.ts",
