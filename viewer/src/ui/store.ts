@@ -273,6 +273,13 @@ export const ui = {
  *  unless one is played over it. */
 export const previewing = ({ route, walk: w }: Pick<UIState, "route" | "walk">, opened: boolean) =>
   !!route && (w ? w.playing || (!w.live && (opened || w.s !== 0 || w.view !== "map")) : opened && route.busy);
+/** `was` again while the walker only goes on along the route (10 times a second in a preview), else `now`: for all of the
+ *  overlay but the few parts that show it (walkthrough/Steps.tsx useWalk). Its start counts, as previewing() asks for it. */
+export function still(was: UIState, now: UIState): UIState {
+  const a = was.walk, b = now.walk, same = <T extends object>(x: T, y: T, but: string[]) => (Object.keys(y) as (keyof T & string)[]).every((k) => x[k] === y[k] || but.includes(k));
+  const onward = a === b || (!!a && !!b && (a.s === 0) === (b.s === 0) && same(a, b, ["s", "walked", "here"]));
+  return onward && same(was, now, ["walk"]) ? was : now;
+}
 /** The building a spot is in, if known: a room's, or a map place's floor or `within`. */
 export const buildingOf = (s: Spot) => ("kind" in s ? s.floorId?.split("/")[0] ?? s.within : s.b);
 /** One per spot: two help phones in one building stand at its centre, and React never takes away a row whose key another has. */
