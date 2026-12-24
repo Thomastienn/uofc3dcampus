@@ -12,7 +12,7 @@ const rooms = { credits: [], rooms: { "MS 205": { type: "CLAS", cap: 40 } } };
 // room numbers for one building only: the plans are up to 12 MB each
 const buildings: Building[] = read("campus.json").buildings.map((b: { id: string; names: string[]; floors: Building["floors"] }) =>
   ({ id: b.id, name: b.names[0], floors: b.floors, rooms: b.id === "MS" ? { "MS/F02": ["205", "201V", "208"] } : {} }));
-const pages = [buildingsPage(buildings, facts), foodPage(places, buildings), studyPage(places, buildings), parkingPage(read("parking.json")), datesPage(read("academic_dates.json")),
+const pages = [buildingsPage(buildings, facts), foodPage(places, buildings), studyPage(places, buildings), parkingPage(read("parking.json"), read("amenities.json")), datesPage(read("academic_dates.json")),
   ...buildings.map((b) => buildingPage(b, facts, rooms, places))];
 const page = (path: string) => html(pages.find((p) => p.path === path)!);
 
@@ -46,6 +46,14 @@ test("a building's page says its address, hours, rooms with seats and other room
 test("two blocks on one Facilities page each get their own address", () => {
   const [a, b] = ["/buildings/kna/", "/buildings/knb/"].map(page);
   assert.ok(a.includes("<dd>121 University Court NW, Calgary") && b.includes("<dd>376 Collegiate Blvd NW, Calgary"));
+});
+
+test("a lot in a closed area says so on the parking page, with its source, and only while the area is listed", () => {
+  const parking = read("parking.json"), { x, z } = parking.lots[0], credits = [{ what: "Construction areas", source: "S", url: "https://example.org", read: "2026-12-23" }];
+  const at = (closed: { note: string; ring: [number, number][] }[]) => parkingPage(parking, { closed, credits });
+  const shut = at([{ note: "Lot <1> closed", ring: [[x - 1, z - 1], [x + 1, z - 1], [x + 1, z + 1], [x - 1, z + 1], [x - 1, z - 1]] }]);
+  assert.ok(shut.body.includes("Closed: Lot &lt;1&gt; closed") && shut.sources.some((c) => c.what === "Construction areas"));
+  assert.ok(!at([]).body.includes("Closed: ") && !at([]).sources.some((c) => c.what === "Construction areas"));
 });
 
 test("text from a source cannot open a tag or close the JSON-LD", () => {

@@ -1,6 +1,8 @@
 // The pages about one topic across campus: food, study spots, parking and academic dates. Pure.
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
 import { byMonth, dateRows, whenText } from "../dates/list.ts";
+import { inside } from "../geometry.ts";
+import type { Amenities } from "../map/places/amenities.ts";
 import { PAGE } from "../dates/read.ts";
 import { lotName, type Parking } from "../map/places/parking/parking.ts";
 import type { Place, Places } from "../map/places/places.ts";
@@ -45,18 +47,19 @@ ${byBuilding(ps, all, ["Spot", "Where", "Seats"], (p) => [esc(p.name), whereSay(
   };
 }
 
-export function parkingPage(p: Parking): Page {
+export function parkingPage(p: Parking, { closed = [], credits: from }: Pick<Amenities, "closed" | "credits">): Page {
+  const shut = (l: Parking["lots"][number]) => closed.find(({ ring }) => inside([l.x, l.z], ring))?.note;
   const lots = [...p.lots].sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
-  const open = lots.filter((l) => l.kinds.some((k) => k.public !== "no")).length;
+  const open = lots.filter((l) => !shut(l) && l.kinds.some((k) => k.public !== "no")).length;
   return {
     path: "/parking/", title: `University of Calgary parking: lots, who can park and ${p.ratesYear} rates`,
     description: `${lots.length} UCalgary parking lots and parkades. ${open} have public parking. Hourly and daily rates and permit costs for ${p.ratesYear}.`,
     h1: "Parking on campus",
     body: `<p>${open} of the ${lots.length} lots and parkades have public parking at least some of the time. Rates are for ${esc(p.ratesYear)}, checked ${day(p.checked)}.</p>
 <ul>${p.payment.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-${table(["Lot", "Who can park, and rates"], lots.map((l) => [mapLink({ place: lotName(l) }, lotName(l)),
-    l.kinds.map((k) => esc(k.detail + (k.rate ? `: ${k.rate}` : ""))).join("<br>") || esc(l.attrs?.DETAILS ?? "Not stated")]))}`,
-    line: `${lots.length} parking lots with who can park and ${p.ratesYear} rates`, read: p.checked, sources: p.credits,
+${table(["Lot", "Who can park, and rates"], lots.map((l) => [mapLink({ place: lotName(l) }, lotName(l)), (shut(l) ? `Closed: ${esc(shut(l)!)}<br>` : "") + (
+    l.kinds.map((k) => esc(k.detail + (k.rate ? `: ${k.rate}` : ""))).join("<br>") || esc(l.attrs?.DETAILS ?? "Not stated"))]))}`,
+    line: `${lots.length} parking lots with who can park and ${p.ratesYear} rates`, read: p.checked, sources: [...p.credits, ...(lots.some(shut) ? from.filter((c) => c.what === "Construction areas") : [])],
   };
 }
 

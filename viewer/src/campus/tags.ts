@@ -73,7 +73,8 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
       if (f) o.position.y = campus.y(f) + 0.6;
       const nearby = camera.position.distanceTo(o.position) < near; // first, as few are: this runs for every tag as the camera moves
       o.visible = (el === picked || (nearby && !(campus.current && el.classList.contains("bench")) && !(open && floorId && code === open)))
-        && !gone(code); // first completed after the year shown
+        && !gone(code) // first completed after the year shown
+        && (!el.classList.contains("closed") || closed.shown());
     }
     for (const o of buildingTags) {
       o.visible = !gone(o.userData.code);

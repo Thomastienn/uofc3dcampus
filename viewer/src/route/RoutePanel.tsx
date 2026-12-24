@@ -28,6 +28,7 @@ import { RouteOptions } from "./RouteOptions";
 import { MAX_STOPS } from "./tour";
 import { hoursNotes, leaveSay, throughSay } from "../campus/facts/hours/closed";
 import { readOn } from "../campus/facts/sources";
+import { closedAt } from "../map/places/closedAreas";
 import { campusIso, fromCampusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
 import { Disc } from "../ui/card/Disc";
@@ -73,6 +74,8 @@ export function RoutePanel({ s, narrow, player, onPreview, onEdit }: { s: UIStat
           {!!r.locked && <Note icon={IdCard} text={`Card access needed at ${plural(r.locked, "door")}`} />}
           {!!r.emergency && <Note icon={Siren} text={`Leaves by ${r.emergency === 1 ? "an emergency exit" : `${r.emergency} emergency exits`}, which may sound an alarm`} />}
           {r.areas?.map((note) => <Note key={note} icon={Construction} text={`Crosses a closed area, as no other way was found: “${note}”`} />)}
+          {r.stops.map((s) => ({ s, note: "kind" in s && closedAt(s.x, s.z)?.note })).filter(({ note }) => note && !r.areas?.includes(note))
+            .map(({ s, note }) => <Note key={spotName(s)} icon={Construction} text={`${spotName(s)} is in a closed area: “${note}”`} />)}
           {groundNotes(true)}
           {hourNotes(true)}
         </>}

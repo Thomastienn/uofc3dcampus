@@ -34,7 +34,7 @@ test("hatch lines stay inside the outline, a notch in it left out", () => {
 test("each area in the data names its card by the source's note, credits the source with a day, and is no exact spot", () => {
   const a: Amenities = JSON.parse(readFileSync(new URL("../../../../data/amenities.json", import.meta.url), "utf8"));
   const layers = JSON.parse(readFileSync(new URL("../../../../data/map_layers.json", import.meta.url), "utf8")).layers;
-  assert.deepEqual(a.closed!.map((c) => c.note), layers.constructionAreas.features.map((f: { attrs: { Note: string } }) => f.attrs.Note.trim()), "run fetch_amenities.py --points");
+  assert.deepEqual(a.closed, layers.constructionAreas.features.map((f: { attrs: { Note: string }; path: number[][] }) => ({ note: f.attrs.Note.trim(), ring: f.path })), "run fetch_amenities.py --points");
   for (const ref of a.closed!.map(closedRef)) {
     assert.ok(a.credits.find((c) => c.what === ref.credit)?.read, ref.name);
     assert.equal(exactSpot(ref), false);

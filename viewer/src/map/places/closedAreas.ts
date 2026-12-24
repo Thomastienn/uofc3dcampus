@@ -47,11 +47,16 @@ export function closedAreas(st: Stage) {
     group.add(new LineSegments2(new LineSegmentsGeometry().setPositions(at), m));
   };
   // a map mark: not at eye level, nor on the map as a past year
+  const shown = () => {
+    const { explore, walk, year } = ui.get();
+    return !explore && walk?.view !== "walk" && year === null;
+  };
   ui.subscribe(() => {
-    const { explore, walk, year } = ui.get(), on = !explore && walk?.view !== "walk" && year === null;
-    if (on !== group.visible) (group.visible = on), st.redraw();
+    if (shown() !== group.visible) (group.visible = shown()), st.redraw();
   });
   return {
+    /** Whether the map shows them now: their tags (campus/tags.ts) come and go with the hatching. */
+    shown,
     set(list: Area[]) {
       areas = list;
       group.clear();
