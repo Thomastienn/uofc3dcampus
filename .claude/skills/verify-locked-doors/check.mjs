@@ -93,7 +93,7 @@ async function main() {
       if (edges[i].locked) card[k] = +(isExit[i] ? exit(u) : edges[i].kind !== "building_link" || !!shut.get(bld(v)) || !shut.get(bld(u))), leave[k] = +(!!g.space[u] && !!nodes[u].spaceId && !isExit[i] && edges[i].kind !== "building_link");
     }
     const legal = nodes.map((n) => n.kind === "space" || n.kind === "corridor" || n.kind === "outdoor"); // nav.ts resolve(): where a route can start or end
-    return { nav, g, card, leave, legal, ends, points: gates({ g, card, legal, edges, ends }), locked: edges.filter((e) => e.locked).length, find: (p, ice) => (s, t) => finder(nav, ice)(place(nodes[s]), place(nodes[t]), p),
+    return { nav, g, card, leave, legal, ends, points: gates({ g, card, leave, legal, edges, ends }), locked: edges.filter((e) => e.locked).length, find: (p, ice) => (s, t) => finder(nav, ice)(place(nodes[s]), place(nodes[t]), p),
       on(p, ice) {
         const w = prices(nav, p, ice), own = prices(nav, { ...p, rooms: 0 }, ice), bare = prices(open, p, ice);
         const pr = { w, own, free: w.map((x, k) => (card[k] ? Infinity : x)), freeOwn: own.map((x, k) => (card[k] ? Infinity : x)), least: Infinity };
@@ -106,7 +106,7 @@ async function main() {
   }
 
   /** The points a break must show at, if there is any: those a user can pick, next to a card door that can be walked round (SKILL.md). */
-  function gates({ g, card, legal, edges, ends }) {
+  function gates({ g, card, leave, legal, edges, ends }) {
     const up = Int32Array.from({ length: g.n }, (_, i) => i), top = (x) => { while (up[x] !== x) x = up[x] = up[up[x]]; return x; };
     ends.forEach(([a, b], i) => edges[i].locked || (up[top(a)] = top(b)));
     let live = ends.flatMap(([a, b], i) => (edges[i].locked ? [[a, b, top(a), top(b)]] : []));
@@ -117,9 +117,10 @@ async function main() {
       live = live.filter(([, , x, y]) => x === y || (doors.get(x) > 1 && doors.get(y) > 1));
     }
     const queue = [...new Set(live.flatMap(([a, b]) => [a, b]))], been = new Set(queue), out = [];
-    for (const u of queue) { // grows: steps back over nodes nobody can pick (doors, exits, stairs, elevators)
+    for (const u of queue) { // grows: steps back over nodes nobody can pick (doors, exits, stairs, elevators), and into a room by its own
+      // locked door: it opens from inside, so a route can start there, though none passes through a room with one door
       if (legal[u]) { out.push(u); continue; }
-      for (let k = g.start[u]; k < g.start[u + 1]; k++) if (!(card[k] && card[g.rev[k]]) && !been.has(g.to[k])) been.add(g.to[k]), queue.push(g.to[k]);
+      for (let k = g.start[u]; k < g.start[u + 1]; k++) if ((!(card[k] && card[g.rev[k]]) || leave[g.rev[k]]) && !been.has(g.to[k])) been.add(g.to[k]), queue.push(g.to[k]);
     }
     return Int32Array.from(out);
   }
