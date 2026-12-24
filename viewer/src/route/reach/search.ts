@@ -10,7 +10,7 @@ export interface Reach {
   meters: Float64Array;
   outside: Float64Array;
   seconds: Float64Array;
-  /** 1: the way there goes through a card door or into a building closed by then, so it is not shown as in reach. */
+  /** 1: the way there goes through a card door, a closed construction area or into a building closed by then, so it is not shown as in reach. */
   barred: Uint8Array;
   /** 1: worth a line: every corridor, stair and walkway, and the rooms and doors a way goes on through, not those it only ends at. */
   through: Uint8Array;

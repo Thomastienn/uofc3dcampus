@@ -9,7 +9,7 @@
    ],
    "script": "scripts/fetch_map_layers.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-23"
   },
   {
    "name": "University of Calgary Geospatial Services (ArcGIS)",
@@ -19,7 +19,7 @@
    ],
    "script": "scripts/fetch_map_layers.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-23"
   },
   {
    "name": "University of Calgary Geospatial Services (ArcGIS)",
@@ -29,7 +29,7 @@
    ],
    "script": "scripts/fetch_map_layers.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-23"
   },
   {
    "name": "University of Calgary Geospatial Services (ArcGIS)",
@@ -39,7 +39,7 @@
    ],
    "script": "scripts/fetch_map_layers.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-23"
   },
   {
    "name": "University of Calgary Geospatial Services (ArcGIS)",
@@ -49,7 +49,7 @@
    ],
    "script": "scripts/fetch_map_layers.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-23"
   },
   {
    "name": "UCalgary Map For All (ArcGIS). This data was created by Hawjin Falahatkar.",
@@ -59,7 +59,7 @@
    ],
    "script": "scripts/fetch_map_layers.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-23"
   },
   {
    "name": "UCalgary Map For All (ArcGIS). The original dataset was acquired from the University of Calgary SANDS library, initially created by The City of Calgary. However, for the purposes of this study, the dataset underwent manipulation to align with the specific objectives of the research.",
@@ -69,7 +69,7 @@
    ],
    "script": "scripts/fetch_map_layers.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-23"
   },
   {
    "name": "UCalgary Map For All (ArcGIS). The original LRT and Bus Sations dataset was acquired from the University of Calgary SANDS library, initially created by The City of Calgary. However, for the purposes of this study, the dataset underwent manipulation to align with the specific objectives of the research. Bicycle and scooter stations were added manually.",
@@ -80,7 +80,7 @@
    ],
    "script": "scripts/fetch_map_layers.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-23"
   },
   {
    "name": "UCalgary Map For All (ArcGIS). The original dataset was acquired from the City of Calgary, DAS dataset. However, for the purposes of this study, the dataset underwent manipulation and revsion to align with the specific objectives of the research. For instance, the pathways' width was added manually.",
@@ -90,7 +90,7 @@
    ],
    "script": "scripts/fetch_map_layers.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-23"
   },
   {
    "name": "UCalgary Map For All (ArcGIS)",
@@ -100,7 +100,7 @@
    ],
    "script": "scripts/fetch_map_layers.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-23"
   },
   {
    "name": "UCalgary Map For All (ArcGIS)",
@@ -110,7 +110,7 @@
    ],
    "script": "scripts/fetch_map_layers.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-23"
   },
   {
    "name": "Students' Union, UCalgary: 2025-2026 Gender-Inclusive Washroom Guide",

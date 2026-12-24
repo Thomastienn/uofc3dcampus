@@ -52,7 +52,7 @@ export function trip(find: (i: number, j: number) => Found | null, n: number, li
   // routes back to the start are only walked on a loop
   const order = listed ? ids.slice(1) : visitOrder(ids.map((i) => ids.map((j) => (i === j || (!j && !loop) ? 0 : leg(i, j)?.cost ?? Infinity))), loop);
   if (!order) return null;
-  const seq = [0, ...order, ...(loop ? [0] : [])], out: Trip = { meters: 0, outside: 0, stairs: 0, seconds: 0, locked: [], emergency: [], entries: [], closed: [], ground: [], cost: 0, nodes: [], order, legs: [] };
+  const seq = [0, ...order, ...(loop ? [0] : [])], out: Trip = { meters: 0, outside: 0, stairs: 0, seconds: 0, locked: [], emergency: [], entries: [], closed: [], ground: [], areas: [], cost: 0, nodes: [], order, legs: [] };
   for (let k = 1; k < seq.length; k++) {
     const l = leg(seq[k - 1], seq[k]);
     if (!l) return null;
@@ -64,6 +64,7 @@ export function trip(find: (i: number, j: number) => Found | null, n: number, li
     out.locked.push(...l.locked);
     out.emergency.push(...l.emergency);
     out.ground.push(...l.ground);
+    out.areas = [...new Set([...out.areas, ...l.areas])];
     if (l.short) out.short = true;
   }
   return out;

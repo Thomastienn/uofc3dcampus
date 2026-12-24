@@ -20,7 +20,7 @@ const buildings: Building[] = read("campus.json").buildings.map((b: { id: string
 const facts = read("building_info.json"), places = read("places.json"), rooms = read("room_facts.json");
 const parking = read("parking.json");
 const pages = [
-  buildingsPage(buildings, facts), foodPage(places, buildings), studyPage(places, buildings), parkingPage(parking), datesPage(read("academic_dates.json")),
+  buildingsPage(buildings, facts), foodPage(places, buildings), studyPage(places, buildings), parkingPage(parking, read("amenities.json")), datesPage(read("academic_dates.json")),
   ...buildings.map((b) => buildingPage(b, facts, rooms, places)),
 ];
 

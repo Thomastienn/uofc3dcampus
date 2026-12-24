@@ -116,6 +116,10 @@ _Avoid_: One-way door
 A door or exit known to need a card or key. The card is for going in: an exit, or the room a route starts in, opens from inside without one. Routes go round it, and warn when the destination is behind it. A door without the mark is unknown, not proven open.
 _Avoid_: Blocked, restricted, private
 
+**Closed area**:
+An outline the university's map lists as closed for construction, with its own note. Routes go round it, and say so when no other way was found. It is on the map only while the source lists it.
+_Avoid_: Construction zone, closure
+
 **Public corridor**:
 A corridor mapped as a way people walk through a building, in OpenStreetMap or on the university's Indoor Building Routes map. On a floor that has some, routes prefer them to corridors nobody mapped.
 _Avoid_: Main corridor, open corridor

@@ -41,7 +41,7 @@ export function ReachPanel({ s, r, from }: { s: UIState; r: ReachState; from: Sp
         <ReachKey />
         {r.busy ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Finding every walk…</Text></HStack>
           : <HStack gap={2} vAlign="center"><Disc icon={Building2} hue="purple" /><Text weight="semibold">{`${n} ${n === 1 ? "building" : "buildings"} in reach`}</Text></HStack>}
-        <Text type="supporting" color="secondary">By mapped corridors and walkways, without doors known to need a card or buildings known to be closed by then.</Text>
+        <Text type="supporting" color="secondary">By mapped corridors and walkways, without doors known to need a card, buildings known to be closed by then or areas closed for construction.</Text>
       </>}
       <RouteOptions s={s} />
     </VStack>

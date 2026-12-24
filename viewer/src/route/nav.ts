@@ -45,6 +45,8 @@ export const LOCKED = AVOID;
 /** Metres added to a way into a building that is closed (by its hours) when the route gets there; like LOCKED, taken only when
  *  there is no other. Leaving a closed building is free: its doors only stop people coming in. */
 export const CLOSED = AVOID;
+/** Metres added to each edge across a closed construction area (NavEdge.closed): walked only when there is no other way, and then the least of it. */
+const FENCED = AVOID;
 /** Metres added to leaving by an emergency exit: it may sound an alarm, so only a way this much shorter takes one: a minute's walk. A guess, no source read. */
 export const EMERGENCY = 80;
 /** A corridor not mapped as public (NavEdge.public) costs this many times more, on floors where some are: there the unmapped
@@ -70,7 +72,7 @@ export interface Entry { b: string; meters: number; seconds: number }
  *  Prefs get their own set, built on first use with outdoor at OUTSIDE_MIN, so the usual set keeps its tighter bounds.
  *  A place is its space's node, else (labelled corridors and map places have none) the nearest corridor or outdoor node on its floor.
  *  Returns the true walking length (`meters`), how much of it is `outside`, the `stairs` edges taken (one per storey),
- *  the `seconds` spent climbing and on elevators, the `locked` doors passed going the way that needs a card or key (each at its door or exit node), the `emergency` exits it leaves by, what OSM says of its `ground` (ground.ts), and the Prefs' `cost`; null when a place has no node or the two are not connected on these Prefs.
+ *  the `seconds` spent climbing and on elevators, the `locked` doors passed going the way that needs a card or key (each at its door or exit node), the `emergency` exits it leaves by, what OSM says of its `ground` (ground.ts), the notes of the closed construction `areas` it crosses, and the Prefs' `cost`; null when a place has no node or the two are not connected on these Prefs.
  *  icy(): how many times more outdoor steps and climbs cost now (the weather, prefs.ts ICY), 1 or more so the landmarks hold. */
 export function navigator(nav: NavGraph, icy = () => 1) {
   const idx = new Map(nav.nodes.map((n, i) => [n.id, i]));
@@ -108,7 +110,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   }));
   /** toll[d][i]: metres added to walking edge i that way for its door. An exit that only lets people out is no way in. */
   const toll = lock.map((l, d) => l.map((x, i) =>
-    wayOut[i] ? (into[d][i] ? Infinity : wayOut[i] === "emergency" ? EMERGENCY : 0) : x ? LOCKED : 0));
+    wayOut[i] ? (into[d][i] ? Infinity : wayOut[i] === "emergency" ? EMERGENCY : 0) : x ? LOCKED : nav.edges[i].closed ? FENCED : 0));
   /** Metres added to edge i that way on p: its door, and on a step-free route what stops a wheelchair (ground.ts). */
   const extra = (d: number, i: number, p: Prefs) => toll[d][i] + (p.stairs === Infinity ? wheel[i] : 0);
   /** Edge i is room s's own locked door: a route that starts in s opens it from inside, with no card. */
@@ -174,7 +176,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
    *  closed: building ids closed when the route gets there; a way into one costs CLOSED more (not on top of a card door's LOCKED).
    *  Also returns the route's `entries` into buildings, and the `closed` ones it still goes into. short: it starts or ends in the corridor
    *  nearest a room, which the plans do not join to the rest (NO_DOOR). */
-  const find = (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; cost: number; nodes: NavNode[]; short?: boolean } | null => {
+  const find = (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; areas: string[]; cost: number; nodes: NavNode[]; short?: boolean } | null => {
     let s = resolve(from), t = resolve(to), short = false;
     if (s === undefined || t === undefined) return null;
     if (piece()[s] !== piece()[t]) {
@@ -214,7 +216,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
       else if (closed?.has(into[d][i])) shut.push(into[d][i]);
       if (into[d][i]) entries.push({ b: into[d][i], meters, seconds });
     }
-    return { meters, outside, stairs, seconds, locked, emergency, entries, closed: shut, ground: groundOf(r.path, r.edges), cost: r.cost, nodes: r.path.map((i) => nav.nodes[i]), ...(short ? { short } : {}) };
+    return { meters, outside, stairs, seconds, locked, emergency, entries, closed: shut, ground: groundOf(r.path, r.edges), areas: [...new Set(r.edges.flatMap((i) => nav.edges[i].closed ?? []))], cost: r.cost, nodes: r.path.map((i) => nav.nodes[i]), ...(short ? { short } : {}) };
   };
   /** The prices of every route from `from` on prefs, for one search of the whole graph (reach/search.ts): w is the cost of each slot
    *  of g, `enter` its cost as the last step into a room, the rest what walking it is. Null when the place has no node. */
@@ -222,6 +224,8 @@ export function navigator(nav: NavGraph, icy = () => 1) {
     const s = resolve(from);
     if (s === undefined) return null;
     const pr = priced(prefs), { g } = pr, w = g.w.slice(), edge = (k: number) => nav.edges[g.id[k]];
+    // a walk that starts in a closed area (every way on from there is closed) leaves it; no other goes into one
+    const on = Array.from(g.id.subarray(g.start[s], g.start[s + 1]), (i) => nav.edges[i].closed), fenced = ({ closed }: NavEdge) => !!closed && !(on.every(Boolean) && on.includes(closed));
     ownRoom(pr, w, s, s, prefs);
     return { nodes: nav.nodes, s, g, w,
       enter: (k: number) => own(pr, k, prefs),
@@ -230,7 +234,8 @@ export function navigator(nav: NavGraph, icy = () => 1) {
       outdoor: (k: number) => outdoor[g.id[k]],
       cut: (k: number) => !!edge(k).cut,
       into: (k: number) => into[along(k, g)][g.id[k]],
-      locked: (k: number) => lock[along(k, g)][g.id[k]] && !(leaves(s, g.id[k]) && g.to[k] !== s) };
+      /** Needs a card, or crosses a closed construction area. */
+      locked: (k: number) => fenced(edge(k)) || (lock[along(k, g)][g.id[k]] && !(leaves(s, g.id[k]) && g.to[k] !== s)) };
   };
   return Object.assign(find, { prices });
 }

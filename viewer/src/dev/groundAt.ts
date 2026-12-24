@@ -1,6 +1,6 @@
 // Map picking for person drops and the dev GPS preview.
 import * as THREE from "three";
-import { pixelRay } from "../camera/flat";
+import { pixelRay } from "../camera/flat.ts";
 
 const level = new THREE.Plane(new THREE.Vector3(0, 1, 0));
 

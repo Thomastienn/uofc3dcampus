@@ -2,6 +2,7 @@
 import { useBookable } from "../../booking/BookSection";
 import { useLibraryHours } from "../../libraryhours/LibraryToday";
 import { isLibrary } from "../../libraryhours/map";
+import { closedAt } from "../../map/places/closedAreas";
 import { lotOf, lotSources } from "../../map/places/parking/parking";
 import { examRoom, examSources } from "../../recreation/exams";
 import { useRecreation } from "../../recreation/live";
@@ -11,12 +12,12 @@ import { foundAt, inHand, useFound } from "../../findings/useFound";
 import { spotName, ui, type Spot } from "../../ui/store";
 import { mappedHours, openAt, routeClock } from "./hours/spotHours";
 import { factOf, osmRow, spotRow } from "./osmFacts";
-import { placeSources } from "./placeSources";
+import { placeSources, row } from "./placeSources";
 import { useFacts } from "./RoomFacts";
 import { Sources } from "./Sources";
 
 export function PlaceSources({ place }: { place: Spot }) {
-  const { credits, facts, dining, parking, academic, osm } = ui.get(), bookable = useBookable(), room = useFacts("kind" in place ? null : place);
+  const { credits, facts, dining, parking, academic, osm, year } = ui.get(), bookable = useBookable(), room = useFacts("kind" in place ? null : place);
   useLibraryHours("kind" in place && !!place.placeId && isLibrary({ placeId: place.placeId })); // its live hours are a source once in
   const at = foundAt(place), found = inHand(useFound(at?.file ?? null));
   const gym = examRoom(place), active = dropInPlace(place), rec = useRecreation(!!gym || !!active), drop = active && dropIns(rec, active, routeClock());
@@ -24,5 +25,6 @@ export function PlaceSources({ place }: { place: Spot }) {
   const list = lot ? lotSources(lot, parking!, academic) : placeSources(place, { credits, facts, dining, bookable, room, open: openAt(place, routeClock()) });
   const f = factOf(osm, place), signs = lot ? osm?.lots[lot.name] : undefined;
   const mapped = signs?.length ? osmRow(signs, "Height limit") : f && spotRow(f, spotName(place), !("kind" in place), mappedHours(place) !== f.tags.opening_hours);
-  return <Sources list={[...list, ...(mapped ? [mapped] : []), ...(drop ? dropInSources(drop) : []), ...(gym ? examSources(rec, gym, routeClock()) : []), ...(at ? foundSources(found, [at.key]) : [])]} />;
+  const shut = lot && year === null && closedAt(lot.x, lot.z) && credits.find((c) => c.what === "Construction areas");
+  return <Sources list={[...list, ...(shut ? [row(shut, "Closed for construction")] : []), ...(mapped ? [mapped] : []), ...(drop ? dropInSources(drop) : []), ...(gym ? examSources(rec, gym, routeClock()) : []), ...(at ? foundSources(found, [at.key]) : [])]} />;
 }
