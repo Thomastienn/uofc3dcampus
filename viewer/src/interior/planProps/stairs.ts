@@ -114,7 +114,7 @@ const swap = (run: Climb[]): Climb[] => (run.length === 2 ? [{ ...run[1], ux: ru
 
 /** Guessed pairs of a shaft, the likelier flight first on every floor: the one on the door's side of the well, or else the one
  * on the right. The walk from door to door is as long either way. Where a plan marks the first flight, this finds it for 64% of
- * stairs, the walk alone for 38% (scripts/check_stair_guess.py, buildings it was not made on). */
+ * stairs, the walk alone for 41% (scripts/check_stair_guess.py, buildings it was not made on). */
 function sided(runs: Climb[][], doors: Point[][]): Climb[][] {
   const lean = (all: Climb[][]) => all.reduce((sum, [a, b], i) => {
     if (!b) return sum;

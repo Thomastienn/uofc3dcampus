@@ -7,7 +7,8 @@ The rules by hand were made on the buildings in TUNED; the scores are of the oth
 but the one they are asked about. None beat the guess in use by more than chance on 2026-12-23. Two questions:
 - the shape: the share of the ground under the drawn or the guessed flights that is under both. The model picks a layout.
 - which flight is the first one up, asked where the floor's plan marks it with its break line. The rule in use since
-  2026-12-23 (stairs.ts sided) took over from the shortest walk alone, which was right for 38%: a gain of 27 points (95%: 0 to 43).
+  2026-12-23 (stairs.ts sided) took over from the shortest walk alone, which was right for 41%: a gain of 23 points,
+  within chance (95%: -8 to +42), taken as the best guess there is.
 """
 import collections
 import json

@@ -18,7 +18,7 @@ the better one on cases it had not seen is used (`scripts/predict.py`).
 | `scripts/build_course_patterns.py` | the days and times a course usually meets | "Usual times" on the course card | Fall 2026 and Winter 2027: the exact week 66% right |
 | `scripts/parking_expect.py`, `fetch_parking.py` | how full a lot is, how many stalls it has | the lot's card | off by 26% of the spaces on a class day, 8% in summer, 8% on a day off (newest photo of each kind). Stalls: off by a factor of 1.26 on 11 lots |
 | `scripts/nav_*.py` | doors and exits no plan draws | "Door position is a guess" on a route | doors of 17 buildings not learned from: 91% lead to the right space, 1.4 m off on average (83%, 1.7 m before). Exits: 79% of the real ones in 11 buildings have a guess within 10 m |
-| `viewer/src/interior/planProps/stairs.ts` | the flights of a stair drawn without steps | the stair in 3D, a line in Sources | 195 stairs in 18 buildings: number of flights 86% right, direction 94%, outlines overlap 0.54. The flight that goes up first, where a plan marks it: 64% of 107 stairs (38% before 2026-12-23, a gain of 27 points, 95% range 0 to 43) |
+| `viewer/src/interior/planProps/stairs.ts` | the flights of a stair drawn without steps | the stair in 3D, a line in Sources | 195 stairs in 18 buildings: number of flights 86% right, direction 94%, outlines overlap 0.54. The flight that goes up first, where a plan marks it: 64% of 107 stairs (41% by the shortest walk alone, used before 2026-12-23: a gain of 23 points, but within chance, 95% range -8 to +42) |
 
 ## What something is, or which place a source means
 
