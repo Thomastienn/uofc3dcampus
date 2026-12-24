@@ -18,7 +18,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Accessibility, ArrowUp, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, DoorOpen, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, StairsArrowUpRight, ThermometerSun, TrafficCone, Umbrella, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { GroundLine } from "./ground";
 import { FromButton, fromName } from "./start/FromButton";
 import { Progress, Steps, useWalk } from "./walkthrough/Steps";
@@ -34,7 +34,7 @@ import { Disc } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
 import { Header, size, touch } from "../ui/Header";
 import { routeQuery } from "../camera/link";
-import { actions, spotName, type Spot, type UIState, type View } from "../ui/store";
+import { actions, spotName, ui, type Spot, type UIState, type View } from "../ui/store";
 import "./route.css";
 
 const VIEW_HINT: Partial<Record<View, string>> = touch
@@ -55,6 +55,7 @@ export function RoutePanel({ s, narrow, player, onPreview, onEdit }: { s: UIStat
   const fold = !narrow && folded, found = !r.busy && r.meters !== undefined;
   /** GPS has the walker: where you are and the way round go up with the time, so a folded sheet shows them. */
   const tracked = found && !!s.walk?.live && !s.walk.playing;
+  const arrive = useSyncExternalStore(ui.subscribe, () => found && arrival(s)); // the clock goes on while the walk does
   const onAddStop = () => onEdit("stop");
   const full = r.stops.length >= MAX_STOPS;
   const add = !r.busy && <AddStop full={full} onClick={onAddStop} />;
@@ -84,7 +85,7 @@ export function RoutePanel({ s, narrow, player, onPreview, onEdit }: { s: UIStat
             ) : (
               <HStack gap={2} vAlign="end" wrap="wrap" data-peek={tracked ? undefined : true}>
                 <Text size="3xl" weight="bold" hasTabularNumbers>{`${minutes(r.meters, s.pace, r.seconds)} min`}</Text>
-                <Text color="secondary" hasTabularNumbers>{`${Math.round(r.meters)} m · arrive ${arrival(s)}`}</Text>
+                <Text color="secondary" hasTabularNumbers>{`${Math.round(r.meters)} m · arrive ${arrive}`}</Text>
               </HStack>
             )}
           </StackItem>
