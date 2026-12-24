@@ -23,7 +23,7 @@ const then = (open: () => void) => () => {
   requestAnimationFrame(() => document.querySelector<HTMLElement>(".ui-chips :focus")?.blur());
 };
 
-/** The topics on the plain map, in one row that scrolls sideways. isHidden: its room is kept. */
+/** The topics on the plain map: on a phone one row that scrolls sideways, on a desktop wrapped under the search card. isHidden: its room is kept. */
 export const Strip = ({ onTopic, isHidden }: { onTopic: (t: Topic) => void; isHidden: boolean }) => (
   <HStack gap={2} className="ui-strip" data-hidden={isHidden || undefined} role="group" aria-label="Find on campus">
     {TOPICS.map((t) => <Button key={t.label} size={size} label={t.label} className="ui-pill" onClick={() => onTopic(t)}

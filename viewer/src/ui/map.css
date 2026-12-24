@@ -148,12 +148,15 @@ body:has(.drop-preview) .labels .tag[data-id] {
   background-color: var(--color-background-green);
   color: var(--color-text-green);
 }
-/* the topics on the map: white pills in one row, to the screen's edge, so the last is cut and reads as one of more */
+/* the topics on the map: white pills, on a phone in one row to the screen's edge, so the last is cut and reads as one of more */
 .overlay .ui-strip {
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
-  padding-block: var(--spacing-1);
+  /* a row that scrolls cuts what is outside it: room for the pills' shadows, taken back by the margin */
+  padding-block: var(--spacing-2) var(--spacing-4);
+  margin-block: calc(-1 * var(--spacing-1)) calc(-1 * var(--spacing-3));
+  pointer-events: none; /* the map takes it round the pills */
 }
 .ui-strip[data-hidden] {
   visibility: hidden;
@@ -163,6 +166,7 @@ body:has(.drop-preview) .labels .tag[data-id] {
   border-radius: var(--radius-full);
   background-color: var(--color-background-card);
   box-shadow: var(--shadow-med);
+  pointer-events: auto;
 }
 .ui-card, .ui-field, .ui-drop, .ui-locate > button, .ui-floors {
   box-shadow: var(--shadow-med);
@@ -197,10 +201,10 @@ body:has(.drop-preview) .labels .tag[data-id] {
     left: var(--spacing-4);
     max-height: calc(100dvh - 2 * var(--spacing-4));
   }
-  /* past the card's edge, over the map */
-  .ui-strip {
-    width: max-content;
-    max-width: calc(100vw - 2 * var(--spacing-4));
+  /* all of them, in rows as wide as the search card */
+  .overlay .ui-strip {
+    flex-wrap: wrap;
+    overflow: visible;
   }
   .overlay .ui-locate {
     bottom: var(--spacing-4);
@@ -220,6 +224,15 @@ body:has(.drop-preview) .labels .tag[data-id] {
   .ui-strip {
     margin-inline: calc(-1 * var(--spacing-2));
     padding-inline: var(--spacing-2);
+  }
+  /* half the gap on each side, so a swipe that starts between two pills scrolls the row */
+  .ui-pill {
+    position: relative;
+  }
+  .ui-pill::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(-0.5 * var(--spacing-2));
   }
   .overlay .ui-locate {
     padding-bottom: env(safe-area-inset-bottom);
