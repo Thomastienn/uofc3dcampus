@@ -15,13 +15,13 @@ export const TOPICS: Topic[] = [
   { label: "Parking", pins: "parking", icon: SquareParking, hue: "gray" },
   { label: "Events", ask: "events", icon: CalendarDays, hue: "pink" },
   { label: "Courses", ask: "courses", icon: GraduationCap, hue: "blue" },
-  { label: "Degrees", ask: "degree ", icon: ScrollText, hue: "blue" },
   { label: "Book a room", ask: "bookable", icon: CalendarCheck, hue: "green" },
   { label: "Nearby", open: "nearest", icon: Footprints, hue: "orange" },
   { label: "Dates", open: "dates", icon: CalendarClock, hue: "red" },
   { label: "Staff", ask: "staff ", icon: UserRound, hue: "teal" },
 ];
 export const MORE: [title: string, Topic[]][] = [
+  ["Studies", [{ label: "Degrees", ask: "degree ", icon: ScrollText, hue: "blue" }]],
   ["Places", [
     { label: "Gyms", pins: "gym", icon: Dumbbell, hue: "teal" }, { label: "Swimming", pins: "swimming", icon: Waves, hue: "teal" },
     { label: "Shops", pins: "shop", icon: ShoppingBag, hue: "blue" }, { label: "Student services", pins: "service", icon: Info, hue: "purple" },
