@@ -44,25 +44,31 @@
    "what": "Automatic doors",
    "source": "UCalgary Map For All (ArcGIS)",
    "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/entrance/FeatureServer/1",
-   "read": "2026-12-11"
+   "read": "2026-12-23"
   },
   {
    "what": "Benches",
    "source": "UCalgary Map For All (ArcGIS)",
    "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/bench/FeatureServer/0",
-   "read": "2026-12-11"
+   "read": "2026-12-23"
   },
   {
    "what": "Bike racks",
    "source": "UCalgary Map For All (ArcGIS)",
    "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/stations/FeatureServer/6",
-   "read": "2026-12-11"
+   "read": "2026-12-23"
   },
   {
    "what": "Bike racks, OpenStreetMap",
    "source": "© OpenStreetMap contributors, ODbL",
    "url": "https://www.openstreetmap.org/copyright",
    "read": "2026-12-17"
+  },
+  {
+   "what": "Construction areas",
+   "source": "University of Calgary Geospatial Services (ArcGIS)",
+   "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Construction_Area/FeatureServer/0",
+   "read": "2026-12-23"
   }
  ],
  "allGender": [
@@ -4517,6 +4523,106 @@
    "x": -0.5,
    "z": -206.3,
    "osm": "n6927949119"
+  }
+ ],
+ "closed": [
+  {
+   "note": "Construction Zone. No entry.",
+   "ring": [
+    [
+     -804.1,
+     -369.4
+    ],
+    [
+     -808.6,
+     -116.3
+    ],
+    [
+     -1028.0,
+     -117.9
+    ],
+    [
+     -1022.9,
+     -368.9
+    ],
+    [
+     -804.1,
+     -369.4
+    ]
+   ]
+  },
+  {
+   "note": "Lot 13 Closed for TFKB Construction",
+   "ring": [
+    [
+     -287.9,
+     -179.2
+    ],
+    [
+     -216.5,
+     -178.6
+    ],
+    [
+     -216.5,
+     -144.4
+    ],
+    [
+     -209.4,
+     -143.7
+    ],
+    [
+     -206.0,
+     -143.9
+    ],
+    [
+     -205.9,
+     -147.0
+    ],
+    [
+     -204.7,
+     -147.0
+    ],
+    [
+     -205.1,
+     -124.0
+    ],
+    [
+     -205.3,
+     -118.4
+    ],
+    [
+     -205.3,
+     -114.9
+    ],
+    [
+     -251.4,
+     -107.6
+    ],
+    [
+     -279.3,
+     -102.5
+    ],
+    [
+     -282.4,
+     -103.4
+    ],
+    [
+     -285.0,
+     -105.7
+    ],
+    [
+     -286.8,
+     -108.6
+    ],
+    [
+     -288.0,
+     -112.1
+    ],
+    [
+     -287.9,
+     -179.2
+    ]
+   ]
   }
  ]
 }

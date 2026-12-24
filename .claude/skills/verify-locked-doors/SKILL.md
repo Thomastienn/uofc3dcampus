@@ -35,6 +35,7 @@ Any output from the first, or another hash from the second: run it.
 |---|---|
 | prices, which way through a door needs a card | `nav.ts`: `cost`, `LOCKED`, `lock`, `sealed`, the route's own rooms |
 | what a wheelchair cannot pass, added on step-free settings (far under `LOCKED`) | `ground.ts`: `BARRIER`, `LIMITED`, `ROUGH` |
+| closed construction areas, `LOCKED` a walk edge, so many times a card door: safe while they cut nobody outside them off (docs/research/closed-areas.md) | `nav.ts`: `FENCED`; `scripts/nav_closed.py` |
 | where a route may start or end | `nav.ts`: `resolve` |
 | the search | `alt.ts`: `route`, `landmarks` (25 routes a setting, compared with a plain search) |
 | the settings tried | `prefs.ts`: `PRESETS`, `toK`, `ICY`, `fastestOutdoor` |
