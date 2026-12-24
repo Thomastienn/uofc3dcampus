@@ -16,15 +16,15 @@ Counted 2026-12-23 for issue 19, on `data/graph` as built that day (42,076 campu
 
 **Who is cut off.** Without the edges in the two areas, 179 nodes lose their way to the rest, all outdoor points inside an area. The same 179 with every card door taken out too, so nobody outside the areas needs a card door they did not need before. From MacEwan Student Centre, every building exit, bus stop, station, car park, outdoor place and residence that had a route still has one, on Best and Accessible, and none of those routes crosses an area or is over 30 m longer.
 
-**Routes before and after**, random pairs, the code and graph of `main` at `68d9d8fca` against the ones with this change:
+**Routes before and after**, random pairs with none twice, the code and graph of `main` at `68d9d8fca` against the ones with this change:
 
 | From, to | Preset | Pairs | Crossed an area before | Changed | Changed but had not crossed one | Still cross one, and say so |
 |---|---|---|---|---|---|---|
-| room, room | Best | 3,000 | 128 | 128 | 0 | 0 |
-| room, room | Accessible | 3,000 | 78 | 78 | 0 | 0 |
-| outdoors, room | Best | 1,500 | 128 | 122 | 0 | 11 |
-| outdoors, room | Accessible | 1,500 | 104 | 98 | 0 | 10 |
-| outdoors, outdoors | Best | 1,500 | 93 | 89 | 0 | 10 |
-| outdoors, outdoors | Accessible | 1,500 | 81 | 75 | 0 | 20 |
+| room, room | Best | 3,000 | 121 | 121 | 0 | 0 |
+| room, room | Accessible | 3,000 | 95 | 95 | 0 | 0 |
+| outdoors, room | Best | 1,500 | 143 | 137 | 0 | 11 |
+| outdoors, room | Accessible | 1,500 | 80 | 78 | 0 | 8 |
+| outdoors, outdoors | Best | 1,500 | 102 | 93 | 0 | 22 |
+| outdoors, outdoors | Accessible | 1,500 | 83 | 76 | 0 | 24 |
 
-Outdoors is any walkway point within 1,500 m of the campus centre. A route still crosses an area only where it starts or ends inside one. The median detour is 11 to 19 m, the longest 249 m. No pair lost its route and no route gained a card door.
+Outdoors is any walkway point within 1,500 m of the campus centre. A route still crosses an area only where it starts or ends inside one. The median detour is 7 to 30 m, the longest 267 m. No pair lost its route and no route gained a card door.
