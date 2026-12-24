@@ -3,7 +3,7 @@ name: Daily waitlist numbers
 on:
   schedule:
     # 7:17, 13:17 and 19:17 in Calgary: GitHub delays or drops scheduled runs, and a later one does nothing once the day is complete.
-    # The runs before January 11 do nothing either, but show that the schedule and the branch work.
+    # The runs before January 10 do nothing either, but show that the schedule and the branch work.
     - cron: "17 1,13,19 1-23 1 *"
   workflow_dispatch:
 permissions: {}

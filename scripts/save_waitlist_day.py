@@ -4,7 +4,7 @@
 Usage: python3 scripts/save_waitlist_day.py DIR [SUBJECT ...]   (DIR: a checkout of the data branch; subjects: for a trial, default all)
   -> DIR/seats/2271/<Calgary date>.json: the sections of data/seats, plus `missing`, the listed main campus sections not read that day
 Runs fetch_sections.py (a list from December names cancelled classes, so no day would ever be complete) and fetch_enrolment.py.
-Does nothing outside January 11 to 22, 2027, or when the day's file misses nothing. A day with sections missing is read
+Does nothing outside January 10 to 22, 2027, or when the day's file misses nothing. A day with sections missing is read
 again: the first reading of a section stays, only the missing ones are added.
 Exits 1 when sections are still missing. The file is written all the same.
 """
@@ -16,8 +16,8 @@ import fetch_enrolment as E
 import fetch_sections as F
 
 TERM = "2271"
-# classes start; last day to add or swap a Winter course (data/academic_dates.json)
-FIRST, LAST = datetime.date(2027, 1, 11), datetime.date(2027, 1, 22)
+# last day to join a waitlist, so the count to start from; last day to add or swap a Winter course (data/academic_dates.json)
+FIRST, LAST = datetime.date(2027, 1, 10), datetime.date(2027, 1, 22)
 LIST_SECONDS, READ_SECONDS = 3600, 4 * 3600  # usually 15 and 60 minutes; the job's timeout-minutes covers both
 
 

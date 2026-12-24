@@ -12,14 +12,15 @@ NOON = datetime(2027, 1, 11, 19, 0, tzinfo=timezone.utc)
 
 
 @pytest.mark.parametrize("utc, day", [
-    ((2027, 1, 10, 19), None),
+    ((2027, 1, 9, 19), None),
+    ((2027, 1, 10, 19), date(2027, 1, 10)),
     ((2027, 1, 11, 19), date(2027, 1, 11)),
     ((2027, 1, 22, 19), date(2027, 1, 22)),
     ((2027, 1, 23, 19), None),
     ((2026, 1, 15, 19), None),
     ((2028, 1, 15, 19), None),
     # past midnight in UTC, still the evening before in Calgary
-    ((2027, 1, 11, 2), None),
+    ((2027, 1, 10, 2), None),
     ((2027, 1, 12, 2), date(2027, 1, 11)),
     ((2027, 1, 23, 2), date(2027, 1, 22)),
 ])
@@ -78,7 +79,7 @@ def test_old_numbers_from_git_are_never_saved_as_todays(attempt, tmp_path):
 
 
 def test_outside_the_window_nothing_is_read(attempt):
-    assert attempt([section("1", 4)], datetime(2027, 1, 10, 19, tzinfo=timezone.utc)) == (0, [], None)
+    assert attempt([section("1", 4)], datetime(2027, 1, 9, 19, tzinfo=timezone.utc)) == (0, [], None)
 
 
 def test_a_fetcher_that_takes_too_long_is_stopped_and_the_day_goes_on(monkeypatch, capsys):
