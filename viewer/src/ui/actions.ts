@@ -24,19 +24,20 @@ export interface Actions {
   /** Resolves once the route is found, or found to have no way. */
   route(from: Spot, to: Spot): Promise<void>;
   /** `from` by the walk from each to `to` on the user's route preferences, nearest first (route/nav.ts nearest); those with no way there are left out.
-   *  `to` a building: the walk to its way in nearest each; `end` is where that walk ends, to route there. */
-  walksTo<T extends Spot>(from: T[], to: Spot | Building): Promise<{ place: T; walk: { meters: number; seconds: number; end: Spot } }[]>;
+   *  `to` a building: the walk to its way in nearest each; `end` is where that walk ends, to route there.
+   *  `at`, here and below: the day and time walked, for what is closed then; the route clock's without it. */
+  walksTo<T extends Spot>(from: T[], to: Spot | Building, at?: Date): Promise<{ place: T; walk: { meters: number; seconds: number; end: Spot } }[]>;
   /** A few starts to offer for a route to `to` before anything is typed (route/start/suggest.ts). */
   starts(to: Spot | BuildingRef): Promise<Hit[]>;
   /** Where a route from `from` through `stops` starts and stops: at a building, its way in with the least walk (route/walks.ts), else the
    *  place itself. `miss`: the first of [from, ...stops] with no way to it, or none out of it. */
-  ends(from: Spot | BuildingRef, stops: (Spot | BuildingRef)[]): Promise<{ from: Spot; stops: Spot[] } | { miss: number }>;
+  ends(from: Spot | BuildingRef, stops: (Spot | BuildingRef)[], at?: Date): Promise<{ from: Spot; stops: Spot[] } | { miss: number }>;
   /** Every room and place of these kinds (search.ts ofKind), the candidates walksFrom ranks. */
   ofKind(kinds: NearKind[]): Spot[];
   /** The `n` of `to` with the least walk from `from` on the user's route preferences, nearest first (route/nav.ts nearestFew): floors
    *  and stairs count, the straight line does not. `from` a building: from its way in nearest each. `start` and `end` are where
    *  the walk starts and ends (a way in, for a building or a place known only by its building), to route between them. */
-  walksFrom<T extends Spot>(from: Spot | BuildingRef, to: T[], n: number): Promise<{ place: T; walk: { meters: number; seconds: number; start: Spot; end: Spot } }[]>;
+  walksFrom<T extends Spot>(from: Spot | BuildingRef, to: T[], n: number, at?: Date): Promise<{ place: T; walk: { meters: number; seconds: number; start: Spot; end: Spot } }[]>;
   /** A route through several stops (at most route/tour.ts MAX_STOPS), or a round trip; `listed`: in this order, else the shortest. */
   tour(from: Spot, stops: Spot[], listed: boolean, loop: boolean): Promise<void>;
   /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */

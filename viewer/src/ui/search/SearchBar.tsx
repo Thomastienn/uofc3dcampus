@@ -34,7 +34,7 @@ import type { Topic } from "./topics";
 /** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
 let missShown = "";
 
-export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onCourse, onEvent, onPerson, onDegree, onPulse, onDates, onNearest, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onPulse: () => void; onDates: (k: Kind | null) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
+export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onDay, onCourse, onEvent, onPerson, onDegree, onPulse, onDates, onNearest, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onDay: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onPulse: () => void; onDates: (k: Kind | null) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef("");
@@ -106,7 +106,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
     else input?.focus();
   }
   function open(t: Topic) {
-    if ("open" in t) return done(), t.open === "dates" ? onDates(null) : onNearest();
+    if ("open" in t) return done(), t.open === "dates" ? onDates(null) : t.open === "day" ? onDay() : onNearest();
     if ("ask" in t) return ask(t.ask);
     // a route's panel stays over the list of pins: its places as results then
     if (s.route) return ask(t.pins);
