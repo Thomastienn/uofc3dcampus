@@ -55,7 +55,7 @@ No verifier runs on TypeScript, so this is an exhaustive check, not a proof by a
 
 A break must use a card door, so it leaves the freely reachable part it started in, or crosses a door within it.
 
-1. Take the locked edges away: the graph falls into parts. A part with one door cannot be passed through, so that door is dropped, again and again.
+1. Take the locked edges away: the graph falls into parts. A part with one door cannot be passed through, so that door is dropped, again and again. A route can still start in such a part, as a room's own locked door opens from inside: a room next to a door that is left is compared as a start.
 2. On any broken route, the last point a user could pick before the first card door, and the first one after the last, are themselves a broken pair (else the route could be made cheaper). So only those points need comparing: 5,107 instead of 88,283.
 3. For each, the cheapest way on real prices is compared with the cheapest way without card doors.
 

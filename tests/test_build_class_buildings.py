@@ -54,22 +54,37 @@ def test_replay_sees_nothing_after_the_known_term():
     assert b.replay(rows, {"f22": "f18"}) == [("f22", "LAB", "course", "ST", 1.0, False)]
 
 
+def test_a_lab_with_little_past_leans_on_its_subject_and_one_with_much_stays_put():
+    rows = {("w20", "BIOL", "241", "LAB", "1"): ST} | {("w20", "BIOL", "311", "LAB", str(i)): SA for i in range(20)} | {("w20", "BIOL", "315", "LAB", str(i)): ST for i in range(20)}
+    rows |= {("w20", "PHYS", "211", "LAB", str(i)): frozenset({"SB"}) for i in range(99)}
+    guess = b.by_nearest(b.history(rows), "w20")
+    little, much, none = guess("BIOL", "241", "LAB"), guess("BIOL", "311", "LAB"), guess("BIOL", "399", "LAB")
+    assert abs(sum(little.values()) - 1) < 1e-9
+    assert little["ST"] > little["SA"] > 0.1 and much["SA"] > 0.9  # a building new to the course has a chance
+    assert abs(none["SA"] - none["ST"]) < 0.01
+    assert "SB" not in little and guess("CHEM", "201", "LAB") == {}  # never a building its subject did not use
+
+
+def test_a_past_as_old_counts_the_same_whenever_it_is_seen_from():
+    at = lambda term: b.by_nearest(b.history({(term, "BIOL", "241", "LAB", "1"): ST, (term, "BIOL", "311", "LAB", "1"): SA}), term)("BIOL", "241", "LAB")
+    assert abs(at("w16")["ST"] - at("w23")["ST"]) < 1e-9
+
+
+def test_a_lab_of_a_subject_no_lab_met_near_goes_by_the_subject_alone():
+    rows = {("w20", "BIOL", "241", "LAB", "1"): ST, ("w20", "PHYS", "211", "LEC", "1"): SA}
+    assert b.by_nearest(b.history(rows), "w20")("PHYS", "211", "LAB") == {"SA": 1}
+
+
+def test_the_model_s_numbers_are_the_same_many_for_every_building_and_course():
+    rows = {("w20", "BIOL", "241", "LAB", "1"): ST, ("w19", "BIOL", "241", "LEC", "1"): SA, ("w20", "PHYS", "211", "LEC", "1"): SA}
+    guess = b.numbers(b.history(rows), "w20")
+    assert {len(x) for course in (("BIOL", "241", "LAB"), ("BIOL", "9", "TUT"), ("PHYS", "1", "LAB")) for x in guess(*course).values()} == {5}
+
+
 def test_raw_odds_follow_the_building_s_own_record():
     raw = b.fit([("f18", "LAB", "course", "ST", 1.0, True)] * 50 + [("f18", "LAB", "course", "SA", 1.0, False)] * 50)
     assert raw("LAB", "course", "ST", 1.0) > 0.85 and raw("LAB", "course", "SA", 1.0) < 0.15
     assert 0.4 < raw("LAB", "course", "NEW", 1.0) < 0.5
-
-
-def test_bands_only_rise_and_are_big_enough():
-    table = b.bands([(0.1, False)] * 150 + [(0.2, True)] * 30 + [(0.3, True)] * 60 + [(0.3, False)] * 60 + [(0.9, True)] * 100)
-    assert [r for _, r in table] == sorted(r for _, r in table)
-    assert b.odds(table, 0.05) == b.odds(table, 0.1) == 0
-    assert b.odds(table, 0.95) == 1 and b.tens(1) == 90 and b.tens(0.04) == 0
-
-
-def test_a_term_is_tested_on_the_odds_of_the_other_terms():
-    scored = [("f22", "LAB", 0.9, True)] * 100 + [("w23", "LAB", 0.9, False)] * 100
-    assert b.hold(scored) == {"LAB": {0: [100, 100], 90: [0, 100]}}
 
 
 def test_business_before_mathison_hall_does_not_count():

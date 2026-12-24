@@ -55,6 +55,7 @@ test("a guess is by kind of class, and says its odds and what it goes by", () =>
   assert.match(why(w.courses["BIOL 241"].LAB, "BIOL"), /9 past terms, the latest Winter 2023\./);
   assert.match(why(w.courses["BIOL 241"].LEC, "BIOL"), /1 past term,/);
   assert.match(why({ at: [], by: "kind" }, "PHYS"), /other PHYS classes/);
+  assert.match(why({ ...w.courses["BIOL 241"].LAB, mixed: true }, "BIOL"), /the latest Winter 2023, weighed with where other BIOL classes and other classes of this kind on campus met\. The/);
   assert.match(why(w.courses["ACCT 217"].LEC, "ACCT"), /only two terms ahead/);
 });
 
@@ -71,6 +72,7 @@ test("the usual times are for the next terms with no schedule yet, soonest first
     ["Winter 2028: maybe a lecture Mon Wed 13:00, Tue 11:00", 50],
   ]);
   assert.match(whyUsual(times), /^Guessed from its tutorials in Spring 2025, and its lectures in Fall 2024, 2026 · Winter 2027\./);
+  assert.match(whyUsual(times), /raised or lowered by how well guesses for its subject held\./);
   assert.match(whyUsual(times), /spring and summer guesses.* untested\.$/);
   // a time picked from several as likely says so
   assert.equal(usualTimes({ LEC: { Fall: { ...u("Mo 09:00", 70, "Fall 2026"), ties: 3 } } }, posted)[0].say, "Fall 2027: probably a lecture Mon 09:00, or 3 other times as likely");
@@ -100,7 +102,7 @@ test("every guess gives its odds, likeliest first, and no row names a room or a 
   const guesses = Object.values(file.courses).flatMap((c) => Object.values(c));
   assert.ok(guesses.length > 1500);
   for (const g of guesses) {
-    assert.ok(Object.keys(g).every((k) => ["at", "by", "terms", "last"].includes(k)));
+    assert.ok(Object.keys(g).every((k) => ["at", "by", "terms", "last", "mixed"].includes(k)));
     assert.ok(g.at.length >= 1 && g.at.length <= 3);
     g.at.forEach((p, i) => {
       assert.ok(p.in.every((id) => /^[A-Z]{2,5}$/.test(id)), String(p.in));
