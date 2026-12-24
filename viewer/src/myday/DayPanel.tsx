@@ -23,7 +23,7 @@ import { Header, size } from "../ui/Header";
 import { actions, buildingOf, isSpot, spotKey, spotName, type Hit, type Spot, type UIState } from "../ui/store";
 import { clock, gapSay, leaveBy, legsOf, nameOf, nextUp, onDay, readDay, saveDay, span, type Entry } from "./day";
 import { EntryForm } from "./EntryForm";
-import { placeOf, samePlace, walkMin, wayTo, type Pause, type Way } from "./ways";
+import { pausesOn, placeOf, samePlace, walkBetween, walkMin, type Pause, type Walk } from "./ways";
 
 /** What App holds of it, so Back leaves the form first: the entry being changed, or a new one. */
 export interface DayOpen { form?: Entry | "new" }
@@ -40,16 +40,17 @@ function go(at: string, now: Date, start: () => Promise<void>) {
   void start();
 }
 
-/** The way between two entries, undefined while it is looked for; the last one stays while one to the same place is, as from a position that moves. */
-function useWay(s: UIState, from: Hit | null | undefined, to: Hit | undefined, at: string, free?: number): Way | undefined {
-  const [way, setWay] = useState<{ to: Hit; way: Way }>();
+/** The walk between two places, undefined while it is looked for, null when there is none; the last one stays while one to the
+ *  same place is looked for, as from a position that moves. */
+function useWalk(s: UIState, from: Hit | null | undefined, to: Hit | undefined, at: string): Walk | null | undefined {
+  const [got, setGot] = useState<{ to: Hit; walk: Walk | null }>();
   useEffect(() => {
     if (!from || !to) return;
     let live = true;
-    wayTo(s, from, to, at, free).then((w) => live && setWay({ to, way: w }), () => live && setWay({ to, way: { walk: null, pauses: [] } }));
+    walkBetween(s, from, to, at).then((walk) => live && setGot({ to, walk }), () => live && setGot({ to, walk: null }));
     return () => void (live = false);
-  }, [from, to, at, free, s.prefs, s.pace, s.buildings.length, s.facts, s.dining, s.osm]);
-  return way && way.to === to ? way.way : undefined;
+  }, [from, to, at, s.prefs, s.pace, s.buildings.length, s.facts, s.dining, s.osm]);
+  return got && got.to === to ? got.walk : undefined;
 }
 
 const TONE = { late: "var(--color-text-red)", tight: "var(--color-text-yellow)", ok: undefined };
@@ -58,10 +59,17 @@ const TONE = { late: "var(--color-text-red)", tight: "var(--color-text-yellow)",
  *  usual hours of food and study spots say nothing of it: none is offered. */
 function Leg({ s, leg: { from, to, free }, after, closed, date, now }: { s: UIState; leg: ReturnType<typeof legsOf>[number]; after: boolean; closed: boolean; date: string; now: Date }) {
   const same = samePlace(from, to), a = from.place && placeOf(from.place), b = to.place && placeOf(to.place), at = `${date}T${from.end}`;
-  const way = useWay(s, same ? null : a, b ?? undefined, at, closed ? 0 : free), w = way?.walk;
+  const w = useWalk(s, same ? null : a, b ?? undefined, at), [pauses, setPauses] = useState<Pause[]>([]);
+  useEffect(() => {
+    setPauses([]);
+    if (!w || closed) return;
+    let live = true;
+    pausesOn(s, w, at, free).then((p) => live && setPauses(p), () => {});
+    return () => void (live = false);
+  }, [w, closed, at, free]);
   const g = gapSay(free, same ? 0 : w ? walkMin(w, s.pace) : null);
   const why = !from.place || !to.place ? `Add a place to ${from.place ? nameOf(to) : nameOf(from)} to see the walk`
-    : !a || !b ? "" : !same && !way ? "Finding the walk…" : way && !w ? "No walking route found on your route options" : "";
+    : !a || !b ? "" : !same && w === undefined ? "Finding the walk…" : w === null ? "No walking route found on your route options" : "";
   return <>
     <ListItem label={<Text hasTabularNumbers>{g.say}</Text>}
       description={(g.verdict || why || after) && <Text type="supporting" color="secondary" hasTabularNumbers>
@@ -71,7 +79,7 @@ function Leg({ s, leg: { from, to, free }, after, closed, date, now }: { s: UISt
       startContent={<HStack width={TIMES_W} hAlign="center"><Footprints size={18} aria-hidden color="var(--color-icon-secondary)" /></HStack>}
       endContent={w && <ChevronRight size={18} aria-hidden />}
       onClick={w ? () => go(at, now, () => actions.route(w.from, w.to)) : undefined} />
-    {w && way.pauses.map((p) => <PauseItem key={spotKey(p.place)} p={p} onPick={() => go(at, now, () => actions.tour(w.from, [p.stop, w.to], true, false))} />)}
+    {w && pauses.map((p) => <PauseItem key={spotKey(p.place)} p={p} onPick={() => go(at, now, () => actions.tour(w.from, [p.stop, w.to], true, false))} />)}
   </>;
 }
 
@@ -100,7 +108,7 @@ function Row({ e, onEdit }: { e: Entry; onEdit: () => void }) {
 function Next({ s, up, here, date, now, onDirections }: { s: UIState; up: NonNullable<ReturnType<typeof nextUp>>; here: Spot | null; date: string; now: Date; onDirections: (to: Hit) => void }) {
   const { next, before } = up, { min } = campusClock(now), to = next.place && placeOf(next.place);
   const same = !here && !!before && samePlace(before, next), from = here ?? (before?.place && placeOf(before.place));
-  const way = useWay(s, same ? null : from, to ?? undefined, `${date}T${clock(min - (min % 30))}`), w = way?.walk;
+  const w = useWalk(s, same ? null : from, to ?? undefined, `${date}T${clock(min - (min % 30))}`);
   const walk = same ? 0 : w ? walkMin(w, s.pace) : null, l = walk === null ? null : leaveBy(up, walk, min);
   const late = l && l.late > 0 && `about ${span(l.late)} late`;
   return (
