@@ -4,9 +4,10 @@ Usage: python3 scripts/check_stair_guess.py     (some seconds; needs data/graph 
 
 Stairs that a plan does draw are guessed with every line of their shaft hidden, and the guess is laid over what is drawn.
 The rules by hand were made on the buildings in TUNED; the scores are of the others. The models learn from every building
-but the one they are asked about. None beat the guess in use by more than chance on 2026-12-23, so it stays. Two questions:
+but the one they are asked about. None beat the guess in use by more than chance on 2026-12-23. Two questions:
 - the shape: the share of the ground under the drawn or the guessed flights that is under both. The model picks a layout.
-- which flight is the first one up, asked where the floor's plan marks it with its break line.
+- which flight is the first one up, asked where the floor's plan marks it with its break line. The rule in use since
+  2026-12-23 (stairs.ts sided) took over from the shortest walk alone, which was right for 38%: a gain of 27 points (95%: 0 to 43).
 """
 import collections
 import json
@@ -131,7 +132,7 @@ def held_out(asks, i):
 
 
 def compare(lost, about):
-    for k in ("by hand", "model"):
+    for k in list(lost)[1:]:
         print(f"  {k} over in use: {{:+.3f}} (95%: {{:+.3f}} to {{:+.3f}})".format(*predict.better(lost["in use"], lost[k], about)))
 
 
@@ -162,7 +163,6 @@ def main():
     test = [i for i, a in enumerate(asks) if a.about not in TUNED]
     about = [asks[i].about for i in test]
     lost = {"in use": [int("in use" not in asks[i].right) for i in test],
-            "by hand": predict.misses([asks[i] for i in test], lambda c: {k: door + 0.5 * on_right for k, (_, _, on_right, door) in c.items()}),
             "model": [int(k not in asks[i].right) for i, k in zip(test, held_out(asks, test))]}
     print(f"\nThe first flight up, where a plan marks it: {len(test)} stairs in {len(set(about))} buildings")
     marked = [s for s in known if s["marked"] and s["building"] not in TUNED]

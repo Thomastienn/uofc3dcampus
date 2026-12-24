@@ -6,16 +6,14 @@ Usage: python3 scripts/build_class_buildings.py   (after scripts/fetch_past_room
 
 The university does not say where a class meets, so each row is a guess, by course and kind (its lectures, labs...), never by
 section, and a building, never a room. Every class with any past to go by gets one, weak or strong, with its odds:
-- a building's share is how much of the past was there (a term counts half as much every 3 years): the course's own past, or
-  with none its subject's for that kind of class, or its subject's for any kind;
-- raw odds are how often a building with such a share was right when past terms were guessed 2 years ahead, weighed with that
-  building's own record: labs stay put, shared lecture theatres do not;
-- the odds written are how often raw odds like these were right 4 years ahead, as most of the newest rooms are from 2023.
-Labs go by a rule of their own: the course's past, filled in the less there is of it from the subject's courses of the same
-level, then the subject's, then the campus's (a term counts half as much every year), with its share as the raw odds. So a lab
-can be guessed to be in a building its subject used and it did not. For the other kinds it named the likeliest building no more
-often than the rule above. A trained model is compared on every run and is in use for none: its gain on the lab rule is within
-chance (compare() prints all three ways, for every kind).
+- the hand rule: a building's share is how much of the past was there (a term counts half as much every 3 years): the course's
+  own past, or with none its subject's for that kind of class, or its subject's for any kind. Its raw odds are how often a
+  building with such a share was right when past terms were guessed 2 years ahead, weighed with that building's own record;
+- the trained model: chances for every building the subject used, from where the course met last, and where it, its level, its
+  subject and the campus's classes of the kind met (numbers());
+- the score is the mean of the two, which on past terms named the right building more often than either alone;
+- the odds written are how often scores like these were right 4 years ahead, as most of the newest rooms are from 2023.
+So a class can be guessed to be in a building its subject used and it did not. compare() prints how each way did, on every run.
 A course the calendar says was "formerly Geology 305" takes that code's past as its own.
 Business is apart: Mathison Hall opened in January 2023 beside Scurfield Hall and took over half its classes, so only terms
 from then on count, and a lecture's guess is the two buildings together, as nearly every one met in either since.
@@ -30,14 +28,13 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES, DATA, OUT = ROOT / "local" / "contacts", ROOT / "data", ROOT / "data" / "class_buildings.json"
 MAIN = "Main UofC Campus"
 HALF_LIFE, CAUTION = 3, 10
-# for labs: how many classes the wider group's past is worth beside the own past of the subject, of its level and of the course
+# by_nearest: how many classes the wider group's past is worth beside the own past of the subject, of its level and of the course
 LAB_HALF_LIFE, WORTH = 1, (5, 3, 4)
 NEWEST = "w23"  # the last term with every department's list
 BUSINESS = {"ACCT", "BTMA", "ENTI", "FNCE", "MGIS", "MGST", "MKTG", "OBHR", "OPMA", "REAL", "RMIN", "SCMA", "SGMA"}
 BUSINESS_FROM, BUSINESS_IN = "w23", ["SH", "MTH"]
 NOWHERE = {"TBA", "WEB", "OFF", "ONLINE", "NO", "REMOTE"}
 # term guessed -> the latest term known to the rule
-NEAR = {"f18": "f16", "w19": "w17", "f19": "f17", "w20": "w18"}
 FAR = {"f22": "f18", "w23": "w19", "f23": "f19", "w24": "w20"}
 AWAY = {"f20", "w21"}  # hardly any class met on campus
 
@@ -135,12 +132,12 @@ def past_of(h, subject, number, kind):
 
 
 def by_share(h, known):
-    """The rule for all but labs, before its odds: guess(subject, number, kind) -> {building: share}."""
+    """The hand rule, before its odds: guess(subject, number, kind) -> {building: share}."""
     return lambda *course: shares(past_of(h, *course)[1])
 
 
 def by_nearest(h, known):
-    """The rule for labs: guess(subject, number, kind) -> {building its subject used: chance}. known: the newest term it goes by."""
+    """A number for the model: guess(subject, number, kind) -> {building its subject used: chance}. known: the newest term it goes by."""
     n = {key: count(terms, LAB_HALF_LIFE) for key, terms in h.items()}
 
     def guess(subject, number, kind):
@@ -198,44 +195,72 @@ def numbers(h, known):
     return guess
 
 
-def compare(rows, raw, table):
-    """Prints how often each way of guessing was right on the FAR terms: the share rule as the app ranks it, the lab rule and
-    the model. The model learns from terms 2 to 4 years after what they are guessed from, none later than the term known."""
-    hist = {t: history(rows, order(t)) for t in {t for t, *_ in rows} if order(t) <= max(map(order, FAR.values()))}
+def questions(rows, h, term, known, kind, rule):
+    """[Ask] of each class of the kind in the term, its candidates and their numbers by the rule from h, the past up to the term known."""
+    guess, seen, out = rule(h, known), {}, []
+    for (t, *course, _), places in rows.items():
+        if t == term and group(course[2]) == kind and course[0] not in BUSINESS:
+            if tuple(course) not in seen:
+                seen[tuple(course)] = guess(*course)
+            out.append(Ask(term, " ".join(course[:2]), seen[tuple(course)], places))
+    return out
 
-    @functools.cache
-    def asks(term, known, kind, rule):
-        guess, seen, out = rule(hist[known], known), {}, []
-        for (t, *course, _), places in rows.items():
-            if t == term and group(course[2]) == kind and course[0] not in BUSINESS:
-                if tuple(course) not in seen:
-                    seen[tuple(course)] = {b: x if isinstance(x, tuple) else (x,) for b, x in guess(*course).items()}
-                out.append(Ask(term, " ".join(course[:2]), seen[tuple(course)], places))
-        return out
 
-    def ranked(h, known):
+def by_record(rows):
+    """The hand rule with its raw odds, learnt from every term up to the one known that was guessed 2 years ahead."""
+    at = {order(t): t for t in {t for t, *_ in rows} - AWAY}
+    record = functools.cache(lambda known: fit(replay(rows, {t: at[n - 4] for n, t in at.items() if n <= order(known) and n - 4 in at})))
+
+    def rule(h, known):
         def guess(*course):
             by, past = past_of(h, *course)
-            return {b: odds(table[group(course[2])], raw(group(course[2]), by, b, x)) + x / 1e6 for b, x in shares(past).items()}
+            return {b: record(known)(group(course[2]), by, b, x) for b, x in shares(past).items()}
         return guess
+    return rule
 
-    def lessons(known, kind):
-        pairs = [(t, k) for t in hist for k in hist if order(t) <= order(known) and order(t) - order(k) in (4, 6, 8) and not {t, k} & AWAY]
-        return [a for t, k in sorted(pairs) for a in asks(t, k, kind, numbers)]
-    score = lambda candidates: {b: x[0] for b, x in candidates.items()}
+
+def by_model(rows):
+    """The trained model: it learns from terms 2 to 4 years after what they are guessed from, none later than the term known."""
+    terms = {t for t, *_ in rows} - AWAY
+    past = functools.cache(lambda term: history(rows, order(term)))
+    asks = functools.cache(lambda term, known, kind: questions(rows, past(known), term, known, kind, numbers))
+
+    @functools.cache
+    def model(known, kind):
+        pairs = sorted((t, k) for t in terms for k in terms if order(t) <= order(known) and order(t) - order(k) in (4, 6, 8))
+        return train([a for t, k in pairs for a in asks(t, k, kind)], pull=10)
+
+    def rule(h, known):
+        look = numbers(h, known)
+        return lambda *course: model(known, group(course[2]))(look(*course))
+    return rule
+
+
+def by_both(record, model):
+    """The way in use: the mean of the two."""
+    def rule(h, known):
+        a, b = record(h, known), model(h, known)
+
+        def guess(*course):
+            odds_of = a(*course)
+            return {place: (x + odds_of.get(place, 0)) / 2 for place, x in b(*course).items()}
+        return guess
+    return rule
+
+
+def compare(rows, ways, kinds):
+    """Prints how often each way of guessing was right on the FAR terms, and what the last of them gains on the others."""
+    past = {known: history(rows, order(known)) for known in FAR.values()}
     print("4 years ahead, the likeliest building right and one of three; gain in the mean of the two (95% of redraws by course):")
-    for kind in table:
-        wrong, about = {}, [a.about for t, k in FAR.items() for a in asks(t, k, kind, ranked)]
-        for way, rule in (("share rule", ranked), ("lab rule", by_nearest), ("model", numbers)):
-            wrong[way] = [[], []]
-            for term, known in FAR.items():
-                scorer, asked = train(lessons(known, kind), pull=10) if way == "model" else score, asks(term, known, kind, rule)
-                for n, w in zip((1, 3), wrong[way]):
-                    w += misses(asked, scorer, n)
+    for kind in kinds:
+        asked = {way: [a for t, k in FAR.items() for a in questions(rows, past[k], t, k, kind, rule)] for way, rule in ways.items()}
+        wrong = {way: [misses(asks, dict, n) for n in (1, 3)] for way, asks in asked.items()}
         mean = {way: [(a + b) / 2 for a, b in zip(*w)] for way, w in wrong.items()}
+        *others, last = ways
+        about = [a.about for a in asked[last]]
         print(f"  {kind}, {len(about)} classes of {len(set(about))} courses:", "  ".join(f"{way} {100 - 100 * sum(a) / len(a):.1f}% {100 - 100 * sum(b) / len(b):.1f}%" for way, (a, b) in wrong.items()))
-        for old, new in (("share rule", "lab rule"), ("share rule", "model"), ("lab rule", "model")):
-            print(f"    {new} over {old}:", "{:+.1f} ({:+.1f} to {:+.1f})".format(*(100 * x for x in better(mean[old], mean[new], about))))
+        for old in others:
+            print(f"    {last} over {old}:", "{:+.1f} ({:+.1f} to {:+.1f})".format(*(100 * x for x in better(mean[old], mean[last], about))))
 
 
 def main():
@@ -247,18 +272,17 @@ def main():
         for *section, places in parse(page):
             rows[(f.stem.split("_")[1], *section)] = places
     rows = carry(rows, renamed(catalog, names))
-    raw = fit(replay(rows, NEAR))
-    shared = [(term, kind, raw(kind, by, b, x), right) for term, kind, by, b, x, right in replay(rows, FAR)]
-    far = [x for x in shared if x[1] != "LAB"] + [(term, kind, x, right) for term, kind, _, _, x, right in replay(rows, FAR, by_nearest) if kind == "LAB"]
-    tables = lambda scored: {k: bands([(r, right) for _, kind, r, right in scored if kind == k]) for k in sorted({k for _, k, _, _ in scored})}
-    table = tables(far)
+    record, model = by_record(rows), by_model(rows)
+    both = by_both(record, model)
+    far = [(term, kind, x, right) for term, kind, _, _, x, right in replay(rows, FAR, both)]
+    table = {k: bands([(x, right) for _, kind, x, right in far if kind == k]) for k in sorted({k for _, k, _, _ in far})}
 
     tested = hold(far)
     school = {t: [sum(bool(p & set(BUSINESS_IN)) for p in ps), len(ps)] for t in ("w23", "f23", "w24")
               for ps in [[p for (term, subject, _, kind, _), p in rows.items() if term == t and subject in BUSINESS and kind == "LEC"]]}
 
     past = history(rows)
-    labs = by_nearest(past, NEWEST)
+    likely = both(past, NEWEST)
     courses, given = {}, collections.Counter()
     for f in sorted((DATA / "sections").glob("*.json")):
         for s in json.loads(f.read_text())["sections"]:
@@ -269,13 +293,13 @@ def main():
             if subject in BUSINESS and kind == "LEC":
                 by, at = "school", [{"in": BUSINESS_IN, "pct": tens(school["w24"][0] / school["w24"][1])}]
             else:
-                chance = labs(subject, number, kind) if kind == "LAB" else shares(terms) if group(kind) in table else {}
-                rate = {b: odds(table[group(kind)], x if kind == "LAB" else raw(group(kind), by, b, x)) for b, x in chance.items()}
+                chance = likely(subject, number, kind) if group(kind) in table else {}
+                rate = {b: odds(table[group(kind)], x) for b, x in chance.items()}
                 best = sorted(rate, key=lambda b: (-rate[b], -chance[b], b))[:3]
                 at = [{"in": [b], "pct": tens(rate[b])} for i, b in enumerate(best) if i == 0 or tens(rate[b])]
             given[f.stem, kind, at[0]["pct"] if at else None] += 1
             if at:
-                row = {"at": at, "by": by} | ({"terms": len(terms), "last": name(max(terms, key=order))} if by == "course" else {}) | ({"mixed": True} if kind == "LAB" else {})
+                row = {"at": at, "by": by} | ({"terms": len(terms), "last": name(max(terms, key=order))} if by == "course" else {})
                 courses.setdefault(f"{subject} {number}", {})[kind] = row
     captured = sorted(p.read_text(errors="replace")[5:13] for p in PAGES.glob("*.html"))
     iso = lambda d: f"{d[:4]}-{d[4:6]}-{d[6:]}"
@@ -294,7 +318,7 @@ def main():
     print("odds given -> how often right, 4 years ahead, each term by the others:")
     for k, by_odds in tested.items():
         print(" ", k, "  ".join(f"{p}%: {100 * r / n:.0f}% of {n}" for p, (r, n) in by_odds.items()))
-    compare(rows, raw, tables(shared))
+    compare(rows, {"hand rule": record, "model": model, "both": both}, table)
     print("business lectures in either building:", school)
     for t, k in sorted({c[:2] for c in given}):
         if k in ("LEC", "LAB", "TUT", "SEM"):

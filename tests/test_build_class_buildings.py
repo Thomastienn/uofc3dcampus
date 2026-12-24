@@ -90,3 +90,18 @@ def test_raw_odds_follow_the_building_s_own_record():
 def test_business_before_mathison_hall_does_not_count():
     rows = {("f22", "ACCT", "217", "LAB", "1"): ST, ("w23", "ACCT", "217", "LAB", "1"): SA}
     assert b.history(rows)["ACCT", "217", "LAB"] == {"w23": [SA]}
+
+
+def test_a_guess_learns_from_no_term_later_than_the_one_known():
+    past = {(t, "BIOL", n, "LAB", "1"): p for t in ("f15", "w16", "f16", "f17", "w18", "f18") for n, p in (("241", ST), ("311", SA), ("315", ST))}
+    later = {(t, "BIOL", n, "LAB", "1"): SA for t in ("f19", "f22") for n in ("241", "315")}
+
+    def guess(rows):
+        return b.by_both(b.by_record(rows), b.by_model(rows))(b.history(rows, b.order("f18")), "f18")("BIOL", "241", "LAB")
+    assert guess(past | later) == guess(past)
+    assert guess(past)["ST"] > guess(past)["SA"]
+
+
+def test_the_mean_of_both_counts_a_building_the_course_never_used_as_0_for_the_hand_rule():
+    say = lambda chances: lambda h, known: lambda *course: chances
+    assert b.by_both(say({"ST": 0.5}), say({"ST": 0.7, "SA": 0.3}))({}, "w20")("BIOL", "241", "LAB") == {"ST": 0.6, "SA": 0.15}
