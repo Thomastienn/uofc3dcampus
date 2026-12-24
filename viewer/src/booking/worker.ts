@@ -1,7 +1,7 @@
 // Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts),
 // /api/recreation (recreation/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts) and /api/occupancy/history
-// (occupancy/history.ts) with the timer that fills all three, and /api/report (report/receive.ts), wrangler.jsonc main; the static
-// site is served as assets before it.
+// (occupancy/history.ts) with the timer that fills all three, and /api/report (report/receive.ts), wrangler.jsonc main; every other
+// page of the static site is served as an asset before it, and the app's own page through it (page below).
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
 import library from "../../../data/bookable.json" with { type: "json" };
@@ -11,6 +11,7 @@ import { fetchHours } from "../libraryhours/read.ts";
 import { record, serveHistory } from "../occupancy/history.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
 import { fetchPage } from "../recreation/read.ts";
+import { dress, shareCard, type ShareIndex } from "../pages/share.ts";
 import { SOURCES } from "../recreation/rooms.ts";
 import { receive, type Db, type Limit } from "../report/receive.ts";
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
@@ -99,11 +100,32 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
 /** EVENTS: the KV namespace of the events feeds, the academic dates and the occupancy readings (wrangler.jsonc); without it
  *  /api/events and /api/occupancy/history answer 503, and /api/dates the dates built in. */
 interface Env { EVENTS?: Store; REPORTS?: Db; REPORT_LIMIT?: Limit }
+interface Assets { fetch(r: Request | URL): Promise<Response> }
+
+let shared: ShareIndex | undefined;
+/** The app's page; for a link to a room, place, building or route with that thing's name and picture for chats (pages/share.ts).
+ *  Anything that goes wrong there leaves the page as it is. */
+export async function page(req: Request, assets: Assets): Promise<Response> {
+  const res = await assets.fetch(req), { search } = new URL(req.url);
+  if (!search || req.method !== "GET" || res.status !== 200) return res;
+  try {
+    shared ??= (await (await assets.fetch(new URL("/share.json", req.url))).json()) as ShareIndex;
+    const card = shareCard(search, shared);
+    if (!card) return res;
+    const headers = new Headers(res.headers);
+    headers.delete("ETag"); // it names the page without the card
+    headers.delete("Content-Length");
+    return new Response(dress(await res.clone().text(), search, card), { headers });
+  } catch {
+    return res;
+  }
+}
 export default {
-  fetch: (req: Request, env: Env) => {
+  fetch: (req: Request, env: Env & { ASSETS?: Assets }) => {
     const url = new URL(req.url), path = url.pathname;
     if (path === "/api/report") return receive(req, env.REPORTS, env.REPORT_LIMIT);
     if (DATES.test(path)) return serveDates(url, env.EVENTS);
+    if (path === "/" && env.ASSETS) return page(req, env.ASSETS);
     return path === "/api/events" ? serveEvents(env.EVENTS) : path === "/api/occupancy/history" ? serveHistory(env.EVENTS) : handle(req);
   },
   async scheduled(c: { scheduledTime: number }, env: Env) {

@@ -6,7 +6,7 @@ import { capacity, typeLabel, type RoomFacts } from "../campus/facts/roomFacts.t
 import { CAMPUSES, MAIN, siteOf } from "../campus/sites.ts";
 import type { Credit } from "../map/places/amenities.ts";
 import { BUILDING_NAMES, BUILDING_UNITS, PLACE_LABELS, type Place, type Places } from "../map/places/places.ts";
-import { esc, link, mapLink, SITE, table, type Page } from "./page.ts";
+import { esc, link, mapLink, picture, SITE, table, type Page } from "./page.ts";
 
 /** One building of data/campus.json. at: latitude and longitude, where it is placed. rooms: its room numbers by floor id. */
 export interface Building { id: string; name: string; floors: { id: string; level: string }[]; at?: [number, number]; rooms: Record<string, string[]> }
@@ -60,7 +60,7 @@ export function buildingPage(b: Building, facts: Facts, rooms: RoomFile, places:
   const placed = (p: Place) => [esc(p.name), esc(p.type ?? PLACE_LABELS[p.kind]), whereSay(p)];
   const used = new Set(rest.map((p) => p.source));
   return {
-    path: buildingPath(b.id), up: { path: "/buildings/", name: "Buildings" },
+    path: buildingPath(b.id), pic: picture(b.id), up: { path: "/buildings/", name: "Buildings" },
     title: `${b.name} (${b.id}), University of Calgary: map, rooms${hours ? ", hours" : ""}`,
     description: `${b.id} is ${b.name}${also.length ? ` (${also[0]})` : ""} at the University of Calgary${address ? `, ${address}` : site === MAIN ? "" : `, ${site}`}. ${count(b.floors.length, "floor plan")}${listed ? `, details of ${count(listed, "room")}` : ""}${hours ? ", building hours" : ""} and directions.`,
     h1: `${b.name} (${b.id})`,

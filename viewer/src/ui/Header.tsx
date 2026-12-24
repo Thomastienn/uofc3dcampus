@@ -27,7 +27,7 @@ function ShareButton({ title, query }: { title: string; query: string }) {
   const url = location.origin + location.pathname + query;
   const copy = () => (navigator.clipboard?.writeText(url) ?? Promise.reject()).then(() => setSaid(COPIED), () => setSaid("Could not copy the link"));
   // a cancelled share sheet says nothing; a refused one copies instead
-  const share = () => (navigator.share ? navigator.share({ title, url }).catch((e) => (e?.name === "AbortError" ? undefined : copy())) : copy());
+  const share = () => (navigator.share ? navigator.share({ title, text: `${title} on the UofC Map`, url }).catch((e) => (e?.name === "AbortError" ? undefined : copy())) : copy());
   const label = said || "Share link";
   return <IconButton size={size} label={label} tooltip={label} variant="ghost" icon={said === COPIED ? <Check size={18} /> : <Share2 size={18} />} onClick={share} />;
 }

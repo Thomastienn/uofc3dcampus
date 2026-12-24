@@ -4,12 +4,14 @@ import type { Credit } from "../map/places/amenities.ts";
 
 export const SITE = "https://uofcmap.com";
 export const NAME = "UofC Map (unofficial)";
+/** The picture of a building, residence or artwork by its code (scripts/share-pics.ts). */
+export const picture = (code: string) => `${SITE}/share/${code}.jpg`;
 
 /** path: "/buildings/ms/". body: HTML under the h1. line: the page in one line, for llms.txt. read: the day its newest source was
- *  read, YYYY-MM-DD. up: the page above it. about: schema.org facts of what the page is about. */
+ *  read, YYYY-MM-DD. up: the page above it. pic: its picture, for the page and for chats. about: schema.org facts of what the page is about. */
 export interface Page {
   path: string; title: string; description: string; h1: string; body: string; line: string; read: string;
-  up?: { path: string; name: string }; about?: object; sources: Credit[];
+  up?: { path: string; name: string }; pic?: string; about?: object; sources: Credit[];
 }
 
 const ENTITY: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
@@ -29,7 +31,7 @@ const CSS = `:root{color-scheme:light dark;--bg:#fff;--ink:#000;--soft:#474747;-
 a{color:var(--link);text-underline-offset:.15em}:focus-visible{outline:2px solid var(--act);outline-offset:2px}
 header{display:flex;flex-wrap:wrap;gap:0 1rem;border-bottom:1px solid var(--line)}header a{display:flex;align-items:center;min-height:2.75rem;color:var(--soft);text-decoration:none}header a:hover{text-decoration:underline}header a:first-child{color:var(--ink);font-weight:600}header [aria-current]{color:var(--ink);text-decoration:underline}
 h1{margin:1.5rem 0 .5rem;font-size:1.625rem;line-height:1.25;text-wrap:balance}h2{margin:2rem 0 .5rem;font-size:1.25rem}h3{margin:1.25rem 0 .25rem;font-size:1.0625rem}
-p,ul,dl{max-width:70ch;margin:.5rem 0}ul{padding-left:1.25rem}.act{display:inline-flex;align-items:center;min-height:2.75rem;margin:.5rem 0;padding:0 1rem;border-radius:.625rem;background:var(--act);color:#fff;font-weight:600;text-decoration:none}
+img{display:block;width:100%;max-width:40rem;height:auto;margin:.75rem 0;border-radius:.75rem}p,ul,dl{max-width:70ch;margin:.5rem 0}ul{padding-left:1.25rem}.act{display:inline-flex;align-items:center;min-height:2.75rem;margin:.5rem 0;padding:0 1rem;border-radius:.625rem;background:var(--act);color:#fff;font-weight:600;text-decoration:none}
 dl{display:grid;grid-template-columns:minmax(7rem,auto) 1fr;gap:.25rem 1rem}dt{color:var(--soft)}dd{margin:0}
 .wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:.5rem .75rem .5rem 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--soft);font-weight:600}
 :target{background:var(--fill)}footer,.note{color:var(--soft);font-size:.875rem}footer{margin-top:2.5rem;padding-top:.5rem;border-top:1px solid var(--line)}`;
@@ -61,7 +63,9 @@ export function html(p: Page): string {
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.description)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/og.jpg">
+<meta property="og:image" content="${p.pic ?? `${SITE}/og.jpg`}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 ${ld(crumbs(p))}${p.about ? `\n${ld({ "@context": "https://schema.org", ...p.about })}` : ""}
 <style>${CSS}</style>
@@ -70,6 +74,7 @@ ${ld(crumbs(p))}${p.about ? `\n${ld({ "@context": "https://schema.org", ...p.abo
 <header>${link("/", NAME)}${NAV.map(([href, text]) => `<a href="${href}"${href === p.path ? ' aria-current="page"' : ""}>${text}</a>`).join("")}</header>
 <main>
 <h1>${esc(p.h1)}</h1>
+${p.pic ? `<img src="${esc(new URL(p.pic).pathname)}" width="1200" height="630" alt="${esc(p.h1)} from above, in 3D">` : ""}
 ${p.body}
 <h2>Sources</h2>
 <ul>${p.sources.map(source).join("")}</ul>
