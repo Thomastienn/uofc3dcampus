@@ -5,6 +5,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -23,7 +24,7 @@ import { Header, size } from "../ui/Header";
 import { actions, buildingOf, isSpot, spotKey, spotName, type Hit, type Spot, type UIState } from "../ui/store";
 import { clock, gapSay, leaveBy, legsOf, nameOf, nextUp, onDay, readDay, saveDay, span, type Entry } from "./day";
 import { EntryForm } from "./EntryForm";
-import { pausesOn, placeOf, samePlace, walkBetween, walkMin, type Pause, type Walk } from "./ways";
+import { LONG, pausesOn, placeOf, samePlace, walkBetween, walkMin, type Pause, type Walk } from "./ways";
 
 /** What App holds of it, so Back leaves the form first: the entry being changed, or a new one. */
 export interface DayOpen { form?: Entry | "new" }
@@ -59,12 +60,11 @@ const TONE = { late: "var(--color-text-red)", tight: "var(--color-text-yellow)",
  *  usual hours of food and study spots say nothing of it: none is offered. */
 function Leg({ s, leg: { from, to, free }, after, closed, date, now }: { s: UIState; leg: ReturnType<typeof legsOf>[number]; after: boolean; closed: boolean; date: string; now: Date }) {
   const same = samePlace(from, to), a = from.place && placeOf(from.place), b = to.place && placeOf(to.place), at = `${date}T${from.end}`;
-  const w = useWalk(s, same ? null : a, b ?? undefined, at), [pauses, setPauses] = useState<Pause[]>([]);
+  const w = useWalk(s, same ? null : a, b ?? undefined, at), [pauses, setPauses] = useState<Pause[] | null>(null);
   useEffect(() => {
-    setPauses([]);
     if (!w || closed) return;
     let live = true;
-    pausesOn(s, w, at, free).then((p) => live && setPauses(p), () => {});
+    pausesOn(s, w, at, free).then((p) => live && setPauses(p), () => live && setPauses([]));
     return () => void (live = false);
   }, [w, closed, at, free]);
   const g = gapSay(free, same ? 0 : w ? walkMin(w, s.pace) : null);
@@ -79,7 +79,9 @@ function Leg({ s, leg: { from, to, free }, after, closed, date, now }: { s: UISt
       startContent={<HStack width={TIMES_W} hAlign="center"><Footprints size={18} aria-hidden color="var(--color-icon-secondary)" /></HStack>}
       endContent={w && <ChevronRight size={18} aria-hidden />}
       onClick={w ? () => go(at, now, () => actions.route(w.from, w.to)) : undefined} />
-    {w && pauses.map((p) => <PauseItem key={spotKey(p.place)} p={p} onPick={() => go(at, now, () => actions.tour(w.from, [p.stop, w.to], true, false))} />)}
+    {/* room for the two to come, or they would push the panel's buttons away from under a finger */}
+    {!pauses && free >= LONG && a && b && !same && !closed && w !== null && [0, 1].map((i) => <ListItem key={i} label={<Skeleton index={i} height="var(--spacing-8)" />} />)}
+    {w && pauses?.map((p) => <PauseItem key={spotKey(p.place)} p={p} onPick={() => go(at, now, () => actions.tour(w.from, [p.stop, w.to], true, false))} />)}
   </>;
 }
 

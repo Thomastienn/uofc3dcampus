@@ -15,7 +15,8 @@ export interface Pause { place: Spot; stop: Spot; there: number; on: number; unt
 /** A walk in the minutes the route's own panel shows. */
 export const walkMin = (w: { meters: number; seconds: number }, pace: Pace) => minutes(w.meters, pace, w.seconds);
 /** A break is long from this many minutes, and a place is offered only for a stay of at least STAY. Both are ours, by feel. */
-const LONG = 40, STAY = 20;
+export const LONG = 40;
+const STAY = 20;
 const OFFER: NearKind[][] = [["food", "cafe"], ["study"]];
 /** shortcut: only the TRY nearest where the break starts are weighed by the whole way, so one nearer the next entry can be missed; weigh those too if it shows */
 const TRY = 4;
