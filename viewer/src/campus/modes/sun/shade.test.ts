@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { sunAt } from "../../../life/clock.ts";
 import { light } from "./day.ts";
-import { crown, field, highest, lit, raise, roofed, sweep, wholeDay, type Field, type Sun } from "./shade.ts";
+import { crown, field, halved, highest, lit, raise, roofed, sweep, wholeDay, type Field, type Sun } from "./shade.ts";
 
 const N = 120, CELL = 1.5;
 const flat = () => field(N, N, CELL, () => 0);
@@ -94,6 +94,15 @@ test("a whole day adds up: open ground has all of it, the north foot of a tall b
   while (!r.done) r = steps.next();
   assert.ok(r.value[110 * N + 60] > 0.9 * 255 * n);
   assert.equal(r.value[48 * N + 60], 0);
+});
+
+test("in cells twice as wide the shadow is the same length, to a cell", () => {
+  const f = flat();
+  block(f, 50, 50, 60, 60, 20);
+  const q = halved(f), o = swept(q, sun(30, 180));
+  let long = 0;
+  for (let z = 24; z >= 0; z--) long += (1 - o[z * q.w + 27] / 255) * q.cell;
+  assert.ok(Math.abs(long - 20 / Math.tan(Math.PI / 6)) < q.cell, `${long}`);
 });
 
 test("a sweep of the campus grid fits in a frame or two", () => {

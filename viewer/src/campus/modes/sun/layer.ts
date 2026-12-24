@@ -1,12 +1,13 @@
 // Draws the sun map: heights from the terrain, the exterior models and the mapped trees, once when the mode is first picked, then for each
 // moment of the slider one sweep of them (shade.ts), or for the whole day one each quarter of an hour, painted on the ground by zoneShader.ts.
+// While the slider moves the sweep is over cells twice as wide, a quarter of the work, so it keeps up on a phone; it is sharp again once at rest.
 import * as THREE from "three";
 import type { Stage } from "../../../stage";
 import { bare, sceneDate, sunAt } from "../../../life/clock.ts";
 import { trees } from "../../../map/ground/dressing.ts";
 import { pickTree, type Variant } from "../../../map/ground/instancing/variants.ts";
 import { located } from "../../../map/location/gps.ts";
-import { paced, type Pace } from "../../../paced.ts";
+import { LetGo, paced, type Pace } from "../../../paced.ts";
 import { actions, ui, type PoiRef } from "../../../ui/store.ts";
 import { gone } from "../../years/past.ts";
 import { CELL, RECT } from "../territory.ts";
@@ -14,7 +15,7 @@ import { setStops, zoneUniforms as u } from "../zoneShader.ts";
 import type { Triangles } from "../zones.ts";
 import { clock, days, first, HOURS, hoursSay, hourStep, NOW, parts, until } from "./day.ts";
 import { sunMap, type Seat } from "./live.ts";
-import { crown, field, highest, lit, raise, roofed, sweep, wholeDay, type Field } from "./shade.ts";
+import { crown, field, halved, highest, lit, raise, roofed, sweep, wholeDay, type Field } from "./shade.ts";
 
 const W = RECT[2] / CELL, H = RECT[3] / CELL, HOUR = 3_600_000;
 const gx = (x: number) => (x - RECT[0]) / CELL, gz = (z: number) => (z - RECT[1]) / CELL;
@@ -22,13 +23,20 @@ const gx = (x: number) => (x - RECT[0]) / CELL, gz = (z: number) => (z - RECT[1]
 const WIDE = { c: 0.18, b: 0.33 };
 /** Rows of seats in the card. */
 const ROWS = 6;
+/** ms after the slider's last move it is at rest, and since the last one that another still is part of a drag: longer, as a slow phone's
+ *  frames must not each pass for a rest. */
+const REST = 250, DRAG = 600;
 
 export function sunLayer(st: Stage, triangles: Triangles) {
-  let f: Field | null = null, roofsOf: number | null | undefined, leaves: boolean | undefined, max = 0, kinds: Variant[] = [];
-  let map: THREE.DataTexture | null = null, seats: { spot: PoiRef; i: number }[] = [], on = false, shown = "", queued = false, job: Pace = {};
-  /** The last whole day added up: each cell's share of it in the sun, 0 to 255 * n. */
-  let total: { of: string; n: number; sum: Uint16Array } | null = null;
+  let f: Field | null = null, wide: Field | null = null, roofsOf: number | null | undefined, leaves: boolean | undefined, max = 0, kinds: Variant[] = [];
+  let seats: { spot: PoiRef; i: number }[] = [], on = false, shown = "", queued = false, job: Pace = {}, asked = -DRAG, rest = 0;
+  const maps = new Map<Field, THREE.DataTexture>();
+  /** The last whole day added up: each cell's share of it in the sun, 0 to 255 for each of its parts(). */
+  let total: { of: string; sum: Uint16Array } | null = null;
   const ready = fetch("/models/_trees/variants.json").then((r) => r.json()).then((v) => void (kinds = v)).catch((e) => console.warn("no trees in the sun map", e));
+
+  /** The shadows of the scene's own clock on the unlit ground (lighting/land.ts), which would lie over those of the time picked. */
+  const ownShadows = (visible: boolean) => { const m = st.scene.getObjectByName("shadow catcher"); if (m) ((m as THREE.Mesh).material as THREE.Material).visible = visible; };
 
   /** The heights for the buildings and leaves of the day shown. */
   function heights(leafy: boolean): Field {
@@ -48,7 +56,9 @@ export function sunLayer(st: Stage, triangles: Triangles) {
         const v = pickTree(kinds, x, z, want), cone = v.group === "c", needles = cone && v.kind !== "siberian_larch";
         if (needles || leafy) crown(f, gx(x), gz(z), h || v.h || 8, (h || v.h || 8) * WIDE[cone ? "c" : "b"], cone);
       }
-      leaves = leafy, max = highest(f), total = null;
+      for (const m of maps.values()) m.dispose();
+      maps.clear();
+      leaves = leafy, max = highest(f), wide = halved(f), total = null;
     }
     return f;
   }
@@ -59,9 +69,11 @@ export function sunLayer(st: Stage, triangles: Triangles) {
     return seats.filter((s) => fits(s.i)).map((s) => ({ ...s, m: Math.hypot(s.spot.x - at.x, s.spot.z - at.z) })).sort((a, b) => a.m - b.m).slice(0, ROWS).map(({ spot, i, m }) => ({ spot, m, say: say(i) }));
   }
 
-  function paint(colors: readonly string[], write: (out: Uint8Array) => void) {
+  /** Put colours on the ground by `write`'s 0 to 255 for each cell of g. */
+  function paint(g: Field, colors: readonly string[], write: (out: Uint8Array) => void) {
+    let map = maps.get(g);
     if (!map) {
-      map = new THREE.DataTexture(new Uint8Array(W * H), W, H, THREE.RedFormat);
+      maps.set(g, (map = new THREE.DataTexture(new Uint8Array(g.w * g.h), g.w, g.h, THREE.RedFormat)));
       map.magFilter = map.minFilter = THREE.LinearFilter;
     }
     write(map.image.data as Uint8Array);
@@ -69,39 +81,46 @@ export function sunLayer(st: Stage, triangles: Triangles) {
     setStops(colors);
     u.cfZoneMap.value = map;
     u.cfZone.value = 4;
+    ownShadows(false);
     st.redraw();
   }
 
-  async function draw() {
+  async function draw(moving: boolean) {
     const { day, at, view, light: l } = sunMap.get();
     if (!on || !day) return;
-    const g = heights(bare(new Date(at)) < 0.5), out = () => map!.image.data as Uint8Array, sunny = (i: number) => out()[i] > 127;
+    const g = heights(bare(new Date(at)) < 0.5), inSun = (i: number, t = at) => lit(g, i, sunAt(new Date(t)), max);
     if (view === "now") {
-      paint(NOW, (o) => sweep(g, sunAt(new Date(at)), o));
-      return sunMap.say({ busy: false, seats: { sunny: seats.filter((s) => sunny(s.i)).length, of: seats.length,
-        near: near(sunny, (i) => { const t = until(at, l.set, (t) => lit(g, i, sunAt(new Date(t)), max)); return `Sun until ${clock(t)}${t === l.set ? " (sunset)" : ""}`; }) } });
+      paint(moving ? wide! : g, NOW, (o) => sweep(moving ? wide! : g, sunAt(new Date(at)), o));
+      const sunny = new Set(seats.filter((s) => inSun(s.i)).map((s) => s.i));
+      return sunMap.say({ busy: false, seats: { sunny: seats.filter((s) => sunny.has(s.i)).length, of: seats.length,
+        near: near((i) => sunny.has(i), (i) => { const t = until(at, l.set, (t) => inSun(i, t)); return `Sun until ${clock(t)}${t === l.set ? " (sunset)" : ""}`; }) } });
     }
-    const { n, mid } = parts(l);
+    const { n, mid } = parts(l), long = (l.set - l.rise) / HOUR, k = long / (n * 5 * hourStep(l));
+    const show = (f: Field, sum: Uint16Array) => paint(f, HOURS, (o) => { for (let i = 0; i < o.length; i++) o[i] = sum[i] * k; });
     if (total?.of !== day.date) {
       sunMap.say({ busy: true, seats: null });
       const mine: Pace = (job = { hurry: true });
-      const sum = await paced(wholeDay(g, n, (k) => sunAt(new Date(mid(k)))), mine, "sun").catch(() => null); // let go of: something else is shown by now
-      if (!sum || mine.gone) return;
-      total = { of: day.date, n, sum };
-    }
-    const { sum } = total!, most = 5 * hourStep(l), hours = (i: number) => (sum[i] / (255 * n)) * ((l.set - l.rise) / HOUR);
-    const k = (255 * (l.set - l.rise)) / HOUR / (255 * n * most);
-    paint(HOURS, (o) => { for (let i = 0; i < o.length; i++) o[i] = sum[i] * k; });
-    sunMap.say({ busy: false, seats: { sunny: 0, of: seats.length, near: near(() => true, (i) => hoursSay(hours(i))) } });
+      for (const f of [wide!, g]) { // a rough one soon, then the sharp one
+        const sum = await paced(wholeDay(f, n, (k) => sunAt(new Date(mid(k)))), mine, "sun").catch((e) => { if (e instanceof LetGo) return null; throw e; });
+        if (!sum || mine.gone) return; // something else is shown by now
+        show(f, sum);
+        if (f === g) total = { of: day.date, sum };
+      }
+    } else show(g, total.sum);
+    const { sum } = total!;
+    sunMap.say({ busy: false, seats: { sunny: 0, of: seats.length, near: near(() => true, (i) => hoursSay((sum[i] / (255 * n)) * long)) } });
   }
   /** Draw once in the next frame, however many changes came before it: a drag of the slider sends more than one a frame. */
   function ask() {
-    job.gone = true;
+    const moving = performance.now() - asked < DRAG;
+    asked = performance.now(), job.gone = true;
+    clearTimeout(rest);
+    if (moving) rest = window.setTimeout(() => ((asked = -DRAG), ask()), REST);
     if (queued) return;
     queued = true;
     void ready.then(() => requestAnimationFrame(() => {
       queued = false;
-      draw().catch((e) => { console.error("the sun map", e); sunMap.say({ busy: false, msg: "The sun map could not be worked out." }); });
+      draw(moving).catch((e) => { console.error("the sun map", e); sunMap.say({ busy: false, msg: "The sun map could not be worked out." }); });
     }));
   }
 
@@ -112,7 +131,7 @@ export function sunLayer(st: Stage, triangles: Triangles) {
       on = true, shown = "";
       sunMap.say({ busy: true, msg: "" });
       sunMap.setDay(days(at)[0], first(at));
-    } else if (!now && on) on = false, job.gone = true;
+    } else if (!now && on) on = false, job.gone = true, ownShadows(true), st.redraw();
     const m = sunMap.get(), k = [m.day?.date, m.view, m.view === "now" && m.at, s.year].join("|");
     if (on && k !== shown) shown = k, ask();
   }

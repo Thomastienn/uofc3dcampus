@@ -57,20 +57,30 @@ export function crown({ w, h, cell, land, tops }: Field, x: number, z: number, t
     }
 }
 
+/** The same place in cells twice as wide, for a sweep four times as fast: the highest of each four, on the land's mean. */
+export function halved({ w, h, cell, land, tops }: Field): Field {
+  const W = w >> 1, H = h >> 1, l = new Int16Array(W * H), t = new Int16Array(W * H);
+  for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
+    const i = 2 * (z * w + x), j = i + w, k = z * W + x;
+    l[k] = (land[i] + land[i + 1] + land[j] + land[j + 1]) / 4;
+    t[k] = Math.max(tops[i], tops[i + 1], tops[j], tops[j + 1]);
+  }
+  return { w: W, h: H, cell: 2 * cell, land: l, roofs: t, tops: t };
+}
+
 /** The grid's parallel lines along the sun's direction. Each takes one cell of every column (`rows` false) or row (true), and every cell
- *  is on exactly one, so a sweep of them all looks at each cell once. a: along the line; shift: how far the line has moved sideways there. */
+ *  is on exactly one, so a sweep of them all looks at each cell once: a cells along, it has moved round(a * slope) sideways. */
 function lines({ w, h, cell }: Field, sun: Sun) {
   const rows = Math.abs(sun.z) > Math.abs(sun.x), n = rows ? h : w, slope = rows ? sun.x / sun.z : sun.z / sun.x;
-  const shift = Int32Array.from({ length: n }, (_, a) => Math.round(a * slope));
   // away: the next cell from the sun; drop: how much lower the sun's ray is there, cm
-  return { rows, n, m: rows ? w : h, shift, away: (rows ? sun.z : sun.x) > 0 ? -1 : 1, drop: 100 * cell * Math.hypot(1, slope) * sun.y / Math.hypot(sun.x, sun.z) };
+  return { rows, n, m: rows ? w : h, slope, away: (rows ? sun.z : sun.x) > 0 ? -1 : 1, drop: 100 * cell * Math.hypot(1, slope) * sun.y / Math.hypot(sun.x, sun.z) };
 }
 
 /** Fill `out` with how much of each cell's ground the sun reaches, 0 none to 255 all: nothing while the sun is not up. In whole numbers
  *  of 1/256 cm, which run twice as fast: this is what a drag of the slider waits for. */
 export function sweep(f: Field, sun: Sun, out: Uint8Array) {
   if (sun.y <= 0) return void out.fill(0);
-  const { w, land, tops } = f, { rows, n, m, shift, away, drop: cm } = lines(f, sun);
+  const { w, land, tops } = f, { rows, n, m, slope, away, drop: cm } = lines(f, sun), shift = Int32Array.from({ length: n }, (_, a) => Math.round(a * slope));
   const from = away > 0 ? 0 : n - 1, end = away > 0 ? n : -1, lo = -Math.max(0, shift[n - 1]), hi = m - Math.min(0, shift[n - 1]);
   const drop = Math.min(1e7, Math.round(256 * cm)) | 0, bias = 256 * BIAS, per = 255 / drop;
   // over: how high the shadow of the middles of all cells nearer the sun stands over this one's. What throws it reaches half a cell on, to
@@ -100,10 +110,10 @@ export const highest = (f: Field) => f.tops.reduce((a, b) => Math.max(a, b), NON
 /** Whether the sun reaches the ground in the middle of cell i: sweep's answer for one cell, up its line to the sun. */
 export function lit(f: Field, i: number, sun: Sun, max = highest(f)): boolean {
   if (sun.y <= 0) return false;
-  const { w, land, tops } = f, { rows, n, m, shift, away, drop } = lines(f, sun);
-  const x = i % w, z = Math.floor(i / w), k = (rows ? x : z) - shift[rows ? z : x], floor = land[i] + BIAS;
+  const { w, land, tops } = f, { rows, n, m, slope, away, drop } = lines(f, sun);
+  const x = i % w, z = Math.floor(i / w), k = (rows ? x : z) - Math.round((rows ? z : x) * slope), floor = land[i] + BIAS;
   for (let a = (rows ? z : x) - away, d = drop / 2; a >= 0 && a < n && max - d > floor; a -= away, d += drop) {
-    const b = k + shift[a];
+    const b = k + Math.round(a * slope);
     if (b < 0 || b >= m) break;
     if (tops[rows ? a * w + b : b * w + a] - d > floor) return false;
   }
