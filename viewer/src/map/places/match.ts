@@ -17,10 +17,11 @@ export const words = (s: string) => s.normalize("NFKD").replace(/[\p{M}'’]/gu,
   .replace(/(\p{Ll})(?=\p{Lu})|(\p{L})(?=\p{N})/gu, "$1$2 ").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
 const SMALL = new Set(["of", "and", "the", "for", "in", "at"]);
-/** term is the initials of the words from i on: "tfdl". Up to three letters skip no word but the small ones: "nap" is not "NW and Entrance to Parking". */
+/** term is the initials of the words from i on, the last word also its start: "tfdl", "tfdlib". Up to three letters skip no word but the small ones: "nap" is not "NW and Entrance to Parking". */
 function initials(term: string, ws: string[], i: number): boolean {
   let p = 0;
   for (let j = i; j < ws.length && p < term.length; j++) {
+    if (p > 1 && ws[j].startsWith(term.slice(p))) return true;
     if (ws[j][0] === term[p]) p++;
     else if (term.length < 4 && !SMALL.has(ws[j])) return false;
   }
@@ -28,14 +29,14 @@ function initials(term: string, ws: string[], i: number): boolean {
 }
 
 /** term from p on is made of whole words from the one at i on, in order, or of their starts from three letters: "machall" is
- *  mac + hall, "scib" sci + b, but "math" is not Material Handling. The last may be shorter, still being typed, after whole ones ("mach"). */
+ *  mac + hall, "scib" sci + b, but "math" is not Material Handling. The last may be shorter, still being typed: two letters ("biosc"), or one after whole words ("mach"). */
 function joined(term: string, p: number, ws: string[], i: number, whole = true): boolean {
   const w = ws[i];
   let n = 0;
   while (n < w.length && p + n < term.length && w[n] === term[p + n]) n++;
   for (; n > 0; n--) {
     const all = n === w.length, end = p + n === term.length;
-    if (!all && n < 3 && !(end && whole)) continue;
+    if (!all && n < 3 && !(end && (whole || n === 2))) continue;
     if (end) return true;
     for (let j = i + 1; j < ws.length; j++) if (ws[j][0] === term[p + n] && joined(term, p + n, ws, j, whole && all)) return true;
   }
@@ -73,9 +74,9 @@ export function termScore(term: string, ws: string[], typos = 0, first = FIRST, 
   for (let i = 0; i < ws.length && best < EXACT + first; i++) {
     const w = ws[i];
     if (w[0] !== term[0] && !(typos && (term[0] === "0" || w[0] === "0"))) continue; // 018 is 18
-    // a typo is read against the words run together, so "macewna" is off MacEwan
+    // a typo in a name is read against its words run together, so "macewna" is off MacEwan; elsewhere against one whole word: "charger" is not "change rooms", nor "soup" the start of "supper"
     const s = w === term ? EXACT : w.startsWith(term) || plural(term, w) ? PREFIX : runs && (i === 0 || term.length > 3) && (initials(term, ws, i) || joined(term, 0, ws, i)) ? HUMPS
-      : typos && (variant(term, w) || typo(term, ws.slice(i).join(""), typos)) ? TYPO : 0;
+      : typos && (variant(term, w) || typo(term, runs ? ws.slice(i).join("") : w.length < term.length + 2 ? w : "", typos)) ? TYPO : 0;
     if (s) best = Math.max(best, s + (i ? 0 : first));
   }
   return best;

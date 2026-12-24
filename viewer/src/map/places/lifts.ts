@@ -25,6 +25,6 @@ export function lifts({ nodes, edges }: Pick<NavGraph, "nodes" | "edges">): Map<
   return out;
 }
 
-/** An elevator as a map place, at the floor asked for. levels: every floor it stops at, lowest first. */
+/** An elevator as a map place, at the floor asked for, which is in its name so a link or a recent place finds that floor again. levels: every floor it stops at, lowest first. */
 export const liftRef = (b: { id: string }, floor: { id: string; level: string }, [x, z]: readonly number[], levels: string[]): PoiRef =>
-  ({ kind: "elevator", name: `Elevator (${b.id})`, sub: `Elevator · ${b.id} floor ${floor.level}${levels.length > 1 ? ` · runs between floors ${levels[0]} and ${levels.at(-1)}` : ""}`, x, z, floorId: floor.id });
+  ({ kind: "elevator", name: `Elevator (${b.id} floor ${floor.level})`, sub: levels.length > 1 ? `Runs between floors ${levels[0]} and ${levels.at(-1)}` : "Elevator", x, z, floorId: floor.id });

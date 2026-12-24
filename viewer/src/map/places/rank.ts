@@ -4,11 +4,12 @@
 import { EXACT, termScore, words } from "./match.ts";
 
 /** One thing to match. keys: its names (a room's is its number); tags: its category words; said: what OpenStreetMap says
- *  of it; context: what the place it is in is called; line: a place's line under its name, all as words (match.ts).
+ *  of it; context: what the place it is in is called; line: a place's line under its name; beside: words
+ *  that find it only next to one of its names or tags, all as words (match.ts).
  *  rank: a unit inside a building lists as that building; a minor thing is seldom what someone types a name for.
  *  floor: "3" or "b1"; none for a building or outdoors. */
 export interface Entry {
-  keys: string[][]; tags: string[][]; said: string[][]; context: string[][]; line?: string[];
+  keys: string[][]; tags: string[][]; said: string[][]; context: string[][]; line?: string[]; beside?: string[];
   rank: "building" | "unit" | "room" | "place" | "minor";
   floor?: string;
 }
@@ -39,7 +40,7 @@ const FILLER = new Set(("a an and any are at bldg building by campus can closest
   + "rm room the there to uofc ucalgary what whats where wheres best cheap free good late looking need now open place places should some somewhere spot spots today tonight want with").split(" "));
 
 const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth"];
-const FLOOR = /\b(?:(?:floor|level)\s*(b?\d{1,2})|(b?\d{1,2})(?:st|nd|rd|th)?\s*(?:floor|level)|(basement))\b/;
+const FLOOR = /\b(?:(?:floor|level)\s*([bgmp]?\d{1,2})|([bgmp]?\d{1,2})(?:st|nd|rd|th)?\s*(?:floor|level)|(basement))\b/;
 /** A floor's level as a query says it: "3" for "03", "b1" for "B1". */
 export const floorKey = (level: string) => level.toLowerCase().replace(/^0+(?=\d)/, "");
 
@@ -68,13 +69,14 @@ export function score(e: Entry, query: Query, typos = 0, loose = false): number 
   if (!within) all.set(e.context, (within = []));
   if (floor && e.rank !== "building" && e.floor !== floor) return 0;
   const asked = terms.some((t) => !FILLER.has(t)), named: string[] = [], runs = e.rank !== "unit";
-  let sum = 0, own = false, kind = false, matched = 0;
+  let sum = 0, own = false, kind = false, beside = false, matched = 0;
   for (const [i, t] of terms.entries()) {
     const filler = asked && FILLER.has(t);
     let s = top(t, e.keys, typos, runs);
     const g = Math.max(top(t, e.tags, typos, false), top(t, e.said, 0, false)), code = !!codes?.has(t);
     let c = Math.max((within[near * terms.length + i] ??= best(t, e.context, near, true)), e.line ? termScore(t, e.line, 0, 0, false) : 0);
     if (code && c < EXACT) c = 0;
+    if (!s && !g && !c && e.beside?.includes(t)) (c = EXACT), (beside = true);
     if (code && floor && e.rank === "building" && s < EXACT) return 0;
     // "a" is not the start of Administration, unless it is still being typed; a guess (loose) is by whole words only
     if ((loose || (filler && i < terms.length - 1)) && Math.max(s, g, c) < EXACT) continue;
@@ -86,7 +88,7 @@ export function score(e: Entry, query: Query, typos = 0, loose = false): number 
     if (s > 0 || c > 0) (sum += Math.max(s, c - CONTEXT_PENALTY)), (matched += filler ? 0 : 1);
     else if (!filler && !loose) return 0;
   }
-  if (!own) return loose || !sum ? 0 : Math.max(0.5, sum + WITHIN[e.rank]) * CONTEXT_ONLY;
+  if (!own) return loose || beside || !sum ? 0 : Math.max(0.5, sum + WITHIN[e.rank]) * CONTEXT_ONLY;
   // a name may hold a category word ("gold gym" is Gold Gym before Gold Fitness Alcove), but not be only that: "parking"
   const whole = e.keys.some((k) => k.every((w) => terms.includes(w)) && k.some((w) => named.includes(w)));
   return Math.max(1, sum + (whole ? 1 : 0) + ((kind || whole) && e.rank === "minor" ? 0 : NAMED[e.rank])) + (loose ? matched * TERM : 0);

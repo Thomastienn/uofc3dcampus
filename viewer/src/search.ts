@@ -116,7 +116,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     const addPlace = (p: PoiRef, sub = (m: number) => p.sub + away(m)) => {
       const [name, where] = split(p), kind = p.sub.split(" · ")[0], facts = factOf(osm, p)?.tags, [b, level] = p.floorId?.split("/") ?? [p.within];
       add({ rank: MINOR.has(p.kind) || kind === "Campus service" ? "minor" : "place", site: siteOf(b ?? null), floor: level && floorKey(level.slice(1)), x: p.x, z: p.z,
-        keys: [name, ...(PLACE_NAMES[name] ?? []), ...osmNames(facts)].map(words), said: said(facts), context: [words(where), BESIDE_WORDS[p.placeId ?? ""] ?? [], ...(called.get(b ?? "") ?? [])],
+        keys: [name, ...(PLACE_NAMES[name] ?? []), ...osmNames(facts)].map(words), said: said(facts), beside: BESIDE_WORDS[p.placeId ?? ""], context: [words(where), ...(called.get(b ?? "") ?? [])],
         line: words(p.kind === "emergency" && p.spotId ? p.sub.split(" · ")[1] ?? "" : p.sub), // not an AED's "by the elevator"
         tags: [words(kind), ...(TAGS[p.kind] ?? []), ...[...(PLACE_WORDS[p.placeId ?? ""] ?? []), ...(SERVICE_WORDS[p.placeId ?? ""] ?? [])].map(words),
           ...(p.kind === "lot" && /hourly|flat rate/i.test(p.sub) ? [words("visitor")] : [])], // paid by the hour or the day: no permit needed

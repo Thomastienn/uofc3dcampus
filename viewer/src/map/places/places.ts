@@ -82,9 +82,9 @@ export const BUILDING_UNITS: Record<string, string[]> =
   Object.fromEntries(["ENA", "ENB", "ENC", "END", "ENE", "ENF", "ENG"].map((b) => [b, ["Schulich School of Engineering"]]));
 // Active Living's change rooms, for its members (active-living.ucalgary.ca/facilities/change-rooms, read 2026-12-23).
 BUILDING_UNITS.KNA = ["Members' showers, change rooms, lockers"]; // whose first: a narrow row cuts the end off
-/** Short names of a unit, by its name in data/building_info.json or above. CPSC: its subject code in the calendar; GSA: gsa.ucalgary.ca; SAPL: sapl.ucalgary.ca. */
+/** Short names of a unit, by its name in data/building_info.json or above. CPSC: its subject code in the calendar, GSA: gsa.ucalgary.ca; SAPL: sapl.ucalgary.ca. */
 export const UNIT_NAMES: Record<string, string[]> = {
-  "Department of Computer Science, main office": ["CS", "CPSC"], "Graduate Student Association": ["GSA"], "School of Architecture, Planning and Landscape": ["SAPL"],
+  "Department of Computer Science, main office": ["CPSC"], "Graduate Student Association": ["GSA"], "School of Architecture, Planning and Landscape": ["SAPL"],
 };
 /** What someone who needs a unit types, by its name. Multi-faith rooms: ucalgary.ca/student-services/faith-spirituality; tours and
  *  recruiters: ucalgary.ca/hunter-student-commons/new-prospective-students-hub; read 2026-12-23. */
@@ -96,7 +96,7 @@ export const UNIT_WORDS: Record<string, string[]> = {
 };
 /** What people call a place besides its name, by that name. SU: su.ucalgary.ca, read 2026-12-23. */
 export const PLACE_NAMES: Record<string, string[]> = { "Tim Hortons": ["Tims", "Timmies"], "Students' Union Office": ["SU"], "Post box": ["Mailbox"] };
-const CALM = ["silent", "nap", "sleep"];
+const CALM = ["silent", "nap"];
 /** What someone who needs a service types, by the place's id. Counselling: ucalgary.ca/wellness-services/services/mental-health-services;
  *  the student card: ucalgary.ca/ancillary/unicard; what the bookstore sells: shop.ucalgary.ca/about-us/about-us; read 2026-12-23. */
 export const SERVICE_WORDS: Record<string, string[]> = {

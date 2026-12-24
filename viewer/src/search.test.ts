@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { CampusScene } from "./campus/scene";
 import { placeRef, type Places } from "./map/places/places.ts";
+import { findRecent } from "./route/start/recent.ts";
 import { campusSearch } from "./search.ts";
 import { hitKey, spotName, type Hit, type PoiRef } from "./ui/store.ts";
 
@@ -216,6 +217,8 @@ test("what people type lists the place they mean first", () => {
   })) assert.equal(name(u.search(q)[0]), first, q);
   for (const q of ["quiet study", "nap", "where can i nap"]) assert.match(name(u.search(q)[0]), /^Sensory-friendly room/, q);
   assert.equal((u.search("study")[0] as PoiRef).kind, "study", "study alone is not the quiet rooms");
+  assert.deepEqual(u.search("math help"), [], "a building and a word that only goes with another name nothing");
+  assert.deepEqual(u.search("charger"), []);
   assert.match((u.search("shower")[0] as { sub: string }).sub, /^KNA · Members' showers/, "whose they are, before a narrow row cuts it off");
   assert.deepEqual(u.search("math").map(name).filter((n) => n === "MF"), [], "math is not Material Handling");
   assert.deepEqual(u.search("mac hall").map(name).filter((n) => n === "MF"), []);
@@ -271,9 +274,11 @@ test("a theatre on two floors says which way in each row is; an elevator is list
     current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, u = campusSearch(c, () => ({ x: 0, z: 0 }));
   u.setRooms({ "ST 148": { type: "LCTR", cap: 413 } });
   assert.deepEqual(u.search("st 148").map((h) => (h as { note?: string }).note), ["Upper level · Lecture theatre · 413 seats · 1 m", "Lower level · Lecture theatre · 413 seats · 5 m"]);
-  const at = (q: string) => u.search(q).map((h) => (h as PoiRef).sub);
-  assert.deepEqual(at("elevator"), ["Elevator · ST floor 01 · runs between floors B1 and 01 · 1 m", "Elevator · ST floor 01 · 50 m"]);
-  assert.deepEqual(at("lift st basement"), ["Elevator · ST floor B1 · runs between floors B1 and 01 · 1 m"]);
+  const at = (q: string) => u.search(q).map((h) => `${(h as PoiRef).name}: ${(h as PoiRef).sub}`);
+  assert.deepEqual(at("elevator"), ["Elevator (ST floor 01): Runs between floors B1 and 01 · 1 m", "Elevator (ST floor 01): Elevator · 50 m"]);
+  const [low] = u.search("lift st basement") as PoiRef[];
+  assert.equal(low.name, "Elevator (ST floor B1)");
+  assert.equal((findRecent({ name: low.name, key: hitKey(low) }, u.search) as PoiRef | undefined)?.floorId, "ST/FB1", "a recent elevator is found again on its floor");
 });
 
 test("a floor or a room type beside a building's code lists that building's, and no other's", () => {
