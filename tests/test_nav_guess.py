@@ -52,3 +52,19 @@ def test_a_guess_does_not_depend_on_where_the_plan_starts():
     rooms = (("101", "room", 0, 2.2, 5, 8), ("102", "room", 5.2, 2.2, 10, 8))
     first, again = guesses(built(HALL, *rooms)), guesses(built(HALL, *rooms[::-1]))
     assert first.keys() == again.keys() and all(math.dist(first[k], again[k]) < 0.01 for k in first)
+
+
+def test_a_cut_off_room_gets_a_way_that_no_locked_room_is_on():
+    # the plan draws 213's way in through the shaft 203V; 202 is walled off and touches 213 alone (CHG floor 2)
+    got = guesses(built(HALL, ("203V", "room", 6, 2, 9, 4), ("213", "room", 6, 4, 9, 8), ("202", "room", 9.2, 5, 12, 8), ("100", "room", 0, 2.2, 5.8, 8)))
+    assert set(got) == {frozenset({"202", "213"}), frozenset({"213", "100"}), frozenset({"100", "hall"})}
+
+
+def test_a_room_only_a_locked_room_touches_is_reached_through_it():
+    got = guesses(built(HALL, ("102V", "room", 6, 2.2, 9, 4), ("102", "room", 6, 4, 9, 8)))
+    assert set(got) == {frozenset({"102V", "hall"})}
+
+
+def test_a_cut_off_stair_opens_on_the_corridor_and_not_into_the_room_beside_it():
+    got = guesses(built(HALL, ("101", "room", 0, 2.2, 5, 8), ("10Y", "stair", 5.2, 2.2, 8, 8)))
+    assert set(got) == {frozenset({"101", "hall"}), frozenset({"10Y", "hall"})}

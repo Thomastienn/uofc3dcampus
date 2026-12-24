@@ -239,10 +239,10 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
     if not on:  # no space with a usable outline
         return rooms
 
-    def main():
-        """groups() of this floor as linked by now, and the root of the largest."""
-        find = groups(g, {n["id"] for n in g.nodes if n["floorId"] == fid})
-        return find, find(Counter(find(n) for n in on).most_common(1)[0][0])
+    def main(without=frozenset()):
+        """groups() of this floor as linked by now, less the nodes `without`, and the root of the largest."""
+        find = groups(g, {n["id"] for n in g.nodes if n["floorId"] == fid} - without)
+        return find, max(Counter(map(find, on - without)).items(), key=lambda t: t[1], default=(None,))[0]
 
     find, most = main()
     grown = [p.buffer(WALL) for p, _ in vals]
@@ -264,15 +264,16 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
     seen = nav_guess.Plan([p for p, _ in vals] + parts, [False] * len(vals) + [True] * len(parts), [labels[k] for k in keys] + [""] * len(parts), drawn)
     space = [n for _, n in vals] + [c[2][0] for c in corridor]
     ask = [i for i, (_, n) in enumerate(vals) if g.nodes[g.ids[n]]["kind"] == "space"]
+    locked = {i for i in ask if STAFF.search(labels[keys[i]])}  # staff-only rooms
 
-    def join(staff):
-        """A guessed door for each part still cut off; staff: also by a door of a staff-only room, which is locked."""
-        find, most = main()
-        for i in [i for i in ask if find(space[i]) != most]:
+    def join(of, staff=False, without=frozenset()):
+        """A guessed door for each part still cut off that a room `of` is in; staff: also by a door of a staff-only room, which is
+        locked; without: nodes that count as no way."""
+        find, most = main(without)
+        for i in [i for i in of if find(space[i]) != most]:
             while find(space[i]) != most:
-                own = {k for k, n in enumerate(space) if find(n) == find(space[i])}
-                shut = {k for k in ask if STAFF.search(labels[keys[k]])}
-                shut = set() if staff or own & set(ask) <= shut else shut
+                own = {k for k, n in enumerate(space) if n not in without and find(n) == find(space[i])}
+                shut = set() if staff or own & set(ask) <= locked else locked
                 near = {int(k) for o in own for k in seen.tree.query(seen.outlines[o], predicate="dwithin", distance=nav_guess.REACH)}
                 mine, rest = ([k for k in ask if k in ks - shut] for ks in (own, near - own))
                 found = nav_guess.door(seen, mine, set(range(len(space))) - own - shut) or nav_guess.door(seen, rest, own - shut)
@@ -288,7 +289,10 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
                     attach(q, door, *corridor[j - len(vals)])
                 find.root[find(space[i])] = find(space[j if k in own else k])
 
-    join(False)
+    # first the rooms whose drawn doors lead only through a staff-only room that is cut off with them
+    find, most = main()
+    join([i for i in ask if i not in locked and find(space[i]) != most], without=frozenset(space[i] for i in locked))
+    join(ask)
     # rooms still cut off: the walls drawn or traced around them are thicker than WALL. A guessed door to what is nearest, a
     # corridor before a room; those with a stair or elevator among them are left to the floors above and below
     while True:
@@ -312,7 +316,7 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
             door = g.node(fid, (q.x, q.y), "door", guess=True)
             g.edge(vals[i][1], door)
             attach(q, door, *corridor[k])
-    join(True)
+    join(ask, staff=True)
 
     # each room's node where it sees its doors (the centre unless it is L- or U-shaped); doors still out of sight around corners
     out = {}
