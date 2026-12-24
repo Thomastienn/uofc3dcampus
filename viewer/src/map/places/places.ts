@@ -80,8 +80,8 @@ export const BUILDING_NAMES: Record<string, string[]> = {
  *  its Dean's Office is in ENC: schulich.ucalgary.ca/contact; read 2026-12-22). */
 export const BUILDING_UNITS: Record<string, string[]> =
   Object.fromEntries(["ENA", "ENB", "ENC", "END", "ENE", "ENF", "ENG"].map((b) => [b, ["Schulich School of Engineering"]]));
-// Its change rooms are the KNA ones, for members (active-living.ucalgary.ca/facilities/change-rooms, read 2026-12-23).
-BUILDING_UNITS.KNA = ["Change rooms, showers and lockers, for Active Living members"];
+// Active Living's change rooms, for its members (active-living.ucalgary.ca/facilities/change-rooms, read 2026-12-23).
+BUILDING_UNITS.KNA = ["Members' showers, change rooms, lockers"]; // whose first: a narrow row cuts the end off
 /** Short names of a unit, by its name in data/building_info.json or above. CPSC: its subject code in the calendar; GSA: gsa.ucalgary.ca; SAPL: sapl.ucalgary.ca. */
 export const UNIT_NAMES: Record<string, string[]> = {
   "Department of Computer Science, main office": ["CS", "CPSC"], "Graduate Student Association": ["GSA"], "School of Architecture, Planning and Landscape": ["SAPL"],

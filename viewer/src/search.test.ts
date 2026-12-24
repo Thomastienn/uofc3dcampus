@@ -216,6 +216,7 @@ test("what people type lists the place they mean first", () => {
   })) assert.equal(name(u.search(q)[0]), first, q);
   for (const q of ["quiet study", "nap", "where can i nap"]) assert.match(name(u.search(q)[0]), /^Sensory-friendly room/, q);
   assert.equal((u.search("study")[0] as PoiRef).kind, "study", "study alone is not the quiet rooms");
+  assert.match((u.search("shower")[0] as { sub: string }).sub, /^KNA · Members' showers/, "whose they are, before a narrow row cuts it off");
   assert.deepEqual(u.search("math").map(name).filter((n) => n === "MF"), [], "math is not Material Handling");
   assert.deepEqual(u.search("mac hall").map(name).filter((n) => n === "MF"), []);
   assert.deepEqual(u.search("a&w").map(name), ["A&W"], "and no other");
