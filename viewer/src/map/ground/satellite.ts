@@ -9,6 +9,8 @@ import type { TerrainFile } from "./terrain.ts";
 
 /** Satellite overlay opacity on paved ground (roads, parking, plazas, paths). */
 export const SAT_PAVED_OPACITY = 0.9;
+/** The share of that lost underfoot on paths and plazas: Standard's blurrier aerial would smear their edges. */
+export const satelliteFade = (s: Sat) => (s === "sharp" ? 0.15 : 0.75);
 /** Aerial opacity over roofs: the photo alone, so a roof reads like the ground aerial around it. */
 const SAT_ROOF_OPACITY = 1;
 
@@ -62,7 +64,7 @@ export function satSeasonColor([r, g, b]: readonly [number, number, number], lif
 export const SAT_GLSL = `
 uniform sampler2D cfSatMap;
 uniform float cfSatOn;
-uniform float cfSatPaved;
+uniform float cfSatPaved, cfSatFade;
 uniform vec4 cfSatBounds;
 uniform sampler2D cfSatCore;
 uniform float cfSatCoreOn;
@@ -131,6 +133,7 @@ export const satUniforms = {
   cfSatMap: { value: fallback as THREE.Texture },
   cfSatOn: { value: 0 },
   cfSatPaved: { value: SAT_PAVED_OPACITY },
+  cfSatFade: { value: 0 }, // satelliteFade() of the setting
   cfSatBounds: { value: new THREE.Vector4(0, 0, 1, 1) },
   cfSatCore: { value: fallback as THREE.Texture },
   cfSatCoreOn: { value: 0 },
@@ -227,7 +230,7 @@ export function satelliteGround(st: Stage) {
       st.redraw();
     }, undefined, () => (lean = false));
   }
-  const sync = () => (base(), far(), core(), roofLean());
+  const sync = () => ((u.cfSatFade.value = satelliteFade(st.graphics().satellite)), base(), far(), core(), roofLean());
 
   st.onLevel(sync);
   onYear(sync);

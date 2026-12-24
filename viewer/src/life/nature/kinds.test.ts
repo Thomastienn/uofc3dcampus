@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { MAP_KINDS } from "../../map/ground/osmGround.ts";
 import { TONES } from "../../map/ground/paint/paint.ts";
 import { PAVING, SURFACES } from "../../map/ground/outdoor.ts";
-import { autumn, frozen, groundKind, isFruit, isLeaf, overTrim } from "./kinds.ts";
+import { autumn, frozen, groundKind, isFruit, isLeaf, isPaint, overTrim } from "./kinds.ts";
 
 const bytes = (hex: number) => [(hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255] as const;
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -20,6 +20,12 @@ test("map fills: water, soft ground, plaza, paved", () => {
     for (const color of Object.values(fills)) assert.equal(groundKind(linHex(color)), k === "plaza" ? "plaza" : soft.has(color) ? "soft" : "paved", `${k} ${color.toString(16)}`);
   // lighting/land.ts LAND: a material colour, so linear in the shader
   assert.equal(groundKind(bytes(0xd9dfcc).map(lin) as [number, number, number]), "soft");
+});
+
+test("only paint is told as paint: the aerial goes over every other fill up close", () => {
+  for (const [k, color] of Object.entries(TONES)) assert.ok(isPaint(linHex(color)), k);
+  for (const color of [...Object.values(MAP_KINDS).map((m) => m.color), ...Object.values(PAVING), ...Object.values(SURFACES).flatMap((s) => Object.values(s))])
+    assert.ok(!isPaint(linHex(color)), color.toString(16));
 });
 
 // models/_trees: a part's vertex tint is its hex over the trim swatch's, cream unless a channel is over it, then white; what is
