@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { asksDegrees, degreeSources, findDegrees, guideSay, linesOf, newestEdition, planNames, titleOf, unitsOf, yearsOf, type Item, type Program, type ProgramsFile } from "./degrees.ts";
+import { asksDegrees, countItems, degreeSources, findDegrees, guideSay, linesOf, newestEdition, notesOf, planNames, titleOf, unitsOf, yearsOf, type Item, type Program, type ProgramsFile } from "./degrees.ts";
 
 const program = (code: string, name: string, ...plans: string[]): Program =>
   ({ code, name, effective: "2026-07-01", url: code, guides: [], plans: plans.map((n) => ({ name: n, terms: [{ year: 1, term: null, items: [] }] })) });
@@ -60,24 +60,37 @@ test("plans go by what tells them apart", () => {
   for (const p of file.programs) { const n = planNames(p); assert.equal(new Set(n).size, p.plans.length, p.name); assert.ok(n.every(Boolean), p.name); }
 });
 
-test("units are said once, and never more than the list's own as this year's", () => {
-  assert.equal(unitsOf(6, "Science Options", true), "6 units from Science Options");
-  assert.equal(unitsOf(3, "Non-Science Option", false), "3 units: Non-Science Option");
-  assert.equal(unitsOf(3, "3 units from Film 331 or 333", true), "3 units from Film 331 or 333");
-  assert.equal(unitsOf(3, "9 units of Technical Electives", true), "3 of the 9 units of Technical Electives");
-  assert.equal(unitsOf(6, "Core Courses: 12 units from History 320, 341", true), "Core Courses: 6 of the 12 units from History 320, 341");
-  assert.equal(unitsOf(3, "Field of History: A minimum of 6 units at the 500 level", true), "3 units: Field of History: A minimum of 6 units at the 500 level");
-  assert.equal(unitsOf(3, "d. 3 units Political Science 398 or 399", true), "d. 3 units Political Science 398 or 399");
-  assert.equal(unitsOf(undefined, "Practical Experience Requirement", false), "Practical Experience Requirement");
+test("units stand apart from the words, unless the words say them, and never more than the list's own as this year's", () => {
+  assert.deepEqual(unitsOf(3, "Non-Science Option"), { text: "Non-Science Option", units: "3 units" });
+  assert.deepEqual(unitsOf(3, "Open Option", true), { text: "Open Option", units: "Up to 3 units" });
+  assert.deepEqual(unitsOf(3, "3 units from Film 331 or 333"), { text: "3 units from Film 331 or 333" });
+  assert.deepEqual(unitsOf(3, "9 units of Technical Electives"), { text: "3 of the 9 units of Technical Electives" });
+  assert.deepEqual(unitsOf(6, "Core Courses: 12 units from History 320, 341"), { text: "Core Courses: 6 of the 12 units from History 320, 341" });
+  assert.deepEqual(unitsOf(3, "Field of History: A minimum of 6 units at the 500 level"), { text: "Field of History: A minimum of 6 units at the 500 level", units: "3 units" });
+  assert.deepEqual(unitsOf(3, "d. 3 units Political Science 398 or 399"), { text: "d. 3 units Political Science 398 or 399" });
+  assert.deepEqual(unitsOf(undefined, "Practical Experience Requirement"), { text: "Practical Experience Requirement" });
 });
 
 test("each kind of choice has its own lines", () => {
   const sets = { s: { name: "List A", courses: ["GEOG 254"] }, t: { name: "List B", courses: [] } }, lines = (any: Item["any"], units?: number) => linesOf({ any, units }, sets);
-  assert.deepEqual(linesOf({ any: [{ text: "Open Option" }], units: 3, most: true }, sets), [{ text: "Up to 3 units: Open Option", courses: [] }]);
   assert.deepEqual(lines([{ courses: ["MATH 249"] }, { courses: ["MATH 265"] }]), [{ course: "MATH 249" }, { join: "or", course: "MATH 265" }]);
   assert.deepEqual(lines([{ courses: ["ANTH 201", "ANTH 203"] }], 6), [{ course: "ANTH 201" }, { join: "and", course: "ANTH 203" }]);
-  assert.deepEqual(lines([{ set: "s" }, { set: "t" }], 6), [{ text: "6 units from List A", courses: ["GEOG 254"] }, { join: "or", text: "List B", courses: [] }]);
-  assert.deepEqual(lines([{ courses: ["MATH 367"] }, { text: "Open Option" }], 3), [{ course: "MATH 367" }, { join: "or", text: "3 units: Open Option", courses: [] }]);
+  assert.deepEqual(lines([{ set: "s" }, { set: "t" }], 6), [{ text: "List A", units: "6 units", courses: ["GEOG 254"] }, { join: "or", text: "List B", courses: [] }]);
+  assert.deepEqual(lines([{ courses: ["MATH 367"] }, { text: "Open Option" }], 3), [{ course: "MATH 367" }, { join: "or", text: "Open Option", units: "3 units", courses: [] }]);
+});
+
+test("options that come again are counted, where a count can only mean one thing", () => {
+  const open = { any: [{ text: "Open Option" }], units: 3 }, course = { any: [{ courses: ["MATH 249"] }] };
+  const times = (items: Item[]) => countItems(items, {}).map((x) => x.times);
+  assert.deepEqual(times([open, course, { ...open }, course, { ...open, units: 6 }]), [2, 1, 1, 1]);
+  const own = { any: [{ text: "18 units of Biology" }], units: 3 }, either = { any: [{ text: "Group A" }, { text: "Group B" }], units: 3 };
+  assert.deepEqual(times([own, own, either, either]), [1, 1, 1, 1]); // "3 of the 18 units, 2" and "2 of A or 2 of B" would say something else
+});
+
+test("a note is said once, with all it is on", () => {
+  const of = (code: string, note?: string) => ({ any: [{ courses: [code] }], note });
+  assert.deepEqual(notesOf([{ year: 1, term: "Fall", items: [of("ENGG 204", "Terminal Course"), of("MATH 211")] }, { year: 1, term: "Winter", items: [of("ENGG 212", "Terminal Course")] }], {}),
+    [{ note: "Terminal Course", on: ["ENGG 204", "ENGG 212"] }]);
 });
 
 test("every plan has years, and every item something to say", () => {

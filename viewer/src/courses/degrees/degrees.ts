@@ -63,16 +63,17 @@ export function planNames(p: Program): string[] {
 
 export const yearsOf = (p: Plan) => [...new Set(p.terms.map((t) => t.year))];
 
-/** units and what they are of. A list that says how many it takes in all is not said to be this year's: "3 of the 9 units of Technical Electives". */
-export function unitsOf(units: number | undefined, name: string, isSet: boolean): string {
+/** What an item is, and how many units of it where the words do not say. A list that says how many it takes in all is not said to be this
+ *  year's: "3 of the 9 units of Technical Electives". */
+export function unitsOf(units: number | undefined, name: string, most?: boolean): { text: string; units?: string } {
   const text = name.replace(/\u200b/g, "").trim(), own = /^((?:[^:]*: )?(?:[a-z]\. )?(?:An additional )?)(\d+) units\b/.exec(text);
-  if (!units || (own && +own[2] === units)) return text;
-  if (own && +own[2] > units) return `${own[1]}${units} of the ${own[2]} units${text.slice(own[0].length)}`;
-  return `${units} units${isSet && !/\d units/.test(text) ? " from " : ": "}${text}`;
+  if (!units || (own && +own[2] === units)) return { text };
+  if (own && +own[2] > units) return { text: `${own[1]}${units} of the ${own[2]} units${text.slice(own[0].length)}` };
+  return { text, units: `${most ? "Up to " : ""}${units} units` };
 }
 
 /** A line of an item: a course, or words with the courses they choose from. join: how it follows the line before it. */
-export type Line = { join?: "or" | "and" } & ({ course: string } | { text: string; courses: string[] });
+export type Line = { join?: "or" | "and" } & ({ course: string } | { text: string; units?: string; courses: string[] });
 
 /** An item's lines. Its units are said once, at its first choice that is no course: a course has its own. */
 export function linesOf(item: Item, sets: Sets): Line[] {
@@ -80,11 +81,31 @@ export function linesOf(item: Item, sets: Sets): Line[] {
   return item.any.flatMap((c, i): Line[] => {
     const join = i ? { join: "or" as const } : {};
     if ("courses" in c) return c.courses.map((course, j) => ({ ...(j ? { join: "and" as const } : join), course }));
-    const set = "set" in c ? sets[c.set] : undefined, said = unitsOf(units, set?.name ?? ("text" in c ? c.text : ""), !!set);
-    const text = item.most && units && said.startsWith(`${units} units`) ? `Up to ${said}` : said;
+    const set = "set" in c ? sets[c.set] : undefined, say = unitsOf(units, set?.name ?? ("text" in c ? c.text : ""), item.most);
     units = undefined;
-    return [{ ...join, text, courses: set?.courses ?? [] }];
+    return [{ ...join, ...say, courses: set?.courses ?? [] }];
   });
+}
+
+/** A term's items, those that come again counted instead: "Open Option", 2 times 3 units. Not a choice, nor words that hold their own units: a count beside
+ *  those would not say of what. */
+export function countItems(items: Item[], sets: Sets): { item: Item; times: number }[] {
+  const by = new Map<string, { item: Item; times: number }>();
+  items.forEach((item, i) => {
+    const [line, more] = linesOf(item, sets), counts = !more && line && "units" in line && line.units;
+    const key = !counts ? `${i}` : JSON.stringify([item.any, item.units, item.most, item.note]), had = by.get(key);
+    if (had) had.times++;
+    else by.set(key, { item, times: 1 });
+  });
+  return [...by.values()];
+}
+
+/** The plan's notes on a year's items, each once, with what it is on. */
+export function notesOf(terms: PlanTerm[], sets: Sets): { note: string; on: string[] }[] {
+  const by = new Map<string, Set<string>>();
+  for (const item of terms.flatMap((t) => t.items)) if (item.note)
+    for (const l of linesOf(item, sets)) by.set(item.note, (by.get(item.note) ?? new Set()).add("course" in l ? l.course : l.text));
+  return [...by].map(([note, on]) => ({ note, on: [...on] }));
 }
 
 export function courseRef(code: string, ix: CourseIndex | null): CourseRef {
