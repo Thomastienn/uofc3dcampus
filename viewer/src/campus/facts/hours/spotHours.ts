@@ -7,13 +7,23 @@ import { buildingOf, ui, type Spot } from "../../../ui/store.ts";
 import { osmState } from "../openNow.ts";
 import { factOf, shownHours } from "../osmFacts.ts";
 import { academicDay } from "./academic.ts";
-import { stateAt, type OpenState } from "./closed.ts";
+import type { Pace } from "../../../route/prefs.ts";
+import { eta, stateAt, type OpenState } from "./closed.ts";
 import { outletAt, PLACES } from "./dining.ts";
 
 /** The one clock for what is open: routes, the closed tint, shutters and Nearest. The planned leaveAt, else now (or ?time= / ?date=). */
 export const routeClock = () => (ui.get().leaveAt !== null ? new Date(ui.get().leaveAt!) : sceneDate(location.search));
 /** A building's hours rows (campus/facts/hours/closed.ts stateAt takes them); undefined until facts load or when it has none. */
 export const hoursOf = (b: string) => ui.get().facts?.buildings[b]?.hours;
+/** Whether a building is closed for someone who leaves at `leave` and gets to its door after this walk (route/reach/search.ts reachFrom). */
+export function closedOnArrival(leave: Date, pace: Pace) {
+  const now = new Map<string, OpenState>();
+  return (b: string, meters: number, seconds: number) => {
+    const s = now.get(b) ?? stateAt(hoursOf(b), leave), there = eta(leave, { meters, seconds }, pace);
+    now.set(b, s);
+    return (s.until && there >= s.until ? stateAt(hoursOf(b), there) : s).state === "closed";
+  };
+}
 /** A spot's food outlet (data/dining.json), if it is one. */
 export function outletOf(s: Spot) {
   const id = "kind" in s ? s.placeId : undefined;
