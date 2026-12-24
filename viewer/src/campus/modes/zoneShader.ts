@@ -6,7 +6,7 @@ import { RECT } from "./territory";
 
 const STOPS = 6;
 /** cfZone: 0 the normal map, 1 zones (zones.ts paints cfZoneMap), 2 ground coloured by its height, 3 zones on the ground only, 4 cfZoneMap's red (0 to 1) as cfStops' colours
- *  on the plain ground, in no light of the scene's own (sun/layer.ts). From 2 up the buildings are gray. */
+ *  on the ground, in no light of the scene's own (sun/layer.ts). From 2 up the buildings are gray. */
 export const zoneUniforms = {
   cfZone: { value: 0 },
   cfZoneMap: { value: null as THREE.Texture | null },
@@ -44,7 +44,8 @@ if (cfZone > 0.5) {
     } else if (cfZone > 3.5) {
       float k = zone.r * ${STOPS - 1}.0;
       int i = int(min(k, ${STOPS - 2}.0));
-      outgoingLight = mix(outgoingLight, mix(diffuseColor.rgb, mix(cfStops[i], cfStops[i + 1], k - float(i)), 0.7), zone.a);
+      float seen = clamp(2.0 * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)), 0.0, 1.0); // paths and lawns show through as a little lighter or darker, not as shade
+      outgoingLight = mix(outgoingLight, mix(cfStops[i], cfStops[i + 1], k - float(i)) * mix(0.78, 1.1, seen), zone.a);
     } else outgoingLight = mix(outgoingLight, zoneC, zone.a);
   #else
     // flat colour, shaded by which way the face looks: the same by day, by night and under snow

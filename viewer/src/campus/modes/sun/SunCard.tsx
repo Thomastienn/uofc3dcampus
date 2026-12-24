@@ -59,6 +59,7 @@ export function SunCard({ s, narrow }: { s: UIState; narrow: boolean }) {
           </StackItem>
         )}
         {msg && <Text>{msg}</Text>}
+        {now && (at === light.rise || at === light.set) && <Text>{at === light.rise ? "The sun is only coming up. Move the slider to see it reach the ground." : "The sun is going down, and no longer reaches the ground."}</Text>}
         <HStack gap={3} wrap="wrap">
           {key(view, light).map((r) => (
             <HStack key={r.label} gap={1} vAlign="center">
@@ -81,7 +82,7 @@ export function SunCard({ s, narrow }: { s: UIState; narrow: boolean }) {
             <VStack gap={2} paddingBlockStart={1}>
               <Text>From where the sun stands, and the shapes of the land, the buildings and the trees. It shows where the sun would reach the ground under a clear sky.</Text>
               <Text>Trees are where a 2020 laser survey found them, as tall as it measured. How wide they are is our guess. Broadleaf trees count only while they have leaves, by the usual dates.</Text>
-              <Text>Left out: clouds, buildings off the map, parked cars, and thin things such as lamp posts. A building counts as solid down to the ground, so the ground under a bridge or a canopy shows as shade, and seats under a roof are not listed.</Text>
+              <Text>Left out: clouds, buildings off the map, parked cars, and thin things such as lamp posts. A building counts as solid down to the ground, so the ground under a bridge or a canopy shows as shade, and seats on or under a roof are not listed.</Text>
               <Text>Buildings are gray: only the ground is worked out.</Text>
             </VStack>
           </Fold>

@@ -125,6 +125,7 @@ test("doors, benches and bike racks are found by kind, and a door by its buildin
   assert.deepEqual(found("automatic door"), ["Automatic door (MH) 20", "Automatic door (ES) 90"]);
   assert.deepEqual(found("automatic door es"), ["Automatic door (ES) 90"]);
   assert.deepEqual(found("bench"), ["Bench 5", "Bench 60"]);
+  assert.deepEqual(w.ofKind(["bench"]).map((x) => (x as PoiRef).x), [60, 5]);
   assert.deepEqual(found("bike rack"), ["Bike rack 40"]);
 });
 
