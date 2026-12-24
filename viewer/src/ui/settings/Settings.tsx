@@ -1,4 +1,5 @@
 import { BottomSheet } from "@astryxdesign/core/BottomSheet";
+import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -13,7 +14,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Box, Download, Gauge, Layers3, ListTree, MapPinned, SlidersHorizontal, Square, Sun, Tags, type LucideIcon } from "lucide-react";
+import { Box, Download, Flag, Gauge, Layers3, ListTree, MapPinned, SlidersHorizontal, Square, Sun, Tags, type LucideIcon } from "lucide-react";
 import { memo, useState, type ReactNode } from "react";
 import type { Graphics, Quality } from "../../quality";
 import type { Traffic } from "../../life/movers/cars/rush";
@@ -29,6 +30,7 @@ import { GRAPHICS_KINDS, MODEL_KINDS, type ModelKind } from "./models";
 import { BARE } from "../../quality";
 import { SEASONS, TIMES, type Clock } from "../../life/clock";
 import { actions, type Layer, type UIState } from "../store";
+import { report } from "../../report/live";
 import { OfflineDev, OfflineSettings } from "../../offline/OfflineUI";
 import { dedicated } from "../../ultra/gpu";
 import { UltraNotice } from "../../ultra/UltraNotice";
@@ -155,6 +157,7 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
       <Section title="Campus Finder">
         <Text color="secondary">A student project independent of the University of Calgary. The university does not endorse it.</Text>
         <Link href="/buildings/">Buildings, food, study spots, parking and dates as plain pages</Link>
+        <Button size={size} label="Report a problem or idea" icon={<Flag size={16} />} onClick={() => report.open()} />
       </Section>
       <Divider />
       <Section title="Map data">{MAP_CREDITS.map(credit)}</Section>
