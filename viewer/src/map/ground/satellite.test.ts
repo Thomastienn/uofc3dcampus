@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SAT_PAVED_OPACITY, satEdge, satelliteCoreUrl, satelliteFarUrl, satelliteUrl, satSeasonColor, satUniforms, terrainRect } from "./satellite.ts";
+import { SAT_PAVED_OPACITY, satEdge, satelliteCoreUrl, satelliteFade, satelliteFarUrl, satelliteUrl, satSeasonColor, satUniforms, terrainRect } from "./satellite.ts";
 
 test("paved satellite overlay defaults to 90% opacity", () => {
   assert.equal(SAT_PAVED_OPACITY, 0.9);
   assert.equal(satUniforms.cfSatPaved.value, 0.9);
+});
+
+test("up close the sharp aerial stays on paths and plazas, the blurrier one mostly goes", () => {
+  assert.ok(satelliteFade("sharp") < 0.3);
+  assert.ok(satelliteFade("standard") > 0.6);
 });
 
 test("satelliteUrl and the core follow the Satellite ground setting", () => {
