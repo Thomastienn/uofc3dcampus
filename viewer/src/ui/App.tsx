@@ -43,6 +43,8 @@ import type { Person } from "../staff/staff";
 import { osm } from "../osm/live";
 import { OsmPanel } from "../osm/OsmPanel";
 import { OsmNote } from "../osm/OsmSwitch";
+import { report } from "../report/live";
+import { ReportDialog } from "../report/ReportDialog";
 import { ExplorerHUD } from "../explore/controls/ExplorerHUD";
 import { YearNote } from "../campus/years/YearSlider";
 import "./map.css";
@@ -204,7 +206,8 @@ export function App() {
   ];
   const close = () => cards.find(([open]) => open)?.[1]();
   const guarded = panel && <PanelGuard of={[card, course, event, person, degree, spot]} onClose={close}>{panel}</PanelGuard>;
-  const layers: typeof cards = [[s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
+  const reporting = useSyncExternalStore(report.subscribe, report.get);
+  const layers: typeof cards = [[reporting, report.close], [s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
     [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
   useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
   if (s.explore) return <ExplorerHUD game={s.explore} narrow={narrow} />;
@@ -242,6 +245,7 @@ export function App() {
         </BottomSheet>
       )}
       <SettingsScreen s={s} isOpen={settings} onClose={() => setSettings(false)} narrow={narrow} />
+      <ReportDialog />
     </>
   );
 }

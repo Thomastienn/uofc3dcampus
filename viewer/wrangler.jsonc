@@ -1,13 +1,17 @@
 {
   "name": "campusfinder",
   "compatibility_date": "2026-11-29",
-  // /api/booking/*: the library booking proxy, /api/events: club events, /api/dates: academic dates (src/booking/worker.ts); every other path is a static file
+  // /api/booking/*: the library booking proxy, /api/events: club events, /api/dates: academic dates (src/booking/worker.ts), /: the app's page with the name and picture of what a link opens (src/pages/share.ts); every other path is a static file
   "main": "./src/booking/worker.ts",
-  "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*", "/"] },
   // /api/events: the cron reads one calendar per run into EVENTS, in turn (src/events/feeds.ts feedAt says how often each)
   // /api/dates: about every 6 hours a run reads the Registrar's page instead (src/dates/feed.ts)
   // /api/occupancy/history: each run also adds TFDL's counts to the day's entry there while it is open (src/occupancy/history.ts)
   "kv_namespaces": [{ "binding": "EVENTS", "id": "d5f338707bbb477286bf1e9457222530" }],
+  // /api/report: what users report (src/report/receive.ts), read with `npm run reports`. The first deploy makes the database and writes
+  // its id here: commit it. The limit is per address and minute, and all of campus Wi-Fi may share a few addresses
+  "d1_databases": [{ "binding": "REPORTS", "database_name": "campusfinder-reports" }],
+  "ratelimits": [{ "name": "REPORT_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
   "triggers": { "crons": ["*/10 * * * *"] },
   // preview URLs are public and bypass workers.dev Access
   "preview_urls": false

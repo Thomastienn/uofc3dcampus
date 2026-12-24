@@ -7,9 +7,10 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { List } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ChartNoAxesColumn, Ellipsis, Gauge } from "lucide-react";
+import { ChartNoAxesColumn, Ellipsis, Flag, Gauge } from "lucide-react";
 import { useState } from "react";
 import { HitItem } from "../../map/places/cards/SpotItem";
+import { report } from "../../report/live";
 import { findRecent, readRecent } from "../../route/start/recent";
 import { Disc } from "../card/Disc";
 import { size } from "../Header";
@@ -53,6 +54,7 @@ export function Shortcuts({ onRoute, onTopic, onPlace, onPulse, onNumbers }: { o
               // how busy campus is through the day (PulsePanel)
               ...(onRoute ? [] : [{ label: "How busy?", icon: <Gauge size={16} color="var(--color-icon-cyan)" />, onClick: then(onPulse) }]),
               { label: "Campus in numbers", icon: <ChartNoAxesColumn size={16} color="var(--color-icon-cyan)" />, onClick: then(onNumbers) },
+              { label: "Report a problem or idea", icon: <Flag size={16} />, onClick: then(() => report.open()) },
             ] },
             ...MORE.map(([title, topics]) => ({ type: "section" as const, title,
               items: topics.map((t) => ({ label: t.label, icon: <t.icon size={16} color={`var(--color-icon-${t.hue})`} />, onClick: () => onTopic(t) })) })),
