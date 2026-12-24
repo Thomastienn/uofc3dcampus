@@ -28,6 +28,14 @@ You walk through inside walls, doors and furniture. A building's outer walls alw
 
 Explore starts with the map's time of day and season, which follow Calgary's clock and calendar unless you picked others in Settings.
 
+## Where am I?
+
+A game to learn the campus by. Open **More** under the search field and pick **Where am I? A campus game**, or tap the gamepad in Explore. It drops you at a spot on campus with the small map and every name hidden; the signs on the buildings stay. Look and walk around, tap **Guess**, tap the map where you started, and confirm. You see both spots, the metres between them and the name of the place. A round is worth 1,000 points, less 2 for every metre you are off. Five rounds, no timer. The curved arrow takes you back to where the round started.
+
+**Send a friend these five spots** shares a link (`?whereami=` and a seed) that drops them at the same places. Your best total stays on your device. Leaving brings back what the game hid: the map, or Explore if you started there. Esc and the browser's Back leave it too.
+
+The outdoor spots are `data/drop_spots.json`. Rebuilding that list changes the spots of every link already sent, so do it only when `viewer/src/explore/game/game.test.ts` says one went bad.
+
 ## Building floors
 
 The card at top left says where you are as you walk: the building, the room, corridor, stairs or washroom you stand in, and the two rooms whose doors come next in a corridor. A room also shows its use and seats where a source gives them. The same line names the building you face, up to 180 m ahead. When you come to another building or floor, its name shows for three seconds, once in half a minute at most. **Nearest** lists the closest stairs, elevator, washroom and exit with the metres to walk, measured on the navigation graph. It avoids card doors and ways through rooms when there is another. An exit on another floor names the stairs or elevator to take. Pick one to stand in front of it.

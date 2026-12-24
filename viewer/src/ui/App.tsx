@@ -46,6 +46,7 @@ import { osm } from "../osm/live";
 import { OsmPanel } from "../osm/OsmPanel";
 import { OsmNote } from "../osm/OsmSwitch";
 import { ExplorerHUD } from "../explore/controls/ExplorerHUD";
+import { game } from "../explore/game/live";
 import { YearNote } from "../campus/years/YearSlider";
 import type { DayOpen } from "../myday/DayPanel";
 import { SunCard } from "../campus/modes/sun/SunCard";
@@ -63,6 +64,7 @@ const FOLD_PAD = 2, OPEN_PAD = 8;
 
 const back = backCloses(window);
 const DayPanel = lazy(() => import("../myday/DayPanel"));
+const GameHUD = lazy(() => import("../explore/game/GameHUD"));
 
 export function App() {
   const s = useSyncExternalStore(ui.subscribe, ui.get);
@@ -220,6 +222,10 @@ export function App() {
   const layers: typeof cards = [[s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
     [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
   useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
+  /** "Where am I?" (explore/game/): its own controls stand in for Explore's. */
+  const guessing = useSyncExternalStore(game.subscribe, game.get);
+  useEffect(() => { if (!s.explore) game.ended(); }, [!s.explore]);
+  if (s.explore && guessing.on) return <Suspense><GameHUD game={guessing} walk={s.explore} narrow={narrow} /></Suspense>;
   if (s.explore) return <ExplorerHUD game={s.explore} narrow={narrow} />;
 
   return (

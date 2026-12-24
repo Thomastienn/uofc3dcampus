@@ -1,3 +1,4 @@
+import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
@@ -15,8 +16,8 @@ export const size = touch || matchMedia("(max-width: 640px)").matches ? "lg" : "
 const COPIED = "Link copied";
 
 /** Shares this page with `query` (camera/link.ts) for a URL: the device's share sheet where the browser has one, else
- *  the link is copied, which the button says for a moment. */
-function ShareButton({ title, query }: { title: string; query: string }) {
+ *  the link is copied, which the button says for a moment. wide: a button with that text, not the icon alone. */
+export function ShareButton({ title, query, wide }: { title: string; query: string; wide?: string }) {
   const [said, setSaid] = useState("");
   useEffect(() => {
     if (!said) return;
@@ -27,6 +28,7 @@ function ShareButton({ title, query }: { title: string; query: string }) {
   const copy = () => (navigator.clipboard?.writeText(url) ?? Promise.reject()).then(() => setSaid(COPIED), () => setSaid("Could not copy the link"));
   // a cancelled share sheet says nothing; a refused one copies instead
   const share = () => (navigator.share ? navigator.share({ title, url }).catch((e) => (e?.name === "AbortError" ? undefined : copy())) : copy());
+  if (wide) return <Button size="lg" label={said || wide} icon={said === COPIED ? <Check size={18} /> : <Share2 size={18} />} onClick={share} />;
   const label = said || "Share link";
   return <IconButton size={size} label={label} tooltip={label} variant="ghost" icon={said === COPIED ? <Check size={18} /> : <Share2 size={18} />} onClick={share} />;
 }

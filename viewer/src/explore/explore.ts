@@ -23,6 +23,7 @@ import { facing, landmark, type Landmark } from "./outlook";
 import { readFooting, underfoot } from "./footing";
 import { mouseLook } from "./controls/mouseLook";
 import { footing as onFloor } from "./stairs/storey";
+import type { Drop as Spot } from "./game/rounds";
 
 export type Explorer = {
   indoor: Location | null;
@@ -54,6 +55,10 @@ export type Explorer = {
   stick(x: number, z: number): void;
   outside(): void;
   hall(code: Hall): void;
+  /** Stands the walker on a spot of "Where am I?"; settles once they are there, or its floor failed to load. */
+  stand(spot: Spot): Promise<void>;
+  /** What the maps of this session are drawn from. */
+  land: { campus: Deps["campus"]; grid: ReturnType<typeof collisions>["grid"]; samples(): Uint8Array };
 };
 type Exterior = ReturnType<typeof campusExteriors>;
 type Deps = Omit<Access, "ready"> & { exteriors: Exterior; refresh(): void };
@@ -109,6 +114,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   let step: ReturnType<typeof glide> | null = null;
   /** The free floor being walked to from a stair that ends in a wall. */
   let landing: Point | null = null;
+  const land = { campus, grid: world.grid, samples: () => samples };
   const mouse = mouseLook(labels.domElement, turn, sync);
   const trip = travel({ ...deps, ready: toGpu(st) }, world, start, sight, {
     begin: clear,
@@ -204,6 +210,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       opening: trip.opening, ready: trip.near, beside: trip.beside, failed: trip.failed, dismissError: trip.dismissError, minimap, chart: () => map, pick,
       search: trip.search, teleport: trip.teleport, building(code) { void trip.building(code, p); }, outside() { void trip.leave(p); }, hall: trip.hall,
       level(id) { trip.level(id, p, -p.yaw); },
+      stand: trip.stand, land,
       nearest: () => trip.floor?.where.nearest(p) ?? [], near: trip.visit,
       stick(x, z) { step = null; stick.x = x; stick.z = z; },
     } });
