@@ -15,6 +15,7 @@ import { loadModels, materialKey, modelPosition } from "./model";
 import { prep, setTextures } from "./modelLook";
 import { zoned } from "./modes/zoneShader";
 import { CUT, cuttable } from "./plan/cut";
+import { bridged } from "./years/years";
 
 const newDraco = () => new DRACOLoader().setDecoderPath({ js: dracoJs, wasm: dracoWasm });
 let draco = newDraco();
@@ -88,8 +89,9 @@ const releaseAttr = function (this: THREE.BufferAttribute) {
   this.array = new (this.array.constructor as new (n: number) => THREE.TypedArray)(0);
 };
 
-/** tint: multiplies the building's colours (campus/closedLook.ts), kept across tier swaps. cut: open over its floors (plan/cut.ts). */
-interface Entry { url: string; visible: boolean; slots: [THREE.BatchedMesh, number][]; tint?: THREE.Color; cut: boolean }
+/** tint: multiplies the building's colours (campus/closedLook.ts), kept across tier swaps. cut: open over its floors (plan/cut.ts).
+ *  stands: while it rises (years/rise.ts), the y each slot stands at. */
+interface Entry { url: string; visible: boolean; slots: [THREE.BatchedMesh, number][]; tint?: THREE.Color; cut: boolean; stands?: number[] }
 const WHITE = new THREE.Color(1, 1, 1), paint = ({ slots, tint: { r, g, b } = WHITE, cut }: Entry) => slots.forEach(([batch, id]) => batch.setColorAt(id, new THREE.Vector4(r, g, b, cut ? CUT : 1)));
 
 /** Exterior models by building code; buildings without one show only their floors and shells.
@@ -239,13 +241,33 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       paint(e);
       return true;
     },
+    /** Buildings on their way up: from wholly under the ground (k 0) to where they stand (1). A bridge that ends at one waits under it. */
+    raise(codes: string[], k: number) {
+      const m = new THREE.Matrix4(), box = new THREE.Box3();
+      for (const [code, e] of all) {
+        const up = codes.includes(code) ? k : bridged(code)?.some((c) => codes.includes(c)) ? Math.floor(k) : null;
+        if (up === null) continue;
+        const stands = (e.stands ??= e.slots.map(([b, id]) => (b.getMatrixAt(id, m), m.elements[13])));
+        let low = Infinity, top = -Infinity;
+        const at = e.slots.map(([b, id], i) => {
+          const at = b.getMatrixAt(id, new THREE.Matrix4()) as THREE.Matrix4;
+          at.elements[13] = stands[i];
+          b.getBoundingBoxAt(b.getGeometryIdAt(id), box)!.applyMatrix4(at);
+          (low = Math.min(low, box.min.y)), (top = Math.max(top, box.max.y));
+          return at;
+        });
+        e.slots.forEach(([b, id], i) => { at[i].elements[13] -= (1 - up) * (top - low); b.setMatrixAt(id, at[i]); });
+        if (up === 1) delete e.stands;
+      }
+    },
     /** Each packed building's triangles as they stand on the map, for campus/modes/: `f` gets world x, z of the corners, then their heights. */
     triangles(f: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number, ay: number, by: number, cy: number) => void) {
       const m = new THREE.Matrix4(), v = [0, 1, 2].map(() => new THREE.Vector3());
       for (const [code, e] of all)
-        for (const [b, id] of e.slots) {
+        for (const [s, [b, id]] of e.slots.entries()) {
           const { start, count } = b.getGeometryRangeAt(b.getGeometryIdAt(id))!, { index, attributes } = b.geometry;
           b.getMatrixAt(id, m);
+          if (e.stands) m.elements[13] = e.stands[s];
           for (let i = start; i < start + count; i += 3) {
             v.forEach((p, k) => p.fromBufferAttribute(attributes.position, index!.getX(i + k)).applyMatrix4(m));
             f(code, v[0].x, v[0].z, v[1].x, v[1].z, v[2].x, v[2].z, v[0].y, v[1].y, v[2].y);

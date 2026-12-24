@@ -29,15 +29,18 @@ export const onYear = (f: () => void) => void changed.push(f);
 let put: ((cars: number[] | null) => Promise<void>) | undefined;
 /** The parked cars' drawer (map/ground/dressing.ts): flat x, z, turn of a past year's cars, or null for today's. */
 export const onYearCars = (f: NonNullable<typeof put>) => void (put = f);
+/** The years are playing (play.ts): the cars wait for the one it rests on. bare: no car is drawn already. */
+let passing = false, bare = false;
 let turn = 0, drawn: Promise<void> = Promise.resolve();
 async function cars(year: number | null) {
   const mine = ++turn;
-  if (year === null) return put?.(null);
-  await put?.([]); // the last year's leave at once
+  if (year === null) return (bare = false), put?.(null);
+  if (!bare) (bare = true), await put?.([]); // the last year's leave at once
+  if (passing) return;
   await new Promise((r) => setTimeout(r, 250)); // a drag passes many years: load the one it rests on
   if (mine !== turn) return;
   const seen = photoOf(await loadParking(), year) && (await loadYear(year));
-  if (seen && mine === turn) await put?.(carSpots(seen));
+  if (seen && mine === turn) (bare = false), await put?.(carSpots(seen));
 }
 
 /** The building the overlay has open: itself, or its room or place. */
@@ -53,12 +56,14 @@ ui.subscribe(() => {
 });
 reach.subscribe(() => reach.get().from && ui.get().year !== null && ui.set({ year: null }));
 
-/** Show a past year, or today (null); resolves once its cars are drawn. */
-export function setYear(year: number | null) {
-  const s = ui.get(), b = openIn(s);
+/** Show a past year, or today (null); resolves once its cars are drawn. play: one of many passing by, without its cars. */
+export function setYear(year: number | null, play = false) {
+  const s = ui.get(), b = openIn(s), rests = passing && !play && year === s.year;
+  passing = play;
   // the slider moved past the open building's year: close the building, not the year
   if (year !== null && b && stood(b, year, s.facts, s.buildings) === false) actions.selectBuilding(null);
   if (year !== null) reach.close();
-  ui.set({ year });
+  if (rests) drawn = cars(year).catch((e) => console.warn("no parked cars", e));
+  else ui.set({ year });
   return drawn;
 }

@@ -285,6 +285,12 @@ Best odds of the Winter 2027 main campus sections (business lectures are the 267
   and winter 2023: off by 42% to 45% of the true load over the 25 busiest buildings, and a quiet, steady or busy label was
   right 54% to 55% of the time. Buildings whose use changed after the known terms (PF, TI, HNSC) are missed almost wholly.
   Not built.
+  Asked for again on 2026-12-23, as a map of campus coloured by students per building through one day, and left out again.
+  On the first Wednesday and Thursday with classes of Winter 2027 (January 13 and 14; each class counted once, by its
+  students enrolled), 21% and 24% of students are in a class whose building is guessed at 60% or more, business lectures'
+  "one of two buildings" included. By the guesses' own odds the likeliest building is right for 34% and 36% of students. 48
+  of 1015 and 103 of 1037 classes have no guess at all. A map of the 60% guesses alone would leave out about three students
+  in four: Science Theatres would show 84 students at 10:00 on the Thursday, where the odds put about 840.
 - **Class capacity cannot be tested yet.** The class search gives each section's capacity, and some capacities are
   the seat count of a room: 413 is ST 140 or ST 148, 398 is MFH 162. How often the two agree is not known. No term has
   both a capacity and a room: the class search starts at Fall 2024, and the old lists stop at Winter 2024 and carry no

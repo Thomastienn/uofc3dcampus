@@ -6,7 +6,7 @@ Project-specific guidance for AI coding agents.
 
 - Layout. Tests sit next to their module.
   - `bake/` offline node scripts that write the git-ignored files under `../data/` (order: `package.json` `bake`, `models`)
-  - `src/campus/` buildings, floors, plan drawing (`plan/`), exterior models, what is picked and what shows for it (`selection/`), the order everything loads in (`loadSequence.ts`), the map modes (`modes/`; `modes/sun/`: where the sun reaches the ground, swept on a height grid of the land, buildings and trees), and the map as a past year (`years/`)
+  - `src/campus/` buildings, floors, plan drawing (`plan/`), exterior models, what is picked and what shows for it (`selection/`), the order everything loads in (`loadSequence.ts`), the map modes (`modes/`; `modes/sun/`: where the sun reaches the ground, swept on a height grid of the land, buildings and trees), and the map as a past year (`years/`; `play.ts` plays them up to today, `rise.ts` lifts the new buildings, `view.ts` frames campus meanwhile)
   - `src/map/ground/` OSM ground, roads, map dressing, terrain, and the C-Train line (`rail/`: bed, ties, rails, overhead line; the trains run on its heights), road and car park paint (`paint/`; what was read off aerials in `seen.ts`)
   - `src/map/places/` POIs, campus places, amenities, car parks (`parking/`), the cards and rows of places (`cards/`), walking loops (`loops.ts`, from `data/loops.json`), label declutter, fuzzy match (`match.ts`) and what search lists first (`rank.ts`)
   - `src/map/location/` GPS you-are-here dot, heading, motion, walk-in floor tracking and indoor dead reckoning on the nav graph (`reckon.ts`)

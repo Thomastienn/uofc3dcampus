@@ -52,8 +52,19 @@
   color: var(--color-text-secondary);
   font-weight: var(--font-weight-medium);
 }
-.tag.named .name {
+.tag.named .name,
+.tag.fresh .name {
   display: block;
+}
+/* just completed, while the past years play (campus/years/play.ts) */
+.labels .tag.fresh {
+  background: var(--color-accent);
+  box-shadow: var(--shadow-high);
+  color: var(--color-on-accent);
+}
+.tag.fresh .name {
+  max-width: none;
+  color: inherit;
 }
 /* not placed on the campus map, or in a past year no source says the building stood (campus/years/): still pickable, visibly provisional */
 .tag.off,
