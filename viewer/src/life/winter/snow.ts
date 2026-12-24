@@ -1,15 +1,17 @@
-// Winter on every level but very low: snow on whatever faces up (roofs, the lit ground, crowns), in patches that thin out with the season;
-// roads and paths stay plowed, plazas cleared in part, and open water freezes pale. One shader edit at start; no per-frame cost.
+// Winter on every level but very low: snow on whatever faces up (roofs, the lit ground, crowns), whole in midwinter, in patches as it thins;
+// roads and paths stay plowed but while it snows, plazas cleared in part, and open water freezes pale. One shader edit at start; no per-frame cost.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { sunAt, winter } from "../clock";
 import { afterNormal, fragDecl, noiseAt, world } from "../glsl";
-import { lookDate, onClock, onSurface, patch, snowCover } from "../hooks";
+import { lookDate, onClock, onSurface, patch, snowCover, snowOnPaving } from "../hooks";
 import { frozen, GROUND_GLSL } from "../nature/kinds";
 import { SNOW_DEPTH_GLSL } from "./snowDepth";
 
 /** Snow cover 0..1, 0 on very low or with no snow on the date shown; how frozen water is 0..1 (water.ts stills its ripples). */
 export const snowU = { value: 0 }, frozenU = { value: 0 };
+/** New snow on the roads and paths 0..1, while it snows. */
+export const pavedSnowU = { value: 0 };
 /** Horizontal unit vector toward the sun (world XZ) for wind-drift crest/trough shading; falls back to noon sun at night. */
 const snowSunU = { value: new THREE.Vector2(-0.83, 0.55) };
 /** Snow's colour, linear: a little blue in the white. */
@@ -19,6 +21,7 @@ export function snow(st: Stage) {
   const set = () => {
     const d = lookDate();
     snowU.value = st.graphics().scenery ? snowCover(d) : 0;
+    pavedSnowU.value = snowOnPaving();
     frozenU.value = frozen(winter(d)); // ice builds over the season: by the calendar, whatever today's weather
     const s = sunAt(d);
     if (s.y > 0.05) snowSunU.value.set(s.x, s.z).normalize();
@@ -34,24 +37,27 @@ export function snow(st: Stage) {
 
 const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
   world(s);
-  Object.assign(s.uniforms, { lifeSnow: snowU, lifeFrozen: frozenU, lifeSnowSun: snowSunU });
-  fragDecl(s, "#define LIFE_SNOW", "uniform float lifeSnow;", "uniform float lifeFrozen;", GROUND_GLSL, SNOW_DEPTH_GLSL);
+  Object.assign(s.uniforms, { lifeSnow: snowU, lifeSnowPaved: pavedSnowU, lifeFrozen: frozenU, lifeSnowSun: snowSunU });
+  fragDecl(s, "#define LIFE_SNOW", "uniform float lifeSnow, lifeSnowPaved;", "uniform float lifeFrozen;", GROUND_GLSL, SNOW_DEPTH_GLSL);
   // compute snow cover k BEFORE grass.ts so full-snow vector pixels skip grass's 4 noise fetches; apply SNOW after grass/trees before litter
   afterNormal(s, `float lifeSnowK = 0.0;
   vec3 lifeSnowWN = vec3(0.0, 1.0, 0.0);
   if (lifeSnow > 0.0) {
     float a = lifeSnow;
+    lifeSnowWN = normalize(inverseTransformDirection(normal, viewMatrix));
+    float up = lifeSnowWN.y;
     #ifdef GROUND
       float isW = lifeIsWater(lifeBase);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.8, 0.86), isW * lifeFrozen);
-      a *= mix(mix(0.1, 0.55, lifeIsPlaza(lifeBase)), 1.0, lifeIsSoft(lifeBase)) * (1.0 - isW); // plowed: odd patches; plazas: half
+      float soft = lifeIsSoft(lifeBase);
+      // paving: one even film (patches read as dirt), thin where plowed; new snow still lets the roads be told from the lawns
+      lifeSnowK = smoothstep(0.65, 0.85, up) * a * (1.0 - soft) * (1.0 - isW) * mix(mix(0.1, 0.4, lifeIsPlaza(lifeBase)), 0.65, lifeSnowPaved);
+      a *= soft * (1.0 - isW);
     #endif
-    lifeSnowWN = normalize(inverseTransformDirection(normal, viewMatrix));
-    float up = lifeSnowWN.y;
     if (a > 0.0 && up > 0.65) {
       vec2 p = vLifeW.xz;
-      // cover drifts over a few hundred metres: most of campus full, the bare ground gathered in a few thinner stretches
-      a = clamp(a + 1.6 * (lifeN(mat2(0.96, 0.28, -0.28, 0.96) * p / 310.0 + 0.71).r - 0.5), 0.0, 1.0);
+      // thin cover drifts over a few hundred metres, the bare ground gathered in a few stretches; full cover has none
+      a = clamp(a + 6.4 * a * (1.0 - a) * (lifeN(mat2(0.96, 0.28, -0.28, 0.96) * p / 310.0 + 0.71).r - 0.5), 0.0, 1.0);
       if (a >= 0.99) {
         // at full local cover c is 1.0 everywhere: skip the remaining 4 noise fetches
         lifeSnowK = smoothstep(0.65, 0.85, up);

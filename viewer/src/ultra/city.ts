@@ -13,7 +13,7 @@ import { lookDate } from "../life/hooks";
 import { greenU } from "../life/nature/grass";
 import { litterU } from "../life/nature/litter";
 import { dropU, freshU, goldU } from "../life/nature/trees";
-import { frozenU, snowU } from "../life/winter/snow";
+import { frozenU, pavedSnowU, snowU } from "../life/winter/snow";
 import type { Graphics } from "../quality";
 import type { ModelKind } from "../ui/settings/models";
 import { ui } from "../ui/store";
@@ -50,6 +50,7 @@ export function photoCity({ renderer, scene, camera, sun, ground, parts, graphic
       ...cityLight(s, s.elevation, from),
       uCold: [snowU.value, frozenU.value, 1 - greenU.value, litterU.value],
       uLeaf: [goldU.value, dropU.value, freshU.value],
+      uNewSnow: [pavedSnowU.value, 0],
       uPlain: [ui.get().layers.textures ? 0 : 1, 0],
       ground: ground.visible, around: shown("surroundings"), trees: shown("trees") ? g.trees : 0, cars: shown("cars") && g.cars > 0,
       buildings: exterior, cut: cuts, lamps: lampU.cfLampMap.value, zones: zoneUniforms,

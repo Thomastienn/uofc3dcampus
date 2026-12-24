@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { cover, FRESH, loadWeather, override, parse, WEATHER_KEY, windChill } from "./weather.ts";
+import { cover, FRESH, loadWeather, override, parse, unplowed, WEATHER_KEY, windChill } from "./weather.ts";
 
 // a real Open-Meteo answer for campus, 2026-12-11 (-1.8 °C, 23.8 km/h, 1.47 cm fell the night before; first lasting snow Nov 18)
 const fixture = JSON.parse(readFileSync(new URL("./weather.fixture.json", import.meta.url), "utf8"));
@@ -64,6 +64,14 @@ test("?weather=: feels as given, snow brings snowfall and cover; absent is null"
   assert.deepEqual([w.feels, w.falling, w.snow24, cover(w), w.forced], [-30, "snow", 5, 1, true]);
   assert.deepEqual([override("?weather=12")!.feels, cover(override("?weather=12")!)], [12, 0]);
   assert.equal(override("?weather=rain")!.falling, "rain");
+});
+
+test("unplowed: new snow lies on the paving only while it falls, full from 2 cm", () => {
+  const w = override("?weather=-10,snow")!;
+  assert.equal(unplowed(w), 1);
+  assert.equal(unplowed({ ...w, snow24: 0.5 }), 0.25);
+  assert.equal(unplowed({ ...w, falling: null }), 0);
+  assert.equal(unplowed(null), 0);
 });
 
 test("cover: half near 1 cm, full from 5 cm, null without a depth", () => {

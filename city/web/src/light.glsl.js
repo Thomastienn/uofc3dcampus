@@ -23,6 +23,7 @@ uniform vec3 SUN, SUNE, SKYE; // direction to the sun, its irradiance, mean sky 
 uniform vec3 uGiK, uSkyH, uSkyTop, uGlow, uDisc; // bounced light, sky low and high: shares of the baked ones; glow round a low sun; where the sun itself stands
 uniform vec4 uDay; // share of the picture's own sun glare, stars, lit windows, turn of the sky picture
 uniform vec4 uCold; // snow, ice, dry grass, fallen leaves on the ground
+uniform vec2 uNewSnow; // x: new snow on the paving
 const vec3 SNOW = vec3(.78, .82, .89);
 uniform sampler2DShadow tShA, tShB, tShC; uniform mat4 uShA, uShB, uShC; uniform vec3 uShR; // texel size in metres
 uniform sampler3D tSkyI, tSkyO, tGiI, tGiO; uniform sampler2D tHI, tHO, tWI, tWO, tSky;
@@ -78,7 +79,7 @@ vec3 haze(vec3 c, float d) { return mix(c, vec3(.40, .56, .80) * .8 * uSkyH, (1.
 /** Share of a surface at P under snow: up = how far it faces the sky, hold = how well snow stays (plowed roads: little). */
 float snowAt(vec3 P, float up, float hold) {
   float a = uCold.x * hold; if (a <= 0. || up < .6) return 0.;
-  a = clamp(a + .5 * (vnoise(vec3(P.xy / 160., 1.)) - .5) * min(1., a * 4.), 0., 1.); if (a > .95) return smoothstep(.6, .85, up);
+  a = clamp(a + .5 * (vnoise(vec3(P.xy / 160., 1.)) - .5) * min(1., a * 4.) * min(1., 4. - 4. * uCold.x), 0., 1.); if (a > .95) return smoothstep(.6, .85, up);
   float q = mix(.82, .12, a); return smoothstep(.6, .85, up) * smoothstep(q - .05, q + .09, fbm(vec3(P.xy / 13., 2.)));
 }
 ${ROOMS}${LAMPLIGHT}

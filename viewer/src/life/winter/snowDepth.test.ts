@@ -38,20 +38,21 @@ test("snowDepth respects north/flat > south > steep slope modifiers", () => {
   assert.ok(south > steep, `south ${south} should exceed steep ${steep}`);
 });
 
-test("snowDepth ramps cleanly from early winter frost to balanced mid-winter drifts", () => {
+test("snowDepth ramps from early winter frost to a whole mid-winter cover, streets a little thinner", () => {
   const earlyLawn = snowDepth(0.25, LAWN, FLAT, 0.7);
   const earlyRoad = snowDepth(0.25, ASPHALT, FLAT, 0.7);
   assert.ok(earlyLawn > 0.2 && earlyLawn < 0.45, `early lawn frost ${earlyLawn}`);
   assert.ok(earlyRoad < 0.12, `early road nearly bare ${earlyRoad}`);
 
-  const midLawnScoured = snowDepth(1, LAWN, FLAT, 0.1);
-  const midLawnDrift = snowDepth(1, LAWN, FLAT, 0.9);
+  // the summer aerial must not show through as dark blotches, wherever the wind blew
+  for (const drift of [0.1, 0.5, 0.9]) {
+    for (const [name, sat] of Object.entries({ LAWN, ROOF, SHADOW })) {
+      const [r, g, b] = shadeSnow(sat, luma(sat), snowDepth(1, sat, FLAT, drift), 0);
+      assert.ok(luma([r, g, b]) > 0.75, `${name} at drift ${drift} reads white, got ${luma([r, g, b])}`);
+    }
+  }
   const midRoad = snowDepth(1, ASPHALT, FLAT, 0.5);
-  const midShadow = snowDepth(1, SHADOW, FLAT, 0.5);
-  assert.ok(midLawnScoured > 0.6 && midLawnScoured < 0.8, `wind-scoured lawn ${midLawnScoured}`);
-  assert.ok(midLawnDrift > 0.95, `deep lawn drift ${midLawnDrift}`);
-  assert.ok(midRoad > 0.2 && midRoad < 0.4, `mid-winter asphalt stays readable ${midRoad}`);
-  assert.ok(midShadow > 0.4 && midShadow < 0.65, `mid-winter shadow keeps snow blanket ${midShadow}`);
+  assert.ok(midRoad > 0.7 && midRoad < 0.85, `mid-winter street thinner than the lawns ${midRoad}`);
 });
 
 test("shadeSnow leaves ground unchanged at zero depth and preserves road readability at thin depth", () => {

@@ -29,7 +29,9 @@ export function snowDepth(lifeSnow: number, sat: RGB, wn: Vec3, drift: number): 
   const hold = snowHold(sat);
   const steep = smoothstep(0.025, 0.18, 1 - wn[1]);
   const aspect = clamp(-wn[2] * 0.9, -0.18, 0.18);
-  return clamp(lifeSnow * hold * (0.6 + 0.74 * drift) + lifeSnow * (aspect - 0.36 * steep), 0, 1);
+  const depth = clamp(lifeSnow * hold * (0.6 + 0.74 * drift) + lifeSnow * (aspect - 0.36 * steep), 0, 1);
+  // full cover hides the summer aerial: its shadows and drains through the snow read as dirt. Streets stay a little thinner
+  return mix(depth, smoothstep(0.3, 0.6, hold) * 0.25 + 0.75, smoothstep(0.6, 1, lifeSnow));
 }
 
 /** Shade ground RGB with variable snow depth (0..1), satellite linear luma (emboss) and sun-aligned drift slope (-1..1).
@@ -70,7 +72,8 @@ float lifeSnowDepth(float lifeSnow, vec3 sat, vec3 wn, float drift) {
   float hold = lifeSnowHold(sat);
   float steep = smoothstep(0.025, 0.18, 1.0 - wn.y);
   float aspect = clamp(-wn.z * 0.9, -0.18, 0.18);
-  return clamp(lifeSnow * hold * (0.60 + 0.74 * drift) + lifeSnow * (aspect - 0.36 * steep), 0.0, 1.0);
+  float depth = clamp(lifeSnow * hold * (0.60 + 0.74 * drift) + lifeSnow * (aspect - 0.36 * steep), 0.0, 1.0);
+  return mix(depth, smoothstep(0.3, 0.6, hold) * 0.25 + 0.75, smoothstep(0.6, 1.0, lifeSnow));
 }
 // 2D simplex noise, -1..1, computed in the shader: no texture tile to repeat and no square lattice to line up into rows.
 // After "webgl-noise" by Ian McEwan, Ashima Arts and Stefan Gustavson (MIT), https://github.com/stegu/webgl-noise
