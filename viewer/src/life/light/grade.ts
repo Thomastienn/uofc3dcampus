@@ -32,7 +32,7 @@ vec3 cfUnshade(vec3 c, float soft) {
 ${film.glsl}`;
 
 /** Where the lit colour is whole: before the map modes paint over it (campus/modes/zoneShader.ts), so legend colours stay true. */
-const WHOLE = /if \(cfZone > 0\.5\) \{|#include <opaque_fragment>/;
+export const WHOLE = /if \(cfZone > 0\.5\) \{|#include <opaque_fragment>/;
 
 /** Register after the other surface edits (life.ts), so what they add to the light is graded too. */
 export function grade() {

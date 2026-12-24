@@ -1,4 +1,6 @@
 // GLSL shared by everything that is lit: sun shadows, baked light volumes, sky, reflections, haze.
+import { LAMPLIGHT, ROOMS } from "./night.glsl.js";
+
 export const HEAD = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler3D; precision highp sampler2DShadow; precision highp sampler2DArray;
 #define PI 3.14159265
@@ -79,12 +81,12 @@ float snowAt(vec3 P, float up, float hold) {
   a = clamp(a + .5 * (vnoise(vec3(P.xy / 160., 1.)) - .5) * min(1., a * 4.), 0., 1.); if (a > .95) return smoothstep(.6, .85, up);
   float q = mix(.82, .12, a); return smoothstep(.6, .85, up) * smoothstep(q - .05, q + .09, fbm(vec3(P.xy / 13., 2.)));
 }
-/** Light from the rooms behind a window at P after dark: some rooms lit, some not, as the app's night.ts. */
-vec3 lamplit(vec3 P, vec3 N) {
-  if (uDay.z <= 0.) return vec3(0);
-  vec2 h = abs(N.z) > .7 ? vec2(1, 0) : normalize(N.xy); vec3 c = floor(vec3(dot(P.xy, vec2(-h.y, h.x)) / 6., P.z / 3.8, dot(P.xy, h) / 3.));
-  float a = hash13(c + .5); return uDay.z * step(.35, a) * (.6 + .4 * hash13(c + 9.5)) * .5 * (a > .75 ? vec3(.75, .85, 1.) : vec3(1., .78, .5));
-}
+${ROOMS}${LAMPLIGHT}
+/** Light from the rooms behind a window after dark. p: P in the building's frame, N out of it, V to the eye. */
+vec3 lamplit(vec3 p, vec3 N, vec3 V, float seed) { return uDay.z <= 0. ? vec3(0) : uDay.z * .9 * rooms(p, N, -V, seed); }
+uniform sampler2D tLamp; uniform mat4 uLampTo; // the app's lamp map, city metres to the app's
+/** The street lamps' light on a surface at P. */
+vec3 street(vec3 P, vec3 N) { return uDay.z <= 0. ? vec3(0) : uDay.z * lampAt(tLamp, (uLampTo * vec4(P, 1)).xyz, N.z); }
 
 vec3 photo(vec2 p, vec2 dx, vec2 dy);
 

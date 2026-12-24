@@ -4,16 +4,16 @@ import { ROOM } from "./surface.glsl.js";
 
 export const MODEL_VERT = /* glsl */ `
 precision highp float;
-in vec3 position, normal, color; in vec2 uv; in float aB; uniform mat4 viewMatrix, projectionMatrix; uniform sampler2D tLook; // a texel per building: tint, shown (three quarters: cut open)
-out vec3 vP, vN, vC; out vec2 vUv; flat out vec3 vTint; flat out float vCut;
-void main() { vec4 look = texelFetch(tLook, ivec2(int(aB), 0), 0); if (look.a < .5) { gl_Position = vec4(0, 0, -1, 1); return; } vTint = look.rgb; vCut = look.a < .9 ? 1. : 0.; vP = position; vN = normal; vC = color; vUv = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1); }`;
+in vec3 position, normal, color; in vec2 uv; in float aB; uniform mat4 viewMatrix, projectionMatrix; uniform sampler2D tLook, tStand; // a texel per building: tint, shown (three quarters: cut open); where its ground floor stands
+out vec3 vP, vN, vC; out vec2 vUv; flat out vec3 vTint; flat out float vCut; flat out vec4 vStand;
+void main() { vStand = vec4(texelFetch(tStand, ivec2(int(aB), 0), 0).xyz, mod(aB, 97.)); vec4 look = texelFetch(tLook, ivec2(int(aB), 0), 0); if (look.a < .5) { gl_Position = vec4(0, 0, -1, 1); return; } vTint = look.rgb; vCut = look.a < .9 ? 1. : 0.; vP = position; vN = normal; vC = color; vUv = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1); }`;
 
 /** For the shadow maps: position only, hidden buildings left out. */
 export const MODEL_DEPTH_VERT = `precision highp float; in vec3 position; in float aB; uniform mat4 viewMatrix, projectionMatrix; uniform sampler2D tLook;
 void main() { gl_Position = texelFetch(tLook, ivec2(int(aB), 0), 0).a < .5 ? vec4(0, 0, -1, 1) : projectionMatrix * viewMatrix * vec4(position, 1); }`;
 
 export const MODEL = HEAD + LIGHT + PHOTO + ROOM + /* glsl */ `
-in vec3 vP, vN, vC; in vec2 vUv; flat in vec3 vTint; flat in float vCut; out vec4 o;
+in vec3 vP, vN, vC; in vec2 vUv; flat in vec3 vTint; flat in float vCut; flat in vec4 vStand; out vec4 o;
 uniform sampler2D tMap, tNrm, tMr; uniform vec2 uPlain; uniform vec3 uCol, uMat; // uMat: roughness, metalness, kind (1 glass, 2 the trim sheet, 3 a roof)
 uniform sampler2D tLean; uniform vec4 uLean; // the app's scripts/fit_roof_lean.py: how far a roof lies from its place in the photo, per metre above the ground; uLean: scale, offset from city metres to its uv
 vec3 roofPhoto(vec3 px, vec3 py) {
@@ -48,7 +48,7 @@ void main() {
   float sv, op; vec3 amb = ambient(vP, Ng, sv, op); float f0 = .04;
   if (glass > 0.) {
     vec3 S = normalize(cross(vec3(0, 0, 1), Ng) + 1e-5); f0 = mix(.04, .09, glass); metal *= 1. - glass; rough = mix(rough, .06, glass); base *= mix(1., .6, glass); base = mix(base, vec3(lum(base)), .6 * glass); // the pane is nearly neutral: the blue comes from the sky it mirrors
-    float near = smoothstep(900., 350., d) * step(abs(Ng.z), .5) * glass; lamp = lamplit(vP, Ng) * glass * mix(1., .6, near);
+    float near = smoothstep(900., 350., d) * step(abs(Ng.z), .5) * glass; lamp = lamplit(vP - vStand.xyz, Ng, V, vStand.w) * glass;
     if (near > 0.) { // rooms behind the pane, on a world grid: the models do not say where their rooms are
       vec2 q = vec2(dot(vP, S) / 6., vP.z / 4.); float s = hash13(vec3(floor(q), floor(dot(vP, Ng) * .2)));
       inside = room(q, vec2(6., 4.), vec3(dot(-V, S), -V.z, max(dot(V, Ng), .05)), s, .55) * mix(vec3(.5), uCol / max(lum(uCol), .02) * .5, .3) * near * .6;
@@ -58,6 +58,6 @@ void main() {
   vec3 F = mix(vec3(f), base, metal), R = reflect(-V, N), A = base * (1. - metal) * amb + inside * (amb * .9 + SUNE / PI * sh * .10), D = base * (1. - metal) * SUNE / PI * nl * sh;
   if (glass > .01 && d < 4000.) A = A * (1. - f * glass) + F * glass * mirror(vP, R, 0., op);
   else A += F * mix(amb, sky(vec3(R.xy, abs(R.z)), 4.) * op, metal * .6 + .2) * .8;
-  D += SUNE * sh * F * min(ggx(N, V, SUN, max(rough, .10)), 60.) + lamp * (1. + inside * 4.);
+  D += SUNE * sh * F * min(ggx(N, V, SUN, max(rough, .10)), 60.) + lamp + base * (1. - metal) * street(vP, N);
   vec3 t = A + D; o = vec4(haze(t, d), 4. + clamp(lum(A) / max(lum(t), 1e-5), 0., 1.) * (1. - glass)); // 4: a campus building, for the app's map modes (post.js)
 }`;

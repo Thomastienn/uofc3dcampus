@@ -9,7 +9,7 @@ import { snowU } from "../winter/snow.ts";
 export const glassU = { cfPaneLow: { value: new THREE.Vector3() }, cfPaneTop: { value: new THREE.Vector3() }, cfPaneFloor: { value: new THREE.Vector3() } };
 
 /** The share of m's fragment that is window, in GLSL; null: m has none. facade_trim's MR map has a window mask in R (models/_shared/make_trim.py). */
-const share = (m: THREE.Material) =>
+export const share = (m: THREE.Material) =>
   /^cf_glass_(?!spandrel)/.test(m.name) ? "1.0"
   : m.name === "facade_trim" && (m as THREE.MeshStandardMaterial).metalnessMap ? "\n#ifdef USE_METALNESSMAP\nsmoothstep(0.25, 0.75, texelMetalness.r)\n#else\n0.0\n#endif\n"
   : null;

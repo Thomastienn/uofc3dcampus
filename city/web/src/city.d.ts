@@ -21,6 +21,8 @@ export interface Look extends Light {
   buildings: (code: string) => { visible: boolean; tint?: { r: number; g: number; b: number }; cut?: boolean } | undefined;
   /** Where the cut-open buildings end (viewer/src/campus/plan/cut.ts); drawn: goes up as it changes. */
   cut: { map: { value: unknown }; rect: { value: unknown }; all: { value: number }; drawn: number };
+  /** The app's map of its street lamps' light (viewer/src/life/light/lampLight.ts). */
+  lamps: { version: number };
   /** The app's map mode uniforms (campus/modes/zoneShader.ts). */
   zones: Record<"cfZone" | "cfZoneMap" | "cfZoneRect" | "cfStops" | "cfStep", { value: unknown }>;
 }
