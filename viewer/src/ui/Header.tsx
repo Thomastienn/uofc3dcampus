@@ -4,9 +4,10 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowLeft, Check, Share2, X } from "lucide-react";
+import { ArrowLeft, Check, Flag, Share2, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { readPhone } from "../quality";
+import { report } from "../report/live";
 
 export const touch = readPhone(location.search) ?? matchMedia("(pointer: coarse)").matches;
 /** Finger-sized controls (44 px targets) on phones and touch screens. */
@@ -43,6 +44,7 @@ export const Header = ({ title, sub, onClose, back, share, action }: { title: st
     </StackItem>
     {share && <ShareButton title={title} query={share} />}
     {action}
+    <IconButton size={size} label="Report a problem" tooltip="Report a problem" icon={<Flag size={18} />} variant="ghost" onClick={() => report.open(title, share)} />
     {onClose && <IconButton size={size} label="Close" icon={<X size={18} />} variant="ghost" onClick={onClose} />}
   </HStack>
 );

@@ -1,6 +1,7 @@
 // Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts),
 // /api/recreation (recreation/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts) and /api/occupancy/history
-// (occupancy/history.ts) with the timer that fills all three, wrangler.jsonc main; the static site is served as assets before it.
+// (occupancy/history.ts) with the timer that fills all three, and /api/report (report/receive.ts), wrangler.jsonc main; the static
+// site is served as assets before it.
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
 import library from "../../../data/bookable.json" with { type: "json" };
@@ -11,6 +12,7 @@ import { record, serveHistory } from "../occupancy/history.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
 import { fetchPage } from "../recreation/read.ts";
 import { SOURCES } from "../recreation/rooms.ts";
+import { receive, type Db, type Limit } from "../report/receive.ts";
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
 import { addDays, calgaryNow } from "./slots.ts";
 
@@ -96,10 +98,11 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
 
 /** EVENTS: the KV namespace of the events feeds, the academic dates and the occupancy readings (wrangler.jsonc); without it
  *  /api/events and /api/occupancy/history answer 503, and /api/dates the dates built in. */
-interface Env { EVENTS?: Store }
+interface Env { EVENTS?: Store; REPORTS?: Db; REPORT_LIMIT?: Limit }
 export default {
   fetch: (req: Request, env: Env) => {
     const url = new URL(req.url), path = url.pathname;
+    if (path === "/api/report") return receive(req, env.REPORTS, env.REPORT_LIMIT);
     if (DATES.test(path)) return serveDates(url, env.EVENTS);
     return path === "/api/events" ? serveEvents(env.EVENTS) : path === "/api/occupancy/history" ? serveHistory(env.EVENTS) : handle(req);
   },
