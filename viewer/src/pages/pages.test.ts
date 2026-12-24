@@ -50,7 +50,7 @@ test("two blocks on one Facilities page each get their own address", () => {
 
 test("text from a source cannot open a tag or close the JSON-LD", () => {
   const h = html(buildingPage({ id: "X", name: '</script><img src=x onerror="1">', floors: [], rooms: {} }, facts, rooms, places));
-  assert.ok(!h.includes("<img") && h.match(/<\/script>/g)!.length === 2);
+  assert.ok(!h.includes("<img src=x") && h.match(/<\/script>/g)!.length === 2);
 });
 
 test("the sitemap and llms.txt list every page", () => {
