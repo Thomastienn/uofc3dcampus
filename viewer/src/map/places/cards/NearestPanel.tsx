@@ -19,7 +19,7 @@ import { minutes, presetOf, PRESETS } from "../../../route/prefs";
 import type { NearKind } from "../../../search";
 import { Disc, type Hue } from "../../../ui/card/Disc";
 import { Header, size, touch } from "../../../ui/Header";
-import { actions, buildingOf, hitKey, isSpot, spotKey, type BuildingRef, type Spot, type UIState } from "../../../ui/store";
+import { actions, buildingOf, hitKey, isSpot, spotKey, type BuildingRef, type Hit, type Spot, type UIState } from "../../../ui/store";
 import { eta } from "../../../campus/facts/hours/closed";
 import { openSay } from "../../../campus/facts/hours/dining";
 import { openAt, routeClock } from "../../../campus/facts/hours/spotHours";
@@ -121,20 +121,21 @@ export function NearestPanel({ s, asking, onAsk, onClose, onPick }: { s: UIState
   );
 }
 
-/** Asks where the user is: the phone, or a room, building or place from search. */
-function StartPicker({ onPick }: { onPick: (from: Spot | BuildingRef) => void }) {
+/** Asks where the user is: the phone, or a room, building or place from search. label, placeholder: asked for someone else
+ *  (route/meet/MeetPanel.tsx). taken: starts not to offer again. */
+export function StartPicker({ onPick, label = "Where are you?", placeholder = "Or the room number on the nearest door", taken = [] }: { onPick: (from: Hit | BuildingRef) => void; label?: string; placeholder?: string; taken?: (Hit | BuildingRef)[] }) {
   const [q, setQ] = useState("");
   const dq = useDeferredValue(q);
-  const hits = useMemo(() => (dq.trim() ? actions.search(dq) : []), [dq]);
+  const all = useMemo(() => (dq.trim() ? actions.search(dq) : []), [dq]), not = new Set(taken.map(hitKey)), hits = all.filter((h) => !not.has(hitKey(h)));
   const mine = useMyLocation(onPick), { here, asked } = mine;
   return (
     <VStack gap={3}>
-      {!q.trim() && (here && !asked ? <List density="compact"><SpotItem r={here} onPick={() => onPick(here)} /></List> : <LocateButton {...mine} />)}
-      <TextInput size={size} width="100%" label="Where are you?" isLabelHidden type="search" startIcon="search" hasClear hasAutoFocus={!touch}
-        placeholder="Or the room number on the nearest door" value={q} onChange={(v) => (setQ(v), mine.callOff())} />
+      {!q.trim() && !taken.some((h) => isSpot(h) && "kind" in h && h.kind === "here") && (here && !asked ? <List density="compact"><SpotItem r={here} onPick={() => onPick(here)} /></List> : <LocateButton {...mine} />)}
+      <TextInput size={size} width="100%" label={label} isLabelHidden type="search" startIcon="search" hasClear hasAutoFocus={!touch}
+        placeholder={placeholder} value={q} onChange={(v) => (setQ(v), mine.callOff())} />
       {!!q.trim() && (
         <VStack isScrollable className="ui-results">
-          {dq === q && !hits.length ? <Text color="secondary">Nothing matches “{q}”.</Text>
+          {dq === q && !hits.length ? <Text color="secondary">{all.length ? "Already added." : `Nothing matches “${q}”.`}</Text>
             : <List density="compact">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => onPick(h)} />)}</List>}
         </VStack>
       )}

@@ -7,7 +7,7 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { List } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ChartNoAxesColumn, Ellipsis, Gauge } from "lucide-react";
+import { ChartNoAxesColumn, Ellipsis, Gauge, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { HitItem } from "../../map/places/cards/SpotItem";
 import { findRecent, readRecent } from "../../route/start/recent";
@@ -34,7 +34,7 @@ export const Strip = ({ onTopic, isHidden }: { onTopic: (t: Topic) => void; isHi
 const RECENT = 3;
 
 /** onRoute: a route is shown, whose panel stays over Nearby's, Dates' and How busy's. */
-export function Shortcuts({ onRoute, onTopic, onPlace, onPulse, onNumbers }: { onRoute: boolean; onTopic: (t: Topic) => void; onPlace: (h: Hit) => void; onPulse: () => void; onNumbers: () => void }) {
+export function Shortcuts({ onRoute, onTopic, onPlace, onPulse, onNumbers, onMeet }: { onRoute: boolean; onTopic: (t: Topic) => void; onPlace: (h: Hit) => void; onPulse: () => void; onNumbers: () => void; onMeet: () => void }) {
   // as the field was opened: a row coming in later would push the grid from under a finger
   const [recent] = useState(() => readRecent().flatMap((r) => findRecent(r, actions.search) ?? []).slice(0, RECENT));
   return (
@@ -50,6 +50,7 @@ export function Shortcuts({ onRoute, onTopic, onPlace, onPulse, onNumbers }: { o
         <DropdownMenu button={{ label: "More", variant: "ghost", className: "ui-topic", icon: <Disc icon={Ellipsis} size="lg" /> }} hasChevron={false} menuWidth={240} alignment="end"
           items={[
             { type: "section", title: "Campus", items: [
+              ...(onRoute ? [] : [{ label: "Meet in the middle", icon: <UsersRound size={16} color="var(--color-icon-orange)" />, onClick: then(onMeet) }]),
               // how busy campus is through the day (PulsePanel)
               ...(onRoute ? [] : [{ label: "How busy?", icon: <Gauge size={16} color="var(--color-icon-cyan)" />, onClick: then(onPulse) }]),
               { label: "Campus in numbers", icon: <ChartNoAxesColumn size={16} color="var(--color-icon-cyan)" />, onClick: then(onNumbers) },
