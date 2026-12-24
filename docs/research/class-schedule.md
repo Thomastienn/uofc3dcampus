@@ -79,6 +79,11 @@ each section's instructors.
   its seats and wait list size are the group's, so they are null there.
 - Read it again after add/drop: Winter enrolment read in December still changes.
   `node viewer/bake/courses.ts` warns when it is due.
+- Daily copies for the waitlist odds (issue #22): from January 11 to 22, 2027, `.github/workflows/waitlist.yml` saves each day's
+  Winter 2027 seats and wait lists on the branch `data/waitlist`, one file a day: `seats/2271/<date>.json`. Do not delete that branch.
+  `missing` in a file lists the sections that could not be read that day; the run then shows as failed, and the next one that day
+  adds them. To run it by hand: `gh workflow run waitlist.yml`. To stop it: `gh workflow disable waitlist.yml`.
+  The class search answers GitHub's servers (tried 2026-12-24 UTC). The Registrar clears all waitlists on January 18.
 
 ## Third-party tools
 
