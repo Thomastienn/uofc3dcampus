@@ -100,10 +100,11 @@ export const shownHours = (f: OsmFact | undefined, better: { own: boolean; build
 
 /** Every name a feature goes by. */
 export const osmNames = (t: Tags = {}) => [t.name, t.alt_name, t.old_name, t.official_name].filter((x): x is string => !!x);
-/** What else search finds a feature by: what it serves, and access. */
+/** What else search finds a feature by: what it serves or sells, and access. */
 export const searchWords = (t: Tags) => [
   ...plain(t.cuisine), ...under(t, "diet"), ...plain(t.sport),
-  ...(WHEELCHAIR[t.wheelchair] === WHEELCHAIR.yes ? ["wheelchair", "accessible"] : []), t.changing_table === "yes" && "changing table",
+  ...(WHEELCHAIR[t.wheelchair] === WHEELCHAIR.yes ? ["wheelchair", "accessible"] : []), t.changing_table === "yes" && "changing table baby change", t.shop === "convenience" && "convenience",
+  t["toilets:menstrual_products"] === "yes" && "menstrual products tampons pads",
   t.takeaway === "yes" && "takeout takeaway", t.outdoor_seating === "yes" && "patio", t.delivery === "yes" && "delivery",
 ].filter((x): x is string => !!x);
 

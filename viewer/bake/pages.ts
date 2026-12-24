@@ -1,10 +1,11 @@
-// After vite build: writes the plain pages (src/pages/), robots.txt, sitemap.xml and llms.txt to dist/, from the files in data/.
+// After vite build: writes the plain pages (src/pages/), robots.txt, sitemap.xml, llms.txt and what shared links say (share.json, share/) to dist/, from the files in data/.
 
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { worldToLatLon } from "../src/campus/model.ts";
 import { buildingPage, buildingsPage, type Building } from "../src/pages/building.ts";
 import { llms, robots, sitemap } from "../src/pages/crawl.ts";
 import { html } from "../src/pages/page.ts";
+import { pictured, shareIndex } from "../src/pages/share.ts";
 import { datesPage, foodPage, parkingPage, studyPage } from "../src/pages/topics.ts";
 
 const VIEWER = new URL("..", import.meta.url).pathname, DIST = VIEWER + "dist/";
@@ -17,8 +18,9 @@ const buildings: Building[] = read("campus.json").buildings.map((b: { id: string
   rooms: Object.fromEntries((read(b.file) as Plan).floors.map((f) => [f.id, f.spaces.flatMap((s) => (s.kind === "room" && s.label ? [s.label] : []))])),
 }));
 const facts = read("building_info.json"), places = read("places.json"), rooms = read("room_facts.json");
+const parking = read("parking.json");
 const pages = [
-  buildingsPage(buildings, facts), foodPage(places, buildings), studyPage(places, buildings), parkingPage(read("parking.json"), read("amenities.json")), datesPage(read("academic_dates.json")),
+  buildingsPage(buildings, facts), foodPage(places, buildings), studyPage(places, buildings), parkingPage(parking, read("amenities.json")), datesPage(read("academic_dates.json")),
   ...buildings.map((b) => buildingPage(b, facts, rooms, places)),
 ];
 
@@ -29,5 +31,7 @@ for (const p of pages) {
 writeFileSync(DIST + "robots.txt", robots);
 writeFileSync(DIST + "sitemap.xml", sitemap(pages));
 writeFileSync(DIST + "llms.txt", llms(pages));
+writeFileSync(DIST + "share.json", JSON.stringify(shareIndex(buildings, rooms.rooms, places.places, parking.lots, pictured(read("campus.json").buildings, read("models.json").models))));
+cpSync(VIEWER + "share", DIST + "share", { recursive: true });
 for (const f of ["og.jpg", "icon.svg"]) copyFileSync(VIEWER + f, DIST + f); // under names that last: vite's have a hash
 console.log(`pages: ${pages.length}`);

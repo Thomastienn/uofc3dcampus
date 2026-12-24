@@ -30,6 +30,7 @@ import { studyFurniture } from "../src/interior/roomUse/study.ts";
 import { roomUseProps } from "../src/interior/roomUse/roomUse.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
 import { drawn } from "../src/route/graphs.ts";
+import { lifts } from "../src/map/places/lifts.ts";
 import { BUILDINGS, matchBookable, type Manual } from "../src/booking/match.ts";
 import { interiorInfos } from "./interiorModels.ts";
 import { findWays, partyWalls, plans } from "./linkPlans.ts";
@@ -137,6 +138,8 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
   const { blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
   // doors and stairs come from the graph (rebuilt above when stale)
   const graph: NavGraph | null = existsSync(DATA + `graph/${b.id}.json`) ? drawn(read(`graph/${b.id}.json`)) : null;
+  const elevators = graph && lifts(graph);
+  for (const f of floors) if (elevators?.has(f.id)) f.lifts = elevators.get(f.id);
   const wells = graph ? stairWells(d.floors, layout.buildings[b.id].floors, graph) : undefined;
   for (const f of floors) if (d.floors.find((p) => p.id === f.id)?.spaces.some((s) => wells?.get(s.id)?.some((p) => p.guess))) f.guessedStairs = true;
   for (const [label] of floors.flatMap((f) => f.rooms)) {

@@ -6,7 +6,7 @@ import { capacity, typeLabel, type RoomFacts } from "../campus/facts/roomFacts.t
 import { CAMPUSES, MAIN, siteOf } from "../campus/sites.ts";
 import type { Credit } from "../map/places/amenities.ts";
 import { BUILDING_NAMES, BUILDING_UNITS, PLACE_LABELS, type Place, type Places } from "../map/places/places.ts";
-import { esc, link, mapLink, SITE, table, type Page } from "./page.ts";
+import { esc, link, mapLink, picture, SITE, table, type Page } from "./page.ts";
 
 /** One building of data/campus.json. at: latitude and longitude, where it is placed. rooms: its room numbers by floor id. */
 export interface Building { id: string; name: string; floors: { id: string; level: string }[]; at?: [number, number]; rooms: Record<string, string[]> }
@@ -15,6 +15,7 @@ export interface RoomFile { credits: Credit[]; rooms: Record<string, RoomFacts> 
 /** Where the names and units added by hand come from (map/places/places.ts BUILDING_NAMES, BUILDING_UNITS). */
 const ALSO: Record<string, Credit> = { MSC: { what: "The name Mac Hall", source: "University of Calgary Faculty of Arts, ABCs of UCalgary", url: "https://arts.ucalgary.ca/news/abcs-ucalgary" } };
 const SCHULICH: Credit = { what: "Schulich School of Engineering in this building", source: "University of Calgary Facilities, engineering complex", url: "https://www.ucalgary.ca/facilities/buildings-grounds/buildings/canadian-natural-resources-engineering-complex", read: "2026-12-22" };
+const CHANGE_ROOMS: Credit = { what: "Members' showers, change rooms and lockers in this building", source: "University of Calgary Active Living, change rooms", url: "https://active-living.ucalgary.ca/facilities/change-rooms", read: "2026-12-23" };
 const UNIVERSITY = { "@type": "CollegeOrUniversity", name: "University of Calgary", alternateName: ["U of C", "UofC", "UCalgary"], url: "https://www.ucalgary.ca/" };
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 export const buildingPath = (id: string) => `/buildings/${id.toLowerCase()}/`;
@@ -60,7 +61,7 @@ export function buildingPage(b: Building, facts: Facts, rooms: RoomFile, places:
   const placed = (p: Place) => [esc(p.name), esc(p.type ?? PLACE_LABELS[p.kind]), whereSay(p)];
   const used = new Set(rest.map((p) => p.source));
   return {
-    path: buildingPath(b.id), up: { path: "/buildings/", name: "Buildings" },
+    path: buildingPath(b.id), pic: picture(b.id), up: { path: "/buildings/", name: "Buildings" },
     title: `${b.name} (${b.id}), University of Calgary: map, rooms${hours ? ", hours" : ""}`,
     description: `${b.id} is ${b.name}${also.length ? ` (${also[0]})` : ""} at the University of Calgary${address ? `, ${address}` : site === MAIN ? "" : `, ${site}`}. ${count(b.floors.length, "floor plan")}${listed ? `, details of ${count(listed, "room")}` : ""}${hours ? ", building hours" : ""} and directions.`,
     h1: `${b.name} (${b.id})`,
@@ -82,7 +83,7 @@ ${plans ? `<h2>Rooms</h2><p class="note">Room numbers are read off the floor pla
     sources: [
       PLANS,
       ...(f ? facts.credits.map((c) => ({ ...c, read: /hours/i.test(c.what) ? facts.hoursFetched : facts.fetched })) : []),
-      ...(BUILDING_UNITS[b.id] ? [SCHULICH] : []), ...(ALSO[b.id] ? [ALSO[b.id]] : []), ...(listed ? rooms.credits : []), ...places.credits.filter((c) => used.has(c.what)),
+      ...(BUILDING_UNITS[b.id] ? [b.id === "KNA" ? CHANGE_ROOMS : SCHULICH] : []), ...(ALSO[b.id] ? [ALSO[b.id]] : []), ...(listed ? rooms.credits : []), ...places.credits.filter((c) => used.has(c.what)),
     ],
   };
 }
