@@ -148,12 +148,14 @@ body:has(.drop-preview) .labels .tag[data-id] {
   background-color: var(--color-background-green);
   color: var(--color-text-green);
 }
-/* the topics on the map: white pills in one row, to the screen's edge, so the last is cut and reads as one of more */
+/* the topics on the map: white pills, on a phone in one row to the screen's edge, so the last is cut and reads as one of more */
 .overlay .ui-strip {
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
-  padding-block: var(--spacing-1);
+  /* a row that scrolls cuts what is outside it: room for the pills' shadows, taken back by the margin */
+  padding-block: var(--spacing-2) var(--spacing-4);
+  margin-block: calc(-1 * var(--spacing-1)) calc(-1 * var(--spacing-3));
 }
 .ui-strip[data-hidden] {
   visibility: hidden;
@@ -197,10 +199,14 @@ body:has(.drop-preview) .labels .tag[data-id] {
     left: var(--spacing-4);
     max-height: calc(100dvh - 2 * var(--spacing-4));
   }
-  /* past the card's edge, over the map */
-  .ui-strip {
-    width: max-content;
-    max-width: calc(100vw - 2 * var(--spacing-4));
+  /* all of them, in rows as wide as the search card; the map takes the pointer between them */
+  .overlay .ui-strip {
+    flex-wrap: wrap;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .ui-pill {
+    pointer-events: auto;
   }
   .overlay .ui-locate {
     bottom: var(--spacing-4);

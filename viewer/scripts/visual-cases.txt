@@ -77,3 +77,6 @@ snow-storm ?shot&quality=high&off=labels&time=13:00&date=01-13&weather=-12,snow#
 ground-close-plaza ?shot&quality=high&time=13:00&date=07-01&weather=20&off=labels#cam=-60,60,40,55,0 the paving by TFDL went flat beige up close: the aerial's grey and marks must stay on paths and plazas
 ground-close-road ?shot&quality=high&time=13:00&date=07-01&weather=20&off=labels#cam=-250,-330,60,55,0 road lines were washed out under the aerial: white and yellow lines must read against the asphalt
 closed-lot13 ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-245,-140,230,50,0 the area the university lists as closed for construction was not drawn; red hatching inside a red outline that follows the ground, with its Closed area tag
+chip-shadows ?quality=high&time=17:20&date=01-13&weather=-12,snow#cam=-600,-200,500,14,0 the shadows of the topic chips ended in a straight line, a dark band under the row; each fades out round its own chip
+chips-desktop ?quality=high&time=13:00&date=07-15&weather=20#cam=-245,-140,500,40,0 the topic chips ran in one row across the whole map on a desktop; they wrap under the search card, no wider than it
+chip-shadows-phone ?quality=high&phone=1&time=17:20&date=01-13&weather=-12,snow#cam=-600,-200,500,14,0 the same on a phone
