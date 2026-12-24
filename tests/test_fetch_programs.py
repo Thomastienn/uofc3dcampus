@@ -47,7 +47,8 @@ def test_choices():
     items = plan["terms"][0]["items"]
     assert [i["any"] for i in items] == [[{"courses": ["MATH 249"]}, {"courses": ["MATH 265"]}], [{"courses": ["ARHI 201", "ARHI 203"]}],
                                          [{"set": "s1"}], [{"text": "A course from a list in the calendar"}], [{"text": "Open Option"}]]
-    assert (items[1]["units"], items[1]["note"], items[2]["units"]) == (6, "Both", 3)
+    assert (items[1]["units"], items[1]["note"], items[2]["units"], items[2]["most"]) == (6, "Both", 3, True)
+    assert "most" not in items[1]
     assert d["sets"] == {"s1": {"name": "Science Options", "courses": ["CPSC 231"]}}
 
 
@@ -60,6 +61,32 @@ def test_guides():
         "CPSCBSC": [{"edition": "2026-27", "url": CPSC[0]}, {"edition": "2026-27", "visual": True, "url": science[1][0]}],
         "MATHBSC": [{"edition": "2026-27", "part": science[3][1], "url": science[3][0]}]}
     assert [u["words"] for u in d["unread"]] == ["BSc in Nothing"]
+
+
+def test_which_programs():
+    maps = [degree_map("Plan", [{"year": "Year 1", "requirements": [req(("courses", "1"))]}])]
+    d = fp.build(raw([program("CPSCBSC", "Bachelor of Science (BSc) in Computer Science"), program("OLD", "Bachelor of Arts (BA) in Development"),
+                      program("NEW", "Bachelor of Arts (BA) in Development", maps), program("CERT", "Teaching Certificate"), program("MIN", "Minor in Data", maps)], [CPSC]), COURSES)
+    assert [p["code"] for p in d["programs"]] == ["CPSCBSC", "MIN", "NEW"]  # no twin without a plan, no bare certificate
+
+
+def test_links():
+    page = '<p><a class="x" href="/files/F26-CPSC-Guide.pdf"><strong>BSc in&nbsp;Computer Science</strong></a> <a href="/about">About</a></p>'
+    assert fp.links(page, fp.SCIENCE) == [("https://science.ucalgary.ca/files/F26-CPSC-Guide.pdf", "BSc in Computer Science")]
+
+
+def test_every_page_is_fetched(monkeypatch):
+    maps = [degree_map("Plan", [{"year": "Year 1", "requirements": [req(("courseSets", "s1"))]}])]
+    programs = [program(str(i), "Bachelor", maps) for i in range(3)]
+
+    def get(url, body=None):
+        if "/programs/search" in url:
+            skip = int(url.split("skip=")[1].split("&")[0])
+            return json.dumps({"listLength": 3, "data": programs[skip:skip + 2]})
+        return json.dumps({"v1": {"courseSetGroupId": "s1"}}) if "courseSets" in url else ""
+    monkeypatch.setattr(fp, "get", get)
+    got = fp.fetch("2026-12-23")
+    assert [p["code"] for p in got["programs"]] == ["0", "1", "2"] and got["sets"] == [{"courseSetGroupId": "s1"}]
 
 
 def test_edition():

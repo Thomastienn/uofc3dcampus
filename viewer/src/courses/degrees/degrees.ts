@@ -6,8 +6,8 @@ import type { CourseIndex, CourseRef } from "../courses.ts";
 
 /** courses: all of them. set: some courses of a list. */
 export type Choice = { courses: string[] } | { set: string } | { text: string };
-/** any: one choice is enough. */
-export interface Item { any: Choice[]; units?: number; note?: string; area?: string; grade?: string; critical?: boolean }
+/** any: one choice is enough. most: units is the most it takes. */
+export interface Item { any: Choice[]; units?: number; most?: boolean; note?: string; area?: string; grade?: string; critical?: boolean }
 /** term: null where the plan gives the year only. */
 export interface PlanTerm { year: number; term: string | null; items: Item[] }
 export interface Plan { name: string; note?: string; terms: PlanTerm[] }
@@ -80,7 +80,8 @@ export function linesOf(item: Item, sets: Sets): Line[] {
   return item.any.flatMap((c, i): Line[] => {
     const join = i ? { join: "or" as const } : {};
     if ("courses" in c) return c.courses.map((course, j) => ({ ...(j ? { join: "and" as const } : join), course }));
-    const set = "set" in c ? sets[c.set] : undefined, text = unitsOf(units, set?.name ?? ("text" in c ? c.text : ""), !!set);
+    const set = "set" in c ? sets[c.set] : undefined, said = unitsOf(units, set?.name ?? ("text" in c ? c.text : ""), !!set);
+    const text = item.most && units && said.startsWith(`${units} units`) ? `Up to ${said}` : said;
     units = undefined;
     return [{ ...join, text, courses: set?.courses ?? [] }];
   });
@@ -101,10 +102,11 @@ export const newestEdition = (f: ProgramsFile) => f.programs.flatMap((p) => p.gu
 export function degreeSources(f: ProgramsFile, p: Program): FactSource[] {
   const date = readOn(f.fetched), pages = f.credits.filter((c) => p.guides.some((g) => new URL(g.url).host === new URL(c.url).host));
   // the calendar dates a few old programs from 1901
-  const from = p.effective > "2000" ? `This version of the program applies from ${readOn(p.effective).slice(5)}.` : undefined;
+  const from = [p.plans.length > 0 && "The plan is in the calendar's public data. The web page linked here lists the requirements and may not show it.",
+    p.effective > "2000" && `This version of the program applies from ${readOn(p.effective).slice(5)}.`].filter(Boolean).join(" ") || undefined;
   return [
     { what: "Year-by-year plan", kind: p.plans.length ? "fact" : "unknown", source: f.credits[0].source, url: p.url, date, note: from },
-    ...pages.map((c) => ({ what: "Program guides", kind: "fact" as const, source: c.source, url: c.url, date, note: "We link to these files and do not check them against the calendar." })),
+    ...pages.map((c) => ({ what: "Program guides", kind: "fact" as const, source: c.source, url: c.url, date, note: "These files and the calendar's plan can differ." })),
   ];
 }
 

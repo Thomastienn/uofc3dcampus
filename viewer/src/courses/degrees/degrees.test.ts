@@ -73,6 +73,7 @@ test("units are said once, and never more than the list's own as this year's", (
 
 test("each kind of choice has its own lines", () => {
   const sets = { s: { name: "List A", courses: ["GEOG 254"] }, t: { name: "List B", courses: [] } }, lines = (any: Item["any"], units?: number) => linesOf({ any, units }, sets);
+  assert.deepEqual(linesOf({ any: [{ text: "Open Option" }], units: 3, most: true }, sets), [{ text: "Up to 3 units: Open Option", courses: [] }]);
   assert.deepEqual(lines([{ courses: ["MATH 249"] }, { courses: ["MATH 265"] }]), [{ course: "MATH 249" }, { join: "or", course: "MATH 265" }]);
   assert.deepEqual(lines([{ courses: ["ANTH 201", "ANTH 203"] }], 6), [{ course: "ANTH 201" }, { join: "and", course: "ANTH 203" }]);
   assert.deepEqual(lines([{ set: "s" }, { set: "t" }], 6), [{ text: "6 units from List A", courses: ["GEOG 254"] }, { join: "or", text: "List B", courses: [] }]);

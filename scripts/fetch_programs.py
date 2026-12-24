@@ -7,10 +7,10 @@ scripts/build_sources.py. --raw: rebuild from the local copy, no fetch)
 
 Every field the calendar gives goes to local/coursedog/programs.json, kept out of git. It names courses by id: local/coursedog/courses.json
 (fetch_courses.py) says which they are.
-- programs: every degree, and every other program with a plan. effective: the day this version of it starts to apply
-- plans: only those the calendar shows. terms: in its order; term is null when the plan gives the year only
+- programs: every program with a plan, and the undergraduate degrees without one. effective: the day this version of it starts to apply
+- plans: only those marked for the calendar. Its web pages did not show them on 2026-12-23, and the Science guides differ from some. terms: in its order; term is null when the plan gives the year only
 - items: what to take. any: the choices, one is enough. A choice is courses (all of them), a set (some of its courses) or text.
-  units: how many, where it says so. note: its words
+  units: how many, where it says so; most: that many or fewer. note: its words
 - sets: lists of courses the plans choose from. courses is empty where the calendar gives a rule, not a list
 - guides: PDFs, never opened. edition: the school year in the file's name. part: the concentration or combined degree it is for, when
   that is less than the program. visual: drawn as a chart
@@ -35,7 +35,7 @@ API = "https://app.coursedog.com/api/v1/cm/ucalgary_peoplesoft/"
 ACTIVE = {"condition": "and", "filters": [{"name": "status", "inputType": "select", "group": "program", "type": "is",
                                             "value": "Active", "customField": False}]}
 PAGE, PAUSE = 500, 1.5
-NOT_DEGREES = {"MIN", "Minor", "EMC", "COI"}  # minors, embedded certificates, co-op and internship
+DEGREE = re.compile(r"Bachelor|Doctor|Juris")  # what a degree's name starts with: not a minor, a certificate, or first-year engineering
 SCIENCE = "https://science.ucalgary.ca/current-students/undergraduate/program-guides"
 KINESIOLOGY = "https://kinesiology.ucalgary.ca/current-students/undergraduates/degree-requirements"
 DESIGN = "https://sapl.ucalgary.ca/current-students/undergraduate/bachelor-design-city-innovation/bdci-degree-planning"
@@ -144,7 +144,8 @@ def choice(x, codes, sets):
 def item(r, codes, sets):
     units, note = r.get("actualCredits") or {}, text(r["courseRequirementGroupFreeText"])
     n = units.get("min") or units.get("max")
-    return {"any": [choice(x, codes, sets) for x in r["requirementSelect"]], **({"units": n} if n else {}), **({"note": note} if note else {}),
+    return {"any": [choice(x, codes, sets) for x in r["requirementSelect"]], **({"units": n} if n else {}),
+            **({"most": True} if n and not units.get("min") else {}), **({"note": note} if note else {}),
             **({"area": r["area"]} if r["area"] else {}), **({"grade": r["minimumGrade"]} if r["minimumGrade"] else {}),
             **({"critical": True} if r.get("criticality") else {})}
 
@@ -164,11 +165,14 @@ def build(raw, courses):
     for p in raw["programs"]:
         plans = [plan(m, codes, sets) for m in p["degreeMaps"] or [] if m.get("displayedInCatalog")]
         plans = [m for m in plans if m["terms"]]
-        degree = p["career"].startswith("Undergraduate") and p["type"] not in NOT_DEGREES and p["catalogDisplayName"]
+        degree = p["career"].startswith("Undergraduate") and DEGREE.match(p["catalogDisplayName"] or "")
         if plans or degree:
             rows.append({"code": p["code"], "name": " ".join((p["catalogDisplayName"] or p["longName"]).split()), "career": p["career"].split()[0],
                          "departments": p["departments"], "effective": p["effectiveStartDate"], "url": f"{SITE}/programs/{p['programGroupId']}",
                          "plans": plans, "guides": posted.get(p["code"], [])})
+    # the calendar keeps an old code of a degree beside its new one: the one with the plan is the one to show
+    planned = {p["name"] for p in rows if p["plans"]}
+    rows = [p for p in rows if p["plans"] or p["name"] not in planned]
     used = {x["set"] for p in rows for m in p["plans"] for t in m["terms"] for i in t["items"] for x in i["any"] if "set" in x}
     return {"formatVersion": 1, "fetched": raw["fetched"], "credits": CREDITS, "programs": sorted(rows, key=lambda p: p["code"]),
             "sets": {i: sets[i] for i in sorted(used)}, "unread": unread}

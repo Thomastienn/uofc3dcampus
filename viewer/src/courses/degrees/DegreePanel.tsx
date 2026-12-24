@@ -74,7 +74,7 @@ export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDeg
     <VStack gap={4} ref={body}>
       <VStack gap={3} data-peek>
         <Header title={field} sub={credential} onClose={onClose} />
-        {plan ? <Text type="supporting">A suggested order, not a fixed schedule.</Text> : <Text>The calendar gives no year-by-year plan for this program.</Text>}
+        {plan ? <Text type="supporting">{`A suggested order, not a fixed schedule.${guides ? " The faculty's own guide, below, can differ." : ""}`}</Text> : <Text>The calendar gives no year-by-year plan for this program.</Text>}
         {names.length > 1 && <Selector size={size} label="Plan" value={String(open.plan)} hasSearch={names.length > 10} options={names.map((label, i) => ({ value: String(i), label }))}
           // whole, as long names differ at their end
           renderOption={(o) => <VStack paddingBlock={1}><Text>{o.label}</Text></VStack>}
