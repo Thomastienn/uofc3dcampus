@@ -22,13 +22,17 @@ const onFloor = (level: string) => floorSay(level).replace("Floor", "floor");
 /** What a link opens: say is one sentence, pic the code of its picture. */
 interface Thing { name: string; say: string; pic?: string }
 /** dist/share.json. things: rooms with known facts, places, car parks, residences and art by their name in a link, lower case. */
-export interface ShareIndex { buildings: Record<string, { name: string; levels: string[]; say: string }>; things: Record<string, Thing> }
+export interface ShareIndex { buildings: Record<string, { name: string; levels: string[]; rooms: string[]; say: string }>; things: Record<string, Thing> }
+
+/** Who can park, the public first, two kinds at most: a chat cuts a longer line. */
+const lotSay = (l: Lot) => [...l.kinds].sort((a, b) => +(a.public === "no") - +(b.public === "no")).slice(0, 2)
+  .map((k) => `${k.label}${k.rate ? `: ${k.rate}` : ""}`.replace(/\.$/, "")).join(". ") || (l.attrs?.DETAILS ?? "Who can park is not stated");
 
 export function shareIndex(all: Building[], facts: Record<string, RoomFacts>, places: Place[], lots: Lot[], pics: ReturnType<typeof pictured>): ShareIndex {
   const names = Object.fromEntries(all.map((b) => [b.id, b.name])), things: ShareIndex["things"] = {};
   const inside = (b: string | null, floorId?: string | null) => (b ? ` in ${names[b] ?? b}${floorId ? `, ${onFloor(floorId.split("/")[1].slice(1))}` : ""}` : " on campus");
   for (const p of pics) if (p.full) things[p.full.toLowerCase()] = { name: p.name, say: `${p.sub}.`, pic: p.code };
-  for (const l of lots) things[lotName(l).toLowerCase()] = { name: lotName(l), say: `Parking. ${l.kinds.map((k) => k.label + (k.rate ? ` ${k.rate}` : "")).join(". ") || (l.attrs?.DETAILS ?? "Who can park is not stated")}.` };
+  for (const l of lots) things[lotName(l).toLowerCase()] = { name: lotName(l), say: `Parking. ${lotSay(l)}.` };
   for (const p of places) {
     const key = p.name.toLowerCase(), kind = p.type && p.type !== p.name ? p.type : PLACE_LABELS[p.kind];
     // a link with a name several places have opens the one nearest the view: say only what holds for all
@@ -39,7 +43,7 @@ export function shareIndex(all: Building[], facts: Record<string, RoomFacts>, pl
     if (f) things[`${b.id} ${r}`.toLowerCase()] = { name: `Room ${b.id} ${r}`, say: `${typeLabel(f) ?? "Room"}${seats ? ` with ${seats} seats` : ""}${inside(b.id, floorId)}.`, pic: b.id };
   }
   return {
-    buildings: Object.fromEntries(all.map((b) => [b.id, { name: b.name, levels: b.floors.map((f) => f.level), say: `See its ${b.floors.length === 1 ? "floor plan" : `${b.floors.length} floors`} and find a room.` }])),
+    buildings: Object.fromEntries(all.map((b) => [b.id, { name: b.name, levels: b.floors.map((f) => f.level), rooms: Object.values(b.rooms).flat(), say: `See its ${b.floors.length === 1 ? "floor plan" : `${b.floors.length} floors`} and find a room.` }])),
     things,
   };
 }
@@ -50,8 +54,8 @@ function find(text: string, { buildings, things }: ShareIndex): Thing | null {
   if (known) return known;
   const id = Object.keys(buildings).find((b) => b.toLowerCase() === key || buildings[b].name.toLowerCase() === key);
   if (id) return { name: `${buildings[id].name} (${id})`, say: buildings[id].say, pic: id };
-  const [, code, room] = /^([A-Z]{2,5}) ([A-Z]{0,2}\d{1,4}[A-Z]{0,2})$/.exec(text.trim().toUpperCase()) ?? [];
-  return code && Object.hasOwn(buildings, code) ? { name: `Room ${code} ${room}`, say: `In ${buildings[code].name}.`, pic: code } : null;
+  const [code, room] = text.trim().toUpperCase().split(" ");
+  return Object.hasOwn(buildings, code) && buildings[code].rooms.includes(room) ? { name: `Room ${code} ${room}`, say: `In ${buildings[code].name}.`, pic: code } : null;
 }
 
 /** The card of a link (camera/link.ts reads the same parameters); null for one that opens nothing we can name. */

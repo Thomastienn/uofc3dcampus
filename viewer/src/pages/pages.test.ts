@@ -43,6 +43,12 @@ test("a building's page says its address, hours, rooms with seats and other room
   assert.ok(isRoom("205A") && isRoom("B12") && !isRoom("200X"));
 });
 
+test("a building's page shows its picture, to a chat too; a topic's page has none", () => {
+  const ms = page("/buildings/ms/"), food = page("/food/");
+  assert.ok(ms.includes('<img src="/share/MS.jpg"') && ms.includes('og:image" content="https://uofcmap.com/share/MS.jpg"'));
+  assert.ok(!food.includes("<img") && food.includes('og:image" content="https://uofcmap.com/og.jpg"'));
+});
+
 test("two blocks on one Facilities page each get their own address", () => {
   const [a, b] = ["/buildings/kna/", "/buildings/knb/"].map(page);
   assert.ok(a.includes("<dd>121 University Court NW, Calgary") && b.includes("<dd>376 Collegiate Blvd NW, Calgary"));

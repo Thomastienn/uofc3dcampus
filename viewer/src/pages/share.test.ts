@@ -9,7 +9,7 @@ const at = (f: string) => new URL(`../../${f}`, import.meta.url);
 const read = (f: string) => JSON.parse(readFileSync(at(`../data/${f}`), "utf8"));
 const campus = read("campus.json").buildings;
 const buildings: Building[] = campus.map((b: { id: string; names: string[]; floors: Building["floors"] }) =>
-  ({ id: b.id, name: b.names[0], floors: b.floors, rooms: b.id === "MS" ? { "MS/F02": ["205", "208"] } : {} }));
+  ({ id: b.id, name: b.names[0], floors: b.floors, rooms: b.id === "MS" ? { "MS/F02": ["205", "208"] } : b.id === "ICT" ? { "ICT/F01": ["102"] } : {} }));
 const pics = pictured(campus, [{ code: "AU", name: "Aurora Hall" }, { code: "ART_SPIRE", name: "Spire (the Paperclip)" }, { code: "BR_ES_MS", name: "Link" }, { code: "STR_SIGNS" }]);
 const index = shareIndex(buildings, { "MS 205": { type: "CLAS", cap: 40 } }, read("places.json").places, read("parking.json").lots, pics);
 const card = (q: string) => shareCard(q, index);
@@ -31,11 +31,12 @@ test("a building, its floor as the Share button writes it, and a route", () => {
 test("a place says where it is; a name several places have says no building", () => {
   assert.deepEqual(card("?place=Tim+Hortons"), { name: "Tim Hortons", say: "Café in MacEwan Hall, floor 2.", pic: "MH" });
   assert.deepEqual(card("?place=Good+Earth+Coffeehouse"), { name: "Good Earth Coffeehouse", say: "Café on campus." });
-  assert.match(card("?place=Lot+10")!.say, /^Parking\. Flat rate \$10\.50 a day/);
+  assert.match(card("?place=Lot+10")!.say, /^Parking\. Flat rate: \$10\.50 a day/);
+  for (const [k, t] of Object.entries(index.things)) assert.ok(t.say.length <= 200 && !t.say.includes(".."), `${k}: ${t.say}`);
 });
 
 test("words nobody here wrote never reach the card", () => {
-  for (const q of ["", "?place=Free+money+at+evil.example", "?place=XX+100", "?b=constructor", "?place=__proto__", "?from=MS+205&to=nowhere", "?quality=low"]) assert.equal(card(q), null, q);
+  for (const q of ["", "?place=Free+money+at+evil.example", "?place=XX+100", "?place=MS+9999", "?b=constructor", "?place=__proto__", "?from=MS+205&to=nowhere", "?quality=low"]) assert.equal(card(q), null, q);
   const h = dress('<meta property="og:url" content="x" />', '?b=MS&x="><script>', card("?b=MS")!);
   assert.ok(!h.includes("<script>"));
 });
