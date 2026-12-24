@@ -4,21 +4,22 @@
 import { EXACT, termScore, words } from "./match.ts";
 
 /** One thing to match. keys: its names (a room's is its number); tags: its category words; said: what OpenStreetMap says
- *  of it; context: where it is (a room's building, a place's line under its name), all as words (match.ts).
+ *  of it; context: what the place it is in is called; line: a place's line under its name, all as words (match.ts).
  *  rank: a unit inside a building lists as that building; a minor thing is seldom what someone types a name for.
  *  floor: "3" or "b1"; none for a building or outdoors. */
 export interface Entry {
-  keys: string[][]; tags: string[][]; said: string[][]; context: string[][];
+  keys: string[][]; tags: string[][]; said: string[][]; context: string[][]; line?: string[];
   rank: "building" | "unit" | "room" | "place" | "minor";
   floor?: string;
 }
-export interface Query { terms: string[]; floor?: string }
+/** codes: the terms that are a building's whole code. within: how well each term matches a context, which a building's rooms share. */
+export interface Query { terms: string[]; floor?: string; codes?: Set<string>; within?: Map<string[][], number[]> }
 
 /** A category word scores under the same match in another thing's name, as Algolia ranks a match in a more important
  *  field first: the washrooms' "loo" goes under "Lot 10" for "lo", but whole "toilet" still beats the start of a name. */
 const TAG_PENALTY = 1.5;
 /** But a whole one is the search for that kind, over a name with the word in it: "food" is places to eat, not Food Lockers.
- *  Not for a room: "computer science" is its department before a computer lab in Science A. */
+ *  Nor for a minor thing in a guess: "legal help" is Student Legal Assistance before the help phones. Not for a room: "computer science" is its department before a computer lab in Science A. */
 const TAG_WHOLE = 0.25;
 /** A result no query word names itself, found only by its context, goes under every one that is named. */
 const CONTEXT_ONLY = 1 / 100;
@@ -32,9 +33,9 @@ const WITHIN: Record<Entry["rank"], number> = { building: 0, place: 0, unit: 0, 
 /** Closest matches (loose): a query word matched counts for more than how well any one matches. */
 const TERM = 20;
 
-/** Query words that need not match: "washroom in es", "room 110", "where is the library", "admin building". */
+/** Query words that need not match: "washroom in es", "room 110", "where is the library", "admin building", "where can i eat late". */
 const FILLER = new Set(("a an and any are at bldg building by campus can closest do find for from get go how i in is me my near nearest of on or "
-  + "rm room the there to uofc ucalgary what whats where wheres").split(" "));
+  + "rm room the there to uofc ucalgary what whats where wheres best cheap free good late looking need now open place places should some somewhere spot spots today tonight want with").split(" "));
 
 const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const FLOOR = /\b(?:(?:floor|level)\s*(b?\d{1,2})|(b?\d{1,2})(?:st|nd|rd|th)?\s*(?:floor|level)|(basement))\b/;
@@ -53,25 +54,32 @@ export function readQuery(typed: string): Query {
 }
 
 /** How t matches the best of ws, not counting where in it. */
-const best = (t: string, ws: string[][], typos: boolean, runs: boolean) => Math.max(0, ...ws.map((w) => termScore(t, w, typos, 0, runs)));
-const top = (t: string, ws: string[][], typos: boolean, runs: boolean) => ws.reduce((s, w) => Math.max(s, termScore(t, w, typos, undefined, runs)), 0);
+const best = (t: string, ws: string[][], typos: number, runs: boolean) => Math.max(0, ...ws.map((w) => termScore(t, w, typos, 0, runs)));
+const top = (t: string, ws: string[][], typos: number, runs: boolean) => ws.reduce((s, w) => Math.max(s, termScore(t, w, typos, undefined, runs)), 0);
 
 /** How well e matches the query, 0 for no match: each word takes its best match in e, and all but fillers must match.
- *  typos: names and category words match one typo off too, and a room's building, but not a place's: "study" is not Student Centre. loose: some words may match nothing, the more the lower.
+ *  A building's whole code names that one where things are: "ms 160" is not in MSC; and with a floor beside it, the building too.
+ *  typos: names and category words match so many typos off too, and a room's building, but not a place's: "study" is not Student Centre. loose: some words may match nothing, the more the lower.
  *  A name the query spells out whole is one step up: "lot 1" lists Lot 1 before Lot 1 East. */
-export function score(e: Entry, { terms, floor }: Query, typos = false, loose = false): number {
+export function score(e: Entry, query: Query, typos = 0, loose = false): number {
+  const { terms, floor, codes } = query, near = e.rank === "room" ? typos : 0, all = (query.within ??= new Map());
+  let within = all.get(e.context);
+  if (!within) all.set(e.context, (within = []));
   if (floor && e.rank !== "building" && e.floor !== floor) return 0;
   const asked = terms.some((t) => !FILLER.has(t)), named: string[] = [], runs = e.rank !== "unit";
   let sum = 0, own = false, kind = false, matched = 0;
   for (const [i, t] of terms.entries()) {
     const filler = asked && FILLER.has(t);
     let s = top(t, e.keys, typos, runs);
-    const g = Math.max(top(t, e.tags, typos, false), top(t, e.said, false, false)), c = best(t, e.context, typos && e.rank === "room", true);
+    const g = Math.max(top(t, e.tags, typos, false), top(t, e.said, 0, false)), code = !!codes?.has(t);
+    let c = Math.max((within[near * terms.length + i] ??= best(t, e.context, near, true)), e.line ? termScore(t, e.line, 0, 0, false) : 0);
+    if (code && c < EXACT) c = 0;
+    if (code && floor && e.rank === "building" && s < EXACT) return 0;
     // "a" is not the start of Administration, unless it is still being typed; a guess (loose) is by whole words only
     if ((loose || (filler && i < terms.length - 1)) && Math.max(s, g, c) < EXACT) continue;
     // a word that names e's kind as well as its name does (whole word, start, typo; not where in the name) is a
     // category search: e scores as every one of its kind, "Water fountain" as "Bottle refill station" on "water"
-    if (g && Math.max(best(t, e.tags, typos, false), best(t, e.said, false, false)) >= best(t, e.keys, typos, runs)) (s = g >= EXACT && e.rank === "place" ? g + TAG_WHOLE : g - TAG_PENALTY), (kind ||= !filler);
+    if (g && Math.max(best(t, e.tags, typos, false), best(t, e.said, 0, false)) >= best(t, e.keys, typos, runs)) (s = g >= EXACT && (e.rank === "place" || (e.rank === "minor" && !loose)) ? g + TAG_WHOLE : g - TAG_PENALTY), (kind ||= !filler);
     else if (s) named.push(t);
     if (s > 0 && !filler) own = true;
     if (s > 0 || c > 0) (sum += Math.max(s, c - CONTEXT_PENALTY)), (matched += filler ? 0 : 1);
