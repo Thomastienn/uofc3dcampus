@@ -1,4 +1,4 @@
-// The route options, folded away under a route and under the reach map: preset, pace, round trip and the fine-tune sliders.
+// The route options, folded away under a route and under the reach map: preset, pace, lit paths, round trip and the fine-tune sliders.
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
@@ -9,7 +9,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Prefs } from "./nav";
-import { insideSay, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "./prefs";
+import { insideSay, LIT, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "./prefs";
 import { Fold } from "../ui/card/Fold";
 import { size } from "../ui/Header";
 import { actions, type UIState } from "../ui/store";
@@ -33,13 +33,13 @@ export function RouteOptions({ s }: { s: UIState }) {
   useEffect(() => setDraft(s.prefs), [s.prefs]);
   const preset = presetOf(draft, s.outdoorMode);
   const set = (p: Prefs, pace: Pace = s.pace, mode?: OutdoorMode) => (setDraft(p), actions.setRoutePrefs(p, pace, mode));
-  const knob = (key: keyof Prefs, label: string, say: (k: number) => string, min = 0, marks?: { value: number; label?: string }[]) => (
+  const knob = (key: "outdoor" | "stairs" | "rooms", label: string, say: (k: number) => string, min = 0, marks?: { value: number; label?: string }[]) => (
     <Slider label={label} description={say(draft[key])} min={min} max={SLIDER_MAX} marks={marks} step={SLIDER_STEP} valueDisplay="none" formatValue={(v) => say(toK(v))}
       value={toSlider(draft[key])} onChange={(v: number) => setDraft({ ...draft, [key]: toK(v) })} onChangeEnd={(v: number) => set({ ...draft, [key]: toK(v) })} />
   );
   const name = PRESETS.find((p) => p.id === preset)?.label ?? "Custom";
   return (
-    <Fold defaultIsOpen={false} icon={SlidersHorizontal} title="Route options" hint={`${name} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace`}>
+    <Fold defaultIsOpen={false} icon={SlidersHorizontal} title="Route options" hint={`${name} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace${draft.dark ? " · Lit paths" : ""}`}>
       <VStack gap={4} paddingBlock={2}>
         <VStack gap={1}>
           <Selector label="Route preference" width="100%" size={size} value={preset === "custom" ? undefined : preset} placeholder="Custom"
@@ -60,6 +60,8 @@ export function RouteOptions({ s }: { s: UIState }) {
             <SegmentedControlItem value="fast" label="Fast" />
           </SegmentedControl>
         </VStack>
+        <Switch label="Lit paths" description="Prefers outdoor paths with lamps, up to three times longer. A guess from lamp positions: brightness is not measured." width="100%" labelPosition="start" labelSpacing="spread"
+          value={!!draft.dark} onChange={(v) => set({ ...draft, dark: v ? LIT : undefined })} />
         {r && !r.busy && (
           <Switch label="Round trip" description="Return to the starting point." width="100%" labelPosition="start" labelSpacing="spread"
             value={r.loop} onChange={(v) => actions.tour(r.from, r.stops, r.listed, v)} />

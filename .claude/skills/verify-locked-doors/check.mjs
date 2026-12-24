@@ -66,7 +66,7 @@ async function main() {
   let seen;
   mock.module(src + "alt.ts", { namedExports: { ...alt, route: (g, ...a) => ((seen = g), alt.route(g, ...a)) } });
   const { navigator, merge, OUTSIDE_MIN } = await import(src + "nav.ts");
-  const { PRESETS, toK, ICY, fastestOutdoor } = await import(src + "prefs.ts");
+  const { PRESETS, toK, ICY, LIT, fastestOutdoor } = await import(src + "prefs.ts");
   const place = (n) => ({ id: n.id, floorId: n.floorId, x: n.point[0], z: n.point[1] });
 
   /** What a check needs of one NavGraph: its shape, which slots need a card, the points that matter, and prices on Prefs. */
@@ -169,10 +169,11 @@ async function main() {
   const c = setup(load(graphs)), { nodes } = c.nav, N = Infinity, cold = toK(1), hard = toK(1);
   const stairs = [...new Set(PRESETS.map((p) => p.prefs.stairs))], rooms = [...new Set(PRESETS.map((p) => p.prefs.rooms))];
   const preset = (o, ice) => stairs.flatMap((s) => rooms.map((r) => [{ outdoor: o, stairs: s, rooms: r }, ice]));
+  const lit = [...preset(0, 1), ...preset(cold, ICY)].map(([p, ice]) => [{ ...p, dark: LIT }, ice]); // Lit paths, in the mildest and worst weather
   const [shard, shards] =(process.argv.find((a) => a.startsWith("--shard="))?.slice(8) ?? "1/1").split("/").map(Number);
   const list = (process.argv.includes("--all")
-    ? [...Array.from({ length: 21 }, (_, i) => toK(i / 20)).flatMap((o) => [...preset(o, 1), ...preset(o, ICY)]), ...preset(fastestOutdoor({ icy: true }), 1)] // every preset in every weather
-    : [...preset(0, 1), ...preset(cold, ICY), [{ outdoor: N, stairs: hard, rooms: N }, 1], [{ outdoor: OUTSIDE_MIN - 1, stairs: hard, rooms: N }, 1], [{ outdoor: hard, stairs: hard, rooms: 0 }, ICY], [{ outdoor: 0, stairs: 0, rooms: 0 }, 1]]).filter((_, i) => i % shards === shard - 1); // the presets in the mildest and worst weather, and corners of the sliders
+    ? [...Array.from({ length: 21 }, (_, i) => toK(i / 20)).flatMap((o) => [...preset(o, 1), ...preset(o, ICY)]), ...preset(fastestOutdoor({ icy: true }), 1), ...lit] // every preset in every weather
+    : [...preset(0, 1), ...preset(cold, ICY), [{ outdoor: N, stairs: hard, rooms: N }, 1], [{ outdoor: OUTSIDE_MIN - 1, stairs: hard, rooms: N }, 1], [{ outdoor: hard, stairs: hard, rooms: 0 }, ICY], [{ outdoor: 0, stairs: 0, rooms: 0 }, 1], ...lit]).filter((_, i) => i % shards === shard - 1); // the presets in the mildest and worst weather, and corners of the sliders
   const step = +(process.argv.find((a) => a.startsWith("--workers="))?.slice(10) ?? Math.max(1, availableParallelism() >> 1));
   if (!c.locked || !c.points.length) { console.log("FAIL no locked door in the data: nothing was checked"); process.exit(1); }
   if (!list.length) { console.log("FAIL no setting in this shard: nothing was checked"); process.exit(1); }
@@ -197,7 +198,7 @@ async function main() {
     }
     const bad = real || suspects || odd || raw.uncharged;
     if (bad) failed++;
-    console.log(bad ? "FAIL" : "ok  ", `outdoor=${say(p.outdoor)} stairs=${say(p.stairs)} rooms=${say(p.rooms)} ice=${say(ice)}: ${real} breaks, ${suspects} suspects, ${raw.uncharged} card doors not charged, longest way round ${Math.round(far)}, ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+    console.log(bad ? "FAIL" : "ok  ", `outdoor=${say(p.outdoor)} stairs=${say(p.stairs)} rooms=${say(p.rooms)} dark=${say(p.dark ?? 0)} ice=${say(ice)}: ${real} breaks, ${suspects} suspects, ${raw.uncharged} card doors not charged, longest way round ${Math.round(far)}, ${((performance.now() - t0) / 1000).toFixed(0)} s`);
     for (const [s, t, cost, free, whole] of worst.sort(worse).slice(0, 3)) {
       const r = find(s, t);
       console.log(`  ${whole ? "" : "suspect, "}${nodes[s].id} to ${nodes[t].id}: takes ${r?.locked.map((n) => n.id).join(", ") || "no card door as a whole route"} at ${Math.round(cost)}, a way without a card costs ${Math.round(free)}`);
