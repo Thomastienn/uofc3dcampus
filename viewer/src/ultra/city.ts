@@ -8,6 +8,7 @@ import type { City, Look } from "../../../city/web/src/city.js";
 import { zoneUniforms } from "../campus/modes/zoneShader";
 import { cuts } from "../campus/plan/cut";
 import { sunAt } from "../life/clock";
+import { lampU } from "../life/light/lampLight";
 import { lookDate } from "../life/hooks";
 import { greenU } from "../life/nature/grass";
 import { litterU } from "../life/nature/litter";
@@ -51,7 +52,7 @@ export function photoCity({ renderer, scene, camera, sun, ground, parts, graphic
       uLeaf: [goldU.value, dropU.value, freshU.value],
       uPlain: [ui.get().layers.textures ? 0 : 1, 0],
       ground: ground.visible, around: shown("surroundings"), trees: shown("trees") ? g.trees : 0, cars: shown("cars") && g.cars > 0,
-      buildings: exterior, cut: cuts, zones: zoneUniforms,
+      buildings: exterior, cut: cuts, lamps: lampU.cfLampMap.value, zones: zoneUniforms,
     };
   }
 

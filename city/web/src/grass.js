@@ -29,6 +29,7 @@ void main() {
   c = mix(c, max(lum(c), .06) * vec3(1.35, 1.12, .66), uCold.z);
   float sv, op; vec3 amb = ambient(vP, vec3(0, 0, 1), sv, op); float sh = sunShadow(vP, vec3(0, 0, 1), 1.), up = vL.x;
   float nl = max(dot(N, SUN), 0.), thr = pow(max(dot(-V, SUN), 0.), 3.); vec3 A = c * amb * (.6 + .5 * up), D = c * SUNE / PI * sh * (nl * (.75 + .5 * up) + thr * .9 * up) + SUNE * sh * .006 * up * ggx(N, V, SUN, .4);
+  D += c * street(vP, N);
   vec3 t = A + D; o = vec4(haze(t, d), .5 * clamp(lum(A) / max(lum(t), 1e-5), 0., 1.));
 }`;
 
