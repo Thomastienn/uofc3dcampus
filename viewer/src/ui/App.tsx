@@ -18,7 +18,7 @@ import { RoutePanel } from "../route/RoutePanel";
 import { SearchBar } from "./search/SearchBar";
 import { ShownPanel } from "./search/ShownPanel";
 import { SettingsScreen } from "./settings/Settings";
-import { actions, leavePreview, previewing, spotKey, ui, type Building, type BuildingRef, type Spot, type UIState } from "./store";
+import { actions, leavePreview, previewing, spotKey, still, ui, type Building, type BuildingRef, type Spot, type UIState } from "./store";
 import { MAX_STOPS } from "../route/tour";
 import { reach } from "../route/reach/live";
 import { ReachPanel } from "../route/reach/ReachPanel";
@@ -56,9 +56,12 @@ const useNarrow = media("(max-width: 640px)");
 const FOLD_PAD = 2, OPEN_PAD = 8;
 
 const back = backCloses(window);
+let shown = ui.get();
+/** The state without each step of a preview (store.ts still); what shows them reads them itself (walkthrough/Steps.tsx useWalk). */
+const settled = () => (shown = still(shown, ui.get()));
 
 export function App() {
-  const s = useSyncExternalStore(ui.subscribe, ui.get);
+  const s = useSyncExternalStore(ui.subscribe, settled);
   const narrow = useNarrow();
   const [settings, setSettings] = useState(false);
   /** Whether the search field holds text (its results are open while it does), and how to empty it. The text itself stays in

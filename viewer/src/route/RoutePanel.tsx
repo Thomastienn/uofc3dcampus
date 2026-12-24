@@ -21,7 +21,7 @@ import { Accessibility, ArrowUp, ChevronDown, ChevronRight, ChevronUp, Clock, Do
 import { useState } from "react";
 import type { GroundLine } from "./ground";
 import { FromButton, fromName } from "./start/FromButton";
-import { Progress, Steps } from "./walkthrough/Steps";
+import { Progress, Steps, useWalk } from "./walkthrough/Steps";
 import { WayStrip } from "./walkthrough/WayStrip";
 import { ALTERNATIVES, minutes, PRESETS, presetOf } from "./prefs";
 import { RouteOptions } from "./RouteOptions";
@@ -215,6 +215,7 @@ function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
 
 /** Where the walker is, and the way out when the route ahead is wrong, blocked or unsafe: a new route around the next stretch. */
 function Underway({ s, w, live = false, onAvoid }: { s: UIState; w: NonNullable<UIState["walk"]>; live?: boolean; onAvoid?: () => void }) {
+  w = useWalk(w);
   return (
     <VStack gap={2} data-peek={live ? "open" : undefined}>
       <Progress s={s} w={w} live={live} />
@@ -229,6 +230,7 @@ function Underway({ s, w, live = false, onAvoid }: { s: UIState; w: NonNullable<
 /** One "Show me the way" button until used, then the `player` (play, scrub, speed; store.ts previewing), where it is and the camera view.
  *  While GPS has the walker (`live`), only the view shows (so GPS navigation can use Follow and Walk), the preview below. */
 function Preview({ s, w, full, onAddStop, player, onOpen }: { s: UIState; w: NonNullable<UIState["walk"]>; full: boolean; onAddStop: () => void; player: boolean; onOpen: () => void }) {
+  w = useWalk(w);
   const replay = !w.playing && w.s >= w.max;
   const preview = (
     <HStack gap={2} vAlign="center">

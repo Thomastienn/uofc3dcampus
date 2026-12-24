@@ -5,10 +5,10 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowUpDown, Building2, DoorOpen, ListOrdered, LocateFixed, LogOut, MapPin, StairsArrowDownLeft, StairsArrowUpRight, Trees, Waypoints, type LucideIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Disc, type Hue } from "../../ui/card/Disc";
 import { Fold } from "../../ui/card/Fold";
-import { actions, type UIState } from "../../ui/store";
+import { actions, ui, type UIState } from "../../ui/store";
 import { minutes } from "../prefs";
 import { stepAt, type Step } from "../steps";
 
@@ -21,8 +21,12 @@ const lookOf = (s: Step): [LucideIcon, Hue] => (s.kind === "stair" || s.kind ===
 /** Metres of the route from s to s + d on the walk's track: the track counts storey heights too, the route's metres do not. */
 const metres = (w: Walk, d: number) => Math.round((d / (w.max || 1)) * w.meters);
 
+/** The walk as it goes on. App and RoutePanel draw with w, from before its latest steps (store.ts still), so that only what shows them draws again. */
+export const useWalk = (w: Walk): Walk => useSyncExternalStore(ui.subscribe, () => ui.get().walk) ?? w;
+
 /** Closed, the first step is read without a tap. `walking`: the step the walker is on is marked, and Progress says the next. A tap on a step moves the preview to it (`onOpen` opens it). */
 export function Steps({ steps, w, walking, onOpen }: { steps: Step[]; w: Walk; walking: boolean; onOpen: () => void }) {
+  w = useWalk(w);
   const { now } = stepAt(steps, w.cum, w.s), [open, setOpen] = useState(false);
   const [icon, hue]: [LucideIcon, Hue] = open || walking ? [ListOrdered, "gray"] : lookOf(steps[0]), more = steps.length - 1;
   return (
