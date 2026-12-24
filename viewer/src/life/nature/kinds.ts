@@ -2,13 +2,19 @@
 // season curves. Each rule is here twice, TS and GLSL, so the tests check the GLSL's thresholds.
 import { MAP_KINDS } from "../../map/ground/osmGround.ts";
 import { PAVING, SURFACES } from "../../map/ground/outdoor.ts";
+import { TONES } from "../../map/ground/paint/paint.ts";
 
 type RGB = readonly [number, number, number];
 
 export const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const WATER = 0.15, PALE = 0.45, SOFT = 0.015, NEAR = 0.01;
+const linear = (h: number) => [h >> 16, (h >> 8) & 255, h & 255].map((v) => toLinear(v / 255));
 /** Plain plaza fills, linear as Batch.fill stores them: the OSM plaza and its paving (outdoor.ts PAVING, SURFACES). */
-const PLAZA = [MAP_KINDS.plaza.color, ...Object.values(PAVING), ...Object.values(SURFACES.plaza!)].map((h) => [h >> 16, (h >> 8) & 255, h & 255].map((v) => toLinear(v / 255)));
+const PLAZA = [MAP_KINDS.plaza.color, ...Object.values(PAVING), ...Object.values(SURFACES.plaza!)].map(linear);
+/** Paint on roads, paths and car parks. */
+const PAINT = Object.values(TONES).map(linear);
+const among = (fills: number[][], [r, g, b]: RGB) => fills.some((p) => Math.hypot(r - p[0], g - p[1], b - p[2]) < NEAR);
+export const isPaint = (c: RGB) => among(PAINT, c);
 /** A map fill's colour (map/osmGround.ts MAP_KINDS: vertex colour bytes / 255, as the shader sees them): water (pale, blue over red: a deeper blue is the paint of
  *  an accessible parking space),
  *  soft ground where snow lies (green over red and blue: grass, woods, pitches, the land), plaza (cleared in part in winter),
@@ -16,16 +22,18 @@ const PLAZA = [MAP_KINDS.plaza.color, ...Object.values(PAVING), ...Object.values
 export function groundKind([r, g, b]: RGB) {
   if (b - r > WATER && b >= g && g > PALE) return "water";
   if (g - Math.max(r, b) > SOFT) return "soft";
-  return PLAZA.some((p) => Math.hypot(r - p[0], g - p[1], b - p[2]) < NEAR) ? "plaza" : "paved";
+  return among(PLAZA, [r, g, b]) ? "plaza" : "paved";
 }
+const amongGlsl = (name: string, fills: number[][]) => `float ${name}(vec3 c) {
+  float p = 0.0;
+  ${fills.map((q) => `p = max(p, step(distance(c, vec3(${q.map((v) => v.toFixed(4)).join(", ")})), ${NEAR}));`).join("\n  ")}
+  return p;
+}`;
 export const GROUND_GLSL = `
 float lifeIsWater(vec3 c) { return step(${WATER}, c.b - c.r) * step(c.g, c.b) * step(${PALE}, c.g); }
 float lifeIsSoft(vec3 c) { return (1.0 - lifeIsWater(c)) * step(${SOFT}, c.g - max(c.r, c.b)); }
-float lifeIsPlaza(vec3 c) {
-  float p = 0.0;
-  ${PLAZA.map((q) => `p = max(p, step(distance(c, vec3(${q.map((v) => v.toFixed(4)).join(", ")})), ${NEAR}));`).join("\n  ")}
-  return p;
-}`;
+${amongGlsl("lifeIsPlaza", PLAZA)}
+${amongGlsl("lifeIsPaint", PAINT)}`;
 
 const LEAF = 1.08, FRUIT = 4;
 /** A tree part's diffuse colour (trim texel x vertex tint, linear): foliage is greener than red or bluer than green (blue spruce,
