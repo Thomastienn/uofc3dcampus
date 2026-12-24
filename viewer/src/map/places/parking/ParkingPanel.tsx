@@ -109,7 +109,7 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
         <Price k={kinds[0]} first />
       </VStack>
       {kinds.slice(1).map((k) => <Price key={k.id} k={k} />)}
-      {year === null ? <LotSeen lot={lot} kind={dayKind(p.terms ?? [], academic, at)} /> : <PastLot lot={lot} photo={photoOf(p, year)} year={year} />}
+      {year === null ? !shut && <LotSeen lot={lot} kind={dayKind(p.terms ?? [], academic, at)} /> : <PastLot lot={lot} photo={photoOf(p, year)} year={year} />}
       {s && (
         <HStack gap={2} vAlign="start">
           <Car size={18} aria-hidden className="ui-fact-icon" />
