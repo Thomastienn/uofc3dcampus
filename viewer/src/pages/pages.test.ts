@@ -1,0 +1,58 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { buildingPage, buildingsPage, isRoom, type Building } from "./building.ts";
+import { llms, sitemap } from "./crawl.ts";
+import { html } from "./page.ts";
+import { datesPage, foodPage, parkingPage, studyPage } from "./topics.ts";
+
+const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../data/${f}`, import.meta.url), "utf8"));
+const facts = read("building_info.json"), places = read("places.json");
+const rooms = { credits: [], rooms: { "MS 205": { type: "CLAS", cap: 40 } } };
+// room numbers for one building only: the plans are up to 12 MB each
+const buildings: Building[] = read("campus.json").buildings.map((b: { id: string; names: string[]; floors: Building["floors"] }) =>
+  ({ id: b.id, name: b.names[0], floors: b.floors, rooms: b.id === "MS" ? { "MS/F02": ["205", "201V", "208"] } : {} }));
+const pages = [buildingsPage(buildings, facts), foodPage(places, buildings), studyPage(places, buildings), parkingPage(read("parking.json")), datesPage(read("academic_dates.json")),
+  ...buildings.map((b) => buildingPage(b, facts, rooms, places))];
+const page = (path: string) => html(pages.find((p) => p.path === path)!);
+
+test("every link between pages leads to a page, and to a section that is there", () => {
+  const paths = new Map(pages.map((p) => [p.path, html(p)]));
+  for (const [from, h] of paths) for (const [, path, id] of h.matchAll(/href="(\/[a-z/]*\/)(?:#(\w+))?"/g)) {
+    assert.ok(paths.has(path), `${from} links to ${path}`);
+    if (id) assert.ok(paths.get(path)!.includes(`id="${id}"`), `${from} links to ${path}#${id}`);
+  }
+});
+
+test("each page has its own title and description, short enough for a result, and JSON-LD that parses", () => {
+  for (const k of ["title", "description", "path"] as const) assert.equal(new Set(pages.map((p) => p[k])).size, pages.length, k);
+  for (const p of pages) {
+    assert.ok(p.description.length <= 200, `${p.path}: ${p.description.length}`);
+    assert.match(p.read, /^\d{4}-\d\d-\d\d$/, p.path);
+    assert.ok(p.sources.length, `${p.path} has no source`);
+    for (const [, json] of html(p).matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) JSON.parse(json);
+    assert.doesNotMatch(html(p), /undefined|\[object|NaN/, p.path);
+  }
+});
+
+test("a building's page says its address, hours, rooms with seats and other room numbers, without the plans' vestibules", () => {
+  const ms = page("/buildings/ms/");
+  for (const s of ["612 Campus Place NW", "M-F 0600-2200", "MS 205", "Classroom", "<td>40</td>", "Other rooms: 208."]) assert.ok(ms.includes(s), s);
+  assert.ok(!ms.includes("201V"));
+  assert.ok(page("/buildings/msc/").includes("Mac Hall"));
+  assert.ok(isRoom("205A") && isRoom("B12") && !isRoom("200X"));
+});
+
+test("two blocks on one Facilities page each get their own address", () => {
+  const [a, b] = ["/buildings/kna/", "/buildings/knb/"].map(page);
+  assert.ok(a.includes("<dd>121 University Court NW, Calgary") && b.includes("<dd>376 Collegiate Blvd NW, Calgary"));
+});
+
+test("text from a source cannot open a tag or close the JSON-LD", () => {
+  const h = html(buildingPage({ id: "X", name: '</script><img src=x onerror="1">', floors: [], rooms: {} }, facts, rooms, places));
+  assert.ok(!h.includes("<img") && h.match(/<\/script>/g)!.length === 2);
+});
+
+test("the sitemap and llms.txt list every page", () => {
+  for (const p of pages) assert.ok(sitemap(pages).includes(`<loc>https://uofcmap.com${p.path}</loc>`) && llms(pages).includes(`(https://uofcmap.com${p.path})`), p.path);
+});

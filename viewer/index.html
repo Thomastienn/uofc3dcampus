@@ -5,7 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
     <!-- pinch is for the map only: a pinch landing on a tag or panel must not zoom the page (iOS ignores user-scalable) -->
     <script>document.addEventListener("gesturestart", (e) => e.preventDefault());</script>
-    <title>UofC Map (unofficial)</title>
+    <title>UofC Map (unofficial): University of Calgary campus map, rooms and directions</title>
+    <meta name="description" content="Find any room at the University of Calgary and walk to it. Free 3D campus map with indoor floor plans, directions, building hours, food, study spots and parking. Student-made, not official." />
+    <!-- every link into the map (?place, ?b, ?from) is this one page to a search engine; the plain pages (src/pages/) are the ones to list -->
+    <link rel="canonical" href="https://uofcmap.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="UofC Map (unofficial)" />
+    <meta property="og:title" content="UofC Map (unofficial): University of Calgary campus map" />
+    <meta property="og:description" content="Find any room at the University of Calgary and walk to it, indoors and out, on a free 3D map." />
+    <meta property="og:url" content="https://uofcmap.com/" />
+    <meta property="og:image" content="https://uofcmap.com/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      [{ "@context": "https://schema.org", "@type": "WebSite", "name": "UofC Map (unofficial)", "alternateName": ["UofC Map", "U of C Map", "UCalgary Map", "University of Calgary campus map"], "url": "https://uofcmap.com/" },
+       { "@context": "https://schema.org", "@type": "WebApplication", "name": "UofC Map (unofficial)", "url": "https://uofcmap.com/", "applicationCategory": "TravelApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript and WebGL",
+         "description": "3D map of the University of Calgary with indoor floor plans, room search and walking directions.", "isAccessibleForFree": true, "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD" } }]
+    </script>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" /> <!-- icon.svg at 180 px with square corners: iOS rounds them itself -->
     <!-- fetched by main.ts right after start; preloading overlaps them with the JS download -->
@@ -44,6 +59,21 @@
   </head>
   <body>
     <div id="app"></div>
+    <noscript>
+      <style>#boot { display: none !important; } main { max-width: 70ch; margin: 0 auto; padding: 1rem; font: 400 1rem/1.5 Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }</style>
+      <main>
+        <h1>University of Calgary campus map (unofficial)</h1>
+        <p>A free 3D map of the U of C with indoor floor plans, room search and walking directions between rooms. The map needs JavaScript. These pages do not:</p>
+        <ul>
+          <li><a href="/buildings/">Building codes, addresses, rooms and hours</a></li>
+          <li><a href="/food/">Food and coffee</a></li>
+          <li><a href="/study/">Study spots</a></li>
+          <li><a href="/parking/">Parking lots and rates</a></li>
+          <li><a href="/dates/">Academic dates</a></li>
+        </ul>
+        <p>Student-made project. Not official, not affiliated with or endorsed by the University of Calgary.</p>
+      </main>
+    </noscript>
     <div id="boot">
       <div class="boot-panel" role="progressbar" aria-label="Loading the campus">
         <svg class="boot-spin" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" /><circle cx="18" cy="18" r="14" stroke-dasharray="33 88" /></svg>

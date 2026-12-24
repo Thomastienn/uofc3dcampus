@@ -154,6 +154,7 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
     about: <>
       <Section title="Campus Finder">
         <Text color="secondary">A student project independent of the University of Calgary. The university does not endorse it.</Text>
+        <Link href="/buildings/">Buildings, food, study spots, parking and dates as plain pages</Link>
       </Section>
       <Divider />
       <Section title="Map data">{MAP_CREDITS.map(credit)}</Section>
