@@ -56,7 +56,7 @@ export function Shortcuts({ onRoute, onTopic, onPlace, onPulse, onNumbers, onMee
               { label: "Campus in numbers", icon: <ChartNoAxesColumn size={16} color="var(--color-icon-cyan)" />, onClick: then(onNumbers) },
             ] },
             ...MORE.map(([title, topics]) => ({ type: "section" as const, title,
-              items: topics.map((t) => ({ label: t.label, icon: <t.icon size={16} color={`var(--color-icon-${t.hue})`} />, onClick: () => onTopic(t) })) })),
+              items: topics.filter((t) => !onRoute || !("open" in t)).map((t) => ({ label: t.label, icon: <t.icon size={16} color={`var(--color-icon-${t.hue})`} />, onClick: "open" in t ? then(() => onTopic(t)) : () => onTopic(t) })) })),
           ]} />
       </Grid>
     </VStack>
