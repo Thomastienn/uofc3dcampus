@@ -19,7 +19,8 @@ export interface Query { terms: string[]; floor?: string; codes?: Set<string>; w
  *  field first: the washrooms' "loo" goes under "Lot 10" for "lo", but whole "toilet" still beats the start of a name. */
 const TAG_PENALTY = 1.5;
 /** But a whole one is the search for that kind, over a name with the word in it: "food" is places to eat, not Food Lockers.
- *  Nor for a minor thing in a guess: "legal help" is Student Legal Assistance before the help phones. Not for a room: "computer science" is its department before a computer lab in Science A. */
+ *  Not for a room: "computer science" is its department before a computer lab in Science A. Nor, in a guess (loose), for a
+ *  minor thing: "legal help" is Student Legal Assistance before the help phones. */
 const TAG_WHOLE = 0.25;
 /** A result no query word names itself, found only by its context, goes under every one that is named. */
 const CONTEXT_ONLY = 1 / 100;

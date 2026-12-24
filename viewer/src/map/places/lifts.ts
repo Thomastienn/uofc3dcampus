@@ -5,8 +5,8 @@ import type { PoiRef } from "../../ui/store.ts";
 
 export const LIFT_WORDS = ["elevator", "lift"];
 
-/** Metres between two shafts of one bank. */
-const BANK = 6;
+/** Metres from the first shaft of a bank to its last: TFDL's three side by side span 6.7, SS's 7.0. */
+const BANK = 8;
 
 /** Each floor's elevators by floor id: [world x, world z, number of the bank in the building], x and z the same on all its floors. */
 export function lifts({ nodes, edges }: Pick<NavGraph, "nodes" | "edges">): Map<string, [number, number, number][]> {

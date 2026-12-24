@@ -275,6 +275,19 @@ test("a theatre on two floors says which way in each row is; an elevator is list
   assert.deepEqual(at("lift st basement"), ["Elevator · ST floor B1 · runs between floors B1 and 01 · 1 m"]);
 });
 
+test("a floor or a room type beside a building's code lists that building's, and no other's", () => {
+  const b = (id: string, name: string, x: number) => ({ id, name, entry: { center: [x, 0] }, floors: ["02", "03"].map((l) => ({ id: `${id}/F${l}`, level: l, y: 0, rooms: [[`${+l}10`, x, 0, `${id}${l}`], [`${+l}11W`, x, 0, `${id}${l}w`, 1]] })) });
+  const c = { buildings: () => [b("MS", "Mathematical Sciences", 200), b("MSC", "MacEwan Student Centre", 10), b("TFDL", "Taylor Family Digital Library", 50), b("HDL", "Taylor Family High Density Library", 9000)],
+    current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, u = campusSearch(c, () => ({ x: 0, z: 0 }));
+  u.setRooms({ "MS 210": { type: "CLAS", cap: 34 }, "MSC 210": { type: "CLAS", cap: 20 } });
+  u.add([{ ...place("food", "A&W", "Food · MSC floor 02", 10), floorId: "MSC/F02" }]);
+  const found = (q: string) => u.search(q).map(name);
+  for (const q of ["ms floor 2", "ms level 2"]) assert.deepEqual(found(q), ["MS", "MS 210", "MS 211W"], q);
+  for (const q of ["tfdl floor 3", "tfdl 3rd floor"]) assert.deepEqual(found(q), ["TFDL", "TFDL 310", "TFDL 311W"], q);
+  assert.deepEqual(found("washroom tfdl 3rd floor"), ["TFDL 311W"]);
+  assert.deepEqual(found("classroom ms"), ["MS 210"]);
+});
+
 test("SS 018 finds the room our plan numbers 18", () => {
   const u = campusSearch({ buildings: () => [building("SS", "Social Sciences", 0, [["18", 0, 0, "a"], ["180", 0, 0, "b"]])], current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, () => ({ x: 0, z: 0 }));
   assert.deepEqual(u.search("ss 018").map(name), ["SS 18"]);
