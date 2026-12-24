@@ -18,7 +18,7 @@ export const walkMin = (w: { meters: number; seconds: number }, pace: Pace) => m
 export const LONG = 40;
 const STAY = 20;
 const OFFER: NearKind[][] = [["food", "cafe"], ["study"]];
-/** shortcut: only the TRY nearest where the break starts are weighed by the whole way, so one nearer the next entry can be missed; weigh those too if it shows */
+/** Places on the way found per break, as the first may close before the stay is over. */
 const TRY = 4;
 
 const places = new Map<string, Hit>();
@@ -45,22 +45,15 @@ async function walk(from: Hit, to: Hit, at: Date): Promise<Walk | null> {
 }
 
 /** The place among those open that adds least to the way, for a stay of STAY. */
-async function pause(w: Walk, kinds: NearKind[], leave: Date, free: number, pace: Pace, id: string): Promise<Pause[]> {
+async function pause(w: Walk, kinds: NearKind[], leave: Date, free: number, id: string): Promise<Pause[]> {
   const after = (min: number) => new Date(leave.getTime() + min * 60_000), shut = new Set([spotKey(w.from), spotKey(w.to)]);
   const open = actions.ofKind(kinds).filter((p) => !shut.has(spotKey(p)) && openAt(p, leave).state === "open");
   // a class on several days has the same break on each: walked to once while the same places are open
-  const { near, on } = await once(["pause", id, spotKey(w.from), spotKey(w.to), ...open.map(spotKey)], () => inTurn(async () => {
-    const near = await actions.walksFrom(w.from, open, TRY, leave);
-    return { near, on: await actions.walksTo(near.map((n) => n.place), w.to, leave) };
-  }));
-  const all = near.flatMap(({ place, walk }): Pause[] => {
-    const next = on.find((o) => o.place === place);
-    if (!next) return [];
-    const there = walkMin(walk, pace), back = walkMin(next.walk, pace);
+  const { found } = await once(["pause", id, spotKey(w.from), spotKey(w.to), ...open.map(spotKey)], () => inTurn(() => actions.detours(w.from, [w.to], false, open, { n: TRY, leave })));
+  return found.flatMap(({ place, stop, there, on }): Pause[] => {
     const then = openAt(place, after(there + STAY)); // still open once there for a while
-    return free - there - back >= STAY && then.state === "open" ? [{ place, stop: walk.end, there, on: back, until: then.until }] : [];
-  });
-  return all.length ? [all.reduce((a, b) => (b.there + b.on < a.there + a.on ? b : a))] : [];
+    return free - there - on >= STAY && then.state === "open" ? [{ place, stop, there, on, until: then.until }] : [];
+  }).slice(0, 1);
 }
 
 const known = new Map<string, Promise<unknown>>();
@@ -80,6 +73,6 @@ export const walkBetween = (s: UIState, from: Hit, to: Hit, at: string) =>
   once(["walk", hitKey(from), hitKey(to), at, basis(s)], () => inTurn(() => walk(from, to, fromCampusIso(at))));
 /** What to do in a break of `free` minutes with this walk in it: something to eat, then somewhere to study; none in a short one. */
 export const pausesOn = async (s: UIState, w: Walk, at: string, free: number) =>
-  (free < LONG ? [] : (await Promise.all(OFFER.map((kinds) => pause(w, kinds, fromCampusIso(at), free, s.pace, basis(s) + kinds)))).flat());
+  (free < LONG ? [] : (await Promise.all(OFFER.map((kinds) => pause(w, kinds, fromCampusIso(at), free, basis(s) + kinds)))).flat());
 /** The two ends of an entry's leg are one place. */
 export const samePlace = (a: Entry, b: Entry) => !!a.place && a.place.key === b.place?.key;

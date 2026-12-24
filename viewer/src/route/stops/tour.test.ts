@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { NavNode } from "../../../schema/floorplan";
-import type { Found } from "./options.ts";
+import type { NavNode } from "../../../../schema/floorplan";
+import type { Found } from "../options.ts";
 import { trip, visitOrder } from "./tour.ts";
 
 const INF = Infinity;
@@ -55,6 +55,7 @@ test("trip: the shortest order, the listed order, and back to the start; legs jo
   assert.equal(short.meters, 30);
   assert.deepEqual(short.nodes.map((n) => n.id), ["p0", "p2", "p3", "p1"]);
   assert.equal(short.legs.length, 3);
+  assert.deepEqual(short.at.map((w) => w.meters), [10, 20, 30]);
   const listed = trip(line(xs), 4, true, false)!;
   assert.deepEqual(listed.order, [1, 2, 3]);
   assert.equal(listed.meters, 60);
