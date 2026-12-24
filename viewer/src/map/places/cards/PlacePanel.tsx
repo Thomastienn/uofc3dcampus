@@ -1,5 +1,7 @@
 // The card of a place or room picked in search or on the map: what can be done with it, then what is known about it.
+import { Button } from "@astryxdesign/core/Button";
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
+import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowLeft, MapPinCheck, Navigation, PersonStanding, Plus, SquareParking, Waypoints } from "lucide-react";
 import { BookSection } from "../../../booking/BookSection";
@@ -7,6 +9,7 @@ import { placeQuery } from "../../../camera/link";
 import { OsmDetails, OsmMore } from "../../../campus/facts/OsmDetails";
 import { PlaceSources } from "../../../campus/facts/PlaceSources";
 import { PlaceFacts, Recreation, RoomDetails, RoomPhotos } from "../../../campus/facts/RoomFacts";
+import { readOn } from "../../../campus/facts/sources";
 import { MAIN } from "../../../campus/sites";
 import { PlaceFindings } from "../../../findings/FindingGroups";
 import { reach } from "../../../route/reach/live";
@@ -20,13 +23,18 @@ import { spotSub } from "./SpotItem";
 
 /** onBack: picked while a route is on, so Directions keeps the route's start. */
 export function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onAdd?: () => void; onBack?: () => void }) {
-  const { canExplore, campus, drone } = ui.get();
+  const { canExplore, campus, drone, credits } = ui.get();
+  const read = "kind" in place && credits.find((c) => c.what === place.credit)?.read;
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   return (
     <VStack gap={4}>
       <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} onClose={actions.clearPlace} share={placeQuery(place)} />
       <VStack gap={3} data-peek="open">
-        <ActionRow actions={[
+        {"kind" in place && place.kind === "closed" ? <>
+          <Text>Routes go around this area, unless there is no other way.</Text>
+          <Text type="supporting" color="secondary">{`Listed on the university’s map${read ? `, ${readOn(read)}` : ""}. It gives no end date.`}</Text>
+          {onBack && <Button size={size} label="Back to route" variant="secondary" width="100%" icon={<ArrowLeft size={16} />} onClick={onBack} />}
+        </> : <ActionRow actions={[
           { label: onBack ? "Go here" : "Directions", hint: onBack ? "Route here instead" : undefined, icon: Navigation, onClick: onDirections },
           onAdd && { label: "Add stop", icon: Plus, onClick: onAdd },
           !onBack && canExplore && !drone && campus === MAIN && { label: "3D view", hint: "Walk here in 3D", icon: PersonStanding, onClick: () => actions.setExplore(true) },
@@ -34,7 +42,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack
           exactSpot(place) && { label: "I'm here", hint: "Set your position to this place", icon: MapPinCheck, onClick: () => actions.imHere(place) },
           !onBack && !("kind" in place && place.within && !place.floorId) && { label: "Reach", hint: "See how far you can walk from here", icon: Waypoints, onClick: () => reach.open(place) },
           onBack && { label: "Back", hint: "Back to route", icon: ArrowLeft, onClick: onBack },
-        ]} />
+        ]} />}
         <PlaceFacts place={place} />
       </VStack>
       {lot && <LotFacts lot={lot} p={parking!} />}

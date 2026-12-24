@@ -47,7 +47,7 @@ export interface RoomRef {
 
 /** A named place that is not a room (bus stop, station, car park, artwork, sports field, food, shop, residence...), in world metres. */
 export interface PoiRef {
-  kind: "stop" | "station" | "lot" | "loop" | "water" | "microwave" | "here" | "entrance" | "count" | PlaceKind | PointKind; // entrance: a building's way in, where a walk to the building ends
+  kind: "stop" | "station" | "lot" | "loop" | "closed" | "water" | "microwave" | "here" | "entrance" | "count" | PlaceKind | PointKind; // entrance: a building's way in, where a walk to the building ends
   name: string;
   /** What it is, e.g. "Bus stop 5408 · Routes 9, 20". */
   sub: string;
@@ -65,7 +65,7 @@ export interface PoiRef {
   placeId?: string;
   /** Where it was read from: the `what` of one of UIState.credits. */
   credit?: string;
-  /** A walking loop's line, [x, z] (map/places/loops.ts draws it); x and z are a point on it. */
+  /** A walking loop's line, [x, z] (map/places/loops.ts draws it); x and z are a point on it. A closed area's outline too (closedAreas.ts). */
   path?: [number, number][];
 }
 
@@ -104,7 +104,8 @@ export interface UIState {
   linkMiss: string;
   /** A search's spots pinned on the map all at once (Show all on map): its query and its spots, nearest first; open: only these are pinned, the ones open now. */
   shown: { q: string; spots: Spot[]; open?: Spot[] } | null;
-  /** A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, the emergency exits it leaves by, and the other ways offered until the walk starts.
+  /** `areas`: the notes of the closed construction areas it crosses, as there is no other way.
+   *  A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, the emergency exits it leaves by, and the other ways offered until the walk starts.
    *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */
   /** By the hours (campus/facts/hours/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
    *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last.
@@ -112,7 +113,7 @@ export interface UIState {
    *  `steps`: the way in words; `guess`: a door on it is where nothing draws one (route/steps.ts); `short`: it uses the corridor nearest a room no way is mapped to (route/nav.ts).
    *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts stillThrough). */
   route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; emergency?: number; ground?: GroundLine[]; groundDay?: string; via?: string; alts?: RouteAlt[];
-    warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; stuck?: boolean; steps?: Step[]; guess?: boolean; short?: boolean } | null;
+    areas?: string[]; warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; stuck?: boolean; steps?: Step[]; guess?: boolean; short?: boolean } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
   /** What the weather did to the route (route/prefs.ts weatherSay), shown in Route options; "" when nothing or set by hand. */

@@ -17,7 +17,7 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Accessibility, ArrowUp, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, DoorOpen, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, StairsArrowUpRight, ThermometerSun, TrafficCone, Umbrella, X } from "lucide-react";
+import { Accessibility, ArrowUp, ChevronDown, ChevronRight, ChevronUp, Clock, Construction, DoorClosed, DoorOpen, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, StairsArrowUpRight, ThermometerSun, TrafficCone, Umbrella, X } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import type { GroundLine } from "./ground";
 import { FromButton, fromName } from "./start/FromButton";
@@ -72,6 +72,7 @@ export function RoutePanel({ s, narrow, player, onPreview, onEdit }: { s: UIStat
         {found && <>
           {!!r.locked && <Note icon={IdCard} text={`Card access needed at ${plural(r.locked, "door")}`} />}
           {!!r.emergency && <Note icon={Siren} text={`Leaves by ${r.emergency === 1 ? "an emergency exit" : `${r.emergency} emergency exits`}, which may sound an alarm`} />}
+          {r.areas?.map((note) => <Note key={note} icon={Construction} text={`Crosses a closed area, as no other way was found: “${note}”`} />)}
           {groundNotes(true)}
           {hourNotes(true)}
         </>}

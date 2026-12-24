@@ -1,7 +1,7 @@
 // A room, map place or building as a list row, with its kind's icon: search results, a route's start, pinned searches, Nearest.
 import { ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
-import { Armchair, Banknote, Bed, Bike, Building2, Bus, ChartNoAxesColumn, Coffee, CupSoda, DoorClosed, DoorOpen, Drama, Droplet, Dumbbell, HeartPulse, Info, LampDesk, Microwave, Navigation, Palette, Route, ShoppingBag, SquareParking, Toilet, TrainFront, Trees, Trophy, Utensils, type LucideIcon } from "lucide-react";
+import { Armchair, Banknote, Bed, Bike, Building2, Bus, ChartNoAxesColumn, Coffee, Construction, CupSoda, DoorClosed, DoorOpen, Drama, Droplet, Dumbbell, HeartPulse, Info, LampDesk, Microwave, Navigation, Palette, Route, ShoppingBag, SquareParking, Toilet, TrainFront, Trees, Trophy, Utensils, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { openParts } from "../../../campus/facts/hours/dining";
 import { openAt, routeClock } from "../../../campus/facts/hours/spotHours";
@@ -13,13 +13,13 @@ import { cutAway } from "./cutAway";
 export const ICONS: Record<PoiRef["kind"], typeof Bus> = {
   stop: Bus, station: TrainFront, lot: SquareParking, loop: Route, art: Palette, sport: Trophy, water: Droplet, microwave: Microwave, here: Navigation, entrance: DoorOpen, count: ChartNoAxesColumn,
   food: Utensils, cafe: Coffee, shop: ShoppingBag, atm: Banknote, gym: Dumbbell, service: Info, vending: CupSoda, study: LampDesk, residence: Bed, venue: Drama, emergency: HeartPulse, outdoor: Trees,
-  door: DoorClosed, bench: Armchair, bike: Bike,
+  door: DoorClosed, bench: Armchair, bike: Bike, closed: Construction,
 };
 /** A kind's hue: its map pin's (campus/tags.css, map/places/places.css), so a row and its pin read as one. */
 export const HUES: Record<PoiRef["kind"], Hue> = {
   stop: "blue", station: "red", lot: "gray", loop: "orange", art: "purple", sport: "teal", water: "cyan", microwave: "orange", here: "blue", entrance: "gray", count: "gray",
   food: "orange", cafe: "orange", shop: "blue", atm: "green", gym: "teal", service: "purple", vending: "pink", study: "purple", residence: "red", venue: "pink", emergency: "red", outdoor: "green",
-  door: "gray", bench: "green", bike: "teal",
+  door: "gray", bench: "green", bike: "teal", closed: "red",
 };
 /** Note, building, campus (if not the main one) and floor for a room; kind, stop number and routes for a map place. */
 export const spotSub = (r: Spot) => ("kind" in r ? r.sub : [r.note, r.bName, unnamedSite(r.b, r.bName), `Floor ${r.level}`].filter(Boolean).join(" · "));

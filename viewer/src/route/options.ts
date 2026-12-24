@@ -6,7 +6,7 @@ import type { Ground } from "./ground.ts";
 import { ALTERNATIVES, harder } from "./prefs.ts";
 
 /** A found route as navigator() returns it. */
-export interface Found { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; cost: number; nodes: NavNode[]; short?: boolean }
+export interface Found { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; areas: string[]; cost: number; nodes: NavNode[]; short?: boolean }
 /** One way offered: "best" is on the user's Prefs; "card" goes through a building closed then (for card holders). */
 export interface RouteOption extends Found { kind: "best" | "warm" | "easy" | "other" | "card" }
 /** A route on prefs; detour: node ids whose edges cost more (nav.ts DETOUR). */

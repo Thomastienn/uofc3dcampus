@@ -10,6 +10,8 @@ import type { Built, BuiltFloor, CampusScene } from "./scene";
 import type { underTap } from "./selection/underTap";
 import type { Stage } from "../stage";
 import { pointRef, waterRef, type Amenities } from "../map/places/amenities.ts";
+import { closedAreas, closedRef } from "../map/places/closedAreas.ts";
+import { groundAt } from "../dev/groundAt.ts";
 import type { Marks } from "../map/ground/osmGround.ts";
 import { lotRef, stationRef, stopRef, type ModelPlace } from "../map/places/poi.ts";
 import type { PoiRef } from "../ui/store";
@@ -27,6 +29,8 @@ const SMALL: PoiRef["kind"][] = ["emergency", "outdoor"];
 const HIGH: Partial<Record<PoiRef["kind"], number>> = { residence: 12, art: 9, sport: 9 };
 /** Benches are many (352): only close up. Search's Show all on map pins them from any distance. */
 const BENCH_NEAR = 36;
+/** A closed area is seen from as far as its hatching is told from the ground. */
+const CLOSED_NEAR = 900;
 const SIGNS: Record<Amenity, string> = { stair: "Stairs", elevator: "Elevator", washroom: "Washroom", exit: "Exit" };
 
 export type Tags = ReturnType<typeof campusTags>;
@@ -42,6 +46,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
   /** Exterior model code -> the place made from it. */
   const placeOf = new Map<string, PoiRef>();
   st.scene.add(pois);
+  const closed = closedAreas(st);
   const buildingTags: CSS2DObject[] = [];
   /** Room tag element -> its room, for the click handler. */
   const roomOf = new WeakMap<Element, [Built, BuiltFloor, Room]>();
@@ -161,8 +166,10 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
       zoom();
       st.redraw();
     },
-    /** Water point tags (indoor ones on their floor), door, bench and bike rack tags, and a microwave mark on the tags of buildings that have one. */
+    /** Water point tags (indoor ones on their floor), door, bench and bike rack tags, a microwave mark on the tags of buildings that have one, and the closed areas. */
     amenities(a: Amenities) {
+      closed.set(a.closed ?? []);
+      for (const c of (a.closed ?? []).map(closedRef)) poi(c, "closed", "Closed area", c.x, 3, c.z, CLOSED_NEAR);
       microwave = new Set(a.microwave.map((m) => m.b));
       for (const w of a.water) {
         if (!w.floorId) poi(waterRef(w), "water", w.name, w.x, 1, w.z, ROOM_NEAR);
@@ -259,7 +266,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
       const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
       const room = hit ? roomOf.get(hit) : tints.hit(e);
       if (!hit && !room) {
-        const { model, ...drawn } = under(e), poi = (model && placeOf.get(model)) || null;
+        const { model, ...drawn } = under(e), poi = (model ? placeOf.get(model) : !drawn.id && !drawn.room && closed.at(groundAt(e, st.renderer.domElement, camera, st.y))) || null;
         return { tag: false, poi, ...drawn, id: poi ? null : drawn.id }; // the place tapped, not the building beside it
       }
       const poi = hit && poiOf.get(hit), id = hit?.dataset.id ?? null;
