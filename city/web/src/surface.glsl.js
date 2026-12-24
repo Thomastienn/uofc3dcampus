@@ -65,6 +65,7 @@ void main() {
     vec3 wc = mix(c, vec3(.03, .09, .12), .55) * .55; vec3 r = mirror(vP, R, 1.5, op);
     A = mix(A, wc * amb * (1. - f) + r * f, w); D = mix(D, wc * SUNE / PI * nl * sh + SUNE * sh * f * ggx(n, V, SUN, .16) / max(nl, .05) * nl, w);
   }
+  D += c * street(vP, N);
   vec3 t = A + D; o = vec4(haze(t, d), 2. + clamp(lum(A) / max(lum(t), 1e-5), 0., 1.) * (1. - w)); // 2: the ground, for the app's map modes (post.js)
 }`;
 
@@ -99,7 +100,7 @@ void main() {
     N = normalize(N + (r - .5) * .035 * (1. - far)); glass = 1.; rough = .06; f0 = .096;
     vec3 T = normalize(cross(vec3(0, 0, 1), Ng) + 1e-5); vec3 px = dFdx(vP), py = dFdy(vP);
     vec2 m = vec2(length(vec2(dot(px, T), dot(py, T))) / max(length(vec2(dx.x, dy.x)), 1e-6), length(vec2(px.z, py.z)) / max(length(vec2(dx.y, dy.y)), 1e-6)); // metres per cell
-    float near = smoothstep(900., 350., d) * step(abs(Ng.z), .5); lamp = lamplit(vP, Ng) * mix(1., .6, near);
+    float near = smoothstep(900., 350., d) * step(abs(Ng.z), .5); lamp = lamplit(vec3(vP.xy, vUv.y * 4.), Ng, V, floor(seed * 96.));
     if (near > 0. && blind == 0.) {
       vec2 q = vec2(dot(dFdx(vP), T) * dx.x + dot(dFdy(vP), T) * dy.x < 0. ? -vUv.x : vUv.x, vUv.y); float k = floor(q.x / 3.);
       vec3 vd = vec3(dot(-V, T), -V.z, max(dot(V, Ng), .05)); float s = hash13(vec3(k, floor(q.y), floor(seed * 251.)));
@@ -108,7 +109,7 @@ void main() {
   } else if (id == 8) {
     vec2 q = vUv / vec2(2.9, 3.1), w = fw / vec2(2.9, 3.1); float win = pulse(.28, .78, q.x, w.x) * pulse(.34, .80, q.y, w.y) * step(0., q.y);
     float r = mix(hash13(vec3(floor(q), floor(seed * 251.))), .5, smoothstep(.4, 1.2, max(w.x, w.y)));
-    base = mix(col, mix(vec3(.03, .045, .06), vec3(.14, .18, .21), r), win); glass = win; rough = mix(.8, .12, win); lamp = lamplit(vP, Ng) * win;
+    base = mix(col, mix(vec3(.03, .045, .06), vec3(.14, .18, .21), r), win); glass = win; rough = mix(.8, .12, win); lamp = lamplit(vec3(vP.xy, vUv.y / 3.1 * 4.), Ng, V, floor(seed * 96.)) * win;
   } else if (id < 6 && id != 4) {
     float layer = id == 1 ? 0. : id == 2 ? 1. : id == 5 ? 2. : 3., sc = id == 1 ? 4. : id == 2 ? 2.2 : 3., st = id == 1 ? .6 : id == 2 ? .8 : id == 5 ? .7 : .4;
     vec3 u = vec3(vUv / sc, layer); float g = lum(texture(tDif, u).rgb), avg = lum(textureLod(tDif, u, 9.).rgb); base *= 1. - st + st * g / avg;
@@ -123,7 +124,7 @@ void main() {
   vec3 F = mix(vec3(f), base, metal);
   if (glass > .01 && d < 4000.) { vec3 R = reflect(-V, N); A = A * (1. - f * glass) + F * glass * mirror(vP, R, 0., op); }
   else { vec3 R = reflect(-V, N); A += F * mix(amb, sky(vec3(R.xy, abs(R.z)), 4.) * op, metal * .6 + .2) * .8; }
-  D += SUNE * sh * F * min(ggx(N, V, SUN, max(rough, .10)), 60.) + lamp * (1. + inside * 4.);
+  D += SUNE * sh * F * min(ggx(N, V, SUN, max(rough, .10)), 60.) + lamp + base * (1. - metal) * street(vP, N);
   vec3 t = A + D; o = vec4(haze(t, d), clamp(lum(A) / max(lum(t), 1e-5), 0., 1.) * (1. - glass));
 }`;
 

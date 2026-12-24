@@ -26,6 +26,7 @@ void main() {
   float sv, op; vec3 amb = ambient(vP, N, sv, op); float sh = sunShadow(vP, N, 1.), nl = max(dot(N, SUN), 0.), f = fresnel(f0, max(dot(N, V), 0.)) * coat, low = smoothstep(-.1, .7, p.z);
   vec3 R = reflect(-V, N), r = R.z > 0. ? (d < 250. ? mirror(vP, R, rough * 8., op) : sky(R, 3.) * op) : amb * .25;
   vec3 A = base * amb * mix(.35, 1., low) * (1. - f) + r * f * mix(.4, 1., low), D = base * SUNE / PI * nl * sh + SUNE * sh * (coat * f0 * 1.6 + .01) * min(ggx(N, V, SUN, max(rough, .12)), 80.);
+  D += base * street(vP, N);
   vec3 t = A + D; o = vec4(haze(t, d), clamp(lum(base * amb) / max(lum(t), 1e-5), 0., 1.));
 }`;
 

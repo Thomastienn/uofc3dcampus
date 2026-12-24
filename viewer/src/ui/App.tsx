@@ -30,6 +30,8 @@ import { NearestPanel } from "../map/places/cards/NearestPanel";
 import { PlacePanel } from "../map/places/cards/PlacePanel";
 import { CoursePanel } from "../courses/CoursePanel";
 import type { CourseRef } from "../courses/courses";
+import type { OpenDegree } from "../courses/degrees/DegreeHits";
+import { DegreePanel } from "../courses/degrees/DegreePanel";
 import { PulsePanel } from "../courses/pulse/PulsePanel";
 import { DatesPanel } from "../dates/DatesPanel";
 import type { Kind } from "../dates/list";
@@ -89,17 +91,19 @@ export function App() {
   const [person, setPerson] = useState<Person | null>(null);
   /** How busy campus is, opened from its chip over whatever is open, and the half hour picked in it; a course picked in it shows over it. */
   const [pulse, setPulse] = useState(false), [pulseAt, setPulseAt] = useState<number | null>(null);
+  /** A degree picked in search, the same way, and the plan and year shown in it; a course picked in it shows over it, and Directions from that course over both. */
+  const [chosen, setDegree] = useState<OpenDegree | null>(null), degree = dirTo ? null : chosen;
   /** The university's dates, opened the same way, and the kind shown. */
   const [dates, setDates] = useState<{ kind: Kind | null } | null>(null);
-  useEffect(() => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDates(null)), [s.place, s.building?.id, !s.route, s.shown]);
+  useEffect(() => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null)), [s.place, s.building?.id, !s.route, s.shown]);
   /** Campus in numbers, opened from its chip under the search field, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
   const [numbers, setNumbers] = useState(false);
   useEffect(() => setNumbers(false), [s.place, s.building?.id, !s.route, s.shown]);
   useEffect(() => { if (new URLSearchParams(location.search).has(NUMBERS)) setNumbers(true); }, []);
-  const onNumbers = () => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNumbers(true));
+  const onNumbers = () => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null), setDirTo(null), setNumbers(true));
   /** A spot tapped with the OpenStreetMap layer on (osm/layer.ts): what OSM has there shows over whatever is open, until that changes. */
   const mapped = useSyncExternalStore(osm.subscribe, osm.get), spot = mapped.data && mapped.pick;
-  useEffect(osm.close, [course, picked, person, pulse, dates, numbers, near, dirTo, parkTo, edit, s.place, s.building?.id, !s.route, s.shown]);
+  useEffect(osm.close, [course, picked, person, pulse, degree, dates, numbers, near, dirTo, parkTo, edit, s.place, s.building?.id, !s.route, s.shown]);
 
   /** The reach map (route/reach/): its panel stays while buildings and floors are looked at under its lines. */
   const walks = useSyncExternalStore(reach.subscribe, reach.get);
@@ -141,6 +145,7 @@ export function App() {
     : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} onRoom={s.route ? actions.pickRoom : setDirTo} />
     : person ? <StaffPanel key={person.url + person.name} person={person} onClose={() => setPerson(null)} />
     : pulse ? <PulsePanel picked={pulseAt} onPick={setPulseAt} onClose={() => setPulse(false)} onCourse={(c) => (setDirTo(null), setCourse(c))} />
+    : degree ? <DegreePanel key={degree.program.code} open={degree} onOpen={setDegree} onClose={() => setDegree(null)} onCourse={setCourse} />
     : dates ? <DatesPanel kind={dates.kind} onKind={(kind) => setDates({ kind })} onClose={() => setDates(null)} />
     : numbers ? <NumbersPanel onClose={() => setNumbers(false)} />
     : event ? <EventPanel event={event} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
@@ -158,7 +163,7 @@ export function App() {
     : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
   /** What the sheet shows: a new one opens at its own height again. A preview is one too, so a raised route card gives the map back. */
-  const card = useMemo(() => ({}), [panel?.type, person, s.place, s.building?.id, preview]);
+  const card = useMemo(() => ({}), [panel?.type, person, degree?.program, s.place, s.building?.id, preview]);
   /** Phones: the sheet's stops (px), 0 for none. `open`: down to the panel's last [data-peek="open"] part, the height it opens at, so
    *  the map stays readable. `fold`: down to its first [data-peek] part (a route's header and summary). */
   const [stops, setStops] = useState({ card, open: 0, fold: 0 });
@@ -191,14 +196,14 @@ export function App() {
   }, [narrow, !!panel, !!s.explore, card]);
   /** What is open, the top layer first, each with what closes it. */
   const cards: [open: unknown, close: () => void][] = [
-    [spot, osm.close], [course, () => setCourse(null)], [person, () => setPerson(null)], [pulse, () => setPulse(false)], [dates, () => setDates(null)], [numbers, () => setNumbers(false)], [event, () => setPicked(null)], [over, actions.clearPlace],
+    [spot, osm.close], [course, () => setCourse(null)], [person, () => setPerson(null)], [pulse, () => setPulse(false)], [degree, () => setDegree(null)], [dates, () => setDates(null)], [numbers, () => setNumbers(false)], [event, () => setPicked(null)], [over, actions.clearPlace],
     [s.route && edit, () => setEdit(null)], [preview, () => (setPreviewed(false), leavePreview())], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
-    [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], // under their Directions
+    [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], [dirTo && chosen, () => setDegree(null)], // under their Directions
     [near && nearFrom, () => setNearFrom(false)], [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
     [s.shown, actions.clearShown], [s.building, () => actions.selectBuilding(null)],
   ];
   const close = () => cards.find(([open]) => open)?.[1]();
-  const guarded = panel && <PanelGuard of={[card, course, event, person, spot]} onClose={close}>{panel}</PanelGuard>;
+  const guarded = panel && <PanelGuard of={[card, course, event, person, degree, spot]} onClose={close}>{panel}</PanelGuard>;
   const layers: typeof cards = [[s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
     [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
   useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
@@ -207,12 +212,13 @@ export function App() {
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} onTyped={setTyped} clear={clearQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onNumbers={onNumbers} onCourse={(c) => (setPulse(false), setNumbers(false), setPerson(null), setDates(null), setDirTo(null), setCourse(c))}
-          onEvent={(e) => (setCourse(null), setNumbers(false), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setPicked(e))}
-          onPerson={(p) => (setCourse(null), setNumbers(false), setPicked(null), setPulse(false), setDates(null), setDirTo(null), setPerson(p))}
-          onPulse={() => (setCourse(null), setNumbers(false), setPicked(null), setPerson(null), setDates(null), setPulseAt(null), setPulse(true))}
-          onDates={(kind) => (setCourse(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates({ kind }))}
-          onNearest={() => (setCourse(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(true))} rowRef={searchRef} />
+        <SearchBar s={s} onTyped={setTyped} clear={clearQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onNumbers={onNumbers} onCourse={(c) => (setPulse(false), setDegree(null), setNumbers(false), setPerson(null), setDates(null), setDirTo(null), setCourse(c))}
+          onEvent={(e) => (setCourse(null), setDegree(null), setNumbers(false), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setPicked(e))}
+          onPerson={(p) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPulse(false), setDates(null), setDirTo(null), setPerson(p))}
+          onPulse={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setDates(null), setPulseAt(null), setPulse(true))}
+          onDegree={(d) => (setCourse(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setDegree(d))}
+          onDates={(kind) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates({ kind }))}
+          onNearest={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(true))} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
         {s.year !== null && <YearNote s={s} year={s.year} />}
         <OfflineNotice o={s.offline} />
@@ -231,7 +237,7 @@ export function App() {
         // openingHeight is ours (patches/), spread as the component's types do not have it
         <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
           snapPoints={[open, fold].filter(Boolean).map((h) => `${h}px`)} {...{ openingHeight: open }} padding={4}
-          purpose={s.route && !over && !course && !dates && !numbers && !event && !person && !spot ? "form" : "info"}>
+          purpose={s.route && !over && !course && !dates && !numbers && !event && !person && !degree && !spot ? "form" : "info"}>
           <VStack ref={panelRef}>{guarded ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
       )}

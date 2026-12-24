@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { carryOver, kept, ROOT, shell, stats, type Manifest } from "./files.ts";
+import { carryOver, kept, pageFile, ROOT, shell, stats, type Manifest } from "./files.ts";
 
 const m = (files: Record<string, string>): Manifest => ({ version: "v", files: Object.fromEntries(Object.entries(files).map(([p, h]) => [p, [h, 10, 4]])) });
 
@@ -20,6 +20,11 @@ test("bake input and debug output stay out, the shell has the page, code and map
   assert.ok(kept("/models/AB/AB.glb") && kept("/campus.json") && kept("/assets/x-1.js"));
   assert.ok(!kept("/AB.json") && !kept("/raster_fit_check/a.png") && !kept("/osm_ground.json"));
   assert.deepEqual(shell(m({ "/index.html": "", "/assets/a.js": "", "/bin/osm.bin": "", "/floors/AB/F1.json": "" })), ["/index.html", "/assets/a.js", "/bin/osm.bin"]);
+});
+
+test("opening the app is served from the cache, opening a plain page is not", () => {
+  assert.ok(kept(pageFile("/")) && kept(pageFile("/index.html")));
+  for (const p of ["/buildings/ms/", "/food/", "/robots.txt", "/llms.txt"]) assert.ok(!kept(pageFile(p)), p);
 });
 
 test("every root file src fetches is in ROOT, so it is saved for offline", () => {

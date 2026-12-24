@@ -14,6 +14,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { BookHits, useBookHits } from "../../booking/BookHits";
 import { CourseHits, useCourses } from "../../courses/CourseHits";
 import type { CourseRef } from "../../courses/courses";
+import { DegreeHits, useDegreeHits, type OpenDegree } from "../../courses/degrees/DegreeHits";
 import { DateHits, useDateHits } from "../../dates/DateHits";
 import type { Kind } from "../../dates/list";
 import { EventHits, useEventHits } from "../../events/EventHits";
@@ -33,7 +34,7 @@ import type { Topic } from "./topics";
 /** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
 let missShown = "";
 
-export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onCourse, onEvent, onPerson, onPulse, onDates, onNearest, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onPulse: () => void; onDates: (k: Kind | null) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
+export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onCourse, onEvent, onPerson, onDegree, onPulse, onDates, onNearest, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onPulse: () => void; onDates: (k: Kind | null) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef("");
@@ -64,8 +65,8 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   // nothing typed: null, or each store write would draw this bar a second time
   const ds = useDeferredValue(norm(q) ? s : null);
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
-  const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq);
-  const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.hint ? 1 : 0);
+  const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq);
+  const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.hint ? 1 : 0) + degrees.hits.length + (degrees.note ? 1 : 0);
   // no guess at a place while something else is what was asked for, or while a list is still for the old query
   const guesses = useMemo(() => (norm(dq) && !all.length && !others ? actions.closest(dq) : []), [dq, all, others]);
   const places = all.length ? all : guesses, hits = places.length + others, spots = places.filter(isSpot).length;
@@ -119,6 +120,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   const courseHits = <CourseHits {...courses} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
   const eventHits = <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />;
   const staffHits = <StaffHits hits={staff.hits} hint={staff.hint} onPerson={(p) => (onPerson(p), done())} />;
+  const degreeHits = <DegreeHits {...degrees} onDegree={(d) => (onDegree(d), done())} />;
   const dateHits =<DateHits {...dates} onDates={(k) => (onDates(k), done())} />;
   // the plain map: no card on it, in the sheet or beside it (App measures both), and no past year
   const plain = !s.insets.bottom && !s.insets.left && !s.route && s.year === null, drops = !!n || focus;
@@ -134,7 +136,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
             </HStack>}
             <HStack gap={1} vAlign="center">
               <StackItem size="fill">
-                <TextInput size="lg" label="Search rooms, buildings, places, courses, events and staff" isLabelHidden type="search" startIcon="search" hasClear
+                <TextInput size="lg" label="Search rooms, buildings, places, courses, degrees, events and staff" isLabelHidden type="search" startIcon="search" hasClear
                   placeholder="Search rooms, courses, staff…" value={q} onChange={setQ} enterKeyHint="search" />
               </StackItem>
               {compact && <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} />}
@@ -153,6 +155,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
                       {dates.asked && dateHits}
                       {events.asked && eventHits}
                       {staff.asked && staffHits}
+                      {degrees.first && degreeHits}
                       {courses.first && courseHits}
                       {!!guesses.length && <ListItem label={`Nothing matches all of “${q}”. Closest:`} />}
                       {places.slice(0, top).map(placeHit)}
@@ -161,6 +164,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
                       <BookHits hits={book} onPick={done} />
                       {!staff.asked && staffHits}
                       {!courses.first && !courses.subject && courseHits}
+                      {!degrees.first && degreeHits}
                       {!events.asked && eventHits}
                       {!dates.asked && dateHits}
                     </List>

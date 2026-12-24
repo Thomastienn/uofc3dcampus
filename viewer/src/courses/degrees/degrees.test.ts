@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { asksDegrees, degreeSources, findDegrees, guideSay, linesOf, newestEdition, planNames, titleOf, unitsOf, yearsOf, type Item, type Program, type ProgramsFile } from "./degrees.ts";
+
+const program = (code: string, name: string, ...plans: string[]): Program =>
+  ({ code, name, effective: "2026-07-01", url: code, guides: [], plans: plans.map((n) => ({ name: n, terms: [{ year: 1, term: null, items: [] }] })) });
+const cs = program("CPSCBSC", "Bachelor of Science (BSc) in Computer Science", "BSc Computer Science"), csh = program("CPSCBSCH", "Bachelor of Science (BSc) in Computer Science - Honours", "BSc Honours Computer Science");
+const csa = program("CPSCBA", "Bachelor of Arts (BA) in Computer Science"), art = program("ARHIBA", "Bachelor of Arts (BA) in Art History", "x"), minor = program("DATA-MIN", "Minor in Data Science", "x"), com = program("BCOMMBCOMM", "Bachelor of Commerce (BComm)", "x");
+const all = [csa, csh, cs, art, minor, com], codes = (q: string) => findDegrees(all, q).hits.map((p) => p.code);
+const file = JSON.parse(readFileSync(new URL("../../../../data/programs.json", import.meta.url), "utf8")) as ProgramsFile;
+
+test("a search that asks for degrees finds them by field, those with a plan first", () => {
+  assert.deepEqual(codes("degree computer science"), ["CPSCBSC", "CPSCBSCH", "CPSCBA"]);
+  assert.deepEqual(codes("comp sci degree"), ["CPSCBSC", "CPSCBSCH", "CPSCBA"]);
+  assert.deepEqual(codes("cpsc major"), ["CPSCBSC", "CPSCBSCH", "CPSCBA"]);
+  assert.deepEqual(codes("degree plans in art history"), ["ARHIBA"]);
+  assert.equal(findDegrees(all, "degree computer science").first, true);
+});
+
+test("a credential asks too, and only for its own programs", () => {
+  assert.deepEqual(codes("bsc comp sci"), ["CPSCBSC", "CPSCBSCH"]);
+  assert.deepEqual(codes("ba computer science"), ["CPSCBA"]);
+  assert.deepEqual(codes("honours computer science"), ["CPSCBSCH"]);
+  assert.deepEqual(codes("minors"), ["DATA-MIN"]);
+  assert.deepEqual(codes("bcomm"), ["BCOMMBCOMM"]);
+});
+
+test("a field's own words come before the same word of a credential", () => {
+  assert.deepEqual(codes("degree science").slice(0, 4).sort(), ["CPSCBA", "CPSCBSC", "CPSCBSCH", "DATA-MIN"]);
+  assert.deepEqual(codes("degree art"), ["ARHIBA", "CPSCBA"]); // "Bachelor of Arts" last
+});
+
+test("asked for no field, every degree is listed: plans first, honours beside their own degree", () => {
+  assert.deepEqual(codes("degree "), ["ARHIBA", "BCOMMBCOMM", "CPSCBSC", "CPSCBSCH", "DATA-MIN", "CPSCBA"]);
+  assert.equal(findDegrees(file.programs, "degree ").hits.length, file.programs.length);
+});
+
+test("a place search has no degrees, or has them under its places", () => {
+  for (const q of ["computer science", "art", "science a", "ba", "bank", "graduate lounge", ""]) assert.deepEqual([asksDegrees(q), findDegrees(all, q)], [false, { hits: [], first: false }], q);
+  assert.deepEqual(findDegrees(all, "program office"), { hits: [], first: false });
+  assert.equal(findDegrees(all, "program").first, false);
+  assert.equal(findDegrees(all, "program").hits.length, all.length);
+});
+
+test("a program's name is its field and its credential", () => {
+  assert.deepEqual(titleOf(csh.name), { field: "Computer Science", credential: "Bachelor of Science (BSc), Honours" });
+  assert.deepEqual(titleOf("Bachelor of Health Sciences (BHSc) Honours in Bioinformatics"), { field: "Bioinformatics", credential: "Bachelor of Health Sciences (BHSc) Honours" });
+  assert.deepEqual(titleOf(minor.name), { field: "Data Science", credential: "Minor" });
+  for (const n of [com.name, "Bachelor of Design in City Innovation (BDCI) Architecture Concentration"]) assert.deepEqual(titleOf(n), { field: n });
+});
+
+test("plans go by what tells them apart", () => {
+  const s = "Recommended Course Sequence: Software Engineering";
+  assert.deepEqual(planNames(program("", "Bachelor of Science (BSc) in Software Engineering", s, `${s} - Aerospace Minor`, `${s}– Digital Minor`)), ["Software Engineering", "Aerospace Minor", "Digital Minor"]);
+  const f = "Bachelor of Film Studies (BFS) Admission";
+  assert.deepEqual(planNames(program("", "Bachelor of Film Studies (BFS)", `${f} Pre-Diploma Recommended Degree Guide`, `${f} Post-Diploma Recommended Degree Guide`)), ["Admission Pre-Diploma", "Admission Post-Diploma"]);
+  const e = "Bachelor of Education After-Degree";
+  assert.deepEqual(planNames(program("", "x", `${e} (On-Campus), Elementary Science`, `${e} (Community-Based), Elementary French`)), ["On-Campus, Elementary Science", "Community-Based, Elementary French"]);
+  for (const p of file.programs) { const n = planNames(p); assert.equal(new Set(n).size, p.plans.length, p.name); assert.ok(n.every(Boolean), p.name); }
+});
+
+test("units are said once, and never more than the list's own as this year's", () => {
+  assert.equal(unitsOf(6, "Science Options", true), "6 units from Science Options");
+  assert.equal(unitsOf(3, "Non-Science Option", false), "3 units: Non-Science Option");
+  assert.equal(unitsOf(3, "3 units from Film 331 or 333", true), "3 units from Film 331 or 333");
+  assert.equal(unitsOf(3, "9 units of Technical Electives", true), "3 of the 9 units of Technical Electives");
+  assert.equal(unitsOf(6, "Core Courses: 12 units from History 320, 341", true), "Core Courses: 6 of the 12 units from History 320, 341");
+  assert.equal(unitsOf(3, "Field of History: A minimum of 6 units at the 500 level", true), "3 units: Field of History: A minimum of 6 units at the 500 level");
+  assert.equal(unitsOf(3, "d. 3 units Political Science 398 or 399", true), "d. 3 units Political Science 398 or 399");
+  assert.equal(unitsOf(undefined, "Practical Experience Requirement", false), "Practical Experience Requirement");
+});
+
+test("each kind of choice has its own lines", () => {
+  const sets = { s: { name: "List A", courses: ["GEOG 254"] }, t: { name: "List B", courses: [] } }, lines = (any: Item["any"], units?: number) => linesOf({ any, units }, sets);
+  assert.deepEqual(linesOf({ any: [{ text: "Open Option" }], units: 3, most: true }, sets), [{ text: "Up to 3 units: Open Option", courses: [] }]);
+  assert.deepEqual(lines([{ courses: ["MATH 249"] }, { courses: ["MATH 265"] }]), [{ course: "MATH 249" }, { join: "or", course: "MATH 265" }]);
+  assert.deepEqual(lines([{ courses: ["ANTH 201", "ANTH 203"] }], 6), [{ course: "ANTH 201" }, { join: "and", course: "ANTH 203" }]);
+  assert.deepEqual(lines([{ set: "s" }, { set: "t" }], 6), [{ text: "6 units from List A", courses: ["GEOG 254"] }, { join: "or", text: "List B", courses: [] }]);
+  assert.deepEqual(lines([{ courses: ["MATH 367"] }, { text: "Open Option" }], 3), [{ course: "MATH 367" }, { join: "or", text: "3 units: Open Option", courses: [] }]);
+});
+
+test("every plan has years, and every item something to say", () => {
+  for (const p of file.programs) for (const q of p.plans) {
+    assert.ok(yearsOf(q).length, q.name);
+    for (const t of q.terms) for (const i of t.items) for (const l of linesOf(i, file.sets)) assert.ok("course" in l ? /^[A-Z]{3,4} \S+$/.test(l.course) : l.text.length > 2, `${q.name}: ${JSON.stringify(i)}`);
+  }
+});
+
+test("a guide of an older year says so", () => {
+  assert.deepEqual(guideSay({ edition: "2026-27", url: "" }, "2026-27"), { label: "Program guide 2026-27", sub: "" });
+  assert.deepEqual(guideSay({ edition: "2025-26", url: "", part: "BEd", visual: true }, "2026-27"), { label: "Visual guide 2025-26", sub: "BEd. Older: other guides are for 2026-27" });
+  assert.equal(newestEdition(file), "2026-27");
+});
+
+test("the sources name the calendar's page and the faculty that posts the guides", () => {
+  const of = (code: string) => degreeSources(file, file.programs.find((p) => p.code === code)!);
+  assert.deepEqual(of("KNESBSC").map((s) => [s.what, s.kind]), [["Year-by-year plan", "unknown"], ["Program guides", "fact"]]);
+  assert.match(of("CPSCBSC")[0].note!, /applies from Jul 1, 2026/);
+  assert.match(of("BMSCBHSCH")[1].source, /Cumming/);
+  assert.equal(of("DESTBAH")[0].note, undefined);
+});

@@ -1,55 +1,60 @@
-// Night on every level but very low: lit windows (some dark, some cool), glowing street-lamp heads and soft warm pools of light under them.
-// No real lights and no bloom: emissive shader edits and additive discs, all scaled by one shared night uniform.
+// Night on every level but very low: lit rooms behind the windows, glowing street-lamp heads and their light on what stands under them.
+// No real lights and no bloom: shader edits, all scaled by one shared night uniform.
 import * as THREE from "three";
+import { LAMPLIGHT, ROOMS } from "../../../../city/web/src/night.glsl.js";
 import type { Stage } from "../../stage";
 import { daylight, sunAt } from "../clock";
+import { fragDecl, INSTANCE, world } from "../glsl";
 import { lookDate, onClock, onDressed, onSurface, patch } from "../hooks";
-import { lampPools } from "./lampPools";
+import { WHOLE } from "./grade";
+import { lampLight, lampU } from "./lampLight";
+
+/** How bright a lit room and the ground right under a lamp are, in the scene's light. */
+const WINDOW = "1.9", LAMP = "1.4";
 
 /** 0 by day (and always on very low), 1 at night; every edit here reads it. */
 export const dark = { value: 0 };
-/** Declare cfNight once: a trim-atlas lamp gets both the window and the lamp edit. */
+/** Declare cfNight once: a trim-atlas lamp gets both the surface and the lamp edit. */
 const decl = (frag: string) => (frag.includes("uniform float cfNight;") ? frag : frag.replace("#include <common>", "#include <common>\nuniform float cfNight;"));
 
-const winVert = /* glsl */ `
-vec4 cfW = vec4(transformed, 1.0);
-vec3 cfN = objectNormal;
-#if defined( USE_BATCHING )
-cfW = batchingMatrix * cfW;
-cfN = mat3(batchingMatrix) * cfN;
-#elif defined( USE_INSTANCING )
-cfW = instanceMatrix * cfW;
-cfN = mat3(instanceMatrix) * cfN;
-#endif
-cfW = modelMatrix * cfW;
-cfN = normalize(mat3(modelMatrix) * cfN);
-vec2 cfH = abs(cfN.y) > 0.7 ? vec2(1.0, 0.0) : normalize(cfN.xz);
-cfCell = vec3(dot(cfW.xz, vec2(-cfH.y, cfH.x)), cfW.y, dot(cfW.xz, cfH));`;
-
-// facade_trim's MR map has a window mask in R (models/_shared/make_trim.py): its mipmaps are the window coverage, so far
-// facades dim smoothly, where matching the window's metalness/roughness lost them once mips blend them with the wall; glass is all window
-const winFrag = (glass: boolean) => /* glsl */ `
-if (cfNight > 0.0) {
-  float cfMask = 0.0;
-  ${glass ? "cfMask = 1.0;" : "\n#ifdef USE_METALNESSMAP\n  cfMask = texelMetalness.r;\n#endif\n"}
-  // a room: two or so windows wide, a storey high, on one wall
-  vec3 cfC = floor(cfCell / vec3(6.0, 3.8, 3.0));
-  float cfA = fract(sin(dot(cfC, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-  float cfB = fract(sin(dot(cfC, vec3(39.346, 11.135, 83.155))) * 24634.6345);
-  vec3 cfTint = cfA > 0.75 ? vec3(0.75, 0.85, 1.0) : vec3(1.0, 0.78, 0.5);
-  totalEmissiveRadiance += cfNight * cfMask * step(0.35, cfA) * (0.6 + 0.4 * cfB) * 0.9 * cfTint;
+/** The point in its building's frame (metres, z up from the ground floor, y north) and the building's own number. */
+const roomVert = `
+{${INSTANCE}
+  cfRoomP = (lifeI * vec4(transformed, 1.0)).xyz - lifeI[3].xyz;
+  cfRoomP = vec3(cfRoomP.x, -cfRoomP.z, cfRoomP.y);
+  cfSeed = floor(mod(abs(lifeI[3].x * 3.7 + lifeI[3].z * 7.3), 97.0));
 }`;
 
-function windows(m: THREE.Material) {
-  if (!(m instanceof THREE.MeshStandardMaterial)) return;
-  const glass = /^cf_glass_(?!spandrel)/.test(m.name);
-  if (!glass && !(m.name === "facade_trim" && m.metalnessMap)) return;
-  patch(m, glass ? "nightG" : "nightT", (s) => {
+/** The share of m's fragment that is window, in GLSL; null: m has none. facade_trim's MR map has a window mask in R
+ *  (models/_shared/make_trim.py): its mipmaps are the window coverage, so far facades dim smoothly instead of losing small windows. */
+const windows = (m: THREE.Material) =>
+  /^cf_glass_(?!spandrel)/.test(m.name) ? "1.0"
+  : m.name === "facade_trim" && (m as THREE.MeshStandardMaterial).metalnessMap ? "\n#ifdef USE_METALNESSMAP\ntexelMetalness.r\n#else\n0.0\n#endif\n"
+  : null;
+
+/** Lit rooms behind m's windows, and lamplight on all of it. */
+function lit(m: THREE.Material) {
+  if (m instanceof THREE.MeshBasicMaterial) return;
+  const pane = m instanceof THREE.MeshStandardMaterial ? windows(m) : null;
+  patch(m, pane ? "night" + pane : "night", (s) => {
+    world(s);
     s.uniforms.cfNight = dark;
-    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 cfCell;")
-      .replace("#include <project_vertex>", "#include <project_vertex>\n" + winVert);
-    s.fragmentShader = decl(s.fragmentShader).replace("#include <common>", "#include <common>\nvarying vec3 cfCell;")
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + winFrag(glass));
+    Object.assign(s.uniforms, lampU);
+    s.fragmentShader = decl(s.fragmentShader);
+    fragDecl(s, `uniform sampler2D cfLampMap;${LAMPLIGHT}`);
+    if (pane) {
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 cfRoomP;\nflat varying float cfSeed;")
+        .replace("#include <project_vertex>", "#include <project_vertex>\n" + roomVert);
+      fragDecl(s, `varying vec3 cfRoomP;\nflat varying float cfSeed;${ROOMS}`);
+      s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+      if (cfNight > 0.0 && gl_FrontFacing) {
+        float cfWin = ${pane};
+        vec3 cfN = inverseTransformDirection(nonPerturbedNormal, viewMatrix), cfD = normalize(vLifeW - cameraPosition);
+        vec3 cfRoom = rooms(cfRoomP, vec3(cfN.x, -cfN.z, cfN.y), vec3(cfD.x, -cfD.z, cfD.y), cfSeed);
+        totalEmissiveRadiance += cfNight * cfWin * cfRoom * ${WINDOW};
+      }`);
+    }
+    s.fragmentShader = s.fragmentShader.replace(WHOLE, (at) => `if (cfNight > 0.0) outgoingLight += cfNight * ${LAMP} * diffuseColor.rgb * lampAt(cfLampMap, vLifeW, inverseTransformDirection(normal, viewMatrix).y);\n${at}`);
   });
 }
 
@@ -61,15 +66,15 @@ totalEmissiveRadiance += cfNight * step(0.7, vColor.r) * step(vColor.r * 0.8, vC
 const LAMPS = /\/(road_)?lamp\.glb$/;
 
 export function night(st: Stage) {
-  onSurface(windows);
-  const lit = new WeakSet<THREE.Material>();
-  const pools = lampPools(st, dark);
+  onSurface(lit);
+  const done = new WeakSet<THREE.Material>();
+  const shine = lampLight(st);
   onDressed((url, ims) => {
     if (!LAMPS.test(url)) return;
-    pools(url, ims);
+    shine(url, ims);
     const m = ims[0].material as THREE.Material;
-    if (lit.has(m)) return;
-    lit.add(m);
+    if (done.has(m)) return;
+    done.add(m);
     patch(m, "lamp", (s) => {
       s.uniforms.cfNight = dark;
       s.fragmentShader = decl(s.fragmentShader)

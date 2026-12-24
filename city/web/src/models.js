@@ -22,7 +22,7 @@ export async function loadModels(radius, ground, U, raw, draco = "./node_modules
   const { models } = await json("models.json", from.app), { datumM, buildings } = await json("terrain.json", from.app);
   const height = datumM - (await json("z0.json")).z0; // z0: metres above sea level of this city's z = 0
   const decoder = new DRACOLoader().setDecoderPath(draco), loader = new GLTFLoader().setDRACOLoader(decoder);
-  const mask = new Uint8Array(N * N), byMat = new Map(), codes = [], m4 = new THREE.Matrix4();
+  const mask = new Uint8Array(N * N), byMat = new Map(), codes = [], stands = [], m4 = new THREE.Matrix4();
   for (const m of models) {
     const [lat, lon] = m.centroidLatLon;
     const x = (lon - LON) * RAD * EARTH * Math.cos(LAT * RAD), z = -(lat - LAT) * RAD * EARTH;
@@ -45,6 +45,7 @@ export async function loadModels(radius, ground, U, raw, draco = "./node_modules
       else byMat.set(o.material.name, { mat: o.material, list: [g] });
     });
     codes.push(m.code);
+    stands.push(cx, cy, cz, 0);
   }
   decoder.dispose();
   const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1), flat = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1);
@@ -52,6 +53,8 @@ export async function loadModels(radius, ground, U, raw, draco = "./node_modules
   const meshes = [], look = new THREE.DataTexture(new Uint8Array(codes.length * 4).fill(255), codes.length, 1);
   look.needsUpdate = true;
   U.tLook = { value: look };
+  U.tStand = { value: new THREE.DataTexture(new Float32Array(stands), codes.length, 1, THREE.RGBAFormat, THREE.FloatType) };
+  U.tStand.value.needsUpdate = true;
   const whole = new THREE.DataTexture(new Float32Array([-1000]), 1, 1, THREE.RedFormat, THREE.FloatType);
   whole.needsUpdate = true;
   Object.assign(U, { tCut: { value: whole }, uCutRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uCutAll: { value: 0 }, uCutTo: { value: new THREE.Matrix4().fromArray(appMatrix(height)).invert() } });
