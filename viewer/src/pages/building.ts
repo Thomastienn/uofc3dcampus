@@ -12,6 +12,9 @@ import { esc, link, mapLink, SITE, table, type Page } from "./page.ts";
 export interface Building { id: string; name: string; floors: { id: string; level: string }[]; at?: [number, number]; rooms: Record<string, string[]> }
 export interface RoomFile { credits: Credit[]; rooms: Record<string, RoomFacts> }
 
+/** Where the names and units added by hand come from (map/places/places.ts BUILDING_NAMES, BUILDING_UNITS). */
+const ALSO: Record<string, Credit> = { MSC: { what: "The name Mac Hall", source: "University of Calgary Faculty of Arts, ABCs of UCalgary", url: "https://arts.ucalgary.ca/news/abcs-ucalgary" } };
+const SCHULICH: Credit = { what: "Schulich School of Engineering in this building", source: "University of Calgary Facilities, engineering complex", url: "https://www.ucalgary.ca/facilities/buildings-grounds/buildings/canadian-natural-resources-engineering-complex", read: "2026-12-22" };
 const UNIVERSITY = { "@type": "CollegeOrUniversity", name: "University of Calgary", alternateName: ["U of C", "UofC", "UCalgary"], url: "https://www.ucalgary.ca/" };
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 export const buildingPath = (id: string) => `/buildings/${id.toLowerCase()}/`;
@@ -41,7 +44,7 @@ export function buildingPage(b: Building, facts: Facts, rooms: RoomFile, places:
   const f = facts.buildings[b.id], address = addressOf(b.id, f), site = siteOf(b.id) ?? MAIN;
   const also = BUILDING_NAMES[b.id] ?? [], inside = [...(f?.inside ?? []), ...(BUILDING_UNITS[b.id] ?? [])];
   const here = places.places.filter((p) => p.b === b.id), study = here.filter((p) => p.kind === "study"), rest = here.filter((p) => p.kind !== "study" && p.name !== p.type); // not each bench and recycling bin
-  const seats = Object.keys(rooms.rooms).filter((k) => k.startsWith(`${b.id} `)).length, plans = roomsOf(b, rooms.rooms);
+  const listed = Object.keys(rooms.rooms).filter((k) => k.startsWith(`${b.id} `)).length, plans = roomsOf(b, rooms.rooms);
   const rows: [string, string][] = [
     ["Building code", esc(b.id)],
     ...(also.length ? [["Also called", esc(also.join(", "))] as [string, string]] : []),
@@ -59,7 +62,7 @@ export function buildingPage(b: Building, facts: Facts, rooms: RoomFile, places:
   return {
     path: buildingPath(b.id), up: { path: "/buildings/", name: "Buildings" },
     title: `${b.name} (${b.id}), University of Calgary: map, rooms${hours ? ", hours" : ""}`,
-    description: `${b.id} is ${b.name}${also.length ? ` (${also[0]})` : ""} at the University of Calgary${address ? `, ${address}` : site === MAIN ? "" : `, ${site}`}. ${count(b.floors.length, "floor plan")}${seats ? `, ${count(seats, "room")} with type and seats` : ""}${hours ? ", building hours" : ""} and directions.`,
+    description: `${b.id} is ${b.name}${also.length ? ` (${also[0]})` : ""} at the University of Calgary${address ? `, ${address}` : site === MAIN ? "" : `, ${site}`}. ${count(b.floors.length, "floor plan")}${listed ? `, details of ${count(listed, "room")}` : ""}${hours ? ", building hours" : ""} and directions.`,
     h1: `${b.name} (${b.id})`,
     body: `${mapLink({ b: b.id }, "Open on the 3D map", "act")}
 <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>
@@ -79,7 +82,7 @@ ${plans ? `<h2>Rooms</h2><p class="note">Room numbers are read off the floor pla
     sources: [
       PLANS,
       ...(f ? facts.credits.map((c) => ({ ...c, read: /hours/i.test(c.what) ? facts.hoursFetched : facts.fetched })) : []),
-      ...(seats ? rooms.credits : []), ...places.credits.filter((c) => used.has(c.what)),
+      ...(BUILDING_UNITS[b.id] ? [SCHULICH] : []), ...(ALSO[b.id] ? [ALSO[b.id]] : []), ...(listed ? rooms.credits : []), ...places.credits.filter((c) => used.has(c.what)),
     ],
   };
 }

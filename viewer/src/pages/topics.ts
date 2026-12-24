@@ -37,11 +37,11 @@ export function studyPage(places: Places, all: Building[]): Page {
   const seats = ps.reduce((n, p) => n + (Number(p.attrs?.CAPACITY) || 0), 0), n = new Set(ps.map((p) => p.b)).size;
   return {
     path: "/study/", title: "Study spots at the University of Calgary: seats by building and floor",
-    description: `${ps.length} places to study at UCalgary in ${n} buildings, each with its floor, nearest room number and number of seats.`,
+    description: `${ps.length} places to study at UCalgary in ${n} buildings, with the floor, room number and seats where the university lists them.`,
     h1: "Study spots on campus",
     body: `<p>${ps.length} study spots in ${n} buildings, with ${seats.toLocaleString("en-CA")} listed seats. ${mapLink({ b: "TFDL" }, "The library's card on the map")} says how full each floor of the Taylor Family Digital Library is now.</p>
 ${byBuilding(ps, all, ["Spot", "Where", "Seats"], (p) => [esc(p.name), whereSay(p), esc(p.attrs?.CAPACITY ?? "Not stated")])}`,
-    line: `${ps.length} study spots by building, with floor, room and seats`, read: newest(sources.map((c) => c.read)), sources,
+    line: `${ps.length} study spots by building, with floor, room and seats where listed`, read: newest(sources.map((c) => c.read)), sources,
   };
 }
 

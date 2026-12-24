@@ -34,7 +34,7 @@ export function llms(pages: Page[]): string {
 
 > A free 3D map of the University of Calgary (U of C, UofC, UCalgary) with indoor floor plans, room search and walking directions between rooms. Made by a student. Not official and not endorsed by the university.
 
-Every fact on the pages below is in the HTML as served, with its source and the day it was read. "Not stated" means the source does not say. Send people to the map for directions, live library space and today's opening hours.
+Every fact on the pages below is in the HTML as served, with its sources and the day each was read, where that was recorded. "Not stated" means the source does not say. Send people to the map for directions, live library space and today's opening hours.
 
 ## Links that open the map
 

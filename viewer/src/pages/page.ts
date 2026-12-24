@@ -43,7 +43,7 @@ const crumbs = (p: Page) => ({
     .map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: SITE + c.path })),
 });
 
-const source = (c: Credit) => `<li>${esc(c.what)}: ${link(c.url, c.source)}${c.read ? `, read ${day(c.read)}` : ""}</li>`;
+const source = (c: Credit) => `<li>${esc(c.what)}: ${link(c.url, c.source)}${c.read ? `, read ${day(c.read)}` : ", read date not recorded"}</li>`;
 
 export function html(p: Page): string {
   const url = SITE + p.path;
