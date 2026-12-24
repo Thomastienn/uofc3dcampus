@@ -10,7 +10,8 @@ const SCALE = 1.5;
 const ROUTE = "#c2410c", WALKER = "#1d4ed8";
 
 type Triangles = (f: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number) => void) => void;
-interface Outline { code: string; path: Path2D; x0: number; x1: number; z0: number; z1: number }
+/** `image`: the outline drawn for `look` (sprite()). */
+interface Outline { code: string; path: Path2D; x0: number; x1: number; z0: number; z1: number; image?: HTMLCanvasElement; look?: string }
 
 /** A point relative to the card's centre, pulled in along its direction to at most `half` from it on either axis. */
 export function pullIn(x: number, y: number, half: number): [number, number] {
@@ -65,6 +66,31 @@ export function minimap(app: HTMLElement, campus: CampusScene, triangles: Triang
     return p;
   }
 
+  /** Building o as an image at k pixels per metre with pad pixels round it, drawn again only for another look: its path holds every
+   *  triangle of its model, which took a GPU tens of ms a frame on High. */
+  function sprite(o: Outline, k: number, pad: number, ink: string, card: string, inside: boolean) {
+    const look = [k, ink, card, inside].join(), image = (o.image ??= document.createElement("canvas"));
+    if (o.look === look) return image;
+    o.look = look;
+    image.width = Math.ceil((o.x1 - o.x0) * k) + 2 * pad;
+    image.height = Math.ceil((o.z1 - o.z0) * k) + 2 * pad;
+    const c = image.getContext("2d")!;
+    c.setTransform(k, 0, 0, k, pad - o.x0 * k, pad - o.z0 * k);
+    c.lineJoin = c.lineCap = "round";
+    c.lineWidth = 2 / SCALE;
+    c.strokeStyle = ink;
+    c.globalAlpha = 0.4;
+    c.stroke(o.path);
+    c.globalAlpha = 1;
+    c.fillStyle = card;
+    c.fill(o.path); // covers the strokes between the triangles, leaving the outer edge
+    if (inside) return image;
+    c.globalAlpha = 0.2;
+    c.fillStyle = ink;
+    c.fill(o.path);
+    return image;
+  }
+
   /** The walker at x, z on segment seg facing yaw: buildings and the walker's floor under the route, the part ahead solid. */
   function draw(t: Track, nodes: NavNode[], x: number, z: number, seg: number, yaw: number) {
     last = () => draw(t, nodes, x, z, seg, yaw);
@@ -87,11 +113,11 @@ export function minimap(app: HTMLElement, campus: CampusScene, triangles: Triang
 
     metres();
     const r = mid / SCALE, seen = outlines.filter((o) => o.x1 > x - r && o.x0 < x + r && o.z1 > z - r && o.z0 < z + r);
-    c.lineWidth = 2 / SCALE;
+    const k = d * SCALE, pad = Math.ceil(d) + 1;
+    c.globalAlpha = 1;
     for (const o of seen) {
-      paint(0.4, ink, () => c.stroke(o.path));
-      paint(1, card, () => c.fill(o.path)); // covers the strokes between the triangles, leaving the outer edge
-      if (o.code !== inside) paint(0.2, ink, () => c.fill(o.path));
+      const image = sprite(o, k, pad, ink, card, o.code === inside);
+      c.drawImage(image, o.x0 - pad / k, o.z0 - pad / k, image.width / k, image.height / k);
     }
     const walls = campus.floor(floorId)?.walls;
     c.lineWidth = 1 / SCALE;
