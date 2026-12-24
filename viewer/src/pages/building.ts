@@ -15,6 +15,7 @@ export interface RoomFile { credits: Credit[]; rooms: Record<string, RoomFacts> 
 /** Where the names and units added by hand come from (map/places/places.ts BUILDING_NAMES, BUILDING_UNITS). */
 const ALSO: Record<string, Credit> = { MSC: { what: "The name Mac Hall", source: "University of Calgary Faculty of Arts, ABCs of UCalgary", url: "https://arts.ucalgary.ca/news/abcs-ucalgary" } };
 const SCHULICH: Credit = { what: "Schulich School of Engineering in this building", source: "University of Calgary Facilities, engineering complex", url: "https://www.ucalgary.ca/facilities/buildings-grounds/buildings/canadian-natural-resources-engineering-complex", read: "2026-12-22" };
+const CHANGE_ROOMS: Credit = { what: "Members' showers, change rooms and lockers in this building", source: "University of Calgary Active Living, change rooms", url: "https://active-living.ucalgary.ca/facilities/change-rooms", read: "2026-12-23" };
 const UNIVERSITY = { "@type": "CollegeOrUniversity", name: "University of Calgary", alternateName: ["U of C", "UofC", "UCalgary"], url: "https://www.ucalgary.ca/" };
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 export const buildingPath = (id: string) => `/buildings/${id.toLowerCase()}/`;
@@ -82,7 +83,7 @@ ${plans ? `<h2>Rooms</h2><p class="note">Room numbers are read off the floor pla
     sources: [
       PLANS,
       ...(f ? facts.credits.map((c) => ({ ...c, read: /hours/i.test(c.what) ? facts.hoursFetched : facts.fetched })) : []),
-      ...(BUILDING_UNITS[b.id] ? [SCHULICH] : []), ...(ALSO[b.id] ? [ALSO[b.id]] : []), ...(listed ? rooms.credits : []), ...places.credits.filter((c) => used.has(c.what)),
+      ...(BUILDING_UNITS[b.id] ? [b.id === "KNA" ? CHANGE_ROOMS : SCHULICH] : []), ...(ALSO[b.id] ? [ALSO[b.id]] : []), ...(listed ? rooms.credits : []), ...places.credits.filter((c) => used.has(c.what)),
     ],
   };
 }

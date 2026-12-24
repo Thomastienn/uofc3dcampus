@@ -60,10 +60,11 @@ export function placeRef(p: Place): PoiRef {
 /** Words a kind is also found by, e.g. "coffee" for a café (search.ts). */
 export const WORDS: Record<string, PlaceKind[]> = {
   food: ["food", "cafe"], eat: ["food", "cafe"], lunch: ["food", "cafe"], restaurant: ["food"],
+  breakfast: ["food", "cafe"], dinner: ["food", "cafe"], supper: ["food", "cafe"], meal: ["food", "cafe"], cafeteria: ["food", "cafe"], hungry: ["food", "cafe"], snack: ["food", "cafe", "vending"],
   coffee: ["cafe"], cafe: ["cafe"], atm: ["atm"], bank: ["atm"], cash: ["atm"],
-  shop: ["shop"], store: ["shop"], shopping: ["shop"], gym: ["gym"], fitness: ["gym"], recreation: ["gym"],
+  shop: ["shop"], store: ["shop"], shopping: ["shop"], gym: ["gym"], fitness: ["gym"], recreation: ["gym"], workout: ["gym"], exercise: ["gym"],
   service: ["service"], vending: ["vending"], "vending machine": ["vending"],
-  residence: ["residence"], dorm: ["residence"], housing: ["residence"],
+  residence: ["residence"], dorm: ["residence"], rez: ["residence"], housing: ["residence"],
   theatre: ["venue"], theater: ["venue"], concert: ["venue"], emergency: ["emergency"], "first aid": ["emergency"],
   outdoors: ["outdoor"], picnic: ["outdoor"], art: ["art"], sculpture: ["art"], statue: ["art"], sports: ["sport"], field: ["sport"],
   study: ["study"], "study spot": ["study"], "study space": ["study"], seating: ["study"],
@@ -79,14 +80,41 @@ export const BUILDING_NAMES: Record<string, string[]> = {
  *  its Dean's Office is in ENC: schulich.ucalgary.ca/contact; read 2026-12-22). */
 export const BUILDING_UNITS: Record<string, string[]> =
   Object.fromEntries(["ENA", "ENB", "ENC", "END", "ENE", "ENF", "ENG"].map((b) => [b, ["Schulich School of Engineering"]]));
-/** What people call a place besides its name, by that name. */
-export const PLACE_NAMES: Record<string, string[]> = { "Tim Hortons": ["Tims", "Timmies"] };
-/** What someone who needs a service types, by the place's id. */
+// Active Living's change rooms, for its members (active-living.ucalgary.ca/facilities/change-rooms, read 2026-12-23).
+BUILDING_UNITS.KNA = ["Members' showers, change rooms, lockers"]; // whose first: a narrow row cuts the end off
+/** Short names of a unit, by its name in data/building_info.json or above. CPSC: its subject code in the calendar, GSA: gsa.ucalgary.ca; SAPL: sapl.ucalgary.ca. */
+export const UNIT_NAMES: Record<string, string[]> = {
+  "Department of Computer Science, main office": ["CPSC"], "Graduate Student Association": ["GSA"], "School of Architecture, Planning and Landscape": ["SAPL"],
+};
+/** What someone who needs a unit types, by its name. Multi-faith rooms: ucalgary.ca/student-services/faith-spirituality; tours and
+ *  recruiters: ucalgary.ca/hunter-student-commons/new-prospective-students-hub; read 2026-12-23. */
+export const UNIT_WORDS: Record<string, string[]> = {
+  "Faith and Spirituality Centre": ["prayer", "pray", "multifaith", "multi faith", "chapel", "mosque", "church", "religion"],
+  "Prospective Students Hub": ["tour", "admissions", "recruiter", "visitor centre"],
+  "School of Creative and Performing Arts, main office": ["drama", "music", "dance"],
+  "Department of Geoscience, main office": ["geology"],
+};
+/** What people call a place besides its name, by that name. SU: su.ucalgary.ca, read 2026-12-23. */
+export const PLACE_NAMES: Record<string, string[]> = { "Tim Hortons": ["Tims", "Timmies"], "Students' Union Office": ["SU"], "Post box": ["Mailbox"] };
+const CALM = ["silent", "nap"];
+/** What someone who needs a service types, by the place's id. Counselling: ucalgary.ca/wellness-services/services/mental-health-services;
+ *  the student card: ucalgary.ca/ancillary/unicard; what the bookstore sells: shop.ucalgary.ca/about-us/about-us; read 2026-12-23. */
 export const SERVICE_WORDS: Record<string, string[]> = {
-  "health-and-wellness-clinic-msc": ["doctor", "nurse", "medical", "walk in clinic"],
+  "health-and-wellness-clinic-msc": ["doctor", "nurse", "medical", "walk in clinic", "counselling", "therapist", "mental", "sick"],
+  "campus-service-centre-unicard-parking-international-house": ["id"],
+  "ucalgary-bookstore-msc": ["textbook", "clothing", "hoodie", "merch"],
+  "info-centre-lost-found-msc": ["information"],
+  "it-support-centre-ms": ["wifi"],
+  "sensory-friendly-room-msc-450-msc": CALM, "sensory-friendly-room-msc-171-msc": CALM, "sensory-friendly-room-tfdl-160g-tfdl": CALM, "sensory-friendly-room-tfdl-355d-tfdl": CALM,
   "campus-print-shop-edt": ["print", "printer", "printing", "photocopy"],
   "university-child-care-centre-cc": ["daycare", "day care", "childcare"],
   "enrolment-services-hnsc": ["registrar"],
+};
+/** Words that find a place only beside another of its words, as alone they ask for something else: "quiet study", "student id", "it help". */
+export const BESIDE_WORDS: Record<string, string[]> = {
+  "campus-service-centre-unicard-parking-international-house": ["student", "card"],
+  "info-centre-lost-found-msc": ["desk", "help"], "it-support-centre-ms": ["desk", "help", "tech"],
+  "sensory-friendly-room-msc-450-msc": ["study"], "sensory-friendly-room-msc-171-msc": ["study"], "sensory-friendly-room-tfdl-160g-tfdl": ["study"], "sensory-friendly-room-tfdl-355d-tfdl": ["study"],
 };
 /** Words one place is also found by, by its id: what its page lists as drop-in (recreation/read.ts; pages read 2026-12-18). */
 export const PLACE_WORDS: Record<string, string[]> = {

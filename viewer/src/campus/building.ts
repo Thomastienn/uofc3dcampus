@@ -184,6 +184,8 @@ export interface BakedFloor {
   areas: BakedArea[];
   /** The plans draw no steps in some stairs up from it: their shape is a guess (interior/planProps/stairs.ts). */
   guessedStairs?: true;
+  /** Its elevators (map/places/lifts.ts): [world x, world z, number in the building]. Missing in an older bake. */
+  lifts?: [number, number, number][];
 }
 
 export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {

@@ -11,46 +11,72 @@ const PREFIX = 6, HUMPS = 4, TYPO = 3;
 const FIRST = 1;
 
 /** Lower-case words without accents or apostrophes ("carls" finds Carl's Jr., "stor" Stör), split at camelCase and at
- *  a letter-to-digit step too: MacEwan is mac, ewan and ST148 is st, 148; 104A stays one word. Prepare a text once. */
-export const words = (s: string) => s.normalize("NFKD").replace(/[\p{M}'’]/gu, "").replace(/(\p{Ll})(?=\p{Lu})|(\p{L})(?=\p{N})/gu, "$1$2 ")
-  .toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+ *  a letter-to-digit step too: MacEwan is mac, ewan and ST148 is st, 148; 104A stays one word. Two letters with an "and"
+ *  between are one word, however typed: A&W, "a & w", "a and w". Prepare a text once. */
+export const words = (s: string) => s.normalize("NFKD").replace(/[\p{M}'’]/gu, "").replace(/(?<![\p{L}\p{N}])(\p{L})\s*(?:&|\band\b)\s*(\p{L})(?![\p{L}\p{N}])/giu, (_, a, b) => (a + b).toLowerCase())
+  .replace(/(\p{Ll})(?=\p{Lu})|(\p{L})(?=\p{N})/gu, "$1$2 ").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
-/** term from p on is made of starts of the words from i on, in order, the first of them ws[i]: "machall" is mac + hall. */
-function humps(term: string, p: number, ws: string[], i: number): boolean {
+const SMALL = new Set(["of", "and", "the", "for", "in", "at"]);
+/** term is the initials of the words from i on, the last word also its start: "tfdl", "tfdlib". Up to three letters skip no word but the small ones: "nap" is not "NW and Entrance to Parking". */
+function initials(term: string, ws: string[], i: number): boolean {
+  let p = 0;
+  for (let j = i; j < ws.length && p < term.length; j++) {
+    if (p > 1 && ws[j].startsWith(term.slice(p))) return true;
+    if (ws[j][0] === term[p]) p++;
+    else if (term.length < 4 && !SMALL.has(ws[j])) return false;
+  }
+  return p === term.length;
+}
+
+/** term from p on is made of whole words from the one at i on, in order, or of their starts from three letters: "machall" is
+ *  mac + hall, "scib" sci + b, but "math" is not Material Handling. The last may be shorter, still being typed: two letters ("biosc"), or one after whole words ("mach"). */
+function joined(term: string, p: number, ws: string[], i: number, whole = true): boolean {
   const w = ws[i];
   let n = 0;
   while (n < w.length && p + n < term.length && w[n] === term[p + n]) n++;
   for (; n > 0; n--) {
-    if (p + n === term.length) return true;
-    for (let j = i + 1; j < ws.length; j++) if (ws[j][0] === term[p + n] && humps(term, p + n, ws, j)) return true;
+    const all = n === w.length, end = p + n === term.length;
+    if (!all && n < 3 && !(end && (whole || n === 2))) continue;
+    if (end) return true;
+    for (let j = i + 1; j < ws.length; j++) if (ws[j][0] === term[p + n] && joined(term, p + n, ws, j, whole && all)) return true;
   }
   return false;
 }
 
-/** term is one typo (a wrong, missing, extra or swapped letter) off the start of text. From 4 letters and not in
- *  numbers: shorter is off anything, and room 148 is not room 149. */
-function typo(term: string, text: string): boolean {
-  if (term.length < 4 || /\d/.test(term)) return false;
+/** term is at most k typos (a wrong, missing, extra or swapped letter) off the start of text. */
+function near(term: string, text: string, k: number): boolean {
   let i = 0;
   while (i < term.length && term[i] === text[i]) i++;
-  const rest = (a: number, b: number) => text.startsWith(term.slice(a), b);
-  return rest(i + 1, i + 1) || rest(i + 1, i) || rest(i, i + 1) || (term[i] === text[i + 1] && term[i + 1] === text[i] && rest(i + 2, i + 2));
+  if (i === term.length) return true;
+  if (!k) return false;
+  const rest = (a: number, b: number) => near(term.slice(i + a), text.slice(i + b), k - 1);
+  return rest(1, 1) || rest(1, 0) || rest(0, 1) || (term[i] === text[i + 1] && term[i + 1] === text[i] && rest(2, 2));
+}
+/** From 4 letters and not in numbers: shorter is off anything, and room 148 is not room 149. A second typo only from TWO_TYPOS. */
+export const TWO_TYPOS = 8;
+const typo = (term: string, text: string, k: number) => term.length >= 4 && !/\d/.test(term) && near(term, text, term.length < TWO_TYPOS ? 1 : k);
+/** The other ways to write w: SS 018 is our plan's 18; "advisor" is Advising, "pharmacist" Pharmacy; "timmys" is Timmies. */
+function variant(term: string, w: string): boolean {
+  if (/^\d+$/.test(term)) return /^\d+$/.test(w) && +term === +w;
+  const stem = term.replace(/(?:ing|[eo]rs?|ists?)$/, "");
+  return (stem !== term && stem.length >= 5 && w.startsWith(stem)) || (term.length > 4 && term.endsWith("ys") && w === `${term.slice(0, -2)}ies`);
 }
 
 /** "washrooms" and "libraries" for washroom and library. */
 const plural = (term: string, w: string) => w.length > 2 && (term === `${w}s` || (w.endsWith("y") && term === `${w.slice(0, -1)}ies`));
 
-/** How well one word of a query matches a text's words, 0 for no match. typos: also one typo off, its first letter right.
+/** How well one word of a query matches a text's words, 0 for no match. typos: also so many typos off, 1 or 2, its first letter right.
  *  first: added at the text's first word; 0 compares only how the word matches. runs: also over the starts of several
  *  words, which suits a name and not a sentence: "mac hall" is not "Materials collected on all campuses".
  *  Up to three letters are initials, from the first word on: "es" is not MacEwan Student Centre. */
-export function termScore(term: string, ws: string[], typos = false, first = FIRST, runs = true): number {
+export function termScore(term: string, ws: string[], typos = 0, first = FIRST, runs = true): number {
   let best = 0;
   for (let i = 0; i < ws.length && best < EXACT + first; i++) {
     const w = ws[i];
-    if (w[0] !== term[0]) continue;
-    // a typo is read against the words run together, so "macewna" is off MacEwan
-    const s = w === term ? EXACT : w.startsWith(term) || plural(term, w) ? PREFIX : runs && (i === 0 || term.length > 3) && humps(term, 0, ws, i) ? HUMPS : typos && typo(term, ws.slice(i).join("")) ? TYPO : 0;
+    if (w[0] !== term[0] && !(typos && (term[0] === "0" || w[0] === "0"))) continue; // 018 is 18
+    // a typo in a name is read against its words run together, so "macewna" is off MacEwan; elsewhere against one whole word: "charger" is not "change rooms", nor "soup" the start of "supper"
+    const s = w === term ? EXACT : w.startsWith(term) || plural(term, w) ? PREFIX : runs && (i === 0 || term.length > 3) && (initials(term, ws, i) || joined(term, 0, ws, i)) ? HUMPS
+      : typos && (variant(term, w) || typo(term, runs ? ws.slice(i).join("") : w.length < term.length + 2 ? w : "", typos)) ? TYPO : 0;
     if (s) best = Math.max(best, s + (i ? 0 : first));
   }
   return best;
