@@ -32,20 +32,21 @@ type Open = { ix: CourseIndex | null; onCourse: (c: CourseRef, row: Element, lis
 function CourseRow({ code, join, ix, onCourse }: { code: string; join?: Line["join"] } & Open) {
   const c = courseRef(code, ix);
   return <ListItem align="first-line" startContent={<VStack width={CODE}><Text weight="semibold" hasTabularNumbers>{code}</Text></VStack>}
-    label={<Text color="secondary">{join === "and" && "and "}{c.title}</Text>} onClick={(e) => onCourse(c, e.currentTarget)} />;
+    label={<Text color="secondary">{join && `${join} `}{c.title}</Text>} onClick={(e) => onCourse(c, e.currentTarget)} />;
 }
 
 /** What to take: a row per course, and words for the rest, which open to the list they choose from where there is one. Where one of several
  *  is enough they share a tinted box. */
 function ItemRows({ item, times, sets, id, list, ...open }: { item: Item; times: number; sets: Sets; id: string; /** the list to show open */ list?: string } & Open) {
   const lines = linesOf(item, sets), choice = item.any.length > 1;
+  // "One of" says it all for single courses. Beside a pair ("A and B, or C") each line says how it follows, and with no choice all are to take
+  const said = choice && lines.some((l) => l.join === "and");
   const rows = lines.map((l, i) => {
     const own = `${id} ${i}`;
-    // courses with no choice are all to take, so they need no "and"
-    if ("course" in l) return <CourseRow key={i} code={l.course} join={choice ? l.join : undefined} {...open} />;
+    if ("course" in l) return <CourseRow key={i} code={l.course} join={said ? l.join : undefined} {...open} />;
     const say = (
       <HStack gap={3} vAlign="center">
-        <StackItem size="fill"><Text>{l.text}</Text></StackItem>
+        <StackItem size="fill"><Text>{said && l.join && <Text color="secondary">{l.join} </Text>}{l.text}</Text></StackItem>
         {(l.units || times > 1) && <Text color="secondary" hasTabularNumbers>{[times > 1 && times, l.units].filter(Boolean).join(" × ").replaceAll(" ", "\u00a0")}</Text>}
       </HStack>
     );
@@ -101,13 +102,13 @@ export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDeg
               {!t.term && <Text type="supporting">The plan gives the year, not the term.</Text>}
             </VStack>
           </HStack>}>
-          {countItems(t.items).map(({ item, times }, j) => <ItemRows key={j} id={`${i} ${j}`} list={open.list} item={item} times={times} sets={file.sets} ix={ix ?? null}
+          {countItems(t.items, file.sets).map(({ item, times }, j) => <ItemRows key={j} id={`${i} ${j}`} list={open.list} item={item} times={times} sets={file.sets} ix={ix ?? null}
             onCourse={(c, row, list) => (onOpen({ ...open, top: scroller(row)?.scrollTop, list }), onCourse(c))} />)}
         </List>
       ))}
       <Divider />
       <VStack data-peek={plan ? undefined : "open"}>
-        <CollapsibleGroup key={`${p.code} ${open.plan} ${year}`} hasDividers density={size === "lg" ? "spacious" : "balanced"} type="multiple" defaultValue={plan ? [] : ["guides"]}>
+        <CollapsibleGroup key={`${p.code} ${open.plan}`} hasDividers density={size === "lg" ? "spacious" : "balanced"} type="multiple" defaultValue={plan ? [] : ["guides"]}>
           {notes.length > 0 && (
             <Fold value="notes" icon={StickyNote} hue="blue" title={`Notes on year ${year}`} hint={[...new Set(notes.flatMap((n) => n.on))].join(", ")}>
               <VStack gap={3} paddingBlock={2}>

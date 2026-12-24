@@ -87,11 +87,13 @@ export function linesOf(item: Item, sets: Sets): Line[] {
   });
 }
 
-/** A term's items, one that names no course and comes again counted instead: "Open Option", 2 times. */
-export function countItems(items: Item[]): { item: Item; times: number }[] {
+/** A term's items, those that come again counted instead: "Open Option", 2 times 3 units. Not a choice, nor words that hold their own units: a count beside
+ *  those would not say of what. */
+export function countItems(items: Item[], sets: Sets): { item: Item; times: number }[] {
   const by = new Map<string, { item: Item; times: number }>();
   items.forEach((item, i) => {
-    const key = item.any.some((c) => "courses" in c) ? `${i}` : JSON.stringify([item.any, item.units, item.most, item.note]), had = by.get(key);
+    const [line, more] = linesOf(item, sets), counts = !more && line && "units" in line && line.units;
+    const key = !counts ? `${i}` : JSON.stringify([item.any, item.units, item.most, item.note]), had = by.get(key);
     if (had) had.times++;
     else by.set(key, { item, times: 1 });
   });

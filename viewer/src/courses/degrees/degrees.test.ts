@@ -79,9 +79,12 @@ test("each kind of choice has its own lines", () => {
   assert.deepEqual(lines([{ courses: ["MATH 367"] }, { text: "Open Option" }], 3), [{ course: "MATH 367" }, { join: "or", text: "Open Option", units: "3 units", courses: [] }]);
 });
 
-test("options that come again are counted, courses never", () => {
+test("options that come again are counted, where a count can only mean one thing", () => {
   const open = { any: [{ text: "Open Option" }], units: 3 }, course = { any: [{ courses: ["MATH 249"] }] };
-  assert.deepEqual(countItems([open, course, { ...open }, course, { ...open, units: 6 }]).map((x) => x.times), [2, 1, 1, 1]);
+  const times = (items: Item[]) => countItems(items, {}).map((x) => x.times);
+  assert.deepEqual(times([open, course, { ...open }, course, { ...open, units: 6 }]), [2, 1, 1, 1]);
+  const own = { any: [{ text: "18 units of Biology" }], units: 3 }, either = { any: [{ text: "Group A" }, { text: "Group B" }], units: 3 };
+  assert.deepEqual(times([own, own, either, either]), [1, 1, 1, 1]); // "3 of the 18 units, 2" and "2 of A or 2 of B" would say something else
 });
 
 test("a note is said once, with all it is on", () => {
