@@ -125,7 +125,8 @@
 .ui-status {
   align-self: start;
 }
-.ui-status.ui-sun {
+.ui-status.ui-sun,
+.ui-status.ui-year {
   align-self: stretch;
 }
 .ui-floors {

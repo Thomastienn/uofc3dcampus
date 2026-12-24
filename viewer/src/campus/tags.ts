@@ -14,6 +14,7 @@ import type { Marks } from "../map/ground/osmGround.ts";
 import { lotRef, stationRef, stopRef, type ModelPlace } from "../map/places/poi.ts";
 import type { PoiRef } from "../ui/store";
 import { gone, undated } from "./years/past.ts";
+import { play } from "./years/play.ts";
 import { bookableTints } from "../booking/tints.ts";
 
 /** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */
@@ -79,9 +80,9 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
     for (const f of campus.current?.floors ?? []) for (const o of f.tags?.children ?? [])
       o.visible = (o as CSS2DObject).element === picked || camera.position.distanceTo(at.set(o.position.x, campus.y(f), o.position.z)) < o.userData.near;
   };
-  /** The tags for the year shown (campus/years/past.ts): those not there yet go, those with no known year are marked; no source dates a residence. */
+  /** The tags for the year shown (campus/years/past.ts): those not there yet go, those with no known year are marked, those the playback just completed are named; no source dates a residence. */
   const year = () => {
-    for (const o of buildingTags) o.element.classList.toggle("undated", undated(o.element.dataset.id!));
+    for (const o of buildingTags) o.element.classList.toggle("undated", undated(o.element.dataset.id!)), o.element.classList.toggle("fresh", play.get().fresh.includes(o.element.dataset.id!));
     for (const o of pois.children) if ((o as CSS2DObject).element.classList.contains("residence")) (o as CSS2DObject).element.classList.toggle("undated", undated("residence"));
     zoom();
   };

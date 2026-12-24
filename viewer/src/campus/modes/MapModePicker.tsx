@@ -65,7 +65,7 @@ export function MapModePicker({ s, weather, onHide }: { s: UIState; weather: boo
         ))}
         <VStack gap={1} role="group" aria-label="With any mode">
           <Text type="label" color="secondary">With any mode</Text>
-          {extra("Past years", noPast ?? "Campus as it stood since 1960", History, s.year !== null, pastYears, !!noPast)}
+          {extra("Past years", noPast ?? "See campus grow from 1960, year by year", History, s.year !== null, pastYears, !!noPast)}
           {extra("Busy spots", "Street counts, and our guess of busy walks", Footprints, s.layers.counts, (on) => actions.setLayer("counts", on))}
           {touch && extra("Turn with my phone", "The way you face is up", Navigation2, s.headingUp, actions.turnWithPhone)}
         </VStack>
