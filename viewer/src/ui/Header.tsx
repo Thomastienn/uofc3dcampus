@@ -44,7 +44,7 @@ export const Header = ({ title, sub, onClose, back, share, action }: { title: st
     </StackItem>
     {share && <ShareButton title={title} query={share} />}
     {action}
-    {onClose && <IconButton size={size} label="Report a problem" tooltip="Report a problem" icon={<Flag size={18} />} variant="ghost" onClick={() => report.open(title, share)} />}
+    <IconButton size={size} label="Report a problem" tooltip="Report a problem" icon={<Flag size={18} />} variant="ghost" onClick={() => report.open(title, share)} />
     {onClose && <IconButton size={size} label="Close" icon={<X size={18} />} variant="ghost" onClick={onClose} />}
   </HStack>
 );
