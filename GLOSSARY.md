@@ -64,6 +64,10 @@ _Avoid_: POI, business
 A class the university calendar lists, identified by subject code and number (e.g. `CPSC 219`). Found in search by its code and read on a card; it has no place, as the university does not publish class rooms. The building its lectures, labs or tutorials are probably in is a guess from past terms, shown with its odds.
 _Avoid_: Class (for the catalog entry)
 
+**Degree plan**:
+The order in which the university calendar suggests taking a degree's courses, by year and, for most, by term. The calendar calls it a degree map. A degree may have several, one for each minor or concentration, or none. A **guide** is a PDF a faculty posts for the same purpose.
+_Avoid_: Schedule, requirements
+
 **Section**:
 One offering of a course in a term (e.g. `LEC 01`), with the days and times it meets.
 

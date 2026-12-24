@@ -633,6 +633,56 @@
    "fetched": "2026-12-10"
   },
   {
+   "name": "University of Calgary academic calendar (Coursedog)",
+   "url": "https://calendar.ucalgary.ca/programs",
+   "gives": [
+    "Degree plans, year by year"
+   ],
+   "script": "scripts/fetch_programs.py",
+   "licence": null,
+   "fetched": "2026-12-23"
+  },
+  {
+   "name": "University of Calgary, Faculty of Science",
+   "url": "https://science.ucalgary.ca/current-students/undergraduate/program-guides",
+   "gives": [
+    "Program guides of the Faculty of Science"
+   ],
+   "script": "scripts/fetch_programs.py",
+   "licence": null,
+   "fetched": "2026-12-23"
+  },
+  {
+   "name": "University of Calgary, Faculty of Kinesiology",
+   "url": "https://kinesiology.ucalgary.ca/current-students/undergraduates/degree-requirements",
+   "gives": [
+    "Degree planners of the Faculty of Kinesiology"
+   ],
+   "script": "scripts/fetch_programs.py",
+   "licence": null,
+   "fetched": "2026-12-23"
+  },
+  {
+   "name": "University of Calgary, School of Architecture, Planning and Landscape",
+   "url": "https://sapl.ucalgary.ca/current-students/undergraduate/bachelor-design-city-innovation/bdci-degree-planning",
+   "gives": [
+    "Program guides of the Bachelor of Design in City Innovation"
+   ],
+   "script": "scripts/fetch_programs.py",
+   "licence": null,
+   "fetched": "2026-12-23"
+  },
+  {
+   "name": "University of Calgary, Cumming School of Medicine",
+   "url": "https://cumming.ucalgary.ca/bhsc/future-students/majors/biomedical-sciences/program-outline",
+   "gives": [
+    "Program outlines of the Bachelor of Health Sciences"
+   ],
+   "script": "scripts/fetch_programs.py",
+   "licence": null,
+   "fetched": "2026-12-23"
+  },
+  {
    "name": "University of Calgary Class Schedule (public class search)",
    "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
    "gives": [
