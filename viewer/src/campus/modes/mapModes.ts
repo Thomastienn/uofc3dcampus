@@ -21,6 +21,7 @@ export const MAP_MODES = {
   height: ["Height", "How tall each building is", "land"],
   energy: ["Energy", "Energy each building uses per m²", "land"],
   ground: ["Elevation", "How high the ground is", "land"],
+  sun: ["Sun", "Where the sun reaches the ground, through the day", "land"],
 } as const satisfies Record<string, readonly [string, string, keyof typeof GROUPS | null]>;
 export type MapMode = keyof typeof MAP_MODES;
 

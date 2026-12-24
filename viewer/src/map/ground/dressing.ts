@@ -38,13 +38,18 @@ const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
 /** Tree kinds life/nature/trees.ts flowers in spring, as lifeBloom 1, 2. */
 const BLOOM = ["crabapple", "schubert_chokecherry"];
 
+/** Every mapped tree, those a lower level leaves out too: height h in m (LiDAR; 0 not known) and the kind it is, or a group, for pickTree(). */
+interface Tree { x: number; z: number; h: number; want: string }
+let treePts: Tree[] = [];
+/** The mapped trees once loadMap has read them, for the sun map (campus/modes/sun/). */
+export const trees = () => treePts;
+
 /** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
  *  instanced per map square. The stops, stations and car parks are searched and tagged apart (map/places/sources.ts). */
 export async function loadMap(st: Stage) {
   const { renderer, ground, redraw, level, graphics, onLevel, part } = st;
   const tiers = await loadModels().then((m) => new Set(m.tiers), () => new Set<string>());
   // unpack osm.bin in a block so long-lived onLevel/plant/park closures never pin the 10 MB ArrayBuffer or ground/bank/mover JSON
-  let treePts!: { x: number; z: number; h: number; want: string }[];
   let carCoords!: number[];
   let propData!: Record<string, number[]>, propY!: Record<string, number[]>;
   let stops!: Marks["stops"];

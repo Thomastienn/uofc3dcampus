@@ -11,7 +11,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, GraduationCap, History, LampDesk, Layers, Map, Maximize, Mountain, Navigation2, Square, Toilet, Utensils, X, Zap, type LucideIcon } from "lucide-react";
+import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, GraduationCap, History, LampDesk, Layers, Map, Maximize, Mountain, Navigation2, Square, Sun, Toilet, Utensils, X, Zap, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { sceneDate } from "../../life/clock";
 import { loadIndex } from "../../findings/load";
@@ -25,10 +25,10 @@ import { GROUPS, isFound, legend, MAP_MODES, type MapMode } from "./mapModes";
 
 const TILES: Record<MapMode, [LucideIcon, Hue]> = {
   none: [Map, "gray"], open: [DoorOpen, "green"], study: [LampDesk, "purple"], food: [Utensils, "orange"], seats: [Armchair, "blue"], parking: [CircleParking, "gray"],
-  washrooms: [Toilet, "purple"], energy: [Zap, "orange"], faculty: [GraduationCap, "teal"], year: [CalendarDays, "red"], height: [Building2, "cyan"], ground: [Mountain, "green"],
+  washrooms: [Toilet, "purple"], energy: [Zap, "orange"], faculty: [GraduationCap, "teal"], year: [CalendarDays, "red"], height: [Building2, "cyan"], ground: [Mountain, "green"], sun: [Sun, "orange"],
 };
 /** Under a tile's name, where the name alone does not say what is coloured. */
-const HINTS: Partial<Record<MapMode, string>> = { seats: "in classrooms", parking: "who can park", washrooms: "seats for each", energy: "per m²", ground: "of the ground" };
+const HINTS: Partial<Record<MapMode, string>> = { seats: "in classrooms", parking: "who can park", washrooms: "seats for each", energy: "per m²", ground: "of the ground", sun: "and shade" };
 
 /** Layers: how the map looks, in one panel. 2D or 3D; the modes as tiles, one on at a time; what goes on or off with any mode (past
  *  years and the street counts); then the weather, where the screen has no room for it (`weather`), and Hide controls. Picking a

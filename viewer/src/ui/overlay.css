@@ -45,7 +45,7 @@
   max-height: min(70dvh, 32rem);
   overflow-y: auto;
 }
-.ui-card {
+.ui-card, .ui-sun {
   overflow-y: auto;
 }
 /* a fact's icon sits on its first text line */
@@ -124,6 +124,9 @@
 }
 .ui-status {
   align-self: start;
+}
+.ui-status.ui-sun {
+  align-self: stretch;
 }
 .ui-floors {
   position: absolute;

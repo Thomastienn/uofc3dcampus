@@ -5,7 +5,8 @@ import { onSurface, patch } from "../../life/hooks";
 import { RECT } from "./territory";
 
 const STOPS = 6;
-/** cfZone: 0 the normal map, 1 zones (zones.ts paints cfZoneMap), 2 ground coloured by its height, 3 zones on the ground only. From 2 up the buildings are gray. */
+/** cfZone: 0 the normal map, 1 zones (zones.ts paints cfZoneMap), 2 ground coloured by its height, 3 zones on the ground only, 4 cfZoneMap's red (0 to 1) as cfStops' colours
+ *  on the plain ground, in no light of the scene's own (sun/layer.ts). From 2 up the buildings are gray. */
 export const zoneUniforms = {
   cfZone: { value: 0 },
   cfZoneMap: { value: null as THREE.Texture | null },
@@ -14,6 +15,11 @@ export const zoneUniforms = {
   cfStops: { value: Array.from({ length: STOPS }, () => new THREE.Color()) },
   cfStep: { value: new THREE.Vector2(0, 1) },
 };
+/** Set cfStops to these colours, spread evenly over them when they are fewer. */
+export const setStops = (colors: readonly string[]) => zoneUniforms.cfStops.value.forEach((c, i) => {
+  const k = (i * (colors.length - 1)) / (STOPS - 1), a = Math.floor(k);
+  c.set(colors[a]).lerp(new THREE.Color(colors[Math.min(a + 1, colors.length - 1)]), k - a);
+});
 
 const DECL = `
 uniform float cfZone;
@@ -35,6 +41,10 @@ if (cfZone > 0.5) {
       vec2 line = abs(fract(vLifeW.y / vec2(1.0, 5.0) - 0.5) - 0.5) / max(fwidth(vLifeW.y) / vec2(1.0, 5.0), 1e-5); // contours each 1 m, bolder each 5
       float ink = max(0.25 * (1.0 - smoothstep(0.4, 1.2, line.x)), 0.5 * (1.0 - smoothstep(0.9, 1.9, line.y)));
       outgoingLight = mix(outgoingLight, mix(cfStops[i], cfStops[i + 1], k - float(i)) * (1.0 - ink), 0.85);
+    } else if (cfZone > 3.5) {
+      float k = zone.r * ${STOPS - 1}.0;
+      int i = int(min(k, ${STOPS - 2}.0));
+      outgoingLight = mix(outgoingLight, mix(diffuseColor.rgb, mix(cfStops[i], cfStops[i + 1], k - float(i)), 0.7), zone.a);
     } else outgoingLight = mix(outgoingLight, zoneC, zone.a);
   #else
     // flat colour, shaded by which way the face looks: the same by day, by night and under snow
