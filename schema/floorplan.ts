@@ -360,6 +360,10 @@ export interface NavEdge {
   cut?: true;
   /** Walkway edges: the OSM way it is a piece of, its tags in NavGraph.ways; negative: a multipolygon's id (a plaza). */
   way?: number;
+  /** Outdoor walks crossing an area the university lists as closed for construction: its own note (scripts/nav_outside.py). */
+  closed?: string;
+  /** Outdoor walks OSM says are lit, or with a lamp near: that one is a guess, as brightness is not measured (scripts/nav_outside.py). Absent = no lamp known. */
+  lit?: true;
 }
 
 export interface NavGraph {
