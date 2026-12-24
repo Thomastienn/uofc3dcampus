@@ -1,0 +1,23 @@
+name: Daily waitlist numbers
+# TEMPORARY probe: does the class search answer GitHub's servers?
+on:
+  push:
+    branches: [feat/waitlist-daily]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+            data/sections
+      - run: python3 --version; TZ=America/Edmonton date
+      - name: Sections, one search
+        run: python3 -c "import sys; sys.path.insert(0, 'scripts'); import fetch_sections as F; print([(r['classNbr'], r['status']) for r in F.search('2271', 'STST')])"
+      - name: Enrolment, one small subject
+        if: ${{ !cancelled() }}
+        run: time python3 scripts/fetch_enrolment.py 2271 STST; cat data/seats/2271.json
