@@ -181,12 +181,10 @@ departments (art, computer science, electrical engineering, Haskayne, mathematic
 `scripts/fetch_past_rooms.py` keeps the 484 pages in `local/contacts/`, out of git. The archive has no list for Law,
 Education, Nursing or Communication and Media Studies, so their classes stay unknown.
 
-**Rule.** `scripts/build_class_buildings.py` states it. In short: a course's share of past classes in a building, weighed
-with how well such shares held for that building and kind of class, then turned into odds by the test below. A course with
-no past of its own goes by its subject's. A course the calendar calls "formerly Geology 305" takes that code's past, unless
-that code was split into several courses. Labs have gone by a second rule since 2026-12-23: the course's past, filled in the
-less there is of it from its subject's (see "A second rule and a model of our own" below). Each
-guess keeps its three likeliest buildings. Every guess is shown with its odds, strong or weak (owner's decision, 2026-12-18;
+**Rule.** `scripts/build_class_buildings.py` states it. In short, the mean of two scores, turned into odds by the test below. One
+is a hand rule: a course's share of past classes in a building, weighed with how well such shares held for that building and
+kind of class; a course with no past of its own goes by its subject's. The other is a trained model (see "Both together" below). A course the calendar calls "formerly Geology 305" takes that code's past, unless
+that code was split into several courses. Each guess keeps its three likeliest buildings. Every guess is shown with its odds, strong or weak (owner's decision, 2026-12-18;
 the first version, a day older, hid all below 80%).
 
 **Test.** Past terms (fall 2022 to winter 2024) were guessed from what was known 4 years before each, since most of the
@@ -195,33 +193,32 @@ guess is marked on its own answers. How often buildings given these odds were ri
 
 | Odds given | Lectures | Labs | Tutorials and seminars |
 |---|---|---|---|
-| 10% | 10% of 4036 | 8% of 1739 | 10% of 1928 |
-| 20% | 17% of 2580 | 42% of 222 | 23% of 754 |
-| 30% | 35% of 419 | 13% of 187 | 27% of 353 |
-| 40% | none | 53% of 378 | 37% of 151 |
-| 50% | 48% of 200 | 35% of 170 | 29% of 14 |
-| 60% | 55% of 112 | 39% of 41 | none |
-| 70% | 72% of 152 | 65% of 147 | 84% of 57 |
-| 80% | 82% of 83 | 82% of 91 | none |
-| 90% | none | 93% of 1454 | 95% of 688 |
+| 10% | 9% of 7716 | 8% of 1677 | 10% of 1553 |
+| 20% | 18% of 2654 | 16% of 797 | 20% of 1241 |
+| 30% | none | 22% of 88 | 26% of 187 |
+| 40% | 42% of 356 | 42% of 36 | 53% of 320 |
+| 50% | 44% of 235 | 67% of 92 | 12% of 96 |
+| 60% | none | 71% of 217 | none |
+| 70% | 90% of 10 | 75% of 153 | 91% of 76 |
+| 80% | 76% of 315 | 60% of 112 | 88% of 420 |
+| 90% | 100% of 1 | 93% of 1462 | 72% of 281 |
 
 The odds are in tens, as the test is no finer. Nothing says more than 90%. Read the table with care:
 
-- Labs from 20% to 60% do not rise in order: right 13% to 53% of the time, so read them all as "maybe". Few guesses land
-  there, and leaving a term out moves the edges between odds. The same goes for tutorials at 50%.
+- Tutorials at 80% and 90% were right 82% of the time together, not in that order, and at 50% hardly ever. Labs at 80% were
+  right less often than at 70%. Few guesses land there, and leaving a term out moves the edges between odds.
 - Fall 2023 covers six departments only and winter 2024 four. Four terms close together are also a weak stand-in for
   Winter 2027.
-- Odds under 5% (right 1% to 3% of the time) and one 80% tutorial are left out here. All counts are under `tested` in
-  `data/class_buildings.json`.
+- Odds under 5% (right 1% to 2% of the time) are left out here. All counts are under `tested` in `data/class_buildings.json`.
 
-Best odds of the Winter 2027 main campus sections (business lectures are the 267 at 90%):
+Best odds of the Winter 2027 main campus sections (267 of the lectures at 90% are business):
 
 | Best odds | Lectures | Labs | Tutorials and seminars |
 |---|---|---|---|
-| 90% | 267 | 641 | 110 |
-| 50% to 80% | 174 | 214 | 146 |
-| 30% to 40% | 135 | 297 | 226 |
-| 20% or less | 761 | 37 | 240 |
+| 90% | 305 | 541 | 118 |
+| 50% to 80% | 189 | 410 | 305 |
+| 30% to 40% | 25 | 160 | 180 |
+| 20% or less | 818 | 78 | 119 |
 | Unknown: no past | 214 | 138 | 88 |
 
 - **Most lectures are weak guesses.** They go to shared theatres that change each term.
@@ -229,7 +226,7 @@ Best odds of the Winter 2027 main campus sections (business lectures are the 267
   every older guess for them. In winter 2023, 247 of 256 lectures met in Scurfield or Mathison, so the guess is "Scurfield
   Hall or Mathison Hall" for every business lecture. It held for 261 of 261 in fall 2023 and 253 of 253 in winter 2024. It
   has no 4-year test, so its 90% may be too high, and nothing newer than winter 2024 confirms it.
-- **Business labs and tutorials** take their odds from other subjects' test, as their own past is two terms.
+- **Business labs and tutorials** take their model and odds from other subjects' test, as their own past is two terms.
 - **What the test cannot see:** a move after 2023. Mathison Hall shows one move can undo a whole faculty's guesses. The
   university's current room list still has teaching labs in EEEL, BI, ES and ST and computer labs in MS, which fits the
   guesses but does not prove them. Compare some with real classes after Winter 2027 starts on January 11.
@@ -347,7 +344,7 @@ Best odds of the Winter 2027 main campus sections (business lectures are the 267
   `local/building-guess/arena/size-blend.patch`. These terms have now been scored about eight times, so do not pick
   a ranking by scoring them again.
 
-**A second rule and a model of our own (2026-12-23).** Labs changed, lectures and tutorials did not. Both newcomers go only by
+**A second rule and a model of our own (2026-12-23).** Labs changed, lectures and tutorials did not. "Both together" below replaced this the same day. Both newcomers go only by
 where a course, its subject and the campus's classes of that kind met, never by class size, time or a building's name.
 
 - *Lab rule:* the course's past, filled in the less there is of it from its subject's courses of the same level (300s, 400s),
@@ -368,7 +365,7 @@ scored once, against the share rule as the app ranks it. Likeliest building righ
 | Lectures (2667, 1715) | **29.6%, 47.1%** | 29.2%, 52.3% | 30.9%, 51.8% |
 | Tutorials and seminars (1694, 413) | **57.6%, 70.5%** | 55.0%, 70.0% | 53.7%, 74.3% |
 
-Gain in the mean of the two, in points, with the range of 95% of redraws. Bold above is what the app uses.
+Gain in the mean of the two, in points, with the range of 95% of redraws. Bold above is what the app used after this test.
 
 | | Lab rule over share rule | Model over share rule | Model over lab rule |
 |---|---|---|---|
@@ -385,8 +382,37 @@ Gain in the mean of the two, in points, with the range of 95% of redraws. Bold a
 - **Tutorials** keep the share rule. It weighs in each building's own record, and its odds were better too.
 - **The limit** is classes that went where their course had not been: 81% of labs, 62% of tutorials and 39% of lectures met in
   a building of the course's known past, and 90% to 98% in one of their subject's.
-- The later terms have now been scored about nine times: read a gain of 2 or 3 points with care. The script prints this
-  comparison on every run. Do not tune by it.
+- The later terms have now been scored about nine times: read a gain of 2 or 3 points with care.
+
+**Both together (2026-12-23).** In use for every kind but business lectures: the mean of the share rule's raw odds and the model's chance.
+
+- *A fault in the older tests.* The share rule's record of each building was learnt from fall 2018 to winter 2020, up to two
+  years later than the term it was said to know. The app has no such later terms, so the rule scored better than it is. Here the
+  record stops at the term known, as the model's lessons do.
+- *Chosen before the test.* The rule, the model, and the two mixed at weights of 0.5, 1 and 2 were compared on fall 2019, winter
+  2020, fall 2021 and winter 2022. Equal weights were best or close to it for all kinds. The test to pass, for each kind: by classes
+  the mean of the two errors falls in 95% of redraws, and counting students it does not rise.
+
+Scored on fall 2022 to winter 2024. Likeliest building right, and one of three, by classes and counting students:
+
+| | Used before, by classes | Both, by classes | Used before, by students | Both, by students |
+|---|---|---|---|---|
+| Labs (lab rule before) | 75.4%, 90.1% | **78.9%, 90.4%** | 73.2%, 87.7% | **77.0%, 88.7%** |
+| Lectures (share rule before) | 29.5%, 45.7% | **30.7%, 51.6%** | 18.5%, 38.1% | **19.3%, 38.8%** |
+| Tutorials and seminars (share rule before) | 55.8%, 69.1% | **55.0%, 73.4%** | 51.1%, 66.1% | **50.7%, 69.2%** |
+
+Gain in the mean of the two, in points, and in the squared error of the odds (Brier, summed over a class's buildings), with the range
+of 95% of redraws by course:
+
+| | Hits, by classes | Hits, by students | Odds, by classes | Odds, by students |
+|---|---|---|---|---|
+| Labs | +1.9 (+0.3 to +4.0) | +2.4 (+0.6 to +5.6) | +0.020 (-0.004 to +0.050) | +0.008 (-0.023 to +0.049) |
+| Lectures | +3.5 (+2.7 to +4.4) | +0.7 (-0.8 to +2.2) | +0.036 (+0.031 to +0.042) | +0.020 (+0.010 to +0.030) |
+| Tutorials and seminars | +1.8 (+0.5 to +3.1) | +1.4 (-0.2 to +3.1) | -0.002 (-0.024 to +0.018) | +0.035 (+0.014 to +0.057) |
+
+- For lectures and tutorials the gain is mostly in the second and third building. A tutorial's likeliest building is right about as often as before.
+- Against the share rule with the later record, which the app cannot have, tutorials gain nothing (+0.1, -1.4 to +1.7) and lectures 2.8 (+1.8 to +3.8).
+- The script prints the hand rule, the model and both on every run. Do not tune by it.
 
 **Privacy.** The university removed rooms for safety, so a guess is a building, by course and kind of class, never for one
 section. The course card does show it above the sections, which name their instructors and times, and a building's list of

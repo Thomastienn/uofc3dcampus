@@ -51,6 +51,12 @@ test("no treads on any floor: a marked guess, two flights along the longer side,
   assert.ok(far[0].uz < -0.99, "the door at the other end turns it round");
 });
 
+test("a guessed stair starts on the door's side, or on the right with the door in the middle, alike on every floor", () => {
+  const first = (x: number) => { const doors: Point[] = [[x, 6]], all = climbs([well("1", [], "2", { doors }), well("2", [], "3", { doors }), well("3", [], undefined, { doors })]); return ["1", "2"].map((id) => side(all.get(id)!.run[0])); };
+  assert.deepEqual([first(0.5), first(2.5)], [[0, 0], [1, 1]]);
+  assert.deepEqual(first(1.5), [1, 1]); // up from z = 6, north, the right hand is east
+});
+
 test("the prop: box up the first flight, a landing past both flights to the wall", () => {
   const w = well("1", [...cut(0), ...treads(1, 11)], "2");
   const p = stairProp(w, climbs([w, well("2", [])]).get("1")!);

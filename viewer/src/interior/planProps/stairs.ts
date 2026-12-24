@@ -109,6 +109,23 @@ export function guess(poly: Point[]): Flight[] {
   });
 }
 
+/** The other of two flights first, the same way up. */
+const swap = (run: Climb[]): Climb[] => (run.length === 2 ? [{ ...run[1], ux: run[0].ux, uz: run[0].uz }, { ...run[0], ux: run[1].ux, uz: run[1].uz }] : run);
+
+/** Guessed pairs of a shaft, the likelier flight first on every floor: the one on the door's side of the well, or else the one
+ * on the right. The walk from door to door is as long either way. Where a plan marks the first flight, this finds it for 64% of
+ * stairs, the walk alone for 41% (scripts/check_stair_guess.py, buildings it was not made on). */
+function sided(runs: Climb[][], doors: Point[][]): Climb[][] {
+  const lean = (all: Climb[][]) => all.reduce((sum, [a, b], i) => {
+    if (!b) return sum;
+    const foot = end(a, -1), [door] = [...doors[i]].sort((p, q) => gap(foot, p) - gap(foot, q));
+    const over = local(a, [b.x, b.z])[0], off = door ? (over / 2 - local(a, door)[0]) * Math.sign(over) : 0; // m from the middle, to a's side
+    return sum + (Math.abs(off) > 0.3 ? Math.sign(off) : 0) + (over > 0 ? 0.5 : 0);
+  }, 0);
+  const other = runs.map(swap);
+  return lean(other) > lean(runs) ? other : runs;
+}
+
 /** The largest rectangle inside poly along its best-fitting box's sides, +u along its longer side. */
 export function largest(poly: Point[]): Box {
   const b = obb(poly), at = poly.map((p) => local(b, p));
@@ -159,7 +176,7 @@ export function climbs(wells: Well[]): Map<string, { run: Climb[]; guess: boolea
       // not a whole storey of treads here: as the nearest floor of the shaft that has one
       const like = whole[i] ? i : runs.map((_, k) => k).filter((k) => whole[k] && runs[k].every((c) => over(c, w))).sort((p, q) => Math.abs(p - i) - Math.abs(q - i))[0] ?? i;
       const guessed = lines(runs[like]) < SHORT && w.poly.length > 0;
-      const run = guessed ? (guesses ??= settle((l) => (l.w.poly.length ? guess(l.w.poly) : [])))[i] : [...runs[like]];
+      const run = guessed ? (guesses ??= sided(settle((l) => (l.w.poly.length ? guess(l.w.poly) : [])), links.map((l) => l.w.doors)))[i] : [...runs[like]];
       // two treads across the landing where a stair turns back, when they are on the way
       if (!guessed) for (const s of merge(w.small, above.small)) for (const c of [s, flip(s)]) {
         const k = run.findIndex((r, k) => k > 0 && r.ux * run[k - 1].ux + r.uz * run[k - 1].uz < -0.9 && Math.abs(r.ux * c.ux + r.uz * c.uz) < 0.3 && gap(end(run[k - 1], 1), end(c, -1)) + gap(end(c, 1), end(r, -1)) + c.d < gap(end(run[k - 1], 1), end(r, -1)) + 0.6);
