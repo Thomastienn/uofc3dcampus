@@ -39,7 +39,7 @@ export function shareIndex(all: Building[], facts: Record<string, RoomFacts>, pl
     if (f) things[`${b.id} ${r}`.toLowerCase()] = { name: `Room ${b.id} ${r}`, say: `${typeLabel(f) ?? "Room"}${seats ? ` with ${seats} seats` : ""}${inside(b.id, floorId)}.`, pic: b.id };
   }
   return {
-    buildings: Object.fromEntries(all.map((b) => [b.id, { name: b.name, levels: b.floors.map((f) => f.level), say: `${b.floors.length === 1 ? "Its floor plan" : `All ${b.floors.length} floors`}, rooms and the way there.` }])),
+    buildings: Object.fromEntries(all.map((b) => [b.id, { name: b.name, levels: b.floors.map((f) => f.level), say: `See its ${b.floors.length === 1 ? "floor plan" : `${b.floors.length} floors`} and find a room.` }])),
     things,
   };
 }
@@ -60,7 +60,7 @@ export function shareCard(search: string, index: ShareIndex): Thing | null {
   if (from && stops.length) {
     const start = find(from, index), end = find(stops.at(-1)!, index);
     const short = (t: Thing) => t.name.replace(/^Room /, "");
-    return start && end && { name: q.has("loop") ? `Round trip from ${short(start)}` : `Walk from ${short(start)} to ${short(end)}`, say: "The way there step by step, indoors where it can be.", pic: end.pic };
+    return start && end && { name: q.has("loop") ? `Round trip from ${short(start)}` : `Walk from ${short(start)} to ${short(end)}`, say: "Walking directions step by step, indoors where possible.", pic: end.pic };
   }
   const place = q.get("place"), id = q.get("b")?.toUpperCase();
   if (place) return find(place, index);
