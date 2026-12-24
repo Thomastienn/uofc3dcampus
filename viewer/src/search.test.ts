@@ -209,8 +209,17 @@ test("what people type lists the place they mean first", () => {
     health: "Health and Wellness Clinic", clinic: "Health and Wellness Clinic", doctor: "Health and Wellness Clinic", wellness: "Health and Wellness Clinic",
     security: "Campus Security", registrar: "Enrolment Services", "career services": "Centre for Career and Personal Development",
     "lost and found": "Info Centre / Lost & Found", printer: "Campus Print Shop", daycare: "University Child Care Centre", bookstore: "UCalgary Bookstore",
-    tims: "Tim Hortons", timmies: "Tim Hortons", "a&w": "A&W", ctrain: "University station", "visitor parking": "Lot 62", "hunter hub": "Hunter Hub",
+    tims: "Tim Hortons", timmies: "Tim Hortons", timmys: "Tim Hortons", "a&w": "A&W", "a & w": "A&W", "a and w": "A&W", su: "Students' Union Office", "su office": "Students' Union Office", gsa: "ES", cpsc: "ICT",
+    counselling: "Health and Wellness Clinic", pharmacist: "I.D.A. Varsity Pharmacy", advisor: "SB", "student id": "Campus Service Centre: Unicard, parking (International House)", "it help": "IT Support Centre",
+    "info desk": "Info Centre / Lost & Found", "prayer room": "MSC", "campus tours": "HNSC", geology: "ES", shower: "KNA", mail: "Post box", textbooks: "UCalgary Bookstore",
+    tdfl: "TFDL", kinseology: "KNA", "place to eat": "Good Earth Coffeehouse", "where can i eat late": "Good Earth Coffeehouse", hungry: "Good Earth Coffeehouse", ctrain: "University station", "visitor parking": "Lot 62", "hunter hub": "Hunter Hub",
   })) assert.equal(name(u.search(q)[0]), first, q);
+  for (const q of ["quiet study", "nap", "where can i nap"]) assert.match(name(u.search(q)[0]), /^Sensory-friendly room/, q);
+  assert.equal((u.search("study")[0] as PoiRef).kind, "study", "study alone is not the quiet rooms");
+  assert.deepEqual(u.search("math").map(name).filter((n) => n === "MF"), [], "math is not Material Handling");
+  assert.deepEqual(u.search("mac hall").map(name).filter((n) => n === "MF"), []);
+  assert.deepEqual(u.search("a&w").map(name), ["A&W"], "and no other");
+  assert.deepEqual(u.search("charging"), [], "the university says it has no EV charging; not the changing tables");
   assert.match((u.search("schulich")[0] as { id: string }).id, /^EN/, "the engineering blocks, not a jogging loop or a study room");
   assert.ok(u.search("food").slice(0, 5).every((h) => ["food", "cafe"].includes((h as PoiRef).kind)), "places to eat, not Food Lockers");
   for (const q of ["starbucks mac hall", "tim hortons mac hall"]) {
@@ -221,9 +230,10 @@ test("what people type lists the place they mean first", () => {
 
 test("closest: what matches the most words when nothing matches them all, by whole words; search itself never guesses", () => {
   const u = real();
-  assert.deepEqual(u.search("quiet study"), []);
-  assert.ok(u.closest("quiet study").length > 0);
-  assert.equal(name(u.closest("library nap pods")[0]), "TFDL");
+  assert.deepEqual(u.search("quiet library food"), []);
+  assert.ok(u.closest("quiet library food").length > 0);
+  assert.equal(name(u.closest("library fireplace")[0]), "TFDL");
+  assert.equal(name(u.closest("library nap pods")[0]), "Sensory-friendly room (TFDL 160G)", "two of the words");
   assert.deepEqual(u.closest("hotel alma"), [], "not the Amazon Locker");
   assert.deepEqual(u.closest("library").map(name), u.search("library").map(name));
 });
@@ -242,6 +252,32 @@ test("a room is found by what it is, once its facts are in, and says so", () => 
   assert.ok(!names("hall").includes("ES 162"), "hall alone is not a lecture hall");
   assert.equal((s.search("es 162")[0] as { note?: string }).note, "Lecture theatre · 166 seats · 100 m");
   s.setRooms({});
+});
+
+test("a building's whole code is that building, not one its letters start", () => {
+  const b = (id: string, name: string, x: number) => building(id, name, x, [["160", x, 0, `${id}1`], ["162W", x, 0, `${id}2`, 1]]);
+  const u = campusSearch({ buildings: () => [b("MS", "Mathematical Sciences", 200), b("MSC", "MacEwan Student Centre", 10), b("ENG", "Engineering Block G", 5), b("ENA", "Engineering Block A", 300)], current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, () => ({ x: 0, z: 0 }));
+  const found = (q: string) => u.search(q).map(name);
+  assert.deepEqual(found("ms 160"), ["MS 160"]);
+  assert.deepEqual(found("ms floor 1"), ["MS", "MS 160", "MS 162W"]);
+  assert.deepEqual(found("washroom ms 1st floor"), ["MS 162W"]);
+  assert.equal(found("eng a 160")[0], "ENA 160", "eng a is Engineering Block A");
+});
+
+test("a theatre on two floors says which way in each row is; an elevator is listed once, on the floor asked for", () => {
+  const floor = (n: string, y: number, rooms: unknown[], lifts: unknown[]) => ({ id: `ST/F${n}`, level: n, y, rooms, lifts });
+  const c = { buildings: () => [{ id: "ST", name: "Science Theatres", entry: { center: [0, 0] }, floors: [floor("B1", -4, [["148", 5, 0, "a"]], [[1, 0, 0]]), floor("01", 0, [["148", 1, 0, "b"]], [[1, 0, 0], [50, 0, 1]])] }],
+    current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, u = campusSearch(c, () => ({ x: 0, z: 0 }));
+  u.setRooms({ "ST 148": { type: "LCTR", cap: 413 } });
+  assert.deepEqual(u.search("st 148").map((h) => (h as { note?: string }).note), ["Upper level · Lecture theatre · 413 seats · 1 m", "Lower level · Lecture theatre · 413 seats · 5 m"]);
+  const at = (q: string) => u.search(q).map((h) => (h as PoiRef).sub);
+  assert.deepEqual(at("elevator"), ["Elevator · ST floor 01 · runs between floors B1 and 01 · 1 m", "Elevator · ST floor 01 · 50 m"]);
+  assert.deepEqual(at("lift st basement"), ["Elevator · ST floor B1 · runs between floors B1 and 01 · 1 m"]);
+});
+
+test("SS 018 finds the room our plan numbers 18", () => {
+  const u = campusSearch({ buildings: () => [building("SS", "Social Sciences", 0, [["18", 0, 0, "a"], ["180", 0, 0, "b"]])], current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, () => ({ x: 0, z: 0 }));
+  assert.deepEqual(u.search("ss 018").map(name), ["SS 18"]);
 });
 
 test("a building's name lists a few of its rooms, not all of them", () => {
