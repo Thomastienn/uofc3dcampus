@@ -1,5 +1,5 @@
 // The map modes: ways to colour the whole map by one thing about each building (or the ground's height, or who may park in each
-// car park), picked on the map (MapModePicker.tsx). Pure (no DOM): which colour each gets, and the legend that says what the colours mean.
+// car park, or where the sun reaches: sun/), picked on the map (MapModePicker.tsx). Pure (no DOM): which colour each gets, and the legend that says what the colours mean.
 import type { OpenState } from "../facts/hours/closed.ts";
 import type { LotKind } from "../../map/places/parking/parking.ts";
 import { amount, MODE_KEYS, type FoundIndex, type FoundMode, type FoundModeName } from "../../findings/found.ts";
@@ -21,6 +21,7 @@ export const MAP_MODES = {
   height: ["Height", "How tall each building is", "land"],
   energy: ["Energy", "Energy each building uses per m²", "land"],
   ground: ["Elevation", "How high the ground is", "land"],
+  sun: ["Sun", "Where the sun reaches the ground, through the day", "land"],
 } as const satisfies Record<string, readonly [string, string, keyof typeof GROUPS | null]>;
 export type MapMode = keyof typeof MAP_MODES;
 

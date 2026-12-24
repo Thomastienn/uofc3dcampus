@@ -239,8 +239,8 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       paint(e);
       return true;
     },
-    /** Each packed building's triangles as they stand on the map, for campus/modes/: `f` gets world x, z of the corners. */
-    triangles(f: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number) => void) {
+    /** Each packed building's triangles as they stand on the map, for campus/modes/: `f` gets world x, z of the corners, then their heights. */
+    triangles(f: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number, ay: number, by: number, cy: number) => void) {
       const m = new THREE.Matrix4(), v = [0, 1, 2].map(() => new THREE.Vector3());
       for (const [code, e] of all)
         for (const [b, id] of e.slots) {
@@ -248,7 +248,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
           b.getMatrixAt(id, m);
           for (let i = start; i < start + count; i += 3) {
             v.forEach((p, k) => p.fromBufferAttribute(attributes.position, index!.getX(i + k)).applyMatrix4(m));
-            f(code, v[0].x, v[0].z, v[1].x, v[1].z, v[2].x, v[2].z);
+            f(code, v[0].x, v[0].z, v[1].x, v[1].z, v[2].x, v[2].z, v[0].y, v[1].y, v[2].y);
           }
         }
     },

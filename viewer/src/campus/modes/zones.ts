@@ -16,7 +16,7 @@ import { gone } from "../years/past.ts";
 import { placesBy, seatsBy, type Counts } from "./counts.ts";
 import { colorOf, DATUM_M, GROUND, GROUND_M, lotColor, type Facts, type MapMode } from "./mapModes.ts";
 import { CELL, edge, fill, fillRing, grid, REACH, RECT, spread, type Grid } from "./territory.ts";
-import { zoneUniforms as u } from "./zoneShader";
+import { setStops, zoneUniforms as u } from "./zoneShader";
 
 /** How strongly a zone covers the ground, inside it and along its edge, 0..255. */
 const INSIDE = 150, EDGE = 235;
@@ -36,12 +36,11 @@ function lotZones(p: Parking, seen: Seen | null): Zones {
   return { g, colors: p.lots.map((l) => lotColor(l.kinds)) };
 }
 
-type Triangles = (f: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number) => void) => void;
+export type Triangles = (f: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number, ay: number, by: number, cy: number) => void) => void;
 
 export function mapZones(st: Stage, triangles: Triangles) {
-  u.cfStops.value.forEach((c, i) => c.set(GROUND[i]));
   u.cfStep.value.set(GROUND_M[0] - DATUM_M, GROUND_M[1]);
-  let map: THREE.DataTexture | null = null, zones: Grid | null = null, lots: Zones | null = null, codes: string[] = [], heights: Record<string, number> = {}, key = "none", modelsIn = false;
+  let map: THREE.DataTexture | null = null, zones: Grid | null = null, lots: Zones | null = null, codes: string[] = [], heights: Record<string, number> = {}, key = "none", modelsIn = false, sun: Promise<void> | null = null;
   const counts: Partial<Record<MapMode, Counts>> = {};
   /** The file f, or an error when it did not load. */
   const here = <T>(f: T | null): T => {
@@ -75,8 +74,8 @@ export function mapZones(st: Stage, triangles: Triangles) {
     if (!map) {
       map = new THREE.DataTexture(new Uint8Array(g.w * g.h * 4), g.w, g.h);
       map.magFilter = map.minFilter = THREE.LinearFilter;
-      u.cfZoneMap.value = map;
     }
+    u.cfZoneMap.value = map; // the sun map has its own
     const rgb = [[0, 0, 0], ...colors.map((c) => { if (!c) return null; const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; })];
     const { cells } = g, out = map.image.data!;
     out.fill(0); // the buildings' zones and the car parks share the texture
@@ -100,7 +99,9 @@ export function mapZones(st: Stage, triangles: Triangles) {
     delete needs[m];
     need?.().then(() => ((key = ""), update())).catch((e) => ((needs[m] = need), console.warn(`no data for the ${m} map mode`, e)));
     u.cfZone.value = m === "ground" ? 2 : m === "parking" ? 3 : 0;
-    if (m !== "none" && m !== "ground" && m !== "parking") {
+    if (m === "ground") setStops(GROUND);
+    if (m === "sun" && !sun) sun = import("./sun/layer.ts").then((l) => l.sunLayer(st, triangles)).catch((e) => ((sun = null), console.warn("the sun map did not load", e))); // draws by itself from then on
+    if (m !== "none" && m !== "ground" && m !== "parking" && m !== "sun") {
       if (!zones) build();
       if (zones) {
         u.cfZone.value = 1;

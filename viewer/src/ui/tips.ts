@@ -16,5 +16,6 @@ export const TIPS = [
   "Tap the search field, then More and My day, to list your classes and see if you have time to walk between them.",
   "Tap the search field, then More and How busy?, to see how many students have class at each time of day.",
   "Explore 3D lets you walk around campus and inside its buildings.",
+  "Tap Layers, then Sun, to see which benches are in the sun, now or later in the day.",
   "Works offline: buildings you open are saved, and Settings can download the whole campus.",
 ];

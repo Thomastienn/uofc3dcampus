@@ -48,6 +48,7 @@ import { OsmNote } from "../osm/OsmSwitch";
 import { ExplorerHUD } from "../explore/controls/ExplorerHUD";
 import { YearNote } from "../campus/years/YearSlider";
 import type { DayOpen } from "../myday/DayPanel";
+import { SunCard } from "../campus/modes/sun/SunCard";
 import "./map.css";
 
 const media = (q: string) => {
@@ -234,6 +235,7 @@ export function App() {
           onMeet={() => (setDay(null), setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(false), setParkTo(null), reach.close(), s.place && actions.clearPlace(), s.shown && actions.clearShown(), meet.open())} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
         {s.year !== null && <YearNote s={s} year={s.year} />}
+        {s.mapMode === "sun" && <SunCard s={s} narrow={narrow} />}
         <OfflineNotice o={s.offline} />
         {s.layers.osm && s.walk?.view !== "walk" && <OsmNote />}
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{guarded}</VStack></Card>}

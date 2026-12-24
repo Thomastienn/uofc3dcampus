@@ -19,7 +19,7 @@ export const LOCATE_H = 56;
  *  weather, zoom and a compass; a phone shows its compass only while the map is turned. Over them Explore 3D, Locate me's message,
  *  the tracked floor, and in dev mode the raw fix, the tracker state and the recorder. */
 export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
-  const g = s.gps, wide = bottom === null, legend = s.mapMode !== "none" && !bottom; // over a phone's open sheet it would cover what map is left
+  const g = s.gps, wide = bottom === null, legend = s.mapMode !== "none" && s.mapMode !== "sun" && !bottom; // over a phone's open sheet it would cover what map is left; the sun map has its key on its card
   const [minimal, setMinimal] = useState(false);
   const overview = !s.place && !s.building && !bottom && !s.drone && !s.route && !s.shown;
   if (minimal && overview) return (
