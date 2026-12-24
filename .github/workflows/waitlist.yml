@@ -1,0 +1,41 @@
+name: Daily waitlist numbers
+# One copy a day of the Winter 2027 seats and wait lists, on the branch data/waitlist (docs/research/class-schedule.md)
+on:
+  schedule:
+    # 7:17, 13:17 and 19:17 in Calgary: GitHub delays or drops scheduled runs, and a later one does nothing once the day is complete.
+    # The runs before January 10 do nothing either, but show that the schedule and the branch work.
+    - cron: "17 1,13,19 1-23 1 *"
+  workflow_dispatch:
+permissions: {}
+# a run that is late waits for the one before it, never beside it
+concurrency:
+  group: waitlist
+jobs:
+  save:
+    name: Save today's numbers
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            data/sections
+      - uses: actions/checkout@v7
+        with:
+          ref: data/waitlist
+          path: waitlist
+      - name: Read the class search
+        run: python3 scripts/save_waitlist_day.py waitlist
+      # also after a failure: a day with sections missing is still worth keeping
+      - name: Commit the day's file
+        if: ${{ !cancelled() }}
+        working-directory: waitlist
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Seats and wait lists, $(TZ=America/Edmonton date +%F)"
+          git push || (sleep 60 && git push)
