@@ -1,7 +1,7 @@
 // Courses as rows of the search list (courses.ts findCourses): a subject row opens its courses, a course row its card.
 // Above every subject: how many classes the schedule has on main campus now (courses.ts classesNow). Classes, not people.
 import { ListItem } from "@astryxdesign/core/List";
-import { BookOpen, DoorOpen, Gauge,GraduationCap } from "lucide-react";
+import { BookOpen, DoorOpen, Gauge,GraduationCap, ScrollText } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Text } from "@astryxdesign/core/Text";
 import { loadAcademic } from "../campus/facts/facts";
@@ -59,7 +59,9 @@ function Free({ onFree }: { onFree?: () => void }) {
 export function CourseHits({ hits, all, free, pass, onSearch, onCourse }: { hits: ReturnType<typeof findCourses>["hits"]; all?: boolean; free?: boolean; pass?: PassToday; onSearch: (q: string) => void; onCourse: (c: CourseRef) => void }) {
   return (
     <>
-      {all && (free ? <Free /> : <><ClassesNow /><PassOffer onOpen={() => onSearch("courses with a study session today")} /><Free onFree={() => onSearch("courses no prerequisites")} /></>)}
+      {all && (free ? <Free /> : <><ClassesNow />
+        <ListItem label="Degree plans, year by year" description="What to take to finish a degree" startContent={<Disc icon={ScrollText} hue="blue" />} onClick={() => onSearch("degree ")} />
+        <PassOffer onOpen={() => onSearch("courses with a study session today")} /><Free onFree={() => onSearch("courses no prerequisites")} /></>)}
       {pass && <PassHits pass={pass} onCourse={onCourse} />}
       {hits.map((h) => "count" in h ? (
         <ListItem key={h.subject} label={`${h.subject} courses`} description={`${h.name} · ${h.count} ${free ? "with no prerequisites" : "in the calendar"}`}

@@ -1,0 +1,113 @@
+// What each degree says to take, year by year (data/programs.json, scripts/fetch_programs.py says its shape): the programs a search
+// asks for, and the words their card uses. Pure but for loadPrograms.
+import { readOn, type FactSource } from "../../campus/facts/sources.ts";
+import { words } from "../../map/places/match.ts";
+import type { CourseIndex, CourseRef } from "../courses.ts";
+
+/** courses: all of them. set: some courses of a list. */
+export type Choice = { courses: string[] } | { set: string } | { text: string };
+/** any: one choice is enough. */
+export interface Item { any: Choice[]; units?: number; note?: string; area?: string; grade?: string; critical?: boolean }
+/** term: null where the plan gives the year only. */
+export interface PlanTerm { year: number; term: string | null; items: Item[] }
+export interface Plan { name: string; note?: string; terms: PlanTerm[] }
+export interface Guide { edition: string; url: string; part?: string; visual?: boolean }
+export interface Program { code: string; name: string; effective: string; url: string; plans: Plan[]; guides: Guide[] }
+export type Sets = Record<string, { name: string; courses: string[] }>;
+export interface ProgramsFile { fetched: string; credits: { what: string; source: string; url: string }[]; programs: Program[]; sets: Sets }
+
+/** "Bachelor of Science (BSc) in Computer Science - Honours": the field, and the credential with its honours. A name without a field stays whole. */
+export function titleOf(name: string): { field: string; credential?: string } {
+  const m = /^(Minor|.+?\([A-Za-z]+\)(?: Honours)?) in (.+?)( - Honours)?$/.exec(name);
+  return m ? { field: m[2], credential: m[1] + (m[3] ? ", Honours" : "") } : { field: name };
+}
+
+/** These ask for degrees and say no more. */
+const ASK = new Set(["degree", "degrees", "program", "programs", "programme", "programmes", "major", "majors"]);
+/** These ask too, for the programs with the word whole in their name. */
+const CREDENTIAL = new Set(["bsc", "ba", "bcomm", "bfa", "bkin", "bhsc", "bmus", "bachelor", "bachelors", "honours", "minor", "minors"]);
+const FILL = new Set(["of", "in", "the", "and", "for", "a", "with", "plan", "plans", "guide", "guides", "requirements", "year", "by"]);
+/** Alone, a word of a place's name first: the places stay above the degrees. "ba" alone is the start of too many to answer. */
+const PLACE_TOO = new Set(["program", "programs", "programme", "programmes", "major", "majors"]);
+
+/** Whether q asks for degrees at all, before their file is in. */
+export const asksDegrees = (q: string) => { const ts = words(q); return !(ts.length === 1 && ts[0] === "ba") && ts.some((t) => ASK.has(t) || CREDENTIAL.has(t)); };
+
+/** The programs q asks for: those whose field starts with its words, or whose code does ("cpsc degree"), then those with the words elsewhere
+ *  in their name; every one where it says no more. Those with a plan come first. first: q asks for them before any place. */
+export function findDegrees(programs: Program[], q: string): { hits: Program[]; first: boolean } {
+  if (!asksDegrees(q)) return { hits: [], first: false };
+  const all = words(q), kinds = all.filter((t) => CREDENTIAL.has(t)), terms = all.filter((t) => !ASK.has(t) && !CREDENTIAL.has(t) && !FILL.has(t));
+  const found = programs.flatMap((p) => {
+    const name = words(p.name), { field } = titleOf(p.name), own = words(field), starts = (ws: string[]) => (t: string) => ws.some((w) => w.startsWith(t));
+    if (!kinds.every((k) => name.some((w) => w === k || `${w}s` === k))) return [];
+    const near = terms.every((t) => starts(own)(t) || (t.length > 3 && p.code.toLowerCase().startsWith(t)));
+    return near || terms.every(starts(name)) ? [{ p, field, rank: (near ? 0 : 4) + (p.plans.length ? 0 : 2) + (/Honours/.test(p.name) ? 1 : 0) }] : [];
+  });
+  // with nothing named, honours stay beside their own degree
+  const by = (r: number) => (terms.length ? r : r >> 1);
+  const hits = found.sort((a, b) => by(a.rank) - by(b.rank) || a.field.localeCompare(b.field) || a.rank - b.rank).map((x) => x.p);
+  return { hits, first: hits.length > 0 && !all.every((t) => PLACE_TOO.has(t)) };
+}
+
+/** What tells a program's plans apart: their names without the words all share. The plan that adds nothing has the degree's own field. */
+export function planNames(p: Program): string[] {
+  const names = p.plans.map((x) => x.name.replace(/^Recommended Course Sequence:\s*|\s*(Recommended Degree Guide|Degree Map)$/g, ""));
+  if (names.length < 2) return names;
+  let shared = names[0];
+  for (const n of names) while (!n.startsWith(shared)) shared = shared.slice(0, -1);
+  // cut between words, at a mark, unless one plan is all of it: "Admission Pre-Diploma" keeps its "Admission"
+  if (!names.includes(shared)) shared = /^.*(?:[-–:,] |\) | (?=\())/.exec(shared)?.[0] ?? "";
+  return names.map((n) => n.slice(shared.length).replace(/^[\s–,:-]+/, "").replace(/^\((.+?)\)/, "$1") || titleOf(p.name).field);
+}
+
+export const yearsOf = (p: Plan) => [...new Set(p.terms.map((t) => t.year))];
+
+/** units and what they are of. A list that says how many it takes in all is not said to be this year's: "3 of the 9 units of Technical Electives". */
+export function unitsOf(units: number | undefined, name: string, isSet: boolean): string {
+  const text = name.replace(/\u200b/g, "").trim(), own = /^((?:[^:]*: )?(?:[a-z]\. )?(?:An additional )?)(\d+) units\b/.exec(text);
+  if (!units || (own && +own[2] === units)) return text;
+  if (own && +own[2] > units) return `${own[1]}${units} of the ${own[2]} units${text.slice(own[0].length)}`;
+  return `${units} units${isSet && !/\d units/.test(text) ? " from " : ": "}${text}`;
+}
+
+/** A line of an item: a course, or words with the courses they choose from. join: how it follows the line before it. */
+export type Line = { join?: "or" | "and" } & ({ course: string } | { text: string; courses: string[] });
+
+/** An item's lines. Its units are said once, at its first choice that is no course: a course has its own. */
+export function linesOf(item: Item, sets: Sets): Line[] {
+  let units = item.units;
+  return item.any.flatMap((c, i): Line[] => {
+    const join = i ? { join: "or" as const } : {};
+    if ("courses" in c) return c.courses.map((course, j) => ({ ...(j ? { join: "and" as const } : join), course }));
+    const set = "set" in c ? sets[c.set] : undefined, text = unitsOf(units, set?.name ?? ("text" in c ? c.text : ""), !!set);
+    units = undefined;
+    return [{ ...join, text, courses: set?.courses ?? [] }];
+  });
+}
+
+export function courseRef(code: string, ix: CourseIndex | null): CourseRef {
+  const [subject, number] = code.split(" ");
+  return { subject, number, title: ix?.subjects[subject]?.find(([n]) => n === number)?.[1] ?? "" };
+}
+
+/** A guide's row; newest: the edition the newest guides have. */
+export const guideSay = (g: Guide, newest: string) => ({
+  label: `${g.visual ? "Visual guide" : "Program guide"} ${g.edition}`,
+  sub: [g.part, g.edition < newest && `Older: other guides are for ${newest}`].filter(Boolean).join(". "),
+});
+export const newestEdition = (f: ProgramsFile) => f.programs.flatMap((p) => p.guides.map((g) => g.edition)).sort().at(-1) ?? "";
+
+export function degreeSources(f: ProgramsFile, p: Program): FactSource[] {
+  const date = readOn(f.fetched), pages = f.credits.filter((c) => p.guides.some((g) => new URL(g.url).host === new URL(c.url).host));
+  // the calendar dates a few old programs from 1901
+  const from = p.effective > "2000" ? `This version of the program applies from ${readOn(p.effective).slice(5)}.` : undefined;
+  return [
+    { what: "Year-by-year plan", kind: p.plans.length ? "fact" : "unknown", source: f.credits[0].source, url: p.url, date, note: from },
+    ...pages.map((c) => ({ what: "Program guides", kind: "fact" as const, source: c.source, url: c.url, date, note: "We link to these files and do not check them against the calendar." })),
+  ];
+}
+
+let file: Promise<ProgramsFile | null> | undefined;
+/** Fetched when a search first asks for degrees; null when it did not load, and tried again on the next search. */
+export const loadPrograms = () => (file ??= fetch("/programs.json").then((r) => (r.ok ? (r.json() as Promise<ProgramsFile>) : Promise.reject(new Error(`programs.json ${r.status}`)))).catch(() => ((file = undefined), null)));

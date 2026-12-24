@@ -1,12 +1,12 @@
 // What search offers before anything is typed: the topics of the strip on the map and of the grid under the field (Shortcuts.tsx),
 // and what fewer people look for, under More. A topic's hue is the same everywhere it shows.
-import { Accessibility, Armchair, Banknote, Bike, Bus, CalendarCheck, CalendarClock, CalendarDays, Coffee, Droplet, Dumbbell, Footprints, GraduationCap, House, Info, LampDesk, Microwave, Palette, ShoppingBag, Siren, SquareParking, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Utensils, Waves, type LucideIcon } from "lucide-react";
+import { Accessibility, Armchair, Banknote, Bike, Bus, CalendarCheck, CalendarClock, CalendarDays, Coffee, Droplet, Dumbbell, Footprints, GraduationCap, House, Info, LampDesk, Microwave, Palette, ScrollText, ShoppingBag, Siren, SquareParking, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Utensils, Waves, type LucideIcon } from "lucide-react";
 import type { Hue } from "../card/Disc";
 
 /** pins: places, each match on the map at once (ShownPanel); ask: a search put in the field; open: a panel. title: the list's, when not the label. */
 export type Topic = { label: string; icon: LucideIcon; hue: Hue; title?: string } & ({ pins: string } | { ask: string } | { open: "nearest" | "dates" });
 
-/** "staff " ends in a space: a name or a unit is typed on after it. */
+/** "staff " and "degree " end in a space: a name, a unit or a field is typed on after it. */
 export const TOPICS: Topic[] = [
   { label: "Food", pins: "food", icon: Utensils, hue: "orange" },
   { label: "Washrooms", pins: "washroom", icon: Toilet, hue: "purple" },
@@ -15,6 +15,7 @@ export const TOPICS: Topic[] = [
   { label: "Parking", pins: "parking", icon: SquareParking, hue: "gray" },
   { label: "Events", ask: "events", icon: CalendarDays, hue: "pink" },
   { label: "Courses", ask: "courses", icon: GraduationCap, hue: "blue" },
+  { label: "Degrees", ask: "degree ", icon: ScrollText, hue: "blue" },
   { label: "Book a room", ask: "bookable", icon: CalendarCheck, hue: "green" },
   { label: "Nearby", open: "nearest", icon: Footprints, hue: "orange" },
   { label: "Dates", open: "dates", icon: CalendarClock, hue: "red" },
