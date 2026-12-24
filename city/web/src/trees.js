@@ -34,6 +34,7 @@ vec4 leafLight(vec3 P, vec3 n, vec3 a, float d) {
   vec3 thr = c * vec3(1.15, 1.1, .6); // light that passed through a leaf turns warmer
   sh *= mix(1., .30 + .70 * a.y, a.x); vec3 D = SUNE / PI * sh * mix(c * front, c * front * .65 + thr * back * .35, a.x) + a.x * SUNE * sh * .010 * ggx(n, V, SUN, .45);
   float ao = mix(1., .12 + .68 * a.y, a.x); vec3 A = c * amb * ao;
+  D += c * street(P, n);
   vec3 t = A + D; return vec4(haze(t, d), .5 * clamp(lum(A) / max(lum(t), 1e-5), 0., 1.));
 }
 `;

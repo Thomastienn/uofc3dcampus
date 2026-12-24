@@ -69,3 +69,6 @@ preview-ICT ?shot&quality=high&off=labels&b=ICT&time=13:00&date=07-15&weather=20
 preview-ICT-3 ?shot&quality=high&off=labels&b=ICT&floor=3&time=13:00&date=07-15&weather=20#cam=-24,-244,110,35,40 the same building with a floor picked: floors above gone, the same walls, floors and furniture
 preview-TFDL ?shot&quality=high&off=labels&b=TFDL&time=13:00&date=07-15&weather=20#cam=3,64,120,30,30 not a bug: plan and model part by decimetres here; no floor edges stand out of the outside walls
 preview-ES ?shot&quality=high&off=labels&b=ES&time=13:00&date=07-15&weather=20#cam=66,-241,90,30,200 not a bug: one floor's plan reaches past those above; no pale strips across the windows
+night-tower ?shot&quality=high&off=labels&time=22:00&date=10-15&weather=8#cam=30,20,420,30,330 lit windows were a black and white camouflage that cut through panes and storeys, worst on the curved tower (life/light/night.ts); rooms must read as rooms, storey over storey
+night-glass ?shot&quality=high&off=labels&time=22:00&date=10-15&weather=8#cam=110,-10,90,10,330 the same on a flat glass wall close up; flat white and black blocks
+night-lamps ?shot&quality=high&off=labels&time=22:00&date=10-15&weather=8#cam=43,-330,160,22,90 lamplight blew out to a white patch with hard edges where pools overlapped and where paving stood over them; soft warm pools on every surface

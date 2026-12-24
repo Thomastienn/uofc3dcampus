@@ -1,5 +1,5 @@
 // High against Ultra inside the app: same views, same camera moves, without what only ?dev draws.
-// node app_cmp.mjs <app url> [high,ultra] [60]; 60: at the screen's rate, as in use, else as fast as it goes. GPU=intel: on the Intel GPU, which desktop browsers use by default. VIEW=air,street: only those. OSM=1: with the OpenStreetMap layer on. PROFILE=1: also the functions that took the CPU. start the app with viewer/scripts/dev-up.sh first. Writes shots/app_<view>_<level>.png and prints timings.
+// node app_cmp.mjs <app url> [high,ultra] [60]; 60: at the screen's rate, as in use, else as fast as it goes. GPU=intel: on the Intel GPU, which desktop browsers use by default. VIEW=air,street: only those. TIME=22:00: at night. OSM=1: with the OpenStreetMap layer on. PROFILE=1: also the functions that took the CPU. start the app with viewer/scripts/dev-up.sh first. Writes shots/app_<view>_<level>.png and prints timings.
 import puppeteer from "puppeteer-core";
 import { execSync } from "node:child_process";
 const [app, levels = "high,ultra", limit] = process.argv.slice(2), W = 1920, H = 1080, intel = process.env.GPU === "intel";
@@ -19,7 +19,7 @@ for (const level of levels.split(",")) {
     p.on("console", (m) => ["error", "warn"].includes(m.type()) && log.size < 12 && log.add(m.text().slice(0, 1500)));
     p.on("pageerror", (e) => log.add(`PAGE ERROR ${e.stack ?? e}`));
     await p.setViewport({ width: W, height: H });
-    await p.goto(`${app}/?dev&quality=${level}&time=10:00&date=07-01#cam=${VIEWS.air}`);
+    await p.goto(`${app}/?dev&quality=${level}&time=${process.env.TIME ?? "10:00"}&date=07-01#cam=${VIEWS.air}`);
     await p.waitForFunction("document.documentElement.dataset.ready", { timeout: 280000, polling: 500 });
     console.log(level, `ready in ${((Date.now() - t0) / 1000).toFixed(0)} s, preset shown: ${await p.evaluate("cf.stats().then((s) => `${s.quality}, ${s.gpu}`)")}`);
     await p.evaluate(() => { // ?dev draws the navigation graph and the floors behind every model

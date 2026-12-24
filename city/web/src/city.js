@@ -49,6 +49,9 @@ async function build(renderer, { models = 0, lite = false, draco }) {
   // time and season as dress() gets them; these are the summer morning the light was baked for
   const V3 = (v) => val(new THREE.Vector3(v, v, v));
   Object.assign(U, { uGiK: V3(1), uSkyH: V3(1), uSkyTop: V3(1), uGlow: V3(0), uDisc: val(sun.clone()), uDay: val(new THREE.Vector4(1, 0, 0, 0)), uCold: val(new THREE.Vector4(0, 0, 0, 0)), uLeaf: V3(0), uPlain: val(new THREE.Vector2()) });
+  const unlit = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+  unlit.needsUpdate = true;
+  Object.assign(U, { tLamp: val(unlit), uLampTo: val(new THREE.Matrix4()) }); // the app's lamp map (dress)
   for (const [k, n] of [["tCore", "core"], ["tSharp", "sharp"], ["tMid", "mid"], ["tFar", "far"]]) U[k] = val(await load.bc7(renderer, n, photo[n], { skip: lite ? 1 : 0 }));
   const mats = ["concrete", "brick", "gravel", "stucco"];
   U.tDif = val(await load.bc7Array(renderer, mats.map((m) => `${m}_diff`), mats.map((m) => photo[`${m}_diff`]), true));
@@ -125,7 +128,7 @@ async function build(renderer, { models = 0, lite = false, draco }) {
   });
   shade();
   const post = makePost(renderer, U, lut);
-  if (app) post.mats.merge.uniforms.uToApp.value.fromArray(appMatrix(app.height)).invert();
+  if (app) U.uLampTo.value.copy(post.mats.merge.uniforms.uToApp.value.fromArray(appMatrix(app.height)).invert());
   scene.add(dome);
   const eye = Object.assign(new THREE.PerspectiveCamera(), { _reversedDepth: true });
   for (const s of [scene, trees.scene, trees.leafShadow]) await renderer.compileAsync(s, eye);
@@ -137,6 +140,8 @@ async function build(renderer, { models = 0, lite = false, draco }) {
   let stale = 0;
   /** Which drawing of the app's cut-open floors (dress, s.cut) is in use. */
   let cuts = 0;
+  /** Which drawing of the app's lamp map is in use. */
+  let lit = 0;
   const light = { SUNE: U.SUNE.value.clone(), SKYE: U.SKYE.value.clone() }, aimed = sun.clone(), want = new THREE.Vector3(), shown = { ground: true, around: true, trees: 1, cars: true };
   const AROUND = /^(inner|outer)/;
   /** Time, season and what to show, as city.d.ts Look. True when the picture changes. */
@@ -161,6 +166,7 @@ async function build(renderer, { models = 0, lite = false, draco }) {
     const b = app?.dress(s.buildings) ?? null;
     if (b !== null) (stale = 2), (cast ||= b);
     if (app && cuts !== s.cut.drawn) (stale = 2), (cuts = s.cut.drawn), (U.tCut.value = s.cut.map.value), (U.uCutAll.value = s.cut.all.value), U.uCutRect.value.copy(s.cut.rect.value);
+    if (s.lamps && (lit !== s.lamps.version || U.tLamp.value !== s.lamps)) (stale = 2), (lit = s.lamps.version), (U.tLamp.value = s.lamps);
     if (s.ground !== shown.ground || s.around !== shown.around || (s.ground && s.cars) !== shown.cars) {
       Object.assign(shown, { ground: s.ground, around: s.around, cars: s.ground && s.cars });
       for (const o of scene.children) if (o.userData.group) o.visible = s.ground && (s.around || !AROUND.test(o.userData.group));

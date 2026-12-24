@@ -27,6 +27,7 @@ Project-specific guidance for AI coding agents.
   - `src/ultra/` the Ultra graphics level: loads the photo city from `../city/web/src/` and draws the app's scene over it
   - `src/dev/` `?dev` overlays
   - `src/offline/` service worker, offline cache and its UI (`bake/offline.ts` writes `dist/offline.json` and `dist/sw.js` after `vite build`)
+  - `src/pages/` plain HTML pages for search engines and AI agents (buildings, food, study spots, parking, dates), with `robots.txt`, `sitemap.xml` and `llms.txt`: no scripts, not part of the app; `bake/pages.ts` writes them to `dist/` after `vite build`, so the dev server has none. The app's own title and description are in `index.html`
   - `src/ui/` React UI, with the search card (`search/`), and the Settings screen, its switches and the graphics setting in use (`settings/`)
   - `src/life/` time of day, seasons, winter, wind, water, traffic, animals
   - `src/` root keeps `main.ts` (wiring only), `boot.ts`, `stage.ts` (renderer, scene, loop), `quality.ts` (graphics levels), rendering (`post.ts`, `unchanged.ts`, and `lighting/`: the lit ground `look.ts`, the bare land under the map `land.ts`, the sun's shadow fit, the sky reflections), `mesh.ts`, `bin.ts`, `geometry.ts` (shared primitives), `search.ts`, `astryx-themes.ts`
