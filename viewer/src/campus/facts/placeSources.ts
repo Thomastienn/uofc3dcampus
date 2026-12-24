@@ -46,6 +46,7 @@ type Maybe = FactSource | false | "" | null | undefined;
 
 function poiRows(p: PoiRef, credit: Credit | undefined): Maybe[] {
   if (p.kind === "stop" || p.kind === "station" || p.kind === "lot") return [row(OSM, p.kind === "stop" ? "Name, routes and position" : "Name and position")];
+  if (p.kind === "elevator") return [row(PLANS, "Position and floors"), row(PLANS, "Who may use it", "unknown", "The plans do not say, and some may need a key or a card.")];
   // a place or a building's microwaves: the parts of where it is that its source leaves out
   const missing = (p.placeId || p.kind === "microwave") && list(!p.floorId && "floor", p.within && "exact spot");
   return [
