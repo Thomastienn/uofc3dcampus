@@ -7,8 +7,9 @@ export interface Place { id: string; floorId: string; x: number; z: number }
 
 /** Route preferences: how much more each thing costs than plain corridor walking, as a fraction (0.5 = 50% more);
  *  Infinity = never use it. `rooms` prices walking through a room (any edge into a room but the route's own two), `stairs`
- *  stairs and outdoor steps, `outdoor` any outdoor edge; `outdoor` alone may be negative (prefer outside), down to OUTSIDE_MIN - 1. */
-export interface Prefs { outdoor: number; stairs: number; rooms: number }
+ *  stairs and outdoor steps, `outdoor` any outdoor edge; `outdoor` alone may be negative (prefer outside), down to OUTSIDE_MIN - 1.
+ *  `dark` ("Lit paths", off when missing or 0) prices an outdoor edge with no lamp known near it (NavEdge.lit). */
+export interface Prefs { outdoor: number; stairs: number; rooms: number; dark?: number }
 
 /** Seconds a metre of rise on stairs (and walks that climb), on top of walking: a 4 m storey is 18 s up, 14 s down, its
  *  two flights (~0.6 m/s up, ~0.75 m/s down along the treads) plus the landings and turns between them. */
@@ -45,6 +46,8 @@ export const LOCKED = AVOID;
 /** Metres added to a way into a building that is closed (by its hours) when the route gets there; like LOCKED, taken only when
  *  there is no other. Leaving a closed building is free: its doors only stop people coming in. */
 export const CLOSED = AVOID;
+/** Metres added to each edge across a closed construction area (NavEdge.closed): walked only when there is no other way, and then the least of it. */
+const FENCED = AVOID;
 /** Metres added to leaving by an emergency exit: it may sound an alarm, so only a way this much shorter takes one: a minute's walk. A guess, no source read. */
 export const EMERGENCY = 80;
 /** A corridor not mapped as public (NavEdge.public) costs this many times more, on floors where some are: there the unmapped
@@ -56,9 +59,9 @@ const NO_DOOR = 15;
 const DETOUR = 2;
 
 /** Edge cost on Prefs; Infinity = not usable. outdoor: 0 inside, 1 outside, COVERED under a roof there. Stairs, OSM steps and links or exits climbing with no ramp are the inaccessible edges. */
-function cost(e: NavEdge, b: number, outdoor: number, room: boolean, back: boolean, toll: number, p: Prefs, icy: number): number {
+function cost(e: NavEdge, b: number, outdoor: number, room: boolean, back: boolean, toll: number, p: Prefs, icy: number, dark: boolean): number {
   const x = (back ? UNPROVEN : 1) * (room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (outdoor ? 1 + (p.outdoor > 0 ? p.outdoor * outdoor : Math.max(p.outdoor, OUTSIDE_MIN - 1)) : 1)
-    * (outdoor && !e.accessible ? icy : 1);
+    * (outdoor && !e.accessible ? icy : 1) * (dark ? 1 + (p.dark ?? 0) : 1);
   return x === Infinity ? Infinity : b * x + toll; // a 0 m edge times Infinity would be NaN
 }
 
@@ -70,13 +73,14 @@ export interface Entry { b: string; meters: number; seconds: number }
  *  Prefs get their own set, built on first use with outdoor at OUTSIDE_MIN, so the usual set keeps its tighter bounds.
  *  A place is its space's node, else (labelled corridors and map places have none) the nearest corridor or outdoor node on its floor.
  *  Returns the true walking length (`meters`), how much of it is `outside`, the `stairs` edges taken (one per storey),
- *  the `seconds` spent climbing and on elevators, the `locked` doors passed going the way that needs a card or key (each at its door or exit node), the `emergency` exits it leaves by, what OSM says of its `ground` (ground.ts), and the Prefs' `cost`; null when a place has no node or the two are not connected on these Prefs.
+ *  the `seconds` spent climbing and on elevators, the `locked` doors passed going the way that needs a card or key (each at its door or exit node), the `emergency` exits it leaves by, what OSM says of its `ground` (ground.ts), the notes of the closed construction `areas` it crosses, how many metres outside are `dark` (no lamp known near), and the Prefs' `cost`; null when a place has no node or the two are not connected on these Prefs.
  *  icy(): how many times more outdoor steps and climbs cost now (the weather, prefs.ts ICY), 1 or more so the landmarks hold. */
 export function navigator(nav: NavGraph, icy = () => 1) {
   const idx = new Map(nav.nodes.map((n, i) => [n.id, i]));
   const ends = nav.edges.map((e) => [idx.get(e.from)!, idx.get(e.to)!]);
   const outdoor = ends.map(([a, b]) => nav.nodes[a].floorId === "outdoor" || nav.nodes[b].floorId === "outdoor");
   const { tags, wheel, along: groundOf } = grounds(nav, ends), open = outdoor.map((o, i) => (!o ? 0 : covered(tags[i]) ? COVERED : 1));
+  const dark = nav.edges.map((e, i) => outdoor[i] && !e.lit);
   // through a room: a room-to-room door, or a room's door onto a corridor (unflagged, so a hall with two doors was a free shortcut)
   const space = nav.nodes.map((n) => n.kind === "space");
   const room = nav.edges.map((e, i) => !!e.room || space[ends[i][0]] || space[ends[i][1]]);
@@ -108,7 +112,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   }));
   /** toll[d][i]: metres added to walking edge i that way for its door. An exit that only lets people out is no way in. */
   const toll = lock.map((l, d) => l.map((x, i) =>
-    wayOut[i] ? (into[d][i] ? Infinity : wayOut[i] === "emergency" ? EMERGENCY : 0) : x ? LOCKED : 0));
+    wayOut[i] ? (into[d][i] ? Infinity : wayOut[i] === "emergency" ? EMERGENCY : 0) : x ? LOCKED : nav.edges[i].closed ? FENCED : 0));
   /** Metres added to edge i that way on p: its door, and on a step-free route what stops a wheelchair (ground.ts). */
   const extra = (d: number, i: number, p: Prefs) => toll[d][i] + (p.stairs === Infinity ? wheel[i] : 0);
   /** Edge i is room s's own locked door: a route that starts in s opens it from inside, with no card. */
@@ -119,10 +123,10 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   const priced = (p: Prefs) => {
     const gb = (g ??= graph(nav.nodes.length, nav.edges.map((_, i) => [ends[i][0], ends[i][1], Math.min(b[0][i], b[1][i])]))), out = p.outdoor < 0 ? 1 : 0;
     const lm = () => (lms[out] ??= landmarks(out ? { ...gb, w: gb.w.map((x, s) => (outdoor[gb.id[s]] ? x * OUTSIDE_MIN : x)) } : gb));
-    const ic = icy(), key = `${p.outdoor},${p.stairs},${p.rooms},${ic}`;
+    const ic = icy(), key = `${p.outdoor},${p.stairs},${p.rooms},${p.dark ?? 0},${ic}`;
     let pg = weighed.get(key);
     if (!pg) {
-      const c = b.map((bd, d) => nav.edges.map((e, i) => cost(e, bd[i], open[i], room[i], back[i], extra(d, i, p), p, ic))), w = new Float32Array(g.w.length);
+      const c = b.map((bd, d) => nav.edges.map((e, i) => cost(e, bd[i], open[i], room[i], back[i], extra(d, i, p), p, ic, dark[i]))), w = new Float32Array(g.w.length);
       for (let s = 0; s < w.length; s++) w[s] = c[along(s, g)][g.id[s]];
       weighed.set(key, (pg = { ...g, w }));
       if (weighed.size > 4) weighed.delete(weighed.keys().next().value!);
@@ -131,7 +135,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   };
   /** Cost of slot k when its room is one the route starts or ends in, so left or entered, not walked through; t: metres added for its door. */
   const own = ({ g, ic }: ReturnType<typeof priced>, k: number, p: Prefs, t = extra(along(k, g), g.id[k], p)) =>
-    cost(nav.edges[g.id[k]], b[along(k, g)][g.id[k]], open[g.id[k]], false, back[g.id[k]], t, p, ic);
+    cost(nav.edges[g.id[k]], b[along(k, g)][g.id[k]], open[g.id[k]], false, back[g.id[k]], t, p, ic, dark[g.id[k]]);
   /** Price room v that way in w, for a route that starts at s. */
   const ownRoom = (pr: ReturnType<typeof priced>, w: Float32Array, v: number, s: number, p: Prefs) => {
     const { g } = pr;
@@ -179,7 +183,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
    *  closed: building ids closed when the route gets there; a way into one costs CLOSED more (not on top of a card door's LOCKED).
    *  Also returns the route's `entries` into buildings, and the `closed` ones it still goes into. short: it starts or ends in the corridor
    *  nearest a room, which the plans do not join to the rest (NO_DOOR). */
-  const find = (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; cost: number; nodes: NavNode[]; short?: boolean } | null => {
+  const find = (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; areas: string[]; dark: number; cost: number; nodes: NavNode[]; short?: boolean } | null => {
     let s = resolve(from), t = resolve(to), short = false;
     if (s === undefined || t === undefined) return null;
     if (piece()[s] !== piece()[t]) {
@@ -206,20 +210,21 @@ export function navigator(nav: NavGraph, icy = () => 1) {
       }
     const r = route({ ...pg, w }, lm(), s, t);
     if (!r) return null;
-    let meters = 0, outside = 0, stairs = 0, seconds = 0;
+    let meters = 0, outside = 0, unlit = 0, stairs = 0, seconds = 0;
     const locked: NavNode[] = [], emergency: NavNode[] = [], entries: Entry[] = [], shut: string[] = [];
     for (const [k, i] of r.edges.entries()) {
       const d = r.path[k + 1] === ends[i][1] ? 0 : 1;
       meters += nav.edges[i].meters;
       seconds += climb(nav.edges[i], lift[i], d === 0);
       if (outdoor[i]) outside += nav.edges[i].meters;
+      if (dark[i]) unlit += nav.edges[i].meters;
       if (nav.edges[i].kind === "stair") stairs++;
       if (lock[d][i] && !(k === 0 && leaves(s, i))) locked.push(nav.nodes[[r.path[k], r.path[k + 1]].find((v) => nav.nodes[v].kind === "exit" || nav.nodes[v].kind === "door") ?? r.path[k + 1]]);
       else if (wayOut[i] === "emergency") emergency.push(nav.nodes[r.path[k + 1]]);
       else if (closed?.has(into[d][i])) shut.push(into[d][i]);
       if (into[d][i]) entries.push({ b: into[d][i], meters, seconds });
     }
-    return { meters, outside, stairs, seconds, locked, emergency, entries, closed: shut, ground: groundOf(r.path, r.edges), cost: r.cost, nodes: r.path.map((i) => nav.nodes[i]), ...(short ? { short } : {}) };
+    return { meters, outside, stairs, seconds, locked, emergency, entries, closed: shut, ground: groundOf(r.path, r.edges), areas: [...new Set(r.edges.flatMap((i) => nav.edges[i].closed ?? []))], dark: unlit, cost: r.cost, nodes: r.path.map((i) => nav.nodes[i]), ...(short ? { short } : {}) };
   };
   /** The prices of every route from `from` on prefs, for one search of the whole graph (reach/search.ts): w is the cost of each slot
    *  of g, `enter` its cost as the last step into a room, the rest what walking it is. Null when the place has no node. */
@@ -227,6 +232,8 @@ export function navigator(nav: NavGraph, icy = () => 1) {
     const s = resolve(from);
     if (s === undefined) return null;
     const pr = priced(prefs), { g } = pr, w = g.w.slice(), edge = (k: number) => nav.edges[g.id[k]];
+    // a walk that starts in a closed area (every way on from there is closed) leaves it; no other goes into one
+    const on = Array.from(g.id.subarray(g.start[s], g.start[s + 1]), (i) => nav.edges[i].closed), fenced = ({ closed }: NavEdge) => !!closed && !(on.every(Boolean) && on.includes(closed));
     ownRoom(pr, w, s, s, prefs);
     return { nodes: nav.nodes, s, g, w,
       enter: (k: number) => own(pr, k, prefs),
@@ -235,7 +242,8 @@ export function navigator(nav: NavGraph, icy = () => 1) {
       outdoor: (k: number) => outdoor[g.id[k]],
       cut: (k: number) => !!edge(k).cut,
       into: (k: number) => into[along(k, g)][g.id[k]],
-      locked: (k: number) => lock[along(k, g)][g.id[k]] && !(leaves(s, g.id[k]) && g.to[k] !== s) };
+      /** Needs a card, or crosses a closed construction area. */
+      locked: (k: number) => fenced(edge(k)) || (lock[along(k, g)][g.id[k]] && !(leaves(s, g.id[k]) && g.to[k] !== s)) };
   };
   /** `at`: the index in `nodes` a place is routed to or from; undefined when its floor has none. */
   return Object.assign(find, { prices, nodes: nav.nodes, at: resolve });

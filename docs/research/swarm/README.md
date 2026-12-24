@@ -6,22 +6,28 @@ Rule for picking ideas: something a general map app cannot do, because it needs 
 
 ## Wave 1
 
-- [ ] **Meet in the middle**: 2 to 5 starting places, and the food, study or sitting spots with the fairest walk for everyone.
-- [ ] **My day**: type where you are and when; see whether each break is long enough for the walk, and what is near in between. Kept on the device only.
-- [ ] **Sun and shade**: a map mode for where the sun reaches the ground at a chosen hour of a chosen day, from the building shapes and the sun's position.
-- [ ] **Search misses**: floor words, room types, nicknames and false matches (the list in issue 23).
+- [x] **Meet in the middle**: 2 to 5 starting places, and the food, study or sitting spots with the fairest walk for everyone. Search, More, Meet in the middle.
+- [x] **My day**: type where you are and when; see whether each break is long enough for the walk, and what is near in between. Kept on the device only. Search, More, My day.
+- [x] **Sun and shade**: where the sun reaches the ground at a chosen hour, or hours of sun in a day. Layers, Sun.
+- [x] **Search misses**: floor words, room types, nicknames, elevators and false matches (issue 23). Type in the search field.
 
 ## Wave 2
 
-- [ ] **On the way**: add "a coffee" or "a washroom" as a stop, and the app picks the one with the least detour.
-- [ ] **Where am I?**: a game. Explore 3D drops you somewhere on campus, you walk around, then guess on the map.
-- [ ] **Campus growing**: a play button on the past years, 1960 to today.
-- [ ] **Closed areas and lit paths** (issues 19 and 20): the first-step counts of both, then only what the counts say is worth building.
+- [x] **On the way**: the coffee, food, washroom, water, microwave or ATM that adds the least walking. On a route, Add stop.
+- [x] **Where am I?**: a game. Explore 3D drops you somewhere, you walk around, then mark on a map where you started. Search, More.
+- [x] **Campus growing**: a play button on the past years. Layers, Past years.
+- [ ] ~~A day on campus~~: skipped. Only 21 to 24% of students are in classes whose building is guessed at 60% odds or better (`../class-schedule.md`).
+- [x] **Closed areas** (issue 19): drawn, with a card, and routes go around them.
+- [ ] ~~Lit paths~~ (issue 20): built, then taken out in wave 3. Lamps mark 58% of the walkways OpenStreetMap calls lit, against 55% of all walkways: no better than chance, so it would promise something at night that it does not know (`closed-and-lit.md`). The code stays on `exp/swarm-closed`.
 
 ## Wave 3
 
-- [ ] Fresh look at the whole branch as a first-time phone user; fix what is confusing.
+- [ ] **Harden**: the reviewer's findings on wave 1, a map that can freeze when floors unload mid-queue (an old bug on `main`), My day without hitches, Lit paths out.
+- [ ] **Stay inside**: from a building, everything you can reach without stepping outside, for a -25 day.
+- [ ] **Postcard**: pick a view, an hour and a season, and save it as a picture.
+
+## Wave 4
+
+- [ ] A first-time phone user's look at the whole branch; fix what is confusing.
+- [ ] Reviewer's findings on waves 2 and 3.
 - [ ] Full checks on GitHub pass.
-
-## Log
-

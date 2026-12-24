@@ -53,19 +53,20 @@ export function trip(find: (i: number, j: number) => Found | null, n: number, li
   // routes back to the start are only walked on a loop
   const order = listed ? ids.slice(1) : visitOrder(ids.map((i) => ids.map((j) => (i === j || (!j && !loop) ? 0 : leg(i, j)?.cost ?? Infinity))), loop);
   if (!order) return null;
-  const seq = [0, ...order, ...(loop ? [0] : [])], out: Trip = { meters: 0, outside: 0, stairs: 0, seconds: 0, locked: [], emergency: [], entries: [], closed: [], ground: [], cost: 0, nodes: [], order, legs: [], at: [] };
+  const seq = [0, ...order, ...(loop ? [0] : [])], out: Trip = { meters: 0, outside: 0, stairs: 0, seconds: 0, locked: [], emergency: [], entries: [], closed: [], ground: [], areas: [], dark: 0, cost: 0, nodes: [], order, legs: [], at: [] };
   for (let k = 1; k < seq.length; k++) {
     const l = leg(seq[k - 1], seq[k]);
     if (!l) return null;
     out.entries.push(...l.entries.map((e) => ({ ...e, meters: e.meters + out.meters, seconds: e.seconds + out.seconds }))); // from the trip's start
     out.closed.push(...l.closed);
-    for (const key of ["meters", "outside", "stairs", "seconds", "cost"] as const) out[key] += l[key];
+    for (const key of ["meters", "outside", "stairs", "seconds", "dark", "cost"] as const) out[key] += l[key];
     out.nodes.push(...l.nodes.slice(k > 1 ? 1 : 0)); // a leg starts on the node the last one ended on
     out.legs.push(l.nodes);
     out.at.push({ meters: out.meters, outside: out.outside, seconds: out.seconds });
     out.locked.push(...l.locked);
     out.emergency.push(...l.emergency);
     out.ground.push(...l.ground);
+    out.areas = [...new Set([...out.areas, ...l.areas])];
     if (l.short) out.short = true;
   }
   return out;

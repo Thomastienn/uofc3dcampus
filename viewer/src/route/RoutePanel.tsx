@@ -17,7 +17,7 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Accessibility, ArrowUp, ChevronDown, ChevronRight, ChevronUp, Clock, DoorClosed, DoorOpen, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, StairsArrowUpRight, ThermometerSun, TrafficCone, Umbrella, X } from "lucide-react";
+import { Accessibility, ArrowUp, ChevronDown, ChevronRight, ChevronUp, Clock, Construction, DoorClosed, DoorOpen, Footprints, IdCard, Lamp, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, StairsArrowUpRight, ThermometerSun, TrafficCone, Umbrella, X } from "lucide-react";
 import { useState } from "react";
 import type { GroundLine } from "./ground";
 import { FromButton, fromName } from "./start/FromButton";
@@ -59,6 +59,8 @@ export function RoutePanel({ s, narrow, player, onPreview, onEdit }: { s: UIStat
   const full = r.stops.length >= MAX_STOPS;
   const add = !r.busy && <AddStop full={full} onClick={onAddStop} />;
   const ground = r.ground ?? [], hours = found ? hoursNotes(r.warnings ?? [], r.shut ?? [], r.buildings?.at(-1)) : [];
+  /** Lit paths is on: what is known of the lamps, and that being lit is a guess. */
+  const lit = !!s.prefs.dark && !!r.outside && `Lit paths: ${(r.dark ?? 0) < 5 ? "all of the way outside is near a lamp or mapped as lit" : `no lamp known near ${Math.round(r.dark!)} m of the ${Math.round(r.outside)} m outside`}. A guess: lamp positions are mapped, brightness is not measured`;
   const groundNotes = (warn: boolean) => ground.filter((g) => (g.kind === "barrier") === warn).map((g) => <Note key={g.text} icon={GROUND_ICON[g.kind]} text={g.text} quiet={!warn} />);
   const hourNotes = (warn: boolean) => hours.filter((n) => !n.quiet === warn).map((n) => <Note key={n.text} icon={n.closed ? DoorClosed : Clock} text={n.text} quiet={!warn} />);
   return (
@@ -71,6 +73,7 @@ export function RoutePanel({ s, narrow, player, onPreview, onEdit }: { s: UIStat
         {found && <>
           {!!r.locked && <Note icon={IdCard} text={`Card access needed at ${plural(r.locked, "door")}`} />}
           {!!r.emergency && <Note icon={Siren} text={`Leaves by ${r.emergency === 1 ? "an emergency exit" : `${r.emergency} emergency exits`}, which may sound an alarm`} />}
+          {r.areas?.map((note) => <Note key={note} icon={Construction} text={`Crosses a closed area, as no other way is mapped: “${note}”`} />)}
           {groundNotes(true)}
           {hourNotes(true)}
         </>}
@@ -104,8 +107,9 @@ export function RoutePanel({ s, narrow, player, onPreview, onEdit }: { s: UIStat
       {!fold && found && s.walk && r.steps && r.steps.length > 1 && (
         <VStack data-peek={tracked || player ? undefined : "open"}><Steps steps={r.steps} w={s.walk} walking={tracked || player} onOpen={onPreview} /></VStack>
       )}
-      {found && (r.guess || r.short || !!ground.length || hours.some((n) => n.quiet)) && (
+      {found && (lit || r.guess || r.short || !!ground.length || hours.some((n) => n.quiet)) && (
         <VStack gap={2}>
+          {lit && <Note icon={Lamp} text={lit} quiet />}
           {r.guess && <Note icon={DoorOpen} text="Door position is a guess" quiet />}
           {r.short && <Note icon={DoorOpen} text="No way to one of the rooms is mapped, so this uses the corridor nearest it" quiet />}
           {groundNotes(false)}

@@ -12,7 +12,9 @@ Usage: python3 scripts/fetch_amenities.py
 - points: automatic doors, benches and bike racks from data/map_layers.json (scripts/fetch_map_layers.py), which keeps
   every attribute; oid is the feature's OBJECTID there. b: the building the point stands on; near: else the building
   within NEAR_M (worked out here, not from the source). After them, the bike racks only OSM has (osm: its id there, from
-  data/osm_pois.json, scripts/osm_places.py). --points writes only these again, with no network.
+  data/osm_pois.json, scripts/osm_places.py). --points writes only these and closed again, with no network.
+- closed: the areas data/map_layers.json lists as closed for construction, with the source's own note. One a refetch no longer
+  lists is gone here too; the source gives no end dates.
 - credits: each source, with the day it was read (read) when that is known; a washroom's source is the what of its credit.
 """
 
@@ -88,6 +90,8 @@ CREDITS = [
       for what, layer in [("Automatic doors", "entrance/FeatureServer/1"), ("Benches", "bench/FeatureServer/0"),
                           ("Bike racks", "stations/FeatureServer/6")]],
     {"what": OSM_RACKS, "source": "© OpenStreetMap contributors, ODbL", "url": "https://www.openstreetmap.org/copyright"},
+    {"what": "Construction areas", "source": "University of Calgary Geospatial Services (ArcGIS)",
+     "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Construction_Area/FeatureServer/0"},
 ]
 # map_layers.json layer -> (kind, the attrs of a feature to keep): automatic doors only (not the ones the source
 # remarks "No door" on), bicycle stations only
@@ -238,6 +242,11 @@ def map_points(layers, shapes):
     return out
 
 
+def closed_areas(layers):
+    """map_layers.json layers -> [{note, ring}], world metres."""
+    return [{"note": f["attrs"]["Note"].strip(), "ring": f["path"]} for f in layers["constructionAreas"]["features"]]
+
+
 def water_point(name, lat, lon, source, level_ref, shapes):
     (x, z), = to_world([[lat, lon]])
     b = building_at(x, z, shapes)
@@ -254,7 +263,7 @@ def water_point(name, lat, lon, source, level_ref, shapes):
 
 def dated(read, layers_read, osm_read):
     """CREDITS, each with the day it was read: read(what), layers_read for the points of map_layers.json or osm_read for osm_pois.json's; left out when not known."""
-    days = {c["what"]: layers_read if c["what"] in ("Automatic doors", "Benches", "Bike racks") else osm_read if c["what"] == OSM_RACKS else read(c["what"])
+    days = {c["what"]: layers_read if c["what"] in ("Automatic doors", "Benches", "Bike racks", "Construction areas") else osm_read if c["what"] == OSM_RACKS else read(c["what"])
             for c in CREDITS}
     return [{**c, **({"read": days[c["what"]]} if days[c["what"]] else {})} for c in CREDITS]
 
@@ -263,13 +272,13 @@ def main():
     campus = json.loads((DATA / "campus.json").read_text())["buildings"]
     shapes = footprints(campus)
     map_layers = json.loads((DATA / "map_layers.json").read_text())
-    points = map_points(map_layers["layers"], shapes)
+    points, closed = map_points(map_layers["layers"], shapes), closed_areas(map_layers["layers"])
     osm = json.loads((DATA / "osm_pois.json").read_text())
     points += osm_racks(osm["pois"], points, shapes)
     if "--points" in sys.argv:
         old = json.loads((DATA / "amenities.json").read_text())
         read = {c["what"]: c.get("read") for c in old["credits"]}
-        doc = {**old, "credits": dated(lambda what: read.get(what), map_layers["fetched"], osm["fetched"]), "points": points}
+        doc = {**old, "credits": dated(lambda what: read.get(what), map_layers["fetched"], osm["fetched"]), "points": points, "closed": closed}
         (DATA / "amenities.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
         return print(f"points: {len(points)}")
     gender, missed = {}, []  # (b, label) -> ("all" | "men" | "women", credit); the SU guide first, so it wins a disagreement
@@ -300,7 +309,7 @@ def main():
 
     today = date.today().isoformat()
     doc = {"formatVersion": 1, "credits": dated(lambda what: today if what in LIVE else None, map_layers["fetched"], osm["fetched"]),
-           "allGender": all_gender, "gendered": gendered, "water": water, "microwave": MICROWAVE, "points": points}
+           "allGender": all_gender, "gendered": gendered, "water": water, "microwave": MICROWAVE, "points": points, "closed": closed}
     (DATA / "amenities.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     print(f"all-gender: {len(all_gender)}, men's/women's: {len(gendered)}; {len(missed)} unmatched: {', '.join(missed)}")
     print(f"water: {len(raw)} fetched, {len(raw) - len(inside)} off campus, {len(inside) - len(water)} duplicates, "

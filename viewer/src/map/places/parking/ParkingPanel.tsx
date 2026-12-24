@@ -8,7 +8,7 @@ import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/Segme
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Camera, Car, CreditCard, MoveVertical, SquareParking, SquareParkingOff } from "lucide-react";
+import { Camera, Car, Construction, CreditCard, MoveVertical, SquareParking, SquareParkingOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { academicDay, offSay } from "../../../campus/facts/hours/academic";
 import { campusIso } from "../../../campus/facts/hours/hours";
@@ -22,6 +22,7 @@ import { Header, size } from "../../../ui/Header";
 import { recall, remember } from "../../../ui/settings/labels";
 import { actions, spotName, ui, type Building, type PoiRef, type Spot, type UIState } from "../../../ui/store";
 import { photoOf } from "../../../campus/years/years";
+import { closedAt } from "../closedAreas";
 import { LotDrawing, LotSeen, PastLot, Years } from "./LotSeen";
 import { dayKind, hourSay, laterOpen, lotSpot, publicKinds, ratesRow, type Lot, type LotKind, type Parking } from "./parking";
 
@@ -50,7 +51,7 @@ export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s:
   useEffect(() => {
     let live = true;
     setWalks(null);
-    const lots = p.lots.flatMap((lot) => { const kinds = kindsOf(lot); return kinds.length ? [{ ...lotSpot(lot), lot, kinds }] : []; });
+    const lots = p.lots.flatMap((lot) => { const kinds = closedAt(lot.x, lot.z) ? [] : kindsOf(lot); return kinds.length ? [{ ...lotSpot(lot), lot, kinds }] : []; });
     // each walk is the best on the user's route options; listed by its minutes, the number shown
     actions.walksTo(lots, to).then((w) => live && setWalks(w.sort((a, b) => mins(a.walk) - mins(b.walk))), () => live && setWalks([]));
     return () => void (live = false);
@@ -93,6 +94,7 @@ function Price({ k, first }: { k: LotKind; first?: boolean }) {
 /** A picked lot's facts, under its name and Directions, in the order a driver asks: can I park here now, what does it
  *  cost, how full it gets, how big is it. The long wording of each kind, how to pay and the photos fold (LotDetails). */
 export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
+  const shut = ui.get().year === null && closedAt(lot.x, lot.z);
   const s = lot.stalls, limit = heightLimit(ui.get().osm?.lots[lot.name]);
   if (!lot.kinds.length) return <Text>{lot.attrs?.DETAILS ? `${lot.attrs.DETAILS} on the university’s map. ` : ""}<Text color="secondary">The university’s parking pages do not list this lot.</Text></Text>;
   const { academic, year } = ui.get(), at = sceneDate(location.search), today = academicDay(academic, campusIso(at).slice(0, 10));
@@ -102,8 +104,8 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
   return (
     <VStack gap={3}>
       <VStack gap={3} data-peek="open">
-        <Status tone={now ? "success" : "error"} icon={now ? SquareParking : SquareParkingOff} say={now ? "Open to the public now" : "Permit only now"}
-          when={[!now && later && `· public from ${hourSay(p.publicAfter)}`, later && today.kind === "closure" && `· ${offSay(today)}`].filter(Boolean).join(" ") || undefined} />
+        {shut ? <Status tone="error" icon={Construction} say="Closed" when={`· ${shut.note}`} /> : <Status tone={now ? "success" : "error"} icon={now ? SquareParking : SquareParkingOff} say={now ? "Open to the public now" : "Permit only now"}
+          when={[!now && later && `· public from ${hourSay(p.publicAfter)}`, later && today.kind === "closure" && `· ${offSay(today)}`].filter(Boolean).join(" ") || undefined} />}
         <Price k={kinds[0]} first />
       </VStack>
       {kinds.slice(1).map((k) => <Price key={k.id} k={k} />)}

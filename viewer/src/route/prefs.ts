@@ -35,8 +35,11 @@ export const presetOf = (p: Prefs, mode: OutdoorMode = "hand") =>
 export function presetPrefs(id: string, p: Prefs, mode: OutdoorMode): { prefs: Prefs; mode: OutdoorMode } {
   const x = PRESETS.find((q) => q.id === id)!.prefs;
   const m = id === "fast" ? "fastest" : id === "warm" || (mode === "hand" && id !== "best") ? "hand" : "weather";
-  return { prefs: m === "hand" ? x : { ...x, outdoor: p.outdoor }, mode: m };
+  return { prefs: { ...x, ...(m === "hand" ? {} : { outdoor: p.outdoor }), ...(p.dark ? { dark: p.dark } : {}) }, mode: m };
 }
+/** Lit paths, on: an outdoor metre with no lamp known near it counts three times, the middle of the other sliders. On 1,200 walks
+ *  that left 75 m of 204 unlit for a median 43 m more (docs/research/swarm/closed-and-lit.md). No preset turns it on or off. */
+export const LIT = toK(0.5);
 
 const times = (x: number) => `${+x.toFixed(1)}×`;
 /** Outdoor slider in words: which way it leans and how far it goes for it. */
@@ -57,12 +60,12 @@ export const stairsSay = (k: number) =>
     : `Takes stairs only if they save ${Math.round(21 * (1 + k))} m of walking a floor`;
 
 /** Extra ways shown beside a route: the same Prefs avoiding one more thing hard (not Never, so there is always a route). */
-export const ALTERNATIVES: { id: "warm" | "easy"; label: string; key: keyof Prefs }[] = [
+export const ALTERNATIVES: { id: "warm" | "easy"; label: string; key: "outdoor" | "stairs" }[] = [
   { id: "warm", label: "Warmer", key: "outdoor" },
   { id: "easy", label: "Fewer stairs", key: "stairs" },
 ];
 /** The Prefs of an alternative, or null when these already avoid it that hard. */
-export const harder = (p: Prefs, key: keyof Prefs): Prefs | null => (p[key] >= HARD ? null : { ...p, [key]: HARD });
+export const harder = (p: Prefs, key: "outdoor" | "stairs"): Prefs | null => (p[key] >= HARD ? null : { ...p, [key]: HARD });
 
 /** Walking pace in metres a minute, for the minutes shown; `s`: seconds on stairs and elevators, the same at any pace. */
 export const PACES = { slow: 60, normal: 80, fast: 100 } as const;
@@ -123,8 +126,8 @@ export function readRoute(read: () => string | null, def: Prefs = BEST): { prefs
   }
   const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
   const p = (o.prefs && typeof o.prefs === "object" ? o.prefs : {}) as Record<string, unknown>;
-  const lo = (key: keyof Prefs) => (key === "outdoor" ? OUTSIDE_MIN - 1 : 0);
-  const k = (key: keyof Prefs) => (p[key] === null ? Infinity : typeof p[key] === "number" && p[key] >= lo(key) ? toK(toSlider(p[key])) : def[key]);
+  const lo = (key: string) => (key === "outdoor" ? OUTSIDE_MIN - 1 : 0);
+  const k = (key: "outdoor" | "stairs" | "rooms") => (p[key] === null ? Infinity : typeof p[key] === "number" && p[key] >= lo(key) ? toK(toSlider(p[key])) : def[key]);
   const pace = typeof o.pace === "string" && Object.hasOwn(PACES, o.pace) ? (o.pace as Pace) : "normal";
-  return { prefs: { outdoor: k("outdoor"), stairs: k("stairs"), rooms: k("rooms") }, pace };
+  return { prefs: { outdoor: k("outdoor"), stairs: k("stairs"), rooms: k("rooms"), ...(typeof p.dark === "number" && p.dark > 0 ? { dark: LIT } : {}) }, pace };
 }

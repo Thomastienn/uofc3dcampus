@@ -28,7 +28,8 @@ Rooms left with no edges are listed so they can be fixed by hand.
 Then data/graph/campus.json joins the buildings: OSM walkways (data/osm_paths.json, from
 `fetch_osm.py paths`; not indoor=yes ones, bridge nodes at deck height `y`), plazas crossed straight (nav_plazas.py), exit -> nearest walkway edges, and building_link edges where a corridor dead
 end of one building meets a corridor of another on the same storey (bridges, tunnels). What OSM says about the walk (kerbs, steps,
-crossings, surface, wheelchair; data/osm_all.json) goes along as raw tags: nav_osm.py.
+crossings, surface, wheelchair; data/osm_all.json) goes along as raw tags: nav_osm.py. Walks across an area the university lists
+as closed for construction (data/map_layers.json) get `closed`, those lit or near a lamp (data/lamps.json, data/osm_ground.json) `lit`: nav_outside.py.
 """
 
 import hashlib
@@ -52,6 +53,7 @@ import nav_entrances  # noqa: E402  where the doors to outside are
 import nav_geometry  # noqa: E402  floor plan geometry
 import nav_guess  # noqa: E402  where a door no source draws is
 import nav_osm  # noqa: E402  what OSM says about the walk
+import nav_outside  # noqa: E402  closed construction areas and lamps along the walkways
 import nav_plazas  # noqa: E402  straight walks over plazas
 import terrain  # noqa: E402  ground heights, as the viewer draws them
 from nav_building import build  # noqa: E402
@@ -66,9 +68,9 @@ JOBS = 4  # buildings built at once: HSC alone takes a quarter of the work, so m
 def input_hashes():
     """{file name: sha256} of every file the graph is built from, this script, its nav_*.py and build_layout.py included."""
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
-    files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "osm_all.json", "terrain.json", "ramps.json", "access.json", "graph_manual.json", "map_layers.json", "ref/indoor_routes.json")] + \
+    files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "osm_all.json", "terrain.json", "ramps.json", "access.json", "graph_manual.json", "map_layers.json", "lamps.json", "osm_ground.json", "ref/indoor_routes.json")] + \
         [DATA / b["file"] for b in index] + [Path(__file__)] + \
-        [Path(m.__file__) for m in (build_layout, terrain, nav_geometry, nav_building, nav_guess, nav_doors, nav_entrances, nav_campus, nav_access, nav_osm, nav_plazas)]
+        [Path(m.__file__) for m in (build_layout, terrain, nav_geometry, nav_building, nav_guess, nav_doors, nav_entrances, nav_campus, nav_access, nav_osm, nav_outside, nav_plazas)]
     return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None for f in files}
 
 
@@ -200,6 +202,7 @@ def main(ids):
     for e in graph["edges"]:  # a link into a secured building is one of its ways in
         if e["kind"] == "building_link" and {e["from"].split("/")[0], e["toBuildingId"]} & secured:
             e["locked"] = True
+    nav_outside.mark(graph["edges"], {n["id"]: n["point"] for g in (graph, *placed.values()) for n in g["nodes"]}, graph["ways"], *nav_outside.sources(DATA))
     for b, n in was.items():
         if len(placed[b]["nodes"]) != n:
             (DATA / "graph" / f"{b}.json").write_text(json.dumps(placed[b], separators=(",", ":")))
