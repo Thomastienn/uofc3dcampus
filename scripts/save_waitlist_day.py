@@ -17,7 +17,7 @@ import fetch_sections as F
 
 TERM = "2271"
 # classes start; last day to add or swap a Winter course (data/academic_dates.json)
-FIRST, LAST = datetime.date(2027, 1, 11), datetime.date(2027, 1, 22)
+FIRST, LAST = datetime.date(2026, 12, 23), datetime.date(2027, 1, 22)
 LIST_SECONDS, READ_SECONDS = 3600, 4 * 3600  # usually 15 and 60 minutes; the job's timeout-minutes covers both
 
 

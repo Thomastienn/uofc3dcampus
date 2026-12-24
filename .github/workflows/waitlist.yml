@@ -6,6 +6,8 @@ on:
     # The runs before January 11 do nothing either, but show that the schedule and the branch work.
     - cron: "17 1,13,19 1-23 1 *"
   workflow_dispatch:
+  push: # TEMPORARY
+    branches: [feat/waitlist-daily]
 permissions: {}
 # a run that is late waits for the one before it, never beside it
 concurrency:
@@ -26,10 +28,14 @@ jobs:
             data/sections
       - uses: actions/checkout@v7
         with:
-          ref: data/waitlist
+          ref: data/waitlist-test # TEMPORARY
           path: waitlist
+      - run: ls data/courses.json # TEMPORARY
+      - if: ${{ github.run_attempt == 1 }} # TEMPORARY: list a section that does not exist, so the first attempt is partial
+        run: |
+          python3 -c "import json; p = 'data/sections/2271.json'; d = json.load(open(p)); d['sections'].append({**next(s for s in d['sections'] if s['subject'] == 'STST'), 'classNbr': '99999'}); json.dump(d, open(p, 'w'))"
       - name: Read the class search
-        run: python3 scripts/save_waitlist_day.py waitlist
+        run: python3 scripts/save_waitlist_day.py waitlist STST # TEMPORARY
       # also after a failure: a day with sections missing is still worth keeping
       - name: Commit the day's file
         if: ${{ !cancelled() }}
