@@ -50,10 +50,11 @@ void main() {
   }
   float swept = cls.b;
   if (uCold.x > 0. && m < 1690.) { // the plow's edge is ragged, the land map's is in 1 m steps
-    vec2 j = vec2(vnoise(vec3(vP.xy * 1.3, 11.)), vnoise(vec3(vP.xy * 1.3, 12.))) - .5; swept = smoothstep(.25, .75, texture(tFlatS, mapUv(vP.xy + j * 1.8, 1700.)).b);
+    vec2 j = vec2(vnoise(vec3(vP.xy * 1.3, 11.)), vnoise(vec3(vP.xy * 1.3, 12.))) - .5; swept = smoothstep(.25, .75, texture(tFlatS, mapUv(vP.xy + j * .7, 1700.)).b);
     c = mix(c, vec3(.40, .41, .42) * (.75 + .5 * fbm(vec3(vP.xy * .5, 13.))), .75 * min(uCold.x * 1.5, 1.) * swept); // packed snow and grit on the paving; hides the photo's summer shade too
   }
-  float white = m < 6690. ? snowAt(vP, 1., mix(.9, .12, swept) * (1. - w)) : snowAt(vP, 1., .85);
+  float white = m < 6690. ? snowAt(vP, 1., mix(mix(.9, 1., uCold.x), .12, swept) * (1. - w)) : snowAt(vP, 1., mix(.85, 1., uCold.x));
+  white = max(white, .65 * uCold.x * uNewSnow.x * swept * (1. - w)); // while it snows the plows are behind
   if (white > 0.) { c = mix(c, SNOW * (.9 + .1 * vnoise(vec3(vP.xy * .7, 8.))), white); N = normalize(mix(N, normalize(vNs), white * .7)); }
   float sv, op; vec3 amb = ambient(vP, N, sv, op);
   float sh = m < 6690. ? sunShadow(vP, N, 1.) : 1.; float nl = max(dot(N, SUN), 0.);

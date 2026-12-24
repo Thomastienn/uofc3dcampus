@@ -48,7 +48,7 @@ async function build(renderer, { models = 0, lite = false, draco }) {
   const U = { uCam: val(new THREE.Vector3()), uFrame: val(0), uInv: val(new THREE.Matrix4()), SUN: val(sun), SUNE: val(new THREE.Vector3(...L.sunE)), SKYE: val(new THREE.Vector3(...L.sky)), uVI: vol(L.inner), uVO: vol(L.outer) };
   // time and season as dress() gets them; these are the summer morning the light was baked for
   const V3 = (v) => val(new THREE.Vector3(v, v, v));
-  Object.assign(U, { uGiK: V3(1), uSkyH: V3(1), uSkyTop: V3(1), uGlow: V3(0), uDisc: val(sun.clone()), uDay: val(new THREE.Vector4(1, 0, 0, 0)), uCold: val(new THREE.Vector4(0, 0, 0, 0)), uLeaf: V3(0), uPlain: val(new THREE.Vector2()) });
+  Object.assign(U, { uGiK: V3(1), uSkyH: V3(1), uSkyTop: V3(1), uGlow: V3(0), uDisc: val(sun.clone()), uDay: val(new THREE.Vector4(1, 0, 0, 0)), uCold: val(new THREE.Vector4(0, 0, 0, 0)), uNewSnow: val(new THREE.Vector2()), uLeaf: V3(0), uPlain: val(new THREE.Vector2()) });
   const unlit = new THREE.DataTexture(new Uint8Array(4), 1, 1);
   unlit.needsUpdate = true;
   Object.assign(U, { tLamp: val(unlit), uLampTo: val(new THREE.Matrix4()) }); // the app's lamp map (dress)
@@ -156,7 +156,7 @@ async function build(renderer, { models = 0, lite = false, draco }) {
     };
     set(U.SUNE, s.sunE, light.SUNE);
     set(U.SKYE, s.skyE, light.SKYE);
-    for (const k of ["uGiK", "uSkyH", "uSkyTop", "uGlow", "uDisc", "uDay", "uCold", "uLeaf", "uPlain"]) set(U[k], s[k]);
+    for (const k of ["uGiK", "uSkyH", "uSkyTop", "uGlow", "uDisc", "uDay", "uCold", "uNewSnow", "uLeaf", "uPlain"]) set(U[k], s[k]);
     if (aimed.angleTo(want.fromArray(s.sun)) > 0.013) { // 3 minutes of the sun's way: each step redraws the shadow maps
       stale = Math.max(stale, aimed.angleTo(want) > 0.05 ? 2 : 1);
       shadows.aim(sun.copy(aimed.copy(want)));

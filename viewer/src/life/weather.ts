@@ -85,6 +85,9 @@ export function override(search: string): Weather | null {
 /** How much of the ground snow covers, 0..1: full from 5 cm, half near 1 cm (ECCC's "snow on the ground"). Null: no depth given. */
 export const cover = (w: Weather) => (w.depth === null ? null : Math.min(1, Math.sqrt(Math.max(0, w.depth) / 0.05)));
 
+/** New snow lying on the paving, 0..1: only while it still falls (the plows clear it after), full from 2 cm in 24 h. */
+export const unplowed = (w: Weather | null) => (w?.falling === "snow" ? Math.min(1, w.snow24 / 2) : 0);
+
 const API = "https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({
   latitude: String(LAT), longitude: String(LON), past_hours: "24", forecast_hours: "6", past_days: "92", forecast_days: "1",
   timeformat: "unixtime", timezone: "America/Edmonton",

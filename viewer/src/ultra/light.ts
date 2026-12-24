@@ -23,7 +23,7 @@ const share = (a: THREE.Color, b: THREE.Color, k = 1) => [(a.r / b.r) * k, (a.g 
 const toCity = ({ x, y, z }: V3) => [x, -z, y];
 
 /** Light for the sun at `real` (unit vector, elevation e degrees) while shadows fall from `from`: the sun kept above a least height, or the moon. */
-export function cityLight(real: V3, e: number, from: V3): Omit<Light, "uCold" | "uLeaf" | "uPlain"> {
+export function cityLight(real: V3, e: number, from: V3): Omit<Light, "uCold" | "uNewSnow" | "uLeaf" | "uPlain"> {
   const p = palette(e), sunE = share(p.sun, DAY.sun, p.sunI / 3.3).map((v, i) => v * SUN_WB[i]);
   const skyE = share(p.sky, DAY.sky, (p.hemiI / 1.1) * (1 + DUSK * p.gold)).map((v, i) => v * SKY_WB[i]);
   return {

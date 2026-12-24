@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { ui } from "../ui/store.ts";
 import { CLOCK_KEY, pinned, sceneDate, winter, type Clock } from "./clock.ts";
-import { cover, type Weather } from "./weather.ts";
+import { cover, unplowed, type Weather } from "./weather.ts";
 
 /** The date the light and the season show: the scene's clock as the Time of day and Season picks pin it. */
 export const lookDate = () => pinned(sceneDate(location.search), ui.get().clock);
@@ -26,7 +26,7 @@ let weather: Weather | null = null, said = "";
 export function setWeather(w: Weather | null) {
   weather = w;
   // coarse, so a poll that moves nothing visible (a degree, a gust) does not rebuild what onClock rebuilds (leaf maps...)
-  const say = JSON.stringify(w && [Math.round((cover(w) ?? -1) * 20), Math.round(w.feels / 2), w.falling, w.icy, w.lasting, Math.round(w.cloud * 20), Math.round(w.wind / 10)]);
+  const say = JSON.stringify(w && [Math.round((cover(w) ?? -1) * 20), Math.round(unplowed(w) * 10), Math.round(w.feels / 2), w.falling, w.icy, w.lasting, Math.round(w.cloud * 20), Math.round(w.wind / 10)]);
   if (say !== said) (said = say, clockChanged());
 }
 /** The real weather while the scene shows today: null before it comes, offline, or on ?date= or a picked Season (the calendar
@@ -39,6 +39,8 @@ export const snowCover = (d: Date) => {
   const w = liveWeather();
   return (w && cover(w)) ?? winter(d);
 };
+/** How far new snow hides the roads and paths, 0..1: none by the calendar. */
+export const snowOnPaving = () => unplowed(liveWeather());
 /** When this fall's first lasting snow came (unix ms, weather.ts), or null: the calendar's then (clock.ts leavesLie). */
 export const lastingSnow = () => liveWeather()?.lasting ?? null;
 

@@ -10,6 +10,8 @@ export interface Light {
   uDay: number[];
   /** Snow, ice, dry grass, fallen leaves on the ground. */
   uCold: number[];
+  /** New snow on the paving 0..1, 0. */
+  uNewSnow: number[];
   /** Broadleaf crowns: gold, fallen, newly out. */
   uLeaf: number[];
   /** 1, 0: the app's buildings plain matte white (Building textures off). */
