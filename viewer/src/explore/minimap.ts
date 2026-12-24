@@ -9,7 +9,8 @@ import { clamp, type Point } from "./motion.ts";
 type Grid = CollisionWorld["grid"];
 type Extent = { x: number; z: number; width: number; depth: number };
 /** The theme's accent and walker blue (DESIGN.md), as the route minimap has them. */
-const ACCENT = "#c2410c", WALKER = "#1d4ed8", DPR = 2;
+export const ACCENT = "#c2410c", WALKER = "#1d4ed8";
+const DPR = 2;
 /** How far the small map and the large one zoom, as a share of their first and their whole view. */
 const NEAR = [0.35, 3], FAR = [1, 10];
 let streets: MoverLines | undefined;
@@ -71,6 +72,8 @@ type Chart = {
   bounds: Extent;
   /** Metres across the small map before any zoom, and the zoom the large one opens at. */
   span: number; open?: number;
+  /** Without the walker: it would give away where the player is (game/guessMap.ts). */
+  bare?: boolean;
   paint(c: CanvasRenderingContext2D, view: View): void;
   names(view: View, label: Label, reserve: Reserve, hot?: Spot): void;
   /** What lies at a point of the world, drawn at `px` on the map. */
@@ -83,7 +86,7 @@ export type NorthMap = ReturnType<typeof northMap>;
 const owner = new WeakMap<HTMLCanvasElement, symbol>();
 
 /** Cache a padded patch under the moving map. The names dodge the edges and each other as it scrolls. */
-export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, paint, names, spot, under }: Chart, tiles: Tiles = {}) {
+export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, bare, paint, names, spot, under }: Chart, tiles: Tiles = {}) {
   const c = canvas.getContext("2d")!, look = getComputedStyle(canvas);
   const key = Symbol();
   let last: { x: number; z: number; yaw: number; source?: object } = { x: bounds.x, z: bounds.z, yaw: 0 };
@@ -177,10 +180,12 @@ export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, pa
       c.fillText(name, p.x, p.z + (chip ? 0.5 : 0));
       return box;
     }
-    c.save();
-    c.translate(at.x, at.z);
-    player(c, yaw, expanded ? 40 : height * 0.4);
-    c.restore();
+    if (!bare) {
+      c.save();
+      c.translate(at.x, at.z);
+      player(c, yaw, expanded ? 40 : height * 0.4);
+      c.restore();
+    }
     c.beginPath();
     c.arc(width / 2, 13, 8.5, 0, Math.PI * 2);
     c.fillStyle = card;
@@ -199,6 +204,8 @@ export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, pa
   }
   return {
     draw,
+    /** Draw what `names` and `under` read anew. */
+    again,
     pick(u: number, v: number): Point {
       const { at, found } = aimed(u, v);
       return found?.at ?? at;
@@ -236,7 +243,7 @@ const terrain = new Uint32Array(256);
 for (const { color, y } of Object.values(MAP_KINDS)) terrain[Math.round(100 * (y - LAND))] = rgba(color);
 
 /** Sample the collision and ground grids once at the displayed resolution. */
-function paintTile(ctx: CanvasRenderingContext2D, grid: Grid, { left, top, scale, width, height }: View, samples?: Uint8Array) {
+export function paintTile(ctx: CanvasRenderingContext2D, grid: Grid, { left, top, scale, width, height }: View, samples?: Uint8Array) {
   const { cells, step, x0, z0, w, h } = grid;
   const dx = 1 / (DPR * scale * step), stride = Math.max(1, Math.round(dx));
   const ox = (left - x0) / step + dx / 2, oz = (top - z0) / step + dx / 2;

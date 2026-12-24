@@ -7,13 +7,15 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { List } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ChartNoAxesColumn, Ellipsis, Gauge, UsersRound } from "lucide-react";
+import { ChartNoAxesColumn, Ellipsis, Gamepad2, Gauge, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { HitItem } from "../../map/places/cards/SpotItem";
 import { findRecent, readRecent } from "../../route/start/recent";
 import { Disc } from "../card/Disc";
 import { size } from "../Header";
-import { actions, hitKey, type Hit } from "../store";
+import { MAIN } from "../../campus/sites";
+import { game } from "../../explore/game/live";
+import { actions, hitKey, ui, type Hit } from "../store";
 import { MORE, TOPICS, type Topic } from "./topics";
 
 /** A panel picked in More's menu: the menu gives the focus back to its button, which would keep the shortcuts open over the panel. */
@@ -37,6 +39,7 @@ const RECENT = 3;
 export function Shortcuts({ onRoute, onTopic, onPlace, onPulse, onNumbers, onMeet }: { onRoute: boolean; onTopic: (t: Topic) => void; onPlace: (h: Hit) => void; onPulse: () => void; onNumbers: () => void; onMeet: () => void }) {
   // as the field was opened: a row coming in later would push the grid from under a finger
   const [recent] = useState(() => readRecent().flatMap((r) => findRecent(r, actions.search) ?? []).slice(0, RECENT));
+  const { canExplore, campus, drone } = ui.get();
   return (
     // mouse down keeps the field's focus, so a click lands before these hide
     <VStack gap={2} className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
@@ -53,6 +56,8 @@ export function Shortcuts({ onRoute, onTopic, onPlace, onPulse, onNumbers, onMee
               ...(onRoute ? [] : [{ label: "Meet in the middle", icon: <UsersRound size={16} color="var(--color-icon-orange)" />, onClick: then(onMeet) }]),
               // how busy campus is through the day (PulsePanel)
               ...(onRoute ? [] : [{ label: "How busy?", icon: <Gauge size={16} color="var(--color-icon-cyan)" />, onClick: then(onPulse) }]),
+              ...(onRoute || drone || campus !== MAIN ? [] : [{ label: "Where am I? A campus game", icon: <Gamepad2 size={16} color="var(--color-icon-green)" />, isDisabled: !canExplore,
+                description: canExplore ? undefined : "Loading 3D buildings…", onClick: () => void game.start() }]),
               { label: "Campus in numbers", icon: <ChartNoAxesColumn size={16} color="var(--color-icon-cyan)" />, onClick: then(onNumbers) },
             ] },
             ...MORE.map(([title, topics]) => ({ type: "section" as const, title,

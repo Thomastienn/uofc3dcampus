@@ -5,7 +5,7 @@ import type { CollisionWorld } from "./collision";
 import type { Door } from "./doors";
 import type { Point } from "./motion";
 
-export type Destination = { building: Built; floor: BuiltFloor; point?: Point; label?: string; bearing?: number; door?: Door } | { outside: Point };
+export type Destination = { building: Built; floor: BuiltFloor; point?: Point; label?: string; bearing?: number; door?: Door } | { outside: Point & { bearing?: number } };
 export type Location = Building & { floor: string; level: string };
 
 /** Halls drawn from drawings and photos on their real floors: a spot in each and the way to look, for the shortcuts in Teleport

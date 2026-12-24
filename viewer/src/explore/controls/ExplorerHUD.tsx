@@ -4,17 +4,18 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowLeft, CircleQuestionMark, DoorOpen, Maximize, Minimize, Search, X } from "lucide-react";
+import { ArrowLeft, CircleQuestionMark, DoorOpen, Gamepad2, Maximize, Minimize, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { actions } from "../../ui/store";
 import { size, touch } from "../../ui/Header";
 import type { Explorer } from "../explore";
+import { game as guessing } from "../game/live";
 import { Arrival } from "./Arrival";
 import { Navigator, type Panel } from "./Navigator";
 import { Teleport } from "./Teleport";
 import { Nearest, Where } from "./Where";
 
-function Joystick({ game }: { game: Explorer }) {
+export function Joystick({ game }: { game: Pick<Explorer, "stick"> }) {
   const id = useRef<number | null>(null), { stick } = game;
   useEffect(() => () => stick(0, 0), []); // hidden while held: nobody is left to let go
   function move(e: React.PointerEvent<SVGSVGElement>) {
@@ -103,6 +104,7 @@ export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean 
       <HStack gap={0.5}>
         {!mobile && <IconButton label="How to move" tooltip="How to move" size={size} variant="ghost"
           icon={<CircleQuestionMark size={18} />} onClick={() => open("help")} />}
+        <IconButton label="Play Where am I?" tooltip="Play Where am I?" size={size} variant="ghost" icon={<Gamepad2 size={18} />} onClick={() => void guessing.start()} />
         <IconButton label="Hide Explore controls" tooltip="Hide controls" size={size} variant="ghost" icon={<Maximize size={18} />}
           onClick={() => { close(); setMinimal(true); }} />
       </HStack>

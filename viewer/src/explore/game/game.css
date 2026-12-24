@@ -1,0 +1,39 @@
+/* over the scene, as Explore's own controls (controls/explore.css); the map card is its .explore-atlas */
+.game-top, .game-actions, .game-wait, .game-total {
+  position: absolute;
+  user-select: none;
+}
+.game-top {
+  top: max(var(--spacing-2), env(safe-area-inset-top));
+  left: var(--spacing-2);
+  max-width: calc(100vw - 2 * var(--spacing-2));
+}
+.game-actions {
+  right: var(--spacing-4);
+  bottom: max(var(--spacing-5), env(safe-area-inset-bottom));
+}
+.game-wait, .game-total {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+.game-total {
+  width: min(24rem, 100vw - 2 * var(--spacing-2));
+  max-height: calc(100dvh - 9rem);
+  overflow: auto;
+}
+.game-map {
+  position: relative;
+}
+.game-zoom {
+  position: absolute;
+  right: var(--spacing-2);
+  bottom: var(--spacing-2);
+}
+/* beside the round and the rule, not over them */
+@media (min-width: 841px) {
+  .explore-atlas.game-guess {
+    left: auto;
+    right: var(--spacing-4);
+  }
+}

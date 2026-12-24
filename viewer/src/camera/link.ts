@@ -10,6 +10,7 @@
 //                        (degrees, 90 looks straight down) and the compass heading it looks along (0 north, 90 east);
 //                        pitch and bearing may be left off. Applied after b and place, and again on each hash change.
 //   ?numbers             open Campus in numbers (findings/NumbersPanel.tsx, read by ui/App.tsx)
+//   ?whereami=k3x9qa     play "Where am I?" (explore/game/): the same text gives the same five spots, none gives new ones
 //   ?year=2010           the campus as a past year (campus/years/): its buildings and counted cars. ?date= sets the season and the hours only
 //   ?off=trees,room,shells       switch off layers, label and model kinds (`labels`, `models`: all of them) for this load, unsaved
 //   ?shot                hide the loading screen, the overlay and the ?dev log, leaving the map and its tags
@@ -18,6 +19,8 @@ import type { MapControls } from "three/addons/controls/MapControls.js";
 import type { CameraEvent } from "./camera.ts";
 import { setYear, THIS_YEAR } from "../campus/years/past.ts";
 import { FIRST_YEAR, readYear } from "../campus/years/years.ts";
+import { game } from "../explore/game/live.ts";
+import { readSeed } from "../explore/game/rounds.ts";
 import { isHall } from "../explore/places.ts";
 import { meet } from "../route/meet/live.ts";
 import { findStart, readMeet } from "../route/meet/share.ts";
@@ -198,7 +201,8 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     if (f) actions.showFloor(f.id);
     else if (fl) console.warn(`?floor: ${code} has no floor ${fl}`);
   }
-  const whole = ["off", "explore", "shot", "year"].some((k) => q.has(k)) || !!readCam(location.hash);
+  const seed = readSeed(location.search);
+  const whole = ["off", "explore", "shot", "year"].some((k) => q.has(k)) || !!readCam(location.hash) || seed !== null;
   const p = q.get("place"), r = readRoute(location.search), m = readMeet(location.search);
   let routed = () => {}, late: ReturnType<typeof setTimeout> | undefined;
   /** A route link's route is found, missed, failed or 15 s late: its graphs (2.6 MB) get the line alone. A link that needs the whole campus opens last: no wait. */
@@ -224,7 +228,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
   return {
     /** Save Settings switches: not while ?off is in the URL, as ?quality (ui/settings/graphics.ts). */
     keep: !q.has("off"),
-    /** The URL opens a view that needs the whole campus (?off, ?year, ?explore, ?shot, #cam: screenshots and test runs): the
+    /** The URL opens a view that needs the whole campus (?off, ?year, ?explore, ?shot, #cam: screenshots and test runs; ?whereami, which plays in it): the
      *  loading screen waits for apply(). Any other link's waits for open() alone (campus/loadSequence.ts). */
     whole,
     /** The loading screen waits for more than the buildings, so campus/loadSequence.ts lifts it after 20 s whatever has come. */
@@ -245,6 +249,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
         const code = q.get("explore")?.toUpperCase();
         if (isHall(code)) ui.get().explore?.hall(code);
       }
+      if (seed !== null && !r && ui.get().canExplore) await game.start(seed);
     },
   };
 }

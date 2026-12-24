@@ -13,6 +13,7 @@ import { disposeFinishes } from "../indoor/surfaces/textures/finishes";
 import { buildingAt, destination, halls, inside, type Destination, type Hall } from "../places";
 import { across, bars, open } from "../links/passage";
 import { spawn } from "../spawn";
+import type { Drop } from "../game/rounds";
 
 /** Walking through a door, or on through an open way to the next building. */
 export type Crossing = "door" | "link" | null;
@@ -108,8 +109,8 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
     if (to === null || "outside" in to) {
       walk(null);
       if (to) {
-        const { x, z } = to.outside;
-        outside = world.clear(x, z) ? { x, z, bearing: 0 } : spawn(world, to.outside);
+        const { x, z, bearing = 0 } = to.outside;
+        outside = world.clear(x, z) ? { x, z, bearing } : spawn(world, to.outside);
       }
       return arrive();
     }
@@ -167,6 +168,7 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
       return t ? leaveAt(t) : go(null);
     },
     hall: (code: Hall) => go(hall(code)),
+    stand: (at: Drop) => go(at.hall ? hall(at.hall) : { outside: at }),
     /** From outside, the door nearest the walker. */
     async building(code: string, p?: Point) {
       await ready;
