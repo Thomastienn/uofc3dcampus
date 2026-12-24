@@ -21,7 +21,7 @@ import { FIRST_YEAR, readYear } from "../campus/years/years.ts";
 import { isHall } from "../explore/places.ts";
 import { meet } from "../route/meet/live.ts";
 import { findStart, readMeet } from "../route/meet/share.ts";
-import { MAX_STOPS } from "../route/tour.ts";
+import { MAX_STOPS } from "../route/stops/tour.ts";
 import type { Actions } from "../ui/actions.ts";
 import { layerStep } from "../ui/back.ts";
 import { actions, isSpot, spotName, ui, type Hit, type Layer, type Spot } from "../ui/store.ts";

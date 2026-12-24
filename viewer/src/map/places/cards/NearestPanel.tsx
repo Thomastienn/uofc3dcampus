@@ -29,7 +29,8 @@ import { HitItem, HUES, SpotItem } from "./SpotItem";
 import "./nearest.css";
 
 /** What can be asked for: its label (hint: in full, where the tile has no room), as one ("No washroom…"), and the kinds of room and place it lists. */
-const KINDS: { id: string; label: string; hint?: string; one: string; icon: typeof Toilet; kinds: NearKind[] }[] = [
+export interface KindAsked { id: string; label: string; hint?: string; one: string; icon: typeof Toilet; kinds: NearKind[] }
+export const KINDS: KindAsked[] = [
   { id: "washroom", label: "Washroom", one: "washroom", icon: Toilet, kinds: ["washroom"] },
   { id: "allGender", label: "All-gender", hint: "All-gender washroom", one: "all-gender washroom", icon: Toilet, kinds: ["allGender"] },
   { id: "water", label: "Water", one: "water point", icon: Droplet, kinds: ["water"] },
@@ -97,13 +98,7 @@ export function NearestPanel({ s, asking, onAsk, onClose, onPick }: { s: UIState
         <Header title="Nearest" onClose={onClose} />
         <HStack><FromButton name={isSpot(from) ? fromName(from) : `${from.name}, nearest door`} onClick={() => onAsk(true)} /></HStack>
       </VStack>
-      <HStack className="ui-nearest">
-        <ToggleButtonGroup size={size} label="Nearest what" value={kind.id} onChange={(v) => setKind(KINDS.find((k) => k.id === v) ?? kind)}>
-          {KINDS.map(({ id, label, hint, icon, kinds }) => (
-            <ToggleButton key={id} value={id} label={hint ?? label}><VStack gap={1} hAlign="center"><Disc icon={icon} hue={hueOf(kinds)} size="lg" />{label}</VStack></ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-      </HStack>
+      <KindTiles of={KINDS} label="Nearest what" value={kind} onChange={setKind} />
       {!walks ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Finding the shortest walks…</Text></HStack>
         : !walks.length ? <Text>{any ? `No ${kind.one} has a walking route from here on your route options.` : `No ${kind.one} is in the map data.`}</Text>
         : (
@@ -118,6 +113,19 @@ export function NearestPanel({ s, asking, onAsk, onClose, onPick }: { s: UIState
         )}
       <Text type="supporting" color="secondary">{`${rec ? "Drop-in time on first, then open" : "Open ones first"}${s.leaveAt === null ? "" : " at your leave time"} · ${preset} route`}</Text>
     </VStack>
+  );
+}
+
+/** The kinds as a row of tiles, one picked. */
+export function KindTiles({ of, label, value, onChange }: { of: KindAsked[]; label: string; value: KindAsked; onChange: (k: KindAsked) => void }) {
+  return (
+    <HStack className="ui-nearest">
+      <ToggleButtonGroup size={size} label={label} value={value.id} onChange={(v) => onChange(of.find((k) => k.id === v) ?? value)}>
+        {of.map(({ id, label, hint, icon, kinds }) => (
+          <ToggleButton key={id} value={id} label={hint ?? label}><VStack gap={1} hAlign="center"><Disc icon={icon} hue={hueOf(kinds)} size="lg" />{label}</VStack></ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+    </HStack>
   );
 }
 

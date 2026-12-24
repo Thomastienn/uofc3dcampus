@@ -17,7 +17,8 @@ import { guessedDoor, routeSteps, sideOf } from "./steps";
 import { navGraph } from "./graphs";
 import { routeLines } from "./line/draw";
 import { stretchOf, type Track } from "./walkthrough/walk";
-import { trip } from "./tour";
+import { stopSearch } from "./stops/search";
+import { trip } from "./stops/tour";
 import { placeWalks } from "./walks";
 import { reachLayer } from "./reach/layer";
 import { reach } from "./reach/live";
@@ -77,8 +78,18 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     return r && { id: r[2][3], floorId: r[1].id, x: r[2][1], z: r[2][2] };
   }
 
+  /** The trip through pts leaving at `at`, round the buildings closed when it gets there (`shut`); `on`: round others instead. */
+  function tripRound(find: ReturnType<typeof navigator>, pts: Place[], listed: boolean, loop: boolean, at: Date, avoid?: ReadonlySet<string>) {
+    const { prefs, pace, facts } = ui.get();
+    const on = (c: ReadonlySet<string>) => trip((i, j) => find(pts[i], pts[j], prefs, avoid, undefined, c), pts.length, listed, loop);
+    const shut = closedOnWay(on, hoursOf, at, pace, Object.keys(facts?.buildings ?? {}));
+    return { on, shut, tr: on(shut) };
+  }
+  /** Seconds a walk outside takes longer: Fastest picked by icy walking time, so it shows it too. shortcut: slip timed at normal pace, a slow or fast pace is off by seconds */
+  const slip = (outside: number) => (mode === "fastest" ? ((fastestOutdoor(routeWeather()) * outside) / PACES.normal) * 60 : 0);
+
   /** From fromRef through every stop. One stop: `offer` up to OPTIONS ways to pick from (a new destination), else just the
-   *  best. More stops, or `loop` (back to the start at the end): one trip (route/tour.ts), the stops as `listed` or in the shortest order. */
+   *  best. More stops, or `loop` (back to the start at the end): one trip (stops/tour.ts), the stops as `listed` or in the shortest order. */
   async function routeTo(fromRef: Spot, stops: Spot[], offer = true, listed = false, loop = false) {
     const t = ++routeToken;
     offered = offer;
@@ -106,10 +117,9 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       } else {
         await new Promise((r) => setTimeout(r)); // the order needs a route between every two stops: the spinner shows first
         if (t !== routeToken) return;
-        const tripOn = (c: ReadonlySet<string>) => trip((i, j) => find(pts[i], pts[j], prefs, avoid, undefined, c), pts.length, listed, loop);
-        shut = closedOnWay(tripOn, hoursOf, leave, pace, all);
-        const tr = tripOn(shut);
-        round = into(shut.size ? tripOn(new Set()) : null);
+        const { on, tr, ...found } = tripRound(find, pts, listed, loop, leave, avoid);
+        shut = found.shut;
+        round = into(shut.size ? on(new Set()) : null);
         opts = tr ? [{ ...tr, kind: "best" }] : [];
         if (tr) (legs = tr.legs), (stops = tr.order.map((i) => stops[i - 1])), say("Finding a route…", true); // the stops as visited
       }
@@ -124,8 +134,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     const [stairs] = await Promise.all([hooks.stairs().catch(() => () => []), // without props a stair keeps the straight hop
       ...[...blds].map((b) => hooks.fill(b).catch(() => undefined))]); // without walls a floor keeps the graph's path
     if (t !== routeToken) return;
-    // Fastest picked by icy walking time, so it shows it too; shortcut: slip timed at normal pace, a slow or fast pace is off by seconds
-    if (mode === "fastest") for (const o of opts) o.seconds += (fastestOutdoor(routeWeather()) * o.outside / PACES.normal) * 60;
+    for (const o of opts) o.seconds += slip(o.outside);
     lines.draw(opts, legs, stairs);
     choose(0);
     hooks.frame(opts.flatMap((o) => o.nodes.map((n) => new THREE.Vector3(n.point[0], campus.nodeY(n), n.point[1]))), () => t === routeToken && !ui.get().walk?.s);
@@ -252,6 +261,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       return resume({ kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, i);
     },
     ...walks,
+    detours: stopSearch({ campusFinder, navPlace, endsOf, tripRound, slip }),
     /** Forget the finder: a route asked for while loading only knew the buildings in by then. */
     reset: () => void (finder = null),
     restack: lines.restack,

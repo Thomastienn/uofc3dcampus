@@ -25,7 +25,7 @@ import { Progress, Steps } from "./walkthrough/Steps";
 import { WayStrip } from "./walkthrough/WayStrip";
 import { ALTERNATIVES, minutes, PRESETS, presetOf } from "./prefs";
 import { RouteOptions } from "./RouteOptions";
-import { MAX_STOPS } from "./tour";
+import { MAX_STOPS } from "./stops/tour";
 import { hoursNotes, leaveSay, throughSay } from "../campus/facts/hours/closed";
 import { readOn } from "../campus/facts/sources";
 import { campusIso, fromCampusIso } from "../campus/facts/hours/hours";

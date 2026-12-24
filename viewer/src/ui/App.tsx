@@ -19,7 +19,7 @@ import { SearchBar } from "./search/SearchBar";
 import { ShownPanel } from "./search/ShownPanel";
 import { SettingsScreen } from "./settings/Settings";
 import { actions, isSpot, leavePreview, previewing, spotKey, ui, type Building, type BuildingRef, type Spot, type UIState } from "./store";
-import { MAX_STOPS } from "../route/tour";
+import { MAX_STOPS } from "../route/stops/tour";
 import { reach } from "../route/reach/live";
 import { ReachPanel } from "../route/reach/ReachPanel";
 import { meet } from "../route/meet/live";
