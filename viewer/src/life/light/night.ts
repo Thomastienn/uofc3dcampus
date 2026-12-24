@@ -1,12 +1,11 @@
 // Night on every level but very low: lit rooms behind the windows, glowing street-lamp heads and their light on what stands under them.
 // No real lights and no bloom: shader edits, all scaled by one shared night uniform.
 import * as THREE from "three";
+import { LAMPLIGHT, ROOMS } from "../../../../city/web/src/night.glsl.js";
 import type { Stage } from "../../stage";
 import { daylight, sunAt } from "../clock";
-import { LAMPLIGHT, ROOMS } from "../../../../city/web/src/night.glsl.js";
 import { fragDecl, INSTANCE, world } from "../glsl";
 import { lookDate, onClock, onDressed, onSurface, patch } from "../hooks";
-import { share } from "./glass";
 import { WHOLE } from "./grade";
 import { lampLight, lampU } from "./lampLight";
 
@@ -26,10 +25,17 @@ const roomVert = `
   cfSeed = floor(mod(abs(lifeI[3].x * 3.7 + lifeI[3].z * 7.3), 97.0));
 }`;
 
+/** The share of m's fragment that is window, in GLSL; null: m has none. facade_trim's MR map has a window mask in R
+ *  (models/_shared/make_trim.py): its mipmaps are the window coverage, so far facades dim smoothly instead of losing small windows. */
+const windows = (m: THREE.Material) =>
+  /^cf_glass_(?!spandrel)/.test(m.name) ? "1.0"
+  : m.name === "facade_trim" && (m as THREE.MeshStandardMaterial).metalnessMap ? "\n#ifdef USE_METALNESSMAP\ntexelMetalness.r\n#else\n0.0\n#endif\n"
+  : null;
+
 /** Lit rooms behind m's windows, and lamplight on all of it. */
 function lit(m: THREE.Material) {
   if (m instanceof THREE.MeshBasicMaterial) return;
-  const pane = m instanceof THREE.MeshStandardMaterial ? share(m) : null;
+  const pane = m instanceof THREE.MeshStandardMaterial ? windows(m) : null;
   patch(m, pane ? "night" + pane : "night", (s) => {
     world(s);
     s.uniforms.cfNight = dark;
@@ -45,10 +51,10 @@ function lit(m: THREE.Material) {
         float cfWin = ${pane};
         vec3 cfN = inverseTransformDirection(nonPerturbedNormal, viewMatrix), cfD = normalize(vLifeW - cameraPosition);
         vec3 cfRoom = rooms(cfRoomP, vec3(cfN.x, -cfN.z, cfN.y), vec3(cfD.x, -cfD.z, cfD.y), cfSeed);
-        totalEmissiveRadiance += cfNight * cfWin * cfRoom * WINDOW;
-      }`.replace("WINDOW", WINDOW));
+        totalEmissiveRadiance += cfNight * cfWin * cfRoom * ${WINDOW};
+      }`);
     }
-    s.fragmentShader = s.fragmentShader.replace(WHOLE, (at) => `if (cfNight > 0.0) outgoingLight += cfNight * LAMP * diffuseColor.rgb * lampAt(cfLampMap, vLifeW, inverseTransformDirection(normal, viewMatrix).y);\n${at}`.replace("LAMP", LAMP));
+    s.fragmentShader = s.fragmentShader.replace(WHOLE, (at) => `if (cfNight > 0.0) outgoingLight += cfNight * ${LAMP} * diffuseColor.rgb * lampAt(cfLampMap, vLifeW, inverseTransformDirection(normal, viewMatrix).y);\n${at}`);
   });
 }
 
