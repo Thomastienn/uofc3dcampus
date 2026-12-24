@@ -44,16 +44,16 @@ const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
   vec3 lifeSnowWN = vec3(0.0, 1.0, 0.0);
   if (lifeSnow > 0.0) {
     float a = lifeSnow;
+    lifeSnowWN = normalize(inverseTransformDirection(normal, viewMatrix));
+    float up = lifeSnowWN.y;
     #ifdef GROUND
       float isW = lifeIsWater(lifeBase);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.8, 0.86), isW * lifeFrozen);
       float soft = lifeIsSoft(lifeBase);
       // paving: one even film (patches read as dirt), thin where plowed; new snow still lets the roads be told from the lawns
-      lifeSnowK = a * (1.0 - soft) * (1.0 - isW) * mix(mix(0.1, 0.4, lifeIsPlaza(lifeBase)), 0.65, lifeSnowPaved);
+      lifeSnowK = smoothstep(0.65, 0.85, up) * a * (1.0 - soft) * (1.0 - isW) * mix(mix(0.1, 0.4, lifeIsPlaza(lifeBase)), 0.65, lifeSnowPaved);
       a *= soft * (1.0 - isW);
     #endif
-    lifeSnowWN = normalize(inverseTransformDirection(normal, viewMatrix));
-    float up = lifeSnowWN.y;
     if (a > 0.0 && up > 0.65) {
       vec2 p = vLifeW.xz;
       // thin cover drifts over a few hundred metres, the bare ground gathered in a few stretches; full cover has none
