@@ -166,7 +166,7 @@ async function build(renderer, { models = 0, lite = false, draco }) {
     const b = app?.dress(s.buildings) ?? null;
     if (b !== null) (stale = 2), (cast ||= b);
     if (app && cuts !== s.cut.drawn) (stale = 2), (cuts = s.cut.drawn), (U.tCut.value = s.cut.map.value), (U.uCutAll.value = s.cut.all.value), U.uCutRect.value.copy(s.cut.rect.value);
-    if (s.lamps && lit !== s.lamps.version) (stale = 2), (lit = s.lamps.version), (U.tLamp.value = s.lamps);
+    if (s.lamps && (lit !== s.lamps.version || U.tLamp.value !== s.lamps)) (stale = 2), (lit = s.lamps.version), (U.tLamp.value = s.lamps);
     if (s.ground !== shown.ground || s.around !== shown.around || (s.ground && s.cars) !== shown.cars) {
       Object.assign(shown, { ground: s.ground, around: s.around, cars: s.ground && s.cars });
       for (const o of scene.children) if (o.userData.group) o.visible = s.ground && (s.around || !AROUND.test(o.userData.group));

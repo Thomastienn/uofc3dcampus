@@ -16,7 +16,7 @@ export function shine(map: Uint8Array, x: number, z: number, y: number, h: numbe
       if (at >= REACH) continue;
       const e = (0.75 / (1 + at * at)) * (1 - at / REACH), k = (j * w + i) * 2, was = map[k] / 255;
       map[k] = Math.round((was + e - was * e) * 255);
-      if (e >= was) map[k + 1] = head; // the nearest lamp's
+      map[k + 1] = Math.round(map[k + 1] + ((head - map[k + 1]) * e) / (was + e)); // of two lamps' heights, each as much as it gives light
     }
 }
 
@@ -34,11 +34,15 @@ function lensOf(geo: THREE.BufferGeometry) {
 
 const map = new THREE.DataTexture(new Uint8Array(RECT[2] * RECT[3] * 2), RECT[2], RECT[3], THREE.RGFormat);
 map.minFilter = map.magFilter = THREE.LinearFilter;
-map.needsUpdate = true;
-export const lampU = { cfLampMap: { value: map } };
+const unlit = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+map.needsUpdate = unlit.needsUpdate = true;
+let shown = () => true;
+/** The map, or no light while the lamps are switched off (Street furniture in Settings). */
+export const lampU = { cfLampMap: { get value() { return shown() ? map : unlit; } } };
 
 /** Adds url's lamps to the map, once: the tier swap moves no lamp. */
 export function lampLight(st: Stage) {
+  shown = () => st.part("furniture").visible;
   const done = new Set<string>();
   const m = new THREE.Matrix4(), p = new THREE.Vector3();
   return (url: string, ims: (THREE.InstancedMesh | THREE.BatchedMesh)[]) => {

@@ -24,6 +24,15 @@ test("light falls away from the lamp and ends within its reach", () => {
   assert.equal(row.at(-1), 0);
 });
 
+test("where a short and a tall lamp meet, the height light reaches lies between theirs, nearer the brighter one's", () => {
+  const map = new Uint8Array(W * D * 2);
+  shine(map, 0.5, 0.5, 4, 4);
+  const short = map[(-Z * W - X) * 2 + 1];
+  shine(map, 20.5, 0.5, 10, 10);
+  const heads = [0, 8, 20].map((x) => map[(-Z * W + x - X) * 2 + 1]);
+  assert.ok(heads[0] >= short && heads[0] < heads[1] && heads[1] < heads[2], String(heads));
+});
+
 test("the map holds every lamp of the campus", () => {
   const { lamps } = JSON.parse(readFileSync(new URL("../../../../data/lamps.json", import.meta.url), "utf8")) as { lamps: { at: [number, number] }[] };
   for (const l of lamps) {
