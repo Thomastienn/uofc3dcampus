@@ -2,7 +2,7 @@
 // time the app fetches it. A new build installs beside the old one and takes over only when the page reloads, so a page
 // never mixes two builds, and an offline user keeps the old build whole until the new one is fully saved.
 
-import { cacheName, carryOver, kept, MANIFEST, PREFIX, shell, type Manifest } from "./files";
+import { cacheName, carryOver, kept, MANIFEST, pageFile, PREFIX, shell, type Manifest } from "./files";
 
 declare const __VERSION__: string;
 // typed by hand: the webworker lib clashes with the DOM lib the rest of src checks against
@@ -61,7 +61,7 @@ sw.addEventListener("message", (e) => e.data === "skipWaiting" && sw.skipWaiting
 sw.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  const path = e.request.mode === "navigate" ? "/index.html" : url.pathname;
+  const path = e.request.mode === "navigate" ? pageFile(url.pathname) : url.pathname;
   if (path !== MANIFEST && !kept(path)) return;
   e.respondWith(serve(path, e.request));
 });
