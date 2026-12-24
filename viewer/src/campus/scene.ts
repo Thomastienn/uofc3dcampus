@@ -19,6 +19,8 @@ export interface BuiltFloor {
   /** Numbers the plan prints that no room has: [text, world x, world z]. */
   prints?: [string, number, number][];
   guessedStairs?: true;
+  /** Its elevators (map/places/lifts.ts): [world x, world z, number in the building]. Missing in an older bake. */
+  lifts?: [number, number, number][];
   /** A scanned page: its plan is a picture (plan/plans.ts), not baked shapes. */
   raster?: boolean;
   /** Room number tags, made when the building is first selected (roomTags). */

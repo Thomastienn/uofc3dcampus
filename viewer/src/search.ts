@@ -15,8 +15,9 @@ import { ALL_GENDER, away, microwaveRef, pointRef, washroomCredits, washroomNote
 import { located } from "./map/location/gps.ts";
 import type { Found } from "./findings/found.ts";
 import { spotRef } from "./findings/spots.ts";
-import { words } from "./map/places/match.ts";
-import { BUILDING_NAMES, BUILDING_UNITS, PLACE_NAMES, PLACE_WORDS, SERVICE_WORDS, TRANSIT_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "./map/places/places.ts";
+import { liftRef, LIFT_WORDS } from "./map/places/lifts.ts";
+import { TWO_TYPOS, words } from "./map/places/match.ts";
+import { BESIDE_WORDS, BUILDING_NAMES, BUILDING_UNITS, PLACE_NAMES, PLACE_WORDS, SERVICE_WORDS, TRANSIT_WORDS, UNIT_NAMES, UNIT_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "./map/places/places.ts";
 import { floorKey, onlyWithin, readQuery, score, type Entry } from "./map/places/rank.ts";
 import { hitKey, ui, type Hit, type PoiRef, type RoomRef, type Spot } from "./ui/store.ts";
 
@@ -31,12 +32,12 @@ const AWAY = 2.5;
 const TAGS: Record<string, string[][]> = {};
 for (const [w, ks] of Object.entries(KIND_WORDS)) for (const k of ks) (TAGS[k] ??= []).push(words(w));
 for (const [w, a] of Object.entries(AMENITY_WORDS)) (TAGS[a] ??= []).push(words(w));
-for (const [k, ws] of Object.entries(TRANSIT_WORDS)) TAGS[k] = ws.map(words);
+for (const [k, ws] of Object.entries({ ...TRANSIT_WORDS, elevator: LIFT_WORDS })) TAGS[k] = ws.map(words);
 /** Kinds people look for by kind or not at all: by name they go under everything else. */
 const MINOR = new Set<string>(["door", "bench", "bike", "loop", "stop", "count", "study", "art", "emergency"]);
 
 /** One thing search can list. make: its result at a distance. id: its building, for a building and for a unit inside
- *  one, which lists as its building, once. site: the campus it is on, when not the main one. */
+ *  one, which lists as its building, once; for an elevator, once for all its floors. site: the campus it is on, when not the main one. */
 interface Item extends Entry { x: number; z: number; make: (m: number) => Hit; id?: string; site?: string }
 
 /** A name without where it is: "Starbucks (Yamnuska Hall)", "Help phone, Olympic Oval". */
@@ -76,12 +77,13 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
 
   /** Everything search can list, built again only when buildings, places or amenities come in: search scores ~20k rooms
    *  on every key press. */
-  let entries: Item[] = [], stamp = "";
+  let entries: Item[] = [], stamp = "", codes = new Set<string>();
   function pool(): Item[] {
     const bs = [...campus.buildings()], now = `${bs.length}|${places.length}|${!!amenities}|${!!osm}|${spots.length}|${Object.keys(inside).length}|${Object.keys(types).length}`;
     if (now === stamp) return entries;
     (stamp = now), (entries = []);
     const add = (e: Omit<Item, "said"> & { said?: string[][] }) => entries.push({ said: [], ...e });
+    codes = new Set(bs.map((b) => b.id.toLowerCase()));
     const microwaves = new Map(amenities?.microwave.map((m) => [m.b, m.note]));
     // a unit that is a place already (Student Success Centre, with its room) lists as that place only
     const placed = new Set(places.map((p) => words(p.name).join(" ")));
@@ -93,23 +95,29 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
       add({ rank: "building", id: b.id, site, x, z, keys: [b.id, b.name, ...(site ? [site] : []), ...(BUILDING_NAMES[b.id] ?? []), ...osmNames(facts)].map(words), tags: mw ? TAGS.microwave : [], said: said(facts), context: [],
         make: (m) => ({ id: b.id, name: b.name, sub: [b.id, site, mw && `Microwaves · ${mw}`].filter(Boolean).join(" · ") + away(m) }) });
       for (const u of [...(inside[b.id] ?? []), ...(BUILDING_UNITS[b.id] ?? [])]) if (!placed.has(words(u).join(" ")))
-        add({ rank: "unit", id: b.id, site, x, z, keys: [words(u)], tags: [], context: inB, make: (m) => ({ id: b.id, name: b.name, sub: `${b.id} · ${u}${away(m)}` }) });
+        add({ rank: "unit", id: b.id, site, x, z, keys: [u, ...(UNIT_NAMES[u] ?? [])].map(words), tags: (UNIT_WORDS[u] ?? []).map(words), context: inB, make: (m) => ({ id: b.id, name: b.name, sub: `${b.id} · ${u}${away(m)}` }) });
       // its building is its context: "craigie 110" and "chc 110" find the room, "110" every 110, "craigie" lists the rooms last
       for (const f of b.floors) for (const r of f.rooms) {
         const at = `${b.id} ${r[0]}`, wc = r[4] ? osm?.washrooms[at]?.tags : undefined, fact = types[`${b.id} ${r[0].toUpperCase()}`], type = fact && typeLabel(fact), seats = fact && capacity(fact);
         const lecture = !!type && /theatre/i.test(type), kind = lecture ? "Lecture theatre" : type;
-        const note = r[4] ? washroomNote(notes, b.id, r[0]) : kind && [kind, seats && `${seats} seats`].filter(Boolean).join(" · ");
+        // a theatre on two floors is on both plans: two rows, each saying which way in it is
+        const on = kind ? b.floors.filter((o) => o.rooms.some((q) => q[0] === r[0])) : [], tier = on.length > 1 && (f === on[0] ? "Lower level" : f === on.at(-1) ? "Upper level" : "Middle level");
+        const note = r[4] ? washroomNote(notes, b.id, r[0]) : kind && [tier, kind, seats && `${seats} seats`].filter(Boolean).join(" · ");
         add({ rank: "room", site, floor: floorKey(f.level), x: r[1], z: r[2], keys: [r[0], ...osmNames(wc)].map(words), said: said(wc), context: inB,
           tags: r[4] ? [...TAGS.washroom, ...(notes.has(at) ? [words(note!)] : []), ...(note === ALL_GENDER ? [words("gender neutral"), words("unisex")] : [])] : kind ? [words(kind)] : [],
           make: (m) => ({ ...ref(b, f, r), ...(note && { note: note + away(m) }) }) });
       }
     }
+    for (const b of bs) for (const f of [...b.floors].sort((a, c) => Math.abs(a.y) - Math.abs(c.y))) for (const [x, z, n] of f.lifts ?? []) // the ground floor first: the one listed when no floor is asked for
+      add({ rank: "minor", id: `${b.id}/lift/${n}`, site: siteOf(b.id), floor: floorKey(f.level), x, z, keys: [], tags: TAGS.elevator, context: called.get(b.id)!,
+        make: (m) => { const p = liftRef(b, f, [x, z], b.floors.filter((o) => o.lifts?.some((l) => l[2] === n)).map((o) => o.level)); return { ...p, sub: p.sub + away(m) }; } });
     // a place's sub starts with what it is: "Café", "Bus stop 5408", "Parking", "Public art"
     // the rest of its sub is context: "coffee msc" from "Café · MSC floor 01", "bus 20" from "Bus stop 5408 · Routes 9, 20"
     const addPlace = (p: PoiRef, sub = (m: number) => p.sub + away(m)) => {
       const [name, where] = split(p), kind = p.sub.split(" · ")[0], facts = factOf(osm, p)?.tags, [b, level] = p.floorId?.split("/") ?? [p.within];
       add({ rank: MINOR.has(p.kind) || kind === "Campus service" ? "minor" : "place", site: siteOf(b ?? null), floor: level && floorKey(level.slice(1)), x: p.x, z: p.z,
-        keys: [name, ...(PLACE_NAMES[name] ?? []), ...osmNames(facts)].map(words), said: said(facts), context: [words(where), words(p.kind === "emergency" && p.spotId ? p.sub.split(" · ")[1] ?? "" : p.sub), ...(called.get(b ?? "") ?? [])], // not an AED's "by the elevator"
+        keys: [name, ...(PLACE_NAMES[name] ?? []), ...osmNames(facts)].map(words), said: said(facts), context: [words(where), BESIDE_WORDS[p.placeId ?? ""] ?? [], ...(called.get(b ?? "") ?? [])],
+        line: words(p.kind === "emergency" && p.spotId ? p.sub.split(" · ")[1] ?? "" : p.sub), // not an AED's "by the elevator"
         tags: [words(kind), ...(TAGS[p.kind] ?? []), ...[...(PLACE_WORDS[p.placeId ?? ""] ?? []), ...(SERVICE_WORDS[p.placeId ?? ""] ?? [])].map(words),
           ...(p.kind === "lot" && /hourly|flat rate/i.test(p.sub) ? [words("visitor")] : [])], // paid by the hour or the day: no permit needed
         make: (m) => ({ ...p, sub: sub(m) }) });
@@ -134,8 +142,9 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     const [ax, az] = origin(), es = spotsOnly ? pool().filter((e) => e.rank !== "building" && e.rank !== "unit") : pool();
     const query = readQuery(q), hits: [e: Item, score: number, m: number, rank: number][] = [], here = ui.get().campus || MAIN;
     const near = (e: Item) => (e.site ?? MAIN) === here || query.terms.includes(words(e.site ?? MAIN)[0]); // "foothills" asks for that campus
-    // typos only when nothing matches as typed
-    for (const typos of [false, true]) {
+    query.codes = new Set(query.terms.filter((t, i, ts) => codes.has(t) && ts[i + 1]?.length !== 1)); // "eng a" is Engineering Block A
+    // typos only when nothing matches as typed, a second in a word only when nothing is one off; a guess is by whole words, so by none
+    for (const typos of loose ? [0] : query.terms.some((t) => t.length >= TWO_TYPOS) ? [0, 1, 2] : [0, 1]) {
       if (hits.length) break;
       for (const e of es) {
         const s = score(e, query, typos, loose);

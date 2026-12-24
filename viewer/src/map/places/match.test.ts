@@ -31,10 +31,22 @@ test("ranking: a whole word, then the start of one, then starts of several; the 
 });
 
 test("typos: one wrong, missing, extra or swapped letter, only when asked, not in numbers or short words", () => {
-  const t = (q: string, text: string) => termScore(q, words(text), true) > 0;
+  const t = (q: string, text: string) => termScore(q, words(text), 1) > 0;
   assert.equal(termScore("cragie", words("Craigie Hall")), 0);
   assert.ok(t("cragie", "Craigie Hall") && t("criagie", "Craigie Hall") && t("craogie", "Craigie Hall") && t("craiggie", "Craigie Hall"));
   assert.ok(t("macewna", "MacEwan Hall"), "over a camelCase step");
   assert.ok(!t("149", "ST 148") && !t("1490", "ST 1480") && !t("lat", "Lot 10") && !t("xraigie", "Craigie Hall") && !t("crxxgie", "Craigie Hall"));
-  assert.ok(termScore("crai", words("Craigie Hall"), true) > termScore("cragie", words("Craigie Hall"), true));
+  assert.ok(termScore("crai", words("Craigie Hall"), 1) > termScore("cragie", words("Craigie Hall"), 1));
+});
+
+test("letters run over words only as a name's initials or its words, not as bits of two", () => {
+  for (const [q, text] of [["math", "Material Handling Facility"], ["nap", "North of 24 Avenue NW and Entrance to Parking"], ["bsa", "Bench near SA"]]) assert.equal(matchScore(q, text), 0, q);
+  for (const [q, text] of [["mach", "MacEwan Hall"], ["scib", "Science B"], ["socsci", "Social Sciences"], ["ccit", "Calgary Centre for Innovative Technology"]]) assert.ok(matchScore(q, text) > 0, q);
+  assert.deepEqual([words("A&W"), words("a and w"), words("Bound & Copied")], [["aw"], ["aw"], ["bound", "copied"]]);
+});
+
+test("a long word may be two typos off, or end another way", () => {
+  assert.equal(termScore("kinseology", words("Kinesiology"), 1), 0);
+  assert.ok(termScore("kinseology", words("Kinesiology"), 2) > 0);
+  assert.ok(termScore("advisor", words("Advising Office"), 1) > 0 && termScore("018", ["18"], 1) > 0 && !termScore("018", ["180"], 1));
 });
