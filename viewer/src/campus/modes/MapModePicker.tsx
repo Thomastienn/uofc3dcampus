@@ -11,7 +11,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, GraduationCap, History, LampDesk, Layers, Map, Maximize, Mountain, Navigation2, Square, Toilet, Waypoints, Utensils, X, Zap, type LucideIcon } from "lucide-react";
+import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, GraduationCap, History, LampDesk, Layers, Map, Maximize, Mountain, Navigation2, Square, Toilet, Utensils, Workflow, X, Zap, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { sceneDate } from "../../life/clock";
 import { loadIndex } from "../../findings/load";
@@ -25,7 +25,7 @@ import { GROUPS, isFound, legend, MAP_MODES, type MapMode } from "./mapModes";
 
 const TILES: Record<MapMode, [LucideIcon, Hue]> = {
   none: [Map, "gray"], open: [DoorOpen, "green"], study: [LampDesk, "purple"], food: [Utensils, "orange"], seats: [Armchair, "blue"], parking: [CircleParking, "gray"],
-  washrooms: [Toilet, "purple"], indoors: [Waypoints, "blue"], energy: [Zap, "orange"], faculty: [GraduationCap, "teal"], year: [CalendarDays, "red"], height: [Building2, "cyan"], ground: [Mountain, "green"],
+  washrooms: [Toilet, "purple"], indoors: [Workflow, "blue"], energy: [Zap, "orange"], faculty: [GraduationCap, "teal"], year: [CalendarDays, "red"], height: [Building2, "cyan"], ground: [Mountain, "green"],
 };
 /** Under a tile's name, where the name alone does not say what is coloured. */
 const HINTS: Partial<Record<MapMode, string>> = { seats: "in classrooms", parking: "who can park", washrooms: "seats for each", energy: "per m²", ground: "of the ground" };
