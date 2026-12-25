@@ -9,9 +9,8 @@ import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/Segme
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Ban, BookOpen, CalendarClock, History } from "lucide-react";
+import { Ban, BookOpen, CalendarClock, Clock, History } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { loadAcademic } from "../campus/facts/facts";
 import type { AcademicDates } from "../campus/facts/hours/academic";
@@ -25,6 +24,7 @@ import { officeSources } from "../findings/OfficeLine";
 import { inHand, useFound } from "../findings/useFound";
 import { Disc } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
+import { Guess } from "../ui/card/Guess";
 import { Header, size } from "../ui/Header";
 import { ui, type RoomRef } from "../ui/store";
 import { CourseOutlines, outlineSource } from "./CourseOutlines";
@@ -37,7 +37,7 @@ import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
 import { asOf, seatsRead } from "./seats";
 import { guessed, KINDS, RATE, Sections } from "./Sections";
-import { loadWhere, named, odds, rest, usualTimes, whereSource, why, whyUsual, type Guess, type Where } from "./where";
+import { loadWhere, named, odds, rest, usualTimes, whereSource, why, whyUsual, type Guess as Place, type Where } from "./where";
 
 /** The calendar, the class search for the term shown, and the past lists behind a guessed building.
  *  leads: the card lists courses that name this one. */
@@ -55,7 +55,7 @@ function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, wher
 }
 
 /** The card says the likeliest building only; here are the others too. */
-function likely(g: Guess) {
+function likely(g: Place) {
   const all = ui.get().buildings, more = rest(g, all);
   return `${named(g.at[0], all)} ${odds(g.at[0])}${more ? `. ${more.replace(/\.$/, "")}` : ""}.`;
 }
@@ -104,10 +104,12 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
       {before && <Text color="secondary" hasTabularNumbers>{before}</Text>}
       {usual.length > 0 && <Text type="label" color="secondary">Usual times, if it runs again</Text>}
       {usual.map((u) => (
-        <HStack key={u.say} gap={2} vAlign="start">
-          <StackItem size="fill"><Text hasTabularNumbers>{u.say}</Text></StackItem>
-          <StackItem size="static"><Token size="sm" label={`Guess, ${odds(u)} likely`} /></StackItem>
-        </HStack>
+        <VStack key={u.term} gap={1} hAlign="start">
+          <Text>{`${u.term}, ${u.kind}`}</Text>
+          <Guess icon={Clock} what="The days and times are a guess" why={`${u.term} is not posted yet. This goes by its past terms: guesses like it were right ${odds(u)} of the time.`}>
+            <Text weight="semibold" hasTabularNumbers>{u.say}</Text><Text color="secondary" hasTabularNumbers>{` · ${odds(u)} likely`}</Text>
+          </Guess>
+        </VStack>
       ))}
     </VStack>
   );

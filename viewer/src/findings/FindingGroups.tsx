@@ -4,10 +4,11 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { History, Info, Leaf, Presentation, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import type { Hue } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
+import { Guess } from "../ui/card/Guess";
 import type { Spot } from "../ui/store";
 import { Alike, Aside, Single } from "./figures/Figures";
 import { alike } from "./figures/alike";
-import { groupsOf, hintOf, type Found, type Group } from "./found";
+import { groupsOf, hintOf, markOf, type Found, type Group } from "./found";
 import { foundAt, inHand, useFound } from "./useFound";
 
 /** How each heading (found.ts GROUPS) looks. */
@@ -20,7 +21,7 @@ const LOOK: Record<string, [LucideIcon, Hue]> = {
 export const Parts = ({ parts }: Pick<Group, "parts">) => (
   <VStack gap={6} paddingBlock={2}>
     {parts.map((p) => {
-      const { blocks, ...aside } = alike(p.findings), named = parts.length > 1 || aside.mark || aside.asOf;
+      const { blocks, ...aside } = alike(p.findings), named = parts.length > 1 || aside.mark === "Signal" || aside.asOf;
       return (
         <VStack key={p.topic} gap={4}>
           <Aside name={named ? <Text weight="semibold">{p.title}</Text> : undefined} {...aside} />
@@ -31,12 +32,18 @@ export const Parts = ({ parts }: Pick<Group, "parts">) => (
   </VStack>
 );
 
+/** A closed heading's line, the figure it quotes dashed if that is a guess. */
+function Hint({ g }: { g: Group }) {
+  const say = hintOf(g), [first] = g.parts[0].findings, name = `${first.label}: `;
+  return g.parts.length === 1 && markOf(first) === "Guess" && say?.startsWith(name) ? <>{name}<Guess>{say.slice(name.length)}</Guess></> : say;
+}
+
 /** The sections, for a card's CollapsibleGroup. */
 export function FindingGroups({ found, place }: { found: Found | null | undefined | "failed"; place: string }) {
   if (found === "failed") return <Text type="supporting">What public records say of it did not load. Open the card again to retry.</Text>;
   return groupsOf(found, place).map((g) => {
     const [icon, hue] = LOOK[g.title] ?? [Info, "gray"];
-    return <Fold key={g.title} defaultIsOpen={false} icon={icon} hue={hue} title={g.title} hint={hintOf(g)}><Parts parts={g.parts} /></Fold>;
+    return <Fold key={g.title} defaultIsOpen={false} icon={icon} hue={hue} title={g.title} hint={hintOf(g) && <Hint g={g} />}><Parts parts={g.parts} /></Fold>;
   });
 }
 

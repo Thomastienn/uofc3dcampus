@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavNode } from "../../../schema/floorplan.ts";
-import { guessedDoor, routeSteps, sideOf, stepAt, type FloorAt } from "./steps.ts";
+import { guessedDoors, routeSteps, sideOf, stepAt, type FloorAt } from "./steps.ts";
 
 /** Two buildings a street apart, AB (B1, 01, 02) with its joined wing AC (its floors a level lower), and CD, 100 m east. */
 const LEVELS: Record<string, string[]> = { AB: ["B1", "01", "02", "03"], AC: ["B2", "B1", "01"], AD: ["B1", "01"], CD: ["01", "02"], EF: ["1"] };
@@ -102,9 +102,10 @@ test("a door's side is where none of the building is beyond it", () => {
 
 test("a guessed door is told of when the route goes in or out by it, or reaches a stop by it", () => {
   const p = path("AB/01 space 0,0", "AB/01 door 0,3", "AB/01 corridor 0,5", "AB/01 door 9,5", "AB/01 exit 20,5", "outdoor outdoor 30,5", "CD/01 exit 40,5", "CD/01 door 44,5", "CD/01 space 46,5");
-  const guess = (i: number, ends = [8]) => guessedDoor(p.map((n, k) => (k === i ? { ...n, guess: true as const } : n)), ends);
-  assert.equal(guessedDoor(p, [8]), false);
-  assert.deepEqual([1, 4, 6, 7].map((i) => guess(i)), [true, true, true, true]); // the first door, out, in, and the last door
-  assert.equal(guess(3), false); // a door on the way: the walker sees it
-  assert.equal(guess(3, [4, 8]), true); // the last door before the first of two stops
+  const guess = (at: number[], ends = [8]) => guessedDoors(p.map((n, k) => (at.includes(k) ? { ...n, guess: true as const } : n)), ends);
+  assert.equal(guess([]), "");
+  assert.deepEqual([1, 4, 6, 7].map((i) => guess([i])), ["room door in AB", "outside door of AB", "outside door of CD", "room door in CD"]); // the first door, out, in, and the last door
+  assert.equal(guess([3]), ""); // a door on the way: the walker sees it
+  assert.equal(guess([3], [4, 8]), "room door in AB"); // the last door before the first of two stops
+  assert.equal(guess([1, 3, 6], [4, 8]), "room door in AB and outside door of CD"); // two of a kind in one building are said once
 });

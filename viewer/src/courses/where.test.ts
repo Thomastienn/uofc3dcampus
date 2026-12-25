@@ -65,18 +65,18 @@ test("the usual times are for the next terms with no schedule yet, soonest first
     LEC: { Fall: u("MoWeFr 11:00", 70, "Fall 2024", "Fall 2026"), Winter: u("MoWe 13:00, Tu 11:00", 50, "Winter 2027") },
   };
   const times = usualTimes(usual, posted);
-  assert.deepEqual(times.map((t) => [t.say, t.pct]), [
-    ["Spring 2027: maybe a tutorial Tue Thu 10:00", 30],
-    ["Fall 2027: probably a lecture Mon Wed Fri 11:00", 70],
-    ["Winter 2028: maybe a lecture Mon Wed 13:00, Tue 11:00", 50],
+  assert.deepEqual(times.map((t) => [t.term, t.kind, t.say, t.pct]), [
+    ["Spring 2027", "tutorial", "Tue Thu 10:00", 30],
+    ["Fall 2027", "lecture", "Mon Wed Fri 11:00", 70],
+    ["Winter 2028", "lecture", "Mon Wed 13:00, Tue 11:00", 50],
   ]);
   assert.match(whyUsual(times), /^Guessed from its tutorials in Spring 2025, and its lectures in Fall 2024, 2026 · Winter 2027\./);
   assert.match(whyUsual(times), /raised or lowered by how well guesses for its subject held\./);
   assert.match(whyUsual(times), /spring and summer guesses.* untested\.$/);
   // a time picked from several as likely says so
-  assert.equal(usualTimes({ LEC: { Fall: { ...u("Mo 09:00", 70, "Fall 2026"), ties: 3 } } }, posted)[0].say, "Fall 2027: probably a lecture Mon 09:00, or 3 other times as likely");
+  assert.equal(usualTimes({ LEC: { Fall: { ...u("Mo 09:00", 70, "Fall 2026"), ties: 3 } } }, posted)[0].say, "Mon 09:00, or 3 other times as likely");
   // once spring is posted, its next one is a year on
-  assert.deepEqual(usualTimes(usual, [...posted, { name: "Spring 2027" }]).map((t) => t.say.split(":")[0]), ["Fall 2027", "Winter 2028", "Spring 2028"]);
+  assert.deepEqual(usualTimes(usual, [...posted, { name: "Spring 2027" }]).map((t) => t.term), ["Fall 2027", "Winter 2028", "Spring 2028"]);
 });
 
 test("a course with no past has no usual time", () => {

@@ -4,19 +4,20 @@ import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
-import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { VStack } from "@astryxdesign/core/VStack";
+import { MapPin } from "lucide-react";
 import { Fragment, useState } from "react";
 import type { Office } from "../findings/found";
 import { OfficeLine } from "../findings/OfficeLine";
+import { Guess as Guessed } from "../ui/card/Guess";
 import { size } from "../ui/Header";
 import { ui, type RoomRef } from "../ui/store";
 import { aside, instructors, MAIN, rateUrl, WEEK, weekdays, weekOf, when, type Meeting, type Section } from "./courses";
 import { seatLines } from "./seats";
-import { guessOf, LIKELY, named, odds, type Guess, type Where } from "./where";
+import { guessOf, named, odds, type Guess, type Where } from "./where";
 
 /** The class search's status words, as short coloured ones. */
 const STATUS: Record<string, [word: string, color: "green" | "yellow" | "red"]> = { Open: ["Open", "green"], "Wait List": ["Wait list", "yellow"], Closed: ["Closed", "red"] };
@@ -52,15 +53,14 @@ const Meets = ({ m, week }: { m: Meeting; week: string[] }) => (m.days && m.star
   <HStack gap={2} vAlign="center" wrap="wrap"><Days days={m.days} week={week} /><Text weight="semibold" hasTabularNumbers>{`${m.start}–${m.end}`}</Text></HStack>
 ) : <Text>{when(m)}</Text>);
 
-/** A kind's name with the building it is likeliest in, its code first as the map's tags have it; the next likeliest are in Sources. */
+/** A kind's name over the building it is likeliest in, its code first as the map's tags have it; the next likeliest are in Sources. */
 function Place({ kind, g: { at: [best] } }: { kind: string; g: Guess }) {
   return (
-    <VStack gap={0}>
-      <HStack gap={2} vAlign="center">
-        <StackItem size="fill"><Text weight="semibold">{kind}<Text>{` · ${best.pct >= LIKELY ? "probably" : "maybe"} in ${best.in.join(" or ")}`}</Text></Text></StackItem>
-        <StackItem size="static"><Token size="sm" label={`Guess, ${odds(best)} likely`} /></StackItem>
-      </HStack>
-      <Text type="supporting">{named(best, ui.get().buildings)}</Text>
+    <VStack gap={1} hAlign="start">
+      <Text weight="semibold">{kind}</Text>
+      <Guessed icon={MapPin} what="Only the building is a guess" why={`The university lists the days, times and seats, but not where these meet. ${best.in.join(" or ")} goes by past terms: guesses like it were right ${odds(best)} of the time.`}>
+        <Text weight="semibold">{best.in.join(" or ")}</Text><Text>{` ${named(best, ui.get().buildings)}`}</Text><Text color="secondary" hasTabularNumbers>{` · ${odds(best)} likely`}</Text>
+      </Guessed>
     </VStack>
   );
 }
