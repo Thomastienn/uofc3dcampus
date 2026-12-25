@@ -29,11 +29,13 @@ const reports: Db = { prepare: () => ({ bind: (...v) => v }), batch: async (s) =
 // /api/* runs the deployed Worker's own handler (src/booking/worker.ts), under dev and preview alike
 const api: Connect.NextHandleFunction = async (req, res, next) => {
   if (!req.url?.startsWith("/api/")) return next();
-  const origin = `${"encrypted" in req.socket ? "https" : "http"}://${req.headers.host}`;
+  // `vite preview` on https speaks HTTP/2: the host is in :authority, and Request takes none of such keys
+  const headers = Object.entries(req.headers).filter(([k]) => !k.startsWith(":")) as [string, string][];
+  const origin = `${"encrypted" in req.socket ? "https" : "http"}://${req.headers.host ?? req.headers[":authority"]}`;
   const body = req.method === "GET" || req.method === "HEAD" ? undefined : (Readable.toWeb(req) as ReadableStream);
   const path = req.url.split("?")[0];
   // no timer here: an empty history, as on the first day, and the academic dates built in
-  const ask = () => new Request(origin + req.url, { method: req.method, headers: req.headers as Record<string, string>, body, duplex: "half" } as RequestInit);
+  const ask = () => new Request(origin + req.url, { method: req.method, headers, body, duplex: "half" } as RequestInit);
   const out = path === "/api/report" ? await receive(ask(), reports) : DATES.test(path) ? await serveDates(new URL(origin + req.url), undefined) : path === "/api/events" ? await events() : path === "/api/occupancy/history" ? Response.json({}) : await handle(ask());
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
