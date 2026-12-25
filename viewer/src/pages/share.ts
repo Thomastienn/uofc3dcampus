@@ -50,11 +50,12 @@ export function shareIndex(all: Building[], facts: Record<string, RoomFacts>, pl
 
 /** What a link's text names; null for text that names nothing known, so no one can put words of their own on our card. */
 function find(text: string, { buildings, things }: ShareIndex): Thing | null {
-  const key = text.trim().toLowerCase(), known = Object.hasOwn(things, key) && things[key];
+  text = text.trim().replace(/ @-?\d+,-?\d+(,.+)?$/, ""); // its spot and floor (camera/placeText.ts)
+  const key = text.toLowerCase(), known = Object.hasOwn(things, key) && things[key];
   if (known) return known;
   const id = Object.keys(buildings).find((b) => b.toLowerCase() === key || buildings[b].name.toLowerCase() === key);
   if (id) return { name: `${buildings[id].name} (${id})`, say: buildings[id].say, pic: id };
-  const [code, room] = text.trim().toUpperCase().split(" ");
+  const [code, room] = text.toUpperCase().split(" ");
   return Object.hasOwn(buildings, code) && buildings[code].rooms.includes(room) ? { name: `Room ${code} ${room}`, say: `In ${buildings[code].name}.`, pic: code } : null;
 }
 
