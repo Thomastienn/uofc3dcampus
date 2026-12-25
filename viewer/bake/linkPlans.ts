@@ -51,7 +51,8 @@ export function plans() {
 }
 type Plans = ReturnType<typeof plans>;
 
-const manual = json<{ walked: { floor: string; label: string }[]; links: (Omit<Known, "stairs"> & { floors: [string, string]; stairs?: string })[] }>("links_manual.json");
+type Fact = Omit<Known, "stairs"> & { floors: string[]; stairs?: string };
+const manual = json<{ walked: { floor: string; label: string }[]; links: Fact[] }>("links_manual.json");
 
 type Read = { space: string; label: string | null };
 const { kinds, links: waysOut } = json<{ kinds: (Read & { kind: string })[]; links: Read[] }>("graph_manual.json");
@@ -68,15 +69,19 @@ export function side(p: Plans, id: string): Side {
 /** How far from a spot the middle of a link is, m. */
 const off = ([x, z]: [number, number], d: Door) => Math.hypot(x - (d.at.x + d.inner.x) / 2, z - (d.at.z + d.inner.z) / 2);
 
+/** What was read by eye of the link at d. Two floors may have several links: a fact with an `at` is about the nearest one. */
+export function factOf(d: Door, doors: Door[], facts = manual.links) {
+  const links = doors.filter((o) => o.floor === d.floor && o.to === d.to);
+  return facts.find(({ floors, at }) => floors.includes(d.floor) && floors.includes(d.to!) && (!at || links.every((o) => off(at, d) <= off(at, o))));
+}
+
 /** Put the way through on both doors of every link. */
 export function findWays(p: Plans, doors: Door[]) {
   const sides = new Map<string, Side>(), of = (id: string) => sides.get(id) ?? sides.set(id, side(p, id)).get(id)!;
   for (const d of doors) {
     const back = d.to && !d.way && doors.find((o) => leadsBack(d, o));
     if (!back) continue;
-    // two floors may have several links: what is read by eye with an `at` is about the nearest one
-    const links = doors.filter((o) => o.floor === d.floor && o.to === d.to);
-    const m = manual.links.find(({ floors, at }) => floors.includes(d.floor) && floors.includes(d.to!) && (!at || links.every((o) => off(at, d) <= off(at, o))));
+    const m = factOf(d, doors);
     if (m?.out && m.floors[0] !== d.floor) continue; // read from its first floor
     const way = meet(of(d.floor), of(d.to!), d.inner, d.at, p.floor(d.to!).y - p.floor(d.floor).y, m && { ...m, stairs: m.stairs && (m.stairs === d.floor ? "here" : "there") } as Known);
     if (!way) continue;

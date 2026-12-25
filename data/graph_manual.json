@@ -161,7 +161,8 @@
  "solid": [
   {"spaces": ["ENG/FB1/s21", "ENG/FB1/s43"], "why": "the line between room 33 and stair 35Y is the underside of the seating steps, not an opening (the architects' section, docs/explore.md); room 33 is entered from the south corridor"},
   {"spaces": ["MT/F01/s2", "MT/F01/s43"], "why": "139Z is the way out of stair 104Y; the scan draws a solid wall between it and lobby 120Z"},
-  {"spaces": ["ENE/F2/s5", "ENG/F02/s33"], "why": "a glass wall with five fins between 238Z and hall 215Z of the next building; the ways through are vestibules 239Z and 243Z"}
+  {"spaces": ["ENE/F2/s5", "ENG/F02/s33"], "why": "a glass wall with five fins between 238Z and hall 215Z of the next building; the ways through are vestibules 239Z and 243Z"},
+  {"spaces": ["MT/F04/s1", "HNSC/F4/s56"], "why": "corridor 420Z ends at the outer wall, closed on both floor 4 plans, and room 400 is behind it; the Indoor Building Routes map joins the two buildings on floors 01 to 03 only"}
  ],
  "exits": [
   {"at": [-151.31, -49.82], "floor": "MSC/F02", "rise": 0, "why": "vestibule 285Z of the floor 02 plan; the Indoor Building Routes map marks an 02 entrance, OSM says level 1 and wheelchair yes; the LiDAR ground at the door is 3.7 m over floor 01"},
@@ -192,7 +193,7 @@
   {"at": [83.43, 90.46], "floor": "MFH/FM1", "rise": 0, "why": "corridor 1480Z of the floor M1 plan ends at it and OSM says level 0.5; the LiDAR ground is at the height of floor M1. On floor 01 it would open into room 171"},
   {"at": [86.8, 35.1], "floor": "MT/F01", "rise": 0, "why": "the outer double doors of vestibule 140Z on the floor 01 plan, at the east end of lobby 120Z; OpenStreetMap's covered walk along the tower (w1323366080) passes 0.5 m in front of them. No map has a door of this building"},
   {"at": [54.7, 54.0], "floor": "MT/F01", "why": "the outer double doors of vestibule 119Z on the floor 01 plan, at the west end of lobby 120Z. No map has a door of this building"},
-  {"at": [133.26, 109.85], "floor": null, "why": "a door of floor 02 onto a roof: no way leads to it"},
+  {"at": [133.26, 109.85], "floor": null, "why": "OSM says level 1: a door of floor 02 onto the roof of floor 01, which the floor 02 plan draws outside vestibule 2301Z; no OSM way leads to it"},
   {"at": [382.63, 95.34], "floor": "MTH/F2", "rise": 0, "why": "the main doors, vestibule 225Z of the floor 2 plan; the Indoor Building Routes map marks an 02 entrance; the plaza outside is one storey over the ground on the west (photos, models/MTH/refpack/REFS.md)"},
   {"at": [-52.2, -467.1], "floor": "MEB/F02", "rise": 0, "why": "the main door, under the canopy in front of vestibule 200Z of the floor 02 plan: a photo of 2020 has its forecourt level with it (models/MEB/refpack/REFS.md). No map has a door of this building"},
   {"at": [-590.3, 346.5], "floor": "HP/F01", "why": "the main entrance, in the east wall of lobby 111Z of the floor 01 plan: a street photo of August 2026 (models/HP/refpack/REFS.md). No map has a door of this building"},
