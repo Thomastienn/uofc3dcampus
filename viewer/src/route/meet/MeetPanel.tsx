@@ -18,7 +18,6 @@ import { Header, size, useShare } from "../../ui/Header";
 import { rowWords } from "../../ui/search/results";
 import { actions, spotKey, spotName, ui, type Spot } from "../../ui/store";
 import { meet, silent, type MeetState } from "./live";
-import { THERE } from "./middle";
 import { meetQuery, nameOf } from "./share";
 import { KINDS, MAX_PEOPLE, type KindId, type News, type Someone } from "./room/talk";
 import { Who } from "./Who";
@@ -50,7 +49,7 @@ function Live({ m, news }: { m: MeetState; news: News }) {
   const { said, share } = useShare("Meet in the middle", meetQuery(m.id), "Let’s meet in the middle. Open this and share your location:");
   const walk = (p: Someone) => picked?.walks[m.who.indexOf(p.n)];
   const row = (p: Someone) => {
-    const w = walk(p), ago = silent(p, m), here = !!w && w.meters < THERE;
+    const w = walk(p), ago = silent(p, m), here = m.there.includes(p.n);
     const note = !p.pos ? "Not on campus yet" : ago ? `Last seen ${ago} min ago` : p.pos.still ? "Picked by hand, does not move" : "";
     return <ListItem key={p.n} startContent={<Who p={p} />} label={<Text maxLines={1} weight={p.n === you ? "semibold" : undefined}>{nameOf(p, you)}</Text>}
       description={note ? <Text type="supporting" color="secondary" maxLines={1}>{note}</Text> : undefined}
@@ -68,7 +67,7 @@ function Live({ m, news }: { m: MeetState; news: News }) {
     if (at && !("miss" in at)) void actions.route(at.from, at.stops[0]);
     else actions.pickRoom(to); // no way found: the place's own card, with Directions
   }
-  const others = m.found.filter((x) => x !== picked), all = !!picked && picked.walks.every((w) => w.meters < THERE);
+  const others = m.found.filter((x) => x !== picked), all = !!picked && m.there.length === m.who.length;
   const { label, sub = "" } = picked ? { sub: spotSub(picked.place), ...words(picked.place), label: `Meet at ${spotName(picked.place)}` } : { label: alone ? "Now send the link" : "Meet in the middle" };
   const link = <Button size={size} width="100%" variant={picked ? "secondary" : "primary"} label={said || "Send link"} icon={<Send size={18} />} onClick={() => void share()} />;
   const wait = !alone && !picked && !m.msg && (m.busy ? "Finding the middle…" : "Waiting for someone else on campus.");

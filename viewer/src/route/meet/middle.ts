@@ -15,8 +15,8 @@ import { KINDS, type At } from "./room/talk.ts";
 
 /** m a person walks before their walks are searched for again, ms at least between two such searches, and ms after which hours may have changed them. */
 const MOVED = 25, SOON = 8000, OLD = 300_000;
-/** m from the place that count as there: about what a position indoors is off. */
-export const THERE = 25;
+/** m from the place that count as there: about what a position indoors is off. And m that count as gone again: one who sits still wanders by more. */
+const THERE = 25, GONE = 60;
 
 /** person: null when no mapped walkway is near them. */
 interface Walker { pos: At; when: number; asks: string; person: Person | null }
@@ -41,7 +41,7 @@ export function middle(finder: () => Promise<ReturnType<typeof navigator>>, ends
     const placed = news.people.flatMap((p) => (p.pos ? [{ ...p, pos: p.pos }] : [])), { one, kinds } = KINDS.find((k) => k.id === news.kind)!;
     (done = wanted()!), (seen = news), (sources = now()), (searching = true);
     let who = placed.map((p) => p.n);
-    const say = (msg: string, found: Meeting<Spot>[] = [], picked: Meeting<Spot> | null = null) => ((searching = false), meet.say({ busy: false, msg, found, picked, who }));
+    const say = (msg: string, found: Meeting<Spot>[] = [], picked: Meeting<Spot> | null = null, there: number[] = []) => ((searching = false), meet.say({ busy: false, msg, found, picked, who, there }));
     // one alone meets nobody; but the last one on the way still has a place to go to
     const few = () => who.length < (news.pick ? 1 : 2);
     if (few()) return walkers.clear(), say("");
@@ -80,12 +80,16 @@ export function middle(finder: () => Promise<ReturnType<typeof navigator>>, ends
     // one row for places of a name on a floor; outdoors a bench is told from the next by what it is near
     const found = firstOfEach(meetings, (p) => `${spotName(p)}|${("kind" in p && p.floorId) || ("kind" in p ? p.sub : spotKey(p))}`);
     const picked = news.pick ? findPick(found, news.pick) : undefined;
+    const was = meet.get(), arrived = ({ place, walks }: Meeting<Spot>) => {
+      const before = was.picked && spotKey(was.picked.place) === spotKey(place) ? was.there : [];
+      return who.filter((n, i) => walks[i].meters < (before.includes(n) ? GONE : THERE));
+    };
     // the first phone to answer decides for all (room.ts); nobody who is there already is sent on
-    if (news.rev !== news.pickRev && !news.hand && who.length > 1) meet.pick(picked?.walks.some((w) => w.meters < THERE) ? news.pick! : placeText(found[0].place), news.rev, false);
+    if (news.rev !== news.pickRev && !news.hand && who.length > 1) meet.pick(picked && arrived(picked).length ? news.pick! : placeText(found[0].place), news.rev, false);
     // the same people on their way: the rows keep their order under the user's finger
-    const was = meet.get(), order = new Map(was.who.join() === who.join() ? was.found.map((m, i) => [spotKey(m.place), i]) : []), at = (m: Meeting<Spot>) => order.get(spotKey(m.place)) ?? Infinity;
+    const order = new Map(was.who.join() === who.join() ? was.found.map((m, i) => [spotKey(m.place), i]) : []), at = (m: Meeting<Spot>) => order.get(spotKey(m.place)) ?? Infinity;
     const rows = order.size && was.news?.kind === news.kind ? [...found].sort((a, b) => at(a) - at(b) || 0) : found;
-    say(news.pick && !picked ? "The others go to a place you have no open way to." : "", rows, picked ?? found[0]);
+    say(news.pick && !picked ? "The others go to a place you have no open way to." : "", rows, picked ?? found[0], arrived(picked ?? found[0]));
   }
 
   return {
@@ -105,7 +109,7 @@ export function middle(finder: () => Promise<ReturnType<typeof navigator>>, ends
       })().catch((e) => {
         console.error(e);
         searching = false;
-        meet.say({ busy: false, msg: "The walks could not be worked out. Check your connection, then open this again.", found: [], picked: null, who: [] });
+        meet.say({ busy: false, msg: "The walks could not be worked out. Check your connection, then open this again.", found: [], picked: null, who: [], there: [] });
       }).finally(() => (running = false));
       return true;
     },

@@ -29,12 +29,12 @@ export interface MeetState {
   leaving: boolean;
   /** There was no place for the user among those who share. */
   full: boolean;
-  /** msg: why there is nothing to list. found: fairest first. who: whose walks each holds, by number. picked: the one all of them go to. */
-  busy: boolean; msg: string; found: Meeting<Spot>[]; who: number[]; picked: Meeting<Spot> | null;
+  /** msg: why there is nothing to list. found: fairest first. who: whose walks each holds, by number. picked: the one all of them go to. there: who is at it. */
+  busy: boolean; msg: string; found: Meeting<Spot>[]; who: number[]; there: number[]; picked: Meeting<Spot> | null;
   /** The place the user asked the way to (spotKey), to tell them when it is another. */
   went: string | null;
 }
-const none: MeetState = { on: false, id: "", news: null, skew: 0, lost: false, ended: "", ask: false, sharing: false, leaving: false, full: false, busy: false, msg: "", found: [], who: [], picked: null, went: null };
+const none: MeetState = { on: false, id: "", news: null, skew: 0, lost: false, ended: "", ask: false, sharing: false, leaving: false, full: false, busy: false, msg: "", found: [], who: [], there: [], picked: null, went: null };
 let state = none;
 const subs = new Set<() => void>();
 const set = (s: Partial<MeetState>) => {
@@ -167,5 +167,5 @@ export const meet = {
   pick: (pick: string, rev: number, hand: boolean) => call?.line.send({ t: "pick", pick, rev, hand }),
   went: (went: string | null) => set({ went }),
   /** The search's word (layer.ts). */
-  say: (s: Pick<MeetState, "busy" | "msg" | "found" | "picked" | "who">) => set(s),
+  say: (s: Pick<MeetState, "busy" | "msg" | "found" | "picked" | "who" | "there">) => set(s),
 };

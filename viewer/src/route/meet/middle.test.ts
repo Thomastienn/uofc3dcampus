@@ -12,8 +12,8 @@ Object.assign(globalThis, {
   location: { origin: "http://here" }, document: Object.assign(new EventTarget(), { hidden: false }), addEventListener() {}, removeEventListener() {},
 });
 const { meet } = await import("./live.ts"), { middle } = await import("./middle.ts"), { bind } = await import("../../ui/store.ts"), { navigator } = await import("../nav.ts");
-const X = [0, 160, 320, 480], node = (k: number): NavNode => ({ id: `c${k}`, floorId: "outdoor", point: [X[k], 0], kind: "corridor" });
-const nav: NavGraph = { nodes: X.map((_, k) => node(k)), edges: [0, 1, 2].map((k): NavEdge => ({ from: `c${k}`, to: `c${k + 1}`, kind: "walk", meters: 160, accessible: true })) };
+const X = [0, 160, 320, 480, 520], node = (k: number): NavNode => ({ id: `c${k}`, floorId: "outdoor", point: [X[k], 0], kind: "corridor" });
+const nav: NavGraph = { nodes: X.map((_, k) => node(k)), edges: [0, 1, 2, 3].map((k): NavEdge => ({ from: `c${k}`, to: `c${k + 1}`, kind: "walk", meters: X[k + 1] - X[k], accessible: true })) };
 const at = (x: number) => ({ x, z: 0, floor: null, still: false });
 const news = (xs: number[], more: Partial<News> = {}): News => ({ kind: "food", pick: null, hand: false, rev: 1, pickRev: 0, until: Date.now() + 1e6, now: Date.now(), you: 1, watching: 0, people: xs.map((x, i) => ({ n: i + 1, name: "", pos: at(x), at: Date.now() })), ...more });
 const cafe = (k: number) => ({ kind: "cafe" as const, name: `Café ${k}`, sub: "", x: X[k], z: 0 });
@@ -34,6 +34,16 @@ test("two people get the fairest place, and it is told to the room for the news 
 test("nobody who is there already is sent on when one more joins", async () => {
   await open(news([480, 470, 0], { pick: "Café 3 @480,0", rev: 3, pickRev: 2 }));
   assert.equal(picks()[0].pick, "Café 3 @480,0");
+});
+
+test("one who sits at the place stays there while their position wanders; one 40 m short of it is not there yet", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
+  const go = { pick: "Café 3 @480,0", rev: 3, pickRev: 3 }, step = async (xs: number[]) => (t.mock.timers.tick(10_000), hear(news(xs, go)), await settle(), meet.get().there);
+  await open(news([0, 520], go));
+  assert.deepEqual(meet.get().there, []);
+  assert.deepEqual(await step([0, 480]), [2]);
+  assert.deepEqual(await step([0, 520]), [2]);
+  assert.deepEqual(await step([0, 320]), []);
 });
 
 test("the last one on the way keeps the place; one alone with none has nothing to find, and walking on does not hang the page", async (t) => {
