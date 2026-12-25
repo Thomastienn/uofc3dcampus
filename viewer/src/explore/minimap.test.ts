@@ -51,3 +51,20 @@ test("zoom holds the spot under the pointer and stops at its limits, a drag move
   map.zoom(1e-6);
   assert.equal(map.pick(0, 0.5).x, all);
 });
+
+test("the dark theme darkens the ground under the names, at once when it comes on over a walker who stands still", (t) => {
+  const log: string[] = [];
+  const context: object = new Proxy({} as Record<string, unknown>, { get: (o, key: string) => key === "measureText" ? () => ({ width: 20 }) :
+    key === "createRadialGradient" ? () => ({ addColorStop() {} }) : key === "fillRect" ? () => log.push(`${o.globalCompositeOperation}`) : () => {} });
+  const canvas = { clientWidth: 190, clientHeight: 150, width: 0, height: 0, getContext: () => context };
+  const page = globalThis as Record<string, unknown>, look = { color: "#000", backgroundColor: "#fff", fontFamily: "x", colorScheme: "light" };
+  page.getComputedStyle = () => look;
+  page.document = { createElement: () => ({ ...canvas }) };
+  t.after(() => { delete page.getComputedStyle; delete page.document; });
+  const map = northMap(canvas as unknown as HTMLCanvasElement, { bounds: extent, span: 100, paint() {}, names: () => log.push("names"), spot: () => undefined });
+  map.draw(0, 0, 0);
+  assert.deepEqual(log.splice(0), ["names"]);
+  look.colorScheme = "dark";
+  map.again();
+  assert.deepEqual(log, ["multiply", "names"]);
+});
