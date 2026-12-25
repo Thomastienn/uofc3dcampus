@@ -51,8 +51,8 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
         <VStack gap={2} hAlign="end" className="ui-through">
           {s.canExplore && s.campus === MAIN && overview && <DropPerson />}
           <HStack gap={2} vAlign="center" className="ui-through">
-            {/* a wide screen's live weather, quietly beside the map controls so the column keeps its height */}
-            {wide && !legend && s.weather && <Card elevation="low" padding={2}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
+            {/* a wide screen's live weather, a pill as tall as the map controls beside it */}
+            {wide && !legend && s.weather && <Card className="ui-weather" elevation="med" padding={0}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
             {wide && !s.drone && !s.route && <Card className="ui-zoom" padding={1} elevation="med">
               <HStack gap={0.5}>
                 <IconButton size={size} variant="ghost" label="Zoom out" tooltip="Zoom out" icon={<Minus size={18} />} onClick={() => actions.zoom(false)} />

@@ -1,9 +1,12 @@
 // A place's opening status and room capacity, a gym's times, and the Classroom Search Tool details grouped by topic.
+import { Grid } from "@astryxdesign/core/Grid";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import { Accessibility, Armchair, BookOpen, Briefcase, Camera, ClipboardList, ExternalLink, FlaskConical, Hammer, Info, Lamp, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Projector, Sofa, Users, type LucideIcon } from "lucide-react";
+import { VStack } from "@astryxdesign/core/VStack";
+import { Accessibility, Armchair, BookOpen, Briefcase, Camera, Check, CircleHelp, ClipboardList, ExternalLink, FlaskConical, Hammer, Info, Lamp, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Projector, Sofa, Users, X, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DropInTimes } from "../../recreation/DropIns";
 import { bookedAt, examRoom, SEATING } from "../../recreation/exams";
@@ -16,7 +19,7 @@ import { loadRoomFacts, roomFile } from "./facts";
 import { roomHint } from "./hints";
 import { routeClock } from "./hours/spotHours";
 import { PlaceHours } from "./PlaceHours";
-import { capacity, classroomRows, typeLabel, type RoomFacts as Facts } from "./roomFacts";
+import { capacity, classroomRows, point, typeLabel, type RoomFacts as Facts } from "./roomFacts";
 
 void loadRoomFacts(); // with the app, not the first panel: facts coming in late would push its buttons from under a finger
 
@@ -75,6 +78,38 @@ const TOPICS: Record<string, { title: string; icon: LucideIcon; hue: Hue }> = {
   Room: { title: "Room features", icon: Lamp, hue: "orange" }, Access: { title: "Accessibility and entrances", icon: Accessibility, hue: "teal" },
 };
 
+/** What the list says of a thing: it is there, not certain, or not there, in that order. */
+const MARKS: { has: boolean | null; icon: LucideIcon; name: string }[] = [
+  { has: true, icon: Check, name: "Yes" }, { has: null, icon: CircleHelp, name: "Not certain" }, { has: false, icon: X, name: "No" },
+];
+
+/** One group of a classroom's rows: what it is described as, then what is there, apart from what is not. */
+function Points({ rows }: { rows: [string, string][] }) {
+  const points = rows.map(point), words = points.filter((p) => p.has === undefined);
+  return (
+    <VStack gap={4}>
+      {!!words.length && (
+        <MetadataList label={{ position: "start", width: "44%" }}>
+          {words.map((p) => <MetadataListItem key={p.say} label={p.say}>{p.more}</MetadataListItem>)}
+        </MetadataList>
+      )}
+      {MARKS.map(({ has, icon: Icon, name }) => {
+        const some = points.filter((p) => p.has === has);
+        return !!some.length && (
+          <Grid key={name} columns={2} columnGap={4} rowGap={2} role="list">
+            {some.map(({ say, more }) => (
+              <HStack key={say} gap={2} vAlign="start" role="listitem">
+                <Icon size={18} role="img" aria-label={name} className="ui-fact-icon" />
+                <StackItem size="fill"><Text color={has ? undefined : "secondary"} hasTabularNumbers>{say}{more && <Text type="inherit" color="secondary">{` · ${more}`}</Text>}</Text></StackItem>
+              </HStack>
+            ))}
+          </Grid>
+        );
+      })}
+    </VStack>
+  );
+}
+
 /** The Classroom Search Tool's details of a room and its photo page, as sections of its card. */
 export function RoomDetails({ room }: { room: RoomRef }) {
   const c = useFacts(room)?.classroom;
@@ -84,9 +119,7 @@ export function RoomDetails({ room }: { room: RoomRef }) {
       const { title, icon, hue } = TOPICS[group] ?? { title: "Other details", icon: Info };
       return (
         <Fold key={group} value={group} icon={icon} hue={hue} title={title} hint={roomHint(rows)}>
-          <MetadataList label={{ position: "start", width: "44%" }}>
-            {rows.map(([label, value]) => <MetadataListItem key={label} label={label}>{value}</MetadataListItem>)}
-          </MetadataList>
+          <Points rows={rows} />
         </Fold>
       );
     })}

@@ -9,7 +9,7 @@ import { colorOf, legend, type Facts } from "../campus/modes/mapModes.ts";
 import { latLonToWorld } from "../campus/model.ts";
 import { fixture } from "./fixture.test.ts";
 import { amount, findAwards, foundSources, groupsOf, yearSays, type Found, type FoundIndex } from "./found.ts";
-import { caption, charts, runs, scale } from "./series.ts";
+import { caption, charts, runs, scale } from "./figures/series.ts";
 import { countTags, spotRef } from "./spots.ts";
 import { foundAt } from "./useFound.ts";
 

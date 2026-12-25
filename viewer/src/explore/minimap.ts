@@ -10,6 +10,8 @@ type Grid = CollisionWorld["grid"];
 type Extent = { x: number; z: number; width: number; depth: number };
 /** The theme's accent and walker blue (DESIGN.md), as the route minimap has them. */
 const ACCENT = "#c2410c", WALKER = "#1d4ed8", DPR = 2;
+/** Laid over the day's colours in the dark theme: they keep their order, and the tags and the walker stand out. */
+const NIGHT = "#5e6579";
 /** How far the small map and the large one zoom, as a share of their first and their whole view. */
 const NEAR = [0.35, 3], FAR = [1, 10];
 let streets: MoverLines | undefined;
@@ -32,7 +34,7 @@ export function framed(width: number, height: number, bounds: Extent, zoom: numb
   return projection(width, height, clamp(at.x, bounds.x - x, bounds.x + x), clamp(at.z, bounds.z - z, bounds.z + z), scale);
 }
 
-function player(c: CanvasRenderingContext2D, yaw: number, length: number) {
+function player(c: CanvasRenderingContext2D, yaw: number, length: number, night: boolean) {
   c.rotate(-yaw); // three.js looks along (-sin yaw, -cos yaw)
   const cone = c.createRadialGradient(0, 0, 0, 0, 0, length);
   cone.addColorStop(0, WALKER + "90");
@@ -41,7 +43,9 @@ function player(c: CanvasRenderingContext2D, yaw: number, length: number) {
   c.beginPath();
   c.moveTo(0, 0);
   c.arc(0, 0, length, -Math.PI * 0.69, -Math.PI * 0.31);
+  if (night) c.globalCompositeOperation = "lighter"; // a beam on the dark ground
   c.fill();
+  c.globalCompositeOperation = "source-over";
   c.beginPath();
   c.moveTo(0, -10);
   c.lineTo(7, 8);
@@ -109,7 +113,7 @@ export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, pa
     owner.set(canvas, key);
     if (!large()) zoomed = open, centre = null, hot = undefined; // folded: it opens afresh
     const now = view(), { pixel, expanded } = now;
-    const at = pixel(x, z), ink = look.color, card = look.backgroundColor;
+    const at = pixel(x, z), ink = look.color, card = look.backgroundColor, night = look.colorScheme === "dark";
     const occupied: Box[] = [{ x: width / 2, z: 13, half: 10 }];
     if (!expanded) occupied.push({ ...at, half: 12 }, { x: width - 16, z: height - 16, half: 16 }); // the walker, the expand icon
     if (!expanded && width >= 145) occupied.push({ x: width - 22, z: 22, half: 16 }, { x: width - 22, z: 50, half: 16 }); // the zoom buttons
@@ -134,6 +138,12 @@ export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, pa
       tile = tiles[mode] = { image, left: now.left, top: now.top, scale: now.scale, source };
     }
     c.drawImage(tile.image, (tile.left - now.left) * now.scale - pad, (tile.top - now.top) * now.scale - pad, tw, th);
+    if (night) {
+      c.globalCompositeOperation = "multiply";
+      c.fillStyle = NIGHT;
+      c.fillRect(0, 0, width, height);
+      c.globalCompositeOperation = "source-over";
+    }
     under?.(c, now, { x, z }, hot);
     names(now, label, reserve, hot);
 
@@ -170,16 +180,16 @@ export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, pa
         c.shadowColor = "transparent";
       } else {
         c.lineWidth = 3;
-        c.strokeStyle = "#fffffff0";
+        c.strokeStyle = card;
         c.strokeText(name, p.x, p.z);
       }
-      c.fillStyle = fill || chip === "hot" ? "#fff" : color;
+      c.fillStyle = fill || chip === "hot" ? "#fff" : night ? ink : color;
       c.fillText(name, p.x, p.z + (chip ? 0.5 : 0));
       return box;
     }
     c.save();
     c.translate(at.x, at.z);
-    player(c, yaw, expanded ? 40 : height * 0.4);
+    player(c, yaw, expanded ? 40 : height * 0.4, night);
     c.restore();
     c.beginPath();
     c.arc(width / 2, 13, 8.5, 0, Math.PI * 2);
@@ -188,7 +198,7 @@ export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, pa
     c.fillStyle = ink;
     c.fillText("N", width / 2, 13.5);
   }
-  /** Draw a new zoom, middle or spot pointed at, without a frame of the scene behind it. */
+  /** Draw a new zoom, middle, theme or spot pointed at, without a frame of the scene behind it. */
   function again() {
     stale = true;
     draw(last.x, last.z, last.yaw, last.source);
@@ -198,7 +208,7 @@ export function northMap(canvas: HTMLCanvasElement, { bounds, span, open = 1, pa
     return { at, found: spot(at, { x: u * canvas.clientWidth, z: v * canvas.clientHeight }) };
   }
   return {
-    draw,
+    draw, again,
     pick(u: number, v: number): Point {
       const { at, found } = aimed(u, v);
       return found?.at ?? at;

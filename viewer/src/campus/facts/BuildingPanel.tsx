@@ -25,13 +25,14 @@ import { usualSource } from "../../occupancy/usual";
 import { actions, ui, type RoomRef, type UIState } from "../../ui/store";
 import type { BuildingFacts } from "./facts";
 import { BuildingHours } from "./BuildingHours";
-import { firstOf } from "./hints";
+import { firstOf, fit } from "./hints";
 import { stateAt } from "./hours/closed";
 import { openSay } from "./hours/dining";
 import { routeClock } from "./hours/spotHours";
 import { buildingAbout, buildingAccess, osmRow, type OsmFact } from "./osmFacts";
 import { GUESSED_RAMPS, GUESSED_STAIRS, hoursRow } from "./placeSources";
 import { useGuessedRamps } from "./guessedRamps";
+import { lower } from "./roomFacts";
 import { Sources } from "./Sources";
 import { readOn, type FactSource } from "./sources";
 
@@ -48,11 +49,14 @@ function sourcesOf(facts: NonNullable<UIState["facts"]>, f: BuildingFacts, live?
 }
 const lines = (xs: string[]) => xs.map((x) => <Text key={x} display="block">{x}</Text>);
 
+/** Between the addresses of a page about two blocks: "KNA 121 University Court NW, KNB 376 ...". */
+const BLOCKS = /, (?=[A-Z]{2,4} \d)/;
+
 /** The building's own record: its address, dates, who built it, and what OSM maps of it. */
 const About = ({ f, mapped }: { f?: BuildingFacts; mapped: [string, string][] }) => (
   <VStack gap={2}>
     <MetadataList label={{ position: "start", width: "44%" }}>
-      {f?.address && <MetadataListItem label="Address">{lines(f.address.split(/, (?=[A-Z]{2,4} \d)/))}</MetadataListItem>}
+      {f?.address && <MetadataListItem label="Address">{lines(f.address.split(BLOCKS))}</MetadataListItem>}
       {f?.number && <MetadataListItem label="Building number">{f.number}</MetadataListItem>}
       {f?.completion && <MetadataListItem label={f.completion.label}>{lines(f.completion.dates)}</MetadataListItem>}
       {!!f?.architect?.length && <MetadataListItem label="Architect">{lines(f.architect)}</MetadataListItem>}
@@ -110,6 +114,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
     ...(ramps ? [GUESSED_RAMPS] : []),
     ...foundSources(inHand(found), [b.id]),
   ];
+  const blocks = f?.address?.split(BLOCKS), street = blocks?.find((x) => x.startsWith(`${b.id} `))?.slice(b.id.length + 1) ?? blocks?.[0];
   const density = narrow ? "spacious" : "balanced";
   return (
     <VStack gap={3}>
@@ -142,12 +147,12 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
           )}
           {classes && <ClassesHere classes={classes} onCourse={onCourse} />}
           {!!access.lines.length && (
-            <Fold value="access" icon={Accessibility} hue="teal" title="Accessibility" hint={access.short.join(", ")}>
+            <Fold value="access" icon={Accessibility} hue="teal" title="Accessibility" hint={fit(access.short)}>
               <VStack gap={1}>{lines(access.lines)}</VStack>
             </Fold>
           )}
           {(about || !!sources.length || found === "failed") && (
-            <Fold value="more" icon={Info} title="More about this building" hint={[f?.address, ...groupsOf(inHand(found), b.id).map((g) => g.title)].filter(Boolean).join(" · ") || undefined}>
+            <Fold value="more" icon={Info} title="More about this building" hint={fit([...(street ? [street] : []), ...groupsOf(inHand(found), b.id).map((g) => lower(g.title))])}>
               <VStack gap={3}>
                 {about && <About f={f} mapped={mapped} />}
                 <CollapsibleGroup hasDividers density={density}>

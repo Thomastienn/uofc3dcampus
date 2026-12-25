@@ -94,6 +94,9 @@ const DAYS: Record<string, string> = { Mo: "Mon", Tu: "Tue", We: "Wed", Th: "Thu
 export const day = (d: string) => new Date(d + "T00:00").toLocaleDateString("en-CA", { month: "short", day: "numeric" });
 /** "Mon Wed" for "MoWe". */
 export const weekdays = (days: string) => days.match(/../g)!.map((d) => DAYS[d] ?? d).join(" ");
+export const WEEK = ["Mo", "Tu", "We", "Th", "Fr"];
+/** The days a list of sections has a column for: the week's five, and a weekend day where any section meets on it. */
+export const weekOf = (list: Section[]) => [...WEEK, ...["Sa", "Su"].filter((d) => list.some((s) => s.meetings.some((m) => m.days?.includes(d))))];
 /** "Mon Wed 12:30–13:45". */
 export const when = (m: Meeting) => (m.days && m.start ? `${weekdays(m.days)} ${m.start}–${m.end}` : "Time to be announced");
 /** What a section's times leave out: its dates when it does not run the whole term, and where it is when not on main campus. */

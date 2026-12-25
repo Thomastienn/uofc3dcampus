@@ -1,6 +1,6 @@
 // A finding over time, for its chart (SeriesChart.tsx): the unbroken runs to draw, and the same in words. Pure.
-import type { Series } from "../../../schema/findings.ts";
-import { amount } from "./found.ts";
+import type { Series } from "../../../../schema/findings.ts";
+import { amount } from "../found.ts";
 
 type Point = [year: number, value: number];
 /** One chart per unit, as two units share no scale. */

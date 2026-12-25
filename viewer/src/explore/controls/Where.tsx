@@ -5,10 +5,12 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Elevator, Layers, LogOut, Signpost, StairsArrowUpRight, Toilet, Trees } from "lucide-react";
+import { Layers, LogOut, Signpost, Toilet, Trees, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { loadRoomFacts, roomFile } from "../../campus/facts/facts";
 import { capacity, typeLabel } from "../../campus/facts/roomFacts";
+import { FLOOR_ICON } from "../../route/walkthrough/Steps";
+import { Disc, type Hue } from "../../ui/card/Disc";
 import { size } from "../../ui/Header";
 import type { Explorer } from "../explore";
 import type { Amenity } from "../../campus/plan/key";
@@ -31,8 +33,8 @@ export function Where({ game, indoor, open }: { game: Explorer; indoor: Location
     const t = setTimeout(say, 1500, `${place}, ${indoor.name}, floor ${indoor.level}`);
     return () => clearTimeout(t);
   }, [place, indoor.floor]);
-  return <Card className="explore-title" elevation="med" padding={2}>
-    <VStack gap={1}>
+  return <Card className="explore-title" elevation="med" padding={3}>
+    <VStack gap={2}>
       <HStack gap={1.5} vAlign="center">
         <Text className="explore-code" type="supporting" weight="bold" style={{ background: accent(indoor.id) }}>{indoor.id}</Text>
         <Text type="supporting" color="secondary" maxLines={1}>{indoor.name}</Text>
@@ -46,14 +48,15 @@ export function Where({ game, indoor, open }: { game: Explorer; indoor: Location
       <HStack vAlign="center" gap={2}>
         <Button label={`Floor ${indoor.level}`} size={size} icon={<Layers size={16} />} onClick={() => open("levels")} />
         <Button label="Nearest" size={size} icon={<Signpost size={16} />} onClick={() => open("near")} />
-        <Button label="Outside" size={size} variant="ghost" icon={<Trees size={16} />} onClick={() => { open(null); game.outside(); }} />
+        <Button label="Outside" size={size} icon={<Trees size={16} />} onClick={() => { open(null); game.outside(); }} />
       </HStack>
     </VStack>
     <VisuallyHidden as="div"><span role="status">{said}</span></VisuallyHidden>
   </Card>;
 }
 
-const ICONS: Record<Amenity, typeof Toilet> = { stair: StairsArrowUpRight, elevator: Elevator, washroom: Toilet, exit: LogOut };
+/** As a route's steps show them (route/walkthrough/Steps.tsx), a washroom as search does. */
+const LOOK: Record<Amenity, [LucideIcon, Hue]> = { stair: [FLOOR_ICON("stair", false), "cyan"], elevator: [FLOOR_ICON("elevator", false), "cyan"], washroom: [Toilet, "purple"], exit: [LogOut, "purple"] };
 
 /** The nearest way up, washroom and way out, by the walk. A pick stands the walker in front of it. */
 export function Nearest({ game, close }: { game: Explorer; close(): void }) {
@@ -63,8 +66,8 @@ export function Nearest({ game, close }: { game: Explorer; close(): void }) {
     <Text weight="bold">Nearest from here</Text>
     <List density="balanced" edge="flush">
       {list.map((n) => {
-        const Icon = ICONS[n.kind], level = game.indoor?.floors.find((f) => f.id === n.floor)?.level;
-        return <ListItem key={n.kind} label={n.name} description={n.by && `Floor ${level}, by ${n.by}`} startContent={<Icon size={18} />}
+        const [icon, hue] = LOOK[n.kind], level = game.indoor?.floors.find((f) => f.id === n.floor)?.level;
+        return <ListItem key={n.kind} label={n.name} description={n.by && `Floor ${level}, by ${n.by}`} startContent={<Disc icon={icon} hue={hue} />}
           endContent={<Text type="supporting" color="secondary" hasTabularNumbers>{n.metres} m</Text>}
           onClick={() => { close(); game.near(n); }} />;
       })}

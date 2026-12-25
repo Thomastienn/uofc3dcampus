@@ -13,6 +13,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { CalendarRange, ExternalLink, FileText, Info, Leaf, Snowflake, Sprout, StickyNote, Sun, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Sources } from "../../campus/facts/Sources";
+import { firstOf } from "../../campus/facts/hints";
 import { Disc } from "../../ui/card/Disc";
 import { Fold } from "../../ui/card/Fold";
 import { Header, size } from "../../ui/Header";
@@ -110,7 +111,7 @@ export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDeg
       <VStack data-peek={plan ? undefined : "open"}>
         <CollapsibleGroup key={`${p.code} ${open.plan}`} hasDividers density={size === "lg" ? "spacious" : "balanced"} type="multiple" defaultValue={plan ? [] : ["guides"]}>
           {notes.length > 0 && (
-            <Fold value="notes" icon={StickyNote} hue="blue" title={`Notes on year ${year}`} hint={[...new Set(notes.flatMap((n) => n.on))].join(", ")}>
+            <Fold value="notes" icon={StickyNote} hue="blue" title={`Notes on year ${year}`} hint={firstOf([...new Set(notes.flatMap((n) => n.on))])}>
               <VStack gap={3} paddingBlock={2}>
                 {notes.map(({ note, on }) => <VStack key={note} gap={0}><Text weight="semibold">{on.join(", ")}</Text><Text color="secondary">{note}</Text></VStack>)}
               </VStack>
@@ -123,7 +124,7 @@ export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDeg
             </List>
           </Fold>
           {plan?.note && (
-            <Fold value="about" icon={Info} title="About this plan" hint={plan.note.split("\n")[0]}>
+            <Fold value="about" icon={Info} title="About this plan" hint="The calendar's own notes on it">
               <VStack gap={2} paddingBlock={2}>{plan.note.split("\n").map((x, i) => <Text key={i}>{x}</Text>)}</VStack>
             </Fold>
           )}

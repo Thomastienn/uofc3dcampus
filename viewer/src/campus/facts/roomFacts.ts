@@ -27,21 +27,21 @@ export const capacity = (f: RoomFacts) => f.cap || f.classroom?.capacity || unde
 const GROUPS: [string, [string, string][]][] = [
   ["Seating", [["deskType", "Desk type"], ["chairType", "Chair type"], ["other.deskCount", "Desks"], ["other.chairCount", "Chairs"],
     ["tiered", "Tiered"], ["other.instructorDeskCount", "Instructor desks"], ["other.smudgeFriendly", "Smudge-friendly"]]],
-  ["Teaching", [["podium", "Podium"], ["other.projectorCount", "Projectors"], ["other.projectorScreenCount", "Projector screens"],
-    ["other.dualProjection", "Dual projection"], ["other.coordinationCartsTvsCount", "TV carts"], ["other.whiteboardCount", "Whiteboards"],
-    ["other.blackboardCount", "Blackboards"], ["other.bulletinBoardsCount", "Bulletin boards"],
-    ["other.independentControlOfBlackboardWhiteboardLights", "Separate board lights"],
+  ["Teaching", [["other.projectorCount", "Projectors"], ["other.projectorScreenCount", "Projector screens"], ["other.whiteboardCount", "Whiteboards"],
+    ["other.blackboardCount", "Blackboards"], ["other.coordinationCartsTvsCount", "TV carts"], ["other.speakers", "Speakers"],
     ["other.microphoneToPublicAddressSystem", "Microphone to speakers"],
-    ["other.microphoneToComputerForTeamsZoomRecording", "Microphone for Teams, Zoom or recording"], ["other.speakers", "Speakers"],
-    ["other.instructorCameraBack", "Camera on the instructor"]]],
+    ["other.microphoneToComputerForTeamsZoomRecording", "Microphone for Teams, Zoom or recording"], ["other.instructorCameraBack", "Camera on the instructor"],
+    ["podium", "Podium"], ["other.dualProjection", "Dual projection"], ["other.independentControlOfBlackboardWhiteboardLights", "Separate board lights"],
+    ["other.bulletinBoardsCount", "Bulletin boards"]]],
   ["Room", [["other.windows", "Windows"], ["other.windowCoveringS", "Window coverings"], ["other.windowCoveringSSwitch", "Window covering switch"],
     ["other.dimmableSceneLightingSwitch", "Dimmable lights"], ["other.wallClocks", "Wall clock"], ["other.wallMountedOrDeskPhones", "Phone"],
     ["other.fireAlarms", "Fire alarm"], ["category", "Booking"]]],
-  ["Access", [["other.elevatorAccess", "Elevator access"], ["other.entranceExitDoorsCount", "Doors"], ["other.doubleWideDoors", "Double-wide doors"],
-    ["other.buttonOrAutoDoorOpen", "Door opener"], ["other.electronicButtonAccessToOpenDoors", "Door button"], ["other.stairs", "Stairs"],
-    ["other.ramp", "Ramp"], ["other.wheelchairAccessToFront", "Wheelchair access, front"], ["other.wheelchairAccessToBack", "Wheelchair access, back"],
+  ["Access", [["other.wheelchairAccessToFront", "Wheelchair access, front"], ["other.wheelchairAccessToBack", "Wheelchair access, back"],
     ["other.wheelchairFriendlySeatingFront", "Wheelchair seating, front"], ["other.wheelchairFriendlySeatingBack", "Wheelchair seating, back"],
-    ["other.accessibleDeskLocations", "Accessible desks"], ["other.locationOfAccessibleDesks", "Where the accessible desks are"]]],
+    ["other.elevatorAccess", "Elevator access"], ["other.ramp", "Ramp"], ["other.buttonOrAutoDoorOpen", "Door opener"],
+    ["other.electronicButtonAccessToOpenDoors", "Door button"], ["other.accessibleDeskLocations", "Accessible desks"],
+    ["other.locationOfAccessibleDesks", "Accessible desks"], ["other.entranceExitDoorsCount", "Doors"],
+    ["other.doubleWideDoors", "Double-wide doors"], ["other.stairs", "Stairs"]]],
 ];
 /** Shown elsewhere (title, type line, link) or derived by the scraper. */
 const SKIP = new Set(["room", "url", "building", "buildingCode", "capacity", "roomType", "other.roomNumber", "other.campus"]);
@@ -57,4 +57,17 @@ export function classroomRows(c: Classroom): [string, [string, string][]][] {
   return [...GROUPS, ["Other", rest] as [string, [string, string][]]]
     .map(([g, fs]): [string, [string, string][]] => [g, fs.map(([k, label]): [string, string] => [label, say(value(k))]).filter(([, v]) => v)])
     .filter(([, rows]) => rows.length);
+}
+
+export const lower = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s); // not "TV carts"
+
+/** A row as the eye takes it. has: it is there, it is not, the list is not certain (null), or the value only describes (undefined).
+ *  say: the thing, its count in front; more: what else the value says of it ("with rail", "front only"). */
+export interface Point { has: boolean | null | undefined; say: string; more?: string }
+export function point([label, v]: [label: string, value: string]): Point {
+  if (/^[1-9]\d*$/.test(v)) return { has: true, say: `${v} ${lower(v === "1" ? label.replace(/s$/, "") : label)}` };
+  if (/^(0|no|none)(?![\w-])/i.test(v)) return { has: false, say: label };
+  if (/^(unsure|perceived)/i.test(v)) return { has: null, say: label, more: v };
+  if (!/^(yes|access|both|front|back|single|double|standard)(?![\w-])/i.test(v)) return { has: undefined, say: label, more: v };
+  return { has: true, say: label, more: v.toLowerCase().replace(/^(yes|access)/, "").replace(label.toLowerCase(), "").trim() || undefined };
 }

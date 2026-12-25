@@ -11,6 +11,13 @@ body:has(.ui-minimal) .labels > * {
 .overlay .ui-tools button, .overlay .ui-zoom button, .overlay .explore-tools button {
   border-radius: var(--radius-full);
 }
+.overlay .ui-weather {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  padding-inline: var(--spacing-3);
+}
 /* a map mode's tile in the Layers panel: its disc over its name */
 .overlay .ui-modes .ui-mode {
   height: 100%;

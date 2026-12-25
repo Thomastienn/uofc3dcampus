@@ -1,0 +1,89 @@
+/* Findings of one kind (Figures.tsx): bars and tables, both in one tint of the accent, as the charts are. */
+.figure-bars,
+.figure-table {
+  --figure-tint: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-variant-numeric: tabular-nums;
+}
+.figure-bars {
+  display: grid;
+  gap: var(--spacing-0-5);
+  padding: 0;
+  list-style: none;
+}
+/* its date and note stand under the bar */
+.figure-bars > li > :not(.figure-bar) {
+  padding: var(--spacing-0-5) var(--spacing-2) var(--spacing-1);
+}
+.figure-bars > li:not(:last-child):has(> :not(.figure-bar)) {
+  padding-bottom: var(--spacing-1);
+}
+.figure-bar {
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-inner);
+  background: linear-gradient(to right, var(--figure-tint) calc(var(--share) * 100%), var(--color-neutral) 0);
+}
+.figure-lines .figure-bar {
+  padding-inline: 0;
+  background: none;
+}
+.figure-lines > li + li {
+  border-top: 1px solid var(--color-border);
+}
+.figure-table {
+  width: calc(100% + 2 * var(--spacing-0-5));
+  margin-inline: calc(-1 * var(--spacing-0-5));
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: var(--spacing-0-5);
+}
+/* its heading is on the card already, beside what the figures share */
+.figure-table caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.figure-table :is(th, td) {
+  padding: var(--spacing-1) var(--spacing-2);
+}
+.figure-table thead th {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-secondary);
+  text-align: end;
+  vertical-align: bottom;
+}
+.figure-table thead th::first-letter {
+  text-transform: uppercase;
+}
+.figure-table tbody th {
+  padding-inline-start: 0;
+  font-weight: var(--font-weight-normal);
+  text-align: start;
+}
+.figure-table thead td {
+  width: 30%;
+}
+.figure-table tbody td {
+  border-radius: var(--radius-inner);
+  background: color-mix(in oklab, var(--color-accent) calc(3% + var(--level) * 27%), transparent);
+  font-weight: var(--font-weight-semibold);
+  text-align: end;
+}
+.figure-table tbody td[data-none] {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-secondary);
+}
+.figure-ref {
+  margin-inline-start: var(--spacing-0-5);
+  font-size: var(--font-size-xs);
+  line-height: 0;
+}
+/* a chart's scale: its ends beside the lines' own (.ui-series, 5rem tall), not beside the years */
+.figure-scale {
+  height: 5rem;
+}

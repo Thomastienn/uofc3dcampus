@@ -6,18 +6,20 @@ import type { Amenities } from "../map/places/amenities.ts";
 import { PAGE } from "../dates/read.ts";
 import { lotName, type Parking } from "../map/places/parking/parking.ts";
 import type { Place, Places } from "../map/places/places.ts";
-import { buildingPath, whereSay, type Building } from "./building.ts";
+import { buildingPath, count, whereSay, type Building } from "./building.ts";
 import { day, esc, link, mapLink, table, type Page } from "./page.ts";
 
 const credits = (places: Places, shown: Place[]) => places.credits.filter((c) => shown.some((p) => p.source === c.what));
+/** Where a place is, for a list with no column heads to say what is not stated. */
+const floorOf = (p: Place) => (p.floorId ? whereSay(p) : "Floor not stated");
 const newest = (ds: (string | undefined)[]) => ds.filter((d) => d !== undefined).sort().at(-1)!;
 
-/** Places under their building, buildings by name; those in none last. */
-function byBuilding(ps: Place[], all: Building[], heads: string[], row: (p: Place) => string[]): string {
+/** One list of places under their building, buildings by name; those in none last. row: a place's name, floor and one thing more. */
+function byBuilding(ps: Place[], all: Building[], row: (p: Place) => [name: string, where: string, more: string]): string {
   const names = [...all].sort((a, b) => a.name.localeCompare(b.name));
   const part = (id: string | null, head: string) => {
     const mine = ps.filter((p) => p.b === id);
-    return mine.length ? `<h2${id ? ` id="${id}"` : ""}>${head}</h2>${table(heads, mine.map(row))}` : "";
+    return mine.length ? `<section class="group"${id ? ` id="${id}"` : ""}><h2>${head}</h2><ul>${mine.map((p) => { const [name, ...rest] = row(p); return `<li>${name}${rest.map((x) => ` <span>${x}</span>`).join("")}</li>`; }).join("")}</ul></section>` : "";
   };
   return [...names.map((b) => part(b.id, link(buildingPath(b.id), `${b.name} (${b.id})`))), part(null, "Elsewhere on campus")].join("");
 }
@@ -29,7 +31,7 @@ export function foodPage(places: Places, all: Building[]): Page {
     description: `Where to eat at UCalgary: ${ps.length} food and coffee outlets by building and floor, with Tim Hortons, Starbucks, Good Earth and the Mac Hall food court.`,
     h1: "Food and coffee on campus",
     body: `<p>${ps.length} places to eat or get coffee at the University of Calgary. Opening hours change with the term, so they are on each place's card on the map.</p>
-${byBuilding(ps, all, ["Name", "Kind", "Where"], (p) => [mapLink({ place: p.name }, p.name), p.kind === "cafe" ? "Coffee" : "Food", whereSay(p)])}`,
+${byBuilding(ps, all, (p) => [mapLink({ place: p.name }, p.name), floorOf(p), p.kind === "cafe" ? "Coffee" : "Food"])}`,
     line: `${ps.length} food and coffee outlets by building and floor`, read: newest(sources.map((c) => c.read)), sources,
   };
 }
@@ -42,7 +44,7 @@ export function studyPage(places: Places, all: Building[]): Page {
     description: `${ps.length} places to study at UCalgary in ${n} buildings, with the floor, room number and seats where the university lists them.`,
     h1: "Study spots on campus",
     body: `<p>${ps.length} study spots in ${n} buildings, with ${seats.toLocaleString("en-CA")} listed seats. ${mapLink({ b: "TFDL" }, "The library's card on the map")} says how full each floor of the Taylor Family Digital Library is now.</p>
-${byBuilding(ps, all, ["Spot", "Where", "Seats"], (p) => [esc(p.name), whereSay(p), esc(p.attrs?.CAPACITY ?? "Not stated")])}`,
+${byBuilding(ps, all, (p) => [esc(p.name), floorOf(p), p.attrs?.CAPACITY != null ? count(Number(p.attrs.CAPACITY), "seat") : "Seats not stated"])}`,
     line: `${ps.length} study spots by building, with floor, room and seats where listed`, read: newest(sources.map((c) => c.read)), sources,
   };
 }

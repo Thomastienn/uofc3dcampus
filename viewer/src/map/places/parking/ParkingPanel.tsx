@@ -12,7 +12,9 @@ import { Camera, Car, Construction, CreditCard, MoveVertical, SquareParking, Squ
 import { useEffect, useState } from "react";
 import { academicDay, offSay } from "../../../campus/facts/hours/academic";
 import { campusIso } from "../../../campus/facts/hours/hours";
+import { fit, payHint } from "../../../campus/facts/hints";
 import { heightLimit } from "../../../campus/facts/osmFacts";
+import { lower } from "../../../campus/facts/roomFacts";
 import { Sources } from "../../../campus/facts/Sources";
 import { sceneDate } from "../../../life/clock";
 import { minutes } from "../../../route/prefs";
@@ -134,7 +136,7 @@ export function LotDetails({ lot, p }: { lot: Lot; p: Parking }) {
   const photos = p.photos ?? [], shot = photos.filter((x) => lot.photos?.[x.year] != null), drawn = ui.get().year === null && !!lot.seen;
   return <>
     {!!(pay.length + notes.length) && (
-      <Fold value="pay" icon={CreditCard} hue="green" title={pay.length ? "How to pay" : "Permits"} hint={pay[0] ?? notes[0]}>
+      <Fold value="pay" icon={CreditCard} hue="green" title={pay.length ? "How to pay" : "Permits"} hint={pay.length ? payHint(pay) : fit(notes.map((n) => lower(n.replace(/ \(.*\)/, ""))))}>
         <VStack gap={2}>{[...pay, ...notes].map((n) => <Text key={n}>{n}</Text>)}</VStack>
       </Fold>
     )}

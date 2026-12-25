@@ -5,16 +5,17 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Workflow } from "lucide-react";
+import { firstOf } from "../campus/facts/hints";
 import { Fold } from "../ui/card/Fold";
 import type { CourseRef, Lead, Term } from "./courses";
 
 /** term: the newest term not over, the one a student plans for. */
 export function LeadsTo({ leads, term, onOpen }: { leads: Lead[]; term: Term | undefined; onOpen: (c: CourseRef) => void }) {
   const runs = (l: Lead) => !!term && l.terms.includes(term.id);
-  const what = leads.every((l) => l.co) ? "corequisites" : leads.some((l) => l.co) ? "prerequisites or corequisites" : "prerequisites";
+  const what = leads.every((l) => l.co) ? "corequisites" : leads.some((l) => l.co) ? "pre- or corequisites" : "prerequisites";
   const sorted = [...leads.filter(runs), ...leads.filter((l) => !runs(l))];
   return (
-    <Fold value="leads" icon={Workflow} hue="blue" title={`Named in ${leads.length === 1 ? "1 course" : `${leads.length} courses`}`} hint={`In their ${what}: ${sorted.map((l) => `${l.subject} ${l.number}`).join(", ")}`}>
+    <Fold value="leads" icon={Workflow} hue="blue" title={`Named in ${leads.length === 1 ? "1 course" : `${leads.length} courses`}`} hint={`In their ${what}: ${firstOf(sorted.map((l) => `${l.subject} ${l.number}`))}`}>
       <VStack gap={1} paddingBlock={2} hAlign="stretch">
         <Text type="supporting">It may be one of several options. Open a course to see all it needs.</Text>
         <List density="compact" edge="flush">
