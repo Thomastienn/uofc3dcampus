@@ -155,16 +155,14 @@ def joints(a, b, joint=JOINT):
 
 def reach(nodes, walk, c, joint):
     """Nearest of corridor nodes within REACH of point c whose straight walk to c stays in its corridors (walk: corridors,
-    rooms, stairs) or the joint's floor, through no room or stair."""
+    rooms, stairs) or the joint's floor, through no room or stair. One behind a wall between two corridors only if there is no other."""
     w, rooms, stairs = walk
-    rooms = rooms.union(stairs)
-    inner, floor = rooms.buffer(-0.1), w.buffer(JOINT / 2 + 0.05).union(joint)
-    for n in sorted(nodes, key=lambda n: c.distance(Point(n["point"]))):
-        if c.distance(Point(n["point"])) > REACH:
-            return None
-        line = LineString([n["point"], c.coords[0]])
-        if line.difference(floor).length <= 0.1 and line.intersection(inner).length <= 0.1:
-            return n
+    inner, ways = rooms.union(stairs).buffer(-0.1), sorted((c.distance(Point(n["point"])), k) for k, n in enumerate(nodes))
+    for floor, off in ((w.union(joint), 0.05), (w.buffer(JOINT / 2 + 0.05).union(joint), 0.1)):  # m off the floor, less than such a wall is thick
+        for _, k in (t for t in ways if t[0] <= REACH):
+            line = LineString([nodes[k]["point"], c.coords[0]])
+            if line.difference(floor).length <= off and line.intersection(inner).length <= 0.1:
+                return nodes[k]
     return None
 
 
