@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { firstOf, fit, roomHint } from "./hints.ts";
+import { firstOf, fit, payHint, roomHint } from "./hints.ts";
 
 test("a list's hint names the first and counts the rest", () => {
   assert.equal(firstOf(["Department of Computer Science, main office", "Nickle Galleries"]), "Department of Computer Science, 1 more");
@@ -29,4 +29,9 @@ test("wheelchair access is said when known, a lack of it too", () => {
   assert.equal(at("Access in room", "No access"), "Wheelchair access (front only), 1 door");
   assert.equal(at("Access in room", "Perceived access"), "Wheelchair access (front), 1 door");
   assert.equal(at("No access", "No Access"), "No wheelchair access, 1 door");
+});
+
+test("a car park's hint names the ways to pay, never one that is not taken", () => {
+  assert.equal(payHint(["Pay stations take Visa or Mastercard.", "A parking app is available.", "No coins."]), "Visa, Mastercard, parking app");
+  assert.equal(payHint(["No coins."]), undefined);
 });

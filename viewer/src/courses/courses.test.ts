@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { addLoad, aside, classesNow, findCourses, instructors, openTerms, outlinesByTerm, rateUrl, refetchDue, seasons, seatsLeft, termOrder, termStart, when, type CourseIndex, type Section } from "./courses.ts";
+import { addLoad, aside, classesNow, findCourses, instructors, openTerms, outlinesByTerm, rateUrl, refetchDue, seasons, seatsLeft, termOrder, termStart, weekOf, when, type CourseIndex, type Section } from "./courses.ts";
 
 const ix: CourseIndex = {
   credits: [], fetched: "2026-12-10", terms: [], load: {}, names: {},
@@ -135,4 +135,10 @@ test("a course's outlines go by term, newest first, each link once", () => {
     { term: "Fall 2025", links: [link("Fall 2025", "LEC 9")] }]);
   const order = ["Fall 2025", "Winter 2026", "Spring 2026", "Summer 2026", "Fall 2026", "Winter 2027"];
   assert.deepEqual([...order].sort((a, b) => termOrder(a) - termOrder(b)), order);
+});
+
+test("a list of sections has a weekend column only where one of them meets then", () => {
+  const list = (...days: (string | null)[]) => days.map((d) => ({ meetings: [{ days: d }] }) as Section);
+  assert.deepEqual(weekOf(list("MoWe", null)), ["Mo", "Tu", "We", "Th", "Fr"]);
+  assert.deepEqual(weekOf(list("MoWe", "Sa")), ["Mo", "Tu", "We", "Th", "Fr", "Sa"]);
 });

@@ -65,7 +65,7 @@ export function alike(findings: Finding[]): Aside & { blocks: (Figure | Run)[] }
     return j;
   };
   const cols = (i: number) => cells[i]?.map((c) => one(c.col)).join("|");
-  const tableTo = (i: number) => until(i, (group, j) => cols(j) !== undefined && cols(j) === cols(i) && naming(group) !== null);
+  const tableTo = (i: number) => until(i, (group, j) => cols(j) !== undefined && cols(j) === cols(i) && figs[j].mark === figs[i].mark && naming(group) !== null); // a row has no place for a tag of its own
   for (let i = 0; i < figs.length;) {
     const table = tableTo(i), note = until(i, (group, j) => share(group).notes.length > 0 && tableTo(j) - j < 3);
     if (table - i > 2) {
@@ -100,7 +100,7 @@ export function tints(cells: Cell[][]): number[][] {
 const AMOUNT = new RegExp(`^(.*\\D) (${NUM})( thousand| million| billion)?( min)?((?:, ${NUM} [a-z]+)*)$`), REMARK = /^(.+) \(([^()]+)\)$/, SAID = /^([^:]+): (.{1,34})$/;
 /** Rows a card shows of one value; a longer list reads better as text. */
 const MOST = 15;
-/** The rows of a value that is a list: "corridors 25%, washrooms 2%", "Tier 1: 22; Tier 2: 60", "honey bee (23)"; null for any other. Bars only for plain amounts, as what is in brackets may be a room. */
+/** The rows of a value that is a list: "corridors 25%, washrooms 2%", "Tier 1: 22; Tier 2: 60", "honey bee (23)"; null for any other. Bars only for plain amounts, as what is in brackets may be a room: a bare number keeps them. */
 export function listOf(f: Finding): Row[] | null {
   if (typeof f.value !== "string") return null;
   const items = f.value.split(f.value.includes("; ") ? "; " : ", ");
@@ -112,5 +112,5 @@ export function listOf(f: Finding): Row[] | null {
     const bars = shares(amounts.map((m) => ({ col: "", say: m[2], n: num(m[2]) * (SCALE[m[3]?.trim()] ?? 1) })));
     return amounts.map((m, i) => ({ name: upper(m[1].replace(/:$/, "")), say: m.slice(2, 5).join(""), more: m[5].slice(2) || undefined, share: bars[i] }));
   }
-  return (all(REMARK) ?? all(SAID))?.map((m) => ({ name: upper(m[1]), say: m[2] })) ?? null;
+  return (all(REMARK) ?? all(SAID))?.map((m) => ({ name: upper(m[1]), say: m[0].endsWith(`(${m[2]})`) && /^\d+[A-Z]?$/.test(m[2]) ? `(${m[2]})` : m[2] })) ?? null;
 }

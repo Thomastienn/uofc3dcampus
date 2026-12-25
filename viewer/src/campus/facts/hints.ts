@@ -38,3 +38,6 @@ export function roomHint(rows: [label: string, value: string][]): string | undef
     return point(row).has && !label.startsWith("Wheelchair access") ? [lower(point(row).say).replace("projector screen", "screen").replace("elevator access", "elevator")] : [];
   })]);
 }
+
+/** The ways to pay that a car park's payment sentences name; one that says what is not taken names none. */
+export const payHint = (says: string[]) => fit(says.filter((s) => !/\b(no|not)\b/i.test(s)).flatMap((s) => s.match(/Visa|Mastercard|American Express|coins|parking app/g) ?? []));

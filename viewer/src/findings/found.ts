@@ -69,10 +69,10 @@ export const markOf = (f: Finding) => ({ guess: "Guess", signal: "Signal", fact:
 
 /** Letters a closed heading's line holds on a phone 390 px wide. */
 const HINT = 42;
-/** What is under a heading, in a line that fits: "Rooms and seats, 2 more"; of one topic, whose name is much the heading's, its first figure. */
+/** What is under a heading, in a line that fits: "Rooms and seats, 2 more"; of one topic, whose name is much the heading's, its first figure, without the walking time if that is what it takes. */
 export function hintOf({ parts }: Group): string | undefined {
-  const [{ title, findings: [first] }] = parts;
-  return parts.length > 1 ? `${title}, ${parts.length - 1} more` : [`${first.label}: ${said(first)}`, first.label, title].find((s) => s.length <= HINT);
+  const [{ title, findings: [first] }] = parts, whole = `${first.label}: ${said(first)}`;
+  return parts.length > 1 ? `${title}, ${parts.length - 1} more` : [whole, whole.replace(/, (under a minute|about \d+ min)$/, ""), first.label, title].find((s) => s.length <= HINT);
 }
 
 /** The rows of a card's Sources: one per source, mark and method, naming all it was read for. */

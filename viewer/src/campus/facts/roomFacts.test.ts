@@ -38,7 +38,6 @@ test("a row is there, not there, not certain or a description, and keeps the wor
   assert.deepEqual(at("Wheelchair access, back", "Access vis another level"), { has: true, say: "Wheelchair access, back", more: "vis another level" });
   assert.deepEqual(at("Podium", "Standard Podium"), { has: true, say: "Podium", more: "standard" });
   for (const no of ["No", "None", "0", "No Access", "No Accessible Desks"]) assert.equal(at("Ramp", no).has, false, no);
-  assert.deepEqual(at("Window coverings", "N/A"), { has: false, say: "Window coverings", more: "N/A" });
   for (const unsure of ["Unsure/Maybe", "Perceived access"]) assert.deepEqual(at("Ramp", unsure), { has: null, say: "Ramp", more: unsure });
-  for (const words of ["Fixed Tablet Arm", "Node - Chair w/ Tablet Arm", "Non-Centrally Scheduled Room"]) assert.deepEqual(at("Desk type", words), { has: undefined, say: "Desk type", more: words });
+  for (const words of ["Fixed Tablet Arm", "Node - Chair w/ Tablet Arm", "Non-Centrally Scheduled Room", "N/A"]) assert.deepEqual(at("Desk type", words), { has: undefined, say: "Desk type", more: words });
 });

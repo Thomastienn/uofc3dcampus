@@ -102,13 +102,14 @@ function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?
     return of.length > 1 ? [{ type: "section", title: d.groups[gid].name, options: of }] : of;
   });
   return (
-    <Fold icon={CalendarCheck} hue="green" title="Book a room" defaultIsOpen
-      hint={items.length > 1 ? `${items.length} spaces here` : [facts(item), item.name !== item.label && item.name].filter(Boolean).join(" · ")}>
+    <Fold icon={CalendarCheck} hue="green" title={items.length > 1 ? "Book a space" : `Book ${item.name}`} defaultIsOpen
+      hint={items.length > 1 ? `${items.length} spaces here` : facts(item)}>
       <VStack gap={4} paddingBlockStart={3}>
         {items.length > 1 && <Selector size={size} label="Space" value={String(item.eid)} onChange={(v) => v && setEid(+v)} renderValue={(o) => o.label} options={options} />}
         <VStack gap={2}>
           {!grids ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Loading free times…</Text></HStack>
             : <Status tone={now1?.tone ?? "neutral"} icon={Clock} say={now1?.say ?? "Free times could not be loaded"} when={now1?.when} sub={items.length > 1 && <Text color="secondary">{facts(item)}</Text>} />}
+          {!grids && items.length > 1 && <Text color="secondary">{facts(item)}</Text>}
           {locked && <Text color="secondary">Locked during your booking? Call Facilities: <Link href={`tel:+1${locked.phone.replace(/\D/g, "")}`}>{locked.phone}</Link></Text>}
         </VStack>
         {grids && (slots && d.groups[item.gid].oneTap ? (

@@ -67,7 +67,6 @@ export interface Point { has: boolean | null | undefined; say: string; more?: st
 export function point([label, v]: [label: string, value: string]): Point {
   if (/^[1-9]\d*$/.test(v)) return { has: true, say: `${v} ${lower(v === "1" ? label.replace(/s$/, "") : label)}` };
   if (/^(0|no|none)(?![\w-])/i.test(v)) return { has: false, say: label };
-  if (/^n\/a$/i.test(v)) return { has: false, say: label, more: v };
   if (/^(unsure|perceived)/i.test(v)) return { has: null, say: label, more: v };
   if (!/^(yes|access|both|front|back|single|double|standard)(?![\w-])/i.test(v)) return { has: undefined, say: label, more: v };
   return { has: true, say: label, more: v.toLowerCase().replace(/^(yes|access)/, "").replace(label.toLowerCase(), "").trim() || undefined };

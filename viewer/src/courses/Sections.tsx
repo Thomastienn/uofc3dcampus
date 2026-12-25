@@ -14,7 +14,7 @@ import type { Office } from "../findings/found";
 import { OfficeLine } from "../findings/OfficeLine";
 import { size } from "../ui/Header";
 import { ui, type RoomRef } from "../ui/store";
-import { aside, instructors, MAIN, rateUrl, weekdays, when, type Meeting, type Section } from "./courses";
+import { aside, instructors, MAIN, rateUrl, WEEK, weekdays, weekOf, when, type Meeting, type Section } from "./courses";
 import { seatLines } from "./seats";
 import { guessOf, LIKELY, named, odds, type Guess, type Where } from "./where";
 
@@ -32,7 +32,6 @@ export const guessed = (where: Where | null, sections: Section[]) => [...new Map
   return g ? [{ k: s.component, g }] : [];
 });
 
-const WEEK = ["Mo", "Tu", "We", "Th", "Fr"];
 /** The week's letters, those with a class filled. week: the days marked, one set for a whole list, so its times line up. */
 function Days({ days, week }: { days: string; week: string[] }) {
   const on = days.match(/../g)!;
@@ -90,7 +89,7 @@ function Row({ s, week, cleared, today, offices, onRoom }: Props & { s: Section;
 /** One kind's sections. open: where a phone's sheet opens to. */
 function Kind({ k, list, open, ...rest }: Props & { k: string; list: Section[]; open: boolean }) {
   const [all, setAll] = useState(false), guess = guessed(rest.where, list)[0]?.g;
-  const week = [...WEEK, ...["Sa", "Su"].filter((d) => list.some((s) => s.meetings.some((m) => m.days?.includes(d))))];
+  const week = weekOf(list);
   const shown = all || list.length <= FEW + 1 ? list : list.slice(0, FEW);
   return (
     <VStack gap={1} hAlign="stretch" data-peek={open ? "open" : undefined}>

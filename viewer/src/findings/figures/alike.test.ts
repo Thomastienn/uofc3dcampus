@@ -41,6 +41,12 @@ test("what fits no pattern stays as it is", () => {
   assert.deepEqual(alike([f("Planned", "A"), f("Planned", "B"), f("Planned", "C")]).blocks.length, 3);
 });
 
+test("a guess among facts keeps its tag: it is not in one table with them", () => {
+  const blocks = alike([f("Lanes open at 8:00", 2, { mark: "guess" }), ...["9:00", "10:00", "11:00"].map((t, i) => f(`Lanes open at ${t}`, i))]).blocks;
+  assert.equal(blocks.length, 2);
+  assert.equal((blocks[0] as Figure).mark, "Guess");
+});
+
 test("a sentence three or more share is said once, and no fact is lost", () => {
   const { blocks, notes } = alike([f("Snow", 1, { note: "Two stations. Read daily.", asOf: "2030" }), f("Rain", 2, { note: "Two stations.", asOf: "2030" }), f("Wind", 3, { note: 'Two stations. It noted: "Broken. Fixed."', asOf: "2030" }), f("Sun", 4)]);
   assert.deepEqual(notes, []);
@@ -54,7 +60,7 @@ test("a list in one value is rows, with bars for plain amounts only", () => {
   assert.deepEqual(rows("halls 75%, stairs 5%"), [["Halls", "75%", 0.75], ["Stairs", "5%", 0.05]]);
   assert.deepEqual(rows("Tier 1: 1,000; Tier 2: 500"), [["Tier 1", "1,000", 1], ["Tier 2", "500", 0.5]]);
   assert.deepEqual(listOf(f("x", "Cells $2 million, 9 awards; Rocks, all $500 thousand, 1 award")), [{ name: "Cells", say: "$2 million", more: "9 awards", share: 1 }, { name: "Rocks, all", say: "$500 thousand", more: "1 award", share: 0.25 }]);
-  assert.deepEqual(rows("Help desk (204); Lab (A B) (12)"), [["Help desk", "204", undefined], ["Lab (A B)", "12", undefined]], "in brackets it may be a room");
+  assert.deepEqual(rows("Help desk (204); Lab (A B) (12)"), [["Help desk", "(204)", undefined], ["Lab (A B)", "(12)", undefined]], "in brackets it may be a room");
   assert.deepEqual(rows("Wing A: 1968; Wing B: 1982"), [["Wing A", "1968", undefined], ["Wing B", "1982", undefined]], "a year is no amount");
   for (const v of ["Opened by 1970, at a cost of $672,000", "Free, 24 hours a day: call 555", "76 of 243, Mon 11:30", "One thing"]) assert.equal(rows(v), undefined, v);
 });
@@ -71,4 +77,7 @@ test("a closed heading's line fits a phone whole", () => {
   assert.equal(hint(part("Study places open late", "a"), part("Safety", "b"), part("Walks", "c")), "Study places open late, 2 more");
   assert.equal(hint(part("Pools", "Lanes")), "Lanes: 12");
   assert.equal(hint(part("Pools", "Outside doors that open by themselves or by a button")), "Pools");
+  const near = (value: string) => hintOf({ title: "x", parts: [{ topic: "t", title: "Walks", findings: [f("Nearest washroom", value)] }] });
+  assert.equal(near("AB 227W, floor 02, under a minute"), "Nearest washroom: AB 227W, floor 02"); // which one counts more than the time
+  assert.equal(near("Stevenson, Raines, Barrett, Hutton and Seton"), "Nearest washroom"); // a list is never cut short: it would read as whole
 });
