@@ -199,7 +199,7 @@ def build_floor(g, floor, xf, plan, usual, onward, guess=False, doors=(), outs=(
         i, j = keys.index(t["space"]), keys.index(t["to"]) if "to" in t else None
         if i in closed or any(i in (a, b) and (b >= len(vals) if j is None else j in (a, b)) and math.dist(at, t["at"]) < ONE_DOOR for a, b, *at in drawn):
             continue  # the outlines give it too: which gaps a trace of a scan leaves open changes with its other lines
-        door(i, j if j is not None else len(vals) + min(every, key=lambda k: tight[k].distance(Point(t["at"]))), Point(t["at"]))
+        door(i, j if j is not None else len(vals) + min(every, key=lambda k: tight[k].distance(Point(t["at"]))), Point(t["at"]), **({"guess": True} if t.get("guess") else {}))
 
     # corridor to corridor: a door leaf in each doorway where two corridors' outlines meet (doors across a corridor);
     # open floor between them stays open, the walk is one part either way

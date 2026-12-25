@@ -56,6 +56,8 @@ def test_a_door_read_by_eye_joins_the_room_it_names_and_is_not_made_twice():
     rooms = ("101", "room", 0, 2.3, 10, 8), ("102", "room", 10.3, 2.3, 20, 8)
     read = [{"space": "B/F01/101", "at": [5, 2.2]}, {"space": "B/F01/102", "to": "B/F01/101", "at": [10.1, 7]}]
     assert doors(built(HALL, *rooms, doors=read)) == [("101-102", 10, 7, False), ("101-hall", 5, 2, False)]
+    read[0]["guess"] = True  # no source draws it
+    assert doors(built(HALL, *rooms, doors=read)) == [("101-102", 10, 7, False), ("101-hall", 5, 2, True)]
     gap = [[[0, 2], [4, 2]], [[6, 2], [40, 2]]]
     assert len(doors(built(HALL, ("101", "room", 0, 1.9, 20, 8), walls=gap, doors=[{"space": "B/F01/101", "at": [5.5, 2]}]))) == 1
 
