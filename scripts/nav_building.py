@@ -12,7 +12,7 @@ from shapely.geometry import LineString, Point
 
 import nav_guess
 from nav_access import STAFF
-from nav_doors import DOOR_MIN, OPEN, WALK, both, doorway, openings, outlines, side
+from nav_doors import DOOR_MIN, OPEN, SHUT, WALK, across, openings, outlines
 from nav_geometry import CLEAR, bends, cuts, facing, lookout, mend, on_top, polygon, sees, shared_wall, skeleton, step_lines, treads
 
 WALL = 0.5  # m, gap between neighbouring space polygons still counted as one wall
@@ -213,11 +213,12 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
     # open floor between them stays open, the walk is one part either way
     for a, p in enumerate(cors):
         for q in cors[a + 1:]:
-            found = both(p, q) if shapely.dwithin(p, q, OPEN) else []
-            for length, mid, ang in (r for r in found if doorway(plan, side(p), side(q), *r, strict=True)):
-                part = next((c for c in corridor if c[0].contains(mid)), None)
-                if part is not None:
-                    attach(mid, g.node(fid, (mid.x, mid.y), "door", **leaf(p, mid, ang, length)), *part)
+            for length, mid, ang in across(plan, p, q, shut="walls" not in floor):
+                on = [c for c, part in zip(corridor, solid) if shapely.dwithin(part, mid, SHUT)]  # both corridors, where they are two parts
+                if on:
+                    d = g.node(fid, (mid.x, mid.y), "door", **leaf(p, mid, ang, length))
+                    for part in on:
+                        attach(mid, d, *part)
 
     # corridor pieces a wall apart with no way between them on this floor (the wall is a threshold or glazing line the plan
     # draws, or its door is not drawn): guess an opening on their longest close stretch. Their centrelines stay apart
