@@ -52,6 +52,52 @@ def test_stair_with_no_free_floor_still_gets_a_shaft():
     assert min(xs) <= 145 and max(xs) >= 195 and min(ys) <= 45 and max(ys) >= 95  # ~3 m square
 
 
+def crosses(walls, x, y0=30, y1=110):
+    """Does a traced wall run along x between y0 and y1 (px)?"""
+    return any(abs(a - x) < 4 and abs(b - x) < 4 and min(p, q) < y1 and max(p, q) > y0 for a, p, b, q in walls)
+
+
+@pytest.mark.parametrize("colour,width,wall", [((0, 0, 255), 2, False), ((200, 200, 200), 4, True), ((200, 200, 200), 1, False), ((230, 200, 180), 4, False)])
+def test_which_line_across_a_room_is_a_wall(colour, width, wall):
+    """Red parts two numbers of one open floor (HNSC); thick light grey is glass (MTH), thin is a pattern, blue is the screenshot's own."""
+    img = np.full((140, 240, 3), 255, np.uint8)
+    cv2.rectangle(img, (20, 20), (220, 120), (0, 0, 0), 2)
+    cv2.line(img, (120, 20), (120, 120), colour, width)
+    rooms, walls = tr.trace(img, {"101": (60, 70), "102Z": (180, 70)}, MPX)
+    assert crosses(walls, 120) == wall and crosses(walls, 220)
+    if colour == (0, 0, 255):  # both numbers reach the line and no gap is left between them
+        assert max(x for x, _ in rooms["101"]) >= 118 and min(x for x, _ in rooms["102Z"]) <= 122
+
+
+def test_a_floor_read_by_eye_lies_over_the_traced_one():
+    """One open room: a strip of it is hall 103Z, a corner is open to the floor below, and one line in it is no wall."""
+    img = np.full((140, 340, 3), 255, np.uint8)
+    cv2.rectangle(img, (20, 20), (320, 120), (0, 0, 0), 2)
+    cv2.line(img, (120, 20), (120, 120), (0, 0, 0), 1)
+    box = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]  # noqa: E731
+    areas = [("open", box(117, 24, 123, 117)), ("103Z", box(120, 20, 200, 120)), ("none", box(260, 20, 320, 120))]
+    rooms, walls = tr.trace(img, {"101": (60, 70), "102": (230, 70)}, MPX, tr.filled(box(20, 20, 320, 120), img.shape[:2]), areas)
+    grow = tr.GROW_M / MPX + 2
+    for name, (lo, hi) in {"101": (20, 120), "103Z": (120, 200), "102": (200, 260)}.items():
+        xs = [x for x, _ in rooms[name]]
+        assert abs(min(xs) - lo) <= grow and abs(max(xs) - hi) <= grow, (name, min(xs), max(xs))
+    assert set(rooms) == {"101", "102", "103Z"}  # no rim of the void is left as a hall
+    assert not crosses(walls, 120)
+
+
+def test_the_printed_numbers_are_no_walls():
+    """A number as wide as its hall does not cut the hall in two; a wall that touches it stays."""
+    if not shutil.which("tesseract"):
+        pytest.skip("tesseract not installed")
+    img = np.full((200, 400, 3), 255, np.uint8)
+    cv2.rectangle(img, (10, 80), (390, 116), (0, 0, 0), 2)
+    for name, at in {"101": (60, 50), "104Y": (60, 160), "105": (260, 160), "102Z": (200, 106)}.items():
+        cv2.putText(img, name, at, cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2)
+    _, printed = tr.ocr_labels(img)
+    assert printed[90:108, 200:250].any() and not printed[78:83].any() and not printed[114:119].any()
+    assert (np.where(printed[..., None], 255, img)[84:113, 14:386] > 200).all()
+
+
 def test_ocr_reads_room_numbers_printed_in_the_image():
     """Numbers baked into the image (no vector text) are read back with their positions."""
     if not shutil.which("tesseract"):
@@ -62,7 +108,7 @@ def test_ocr_reads_room_numbers_printed_in_the_image():
     want = {"101": (60, 60), "102Z": (260, 60), "104Y": (60, 150), "105": (260, 150)}
     for name, (x, y) in want.items():
         cv2.putText(img, name, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2)
-    got = tr.ocr_labels(img)
+    got, _ = tr.ocr_labels(img)
     assert set(got) == set(want), got
     for name, (x, y) in want.items():  # putText anchors bottom-left; centre is up and right
         assert x < got[name][0] < x + 60 and y - 15 < got[name][1] < y, (name, got[name])

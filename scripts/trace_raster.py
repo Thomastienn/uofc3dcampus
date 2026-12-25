@@ -6,13 +6,16 @@ rewrites the building files without these. Then bake and build_graph.py treat th
 
 Only the walls of these pages are an image; their room numbers are vector text. Pages without
 vector room numbers (MTH, ENE, HNSC: numbers baked into the image) get them by OCR (tesseract CLI);
-those spaces have no labelId and their centroid is where OCR read the number. So:
+those spaces have no labelId and their centroid is where OCR read the number. What a scan does not
+tell the script (a number misread, a void, a line that is no wall) is read by eye in trace_manual.json,
+whose note says how. So:
 - spaces: each room number seeds a region of the free (white) floor; regions grow until they meet,
   which happens at narrow places such as doorways. Kind comes from the label suffix. These spaces
   have no shapeIds (no path draws them); centroid is where the number is printed. Open-plan
   workstation labels (no walls around them) get blob-shaped regions: fine for search and routing,
   so the viewer does not draw walls from these polygons.
-- walls: long straight ink lines (walls, partitions; furniture edges are shorter), as segments.
+- walls: long straight ink lines (walls, partitions; furniture edges are shorter), as segments. Thick
+  light-grey lines are glass walls (MTH). Red ones (HNSC) part the numbers of one open floor: no walls.
 """
 
 import functools
@@ -36,7 +39,7 @@ from floorplan_geom import area_centroid, rnd  # noqa: E402
 from floorplan_semantics import ROOM_LABEL, SUFFIX_KIND  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-AREAS = json.loads((DATA / "trace_manual.json").read_text())["floors"]  # {floor id: {number or "none": [two corners or a ring, page points]}}
+AREAS = json.loads((DATA / "trace_manual.json").read_text())["floors"]  # {floor id: {number, "open" or "none": [two corners or a ring, page points]}}
 INK = 160  # grey below this is a drawn line
 LINE = 230  # any linework, light grey too: outlines parts of a building joined only by light lines (MTH)
 GLASS_M = 0.15  # light grey this thick is a glass wall (MTH); thinner it marks a void, a row of seats or a change of floor
@@ -61,12 +64,13 @@ def disk(m, mpx):
 
 
 def ocr_labels(img):
-    """Room numbers printed in a BGR plan -> {text: (x, y) px of the number's centre}."""
+    """Room numbers printed in a BGR plan -> {text: (x, y) px of the number's centre}, bool mask of the print itself."""
     dark = (img.max(axis=2) < 100).astype(np.uint8)  # numbers are black; grey/red linework is lighter
     h = cv2.connectedComponentsWithStats(dark)[2][1:, 3]
     ch = int(np.bincount(h[(h >= 5) & (h <= 40)]).argmax())  # commonest blob height = character height
     line = np.ones((1, int(1.5 * ch)), np.uint8)  # cut long lines off characters that touch them
-    dark &= ~(cv2.morphologyEx(dark, cv2.MORPH_OPEN, line) | cv2.morphologyEx(dark, cv2.MORPH_OPEN, line.T))
+    lines = cv2.morphologyEx(dark, cv2.MORPH_OPEN, line) | cv2.morphologyEx(dark, cv2.MORPH_OPEN, line.T)
+    dark &= ~lines
     _, lab, st, _ = cv2.connectedComponentsWithStats(dark)
     chars = np.r_[False, (st[1:, 3] >= 0.8 * ch) & (st[1:, 3] <= ch + 2) & (st[1:, 2] <= 1.5 * ch)][lab].astype(np.uint8)
     words = cv2.connectedComponentsWithStats(cv2.dilate(chars, np.ones((1, ch // 2 * 2 + 1), np.uint8)))[2][1:, :4]
@@ -94,19 +98,52 @@ def ocr_labels(img):
     for m, (x, y, w, h) in ms:
         if m[1] == storey:  # a stray first digit is a misread (a wall read as 4, a cut-off number)
             found.setdefault(m[0], []).append((int(x + w // 2), int(y + h // 2)))
-    return {t: ps[0] for t, ps in found.items() if len(ps) == 1}  # read in two places: one is a misread
+    printed = np.zeros(dark.shape, np.uint8)
+    for i, t in reads.items():
+        if i < len(words) and re.search(r"\d\d", t):  # a door arc or a stair tread reads as one letter
+            x, y, w, h = words[i]
+            printed[max(0, y - 1):y + h + 1, max(0, x - 1):x + w + 1] = 1
+    printed &= cv2.dilate(chars, np.ones((3, 3), np.uint8)) & ~lines
+    return {t: ps[0] for t, ps in found.items() if len(ps) == 1}, printed > 0  # read in two places: one is a misread
+
+
+def filled(ring, shape):
+    return cv2.fillPoly(np.zeros(shape, np.uint8), [np.int32(ring)], 1) > 0
+
+
+def lay_by_hand(owner, names, areas, solid, mpx):
+    """Lays the areas read by eye over the traced floor: owner (pixel -> 1-based index into names) and names change."""
+    laid = np.zeros(owner.shape, bool)
+    for name, ring in areas:
+        if name == "open":
+            continue
+        on = filled(ring, owner.shape)
+        if name != "none":
+            on &= ~solid  # thin lines are treads, seats, a number OCR missed
+            if name not in names:
+                names.append(name)
+        owner[on] = names.index(name) + 1 if name != "none" else 0
+        laid |= on
+    for i, name in enumerate(names, 1):  # the rim left of a floor that was laid over is none
+        had = (owner == i) & ~laid
+        left = cv2.morphologyEx(had.astype(np.uint8), cv2.MORPH_OPEN, disk(OPEN_M, mpx)) > 0
+        if isinstance(name, int) and left.sum() * mpx ** 2 < HALL_M2:
+            left[:] = False
+        owner[had & ~left] = 0
 
 
 def trace(img, labels, mpx, allowed=None, areas=()):
     """img: BGR plan; labels: {text: (x, y) px}; mpx: metres per pixel; allowed: bool mask of where
-    the building may be (None = anywhere); areas: [(text or None, ring px)] read by eye (trace_manual.json):
-    the floor that number holds, None where there is no floor; a later one lies on top of those before it.
-    -> rooms {text: polygon px}, walls [(x0, y0, x1, y1) px]."""
+    the building may be (None = anywhere); areas: [(number, "open" or "none"; ring px)] read by eye, see
+    trace_manual.json. -> rooms {text: polygon px}, walls [(x0, y0, x1, y1) px]."""
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    zone = img[..., 2].astype(int) - img[..., :2].max(axis=2) > RED  # where two numbers of one open floor meet (HNSC): no wall
+    zone = img[..., 2].astype(int) - img[..., :2].max(axis=2) > RED  # where two numbers of one open floor meet: no wall
+    for _, ring in (a for a in areas if a[0] == "open"):
+        zone |= filled(ring, gray.shape) & (gray < LINE)
     ink = (gray < INK) & ~zone
-    glass = cv2.morphologyEx(((gray < LINE) & ~zone).astype(np.uint8), cv2.MORPH_OPEN, np.ones((max(2, round(GLASS_M / mpx)),) * 2, np.uint8)) > 0
-    glass &= cv2.dilate(ink.astype(np.uint8), disk(OPEN_M, mpx)) == 0  # not the soft edge of a dark line; the gap this leaves closes with OPEN_M
+    neutral = np.ptp(img, axis=2) < 12  # MT's pages are screenshots with a strip of blue toolbar in them
+    solid = cv2.morphologyEx(((gray < LINE) & neutral & ~zone).astype(np.uint8), cv2.MORPH_OPEN, np.ones((max(2, round(GLASS_M / mpx)),) * 2, np.uint8)) > 0
+    glass = solid & (cv2.dilate(ink.astype(np.uint8), disk(OPEN_M, mpx)) == 0)  # not the soft edge of a dark line; the gap this leaves closes with OPEN_M
     opened = lambda wall: cv2.morphologyEx((~wall).astype(np.uint8), cv2.MORPH_OPEN, disk(OPEN_M, mpx)) > 0  # noqa: E731
     free = opened(ink | glass)
     # building = biggest blob of linework, door gaps closed, holes filled
@@ -144,13 +181,8 @@ def trace(img, labels, mpx, allowed=None, areas=()):
     _, (iy, ix) = ndimage.distance_transform_edt(~cores, return_indices=True)
     area, _ = ndimage.label(free)
     owner = np.where(free & (area == area[iy, ix]), seed[iy, ix], 0)
-    for name, ring in areas:
-        if name and name not in names:
-            names.append(name)
-        on = cv2.fillPoly(np.zeros(ink.shape, np.uint8), [np.int32(ring)], 1) > 0
-        if name and SUFFIX_KIND.get(name[-1]) not in ("stair", "elevator"):  # those are all lines
-            on &= free
-        owner[on] = names.index(name) + 1 if name else 0
+    if areas:
+        lay_by_hand(owner, names, areas, solid, mpx)
 
     rooms, half = {}, int(SHAFT_M / 2 / mpx)
     shafts = [n for n in labels if SUFFIX_KIND.get(n[-1]) in ("stair", "elevator")]
@@ -204,12 +236,15 @@ def trace_floor(floor, fit):
             label_ids[name] = t["id"], [rnd((b[0] + b[2]) / 2), rnd((b[1] + b[3]) / 2)]
     crop = img[c0[1]:c1[1], c0[0]:c1[0]]
     if not texts:
-        labels = ocr_labels(crop)
+        labels, printed = ocr_labels(crop)
+        crop = np.where(printed[..., None], 255, crop).astype(np.uint8)  # a number is no wall: it cuts a narrow hall in two
         label_ids = {name: (None, to_pt(x, y)) for name, (x, y) in labels.items()}
     if not labels:
         return False
-    areas = [(name if name != "none" else None, [to_px(x, y) for x, y in ([s[0], [s[1][0], s[0][1]], s[1], [s[0][0], s[1][1]]] if len(s) == 2 else s)])
-             for name, shapes in AREAS.get(floor["id"], {}).items() for s in shapes]
+    by_hand = AREAS.get(floor["id"], {})
+    labels = {name: at for name, at in labels.items() if by_hand.get(name) != []}  # misread
+    areas = [(name, [to_px(x, y) for x, y in ([s[0], [s[1][0], s[0][1]], s[1], [s[0][0], s[1][1]]] if len(s) == 2 else s)])
+             for name, shapes in by_hand.items() for s in shapes]
     allowed = None
     if fit["y"] >= 0:  # basements may reach past the building above
         c, s, (ox, oy), m = math.cos(fit.get("rot", 0)), math.sin(fit.get("rot", 0)), fit["origin"], fit["mpp"]
