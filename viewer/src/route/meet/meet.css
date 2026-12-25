@@ -38,3 +38,10 @@
 .ui-ask:focus {
   outline: none;
 }
+/* Explore 3D has no column of cards: under its top row */
+.ui-meet-chip.explore {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 4.5rem);
+  right: var(--spacing-3);
+  z-index: 5;
+}

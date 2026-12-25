@@ -13,7 +13,7 @@ import { reach } from "../reach/live";
 import { dots } from "./dots";
 import { colour, meet } from "./live";
 import { middle } from "./middle";
-import type { At } from "./talk";
+import type { At } from "./room/talk";
 
 const LIFT = 0.5; // m over the floor or ground, as the route line
 const AROUND = 120; // m shown each way around someone who stands alone, so their building and the ones beside it are in view

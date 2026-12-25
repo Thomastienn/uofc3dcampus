@@ -3,9 +3,9 @@
 import { actions, type Spot, type UIState } from "../../ui/store.ts";
 import { beacon, whereNow } from "./beacon.ts";
 import type { Meeting } from "./fairest.ts";
-import { mine, myName, noteMine, noteName, secret } from "./share.ts";
-import { line, type Line } from "./socket.ts";
-import { FULL, KINDS, type At, type KindId, type News, type Someone } from "./talk.ts";
+import { left, mine, myName, noteMine, noteName, secret } from "./share.ts";
+import { line, type Line } from "./room/socket.ts";
+import { FULL, KINDS, type At, type KindId, type News, type Someone } from "./room/talk.ts";
 
 /** Each person's colour by their number, on the map and in the rows, all readable under white: the route's orange first, never the position's
  *  blue. Their name or number always stands with it. */
@@ -25,12 +25,16 @@ export interface MeetState {
   /** "Share my location" is being asked. */
   ask: boolean;
   sharing: boolean;
+  /** The user has stopped, and the room has not said yet that they are out: with no line, the others still see where they were. */
+  leaving: boolean;
+  /** There was no place for the user among those who share. */
+  full: boolean;
   /** msg: why there is nothing to list. found: fairest first. who: whose walks each holds, by number. picked: the one all of them go to. */
   busy: boolean; msg: string; found: Meeting<Spot>[]; who: number[]; picked: Meeting<Spot> | null;
   /** The place the user asked the way to (spotKey), to tell them when it is another. */
   went: string | null;
 }
-const none: MeetState = { on: false, id: "", news: null, skew: 0, lost: false, ended: "", ask: false, sharing: false, busy: false, msg: "", found: [], who: [], picked: null, went: null };
+const none: MeetState = { on: false, id: "", news: null, skew: 0, lost: false, ended: "", ask: false, sharing: false, leaving: false, full: false, busy: false, msg: "", found: [], who: [], picked: null, went: null };
 let state = none;
 const subs = new Set<() => void>();
 const set = (s: Partial<MeetState>) => {
@@ -51,35 +55,51 @@ export function silent(p: Someone, { skew }: Pick<MeetState, "skew">, now = Date
   return ms < SILENT ? 0 : Math.max(1, Math.round(ms / 60_000));
 }
 
-let wire: Line | null = null, stopBeacon = () => {}, ticking: ReturnType<typeof setInterval> | undefined, key = "", still: At | null = null;
-function hangUp() {
+/** A line to a room. out: the key of the user's part there once they stopped: said again after every drop, on a line of its own if Meet is
+ *  closed, until the room has taken them out. */
+interface Call { line: Line; out: string }
+let call: Call | null = null, stopBeacon = () => {}, ticking: ReturnType<typeof setInterval> | undefined, key = "", still: At | null = null;
+const leave = (c: Call, out: string) => ((c.out = out), c.line.send({ t: "out", key: out }));
+/** out: the key to be taken out of the room, if the user is in it. */
+function hangUp(out = "") {
   stopBeacon();
-  wire?.close();
   clearInterval(ticking);
-  wire = null;
+  if (call && out) leave(call, out);
+  else if (!call?.out) call?.line.close();
+  call = null;
 }
 /** Tell the room who and where the user is, now and after each time the line was down. */
-const say = () => state.sharing && wire?.send({ t: "in", key, name: myName(), pos: still ?? whereNow() });
+const say = () => state.sharing && call?.line.send({ t: "in", key, name: myName(), pos: still ?? whereNow() });
 function dial(id: string, fresh: KindId | null) {
-  wire = line(id, fresh, {
-    open: say,
-    news(news) {
-      if (state.sharing) noteMine({ id, key, until: news.until, still });
-      set({ news, skew: news.now - Date.now(), lost: false });
+  const c: Call = (call = { out: "", line: line(id, fresh, {
+    open() {
+      if (c.out) leave(c, c.out);
+      if (c === call) say();
     },
-    lost: () => set({ lost: true }),
+    news(news) {
+      if (news.said === "left") c.out = "";
+      if (c !== call) return void (c.out || c.line.close());
+      const full = news.said === "full";
+      if (full) stopBeacon();
+      if (state.sharing) noteMine(full ? null : { id, key, until: news.until, still });
+      set({ news, skew: news.now - Date.now(), lost: false, leaving: !!c.out, ...(full && { full, sharing: false }) });
+    },
+    lost: () => c === call && set({ lost: true }),
     over(code) {
+      if (c !== call) return;
       hangUp();
       if (state.sharing) noteMine(null);
-      set({ ended: code === FULL ? "full" : "over", sharing: false, ask: false, lost: false });
+      set({ ended: code === FULL ? "full" : "over", sharing: false, leaving: false, ask: false, lost: false });
     },
-  });
+  }) });
   ticking = setInterval(() => set({}), 10_000); // "last seen 2 min ago" goes on when nobody says anything
 }
 function send() {
   stopBeacon();
-  stopBeacon = beacon(still, (pos) => wire?.send({ t: "at", pos }));
+  stopBeacon = beacon(still, (pos) => call?.line.send({ t: "at", pos }));
 }
+/** The key of the user's part in the meeting that is open, "" when they have none. */
+const part = () => { const m = mine(); return state.sharing ? key : m && m.id === state.id ? m.key : ""; };
 
 export const meet = {
   get: () => state,
@@ -87,19 +107,21 @@ export const meet = {
     subs.add(f);
     return () => void subs.delete(f);
   },
-  /** A new one, or the one this phone still shares in (its page was closed or thrown away). Its room is made when the user shares. */
+  /** A new one, or the one the user is still in. Its room is made when they share. */
   start() {
+    if (state.id && !state.ended) return;
     const m = mine();
     if (m) return meet.join(m.id);
     hangUp();
     set({ ...none, on: true, ask: true });
   },
-  /** A meeting's link. Someone who shares in it already goes on, anyone else is asked. */
+  /** A meeting's link. A page that was reloaded goes on sharing; anyone else is asked, also the same person in a new tab. */
   join(id: string) {
-    const m = mine(), back = m?.id === id;
-    hangUp();
+    if (id && state.id === id && !state.ended) return;
+    hangUp(part());
     if (!id) return set({ ...none, on: true, ended: "over" });
-    (key = back ? m.key : ""), (still = back ? m.still : null);
+    const m = mine(), same = m?.id === id, back = same && left() === id;
+    (key = same ? m.key : ""), (still = back ? m.still : null);
     set({ ...none, on: true, id, sharing: back, ask: !back });
     dial(id, null);
     if (!back) return;
@@ -109,8 +131,10 @@ export const meet = {
   /** Ends the user's part: the others no longer see them. */
   close() {
     if (!state.on) return;
-    meet.stop();
-    hangUp();
+    const out = part();
+    if (out) noteMine(null);
+    hangUp(out);
+    key = "";
     set(none);
   },
   /** Share from now on: where the phone is, or `at`, a place picked by hand. */
@@ -118,8 +142,8 @@ export const meet = {
     noteName(name);
     still = at;
     key ||= secret();
-    set({ sharing: true, ask: false });
-    if (wire) say();
+    set({ sharing: true, full: false, ask: false });
+    if (call) say();
     else {
       const id = secret();
       set({ id });
@@ -129,17 +153,17 @@ export const meet = {
   },
   /** Stop sharing, and watch the others only. */
   stop() {
-    if (!state.sharing) return;
+    if (!state.sharing || !call) return;
     stopBeacon();
-    wire?.send({ t: "out" });
     noteMine(null);
+    set({ sharing: false, leaving: true });
+    leave(call, key);
     key = "";
-    set({ sharing: false });
   },
   setAsk: (ask: boolean) => (ask || state.id ? set({ ask }) : meet.close()),
-  setKind: (kind: KindId) => wire?.send({ t: "kind", kind }),
+  setKind: (kind: KindId) => call?.line.send({ t: "kind", kind }),
   /** The place, for all of them. hand: the user's own pick, not the search's for `rev`. */
-  pick: (pick: string, rev: number, hand: boolean) => wire?.send({ t: "pick", pick, rev, hand }),
+  pick: (pick: string, rev: number, hand: boolean) => call?.line.send({ t: "pick", pick, rev, hand }),
   went: (went: string | null) => set({ went }),
   /** The search's word (layer.ts). */
   say: (s: Pick<MeetState, "busy" | "msg" | "found" | "picked" | "who">) => set(s),

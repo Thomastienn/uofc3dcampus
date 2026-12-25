@@ -15,7 +15,7 @@
     { "name": "REPORT_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
     { "name": "MEET_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
   ],
-  // /api/meet/<id>: a room per meeting (src/route/meet/room.ts), deleted after 2 hours. The free plan has 100,000 requests a day (20 messages count as
+  // /api/meet/<id>: a room per meeting (src/route/meet/room/room.ts), deleted after 2 hours. The free plan has 100,000 requests a day (20 messages count as
   // one) and 13,000 GB-s, about 28 hours of open rooms (Dec 2026); past them a meeting does not open, and the rest of the site goes on
   "durable_objects": { "bindings": [{ "name": "MEET", "class_name": "MeetRoom" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MeetRoom"] }],

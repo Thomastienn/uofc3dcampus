@@ -230,7 +230,7 @@ export function App() {
   const layers: typeof cards = [[reporting, report.close], [party.ask, () => meet.setAsk(false)], [s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
     [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
   useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
-  if (s.explore) return <ExplorerHUD game={s.explore} narrow={narrow} />;
+  if (s.explore) return <><ExplorerHUD game={s.explore} narrow={narrow} />{party.sharing && <MeetChip m={party} routed={false} onBack={() => (actions.setExplore(false), backToMeet())} explore />}</>;
 
   return (
     <>

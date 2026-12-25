@@ -1,7 +1,7 @@
 // A meeting's room: one Cloudflare Durable Object per meeting (wrangler.jsonc MEET), which passes on where everyone is while they walk. It keeps
 // the latest position of each and no earlier one, and deletes everything 2 hours after it was opened, or once nobody is left in it.
 // Under vite the same class runs on roomHere.ts. Never log a message: it holds names and positions.
-import type { Limit } from "../../report/receive.ts";
+import type { Limit } from "../../../report/receive.ts";
 import { FULL, kindOf, LASTS, MAX_OPEN, MAX_PEOPLE, OVER, readSay, ROOM, type KindId, type Meet, type News, type Say, type Someone } from "./talk.ts";
 
 /** What is used of Cloudflare's sockets, storage and object namespace. */
@@ -81,12 +81,13 @@ export class MeetRoom {
     const key = ws.deserializeAttachment();
     return this.room?.people.find((p) => p.key === key);
   };
-  private tell(gone?: Socket) {
+  /** The news for everyone but a socket that is `gone`; `said` goes to one of them alone. */
+  private tell(gone?: Socket, to?: Socket, said?: News["said"]) {
     if (!this.room) return; // the last one left while this was being saved
     const { people, ...meet } = this.room, open = this.ctx.getWebSockets().filter((s) => s !== gone), now = Date.now();
     const all = people.map(({ n, name, pos, at }): Someone => ({ n, name, pos, at })), watching = open.filter((s) => !this.who(s)).length;
     for (const ws of open) {
-      const news: News = { ...meet, now, people: all, you: this.who(ws)?.n ?? null, watching };
+      const news: News = { ...meet, now, people: all, you: this.who(ws)?.n ?? null, watching, ...(ws === to && { said }) };
       try { ws.send(JSON.stringify(news)); } catch {} // closing already
     }
   }
@@ -102,14 +103,17 @@ export class MeetRoom {
   private async hear(ws: Socket, m: Say, r: Kept, now: number) {
     let p = this.who(ws);
     if (m.t === "in") {
-      ws.serializeAttachment(m.key);
+      if (p && p.key !== m.key) return; // one phone, one person
       p = r.people.find((x) => x.key === m.key);
+      const same = p?.name === m.name;
       if (!p) {
         const n = Array.from({ length: MAX_PEOPLE }, (_, i) => i + 1).find((i) => !r.people.some((x) => x.n === i));
-        if (!n) return ws.serializeAttachment(null), this.tell(); // full: `you` stays null
+        if (!n) return this.tell(undefined, ws, "full");
         r.people.push((p = { n, key: m.key, name: "", pos: null, at: now, placed: false }));
       }
       p.name = m.name;
+      ws.serializeAttachment(m.key);
+      if (!same) await this.save(now);
     }
     if (m.t === "in" || m.t === "at") {
       if (!p || (m.t === "at" && now - p.at < SOON)) return;
@@ -117,11 +121,12 @@ export class MeetRoom {
       // one more to meet: the place is found again, once per person, however often their fix leaves campus and comes back
       const news = !!m.pos && !p.placed;
       if (news) (p.placed = true), r.rev++;
-      if (news || m.t === "in" || now - this.saved >= SAVE) await this.save(now);
+      if (news || now - this.saved >= SAVE) await this.save(now);
     } else if (m.t === "out") {
-      if (!p) return;
-      r.people = r.people.filter((x) => x !== p); // the place stays: the others may be there already
-      await this.save();
+      const left = r.people.filter((x) => x.key !== m.key), gone = left.length < r.people.length;
+      r.people = left; // the place stays: the others may be there already
+      if (gone) await this.save();
+      return this.tell(undefined, ws, "left");
     } else if (m.t === "kind") {
       if (!p || m.kind === r.kind) return;
       Object.assign(r, { kind: m.kind, pick: null, hand: false, rev: r.rev + 1 });

@@ -1,42 +1,44 @@
 // This phone against a real room, over a stand-in for the browser's WebSocket.
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import type { Socket } from "./room.ts";
-import { roomHere } from "./roomHere.ts";
-import { OVER, type News } from "./talk.ts";
+import type { Socket } from "./room/room.ts";
+import { roomHere } from "./room/roomHere.ts";
+import { OVER, type News } from "./room/talk.ts";
 
-const store = new Map<string, string>(), events = new EventTarget();
+const store = new Map<string, string>(), tab = new Map<string, string>(), events = new EventTarget();
 let at = roomHere(), dialled: string[] = [], down = false, line: { drop(): void } | null = null;
 class Wire {
   readyState = 0;
   onopen?: () => void; onmessage?: (e: { data: string }) => void; onclose?: (e: { code: number }) => void;
   private kept: unknown = null;
+  private at = at;
   private there: Socket = { send: (data) => this.readyState === 1 && this.onmessage?.({ data }), close: (code = 1005) => this.end(code), serializeAttachment: (v) => void (this.kept = v), deserializeAttachment: () => this.kept };
   constructor(url: string) {
     dialled.push(url);
-    line = { drop: () => (void at.leave(this.there), this.end(1006)) };
+    line = { drop: () => (void this.at.leave(this.there), this.end(1006)) };
     queueMicrotask(() => {
       if (down) return this.end(1006);
       this.readyState = 1;
-      void at.enter(this.there, url.includes("new=food") ? "food" : null).then(() => this.readyState === 1 && this.onopen?.());
+      void this.at.enter(this.there, url.includes("new=food") ? "food" : null).then(() => this.readyState === 1 && this.onopen?.());
     });
   }
-  send(s: string) { void at.room.webSocketMessage(this.there, s); }
-  close() { if (this.readyState < 2) void at.leave(this.there), this.end(1000); }
+  send(s: string) { void this.at.room.webSocketMessage(this.there, s); }
+  close() { if (this.readyState < 2) void this.at.leave(this.there), this.end(1000); }
   private end(code: number) { if (this.readyState < 3) (this.readyState = 3), this.onclose?.({ code }); }
 }
 Object.assign(globalThis, {
+  sessionStorage: { getItem: (k: string) => tab.get(k) ?? null, setItem: (k: string, v: string) => tab.set(k, v) },
   WebSocket: Wire, location: { origin: "https://map.example" }, localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) },
   document: Object.assign(events, { hidden: false }), addEventListener: () => {}, removeEventListener: () => {},
 });
-const { meet } = await import("./live.ts");
+const { meet } = await import("./live.ts"), { left } = await import("./share.ts");
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 const still = (x: number) => ({ x, z: 0, floor: null, still: true });
 const kept = () => JSON.parse(at.kept.get("room") ?? "null") as (News & { people: { key: string }[] }) | null;
 function fresh(t: TestContext) {
   t.mock.timers.enable({ apis: ["Date", "setTimeout", "setInterval"], now: 1_800_000_000_000 });
   meet.close();
-  store.clear();
+  store.clear(), tab.clear();
   (at = roomHere()), (dialled = []), (down = false);
 }
 
@@ -83,21 +85,41 @@ test("a dropped line is dialled again, and the user is the same person", async (
   assert.deepEqual([meet.get().lost, meet.get().news!.people.length, meet.get().news!.you, dialled.at(-1)], [false, 1, 1, `wss://map.example/api/meet/${id}`]);
 });
 
-test("a page opened again goes on sharing, from its link or from Meet; another device is asked", async (t) => {
+for (const [how, end] of [["stopping", () => meet.stop()], ["closing Meet", () => meet.close()]] as const) test(`${how} while the line is down still takes the user out once it is back`, async (t) => {
   fresh(t);
   meet.start(), meet.share("Ana", still(5));
   await settle();
-  const { id } = meet.get(), mine = store.get("campusfinder.meet")!;
-  meet.close(), store.set("campusfinder.meet", mine); // as if the page had just gone
-  at = roomHere();
-  await at.enter({ send() {}, close() {}, serializeAttachment() {}, deserializeAttachment: () => null }, "food");
+  await at.enter({ send() {}, close() {}, serializeAttachment() {}, deserializeAttachment: () => null }, null); // a friend, so the room goes on
+  (down = true), line!.drop();
+  end();
+  assert.deepEqual([kept()!.people.length, meet.get().leaving], [1, meet.get().on]);
+  down = false;
+  t.mock.timers.tick(1000);
+  await settle();
+  assert.deepEqual([kept()!.people, meet.get().leaving], [[], false]);
+});
+
+test("a reloaded page goes on sharing; a new tab asks first, as the same person", async (t) => {
+  fresh(t);
+  meet.start(), meet.share("Ana", still(5));
+  await settle();
+  const { id } = meet.get(), mine = store.get("campusfinder.meet")!, { key } = JSON.parse(mine);
+  const gone = () => { meet.close(), store.set("campusfinder.meet", mine), (at = roomHere()); return at.enter({ send() {}, close() {}, serializeAttachment() {}, deserializeAttachment: () => null }, "food"); };
+  await gone();
+  tab.set("campusfinder.meet", id);
+  assert.equal(left(), id);
   meet.start();
   assert.deepEqual([meet.get().id, meet.get().sharing, meet.get().ask], [id, true, false]);
   await settle();
-  assert.equal(kept()!.people[0].key, JSON.parse(mine).key);
-  meet.stop();
-  meet.join(id);
-  assert.deepEqual([meet.get().sharing, meet.get().ask], [false, true]);
+  assert.equal(kept()!.people[0].key, key);
+  await gone();
+  tab.clear();
+  meet.start();
+  await settle();
+  assert.deepEqual([meet.get().id, meet.get().sharing, meet.get().ask, kept()!.people], [id, false, true, []]);
+  meet.share("Ana", still(6));
+  await settle();
+  assert.equal(kept()!.people[0].key, key);
 });
 
 test("a link to a meeting that is over says so", async (t) => {

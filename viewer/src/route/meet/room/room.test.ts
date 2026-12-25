@@ -74,8 +74,19 @@ test("who stops sharing is gone, who only drops off is last seen where they were
   await at.enter(again, null);
   await again.say({ t: "in", key: key("b"), name: "Bo" });
   assert.deepEqual([again.news!.you, again.news!.people[1], again.news!.rev], [2, { n: 2, name: "Bo", pos: pos(500), at: Date.now() - 120_000 }, 2]);
-  await again.say({ t: "out" });
+  await again.say({ t: "out", key: key("b") });
   assert.deepEqual([a.news!.people.map((p) => p.n), again.news!.you, again.news!.watching], [[1], null, 1]);
+});
+
+test("a phone is one person, and can take them out on a new line", async (t) => {
+  const { at, a, b } = await two(t);
+  await a.say({ t: "in", key: key("x"), name: "Ghost", pos: pos(1) });
+  assert.deepEqual(a.news!.people.map((p) => p.name), ["Ana"]);
+  await at.leave(a);
+  const again = phone(at);
+  await at.enter(again, null);
+  await again.say({ t: "out", key: key("a") });
+  assert.deepEqual([b.news!.people, again.news!.said, b.news!.said], [[], "left", undefined]);
 });
 
 test("a room that slept knows everyone still, and keeps one position each", async (t) => {
@@ -101,7 +112,7 @@ test("after 2 hours, or once all have left, nothing is kept and the link opens n
   const next = roomHere(), one = phone(next);
   await next.enter(one, "food");
   await one.say({ t: "in", key: key("a"), name: "", pos: pos(1) });
-  await one.say({ t: "out" });
+  await one.say({ t: "out", key: key("a") });
   assert.equal(next.kept.size, 1);
   await next.leave(one);
   assert.equal(next.kept.size, 0);
@@ -118,7 +129,7 @@ test("full rooms and floods are turned away", async (t) => {
   const ninth = phone(at);
   await at.enter(ninth, null);
   await ninth.say({ t: "in", key: key("z"), name: "", pos: pos(9) });
-  assert.deepEqual([ninth.news!.you, ninth.news!.people.length], [null, MAX_PEOPLE]);
+  assert.deepEqual([ninth.news!.you, ninth.news!.people.length, ninth.news!.said, a.news!.said], [null, MAX_PEOPLE, "full", undefined]);
   let last = ninth;
   for (let i = MAX_PEOPLE + 2; i <= MAX_OPEN; i++) await at.enter((last = phone(at)), null);
   assert.equal(last.closed, FULL);

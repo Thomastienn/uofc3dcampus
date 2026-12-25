@@ -3,7 +3,7 @@
 import { located, OFF_CAMPUS, onLocated } from "../../map/location/gps.ts";
 import { actions, ui } from "../../ui/store.ts";
 import { VAGUE } from "../start/fresh.ts";
-import type { At } from "./talk.ts";
+import type { At } from "./room/talk.ts";
 
 /** ms between two positions at least, and at most; m that count as a move. */
 const SOON = 3000, STILL = 20_000, STEP = 3;

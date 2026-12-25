@@ -3,7 +3,7 @@
 import { placeText } from "../../camera/placeText.ts";
 import { recall, remember } from "../../ui/settings/labels.ts";
 import type { Spot } from "../../ui/store.ts";
-import { cleanName, SECRET, type At, type Someone } from "./talk.ts";
+import { cleanName, SECRET, type At, type Someone } from "./room/talk.ts";
 
 export const meetQuery = (id: string) => `?meet=${id}`;
 /** Null without a meet; an id that cannot be one is "", which no room answers to. */
@@ -15,6 +15,9 @@ export function readMeet(search: string): string | null {
 export const secret = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 
 export const nameOf = (p: Someone, you: number | null) => (p.n === you ? "You" : p.name || `Person ${p.n}`);
+
+/** What stands on a person's disc: the first letter of their name, else their number. */
+export const letter = (p: Pick<Someone, "n" | "name">) => (p.name ? [...p.name][0].toUpperCase() : `${p.n}`);
 
 /** The found place a room's pick names: that very one, else the one row its floor's places of that name have; undefined when it is not among them. */
 export function findPick<T extends { place: Spot }>(found: T[], pick: string): T | undefined {

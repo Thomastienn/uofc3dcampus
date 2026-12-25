@@ -2,15 +2,12 @@
 import * as THREE from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { colour, silent, type MeetState } from "./live";
-import { nameOf } from "./share";
-import type { At } from "./talk";
+import { letter, nameOf } from "./share";
+import type { At } from "./room/talk";
 
 const GLIDE = 1000; // ms
 /** m in one step that is a jump (another building, a first good fix), not a walk. */
 const JUMP = 80;
-
-/** What stands on a person's disc and in their row: the first letter of their name, else their number. */
-export const letter = (p: { n: number; name: string }) => (p.name ? [...p.name][0].toUpperCase() : `${p.n}`);
 
 export function dots(group: THREE.Group, point: (at: At) => THREE.Vector3, redraw: () => void) {
   const shown = new Map<number, { tag: CSS2DObject; name: HTMLElement; disc: HTMLElement; from: THREE.Vector3; to: THREE.Vector3; t0: number }>();

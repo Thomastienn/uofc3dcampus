@@ -32,14 +32,15 @@ export interface At { x: number; z: number; floor: string | null; still: boolean
 export interface Someone { n: number; name: string; pos: At | null; at: number }
 /** rev goes up each time the place to meet has to be found again; pickRev: the one `pick` was found for. hand: picked by someone, so it stays. */
 export interface Meet { kind: KindId; pick: string | null; hand: boolean; rev: number; pickRev: number; until: number }
-/** What everyone is told after every change. now: the room's clock. you: which one this phone is. watching: how many have it open but do not share. */
-export interface News extends Meet { now: number; people: Someone[]; you: number | null; watching: number }
+/** What everyone is told after every change. now: the room's clock. you: which one this phone is. watching: how many have it open but do not share.
+ *  said: to one phone alone, that its person is out, or that there is no place for them. */
+export interface News extends Meet { now: number; people: Someone[]; you: number | null; watching: number; said?: "left" | "full" }
 
-/** What a phone may say. in: shares from now on, or is back, without a `pos` until its first fix. pos: null for "not on campus". pick without `hand`: the place it found for `rev`. */
+/** What a phone may say. out: takes its person out, on a new line too. in: shares from now on, or is back, without a `pos` until its first fix. pos: null for "not on campus". pick without `hand`: the place it found for `rev`. */
 export type Say =
   | { t: "in"; key: string; name: string; pos?: At | null }
   | { t: "at"; pos: At | null }
-  | { t: "out" }
+  | { t: "out"; key: string }
   | { t: "kind"; kind: KindId }
   | { t: "pick"; pick: string; rev: number; hand: boolean };
 
@@ -74,7 +75,7 @@ export function readSay(text: unknown): Say | null {
       const pos = readAt(m.pos);
       return pos === undefined ? null : { t: "at", pos };
     }
-    case "out": return { t: "out" };
+    case "out": return typeof m.key === "string" && SECRET.test(m.key) ? { t: "out", key: m.key } : null;
     case "kind": {
       const kind = kindOf(m.kind);
       return kind && { t: "kind", kind };

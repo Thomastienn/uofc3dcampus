@@ -1,18 +1,17 @@
 // Finds where the people of a meeting meet, and again as they walk: one search per person over the walking graph (reach/search.ts), so every
 // way is priced and timed as a route is. Someone who has walked a little is searched for again, the others' walks are kept.
-import { closedOnArrival, openAt, routeClock } from "../../campus/facts/hours/spotHours";
-import { placeText } from "../../camera/placeText";
-import { routeWeather } from "../../life/hooks";
-import { paced } from "../../paced";
-import { actions, spotKey, spotName, ui, type BuildingRef, type Spot } from "../../ui/store";
-import type { navigator, Place } from "../nav";
-import { fastestOutdoor } from "../prefs";
-import { OFF_GRAPH } from "../reach/layer";
-import { reachMinutes, reachSteps, wayTo } from "../reach/search";
-import { fairest, firstOfEach, type Meeting, type Person } from "./fairest";
-import { meet } from "./live";
-import { findPick, nameOf } from "./share";
-import { KINDS, type At } from "./talk";
+import { closedOnArrival, openAt, routeClock } from "../../campus/facts/hours/spotHours.ts";
+import { placeText } from "../../camera/placeText.ts";
+import { routeWeather } from "../../life/hooks.ts";
+import { paced } from "../../paced.ts";
+import { actions, spotKey, spotName, ui, type BuildingRef, type Spot } from "../../ui/store.ts";
+import type { navigator, Place } from "../nav.ts";
+import { fastestOutdoor } from "../prefs.ts";
+import { OFF_GRAPH, reachMinutes, reachSteps, wayTo } from "../reach/search.ts";
+import { fairest, firstOfEach, type Meeting, type Person } from "./fairest.ts";
+import { meet } from "./live.ts";
+import { findPick, nameOf } from "./share.ts";
+import { KINDS, type At } from "./room/talk.ts";
 
 /** m a person walks before their walks are searched for again, ms at least between two such searches, and ms after which hours may have changed them. */
 const MOVED = 25, SOON = 8000, OLD = 300_000;
@@ -27,7 +26,7 @@ export function middle(finder: () => Promise<ReturnType<typeof navigator>>, ends
   const walkers = new Map<number, Walker>();
   /** What the walks hang on besides where people are, and the answer besides the walks. */
   const asks = () => { const s = ui.get(); return JSON.stringify([s.prefs, s.pace, s.icy, s.outdoorMode, s.leaveAt, s.buildings.length]); };
-  let done = "", sources: unknown[] = [], running = false, again = false, searching = false;
+  let done = "", seen: unknown = null, sources: unknown[] = [], running = false, again = false, searching = false;
   const now = () => { const s = ui.get(); return [s.facts, s.dining, s.osm]; };
   const wanted = () => {
     const { news } = meet.get();
@@ -40,12 +39,12 @@ export function middle(finder: () => Promise<ReturnType<typeof navigator>>, ends
     const { news, you } = { ...meet.get(), you: meet.get().news?.you ?? null }, t = Date.now(), asked = asks();
     if (!news) return;
     const placed = news.people.flatMap((p) => (p.pos ? [{ ...p, pos: p.pos }] : [])), { one, kinds } = KINDS.find((k) => k.id === news.kind)!;
-    (done = wanted()!), (sources = now()), (searching = true);
+    (done = wanted()!), (seen = news), (sources = now()), (searching = true);
     let who = placed.map((p) => p.n);
     const say = (msg: string, found: Meeting<Spot>[] = [], picked: Meeting<Spot> | null = null) => ((searching = false), meet.say({ busy: false, msg, found, picked, who }));
     // one alone meets nobody; but the last one on the way still has a place to go to
     const few = () => who.length < (news.pick ? 1 : 2);
-    if (few()) return say("");
+    if (few()) return walkers.clear(), say("");
     if (!meet.get().picked) meet.say({ ...meet.get(), busy: true, msg: "" });
     const find = await finder(), { prefs, pace, outdoorMode } = ui.get(), leave = routeClock(), closed = closedOnArrival(leave, pace);
     const slip = outdoorMode === "fastest" ? fastestOutdoor(routeWeather()) : 0;
@@ -99,7 +98,7 @@ export function middle(finder: () => Promise<ReturnType<typeof navigator>>, ends
       if (!news) return false;
       const t = Date.now(), changed = wanted() !== done || now().some((x, i) => x !== sources[i]);
       if (!changed && !news.people.some((p) => p.pos && walkers.has(p.n) && moved(walkers.get(p.n)!, p.pos, t))) return searching;
-      if (running) return (again = true);
+      if (running) return (again = news !== seen || changed) || searching; // only for something new to it: its own word comes back here too
       running = true;
       void (async () => {
         do { again = false; await once(); } while (again && meet.get().on);

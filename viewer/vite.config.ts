@@ -7,8 +7,8 @@ import { handle } from "./src/booking/worker.ts";
 import { DATES, serveDates } from "./src/dates/feed.ts";
 import { receive, type Db } from "./src/report/receive.ts";
 import { FEEDS, refresh, serveEvents } from "./src/events/feeds.ts";
-import { roomOf } from "./src/route/meet/roomHere.ts";
-import { kindOf, ROOM } from "./src/route/meet/talk.ts";
+import { roomOf } from "./src/route/meet/room/roomHere.ts";
+import { kindOf, ROOM } from "./src/route/meet/room/talk.ts";
 import { WebSocketServer } from "ws";
 
 // /api/events: the Worker's timer fills its store; here the feeds are read when someone asks, at most once an hour
@@ -39,7 +39,7 @@ const api: Connect.NextHandleFunction = async (req, res, next) => {
   res.end(Buffer.from(await out.arrayBuffer()));
 };
 
-// /api/meet/<id>: a meeting's room runs in this process (src/route/meet/roomHere.ts), as no Durable Object is here
+// /api/meet/<id>: a meeting's room runs in this process (src/route/meet/room/roomHere.ts), as no Durable Object is here
 const calls = new WebSocketServer({ noServer: true });
 const meetings = (server: Server | null) =>
   server?.on("upgrade", (req, socket, head) => {

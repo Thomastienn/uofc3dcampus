@@ -1,6 +1,6 @@
 // Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts),
 // /api/recreation (recreation/read.ts), /api/warnings (warnings/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts) and /api/occupancy/history
-// (occupancy/history.ts) with the timer that fills all three, and /api/report (report/receive.ts) and /api/meet/<id> (route/meet/room.ts), wrangler.jsonc main; every other
+// (occupancy/history.ts) with the timer that fills all three, and /api/report (report/receive.ts) and /api/meet/<id> (route/meet/room/room.ts), wrangler.jsonc main; every other
 // page of the static site is served as an asset before it, and the app's own page through it (page below).
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
@@ -14,7 +14,7 @@ import { fetchPage } from "../recreation/read.ts";
 import { dress, shareCard, type ShareIndex } from "../pages/share.ts";
 import { SOURCES } from "../recreation/rooms.ts";
 import { receive, type Db, type Limit } from "../report/receive.ts";
-import { openRoom, type Rooms } from "../route/meet/room.ts";
+import { openRoom, type Rooms } from "../route/meet/room/room.ts";
 import { fetchCity, fetchFederal } from "../warnings/read.ts";
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
 import { addDays, calgaryNow } from "./slots.ts";
@@ -111,7 +111,7 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
 interface Env { EVENTS?: Store; REPORTS?: Db; REPORT_LIMIT?: Limit; MEET?: Rooms; MEET_LIMIT?: Limit }
 interface Assets { fetch(r: Request | URL): Promise<Response> }
 
-export { MeetRoom } from "../route/meet/room.ts"; // wrangler.jsonc durable_objects
+export { MeetRoom } from "../route/meet/room/room.ts"; // wrangler.jsonc durable_objects
 
 let shared: ShareIndex | undefined;
 /** The app's page; for a link to a room, place, building or route with that thing's name and picture for chats (pages/share.ts).

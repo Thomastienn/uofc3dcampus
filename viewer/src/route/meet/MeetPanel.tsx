@@ -20,7 +20,7 @@ import { actions, spotKey, spotName, ui, type Spot } from "../../ui/store";
 import { meet, silent, type MeetState } from "./live";
 import { THERE } from "./middle";
 import { meetQuery, nameOf } from "./share";
-import { KINDS, MAX_PEOPLE, type KindId, type News, type Someone } from "./talk";
+import { KINDS, MAX_PEOPLE, type KindId, type News, type Someone } from "./room/talk";
 import { Who } from "./Who";
 
 /** Other places shown at first and added by each tap on Show more. */
@@ -45,7 +45,7 @@ export function MeetPanel({ m }: { m: MeetState }) {
 function Live({ m, news }: { m: MeetState; news: News }) {
   const [more, setMore] = useState(ROWS), [going, setGoing] = useState(false);
   const { gps } = useSyncExternalStore(ui.subscribe, ui.get);
-  const { picked } = m, { people, you } = news, alone = people.length < 2, full = m.sharing && you === null && people.length >= MAX_PEOPLE;
+  const { picked } = m, { people, you } = news, alone = people.length < 2;
   const words = useMemo(() => rowWords(m.found.map((x) => x.place)), [m.found]);
   const { said, share } = useShare("Meet in the middle", meetQuery(m.id), "Let’s meet in the middle. Open this and share your location:");
   const walk = (p: Someone) => picked?.walks[m.who.indexOf(p.n)];
@@ -79,14 +79,14 @@ function Live({ m, news }: { m: MeetState; news: News }) {
       <VStack gap={3} data-peek="open">
         <Header title={label} sub={sub || (alone && !picked ? "Your friends show up here once they share too." : undefined)} onClose={meet.close} />
         {picked && <Text>{open!.state !== "unknown" && <><OpenNow open={open!} at={there!} /> · </>}{all ? "everyone is there" : `everyone there in ${picked.longest} min`}</Text>}
-        {m.lost && <Text role="status">No connection. The map shows where everyone was.</Text>}
-        {full && <Text role="status">{`This meeting is full: ${MAX_PEOPLE} people share already.`}</Text>}
+        {m.lost && <Text role="status">{m.leaving ? "No connection. The others still see where you were, until you are back online." : "No connection. The map shows where everyone was."}</Text>}
+        {m.full && <Text role="status">{`This meeting is full: ${MAX_PEOPLE} people share already.`}</Text>}
         {quiet && <Text role="status">{gps.msg}</Text>}
         {!!people.length && <List density="compact">{people.map(row)}</List>}
         {news.watching > +(you === null) && <Text type="supporting" color="secondary">{watchers(news.watching - +(you === null))}</Text>}
         {!!m.msg && <Text role="status">{m.msg}</Text>}
         {wait && <Text color="secondary" role="status">{wait}</Text>}
-        {!m.sharing && !full && <Button size={size} width="100%" variant="primary" label="Share my location" icon={<LocateFixed size={18} />} onClick={() => meet.setAsk(true)} />}
+        {!m.sharing && !m.full && <Button size={size} width="100%" variant="primary" label="Share my location" icon={<LocateFixed size={18} />} onClick={() => meet.setAsk(true)} />}
         <HStack gap={2}>
           <StackItem size="fill">{link}</StackItem>
           {picked && <StackItem size="fill"><Button size={size} width="100%" variant={m.sharing ? "primary" : "secondary"} label="Directions" icon={<Navigation size={18} />} isLoading={going} onClick={() => void go(picked.place)} /></StackItem>}

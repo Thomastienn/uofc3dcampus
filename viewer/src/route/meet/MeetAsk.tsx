@@ -1,5 +1,5 @@
 // The one thing Meet in the middle asks, over the whole screen of a phone: share your location. Whoever starts one is asked, and whoever
-// opens its link. A name is welcome, not needed. A place picked by hand stands in where the phone cannot say.
+// opens its link. A name is welcome, not needed. A place picked by hand stands in where the phone cannot say, or where someone will be.
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog } from "@astryxdesign/core/Dialog";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -19,7 +19,7 @@ import { actions, hitKey, ui, type Hit } from "../../ui/store";
 import { whereNow } from "./beacon";
 import { meet, type MeetState } from "./live";
 import { myName } from "./share";
-import { MAX_PEOPLE, NAME_MAX } from "./talk";
+import { MAX_PEOPLE, NAME_MAX } from "./room/talk";
 import { Who } from "./Who";
 
 /** Rows of a search: past these, more letters find it sooner than a scroll. */
@@ -72,7 +72,7 @@ function Question({ m }: { m: MeetState }) {
           <Button size={size} label={asked ? "Finding location…" : "Share my location"} width="100%" variant="primary" icon={<LocateFixed size={18} />} isDisabled={asked} onClick={share} />
           {failed && <Text role="status">{gps.msg && !gps.on ? gps.msg : "Your phone is not sure where you are."}</Text>}
           <Text type="supporting" color="secondary">Anyone with the link sees you until you stop, or for 2 hours at most. Off campus, only that you are not here yet.</Text>
-          {failed && <Button size={size} width="100%" label="Pick where you are" onClick={() => setByHand(true)} />}
+          <Button size={size} width="100%" variant={failed ? "secondary" : "ghost"} label="Pick a place instead" onClick={() => setByHand(true)} />
         </VStack>
       )}
     </VStack>
@@ -90,7 +90,7 @@ function PickPlace({ name }: { name: string }) {
   }
   return (
     <VStack gap={3}>
-      <TextInput size={size} width="100%" label="Where are you?" type="search" startIcon="search" hasClear hasAutoFocus placeholder="Building, room or place" value={q} onChange={(v) => (setQ(v), setMiss(false))} />
+      <TextInput size={size} width="100%" label="Where are you, or will you be?" type="search" startIcon="search" hasClear hasAutoFocus placeholder="Building, room or place" value={q} onChange={(v) => (setQ(v), setMiss(false))} />
       {miss && <Text role="status">That place is not on the map yet. Pick another one near you.</Text>}
       {!!norm(q) && (nothingMatches(q, dq, hits.length) ? <Text color="secondary" role="status">No matches. Try a building or a room number.</Text>
         : <List density="compact">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => void pick(h)} />)}</List>)}

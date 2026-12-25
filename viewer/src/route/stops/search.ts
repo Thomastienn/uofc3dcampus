@@ -4,7 +4,7 @@ import { paced } from "../../paced";
 import { hitKey, ui, type BuildingRef, type Spot } from "../../ui/store";
 import type { navigator, Place } from "../nav";
 import { minutes, PACES } from "../prefs";
-import { OFF_GRAPH } from "../reach/layer";
+import { OFF_GRAPH } from "../reach/search.ts";
 import { detours } from "./detour";
 import type { Trip } from "../tour";
 
