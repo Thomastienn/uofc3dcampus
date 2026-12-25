@@ -36,8 +36,11 @@ from floorplan_geom import area_centroid, rnd  # noqa: E402
 from floorplan_semantics import ROOM_LABEL, SUFFIX_KIND  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
+AREAS = json.loads((DATA / "trace_manual.json").read_text())["floors"]  # {floor id: {number or "none": [two corners or a ring, page points]}}
 INK = 160  # grey below this is a drawn line
 LINE = 230  # any linework, light grey too: outlines parts of a building joined only by light lines (MTH)
+GLASS_M = 0.15  # light grey this thick is a glass wall (MTH); thinner it marks a void, a row of seats or a change of floor
+RED = 80  # red over green and blue: a line of the plan's own red
 OPEN_M = 0.6  # free space narrower than this (wall cavities, furniture gaps) is not floor
 DOOR_M = 1.0  # doorways up to this wide close when the floor shrinks by half of it: one core per room
 SNAP_M = 1.8  # a label printed on furniture or a wall moves this far at most to reach a room core
@@ -94,13 +97,18 @@ def ocr_labels(img):
     return {t: ps[0] for t, ps in found.items() if len(ps) == 1}  # read in two places: one is a misread
 
 
-def trace(img, labels, mpx, allowed=None):
+def trace(img, labels, mpx, allowed=None, areas=()):
     """img: BGR plan; labels: {text: (x, y) px}; mpx: metres per pixel; allowed: bool mask of where
-    the building may be (None = anywhere).
+    the building may be (None = anywhere); areas: [(text or None, ring px)] read by eye (trace_manual.json):
+    the floor that number holds, None where there is no floor; a later one lies on top of those before it.
     -> rooms {text: polygon px}, walls [(x0, y0, x1, y1) px]."""
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    ink = gray < INK
-    free = cv2.morphologyEx((~ink).astype(np.uint8), cv2.MORPH_OPEN, disk(OPEN_M, mpx)) > 0
+    zone = img[..., 2].astype(int) - img[..., :2].max(axis=2) > RED  # where two numbers of one open floor meet (HNSC): no wall
+    ink = (gray < INK) & ~zone
+    glass = cv2.morphologyEx(((gray < LINE) & ~zone).astype(np.uint8), cv2.MORPH_OPEN, np.ones((max(2, round(GLASS_M / mpx)),) * 2, np.uint8)) > 0
+    glass &= cv2.dilate(ink.astype(np.uint8), disk(OPEN_M, mpx)) == 0  # not the soft edge of a dark line; the gap this leaves closes with OPEN_M
+    opened = lambda wall: cv2.morphologyEx((~wall).astype(np.uint8), cv2.MORPH_OPEN, disk(OPEN_M, mpx)) > 0  # noqa: E731
+    free = opened(ink | glass)
     # building = biggest blob of linework, door gaps closed, holes filled
     lab, n = ndimage.label(cv2.morphologyEx((gray < LINE).astype(np.uint8), cv2.MORPH_CLOSE, disk(OUTLINE_GAP_M, mpx)) > 0)
     inside = ndimage.binary_fill_holes(lab == np.argmax(np.bincount(lab.ravel())[1:]) + 1) if n else ~ink
@@ -108,7 +116,7 @@ def trace(img, labels, mpx, allowed=None):
         inside &= allowed
 
     free &= inside
-    cores = cv2.erode(free.astype(np.uint8), disk(DOOR_M, mpx)) > 0
+    cores = cv2.erode((opened(ink | glass | zone) & inside).astype(np.uint8), disk(DOOR_M, mpx)) > 0
     core_id, _ = ndimage.label(cores)
     # label -> core under it, else the nearest one within SNAP_M
     by_core, r = {}, int(SNAP_M / mpx)
@@ -136,6 +144,13 @@ def trace(img, labels, mpx, allowed=None):
     _, (iy, ix) = ndimage.distance_transform_edt(~cores, return_indices=True)
     area, _ = ndimage.label(free)
     owner = np.where(free & (area == area[iy, ix]), seed[iy, ix], 0)
+    for name, ring in areas:
+        if name and name not in names:
+            names.append(name)
+        on = cv2.fillPoly(np.zeros(ink.shape, np.uint8), [np.int32(ring)], 1) > 0
+        if name and SUFFIX_KIND.get(name[-1]) not in ("stair", "elevator"):  # those are all lines
+            on &= free
+        owner[on] = names.index(name) + 1 if name else 0
 
     rooms, half = {}, int(SHAFT_M / 2 / mpx)
     shafts = [n for n in labels if SUFFIX_KIND.get(n[-1]) in ("stair", "elevator")]
@@ -151,7 +166,7 @@ def trace(img, labels, mpx, allowed=None):
             if len(poly) > 2:
                 rooms[name] = poly.tolist()
 
-    lines = cv2.HoughLinesP((ink & inside).astype(np.uint8) * 255, 1, np.pi / 360, 25,
+    lines = cv2.HoughLinesP(((ink | glass) & inside).astype(np.uint8) * 255, 1, np.pi / 360, 25,
                             minLineLength=WALL_M / mpx, maxLineGap=2)
     walls = [] if lines is None else [tuple(map(int, l)) for l in lines.reshape(-1, 4)]
     return rooms, walls
@@ -193,6 +208,8 @@ def trace_floor(floor, fit):
         label_ids = {name: (None, to_pt(x, y)) for name, (x, y) in labels.items()}
     if not labels:
         return False
+    areas = [(name if name != "none" else None, [to_px(x, y) for x, y in ([s[0], [s[1][0], s[0][1]], s[1], [s[0][0], s[1][1]]] if len(s) == 2 else s)])
+             for name, shapes in AREAS.get(floor["id"], {}).items() for s in shapes]
     allowed = None
     if fit["y"] >= 0:  # basements may reach past the building above
         c, s, (ox, oy), m = math.cos(fit.get("rot", 0)), math.sin(fit.get("rot", 0)), fit["origin"], fit["mpp"]
@@ -202,7 +219,7 @@ def trace_floor(floor, fit):
             cv2.fillPoly(allowed, [px(g.exterior)], 1)
             cv2.fillPoly(allowed, [px(h) for h in g.interiors], 0)
         allowed = allowed > 0
-    rooms, walls = trace(crop, labels, fit["mpp"] * ta / W, allowed)
+    rooms, walls = trace(crop, labels, fit["mpp"] * ta / W, allowed, areas)
 
     spaces = []
     for name, poly in rooms.items():
@@ -214,10 +231,11 @@ def trace_floor(floor, fit):
                            "areaM2": rnd(area * fit["mpp"] ** 2, 2)})
             continue
         kind = SUFFIX_KIND.get(name[-1])
+        label_id, at = label_ids.get(name, (None, [rnd(v) for v in centre]))  # a number OCR missed, read by eye
         spaces.append({"id": f"{floor['id']}/s{len(spaces)}", "label": name, "kind": kind or "unknown",
                        "kindSource": "suffix" if kind else "none", "shapeIds": [],
-                       **({"labelId": label_ids[name][0]} if label_ids[name][0] else {}),
-                       "polygon": polygon, "centroid": label_ids[name][1],
+                       **({"labelId": label_id} if label_id else {}),
+                       "polygon": polygon, "centroid": at,
                        "areaM2": rnd(area * fit["mpp"] ** 2, 2)})
     floor["spaces"] = spaces
     floor["walls"] = [[to_pt(a, b), to_pt(c, d)] for a, b, c, d in walls]

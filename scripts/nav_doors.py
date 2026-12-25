@@ -13,8 +13,9 @@ import math
 
 import numpy as np
 import shapely
+from shapely.geometry import LineString, Polygon
 
-from nav_geometry import on_top, space_polygon, walls
+from nav_geometry import on_top, space_polygon, to_world, walls
 
 WALK = {"corridor"}
 MISFIT = 0.035  # m, half the thinnest wall: corridor outlines closer than twice this are one floor, drawn a bit apart
@@ -31,6 +32,7 @@ BESIDE = 0.25  # m, solid no thicker than this just past an opening's end is a w
 STUB = 0.03  # m a walkway's outline goes on along the wall line past a doorway's end (door frames stand out 0.03-0.09)
 AHEAD = 0.5  # m of outline in which it does so: a jamb is a wall thickness deep before the outline turns along the wall
 BESIDE_WALL = 0.5  # m, corridor parts this close are a wall apart (nav_building.WALL)
+BESIDE_LINE = 0.35  # m, a traced outline runs this close to the line of its wall: 0.2 m past it (trace_raster.GROW_M), simplified to 0.2 m
 FACADE = 1.2  # m, widest strip of a facade that tracing takes for a corridor
 
 
@@ -97,7 +99,16 @@ def outlines(floor, xf):
     walk = shapely.union_all([p.buffer(MISFIT) for s, p in spaces if s["kind"] in WALK]).buffer(-MISFIT)
     # rooms drawn on top of a corridor (stairs, elevators, kiosks in an atrium) leave no hole in it: cut them out
     walk = walk.difference(shapely.union_all(on_top(walk, [p for s, p in spaces if s["kind"] not in WALK])))
+    if floor.get("walls"):  # traced halls overlap across a thin wall; what the cut leaves past it is no hall
+        walk = walk.difference(walled(floor, xf, THIN))
+        walk = shapely.union_all([p for p in shapely.get_parts(walk) if not p.buffer(-DOOR_MIN / 2).is_empty])
     return spaces, walk, [p for p in shapely.get_parts(walk) if p.area > 1]
+
+
+def walled(floor, xf, wide=BESIDE_LINE):
+    """The walls of a traced floor's scan, `wide` m to each side: the outlines beside a wall run there, and overlap where it is
+    thin. Empty for other plans, whose outlines keep off their walls."""
+    return shapely.union_all([LineString(to_world(xf, w)).buffer(wide, cap_style="flat") for w in floor.get("walls", ())])
 
 
 def true_halls(spaces, parts, gaps):
@@ -112,26 +123,26 @@ def true_halls(spaces, parts, gaps):
             or (not p.buffer(-FACADE / 2).is_empty and any(grown[k].intersects(q) for m, q in enumerate(parts) if m != k))]
 
 
-def both(p, q):
+def both(p, q, solid=Polygon()):
     """The stretches where the outlines of p and q are one line, walls() of the one that shares the more of it: a room drawn
-    inside another shares its whole outline, the outer one only a bit."""
-    return max(walls(p, q.buffer(OPEN)), walls(q, p.buffer(OPEN)), key=lambda w: sum(t[0] for t in w))
+    inside another shares its whole outline, the outer one only a bit. solid: walled(), left out."""
+    return max(walls(p, q.buffer(OPEN).difference(solid)), walls(q, p.buffer(OPEN).difference(solid)), key=lambda w: sum(t[0] for t in w))
 
 
-def openings(spaces, walk):
+def openings(spaces, walk, solid=Polygon()):
     """The doors and openings a floor's plan draws, where a room's outline is on a corridor's or another room's with no wall gap
     between: (i, j, midpoint, wall angle, width m of a doorway (nav_doors) else False). i, j: places among the spaces that are no
-    corridor; j is None for a corridor."""
+    corridor; j is None for a corridor. solid: walled(), where there is none."""
     cors = [p for s, p in spaces if s["kind"] in WALK]
     rooms = [p for s, p in spaces if s["kind"] not in WALK]
     stair = [s["kind"] == "stair" for s, _ in spaces if s["kind"] not in WALK]
     plan, floor_walk = shapely.STRtree([p for _, p in spaces]), side(walk, cors)
-    cor, tree = walk.buffer(OPEN), shapely.STRtree(rooms)
+    cor, tree = walk.buffer(OPEN).difference(solid), shapely.STRtree(rooms)
     for i, p in enumerate(rooms):
         for run in walls(p, cor):
             if run[0] >= DOOR_MIN:
                 yield i, None, run[1], run[2], doorway(plan, side(p), floor_walk, *run, strict=stair[i], stair=stair[i]) and run[0]
         for j in tree.query(p.buffer(OPEN)):
-            for run in both(p, rooms[j]) if j > i else ():
+            for run in both(p, rooms[j], solid) if j > i else ():
                 if run[0] >= DOOR_MIN:
                     yield i, j, run[1], run[2], doorway(plan, side(p), side(rooms[j]), *run, strict=stair[i] and stair[j]) and run[0]

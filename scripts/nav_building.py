@@ -13,7 +13,7 @@ from shapely.geometry import LineString, Point
 import nav_guess
 from nav_access import STAFF
 from nav_axis import axis, mend
-from nav_doors import DOOR_MIN, OPEN, WALK, both, doorway, openings, outlines, side, true_halls
+from nav_doors import DOOR_MIN, OPEN, WALK, both, doorway, openings, outlines, side, true_halls, walled
 from nav_geometry import bends, facing, lookout, on_top, polygon, shared_wall, step_lines, treads
 from nav_lines import SEG, bare, lay
 from nav_shafts import landing, shafts
@@ -102,7 +102,7 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
     Returns {space id: (polygon, node id)}."""
     fid = floor["id"]
     spaces, walk, parts = outlines(floor, xf)
-    gaps = list(openings(spaces, walk))
+    gaps = list(openings(spaces, walk, walled(floor, xf)))
     parts = true_halls(spaces, parts, gaps) if floor.get("walls") else parts
 
     # step sets in a corridor, clear of any stair space (a stair's run is often drawn past its outline); the layer's
