@@ -4,8 +4,8 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { VStack } from "@astryxdesign/core/VStack";
-import type { Series } from "../../../schema/findings.ts";
-import { amount } from "./found";
+import type { Series } from "../../../../schema/findings.ts";
+import { amount } from "../found";
 import { caption, runs, scale } from "./series";
 
 const W = 100, H = 40;
@@ -15,8 +15,8 @@ export function SeriesChart({ label, unit, series }: { label: string; unit?: str
   const { from, to, low, high } = scale(series), x = (y: number) => ((y - from) / (to - from || 1)) * W, y = (v: number) => H - ((v - low) / (high - low || 1)) * H;
   return (
     <VStack gap={1}>
-      <HStack gap={2} vAlign="stretch">
-        <VStack vAlign="between" hAlign="end" aria-hidden>
+      <HStack gap={2} vAlign="start">
+        <VStack className="figure-scale" vAlign="between" hAlign="end" aria-hidden>
           <Text type="supporting" hasTabularNumbers>{amount(high)}</Text>
           <Text type="supporting" hasTabularNumbers>{amount(low)}</Text>
         </VStack>
