@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Area } from "../../../campus/selection/underTap.ts";
 import type { BuiltFloor } from "../../../campus/scene";
+import type { NavGraph } from "../../../../../schema/floorplan";
 import { atOnce } from "../../../paced.ts";
+import { clearOf, doorSets } from "./doorSets.ts";
 import { faces, without } from "./faces.ts";
 
 type P = [number, number];
@@ -37,6 +39,20 @@ test("only walls with the outside behind them have windows, never a washroom or 
 
 test("in a glass building only the corridors are glass to the floor", () =>
   assert.deepEqual([...new Set(windowsOf(["corridor", "room", "room"], 4, true).map((p) => `${p.kind} ${p.full}`))], ["corridor true", "room false"]));
+
+test("no wall face stands in a door the plan draws shut, and the windows beside it stay", () => {
+  const { f, walls, shell } = floor(["corridor", "room", "room"]);
+  const all = atOnce(faces(f, walls, shell, { head: 2.5, width: 1, pier: 1 }, false));
+  // a door between the corridor and a room, its wall faces 0.3 m apart, and one in the north wall, which has windows
+  const graph = { nodes: [[5, 3.15], [11, 0.3]].map((point) => ({ floorId: f.id, kind: "door", point, rot: 0, w: 1 })) } as unknown as NavGraph;
+  const left = clearOf(all, doorSets(f, graph, all, () => false));
+  const at = (x: number, z: number) => left.filter((a) => Math.abs(a.nz) > 0.5 && Math.abs(a.z - z) < 0.01 && Math.min(a.x, a.x + a.ux * a.length) < x && Math.max(a.x, a.x + a.ux * a.length) > x).length;
+  assert.deepEqual([at(5, 3), at(5, 3.3), at(11, 0.3)], [0, 0, 0]);
+  assert.deepEqual([at(4.4, 3), at(5.6, 3.3), at(10.4, 0.3)], [1, 1, 1]);
+  const panes = (fs: typeof all) => fs.flatMap((a) => a.panes.map((p) => (a.x + a.ux * (p.from + p.to) / 2).toFixed(2) + a.z.toFixed(1).padStart(4)));
+  const kept = panes(left);
+  assert.deepEqual(panes(all).filter((p) => !kept.includes(p)), ["11.01 0.3"]);
+});
 
 test("without cuts the glass stretches out of a wall", () =>
   assert.deepEqual(without(new Float32Array([0, 0, 10, 0, 10, 0, 10, 5]), [[6, 0, 4, 0], [0, 2, 3, 2]]), [0, 0, 4, 0, 6, 0, 10, 0, 10, 0, 10, 5]));

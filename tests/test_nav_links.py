@@ -16,6 +16,7 @@ import nav_building  # noqa: E402
 import nav_campus  # noqa: E402
 import nav_entrances  # noqa: E402
 import nav_geometry  # noqa: E402
+import nav_links  # noqa: E402
 import nav_plazas  # noqa: E402
 import nav_shafts  # noqa: E402
 
@@ -257,3 +258,12 @@ def test_a_door_into_a_stairwell_drawn_with_no_way_to_the_hall_also_joins_the_ha
     assert exits(box(2, 5, 8, 9)) == ["corridor", "stair"]  # 3 m of wall between the stair and the hall
     assert exits(box(2, 2, 8, 9)) == ["stair"]  # the stair opens on the hall
     assert exits(box(2, 5, 8, 9), space("B/F01/r", "room", box(2, 2, 12, 5))) == ["stair"]  # it opens on a room of the hall
+
+
+def test_a_link_ends_at_a_hall_it_leads_into_not_behind_the_wall_beside_it():
+    """ENC floor B1 to ENB: the next hall, 8 cm off, has the nearer point of the graph."""
+    halls = Polygon(box(0, 0, 10, 20)).union(Polygon(box(10.08, 0, 20, 20)))
+    beside, along = {"point": [10.5, 3]}, {"point": [5, 8]}
+    walk, joint = (halls, Polygon(), Polygon()), Polygon(box(8, -1, 9.5, 1))
+    assert nav_links.reach([beside, along], walk, Point(9, 0), joint) is along
+    assert nav_links.reach([beside], walk, Point(9, 0), joint) is beside

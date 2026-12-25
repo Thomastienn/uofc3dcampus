@@ -449,6 +449,20 @@ def test_a_door_pair_across_a_corridor_gets_two_leaves():
     assert leaves(0.0) == []
 
 
+def test_doors_drawn_shut_across_a_corridor_get_leaves_and_join_it():
+    """ES floor 1 to SB: the door pair is a line 8 cm thick in a 16 cm wall, not a gap in it. A line as thin all the way across is a wall."""
+    def built(pier):
+        a = [[0, 0], [10 - pier, 0], [10 - pier, 3], [9.92, 3], [9.92, 4.9], [10 - pier, 4.9], [10 - pier, 8], [0, 8]]
+        f = {"id": "B/F01", "order": 1, "spaces": [space("B/F01/a", "corridor", a), space("B/F01/b", "corridor", box(10, 0, 20, 8))]}
+        d = {"floors": [f]}
+        g, _ = bg.build("B", d, entry(d))
+        doors = [n for n in g["nodes"] if n["kind"] == "door"]
+        return [(round(n["point"][1], 2), n["w"]) for n in doors if "rot" in n], components(g)
+    (at, w), = built(0.16)[0]
+    assert abs(at - 3.95) < 0.05 and abs(w - 1.9) < 0.1 and len(built(0.16)[1]) == 1
+    assert built(0.08)[0] == []
+
+
 def crossings(g, d, e):
     """Same-floor walk edges that cross a wall (leave the union of the floor's space outlines) or pass through a room
     they don't belong to (both ends in it, not both corridor nodes: its node, doors and bends)."""

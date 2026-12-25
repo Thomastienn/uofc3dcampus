@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { under } from "./under.ts";
+import { behind, under } from "./under.ts";
 
 type V = [number, number, number];
 const quad = (a: V, b: V, c: V, d: V) => [...a, ...b, ...c, ...a, ...c, ...d];
@@ -32,4 +32,12 @@ test("a ledge in a court with no way in stays shut, and one with a passage to it
   const walls = [...wall(0, 0, 10, 0), ...wall(10, 0, 10, 10), ...wall(0, 10, 0, 0)], ledge = [...roof(4, 0, 0, 10, 3), ...ceiling(3, 0, 0, 10, 3)];
   assert.ok(!under([[...walls, ...wall(10, 10, 0, 10), ...ledge]], flat)(5, 2));
   assert.ok(under([[...walls, ...wall(10, 10, 6, 10), ...wall(4, 10, 0, 10), ...ledge]], flat)(5, 2));
+});
+
+test("a floor plan shuts open ground only behind an outside door, and only its first metres", () => {
+  const plan = (x0: number) => (x: number, z: number) => x > x0 && x < x0 + 30 && z > 0 && z < 6; // two like it: a passage under a bridge, and a hollow model with a door
+  const shut = behind([{ at: { x: 105, z: 0 }, out: { x: 0, z: -1 } }], (x, z) => plan(0)(x, z) || plan(100)(x, z));
+  assert.ok(!shut(5, 3), "no door leads into the passage");
+  assert.ok(shut(105, 1) && shut(103, 1) && !shut(105, -1));
+  assert.ok(!shut(115, 3), "far from the door it is open ground");
 });

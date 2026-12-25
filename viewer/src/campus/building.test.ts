@@ -35,6 +35,14 @@ test("wallRuns keeps a wall that another edge only crosses", () => {
   assert.equal(total(a), 40);
 });
 
+test("wallRuns puts no wall on a line across a space, where its outline runs out and back", () => {
+  const [a] = wallRuns([[[0, 0], [10, 0], [10, 5], [2, 5], [10, 5], [10, 10], [0, 10]]], 1);
+  assert.equal(total(a), 40);
+  // a thin wall that stands in the space, 10 cm, stays: both faces and its end
+  const [b] = wallRuns([[[0, 0], [10, 0], [10, 5], [2, 5], [2, 5.1], [10, 5.1], [10, 10], [0, 10]]], 1);
+  assert.ok(Math.abs(total(b) - 56) < 1e-9);
+});
+
 test("planWalls walls the block of rooms inside a ring corridor from both sides, and leaves its door open", () => {
   const path = (r: Point[]) => [["M", ...r[0]], ...r.slice(1).map((p) => ["L", ...p]), ["Z"]];
   const outer = sq(0, 0, 20, 12), hole = sq(3, 3, 17, 9), pillar = sq(1, 1, 1.5, 1.5);
@@ -50,6 +58,11 @@ test("planWalls walls the block of rooms inside a ring corridor from both sides,
 test("wallRuns walls every step of a curve, however short", () => {
   const curve: [number, number][] = [[0, 0], [5, 0], [5.02, 0.01], [5.03, 0.03], [5, 5], [0, 5]];
   assert.equal(wallRuns([curve], 1)[0].length, curve.length);
+});
+
+test("wallRuns leaves no scrap of wall where two open spaces meet at a small step", () => {
+  const west: Point[] = [[0, 0], [10, 0], [10, 5], [10.02, 5], [10.02, 10], [0, 10]], east: Point[] = [[10.01, 0], [20, 0], [20, 10], [10.01, 10]];
+  assert.deepEqual(wallRuns([west, east], 1).flat().filter((r) => r.every(([, y]) => y === 5)), []);
 });
 
 test("a number the plan prints that no labelled space has is kept; the building's name and the scale bar are not", () => {

@@ -6,7 +6,7 @@ import type { BuiltFloor } from "../../campus/scene";
 import type { Area } from "../../campus/selection/underTap";
 import type { Storey } from "../indoor/carve";
 import { outerWalls, shellStart, opened, type Opening } from "../indoor/walking/partitions.ts";
-import { strays } from "../indoor/walking/strays.ts";
+import { mouths, sills, strays } from "../indoor/walking/strays.ts";
 import type { Point } from "../motion";
 import type { Door } from "../doors";
 import { local, world, type Stretch, type Way } from "./classify.ts";
@@ -30,8 +30,7 @@ export const meets = (j: Joint, back: Joint) => j.door.to === back.door.floor &&
 export const openings = (w: Way): Opening[] => {
   const high = w.slope?.on === "here" && Math.abs(w.step) > 0.35; // a frame drawn there would stand at the height of the floor
   const across = w.stretches.map((r) => {
-    const wide = r.near > 0.5 ? PAST : 0;
-    return { ...opening(w, [r.t[0] - wide, r.t[1] + wide], [Math.min(r.near - EDGE, -EDGE, -(w.clear?.[0] ?? 0)), Math.max(reach(r) + PAST, w.clear?.[1] ?? 0)]), ...high && { framed: true as const } };
+    return { ...opening(w, r.t, [Math.min(r.near - EDGE, -EDGE, -(w.clear?.[0] ?? 0)), Math.max(reach(r) + PAST, w.clear?.[1] ?? 0)]), ...r.near > 0.5 && { wide: PAST }, ...high && { framed: true as const } };
   });
   return w.trim?.[0] ? [...across, opening(w, yielded(w), [PAST, w.trim[0] + EDGE])] : across;
 };
@@ -94,7 +93,7 @@ export function extended(f: BuiltFloor, ways: Way[], party: number[] = []) {
     for (const [a, b, sign] of cuts.sort((p, q) => p[0] - q[0])) add(Math.max(a, t), 0), add(Math.max(b, t), sign);
     add(1, 0);
   }
-  const rings = halves.flatMap((h) => h.rings).map((ring): PassageArea => ({ kind: "corridor", ring, passage: true }));
+  const rings = [...halves.flatMap((h) => h.rings), ...past.length ? sills(mouths(f.areas, outerWalls(f))) : []].map((ring): PassageArea => ({ kind: "corridor", ring, passage: true }));
   return { f: { ...f, walls: Float32Array.from(out), shell, areas: f.areas && [...rings, ...f.areas.map((a) => past.includes(a.ring) ? { ...a, passage: true } : a)] }, solid: (i: number) => solid.get(i) ?? 0, from: (i: number) => was[i >> 2] };
 }
 
@@ -142,6 +141,21 @@ function rails(w: Way) {
 export function across(w: Way, { x, z }: Point) {
   const [t, s] = local(w, x, z);
   return s > 0.12 && s < Math.max(w.stretches[0].far, 0) + LOBBY && w.stretches.some((r) => t > r.t[0] - 0.1 && t < r.t[1] + 0.1);
+}
+
+const TOUCH = 0.3; // m from a wall to whoever pushes against it
+/** Whether p stands at the end of a scan's plan, its box `outer`, where the rooms of the next building go on (`past`, the stretches
+ *  not drawn): nothing is seen there, so whoever goes on walks that building. */
+export function atEnd(outer: ArrayLike<number>, past: ArrayLike<number>, { x, z }: Point) {
+  const touches = (walls: ArrayLike<number>) => {
+    for (let i = 0; i < walls.length; i += 4) {
+      const ax = walls[i], az = walls[i + 1], dx = walls[i + 2] - ax, dz = walls[i + 3] - az;
+      const k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      if (Math.hypot(x - ax - k * dx, z - az - k * dz) < TOUCH) return true;
+    }
+    return false;
+  };
+  return past.length > 0 && touches(outer) && touches(past);
 }
 
 /** Whether an outside door of the floor stands in a way: whoever goes that way does not go out by it. */

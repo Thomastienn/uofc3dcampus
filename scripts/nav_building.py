@@ -13,7 +13,7 @@ from shapely.geometry import LineString, Point
 import nav_guess
 from nav_access import STAFF
 from nav_axis import axis, mend
-from nav_doors import DOOR_MIN, OPEN, WALK, both, doorway, openings, outlines, side, true_halls, walled
+from nav_doors import DOOR_MIN, OPEN, SHUT, WALK, hall_doors, openings, outlines, true_halls, walled
 from nav_geometry import bends, facing, lookout, on_top, polygon, shared_wall, step_lines, treads
 from nav_lines import SEG, bare, lay
 from nav_shafts import SPOT, landing, shafts, usual_doors
@@ -209,12 +209,13 @@ def build_floor(g, floor, xf, plan, usual, onward, guess=False, doors=(), outs=(
     across = set()
     for a, p in enumerate(cors):
         for q in cors[a + 1:]:
-            found = both(p, q) if shapely.dwithin(p, q, OPEN) else []
-            for wide, mid, ang in (r for r in found if doorway(all_of, side(p), side(q), *r, strict=True)):
-                k = hall(mid)
-                if k is not None:
-                    joined[k].append(g.node(fid, (mid.x, mid.y), "door", **leaf(p, mid, ang, wide)))
-                    across.add(joined[k][-1])
+            for wide, mid, ang in hall_doors(all_of, p, q, shut=not floor.get("walls")):
+                on = [k for k in every if shapely.dwithin(parts[k], mid, SHUT)] or [k for k in [hall(mid)] if k is not None]  # both, where they are two parts
+                if on:
+                    d = g.node(fid, (mid.x, mid.y), "door", **leaf(p, mid, ang, wide))
+                    across.add(d)
+                    for k in on:
+                        joined[k].append(d)
 
     # corridor pieces a wall apart with no way between them on this floor (the wall is a threshold or glazing line the plan
     # draws, or its door is not drawn): guess an opening on their longest close stretch. Their centrelines stay apart

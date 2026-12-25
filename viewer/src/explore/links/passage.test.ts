@@ -1,14 +1,16 @@
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { scanWalls } from "../../../bake/scanWalls.ts";
 import type { BuiltFloor } from "../../campus/scene";
 import { leadsBack, type Door } from "../doors.ts";
+import { inside } from "../../geometry.ts";
+import { navigation } from "../indoor/walking/navigation.ts";
 import { partitions } from "../indoor/walking/partitions.ts";
 import { slabPlan } from "../indoor/surfaces/slabs.ts";
-import { inside } from "../../geometry.ts";
 import { world, type Way } from "./classify.ts";
 import { triangles, without } from "../stairs/wells.ts";
-import { across, bars, blind, breadth, extended, gone, hull, inWay, joints, meets, nudge, openings, rise } from "./passage.ts";
+import { across, atEnd, bars, blind, breadth, extended, gone, hull, inWay, joints, meets, nudge, openings, rise } from "./passage.ts";
 
 /** Out of the east wall of a floor 10 m square round (0, 0), 4 m wide, with 1 m between the plans. */
 const way: Way = { kind: "open", x: 5.5, z: 0, ux: 1, uz: 0, step: 0, stretches: [{ t: [-2, 2], near: -0.5, far: 0.5, sides: [[-0.5, 0.5], [-0.5, 0.5]] }] };
@@ -17,6 +19,28 @@ const outer = [-5, -5, 5, -5, 5, -5, 5, 5, 5, 5, -5, 5, -5, 5, -5, -5];
 const floor = { id: "A/F01", walls: new Float32Array(outer), shell: 0, areas: [] } as unknown as BuiltFloor;
 const walls = (w: Way[]) => partitions({ ...floor, walls: hull(floor.walls!, w), shell: 0 } as BuiltFloor, []).world;
 const go = (w: Way[], z: number) => walls(w).move(3, z, 8, 0).x;
+
+test("a scan's box and walls stop where the building a link joins to it begins, and stay everywhere else", () => {
+  const box = ([x0, z0, x1, z1]: number[]): [number, number][] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+  // a scan with a hall from x = 0 to 10, a line it draws 12 to 14 m out, and beside it a plan whose hall runs from x = 11 to 20
+  const scan = { id: "MTH/F2", walls: new Float32Array([0, 0, 10, 0, 0, 5, 10, 5, 12, 2, 14, 2]), shell: 12, areas: [{ kind: "corridor", ring: box([0, 0, 10, 5]) }] };
+  const plan = { id: "SH/F02", walls: new Float32Array([11, 0, 20, 0]), shell: 0, areas: [{ kind: "corridor", ring: box([11, -9, 20, 9]) }] };
+  const p = { all: () => [scan.id, plan.id], floor: (id: string) => ({ f: id === scan.id ? scan : plan }) } as unknown as Parameters<typeof scanWalls>[0];
+  const cut = (doors: object[]) => scanWalls(p, doors as Door[]);
+  assert.deepEqual(cut([]), { "MTH/F2": [] }, "without a link the two are never seen together");
+  const all = cut([{ floor: "MTH/F2", to: "SH/F02" }])["MTH/F2"], xs = all.filter((_, i) => i % 2 === 0);
+  assert.deepEqual(all.slice(0, 4), [12, 2, 14, 2]);
+  assert.equal(all.length, 16, "and the three sides of the box that reach there");
+  assert.ok(Math.min(...xs) > 10.5, `the scan's own hall lost a wall at ${Math.min(...xs)}`);
+});
+
+test("whoever pushes against the end of a scan that is not drawn goes on into the next building", () => {
+  const past = [5, -2, 5, 3, 1, -5, 1, 0]; // a stretch of its box, and one of its inner walls
+  assert.ok(atEnd(outer, past, { x: 4.74, z: 0 }));
+  assert.ok(!atEnd(outer, past, { x: 4.74, z: 4 }), "where the box is drawn it is a wall");
+  assert.ok(!atEnd(outer, past, { x: 1.1, z: -2 }), "an inner wall is no end");
+  assert.ok(!atEnd(outer, [], { x: 4.74, z: 0 }));
+});
 
 test("a walker goes out through the whole width, and no further than the soft light", () => {
   for (const z of [-1.7, 0, 1.7]) assert.ok(Math.abs(go([way], z) - (8 - 0.255)) < 0.02, `stops at ${go([way], z)}`);
@@ -125,4 +149,21 @@ test("every link of the main campus is walked through from corridor to corridor,
     const { f } = p.floor(id);
     if (f.shell! < f.walls!.length) assert.ok(Math.abs(area(f) - area(extended(f, [], list).f)) < 1, `${id}: its slab changes`);
   }
+});
+
+test("on the main campus no outline stops a walk the graph makes from hall to hall", { skip: !ready && "no baked data" }, async () => {
+  const { plans } = await import("../../../bake/linkPlans.ts"), p = plans(), stopped: string[] = [];
+  for (const id of p.all()) {
+    const { f, graph } = p.floor(id);
+    if (!f.walls?.length || AWAY.test(id)) continue;
+    const { hull } = navigation(f, graph), halls = (f.areas ?? []).filter((a) => a.kind === "corridor"), at = new Map(graph.nodes.flatMap((n) => n.floorId === id && halls.some((a) => inside(n.point, a.ring)) ? [[n.id, n.point] as const] : []));
+    for (const e of graph.edges) {
+      const [a, b] = [at.get(e.from), at.get(e.to)];
+      if (e.kind !== "walk" || !a || !b) continue;
+      const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.2), q = { x: a[0], z: a[1] };
+      for (let k = 1; k <= n; k++) Object.assign(q, hull.move(q.x, q.z, a[0] + (b[0] - a[0]) * k / n - q.x, a[1] + (b[1] - a[1]) * k / n - q.z));
+      if (Math.hypot(q.x - b[0], q.z - b[1]) > 0.4) stopped.push(`${id} ${q.x.toFixed(1)}, ${q.z.toFixed(1)}`);
+    }
+  }
+  assert.deepEqual(stopped, []);
 });

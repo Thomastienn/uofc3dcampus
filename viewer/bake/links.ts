@@ -7,6 +7,7 @@ import { leadsBack } from "../src/explore/doors.ts";
 import { ROOT } from "./groundFit.ts";
 import { findWays, partyWalls, plans } from "./linkPlans.ts";
 import { walker } from "./linkWalk.ts";
+import { scanWalls } from "./scanWalls.ts";
 
 const file = (name: string) => ROOT + "data/" + name;
 const write = (name: string, v: unknown) => { rmSync(file(name), { force: true }); writeFileSync(file(name), JSON.stringify(v)); }; // a worktree's link to the main checkout's file is replaced
@@ -27,4 +28,4 @@ for (const d of doors) {
     (w?.slope ? ` ${w.slope.steps ? "steps" : "ramp"} ${w.slope.length.toFixed(1)} m in ${(w.slope.on === "here" ? d.floor : d.to).split("/")[0]}` : "").padEnd(18), stop || "ok");
 }
 console.log(Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(", "), "-", stopped, "cannot be walked through");
-if (process.argv.includes("--write")) write("doors.json", doors), write("party_walls.json", partyWalls(p));
+if (process.argv.includes("--write")) write("doors.json", doors), write("party_walls.json", { ...partyWalls(p), ...scanWalls(p, doors) });

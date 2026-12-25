@@ -200,7 +200,7 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
     door(p: Player, dx: number, dz: number) {
       if (failed || opening || Math.abs(p.y) > 0.5) return;
       if (used && !toward(used, dx, dz)) used = null;
-      const w = floor?.ways.find(({ way }) => across(way, p)), beyond = w && doors.find((d) => leadsBack(w.door, d));
+      const end = floor?.ends(p), w = floor?.ways.find(({ way, door }) => across(way, p) || end && near.built(door.to!)?.nav.clear(p.x, p.z)), beyond = w && doors.find((d) => leadsBack(w.door, d));
       if (beyond) return void enterAt({ x: p.x, z: p.z, bearing: 0, ux: 0, uz: 0, door: beyond }, beyond.floor.split("/")[0], { x: p.x, z: p.z });
       const list = floor ? floor.thresholds : doors.filter((d) => !d.to && byDoor(d, p, 20)).map(outdoor);
       const touched = list.filter((t) => t && pushes(t, p, dx, dz)), t = touched.find((t) => t!.door.to) ?? touched[0];
