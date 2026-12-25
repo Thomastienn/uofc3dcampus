@@ -14,6 +14,7 @@ import { without } from "./surfaces/faces";
 import { tallScene } from "./tallScene";
 import type { Tall } from "./tallData";
 import { navigation } from "./walking/navigation";
+import { mouths } from "./walking/strays";
 import { whereabouts } from "./where";
 import type { Fixture } from "./lighting";
 import { atEnd, bars, blind, extended, gone, inWay, joints, meets, nudge, open, openings, thresholds as endings } from "../links/passage";
@@ -76,7 +77,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const none = (i: number) => !!(tall?.open(i) || dressed?.glazed(spread.from(i))), bareWall = (i: number) => none(i) || !!spread.solid(i); // no facade there
   const held = (l: Fixture) => [-0.5, 0, 0.5].every((k) => !holes.ceiling.some((h) => within(h, l.x + k * l.length * Math.cos(l.yaw), l.z - k * l.length * Math.sin(l.yaw)))); // no lamp half over a stairwell
   const lit = (l: Fixture) => held(l) && (cut && f.id === HALL_FLOOR ? !cut.inside(l.x, l.z) : true) && (tall?.lit(l.x, l.z) ?? true) && (dressed?.lit(l.x, l.z) ?? true);
-  const outerGaps = through.flatMap(endings), left = opened(walls, shell, gaps, outerGaps);
+  const outerGaps = [...through.flatMap(endings), ...mouths(shown.areas, box)], left = opened(walls, shell, gaps, outerGaps);
   const framed = dressed ? { ...graph, nodes: graph.nodes.filter((n) => n.floorId !== f.id || n.kind !== "door" || !dressed.replaces(...n.point)) } : graph;
   yield;
   const from = parts.children.length, hall = cut && buildHall(f.y), undress = dressed?.build((id) => holesIn(wells, id)), dressing = parts.children.slice(from);

@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { scanWalls } from "../../../bake/scanWalls.ts";
 import type { BuiltFloor } from "../../campus/scene";
 import { leadsBack, type Door } from "../doors.ts";
+import { inside } from "../../geometry.ts";
+import { navigation } from "../indoor/walking/navigation.ts";
 import { partitions } from "../indoor/walking/partitions.ts";
 import { slabPlan } from "../indoor/surfaces/slabs.ts";
 import type { Way } from "./classify.ts";
@@ -141,4 +143,21 @@ test("every link of the main campus is walked through from corridor to corridor,
     if (f.shell! < f.walls!.length) assert.ok(Math.abs(area(f) - area(extended(f, [], list).f)) < 1, `${id}: its slab changes`);
   }
   assert.ok(kinds.get("shut")! <= 2, "only SB to MH, outdoors, stays shut");
+});
+
+test("on the main campus no outline stops a walk the graph makes from hall to hall", { skip: !ready && "no baked data" }, async () => {
+  const { plans } = await import("../../../bake/linkPlans.ts"), p = plans(), stopped: string[] = [];
+  for (const id of p.all()) {
+    const { f, graph } = p.floor(id);
+    if (!f.walls?.length || AWAY.test(id)) continue;
+    const { hull } = navigation(f, graph), halls = (f.areas ?? []).filter((a) => a.kind === "corridor"), at = new Map(graph.nodes.flatMap((n) => n.floorId === id && halls.some((a) => inside(n.point, a.ring)) ? [[n.id, n.point] as const] : []));
+    for (const e of graph.edges) {
+      const [a, b] = [at.get(e.from), at.get(e.to)];
+      if (e.kind !== "walk" || !a || !b) continue;
+      const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.2), q = { x: a[0], z: a[1] };
+      for (let k = 1; k <= n; k++) Object.assign(q, hull.move(q.x, q.z, a[0] + (b[0] - a[0]) * k / n - q.x, a[1] + (b[1] - a[1]) * k / n - q.z));
+      if (Math.hypot(q.x - b[0], q.z - b[1]) > 0.4) stopped.push(`${id} ${q.x.toFixed(1)}, ${q.z.toFixed(1)}`);
+    }
+  }
+  assert.deepEqual(stopped, []);
 });

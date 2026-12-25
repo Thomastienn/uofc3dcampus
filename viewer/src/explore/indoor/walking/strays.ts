@@ -3,6 +3,7 @@ import type { Point } from "../../../../../schema/floorplan";
 import type { Area } from "../../../campus/selection/underTap";
 import { inside, triangulate } from "../../../geometry.ts";
 import { kindOf } from "../surfaces/faces.ts";
+import type { Opening } from "./partitions.ts";
 
 /** Whether (x, z) lies within closed walls [ax, az, bx, bz, ...]. */
 function within(walls: ArrayLike<number>, x: number, z: number) {
@@ -42,4 +43,25 @@ export function joined(outer: Float32Array, rings: Point[][]): Float32Array {
   for (let i = 0; i < outer.length; i += 4) add(outer[i], outer[i + 1], outer[i + 2], outer[i + 3]);
   for (const r of rings) r.forEach(([x, z], i) => add(x, z, ...r[(i + 1) % r.length]));
   return Float32Array.from(out);
+}
+
+const FINE = 0.1; // m, the outline is looked at in pieces this long where walls are drawn
+/** Where a corridor goes on past the outline: the stretches of the outline across it, which are no wall to draw either. */
+export function mouths(areas: Area[] | undefined, outer: ArrayLike<number>): Opening[] {
+  const rings = strays(areas, outer), out: Opening[] = [];
+  if (!rings.length) return out;
+  const halls = areas!.filter((a) => a.kind && kindOf(a) === "corridor").map((a) => a.ring), on = (list: Point[][], p: Point) => list.some((r) => inside(p, r));
+  for (let i = 0; i < outer.length; i += 4) {
+    const x = outer[i], z = outer[i + 1], dx = outer[i + 2] - x, dz = outer[i + 3] - z, l = Math.hypot(dx, dz), n = Math.ceil(l / FINE), nx = ASIDE * dz / l, nz = -ASIDE * dx / l;
+    for (let k = 0, from = -1; k <= n; k++) {
+      const mx = x + (k + 0.5) / n * dx, mz = z + (k + 0.5) / n * dz, sides: Point[] = [[mx + nx, mz + nz], [mx - nx, mz - nz]];
+      const across = k < n && sides.every((p) => on(halls, p)) && sides.some((p) => on(rings, p));
+      if (across && from < 0) from = k;
+      if (across || from < 0) continue;
+      const mid = (from + k) / 2 / n;
+      out.push({ x: x + mid * dx, z: z + mid * dz, rot: Math.atan2(-dz, dx), half: (k - from) / 2 / n * l, deep: 0.05 });
+      from = -1;
+    }
+  }
+  return out;
 }

@@ -3,6 +3,7 @@ import type { BBox, BuildingFile, Floor, Point, Primitive } from "../../../schem
 import { Batch, CONTEXT, FURNITURE, inside, rings, roles, toWorld, unionBBox, type Xform } from "../geometry.ts";
 import type { Room } from "./floors.ts";
 import { cutaway, type Cutaway } from "./plan/cutaway.ts";
+import { atOutline } from "./plan/pastOutline.ts";
 import { sided } from "./plan/shade.ts";
 import type { Area } from "./selection/underTap.ts";
 
@@ -158,10 +159,12 @@ export function floorAreas(floor: Floor, x: Xform): BakedArea[] {
       return step[0] || step[1] ? step : [];
     });
   };
-  const plate = new Set(floor.features.filter((f) => f.kind === "floor_outline").flatMap((f) => f.shapeIds));
+  const ids = new Set(floor.features.filter((f) => f.kind === "floor_outline").flatMap((f) => f.shapeIds));
+  const plate = floor.primitives.flatMap((p) => (p.kind === "path" && ids.has(p.id) ? rings(p.commands) : [])), parts = atOutline(plate, x.mpp);
   return [
-    ...[...floor.spaces].sort((a, b) => size(a.polygon) - size(b.polygon)).map((s) => ({ ...(s.label && s.kind !== "corridor" && { id: s.id }), ...(s.label && { label: s.label }), kind: s.kind, steps: steps(s.polygon) })),
-    ...floor.primitives.flatMap((p) => (p.kind === "path" && plate.has(p.id) ? rings(p.commands) : [])).map((r) => ({ steps: steps(r) })),
+    ...[...floor.spaces].sort((a, b) => size(a.polygon) - size(b.polygon)).flatMap((s) => (s.kind === "corridor" ? parts(s.polygon) : [s.polygon])
+      .map((ring) => ({ ...(s.label && s.kind !== "corridor" && { id: s.id }), ...(s.label && { label: s.label }), kind: s.kind, steps: steps(ring) }))),
+    ...plate.map((r) => ({ steps: steps(r) })),
   ];
 }
 
