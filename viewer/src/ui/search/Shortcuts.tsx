@@ -17,11 +17,12 @@ import { size } from "../Header";
 import { actions, hitKey, type Hit } from "../store";
 import { MORE, TOPICS, type Topic } from "./topics";
 
-/** A panel picked in More's menu: the menu gives the focus back to its button, which would keep the shortcuts open over the panel. */
-const then = (open: () => void) => () => {
+/** A panel picked in More's menu: the menu gives the focus back to its button, which would keep the shortcuts open over the panel. A dialog
+ *  opens after that, or it would give the focus back there as it closes. */
+const then = (open: () => void) => () => void requestAnimationFrame(() => {
+  document.querySelector<HTMLElement>(".ui-chips :focus")?.blur();
   open();
-  requestAnimationFrame(() => document.querySelector<HTMLElement>(".ui-chips :focus")?.blur());
-};
+});
 
 /** The topics on the plain map: on a phone one row that scrolls sideways, on a desktop wrapped under the search card. isHidden: its room is kept. */
 export const Strip = ({ onTopic, isHidden }: { onTopic: (t: Topic) => void; isHidden: boolean }) => (
