@@ -263,11 +263,12 @@ With a fresh, sure fix on campus (`viewer/src/route/start/fresh.ts`), Directions
 - **Route options** summarizes preference and pace when closed. A selector offers Best, Fastest, Indoors, Fewer stairs and Accessible. Explain each choice, then offer walking pace, Round trip and Fine-tune sliders.
 
 ### Meet in the Middle
-Opened from More, or by a friend's link. It asks one thing, "Where are you?", over the whole screen on phones and in a 26rem dialog on desktop: Use my location in orange, then a search, and one line on who is in it already. Never ask for a second thing there.
+Opened from More, or by a friend's link. It asks one thing, Share my location, over the whole screen on phones and in a 26rem dialog on desktop: an optional name, the orange button, and one line on who sees it. A friend's link names who asks. Picking a place by hand shows only once the phone could not say.
 
-- **The answer** is the title ("Meet at Cinnzeo"), then its open state and when all are there, then a row per person with their minutes, "You" in semibold. Two buttons: Send is orange while the others have something else, then Directions is. What to meet at and the other places wait under them.
-- **People** are told apart by number first, then by colour (`viewer/src/route/meet/live.ts` WHO): route orange, teal, purple, magenta, slate, never walker blue. The same disc stands on the question, in the rows and on the map.
-- **Their ways** are lines in those colours in a white edge, each next person's wider and under the last, so a stretch walked together shows every colour. The place has the orange pin.
+- **The card**: the title is the answer ("Meet at Cinnzeo"), then its open state and when all are there, then a row per person with their minutes ("There" on arrival), "You" in semibold, and under a name only what is not normal (last seen, not on campus yet). Send link is orange while the user is alone, then Directions is. Stop sharing stands under them. What to meet at and the other places wait below. A swipe does not close it.
+- **People** are told apart by name first, then by colour (`viewer/src/route/meet/live.ts` colour): route orange, teal, purple, magenta, then darker ones, never walker blue. The same disc, with the first letter of the name or a number, stands on the question, in the rows and on the map, where the name is beside it. Who was not heard of for a minute turns grey. The user is their own blue dot.
+- **Their ways** are lines in those colours in a white edge, each next person's wider and under the last, so a stretch walked together shows every colour. The place has the orange pin. On a route there the ways go and the people stay.
+- **The chip** under the search says Sharing your location while anything covers the card, and turns orange with the new place when the one the user walks to has changed.
 
 ### Explore 3D
 

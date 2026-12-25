@@ -41,6 +41,8 @@ export function campusBox(centers: [number, number][], margin = 300): Box {
 }
 export const inBox = (b: Box, x: number, z: number) => x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3];
 
+/** What the user is told of a fix outside campus. */
+export const OFF_CAMPUS = "You're not on campus.";
 /** Plain message for a GeolocationPositionError code. */
 export const gpsError = (code: number) =>
   code === 1 ? "Location is blocked. Allow it in your browser settings." : code === 3 ? "Finding your location took too long." : "Your location is not available.";

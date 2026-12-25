@@ -1,11 +1,15 @@
 import basicSsl from "@vitejs/plugin-basic-ssl";
 import react from "@vitejs/plugin-react";
+import type { Server } from "node:http";
 import { Readable } from "node:stream";
 import { defineConfig, type Connect, type Plugin } from "vite";
 import { handle } from "./src/booking/worker.ts";
 import { DATES, serveDates } from "./src/dates/feed.ts";
 import { receive, type Db } from "./src/report/receive.ts";
 import { FEEDS, refresh, serveEvents } from "./src/events/feeds.ts";
+import { roomOf } from "./src/route/meet/roomHere.ts";
+import { kindOf, ROOM } from "./src/route/meet/talk.ts";
+import { WebSocketServer } from "ws";
 
 // /api/events: the Worker's timer fills its store; here the feeds are read when someone asks, at most once an hour
 const kept = new Map<string, string>();
@@ -34,7 +38,24 @@ const api: Connect.NextHandleFunction = async (req, res, next) => {
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
 };
-const worker: Plugin = { name: "booking-api", configureServer: (s) => void s.middlewares.use(api), configurePreviewServer: (s) => void s.middlewares.use(api) };
+
+// /api/meet/<id>: a meeting's room runs in this process (src/route/meet/roomHere.ts), as no Durable Object is here
+const calls = new WebSocketServer({ noServer: true });
+const meetings = (server: Server | null) =>
+  server?.on("upgrade", (req, socket, head) => {
+    const url = new URL(req.url!, "http://here"), id = ROOM.exec(url.pathname)?.[1];
+    if (!id) return; // vite's own
+    if (new URL(req.headers.origin ?? "http://none").host !== req.headers.host) return socket.destroy();
+    calls.handleUpgrade(req, socket, head, (ws) => {
+      let kept: unknown = null;
+      const at = roomOf(id), here = Object.assign(ws, { serializeAttachment: (v: unknown) => void (kept = v), deserializeAttachment: () => kept });
+      ws.on("message", (data) => void at.room.webSocketMessage(here, String(data)));
+      ws.on("close", () => void at.leave(here));
+      void at.enter(here, kindOf(url.searchParams.get("new")));
+    });
+  });
+const both = (s: { middlewares: Connect.Server; httpServer: unknown }) => (s.middlewares.use(api), void meetings(s.httpServer as Server | null));
+const worker: Plugin = { name: "booking-api", configureServer: both, configurePreviewServer: both };
 
 // The overlay is a dynamic import (main.ts), which the browser learns of only once the entry has run. Its script is not named in the
 // page: beside the entry it took half the line, and the scene started that much later (4.9 s to the first view against 5.3 on 4G,

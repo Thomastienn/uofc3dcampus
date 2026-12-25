@@ -1,35 +1,36 @@
-// A meeting as the app holds it: where each person is, which of them holds this phone, and what the search (layer.ts) found. Gone when it
-// closes: the link has it all (share.ts). Nothing is sent but by the user's own tap on Send.
-import type { Spot, UIState } from "../../ui/store.ts";
+// A meeting as this phone holds it: the room's latest news (room.ts: where everyone is, what to meet at, the place), whether the user shares
+// in it, and what the search (layer.ts) found. Nothing is sent before their own tap on Share my location, and closing Meet stops it.
+import { actions, type Spot, type UIState } from "../../ui/store.ts";
+import { beacon, whereNow } from "./beacon.ts";
 import type { Meeting } from "./fairest.ts";
-import { MAX_STARTS, meetQuery, noteMine, type KindId, type Start } from "./share.ts";
+import { mine, myName, noteMine, noteName, secret } from "./share.ts";
+import { line, type Line } from "./socket.ts";
+import { FULL, KINDS, type At, type KindId, type News, type Someone } from "./talk.ts";
 
-/** Each person's colour, on the map and in the rows, all readable under white: the route's orange first, never the position's blue. A number
- *  always stands with it. */
-export const WHO = ["#c2410c", "#0f766e", "#7e22ce", "#be185d", "#475569"];
+/** Each person's colour by their number, on the map and in the rows, all readable under white: the route's orange first, never the position's
+ *  blue. Their name or number always stands with it. */
+const WHO = ["#c2410c", "#0f766e", "#7e22ce", "#be185d", "#4d7c0f", "#475569", "#92400e", "#1f2937"];
+export const colour = (n: number) => WHO[(n - 1) % WHO.length];
 
 export interface MeetState {
   on: boolean;
-  id: number;
-  starts: Start[];
-  /** Which start is this user's; null until they say. */
-  me: number | null;
-  /** What is asked for now: where the user is, or where person `ask` is, one past the last for one more; null when nothing is. */
-  ask: "me" | number | null;
-  /** Opened from a friend's link. lost: how many of its places are not in today's data. */
-  linked: boolean;
-  lost: number;
-  kind: KindId;
-  /** The place the link was sent with, until people or the kind change. */
-  pick: string | null;
-  /** What the others have is not this any more: sending it is the next step. */
-  unsent: boolean;
-  /** msg: why there is nothing to list. found: fairest first. picked: the one whose ways are drawn. passed: the link's pick is not among them. */
-  busy: boolean; msg: string; found: Meeting<Spot>[]; picked: Meeting<Spot> | null; passed: boolean;
+  /** "" until the user has started one by sharing. */
+  id: string;
+  /** Null until the room has answered. skew: its clock less this one's, ms. */
+  news: News | null; skew: number;
+  /** No line to the room right now: what shows is the last it said. */
+  lost: boolean;
+  /** Why there is no meeting: it is over, or there is no room for one more phone. */
+  ended: "" | "over" | "full";
+  /** "Share my location" is being asked. */
+  ask: boolean;
+  sharing: boolean;
+  /** msg: why there is nothing to list. found: fairest first. who: whose walks each holds, by number. picked: the one all of them go to. */
+  busy: boolean; msg: string; found: Meeting<Spot>[]; who: number[]; picked: Meeting<Spot> | null;
+  /** The place the user asked the way to (spotKey), to tell them when it is another. */
+  went: string | null;
 }
-/** Other people: what was found for the ones before is no answer for them. */
-const again = { pick: null, unsent: true, busy: true, msg: "", found: [], picked: null, passed: false };
-const none: MeetState = { on: false, id: 0, starts: [], me: null, ask: null, linked: false, lost: 0, kind: "food", pick: null, unsent: false, busy: false, msg: "", found: [], picked: null, passed: false };
+const none: MeetState = { on: false, id: "", news: null, skew: 0, lost: false, ended: "", ask: false, sharing: false, busy: false, msg: "", found: [], who: [], picked: null, went: null };
 let state = none;
 const subs = new Set<() => void>();
 const set = (s: Partial<MeetState>) => {
@@ -42,34 +43,104 @@ const set = (s: Partial<MeetState>) => {
 export const cardOver = (was: string | null, { building, place, route }: Pick<UIState, "building" | "place" | "route">) =>
   building && !route && (!place || was === building.id) ? building.id : null;
 
+/** ms without a word: a phone that shares speaks every 20 s, so it is locked, in another app or out of reach. */
+const SILENT = 50_000;
+/** Whole minutes since someone was last heard of; 0 while they are live. */
+export function silent(p: Someone, { skew }: Pick<MeetState, "skew">, now = Date.now()): number {
+  const ms = now + skew - p.at;
+  return ms < SILENT ? 0 : Math.max(1, Math.round(ms / 60_000));
+}
+
+let wire: Line | null = null, stopBeacon = () => {}, ticking: ReturnType<typeof setInterval> | undefined, key = "", still: At | null = null;
+function hangUp() {
+  stopBeacon();
+  wire?.close();
+  clearInterval(ticking);
+  wire = null;
+}
+/** Tell the room who and where the user is, now and after each time the line was down. */
+const say = () => state.sharing && wire?.send({ t: "in", key, name: myName(), pos: still ?? whereNow() });
+function dial(id: string, fresh: KindId | null) {
+  wire = line(id, fresh, {
+    open: say,
+    news(news) {
+      if (state.sharing) noteMine({ id, key, until: news.until, still });
+      set({ news, skew: news.now - Date.now(), lost: false });
+    },
+    lost: () => set({ lost: true }),
+    over(code) {
+      hangUp();
+      if (state.sharing) noteMine(null);
+      set({ ended: code === FULL ? "full" : "over", sharing: false, ask: false, lost: false });
+    },
+  });
+  ticking = setInterval(() => set({}), 10_000); // "last seen 2 min ago" goes on when nobody says anything
+}
+function send() {
+  stopBeacon();
+  stopBeacon = beacon(still, (pos) => wire?.send({ t: "at", pos }));
+}
+
 export const meet = {
   get: () => state,
   subscribe(f: () => void) {
     subs.add(f);
     return () => void subs.delete(f);
   },
-  /** A new one: asks where the user is. */
-  start: () => set({ ...none, on: true, id: Date.now(), ask: "me" }),
-  /** A friend's link. me: the user's own start in it, null for someone who has not answered: they are asked, whatever else it holds. */
-  join: (s: Pick<MeetState, "id" | "kind" | "starts" | "me" | "lost" | "pick" | "unsent">) => set({ ...none, on: true, linked: true, ...s, id: s.id || Date.now(), ask: s.me === null && s.starts.length < MAX_STARTS ? "me" : null }),
-  close: () => void (state.on && set(none)),
-  /** The answer to `ask`. */
-  answer(at: Start) {
-    const { ask, me, starts, id } = state, i = ask === "me" ? me ?? starts.length : ask;
-    if (i === null || i >= MAX_STARTS) return;
-    if (ask === "me") noteMine(id, at);
-    set({ starts: [...starts.slice(0, i), at, ...starts.slice(i + 1)], ...(ask === "me" && { me: i }), ask: null, ...again });
+  /** A new one, or the one this phone still shares in (its page was closed or thrown away). Its room is made when the user shares. */
+  start() {
+    const m = mine();
+    if (m) return meet.join(m.id);
+    hangUp();
+    set({ ...none, on: true, ask: true });
   },
-  /** The user is one of those in the link, on a phone or browser that does not know it. */
-  iAm: (i: number) => (noteMine(state.id, state.starts[i]), set({ me: i, ask: null })),
-  setAsk: (ask: MeetState["ask"]) => set({ ask }),
-  /** Leaves the question: back to the answer, or out where there is none yet. */
-  skip: () => (state.me === null && state.starts.length < 2 ? meet.close() : set({ ask: null })),
-  remove: (i: number) => set({ starts: state.starts.filter((_, k) => k !== i), me: state.me === null || state.me === i ? null : state.me - +(i < state.me), ask: null, ...again }),
-  setKind: (kind: KindId) => set({ kind, pick: null, unsent: true }),
-  choose: (picked: Meeting<Spot>) => set({ picked, pick: null, passed: false, unsent: true }),
-  sent: () => set({ unsent: false, passed: false }),
-  query: () => meetQuery({ ...state, pick: state.starts.length > 1 ? state.picked?.place ?? null : null }),
+  /** A meeting's link. Someone who shares in it already goes on, anyone else is asked. */
+  join(id: string) {
+    const m = mine(), back = m?.id === id;
+    hangUp();
+    if (!id) return set({ ...none, on: true, ended: "over" });
+    (key = back ? m.key : ""), (still = back ? m.still : null);
+    set({ ...none, on: true, id, sharing: back, ask: !back });
+    dial(id, null);
+    if (!back) return;
+    if (!still) actions.findMe();
+    send();
+  },
+  /** Ends the user's part: the others no longer see them. */
+  close() {
+    if (!state.on) return;
+    meet.stop();
+    hangUp();
+    set(none);
+  },
+  /** Share from now on: where the phone is, or `at`, a place picked by hand. */
+  share(name: string, at: At | null = null) {
+    noteName(name);
+    still = at;
+    key ||= secret();
+    set({ sharing: true, ask: false });
+    if (wire) say();
+    else {
+      const id = secret();
+      set({ id });
+      dial(id, KINDS[0].id);
+    }
+    send();
+  },
+  /** Stop sharing, and watch the others only. */
+  stop() {
+    if (!state.sharing) return;
+    stopBeacon();
+    wire?.send({ t: "out" });
+    noteMine(null);
+    key = "";
+    set({ sharing: false });
+  },
+  setAsk: (ask: boolean) => (ask || state.id ? set({ ask }) : meet.close()),
+  setKind: (kind: KindId) => wire?.send({ t: "kind", kind }),
+  /** The place, for all of them. hand: the user's own pick, not the search's for `rev`. */
+  pick: (pick: string, rev: number, hand: boolean) => wire?.send({ t: "pick", pick, rev, hand }),
+  went: (went: string | null) => set({ went }),
   /** The search's word (layer.ts). */
-  say: (s: Pick<MeetState, "busy" | "msg" | "found" | "picked"> & Partial<Pick<MeetState, "passed">>) => set(s),
+  say: (s: Pick<MeetState, "busy" | "msg" | "found" | "picked" | "who">) => set(s),
 };

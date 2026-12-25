@@ -40,6 +40,7 @@
     "clipper2-ts": "^3.0.1",
     "patch-package": "^8.0.1",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "ws": "^8.23.4"
   }
 }

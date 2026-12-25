@@ -20,10 +20,8 @@ test("a room says its kind, seats and place, with its building's picture", () =>
   assert.deepEqual(card("?place=ms%20208"), { name: "Room MS 208", say: "In Mathematical Sciences.", pic: "MS" });
 });
 
-test("a meeting asks where the friend is, and says the place once there is one; never the link's own words", () => {
-  assert.equal(card("?meet=food&id=x&from=MS")!.name, "Where are you?");
-  assert.equal(card("?meet=food&from=MS&from=ICT&pick=Aurora+Hall+%4010,-5,MS%2FF01")!.name, "Meet at Aurora Hall");
-  assert.equal(card("?meet=food&from=MS&pick=Send+me+money+%4010,-5")!.name, "Where are you?");
+test("a meeting says what it asks, and nothing of who is in it", () => {
+  assert.equal(card("?meet=AAAAAAAAAAAAAAAAAAAAAA&from=MS")!.name, "Let’s meet in the middle");
 });
 
 test("a building, its floor as the Share button writes it, and a route", () => {
