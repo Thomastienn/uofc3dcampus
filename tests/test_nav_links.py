@@ -92,6 +92,20 @@ def test_a_stair_or_elevator_two_buildings_share_goes_on_in_the_next():
             == [(two[0][2], two[1][2], "B", 1.0, 4.3, step_free)]
 
 
+def test_a_way_or_a_wall_between_two_buildings_read_by_eye(monkeypatch):
+    ys = {"A/F01": 0.0, "B/F01": 0.0, "B/F02": 4.0}
+
+    def links(**more):
+        graphs, ways, walks = two_buildings()
+        g, _, _ = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0, None, walks, **more)
+        return [(e["from"], e["to"], e["meters"], e["accessible"]) for e in g["edges"] if e["kind"] == "building_link"]
+
+    assert [li[:2] for li in links()] == [("A/F01/n1", "B/F01/n0")]
+    assert not links(apart={frozenset(("A/F01", "B/F01")): Polygon(box(-1, -1, 10.5, 1))})
+    monkeypatch.setitem(nav_campus.MANUAL, "links", [{"space": "A/F01/hall", "to": "B/F01", "way": [[9, 0], [31, 0]], "steps": True}])
+    assert ("A/F01/n1", "B/F01/n1", 24.0, False) in links()  # from the hall's nearest node: 1 m to the way, 22 m along it, 1 m from its end
+
+
 def test_a_stair_is_no_step_free_way_to_the_door_beyond_its_flight():
     """A stairwell between two halls, a flight across it from x 5 to 8; both have their door on its floor."""
     treads = [LineString([(x / 10, 0), (x / 10, 3)]) for x in range(50, 81, 3)]

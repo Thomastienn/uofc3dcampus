@@ -194,15 +194,18 @@ def main(ids):
     prints = [Polygon(r) for r in rims.values() if r.geom_type == "LinearRing"] + nav_plazas.houses(every["elements"], build_layout.to_world)
     ys = {fid: f["y"] for e in layout.values() for fid, f in e["floors"].items()}
     walks, shafts = {}, []  # floor id -> (its corridors, rooms, stairs), world: building links join where corridors meet; and nav_shafts.shared()'s
+    walled = {t["spaces"][0]: frozenset(s.rsplit("/", 1)[0] for s in t["spaces"]) for t in nav_building.MANUAL["solid"]}
+    apart = {}  # the two floors of such a pair -> the area of its first space
     for b in (b for b in index if b["id"] in placed):
         xf = layout[b["id"]]["floors"]
         for f in nav_building.by_hand(json.loads((DATA / b["file"]).read_text()), xf)["floors"]:
             if f["id"] in xf:
                 walks[f["id"]] = areas(f, xf[f["id"]])
+                apart |= {walled[s["id"]]: nav_geometry.polygon(xf[f["id"]], s["polygon"]) for s in f["spaces"] if s["id"] in walled}
                 shafts += [(s["kind"], nav_geometry.polygon(xf[f["id"]], s["polygon"]), s["id"], f["id"]) for s in f["spaces"] if s["kind"] in ("stair", "elevator") and len(s["polygon"]) > 2]
     was = {b: len(g["nodes"]) for b, g in placed.items()}
     graph, snapped, exits = campus(placed, ys, ways, world, ground, t["datumM"] if t else None, walks, nav_osm.facts(ways, every["elements"]),
-                                   nav_plazas.plazas(every["elements"], build_layout.to_world, prints), [p.buffer(-0.5) for p in prints] + nav_plazas.fences(every["elements"], build_layout.to_world), shafts)
+                                   nav_plazas.plazas(every["elements"], build_layout.to_world, prints), [p.buffer(-0.5) for p in prints] + nav_plazas.fences(every["elements"], build_layout.to_world), shafts, apart)
     graph["osmDay"] = every["fetched"]
     for e in graph["edges"]:  # a link into a secured building is one of its ways in
         if e["kind"] == "building_link" and {e["from"].split("/")[0], e["toBuildingId"]} & secured:

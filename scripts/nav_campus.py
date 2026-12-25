@@ -168,11 +168,12 @@ def reach(nodes, walk, c, joint):
     return None
 
 
-def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {}), plazas=None, solid=(), shafts=()):
+def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {}), plazas=None, solid=(), shafts=(), apart=None):
     """Graph joining placed buildings ({id: NavGraph}): outdoor walkways (OSM ways in world metres, but not indoor ones:
     the floor plans route those), exit -> nearest walkway edges, building_link edges between corridors of two buildings
     on one storey (floor heights ys {floor id: m above its building's ground floor} within SAME_Y) where their corridors
-    meet (joints(); walks {floor id: (its corridors, rooms, stairs), world}; no walks: no links), up the stairs and elevators two
+    meet (joints(); walks {floor id: (its corridors, rooms, stairs), world}; no walks: no links; apart {the two floors: a
+    corridor of one that does not lead to the other, however close}), up the stairs and elevators two
     buildings share (nav_shafts.shared(); shafts: every one drawn), and by the `links` read by eye. Walkway nodes on a
     bridge get their deck's world y (decks(); a way's LiDAR "deck" in m a.s.l. less datum, if datum is given), those in a
     tunnel go below the ground (bury()). Exit and
@@ -258,7 +259,10 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})
         wa, wb = walks[fa], walks[fb]
         if frozenset((fa, fb)) in UNEVEN:  # its climb is often a stair between the corridors (AD-PF): walk the stairs
             wa, wb = ((w.union(st), r, shapely.Polygon()) for w, r, st in (wa, wb))
-        for c, q in joints(wa, wb, GAPS.get(frozenset((fa, fb)), JOINT)):
+        meet, pair = (wa, wb), frozenset((fa, fb))
+        if apart and pair in apart:
+            meet = ((w.difference(apart[pair]), r, st) for w, r, st in meet)
+        for c, q in joints(*meet, GAPS.get(pair, JOINT)):
             na, nb = reach(by_floor[fa], wa, c, q), reach(by_floor[fb], wb, c, q)
             if na and nb and frozenset((na["id"], nb["id"])) not in linked:
                 linked.add(frozenset((na["id"], nb["id"])))
@@ -270,12 +274,12 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})
         linked.add(frozenset((a, b)))
         (kind, p, _, fa), (_, q, _, fb) = at[a], at[b]
         g.edge(a, b, "building_link", p.centroid.distance(q.centroid), kind == "elevator", toBuildingId=fb.split("/")[0], rise=round(world[fb] - world[fa], 2))
-    for t in MANUAL["links"]:  # read by eye: from a room down a flight or a ramp to a hall of the next building
+    for t in MANUAL["links"]:  # read by eye: from a room, stair or hall, over steps or not, to a hall of the next building
         fa, fb, way = t["space"].rsplit("/", 1)[0], t["to"], LineString(t["way"])
         if fb not in by_floor or fa.split("/")[0] not in graphs:
             continue
-        a = next(n for n in graphs[fa.split("/")[0]]["nodes"] if n["id"] == t["space"])
-        b = min(by_floor[fb], key=lambda n: math.dist(n["point"], t["way"][-1]))
+        a = [n for n in graphs[fa.split("/")[0]]["nodes"] if n["id"] == t["space"]] or by_floor[fa]  # a hall has no node of its own
+        a, b = (min(near, key=lambda n: math.dist(n["point"], p)) for near, p in ((a, t["way"][0]), (by_floor[fb], t["way"][-1])))
         linked.add(frozenset((a["id"], b["id"])))
         g.edge(a["id"], b["id"], "building_link", math.dist(a["point"], t["way"][0]) + way.length + math.dist(t["way"][-1], b["point"]),
                not t["steps"], toBuildingId=fb.split("/")[0], rise=round(world[fb] - world[fa], 2))
