@@ -10,6 +10,7 @@ import nav_building  # noqa: E402
 import nav_campus  # noqa: E402
 import nav_entrances  # noqa: E402
 import nav_geometry  # noqa: E402
+import nav_links  # noqa: E402
 import shapely  # noqa: E402
 import terrain  # noqa: E402
 from shapely.geometry import LineString, Point, Polygon  # noqa: E402
@@ -338,20 +339,20 @@ def test_links_and_exits_climbing_past_flat_record_the_rise_and_are_not_step_fre
     assert (link["from"], link["to"], link["rise"], link["accessible"]) == ("A/F01/n1", "B/F01/n0", 4.6, False)
     out = next(e for e in g["edges"] if e["from"] == "A/F01/x")
     assert (out["rise"], out["accessible"]) == (-2.0, False)
-    assert nav_campus.climb("a", "b", 0.5) == {"rise": 0.5, "accessible": True}
-    nav_campus.RAMPS.add(frozenset(("a", "b")))
+    assert nav_links.climb("a", "b", 0.5) == {"rise": 0.5, "accessible": True}
+    nav_links.RAMPS.add(frozenset(("a", "b")))
     try:
-        assert nav_campus.climb("b", "a", -2.0) == {"rise": -2.0, "accessible": True}
+        assert nav_links.climb("b", "a", -2.0) == {"rise": -2.0, "accessible": True}
     finally:
-        nav_campus.RAMPS.discard(frozenset(("a", "b")))
-    assert frozenset(("MH/F01", "SB/F01")) in nav_campus.RAMPS  # data/ramps.json
+        nav_links.RAMPS.discard(frozenset(("a", "b")))
+    assert frozenset(("MH/F01", "SB/F01")) in nav_links.RAMPS  # data/ramps.json
 
 
 def test_uneven_connection_links_its_floors_instead_of_same_y(monkeypatch):
     """Routes map 'MFH01 to MT B1': the listed floors link, the same-y pair of those buildings does not."""
     graphs, ways, walks = two_buildings()
     ys = {"A/F01": 0.0, "B/F01": 0.0, "B/F02": 4.0}
-    monkeypatch.setattr(nav_campus, "UNEVEN", {frozenset(("A/F01", "B/F02"))})
+    monkeypatch.setattr(nav_links, "UNEVEN", {frozenset(("A/F01", "B/F02"))})
     g, _, _ = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0, None, walks)
     links = [(e["from"], e["to"]) for e in g["edges"] if e["kind"] == "building_link"]
     assert links == [("A/F01/n1", "B/F02/n0")]
@@ -361,7 +362,7 @@ def test_uneven_connection_links_its_floors_instead_of_same_y(monkeypatch):
              for f, x0, x1 in (("A/F01", -1, 10.5), ("B/F01", 12.5, 31), ("B/F02", 10.9, 31))}
     g, _, _ = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0, None, walks)
     assert [(e["from"], e["to"]) for e in g["edges"] if e["kind"] == "building_link"] == [("A/F01/n1", "B/F02/n0")]
-    monkeypatch.setattr(nav_campus, "UNEVEN", set())
+    monkeypatch.setattr(nav_links, "UNEVEN", set())
     g, _, _ = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0, None, walks)
     assert not any(e["kind"] == "building_link" for e in g["edges"])
 

@@ -1,9 +1,10 @@
 import type { NavGraph, NavNode } from "../../../../../schema/floorplan";
 import type { BuiltFloor } from "../../../campus/scene";
+import { inside } from "../../../geometry.ts";
 import type { Point, Start } from "../../motion";
 import { doorways } from "./doorways.ts";
 import type { Way } from "../../links/classify";
-import { hull as passable, openings } from "../../links/passage.ts";
+import { hull as passable, openings, passages } from "../../links/passage.ts";
 import { outerWalls, partitions } from "./partitions.ts";
 import { joined, strays } from "./strays.ts";
 import { walk, ways } from "./walk.ts";
@@ -27,7 +28,7 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
   }
 
   const doors = doorways(nodes, links);
-  const gaps = through.flatMap(openings), { world, clear } = partitions(f, [...doors, ...gaps], rings);
+  const past = passages(f), gaps = through.flatMap(openings), { world, clear } = partitions(f, [...doors, ...gaps], rings, past);
   /** The building's outer walls alone, open at the ways to the next buildings, for walking through everything inside them. */
   const hull = partitions({ ...f, walls: passable(joined(outerWalls(f), strays(f.areas, outerWalls(f))), through), shell: 0 }, []).world;
   function door(p: Point): NavNode[] {
@@ -84,7 +85,7 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
     const ins = exits.length ? exits : nodes.filter(n => n.kind === "stair" || n.kind === "elevator");
     const far = new Map<NavNode, number>();
     for (const { n, m } of walk(ways({ nodes, edges: graph.edges }), ins.map(n => ({ n, m: 0 })))) far.set(n, m);
-    const candidates = safe.filter(n => n.kind === "corridor")
+    const candidates = safe.filter(n => n.kind === "corridor" && !past.some(r => inside(n.point, r))) // not out on a bridge
       .map(n => ({ n, priority: -Math.min(8, 0.2 * (far.get(n) ?? Infinity)) })).sort((a, b) => b.priority - a.priority);
     let best: Start | undefined, high = -Infinity;
     for (const { n, priority } of candidates.slice(0, 32)) {

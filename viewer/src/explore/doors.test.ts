@@ -40,6 +40,13 @@ test("doors come from the exits, and a link is a door on both floors, a shared s
   assert.deepEqual(doors.filter((d) => d.to).map((d) => [d.floor, d.to]), [["A/F01", "B/F02"], ["B/F02", "A/F01"]]);
 });
 
+test("a link that bends on its way is the same door as one that goes straight", () => {
+  const bends = [node("A/F01/j0", "connector", 5, 1), node("A/F01/j1", "connector", 5, 2), node("B/F02/j2", "connector", 6, 2)];
+  const way = ["A/F01/link", ...bends.map((n) => n.id), "B/F02/link"].map((id, i, all) => edge(id, all[i + 1], i === 2 ? "building_link" : "walk")).slice(0, -1);
+  const bent = { nodes: [...campus.nodes, ...bends], edges: campus.edges.flatMap((e) => (e.kind === "building_link" && e.from === "A/F01/link" ? way : [e])) };
+  assert.deepEqual(findDoors(bent, [a, b], () => undefined), doors);
+});
+
 test("a door opens when walked into from either side, not when passed or left", () => {
   const t = indoorSide(nav, out);
   assert.ok(Math.abs(t.x) < 1e-6 && t.z < -3.5 && nav.clear(t.x, t.z), "lands at the door");

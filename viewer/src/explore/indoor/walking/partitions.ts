@@ -72,8 +72,9 @@ export function opened(walls: Float32Array, shell: number, gaps: Opening[], oute
 }
 
 /** Open the plan at graph doors but leave the facade intact. Walls are indexed in all cells
- *  a player's disc can touch from, so motion and camera checks only need the local cell. */
-export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, number][][] = []) {
+ *  a player's disc can touch from, so motion and camera checks only need the local cell.
+ *  `rings`: obstacles. `past`: corridors beyond the facade that have a slab of their own. */
+export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, number][][] = [], past: [number, number][][] = []) {
   const cells = new Map<number, Wall[]>();
   const walls = f.walls ?? [], shell = shellStart(f);
   let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
@@ -98,7 +99,7 @@ export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, numb
   }
   // Obstacles (explore/hall): closed outlines, which also keep a landing from the middle of a seat.
   for (const ring of rings) ring.forEach(([x, z], i) => { const [bx, bz] = ring[(i + 1) % ring.length]; segment(x, z, bx - x, bz - z); });
-  const within = (x: number, z: number) => rings.some((r) => r.reduce((odd, [ax, az], i) => {
+  const within = (x: number, z: number, list: [number, number][][]) => list.some((r) => r.reduce((odd, [ax, az], i) => {
     const [bx, bz] = r[(i + 1) % r.length];
     return (az > z) !== (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az) ? !odd : odd;
   }, false));
@@ -125,7 +126,7 @@ export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, numb
   // A few graph nodes are beyond the facade, e.g. on a link to another building. A landing
   // must also be on the slab. Count shell crossings toward +X to exclude voids and courtyards.
   function clear(x: number, z: number) {
-    if (contact(x, z, BODY) || within(x, z)) return false;
+    if (contact(x, z, BODY) || within(x, z, rings)) return false;
     if (shell === walls.length) return right - left <= 1 || bottom - top <= 1 ||
       (x >= left && x <= right && z >= top && z <= bottom);
     let inside = false;
@@ -133,7 +134,7 @@ export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, numb
       const ax = walls[i], az = walls[i + 1], bx = walls[i + 2], bz = walls[i + 3];
       if ((az > z) !== (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az)) inside = !inside;
     }
-    return inside;
+    return inside || within(x, z, past);
   }
   const world: World = {
     move(x, z, dx, dz) {

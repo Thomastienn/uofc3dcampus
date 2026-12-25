@@ -103,7 +103,26 @@ def test_a_way_or_a_wall_between_two_buildings_read_by_eye(monkeypatch):
     assert [li[:2] for li in links()] == [("A/F01/n1", "B/F01/n0")]
     assert not links(apart={frozenset(("A/F01", "B/F01")): Polygon(box(-1, -1, 10.5, 1))})
     monkeypatch.setitem(nav_campus.MANUAL, "links", [{"space": "A/F01/hall", "to": "B/F01", "way": [[9, 0], [31, 0]], "steps": True}])
-    assert ("A/F01/n1", "B/F01/n1", 24.0, False) in links()  # from the hall's nearest node: 1 m to the way, 22 m along it, 1 m from its end
+    assert ("A/F01/j0", "B/F01/j1", 22.0, False) in links()  # along the way as read, its ends 1 m from the halls' nearest nodes
+
+
+def test_a_way_between_two_buildings_is_straight_or_bends_where_the_floor_does():
+    """B's hall leads on straight from A's, or turns south behind the wall between them: then the way goes through the opening."""
+    ys = {"A/F01": 0.0, "B/F01": 0.3, "B/F02": 4.0}
+    for turned in (False, True):
+        graphs, ways, walks = two_buildings()
+        if turned:
+            graphs["B"]["nodes"][0]["point"] = [11.7, 8.0]
+            walks["B/F01"] = (Polygon(box(10.7, -1, 12.7, 20)), Polygon(), Polygon())
+        g, _, _ = bg.campus(graphs, ys, ways, ys, lambda x, z: 0.0, None, walks)
+        node = {n["id"]: n["point"] for b in (g, *graphs.values()) for n in b["nodes"]}
+        way = [(e["from"], e["to"], e["kind"], e.get("toBuildingId"), e.get("rise")) for e in g["edges"] if "osm/" not in e["from"] + e["to"]]
+        assert all(e["meters"] == round(math.dist(node[e["from"]], node[e["to"]]), 2) for e in g["edges"] if e["kind"] == "building_link")
+        if not turned:
+            assert way == [("A/F01/n1", "B/F01/n0", "building_link", "B", 0.3)]
+            assert not any(n["kind"] == "connector" for n in g["nodes"])
+    assert way == [("A/F01/n1", "B/F01/j0", "building_link", "B", 0.3), ("B/F01/j0", "B/F01/n0", "walk", None, None)]
+    assert 10.4 < node["B/F01/j0"][0] < 10.8 and [n["floorId"] for n in g["nodes"] if n["kind"] == "connector"] == ["B/F01"]
 
 
 def test_a_stair_is_no_step_free_way_to_the_door_beyond_its_flight():
