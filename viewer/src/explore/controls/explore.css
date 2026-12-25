@@ -81,6 +81,17 @@
 @media (prefers-reduced-motion: reduce) {
   .explore-arrival { animation: none; }
 }
+.explore-sky {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+  animation: explore-sky 0.6s;
+}
+@keyframes explore-sky {
+  from { opacity: 0; }
+}
 .teleport-list {
   max-height: min(53dvh, 28rem);
   overscroll-behavior: contain;
