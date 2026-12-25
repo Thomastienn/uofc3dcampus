@@ -255,6 +255,7 @@ bind({
   walksTo: route.walksTo,
   ofKind: search.ofKind,
   walksFrom: route.walksFrom,
+  detours: route.detours,
   tour: (from, stops, listed, loop) => (clearShown(), route.tour(from, stops, listed, loop).then(noteFound)),
   here: () => {
     const p = located(), { gps } = ui.get();

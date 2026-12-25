@@ -145,13 +145,18 @@ export function navigator(nav: NavGraph, icy = () => 1) {
         for (let j = g.start[u]; j < g.start[u + 1]; j++) if (g.id[j] === i) w[j] = own(pr, j, p);
       }
   };
+  let onFloor: Map<string, number[]> | undefined; // each floor's corridor and outdoor nodes: stops on the way are resolved by the hundred
   const resolve = (p: Place) => {
     let best = idx.get(p.id), d = Infinity;
-    if (best === undefined)
-      nav.nodes.forEach((n, i) => {
-        const e = Math.hypot(n.point[0] - p.x, n.point[1] - p.z);
-        if ((n.kind === "corridor" || n.kind === "outdoor") && n.floorId === p.floorId && e < d) (best = i), (d = e);
-      });
+    if (best !== undefined) return best;
+    if (!onFloor) {
+      onFloor = new Map();
+      for (const [i, n] of nav.nodes.entries()) if (n.kind === "corridor" || n.kind === "outdoor") onFloor.get(n.floorId)?.push(i) ?? onFloor.set(n.floorId, [i]);
+    }
+    for (const i of onFloor.get(p.floorId) ?? []) {
+      const { point: [x, z] } = nav.nodes[i], e = Math.hypot(x - p.x, z - p.z);
+      if (e < d) (best = i), (d = e);
+    }
     return best;
   };
   /** Which piece of the graph each node is in: two nodes are connected when theirs is the same. */
@@ -238,7 +243,8 @@ export function navigator(nav: NavGraph, icy = () => 1) {
       /** Needs a card, or crosses a closed construction area. */
       locked: (k: number) => fenced(edge(k)) || (lock[along(k, g)][g.id[k]] && !(leaves(s, g.id[k]) && g.to[k] !== s)) };
   };
-  return Object.assign(find, { prices });
+  /** `at`: the index in `nodes` a place is routed to or from; undefined when its floor has none. */
+  return Object.assign(find, { prices, nodes: nav.nodes, at: resolve });
 }
 /** navigator's prices() for one start. */
 export type Prices = NonNullable<ReturnType<ReturnType<typeof navigator>["prices"]>>;

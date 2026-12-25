@@ -71,6 +71,7 @@ export function placeWalks(campusFinder: () => Promise<ReturnType<typeof navigat
   }
 
   return {
+    endsOf,
     /** Where a trip starts and stops (ui/actions.ts ends). Each stop is met from the one before; the start's door is the one for the first stop. */
     async ends(from: Spot | BuildingRef, stops: (Spot | BuildingRef)[]): Promise<{ from: Spot; stops: Spot[] } | { miss: number }> {
       const out: Spot[] = [];

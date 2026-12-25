@@ -11,6 +11,7 @@ From a place's card, pick a start and get a walking route: time, distance, floor
 - `route-options` changes the preference, pace or round trip.
 - `route-close` returns to the plain map.
 - `route-link` opens the same route from a shared link.
+- `route-stop` adds a stop, by search or by a kind on the way.
 - `route-back` closes one open thing at a time with the browser's Back, and leaves the app only from the plain map.
 
 ## How to get to it (user POV)
@@ -28,6 +29,7 @@ Preconditions: baseline.
 - **Proof.** `$U proof directions-route`.
 - **Building start, steps.** `$U open '?place=EDC%20255'`, `$U click button 'Directions'`: `University station` and nearby buildings are listed. `$U fill 'Starting point' 'mac hall'`, click the `MacEwan Hall` row: the first step shows, `Leave MH on the east side`. Click it (name from `$U tree`) for the rest, down to `Arrive at EDC 255`.
 - **Preview.** `$U click button 'Show me the way'`, `$U click radio 'Walk'`, `$U see 'min left'`, `$U proof directions-walk`, then `$U see 'Arrived'` (about 20 s from the start). The slider `Distance along the route` grows; the button turns from `Pause` to `Replay`.
+- **Stop on the way.** `PHONE=1 $U open '?from=MS%20211&to=EDC%20255'` says `6 min`. `$U click button 'Add stop'`, `$U see 'On the way'`: three cafés with the minutes each adds. Click `Brew & Blendz …` (name from `$U tree`), `+3 min`: the route says `9 min` and `2 stops`, `EDC 255` still last.
 - **Options.** `$U open '?from=MS%20211&to=ST%20140'`, `$U click button 'Route options Best · Normal pace'`, `$U click radio 'Slow'`, `$U see 'Slow pace'`.
 - **Close.** `$U click button 'Close'`, `$U see 'Washrooms'`.
 - **Back.** On the phone page (`PHONE=1 $U open ''`) follow **Open** to `Use my location`, then `$U ab back` three times with `$U proof directions-back-<n>` after each: the room card, then the `Mathematical Sciences` card, then the plain map. `$U ab eval "location.href + document.documentElement.dataset.ready"` still ends in `1`. One more `$U ab back` leaves for the page before (`about:blank` in a new session).

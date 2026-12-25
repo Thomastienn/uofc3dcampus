@@ -9,6 +9,12 @@
   padding: var(--spacing-1) 0;
   font-size: var(--font-size-sm);
 }
+/* Add stop's six on one row of the desktop card */
+@media (min-width: 641px) {
+  .overlay .ui-on-way .ui-nearest button {
+    width: 3.75rem;
+  }
+}
 @media (max-width: 640px) {
   .ui-nearest {
     overflow-x: auto;

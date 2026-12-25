@@ -6,6 +6,7 @@ import type { NavGraph, NavNode } from "../../../schema/floorplan";
 import type { CampusScene } from "../campus/scene.ts";
 import type { Stage } from "../stage.ts";
 import { ui, type PoiRef } from "../ui/store.ts";
+import { minutes } from "./prefs.ts";
 import { track } from "./walkthrough/walk.ts";
 
 // route.ts is written for the bundler: its imports have no ".ts". The furniture meshes behind the line's storey height need a real one
@@ -24,10 +25,10 @@ const el = () => ({ style: {}, classList: { toggle() {} }, setAttribute() {}, ad
 Object.assign(globalThis, { location: { search: "" }, document: { createElement: el } });
 const { router } = await import("./route.ts");
 
-// Walkways: a straight one a - b - c - d, 50 m between, and a longer one round b - c by n
-const at = { a: [0, 0], b: [50, 0], c: [100, 0], d: [150, 0], n: [75, 40] } as const;
+// Walkways: a straight one a - b - c - d, 50 m between, and a longer one round b - c by n; e and f lie past its ends
+const at = { a: [0, 0], b: [50, 0], c: [100, 0], d: [150, 0], n: [75, 40], e: [-90, 0], f: [250, 0] } as const;
 const nodes = Object.entries(at).map(([id, [x, z]]): NavNode => ({ id, floorId: "outdoor", point: [x, z], kind: "outdoor" }));
-const edges: NavGraph["edges"] = ["ab", "bc", "cd", "bn", "nc"].map(([a, b]) => {
+const edges: NavGraph["edges"] = ["ab", "bc", "cd", "bn", "nc", "ea", "df"].map(([a, b]) => {
   const [p, q] = [at[a as "a"], at[b as "a"]];
   return { from: a, to: b, kind: "walk", meters: Math.hypot(p[0] - q[0], p[1] - q[1]), accessible: true };
 });
@@ -97,4 +98,26 @@ test("avoid ahead on a way there and back avoids only the stretch ahead", async 
   await route.avoidAhead(walker(55)); // just past b: b to c is blocked, not c to d nor a to b
   assert.equal(ids(), "bncdcnba");
   assert.ok(!ui.get().route!.stuck);
+});
+
+test("a stop on the way: the least detour comes first, and what it is said to add is the difference between the two routes shown", async () => {
+  const { route } = setup(), far = (id: string, x: number, z: number): PoiRef => ({ kind: "cafe", name: id, sub: "", x, z });
+  const said = () => minutes(ui.get().route!.meters!, "normal", ui.get().route!.seconds);
+  // nearest a: behind it (e, 90 m back); nearest d: past it (f, 100 m on); n is on the longer way between them
+  const cafes = [far("e", -90, 0), far("f", 250, 0), far("n", 75, 40)];
+  for (const [stops, loop] of [[["d"], false], [["d"], true], [["c", "d"], false]] as [("c" | "d")[], boolean][]) {
+    await route.tour(spot("a"), stops.map(spot), true, loop);
+    const before = said(), { minutes: was, found } = await route.detours(spot("a"), stops.map(spot), loop, cafes, { n: 3 });
+    assert.equal(was, before);
+    assert.equal(found[0].place.name, "n");
+    assert.equal(found.length, 3);
+    for (const x of found) {
+      await route.tour(spot("a"), x.stops, true, loop);
+      assert.equal(said(), x.minutes, `${x.place.name} on ${stops}${loop ? " and back" : ""}`);
+      assert.ok(x.minutes - before >= found[0].minutes - before);
+      if (!loop) assert.equal(names().at(-1), "d", "the destination stays last");
+    }
+  }
+  const { found } = await route.detours(spot("a"), [spot("d")], false, [spot("d"), ...cafes], { n: 3, fits: (p) => p.name !== "n" });
+  assert.deepEqual(found.map((x) => x.place.name), ["e", "f"], "not one that will not do, nor the destination itself");
 });
