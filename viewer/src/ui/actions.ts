@@ -14,13 +14,13 @@ export interface Actions {
   /** spotsOnly: no buildings; best: only the hits matching as well as the first. */
   search(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
   /** search, or what matches the most words when nothing matches them all (search.ts): for a list someone picks from. */
-  closest(q: string): Hit[];
+  closest(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
   pickRoom(r: Spot): void;
   /** Pin the best-matching rooms and places of the search for q on the map at once (map/places/shown.ts). */
   showAll(q: string): void;
   /** Pin only these of the shown spots, the ones open now; null: all of them again. */
   showOpen(open: Spot[] | null): void;
-  /** The shown spots again, in this order: the best place to go now first. */
+  /** The shown spots again, listed from where the user is now, in this order: the best place to go now first. */
   showBest(spots: Spot[]): void;
   clearShown(): void;
   /** Resolves once the route is found, or found to have no way. */

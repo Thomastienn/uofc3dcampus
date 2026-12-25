@@ -11,7 +11,7 @@ import { useLibraryHours } from "../../libraryhours/LibraryToday";
 import { OpenNow, SpotItem } from "../../map/places/cards/SpotItem";
 import { notePlaces } from "../../route/start/recent";
 import { Header, size } from "../Header";
-import { actions, spotKey, ui, type UIState } from "../store";
+import { actions, spotKey, ui, type Spot, type UIState } from "../store";
 import { rowWords } from "./results";
 import { studyOrder } from "./studyOrder";
 import { STUDY, titleOf } from "./topics";
@@ -32,7 +32,8 @@ export function ShownPanel({ shown: { q, spots, open, best } }: { shown: NonNull
   useEffect(() => {
     if (!ranks) return;
     let live = true;
-    studyOrder(spots, here, at).then((o) => live && actions.showBest(o), (e) => console.warn("study spots stay nearest first", e));
+    // listed again: opened before the position came, the rows' distances are from the map's centre
+    studyOrder(actions.closest(q, true, true) as Spot[], here, at).then((o) => live && actions.showBest(o), (e) => console.warn("study spots stay nearest first", e));
     return () => void (live = false);
   }, [ranks, spots]); // not here: it is new on every fix, and rows must not move under a finger
   // the hours come in on their own time (facts, dining, osm)
