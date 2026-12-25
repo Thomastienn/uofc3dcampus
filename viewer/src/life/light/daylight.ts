@@ -8,6 +8,7 @@ import { bakeSky } from "../../lighting/sky";
 import { ui } from "../../ui/store";
 import { bare, season, sunAt } from "../clock";
 import { lookDate, onClock } from "../hooks";
+import type { NightSky } from "../nightsky/stars";
 import { noGrade, setGrade } from "./grade";
 import { noAO } from "./noAO";
 import { DAY, MOON, palette } from "./palette";
@@ -41,6 +42,13 @@ export function timeOfDay(st: Stage) {
   const on = () => st.graphics().scenery;
   noAO(scene, dome.mesh, on);
   let changed = false;
+  /** The stars, moon and planets (../nightsky/stars.ts), fetched when it first gets dark. */
+  let night: NightSky | null = null, asked = false;
+  function nightfall() {
+    if (asked) return;
+    asked = true;
+    import("../nightsky/stars").then((m) => m.nightSky(st, dome.mesh)).then((n) => ((night = n), apply()), () => void (asked = false)); // offline: asked again within a minute
+  }
 
   /** Re-bake the reflections when the sun has moved more than cos⁻¹(min) from the last bake. */
   const bake = (d: THREE.Vector3, min: number) => baked.dot(d) < min && (bakeSky(renderer, d), baked.copy(d));
@@ -58,7 +66,11 @@ export function timeOfDay(st: Stage) {
     ui.set({ mood: { night: p.day < 0.25, season: season(date) } });
     const real = new THREE.Vector3(s.x, s.y, s.z);
     const up = Math.max(s.y, MIN_SUN);
-    const from = p.up ? new THREE.Vector3(s.x, 0, s.z).normalize().multiplyScalar(Math.sqrt(1 - up * up)).setY(up) : MOON;
+    // Ultra draws its own sky
+    const dark = st.graphics().ultra ? 0 : THREE.MathUtils.clamp(-s.elevation / 6, 0, 1);
+    if (dark && !night) nightfall();
+    const moon = night?.(date, dark);
+    const from = p.up ? new THREE.Vector3(s.x, 0, s.z).normalize().multiplyScalar(Math.sqrt(1 - up * up)).setY(up) : moon ?? MOON;
     st.aimSun(from);
     sun.color.copy(p.sun);
     // the palette is rich lighting's (high); without it the ground is unlit, so the rest takes a stronger sky and a weaker sun to match it
@@ -86,6 +98,7 @@ export function timeOfDay(st: Stage) {
   /** Back to stage.ts's values exactly (look() already set the intensities, setGraphics the background). */
   function restore() {
     dome.mesh.visible = false;
+    night?.(lookDate(), 0);
     groundTint.value.setRGB(1, 1, 1);
     noGrade();
     if (ui.get().mood.season) ui.set({ mood: { night: false, season: null } });

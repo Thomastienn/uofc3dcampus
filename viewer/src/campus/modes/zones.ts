@@ -93,7 +93,7 @@ export function mapZones(st: Stage, triangles: Triangles) {
   /** Bring the colours to the mode, clock and facts now; cheap when nothing changed. */
   function update() {
     const s = ui.get(), m = s.mapMode, at = routeClock();
-    const k = [m, m === "open" && Math.floor(at.getTime() / 60_000), !!s.facts, s.year, !!s.foundModes].join("|");
+    const k = [m, m === "open" && Math.floor(at.getTime() / 60_000), m === "indoors" && JSON.stringify(s.joined), !!s.facts, s.year, !!s.foundModes].join("|");
     if (k === key || !modelsIn) return;
     key = k;
     const need = needs[m];
@@ -106,7 +106,7 @@ export function mapZones(st: Stage, triangles: Triangles) {
         u.cfZone.value = 1;
         const facts: Facts = {
           state: (b) => stateAt(hoursOf(b), at).state, dates: (b) => s.facts?.buildings[b]?.completion?.dates, name: (b) => s.buildings.find((x) => x.id === b)?.name, heightM: (b) => heights[b],
-          inside: (b) => s.facts?.buildings[b]?.inside, count: (c, b) => counts[c]?.[b], found: s.foundModes,
+          inside: (b) => s.facts?.buildings[b]?.inside, count: (c, b) => counts[c]?.[b], found: s.foundModes, joined: s.joined,
         };
         paint({ g: zones, colors: codes.map((b) => (gone(b) ? null : colorOf(m, b, facts))) });
       }

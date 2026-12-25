@@ -1447,6 +1447,17 @@
    "fetched": null
   },
   {
+   "name": "Bright Star Catalogue, 5th Revised Ed. (Hoffleit & Warren, 1991; CDS V/50)",
+   "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50",
+   "gives": [
+    "The stars of the night sky"
+   ],
+   "script": "scripts/fetch_stars.py",
+   "licence": null,
+   "fetched": "2026-12-23",
+   "note": "Read from the copy at tdc-www.harvard.edu. States no licence."
+  },
+  {
    "name": "Open-Meteo",
    "url": "https://open-meteo.com/",
    "gives": [

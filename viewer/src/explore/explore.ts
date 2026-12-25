@@ -22,6 +22,7 @@ import { buildingAt, type Hall, type Location } from "./places";
 import type { Here, Near } from "./indoor/where";
 import { facing, landmark, type Landmark } from "./outlook";
 import { readFooting, underfoot } from "./footing";
+import { lookingUpAt, sky } from "../life/nightsky/above";
 import { mouseLook } from "./controls/mouseLook";
 import { footing as onFloor } from "./stairs/storey";
 
@@ -33,6 +34,8 @@ export type Explorer = {
   here: Here | null;
   /** The building the walker faces indoors, by name. */
   faces: string | null;
+  /** What they look straight at in the night sky, by name. */
+  above: string | null;
   opening: string | null;
   /** The buildings made ready behind the doors round the walker. */
   ready: string[];
@@ -61,6 +64,8 @@ type Deps = Omit<Access, "ready"> & { exteriors: Exterior; refresh(): void };
 
 /** Eye height above the floor, metres. */
 const EYE = 1.62;
+/** m: buildings this near can stand before the sky. */
+const AIR = 400;
 /** One session per entry. Returning to the map drops the collision grid, meshes and minimap. */
 type Drop = { x: number; z: number; bearing: number; code?: string };
 export function exploreView(st: Stage, deps: () => Deps): ModeHandler & { drop(e: PointerEvent): boolean } {
@@ -102,6 +107,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let p = player(start), ahead: string | null = null;
   let here: Here | null = null, asked: Point | null = null, faces: string | null = null, looked = { x: NaN, z: 0, yaw: 0 };
+  let above: string | null = null, night = sky();
   let map: NorthMap | null = null, overview = false;
   let canvas: HTMLCanvasElement | null = null;
   const resize = new ResizeObserver(() => { dirty = true; });
@@ -150,7 +156,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
 
   function changePlace() {
     dirty = true;
-    ahead = here = asked = faces = null;
+    ahead = here = asked = faces = above = null;
     looked.x = NaN;
     ground.visible = !trip.floor || trip.floor.f.y >= 0; // a basement has no view out
     fog.near = 65;
@@ -201,7 +207,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   }
   function sync() {
     ui.set({ explore: {
-      indoor: trip.floor?.location ?? null, looking: mouse.held, here, faces, ahead,
+      indoor: trip.floor?.location ?? null, looking: mouse.held, here, faces, above, ahead,
       opening: trip.opening, ready: trip.near, beside: trip.beside, failed: trip.failed, dismissError: trip.dismissError, minimap, chart: () => map, pick,
       search: trip.search, teleport: trip.teleport, building(code) { void trip.building(code, p); }, outside() { void trip.leave(p); }, hall: trip.hall,
       level(id) { trip.level(id, p, -p.yaw); },
@@ -222,6 +228,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     // the lower the sun (3.3 or 1.6 at noon, stage.ts look), the more the rooms' lamps make up for it
     roomLight.value = inside ? Math.max(0, 1 - st.sun.intensity / (st.graphics().lighting ? 3.3 : 1.6)) : 0;
     const indoor = !!inside;
+    if (night !== sky()) { night = sky(); dirty = true; } // it got dark or light, or clouded over
     // inside walls, doors and furniture let the walker through; a building's outer walls do not: the doors are the only ways in and out
     const space = inside?.nav.hull ?? world;
     const moving = !!(keys.size || stick.x || stick.z || p.vx || p.vz || p.vy || p.lift || step);
@@ -263,6 +270,10 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       const code = along(world.grid, p, { x: -Math.sin(p.yaw), z: -Math.cos(p.yaw) }, 45);
       const next = code && campus.get(code) ? code : null;
       if (next !== ahead) { ahead = next; sync(); }
+      // named once the view rests: a ray past every building is too dear for each frame of a turn
+      const rests = settling <= 0;
+      const up = night && lookingUpAt(night, camera.getWorldDirection(new Vector3()), (to) => rests && exteriors.reach(new Ray(camera.position, to), AIR) < AIR);
+      if (up !== above && (rests || above)) { above = rests ? up : null; sync(); }
     }
     if (inside && !(asked && Math.hypot(p.x - asked.x, p.z - asked.z) < 0.5)) {
       asked = { x: p.x, z: p.z };

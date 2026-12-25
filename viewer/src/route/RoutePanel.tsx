@@ -37,6 +37,7 @@ import { Guess } from "../ui/card/Guess";
 import { Header, size, touch } from "../ui/Header";
 import { routeQuery } from "../camera/link";
 import { actions, spotName, ui, type Spot, type UIState, type View } from "../ui/store";
+import { VoiceButton, VoiceNote } from "./voice/VoiceButton";
 import "./route.css";
 
 const VIEW_HINT: Partial<Record<View, string>> = touch
@@ -239,14 +240,16 @@ function Underway({ s, w, live = false, onAvoid }: { s: UIState; w: NonNullable<
 function Preview({ s, w, full, onAddStop, player, onOpen }: { s: UIState; w: NonNullable<UIState["walk"]>; full: boolean; onAddStop: () => void; player: boolean; onOpen: () => void }) {
   w = useWalk(w);
   const replay = !w.playing && w.s >= w.max;
-  const preview = (
+  const preview = (<VStack gap={2}>
     <HStack gap={2} vAlign="center">
       <StackItem size="fill">
         <Button size={size} label="Show me the way" variant={w.live ? "ghost" : "primary"} width="100%" icon={<Play size={16} />} onClick={() => (onOpen(), actions.setPlaying(true))} />
       </StackItem>
       <AddStop full={full} onClick={onAddStop} />
+      {!w.live && <VoiceButton />}
     </HStack>
-  );
+    {!w.live && <VoiceNote />}
+  </VStack>);
   if (!player && !w.live) return preview;
   return (
     <VStack gap={2}>

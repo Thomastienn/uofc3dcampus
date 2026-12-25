@@ -1,5 +1,5 @@
 // High's sky: the cloudy sky (sky.ts cloudySky) round the camera, tinted by the time of day: as is by day, a warm glow low
-// toward the sun and warm-lit clouds at golden hour, navy with dim clouds and stars at night. Drawn first, without depth.
+// toward the sun and warm-lit clouds at golden hour, navy with dim clouds at night, under the real stars (../nightsky/stars.ts). Drawn first, without depth.
 // Low on it, the Rockies and downtown (horizon.ts), hazed and lit the same way, darker than the sky at night.
 import * as THREE from "three";
 import { SKY_STOPS } from "../../lighting/sky";
@@ -16,6 +16,13 @@ const CLEAR = SKY_STOPS.reduceRight((g, [deg, c], i) => {
   const under = SKY_STOPS[i + 1]?.[0];
   return under === undefined ? srgb(c) : `mix(${g}, ${srgb(c)}, clamp((deg - ${under}.0) / ${deg - under}.0, 0.0, 1.0))`;
 }, "");
+/** Cloud cover of the canvas colour c at height `up` (a unit vector's y): how much redder (whiter) it is than its clear gradient there (cloudySky's stops). */
+export const CLOUD = /* glsl */ `
+float cloudAt(vec3 c, float up) {
+  float deg = degrees(asin(clamp(up, 0.0, 1.0)));
+  vec3 g = pow(${CLEAR}, vec3(2.2));
+  return clamp((c.r - g.r) / max(1.0 - g.r, 0.15) * 1.5, 0.0, 1.0);
+}`;
 
 const vertexShader = /* glsl */ `
 varying vec3 vDir;
@@ -36,6 +43,7 @@ uniform sampler2D sky, horizon, rockies;
 uniform vec3 tintH, tintTop, glow, sunDir;
 uniform float stars, snowLine, lift;
 varying vec3 vDir;
+${CLOUD}
 float hash13(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 /** A horizon texel (horizon.ts) coloured: rock blue-grey and snow (above the snow line) by tone, hazed with distance, lit like
  *  the horizon, a silhouette at night, warm on the faces away from a low sun's glare (alpenglow on snow); low down it fades
@@ -50,19 +58,12 @@ vec3 land(vec4 h, float e, float toward, vec3 sky) {
 void main() {
   vec3 d = normalize(vDir);
   vec3 c = textureLod(sky, equirectUv(d), 0.0).rgb; // lod 0: the sky is always magnified, and mips would seam where u wraps
-  // cloud cover: how much redder (whiter) the canvas is than its clear gradient here (cloudySky's stops)
-  float deg = degrees(asin(clamp(d.y, 0.0, 1.0)));
-  vec3 g = pow(${CLEAR}, vec3(2.2));
-  float cloud = clamp((c.r - g.r) / max(1.0 - g.r, 0.15) * 1.5, 0.0, 1.0);
+  float cloud = cloudAt(c, d.y);
   // the canvas is the haze colour at the horizon, so tintH turns it into the fog colour there
   c *= mix(tintH, tintTop, smoothstep(0.0, 0.31, d.y));
   float toward = max(dot(normalize(d.xz + 1e-6), normalize(sunDir.xz + 1e-6)), 0.0);
   float low = exp(-max(d.y, 0.0) * 9.0);
   c += glow * (pow(toward, 4.0) * low * 0.8 + cloud * (0.2 + 0.8 * toward * toward) * 0.5);
-  // stars: one in ~400 cells of a 0.2 degree grid, a soft dot round its centre, none behind clouds or in the horizon haze
-  vec3 p = d * 300.0, cell = floor(p);
-  float star = step(0.9975, hash13(cell)) * smoothstep(0.3, 0.05, length(p - cell - 0.5)) * (0.35 + 0.65 * hash13(cell + 17.0));
-  c += stars * star * (1.0 - cloud) * smoothstep(0.08, 0.3, d.y) * vec3(0.85, 0.9, 1.0);
   // from high up the horizon hazes over, as a map's horizon fog does: the fogged land's edge, the sky just over it and (below)
   // the Rockies melt into the haze, so nothing floats over the gap past the map; none below 150 m
   float far = smoothstep(150.0, 500.0, lift);
@@ -101,7 +102,7 @@ function horizonTexture() {
   return t;
 }
 
-/** The dome and its uniforms; one = white tints, black glow and no stars, which draws the sky as is. */
+/** The dome and its uniforms; one = white tints, black glow and no night, which draws the sky as is. */
 export function skyDome(sky: THREE.Texture) {
   const u = {
     sky: { value: sky },
@@ -109,6 +110,7 @@ export function skyDome(sky: THREE.Texture) {
     tintTop: { value: new THREE.Color(1, 1, 1) },
     glow: { value: new THREE.Color(0, 0, 0) },
     sunDir: { value: new THREE.Vector3(0, 1, 0) },
+    /** How dark it is, 0..1. */
     stars: { value: 0 },
     horizon: { value: horizonTexture() },
     /** The Rockies (data/horizon.png), empty till it loads. */

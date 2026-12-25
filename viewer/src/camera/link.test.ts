@@ -5,6 +5,7 @@ import { campusSearch } from "../search.ts";
 import type { Actions } from "../ui/actions.ts";
 import { bind, spotName, ui, type PoiRef, type RoomRef, type Spot } from "../ui/store.ts";
 import { camHash, camOffset, findFloor, findRoute, placeQuery, readCam, readOff, readRoute, routeQuery, viewLink, viewOf } from "./link.ts";
+import { findPlace } from "./placeText.ts";
 
 test("#cam reads 3 to 5 numbers, pitch and bearing defaulting to a look()'s; junk gives none", () => {
   assert.deepEqual(readCam("#cam=10,-20,300,60,90"), { x: 10, z: -20, dist: 300, pitch: 60, bearing: 90 });
@@ -49,6 +50,7 @@ const building = (id: string, name: string, x: number) => ({ id, name, entry: { 
 const campus = { buildings: () => [building("ES", "Earth Sciences", 100), building("MH", "MacEwan Hall", 200)],
   current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene;
 const s = campusSearch(campus, () => ({ x: 0, z: 0 }));
+ui.set({ buildings: [...campus.buildings()] as never });
 const art: PoiRef = { kind: "art", name: "L-Straddle", sub: "Public art", x: 30, z: 0 };
 s.add([art, { kind: "stop", name: "Bus Terminal", sub: "Bus stop 5408", x: 700, z: 0 }]);
 const room = (b: string, bName: string): RoomRef => ({ b, bName, f: `${b}/F01`, level: "01", room: "162" });
@@ -71,26 +73,55 @@ test("a room-to-room route link names both rooms as search text and opens the sa
 
 test("a room-to-map-place route link opens the same place", () => {
   const q = routeQuery(trip(es, [art]));
-  assert.equal(q, "?from=ES+162&to=L-Straddle");
+  assert.equal(q, "?from=ES+162&to=L-Straddle+%4030%2C0");
   assert.deepEqual(reopen(q), { from: "ES 162", to: ["L-Straddle @30,0"] });
   assert.deepEqual(reopen(routeQuery(trip(art, [es]))), { from: "L-Straddle @30,0", to: ["ES 162"] });
 });
 
 test("stops in visiting order and a round trip come back; a hand-typed link reads too", () => {
   const q = routeQuery(trip(es, [art, mh], true));
-  assert.equal(q, "?from=ES+162&to=L-Straddle&to=MH+162&loop");
-  assert.deepEqual(readRoute(q), { from: "ES 162", to: ["L-Straddle", "MH 162"], loop: true });
+  assert.equal(q, "?from=ES+162&to=L-Straddle+%4030%2C0&to=MH+162&loop");
+  assert.deepEqual(readRoute(q), { from: "ES 162", to: ["L-Straddle @30,0", "MH 162"], loop: true });
   assert.deepEqual(readRoute("?dev&from=ES%20162&to= MH 162 "), { from: "ES 162", to: ["MH 162"], loop: false });
   assert.equal(readRoute(`?from=a${"&to=b".repeat(20)}`)!.to.length, 8, "more stops than a route takes: their best order would freeze the page");
   assert.equal(readRoute("?from=ES 162"), null, "no end, no route");
   assert.equal(readRoute("?to=ES 162&to="), null, "no start, no route");
 });
 
+test("a route link opens the very places shared, not others of their names, on their floor; one from before that opens the first", () => {
+  const cafe = (x: number, floorId: string): PoiRef => ({ kind: "cafe", name: "Tim Hortons", sub: "Café", x, z: 0, floorId });
+  const near = cafe(110, "ES/F01"), far = cafe(210, "MH/F01"), up = cafe(210, "MH/F02"), all = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  all.add([near, far, up]);
+  const open = (query: string) => { // search adds the distance to a place's line, so by spot and floor
+    const r = findRoute(readRoute(query)!, all.search);
+    return "miss" in r ? r : [r.from, ...r.to].map((h) => ("x" in h ? `${h.x} ${h.floorId}` : h));
+  };
+  for (const [from, to] of [[near, far], [far, near], [up, far], [far, up]])
+    assert.deepEqual(open(routeQuery(trip(from, [to]))), [`${from.x} ${from.floorId}`, `${to.x} ${to.floorId}`]);
+  assert.deepEqual(open("?from=Tim Hortons&to=MH 162"), ["110 ES/F01", mh]);
+});
+
+test("a stop met at a door, as only its building is known, opens at that door", () => {
+  const all = campusSearch(campus, () => ({ x: 0, z: 0 })), door: PoiRef = { kind: "entrance", name: "Good Earth", sub: "Way in", x: 230, z: 9, floorId: "MH/F01" };
+  all.add([{ kind: "cafe", name: "Good Earth", sub: "Café", x: 110, z: 0, floorId: "ES/F01" }, { kind: "cafe", name: "Good Earth", sub: "Café", x: 200, z: 0, within: "MH" }]);
+  assert.deepEqual(findRoute(readRoute(routeQuery(trip(es, [door])))!, all.search), { from: es, to: [door] });
+  const alone = findPlace(new URLSearchParams(placeQuery(door)).get("place")!, all.search);
+  assert.ok(alone && "kind" in alone && alone.kind === "cafe" && alone.within === "MH", "shared alone it is the café, not a bare door");
+});
+
+test("a car park's link opens the car park, not the help phone that rounds nearer", () => {
+  const all = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  all.add([{ kind: "emergency", name: "Help phone, Lot 32", sub: "Help phone", x: 100.35, z: 0 }, { kind: "lot", name: "Lot 32", sub: "Parking", x: 100.41, z: 0 }]);
+  const hit = findPlace("Lot 32 @100,0", all.search);
+  assert.equal(hit && "name" in hit && hit.name, "Lot 32");
+});
+
 test("a link never carries the user's location: a route from it shares its destination alone", () => {
   const here: PoiRef = { kind: "here", name: "Your location", sub: "GPS", x: 1, z: 2 };
   assert.equal(routeQuery(trip(here, [art, mh])), "?place=MH+162");
   assert.equal(placeQuery(here), "");
-  assert.equal(placeQuery(art), "?place=L-Straddle");
+  assert.equal(placeQuery(art), "?place=L-Straddle+%4030%2C0");
+  assert.equal(placeQuery({ kind: "entrance", name: "Earth Sciences", sub: "Way in", x: 100, z: 0, floorId: "ES/F01" }), "?place=Earth+Sciences", "a building's door shares the building");
 });
 
 test("a place no longer found is named; either end may be a building", () => {
