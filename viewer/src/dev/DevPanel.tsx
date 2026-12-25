@@ -8,9 +8,10 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { isoLocal, sceneDate, withClock } from "../life/clock";
 import { clearAll } from "../offline/offline";
+import { meet } from "../route/meet/live";
 import { actions, type UIState } from "../ui/store";
 
 /** Open by default on desktop; folded on phones, where it would cover the map. */
@@ -26,11 +27,19 @@ export function DevPanel({ s, narrow }: { s: UIState; narrow: boolean }) {
             <Button size="sm" label="Next animal (N)" onClick={() => actions.nextAnimal()} />
             <Button size="sm" label="Sidewalk plow (P)" onClick={() => actions.goToPlow()} />
             <Button size="sm" label="Clear offline data" onClick={clearAll} />
+            <MeetFriends />
           </HStack>
         </VStack>
       </Collapsible>
     </Card>
   );
+}
+
+/** Meet in the middle with made-up friends who walk there (friends.ts), three times as fast as people do. */
+function MeetFriends() {
+  const on = useSyncExternalStore(meet.subscribe, () => meet.get().on), [walking, setWalking] = useState(false);
+  const run = () => import("./friends").then(({ friends }) => (walking && on ? (friends.stop(), setWalking(false)) : friends.start().then(() => setWalking(true))));
+  return <Button size="sm" label={walking && on ? "Stop the friends" : "Meet made-up friends"} onClick={() => void run()} />;
 }
 
 /** Pin the scene's date and time (the ?date= and ?time= URL params), then reload so snow and trees pick it up. */

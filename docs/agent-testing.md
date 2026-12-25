@@ -44,7 +44,7 @@ Add a low `quality=` to every test URL (e.g. `?quality=verylow`, `?dev&quality=l
 | `?numbers` | Opens Campus in numbers (`viewer/src/findings/`). Findings come from `data/found/`: run `node bake/findings.ts` in `viewer/` after a change in `data/findings/`. |
 | `?weather=-30,snow` | Sets the weather instead of the Open-Meteo feed (`life/weather.ts`): a feels-like °C, plus `snow` (falling, fresh, 20 cm down, icy) or `rain`; ground bare without `snow`. Holds on a pinned clock too. No lasting-snow date, so leaves follow the calendar. Routes lean inside by it unless the user set Inside or outside by hand or picked Fastest (clear `campusfinder.route` in localStorage to test). |
 | `?phone=1` / `?phone=0` | Forces the touch path. The phone layout itself follows width: also set the viewport to 390x844. |
-| `?dev` | Debug: nav graph, floors drawn through exteriors, on-screen console, `window.cf`, B/N/P keys fly to a bus/animal/plow, shift-click fakes the GPS fix. |
+| `?dev` | Debug: nav graph, floors drawn through exteriors, on-screen console, `window.cf`, B/N/P keys fly to a bus/animal/plow, shift-click fakes the GPS fix. Dev tools, Meet made-up friends: three friends and you walk to a meeting at three times walking pace (`src/dev/friends.ts`). |
 
 ## `window.cf` (`?dev` only)
 
