@@ -1,5 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
+import { Grid } from "@astryxdesign/core/Grid";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
@@ -47,9 +48,10 @@ function Joystick({ game }: { game: Explorer }) {
   </svg>;
 }
 
-const KEYS = [["WASD", "Walk, also on stairs"], ["Mouse", "Look around once you walk"], ["Shift", "Run"], ["Space", "Jump"], ["Scroll", "Zoom"],
-  ["Esc", "Free the mouse, then back to the map"], ["Drag", "Look around with a free mouse"], ["Click", "Move there"]];
-const Help = () => <VStack gap={1}>{KEYS.map(([key, does]) => <Text key={key}><kbd>{key}</kbd> {does}</Text>)}</VStack>;
+/** Moving first, then looking, then leaving. */
+const KEYS = [["WASD", "Walk, also on stairs"], ["Shift", "Run"], ["Space", "Jump"], ["Click", "Move there"],
+  ["Mouse", "Look around once you walk"], ["Drag", "Look around with a free mouse"], ["Scroll", "Zoom"], ["Esc", "Free the mouse, then back to the map"]];
+const Help = () => <VStack gap={2}>{KEYS.map(([key, does]) => <Text key={key}><kbd>{key}</kbd> {does}</Text>)}</VStack>;
 
 export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean }) {
   const [panel, setPanel] = useState<Panel>(null);
@@ -92,9 +94,7 @@ export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean 
   </Card></>;
   return <>
     <HStack className="explore-nav" gap={2} vAlign="center">
-      <Card elevation="med" padding={0}>
-        <Button size={size} variant="ghost" label="Back to map" icon={<ArrowLeft size={18} />} onClick={() => actions.setExplore(false)} />
-      </Card>
+      <Button size={size} className="ui-pill" label="Back to map" icon={<ArrowLeft size={18} />} onClick={() => actions.setExplore(false)} />
       <Button size={size} elevation="med" variant="primary" label="Teleport"
         icon={panel === "teleport" ? <X size={18} /> : <Search size={18} />} isLoading={!!game.opening}
         onClick={() => open("teleport")} />
@@ -126,12 +126,12 @@ export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean 
       {panel === "help" ? <Help /> : panel === "teleport" ? <Teleport game={game} close={close} /> :
         panel === "near" ? <Nearest game={game} close={close} /> :
           <VStack gap={2}>
-            <Text weight="bold">{indoor?.name}</Text>
-            <HStack gap={1} wrap="wrap">
+            <Text weight="bold">Go to floor</Text>
+            <Grid columns={4} gap={2}>
               {indoor?.floors.map((f) =>
                 <Button key={f.id} size="lg" label={f.level} variant={f.id === indoor.floor ? "primary" : "secondary"}
                   onClick={() => { close(); if (lift) rode.current = f.id; if (f.id !== indoor.floor) game.level(f.id); }} />)}
-            </HStack>
+            </Grid>
           </VStack>}
     </Card>}
   </>;

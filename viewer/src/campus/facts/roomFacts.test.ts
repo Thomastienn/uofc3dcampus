@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { capacity, classroomRows, typeLabel } from "./roomFacts.ts";
+import { capacity, classroomRows, point, typeLabel } from "./roomFacts.ts";
 
 test("type: the Classroom Search Tool's words first, then Astra's code in words; OTHR and none say nothing", () => {
   assert.equal(typeLabel({ type: "LCTR", classroom: { roomType: "Lecture Theatre" } }), "Lecture Theatre");
@@ -28,4 +28,16 @@ test("classroom rows: grouped, empty fields left out, unknown fields kept under 
     ["Access", [["Stairs", "No"]]],
     ["Other", [["New thing", "Yes"]]],
   ]);
+});
+
+test("a row is there, not there, not certain or a description, and keeps the words that say more", () => {
+  const at = (label: string, v: string) => point([label, v]);
+  assert.deepEqual(at("Doors", "1"), { has: true, say: "1 door" });
+  assert.deepEqual(at("Elevator access", "Yes"), { has: true, say: "Elevator access", more: undefined });
+  assert.deepEqual(at("Stairs", "Yes with rail"), { has: true, say: "Stairs", more: "with rail" });
+  assert.deepEqual(at("Wheelchair access, back", "Access vis another level"), { has: true, say: "Wheelchair access, back", more: "vis another level" });
+  assert.deepEqual(at("Podium", "Standard Podium"), { has: true, say: "Podium", more: "standard" });
+  for (const no of ["No", "None", "0", "No Access", "No Accessible Desks"]) assert.equal(at("Ramp", no).has, false, no);
+  for (const unsure of ["Unsure/Maybe", "Perceived access"]) assert.deepEqual(at("Ramp", unsure), { has: null, say: "Ramp", more: unsure });
+  for (const words of ["Fixed Tablet Arm", "Node - Chair w/ Tablet Arm", "Non-Centrally Scheduled Room", "N/A"]) assert.deepEqual(at("Desk type", words), { has: undefined, say: "Desk type", more: words });
 });

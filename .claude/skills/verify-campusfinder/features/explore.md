@@ -21,7 +21,7 @@ Preconditions: baseline.
 
 - **Enter.** `$U open ''`, `$U click button 'Explore 3D'`, `$U see 'Teleport'`, `$U proof explore-enter`. The arch stands ahead over a path.
 - **Move.** Click the ground ahead: `$U ab mouse move 640 600`, `$U ab mouse down`, `$U ab mouse up`, `$U proof explore-move`. The arch is nearer.
-- **Teleport.** `$U click button 'Teleport'`, `$U fill 'Teleport to a destination' 'MS 211'`, `$U see 'MS 211Y'`, `$U click button 'MS 211 Floor 02 · Mathematical Sciences'`, `$U see 'Arrival'`, `$U proof explore-teleport`. The controls name `MS` `211` and `Floor 02`, and the picture is inside a room.
+- **Teleport.** `$U click button 'Teleport'`, `$U fill 'Teleport to a destination' 'MS 211'`, `$U see 'MS 211Y'`, `$U click button 'MS 211 Floor 02 · Mathematical Sciences · Classroom · 50 seats'`, `$U see 'Arrival'`, `$U proof explore-teleport`. The controls name `MS` `211` and `Floor 02`, and the picture is inside a room.
 - **Leave.** `$U click button 'Back to map'`, `$U see 'Washrooms'`.
 
 ## Gotchas

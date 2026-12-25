@@ -4,7 +4,7 @@ import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "no
 import { worldToLatLon } from "../src/campus/model.ts";
 import { buildingPage, buildingsPage, type Building } from "../src/pages/building.ts";
 import { llms, robots, sitemap } from "../src/pages/crawl.ts";
-import { html } from "../src/pages/page.ts";
+import { FONTS, html } from "../src/pages/page.ts";
 import { pictured, shareIndex } from "../src/pages/share.ts";
 import { datesPage, foodPage, parkingPage, studyPage } from "../src/pages/topics.ts";
 
@@ -33,5 +33,7 @@ writeFileSync(DIST + "sitemap.xml", sitemap(pages));
 writeFileSync(DIST + "llms.txt", llms(pages));
 writeFileSync(DIST + "share.json", JSON.stringify(shareIndex(buildings, rooms.rooms, places.places, parking.lots, pictured(read("campus.json").buildings, read("models.json").models))));
 cpSync(VIEWER + "share", DIST + "share", { recursive: true });
+mkdirSync(DIST + "fonts", { recursive: true });
+for (const [weight, f] of Object.entries(FONTS)) copyFileSync(`${VIEWER}node_modules/@astryxdesign/theme-neutral/fonts/figtree-latin-${weight}-normal.woff2`, DIST + f);
 for (const f of ["og.jpg", "icon.svg"]) copyFileSync(VIEWER + f, DIST + f); // under names that last: vite's have a hash
 console.log(`pages: ${pages.length}`);

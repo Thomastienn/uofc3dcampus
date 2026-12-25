@@ -46,7 +46,14 @@ test("a building's page says its address, hours, rooms with seats and other room
 test("a building's page shows its picture, to a chat too; a topic's page has none", () => {
   const ms = page("/buildings/ms/"), food = page("/food/");
   assert.ok(ms.includes('<img src="/share/MS.jpg"') && ms.includes('og:image" content="https://uofcmap.com/share/MS.jpg"'));
-  assert.ok(!food.includes("<img") && food.includes('og:image" content="https://uofcmap.com/og.jpg"'));
+  assert.ok(!food.includes('src="/share/') && food.includes('og:image" content="https://uofcmap.com/og.jpg"'));
+});
+
+test("food is one list under its buildings, each place with its floor and kind", () => {
+  const food = page("/food/");
+  assert.ok(!food.includes("<table") && food.includes('id="MSC"><h2><a href="/buildings/msc/">MacEwan Student Centre (MSC)</a></h2>'));
+  assert.match(food, /Starbucks<\/a> <span>Floor 1, room 176B<\/span> <span>Coffee<\/span>/);
+  assert.equal(food.match(/<li><a rel="nofollow"/g)!.length, places.places.filter((p: { kind: string }) => p.kind === "food" || p.kind === "cafe").length);
 });
 
 test("two blocks on one Facilities page each get their own address", () => {

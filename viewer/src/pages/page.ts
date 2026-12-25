@@ -19,22 +19,42 @@ export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ENTITY[c]
 export const link = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)}</a>`;
 /** A link into the app: it opens the 3D map, which says nothing a crawler needs beyond the home page. */
 export const mapLink = (q: Record<string, string>, text: string, cls = "") => `<a rel="nofollow"${cls && ` class="${cls}"`} href="${esc(`/?${new URLSearchParams(q)}`)}">${esc(text)}</a>`;
-export const table = (heads: string[], rows: string[][]) =>
-  `<div class="wide"><table><thead><tr>${heads.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+/** cls: "code" where the first column holds short codes. */
+export const table = (heads: string[], rows: string[][], cls = "") =>
+  `<div class="wide"><table${cls && ` class="${cls}"`}><thead><tr>${heads.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 export const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-CA", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" });
 
-const NAV = [["/buildings/", "Buildings"], ["/food/", "Food"], ["/study/", "Study spots"], ["/parking/", "Parking"], ["/dates/", "Dates"]];
+/** The topics: their address, name, hue and icon as the app's search has them (ui/search/topics.ts). Icons: Lucide's, drawn here as these pages load nothing but their font. */
+const NAV: [path: string, name: string, hue: string, icon: string][] = [
+  ["/buildings/", "Buildings", "gray", '<path d="M10 12h4M10 8h4M14 21v-3a2 2 0 0 0-4 0v3M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>'],
+  ["/food/", "Food", "orange", '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>'],
+  ["/study/", "Study spots", "purple", '<path d="M10.293 2.293a1 1 0 0 1 1.414 0l2.5 2.5 5.994 1.227a1 1 0 0 1 .506 1.687l-7 7a1 1 0 0 1-1.687-.506l-1.227-5.994-2.5-2.5a1 1 0 0 1 0-1.414zM14.207 4.793l-3.414 3.414M3 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM9.086 6.5l-4.793 4.793a1 1 0 0 0-.18 1.17L7 18"/>'],
+  ["/parking/", "Parking", "gray", '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 12h4a2 2 0 0 0 0-4H9.5a.5.5 0 0 0-.5.5V16"/>'],
+  ["/dates/", "Dates", "red", '<path d="M16 2v3M17 15.5v1.7l1 .625M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935M3 9h9.873M8 2v3"/><circle cx="17" cy="17" r="5"/>'],
+];
+const svg = (icon: string) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>`;
 
-const CSS = `:root{color-scheme:light dark;--bg:#fff;--ink:#000;--soft:#474747;--line:#00000024;--fill:#f1f1f1;--link:#a02f00;--act:#c2410c}
-@media(prefers-color-scheme:dark){:root{--bg:#1b1b1b;--ink:#f3f3f3;--soft:#bdbdbd;--line:#ffffff2e;--fill:#2a2a2a;--link:#ffa07a}}
-*{box-sizing:border-box}body{margin:0 auto;max-width:56rem;padding:1rem;background:var(--bg);color:var(--ink);font:400 1rem/1.5 Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:break-word}
+/** The app's font under names that last (bake/pages.ts copies them), by weight. */
+export const FONTS = { 400: "/fonts/figtree-400.woff2", 600: "/fonts/figtree-600.woff2" };
+
+// colours, sizes and corners: the campus theme's (src/themes/campus/campus.js), which nothing here can import
+const CSS = `${Object.entries(FONTS).map(([w, f]) => `@font-face{font-family:Figtree;font-weight:${w};font-display:swap;src:url(${f}) format("woff2")}`).join("")}
+:root{color-scheme:light dark;--bg:#f1f1f1;--card:#fff;--ink:#000;--soft:#474747;--line:#00000014;--link:#a02f00;--act:#c2410c;--shadow:0 2px 4px #0000000d,0 4px 12px #0000001a;--gray:#e2e2e2;--on-gray:#474747;--orange:#ffc7a1;--on-orange:#622700;--purple:#f7d5ff;--on-purple:#5c0e6c;--red:#ffc4be;--on-red:#76000c}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1b1b;--card:#1b1b1b;--ink:#fff;--soft:#c6c6c6;--line:#ffffff1a;--link:#f6b5a0;--shadow:inset 0 0 0 1px #ffffff1a;--gray:#303030;--on-gray:#c6c6c6;--orange:#503424;--on-orange:#ff9e55;--purple:#4a2f51;--on-purple:#e496f6;--red:#5b2b28;--on-red:#ff9890}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:56rem;padding:.5rem;background:var(--bg);color:var(--ink);font:400 1rem/1.5 Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:break-word}
 a{color:var(--link);text-underline-offset:.15em}:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-header{display:flex;flex-wrap:wrap;gap:0 1rem;border-bottom:1px solid var(--line)}header a{display:flex;align-items:center;min-height:2.75rem;color:var(--soft);text-decoration:none}header a:hover{text-decoration:underline}header a:first-child{color:var(--ink);font-weight:600}header [aria-current]{color:var(--ink);text-decoration:underline}
-h1{margin:1.5rem 0 .5rem;font-size:1.625rem;line-height:1.25;text-wrap:balance}h2{margin:2rem 0 .5rem;font-size:1.25rem}h3{margin:1.25rem 0 .25rem;font-size:1.0625rem}
-img{display:block;width:100%;max-width:40rem;height:auto;margin:.75rem 0;border-radius:.75rem}p,ul,dl{max-width:70ch;margin:.5rem 0}ul{padding-left:1.25rem}.act{display:inline-flex;align-items:center;min-height:2.75rem;margin:.5rem 0;padding:0 1rem;border-radius:.625rem;background:var(--act);color:#fff;font-weight:600;text-decoration:none}
-dl{display:grid;grid-template-columns:minmax(7rem,auto) 1fr;gap:.25rem 1rem}dt{color:var(--soft)}dd{margin:0}
-.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:.5rem .75rem .5rem 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--soft);font-weight:600}
-:target{background:var(--fill)}footer,.note{color:var(--soft);font-size:.875rem}footer{margin-top:2.5rem;padding-top:.5rem;border-top:1px solid var(--line)}`;
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}nav{display:flex;gap:.5rem;margin:0 -.5rem;padding:.25rem .5rem .75rem;overflow-x:auto;scrollbar-width:none}header a{flex:none}header a{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:0 .875rem;border-radius:9999px;background:var(--card);box-shadow:var(--shadow);color:var(--ink);font-size:.875rem;text-decoration:none}header .home{padding:0 .5rem;background:none;box-shadow:none;font-size:1.0625rem;font-weight:600}header svg{color:var(--soft)}header a:hover{text-decoration:underline}header [aria-current]{background:var(--gray);font-weight:600}
+main{padding:1rem;border-radius:.75rem;background:var(--card);box-shadow:var(--shadow)}
+.top{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}.disc{flex:none;display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:9999px}
+h1,h2,h3{font-weight:600;text-wrap:balance}h1{margin:0;font-size:1.5rem;line-height:1.25}h2{margin:2rem 0 .5rem;font-size:1.25rem;line-height:1.4}h3{margin:1.5rem 0 .25rem;font-size:1.0625rem}
+main img{display:block;width:100%;height:auto;margin:.75rem 0 1rem;border-radius:.625rem}p,ul,dl{max-width:70ch;margin:.5rem 0}ul{padding-left:1.25rem}.act{display:inline-flex;align-items:center;min-height:2.75rem;margin:.25rem 0 .75rem;padding:0 1rem;border-radius:.625rem;background:var(--act);color:#fff;font-weight:600;text-decoration:none}
+dl{display:grid;grid-template-columns:minmax(7rem,auto) 1fr;gap:.5rem 1.5rem}dt{color:var(--soft)}dd{margin:0}
+.wide{overflow-x:auto}table{table-layout:fixed;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:.625rem .75rem .625rem 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{padding-block:.25rem;color:var(--soft);font-size:.75rem;font-weight:400}th:first-child{width:32%}th:nth-child(3){width:28%}.code th:first-child{width:6rem}.code th:nth-child(3){width:36%}tr:last-child td{border:0}
+td a,.group a,.src a{text-decoration:none}td a:hover,.group a:hover,.src a:hover{text-decoration:underline}
+.group{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0 1.5rem;padding:.625rem 0;border-top:1px solid var(--line)}.group h2{margin:0;font-size:1rem;line-height:1.5}.group ul{max-width:none;margin:0;padding:0;list-style:none}.group li{display:grid;grid-template-columns:minmax(0,1fr) 9rem 7.5rem;gap:0 .75rem;padding-bottom:.5rem;font-variant-numeric:tabular-nums}.group li:last-child{padding:0}.group span{color:var(--soft)}.group li span:last-child{text-align:right}
+@media(max-width:40rem){.group{display:block;padding:.75rem 0}.group h2{margin-bottom:.25rem}.group li{grid-template-columns:minmax(0,1fr) auto;padding:.25rem 0}.group li span:first-of-type{grid-area:2/1;font-size:.875rem}.group li:last-child{padding:.25rem 0}td{font-size:.875rem}th:first-child{width:28%}th:nth-child(3){width:24%}}
+@media(pointer:coarse){td a,.group a{display:block;padding:.625rem 0;margin:-.625rem 0}}
+:target{background:var(--gray)}.src,footer,.note{color:var(--soft);font-size:.875rem}footer{padding:.75rem .5rem}`;
 
 /** JSON inside a script tag: "<" escaped, so no data can close it. */
 const ld = (o: object) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`;
@@ -48,7 +68,7 @@ const crumbs = (p: Page) => ({
 const source = (c: Credit) => `<li>${esc(c.what)}: ${link(c.url, c.source)}${c.read ? `, read ${day(c.read)}` : ", read date not recorded"}</li>`;
 
 export function html(p: Page): string {
-  const url = SITE + p.path;
+  const url = SITE + p.path, topic = NAV.find(([path]) => p.path.startsWith(path));
   return `<!doctype html>
 <html lang="en-CA">
 <head>
@@ -58,6 +78,7 @@ export function html(p: Page): string {
 <meta name="description" content="${esc(p.description)}">
 <link rel="canonical" href="${url}">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+${Object.values(FONTS).map((f) => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`).join("\n")}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="${NAME}">
 <meta property="og:title" content="${esc(p.title)}">
@@ -71,13 +92,13 @@ ${ld(crumbs(p))}${p.about ? `\n${ld({ "@context": "https://schema.org", ...p.abo
 <style>${CSS}</style>
 </head>
 <body>
-<header>${link("/", NAME)}${NAV.map(([href, text]) => `<a href="${href}"${href === p.path ? ' aria-current="page"' : ""}>${text}</a>`).join("")}</header>
+<header><a class="home" href="/"><img src="/icon.svg" width="28" height="28" alt="">${NAME}</a><nav>${NAV.map(([href, text, , icon]) => `<a href="${href}"${href === p.path ? ' aria-current="page"' : ""}>${svg(icon)}${text}</a>`).join("")}</nav></header>
 <main>
-<h1>${esc(p.h1)}</h1>
+<div class="top">${topic ? `<span class="disc" style="background:var(--${topic[2]});color:var(--on-${topic[2]})">${svg(topic[3])}</span>` : ""}<h1>${esc(p.h1)}</h1></div>
 ${p.pic ? `<img src="${esc(new URL(p.pic).pathname)}" width="1200" height="630" alt="${esc(p.h1)} from above, in 3D">` : ""}
 ${p.body}
 <h2>Sources</h2>
-<ul>${p.sources.map(source).join("")}</ul>
+<ul class="src">${p.sources.map(source).join("")}</ul>
 </main>
 <footer><p>Student-made project. Not official, not affiliated with or endorsed by the University of Calgary. Check the source before you rely on a fact.</p></footer>
 </body>

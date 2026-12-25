@@ -1,4 +1,4 @@
-// A bookable room's Book section on its panel: which of its spaces, whether that one is free, then a booking card
+// A bookable room's Book section on its panel, open: which of its spaces, whether that one is free, then a booking card
 // (BookCard.tsx) or its free hours and the library's own page for it, and the bookings made in this browser for the room.
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -10,8 +10,10 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ExternalLink } from "lucide-react";
+import { CalendarCheck, Clock, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Fold } from "../ui/card/Fold";
+import { Status } from "../ui/card/Status";
 import { size } from "../ui/Header";
 import type { Spot } from "../ui/store";
 import { BookCard } from "./BookCard";
@@ -66,8 +68,8 @@ function useGrids(d: Bookable, items: Item[]) {
   return grids;
 }
 
-/** A space's state for the rest of today in the colours of the floor's tints (tints.ts; closed is gray here, purple there), and in words. */
-const STATE = { free: ["success", ""], booked: ["error", "Booked for the rest of today"], closed: ["neutral", "No hours left today"] } as const;
+/** A space's state for the rest of today in the colours of the floor's tints (tints.ts; closed is gray here, purple there), and in words: the state, then when. */
+const STATE = { free: ["success", "Free", "today"], booked: ["error", "Booked", "for the rest of today"], closed: ["neutral", "No hours left", "today"] } as const;
 
 /** Booking for a room's items: pick one when it holds several (211, 340). */
 function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?: number }) {
@@ -75,13 +77,14 @@ function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?
   const [eid, setEid] = useState(picked ?? null);
   const [mine, setMine] = useState(loadMine);
   const now = calgaryNow(), today = now.slice(0, 10), yours = mine.filter((b) => b.end > now && items.some((i) => i.eid === b.eid));
-  /** The item's dot, its soonest free hour in words, and its state today; undefined when its group's times are not in. */
+  /** The item's state today in a tone and words, and its soonest free hour in words; undefined when its group's times are not in. */
   const look = (i: Item) => {
     const slots = grids?.get(i.gid);
     if (!slots) return;
     const s = roomState(slots.map((s) => ({ ...s, free: slotState(s, now, mine) === "free" })), [i.eid], now);
-    const soonest = soonestFree(slots, i.eid, now, mine), [dot, words] = STATE[s], next = freeLabel(soonest, now);
-    return { free: s === "free", dot, next, words: s === "free" || !soonest ? next : words };
+    const soonest = soonestFree(slots, i.eid, now, mine), free = s === "free", [tone, word, rest] = STATE[s];
+    const [say, when] = !soonest ? ["No free hour", "this week"] : [word, free ? `${rest} ${hhmm(soonest.start)}` : rest];
+    return { free, tone, say, when, next: freeLabel(soonest, now) };
   };
   // until a space is picked, open on one free later today (one booked here first), as the room's tint says
   useEffect(() => {
@@ -91,7 +94,7 @@ function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?
   const item = items.find((i) => i.eid === eid) ?? items[0], slots = grids?.get(item.gid), now1 = look(item), locked = d.groups[item.gid].locked;
   const option = (i: Item) => {
     const l = look(i);
-    return { value: String(i.eid), label: i.name, description: l?.next, icon: l && <StatusDot variant={l.dot} label={l.words} /> };
+    return { value: String(i.eid), label: i.name, description: l?.next, icon: l && <StatusDot variant={l.tone} label={`${l.say} ${l.when}`} /> };
   };
   // under its group's name, unless it is the only one of its group here
   const options = [...new Set(items.map((i) => i.gid))].flatMap((gid): SelectorOptionType[] => {
@@ -99,40 +102,40 @@ function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?
     return of.length > 1 ? [{ type: "section", title: d.groups[gid].name, options: of }] : of;
   });
   return (
-    <VStack gap={4}>
-      {items.length > 1
-        ? <Selector size={size} label="Book a space" value={String(item.eid)} onChange={(v) => v && setEid(+v)} renderValue={(o) => o.label} options={options} />
-        : <Text weight="semibold">Book {item.name}</Text>}
-      <VStack gap={1}>
-        {!grids ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Loading free times…</Text></HStack>
-          : now1 ? <HStack gap={2} vAlign="center"><StatusDot variant={now1.dot} label={now1.words} /><Text type="large" weight="semibold" hasTabularNumbers>{now1.words}</Text></HStack>
-          : <Text weight="semibold">Free times could not be loaded</Text>}
-        <Text color="secondary">{facts(item)}</Text>
-        {locked && <Text color="secondary">Locked during your booking? Call Facilities: <Link href={`tel:+1${locked.phone.replace(/\D/g, "")}`}>{locked.phone}</Link></Text>}
+    <Fold icon={CalendarCheck} hue="green" title={items.length > 1 ? "Book a space" : `Book ${item.name}`} defaultIsOpen
+      hint={items.length > 1 ? `${items.length} spaces here` : facts(item)}>
+      <VStack gap={4} paddingBlockStart={3}>
+        {items.length > 1 && <Selector size={size} label="Space" value={String(item.eid)} onChange={(v) => v && setEid(+v)} renderValue={(o) => o.label} options={options} />}
+        <VStack gap={2}>
+          {!grids ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Loading free times…</Text></HStack>
+            : <Status tone={now1?.tone ?? "neutral"} icon={Clock} say={now1?.say ?? "Free times could not be loaded"} when={now1?.when} sub={items.length > 1 && <Text color="secondary">{facts(item)}</Text>} />}
+          {!grids && items.length > 1 && <Text color="secondary">{facts(item)}</Text>}
+          {locked && <Text color="secondary">Locked during your booking? Call Facilities: <Link href={`tel:+1${locked.phone.replace(/\D/g, "")}`}>{locked.phone}</Link></Text>}
+        </VStack>
+        {grids && (slots && d.groups[item.gid].oneTap ? (
+          <BookCard key={item.eid} d={d} item={item} slots={slots.filter((s) => s.eid === item.eid)} mine={mine} onBooked={setMine} />
+        ) : (
+          <>
+            {slots && soonestFree(slots, item.eid, now, mine) && (
+              <MetadataList title="Free this week">
+                {freeDays(slots, item.eid, now, mine).map(([day, hours]) => (
+                  <MetadataListItem key={day} label={dayLabel(day, today)}><Text hasTabularNumbers>{hours.join(", ")}</Text></MetadataListItem>
+                ))}
+              </MetadataList>
+            )}
+            <Button size={size} label="Book on the library's site" href={itemUrl(item.eid)} target="_blank" rel="noopener noreferrer" icon={<ExternalLink size={16} />} />
+          </>
+        ))}
+        {yours.length > 0 && (
+          <List density="compact" edge="flush" header={<Text weight="semibold">Booked in this browser</Text>}>
+            {yours.map((b) => (
+              <ListItem key={b.bookId} label={<Text hasTabularNumbers>{dayLabel(b.start.slice(0, 10), today)} {hhmm(b.start)}–{hhmm(b.end)}</Text>}
+                description={items.length > 1 ? items.find((i) => i.eid === b.eid)!.name : undefined}
+                endContent={<Link href={cancelUrl(b.bookId)} isExternalLink>Cancel</Link>} />
+            ))}
+          </List>
+        )}
       </VStack>
-      {grids && (slots && d.groups[item.gid].oneTap ? (
-        <BookCard key={item.eid} d={d} item={item} slots={slots.filter((s) => s.eid === item.eid)} mine={mine} onBooked={setMine} />
-      ) : (
-        <>
-          {slots && soonestFree(slots, item.eid, now, mine) && (
-            <MetadataList title="Free this week">
-              {freeDays(slots, item.eid, now, mine).map(([day, hours]) => (
-                <MetadataListItem key={day} label={dayLabel(day, today)}><Text hasTabularNumbers>{hours.join(", ")}</Text></MetadataListItem>
-              ))}
-            </MetadataList>
-          )}
-          <Button size={size} label="Book on the library's site" href={itemUrl(item.eid)} target="_blank" rel="noopener noreferrer" icon={<ExternalLink size={16} />} />
-        </>
-      ))}
-      {yours.length > 0 && (
-        <List density="compact" edge="flush" header={<Text weight="semibold">Booked in this browser</Text>}>
-          {yours.map((b) => (
-            <ListItem key={b.bookId} label={<Text hasTabularNumbers>{dayLabel(b.start.slice(0, 10), today)} {hhmm(b.start)}–{hhmm(b.end)}</Text>}
-              description={items.length > 1 ? items.find((i) => i.eid === b.eid)!.name : undefined}
-              endContent={<Link href={cancelUrl(b.bookId)} isExternalLink>Cancel</Link>} />
-          ))}
-        </List>
-      )}
-    </VStack>
+    </Fold>
   );
 }

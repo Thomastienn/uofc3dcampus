@@ -5,8 +5,9 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Maximize2, Minus, Plus, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { size } from "../../ui/Header";
+import { ui } from "../../ui/store";
 import type { Explorer } from "../explore";
 
 export type Panel = "help" | "teleport" | "levels" | "near" | "floor" | "campus" | null;
@@ -26,6 +27,8 @@ export function Navigator({ game, panel, set }: { game: Explorer; panel: Panel; 
     return [(x - r.left) / r.width, (y - r.top) / r.height] as const;
   };
   useEffect(() => setName(undefined), [panel]);
+  const { night } = useSyncExternalStore(ui.subscribe, () => ui.get().mood);
+  useEffect(() => game.chart()?.again(), [night]); // a walker who stands still draws no frame
   useEffect(() => { // React's own wheel listener cannot stop a trackpad pinch from zooming the page
     const el = canvas.current!;
     function wheel(e: WheelEvent) {
