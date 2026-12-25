@@ -168,7 +168,9 @@ The first five were tried and worked. The code of 1.1 to 1.3 is at the end ("Tri
      -17 is the water's. Every kind needs a height of its own in whole centimetres, and none may go under the bare land at -30.
    - The strips under the walls are baked from the lawn's height, so bake them again. Some models copy a height and must be built again too.
      The statues (`models/_tools/mktiers.py:54`), the signs (`models/STR_SIGNS/signparts.py:255`) and `models/STR_OUTDOOR_W/owgeo.py:19` copy
-     the lawn's. The bus station (`models/STR_BRENTWOOD_BUS/build.py:32`) copies the road's.
+     the lawn's. The bus station (`models/STR_BRENTWOOD_BUS/build.py:32`) copies the road's, and the seven sports models
+     (`models/_sports/sportkit.py:36`) copy the pitch's.
+   - Pitches (-21) and the running track (-19) lie on lawns, so they must rise with them, or the raised lawn covers them.
    - About 70 paths on the main campus, and about 220 on the whole map, cross a road without being marked as a crossing. They would lie across
      it as a slab.
    - Routes need nothing: they are drawn half a metre up.
@@ -411,9 +413,9 @@ Clouds in the picture: Poly Haven, Greg Zaal and Jarod Guest, CC0.
 
 ## Trial code
 
-What the trials changed. These blocks were run as they stand, on High. Still missing: the switch for High, the checks for Low and Medium, and
-for 1.2 the mip levels on `sum`, the limit to `show` and to frames with contact shading, and the level and spots worked out from the picture's
-size.
+What the trials changed. These blocks were run as they stand, on High, on the Intel chip and on the NVIDIA card, with the same picture. Still
+missing: the switch for High, the checks for Low and Medium, and for 1.2 the mip levels on `sum`, the limit to `show` and to frames with
+contact shading, and the level and spots worked out from the picture's size.
 
 **1.1 Joints**, in `grass.ts` before the grain line 131. `p` is `vLifeW.xz`:
 
@@ -436,7 +438,8 @@ The softer aerial, in place of line 127, with `pK` worked out as above:
 
 ```glsl
 vec2 coreUv = (p - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
-vec3 soft = texture2D(cfSatCore, coreUv, 4.0).rgb; // 4 mip levels up; cfSatEdge: the sharp photo ends at the campus edge
+vec3 soft = textureLod(cfSatCore, coreUv, 4.0).rgb; // level 4 itself: texture2D(..., 4.0) stays sharp near the eye on NVIDIA
+// cfSatEdge: the sharp photo ends at the campus edge
 vec3 satC = cfSatSeason(mix(cfSatSample(p, satUv), soft, 0.8 * pK * cfSatCoreOn * cfSatEdge(coreUv)), lifeGreen);
 ```
 
