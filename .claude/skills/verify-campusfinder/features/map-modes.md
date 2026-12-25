@@ -11,13 +11,14 @@ Colours every building, the car parks or the ground by one thing, with a legend 
 
 ## How to get to it (user POV)
 
-- `Layers` (bottom right), then a tile: Open now, Study spots, Food, Seats, Parking, Washrooms, Faculty, Year built, Height, Energy or Elevation. The legend's X goes back.
+- `Layers` (bottom right), then a tile: Open now, Study spots, Food, Seats, Parking, Washrooms, Indoor links, Faculty, Year built, Height, Energy or Elevation. The legend's X goes back.
 
 ## Driving it with ui.sh
 
 Preconditions: baseline.
 
 - **Set.** `$U open ''`, `$U proof map-modes-before`, `$U click button 'Layers'`, `$U click button 'Open now'`, `$U see 'Which buildings are open'`, `$U proof map-modes-open`. The legend lists `Open`, `Closed` and `Hours not known`; on the picture most buildings are green and a few grey.
+- **Indoor links.** `$U click button 'Layers'`, `$U click button 'Indoor links'`, `$U see 'Same colour: joined indoors'`: most of the main campus is blue with white lines through it, buildings that stand alone keep their look. Open with `'?time=23:00'`: nothing is coloured and the card says `No buildings joined indoors at this hour`; with `'?date=07-18'` (a Saturday) there are two groups.
 - **Off.** `$U click button 'Back to the normal map'` (the legend's X), or `$U click button 'Layers: Open now'`, `$U click button 'Normal'`; `$U gone 'Which buildings are open'`.
 - **Past years.** `$U click button 'Layers'`, `$U click switch 'Past years'`, `$U see 'Campus in 1960'`: most buildings are gone. `$U click button 'Back to today'` brings them back.
 - **Busy spots.** `$U click button 'Layers'`, `$U click switch 'Busy spots'`: dark tags with counts stand along the roads. The same two clicks take them off.

@@ -96,6 +96,10 @@ The same trip found again avoiding one thing hard (outside, stairs), offered wit
 Everywhere a person can walk to from one place within some minutes, on their route preferences, drawn as coloured lines along the corridors and walkways.
 _Avoid_: Isochrone, heat map
 
+**Joined indoors**:
+Buildings one can walk between, both ways, without going outside, through a card door or into a closed building. The Indoor links map mode gives each joined group a colour.
+_Avoid_: Network, stay inside
+
 **Step-free**:
 Route preferences that never take stairs or outdoor steps.
 _Avoid_: Wheelchair route
