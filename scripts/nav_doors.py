@@ -30,6 +30,8 @@ COLUMN = 0.3  # m, solid this thick with the same two spaces touching again behi
 BESIDE = 0.25  # m, solid no thicker than this just past an opening's end is a wall, even if a column stands in it
 STUB = 0.03  # m a walkway's outline goes on along the wall line past a doorway's end (door frames stand out 0.03-0.09)
 AHEAD = 0.5  # m of outline in which it does so: a jamb is a wall thickness deep before the outline turns along the wall
+BESIDE_WALL = 0.5  # m, corridor parts this close are a wall apart (nav_building.WALL)
+FACADE = 1.2  # m, widest strip of a facade that tracing takes for a corridor
 
 
 def side(p, made_of=None):
@@ -96,6 +98,18 @@ def outlines(floor, xf):
     # rooms drawn on top of a corridor (stairs, elevators, kiosks in an atrium) leave no hole in it: cut them out
     walk = walk.difference(shapely.union_all(on_top(walk, [p for s, p in spaces if s["kind"] not in WALK])))
     return spaces, walk, [p for p in shapely.get_parts(walk) if p.area > 1]
+
+
+def true_halls(spaces, parts, gaps):
+    """Of a traced floor's corridor parts, those that are one: tracing takes the strip outside a facade and the landing of a stair for
+    a corridor too. Such a part has no number and no opening the plan draws (`gaps`, openings()) onto it; one a wall apart from another
+    part is left, unless it is as thin as a facade."""
+    named = [p for s, p in spaces if s["kind"] in WALK and s.get("label")]
+    onto = [mid for _, j, mid, _, _ in gaps if j is None]
+    grown = [p.buffer(BESIDE_WALL) for p in parts]
+    return [p for k, p in enumerate(parts)
+            if any(p.intersection(q).area > 0.5 * q.area for q in named) or any(grown[k].contains(m) for m in onto)
+            or (not p.buffer(-FACADE / 2).is_empty and any(grown[k].intersects(q) for m, q in enumerate(parts) if m != k))]
 
 
 def both(p, q):

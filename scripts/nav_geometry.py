@@ -1,4 +1,4 @@
-"""Floor plan geometry for the navigation graph: page -> world points, corridor centrelines, shared walls, treads."""
+"""Floor plan geometry for the navigation graph: page -> world points, straight and shortest walks, shared walls, treads."""
 
 import math
 
@@ -6,13 +6,10 @@ import numpy as np
 import shapely
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
-from shapely.geometry import LineString, MultiPoint, Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 from floorplan_geom import flatten
 
-STEP = 0.4  # m, outline sampling for the medial axis
-SPUR = 1.6  # m, medial-axis branches into corners shorter than this are dropped
-SEG = 3.0  # m, longest corridor edge after simplification
 TREAD_RUN = (0.2, 0.5)  # m, offset between neighbouring tread lines of a step set (viewer/src/interior/steps.ts RUN)
 TREAD_WIDE = 3.5  # m, tread lines longer than this are a rail or ramp edge pair unless 4+ run side by side (steps.ts WIDE)
 CLEAR = 0.25  # m, bends of a path inside a space keep this far off its walls where the space is wide enough
@@ -28,10 +25,10 @@ def sees(area, p, q):
     return p == q or area.contains(LineString([p, q]))
 
 
-def cuts(area, pts, links, longest=CUT_LONG):
+def cuts(area, pts, links, longest=CUT_LONG, first=0):
     """Straight walks across open floor that the centrelines miss: pairs (i, j) of pts in sight of each other inside area, where
     walking the links [(i, j, metres)] is over CUT_SLACK times as long. Each one taken counts for the next, so a hall gets the
-    few it needs and not one per pair."""
+    few it needs and not one per pair. first: none ends at a point before this one."""
     pts = np.asarray(pts, float).reshape(-1, 2)
     n = len(pts)
     if n < 3:
@@ -42,7 +39,9 @@ def cuts(area, pts, links, longest=CUT_LONG):
     for i, j, m in zip(a, b, w):
         short[i, j] = min(m, short.get((i, j), math.inf))
     walk = dijkstra(csr_matrix((np.maximum(list(short.values()), 1e-6), tuple(np.array(list(short)).T)) if short else ((), ((), ())), shape=(n, n)), directed=False)
-    i, j = np.nonzero(np.triu((flat <= longest) & (walk > CUT_SLACK * flat) & (walk - flat > CUT_SAVES), 1))
+    long_way = np.triu((flat <= longest) & (walk > CUT_SLACK * flat) & (walk - flat > CUT_SAVES), 1)
+    long_way[:first] = False
+    i, j = np.nonzero(long_way)
     if not len(i):
         return []
     shapely.prepare(area)
@@ -89,40 +88,6 @@ def bends(area, a, b):
     return out[::-1]
 
 
-def mend(area, segs):
-    """Segments joining the pieces of a centreline the medial axis broke at narrow necks of area: each piece to the
-    nearest node of the main one, around corners if need be. Pieces with no way across are left."""
-    root = {}
-
-    def find(c):
-        root.setdefault(c, c)
-        while root[c] != c:
-            root[c] = root[root[c]]
-            c = root[c]
-        return c
-    for p, q in segs:
-        root[find(p)] = find(q)
-    groups = {}
-    for c in root:
-        groups.setdefault(find(c), []).append(c)
-    rest = sorted(groups.values(), key=len)
-    main, out = rest.pop() if rest else [], []
-    inside = area.buffer(0.05)
-    shapely.prepare(inside)
-    while rest:
-        m = np.array(main)
-        gaps = [min((float(np.min(np.hypot(*(m - c).T))), c) for c in piece) for piece in rest]
-        k = min(range(len(rest)), key=lambda i: gaps[i][0])
-        piece, c = rest.pop(k), gaps[k][1]
-        to = tuple(main[int(np.argmin(np.hypot(*(m - c).T)))])
-        way = bends(inside, c, to)
-        if way is not None:
-            chain = [c] + way + [to]
-            out += list(zip(chain, chain[1:]))
-            main = main + piece + way
-    return out
-
-
 def lookout(area, start, targets):
     """Spot in area seeing the most targets, nearest start on a tie (start itself if it sees them all)."""
     def score(p):
@@ -143,57 +108,6 @@ def to_world(xf, pts):
     p = np.asarray(pts, float)
     return np.column_stack([xf["origin"][0] + (c * p[:, 0] - s * p[:, 1]) * xf["mpp"],
                             xf["origin"][1] + (s * p[:, 0] + c * p[:, 1]) * xf["mpp"]])
-
-
-def skeleton(area):
-    """Centreline of a walkable area: [(p, q)] segments of the medial axis, spurs pruned, simplified."""
-    pts = shapely.get_coordinates(shapely.segmentize(area.boundary, STEP))
-    edges = shapely.get_parts(shapely.voronoi_polygons(MultiPoint(pts), only_edges=True))
-    shapely.prepare(area)
-    edges = edges[shapely.contains_properly(area, edges)]  # Voronoi edges between opposite walls
-    key = lambda c: (round(c[0], 3), round(c[1], 3))
-    adj = {}
-    for e in edges:
-        a, b = map(key, shapely.get_coordinates(e))
-        if a != b:
-            adj.setdefault(a, set()).add(b)
-            adj.setdefault(b, set()).add(a)
-
-    def chain(a, b):
-        """Walk from a through b along degree-2 nodes; returns the node list."""
-        out = [a, b]
-        while len(adj[out[-1]]) == 2 and out[-1] != a:
-            out.append(next(n for n in adj[out[-1]] if n != out[-2]))
-        return out
-
-    length = lambda c: sum(math.dist(p, q) for p, q in zip(c, c[1:]))
-    for _ in range(2):  # pruning a spur can expose another
-        # find all spurs before removing any: a dead end forks into two corner spurs, drop both
-        # a corner spur runs ~1.41x the half-width at its fork: wide corridors grow ones longer than SPUR
-        spurs = [c for c in (chain(v, next(iter(adj[v]))) for v in adj if len(adj[v]) == 1)
-                 if len(adj[c[-1]]) >= 3 and length(c) < max(SPUR, 1.5 * area.boundary.distance(Point(c[-1])))]
-        for c in spurs:
-            for p, q in zip(c, c[1:]):
-                adj[p].discard(q), adj[q].discard(p)
-        adj = {v: n for v, n in adj.items() if n}
-
-    segs, seen = [], set()
-    near = area.buffer(0.05)  # simplified centreline may graze the outline
-    shapely.prepare(near)
-    # start at junctions and dead ends, then at any node left (a loop around a courtyard has neither)
-    for v in [v for v in adj if len(adj[v]) != 2] + list(adj):
-        for n in adj[v]:
-            if frozenset((v, n)) in seen:
-                continue
-            c = chain(v, n)
-            seen.update(frozenset(e) for e in zip(c, c[1:]))
-            line = LineString(c).simplify(0.3)
-            if not near.contains(line):
-                line = LineString(c)
-            line = shapely.segmentize(line, SEG)
-            cs = [key(p) for p in shapely.get_coordinates(line)]
-            segs += [(p, q) for p, q in zip(cs, cs[1:]) if p != q]
-    return segs
 
 
 def on_top(host, ps):

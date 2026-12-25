@@ -12,6 +12,7 @@ the university's Indoor Building Routes map (data/ref/indoor_routes.json, when f
 """
 
 import re
+from collections import Counter
 
 import shapely
 from shapely.geometry import LineString
@@ -56,11 +57,14 @@ def levels(tags):
 
 
 def halls(graph):
-    """(edge, floor id, its line) of every corridor edge on one floor, the centrelines only."""
+    """(edge, floor id, its line) of every corridor edge on one floor, the centrelines only: a door across the corridor is on one."""
     at = {n["id"]: n for n in graph["nodes"]}
-    for e in graph["edges"]:
+    plain = [e for e in graph["edges"] if e["kind"] == "walk" and "cut" not in e]
+    ways = Counter(v for e in plain for v, o in ((e["from"], e["to"]), (e["to"], e["from"])) if at[o]["kind"] == "corridor")
+    hall = {v for v, n in at.items() if n["kind"] in ("corridor", "exit") or n["kind"] == "door" and ways[v] > 1}
+    for e in plain:
         a, b = at[e["from"]], at[e["to"]]
-        if e["kind"] == "walk" and "cut" not in e and a["floorId"] == b["floorId"] and not {a["kind"], b["kind"]} - {"corridor", "exit"}:
+        if a["floorId"] == b["floorId"] and {a["id"], b["id"]} <= hall:
             yield e, a["floorId"], LineString([a["point"], b["point"]])
 
 
@@ -105,8 +109,19 @@ def public(graph, order, home, ways):
 
 def open_floor(graph):
     """Mark, in place, the straight walks across a hall (NavEdge.cut) public when both ends lie on public corridor: the same floor,
-    in sight, between two places the public walks."""
+    in sight, between two places the public walks. A spot in front of a door, which only such walks lead to, lies on the corridor its
+    door leads to."""
     on = {n for e in graph["edges"] if e.get("public") for n in (e["from"], e["to"])}
+    ways = {}
+    for e in graph["edges"]:
+        for a, b in ((e["from"], e["to"]), (e["to"], e["from"])):
+            ways.setdefault(a, []).append((b, e))
+    kind = {n["id"]: n["kind"] for n in graph["nodes"]}
+    for v, out in ways.items():
+        if kind[v] == "corridor" and all(e.get("cut") for _, e in out):
+            doors = {b for b, _ in out if kind[b] in ("door", "exit")}
+            if any(b in on for d in doors for b, e in ways[d] if not e.get("cut")):
+                on.add(v)
     for e in graph["edges"]:
         if e.get("cut") and e["from"] in on and e["to"] in on:
             e["public"] = True

@@ -30,8 +30,9 @@ import nav_entrances
 import nav_guess
 import predict
 from nav_building import EXIT_GAP, THICK, WALL, by_hand
+from nav_centre import axis, mend
 from nav_doors import DOOR_MIN, WALK, openings, outlines
-from nav_geometry import mend, shared_wall, skeleton
+from nav_geometry import shared_wall
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 FAR, FAR_EXIT = 10.0, 30.0
@@ -197,7 +198,7 @@ def known_exits(index, layout):
         stairs = shapely.union_all([p for s, p in spaces if s["kind"] == "stair"])
         ends, all_of = [], Counter()
         for part in parts:
-            lines = skeleton(part)
+            lines = axis(part)
             lines += mend(part, lines)
             met = Counter(c for line in lines for c in line)
             all_of += met
