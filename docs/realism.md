@@ -2,14 +2,14 @@
 
 Written 2026-12-25 against commit `6d44494fd`. This is a plan: it changes no app code. The example is <https://bikenyc.netlify.app/>, a
 bike ride through Manhattan in a browser tab. "High" is our High graphics level. The Ultra level was left out. The app starts at Very low,
-so a first visitor sees none of this until they pick High (see "Decisions for the owner").
+so a first visitor sees none of this until they pick High, or Auto on a computer (see "Decisions for the owner").
 
 ## Short answer
 
 **How they get the look.** Near the eye, nearly everything has a shape of its own. A pavement is separate slabs with joints and a stone
 kerb. A tree is branches with leaves on them. A window is a hole in the wall with a sill. Where a surface does use a picture, its relief
-(bumps and joints) matters and its colour hardly does: with every colour picture made flat, their streets still look real. The clouds are
-photographs. A last pass gives the whole picture strong contrast and keeps the shade readable.
+(bumps and joints) matters and its colour hardly does: with the colour pictures of nearly all surfaces made flat, their streets still look
+real. The clouds are photographs. A last pass gives the whole picture strong contrast and keeps the shade readable.
 
 **How it runs in a browser.** They draw about as many triangles as we do, and a frame takes about as long: 24 to 29 ms on the same laptop,
 ours 20 to 31 ms. They spend it better:
@@ -17,15 +17,16 @@ ours 20 to 31 ms. They spend it better:
 - Full detail ends 120 m from the eye.
 - On most screens the city is drawn in about 1.1 million pixels, and each frame adds to the ones before it until the picture is sharp.
 - The graphics card skips what is hidden.
-- The tab builds the city itself from 14 MB of map facts. With pictures, models and sound, 50 MB load before the first view.
+- The tab builds the city itself from map facts: 14 MB for all of Manhattan, of which only the squares near the rider load. With pictures,
+  models and sound, 50 MB load before the first view.
 
 **What we are missing.** Not speed, and not bigger pictures. Our High holds up from the map view. At eye level nearly half of the picture is
 ground, and there our squares and paths are a blurry aerial photo: no joints, no kerbs, and white patches where a lawn should be. Next come
 contrast, clouds, and trees, which are closed balls.
 
 Five small changes were tried on our own pages, and they already close part of the gap (left: today, right: trial). They are joints in the
-paving, contrast set spot by spot, lawns that stay grass where the aerial photo shows a building, photographed clouds, and finer leaves. The
-first three together cost 0.2 to 1.4 ms a frame on the laptop. The other two were not timed.
+paving, contrast set spot by spot, lawns that stay grass where the aerial photo is blue or pale, photographed clouds, and finer leaves. The
+first three together cost at most 1.4 ms a frame on the laptop. The other two were not timed.
 
 ![Today and the trial, side by side](realism/trial.jpg)
 
@@ -61,9 +62,10 @@ Rules for every step:
 - **Pictures** before and after, at the views of step 0.
 - **Time**: switch the change on and off in turns on one loaded page and compare the medians. Two loads of the same view differ by up to
   5 ms. No step may cost more than 3 ms on the Iris Xe without a saving to pay for it. `docs/agent-testing.md` ("Frame times") names the
-  script to extend. `shot.sh` draws on the NVIDIA card unless `ANGLE=gl-egl` is set.
+  script to extend, `city/web/app_cmp.mjs`. It lives in `city/`, so ask first (decision 4). It draws on the NVIDIA card unless `GPU=intel` is
+  set, and `shot.sh` does unless `ANGLE=gl-egl` is.
 - **Not with `?dev`** as it is: it also draws the floors under every building (`viewer/src/campus/selection/shown.ts:71`), which adds up to
-  about 7 ms and five times the draw calls. Hide those groups first.
+  about 7 ms and five times the draw calls. Hide those groups first, as `app_cmp.mjs` does.
 - **Memory**: `viewer/src/budget.test.ts` allows 50 MB of download, 350 MB of graphics memory and 2,000 draw calls. It counts 33, 265 and
   1,240 today. It takes the files in `data/models` for phone downloads, except `_surroundings/` and the lighter copies, so a file for High
   only needs the same exception. It never counts the aerial photos (7 MB to download, 164 MB in memory). So High already takes about 430 MB,
@@ -121,9 +123,11 @@ The first five were tried and worked. The code of 1.1 to 1.3 is at the end ("Tri
    map modes against it.
 3. **Lawns that stay lawns (S).** The aerial was not taken straight from above, so on the ground beside a building it shows the roof's edge or
    the wall. High lays that over the lawn: white or blue grass in about 10 of 15 views beside a wall. Verges along roads are pale for another
-   reason, the photo itself. In the lawn branch (`grass.ts:85-101`), use the painted lawn near the eye wherever the photo is blue or pale. The
-   trial removed nearly all patches.
-   It also paints grass where the photo is right and the map wrong, such as gravel or new paving. So check some places against a street photo.
+   reason, the photo itself. In the lawn branch (`grass.ts:85-101`), use the painted lawn near the eye wherever the photo is bright blue or
+   pale. The trial removed nearly all patches. Leave dark blue alone: that is the photo's own shade, and `cfUnshade()`
+   (`viewer/src/life/light/grade.ts:27`) already turns it green. An earlier rule without this exception turned good grass brown.
+   The rule also paints grass where the photo is right and the map wrong, such as gravel or new paving. So check some places against a street
+   photo.
    The exact way is a mask of the ground that each building hides: `scripts/fit_roof_lean.py` already measures how far roofs lean per metre
    of height.
 4. **Real clouds (M).** In `cloudySky()` (`viewer/src/lighting/sky.ts:52`), lay a mask from a photographed sky over our own gradient, in
@@ -152,6 +156,8 @@ The first five were tried and worked. The code of 1.1 to 1.3 is at the end ("Tri
    paths already lie 4 cm above roads. `offset()` and `runs()` in `viewer/src/map/ground/snowbanks.ts` walk both sides of a road and can be
    reused. Its gaps are made for snow: it stops 2.5 m before every corner and skips pieces under 4 m, and a kerb must go round the corner.
    Bake the kerb in squares of about 300 m, because the ground file rounds positions to 2 to 6 cm and would make a strip this narrow crooked.
+   Add its colours to the paint colours (`TONES` in `viewer/src/map/ground/paint/paint.ts:12`). Every other pale fill gets three quarters of the
+   aerial laid over it on High, even at your feet, and the kerb would hardly show.
 2. **Then a real one, 12 cm high** (L). Paths must keep meeting the doors at -5 cm, so roads sink to -17 cm. In the way
    (`viewer/src/map/ground/osmGround.ts:20-33`):
    - Where two shapes overlap, the higher one covers the lower. Car parks (-15), squares (-13) and platforms (-11) would cover the roads, so
@@ -160,9 +166,12 @@ The first five were tried and worked. The code of 1.1 to 1.3 is at the end ("Tri
      (`viewer/src/map/ground/rail/line.ts:20`). So one street cannot sink alone: change the number, then judge by one street.
    - The small map and the tree placing tell the kinds apart by height (`viewer/src/explore/minimap.ts:236`, `osmGround.ts:266` and `273`), and
      -17 is the water's. Every kind needs a height of its own in whole centimetres, and none may go under the bare land at -30.
-   - The strips under the walls are baked from the lawn's height, so bake them again.
-   - 69 paths cross a road without being marked as a crossing. They would lie across it as a slab.
-   Routes need nothing: they are drawn half a metre up.
+   - The strips under the walls are baked from the lawn's height, so bake them again. Some models copy a height and must be built again too.
+     The statues (`models/_tools/mktiers.py:54`), the signs (`models/STR_SIGNS/signparts.py:255`) and `models/STR_OUTDOOR_W/owgeo.py:19` copy
+     the lawn's. The bus station (`models/STR_BRENTWOOD_BUS/build.py:32`) copies the road's.
+   - About 70 paths on the main campus, and about 220 on the whole map, cross a road without being marked as a crossing. They would lie across
+     it as a slab.
+   - Routes need nothing: they are drawn half a metre up.
 3. **Asphalt near the eye** (M). Its grain is coarse and pale up close. Give it a real asphalt layer with relief, tinted by today's colour,
    gone by 30 m.
 4. **Worn paint** (S). Lines wear off the high grains of the asphalt first.
@@ -175,7 +184,8 @@ The first five were tried and worked. The code of 1.1 to 1.3 is at the end ("Tri
 
 Finer leaves helped a little and leaf photos did not, because the crown is still a closed ball. Near the eye it has to go.
 
-1. `models/_trees` (`broadleaf.py`, `conifers.py`, `crowns.py`) writes each kind's branches and the places of its leaf sprays.
+1. `models/_trees` (`broadleaf.py`, `conifers.py`, `crowns.py`) has to write each kind's branches and the places of its leaf sprays. Today it
+   draws a trunk and limbs under a closed crown of clumps.
 2. A round trunk with bark.
 3. A sheet of leaf sprays from free leaf scans or Blender renders, in cells of 512 px, near neutral in colour so the seasons still work.
 4. Up to three levels with branches in `foliage.ts`, ending at 20, 45 and 100 m, in place of today's best crown. Beyond that today's steps
@@ -199,15 +209,16 @@ middle of a pane.
    ground floor, so the floors line up where a storey is 3.8 m high. The panes still will not line up sideways.
 2. **Tell the glass its pane** (an idea, not tried). When `models/_tools/archkit.py` exports a building, give every separate piece of glass
    its place and size in two extra UV sets beside `UVMap`, the one `set_uvs()` writes. Doing it there also catches the glass that buildings
-   draw themselves: `punched()` and `curtain()` in `archgeo.py` draw only 31 % of the wall glass on TFDL, 45 % on MSC and 80 % on AB. `curtain()`
-   makes one sheet per wall, so cut it into panes first.
+   draw themselves: `punched()` and `curtain()` in `archgeo.py` draw only 31 % of the wall glass on TFDL, 45 % on MSC and 80 % on AB.
+   But a piece is not a pane yet. `curtain()` makes one sheet per wall, `punched()` one per opening however wide, and buildings draw long sheets
+   of their own. With only `curtain()` cut, half of all wall glass stays in pieces wider than 3 m. So cut every sheet at its bars first.
 3. **Draw by pane.** `glass.ts` reads those sets for its reflections, and draws a frame and a false depth only where the model has none.
    `punched()` already sets the glass 15 cm back, and `curtain()` already has bars 12 cm deep. Buildings not rebuilt yet keep today's grid.
 4. **Rooms by day**, from the `rooms()` that draws them at night (in `city/`, needs a yes). `glass.ts:57` already draws faint blinds in one cell
    in seven by day. Take that out then, or there are two sets of blinds.
 
 Prove it on TFDL, MSC and AB, then rebuild the rest. It can save some triangles: the bars of the two helpers are about 75,000 of the 914,661
-in all building models (8 %).
+in all 131 outdoor models (8 %).
 
 ### 5. A steady picture (XL)
 
@@ -222,7 +233,7 @@ Add temporal anti-aliasing: shift each frame by under a pixel and blend it into 
   Give both the unshifted camera, and undo the shift after each frame.
 - It needs its own copy of the depth. The one in `post.ts` holds no leaves, lines or moving cars.
 - It has to replace `viewer/src/softMoves.ts`, which already draws half the pixels while the camera moves on a slow chip.
-- Routes, the location dot and marks are drawn after it.
+- Routes, the location dot and marks must be drawn after it. Today they are part of the scene and would smear.
 
 The main risk is trails behind cars and swaying leaves, so keep today's path behind a switch.
 
@@ -234,12 +245,12 @@ Then draw fewer pixels and let it rebuild the rest. With 1.1 million pixels in p
 All buildings together cost 2 to 5 ms today, so this waits until near ones get richer.
 
 1. **Distance levels for buildings.** Every building shows one version at any distance (`viewer/src/campus/exterior.ts`). Lighter ones (`_md`,
-   `_lo`) exist for all 131 models, 77 of them buildings. Show the full one to 120 m from the walls, `_md` to 640 m, `_lo` beyond, with 28 m of
-   slack. In the way:
+   `_lo`) exist for all 131 models, 77 of them buildings. Theirs switch by distance: at 120 and 640 m, with 28 m of slack. Here distance alone
+   would spoil the map view, where every building is over 120 m away and `_md` lacks the rooftop units on 11 of them. So switch by size on
+   screen, keep the full version until a building is small there, and compare the map view before and after. In the way:
    - `STR_SIGNS`, `STR_DECALS` and `STR_OUTDOOR_W` each cover most of the campus. Leave them out, or signs beside you lose their letters.
-   - From the map every building is over 120 m away, and `_md` lacks the rooftop units on 11 of them. Switch by size on screen, and compare the
-     map view before and after.
-   - 16 models use other materials in `_md` and 86 in `_lo`. With all levels loaded, High downloads 11.5 MB more and holds about 58 MB more.
+   - 16 models lack some of the full model's materials in `_md`, and 86 in `_lo`. On a change those parts have no counterpart and must be
+     hidden. With all levels loaded, High downloads 11.5 MB more and holds about 58 MB more.
    - `show()` and `triangles()` in `exterior.ts` and line 93 of `budget.test.ts` expect one version per building.
 2. **Fades.** Trees and cars change level at once (`viewer/src/map/ground/instancing/tierBatch.ts`). Cross them over 0.7 s with a dither,
    after step 5, or the dither shows as grain.
@@ -253,15 +264,16 @@ All buildings together cost 2 to 5 ms today, so this waits until near ones get r
 2. **One print at the end.** Keep light in half-float and turn it into screen colours once. Today each material does it for itself
    (`viewer/src/life/light/grade.ts:62`), which rules out a real glow round lamps. Routes, floor plans, signs, map modes and the sky are painted
    in final colours, so draw them after it or leave their pixels alone.
-3. **Sky light by place.** The baked map in `data/ultra` has the shade of summer trees in it: a trunk sees 14 % of the sky, open ground 33 %.
-   In the trial the ground under trees turned black. It needs a new bake without trees, with the script in `city/` (needs a yes) or one of our
-   own. It weighs 38 MB. Cut to the campus it is about 2 MB.
+3. **Sky light by place.** The baked map in `data/ultra` has the shade of summer trees in it: the ground at a trunk gets about a quarter to a
+   third of an open sky's light, open ground about 80 to 90 %. In the trial the ground under trees turned black. It needs a new bake without
+   trees, with the script in `city/` (needs a yes) or one of our own. It weighs 38 MB. Cut to the campus it is about 2 MB.
 4. **A sharper shadow square near the walker.** Ours has 6.3 cm per texel there, theirs 0.9 cm.
 5. **Wet ground** when it rains. Today only the falling rain is drawn.
 
 ### Later, if ever
 
-- **Photographed wall colours.** The trials on both sides showed almost no gain. If walls look flat up close, add relief, not colour.
+- **Photographed walls.** Theirs gained almost nothing from colour. Ours got scanned colour, relief and roughness on the concrete at once, and
+  gained almost nothing either. Relief mattered only on their brick and cobbles, and our brick has it already.
 - **Real buildings in the glass.** `data/ultra` already holds heights in 1 m cells and wall colours in 4 m cells.
 - **WebGPU.** About 30 files edit three.js shaders as text and would need rewriting. Nothing above needs it.
 
@@ -317,8 +329,8 @@ Where our time goes, by hiding one part at a time in five views of 17 to 27 ms, 
 
 About half of a frame depends on the number of pixels.
 
-What the trials add, each switched on and off in one loaded page, in six views: joints up to 1.0 ms, contrast up to 0.9 ms, lawns up to 1.2 ms,
-all three together 0.2 to 1.4 ms.
+What the trials add, each switched on and off in one loaded page, in six views and two runs: joints up to 1.0 ms, contrast up to 0.9 ms, lawns
+up to 1.2 ms, all three together -0.2 to 1.4 ms. So most of it is within the noise.
 
 What fills our picture, from 36 random points on campus paths with a level gaze, and 14 map views from 150 m:
 
@@ -340,17 +352,18 @@ Each trial changed a page inside the browser only. Nothing was committed.
 | Theirs: the same sky light everywhere | Looks nearly the same in three sunny views |
 | Theirs at "low": no contact shading or motion blur, shorter distances, smaller shadow maps | Looks nearly the same |
 | Ours: joints, each slab its own tone, the aerial softened | **The largest change of all**, for about 12 lines of shader |
-| Ours: painted lawn where the photo is blue or pale | **Clear win** beside walls and along roads, for 5 lines |
+| Ours: painted lawn where the photo is bright blue or pale | **Clear win** beside walls and along roads, for 5 lines |
 | Ours: contrast spot by spot, power 0.3 | **Clear win in every view, the map included** |
 | Ours: a plain curve of the same strength | Pale paving, water and clouds burn out, the sky turns cyan |
 | Ours: photographed clouds over our own sky colours | **Clear win**, for one picture |
 | Ours: leaves on the crown 2.6 times smaller | Small win, one line |
 | Ours: leaf photos on the crown, and light through the leaves | Almost nothing. The crown is still a closed ball |
-| Ours: photographed concrete on the walls | Almost nothing, from 5 to 50 m. One wall looked worse |
+| Ours: photographed concrete on the walls, with its relief and roughness | Almost nothing, from 5 to 50 m. One wall looked worse |
 | Ours: less sky light everywhere (`OPEN` 0.9 to 0.55) | Barely visible |
 | Ours: High reads the baked sky light that Ultra uses | Small gain on walls. Shade under trees turns black |
 
-The lesson for the order: **shapes, joints and contrast first, then sky and trees. Light by place and photo colours come late.**
+The lesson for the order: **joints, lawns, contrast and clouds first, because each was a clear win for little code. Then the shapes (kerbs,
+branches, windows): their look rests on them close up, but they were not tried on our pages. Light by place and photo colours come late.**
 
 ## Not worth copying
 
@@ -358,7 +371,7 @@ The lesson for the order: **shapes, joints and contrast first, then sky and tree
 - Random house fronts, tile streaming and a 50 MB first load: our campus is one known place.
 - Culling on the graphics card: sorting out 8,000 of our trees and cars takes 0.13 ms.
 - Motion blur, film grain and an exposure that drifts: a map must keep its colours.
-- Moss, rust and chipped paint: wrong for a kept campus.
+- Moss, rust, and paint chipping off walls and metal: wrong for a kept campus. Worn road lines (step 2.4) are another matter.
 
 We are level or ahead on fallen leaves, snow, seasons, live weather, the mountain skyline and everything indoors.
 
@@ -369,14 +382,14 @@ We are level or ahead on fallen leaves, snow, seasons, live weather, the mountai
 2. **How much may the ground guess?** `PRODUCT.md` allows guesses that do not change where someone goes. Joint spacing seems fine by that
    rule. Cracks and stains would be made up, so they need a yes.
 3. **Eye level or map first?** This plan serves eye level (Explore 3D and close views). From the map view only the contrast helped.
-4. **May steps 1.9, 4.4 and 7.3 change things in `city/`?** The app already uses its room and lamp code (`viewer/src/life/light/night.ts:4`),
-   but the folder is off limits for now.
+4. **May steps 1.9, 4.4 and 7.3 change things in `city/`, and may the timing script there (`city/web/app_cmp.mjs`) be extended for all
+   steps?** The app already uses that folder's room and lamp code (`viewer/src/life/light/night.ts:4`), but the folder is off limits for now.
 
 ## How to run it
 
 1. Step 0, so every later step has its "before".
-2. Steps 1.1 to 1.8 side by side, one small job per agent, each with one view and one check. Give 1.1 and 1.3 to the same agent: both edit
-   `grass.ts`. Step 1.9 waits for a yes.
+2. Steps 1.1 to 1.8 side by side, one small job per agent, each with one view to work on and one check. The pictures at all views of step 0
+   still come before the merge. Give 1.1 and 1.3 to the same agent: both edit `grass.ts`. Step 1.9 waits for a yes.
 3. The flat kerb (2.1), one tree (3) and three buildings (4). Stop each there if the pictures do not improve.
 4. The rest, in the order of what the pictures still lack.
 
@@ -385,8 +398,8 @@ nothing but speed.
 
 ## How this was checked, and what was not
 
-- Their shipped code was read, not their source. Twelve agents read it and ours or tried to refute the findings. What they refuted was
-  measured again.
+- Their shipped code was read, not their source. Six agents read it and ours, one part each, and eight more tried to refute the findings and
+  this file. What they refuted was measured again or corrected.
 - The trials were judged by eye on 2 to 15 views each, ours in July at 13:00 (wall photos in September at 10:30). No phone was used.
 - Two of the checkers, from code alone, rank sky light by place much higher than this plan does. The two trials of it did not bear that out.
 - Sizes and costs of steps not yet built are estimates.
@@ -398,8 +411,9 @@ Clouds in the picture: Poly Haven, Greg Zaal and Jarod Guest, CC0.
 
 ## Trial code
 
-What the trials changed. These blocks were run as they stand, on High. Still missing: the switch for High, the limit of 1.2 to `show`, and the
-checks for Low and Medium.
+What the trials changed. These blocks were run as they stand, on High. Still missing: the switch for High, the checks for Low and Medium, and
+for 1.2 the mip levels on `sum`, the limit to `show` and to frames with contact shading, and the level and spots worked out from the picture's
+size.
 
 **1.1 Joints**, in `grass.ts` before the grain line 131. `p` is `vLifeW.xz`:
 
@@ -421,8 +435,9 @@ if (slab > 0.5) {
 The softer aerial, in place of line 127, with `pK` worked out as above:
 
 ```glsl
-vec3 soft = texture2D(cfSatCore, (p - cfSatCoreBounds.xy) / cfSatCoreBounds.zw, 4.0).rgb; // 4 mip levels up
-vec3 satC = cfSatSeason(mix(cfSatSample(p, satUv), soft, 0.8 * pK * cfSatCoreOn), lifeGreen);
+vec2 coreUv = (p - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
+vec3 soft = texture2D(cfSatCore, coreUv, 4.0).rgb; // 4 mip levels up; cfSatEdge: the sharp photo ends at the campus edge
+vec3 satC = cfSatSeason(mix(cfSatSample(p, satUv), soft, 0.8 * pK * cfSatCoreOn * cfSatEdge(coreUv)), lifeGreen);
 ```
 
 **1.2 Contrast**, in place of the last line of the shader in `layer()`. The `shot` targets get `generateMipmaps: true` and
@@ -444,8 +459,9 @@ gl_FragColor = vec4(min(c, 1.0), weight);
 Line 101 becomes:
 
 ```glsl
-float bg = cfSatRaw.b / max(cfSatRaw.g, 1e-3), rg = cfSatRaw.r / max(cfSatRaw.g, 1e-3);
-satK *= 1.0 - near * max(smoothstep(0.82, 0.97, bg), smoothstep(0.7, 0.85, rg) * smoothstep(0.6, 0.8, bg)); // blue, or pale
-// 0.7: as dark as the lawns in the photo; the clamp keeps the photo's shade
-c = mix(c * 0.7 * clamp(dot(cfSatRaw, vec3(0.2126, 0.7152, 0.0722)) / 0.15, 0.3, 1.0), satC, satK);
+float bg = cfSatRaw.b / max(cfSatRaw.g, 1e-3), rg = cfSatRaw.r / max(cfSatRaw.g, 1e-3), light = dot(cfSatRaw, vec3(0.2126, 0.7152, 0.0722));
+float blue = smoothstep(0.82, 0.97, bg) * smoothstep(0.1, 0.24, light); // dark blue is the photo's shade, which cfUnshade() turns green
+float pale = smoothstep(0.7, 0.85, rg) * smoothstep(0.6, 0.8, bg);
+satK *= 1.0 - near * max(blue, pale);
+c = mix(c * 0.7 * clamp(light / 0.15, 0.3, 1.0), satC, satK); // 0.7: as dark as the photo's lawns; the clamp keeps its shade
 ```
