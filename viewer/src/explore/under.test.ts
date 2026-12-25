@@ -27,3 +27,9 @@ test("heights count from the ground, and a neighbour's wall blocks as its own do
   const free = under([slab, wall(-2, 5, 12, 5)], flat);
   assert.ok(free(5, 2) && !free(5, 5) && free(5, 8));
 });
+
+test("a ledge in a court with no way in stays shut, and one with a passage to it opens", () => {
+  const walls = [...wall(0, 0, 10, 0), ...wall(10, 0, 10, 10), ...wall(0, 10, 0, 0)], ledge = [...roof(4, 0, 0, 10, 3), ...ceiling(3, 0, 0, 10, 3)];
+  assert.ok(!under([[...walls, ...wall(10, 10, 0, 10), ...ledge]], flat)(5, 2));
+  assert.ok(under([[...walls, ...wall(10, 10, 6, 10), ...wall(4, 10, 0, 10), ...ledge]], flat)(5, 2));
+});

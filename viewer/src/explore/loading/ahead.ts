@@ -5,10 +5,9 @@ import { open } from "../links/passage.ts";
 import { inBox, type Well } from "../stairs/wells.ts";
 
 type Stairs = { up: Well[]; down: Well[] };
-/** Metres to a door at which the floor behind it is made ready, and let go again, and how many at once. Indoors far enough that a
- * link is open before it is seen: a floor takes a second or two. Six is all that links lead to within 60 m anywhere on the main campus:
- * one left out is a wall across an open way. */
-const INDOORS = { load: 60, free: 75, most: 6 }, OUTDOORS = { load: 30, free: 45, most: 2 };
+/** Metres to a door at which the floor behind it is made ready, and let go again, and how many at once. Indoors far enough that a link is open before it is seen:
+ * a floor takes a second or two. As many as links lead to (seven at most, at ENC): one left out is a wall across an open way. */
+const INDOORS = { load: 60, free: 75, most: Infinity }, OUTDOORS = { load: 30, free: 45, most: 2 };
 /** Metres to a stair at which the floors it leads to are made ready, let go again, and drawn, and how many at once besides those behind links. */
 const STAIRS = { load: 16, free: 30, seen: 7, most: 2 };
 const STAY = 8; // m a floor made ready counts as nearer

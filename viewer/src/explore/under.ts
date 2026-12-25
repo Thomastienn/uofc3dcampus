@@ -68,14 +68,20 @@ export function under(models: Model[], ground: (x: number, z: number) => number)
         });
       }
     });
-    const free = (k: number) => cells[k] === COVERED && !!ceiling[k], next: number[] = [];
-    for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) if (!cells[j * w + i]) next.push(j * w + i);
-    for (let k = next.pop(); k != null; k = next.pop()) for (const n of [k - 1, k + 1, k - w, k + w]) if (free(n)) cells[n] |= OPEN, next.push(n);
+    const next: number[] = [], reach = (k: number) => { if (!cells[k] || cells[k] === COVERED && ceiling[k]) cells[k] |= OPEN, next.push(k); };
+    for (let i = 0; i < w; i++) reach(i), reach((h - 1) * w + i);
+    for (let j = 1; j < h - 1; j++) reach(j * w), reach(j * w + w - 1);
+    for (let k = next.pop(); k != null; k = next.pop()) {
+      if (k % w) reach(k - 1);
+      if ((k + 1) % w) reach(k + 1);
+      if (k >= w) reach(k - w);
+      if (k < (h - 1) * w) reach(k + w);
+    }
     return { l, t, w, h, cells };
   });
   return (x: number, z: number) => found.some(({ l, t, w, h, cells }) => {
     const i = Math.floor((x - l) / CELL), j = Math.floor((z - t) / CELL);
-    return i >= 0 && j >= 0 && i < w && j < h && !!(cells[j * w + i] & OPEN);
+    return i >= 0 && j >= 0 && i < w && j < h && cells[j * w + i] === (COVERED | OPEN);
   });
 }
 

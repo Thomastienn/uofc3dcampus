@@ -17,7 +17,7 @@ test("the nearest floors behind doors and stairs come first, stairs take no link
   assert.deepEqual(ahead(floor, doors, at, never), ["A/2", "C/1", "B/1"]);
   assert.deepEqual(ahead(floor, doors, at, (id) => id === "D/1"), ["A/2", "C/1", "B/1", "D/1"]);
   const many = Array.from({ length: 8 }, (_, i) => door(20 + i, "A/1", `L${i}/1`));
-  assert.deepEqual(ahead(floor, many, at, never), ["A/2", "L0/1", "L1/1", "L2/1", "L3/1", "L4/1", "L5/1"], "six behind links at most");
+  assert.deepEqual(ahead(floor, many, at, never), ["A/2", "L0/1", "L1/1", "L2/1", "L3/1", "L4/1", "L5/1", "L6/1", "L7/1"], "every one behind a link");
   assert.deepEqual(ahead(null, doors, at, never), ["A/1"], "outdoors: only the doors that lead in");
 });
 
@@ -107,8 +107,9 @@ test("a floor asked for again while it opens is built once, and anew once that f
   await fail("B/1");
   const second = near.take(b, f);
   assert.notEqual(second, first);
+  near.take({ id: "C" } as Built, { id: "C/1" } as BuiltFloor);
   assert.equal(near.take(b, f), second);
   await turn();
   await done("B/1");
-  assert.deepEqual(log, ["build B/1", "build B/1", "hide B/1"]);
+  assert.deepEqual(log.filter((l) => l.endsWith("B/1")), ["build B/1", "build B/1", "hide B/1"]);
 });

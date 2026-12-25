@@ -12,7 +12,9 @@ export interface Near { b: Built; f: BuiltFloor; pace: Pace; ready?: Promise<Ope
  * `rise(f)`: a floor's height in the world, `raise(f, by)`: draw it that much higher than it is. */
 export function around({ load, open }: Rooms, before: (code: string) => Steps<void>, rise: (f: BuiltFloor) => number, raise: (f: BuiltFloor, by: number) => void, changed: (drawn: boolean) => void) {
   const kept = new Map<string, Near>(), lost = new Set<string>();
-  let walked: Opened | null = null, busy = false, taken: Near | null = null;
+  let walked: Opened | null = null, busy = false;
+  /** Those handed over to be walked and still being built, by floor. */
+  const taken = new Map<string, Near>();
   /** The floors above and below drawn too, as a stair to them is near: how much higher than the one walked each is drawn. */
   let climbs: ReadonlyMap<string, number> = new Map();
   /** The floors that links join to the one walked, one after another, and the open ways between them. */
@@ -89,11 +91,10 @@ export function around({ load, open }: Rooms, before: (code: string) => Steps<vo
     },
     /** Hand a floor over to be walked, on its way if it is not built yet. */
     take(b: Built, f: BuiltFloor) {
-      const n = kept.get(f.id) ?? (taken?.f === f && !taken.opened ? taken : { b, f, pace: {} }); // asked for twice while it opens: a second copy would unhide the plan under it when dropped
+      const n = kept.get(f.id) ?? taken.get(f.id) ?? { b, f, pace: {} }, built = () => { taken.delete(f.id); }; // asked for twice while it opens: a second copy would unhide the plan under it when dropped
       n.pace.hurry = true;
-      taken = n;
       kept.delete(f.id);
-      void start(n).catch(() => { if (taken === n) taken = null; }); // its caller waits for `ready` too
+      if (!n.opened) taken.set(f.id, n), void start(n).then(built, built); // its caller waits for `ready` too
       return n;
     },
     put(n: Near) {
@@ -124,7 +125,7 @@ export function around({ load, open }: Rooms, before: (code: string) => Steps<vo
     dispose() {
       kept.forEach(free);
       kept.clear();
-      if (taken && !taken.opened) taken.pace.gone = true;
+      for (const n of taken.values()) n.pace.gone = true;
     },
   };
 }

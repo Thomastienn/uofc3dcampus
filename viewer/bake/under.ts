@@ -1,11 +1,15 @@
 // Offline: the ground one can walk on under the exterior models (src/explore/under.ts) -> data/bin/under.bin, opened in Explore's outdoor
-// map of roofs (src/explore/collision.ts). Run after models.ts: node bake/under.ts
+// map of roofs (src/explore/collision.ts). Run after bake.ts and models.ts: node bake/under.ts
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { collisions } from "../src/explore/collision.ts";
 import { under } from "../src/explore/under.ts";
+import { inside } from "../src/geometry.ts";
 import { exteriorKind } from "../src/ui/settings/models.ts";
 import { modelGround, ROOT, T } from "./groundFit.ts";
+import { plans } from "./linkPlans.ts";
+
+const LEVEL = 1.5; // m: how far off the ground a floor can lie and still be level with it
 
 const models = readdirSync(ROOT + "models").filter((code) => !code.startsWith("_") && exteriorKind(code) === "buildings" && existsSync(`${ROOT}models/${code}/${code}.glb`)).sort().map((code) => {
   const { meshes, at } = modelGround(code), out: number[] = [];
@@ -13,7 +17,16 @@ const models = readdirSync(ROOT + "models").filter((code) => !code.startsWith("_
   return { code, tris: Float64Array.from(out) };
 });
 const map = collisions((f) => { for (const { code, tris: t } of models) for (let i = 0; i < t.length; i += 9) f(code, t[i], t[i + 2], t[i + 3], t[i + 5], t[i + 6], t[i + 8]); });
-const pairs = map.covered(under(models.map((m) => m.tris), T.y));
+const p = plans(), spaces = p.all().flatMap((id) => {
+  const { f, y } = p.floor(id);
+  return (f.areas ?? []).filter((a) => a.kind).map(({ ring }) => {
+    const xs = ring.map((q) => q[0]), zs = ring.map((q) => q[1]);
+    return { y, ring, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+  });
+});
+/** Whether a plan has a room or corridor there, level with the ground: some models stand open behind a door, and one gets in by the door. */
+const indoors = (x: number, z: number) => spaces.some((a) => x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && inside([x, z], a.ring) && Math.abs(a.y - T.y(x, z)) < LEVEL);
+const free = under(models.map((m) => m.tris), T.y), pairs = map.covered((x, z) => free(x, z) && !indoors(x, z));
 const head = Buffer.from("{}  "), len = Buffer.alloc(4); // four bytes, so that the body starts on a multiple of four
 len.writeUInt32LE(head.length);
 const gz = gzipSync(Buffer.concat([len, head, Buffer.from(Uint32Array.from(pairs).buffer)]), { level: 9 });

@@ -70,7 +70,7 @@ Large letters on a field of the building's accent, such as **MS 1**, say the bui
 
 ## Doors
 
-You go in or out of a building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 261 outside doors and 122 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. Up to six floors behind the links round you stand ready, from 60 m away indoors, also those that open ways lead to one after another, for you can look through several buildings at once. The floors of a stair near you come on top, two at most. Outdoors it is up to two floors, behind the doors within 30 m, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
+You go in or out of a building only by walking into a door. You arrive at the other side of that door, on its floor, still walking the same way. The bake writes `data/doors.json` from the navigation graphs: 261 outside doors and 122 links between buildings. An outside door stands where the plans place its entrance, which can be a guess. The floors behind the links round you stand ready, from 60 m away indoors, seven at most, also those that open ways lead to one after another, for you can look through several buildings at once. The floors of a stair near you come on top, two at most. Outdoors it is up to two floors, behind the doors within 30 m, so there is no wait at the door. Some doors have no outside spot, for example on another site. **Enter** opens a building without a usable door at its entrance floor.
 
 ### From building to building
 

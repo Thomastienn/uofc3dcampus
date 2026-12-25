@@ -121,8 +121,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     },
     sync,
     beside: redrawn,
-  });
-  readUnder().then(world.uncover, () => {}); // older or partial caches
+  }, readUnder().then(world.uncover, () => {})); // older or partial caches
   readFooting().then((v) => { if (live) { samples = v; dirty = true; } }, () => {});
 
   function sight(x: number, z: number, dx: number, dz: number, far: number) {
