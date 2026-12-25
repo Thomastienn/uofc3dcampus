@@ -647,4 +647,4 @@ def test_hand_read_facts_name_spaces_and_floors_that_exist():
         d, e = plan_of(r["space"].split("/")[0])
         d = nav_building.by_hand(d, e["floors"])  # a door may be of a stair read by hand
         assert r["label"] == next(s["label"] for f in d["floors"] for s in f["spaces"] if s["id"] == r["space"])
-    assert all(f in plan_of(f.split("/")[0])[1]["floors"] for r in m["shafts"] for f in r["floors"])
+    assert all(f in plan_of(f.split("/")[0])[1]["floors"] for f in [f for r in m["shafts"] for f in r["floors"]] + [r["floor"] for r in m["exits"] if r["floor"]])

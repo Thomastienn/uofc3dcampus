@@ -13,9 +13,11 @@ from scipy.sparse.csgraph import dijkstra
 from shapely.geometry import LineString, Point
 
 import build_layout  # lat/lon -> world metres
+import nav_entrances
 import nav_plazas
 from nav_building import DOOR_MIN, MANUAL, Graph
 from nav_osm import ramped
+from nav_shafts import shared
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -34,6 +36,10 @@ FLAT = 0.5  # m, most an exit or building_link edge may climb and still be step-
 # confirmed step-free ramps (data/ramps.json, which viewer/bake/auditGround.ts also reads): {floor id, floor id} whose
 # exit or building_link edges stay step-free past FLAT
 RAMPS = {frozenset(r["floors"]) for r in json.loads((DATA / "ramps.json").read_text())["ramps"]}
+STEP_FREE = ("yes", "designated")  # OSM wheelchair=* of an entrance that make it step-free, however far its floor's height is from the drawn ground
+# the doors to outside read by eye (nav_entrances.by_hand), by where they stand. `rise`: metres from the door's floor up to the ground
+# outside, where the drawn ground is not the real one: levelled round the building (fetch_terrain.py pads), or with no terrace on it
+READ = {nav_entrances.stands(e): e for e in MANUAL["exits"]}
 # floors linked as one storey though their layout y differ, in place of a same-y link between those floors' buildings:
 # Indoor Routes map "Uneven Building Connection"s, the CHC-MFH pedway (MFH F02 is 6.0 m up, FLOOR_Y), and AD-SS: the map
 # (2025-11-04) runs the 01 line from AD down a stair to SS's B1 door, and both plans draw AD 199Z ending at SS B1 16Z
@@ -162,11 +168,12 @@ def reach(nodes, walk, c, joint):
     return None
 
 
-def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {}), plazas=None, solid=()):
+def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {}), plazas=None, solid=(), shafts=()):
     """Graph joining placed buildings ({id: NavGraph}): outdoor walkways (OSM ways in world metres, but not indoor ones:
     the floor plans route those), exit -> nearest walkway edges, building_link edges between corridors of two buildings
     on one storey (floor heights ys {floor id: m above its building's ground floor} within SAME_Y) where their corridors
-    meet (joints(); walks {floor id: (its corridors, rooms, stairs), world}; no walks: no links). Walkway nodes on a
+    meet (joints(); walks {floor id: (its corridors, rooms, stairs), world}; no walks: no links) and up the stairs and elevators two
+    buildings share (nav_shafts.shared(); shafts: every one drawn). Walkway nodes on a
     bridge get their deck's world y (decks(); a way's LiDAR "deck" in m a.s.l. less datum, if datum is given), those in a
     tunnel go below the ground (bury()). Exit and
     building_link edges get their climb(): world {floor id: world y} on the building side, the walkway node's y (else
@@ -257,21 +264,28 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})
                 linked.add(frozenset((na["id"], nb["id"])))
                 g.edge(na["id"], nb["id"], "building_link", c.distance(Point(na["point"])) + c.distance(Point(nb["point"])),
                        toBuildingId=fb.split("/")[0], **climb(na["id"], nb["id"], world[fb] - world[fa]))
+    climbs = [e for bg in graphs.values() for e in bg["edges"] if e["kind"] in ("stair", "elevator")]
+    at = {s[2]: s for s in shafts}
+    for a, b in shared(shafts, ys, {e["from"] for e in climbs}, {e["to"] for e in climbs}):
+        linked.add(frozenset((a, b)))
+        (kind, p, _, fa), (_, q, _, fb) = at[a], at[b]
+        g.edge(a, b, "building_link", p.centroid.distance(q.centroid), kind == "elevator", toBuildingId=fb.split("/")[0], rise=round(world[fb] - world[fa], 2))
     # a door no source maps stands in only where a building could not be entered otherwise
     for b in {v.split("/")[0] for pair in linked for v in pair}:
         made = {n["id"] for n in graphs[b]["nodes"] if n["kind"] == "exit" and n.get("guess")}
         graphs[b]["nodes"] = [n for n in graphs[b]["nodes"] if n["id"] not in made]
         graphs[b]["edges"] = [e for e in graphs[b]["edges"] if e["from"] not in made and e["to"] not in made]
     exits = [n for bg in graphs.values() for n in bg["nodes"] if n["kind"] == "exit"]
-    floor_of = {n["id"]: n["floorId"] for n in exits}
+    door = {n["id"]: n for n in exits}
     on_foot = [n for n in g.nodes]
 
     def leave(a, b, meters=None, **more):
         """Edge between an exit and a walkway node, or two walkway nodes."""
-        a, b = (b, a) if b in floor_of else (a, b)
-        if a in floor_of:
+        a, b = (b, a) if b in door else (a, b)
+        if a in door:
             w = g.nodes[g.ids[b]]
-            more |= climb(a, b, w.get("y", ground(*w["point"])) - world[floor_of[a]])
+            more |= climb(a, b, w.get("y", ground(*w["point"])) - world[door[a]["floorId"]])
+            more["accessible"] |= door[a].get("osm", {}).get("wheelchair") in STEP_FREE
         g.edge(a, b, meters=meters, **more)
 
     if plazas:
@@ -299,11 +313,14 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})
 
     snapped, joined = 0, set()
     for n in exits:
-        p = Point(n["point"])
+        read = READ.get(tuple(n["point"]), {})
+        p = Point(read.get("at", n["point"]))  # a walkway ends where its map has the door
         reached.clear()
         links = door_links(p, on_foot, out, tree, blocks, walk) if out else []
         for i in links:
-            leave(n["id"], on_foot[i]["id"], out[i].distance(p))
+            if "rise" in read:
+                on_foot[i]["y"] = round(world[n["floorId"]] + read["rise"], 2)
+            leave(n["id"], on_foot[i]["id"], out[i].distance(Point(n["point"])))
             joined.add((n["id"], on_foot[i]["id"]))
         snapped += bool(links)
     g.edges = [e for e in g.edges if not (e.get("cut") and (e["from"], e["to"]) in joined)]  # the same walk over a plaza

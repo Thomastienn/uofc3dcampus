@@ -1,5 +1,5 @@
 {
- "note": "Read by eye, 2026-12-21, off the university's own plans (floorplans/<ID>.pdf) where the parser or the tracer gets them wrong, and its Indoor Building Routes map of 2025-11-04 (scripts/fetch_indoor_routes.py). Read by scripts/build_graph.py only. kinds: what a space is, for walking. shafts: a stair or elevator the plans draw at world metres [x east, z south] on these floors but data/<ID>.json lacks. doors: a room's door onto a corridor. solid: two spaces the plan draws open to each other that are not. halls: a floor the plan draws without rooms or corridors (instead: its one outline), whose corridors are these lines, so many metres wide. gaps: corridors of two buildings up to so many metres apart that are one way.",
+ "note": "Read by eye, 2026-12-21 and 2026-12-25, off the university's own plans (floorplans/<ID>.pdf) where the parser or the tracer gets them wrong, and its Indoor Building Routes map of 2025-11-04 (scripts/fetch_indoor_routes.py). Read by scripts/build_graph.py only. kinds: what a space is, for walking. shafts: a stair or elevator the plans draw at world metres [x east, z south] on these floors but data/<ID>.json lacks. doors: a room's door onto a corridor. solid: two spaces the plan draws open to each other that are not. halls: a floor the plan draws without rooms or corridors (instead: its one outline), whose corridors are these lines, so many metres wide. exits: the door to outside a map has `at` a spot, the floor it opens on (null: it leads in nowhere), where the plan draws it if elsewhere (door), and, where the app's ground is not the real one, how many metres the ground outside is over the floor behind the door (rise). gaps: corridors of two buildings up to so many metres apart that are one way.",
  "kinds": [
   {"space": "TFDL/F02/s10", "label": "209", "kind": "corridor", "why": "drawn as a room; it is the bridge to HNSC, which the Indoor Building Routes map runs its 02 line along"},
   {"space": "HNSC/F2/s79", "label": "200C", "kind": "corridor", "why": "traced around the west end of corridor 202Z, whose double doors open on the bridge to TFDL; the Indoor Building Routes map runs its 02 line through it"},
@@ -16,6 +16,8 @@
   {"space": "MTH/F2/s31", "label": "208", "kind": "corridor", "why": "open floor around the atrium: the plan draws no wall to 212Z, and the Indoor Building Routes map runs its 02 line along it"},
   {"space": "MTH/F2/s15", "label": "202", "kind": "corridor", "why": "open floor around the atrium: the plan draws no wall to 212Z, and the Indoor Building Routes map runs its 02 line along it"},
   {"space": "MTH/F2/s17", "label": "201", "kind": "corridor", "why": "open floor around the atrium: the plan draws no wall to 212Z, and the Indoor Building Routes map runs its 02 line along it"},
+  {"space": "URC/F01/s124", "label": "C-129A", "kind": "corridor", "why": "the passage from the main entrance round room C-129"},
+  {"space": "URC/F01/s122", "label": "C-128B", "kind": "corridor", "why": "the passage from C-129A, behind the main entrance, to the lobby C-120Z"},
   {"space": "MT/FB1/s24", "label": "15X", "kind": "unknown", "why": "a room with a hinged door under an elevator that stops at floor 01: the plan draws no car in it"}
  ],
  "shafts": [
@@ -71,6 +73,44 @@
  ],
  "solid": [
   {"spaces": ["ENG/FB1/s21", "ENG/FB1/s43"], "why": "the line between room 33 and stair 35Y is the underside of the seating steps, not an opening (the architects' section, docs/explore.md); room 33 is entered from the south corridor"}
+ ],
+ "exits": [
+  {"at": [-151.31, -49.82], "floor": "MSC/F02", "rise": 0, "why": "vestibule 285Z of the floor 02 plan; the Indoor Building Routes map marks an 02 entrance, OSM says level 1 and wheelchair yes; the LiDAR ground at the door is 3.7 m over floor 01"},
+  {"at": [-141.68, -55.49], "floor": "MSC/F02", "rise": 0, "why": "vestibule 290Z of the floor 02 plan; the Indoor Building Routes map marks an 02 entrance, OSM says level 1 and wheelchair yes; the LiDAR ground at the door is 3.7 m over floor 01"},
+  {"at": [-104.83, 9.17], "floor": "MSC/F02", "rise": -0.9, "why": "vestibule 255Z of the floor 02 plan, two short flights below the food court; the Indoor Building Routes map marks an 02 entrance, OSM says level 1; the LiDAR surface has the walk outside at 2.8 to 3.0 m"},
+  {"at": [-114.53, 14.9], "floor": "MSC/F02", "rise": -0.9, "why": "vestibule 258Z of the floor 02 plan, two short flights below the food court; the Indoor Building Routes map marks an 02 entrance, OSM says level 1; the LiDAR surface has the walk outside at 2.8 to 3.0 m"},
+  {"at": [-80.9, -34.51], "floor": "MSC/F02", "rise": 0, "why": "opens on the terrace: OSM says level 1 and wheelchair yes; the LiDAR surface has the terrace at 3.9 to 4.2 m"},
+  {"at": [-90.48, -30.71], "floor": "MSC/F02", "rise": 0, "why": "opens on the terrace, too far inside the footprint to be found: OSM says level 1; the LiDAR surface has the terrace at 3.9 to 4.2 m"},
+  {"at": [-99.59, -65.37], "door": [-98.3, -62.7], "floor": "MSC/F02", "why": "the Indoor Building Routes map runs its 02 line through 294C to an 02 entrance here, and the floor 02 plan opens the north wall there; OSM's door beside it is one of floor 01"},
+  {"at": [-53.1, -79.56], "floor": "MH/F02", "rise": 0, "why": "vestibule 203Z of the floor 02 plan; the Indoor Building Routes map marks an 02 entrance, OSM says level 1; the LiDAR ground at the door is 3.7 m, one storey over the doors of floor 01"},
+  {"at": [191.37, -211.9], "floor": "MS/F01", "rise": 0, "why": "the Indoor Building Routes map marks an 01 entrance, and the OSM way inside says level 1; outside is the roof of 02V on the floor B1 plan, in the LiDAR surface at the height of floor 01"},
+  {"at": [258.18, 29.13], "door": [260.7, 36.8], "floor": "PF/F02", "rise": 0, "why": "OSM has the door on the wall of office 2190; the floor 02 plan draws it in vestibule 2100Z, and the Indoor Building Routes map marks an 02 entrance; the LiDAR ground there is one storey over the doors of floor 01"},
+  {"at": [162.93, 100.88], "door": [167.9, 101.0], "floor": "PF/F02", "why": "vestibule 2248Z of the floor 02 plan, where the Indoor Building Routes map ends its 02 line at an 02 entrance; OSM's door beside it is one of floor 01"},
+  {"at": [169.1, 93.3], "floor": null, "why": "the university's marker of the automatic doors of vestibule 2248Z, 8 m off: floor 01 has washroom 151W there"},
+  {"at": [209.82, 56.55], "floor": "PF/F02", "rise": 0, "why": "the doors of vestibule 224Z on the floor 02 plan, at the south end of a bridge over floor 01; the LiDAR ground at its north end is at the height of floor 02"},
+  {"at": [204.27, 43.66], "floor": null, "why": "the Indoor Building Routes map's marker of the doors of 224Z, at the far end of the bridge to them"},
+  {"at": [157.13, 74.26], "floor": "PF/F01", "rise": 0, "why": "vestibule 155Z of the floor 01 plan stands at the height of the courtyard, 1.9 m below the rest of that floor in the LiDAR ground; corridor 124Y inside is the ramp between them"},
+  {"at": [150.79, 77.81], "floor": "PF/F01", "rise": 0, "why": "vestibule 155Z of the floor 01 plan stands at the height of the courtyard, 1.9 m below the rest of that floor in the LiDAR ground; corridor 124Y inside is the ramp between them"},
+  {"at": [-205.75, -272.56], "door": [-207.0, -279.5], "floor": "CCIT/F01", "why": "the Indoor Building Routes map marks the foot of the outside stair; the floor 01 plan draws the stair up to the south wall of 152Z"},
+  {"at": [-890.56, 341.17], "door": [-884.1, 341.2], "floor": "PP/F01", "why": "OSM calls it a staircase entrance and its way there crosses the east wall of stair 101Y; the LiDAR ground is half way between floors 01 and B1, on that stair's landing"},
+  {"at": [-30.7, 261.01], "floor": "AB/F02", "rise": 0, "why": "the landing of stair 201Y on the floor 02 plan; the Indoor Building Routes map marks an 02 entrance, OSM says level 1; the LiDAR ground on the path to it is at the height of floor 02"},
+  {"at": [-262.69, 208.7], "floor": "DC/FB1", "why": "vestibule 02Z of the floor B1 plan, whose stair 01Y goes down to the B1 hall; the Indoor Building Routes map marks a B1 entrance"},
+  {"at": [-258.86, 206.49], "floor": "DC/FB1", "why": "vestibule 02Z of the floor B1 plan, whose stair 01Y goes down to the B1 hall; the Indoor Building Routes map marks a B1 entrance"},
+  {"at": [-240.38, 207.61], "floor": null, "why": "OSM's door stands inside the tunnel that the floor B1 plan draws"},
+  {"at": [-163.5, -217.39], "door": [-163.2, -216.0], "floor": "ENE/F1", "rise": 0, "why": "the double door in the east wall of 131Z on Block E's floor 1 plan, where the Indoor Building Routes map ends its 01 line at an 01 entrance; OSM says level 1. OSM's footprint puts it at Block G, whose floor B1 has a stair there"},
+  {"at": [233.9, -166.7], "floor": "ST/FB1", "why": "OSM says level 0, as it does for the other doors of floor B1, and the LiDAR ground is at that floor's height; on floor 01 the walkway to MS runs over it"},
+  {"at": [83.43, 90.46], "floor": "MFH/FM1", "rise": 0, "why": "corridor 1480Z of the floor M1 plan ends at it and OSM says level 0.5; the LiDAR ground is at the height of floor M1. On floor 01 it would open into room 171"},
+  {"at": [133.26, 109.85], "floor": null, "why": "a door of floor 02 onto a roof: no way leads to it"},
+  {"at": [382.63, 95.34], "floor": "MTH/F2", "rise": 0, "why": "the main doors, vestibule 225Z of the floor 2 plan; the Indoor Building Routes map marks an 02 entrance; the plaza outside is one storey over the ground on the west (photos, models/MTH/refpack/REFS.md)"},
+  {"at": [-52.2, -467.1], "floor": "MEB/F02", "rise": 0, "why": "the main door, under the canopy in front of vestibule 200Z of the floor 02 plan: a photo of 2020 has its forecourt level with it (models/MEB/refpack/REFS.md). No map has a door of this building"},
+  {"at": [-590.3, 346.5], "floor": "HP/F01", "why": "the main entrance, in the east wall of lobby 111Z of the floor 01 plan: a street photo of August 2026 (models/HP/refpack/REFS.md). No map has a door of this building"},
+  {"at": [-730.4, -140.3], "floor": "GR/F01", "why": "the only public door, in the glazed vestibule 100Z of the floor 01 plan: street photos of April 2021 (models/GR/refpack/REFS.md). No map has a door of this building"},
+  {"at": [-260.3, -641.1], "floor": "ERR/F01", "why": "the main doors, in the south wall of vestibule 121A of the floor 01 plan, where an aerial photo of 2025 has the forecourt path (models/ERR/refpack/REFS.md). No map has a door of this building"},
+  {"at": [512.8, 728.4], "floor": "OVC/F01", "why": "the glazed double door at the west corner, in vestibule 80Z of the floor 01 plan: a street photo of June 2024 (models/OVC/refpack/REFS.md). No map has a door of this building"},
+  {"at": [-405.6, -820.5], "floor": "URC/F01", "why": "the main entrance, where the floor 01 plan draws the covered walk up to C-129A: a street photo of July 2026 (models/URC/refpack/REFS.md). No map has a door of this building"},
+  {"at": [-696.0, -780.8], "floor": "LSIH/F01", "why": "the main doors, on the outer side of vestibule 100S of the floor 01 plan: a photo of November 2018 (models/LSIH/refpack/REFS.md). No map has a door of this building"},
+  {"at": [-6016.2, -9148.5], "floor": "CSB/F01", "why": "the main doors, in the east wall of the glass pavilion, 100Z of the floor 01 plan: a street photo of June 2026 (models/CSB/refpack/REFS.md). No map has a door of this building"},
+  {"at": [-5904.0, -9100.9], "floor": "HDL/F01", "why": "the main entrance, vestibule 136Z in the north inset of the floor 01 plan: a street photo of July 2026 (models/HDL/refpack/REFS.md). No map has a door of this building"}
  ],
  "gaps": [
   {"floors": ["TFDL/F02", "HNSC/F2"], "meters": 3.3, "why": "the bridge meets the traced HNSC wall at an angle, 2.4 m off at the nearest; the Indoor Building Routes map runs its 02 line across"},

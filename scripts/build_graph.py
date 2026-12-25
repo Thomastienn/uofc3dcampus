@@ -116,7 +116,7 @@ def main(ids):
     paths = DATA / "osm_paths.json"
     osm = json.loads(paths.read_text()) if paths.exists() else {"ways": [], "entrances": []}
     ways_in, ways_out = nav_entrances.osm_doors(osm["entrances"], build_layout.to_world)
-    tags_at, shut_at = nav_entrances.tagged(ways_in + ways_out)
+    tags_at, shut_at = nav_entrances.tagged(ways_in + ways_out, nav_building.MANUAL["exits"])
     indoor = {}  # OSM level -> the indoor ways on it, world
     for w in osm["ways"]:
         if w.get("indoor") == "yes" and len(w["ring"]) > 1:
@@ -147,14 +147,15 @@ def main(ids):
     more = nav_entrances.assign(nav_entrances.university(routes, json.loads((DATA / "map_layers.json").read_text())["layers"]),
                                 [points[i] for i in {i for l in mapped.values() for i in l}], low)
     print("doors only the university maps:", ", ".join(f"{b} {len(d)}" for b, d in sorted(more.items())))
+    entrances = {b: [(points[i].x, points[i].y) for i in m] + more.get(b, []) for b, m in mapped.items()}
+    nav_entrances.by_hand(entrances, nav_building.MANUAL["exits"])
 
     def one(b):
         """Building b's graph, written to its file, and the line to print about it."""
         plans = nav_building.by_hand(json.loads((DATA / b["file"]).read_text()), layout[b["id"]]["floors"])
         xf = layout[b["id"]]["floors"]
-        doors = [(points[i].x, points[i].y) for i in mapped[b["id"]]] + more.get(b["id"], [])
-        out = [(ways_out[i][0].x, ways_out[i][0].y, ways_out[i][1]["entrance"]) for i in nav_entrances.doors_of(b["id"], [p for p, _ in ways_out], rims, halls[b["id"]])]
-        graph, lonely = build(b["id"], plans, layout[b["id"]], doors, (world, ground) if b["id"] in measured else None, out)
+        out =[(ways_out[i][0].x, ways_out[i][0].y, ways_out[i][1]["entrance"]) for i in nav_entrances.doors_of(b["id"], [p for p, _ in ways_out], rims, halls[b["id"]])]
+        graph, lonely = build(b["id"], plans, layout[b["id"]], entrances[b["id"]], (world, ground) if b["id"] in measured else None, out)
         for n in graph["nodes"]:
             if n["kind"] == "exit" and tuple(n["point"]) in tags_at:
                 n["osm"] = tags_at[tuple(n["point"])]
@@ -187,15 +188,16 @@ def main(ids):
     every = json.loads((DATA / "osm_all.json").read_text())
     prints = [Polygon(r) for r in rims.values() if r.geom_type == "LinearRing"] + nav_plazas.houses(every["elements"], build_layout.to_world)
     ys = {fid: f["y"] for e in layout.values() for fid, f in e["floors"].items()}
-    walks = {}  # floor id -> (its corridors, rooms, stairs), world: building links join where corridors meet
+    walks, shafts = {}, []  # floor id -> (its corridors, rooms, stairs), world: building links join where corridors meet; and nav_shafts.shared()'s
     for b in (b for b in index if b["id"] in placed):
         xf = layout[b["id"]]["floors"]
         for f in nav_building.by_hand(json.loads((DATA / b["file"]).read_text()), xf)["floors"]:
             if f["id"] in xf:
                 walks[f["id"]] = areas(f, xf[f["id"]])
+                shafts += [(s["kind"], nav_geometry.polygon(xf[f["id"]], s["polygon"]), s["id"], f["id"]) for s in f["spaces"] if s["kind"] in ("stair", "elevator") and len(s["polygon"]) > 2]
     was = {b: len(g["nodes"]) for b, g in placed.items()}
     graph, snapped, exits = campus(placed, ys, ways, world, ground, t["datumM"] if t else None, walks, nav_osm.facts(ways, every["elements"]),
-                                   nav_plazas.plazas(every["elements"], build_layout.to_world, prints), [p.buffer(-0.5) for p in prints] + nav_plazas.fences(every["elements"], build_layout.to_world))
+                                   nav_plazas.plazas(every["elements"], build_layout.to_world, prints), [p.buffer(-0.5) for p in prints] + nav_plazas.fences(every["elements"], build_layout.to_world), shafts)
     graph["osmDay"] = every["fetched"]
     for e in graph["edges"]:  # a link into a secured building is one of its ways in
         if e["kind"] == "building_link" and {e["from"].split("/")[0], e["toBuildingId"]} & secured:

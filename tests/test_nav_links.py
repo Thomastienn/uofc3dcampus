@@ -1,5 +1,5 @@
-"""The ways the nav graph adds between what the plans and OpenStreetMap draw: doors from other sources, straight walks over open
-floor and plazas, stairs drawn apart, rooms behind thick walls."""
+"""The ways the nav graph adds between what the plans and OpenStreetMap draw: doors from other sources or read by eye, straight walks
+over open floor and plazas, stairs drawn apart or shared by two buildings, rooms behind thick walls."""
 
 import math
 import sys
@@ -17,6 +17,7 @@ import nav_campus  # noqa: E402
 import nav_entrances  # noqa: E402
 import nav_geometry  # noqa: E402
 import nav_plazas  # noqa: E402
+import nav_shafts  # noqa: E402
 
 SQUARE = Polygon(box(0, 0, 40, 40))
 ALONG = [(0, 0), (40, 0), (40, 40), (0, 40)]  # its corners, walked along three of its sides
@@ -65,13 +66,73 @@ def shaft(x, y, name, number="", side=4):
     ([[shaft(0, 0, "a", "28Y")], [shaft(8, 4, "b", "130Y")]], []),
     ([[shaft(0, 0, "a")], [shaft(0, 4, "b"), shaft(4.3, 4, "its neighbour")]], [("a", "b", 4)]),
     ([[shaft(0, 0, "a", "28Y")], [shaft(20, 4, "b", "128Y")]], []),  # too far to be one
+    ([[shaft(0, 0, "a", "20Y")], [shaft(8, 4, "b", "120Y")], [shaft(0, 8, "c", "220Y")]], [("a", "b", 4), ("b", "c", 4)]),  # by number before over a floor
 ])
 def test_which_stairs_of_two_floors_are_one(floors, joined):
-    assert nav_building.shafts(floors) == joined
+    assert nav_shafts.shafts(floors) == joined
 
 
 def test_the_elevator_car_next_to_one_is_another_car():
-    assert nav_building.shafts([[shaft(0, 0, "a")], [shaft(4.3, 4, "b")]], flights=False) == []
+    assert nav_shafts.shafts([[shaft(0, 0, "a")], [shaft(4.3, 4, "b")]], flights=False) == []
+
+
+def test_a_stair_or_elevator_two_buildings_share_goes_on_in_the_next():
+    ys = {"A/F01": 0.0, "A/F02": 4.0, "B/F02": 4.3, "B/F03": 8.0}
+    drawn = lambda kind, x, floor: (kind, Polygon(box(x, 0, x + 4, 4)), f"{floor}/{kind}{x}", floor)  # noqa: E731
+    low, high = drawn("stair", 0, "A/F01"), drawn("stair", 1, "B/F02")
+    assert nav_shafts.shared([low, high], ys, set(), set()) == [(low[2], high[2])]
+    for other in (drawn("elevator", 1, "B/F02"), drawn("stair", 3, "B/F02"), drawn("stair", 1, "B/F03"), drawn("stair", 1, "A/F02")):
+        assert nav_shafts.shared([low, other], ys, set(), set()) == []  # another kind, beside it, two storeys up, its own building's
+    assert nav_shafts.shared([low, high], ys, {low[2]}, set()) == nav_shafts.shared([low, high], ys, set(), {high[2]}) == []
+    graphs, ways, walks = two_buildings()
+    for kind, step_free in (("stair", False), ("elevator", True)):
+        two = [drawn(kind, 0, "A/F01"), drawn(kind, 1, "B/F02")]
+        g, _, _ = bg.campus(graphs, ys, ways, {"A/F01": 1.0, "B/F02": 5.3}, lambda x, z: 1.0, shafts=two)
+        assert [(e["from"], e["to"], e["toBuildingId"], e["meters"], e["rise"], e["accessible"]) for e in g["edges"] if e["kind"] == "building_link"] \
+            == [(two[0][2], two[1][2], "B", 1.0, 4.3, step_free)]
+
+
+def test_a_stair_is_no_step_free_way_to_the_door_beyond_its_flight():
+    """A stairwell between two halls, a flight across it from x 5 to 8; both have their door on its floor."""
+    treads = [LineString([(x / 10, 0), (x / 10, 3)]) for x in range(50, 81, 3)]
+    level = nav_shafts.landing(Polygon(box(2, 0, 12, 3)), treads, [(2, 1), (3, 0), (12, 1)])
+    assert [level(q) for q in [(2, 1), (3, 0), (12, 1), (11, 3)]] == [True, True, False, False]
+    assert nav_shafts.landing(Polygon(box(2, 0, 12, 3)), [], [(2, 1)])((12, 1))  # none drawn: not known to have steps
+    f = {"id": "B/F01", "order": 1, "features": [{"kind": "stair_lines", "shapeIds": [str(i) for i in range(len(treads))]}],
+         "primitives": [{"id": str(i), "commands": [["M", *t.coords[0]], ["L", *t.coords[1]]]} for i, t in enumerate(treads)],
+         "spaces": [space("B/F01/c", "corridor", box(0, 0, 2, 20)), space("B/F01/c2", "corridor", box(12, 0, 14, 20)), space("B/F01/y", "stair", box(2, 0, 12, 3))]}
+    g, _ = bg.build("B", {"floors": [f]}, entry({"floors": [f]}))
+    assert sorted(e["accessible"] for e in g["edges"] if e["from"] == "B/F01/y") == [False, True]
+
+
+def test_a_door_read_by_eye_opens_where_and_on_the_floor_it_says():
+    doors, read = {"A": [(1.0, 1.0), (9.0, 9.0), (5.0, 1.0)]}, [{"at": [1.3, 1.0], "door": [2.0, 3.0], "floor": "B/F02"}, {"at": [9.0, 9.0], "floor": None}]
+    nav_entrances.by_hand(doors, read)
+    assert doors == {"A": [(5.0, 1.0)], "B": [(2.0, 3.0, "B/F02")]}
+    tags, shut = nav_entrances.tagged([(Point(1.0, 1.0), {"wheelchair": "yes", "access": "private"})], read)
+    assert tags[2.0, 3.0]["wheelchair"] == "yes" and (2.0, 3.0) in shut
+
+
+def way_out(read=None, **osm):
+    """A's exit edge and the walkway node it leads to; its floor stands 4 m over the drawn ground."""
+    graphs, ways, _ = two_buildings()
+    graphs["A"]["nodes"][-1]["osm"] = osm
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(nav_campus, "READ", {(-1, 0.0): read} if read else {})
+        g, _, _ = bg.campus(graphs, {}, ways, {"A/F01": 4.0}, lambda x, z: 0.0)
+    out = next(e for e in g["edges"] if e["from"] == "A/F01/x")
+    return out, next(n for n in g["nodes"] if n["id"] == out["to"])
+
+
+def test_a_door_onto_a_terrace_the_ground_lacks_is_level_where_it_was_read_to_be():
+    out, foot = way_out()
+    assert (out["rise"], out["accessible"], foot.get("y")) == (-4.0, False, None)
+    out, foot = way_out({"at": [-1, 0.0], "floor": "A/F01", "rise": -0.2})
+    assert (out["rise"], out["accessible"], foot["y"]) == (-0.2, True, 3.8)
+
+
+def test_a_door_openstreetmap_says_a_wheelchair_gets_through_is_step_free():
+    assert way_out(wheelchair="yes")[0]["accessible"] and not way_out(wheelchair="limited")[0]["accessible"]
 
 
 def test_a_room_behind_a_thick_wall_gets_a_guessed_door():

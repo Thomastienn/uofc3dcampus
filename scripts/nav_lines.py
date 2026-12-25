@@ -114,6 +114,17 @@ def join(pts, along, doors, n):
     return out, [e for w in ways.values() for e in zip(w, w[1:])]
 
 
+def bare(part, segs, doors=()):
+    """A walkable part's axis(), mended, without the stubs none of `doors` needs: (its web, {point: m to the nearest wall}, the walls)."""
+    adj, rim = web(segs), part.boundary
+    shapely.prepare(rim)
+    room = dict(zip(adj, shapely.distance(rim, shapely.points(list(adj))).tolist()))
+    trim(adj, room, doors)
+    untie(adj, room)
+    trim(adj, room, doors)
+    return adj, room, rim
+
+
 def lay(part, segs, doors, tight, across=(), steps=None):
     """The lines of a walkable part with its doors on them: (points, walks, cuts). points: the doors as given, then the spots of the
     lines; walks: the straight ways [(i, j)] between them, down the lines and from each door to them, but a door `across` the corridor (their
@@ -122,13 +133,7 @@ def lay(part, segs, doors, tight, across=(), steps=None):
     tight: the part grown to its walls, prepared; steps: the floor's step sets."""
     see, n = [Door(q, tight, steps) for q in doors], len(doors)
     if segs:
-        adj, rim = web(segs), part.boundary
-        shapely.prepare(rim)
-        room = dict(zip(adj, shapely.distance(rim, shapely.points(list(adj))).tolist()))
-        trim(adj, room, see)
-        untie(adj, room)
-        trim(adj, room, see)
-        spots, along = lines(adj, room, rim, tight)
+        spots, along = lines(*bare(part, segs, see), tight)
     else:  # too small for a medial axis: one spot in the middle
         spots, along = [part.representative_point().coords[0]], []
     pts, along = [d.q for d in see] + spots, [(i + n, j + n) for i, j in along]
