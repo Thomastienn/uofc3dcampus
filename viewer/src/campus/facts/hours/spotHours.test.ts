@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
+import { libraryHours } from "../../../libraryhours/live.ts";
 import { ui, type PoiRef } from "../../../ui/store.ts";
 import type { Facts } from "../facts.ts";
 import { PLACES, type Dining, type Schedule } from "./dining.ts";
@@ -58,4 +59,16 @@ test("a place's own hours on OpenStreetMap win while its building is open, and e
 test("the clock for what is open is the planned leaving time", () => {
   ui.set({ leaveAt: noon.getTime() });
   assert.equal(routeClock().getTime(), noon.getTime());
+});
+
+test("a spot in TFDL goes by the library's own hours once they are in, not the printed ones", async (t) => {
+  const printed: HoursRow = { place: "TFDL", door: null, regular: "M-F 0700-2000", weekend: "Sat/Sun 1000-2000" }, desk: PoiRef = { kind: "study", name: "Chairs", sub: "", x: 0, z: 0, floorId: "TFDL/F03" };
+  ui.set({ facts: { buildings: { TFDL: { hours: [printed] } } } as unknown as Facts });
+  const night = fromCampusIso("2026-12-14T21:30");
+  assert.equal(openAt(desk, night).state, "closed");
+  Object.assign(globalThis, { document: { hidden: false, addEventListener() {}, removeEventListener() {} }, window: globalThis });
+  t.mock.method(globalThis, "fetch", async () => Response.json({ at: noon.getTime(), units: [{ lid: 2624, name: "TFDL Building Hours", days: [{ date: "2026-12-14", status: "open", hours: [{ from: "7am", to: "12am" }], rendered: "7am - 12am" }] }] }));
+  await new Promise<void>((done) => { const stop = libraryHours.subscribe(() => (setTimeout(() => stop()), done())); });
+  const o = openAt(desk, night);
+  assert.deepEqual([o.state, campusIso(o.until!).slice(5, 16), o.building, o.live?.name], ["open", "12-15T00:00", true, "TFDL Building Hours"]);
 });

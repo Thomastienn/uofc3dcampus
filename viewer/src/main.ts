@@ -19,7 +19,7 @@ import { locateTap } from "./map/location/heading";
 import { locator } from "./map/location/here";
 import { floorWatch } from "./map/location/floorWatch";
 import { roomsNearYou } from "./map/location/nearRooms";
-import { shownPins } from "./map/places/shown.ts";
+import { FRAME_BEST, shownPins } from "./map/places/shown.ts";
 import { occupancyLabels } from "./occupancy/labels.ts";
 import { osmLayer } from "./osm/layer.ts";
 import { gpsFollow } from "./route/walkthrough/follow";
@@ -56,7 +56,7 @@ import { playback } from "./route/walkthrough/playback";
 import { voice } from "./route/voice/voice";
 import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
-import { bind, ui, type Layer, type Spot } from "./ui/store";
+import { bind, spotKey, ui, type Layer, type Spot } from "./ui/store";
 import { applySettings } from "./ui/settings/apply";
 import { CLOCK_KEY, readClock } from "./life/clock";
 import { setClock } from "./life/hooks";
@@ -257,7 +257,14 @@ bind({
   closest: search.closest,
   pickRoom: pickSpot,
   showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.closest(q, true, true) as Spot[]) } }),
-  showOpen: (open) => { const s = ui.get().shown; if (s) shown.show(open ?? s.spots), ui.set({ shown: { q: s.q, spots: s.spots, ...(open && { open }) } }); },
+  showOpen: (open) => { const s = ui.get().shown; if (s) shown.show(open ?? s.spots, s.best ? FRAME_BEST : undefined), ui.set({ shown: { ...s, open: open ?? undefined } }); },
+  showBest: (spots) => {
+    const s = ui.get().shown, among = (of: Spot[]) => { const keys = new Set(of.map(spotKey)); return spots.filter((x) => keys.has(spotKey(x))); };
+    if (!s) return;
+    const all = among(s.spots), open = s.open && among(s.open);
+    shown.show(open ?? all, FRAME_BEST);
+    ui.set({ shown: { ...s, spots: all, open, best: true } });
+  },
   clearShown,
   route: (from, to) => (clearShown(), route.to(from, to).then(noteFound)),
   starts: startRows(campus, search),

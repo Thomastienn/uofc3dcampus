@@ -9,7 +9,7 @@ import { useRecreation } from "../../recreation/live";
 import { dropInPlace, dropIns, dropInSources } from "../../recreation/sessions";
 import { foundSources } from "../../findings/found";
 import { foundAt, inHand, useFound } from "../../findings/useFound";
-import { spotName, ui, type Spot } from "../../ui/store";
+import { buildingOf, spotName, ui, type Spot } from "../../ui/store";
 import { mappedHours, openAt, routeClock } from "./hours/spotHours";
 import { factOf, osmRow, spotRow } from "./osmFacts";
 import { placeSources, row } from "./placeSources";
@@ -18,7 +18,7 @@ import { Sources } from "./Sources";
 
 export function PlaceSources({ place }: { place: Spot }) {
   const { credits, facts, dining, parking, academic, osm, year } = ui.get(), bookable = useBookable(), room = useFacts("kind" in place ? null : place);
-  useLibraryHours("kind" in place && !!place.placeId && isLibrary({ placeId: place.placeId })); // its live hours are a source once in
+  useLibraryHours(("kind" in place && !!place.placeId && isLibrary({ placeId: place.placeId })) || isLibrary({ building: buildingOf(place) ?? undefined })); // its live hours are a source once in
   const at = foundAt(place), found = inHand(useFound(at?.file ?? null));
   const gym = examRoom(place), active = dropInPlace(place), rec = useRecreation(!!gym || !!active), drop = active && dropIns(rec, active, routeClock());
   const lot = "kind" in place && place.kind === "lot" && lotOf(parking, place);
