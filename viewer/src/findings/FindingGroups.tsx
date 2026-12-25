@@ -8,7 +8,7 @@ import { Guess } from "../ui/card/Guess";
 import type { Spot } from "../ui/store";
 import { Alike, Aside, Single } from "./figures/Figures";
 import { alike } from "./figures/alike";
-import { groupsOf, hintOf, markOf, type Found, type Group } from "./found";
+import { groupsOf, hintGuess, hintOf, type Found, type Group } from "./found";
 import { foundAt, inHand, useFound } from "./useFound";
 
 /** How each heading (found.ts GROUPS) looks. */
@@ -32,18 +32,12 @@ export const Parts = ({ parts }: Pick<Group, "parts">) => (
   </VStack>
 );
 
-/** A closed heading's line, the figure it quotes dashed if that is a guess. */
-function Hint({ g }: { g: Group }) {
-  const say = hintOf(g), [first] = g.parts[0].findings, name = `${first.label}: `;
-  return g.parts.length === 1 && markOf(first) === "Guess" && say?.startsWith(name) ? <>{name}<Guess>{say.slice(name.length)}</Guess></> : say;
-}
-
 /** The sections, for a card's CollapsibleGroup. */
 export function FindingGroups({ found, place }: { found: Found | null | undefined | "failed"; place: string }) {
   if (found === "failed") return <Text type="supporting">What public records say of it did not load. Open the card again to retry.</Text>;
   return groupsOf(found, place).map((g) => {
-    const [icon, hue] = LOOK[g.title] ?? [Info, "gray"];
-    return <Fold key={g.title} defaultIsOpen={false} icon={icon} hue={hue} title={g.title} hint={hintOf(g) && <Hint g={g} />}><Parts parts={g.parts} /></Fold>;
+    const [icon, hue] = LOOK[g.title] ?? [Info, "gray"], cut = hintGuess(g);
+    return <Fold key={g.title} defaultIsOpen={false} icon={icon} hue={hue} title={g.title} hint={cut ? <>{cut[0]}<Guess>{cut[1]}</Guess></> : hintOf(g)}><Parts parts={g.parts} /></Fold>;
   });
 }
 

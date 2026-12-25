@@ -74,6 +74,11 @@ export function hintOf({ parts }: Group): string | undefined {
   const [{ title, findings: [first] }] = parts, whole = `${first.label}: ${said(first)}`;
   return parts.length > 1 ? `${title}, ${parts.length - 1} more` : [whole, whole.replace(/, (under a minute|about \d+ min)$/, ""), first.label, title].find((s) => s.length <= HINT);
 }
+/** The same line cut before the figure it quotes, where that is a guess; else undefined. */
+export function hintGuess(g: Group): [before: string, guess: string] | undefined {
+  const say = hintOf(g), [first] = g.parts[0].findings, before = `${first.label}: `;
+  return g.parts.length === 1 && markOf(first) === "Guess" && say?.startsWith(before) ? [before, say.slice(before.length)] : undefined;
+}
 
 /** The rows of a card's Sources: one per source, mark and method, naming all it was read for. */
 export function foundSources(found: Found | null | undefined, places: string[]): FactSource[] {
