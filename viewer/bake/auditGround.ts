@@ -20,6 +20,9 @@ const STEEP = 1 / 8; // grade past which a walkway that is not steps is suspect
 const DOOR = 4; // m from an exit or OSM entrance: a path hitting a model there walks in through the door
 // confirmed step-free ramps (data/ramps.json, as RAMPS in scripts/build_graph.py): "floor|floor", sorted
 const RAMPS = new Set((read("data/ramps.json").ramps as { floors: string[] }[]).map((r) => [...r.floors].sort().join("|")));
+/** A climb that is step-free for a reason: such a ramp, an elevator two buildings share, or a door OSM says a wheelchair gets through. */
+const levelled = (a: NavNode, b: NavNode) => RAMPS.has([a.floorId, b.floorId].sort().join("|")) || a.kind === "elevator" && b.kind === "elevator"
+  || ["yes", "designated"].includes(a.osm?.wheelchair ?? "");
 
 const layout: Record<string, { status: string; center: [number, number]; floors: Record<string, { y: number }> }> = read("data/layout.json").buildings;
 /** World y of a floor (campus/floors.ts floorY at explode 1); undefined if the floor is not in layout.json. */
@@ -82,7 +85,7 @@ const nearest = ([x, z]: number[]) =>
 const links = new Map<string, { floors: string; edges: number; at: string; ys: string; diff: number }>(), exitEdges = [], slopes = [], unmarked = [];
 for (const e of campus.edges) {
   const a = nodes.get(e.from)!, b = nodes.get(e.to)!, rise = nodeY(b) - nodeY(a);
-  if ((e.kind === "building_link" || a.kind === "exit") && unmarkedClimb(e, rise, FLAG) && !RAMPS.has([a.floorId, b.floorId].sort().join("|")))
+  if ((e.kind === "building_link" || a.kind === "exit") && unmarkedClimb(e, rise, FLAG) && !levelled(a, b))
     unmarked.push({ from: e.from, to: e.to, kind: e.kind, rise: e.rise ?? null, worldRise: r2(rise), accessible: e.accessible });
   if (e.kind === "building_link") { // one row per pair of floors: a corridor end often links several times
     const [p, q] = [a, b].sort((m, n) => (m.floorId < n.floorId ? -1 : 1)), k = `${p.floorId}-${q.floorId}`, l = links.get(k);
