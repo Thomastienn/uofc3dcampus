@@ -145,15 +145,16 @@ def trace(img, labels, mpx, allowed=None, areas=()):
     the building may be (None = anywhere); areas: [(number, "open" or "none"; ring px)] read by eye, see
     trace_manual.json. -> rooms {text: polygon px}, walls [(x0, y0, x1, y1) px]."""
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    zone = img[..., 2].astype(int) - img[..., :2].max(axis=2) > RED  # where two numbers of one open floor meet: no wall
-    for _, ring in (a for a in areas if a[0] == "open"):
-        zone |= filled(ring, gray.shape) & (gray < LINE)
-    ink = (gray < INK) & ~zone
+    red = img[..., 2].astype(int) - img[..., :2].max(axis=2) > RED  # where two numbers of one open floor meet: no wall
+    ink = (gray < INK) & ~red
     neutral = np.ptp(img, axis=2) < 12  # MT's pages are screenshots with a strip of blue toolbar in them
-    solid = cv2.morphologyEx(((gray < LINE) & neutral & ~zone).astype(np.uint8), cv2.MORPH_OPEN, np.ones((max(2, round(GLASS_M / mpx)),) * 2, np.uint8)) > 0
+    solid = cv2.morphologyEx(((gray < LINE) & neutral & ~red).astype(np.uint8), cv2.MORPH_OPEN, np.ones((max(2, round(GLASS_M / mpx)),) * 2, np.uint8)) > 0
     glass = solid & (cv2.dilate(ink.astype(np.uint8), disk(OPEN_M, mpx)) == 0)  # not the soft edge of a dark line; the gap this leaves closes with OPEN_M
+    joints = [ring for name, ring in areas if name == "open"]
+    joint = np.any([np.zeros(ink.shape, bool)] + [filled(ring, ink.shape) for ring in joints], axis=0)
+    wall = (ink | glass) & ~joint
     opened = lambda wall, m=OPEN_M: cv2.morphologyEx((~wall).astype(np.uint8), cv2.MORPH_OPEN, disk(m, mpx)) > 0  # noqa: E731
-    free = opened(ink | glass)
+    free = opened(wall)
     # building = biggest blob of linework, door gaps closed, holes filled
     lab, n = ndimage.label(cv2.morphologyEx((gray < LINE).astype(np.uint8), cv2.MORPH_CLOSE, disk(OUTLINE_GAP_M, mpx)) > 0)
     inside = ndimage.binary_fill_holes(lab == np.argmax(np.bincount(lab.ravel())[1:]) + 1) if n else ~ink
@@ -161,7 +162,7 @@ def trace(img, labels, mpx, allowed=None, areas=()):
         inside &= allowed
 
     free &= inside
-    cores = cv2.erode((opened(ink | glass | zone) & inside).astype(np.uint8), disk(DOOR_M, mpx)) > 0
+    cores = cv2.erode((opened(wall | red | joint & (gray < LINE)) & inside).astype(np.uint8), disk(DOOR_M, mpx)) > 0
     core_id, _ = ndimage.label(cores)
     # label -> core under it, else the nearest one within SNAP_M
     by_core, r = {}, int(SNAP_M / mpx)
@@ -194,7 +195,7 @@ def trace(img, labels, mpx, allowed=None, areas=()):
             iy, ix = ndimage.distance_transform_edt(~core, return_distances=False, return_indices=True)
             owner[box][here] = seed[box][iy, ix][here]
     # so is a swing too small for OPEN_M: what is left beside the floor of one number only
-    swing = ndimage.label((opened(ink | glass, SWING_M) & inside & ~free))[0]
+    swing = ndimage.label((opened(wall, SWING_M) & inside & ~free))[0]
     for i, box in enumerate(ndimage.find_objects(swing), 1):
         box = tuple(slice(max(0, s.start - 1), s.stop + 1) for s in box)
         here = swing[box] == i
@@ -202,7 +203,7 @@ def trace(img, labels, mpx, allowed=None, areas=()):
         if len(beside := beside[beside > 0]) == 1 and here.sum() * mpx ** 2 < DOOR_M ** 2:
             owner[box][here] = beside[0]
     if areas:
-        lay_by_hand(owner, names, areas, solid, mpx)
+        lay_by_hand(owner, names, areas, solid & ~joint, mpx)
 
     rooms, half, by_hand = {}, int(SHAFT_M / 2 / mpx), {name for name, _ in areas}
     shafts = [n for n in labels if SUFFIX_KIND.get(n[-1]) in ("stair", "elevator")]
@@ -218,7 +219,8 @@ def trace(img, labels, mpx, allowed=None, areas=()):
             if len(poly) > 2:
                 rooms[name] = poly.tolist()
 
-    return rooms, trace_walls.find((ink | glass) & inside, (gray < trace_walls.FAINT) & ~zone & inside, np.where(inside, owner, -1), mpx)
+    walls = trace_walls.find((ink | glass) & inside, (gray < trace_walls.FAINT) & ~red & inside, np.where(inside, owner, -1), mpx)
+    return rooms, trace_walls.outside(joints, walls)
 
 
 @functools.cache

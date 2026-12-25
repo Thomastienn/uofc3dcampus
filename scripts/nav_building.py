@@ -30,6 +30,7 @@ OUT_SLACK = 1.0  # m, a corridor or stair this much farther than the nearest roo
 SHAFT = 3.0  # m, side of the square a hand-read stair or elevator covers (trace_raster.py SHAFT_M)
 MANUAL = json.loads((Path(__file__).resolve().parent.parent / "data" / "graph_manual.json").read_text())
 SAME_DOOR = 3.0  # m, a guessed exit this close to a way out is that door, so no way in, and two guesses this close are one
+ONE_DOOR = 1.5  # m, a door read by eye this close to one the outlines give between the same two spaces is that door
 
 
 class Graph:
@@ -190,8 +191,11 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
             drawn.append((i, int(j), mid.x, mid.y))
 
     for t in floor.get("doors", ()):  # read by eye, off the traced outlines: to the room it names, else to the nearest corridor
-        if "to" in t:
-            room_door(keys.index(t["space"]), keys.index(t["to"]), Point(t["at"]), 0)
+        i, j = keys.index(t["space"]), keys.index(t["to"]) if "to" in t else None
+        if any(i in (a, b) and (b >= len(vals) if j is None else j in (a, b)) and math.dist(at, t["at"]) < ONE_DOOR for a, b, *at in drawn):
+            continue  # the outlines give it too: which gaps a trace of a scan leaves open changes with its other lines
+        if j is not None:
+            room_door(i, j, Point(t["at"]), 0)
             continue
         d = g.node(fid, t["at"], "door")
         g.edge(rooms[t["space"]][1], d)

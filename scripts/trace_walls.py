@@ -24,6 +24,13 @@ def find(dark, faint, owner, mpx):
     return mended(lines + parting(straight(faint, mpx), lines, owner, mpx), faint, mpx)
 
 
+def outside(rings, walls):
+    """The walls less what of them lies in the rings. Taken out here, not out of the ink: straight() draws its samples from all the ink,
+    so any less of it moves lines anywhere on the floor."""
+    left = shapely.difference(shapely.linestrings(np.array(walls, float).reshape(-1, 2, 2)), shapely.union_all([shapely.Polygon(r) for r in rings]))
+    return [tuple(np.rint(l.coords).astype(int).ravel().tolist()) for l in shapely.get_parts(left) if l.length >= 1]
+
+
 def straight(ink, mpx):
     """The straight lines in it, WALL_M or longer."""
     lines = cv2.HoughLinesP(ink.astype(np.uint8) * 255, 1, np.pi / 360, 25, minLineLength=WALL_M / mpx, maxLineGap=2)
