@@ -59,7 +59,7 @@ function Place({ kind, g: { at: [best] } }: { kind: string; g: Guess }) {
     <VStack gap={1} hAlign="start">
       <Text weight="semibold">{kind}</Text>
       <Guessed icon={MapPin} what="Only the building is a guess" why={`The university lists the days, times and seats, but not where these meet. ${best.in.join(" or ")} goes by past terms: guesses like it were right ${odds(best)} of the time.`}>
-        <Text weight="semibold">{best.in.join(" or ")}</Text><Text>{` ${named(best, ui.get().buildings)}`}</Text><Text color="secondary" hasTabularNumbers>{` · ${odds(best)} likely`}</Text>
+        <Text weight="semibold">{best.in.join(" or ")}</Text><Text>{` ${named(best, ui.get().buildings)}`}</Text><Text color="secondary" hasTabularNumbers> · <Text type="inherit" textWrap="nowrap">{`${odds(best)} likely`}</Text></Text>
       </Guessed>
     </VStack>
   );

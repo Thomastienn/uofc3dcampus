@@ -107,7 +107,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
         <VStack key={u.term} gap={1} hAlign="start">
           <Text>{`${u.term}, ${u.kind}`}</Text>
           <Guess icon={Clock} what="The days and times are a guess" why={`${u.term} is not posted yet. This goes by its past terms: guesses like it were right ${odds(u)} of the time.`}>
-            <Text weight="semibold" hasTabularNumbers>{u.say}</Text><Text color="secondary" hasTabularNumbers>{` · ${odds(u)} likely`}</Text>
+            <Text weight="semibold" hasTabularNumbers>{u.say}</Text><Text color="secondary" hasTabularNumbers> · <Text type="inherit" textWrap="nowrap">{`${odds(u)} likely`}</Text></Text>
           </Guess>
         </VStack>
       ))}
