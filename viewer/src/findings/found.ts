@@ -74,6 +74,11 @@ export function hintOf({ parts }: Group): string | undefined {
   const [{ title, findings: [first] }] = parts, whole = `${first.label}: ${said(first)}`;
   return parts.length > 1 ? `${title}, ${parts.length - 1} more` : [whole, whole.replace(/, (under a minute|about \d+ min)$/, ""), first.label, title].find((s) => s.length <= HINT);
 }
+/** The same line cut before the figure it quotes, where that is a guess; else undefined. */
+export function hintGuess(g: Group): [before: string, guess: string] | undefined {
+  const say = hintOf(g), [first] = g.parts[0].findings, before = `${first.label}: `;
+  return g.parts.length === 1 && markOf(first) === "Guess" && say?.startsWith(before) ? [before, say.slice(before.length)] : undefined;
+}
 
 /** The rows of a card's Sources: one per source, mark and method, naming all it was read for. */
 export function foundSources(found: Found | null | undefined, places: string[]): FactSource[] {
@@ -102,8 +107,8 @@ export function findAwards(awards: Award[], q: string): Award[] {
 
 const saying = (label: string, unit?: string) => (unit && label.toLowerCase().split(/\W+/).includes(unit.toLowerCase()) ? undefined : unit); // not "Students: 22,222 students"
 /** What the campus figures over time say of one year, only those with a figure for it: how many students, how much floor, how warm first. */
-export function yearSays(found: Found | null | undefined, year: number): { f: Finding; say: string }[] {
+export function yearSays(found: Found | null | undefined, year: number): { f: Finding; name: string; value: string }[] {
   const first = ["people-and-money", "space", "climate-and-air"], at = (t: string) => (first.indexOf(t) + 1 || 9);
   return [...(found?.topics ?? [])].sort((a, b) => at(a.topic) - at(b.topic)).flatMap((t) => (t.by.campus ?? []).flatMap((f) =>
-    (f.key.endsWith("-by-decade") ? [] : f.series ?? []).flatMap((s) => s.points.filter(([y]) => y === year).map(([, v]) => ({ f, say: `${[f.label, s.label].filter(Boolean).join(", ")}: ${amount(v, saying(f.label, s.unit ?? f.unit))}` })))));
+    (f.key.endsWith("-by-decade") ? [] : f.series ?? []).flatMap((s) => s.points.filter(([y]) => y === year).map(([, v]) => ({ f, name: [f.label, s.label].filter(Boolean).join(", "), value: amount(v, saying(f.label, s.unit ?? f.unit)) })))));
 }

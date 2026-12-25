@@ -13,7 +13,7 @@ import { routeWeather, onClock } from "../life/hooks";
 import { defaultPrefs, fastestOutdoor, icy, PACES, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, SAME, shared, type RouteOption } from "./options";
 import { groundSay } from "./ground";
-import { guessedDoor, routeSteps, sideOf } from "./steps";
+import { guessedDoors, routeSteps, sideOf } from "./steps";
 import { navGraph } from "./graphs";
 import { routeLines } from "./line/draw";
 import { stretchOf, type Track } from "./walkthrough/walk";
@@ -146,7 +146,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     const names = [...r.stops.map(spotName), ...(r.loop ? [""] : [])], reached = names.length > 1 ? lines.reached : [w.path.length - 1];
     const steps = routeSteps(w.path, { ends: names.map((name, k) => ({ i: reached[k], name })), back: r.loop, side: (n) => sideOf(n.point, campus.floor(n.floorId)?.walls),
       floor: (id) => { const b = campus.buildingOf(id), f = campus.floor(id); return b && f ? { b: b.id, level: f.level, rank: b.floors.indexOf(f), y: b.base + f.y } : null; } });
-    ui.set({ route: { ...r, steps, guess: guessedDoor(w.path, reached), short: w.o.short, busy: false, msg: "", stuck: stillThrough(nodes, avoid), meters, seconds, outside, stairs, locked, emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, areas: w.o.areas, alts,
+    ui.set({ route: { ...r, steps, guess: guessedDoors(w.path, reached), short: w.o.short, busy: false, msg: "", stuck: stillThrough(nodes, avoid), meters, seconds, outside, stairs, locked, emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, areas: w.o.areas, alts,
       via: blds.length > 1 ? blds.join(" › ") : legs.length === 1 && floorIds.length > 1 ? `${floorIds.length} floors` : "",
       warnings: warnings(w.o.entries, hoursOf, leave, ui.get().pace), shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)] } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);

@@ -1,16 +1,17 @@
 // On a building's card, one of its folded sections: the classes probably or maybe in it, with the odds (where.ts), today's on now or still to come, else the next day's with any.
 import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
-import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { loadAcademic } from "../campus/facts/facts";
 import type { AcademicDates } from "../campus/facts/hours/academic";
 import { campusIso } from "../campus/facts/hours/hours";
 import type { FactSource } from "../campus/facts/sources";
 import { Fold } from "../ui/card/Fold";
+import { Guess } from "../ui/card/Guess";
 import { ui } from "../ui/store";
 import { day, loadCourses, mins, type CourseIndex, type CourseRef } from "./courses";
 import { loadEnrolment, type Enrolled } from "./pulse/pulse";
@@ -45,19 +46,19 @@ export function ClassesHere({ classes: { today, date, list, ix }, onCourse }: { 
   const likely = list.filter((x) => x.pct >= LIKELY), maybe = list.filter((x) => x.pct < LIKELY), top = likely.length ? likely : maybe;
   const now = maybe.filter((x) => x.on).length, on = list.filter((x) => x.on).length;
   const count = (n: number) => `${n} ${n === 1 ? "class" : "classes"}`;
-  // the odds sit beside the time, so a row is one line unless it has more to say
+  // the odds are the place's, so they sit in its pin and not beside the time, which is a fact
   const row = (x: Here) => (
     <ListItem key={`${x.s.classNbr} ${x.start}`} label={`${x.s.subject} ${x.s.number} ${(KIND[x.s.component] ?? x.s.component).toLowerCase()}`}
       description={[x.on && "On now", x.or && `here or in ${named(x.or)}`].filter(Boolean).join(" · ") || undefined}
-      endContent={<Text color="secondary" hasTabularNumbers>{`${odds(x)} · ${x.start}–${x.end}`}</Text>}
+      endContent={<HStack gap={2} vAlign="center"><Text hasTabularNumbers>{`${x.start}–${x.end}`}</Text><Guess icon={MapPin}><Text color="secondary" hasTabularNumbers>{odds(x)}</Text></Guess></HStack>}
       onClick={() => onCourse({ subject: x.s.subject, number: x.s.number, title: ix.subjects[x.s.subject]?.find(([n]) => n === x.s.number)?.[1] ?? "" })} />
   );
   return (
     // closed at first: the card's own facts (hours, what's inside) come before a guess, and the hint says how much is in here
-    <Fold value="classes" icon={GraduationCap} hue="blue" title={`Classes ${today ? "today" : `on ${day(date)}`}`} end={<Token size="sm" label="Guess" />}
-      hint={[on && `${on} on now`, likely.length ? `${likely.length} probably here` : `${count(maybe.length)} maybe here`, likely.length && maybe.length && `${maybe.length} maybe`].filter(Boolean).join(", ")}>
+    <Fold value="classes" icon={GraduationCap} hue="blue" title={`Classes ${today ? "today" : `on ${day(date)}`}`}
+      hint={<>{on > 0 && `${on} on now, `}<Guess>{likely.length ? `${likely.length} probably here${maybe.length ? `, ${maybe.length} maybe` : ""}` : `${count(maybe.length)} maybe here`}</Guess></>}>
       <VStack gap={1} paddingBlock={2}>
-        <Text type="supporting">{`% is how often guesses like it were right in past terms.${list.some((x) => x.or) ? ` ${UNTRIED}` : ""}`}</Text>
+        <Text type="supporting">{`Classes and times are from the schedule; that they meet here is a guess. % is how often guesses like it were right in past terms.${list.some((x) => x.or) ? ` ${UNTRIED}` : ""}`}</Text>
         <List density="compact" edge="flush">{top.slice(0, FIRST).map(row)}</List>
         {top.length > FIRST && (
           <Collapsible defaultIsOpen={false} trigger={<Text color="secondary">{`${top.length - FIRST} more`}</Text>}>

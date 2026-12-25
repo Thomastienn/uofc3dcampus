@@ -7,10 +7,10 @@ import { Link } from "@astryxdesign/core/Link";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Navigation } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { Guess } from "../ui/card/Guess";
 import { size } from "../ui/Header";
 import type { Building, RoomRef } from "../ui/store";
 import { AREAS, areaName, isLive, mostSpace, tone } from "./areas";
@@ -71,7 +71,7 @@ export function OccupancySection({ b, closed, usually, onFind }: { b: Building; 
       {area && (
         <Button size={size} label={`Go to the emptiest: ${bestName}, ${best.percent}%`} icon={<Navigation size={16} />} onClick={() => onFind({ b: b.id, bName: b.name, f: area.f, level, room: area.rooms[0] })} />
       )}
-      {usually && <HStack gap={2} vAlign="center"><StackItem size="fill"><Text type="supporting" hasTabularNumbers>{usualLine(usually)}</Text></StackItem><Token size="sm" label="Guess" /></HStack>}
+      {usually && <Text type="supporting" hasTabularNumbers>{usualLine(usually).map((x, i) => (i === 1 ? <Guess key={i} what="How full it usually is, is a guess" why="It is the middle of the library’s own counts at this time in past weeks.">{x}</Guess> : x))}</Text>}
       {live && closed && (
         <Text type="supporting">
           During term, students and staff can still get in with a Unicard, at the east and west doors. <Link type="inherit" href={OVERNIGHT} isExternalLink>Overnight access, 2024</Link>

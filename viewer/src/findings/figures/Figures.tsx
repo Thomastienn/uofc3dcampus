@@ -8,38 +8,40 @@ import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import type { CSSProperties, ReactNode } from "react";
-import { said } from "../found";
+import { Guess } from "../../ui/card/Guess";
+import { markOf, said } from "../found";
 import { listOf, shares, tints, type Aside as Said, type Figure, type Row, type Run } from "./alike";
 import { SeriesChart } from "./SeriesChart";
 import { charts } from "./series";
 import "./figures.css";
 
-/** What each tag means (GLOSSARY.md), for whoever taps it. */
-const MEANS = {
-  Signal: "A count that hints at something it does not state.",
-  Guess: "Worked out from the sources. None of them states it.",
-};
-const Mark = ({ mark }: { mark: keyof typeof MEANS }) => (
-  <Popover label={mark} width="16rem" content={
+/** What a tap on a guessed figure says. */
+export const GUESSED = { what: "This figure is a guess", why: "Worked out from the sources; none of them states it. How is under Sources, at the end of this card." };
+const isGuess = ({ f }: Figure) => f.value !== null && markOf(f) === "Guess";
+
+/** What the tag means (GLOSSARY.md), for whoever taps it. */
+const Signal = () => (
+  <Popover label="Signal" width="16rem" content={
     <VStack gap={1}>
-      <Text weight="semibold">{mark}</Text>
-      <Text>{MEANS[mark]}</Text>
+      <Text weight="semibold">Signal</Text>
+      <Text>A count that hints at something it does not state.</Text>
       <Text type="supporting">How it was worked out is under Sources, at the end of this card.</Text>
     </VStack>
   }>
-    <Token size="sm" label={mark} className="ui-tap" />
+    <Token size="sm" label="Signal" className="ui-tap" />
   </Popover>
 );
 
-/** A heading, or a figure's name or number, with its tag and date beside it and its notes below. */
+/** A heading, or a figure's name or number, with its Signal tag and date beside it and its notes below. A guess has no tag here: its own figure is dashed. */
 export function Aside({ name, mark, asOf, notes }: Said & { name?: ReactNode }) {
-  if (!name && !mark && !asOf && !notes.length) return null;
+  const signal = mark === "Signal";
+  if (!name && !signal && !asOf && !notes.length) return null;
   return (
     <VStack gap={0.5}>
-      {(name || mark || asOf) && (
+      {(name || signal || asOf) && (
         <HStack gap={2} vAlign="center" wrap="wrap">
           {name}
-          {mark && <Mark mark={mark} />}
+          {signal && <Signal />}
           {asOf && <Text type="supporting" hasTabularNumbers>{asOf}</Text>}
         </HStack>
       )}
@@ -54,13 +56,13 @@ const Charts = ({ figure: { f, name } }: { figure: Figure }) => charts(f.series 
 const Refs = ({ refs }: { refs: number[] }) => (refs.length ? <sup className="figure-ref">{refs.join(" ")}</sup> : null);
 
 /** A name and a figure a line, tinted as far as its share; plain lines where there is none. */
-const Bars = ({ rows }: { rows: (Row & { asOf?: string; notes?: string[]; refs?: number[] })[] }) => (
+const Bars = ({ rows, guess }: { rows: (Row & { asOf?: string; notes?: string[]; refs?: number[] })[]; guess: boolean }) => (
   <ul className={rows.some((r) => r.share !== undefined) ? "figure-bars" : "figure-bars figure-lines"}>
     {rows.map((r, i) => (
       <li key={i} style={{ "--share": r.share ?? 0 } as CSSProperties}>
         <HStack className="figure-bar" gap={3} hAlign="between">
           <StackItem size="fill"><Text>{r.name}<Refs refs={r.refs ?? []} /></Text></StackItem>
-          <Text weight="semibold" hasTabularNumbers justify="end" textWrap={r.share === undefined ? undefined : "nowrap"}>{r.say}{r.more && <Text type="supporting" color="primary" textWrap="nowrap">{` ${r.more}`}</Text>}</Text>
+          <Text weight="semibold" hasTabularNumbers justify="end" textWrap={r.share === undefined ? undefined : "nowrap"}>{guess ? <Guess {...GUESSED}>{r.say}</Guess> : r.say}{r.more && <Text type="supporting" color="primary" textWrap="nowrap">{` ${r.more}`}</Text>}</Text>
         </HStack>
         {(r.asOf || !!r.notes?.length) && <Text type="supporting" display="block" hasTabularNumbers>{[r.asOf, r.notes?.join(" ")].filter(Boolean).join(" · ")}</Text>}
       </li>
@@ -70,18 +72,19 @@ const Bars = ({ rows }: { rows: (Row & { asOf?: string; notes?: string[]; refs?:
 
 export function Single({ figure }: { figure: Figure }) {
   const { f, name, notes, ...aside } = figure, list = listOf(f), drawn = !!f.series?.length, long = typeof f.value === "string" && f.value.length > 40;
+  const value = isGuess(figure) ? <Guess {...GUESSED}>{said(f)}</Guess> : said(f);
   const label = <Text type="supporting">{name}</Text>, below = list || drawn; // its notes go last, close to the number where nothing is between
   return (
     <VStack gap={2}>
       {list ? <Aside name={label} {...aside} notes={[]} /> : (
         <VStack gap={0}>
           {label}
-          {long && <Text>{said(f)}</Text>}
+          {long && <Text>{value}</Text>}
           <Aside {...aside} notes={below ? [] : notes} name={long ? undefined
-            : <Text type="large" weight="semibold" color={f.value === null ? "secondary" : undefined} hasTabularNumbers>{said(f)}</Text>} />
+            : <Text type="large" weight="semibold" color={f.value === null ? "secondary" : undefined} hasTabularNumbers>{value}</Text>} />
         </VStack>
       )}
-      {list && <Bars rows={list} />}
+      {list && <Bars rows={list} guess={isGuess(figure)} />}
       <Charts figure={figure} />
       {below && notes.length > 0 && <Text type="supporting">{notes.join(" ")}</Text>}
     </VStack>
@@ -106,7 +109,7 @@ export function Alike({ run: { title, cells, figures, ...aside } }: { run: Run }
     <VStack gap={2}>
       <Aside name={<Text type="supporting">{title}</Text>} {...aside} />
       {wide ? <Heat title={title!} cells={cells} figures={figures} refs={refs} />
-        : <Bars rows={figures.map((x, i) => ({ name: x.name, say: cells[i][0].say, share: bars[i], asOf: x.asOf, notes: x.notes.filter((n) => !foot.includes(n)), refs: refs(x) }))} />}
+        : <Bars guess={isGuess(figures[0])} rows={figures.map((x, i) => ({ name: x.name, say: cells[i][0].say, share: bars[i], asOf: x.asOf, notes: x.notes.filter((n) => !foot.includes(n)), refs: refs(x) }))} />}
       {foot.map((n, i) => <Text key={n} type="supporting"><Refs refs={[i + 1]} /> {n}</Text>)}
       {drawn.length > 0 && (
         <Collapsible defaultIsOpen={false} trigger={<Text type="supporting">Year by year</Text>}>
@@ -132,7 +135,7 @@ function Heat({ title, cells, figures, refs }: { title: string; cells: NonNullab
         {figures.map((x, i) => (
           <tr key={i}>
             <th scope="row">{x.name}<Refs refs={refs(x)} />{x.asOf && <Text type="supporting" display="block" hasTabularNumbers>{x.asOf}</Text>}</th>
-            {cells[i].map((c, k) => <td key={k} data-none={c.n === null || undefined} style={{ "--level": level[i][k] } as CSSProperties}>{c.say}</td>)}
+            {cells[i].map((c, k) => <td key={k} data-none={c.n === null || undefined} style={{ "--level": level[i][k] } as CSSProperties}>{isGuess(x) && c.n !== null ? <Guess {...GUESSED}>{c.say}</Guess> : c.say}</td>)}
           </tr>
         ))}
       </tbody>
