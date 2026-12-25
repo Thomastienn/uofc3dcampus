@@ -1,0 +1,119 @@
+{
+ "campus": {
+  "location": {
+   "location": {
+    "51.07800000--114.13000000": {
+     "aqhi": {
+      "value": "5",
+      "riskText": "Moderate Risk",
+      "url": "airquality/pages/abaq-002_e.html",
+      "aqhiVal": 5,
+      "observedAt": "Calgary",
+      "epochTime": 1798088400,
+      "specialNotes": []
+     },
+     "alerts": [],
+     "displayName": "Bowness",
+     "wxoPubZoneCode": "ab12"
+    }
+   }
+  }
+ },
+ "elsewhere": {
+  "location": {
+   "location": {
+    "49.60000000--114.40000000": {
+     "aqhi": {
+      "url": "airquality/pages/provincial_summary/ab_e.html"
+     },
+     "alerts": [
+      {
+       "type": "warning",
+       "zoneType": "fixed",
+       "sequence": 0,
+       "status": "active",
+       "transitionStatus": "continued",
+       "issueTime": "2026-12-24T02:42:52.835Z",
+       "timezone": "ABT",
+       "issueTimeText": "8:42 p.m. ABT Wednesday 23 December 2026",
+       "issuingOfficeTZ": "ABT",
+       "expiryTime": "2026-12-24T18:42:52.835Z",
+       "eventOnsetTime": "2026-12-24T15:00:00.000Z",
+       "eventEndTime": "2026-12-25T06:30:00.000Z",
+       "messageId": "24033885621271664202612240519",
+       "alertId": "193954235704309648202612230519",
+       "alertCode": "WDW",
+       "program": "public",
+       "bannerText": "Yellow Warning - Wind",
+       "headerText": "Yellow Warning - Wind in effect.",
+       "colour": "yellow",
+       "impact": "Moderate",
+       "confidence": "High",
+       "level": 8,
+       "weighting": "29198420261224024252",
+       "refLocs": {
+        "loc1-2219": {
+         "name": "Municipality of Crowsnest Pass including Coleman and Frank",
+         "expandedName": "the Municipality of Crowsnest Pass including Coleman and Frank",
+         "prov": "AB",
+         "meetsThreshold": true
+        }
+       },
+       "text": "Westerly winds will strengthen Thursday morning, with gusts up to 100 km/h. The winds will moderate Thursday night.\n\nDriving conditions will likely be difficult. High-sided vehicles will be pushed around by the wind.\n\nSecure loose objects. Be prepared to adapt your driving for changing conditions.\n\nPlease continue to monitor alerts and forecasts issued by Environment Canada. To report severe weather, send an email to ABstorm@ec.gc.ca, call 1-800-239-0484 or post reports on social media using #ABStorm.",
+       "special_text": [
+        {
+         "type": "email",
+         "link": "ABstorm@ec.gc.ca"
+        }
+       ],
+       "tcisURL": ""
+      },
+      {
+       "type": "advisory",
+       "zoneType": "fixed",
+       "sequence": 1,
+       "status": "active",
+       "transitionStatus": "issued",
+       "issueTime": "2026-12-23T21:56:49.267Z",
+       "timezone": "ABT",
+       "issueTimeText": "3:56 p.m. ABT Wednesday 23 December 2026",
+       "issuingOfficeTZ": "ABT",
+       "expiryTime": "2026-12-24T13:56:49.267Z",
+       "eventOnsetTime": "2026-12-24T03:00:00.000Z",
+       "eventEndTime": "2026-12-25T06:30:00.000Z",
+       "messageId": "215418991704309648202612230519",
+       "alertId": "195707634704309648202612230519",
+       "alertCode": "BSA",
+       "program": "public",
+       "bannerText": "Yellow Advisory - Blowing Snow",
+       "headerText": "Yellow Advisory - Blowing Snow in effect.",
+       "colour": "yellow",
+       "impact": "Moderate",
+       "confidence": "High",
+       "level": 8,
+       "weighting": "29197220261223215649",
+       "refLocs": {
+        "loc1-2219": {
+         "name": "Municipality of Crowsnest Pass including Coleman and Frank",
+         "expandedName": "the Municipality of Crowsnest Pass including Coleman and Frank",
+         "prov": "AB",
+         "meetsThreshold": true
+        }
+       },
+       "text": "Blowing snow is expected to develop overnight and persist through Thursday afternoon. \n\nWesterly winds will strengthen Thursday morning, with gusts up to 100 km/h, bringing poor visibility in blowing snow in areas east of the Rocky Mountains.\n\nConditions are expected to improve throughout the evening on Thursday.\n\nTravel will likely be hazardous in some locations.\n\nConsider postponing non-essential travel and outdoor activities until conditions improve. If driving, turn on your lights, slow down and maintain a safe following distance. Protect yourself from wind, cold and disorientation by staying sheltered, indoors or with your vehicle.\n\nPlease continue to monitor alerts and forecasts issued by Environment Canada. To report severe weather, send an email to ABstorm@ec.gc.ca, call 1-800-239-0484 or post reports on social media using #ABStorm.",
+       "special_text": [
+        {
+         "type": "email",
+         "link": "ABstorm@ec.gc.ca"
+        }
+       ],
+       "tcisURL": ""
+      }
+     ],
+     "displayName": "Frank",
+     "wxoPubZoneCode": "abrm167"
+    }
+   }
+  }
+ }
+}

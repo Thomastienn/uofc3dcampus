@@ -11,6 +11,8 @@ import { MAIN } from "../campus/sites";
 import { MapLegend, MapModePicker } from "../campus/modes/MapModePicker";
 import { size, touch } from "./Header";
 import { actions, type UIState } from "./store";
+import { useWarnings } from "../warnings/live";
+import { WarningPill } from "../warnings/WarningPill";
 
 /** Height the control takes at the bottom right (lg button, card padding, gap), px; the phone floor switcher stops above it. */
 export const LOCATE_H = 56;
@@ -20,8 +22,10 @@ export const LOCATE_H = 56;
  *  the tracked floor, and in dev mode the raw fix, the tracker state and the recorder. */
 export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
   const g = s.gps, wide = bottom === null, legend = s.mapMode !== "none" && !bottom; // over a phone's open sheet it would cover what map is left
-  const [minimal, setMinimal] = useState(false);
+  const [minimal, setMinimal] = useState(false), warnings = useWarnings();
   const overview = !s.place && !s.building && !bottom && !s.drone && !s.route && !s.shown;
+  /** Whether the warning's pill is on the map; else Layers has it. A phone's only on the plain map. */
+  const shown = !legend && (wide || overview);
   if (minimal && overview) return (
     <VStack className="ui-locate ui-minimal">
       <Card className="ui-tools" padding={1} elevation="med">
@@ -51,8 +55,8 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
         <VStack gap={2} hAlign="end" className="ui-through">
           {s.canExplore && s.campus === MAIN && overview && <DropPerson />}
           <HStack gap={2} vAlign="center" className="ui-through">
-            {/* a wide screen's live weather, a pill as tall as the map controls beside it */}
-            {wide && !legend && s.weather && <Card className="ui-weather" elevation="med" padding={0}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
+            {/* a wide screen's live weather, a pill as tall as the map controls beside it; a phone has one only during a warning, without the degrees (Layers has them) */}
+            {shown && warnings.length > 0 ? <WarningPill items={warnings} weather={wide ? s.weather : ""} /> : wide && !legend && s.weather && <Card className="ui-weather" elevation="med" padding={0}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
             {wide && !s.drone && !s.route && <Card className="ui-zoom" padding={1} elevation="med">
               <HStack gap={0.5}>
                 <IconButton size={size} variant="ghost" label="Zoom out" tooltip="Zoom out" icon={<Minus size={18} />} onClick={() => actions.zoom(false)} />
@@ -63,7 +67,7 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
             {!wide && (s.turned || s.headingUp) && <Card className="ui-tools" padding={1} elevation="med">{compass}</Card>}
             <Card className="ui-tools" elevation="med" padding={1} style={{ flexShrink: 0 }}>
               <HStack gap={0.5}>
-                <MapModePicker s={s} weather={!wide} onHide={overview && !s.loading ? () => setMinimal(true) : undefined} />
+                <MapModePicker s={s} weather={!wide} warnings={shown ? [] : warnings} onHide={overview && !s.loading ? () => setMinimal(true) : undefined} />
                 {wide && compass}
                 <IconButton size={size} variant={g.on && s.headingUp ? "secondary" : "ghost"} isLoading={g.on && !g.fixed} onClick={actions.locate}
                   label={!g.on ? "Show my location" : s.headingUp ? "Turning with your phone: tap to stop" : touch ? "Centre on my location; tap again to turn the map with your phone" : "Centre on my location"}

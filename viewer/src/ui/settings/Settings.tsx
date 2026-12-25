@@ -49,6 +49,8 @@ const MAP_CREDITS: Credit[] = [
   { what: "Satellite imagery", source: "Esri, Maxar, Earthstar Geographics, and the GIS User Community", url: "https://www.esri.com/en-us/legal/terms/data-attributions" },
   { what: "Stars", source: "Bright Star Catalogue, 5th Revised Ed. (Hoffleit and Warren, 1991)", url: "http://tdc-www.harvard.edu/catalogs/bsc5.html" },
   { what: "Weather: snow on the ground, clouds, wind, and routes in the cold", source: "Weather data by Open-Meteo.com (CC BY 4.0)", url: "https://open-meteo.com/" },
+  { what: "Weather warnings and air quality", source: "Environment Canada", url: "https://weather.gc.ca/" },
+  { what: "Air quality near campus", source: "City of Calgary Open Data (Open Data Terms of Use)", url: "https://data.calgary.ca/d/g9s5-qhu5" },
 ];
 /** What each thing on the map is from: a tap on a row opens its source. */
 const Credits = ({ of }: { of: Credit[] }) => (
