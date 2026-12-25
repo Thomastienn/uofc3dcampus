@@ -346,7 +346,7 @@ export interface NavEdge {
   /** Walking length in metres, horizontal only (a stair/elevator shaft straight up is ~0). Facts only: the viewer
    *  prices edges per route profile (viewer/src/route/nav.ts). Outdoor = either end on floor "outdoor". */
   meters: number;
-  accessible: boolean; // false for stairs, OSM steps (but those with a wheelchair ramp on them), and exit / building_link edges climbing over 0.5 m with no confirmed ramp
+  accessible: boolean; // false for stairs, a stair's doors with a flight between them, steps in a hall, OSM steps (but those with a wheelchair ramp on them), and exit / building_link edges climbing over 0.5 m with no confirmed ramp (data/ramps.json) or door OSM calls wheelchair yes
   /** Metres up from `from` to `to`. "stair" / "elevator": layout.json floor heights; "building_link" and exit -> walkway
    *  edges: world heights (terrain.json building bases and ground, scripts/build_graph.py). */
   rise?: number;
@@ -354,7 +354,8 @@ export interface NavEdge {
   room?: true;
   locked?: true; // through a door that needs a card or key (scripts/nav_access.py); absent = unknown, not proven open
   public?: true; // corridor along an OSM indoor=yes way or a line of the university's Indoor Routes map: the public walks through (scripts/nav_access.py); absent = unknown
-  /** For "building_link" edges: target building id, e.g. "SS" via the AD 199Z bridge. */
+  /** Edges to another building: its id, e.g. "SS" via the AD 199Z bridge. A "building_link" joins corridor nodes, or the door of a room
+   *  read by eye to lead over; a "stair" or "elevator" the one the two buildings share. */
   toBuildingId?: string;
   /** A straight walk over open floor, a hall or a plaza, in sight all the way: nothing draws it as a way (scripts/nav_geometry.py cuts). */
   cut?: true;

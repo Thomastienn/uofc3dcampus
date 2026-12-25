@@ -24,9 +24,11 @@ const PASSAGE = 0.9; // m, narrowest pair of treads on a landing taken for a fli
 export function readWells(floors: Floor[], at: Record<string, Xform>, graph: NavGraph): Map<string, Well> {
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
   const up = new Map(graph.edges.filter((e) => e.kind === "stair").map((e) => [e.from, e.to]));
+  const walks = graph.edges.filter((e) => e.kind === "walk").flatMap((e) => [[e.from, e.to], [e.to, e.from]]);
+  // a guessed door into a room is the room's way out, not where people come to the stair
+  const rooms = new Set(walks.filter(([a, b]) => nodes.get(a)?.guess && nodes.get(b)?.kind === "space").map(([a]) => a));
   const doors = new Map<string, Point[]>();
-  for (const e of graph.edges) if (e.kind === "walk")
-    for (const [a, b] of [[e.from, e.to], [e.to, e.from]]) if (nodes.get(a)?.kind === "stair" && nodes.has(b)) doors.set(a, [...(doors.get(a) ?? []), nodes.get(b)!.point]);
+  for (const [a, b] of walks) if (nodes.get(a)?.kind === "stair" && nodes.has(b) && !rooms.has(b)) doors.set(a, [...(doors.get(a) ?? []), nodes.get(b)!.point]);
   const wells = new Map<string, Well>();
   for (const f of floors) {
     const x = at[f.id];

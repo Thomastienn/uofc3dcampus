@@ -16,7 +16,7 @@
         { "model": "qe_fridge", "x": 0.5, "z": 9.0, "rot": 90, "n": 2, "step": 0.78, "note": "refuel, refresh" },
         { "model": "qe_counter", "x": 2.9, "z": 9.47, "rot": 180 },
         { "model": "paint", "x": 2.9, "z": 9.78, "y": 1.6, "w": 1.1, "h": 0.65, "d": 0.03, "c": "#22282e", "note": "menu screen" },
-        { "model": "qe_shelf", "x": 3.8, "z": 5.47, "refs": [0] },
+        { "model": "qe_shelf", "x": 3.7, "z": 5.47, "refs": [0] },
         { "model": "paint", "x": 0.7, "z": 5.55, "w": 0.15, "h": 1.0, "d": 0.3, "c": "#b5b8ba", "refs": [0], "note": "exit gate post" }
       ],
       "signs": [

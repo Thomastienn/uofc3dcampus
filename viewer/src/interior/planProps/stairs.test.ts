@@ -42,6 +42,12 @@ test("the lowest floor draws only the first flight; every floor above climbs the
   assert.ok(!all.has("4"), "nothing climbs from the top");
 });
 
+test("the lowest floor climbs the one flight it draws, though the floors above start on the other", () => {
+  const up = [...cut(0), ...treads(1, 11)];
+  const all = climbs([well("1", treads(1, 5), "2", { doors: [] }), well("2", up, "3", { doors: [] }), well("3", up, "4", { doors: [] }), well("4", up, undefined, { doors: [] })]);
+  assert.deepEqual(["1", "2", "3"].map((id) => side(all.get(id)!.run[0])), [1, 0, 0]);
+});
+
 test("no treads on any floor: a marked guess, two flights along the longer side, up from the door", () => {
   const { run, guess } = climbs([well("1", [], "2"), well("2", [])]).get("1")!;
   assert.ok(guess);
@@ -62,6 +68,21 @@ test("a guessed stair starts on the door's side, or on the right with the door i
   const first = (x: number) => { const doors: Point[] = [[x, 6]], all = climbs([well("1", [], "2", { doors }), well("2", [], "3", { doors }), well("3", [], undefined, { doors })]); return ["1", "2"].map((id) => side(all.get(id)!.run[0])); };
   assert.deepEqual([first(0.5), first(2.5)], [[0, 0], [1, 1]]);
   assert.deepEqual(first(1.5), [1, 1]); // up from z = 6, north, the right hand is east
+});
+
+test("the flight back may start further back than the first one ends, on a landing that reaches it", () => {
+  const long: Point[] = [[0, 0], [3, 0], [3, 10], [0, 10]], shift = (segs: Seg[]) => segs.map(([a, b]): Seg => [[a[0], a[1] + 2.5], [b[0], b[1] + 2.5]]);
+  const w = well("1", shift([...cut(0), ...treads(1, 11)]), "2", { poly: long }), above = well("2", treads(1, 16, 0.3), undefined, { poly: [[0, -2], [3, -2], [3, 5], [0, 5]], doors: [[1.5, -2]] });
+  const up = climbs([w, above]).get("1")!, ends = stairProp(w, up).pads!.filter((q) => q.after === 0).map((q) => q.z + q.d / 2);
+  assert.deepEqual(up.run.map(side), [0, 1]);
+  assert.ok(up.run[0].uz > 0.99 && up.run[1].uz < -0.99);
+  assert.ok(Math.max(...ends) - Math.min(...ends) < 0.1, `the landing's sides end at ${ends}`);
+});
+
+test("two flights in one lane are climbed straight on, though the door is between them", () => {
+  const lane: Point[] = [[0, 0], [1.7, 0], [1.7, 8], [0, 8]], both = [...treads(0, 8, 1), ...treads(0, 10, 4.2).map(([a, b]): Seg => [[a[0] + 0.2, a[1]], [b[0] + 0.2, b[1]]])];
+  const { run } = climbs([well("1", both, "2", { poly: lane, doors: [[0.75, 3.5]] }), well("2", both, undefined, { poly: lane, doors: [[0.75, 8]] })]).get("1")!;
+  assert.deepEqual(run.map((r) => Math.sign(r.uz)), [1, 1]);
 });
 
 test("the prop: box up the first flight, a landing past both flights to the wall", () => {

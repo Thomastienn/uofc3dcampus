@@ -4,17 +4,22 @@ Usage: python3 scripts/build_graph.py [ID ...]   (no ids: every building in layo
        python3 scripts/build_graph.py --check   (bake: names inputs changed since the last build, exit 3 if any)
 
 Points are world metres [x east, z south] (the viewer's ground plane), so floors line up.
-- corridors: medial axis (centreline) of each floor's corridor polygons
+- corridors: one straight line down each hall, from the medial axis of the floor's corridor polygons, laid once every door on them is
+  known, so that each door joins it at the nearest spot in sight and nothing leads where no door is (nav_lines.py)
 - doors: where two outlines are drawn on one line with no wall gap between (the plans' doors and
-  openings): room -> corridor, and room -> room flagged `room`. Only doorways get a door leaf (rot, and w: the opening's
+  openings): room -> corridor, and room -> room flagged `room`; a room open to a hall on several sides has one on each. A floor traced
+  from a scan has none along its traced `walls`. Only doorways get a door leaf (rot, and w: the opening's
   width): door-wide, wall at both ends (nav_doors.py); open floor (ending at columns or more floor) gets none. A room the plans give no way in
   gets one guessed door, the likeliest place on its walls by what the drawn doors taught (nav_guess.py)
-- open floor: straight walks between points in sight of each other where the centrelines go a long way round, flagged `cut` (nav_geometry.cuts)
-- steps: corridor edges across tread lines (stair_lines in a corridor, e.g. AD 199Z) are not accessible
-- stairs / elevators: linked to the next floor up where their polygons overlap, or are one by touch or number, with the `rise` (nav_building.shafts)
+- open floor: straight walks between points in sight of each other where the lines go a long way round, flagged `cut` (nav_geometry.cuts)
+- steps: corridor edges across tread lines (stair_lines in a corridor, e.g. AD 199Z) are not accessible, nor are a stair's doors that
+  are not on the landing of most of them (nav_shafts.landing)
+- stairs / elevators: linked to the next floor up where their polygons overlap, or are one by touch or number, with the `rise`
+  (nav_shafts.shafts). One the floor draws no door of has it where it has one on two other floors; else an elevator on each hall
+  beside it, and a stair none: it passes the floor by
 Edges hold facts only (length, rise, room, accessible); the viewer prices them per route profile (viewer/src/route/nav.ts).
-- exits: the entrances OSM and the university's two maps mark (nav_entrances.py; the plans mark no doors) joined to the nearest
-  ground-floor corridor point; buildings without any use corridor dead ends at the outer wall (or, failing that, the corridor point
+- exits: the entrances OSM and the university's two maps mark, and those read by eye (nav_entrances.py; the plans mark no doors), joined to the
+  ground-floor corridor or stair they open on; buildings without any use corridor dead ends at the outer wall (or, failing that, the corridor point
   closest to it), flagged `guess` like every door no source draws, and only where the next building gives no way in;
   a building in data/floor_levels.json gets each door on the floor nearest the ground at it (B1 doors downhill).
   OSM entrance=exit and emergency doors are exits with `out`: they lead out of the space they stand on, never in
@@ -22,12 +27,12 @@ Edges hold facts only (length, rise, room, accessible); the viewer prices them p
 - public corridors: corridor edges along an OSM indoor=yes way, or along a line of the university's Indoor Routes map on that
   floor (data/ref/indoor_routes.json, local only: fetch_indoor_routes.py; skipped when absent), get public (nav_access.py)
 - by hand: data/graph_manual.json holds what the plans draw and the parser or tracer misses (a hall drawn as a room, a
-  stair or elevator with no number, a door behind furniture), each with its reason (nav_building.by_hand)
+  stair or elevator with no number, a door behind furniture, a flight into the next building), each with its reason (nav_building.by_hand)
 Rooms left with no edges are listed so they can be fixed by hand.
 
 Then data/graph/campus.json joins the buildings: OSM walkways (data/osm_paths.json, from
-`fetch_osm.py paths`; not indoor=yes ones, bridge nodes at deck height `y`), plazas crossed straight (nav_plazas.py), exit -> nearest walkway edges, and building_link edges where a corridor dead
-end of one building meets a corridor of another on the same storey (bridges, tunnels). What OSM says about the walk (kerbs, steps,
+`fetch_osm.py paths`; not indoor=yes ones, bridge nodes at deck height `y`), plazas crossed straight (nav_plazas.py), exit -> nearest walkway edges, and building_link edges where the corridors
+of two buildings meet on one storey (bridges, tunnels) or a way was read by eye, and stair and elevator edges where two buildings share one. What OSM says about the walk (kerbs, steps,
 crossings, surface, wheelchair; data/osm_all.json) goes along as raw tags: nav_osm.py. Walks across an area the university lists
 as closed for construction (data/map_layers.json) get `closed`: nav_closed.py.
 """
@@ -46,19 +51,16 @@ from shapely.geometry import LineString, Polygon
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_layout  # noqa: E402  lat/lon -> world metres
 import nav_building  # noqa: E402  one building's graph
-import nav_campus  # noqa: E402  walkways, exits and building links between buildings
 import nav_access  # noqa: E402  which doors are locked
 import nav_closed  # noqa: E402  walks across closed construction areas
-import nav_doors  # noqa: E402  which openings are doorways
 import nav_entrances  # noqa: E402  where the doors to outside are
 import nav_geometry  # noqa: E402  floor plan geometry
-import nav_guess  # noqa: E402  where a door no source draws is
 import nav_osm  # noqa: E402  what OSM says about the walk
 import nav_plazas  # noqa: E402  straight walks over plazas
 import terrain  # noqa: E402  ground heights, as the viewer draws them
 from fetch_amenities import closed_areas  # noqa: E402
 from nav_building import build  # noqa: E402
-from nav_campus import campus  # noqa: E402
+from nav_campus import campus  # noqa: E402  walkways, exits and building links between buildings
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -70,8 +72,8 @@ def input_hashes():
     """{file name: sha256} of every file the graph is built from, this script, its nav_*.py and build_layout.py included."""
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
     files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "osm_all.json", "terrain.json", "ramps.json", "access.json", "graph_manual.json", "map_layers.json", "ref/indoor_routes.json")] + \
-        [DATA / b["file"] for b in index] + [Path(__file__)] + \
-        [Path(m.__file__) for m in (build_layout, terrain, nav_geometry, nav_building, nav_guess, nav_doors, nav_entrances, nav_campus, nav_access, nav_closed, nav_osm, nav_plazas)]
+        [DATA / b["file"] for b in index] + [Path(m) for m in (__file__, build_layout.__file__, terrain.__file__)] + \
+        sorted(Path(__file__).parent.glob("nav_*.py"))
     return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None for f in files}
 
 
@@ -119,7 +121,7 @@ def main(ids):
     paths = DATA / "osm_paths.json"
     osm = json.loads(paths.read_text()) if paths.exists() else {"ways": [], "entrances": []}
     ways_in, ways_out = nav_entrances.osm_doors(osm["entrances"], build_layout.to_world)
-    tags_at, shut_at = nav_entrances.tagged(ways_in + ways_out)
+    tags_at, shut_at = nav_entrances.tagged(ways_in + ways_out, nav_building.MANUAL["exits"])
     indoor = {}  # OSM level -> the indoor ways on it, world
     for w in osm["ways"]:
         if w.get("indoor") == "yes" and len(w["ring"]) > 1:
@@ -150,14 +152,15 @@ def main(ids):
     more = nav_entrances.assign(nav_entrances.university(routes, json.loads((DATA / "map_layers.json").read_text())["layers"]),
                                 [points[i] for i in {i for l in mapped.values() for i in l}], low)
     print("doors only the university maps:", ", ".join(f"{b} {len(d)}" for b, d in sorted(more.items())))
+    entrances = {b: [(points[i].x, points[i].y) for i in m] + more.get(b, []) for b, m in mapped.items()}
+    nav_entrances.by_hand(entrances, nav_building.MANUAL["exits"])
 
     def one(b):
         """Building b's graph, written to its file, and the line to print about it."""
         plans = nav_building.by_hand(json.loads((DATA / b["file"]).read_text()), layout[b["id"]]["floors"])
         xf = layout[b["id"]]["floors"]
-        doors = [(points[i].x, points[i].y) for i in mapped[b["id"]]] + more.get(b["id"], [])
-        out = [(ways_out[i][0].x, ways_out[i][0].y, ways_out[i][1]["entrance"]) for i in nav_entrances.doors_of(b["id"], [p for p, _ in ways_out], rims, halls[b["id"]])]
-        graph, lonely = build(b["id"], plans, layout[b["id"]], doors, (world, ground) if b["id"] in measured else None, out)
+        out =[(ways_out[i][0].x, ways_out[i][0].y, ways_out[i][1]["entrance"]) for i in nav_entrances.doors_of(b["id"], [p for p, _ in ways_out], rims, halls[b["id"]])]
+        graph, lonely = build(b["id"], plans, layout[b["id"]], entrances[b["id"]], (world, ground) if b["id"] in measured else None, out)
         for n in graph["nodes"]:
             if n["kind"] == "exit" and tuple(n["point"]) in tags_at:
                 n["osm"] = tags_at[tuple(n["point"])]
@@ -190,25 +193,29 @@ def main(ids):
     every = json.loads((DATA / "osm_all.json").read_text())
     prints = [Polygon(r) for r in rims.values() if r.geom_type == "LinearRing"] + nav_plazas.houses(every["elements"], build_layout.to_world)
     ys = {fid: f["y"] for e in layout.values() for fid, f in e["floors"].items()}
-    walks = {}  # floor id -> (its corridors, rooms, stairs), world: building links join where corridors meet
+    walks, shafts = {}, []  # floor id -> (its corridors, rooms, stairs), world: building links join where corridors meet; and nav_shafts.shared()'s
+    walled = {t["spaces"][0]: frozenset(s.rsplit("/", 1)[0] for s in t["spaces"]) for t in nav_building.MANUAL["solid"]}
+    apart = {}  # the two floors of such a pair -> the area of its first space
     for b in (b for b in index if b["id"] in placed):
         xf = layout[b["id"]]["floors"]
         for f in nav_building.by_hand(json.loads((DATA / b["file"]).read_text()), xf)["floors"]:
             if f["id"] in xf:
                 walks[f["id"]] = areas(f, xf[f["id"]])
+                apart |= {walled[s["id"]]: nav_geometry.polygon(xf[f["id"]], s["polygon"]) for s in f["spaces"] if s["id"] in walled}
+                shafts += [(s["kind"], nav_geometry.polygon(xf[f["id"]], s["polygon"]), s["id"], f["id"]) for s in f["spaces"] if s["kind"] in ("stair", "elevator") and len(s["polygon"]) > 2]
     was = {b: len(g["nodes"]) for b, g in placed.items()}
     graph, snapped, exits = campus(placed, ys, ways, world, ground, t["datumM"] if t else None, walks, nav_osm.facts(ways, every["elements"]),
-                                   nav_plazas.plazas(every["elements"], build_layout.to_world, prints), [p.buffer(-0.5) for p in prints] + nav_plazas.fences(every["elements"], build_layout.to_world))
+                                   nav_plazas.plazas(every["elements"], build_layout.to_world, prints), [p.buffer(-0.5) for p in prints] + nav_plazas.fences(every["elements"], build_layout.to_world), shafts, apart)
     graph["osmDay"] = every["fetched"]
     for e in graph["edges"]:  # a link into a secured building is one of its ways in
-        if e["kind"] == "building_link" and {e["from"].split("/")[0], e["toBuildingId"]} & secured:
+        if "toBuildingId" in e and {e["from"].split("/")[0], e["toBuildingId"]} & secured:
             e["locked"] = True
     nav_closed.mark(graph["edges"], {n["id"]: n["point"] for g in (graph, *placed.values()) for n in g["nodes"]}, closed_areas(json.loads((DATA / "map_layers.json").read_text())["layers"]))
     for b, n in was.items():
         if len(placed[b]["nodes"]) != n:
             (DATA / "graph" / f"{b}.json").write_text(json.dumps(placed[b], separators=(",", ":")))
     (DATA / "graph" / "campus.json").write_text(json.dumps(graph, separators=(",", ":")))
-    links = Counter(frozenset((e["from"].split("/")[0], e["toBuildingId"])) for e in graph["edges"] if e["kind"] == "building_link")
+    links = Counter(frozenset((e["from"].split("/")[0], e["toBuildingId"])) for e in graph["edges"] if "toBuildingId" in e)
     no_exit = sorted(b for b, bg in placed.items() if not any(n["kind"] == "exit" for n in bg["nodes"]))
     print(f"campus: {len(ways)} OSM ways, {snapped}/{exits} exits on a walkway, {sum(links.values())} building links: "
           + ", ".join("-".join(sorted(k)) + (f" x{v}" if v > 1 else "") for k, v in sorted(links.items(), key=lambda t: sorted(t[0]))))

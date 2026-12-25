@@ -29,9 +29,10 @@ import build_layout
 import nav_entrances
 import nav_guess
 import predict
+from nav_axis import axis, mend
 from nav_building import EXIT_GAP, THICK, WALL, by_hand
-from nav_doors import DOOR_MIN, WALK, openings, outlines
-from nav_geometry import mend, shared_wall, skeleton
+from nav_doors import DOOR_MIN, WALK, openings, outlines, walled
+from nav_geometry import shared_wall
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 FAR, FAR_EXIT = 10.0, 30.0
@@ -103,7 +104,7 @@ def questions(floor, xf):
         return []
     shapes, halls = [p for _, p in rooms] + parts, [False] * len(rooms) + [True] * len(parts)
     doors, skip = [], set()  # skip: rooms with an opening that is no doorway, or a notch that would not go
-    for i, j, mid, ang, width in openings(spaces, walk):
+    for i, j, mid, ang, width in openings(spaces, walk, walled(floor, xf)):
         j = j if j is not None else next((len(rooms) + k for k, p in enumerate(parts) if p.distance(mid) <= WALL), None)
         if j is None:
             continue
@@ -197,7 +198,7 @@ def known_exits(index, layout):
         stairs = shapely.union_all([p for s, p in spaces if s["kind"] == "stair"])
         ends, all_of = [], Counter()
         for part in parts:
-            lines = skeleton(part)
+            lines = axis(part)
             lines += mend(part, lines)
             met = Counter(c for line in lines for c in line)
             all_of += met
