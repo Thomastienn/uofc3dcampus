@@ -68,6 +68,15 @@
   border-radius: 2px;
   background: var(--level);
 }
+.pulse-keys,
+.pulse-keys > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.pulse-keys {
+  gap: var(--spacing-3);
+}
 /* an hour is wider than its bar: it starts at the bar and runs over the next ones */
 .pulse-hours {
   padding-top: var(--spacing-1);

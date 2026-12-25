@@ -2,7 +2,7 @@
   "note": "Confirmed step-free ramps: exit or building_link edges between these two floors stay step-free though they climb more than 0.5 m. Read by scripts/build_graph.py (RAMPS) and viewer/bake/auditGround.ts.",
   "ramps": [
     {"floors": ["MH/F01", "SB/F01"], "rise": 1.1,
-     "why": "sloped outdoor walk with handrails from the SB plaza to the MH NE door (Indoor Routes map dashed link; Google Maps photo spheres, reference only)"},
+     "why": "the tunnel MH 103Z (OpenStreetMap way 1313386311, MH-SB Tunnel, indoor=yes; the Indoor Routes map dashes it, like the tunnel from DC to KNA): neither plan draws a step in it, and that map marks no stair or uneven connection there"},
     {"floors": ["MFH/F01", "MT/FB1"], "rise": 1.9,
      "why": "ramp 11Z on the MT floor B1 plan, two legs of 13 m from hall 10Z to the hall that goes on to MFH, beside a flight of eleven risers between the same two halls"}
   ]

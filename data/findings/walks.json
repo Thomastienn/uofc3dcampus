@@ -248,7 +248,7 @@
    {
     "key": "too-far",
     "label": "More than 10 minutes' walk away",
-    "value": "MTH 14 min, SH 13 min, EDT 12 min, EDC 12 min, BI 12 min, AB 11 min, PF 11 min, SS 11 min, AD 11 min, MFH 11 min",
+    "value": "MTH 14 min, SH 13 min, EDT 12 min, EDC 12 min, BI 12 min, AB 11 min, PF 11 min, SS 11 min, AD 11 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -577,7 +577,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.8,
+    "value": 5.7,
     "mark": "guess",
     "sources": [
      "plans",
@@ -847,7 +847,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 6.3,
+    "value": 6.2,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1574,7 +1574,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 7.3,
+    "value": 7.2,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1588,7 +1588,7 @@
    {
     "key": "too-far",
     "label": "More than 10 minutes' walk away",
-    "value": "CCIT 14 min, ENF 12 min, END 12 min, ENC 11 min, ENE 11 min, ENA 11 min, ENB 11 min, ENG 11 min, EEEL 11 min, KNB 11 min, ICT 11 min",
+    "value": "CCIT 14 min, ENF 12 min, END 11 min, ENC 11 min, ENE 11 min, ENA 11 min, ENB 11 min, ENG 11 min, EEEL 11 min, KNB 11 min, ICT 11 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1755,7 +1755,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 4.4,
+    "value": 4.3,
     "mark": "guess",
     "sources": [
      "plans",
@@ -2124,7 +2124,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk between classrooms in two buildings",
-    "value": 5.6,
+    "value": 5.5,
     "mark": "guess",
     "sources": [
      "plans",
@@ -2138,7 +2138,7 @@
    {
     "key": "over-gap",
     "label": "Walks between classrooms longer than 10 minutes",
-    "value": 3.8,
+    "value": 3.7,
     "mark": "guess",
     "sources": [
      "plans",
@@ -2191,7 +2191,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classrooms that pass here",
-     "value": 16.0,
+     "value": 16.1,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2210,15 +2210,15 @@
    "id": "busy-02",
    "kind": "busy-spot",
    "at": [
-    51.078849,
-    -114.129249
+    51.078014,
+    -114.127461
    ],
-   "name": "Outside, between MacEwan Hall and Science A",
+   "name": "Outside, between Administration and Professional Faculties",
    "findings": [
     {
      "key": "walks-share",
      "label": "Walks between classrooms that pass here",
-     "value": 16.0,
+     "value": 15.6,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2235,15 +2235,15 @@
    "id": "busy-03",
    "kind": "busy-spot",
    "at": [
-    51.07938,
-    -114.130695
+    51.078849,
+    -114.129249
    ],
-   "name": "Outside, between Taylor Institute for Teaching and Learning and Science B",
+   "name": "Outside, between MacEwan Hall and Science A",
    "findings": [
     {
      "key": "walks-share",
      "label": "Walks between classrooms that pass here",
-     "value": 15.8,
+     "value": 15.6,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2260,15 +2260,15 @@
    "id": "busy-04",
    "kind": "busy-spot",
    "at": [
-    51.078014,
-    -114.127461
+    51.07938,
+    -114.130695
    ],
-   "name": "Outside, between Administration and Professional Faculties",
+   "name": "Outside, between Taylor Institute for Teaching and Learning and Science B",
    "findings": [
     {
      "key": "walks-share",
      "label": "Walks between classrooms that pass here",
-     "value": 15.6,
+     "value": 15.4,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2345,7 +2345,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classrooms that pass here",
-     "value": 12.8,
+     "value": 13.5,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2422,7 +2422,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classrooms that pass here",
-     "value": 11.2,
+     "value": 11.3,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2468,15 +2468,15 @@
    "id": "busy-12",
    "kind": "busy-spot",
    "at": [
-    51.080059,
-    -114.127295
+    51.080155,
+    -114.130138
    ],
-   "name": "Mathematical Sciences, floor 01",
+   "name": "Information and Communication Technology, floor 01",
    "findings": [
     {
      "key": "walks-share",
      "label": "Walks between classrooms that pass here",
-     "value": 9.4,
+     "value": 9.6,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2488,8 +2488,8 @@
      "note": "Counted by seats, not people."
     }
    ],
-   "building": "MS",
-   "floor": "MS/F01"
+   "building": "ICT",
+   "floor": "ICT/F01"
   }
  ]
 }

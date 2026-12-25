@@ -27,6 +27,8 @@ floor-MS ?shot&b=MS&floor=2&quality=verylow#cam=130,-224,45,50,0 an opened floor
 floor-ENG ?shot&b=ENG&floor=1&quality=verylow#cam=-141,-250,60,50,0 the same: a floor with several stairs and shafts
 floor-SS ?shot&b=SS&floor=1&quality=verylow#cam=210,-126,60,50,0 the same: its unnumbered hall is cream like a corridor
 found-campus ?quality=verylow&numbers&time=13:00&date=11-16&weather=10 not a bug: Campus in numbers open, its headings folded; with a data/found (bake/findings.ts) a value under each, else "No figures for the campus yet."
+guess-lot ?quality=verylow&place=Lot%2019&time=13:00&date=11-16&weather=10 a "Guess" tag at a row's end did not say which part was guessed (on a course card the times looked guessed, not the building); dashes under "Plenty of room" and "About 100" only, a striped bar, no Guess tag
+guess-classes ?quality=verylow&b=MS&time=13:00&date=11-16&weather=10 the same on a building: the Classes line's count is dashed, its title is not
 found-building ?quality=verylow&b=ST&time=13:00&date=11-16&weather=10 not a bug: Science Theatres' card, its open state and a few closed folds, the findings and Sources in More about this building
 found-year ?quality=verylow&year=2010&time=13:00&date=11-16&weather=10 not a bug: the year card with the campus figures for 2010, and no line for a figure that has none that year
 ground-tfdl ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-6,59,18,6,67 the glass doors stood 0.75 m over the path, all buildings hovered (fills lay under the terrain height); path and sill must meet
@@ -67,6 +69,7 @@ link-KNB-MSC ?explore&b=KNB&floor=1&place=KNB%20134Z&quality=low&time=13:00&date
 link-MH-MSC ?explore&b=MH&floor=2&quality=low&time=13:00&date=07-15&weather=20 MacEwan Hall ended at a wall with one narrow opening, though it is one space with the food court; the floor runs on into it between the pillars, with the red signs of MSC in sight
 link-CHE-RT ?explore&b=CHE&floor=1&place=CHE%20116Z&quality=low&time=13:00&date=07-15&weather=20 a pale wall stood across the open way to Rozsa Centre until one came close, or for good; the next floor shows through the way within a second (a picture taken sooner still has the pale stand-in)
 link-ENB-ENC ?explore&b=ENB&floor=2&place=ENB%20200Z&quality=low&time=13:00&date=07-15&weather=20 the same where two floors that stairs lead to took the places of the floors behind the ways
+link-MH-SB ?explore&b=MH&floor=1&place=MH%20103Z&quality=low&time=13:00&date=07-15&weather=20 the tunnel to Science B ended at a pair of shut doors; it slopes up into Science B, open at its full width, with nothing hanging across it
 dino ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-170.3,63.8,7,12,240 the Kinesiology dinosaur was a smooth orange blob: boxy head with eyes and two rows of teeth, one clean yellow stripe, thick tail curling forward
 track-univ ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=489,-227.9,60,18,40 the C-Train line had no track: ballast, ties, two rails per track and the overhead wire
 track-crowchild ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=363.3,-355.8,70,18,320 the same along Crowchild Trail, with lane paint on the road

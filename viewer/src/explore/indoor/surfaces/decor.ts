@@ -8,7 +8,7 @@ import type { Cut } from "../../hall/plan.ts";
 import type { Steps } from "../../../paced.ts";
 import type { Fixture } from "../lighting";
 import { passages } from "../../links/passage.ts";
-import { opened, reveals, runs, shellStart, type Opening } from "../walking/partitions.ts";
+import { opened, reveals, runs, shellStart, tidy, type Opening } from "../walking/partitions.ts";
 import type { TallScene } from "../tallScene.ts";
 import { signs, type SignInfo } from "../signs/signs.ts";
 import { clearOf, doorSets } from "./doorSets.ts";
@@ -36,7 +36,7 @@ export function* decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = []
   plan.ceiling = [...plan.ceiling, ...more];
   yield;
   const plain = opened(f.walls, shellStart(f), gaps, outer), { from } = plain;
-  const past = quads(whole?.past ?? []), walls = past.length ? Float32Array.from(without(plain.walls, past)) : plain.walls;
+  const past = quads(whole?.past ?? []), walls = past.length ? tidy(without(plain.walls, past)).walls : plain.walls;
   const shell = past.length ? walls.length : plain.shell; // a scan has no outer walls
   const tall = whole && { ...whole, open: (i: number) => whole.open(from[i / 4]) };
   const wall = f.group.getObjectByName("wall") as THREE.Mesh | undefined;
@@ -49,11 +49,11 @@ export function* decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = []
   yield* slabs(group, f, all, walls, plan, lights, cut, gone);
   // In basements the glazed band over walkClip's sill gets a solid lining.
   const lining = f.y < 0 ? Array.from(walls.subarray(shell)).filter((_, k) => !tall?.open(shell + (k & ~3))) : [];
-  const surround = plan.surround.flatMap(([x, z], i) => {
+  const surround = quads([...tidy(plan.surround.flatMap(([x, z], i) => {
     const [bx, bz] = plan.surround[(i + 1) % plan.surround.length], dx = bx - x, dz = bz - z;
     const left = runs(gaps, x, z, dx, dz).flatMap(([a, b]) => [x + a * dx, z + a * dz, x + b * dx, z + b * dz]);
-    return quads(without(Float32Array.from(left), past)).map(([ax, az, bx, bz]): [Point, Point] => [[ax, az], [bx, bz]]);
-  });
+    return without(Float32Array.from(left), past);
+  })).walls]).map(([ax, az, bx, bz]): [Point, Point] => [[ax, az], [bx, bz]]);
   yield* paneling(group, f, all, style.glazing, doors, lining, [...surround, ...whole?.solid ?? [], ...reveals(walls, gaps) as [Point, Point][]], wall, cut?.wallTop);
   yield;
   hardware(group, f, walls, shell, lights, all, doors, cut, tall);

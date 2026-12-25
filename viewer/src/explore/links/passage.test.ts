@@ -8,9 +8,9 @@ import { inside } from "../../geometry.ts";
 import { navigation } from "../indoor/walking/navigation.ts";
 import { partitions } from "../indoor/walking/partitions.ts";
 import { slabPlan } from "../indoor/surfaces/slabs.ts";
-import type { Way } from "./classify.ts";
+import { world, type Way } from "./classify.ts";
 import { triangles, without } from "../stairs/wells.ts";
-import { across, atEnd, bars, blind, extended, gone, hull, inWay, joints, meets, nudge, openings, rise } from "./passage.ts";
+import { across, atEnd, bars, blind, breadth, extended, gone, hull, inWay, joints, meets, nudge, openings, rise } from "./passage.ts";
 
 /** Out of the east wall of a floor 10 m square round (0, 0), 4 m wide, with 1 m between the plans. */
 const way: Way = { kind: "open", x: 5.5, z: 0, ux: 1, uz: 0, step: 0, stretches: [{ t: [-2, 2], near: -0.5, far: 0.5, sides: [[-0.5, 0.5], [-0.5, 0.5]] }] };
@@ -122,27 +122,33 @@ test("what was read by eye at a spot is about the nearest of the links between i
 });
 
 const DATA = new URL("../../../../data/", import.meta.url), ready = existsSync(new URL("doors.json", DATA)) && existsSync(new URL("bin/MSC.floors.bin", DATA)) && existsSync(new URL("graph/MSC.json", DATA));
+const within = (rings: [number, number][][], p: [number, number]) => rings.some((r) => inside(p, r));
 const AWAY = /^(HMRB|HSC|HRIC|TRW)\//; // Foothills: not the main campus, and the plans of HMRB and HSC do not fit each other everywhere
 test("every link of the main campus is walked through from corridor to corridor, both ways", { skip: !ready && "no baked data" }, async () => {
   const { findWays, partyWalls, plans } = await import("../../../bake/linkPlans.ts"), { walker } = await import("../../../bake/linkWalk.ts");
   const doors: Door[] = JSON.parse(readFileSync(new URL("doors.json", DATA), "utf8")).map(({ way: _, ...d }: Door) => d), p = plans();
   findWays(p, doors);
-  const links = doors.filter((d) => d.to && !AWAY.test(d.floor)), walk = walker(p, doors), kinds = new Map<string, number>();
+  const links = doors.filter((d) => d.to && !AWAY.test(d.floor)), walk = walker(p, doors);
   for (const d of links) {
     const name = `${d.floor} to ${d.to}`, back = doors.find((o) => leadsBack(d, o))!, [j] = joints([d]), [k] = joints([back]);
     assert.ok(d.way, `${name}: nothing known`);
-    kinds.set(d.way.kind, (kinds.get(d.way.kind) ?? 0) + 1);
+    assert.notEqual(d.way.kind, "shut", `${name}: no way indoors`);
     assert.notDeepEqual(nudge(d.floor.split("/")[0]), nudge(d.to!.split("/")[0]), `${name}: both drawn in one place`);
-    if (d.way.kind === "shut") continue;
     assert.ok(meets(j, k), `${name}: the two sides do not meet`);
     assert.equal(walk(d), null, name);
+    // a lower floor's ceiling past the line hangs at head height in the next building
+    const { f } = p.floor(d.floor), ways = joints(links.filter((o) => o.floor === d.floor)).map((o) => o.way), [t0, t1] = breadth(j.way);
+    if (j.way.step < 0.35 || f.shell === f.walls!.length) continue;
+    const { walls, shell } = extended(f, ways).f, slab = slabPlan(walls!, shell!).triangles, cut = gone(ways).ceiling;
+    let hung = 0;
+    for (let s = 0.5; s < 6; s += 0.5) for (let t = t0 + 0.25; t < t1; t += 0.5) if (within(slab, world(j.way, t, s)) && !within(cut, world(j.way, t, s))) hung += 0.25;
+    assert.ok(hung < 1, `${name}: ${hung} m2 of its ceiling hang there`);
   }
   const party = partyWalls(p), area = (f: BuiltFloor) => slabPlan(f.walls!, f.shell!).triangles.reduce((s, [a, b, c]) => s + Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2, 0);
   for (const [id, list] of Object.entries(party)) {
     const { f } = p.floor(id);
     if (f.shell! < f.walls!.length) assert.ok(Math.abs(area(f) - area(extended(f, [], list).f)) < 1, `${id}: its slab changes`);
   }
-  assert.ok(kinds.get("shut")! <= 2, "only SB to MH, outdoors, stays shut");
 });
 
 test("on the main campus no outline stops a walk the graph makes from hall to hall", { skip: !ready && "no baked data" }, async () => {

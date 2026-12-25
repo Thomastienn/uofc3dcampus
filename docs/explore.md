@@ -80,16 +80,16 @@ A link is no door: you walk from one floor onto the next, as in the real corrido
 
 | Class | What it means | Main campus | All |
 | --- | --- | --- | --- |
-| open | corridor or open floor on both sides, joined at full width around any pillars | 113 | 124 |
+| open | corridor or open floor on both sides, joined at full width around any pillars | 114 | 125 |
 | doors | the plan draws doors across the way: a door frame you walk through | 3 (MFH to PF, floor 01; ENE to ENG, floors 02 and 03) | 3 |
-| shut | joined on the map but not indoors: a pair of shut doors that place you at the far side | 1 (SB to MH, a sloped outdoor walk) | 1 |
+| shut | joined on the map but not indoors: a pair of shut doors that place you at the far side | 0 | 0 |
 | none | no way found between the plans: the same shut doors | 0 | 1 (HMRB to HSC, floor 01) |
 
-Of the 113 open ways on the main campus, 71 are level, 41 have a ramp and one has stairs (AD down to SS B1). Explore does not open the other sites. A stair or elevator that two buildings share (DC and KNA, CHC and CHD, ENC and ENG) is no such way: directions use it, but in Explore it leads to the floors of one building only. `node bake/links.ts` in `viewer/` lists every link with its class, width, gap and step, and walks each one both ways. Add `--write` after a change to `classify.ts` or `data/links_manual.json`: it rewrites `data/doors.json` and `data/party_walls.json` (the outer walls without windows, and the walls of scans left out), as the bake does. Links that the plans alone get wrong are in `data/links_manual.json`, each with its reason.
+Of the 114 open ways on the main campus, 71 are level, 42 have a ramp and one has stairs (AD down to SS B1). Explore does not open the other sites. A stair or elevator that two buildings share (DC and KNA, CHC and CHD, ENC and ENG) is no such way: directions use it, but in Explore it leads to the floors of one building only. `node bake/links.ts` in `viewer/` lists every link with its class, width, gap and step, and walks each one both ways. Add `--write` after a change to `classify.ts` or `data/links_manual.json`: it rewrites `data/doors.json` and `data/party_walls.json` (the outer walls without windows), as the bake does. Links that the plans alone get wrong are in `data/links_manual.json`, each with its reason.
 
 - **Plan**: which floors a link joins, where the way is, how wide it is, its pillars, how far apart the two floors end and how much higher one lies.
 - **Guessed**: the floor and side walls of a gap between the plans (up to 3.4 m, half drawn with each floor), and the name board. The plans give the step between two floors, but not how it is climbed: the place, length and shape of each ramp are a guess, held to the length of the corridor. Three come out steeper than a real ramp: ENA to ICT (2.7 m over 5.7 m), RC to RT (0.9 m over 1.9 m) and MFH to MT (1 m over 2.5 m). Stairs may stand there in reality.
-- **Source**: the university's [Indoor Building Routes map](https://ucalgary.ca/sites/default/files/teams/223/Indoor%20Routes%20Map%20-%20s%20-%2020251104.pdf) (2025-11-04) for uneven connections, the outdoor walk between SB and MH, and the stairs from AD to SS.
+- **Source**: the university's [Indoor Building Routes map](https://ucalgary.ca/sites/default/files/teams/223/Indoor%20Routes%20Map%20-%20s%20-%2020251104.pdf) (2025-11-04) for uneven connections and the stairs from AD to SS. OpenStreetMap for the way from SB to MH being a tunnel (MH 103Z).
 
 The outside models do not follow the plans to the metre, so `indoor/carve.ts` leaves out the part of any model that stands in a floor you walk or see into.
 

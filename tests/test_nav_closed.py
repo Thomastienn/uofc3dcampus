@@ -26,6 +26,9 @@ def test_only_walks_that_go_into_a_closed_area_are_marked_with_its_note():
     ends = [((50, 50), (60, 50)), ((-10, 50), (10, 50)), ((-10, 5), (5, -10)), ((-50, 0), (0, 0)), ((-10, 20), (-10, 80))]
     assert marked(*ends) == ["No entry.", "No entry.", None, None, None]
     assert marked(ends[0], kind="building_link") == [None]  # a bridge or tunnel is not on the ground
+    walks = [{"from": a, "to": b, "kind": "walk"} for a, b in (("path", "exit"), ("hall", "bend"))]
+    nav_closed.mark(walks, {"path": (50, 50), "exit": (60, 50)}, AREAS)  # nor is the walk to where one bends: its ends are indoors
+    assert [e.get("closed") for e in walks] == ["No entry.", None]
 
 
 def test_an_area_the_data_no_longer_lists_marks_nothing():

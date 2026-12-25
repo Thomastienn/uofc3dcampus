@@ -79,3 +79,44 @@
   border-radius: var(--radius-container);
   background: var(--ui-status-fill);
 }
+/* Guess: dashes round or under the words we worked out, the map's own sign for what is not surveyed. The same line on every guess, and on nothing else. */
+.ui-guess {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline dashed var(--color-icon-gray) 1.5px;
+  text-underline-offset: 0.25em;
+}
+.ui-guess[data-pill] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  padding: var(--spacing-0-5) var(--spacing-2);
+  border: 1.5px dashed var(--color-icon-gray);
+  border-radius: var(--radius-element);
+  text-decoration: none;
+}
+.ui-guess > svg {
+  flex: none;
+}
+button.ui-guess {
+  cursor: pointer;
+}
+button.ui-guess[data-pill]:hover {
+  background: var(--color-background-gray);
+}
+@media (pointer: coarse) {
+  button.ui-guess::after {
+    content: "";
+    position: absolute;
+    inset: -0.625rem -0.25rem;
+  }
+}
+/* a bar of a guessed amount: its fill is striped */
+.ui-guess-bar [role="progressbar"] > * {
+  mask-image: repeating-linear-gradient(115deg, #000 0 5px, #0006 5px 9px);
+}

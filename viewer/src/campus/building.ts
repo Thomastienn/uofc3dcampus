@@ -93,8 +93,10 @@ export function wallRuns(polys: Point[][], mpp: number): [Point, Point][][] {
     }
   }
   // a step in the line where two open spaces meet leaves a scrap that no other wall touches
-  const ends = runs.flat(), near = (p: Point, q: Point) => Math.hypot(p[0] - q[0], p[1] - q[1]) < tol;
-  return runs.map((list) => list.filter((r) => Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]) >= SCRAP / mpp || ends.some((o) => o !== r && r.some((p) => near(p, o[0]) || near(p, o[1])))));
+  const ends = new Map<string, { r: [Point, Point]; p: Point }[]>(), cell = (p: Point, i = 0, j = 0) => `${Math.floor(p[0] / tol) + i},${Math.floor(p[1] / tol) + j}`;
+  for (const r of runs.flat()) for (const p of r) ends.get(cell(p))?.push({ r, p }) ?? ends.set(cell(p), [{ r, p }]);
+  const met = (r: [Point, Point], p: Point) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => ends.get(cell(p, i, j))?.some((o) => o.r !== r && Math.hypot(p[0] - o.p[0], p[1] - o.p[1]) < tol)));
+  return runs.map((list) => list.filter((r) => Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]) >= SCRAP / mpp || r.some((p) => met(r, p))));
 }
 
 /** Holes the plan cuts in a space, page pt: `polygon` is only the largest ring of its shape. A pillar's is left out (a prop), and a

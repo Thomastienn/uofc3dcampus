@@ -33,3 +33,9 @@ test("a step in the outline across such a hall goes too, and floor lies under al
   for (let i = 0; i < left.length; i += 4) assert.ok(left[i] < 19.9 || left[i + 1] <= 8.05 || left[i + 1] >= 11.95 || left[i + 3] <= 8.05, `a wall at ${left.slice(i, i + 4)}`);
   for (const z of [8.5, 10, 11.5]) assert.ok(sills(at).some((r) => inside([20.25, z], r)), `no floor at ${z}`);
 });
+
+test("one can start on a bridge past the outline, and nowhere else out there", () => {
+  const f = { walls: walls(box(0, 0, 20, 20)), shell: 0 } as Parameters<typeof partitions>[0], { clear } = partitions(f, [], [], [box(20.3, 8, 40, 12)]);
+  assert.ok(clear(10, 10) && clear(30, 10));
+  assert.ok(!clear(30, 15));
+});

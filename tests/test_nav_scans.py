@@ -79,4 +79,5 @@ def test_a_room_with_a_way_into_the_next_building_read_by_eye_gets_its_door_ther
     for steps in (True, False):
         monkeypatch.setitem(nav_campus.MANUAL, "links", [{**link, "steps": steps}])
         g, *_ = nav_campus.campus(graphs, ys, ways, ys, lambda x, z: 0.0)
-        assert [(e["from"], e["to"], e["meters"], e["rise"], e["accessible"]) for e in g["edges"] if e["kind"] == "building_link"] == [("A/F01/n2", "B/F01/n0", 4.0, 1.0, not steps)]
+        way = [(e["from"], e["to"], e["kind"], e["meters"], e.get("rise"), e["accessible"]) for e in g["edges"] if "B/F01/j0" in (e["from"], e["to"])]
+        assert way == [("A/F01/n2", "B/F01/j0", "building_link", 3.0, 1.0, not steps), ("B/F01/j0", "B/F01/n0", "walk", 1.0, None, True)]

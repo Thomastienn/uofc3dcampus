@@ -56,21 +56,27 @@ export function runs(doors: Opening[], x: number, z: number, dx: number, dz: num
   return left;
 }
 
-const SCRAP = 0.3; // m, a cut-off end shorter than this is no wall on its own
+const SCRAP = 0.3; // m, a piece shorter than this is no wall on its own
+/** Less the scraps that cutting leaves: short pieces that no other wall meets. `cut`: the pieces to look at, where each starts. */
+export function tidy(walls: ArrayLike<number>, cut = Array.from({ length: walls.length / 4 }, (_, k) => 4 * k)) {
+  const all = Array.from(walls), far = (i: number, j: number) => Math.hypot(all[i] - all[j], all[i + 1] - all[j + 1]);
+  const met = (i: number) => all.some((_, j) => j % 2 === 0 && j >> 2 !== i >> 2 && (far(i, j) < 0.05 || far(i + 2, j) < 0.05));
+  const scraps = new Set(cut.filter((i) => far(i, i + 2) < SCRAP && !met(i)).map((i) => i / 4));
+  return { walls: Float32Array.from(all.filter((_, i) => !scraps.has(i >> 2))), kept: (k: number) => !scraps.has(k) };
+}
 /** The walls with the links' openings taken out, those of `outer` out of the outer walls (from `shell` on) too, and the scraps that leaves. `from[i / 4]`: the index of the wall that wall i was. */
 export function opened(walls: Float32Array, shell: number, gaps: Opening[], outer: Opening[] = []) {
-  const out: number[] = [], from: number[] = [], short: number[] = [], all = [...gaps, ...outer];
+  const out: number[] = [], from: number[] = [], cut: number[] = [], all = [...gaps, ...outer];
   for (let i = 0; i < walls.length; i += 4) {
     const [x, z] = [walls[i], walls[i + 1]], dx = walls[i + 2] - x, dz = walls[i + 3] - z;
     for (const [a, b] of runs(i < shell ? gaps : all, x, z, dx, dz)) {
-      if (b - a < 1 && (b - a) * Math.hypot(dx, dz) < SCRAP) short.push(out.length);
+      if (b - a < 1) cut.push(out.length);
       out.push(x + a * dx, z + a * dz, x + b * dx, z + b * dz);
       from.push(i);
     }
   }
-  const touched = (i: number) => out.some((x, j) => j % 2 === 0 && j >> 2 !== i >> 2 && [i, i + 2].some((k) => Math.hypot(x - out[k], out[j + 1] - out[k + 1]) < 0.05));
-  const scraps = new Set(short.filter((i) => !touched(i)).map((i) => i / 4)), left = from.filter((_, k) => !scraps.has(k));
-  return { walls: new Float32Array(out.filter((_, i) => !scraps.has(i >> 2))), shell: 4 * left.filter((i) => i < shell).length, from: left };
+  const { walls: left, kept } = tidy(out, cut), was = from.filter((_, k) => kept(k));
+  return { walls: left, shell: 4 * was.filter((i) => i < shell).length, from: was };
 }
 
 const THICK = 0.5; // m, the thickest wall
@@ -92,7 +98,7 @@ export function reveals(walls: Float32Array, gaps: Opening[]) {
         if (Math.abs(p[0] - edge) < 0.02 && Math.abs(q[0] - edge) < 0.02 && p[1] < q[1]) there.push([p[1], q[1]]);
       }
       cut.sort((a, b) => a - b).forEach((v, k) => {
-        const from = cut[k - 1], mid = (from + v) / 2, u = edge * (1 + (g.rot > 0 ? 0.01 : 0)); // the next building, which sees the way from the other side, can have one in the same place
+        const from = cut[k - 1], mid = (from + v) / 2, u = edge + (g.rot > 0 ? 0.01 * Math.sign(edge) : 0); // the next building, which sees the way from the other side, can have one in the same place
         if (k && v - from > 0.04 && v - from < THICK && !there.some(([a, b]) => a < mid && b > mid)) out.push([from, v].map((w): [number, number] => [g.x + u * c + w * s, g.z - u * s + w * c]));
       });
     }
@@ -101,8 +107,9 @@ export function reveals(walls: Float32Array, gaps: Opening[]) {
 }
 
 /** Open the plan at graph doors but leave the facade intact. Walls are indexed in all cells
- *  a player's disc can touch from, so motion and camera checks only need the local cell. */
-export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, number][][] = []) {
+ *  a player's disc can touch from, so motion and camera checks only need the local cell.
+ *  `rings`: obstacles. `past`: corridors beyond the facade that have a slab of their own. */
+export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, number][][] = [], past: [number, number][][] = []) {
   const cells = new Map<number, Wall[]>();
   const walls = f.walls ?? [], shell = shellStart(f);
   let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
@@ -127,7 +134,7 @@ export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, numb
   }
   // Obstacles (explore/hall): closed outlines, which also keep a landing from the middle of a seat.
   for (const ring of rings) ring.forEach(([x, z], i) => { const [bx, bz] = ring[(i + 1) % ring.length]; segment(x, z, bx - x, bz - z); });
-  const within = (x: number, z: number) => rings.some((r) => r.reduce((odd, [ax, az], i) => {
+  const within = (x: number, z: number, list: [number, number][][]) => list.some((r) => r.reduce((odd, [ax, az], i) => {
     const [bx, bz] = r[(i + 1) % r.length];
     return (az > z) !== (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az) ? !odd : odd;
   }, false));
@@ -154,7 +161,7 @@ export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, numb
   // A few graph nodes are beyond the facade, e.g. on a link to another building. A landing
   // must also be on the slab. Count shell crossings toward +X to exclude voids and courtyards.
   function clear(x: number, z: number) {
-    if (contact(x, z, BODY) || within(x, z)) return false;
+    if (contact(x, z, BODY) || within(x, z, rings)) return false;
     if (shell === walls.length) return right - left <= 1 || bottom - top <= 1 ||
       (x >= left && x <= right && z >= top && z <= bottom);
     let inside = false;
@@ -162,7 +169,7 @@ export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, numb
       const ax = walls[i], az = walls[i + 1], bx = walls[i + 2], bz = walls[i + 3];
       if ((az > z) !== (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az)) inside = !inside;
     }
-    return inside;
+    return inside || within(x, z, past);
   }
   const world: World = {
     move(x, z, dx, dz) {

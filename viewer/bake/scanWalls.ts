@@ -29,7 +29,7 @@ export function scanWalls(p: ReturnType<typeof plans>, doors: Door[]) {
         const hit = over[k] || k < n && (over[k - 1] || over[k - 2]) && (over[k + 1] || over[k + 2]); // a wall of theirs in between
         if (hit && from < 0) from = k;
         if (hit || from < 0) continue;
-        out.push(...[...at(from), ...at(k)].map((v) => Math.round(v * 100) / 100));
+        out.push(...[...at(Math.max(0, from - 0.5)), ...at(Math.min(n, k + 0.5))].map((v) => Math.round(v * 100) / 100)); // on into the wall it meets there: a step is that coarse
         from = -1;
       }
     }
