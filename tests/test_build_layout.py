@@ -1,12 +1,16 @@
+import json
+import math
 import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
+from shapely.affinity import translate
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import build_layout as bl  # noqa: E402
 from layout_solve import solve, stair_ties  # noqa: E402
+from nav_geometry import polygon  # noqa: E402
 
 # Synthetic campus: world centre (m) and footprint size (m) per building.
 WORLD = {"A": (0.0, 0.0), "B": (120.0, -40.0), "C": (60.0, 90.0), "Z": (999.0, 999.0)}
@@ -135,13 +139,14 @@ def test_ground_outline_places_a_building_with_no_footprint():
 
 
 def test_manual_tie_overrides_a_wrong_footprint():
-    """A/F02's footprint is drawn 30 m off; a hand-set shift to A/F01 wins and the footprint is dropped."""
+    """A/F02's footprint is drawn 30 m off; a hand-set shift to A/F01 wins, and no other floor moves for it."""
     blds = campus()
     f2 = blds["A"]["floors"][1]
     f2["fp"] = bbox("A", (-60.0, -50.0), 0.15, shift=(30.0, 0.0))
-    cen, origin, *_, dropped = solve(blds, manual={"A/F02": {"to": "A/F01", "shift": [40.0, 30.0]}})
+    _, alone, *_ = solve(blds)
+    _, origin, *_ = solve(blds, manual={"A/F02": {"to": "A/F01", "shift": [40.0, 30.0]}})
     assert np.allclose(origin["A/F02"] - origin["A/F01"], (40.0, 30.0), atol=1e-6)
-    assert [d[:2] for d in dropped] == [("A/F02", "A")]
+    assert all(np.array_equal(origin[f], alone[f]) for f in alone if f != "A/F02")
 
 
 def test_floor_y_counts_storeys_from_ground_and_takes_overrides(monkeypatch):
@@ -177,3 +182,29 @@ def test_floor_y_stops_on_a_level_the_parser_could_not_order(monkeypatch):
         bl.floor_y(floors)
     monkeypatch.setattr(bl, "FLOOR_Y", {"X/FMezz": 2.0})  # placed by hand
     assert bl.floor_y(floors) == {"X/F01": 0.0, "X/FMezz": 2.0}
+
+
+def test_no_floor_is_misplaced_beside_the_next():
+    """Where no stair or elevator of a floor has the place of one of the next floor up, no one shift may lay two of them there:
+    the page is misplaced, and needs a shift in data/layout_manual.json."""
+    placed = json.loads((bl.DATA / "layout.json").read_text())["buildings"]
+
+    def shafts(f, at):
+        return [polygon(at, s["polygon"]).buffer(0) for s in f["spaces"] if s["kind"] in ("stair", "elevator") and len(s["polygon"]) > 3]
+
+    def met(lo, hi, dx=0.0, dy=0.0):
+        moved = [translate(a, dx, dy) for a in lo]
+        return sum(any(a.intersection(b).area > 0.3 * a.union(b).area for b in hi) for a in moved)
+
+    wrong = []
+    for b in json.loads((bl.DATA / "campus.json").read_text())["buildings"]:
+        at = placed.get(b["id"], {}).get("floors", {})
+        floors = sorted((f for f in json.loads((bl.DATA / b["file"]).read_text())["floors"] if f["id"] in at), key=lambda f: f["order"])
+        for f, g in zip(floors, floors[1:]):
+            lo, hi = shafts(f, at[f["id"]]), shafts(g, at[g["id"]])
+            if met(lo, hi):
+                continue
+            ways = [(c.centroid.x - a.centroid.x, c.centroid.y - a.centroid.y) for a in lo for c in hi]
+            if any(math.hypot(*w) < 25 and met(lo, hi, *w) >= 2 for w in ways):
+                wrong.append((f["id"], g["id"]))
+    assert wrong == []

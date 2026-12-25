@@ -15,12 +15,16 @@ const SHORT = 11; // tread lines under this are part of a storey's: the plan sto
 const FIRST = 5; // m of walk that taking a flight first is worth when the plan says it is
 const BACK = 20; // m of walk a flight that starts back beside the last one's foot costs: the way there is taken by the last one
 const MOST = 6; // flights tried in every order
+const AWAY = 5, SLACK = 1; // m of walk that a metre from the head of a stair to its space on the floor above costs, past the slack: it comes out where that floor has it
 
 const end = (c: Climb, k: 1 | -1): Point => [c.x + (k * c.ux * c.d) / 2, c.z + (k * c.uz * c.d) / 2];
 const gap = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const near = (p: Point, qs: Point[]) => (qs.length ? Math.min(...qs.map((q) => gap(p, q))) : 0);
 const same = (a: Climb, b: Climb) => overlap(a, b) > 0.5;
 const flip = (c: Climb): Climb => ({ ...c, ux: -c.ux, uz: -c.uz });
+
+/** How far p is from a floor space, past the slack; 0 without one. */
+const astray = (p: Point, { poly }: Well) => (!poly.length || inside(p, poly) ? 0 : Math.max(0, dist(p, [...poly, poly[0]]) - SLACK));
 
 /** f as wide as with g, when they are two of the same length side by side with only a rail between them. */
 function pair(f: Climb, g: Climb): Climb | null {
@@ -40,7 +44,7 @@ function order(fs: Flight[], below: Well, above: Well, first: (f: Climb) => numb
   const walk = (path: Climb[], left: Climb[], so: number, n: number) => { // n: tread lines climbed
     if (so - (path.length ? 0 : FIRST) >= cost) return;
     if (path.length) {
-      const c = so + near(end(path[path.length - 1], 1), above.doors) + 1.5 * Math.max(0, RISERS[0] - n, n - RISERS[1]) + 0.12 * (drawn - n);
+      const head = end(path[path.length - 1], 1), c = so + near(head, above.doors) + AWAY * astray(head, above) + 1.5 * Math.max(0, RISERS[0] - n, n - RISERS[1]) + 0.12 * (drawn - n);
       if (c < cost) (cost = c), (best = path);
     }
     left.forEach((f, i) => {
@@ -113,14 +117,14 @@ export function guess(poly: Point[]): Flight[] {
 const swap = (run: Climb[]): Climb[] => (run.length === 2 ? [{ ...run[1], ux: run[0].ux, uz: run[0].uz }, { ...run[0], ux: run[1].ux, uz: run[1].uz }] : run);
 
 /** Guessed pairs of a shaft, the likelier flight first on every floor: the one on the door's side of the well, or else the one
- * on the right. The walk from door to door is as long either way. Where a plan marks the first flight, this finds it for 64% of
+ * on the right. The walk from door to door is as long either way. Where a plan marks the first flight, this finds it for 66% of
  * stairs, the walk alone for 41% (scripts/check_stair_guess.py, buildings it was not made on). */
-function sided(runs: Climb[][], doors: Point[][]): Climb[][] {
+function sided(runs: Climb[][], links: { w: Well; above: Well }[]): Climb[][] {
   const lean = (all: Climb[][]) => all.reduce((sum, [a, b], i) => {
     if (!b) return sum;
-    const foot = end(a, -1), [door] = [...doors[i]].sort((p, q) => gap(foot, p) - gap(foot, q));
+    const foot = end(a, -1), [door] = [...links[i].w.doors].sort((p, q) => gap(foot, p) - gap(foot, q));
     const over = local(a, [b.x, b.z])[0], off = door ? (over / 2 - local(a, door)[0]) * Math.sign(over) : 0; // m from the middle, to a's side
-    return sum + (Math.abs(off) > 0.3 ? Math.sign(off) : 0) + (over > 0 ? 0.5 : 0);
+    return sum + (Math.abs(off) > 0.3 ? Math.sign(off) : 0) + (over > 0 ? 0.5 : 0) - AWAY * astray(end(b, 1), links[i].above);
   }, 0);
   const other = runs.map(swap);
   return lean(other) > lean(runs) ? other : runs;
@@ -176,7 +180,7 @@ export function climbs(wells: Well[]): Map<string, { run: Climb[]; guess: boolea
       // not a whole storey of treads here: as the nearest floor of the shaft that has one
       const like = whole[i] ? i : runs.map((_, k) => k).filter((k) => whole[k] && runs[k].every((c) => over(c, w))).sort((p, q) => Math.abs(p - i) - Math.abs(q - i))[0] ?? i;
       const guessed = lines(runs[like]) < SHORT && w.poly.length > 0;
-      const run = guessed ? (guesses ??= sided(settle((l) => (l.w.poly.length ? guess(l.w.poly) : [])), links.map((l) => l.w.doors)))[i] : [...runs[like]];
+      const run = guessed ? (guesses ??= sided(settle((l) => (l.w.poly.length ? guess(l.w.poly) : [])), links))[i] : [...runs[like]];
       // two treads across the landing where a stair turns back, when they are on the way
       if (!guessed) for (const s of merge(w.small, above.small)) for (const c of [s, flip(s)]) {
         const k = run.findIndex((r, k) => k > 0 && r.ux * run[k - 1].ux + r.uz * run[k - 1].uz < -0.9 && Math.abs(r.ux * c.ux + r.uz * c.uz) < 0.3 && gap(end(run[k - 1], 1), end(c, -1)) + gap(end(c, 1), end(r, -1)) + c.d < gap(end(run[k - 1], 1), end(r, -1)) + 0.6);

@@ -113,3 +113,17 @@ test("a floor asked for again while it opens is built once, and anew once that f
   await done("B/1");
   assert.deepEqual(log.filter((l) => l.endsWith("B/1")), ["build B/1", "build B/1", "hide B/1"]);
 });
+
+test("a floor asked for again while it is on its way is built once, and stays when the first asker lets go", async () => {
+  const { near, log, want, turn, done } = rooms(), b = { id: "B" } as Built, f = { id: "B/1" } as BuiltFloor;
+  const first = near.take(b, f), second = near.take(b, f);
+  want("B/1");
+  await turn();
+  await done("B/1");
+  assert.deepEqual(log, ["build B/1", "hide B/1"]);
+  near.put(first);
+  near.walk(second.opened!);
+  want();
+  await turn();
+  assert.ok(!log.includes("drop B/1"));
+});

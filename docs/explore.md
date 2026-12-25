@@ -154,14 +154,14 @@ Credits: architects Diamond Schmitt and Gibbs Gage. Photographs by Ed White, Tom
 
 ![The Engineering hall from its west end, looking east](explore/atrium.jpg)
 
-ENG floors 01 to 04 are drawn through the hall (ENG 122, 135 and 135Y) on the real floor plans. On floor 01, the **Engineering** shortcut and `?explore=ENG` stand you at the west end of ENG 122 looking east. You can walk between corridors 115Z and 121Z and the court, and down stair 135Y to floor B1. The head of the seating steps stops you. Floor 01 has the court, steps and stair. Floors 02 to 04 have the galleries, with a glass rail where the plan had window glazing along the void. Basement floor B1 is not changed: its rooms lie under the steps and are still drawn as plans.
+ENG floors 01 to 04 are drawn through the hall (ENG 122, 135 and 135Y) on the real floor plans. On floor 01, the **Engineering** shortcut and `?explore=ENG` stand you at the west end of ENG 122 looking east. You can walk between corridors 115Z and 121Z and the court, and down stair 135Y to floor B1. The head of the seating steps stops you. Floor 01 has the court, steps and stair. Floors 02 to 04 have the galleries, with a glass rail where the plan had window glazing along the void. Floor B1 is seen from the same hall: the stair, the steps and the open court over them stay as they are when you come down, and its walls end under the steps.
 
 What comes from where:
 
 - **Plan** (our floor data): the walls and the outline of the void, the heights of the floors, stair 120Y and the positions of the columns.
 - **Drawings** (the architects' floor plan and sections): the open court without walls, the seating steps going down to the basement at the east, stair 135Y beside them with three flights and two landings, the stone north wall with its piers, the slanted east face, the roof ring and the skylight heights (high side south).
 - **Photos**: the checkerboard of orange ring booths and red crosses, the terrazzo court and the polished concrete, the white steps with floor chairs, the yellow south galleries with orange chairs on floor 02, the glass rails, the brick stair at the west end and the name band on the east face.
-- **Guessed**: seat spacing and rows, how many steps and cushions, the depth of the north galleries and east decks, the window layout of the back walls, the stair at the west end above floor 02, the dark openings in the stone wall, the depth and back wall of the open corner at the north-west, and all colours.
+- **Guessed**: seat spacing and rows, how many steps and cushions, the depth of the north galleries and east decks, the window layout of the back walls, the dark openings in the stone wall, the depth and back wall of the open corner at the north-west, and all colours.
 
 Left out: people, posters, bins, furniture on the east face and the skyline. The heights follow the floors in `data/layout.json`, where a storey is 4 m. The real storeys are 4.4 to 4.6 m, so the hall is a little lower than the real one.
 

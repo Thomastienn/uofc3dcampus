@@ -49,6 +49,7 @@ climb-MS ?explore&place=MS%20511Y&quality=low&time=13:00&date=07-15&weather=20 s
 climb-TFDL ?explore&place=TFDL%20352Y&quality=low&time=13:00&date=07-15&weather=20 the same where the flights are a guess
 climb-AB ?explore&place=AB%20303Y&quality=low&time=13:00&date=07-15&weather=20 the same where storeys are lower than the 4 m drawn; the floor below must not stand in this one
 climb-MSC ?explore&place=MSC%20255Y&quality=low&time=13:00&date=07-15&weather=20 the same beside a tall space: a plain grey copy of the floor lay over the stair down; its treads and floor 01 show
+climb-ENG ?explore&place=ENG%2035Y&quality=low&time=13:00&date=07-15&weather=20 half way down the hall's stair 135Y it vanished and a small one that turns back stood 4 m off; B1 shows the straight stair and the steps beside it, open up to the skylight
 explore-window ?explore&b=MS&floor=1&quality=medium&time=13:00&date=07-15&weather=20 the view out of a window was a flat green plane with painted paths; the real trees, paths, terrain and shadows must show, and none of it in the room
 sign-ENA ?shot&quality=high&off=labels,trees&time=13:00&date=07-15&weather=20#cam=-98,-236,66,9,0 the Schulich name and gear were missing from the blank wall right of the glass entrance; both show, not mirrored
 explore-button ?quality=verylow&time=13:00&date=07-15&weather=20 the Explore 3D button was a hand-drawn figure on an orange disc, unlike every other control; a line icon in the same white pill as the map controls under it

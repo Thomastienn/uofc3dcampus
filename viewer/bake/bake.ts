@@ -22,6 +22,8 @@ import type { Places } from "../src/map/places/places.ts";
 import { authoredProps, checkInteriors, type Bounds, type InteriorFile } from "../src/interior/authored.ts";
 import { placeProps } from "../src/interior/placeProps.ts";
 import { floorProps } from "../src/interior/planProps/props.ts";
+import { MAIN, MAIN_SPACE } from "../src/explore/dressing/taylorStairs.ts";
+import { STAIR, STAIR_SPACE } from "../src/explore/hall/plan.ts";
 import { stairWells } from "../src/interior/planProps/wells.ts";
 import { roomProps, type Water } from "../src/interior/roomProps.ts";
 import type { RoomUse } from "../src/interior/roomUse/recipes.ts";
@@ -131,6 +133,8 @@ let useProps = 0;
 
 let total = 0;
 /** Interior props of every floor by floor id, for props.json: interior/propMeshes.ts loads them all at startup, so they stay out of the large floor files. */
+/** Stairs a hall draws by hand, by the space they climb from: in the place of the plan's own reading, so the map, routes and Explore show one stair. */
+const HAND_DRAWN = [[STAIR_SPACE, STAIR], [MAIN_SPACE, MAIN]] as const;
 const allProps: Record<string, Prop[]> = {};
 if (only.length) Object.assign(allProps, read("props.json"));
 for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entries) {
@@ -141,6 +145,7 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
   const elevators = graph && lifts(graph);
   for (const f of floors) if (elevators?.has(f.id)) f.lifts = elevators.get(f.id);
   const wells = graph ? stairWells(d.floors, layout.buildings[b.id].floors, graph) : undefined;
+  for (const [space, stair] of HAND_DRAWN) if (wells?.has(space)) wells.set(space, [stair]);
   for (const f of floors) if (d.floors.find((p) => p.id === f.id)?.spaces.some((s) => wells?.get(s.id)?.some((p) => p.guess))) f.guessedStairs = true;
   for (const [label] of floors.flatMap((f) => f.rooms)) {
     const key = `${b.id} ${label.toUpperCase()}`, u = roomUses[key], g = gar.get(key);

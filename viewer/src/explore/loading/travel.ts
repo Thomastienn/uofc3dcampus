@@ -25,8 +25,6 @@ type Inside = Extract<Destination, { building: Built }>;
 export function travel(access: Access, world: CollisionWorld, initial: Start, sight: Sight, change: Change, ground: Promise<void>) {
   const { campus } = access;
   let floor: Opened | null = null;
-  /** The floor the last request waits for. */
-  let going: ReturnType<typeof near.take> | null = null;
   let outside: Start | (() => Start) = initial, request = 0, opening: string | null = null, failed = false, crossing: Crossing = null;
   let doors: Door[] = [], live = true;
   const near = around(interiors(access, () => doors), outdoorsOf, campus.y, campus.raise, (drawn) => { if (live) drawn ? change.beside() : change.sync(); });
@@ -104,7 +102,6 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
   async function go(to: Destination | null | undefined, from?: Point) {
     if (to === undefined) return;
     const id = ++request;
-    going = null;
     failed = false;
     crossing = !from ? null : to && "door" in to && to.door && open(to.door) ? "link" : "door";
     used = null;
@@ -122,14 +119,14 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
       return arrive(true);
     }
     const { building: b, floor: f } = to;
-    const n = going = near.take(b, f);
+    const n = near.take(b, f);
     if (!n.opened) {
       opening = b.id;
       change.sync();
     }
     try {
       const o = n.opened ?? await n.ready!;
-      if (id !== request) return !live ? o.dispose() : going === n ? undefined : near.put(n);
+      if (id !== request) return live ? near.put(n) : o.dispose();
       walk(o);
       stand(o, to, from);
     } catch (error) {
@@ -190,7 +187,7 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
       const s = !crossing && !opening && floor?.stairs.swap(p), o = s && near.built(s.to);
       if (!s || !o || !floor) return null;
       const was = campus.y(floor.f) + s.by, next = { x: p.x, y: p.y - s.by, z: p.z };
-      request++, going = null; // what was still on its way is not wanted from here
+      request++; // what was still on its way is not wanted from here
       failed = false;
       used = null;
       near.take(o.b, o.f);

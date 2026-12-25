@@ -12,9 +12,9 @@ export interface Near { b: Built; f: BuiltFloor; pace: Pace; ready?: Promise<Ope
  * `rise(f)`: a floor's height in the world, `raise(f, by)`: draw it that much higher than it is. */
 export function around({ load, open }: Rooms, before: (code: string) => Steps<void>, rise: (f: BuiltFloor) => number, raise: (f: BuiltFloor, by: number) => void, changed: (drawn: boolean) => void) {
   const kept = new Map<string, Near>(), lost = new Set<string>();
-  let walked: Opened | null = null, busy = false;
-  /** Those handed over to be walked and still being built, by floor. */
+  /** Taken to be walked and not built yet: whoever asks for one again waits for the same, as a second copy would undo it when let go. */
   const taken = new Map<string, Near>();
+  let walked: Opened | null = null, busy = false;
   /** The floors above and below drawn too, as a stair to them is near: how much higher than the one walked each is drawn. */
   let climbs: ReadonlyMap<string, number> = new Map();
   /** The floors that links join to the one walked, one after another, and the open ways between them. */
@@ -84,17 +84,18 @@ export function around({ load, open }: Rooms, before: (code: string) => Steps<vo
       const had = new Map(kept);
       kept.clear();
       let more = false;
-      for (const { b, f } of list) if (!lost.has(f.id)) more ||= !had.has(f.id), kept.set(f.id, had.get(f.id) ?? { b, f, pace: {} });
+      for (const { b, f } of list) if (!lost.has(f.id) && !taken.has(f.id)) more ||= !had.has(f.id), kept.set(f.id, had.get(f.id) ?? { b, f, pace: {} });
       if (drawn) arrange();
       if (drawn || more) changed(drawn);
       pump();
     },
     /** Hand a floor over to be walked, on its way if it is not built yet. */
     take(b: Built, f: BuiltFloor) {
-      const n = kept.get(f.id) ?? taken.get(f.id) ?? { b, f, pace: {} }, built = () => { taken.delete(f.id); }; // asked for twice while it opens: a second copy would unhide the plan under it when dropped
+      const n = kept.get(f.id) ?? taken.get(f.id) ?? { b, f, pace: {} };
       n.pace.hurry = true;
+      if (!n.opened) taken.set(f.id, n);
       kept.delete(f.id);
-      if (!n.opened) taken.set(f.id, n), void start(n).then(built, built); // its caller waits for `ready` too
+      void start(n).catch(() => {}).then(() => taken.delete(f.id)); // its caller waits for `ready` too
       return n;
     },
     put(n: Near) {
@@ -105,7 +106,7 @@ export function around({ load, open }: Rooms, before: (code: string) => Steps<vo
     walk(o: Opened | null, stairs: ReadonlyMap<string, number> = new Map()) {
       walked = o;
       climbs = stairs;
-      if (o) raise(o.f, 0);
+      if (o) kept.delete(o.f.id), raise(o.f, 0);
       arrange();
       o?.show(true);
     },
