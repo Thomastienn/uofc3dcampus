@@ -98,6 +98,28 @@ for (const [how, end] of [["stopping", () => meet.stop()], ["closing Meet", () =
   assert.deepEqual([kept()!.people, meet.get().leaving], [[], false]);
 });
 
+live("stopping, sharing again and stopping, all while the line is down, leaves nobody behind", async (t) => {
+  meet.start(), meet.share("Ana", still(5));
+  await settle();
+  await at.enter({ send() {}, close() {}, serializeAttachment() {}, deserializeAttachment: () => null }, null);
+  (down = true), line!.drop();
+  meet.stop(), meet.share("Ana", still(6)), meet.stop();
+  down = false;
+  t.mock.timers.tick(1000);
+  await settle();
+  assert.deepEqual([kept()!.people, meet.get().leaving], [[], false]);
+});
+
+live("another tab of the same person closes Meet: this one, which shares, stays in", async () => {
+  meet.start(), meet.share("Ana", still(5));
+  await settle();
+  const tab: Socket = { send() {}, close() {}, serializeAttachment() {}, deserializeAttachment: () => null };
+  await at.enter(tab, null);
+  await at.room.webSocketMessage(tab, JSON.stringify({ t: "out", key: kept()!.people[0].key }));
+  await settle();
+  assert.deepEqual([kept()!.people.length, meet.get().sharing, meet.get().news!.you], [1, true, 1]);
+});
+
 live("a reloaded page goes on sharing; a new tab asks first, as the same person", async () => {
   meet.start(), meet.share("Ana", still(5));
   await settle();

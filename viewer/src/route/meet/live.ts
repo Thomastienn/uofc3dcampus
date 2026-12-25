@@ -80,6 +80,7 @@ function dial(id: string, fresh: KindId | null) {
       if (news.said === "left") c.out = "";
       if (c !== call) return void (c.out || c.line.close());
       const full = news.said === "full";
+      if (news.you === null && !full) say(); // another tab of theirs took them out, and this one still shares
       if (full) stopBeacon();
       if (state.sharing) noteMine(full ? null : { id, key, until: news.until, still });
       set({ news, skew: news.now - Date.now(), lost: false, leaving: !!c.out, ...(full && { full, sharing: false }) });
@@ -141,7 +142,7 @@ export const meet = {
   share(name: string, at: At | null = null) {
     noteName(name);
     still = at;
-    key ||= secret();
+    key ||= call?.out || secret(); // stopped with no line, and back: the same person, or the first would stay
     set({ sharing: true, full: false, ask: false });
     if (call) say();
     else {
