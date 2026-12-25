@@ -13,7 +13,7 @@ import math
 
 import numpy as np
 import shapely
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 from nav_geometry import on_top, space_polygon, to_world, walls
 
@@ -30,6 +30,9 @@ SINGLE = 1.4  # m, widest single door
 COLUMN = 0.3  # m, solid this thick with the same two spaces touching again behind it is a column, thinner is a wall
 BESIDE = 0.25  # m, solid no thicker than this just past an opening's end is a wall, even if a column stands in it
 STUB = 0.03  # m a walkway's outline goes on along the wall line past a doorway's end (door frames stand out 0.03-0.09)
+SHUT = 0.11  # m, some plans draw the doors across a corridor shut, as a line this thin at most in a thicker wall
+SLACK = 0.01  # m, how much the thickness of such a line varies
+THICKER = 0.04  # m, how much thicker at least that wall is, at both ends
 AHEAD = 0.5  # m of outline in which it does so: a jamb is a wall thickness deep before the outline turns along the wall
 BESIDE_WALL = 0.5  # m, corridor parts this close are a wall apart (nav_building.WALL)
 BESIDE_LINE = 0.35  # m, a traced outline runs this close to the line of its wall: 0.2 m past it (trace_raster.GROW_M), simplified to 0.2 m
@@ -107,6 +110,25 @@ def outlines(floor, xf):
     return spaces, walk, [p for p in shapely.get_parts(walk) if p.area > 1]
 
 
+def hall_doors(tree, p, q, shut=True):
+    """The doorways between two corridors: [(width m, midpoint, wall angle)]. Drawn open, where their outlines are one line, or shut,
+    where they run closer than the wall does past both ends. Elsewhere a thin line between corridors is a wall like others.
+    shut: False for a traced floor, whose outlines are too rough to tell."""
+    door = lambda r: doorway(tree, side(p), side(q), *r, strict=True)  # noqa: E731
+    touch = both(p, q) if shapely.dwithin(p, q, OPEN) else []
+    out = [r for r in touch if door(r)]
+    for length, mid, ang in both(p, q, near=SHUT) if shut and shapely.dwithin(p, q, SHUT) else ():
+        gap, way = max(mid.distance(p), mid.distance(q)), np.array([math.cos(ang), math.sin(ang)])
+        if gap <= OPEN or any(t[1].distance(mid) < length / 2 for t in touch):  # found above
+            continue
+        ends = [[Point(shapely.get_coordinates(mid)[0] + s * (length / 2 + k) * way) for k in (0.1, 0.2)] for s in (1, -1)]
+        if any(max(e.distance(p) + e.distance(q) for e in end) < gap + THICKER for end in ends):
+            continue
+        run = min(both(p, q, near=gap + SLACK), key=lambda r: r[1].distance(mid))  # without the corners of the thicker wall
+        out += [run] if door(run) else []
+    return out
+
+
 def walled(floor, xf, wide=BESIDE_LINE):
     """The walls of a traced floor's scan, `wide` m to each side: the outlines beside a wall run there, and overlap where it is
     thin. Empty for other plans, whose outlines keep off their walls."""
@@ -125,10 +147,10 @@ def true_halls(spaces, parts, gaps):
             or (not p.buffer(-FACADE / 2).is_empty and any(grown[k].intersects(q) for m, q in enumerate(parts) if m != k))]
 
 
-def both(p, q, solid=Polygon()):
-    """The stretches where the outlines of p and q are one line, walls() of the one that shares the more of it: a room drawn
-    inside another shares its whole outline, the outer one only a bit. solid: walled(), left out."""
-    return max(walls(p, q.buffer(OPEN).difference(solid)), walls(q, p.buffer(OPEN).difference(solid)), key=lambda w: sum(t[0] for t in w))
+def both(p, q, solid=Polygon(), near=OPEN):
+    """The stretches where the outlines of p and q are one line (`near` m apart at most), walls() of the one that shares the more of
+    it: a room drawn inside another shares its whole outline, the outer one only a bit. solid: walled(), left out."""
+    return max(walls(p, q.buffer(near).difference(solid)), walls(q, p.buffer(near).difference(solid)), key=lambda w: sum(t[0] for t in w))
 
 
 def openings(spaces, walk, solid=Polygon()):

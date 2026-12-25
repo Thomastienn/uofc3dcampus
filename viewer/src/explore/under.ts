@@ -1,6 +1,7 @@
 // Where one can walk under a building: an arcade, a passage, the ground under a bridge or a porch. The outdoor map (collision.ts) knows
 // roofs alone, so this ground is worked out from the models beforehand (bake/under.ts) and opened in it. Pure.
 import { readBin } from "../bin.ts";
+import type { Door } from "./doors";
 
 type P3 = [number, number, number];
 /** A model as it stands on the map: nine world coordinates per triangle. */
@@ -83,6 +84,24 @@ export function under(models: Model[], ground: (x: number, z: number) => number)
     const i = Math.floor((x - l) / CELL), j = Math.floor((z - t) / CELL);
     return i >= 0 && j >= 0 && i < w && j < h && cells[j * w + i] === (COVERED | OPEN);
   });
+}
+
+const STEP = 0.25, START = 2, DEEP = 4; // m: cells, how far in from a door the floor behind it is looked for, and how far it goes
+/** What one gets into through the outside doors, where `indoors` holds: some models stand open there. Shut, one walks against the door and it leads in.
+ *  Only the first metres: the same floor can go on as open ground, under a building on columns. */
+export function behind(doors: Pick<Door, "at" | "out">[], indoors: (x: number, z: number) => boolean) {
+  const cell = (v: number) => Math.floor(v / STEP), key = (i: number, j: number) => `${i},${j}`, all = new Set<string>();
+  for (const { at, out } of doors) {
+    const seen = new Set<string>(), next: [number, number][] = [];
+    for (let k = STEP; k <= START; k += STEP) next.push([cell(at.x - k * out.x), cell(at.z - k * out.z)]);
+    for (let c = next.pop(); c; c = next.pop()) {
+      const [i, j] = c, x = (i + 0.5) * STEP, z = (j + 0.5) * STEP;
+      if (seen.has(key(i, j)) || Math.hypot(x - at.x, z - at.z) > DEEP || !indoors(x, z)) continue;
+      seen.add(key(i, j)), all.add(key(i, j));
+      next.push([i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]);
+    }
+  }
+  return (x: number, z: number) => all.has(key(cell(x), cell(z)));
 }
 
 /** Pairs for collision.ts `uncover`: a cell of its map, and the spots of it that are free, a bit each. */

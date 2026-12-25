@@ -36,6 +36,7 @@ import { lifts } from "../src/map/places/lifts.ts";
 import { BUILDINGS, matchBookable, type Manual } from "../src/booking/match.ts";
 import { interiorInfos } from "./interiorModels.ts";
 import { findWays, partyWalls, plans } from "./linkPlans.ts";
+import { scanWalls } from "./scanWalls.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
@@ -240,7 +241,7 @@ if (existsSync(DATA + "graph/campus.json")) {
   const floors = plans();
   findWays(floors, doors); // what stands at each link: node bake/links.ts lists them
   write("doors.json", JSON.stringify(doors));
-  write("party_walls.json", JSON.stringify(partyWalls(floors)));
+  write("party_walls.json", JSON.stringify({ ...partyWalls(floors), ...scanWalls(floors, doors) }));
   console.log("doors:", doors.filter((d) => !d.to).length, "outside,", doors.filter((d) => d.to).length / 2, "links");
 } else console.warn("WARNING no data/graph: doors.json not written, Explore has no doors to walk through");
 

@@ -1,12 +1,13 @@
 // Offline: the ground one can walk on under the exterior models (src/explore/under.ts) -> data/bin/under.bin, opened in Explore's outdoor
-// map of roofs (src/explore/collision.ts). Run after bake.ts and models.ts: node bake/under.ts
+// map of roofs (src/explore/collision.ts). Run after bake.ts (data/doors.json) and models.ts: node bake/under.ts
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { collisions } from "../src/explore/collision.ts";
-import { under } from "../src/explore/under.ts";
+import { behind, under } from "../src/explore/under.ts";
 import { inside } from "../src/geometry.ts";
 import { exteriorKind } from "../src/ui/settings/models.ts";
-import { modelGround, ROOT, T } from "./groundFit.ts";
+import type { Door } from "../src/explore/doors.ts";
+import { modelGround, read, ROOT, T } from "./groundFit.ts";
 import { plans } from "./linkPlans.ts";
 
 const LEVEL = 1.5; // m: how far off the ground a floor can lie and still be level with it
@@ -24,9 +25,12 @@ const p = plans(), spaces = p.all().flatMap((id) => {
     return { y, ring, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
   });
 });
-/** Whether a plan has a room or corridor there, level with the ground: some models stand open behind a door, and one gets in by the door. */
-const indoors = (x: number, z: number) => spaces.some((a) => x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && inside([x, z], a.ring) && Math.abs(a.y - T.y(x, z)) < LEVEL);
-const free = under(models.map((m) => m.tris), T.y), pairs = map.covered((x, z) => free(x, z) && !indoors(x, z));
+/** Whether a plan has a room or corridor there, level with the ground. A bridge's own floor can lie on such a plan too, so alone it shuts nothing. */
+const planned = (x: number, z: number) => spaces.some((a) => x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && inside([x, z], a.ring) && Math.abs(a.y - T.y(x, z)) < LEVEL);
+const free = under(models.map((m) => m.tris), T.y);
+const doors: Door[] = existsSync(ROOT + "data/doors.json") ? read("data/doors.json") : []; // no graph yet: bake.ts writes none
+const shut = behind(doors.filter((d) => !d.to), (x, z) => free(x, z) && planned(x, z));
+const pairs = map.covered((x, z) => free(x, z) && !shut(x, z));
 const head = Buffer.from("{}  "), len = Buffer.alloc(4); // four bytes, so that the body starts on a multiple of four
 len.writeUInt32LE(head.length);
 const gz = gzipSync(Buffer.concat([len, head, Buffer.from(Uint32Array.from(pairs).buffer)]), { level: 9 });

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
 import { leadsBack, pushes, toward, wallSide, type Door, type Threshold } from "../doors.ts";
-import { opened, partitions } from "../indoor/walking/partitions.ts";
+import { opened, partitions, reveals } from "../indoor/walking/partitions.ts";
 import { linkAt } from "./shut.ts";
 
 /** A floor 10 m square round (x, 0): one inner wall, then the outer ones from index 4 on. */
@@ -30,6 +30,19 @@ test("an opening is cut out of the wall it stands in, and the other walls stay",
   assert.deepEqual(o.from, [0, 4, 8, 8, 12, 16]);
   near(o.walls[11], -gap.half), near(o.walls[13], gap.half);
   assert.equal(opened(a.walls, a.walls.length, []).shell, a.walls.length, "a plan without outer walls has none left either");
+});
+
+test("an opening leaves no scrap of a wall that stands alone, only one that another wall meets", () => {
+  const gap = { x: 0, z: 0, rot: 0, half: 1 }, wall = [-3, 0, 1.2, 0], left = (...walls: number[]) => opened(new Float32Array(walls), walls.length, [gap]).from;
+  assert.deepEqual(left(...wall), [0]);
+  assert.deepEqual(left(...wall, 1.2, 0, 1.2, 3), [0, 0, 4]);
+});
+
+test("a wider opening takes the walls across it, not one along its side; and a cut wall gets an end from face to face", () => {
+  const gap = { x: 0, z: 0, rot: 0, half: 1, wide: 0.4, deep: 1 }, faces = [-3, 0, 3, 0, -3, 0.2, 3, 0.2], along = [1.2, -0.8, 1.2, 0.8];
+  const { walls } = opened(new Float32Array([...faces, ...along]), 12, [gap]);
+  assert.deepEqual([...walls].map((v) => Math.round(v * 10) / 10), [-3, 0, -1.4, 0, 1.4, 0, 3, 0, -3, 0.2, -1.4, 0.2, 1.4, 0.2, 3, 0.2, ...along]);
+  assert.deepEqual(reveals(walls, [gap]).map((r) => r.flat().map((v) => Math.round(v * 10) / 10 + 0)), [[-1.4, 0, -1.4, 0.2], [1.4, 0, 1.4, 0.2]]);
 });
 
 test("ends along the shared wall go through it square, others are left alone", () => {

@@ -3,6 +3,7 @@ import type { BBox, BuildingFile, Floor, Point, Primitive } from "../../../schem
 import { Batch, CONTEXT, FURNITURE, inside, rings, roles, toWorld, unionBBox, type Xform } from "../geometry.ts";
 import type { Room } from "./floors.ts";
 import { cutaway, type Cutaway } from "./plan/cutaway.ts";
+import { atOutline } from "./plan/pastOutline.ts";
 import { sided } from "./plan/shade.ts";
 import type { Area } from "./selection/underTap.ts";
 
@@ -21,6 +22,7 @@ export const WALL_H = 1.2; // interior wall height, low so rooms stay readable f
 export const SHELL_H = 3.6;
 export const SILL = 1; // solid wall under a walked floor's windows (interior/walkClip.ts)
 const BLOCK_H = 8; // context buildings with no floorplan
+const SCRAP = 0.2; // m, a wall shorter than this stands on its own nowhere
 const OPEN_TOL = 0.03, MIN_WALL = 0.03; // m: an edge this close to a neighbour's is shared; shorter wall runs are slivers (a door jamb is as short as its wall is thick, 0.04 or more)
 /** m, longest side of a hole in a space that is a pillar, and least of one that is an opening onto the storey below. */
 export const PILLAR_MAX = 1.2, VOID_MIN = 3;
@@ -48,7 +50,8 @@ export function planFilter(floor: Floor) {
 
 /**
  * Parts of each space outline (page pt) to wall: those no other space's edge lies on. The plan draws a wall as a gap
- * its thickness wide between two spaces; spaces drawn edge to edge have no wall there (a doorway, a counter, open seating).
+ * its thickness wide between two spaces; spaces drawn edge to edge have no wall there (a doorway, a counter, open seating),
+ * nor has one whose outline comes back along itself: a line the plan draws across it.
  */
 export function wallRuns(polys: Point[][], mpp: number): [Point, Point][][] {
   const tol = OPEN_TOL / mpp, min = MIN_WALL / mpp;
@@ -57,7 +60,8 @@ export function wallRuns(polys: Point[][], mpp: number): [Point, Point][][] {
     return { k, c, d, box: [Math.min(c[0], d[0]) - tol, Math.min(c[1], d[1]) - tol, Math.max(c[0], d[0]) + tol, Math.max(c[1], d[1]) + tol] };
   }));
   const runs: [Point, Point][][] = polys.map(() => []);
-  for (const { k, c: a, d: b, box } of all) {
+  for (const edge of all) {
+    const { k, c: a, d: b, box } = edge;
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (len < 1e-9) continue;
     const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
@@ -66,9 +70,10 @@ export function wallRuns(polys: Point[][], mpp: number): [Point, Point][][] {
     const at = (t: number): Point => [a[0] + ux * t, a[1] + uy * t];
     const cover: number[][] = [];
     for (const o of all) {
-      if (o.k === k || o.box[0] > box[2] || o.box[2] < box[0] || o.box[1] > box[3] || o.box[3] < box[1]) continue;
+      if (o === edge || o.box[0] > box[2] || o.box[2] < box[0] || o.box[1] > box[3] || o.box[3] < box[1]) continue;
       // a long edge can drift out of tolerance at its far end: keep the stretch within it, unless the edge crosses this one
       const c = along(o.c), run = along(o.d) - c, from = off(o.c), drift = off(o.d) - from;
+      if (o.k === k && run > -0.95 * Math.hypot(run, drift)) continue; // its own outline: only the way back
       let s = 0, e = 1;
       if (Math.abs(from) > tol || Math.abs(from + drift) > tol) {
         if (Math.abs(drift) > 0.05 * Math.abs(run)) continue;
@@ -87,7 +92,11 @@ export function wallRuns(polys: Point[][], mpp: number): [Point, Point][][] {
       t = Math.max(t, hi);
     }
   }
-  return runs;
+  // a step in the line where two open spaces meet leaves a scrap that no other wall touches
+  const ends = new Map<string, { r: [Point, Point]; p: Point }[]>(), cell = (p: Point, i = 0, j = 0) => `${Math.floor(p[0] / tol) + i},${Math.floor(p[1] / tol) + j}`;
+  for (const r of runs.flat()) for (const p of r) ends.get(cell(p))?.push({ r, p }) ?? ends.set(cell(p), [{ r, p }]);
+  const met = (r: [Point, Point], p: Point) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => ends.get(cell(p, i, j))?.some((o) => o.r !== r && Math.hypot(p[0] - o.p[0], p[1] - o.p[1]) < tol)));
+  return runs.map((list) => list.filter((r) => Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]) >= SCRAP / mpp || r.some((p) => met(r, p))));
 }
 
 /** Holes the plan cuts in a space, page pt: `polygon` is only the largest ring of its shape. A pillar's is left out (a prop), and a
@@ -155,10 +164,12 @@ export function floorAreas(floor: Floor, x: Xform): BakedArea[] {
       return step[0] || step[1] ? step : [];
     });
   };
-  const plate = new Set(floor.features.filter((f) => f.kind === "floor_outline").flatMap((f) => f.shapeIds));
+  const ids = new Set(floor.features.filter((f) => f.kind === "floor_outline").flatMap((f) => f.shapeIds));
+  const plate = floor.primitives.flatMap((p) => (p.kind === "path" && ids.has(p.id) ? rings(p.commands) : [])), parts = atOutline(plate, x.mpp);
   return [
-    ...[...floor.spaces].sort((a, b) => size(a.polygon) - size(b.polygon)).map((s) => ({ ...(s.label && s.kind !== "corridor" && { id: s.id }), ...(s.label && { label: s.label }), kind: s.kind, steps: steps(s.polygon) })),
-    ...floor.primitives.flatMap((p) => (p.kind === "path" && plate.has(p.id) ? rings(p.commands) : [])).map((r) => ({ steps: steps(r) })),
+    ...[...floor.spaces].sort((a, b) => size(a.polygon) - size(b.polygon)).flatMap((s) => (s.kind === "corridor" ? parts(s.polygon) : [s.polygon])
+      .map((ring) => ({ ...(s.label && s.kind !== "corridor" && { id: s.id }), ...(s.label && { label: s.label }), kind: s.kind, steps: steps(ring) }))),
+    ...plate.map((r) => ({ steps: steps(r) })),
   ];
 }
 

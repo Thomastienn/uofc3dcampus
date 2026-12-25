@@ -14,12 +14,13 @@ import { without } from "./surfaces/faces";
 import { tallScene } from "./tallScene";
 import type { Tall } from "./tallData";
 import { navigation } from "./walking/navigation";
+import { mouths } from "./walking/strays";
 import { whereabouts } from "./where";
 import type { Fixture } from "./lighting";
-import { bars, blind, extended, gone, inWay, joints, meets, nudge, open, openings, thresholds as endings } from "../links/passage";
+import { atEnd, bars, blind, extended, gone, inWay, joints, meets, nudge, open, openings, thresholds as endings } from "../links/passage";
 import { portals, shaft } from "../links/portal";
 import { linkAt, shutDoors } from "../links/shut";
-import { opened, shellStart, type Opening } from "./walking/partitions";
+import { opened, outerWalls, shellStart, type Opening } from "./walking/partitions";
 import { readyFinishes } from "./surfaces/textures/finishes";
 import { CEILING } from "./surfaces/slabs";
 import { shafts } from "../stairs/shaft";
@@ -45,7 +46,7 @@ function isolate(b: Built, f: BuiltFloor, show: boolean) {
  *  ENG floor 01 is walked through the Engineering hall (explore/hall) instead of the plan's closed rooms 122 and 135.
  *  Other halls keep the plan and are dressed on it (explore/dressing).
  *  Built in steps (paced.ts), and in the scene only with the last one: a build given up half way leaves nothing behind.
- *  `passed`: openings to cut besides the links' own. `party`: its outer walls with another building right behind (data/party_walls.json). `doors`: the floor's own, `name(code)`: what a link's sign says, `use(room)`: what a room's sign says under its number. `wells`: the building's stairs, to walk on; without them they are scenery. */
+ *  `passed`: openings to cut besides the links' own. `party`: its outer walls with another building right behind, a scan's walls that stand in one (data/party_walls.json). `doors`: the floor's own, `name(code)`: what a link's sign says, `use(room)`: what a room's sign says under its number. `wells`: the building's stairs, to walk on; without them they are scenery. */
 export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: ReturnType<typeof walkClip>, lights: Fixture[], spaces: Tall[], doors: Door[], name: (code: string) => string, use: (room: string) => string | undefined, passed: Opening[] = [], party: number[] = [], wells: Well[] = []) {
   const level = HALL_LEVELS[f.id], cut = level != null && f.walls ? hallCut(f.id) : null;
   const parts = new THREE.Group(), dressed = dress(b, { ...f, group: parts }, spaces); // `parts`: what is built, until the last step
@@ -57,6 +58,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const nav = navigation(shown, graph, cut ? obstacles(level) : dressed?.obstacles, through);
   yield;
   const base = dressed?.shown ?? f, spread = own === base ? wide : widened(base), plan = spread.f, walls = plan.walls ?? new Float32Array(), shell = shellStart(plan);
+  const past = shell === walls.length ? party : [], box = outerWalls(shown); // of a scan
   const thresholds = doors.filter((d) => !open(d)).map((d) => (d.to && wallSide(nav, d, walls, shell)) || indoorSide(nav, d));
   const links = thresholds.filter((t) => t.door.to).map((t) => linkAt(t, name(t.door.to!.split("/")[0]), walls, shell, nav.world));
   const gaps = [...links.map((l) => l.gap), ...through.flatMap(openings), ...passed];
@@ -75,14 +77,14 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const none = (i: number) => !!(tall?.open(i) || dressed?.glazed(spread.from(i))), bareWall = (i: number) => none(i) || !!spread.solid(i); // no facade there
   const held = (l: Fixture) => [-0.5, 0, 0.5].every((k) => !holes.ceiling.some((h) => within(h, l.x + k * l.length * Math.cos(l.yaw), l.z - k * l.length * Math.sin(l.yaw)))); // no lamp half over a stairwell
   const lit = (l: Fixture) => held(l) && (cut && f.id === HALL_FLOOR ? !cut.inside(l.x, l.z) : true) && (tall?.lit(l.x, l.z) ?? true) && (dressed?.lit(l.x, l.z) ?? true);
-  const outerGaps = through.flatMap(endings), left = opened(walls, shell, gaps, outerGaps);
+  const outerGaps = [...through.flatMap(endings), ...mouths(shown.areas, box)], left = opened(walls, shell, gaps, outerGaps);
   const framed = dressed ? { ...graph, nodes: graph.nodes.filter((n) => n.floorId !== f.id || n.kind !== "door" || !dressed.replaces(...n.point)) } : graph;
   yield;
   const from = parts.children.length, hall = cut && buildHall(f.y), undress = dressed?.build((id) => holesIn(wells, id)), dressing = parts.children.slice(from);
   yield;
   const where = whereabouts(own, graph, nav.world);
   yield;
-  const decor = decorate(shown, framed,lights.filter(lit), cut ?? undefined, { holes: tall?.holes ?? [], open: (i) => none(i) || !!wide.solid(i), solid: blind(left, (i) => (none(i) ? 0 : spread.solid(i))) }, gaps, {
+  const decor = decorate(shown, framed,lights.filter(lit), cut ?? undefined, { holes: tall?.holes ?? [], open: (i) => none(i) || !!wide.solid(i), solid: blind(left, (i) => (none(i) ? 0 : spread.solid(i))), past }, gaps, {
     where: { code: b.id, name: b.name, level: f.level }, use, exits: doors.filter((d) => !d.to && !ways.some((w) => bars(w, d))),
     links: [...links.map((l) => ({ name: l.name, at: l, inner: l.t.door.inner })), ...ways.map(({ door, way }) => ({ name: name(door.to!.split("/")[0]), at: way, inner: door.inner }))],
   }, holes, outerGaps);
@@ -145,6 +147,8 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   return {
     show, join, among, ways, stairs,
     b, f, shown, nav, where, thresholds, portal, start: { x: 0, z: 0, bearing: 0 }, location: locationOf(b, f),
+    /** Whether p is where this scan ends in the next building (atEnd), but for the ways there: those have their own line. */
+    ends: (p: { x: number; z: number }) => atEnd(box, past, p) && !through.some((w) => inWay(w, p.x, p.z)),
     pit: [...cut ? [cut.ground] : [], ...tall?.pit ?? []],
     dispose() {
       show(false);
