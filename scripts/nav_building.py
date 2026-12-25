@@ -12,9 +12,10 @@ from shapely.geometry import LineString, Point
 
 import nav_guess
 from nav_access import STAFF
-from nav_centre import SEG, axis, lay, mend
+from nav_axis import axis, mend
 from nav_doors import DOOR_MIN, OPEN, WALK, both, doorway, openings, outlines, side, true_halls
 from nav_geometry import bends, facing, lookout, on_top, polygon, shared_wall, step_lines, treads
+from nav_lines import SEG, lay
 
 WALL = 0.5  # m, gap between neighbouring space polygons still counted as one wall
 THICK = 2.0  # m, the thickest wall between a room and what it opens into, for a room that would have no way in otherwise

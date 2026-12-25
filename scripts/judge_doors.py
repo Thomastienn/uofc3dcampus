@@ -29,8 +29,8 @@ import build_layout
 import nav_entrances
 import nav_guess
 import predict
+from nav_axis import axis, mend
 from nav_building import EXIT_GAP, THICK, WALL, by_hand
-from nav_centre import axis, mend
 from nav_doors import DOOR_MIN, WALK, openings, outlines
 from nav_geometry import shared_wall
 

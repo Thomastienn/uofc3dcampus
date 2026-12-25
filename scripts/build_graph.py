@@ -46,19 +46,16 @@ from shapely.geometry import LineString, Polygon
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_layout  # noqa: E402  lat/lon -> world metres
 import nav_building  # noqa: E402  one building's graph
-import nav_campus  # noqa: E402  walkways, exits and building links between buildings
 import nav_access  # noqa: E402  which doors are locked
 import nav_closed  # noqa: E402  walks across closed construction areas
-import nav_doors  # noqa: E402  which openings are doorways
 import nav_entrances  # noqa: E402  where the doors to outside are
 import nav_geometry  # noqa: E402  floor plan geometry
-import nav_guess  # noqa: E402  where a door no source draws is
 import nav_osm  # noqa: E402  what OSM says about the walk
 import nav_plazas  # noqa: E402  straight walks over plazas
 import terrain  # noqa: E402  ground heights, as the viewer draws them
 from fetch_amenities import closed_areas  # noqa: E402
 from nav_building import build  # noqa: E402
-from nav_campus import campus  # noqa: E402
+from nav_campus import campus  # noqa: E402  walkways, exits and building links between buildings
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -70,8 +67,8 @@ def input_hashes():
     """{file name: sha256} of every file the graph is built from, this script, its nav_*.py and build_layout.py included."""
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
     files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "osm_all.json", "terrain.json", "ramps.json", "access.json", "graph_manual.json", "map_layers.json", "ref/indoor_routes.json")] + \
-        [DATA / b["file"] for b in index] + [Path(__file__)] + \
-        [Path(m.__file__) for m in (build_layout, terrain, nav_geometry, nav_building, nav_guess, nav_doors, nav_entrances, nav_campus, nav_access, nav_closed, nav_osm, nav_plazas)]
+        [DATA / b["file"] for b in index] + [Path(m) for m in (__file__, build_layout.__file__, terrain.__file__)] + \
+        sorted(Path(__file__).parent.glob("nav_*.py"))
     return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None for f in files}
 
 
