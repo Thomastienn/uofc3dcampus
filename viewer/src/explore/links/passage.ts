@@ -144,6 +144,21 @@ export function across(w: Way, { x, z }: Point) {
   return s > 0.12 && s < Math.max(w.stretches[0].far, 0) + LOBBY && w.stretches.some((r) => t > r.t[0] - 0.1 && t < r.t[1] + 0.1);
 }
 
+const TOUCH = 0.3; // m from a wall to whoever pushes against it
+/** Whether p stands at the end of a scan's plan, its box `outer`, where the rooms of the next building go on (`past`, the stretches
+ *  not drawn): nothing is seen there, so whoever goes on walks that building. */
+export function atEnd(outer: ArrayLike<number>, past: ArrayLike<number>, { x, z }: Point) {
+  const touches = (walls: ArrayLike<number>) => {
+    for (let i = 0; i < walls.length; i += 4) {
+      const ax = walls[i], az = walls[i + 1], dx = walls[i + 2] - ax, dz = walls[i + 3] - az;
+      const k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      if (Math.hypot(x - ax - k * dx, z - az - k * dz) < TOUCH) return true;
+    }
+    return false;
+  };
+  return past.length > 0 && touches(outer) && touches(past);
+}
+
 /** Whether an outside door of the floor stands in a way: whoever goes that way does not go out by it. */
 export function bars({ way, door: { to } }: Joint, { at, out }: Door) {
   const [t, s] = local(way, at.x, at.z);

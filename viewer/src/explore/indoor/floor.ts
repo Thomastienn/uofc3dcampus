@@ -16,10 +16,10 @@ import type { Tall } from "./tallData";
 import { navigation } from "./walking/navigation";
 import { whereabouts } from "./where";
 import type { Fixture } from "./lighting";
-import { bars, blind, extended, gone, inWay, joints, meets, nudge, open, openings, thresholds as endings } from "../links/passage";
+import { atEnd, bars, blind, extended, gone, inWay, joints, meets, nudge, open, openings, thresholds as endings } from "../links/passage";
 import { portals, shaft } from "../links/portal";
 import { linkAt, shutDoors } from "../links/shut";
-import { opened, shellStart, type Opening } from "./walking/partitions";
+import { opened, outerWalls, shellStart, type Opening } from "./walking/partitions";
 import { readyFinishes } from "./surfaces/textures/finishes";
 import { CEILING } from "./surfaces/slabs";
 import { shafts } from "../stairs/shaft";
@@ -57,6 +57,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const nav = navigation(shown, graph, cut ? obstacles(level) : dressed?.obstacles, through);
   yield;
   const base = dressed?.shown ?? f, spread = own === base ? wide : widened(base), plan = spread.f, walls = plan.walls ?? new Float32Array(), shell = shellStart(plan);
+  const past = shell === walls.length ? party : [], box = outerWalls(shown); // of a scan
   const thresholds = doors.filter((d) => !open(d)).map((d) => (d.to && wallSide(nav, d, walls, shell)) || indoorSide(nav, d));
   const links = thresholds.filter((t) => t.door.to).map((t) => linkAt(t, name(t.door.to!.split("/")[0]), walls, shell, nav.world));
   const gaps = [...links.map((l) => l.gap), ...through.flatMap(openings), ...passed];
@@ -82,7 +83,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   yield;
   const where = whereabouts(own, graph, nav.world);
   yield;
-  const decor = decorate(shown, framed,lights.filter(lit), cut ?? undefined, { holes: tall?.holes ?? [], open: (i) => none(i) || !!wide.solid(i), solid: blind(left, (i) => (none(i) ? 0 : spread.solid(i))), past: shell === walls.length ? party : [] }, gaps, {
+  const decor = decorate(shown, framed,lights.filter(lit), cut ?? undefined, { holes: tall?.holes ?? [], open: (i) => none(i) || !!wide.solid(i), solid: blind(left, (i) => (none(i) ? 0 : spread.solid(i))), past }, gaps, {
     where: { code: b.id, name: b.name, level: f.level }, use, exits: doors.filter((d) => !d.to && !ways.some((w) => bars(w, d))),
     links: [...links.map((l) => ({ name: l.name, at: l, inner: l.t.door.inner })), ...ways.map(({ door, way }) => ({ name: name(door.to!.split("/")[0]), at: way, inner: door.inner }))],
   }, holes, outerGaps);
@@ -145,6 +146,8 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   return {
     show, join, among, ways, stairs,
     b, f, shown, nav, where, thresholds, portal, start: { x: 0, z: 0, bearing: 0 }, location: locationOf(b, f),
+    /** Whether p is where this scan ends in the next building (atEnd), but for the ways there: those have their own line. */
+    ends: (p: { x: number; z: number }) => atEnd(box, past, p) && !through.some((w) => inWay(w, p.x, p.z)),
     pit: [...cut ? [cut.ground] : [], ...tall?.pit ?? []],
     dispose() {
       show(false);

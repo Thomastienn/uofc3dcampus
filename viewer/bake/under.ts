@@ -28,7 +28,8 @@ const p = plans(), spaces = p.all().flatMap((id) => {
 /** Whether a plan has a room or corridor there, level with the ground. A bridge's own floor can lie on such a plan too, so alone it shuts nothing. */
 const planned = (x: number, z: number) => spaces.some((a) => x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && inside([x, z], a.ring) && Math.abs(a.y - T.y(x, z)) < LEVEL);
 const free = under(models.map((m) => m.tris), T.y);
-const shut = behind((read("data/doors.json") as Door[]).filter((d) => !d.to), (x, z) => free(x, z) && planned(x, z));
+const doors: Door[] = existsSync(ROOT + "data/doors.json") ? read("data/doors.json") : []; // no graph yet: bake.ts writes none
+const shut = behind(doors.filter((d) => !d.to), (x, z) => free(x, z) && planned(x, z));
 const pairs = map.covered((x, z) => free(x, z) && !shut(x, z));
 const head = Buffer.from("{}  "), len = Buffer.alloc(4); // four bytes, so that the body starts on a multiple of four
 len.writeUInt32LE(head.length);

@@ -8,7 +8,7 @@ import { partitions } from "../indoor/walking/partitions.ts";
 import { slabPlan } from "../indoor/surfaces/slabs.ts";
 import type { Way } from "./classify.ts";
 import { triangles, without } from "../stairs/wells.ts";
-import { across, bars, blind, extended, gone, hull, inWay, joints, meets, nudge, openings, rise } from "./passage.ts";
+import { across, atEnd, bars, blind, extended, gone, hull, inWay, joints, meets, nudge, openings, rise } from "./passage.ts";
 
 /** Out of the east wall of a floor 10 m square round (0, 0), 4 m wide, with 1 m between the plans. */
 const way: Way = { kind: "open", x: 5.5, z: 0, ux: 1, uz: 0, step: 0, stretches: [{ t: [-2, 2], near: -0.5, far: 0.5, sides: [[-0.5, 0.5], [-0.5, 0.5]] }] };
@@ -30,6 +30,14 @@ test("a scan's box and walls stop where the building a link joins to it begins, 
   assert.deepEqual(all.slice(0, 4), [12, 2, 14, 2]);
   assert.equal(all.length, 16, "and the three sides of the box that reach there");
   assert.ok(Math.min(...xs) > 10.5, `the scan's own hall lost a wall at ${Math.min(...xs)}`);
+});
+
+test("whoever pushes against the end of a scan that is not drawn goes on into the next building", () => {
+  const past = [5, -2, 5, 3, 1, -5, 1, 0]; // a stretch of its box, and one of its inner walls
+  assert.ok(atEnd(outer, past, { x: 4.74, z: 0 }));
+  assert.ok(!atEnd(outer, past, { x: 4.74, z: 4 }), "where the box is drawn it is a wall");
+  assert.ok(!atEnd(outer, past, { x: 1.1, z: -2 }), "an inner wall is no end");
+  assert.ok(!atEnd(outer, [], { x: 4.74, z: 0 }));
 });
 
 test("a walker goes out through the whole width, and no further than the soft light", () => {
