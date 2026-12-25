@@ -20,6 +20,8 @@ export interface Actions {
   showAll(q: string): void;
   /** Pin only these of the shown spots, the ones open now; null: all of them again. */
   showOpen(open: Spot[] | null): void;
+  /** The shown spots again, in this order: the best place to go now first. */
+  showBest(spots: Spot[]): void;
   clearShown(): void;
   /** Resolves once the route is found, or found to have no way. */
   route(from: Spot, to: Spot): Promise<void>;

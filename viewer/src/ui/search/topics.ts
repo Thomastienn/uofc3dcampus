@@ -6,11 +6,13 @@ import type { Hue } from "../card/Disc";
 /** pins: places, each match on the map at once (ShownPanel); ask: a search put in the field; open: a panel. title: the list's, when not the label. */
 export type Topic = { label: string; icon: LucideIcon; hue: Hue; title?: string } & ({ pins: string } | { ask: string } | { open: "nearest" | "dates" });
 
+/** The Study topic's pins, listed best first (ShownPanel). */
+export const STUDY = "study";
 /** "staff " and "degree " end in a space: a name, a unit or a field is typed on after it. */
 export const TOPICS: Topic[] = [
   { label: "Food", pins: "food", icon: Utensils, hue: "orange" },
   { label: "Washrooms", pins: "washroom", icon: Toilet, hue: "purple" },
-  { label: "Study", title: "Study spots", pins: "study", icon: LampDesk, hue: "purple" },
+  { label: "Study", title: "Study spots", pins: STUDY, icon: LampDesk, hue: "purple" },
   { label: "Coffee", pins: "coffee", icon: Coffee, hue: "orange" },
   { label: "Parking", pins: "parking", icon: SquareParking, hue: "gray" },
   { label: "Events", ask: "events", icon: CalendarDays, hue: "pink" },

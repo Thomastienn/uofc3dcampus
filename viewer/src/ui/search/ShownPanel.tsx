@@ -5,14 +5,16 @@ import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Check, Clock } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { openAt, routeClock } from "../../campus/facts/hours/spotHours";
+import { useLibraryHours } from "../../libraryhours/LibraryToday";
 import { OpenNow, SpotItem } from "../../map/places/cards/SpotItem";
 import { notePlaces } from "../../route/start/recent";
 import { Header, size } from "../Header";
 import { actions, spotKey, ui, type UIState } from "../store";
 import { rowWords } from "./results";
-import { titleOf } from "./topics";
+import { studyOrder } from "./studyOrder";
+import { STUDY, titleOf } from "./topics";
 
 /** Rows shown at first and added by each tap on Show more: there are some 800 washrooms. */
 const ROWS = 20;
@@ -20,29 +22,37 @@ const ROWS = 20;
 const PEEK = 1;
 
 /** A topic's places (Shortcuts.tsx), or a search's (Show all on map), pinned all at once: its pins take clicks like tags; the spots
- *  listed too, nearest first, with whether each is open. */
-export function ShownPanel({ shown: { q, spots, open } }: { shown: NonNullable<UIState["shown"]> }) {
+ *  listed too, nearest first, with whether each is open. Study spots go best first once the user's position is known. */
+export function ShownPanel({ shown: { q, spots, open, best } }: { shown: NonNullable<UIState["shown"]> }) {
   const { facts, dining, osm, leaveAt, gps } = ui.get(); // App draws this again on every change
+  const hours = useLibraryHours(q === STUDY); // openAt takes them for the library's
   const [more, setMore] = useState(ROWS);
   const at = routeClock(), listed = open ?? spots, words = useMemo(() => rowWords(spots), [spots]);
+  const here = actions.here(), ranks = q === STUDY && !best && !!here;
+  useEffect(() => {
+    if (!ranks) return;
+    let live = true;
+    studyOrder(spots, here, at).then((o) => live && actions.showBest(o), (e) => console.warn("study spots stay nearest first", e));
+    return () => void (live = false);
+  }, [ranks, spots]); // not here: it is new on every fix, and rows must not move under a finger
   // the hours come in on their own time (facts, dining, osm)
   const [isOpen, known] = useMemo(() => {
     const states = spots.map((x) => openAt(x, at).state);
     return [spots.filter((_, i) => states[i] === "open"), states.some((x) => x !== "unknown")];
-  }, [spots, facts, dining, osm, leaveAt]);
+  }, [spots, facts, dining, osm, leaveAt, hours]);
   return (
     <VStack gap={2}>
       <VStack gap={2} data-peek>
-        <Header title={titleOf(q)} sub={`${spots.length} ${gps.fixed ? "found · nearest first" : "found · distances from the map's centre"}`} onClose={actions.clearShown} />
+        <Header title={titleOf(q)} sub={`${spots.length} ${best ? "found · best now first" : gps.fixed ? "found · nearest first" : "found · distances from the map's centre"}`} onClose={actions.clearShown} />
         {known && <HStack>
           <ToggleButton size={size} label="Open now" className="ui-filter" icon={<Clock size={16} />} pressedIcon={<Check size={16} />} isPressed={!!open} onPressedChange={(on) => (setMore(ROWS), actions.showOpen(on ? isOpen : null))}>{`Open now · ${isOpen.length}`}</ToggleButton>
         </HStack>}
       </VStack>
       <List density="compact">
         {listed.slice(0, more).map((x, i) => {
-          const own = openAt(x, at), hours = "kind" in x ? own : { ...own, building: false }; // a washroom has no hours but its building's
+          const own = openAt(x, at), said = "kind" in x ? own : { ...own, building: false }; // a washroom has no hours but its building's
           return <SpotItem key={spotKey(x)} r={x} {...words(x)} data-peek={i === Math.min(PEEK, listed.length - 1) ? "open" : undefined}
-            status={hours.state !== "unknown" && <OpenNow open={hours} at={at} />} onPick={() => (notePlaces([x]), actions.pickRoom(x))} />;
+            status={said.state !== "unknown" && <OpenNow open={said} at={at} />} onPick={() => (notePlaces([x]), actions.pickRoom(x))} />;
         })}
       </List>
       {!listed.length && <Text color="secondary" data-peek="open">None is open now.</Text>}
