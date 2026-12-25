@@ -5,6 +5,7 @@ import type { Traffic } from "../life/movers/cars/rush.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Prefs } from "../route/nav";
 import type { OutdoorMode, Pace } from "../route/prefs.ts";
+import type { OnTheWay } from "../route/stops/search.ts";
 import type { NearKind } from "../search";
 import type { Labels } from "./settings/labels.ts";
 import type { Models } from "./settings/models.ts";
@@ -39,6 +40,9 @@ export interface Actions {
   walksFrom<T extends Spot>(from: Spot | BuildingRef, to: T[], n: number): Promise<{ place: T; walk: { meters: number; seconds: number; start: Spot; end: Spot } }[]>;
   /** A route through several stops (at most route/tour.ts MAX_STOPS), or a round trip; `listed`: in this order, else the shortest. */
   tour(from: Spot, stops: Spot[], listed: boolean, loop: boolean): Promise<void>;
+  /** The `places` that add least to the walk from `from` through `stops`, each as a stop where it adds least and never after the last
+   *  one, with the minutes the route through it will say (route/stops/search.ts). */
+  detours: OnTheWay;
   /** The GPS fix as a start (routes snap it to the nearest corridor or walkway); null with no fix or off campus. */
   here(): Spot | null;
   /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/location/nearRooms.ts); [] when unsure. */

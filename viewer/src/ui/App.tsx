@@ -14,6 +14,7 @@ import { edited } from "../route/start/edited";
 import { size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { PanelGuard } from "./PanelGuard";
+import { sheetStop } from "./sheetStop";
 import { RoutePanel } from "../route/RoutePanel";
 import { SearchBar } from "./search/SearchBar";
 import { ShownPanel } from "./search/ShownPanel";
@@ -183,7 +184,7 @@ export function App() {
       if (o.top !== insets.top || o.bottom !== insets.bottom || o.left !== insets.left) ui.set({ insets });
       // from the panel's own top plus the room above it: the sheet may be scrolled, or still sliding in
       const stop = (part: Element | null | undefined, pad: number) => (rect && rect.height > 0 && part
-        ? Math.ceil(part.getBoundingClientRect().bottom - p!.getBoundingClientRect().top + parseFloat(getComputedStyle(p!.parentElement!).paddingTop) + pad) : 0);
+        ? sheetStop(part.getBoundingClientRect().bottom - p!.getBoundingClientRect().top + parseFloat(getComputedStyle(p!.parentElement!).paddingTop) + pad) : 0);
       const open = stop(p && [...p.querySelectorAll('[data-peek="open"]')].at(-1), OPEN_PAD), fold = stop(p?.querySelector("[data-peek]"), FOLD_PAD);
       setStops((o) => (o.card === card && o.open === open && o.fold === fold ? o : { card, open, fold }));
     };

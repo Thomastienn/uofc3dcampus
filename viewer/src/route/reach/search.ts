@@ -1,5 +1,6 @@
 // The reach map's search: from one spot to every node of the walking graph, each by the way the router would take there
 // (nav.ts prices), with what that walk is in metres and seconds. Pure (no DOM, no three.js) so it can be tested.
+import { atOnce, type Steps } from "../../paced.ts";
 import { Heap } from "../alt.ts";
 import { CLOSED, type Prices } from "../nav.ts";
 import { PACES, type Pace } from "../prefs.ts";
@@ -20,8 +21,11 @@ export interface Reach {
   free: (u: number, k: number) => boolean;
 }
 
+/** Nodes walked between two pauses: under a millisecond on a laptop. */
+const PAUSE = 512;
+
 /** closedAt: whether building b is closed for someone who gets to its door after this walk. */
-export function reachFrom(p: Prices, closedAt: (b: string, meters: number, seconds: number) => boolean): Reach {
+export function* reachSteps(p: Prices, closedAt: (b: string, meters: number, seconds: number) => boolean): Steps<Reach> {
   const { g, w, s, nodes } = p, n = g.n;
   const tree = () => ({ cost: new Float64Array(n).fill(Infinity), meters: new Float64Array(n).fill(Infinity), outside: new Float64Array(n), seconds: new Float64Array(n), barred: new Uint8Array(n) });
   // a room is priced as walked through on the way to others (`on`), and as entered when the walk ends there (`last`): two walks to keep
@@ -46,7 +50,8 @@ export function reachFrom(p: Prices, closedAt: (b: string, meters: number, secon
   while (heap.size) {
     const u = heap.pop();
     if (done[u]) continue;
-    done[u] = 1, order.push(u);
+    done[u] = 1;
+    if (order.push(u) % PAUSE === 0) yield;
     for (let k = g.start[u]; k < g.start[u + 1]; k++) {
       const v = g.to[k], closed = shut(u, k), sofar = on.cost[u] + (closed ? CLOSED : 0);
       if (nodes[v].kind === "space" && v !== s) step(last, u, k, v, sofar + p.enter(k), closed);
@@ -67,6 +72,9 @@ export function reachFrom(p: Prices, closedAt: (b: string, meters: number, secon
   return { p, cost: pick(on.cost, last.cost), meters: pick(on.meters, last.meters), outside: pick(on.outside, last.outside), seconds: pick(on.seconds, last.seconds), barred: pick(on.barred, last.barred),
     through, free: (u, k) => w[k] < Infinity && !p.locked(k) && !shut(u, k) };
 }
+
+/** The same in one go. */
+export const reachFrom = (...asked: Parameters<typeof reachSteps>) => atOnce(reachSteps(...asked));
 
 /** Minutes of each node's walk at this pace, as the route panel counts them before rounding; slip: how much slower walking
  *  outside is (Fastest on icy paths, prefs.ts). Infinity: no way, or barred. */

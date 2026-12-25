@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { page } from "../booking/worker.ts";
+import { placeQuery } from "../camera/link.ts";
 import type { Building } from "./building.ts";
 import { dress, pictured, shareCard, shareIndex } from "./share.ts";
 
@@ -31,6 +32,8 @@ test("a building, its floor as the Share button writes it, and a route", () => {
 test("a place says where it is; a name several places have says no building", () => {
   assert.deepEqual(card("?place=Tim+Hortons"), { name: "Tim Hortons", say: "Café in MacEwan Hall, floor 2.", pic: "MH" });
   assert.deepEqual(card("?place=Good+Earth+Coffeehouse"), { name: "Good Earth Coffeehouse", say: "Café on campus." });
+  const link = placeQuery({ kind: "cafe", name: "Tim Hortons", sub: "", x: -40, z: 12, floorId: "MH/F02" });
+  assert.deepEqual([link.includes("%40"), card(link), card(`?from=MS+205&${link.slice(1).replace("place", "to")}`)!.name], [true, card("?place=Tim+Hortons"), "Walk from MS 205 to Tim Hortons"], "a link's spot and floor are no part of the name");
   assert.match(card("?place=Lot+10")!.say, /^Parking\. Flat rate: \$10\.50 a day/);
   for (const [k, t] of Object.entries(index.things)) assert.ok(t.say.length <= 200 && !t.say.includes(".."), `${k}: ${t.say}`);
 });

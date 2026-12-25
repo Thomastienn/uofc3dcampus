@@ -16,6 +16,7 @@ export const MAP_MODES = {
   seats: ["Seats", "Classroom seats in each building", "life"],
   parking: ["Parking", "Who can park in each lot", "life"],
   washrooms: ["Washrooms", "Classroom seats for each washroom", "life"],
+  indoors: ["Indoor links", "Same colour: joined indoors", "land"],
   faculty: ["Faculty", "Faculty offices in each building", "land"],
   year: ["Year built", "When each building was first completed", "land"],
   height: ["Height", "How tall each building is", "land"],
@@ -42,6 +43,8 @@ const FACULTIES: Record<string, string> = {
 };
 const SEVERAL = "#2b3247";
 const LATER = "#f2b33d";
+/** The groups of buildings joined indoors, the largest first: three at most today, six in a past year (1969). */
+const JOINED = ["#3d7dd8", "#f2b33d", "#8a4fc0", "#1f9e8f", "#e58fc0", "#b8323f"];
 
 export interface Row { color: string; label: string }
 /** Classes by value: under each `to` (the last has none). */
@@ -85,10 +88,16 @@ export interface Facts {
   state: (b: string) => OpenState["state"]; dates: (b: string) => string[] | undefined; name: (b: string) => string | undefined; heightM: (b: string) => number | undefined;
   /** The modes made from findings, once in. */
   found?: FoundIndex["modes"] | null;
+  /** The buildings joined indoors (UIState.joined). */
+  joined?: string[][] | null;
   inside: (b: string) => string[] | undefined; count: (m: "study" | "food" | "seats", b: string) => number | undefined;
 }
-/** A building's colour in mode `m`. */
-export function colorOf(m: MapMode, b: string, f: Facts): string {
+/** A building's colour in mode `m`; null: it keeps its own look. */
+export function colorOf(m: MapMode, b: string, f: Facts): string | null {
+  if (m === "indoors") {
+    const i = f.joined?.findIndex((g) => g.includes(b)) ?? -1;
+    return i < 0 ? null : JOINED[i % JOINED.length];
+  }
   if (m === "open") return { open: OPEN, closed: CLOSED, unknown: UNKNOWN }[f.state(b)];
   if (m === "year") return pick(YEARS, yearBuilt(b, f.dates(b), f.name(b)));
   if (m === "study") return pick(STUDY, f.count(m, b));

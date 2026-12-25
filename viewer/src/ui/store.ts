@@ -183,6 +183,8 @@ export interface UIState {
   osm: OsmFacts | null;
   /** The map modes made from findings (findings/load.ts); null until first asked for. */
   foundModes: FoundIndex["modes"] | null;
+  /** The buildings joined indoors at the clock's hour, a list for each group (route/reach/joinedLayer.ts); null until the Indoor links map mode is first picked. */
+  joined: string[][] | null;
   /** The university's car parks (map/places/parking/parking.ts); null until loaded, or when the file is missing. */
   parking: Parking | null;
   /** The scene's clock (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season on very low. */
@@ -246,6 +248,7 @@ let state: UIState = {
   academic: null,
   osm: null,
   foundModes: null,
+  joined: null,
   parking: null,
   mood: { night: false, season: null },
   weather: "",

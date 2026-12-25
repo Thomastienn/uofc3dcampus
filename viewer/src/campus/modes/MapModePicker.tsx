@@ -11,7 +11,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, GraduationCap, History, LampDesk, Layers, Map, Maximize, Mountain, Navigation2, Square, Toilet, Utensils, X, Zap, type LucideIcon } from "lucide-react";
+import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, GraduationCap, History, LampDesk, Layers, Map, Maximize, Mountain, Navigation2, Square, Toilet, Utensils, Workflow, X, Zap, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { sceneDate } from "../../life/clock";
 import { loadIndex } from "../../findings/load";
@@ -25,7 +25,7 @@ import { GROUPS, isFound, legend, MAP_MODES, type MapMode } from "./mapModes";
 
 const TILES: Record<MapMode, [LucideIcon, Hue]> = {
   none: [Map, "gray"], open: [DoorOpen, "green"], study: [LampDesk, "purple"], food: [Utensils, "orange"], seats: [Armchair, "blue"], parking: [CircleParking, "gray"],
-  washrooms: [Toilet, "purple"], energy: [Zap, "orange"], faculty: [GraduationCap, "teal"], year: [CalendarDays, "red"], height: [Building2, "cyan"], ground: [Mountain, "green"],
+  washrooms: [Toilet, "purple"], indoors: [Workflow, "blue"], energy: [Zap, "orange"], faculty: [GraduationCap, "teal"], year: [CalendarDays, "red"], height: [Building2, "cyan"], ground: [Mountain, "green"],
 };
 /** Under a tile's name, where the name alone does not say what is coloured. */
 const HINTS: Partial<Record<MapMode, string>> = { seats: "in classrooms", parking: "who can park", washrooms: "seats for each", energy: "per m²", ground: "of the ground" };
@@ -83,14 +83,15 @@ export function MapModePicker({ s, weather, onHide }: { s: UIState; weather: boo
   );
 }
 
-/** What the colours on the map mean; "Open now" goes by the planned leave time when there is one (routeClock). */
+/** What the colours on the map mean; "Open now" and "Indoor links" go by the planned leave time when there is one (routeClock). */
 export function MapLegend({ s }: { s: UIState }) {
-  const later = s.mapMode === "open" && s.leaveAt !== null;
+  const open = s.mapMode === "open", later = (open || s.mapMode === "indoors") && s.leaveAt !== null;
+  const title = open && later ? "Open when you leave" : s.mapMode === "indoors" && s.joined?.length === 0 ? "No buildings joined indoors at this hour" : MAP_MODES[s.mapMode][1];
   return (
     <Card elevation="med" padding={2} className="ui-legend">
       <VStack gap={0.5}>
         <HStack gap={2} vAlign="start">
-          <StackItem size="fill"><Text weight="semibold">{later ? "Open when you leave" : MAP_MODES[s.mapMode][1]}</Text></StackItem>
+          <StackItem size="fill"><Text weight="semibold">{title}</Text></StackItem>
           <IconButton size="sm" variant="ghost" label="Back to the normal map" tooltip="Back to the normal map" icon={<X size={16} />} onClick={() => actions.setMapMode("none")} />
         </HStack>
         {later && <Text type="supporting" color="secondary" hasTabularNumbers>{leaveSay(new Date(s.leaveAt!), sceneDate(location.search))}</Text>}

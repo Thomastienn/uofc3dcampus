@@ -62,4 +62,11 @@ test("a car park is as public as its most open stalls", () => {
   assert.equal(hourSay(data("parking.json").publicAfter), "3:30 p.m."); // the legend's words until the file is in
 });
 
+test("buildings joined indoors share a colour, another group has its own, and one that stands alone keeps its look", () => {
+  const c = (b: string, joined: string[][] | null = [["A", "B"], ["C", "D"]]) => colorOf("indoors", b, facts({ joined }));
+  assert.ok(c("A") && c("C"));
+  assert.deepEqual([c("A") === c("B"), c("C") === c("D"), c("A") === c("C")], [true, true, false]);
+  assert.deepEqual([c("E"), c("A", []), c("A", null)], [null, null, null]);
+});
+
 test("the elevation legend's datum is the terrain's", () => assert.equal(DATUM_M, data("terrain.json").datumM));

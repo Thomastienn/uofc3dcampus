@@ -1,8 +1,9 @@
 // Links in the URL, in normal mode too (like ?quality): open a building, floor or place, set the camera, and for screenshots
 // and test runs switch things off and hide the overlay.
 //   ?b=MS&floor=2        select a building, then a floor by level or id
-//   ?place=MS 211        search and pick the first hit, as a user would
-//   ?from=MS 211&to=ST 140   a route, each end as search text (the first hit); to repeated
+//   ?place=MS 211        search and pick the first hit, as a user would; a shared place that is no room or building adds its spot and floor,
+//                        ?place=Elevator (MS) @40,-12,MS/F03 (placeText.ts)
+//   ?from=MS 211&to=ST 140   a route, each end written and found as ?place; to repeated
 //                        for more stops, in visiting order; &loop for a round trip. Places only, never route preferences.
 //                        A place found by nothing fills the search box with its text (ui.linkMiss).
 //   #cam=x,z,dist,pitch,bearing   the view: ground target (world metres), its distance, the camera's height angle above it
@@ -21,7 +22,8 @@ import { isHall } from "../explore/places.ts";
 import { MAX_STOPS } from "../route/tour.ts";
 import type { Actions } from "../ui/actions.ts";
 import { layerStep } from "../ui/back.ts";
-import { actions, isSpot, spotName, ui, type Hit, type Layer, type Spot } from "../ui/store.ts";
+import { findPlace, placeText, SPOT } from "./placeText.ts";
+import { actions, isSpot, ui, type Hit, type Layer, type Spot } from "../ui/store.ts";
 import { LABEL_KINDS, type Labels } from "../ui/settings/labels.ts";
 import { MODEL_KINDS, type Models } from "../ui/settings/models.ts";
 
@@ -80,26 +82,24 @@ export function readRoute(search: string): RouteLink | null {
 const isHere = (s: Spot) => "kind" in s && s.kind === "here";
 
 /** The query that opens place s; "" for the user's location. */
-export const placeQuery = (s: Spot) => (isHere(s) ? "" : `?${new URLSearchParams({ place: spotName(s) })}`);
+export const placeQuery = (s: Spot) => (isHere(s) ? "" : `?${new URLSearchParams({ place: placeText(s) })}`);
 
 /** The query that opens route r: its places only, never preferences. A start at the user's location is left out: the
  *  link is then the destination alone (?place). */
 export function routeQuery(r: { from: Spot; stops: Spot[]; to: Spot; loop: boolean }): string {
   if (isHere(r.from)) return placeQuery(r.to);
-  const q = new URLSearchParams({ from: spotName(r.from) });
-  for (const s of r.stops) q.append("to", spotName(s));
+  const q = new URLSearchParams({ from: placeText(r.from) });
+  for (const s of r.stops) q.append("to", placeText(s));
   return `?${q}${r.loop ? "&loop" : ""}`;
 }
 
-/** A route link's places as search finds them, the first hit as ?place does; miss: the first text found by nothing.
- *  shortcut: equal names (every Tim Hortons) find the one nearest the view, not the one shared; add the place's context
- *  to the text if that misleads. */
+/** A route link's places as ?place finds them (placeText.ts); miss: the first text found by nothing. */
 export function findRoute(l: RouteLink, search: Actions["search"]): { from: Hit; to: Hit[] } | { miss: string } {
-  const from = search(l.from)[0];
+  const from = findPlace(l.from, search, true);
   if (!from) return { miss: l.from };
   const to: Hit[] = [];
   for (const t of l.to) {
-    const h = search(t)[0];
+    const h = findPlace(t, search, true);
     if (!h) return { miss: t };
     to.push(h);
   }
@@ -164,11 +164,11 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
   }
 
   /** A link's place found by nothing: the search box opens with its text and says so. */
-  const missed = (text: string) => (console.warn(`link: nothing found for "${text}"`), routed(), ui.set({ linkMiss: text }));
+  const missed = (text: string) => (console.warn(`link: nothing found for "${text}"`), routed(), ui.set({ linkMiss: text.replace(SPOT, "") }));
 
-  /** ?place: search and pick the first hit. */
+  /** ?place: search and pick it. */
   function place(text: string) {
-    const hit = actions.search(text)[0];
+    const hit = findPlace(text, actions.search);
     if (!hit) return missed(text);
     return isSpot(hit) ? actions.pickRoom(hit) : actions.selectBuilding(hit.id);
   }
