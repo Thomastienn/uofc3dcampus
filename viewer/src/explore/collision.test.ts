@@ -52,3 +52,13 @@ test("walking along a wall that is not square to the map keeps its pace", () => 
     assert.ok(Math.min(...off) > 0.4 && Math.max(...off) < 0.65, `${deg} degrees: ${Math.min(...off)} to ${Math.max(...off)} m off it`);
   }
 });
+
+test("the ground under a roof is walked once it is uncovered, and the map keeps the roof", () => {
+  const w = collisions((f) => { f("A", 0, -10, 10, -10, 10, 10); f("A", 0, -10, 0, 10, 10, 10); });
+  assert.ok(w.move(5, -12, 0, 24).z < -10);
+  w.uncover(w.covered((x) => x > 3 && x < 7));
+  assert.ok(w.move(5, -12, 0, 24).z > 11.9, "through the passage");
+  assert.ok(w.move(1, -12, 0, 24).z < -10, "not beside it");
+  const { grid: g } = w;
+  assert.ok(g.cells[Math.floor((0 - g.z0) / g.step) * g.w + Math.floor((5 - g.x0) / g.step)]);
+});

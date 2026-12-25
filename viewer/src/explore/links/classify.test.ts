@@ -64,3 +64,14 @@ test("the start of the other's corridor on this plan ends in no wall; a jamb at 
   assert.deepEqual(turned(w).trim, [w.trim![1], w.trim![0]]);
   assert.equal(meet(stub(0.3), b, at, to)!.trim, undefined);
 });
+
+test("walls left standing across the way are found, up to a door or a room", () => {
+  const b = side(0.4, 30, 3), a = side(-20, 0, 2), walled = (x: number, more: Partial<Side> = {}) => ({ ...a, walls: [...Array.from(a.walls), x, -2, x, 2], ...more });
+  const w = meet(walled(-1), b, at, to)!;
+  near(w.x - w.clear![0], -1.1), assert.equal(w.clear![1], 0);
+  assert.deepEqual(turned(w).clear, [0, w.clear![0]]);
+  assert.equal(meet(a, b, at, to)!.clear, undefined);
+  assert.equal(meet({ ...a, walls: [...Array.from(a.walls), -1, -2, -1, -1.2] }, b, at, to)!.clear, undefined, "a stub at one side stays");
+  assert.equal(meet(walled(-1, { doors: [[-1, 0, Math.PI / 2, 1]] }), b, at, to)!.clear, undefined, "a wall with a door in it stays");
+  assert.equal(meet(walled(-4), b, at, to)!.clear, undefined, "so does one well inside");
+});

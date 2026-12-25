@@ -59,7 +59,8 @@ function slope(w: Way, building: string) {
     flat(ceiling, 0.9, h + CEILING, -length, h + CEILING, 0);
     for (const t of [t0, t1]) upright(t, -length, t, 0, [CEILING, CEILING], [h + CEILING, h + CEILING]);
     upright(t0, -length, t1, -length, [CEILING, CEILING], [h + CEILING, h + CEILING]);
-  } else upright(t0, 0, t1, 0, [Math.min(CEILING, h + CEILING), Math.min(CEILING, h + CEILING)], [Math.max(CEILING, h + CEILING), Math.max(CEILING, h + CEILING)]);
+  } else if (h < 0) flat(ceiling, 0.9, CEILING, -length, h + CEILING, 0);
+  else upright(t0, 0, t1, 0, [CEILING, CEILING], [h + CEILING, h + CEILING]);
   return [floor.mesh(maps.corridor), wall.mesh(maps.wall), ...ceiling.pos.length ? [ceiling.mesh(maps.ceiling)] : []];
 }
 
@@ -67,7 +68,7 @@ function slope(w: Way, building: string) {
 function veil(w: Way) {
   const parts = new Parts();
   for (const r of w.stretches) {
-    const [t0, t1] = r.t, from = Math.max(r.near, 0), to = Math.max(from, r.far) + LOBBY;
+    const [t0, t1] = r.t, from = 0, to = Math.max(r.near, r.far, 0) + LOBBY;
     const at = (t: number, y: number, s: number): V => { const [x, z] = world(w, t, s); return [x, y, z]; };
     const n = 6;
     for (let i = 0; i < n; i++) {
