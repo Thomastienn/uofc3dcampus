@@ -1,0 +1,29 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { under } from "./under.ts";
+
+type V = [number, number, number];
+const quad = (a: V, b: V, c: V, d: V) => [...a, ...b, ...c, ...a, ...c, ...d];
+/** Level, seen from above or from below. */
+const roof = (y: number, x0 = 0, z0 = 0, x1 = 10, z1 = 10) => quad([x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]);
+const ceiling = (y: number, x0 = 0, z0 = 0, x1 = 10, z1 = 10) => quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]);
+const wall = (x0: number, z0: number, x1: number, z1: number, y0 = 0, y1 = 3) => quad([x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0]);
+const flat = () => 0;
+
+test("one walks under a slab in the air, between its supports", () => {
+  const free = under([[...roof(4), ...ceiling(3), ...wall(0, 0, 0, 10), ...wall(10, 0, 10, 10)]], flat);
+  assert.ok(free(5, 5) && free(5, 0.2) && !free(0, 5) && !free(20, 20));
+});
+
+test("a slab too low to walk under, a hollow model and a closed one stay shut", () => {
+  assert.ok(!under([[...roof(2), ...ceiling(1.5)]], flat)(5, 5));
+  assert.ok(!under([roof(4)], flat)(5, 5), "only the back of a roof over it");
+  assert.ok(!under([[...roof(4), ...ceiling(3), ...wall(0, 0, 10, 0), ...wall(10, 0, 10, 10), ...wall(10, 10, 0, 10), ...wall(0, 10, 0, 0)]], flat)(5, 5));
+});
+
+test("heights count from the ground, and a neighbour's wall blocks as its own does", () => {
+  const slab = [...roof(4), ...ceiling(3)];
+  assert.ok(!under([slab], () => 1.5)(5, 5));
+  const free = under([slab, wall(-2, 5, 12, 5)], flat);
+  assert.ok(free(5, 2) && !free(5, 5) && free(5, 8));
+});

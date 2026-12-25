@@ -37,6 +37,7 @@ fi
 
 [[ ../data/bin/terrain.bin -nt ../data/terrain.json ]] || node bake/terrain.ts >>"$log" 2>&1 # missing (a checkout baked before this file existed) or older than its source
 [[ ../data/bin/feet.bin -nt ../data/terrain.json ]] || node bake/feet.ts >>"$log" 2>&1 # as above
+[[ -e ../data/bin/under.bin ]] || node bake/under.ts >>"$log" 2>&1 # missing: as above
 [[ -e ../data/course_index.json ]] || node bake/courses.ts >>"$log" 2>&1 # seconds, and never linked: it writes this worktree's data/
 [[ -e ../data/osm/elements.json ]] || node bake/osm.ts >>"$log" 2>&1 # as above
 [[ -e ../data/found/index.json ]] || node bake/findings.ts >>"$log" 2>&1 # as above; run it again after a change in data/findings
