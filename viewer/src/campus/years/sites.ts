@@ -40,7 +40,7 @@ export function constructionSites(st: Stage, campus: CampusScene, { grow, triang
     const s = b && shape(tris, b.base);
     if (!s) return null;
     yield;
-    // the crane: past the corner nearest the camera's side, so that it stands before the building, not behind it
+    // the crane: past the south-east corner, so that with north up it stands before the building, not behind it
     const c = Math.cos(s.turn), n = Math.sin(s.turn), world = (x: number, z: number) => [c * x - n * z, n * x + c * z];
     const [cx, cz] = world(s.x + (s.w * CELL) / 2, s.z + (s.h * CELL) / 2);
     let at = [cx, cz], best = -Infinity;

@@ -80,10 +80,10 @@ export const play = {
   },
   /** Goes on from the year shown; from the first one, when none is left or it ended. */
   start() {
-    const { facts, buildings, year: at } = ui.get();
+    const { facts, buildings, models, year: at } = ui.get();
     if (!facts || state.status === "playing") return;
     const again = state.status !== "paused" && (at === null || at >= THIS_YEAR - 1), from = again ? FIRST_YEAR : at!;
-    plan = schedule(from, THIS_YEAR, facts, buildings, still() ? 0 : BUILD);
+    plan = schedule(from, THIS_YEAR, facts, buildings, still() || !models.buildings ? 0 : BUILD);
     site.plan(plan);
     (t = 0), (year = from);
     state = { status: "playing", fresh: [] };
