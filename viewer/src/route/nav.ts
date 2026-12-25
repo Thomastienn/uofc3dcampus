@@ -145,7 +145,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
         for (let j = g.start[u]; j < g.start[u + 1]; j++) if (g.id[j] === i) w[j] = own(pr, j, p);
       }
   };
-  let onFloor: Map<string, number[]> | undefined; // each floor's corridor and outdoor nodes: stops on the way are resolved by the hundred
+  let onFloor: Map<string, number[]> | undefined; // each floor's corridor and outdoor nodes: stops on the way and meeting places are resolved by the hundred
   const resolve = (p: Place) => {
     let best = idx.get(p.id), d = Infinity;
     if (best !== undefined) return best;

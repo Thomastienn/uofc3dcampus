@@ -16,8 +16,8 @@ export const size = touch || matchMedia("(max-width: 640px)").matches ? "lg" : "
 const COPIED = "Link copied";
 
 /** Shares this page with `query` (camera/link.ts) for a URL: the device's share sheet where the browser has one, else
- *  the link is copied, which the button says for a moment. */
-function ShareButton({ title, query }: { title: string; query: string }) {
+ *  the link is copied. said: what came of it, for a moment, for the button to say. share: whether it went out. */
+export function useShare(title: string, query: string, text = `${title} on the UofC Map`) {
   const [said, setSaid] = useState("");
   useEffect(() => {
     if (!said) return;
@@ -25,11 +25,15 @@ function ShareButton({ title, query }: { title: string; query: string }) {
     return () => clearTimeout(t);
   }, [said]);
   const url = location.origin + location.pathname + query;
-  const copy = () => (navigator.clipboard?.writeText(url) ?? Promise.reject()).then(() => setSaid(COPIED), () => setSaid("Could not copy the link"));
+  const copy = () => (navigator.clipboard?.writeText(url) ?? Promise.reject()).then(() => (setSaid(COPIED), true), () => (setSaid("Could not copy the link"), false));
   // a cancelled share sheet says nothing; a refused one copies instead
-  const share = () => (navigator.share ? navigator.share({ title, text: `${title} on the UofC Map`, url }).catch((e) => (e?.name === "AbortError" ? undefined : copy())) : copy());
-  const label = said || "Share link";
-  return <IconButton size={size} label={label} tooltip={label} variant="ghost" icon={said === COPIED ? <Check size={18} /> : <Share2 size={18} />} onClick={share} />;
+  const share = (): Promise<boolean> => (navigator.share ? navigator.share({ title, text, url }).then(() => true, (e) => (e?.name === "AbortError" ? false : copy())) : copy());
+  return { said, copied: said === COPIED, share };
+}
+
+function ShareButton({ title, query }: { title: string; query: string }) {
+  const { said, copied, share } = useShare(title, query), label = said || "Share link";
+  return <IconButton size={size} label={label} tooltip={label} variant="ghost" icon={copied ? <Check size={18} /> : <Share2 size={18} />} onClick={share} />;
 }
 
 /** Panel title, optional subtitle, back, share (a link's query), the panel's own action and close buttons. */

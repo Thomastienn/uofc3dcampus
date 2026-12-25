@@ -62,6 +62,11 @@ function find(text: string, { buildings, things }: ShareIndex): Thing | null {
 /** The card of a link (camera/link.ts reads the same parameters); null for one that opens nothing we can name. */
 export function shareCard(search: string, index: ShareIndex): Thing | null {
   const q = new URLSearchParams(search), from = q.get("from"), stops = q.getAll("to");
+  if (q.has("meet")) { // route/meet/share.ts: a friend asked where they are, or the place found for those who said
+    const at = find((q.get("pick") ?? "").replace(/ @-?\d+,.*$/, ""), index);
+    return at ? { name: `Meet at ${at.name}`, say: "In the middle of everyone so far. See your way there, or add yourself.", pic: at.pic }
+      : { name: "Where are you?", say: "Say where you are, and see where to meet in the middle." };
+  }
   if (from && stops.length) {
     const start = find(from, index), end = find(stops.at(-1)!, index);
     const short = (t: Thing) => t.name.replace(/^Room /, "");

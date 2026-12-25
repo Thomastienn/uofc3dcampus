@@ -34,7 +34,7 @@ import type { Topic } from "./topics";
 /** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
 let missShown = "";
 
-export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onCourse, onEvent, onPerson, onDegree, onPulse, onDates, onNearest, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onPulse: () => void; onDates: (k: Kind | null) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
+export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onCourse, onEvent, onPerson, onDegree, onPulse, onDates, onNearest, onMeet, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onPulse: () => void; onDates: (k: Kind | null) => void; onNearest: () => void; onMeet: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef("");
@@ -145,7 +145,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
         </Card>
         {drops && (
           <Card elevation="med" padding={2} className="ui-drop">
-            {!n ? <Shortcuts onRoute={!!s.route} onTopic={open} onPlace={pick} onPulse={() => (done(), onPulse())} onNumbers={() => (done(), onNumbers())} /> : (
+            {!n ? <Shortcuts onRoute={!!s.route} onTopic={open} onPlace={pick} onPulse={() => (done(), onPulse())} onNumbers={() => (done(), onNumbers())} onMeet={() => (done(), onMeet())} /> : (
               <VStack gap={1}>
                 <VStack isScrollable className="ui-results" ref={results}>
                   {nothingMatches(q, dq, hits) ? (

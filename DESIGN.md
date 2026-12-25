@@ -259,6 +259,13 @@ With a fresh, sure fix on campus (`viewer/src/route/start/fresh.ts`), Directions
 - **Stops and alternatives** follow the player. Offer shortest or manual order for several stops. Show the trade-off beside each alternative.
 - **Route options** summarizes preference and pace when closed. A selector offers Best, Fastest, Indoors, Fewer stairs and Accessible. Explain each choice, then offer walking pace, Round trip and Fine-tune sliders.
 
+### Meet in the Middle
+Opened from More, or by a friend's link. It asks one thing, "Where are you?", over the whole screen on phones and in a 26rem dialog on desktop: Use my location in orange, then a search, and one line on who is in it already. Never ask for a second thing there.
+
+- **The answer** is the title ("Meet at Cinnzeo"), then its open state and when all are there, then a row per person with their minutes, "You" in semibold. Two buttons: Send is orange while the others have something else, then Directions is. What to meet at and the other places wait under them.
+- **People** are told apart by number first, then by colour (`viewer/src/route/meet/live.ts` WHO): route orange, teal, purple, magenta, slate, never walker blue. The same disc stands on the question, in the rows and on the map.
+- **Their ways** are lines in those colours in a white edge, each next person's wider and under the last, so a stretch walked together shows every colour. The place has the orange pin.
+
 ### Explore 3D
 
 The Explore 3D pill sits above the main campus controls when browsing without a selection, route or drone. Start at eye level and keep the centre clear. Back to map (with a back arrow) and Teleport sit at top left, help and Hide controls at top right. Every button over the scene is a pill. Back to map returns to the previous camera and selection.

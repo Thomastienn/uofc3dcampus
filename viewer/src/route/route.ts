@@ -24,6 +24,7 @@ import { placeWalks } from "./walks";
 import { joinedLayer } from "./reach/joinedLayer";
 import { reachLayer } from "./reach/layer";
 import { reach } from "./reach/live";
+import { meetLayer } from "./meet/layer";
 
 const empty: NavGraph = { nodes: [], edges: [] };
 const AVOID_M = 40; // "Avoid ahead" avoids this much of the route ahead of the walker
@@ -221,6 +222,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
   const { endsOf, ...walks } = placeWalks(campusFinder, navPlace);
   reachLayer({ scene, redraw }, campus, campusFinder, navPlace, hooks.look);
   joinedLayer({ scene, redraw }, campus, campusFinder);
+  meetLayer({ scene, redraw }, campus, campusFinder, endsOf, hooks.frame);
 
   return {
     to: (from: Spot, to: Spot) => routeTo(from, [to]),

@@ -6,6 +6,7 @@
 //   ?from=MS 211&to=ST 140   a route, each end written and found as ?place; to repeated
 //                        for more stops, in visiting order; &loop for a round trip. Places only, never route preferences.
 //                        A place found by nothing fills the search box with its text (ui.linkMiss).
+//   ?meet=coffee&id=..&from=MS&from=TFDL   meet in the middle (route/meet/share.ts): a kind of place and where each one is
 //   #cam=x,z,dist,pitch,bearing   the view: ground target (world metres), its distance, the camera's height angle above it
 //                        (degrees, 90 looks straight down) and the compass heading it looks along (0 north, 90 east);
 //                        pitch and bearing may be left off. Applied after b and place, and again on each hash change.
@@ -19,6 +20,8 @@ import type { CameraEvent } from "./camera.ts";
 import { setYear, THIS_YEAR } from "../campus/years/past.ts";
 import { FIRST_YEAR, readYear } from "../campus/years/years.ts";
 import { isHall } from "../explore/places.ts";
+import { meet } from "../route/meet/live.ts";
+import { mineIn, openLink, readMeet } from "../route/meet/share.ts";
 import { MAX_STOPS } from "../route/tour.ts";
 import type { Actions } from "../ui/actions.ts";
 import { layerStep } from "../ui/back.ts";
@@ -196,7 +199,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     else if (fl) console.warn(`?floor: ${code} has no floor ${fl}`);
   }
   const whole = ["off", "explore", "shot", "year"].some((k) => q.has(k)) || !!readCam(location.hash);
-  const p = q.get("place"), r = readRoute(location.search);
+  const p = q.get("place"), r = readRoute(location.search), m = readMeet(location.search);
   let routed = () => {}, late: ReturnType<typeof setTimeout> | undefined;
   /** A route link's route is found, missed, failed or 15 s late: its graphs (2.6 MB) get the line alone. A link that needs the whole campus opens last: no wait. */
   const first = r && !whole ? new Promise<void>((done) => (routed = () => (clearTimeout(late), done()))) : Promise.resolve();
@@ -206,8 +209,9 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
   const open = (found: Promise<unknown>) => (opened ??= (async () => {
     if (r && !whole) late = setTimeout(routed, 15_000); // a route or a search source that never comes must not hold the map back for good
     building();
-    if (!p && !r) return;
+    if (!p && !r && !m) return;
     await found;
+    if (m) meet.join(openLink(m, mineIn(m.id), actions.search));
     if (p) place(p);
     // not awaited: a stop that is a building is walked to over the nav graphs, and the loading screen does not wait for those
     if (r) (asked = route(r)).catch(routed);
@@ -220,7 +224,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
      *  loading screen waits for apply(). Any other link's waits for open() alone (campus/loadSequence.ts). */
     whole,
     /** The loading screen waits for more than the buildings, so campus/loadSequence.ts lifts it after 20 s whatever has come. */
-    linked: whole || !!p || !!r,
+    linked: whole || !!p || !!r || !!m,
     /** The map and the 3D buildings are fetched after this (campus/loadSequence.ts). */
     first,
     open,

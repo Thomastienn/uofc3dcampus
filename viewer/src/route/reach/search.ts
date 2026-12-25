@@ -1,5 +1,6 @@
 // The reach map's search: from one spot to every node of the walking graph, each by the way the router would take there
 // (nav.ts prices), with what that walk is in metres and seconds. Pure (no DOM, no three.js) so it can be tested.
+import type { NavNode } from "../../../../schema/floorplan";
 import { atOnce, type Steps } from "../../paced.ts";
 import { Heap } from "../alt.ts";
 import { CLOSED, type Prices } from "../nav.ts";
@@ -13,6 +14,9 @@ export interface Reach {
   meters: Float64Array;
   outside: Float64Array;
   seconds: Float64Array;
+  /** The node before the last on that walk, -1 at the start; `prev`: the same for walking on through the node (wayTo). */
+  last: Int32Array;
+  prev: Int32Array;
   /** 1: the way there goes through a card door, a closed construction area or into a building closed by then, so it is not shown as in reach. */
   barred: Uint8Array;
   /** 1: worth a line: every corridor, stair and walkway, and the rooms and doors a way goes on through, not those it only ends at. */
@@ -24,12 +28,13 @@ export interface Reach {
 /** Nodes walked between two pauses: under a millisecond on a laptop. */
 const PAUSE = 512;
 
-/** closedAt: whether building b is closed for someone who gets to its door after this walk. */
-export function* reachSteps(p: Prices, closedAt: (b: string, meters: number, seconds: number) => boolean): Steps<Reach> {
+/** closedAt: whether building b is closed for someone who gets to its door after this walk. also: more nodes to start at, no rooms:
+ *  a building's other ways in, each node then reached from whichever is best. */
+export function* reachSteps(p: Prices, closedAt: (b: string, meters: number, seconds: number) => boolean, also: number[] = []): Steps<Reach> {
   const { g, w, s, nodes } = p, n = g.n;
   const tree = () => ({ cost: new Float64Array(n).fill(Infinity), meters: new Float64Array(n).fill(Infinity), outside: new Float64Array(n), seconds: new Float64Array(n), barred: new Uint8Array(n) });
   // a room is priced as walked through on the way to others (`on`), and as entered when the walk ends there (`last`): two walks to keep
-  const on = tree(), last = tree(), prev = new Int32Array(n).fill(-1), done = new Uint8Array(n), order: number[] = [];
+  const on = tree(), last = tree(), prev = new Int32Array(n).fill(-1), into = prev.slice(), done = new Uint8Array(n), order: number[] = [];
   const shut = (u: number, k: number) => {
     const b = p.into(k);
     return !!b && !p.locked(k) && closedAt(b, on.meters[u] + p.meters(k), on.seconds[u] + p.seconds(k));
@@ -45,8 +50,7 @@ export function* reachSteps(p: Prices, closedAt: (b: string, meters: number, sec
     return true;
   };
   const heap = new Heap();
-  on.cost[s] = on.meters[s] = 0;
-  heap.push(0, s);
+  for (const v of [s, ...also]) (on.cost[v] = on.meters[v] = 0), heap.push(0, v);
   while (heap.size) {
     const u = heap.pop();
     if (done[u]) continue;
@@ -54,7 +58,7 @@ export function* reachSteps(p: Prices, closedAt: (b: string, meters: number, sec
     if (order.push(u) % PAUSE === 0) yield;
     for (let k = g.start[u]; k < g.start[u + 1]; k++) {
       const v = g.to[k], closed = shut(u, k), sofar = on.cost[u] + (closed ? CLOSED : 0);
-      if (nodes[v].kind === "space" && v !== s) step(last, u, k, v, sofar + p.enter(k), closed);
+      if (nodes[v].kind === "space" && v !== s && step(last, u, k, v, sofar + p.enter(k), closed)) into[v] = u;
       if (!done[v] && step(on, u, k, v, sofar + w[k], closed)) prev[v] = u, heap.push(on.cost[v], v);
     }
   }
@@ -68,13 +72,21 @@ export function* reachSteps(p: Prices, closedAt: (b: string, meters: number, sec
   });
   for (const v of order.reverse()) if (through[v] && prev[v] >= 0) through[prev[v]] = 1;
 
-  const pick = <T extends Float64Array | Uint8Array>(a: T, b: T) => a.map((x, v) => (nodes[v].kind === "space" && v !== s ? b[v] : x)) as T;
-  return { p, cost: pick(on.cost, last.cost), meters: pick(on.meters, last.meters), outside: pick(on.outside, last.outside), seconds: pick(on.seconds, last.seconds), barred: pick(on.barred, last.barred),
+  const pick = <T extends Float64Array | Uint8Array | Int32Array>(a: T, b: T) => a.map((x, v) => (nodes[v].kind === "space" && v !== s ? b[v] : x)) as T;
+  return { p, cost: pick(on.cost, last.cost), last: pick(prev, into), prev, meters: pick(on.meters, last.meters), outside: pick(on.outside, last.outside), seconds: pick(on.seconds, last.seconds), barred: pick(on.barred, last.barred),
     through, free: (u, k) => w[k] < Infinity && !p.locked(k) && !shut(u, k) };
 }
 
 /** The same in one go. */
 export const reachFrom = (...asked: Parameters<typeof reachSteps>) => atOnce(reachSteps(...asked));
+
+/** The nodes of the walk to node v, from the start; [] when there is no way. */
+export function wayTo({ p, meters, last, prev }: Reach, v: number): NavNode[] {
+  if (meters[v] === Infinity) return [];
+  const way = [v];
+  for (let u = last[v]; u >= 0; u = prev[u]) way.push(u);
+  return way.reverse().map((i) => p.nodes[i]);
+}
 
 /** Minutes of each node's walk at this pace, as the route panel counts them before rounding; slip: how much slower walking
  *  outside is (Fastest on icy paths, prefs.ts). Infinity: no way, or barred. */

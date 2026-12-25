@@ -50,6 +50,8 @@ export interface Actions {
   here(): Spot | null;
   /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/location/nearRooms.ts); [] when unsure. */
   nearYou(): Spot[];
+  /** The building the user is in or nearest to, for what others will see (route/meet/): never the position itself; null with no fix, or one too rough to say. */
+  hereBuilding(): Promise<BuildingRef | null>;
   clearNear(): void;
   clearRoute(): void;
   /** The route ahead is blocked or unsafe: route again from the walker, around the next stretch. */
