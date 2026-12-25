@@ -11,16 +11,18 @@ import { passages } from "../../links/passage.ts";
 import { opened, runs, shellStart, type Opening } from "../walking/partitions.ts";
 import type { TallScene } from "../tallScene.ts";
 import { signs, type SignInfo } from "../signs/signs.ts";
-import { doorSets } from "./doorSets.ts";
-import { faces } from "./faces.ts";
+import { clearOf, doorSets } from "./doorSets.ts";
+import { faces, without } from "./faces.ts";
 import { finishes, readyFinishes } from "./textures/finishes.ts";
 import { hardware } from "./hardware.ts";
 import { look } from "./palette.ts";
 import { paneling } from "./panels.ts";
 import { slabPlan, slabs, type Gone } from "./slabs.ts";
 
-/** `solid`: outer walls to draw whole, with no windows. */
-export type Tall = Pick<TallScene, "holes" | "open"> & { solid?: [Point, Point][] };
+/** `solid`: outer walls to draw whole, with no windows. `past`: where a scan's walls and bounds stand in the next building, [ax, az, bx, bz] each. */
+export type Tall = Pick<TallScene, "holes" | "open"> & { solid?: [Point, Point][]; past?: number[] };
+
+const quads = (flat: number[]) => Array.from({ length: flat.length / 4 }, (_, i) => flat.slice(4 * i, 4 * i + 4));
 
 /** Attach a temporary interior, all of it in the last step. With no traced geometry leave the scanned plan alone.
  * `gaps`: the openings of links to other buildings, left out of the walls. `info`: what the signs say beyond the graph; none without it. `gone`: what the stairs and the ways to them take out of the floor and the ceiling, `outer`: and out of the outer walls alone. */
@@ -33,20 +35,24 @@ export function* decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = []
   plan.triangles = [...plan.triangles, ...more];
   plan.ceiling = [...plan.ceiling, ...more];
   yield;
-  const { walls, shell, from } = opened(f.walls, shellStart(f), gaps, outer);
+  const plain = opened(f.walls, shellStart(f), gaps, outer), { from } = plain;
+  const past = quads(whole?.past ?? []), walls = past.length ? Float32Array.from(without(plain.walls, past)) : plain.walls;
+  const shell = past.length ? walls.length : plain.shell; // a scan has no outer walls
   const tall = whole && { ...whole, open: (i: number) => whole.open(from[i / 4]) };
   const wall = f.group.getObjectByName("wall") as THREE.Mesh | undefined;
   const style = look(f.id.split("/")[0]), glassy = style.family === "glass";
-  const all = yield* faces(f, walls, shell, style.glazing, glassy, tall?.open);
+  const drawn = yield* faces(f, walls, shell, style.glazing, glassy, tall?.open);
   // a shut link has its own frame, and a hall its own doors
-  const doors = doorSets(f, graph, all, (x, z) => !!cut?.inside(x, z) || gaps.some((g) => g.framed && Math.hypot(g.x - x, g.z - z) < 1.2));
+  const doors = doorSets(f, graph, drawn, (x, z) => !!cut?.inside(x, z) || gaps.some((g) => g.framed && Math.hypot(g.x - x, g.z - z) < 1.2));
+  const all = clearOf(drawn, doors);
   yield* readyFinishes(f.id.split("/")[0]);
   yield* slabs(group, f, all, walls, plan, lights, cut, gone);
   // In basements the glazed band over walkClip's sill gets a solid lining.
   const lining = f.y < 0 ? Array.from(walls.subarray(shell)).filter((_, k) => !tall?.open(shell + (k & ~3))) : [];
   const surround = plan.surround.flatMap(([x, z], i) => {
     const [bx, bz] = plan.surround[(i + 1) % plan.surround.length], dx = bx - x, dz = bz - z;
-    return runs(gaps, x, z, dx, dz).map(([a, b]): [Point, Point] => [[x + a * dx, z + a * dz], [x + b * dx, z + b * dz]]);
+    const left = runs(gaps, x, z, dx, dz).flatMap(([a, b]) => [x + a * dx, z + a * dz, x + b * dx, z + b * dz]);
+    return quads(without(Float32Array.from(left), past)).map(([ax, az, bx, bz]): [Point, Point] => [[ax, az], [bx, bz]]);
   });
   yield* paneling(group, f, all, style.glazing, doors, lining, [...surround, ...whole?.solid ?? []], wall, cut?.wallTop);
   yield;

@@ -45,7 +45,7 @@ function isolate(b: Built, f: BuiltFloor, show: boolean) {
  *  ENG floor 01 is walked through the Engineering hall (explore/hall) instead of the plan's closed rooms 122 and 135.
  *  Other halls keep the plan and are dressed on it (explore/dressing).
  *  Built in steps (paced.ts), and in the scene only with the last one: a build given up half way leaves nothing behind.
- *  `passed`: openings to cut besides the links' own. `party`: its outer walls with another building right behind (data/party_walls.json). `doors`: the floor's own, `name(code)`: what a link's sign says, `use(room)`: what a room's sign says under its number. `wells`: the building's stairs, to walk on; without them they are scenery. */
+ *  `passed`: openings to cut besides the links' own. `party`: its outer walls with another building right behind, a scan's walls that stand in one (data/party_walls.json). `doors`: the floor's own, `name(code)`: what a link's sign says, `use(room)`: what a room's sign says under its number. `wells`: the building's stairs, to walk on; without them they are scenery. */
 export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: ReturnType<typeof walkClip>, lights: Fixture[], spaces: Tall[], doors: Door[], name: (code: string) => string, use: (room: string) => string | undefined, passed: Opening[] = [], party: number[] = [], wells: Well[] = []) {
   const level = HALL_LEVELS[f.id], cut = level != null && f.walls ? hallCut(f.id) : null;
   const parts = new THREE.Group(), dressed = dress(b, { ...f, group: parts }, spaces); // `parts`: what is built, until the last step
@@ -82,7 +82,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   yield;
   const where = whereabouts(own, graph, nav.world);
   yield;
-  const decor = decorate(shown, framed,lights.filter(lit), cut ?? undefined, { holes: tall?.holes ?? [], open: (i) => none(i) || !!wide.solid(i), solid: blind(left, (i) => (none(i) ? 0 : spread.solid(i))) }, gaps, {
+  const decor = decorate(shown, framed,lights.filter(lit), cut ?? undefined, { holes: tall?.holes ?? [], open: (i) => none(i) || !!wide.solid(i), solid: blind(left, (i) => (none(i) ? 0 : spread.solid(i))), past: shell === walls.length ? party : [] }, gaps, {
     where: { code: b.id, name: b.name, level: f.level }, use, exits: doors.filter((d) => !d.to && !ways.some((w) => bars(w, d))),
     links: [...links.map((l) => ({ name: l.name, at: l, inner: l.t.door.inner })), ...ways.map(({ door, way }) => ({ name: name(door.to!.split("/")[0]), at: way, inner: door.inner }))],
   }, holes, outerGaps);

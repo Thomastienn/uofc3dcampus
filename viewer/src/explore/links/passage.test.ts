@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { scanWalls } from "../../../bake/scanWalls.ts";
 import type { BuiltFloor } from "../../campus/scene";
 import { leadsBack, type Door } from "../doors.ts";
 import { partitions } from "../indoor/walking/partitions.ts";
@@ -16,6 +17,20 @@ const outer = [-5, -5, 5, -5, 5, -5, 5, 5, 5, 5, -5, 5, -5, 5, -5, -5];
 const floor = { id: "A/F01", walls: new Float32Array(outer), shell: 0, areas: [] } as unknown as BuiltFloor;
 const walls = (w: Way[]) => partitions({ ...floor, walls: hull(floor.walls!, w), shell: 0 } as BuiltFloor, []).world;
 const go = (w: Way[], z: number) => walls(w).move(3, z, 8, 0).x;
+
+test("a scan's box and walls stop where the building a link joins to it begins, and stay everywhere else", () => {
+  const box = ([x0, z0, x1, z1]: number[]): [number, number][] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+  // a scan with a hall from x = 0 to 10, a line it draws 12 to 14 m out, and beside it a plan whose hall runs from x = 11 to 20
+  const scan = { id: "MTH/F2", walls: new Float32Array([0, 0, 10, 0, 0, 5, 10, 5, 12, 2, 14, 2]), shell: 12, areas: [{ kind: "corridor", ring: box([0, 0, 10, 5]) }] };
+  const plan = { id: "SH/F02", walls: new Float32Array([11, 0, 20, 0]), shell: 0, areas: [{ kind: "corridor", ring: box([11, -9, 20, 9]) }] };
+  const p = { all: () => [scan.id, plan.id], floor: (id: string) => ({ f: id === scan.id ? scan : plan }) } as unknown as Parameters<typeof scanWalls>[0];
+  const cut = (doors: object[]) => scanWalls(p, doors as Door[]);
+  assert.deepEqual(cut([]), { "MTH/F2": [] }, "without a link the two are never seen together");
+  const all = cut([{ floor: "MTH/F2", to: "SH/F02" }])["MTH/F2"], xs = all.filter((_, i) => i % 2 === 0);
+  assert.deepEqual(all.slice(0, 4), [12, 2, 14, 2]);
+  assert.equal(all.length, 16, "and the three sides of the box that reach there");
+  assert.ok(Math.min(...xs) > 10.5, `the scan's own hall lost a wall at ${Math.min(...xs)}`);
+});
 
 test("a walker goes out through the whole width, and no further than the soft light", () => {
   for (const z of [-1.7, 0, 1.7]) assert.ok(Math.abs(go([way], z) - (8 - 0.255)) < 0.02, `stops at ${go([way], z)}`);
