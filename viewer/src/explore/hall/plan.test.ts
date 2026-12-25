@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as THREE from "three";
 import type { BuiltFloor } from "../../campus/scene";
+import { inside } from "../../geometry.ts";
 import { partitions } from "../indoor/walking/partitions.ts";
-import { obstacles, reshape } from "./plan.ts";
+import { corners, height, well, within } from "../stairs/wells.ts";
+import { BASE, BASEMENT, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, hallCut, obstacles, reshape, STAIR, STAIR_SPACE } from "./plan.ts";
 
 type P = [number, number];
 const segments = (...rings: P[][]) => rings.flatMap((r) => r.flatMap(([x, z], i) => [x, z, ...r[(i + 1) % r.length]]));
@@ -42,4 +45,26 @@ test("the walker stops at the top step, cannot walk through a seat or column, an
   assert.ok(!clear(-141.6, -278.1), "not inside a seat");
   const into = world.move(-139.2, -269, 0, -8);
   assert.ok(into.z < -276 && into.x === -139.2, "121Z into the court");
+});
+
+test("stair 135Y is the one stair of both floors it joins: B1 has its spot, opens its ceiling over it and ends its walls under it", () => {
+  const b1 = JSON.parse(readFileSync(new URL("../../../../data/ENG.json", import.meta.url), "utf8")).floors.find((f: { id: string }) => f.id === FOOT_FLOOR);
+  assert.equal(b1.spaces.find((s: { id: string }) => s.id === STAIR_SPACE)?.label, "35Y");
+  const cut = hallCut(FOOT_FLOOR), { slopes, rise } = well(STAIR, FOOT_FLOOR, HALL_FLOOR, 4);
+  assert.equal(HALL_LEVELS[HALL_FLOOR] - HALL_LEVELS[FOOT_FLOOR], rise);
+  for (const s of slopes) {
+    assert.ok(cut.inside(s.x, s.z), "the plan's own stair gives way there");
+    for (const [x, z] of corners(s, -0.03)) {
+      assert.ok(within(cut.open!, x, z), "open ceiling");
+      assert.ok(cut.wallTop!(x, z) <= height(s, x, z)!, "no wall through it");
+    }
+  }
+  assert.equal(cut.wallTop!(-150, -276), Infinity, "walls elsewhere stand as they are");
+});
+
+test("on B1 the steps are solid at their low end and the foot of the stair is free", () => {
+  const blocked = (x: number, z: number) => obstacles(BASEMENT).some((r) => inside([x, z], r));
+  assert.ok(blocked(-129, -275), "under the steps");
+  for (const p of STAIR.runs!) assert.ok(!blocked(p.x, p.z), "on the stair");
+  assert.ok(!blocked(BASE + 1, -275), "the floor before the steps");
 });

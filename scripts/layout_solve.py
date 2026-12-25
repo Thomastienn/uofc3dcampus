@@ -13,8 +13,9 @@ Floors of one building are also tied by their stairs, which keep their number up
 (201X -> 301X):  O_p + stair_p * mpp_p = O_q + stair_q * mpp_q  for the next floor q with stairs,
 used only when 2+ stairs agree on the shift (a floor whose footprint is missing or wrong); the
 matched stairs share one vote per floor pair, so they never outvote a footprint.
-Floors neither can place get a hand-set shift to another floor in data/layout_manual.json
-({floor: {to, shift: [dx, dy] m, why}}: O_floor - O_to = shift), weighted to win.
+Floors neither can place, or both place wrong, get a hand-set shift to another floor in
+data/layout_manual.json ({floor: {to, shift: [dx, dy] m, why}}: O_floor - O_to = shift), set
+after the solve: no other floor moves for them.
 """
 
 import numpy as np
@@ -23,7 +24,6 @@ TOL = 0.15  # max relative size difference per axis
 MAX_RES = 10.0  # m, drop worse observations
 STAIR_AGREE = 3.0  # m, stairs matched between two floors must give the same shift within this
 WEAK = 0.01  # weight of the floor-outline anchor
-MANUAL_W = 100.0  # weight of a hand-set floor shift
 
 
 def centre(bb):
@@ -66,8 +66,6 @@ def solve(blds, tol=TOL, max_res=MAX_RES, manual=None):
             if n and n != b and ok(size(bb, s), ref[n]):
                 eqs.append((i, n, centre(bb), 1.0))
     eqs += stair_ties(pages)
-    idx = {f["id"]: i for i, (_, f) in enumerate(pages)}
-    eqs += [(idx[a], idx[m["to"]], np.array(m["shift"], float), MANUAL_W) for a, m in (manual or {}).items()]
 
     dropped = []
     while True:
@@ -101,6 +99,7 @@ def solve(blds, tol=TOL, max_res=MAX_RES, manual=None):
 
     cen = {n: X[c] for n, c in bcol.items()}
     origin = {f["id"]: X[i] for i, (b, f) in enumerate(pages)}
+    origin.update({a: origin[m["to"]] + m["shift"] for a, m in (manual or {}).items()})
     sq, nobs = {}, {b: 0 for b in blds}
     for k, (i, n, _, w) in enumerate(eqs):
         if w != 1.0 or isinstance(n, int):

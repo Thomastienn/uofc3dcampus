@@ -6,7 +6,7 @@ import type { walkClip } from "../../interior/walkClip";
 import { indoorSide, wallSide, type Door } from "../doors";
 import { dress } from "../dressing/dressing";
 import { buildHall } from "../hall/build";
-import { FACADE, HALL_FLOOR, HALL_LEVELS, OUT, hallCut, obstacles, prism, reshape } from "../hall/plan";
+import { FACADE, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, STAIR, hallCut, obstacles, prism, reshape } from "../hall/plan";
 import type { Steps } from "../../paced";
 import { locationOf } from "../places";
 import { decorate } from "./surfaces/decor";
@@ -25,7 +25,6 @@ import { CEILING } from "./surfaces/slabs";
 import { shafts } from "../stairs/shaft";
 import { storey } from "../stairs/storey";
 import { holesIn, inBox, within, type Well } from "../stairs/wells";
-export { climbed } from "../dressing/dressing"; // interiors.ts loads this module late
 
 /** `start`: where the walker lands, set by travel.ts on the way in. */
 export type Opened = ReturnType<typeof openFloor> extends Steps<infer O> ? O : never;
@@ -66,9 +65,10 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   yield;
   const stairs = storey(wells, f.id), taken = gone(through);
   const over = [...new Set(stairs.up.map((w) => w.to))].flatMap((to) => holesIn(wells, to, f.id));
-  const holes = { floor: [...taken.floor, ...holesIn(wells, f.id)], ceiling: [...taken.ceiling, ...over] };
+  const holes = { floor: [...taken.floor, ...holesIn(wells, f.id)], ceiling: [...taken.ceiling, ...over, ...cut?.open ? [cut.open] : []] };
   yield;
-  const well = shafts(wells, f.id, stairs, f.walls ?? new Float32Array(), CEILING, (id) => b.floors.find((o) => o.id === id)?.level ?? "");
+  const plain = cut ? wells.filter((w) => w.prop.x !== STAIR.x || w.prop.z !== STAIR.z) : wells; // the hall draws what is round its own stair
+  const well = shafts(plain, f.id, plain.length < wells.length ? storey(plain, f.id) : stairs, f.walls ?? new Float32Array(), CEILING, (id) => b.floors.find((o) => o.id === id)?.level ?? "");
   parts.add(portal.group, shut.group, well.group);
   yield;
   const tall = yield* tallScene(dressed ? { ...b, floors: dressed.floors } : b, { ...plan, group: parts }, dressed?.spaces ?? spaces, shaft(through));
@@ -101,7 +101,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   if (hall) {
     f.group.add(hall.group);
     // No window glazing along the void and the stone wall; the plan's stair and columns there give way to the hall's.
-    for (const m of f.group.children) if (m instanceof THREE.Mesh && m.name === "facade") {
+    if (f.id !== FOOT_FLOOR) for (const m of f.group.children) if (m instanceof THREE.Mesh && m.name === "facade") {
       m.material = (m.material as THREE.Material).clone();
       if (!m.material.transparent) lampLit(m.material); // a clone loses the patch
       Object.assign(m.material, { clippingPlanes: prism(FACADE), clipIntersection: true });
@@ -110,7 +110,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   }
   // the hall has its own stair and columns, and a link its own doors
   const replaced = (p: BuiltFloor, x: number, z: number) => p === f && (links.some((l) => Math.hypot(l.x - x, l.z - z) < 1.2) || through.some((w) => inWay(w, x, z)) ||
-    !!dressed?.replaces(x, z) || !!hall && x >= OUT[0] && x <= OUT[2] && z >= OUT[1] && z <= OUT[3]);
+    !!dressed?.replaces(x, z) || !!hall && cut.inside(x, z));
   if (parts.children.length) f.group.add(...parts.children);
   // what this added to the floor, and what gives way to it
   const added = f.group.children.filter((o) => !before.has(o));
@@ -136,9 +136,11 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   function among(others: Set<string>, walked: boolean) {
     company = [others, walked];
     well.open(others);
+    hall?.among(new Set([...others, f.id]));
     tall?.among(others, walked);
     for (const o of [...dressing, ...hall ? [hall.group] : []]) o.visible = walked;
   }
+  hall?.among(new Set([f.id]));
   show(true);
   return {
     show, join, among, ways, stairs,

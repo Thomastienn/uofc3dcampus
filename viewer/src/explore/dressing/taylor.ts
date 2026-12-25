@@ -8,7 +8,7 @@ import { hollow, type Tall } from "../indoor/tallData.ts";
 import type { Dressing, Edge, P } from "./dressing.ts";
 import { balustrade, flat, glazing } from "./shapes.ts";
 import { PODS, TOP, UNDERSIDES, WHITE, furnitureOutlines, plate, podsAndFurniture, ubox, un, w } from "./taylorPods.ts";
-import { AMPHITHEATRE, MAIN, stairsAndAmphitheatre } from "./taylorStairs.ts";
+import { AMPHITHEATRE, stairsAndAmphitheatre } from "./taylorStairs.ts";
 
 const F01 = "TI/F01", F02 = "TI/F02", FM1 = "TI/FM1";
 /** PLAN: the hole in floor 02 over the atrium (slab outline of data/TI.json, floor 02); the pods stand as peninsulas into it. */
@@ -91,7 +91,6 @@ export const taylor: Dressing = {
   // the plan's stairs 132Y, its flight on floor 02 and 138Y: their pieces are masked by their own centres; the pods have no doors (PHOTO)
   replaces: (x, z, level) => inRect(un([x, z]), [0, 13.9, 16.2, 19.2]) || inRect(un([x, z]), [-10, -4.4, 8.4, 10.2]) ||
     level === 4 && PODS.some(({ neck }) => inRect(un([x, z]), neck, 0.5)),
-  climbs: (p) => (Math.hypot(p.x - MAIN.x, p.z - MAIN.z) < 1 ? MAIN : undefined),
   lamps: (x, z) => inside([x, z], AMPHITHEATRE) || UNDERSIDES.some((q) => inside(un([x, z]), q)),
   draw(s, g) {
     floor(s);
