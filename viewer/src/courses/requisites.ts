@@ -87,6 +87,36 @@ export function clauses(text: string, self: string, ix: CourseIndex): { join?: s
   });
 }
 
+/** Words with courses in them, or a list of courses that stands on a row of its own. */
+export type Part = Bit[] | { list: Exclude<Bit, string>[] };
+const LINK = /^\s*(?:,|,?\s*(or|and))?\s*$/i;
+/** A clause's bits with its longer lists set apart, so what is asked reads before the courses: "3 units from" over its courses, or
+ *  "One of" where the clause is nothing but the list. Only where the words say how many of them count: "319, and 331 or 351" can
+ *  be read two ways, so it stays as written, and so does a pair, which is as short in words. join: the word before the clause. */
+export function setOut(bits: Bit[], join?: string): Part[] {
+  const parts: Part[] = [];
+  let words: Bit[] = join ? [`${join} `] : [];
+  for (let i = 0; i < bits.length; i++) {
+    const list: Exclude<Bit, string>[] = [], joins = new Set<string>();
+    let end = i;
+    for (let b = bits[end]; typeof b === "object"; b = bits[end += 2]) {
+      list.push(b);
+      const link = bits[end + 1], next = typeof link === "string" && typeof bits[end + 2] === "object" ? LINK.exec(link) : null;
+      if (!next) break;
+      if (next[1]) joins.add(next[1].toLowerCase());
+    }
+    const lead = words.at(-1), whole = i === 0 && end === bits.length - 1;
+    const plain = whole ? joins.size < 2 : !joins.has("and") && typeof lead === "string" && /\b(from|of)\s*$/i.test(lead);
+    if (list.length < 3 || !plain) { words.push(bits[i]); continue; }
+    if (whole && joins.size) words.push(joins.has("or") ? (join ? "one of" : "One of") : join ? "all of" : "All of");
+    if (words.length) parts.push(words);
+    parts.push({ list });
+    words = [];
+    i = end;
+  }
+  return words.length ? [...parts, words] : parts;
+}
+
 /** How a requirement's clauses combine: "all" when every clause after the first is bare or "and" (the calendar's
  *  "A; B; and C"), "one" when each starts with "or"; undefined for one clause or a mix, which keeps its own words. */
 export function need(rows: { join?: string }[]): "all" | "one" | undefined {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Course, CourseIndex } from "./courses.ts";
-import { clauses, listsNone, mentions, namedBy, need, splitDescription } from "./requisites.ts";
+import { clauses, listsNone, mentions, namedBy, need, setOut, splitDescription } from "./requisites.ts";
 
 test("a description splits into its text and its labelled requirements", () => {
   const d = "Basics of paradigms.\n\nPrerequisite(s): CPSC 319.\n\nAntirequisite(s): Credit for 449 and 349.\n\nNotes: Waived.\n\nTopics include: logic.";
@@ -36,6 +36,18 @@ test("a requirement splits into clauses, and an antirequisite lists only the oth
   assert.deepEqual(anti.map((r) => show(r.bits)), ["[CPSC 349]"]);
   const more = clauses("Credit for Computer Science 449 and 349 will not be allowed. Majors may not register.", "CPSC 449", ix);
   assert.deepEqual(more.map((r) => show(r.bits)), ["[CPSC 349]", "Majors may not register."]);
+});
+
+test("a list of courses stands apart only where the words say how many of them count", () => {
+  const say = (text: string) => setOut(mentions(text, ix)).map((p) => (Array.isArray(p) ? show(p) : p.list.map((c) => c.number)));
+  assert.deepEqual(say("3 units from Computer Science 319, 331 or Philosophy 279"), ["3 units from ", ["319", "331", "279"]]);
+  assert.deepEqual(say("3 units from CPSC 319, 331, 449 or consent of the Department"), ["3 units from ", ["319", "331", "449"], " or consent of the Department"]);
+  assert.deepEqual(say("CPSC 319, 331, or 449"), ["One of", ["319", "331", "449"]]);
+  assert.deepEqual(say("CPSC 319, 331 and 449"), ["All of", ["319", "331", "449"]]);
+  assert.deepEqual(say("CPSC 319, 331, 449"), [["319", "331", "449"]]);
+  assert.deepEqual(setOut(mentions("CPSC 319, 331, or 449", ix), "or").map((p) => (Array.isArray(p) ? show(p) : p.list.length)), ["or one of", 3]);
+  for (const t of ["CPSC 319 or CPSC 331", "CPSC 319 and CPSC 331 or CPSC 449", "9 units from CPSC 319, 331 and 449", "Admission to a program and CPSC 319, 331 or 449", "Consent of the Department"])
+    assert.deepEqual(say(t), [show(mentions(t, ix))], t);
 });
 
 test("a course lists those whose prerequisites or corequisites name it", () => {
