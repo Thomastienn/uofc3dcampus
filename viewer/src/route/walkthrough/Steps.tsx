@@ -11,6 +11,7 @@ import { Fold } from "../../ui/card/Fold";
 import { actions, ui, type UIState } from "../../ui/store";
 import { minutes } from "../prefs";
 import { stepAt, type Step } from "../steps";
+import { VoiceButton, VoiceNote } from "../voice/VoiceButton";
 
 type Walk = NonNullable<UIState["walk"]>;
 
@@ -56,7 +57,9 @@ export function Progress({ s, w, live }: { s: UIState; w: Walk; live: boolean })
           <Text hasTabularNumbers color="secondary">{here.b ? `${here.b} Floor ${here.level}` : "Outside"}</Text>
         </StackItem>
         <Text color={arrived ? undefined : "secondary"} weight={arrived ? "semibold" : undefined} hasTabularNumbers>{arrived ? "Arrived" : `${minutes(w.meters * left, s.pace, (r.seconds ?? 0) * left)} min left`}</Text>
+        <VoiceButton />
       </HStack>
+      <VoiceNote />
       {next && Next && (
         <HStack gap={2} vAlign="start">
           <Next size={16} color="var(--color-icon-secondary)" aria-label="Next" />

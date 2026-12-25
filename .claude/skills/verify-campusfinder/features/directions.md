@@ -11,6 +11,7 @@ From a place's card, pick a start and get a walking route: time, distance, floor
 - `route-options` changes the preference, pace or round trip.
 - `route-close` returns to the plain map.
 - `route-link` opens the same route from a shared link.
+- `route-voice` reads the steps aloud, only once its speaker is pressed.
 - `route-stop` adds a stop, by search or by a kind on the way.
 - `route-back` closes one open thing at a time with the browser's Back, and leaves the app only from the plain map.
 
@@ -29,6 +30,7 @@ Preconditions: baseline.
 - **Proof.** `$U proof directions-route`.
 - **Building start, steps.** `$U open '?place=EDC%20255'`, `$U click button 'Directions'`: `University station` and nearby buildings are listed. `$U fill 'Starting point' 'mac hall'`, click the `MacEwan Hall` row: the first step shows, `Leave MH on the east side`. Click it (name from `$U tree`) for the rest, down to `Arrive at EDC 255`.
 - **Preview.** `$U click button 'Show me the way'`, `$U click radio 'Walk'`, `$U see 'min left'`, `$U proof directions-walk`, then `$U see 'Arrived'` (about 20 s from the start). The slider `Distance along the route` grows; the button turns from `Pause` to `Replay`.
+- **Spoken steps.** Replace `window.speechSynthesis` and `SpeechSynthesisUtterance` with a recorder through `$U ab eval` (its one voice needs `lang: 'en-CA'` and `localService: true`; headless Chrome has none). Play the preview to `Arrived`: nothing is recorded. `$U click button 'Read steps aloud'`, `Replay`, to `Arrived` again: the steps in order. After a reload, nothing again.
 - **Stop on the way.** `PHONE=1 $U open '?from=MS%20211&to=EDC%20255'` says `6 min`. `$U click button 'Add stop'`, `$U see 'On the way'`: three cafés with the minutes each adds. Click `Brew & Blendz …` (name from `$U tree`), `+3 min`: the route says `9 min` and `2 stops`, `EDC 255` still last.
 - **Options.** `$U open '?from=MS%20211&to=ST%20140'`, `$U click button 'Route options Best · Normal pace'`, `$U click radio 'Slow'`, `$U see 'Slow pace'`.
 - **Close.** `$U click button 'Close'`, `$U see 'Washrooms'`.
