@@ -7,11 +7,11 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { backCloses } from "./back";
 import { DirectionsPanel } from "../route/start/DirectionsPanel";
 import { edited } from "../route/start/edited";
-import { size } from "./Header";
+import { Header, size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { PanelGuard } from "./PanelGuard";
 import { sheetStop } from "./sheetStop";
@@ -50,10 +50,14 @@ import { ExplorerHUD } from "../explore/controls/ExplorerHUD";
 import { YearNote } from "../campus/years/YearSlider";
 import "./map.css";
 
+const SheetPanel = lazy(() => import("../route/sheet/SheetPanel"));
+
+/** Printing keeps the answer the screen had: a sheet of paper is wide, and the desktop layout would draw a phone's panel anew, without what was typed in it. */
 const media = (q: string) => {
-  const m = matchMedia(q);
+  const m = matchMedia(q), paper = matchMedia("print");
+  let was = m.matches;
   const sub = (f: () => void) => (m.addEventListener("change", f), () => m.removeEventListener("change", f));
-  return () => useSyncExternalStore(sub, () => m.matches);
+  return () => useSyncExternalStore(sub, () => (paper.matches ? was : (was = m.matches)));
 };
 /** Phone layout: bottom sheet instead of the floating card. */
 const useNarrow = media("(max-width: 640px)");
@@ -79,13 +83,15 @@ export function App() {
   useEffect(() => { if (!s.route) setEdit(null); }, [!s.route]);
   /** Car parks being listed for a place (Parking on its card). */
   const [parkTo, setParkTo] = useState<Spot | Building | null>(null);
+  /** The place whose directions sheet is open (route/sheet/). */
+  const [sheet, setSheet] = useState<Spot | Building | null>(null);
   /** Nearest washroom, water, food and so on being listed (the Nearest chip under the search field). */
   const [near, setNear] = useState(false);
   /** Nearest's start being changed ("From …" in its panel). */
   const [nearFrom, setNearFrom] = useState(false);
   useEffect(() => { if (!near) setNearFrom(false); }, [near]);
-  useEffect(() => (setParkTo(null), setNear(false)), [s.place, s.building?.id, !s.route]); // the lists are for the card they were opened on
-  useEffect(() => { if (s.shown) setParkTo(null), setNear(false), setDirTo(null), reach.close(); }, [s.shown]); // a topic picked over them wins
+  useEffect(() => (setParkTo(null), setSheet(null), setNear(false)), [s.place, s.building?.id, !s.route]); // the lists are for the card they were opened on
+  useEffect(() => { if (s.shown) setParkTo(null), setSheet(null), setNear(false), setDirTo(null), reach.close(); }, [s.shown]); // a topic picked over them wins
   /** A course picked in search: its card shows over whatever is open, until that changes. Directions to its study session are set up over it, and Back returns to it. */
   const [opened, setCourse] = useState<CourseRef | null>(null), course = dirTo ? null : opened;
   /** An event picked in search, the same way; its Directions are set up over it, and Back returns to it. */
@@ -106,7 +112,7 @@ export function App() {
   const onNumbers = () => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null), setDirTo(null), setNumbers(true));
   /** A spot tapped with the OpenStreetMap layer on (osm/layer.ts): what OSM has there shows over whatever is open, until that changes. */
   const mapped = useSyncExternalStore(osm.subscribe, osm.get), spot = mapped.data && mapped.pick;
-  useEffect(osm.close, [course, picked, person, pulse, degree, dates, numbers, near, dirTo, parkTo, edit, s.place, s.building?.id, !s.route, s.shown]);
+  useEffect(osm.close, [course, picked, person, pulse, degree, dates, numbers, near, dirTo, parkTo, sheet, edit, s.place, s.building?.id, !s.route, s.shown]);
 
   /** The reach map (route/reach/): its panel stays while buildings and floors are looked at under its lines. */
   const walks = useSyncExternalStore(reach.subscribe, reach.get);
@@ -158,11 +164,12 @@ export function App() {
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => setOff(from, dirTo)} />
     : near ? <NearestPanel s={s} asking={nearFrom} onAsk={setNearFrom} onClose={() => setNear(false)} onPick={(from, to) => (actions.route(from, to), setNear(false))} />
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />
+    : sheet ? <Suspense fallback={<Header title="Directions sheet" back={() => setSheet(null)} />}><SheetPanel s={s} to={sheet} onBack={() => setSheet(null)} /></Suspense>
     : walks.from ? <ReachPanel s={s} r={walks} from={walks.from} />
-    : s.place ? <PlacePanel key={spotKey(s.place)} place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} />
+    : s.place ? <PlacePanel key={spotKey(s.place)} place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} onSheet={() => setSheet(s.place)} />
     : s.shown ? <ShownPanel shown={s.shown} />
     : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow}
-      onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onFind={setDirTo} onCourse={setCourse} />
+      onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onSheet={() => setSheet(s.building)} onFind={setDirTo} onCourse={setCourse} />
     : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
   /** What the sheet shows: a new one opens at its own height again. A preview is one too, so a raised route card gives the map back. */
@@ -202,7 +209,7 @@ export function App() {
     [spot, osm.close], [course, () => setCourse(null)], [person, () => setPerson(null)], [pulse, () => setPulse(false)], [degree, () => setDegree(null)], [dates, () => setDates(null)], [numbers, () => setNumbers(false)], [event, () => setPicked(null)], [over, actions.clearPlace],
     [s.route && edit, () => setEdit(null)], [preview, () => (setPreviewed(false), leavePreview())], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
     [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], [dirTo && chosen, () => setDegree(null)], // under their Directions
-    [near && nearFrom, () => setNearFrom(false)], [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
+    [near && nearFrom, () => setNearFrom(false)], [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [sheet, () => setSheet(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
     [s.shown, actions.clearShown], [s.building, () => actions.selectBuilding(null)],
   ];
   const close = () => cards.find(([open]) => open)?.[1]();

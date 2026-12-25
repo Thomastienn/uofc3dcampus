@@ -4,18 +4,19 @@ import * as THREE from "three";
 import type { BoxProp, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { Built, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
-import { spotName, ui, type Spot } from "../ui/store";
+import { spotName, ui, type BuildingRef, type Spot } from "../ui/store";
 import { closedOnWay, warnings } from "../campus/facts/hours/closed";
 import { hoursOf, routeClock } from "../campus/facts/hours/spotHours";
 import { merge, navigator, stillThrough, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
 import { routeWeather, onClock } from "../life/hooks";
-import { defaultPrefs, fastestOutdoor, icy, PACES, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
+import { BEST, defaultPrefs, fastestOutdoor, icy, PACES, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, SAME, shared, type RouteOption } from "./options";
 import { groundSay } from "./ground";
 import { guessedDoors, routeSteps, sideOf } from "./steps";
 import { navGraph } from "./graphs";
 import { routeLines } from "./line/draw";
+import type { Triangles } from "./walkthrough/minimap";
 import { stretchOf, type Track } from "./walkthrough/walk";
 import { stopSearch } from "./stops/search";
 import { trip } from "./tour";
@@ -46,13 +47,13 @@ interface RouteHooks {
 export function router({ scene, camera, labels, redraw }: Stage, campus: CampusScene, hooks: RouteHooks) {
   /** One route finder over every loaded building joined by the campus graph, built on first use. */
   let osmDay = ""; // the day the campus graph's OSM tags were fetched
-  let finder: Promise<ReturnType<typeof navigator>> | null = null;
+  let finder: Promise<ReturnType<typeof navigator>> | null = null, whole: NavGraph = empty;
   const campusFinder = () => {
     if (finder) return finder;
     const p = Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty)))).then((gs) => {
       if (gs.includes(empty) && finder === p) finder = null; // a download dropped: the next route asks for it again
       osmDay = gs.at(-1)!.osmDay ?? "";
-      return navigator(merge(gs), () => (mode === "fastest" ? 1 : icy(routeWeather())));
+      return navigator((whole = merge(gs)),() => (mode === "fastest" ? 1 : icy(routeWeather())));
     });
     return (finder = p);
   };
@@ -129,15 +130,22 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       return;
     }
     if (!opts.length) return say("No route between these places.");
-    // the route's buildings' walls, to smooth its line by: their floors are needed for the walk anyway
-    const blds = new Set(opts.flatMap((o) => o.nodes.map((n) => campus.buildingOf(n.floorId)).filter((b) => !!b)));
-    const [stairs] = await Promise.all([hooks.stairs().catch(() => () => []), // without props a stair keeps the straight hop
-      ...[...blds].map((b) => hooks.fill(b).catch(() => undefined))]); // without walls a floor keeps the graph's path
+    const stairs = await floorsOf(opts); // needed for the walk anyway
     if (t !== routeToken) return;
     for (const o of opts) o.seconds += slip(o.outside);
     lines.draw(opts, legs, stairs);
     choose(0);
     hooks.frame(opts.flatMap((o) => o.nodes.map((n) => new THREE.Vector3(n.point[0], campus.nodeY(n), n.point[1]))), () => t === routeToken && !ui.get().walk?.s);
+  }
+
+  const stepsOf = (path: NavNode[], ends: { i: number; name: string }[], back = false) => routeSteps(path, { ends, back, side: (n) => sideOf(n.point, campus.floor(n.floorId)?.walls),
+    floor: (id) => { const b = campus.buildingOf(id), f = campus.floor(id); return b && f ? { b: b.id, level: f.level, rank: b.floors.indexOf(f), y: b.base + f.y } : null; } });
+  /** The stair props, and the floors of the ways' buildings with their walls, to smooth a line by. */
+  async function floorsOf(ways: { nodes: NavNode[] }[]) {
+    const blds = new Set(ways.flatMap((o) => o.nodes.map((n) => campus.buildingOf(n.floorId)).filter((b) => !!b)));
+    const [stairs] = await Promise.all([hooks.stairs().catch(() => () => []), // without props a stair keeps the straight hop
+      ...[...blds].map((b) => hooks.fill(b).catch(() => undefined))]); // without walls a floor keeps the graph's path
+    return stairs;
   }
 
   /** Walk way i: its line on top in the route colour, its readout, and the other ways listed beside it. */
@@ -153,8 +161,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     const alts = lines.ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs, locked: x.o.locked.length, emergency: x.o.emergency.length,
       through: [...new Set(x.o.entries.map((e) => e.b).filter((b) => shut.has(b) && !w.o.entries.some((e) => e.b === b)))] }])); // what this way's warnings already say is left out
     const names = [...r.stops.map(spotName), ...(r.loop ? [""] : [])], reached = names.length > 1 ? lines.reached : [w.path.length - 1];
-    const steps = routeSteps(w.path, { ends: names.map((name, k) => ({ i: reached[k], name })), back: r.loop, side: (n) => sideOf(n.point, campus.floor(n.floorId)?.walls),
-      floor: (id) => { const b = campus.buildingOf(id), f = campus.floor(id); return b && f ? { b: b.id, level: f.level, rank: b.floors.indexOf(f), y: b.base + f.y } : null; } });
+    const steps = stepsOf(w.path, names.map((name, k) => ({ i: reached[k], name })), r.loop);
     ui.set({ route: { ...r, steps, guess: guessedDoors(w.path, reached), short: w.o.short, busy: false, msg: "", stuck: stillThrough(nodes, avoid), meters, seconds, outside, stairs, locked, emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, areas: w.o.areas, alts,
       via: blds.length > 1 ? blds.join(" › ") : legs.length === 1 && floorIds.length > 1 ? `${floorIds.length} floors` : "",
       warnings: warnings(w.o.entries, hoursOf, leave, ui.get().pace), shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)] } });
@@ -262,6 +269,16 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     },
     ...walks,
     detours: stopSearch({ campusFinder, navPlace, endsOf, tripRound, slip }),
+    /** The ways to a place for its directions sheet (sheet/), with no route on screen. For guests on another day: neither the host's own
+     *  preferences nor today's weather count. */
+    async sheet(to: Spot | BuildingRef, stepFree: boolean, triangles: Triangles) {
+      const [{ findSheet }] = await Promise.all([import("./sheet/ways"), campusFinder()]);
+      const find = navigator(whole), prefs = stepFree ? { ...BEST, stairs: Infinity } : BEST;
+      return findSheet(to, { find, navPlace, prefs, walks: placeWalks(async () => find, navPlace, prefs), graph: whole, triangles, told: async (nodes, name) => {
+        const path = lines.pathOf(nodes, await floorsOf([{ nodes }])), i = path.length - 1;
+        return { path, steps: stepsOf(path, [{ i, name }]), guess: !!guessedDoors(path, [i]) };
+      } });
+    },
     /** Forget the finder: a route asked for while loading only knew the buildings in by then. */
     reset: () => void (finder = null),
     restack: lines.restack,
