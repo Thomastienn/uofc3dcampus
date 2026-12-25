@@ -19,6 +19,7 @@ import { routeLines } from "./line/draw";
 import { stretchOf, type Track } from "./walkthrough/walk";
 import { trip } from "./tour";
 import { placeWalks } from "./walks";
+import { joinedLayer } from "./reach/joinedLayer";
 import { reachLayer } from "./reach/layer";
 import { reach } from "./reach/live";
 
@@ -202,6 +203,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
   }
 
   reachLayer({ scene, redraw }, campus, campusFinder, navPlace, hooks.look);
+  joinedLayer({ scene, redraw }, campus, campusFinder);
 
   return {
     to: (from: Spot, to: Spot) => routeTo(from, [to]),
