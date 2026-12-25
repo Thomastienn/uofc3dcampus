@@ -1,4 +1,5 @@
-// Red Line CTrains running both ways through University and Brentwood (high only): 3 cars, smooth stops, a train every few minutes.
+// Red Line CTrains running both ways through University and Brentwood (high only): 3 cars, smooth stops, set off by Calgary Transit's
+// timetable, every few minutes on days it does not cover (timetable.ts).
 // While they run, the parked trains map/dressing.ts stands at those stations hide.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
@@ -7,11 +8,12 @@ import { railY } from "../../map/ground/rail/draw";
 import { onDressed } from "../hooks";
 import { mapLines, type Track } from "./lines";
 import { farTier } from "./farTier";
-import { fleet, glbMesh, movers } from "./movers";
+import { fleet, glbMesh, loadTimetable, movers } from "./movers";
 import { nearestArc, path, sample, schedule } from "./path";
+import { departures, reach, timed, type Timetable } from "./timetable";
 
 const V = 15.3, A = 0.9, DWELL = 30; // m/s (55 km/h), m/s², s at each station
-const EVERY = 180; // s between trains each way
+const EVERY = 180; // s between trains each way, off the timetable
 const KINDS = ["sd160", "s200"];
 const FAR = 150; // m from the camera a train changes to its plainer model
 
@@ -25,14 +27,16 @@ export function train(st: Stage) {
     hide(moving);
   });
   let runs: ReturnType<typeof run>[] = [];
-  let cars: THREE.InstancedMesh[] = [], len = 0, asked = false;
+  let cars: THREE.InstancedMesh[] = [], len = 0, asked = false, tt: Timetable | null = null;
   const m = new THREE.Matrix4(), e = new THREE.Euler(), a = [0, 0, 0, 0], b = [0, 0, 0, 0];
   /** Rail heads, where the wheels stand. */
   const height = (x: number, z: number) => railY(x, z) ?? st.y(x, z) + MAP_KINDS.rail.y;
   /** A track's schedule for the train's middle, kept 1.5 cars off each end so the whole train is on the line. */
   const run = (t: Track) => {
-    const p = path(t.pts), end = 1.5 * len;
-    return { p, end, ...schedule(p.len - 2 * end, t.stops.map((s) => s - end), V, A, DWELL) };
+    const p = path(t.pts), end = 1.5 * len, go = schedule(p.len - 2 * end, t.stops.map((s) => s - end), V, A, DWELL);
+    // z grows south: Tuscany is the north end
+    const by = timed(tt, "201", t.pts[1] > t.pts[t.pts.length - 1] ? "Tuscany" : "Somerset-Bridlewood", p);
+    return { p, end, ...go, line: by?.line, lead: by ? reach(go, by.s - end) * 1000 : 0 };
   };
   /** Each parked mesh's own matrices, kept while its cars on the movers' tracks are zeroed. */
   const own = new Map<THREE.InstancedMesh, Float32Array>();
@@ -55,10 +59,11 @@ export function train(st: Stage) {
     }
     st.renderer.shadowMap.needsUpdate = true;
   };
-  const g = movers(st, "trains", (t) => {
+  const g = movers(st, "trains", (_t, _dt, now) => {
     if (!asked) {
       asked = true;
-      Promise.all([mapLines, Promise.all(KINDS.map((k) => glbMesh(`/models/_transit/${k}_md.glb`))), ...KINDS.map((k) => glbMesh(`/models/_transit/${k}.glb`))]).then(([lines, far, ...ks]) => {
+      Promise.all([mapLines, loadTimetable(), Promise.all(KINDS.map((k) => glbMesh(`/models/_transit/${k}_md.glb`))), ...KINDS.map((k) => glbMesh(`/models/_transit/${k}.glb`))]).then(([lines, times, far, ...ks]) => {
+        tt = times;
         ks[0].geo.computeBoundingBox();
         len = ks[0].geo.boundingBox!.max.x - ks[0].geo.boundingBox!.min.x;
         runs = lines.rail.map(run);
@@ -70,11 +75,12 @@ export function train(st: Stage) {
     }
     for (const im of cars) im.count = 0;
     for (let d = 0; d < runs.length; d++) {
-      const { p, end, at, time } = runs[d], t0 = t - (d * EVERY) / 2; // the two ways half a headway apart
-      for (let n = Math.ceil((t0 - time) / EVERY); n * EVERY <= t0; n++) {
-        const s = at(t0 - n * EVERY);
+      const { p, end, at, time, line, lead } = runs[d];
+      // by headway the two ways are half of one apart
+      for (const q of departures(tt, line, lead, EVERY * 1000, d / 2, now - time * 1000, now)) {
+        const s = at((now - q) / 1000);
         if (s < 0) continue;
-        const im = cars[(((n + d) % 2) + 2) % 2];
+        const im = cars[(Math.round(q / 60e3) + d) % 2];
         // each car on the chord between its ends, as its bogies ride the rails; local +x along the track
         for (let k = 1; k >= -1; k--) {
           const c = end + s + k * len;

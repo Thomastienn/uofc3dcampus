@@ -15,7 +15,11 @@ topic, with every source in it and in `data/sources.json`. It corrects this note
 - "Alberta open data": it does publish enrolment by institution.
 - "Building energy": the university's Energy Demand Management Plan prints it by building, in its appendices.
 - "Green building list" and "OpenAlex": both are read now, the second as totals only.
-- Row 3b: its `items` address is barred by the host's `robots.txt`, so it is not used.
+- Row 3b: its `items` address is barred by the host's `robots.txt`, so it is not used. Since 2026-12-24 `viewer/src/warnings/read.ts`
+  reads the warnings off Environment Canada's forecast page for the campus point instead (`weather.gc.ca`, whose `robots.txt` allows it):
+  full text and end times, and Calgary's hourly air quality index. Its Atom feed (`/rss/alerts/51.078_-114.130_e.xml`) has neither text nor end.
+- Row 3a: called hourly, but in December 2026 the dataset was refreshed only about every 6 hours (at 4, 10, 16 and 22:32 UTC), so its
+  newest hour is often over 3 hours old. The app takes the newer of it and Environment Canada's index for Calgary.
 
 Tried in the sweep and left out:
 
@@ -113,7 +117,7 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | 9a | City historic resources, dataset `99yf-6c5u` | The Olympic Oval's full heritage record: 1988 Winter Olympics, architect, builder, and the names and artists of its five artworks, such as "Brothers of the Wind" by Robert Tait McKenzie. The only campus entry | everyone, as a story on the building card. The app has 19 campus artworks and rocks as models, and only Prairie Chicken names its artist | JSON, open data | S |
 | 9b | City rain gauge "University", datasets `d9kv-swk3` (1988 to 2025) and `c7sr-67sr` (2026, May to September) | Rain at 3740 32 Ave NW, at the edge of campus, back to 1988 | everyone, as a curiosity; suits issue #9 | JSON. No readings from November to March in any year | S |
 | 10 | Wi-Fi upgrade by building: `https://it.ucalgary.ca/wifi` | Building, date and status. Nearly all done; MacKimmie Tower is set for May 30, 2027 | everyone, but only until it is done | HTML table | S |
-| 11 | Calgary Transit on `data.calgary.ca`: live vehicles `am7c-qe3u`, predictions `gs4m-mdc2`, alerts `jhgn-ynqj`, timetable `npk7-z3bj` | About a minute old when read: 10 vehicles near campus, 166 predictions at campus stops. Weekdays the last CTrain leaves University at 1:51 a.m. southbound and 1:14 a.m. northbound (timetable valid to March 2027) | everyone who commutes | GTFS and GTFS-realtime files, no key. **Do not build a departures board: the owner ruled that out.** The use left is to make the app's own buses follow the real timetable; today they use headways from a 2025 map (`viewer/src/life/movers/timetable.ts`) | M |
+| 11 | Calgary Transit on `data.calgary.ca`: live vehicles `am7c-qe3u`, predictions `gs4m-mdc2`, alerts `jhgn-ynqj`, timetable `npk7-z3bj` | About a minute old when read: 10 vehicles near campus, 166 predictions at campus stops. Weekdays the last CTrain leaves University at 1:51 a.m. southbound and 1:14 a.m. northbound (timetable valid to March 2027) | everyone who commutes | GTFS and GTFS-realtime files, no key. **Do not build a departures board: the owner ruled that out.** The buses and CTrains the map draws follow the timetable since 2026-12-23: `scripts/fetch_transit_timetable.py` writes `data/transit_timetable.json`, `viewer/src/life/movers/timetable.ts` reads it. Fetch it again before March 14, 2027, its last day; after that they fall back to headways from a 2025 map | M |
 
 ## Useful for our own upkeep
 

@@ -9,7 +9,7 @@ import type { Track } from "./walk";
 const SCALE = 1.5;
 const ROUTE = "#c2410c", WALKER = "#1d4ed8";
 
-type Triangles = (f: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number) => void) => void;
+export type Triangles = (f: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number) => void) => void;
 /** `image`: the outline drawn for `look` (sprite()). */
 interface Outline { code: string; path: Path2D; x0: number; x1: number; z0: number; z1: number; image?: HTMLCanvasElement; look?: string }
 
@@ -27,6 +27,26 @@ export function aheadHere(floors: string[], seg: number, building: (floorId: str
   return floors.slice(1).map((f, k) => k >= seg && !other(floors[k]) && !other(f));
 }
 
+/** Buildings seen from above, from their exterior models; none until those are in. */
+export function outlinesOf(triangles: Triangles): Outline[] {
+  const by = new Map<string, Outline>();
+  triangles((code, ax, az, bx, bz, cx, cz) => {
+    if (exteriorKind(code) !== "buildings" || code.startsWith("STN_")) return;
+    const turn = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
+    if (Math.abs(turn) < 0.02) return; // a wall, seen from above
+    let o = by.get(code);
+    if (!o) by.set(code, (o = { code, path: new Path2D(), x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity }));
+    // all turned one way: opposite ones would cancel out under the nonzero fill rule
+    o.path.moveTo(ax, az);
+    if (turn > 0) o.path.lineTo(bx, bz), o.path.lineTo(cx, cz);
+    else o.path.lineTo(cx, cz), o.path.lineTo(bx, bz);
+    o.path.closePath();
+    o.x0 = Math.min(o.x0, ax, bx, cx), o.x1 = Math.max(o.x1, ax, bx, cx);
+    o.z0 = Math.min(o.z0, az, bz, cz), o.z1 = Math.max(o.z1, az, bz, cz);
+  });
+  return [...by.values()];
+}
+
 export function minimap(app: HTMLElement, campus: CampusScene, triangles: Triangles) {
   const mini = document.createElement("canvas");
   mini.className = "minimap";
@@ -35,26 +55,7 @@ export function minimap(app: HTMLElement, campus: CampusScene, triangles: Triang
   mini.setAttribute("aria-label", "Route minimap, north up, centred on the walker");
   app.append(mini);
 
-  /** Buildings seen from above, from their exterior models; empty until those are in. */
   let outlines: Outline[] = [];
-  function readOutlines() {
-    const by = new Map<string, Outline>();
-    triangles((code, ax, az, bx, bz, cx, cz) => {
-      if (exteriorKind(code) !== "buildings" || code.startsWith("STN_")) return;
-      const turn = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
-      if (Math.abs(turn) < 0.02) return; // a wall, seen from above
-      let o = by.get(code);
-      if (!o) by.set(code, (o = { code, path: new Path2D(), x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity }));
-      // all turned one way: opposite ones would cancel out under the nonzero fill rule
-      o.path.moveTo(ax, az);
-      if (turn > 0) o.path.lineTo(bx, bz), o.path.lineTo(cx, cz);
-      else o.path.lineTo(cx, cz), o.path.lineTo(bx, bz);
-      o.path.closePath();
-      o.x0 = Math.min(o.x0, ax, bx, cx), o.x1 = Math.max(o.x1, ax, bx, cx);
-      o.z0 = Math.min(o.z0, az, bz, cz), o.z1 = Math.max(o.z1, az, bz, cz);
-    });
-    outlines = [...by.values()];
-  }
 
   const wallPaths = new WeakMap<Float32Array, Path2D>();
   function wallPath(w: Float32Array) {
@@ -97,7 +98,7 @@ export function minimap(app: HTMLElement, campus: CampusScene, triangles: Triang
     const size = mini.clientWidth, d = devicePixelRatio, mid = size / 2;
     if (!size) return; // hidden
     if (mini.width !== Math.round(size * d)) mini.width = mini.height = Math.round(size * d);
-    if (!outlines.length) readOutlines();
+    if (!outlines.length) outlines = outlinesOf(triangles);
     const c = mini.getContext("2d")!, { color: ink, backgroundColor: card, fontFamily } = getComputedStyle(mini);
     const floorId = nodes[seg].floorId, inside = campus.buildingOf(floorId)?.id;
     const paint = (alpha: number, style: string, f: () => void) => ((c.globalAlpha = alpha), (c.fillStyle = c.strokeStyle = style), f());

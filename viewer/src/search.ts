@@ -21,8 +21,8 @@ import { BESIDE_WORDS, BUILDING_NAMES, BUILDING_UNITS, PLACE_NAMES, PLACE_WORDS,
 import { floorKey, onlyWithin, readQuery, score, type Entry } from "./map/places/rank.ts";
 import { hitKey, ui, type Hit, type PoiRef, type RoomRef, type Spot } from "./ui/store.ts";
 
-/** A kind ofKind lists: washrooms (allGender: only those a source says are), water, microwaves, train stations, bus stops, or a kind of place. */
-export type NearKind = "washroom" | "allGender" | "water" | "microwave" | "station" | "stop" | PlaceKind;
+/** A kind ofKind lists: washrooms (allGender: only those a source says are), water, microwaves, train stations, bus stops, benches, or a kind of place. */
+export type NearKind = "washroom" | "allGender" | "water" | "microwave" | "station" | "stop" | "bench" | PlaceKind;
 
 /** Results shown at most, and of those found only by the building they are in: "scurfield" is not 49 corridors. */
 const MAX = 50, MAX_WITHIN = 12;
@@ -177,6 +177,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
       ...(has("washroom") ? washrooms : washrooms.filter((w) => w.note === ALL_GENDER)),
       ...(has("water") ? (amenities?.water ?? []).map((w) => waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined)) : []),
       ...(has("microwave") ? bs.flatMap((b) => (amenities?.microwave ?? []).filter((m) => m.b === b.id).map((m) => microwaveRef(b, b.entry.center, m.note))) : []),
+      ...(has("bench") ? (amenities?.points ?? []).filter((p) => p.kind === "bench").map(pointRef) : []),
       ...places.filter((p) => has(p.kind as NearKind)),
     ];
   }

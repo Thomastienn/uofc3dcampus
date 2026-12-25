@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 import { LibraryBody, saidOn, useLibraryHours } from "../../libraryhours/LibraryToday";
 import { isLibrary } from "../../libraryhours/map";
 import { Status } from "../../ui/card/Status";
-import { ui, type Spot } from "../../ui/store";
+import { buildingOf, ui, type Spot } from "../../ui/store";
 import { WeekRows } from "./BuildingHours";
 import { academicDay } from "./hours/academic";
 import { newHours, scheduleWeek } from "./hours/changed";
@@ -27,7 +27,7 @@ interface Own { today?: string; sub?: string; week: ReactNode }
 export function PlaceHours({ place, at }: { place: Spot; at: Date }) {
   const { osm, academic, dining } = ui.get(), wd = campusClock(at).day;
   const library = "kind" in place && place.placeId && isLibrary({ placeId: place.placeId }) ? { placeId: place.placeId } : undefined;
-  const hours = useLibraryHours(!!library); // the library's own hours come in while its card is up (openAt takes them)
+  const hours = useLibraryHours(!!library || isLibrary({ building: buildingOf(place) ?? undefined })); // the library's own hours come in while its card is up (openAt takes them)
   const closure = (d: string) => academicDay(academic, d).kind === "closure";
   const outlet = outletOf(place), now = outlet && scheduleOn(outlet.location.aemAttributes.hoursOfOperation.schedule, ymd(at)), served = now && scheduleWeek(now);
   const f = factOf(osm, place), said = mappedHours(place), week = said ? osmWeek(said) : null;

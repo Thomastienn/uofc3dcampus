@@ -6,13 +6,24 @@ import { reflectSky } from "../../lighting/sky";
 import { MAP_KINDS } from "../../map/ground/osmGround";
 import { surface } from "../hooks";
 import type { Stage } from "../../stage";
+import { sceneDate } from "../clock";
+import type { Timetable } from "./timetable";
 import type { ModelKind } from "../../ui/settings/models";
 
+/** ?time= and ?date= set the date at load; it goes on from there. */
+const shift = sceneDate(location.search).getTime() - Date.now();
+
+let timetable: Promise<Timetable | null> | undefined;
+/** Calgary Transit's timetable, read when the first bus or train is to show; null: not to be had. */
+export const loadTimetable = () => (timetable ??= fetch("/transit_timetable.json").then((r) => r.json() as Promise<Timetable>)
+  .catch((e) => (console.warn("no transit_timetable.json", e), null)));
+
 /** A group in kind's part (stage.ts), shown only from st.animate while that part shows, and hidden on every level change until the
- *  next frame. Where the scene holds still (dt 0) it stands frozen. step(t, dt) moves it each frame it
- *  shows; show(on) hears each switch. */
-export function movers(st: Stage, kind: ModelKind, step: (t: number, dt: number) => void, show?: (on: boolean) => void) {
+ *  next frame. Where the scene holds still (dt 0) it stands frozen. step(t, dt, now) moves it each frame it
+ *  shows, now: the date there (ms), which holds still with it; show(on) hears each switch. */
+export function movers(st: Stage, kind: ModelKind, step: (t: number, dt: number, now: number) => void, show?: (on: boolean) => void) {
   const g = new THREE.Group();
+  let now = 0;
   g.visible = false;
   const part = st.part(kind);
   part.add(g);
@@ -24,7 +35,8 @@ export function movers(st: Stage, kind: ModelKind, step: (t: number, dt: number)
   st.animate((t, dt) => {
     set(part.visible);
     if (!g.visible) return;
-    step(t, dt);
+    if (dt || !now) now = Date.now() + shift;
+    step(t, dt, now);
     for (const o of g.children) o.userData.sort?.(st.camera.position); // farTier.ts
   });
   st.onLevel(() => set(false));

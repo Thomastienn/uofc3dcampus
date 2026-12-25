@@ -1,0 +1,205 @@
+/* The page for guests (SheetPage.tsx): paper, so fixed black on white and its own type, not the theme's. --pt is a point of a Letter page
+   (612 across) as wide as the box it is in, so the small one in the panel is the printed one. */
+.sheet-fit,
+.sheet-print {
+  container-type: inline-size;
+}
+.sheet-page {
+  --pt: calc(100cqw / 612);
+  --ink: #c2410c; /* route orange (DESIGN.md) */
+  display: flex;
+  flex-direction: column;
+  height: calc(791 * var(--pt));
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  color-scheme: light;
+  font: calc(13 * var(--pt)) / 1.2 var(--font-family-body);
+  print-color-adjust: exact;
+}
+.sheet-page :where(h1, h2, p, ul, li) {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  list-style: none;
+}
+.sheet-page header {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(20 * var(--pt));
+  padding: calc(36 * var(--pt)) calc(40 * var(--pt)) calc(16 * var(--pt));
+}
+.sheet-event {
+  margin-bottom: calc(8 * var(--pt));
+  font-size: calc(18 * var(--pt));
+  overflow-wrap: anywhere;
+}
+.sheet-event b {
+  display: block;
+}
+.sheet-page h1 {
+  font-size: calc(72 * var(--pt));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.sheet-page h1[data-long] {
+  font-size: calc(46 * var(--pt));
+}
+.sheet-page h1[data-long="very"] {
+  font-size: calc(36 * var(--pt));
+}
+.sheet-where {
+  margin-top: calc(6 * var(--pt));
+  font-size: calc(19 * var(--pt));
+  font-weight: 600;
+}
+.sheet-where + p {
+  margin-top: calc(3 * var(--pt));
+}
+.sheet-code {
+  flex: none;
+  width: calc(96 * var(--pt));
+  font-size: calc(11 * var(--pt));
+  text-align: center;
+  color: inherit;
+  text-decoration: none;
+}
+.sheet-code svg {
+  display: block;
+  width: 100%;
+}
+/* the middle of the picture, as high as the words leave room for; smaller where that would cut off a way (map.ts WIDE, EDGE, KEPT) */
+.sheet-map {
+  container-type: size;
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  border-block: calc(1.5 * var(--pt)) solid;
+}
+.sheet-map > div {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(min(100cqw, 100cqh * 1700 / 870) * 2600 / 1700);
+  translate: -50% -50%;
+}
+.sheet-map img {
+  display: block;
+  width: 100%;
+}
+.sheet-map > div > :not(img) {
+  position: absolute;
+  translate: -50% -50%;
+}
+.sheet-dot {
+  display: inline-grid;
+  place-items: center;
+  width: calc(32 * var(--pt));
+  height: calc(32 * var(--pt));
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+}
+.sheet-map .sheet-dot,
+.sheet-here {
+  outline: calc(2 * var(--pt)) solid #fff;
+}
+.sheet-dot svg {
+  width: 62%;
+  height: 62%;
+}
+.sheet-here {
+  width: calc(18 * var(--pt));
+  height: calc(18 * var(--pt));
+  border: calc(5 * var(--pt)) solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+.sheet-label {
+  padding: calc(3 * var(--pt)) calc(9 * var(--pt));
+  border-radius: calc(14 * var(--pt));
+  background: var(--ink);
+  color: #fff;
+  font-size: calc(18 * var(--pt));
+  white-space: nowrap;
+}
+.sheet-north {
+  position: absolute;
+  top: calc(8 * var(--pt));
+  right: calc(12 * var(--pt));
+  font-size: calc(13 * var(--pt));
+  font-weight: 700;
+  text-align: center;
+}
+.sheet-north::before {
+  content: "▲";
+  display: block;
+}
+.sheet-ways {
+  display: flex;
+  gap: calc(22 * var(--pt));
+  padding: calc(16 * var(--pt)) calc(40 * var(--pt)) 0;
+}
+.sheet-ways > section {
+  flex: 1 1 0;
+}
+.sheet-page h2 {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--pt));
+  font-size: calc(28 * var(--pt));
+  font-weight: 700;
+  line-height: 1;
+}
+.sheet-from {
+  margin: calc(5 * var(--pt)) 0 calc(9 * var(--pt));
+  font-weight: 600;
+}
+.sheet-page li {
+  display: flex;
+  gap: calc(7 * var(--pt));
+  margin-top: calc(6 * var(--pt));
+}
+.sheet-page li svg {
+  flex: none;
+  width: calc(16 * var(--pt));
+  height: calc(16 * var(--pt));
+}
+.sheet-notes {
+  padding: calc(8 * var(--pt)) calc(40 * var(--pt)) 0;
+}
+.sheet-page footer {
+  padding: calc(10 * var(--pt)) calc(40 * var(--pt)) calc(24 * var(--pt));
+  color: #474747;
+  font-size: calc(8 * var(--pt));
+}
+.sheet-fit {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-inner);
+}
+.sheet-print {
+  display: none;
+}
+@media print {
+  /* no margin of the paper's own, where a browser would put its title and address */
+  @page {
+    size: portrait;
+    margin: 0;
+  }
+  html:has(.sheet-print),
+  body:has(> .sheet-print) {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+  body:has(> .sheet-print) > :not(.sheet-print) {
+    display: none !important;
+  }
+  .sheet-print {
+    display: block;
+  }
+}

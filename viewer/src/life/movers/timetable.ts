@@ -1,5 +1,53 @@
-// How often Calgary Transit's routes past the main campus run by time of day, for buses.ts. Pure (no three.js).
-// Headways from the Calgary Transit 2025 System Map.
+// When Calgary Transit's buses and trains past the main campus set off, for buses.ts and train.ts: by its published timetable
+// (data/transit_timetable.json, scripts/fetch_transit_timetable.py), and on days or lines that lacks by headways from the Calgary
+// Transit 2025 System Map. Only what drives on the map: the app lists no departures. Pure (no three.js).
+import { campusClock, campusIso, fromCampusIso } from "../../campus/facts/hours/hours.ts";
+import { project } from "../../map/ground/osmGround.ts";
+import { headsign } from "./lines.ts";
+import { nearestArc, path } from "./path.ts";
+
+/** One letter per day from `from`: days of one letter run alike. */
+export interface Timetable { from: string; days: string; lines: TimedLine[] }
+/** at: the stop [lat, lon]; times: by the letters of the days they hold for, minutes after midnight a run gets to the stop, past
+ *  1440 for the night after. */
+export interface TimedLine { ref: string; to: string; at: number[]; times: Record<string, number[]> }
+
+const STOP_D = 40; // m: a stop farther than this from a drawn line is not on it
+/** The timetable's line for a drawn one, and how far along that its stop is (s, m); undefined: not in it. */
+export const timed = (tt: Timetable | null, ref: string, to: string, p: ReturnType<typeof path>) => tt?.lines
+  .filter((l) => l.ref === ref && headsign({ name: null, to: l.to }) === to)
+  .map((line) => ({ line, ...nearestArc(p, ...project(line.at)) })).filter((l) => l.d < STOP_D).sort((a, b) => a.d - b.d)[0];
+
+/** Seconds a run (path.ts schedule) takes to get s m along. */
+export function reach({ at, time }: { at: (t: number) => number; time: number }, s: number) {
+  let lo = 0, hi = time;
+  while (hi - lo > 0.5) {
+    const t = (lo + hi) / 2;
+    if (at(t) < s) lo = t;
+    else hi = t;
+  }
+  return hi;
+}
+
+/** When runs set off (ms), after a and up to b: lead ms before each passes line's stop. Without a line, or on a day outside the
+ *  timetable: every `every` ms (0: none), phase (0..1) of that later. */
+export function departures(tt: Timetable | null, line: TimedLine | undefined, lead: number, every: number, phase: number, a: number, b: number) {
+  const out: number[] = [];
+  // Calgary's day wherever the device is
+  const midnight = (day: string) => fromCampusIso(`${day}T00:00`).getTime(), today = midnight(campusIso(new Date(b)).slice(0, 10));
+  const n = tt && line ? Math.round((today - midnight(tt.from)) / 864e5) : -1;
+  if (tt && line && n >= 0 && n < tt.days.length) {
+    // yesterday's service runs on past midnight
+    for (const back of [-1, 0]) {
+      const day = tt.days[n + back], times = day && Object.entries(line.times).find(([days]) => days.includes(day))?.[1];
+      for (const min of times || []) {
+        const t = today + back * 864e5 + min * 60e3 - lead;
+        if (t > a && t <= b) out.push(t);
+      }
+    }
+  } else if (every) for (let k = Math.floor(a / every - phase) + 1; (k + phase) * every <= b; k++) out.push((k + phase) * every);
+  return out;
+}
 
 /** Minutes between buses: weekday AM peak (6:30-8:30), midday, PM peak (16:00-18:00), evening (from 18:00); Saturday day,
  *  Saturday evening; Sunday all day. By route (lines.ts BusLine ref; "MO" is MAX Orange, route 303). */
@@ -21,7 +69,7 @@ const HEADWAY: Record<string, number[]> = {
 };
 // shortcut: 104 and any route not listed run every 30 min all week; add the row once its timetable is known
 const OTHER = [30, 30, 30, 30, 30, 30, 30];
-/** Twice real life, so buses are seen. */
+/** Twice real life, so buses are seen (by headway only: the timetable's are the real ones). */
 export const BUSIER = 2;
 
 /** Which buses (models/_vehicles/buses.json kinds) a route runs, by share: Calgary Transit's active 40 ft fleet as seen in service
@@ -42,10 +90,10 @@ export function busKind(ref: string, u: number) {
   return mix[mix.length - 1][0];
 }
 
-/** Which HEADWAY column runs at date (local time), or -1: no service 1:00 to 5:00.
+/** Which HEADWAY column runs at date (Calgary's time), or -1: no service 1:00 to 5:00.
  *  shortcut: statutory holidays run as weekdays; a holiday list would give them the Sunday column */
 export function period(date: Date) {
-  const h = date.getHours() + date.getMinutes() / 60, day = date.getDay();
+  const { day, min } = campusClock(date), h = min / 60;
   if (h >= 1 && h < 5) return -1;
   const evening = h >= 18 || h < 1;
   if (day === 0) return 6;

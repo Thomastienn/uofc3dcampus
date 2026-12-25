@@ -64,10 +64,7 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
   function look(center: THREE.Vector3, size: number, ms = 0, tilt?: number) {
     const pos = center.clone().add(hooks.offset(size, tilt));
     if (!free(mode)) return active().look?.(pos, ms);
-    if (ms) {
-      flight = { t0: performance.now(), ms, p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: center.clone() };
-      return go("look");
-    }
+    if (ms) return fly(pos, center.clone(), ms);
     controls.target.copy(center);
     camera.position.copy(pos);
     go("arrive");
@@ -115,18 +112,24 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
     wheel(e);
   }, { passive: false });
 
+  /** Fly the map's camera to `pos`, looking at `target`; at once with reduced motion. */
+  function fly(pos: THREE.Vector3, target: THREE.Vector3, ms: number) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) ms = 1;
+    flight = { t0: performance.now(), ms, p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: target };
+    go("look");
+  }
+
   return {
     get mode() { return mode; },
     go,
     look,
+    fly,
     /** Zoom along the current sight line without changing the map tilt or compass bearing. */
     zoom(inward: boolean) {
       if (!free(mode)) return;
       const target = controls.target.clone(), offset = camera.position.clone().sub(target);
       const dist = THREE.MathUtils.clamp(offset.length() * (inward ? 0.6 : 1 / 0.6), 4, 4000);
-      const ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 220;
-      flight = { t0: performance.now(), ms, p0: camera.position.clone(), q0: target, p1: target.clone().add(offset.setLength(dist)), q1: target };
-      go("look");
+      fly(target.clone().add(offset.setLength(dist)), target, 220);
     },
     /** Move the camera for a frame; capped like play(): no jump after a background tab. */
     frame: (dt: number) => active().frame?.(Math.min(dt, 0.1)),

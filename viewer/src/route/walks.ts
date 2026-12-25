@@ -4,7 +4,7 @@ import { stateAt } from "../campus/facts/hours/closed";
 import { hoursOf, routeClock } from "../campus/facts/hours/spotHours";
 import { buildingOf, isSpot, ui, type BuildingRef, type Spot } from "../ui/store";
 import { waysIn } from "./graphs";
-import { nearest, nearestFew, OUTSIDE_MIN, type navigator, type Place } from "./nav";
+import { nearest, nearestFew, OUTSIDE_MIN, type navigator, type Place, type Prefs } from "./nav";
 
 const WAYS_IN = 3;
 /** Metres a finder cost is at least, per metre in a straight line, on these prefs. */
@@ -16,8 +16,10 @@ function closedNow() {
   return Object.keys(ui.get().facts?.buildings ?? {}).filter((b) => stateAt(hoursOf(b), at).state === "closed");
 }
 
-/** `navPlace`: where the finder starts or ends for a spot; null for a room not loaded. */
-export function placeWalks(campusFinder: () => Promise<ReturnType<typeof navigator>>, navPlace: (s: Spot) => Place | null) {
+/** `navPlace`: where the finder starts or ends for a spot; null for a room not loaded. `anyDay`: the Prefs of walks on a day not known,
+ *  when no building counts as closed; without it they are the user's, now. */
+export function placeWalks(campusFinder: () => Promise<ReturnType<typeof navigator>>, navPlace: (s: Spot) => Place | null, anyDay?: Prefs) {
+  const now = () => ({ prefs: anyDay ?? ui.get().prefs, shut: anyDay ? [] : closedNow() });
   /** Where a walk to or from s may end, each with its place for the finder: a building's ways in (its own, or for a
    *  place known only to be `within` one), else s itself. */
   async function endsOf(s: Spot | BuildingRef): Promise<{ end: Spot; at: Place }[]> {
@@ -28,8 +30,8 @@ export function placeWalks(campusFinder: () => Promise<ReturnType<typeof navigat
   /** `spots` by the walk from each to `other` (`back`: from `other` to each) on the user's Prefs, nearest first (nav.ts
    *  nearest); `n`: only the n nearest (nav.ts nearestFew). `own` and `end`: where the walk meets the spot and `other`. */
   async function walks<T extends Spot>(spots: T[], other: Spot | BuildingRef, back: boolean, n?: number) {
-    const [ends, find, own] = await Promise.all([endsOf(other), campusFinder(), Promise.all(spots.map(endsOf))]), { prefs } = ui.get();
-    const mine = new Map(spots.map((s, i) => [s, own[i]])), shut = closedNow(), all = new Set(shut);
+    const [ends, find, own] = await Promise.all([endsOf(other), campusFinder(), Promise.all(spots.map(endsOf))]), { prefs, shut } = now();
+    const mine = new Map(spots.map((s, i) => [s, own[i]])), all = new Set(shut);
     // shortcut: only the WAYS_IN ways in nearest in a straight line are walked (a search each), which can miss the best door by some
     // tens of metres: fine to rank a list by; a route's own ends come from ends() below, which walks them all
     const near = (es: typeof ends, p: Place) => (es.length > WAYS_IN ? [...es].sort((a, b) => far(a.at, p) - far(b.at, p)).slice(0, WAYS_IN) : es);
@@ -51,10 +53,10 @@ export function placeWalks(campusFinder: () => Promise<ReturnType<typeof navigat
 
   /** The least walk from a to b, a building's by whichever way in makes it so; `miss`: 0 when a has no place to start from, else 1. */
   async function leg(a: Spot | BuildingRef, b: Spot | BuildingRef): Promise<{ from: Spot; to: Spot } | { miss: 0 | 1 }> {
-    const [as, bs, find] = await Promise.all([endsOf(a), endsOf(b), campusFinder()]), { prefs } = ui.get();
+    const [as, bs, find] = await Promise.all([endsOf(a), endsOf(b), campusFinder()]), { prefs, shut } = now();
     if (!as.length || !bs.length) return { miss: as.length ? 1 : 0 };
     await new Promise((r) => setTimeout(r)); // some tens of walks to find: what the panel says while it waits shows first
-    const own = [a, b].map((s) => (isSpot(s) ? buildingOf(s) : s.id)), closed = new Set(closedNow().filter((id) => !own.includes(id)));
+    const own = [a, b].map((s) => (isSpot(s) ? buildingOf(s) : s.id)), closed = new Set(shut.filter((id) => !own.includes(id)));
     type Pair = [(typeof as)[number], (typeof bs)[number]];
     const line = ([x, y]: Pair) => far(x.at, y.at), walk = ([x, y]: Pair) => find(x.at, y.at, prefs, undefined, undefined, closed);
     const best = (ps: Pair[]) => nearestFew(ps, line, walk, 1, least(prefs.outdoor), Infinity)[0]?.place;

@@ -10,10 +10,12 @@ import type { Parking, Photo, Seen } from "../../map/places/parking/parking.ts";
 export const FIRST_YEAR = 1960;
 export interface Named { id: string; name: string }
 
+/** The two buildings a bridge's model (BR_<end>_<end>) joins; undefined for any other. */
+export const bridged = (code: string) => /^BR_(\w+?)_(\w+)$/.exec(code)?.slice(1);
 /** Whether building `code` had been first completed by the end of `year`; null: the source gives no date. A bridge (BR_<end>_<end>)
  *  has no date of its own, but cannot hang between buildings that are not there. */
 export function stood(code: string, year: number, facts: Facts | null, names: Named[]): boolean | null {
-  const ends = /^BR_(\w+?)_(\w+)$/.exec(code)?.slice(1);
+  const ends = bridged(code);
   if (ends) return ends.some((e) => stood(e, year, facts, names) === false) ? false : null;
   const y = yearBuilt(code, facts?.buildings[code]?.completion?.dates, names.find((b) => b.id === code)?.name);
   return y === null ? null : y <= year;
@@ -29,9 +31,11 @@ function grouped(names: string[]): string[] {
   }
   return [...by].map(([of, ls]) => (ls.length ? `${of} ${ls.length > 1 ? "Blocks" : "Block"} ${list.format(ls.sort())}` : of));
 }
+/** The buildings first completed in `year`, by the source; one with no known year is in none. */
+export const completedIn = (year: number, facts: Facts, names: Named[]) => names.filter((b) => yearBuilt(b.id, facts.buildings[b.id]?.completion?.dates, b.name) === year);
 /** The year in one line. The source dates completion, not opening, so the line says completed; a building off the main campus names its own. */
 export function yearLine(year: number, facts: Facts, names: Named[]): string {
-  const done = names.filter((b) => yearBuilt(b.id, facts.buildings[b.id]?.completion?.dates, b.name) === year).map((b) => {
+  const done = completedIn(year, facts, names).map((b) => {
     const site = unnamedSite(b.id, b.name);
     return site ? `${b.name} (${site})` : b.name;
   });

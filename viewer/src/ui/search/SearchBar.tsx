@@ -10,7 +10,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { MapPinned, Settings } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { play } from "../../campus/years/play";
 import { BookHits, useBookHits } from "../../booking/BookHits";
 import { CourseHits, useCourses } from "../../courses/CourseHits";
 import type { CourseRef } from "../../courses/courses";
@@ -34,7 +35,7 @@ import type { Topic } from "./topics";
 /** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
 let missShown = "";
 
-export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onCourse, onEvent, onPerson, onDegree, onPulse, onDates, onNearest, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onPulse: () => void; onDates: (k: Kind | null) => void; onNearest: () => void; rowRef: React.Ref<HTMLDivElement> }) {
+export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onCourse, onEvent, onPerson, onDegree, onPulse, onDates, onNearest, onMeet, rowRef }: { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onPulse: () => void; onDates: (k: Kind | null) => void; onNearest: () => void; onMeet: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef("");
@@ -122,8 +123,9 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   const staffHits = <StaffHits hits={staff.hits} hint={staff.hint} onPerson={(p) => (onPerson(p), done())} />;
   const degreeHits = <DegreeHits {...degrees} onDegree={(d) => (onDegree(d), done())} />;
   const dateHits =<DateHits {...dates} onDates={(k) => (onDates(k), done())} />;
-  // the plain map: no card on it, in the sheet or beside it (App measures both), and no past year
-  const plain = !s.insets.bottom && !s.insets.left && !s.route && s.year === null, drops = !!n || focus;
+  // the plain map: no card on it, in the sheet or beside it (App measures both), and no past year or card of the years just played
+  const played = useSyncExternalStore(play.subscribe, () => play.get().status === "done");
+  const plain = !s.insets.bottom && !s.insets.left && !s.route && s.year === null && !played, drops = !!n || focus;
   return (
     // rowRef: what covers the map's top. The strip keeps its room under the dropped card, so the map does not move
     <VStack ref={rowRef} gap={1} className="ui-top">
@@ -145,7 +147,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
         </Card>
         {drops && (
           <Card elevation="med" padding={2} className="ui-drop">
-            {!n ? <Shortcuts onRoute={!!s.route} onTopic={open} onPlace={pick} onPulse={() => (done(), onPulse())} onNumbers={() => (done(), onNumbers())} /> : (
+            {!n ? <Shortcuts onRoute={!!s.route} onTopic={open} onPlace={pick} onPulse={() => (done(), onPulse())} onNumbers={() => (done(), onNumbers())} onMeet={() => (done(), onMeet())} /> : (
               <VStack gap={1}>
                 <VStack isScrollable className="ui-results" ref={results}>
                   {nothingMatches(q, dq, hits) ? (

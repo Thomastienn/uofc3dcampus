@@ -1,0 +1,22 @@
+/* a person's number in their own colour (live.ts WHO): in the rows, on the question and on the map */
+.ui-who {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-full);
+  color: #fff;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+.tag.meet-who {
+  color: #fff;
+  z-index: 1000000 !important; /* over a building's tag, whatever the tag layer gives by distance */
+}
+/* focused as the question opens, for a screen reader to say it: nothing to press, so no ring */
+.ui-ask:focus {
+  outline: none;
+}

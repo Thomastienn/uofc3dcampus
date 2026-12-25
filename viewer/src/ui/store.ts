@@ -102,8 +102,8 @@ export interface UIState {
   place: Spot | null;
   /** A link's place (camera/link.ts) that search found nothing for: the search box opens with it; "" for none. */
   linkMiss: string;
-  /** A search's spots pinned on the map all at once (Show all on map): its query and its spots, nearest first; open: only these are pinned, the ones open now. */
-  shown: { q: string; spots: Spot[]; open?: Spot[] } | null;
+  /** A search's spots pinned on the map all at once (Show all on map): its query and its spots, nearest first; open: only these are pinned, the ones open now; best: the best place to go now first instead (search/studyOrder.ts). */
+  shown: { q: string; spots: Spot[]; open?: Spot[]; best?: boolean } | null;
   /** `areas`: the notes of the closed construction areas it crosses, as there is no other way.
    *  A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, the emergency exits it leaves by, and the other ways offered until the walk starts.
    *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */

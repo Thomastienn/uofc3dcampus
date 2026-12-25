@@ -131,6 +131,7 @@ for (const [file, limit, run] of [
   ["osm_paths.json", 180, "fetch_osm.py paths"],
   ["osm_ground.json", 180, "fetch_osm.py ground"],
   ["osm_bus.json", 120, "fetch_osm.py bus"],
+  ["transit_timetable.json", 75, "fetch_transit_timetable.py"],
 ] as const) {
   if (!existsSync(DATA + file)) continue; // dining.json is not in git
   const d: { fetched?: string; fetchedAt?: string; osmRead?: string } = read(file);

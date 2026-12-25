@@ -1,0 +1,10 @@
+/* over .astryx-button's own colours */
+.overlay .ui-warning, .ui-modes .ui-warning {
+  border-radius: var(--radius-full);
+  font-variant-numeric: tabular-nums;
+}
+.ui-warning[data-colour="yellow"] { background-color: var(--color-background-yellow); color: var(--color-text-yellow); }
+.ui-warning[data-colour="orange"] { background-color: var(--color-background-orange); color: var(--color-text-orange); }
+.ui-warning[data-colour="red"] { background-color: var(--color-background-red); color: var(--color-text-red); }
+/* a narrow phone with its compass out: the words are cut, never the controls */
+.ui-locate .ui-warning { flex: 0 1 auto; min-width: 0; }

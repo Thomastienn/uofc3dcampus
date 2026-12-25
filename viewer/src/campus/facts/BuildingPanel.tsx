@@ -17,6 +17,7 @@ import { AwardList } from "../../findings/AwardList";
 import { FindingGroups } from "../../findings/FindingGroups";
 import { foundSources, groupsOf } from "../../findings/found";
 import { inHand, useFound } from "../../findings/useFound";
+import { SheetButton } from "../../route/sheet/SheetButton";
 import { ActionRow } from "../../ui/card/ActionRow";
 import { Fold } from "../../ui/card/Fold";
 import { Header } from "../../ui/Header";
@@ -78,13 +79,15 @@ interface Props {
   narrow: boolean;
   onDirections?: () => void;
   onPark?: () => void;
+  /** Its directions sheet, for guests (route/sheet/). */
+  onSheet: () => void;
   /** Directions to a library area with space. */
   onFind: (to: RoomRef) => void;
   onCourse: (c: CourseRef) => void;
 }
 
 /** Key by building so the other sections close on the next pick. */
-export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, onCourse }: Props) {
+export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet, onFind, onCourse }: Props) {
   const f = facts?.buildings[b.id];
   const { canExplore, drone, campus, floor } = ui.get();
   const explore = canExplore && campus === MAIN && !drone;
@@ -128,6 +131,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onFind, 
       </VStack>
       {!!f?.hours?.length && <VStack data-peek="open"><BuildingHours rows={f.hours} state={door} at={at} listed={listed}
         lib={lib && { state: lib.state, body: <LibraryBody to={{ building: b.id }} at={at} /> }} /></VStack>}
+      <SheetButton onClick={onSheet} />
       {(b.id === "TFDL" || !!f?.inside?.length || about || !!sources.length || found === "failed") && (
         <CollapsibleGroup hasDividers density={density}>
           {b.id === "TFDL" && (

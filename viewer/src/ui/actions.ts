@@ -6,6 +6,7 @@ import type { Graphics, Quality } from "../quality.ts";
 import type { Prefs } from "../route/nav";
 import type { OutdoorMode, Pace } from "../route/prefs.ts";
 import type { OnTheWay } from "../route/stops/search.ts";
+import type { Sheet } from "../route/sheet/ways.ts";
 import type { NearKind } from "../search";
 import type { Labels } from "./settings/labels.ts";
 import type { Models } from "./settings/models.ts";
@@ -15,12 +16,14 @@ export interface Actions {
   /** spotsOnly: no buildings; best: only the hits matching as well as the first. */
   search(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
   /** search, or what matches the most words when nothing matches them all (search.ts): for a list someone picks from. */
-  closest(q: string): Hit[];
+  closest(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
   pickRoom(r: Spot): void;
   /** Pin the best-matching rooms and places of the search for q on the map at once (map/places/shown.ts). */
   showAll(q: string): void;
   /** Pin only these of the shown spots, the ones open now; null: all of them again. */
   showOpen(open: Spot[] | null): void;
+  /** The shown spots again, listed from where the user is now, in this order: the best place to go now first. */
+  showBest(spots: Spot[]): void;
   clearShown(): void;
   /** Resolves once the route is found, or found to have no way. */
   route(from: Spot, to: Spot): Promise<void>;
@@ -32,6 +35,8 @@ export interface Actions {
   /** Where a route from `from` through `stops` starts and stops: at a building, its way in with the least walk (route/walks.ts), else the
    *  place itself. `miss`: the first of [from, ...stops] with no way to it, or none out of it. */
   ends(from: Spot | BuildingRef, stops: (Spot | BuildingRef)[]): Promise<{ from: Spot; stops: Spot[] } | { miss: number }>;
+  /** The ways to a place from the train, a car park and its door, and their map, for a page to print (route/sheet/). */
+  sheet(to: Spot | BuildingRef, stepFree: boolean): Promise<Sheet>;
   /** Every room and place of these kinds (search.ts ofKind), the candidates walksFrom ranks. */
   ofKind(kinds: NearKind[]): Spot[];
   /** The `n` of `to` with the least walk from `from` on the user's route preferences, nearest first (route/nav.ts nearestFew): floors
@@ -47,6 +52,8 @@ export interface Actions {
   here(): Spot | null;
   /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/location/nearRooms.ts); [] when unsure. */
   nearYou(): Spot[];
+  /** The building the user is in or nearest to, for what others will see (route/meet/): never the position itself; null with no fix, or one too rough to say. */
+  hereBuilding(): Promise<BuildingRef | null>;
   clearNear(): void;
   clearRoute(): void;
   /** The route ahead is blocked or unsafe: route again from the walker, around the next stretch. */

@@ -19,7 +19,7 @@ import { locateTap } from "./map/location/heading";
 import { locator } from "./map/location/here";
 import { floorWatch } from "./map/location/floorWatch";
 import { roomsNearYou } from "./map/location/nearRooms";
-import { shownPins } from "./map/places/shown.ts";
+import { FRAME_BEST, shownPins } from "./map/places/shown.ts";
 import { occupancyLabels } from "./occupancy/labels.ts";
 import { osmLayer } from "./osm/layer.ts";
 import { gpsFollow } from "./route/walkthrough/follow";
@@ -30,6 +30,8 @@ import { topDown } from "./camera/topDown";
 import { campusExteriors, loadGlb } from "./campus/exterior";
 import { closedLook } from "./campus/closedLook";
 import { gone, onYear } from "./campus/years/past";
+import { constructionSites } from "./campus/years/sites";
+import { playView } from "./campus/years/view";
 import { mapZones } from "./campus/modes/zones";
 import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
@@ -42,7 +44,9 @@ import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
 import { life } from "./life/life";
 import { navGraph } from "./route/graphs";
+import { meet } from "./route/meet/live";
 import { router } from "./route/route";
+import { VAGUE } from "./route/start/fresh";
 import { noteTrip } from "./route/start/recent";
 import { startRows } from "./route/start/suggest";
 import { campusSearch } from "./search";
@@ -52,7 +56,7 @@ import { playback } from "./route/walkthrough/playback";
 import { voice } from "./route/voice/voice";
 import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
-import { bind, ui, type Layer, type Spot } from "./ui/store";
+import { bind, spotKey, ui, type Layer, type Spot } from "./ui/store";
 import { applySettings } from "./ui/settings/apply";
 import { CLOCK_KEY, readClock } from "./life/clock";
 import { setClock } from "./life/hooks";
@@ -139,11 +143,15 @@ const fill = (b: Built) => { if (!buildings.filled(b.id)) buildings.fillFloors(b
 /** The building, floor, room or place picked (campus/selection/select.ts). */
 const { select, showFloor, goToRoom, goToPoi, pickSpot, clearPlace } = selection(st, campus, { cam, framing, frame, tags, plans, props, loop, graph, buildings, walker: () => walker, search: () => search });
 /** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/location/floorWatch.ts). */
-const track = floorWatch(campus, { select, showFloor, setLevel: gps.setLevel });
+// Meet in the middle asks where the user is, not to be shown it: its answer stays, no building opens over it, till they walk there
+const meeting = () => meet.get().on && !ui.get().route;
+const track = floorWatch(campus, { select: (id, frame) => void (meeting() || select(id, frame)), showFloor: (id) => void (meeting() || showFloor(id)), setLevel: gps.setLevel });
 
 // ---------- UI: the React overlay (ui/App.tsx) reads `ui` state and calls the actions bound at the end ----------
 
 ui.set({ dev }), onYear(() => (setModels(ui.get().models), tags.year()));
+constructionSites(st, campus, exteriors, tags.year);
+const mapMoved = playView(st, campus, cam, frame);
 const layer = (l: Layer) => ui.get().layers[l];
 
 function setVisible(name: string, on: boolean) {
@@ -250,12 +258,20 @@ bind({
   closest: search.closest,
   pickRoom: pickSpot,
   showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.closest(q, true, true) as Spot[]) } }),
-  showOpen: (open) => { const s = ui.get().shown; if (s) shown.show(open ?? s.spots), ui.set({ shown: { q: s.q, spots: s.spots, ...(open && { open }) } }); },
+  showOpen: (open) => { const s = ui.get().shown; if (s) shown.show(open ?? s.spots, s.best ? FRAME_BEST : undefined), ui.set({ shown: { ...s, open: open ?? undefined } }); },
+  showBest: (spots) => {
+    const s = ui.get().shown, among = (of: Spot[]) => { const keys = new Set(of.map(spotKey)); return spots.filter((x) => keys.has(spotKey(x))); };
+    if (!s) return;
+    const all = among(s.spots), open = s.open && among(s.open);
+    shown.show(open ?? all, FRAME_BEST);
+    ui.set({ shown: { ...s, spots: all, open, best: true } });
+  },
   clearShown,
   route: (from, to) => (clearShown(), route.to(from, to).then(noteFound)),
   starts: startRows(campus, search),
   ends: route.ends,
   walksTo: route.walksTo,
+  sheet: (to, stepFree) => buildings.hold(() => route.sheet(to, stepFree, exteriors.triangles)),
   ofKind: search.ofKind,
   walksFrom: route.walksFrom,
   detours: route.detours,
@@ -263,6 +279,10 @@ bind({
   here: () => {
     const p = located(), { gps } = ui.get();
     return p && gps.fixed && !gps.msg ? { kind: "here", name: "Your location", sub: "GPS", x: p.x, z: p.z, floorId: trackedFloor() ?? undefined } : null;
+  },
+  hereBuilding: async () => {
+    const p = located(), b = p && p.accuracy <= VAGUE ? await track.nearest(p.x, p.z) : undefined;
+    return b ? { id: b.id, name: b.name } : null;
   },
   nearYou: near.list,
   clearNear: near.clear,
@@ -290,7 +310,7 @@ bind({
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
   setExplore: (on, e) => { if (!e || explore.drop(e)) cam.go(on ? "explore" : "map"); },
-  zoom: cam.zoom,
+  zoom: (inward) => (mapMoved(), cam.zoom(inward)),
   setTopDown: top.setTopDown,
   setMapMode: (mapMode) => ui.set({ mapMode }),
   compass: top.compass,

@@ -13,6 +13,8 @@ import { spotName, type Spot } from "../../ui/store.ts";
 const NEAR_M = 6;
 /** The camera frames this many pins, the first (nearest) ones: framing every washroom on campus shows none readably. */
 const FRAME = 8;
+/** And this many of a best-first list, whose places can lie all over campus: the rows a folded phone sheet shows. */
+export const FRAME_BEST = 2;
 /** Screen size (px) of a chip, per character and fixed, and of a folded pin. */
 const CHAR_PX = 7.5, CHIP_PX = 30, ROW_PX = 22, FOLD_PX = 26;
 
@@ -80,8 +82,8 @@ export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vecto
   };
   return {
     clear,
-    /** Pin every spot and frame the first FRAME pins; the spots pinned (those with a place on the map), in order. */
-    show(spots: Spot[]): Spot[] {
+    /** Pin every spot and frame the first `frame` pins; the spots pinned (those with a place on the map), in order. */
+    show(spots: Spot[], frame = FRAME): Spot[] {
       clear();
       const box = new THREE.Box3();
       const found = spots.map((s) => [s, at(s)] as const).filter((a): a is [Spot, THREE.Vector3] => !!a[1]);
@@ -105,7 +107,7 @@ export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vecto
         pointOf.set(el, o.position);
         // CSS2DRenderer calls this before placing the pins, the first one first: fold them all for this view
         if (!n) o.onBeforeRender = (r, _s, cam) => fold(r as unknown as CSS2DRenderer, cam);
-        if (n < FRAME) box.expandByPoint(o.position);
+        if (n < frame) box.expandByPoint(o.position);
         pins.add(o);
       }
       if (found.length) {

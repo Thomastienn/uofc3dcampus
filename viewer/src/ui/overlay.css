@@ -125,6 +125,10 @@
 .ui-status {
   align-self: start;
 }
+/* one width, whatever it says: its line changes as the years play */
+.ui-status.ui-year {
+  align-self: stretch;
+}
 .ui-floors {
   position: absolute;
   right: var(--spacing-3);

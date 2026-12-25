@@ -12,7 +12,7 @@ import { stateAt } from "../facts/hours/closed.ts";
 import { hoursOf, routeClock } from "../facts/hours/spotHours.ts";
 import { loadRoomFacts } from "../facts/facts.ts";
 import { loadModels } from "../model.ts";
-import { gone } from "../years/past.ts";
+import { gone, onYear } from "../years/past.ts";
 import { placesBy, seatsBy, type Counts } from "./counts.ts";
 import { colorOf, DATUM_M, GROUND, GROUND_M, lotColor, type Facts, type MapMode } from "./mapModes.ts";
 import { CELL, edge, fill, fillRing, grid, REACH, RECT, spread, type Grid } from "./territory.ts";
@@ -118,5 +118,6 @@ export function mapZones(st: Stage, triangles: Triangles) {
     .catch((e) => console.warn("no models.json: building heights are not known", e));
   onBuilt(() => ((modelsIn = true), update()));
   ui.subscribe(update);
+  onYear(() => { if (ui.get().mapMode !== "none") (key = ""), update(); }); // while the years play, one is finished within its year too
   setInterval(update, 60_000); // opening and closing times pass
 }
