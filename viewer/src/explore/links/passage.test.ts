@@ -7,7 +7,7 @@ import { partitions } from "../indoor/walking/partitions.ts";
 import { slabPlan } from "../indoor/surfaces/slabs.ts";
 import type { Way } from "./classify.ts";
 import { triangles, without } from "../stairs/wells.ts";
-import { across, bars, blind, extended, gone, hull, inWay, joints, meets, nudge, rise } from "./passage.ts";
+import { across, bars, blind, extended, gone, hull, inWay, joints, meets, nudge, openings, rise } from "./passage.ts";
 
 /** Out of the east wall of a floor 10 m square round (0, 0), 4 m wide, with 1 m between the plans. */
 const way: Way = { kind: "open", x: 5.5, z: 0, ux: 1, uz: 0, step: 0, stretches: [{ t: [-2, 2], near: -0.5, far: 0.5, sides: [[-0.5, 0.5], [-0.5, 0.5]] }] };
@@ -21,6 +21,14 @@ test("a walker goes out through the whole width, and no further than the soft li
   for (const z of [-1.7, 0, 1.7]) assert.ok(Math.abs(go([way], z) - (8 - 0.255)) < 0.02, `stops at ${go([way], z)}`);
   assert.ok(go([way], 2.5) < 4.75, "the wall beside it holds");
   assert.ok(Math.abs(walls([way]).move(6, 0, 0, 5).z - (2 - 0.255)) < 0.02, "and so do its sides");
+});
+
+test("a second wall behind the first is left out as well, as far as the way is clear", () => {
+  const double = { ...floor, walls: new Float32Array([...outer, 4, -5, 4, 5]) } as BuiltFloor, through = (w: Way) => {
+    const { x, z, rot, half, deep } = openings(w)[0], along = (4 - x) * Math.sin(rot) + (0 - z) * Math.cos(rot);
+    return Math.abs(along) < deep! && half >= 2;
+  };
+  assert.ok(double.walls && !through(way) && through({ ...way, clear: [1.6, 0] }));
 });
 
 test("an outline that ends before its corridor does not stop anyone", () => {
@@ -39,6 +47,15 @@ test("a step is climbed along the slope, from both sides to the same height", ()
   assert.deepEqual(gone([up]).floor, []);
   assert.equal(gone([up]).ceiling.length, 1);
   assert.equal(gone([{ ...up, step: -0.5 }]).floor.length, 1);
+});
+
+test("where the plans overlap each floor ends at the line, and the strip of a wall left out is floor", () => {
+  const lap: Way = { ...way, x: 5, stretches: [{ t: [-2, 2], near: 0.6, far: -0.6, sides: [[0.6, -0.6], [0.6, -0.6]] }] };
+  assert.deepEqual(gone([lap]).floor.map((ring) => ring.map(([x]) => x)), [[5, 5, 5.7, 5.7]]);
+  assert.deepEqual(gone([lap]).ceiling, gone([lap]).floor);
+  assert.deepEqual(gone([way]).floor, []);
+  const [area] = extended(floor, [{ ...lap, clear: [1.4, 0] }]).f.areas!;
+  assert.deepEqual([Math.min(...area.ring.map(([x]) => x)), Math.max(...area.ring.map(([x]) => x))].map((x) => Math.round(x * 100) / 100), [3.52, 5]);
 });
 
 test("the gap is part of the floor, and a wall with a building behind it is told apart", () => {

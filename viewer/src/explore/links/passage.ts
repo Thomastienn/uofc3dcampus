@@ -31,7 +31,7 @@ export const openings = (w: Way): Opening[] => {
   const high = w.slope?.on === "here" && Math.abs(w.step) > 0.35; // a frame drawn there would stand at the height of the floor
   const across = w.stretches.map((r) => {
     const wide = r.near > 0.5 ? PAST : 0;
-    return { ...opening(w, [r.t[0] - wide, r.t[1] + wide], [Math.min(r.near, 0) - EDGE, reach(r) + PAST]), ...high && { framed: true as const } };
+    return { ...opening(w, [r.t[0] - wide, r.t[1] + wide], [Math.min(r.near - EDGE, -EDGE, -(w.clear?.[0] ?? 0)), Math.max(reach(r) + PAST, w.clear?.[1] ?? 0)]), ...high && { framed: true as const } };
   });
   return w.trim?.[0] ? [...across, opening(w, yielded(w), [PAST, w.trim[0] + EDGE])] : across;
 };
@@ -46,12 +46,13 @@ const yielded = (w: Way) => [w.stretches[0].t[0] - w.aside!, w.stretches.at(-1)!
 /** And out of its outer walls alone: an outline can end before the corridor in it does. Not quite as wide, for the walls along its sides. */
 export const thresholds = (w: Way): Opening[] => w.stretches.map(({ t, near }) => opening(w, [t[0] + 0.1, t[1] - 0.1], [Math.min(near, 0) - SHORT, Math.min(near, 0)]));
 
-/** This floor's half of the gap: its outlines, and the walls at its sides. */
+/** This floor's half of the gap, with the strip where a wall across the way is left out: its outlines, and the walls at its sides. */
 function half(w: Way) {
   const rings: Pair[][] = [], sides: number[] = [];
   for (const { t: [t0, t1], near, sides: [p, q] } of w.stretches) {
-    if (Math.min(near, p[0], q[0]) > -0.02) continue;
-    const a = Math.min(near, p[0]) - EDGE, b = Math.min(near, q[0]) - EDGE;
+    const back = -(w.clear?.[0] ?? 0);
+    if (Math.min(near, p[0], q[0], back) > -0.02) continue;
+    const a = Math.min(near, p[0], back) - EDGE, b = Math.min(near, q[0], back) - EDGE;
     rings.push([world(w, t0, a), world(w, t1, b), world(w, t1, 0), world(w, t0, 0)]);
     for (const [t, s] of [[t0, p[0]], [t1, q[0]]]) if (s < -0.02) sides.push(...world(w, t, s), ...world(w, t, 0));
   }
@@ -179,10 +180,13 @@ export function storeys({ f, pit, ways }: { f: BuiltFloor; pit: Pair[][]; ways: 
   return outline.length ? [own, { id: `${f.id} ways`, pit: [], outline: Float32Array.from(outline), low: low + Math.min(0, ...rises), high: high + Math.max(0, ...rises) }] : [own];
 }
 
-/** What the ways take out of a floor's slab and out of its ceiling, as outlines: a flight down, a ceiling lifted over a climb, and what the other building draws at another height. */
+/** What the ways take out of a floor's slab and out of its ceiling, as outlines: a flight down, a ceiling lifted over a climb, and what the other building draws past the line: two rough edges over each other look torn. */
 export function gone(ways: Way[]) {
   const pits = ways.filter((w) => w.slope?.on === "here" && w.step < 0).map((w) => patch(w, breadth(w), [-w.slope!.length, PAST]));
-  const over = ways.filter((w) => w.trim?.[0]).map((w) => patch(w, yielded(w), [0, w.trim![0] + 0.1]));
+  const over = ways.flatMap((w) => {
+    const past = Math.max(w.clear?.[1] ?? 0, ...w.stretches.map((r) => r.near));
+    return w.trim?.[0] ? [patch(w, yielded(w), [0, w.trim[0] + 0.1])] : past > 0.02 ? [patch(w, breadth(w), [0, past + 0.1])] : [];
+  });
   return { floor: [...pits, ...over], ceiling: [...ways.map(lifted).filter((r) => r != null), ...over] };
 }
 
