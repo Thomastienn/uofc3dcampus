@@ -33,6 +33,8 @@ jobs:
       - name: Type check, bake and build
         run: npm run build
         working-directory: viewer
+        env:
+          CARDS: MS ICT # all of the shared links' pictures take minutes
       - name: Browser smoke test
         run: |
           npx vite preview --port 4173 --strictPort &

@@ -1,11 +1,12 @@
 // After vite build: writes the plain pages (src/pages/), robots.txt, sitemap.xml, llms.txt and what shared links say (share.json, share/) to dist/, from the files in data/.
 
-import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { worldToLatLon } from "../src/campus/model.ts";
 import { buildingPage, buildingsPage, type Building } from "../src/pages/building.ts";
 import { llms, robots, sitemap } from "../src/pages/crawl.ts";
 import { FONTS, html } from "../src/pages/page.ts";
-import { pictured, shareIndex } from "../src/pages/share.ts";
+import { names } from "../src/pages/packs.ts";
+import { cardsOf, pictured, shareIndex } from "../src/pages/share.ts";
 import { datesPage, foodPage, parkingPage, studyPage } from "../src/pages/topics.ts";
 
 const VIEWER = new URL("..", import.meta.url).pathname, DIST = VIEWER + "dist/";
@@ -31,7 +32,13 @@ for (const p of pages) {
 writeFileSync(DIST + "robots.txt", robots);
 writeFileSync(DIST + "sitemap.xml", sitemap(pages));
 writeFileSync(DIST + "llms.txt", llms(pages));
-writeFileSync(DIST + "share.json", JSON.stringify(shareIndex(buildings, rooms.rooms, places.places, parking.lots, pictured(read("campus.json").buildings, read("models.json").models))));
+const index = shareIndex(buildings, rooms.rooms, places.places, parking.lots, pictured(read("campus.json").buildings, read("models.json").models), read("cards/walks.json"));
+if (!process.env.CARDS) { // only some are drawn then (bake/cards.ts)
+  const packs = new Map<string, Set<string>>(), pack = (f: string) => packs.get(f) ?? packs.set(f, new Set(existsSync(`${VIEWER}../data/cards/${f}.bin`) ? names(readFileSync(`${VIEWER}../data/cards/${f}.bin`)) : [])).get(f)!;
+  const missing = cardsOf(index).filter((c) => !pack(c.replace(/\/[^/]*$/, "")).has(c.replace(/^.*\//, "")));
+  if (missing.length) throw new Error(`${missing.length} pictures shared links name are not in data/cards: ${missing.slice(0, 5).join(", ")}`);
+}
+writeFileSync(DIST + "share.json", JSON.stringify(index));
 cpSync(VIEWER + "share", DIST + "share", { recursive: true });
 mkdirSync(DIST + "fonts", { recursive: true });
 for (const [weight, f] of Object.entries(FONTS)) copyFileSync(`${VIEWER}node_modules/@astryxdesign/theme-neutral/fonts/figtree-latin-${weight}-normal.woff2`, DIST + f);

@@ -11,6 +11,7 @@ import { fetchHours } from "../libraryhours/read.ts";
 import { record, serveHistory } from "../occupancy/history.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
 import { fetchPage } from "../recreation/read.ts";
+import { unpack } from "../pages/packs.ts";
 import { dress, shareCard, type ShareIndex } from "../pages/share.ts";
 import { SOURCES } from "../recreation/rooms.ts";
 import { receive, type Db, type Limit } from "../report/receive.ts";
@@ -131,6 +132,14 @@ export async function page(req: Request, assets: Assets): Promise<Response> {
     return res;
   }
 }
+/** The picture /card/<pack>/<name>.png of a shared link (bake/cards.ts); the site's own for one there is none of. */
+export async function cardPicture(url: URL, assets: Assets): Promise<Response> {
+  const [, file, name] = /^\/card\/([\w/]+)\/(\w+)\.png$/.exec(url.pathname) ?? [];
+  const res = file && (await assets.fetch(new URL(`/cards/${file}.bin`, url)));
+  // a missing file may answer with a page
+  const png = res && res.ok && !res.headers.get("Content-Type")?.startsWith("text/html") ? unpack(await res.arrayBuffer(), name) : null;
+  return png ? new Response(png, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } }) : Response.redirect(new URL("/og.jpg", url).href, 302);
+}
 export default {
   fetch: (req: Request, env: Env & { ASSETS?: Assets }) => {
     const url = new URL(req.url), path = url.pathname;
@@ -138,6 +147,7 @@ export default {
     if (path.startsWith("/api/meet/")) return openRoom(req, env.MEET, env.MEET_LIMIT);
     if (DATES.test(path)) return serveDates(url, env.EVENTS);
     if (path === "/" && env.ASSETS) return page(req, env.ASSETS);
+    if (path.startsWith("/card/") && env.ASSETS) return cardPicture(url, env.ASSETS);
     return path === "/api/events" ? serveEvents(env.EVENTS) : path === "/api/occupancy/history" ? serveHistory(env.EVENTS) : handle(req);
   },
   async scheduled(c: { scheduledTime: number }, env: Env) {
