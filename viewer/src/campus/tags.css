@@ -55,6 +55,15 @@
 .tag.named .name {
   display: block;
 }
+/* just finished, while the past years play (campus/years/play.ts); the card names it */
+.labels .tag.fresh {
+  background: var(--color-accent);
+  box-shadow: var(--shadow-high);
+  color: var(--color-on-accent);
+}
+.tag.fresh .name {
+  color: inherit;
+}
 /* not placed on the campus map, or in a past year no source says the building stood (campus/years/): still pickable, visibly provisional */
 .tag.off,
 .tag.undated {

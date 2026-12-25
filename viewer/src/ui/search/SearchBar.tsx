@@ -10,7 +10,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { MapPinned, Settings } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { play } from "../../campus/years/play";
 import { BookHits, useBookHits } from "../../booking/BookHits";
 import { CourseHits, useCourses } from "../../courses/CourseHits";
 import type { CourseRef } from "../../courses/courses";
@@ -122,8 +123,9 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   const staffHits = <StaffHits hits={staff.hits} hint={staff.hint} onPerson={(p) => (onPerson(p), done())} />;
   const degreeHits = <DegreeHits {...degrees} onDegree={(d) => (onDegree(d), done())} />;
   const dateHits =<DateHits {...dates} onDates={(k) => (onDates(k), done())} />;
-  // the plain map: no card on it, in the sheet or beside it (App measures both), and no past year
-  const plain = !s.insets.bottom && !s.insets.left && !s.route && s.year === null, drops = !!n || focus;
+  // the plain map: no card on it, in the sheet or beside it (App measures both), and no past year or card of the years just played
+  const played = useSyncExternalStore(play.subscribe, () => play.get().status === "done");
+  const plain = !s.insets.bottom && !s.insets.left && !s.route && s.year === null && !played, drops = !!n || focus;
   return (
     // rowRef: what covers the map's top. The strip keeps its room under the dropped card, so the map does not move
     <VStack ref={rowRef} gap={1} className="ui-top">

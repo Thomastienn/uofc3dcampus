@@ -30,6 +30,8 @@ import { topDown } from "./camera/topDown";
 import { campusExteriors, loadGlb } from "./campus/exterior";
 import { closedLook } from "./campus/closedLook";
 import { gone, onYear } from "./campus/years/past";
+import { constructionSites } from "./campus/years/sites";
+import { playView } from "./campus/years/view";
 import { mapZones } from "./campus/modes/zones";
 import { propMeshes } from "./interior/propMeshes";
 import { devGraph } from "./dev/navGraph";
@@ -147,6 +149,8 @@ const track = floorWatch(campus, { select: (id, frame) => void (meet.get().on ||
 // ---------- UI: the React overlay (ui/App.tsx) reads `ui` state and calls the actions bound at the end ----------
 
 ui.set({ dev }), onYear(() => (setModels(ui.get().models), tags.year()));
+constructionSites(st, campus, exteriors, tags.year);
+const mapMoved = playView(st, campus, cam, frame);
 const layer = (l: Layer) => ui.get().layers[l];
 
 function setVisible(name: string, on: boolean) {
@@ -298,7 +302,7 @@ bind({
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
   setExplore: (on, e) => { if (!e || explore.drop(e)) cam.go(on ? "explore" : "map"); },
-  zoom: cam.zoom,
+  zoom: (inward) => (mapMoved(), cam.zoom(inward)),
   setTopDown: top.setTopDown,
   setMapMode: (mapMode) => ui.set({ mapMode }),
   compass: top.compass,

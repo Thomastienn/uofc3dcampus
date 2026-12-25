@@ -6,7 +6,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Stage } from "../stage";
 import { stateAt, type OpenState } from "./facts/hours/closed.ts";
 import { hoursOf, routeClock } from "./facts/hours/spotHours.ts";
-import { gone } from "./years/past.ts";
+import { gone, onYear } from "./years/past.ts";
 import { ui, type UIState } from "../ui/store.ts";
 
 /** Multiplied into a closed building's colours: darker as well as red, so it reads without telling red from green. */
@@ -83,6 +83,7 @@ export function closedLook(st: Stage, tint: (code: string, c: THREE.Color | null
     if (changed) (st.renderer.shadowMap.needsUpdate = true), st.redraw();
   }
   ui.subscribe(update);
+  onYear(() => ((key = ""), update())); // while the years play, a building is finished within its year too
   setInterval(update, 60_000); // opening and closing times pass
   return {
     /** Once the exterior models are in: fetch the entrances (the terrain is in by then: shutters stand on it), then tint and

@@ -240,7 +240,7 @@ export function App() {
           onNearest={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(true))}
           onMeet={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(false), setParkTo(null), reach.close(), actions.clearPlace(), actions.clearShown(), s.building && actions.selectBuilding(null), meet.start())} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
-        {s.year !== null && <YearNote s={s} year={s.year} />}
+        <YearNote s={s} />
         <OfflineNotice o={s.offline} />
         {s.layers.osm && s.walk?.view !== "walk" && <OsmNote />}
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{guarded}</VStack></Card>}

@@ -8,7 +8,7 @@ import { ui } from "../../ui/store";
 import type { campusExteriors } from "../exterior";
 import { status } from "../loadSequence";
 import type { Built, CampusScene } from "../scene";
-import { gone } from "../years/past";
+import { gone, rising } from "../years/past";
 import { cutter } from "../plan/cut";
 
 interface Deps {
@@ -65,7 +65,7 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
     const inside = (code: string) => explore ? explore.indoor?.id === code || explore.beside.includes(code) : open(code);
     // on the map its model stays round the floors, cut open over them; not with the floors spread apart, or at eye level
     const cuts = layers.shells && campus.explode === 1 && !explore && cam.mode !== "walk";
-    if (exteriors.show((code) => models[exteriorKind(code)] && !gone(code) && (!(inside(code) && filled.has(code)) ? "whole" : cuts && "cut"))) renew = true;
+    if (exteriors.show((code) => models[exteriorKind(code)] && (!gone(code) || rising(code)) && (!(inside(code) && filled.has(code)) ? "whole" : cuts && "cut"))) renew = true;
     // a shown exterior is opaque and hides its building's floors: skip drawing them (most of the campus's draw calls).
     // ?dev keeps them, so a floor plan off its model pokes through and shows the misalignment
     for (const b of campus.buildings()) {
