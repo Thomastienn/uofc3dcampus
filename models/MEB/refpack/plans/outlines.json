@@ -1177,33 +1177,33 @@
     {
      "exterior": [
       [
-       13.87,
-       12.57
+       45.58,
+       20.66
       ],
       [
-       1.41,
-       12.6
+       33.12,
+       20.69
       ],
       [
-       1.4,
-       7.95
+       33.1,
+       16.04
       ],
       [
-       13.86,
-       7.92
+       45.56,
+       16.01
       ],
       [
-       13.87,
-       12.57
+       45.58,
+       20.66
       ]
      ],
      "holes": []
     }
    ],
-   "outline_vs_osm_iou": 0.0,
+   "outline_vs_osm_iou": 0.031,
    "plan_footprint_vs_osm_iou": null,
-   "outside_osm_m2": 57.8,
-   "osm_not_covered_m2": 1863.9
+   "outside_osm_m2": 0.0,
+   "osm_not_covered_m2": 1806.1
   }
  },
  "height_estimate_m": 28.0
