@@ -77,13 +77,14 @@ def doorway(tree, a, b, length, mid, ang, strict=False, stair=False):
     stair: one is a stair."""
     if not DOOR[0] <= length <= DOOR[1]:
         return False
-    piece = min((stretch(x[0], mid, length / 2 + 0.2) for x in (a, b)), key=lambda g: g.distance(mid))  # the opening was measured on it
+    sides = [(x, y) for x, y in ((a, b), (b, a)) if x[0].distance(mid) < length / 2 + 0.2]  # of a room drawn on another, its own only
+    piece = min((stretch(x[0], mid, length / 2 + 0.2) for x, _ in sides), key=lambda g: g.distance(mid))  # the opening was measured on it
     at = piece.project(mid)
     for s in (1, -1):
         e = along(piece, at, s * length / 2)
         d = math.hypot(e.x - mid.x, e.y - mid.y)
         out = ((e.x - mid.x) / d, (e.y - mid.y) / d) if d > 1e-6 else (s * math.cos(ang), s * math.sin(ang))
-        seen = [past(tree, x, y, e, out) for x, y in ((a, b), (b, a))]
+        seen = [past(tree, x, y, e, out) for x, y in sides]
         if strict and not all(w == 1 and (ext >= STUB or (stair and length <= SINGLE)) for w, ext in seen):
             return False
         if max(w for w, _ in seen) < 1 or min(w for w, _ in seen) < 0:

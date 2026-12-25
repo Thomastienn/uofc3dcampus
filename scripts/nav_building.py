@@ -54,7 +54,7 @@ class Graph:
 
 def by_hand(plans, floors, facts=MANUAL):
     """A building's plans with what was read by eye (data/graph_manual.json) in them: space kinds, stairs, elevators and
-    whole halls the data lacks, and each floor's `doors` and `solid` lines. floors: its layout entry's."""
+    whole halls the data lacks, and each floor's `doors`, `steps` and `solid` lines. floors: its layout entry's."""
     kinds = {k["space"]: k["kind"] for k in facts["kinds"]}
     for f in (f for f in plans["floors"] if f["id"] in floors):
         xf = floors[f["id"]]
@@ -74,6 +74,7 @@ def by_hand(plans, floors, facts=MANUAL):
             f["spaces"].append({"id": f"{f['id']}/m{i}", "label": None, "kind": t["kind"],
                                 "polygon": [[x - h, y - h], [x + h, y - h], [x + h, y + h], [x - h, y + h]]})
         f["doors"] = [d for d in facts["doors"] if d["space"].rsplit("/", 1)[0] == f["id"]]
+        f["steps"] = {s["space"] for s in facts["steps"]}
         f["solid"] = [set(s["spaces"]) for s in facts["solid"]]
     return plans
 
@@ -315,7 +316,7 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
         node = g.nodes[g.ids[nid]]
         ways = [tuple(g.nodes[g.ids[e["to"]]]["point"]) for e in es]  # not `doors`: those are the OSM entrances, used below
         if node["kind"] == "stair":
-            flat[nid] = landing(p, lines, ways)
+            flat[nid] = landing(p, lines, ways) if nid not in floor.get("steps", ()) else lambda q: False
             for e, q in zip(es, ways):
                 e["accessible"] = flat[nid](q)
         spot = lookout(area, tuple(node["point"]), ways)

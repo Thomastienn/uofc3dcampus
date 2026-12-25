@@ -1,21 +1,14 @@
 {
- "note": "Read by eye, 2026-12-21 and 2026-12-25, off the university's own plans (floorplans/<ID>.pdf) where the parser or the tracer gets them wrong, and its Indoor Building Routes map of 2025-11-04 (scripts/fetch_indoor_routes.py). Read by scripts/build_graph.py only. kinds: what a space is, for walking. shafts: a stair or elevator the plans draw at world metres [x east, z south] on these floors but data/<ID>.json lacks. doors: a room's door onto a corridor. solid: two spaces the plan draws open to each other that are not. halls: a floor the plan draws without rooms or corridors (instead: its one outline), whose corridors are these lines, so many metres wide. exits: the door to outside a map has `at` a spot, the floor it opens on (null: it leads in nowhere), where the plan draws it if elsewhere (door), and, where the app's ground is not the real one, how many metres the ground outside is over the floor behind the door (rise). gaps: corridors of two buildings up to so many metres apart that are one way.",
+ "note": "Read by eye, 2026-12-21 and 2026-12-25, off the university's own plans (floorplans/<ID>.pdf) where the parser or the tracer gets them wrong, and its Indoor Building Routes map of 2025-11-04 (scripts/fetch_indoor_routes.py). Read by scripts/build_graph.py only. kinds: what a space is, for walking. shafts: a stair or elevator the plans draw at world metres [x east, z south] on these floors but data/<ID>.json lacks. doors: a room's door onto a corridor. steps: a stair of a scanned floor whose doors on that floor have steps between them. solid: two spaces the plan draws open to each other that are not. halls: a floor the plan draws without rooms or corridors (instead: its one outline), whose corridors are these lines, so many metres wide. exits: the door to outside a map has `at` a spot, the floor it opens on (null: it leads in nowhere), where the plan draws it if elsewhere (door), and, where the app's ground is not the real one, how many metres the ground outside is over the floor behind the door (rise). gaps: corridors of two buildings up to so many metres apart that are one way.",
  "kinds": [
   {"space": "TFDL/F02/s10", "label": "209", "kind": "corridor", "why": "drawn as a room; it is the bridge to HNSC, which the Indoor Building Routes map runs its 02 line along"},
-  {"space": "HNSC/F2/s79", "label": "200C", "kind": "corridor", "why": "traced around the west end of corridor 202Z, whose double doors open on the bridge to TFDL; the Indoor Building Routes map runs its 02 line through it"},
+  {"space": "HNSC/F2/s72", "label": "220", "kind": "corridor", "why": "open floor between 204Z and the double doors to 230Z: the plan draws no wall to 204Z and 210Z, only the red line where two numbers meet"},
+  {"space": "HNSC/F3/s48", "label": "318", "kind": "corridor", "why": "open floor between the bridges 304Z and 310Z: the plan draws no wall to them, only the red line where two numbers meet"},
+  {"space": "HNSC/F3/s69", "label": "301Y", "kind": "corridor", "why": "a ramp, not a flight: drawn 21 m long with no treads, beside the eight risers of 300Y, from the south entrance up to 318"},
+  {"space": "HNSC/F4/s47", "label": "418", "kind": "corridor", "why": "open floor between the bridge 403Z and 410Z: the plan draws no wall to them, only the red line where two numbers meet"},
   {"space": "MT/F02/s14", "label": "220", "kind": "corridor", "why": "the floor HNSC's double doors 200Z open on (the HNSC plan's arrow reads MacKimmie Tower), with no wall to 202Z; the Indoor Building Routes map runs its 02 line through it"},
   {"space": "SS/F01/s0", "label": null, "kind": "corridor", "why": "the whole floor's hall, drawn as one room; the Indoor Building Routes map runs its 01 lines along it, and SS 109 and 103 open on it"},
-  {"space": "MTH/F1/s21", "label": "100", "kind": "corridor", "why": "open floor of the entrance hall: the plan draws no wall to 101Z, 112Z and 135Z, and the Indoor Building Routes map runs its 01 line across it"},
-  {"space": "MTH/F1/s18", "label": "105", "kind": "corridor", "why": "open floor of the entrance hall: the plan draws no wall to 101Z, 112Z and 135Z, and the Indoor Building Routes map runs its 01 line across it"},
-  {"space": "MTH/F1/s9", "label": "120", "kind": "corridor", "why": "open floor of the entrance hall: the plan draws no wall to 101Z, 112Z and 135Z, and the Indoor Building Routes map runs its 01 line across it"},
-  {"space": "MTH/F1/s3", "label": "121", "kind": "corridor", "why": "traced around room 121 and the hall between 112Z and 123Z beside it, which the Indoor Building Routes map runs its 01 line along; the plan draws no wall from the hall to 112Z"},
-  {"space": "MTH/F1/s10", "label": "130", "kind": "corridor", "why": "open floor of the entrance hall: the plan draws no wall to 101Z, 112Z and 135Z, and the Indoor Building Routes map runs its 01 line across it"},
-  {"space": "MTH/F1/s24", "label": "101", "kind": "corridor", "why": "open floor of the entrance hall: the plan draws no wall to 101Z, 112Z and 135Z, and the Indoor Building Routes map runs its 01 line across it"},
-  {"space": "MTH/F2/s5", "label": "214", "kind": "corridor", "why": "open floor around the atrium: the plan draws no wall to 212Z, and the Indoor Building Routes map runs its 02 line along it"},
-  {"space": "MTH/F2/s10", "label": "210", "kind": "corridor", "why": "open floor around the atrium: the plan draws no wall to 212Z, and the Indoor Building Routes map runs its 02 line along it"},
-  {"space": "MTH/F2/s31", "label": "208", "kind": "corridor", "why": "open floor around the atrium: the plan draws no wall to 212Z, and the Indoor Building Routes map runs its 02 line along it"},
-  {"space": "MTH/F2/s15", "label": "202", "kind": "corridor", "why": "open floor around the atrium: the plan draws no wall to 212Z, and the Indoor Building Routes map runs its 02 line along it"},
-  {"space": "MTH/F2/s17", "label": "201", "kind": "corridor", "why": "open floor around the atrium: the plan draws no wall to 212Z, and the Indoor Building Routes map runs its 02 line along it"},
+  {"space": "MTH/F2/s0", "label": "226", "kind": "corridor", "why": "open floor between the main vestibule 225Z and 223Z: the plan draws no wall to 223Z, and the Indoor Building Routes map runs its 02 line across it"},
   {"space": "URC/F01/s124", "label": "C-129A", "kind": "corridor", "why": "the passage from the main entrance round room C-129"},
   {"space": "URC/F01/s122", "label": "C-128B", "kind": "corridor", "why": "the passage from C-129A, behind the main entrance, to the lobby C-120Z"},
   {"space": "MT/FB1/s24", "label": "15X", "kind": "unknown", "why": "a room with a hinged door under an elevator that stops at floor 01: the plan draws no car in it"}
@@ -26,18 +19,9 @@
   {"kind": "elevator", "at": [74.5, 61.4], "floors": ["MT/FB1", "MT/F01", "MT/F02", "MT/F03", "MT/F04", "MT/F05", "MT/F06", "MT/F07", "MT/F08", "MT/F09", "MT/F10", "MT/F11", "MT/F12", "MT/F13", "MT/F14", "MT/F15"], "why": "cars drawn without a number on these floors of the MT plan; OpenStreetMap maps the five elevators too (n12584408574 to n12584408578, 2025-02-13), with other floors"},
   {"kind": "elevator", "at": [79.3, 57.5], "floors": ["MT/FB1", "MT/F01", "MT/F02", "MT/F03", "MT/F04", "MT/F05", "MT/F06", "MT/F07", "MT/F08", "MT/F09", "MT/F10", "MT/F11", "MT/F12", "MT/F13", "MT/F14", "MT/F15", "MT/F16"], "why": "cars drawn without a number on these floors of the MT plan; OpenStreetMap maps the five elevators too (n12584408574 to n12584408578, 2025-02-13), with other floors"},
   {"kind": "elevator", "at": [80.7, 60.0], "floors": ["MT/F01", "MT/F02", "MT/F03", "MT/F04", "MT/F05", "MT/F06", "MT/F07"], "why": "cars drawn without a number on these floors of the MT plan; OpenStreetMap maps the five elevators too (n12584408574 to n12584408578, 2025-02-13), with other floors"},
-  {"kind": "elevator", "at": [351.6, 119.5], "floors": ["MTH/F3", "MTH/F4"], "why": "numbered on the plan, not read by the tracer: 324X, 424X"},
-  {"kind": "elevator", "at": [374.1, 159.0], "floors": ["MTH/F1", "MTH/F3", "MTH/F4"], "why": "numbered on the plan, not read by the tracer: 104X, 304X, 404X"},
-  {"kind": "stair", "at": [376.4, 172.0], "floors": ["MTH/F2", "MTH/F3"], "why": "numbered on the plan, not read by the tracer: 200Y, 300Y"},
-  {"kind": "stair", "at": [367.3, 126.8], "floors": ["MTH/F1", "MTH/F2"], "why": "the flight in the atrium, 113 on floor 1 and 213Y on floor 2"},
-  {"kind": "stair", "at": [360.8, 107.1], "floors": ["MTH/F2", "MTH/F3"], "why": "the flight between 223 on floor 2 and 323Y on floor 3"},
-  {"kind": "stair", "at": [361.2, 114.1], "floors": ["MTH/F3"], "why": "the foot, beside 321, of the flight numbered 419Y on floor 4"},
-  {"kind": "elevator", "at": [-181.3, -170.9], "floors": ["ENE/F2"], "why": "numbered on the plan, not read by the tracer: 200X"},
-  {"kind": "elevator", "at": [-180.9, -173.4], "floors": ["ENE/F1", "ENE/F2"], "why": "numbered on the plan, not read by the tracer: 101X, 201X"},
-  {"kind": "stair", "at": [-164.0, -210.0], "floors": ["ENE/F2"], "why": "numbered on the plan, not read by the tracer: 232Y"},
-  {"kind": "stair", "at": [-185.6, -176.6], "floors": ["ENE/F2"], "why": "numbered on the plan, not read by the tracer: 201Y"},
-  {"kind": "elevator", "at": [46.0, 13.0], "floors": ["HNSC/F1"], "why": "numbered on the plan, not read by the tracer: 117X"},
-  {"kind": "elevator", "at": [43.5, 14.0], "floors": ["HNSC/F4"], "why": "numbered on the plan, not read by the tracer: 419X"},
+  {"kind": "stair", "at": [369.3, 125.7], "floors": ["MTH/F1"], "why": "the foot, beside 105Z, of the flight numbered 213Y on floor 2"},
+  {"kind": "stair", "at": [361.1, 106.9], "floors": ["MTH/F2"], "why": "the foot, beside 245Z, of the flight numbered 323Y on floor 3"},
+  {"kind": "stair", "at": [357.8, 116.2], "floors": ["MTH/F3"], "why": "the foot, beside 321, of the flight numbered 419Y on floor 4"},
   {"kind": "elevator", "at": [199.8, -148.4], "floors": ["SS/F01"], "why": "drawn without colour or number on the floor 01 plan, in the place of 01X on B1 and 201X on 02; OpenStreetMap's four elevators here stop at levels 0-13 (2024-10-26), B1 to 14"},
   {"kind": "elevator", "at": [201.8, -149.5], "floors": ["SS/F01"], "why": "drawn without colour or number on the floor 01 plan, in the place of 02X on B1 and 202X on 02; OpenStreetMap's four elevators here stop at levels 0-13 (2024-10-26), B1 to 14"},
   {"kind": "elevator", "at": [203.8, -150.6], "floors": ["SS/F01"], "why": "drawn without colour or number on the floor 01 plan, in the place of 03X on B1 and 203X on 02; OpenStreetMap's four elevators here stop at levels 0-13 (2024-10-26), B1 to 14"},
@@ -51,10 +35,6 @@
   {"kind": "elevator", "at": [249.0, 162.2], "floors": ["EDC/F01"], "why": "drawn as lines only on the floor 01 plan, in the place of 75X on B1 and 275X on 02"}
  ],
  "doors": [
-  {"space": "ENE/F2/s3", "label": "243", "at": [-179.1, -264.8], "why": "double door to 238Z drawn on the plan; the trace of the room stops at its seat rows"},
-  {"space": "ENE/F2/s3", "label": "243", "at": [-175.6, -258.4], "why": "double door to 238Z drawn on the plan; the trace of the room stops at its seat rows"},
-  {"space": "ENE/F2/s8", "label": "241", "at": [-179.1, -247.8], "why": "double door to 238Z drawn on the plan; the trace of the room stops at its seat rows"},
-  {"space": "ENE/F2/s8", "label": "241", "at": [-175.4, -241.0], "why": "double door to 238Z drawn on the plan; the trace of the room stops at its seat rows"},
   {"space": "EDC/F01/m0", "label": null, "at": [246.1, 121.7], "why": "the stair or elevator opens on the hall beside it, on the floor 01 plan"},
   {"space": "EDC/F01/m1", "label": null, "at": [222.0, 141.7], "why": "the stair or elevator opens on the hall beside it, on the floor 01 plan"},
   {"space": "EDC/F01/m2", "label": null, "at": [244.8, 164.0], "why": "the stair or elevator opens on the hall beside it, on the floor 01 plan"},
@@ -70,6 +50,9 @@
     [[256.23, 160.75], [260.87, 168.74]],
     [[247.26, 165.96], [251.9, 173.95]]],
    "why": "the floor 01 plan draws walls as lines, with no room or corridor coloured; the lines are the 01 routes of the Indoor Building Routes map"}
+ ],
+ "steps": [
+  {"space": "HNSC/F3/s68", "label": "300Y", "why": "eight risers between the south entrance and 304Z"}
  ],
  "solid": [
   {"spaces": ["ENG/FB1/s21", "ENG/FB1/s43"], "why": "the line between room 33 and stair 35Y is the underside of the seating steps, not an opening (the architects' section, docs/explore.md); room 33 is entered from the south corridor"}
