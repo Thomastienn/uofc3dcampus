@@ -38,12 +38,14 @@ export function shareIndex(all: Building[], facts: Record<string, RoomFacts>, pl
   const inside = (b: string | null, floorId?: string | null) => (b ? ` in ${names[b] ?? b}${floorId ? `, ${onFloor(floorId.split("/")[1].slice(1))}` : ""}` : " on campus");
   for (const p of pics) if (p.full) things[p.full.toLowerCase()] = { name: p.name, say: `${p.sub}.`, pic: p.code };
   for (const l of lots) things[lotName(l).toLowerCase()] = { name: lotName(l), say: `Parking. ${lotSay(l)}.`, on: ["spots"] };
+  /** Floors whose plan has rooms: the others have no picture. */
+  const planned = new Set(all.flatMap((b) => Object.keys(b.rooms).filter((f) => b.rooms[f].length)));
   const spots = new Map<string, number>(), spot = (p: Place) => `${p.floorId ?? "spots"}/${slug(p.name)}`;
   for (const p of places) spots.set(spot(p), (spots.get(spot(p)) ?? 0) + 1);
   for (const p of places) {
     const key = p.name.toLowerCase(), kind = p.type && p.type !== p.name ? p.type : PLACE_LABELS[p.kind];
     // a link with a name several places have opens the one nearest the view: say only what holds for all
-    const on = [...(things[key]?.on ?? []), ...(spots.get(spot(p)) === 1 ? [p.floorId ?? "spots"] : [])];
+    const on = [...(things[key]?.on ?? []), ...(spots.get(spot(p)) === 1 && (!p.floorId || planned.has(p.floorId)) ? [p.floorId ?? "spots"] : [])];
     things[key] = things[key] ? { name: p.name, say: `${kind} on campus.`, on } : { name: p.name, say: `${kind}${inside(p.b, p.floorId)}.`, pic: p.b ?? undefined, on };
   }
   for (const b of all) for (const [floorId, rooms] of Object.entries(b.rooms)) for (const r of rooms) {
@@ -72,6 +74,13 @@ function find(text: string, { buildings, things }: ShareIndex): Thing | null {
   return floor ? { name: `Room ${code} ${room}`, say: `In ${buildings[code].name}, ${onFloor(floor[0])}.`, pic: code, card: `${floor[1]}/${slug(room)}` } : null;
 }
 
+/** Every picture a card can name (Thing.card): bake/pages.ts checks they are there. */
+export const cardsOf = ({ buildings, things, walks }: ShareIndex) => [
+  ...Object.values(buildings).flatMap((b) => b.floors.flatMap(([, id, rooms]) => (rooms.length ? ["plan", ...rooms.map(slug)] : []).map((r) => `${id}/${r}`))),
+  ...Object.values(things).flatMap((t) => (t.on ?? []).map((f) => `${f}/${slug(t.name)}`)),
+  ...Object.entries(walks).flatMap(([a, w]) => Object.keys(w).map((b) => `walk/${a}/${b}`)),
+];
+
 /** The card of a link (camera/link.ts reads the same parameters); null for one that opens nothing we can name. */
 export function shareCard(search: string, index: ShareIndex): Thing | null {
   const q = new URLSearchParams(search), from = q.get("from"), stops = q.getAll("to");
@@ -87,7 +96,7 @@ export function shareCard(search: string, index: ShareIndex): Thing | null {
   if (place) return find(place, index);
   if (!id || !Object.hasOwn(index.buildings, id)) return null;
   const b = index.buildings[id], asked = q.get("floor")?.toUpperCase().replace(/^.*\/F?/, "").padStart(2, "0"), floor = b.floors.find((f) => f[0] === asked);
-  return { name: `${b.name} (${id})${floor ? `, ${onFloor(floor[0])}` : ""}`, say: b.say, pic: id, card: floor && `${floor[1]}/plan` };
+  return { name: `${b.name} (${id})${floor ? `, ${onFloor(floor[0])}` : ""}`, say: b.say, pic: id, card: floor?.[2].length ? `${floor[1]}/plan` : undefined };
 }
 
 /** index.html with the card of one link in place of the site's own. */

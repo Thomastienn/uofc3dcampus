@@ -12,7 +12,7 @@ const at = (f: string) => new URL(`../../${f}`, import.meta.url);
 const read = (f: string) => JSON.parse(readFileSync(at(`../data/${f}`), "utf8"));
 const campus = read("campus.json").buildings;
 const buildings: Building[] = campus.map((b: { id: string; names: string[]; floors: Building["floors"] }) =>
-  ({ id: b.id, name: b.names[0], floors: b.floors, rooms: b.id === "MS" ? { "MS/F02": ["205", "208"] } : b.id === "ICT" ? { "ICT/F01": ["102"] } : {} }));
+  ({ id: b.id, name: b.names[0], floors: b.floors, rooms: b.id === "MS" ? { "MS/F02": ["205", "208"] } : b.id === "ICT" ? { "ICT/F01": ["102"] } : b.id === "MH" ? { "MH/F02": ["1"] } : b.id === "TFDL" ? { "TFDL/F01": ["1"] } : {} }));
 const pics = pictured(campus, [{ code: "AU", name: "Aurora Hall" }, { code: "ART_SPIRE", name: "Spire (the Paperclip)" }, { code: "BR_ES_MS", name: "Link" }, { code: "STR_SIGNS" }]);
 const index = shareIndex(buildings, { "MS 205": { type: "CLAS", cap: 40 } }, read("places.json").places, read("parking.json").lots, pics, { ICT: { MS: 2 }, Lot_10: { MS: 7 } });
 const card = (q: string) => shareCard(q, index);
@@ -30,6 +30,7 @@ test("a building, its floor as the Share button writes it, and a route", () => {
   assert.equal(card("?b=MS")!.name, "Mathematical Sciences (MS)");
   assert.equal(card("?b=MS&floor=MS%2FF02")!.name, "Mathematical Sciences (MS), floor 2");
   assert.deepEqual([card("?b=MS")!.card, card("?b=MS&floor=2")!.card], [undefined, "MS/F02/plan"]);
+  assert.deepEqual([card("?b=MS&floor=3")!.card, card("?b=MS&floor=3")!.pic], [undefined, "MS"], "a floor with no plan shows its building");
   assert.equal(card("?b=ms&floor=B1")!.name, "Mathematical Sciences (MS), floor B1");
   assert.deepEqual([card("?from=MS+205&to=ICT+102")!.name, card("?from=MS+205&to=ICT+102")!.pic], ["Walk from MS 205 to ICT 102", "ICT"]);
   // either way it is the same walk; one with more stops, or inside one building, shows where it ends

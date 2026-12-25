@@ -15,6 +15,12 @@ export function pack(pictures: ReadonlyMap<string, Uint8Array>): Uint8Array {
   return out;
 }
 
+/** The names of a pack's pictures. */
+export const names = (file: Uint8Array): string[] => {
+  const head = new DataView(file.buffer, file.byteOffset).getUint32(0, true);
+  return Object.keys(JSON.parse(new TextDecoder().decode(file.subarray(4, 4 + head))));
+};
+
 /** The picture called `name`; null for none. */
 export function unpack(file: ArrayBuffer, name: string): Uint8Array<ArrayBuffer> | null {
   const head = new DataView(file).getUint32(0, true), at = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, head)));

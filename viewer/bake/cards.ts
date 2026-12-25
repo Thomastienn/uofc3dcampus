@@ -111,7 +111,7 @@ const graphs = readdirSync(`${DATA}graph`).filter((f) => f.endsWith(".json") && 
 const walksKey = hash(mapKey, JSON.stringify(ends), only?.join() ?? "", ...graphs, ...["nav", "alt", "ground", "prefs"].map((f) => readFileSync(`${HERE}../src/route/${f}.ts`, "utf8")));
 const starts = ends.filter((e) => !only || only.includes(e.id));
 let walks: Record<string, Record<string, number>> = {};
-if (starts.every((e) => old[`walk/${e.id}`] === hash(code, walksKey)) && existsSync(`${OUT}walks.json`)) walks = read("cards/walks.json"), starts.forEach((e) => (made[`walk/${e.id}`] = old[`walk/${e.id}`]));
+if (starts.every((e) => old[`walk/${e.id}`] === hash(code, walksKey) && existsSync(`${OUT}walk/${e.id}.bin`)) && existsSync(`${OUT}walks.json`)) walks = read("cards/walks.json"), starts.forEach((e) => (made[`walk/${e.id}`] = old[`walk/${e.id}`]));
 else {
   const nav = merge(graphs.map((g): NavGraph => JSON.parse(g))), find = navigator(nav);
   /** Where a walk starts in a building: its middle on the floor with the most ways out, or the room nearest there that a walk to `goal` leaves from (a corridor may be cut off). */
