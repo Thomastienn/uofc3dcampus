@@ -1,11 +1,15 @@
 import basicSsl from "@vitejs/plugin-basic-ssl";
 import react from "@vitejs/plugin-react";
+import type { Server } from "node:http";
 import { Readable } from "node:stream";
 import { defineConfig, type Connect, type Plugin } from "vite";
 import { handle } from "./src/booking/worker.ts";
 import { DATES, serveDates } from "./src/dates/feed.ts";
 import { receive, type Db } from "./src/report/receive.ts";
 import { FEEDS, refresh, serveEvents } from "./src/events/feeds.ts";
+import { roomOf } from "./src/route/meet/room/roomHere.ts";
+import { kindOf, ROOM } from "./src/route/meet/room/talk.ts";
+import { WebSocketServer } from "ws";
 
 // /api/events: the Worker's timer fills its store; here the feeds are read when someone asks, at most once an hour
 const kept = new Map<string, string>();
@@ -25,16 +29,35 @@ const reports: Db = { prepare: () => ({ bind: (...v) => v }), batch: async (s) =
 // /api/* runs the deployed Worker's own handler (src/booking/worker.ts), under dev and preview alike
 const api: Connect.NextHandleFunction = async (req, res, next) => {
   if (!req.url?.startsWith("/api/")) return next();
-  const origin = `${"encrypted" in req.socket ? "https" : "http"}://${req.headers.host}`;
+  // `vite preview` on https speaks HTTP/2: the host is in :authority, and Request takes none of such keys
+  const headers = Object.entries(req.headers).filter(([k]) => !k.startsWith(":")) as [string, string][];
+  const origin = `${"encrypted" in req.socket ? "https" : "http"}://${req.headers.host ?? req.headers[":authority"]}`;
   const body = req.method === "GET" || req.method === "HEAD" ? undefined : (Readable.toWeb(req) as ReadableStream);
   const path = req.url.split("?")[0];
   // no timer here: an empty history, as on the first day, and the academic dates built in
-  const ask = () => new Request(origin + req.url, { method: req.method, headers: req.headers as Record<string, string>, body, duplex: "half" } as RequestInit);
+  const ask = () => new Request(origin + req.url, { method: req.method, headers, body, duplex: "half" } as RequestInit);
   const out = path === "/api/report" ? await receive(ask(), reports) : DATES.test(path) ? await serveDates(new URL(origin + req.url), undefined) : path === "/api/events" ? await events() : path === "/api/occupancy/history" ? Response.json({}) : await handle(ask());
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
 };
-const worker: Plugin = { name: "booking-api", configureServer: (s) => void s.middlewares.use(api), configurePreviewServer: (s) => void s.middlewares.use(api) };
+
+// /api/meet/<id>: a meeting's room runs in this process (src/route/meet/room/roomHere.ts), as no Durable Object is here
+const calls = new WebSocketServer({ noServer: true });
+const meetings = (server: Server | null) =>
+  server?.on("upgrade", (req, socket, head) => {
+    const url = new URL(req.url!, "http://here"), id = ROOM.exec(url.pathname)?.[1];
+    if (!id) return; // vite's own
+    if (new URL(req.headers.origin ?? "http://none").host !== req.headers.host) return socket.destroy();
+    calls.handleUpgrade(req, socket, head, (ws) => {
+      let kept: unknown = null;
+      const at = roomOf(id), here = Object.assign(ws, { serializeAttachment: (v: unknown) => void (kept = v), deserializeAttachment: () => kept });
+      ws.on("message", (data) => void at.room.webSocketMessage(here, String(data)));
+      ws.on("close", () => void at.leave(here));
+      void at.enter(here, kindOf(url.searchParams.get("new")));
+    });
+  });
+const both = (s: { middlewares: Connect.Server; httpServer: unknown }) => (s.middlewares.use(api), void meetings(s.httpServer as Server | null));
+const worker: Plugin = { name: "booking-api", configureServer: both, configurePreviewServer: both };
 
 // The overlay is a dynamic import (main.ts), which the browser learns of only once the entry has run. Its script is not named in the
 // page: beside the entry it took half the line, and the scene started that much later (4.9 s to the first view against 5.3 on 4G,

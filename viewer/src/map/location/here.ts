@@ -1,7 +1,7 @@
 // "You are here": the blue position dot at the GPS fix (at the dead-reckoned or "I'm here" spot, when there is one), a disc
 // for its accuracy, and the locate-me action.
 import * as THREE from "three";
-import { fakeFix, inBox, located, onLocated, position, watchGps, watching, type Box, type Position } from "./gps";
+import { fakeFix, inBox, located, OFF_CAMPUS, onLocated, position, watchGps, watching, type Box, type Position } from "./gps";
 import { screenRotation, watchHeading } from "./heading";
 import { ui } from "../../ui/store";
 
@@ -88,7 +88,7 @@ export function locator(d: Scene) {
     gps({ fixed: true, ...(fix && { raw: raw(fix) }) });
     if (!campus) return;
     const on = inBox(campus, p.x, p.z);
-    gps({ msg: on ? "" : "You're not on campus." });
+    gps({ msg: on ? "" : OFF_CAMPUS });
     // ?dev draws the dot off campus too, to debug where a bad fix points
     if (!on && !ui.get().dev) return void (here.removeFromParent(), (centre = false), d.redraw());
     if (pinned) here.position.copy(pinned);
@@ -133,8 +133,8 @@ export function locator(d: Scene) {
     },
     /** The dot is in the middle of the map (`at`: what the camera looks at), and this phone has a compass to turn the map by. */
     centred: (at: THREE.Vector3) => heading !== null && !!here.parent && here.position.distanceTo(at) < d.camera.position.distanceTo(at) / 10,
-    locate() {
-      centre = true;
+    locate(look = true) {
+      centre = look;
       watchHeading(turn); // in the tap itself: iOS asks for motion permission only from a gesture
       const p = located();
       if (watching() && p) return show(p);

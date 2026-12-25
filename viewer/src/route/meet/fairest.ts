@@ -6,9 +6,9 @@ import type { Reach } from "../reach/search.ts";
 /** One person: every walk from where they are, and its minutes (reach/search.ts reachMinutes: Infinity for no way, a card door or a
  *  building closed by then). */
 export interface Person { reach: Reach; min: Float64Array }
-/** A place all of them can walk to: per person the whole minutes and the graph node the walk ends at. longest: when the last one is
+/** A place all of them can walk to: per person the whole minutes, the metres and the graph node the walk ends at. longest: when the last one is
  *  there; total: everyone's minutes, unrounded. */
-export interface Meeting<T> { place: T; walks: { minutes: number; node: number }[]; longest: number; total: number }
+export interface Meeting<T> { place: T; walks: { minutes: number; meters: number; node: number }[]; longest: number; total: number }
 
 /** Minutes as the route panel shows them (prefs.ts minutes). */
 const whole = (min: number) => Math.max(1, Math.round(min));
@@ -26,7 +26,7 @@ export function fairest<T>(places: { place: T; ends: number[] }[], people: Perso
     if (nodes.includes(-1)) continue;
     const mins = nodes.map((v, i) => people[i].min[v]), longest = Math.max(...mins);
     if (!open(place, longest)) shut++;
-    else meetings.push({ place, walks: nodes.map((node, i) => ({ minutes: whole(mins[i]), node })), longest: whole(longest), total: mins.reduce((a, b) => a + b, 0) });
+    else meetings.push({ place, walks: nodes.map((node, i) => ({ minutes: whole(mins[i]), meters: people[i].reach.meters[node], node })), longest: whole(longest), total: mins.reduce((a, b) => a + b, 0) });
   }
   meetings.sort((a, b) => a.longest - b.longest || a.total - b.total);
   return { meetings, shut, stuck: reached.flatMap((r, i) => (r ? [] : [i])) };

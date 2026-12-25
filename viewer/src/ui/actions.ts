@@ -52,8 +52,8 @@ export interface Actions {
   here(): Spot | null;
   /** Rooms near the GPS fix on your floor, numbered as their pins on the map (map/location/nearRooms.ts); [] when unsure. */
   nearYou(): Spot[];
-  /** The building the user is in or nearest to, for what others will see (route/meet/): never the position itself; null with no fix, or one too rough to say. */
-  hereBuilding(): Promise<BuildingRef | null>;
+  /** Where one stands at a search hit, a building's by a way in, in world metres (route/meet/); null when it has none yet. */
+  standAt(h: Hit): Promise<{ x: number; z: number; floorId: string } | null>;
   clearNear(): void;
   clearRoute(): void;
   /** The route ahead is blocked or unsafe: route again from the walker, around the next stretch. */
@@ -96,6 +96,8 @@ export interface Actions {
   setView(v: View): void;
   /** Start GPS (from a tap) and centre on the position; again to recentre, or, once centred, to turn the map with the phone and back to north up. */
   locate(): void;
+  /** Follow the position without moving the map to it (from a tap, for the permission). */
+  findMe(): void;
   /** "I'm here" on a place with an exact spot (poi.ts exactSpot): the user's position, and floor when known, start there (map/location/floorWatch.ts). */
   imHere(place: Spot): void;
   /** ?dev: start recording GPS, motion and floor tracking, or stop and download it. */

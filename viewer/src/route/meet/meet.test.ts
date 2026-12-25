@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { NavEdge, NavGraph, NavNode } from "../../../../schema/floorplan";
-import type { Hit } from "../../ui/store.ts";
 import { merge, navigator, type Place } from "../nav.ts";
 import { BEST, minutes } from "../prefs.ts";
 import { reachFrom, reachMinutes, wayTo } from "../reach/search.ts";
 import { fairest, firstOfEach, type Person } from "./fairest.ts";
-import { cardOver, meet } from "./live.ts";
-import { findPick, findStart, meetQuery, openLink, readMeet, startText } from "./share.ts";
+import { due } from "./beacon.ts";
+import { cardOver, silent } from "./live.ts";
+import { findPick, meetQuery, readMeet, secret } from "./share.ts";
 
 const node = (id: string, kind: NavNode["kind"], floorId = "A/F1"): NavNode => ({ id, floorId, point: [0, 0], kind, ...(kind === "space" ? { spaceId: id } : {}) });
 const edge = (from: string, to: string, meters: number, more: Partial<NavEdge> = {}): NavEdge => ({ from, to, kind: "walk", meters, accessible: true, ...more });
@@ -57,7 +57,7 @@ test("places behind a card door, with no way, closed on arrival or in a building
 
 test("a place known only by its building is met at the way in best for each", () => {
   const [m] = fairest([place("c0", "c3")], [person("r1"), person("r3")], always).meetings;
-  assert.deepEqual(m.walks, [{ minutes: 1, node: ix("c0") }, { minutes: 1, node: ix("c3") }]);
+  assert.deepEqual(m.walks, [{ minutes: 1, meters: 0, node: ix("c0") }, { minutes: 1, meters: 0, node: ix("c3") }]);
 });
 
 test("someone in a building starts at whichever way in is best for the place", () => {
@@ -90,47 +90,17 @@ test("places of one name on one floor are one row, its fairest", () => {
   assert.deepEqual(firstOfEach(meetings, (p) => p[0]).map((m) => m.place), [meetings[0].place, "B/c"]);
 });
 
-const building: Hit = { id: "MS", name: "Mathematical Sciences", sub: "" }, room: Hit = { b: "TFDL", bName: "", f: "TFDL/F02", level: "02", room: "210" };
 const cafe = (x: number, name = "Tim Hortons") => ({ kind: "cafe" as const, name, sub: "Café", x, z: -3.4 });
-const search = (t: string): Hit[] => (t === "Tim Hortons" ? [cafe(5), cafe(120.2), cafe(300)] : /^MS/.test(t) ? [room, building] : t === "TFDL 210" ? [room] : t === "Tim" ? [cafe(5)] : []);
-const NOW = Date.parse("2027-01-14T18:00:00Z");
 
-test("a link holds the kind, when it was started, each start in order and the place found, and finds the same ones again", () => {
-  const link = readMeet(meetQuery({ id: NOW, kind: "coffee", starts: [building, room, cafe(120.2)], pick: cafe(5) }), NOW)!;
-  assert.deepEqual(link, { id: NOW, kind: "coffee", from: ["MS", "TFDL 210", "Tim Hortons @120,-3"], pick: "Tim Hortons @5,-3" });
-  assert.deepEqual(link.from.map((t) => findStart(t, search)), [building, room, cafe(120.2)]);
-});
-
-test("whatever else a link says is left out: another kind, a time to come, more people than fit, endless text", () => {
+test("a link holds a meeting's id and nothing else; whatever cannot be one opens nothing", () => {
+  const id = secret();
+  assert.equal(readMeet(meetQuery(id)), id);
+  assert.notEqual(secret(), id);
   assert.equal(readMeet("?from=MS&to=ST"), null);
-  assert.deepEqual(readMeet("?meet=castle&id=__proto__&from=&from=%20"), { id: 0, kind: "food", from: [], pick: null });
-  assert.equal(readMeet(`?meet=food&id=${(NOW + 1e8).toString(36)}`, NOW)!.id, 0);
-  assert.equal(readMeet(`?meet=food${"&from=MS".repeat(9)}`)!.from.length, 5);
-  assert.deepEqual(readMeet(`?meet=food&from=${"x".repeat(5000)}&pick=${"x".repeat(5000)}`), { id: 0, kind: "food", from: [], pick: null });
+  assert.deepEqual(["?meet=", "?meet=coffee&from=MS", "?meet=../../../etc/passwd..."].map(readMeet), ["", "", ""]);
 });
 
-test("a place that is gone is not found, rather than another like it", () => {
-  assert.equal(findStart("gone @1,2", search), undefined);
-  assert.equal(findStart("Tim Hortons @900,-3", search), undefined, "its namesake 600 m off");
-  assert.equal(findStart("Tim", search), undefined, "near its name");
-  assert.equal(findStart("MS 9999", search), undefined, "a room that search answers with another");
-  assert.deepEqual(findStart("Tim Hortons @130,-3", search), cafe(120.2), "moved a little");
-});
-
-test("a link opens on the answer for whoever is in it, on the question for a new friend, and adds an answer it lacks", () => {
-  const link = { id: NOW, kind: "food" as const, from: ["MS", "TFDL 210"], pick: null };
-  const open = (mine: string[], from = link.from) => { const { starts, me, lost, unsent } = openLink({ ...link, from }, mine, search); return [starts.map(startText), me, lost, unsent]; };
-  assert.deepEqual(open([]), [["MS", "TFDL 210"], null, 0, false]);
-  assert.deepEqual(open(["MS"]), [["MS", "TFDL 210"], 0, 0, false]);
-  assert.deepEqual(open(["MS", "Tim Hortons @5,-3"]), [["Tim Hortons @5,-3", "TFDL 210"], 0, 0, true], "moved since the link was sent");
-  assert.deepEqual(open(["Tim Hortons @5,-3"]), [["MS", "TFDL 210", "Tim Hortons @5,-3"], 2, 0, true], "two friends answered one link at once");
-  assert.deepEqual(open([], ["gone", "TFDL 210"]), [["TFDL 210"], null, 1, false]);
-  assert.deepEqual(open(["TFDL 210"], ["gone", "TFDL 210"]), [["TFDL 210"], 0, 1, false]);
-  assert.deepEqual(open(["gone"], ["MS", "gone"]), [["MS"], null, 0, false], "their own place is gone: asked again");
-  assert.deepEqual(open(["TFDL 210"], Array(5).fill("MS"))[1], null, "no room for one more");
-});
-
-test("the place a link was sent with is that very one, else the row its floor's places of the name have", () => {
+test("the place a room names is that very one, else the row its floor's places of the name have", () => {
   const found = [{ place: { ...cafe(5), floorId: "MS/F01" } }, { place: { ...cafe(9), floorId: "MS/F02" } }];
   assert.equal(findPick(found, "Tim Hortons @9,-3,MS/F02"), found[1]);
   assert.equal(findPick(found, "Tim Hortons @7,-3,MS/F01"), found[0]);
@@ -149,36 +119,14 @@ test("a building picked over Meet shows its card till it closes; the one behind 
   assert.equal(cardOver("MS", now("ST", false, true)), null, "a route picks a building itself");
 });
 
-const ms = { id: "MS", name: "Mathematical Sciences" }, st = { id: "ST", name: "Science Theatres" };
-test("the first person says where they are and has a link; the friend's answer keeps the order", () => {
-  meet.start();
-  assert.equal(meet.get().ask, "me");
-  meet.answer(ms);
-  assert.deepEqual([meet.get().me, meet.get().ask, meet.get().unsent], [0, null, true]);
-  meet.sent();
-  meet.join({ id: 1, kind: "food", starts: [ms], me: null, lost: 0, pick: null, unsent: false });
-  assert.equal(meet.get().ask, "me");
-  meet.answer(st);
-  assert.deepEqual([meet.get().starts, meet.get().me], [[ms, st], 1]);
-  meet.setAsk("me");
-  meet.answer(ms);
-  assert.deepEqual([meet.get().starts, meet.get().me], [[ms, ms], 1], "changing one's own place adds no one");
+test("a walk is told every few metres, a stand now and then, a floor or leaving campus soon", () => {
+  const pos = (x: number, floor: string | null = null) => ({ x, z: 0, floor, still: false }), was = { pos: pos(0), when: 0 };
+  assert.ok(due(null, null, 0));
+  assert.deepEqual([due(was, pos(9), 2900), due(was, pos(9), 3000), due(was, pos(1), 3000), due(was, pos(1), 20_000)], [false, true, false, true]);
+  assert.ok(due(was, pos(0, "MS/F01"), 3000) && due(was, null, 3000) && !due({ pos: null, when: 0 }, null, 3000));
 });
 
-test("someone put in by hand is not the user, and can be taken out again", () => {
-  meet.start(), meet.answer(ms), meet.setAsk(1), meet.answer(st);
-  assert.deepEqual([meet.get().starts, meet.get().me], [[ms, st], 0]);
-  meet.remove(1);
-  assert.deepEqual([meet.get().starts, meet.get().me], [[ms], 0]);
-  meet.join({ id: 1, kind: "food", starts: [ms, st], me: 1, lost: 0, pick: null, unsent: false });
-  assert.equal(meet.get().ask, null, "in it already: the answer, no question");
-  meet.remove(0);
-  assert.equal(meet.get().me, 0);
-});
-
-test("leaving the question goes back to the answer, or out where there is none", () => {
-  meet.start(), meet.skip();
-  assert.equal(meet.get().on, false);
-  meet.start(), meet.answer(ms), meet.setAsk(1), meet.skip();
-  assert.deepEqual([meet.get().on, meet.get().ask], [true, null]);
+test("someone not heard of is said to be last seen, by the room's clock", () => {
+  const p = { n: 1, name: "", pos: null, at: 1000_000 };
+  assert.deepEqual([silent(p, { skew: 0 }, 1_045_000), silent(p, { skew: 0 }, 1_060_000), silent(p, { skew: 0 }, 1_130_000), silent(p, { skew: -90_000 }, 1_130_000)], [0, 1, 2, 0]);
 });

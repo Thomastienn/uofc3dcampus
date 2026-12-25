@@ -9,12 +9,9 @@ import type { Stage } from "../../stage";
 import { ui, type Spot } from "../../ui/store";
 import type { navigator, Place } from "../nav";
 import { BANDS, reach, REACH_MAX } from "./live";
-import { buildingsReached, reachFrom, reachMinutes, stretches, upTo, type Stretch } from "./search";
+import { buildingsReached, OFF_GRAPH, reachFrom, reachMinutes, stretches, upTo, type Stretch } from "./search";
 
 const LIFT = 0.5; // m over the floor or ground, as the route line
-/** A place this far (m) from any walkway or corridor is not on the graph: no walk is claimed from it. Every stop, station and
- *  car park is nearer than 40 m. */
-export const OFF_GRAPH = 50;
 /** Line widths (px): the colour, and the white under it that parts it from dark ground and night; up to twice that close by,
  *  from this camera height (m) down. */
 const WIDTH = 2, CASING = 3.5, CLOSE = 300;

@@ -1,4 +1,4 @@
-/* a person's number in their own colour (live.ts WHO): in the rows, on the question and on the map */
+/* a person's disc in their own colour (live.ts colour): in the rows, on the question and on the map */
 .ui-who {
   display: inline-flex;
   flex: none;
@@ -12,11 +12,42 @@
   font-weight: var(--font-weight-bold);
   line-height: 1;
 }
-.tag.meet-who {
-  color: #fff;
+/* a person on the map: their disc on the spot itself, their name beside it */
+.tag.meet-dot {
+  height: auto;
+  translate: calc(50% - 0.875rem); /* the renderer puts the middle on the spot: the disc stands there instead */
+  padding: 0.125rem;
+  pointer-events: none;
   z-index: 1000000 !important; /* over a building's tag, whatever the tag layer gives by distance */
+}
+.tag.meet-dot .who {
+  max-width: 10rem;
+  padding-right: var(--spacing-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* not heard of for a while: where they were, not where they are */
+.tag.meet-dot.silent .ui-who {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+.tag.meet-dot.silent .who {
+  color: var(--color-text-secondary);
 }
 /* focused as the question opens, for a screen reader to say it: nothing to press, so no ring */
 .ui-ask:focus {
   outline: none;
+}
+/* Explore 3D has no column of cards: in the middle at the top, on a phone over the Enter button */
+.ui-meet-chip.explore {
+  position: absolute;
+  top: max(var(--spacing-4), env(safe-area-inset-top));
+  left: 50%;
+  translate: -50%;
+}
+@media (max-width: 640px) {
+  .ui-meet-chip.explore {
+    top: auto;
+    bottom: calc(max(18dvh, 9rem) + 4rem);
+  }
 }

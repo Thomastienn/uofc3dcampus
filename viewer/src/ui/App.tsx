@@ -23,6 +23,7 @@ import { actions, leavePreview, previewing, spotKey, still, ui, type Building, t
 import { MAX_STOPS } from "../route/tour";
 import { cardOver, meet } from "../route/meet/live";
 import { MeetAsk } from "../route/meet/MeetAsk";
+import { MeetChip } from "../route/meet/MeetChip";
 import { MeetPanel } from "../route/meet/MeetPanel";
 import { reach } from "../route/reach/live";
 import { ReachPanel } from "../route/reach/ReachPanel";
@@ -94,7 +95,7 @@ export function App() {
   const [nearFrom, setNearFrom] = useState(false);
   useEffect(() => { if (!near) setNearFrom(false); }, [near]);
   useEffect(() => (setParkTo(null), setSheet(null), setNear(false)), [s.place, s.building?.id, !s.route]); // the lists are for the card they were opened on
-  useEffect(() => { if (s.shown) setParkTo(null), setSheet(null), setNear(false), setDirTo(null), reach.close(), meet.close(); }, [s.shown]); // a topic picked over them wins
+  useEffect(() => { if (s.shown) setParkTo(null), setSheet(null), setNear(false), setDirTo(null), reach.close(); }, [s.shown]); // a topic picked over them wins
   /** A course picked in search: its card shows over whatever is open, until that changes. Directions to its study session are set up over it, and Back returns to it. */
   const [opened, setCourse] = useState<CourseRef | null>(null), course = dirTo ? null : opened;
   /** An event picked in search, the same way; its Directions are set up over it, and Back returns to it. */
@@ -221,12 +222,15 @@ export function App() {
     [s.shown, actions.clearShown], [atMeet, () => actions.selectBuilding(null)], [party.on, meet.close], [s.building, () => actions.selectBuilding(null)],
   ];
   const close = () => cards.find(([open]) => open)?.[1]();
+  /** While the user shares, something else may cover Meet: a chip says so and leads back (route/meet/MeetChip.tsx). */
+  const covered = party.sharing && panel?.type !== MeetPanel;
+  const backToMeet = () => cards.slice(0, cards.findIndex(([, close]) => close === meet.close)).forEach(([open, close]) => open && close());
   const guarded = panel && <PanelGuard of={[card, course, event, person, degree, spot]} onClose={close}>{panel}</PanelGuard>;
   const reporting = useSyncExternalStore(report.subscribe, report.get);
-  const layers: typeof cards = [[reporting, report.close], [party.ask !== null, meet.skip], [s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
+  const layers: typeof cards = [[reporting, report.close], [party.ask, () => meet.setAsk(false)], [s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
     [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
   useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
-  if (s.explore) return <ExplorerHUD game={s.explore} narrow={narrow} />;
+  if (s.explore) return <><ExplorerHUD game={s.explore} narrow={narrow} />{party.sharing && <MeetChip m={party} routed={false} onBack={() => (actions.setExplore(false), backToMeet())} explore />}</>;
 
   return (
     <>
@@ -241,6 +245,7 @@ export function App() {
           onMeet={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(false), setParkTo(null), reach.close(), actions.clearPlace(), actions.clearShown(), s.building && actions.selectBuilding(null), meet.start())} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
         <YearNote s={s} />
+        {covered && <MeetChip m={party} routed={!!s.route} onBack={backToMeet} />}
         <OfflineNotice o={s.offline} />
         {s.layers.osm && s.walk?.view !== "walk" && <OsmNote />}
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{guarded}</VStack></Card>}
@@ -253,11 +258,11 @@ export function App() {
         <ProgressBar label="Switching graphics…" value={(s.switching ?? 1) * 100} hasValueLabel />
       </Dialog>
       {narrow && (
-        // a route closes only from its X: "form" stops a swipe at the peek instead of dropping the route
+        // a route or a meeting closes only from its X: "form" stops a swipe at the peek instead of dropping it
         // openingHeight is ours (patches/), spread as the component's types do not have it
         <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
           snapPoints={[open, fold].filter(Boolean).map((h) => `${h}px`)} {...{ openingHeight: open }} padding={4}
-          purpose={s.route && !over && !course && !dates && !numbers && !event && !person && !degree && !spot ? "form" : "info"}>
+          purpose={panel?.type === MeetPanel || (s.route && !over && !course && !dates && !numbers && !event && !person && !degree && !spot) ? "form" : "info"}>
           <VStack ref={panelRef}>{guarded ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
       )}

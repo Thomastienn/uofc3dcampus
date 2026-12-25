@@ -15,7 +15,7 @@ export const TIPS = [
   "Search “degree” and a field, like “degree computer science”, to see which courses to take each year.",
   "Tap the search field, then More and How busy?, to see how many students have class at each time of day.",
   "Dashes on a card mark our guess, and only the words they touch. Tap them to see why.",
-  "Meeting friends? Tap the search field, then More and Meet in the middle, and send them the link.",
+  "Meeting friends? Tap the search field, then More and Meet in the middle: one link, and you see each other walk there.",
   "Explore 3D lets you walk around campus and inside its buildings.",
   "Works offline: buildings you open are saved, and Settings can download the whole campus.",
 ];

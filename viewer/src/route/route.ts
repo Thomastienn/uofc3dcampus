@@ -225,6 +225,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
   meetLayer({ scene, redraw }, campus, campusFinder, endsOf, hooks.frame);
 
   return {
+    standAt: async (s: Spot | BuildingRef) => (await endsOf(s))[0]?.at ?? null,
     to: (from: Spot, to: Spot) => routeTo(from, [to]),
     /** Several stops, or a round trip; `listed`: visit them in this order, else in the shortest. */
     tour: (from: Spot, stops: Spot[], listed: boolean, loop: boolean) => routeTo(from, stops, true, listed, loop),

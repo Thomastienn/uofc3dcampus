@@ -25,6 +25,9 @@ export interface Reach {
   free: (u: number, k: number) => boolean;
 }
 
+/** A place this far (m) from any walkway or corridor is not on the graph: no walk is claimed from it. Every stop, station and
+ *  car park is nearer than 40 m. */
+export const OFF_GRAPH = 50;
 /** Nodes walked between two pauses: under a millisecond on a laptop. */
 const PAUSE = 512;
 
