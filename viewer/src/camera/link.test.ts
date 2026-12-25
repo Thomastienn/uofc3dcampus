@@ -5,6 +5,7 @@ import { campusSearch } from "../search.ts";
 import type { Actions } from "../ui/actions.ts";
 import { bind, spotName, ui, type PoiRef, type RoomRef, type Spot } from "../ui/store.ts";
 import { camHash, camOffset, findFloor, findRoute, placeQuery, readCam, readOff, readRoute, routeQuery, viewLink, viewOf } from "./link.ts";
+import { findPlace } from "./placeText.ts";
 
 test("#cam reads 3 to 5 numbers, pitch and bearing defaulting to a look()'s; junk gives none", () => {
   assert.deepEqual(readCam("#cam=10,-20,300,60,90"), { x: 10, z: -20, dist: 300, pitch: 60, bearing: 90 });
@@ -104,6 +105,15 @@ test("a stop met at a door, as only its building is known, opens at that door", 
   const all = campusSearch(campus, () => ({ x: 0, z: 0 })), door: PoiRef = { kind: "entrance", name: "Good Earth", sub: "Way in", x: 230, z: 9, floorId: "MH/F01" };
   all.add([{ kind: "cafe", name: "Good Earth", sub: "Café", x: 110, z: 0, floorId: "ES/F01" }, { kind: "cafe", name: "Good Earth", sub: "Café", x: 200, z: 0, within: "MH" }]);
   assert.deepEqual(findRoute(readRoute(routeQuery(trip(es, [door])))!, all.search), { from: es, to: [door] });
+  const alone = findPlace(new URLSearchParams(placeQuery(door)).get("place")!, all.search);
+  assert.ok(alone && "kind" in alone && alone.kind === "cafe" && alone.within === "MH", "shared alone it is the café, not a bare door");
+});
+
+test("a car park's link opens the car park, not the help phone that rounds nearer", () => {
+  const all = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  all.add([{ kind: "emergency", name: "Help phone, Lot 32", sub: "Help phone", x: 100.35, z: 0 }, { kind: "lot", name: "Lot 32", sub: "Parking", x: 100.41, z: 0 }]);
+  const hit = findPlace("Lot 32 @100,0", all.search);
+  assert.equal(hit && "name" in hit && hit.name, "Lot 32");
 });
 
 test("a link never carries the user's location: a route from it shares its destination alone", () => {

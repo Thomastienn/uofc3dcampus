@@ -95,11 +95,11 @@ export function routeQuery(r: { from: Spot; stops: Spot[]; to: Spot; loop: boole
 
 /** A route link's places as ?place finds them (placeText.ts); miss: the first text found by nothing. */
 export function findRoute(l: RouteLink, search: Actions["search"]): { from: Hit; to: Hit[] } | { miss: string } {
-  const from = findPlace(l.from, search);
+  const from = findPlace(l.from, search, true);
   if (!from) return { miss: l.from };
   const to: Hit[] = [];
   for (const t of l.to) {
-    const h = findPlace(t, search);
+    const h = findPlace(t, search, true);
     if (!h) return { miss: t };
     to.push(h);
   }

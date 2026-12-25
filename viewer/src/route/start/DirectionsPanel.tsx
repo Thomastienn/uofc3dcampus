@@ -72,7 +72,7 @@ export function DirectionsPanel({ to, onBack, onStart, edit }: { to: Spot | Buil
             : <List density="compact">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => void pick(h)} />)}</List>}
         </VStack>
       )}
-      {!norm(q) && stop && !busy && s.route && <OnTheWay s={s} r={s.route} onAdded={onBack} />}
+      {!norm(q) && stop && !busy && s.route && (s.route.busy || s.route.meters !== undefined) && <OnTheWay s={s} r={s.route} onAdded={onBack} />}
       {!norm(q) && !stop && !busy && (here && !asked ? <>
         <List density="compact"><SpotItem r={here} onPick={() => void pick(here)} /></List>
         {!!near.length && (

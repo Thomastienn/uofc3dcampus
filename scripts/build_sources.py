@@ -213,6 +213,8 @@ def other():
         row("Copernicus DEM GLO-90 (DLR e.V., Airbus Defence and Space, European Union, ESA)",
             "https://registry.opendata.aws/copernicus-dem/", ["The Rockies on the horizon"], "scripts/fetch_horizon.py",
             "Copernicus licence, credit required"),
+        row("Bright Star Catalogue, 5th Revised Ed. (Hoffleit & Warren, 1991; CDS V/50)", "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50",
+            ["The stars of the night sky"], "scripts/fetch_stars.py", fetched="2026-12-23", note="Read from the copy at tdc-www.harvard.edu. States no licence."),
         row("Open-Meteo", "https://open-meteo.com/", ["Weather"], "viewer/src/life/weather.ts", "CC BY 4.0", "live"),
         *(row(name, url, ["Offices of the instructors the class search names"], "scripts/fetch_instructor_offices.py",
               fetched=min(o["read"] for o in load("instructor_offices.json").values()))

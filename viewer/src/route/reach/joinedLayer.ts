@@ -37,7 +37,7 @@ export function joinedLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw">, 
     redraw();
   }
 
-  let found = "", drawn = "", run = 0, last: unknown[] = [];
+  let found = "", drawn = "", run = 0, last: unknown[] = [], timer: ReturnType<typeof setInterval> | undefined;
   async function find() {
     const t = ++run, nav = await finder(), at = routeClock();
     if (t !== run) return;
@@ -52,6 +52,10 @@ export function joinedLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw">, 
   }
   function sync() {
     const s = ui.get(), on = s.mapMode === "indoors", asks = on ? [Math.floor(routeClock().getTime() / 60_000), !!s.facts, s.year].join() : "";
+    if (on !== !!timer) {
+      clearInterval(timer);
+      timer = on ? setInterval(sync, 60_000) : undefined; // opening and closing times pass
+    }
     if (asks !== found) {
       found = asks;
       if (on) find().catch((e) => console.warn("no indoor links", e));
@@ -62,5 +66,4 @@ export function joinedLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw">, 
   }
   ui.subscribe(sync);
   reach.subscribe(sync);
-  setInterval(sync, 60_000); // opening and closing times pass
 }
