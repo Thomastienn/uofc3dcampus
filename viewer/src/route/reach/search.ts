@@ -8,6 +8,8 @@ import { PACES, type Pace } from "../prefs.ts";
 /** Per node, the walk there: metres, how many of them outside, seconds on stairs and elevators; Infinity metres when there is no way. */
 export interface Reach {
   p: Prices;
+  /** What the router charges for that way: another one of the same cost can differ in length, and either may be taken. */
+  cost: Float64Array;
   meters: Float64Array;
   outside: Float64Array;
   seconds: Float64Array;
@@ -67,7 +69,7 @@ export function* reachSteps(p: Prices, closedAt: (b: string, meters: number, sec
   for (const v of order.reverse()) if (through[v] && prev[v] >= 0) through[prev[v]] = 1;
 
   const pick = <T extends Float64Array | Uint8Array>(a: T, b: T) => a.map((x, v) => (nodes[v].kind === "space" && v !== s ? b[v] : x)) as T;
-  return { p, meters: pick(on.meters, last.meters), outside: pick(on.outside, last.outside), seconds: pick(on.seconds, last.seconds), barred: pick(on.barred, last.barred),
+  return { p, cost: pick(on.cost, last.cost), meters: pick(on.meters, last.meters), outside: pick(on.outside, last.outside), seconds: pick(on.seconds, last.seconds), barred: pick(on.barred, last.barred),
     through, free: (u, k) => w[k] < Infinity && !p.locked(k) && !shut(u, k) };
 }
 

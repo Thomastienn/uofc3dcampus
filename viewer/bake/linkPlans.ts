@@ -83,7 +83,8 @@ export function findWays(p: Plans, doors: Door[]) {
     if (!back) continue;
     const m = factOf(d, doors);
     if (m?.out && m.floors[0] !== d.floor) continue; // read from its first floor
-    const way = meet(of(d.floor), of(d.to!), d.inner, d.at, p.floor(d.to!).y - p.floor(d.floor).y, m && { ...m, stairs: m.stairs && (m.stairs === d.floor ? "here" : "there") } as Known);
+    const way = meet(of(d.floor), of(d.to!), d.inner, d.at, p.floor(d.to!).y - p.floor(d.floor).y,
+      m && { ...m, stairs: m.stairs && (m.stairs === d.floor ? "here" : "there"), trim: m.trim && (m.floors[0] === d.floor ? m.trim : [m.trim[1], m.trim[0]]) } as Known);
     if (!way) continue;
     // two links through one opening are one way
     const twin = doors.find((o) => o.way && o.floor === d.floor && o.to === d.to && o.way.ux * way.ux + o.way.uz * way.uz > 0.99 && way.stretches.some((r) => {

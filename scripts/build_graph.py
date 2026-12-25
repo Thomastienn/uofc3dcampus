@@ -32,7 +32,7 @@ Rooms left with no edges are listed so they can be fixed by hand.
 
 Then data/graph/campus.json joins the buildings: OSM walkways (data/osm_paths.json, from
 `fetch_osm.py paths`; not indoor=yes ones, bridge nodes at deck height `y`), plazas crossed straight (nav_plazas.py), exit -> nearest walkway edges, and building_link edges where the corridors
-of two buildings meet on one storey (bridges, tunnels) or a way was read by eye, and stair and elevator edges where two buildings share one. What OSM says about the walk (kerbs, steps,
+of two buildings meet on one storey (bridges, tunnels) or a way was read by eye, and stair and elevator edges where two buildings share one (nav_links.py). What OSM says about the walk (kerbs, steps,
 crossings, surface, wheelchair; data/osm_all.json) goes along as raw tags: nav_osm.py. Walks across an area the university lists
 as closed for construction (data/map_layers.json) get `closed`: nav_closed.py.
 """
@@ -210,7 +210,7 @@ def main(ids):
     for e in graph["edges"]:  # a link into a secured building is one of its ways in
         if "toBuildingId" in e and {e["from"].split("/")[0], e["toBuildingId"]} & secured:
             e["locked"] = True
-    nav_closed.mark(graph["edges"], {n["id"]: n["point"] for g in (graph, *placed.values()) for n in g["nodes"]}, closed_areas(json.loads((DATA / "map_layers.json").read_text())["layers"]))
+    nav_closed.mark(graph["edges"], {n["id"]: n["point"] for g in (graph, *placed.values()) for n in g["nodes"] if n["kind"] in ("outdoor", "exit")}, closed_areas(json.loads((DATA / "map_layers.json").read_text())["layers"]))
     for b, n in was.items():
         if len(placed[b]["nodes"]) != n:
             (DATA / "graph" / f"{b}.json").write_text(json.dumps(placed[b], separators=(",", ":")))

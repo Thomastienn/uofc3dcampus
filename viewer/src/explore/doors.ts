@@ -1,6 +1,6 @@
 // The only ways in and out of a building: its outside doors and its links to the next building.
 // bake.ts finds them in the nav graphs (data/doors.json). Here they get the spots a walker touches and lands on.
-import type { NavGraph, NavNode } from "../../../schema/floorplan";
+import type { NavEdge, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { CollisionWorld } from "./collision";
 import type { navigation } from "./indoor/walking/navigation";
 import type { Way } from "./links/classify";
@@ -29,10 +29,15 @@ export function findDoors(campus: NavGraph, graphs: NavGraph[], entrance: (n: Na
     const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
     return point([dx / l, dz / l]);
   };
+  /** The node a link comes from on one side: past the points it bends at (connector), each on two edges of the campus graph. */
+  const end = (id: string, by: NavEdge): NavNode | undefined => {
+    const on = nodes.has(id) ? undefined : campus.edges.find((e) => e !== by && (e.from === id || e.to === id));
+    return on ? end(on.from === id ? on.to : on.from, on) : nodes.get(id);
+  };
   for (const e of campus.edges) {
-    const a = nodes.get(e.from), b = nodes.get(e.to);
+    const link = e.kind === "building_link", a = link ? end(e.from, e) : nodes.get(e.from), b = link ? end(e.to, e) : nodes.get(e.to);
     if (a && b) {
-      if (e.kind !== "building_link" || cars.has(a.id) || cars.has(b.id)) continue; // a stair or elevator the two share, or the doors of a car
+      if (!link || cars.has(a.id) || cars.has(b.id)) continue; // a stair or elevator the two share, or the doors of a car
       doors.set(a.id + b.id, { floor: a.floorId, at: point(b.point), out: toward(a.point, b.point), inner: point(a.point), to: b.floorId });
       doors.set(b.id + a.id, { floor: b.floorId, at: point(a.point), out: toward(b.point, a.point), inner: point(b.point), to: a.floorId });
       continue;

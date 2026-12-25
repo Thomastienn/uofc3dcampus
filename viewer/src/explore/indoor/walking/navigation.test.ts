@@ -3,6 +3,7 @@ import { test } from "node:test";
 import * as THREE from "three";
 import type { NavGraph, NavNode } from "../../../../../schema/floorplan";
 import type { BuiltFloor } from "../../../campus/scene";
+import type { PassageArea } from "../../links/passage";
 import { navigation } from "./navigation.ts";
 
 /** A horizontal hallway at z=-2. The same-floor door to the room and another directly above it
@@ -76,7 +77,17 @@ test("a floor opens in the corridor by its stairs, not in the longer one of an o
   assert.equal(navigation(f, graph).land().z, -2);
 });
 
-test("a picked bearing is kept", () => assert.equal(floor().land({ x: 0, z: 3 }, undefined, 1.2).bearing, 1.2));
+test("a floor opens inside, not out on a bridge past its outline, which one can still ask for", () => {
+  const { f, graph } = floor();
+  graph.nodes.push({ id: "bridge", floorId: f.id, kind: "corridor", point: [0, 30] });
+  graph.edges.push({ from: "link", to: "bridge", kind: "walk", accessible: true, meters: 23 });
+  const areas: PassageArea[] = [{ kind: "corridor", ring: [[-2, 6.2], [2, 6.2], [2, 40], [-2, 40]], passage: true }];
+  const { land } = navigation({ ...f, areas }, graph);
+  assert.equal(land().z, -2);
+  assert.equal(land({ x: 0, z: 25 }).z, 25);
+});
+
+test("a picked bearing is kept",() => assert.equal(floor().land({ x: 0, z: 3 }, undefined, 1.2).bearing, 1.2));
 
 test("wall collisions slide and shorten the line of sight, except through a door", () => {
   const { world } = floor();
