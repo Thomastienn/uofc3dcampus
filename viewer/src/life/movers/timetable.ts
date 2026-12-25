@@ -1,6 +1,7 @@
 // When Calgary Transit's buses and trains past the main campus set off, for buses.ts and train.ts: by its published timetable
 // (data/transit_timetable.json, scripts/fetch_transit_timetable.py), and on days or lines that lacks by headways from the Calgary
 // Transit 2025 System Map. Only what drives on the map: the app lists no departures. Pure (no three.js).
+import { campusClock, campusIso, fromCampusIso } from "../../campus/facts/hours/hours.ts";
 import { project } from "../../map/ground/osmGround.ts";
 import { headsign } from "./lines.ts";
 import { nearestArc, path } from "./path.ts";
@@ -31,16 +32,16 @@ export function reach({ at, time }: { at: (t: number) => number; time: number },
 /** When runs set off (ms), after a and up to b: lead ms before each passes line's stop. Without a line, or on a day outside the
  *  timetable: every `every` ms (0: none), phase (0..1) of that later. */
 export function departures(tt: Timetable | null, line: TimedLine | undefined, lead: number, every: number, phase: number, a: number, b: number) {
-  const out: number[] = [], d = new Date(b);
-  // the timetable's day starts 12 h before noon, which is midnight but for the two days the clocks change
-  const noon = (n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12).getTime();
-  const n = tt && line ? Math.round((noon(0) - new Date(`${tt.from}T12:00`).getTime()) / 864e5) : -1;
+  const out: number[] = [];
+  // Calgary's day wherever the device is
+  const midnight = (day: string) => fromCampusIso(`${day}T00:00`).getTime(), today = midnight(campusIso(new Date(b)).slice(0, 10));
+  const n = tt && line ? Math.round((today - midnight(tt.from)) / 864e5) : -1;
   if (tt && line && n >= 0 && n < tt.days.length) {
     // yesterday's service runs on past midnight
     for (const back of [-1, 0]) {
       const day = tt.days[n + back], times = day && Object.entries(line.times).find(([days]) => days.includes(day))?.[1];
       for (const min of times || []) {
-        const t = noon(back) + (min - 720) * 60e3 - lead;
+        const t = today + back * 864e5 + min * 60e3 - lead;
         if (t > a && t <= b) out.push(t);
       }
     }
@@ -89,10 +90,10 @@ export function busKind(ref: string, u: number) {
   return mix[mix.length - 1][0];
 }
 
-/** Which HEADWAY column runs at date (local time), or -1: no service 1:00 to 5:00.
+/** Which HEADWAY column runs at date (Calgary's time), or -1: no service 1:00 to 5:00.
  *  shortcut: statutory holidays run as weekdays; a holiday list would give them the Sunday column */
 export function period(date: Date) {
-  const h = date.getHours() + date.getMinutes() / 60, day = date.getDay();
+  const { day, min } = campusClock(date), h = min / 60;
   if (h >= 1 && h < 5) return -1;
   const evening = h >= 18 || h < 1;
   if (day === 0) return 6;

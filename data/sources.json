@@ -1447,6 +1447,16 @@
    "fetched": null
   },
   {
+   "name": "City of Calgary Open Data, Calgary Transit Scheduling Data",
+   "url": "https://data.calgary.ca/d/npk7-z3bj",
+   "gives": [
+    "When the buses and CTrains on the map run"
+   ],
+   "script": "scripts/fetch_transit_timetable.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-23"
+  },
+  {
    "name": "Bright Star Catalogue, 5th Revised Ed. (Hoffleit & Warren, 1991; CDS V/50)",
    "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50",
    "gives": [
@@ -1456,6 +1466,26 @@
    "licence": null,
    "fetched": "2026-12-23",
    "note": "Read from the copy at tdc-www.harvard.edu. States no licence."
+  },
+  {
+   "name": "Environment Canada",
+   "url": "https://weather.gc.ca/",
+   "gives": [
+    "Weather warnings and air quality"
+   ],
+   "script": "viewer/src/warnings/read.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
+   "name": "City of Calgary Open Data, air quality near real time",
+   "url": "https://data.calgary.ca/d/g9s5-qhu5",
+   "gives": [
+    "Air quality near campus"
+   ],
+   "script": "viewer/src/warnings/read.ts",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "live"
   },
   {
    "name": "Open-Meteo",
@@ -1680,16 +1710,6 @@
   {
    "name": "City of Calgary, historical air quality",
    "url": "https://data.calgary.ca/d/uqjm-jxgp",
-   "gives": [
-    "Weather and air"
-   ],
-   "script": "scripts/fetch_environment.py",
-   "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
-  },
-  {
-   "name": "City of Calgary, air quality",
-   "url": "https://data.calgary.ca/d/g9s5-qhu5",
    "gives": [
     "Weather and air"
    ],

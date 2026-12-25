@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { campusIso, fromCampusIso } from "../../campus/facts/hours/hours.ts";
 import { path, schedule } from "./path.ts";
 import { busiest, busKind, departures, headway, period, reach, timed, type Timetable } from "./timetable.ts";
 
-const at = (d: string) => new Date(d); // local time; 2026-12-02 is a Wednesday, 12-05 a Saturday, 12-06 a Sunday
+const at = fromCampusIso; // on campus, wherever this runs; 2026-12-02 is a Wednesday, 12-05 a Saturday, 12-06 a Sunday
 
 test("periods: weekday peaks, midday and evening; Saturday day and evening; Sunday; none 1:00 to 5:00", () => {
   const p = (d: string) => period(at(d));
@@ -40,7 +41,7 @@ const TT: Timetable = { from: "2026-12-02", days: "aba", lines: [
   { ref: "9", to: "9 Dalhousie Station", at: [51.078, -114.13], times: { ab: [600] } }] };
 /** What sets off in the minutes from one time to another, two minutes before it is due at the stop, as "day HH:MM". */
 const off = (from: string, to: string, line = TT.lines[0]) => departures(TT, line, 120e3, 600e3, 0, at(from).getTime(), at(to).getTime())
-  .map((t) => new Date(t)).map((d) => `${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
+  .map((t) => campusIso(new Date(t))).map((d) => `${+d.slice(8, 10)} ${d.slice(11)}`);
 
 test("a run sets off by the timetable, none after the night's last one, a holiday as the feed says", () => {
   assert.deepEqual(off("2026-12-02T07:57", "2026-12-02T07:58"), ["2 07:58"]);
