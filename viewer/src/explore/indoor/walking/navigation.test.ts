@@ -58,6 +58,14 @@ test("a room opens a step inside its own door, looking in, even when its number 
   }
 });
 
+test("asked for a stair whose middle lies under its steps, one stands by its door and faces it", () => {
+  const { f, graph } = floor();
+  graph.nodes.find(n => n.id === "room")!.kind = "stair";
+  graph.nodes.push({ id: "nearer", floorId: f.id, kind: "corridor", point: [4.5, 3] });
+  const { x, z, bearing } = navigation(f, graph, [[[-2, 1.5], [2, 1.5], [2, 5], [-2, 5]]]).land(undefined, "103");
+  assert.deepEqual([x, z, bearing], [0, -2, Math.PI]);
+});
+
 test("a floor opens in the corridor by its stairs, not in the longer one of an office suite", () => {
   const { f, graph } = floor();
   const node = (id: string, kind: NavNode["kind"], x: number, z: number) => graph.nodes.push({ id, floorId: f.id, kind, point: [x, z] });

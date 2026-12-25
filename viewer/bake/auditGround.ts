@@ -20,6 +20,8 @@ const STEEP = 1 / 8; // grade past which a walkway that is not steps is suspect
 const DOOR = 4; // m from an exit or OSM entrance: a path hitting a model there walks in through the door
 // confirmed step-free ramps (data/ramps.json, as RAMPS in scripts/build_graph.py): "floor|floor", sorted
 const RAMPS = new Set((read("data/ramps.json").ramps as { floors: string[] }[]).map((r) => [...r.floors].sort().join("|")));
+/** A climb that is step-free for a reason: such a ramp, or a door OSM says a wheelchair gets through. */
+const levelled = (a: NavNode, b: NavNode) => RAMPS.has([a.floorId, b.floorId].sort().join("|")) || ["yes", "designated"].includes(a.osm?.wheelchair ?? "");
 
 const layout: Record<string, { status: string; center: [number, number]; floors: Record<string, { y: number }> }> = read("data/layout.json").buildings;
 /** World y of a floor (campus/floors.ts floorY at explode 1); undefined if the floor is not in layout.json. */
@@ -82,7 +84,7 @@ const nearest = ([x, z]: number[]) =>
 const links = new Map<string, { floors: string; edges: number; at: string; ys: string; diff: number }>(), exitEdges = [], slopes = [], unmarked = [];
 for (const e of campus.edges) {
   const a = nodes.get(e.from)!, b = nodes.get(e.to)!, rise = nodeY(b) - nodeY(a);
-  if ((e.kind === "building_link" || a.kind === "exit") && unmarkedClimb(e, rise, FLAG) && !RAMPS.has([a.floorId, b.floorId].sort().join("|")))
+  if ((e.kind === "building_link" || a.kind === "exit") && unmarkedClimb(e, rise, FLAG) && !levelled(a, b))
     unmarked.push({ from: e.from, to: e.to, kind: e.kind, rise: e.rise ?? null, worldRise: r2(rise), accessible: e.accessible });
   if (e.kind === "building_link") { // one row per pair of floors: a corridor end often links several times
     const [p, q] = [a, b].sort((m, n) => (m.floorId < n.floorId ? -1 : 1)), k = `${p.floorId}-${q.floorId}`, l = links.get(k);
@@ -109,20 +111,19 @@ const fileTags = new Map<number, Record<string, string>>(
   TAGS ? (JSON.parse(readFileSync(TAGS, "utf8")).elements as { id: number; tags: Record<string, string> }[]).map((e) => [e.id, e.tags]) : []);
 const tagged = !!TAGS || osmPaths.ways.some((w) => Object.keys(w).some((k) => !["id", "highway", "nodes", "ring"].includes(k)));
 const wayTags = new Map(osmPaths.ways.map(({ id, nodes: _, ring: __, tags, ...own }) => [id, { ...own, ...tags, ...fileTags.get(id) } as Record<string, string>]));
-const nodeWays = new Map<string, Set<number>>(); // graph node id -> ways; split nodes are "osm/<way>/<at>"
-for (const w of osmPaths.ways) for (const n of w.nodes) (nodeWays.get(`osm/${n}`) ?? nodeWays.set(`osm/${n}`, new Set()).get(`osm/${n}`)!).add(w.id);
-const waysOf = (id: string) => { const p = id.split("/"); return p.length > 2 ? new Set([Number(p[1])]) : nodeWays.get(id) ?? new Set<number>(); };
-const walks = new Map<string, Edge>();
+const pair = (e: { from: string; to: string }) => [e.from, e.to].sort().join("|");
+const walks = new Map<string, Edge & { way: number }>();
 for (const e of campus.edges) {
-  const a = nodes.get(e.from)!, b = nodes.get(e.to)!, k = [e.from, e.to].sort().join("|");
-  if (a.floorId === "outdoor" && b.floorId === "outdoor" && !walks.has(k)) walks.set(k, { from: e.from, to: e.to, a: a.point, b: b.point, ya: a.y, yb: b.y });
+  const a = nodes.get(e.from)!, b = nodes.get(e.to)!, k = pair(e);
+  if (a.floorId === "outdoor" && b.floorId === "outdoor" && !walks.has(k)) walks.set(k, { way: e.way!, from: e.from, to: e.to, a: a.point, b: b.point, ya: a.y, yb: b.y });
 }
 const doors = [...[...graphs.values()].flatMap((g) => g.nodes.filter((n) => n.kind === "exit").map((n) => n.point)),
   ...osmPaths.entrances.map((e) => latLonToWorld(...e.at))];
 const hits = pathHits(tris, owner, [...walks.values()], T.y).map((h) => {
-  const ws = [...waysOf(h.from)].filter((w) => waysOf(h.to).has(w)), cls = tagged ? edgeClass(ws.map((w) => wayTags.get(w)!)) : "unclassified";
+  const { way } = walks.get(pair(h))!, tags = wayTags.get(way) ?? campus.ways![way] as Record<string, string>; // plazas are in the graph alone
+  const cls = tagged ? edgeClass([tags]) : "unclassified";
   const door = doors.some((p) => Math.hypot(p[0] - h.at[0], p[1] - h.at[1]) < DOOR);
-  return { ...h, at: h.at.map(Math.round), ways: ws, cls, door, flagged: !door && ["plain", "steps", "unclassified"].includes(cls) };
+  return { ...h, at: h.at.map(Math.round), way, cls, door, flagged: !door && ["plain", "steps", "unclassified"].includes(cls) };
 });
 const byCode = new Map<string, typeof hits>();
 for (const h of hits) (byCode.get(h.code) ?? byCode.set(h.code, []).get(h.code)!).push(h);

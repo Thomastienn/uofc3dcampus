@@ -7,8 +7,8 @@ import { floorChanges, type RouteNode } from "./line/climb.ts";
 /** One line. `i` to `end`: the nodes of the walked path it is done along; a door or an arrival is one spot. `down`: stairs or an elevator down. */
 export interface Step { kind: "leave" | "enter" | "walk" | "through" | "stair" | "elevator" | "arrive"; text: string; i: number; end: number; down?: boolean }
 
-/** A floor's building and level, and its place in the building's floors from the bottom (`order` skips 0 between B1 and 01). */
-export interface FloorAt { b: string; level: string; rank: number }
+/** A floor's building and level, its place in the building's floors from the bottom (`order` skips 0 between B1 and 01), and its height, m. */
+export interface FloorAt { b: string; level: string; rank: number; y: number }
 
 /** m: a walk outside, or between two stairs, shorter than this is not worth its own line. */
 const SHORT = 15;
@@ -80,6 +80,8 @@ export function routeSteps(path: RouteNode[], { floor, side, ends, back = false 
   const changes = floorChanges(path);
   /** A building only crossed: one floor, no stop. */
   const only = (r: { i: number; end: number }) => flat(r.i, r.end) && !stops(r.i, r.end);
+  /** Come into by a stair or elevator it shares with the building before: said there, as a climb. */
+  const climbed = (r: { i: number }) => changes.some((x) => x.at < r.i && x.end >= r.i);
   let crossed = -1; // the stretches up to this one are said
   let via: { bs: string[]; i: number; was: string } | null = null; // joined buildings crossed on one floor on the way to the next: one line
   cut(bs).forEach((r, k, all) => {
@@ -95,34 +97,38 @@ export function routeSteps(path: RouteNode[], { floor, side, ends, back = false 
     if (a && !a.b) {
       // in from outside, on one floor through this building and any joined to it, and out again: one line with both doors
       let e = k;
-      while (only(all[e]) && all[e + 1]?.b) e++;
+      while (only(all[e]) && all[e + 1]?.b && !climbed(all[e + 1])) e++;
       const last = all[e];
-      if (only(last) && all[e + 1]) {
+      if (only(last) && all[e + 1]?.b === "") {
         const [into, away] = [door(at), door(path[last.end])];
         say("through", `Go through ${list(all.slice(k, e + 1).map((x) => x.b))}${[into && `, in${into}`, away && `${into ? " and" : ","} out${away}`].filter(Boolean).join("")}`, r.i, last.end);
         return void (crossed = e);
       }
     }
     if (a && !a.b) say("enter", `Enter ${r.b}${door(at)}`, r.i);
-    else if (a) {
+    else if (a && !climbed(r)) {
       via ??= { bs: [], i: r.i, was: number(floor(path[a.end].floorId)!.level) };
-      if (c?.b && only(r)) return void via.bs.push(r.b);
+      if (c?.b && only(r) && !climbed(c)) return void via.bs.push(r.b);
       const { level } = floor(at.floorId)!;
       say("through", `Go through ${via.bs.length ? `${list(via.bs)} ` : ""}to ${r.b}${number(level) === via.was ? "" : `, where this is floor ${level}`}`, via.i, r.i);
       via = null;
     }
     // up two stairs in a row, a few metres apart, is one climb
-    const here = changes.filter((x) => x.at >= r.i && x.end <= r.end).map((x) => ({ ...x }));
-    const rank = (i: number) => floor(path[i].floorId)!.rank, up = (x: { at: number; end: number }) => Math.sign(rank(x.end) - rank(x.at));
+    const here = changes.filter((x) => x.at >= r.i && x.at <= r.end).map((x) => ({ ...x }));
+    /** Floors up, below 0 down: two buildings count theirs from different bottoms, so from one into the other is one. */
+    const up = (x: { at: number; end: number }) => path.slice(x.at + 1, x.end + 1).reduce((n, p, k) => {
+      const from = floor(path[x.at + k].floorId)!, to = floor(p.floorId)!;
+      return n + (from.b === to.b ? to.rank - from.rank : Math.sign(to.y - from.y));
+    }, 0);
     const climbs = here.reduce<typeof here>((all, x) => {
       const last = all.at(-1);
-      if (last && last.by === x.by && up(last) === up(x) && length(path, last.end, x.at) < SHORT && !stops(last.end, x.at)) last.end = x.end;
+      if (last && last.by === x.by && up(last) * up(x) > 0 && length(path, last.end, x.at) < SHORT && !stops(last.end, x.at)) last.end = x.end;
       else all.push(x);
       return all;
     }, []);
     for (const x of climbs) {
-      const n = Math.abs(rank(x.end) - rank(x.at));
-      say(x.by, `Take the ${x.by === "stair" ? "stairs" : "elevator"} ${up(x) < 0 ? "down" : "up"} ${n} floor${n === 1 ? "" : "s"} to floor ${floor(path[x.end].floorId)!.level}`, x.at, x.end, up(x) < 0);
+      const n = Math.abs(up(x)), to = floor(path[x.end].floorId)!;
+      say(x.by, `Take the ${x.by === "stair" ? "stairs" : "elevator"} ${up(x) < 0 ? "down" : "up"} ${n} floor${n === 1 ? "" : "s"} to floor ${to.level}${to.b === r.b ? "" : ` of ${to.b}`}`, x.at, x.end, up(x) < 0);
     }
     if (c && !c.b) say("leave", `Leave ${r.b}${door(path[r.end])}`, r.end);
   });

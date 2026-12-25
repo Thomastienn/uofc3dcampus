@@ -35,22 +35,22 @@
  "methods": {
   "seats": {
    "formula": "Seats the Classroom Search Tool gives each room, for the rooms found on our plans.",
-   "check": "218 of the 243 rooms have 1 to 4 m² of floor on the plans for each seat.",
+   "check": "222 of the 243 rooms have 1 to 4 m² of floor on the plans for each seat.",
    "wrongIf": "a room has left the tool, or is not on a plan."
   },
   "washrooms": {
    "formula": "Classroom seats / rooms the plans draw as washrooms.",
-   "check": "34 of the 47 all-gender washrooms in the Students' Union guide are on the plans, so the plans miss some.",
+   "check": "38 of the 47 all-gender washrooms in the Students' Union guide are on the plans, so the plans miss some.",
    "wrongIf": "washrooms were added since the plan, or some are for staff only."
   },
   "nearest": {
    "formula": "The washroom with the shortest walk from the room, on the app's walking map.",
-   "check": "34 of the 47 all-gender washrooms in the Students' Union guide are on the plans, so the plans miss some.",
+   "check": "38 of the 47 all-gender washrooms in the Students' Union guide are on the plans, so the plans miss some.",
    "wrongIf": "a nearer one is missing from the plans, or this one is locked or for one gender."
   },
   "area": {
    "formula": "The area of each room as drawn on the floor plans, added up by what the plan says it is. Walls are left out.",
-   "check": "The widest floor of 51 buildings covers 92% of the outline OpenStreetMap draws for the middle one, 87% to 99% for the middle half.",
+   "check": "The widest floor of 51 buildings covers 92% of the outline OpenStreetMap draws for the middle one, 87% to 98% for the middle half.",
    "wrongIf": "a plan's scale is off, or the plan is out of date."
   },
   "free": {
@@ -330,7 +330,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "BI 185W, floor 01, under a minute",
+    "value": "BI 177W, floor 01, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1176,7 +1176,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "EDT 233W, floor 02, about 2 min",
+    "value": "EDC 80W, floor B1, about 2 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1775,19 +1775,19 @@
    {
     "key": "seats-per-washroom",
     "label": "Classroom seats for each washroom",
-    "value": 77,
+    "value": 43,
     "mark": "signal",
     "sources": [
      "classrooms",
      "plans"
     ],
     "method": "washrooms",
-    "note": "5 washrooms on the floor plans, of any size."
+    "note": "9 washrooms on the floor plans, of any size."
    },
    {
     "key": "floor-area",
     "label": "Floor area on the plans",
-    "value": 6493,
+    "value": 6770,
     "mark": "guess",
     "sources": [
      "plans"
@@ -1798,7 +1798,7 @@
    {
     "key": "area-by-use",
     "label": "What the floors are made of",
-    "value": "other rooms 48%, corridors 38%, stairs and elevators 8%, classrooms 6%, washrooms 1%",
+    "value": "other rooms 55%, corridors 27%, classrooms 9%, stairs and elevators 6%, washrooms 3%",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1910,7 +1910,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "ENE 200W, floor 2, about 1 min",
+    "value": "ENE 300W, floor 3, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1923,7 +1923,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "ENE 200W, floor 2, about 1 min",
+    "value": "ENE 300W, floor 3, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1936,7 +1936,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "ENE 200W, floor 2, about 1 min",
+    "value": "ENE 300W, floor 3, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -2282,19 +2282,19 @@
    {
     "key": "seats-per-washroom",
     "label": "Classroom seats for each washroom",
-    "value": 39,
+    "value": 36,
     "mark": "signal",
     "sources": [
      "classrooms",
      "plans"
     ],
     "method": "washrooms",
-    "note": "10 washrooms on the floor plans, of any size."
+    "note": "11 washrooms on the floor plans, of any size."
    },
    {
     "key": "floor-area",
     "label": "Floor area on the plans",
-    "value": 9849,
+    "value": 10969,
     "mark": "guess",
     "sources": [
      "plans"
@@ -2305,7 +2305,7 @@
    {
     "key": "area-by-use",
     "label": "What the floors are made of",
-    "value": "other rooms 49%, corridors 34%, classrooms 13%, stairs and elevators 3%",
+    "value": "other rooms 54%, corridors 27%, classrooms 12%, stairs and elevators 6%, washrooms 1%",
     "mark": "guess",
     "sources": [
      "plans",
@@ -2409,7 +2409,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "HNSC 317W, floor 3, under a minute",
+    "value": "HNSC 317W, floor 3, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -2493,7 +2493,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "ICT 122W, floor 01, about 1 min",
+    "value": "ICT 105W, floor 01, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -2797,7 +2797,7 @@
    {
     "key": "floor-area",
     "label": "Floor area on the plans",
-    "value": 2998,
+    "value": 3115,
     "mark": "guess",
     "sources": [
      "plans"
@@ -3245,7 +3245,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "MS 504W, floor 05, under a minute",
+    "value": "MS 503W, floor 05, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -3258,7 +3258,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "MS 504W, floor 05, under a minute",
+    "value": "MS 503W, floor 05, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -3294,7 +3294,7 @@
    {
     "key": "floor-area",
     "label": "Floor area on the plans",
-    "value": 18126,
+    "value": 16450,
     "mark": "guess",
     "sources": [
      "plans"
@@ -3305,7 +3305,7 @@
    {
     "key": "area-by-use",
     "label": "What the floors are made of",
-    "value": "other rooms 53%, corridors 41%, washrooms 3%, stairs and elevators 2%",
+    "value": "other rooms 51%, corridors 40%, stairs and elevators 5%, washrooms 3%",
     "mark": "guess",
     "sources": [
      "plans"
@@ -3339,7 +3339,7 @@
    {
     "key": "floor-area",
     "label": "Floor area on the plans",
-    "value": 12441,
+    "value": 10075,
     "mark": "guess",
     "sources": [
      "plans"
@@ -3350,7 +3350,7 @@
    {
     "key": "area-by-use",
     "label": "What the floors are made of",
-    "value": "other rooms 55%, corridors 30%, classrooms 14%, stairs and elevators 1%",
+    "value": "other rooms 45%, corridors 29%, classrooms 18%, stairs and elevators 6%, washrooms 2%",
     "mark": "guess",
     "sources": [
      "plans",
@@ -3509,7 +3509,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "PF 151W, floor 01, under a minute",
+    "value": "PF 1202W, floor 01, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4203,7 +4203,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SH 260W, floor 02, under a minute",
+    "value": "SH 261W, floor 02, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4216,7 +4216,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SH 260W, floor 02, under a minute",
+    "value": "SH 261W, floor 02, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4307,7 +4307,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SH 457W, floor 04, under a minute",
+    "value": "SH 455W, floor 04, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4420,7 +4420,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 29W, floor B1, about 1 min",
+    "value": "SS 29W, floor B1, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4472,7 +4472,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 1329W, floor 13, about 1 min",
+    "value": "SS 1135W, floor 11, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4537,7 +4537,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 356W, floor 03, under a minute",
+    "value": "SS 429W, floor 04, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4576,7 +4576,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 535W, floor 05, under a minute",
+    "value": "SS 529W, floor 05, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4641,7 +4641,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 929W, floor 09, under a minute",
+    "value": "SS 935W, floor 09, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4741,7 +4741,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "ST 23W, floor B1, about 1 min",
+    "value": "ST 23W, floor B1, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4780,7 +4780,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "ST 49W, floor B1, about 1 min",
+    "value": "ST 23W, floor B1, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4793,7 +4793,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "ST 23W, floor B1, about 1 min",
+    "value": "ST 49W, floor B1, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4871,7 +4871,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "ST 49W, floor B1, about 2 min",
+    "value": "SS 228W, floor 02, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4897,7 +4897,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "ST 49W, floor B1, about 1 min",
+    "value": "SS 228W, floor 02, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4949,7 +4949,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "ST 49W, floor B1, under a minute",
+    "value": "ST 54W, floor B1, under a minute",
     "mark": "guess",
     "sources": [
      "plans",

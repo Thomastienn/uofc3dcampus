@@ -21,7 +21,7 @@ const near = (v: number, w: number) => assert.ok(Math.abs(v - w) < 1e-4, `${v} i
 test("shut doors stand in the outer wall ahead of their landing, from both sides", () => {
   const l = linkAt(landing(east, 4.4, 1), "B", a.walls, 4, a.nav.world), r = linkAt(landing(west, 6, -1), "A", b.walls, 4, b.nav.world);
   near(l.x, 5), near(l.z, 0), near(l.ux, 1), near(r.x, 5.4), near(r.ux, -1);
-  assert.ok(leadsBack(east, west) && !leadsBack(east, east));
+  assert.ok(leadsBack(east, west) && !leadsBack(east, east) && !leadsBack(east, { ...west, inner: { x: 7, z: 4 } }));
 });
 
 test("an opening is cut out of the wall it stands in, and the other walls stay", () => {
