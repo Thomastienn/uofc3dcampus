@@ -14,8 +14,8 @@ whose note says how. So:
   have no shapeIds (no path draws them); centroid is where the number is printed. Open-plan
   workstation labels (no walls around them) get blob-shaped regions: fine for search and routing,
   so the viewer does not draw walls from these polygons.
-- walls: long straight ink lines (walls, partitions; furniture edges are shorter), as segments. Thick
-  light-grey lines are glass walls (MTH). Red ones (HNSC) part the numbers of one open floor: no walls.
+- walls: long straight ink lines (walls, partitions; furniture edges are shorter), as segments (trace_walls.py).
+  Thick light-grey lines are glass walls (MTH). Red ones (HNSC) part the numbers of one open floor: no walls.
 """
 
 import functools
@@ -35,6 +35,7 @@ from shapely.geometry import Polygon
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_layout  # noqa: E402
+import trace_walls  # noqa: E402
 from floorplan_geom import area_centroid, rnd  # noqa: E402
 from floorplan_semantics import ROOM_LABEL, SUFFIX_KIND  # noqa: E402
 
@@ -48,10 +49,6 @@ SWING_M = 0.4  # free space this wide and closed off but on one side is the swin
 OPEN_M = 0.6  # free space narrower than this (wall cavities, furniture gaps) is not floor
 DOOR_M = 1.0  # doorways up to this wide close when the floor shrinks by half of it: one core per room
 SNAP_M = 1.8  # a label printed on furniture or a wall moves this far at most to reach a room core
-WALL_M = 1.4  # shortest straight line kept as a wall
-COARSE = 0.07  # m per pixel, a scan coarser than this (ENE, LSIH) shows a thin wall
-FAINT = 190    # as light as this. So are desks and seats there: such a line is a wall only between two spaces,
-BESIDE_M = 0.5  # looked for this far to each side
 SIMPLIFY_M = 0.2
 GROW_M = 0.2  # spaces stop at the wall's inner line; grow them so neighbours meet within build_graph's WALL gap
 SHAFT_M = 3.0  # stairs/elevators also cover this square on their number: wells are all tread lines, and
@@ -207,11 +204,11 @@ def trace(img, labels, mpx, allowed=None, areas=()):
     if areas:
         lay_by_hand(owner, names, areas, solid, mpx)
 
-    rooms, half = {}, int(SHAFT_M / 2 / mpx)
+    rooms, half, by_hand = {}, int(SHAFT_M / 2 / mpx), {name for name, _ in areas}
     shafts = [n for n in labels if SUFFIX_KIND.get(n[-1]) in ("stair", "elevator")]
     for name in dict.fromkeys(names + shafts):
         m = ndimage.binary_fill_holes(owner == names.index(name) + 1) if name in names else np.zeros(ink.shape, bool)
-        if name in shafts:
+        if name in shafts and name not in by_hand:
             x, y = labels[name]
             m[max(0, y - half):y + half, max(0, x - half):x + half] = True
         m = cv2.dilate(m.astype(np.uint8), disk(2 * GROW_M, mpx))  # furniture inside is part of the room (holes filled)
@@ -221,33 +218,7 @@ def trace(img, labels, mpx, allowed=None, areas=()):
             if len(poly) > 2:
                 rooms[name] = poly.tolist()
 
-    walls = straight((ink | glass) & inside, mpx)
-    if mpx > COARSE:
-        walls += parting(straight((gray < FAINT) & ~zone & inside, mpx), walls, np.where(inside, owner, -1), mpx)
-    return rooms, walls
-
-
-def straight(mask, mpx):
-    """The straight lines in it, WALL_M or longer: [(x0, y0, x1, y1) px]."""
-    lines = cv2.HoughLinesP(mask.astype(np.uint8) * 255, 1, np.pi / 360, 25, minLineLength=WALL_M / mpx, maxLineGap=2)
-    return [] if lines is None else [tuple(map(int, l)) for l in lines.reshape(-1, 4)]
-
-
-def parting(lines, walls, owner, mpx):
-    """Those of `lines` that part two spaces, or one from outside, and are not in `walls` yet. owner: pixel -> space, -1 outside the
-    building, 0 for what is no floor (a wall, a desk)."""
-    known, out = np.zeros(owner.shape, np.uint8), []
-    for x0, y0, x1, y1 in walls:
-        cv2.line(known, (x0, y0), (x1, y1), 1, 3)
-    for l in lines:
-        a, b = np.array(l[:2], float), np.array(l[2:], float)
-        at, aside = a + np.linspace(0.1, 0.9, 9)[:, None] * (b - a), (b - a)[::-1] * (1, -1) / math.dist(a, b) * BESIDE_M / mpx
-        on, left, right = (m[tuple(np.clip(np.rint(at + s * aside).astype(int)[:, ::-1], 0, np.array(m.shape) - 1).T)]
-                           for m, s in ((known, 0), (owner, 1), (owner, -1)))
-        if ((left != right) & (left * right != 0)).mean() > 0.8 and on.mean() < 0.5:
-            out.append(l)
-            cv2.line(known, l[:2], l[2:], 1, 3)
-    return out
+    return rooms, trace_walls.find((ink | glass) & inside, (gray < trace_walls.FAINT) & ~zone & inside, np.where(inside, owner, -1), mpx)
 
 
 @functools.cache
@@ -290,7 +261,7 @@ def trace_floor(floor, fit):
     if not labels:
         return False
     areas = [(name, [to_px(x, y) for x, y in ([s[0], [s[1][0], s[0][1]], s[1], [s[0][0], s[1][1]]] if len(s) == 2 else s)])
-             for name, shapes in by_hand.items() if not isinstance(shapes, str) for s in shapes]
+             for name, shapes in by_hand.items() if name != "wall" and not isinstance(shapes, str) for s in shapes]
     allowed = None
     if fit["y"] >= 0:  # basements may reach past the building above
         c, s, (ox, oy), m = math.cos(fit.get("rot", 0)), math.sin(fit.get("rot", 0)), fit["origin"], fit["mpp"]
@@ -319,7 +290,7 @@ def trace_floor(floor, fit):
                        "polygon": polygon, "centroid": at,
                        "areaM2": rnd(area * fit["mpp"] ** 2, 2)})
     floor["spaces"] = spaces
-    floor["walls"] = [[to_pt(a, b), to_pt(c, d)] for a, b, c, d in walls]
+    floor["walls"] = [[to_pt(a, b), to_pt(c, d)] for a, b, c, d in walls] + by_hand.get("wall", [])
     return True
 
 
