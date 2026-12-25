@@ -1,6 +1,7 @@
 // The past year on the map (UIState.year): which buildings it hides, its counted cars, and when it ends. Search, floors and routes are
-// always today's, so a route, the reach map, Explore 3D or a building not there yet returns the map to today.
+// always today's, so a route, the reach map, Meet in the middle, Explore 3D or a building not there yet returns the map to today.
 import { loadParking, loadYear } from "../../map/places/parking/parking.ts";
+import { meet } from "../../route/meet/live.ts";
 import { reach } from "../../route/reach/live.ts";
 import { actions, buildingOf, ui, type UIState } from "../../ui/store.ts";
 import { bridged, carSpots, dated, photoOf, stood } from "./years.ts";
@@ -65,6 +66,7 @@ ui.subscribe(() => {
   for (const f of changed) f();
 });
 reach.subscribe(() => reach.get().from && ui.get().year !== null && ui.set({ year: null }));
+meet.subscribe(() => meet.get().on && ui.get().year !== null && ui.set({ year: null }));
 
 /** Show a past year, or today (null); resolves once its cars are drawn. play: one of many passing by, without its cars. */
 export function setYear(year: number | null, play = false) {
@@ -72,7 +74,7 @@ export function setYear(year: number | null, play = false) {
   passing = play;
   // the slider moved past the open building's year: close the building, not the year
   if (year !== null && b && stood(b, year, s.facts, s.buildings) === false) actions.selectBuilding(null);
-  if (year !== null) reach.close();
+  if (year !== null) reach.close(), meet.close();
   if (rests) drawn = cars(year).catch((e) => console.warn("no parked cars", e));
   else ui.set({ year });
   return drawn;

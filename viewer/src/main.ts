@@ -143,8 +143,9 @@ const fill = (b: Built) => { if (!buildings.filled(b.id)) buildings.fillFloors(b
 /** The building, floor, room or place picked (campus/selection/select.ts). */
 const { select, showFloor, goToRoom, goToPoi, pickSpot, clearPlace } = selection(st, campus, { cam, framing, frame, tags, plans, props, loop, graph, buildings, walker: () => walker, search: () => search });
 /** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/location/floorWatch.ts). */
-// Meet in the middle asks where the user is, not to be shown it: its answer stays, no building opens over it
-const track = floorWatch(campus, { select: (id, frame) => void (meet.get().on || select(id, frame)), showFloor: (id) => void (meet.get().on || showFloor(id)), setLevel: gps.setLevel });
+// Meet in the middle asks where the user is, not to be shown it: its answer stays, no building opens over it, till they walk there
+const meeting = () => meet.get().on && !ui.get().route;
+const track = floorWatch(campus, { select: (id, frame) => void (meeting() || select(id, frame)), showFloor: (id) => void (meeting() || showFloor(id)), setLevel: gps.setLevel });
 
 // ---------- UI: the React overlay (ui/App.tsx) reads `ui` state and calls the actions bound at the end ----------
 
