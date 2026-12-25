@@ -11,6 +11,8 @@ import { floorMats } from "./floorLook.ts";
 
 /** An instance's colour alpha (exterior.ts) when its building is cut open; 1 else. */
 export const CUT = 2;
+/** ... GROW + y when it stands up to the world height y only (campus/years/sites.ts). */
+export const GROW = 1000;
 const SIZE = 1024, NONE = -1000, MARGIN = 4; // pixels of the map of heights, its "no floor here", m kept round the buildings
 const uniforms = {
   cfCutMap: { value: null as THREE.Texture | null },
@@ -33,7 +35,9 @@ varying float vCut;`;
 // and so does a tower's wall just outside its own floors but over a wider one below; that one's roof does not
 const BODY = `
 vec3 cutN = cross(dFdx(vLifeW), dFdy(vLifeW));
-if (vCut > 0.5) {
+if (vCut > 500.0) {
+  if (vLifeW.y > vCut - ${GROW}.0) discard;
+} else if (vCut > 0.5) {
   float here = cfTop(vLifeW.xz), top = here;
   bool on = here > ${NONE + 1}.0;
   if (!on || abs(cutN.y) < 0.5 * length(cutN)) for (int i = 0; i < (on ? 8 : 16); i++) {
@@ -57,12 +61,26 @@ export function cuttable(m: THREE.Material) {
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying float vCut;").replace("#include <color_vertex>", `#include <color_vertex>
       vCut = 0.0;
       #ifdef USE_BATCHING_COLOR
-        vCut = vColor.a > 1.5 ? 1.0 : 0.0;
+        vCut = vColor.a > 1.5 ? vColor.a : 0.0;
         vColor.a = 1.0;
       #endif`);
     s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", BODY);
   });
 }
+
+/** The shadow of the exteriors: one that stands in part (GROW) throws that part's, closed at its top. */
+export const grownShadow = new THREE.MeshDepthMaterial();
+grownShadow.onBeforeCompile = (s) => {
+  s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `
+    #ifdef USE_BATCHING_COLOR
+      float up = getBatchingColor(getIndirectIndex(gl_DrawID)).a - ${GROW}.0;
+      if (up > -500.0) {
+        vec4 at = batchingMatrix * vec4(transformed, 1.0);
+        transformed = (inverse(batchingMatrix) * vec4(at.x, min(at.y, up), at.zw)).xyz;
+      }
+    #endif
+    #include <project_vertex>`);
+};
 
 // The edge of a floor under a higher one, or a sliver of it beside one, is not drawn: it would stand out of the outside wall where plan and
 // model part. Only where no floor of its height goes on beyond (a hall under a tower does); the rest shows through glass and under overhangs.

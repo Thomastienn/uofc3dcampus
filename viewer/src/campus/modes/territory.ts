@@ -12,7 +12,11 @@ export interface Grid { w: number; h: number; cells: Uint8Array }
 export const grid = (w = RECT[2] / CELL, h = RECT[3] / CELL): Grid => ({ w, h, cells: new Uint8Array(w * h) });
 
 /** Mark each cell whose centre lies under the triangle a, b, c (grid units: cells from the grid's corner) as `id`'s. */
-export function fill({ w, h, cells }: Grid, id: number, ax: number, ay: number, bx: number, by: number, cx: number, cy: number) {
+export function fill({ w, h, cells }: Grid, id: number, ...t: [ax: number, ay: number, bx: number, by: number, cx: number, cy: number]) {
+  under(w, h, (i) => void (cells[i] = id), ...t);
+}
+/** Call `f` with each cell of a grid of w by h whose centre lies under the triangle a, b, c (grid units). */
+export function under(w: number, h: number, f: (i: number) => void, ax: number, ay: number, bx: number, by: number, cx: number, cy: number) {
   const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
   if (!area) return; // a wall, seen from above
   const s = Math.sign(area);
@@ -21,7 +25,7 @@ export function fill({ w, h, cells }: Grid, id: number, ax: number, ay: number, 
     for (let x = Math.max(0, Math.floor(Math.min(ax, bx, cx))); x <= x1; x++) {
       const px = x + 0.5, py = y + 0.5;
       if (s * ((bx - ax) * (py - ay) - (by - ay) * (px - ax)) >= 0 && s * ((cx - bx) * (py - by) - (cy - by) * (px - bx)) >= 0 &&
-        s * ((ax - cx) * (py - cy) - (ay - cy) * (px - cx)) >= 0) cells[y * w + x] = id;
+        s * ((ax - cx) * (py - cy) - (ay - cy) * (px - cx)) >= 0) f(y * w + x);
     }
 }
 

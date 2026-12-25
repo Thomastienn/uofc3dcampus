@@ -223,7 +223,7 @@ export function App() {
           onDates={(kind) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates({ kind }))}
           onNearest={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(true))} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
-        {s.year !== null && <YearNote s={s} year={s.year} />}
+        <YearNote s={s} />
         <OfflineNotice o={s.offline} />
         {s.layers.osm && s.walk?.view !== "walk" && <OsmNote />}
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{guarded}</VStack></Card>}

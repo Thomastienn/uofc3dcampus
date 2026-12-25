@@ -14,7 +14,7 @@ import { readFootings } from "./footings";
 import { loadModels, materialKey, modelPosition } from "./model";
 import { prep, setTextures } from "./modelLook";
 import { zoned } from "./modes/zoneShader";
-import { CUT, cuttable } from "./plan/cut";
+import { CUT, cuttable, GROW, grownShadow } from "./plan/cut";
 
 const newDraco = () => new DRACOLoader().setDecoderPath({ js: dracoJs, wasm: dracoWasm });
 let draco = newDraco();
@@ -88,9 +88,10 @@ const releaseAttr = function (this: THREE.BufferAttribute) {
   this.array = new (this.array.constructor as new (n: number) => THREE.TypedArray)(0);
 };
 
-/** tint: multiplies the building's colours (campus/closedLook.ts), kept across tier swaps. cut: open over its floors (plan/cut.ts). */
-interface Entry { url: string; visible: boolean; slots: [THREE.BatchedMesh, number][]; tint?: THREE.Color; cut: boolean }
-const WHITE = new THREE.Color(1, 1, 1), paint = ({ slots, tint: { r, g, b } = WHITE, cut }: Entry) => slots.forEach(([batch, id]) => batch.setColorAt(id, new THREE.Vector4(r, g, b, cut ? CUT : 1)));
+/** tint: multiplies the building's colours (campus/closedLook.ts), kept across tier swaps. cut: open over its floors (plan/cut.ts).
+ *  grown: the world height its walls stand up to while it is being built (years/sites.ts); undefined: all of it. */
+interface Entry { url: string; visible: boolean; slots: [THREE.BatchedMesh, number][]; tint?: THREE.Color; cut: boolean; grown?: number }
+const WHITE = new THREE.Color(1, 1, 1), paint = ({ slots, tint: { r, g, b } = WHITE, cut, grown }: Entry) => slots.forEach(([batch, id]) => batch.setColorAt(id, new THREE.Vector4(r, g, b, grown !== undefined ? GROW + grown : cut ? CUT : 1)));
 
 /** Exterior models by building code; buildings without one show only their floors and shells.
  * `textures()`: the textures layer is on; `shown()`: called as each model comes in, to set its visibility. */
@@ -129,7 +130,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
     for (const [code, { url, root }] of todo) {
       const old = all.get(code);
       if (old) clearEntry(old);
-      all.set(code, { url, visible: old?.visible ?? true, slots: [], tint: old?.tint, cut: old?.cut ?? false });
+      all.set(code, { url, visible: old?.visible ?? true, slots: [], tint: old?.tint, cut: old?.cut ?? false, grown: old?.grown });
       root.updateMatrixWorld(true);
       root.traverse((c) => {
         const mesh = c as THREE.Mesh;
@@ -155,6 +156,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
         const b = new THREE.BatchedMesh(list.length, maxV, maxI, mat);
         b.name = "exterior";
         b.castShadow = b.receiveShadow = true;
+        if (!mat.alphaTest) b.customDepthMaterial = grownShadow;
         if (!mat.transparent) b.renderOrder = -2; // opaque buildings draw first so Early-Z skips ground and sky behind them
         const codes = new Set<string>();
         for (const { code, mesh } of list) {
@@ -210,7 +212,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       if (!hits.length) return;
       for (const h of hits) for (const [code, e] of all)
         if (e.slots.some(([b, id]) => b === h.object && id === h.batchId)) {
-          if (e.cut && !stands(h.point)) break; // cut away: what is behind takes the tap
+          if (e.grown !== undefined || (e.cut && !stands(h.point))) break; // being built, or cut away: what is behind takes the tap
           return code;
         }
     },
@@ -239,16 +241,24 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       paint(e);
       return true;
     },
-    /** Each packed building's triangles as they stand on the map, for campus/modes/: `f` gets world x, z of the corners. */
-    triangles(f: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number) => void) {
+    /** Show the building's walls up to the world height `y` only; null: as show() last said. */
+    grow(code: string, y: number | null) {
+      const e = all.get(code);
+      if (!e || (e.grown ?? null) === y) return;
+      e.grown = y ?? undefined;
+      paint(e);
+      for (const [b, id] of e.slots) b.setVisibleAt(id, y !== null || e.visible);
+    },
+    /** Each packed building's triangles as they stand on the map, for campus/modes/ and years/: `f` gets world x, z of the corners, then their heights. `only`: one building's. */
+    triangles(f: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number, ay: number, by: number, cy: number) => void, only?: string) {
       const m = new THREE.Matrix4(), v = [0, 1, 2].map(() => new THREE.Vector3());
       for (const [code, e] of all)
-        for (const [b, id] of e.slots) {
+        if (!only || code === only) for (const [b, id] of e.slots) {
           const { start, count } = b.getGeometryRangeAt(b.getGeometryIdAt(id))!, { index, attributes } = b.geometry;
           b.getMatrixAt(id, m);
           for (let i = start; i < start + count; i += 3) {
             v.forEach((p, k) => p.fromBufferAttribute(attributes.position, index!.getX(i + k)).applyMatrix4(m));
-            f(code, v[0].x, v[0].z, v[1].x, v[1].z, v[2].x, v[2].z);
+            f(code, v[0].x, v[0].z, v[1].x, v[1].z, v[2].x, v[2].z, v[0].y, v[1].y, v[2].y);
           }
         }
     },

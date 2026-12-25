@@ -19,7 +19,7 @@ Preconditions: baseline.
 
 - **Set.** `$U open ''`, `$U proof map-modes-before`, `$U click button 'Layers'`, `$U click button 'Open now'`, `$U see 'Which buildings are open'`, `$U proof map-modes-open`. The legend lists `Open`, `Closed` and `Hours not known`; on the picture most buildings are green and a few grey.
 - **Off.** `$U click button 'Back to the normal map'` (the legend's X), or `$U click button 'Layers: Open now'`, `$U click button 'Normal'`; `$U gone 'Which buildings are open'`.
-- **Past years.** `$U click button 'Layers'`, `$U click switch 'Past years'`, `$U see 'Campus in 1960'`: most buildings are gone. `$U click button 'Back to today'` brings them back.
+- **Past years.** `$U click button 'Layers'`, `$U click switch 'Past years'`, `$U see 'Campus in 1960'`: most buildings are gone. `$U click button 'Back to today'` brings them back. `$U click button 'Play up to today'` plays them, about 38 s: `$U see 'Campus today'`, then `$U click button 'Close'` flies the map back to where it was.
 - **Busy spots.** `$U click button 'Layers'`, `$U click switch 'Busy spots'`: dark tags with counts stand along the roads. The same two clicks take them off.
 
 ## Gotchas
