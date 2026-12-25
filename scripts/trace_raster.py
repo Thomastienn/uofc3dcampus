@@ -40,7 +40,7 @@ from floorplan_geom import area_centroid, rnd  # noqa: E402
 from floorplan_semantics import ROOM_LABEL, SUFFIX_KIND  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-AREAS = json.loads((DATA / "trace_manual.json").read_text())["floors"]  # {floor id: {number, "open" or "none": [two corners or a ring, page points]}}
+AREAS = json.loads((DATA / "trace_manual.json").read_text())["floors"]  # {floor id: {number, "open", "none", "stair", "corridor" or "room": [two corners or a ring, page points], "wall": [its two ends]}}
 BARE = {"stair": "stair", "corridor": "corridor", "room": "unknown"}  # the kind of an area read by eye that has no number
 INK = 160  # grey below this is a drawn line
 LINE = 230  # any linework, light grey too: outlines parts of a building joined only by light lines (MTH)

@@ -4,17 +4,22 @@ Usage: python3 scripts/build_graph.py [ID ...]   (no ids: every building in layo
        python3 scripts/build_graph.py --check   (bake: names inputs changed since the last build, exit 3 if any)
 
 Points are world metres [x east, z south] (the viewer's ground plane), so floors line up.
-- corridors: medial axis (centreline) of each floor's corridor polygons
+- corridors: one straight line down each hall, from the medial axis of the floor's corridor polygons, laid once every door on them is
+  known, so that each door joins it at the nearest spot in sight and nothing leads where no door is (nav_lines.py)
 - doors: where two outlines are drawn on one line with no wall gap between (the plans' doors and
-  openings): room -> corridor, and room -> room flagged `room`. Only doorways get a door leaf (rot, and w: the opening's
+  openings): room -> corridor, and room -> room flagged `room`; a room open to a hall on several sides has one on each. A floor traced
+  from a scan has none along its traced `walls`. Only doorways get a door leaf (rot, and w: the opening's
   width): door-wide, wall at both ends (nav_doors.py); open floor (ending at columns or more floor) gets none. A room the plans give no way in
   gets one guessed door, the likeliest place on its walls by what the drawn doors taught (nav_guess.py)
-- open floor: straight walks between points in sight of each other where the centrelines go a long way round, flagged `cut` (nav_geometry.cuts)
-- steps: corridor edges across tread lines (stair_lines in a corridor, e.g. AD 199Z) are not accessible
-- stairs / elevators: linked to the next floor up where their polygons overlap, or are one by touch or number, with the `rise` (nav_building.shafts)
+- open floor: straight walks between points in sight of each other where the lines go a long way round, flagged `cut` (nav_geometry.cuts)
+- steps: corridor edges across tread lines (stair_lines in a corridor, e.g. AD 199Z) are not accessible, nor are a stair's doors that
+  are not on the landing of most of them (nav_shafts.landing)
+- stairs / elevators: linked to the next floor up where their polygons overlap, or are one by touch or number, with the `rise`
+  (nav_shafts.shafts). One the floor draws no door of has it where it has one on two other floors; else an elevator on each hall
+  beside it, and a stair none: it passes the floor by
 Edges hold facts only (length, rise, room, accessible); the viewer prices them per route profile (viewer/src/route/nav.ts).
-- exits: the entrances OSM and the university's two maps mark (nav_entrances.py; the plans mark no doors) joined to the nearest
-  ground-floor corridor point; buildings without any use corridor dead ends at the outer wall (or, failing that, the corridor point
+- exits: the entrances OSM and the university's two maps mark, and those read by eye (nav_entrances.py; the plans mark no doors), joined to the
+  ground-floor corridor or stair they open on; buildings without any use corridor dead ends at the outer wall (or, failing that, the corridor point
   closest to it), flagged `guess` like every door no source draws, and only where the next building gives no way in;
   a building in data/floor_levels.json gets each door on the floor nearest the ground at it (B1 doors downhill).
   OSM entrance=exit and emergency doors are exits with `out`: they lead out of the space they stand on, never in
@@ -22,12 +27,12 @@ Edges hold facts only (length, rise, room, accessible); the viewer prices them p
 - public corridors: corridor edges along an OSM indoor=yes way, or along a line of the university's Indoor Routes map on that
   floor (data/ref/indoor_routes.json, local only: fetch_indoor_routes.py; skipped when absent), get public (nav_access.py)
 - by hand: data/graph_manual.json holds what the plans draw and the parser or tracer misses (a hall drawn as a room, a
-  stair or elevator with no number, a door behind furniture), each with its reason (nav_building.by_hand)
+  stair or elevator with no number, a door behind furniture, a flight into the next building), each with its reason (nav_building.by_hand)
 Rooms left with no edges are listed so they can be fixed by hand.
 
 Then data/graph/campus.json joins the buildings: OSM walkways (data/osm_paths.json, from
-`fetch_osm.py paths`; not indoor=yes ones, bridge nodes at deck height `y`), plazas crossed straight (nav_plazas.py), exit -> nearest walkway edges, and building_link edges where a corridor dead
-end of one building meets a corridor of another on the same storey (bridges, tunnels). What OSM says about the walk (kerbs, steps,
+`fetch_osm.py paths`; not indoor=yes ones, bridge nodes at deck height `y`), plazas crossed straight (nav_plazas.py), exit -> nearest walkway edges, and building_link edges where the corridors
+of two buildings meet on one storey (bridges, tunnels), up the stairs and elevators two buildings share, and where one was read by eye. What OSM says about the walk (kerbs, steps,
 crossings, surface, wheelchair; data/osm_all.json) goes along as raw tags: nav_osm.py. Walks across an area the university lists
 as closed for construction (data/map_layers.json) get `closed`: nav_closed.py.
 """

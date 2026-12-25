@@ -56,7 +56,7 @@ export function walkways(f: Pick<BuiltFloor, "id" | "rooms">, graph: NavGraph, l
   const onward = (i: number) => spots[i].next.filter(([j]) =>
     spots[j].hall || spots[j].door && !spots[j].locked && spots[j].next.some(([k]) => k !== i && spots[k].hall)).map(([j]) => j);
 
-  /** The doors across a corridor, each with the corridor spots before and behind it. A drawn one hangs off the nearest spot alone, beside the path that runs through it. */
+  /** The doors across a corridor, each with the corridor spots before and behind it. The path runs through most; one beside it, as of a pair, hangs off the nearest spot alone. */
   function gates() {
     return spots.flatMap(({ door, locked, at: [x, z], next }) => {
       if (!door || locked || !next.length || next.some(([j]) => !spots[j].hall)) return [];

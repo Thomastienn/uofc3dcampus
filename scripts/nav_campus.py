@@ -172,8 +172,8 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})
     """Graph joining placed buildings ({id: NavGraph}): outdoor walkways (OSM ways in world metres, but not indoor ones:
     the floor plans route those), exit -> nearest walkway edges, building_link edges between corridors of two buildings
     on one storey (floor heights ys {floor id: m above its building's ground floor} within SAME_Y) where their corridors
-    meet (joints(); walks {floor id: (its corridors, rooms, stairs), world}; no walks: no links) and up the stairs and elevators two
-    buildings share (nav_shafts.shared(); shafts: every one drawn). Walkway nodes on a
+    meet (joints(); walks {floor id: (its corridors, rooms, stairs), world}; no walks: no links), up the stairs and elevators two
+    buildings share (nav_shafts.shared(); shafts: every one drawn), and by the `links` read by eye. Walkway nodes on a
     bridge get their deck's world y (decks(); a way's LiDAR "deck" in m a.s.l. less datum, if datum is given), those in a
     tunnel go below the ground (bury()). Exit and
     building_link edges get their climb(): world {floor id: world y} on the building side, the walkway node's y (else

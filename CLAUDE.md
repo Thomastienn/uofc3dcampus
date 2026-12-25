@@ -6,7 +6,7 @@ Changing what users see or what the data says: read `PRODUCT.md` first (sourcing
 ## Where things are
 
 - `viewer/`: the app and its server Worker. Folder by folder: `viewer/CLAUDE.md`.
-- `scripts/`: Python that makes the tracked files in `data/`. `fetch_*` reads a public server, `build_*` works offline from what is there. The other modules are imported by those: `nav_*` by `build_graph.py`, `osm_*` hold the OpenStreetMap tag rules, `floorplan_*` belong to `parse_floorplans.py`. Each file opens with what it reads and writes: `head -5 scripts/<name>.py`.
+- `scripts/`: Python that makes the tracked files in `data/`. `fetch_*` reads a public server, `build_*` works offline from what is there. The other modules are imported by those: `nav_*` by `build_graph.py`, `trace_walls.py` by `trace_raster.py`, `osm_*` hold the OpenStreetMap tag rules, `floorplan_*` belong to `parse_floorplans.py`. Each file opens with what it reads and writes: `head -5 scripts/<name>.py`.
 - `data/`: the scripts' output, tracked, plus what `viewer/bake/` and `build_graph.py` write, git-ignored. Never edit an output by hand: change its script. The hand-made inputs are `*_manual.json`, `access.json` and `ramps.json`. `schema/floorplan.ts` types the floor plans and the nav graph.
 - `models/<CODE>/`: one Blender build per building or artwork. Folders starting with `_` are shared code (`_tools`), scenery and props. Start from `models/_tools/TEMPLATE.md`.
 - `city/`: the photo city. `city/web/src/` ships in the app as the Ultra graphics level, so a change there is a change to the app; `city/pipeline/` is the offline render.
