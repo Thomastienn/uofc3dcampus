@@ -35,6 +35,14 @@ test("wallRuns keeps a wall that another edge only crosses", () => {
   assert.equal(total(a), 40);
 });
 
+test("wallRuns puts no wall on a line across a space, where its outline runs out and back", () => {
+  const [a] = wallRuns([[[0, 0], [10, 0], [10, 5], [2, 5], [10, 5], [10, 10], [0, 10]]], 1);
+  assert.equal(total(a), 40);
+  // a thin wall that stands in the space, 10 cm, stays: both faces and its end
+  const [b] = wallRuns([[[0, 0], [10, 0], [10, 5], [2, 5], [2, 5.1], [10, 5.1], [10, 10], [0, 10]]], 1);
+  assert.ok(Math.abs(total(b) - 56) < 1e-9);
+});
+
 test("planWalls walls the block of rooms inside a ring corridor from both sides, and leaves its door open", () => {
   const path = (r: Point[]) => [["M", ...r[0]], ...r.slice(1).map((p) => ["L", ...p]), ["Z"]];
   const outer = sq(0, 0, 20, 12), hole = sq(3, 3, 17, 9), pillar = sq(1, 1, 1.5, 1.5);

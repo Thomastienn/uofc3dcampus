@@ -48,7 +48,8 @@ export function planFilter(floor: Floor) {
 
 /**
  * Parts of each space outline (page pt) to wall: those no other space's edge lies on. The plan draws a wall as a gap
- * its thickness wide between two spaces; spaces drawn edge to edge have no wall there (a doorway, a counter, open seating).
+ * its thickness wide between two spaces; spaces drawn edge to edge have no wall there (a doorway, a counter, open seating),
+ * nor has one whose outline comes back along itself: a line the plan draws across it.
  */
 export function wallRuns(polys: Point[][], mpp: number): [Point, Point][][] {
   const tol = OPEN_TOL / mpp, min = MIN_WALL / mpp;
@@ -57,7 +58,8 @@ export function wallRuns(polys: Point[][], mpp: number): [Point, Point][][] {
     return { k, c, d, box: [Math.min(c[0], d[0]) - tol, Math.min(c[1], d[1]) - tol, Math.max(c[0], d[0]) + tol, Math.max(c[1], d[1]) + tol] };
   }));
   const runs: [Point, Point][][] = polys.map(() => []);
-  for (const { k, c: a, d: b, box } of all) {
+  for (const edge of all) {
+    const { k, c: a, d: b, box } = edge;
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (len < 1e-9) continue;
     const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
@@ -66,9 +68,10 @@ export function wallRuns(polys: Point[][], mpp: number): [Point, Point][][] {
     const at = (t: number): Point => [a[0] + ux * t, a[1] + uy * t];
     const cover: number[][] = [];
     for (const o of all) {
-      if (o.k === k || o.box[0] > box[2] || o.box[2] < box[0] || o.box[1] > box[3] || o.box[3] < box[1]) continue;
+      if (o === edge || o.box[0] > box[2] || o.box[2] < box[0] || o.box[1] > box[3] || o.box[3] < box[1]) continue;
       // a long edge can drift out of tolerance at its far end: keep the stretch within it, unless the edge crosses this one
       const c = along(o.c), run = along(o.d) - c, from = off(o.c), drift = off(o.d) - from;
+      if (o.k === k && run > -0.95 * Math.hypot(run, drift)) continue; // its own outline: only the way back
       let s = 0, e = 1;
       if (Math.abs(from) > tol || Math.abs(from + drift) > tol) {
         if (Math.abs(drift) > 0.05 * Math.abs(run)) continue;
