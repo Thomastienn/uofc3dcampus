@@ -20,9 +20,6 @@
   {"kind": "elevator", "at": [74.5, 61.4], "floors": ["MT/FB1", "MT/F01", "MT/F02", "MT/F03", "MT/F04", "MT/F05", "MT/F06", "MT/F07", "MT/F08", "MT/F09", "MT/F10", "MT/F11", "MT/F12", "MT/F13", "MT/F14", "MT/F15"], "why": "cars drawn without a number on these floors of the MT plan; OpenStreetMap maps the five elevators too (n12584408574 to n12584408578, 2025-02-13), with other floors"},
   {"kind": "elevator", "at": [79.3, 57.5], "floors": ["MT/FB1", "MT/F01", "MT/F02", "MT/F03", "MT/F04", "MT/F05", "MT/F06", "MT/F07", "MT/F08", "MT/F09", "MT/F10", "MT/F11", "MT/F12", "MT/F13", "MT/F14", "MT/F15", "MT/F16"], "why": "cars drawn without a number on these floors of the MT plan; OpenStreetMap maps the five elevators too (n12584408574 to n12584408578, 2025-02-13), with other floors"},
   {"kind": "elevator", "at": [80.7, 60.0], "floors": ["MT/F01", "MT/F02", "MT/F03", "MT/F04", "MT/F05", "MT/F06", "MT/F07"], "why": "cars drawn without a number on these floors of the MT plan; OpenStreetMap maps the five elevators too (n12584408574 to n12584408578, 2025-02-13), with other floors"},
-  {"kind": "stair", "at": [369.3, 125.7], "floors": ["MTH/F1"], "why": "the foot, beside 105Z, of the flight numbered 213Y on floor 2"},
-  {"kind": "stair", "at": [361.1, 106.9], "floors": ["MTH/F2"], "why": "the foot, beside 245Z, of the flight numbered 323Y on floor 3"},
-  {"kind": "stair", "at": [357.8, 116.2], "floors": ["MTH/F3"], "why": "the foot, beside 321, of the flight numbered 419Y on floor 4"},
   {"kind": "elevator", "at": [199.8, -148.4], "floors": ["SS/F01"], "why": "drawn without colour or number on the floor 01 plan, in the place of 01X on B1 and 201X on 02; OpenStreetMap's four elevators here stop at levels 0-13 (2024-10-26), B1 to 14"},
   {"kind": "elevator", "at": [201.8, -149.5], "floors": ["SS/F01"], "why": "drawn without colour or number on the floor 01 plan, in the place of 02X on B1 and 202X on 02; OpenStreetMap's four elevators here stop at levels 0-13 (2024-10-26), B1 to 14"},
   {"kind": "elevator", "at": [203.8, -150.6], "floors": ["SS/F01"], "why": "drawn without colour or number on the floor 01 plan, in the place of 03X on B1 and 203X on 02; OpenStreetMap's four elevators here stop at levels 0-13 (2024-10-26), B1 to 14"},
@@ -135,10 +132,7 @@
   {"space": "ENE/F1/s2", "label": "134", "to": "ENG/F01", "way": [[-170.2, -225.2], [-176.1, -225.2], [-176.1, -223.5], [-168.3, -223.5]], "steps": false, "why": "the ramp the scan draws at the lounge's south end, back on itself, up to hall 115Z of the next building"}
  ],
  "solid": [
-  {"spaces": ["ENG/FB1/s21", "ENG/FB1/s43"], "why": "the line between room 33 and stair 35Y is the underside of the seating steps, not an opening (the architects' section, docs/explore.md); room 33 is entered from the south corridor"},
-  {"spaces": ["MTH/F1/m0", "MTH/F1/s17"], "why": "room 113 lies under the flight"},
-  {"spaces": ["MTH/F1/m0", "MTH/F1/s20"], "why": "the scan draws a wall along the flight"},
-  {"spaces": ["MTH/F2/m0", "MTH/F2/s6"], "why": "room 223 lies under the flight"}
+  {"spaces": ["ENG/FB1/s21", "ENG/FB1/s43"], "why": "the line between room 33 and stair 35Y is the underside of the seating steps, not an opening (the architects' section, docs/explore.md); room 33 is entered from the south corridor"}
  ],
  "exits": [
   {"at": [-151.31, -49.82], "floor": "MSC/F02", "rise": 0, "why": "vestibule 285Z of the floor 02 plan; the Indoor Building Routes map marks an 02 entrance, OSM says level 1 and wheelchair yes; the LiDAR ground at the door is 3.7 m over floor 01"},

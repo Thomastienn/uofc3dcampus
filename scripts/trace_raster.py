@@ -284,10 +284,11 @@ def trace_floor(floor, fit):
                            "shapeIds": [], "polygon": polygon, "centroid": [rnd(v) for v in centre],
                            "areaM2": rnd(area * fit["mpp"] ** 2, 2)})
             continue
-        kind = SUFFIX_KIND.get(name[-1])
+        bare = name in ("stair", "corridor")  # read by eye, without a number
+        kind = name if bare else SUFFIX_KIND.get(name[-1])
         label_id, at = label_ids.get(name, (None, [rnd(v) for v in centre]))  # a number OCR missed, read by eye
-        spaces.append({"id": f"{floor['id']}/s{len(spaces)}", "label": name, "kind": kind or "unknown",
-                       "kindSource": "suffix" if kind else "none", "shapeIds": [],
+        spaces.append({"id": f"{floor['id']}/s{len(spaces)}", "label": None if bare else name, "kind": kind or "unknown",
+                       "kindSource": "manual" if bare else "suffix" if kind else "none", "shapeIds": [],
                        **({"labelId": label_id} if label_id else {}),
                        "polygon": polygon, "centroid": at,
                        "areaM2": rnd(area * fit["mpp"] ** 2, 2)})

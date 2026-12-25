@@ -21,7 +21,9 @@ STRAIGHT = 0.1  # m, an outline's steps smaller than this are no corner: door fr
 WEIGHTS = {"corridor": 3.89, "corridor, by room size": 0.45, "room, by doors": 2.01, "parent": 3.31, "sibling": 1.27, "wall": -0.81,
            "in the corner": 1.15, "near the corner": 1.67, "next door": -0.95}
 NUMBER = re.compile(r"[A-Z]*0*(\d+)([A-Z]*)$")  # a room number and its suffix: 213 and A, of the room 213A inside 213
-PRIVATE = re.compile(r"\d[UVW]$")  # shafts, plant and custodial rooms and washrooms: no way to another room
+# shafts, plant and custodial rooms, washrooms, elevators and stairs: no way to another room. Of the 11,990 rooms with a drawn door, 51
+# have none but on a stair or elevator
+PRIVATE = re.compile(r"\d[UVWXY]$")
 
 
 def places(p):
@@ -96,8 +98,8 @@ class Plan:
 
 def door(plan, rooms, beyond, weights=None):
     """The likeliest door out of `rooms`: (room, the space behind it, x, z), or None when no wall of theirs has a space of `beyond`
-    behind it. First the space is chosen, by the chance of all places on it, then the place. A way through a shaft, plant room or
-    washroom is taken only when there is no other."""
+    behind it. First the space is chosen, by the chance of all places on it, then the place. A way through a PRIVATE one is
+    taken only when there is no other."""
     of = np.concatenate([np.full(len(plan.table(i)[1]), i) for i in rooms] or [np.zeros(0, int)])
     if not len(of):
         return None
