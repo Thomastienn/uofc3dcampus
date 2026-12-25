@@ -11,7 +11,6 @@ const JUMP = 80;
 
 export function dots(group: THREE.Group, point: (at: At) => THREE.Vector3, redraw: () => void) {
   const shown = new Map<number, { tag: CSS2DObject; name: HTMLElement; disc: HTMLElement; from: THREE.Vector3; to: THREE.Vector3; t0: number }>();
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
   let frame = 0;
   function glide() {
     frame = 0;
@@ -48,7 +47,7 @@ export function dots(group: THREE.Group, point: (at: At) => THREE.Vector3, redra
         }
         if (d.name.textContent !== name) (d.name.textContent = name), (d.disc.textContent = letter(p)), d.tag.element.classList.toggle("silent", !!ago), redraw();
         if (d.to.equals(to)) continue;
-        d.from = still.matches || d.to.distanceTo(to) > JUMP ? to : d.tag.position.clone();
+        d.from = matchMedia("(prefers-reduced-motion: reduce)").matches || d.to.distanceTo(to) > JUMP ? to : d.tag.position.clone();
         (d.to = to), (d.t0 = performance.now());
         frame ||= requestAnimationFrame(glide);
       }
