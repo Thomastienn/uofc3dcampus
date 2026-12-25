@@ -55,7 +55,7 @@ export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean 
   const [panel, setPanel] = useState<Panel>(null);
   const [minimal, setMinimal] = useState(false);
   const mobile = touch || narrow;
-  const { indoor, ahead, looking } = game;
+  const { indoor, ahead, above, looking } = game;
   /** The first time the mouse is taken, for as long as it takes to read. */
   const [hint, setHint] = useState<"new" | "shown" | "old">("new");
   useEffect(() => { if (looking) setHint((h) => (h === "new" ? "shown" : h)); }, [looking]);
@@ -87,7 +87,8 @@ export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean 
     addEventListener("pointerdown", dismiss);
     return () => { removeEventListener("keydown", escape, true); removeEventListener("pointerdown", dismiss); };
   }, [panel]);
-  if (minimal) return <><Arrival key="arrival" at={indoor} /><Card className="explore-tools" padding={1} elevation="med">
+  const sky = above && <Text key={above} className="explore-sky" type="supporting">{above}</Text>;
+  if (minimal) return <><Arrival key="arrival" at={indoor} />{sky}<Card className="explore-tools" padding={1} elevation="med">
     <IconButton label="Show Explore controls" size={size} variant="ghost" icon={<Minimize size={18} />} onClick={() => setMinimal(false)} />
   </Card></>;
   return <>
@@ -108,6 +109,7 @@ export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean 
       </HStack>
     </Card>
     <Arrival key="arrival" at={indoor} />
+    {sky}
     {indoor && <Where game={game} indoor={indoor} open={open} />}
     <Navigator game={game} panel={panel} set={setPanel} />
     {!panel && ahead && <Button className="explore-enter" size="lg" label={`Enter ${ahead}`} variant="primary" elevation="high"
