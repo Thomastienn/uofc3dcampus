@@ -234,6 +234,7 @@ export interface NavNode {
   point: Point;
   /** Space this node belongs to (room centre, corridor point, stair landing...). */
   spaceId?: Id;
+  /** "connector", in campus.json only: where a way between two buildings bends (scripts/nav_links.py). */
   kind: "space" | "door" | "corridor" | "stair" | "elevator" | "exit" | "connector" | "outdoor";
   /** Doorways drawn in the plan only (no wall gap, 0.6-2.2 m wide, wall at both ends: scripts/nav_doors.py), not guessed ones or open floor: radians about the up axis (three.js rotation.y);
    *  local +z faces out of the room (into the corridor, or into the next room for a `room` door). */
@@ -354,8 +355,8 @@ export interface NavEdge {
   room?: true;
   locked?: true; // through a door that needs a card or key (scripts/nav_access.py); absent = unknown, not proven open
   public?: true; // corridor along an OSM indoor=yes way or a line of the university's Indoor Routes map: the public walks through (scripts/nav_access.py); absent = unknown
-  /** Edges to another building: its id, e.g. "SS" via the AD 199Z bridge. A "building_link" joins corridor nodes, or the door of a room
-   *  read by eye to lead over; a "stair" or "elevator" the one the two buildings share. */
+  /** Edges to another building: its id, e.g. "SS" via the AD 199Z bridge. A "building_link" joins corridor nodes, the door of a room
+   *  read by eye to lead over, or connectors where the way bends; a "stair" or "elevator" the one the two buildings share. */
   toBuildingId?: string;
   /** A straight walk over open floor, a hall or a plaza, in sight all the way: nothing draws it as a way (scripts/nav_geometry.py cuts). */
   cut?: true;
