@@ -13,7 +13,7 @@ Something a source states, as of the date it was read.
 _Avoid_: Claim, info
 
 **Guess**:
-Something worked out, not stated by any source, and marked as such. The interface may word it as "about", "likely" or "estimated". Kept apart from facts in the data.
+Something worked out, not stated by any source, and marked as such: on a card, dashes on exactly the guessed words. The interface may word it as "about", "likely" or "estimated". Kept apart from facts in the data.
 _Avoid_: Prediction, inference
 
 **Unknown**:

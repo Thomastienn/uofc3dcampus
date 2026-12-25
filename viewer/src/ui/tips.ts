@@ -14,6 +14,7 @@ export const TIPS = [
   "Search a course code like “CPSC 219” to read what it covers and when it meets.",
   "Search “degree” and a field, like “degree computer science”, to see which courses to take each year.",
   "Tap the search field, then More and How busy?, to see how many students have class at each time of day.",
+  "Dashes on a card mark our guess, and only the words they touch. Tap them to see why.",
   "Explore 3D lets you walk around campus and inside its buildings.",
   "Works offline: buildings you open are saved, and Settings can download the whole campus.",
 ];

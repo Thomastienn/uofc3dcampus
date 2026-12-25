@@ -102,18 +102,22 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
 
   return (
     <VStack gap={4}>
-      <HStack gap={2} vAlign="end" wrap="wrap">
+      <HStack gap={3} vAlign="end" wrap="wrap">
         <StackItem size="fill">
           <Selector size={size} label="Day" value={day} onChange={(v) => v && (setDay(v), pick(null))}
             options={days.map((x) => ({ value: x, label: dayLabel(x, today), description: freeOn(x) ? `${freeOn(x)} free` : "Nothing free" }))} />
         </StackItem>
-        <SegmentedControl size={size} label="Length" value={hours} onChange={setHours}>
-          <SegmentedControlItem value="1" label={slots[0] ? lengthLabel(slots[0], 1) : "1 h"} />
-          <SegmentedControlItem value="2" label={slots[0] ? lengthLabel(slots[0], 2) : "2 h"} isDisabled={!!slot && !next} />
-        </SegmentedControl>
+        <VStack gap={1}>
+          <Text weight="semibold">Length</Text>
+          <SegmentedControl size={size} label="Length" value={hours} onChange={setHours}>
+            <SegmentedControlItem value="1" label={slots[0] ? lengthLabel(slots[0], 1) : "1 h"} />
+            <SegmentedControlItem value="2" label={slots[0] ? lengthLabel(slots[0], 2) : "2 h"} isDisabled={!!slot && !next} />
+          </SegmentedControl>
+        </VStack>
       </HStack>
       {!daySlots.length ? <Text color="secondary">{day === today ? "No hours left today." : "The library offers no hours on this day."}</Text> : (
-        <VStack gap={1}>
+        <VStack gap={2}>
+          <Text weight="semibold">Start time</Text>
           <ToggleButtonGroup size={size} label="Start time" value={slot?.start ?? null} onChange={(v) => pick(typeof v === "string" ? v : null)}>
             {daySlots.map((s) => {
               const booked = slotState(s, now, mine) === "booked";

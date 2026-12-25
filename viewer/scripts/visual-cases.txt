@@ -27,6 +27,8 @@ floor-MS ?shot&b=MS&floor=2&quality=verylow#cam=130,-224,45,50,0 an opened floor
 floor-ENG ?shot&b=ENG&floor=1&quality=verylow#cam=-141,-250,60,50,0 the same: a floor with several stairs and shafts
 floor-SS ?shot&b=SS&floor=1&quality=verylow#cam=210,-126,60,50,0 the same: its unnumbered hall is cream like a corridor
 found-campus ?quality=verylow&numbers&time=13:00&date=11-16&weather=10 not a bug: Campus in numbers open, its headings folded; with a data/found (bake/findings.ts) a value under each, else "No figures for the campus yet."
+guess-lot ?quality=verylow&place=Lot%2019&time=13:00&date=11-16&weather=10 a "Guess" tag at a row's end did not say which part was guessed (on a course card the times looked guessed, not the building); dashes under "Plenty of room" and "About 100" only, a striped bar, no Guess tag
+guess-classes ?quality=verylow&b=MS&time=13:00&date=11-16&weather=10 the same on a building: the Classes line's count is dashed, its title is not
 found-building ?quality=verylow&b=ST&time=13:00&date=11-16&weather=10 not a bug: Science Theatres' card, its open state and a few closed folds, the findings and Sources in More about this building
 found-year ?quality=verylow&year=2010&time=13:00&date=11-16&weather=10 not a bug: the year card with the campus figures for 2010, and no line for a figure that has none that year
 ground-tfdl ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-6,59,18,6,67 the glass doors stood 0.75 m over the path, all buildings hovered (fills lay under the terrain height); path and sill must meet

@@ -54,7 +54,7 @@
   margin-top: var(--spacing-0-5);
   color: var(--color-icon-secondary);
 }
-/* a finding over time (findings/SeriesChart.tsx): drawn to the width there is, its lines as thick at any width */
+/* a finding over time (findings/figures/SeriesChart.tsx): drawn to the width there is, its lines as thick at any width */
 .ui-series {
   display: block;
   width: 100%;

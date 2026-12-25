@@ -9,7 +9,7 @@ import { colorOf, legend, type Facts } from "../campus/modes/mapModes.ts";
 import { latLonToWorld } from "../campus/model.ts";
 import { fixture } from "./fixture.test.ts";
 import { amount, findAwards, foundSources, groupsOf, yearSays, type Found, type FoundIndex } from "./found.ts";
-import { caption, charts, runs, scale } from "./series.ts";
+import { caption, charts, runs, scale } from "./figures/series.ts";
 import { countTags, spotRef } from "./spots.ts";
 import { foundAt } from "./useFound.ts";
 
@@ -98,7 +98,7 @@ test("a map mode needs a number for most main campus buildings, and 0 is one", (
 
 test("the year's card says only what has a figure for that year", () => {
   bake(fixture(BUILDINGS));
-  assert.deepEqual(yearSays(load("campus"), 2010).map((x) => x.say), ["Students: 22,222"]);
+  assert.deepEqual(yearSays(load("campus"), 2010).map((x) => [x.name, x.value]), [["Students", "22,222"]]);
   assert.deepEqual(yearSays(load("campus"), 1999), []);
   const decades: Found = { topics: [{ topic: "growth", title: "G", by: { campus: [{ key: "area-by-decade", label: "L", value: 1, mark: "guess", sources: [], series: [{ points: [[2010, 5]] }] }] } }], sources: {}, methods: {} };
   assert.deepEqual(yearSays(decades, 2010), []); // a decade's figure is not that year's
@@ -136,5 +136,5 @@ test("street counts carry their number", () => {
 test("amounts read as printed", () => {
   assert.deepEqual([amount(12340, "students"), amount(45, "%"), amount(1200, "CAD"), amount(1966, "year"), amount("1966 to 1970"), amount(1129.6, "million $")], ["12,340 students", "45%", "$1,200", "1966", "1966 to 1970", "$1,129.6 million"]);
   const oxides = { topics: [{ topic: "power", title: "Power", by: { campus: [{ key: "nox", label: "Nitrogen oxides from the plant", value: 53, unit: "t", mark: "fact" as const, sources: [], series: [{ points: [[2010, 50]] as [number, number][] }] }] } }], sources: {}, methods: {} };
-  assert.deepEqual(yearSays(oxides, 2010).map((x) => x.say), ["Nitrogen oxides from the plant: 50 t"]); // a unit is dropped only where the label says it as a word
+  assert.deepEqual(yearSays(oxides, 2010).map((x) => [x.name, x.value]), [["Nitrogen oxides from the plant", "50 t"]]); // a unit is dropped only where the label says it as a word
 });

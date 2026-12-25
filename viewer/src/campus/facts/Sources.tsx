@@ -4,6 +4,7 @@ import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { Guess } from "../../ui/card/Guess";
 import { methodSay, type FactSource } from "./sources";
 
 const KIND = { fact: "Fact", signal: "Signal", guess: "Guess", unknown: "Unknown" };
@@ -15,7 +16,7 @@ export function Sources({ list }: { list: FactSource[] }) {
       <VStack gap={3} paddingBlock={2}>
         {list.map((s, i) => (
           <VStack key={i} gap={0}>
-            <Text>{s.what}</Text>
+            <Text>{s.kind === "guess" ? <Guess>{s.what}</Guess> : s.what}</Text>
             <Link href={s.url} isExternalLink>{s.source}</Link>
             <Text type="supporting" hasTabularNumbers>{`${KIND[s.kind]} · ${s.date}`}</Text>
             {s.note && <Text type="supporting">{s.note}</Text>}

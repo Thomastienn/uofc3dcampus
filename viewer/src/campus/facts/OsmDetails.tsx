@@ -10,7 +10,9 @@ import { Accessibility, Baby, Info, Phone, Utensils, type LucideIcon } from "luc
 import type { ReactNode } from "react";
 import { Fold } from "../../ui/card/Fold";
 import { ui, type Spot } from "../../ui/store";
+import { fit } from "./hints";
 import { changingTable, contacts, details, factOf, offer, wheelchair } from "./osmFacts";
+import { lower } from "./roomFacts";
 
 const Row = ({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) => (
   <HStack gap={2} vAlign="start">
@@ -45,7 +47,7 @@ export function OsmMore({ place }: { place: Spot }) {
   const f = factOf(ui.get().osm, place), more = f ? details(f.tags) : [];
   if (!more.length) return null;
   return (
-    <Fold defaultIsOpen={false} icon={Info} title="More details" hint={more.map(([label], i) => (i ? label.toLowerCase() : label)).join(", ")}>
+    <Fold defaultIsOpen={false} icon={Info} title="More details" hint={fit(more.map(([label]) => lower(label)))}>
       <MetadataList label={{ position: "start", width: "44%" }}>
         {more.map(([label, value]) => <MetadataListItem key={label} label={label}>{value}</MetadataListItem>)}
       </MetadataList>

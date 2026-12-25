@@ -5,15 +5,15 @@
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
-import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Info } from "lucide-react";
+import { Gauge, Info } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { loadAcademic } from "../../campus/facts/facts";
 import { academicDay, offSay, type AcademicDates } from "../../campus/facts/hours/academic";
 import { campusClock, campusIso } from "../../campus/facts/hours/hours";
 import { sceneDate } from "../../life/clock";
 import { Fold } from "../../ui/card/Fold";
+import { Guess } from "../../ui/card/Guess";
 import { Header } from "../../ui/Header";
 import { day, loadCourses, type CourseIndex, type CourseRef, type Section } from "../courses";
 import { clock, daySlots, dayToShow, level, LEVELS, loadEnrolment, outlook, termPeak, type Enrolment } from "./pulse";
@@ -66,9 +66,10 @@ export function PulsePanel({ picked, onPick, onClose, onCourse }: { picked: numb
             onChange={(e) => onPick(slots[+e.target.value].slot)} />
           <div className="pulse-hours" aria-hidden>{slots.map((x) => <span key={x.slot} data-now={x === now || undefined}>{x === now ? "Now" : x.slot % 8 || (now && Math.abs(x.slot - now.slot) < 4) ? "" : clock(x.slot)}</span>)}</div>
         </div>
-        <HStack gap={3} vAlign="center">
-          {LEVELS.map((x) => <HStack key={x} gap={1} vAlign="center"><i className="pulse-key" data-level={x} /><Text type="supporting">{x}</Text></HStack>)}
-          <Token size="sm" label="Estimated" />
+        <HStack>
+          <Guess icon={Gauge} what="Quiet, steady and busy are our estimate" why="The student numbers are from the class search. Where quiet ends and busy starts is ours.">
+            <span className="pulse-keys">{LEVELS.map((x) => <span key={x}><i className="pulse-key" data-level={x} /><Text type="supporting">{x}</Text></span>)}</span>
+          </Guess>
         </HStack>
       </VStack>
       {s.on.length > 0 && (

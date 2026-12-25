@@ -1,35 +1,15 @@
 // What the findings say of a place on its card: a closed section per heading (found.ts), each value with its mark, its date and its years as a chart.
-import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
-import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { History, Info, Leaf, Presentation, ShieldCheck, Users, type LucideIcon } from "lucide-react";
-import type { Finding } from "../../../schema/findings.ts";
 import type { Hue } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
+import { Guess } from "../ui/card/Guess";
 import type { Spot } from "../ui/store";
-import { groupsOf, markOf, said, type Found, type Group } from "./found";
+import { Alike, Aside, Single } from "./figures/Figures";
+import { alike } from "./figures/alike";
+import { groupsOf, hintGuess, hintOf, type Found, type Group } from "./found";
 import { foundAt, inHand, useFound } from "./useFound";
-import { SeriesChart } from "./SeriesChart";
-import { charts } from "./series";
-
-function Row({ f }: { f: Finding }) {
-  const mark = markOf(f), long = typeof f.value === "string" && f.value.length > 60;
-  return (
-    <VStack gap={1}>
-      <VStack gap={0}>
-        <Text type="supporting">{f.label}</Text>
-        <HStack gap={2} vAlign="center" wrap="wrap">
-          <Text type={long ? "body" : "large"} weight={long ? undefined : "semibold"} color={f.value === null ? "secondary" : undefined} hasTabularNumbers>{said(f)}</Text>
-          {mark && <Token size="sm" label={mark} />}
-          {f.asOf && f.asOf !== f.value && <Text type="supporting" hasTabularNumbers>{f.asOf}</Text>}
-        </HStack>
-        {f.note && <Text type="supporting">{f.note}</Text>}
-      </VStack>
-      {charts(f.series ?? [], f.unit).map((c, i) => <SeriesChart key={i} label={f.label} {...c} />)}
-    </VStack>
-  );
-}
 
 /** How each heading (found.ts GROUPS) looks. */
 const LOOK: Record<string, [LucideIcon, Hue]> = {
@@ -37,15 +17,18 @@ const LOOK: Record<string, [LucideIcon, Hue]> = {
   "Past and planned": [History, "purple"], "Energy and nature": [Leaf, "green"],
 };
 
-/** A heading's findings; each topic is named where there are several. */
+/** A heading's findings; each topic is named where there are several or its name carries a tag, and what all of a topic's figures share stands by its name. */
 export const Parts = ({ parts }: Pick<Group, "parts">) => (
-  <VStack gap={5} paddingBlock={2}>
-    {parts.map((p) => (
-      <VStack key={p.topic} gap={3}>
-        {parts.length > 1 && <Text type="label">{p.title}</Text>}
-        {p.findings.map((f, i) => <Row key={i} f={f} />)}
-      </VStack>
-    ))}
+  <VStack gap={6} paddingBlock={2}>
+    {parts.map((p) => {
+      const { blocks, ...aside } = alike(p.findings), named = parts.length > 1 || aside.mark === "Signal" || aside.asOf;
+      return (
+        <VStack key={p.topic} gap={4}>
+          <Aside name={named ? <Text weight="semibold">{p.title}</Text> : undefined} {...aside} />
+          {blocks.map((b, i) => ("figures" in b ? <Alike key={i} run={b} /> : <Single key={i} figure={b} />))}
+        </VStack>
+      );
+    })}
   </VStack>
 );
 
@@ -53,10 +36,8 @@ export const Parts = ({ parts }: Pick<Group, "parts">) => (
 export function FindingGroups({ found, place }: { found: Found | null | undefined | "failed"; place: string }) {
   if (found === "failed") return <Text type="supporting">What public records say of it did not load. Open the card again to retry.</Text>;
   return groupsOf(found, place).map((g) => {
-    const [icon, hue] = LOOK[g.title] ?? [Info, "gray"], [first] = g.parts[0].findings;
-    // several topics: their names; one alone is its heading over again, so its first figure
-    const hint = g.parts.length > 1 ? g.parts.map((p, i) => (i ? p.title.toLowerCase() : p.title)).join(", ") : `${first.label}: ${said(first)}`;
-    return <Fold key={g.title} defaultIsOpen={false} icon={icon} hue={hue} title={g.title} hint={hint}><Parts parts={g.parts} /></Fold>;
+    const [icon, hue] = LOOK[g.title] ?? [Info, "gray"], cut = hintGuess(g);
+    return <Fold key={g.title} defaultIsOpen={false} icon={icon} hue={hue} title={g.title} hint={cut ? <>{cut[0]}<Guess>{cut[1]}</Guess></> : hintOf(g)}><Parts parts={g.parts} /></Fold>;
   });
 }
 

@@ -12,11 +12,14 @@ import { Camera, Car, Construction, CreditCard, MoveVertical, SquareParking, Squ
 import { useEffect, useState } from "react";
 import { academicDay, offSay } from "../../../campus/facts/hours/academic";
 import { campusIso } from "../../../campus/facts/hours/hours";
+import { fit, payHint } from "../../../campus/facts/hints";
 import { heightLimit } from "../../../campus/facts/osmFacts";
+import { lower } from "../../../campus/facts/roomFacts";
 import { Sources } from "../../../campus/facts/Sources";
 import { sceneDate } from "../../../life/clock";
 import { minutes } from "../../../route/prefs";
 import { Fold } from "../../../ui/card/Fold";
+import { Guess } from "../../../ui/card/Guess";
 import { Status } from "../../../ui/card/Status";
 import { Header, size } from "../../../ui/Header";
 import { recall, remember } from "../../../ui/settings/labels";
@@ -113,7 +116,7 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
       {s && (
         <HStack gap={2} vAlign="start">
           <Car size={18} aria-hidden className="ui-fact-icon" />
-          <Text hasTabularNumbers>{`${s.basis === "estimate" ? "About " : ""}${s.n} ${s.n === 1 ? "space" : "spaces"}`}
+          <Text hasTabularNumbers>{s.basis === "estimate" ? <Guess what="The number of spaces is a guess" why="It is worked out from the paved area. No source gives a count for this lot.">{`About ${s.n}`}</Guess> : s.n}{s.n === 1 ? " space" : " spaces"}
             {s.accessible ? <Text color="secondary">{` · ${s.accessible} accessible`}</Text> : null}</Text>
         </HStack>
       )}
@@ -134,7 +137,7 @@ export function LotDetails({ lot, p }: { lot: Lot; p: Parking }) {
   const photos = p.photos ?? [], shot = photos.filter((x) => lot.photos?.[x.year] != null), drawn = ui.get().year === null && !!lot.seen;
   return <>
     {!!(pay.length + notes.length) && (
-      <Fold value="pay" icon={CreditCard} hue="green" title={pay.length ? "How to pay" : "Permits"} hint={pay[0] ?? notes[0]}>
+      <Fold value="pay" icon={CreditCard} hue="green" title={pay.length ? "How to pay" : "Permits"} hint={pay.length ? payHint(pay) : fit(notes.map((n) => lower(n.replace(/ \(.*\)/, ""))))}>
         <VStack gap={2}>{[...pay, ...notes].map((n) => <Text key={n}>{n}</Text>)}</VStack>
       </Fold>
     )}

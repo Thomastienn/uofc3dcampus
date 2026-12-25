@@ -1,4 +1,4 @@
-// Where a section's teacher has their office, under their name on the course card, and its sources. The staff directory in search is staff/, which this is not joined to.
+// Where a section's teacher has their office, beside their name on the course card, and its sources. The staff directory in search is staff/, which this is not joined to.
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { Fragment } from "react";
@@ -13,18 +13,21 @@ export function roomOf({ building, room }: Pick<Office, "building" | "room">): R
   return hit && isSpot(hit) && !("kind" in hit) && hit.b === building && hit.room.toUpperCase() === room!.toUpperCase() ? hit : undefined;
 }
 const officesOf = (o: Office | undefined) => (o ? [o, ...(o.also ?? [])].filter((x) => x.building) : []);
-/** who: their name, where the section has several teachers. */
-export function OfficeLine({ office, who, onRoom }: { office: Office; who?: string; onRoom: (r: RoomRef) => void }) {
+/** Follows the name on its line. */
+export function OfficeLine({ office, onRoom }: { office: Office; onRoom: (r: RoomRef) => void }) {
   const all = officesOf(office);
   if (!all.length) return null;
   return (
-    <Text color="secondary">
-      {who ? `${who}: office ` : "Office "}
-      {all.map((o, i) => {
-        const at = [o.building, o.room].filter(Boolean).join(" "), to = roomOf(o);
-        return <Fragment key={i}>{i > 0 && " or "}{to ? <Link href={`?${new URLSearchParams({ place: at })}`} onClick={(e) => (e.preventDefault(), onRoom(to))}>{at}</Link> : at}</Fragment>;
-      })}
-    </Text>
+    <>
+      {", "}
+      <Text color="secondary" textWrap="nowrap">
+        {"office "}
+        {all.map((o, i) => {
+          const at = [o.building, o.room].filter(Boolean).join(" "), to = roomOf(o);
+          return <Fragment key={i}>{i > 0 && " or "}{to ? <Link href={`?${new URLSearchParams({ place: at })}`} onClick={(e) => (e.preventDefault(), onRoom(to))}>{at}</Link> : at}</Fragment>;
+        })}
+      </Text>
+    </>
   );
 }
 
