@@ -56,7 +56,7 @@ class Graph:
 
 def by_hand(plans, floors, facts=MANUAL):
     """A building's plans with what was read by eye (data/graph_manual.json) in them: space kinds, stairs, elevators and
-    whole halls the data lacks, and each floor's `doors`. floors: its layout entry's."""
+    whole halls the data lacks, and each floor's `doors` and `solid` lines. floors: its layout entry's."""
     kinds = {k["space"]: k["kind"] for k in facts["kinds"]}
     for f in (f for f in plans["floors"] if f["id"] in floors):
         xf = floors[f["id"]]
@@ -76,6 +76,7 @@ def by_hand(plans, floors, facts=MANUAL):
             f["spaces"].append({"id": f"{f['id']}/m{i}", "label": None, "kind": t["kind"],
                                 "polygon": [[x - h, y - h], [x + h, y - h], [x + h, y + h], [x - h, y + h]]})
         f["doors"] = [d for d in facts["doors"] if d["space"].rsplit("/", 1)[0] == f["id"]]
+        f["solid"] = [set(s["spaces"]) for s in facts["solid"]]
     return plans
 
 
@@ -198,7 +199,7 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
             corridor_door(i, mid, ang, wide)
             k = next((k for k, c in enumerate(corridor) if c[0].contains(mid)), None)
             drawn += [] if k is None else [(i, len(vals) + k, mid.x, mid.y)]
-        else:
+        elif {keys[i], keys[j]} not in floor.get("solid", ()):
             room_door(i, j, mid, ang, wide)
             drawn.append((i, int(j), mid.x, mid.y))
 
