@@ -194,9 +194,10 @@ def build_floor(g, floor, xf, plan, usual, onward, guess=False, doors=(), outs=(
             door(i, int(k), mid, **leaf(vals[i][0], mid, ang, wide))
             drawn.append((i, int(k), mid.x, mid.y))
 
+    closed = {keys.index(t["space"]) for t in floor.get("doors", ()) if t["at"] is None}  # a stair the plan gives no door on this floor
     for t in floor.get("doors", ()):  # read by eye, off the traced outlines: to the room it names, else to the nearest corridor
         i, j = keys.index(t["space"]), keys.index(t["to"]) if "to" in t else None
-        if any(i in (a, b) and (b >= len(vals) if j is None else j in (a, b)) and math.dist(at, t["at"]) < ONE_DOOR for a, b, *at in drawn):
+        if i in closed or any(i in (a, b) and (b >= len(vals) if j is None else j in (a, b)) and math.dist(at, t["at"]) < ONE_DOOR for a, b, *at in drawn):
             continue  # the outlines give it too: which gaps a trace of a scan leaves open changes with its other lines
         door(i, j if j is not None else len(vals) + min(every, key=lambda k: tight[k].distance(Point(t["at"]))), Point(t["at"]))
 
@@ -257,7 +258,7 @@ def build_floor(g, floor, xf, plan, usual, onward, guess=False, doors=(), outs=(
     # a stair or elevator with no door but to a shaft or closet: where it has one on other floors. If they show none, an elevator (its doors
     # are drawn shut) has one in its longest wall on each corridor part, else to a room. A stair passes this floor by or opens outside
     for i, (p, n) in enumerate(vals):
-        if n not in onward or leads[i] - hidden:
+        if n not in onward or i in closed or leads[i] - hidden:
             continue
         beyond = set(range(len(space))) - hidden - {i}
         spots = [(to_hall, shapely.shortest_line(p.boundary, Point(q)).interpolate(0)) for (kind, to_hall), q in usual
@@ -324,7 +325,7 @@ def build_floor(g, floor, xf, plan, usual, onward, guess=False, doors=(), outs=(
     join(ask, staff=True)
     find, most = main()
     if any(stair) and all(find(space[i]) != most for i, k in enumerate(stair) if k):  # none has a door: this floor's way up or down
-        likeliest([i for i, k in enumerate(stair) if k], {k for k, n in enumerate(space) if find(n) == most})
+        likeliest([i for i, k in enumerate(stair) if k and i not in closed], {k for k, n in enumerate(space) if find(n) == most})
 
     # each room's node where it sees its doors (the centre unless it is L- or U-shaped); doors still out of sight around corners
     out, flat = {}, {}  # flat: a stair's node id -> landing() of it
@@ -376,13 +377,13 @@ def build_floor(g, floor, xf, plan, usual, onward, guess=False, doors=(), outs=(
         return d
 
     cs = [(c, k) for k in every for c in met[k]]
-    find = linked(n for n in here() if n["kind"] != "space")
-    halls = {find(k) for k in every}
+    find = linked(here())
+    halls = {find(k) for k in every} | {find(space[i]) for i in closed}
     for q in map(Point, doors):
         to, d = stands_on(q, IN_REACH, False), None
         if to is not None:
             d = way_out(q, to)
-        # its vestibule is not on the plan, or the stair it opens on is drawn with no door to the hall: straight to the nearest corridor
+        # its vestibule is not on the plan, or the stair it opens on is drawn with no way to the hall: straight to the nearest corridor
         if cs and (to is None or (not isinstance(to, int) and g.nodes[g.ids[to]]["kind"] == "stair" and find(to) not in halls)):
             c, k = min(cs, key=lambda t: math.dist((q.x, q.y), t[0]))
             if math.dist((q.x, q.y), c) < DOOR_REACH:
