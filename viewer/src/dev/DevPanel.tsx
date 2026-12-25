@@ -37,9 +37,15 @@ export function DevPanel({ s, narrow }: { s: UIState; narrow: boolean }) {
 
 /** Meet in the middle with made-up friends who walk there (friends.ts), three times as fast as people do. */
 function MeetFriends() {
-  const on = useSyncExternalStore(meet.subscribe, () => meet.get().on), [walking, setWalking] = useState(false);
-  const run = () => import("./friends").then(({ friends }) => (walking && on ? (friends.stop(), setWalking(false)) : friends.start().then(() => setWalking(true))));
-  return <Button size="sm" label={walking && on ? "Stop the friends" : "Meet made-up friends"} onClick={() => void run()} />;
+  const id = useSyncExternalStore(meet.subscribe, () => meet.get().id), [of, setOf] = useState(""), [busy, setBusy] = useState(false), walking = !!id && id === of;
+  async function run() {
+    setBusy(true);
+    const { friends } = await import("./friends");
+    if (walking) friends.stop(), setOf("");
+    else await friends.start(), setOf(meet.get().id);
+    setBusy(false);
+  }
+  return <Button size="sm" isLoading={busy} label={walking ? "Stop the friends" : "Meet made-up friends"} onClick={() => void run()} />;
 }
 
 /** Pin the scene's date and time (the ?date= and ?time= URL params), then reload so snow and trees pick it up. */

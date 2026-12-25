@@ -80,6 +80,7 @@ export function middle(finder: () => Promise<ReturnType<typeof navigator>>, ends
     // one row for places of a name on a floor; outdoors a bench is told from the next by what it is near
     const found = firstOfEach(meetings, (p) => `${spotName(p)}|${("kind" in p && p.floorId) || ("kind" in p ? p.sub : spotKey(p))}`);
     const picked = news.pick ? findPick(found, news.pick) : undefined;
+    // shortcut: each phone remembers this itself, so one that has just joined counts from THERE; keep it in the room if places move for it
     const was = meet.get(), arrived = ({ place, walks }: Meeting<Spot>) => {
       const before = was.picked && spotKey(was.picked.place) === spotKey(place) ? was.there : [];
       return who.filter((n, i) => walks[i].meters < (before.includes(n) ? GONE : THERE));

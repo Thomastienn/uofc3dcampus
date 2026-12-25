@@ -4,7 +4,7 @@
 import { SPOT } from "../camera/placeText.ts";
 import { fakeFix } from "../map/location/gps.ts";
 import { meet } from "../route/meet/live.ts";
-import { secret } from "../route/meet/share.ts";
+import { myName, secret } from "../route/meet/share.ts";
 import type { News, Say } from "../route/meet/room/talk.ts";
 import { merge, navigator, type Place } from "../route/nav.ts";
 import { navGraph } from "../route/graphs.ts";
@@ -28,7 +28,7 @@ export const CAST: Part[] = [
 type Find = ReturnType<typeof navigator>;
 /** Someone on their way over the graph. */
 export function walker(find: Find, from: Place, random = Math.random) {
-  let way: { x: number; z: number; floorId: string }[] = [from], leg = 0, gone = 0, goal = "";
+  let way: { x: number; z: number; floorId: string }[] = [from], leg = 0, gone = 0, goal = "", found = false;
   const err = [0, 0];
   const gauss = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
   const here = (): Place => {
@@ -37,13 +37,14 @@ export function walker(find: Find, from: Place, random = Math.random) {
   };
   return {
     here,
-    get there() { return !!goal && leg >= way.length - 1; },
+    get there() { return found && leg >= way.length - 1; },
     /** The room's place, as its text says it. */
     go(pick: string | null) {
       const at = pick && SPOT.exec(pick);
       if (!at || pick === goal) return;
       goal = pick;
       const from = here(), r = find(from, { id: "", x: +at[1], z: +at[2], floorId: at[3] ?? "outdoor" }, BEST);
+      found = !!r;
       if (r) (way = [from, ...r.nodes.map((n) => ({ x: n.point[0], z: n.point[1], floorId: n.floorId }))]), (leg = 0), (gone = 0);
     },
     step(s: number) {
@@ -72,6 +73,7 @@ function friend(id: string, p: Part, find: Find, from: Place) {
     s.onmessage = ({ data }) => { if (data !== "pong") news = JSON.parse(data as string) as News; };
     s.onclose = () => { if (ws === s) ws = null; };
   }
+  const leave = () => ((left = true), say({ t: "out", key }), setTimeout(hang, 500));
   const hang = () => { const s = ws; (ws = null), s?.close(); };
   return {
     step(t: number, s: number) {
@@ -82,10 +84,10 @@ function friend(id: string, p: Part, find: Find, from: Place) {
       if (p.locked && t >= p.locked[0] && t < p.locked[1]) return hang();
       if (p.drops && Math.floor(t / p.drops) > dropped) return (dropped = Math.floor(t / p.drops)), hang();
       if (!ws) return dial(t);
-      if (t - there > (p.stays ?? Infinity)) return (left = true), say({ t: "out", key }), setTimeout(hang, 500);
+      if (t - there > (p.stays ?? Infinity)) return leave();
       if (t - last >= EVERY) (last = t), say({ t: "at", pos: pos(t) });
     },
-    hang,
+    leave,
     truth: () => ({ name: p.name, ...w.here(), there: w.there }),
   };
 }
@@ -95,7 +97,7 @@ export const friends = {
   get on() { return !!running; },
   /** For a test: where everyone really is. */
   truth: () => running?.truth(),
-  /** rate: how many times faster than people walk. Starts a meeting if none is open. */
+  /** rate: how many times faster than people walk. Always in a new meeting: made-up people have no place in one with real people in it. */
   async start(rate = 3) {
     friends.stop();
     const nav = merge(await Promise.all([...ui.get().buildings.map((b) => b.id), "campus"].map((b) => navGraph(b).catch(() => ({ nodes: [], edges: [] }))))), find = navigator(nav);
@@ -105,18 +107,19 @@ export const friends = {
     };
     const me = walker(find, inside("MS")), fix = () => { const { x, z } = me.seen(); fakeFix(x, z, null, me.here().floorId === "outdoor" ? 5 : 15); };
     fix();
-    if (!meet.get().id) meet.start(), meet.share("");
-    const all = CAST.map((p) => friend(meet.get().id, p, find, inside(p.at)));
+    meet.start(), meet.close(); // out of the one the user is in, also one kept from before a reload
+    meet.start(), meet.share(myName());
+    const { id } = meet.get(), all = CAST.map((p) => friend(id, p, find, inside(p.at)));
     let t = 0;
     const timer = setInterval(() => {
-      if (!meet.get().on) return friends.stop();
+      if (meet.get().id !== id) return friends.stop();
       t += rate;
       for (const f of all) f.step(t, rate);
       me.go(meet.get().news?.pick ?? null);
       me.step(rate);
       fix();
     }, 1000);
-    running = { stop: () => (clearInterval(timer), all.forEach((f) => f.hang())), truth: () => ({ t, me: { ...me.here(), there: me.there }, all: all.map((f) => f.truth()) }) };
+    running = { stop: () => (clearInterval(timer), all.forEach((f) => f.leave())), truth: () => ({ t, me: { ...me.here(), there: me.there }, all: all.map((f) => f.truth()) }) };
   },
   stop() {
     running?.stop();
