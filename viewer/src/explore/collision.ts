@@ -18,7 +18,7 @@ const SHARE = Float32Array.from({ length: 256 }, (_, b) => SPOTS.filter((_, k) =
 /** Ways out of a disc looked along, the four of the map among them. */
 const ROUND = Array.from({ length: 24 }, (_, k) => [Math.round(1e9 * Math.cos(k * Math.PI / 12)) / 1e9, Math.round(1e9 * Math.sin(k * Math.PI / 12)) / 1e9]);
 
-/** Project roofs onto the ground. Keep the paths under skybridges and through the public art open. */
+/** Project roofs onto the ground. Keep the paths under skybridges and through the public art open; those under a building's own roofs come with `uncover`. */
 export function collisions(triangles: Triangles, buildings: Iterable<Building> = []) {
   const g = grid(width / step, depth / step), { w, h, cells } = g;
   const cover = new Uint8Array(w * h); // a bit for each of a cell's spots with a building on it
@@ -129,5 +129,19 @@ export function collisions(triangles: Triangles, buildings: Iterable<Building> =
     }
   }
 
-  return { grid: { ...g, x0, z0, step, codes }, clear, move, boom, open };
+  /** The spots under a roof that `free` says are open ground (under.ts), as pairs of a cell and its spots, a bit each. */
+  function covered(free: (x: number, z: number) => boolean) {
+    const pairs: number[] = [];
+    cover.forEach((spots, k) => {
+      const bits = SPOTS.reduce((all, off, b) => all | (spots >> b & 1 && free(x0 + (k % w + off) * step, z0 + (Math.floor(k / w) + (b + 0.5) / 8) * step) ? 1 << b : 0), 0);
+      if (bits) pairs.push(k, bits);
+    });
+    return pairs;
+  }
+  /** Let the walker onto them. The map of the buildings (`grid`) keeps their roofs. */
+  function uncover(pairs: ArrayLike<number>) {
+    for (let i = 0; i < pairs.length; i += 2) cover[pairs[i]] &= ~pairs[i + 1];
+  }
+
+  return { grid: { ...g, x0, z0, step, codes }, clear, move, boom, open, covered, uncover };
 }
