@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Finding } from "../../../../schema/findings.ts";
-import { hintOf } from "../found.ts";
+import { hintGuess, hintOf } from "../found.ts";
 import { alike, listOf, shares, tints, type Cell, type Figure, type Run } from "./alike.ts";
 
 const f = (label: string, value: Finding["value"], rest: Partial<Finding> = {}): Finding => ({ key: label, label, value, mark: "fact", sources: ["a"], ...rest });
@@ -80,4 +80,12 @@ test("a closed heading's line fits a phone whole", () => {
   const near = (value: string) => hintOf({ title: "x", parts: [{ topic: "t", title: "Walks", findings: [f("Nearest washroom", value)] }] });
   assert.equal(near("AB 227W, floor 02, under a minute"), "Nearest washroom: AB 227W, floor 02"); // which one counts more than the time
   assert.equal(near("Stevenson, Raines, Barrett, Hutton and Seton"), "Nearest washroom"); // a list is never cut short: it would read as whole
+});
+
+test("a closed heading's line marks the figure it quotes only where that is a guess", () => {
+  const part = (label: string, mark: Finding["mark"]) => ({ topic: "t", title: "Pools", findings: [f(label, 12, { mark })] }), cut = (...parts: ReturnType<typeof part>[]) => hintGuess({ title: "x", parts });
+  assert.deepEqual(cut(part("Lanes", "guess")), ["Lanes: ", "12"]);
+  assert.equal(cut(part("Lanes", "fact")), undefined);
+  assert.equal(cut(part("Lanes", "guess"), part("Swims", "guess")), undefined); // names topics, quotes no figure
+  assert.equal(cut(part("Outside doors that open by themselves or by a button", "guess")), undefined); // too long: only its topic is named
 });
