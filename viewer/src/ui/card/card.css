@@ -55,7 +55,8 @@
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
-/* open or closed (Status): the word in its colour; closed and closing soon also fill the line, not the week under it */
+/* open or closed (Status): the word in its colour; closed and closing soon also fill the line, not the week under it.
+   On the fill, which is the disc's own tint, the disc is card-coloured and the word takes the icon's darker red */
 .ui-status-line[data-tone="success"] .ui-status-say {
   color: var(--color-text-success);
 }
@@ -71,6 +72,9 @@
 .ui-status-line:is([data-tone="warning"], [data-tone="error"]) > :not(:has(> .astryx-collapsible-trigger)),
 .ui-status-line:is([data-tone="warning"], [data-tone="error"]) > * > .astryx-collapsible-trigger {
   --color-text-secondary: var(--color-text-primary);
+  --color-text-error: var(--color-icon-red);
+  --color-background-red: var(--color-background-card);
+  --color-background-orange: var(--color-background-card);
   padding: var(--spacing-2);
   border-radius: var(--radius-container);
   background: var(--ui-status-fill);

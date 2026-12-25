@@ -17,7 +17,7 @@ const ALSO: Record<string, Credit> = { MSC: { what: "The name Mac Hall", source:
 const SCHULICH: Credit = { what: "Schulich School of Engineering in this building", source: "University of Calgary Facilities, engineering complex", url: "https://www.ucalgary.ca/facilities/buildings-grounds/buildings/canadian-natural-resources-engineering-complex", read: "2026-12-22" };
 const CHANGE_ROOMS: Credit = { what: "Members' showers, change rooms and lockers in this building", source: "University of Calgary Active Living, change rooms", url: "https://active-living.ucalgary.ca/facilities/change-rooms", read: "2026-12-23" };
 const UNIVERSITY = { "@type": "CollegeOrUniversity", name: "University of Calgary", alternateName: ["U of C", "UofC", "UCalgary"], url: "https://www.ucalgary.ca/" };
-const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+export const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 export const buildingPath = (id: string) => `/buildings/${id.toLowerCase()}/`;
 /** "02" -> "Floor 2", "B1" -> "Floor B1". */
 export const floorSay = (level: string) => `Floor ${level.replace(/^0+(?=\d)/, "")}`;
@@ -37,7 +37,7 @@ function roomsOf(b: Building, facts: RoomFile["rooms"]): string {
       const x = facts[`${b.id} ${r}`];
       return [mapLink({ place: `${b.id} ${r}` }, `${b.id} ${r}`), esc(typeLabel(x) ?? "Not stated"), esc(capacity(x) ?? "Not stated")];
     });
-    return `<h3>${esc(floorSay(f.level))}</h3>${known.length ? table(["Room", "Type", "Seats"], rows) : ""}${rest.length ? `<p>${known.length ? "Other rooms" : "Rooms"}: ${esc(rest.join(", "))}.</p>` : ""}`;
+    return `<h3>${esc(floorSay(f.level))}</h3>${known.length ? table(["Room", "Type", "Seats"], rows, "code") : ""}${rest.length ? `<p>${known.length ? "Other rooms" : "Rooms"}: ${esc(rest.join(", "))}.</p>` : ""}`;
   }).join("");
 }
 
@@ -97,7 +97,7 @@ export function buildingsPage(all: Building[], facts: Facts): Page {
     h1: "University of Calgary building codes",
     body: `<p>A room such as ICT 102 is a building code and a room number. These are the ${all.length} buildings with floor plans on the map. Each links to its rooms, hours and address.</p>
 ${CAMPUSES.map((site) => `<h2>${esc(site)}</h2>${table(["Code", "Building", "Address"], sorted.filter((b) => (siteOf(b.id) ?? MAIN) === site)
-    .map((b) => [link(buildingPath(b.id), b.id), link(buildingPath(b.id), [b.name, ...(BUILDING_NAMES[b.id] ?? [])].join(", ")), esc(addressOf(b.id, facts.buildings[b.id]) ?? "Not stated")]))}`).join("\n")}`,
+    .map((b) => [link(buildingPath(b.id), b.id), link(buildingPath(b.id), [b.name, ...(BUILDING_NAMES[b.id] ?? [])].join(", ")), esc(addressOf(b.id, facts.buildings[b.id]) ?? "Not stated")]), "code")}`).join("\n")}`,
     line: "every building code with its name and address", read: facts.fetched,
     sources: facts.credits.filter((c) => !/hours/i.test(c.what)).map((c) => ({ ...c, read: facts.fetched })),
   };
