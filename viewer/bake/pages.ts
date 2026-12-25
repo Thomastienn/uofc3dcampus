@@ -31,7 +31,7 @@ for (const p of pages) {
 writeFileSync(DIST + "robots.txt", robots);
 writeFileSync(DIST + "sitemap.xml", sitemap(pages));
 writeFileSync(DIST + "llms.txt", llms(pages));
-writeFileSync(DIST + "share.json", JSON.stringify(shareIndex(buildings, rooms.rooms, places.places, parking.lots, pictured(read("campus.json").buildings, read("models.json").models))));
+writeFileSync(DIST + "share.json", JSON.stringify(shareIndex(buildings, rooms.rooms, places.places, parking.lots, pictured(read("campus.json").buildings, read("models.json").models), read("cards/walks.json"))));
 cpSync(VIEWER + "share", DIST + "share", { recursive: true });
 mkdirSync(DIST + "fonts", { recursive: true });
 for (const [weight, f] of Object.entries(FONTS)) copyFileSync(`${VIEWER}node_modules/@astryxdesign/theme-neutral/fonts/figtree-latin-${weight}-normal.woff2`, DIST + f);

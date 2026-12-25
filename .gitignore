@@ -38,6 +38,8 @@ data/found
 # copied from models/ by viewer/bake/models.ts
 data/models
 data/models.json
+# drawn by viewer/bake/cards.ts
+data/cards
 # built by scripts/build_graph.py
 data/graph
 # fetched by scripts/fetch_dining.py: the site's terms forbid republishing
