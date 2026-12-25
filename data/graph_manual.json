@@ -43,6 +43,17 @@
   {"space": "EDC/F01/m4", "label": null, "at": [249.8, 163.5], "why": "the stair or elevator opens on the hall beside it, on the floor 01 plan"},
   {"space": "HNSC/F1/s18", "label": "119X", "at": [44.1, 15.6], "why": "the scan draws the car's door in its south wall, on lobby 110Z"},
   {"space": "HNSC/F1/s39", "label": "111V", "at": [39.2, 14.7], "why": "the scan draws the door's swing in 117Z"},
+  {"space": "HNSC/F1/s38", "label": "116V", "at": [41.5, 2.8], "why": "the scan draws the door's swing in 114Z"},
+  {"space": "HNSC/F1/s19", "label": "117V", "at": [49.1, 9.3], "why": "the scan draws the door's swing at the east end of 117Z"},
+  {"space": "HNSC/F1/s41", "label": "140V", "to": "HNSC/F1/s16", "at": [98.1, -18.9], "why": "the scan draws the door's swing in 140U"},
+  {"space": "HNSC/F2/s57", "label": "217V", "at": [48.8, 9.4], "why": "the scan draws the door's swing at the east end of 217Z"},
+  {"space": "HNSC/F2/s58", "label": "240V", "to": "HNSC/F2/s99", "at": [98.1, -19.0], "why": "the scan draws the door's swing in 240U"},
+  {"space": "HNSC/F3/s38", "label": "317V", "at": [49.1, 9.2], "why": "the scan draws the door's swing at the east end of 317Z"},
+  {"space": "HNSC/F3/s39", "label": "340V", "to": "HNSC/F3/s33", "at": [98.0, -18.9], "why": "the scan draws the door's swing in 340U"},
+  {"space": "HNSC/F4/s63", "label": "413W", "at": [34.7, 6.6], "why": "the scan draws the door's swing in 412Z"},
+  {"space": "HNSC/F4/s43", "label": "417V", "at": [49.1, 9.2], "why": "the scan draws the door's swing at the east end of 417Z"},
+  {"space": "HNSC/F4/s44", "label": "440V", "to": "HNSC/F4/s38", "at": [98.0, -18.9], "why": "the scan draws the door's swing in 440U"},
+  {"space": "HNSC/F4/s19", "label": "425", "to": "HNSC/F4/s27", "at": [62.5, -7.3], "why": "the scan draws a sliding door in its east wall"},
   {"space": "HNSC/F2/s52", "label": "219X", "at": [44.1, 15.5], "why": "the scan draws the car's door in its south wall, on lobby 210Z"},
   {"space": "HNSC/F2/s53", "label": "217X", "at": [46.4, 14.2], "why": "the scan draws the car's door in its south wall, on lobby 210Z"},
   {"space": "HNSC/F4/s41", "label": "417X", "at": [46.6, 14.1], "why": "the scan draws the car's door in its south wall, on lobby 410Z"},
@@ -112,6 +123,7 @@
    "why": "the floor 01 plan draws walls as lines, with no room or corridor coloured; the lines are the 01 routes of the Indoor Building Routes map"}
  ],
  "steps": [
+  {"space": "HNSC/F1/s33", "label": "101Y", "why": "a flight between its landing and that of 102Y"},
   {"space": "HNSC/F3/s69", "label": "300Y", "why": "eight risers between the south entrance and 304Z"},
   {"space": "HNSC/F3/s71", "label": "303Y", "why": "four risers between 300 and the ramp 301Y"},
   {"space": "MTH/F1/s5", "label": "124Y", "why": "four risers between the stair's landing and 112Z"}
@@ -150,6 +162,7 @@
   {"at": [-30.7, 261.01], "floor": "AB/F02", "rise": 0, "why": "the landing of stair 201Y on the floor 02 plan; the Indoor Building Routes map marks an 02 entrance, OSM says level 1; the LiDAR ground on the path to it is at the height of floor 02"},
   {"at": [-262.69, 208.7], "floor": "DC/FB1", "why": "vestibule 02Z of the floor B1 plan, whose stair 01Y goes down to the B1 hall; the Indoor Building Routes map marks a B1 entrance"},
   {"at": [-258.86, 206.49], "floor": "DC/FB1", "why": "vestibule 02Z of the floor B1 plan, whose stair 01Y goes down to the B1 hall; the Indoor Building Routes map marks a B1 entrance"},
+  {"at": [56.21, 36.8], "floor": null, "why": "the university's marker of an automatic door, 9 m from the main entrance and its hinged door beside the revolving ones: where it lies the floor 1 plan draws only the door from the hall into stair 102Y"},
   {"at": [-240.38, 207.61], "floor": null, "why": "OSM's door stands inside the tunnel that the floor B1 plan draws"},
   {"at": [-163.5, -217.39], "door": [-163.2, -216.0], "floor": "ENE/F1", "rise": 0, "why": "the double door in the east wall of 131Z on Block E's floor 1 plan, where the Indoor Building Routes map ends its 01 line at an 01 entrance; OSM says level 1. OSM's footprint puts it at Block G, whose floor B1 has a stair there"},
   {"at": [233.9, -166.7], "floor": "ST/FB1", "why": "OSM says level 0, as it does for the other doors of floor B1, and the LiDAR ground is at that floor's height; on floor 01 the walkway to MS runs over it"},
