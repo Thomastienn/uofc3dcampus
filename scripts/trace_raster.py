@@ -146,8 +146,8 @@ def lay_by_hand(owner, names, areas, solid, mpx):
 
 def trace(img, labels, mpx, allowed=None, areas=()):
     """img: BGR plan; labels: {text: (x, y) px}; mpx: metres per pixel; allowed: bool mask of where
-    the building may be (None = anywhere); areas: [(number, "open" or "none"; ring px)] read by eye, see
-    trace_manual.json. -> rooms {text: polygon px}, walls [(x0, y0, x1, y1) px]."""
+    the building may be (None = anywhere); areas: [(number or another name of trace_manual.json but "wall"; ring px)]
+    read by eye. -> rooms {text: polygon px}, walls [(x0, y0, x1, y1) px]."""
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     red = img[..., 2].astype(int) - img[..., :2].max(axis=2) > RED  # where two numbers of one open floor meet: no wall
     ink = (gray < INK) & ~red
