@@ -6,7 +6,9 @@ import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useState } from "react";
 import { Sources } from "../campus/facts/Sources";
+import { Guess } from "../ui/card/Guess";
 import { size } from "../ui/Header";
+import { GUESSED } from "./figures/Figures";
 import { foundSources, markOf, yearSays } from "./found";
 import { inHand, useFound } from "./useFound";
 
@@ -20,10 +22,10 @@ export function YearFigures({ year }: { year: number }) {
   const only = { ...found!, topics: found!.topics.map((t) => ({ ...t, by: { campus: (t.by.campus ?? []).filter((f) => used.has(f)) } })) };
   return (
     <VStack gap={1}>
-      {(all ? says : says.slice(0, FIRST)).map(({ f, say }, i) => (
+      {(all ? says : says.slice(0, FIRST)).map(({ f, name, value }, i) => (
         <HStack key={i} gap={2} vAlign="center" wrap="wrap">
-          <Text hasTabularNumbers>{say}</Text>
-          {markOf(f) && <Token size="sm" label={markOf(f)!} />}
+          <Text hasTabularNumbers>{`${name}: `}{markOf(f) === "Guess" ? <Guess {...GUESSED}>{value}</Guess> : value}</Text>
+          {markOf(f) === "Signal" && <Token size="sm" label="Signal" />}
         </HStack>
       ))}
       {says.length > FIRST && <HStack><Button size={size} variant="ghost" label={all ? "Show fewer" : `Show all ${says.length}`} onClick={() => setAll(!all)} /></HStack>}

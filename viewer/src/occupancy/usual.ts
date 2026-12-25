@@ -39,10 +39,10 @@ const say = (date: string, f: Intl.DateTimeFormatOptions) => new Date(`${date}T0
 /** "Tuesdays" */
 const weekday = (u: Usual) => `${say(u.to, { weekday: "long" })}s`;
 
-/** The card's line, beside a Guess token. */
-export function usualLine(u: Usual): string {
+/** The card's line in three parts; the middle one is the guess. */
+export function usualLine(u: Usual): [before: string, guess: string, after: string] {
   const [from, to] = [u.from, u.to].map((d) => say(d, { month: "short", day: "numeric" }));
-  return `Usually about ${u.percent}% full on ${weekday(u)} at ${u.time}, by readings ${from} to ${to}`;
+  return ["Usually ", `about ${u.percent}% full`, ` on ${weekday(u)} at ${u.time}, by readings ${from} to ${to}`];
 }
 
 /** Its row in the card's Sources. */

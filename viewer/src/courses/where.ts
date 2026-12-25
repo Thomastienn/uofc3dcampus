@@ -46,14 +46,14 @@ export const whereSource = (w: Where, what: string, note: string): FactSource =>
 
 /** When a course may meet in each of the four terms after the last one posted, soonest first; a season it has no past in has
  *  none. Goes by its lectures, or the first other kind it had. kind, terms: what it is built on. */
-export function usualTimes(usual: Usual | undefined, posted: { name: string }[]): { say: string; pct: number; kind: string; terms: string[] }[] {
+export function usualTimes(usual: Usual | undefined, posted: { name: string }[]): { term: string; say: string; pct: number; kind: string; terms: string[] }[] {
   const last = Math.max(...posted.map((t) => termOrder(t.name)));
   return ["Winter", "Spring", "Summer", "Fall"].flatMap((season, i) => {
     const kind = ["LEC", "SEM", "LAB", "TUT"].find((k) => usual?.[k]?.[season]);
     if (!kind || !posted.length) return [];
     const { guess, pct, terms, ties } = usual![kind][season], order = last + 1 + ((i - last - 1) % 4 + 4) % 4;
     const week = guess.split(", ").map((g) => g.split(" ")).map(([days, start]) => `${weekdays(days)} ${start}`).join(", ") + (ties ? `, or ${ties} other ${ties === 1 ? "time" : "times"} as likely` : "");
-    return [{ order, say: `${season} ${Math.floor(order / 4)}: ${pct >= LIKELY ? "probably" : "maybe"} a ${KIND[kind].toLowerCase()} ${week}`, pct, kind: KIND[kind].toLowerCase(), terms }];
+    return [{ order, term: `${season} ${Math.floor(order / 4)}`, say: week, pct, kind: KIND[kind].toLowerCase(), terms }];
   }).sort((a, b) => a.order - b.order).map(({ order, ...t }) => t);
 }
 /** Why the usual times say what they do (the test: docs/research/class-schedule.md). */

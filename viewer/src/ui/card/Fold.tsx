@@ -8,9 +8,9 @@ import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { Disc, type Hue } from "./Disc";
 
-type Props = Omit<ComponentProps<typeof Collapsible>, "trigger" | "title"> & { icon: LucideIcon; hue?: Hue; title: string; hint?: string; end?: ReactNode };
+type Props = Omit<ComponentProps<typeof Collapsible>, "trigger" | "title"> & { icon: LucideIcon; hue?: Hue; title: string; hint?: ReactNode; end?: ReactNode };
 
-/** end: at the row's end, before the chevron, such as a Guess token. */
+/** end: at the row's end, before the chevron. */
 export const Fold = ({ icon, hue, title, hint, end, ...rest }: Props) => (
   <Collapsible {...rest} trigger={
     <HStack gap={3} vAlign="center">

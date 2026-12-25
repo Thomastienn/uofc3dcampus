@@ -18,7 +18,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Accessibility, ArrowUp, ChevronDown, ChevronRight, ChevronUp, Clock, Construction, DoorClosed, DoorOpen, Footprints, IdCard, Map as MapIcon, MapPinPlus, Navigation, Pause, Play, RotateCcw, Route, RouteOff, Siren, StairsArrowUpRight, ThermometerSun, TrafficCone, Umbrella, X } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import type { GroundLine } from "./ground";
 import { FromButton, fromName } from "./start/FromButton";
 import { Progress, Steps, useWalk } from "./walkthrough/Steps";
@@ -33,6 +33,7 @@ import { campusIso, fromCampusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
 import { Disc } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
+import { Guess } from "../ui/card/Guess";
 import { Header, size, touch } from "../ui/Header";
 import { routeQuery } from "../camera/link";
 import { actions, spotName, ui, type Spot, type UIState, type View } from "../ui/store";
@@ -112,7 +113,8 @@ export function RoutePanel({ s, narrow, player, onPreview, onEdit }: { s: UIStat
       )}
       {found && (r.guess || r.short || !!ground.length || hours.some((n) => n.quiet)) && (
         <VStack gap={2}>
-          {r.guess && <Note icon={DoorOpen} text="Door position is a guess" quiet />}
+          {r.guess && <Note icon={DoorOpen} quiet
+            text={<>Look for the <Guess what="Where this door is, is a guess" why="No source draws it, so it is where the floor plan makes it likely.">{r.guess}</Guess></>} />}
           {r.short && <Note icon={DoorOpen} text="No way to one of the rooms is mapped, so this uses the corridor nearest it" quiet />}
           {groundNotes(false)}
           {!!ground.length && <Text type="supporting" color="secondary">{`Outside: © OpenStreetMap contributors, ${readOn(r.groundDay!)}`}</Text>}
@@ -142,7 +144,7 @@ function arrival(s: UIState) {
 }
 
 /** One thing to know about the route, icon first: warnings on the warning colour, `quiet` ones (what it went round) grey. */
-function Note({ icon: Icon, text, quiet = false }: { icon: typeof Clock; text: string; quiet?: boolean }) {
+function Note({ icon: Icon, text, quiet = false }: { icon: typeof Clock; text: ReactNode; quiet?: boolean }) {
   return (
     <HStack gap={2} vAlign="center" className={quiet ? undefined : "ui-warn"}>
       <Icon size={quiet ? 16 : 20} color={quiet ? "var(--color-icon-gray)" : "var(--color-icon-warning)"} aria-hidden style={{ flexShrink: 0 }} />

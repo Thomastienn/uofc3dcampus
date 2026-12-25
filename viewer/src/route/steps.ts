@@ -144,8 +144,9 @@ export function stepAt(steps: Step[], cum: number[], s: number): { now: number; 
   return { now: on >= 0 ? on : next, next };
 }
 
-/** Whether a walk goes in or out by a door whose place is a guess, or leaves its start or gets to or from one of the places it goes to (`ends`: their nodes) by one. */
-export function guessedDoor(path: NavNode[], ends: number[]): boolean {
+/** The doors whose place is a guess, in words ("outside door of MS and room door in ICT"): those a walk goes in or out by, and those it leaves its start or
+ *  gets to or from one of the places it goes to (`ends`: their nodes) by. "" for none. */
+export function guessedDoors(path: NavNode[], ends: number[]): string {
   const own = ends.flatMap((e, k) => { const doors = path.slice(k ? ends[k - 1] : 0, e + 1).filter((n) => n.kind === "door"); return [doors[0], doors.at(-1)]; });
-  return path.some((n) => n.kind === "exit" && n.guess) || own.some((n) => n?.guess);
+  return list([...new Set(path.filter((n) => n.guess && (n.kind === "exit" || own.includes(n))).map((n) => `${n.kind === "exit" ? "outside door of" : "room door in"} ${n.floorId.split("/")[0]}`))]);
 }

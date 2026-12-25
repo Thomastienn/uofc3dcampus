@@ -19,6 +19,7 @@ import { Sources } from "../../../campus/facts/Sources";
 import { sceneDate } from "../../../life/clock";
 import { minutes } from "../../../route/prefs";
 import { Fold } from "../../../ui/card/Fold";
+import { Guess } from "../../../ui/card/Guess";
 import { Status } from "../../../ui/card/Status";
 import { Header, size } from "../../../ui/Header";
 import { recall, remember } from "../../../ui/settings/labels";
@@ -115,7 +116,7 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
       {s && (
         <HStack gap={2} vAlign="start">
           <Car size={18} aria-hidden className="ui-fact-icon" />
-          <Text hasTabularNumbers>{`${s.basis === "estimate" ? "About " : ""}${s.n} ${s.n === 1 ? "space" : "spaces"}`}
+          <Text hasTabularNumbers>{s.basis === "estimate" ? <Guess what="The number of spaces is a guess" why="It is worked out from the paved area. No source gives a count for this lot.">{`About ${s.n}`}</Guess> : s.n}{s.n === 1 ? " space" : " spaces"}
             {s.accessible ? <Text color="secondary">{` · ${s.accessible} accessible`}</Text> : null}</Text>
         </HStack>
       )}
