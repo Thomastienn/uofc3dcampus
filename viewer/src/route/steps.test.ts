@@ -6,8 +6,8 @@ import { guessedDoor, routeSteps, sideOf, stepAt, type FloorAt } from "./steps.t
 /** Two buildings a street apart, AB (B1, 01, 02) with its joined wing AC (its floors a level lower), and CD, 100 m east. */
 const LEVELS: Record<string, string[]> = { AB: ["B1", "01", "02", "03"], AC: ["B2", "B1", "01"], AD: ["B1", "01"], CD: ["01", "02"], EF: ["1"] };
 const floor = (id: string): FloorAt | null => {
-  const [b, f] = id.split("/");
-  return LEVELS[b] ? { b, level: f, rank: LEVELS[b].indexOf(f) } : null;
+  const [b, f] = id.split("/"), rank = LEVELS[b]?.indexOf(f);
+  return LEVELS[b] ? { b, level: f, rank, y: 4 * (rank - (LEVELS[b][0].startsWith("B") ? 1 : 0)) } : null;
 };
 /** "AB/01 exit 10,0": a node there; a trailing word is its OSM entrance tag. */
 const path = (...spots: string[]) => spots.map((s, i): NavNode => {
@@ -45,6 +45,14 @@ test("floors are counted over the missing floor 0, and two stairs a few metres a
 test("a joined building: through to it, its floor said when its number differs", () => {
   assert.deepEqual(words(path("AB/01 space 0,0", "AB/01 corridor 30,0", "AC/B1 corridor 34,0", "AC/B1 space 90,0")), ["Go through to AC, where this is floor B1", "Arrive at CD 201"]);
   assert.deepEqual(words(path("AB/01 space 0,0", "AB/01 corridor 30,0", "AD/01 corridor 34,0", "AD/01 space 90,0")), ["Go through to AD", "Arrive at CD 201"]);
+});
+
+test("a stair or elevator two buildings share is a climb to a floor of the next one, not a way through to it", () => {
+  assert.deepEqual(words(path("AB/B1 elevator 0,0", "AB/01 elevator 0,0", "AC/01 elevator 0,0", "AC/01 space 9,0")), ["Take the elevator up 2 floors to floor 01 of AC", "Arrive at CD 201"]);
+  assert.deepEqual(words(path("AB/01 space 0,0", "AB/01 corridor 30,0", "AD/01 corridor 34,0", "AD/01 stair 40,0", "AC/01 stair 40,0", "AC/01 space 90,0")),
+    ["Go through to AD", "Take the stairs up 1 floor to floor 01 of AC", "Arrive at CD 201"]);
+  const p = path("outdoor outdoor 0,0", "AB/01 exit 30,0", "AB/01 stair 40,0", "AC/B2 stair 40,0", "AC/B2 exit 60,0", "outdoor outdoor 90,0");
+  assert.deepEqual(words(p), ["Walk about 30 m outside", "Enter AB", "Take the stairs down 1 floor to floor B2 of AC", "Leave AC", "Walk about 30 m outside", "Arrive at CD 201"]);
 });
 
 test("joined buildings only crossed are said with the next one, and not at all on the way back into the same building or past a door outside", () => {

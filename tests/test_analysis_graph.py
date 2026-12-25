@@ -26,7 +26,7 @@ PLAN = {
     "edges": [edge("A/r1", "A/h1", 2), edge("A/r2", "A/h2", 3), edge("A/r1", "A/r2", 1, room=True), edge("A/r3", "A/h3", 2, locked=True), edge("A/r4", "A/r3", 2, room=True),
               edge("A/h1", "A/h2", 40, public=True), edge("A/h2", "A/h3", 15), edge("A/h1", "A/h3", 24, public=True), edge("A/h1", "A/s1", 3), edge("A/s2", "A/h4", 3), edge("A/h2", "A/e1", 4), edge("A/e2", "A/h4", 4),
               edge("A/s1", "A/s2", 9, "stair", False, rise=4), edge("A/e1", "A/e2", 0, "elevator", rise=4), edge("A/h4", "A/up", 2), edge("A/h1", "A/x1", 2), edge("A/h3", "A/x2", 2),
-              edge("A/x1", "o1", 5, rise=-1.2), edge("A/x2", "o3", 1), edge("o1", "o2", 60, way=1), edge("o2", "o3", 30, way=1), edge("o1", "o3", 200, way=2), edge("o3", "B/x", 4),
+              edge("A/x1", "o1", 5, rise=-1.2), edge("A/x2", "o3", 1), edge("o1", "o2", 60, way=1), edge("o2", "o3", 30, way=1), edge("o1", "o3", 200, way=2), edge("o1", "o3", 9, way=1, closed="works"), edge("o3", "B/x", 4),
               edge("B/x", "B/h", 1, locked=True), edge("B/h", "B/r", 2)],
     "ways": {"1": {"highway": "footway"}, "2": {"highway": "path", "surface": "gravel"}},
 }

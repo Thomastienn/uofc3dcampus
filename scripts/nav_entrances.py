@@ -4,7 +4,10 @@
 - the university's Indoor Building Routes map (data/ref/indoor_routes.json): its entrances, each with its floor, placed to about 1 m
 - the university's automatic doors layer (data/map_layers.json)
 One door is often in two or three of them: the first source in that order places it. Other doors within SAME of it are that door.
+What the maps have wrong or do not say of a door (its floor, above all) is read by eye: by_hand().
 """
+
+import math
 
 import shapely
 from shapely.geometry import Point
@@ -24,6 +27,7 @@ SAME = 8.0  # m, doors of two sources this close are one door: the university's 
 DOOR_PLAN = 8.0  # m, farthest a door of the university's sources may be from the outline of the plan it opens into
 LOW = 5.0  # m, a door to outside opens on a floor this close to the ground floor
 WALL = 0.5  # m, gap between neighbouring spaces of a plan still counted as one wall
+HERE = 1.0  # m, a door read by eye this close to a map's is that door
 
 
 def osm_doors(entrances, to_world):
@@ -81,7 +85,23 @@ def assign(doors, known, low):
     return out
 
 
-def tagged(doors):
-    """{(x, z) as the graph rounds it: what OSM says of the door there}, and the set of those that are locked."""
-    key = lambda p: (round(p.x, 2), round(p.y, 2))  # noqa: E731
-    return {key(p): nav_osm.pick(t) for p, t in doors}, {key(p) for p, t in doors if nav_access.shut(t)}
+def stands(fact):
+    """Where a door read by eye stands: where the plan draws it, else where the map has it."""
+    return tuple(fact.get("door", fact["at"]))
+
+
+def by_hand(doors, facts):
+    """Put what was read by eye of single doors (data/graph_manual.json "exits") into `doors` ({building: [(x, z) or (x, z, floor id)]}):
+    the door a map has `at` a spot opens on `floor`, whichever building that is in; no floor: it leads in nowhere."""
+    for f in facts:
+        for b in doors:
+            doors[b] = [d for d in doors[b] if math.dist(d[:2], f["at"]) > HERE]
+        if f["floor"]:
+            doors.setdefault(f["floor"].split("/")[0], []).append((*stands(f), f["floor"]))
+
+
+def tagged(doors, facts=()):
+    """{(x, z) as the graph rounds it: what OSM says of the door there}, and the set of those that are locked. facts: by_hand()'s."""
+    at = {(round(p.x, 2), round(p.y, 2)): t for p, t in doors}
+    at |= {stands(f): t for f in facts for q, t in list(at.items()) if math.dist(q, f["at"]) <= HERE}
+    return {q: nav_osm.pick(t) for q, t in at.items()}, {q for q, t in at.items() if nav_access.shut(t)}

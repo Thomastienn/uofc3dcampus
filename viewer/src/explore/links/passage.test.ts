@@ -109,6 +109,16 @@ test("two links through one opening are one way, and an exit drawn in it is none
   assert.ok(bars(list[0], door("A/F01", undefined)) && !bars(list[0], { ...door("A/F01", undefined), at: { x: 5, z: 4 } }));
 });
 
+test("what was read by eye at a spot is about the nearest of the links between its two floors", async () => {
+  const { factOf } = await import("../../../bake/linkPlans.ts");
+  const at = (d: Door, z: number): Door => ({ ...d, at: { x: 6, z }, inner: { x: 4, z } });
+  const doors = [at(door("A/F01", "B/F01"), 0), at(door("A/F01", "B/F01"), 2.7), at(door("A/F01", "C/F01"), 2)];
+  const facts = [{ floors: ["B/F01", "A/F01"], at: [5, 0.4] as [number, number], width: 1 }, { floors: ["A/F01", "B/F01"], at: [5, 3] as [number, number], width: 2 }];
+  assert.deepEqual(doors.map((d) => factOf(d, doors, facts)?.width), [1, 2, undefined]);
+  assert.equal(factOf(doors[1], doors, facts.slice(0, 1)), undefined, "a fact about the other one is none about it");
+  assert.equal(factOf(doors[1], doors, [{ floors: ["A/F01", "B/F01"], width: 3 }])?.width, 3, "without a spot it is about them all");
+});
+
 const DATA = new URL("../../../../data/", import.meta.url), ready = existsSync(new URL("doors.json", DATA)) && existsSync(new URL("bin/MSC.floors.bin", DATA)) && existsSync(new URL("graph/MSC.json", DATA));
 const AWAY = /^(HMRB|HSC|HRIC|TRW)\//; // Foothills: not the main campus, and the plans of HMRB and HSC do not fit each other everywhere
 test("every link of the main campus is walked through from corridor to corridor, both ways", { skip: !ready && "no baked data" }, async () => {

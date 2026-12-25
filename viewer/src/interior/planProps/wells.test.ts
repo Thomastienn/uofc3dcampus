@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Floor, NavGraph, Point } from "../../../../schema/floorplan";
-import { stairLines, stairWells } from "./wells.ts";
+import { readWells, stairLines, stairWells } from "./wells.ts";
 
 const line = (id: string, a: Point, b: Point) => ({ id, kind: "path", commands: [["M", ...a], ["L", ...b]] });
 const lines = [0.2, 1.7].flatMap((x, f) => Array.from({ length: 11 }, (_, i) => line(`t${f}-${i}`, [x, 1.5 + 0.28 * i], [x + 1.2, 1.5 + 0.28 * i])));
@@ -33,6 +33,15 @@ test("the stair stands on the lower floor, away from its door; the top floor has
   assert.equal(stair.runs!.length, 2);
   assert.ok(Math.abs(stair.runs![0].rot) < 1e-6, "first flight away from the door at z = 0");
   assert.deepEqual(wells.get("F2/s")!.map((p) => [p.kind, p.treads]), [["steps", 11], ["steps", 11]]);
+});
+
+test("a stair is come to by its doors, guessed ones too, but not by the guessed door of a room beside it", () => {
+  const g = graph(["F1"], []), beside = (id: string, z: number, kind: string, guess?: true) => {
+    g.nodes.push({ ...node(`F1/${id}`, "F1", "door", [103, z]), guess } as never, node(`F1/${id}r`, "F1", kind, [105, z]) as never);
+    for (const to of ["F1/s", `F1/${id}r`]) g.edges.push({ from: `F1/${id}`, to, kind: "walk", meters: 2, accessible: true } as never);
+  };
+  beside("a", 4, "space", true), beside("b", 5, "corridor", true), beside("c", 6, "space");
+  assert.deepEqual(readWells([floor("F1", false)], { F1: at }, g).get("F1/s")!.doors, [[101.5, 0], [103, 5], [103, 6]]);
 });
 
 test("no treads drawn: a marked guess; joined to a stair with no outline, still a stair; joined to nothing, none", () => {

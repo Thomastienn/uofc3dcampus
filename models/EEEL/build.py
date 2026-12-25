@@ -379,7 +379,7 @@ def north_block(K):
 def roof(K):
     """Rooftop volumes [plan P1, es_eeel; heights lidar, its raster sits ~3 m north of the plan]: glazed atrium monitor 5.5 m,
     east penthouse 6.3 m, west stair and lift house 6.3 m, low boxes beside them."""
-    r = mk.ring([(x + 1.20, y + 0.67) for x, y in O["floors"]["P1"]["polygons"][2]["exterior"]])
+    r = mk.ring([(x + 0.92, y - 0.97) for x, y in O["floors"]["P1"]["polygons"][2]["exterior"]])
     with K.tinted(GROUND):
         for w in ak.walls(r):
             ak.curtain(K, w, TOP, TOP + 5.5, GLASS, MUL)

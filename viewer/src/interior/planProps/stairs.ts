@@ -22,6 +22,8 @@ const gap = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const near = (p: Point, qs: Point[]) => (qs.length ? Math.min(...qs.map((q) => gap(p, q))) : 0);
 const same = (a: Climb, b: Climb) => overlap(a, b) > 0.5;
 const flip = (c: Climb): Climb => ({ ...c, ux: -c.ux, uz: -c.uz });
+/** Whether b climbs back in the lane beside a: the way from a's head to a foot further back is free there. */
+const returns = (a: Climb, b: Climb) => a.ux * b.ux + a.uz * b.uz < -0.9 && Math.abs(local(a, [b.x, b.z])[0]) > (a.w + b.w) / 2 - 0.2;
 
 /** How far p is from a floor space, past the slack; 0 without one. */
 const astray = (p: Point, { poly }: Well) => (!poly.length || inside(p, poly) ? 0 : Math.max(0, dist(p, [...poly, poly[0]]) - SLACK));
@@ -51,7 +53,7 @@ function order(fs: Flight[], below: Well, above: Well, first: (f: Climb) => numb
       for (const o of [f, flip(f)]) {
         const at = foot(o), wrong = at && local(o, at)[1] > 0 ? FIRST : 0;
         const last = path[path.length - 1];
-        const back = last && local(last, end(o, -1))[1] < last.d / 2 - 1 ? BACK : 0;
+        const back = last && !returns(last, o) && local(last, end(o, -1))[1] < last.d / 2 - 1 ? BACK : 0;
         const step = last ? gap(end(last, 1), end(o, -1)) + back : near(end(o, -1), below.doors) - FIRST * first(o);
         walk([...path, o], left.filter((_, k) => k !== i), so + step + wrong, n + f.n);
       }
@@ -117,7 +119,7 @@ export function guess(poly: Point[]): Flight[] {
 const swap = (run: Climb[]): Climb[] => (run.length === 2 ? [{ ...run[1], ux: run[0].ux, uz: run[0].uz }, { ...run[0], ux: run[1].ux, uz: run[1].uz }] : run);
 
 /** Guessed pairs of a shaft, the likelier flight first on every floor: the one on the door's side of the well, or else the one
- * on the right. The walk from door to door is as long either way. Where a plan marks the first flight, this finds it for 66% of
+ * on the right. The walk from door to door is as long either way. Where a plan marks the first flight, this finds it for 65% of
  * stairs, the walk alone for 41% (scripts/check_stair_guess.py, buildings it was not made on). */
 function sided(runs: Climb[][], links: { w: Well; above: Well }[]): Climb[][] {
   const lean = (all: Climb[][]) => all.reduce((sum, [a, b], i) => {
@@ -160,11 +162,12 @@ export function climbs(wells: Well[]): Map<string, { run: Climb[]; guess: boolea
     const links = stack.slice(0, -1).map((w, i) => ({ w, above: stack[i + 1], own: clue(w, i === 0) }));
     const clues: Climb[] = links.flatMap(({ own }) => own?.f ?? []);
     /** Every link's flights out of those `of` it. What one floor says of a shaft holds on the others: the flight the plans
-     * show climbing first, and `usual`, the first flight and its way up that most floors come to. */
+     * show climbing first (the lowest floor's own where it draws that one alone), and `usual`, the first flight and its way up
+     * that most floors come to. */
     const solve = (of: (l: (typeof links)[number]) => Flight[], usual: Climb[] = []) => links.map((l) => {
       const { w, above, own } = l;
       const share = (cs: Climb[], ok: (c: Climb) => boolean) => cs.filter(ok).length / (cs.length || 1);
-      const says = (f: Climb) => 0.7 * share(clues, (c) => same(c, f)) + 0.3 * share(usual, (c) => same(c, f) && c.ux * f.ux + c.uz * f.uz > 0);
+      const says = (f: Climb) => 0.7 * share(own?.stub ? [own.f] : clues, (c) => same(c, f)) + 0.3 * share(usual, (c) => same(c, f) && c.ux * f.ux + c.uz * f.uz > 0);
       const foot = (f: Climb): Point | null => (own?.stub && f.d > own.f.d + 0.5 && same(own.f, f) ? [own.f.x, own.f.z] : null);
       return order(of(l), w, above, says, foot);
     });
@@ -205,15 +208,16 @@ const DEEP = 2; // m, most of a landing past the head of a flight: a longer one 
 function landings(run: Climb[], poly: Point[]): (Box & { after: number })[] {
   return run.flatMap((c, after) => {
     const next = run[after + 1], u: Point = [c.ux, c.uz], head = end(c, 1);
-    const pad = (from: Climb, k: 1 | -1, way: Point) => { // past one end of a flight to the wall
-      const p = end(from, k), d = reach(p, way, poly, DEEP);
+    const pad = (from: Climb, k: 1 | -1, way: Point, more = 0) => { // past one end of a flight to the wall
+      const p = end(from, k), d = reach(p, way, poly, DEEP + more);
       return { x: p[0] + (d / 2) * way[0], z: p[1] + (d / 2) * way[1], ux: way[0], uz: way[1], w: from.w, d, after };
     };
     let out: (Box & { after: number })[];
     if (!next) out = [pad(c, 1, u)];
     else if (c.ux * next.ux + c.uz * next.uz < -0.9) {
-      // turns back: past both flights, and over the well between them
-      const v = local(c, [next.x, next.z])[0], w = Math.abs(v) - (c.w + next.w) / 2, a = pad(c, 1, u), b = pad(next, -1, u);
+      // turns back: past both flights, the next one's foot may be further back, and over the well between them
+      const v = local(c, [next.x, next.z])[0], w = Math.abs(v) - (c.w + next.w) / 2, a = pad(c, 1, u);
+      const b = pad(next, -1, u, Math.max(0, c.d / 2 - local(c, end(next, -1))[1]));
       const s = Math.sign(v) * (c.w + w) / 2;
       out = [a, b, ...(w > 0.02 ? [{ ...a, x: a.x + s * c.uz, z: a.z - s * c.ux, w }] : [])];
     } else {

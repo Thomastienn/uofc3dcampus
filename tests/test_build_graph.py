@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import build_graph as bg  # noqa: E402
+import nav_axis  # noqa: E402
 import nav_building  # noqa: E402
 import nav_campus  # noqa: E402
 import nav_entrances  # noqa: E402
@@ -73,7 +74,7 @@ def test_rooms_stairs_and_floors_all_connect():
 
 def test_corridor_centreline_stays_inside():
     part = bg.Polygon(box(0, 0, 30, 2)).union(bg.Polygon(box(28, 0, 30, 20)))
-    segs = nav_geometry.skeleton(part)
+    segs = nav_axis.axis(part)
     assert segs
     for p, q in segs:
         assert part.contains(nav_geometry.LineString([p, q]))
@@ -531,7 +532,7 @@ def test_broken_centreline_is_mended_inside_the_corridor():
     """Two centreline pieces of an L corridor: joined around its inner corner, not across it."""
     part = bg.Polygon(box(0, 0, 30, 2)).union(bg.Polygon(box(28, 0, 30, 20)))
     segs = [((1, 1), (20, 1)), ((29, 10), (29, 19))]
-    joins = nav_geometry.mend(part, segs)
+    joins = nav_axis.mend(part, segs)
     ends = {c for j in joins for c in j}
     assert ends & {(1, 1), (20, 1)} and ends & {(29, 10), (29, 19)}
     for p, q in joins:
@@ -552,7 +553,7 @@ def test_room_drawn_inside_a_room_is_walked_around():
 def test_wide_dead_end_has_no_corner_spurs():
     """A 2.8 m wide corridor: the medial axis forks into both corners at each end (spurs 2 m long); the centreline
     ends on its middle line instead."""
-    segs = nav_geometry.skeleton(bg.Polygon(box(0, 0, 20, 2.8)))
+    segs = nav_axis.axis(bg.Polygon(box(0, 0, 20, 2.8)))
     assert {round(c[1], 1) for s in segs for c in s} == {1.4}
 
 
@@ -656,8 +657,12 @@ def test_no_way_leads_through_the_seating_steps_of_the_engineering_hall():
 
 def test_hand_read_facts_name_spaces_and_floors_that_exist():
     m = nav_building.MANUAL
-    for r in m["kinds"] + m["doors"]:
-        d, e = plan_of(r["space"].split("/")[0])
-        d = nav_building.by_hand(d, e["floors"])  # a door may be of a stair read by hand
-        assert r["label"] == next(s["label"] for f in d["floors"] for s in f["spaces"] if s["id"] == r["space"])
-    assert all(f in plan_of(f.split("/")[0])[1]["floors"] for r in m["shafts"] for f in r["floors"])
+    ids = {}
+    for b in {s.split("/")[0] for r in m["kinds"] + m["doors"] + m["steps"] + m["links"] + m["solid"] for s in r.get("spaces") or [r["space"]]}:
+        d, e = plan_of(b)
+        ids |= {s["id"]: s["label"] for f in nav_building.by_hand(d, e["floors"])["floors"] for s in f["spaces"]}  # a door may be of a stair read by hand
+    for r in m["kinds"] + m["doors"] + m["steps"] + m["links"]:
+        assert r["label"] == ids[r["space"]], r
+    assert {s for r in m["solid"] for s in r["spaces"]} | {r["to"] for r in m["doors"] if "to" in r} <= ids.keys()
+    assert all(r["to"] in plan_of(r["to"].split("/")[0])[1]["floors"] for r in m["links"])
+    assert all(f in plan_of(f.split("/")[0])[1]["floors"] for f in [f for r in m["shafts"] for f in r["floors"]] + [r["floor"] for r in m["exits"] if r["floor"]])

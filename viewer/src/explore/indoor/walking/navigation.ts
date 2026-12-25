@@ -120,7 +120,7 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
     const { x, z } = target;
     const free = clear(x, z);
     const visible = (n: NavNode) => world.boom(x, z, n.point[0] - x, n.point[1] - z) === 1;
-    const own = room && byId.get(room[3]);
+    const own = room ? byId.get(room[3]) : undefined;
     if (own && safe.includes(own)) {
       return entry(own) ?? (free && visible(own) ? view(x, z) : view(...own.point)).start;
     }
@@ -134,6 +134,11 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
       if (d > 8) break;
       const [a, b] = n.point, p = world.move(a, b, x - a, z - b);
       if (Math.hypot(p.x - x, p.z - z) < 0.75 && clear(p.x, p.z)) return view(p.x, p.z, n).start;
+    }
+    // A stair whose middle lies under its steps: before its door, facing it.
+    if (own?.kind === "stair") for (const { n } of near) for (const d of links.get(n)!) {
+      const [a, b] = n.point, u = d.point[0] - a, v = d.point[1] - b, l = Math.hypot(u, v);
+      if (links.get(d)!.includes(own) && world.boom(a, b, u, v) * l > l - 0.3) return { x: a, z: b, bearing: Math.atan2(u, -v) };
     }
     return view(...near[0].n.point, near[0].n).start;
   }

@@ -19,10 +19,10 @@ const point = ([x, z]: readonly number[]) => ({ x: cm(x), z: cm(z) });
 /** `entrance`: [x, z, rot] of the door drawn for an exit node, where the plans place one. */
 export function findDoors(campus: NavGraph, graphs: NavGraph[], entrance: (n: NavNode) => number[] | undefined) {
   const nodes = new Map(graphs.flatMap((g) => g.nodes.map((n) => [n.id, n] as const)));
-  const behind = new Map<string, NavNode>();
-  for (const g of graphs) for (const { from, to } of g.edges) {
-    if (nodes.get(from)?.kind === "exit") behind.set(from, nodes.get(to)!);
-    if (nodes.get(to)?.kind === "exit") behind.set(to, nodes.get(from)!);
+  const behind = new Map<string, NavNode>(), cars = new Set<string>(); // an exit -> what it opens on; what an elevator opens on
+  for (const g of graphs) for (const { from, to } of g.edges) for (const [n, o] of [[from, to], [to, from]]) {
+    if (nodes.get(n)?.kind === "exit") behind.set(n, nodes.get(o)!);
+    if (nodes.get(n)?.kind === "elevator") cars.add(o);
   }
   const doors = new Map<string, Door>();
   const toward = (a: readonly number[], b: readonly number[]) => {
@@ -32,6 +32,7 @@ export function findDoors(campus: NavGraph, graphs: NavGraph[], entrance: (n: Na
   for (const e of campus.edges) {
     const a = nodes.get(e.from), b = nodes.get(e.to);
     if (a && b) {
+      if (e.kind !== "building_link" || cars.has(a.id) || cars.has(b.id)) continue; // a stair or elevator the two share, or the doors of a car
       doors.set(a.id + b.id, { floor: a.floorId, at: point(b.point), out: toward(a.point, b.point), inner: point(a.point), to: b.floorId });
       doors.set(b.id + a.id, { floor: b.floorId, at: point(a.point), out: toward(b.point, a.point), inner: point(b.point), to: a.floorId });
       continue;
@@ -130,9 +131,10 @@ export function blocks({ at, out }: Door, link: Door) {
   return ahead > 0 && ahead < 4 && Math.abs(x * out.z - z * out.x) < 1.5 && link.out.x * out.x + link.out.z * out.z > 0.9;
 }
 
-/** Whether `back` is the same link as `d`, from its other side. */
+/** Whether `back` is the same link as `d`, from its other side: two links can start at one spot. */
 export const leadsBack = (d: Door, back: Door) =>
-  back.floor === d.to && back.to === d.floor && back.at.x === d.inner.x && back.at.z === d.inner.z;
+  back.floor === d.to && back.to === d.floor && same(back.at, d.inner) && same(back.inner, d.at);
+const same = (a: Point, b: Point) => a.x === b.x && a.z === b.z;
 
 export const nearest = (list: Threshold[], p: Point) => list.reduce<Threshold | undefined>((best, t) =>
   !best || Math.hypot(t.x - p.x, t.z - p.z) < Math.hypot(best.x - p.x, best.z - p.z) ? t : best, undefined);
