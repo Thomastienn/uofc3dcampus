@@ -93,8 +93,9 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   // inside (from the exit node in), or a building link (into the far building)
   const bld = (v: number) => nav.nodes[v].id.split("/")[0], exit = (v: number) => nav.nodes[v].kind === "exit";
   const isExit = ends.map(([a, c], i) => exit(a) !== exit(c) && bld(a) === bld(c) && !outdoor[i]);
-  const into = [0, 1].map((d) => nav.edges.map((e, i) =>
-    e.kind === "building_link" ? bld(ends[i][1 - d]) : isExit[i] && exit(ends[i][d]) ? bld(ends[i][d]) : ""));
+  const link = nav.edges.map((e) => e.kind === "building_link" || !!e.toBuildingId); // or up a stair or elevator two buildings share
+  const into = [0, 1].map((d) => nav.edges.map((_, i) =>
+    link[i] ? bld(ends[i][1 - d]) : isExit[i] && exit(ends[i][d]) ? bld(ends[i][d]) : ""));
   // a building is sealed when every exit is locked (secured all day): a locked link is a card door into it, else into either side
   const shutExits = new Map<string, boolean>();
   const wayOut = ends.map(([a, c], i) => (isExit[i] ? nav.nodes[exit(a) ? a : c].out : undefined));
@@ -105,7 +106,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   const lock = [0, 1].map((d) => nav.edges.map((e, i) => {
     if (!e.locked) return false;
     if (isExit[i]) return !!into[d][i];
-    if (e.kind !== "building_link") return true;
+    if (!link[i]) return true;
     return sealed(into[d][i]) || (!sealed(bld(ends[i][0])) && !sealed(bld(ends[i][1])));
   }));
   /** toll[d][i]: metres added to walking edge i that way for its door. An exit that only lets people out is no way in. */
@@ -114,7 +115,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   /** Metres added to edge i that way on p: its door, and on a step-free route what stops a wheelchair (ground.ts). */
   const extra = (d: number, i: number, p: Prefs) => toll[d][i] + (p.stairs === Infinity ? wheel[i] : 0);
   /** Edge i is room s's own locked door: a route that starts in s opens it from inside, with no card. */
-  const leaves = (s: number, i: number) => !!nav.edges[i].locked && space[s] && !!nav.nodes[s].spaceId && ends[i].includes(s) && !isExit[i] && nav.edges[i].kind !== "building_link";
+  const leaves = (s: number, i: number) => !!nav.edges[i].locked && space[s] && !!nav.nodes[s].spaceId && ends[i].includes(s) && !isExit[i] && !link[i];
   let g: Graph | undefined;
   const lms: (Landmarks | undefined)[] = []; // [usual, prefer outside]
   const weighed = new Map<string, Graph>(); // the last few Prefs: a route and its alternatives, without re-pricing each time

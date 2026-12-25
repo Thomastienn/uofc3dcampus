@@ -8,13 +8,13 @@ import * as THREE from "three";
 
 const node = (id: string, kind: NavNode["kind"], x: number, z: number): NavNode =>
   ({ id, kind, floorId: id.slice(0, id.lastIndexOf("/")), point: [x, z] });
-const edge = (from: string, to: string, kind: "walk" | "building_link" = "walk") => ({ from, to, kind, meters: 1, accessible: true });
-// Building A (x -5..5, z -5..5) has a door facing north (-z) and a link east to floor 2 of B.
-const a: NavGraph = { nodes: [node("A/F01/hall", "corridor", 0, 0), node("A/F01/exit", "exit", 0, -5), node("A/F01/link", "corridor", 4, 0)],
-  edges: [edge("A/F01/hall", "A/F01/exit")] };
+const edge = (from: string, to: string, kind: "walk" | "building_link" | "stair" = "walk") => ({ from, to, kind, meters: 1, accessible: true });
+// Building A (x -5..5, z -5..5) has a door facing north (-z), a link east to floor 2 of B, a stair both share and an elevator that opens on B.
+const a: NavGraph = { nodes: [node("A/F01/hall", "corridor", 0, 0), node("A/F01/exit", "exit", 0, -5), node("A/F01/link", "corridor", 4, 0), node("A/F01/car", "elevator", 4, 3), node("A/F01/car door", "door", 5, 3)],
+  edges: [edge("A/F01/hall", "A/F01/exit"), edge("A/F01/car", "A/F01/car door")] };
 const b: NavGraph = { nodes: [node("B/F02/link", "corridor", 7, 0)], edges: [] };
 const campus: NavGraph = { nodes: [node("outdoor/w1", "outdoor", 0, -12)],
-  edges: [edge("A/F01/exit", "outdoor/w1"), edge("A/F01/link", "B/F02/link", "building_link")] };
+  edges: [edge("A/F01/exit", "outdoor/w1"), edge("A/F01/link", "B/F02/link", "building_link"), edge("A/F01/hall", "B/F02/link", "stair"), edge("A/F01/car door", "B/F02/link", "building_link")] };
 const doors = findDoors(campus, [a, b], () => undefined);
 const out = doors.find((d) => !d.to)!;
 
@@ -34,7 +34,7 @@ function walk(world: { move: typeof nav.world.move }, t: ReturnType<typeof indoo
   return false;
 }
 
-test("doors come from the exits, and a link is a door on both floors", () => {
+test("doors come from the exits, and a link is a door on both floors, a shared stair or elevator none", () => {
   assert.equal(doors.length, 3);
   assert.deepEqual(out, { floor: "A/F01", at: { x: 0, z: -5 }, out: { x: 0, z: -1 }, inner: { x: 0, z: 0 } } satisfies Door);
   assert.deepEqual(doors.filter((d) => d.to).map((d) => [d.floor, d.to]), [["A/F01", "B/F02"], ["B/F02", "A/F01"]]);

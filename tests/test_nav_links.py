@@ -88,8 +88,8 @@ def test_a_stair_or_elevator_two_buildings_share_goes_on_in_the_next():
     for kind, step_free in (("stair", False), ("elevator", True)):
         two = [drawn(kind, 0, "A/F01"), drawn(kind, 1, "B/F02")]
         g, _, _ = bg.campus(graphs, ys, ways, {"A/F01": 1.0, "B/F02": 5.3}, lambda x, z: 1.0, shafts=two)
-        assert [(e["from"], e["to"], e["toBuildingId"], e["meters"], e["rise"], e["accessible"]) for e in g["edges"] if e["kind"] == "building_link"] \
-            == [(two[0][2], two[1][2], "B", 1.0, 4.3, step_free)]
+        assert [(e["from"], e["to"], e["kind"], e["meters"], e["rise"], e["accessible"]) for e in g["edges"] if "toBuildingId" in e] \
+            == [(two[0][2], two[1][2], kind, 1.0, 4.3, step_free)]
 
 
 def test_a_way_or_a_wall_between_two_buildings_read_by_eye(monkeypatch):

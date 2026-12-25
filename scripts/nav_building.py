@@ -55,8 +55,8 @@ class Graph:
 
 def by_hand(plans, floors, facts=MANUAL):
     """A building's plans with what was read by eye (data/graph_manual.json) in them: space kinds, stairs, elevators and
-    whole halls the data lacks, and each floor's `doors`, `steps` and `solid` lines and rooms `linked` to the next building.
-    floors: its layout entry's."""
+    whole halls the data lacks, and each floor's `doors`, `steps` and `solid` lines and rooms `linked` to the next building,
+    each with where. floors: its layout entry's."""
     kinds = {k["space"]: k["kind"] for k in facts["kinds"]}
     for f in (f for f in plans["floors"] if f["id"] in floors):
         xf = floors[f["id"]]
@@ -78,7 +78,7 @@ def by_hand(plans, floors, facts=MANUAL):
         f["doors"] = [d for d in facts["doors"] if d["space"].rsplit("/", 1)[0] == f["id"]]
         f["steps"] = {s["space"] for s in facts["steps"]}
         f["solid"] = [set(s["spaces"]) for s in facts["solid"]]
-        f["linked"] = {t["space"] for t in facts["links"]}
+        f["linked"] = [(t["space"], t["way"][0]) for t in facts["links"]]
     return plans
 
 
@@ -139,7 +139,7 @@ def build_floor(g, floor, xf, plan, usual, onward, guess=False, doors=(), outs=(
     def linked(on, without=frozenset()):
         """groups() of the nodes `on` and the walkable parts as joined by now, less those in `without`. A room `linked` to the
         next building is not cut off: it counts as joined to the largest part."""
-        away = {(rooms[s][1], max(every, key=lambda k: parts[k].area)) for s in floor.get("linked", ()) if s in rooms}
+        away = {(rooms[s][1], max(every, key=lambda k: parts[k].area)) for s, _ in floor.get("linked", ()) if s in rooms}
         return groups(g, ({n["id"] for n in on} | set(every)) - without, itertools.chain(((d, k) for k in every for d in joined[k]), away))
 
     def via(a, way, b, kind, **extra):
@@ -200,6 +200,9 @@ def build_floor(g, floor, xf, plan, usual, onward, guess=False, doors=(), outs=(
         if i in closed or any(i in (a, b) and (b >= len(vals) if j is None else j in (a, b)) and math.dist(at, t["at"]) < ONE_DOOR for a, b, *at in drawn):
             continue  # the outlines give it too: which gaps a trace of a scan leaves open changes with its other lines
         door(i, j if j is not None else len(vals) + min(every, key=lambda k: tight[k].distance(Point(t["at"]))), Point(t["at"]), **({"guess": True} if t.get("guess") else {}))
+    for s, at in floor.get("linked", ()):
+        if s in rooms:  # its door to the next building: nav_campus joins it to the hall there
+            g.edge(rooms[s][1], g.node(fid, at, "door"))
 
     # corridor to corridor: a door leaf in each doorway where two corridors' outlines meet (doors across a corridor);
     # open floor between them stays open, the walk is one part either way

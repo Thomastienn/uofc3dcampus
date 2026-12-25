@@ -53,15 +53,20 @@ type Plans = ReturnType<typeof plans>;
 
 const manual = json<{ walked: { floor: string; label: string }[]; links: (Omit<Known, "stairs"> & { floors: [string, string]; stairs?: string })[] }>("links_manual.json");
 
-const { kinds } = json<{ kinds: { space: string; label: string | null; kind: string }[] }>("graph_manual.json");
+type Read = { space: string; label: string | null };
+const { kinds, links: waysOut } = json<{ kinds: (Read & { kind: string })[]; links: Read[] }>("graph_manual.json");
 
 /** A floor as classify.ts looks at it. */
 export function side(p: Plans, id: string): Side {
   const { f, graph } = p.floor(id);
-  const known = new Set([...manual.walked.filter((w) => w.floor === id), ...kinds.filter((k) => k.kind === "corridor" && k.space.startsWith(id + "/"))].map((w) => w.label));
+  const read = [...kinds.filter((k) => k.kind === "corridor"), ...waysOut].filter((r) => r.space.startsWith(id + "/")); // its halls, and its rooms a way leads over from
+  const known = new Set([...manual.walked.filter((w) => w.floor === id), ...read].map((w) => w.label));
   return { walls: f.walls!, shell: f.shell!, areas: (f.areas ?? []).map((a) => a.label && known.has(a.label) ? { ...a, kind: "corridor" as const } : a),
     doors: graph.nodes.flatMap((n) => n.floorId === id && n.kind === "door" && n.rot != null ? [[...n.point, n.rot, n.w ?? 1] as [number, number, number, number]] : []) };
 }
+
+/** How far from a spot the middle of a link is, m. */
+const off = ([x, z]: [number, number], d: Door) => Math.hypot(x - (d.at.x + d.inner.x) / 2, z - (d.at.z + d.inner.z) / 2);
 
 /** Put the way through on both doors of every link. */
 export function findWays(p: Plans, doors: Door[]) {
@@ -69,7 +74,9 @@ export function findWays(p: Plans, doors: Door[]) {
   for (const d of doors) {
     const back = d.to && !d.way && doors.find((o) => leadsBack(d, o));
     if (!back) continue;
-    const m = manual.links.find(({ floors }) => floors.includes(d.floor) && floors.includes(d.to!));
+    // two floors may have several links: what is read by eye with an `at` is about the nearest one
+    const links = doors.filter((o) => o.floor === d.floor && o.to === d.to);
+    const m = manual.links.find(({ floors, at }) => floors.includes(d.floor) && floors.includes(d.to!) && (!at || links.every((o) => off(at, d) <= off(at, o))));
     if (m?.out && m.floors[0] !== d.floor) continue; // read from its first floor
     const way = meet(of(d.floor), of(d.to!), d.inner, d.at, p.floor(d.to!).y - p.floor(d.floor).y, m && { ...m, stairs: m.stairs && (m.stairs === d.floor ? "here" : "there") } as Known);
     if (!way) continue;

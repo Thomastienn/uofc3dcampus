@@ -131,7 +131,7 @@ export function devGraph({ scene, redraw }: Stage, campus: CampusScene, navGraph
     for (const e of c.edges) {
       const a = byId.get(e.from), z = byId.get(e.to);
       if (!a || !z) continue;
-      rgb.setHex(navColor[e.kind === "building_link" ? e.kind : a.kind === "exit" || z.kind === "exit" ? "exit" : "outdoor"]);
+      rgb.setHex(navColor[e.kind !== "walk" ? e.kind : a.kind === "exit" || z.kind === "exit" ? "exit" : "outdoor"]);
       ends.push([a, z]);
       col.push(...rgb.toArray(), ...rgb.toArray());
     }

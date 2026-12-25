@@ -68,13 +68,15 @@ def test_a_stair_read_to_have_steps_between_its_doors_is_no_step_free_way():
     assert flat() == {True} and flat(steps={"B/F01/1Y"}) == {False}
 
 
-def test_a_room_with_a_way_into_the_next_building_read_by_eye_gets_no_guessed_door(monkeypatch):
+def test_a_room_with_a_way_into_the_next_building_read_by_eye_gets_its_door_there_and_no_guessed_one(monkeypatch):
     apart = HALL, ("101", "room", 0, 2.3, 10, 8)
-    assert len(doors(built(*apart))) == 1 and not doors(built(*apart, linked={"B/F01/101"}))
+    assert [guess for *_, guess in doors(built(*apart))] == [True]
+    assert doors(built(*apart, linked=[("B/F01/101", [5, 8])])) == [("101", 5, 8, False)]
     graphs, ways, walks = two_buildings()
+    graphs["A"]["nodes"].append({"id": "A/F01/n2", "floorId": "A/F01", "point": [10, 1], "kind": "door"})
     ys = {"A/F01": 0.0, "B/F01": 1.0, "B/F02": 4.0}
-    link = {"space": "A/F01/n1", "to": "B/F01", "way": [[10, 1], [13, 1]], "why": ""}
+    link = {"space": "A/F01/s0", "to": "B/F01", "way": [[10, 1], [13, 1]], "why": ""}
     for steps in (True, False):
         monkeypatch.setitem(nav_campus.MANUAL, "links", [{**link, "steps": steps}])
         g, *_ = nav_campus.campus(graphs, ys, ways, ys, lambda x, z: 0.0)
-        assert [(e["from"], e["to"], e["meters"], e["rise"], e["accessible"]) for e in g["edges"] if e["kind"] == "building_link"] == [("A/F01/n1", "B/F01/n0", 5.0, 1.0, not steps)]
+        assert [(e["from"], e["to"], e["meters"], e["rise"], e["accessible"]) for e in g["edges"] if e["kind"] == "building_link"] == [("A/F01/n2", "B/F01/n0", 4.0, 1.0, not steps)]

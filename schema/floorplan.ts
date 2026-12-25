@@ -354,8 +354,8 @@ export interface NavEdge {
   room?: true;
   locked?: true; // through a door that needs a card or key (scripts/nav_access.py); absent = unknown, not proven open
   public?: true; // corridor along an OSM indoor=yes way or a line of the university's Indoor Routes map: the public walks through (scripts/nav_access.py); absent = unknown
-  /** For "building_link" edges: target building id, e.g. "SS" via the AD 199Z bridge. Its ends are corridor nodes, or the two stairs or
-   *  elevators of one the buildings share, or a room read by eye to lead over. */
+  /** Edges to another building: its id, e.g. "SS" via the AD 199Z bridge. A "building_link" joins corridor nodes, or the door of a room
+   *  read by eye to lead over; a "stair" or "elevator" the one the two buildings share. */
   toBuildingId?: string;
   /** A straight walk over open floor, a hall or a plaza, in sight all the way: nothing draws it as a way (scripts/nav_geometry.py cuts). */
   cut?: true;

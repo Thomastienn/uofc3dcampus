@@ -173,8 +173,8 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})
     the floor plans route those), exit -> nearest walkway edges, building_link edges between corridors of two buildings
     on one storey (floor heights ys {floor id: m above its building's ground floor} within SAME_Y) where their corridors
     meet (joints(); walks {floor id: (its corridors, rooms, stairs), world}; no walks: no links; apart {the two floors: a
-    corridor of one that does not lead to the other, however close}), up the stairs and elevators two
-    buildings share (nav_shafts.shared(); shafts: every one drawn), and by the `links` read by eye. Walkway nodes on a
+    corridor of one that does not lead to the other, however close}) and by the `links` read by eye, stair and elevator edges
+    where two buildings share one (nav_shafts.shared(); shafts: every one drawn). Walkway nodes on a
     bridge get their deck's world y (decks(); a way's LiDAR "deck" in m a.s.l. less datum, if datum is given), those in a
     tunnel go below the ground (bury()). Exit and
     building_link edges get their climb(): world {floor id: world y} on the building side, the walkway node's y (else
@@ -273,12 +273,12 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})
     for a, b in shared(shafts, ys, {e["from"] for e in climbs}, {e["to"] for e in climbs}):
         linked.add(frozenset((a, b)))
         (kind, p, _, fa), (_, q, _, fb) = at[a], at[b]
-        g.edge(a, b, "building_link", p.centroid.distance(q.centroid), kind == "elevator", toBuildingId=fb.split("/")[0], rise=round(world[fb] - world[fa], 2))
+        g.edge(a, b, kind, p.centroid.distance(q.centroid), kind == "elevator", toBuildingId=fb.split("/")[0], rise=round(world[fb] - world[fa], 2))
     for t in MANUAL["links"]:  # read by eye: from a room, stair or hall, over steps or not, to a hall of the next building
         fa, fb, way = t["space"].rsplit("/", 1)[0], t["to"], LineString(t["way"])
         if fb not in by_floor or fa.split("/")[0] not in graphs:
             continue
-        a = [n for n in graphs[fa.split("/")[0]]["nodes"] if n["id"] == t["space"]] or by_floor[fa]  # a hall has no node of its own
+        a = [n for n in graphs[fa.split("/")[0]]["nodes"] if n["floorId"] == fa and n["kind"] == "door" and n["point"] == t["way"][0]] or by_floor[fa]  # a hall gets no door for it
         a, b = (min(near, key=lambda n: math.dist(n["point"], p)) for near, p in ((a, t["way"][0]), (by_floor[fb], t["way"][-1])))
         linked.add(frozenset((a["id"], b["id"])))
         g.edge(a["id"], b["id"], "building_link", math.dist(a["point"], t["way"][0]) + way.length + math.dist(t["way"][-1], b["point"]),

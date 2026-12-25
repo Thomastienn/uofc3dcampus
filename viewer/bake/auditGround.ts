@@ -20,9 +20,8 @@ const STEEP = 1 / 8; // grade past which a walkway that is not steps is suspect
 const DOOR = 4; // m from an exit or OSM entrance: a path hitting a model there walks in through the door
 // confirmed step-free ramps (data/ramps.json, as RAMPS in scripts/build_graph.py): "floor|floor", sorted
 const RAMPS = new Set((read("data/ramps.json").ramps as { floors: string[] }[]).map((r) => [...r.floors].sort().join("|")));
-/** A climb that is step-free for a reason: such a ramp, an elevator two buildings share, or a door OSM says a wheelchair gets through. */
-const levelled = (a: NavNode, b: NavNode) => RAMPS.has([a.floorId, b.floorId].sort().join("|")) || a.kind === "elevator" && b.kind === "elevator"
-  || ["yes", "designated"].includes(a.osm?.wheelchair ?? "");
+/** A climb that is step-free for a reason: such a ramp, or a door OSM says a wheelchair gets through. */
+const levelled = (a: NavNode, b: NavNode) => RAMPS.has([a.floorId, b.floorId].sort().join("|")) || ["yes", "designated"].includes(a.osm?.wheelchair ?? "");
 
 const layout: Record<string, { status: string; center: [number, number]; floors: Record<string, { y: number }> }> = read("data/layout.json").buildings;
 /** World y of a floor (campus/floors.ts floorY at explode 1); undefined if the floor is not in layout.json. */

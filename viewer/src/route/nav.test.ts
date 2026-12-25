@@ -282,6 +282,12 @@ test("a card door at an exit or into a sealed building is one way: going in need
   // the link into sealed AD needs the card one way only
   assert.ok(go(at("SS/F1/a", "SS/F1"), at("AD/F1/r", "AD/F1"), best)!.cost >= LOCKED);
   assert.deepEqual(go(at("AD/F1/r", "AD/F1"), at("SS/F1/a", "SS/F1"), best)!.nodes.map((n) => n.id), ["AD/F1/r", "AD/F1/c", "SS/F1/a"]);
+  // so does a stair the two share, here the one way between them
+  const shared = building(true), [stair] = shared.edges.splice(6);
+  shared.edges.push({ ...stair, kind: "stair", rise: 4, accessible: false });
+  const up = navigator(shared)(at("SS/F1/a", "SS/F1"), at("AD/F1/r", "AD/F1"), best)!;
+  assert.deepEqual([up.cost >= LOCKED, up.entries.map((e) => e.b), up.stairs], [true, ["AD"], 1]);
+  assert.ok(navigator(shared)(at("AD/F1/r", "AD/F1"), at("SS/F1/a", "SS/F1"), best)!.cost < LOCKED);
 });
 
 test("an exit that only lets people out is left by, never gone in by; an emergency exit only when it saves more than EMERGENCY", () => {

@@ -32,7 +32,7 @@ Rooms left with no edges are listed so they can be fixed by hand.
 
 Then data/graph/campus.json joins the buildings: OSM walkways (data/osm_paths.json, from
 `fetch_osm.py paths`; not indoor=yes ones, bridge nodes at deck height `y`), plazas crossed straight (nav_plazas.py), exit -> nearest walkway edges, and building_link edges where the corridors
-of two buildings meet on one storey (bridges, tunnels), up the stairs and elevators two buildings share, and where one was read by eye. What OSM says about the walk (kerbs, steps,
+of two buildings meet on one storey (bridges, tunnels) or a way was read by eye, and stair and elevator edges where two buildings share one. What OSM says about the walk (kerbs, steps,
 crossings, surface, wheelchair; data/osm_all.json) goes along as raw tags: nav_osm.py. Walks across an area the university lists
 as closed for construction (data/map_layers.json) get `closed`: nav_closed.py.
 """
@@ -208,14 +208,14 @@ def main(ids):
                                    nav_plazas.plazas(every["elements"], build_layout.to_world, prints), [p.buffer(-0.5) for p in prints] + nav_plazas.fences(every["elements"], build_layout.to_world), shafts, apart)
     graph["osmDay"] = every["fetched"]
     for e in graph["edges"]:  # a link into a secured building is one of its ways in
-        if e["kind"] == "building_link" and {e["from"].split("/")[0], e["toBuildingId"]} & secured:
+        if "toBuildingId" in e and {e["from"].split("/")[0], e["toBuildingId"]} & secured:
             e["locked"] = True
     nav_closed.mark(graph["edges"], {n["id"]: n["point"] for g in (graph, *placed.values()) for n in g["nodes"]}, closed_areas(json.loads((DATA / "map_layers.json").read_text())["layers"]))
     for b, n in was.items():
         if len(placed[b]["nodes"]) != n:
             (DATA / "graph" / f"{b}.json").write_text(json.dumps(placed[b], separators=(",", ":")))
     (DATA / "graph" / "campus.json").write_text(json.dumps(graph, separators=(",", ":")))
-    links = Counter(frozenset((e["from"].split("/")[0], e["toBuildingId"])) for e in graph["edges"] if e["kind"] == "building_link")
+    links = Counter(frozenset((e["from"].split("/")[0], e["toBuildingId"])) for e in graph["edges"] if "toBuildingId" in e)
     no_exit = sorted(b for b, bg in placed.items() if not any(n["kind"] == "exit" for n in bg["nodes"]))
     print(f"campus: {len(ways)} OSM ways, {snapped}/{exits} exits on a walkway, {sum(links.values())} building links: "
           + ", ".join("-".join(sorted(k)) + (f" x{v}" if v > 1 else "") for k, v in sorted(links.items(), key=lambda t: sorted(t[0]))))

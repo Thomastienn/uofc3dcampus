@@ -81,7 +81,7 @@ class Graph:
     def _doors(self, edges):
         """toll: metres more for a door that needs a card, one that only lets people out, or an alarmed exit."""
         a, b, bld = self.a, self.b, self.building
-        exits, link = self.node_kind == "exit", self.kind == "building_link"
+        exits, link = self.node_kind == "exit", np.array(["toBuildingId" in e for e in edges])
         is_exit = (exits[a] != exits[b]) & (bld[a] == bld[b]) & ~self.outdoor
         into = [np.where(link, bld[b], np.where(is_exit & exits[a], bld[a], "")), np.where(link, bld[a], np.where(is_exit & exits[b], bld[b], ""))]
         locked = np.array([bool(e.get("locked")) for e in edges])
