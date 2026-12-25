@@ -1,7 +1,8 @@
 {
- "note": "Read by eye, 2026-12-21 and 2026-12-25, off the university's own plans (floorplans/<ID>.pdf) where the parser or the tracer gets them wrong, and its Indoor Building Routes map of 2025-11-04 (scripts/fetch_indoor_routes.py). Read by scripts/build_graph.py only. kinds: what a space is, for walking. shafts: a stair or elevator the plans draw at world metres [x east, z south] on these floors but data/<ID>.json lacks. doors: a room's door onto a corridor. steps: a stair of a scanned floor whose doors on that floor have steps between them. solid: two spaces the plan draws open to each other that are not. halls: a floor the plan draws without rooms or corridors (instead: its one outline), whose corridors are these lines, so many metres wide. exits: the door to outside a map has `at` a spot, the floor it opens on (null: it leads in nowhere), where the plan draws it if elsewhere (door), and, where the app's ground is not the real one, how many metres the ground outside is over the floor behind the door (rise). gaps: corridors of two buildings up to so many metres apart that are one way.",
+ "note": "Read by eye, 2026-12-21 and 2026-12-25, off the university's own plans (floorplans/<ID>.pdf) where the parser or the tracer gets them wrong, and its Indoor Building Routes map of 2025-11-04 (scripts/fetch_indoor_routes.py). Read by scripts/build_graph.py only. kinds: what a space is, for walking. shafts: a stair or elevator the plans draw at world metres [x east, z south] on these floors but data/<ID>.json lacks. doors: a room's door onto a corridor, or onto the room `to`. steps: a stair of a scanned floor whose doors on that floor have steps between them. links: the way, over steps or not, from a room to a hall of the next building on the same storey. solid: two spaces the plan draws open to each other that are not. halls: a floor the plan draws without rooms or corridors (instead: its one outline), whose corridors are these lines, so many metres wide. exits: the door to outside a map has `at` a spot, the floor it opens on (null: it leads in nowhere), where the plan draws it if elsewhere (door), and, where the app's ground is not the real one, how many metres the ground outside is over the floor behind the door (rise). gaps: corridors of two buildings up to so many metres apart that are one way.",
  "kinds": [
   {"space": "TFDL/F02/s10", "label": "209", "kind": "corridor", "why": "drawn as a room; it is the bridge to HNSC, which the Indoor Building Routes map runs its 02 line along"},
+  {"space": "HNSC/F1/s6", "label": "141", "kind": "corridor", "why": "open floor in front of elevator 140X and rooms 140U, 142V and 144V: the plan draws no wall to 120Z, only the red line where two numbers meet"},
   {"space": "HNSC/F2/s72", "label": "220", "kind": "corridor", "why": "open floor between 204Z and the double doors to 230Z: the plan draws no wall to 204Z and 210Z, only the red line where two numbers meet"},
   {"space": "HNSC/F3/s48", "label": "318", "kind": "corridor", "why": "open floor between the bridges 304Z and 310Z: the plan draws no wall to them, only the red line where two numbers meet"},
   {"space": "HNSC/F3/s70", "label": "301Y", "kind": "corridor", "why": "a ramp, not a flight: drawn 21 m long with no treads, beside the eight risers of 300Y, from the south entrance up to 318"},
@@ -39,7 +40,33 @@
   {"space": "EDC/F01/m1", "label": null, "at": [222.0, 141.7], "why": "the stair or elevator opens on the hall beside it, on the floor 01 plan"},
   {"space": "EDC/F01/m2", "label": null, "at": [244.8, 164.0], "why": "the stair or elevator opens on the hall beside it, on the floor 01 plan"},
   {"space": "EDC/F01/m3", "label": null, "at": [256.3, 155.8], "why": "the stair or elevator opens on the hall beside it, on the floor 01 plan"},
-  {"space": "EDC/F01/m4", "label": null, "at": [249.8, 163.5], "why": "the stair or elevator opens on the hall beside it, on the floor 01 plan"}
+  {"space": "EDC/F01/m4", "label": null, "at": [249.8, 163.5], "why": "the stair or elevator opens on the hall beside it, on the floor 01 plan"},
+  {"space": "HNSC/F1/s18", "label": "119X", "at": [44.1, 15.6], "why": "the scan draws the car's door in its south wall, on lobby 110Z"},
+  {"space": "HNSC/F1/s39", "label": "111V", "at": [39.2, 14.7], "why": "the scan draws the door's swing in 117Z"},
+  {"space": "HNSC/F2/s52", "label": "219X", "at": [44.1, 15.5], "why": "the scan draws the car's door in its south wall, on lobby 210Z"},
+  {"space": "HNSC/F2/s53", "label": "217X", "at": [46.4, 14.2], "why": "the scan draws the car's door in its south wall, on lobby 210Z"},
+  {"space": "HNSC/F4/s41", "label": "417X", "at": [46.6, 14.1], "why": "the scan draws the car's door in its south wall, on lobby 410Z"},
+  {"space": "HNSC/F4/s64", "label": "419X", "at": [44.1, 15.5], "why": "the scan draws the car's door in its south wall, on lobby 410Z"},
+  {"space": "HNSC/F4/s66", "label": "444V", "at": [94.0, -27.0], "why": "the scan draws the door's swing in 441Z"},
+  {"space": "MTH/F1/s5", "label": "124Y", "at": [348.3, 111.7], "why": "the scan draws four risers from the stair's landing up to 112Z, with no wall across"},
+  {"space": "MTH/F1/s16", "label": "125V", "at": [374.8, 114.8], "why": "the scan draws the door at the end of 125Z, onto a flight down into the plant room"},
+  {"space": "MTH/F1/s40", "label": "100Y", "at": [374.4, 170.1], "why": "the scan draws the door's swing in the stair"},
+  {"space": "MTH/F2/s11", "label": "224X", "at": [352.5, 118.8], "why": "the scan draws the car's door in its east wall, on 212Z"},
+  {"space": "MTH/F2/s14", "label": "216", "at": [356.2, 125.4], "why": "the scan draws a folding grille, folded in its niche, along the whole front on 212Z"},
+  {"space": "MTH/F3/s31", "label": "300Y", "at": [379.0, 167.5], "why": "the scan draws the door's swing in the stair"},
+  {"space": "MTH/F4/s2", "label": "424Y", "at": [341.5, 115.2], "why": "the scan draws the door's swing in the stair"},
+  {"space": "MTH/F4/s37", "label": "400Y", "at": [379.7, 167.7], "why": "the scan draws the door's swing in the stair"},
+  {"space": "MTH/F4/s39", "label": "404X", "at": [374.1, 158.5], "why": "the scan draws the car's door in its east wall, on 412Z"},
+  {"space": "MTH/F4/s42", "label": "424X", "at": [351.8, 118.5], "why": "the scan draws the car's door in its east wall, on 412Z"},
+  {"space": "ENE/F1/s27", "label": "131C", "to": "ENE/F1/s13", "at": [-183.8, -210.8], "why": "the scan draws a sliding door onto 131"},
+  {"space": "ENE/F1/s28", "label": "131B", "to": "ENE/F1/s13", "at": [-182.7, -210.8], "why": "the scan draws a sliding door onto 131"},
+  {"space": "ENE/F1/s29", "label": "131A", "to": "ENE/F1/s13", "at": [-179.2, -210.8], "why": "the scan draws a sliding door onto 131"},
+  {"space": "ENE/F1/s30", "label": "130V", "at": [-171.7, -206.0], "why": "the scan draws the door's swing in 120Z"},
+  {"space": "ENE/F1/s34", "label": "101X", "at": [-180.0, -173.4], "why": "the scan draws the car's door in its east wall, on 100Z"},
+  {"space": "ENE/F2/s54", "label": "201X", "at": [-180.0, -173.1], "why": "the scan draws the car's door in its east wall, on 200Z"},
+  {"space": "ENE/F2/s55", "label": "200X", "at": [-180.0, -170.6], "why": "the scan draws the car's door in its east wall, on 200Z"},
+  {"space": "ENE/F3/s19", "label": "300X", "at": [-179.8, -170.6], "why": "the scan draws the car's door in its east wall, on 300Z"},
+  {"space": "ENE/F3/s20", "label": "301X", "at": [-179.8, -173.0], "why": "the scan draws the car's door in its east wall, on 300Z"}
  ],
  "halls": [
   {"floor": "EDC/F01", "instead": "EDC/F01/s0", "wide": 2.4, "lines": [
@@ -53,7 +80,14 @@
  ],
  "steps": [
   {"space": "HNSC/F3/s69", "label": "300Y", "why": "eight risers between the south entrance and 304Z"},
-  {"space": "HNSC/F3/s71", "label": "303Y", "why": "four risers between 300 and the ramp 301Y"}
+  {"space": "HNSC/F3/s71", "label": "303Y", "why": "four risers between 300 and the ramp 301Y"},
+  {"space": "MTH/F1/s5", "label": "124Y", "why": "four risers between the stair's landing and 112Z"}
+ ],
+ "links": [
+  {"space": "ENE/F1/s2", "label": "134", "to": "ENG/F01", "way": [[-168.3, -269.5], [-166.1, -269.5]], "steps": true, "why": "flight 138Y, five risers from the lounge up to hall 115Z of the next building; both plans draw it"},
+  {"space": "ENE/F1/s2", "label": "134", "to": "ENG/F01", "way": [[-168.3, -252.1], [-166.1, -252.1]], "steps": true, "why": "flight 136Y, five risers from the lounge up to hall 115Z of the next building; both plans draw it"},
+  {"space": "ENE/F1/s2", "label": "134", "to": "ENG/F01", "way": [[-168.3, -234.4], [-166.1, -234.4]], "steps": true, "why": "flight 134Y, five risers from the lounge up to hall 115Z of the next building; both plans draw it"},
+  {"space": "ENE/F1/s2", "label": "134", "to": "ENG/F01", "way": [[-170.2, -225.2], [-176.1, -225.2], [-176.1, -223.5], [-168.3, -223.5]], "steps": false, "why": "the ramp the scan draws at the lounge's south end, back on itself, up to hall 115Z of the next building"}
  ],
  "solid": [
   {"spaces": ["ENG/FB1/s21", "ENG/FB1/s43"], "why": "the line between room 33 and stair 35Y is the underside of the seating steps, not an opening (the architects' section, docs/explore.md); room 33 is entered from the south corridor"}

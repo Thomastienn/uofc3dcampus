@@ -270,6 +270,15 @@ def campus(graphs, ys, ways, world, ground, datum=None, walks=None, osm=({}, {})
         linked.add(frozenset((a, b)))
         (kind, p, _, fa), (_, q, _, fb) = at[a], at[b]
         g.edge(a, b, "building_link", p.centroid.distance(q.centroid), kind == "elevator", toBuildingId=fb.split("/")[0], rise=round(world[fb] - world[fa], 2))
+    for t in MANUAL["links"]:  # read by eye: from a room down a flight or a ramp to a hall of the next building
+        fa, fb, way = t["space"].rsplit("/", 1)[0], t["to"], LineString(t["way"])
+        if fb not in by_floor or fa.split("/")[0] not in graphs:
+            continue
+        a = next(n for n in graphs[fa.split("/")[0]]["nodes"] if n["id"] == t["space"])
+        b = min(by_floor[fb], key=lambda n: math.dist(n["point"], t["way"][-1]))
+        linked.add(frozenset((a["id"], b["id"])))
+        g.edge(a["id"], b["id"], "building_link", math.dist(a["point"], t["way"][0]) + way.length + math.dist(t["way"][-1], b["point"]),
+               not t["steps"], toBuildingId=fb.split("/")[0], rise=round(world[fb] - world[fa], 2))
     # a door no source maps stands in only where a building could not be entered otherwise
     for b in {v.split("/")[0] for pair in linked for v in pair}:
         made = {n["id"] for n in graphs[b]["nodes"] if n["kind"] == "exit" and n.get("guess")}

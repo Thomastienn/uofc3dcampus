@@ -103,6 +103,7 @@ def outlines(floor, xf):
     if floor.get("walls"):  # traced halls overlap across a thin wall and run on inside a thick one: what the cut leaves there is no hall
         cut = walk.difference(walled(floor, xf, THIN))
         walk = cut.intersection(cut.buffer(-DOOR_MIN / 2, join_style="mitre").buffer(DOOR_MIN / 2 + 0.01, join_style="mitre"))
+        walk = walk.buffer(0)  # areas only: where two outlines only touch, the overlay leaves a line
     return spaces, walk, [p for p in shapely.get_parts(walk) if p.area > 1]
 
 

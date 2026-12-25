@@ -49,6 +49,9 @@ OPEN_M = 0.6  # free space narrower than this (wall cavities, furniture gaps) is
 DOOR_M = 1.0  # doorways up to this wide close when the floor shrinks by half of it: one core per room
 SNAP_M = 1.8  # a label printed on furniture or a wall moves this far at most to reach a room core
 WALL_M = 1.4  # shortest straight line kept as a wall
+COARSE = 0.07  # m per pixel, a scan coarser than this (ENE, LSIH) shows a thin wall
+FAINT = 190    # as light as this. So are desks and seats there: such a line is a wall only between two spaces,
+BESIDE_M = 0.5  # looked for this far to each side
 SIMPLIFY_M = 0.2
 GROW_M = 0.2  # spaces stop at the wall's inner line; grow them so neighbours meet within build_graph's WALL gap
 SHAFT_M = 3.0  # stairs/elevators also cover this square on their number: wells are all tread lines, and
@@ -218,10 +221,33 @@ def trace(img, labels, mpx, allowed=None, areas=()):
             if len(poly) > 2:
                 rooms[name] = poly.tolist()
 
-    lines = cv2.HoughLinesP(((ink | glass) & inside).astype(np.uint8) * 255, 1, np.pi / 360, 25,
-                            minLineLength=WALL_M / mpx, maxLineGap=2)
-    walls = [] if lines is None else [tuple(map(int, l)) for l in lines.reshape(-1, 4)]
+    walls = straight((ink | glass) & inside, mpx)
+    if mpx > COARSE:
+        walls += parting(straight((gray < FAINT) & ~zone & inside, mpx), walls, np.where(inside, owner, -1), mpx)
     return rooms, walls
+
+
+def straight(mask, mpx):
+    """The straight lines in it, WALL_M or longer: [(x0, y0, x1, y1) px]."""
+    lines = cv2.HoughLinesP(mask.astype(np.uint8) * 255, 1, np.pi / 360, 25, minLineLength=WALL_M / mpx, maxLineGap=2)
+    return [] if lines is None else [tuple(map(int, l)) for l in lines.reshape(-1, 4)]
+
+
+def parting(lines, walls, owner, mpx):
+    """Those of `lines` that part two spaces, or one from outside, and are not in `walls` yet. owner: pixel -> space, -1 outside the
+    building, 0 for what is no floor (a wall, a desk)."""
+    known, out = np.zeros(owner.shape, np.uint8), []
+    for x0, y0, x1, y1 in walls:
+        cv2.line(known, (x0, y0), (x1, y1), 1, 3)
+    for l in lines:
+        a, b = np.array(l[:2], float), np.array(l[2:], float)
+        at, aside = a + np.linspace(0.1, 0.9, 9)[:, None] * (b - a), (b - a)[::-1] * (1, -1) / math.dist(a, b) * BESIDE_M / mpx
+        on, left, right = (m[tuple(np.clip(np.rint(at + s * aside).astype(int)[:, ::-1], 0, np.array(m.shape) - 1).T)]
+                           for m, s in ((known, 0), (owner, 1), (owner, -1)))
+        if ((left != right) & (left * right != 0)).mean() > 0.8 and on.mean() < 0.5:
+            out.append(l)
+            cv2.line(known, l[:2], l[2:], 1, 3)
+    return out
 
 
 @functools.cache

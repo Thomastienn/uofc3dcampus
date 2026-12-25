@@ -54,7 +54,8 @@ class Graph:
 
 def by_hand(plans, floors, facts=MANUAL):
     """A building's plans with what was read by eye (data/graph_manual.json) in them: space kinds, stairs, elevators and
-    whole halls the data lacks, and each floor's `doors`, `steps` and `solid` lines. floors: its layout entry's."""
+    whole halls the data lacks, and each floor's `doors`, `steps` and `solid` lines and rooms `linked` to the next building.
+    floors: its layout entry's."""
     kinds = {k["space"]: k["kind"] for k in facts["kinds"]}
     for f in (f for f in plans["floors"] if f["id"] in floors):
         xf = floors[f["id"]]
@@ -76,6 +77,7 @@ def by_hand(plans, floors, facts=MANUAL):
         f["doors"] = [d for d in facts["doors"] if d["space"].rsplit("/", 1)[0] == f["id"]]
         f["steps"] = {s["space"] for s in facts["steps"]}
         f["solid"] = [set(s["spaces"]) for s in facts["solid"]]
+        f["linked"] = {t["space"] for t in facts["links"]}
     return plans
 
 
@@ -125,8 +127,10 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
         return next((k for k in every if about[k].contains(mid)), None)
 
     def linked(on, without=frozenset()):
-        """groups() of the nodes `on` and the walkable parts as joined by now, less those in `without`."""
-        return groups(g, ({n["id"] for n in on} | set(every)) - without, ((d, k) for k in every for d in joined[k]))
+        """groups() of the nodes `on` and the walkable parts as joined by now, less those in `without`. A room `linked` to the
+        next building is not cut off: it counts as joined to the largest part."""
+        away = {(rooms[s][1], max(every, key=lambda k: parts[k].area)) for s in floor.get("linked", ()) if s in rooms}
+        return groups(g, ({n["id"] for n in on} | set(every)) - without, itertools.chain(((d, k) for k in every for d in joined[k]), away))
 
     def via(a, way, b, kind, **extra):
         """Edges a -> b through new nodes at the bends `way`."""
@@ -185,7 +189,10 @@ def build_floor(g, floor, xf, guess=False, doors=(), outs=()):
             room_door(i, j, mid, ang, wide)
             drawn.append((i, int(j), mid.x, mid.y))
 
-    for t in floor.get("doors", ()):  # read by eye, off the traced outlines: straight across to the nearest corridor
+    for t in floor.get("doors", ()):  # read by eye, off the traced outlines: to the room it names, else to the nearest corridor
+        if "to" in t:
+            room_door(keys.index(t["space"]), keys.index(t["to"]), Point(t["at"]), 0)
+            continue
         d = g.node(fid, t["at"], "door")
         g.edge(rooms[t["space"]][1], d)
         joined[min(every, key=lambda k: tight[k].distance(Point(t["at"])))].append(d)
