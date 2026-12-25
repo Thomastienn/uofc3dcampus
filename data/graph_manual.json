@@ -48,12 +48,22 @@
   {"space": "HNSC/F4/s41", "label": "417X", "at": [46.6, 14.1], "why": "the scan draws the car's door in its south wall, on lobby 410Z"},
   {"space": "HNSC/F4/s64", "label": "419X", "at": [44.1, 15.5], "why": "the scan draws the car's door in its south wall, on lobby 410Z"},
   {"space": "HNSC/F4/s66", "label": "444V", "at": [94.0, -27.0], "why": "the scan draws the door's swing in 441Z"},
-  {"space": "MTH/F1/s5", "label": "124Y", "at": [348.3, 111.7], "why": "the scan draws four risers from the stair's landing up to 112Z, with no wall across"},
   {"space": "MTH/F1/s16", "label": "125V", "at": [374.8, 114.8], "why": "the scan draws the door at the end of 125Z, onto a flight down into the plant room"},
   {"space": "MTH/F1/s40", "label": "100Y", "at": [374.4, 170.1], "why": "the scan draws the door's swing in the stair"},
-  {"space": "MTH/F2/s11", "label": "224X", "at": [352.5, 118.8], "why": "the scan draws the car's door in its east wall, on 212Z"},
+  {"space": "MTH/F1/s4", "label": "126", "to": "MTH/F1/s5", "at": [338.1, 116.9], "why": "the scan draws the door in its east wall, onto stair 124Y"},
+  {"space": "MTH/F1/s8", "label": "121", "at": [355.8, 114.7], "why": "the scan draws the door's swing in the room, on 112Z"},
+  {"space": "MTH/F1/s47", "label": "124VA", "to": "MTH/F1/s14", "at": [349.0, 119.1], "why": "the scan draws the door in its north wall, onto 124"},
+  {"space": "MTH/F2/s19", "label": "212", "at": [357.4, 130.1], "why": "the scan draws the lecture hall's two doors, their swings in 212Z"},
+  {"space": "MTH/F2/s19", "label": "212", "at": [363.3, 140.5], "why": "the scan draws the lecture hall's two doors, their swings in 212Z"},
+  {"space": "MTH/F2/s51", "label": "206B", "at": [370.9, 163.9], "why": "the scan draws a sliding door"},
   {"space": "MTH/F2/s14", "label": "216", "at": [356.2, 125.4], "why": "the scan draws a folding grille, folded in its niche, along the whole front on 212Z"},
   {"space": "MTH/F3/s31", "label": "300Y", "at": [379.0, 167.5], "why": "the scan draws the door's swing in the stair"},
+  {"space": "MTH/F3/s3", "label": "324Y", "at": [341.8, 115.0], "why": "the scan draws the door's swing in the stair"},
+  {"space": "MTH/F3/s33", "label": "324X", "at": [352.6, 118.4], "why": "the scan draws the car's door in its east wall, on 312Z"},
+  {"space": "MTH/F3/s25", "label": "312W", "at": [359.6, 130.9], "why": "the scan draws an open entrance at each end, on 312Z"},
+  {"space": "MTH/F3/s25", "label": "312W", "at": [363.7, 138.3], "why": "the scan draws an open entrance at each end, on 312Z"},
+  {"space": "MTH/F4/s6", "label": "424", "at": [350.4, 117.0], "why": "the scan draws the suite's main door, its swing in 412Z"},
+  {"space": "MTH/F4/s24", "label": "412W", "at": [363.7, 138.3], "why": "the scan draws an open entrance at each end, on 412Z"},
   {"space": "MTH/F4/s2", "label": "424Y", "at": [341.5, 115.2], "why": "the scan draws the door's swing in the stair"},
   {"space": "MTH/F4/s37", "label": "400Y", "at": [379.7, 167.7], "why": "the scan draws the door's swing in the stair"},
   {"space": "MTH/F4/s39", "label": "404X", "at": [374.1, 158.5], "why": "the scan draws the car's door in its east wall, on 412Z"},
@@ -106,7 +116,10 @@
   {"space": "ENE/F1/s2", "label": "134", "to": "ENG/F01", "way": [[-170.2, -225.2], [-176.1, -225.2], [-176.1, -223.5], [-168.3, -223.5]], "steps": false, "why": "the ramp the scan draws at the lounge's south end, back on itself, up to hall 115Z of the next building"}
  ],
  "solid": [
-  {"spaces": ["ENG/FB1/s21", "ENG/FB1/s43"], "why": "the line between room 33 and stair 35Y is the underside of the seating steps, not an opening (the architects' section, docs/explore.md); room 33 is entered from the south corridor"}
+  {"spaces": ["ENG/FB1/s21", "ENG/FB1/s43"], "why": "the line between room 33 and stair 35Y is the underside of the seating steps, not an opening (the architects' section, docs/explore.md); room 33 is entered from the south corridor"},
+  {"spaces": ["MTH/F1/m0", "MTH/F1/s17"], "why": "room 113 lies under the flight"},
+  {"spaces": ["MTH/F1/m0", "MTH/F1/s20"], "why": "the scan draws a wall along the flight"},
+  {"spaces": ["MTH/F2/m0", "MTH/F2/s6"], "why": "room 223 lies under the flight"}
  ],
  "exits": [
   {"at": [-151.31, -49.82], "floor": "MSC/F02", "rise": 0, "why": "vestibule 285Z of the floor 02 plan; the Indoor Building Routes map marks an 02 entrance, OSM says level 1 and wheelchair yes; the LiDAR ground at the door is 3.7 m over floor 01"},

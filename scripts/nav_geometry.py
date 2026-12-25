@@ -1,5 +1,6 @@
 """Floor plan geometry for the navigation graph: page -> world points, straight and shortest walks, shared walls, treads."""
 
+import itertools
 import math
 
 import numpy as np
@@ -18,6 +19,8 @@ CUT_SLACK = 1.15  # a walk this many times the straight line across open floor g
 CUT_SAVES = 2.0  # m, and only when that saves this much
 CUT_LONG = 60.0  # m, longest straight line across open floor
 LOOK = 400  # candidate spots per space when looking for one that sees all its doors
+CORNER = math.radians(50)  # a side of an outline ends where it turns by more than this
+SIDE = 2.2  # m, shortest open side of a room with several: a double door is no wider
 
 
 def sees(area, p, q):
@@ -116,13 +119,21 @@ def on_top(host, ps):
     return [q for q in ps if host.contains(q.representative_point()) and host.intersection(q).area > 0.5 * q.area]
 
 
-def walls(a, b_grown):
+def sides(line):
+    """An outline cut at its corners: its sides of SIDE or more, or the line itself where there are not two."""
+    c = shapely.get_coordinates(line.simplify(0.15))
+    way = np.arctan2(*np.diff(c, axis=0).T[::-1])
+    at = np.nonzero(np.abs((np.diff(way) + math.pi) % (2 * math.pi) - math.pi) > CORNER)[0] + 1
+    out = [s for i, j in zip([0, *at], [*at, len(c) - 1]) if (s := LineString(c[i:j + 1])).length >= SIDE]
+    return out if len(out) > 1 else [line]
+
+
+def walls(a, b_grown, apart=False):
     """Stretches of a's outline inside b_grown (b buffered by WALL or OPEN), longest first:
-    [(length m, midpoint, wall angle atan2(dz, dx) at the midpoint)]."""
+    [(length m, midpoint, wall angle atan2(dz, dx) at the midpoint)]. apart: each of its sides() alone."""
     out = []
-    for g in shapely.get_parts(shapely.line_merge(a.boundary.intersection(b_grown))):
-        if g.geom_type != "LineString" or g.is_empty:
-            continue
+    found = [g for g in shapely.get_parts(shapely.line_merge(a.boundary.intersection(b_grown))) if g.geom_type == "LineString" and not g.is_empty]
+    for g in itertools.chain.from_iterable(map(sides, found)) if apart else found:
         h = g.length / 2
         p, q = g.interpolate(max(0.0, h - 0.1)), g.interpolate(h + 0.1)
         out.append((g.length, g.interpolate(h), math.atan2(q.y - p.y, q.x - p.x)))

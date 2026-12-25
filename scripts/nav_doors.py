@@ -142,7 +142,7 @@ def openings(spaces, walk, solid=Polygon()):
     plan, floor_walk = shapely.STRtree([p for _, p in spaces]), side(walk, cors)
     cor, tree = walk.buffer(OPEN).difference(solid), shapely.STRtree(rooms)
     for i, p in enumerate(rooms):
-        for run in walls(p, cor):
+        for run in walls(p, cor, apart=not (stair[i] or lift[i])):  # a room open to the hall on several sides is entered from each
             if run[0] >= DOOR_MIN:
                 yield i, None, run[1], run[2], doorway(plan, side(p), floor_walk, *run, strict=stair[i], stair=stair[i]) and run[0]
         for j in tree.query(p.buffer(OPEN)):
