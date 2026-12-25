@@ -35,15 +35,17 @@ const { meet } = await import("./live.ts"), { left } = await import("./share.ts"
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 const still = (x: number) => ({ x, z: 0, floor: null, still: true });
 const kept = () => JSON.parse(at.kept.get("room") ?? "null") as (News & { people: { key: string }[] }) | null;
-function fresh(t: TestContext) {
+/** A test with a room, a clock and a device of its own; Meet is closed before they go. */
+const live = (name: string, f: (t: TestContext) => Promise<void>) => test(name, async (t) => {
   t.mock.timers.enable({ apis: ["Date", "setTimeout", "setInterval"], now: 1_800_000_000_000 });
-  meet.close();
   store.clear(), tab.clear();
   (at = roomHere()), (dialled = []), (down = false);
-}
+  await f(t);
+  meet.close();
+  await settle();
+});
 
-test("nothing goes out before the user shares; then one link holds them", async (t) => {
-  fresh(t);
+live("nothing goes out before the user shares; then one link holds them", async () => {
   meet.start();
   assert.deepEqual([meet.get().ask, meet.get().id, dialled.length], [true, "", 0]);
   meet.share("Ana", still(5));
@@ -52,8 +54,7 @@ test("nothing goes out before the user shares; then one link holds them", async 
   assert.deepEqual([news!.you, news!.people[0].name, sharing, dialled], [1, "Ana", true, [`wss://map.example/api/meet/${id}?new=food`]]);
 });
 
-test("stopping takes the user out and lets them watch; closing ends it for them", async (t) => {
-  fresh(t);
+live("stopping takes the user out and lets them watch; closing ends it for them", async (t) => {
   meet.start(), meet.share("", still(5));
   await settle();
   meet.stop();
@@ -69,8 +70,7 @@ test("stopping takes the user out and lets them watch; closing ends it for them"
   assert.equal(dialled.length, 1);
 });
 
-test("a dropped line is dialled again, and the user is the same person", async (t) => {
-  fresh(t);
+live("a dropped line is dialled again, and the user is the same person", async (t) => {
   meet.start(), meet.share("Ana", still(5));
   await settle();
   const { id } = meet.get();
@@ -85,8 +85,7 @@ test("a dropped line is dialled again, and the user is the same person", async (
   assert.deepEqual([meet.get().lost, meet.get().news!.people.length, meet.get().news!.you, dialled.at(-1)], [false, 1, 1, `wss://map.example/api/meet/${id}`]);
 });
 
-for (const [how, end] of [["stopping", () => meet.stop()], ["closing Meet", () => meet.close()]] as const) test(`${how} while the line is down still takes the user out once it is back`, async (t) => {
-  fresh(t);
+for (const [how, end] of [["stopping", () => meet.stop()], ["closing Meet", () => meet.close()]] as const) live(`${how} while the line is down still takes the user out once it is back`, async (t) => {
   meet.start(), meet.share("Ana", still(5));
   await settle();
   await at.enter({ send() {}, close() {}, serializeAttachment() {}, deserializeAttachment: () => null }, null); // a friend, so the room goes on
@@ -99,8 +98,7 @@ for (const [how, end] of [["stopping", () => meet.stop()], ["closing Meet", () =
   assert.deepEqual([kept()!.people, meet.get().leaving], [[], false]);
 });
 
-test("a reloaded page goes on sharing; a new tab asks first, as the same person", async (t) => {
-  fresh(t);
+live("a reloaded page goes on sharing; a new tab asks first, as the same person", async () => {
   meet.start(), meet.share("Ana", still(5));
   await settle();
   const { id } = meet.get(), mine = store.get("campusfinder.meet")!, { key } = JSON.parse(mine);
@@ -122,8 +120,7 @@ test("a reloaded page goes on sharing; a new tab asks first, as the same person"
   assert.equal(kept()!.people[0].key, key);
 });
 
-test("a link to a meeting that is over says so", async (t) => {
-  fresh(t);
+live("a link to a meeting that is over says so", async () => {
   meet.join("AAAAAAAAAAAAAAAAAAAAAA");
   await settle();
   assert.deepEqual([meet.get().ended, meet.get().ask, OVER], ["over", false, 4404]);
