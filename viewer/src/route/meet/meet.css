@@ -38,10 +38,16 @@
 .ui-ask:focus {
   outline: none;
 }
-/* Explore 3D has no column of cards: under its top row */
+/* Explore 3D has no column of cards: in the middle at the top, on a phone over the Enter button */
 .ui-meet-chip.explore {
-  position: fixed;
-  top: calc(env(safe-area-inset-top) + 4.5rem);
-  right: var(--spacing-3);
-  z-index: 5;
+  position: absolute;
+  top: max(var(--spacing-4), env(safe-area-inset-top));
+  left: 50%;
+  translate: -50%;
+}
+@media (max-width: 640px) {
+  .ui-meet-chip.explore {
+    top: auto;
+    bottom: calc(max(18dvh, 9rem) + 4rem);
+  }
 }
