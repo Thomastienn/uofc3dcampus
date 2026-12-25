@@ -2,5 +2,17 @@
  "SA/F03": {"to": "SA/F02", "shift": [37.846, 11.381],
             "why": "stair 343Y = 243Y and elevator 319X = 241X (renumbered); the two agree within 0.3 m"},
  "SB/FB2": {"to": "SB/FB1", "shift": [25.631, 44.078],
-            "why": "elevator 024X = 24X, the only shaft both floors share"}
+            "why": "elevator 024X = 24X, the only shaft both floors share"},
+ "KNA/FB1": {"to": "KNA/F01", "shift": [3.16, -9.01],
+            "why": "its page stands 5.9 m off: moved, stairs 01Y, 02Y, 28Y, 64Y and 81Y lie on 101Y, 114Y, 128Y, 164Y and 181Y, and 31% of its walls on walls of floor 01 (8% before)"},
+ "RC/F02": {"to": "RC/F01", "shift": [43.51, 28.08],
+            "why": "its page stands 11 m off: moved, stairs 202Y and 203Y lie on 111Y and 147Y, and 44% of the walls on walls (9% before)"},
+ "DTC/F01": {"to": "DTC/F02", "shift": [-16.28, -7.33],
+            "why": "its page stands 8.1 m off floors 02 to 06, which agree: moved, 3 stairs and 4 elevators lie on those of floor 02, and 29% of the walls on walls (11% before)"},
+ "OVC/F02": {"to": "OVC/F01", "shift": [3.15, -1.88],
+            "why": "its page stands 4.6 m off: moved, elevator 208X lies on 108X and stairs 250Y and 251Y touch 50Y and 51Y, and 29% of the walls on walls (10% before)"},
+ "MEB/F07": {"to": "MEB/F06", "shift": [8.43, 15.59],
+            "why": "the penthouse page stands 22 m off: moved, elevator 703X lies on 604X, and 58% of the walls on walls (3% before)"},
+ "ENF/FB2": {"to": "ENF/FB1", "shift": [-0.01, 0.02],
+            "why": "its page stands 1.3 m off: moved, elevators 018X and 025X lie on 18X and 25X, and 38% of the walls on walls (16% before)"}
 }

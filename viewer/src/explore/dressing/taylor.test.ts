@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Built, BuiltFloor } from "../../campus/scene";
 import { inside } from "../../geometry.ts";
@@ -8,7 +9,7 @@ import { well } from "../stairs/wells.ts";
 import { dress, type P } from "./dressing.ts";
 import { taylor, VOID } from "./taylor.ts";
 import { PODS, w } from "./taylorPods.ts";
-import { AMPHITHEATRE } from "./taylorStairs.ts";
+import { AMPHITHEATRE, MAIN, MAIN_SPACE } from "./taylorStairs.ts";
 
 // data/props.json TI/F01: stairs, the lift and the entrances, then doors of rooms on the atrium (world metres).
 const POINTS: P[] = [[-92.25, -132.18], [-100, -117.72], [-82.62, -140.08], [-72.2, -138.69], [-112.31, -115.7],
@@ -34,10 +35,11 @@ test("no obstacle covers a stair, lift, entrance or door", () => {
 });
 
 test("the main stair is climbed east, the way it is drawn", () => {
-  const { line } = well(taylor.climbs!({ kind: "stair", x: -92.25, z: -132.18, rot: 0 })!, "TI/F01", "TI/F02", 4);
+  const plan = JSON.parse(readFileSync(new URL("../../../../data/TI.json", import.meta.url), "utf8")).floors.find((f: { id: string }) => f.id === "TI/F01");
+  assert.equal(plan.spaces.find((s: { id: string }) => s.id === MAIN_SPACE)?.label, "132Y", "bake.ts finds it by this space");
+  const { line } = well(MAIN, "TI/F01", "TI/F02", 4);
   const near = ([x, , z]: number[], p: P) => Math.hypot(x - p[0], z - p[1]) < 0.2;
   assert.ok(near(line[1], w(3.4, 18.25)) && near(line.at(-2)!, w(13.64, 18.25)), JSON.stringify(line));
-  assert.equal(taylor.climbs!({ kind: "stair", x: -80.92, z: -141.97, rot: 0 }), undefined);
 });
 
 test("obstacles do not overlap each other or the storefront glass", () => {

@@ -1,5 +1,5 @@
 {
- "note": "Read by eye, 2026-12-21, off the university's own plans (floorplans/<ID>.pdf) where the parser or the tracer gets them wrong, and its Indoor Building Routes map of 2025-11-04 (scripts/fetch_indoor_routes.py). Read by scripts/build_graph.py only. kinds: what a space is, for walking. shafts: a stair or elevator the plans draw at world metres [x east, z south] on these floors but data/<ID>.json lacks. doors: a room's door onto a corridor. halls: a floor the plan draws without rooms or corridors (instead: its one outline), whose corridors are these lines, so many metres wide. gaps: corridors of two buildings up to so many metres apart that are one way.",
+ "note": "Read by eye, 2026-12-21, off the university's own plans (floorplans/<ID>.pdf) where the parser or the tracer gets them wrong, and its Indoor Building Routes map of 2025-11-04 (scripts/fetch_indoor_routes.py). Read by scripts/build_graph.py only. kinds: what a space is, for walking. shafts: a stair or elevator the plans draw at world metres [x east, z south] on these floors but data/<ID>.json lacks. doors: a room's door onto a corridor. solid: two spaces the plan draws open to each other that are not. halls: a floor the plan draws without rooms or corridors (instead: its one outline), whose corridors are these lines, so many metres wide. gaps: corridors of two buildings up to so many metres apart that are one way.",
  "kinds": [
   {"space": "TFDL/F02/s10", "label": "209", "kind": "corridor", "why": "drawn as a room; it is the bridge to HNSC, which the Indoor Building Routes map runs its 02 line along"},
   {"space": "HNSC/F2/s79", "label": "200C", "kind": "corridor", "why": "traced around the west end of corridor 202Z, whose double doors open on the bridge to TFDL; the Indoor Building Routes map runs its 02 line through it"},
@@ -68,6 +68,9 @@
     [[256.23, 160.75], [260.87, 168.74]],
     [[247.26, 165.96], [251.9, 173.95]]],
    "why": "the floor 01 plan draws walls as lines, with no room or corridor coloured; the lines are the 01 routes of the Indoor Building Routes map"}
+ ],
+ "solid": [
+  {"spaces": ["ENG/FB1/s21", "ENG/FB1/s43"], "why": "the line between room 33 and stair 35Y is the underside of the seating steps, not an opening (the architects' section, docs/explore.md); room 33 is entered from the south corridor"}
  ],
  "gaps": [
   {"floors": ["TFDL/F02", "HNSC/F2"], "meters": 3.3, "why": "the bridge meets the traced HNSC wall at an angle, 2.4 m off at the nearest; the Indoor Building Routes map runs its 02 line across"},

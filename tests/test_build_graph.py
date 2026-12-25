@@ -631,6 +631,15 @@ def test_mathison_hall_is_entered_through_its_hall_not_through_rooms():
     assert set(lift) <= reached(g, next(n["id"] for n in g["nodes"] if n["kind"] == "exit"))
 
 
+def test_no_way_leads_through_the_seating_steps_of_the_engineering_hall():
+    g, at = built("ENG", "ENG/FB1")
+    stair, room = at["35Y"], at["33"]
+    doors = {n["id"] for n in g["nodes"] if n["kind"] == "door"}
+    beside = lambda n: {x for e in g["edges"] if n in (e["from"], e["to"]) for x in (e["from"], e["to"])} & doors  # noqa: E731
+    assert not beside(stair) & beside(room)
+    assert stair in reached(g, room)
+
+
 def test_hand_read_facts_name_spaces_and_floors_that_exist():
     m = nav_building.MANUAL
     for r in m["kinds"] + m["doors"]:

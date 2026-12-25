@@ -2,9 +2,8 @@
 // the heights of the floors stay where data/ has them. A dressing only says what an edge is made of (glass, an open gallery)
 // and draws finishes and furniture on top. The Engineering hall (explore/hall) also changes the plan and has its own path.
 import * as THREE from "three";
-import type { BoxProp, Point } from "../../../../schema/floorplan";
+import type { Point } from "../../../../schema/floorplan";
 import type { Built, BuiltFloor } from "../../campus/scene";
-import { STAIR } from "../hall/plan.ts";
 import { Parts } from "../hall/parts.ts";
 import { shellStart } from "../indoor/walking/partitions.ts";
 import { alongPieces, CLEAR, RAIL, type Piece, type Tall } from "../indoor/tallData.ts";
@@ -29,8 +28,6 @@ export interface Dressing {
   obstacles(level: number): P[][];
   /** Whether the dressing draws the plan's column or stair at x, z itself, on the floor at `level`. */
   replaces?(x: number, z: number, level: number): boolean;
-  /** A stair the sources show climbing otherwise than the plan's guess, as it is drawn here. The same object each time. */
-  climbs?(p: BoxProp): BoxProp | undefined;
   /** Whether it has its own lamps at x, z, so the plain ceiling bars go. */
   lamps?(x: number, z: number, level: number): boolean;
   /** Solid and glass faces, world metres, heights above floor 01. `level`: the floor walked. `holes`: the stairwells open in a floor. */
@@ -38,9 +35,6 @@ export interface Dressing {
 }
 
 const DRESSINGS: Record<string, Dressing> = { TFDL: library, MSC: foodCourt, TI: taylor };
-/** A building's stair as it is climbed: as the hall it stands in draws it. */
-export const climbed = (code: string, p: BoxProp) =>
-  code === "ENG" && Math.hypot(p.x + 129.26, p.z + 275.52) < 0.5 ? STAIR : DRESSINGS[code]?.climbs?.(p) ?? p;
 
 const pieces = (edges: Edge[]): Piece[] => edges.flatMap(({ line }) => line.slice(1).map((b, i): Piece => [...line[i], ...b, 0, 0]));
 

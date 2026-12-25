@@ -51,6 +51,13 @@ test("no treads on any floor: a marked guess, two flights along the longer side,
   assert.ok(far[0].uz < -0.99, "the door at the other end turns it round");
 });
 
+test("a stair comes out where the floor above has it, though the door is nearer the other way", () => {
+  const long: Point[] = [[0, 0], [1.5, 0], [1.5, 12], [0, 12]], end: Point[] = [[0, 8], [1.5, 8], [1.5, 12], [0, 12]];
+  const up = (above: Point[]) => climbs([well("1", [], "2", { poly: long, doors: [[0.7, 12]] }), well("2", [], undefined, { poly: above, doors: [[0.7, 0]] })]).get("1")!.run;
+  assert.ok(up(long)[0].uz < -0.99, "from door to door where it can come out anywhere");
+  assert.ok(up(end)[0].uz > 0.99, "up to the end the floor above has it at");
+});
+
 test("a guessed stair starts on the door's side, or on the right with the door in the middle, alike on every floor", () => {
   const first = (x: number) => { const doors: Point[] = [[x, 6]], all = climbs([well("1", [], "2", { doors }), well("2", [], "3", { doors }), well("3", [], undefined, { doors })]); return ["1", "2"].map((id) => side(all.get(id)!.run[0])); };
   assert.deepEqual([first(0.5), first(2.5)], [[0, 0], [1, 1]]);
