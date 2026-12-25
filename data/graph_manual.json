@@ -1,5 +1,5 @@
 {
- "note": "Read by eye, 2026-12-21 and 2026-12-25, off the university's own plans (floorplans/<ID>.pdf) where the parser or the tracer gets them wrong, and its Indoor Building Routes map of 2025-11-04 (scripts/fetch_indoor_routes.py). Read by scripts/build_graph.py only. kinds: what a space is, for walking. shafts: a stair or elevator the plans draw at world metres [x east, z south] on these floors but data/<ID>.json lacks. doors: a room's door onto a corridor, or onto the room `to`. steps: a stair of a scanned floor whose doors on that floor have steps between them. links: the way, over steps or not, from a room to a hall of the next building on the same storey. solid: two spaces the plan draws open to each other that are not. halls: a floor the plan draws without rooms or corridors (instead: its one outline), whose corridors are these lines, so many metres wide. exits: the door to outside a map has `at` a spot, the floor it opens on (null: it leads in nowhere), where the plan draws it if elsewhere (door), and, where the app's ground is not the real one, how many metres the ground outside is over the floor behind the door (rise). gaps: corridors of two buildings up to so many metres apart that are one way.",
+ "note": "Read by eye, 2026-12-21 and 2026-12-25, off the university's own plans (floorplans/<ID>.pdf) where the parser or the tracer gets them wrong, and its Indoor Building Routes map of 2025-11-04 (scripts/fetch_indoor_routes.py). Read by scripts/build_graph.py only. kinds: what a space is, for walking. shafts: a stair or elevator the plans draw at world metres [x east, z south] on these floors but data/<ID>.json lacks. doors: a room's door onto a corridor, or onto the room `to`. steps: a stair of a scanned floor whose doors on that floor have steps between them. links: the way, over steps or not, from a room to a hall of the next building on the same storey. solid: two spaces with no way between them, that the plan draws open to each other or a wall apart. halls: a floor the plan draws without rooms or corridors (instead: its one outline), whose corridors are these lines, so many metres wide. exits: the door to outside a map has `at` a spot, the floor it opens on (null: it leads in nowhere), where the plan draws it if elsewhere (door), and, where the app's ground is not the real one, how many metres the ground outside is over the floor behind the door (rise). gaps: corridors of two buildings up to so many metres apart that are one way.",
  "kinds": [
   {"space": "TFDL/F02/s10", "label": "209", "kind": "corridor", "why": "drawn as a room; it is the bridge to HNSC, which the Indoor Building Routes map runs its 02 line along"},
   {"space": "HNSC/F1/s6", "label": "141", "kind": "corridor", "why": "open floor in front of elevator 140X and rooms 140U, 142V and 144V: the plan draws no wall to 120Z, only the red line where two numbers meet"},
@@ -107,7 +107,9 @@
   {"space": "ENE/F3/s12", "label": "323B", "to": "ENE/F3/s9", "at": [-182.4, -181.2], "why": "the scan draws a sliding door onto 323"},
   {"space": "ENE/F3/s13", "label": "323A", "to": "ENE/F3/s9", "at": [-179.1, -181.2], "why": "the scan draws a sliding door onto 323"},
   {"space": "ENE/FB1/s16", "label": "27A", "to": "ENE/FB1/s12", "at": [-177.7, -195.4], "why": "the scan draws the door in its north wall, onto 27"},
-  {"space": "ENE/FB1/s20", "label": "11", "at": [-183.4, -176.8], "why": "the scan draws the door in its west wall, on 11Z"}
+  {"space": "ENE/FB1/s20", "label": "11", "at": [-183.4, -176.8], "why": "the scan draws the door in its west wall, on 11Z"},
+  {"space": "MT/F02/s20", "label": "203Y", "at": [73.7, 65.5], "why": "the foot of its short flight is open to the passage beside it"},
+  {"space": "MT/F01/s41", "label": "137V", "to": "MT/F01/s25", "at": [80.9, 46.9], "why": "the scan draws the door in its east wall, onto 126"}
  ],
  "halls": [
   {"floor": "EDC/F01", "instead": "EDC/F01/s0", "wide": 2.4, "lines": [
@@ -123,7 +125,8 @@
   {"space": "HNSC/F1/s33", "label": "101Y", "why": "a flight between its landing and that of 102Y"},
   {"space": "HNSC/F3/s69", "label": "300Y", "why": "eight risers between the south entrance and 304Z"},
   {"space": "HNSC/F3/s71", "label": "303Y", "why": "four risers between 300 and the ramp 301Y"},
-  {"space": "MTH/F1/s5", "label": "124Y", "why": "four risers between the stair's landing and 112Z"}
+  {"space": "MTH/F1/s5", "label": "124Y", "why": "four risers between the stair's landing and 112Z"},
+  {"space": "MT/FB1/s35", "label": null, "why": "a flight of eleven risers between hall 10Z and the hall south of it, beside ramp 11Z"}
  ],
  "links": [
   {"space": "ENE/F1/s2", "label": "134", "to": "ENG/F01", "way": [[-168.3, -269.5], [-166.1, -269.5]], "steps": true, "why": "flight 138Y, five risers from the lounge up to hall 115Z of the next building; both plans draw it"},
@@ -132,7 +135,8 @@
   {"space": "ENE/F1/s2", "label": "134", "to": "ENG/F01", "way": [[-170.2, -225.2], [-176.1, -225.2], [-176.1, -223.5], [-168.3, -223.5]], "steps": false, "why": "the ramp the scan draws at the lounge's south end, back on itself, up to hall 115Z of the next building"}
  ],
  "solid": [
-  {"spaces": ["ENG/FB1/s21", "ENG/FB1/s43"], "why": "the line between room 33 and stair 35Y is the underside of the seating steps, not an opening (the architects' section, docs/explore.md); room 33 is entered from the south corridor"}
+  {"spaces": ["ENG/FB1/s21", "ENG/FB1/s43"], "why": "the line between room 33 and stair 35Y is the underside of the seating steps, not an opening (the architects' section, docs/explore.md); room 33 is entered from the south corridor"},
+  {"spaces": ["MT/F01/s2", "MT/F01/s43"], "why": "139Z is the way out of stair 104Y; the scan draws a solid wall between it and lobby 120Z"}
  ],
  "exits": [
   {"at": [-151.31, -49.82], "floor": "MSC/F02", "rise": 0, "why": "vestibule 285Z of the floor 02 plan; the Indoor Building Routes map marks an 02 entrance, OSM says level 1 and wheelchair yes; the LiDAR ground at the door is 3.7 m over floor 01"},
@@ -161,6 +165,8 @@
   {"at": [-163.5, -217.39], "door": [-163.2, -216.0], "floor": "ENE/F1", "rise": 0, "why": "the double door in the east wall of 131Z on Block E's floor 1 plan, where the Indoor Building Routes map ends its 01 line at an 01 entrance; OSM says level 1. OSM's footprint puts it at Block G, whose floor B1 has a stair there"},
   {"at": [233.9, -166.7], "floor": "ST/FB1", "why": "OSM says level 0, as it does for the other doors of floor B1, and the LiDAR ground is at that floor's height; on floor 01 the walkway to MS runs over it"},
   {"at": [83.43, 90.46], "floor": "MFH/FM1", "rise": 0, "why": "corridor 1480Z of the floor M1 plan ends at it and OSM says level 0.5; the LiDAR ground is at the height of floor M1. On floor 01 it would open into room 171"},
+  {"at": [86.8, 35.1], "floor": "MT/F01", "rise": 0, "why": "the outer double doors of vestibule 140Z on the floor 01 plan, at the east end of lobby 120Z; OpenStreetMap's covered walk along the tower (w1323366080) passes 0.5 m in front of them. No map has a door of this building"},
+  {"at": [54.7, 54.0], "floor": "MT/F01", "why": "the outer double doors of vestibule 119Z on the floor 01 plan, at the west end of lobby 120Z. No map has a door of this building"},
   {"at": [133.26, 109.85], "floor": null, "why": "a door of floor 02 onto a roof: no way leads to it"},
   {"at": [382.63, 95.34], "floor": "MTH/F2", "rise": 0, "why": "the main doors, vestibule 225Z of the floor 2 plan; the Indoor Building Routes map marks an 02 entrance; the plaza outside is one storey over the ground on the west (photos, models/MTH/refpack/REFS.md)"},
   {"at": [-52.2, -467.1], "floor": "MEB/F02", "rise": 0, "why": "the main door, under the canopy in front of vestibule 200Z of the floor 02 plan: a photo of 2020 has its forecourt level with it (models/MEB/refpack/REFS.md). No map has a door of this building"},

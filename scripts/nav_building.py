@@ -217,8 +217,10 @@ def build_floor(g, floor, xf, plan, usual, onward, guess=False, doors=(), outs=(
     here = lambda: (n for n in g.nodes if n["floorId"] == fid)  # noqa: E731
     find = linked(here())
     close = sorted((parts[a].distance(parts[b]), a, b) for a, b in itertools.combinations(every, 2) if parts[a].distance(parts[b]) < WALL)
+    part_of = {s["id"]: hall(p.representative_point()) for s, p in spaces if s["kind"] in WALK}
+    shut = [{part_of.get(s) for s in pair} for pair in floor.get("solid", ())]
     for _, a, b in close:
-        if find(a) != find(b):
+        if find(a) != find(b) and {a, b} not in shut:
             length, mid, _ = max(shared_wall(parts[a], parts[b].buffer(WALL)), shared_wall(parts[b], parts[a].buffer(WALL)),
                                  key=lambda t: t[0])
             if length >= DOOR_MIN:

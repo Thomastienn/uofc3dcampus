@@ -41,11 +41,13 @@ from floorplan_semantics import ROOM_LABEL, SUFFIX_KIND  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 AREAS = json.loads((DATA / "trace_manual.json").read_text())["floors"]  # {floor id: {number, "open" or "none": [two corners or a ring, page points]}}
+BARE = {"stair": "stair", "corridor": "corridor", "room": "unknown"}  # the kind of an area read by eye that has no number
 INK = 160  # grey below this is a drawn line
 LINE = 230  # any linework, light grey too: outlines parts of a building joined only by light lines (MTH)
 GLASS_M = 0.15  # light grey this thick is a glass wall (MTH); thinner it marks a void, a row of seats or a change of floor
 RED = 50  # red over green and blue: a line of the plan's own red, or that over a grey one
 SWING_M = 0.4  # free space this wide and closed off but on one side is the swing of a door
+LEAF_M = 0.3  # the leaf and the arc of a door are drawn thinner than this, a wall with the gaps beside it is not
 OPEN_M = 0.6  # free space narrower than this (wall cavities, furniture gaps) is not floor
 DOOR_M = 1.0  # doorways up to this wide close when the floor shrinks by half of it: one core per room
 SNAP_M = 1.8  # a label printed on furniture or a wall moves this far at most to reach a room core
@@ -54,7 +56,8 @@ GROW_M = 0.2  # spaces stop at the wall's inner line; grow them so neighbours me
 SHAFT_M = 3.0  # stairs/elevators also cover this square on their number: wells are all tread lines, and
                # the number sits in the same spot every storey, so the floors' shafts overlap (build_graph links)
 HALL_M2 = 4.0  # unlabelled free floor kept as a walkable space when its core (floor shrunk by DOOR_M) is this big
-OUTLINE_GAP_M = 2.0  # entrances and gaps in the outer wall up to this wide still close the building outline
+SPECK_M2 = 0.05  # a core smaller than this is no floor of its own but a doorway a little wider than DOOR_M: it goes to the spaces beside it
+OUTLINE_GAP_M = 2.0 # entrances and gaps in the outer wall up to this wide still close the building outline
 CLIP_M = 1.5  # above ground, floor counts only this near an OSM building: light site lines (MTH plaza) enclose outdoor areas too
 OCR_WORD = re.compile(r"^(\d?)\d\d[A-Z]{0,2}$")  # "34", "124VA", "300RF"; group 1 is the storey digit
 
@@ -135,9 +138,10 @@ def lay_by_hand(owner, names, areas, solid, mpx):
             keep = size * mpx ** 2 >= HALL_M2
             keep[np.argmax(size)] |= size.any() and not isinstance(name, int)
             rim |= had & (cv2.dilate(keep[part].astype(np.uint8), disk(OPEN_M, mpx)) == 0)  # its own corners stay
-    if laid.any():  # the rest goes with the area that cut it off: a box ends at the wall, the swing of a door goes on past it
-        iy, ix = ndimage.distance_transform_edt(~laid, return_distances=False, return_indices=True)
-        owner[rim] = owner[iy, ix][rim]
+    if laid.any():  # the rest goes with the area that cut it off: a box ends at the wall, the swing of a door goes on past it. Behind a wall it is nobody's
+        part, _ = ndimage.label(rim, np.ones((3, 3)))
+        far, (iy, ix) = ndimage.distance_transform_edt(~laid, return_indices=True)
+        owner[rim] = np.where(np.isin(part, part[far * mpx < LEAF_M]), owner[iy, ix], 0)[rim]
 
 
 def trace(img, labels, mpx, allowed=None, areas=()):
@@ -175,8 +179,8 @@ def trace(img, labels, mpx, allowed=None, areas=()):
             k = np.argmin((xs + x0 - x) ** 2 + (ys + y0 - y) ** 2)
             by_core.setdefault(core_id[ys[k] + y0, xs[k] + x0], []).append((name, x, y))
     # unlabelled cores (corridors, halls whose number OCR missed) stay as int keys: routes pass through them
-    names = [n for ls in by_core.values() for n, _, _ in ls] + [c for c in np.nonzero(np.bincount(core_id.ravel()) * mpx ** 2 >= HALL_M2)[0].tolist()
-                                                             if c and c not in by_core]
+    size = np.bincount(core_id.ravel()) * mpx ** 2
+    names = [n for ls in by_core.values() for n, _, _ in ls] + [c for c in np.nonzero(size >= HALL_M2)[0].tolist() if c and c not in by_core]
     seed = np.zeros(ink.shape, np.int32)  # core pixel -> 1-based index into names
     for c, ls in by_core.items():
         ys, xs = np.nonzero(core_id == c)
@@ -186,6 +190,7 @@ def trace(img, labels, mpx, allowed=None, areas=()):
     lut = np.zeros(core_id.max() + 1, np.int32)
     lut[[c for c in names if isinstance(c, int)]] = [i + 1 for i, c in enumerate(names) if isinstance(c, int)]
     seed = np.where(seed > 0, seed, lut[core_id])
+    cores &= (seed > 0) | (size >= SPECK_M2)[core_id]
     # every free pixel joins the nearest core in its own connected free area (never across a wall: a door's swing is its
     # room's, though the hall's core lies nearer to it, past the arc)
     area, owner = ndimage.label(free)[0], np.zeros(ink.shape, np.int32)
@@ -257,9 +262,9 @@ def trace_floor(floor, fit):
     if not texts:
         labels, printed = ocr_labels(crop)
         crop = np.where(printed[..., None], 255, crop).astype(np.uint8)  # a number is no wall: it cuts a narrow hall in two
-        misread = {name: said for name, said in by_hand.items() if not said or isinstance(said, str)}
-        labels = {misread.get(name, name): at for name, at in labels.items() if misread.get(name, name)}
         label_ids = {name: (None, to_pt(x, y)) for name, (x, y) in labels.items()}
+    misread = {name: said for name, said in by_hand.items() if not said or isinstance(said, str)}
+    labels, label_ids = ({misread.get(name, name): at for name, at in d.items() if misread.get(name, name)} for d in (labels, label_ids))
     if not labels:
         return False
     areas = [(name, [to_px(x, y) for x, y in ([s[0], [s[1][0], s[0][1]], s[1], [s[0][0], s[1][1]]] if len(s) == 2 else s)])
@@ -284,8 +289,8 @@ def trace_floor(floor, fit):
                            "shapeIds": [], "polygon": polygon, "centroid": [rnd(v) for v in centre],
                            "areaM2": rnd(area * fit["mpp"] ** 2, 2)})
             continue
-        bare = name in ("stair", "corridor")  # read by eye, without a number
-        kind = name if bare else SUFFIX_KIND.get(name[-1])
+        bare = BARE.get(name.split()[0])
+        kind = bare or SUFFIX_KIND.get(name[-1])
         label_id, at = label_ids.get(name, (None, [rnd(v) for v in centre]))  # a number OCR missed, read by eye
         spaces.append({"id": f"{floor['id']}/s{len(spaces)}", "label": None if bare else name, "kind": kind or "unknown",
                        "kindSource": "manual" if bare else "suffix" if kind else "none", "shapeIds": [],
