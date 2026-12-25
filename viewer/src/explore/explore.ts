@@ -270,8 +270,10 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       const code = along(world.grid, p, { x: -Math.sin(p.yaw), z: -Math.cos(p.yaw) }, 45);
       const next = code && campus.get(code) ? code : null;
       if (next !== ahead) { ahead = next; sync(); }
-      const up = night && lookingUpAt(night, camera.getWorldDirection(new Vector3()), (to) => exteriors.reach(new Ray(camera.position, to), AIR) < AIR);
-      if (up !== above) { above = up; sync(); }
+      // named once the view rests: a ray past every building is too dear for each frame of a turn
+      const rests = settling <= 0;
+      const up = night && lookingUpAt(night, camera.getWorldDirection(new Vector3()), (to) => rests && exteriors.reach(new Ray(camera.position, to), AIR) < AIR);
+      if (up !== above && (rests || above)) { above = rests ? up : null; sync(); }
     }
     if (inside && !(asked && Math.hypot(p.x - asked.x, p.z - asked.z) < 0.5)) {
       asked = { x: p.x, z: p.z };
