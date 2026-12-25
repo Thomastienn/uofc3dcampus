@@ -1,33 +1,46 @@
-// Which floors a walker may be on or see soon: behind the doors and links near them, and up and down the nearest stairs. Pure.
+// Which floors a walker may be on or see soon: behind the doors near them, through the links one after another, and up and down the nearest stairs. Pure.
 import type { Door } from "../doors";
 import type { Point } from "../motion";
+import { open } from "../links/passage.ts";
 import { inBox, type Well } from "../stairs/wells.ts";
 
 type Stairs = { up: Well[]; down: Well[] };
-/** Metres to a door at which the floor behind it is made ready, and let go again, and how many at once. Indoors far enough that a
- * link is open before it is seen: a floor takes a second or two. */
-const INDOORS = { load: 60, free: 75, most: 3 }, OUTDOORS = { load: 30, free: 45, most: 2 };
-/** Metres to a stair at which the floors it leads to are made ready, let go again, and drawn. */
-const STAIRS = { load: 16, free: 30, seen: 7 };
+/** Metres to a door at which the floor behind it is made ready, and let go again, and how many at once. Indoors far enough that a link is open before it is seen:
+ * a floor takes a second or two. As many as links lead to (seven at most, at ENC): one left out is a wall across an open way. */
+const INDOORS = { load: 60, free: 75, most: Infinity }, OUTDOORS = { load: 30, free: 45, most: 2 };
+/** Metres to a stair at which the floors it leads to are made ready, let go again, and drawn, and how many at once besides those behind links. */
+const STAIRS = { load: 16, free: 30, seen: 7, most: 2 };
 const STAY = 8; // m a floor made ready counts as nearer
 
+type Away = Map<string, number>;
+const nearest = (at: Away, most: number) => [...at].sort((a, b) => a[1] - b[1]).slice(0, most);
 
-const near = (d: Door, p: Point, r: number) => Math.abs(d.at.x - p.x) < r && Math.abs(d.at.z - p.z) < r;
+/** Metres to the floors behind the links of `from`, and on through the open ways of those: one looks through several buildings at once. */
+function linked(from: string, doors: Door[], p: Point, reach: (id: string) => number): Away {
+  const at: Away = new Map(), next = [{ id: from, p, m: 0 }];
+  for (const { id, p, m } of next) for (const d of doors) {
+    if (d.floor !== id || !d.to || d.to === from) continue;
+    const away = m + Math.hypot(d.at.x - p.x, d.at.z - p.z);
+    if (away >= Math.min(reach(d.to), at.get(d.to) ?? Infinity)) continue;
+    at.set(d.to, away);
+    if (open(d)) next.push({ id: d.to, p: d.at, m: away });
+  }
+  return at;
+}
 
 /** The floors to keep ready, nearest first. `floor`: the one walked, null outdoors. `has(id)`: it is kept already, and is let go of later than it is asked for. */
 export function ahead(floor: { id: string; stairs: Stairs } | null, doors: Door[], p: Point, has: (id: string) => boolean): string[] {
-  const { load, free, most } = floor ? INDOORS : OUTDOORS, at = new Map<string, number>();
-  const add = (id: string, away: number) => at.set(id, Math.min(away - (has(id) ? STAY : 0), at.get(id) ?? Infinity)); // between two doors, not back and forth
-  for (const d of doors) {
-    if (!near(d, p, free) || (floor ? !d.to || d.floor !== floor.id : d.to)) continue;
-    const id = d.to ?? d.floor, away = Math.hypot(d.at.x - p.x, d.at.z - p.z);
-    if (away < (has(id) ? free : load)) add(id, away);
+  const { load, free, most } = floor ? INDOORS : OUTDOORS, reach = (id: string) => (has(id) ? free : load), at: Away = floor ? linked(floor.id, doors, p, reach) : new Map(), climbed: Away = new Map();
+  if (!floor) for (const d of doors) {
+    const away = Math.hypot(d.at.x - p.x, d.at.z - p.z);
+    if (!d.to && away < reach(d.floor)) at.set(d.floor, Math.min(away, at.get(d.floor) ?? Infinity));
   }
+  for (const [id, away] of at) if (has(id)) at.set(id, away - STAY); // between two doors, not back and forth
   if (floor) for (const w of [...floor.stairs.up, ...floor.stairs.down]) {
     const id = w.to === floor.id ? w.from : w.to;
-    if (inBox(w.prop, p.x, p.z, has(id) ? STAIRS.free : STAIRS.load)) add(id, Math.max(0, Math.hypot(w.prop.x - p.x, w.prop.z - p.z) - 3));
+    if (inBox(w.prop, p.x, p.z, has(id) ? STAIRS.free : STAIRS.load)) climbed.set(id, Math.min(Math.max(0, Math.hypot(w.prop.x - p.x, w.prop.z - p.z) - 3) - (has(id) ? STAY : 0), climbed.get(id) ?? Infinity));
   }
-  return [...at].sort((a, b) => a[1] - b[1]).slice(0, most).map(([id]) => id);
+  return nearest(new Map([...nearest(at, most), ...nearest(climbed, STAIRS.most)]), Infinity).map(([id]) => id);
 }
 
 /** The floors the nearest stair up and the nearest one down lead to, when close enough to look up or down it, and how much higher each is.

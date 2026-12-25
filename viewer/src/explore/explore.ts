@@ -12,6 +12,7 @@ import { rise, storeys } from "./links/passage";
 import { advance, clamp, jump, player, stride, type Point } from "./motion";
 import { collisions, onCampus } from "./collision";
 import { spawn } from "./spawn";
+import { readUnder } from "./under";
 import { createMinimap, type NorthMap } from "./minimap";
 import { createPlan } from "./indoor/plan";
 import { aim, along, glide } from "./step";
@@ -120,8 +121,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     },
     sync,
     beside: redrawn,
-  });
-  readFooting().then((v) => { if (live) { samples = v; dirty = true; } }, () => {}); // older or partial caches
+  }, readUnder().then(world.uncover, () => {})); // older or partial caches
+  readFooting().then((v) => { if (live) { samples = v; dirty = true; } }, () => {});
 
   function sight(x: number, z: number, dx: number, dz: number, far: number) {
     return exteriors.reach(new Ray(new Vector3(x, st.y(x, z) + EYE, z), new Vector3(dx, 0, dz)), far);

@@ -15,8 +15,9 @@ export interface Slope { on: "here" | "there"; length: number; steps?: true }
 /** The way from one floor to the next building's. Its frame: `x`, `z` on the line where the walked floor changes, (ux, uz) out of this
  *  building, and along the wall (uz, -ux). `step`: how much higher the other floor is, metres.
  *  `trim`: metres past the line that this floor, and the other, leave to each other where both plans draw the same place at two heights,
- *  and `aside`: how far beyond the sides of the way. */
-export interface Way { kind: Meeting; x: number; z: number; ux: number; uz: number; step: number; stretches: Stretch[]; slope?: Slope; trim?: [number, number]; aside?: number }
+ *  and `aside`: how far beyond the sides of the way. `clear`: metres back from the line and past it to the last wall that either plan
+ *  draws right across the way, though people walk on behind it: the second line of a thick wall, or an end that the other plan runs on through. */
+export interface Way { kind: Meeting; x: number; z: number; ux: number; uz: number; step: number; stretches: Stretch[]; slope?: Slope; trim?: [number, number]; aside?: number; clear?: [number, number] }
 
 /** A floor of one side: what the plan draws. `doors`: [x, z, rot, width] of the doorways drawn. */
 export interface Side { areas: Area[]; walls: ArrayLike<number>; shell: number; doors: [number, number, number, number][] }
@@ -26,6 +27,7 @@ const GAP = 3.4; // m, the widest gap between two floors that is one way (graph_
 const LEAST = 0.9, PILLAR = 1.2; // m: the narrowest way, and the widest pillar that stands in one
 const ROUGH = 3; // m, the widest way where a plan was traced off a picture: its spaces are too rough to say more
 const STUB = 0.5, JAMB = 1.5; // m past the line and off the way's sides from where an outer wall is one across the other's corridor, and the depth of one that belongs to the opening
+const THICK = 1.2, THROUGH = 2.5; // m: the thickest wall between two spaces, and how far from the line a wall can be one left standing across the way
 const BESIDE = 0.5; // m each floor must go on past the other's end where the plans overlap: less, and they only lie side by side
 
 /** Whether people walk there: a corridor, or open floor the plan gives no use or number. */
@@ -96,7 +98,7 @@ function directions(a: Side, b: Side, x: number, z: number) {
 }
 
 /** What the plans cannot tell (data/links_manual.json). `width`: the widest the way is, m. `at`: where it is, if not halfway between the ends of the link. `stairs`: the floor whose plan has the stairs between the two. */
-export interface Known { kind?: Meeting; width?: number; stairs?: "here" | "there"; at?: [number, number]; out?: [number, number]; near?: number; far?: number; trim?: [number, number]; aside?: number }
+export interface Known { kind?: Meeting; width?: number; stairs?: "here" | "there"; at?: [number, number]; out?: [number, number]; near?: number; far?: number; trim?: [number, number]; aside?: number; clear?: [number, number] }
 const LEVEL = 0.02, GENTLE = 0.35; // m: a step that is none, and the highest that a gentle slope takes
 const middle = (list: number[]) => [...list].sort((p, q) => p - q)[list.length >> 1];
 type Found = { t: number; c: NonNullable<Column> };
@@ -167,6 +169,8 @@ export function meet(a: Side, b: Side, from: Point, to: Point, step = 0, known: 
   // the start of the other building's corridor, drawn on this one's plan as far as the sheet goes: its end is no wall
   const stubs = [stub(a, q, way), stub(b, p, turned(way))];
   if (!known.trim && stubs.some((v) => v > 0)) way.trim = stubs.map((v, i) => cm(Math.max(v, way.trim?.[i] ?? 0))) as [number, number], way.aside ??= 0.6;
+  const clear = known.clear ?? [-1, 1].map((sign) => leftover(a, b, p, q, way, sign)) as [number, number];
+  if (way.kind === "open" && clear.some((v) => v > 0)) way.clear = clear;
   // a doorway one of the plans draws between the two floors
   const drawn = way.kind !== "open" ? [] : [a, b].flatMap((s) => s.shell >= s.walls.length ? [] : s.doors).flatMap(([dx, dz, rot, w]) => {
     const [t, s] = local(way, dx, dz), r = way.stretches.find((r) => t > r.t[0] && t < r.t[1]);
@@ -198,6 +202,42 @@ function stub({ walls, shell }: Side, other: Spaces, w: Way) {
   return far > JAMB ? far + HAIR : 0;
 }
 
+/** Metres from the line, ahead (`sign` 1) or back, to the last wall past the way's own end across a third of it or more with walked floor behind: 0 for none.
+ *  A doorway or a room across the way ends the search. */
+function leftover(a: Side, b: Side, p: Spaces, q: Spaces, w: Way, sign: number) {
+  const depths: number[] = [], sides = [w.stretches[0].t[0], w.stretches.at(-1)!.t[1]];
+  const door = Math.min(THROUGH, ...[a, b].flatMap(({ doors }) => doors.flatMap(([x, z]) => {
+    const [t, s] = local(w, x, z);
+    return s * sign > HAIR && t > sides[0] && t < sides[1] ? [s * sign - HAIR] : [];
+  })));
+  let columns = 0;
+  for (const { t: [t0, t1], near, far } of w.stretches) for (let t = t0 + COLUMN; t < t1 - COLUMN / 2; t += COLUMN) {
+    columns++;
+    const [x, z] = world(w, t, 0), ux = sign * w.ux, uz = sign * w.uz, end = Math.max(0, sign > 0 ? far : -near) + HAIR / 2, { open, shut } = merged(cross(p, x, z, ux, uz), cross(q, x, z, ux, uz));
+    const gate = Math.min(door, ...shut.flatMap(([s, e]) => (e > 0 ? [s - HAIR] : [])));
+    depths.push(Math.max(0, ...[a, b].flatMap((side) => hits(side.walls, x, z, ux, uz)).filter((s) => s > end && s < gate && open.some(([from, to]) => from < s + THICK && to > s + 1))));
+  }
+  const across = depths.filter((d) => d > 0);
+  return across.length > columns / 3 ? Math.round((Math.max(...across) + HAIR) * 100) / 100 : 0;
+}
+/** Both plans' spaces: a room of one can be the other's corridor. */
+function merged(p: ReturnType<typeof cross>, q: ReturnType<typeof cross>) {
+  const open = [...p.open, ...q.open];
+  return { open, shut: [...p.shut, ...q.shut].filter(([s, e]) => !open.some(([from, to]) => from < s + HAIR && to > e - HAIR)) };
+}
+
+/** Metres from (x, z) along (ux, uz) to each wall crossed. */
+function hits(walls: ArrayLike<number>, x: number, z: number, ux: number, uz: number) {
+  const out: number[] = [];
+  for (let i = 0; i < walls.length; i += 4) {
+    const ax = walls[i] - x, az = walls[i + 1] - z, dx = walls[i + 2] - walls[i], dz = walls[i + 3] - walls[i + 1], c = ux * dz - uz * dx;
+    if (Math.abs(c) < 0.5 * Math.hypot(dx, dz)) continue; // along the way, not across it
+    const k = (ax * uz - az * ux) / c;
+    if (k >= 0 && k <= 1) out.push((ax * dz - az * dx) / c);
+  }
+  return out;
+}
+
 /** A point in a way's frame: metres along the wall, metres out. */
 export function local(w: Pick<Way, "x" | "z" | "ux" | "uz">, x: number, z: number): [number, number] {
   const dx = x - w.x, dz = z - w.z;
@@ -206,7 +246,7 @@ export function local(w: Pick<Way, "x" | "z" | "ux" | "uz">, x: number, z: numbe
 /** And back. */
 export const world = (w: Pick<Way, "x" | "z" | "ux" | "uz">, t: number, s: number): [number, number] => [w.x + t * w.uz + s * w.ux, w.z - t * w.ux + s * w.uz];
 /** The same way from the other building. */
-export const turned = ({ slope, trim, ...w }: Way): Way => ({ ...w, ux: -w.ux || 0, uz: -w.uz || 0, step: -w.step || 0,
+export const turned = ({ slope, trim, clear, ...w }: Way): Way => ({ ...w, ux: -w.ux || 0, uz: -w.uz || 0, step: -w.step || 0,
   stretches: w.stretches.map(({ t, near, far, sides: [p, q] }): Stretch => ({ t: [t[0], t[1]], near: -far, far: -near, sides: [[-p[1], -p[0]], [-q[1], -q[0]]] })).map(mirror).reverse(),
-  ...slope && { slope: { ...slope, on: slope.on === "here" ? "there" : "here" } }, ...trim && { trim: [trim[1], trim[0]] } });
+  ...slope && { slope: { ...slope, on: slope.on === "here" ? "there" : "here" } }, ...trim && { trim: [trim[1], trim[0]] }, ...clear && { clear: [clear[1], clear[0]] } });
 const mirror = ({ t, sides, ...r }: Stretch): Stretch => ({ ...r, t: [-t[1], -t[0]], sides: [sides[1], sides[0]] });

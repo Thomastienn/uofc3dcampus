@@ -48,3 +48,8 @@ test("both faces of a wall thinner than an outline can be off keep their own spa
   const all = atOnce(faces({ id: "MS/F02", y: 4, areas } as unknown as BuiltFloor, Float32Array.from([...inner, ...lines(box(0, 0, 20, 10))]), inner.length, glazing, false));
   assert.deepEqual(all.filter((a) => a.z > 2.9 && a.z < 3.2 && Math.abs(a.nz) > 0.5).map((a) => [a.z.toFixed(2), a.space!.kind, Math.round(a.nz)]), [["3.00", "corridor", -1], ["3.08", "room", 1]]);
 });
+
+test("a wall the plan draws twice, there and back, is one wall", () => {
+  const { f, walls, shell } = floor(["corridor", "room", "room"]), [ax, az, bx, bz] = walls, twice = Float32Array.from([bx, bz, ax, az, ...walls]);
+  assert.equal(atOnce(faces(f, twice, shell + 4, glazing, false)).length, atOnce(faces(f, walls, shell, glazing, false)).length);
+});

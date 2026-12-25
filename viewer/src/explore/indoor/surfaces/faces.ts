@@ -99,11 +99,13 @@ export function* faces(f: BuiltFloor, walls: Float32Array, shell: number, glazin
     return false;
   }
 
-  const out: Face[] = [];
+  const out: Face[] = [], drawn = new Set<string>();
   for (let i = 0; i < shell; i += 4) {
     if (i % 64 === 0) yield;
     const x = walls[i], z = walls[i + 1], length = Math.hypot(walls[i + 2] - x, walls[i + 3] - z);
-    if (length < 1e-3) continue;
+    const line = [[x, z], [walls[i + 2], walls[i + 3]]].map((p) => p.map((v) => v.toFixed(2)).join()).sort().join(" ");
+    if (length < 1e-3 || drawn.has(line)) continue; // some plans draw a wall there and back: two in one place flicker
+    drawn.add(line);
     const ux = (walls[i + 2] - x) / length, uz = (walls[i + 3] - z) / length, mx = x + ux * length / 2, mz = z + uz * length / 2;
     const sides = [1, -1].flatMap((k) => {
       const nx = -uz * k, nz = ux * k, space = at(mx + nx * PROBE, mz + nz * PROBE);

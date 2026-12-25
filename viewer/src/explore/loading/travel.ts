@@ -19,9 +19,10 @@ export type Crossing = "door" | "link" | null;
 type Change = { begin(): void; arrive(sameFloor: boolean, crossing: Crossing): void; sync(): void; beside(): void };
 type Inside = Extract<Destination, { building: Built }>;
 
-/** The floor walked owns the scene, with the next buildings' drawn beside it while links join them (around.ts).
+/** `ground`: done once the outdoor map is whole, as where one comes out of a door is read off it.
+ * The floor walked owns the scene, with the next buildings' drawn beside it while links join them (around.ts).
  * Keep the current one until the next is ready. A second teleport or Escape invalidates pending loads, including late failures. */
-export function travel(access: Access, world: CollisionWorld, initial: Start, sight: Sight, change: Change) {
+export function travel(access: Access, world: CollisionWorld, initial: Start, sight: Sight, change: Change, ground: Promise<void>) {
   const { campus } = access;
   let floor: Opened | null = null;
   let outside: Start | (() => Start) = initial, request = 0, opening: string | null = null, failed = false, crossing: Crossing = null;
@@ -29,7 +30,7 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
   const near = around(interiors(access, () => doors), outdoorsOf, campus.y, campus.raise, (drawn) => { if (live) drawn ? change.beside() : change.sync(); });
   /** The door just come through, until a step no longer heads for it: a landing that faces it must not lead back. */
   let used: Threshold | null = null;
-  const ready = fetch("/doors.json").then((r) => r.json()).then((list) => { if (live) doors = list; }, () => {}); // without it the buttons still work
+  const ready = fetch("/doors.json").then((r) => r.json()).then(async (list) => { await ground; if (live) doors = list; }, () => {}); // without it the buttons still work
   const outdoors = new Map<Door, Threshold | null>();
   function outdoor(d: Door) {
     if (!outdoors.has(d)) outdoors.set(d, outdoorSide(world, d, sight));
