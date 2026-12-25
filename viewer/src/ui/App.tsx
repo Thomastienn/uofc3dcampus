@@ -21,6 +21,9 @@ import { ShownPanel } from "./search/ShownPanel";
 import { SettingsScreen } from "./settings/Settings";
 import { actions, leavePreview, previewing, spotKey, still, ui, type Building, type BuildingRef, type Spot, type UIState } from "./store";
 import { MAX_STOPS } from "../route/tour";
+import { cardOver, meet } from "../route/meet/live";
+import { MeetAsk } from "../route/meet/MeetAsk";
+import { MeetPanel } from "../route/meet/MeetPanel";
 import { reach } from "../route/reach/live";
 import { ReachPanel } from "../route/reach/ReachPanel";
 import { OfflineNotice } from "../offline/OfflineUI";
@@ -85,7 +88,7 @@ export function App() {
   const [nearFrom, setNearFrom] = useState(false);
   useEffect(() => { if (!near) setNearFrom(false); }, [near]);
   useEffect(() => (setParkTo(null), setNear(false)), [s.place, s.building?.id, !s.route]); // the lists are for the card they were opened on
-  useEffect(() => { if (s.shown) setParkTo(null), setNear(false), setDirTo(null), reach.close(); }, [s.shown]); // a topic picked over them wins
+  useEffect(() => { if (s.shown) setParkTo(null), setNear(false), setDirTo(null), reach.close(), meet.close(); }, [s.shown]); // a topic picked over them wins
   /** A course picked in search: its card shows over whatever is open, until that changes. Directions to its study session are set up over it, and Back returns to it. */
   const [opened, setCourse] = useState<CourseRef | null>(null), course = dirTo ? null : opened;
   /** An event picked in search, the same way; its Directions are set up over it, and Back returns to it. */
@@ -110,6 +113,10 @@ export function App() {
 
   /** The reach map (route/reach/): its panel stays while buildings and floors are looked at under its lines. */
   const walks = useSyncExternalStore(reach.subscribe, reach.get);
+  /** Meet in the middle (route/meet/): under the card of a building or place opened from it, and under a route there. */
+  const party = useSyncExternalStore(meet.subscribe, meet.get);
+  const [visited, setVisited] = useState<string | null>(null), atMeet = party.on && !!s.building && s.building.id === visited;
+  useEffect(() => setVisited((was) => cardOver(was, ui.get())), [s.building]);
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
@@ -161,6 +168,7 @@ export function App() {
     : walks.from ? <ReachPanel s={s} r={walks} from={walks.from} />
     : s.place ? <PlacePanel key={spotKey(s.place)} place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} />
     : s.shown ? <ShownPanel shown={s.shown} />
+    : party.on && !atMeet ? <MeetPanel m={party} />
     : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow}
       onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onFind={setDirTo} onCourse={setCourse} />
     : null;
@@ -203,12 +211,12 @@ export function App() {
     [s.route && edit, () => setEdit(null)], [preview, () => (setPreviewed(false), leavePreview())], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
     [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], [dirTo && chosen, () => setDegree(null)], // under their Directions
     [near && nearFrom, () => setNearFrom(false)], [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
-    [s.shown, actions.clearShown], [s.building, () => actions.selectBuilding(null)],
+    [s.shown, actions.clearShown], [atMeet, () => actions.selectBuilding(null)], [party.on, meet.close], [s.building, () => actions.selectBuilding(null)],
   ];
   const close = () => cards.find(([open]) => open)?.[1]();
   const guarded = panel && <PanelGuard of={[card, course, event, person, degree, spot]} onClose={close}>{panel}</PanelGuard>;
   const reporting = useSyncExternalStore(report.subscribe, report.get);
-  const layers: typeof cards = [[reporting, report.close], [s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
+  const layers: typeof cards = [[reporting, report.close], [party.ask !== null, meet.skip], [s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
     [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
   useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
   if (s.explore) return <ExplorerHUD game={s.explore} narrow={narrow} />;
@@ -222,7 +230,8 @@ export function App() {
           onPulse={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setDates(null), setPulseAt(null), setPulse(true))}
           onDegree={(d) => (setCourse(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setDegree(d))}
           onDates={(kind) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates({ kind }))}
-          onNearest={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(true))} rowRef={searchRef} />
+          onNearest={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(true))}
+          onMeet={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(false), setParkTo(null), reach.close(), actions.clearPlace(), actions.clearShown(), s.building && actions.selectBuilding(null), meet.start())} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}
         {s.year !== null && <YearNote s={s} year={s.year} />}
         <OfflineNotice o={s.offline} />
@@ -247,6 +256,7 @@ export function App() {
       )}
       <SettingsScreen s={s} isOpen={settings} onClose={() => setSettings(false)} narrow={narrow} />
       <ReportDialog />
+      <MeetAsk m={party} narrow={narrow} />
     </>
   );
 }

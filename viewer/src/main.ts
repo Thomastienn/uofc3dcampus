@@ -42,7 +42,9 @@ import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
 import { life } from "./life/life";
 import { navGraph } from "./route/graphs";
+import { meet } from "./route/meet/live";
 import { router } from "./route/route";
+import { VAGUE } from "./route/start/fresh";
 import { noteTrip } from "./route/start/recent";
 import { startRows } from "./route/start/suggest";
 import { campusSearch } from "./search";
@@ -138,7 +140,8 @@ const fill = (b: Built) => { if (!buildings.filled(b.id)) buildings.fillFloors(b
 /** The building, floor, room or place picked (campus/selection/select.ts). */
 const { select, showFloor, goToRoom, goToPoi, pickSpot, clearPlace } = selection(st, campus, { cam, framing, frame, tags, plans, props, loop, graph, buildings, walker: () => walker, search: () => search });
 /** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/location/floorWatch.ts). */
-const track = floorWatch(campus, { select, showFloor, setLevel: gps.setLevel });
+// Meet in the middle asks where the user is, not to be shown it: its answer stays, no building opens over it
+const track = floorWatch(campus, { select: (id, frame) => void (meet.get().on || select(id, frame)), showFloor: (id) => void (meet.get().on || showFloor(id)), setLevel: gps.setLevel });
 
 // ---------- UI: the React overlay (ui/App.tsx) reads `ui` state and calls the actions bound at the end ----------
 
@@ -259,6 +262,10 @@ bind({
   here: () => {
     const p = located(), { gps } = ui.get();
     return p && gps.fixed && !gps.msg ? { kind: "here", name: "Your location", sub: "GPS", x: p.x, z: p.z, floorId: trackedFloor() ?? undefined } : null;
+  },
+  hereBuilding: async () => {
+    const p = located(), b = p && p.accuracy <= VAGUE ? await track.nearest(p.x, p.z) : undefined;
+    return b ? { id: b.id, name: b.name } : null;
   },
   nearYou: near.list,
   clearNear: near.clear,

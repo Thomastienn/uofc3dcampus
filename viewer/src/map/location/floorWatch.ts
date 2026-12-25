@@ -5,7 +5,7 @@ import { latLonToWorld } from "../../campus/model.ts";
 import { download, recorder } from "../../dev/record.ts";
 import { navGraph } from "../../route/graphs.ts";
 import { ui, type Spot as Place } from "../../ui/store.ts";
-import { floorText, floorTracker, outgrown, trackBuilding, type TrackBuilding, type TrackState } from "./floorTrack.ts";
+import { floorText, floorTracker, inRing, outgrown, ringDist, trackBuilding, type TrackBuilding, type TrackState } from "./floorTrack.ts";
 import { inBox, onPosition, position, reckoned, type Box, type Position } from "./gps.ts";
 import { watchHeading } from "./heading.ts";
 import { motionDetector, watchMotion } from "./motion.ts";
@@ -72,13 +72,14 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
       at ? `${pin ? "pinned" : "reckoned"} ${at.x.toFixed(1)}, ${at.z.toFixed(1)} ±${at.accuracy.toFixed(1)} m` : "not reckoned"}`;
   };
 
+  const rings = () => (osm ??= fetch("/osm.json").then((r) => r.json()).then((d) => d.buildings as Rings).catch(() => (osm = null)));
+
   /** A building's footprint, floors and graph into the tracker and the reckoner, once; what did not download is left out until it is asked for again. */
   function load(b: Built) {
     const had = asked.get(b.id);
     if (had) return had;
-    osm ??= fetch("/osm.json").then((r) => r.json()).then((d) => d.buildings as Rings).catch(() => (osm = null));
     const floors = b.floors.map((f) => ({ id: f.id, order: f.order, y: f.y }));
-    const p = Promise.all([osm, navGraph(b.id).catch(() => undefined)]).then(([rings, g]) => {
+    const p = Promise.all([rings(), navGraph(b.id).catch(() => undefined)]).then(([rings, g]) => {
       if (!rings || !g) setTimeout(() => asked.delete(b.id), RETRY_MS);
       tracked.set(b.id, trackBuilding(b.id, footprint(b, rings ?? {}), floors, g));
       if (g) graphs.set(b.id, reckonGraph(g));
@@ -214,6 +215,12 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
   return {
     /** Latest tracker state: the building and floor when indoors. */
     state: () => state,
+    /** The main campus building the user walked into, else the one this point is in or nearest to. */
+    async nearest(x: number, z: number): Promise<Built | undefined> {
+      const all = [...campus.buildings()].filter((b) => box && inBox(box, ...b.entry.center)), known = await rings(), now = state;
+      const off = (b: Built) => { const ring = footprint(b, known ?? {}); return inRing(ring, x, z) ? 0 : ringDist(ring, x, z); };
+      return (now.kind === "indoor" && all.find((b) => b.id === now.building)) || all.map((b) => ({ b, m: off(b) })).sort((a, b) => a.m - b.m)[0]?.b;
+    },
     setCampus(b: Box) {
       box = b;
     },
