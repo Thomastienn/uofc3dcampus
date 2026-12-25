@@ -49,6 +49,7 @@ const building = (id: string, name: string, x: number) => ({ id, name, entry: { 
 const campus = { buildings: () => [building("ES", "Earth Sciences", 100), building("MH", "MacEwan Hall", 200)],
   current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene;
 const s = campusSearch(campus, () => ({ x: 0, z: 0 }));
+ui.set({ buildings: [...campus.buildings()] as never });
 const art: PoiRef = { kind: "art", name: "L-Straddle", sub: "Public art", x: 30, z: 0 };
 s.add([art, { kind: "stop", name: "Bus Terminal", sub: "Bus stop 5408", x: 700, z: 0 }]);
 const room = (b: string, bName: string): RoomRef => ({ b, bName, f: `${b}/F01`, level: "01", room: "162" });
@@ -97,6 +98,12 @@ test("a route link opens the very places shared, not others of their names, on t
   for (const [from, to] of [[near, far], [far, near], [up, far], [far, up]])
     assert.deepEqual(open(routeQuery(trip(from, [to]))), [`${from.x} ${from.floorId}`, `${to.x} ${to.floorId}`]);
   assert.deepEqual(open("?from=Tim Hortons&to=MH 162"), ["110 ES/F01", mh]);
+});
+
+test("a stop met at a door, as only its building is known, opens at that door", () => {
+  const all = campusSearch(campus, () => ({ x: 0, z: 0 })), door: PoiRef = { kind: "entrance", name: "Good Earth", sub: "Way in", x: 230, z: 9, floorId: "MH/F01" };
+  all.add([{ kind: "cafe", name: "Good Earth", sub: "Café", x: 110, z: 0, floorId: "ES/F01" }, { kind: "cafe", name: "Good Earth", sub: "Café", x: 200, z: 0, within: "MH" }]);
+  assert.deepEqual(findRoute(readRoute(routeQuery(trip(es, [door])))!, all.search), { from: es, to: [door] });
 });
 
 test("a link never carries the user's location: a route from it shares its destination alone", () => {
