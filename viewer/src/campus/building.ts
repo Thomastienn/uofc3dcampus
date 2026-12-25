@@ -22,6 +22,7 @@ export const WALL_H = 1.2; // interior wall height, low so rooms stay readable f
 export const SHELL_H = 3.6;
 export const SILL = 1; // solid wall under a walked floor's windows (interior/walkClip.ts)
 const BLOCK_H = 8; // context buildings with no floorplan
+const SCRAP = 0.2; // m, a wall shorter than this stands on its own nowhere
 const OPEN_TOL = 0.03, MIN_WALL = 0.03; // m: an edge this close to a neighbour's is shared; shorter wall runs are slivers (a door jamb is as short as its wall is thick, 0.04 or more)
 /** m, longest side of a hole in a space that is a pillar, and least of one that is an opening onto the storey below. */
 export const PILLAR_MAX = 1.2, VOID_MIN = 3;
@@ -91,7 +92,9 @@ export function wallRuns(polys: Point[][], mpp: number): [Point, Point][][] {
       t = Math.max(t, hi);
     }
   }
-  return runs;
+  // a step in the line where two open spaces meet leaves a scrap that no other wall touches
+  const ends = runs.flat(), near = (p: Point, q: Point) => Math.hypot(p[0] - q[0], p[1] - q[1]) < tol;
+  return runs.map((list) => list.filter((r) => Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]) >= SCRAP / mpp || ends.some((o) => o !== r && r.some((p) => near(p, o[0]) || near(p, o[1])))));
 }
 
 /** Holes the plan cuts in a space, page pt: `polygon` is only the largest ring of its shape. A pillar's is left out (a prop), and a

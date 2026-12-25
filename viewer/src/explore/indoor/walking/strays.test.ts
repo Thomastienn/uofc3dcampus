@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Point } from "../../../../../schema/floorplan";
+import { inside } from "../../../geometry.ts";
 import { opened, partitions } from "./partitions.ts";
-import { joined, mouths, strays } from "./strays.ts";
+import { joined, mouths, sills, strays } from "./strays.ts";
 
 const box = (x0: number, z0: number, x1: number, z1: number): Point[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const walls = (r: Point[]) => Float32Array.from(r.flatMap((p, i) => [...p, ...r[(i + 1) % r.length]]));
@@ -24,4 +25,11 @@ test("no wall is drawn where a hall goes on past the outline, and all of it is b
   assert.deepEqual(east([hall, bridge, room]), [[0, 8], [12, 20]]);
   assert.deepEqual(east([hall, room]), [[0, 20]], "nothing goes on there");
   assert.deepEqual(east([room, { ...bridge, ring: box(20, 1, 40, 7) }]), [[0, 20]], "a room keeps its wall to a bridge beside it");
+});
+
+test("a step in the outline across such a hall goes too, and floor lies under all of it", () => {
+  const stepped = walls([[0, 0], [20, 0], [20, 10], [20.2, 10], [20.2, 20], [0, 20]]), areas = [{ kind: "corridor", ring: box(1, 8, 20, 12) }, { kind: "corridor", ring: box(20.3, 8, 40, 12) }] as Parameters<typeof mouths>[0];
+  const at = mouths(areas, stepped), left = [...opened(stepped, 0, [], at).walls];
+  for (let i = 0; i < left.length; i += 4) assert.ok(left[i] < 19.9 || left[i + 1] <= 8.05 || left[i + 1] >= 11.95 || left[i + 3] <= 8.05, `a wall at ${left.slice(i, i + 4)}`);
+  for (const z of [8.5, 10, 11.5]) assert.ok(sills(at).some((r) => inside([20.25, z], r)), `no floor at ${z}`);
 });

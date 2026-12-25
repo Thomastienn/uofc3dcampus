@@ -6,7 +6,7 @@ import type { BuiltFloor } from "../../campus/scene";
 import type { Area } from "../../campus/selection/underTap";
 import type { Storey } from "../indoor/carve";
 import { outerWalls, shellStart, opened, type Opening } from "../indoor/walking/partitions.ts";
-import { strays } from "../indoor/walking/strays.ts";
+import { mouths, sills, strays } from "../indoor/walking/strays.ts";
 import type { Point } from "../motion";
 import type { Door } from "../doors";
 import { local, world, type Stretch, type Way } from "./classify.ts";
@@ -94,7 +94,7 @@ export function extended(f: BuiltFloor, ways: Way[], party: number[] = []) {
     for (const [a, b, sign] of cuts.sort((p, q) => p[0] - q[0])) add(Math.max(a, t), 0), add(Math.max(b, t), sign);
     add(1, 0);
   }
-  const rings = halves.flatMap((h) => h.rings).map((ring): PassageArea => ({ kind: "corridor", ring, passage: true }));
+  const rings = [...halves.flatMap((h) => h.rings), ...past.length ? sills(mouths(f.areas, outerWalls(f))) : []].map((ring): PassageArea => ({ kind: "corridor", ring, passage: true }));
   return { f: { ...f, walls: Float32Array.from(out), shell, areas: f.areas && [...rings, ...f.areas.map((a) => past.includes(a.ring) ? { ...a, passage: true } : a)] }, solid: (i: number) => solid.get(i) ?? 0, from: (i: number) => was[i >> 2] };
 }
 

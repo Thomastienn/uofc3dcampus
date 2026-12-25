@@ -60,6 +60,11 @@ test("wallRuns walls every step of a curve, however short", () => {
   assert.equal(wallRuns([curve], 1)[0].length, curve.length);
 });
 
+test("wallRuns leaves no scrap of wall where two open spaces meet at a small step", () => {
+  const west: Point[] = [[0, 0], [10, 0], [10, 5], [10.02, 5], [10.02, 10], [0, 10]], east: Point[] = [[10.01, 0], [20, 0], [20, 10], [10.01, 10]];
+  assert.deepEqual(wallRuns([west, east], 1).flat().filter((r) => r.every(([, y]) => y === 5)), []);
+});
+
 test("a number the plan prints that no labelled space has is kept; the building's name and the scale bar are not", () => {
   const path = (id: string, r: Point[]) => ({ id, kind: "path", bbox: [0, 0, 20, 12], commands: [["M", ...r[0]], ...r.slice(1).map((p) => ["L", ...p]), ["Z"]] });
   const text = (t: string, ...origin: Point) => ({ id: t, kind: "text", text: t, origin, bbox: [...origin, ...origin] });

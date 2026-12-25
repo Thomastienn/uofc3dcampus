@@ -54,14 +54,20 @@ export function mouths(areas: Area[] | undefined, outer: ArrayLike<number>): Ope
   for (let i = 0; i < outer.length; i += 4) {
     const x = outer[i], z = outer[i + 1], dx = outer[i + 2] - x, dz = outer[i + 3] - z, l = Math.hypot(dx, dz), n = Math.ceil(l / FINE), nx = ASIDE * dz / l, nz = -ASIDE * dx / l;
     for (let k = 0, from = -1; k <= n; k++) {
-      const mx = x + (k + 0.5) / n * dx, mz = z + (k + 0.5) / n * dz, sides: Point[] = [[mx + nx, mz + nz], [mx - nx, mz - nz]];
-      const across = k < n && sides.every((p) => on(halls, p)) && sides.some((p) => on(rings, p));
+      const mx = x + (k + 0.5) / n * dx, mz = z + (k + 0.5) / n * dz;
+      const between = (u: number, v: number) => { const sides: Point[] = [[mx + u, mz + v], [mx - u, mz - v]]; return sides.every((p) => on(halls, p)) && sides.some((p) => on(rings, p)); };
+      const across = k < n && (between(nx, nz) || l < ASIDE && between(-nz, nx)); // a short one can be a step in the line across
       if (across && from < 0) from = k;
       if (across || from < 0) continue;
       const mid = (from + k) / 2 / n;
-      out.push({ x: x + mid * dx, z: z + mid * dz, rot: Math.atan2(-dz, dx), half: (k - from) / 2 / n * l, deep: 0.05 });
+      out.push({ x: x + mid * dx, z: z + mid * dz, rot: Math.atan2(-dz, dx), half: (k - from) / 2 / n * l + FINE, deep: 0.05 }); // into the walls beside it: a piece left over would stand out from them
       from = -1;
     }
   }
   return out;
 }
+/** The strip of floor under each of them: the outline and the corridor past it can end some centimetres apart. */
+export const sills = (at: Opening[]) => at.map(({ x, z, rot, half }) => {
+  const c = Math.cos(rot), s = Math.sin(rot);
+  return ([[-half, -ASIDE], [half, -ASIDE], [half, ASIDE], [-half, ASIDE]] as Point[]).map(([t, d]): Point => [x + t * c + d * s, z - t * s + d * c]);
+});
