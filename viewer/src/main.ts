@@ -49,6 +49,7 @@ import { campusSearch } from "./search";
 import { loopLine } from "./map/places/loops";
 import { minimap } from "./route/walkthrough/minimap";
 import { playback } from "./route/walkthrough/playback";
+import { voice } from "./route/voice/voice";
 import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
 import { bind, ui, type Layer, type Spot } from "./ui/store";
@@ -205,6 +206,8 @@ const follow = gpsFollow({
   floor: trackedFloor,
 });
 
+voice.start(); // the route's steps read aloud, once asked for
+
 /** Scene side of a camera mode step (see cameraModes): the drone's readout here, the route views' in playback. */
 function viewChanged(from: Mode, to: Mode) {
   if (from === "drone" || to === "drone") {
@@ -255,6 +258,7 @@ bind({
   walksTo: route.walksTo,
   ofKind: search.ofKind,
   walksFrom: route.walksFrom,
+  detours: route.detours,
   tour: (from, stops, listed, loop) => (clearShown(), route.tour(from, stops, listed, loop).then(noteFound)),
   here: () => {
     const p = located(), { gps } = ui.get();

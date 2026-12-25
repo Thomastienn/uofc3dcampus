@@ -92,7 +92,8 @@ export function batchWarmer(renderer: THREE.WebGLRenderer, camera: THREE.Camera)
     /** Queue a building group's batches (fill() made them). */
     add: (group: THREE.Object3D) => group.traverse((o) => o instanceof FloorBatch && !queued.has(o) && (queued.add(o), queue.push(o))),
     frame() {
-      const o = queue.shift();
+      let o = queue.shift();
+      while (o && !o.parent) o = queue.shift(); // unloaded (load.ts) while it waited: its buffers are gone
       if (!o) return;
       const { visible, frustumCulled } = o, prev = renderer.getRenderTarget();
       Object.assign(o, { visible: true, frustumCulled: false }); // the renderer uploads only what it would draw
