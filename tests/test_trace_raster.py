@@ -5,9 +5,11 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pytest
+import shapely
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import trace_raster as tr  # noqa: E402
+import trace_walls as tw  # noqa: E402
 
 MPX = 0.05  # m per px
 
@@ -83,6 +85,93 @@ def test_a_floor_read_by_eye_lies_over_the_traced_one():
         assert abs(min(xs) - lo) <= grow and abs(max(xs) - hi) <= grow, (name, min(xs), max(xs))
     assert set(rooms) == {"101", "102", "103Z"}  # no rim of the void is left as a hall
     assert not crosses(walls, 120)
+
+
+def plan(w=240):
+    """A building 20 px inside the page, and the mask of it."""
+    img = np.full((140, w, 3), 255, np.uint8)
+    cv2.rectangle(img, (20, 20), (w - 20, 120), (0, 0, 0), 2)
+    return img, tr.filled(box(20, 20, w - 20, 120), img.shape[:2])
+
+
+def box(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def across(ring):
+    xs = [x for x, _ in ring]
+    return min(xs), max(xs)
+
+
+def test_the_floor_in_a_doorway_a_bit_wider_than_a_metre_goes_to_the_rooms_beside_it():
+    img, inside = plan()
+    cv2.rectangle(img, (115, 20), (125, 120), (0, 0, 0), -1)
+    img[61:80, 110:131] = 255
+    img[59:81, 118:123] = 255  # wider between its frames
+    rooms, _ = tr.trace(img, {"101": (60, 70), "102Z": (180, 70)}, MPX, inside)
+    assert across(rooms["101"])[1] >= across(rooms["102Z"])[0]
+
+
+def test_the_swing_of_a_door_is_part_of_the_room_behind_the_door():
+    """The leaf and its arc close the swing off from the room it is in; it opens on the other one."""
+    img, inside = plan()
+    cv2.line(img, (120, 20), (120, 60), (0, 0, 0), 2)
+    cv2.line(img, (120, 80), (120, 120), (0, 0, 0), 2)
+    cv2.line(img, (120, 60), (100, 60), (0, 0, 0), 1)
+    cv2.ellipse(img, (120, 60), (20, 20), 0, 90, 180, (0, 0, 0), 1)
+    rooms, _ = tr.trace(img, {"101": (50, 90), "102Z": (180, 70)}, MPX, inside)
+    assert across(rooms["102Z"])[0] <= 102
+
+
+def test_what_an_area_read_by_eye_leaves_of_a_floor_goes_with_it_but_not_through_a_wall():
+    img, inside = plan()
+    rooms, _ = tr.trace(img, {"101": (60, 70)}, MPX, inside, [("102Z", box(140, 30, 212, 112))])
+    assert across(rooms["102Z"])[1] >= 218  # the strip between the area and the wall
+    cv2.rectangle(img, (123, 20), (129, 120), (0, 0, 0), -1)
+    cv2.line(img, (111, 20), (111, 54), (0, 0, 0), 1)  # a niche of 101 at the wall to 102Z
+    rooms, _ = tr.trace(img, {"101": (50, 90)}, MPX, inside, [("102Z", box(130, 20, 220, 120)), ("103Z", box(20, 100, 122, 120))])
+    assert across(rooms["102Z"])[0] >= 126
+
+
+def test_a_stair_read_by_eye_has_that_outline_and_no_square():
+    img, inside = plan()
+    for y in range(40, 101, 4):
+        cv2.line(img, (140, y), (200, y), (0, 0, 0), 1)
+    rooms, _ = tr.trace(img, {"101": (60, 70), "104Y": (170, 70)}, MPX, inside, [("104Y", box(150, 40, 170, 60))])
+    assert max(abs(a - b) for a, b in zip(across(rooms["104Y"]), (150, 170))) <= tr.GROW_M / MPX + 1
+
+
+def test_on_a_coarse_scan_a_faint_line_is_a_wall_only_between_two_spaces():
+    dark, faint, owner = np.zeros((160, 400), bool), np.zeros((160, 400), bool), np.full((160, 400), 3)
+    owner[:80, :200], owner[80:, :200] = 1, 2
+    faint[80, 20:180] = faint[80, 220:380] = True
+    walls = tw.find(dark, faint, owner, 0.1)
+    assert walls and max(max(x0, x1) for x0, _, x1, _ in walls) <= 180
+    assert not tw.find(dark, faint, owner, 0.05)  # a finer scan shows its walls in dark ink
+
+
+def test_a_break_in_a_wall_is_closed_where_there_is_faint_ink_and_a_doorway_is_not():
+    dark = np.zeros((160, 400), bool)
+    dark[80, 20:100] = dark[80, 120:200] = dark[80, 240:300] = dark[80, 320:380] = True
+    dark[20:140, [20, 200, 240, 380]] = True
+    faint = dark.copy()
+    faint[80, 100:120] = True
+    walls = shapely.union_all(shapely.linestrings(np.reshape(tw.find(dark, faint, np.ones(dark.shape, int), 0.1), (-1, 2, 2)))).buffer(2)
+    assert walls.contains(shapely.box(95, 79.5, 125, 80.5)) and not walls.intersects(shapely.Point(310, 80))
+
+
+def test_what_is_read_by_eye_of_a_page(tmp_path, monkeypatch):
+    """A number with no area is a misread, one with a number in place of areas is that number; spaces without a number, and a wall."""
+    cv2.imwrite(str(tmp_path / "scan.png"), plan(340)[0][19:121, 19:321])  # the building fills the page
+    text = lambda t, x: {"id": f"t{x}", "kind": "text", "layer": "Room Numbers", "text": t, "bbox": [x - 5, 45, x + 5, 55]}  # noqa: E731
+    floor = {"id": "T/FB1", "primitives": [{"kind": "image", "src": "scan.png", "transform": [302, 0, 0, 102, 0, 0]}, text("101", 40), text("888", 70), text("192Z", 130)]}
+    monkeypatch.setattr(tr, "DATA", tmp_path)
+    monkeypatch.setattr(tr, "AREAS", {"T/FB1": {"888": [], "192Z": "102Z", "corridor": [[[160, 0], [190, 100]]], "corridor 2": [[[190, 0], [220, 100]]],
+                                               "room": [[[220, 0], [260, 100]]], "stair": [[[260, 0], [300, 100]]], "wall": [[[220, 0], [220, 100]]]}})
+    assert tr.trace_floor(floor, {"region": [0, 0, 302, 102], "mpp": MPX, "y": -4, "origin": [0, 0]})
+    assert [(s["label"], s["kind"], s["kindSource"]) for s in floor["spaces"]] == [
+        ("101", "unknown", "none"), ("102Z", "corridor", "suffix"), (None, "corridor", "manual"), (None, "corridor", "manual"), (None, "unknown", "manual"), (None, "stair", "manual")]
+    assert [[220, 0], [220, 100]] in floor["walls"]
 
 
 def test_the_printed_numbers_are_no_walls():

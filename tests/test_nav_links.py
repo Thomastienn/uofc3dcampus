@@ -215,11 +215,12 @@ def test_a_door_leads_to_the_walkways_on_both_sides_but_not_through_a_wall():
 
 
 def test_a_door_into_a_stairwell_drawn_with_no_way_to_the_hall_also_joins_the_hall():
-    def exits(stair):
-        d = {"floors": [{"id": "B/F01", "order": 1, "spaces": [space("B/F01/c", "corridor", box(0, 0, 30, 2)), space("B/F01/y", "stair", stair)]}]}
+    def exits(stair, *rooms):
+        d = {"floors": [{"id": "B/F01", "order": 1, "spaces": [space("B/F01/c", "corridor", box(0, 0, 30, 2)), space("B/F01/y", "stair", stair), *rooms]}]}
         g, _ = bg.build("B", d, entry(d), [(5.0, 9.0)])
         kind = {n["id"]: n["kind"] for n in g["nodes"]}
         door = next(n for n in kind if kind[n] == "exit")
         return sorted(kind[e["to"] if e["from"] == door else e["from"]] for e in g["edges"] if door in (e["from"], e["to"]))
     assert exits(box(2, 5, 8, 9)) == ["corridor", "stair"]  # 3 m of wall between the stair and the hall
     assert exits(box(2, 2, 8, 9)) == ["stair"]  # the stair opens on the hall
+    assert exits(box(2, 5, 8, 9), space("B/F01/r", "room", box(2, 2, 12, 5))) == ["stair"]  # it opens on a room of the hall
