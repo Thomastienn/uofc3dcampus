@@ -2,8 +2,7 @@
 // there. One search (search.ts) per place, route preference or pace; the slider only moves a uniform.
 import * as THREE from "three";
 import type { CampusScene } from "../../campus/scene";
-import { eta, stateAt, type OpenState } from "../../campus/facts/hours/closed";
-import { hoursOf, routeClock } from "../../campus/facts/hours/spotHours";
+import { closedOnArrival, routeClock } from "../../campus/facts/hours/spotHours";
 import { fastestOutdoor } from "../prefs";
 import { routeWeather } from "../../life/hooks";
 import type { Stage } from "../../stage";
@@ -15,7 +14,7 @@ import { buildingsReached, reachFrom, reachMinutes, stretches, upTo, type Stretc
 const LIFT = 0.5; // m over the floor or ground, as the route line
 /** A place this far (m) from any walkway or corridor is not on the graph: no walk is claimed from it. Every stop, station and
  *  car park is nearer than 40 m. */
-const OFF_GRAPH = 50;
+export const OFF_GRAPH = 50;
 /** Line widths (px): the colour, and the white under it that parts it from dark ground and night; up to twice that close by,
  *  from this camera height (m) down. */
 const WIDTH = 2, CASING = 3.5, CLOSE = 300;
@@ -116,13 +115,7 @@ export function reachLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw">, c
     if (t !== run) return;
     const t0 = performance.now(), { prefs, pace, outdoorMode } = ui.get(), p = find?.prices(at, prefs), near = p?.nodes[p.s].point;
     if (!p || !near || Math.hypot(near[0] - at.x, near[1] - at.z) > OFF_GRAPH) return say("No mapped walkway or corridor is near this place, so walks from it cannot be timed.");
-    const leave = routeClock(), now = new Map<string, OpenState>();
-    const closedAt = (b: string, meters: number, seconds: number) => {
-      const s = now.get(b) ?? stateAt(hoursOf(b), leave), there = eta(leave, { meters, seconds }, pace);
-      now.set(b, s);
-      return (s.until && there >= s.until ? stateAt(hoursOf(b), there) : s).state === "closed";
-    };
-    const r = reachFrom(p, closedAt), slip = outdoorMode === "fastest" ? fastestOutdoor(routeWeather()) : 0, min = reachMinutes(r, pace, slip);
+    const r = reachFrom(p, closedOnArrival(routeClock(), pace)), slip = outdoorMode === "fastest" ? fastestOutdoor(routeWeather()) : 0, min = reachMinutes(r, pace, slip);
     walks = stretches(r, min, pace, slip).filter((w) => w.from < upTo(REACH_MAX)).sort((x, y) => y.from - x.from);
     nodes = p.nodes;
     if (!walks.length) return say("No mapped walkway or corridor leads on from this place.");

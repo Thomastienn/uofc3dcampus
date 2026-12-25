@@ -21,6 +21,7 @@ import { trip } from "./tour";
 import { placeWalks } from "./walks";
 import { reachLayer } from "./reach/layer";
 import { reach } from "./reach/live";
+import { meetLayer } from "./meet/layer";
 
 const empty: NavGraph = { nodes: [], edges: [] };
 const AVOID_M = 40; // "Avoid ahead" avoids this much of the route ahead of the walker
@@ -202,6 +203,8 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
   }
 
   reachLayer({ scene, redraw }, campus, campusFinder, navPlace, hooks.look);
+  const { endsOf, ...walks } = placeWalks(campusFinder, navPlace);
+  meetLayer({ scene, redraw }, campus, campusFinder, endsOf, hooks.frame);
 
   return {
     to: (from: Spot, to: Spot) => routeTo(from, [to]),
@@ -248,7 +251,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       if (w.s < 1) return routeTo(r.from, r.stops, false, r.listed, r.loop);
       return resume({ kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, i);
     },
-    ...placeWalks(campusFinder, navPlace),
+    ...walks,
     /** Forget the finder: a route asked for while loading only knew the buildings in by then. */
     reset: () => void (finder = null),
     restack: lines.restack,
