@@ -13,6 +13,7 @@ import { readOn } from "../../../campus/facts/sources";
 import { MAIN } from "../../../campus/sites";
 import { PlaceFindings } from "../../../findings/FindingGroups";
 import { reach } from "../../../route/reach/live";
+import { SheetButton } from "../../../route/sheet/SheetButton";
 import { ActionRow } from "../../../ui/card/ActionRow";
 import { Header, size } from "../../../ui/Header";
 import { actions, spotKey, spotName, ui, type Spot, type UIState } from "../../../ui/store";
@@ -22,7 +23,7 @@ import { exactSpot } from "../poi";
 import { spotSub } from "./SpotItem";
 
 /** onBack: picked while a route is on, so Directions keeps the route's start. */
-export function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onAdd?: () => void; onBack?: () => void }) {
+export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAdd, onBack }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onSheet?: () => void; onAdd?: () => void; onBack?: () => void }) {
   const { canExplore, campus, drone, credits } = ui.get();
   const read = "kind" in place && credits.find((c) => c.what === place.credit)?.read;
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
@@ -44,6 +45,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onAdd, onBack
           onBack && { label: "Back", hint: "Back to route", icon: ArrowLeft, onClick: onBack },
         ]} />}
         <PlaceFacts place={place} />
+        {onSheet && !("kind" in place) && <SheetButton onClick={onSheet} />}
       </VStack>
       {lot && <LotFacts lot={lot} p={parking!} />}
       <OsmDetails place={place} />

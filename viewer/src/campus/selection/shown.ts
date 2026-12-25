@@ -30,6 +30,8 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
   const filled = new Set<string>(), filling = new Set<string>();
   /** The exterior models are in (or failed): from then on a building with none shown fetches its floors. */
   let modelsIn = false;
+  /** Work in hand that reads floors with no route on screen (hold). */
+  let holds = 0;
   /** Fetch b's floors, then set them as the view is now: layers, walk-view walls, the shown floor's cut-away. */
   function fillFloors(b: Built) {
     const furnished = props.ensure();
@@ -71,8 +73,8 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
       b.group.visible = !gone(b.id) && ((dev && !explore) || !exteriors.visible(b.id));
       // floors are fetched when first shown; while the models load every building looks bare, so only an opened one counts
       if (!filled.has(b.id) && (open(b.id) || (b.group.visible && (modelsIn || dev)))) fillFloors(b);
-      // hidden behind its model again: free its floors (a route keeps its buildings', for the walk)
-      else if (filled.has(b.id) && !b.group.visible && !open(b.id) && explore?.opening !== b.id && !explore?.ready.includes(b.id) && !inside(b.id) && !ui.get().route) filled.delete(b.id), b.unload();
+      // hidden behind its model again: free its floors (a route keeps its buildings', for the walk, and so does hold)
+      else if (filled.has(b.id) && !b.group.visible && !open(b.id) && explore?.opening !== b.id && !explore?.ready.includes(b.id) && !inside(b.id) && !ui.get().route && !holds) filled.delete(b.id), b.unload();
     }
     props.restack();
     if (renew) renderer.shadowMap.needsUpdate = true;
@@ -84,6 +86,16 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
     /** Before each render: the cut follows the floors shown. */
     frame: () => cut([...campus.buildings()].filter((b) => b.group.userData.cut), campus.y),
     showExteriors,
+    /** Keeps every floor fetched until `work` is done, then frees the hidden ones. */
+    async hold<T>(work: () => Promise<T>): Promise<T> {
+      holds++;
+      try {
+        return await work();
+      } finally {
+        holds--;
+        showExteriors(false);
+      }
+    },
     /** The building's floors are in. */
     filled: (id: string) => filled.has(id),
     get modelsIn() {

@@ -5,6 +5,7 @@ import type { Traffic } from "../life/movers/cars/rush.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Prefs } from "../route/nav";
 import type { OutdoorMode, Pace } from "../route/prefs.ts";
+import type { Sheet } from "../route/sheet/ways.ts";
 import type { NearKind } from "../search";
 import type { Labels } from "./settings/labels.ts";
 import type { Models } from "./settings/models.ts";
@@ -31,6 +32,8 @@ export interface Actions {
   /** Where a route from `from` through `stops` starts and stops: at a building, its way in with the least walk (route/walks.ts), else the
    *  place itself. `miss`: the first of [from, ...stops] with no way to it, or none out of it. */
   ends(from: Spot | BuildingRef, stops: (Spot | BuildingRef)[]): Promise<{ from: Spot; stops: Spot[] } | { miss: number }>;
+  /** The ways to a place from the train, a car park and its door, and their map, for a page to print (route/sheet/). */
+  sheet(to: Spot | BuildingRef, stepFree: boolean): Promise<Sheet>;
   /** Every room and place of these kinds (search.ts ofKind), the candidates walksFrom ranks. */
   ofKind(kinds: NearKind[]): Spot[];
   /** The `n` of `to` with the least walk from `from` on the user's route preferences, nearest first (route/nav.ts nearestFew): floors
