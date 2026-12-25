@@ -19,6 +19,8 @@ import { hourSay } from "../../map/places/parking/parking";
 import { Disc, type Hue } from "../../ui/card/Disc";
 import { size, touch } from "../../ui/Header";
 import { actions, type UIState } from "../../ui/store";
+import type { Item } from "../../warnings/list";
+import { WarningPill } from "../../warnings/WarningPill";
 import { leaveSay } from "../facts/hours/closed";
 import { noPastYears, pastYears } from "../years/YearSlider";
 import { GROUPS, isFound, legend, MAP_MODES, type MapMode } from "./mapModes";
@@ -31,9 +33,9 @@ const TILES: Record<MapMode, [LucideIcon, Hue]> = {
 const HINTS: Partial<Record<MapMode, string>> = { seats: "in classrooms", parking: "who can park", washrooms: "seats for each", energy: "per m²", ground: "of the ground" };
 
 /** Layers: how the map looks, in one panel. 2D or 3D; the modes as tiles, one on at a time; what goes on or off with any mode (past
- *  years and the street counts); then the weather, where the screen has no room for it (`weather`), and Hide controls. Picking a
+ *  years and the street counts); then the weather and the `warnings`, where the screen has no room for them (`weather`), and Hide controls. Picking a
  *  mode closes it, as it covers the legend (and much of the map on a phone). */
-export function MapModePicker({ s, weather, onHide }: { s: UIState; weather: boolean; onHide?: () => void }) {
+export function MapModePicker({ s, weather, warnings, onHide }: { s: UIState; weather: boolean; warnings: Item[]; onHide?: () => void }) {
   const [open, setOpen] = useState(false), mode = s.mapMode, found = s.foundModes, noPast = noPastYears(s);
   const extra = (name: string, what: string, Icon: LucideIcon, on: boolean, set: (on: boolean) => void, off = false) =>
     <Switch label={name} description={what} labelIcon={<Icon size={18} />} value={on} isDisabled={off} onChange={(v) => { set(v); setOpen(false); }} labelPosition="start" labelSpacing="spread" width="100%" />;
@@ -69,6 +71,7 @@ export function MapModePicker({ s, weather, onHide }: { s: UIState; weather: boo
           {extra("Busy spots", "Street counts, and our guess of busy walks", Footprints, s.layers.counts, (on) => actions.setLayer("counts", on))}
           {touch && extra("Turn with my phone", "The way you face is up", Navigation2, s.headingUp, actions.turnWithPhone)}
         </VStack>
+        {warnings.length > 0 && <HStack><WarningPill items={warnings} weather="" /></HStack>}
         {((weather && s.weather) || onHide) && (
           <HStack gap={2} vAlign="center">
             <StackItem size="fill">{weather && s.weather && <Text type="supporting" color="secondary" hasTabularNumbers>{`Weather now: ${s.weather}`}</Text>}</StackItem>

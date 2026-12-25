@@ -48,6 +48,8 @@ const MAP_CREDITS: Credit[] = [
   { what: "Track, road paint and street furniture: places", source: "City of Calgary aerial photos, 2025 and Sep 2026; looks after Google Street View by UC Geospatial, 2026", url: "https://maps.calgary.ca/" },
   { what: "Satellite imagery", source: "Esri, Maxar, Earthstar Geographics, and the GIS User Community", url: "https://www.esri.com/en-us/legal/terms/data-attributions" },
   { what: "Weather: snow on the ground, clouds, wind, and routes in the cold", source: "Weather data by Open-Meteo.com (CC BY 4.0)", url: "https://open-meteo.com/" },
+  { what: "Weather warnings and air quality", source: "Environment Canada", url: "https://weather.gc.ca/" },
+  { what: "Air quality near campus", source: "City of Calgary Open Data (Open Data Terms of Use)", url: "https://data.calgary.ca/d/g9s5-qhu5" },
 ];
 /** What each thing on the map is from: a tap on a row opens its source. */
 const Credits = ({ of }: { of: Credit[] }) => (

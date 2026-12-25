@@ -15,7 +15,11 @@ topic, with every source in it and in `data/sources.json`. It corrects this note
 - "Alberta open data": it does publish enrolment by institution.
 - "Building energy": the university's Energy Demand Management Plan prints it by building, in its appendices.
 - "Green building list" and "OpenAlex": both are read now, the second as totals only.
-- Row 3b: its `items` address is barred by the host's `robots.txt`, so it is not used.
+- Row 3b: its `items` address is barred by the host's `robots.txt`, so it is not used. Since 2026-12-24 `viewer/src/warnings/read.ts`
+  reads the warnings off Environment Canada's forecast page for the campus point instead (`weather.gc.ca`, whose `robots.txt` allows it):
+  full text and end times, and Calgary's hourly air quality index. Its Atom feed (`/rss/alerts/51.078_-114.130_e.xml`) has neither text nor end.
+- Row 3a: called hourly, but in December 2026 the dataset was refreshed only about every 6 hours (at 4, 10, 16 and 22:32 UTC), so its
+  newest hour is often over 3 hours old. The app takes the newer of it and Environment Canada's index for Calgary.
 
 Tried in the sweep and left out:
 

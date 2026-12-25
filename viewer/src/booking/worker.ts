@@ -1,5 +1,5 @@
 // Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts),
-// /api/recreation (recreation/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts) and /api/occupancy/history
+// /api/recreation (recreation/read.ts), /api/warnings (warnings/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts) and /api/occupancy/history
 // (occupancy/history.ts) with the timer that fills all three, and /api/report (report/receive.ts), wrangler.jsonc main; every other
 // page of the static site is served as an asset before it, and the app's own page through it (page below).
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
@@ -14,6 +14,7 @@ import { fetchPage } from "../recreation/read.ts";
 import { dress, shareCard, type ShareIndex } from "../pages/share.ts";
 import { SOURCES } from "../recreation/rooms.ts";
 import { receive, type Db, type Limit } from "../report/receive.ts";
+import { fetchCity, fetchFederal } from "../warnings/read.ts";
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
 import { addDays, calgaryNow } from "./slots.ts";
 
@@ -36,6 +37,7 @@ export function checkBook(b: Record<string, unknown>): BookRequest | string {
 const KNOWN = new Set(library.groups.map((g) => `${g.lid}/${g.gid}`));
 const FRESH = 60e3; // ms: free/booked changes as people book
 const HOURS = 15 * 60e3; // ms: the library's hours and the recreation schedules change by the day
+const WARNINGS = 10 * 60e3; // ms
 /** Grid answers by lid/gid/start/end and the occupancy, a minute old at most (the hours and recreation pages, 15), kept in this Worker instance (the
  *  Cache API does nothing on workers.dev). The promise is kept, so requests that come while the library answers share its one call. */
 const memo = new Map<string, { at: number; ttl: number; body: Promise<string> }>();
@@ -79,6 +81,12 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
       // each page is kept on its own, so one that fails is null here and asked again next time, and the others stay
       const pages = await Promise.all(SOURCES.map((s) => cached(`recreation/${s}`, async () => JSON.stringify(await fetchPage(s, fetcher)), Date.now(), HOURS).catch(() => "null")));
       return pages.some((p) => p !== "null") ? keep(`{${SOURCES.map((s, i) => `"${s}":${pages[i]}`).join()}}`, 5 * 60) : json({ error: "The recreation schedules did not answer." }, 502);
+    }
+    if (url.pathname === "/api/warnings" && req.method === "GET") {
+      // each source on its own; a failure is kept too, but a minute, so a page that changed is not asked for by every visitor
+      const one = (key: string, read: () => Promise<unknown>) => cached(key, async () => JSON.stringify(await read().catch((e) => (console.warn(`${key}: ${e}`), memo.get(key)!.ttl = FRESH, null))), Date.now(), WARNINGS);
+      const [federal, city] = await Promise.all([one("warnings/federal", () => fetchFederal(fetcher)), one("warnings/city", () => fetchCity(fetcher))]);
+      return federal === "null" && city === "null" ? json({ error: "The weather warnings did not answer." }, 502) : keep(`{"federal":${federal},"city":${city}}`, 5 * 60);
     }
     if (url.pathname === "/api/booking/book" && req.method === "POST") {
       // only this site's pages may book through it
