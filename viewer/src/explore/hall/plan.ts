@@ -7,10 +7,13 @@ export type Rect = [x0: number, z0: number, x1: number, z1: number];
 type P = [number, number];
 
 export const HALL_FLOOR = "ENG/F01";
+/** The floor at the foot of the steps. */
+export const FOOT_FLOOR = "ENG/FB1";
 /** The floors that look into the hall, and their height above floor 01. */
-export const HALL_LEVELS: Record<string, number> = { "ENG/F01": 0, "ENG/F02": 4, "ENG/F03": 8, "ENG/F04": 12 };
+export const HALL_LEVELS: Record<string, number> = { [FOOT_FLOOR]: -4, "ENG/F01": 0, "ENG/F02": 4, "ENG/F03": 8, "ENG/F04": 12 };
 export const LEVELS = [0, 4, 8, 12]; // floors 01 to 04 (data/layout.json), the basement floor is -4
 export const BASEMENT = -4;
+export const SLAB = -0.8; // the ceiling of floor B1 (surfaces/slabs.ts CEILING)
 export const ROOF = 15.2; // underside of the flat ceiling ring
 
 /** Edges of the hall on floor 01. */
@@ -23,7 +26,9 @@ export const NORTH = -282.4; // face of the stone wall
 export const STAIR_Z: P = [-279.93, -278.33]; // stair 135Y, beside the steps on the north
 export const FLIGHT = 3.4, LANDING = (BASE - TOP - 3 * FLIGHT) / 2; // its three flights and two landings, metres along x
 const flights = [2, 1, 0].map((k) => ({ x: TOP + k * (FLIGHT + LANDING) + FLIGHT / 2, z: (STAIR_Z[0] + STAIR_Z[1]) / 2, rot: -Math.PI / 2, w: STAIR_Z[1] - STAIR_Z[0], d: FLIGHT, n: 8 }));
-/** Stair 135Y to walk on, in the place of the plan's guess: its box holds the graph's spot on both floors. */
+/** The stair space it climbs from. bake.ts writes STAIR there in the place of the plan's guess, so the map, routes and Explore climb one stair. */
+export const STAIR_SPACE = "ENG/FB1/s43";
+/** Stair 135Y: its box holds the graph's spot on both floors. */
 export const STAIR: BoxProp = { kind: "stair", x: -132.4, z: -275.5, rot: 0, w: 12.6, d: 9.4, runs: flights,
   pads: flights.slice(0, 2).map((f, after) => ({ x: f.x - (FLIGHT + LANDING) / 2, z: f.z, rot: f.rot, w: f.w, d: LANDING, after })) };
 /** Face of old block A, a slanted line from the north-east to the south-east corner. */
@@ -40,6 +45,12 @@ export const COLUMN_R = 0.25;
 export const RISERS = 7;
 export const TREAD = (BASE - TOP) / (RISERS - 1);
 export const stepTop = (k: number) => BASEMENT * Math.min(k, RISERS) / RISERS;
+/** The east wall of room 33 of floor B1, which lies under the steps: from here east they are solid down to the basement floor. */
+export const SOLID = -130.79;
+const LOW = -133.05; // west of here a walker of floor B1 fits under the steps
+/** Height over floor B1 its walls may have at x, z: they end under the steps and the stair. Just below every tread, as both fall evenly. */
+export const wallTop = (x: number, z: number) =>
+  x > TOP && x < BASE && z > STAIR_Z[0] && z < SOUTH ? Math.max(0, -BASEMENT + BASEMENT / RISERS * ((x - TOP) / TREAD + 1)) : Infinity;
 /** Floor height of the hall at x, z: the court, a step, or the basement. */
 export function ground(x: number): number {
   if (x < TOP) return 0;
@@ -79,18 +90,34 @@ const ring = ([x0, z0, x1, z1]: Rect): P[] => [[x0, z0], [x1, z0], [x1, z1], [x0
 /** Two white columns in the frame of stair 120Y (guess: the stair's door lies between them). */
 export const WEST_COLUMNS: P[] = [[WEST, -277.6], [WEST, -273]];
 
-/** What the hall takes out of the generic treatment of floor `id` (indoor/decor.ts), and the outline cut out of the ground (indoor/carve.ts). Only floor 01 has a floor and ceiling there. */
-export function hallCut(id: string) {
-  const ground = id === HALL_FLOOR;
-  return { inside, floor: ground ? prism(COURT) : undefined, ceiling: ground ? prism(OPEN_CEILING) : undefined,
+/** What the hall takes out of the generic treatment of a floor (indoor/decor.ts), and the outline cut out of the ground (indoor/carve.ts). */
+export interface Cut {
+  inside(x: number, z: number): boolean;
+  floor?: THREE.Plane[]; ceiling?: THREE.Plane[];
+  /** The hole in its ceiling, a convex outline. */
+  open?: P[];
+  /** The height its walls end at, metres over the floor. */
+  wallTop?(x: number, z: number): number;
+  ground: P[];
+}
+export function hallCut(id: string): Cut {
+  if (id === FOOT_FLOOR) return { // its rooms and corridors stay as the plan has them, but for the stair and the low end of the steps
+    inside: (x, z) => inRect([TOP, STAIR_Z[0], BASE, STAIR_Z[1]], x, z) || inRect([SOLID, STAIR_Z[1], BASE, SOUTH], x, z),
+    open: [[TOP, NORTH], [faceX(NORTH), NORTH], [faceX(SOUTH), SOUTH], [TOP, SOUTH]], wallTop, ground: ring(PIT),
+  };
+  const ground = id === HALL_FLOOR; // the only other one with a floor and a ceiling there
+  return { inside, floor: ground ? prism([COURT[0], COURT[1], PIT[2], COURT[3]]) : undefined, ceiling: ground ? prism(OPEN_CEILING) : undefined,
     ground: ring(ground ? PIT : ALL) };
 }
-export type Cut = ReturnType<typeof hallCut>;
 
 /** Rings (closed outlines) a walker cannot enter: columns and seats. */
 export function obstacles(level: number): P[][] {
   const ring = (x: number, z: number, r: number): P[] =>
     Array.from({ length: 8 }, (_, i) => [x + r * Math.cos((i + 0.5) * Math.PI / 4), z + r * Math.sin((i + 0.5) * Math.PI / 4)]);
+  if (level === BASEMENT) return [
+    ...COLUMN_X.filter((x) => ground(x) === BASEMENT).map((x) => ring(x, COLUMN_Z, COLUMN_R / Math.cos(Math.PI / 8))),
+    [[LOW, STAIR_Z[1]], [BASE, STAIR_Z[1]], [BASE, SOUTH], [LOW, SOUTH]],
+  ];
   return [
     ...COLUMN_X.map((x) => ring(x, COLUMN_Z, COLUMN_R / Math.cos(Math.PI / 8))),
     ...WEST_COLUMNS.map(([x, z]) => ring(x, z, 0.22 / Math.cos(Math.PI / 8))),

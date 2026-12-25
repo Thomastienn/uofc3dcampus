@@ -29,10 +29,10 @@ export function interiors(access: Access, doors: () => Door[]) {
   return {
     load: (b: Built, f: BuiltFloor) => parts(b, f, access),
     /** Built in turns of the main thread and sent to the GPU, then shown. `ways`: more openings to cut in its walls. */
-    open: async (b: Built, f: BuiltFloor, [{ openFloor, climbed }, graph, lights, spaces, , facts, party, stairs]: Parts, pace: Pace, ways?: Opening[]) => {
+    open: async (b: Built, f: BuiltFloor, [{ openFloor }, graph, lights, spaces, , facts, party, stairs]: Parts, pace: Pace, ways?: Opening[]) => {
       const name = `floor ${f.id}`;
       const o = await paced(openFloor(b, f, graph, clip, lights, spaces, doors().filter((d) => d.floor === f.id), (code) => campus.get(code)?.name ?? code,
-        (room) => typeLabel(facts?.rooms[`${b.id} ${room}`] ?? {}), ways, party[f.id], stairs ? wellsOf(graph, (id) => stairs(id).map((p) => climbed(b.id, p))) : []), pace, name);
+        (room) => typeLabel(facts?.rooms[`${b.id} ${room}`] ?? {}), ways, party[f.id], stairs ? wellsOf(graph, stairs) : []), pace, name);
       o.show(false);
       try {
         await ready(f.group, pace, name);

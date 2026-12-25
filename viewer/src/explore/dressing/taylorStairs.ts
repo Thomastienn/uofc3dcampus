@@ -30,7 +30,9 @@ function mainStair(s: Parts, g: Parts) {
   for (const n of [17.45, 19.05]) rod(s, 8.7, n, y(12), TOP, 0.03); // hanger rods at the landing
 }
 
-/** The same stair to walk on. The plan has no treads, and the guess from its outline climbs west. */
+/** The same stair as a prop. The plan has no treads, and the guess from its outline climbs west: bake.ts writes MAIN in its place, so the
+ *  map, routes and Explore climb one stair. */
+export const MAIN_SPACE = "TI/F01/s22";
 const EAST = Math.atan2(w(1, 0)[0] - w(0, 0)[0], w(1, 0)[1] - w(0, 0)[1]);
 const piece = (u0: number, u1: number) => { const [x, z] = w((u0 + u1) / 2, 18.25); return { x, z, rot: EAST, w: 1.5, d: u1 - u0 }; };
 export const MAIN: BoxProp = { kind: "stair", x: -92.25, z: -132.18, rot: EAST, w: 2.91, d: 13.59,

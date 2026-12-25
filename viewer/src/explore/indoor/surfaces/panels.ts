@@ -10,21 +10,25 @@ import { BAY, finishes } from "./textures/finishes.ts";
 import type { Glazing } from "./palette.ts";
 import { wallV, type Row } from "./textures/walls.ts";
 
+const BIT = 0.25; // m, how finely a wall follows the steps over it
 const LIFT = 0.01; // m, how far the two faces of a wall without thickness stand apart
 const ROWS: Partial<Record<SpaceKind, Row>> = { corridor: "corridor", elevator: "corridor", washroom: "washroom", stair: "stair" };
 const rowOf = (f: Face): Row => (f.space && ROWS[kindOf(f.space)!]) ?? "room";
 
 /** Reuse walkClip's live door planes. Each face between two openings is a textured
  * rectangle, so its baseboard and panelling disappear with the opened door.
- * `lining`: outer walls to close above walkClip's sill. */
-export function* paneling(group: THREE.Group, f: BuiltFloor, all: Face[], glazing: Glazing, doors: DoorSet[], lining: number[], surround: [Point, Point][], wall?: THREE.Mesh): Steps<void> {
+ * `lining`: outer walls to close above walkClip's sill. `top`: how high they may stand at x, z, under a stair or steps. */
+export function* paneling(group: THREE.Group, f: BuiltFloor, all: Face[], glazing: Glazing, doors: DoorSet[], lining: number[], surround: [Point, Point][], wall?: THREE.Mesh, top?: (x: number, z: number) => number): Steps<void> {
   const pos: number[] = [], uv: number[] = [], color: number[] = [];
   /** A flat piece from a to b (ground plan) between two heights. */
   function panel(row: Row, ax: number, az: number, bx: number, bz: number, low: number, high = SHELL_H) {
     const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
     if (length < 1e-3) return;
     const start = (ax * dx + az * dz) / length, light = 0.8 + 0.2 * Math.abs((dx + 0.35 * dz) / length);
-    for (const [t, h] of [[0, low], [1, low], [1, high], [0, low], [1, high], [0, high]]) {
+    const n = top ? Math.ceil(length / BIT) : 1, ends = Array.from({ length: n + 1 }, (_, i) => Math.max(low, Math.min(high, top?.(ax + i / n * dx, az + i / n * dz) ?? high)));
+    const cut = ends.some((h) => h < high) ? n : 1;
+    for (let i = 0; i < cut; i++) for (const [k, h] of [[0, low], [1, low], [1, ends[i + 1]], [0, low], [1, ends[i + 1]], [0, ends[i]]]) {
+      const t = (i + k) / cut;
       pos.push(ax + t * dx, h, az + t * dz);
       uv.push((start + t * length) / BAY, wallV(row, h));
       color.push(light, light, light);

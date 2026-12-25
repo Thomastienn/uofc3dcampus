@@ -48,7 +48,7 @@ export function* decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = []
     const [bx, bz] = plan.surround[(i + 1) % plan.surround.length], dx = bx - x, dz = bz - z;
     return runs(gaps, x, z, dx, dz).map(([a, b]): [Point, Point] => [[x + a * dx, z + a * dz], [x + b * dx, z + b * dz]]);
   });
-  yield* paneling(group, f, all, style.glazing, doors, lining, [...surround, ...whole?.solid ?? []], wall);
+  yield* paneling(group, f, all, style.glazing, doors, lining, [...surround, ...whole?.solid ?? []], wall, cut?.wallTop);
   yield;
   hardware(group, f, walls, shell, lights, all, doors, cut, tall);
   const boards = info && (yield* signs(f, graph, info, all, [...whole?.holes ?? [], ...gone?.ceiling ?? []], cut));
