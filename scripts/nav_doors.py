@@ -100,9 +100,9 @@ def outlines(floor, xf):
     walk = shapely.union_all([p.buffer(MISFIT) for s, p in spaces if s["kind"] in WALK]).buffer(-MISFIT)
     # rooms drawn on top of a corridor (stairs, elevators, kiosks in an atrium) leave no hole in it: cut them out
     walk = walk.difference(shapely.union_all(on_top(walk, [p for s, p in spaces if s["kind"] not in WALK])))
-    if floor.get("walls"):  # traced halls overlap across a thin wall; what the cut leaves past it is no hall
-        walk = walk.difference(walled(floor, xf, THIN))
-        walk = shapely.union_all([p for p in shapely.get_parts(walk) if not p.buffer(-DOOR_MIN / 2).is_empty])
+    if floor.get("walls"):  # traced halls overlap across a thin wall and run on inside a thick one: what the cut leaves there is no hall
+        cut = walk.difference(walled(floor, xf, THIN))
+        walk = cut.intersection(cut.buffer(-DOOR_MIN / 2, join_style="mitre").buffer(DOOR_MIN / 2 + 0.01, join_style="mitre"))
     return spaces, walk, [p for p in shapely.get_parts(walk) if p.area > 1]
 
 
@@ -133,10 +133,11 @@ def both(p, q, solid=Polygon()):
 def openings(spaces, walk, solid=Polygon()):
     """The doors and openings a floor's plan draws, where a room's outline is on a corridor's or another room's with no wall gap
     between: (i, j, midpoint, wall angle, width m of a doorway (nav_doors) else False). i, j: places among the spaces that are no
-    corridor; j is None for a corridor. solid: walled(), where there is none."""
+    corridor; j is None for a corridor. solid: walled(), where there is none; the square of a traced floor's elevator lies over the
+    walls round it, so it opens on corridors only."""
     cors = [p for s, p in spaces if s["kind"] in WALK]
     rooms = [p for s, p in spaces if s["kind"] not in WALK]
-    stair = [s["kind"] == "stair" for s, _ in spaces if s["kind"] not in WALK]
+    stair, lift = ([s["kind"] == kind for s, _ in spaces if s["kind"] not in WALK] for kind in ("stair", "elevator"))
     plan, floor_walk = shapely.STRtree([p for _, p in spaces]), side(walk, cors)
     cor, tree = walk.buffer(OPEN).difference(solid), shapely.STRtree(rooms)
     for i, p in enumerate(rooms):
@@ -144,6 +145,6 @@ def openings(spaces, walk, solid=Polygon()):
             if run[0] >= DOOR_MIN:
                 yield i, None, run[1], run[2], doorway(plan, side(p), floor_walk, *run, strict=stair[i], stair=stair[i]) and run[0]
         for j in tree.query(p.buffer(OPEN)):
-            for run in both(p, rooms[j], solid) if j > i else ():
+            for run in both(p, rooms[j], solid) if j > i and (solid.is_empty or not (lift[i] or lift[j])) else ():
                 if run[0] >= DOOR_MIN:
                     yield i, j, run[1], run[2], doorway(plan, side(p), side(rooms[j]), *run, strict=stair[i] and stair[j]) and run[0]

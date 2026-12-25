@@ -4,7 +4,7 @@
   {"space": "TFDL/F02/s10", "label": "209", "kind": "corridor", "why": "drawn as a room; it is the bridge to HNSC, which the Indoor Building Routes map runs its 02 line along"},
   {"space": "HNSC/F2/s72", "label": "220", "kind": "corridor", "why": "open floor between 204Z and the double doors to 230Z: the plan draws no wall to 204Z and 210Z, only the red line where two numbers meet"},
   {"space": "HNSC/F3/s48", "label": "318", "kind": "corridor", "why": "open floor between the bridges 304Z and 310Z: the plan draws no wall to them, only the red line where two numbers meet"},
-  {"space": "HNSC/F3/s69", "label": "301Y", "kind": "corridor", "why": "a ramp, not a flight: drawn 21 m long with no treads, beside the eight risers of 300Y, from the south entrance up to 318"},
+  {"space": "HNSC/F3/s70", "label": "301Y", "kind": "corridor", "why": "a ramp, not a flight: drawn 21 m long with no treads, beside the eight risers of 300Y, from the south entrance up to 318"},
   {"space": "HNSC/F4/s47", "label": "418", "kind": "corridor", "why": "open floor between the bridge 403Z and 410Z: the plan draws no wall to them, only the red line where two numbers meet"},
   {"space": "MT/F02/s14", "label": "220", "kind": "corridor", "why": "the floor HNSC's double doors 200Z open on (the HNSC plan's arrow reads MacKimmie Tower), with no wall to 202Z; the Indoor Building Routes map runs its 02 line through it"},
   {"space": "SS/F01/s0", "label": null, "kind": "corridor", "why": "the whole floor's hall, drawn as one room; the Indoor Building Routes map runs its 01 lines along it, and SS 109 and 103 open on it"},
@@ -52,7 +52,8 @@
    "why": "the floor 01 plan draws walls as lines, with no room or corridor coloured; the lines are the 01 routes of the Indoor Building Routes map"}
  ],
  "steps": [
-  {"space": "HNSC/F3/s68", "label": "300Y", "why": "eight risers between the south entrance and 304Z"}
+  {"space": "HNSC/F3/s69", "label": "300Y", "why": "eight risers between the south entrance and 304Z"},
+  {"space": "HNSC/F3/s71", "label": "303Y", "why": "four risers between 300 and the ramp 301Y"}
  ],
  "solid": [
   {"spaces": ["ENG/FB1/s21", "ENG/FB1/s43"], "why": "the line between room 33 and stair 35Y is the underside of the seating steps, not an opening (the architects' section, docs/explore.md); room 33 is entered from the south corridor"}

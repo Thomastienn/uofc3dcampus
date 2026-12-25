@@ -43,7 +43,8 @@ AREAS = json.loads((DATA / "trace_manual.json").read_text())["floors"]  # {floor
 INK = 160  # grey below this is a drawn line
 LINE = 230  # any linework, light grey too: outlines parts of a building joined only by light lines (MTH)
 GLASS_M = 0.15  # light grey this thick is a glass wall (MTH); thinner it marks a void, a row of seats or a change of floor
-RED = 80  # red over green and blue: a line of the plan's own red
+RED = 50  # red over green and blue: a line of the plan's own red, or that over a grey one
+SWING_M = 0.4  # free space this wide and closed off but on one side is the swing of a door
 OPEN_M = 0.6  # free space narrower than this (wall cavities, furniture gaps) is not floor
 DOOR_M = 1.0  # doorways up to this wide close when the floor shrinks by half of it: one core per room
 SNAP_M = 1.8  # a label printed on furniture or a wall moves this far at most to reach a room core
@@ -113,7 +114,7 @@ def filled(ring, shape):
 
 def lay_by_hand(owner, names, areas, solid, mpx):
     """Lays the areas read by eye over the traced floor: owner (pixel -> 1-based index into names) and names change."""
-    laid = np.zeros(owner.shape, bool)
+    laid, was = np.zeros(owner.shape, bool), owner.copy()
     for name, ring in areas:
         if name == "open":
             continue
@@ -124,12 +125,19 @@ def lay_by_hand(owner, names, areas, solid, mpx):
                 names.append(name)
         owner[on] = names.index(name) + 1 if name != "none" else 0
         laid |= on
-    for i, name in enumerate(names, 1):  # the rim left of a floor that was laid over is none
+    rim = np.zeros(owner.shape, bool)
+    for i, name in enumerate(names, 1):  # of a floor that was laid over, what is left is its large parts, and the largest for a number
         had = (owner == i) & ~laid
-        left = cv2.morphologyEx(had.astype(np.uint8), cv2.MORPH_OPEN, disk(OPEN_M, mpx)) > 0
-        if isinstance(name, int) and left.sum() * mpx ** 2 < HALL_M2:
-            left[:] = False
-        owner[had & ~left] = 0
+        if (laid & (was == i)).any():
+            part, _ = ndimage.label(cv2.morphologyEx(had.astype(np.uint8), cv2.MORPH_OPEN, disk(OPEN_M, mpx)))
+            size = np.bincount(part.ravel())
+            size[0] = 0
+            keep = size * mpx ** 2 >= HALL_M2
+            keep[np.argmax(size)] |= size.any() and not isinstance(name, int)
+            rim |= had & (cv2.dilate(keep[part].astype(np.uint8), disk(OPEN_M, mpx)) == 0)  # its own corners stay
+    if laid.any():  # the rest goes with the area that cut it off: a box ends at the wall, the swing of a door goes on past it
+        iy, ix = ndimage.distance_transform_edt(~laid, return_distances=False, return_indices=True)
+        owner[rim] = owner[iy, ix][rim]
 
 
 def trace(img, labels, mpx, allowed=None, areas=()):
@@ -144,7 +152,7 @@ def trace(img, labels, mpx, allowed=None, areas=()):
     neutral = np.ptp(img, axis=2) < 12  # MT's pages are screenshots with a strip of blue toolbar in them
     solid = cv2.morphologyEx(((gray < LINE) & neutral & ~zone).astype(np.uint8), cv2.MORPH_OPEN, np.ones((max(2, round(GLASS_M / mpx)),) * 2, np.uint8)) > 0
     glass = solid & (cv2.dilate(ink.astype(np.uint8), disk(OPEN_M, mpx)) == 0)  # not the soft edge of a dark line; the gap this leaves closes with OPEN_M
-    opened = lambda wall: cv2.morphologyEx((~wall).astype(np.uint8), cv2.MORPH_OPEN, disk(OPEN_M, mpx)) > 0  # noqa: E731
+    opened = lambda wall, m=OPEN_M: cv2.morphologyEx((~wall).astype(np.uint8), cv2.MORPH_OPEN, disk(m, mpx)) > 0  # noqa: E731
     free = opened(ink | glass)
     # building = biggest blob of linework, door gaps closed, holes filled
     lab, n = ndimage.label(cv2.morphologyEx((gray < LINE).astype(np.uint8), cv2.MORPH_CLOSE, disk(OUTLINE_GAP_M, mpx)) > 0)
@@ -177,10 +185,22 @@ def trace(img, labels, mpx, allowed=None, areas=()):
     lut = np.zeros(core_id.max() + 1, np.int32)
     lut[[c for c in names if isinstance(c, int)]] = [i + 1 for i, c in enumerate(names) if isinstance(c, int)]
     seed = np.where(seed > 0, seed, lut[core_id])
-    # every free pixel joins the nearest core in its own connected free area (never across a wall)
-    _, (iy, ix) = ndimage.distance_transform_edt(~cores, return_indices=True)
-    area, _ = ndimage.label(free)
-    owner = np.where(free & (area == area[iy, ix]), seed[iy, ix], 0)
+    # every free pixel joins the nearest core in its own connected free area (never across a wall: a door's swing is its
+    # room's, though the hall's core lies nearer to it, past the arc)
+    area, owner = ndimage.label(free)[0], np.zeros(ink.shape, np.int32)
+    for i, box in enumerate(ndimage.find_objects(area), 1):
+        here = area[box] == i
+        if (core := here & cores[box]).any():
+            iy, ix = ndimage.distance_transform_edt(~core, return_distances=False, return_indices=True)
+            owner[box][here] = seed[box][iy, ix][here]
+    # so is a swing too small for OPEN_M: what is left beside the floor of one number only
+    swing = ndimage.label((opened(ink | glass, SWING_M) & inside & ~free))[0]
+    for i, box in enumerate(ndimage.find_objects(swing), 1):
+        box = tuple(slice(max(0, s.start - 1), s.stop + 1) for s in box)
+        here = swing[box] == i
+        beside = np.unique(owner[box][ndimage.binary_dilation(here) & ~here])
+        if len(beside := beside[beside > 0]) == 1 and here.sum() * mpx ** 2 < DOOR_M ** 2:
+            owner[box][here] = beside[0]
     if areas:
         lay_by_hand(owner, names, areas, solid, mpx)
 
@@ -234,17 +254,17 @@ def trace_floor(floor, fit):
         if name not in labels:
             labels[name] = to_px((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
             label_ids[name] = t["id"], [rnd((b[0] + b[2]) / 2), rnd((b[1] + b[3]) / 2)]
-    crop = img[c0[1]:c1[1], c0[0]:c1[0]]
+    crop, by_hand = img[c0[1]:c1[1], c0[0]:c1[0]], AREAS.get(floor["id"], {})
     if not texts:
         labels, printed = ocr_labels(crop)
         crop = np.where(printed[..., None], 255, crop).astype(np.uint8)  # a number is no wall: it cuts a narrow hall in two
+        misread = {name: said for name, said in by_hand.items() if not said or isinstance(said, str)}
+        labels = {misread.get(name, name): at for name, at in labels.items() if misread.get(name, name)}
         label_ids = {name: (None, to_pt(x, y)) for name, (x, y) in labels.items()}
     if not labels:
         return False
-    by_hand = AREAS.get(floor["id"], {})
-    labels = {name: at for name, at in labels.items() if by_hand.get(name) != []}  # misread
     areas = [(name, [to_px(x, y) for x, y in ([s[0], [s[1][0], s[0][1]], s[1], [s[0][0], s[1][1]]] if len(s) == 2 else s)])
-             for name, shapes in by_hand.items() for s in shapes]
+             for name, shapes in by_hand.items() if not isinstance(shapes, str) for s in shapes]
     allowed = None
     if fit["y"] >= 0:  # basements may reach past the building above
         c, s, (ox, oy), m = math.cos(fit.get("rot", 0)), math.sin(fit.get("rot", 0)), fit["origin"], fit["mpp"]
