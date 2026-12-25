@@ -15,6 +15,13 @@ const LIFT = 0.01; // m, how far the two faces of a wall without thickness stand
 const ROWS: Partial<Record<SpaceKind, Row>> = { corridor: "corridor", elevator: "corridor", washroom: "washroom", stair: "stair" };
 const rowOf = (f: Face): Row => (f.space && ROWS[kindOf(f.space)!]) ?? "room";
 
+/** The heights a wall from a to b ends at, evenly along it: `high` at both ends, or at every bit of it where `top` is lower. */
+export function heads([ax, az]: Point, [bx, bz]: Point, low: number, high: number, top?: (x: number, z: number) => number) {
+  const n = top ? Math.ceil(Math.hypot(bx - ax, bz - az) / BIT) : 1;
+  const all = Array.from({ length: n + 1 }, (_, i) => Math.max(low, Math.min(high, top?.(ax + i / n * (bx - ax), az + i / n * (bz - az)) ?? high)));
+  return all.some((h) => h < high) ? all : [high, high];
+}
+
 /** Reuse walkClip's live door planes. Each face between two openings is a textured
  * rectangle, so its baseboard and panelling disappear with the opened door.
  * `lining`: outer walls to close above walkClip's sill. `top`: how high they may stand at x, z, under a stair or steps. */
@@ -25,8 +32,7 @@ export function* paneling(group: THREE.Group, f: BuiltFloor, all: Face[], glazin
     const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
     if (length < 1e-3) return;
     const start = (ax * dx + az * dz) / length, light = 0.8 + 0.2 * Math.abs((dx + 0.35 * dz) / length);
-    const n = top ? Math.ceil(length / BIT) : 1, ends = Array.from({ length: n + 1 }, (_, i) => Math.max(low, Math.min(high, top?.(ax + i / n * dx, az + i / n * dz) ?? high)));
-    const cut = ends.some((h) => h < high) ? n : 1;
+    const ends = heads([ax, az], [bx, bz], low, high, top), cut = ends.length - 1;
     for (let i = 0; i < cut; i++) for (const [k, h] of [[0, low], [1, low], [1, ends[i + 1]], [0, low], [1, ends[i + 1]], [0, ends[i]]]) {
       const t = (i + k) / cut;
       pos.push(ax + t * dx, h, az + t * dz);

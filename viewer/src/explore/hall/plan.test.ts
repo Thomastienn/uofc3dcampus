@@ -3,9 +3,10 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as THREE from "three";
 import type { BuiltFloor } from "../../campus/scene";
+import { inside } from "../../geometry.ts";
 import { partitions } from "../indoor/walking/partitions.ts";
 import { corners, height, well, within } from "../stairs/wells.ts";
-import { FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, hallCut, obstacles, reshape, STAIR, STAIR_SPACE } from "./plan.ts";
+import { BASE, BASEMENT, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, hallCut, obstacles, reshape, STAIR, STAIR_SPACE } from "./plan.ts";
 
 type P = [number, number];
 const segments = (...rings: P[][]) => rings.flatMap((r) => r.flatMap(([x, z], i) => [x, z, ...r[(i + 1) % r.length]]));
@@ -59,4 +60,11 @@ test("stair 135Y is the one stair of both floors it joins: B1 has its spot, open
     }
   }
   assert.equal(cut.wallTop!(-150, -276), Infinity, "walls elsewhere stand as they are");
+});
+
+test("on B1 the steps are solid at their low end and the foot of the stair is free", () => {
+  const blocked = (x: number, z: number) => obstacles(BASEMENT).some((r) => inside([x, z], r));
+  assert.ok(blocked(-129, -275), "under the steps");
+  for (const p of STAIR.runs!) assert.ok(!blocked(p.x, p.z), "on the stair");
+  assert.ok(!blocked(BASE + 1, -275), "the floor before the steps");
 });
