@@ -30,8 +30,7 @@ export const meets = (j: Joint, back: Joint) => j.door.to === back.door.floor &&
 export const openings = (w: Way): Opening[] => {
   const high = w.slope?.on === "here" && Math.abs(w.step) > 0.35; // a frame drawn there would stand at the height of the floor
   const across = w.stretches.map((r) => {
-    const wide = r.near > 0.5 ? PAST : 0;
-    return { ...opening(w, [r.t[0] - wide, r.t[1] + wide], [Math.min(r.near - EDGE, -EDGE, -(w.clear?.[0] ?? 0)), Math.max(reach(r) + PAST, w.clear?.[1] ?? 0)]), ...high && { framed: true as const } };
+    return { ...opening(w, r.t, [Math.min(r.near - EDGE, -EDGE, -(w.clear?.[0] ?? 0)), Math.max(reach(r) + PAST, w.clear?.[1] ?? 0)]), ...r.near > 0.5 && { wide: PAST }, ...high && { framed: true as const } };
   });
   return w.trim?.[0] ? [...across, opening(w, yielded(w), [PAST, w.trim[0] + EDGE])] : across;
 };

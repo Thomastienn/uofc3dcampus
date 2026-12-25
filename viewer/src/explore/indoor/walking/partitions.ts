@@ -19,8 +19,8 @@ export function outerWalls(f: BuiltFloor) {
   return new Float32Array([l, t, r, t, r, t, r, b, r, b, l, b, l, b, l, t]);
 }
 
-/** `deep`: half depth across the wall, walkClip's unless given. `framed`: whatever cuts it draws a frame there. */
-export interface Opening { x: number; z: number; rot: number; half: number; deep?: number; framed?: true }
+/** `deep`: half depth across the wall, walkClip's unless given. `wide`: how much further to either side it takes the walls that run across it, not those along it. `framed`: whatever cuts it draws a frame there. */
+export interface Opening { x: number; z: number; rot: number; half: number; deep?: number; wide?: number; framed?: true }
 interface Wall { x: number; z: number; dx: number; dz: number; len2: number }
 const BODY = 0.255, CAMERA = 0.14, CELL = 3;
 const bucket = (x: number, z: number) => Math.floor(x / CELL) + Math.floor(z / CELL) * 65536;
@@ -31,7 +31,7 @@ function gap(door: Opening, ax: number, az: number, dx: number, dz: number) {
   const x = ax - door.x, z = az - door.z;
   const u = x * c - z * s, v = x * s + z * c;
   const du = dx * c - dz * s || 1e-10, dv = dx * s + dz * c || 1e-10;
-  const a = (-door.half - u) / du, b = (door.half - u) / du;
+  const half = door.half + (Math.abs(du) > Math.abs(dv) ? door.wide ?? 0 : 0), a = (-half - u) / du, b = (half - u) / du;
   const deep = door.deep ?? 0.2, p = (-deep - v) / dv, q = (deep - v) / dv;
   const start = Math.max(0, Math.min(a, b), Math.min(p, q)), to = Math.min(1, Math.max(a, b), Math.max(p, q));
   return start < to ? { start, to } : null;
@@ -41,7 +41,7 @@ function gap(door: Opening, ax: number, az: number, dx: number, dz: number) {
 export function runs(doors: Opening[], x: number, z: number, dx: number, dz: number) {
   const cuts = [], left: [number, number][] = [];
   for (const door of doors) {
-    const pad = door.half + (door.deep ?? 0.2);
+    const pad = door.half + (door.wide ?? 0) + (door.deep ?? 0.2);
     if (door.x < Math.min(x, x + dx) - pad || door.x > Math.max(x, x + dx) + pad ||
       door.z < Math.min(z, z + dz) - pad || door.z > Math.max(z, z + dz) + pad) continue;
     const cut = gap(door, x, z, dx, dz);
@@ -56,19 +56,48 @@ export function runs(doors: Opening[], x: number, z: number, dx: number, dz: num
   return left;
 }
 
-/** The walls with the links' openings taken out, those of `outer` out of the outer walls (from `shell` on) too. `from[i / 4]`: the index of the wall that wall i was. */
+const SCRAP = 0.3; // m, a cut-off end shorter than this is no wall on its own
+/** The walls with the links' openings taken out, those of `outer` out of the outer walls (from `shell` on) too, and the scraps that leaves. `from[i / 4]`: the index of the wall that wall i was. */
 export function opened(walls: Float32Array, shell: number, gaps: Opening[], outer: Opening[] = []) {
-  const out: number[] = [], from: number[] = [], all = [...gaps, ...outer];
-  let start = 0;
+  const out: number[] = [], from: number[] = [], short: number[] = [], all = [...gaps, ...outer];
   for (let i = 0; i < walls.length; i += 4) {
-    if (i === shell) start = out.length;
     const [x, z] = [walls[i], walls[i + 1]], dx = walls[i + 2] - x, dz = walls[i + 3] - z;
     for (const [a, b] of runs(i < shell ? gaps : all, x, z, dx, dz)) {
+      if (b - a < 1 && (b - a) * Math.hypot(dx, dz) < SCRAP) short.push(out.length);
       out.push(x + a * dx, z + a * dz, x + b * dx, z + b * dz);
       from.push(i);
     }
   }
-  return { walls: new Float32Array(out), shell: shell < walls.length ? start : out.length, from };
+  const touched = (i: number) => out.some((x, j) => j % 2 === 0 && j >> 2 !== i >> 2 && [i, i + 2].some((k) => Math.hypot(x - out[k], out[j + 1] - out[k + 1]) < 0.05));
+  const scraps = new Set(short.filter((i) => !touched(i)).map((i) => i / 4)), left = from.filter((_, k) => !scraps.has(k));
+  return { walls: new Float32Array(out.filter((_, i) => !scraps.has(i >> 2))), shell: 4 * left.filter((i) => i < shell).length, from: left };
+}
+
+const THICK = 0.5; // m, the thickest wall
+/** The ends of the walls that `gaps` cut, from face to face: a plan draws only the two faces, and one would look in between them. `walls`: what is left of them. */
+export function reveals(walls: Float32Array, gaps: Opening[]) {
+  const out: [number, number][][] = [];
+  for (const g of gaps) {
+    const c = Math.cos(g.rot), s = Math.sin(g.rot), deep = g.deep ?? 0.2, half = g.half + (g.wide ?? 0);
+    const ends: number[][] = []; // across the way and along it
+    for (let i = 0; i < walls.length; i += 2) {
+      const x = walls[i] - g.x, z = walls[i + 1] - g.z;
+      ends.push([x * c - z * s, x * s + z * c]);
+    }
+    const on = ([u, v]: number[], edge: number) => Math.abs(u - edge) < 0.02 && Math.abs(v) < deep + 0.02;
+    for (const edge of [-half, half]) {
+      const cut: number[] = [], there: number[][] = []; // `there`: a wall the plan draws along the edge itself
+      for (let i = 0; i < ends.length; i += 2) for (const [p, q] of [[ends[i], ends[i + 1]], [ends[i + 1], ends[i]]]) {
+        if (on(p, edge) && Math.abs(q[0]) > half - 0.02) cut.push(p[1]);
+        if (Math.abs(p[0] - edge) < 0.02 && Math.abs(q[0] - edge) < 0.02 && p[1] < q[1]) there.push([p[1], q[1]]);
+      }
+      cut.sort((a, b) => a - b).forEach((v, k) => {
+        const from = cut[k - 1], mid = (from + v) / 2, u = edge * (1 + (g.rot > 0 ? 0.01 : 0)); // the next building, which sees the way from the other side, can have one in the same place
+        if (k && v - from > 0.04 && v - from < THICK && !there.some(([a, b]) => a < mid && b > mid)) out.push([from, v].map((w): [number, number] => [g.x + u * c + w * s, g.z - u * s + w * c]));
+      });
+    }
+  }
+  return out;
 }
 
 /** Open the plan at graph doors but leave the facade intact. Walls are indexed in all cells

@@ -8,7 +8,7 @@ import type { Cut } from "../../hall/plan.ts";
 import type { Steps } from "../../../paced.ts";
 import type { Fixture } from "../lighting";
 import { passages } from "../../links/passage.ts";
-import { opened, runs, shellStart, type Opening } from "../walking/partitions.ts";
+import { opened, reveals, runs, shellStart, type Opening } from "../walking/partitions.ts";
 import type { TallScene } from "../tallScene.ts";
 import { signs, type SignInfo } from "../signs/signs.ts";
 import { clearOf, doorSets } from "./doorSets.ts";
@@ -54,7 +54,7 @@ export function* decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = []
     const left = runs(gaps, x, z, dx, dz).flatMap(([a, b]) => [x + a * dx, z + a * dz, x + b * dx, z + b * dz]);
     return quads(without(Float32Array.from(left), past)).map(([ax, az, bx, bz]): [Point, Point] => [[ax, az], [bx, bz]]);
   });
-  yield* paneling(group, f, all, style.glazing, doors, lining, [...surround, ...whole?.solid ?? []], wall, cut?.wallTop);
+  yield* paneling(group, f, all, style.glazing, doors, lining, [...surround, ...whole?.solid ?? [], ...reveals(walls, gaps) as [Point, Point][]], wall, cut?.wallTop);
   yield;
   hardware(group, f, walls, shell, lights, all, doors, cut, tall);
   const boards = info && (yield* signs(f, graph, info, all, [...whole?.holes ?? [], ...gone?.ceiling ?? []], cut));
