@@ -181,11 +181,13 @@ export function App() {
   useLayoutEffect(() => {
     const p = panelRef.current, sheet = narrow && panel ? p?.closest<HTMLElement>(".astryx-bottom-sheet") : null;
     const measure = () => {
-      const top = narrow ? searchRef.current?.getBoundingClientRect().bottom ?? 0 : 0;
+      // both against the box they sit in, not the screen: an iPhone's keyboard slides the page up, and nothing measures again once it is back
+      const search = narrow ? searchRef.current : null;
+      const top = search ? search.getBoundingClientRect().bottom - search.closest(".overlay")!.getBoundingClientRect().top : 0;
       // the sheet's top as drawn, so locate me and the camera follow it when folded or dragged; ignore an unpresented (0-height) sheet
       const rect = sheet?.getBoundingClientRect();
-      const sheetTop = rect && rect.height > 0 ? rect.top : innerHeight;
-      const insets = { top, bottom: Math.max(0, innerHeight - sheetTop), left: !narrow && p ? p.getBoundingClientRect().right + 16 : 0 };
+      const bottom = rect && rect.height > 0 ? Math.max(0, sheet!.closest("dialog")!.getBoundingClientRect().bottom - rect.top) : 0;
+      const insets = { top, bottom, left: !narrow && p ? p.getBoundingClientRect().right + 16 : 0 };
       const o = ui.get().insets;
       if (o.top !== insets.top || o.bottom !== insets.bottom || o.left !== insets.left) ui.set({ insets });
       // from the panel's own top plus the room above it: the sheet may be scrolled, or still sliding in
