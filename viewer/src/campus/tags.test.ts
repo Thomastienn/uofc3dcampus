@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { campusTags } from "./tags.ts";
+import type { Amenities } from "../map/places/amenities.ts";
 import { searchable } from "../map/places/poi.ts";
 import type { Stage } from "../stage.ts";
 import type { CampusScene } from "./scene.ts";
@@ -109,24 +110,33 @@ test("campusTags defers controls change zoom work until frame() instead of mutat
   }
 });
 
-test("a click on a model with a card gives its place, over a building close beside it; on one with no card (a bridge, a twin search lists once) it does not", () => {
+test("a click on a model with a card gives its place, over a building close beside it; on one with no card (a bridge, a twin search lists once) it does not, but gives the closed area it stands in", () => {
   const prevDoc = globalThis.document;
   (globalThis as unknown as { document: unknown }).document = { createElement: fakeElement, elementFromPoint: () => null };
   try {
-    const st = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), controls: { addEventListener() {} }, y: () => 0, redraw() {} } as unknown as Stage;
+    const camera = new THREE.PerspectiveCamera();
+    camera.position.set(50, 100, 50);
+    camera.lookAt(50, 0, 50);
+    camera.updateMatrixWorld();
+    const renderer = { domElement: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 2, height: 2 }) } };
+    const st = { scene: new THREE.Scene(), camera, renderer, controls: { addEventListener() {} }, y: () => 0, redraw() {} } as unknown as Stage;
     let drawn: { id: string | null; model?: string } = { id: null };
     const tags = campusTags(st, { current: null } as unknown as CampusScene, () => drawn, { hit: () => null });
     const model = (code: string, name: string) => ({ code, name, url: "", centroidLatLon: [51.078, -114.13] as [number, number], heightM: 1, triangles: 1, bytes: 1, approx: false });
     const places = searchable({ stops: [], stations: [], lots: [], trains: [] },
       [model("KA", "Kananaskis Hall"), model("ART_ROCK_E", "The Rock"), model("ART_ROCK_W", "The Rock"), model("BR_ES_MS", "Link")]);
     tags.places(places);
-    const tap = (d: typeof drawn) => ((drawn = d), tags.hit({} as MouseEvent));
+    const tap = (d: typeof drawn) => ((drawn = d), tags.hit({ clientX: 1, clientY: 1 } as MouseEvent));
     assert.deepEqual(tap({ id: null, model: "KA" }), { tag: false, poi: places[0], id: null });
     assert.deepEqual(tap({ id: "TI", model: "ART_ROCK_E" }), { tag: false, poi: places[1], id: null });
     for (const code of ["ART_ROCK_W", "BR_ES_MS"]) {
       assert.deepEqual(tap({ id: null, model: code }), { tag: false, poi: null, id: null });
       assert.deepEqual(tap({ id: "TI", model: code }), { tag: false, poi: null, id: "TI" });
     }
+    tags.amenities({ closed: [{ note: "Lot 1 closed", ring: [[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]] }], water: [], microwave: [] } as unknown as Amenities);
+    assert.equal(tap({ id: null, model: "BR_ES_MS" }).poi?.name, "Lot 1 closed");
+    assert.equal(tap({ id: null, model: "KA" }).poi, places[0]);
+    assert.equal(tap({ id: "TI", model: "BR_ES_MS" }).poi, null);
   } finally {
     (globalThis as unknown as { document: unknown }).document = prevDoc;
   }

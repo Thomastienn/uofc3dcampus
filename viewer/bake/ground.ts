@@ -3,7 +3,7 @@
 // and car park paint), upright.bin (hedges, walls, fences) and stops.bin (the bus stops in plain colours); walks.bin (the paths Explore can start on, src/explore/spawn.ts); what stands and moves on it: data/bin/scenery.bin; the surface
 // one walks on: data/bin/footing.bin; and data/marks.json. Formats: src/map/ground/fills/code.ts, scenery.bin has a header only (src/bin.ts).
 // Reads data/osm_ground.json (scripts/fetch_osm.py ground), trees.json (LiDAR), osm_bus.json (fetch_osm.py bus), lamps.json (street
-// lights OSM lacks, fetch_lamps.py), osm.json, osm_all.json and terrain.json. Run: node bake/ground.ts
+// lights OSM lacks, fetch_lamps.py), osm.json, osm_all.json, worksites_manual.json and terrain.json. Run: node bake/ground.ts
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { binWriter } from "../src/bin.ts";
@@ -14,7 +14,7 @@ import { paved, splitter } from "../src/map/ground/kerb/paved.ts";
 import { BUS_LOOP, STOP_MODELS } from "../src/map/ground/outdoor.ts";
 import { railway } from "../src/map/ground/rail/line.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
-import { bakeOsmGround, MAP_KINDS, type Marks } from "../src/map/ground/osmGround.ts";
+import { bakeOsmGround, MAP_KINDS, withSites, type Marks } from "../src/map/ground/osmGround.ts";
 import { terrain, type Terrain } from "../src/map/ground/terrain.ts";
 import { glbMeshes } from "./groundFit.ts";
 
@@ -44,10 +44,10 @@ if (existsSync(DATA + "osm_ground.json")) {
   mkdirSync(DATA + "bin", { recursive: true });
   const land = terrain(existsSync(DATA + "terrain.json") ? read("terrain.json") : null);
   const osm = read("osm_ground.json"), all: { at?: number[]; line?: number[][]; tags?: Record<string, string> }[] = existsSync(DATA + "osm_all.json") ? read("osm_all.json").elements : [];
-  const doc = { ...osm, areas: [...osm.areas, BUS_LOOP], props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
+  const doc = withSites({ ...osm, areas: [...osm.areas, BUS_LOOP], props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
     homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring),
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
-    spaces: all.filter((e) => e.line && e.tags?.parking_space === "disabled").map((e) => ({ ring: e.line!, n: Number(e.tags!.capacity) || 1 })) };
+    spaces: all.filter((e) => e.line && e.tags?.parking_space === "disabled").map((e) => ({ ring: e.line!, n: Number(e.tags!.capacity) || 1 })) }, read("worksites_manual.json").sites);
   const { fills, mouths, paint, upright, heights, trees, treeKinds, cars, marks, props, propY } = bakeOsmGround(doc, land, splitter(paved(doc)));
   const far = (s: { x: number; z: number }) => Math.hypot(s.x, s.z);
   const sq = [...squares(fills, land).values()].sort((a, b) => far(a) - far(b));

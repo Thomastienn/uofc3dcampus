@@ -1,0 +1,56 @@
+{
+  "building": "TFKB",
+  "centroid_latlon": [
+    51.0792025,
+    -114.1336492
+  ],
+  "height_m": 10.65,
+  "triangles": 5673,
+  "bytes": 104932,
+  "bytes_with_texture": 122666,
+  "draw_calls": 7,
+  "materials": [
+    "cf_concrete_grey",
+    "cf_glass_clear",
+    "cf_glass_dark",
+    "cf_mullion_black",
+    "cf_roof_white",
+    "cf_rooftop_mech",
+    "cf_trim_white"
+  ],
+  "lods": {
+    "md": {
+      "file": "TFKB_md.glb",
+      "triangles": 3220,
+      "bytes": 63772,
+      "bytes_with_texture": 78866,
+      "draw_calls": 6,
+      "materials": [
+        "cf_concrete_grey",
+        "cf_glass_clear",
+        "cf_glass_dark",
+        "cf_mullion_black",
+        "cf_roof_white",
+        "cf_trim_white"
+      ]
+    },
+    "lo": {
+      "file": "TFKB_lo.glb",
+      "triangles": 206,
+      "bytes": 8660,
+      "bytes_with_texture": 13108,
+      "draw_calls": 3,
+      "materials": [
+        "cf_glass_clear",
+        "cf_roof_white",
+        "cf_trim_white"
+      ]
+    }
+  },
+  "kit": "archkit (models/_tools/REMODEL.md)",
+  "refs": 0,
+  "osm": null,
+  "name": "Taylor Family Kinesiology Building",
+  "storeys": 2,
+  "notes": "Not in OpenStreetMap on 2026-12-26 (no osm id), no floor plans, no LiDAR: built after the 2020 survey. Seen on the City aerial of 16-18 Sep 2026 (view-only): plan, light grey roofs, plant yard with two units; cladding was not up yet. From two architect renders (planned, not photographed): folded bronze metal, glazed corners, light panels with the strip window, wall sign, both doors. Height 9.8 m is a guess from the renders (9.7) and the aerial shadow (9.8). Inferred: the north and east faces (plain), the screen round the plant yard, the middle of the south glazing. z=0 is the ground floor."
+}

@@ -12,13 +12,15 @@ export interface Named { id: string; name: string }
 
 /** The two buildings a bridge's model (BR_<end>_<end>) joins; undefined for any other. */
 export const bridged = (code: string) => /^BR_(\w+?)_(\w+)$/.exec(code)?.slice(1);
+/** Still going up, so in no past year: drop it once the source dates it. */
+const UNFINISHED = ["TFKB"];
 /** Whether building `code` had been first completed by the end of `year`; null: the source gives no date. A bridge (BR_<end>_<end>)
  *  has no date of its own, but cannot hang between buildings that are not there. */
 export function stood(code: string, year: number, facts: Facts | null, names: Named[]): boolean | null {
   const ends = bridged(code);
   if (ends) return ends.some((e) => stood(e, year, facts, names) === false) ? false : null;
   const y = yearBuilt(code, facts?.buildings[code]?.completion?.dates, names.find((b) => b.id === code)?.name);
-  return y === null ? null : y <= year;
+  return y === null ? (UNFINISHED.includes(code) ? false : null) : y <= year;
 }
 
 let words: Intl.ListFormat | undefined; // made for the first line said, not at the start (campus/facts/hours/hours.ts campusIso)

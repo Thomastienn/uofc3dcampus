@@ -270,7 +270,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
       const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
       const room = hit ? roomOf.get(hit) : tints.hit(e);
       if (!hit && !room) {
-        const { model, ...drawn } = under(e), poi = (model ? placeOf.get(model) : !drawn.id && !drawn.room && closed.at(groundAt(e, st.renderer.domElement, camera, st.y))) || null;
+        const { model, ...drawn } = under(e), poi = (model && placeOf.get(model)) || (!drawn.id && !drawn.room && closed.at(groundAt(e, st.renderer.domElement, camera, st.y))) || null;
         return { tag: false, poi, ...drawn, id: poi ? null : drawn.id }; // the place tapped, not the building beside it
       }
       const poi = hit && poiOf.get(hit), id = hit?.dataset.id ?? null;

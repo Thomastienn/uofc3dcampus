@@ -208,6 +208,8 @@ def other():
         row(*HRDEM, ["Roof heights of campus buildings"], "models/_tools/lidar_heights.py", OGL_CANADA),
         row("City of Calgary Open Data, 3D Buildings - Citywide", "https://data.calgary.ca/d/cchr-krqg",
             ["Building heights"], None, OGL_CALGARY, note="Looked up by hand for single models (their refs/SOURCES.md)."),
+        row("The City of Calgary, EagleView (Pictometry)", "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Pictometry_Calgary_Web_2026/MapServer",
+            ["Building sites as they stood in September 2026"], None, "Free to view, not to redistribute", note="Drawn off by eye: data/worksites_manual.json."),
         row("City of Calgary Open Data, Streetlight Poles", "https://data.calgary.ca/d/vt3t-jpfj", ["Street lights on public roads"],
             "scripts/fetch_lamps.py", OGL_CALGARY, day("lamps.json")),
         row(*ESRI, ["Satellite picture of the ground"], "scripts/fetch_satellite.py", "Non-commercial personal use"),
