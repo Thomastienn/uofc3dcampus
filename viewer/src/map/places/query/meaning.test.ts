@@ -38,6 +38,11 @@ test("a mistyped word is read as the word it is near, for a little less", () => 
   }
 });
 
+test("a word nobody knows may be two typed as one", () => {
+  assert.equal(best("bikerepair")[0], "bike shop");
+  assert.ok(best("bikerepair")[1] > 0.9 && best("bikerepair")[1] < 1);
+});
+
 test("a word nobody knows costs, and one that says nothing does not count", () => {
   assert.ok(best("bike zzzzzzzz")[1] < best("bike")[1]);
   assert.equal(best("where can i get my bike")[1], best("bike")[1]);

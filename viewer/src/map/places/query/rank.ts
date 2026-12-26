@@ -38,6 +38,7 @@ const TERM = 20;
 /** Query words that need not match: "washroom in es", "room 110", "where is the library", "when does the library close on sunday", "admin building", "where can i eat late". */
 export const FILLER = new Set(("a an and any are at bldg building by campus can closest do does find for from get go here how i in is me my near nearby nearest of on or "
   + "rm room the there to uofc ucalgary what whats when where wheres best cheap free good looking need place places should some somewhere spot spots stuff things want with "
+  + "am be been could department dept faculty has have im its ive our please school that this us we which who will would you your " // not "it": "it help"
   + "close closes closing hours late night now open opening opens today tomorrow tonight weekend monday tuesday wednesday thursday friday saturday sunday").split(" "));
 
 const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth"];

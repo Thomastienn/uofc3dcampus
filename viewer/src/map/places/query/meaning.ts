@@ -57,8 +57,11 @@ const MISTYPED = 4, READ = 4, SLIP = 0.93;
 /** A text loses this much for the share of its words nobody knows. */
 const LOST = 0.35;
 const ABC = [..."abcdefghijklmnopqrstuvwxyz"];
-/** The known words a wrong, missing, extra or swapped letter away, the most common first. */
-function near(word: string, { find }: Vectors): string[] {
+/** The letters each of two words typed as one has at least. */
+const PART = 3;
+/** The known words that word may be: two typed as one ("boardgames"), the split whose rarer word is the most common, then those a wrong, missing, extra or swapped
+ *  letter away, the most common first. */
+function near(word: string, { find }: Vectors): string[][] {
   const out = new Map<string, number>(), put = (w: string) => { const i = find(w); if (i !== undefined) out.set(w, i); };
   for (let i = 0; i <= word.length; i++) {
     const a = word.slice(0, i), b = word.slice(i);
@@ -66,7 +69,12 @@ function near(word: string, { find }: Vectors): string[] {
     if (b.length > 1) put(a + b[1] + b[0] + b.slice(2));
     for (const c of ABC) put(a + c + b), b && put(a + c + b.slice(1));
   }
-  return [...out].sort((x, y) => x[1] - y[1]).slice(0, READ).map(([w]) => w);
+  let two: string[][] = [], least = Infinity;
+  for (let i = PART; i <= word.length - PART; i++) {
+    const parts = [word.slice(0, i), word.slice(i)], rarer = Math.max(...parts.map((w) => find(w) ?? Infinity));
+    if (rarer < least) (least = rarer), (two = [parts]);
+  }
+  return [...two, ...[...out].sort((x, y) => x[1] - y[1]).map(([w]) => [w])].slice(0, READ);
 }
 
 /** Finds the keys whose texts mean about what a query does, 1 when they say the same, by their best text. */
@@ -76,7 +84,7 @@ export function meaningFinder(texts: [key: string, text: string][], v: Vectors) 
     let reads: { ws: string[]; fit: number }[] = [{ ws: [], fit: 1 }];
     for (const w of told(q)) {
       const known = v.find(w) !== undefined || w.length < MISTYPED || /\d/.test(w) ? [] : near(w, v);
-      reads = reads.flatMap((r) => (known.length ? known.map((k) => ({ ws: [...r.ws, k], fit: r.fit * SLIP })) : [{ ws: [...r.ws, w], fit: r.fit }])).slice(0, READ * READ);
+      reads = reads.flatMap((r) => (known.length ? known.map((k) => ({ ws: [...r.ws, ...k], fit: r.fit * SLIP })) : [{ ws: [...r.ws, w], fit: r.fit }])).slice(0, READ * READ);
     }
     const best = new Map<string, number>();
     for (const { ws, fit } of reads) {
