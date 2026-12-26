@@ -20,6 +20,15 @@ test("a spot's place in the big square turns into its place in the near one, a h
   assert.ok(Math.abs((a.z + k[8] - b.z) * (2 * BACK - 1) + 0.02) < 1e-4);
 });
 
+test("the big square's camera counts depth as the renderer does from the first frame, before three has drawn a shadow", () => {
+  for (const reversedDepthBuffer of [true, false]) {
+    const sun = new THREE.DirectionalLight(), { camera } = sun.shadow;
+    nearShadow({ shadowMap: {}, capabilities: { reversedDepthBuffer } } as unknown as THREE.WebGLRenderer, sun).set(true);
+    const depth = (z: number) => new THREE.Vector3(0, 0, z).applyMatrix4(camera.projectionMatrix).z;
+    assert.equal(depth(-camera.near) > depth(-camera.far), reversedDepthBuffer);
+  }
+});
+
 test("the two squares are drawn on their own: all when others ask, the near one a frame later and when the eye has gone on", () => {
   const shadowMap = { needsUpdate: false, autoUpdate: false }, sun = new THREE.DirectionalLight(), cam = new THREE.PerspectiveCamera();
   const s = nearShadow({ shadowMap, capabilities: { reversedDepthBuffer: true } } as unknown as THREE.WebGLRenderer, sun);

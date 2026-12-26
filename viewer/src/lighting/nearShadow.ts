@@ -90,6 +90,8 @@ export function nearShadow(renderer: THREE.WebGLRenderer, sun: THREE.Directional
   const { shadow } = sun, parts = shadow as unknown as Parts, aim = shadow.updateMatrices, { shadowMap } = renderer;
   const big: Part = { camera: shadow.camera, frustum: shadow.getFrustum(), at: new THREE.Vector4(0, 0, 1, 1) };
   const near: Part = { camera: new THREE.OrthographicCamera(-HALF.u, HALF.u, HALF.v, -HALF.v), frustum: new THREE.Frustum(), at: new THREE.Vector4(0, 1, 1, HIGH) };
+  // three says so only as it first draws the shadows, after their matrices are made: until the next refit every roof lay in its own shade
+  for (const { camera } of [big, near]) Object.assign(camera, { _reversedDepth: renderer.capabilities.reversedDepthBuffer });
   let on = false, drawn: Part[] = [big];
   /** Shines nothing: the app has no other light probe, so while this one shows, three builds every lit shader with USE_LIGHT_PROBES, and without it after. */
   const lamp = new THREE.LightProbe();
@@ -158,7 +160,6 @@ export function nearShadow(renderer: THREE.WebGLRenderer, sun: THREE.Directional
         mid.copy(focus);
         for (const axis of [u, v]) mid.addScaledVector(axis, Math.round(focus.dot(axis) / texel) * texel - focus.dot(axis));
         const { camera: c } = near;
-        (c as unknown as { _reversedDepth: boolean })._reversedDepth = renderer.capabilities.reversedDepthBuffer;
         (c.near = 1), (c.far = 2 * back);
         c.position.copy(mid).addScaledVector(dir, back);
         c.lookAt(mid);
