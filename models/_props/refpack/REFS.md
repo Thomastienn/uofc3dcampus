@@ -122,6 +122,25 @@ The Red Line beside campus, drawn by viewer/src/map/ground/rail/ (survey.ts hold
 | barriers | concrete, 0.85 m, both sides of the median | [seen] same |
 | cut | concrete walls with a chain-link fence on top | [seen] Street View, 51.07749, -114.12129, Jul 2026 |
 
+## Construction site
+
+Generic equipment for areas the university lists as closed (props_works.py, props_works_machines.py; no names or marks on them). Not a survey:
+no source says which of these stand on a given site. Outer sizes are the map layout's round numbers, set beside figures for real products as
+quoted by a web search on 2026-12-26 (the data sheets themselves were not opened). All details and colours [inferred].
+
+| Kind | Model (length x depth x height, m) | Basis |
+|---|---|---|
+| site_trailer | 12.2 x 3.0 x 3.3: body 2.4 deep, steps in front of the door make up the 3.0; floor raised 0.5 on a dark skirt | rental site offices are 40 x 8 ft (12.19 x 2.44 m), 8.5 to 9.5 ft high without the raised floor (unitedrentals.com, conexwest.com) |
+| jersey_barrier | 3.0 x 0.6 x 0.8 | 3 m precast unit 0.81 high, 0.6 base (precastuae.pages.dev) |
+| portable_toilet | 1.15 x 1.15 x 2.3 | 44 x 48 in, 88 to 91 in high (unitedrentals.com, webstaurantstore.com) |
+| lumber_stack | 4.9 x 1.2 x 1.0: two strapped packs on bearers | 16 ft (4.88 m) boards, 4 ft packs [inferred] |
+| pipe_stack | 6.0 x 1.5 x 0.9: 18 tubes of 0.22 in rows of 6, 5, 4, 3 on timbers with stakes | 6 m stock length, tube size [inferred] |
+| boom_lift | 7.0 x 2.3 x 2.5, arms folded | 45 ft class stowed: 6.65 to 6.83 long, 2.29 wide, 2.13 to 2.29 high (maker's sheet, ritchiespecs.com); 2.5 is on the tall side |
+| excavator | 9.4 x 3.0 x 3.2, arm low, bucket on the ground | 20 t class in transport: 9.5 to 9.7 long, 2.9 to 3.0 wide, 2.85 to 3.1 high (lectura-specs.com) |
+| dirt_mound | 8.0 x 6.0 x 2.2, foot 0.15 under the ground | size [inferred]; colour near the map's bare soil #cbb994, darker |
+| tower_crane | mast 2 x 2, jib at 34 reaching 38, counter-jib 12, apex 40.5, 5 x 5 footing; origin at the mast | hammerhead crane with 2 m mast sections (manitowoc.com, MRH 175); jib, counter-jib and height are the layout's, not one product's |
+| frame_bay | 7.5 x 7.5 x 4.0: 0.3 slab, 0.5 columns centred on the corners | bay, storey and member sizes [inferred]; one QUARTER of each column per bay, so tiled bays never draw a face twice |
+
 ## South-west census
 
 Kinds in props_site_sw.py. [aerial] = City of Calgary aerial, Pictometry_Calgary_Web_2026, Sep 2026, 0.09 m/px; [street] = Google

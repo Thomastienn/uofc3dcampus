@@ -20,7 +20,7 @@ const CRANE = 5, YARD = 12; // m: the crane from the frame's side; free ground k
 
 /** Length and width, m. */
 const SIZE: Record<string, P> = {
-  site_trailer: [12.2, 4.2], portable_toilet: [1.2, 1.2], rolloff: [6.7, 2.5], lumber_stack: [4.9, 1.2], pipe_stack: [6, 1.5], jersey_barrier: [3, 0.6],
+  site_trailer: [12.2, 4.2], portable_toilet: [1.2, 1.2], rolloff: [6.7, 2.5], lumber_stack: [4.9, 1.2], pipe_stack: [6, 1.5],
   boom_lift: [7, 2.3], excavator: [9.5, 3], dirt_mound: [8, 6], tower_crane: [5, 5],
 };
 
@@ -68,7 +68,13 @@ export function kit(ring: P[], built: (x: number, z: number) => boolean, bare: P
       if (free(...p)) open[square(...p)] = 0;
     }
   };
-  take(...at, along, 2 * GATE, 4 * GATE); // nothing stands in the gate
+  // the way in, a barrier or two down each side of it; nothing stands in it
+  const inward = inside(on(...at, along, 0, STEP), ring) ? 1 : -1;
+  for (const u of [-GATE, GATE]) for (const v of [3, 6.2]) {
+    const [x, z] = on(...at, along, u, v * inward);
+    if (free(x, z)) pieces.push({ kind: "jersey_barrier", x, z, turn: along + Math.PI / 2, y: 0 });
+  }
+  take(...at, along, 2 * GATE, 4 * GATE);
 
   /** Spots by a measure, the least first. */
   const by = (f: (p: P) => number) => spots.map((p) => ({ p, d: f(p) })).sort((a, b) => a.d - b.d).map(({ p }) => p);
@@ -78,8 +84,8 @@ export function kit(ring: P[], built: (x: number, z: number) => boolean, bare: P
     const l = n * BAY, d = m * BAY;
     if (!fits(x, z, along, l + 2 * YARD, d + 2 * YARD)) continue;
     take(x, z, along, l, d);
-    // two whole floors, a third half way along
-    for (let k = 0; k < 3; k++) for (let i = 0; i < (k < 2 ? n : Math.ceil(n / 2)); i++) for (let j = 0; j < m; j++) {
+    // two whole floors, those over them each a step less along
+    for (let k = 0; k < 4; k++) for (let i = 0; i < Math.ceil(n * [1, 1, 0.7, 0.35][k]); i++) for (let j = 0; j < m; j++) {
       const p = on(x, z, along, (i - (n - 1) / 2) * BAY, (j - (m - 1) / 2) * BAY);
       pieces.push({ kind: "frame_bay", x: p[0], z: p[1], turn: along, y: k * STOREY });
     }
@@ -99,7 +105,7 @@ export function kit(ring: P[], built: (x: number, z: number) => boolean, bare: P
     }
   };
   const yard = near(at), work = pieces.find((p) => p.kind === "tower_crane"), m2 = spots.length * STEP * STEP;
-  for (const kind of ["site_trailer", "portable_toilet", "rolloff", "lumber_stack", "pipe_stack", "lumber_stack", "jersey_barrier", "jersey_barrier"]) put(kind, yard);
+  for (const kind of ["site_trailer", "portable_toilet", "rolloff", "lumber_stack", "pipe_stack", "lumber_stack"]) put(kind, yard);
   if (m2 > 15000) put("site_trailer", yard), put("site_trailer", yard), put("portable_toilet", yard), put("rolloff", yard);
   // a building to finish takes a lift, open ground a digger
   if (house) put("boom_lift", yard);

@@ -334,5 +334,45 @@
   {
     "kind": "signal_cabinet",
     "weight": 1
+  },
+  {
+    "kind": "site_trailer",
+    "weight": 1
+  },
+  {
+    "kind": "jersey_barrier",
+    "weight": 1
+  },
+  {
+    "kind": "portable_toilet",
+    "weight": 1
+  },
+  {
+    "kind": "lumber_stack",
+    "weight": 1
+  },
+  {
+    "kind": "pipe_stack",
+    "weight": 1
+  },
+  {
+    "kind": "boom_lift",
+    "weight": 1
+  },
+  {
+    "kind": "excavator",
+    "weight": 1
+  },
+  {
+    "kind": "dirt_mound",
+    "weight": 1
+  },
+  {
+    "kind": "tower_crane",
+    "weight": 1
+  },
+  {
+    "kind": "frame_bay",
+    "weight": 1
   }
 ]

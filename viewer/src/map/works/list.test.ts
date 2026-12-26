@@ -5,7 +5,7 @@ import type { NavGraph } from "../../../../schema/floorplan";
 import { handle } from "../../booking/worker.ts";
 import { merge } from "../../route/nav.ts";
 import type { Amenities } from "../places/amenities.ts";
-import { enters, fenced } from "./list.ts";
+import { around, enters, fenced } from "./list.ts";
 import { readAreas } from "./read.ts";
 
 const DATA = new URL("../../../../data/", import.meta.url), read = (f: string) => JSON.parse(readFileSync(new URL(f, DATA), "utf8"));
@@ -18,6 +18,13 @@ test("the live list reads as the one built in does; one far from campus and a br
   assert.deepEqual(readAreas(answer([west, far, { attributes: { Note: null }, geometry: west.geometry }, { attributes: { Note: "x" } }])),
     (read("amenities.json") as Amenities).closed!.filter((a) => a.note === "Construction Zone. No entry."));
   assert.deepEqual(readAreas(answer([])), []); // nothing is closed: a list too
+});
+
+test("a road is cut where it runs through an area: the parts outside stay, in their own direction", () => {
+  const ring: [number, number][] = [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]], road = { hw: "service", pts: [-20, 5, -10, 5, 5, 5, 20, 5, 30, 5] };
+  assert.deepEqual(around([road], [{ ring }]), [{ hw: "service", pts: [-20, 5, -10, 5] }, { hw: "service", pts: [20, 5, 30, 5] }]);
+  assert.deepEqual(around([road, { hw: "service", pts: [2, 2, 8, 8] }], []), [road, { hw: "service", pts: [2, 2, 8, 8] }]);
+  assert.deepEqual(around([{ pts: [2, 2, 8, 8] }], [{ ring }]), []);
 });
 
 test("an error the server sends as an answer is a failure, not an empty list", async () => {

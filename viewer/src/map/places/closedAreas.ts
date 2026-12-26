@@ -1,4 +1,4 @@
-// The areas the university's map lists as closed for construction (data/amenities.json closed): hatched red on the map, a tap on one opens
+// The areas the university's map lists as closed for construction (map/works/list.ts): hatched red on the map, a tap on one opens
 // its card. Routes go round them (NavEdge.closed, route/nav.ts). They are here only while the source lists them.
 import * as THREE from "three";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";

@@ -15,7 +15,7 @@ import { ui } from "../../ui/store";
 import { gridReader } from "../works/built";
 import { EARTH, siteGround } from "../works/draw";
 import { sitesOf, type Site } from "../works/kit";
-import { closedNow } from "../works/list";
+import { around, closedNow } from "../works/list";
 import { MAP_KINDS, type Marks } from "./osmGround";
 import { STOP_MODELS } from "./outdoor";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
@@ -66,7 +66,6 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
   {
     const { head } = await readBin<{ trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props: Record<string, number[]>; propY: Record<string, number[]>; movers: MoverLines; banks: Banks; rail: Railway; works: { bare: [number, number][][]; built: number[] } }>("/bin/scenery.bin");
     void kerbs(st, [mouths]); // not before the file is in: without it all of this is tried again, and would lay the kerbs twice
-    gotLines({ ...head.movers, parked: head.cars, signs: { stop: head.props.stop_sign ?? [], yield: head.props.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
     drawRail(st, head.rail);
     ({ stops, trains } = head.marks);
@@ -87,6 +86,8 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
         if (propY[k]) propY[k] = propY[k].filter((_, i) => keep(i));
       }
     }
+    // life/movers/train.ts and cars/traffic.ts drive on these, no car through a site
+    gotLines({ ...head.movers, roads: around(head.movers.roads, sites), drives: around(head.movers.drives ?? [], sites), parked: carCoords, signs: { stop: propData.stop_sign ?? [], yield: propData.yield_sign ?? [] } });
   }
   const m = new THREE.Object3D();
   /** What stands on a kerb or its bank, while they show. */

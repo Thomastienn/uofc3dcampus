@@ -26,6 +26,17 @@ export function enters(p: number[], q: number[], ring: [number, number][]): bool
   return ring.slice(1).some((b, i) => side(p, q, ring[i]) !== side(p, q, b) && side(ring[i], b, p) !== side(ring[i], b, q));
 }
 
+/** The lines (pts: flat x, z) cut to what runs outside the areas, a stretch between two points at a time. */
+export const around = <T extends { pts: number[] }>(lines: T[], areas: Pick<Area, "ring">[]): T[] => lines.flatMap((l) => {
+  const runs: number[][] = [[]];
+  for (let i = 0; i + 3 < l.pts.length; i += 2) {
+    const p = l.pts.slice(i, i + 2), q = l.pts.slice(i + 2, i + 4), run = runs.at(-1)!;
+    if (areas.some((a) => enters(p, q, a.ring))) runs.push([]);
+    else run.push(...(run.length ? q : [...p, ...q]));
+  }
+  return runs.filter((r) => r.length).map((pts) => ({ ...l, pts }));
+});
+
 /** The merged graph with NavEdge.closed as `areas` has it: scripts/nav_closed.py's rule, for a list newer than the graph. */
 export function fenced(nav: NavGraph, areas: Area[]): NavGraph {
   const at = new Map(nav.nodes.flatMap((n) => (n.kind === "outdoor" || n.kind === "exit" ? [[n.id, n.point] as const] : [])));
