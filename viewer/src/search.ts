@@ -34,7 +34,7 @@ for (const [w, ks] of Object.entries(KIND_WORDS)) for (const k of ks) (TAGS[k] ?
 for (const [w, a] of Object.entries(AMENITY_WORDS)) (TAGS[a] ??= []).push(words(w));
 for (const [k, ws] of Object.entries({ ...TRANSIT_WORDS, elevator: LIFT_WORDS })) TAGS[k] = ws.map(words);
 /** Kinds people look for by kind or not at all: by name they go under everything else. */
-const MINOR = new Set<string>(["door", "bench", "bike", "loop", "stop", "count", "study", "art", "emergency"]);
+const MINOR = new Set<string>(["door", "bench", "bike", "loop", "stop", "count", "study", "art", "emergency", "club"]); // a club: "computer science" is the department first
 
 /** One thing search can list. make: its result at a distance. id: its building, for a building and for a unit inside
  *  one, which lists as its building, once; for an elevator, once for all its floors. site: the campus it is on, when not the main one. */
