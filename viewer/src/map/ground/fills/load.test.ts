@@ -25,18 +25,18 @@ test("the campus's ground first, the rest after it, and the stops in plain colou
   t.mock.method(globalThis, "fetch", async (url: string) => new Response(url === "/marks.json" ? JSON.stringify({ stops: [{ ref: "6810" }] }) : null, { status: url === "/marks.json" ? 200 : 404 }));
   const warned = t.mock.method(console, "warn", () => {}).mock, failed = t.mock.method(console, "error", () => {}).mock;
   const stops = new THREE.Group(), ground = new THREE.Group(), models = new THREE.Group(), writing = new THREE.Group();
-  let scenery = false, change!: () => Promise<void>, rested!: () => void, asked = 0, answer!: (e?: Error) => void;
+  let scenery = false, change!: () => Promise<void>, rested!: () => void, asked = 0, answer!: (e?: Error) => void, taken: THREE.Object3D | undefined;
   Object.assign(globalThis, {
-    loadScenery: () => (asked++, new Promise<void>((ok, no) => (answer = (e) => (e ? no(e) : (stops.add(models), ok()))))),
+    loadScenery: (_: Stage, over: THREE.Object3D) => ((taken = over), asked++, new Promise<void>((ok, no) => (answer = (e) => (e ? no(e) : (stops.add(models), ok()))))),
     stopSigns: (_: Stage, list: { ref: string }[], signs: THREE.Group) => { assert.equal(list[0].ref, "6810"), signs.add(writing); },
   });
   const st = { ground, part: () => stops, graphics: () => ({ scenery }), onLevel: (f: typeof change) => void (change = f), redraw() {}, renderer: { shadowMap: {} } } as unknown as Stage;
   const { near, all } = loadMap(st, new Promise<void>((done) => (rested = done))), [plain, signs] = stops.children;
   await near, await soon();
-  assert.deepEqual([unpacked, ground.children.length], [["ground"], 1]);
+  assert.deepEqual([unpacked, ground.children.length], [["ground"], 2]);
   rested();
   await all;
-  assert.deepEqual([unpacked.slice(1).sort(), ground.children.length, plain.children.length], [["ground_far", "paint", "stops", "upright"], 4, 1]);
+  assert.deepEqual([unpacked.slice(1).sort(), ground.children.length, plain.children.length], [["ground_far", "mouths", "paint", "stops", "upright"], 5, 1]);
   assert.ok(signs.children.includes(writing));
   assert.deepEqual([asked, warned.callCount()], [0, 1], "walks.bin is not there, which takes nothing else away");
 
@@ -45,6 +45,7 @@ test("the campus's ground first, the rest after it, and the stops in plain colou
   let done = change();
   await soon();
   assert.deepEqual([asked, shown()], [1, [true, false, true]], "until the models are in");
+  assert.ok(taken?.children.length === 1 && ground.children.includes(taken), "High's kerbs hide the paths' ends over the asphalt");
   answer(new Error("offline"));
   await done;
   assert.deepEqual([failed.callCount(), shown()], [1, [true, false, true]]);

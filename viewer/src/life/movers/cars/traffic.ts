@@ -18,8 +18,10 @@ import { base, BUSY, roadGraph, stopLines, type Graph, type Signs } from "./grap
 import { mapLines } from "../lines";
 import { farTier } from "../farTier";
 import { fleet, glbMesh, movers, ride } from "../movers";
+import { shades } from "../shade";
+import { shapeOf, type Shape } from "../shape";
 import { share } from "../path";
-import { paintOnly } from "./paint";
+import { glossy, paintOnly } from "./paint";
 import { plan, pickDest, route } from "./route";
 import { carShare, lotTrips } from "./rush";
 import { ui } from "../../../ui/store";
@@ -32,15 +34,16 @@ const STEP = 0.03; // s between steps of the driving: cars slide from pose to po
 // a body on its springs: rad it dips per m/s² of braking and leans per m/s² round a bend, and how fast it gives (1/s)
 const NOD = 0.007, LEAN = 0.009, GIVE = 6;
 
-/** A car as drawn: its instanced mesh and slot, its kind (variants.json index, for its lamps), how its body dips and leans (rad);
+/** A car as drawn: its instanced mesh and slot, its kind (variants.json index, for its lamps), its shape for its shade, how its body dips and leans (rad);
  *  was: its x, z, dx, dz at the step before the last. */
-interface Drawn { im: THREE.InstancedMesh; i: number; kind: number; nod: number; lean: number; was: number[] }
+interface Drawn { im: THREE.InstancedMesh; i: number; kind: number; shape: Shape; nod: number; lean: number; was: number[] }
 
 export function traffic(st: Stage) {
   let asked = false, level = 1, shown = false, g: Graph | null = null, seen = -1, held = false, night = -1, since = STEP, step = STEP;
   let signs: Signs | undefined, signals: number[] | undefined, js: number[][] = [];
   const cars: Car[] = [], drawn: Drawn[] = [], ims: THREE.InstancedMesh[] = [];
   let lamps: ReturnType<typeof carLamps> | null = null;
+  const road = (x: number, z: number) => st.y(x, z) + MAP_KINDS.road.y, shade = shades(st, CARS, (x, z) => road(x, z) + 0.05);
   const m = new THREE.Matrix4(), gone = new THREE.Matrix4().makeScale(0, 0, 0);
   /** Tell the lots how many cars are out: those ranked under the level (some still finishing a trip), none while hidden. */
   const out = () => driving(shown ? cars.filter((c) => c.rank < level).length : 0);
@@ -68,6 +71,7 @@ export function traffic(st: Stage) {
       (step = since), (since = 0);
     }
     const f = (street.f = dt ? Math.min(1, since / step) : 1), k = 1 - Math.exp(-GIVE * dt); // f: how far from the pose before to the last
+    shade.begin();
     cars.forEach((c, j) => {
       const d = drawn[j], w = d.was;
       if (c.e < 0) return void ((w[2] = w[3] = 0), d.im.setMatrixAt(d.i, gone), lamps?.off(j));
@@ -76,14 +80,25 @@ export function traffic(st: Stage) {
       d.nod += (-NOD * c.acc - d.nod) * k;
       // the cross of its headings is how far it turned: leftward (+x of a car heading +z) leans it right
       d.lean += (LEAN * c.v * (dt ? (w[3] * c.dx - w[2] * c.dz) / step : 0) - d.lean) * k;
-      ride(st, m, w[0] + (c.x - w[0]) * f, w[1] + (c.z - w[1]) * f, w[2] + (c.dx - w[2]) * f, w[3] + (c.dz - w[3]) * f, 1.4, d.nod, d.lean);
+      const x = w[0] + (c.x - w[0]) * f, z = w[1] + (c.z - w[1]) * f, dx = w[2] + (c.dx - w[2]) * f, dz = w[3] + (c.dz - w[3]) * f, l = Math.hypot(dx, dz) || 1;
+      ride(st, m, x, z, dx, dz, 1.4, d.nod, d.lean);
+      shade.add(d.shape, x, z, dx / l, dz / l);
       d.im.setMatrixAt(d.i, m);
       // each car's blinker on its own beat, not the whole road's in step
       lamps?.place(d.kind, j, m, c.brake, c.blink, t + c.rank * 10);
     });
     for (const im of ims) im.instanceMatrix.needsUpdate = true;
     lamps?.done();
+    shade.done();
   }, (on) => ((shown = on), out()));
+  /** High only: each kind's finest model for the cars by the eye, as the parked cars there have, and paint and glass that mirror what is round them. */
+  const closeUp: ((high: boolean) => Promise<unknown>)[] = [], gloss = { value: 0 };
+  const fine = () => {
+    const high = st.level() === "high";
+    gloss.value = +high;
+    Promise.all(closeUp.map((f) => f(high))).catch((e) => console.warn("no fine cars", e));
+  };
+  st.onLevel(fine);
   async function load() {
     const [{ roads, bus = [], drives = [], signals: far, parked = [], signs: s }, kinds] = await Promise.all([mapLines, loadCarKinds()]);
     const ways = [...roads, ...drives], gr = roadGraph([...ways, ...busways(bus.map((l) => l.pts), ways)]), E = gr.edges;
@@ -107,18 +122,24 @@ export function traffic(st: Stage) {
     await Promise.all([...by].map(async ([v, list]) => {
       // moving cars are seen in motion along the perimeter roads: the _md tier cuts ~200k triangles with identical look
       const [{ geo, mat }, far] = await Promise.all(["md", "lo"].map((t) => glbMesh(`/models/_vehicles/${v.kind}_${t}.glb`)));
-      const im = farTier(fleet(geo, paintOnly(mat), list.length), far.geo, FAR), size = (geo.computeBoundingBox(), geo.boundingBox!).getSize(new THREE.Vector3());
+      const im = farTier(fleet(geo, glossy(paintOnly(mat), gloss), list.length), far.geo, FAR), size = (geo.computeBoundingBox(), geo.boundingBox!).getSize(new THREE.Vector3()), shape = shapeOf(geo);
       // a hand's room at its ends; its mirrors stick out of the width; the axles where most vehicles have them
       const fit = { len: size.z + 0.6, half: size.x / 2 - 0.1, base: size.z * 0.6, nose: size.z * 0.3 };
       im.count = list.length;
+      let best: Promise<{ geo: THREE.BufferGeometry }> | undefined;
+      closeUp.push(async (high) => {
+        const geo = high ? (await (best ??= glbMesh(`/models/_vehicles/${v.kind}.glb`))).geo : undefined;
+        if (high === (st.level() === "high")) im.userData.fine = geo; // else the level changed meanwhile
+      });
       const kind = kinds.indexOf(v);
-      list.forEach((c, i) => (Object.assign(c, fit), c.color && im.setColorAt(i, c.color), cars.push(c), drawn.push({ im, i, kind, nod: 0, lean: 0, was: [0, 0, 0, 0] })));
+      list.forEach((c, i) => (Object.assign(c, fit), c.color && im.setColorAt(i, c.color), cars.push(c), drawn.push({ im, i, kind, shape, nod: 0, lean: 0, was: [0, 0, 0, 0] })));
       ims.push(im);
     }));
-    lamps = carLamps(kinds.map((k) => k.lamps), cars.length, (x, z) => st.y(x, z) + MAP_KINDS.road.y, dark);
+    lamps = carLamps(kinds.map((k) => k.lamps), cars.length, road, dark);
     // only now: till g is set nothing places them, and a fleet's instances start at the identity (a pile at the origin)
-    group.add(...ims, lamps.group);
+    group.add(...ims, lamps.group, shade.mesh);
     (street.cars = cars), (g = street.g = gr), (signs = s), (signals = far);
     out();
+    fine();
   }
 }

@@ -1,6 +1,6 @@
 // Offline: the OpenStreetMap ground under the plans. The map itself, all that Very low shows: data/bin/ground.bin (the main campus),
-// ground_far.bin (the rest), paint.bin (road and car park paint) upright.bin (hedges, walls, fences) and
-// stops.bin (the bus stops in plain colours); walks.bin (the paths Explore can start on, src/explore/spawn.ts); what stands and moves on it: data/bin/scenery.bin; the surface
+// ground_far.bin (the rest), mouths.bin (the paths' ends over the asphalt, which High's kerbs take away: src/map/ground/kerb/), paint.bin (road
+// and car park paint), upright.bin (hedges, walls, fences) and stops.bin (the bus stops in plain colours); walks.bin (the paths Explore can start on, src/explore/spawn.ts); what stands and moves on it: data/bin/scenery.bin; the surface
 // one walks on: data/bin/footing.bin; and data/marks.json. Formats: src/map/ground/fills/code.ts, scenery.bin has a header only (src/bin.ts).
 // Reads data/osm_ground.json (scripts/fetch_osm.py ground), trees.json (LiDAR), osm_bus.json (fetch_osm.py bus), lamps.json (street
 // lights OSM lacks, fetch_lamps.py), osm.json, osm_all.json and terrain.json. Run: node bake/ground.ts
@@ -10,6 +10,7 @@ import { binWriter } from "../src/bin.ts";
 import { moverLines } from "../src/life/movers/lines.ts";
 import { encode } from "../src/map/ground/fills/code.ts";
 import { GRID, laid, SIGN, squares, THIN } from "../src/map/ground/fills/shapes.ts";
+import { paved, splitter } from "../src/map/ground/kerb/paved.ts";
 import { BUS_LOOP, STOP_MODELS } from "../src/map/ground/outdoor.ts";
 import { railway } from "../src/map/ground/rail/line.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
@@ -47,7 +48,7 @@ if (existsSync(DATA + "osm_ground.json")) {
     homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring),
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
     spaces: all.filter((e) => e.line && e.tags?.parking_space === "disabled").map((e) => ({ ring: e.line!, n: Number(e.tags!.capacity) || 1 })) };
-  const { tiles, paint, upright, heights, trees, treeKinds, cars, marks, props, propY } = bakeOsmGround(doc, land);
+  const { tiles, mouths, paint, upright, heights, trees, treeKinds, cars, marks, props, propY } = bakeOsmGround(doc, land, splitter(paved(doc)));
   const far = (s: { x: number; z: number }) => Math.hypot(s.x, s.z);
   const sq = [...squares({ fillPos: tiles.flatMap((t) => t.fillPos), fillCol: tiles.flatMap((t) => t.fillCol) }, land).values()].sort((a, b) => far(a) - far(b));
   const signals = all.filter((e) => e.at && e.tags?.highway === "traffic_signals").map((e) => e.at!);
@@ -56,6 +57,7 @@ if (existsSync(DATA + "osm_ground.json")) {
     zipped("walks", binWriter().pack({ paths: movers.paths ?? [] })),
     zipped("ground", encode(sq.filter((s) => far(s) < NEAR), GRID, false)),
     zipped("ground_far", encode(sq.filter((s) => far(s) >= NEAR), GRID, false)),
+    zipped("mouths", encode([...squares(mouths, land).values()], GRID, false)),
     zipped("paint", encode([...laid(paint, land, false).values()], THIN, false)),
     zipped("upright", encode([...laid(upright, land, true).values()], THIN, true)),
     zipped("stops", encode([...laid(plainStops(marks.stops, land), land, true, SIGN).values()], SIGN, true)),

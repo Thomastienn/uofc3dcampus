@@ -5,21 +5,27 @@ import * as THREE from "three";
 import { groundTint } from "../../lighting/look.ts";
 import { satUniforms } from "../../map/ground/satellite.ts";
 import { cityLight } from "../../ultra/light.ts";
+import { bare } from "../clock.ts";
 import { fragDecl } from "../glsl.ts";
-import { onSurface, patch } from "../hooks.ts";
+import { lookDate, onSurface, patch } from "../hooks.ts";
 import { film } from "./film.ts";
 import { glass, glassU, PANE } from "./glass.ts";
+import { bright, CLEAR, greyed } from "./overcast.ts";
+import { mirrorU } from "./windows/mirror.ts";
 
 /** The city's sun irradiance and mean sky radiance on the summer morning it was baked for. */
 const SUN = [4.6, 4.14, 3.496], SKY = [0.466, 0.645, 0.982];
 /** Share of the sky the ground sees between buildings and trees (the city has it baked), and what sunlit ground sends back up. */
 const OPEN = 0.9, BOUNCE = [0.195, 0.19, 0.165];
 
+/** What `cool` adds to the sky's light: under a low sun only the sunlit side goes gold, the shade is lit by the blue overhead. */
+const COOL = [-0.2, -0.02, 0.3];
+
 /** Mean radiance of the sky a pane mirrors, low and high, on that morning. */
 const PANE_LOW = [1.0, 1.08, 1.2], PANE_TOP = [0.34, 0.5, 0.78];
 
 const on = satUniforms.cfSatFilm;
-const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() } };
+export const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() } };
 
 const DECL = `uniform float cfGrade;
 uniform vec3 cfSunK, cfSkyE, cfBounceE; // over the app's sun; irradiance from above and from below
@@ -74,18 +80,23 @@ export function grade() {
 }
 
 type V3 = { x: number; y: number; z: number };
-/** Light for the sun at `real` (elevation e degrees) with shadows from `from`; `sun` is the app's light, set for the same moment. */
-export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight) {
+/** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`, its shade cooler by `cool` (0..1); `sun` is the app's light, set for the same moment. */
+export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR, cool = 0) {
   const l = cityLight(real, e, from), app = sun.color.toArray().map((c) => c * sun.intensity);
-  const sunE = SUN.map((v, i) => v * l.sunE[i]), skyE = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN);
+  const clear = SUN.map((v, i) => v * l.sunE[i]), blue = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN * (1 + COOL[i] * cool));
+  // a closed sky gives all the light the ground gets, sun's share and all; a trace of sun stays, so walls still have a lit side
+  const sunE = clear.map((v) => v * (1 - 0.93 * o.grey)), whole = bright(clear) * from.y + bright(blue), skyE = greyed(blue, o, (o.light * whole) / bright(blue));
   const up = sunE.map((v, i) => v * from.y + skyE[i]); // on flat open ground
   on.value = 1;
   u.cfSunK.value.fromArray(sunE.map((v, i) => (app[i] > 0 ? v / app[i] : 1)));
   u.cfSkyE.value.fromArray(skyE);
   u.cfBounceE.value.fromArray(up.map((v, i) => v * BOUNCE[i]));
-  glassU.cfPaneLow.value.fromArray(PANE_LOW.map((v, i) => v * l.uSkyH[i]));
-  glassU.cfPaneTop.value.fromArray(PANE_TOP.map((v, i) => v * l.uSkyTop[i]));
+  glassU.cfPaneLow.value.fromArray(greyed(PANE_LOW.map((v, i) => v * l.uSkyH[i]), o));
+  glassU.cfPaneTop.value.fromArray(greyed(PANE_TOP.map((v, i) => v * l.uSkyTop[i]), o, 1.3 * o.light));
   glassU.cfPaneFloor.value.fromArray(up.map((v) => v / Math.PI));
+  mirrorU.cfPaneSun.value.fromArray(sunE.map((v) => v / Math.PI));
+  mirrorU.cfPaneSky.value.fromArray(skyE.map((v) => v / Math.PI));
+  mirrorU.cfPaneBare.value = bare(lookDate());
   groundTint.value.fromArray(up.map((v) => v / Math.PI)); // the ground below high takes no light: this is its light
 }
 export const noGrade = () => void (on.value = 0);

@@ -13,8 +13,8 @@ import { lightGround } from "./lighting/look";
 import { mats } from "./mesh";
 import { AMBIENT_MS, bareMap, readPhone, type Graphics, type Level } from "./quality";
 import { sunShadows } from "./lighting/shadows";
-import { bakeSky, cloudySky } from "./lighting/sky";
-import { softMoves } from "./softMoves";
+import { bakeSky, clearSky } from "./lighting/sky";
+import { softMoves } from "./frame/softMoves";
 import { graphicsSetting } from "./ui/settings/graphics";
 import type { ModelKind } from "./ui/settings/models";
 import { ui } from "./ui/store";
@@ -86,10 +86,10 @@ export function stage(app: HTMLElement) {
   skyCtx.fillRect(0, 0, 2, 256);
   const skyTex = new THREE.CanvasTexture(sky);
   skyTex.colorSpace = THREE.SRGBColorSpace;
-  // scenery off (very low) keeps the flat gradient; the rest get clouds (setGraphics swaps them)
-  let clouds: THREE.Texture | undefined;
-  const cloudy = () => (clouds ??= cloudySky());
-  const skyFor = (g: Graphics) => (g.scenery ? cloudy() : skyTex);
+  // scenery off (very low) keeps the flat gradient; the rest get the sky that daylight.ts tints (setGraphics swaps them)
+  let clear: THREE.Texture | undefined;
+  const clouds = () => (clear ??= clearSky());
+  const skyFor = (g: Graphics) => (g.scenery ? clouds() : skyTex);
   scene.background = skyFor(g);
   scene.environmentIntensity = 0.4; // the hemisphere light already gives the ambient; this mostly adds reflections
   // distances are set from the campus size by fit(); set here so every material compiles with fog
@@ -99,7 +99,7 @@ export function stage(app: HTMLElement) {
   // CSS2DRenderer hides tags outside depth -1..1, but the reversed depth projection puts tags behind the camera in -1..0,
   // so the labels render through a copy of the camera with the standard projection
   const labelCamera = new THREE.PerspectiveCamera();
-  const frame = post(renderer, scene, camera, phone);
+  const frame = post(renderer, scene, camera, phone, () => ui.get().mapMode !== "none");
   const controls = new MapControls(camera, labels.domElement);
   controls.maxPolarAngle = Math.PI * 0.47;
   controls.minDistance = 4;
@@ -161,7 +161,7 @@ export function stage(app: HTMLElement) {
   look(g.lighting);
 
   /** Per-frame motion (life/: wind, water, traffic...): while the Moving scenery setting is on, unless reduced motion is;
-   *  while any runs, every frame renders, so high's idle supersampling stops. Otherwise the scene holds still at the time it stopped:
+   *  while any runs, every frame renders and high's picture settles as it goes (steady.ts), else in idle ones. Otherwise the scene holds still at the time it stopped:
    *  each runs with dt 0 before frames that render anyway. t: scene seconds, dt: seconds since the last frame. */
   const motion: ((t: number, dt: number) => void)[] = [];
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -202,8 +202,8 @@ export function stage(app: HTMLElement) {
     renderer, labels, scene, camera, controls,
     /** The lights, fog and sun shadows, for life/light/daylight.ts; HAZE is the daytime fog and horizon colour. */
     sun, hemi, fog, HAZE, aimSun: (d: THREE.Vector3) => shadows.aim(d),
-    /** The cloudy sky (sky.ts), which life/light/daylight.ts tints by the time of day on high. */
-    get clouds() { return cloudy(); },
+    /** The clear sky (sky.ts) under the clouds, which life/light/daylight.ts tints by the time of day. */
+    get clouds() { return clouds(); },
     /** Run f every frame on levels that move, else before each rendered frame with time held (see motion). */
     animate: (f: (t: number, dt: number) => void) => void motion.push(f),
     /** Map fills, building ground patches and map dressing; hidden with the ground layer. */
@@ -288,7 +288,7 @@ export function stage(app: HTMLElement) {
         const real = graphics.now.ultra && graphics.now.scenery && !indoor && ui.get().year === null && !!city?.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
         shadowCatcher.visible = !graphics.now.lighting && out;
-        if (out && shadows.frame(now, graphics.now.scenery, !graphics.now.ultra)) redraw();
+        if (out && shadows.frame(now, graphics.now.scenery, !graphics.now.ultra, graphics.now.lighting && graphics.now.scenery && !graphics.now.ultra)) redraw();
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
         const live = out && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
         if (moves) {
@@ -312,7 +312,7 @@ export function stage(app: HTMLElement) {
         frame.keep(!real && graphics.now.lighting, slowable);
         scene.updateMatrixWorld();
         if (real) city!.draw();
-        else frame.render(graphics.now.lighting && !indoor, fewer);
+        else frame.render(graphics.now.lighting && !indoor, fewer, asked);
         if (slowable) frame.sent();
         // their promises settle after this callback, so after the labels below too
         for (const done of waiting.splice(0)) done();

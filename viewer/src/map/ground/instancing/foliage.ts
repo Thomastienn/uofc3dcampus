@@ -30,7 +30,7 @@ export function rng(seed: number) {
 }
 
 /** How far a crown reaches from the trunk (m) at height t (0..1 of the crown's) and angle a, from spots on its faces. */
-function reachOf(spots: number[][], y0: number, span: number) {
+export function reachOf(spots: number[][], y0: number, span: number) {
   const cell = new Float32Array(BANDS * SECTORS);
   for (const [x, y, z] of spots) {
     const b = Math.min(BANDS - 1, Math.max(0, Math.floor(((y - y0) / span) * BANDS))), s = Math.floor((Math.atan2(z, x) / 6.2832 + 1) * SECTORS) % SECTORS;

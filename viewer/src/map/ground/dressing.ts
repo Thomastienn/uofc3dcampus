@@ -14,11 +14,17 @@ import { STOP_MODELS } from "./outdoor";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
 import { foliage, leafShadow } from "./instancing/foliage";
 import { isFruit, isLeaf, overTrim } from "../../life/nature/kinds";
-import { paintOnly } from "../../life/movers/cars/paint";
+import { glossy, paintOnly } from "../../life/movers/cars/paint";
+import { parkedShade, type Parked } from "../../life/movers/cars/parked";
+import { shades } from "../../life/movers/shade";
+import { shapeOf } from "../../life/movers/shape";
+import { kerbs, kerbsShow } from "./kerb/draw";
+import { standKey, type Stands } from "./kerb/stand";
 import { gotBanks, type Banks } from "./snowbanks";
 import { drawRail, railY } from "./rail/draw";
 import type { Railway } from "./rail/line";
 import { hash, pickTree, type Variant } from "./instancing/variants";
+import { plantNear } from "./grown/plant";
 
 /** Trees step down once more, to very low's crown (foliage.ts CROWN): a hull and a few cards read as a tree from there. */
 const TREE_UNTIL: Record<Level, number> = { high: 100, medium: 260, low: 420, verylow: Infinity };
@@ -38,8 +44,9 @@ const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
 const BLOOM = ["crabapple", "schubert_chokecherry"];
 
 /** What stands and moves on the map (fills/load.ts): its trees, parked cars, bus stops, trains and street furniture, instanced per map
- *  square, and the lines life/ moves along. Loaded once, when Scenery is first on. The stops, stations and car parks are searched and tagged apart (map/places/sources.ts). */
-export async function loadScenery(st: Stage) {
+ *  square, and the lines life/ moves along. Loaded once, when Scenery is first on. The stops, stations and car parks are searched and tagged apart (map/places/sources.ts).
+ *  mouths: the paths' ends over the asphalt, which the kerbs take away. */
+export async function loadScenery(st: Stage, mouths: THREE.Object3D) {
   const { renderer, redraw, level, graphics, onLevel, part } = st;
   const tiers = await loadModels().then((m) => new Set(m.tiers), () => new Set<string>());
   // read scenery.bin in a block so long-lived onLevel/plant/park closures never pin the bank and mover JSON
@@ -49,6 +56,7 @@ export async function loadScenery(st: Stage) {
   let stops!: Marks["stops"];
   let trains!: Marks["trains"];
   {
+    void kerbs(st, [mouths]);
     const { head } = await readBin<{ trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props: Record<string, number[]>; propY: Record<string, number[]>; movers: MoverLines; banks: Banks; rail: Railway }>("/bin/scenery.bin");
     gotLines({ ...head.movers, parked: head.cars, signs: { stop: head.props.stop_sign ?? [], yield: head.props.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
@@ -61,22 +69,36 @@ export async function loadScenery(st: Stage) {
     propY = head.propY;
   }
   const m = new THREE.Object3D();
+  /** What stands on a kerb or its bank, while they show. */
+  let raised: Stands = {};
+  const raise = async () => {
+    const got = kerbsShow(st) ? await readBin<{ stands: Stands }>("/bin/stands.bin").then((b) => b.head.stands, (e) => (console.warn("nothing raised beside the kerbs", e), {})) : {};
+    raised = kerbsShow(st) ? got : {}; // the level may have changed meanwhile
+  };
+  /** The height over the terrain of a thing that stands at y on the map's fills. */
+  const over = (x: number, z: number, y: number) => Math.max(y, raised[standKey(x, z)] ?? -Infinity);
+  await raise();
   redraw();
 
   /** Instanced meshes by model url (models/_<family>/<kind>.glb), re-pointed at the level's tier on a level change. */
   const placed = new Map<string, THREE.InstancedMesh[]>();
+  /** Puts those copies where they stand, again on a level change. */
+  const seats: (() => void)[] = [];
   /** Parked cars out driving (life/movers/cars/traffic.ts, high only), taken off the lots: the last of them by `thin`. */
   let out = 0;
   const parked = carCoords.length / 3;
   /** The parked cars' one BatchedMesh (park below) and each car's `thin`: a car shows while that is under the level's share, less those out. */
   let lot: THREE.BatchedMesh | undefined;
   const carU = Array.from({ length: parked }, (_, i) => thin({ x: carCoords[3 * i], z: carCoords[3 * i + 1] }));
+  const shade = shades(st, 1500, (x, z) => st.y(x, z) + MAP_KINDS.parking.y + 0.05, false), under = parkedShade(st, shade);
+  part("cars").add(shade.mesh);
   /** A past year's counted cars in their place (campus/years/past.ts), every one drawn: thinned they would misstate the count. */
   let past: number[] | null = null;
   const showCars = () => {
     if (past) return;
     const s = Math.max(0, graphics().cars - out / parked);
     if (lot) carU.forEach((u, i) => lot!.setVisibleAt(i, u < s));
+    under.changed();
   };
   onDriving((n) => {
     out = n;
@@ -112,14 +134,17 @@ export async function loadScenery(st: Stage) {
     }
     for (const list of cells.values()) {
       const im = new THREE.InstancedMesh(k.geo, k.mat, list.length);
-      list.forEach(({ x, z, turn, size = 1, color, y }, i) => {
-        m.position.set(x, y === undefined ? (railY(x, z) ?? st.y(x, z) + MAP_KINDS.rail.y) : st.y(x, z) + y, z);
+      const seat = () => list.forEach(({ x, z, turn, size = 1, color, y }, i) => {
+        m.position.set(x, y === undefined ? (railY(x, z) ?? st.y(x, z) + MAP_KINDS.rail.y) : st.y(x, z) + over(x, z, y), z);
         m.rotation.y = turn;
         m.scale.setScalar(size);
         m.updateMatrix();
         im.setMatrixAt(i, m.matrix);
+        im.instanceMatrix.needsUpdate = true;
         if (color) im.setColorAt(i, color);
       });
+      seat();
+      seats.push(seat);
       im.computeBoundingSphere();
       im.castShadow = true;
       part(kind).add(im);
@@ -142,7 +167,7 @@ export async function loadScenery(st: Stage) {
     const src = ok[0].tiers[0].mat;
     const mat = ownMat ? surface(reflectSky(src.clone())) : (sharedPropMat ??= surface(reflectSky(src.clone())));
     const copies: Copy[] = ok.flatMap((e, k) => e.at.map(({ x, z, turn, size = 1, y = MAP_KINDS.path.y }) =>
-      ({ kind: k, x, y: st.y(x, z) + y, z, turn, size })));
+      ({ kind: k, x, y: st.y(x, z) + over(x, z, y), z, turn, size })));
     const b = tierBatch(ok.map((e) => e.tiers.map((t) => t.geo)), mat, copies, steps, PROP_UNTIL);
     for (const e of ok) for (const t of e.tiers) t.geo.dispose();
     propBatches.get(key)?.removeFromParent(), propBatches.get(key)?.dispose();
@@ -167,7 +192,11 @@ export async function loadScenery(st: Stage) {
   };
   /** Trees (tierBatch.ts): each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change. */
   let forest: THREE.BatchedMesh | undefined;
+  /** High's trees near the eye, branch by branch (grown/), and what takes them away again. */
+  let near: { gone?: boolean; clear?: () => void } = {};
   const plant = async () => {
+    (near.gone = true), near.clear?.(), (near = {});
+    const mine = near;
     if (!graphics().scenery || !graphics().trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
     if (!treePts.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
@@ -177,8 +206,9 @@ export async function loadScenery(st: Stage) {
       const { geo, mat } = await model(`/models/_trees/${v.kind}.glb`, l, false);
       const leafy = foliage(geo, l, v.group === "c", k + 1, (tint) => { const c = overTrim(tint); return isLeaf(c) ? 1 : isFruit(c) ? 0.5 : 0; });
       geo.dispose();
-      return { geo: leafy, mat };
+      return { geo: leafy, mat, model: geo };
     }))));
+    if (mine.gone) return; // another level was asked for meanwhile
     const index = new Map(kinds.map((v, i) => [v, i]));
     // life/nature/trees.ts keeps this foliage in winter: the evergreen conifers, not larch, which drops its needles
     got.forEach((ts, k) => ts.forEach(({ geo }) => geo.setAttribute("lifeNeedle", new THREE.BufferAttribute(
@@ -189,13 +219,14 @@ export async function loadScenery(st: Stage) {
     // trees are matte foliage and bark: Lambert skips PBR + 16-tap PMREM IBL + facade_trim roof/window shaders
     const src = got[0][0].mat as THREE.MeshStandardMaterial;
     const treeMat = surface(new THREE.MeshLambertMaterial({ color: src.color, map: src.map, vertexColors: src.vertexColors, side: THREE.DoubleSide }));
-    const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), treeMat, shown.map(({ x, z, h, want }) => {
+    const copies = shown.map(({ x, z, h, want }): Copy => {
       const v = pickTree(kinds, x, z, want);
       const { scale: [lo, hi] = [1, 1], h: H = 0 } = v;
       // on the grass: a trunk sinks into paving unseen
-      return { kind: index.get(v)!, x, y: st.y(x, z) + MAP_KINDS.grass.y, z, turn: hash(x, z, 1) * 6.28,
+      return { kind: index.get(v)!, x, y: st.y(x, z) + over(x, z, MAP_KINDS.grass.y), z, turn: hash(x, z, 1) * 6.28,
         size: h && H ? Math.min(2.2, Math.max(0.35, h / H)) : lo + hash(x, z, 2) * (hi - lo) };
-    }), steps, TREE_UNTIL);
+    });
+    const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), treeMat, copies, steps, TREE_UNTIL);
     for (const t of got.flat()) t.geo.dispose(); // the batch holds its own copy
     if (forest) forest.removeFromParent(), forest.dispose();
     b.customDepthMaterial = leafShadow();
@@ -204,21 +235,33 @@ export async function loadScenery(st: Stage) {
     dressed("/models/_trees/batch.glb", [b]);
     renderer.shadowMap.needsUpdate = true;
     redraw();
+    if (level() !== "high" || graphics().ultra) return;
+    const grown = plantNear(st, kinds.map((variant, k) => ({ variant, model: got[k][0].model, evergreen: variant.group === "c" && variant.kind !== "siberian_larch", bloom: BLOOM.indexOf(variant.kind) + 1 })), copies, b, mine)
+      .then((clear) => {
+        if (!clear) return;
+        mine.gone ? clear() : (mine.clear = clear);
+        renderer.shadowMap.needsUpdate = true;
+        redraw();
+      }, (e) => console.warn("no trees near the eye", e));
+    if (/[?&]shot\b/.test(location.search)) await grown; // a test page is ready once they stand; nobody else waits for them
   };
   const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
   let parks = 0;
   /** Parked cars like the trees: each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change. */
   const park = async () => {
     const run = ++parks, coords = past ?? carCoords;
-    if (!graphics().scenery || !graphics().cars || !coords.length) return void (lot?.removeFromParent(), lot?.dispose(), (lot = undefined), (renderer.shadowMap.needsUpdate = true), redraw());
+    if (!graphics().scenery || !graphics().cars || !coords.length) return void (under.set([], () => false), lot?.removeFromParent(), lot?.dispose(), (lot = undefined), (renderer.shadowMap.needsUpdate = true), redraw());
     const kinds: Variant[] = await loadCarKinds();
     const steps = ladder(level());
     const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_vehicles/${v.kind}.glb`, l, false)))));
     const index = new Map(kinds.map((v, i) => [v, i]));
     const carMat = paintOnly(surface(reflectSky(got[0][0].mat.clone())));
+    if (level() === "high") glossy(carMat, { value: 1 }).shadowSide = THREE.DoubleSide; // both: the bodies are open below, so their far sides alone leave a gap of light under the bumper
+    const shapes = got.map((ts) => shapeOf(ts[0].geo)), stand: Parked[] = [];
     // on the lot's parking fill; index i is car i, so carU lines up
     const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), carMat, xz(coords, 3).map(({ x, z, turn }): Copy => {
       const v = pickTree(kinds, x, z), { paints } = v;
+      stand.push({ shape: shapes[index.get(v)!], x, z, turn: turn + Math.PI / 2 });
       return { kind: index.get(v)!, x, y: st.y(x, z) + MAP_KINDS.parking.y, z, turn: turn + Math.PI / 2, size: 1,
         color: paints && new THREE.Color(paints[Math.floor(hash(x, z, 1) * paints.length)]) };
     }), steps, CAR_UNTIL);
@@ -226,6 +269,7 @@ export async function loadScenery(st: Stage) {
     if (run !== parks) return void b.dispose(); // another year or level was asked for meanwhile
     if (lot) lot.removeFromParent(), lot.dispose();
     part("cars").add((lot = b));
+    under.set(stand, (i) => b.getVisibleAt(i));
     dressed("/models/_vehicles/batch.glb", [b]);
     showCars();
     renderer.shadowMap.needsUpdate = true;
@@ -263,7 +307,9 @@ export async function loadScenery(st: Stage) {
   renderer.shadowMap.needsUpdate = true;
   redraw();
   // shortcut: a tier swap racing campus/exterior.ts doneLoading (Draco workers stopped mid-decode) keeps the old tier; share one load queue if seen
-  onLevel(() => {
+  onLevel(async () => {
+    await raise();
+    for (const seat of seats) seat();
     const trees = plant().catch((e) => console.warn("no trees", e));
     const cars = park().catch((e) => console.warn("no cars", e));
     if (!graphics().scenery) return Promise.all([trees, cars]); // the rest is hidden: it stays as it is until Scenery is back

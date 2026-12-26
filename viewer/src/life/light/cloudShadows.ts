@@ -2,6 +2,8 @@
 // quarter without it), that take ~15% of the sun's light. They drift with the wind where the scene moves, hold still where it
 // does not, and very low has none.
 import * as THREE from "three";
+import { buildingsIn } from "../../campus/load";
+import { skyClouds } from "../../lighting/clouds";
 import type { Stage } from "../../stage";
 import { fragDecl, noiseAt, world } from "../glsl";
 import { liveWeather, onClock, onSurface, patch } from "../hooks";
@@ -13,6 +15,7 @@ export const FROM_W = new THREE.Vector2(-4, -1.5).normalize();
 const darkU = { value: 0 }, driftU = { value: new THREE.Vector2() }, edgeU = { value: new THREE.Vector2() };
 
 export function cloudShadows(st: Stage) {
+  skyClouds(st, buildingsIn);
   let speed = SPEED, went = 0;
   const set = () => {
     const w = liveWeather(), c = w ? Math.min(0.9, Math.round(w.cloud * 20) / 20) : COVER; // steps of 5%: noiseAt caches each

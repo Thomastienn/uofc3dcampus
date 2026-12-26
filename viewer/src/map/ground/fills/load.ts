@@ -17,6 +17,9 @@ export function loadMap(st: Stage, rest: Promise<unknown>): { near: Promise<void
   /** The bus stops in plain colours, in the place of their models (dressing.ts) while Scenery is off; and the routes and numbers on the signs of both. */
   const plain = new THREE.Group(), signs = new THREE.Group();
   part("stops").add(plain, signs);
+  /** The paths' ends over the asphalt: High's kerbs take them away (../kerb/draw.ts). */
+  const mouths = new THREE.Group();
+  ground.add(mouths);
   let scenery: Promise<unknown> | undefined;
   const show = () => {
     for (const o of part("stops").children) if (o !== signs) o.visible = (o === plain) !== (graphics().scenery && !!scenery);
@@ -25,13 +28,13 @@ export function loadMap(st: Stage, rest: Promise<unknown>): { near: Promise<void
   };
   /** The scenery, if the settings now ask for it. */
   const sync = async () => {
-    if (graphics().scenery) scenery ??= import("../dressing").then((m) => m.loadScenery(st)).catch((e) => ((scenery = undefined), console.error("scenery.bin", e)));
+    if (graphics().scenery) scenery ??= import("../dressing").then((m) => m.loadScenery(st, mouths)).catch((e) => ((scenery = undefined), console.error("scenery.bin", e)));
     await scenery;
     show();
   };
-  const draw = (file: Exclude<File, "terrain" | "plain">, after?: Promise<unknown>) => unpacked(file, after).then((got: Fills) => (addAll(file === "stops" ? plain : ground, meshes(got)), show()))
+  const draw = (file: Exclude<File, "terrain" | "plain">, after?: Promise<unknown>) => unpacked(file, after).then((got: Fills) => (addAll({ stops: plain, mouths }[file as string] ?? ground, meshes(got)), show()))
     .catch((e) => console.warn(`no ${file}.bin: run npm run bake`, e)); // the map is optional: buildings load without it
-  const near = draw("ground"), far = Promise.all((["stops", "ground_far", "paint", "upright"] as const).map((f) => draw(f, rest)));
+  const near = draw("ground"), far = Promise.all((["mouths", "stops", "ground_far", "paint", "upright"] as const).map((f) => draw(f, rest)));
   // where Explore can start: small, and not wanted before the map is drawn
   const walks = far.then(() => readBin<{ paths: Road[] }>("/bin/walks.bin")).then(({ head }) => gotWalks(head.paths)).catch((e) => console.warn("no walks.bin: run npm run bake", e));
   const written = far.then(() => Promise.all([import("../stopSigns"), fetch("/marks.json").then((r) => r.json() as Promise<Pick<Marks, "stops">>)] as const))

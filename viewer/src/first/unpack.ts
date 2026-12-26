@@ -12,7 +12,7 @@ export interface City { codes: string[]; walls: Block; feet: Block }
 /** A map file's squares, each with its bounding sphere in metres from its middle: centre and radius. */
 export interface Fills { squares: (Drawn & { ball: number[] })[]; grid: number; upright: boolean }
 /** What each of data/bin/'s files comes as. */
-export interface Files { terrain: Land; plain: City; ground: Fills; ground_far: Fills; paint: Fills; upright: Fills; stops: Fills }
+export interface Files { terrain: Land; plain: City; ground: Fills; mouths: Fills; ground_far: Fills; paint: Fills; upright: Fills; stops: Fills }
 export type File = keyof Files;
 /** A file unpacked, or why it did not come. */
 export interface Answer { file: File; got?: Files[File]; error?: string }
