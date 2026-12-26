@@ -56,7 +56,7 @@ test("a report takes a note down; only its own id takes it back; sent twice it i
 test("refused: another site, an unknown place, links, ways to reach someone, too long, too many, no database", async () => {
   const u = uses(), m = { id: id("a"), place: "TFDL", text: "hi" };
   assert.equal((await notes(ask("POST", m, "https://else.test"), u)).status, 403);
-  for (const bad of [{ ...m, place: "Sam" }, { ...m, text: "see spam.com" }, { ...m, text: "me@mail.ca" }, { ...m, text: "insta @sam" }, { ...m, text: "call 403 555 0182" }, { ...m, text: " " }, { ...m, text: "x".repeat(141) }, { ...m, id: "1" }, null])
+  for (const bad of [{ ...m, place: "Sam" }, { ...m, text: "see spam.com" }, { ...m, text: "see spam\u200b.com" }, { ...m, text: "see spam\u200d.com" }, { ...m, text: "\u202e" }, { ...m, text: "me@mail.ca" }, { ...m, text: "insta @sam" }, { ...m, text: "call 403 555 0182" }, { ...m, text: " " }, { ...m, text: "x".repeat(141) }, { ...m, id: "1" }, null])
     assert.equal((await notes(ask("POST", bad), u)).status, 400);
   assert.equal((await notes(ask("POST", { ...m, text: "class of 2014, back in 2026" }), u)).status, 200);
   assert.equal((await notes(ask("POST", m), { ...u, limit: { limit: async () => ({ success: false }) } })).status, 429);
@@ -71,8 +71,17 @@ test("only a plain OK from the model lets a note up", async () => {
   assert.equal(await isFine(undefined, "x"), false);
 });
 
-test("isKnown: no words can hide in a place", () => {
-  const index = { buildings: { MS: { name: "Mathematical Sciences", say: "", floors: [["02", "MS/F02", ["211"]]] as [string, string, string[]][] } }, things: { "ms 211": { name: "Room MS 211", say: "" }, "good earth": { name: "Good Earth", say: "" } } };
-  for (const ok of ["MS", "MS 211", "Good Earth @-28,40", "Good Earth @-28,40,MS/F02"]) assert.ok(isKnown(ok, index), ok);
-  for (const bad of ["MS 211 Sam", "Sam", "Sam @1,2", "Good Earth Sam @1,2", "Good Earth @1,2,Sam", "Good Earth @1,2,Sam,MS/F02", "constructor"]) assert.ok(!isKnown(bad, index), bad);
+test("isKnown: only what the build lists, so no words can hide in a place and no office takes one", () => {
+  const index = { buildings: { MS: { name: "Mathematical Sciences", say: "", floors: [] } }, notes: ["MS 211", "Good Earth @MS/F02"] };
+  for (const ok of ["MS", "MS 211", "Good Earth @MS/F02"]) assert.ok(isKnown(ok, index), ok);
+  for (const bad of ["MS 462", "MS 211 Sam", "Sam", "Good Earth", "Good Earth @", "Good Earth @1,2", "Good Earth @MS/F03", "constructor"]) assert.ok(!isKnown(bad, index), bad);
+});
+
+test("a script that reports every note takes down 20; the rest stay up, flagged for the owner", async () => {
+  const u = uses();
+  for (let i = 0; i < 24; i++) await post(u, "abcdefghijklmnopqrstuvwxyz"[i], `note ${i}`);
+  for (let n = 1; n <= 24; n++) await notes(ask("PATCH", { n }), u, NOW);
+  const [run] = await u.db.batch([u.db.prepare("SELECT state, COUNT(*) AS c FROM notes GROUP BY state ORDER BY c").bind()]) as { results: { state: string; c: number }[] }[];
+  assert.deepEqual(run.results.map((x) => [x.state, x.c]), [["flagged", 4], ["reported", 20]]);
+  assert.deepEqual(((await (await notes(ask("GET"), u, NOW)).json()) as Latest[]).map((x) => x.count), [4]);
 });

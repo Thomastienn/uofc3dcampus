@@ -15,7 +15,7 @@ import { Fold } from "../ui/card/Fold";
 import { size } from "../ui/Header";
 import { keyOf, type Where } from "./find";
 import { notes } from "./live";
-import { month, nameOf, NOTE_MAX, shownOn, wrong } from "./text";
+import { month, nameOf, NOTE_MAX, shownOn, tidy, wrong } from "./text";
 
 const HELD = "Held back, only you see it";
 
@@ -26,7 +26,7 @@ export function NotesFold({ of }: { of: Where }) {
   useEffect(() => { if (place && asked) setOpen(true), void notes.more(place); }, [place, asked]);
   useEffect(() => () => void (place && notes.closed(place)), [place]);
   if (!place) return null;
-  const page = pages[place], own = mine.filter((m) => shownOn(place, m.place)), here = [...own.filter((m) => m.held), ...(page?.notes ?? [])], last = here[0] ?? latest?.find((x) => shownOn(place, x.place)), line = text.trim(), bad = wrong(line), left = NOTE_MAX - line.length;
+  const page = pages[place], own = mine.filter((m) => shownOn(place, m.place)), here = [...own.filter((m) => m.held), ...(page?.notes ?? [])], last = here[0] ?? latest?.find((x) => shownOn(place, x.place)), line = tidy(text), bad = wrong(line), left = NOTE_MAX - line.length;
   const leave = async () => {
     if (!line || bad || sending) return;
     setSending(true);
@@ -34,14 +34,16 @@ export function NotesFold({ of }: { of: Where }) {
     setSending(false), setLost(how === "lost"), setSaid(how === "lost" ? "" : how === "held" ? HELD : "Your note is up");
     if (how !== "lost") setText(""), setId(notes.newId());
   };
-  const act = (did: Promise<boolean>) => void did.then((ok) => setLost(!ok));
+  /** Changed after a try that got no answer it is another note: the first may be up, and its id would keep the old words. */
+  const type = (t: string) => { setText(t.slice(0, NOTE_MAX)); if (lost) setLost(false), setId(notes.newId()); };
+  const act =(did: Promise<boolean>) => void did.then((ok) => setLost(!ok));
   return (
     <Fold key={String(asked)} defaultIsOpen={asked} icon={StickyNote} hue="orange" title="Notes" hint={!open && last && `“${last.text}”`}
       onOpenChange={(o) => { setOpen(o); if (o && !page) void notes.more(place); }}>
       <VStack gap={3}>
         <VStack gap={1}>
           <HStack gap={2} vAlign="start">
-            <StackItem size="fill"><TextInput size={size} width="100%" label="Leave a note" isLabelHidden placeholder="Leave a note" value={text} onChange={(t) => (setText(t.slice(0, NOTE_MAX)), setLost(false))} onEnter={() => void leave()} enterKeyHint="send"
+            <StackItem size="fill"><TextInput size={size} width="100%" label="Leave a note" isLabelHidden placeholder="Leave a note" value={text} onChange={type} onEnter={() => void leave()} enterKeyHint="send"
               status={bad ? { type: "error", message: bad } : undefined} /></StackItem>
             <Button variant={line ? "primary" : "secondary"} size={size} label="Post" isLoading={sending} isDisabled={!line || !!bad} onClick={() => void leave()} />
           </HStack>

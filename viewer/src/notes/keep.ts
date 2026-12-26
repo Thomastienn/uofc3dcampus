@@ -6,10 +6,13 @@ import type { ShareIndex } from "../pages/share.ts";
 import type { Db, Limit } from "../report/receive.ts";
 import { buildingOf, readSent, type Latest, type Note, type Page } from "./text.ts";
 
-/** state: shown; held by the model, or reported by a reader, and unseen until the owner looks; kept: let through by the owner, for good; hidden by the owner. */
+/** state: shown; held by the model, or reported by a reader, and unseen until the owner looks; flagged: reported too, but still up (REPORTED);
+ *  kept: let through by the owner, for good; hidden by the owner. */
 const MAKE = ["CREATE TABLE IF NOT EXISTS notes (n INTEGER PRIMARY KEY, id TEXT UNIQUE, place TEXT, building TEXT, text TEXT, day TEXT, state TEXT)",
   "CREATE INDEX IF NOT EXISTS notes_place ON notes (place, n)", "CREATE INDEX IF NOT EXISTS notes_building ON notes (building, n)"];
-const UP = "state IN ('shown', 'kept')";
+const UP = "state IN ('shown', 'flagged', 'kept')";
+/** Notes that reports take down before the owner has looked at any: past it a report only flags, or one script could empty the map. */
+const REPORTED = 20;
 /** Each place's latest (SQLite takes the other columns from the row of MAX), for the map and the list. shortcut: reads every note, once in FRESH for each
  *  running copy of the Worker; past some 10,000 notes keep a table of the latest, as 5 million rows a day are free. */
 const LATEST = `SELECT MAX(n) AS n, place, text, day, COUNT(*) AS count FROM notes WHERE ${UP} GROUP BY place ORDER BY n DESC LIMIT 300`;
@@ -18,13 +21,9 @@ const lists = new WeakMap<Db, { at: number; latest: Latest[] }>();
 /** Notes in one answer for a card. */
 const PAGE = 10;
 
-/** Whether a place's text (find.ts keyOf) is all ours: a building's id, or the name of a place or room we know, with whole metres and one of our
- *  floors. Else anyone could have the site keep and give out words of their own. */
-export function isKnown(place: string, { buildings, things }: Pick<ShareIndex, "buildings" | "things">): boolean {
-  if (Object.hasOwn(buildings, place)) return true;
-  const spot = / @-?\d{1,5},-?\d{1,5}(?:,([^,]+))?$/.exec(place), floor = spot?.[1];
-  return Object.hasOwn(things, place.slice(0, spot?.index).toLowerCase()) && (!floor || Object.values(buildings).some((b) => b.floors.some(([, id]) => id === floor)));
-}
+/** Whether a place takes notes, by its text (text.ts placeKey): a building's id, or one of the list the build makes (takers). Else anyone could
+ *  have the site keep and give out words of their own, or fill the map's list with places that are not. */
+export const isKnown = (place: string, { buildings, notes }: Pick<ShareIndex, "buildings" | "notes">) => Object.hasOwn(buildings, place) || notes.includes(place);
 
 const no = (error: string, status: number) => Response.json({ error }, { status });
 interface Uses { db?: Db; limit?: Limit; /** The place is one of ours (isKnown). */ known: (place: string) => Promise<boolean>; /** The model lets it up (judge.ts). */ fine: (text: string) => Promise<boolean> }
@@ -63,7 +62,8 @@ export async function notes(req: Request, { db, limit, known, fine }: Uses, now 
       await run("DELETE FROM notes WHERE id = ?", sent.id);
     } else {
       if (!Number.isSafeInteger(sent?.n)) return no("Not a note.", 400);
-      await run("UPDATE notes SET state = 'reported' WHERE n = ? AND state = 'shown'", String(sent!.n)); // one the owner kept stays
+      // one the owner kept stays
+      await run(`UPDATE notes SET state = CASE WHEN (SELECT COUNT(*) FROM notes WHERE state = 'reported') < ${REPORTED} THEN 'reported' ELSE 'flagged' END WHERE n = ? AND state IN ('shown', 'flagged')`, String(sent!.n));
     }
     lists.delete(db);
     return Response.json({ ok: true });

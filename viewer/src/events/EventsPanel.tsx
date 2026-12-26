@@ -8,28 +8,11 @@ import { CalendarDays } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Disc } from "../ui/card/Disc";
 import { Header } from "../ui/Header";
-import { isSpot } from "../ui/store";
 import { clock, readWeek } from "./around";
 import { placeText, timeText, type Listed } from "./events";
-import { locate } from "./locate";
-import { soon, type Pin } from "./soon";
+import { pinsOf } from "./locate";
+import { soon } from "./soon";
 import type { Week } from "./week";
-
-/** Places pinned at most: more would bury the map in names. */
-const PINS = 8;
-
-/** The places of the soonest events, one pin each. */
-function pinsOf(events: Listed[], open: (e: Listed) => void): Pin[] {
-  const pins = new Map<string, Pin>();
-  for (const e of events) {
-    const at = locate(e.where);
-    if (!at) continue;
-    const key = isSpot(at.to) ? ("kind" in at.to ? at.to.name : `${at.to.b} ${at.to.room}`) : at.to.id;
-    if (!pins.has(key)) pins.set(key, { w: at.to, text: e.title, open: () => open(e) });
-    if (pins.size === PINS) break;
-  }
-  return [...pins.values()];
-}
 
 export function EventsPanel({ allFound, onClose, onOpen }: { allFound: boolean; onClose: () => void; onOpen: (e: Listed) => void }) {
   const [week, setWeek] = useState<Week | "failed" | null>(null), now = clock();
