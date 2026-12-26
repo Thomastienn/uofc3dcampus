@@ -20,7 +20,7 @@ STUDENTS = """<p>Closed Dec. 26, outside of any block</p>
 REGISTRAR = """<div class="layout-blocks-ucws-text container-fluid block text"><div class="row"><h2>
       Holiday office closure
     </h2></div><div class="row left">
-  <p>Enrolment Services will be closed from noon on Dec. 24, 2026. The Undergraduate Admissions Office will reopen on Jan. 5, 2027.</p>
+  <p>Enrolment Services will be closed from noon on Dec. 24, 2026. Enrolment Services will reopen for advising on Jan. 4, 2027. The Undergraduate Admissions Office will reopen on Jan. 5, 2027.</p>
   <p>Online fee payments made Dec. 22, 2026 to Jan. 4, 2027 won't be processed to student accounts until Jan. 6, 2027.</p>
   <p>Please be advised of an upcoming scheduled outage of PeopleSoft (my.ucalgary.ca) from <strong>noon on Thursday, Dec. 24, to noon
   on Wednesday, Dec. 30, 2026</strong>.&nbsp; It will be unavailable.<br><br><strong>Not available:</strong><br>Add/drop/swap courses&nbsp;</p>
@@ -41,20 +41,21 @@ def read(html, css=fn.BLOCK, today=TODAY, place=None):
 
 def test_the_campus_closure():
     assert read(STUDENTS) == [{
-        "title": "Upcoming campus closure", "from": "2026-12-24", "to": "2027-01-04",
+        "title": "Upcoming campus closure", "from": "2026-12-24", "to": "2027-01-04", "reopens": "2027-01-04",
         "text": "The university will be closed from noon on Dec. 24, 2026 through Jan. 3, 2027. Campus will reopen on Jan. 4, 2027."}]
 
 
 def test_an_outage_under_another_notices_heading_gets_its_own_title_and_dates():
     office, outage = read(REGISTRAR)
     assert (office["title"], office["from"], office["to"]) == ("Holiday office closure", "2026-12-24", "2027-01-05")
+    assert "reopens" not in office and "reopens" not in outage  # two offices, two days
     assert (outage["title"], outage["from"], outage["to"]) == ("Upcoming scheduled outage of PeopleSoft (my.ucalgary.ca)", "2026-12-24", "2026-12-30")
     assert outage["text"].endswith("Dec. 30, 2026. It will be unavailable.\nNot available:\nAdd/drop/swap courses\nService Requests")
 
 
 def test_the_bookstores_bar_is_about_its_place_and_says_only_when_it_ends():
     assert read(BOOKSTORE, "alert-bar", place="ucalgary-bookstore-msc") == [{
-        "title": "The Bookstore is closed for the Holidays", "to": "2027-01-04", "place": "ucalgary-bookstore-msc",
+        "title": "The Bookstore is closed for the Holidays", "to": "2027-01-04", "reopens": "2027-01-04", "place": "ucalgary-bookstore-msc",
         "text": "The Bookstore is closed for the Holidays. We will reopen January 4th 2027 at 9am. Warmest Wishes!"}]
 
 
@@ -67,6 +68,10 @@ def test_the_bookstores_bar_is_about_its_place_and_says_only_when_it_ends():
 def test_one_date_is_the_day_itself_or_only_the_end_never_a_start_nobody_printed(text, want):
     [n] = read(block(f"<p>{text}</p>"))
     assert (n.get("from"), n["to"]) == want
+
+
+def test_not_reopening_is_no_reopening():
+    assert "reopens" not in read(block("<p>The pool is closed. It will not reopen on Jan. 4, 2027.</p>"))[0]
 
 
 def test_a_notice_needs_a_date_and_must_not_be_over():
