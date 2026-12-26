@@ -71,7 +71,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   /** Every list that could still have something is in. */
   const loaded = !!s.wording?.phrases && !!s.wording.vectors && staff.loaded && events.loaded && courses.loaded && clubs.loaded;
   /** Nothing has the words typed, and no guess is a sure one. A link's lost place was not typed. */
-  const missed = sure && loaded && dq === q && !!norm(q) && none && others === (courses.fit ? courses.hits.length : 0) && Math.max(fit, courses.fit ?? 0) < SURE && q !== s.linkMiss;
+  const missed = sure && loaded && dq === q && !!norm(q) && none && others === (courses.meant ? courses.hits.length : 0) && Math.max(fit, courses.meant?.fit ?? 0) < SURE && q !== s.linkMiss;
   // only once it has stood a while: half a word finds nothing either
   useEffect(() => {
     if (!missed) return;
@@ -91,9 +91,9 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
     dates: <DateHits {...dates} onDates={(k) => (onDates(k), done())} />,
   };
   const at = arrange({
-    courses: { asked: courses.first, typed: spelled }, clubs: { asked: clubs.asked, typed: clubs.hits.length > 0 }, staff: { asked: staff.asked, typed: !!staff.whole },
+    courses: { asked: courses.first, typed: spelled, meant: courses.meant }, clubs: { asked: clubs.asked, typed: clubs.hits.length > 0 }, staff: { asked: staff.asked, typed: !!staff.whole },
     degrees: { asked: degrees.first, typed: degrees.hits.length > 0 }, events: { asked: events.asked, typed: events.hits.length > 0 }, dates: { asked: dates.asked, typed: dates.hits.length > 0 },
-  }, { alone: guesses, guess: fit, courses: courses.fit ?? 0 });
+  }, { alone: guesses, guess: fit });
   const listsAt = (where: Parameters<typeof at>[0]) => at(where).map((l) => <Fragment key={l}>{lists[l]}</Fragment>);
   const noticeHit = <NoticeHit onNotices={() => (onNotices(), done())} />;
   return (
@@ -108,7 +108,8 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
               {listsAt("asked")}
               {listsAt("over")}
               <BookHits hits={book.slice(0, booked)} onPick={done} />
-              {!!maybe.length && <Over text={`Maybe what you need${asked ? `, ${asked}` : ""}:`} />}
+              {(maybe.length > 0 || at("guess").length > 0) && <Over text={`Maybe what you need${asked ? `, ${asked}` : ""}:`} />}
+              {listsAt("guess")}
               {maybe.map(placeHit)}
               {!!places.length && (none ? <Over text={`Nothing matches all of “${q}”. Closest:`} /> : maybe.length ? <Over text="Other matches:" /> : asked && <Over text={`${asked[0].toUpperCase()}${asked.slice(1)}:`} />)}
               {places.slice(0, top).map(placeHit)}

@@ -2,6 +2,7 @@
 import { roomText, shortName } from "../../clubs/list.ts";
 import { cutAway } from "../../map/places/cards/cutAway.ts";
 import { words } from "../../map/places/query/match.ts";
+import type { Meant } from "../../map/places/query/meaning.ts";
 import { SURE } from "../../map/places/query/needs.ts";
 import { isKind } from "../../map/places/query/pool.ts";
 import { FILLER } from "../../map/places/query/rank.ts";
@@ -31,17 +32,18 @@ export function aboveSubject(code: string, names: string[][]): number {
 
 /** The lists besides the places, in the order they show among themselves. */
 const LISTS = ["courses", "clubs", "staff", "degrees", "events", "dates"] as const;
-/** asked: on top of everything; over: above the guess at a place; mid: among the places, under the first few; under: below them. */
-type Where = "asked" | "over" | "mid" | "under";
-/** Courses found by meaning go above a guess at a place when they fit this much better. */
+/** asked: on top of everything; over: above the guesses; guess: the first of them, above those at a place; mid: among the places, under the first few; under: below them. */
+type Where = "asked" | "over" | "guess" | "mid" | "under";
+/** A list found by meaning goes above a guess at a place when it fits this much better than that and than the other such list. */
 const LEAD = 0.05;
-/** Which lists show where, in order. asked: the query asks for that list; typed: it has rows with the query's words as typed. alone: no place has those words and
- *  nothing else was asked for; guess, courses: how well the guess at a place, and the courses found by meaning, fit; 0 for none. */
-export function arrange(lists: Record<(typeof LISTS)[number], { asked: boolean; typed: boolean }>, { alone, guess, courses }: { alone: boolean; guess: number; courses: number }) {
+/** Which lists show where, in order. asked: the query asks for that list; typed: it has rows with the query's words as typed; meant: its rows are found by what the
+ *  query means. alone: no place has those words and nothing else was asked for; guess: how well the guess at a place fits, 0 for none. */
+export function arrange(lists: Record<(typeof LISTS)[number], { asked: boolean; typed: boolean; meant?: Meant }>, { alone, guess }: { alone: boolean; guess: number }) {
   const at = (l: (typeof LISTS)[number]): Where => {
-    const { asked, typed } = lists[l];
+    const { asked, typed, meant } = lists[l], other = lists[l === "courses" ? "clubs" : "courses"].meant;
     if (asked) return "asked";
-    if (l === "courses") return alone && (typed || courses > guess + LEAD) ? "over" : "mid";
+    if (meant && (meant.asked || (!other?.asked && (!guess || meant.fit > Math.max(guess, other?.fit ?? 0) + LEAD)))) return "guess";
+    if (l === "courses") return alone && typed && !meant ? "over" : "mid";
     return alone && typed && guess < SURE ? "over" : "under";
   };
   return (where: Where) => LISTS.filter((l) => at(l) === where);

@@ -1,32 +1,43 @@
 // The courses a search finds: by code, subject or title, and when nothing else matches by what they are about (about.ts) or a word of
 // their description (titles.ts). Pure, so it can be tested.
 import { termScore, words } from "../../map/places/query/match.ts";
+import type { Meant } from "../../map/places/query/meaning.ts";
 import { FILLER } from "../../map/places/query/rank.ts";
 import type { CourseHit, CourseIndex, Topics } from "../courses.ts";
-import { FEW, type courseMeanings } from "./about.ts";
+import { FEW, topicOf, type courseMeanings } from "./about.ts";
 import { asTyped, byTitle, byTopic, soft, titlesOf, type Titled } from "./titles.ts";
 
 /** Subjects listed when the query did not ask for them. */
 const FEW_SUBJECTS = 2;
 /** A query with one of these asks for a place, whatever else it names: "chemistry building". */
-const PLACE = /\b(bldg|building|rooms?|rm|wheres?|near\w*|closest)\b/i;
+const PLACE = /\b(bldg|building|rooms?|rm|wheres?|near\w*|closest|department|dept|faculty|school of|office)\b/i;
+/** And with one of these no course is guessed at either: "biology department" is Biological Sciences. */
+const UNIT = /\b(bldg|building|department|dept|faculty|school of|office)\b/i;
+/** Courses about what a query asks classes about go first when they fit it this well. */
+const TOPIC = 0.7;
 /** Courses for a search. By code: "cpsc 219" and "CPSC2" list courses, "cpsc" its subject (one row), "cps" the subjects starting so
  *  (3+ letters: shorter is a building code), "courses" every subject, "cpsc courses" every CPSC course. A subject's name does as well:
  *  "computer science courses", "psych 200". Then by title: "algorithms", "calculus 2", and by title only with "courses about". "no prerequisites" or "no prereqs"
  *  with any of these lists from ix.free only. first: the query names courses, so they list above places. subject: it is a subject's code and nothing
  *  more, which may be a place too ("art", "law"). more: how many titles match, when hits has the first few. all: it asks for every subject.
  *  free: it asks for no prerequisites. alone: no place matches, so a word may be shorter or have a typo, or else they may be found by what q means,
- *  fit: how well, or with topics by a word of their descriptions; weak: they were found so. */
+ *  or with topics by a word of their descriptions; weak: they were found so. meant: found by what q means; asked: it asks for classes about that. */
 export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: Topics | null, meanings?: ReturnType<typeof courseMeanings>): Courses {
   const c = byWords(ix, q, alone, topics), said = c.hits.some((h) => "said" in h && h.said);
-  if (c.hits.length && !c.weak && !said) return c;
-  const about = alone && meanings?.(q);
-  if (about) return { ...about, first: false, weak: true };
+  const typed = c.hits.length > 0 && !c.weak && !said, means = alone && !(typed && c.first) && !UNIT.test(q) ? meanings : undefined, topic = means ? topicOf(q) : "";
+  const about = topic && means?.(topic, TOPIC);
+  if (about) {
+    const key = (h: CourseHit) => `${h.subject} ${"number" in h ? h.number : ""}`, has = new Set(about.hits.map(key));
+    return { hits: [...about.hits, ...(typed ? c.hits.filter((h) => !has.has(key(h))) : [])].slice(0, FEW), first: false, meant: { fit: about.fit, asked: true } };
+  }
+  if (typed) return c;
+  const near = means?.(topic || q);
+  if (near) return { hits: near.hits, first: false, weak: true, meant: { fit: near.fit, asked: false } };
   // one word of a description may be what a course is about; several, in none of their titles, are there by chance
   if (said && words(q).filter((w) => w.length > 2).length > 1) return { hits: [], first: false };
   return { ...c, first: false, weak: true };
 }
-interface Courses { hits: CourseHit[]; first: boolean; subject?: boolean; weak?: boolean; more?: number; all?: boolean; free?: boolean; fit?: number }
+interface Courses { hits: CourseHit[]; first: boolean; subject?: boolean; weak?: boolean; more?: number; all?: boolean; free?: boolean; meant?: Meant }
 function byWords(ix: CourseIndex, q: string, alone: boolean, topics?: Topics | null): Courses {
   const codes = q.toUpperCase().replace(/\b(NO|WITHOUT)[\s-]+PRE-?REQ(UISITE)?S?\b/, " COURSES "), free = codes !== q.toUpperCase();
   const from = free ? ix.free?.subjects ?? {} : ix.subjects, is = free ? { free } : {};

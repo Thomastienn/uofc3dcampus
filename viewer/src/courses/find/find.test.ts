@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { CourseIndex, Topics } from "../courses.ts";
-import { courseMeanings } from "./about.ts";
+import { courseMeanings, topicOf } from "./about.ts";
 import { findCourses } from "./find.ts";
 
 const ix: CourseIndex = {
@@ -97,11 +97,18 @@ test("only when no title has the words: what they mean, before the words of desc
   });
   const by = (q: string, alone = true) => findCourses(many, q, alone, { robots: ["MATH 249"] }, meanings), first = by("robots");
   assert.deepEqual(first.hits, [{ subject: "CPSC", number: "433", title: "Artificial Intelligence" }]);
-  assert.ok(first.weak && !first.first && first.fit! > 0.9);
+  assert.ok(first.weak && !first.first && first.meant!.fit > 0.9 && !first.meant!.asked);
   assert.ok(by("mind").hits.some((h) => "count" in h && h.subject === "PSYC"), "a subject, by its phrases too");
-  assert.deepEqual([by("robots", false).hits, by("zzzz").hits, by("zzzz").fit], [[], [], undefined], "not beside places, and none for what nobody knows");
-  assert.deepEqual([by("algorithms").fit, by("algorithms").weak], [undefined, undefined], "a title with the words is no guess");
+  assert.deepEqual([by("robots", false).hits, by("zzzz").hits, by("zzzz").meant], [[], [], undefined], "not beside places, and none for what nobody knows");
+  const learn = by("learn robots");
+  assert.deepEqual([learn.hits, learn.meant!.asked, learn.weak], [first.hits, true, undefined], "classes about it are asked for");
+  assert.deepEqual([by("mind department").hits, by("study in the mind").meant?.asked], [[], false], "a unit is a place, and a place to study no class");
+  assert.deepEqual([by("algorithms").meant,by("algorithms").weak], [undefined, undefined], "a title with the words is no guess");
   assert.equal(findCourses(many, "robots courses", true, null, meanings).first, false, "asked for, but only guessed at");
+});
+
+test("what a search asks classes about", () => {
+  for (const [q, want] of [["becoming a vet", "vet"], ["i want to learn spanish", "spanish"], ["elective about movies", "movies"], ["stuff on climate class", "climate"], ["study room", ""], ["class", ""], ["robots", ""]]) assert.equal(topicOf(q), want, q);
 });
 
 test("courses are asked for only when there are some", () => {

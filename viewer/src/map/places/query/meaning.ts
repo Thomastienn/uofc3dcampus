@@ -77,6 +77,8 @@ function near(word: string, { find }: Vectors): string[][] {
   return [...two, ...[...out].sort((x, y) => x[1] - y[1]).map(([w]) => [w])].slice(0, READ);
 }
 
+/** Of a list found by what a search means: how well it fits, and whether the search asks for that kind of list. */
+export interface Meant { fit: number; asked: boolean }
 /** Finds the keys whose texts mean about what a query does, 1 when they say the same, by their best text. */
 export function meaningFinder(texts: [key: string, text: string][], v: Vectors) {
   const all = texts.flatMap(([key, text]) => { const at = v.of(told(text)); return at ? [{ key, at }] : []; });
