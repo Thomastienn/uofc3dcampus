@@ -2,7 +2,7 @@
 // drops and what is saved, and saves the whole campus on request.
 
 import { ui, type UIState } from "../ui/store";
-import { cacheName, MANIFEST, stats, type Manifest } from "./files";
+import { cacheName, MANIFEST, rest, stats, type Manifest } from "./files";
 
 const set = (p: Partial<UIState["offline"]>) => ui.set({ offline: { ...ui.get().offline, ...p } });
 const sw = "serviceWorker" in navigator ? navigator.serviceWorker : null;
@@ -75,7 +75,17 @@ export function startOffline(loaded: Promise<unknown>) {
     waiting();
     r.addEventListener("updatefound", () => r.installing?.addEventListener("statechange", waiting));
     refresh();
+    setTimeout(() => void saveRest().catch(() => {}), 30_000); // after what the visitor came for; stopped, it goes on at the next visit
   }, (e) => console.warn("offline: no service worker", e));
+}
+
+/** Every building's floors, so that one never opened opens offline too: 11 MB, so one file at a time, and not over a mobile network or to one who saves data. */
+async function saveRest() {
+  const net = (navigator as { connection?: { saveData?: boolean; type?: string } }).connection, a = net?.saveData || net?.type === "cellular" ? null : await active();
+  if (!a) return;
+  const have = new Set(a.saved);
+  for (const p of rest(a.m)) if (!have.has(p)) await (await fetch(p)).body?.cancel(); // the worker saves it before it answers
+  refresh();
 }
 
 /** First visit: the worker took over after the page loaded, so save what the page already fetched (the HTTP cache has it). */

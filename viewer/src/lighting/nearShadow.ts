@@ -1,7 +1,9 @@
 // The sun's second, finer shadow square round a walker (high only): 1.4 cm a texel in place of 6. It lies in one texture with the big one, as
 // materials have no texture unit left for another, and each is drawn again on its own. What shows of it is a window round the eye that
-// fades at its rim and moves with every frame, always inside what is drawn: so nothing is seen of a redraw.
+// fades at its rim and moves with every frame, always inside what is drawn: so nothing is seen of a redraw. Its shader code is long and in every
+// lit material, so shadows.ts fetches this only on high, and a shader has the code only while it is on: see `lamp`.
 import * as THREE from "three";
+import { ShaderChunk, ShaderLib, UniformsLib } from "three"; // taken out of THREE, they would bring all of three.js into the start script
 import type { Fit } from "./shadows.ts";
 
 /** Half its size along the light's level axis and its other one, m; m the eye goes before it is drawn again; how far ahead of the eye its middle is. */
@@ -20,7 +22,6 @@ const WIDEN = 0.0048, WIDEST = 0.065;
  *  hands those to every material uncopied. */
 export const nearU = new Float32Array(16);
 
-const { ShaderChunk, ShaderLib, UniformsLib } = THREE;
 for (const { uniforms } of [...Object.values(ShaderLib), { uniforms: UniformsLib.lights as Record<string, THREE.IUniform> }])
   if ("directionalLightShadows" in uniforms) uniforms.cfNear = { value: nearU };
 
@@ -37,7 +38,8 @@ const FAR = disc(12);
 const chunk = ShaderChunk.shadowmap_pars_fragment;
 const own = chunk.match(/float getShadow\( sampler2DShadow [^)]*\) \{/)?.[0];
 if (!own) throw new Error("three changed getShadow: see nearShadow.ts");
-ShaderChunk.shadowmap_pars_fragment = chunk.replace(own, `uniform vec4 cfNear[ 4 ];
+ShaderChunk.shadowmap_pars_fragment = `${chunk.replace(own, `#ifdef USE_LIGHT_PROBES
+    uniform vec4 cfNear[ 4 ];
     /** Share of the sun at p in the near square, its edge sharp by the caster and wider away from it; least: its least softness, m. */
     float cfNearSun( sampler2DShadow map, vec3 p, float least ) {
       vec2 m = cfNear[2].zw;
@@ -71,9 +73,14 @@ ShaderChunk.shadowmap_pars_fragment = chunk.replace(own, `uniform vec4 cfNear[ 4
       if ( near > 0.0 ) lit = mix( lit, cfNearSun( map, vec3( n.x, top + n.y * ( 1.0 - top ), c.z + cfNear[2].x ), max( min( 0.6 * max( px.x, px.y ), 0.06 ), ${(2.6 * HALF.u).toFixed(1)} / size ) ), near );
       return lit;
     }
+    #endif
     ${own}
+      #ifdef USE_LIGHT_PROBES
       if ( cfNear[3].x > 0.0 ) return mix( 1.0, cfSunLit( shadowMap, shadowMapSize.x, shadowBias * sign( - cfNear[2].y ), shadowRadius, shadowCoord.xyz ), shadowIntensity );
-`);
+      #endif
+`)}
+#undef USE_LIGHT_PROBES
+`; // undef: nothing after this adds the light of `lamp`, which is black
 
 /** What three's shadow maps ask of a light's shadow for each part of its texture. */
 interface Parts { _frameExtents: THREE.Vector2; getViewportCount(): number; getViewport(i: number): THREE.Vector4; getCamera(i?: number): THREE.Camera; getFrustum(i?: number): THREE.Frustum }
@@ -83,7 +90,13 @@ export function nearShadow(renderer: THREE.WebGLRenderer, sun: THREE.Directional
   const { shadow } = sun, parts = shadow as unknown as Parts, aim = shadow.updateMatrices, { shadowMap } = renderer;
   const big: Part = { camera: shadow.camera, frustum: shadow.getFrustum(), at: new THREE.Vector4(0, 0, 1, 1) };
   const near: Part = { camera: new THREE.OrthographicCamera(-HALF.u, HALF.u, HALF.v, -HALF.v), frustum: new THREE.Frustum(), at: new THREE.Vector4(0, 1, 1, HIGH) };
+  // three says so only as it first draws the shadows, after their matrices are made: until the next refit every roof lay in its own shade
+  for (const { camera } of [big, near]) Object.assign(camera, { _reversedDepth: renderer.capabilities.reversedDepthBuffer });
   let on = false, drawn: Part[] = [big];
+  /** Shines nothing: the app has no other light probe, so while this one shows, three builds every lit shader with USE_LIGHT_PROBES, and without it after. */
+  const lamp = new THREE.LightProbe();
+  lamp.visible = false;
+  sun.add(lamp);
   /** Its middle, and whether it must be drawn again (ask), is drawn this frame (due), was ever drawn since it went on (known). */
   const mid = new THREE.Vector3();
   let ask = false, due = false, known = false;
@@ -122,7 +135,7 @@ export function nearShadow(renderer: THREE.WebGLRenderer, sun: THREE.Directional
     /** Both squares in one texture, or three's plain one. */
     set(yes: boolean) {
       if (on === yes) return void (on && !shadow.map && ((shadow.map = texture()), (known = false)));
-      on = yes;
+      on = lamp.visible = yes;
       parts._frameExtents.set(1, on ? ALL : 1);
       shadow.map?.dispose();
       shadow.map = on ? texture() : null;
@@ -147,7 +160,6 @@ export function nearShadow(renderer: THREE.WebGLRenderer, sun: THREE.Directional
         mid.copy(focus);
         for (const axis of [u, v]) mid.addScaledVector(axis, Math.round(focus.dot(axis) / texel) * texel - focus.dot(axis));
         const { camera: c } = near;
-        (c as unknown as { _reversedDepth: boolean })._reversedDepth = renderer.capabilities.reversedDepthBuffer;
         (c.near = 1), (c.far = 2 * back);
         c.position.copy(mid).addScaledVector(dir, back);
         c.lookAt(mid);

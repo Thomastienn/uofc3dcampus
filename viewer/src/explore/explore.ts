@@ -22,6 +22,7 @@ import { buildingAt, type Hall, type Location } from "./places";
 import type { Here, Near } from "./indoor/where";
 import { facing, landmark, type Landmark } from "./outlook";
 import { readFooting, underfoot } from "./footing";
+import { needNoise } from "../life/glsl";
 import { lookingUpAt, sky } from "../life/nightsky/above";
 import { mouseLook } from "./controls/mouseLook";
 import { footing as onFloor } from "./stairs/storey";
@@ -290,6 +291,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   }
 
   labels.domElement.classList.add("exploring");
+  needNoise();
   closeGround.value = true;
   ui.set({ mapMode: "none" });
   home();

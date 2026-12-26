@@ -22,12 +22,16 @@ export function setClock(clock: Clock, remember = true) {
 }
 
 let weather: Weather | null = null, said = "";
-/** The weather now (life.ts polls it); onClock hears of it when it changes what is shown or how routes are priced. */
+const reports: (() => void)[] = [];
+/** Calls as onClock does, and on every weather report, moved or not: what the chip says and how hard it falls. */
+export const onWeather = (f: () => void) => (reports.push(f), onClock(f));
+/** The weather now (start.ts polls it); onClock hears of it when it changes what is shown or how routes are priced. */
 export function setWeather(w: Weather | null) {
   weather = w;
   // coarse, so a poll that moves nothing visible (a degree, a gust) does not rebuild what onClock rebuilds (leaf maps...)
   const say = JSON.stringify(w && [Math.round((cover(w) ?? -1) * 20), Math.round(unplowed(w) * 10), Math.round(w.feels / 2), w.falling, w.icy, w.lasting, Math.round(w.cloud * 20), Math.round(w.wind / 10)]);
   if (say !== said) (said = say, clockChanged());
+  reports.forEach((f) => f());
 }
 /** The real weather while the scene shows today: null before it comes, offline, or on ?date= or a picked Season (the calendar
  *  then, as before); ?weather= holds on those too. */
@@ -50,10 +54,11 @@ let inside = () => false;
 export const indoors = () => inside();
 export const setIndoors = (f: () => boolean) => void (inside = f);
 
-/** Calls once the map and the building exteriors are all in (campus/loadSequence.ts). */
+/** Calls once the map and the building exteriors are all in (campus/loadSequence.ts); if they are, once the caller is done, as f may use what it declares below. */
 const builts: (() => void)[] = [];
-export const onBuilt = (f: () => void) => void builts.push(f);
-export const built = () => builts.forEach((f) => f());
+let allBuilt = false;
+export const onBuilt = (f: () => void) => void (allBuilt ? queueMicrotask(f) : builts.push(f));
+export const built = () => ((allBuilt = true), builts.splice(0).forEach((f) => f()));
 
 type Compile = (s: THREE.WebGLProgramParametersWithUniforms, r: THREE.WebGLRenderer) => void;
 
@@ -81,11 +86,13 @@ export function surface<M extends THREE.Material>(m: M): M {
   return m;
 }
 
-/** The map dressing's instanced copies (props, vehicles, trains) by model url, and the trees' and parked cars' BatchedMeshes as /models/_trees/batch.glb and /models/_vehicles/batch.glb: on load and again after a quality tier swap. */
+/** The map dressing's instanced copies (props, vehicles, trains) by model url, and the trees' and parked cars' BatchedMeshes as /models/_trees/batch.glb and /models/_vehicles/batch.glb: on load and again after a quality tier swap.
+ *  A late caller hears of the copies on the map now, as onBuilt: the effects start late when the page starts on the bare map (start.ts). */
 type Dressed = (url: string, ims: (THREE.InstancedMesh | THREE.BatchedMesh)[]) => void;
 const dressings: Dressed[] = [];
-export const onDressed = (f: Dressed) => void dressings.push(f);
-export const dressed: Dressed = (url, ims) => dressings.forEach((f) => f(url, ims));
+const latest = new Map<string, Parameters<Dressed>[1]>();
+export const onDressed = (f: Dressed) => (dressings.push(f), latest.size && queueMicrotask(() => latest.forEach((ims, url) => f(url, ims))));
+export const dressed: Dressed = (url, ims) => (latest.set(url, ims), dressings.forEach((f) => f(url, ims)));
 
 /** Parked cars out on the roads (life/movers/cars/traffic.ts): the map's lots draw that many fewer, so traffic adds no copies. */
 const drivers: ((n: number) => void)[] = [];

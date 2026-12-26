@@ -6,8 +6,11 @@ import { MAP_KINDS, type Marks } from "./osmGround";
 
 const NAVY = "#1c2450", WHITE = "#f6f6f3", INK = "#15171a";
 
-/** sign faces: one canvas atlas (a cell per stop: routes and stop number) on one merged mesh, so 1 draw call for all. */
-export function stopSigns({ renderer, part, y }: Stage, stops: Marks["stops"]) {
+/** m: how far the writing lies in front of a sign, more than Very low's stops may be off (fills/shapes.ts SIGN). */
+const CLEAR = 0.007;
+
+/** sign faces, into `signs`: one canvas atlas (a cell per stop: routes and stop number) on one merged mesh, so 1 draw call for all. */
+export function stopSigns({ renderer, y }: Stage, stops: Marks["stops"], signs: THREE.Object3D) {
   const m = new THREE.Object3D();
   const CW = 64, CH = 128, COLS = 32, POST_H = 80;
   const atlas = document.createElement("canvas");
@@ -43,7 +46,7 @@ export function stopSigns({ renderer, part, y }: Stage, stops: Marks["stops"]) {
     c.font = "bold 11px system-ui";
     if (s.ref) c.fillText(s.ref, cx + CW / 2, cy + 74, CW - 8);
     stand(s);
-    return [0, Math.PI].flatMap((a) => [plane(0.51, 0.56, cx, cy, 53).translate(0, 3.63, 0.055), plane(0.27, 0.36, cx, cy + 54, POST_H - 54).translate(0, 3, 0.055)]
+    return [0, Math.PI].flatMap((a) => [plane(0.51, 0.56, cx, cy, 53).translate(0, 3.63, 0.05 + CLEAR), plane(0.27, 0.36, cx, cy + 54, POST_H - 54).translate(0, 3, 0.05 + CLEAR)]
       .map((g) => g.rotateY(a).applyMatrix4(m.matrix)));
   };
   const faces = stops.flatMap((s, i) => {
@@ -73,14 +76,14 @@ export function stopSigns({ renderer, part, y }: Stage, stops: Marks["stops"]) {
     const g = plane(0.31, 0.62, cx, cy, CH);
     stand(s);
     // in front of the plate: the pole sign's (z 0.06, 0.04 thick), or the shelter's sign moved to (2.4, 0.3)
-    return g.translate(s.shelter ? 2.4 : 0, 2.5, (s.shelter ? 0.3 : 0) + 0.085).applyMatrix4(m.matrix);
+    return g.translate(s.shelter ? 2.4 : 0, 2.5, (s.shelter ? 0.3 : 0) + 0.08 + CLEAR).applyMatrix4(m.matrix);
   });
   if (faces.length) {
     const tex = new THREE.CanvasTexture(atlas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); // signs are seen at a slant
     tex.onUpdate = () => (atlas.width = atlas.height = 0); // free CPU canvas once uploaded
-    part("stops").add(new THREE.Mesh(mergeGeometries(faces), new THREE.MeshLambertMaterial({ map: tex })));
+    signs.add(new THREE.Mesh(mergeGeometries(faces), new THREE.MeshLambertMaterial({ map: tex })));
     for (const f of faces) f.dispose();
   }
 }

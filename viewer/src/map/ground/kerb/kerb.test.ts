@@ -51,9 +51,10 @@ test("no kerb on a bridge or across the rails", () => {
   assert.ok(Math.abs(near(runs, [30, 4]).p[0] - 30) > 1.5);
 });
 
-test("a path is cut at the asphalt's edge", () => {
+test("a path is cut at the asphalt's edge, its end over the asphalt lapping under the rest, or the two could part when they are rounded", () => {
   const { off, over } = splitter(paved(doc(cross)))([[29, 0], [31, 0], [31, 10], [29, 10]]);
-  assert.ok(off.flat().every(([, z]) => z > 3.99) && over.flat().every(([, z]) => z < 4.01));
+  assert.ok(off.flat().every(([, z]) => z > 3.99) && over.flat().every(([, z]) => z < 4.11));
+  assert.ok(over.flat().some(([, z]) => z > 4.09));
 });
 
 test("sections on a straight line are dropped, a bend is kept", () => {

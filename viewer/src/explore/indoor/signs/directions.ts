@@ -16,12 +16,12 @@ const DOOR = 0.16; // m from the middle of a doorway to a sign on the wall over 
 const WORDS: Partial<Record<Kind, string>> = { stair: "Stairs", elevator: "Elevator", washroom: "Washrooms", exit: "Exit" };
 const THINGS = Object.keys(WORDS) as (keyof typeof WORDS & Exclude<Kind, "room" | "link">)[];
 const ORDER = [0, 7, 6, 5, 1, 2, 3]; // of the arrows on a sign: ahead, the left ones, the right ones
-const { compare } = new Intl.Collator("en", { numeric: true });
+let numbers: Intl.Collator | undefined; // made for the first signs, not at the start (campus/facts/hours/hours.ts campusIso)
 
 /** Rooms in number order, cut into runs that lie the same way. A room that lies another way or an unknown one (null) ends a run,
  *  so nothing between the ends of a range is elsewhere. */
 export function ranges(rooms: { text: string; arrow: number | null }[]) {
-  const runs: { arrow: number | null; from: string; to: string; n: number }[] = [];
+  const runs: { arrow: number | null; from: string; to: string; n: number }[] = [], { compare } = (numbers ??= new Intl.Collator("en", { numeric: true }));
   for (const { text, arrow } of [...rooms].sort((a, b) => compare(a.text, b.text))) {
     const last = runs.at(-1);
     if (last?.arrow === arrow) last.to = text, last.n++;

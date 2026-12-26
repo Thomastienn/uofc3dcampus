@@ -1,6 +1,6 @@
 // Baked .bin parts (bin.ts) as three.js meshes, for the buildings and the map under them.
 import * as THREE from "three";
-import { buffers, squares, type Part } from "./bin";
+import { buffers, type Part } from "./bin";
 import { packNormals, wallQuads } from "./geometry";
 import { litGround } from "./lighting/look";
 import { surface } from "./life/hooks";
@@ -48,16 +48,4 @@ export function mesh(buf: ArrayBuffer, body: number, p: Part, onGround = false):
   // ground never moves: compose its matrix once, not on every frame (floor parts move with the floor spacing and walk view)
   if (onGround) o.updateMatrix(), (o.matrixAutoUpdate = false);
   return Object.assign(o, { name: p.name });
-}
-
-/** A part of the map on the ground, its fills as one mesh per map square (bin.ts squares()) that all draw from the same buffers. */
-export function mapSquares(buf: ArrayBuffer, body: number, p: Part): THREE.Object3D[] {
-  const whole = mesh(buf, body, p, true) as THREE.Mesh, { attributes, index } = whole.geometry;
-  if (p.mat !== "fill") return [whole];
-  return squares(p, attributes.position.array as Int16Array, index!.array as Uint32Array).map(({ start, count, center, radius }) => {
-    const o = whole.clone();
-    o.geometry = Object.assign(new THREE.BufferGeometry(), { attributes, index, boundingSphere: new THREE.Sphere(new THREE.Vector3(...center), radius) });
-    o.geometry.setDrawRange(start, count);
-    return o;
-  });
 }

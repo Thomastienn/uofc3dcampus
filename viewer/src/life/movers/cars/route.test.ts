@@ -75,8 +75,8 @@ test("a driver signals right for a right turn, left for a left, none going strai
 
 // CPU ms of the main thread: the runner runs test files in parallel, so wall time swings with load
 const cpu = () => { const u = process.threadCpuUsage(); return (u.user + u.system) / 1000; };
-const BIN = new URL("../../../../../data/bin/osm.bin", import.meta.url).pathname;
-test("the real map's trips are planned in good time", { skip: !existsSync(BIN) && "no data/bin/osm.bin" }, () => {
+const BIN = new URL("../../../../../data/bin/scenery.bin", import.meta.url).pathname;
+test("the real map's trips are planned in good time", { skip: !existsSync(BIN) && "no data/bin/scenery.bin" }, () => {
   const buf = gunzipSync(readFileSync(BIN)), head = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
   const g = roadGraph(head.movers.roads), t0 = cpu();
   plan(g, head.cars);
@@ -88,7 +88,7 @@ test("the real map's trips are planned in good time", { skip: !existsSync(BIN) &
   assert.ok(wide.length > g.entries.length * 0.6, `${wide.length} of ${g.entries.length}`);
 });
 
-test("the real map's 1600 cars drive in a few ms a frame, all but never into each other in a lane", { skip: !existsSync(BIN) && "no data/bin/osm.bin" }, () => {
+test("the real map's 1600 cars drive in a few ms a frame, all but never into each other in a lane", { skip: !existsSync(BIN) && "no data/bin/scenery.bin" }, () => {
   const buf = gunzipSync(readFileSync(BIN)), head = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
   const g = roadGraph(head.movers.roads), E = g.edges, xz: number[][] = [];
   plan(g, head.cars);

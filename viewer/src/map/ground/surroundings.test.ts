@@ -58,10 +58,12 @@ test("surroundings lazy-loads once on high, sets NO_AO, and hides on lower tiers
   assert.ok(!mesh.layers.isEnabled(0));
   assert.equal(roof.customProgramCacheKey().split("aerialRoof").length, 2); // the aerial goes on the roofs, once
 
-  // Drop to medium and return to high: hides then re-shows without refetching
+  // Drop to medium and return to high: hides, off the graphics card, then re-shows without refetching
+  let freed = 0;
+  mesh.geometry.addEventListener("dispose", () => freed++);
   cur = "medium";
   onLvl();
-  assert.equal(group.visible, false);
+  assert.deepEqual([group.visible, freed], [false, 1]);
   cur = "high";
   onLvl();
   assert.equal(group.visible, true);

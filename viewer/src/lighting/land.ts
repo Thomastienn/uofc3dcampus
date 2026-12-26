@@ -21,9 +21,8 @@ export function bareLand(renderer: THREE.WebGLRenderer, scene: THREE.Scene, inva
   shadowCatcher.name = "shadow catcher";
   scene.add(shadowCatcher);
   /** Lay the shadow catcher on the terrain, 0.03 m up like the flat one. */
-  function catchOnTerrain({ pos, index }: ReturnType<ReturnType<typeof terrain>["mesh"]>) {
-    const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)).setIndex(index);
-    g.computeVertexNormals();
+  function catchOnTerrain({ pos, index, normal }: ReturnType<ReturnType<typeof terrain>["mesh"]>) {
+    const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)).setAttribute("normal", new THREE.BufferAttribute(normal, 4, true)).setIndex(new THREE.BufferAttribute(index, 1));
     g.computeBoundingSphere();
     // drop CPU vertex/index copies once uploaded to VRAM (only boundingSphere is read on CPU)
     const release = function (this: THREE.BufferAttribute) { this.array = new Float32Array(0); };

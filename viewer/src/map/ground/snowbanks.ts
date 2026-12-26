@@ -1,5 +1,5 @@
 // Plowed snow in winter: where the windrows along the kerbs and the piles at the parking lots' corners go, cut from the OSM
-// ground at bake time (bake.ts ships them in osm.bin) for life/winter/banks.ts to draw while snow lies. Pure (no three.js).
+// ground at bake time (bake/ground.ts ships them in scenery.bin) for life/winter/banks.ts to draw while snow lies. Pure (no three.js).
 import type { Point } from "../../../../schema/floorplan";
 import { inside } from "../../geometry.ts";
 import { lineWidth, MAP_KINDS, project, type OsmGround } from "./osmGround.ts";
@@ -186,7 +186,7 @@ export function bankMesh(b: Banks, y: (x: number, z: number) => number) {
   return { pos, lift, index };
 }
 
-/** osm.bin's banks, once map/dressing.ts has read it (never, without the map). */
+/** scenery.bin's banks, once map/dressing.ts has read it (never, without the map). */
 let got: (b: Banks) => void;
 export const mapBanks = new Promise<Banks>((r) => (got = r));
 export const gotBanks = (b: Banks | undefined) => b && got(b);

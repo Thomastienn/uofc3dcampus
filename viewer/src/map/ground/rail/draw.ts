@@ -88,7 +88,7 @@ function tiesNear(all: number[], redraw: () => void) {
 }
 
 export function drawRail(st: Stage, r: Railway | undefined) {
-  if (!r) return; // an osm.bin baked before the track
+  if (!r) return; // none in the map's data
   head = headAt(r.tracks);
   const near = (x: number, z: number) => head!(x, z, 12), { y } = st, group = new THREE.Group(), fine = new THREE.Group();
   group.name = "rail";

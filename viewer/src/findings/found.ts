@@ -5,6 +5,9 @@ import type { FactSource } from "../campus/facts/sources.ts";
 import { readOn } from "../campus/facts/sources.ts";
 import { words } from "../map/places/match.ts";
 
+/** The link that opens Campus in numbers (ui/App.tsx). */
+export const NUMBERS = "numbers";
+
 /** Where a teacher's office is, as the university's directory prints it; building and room only where it says. also: the others of the few who have two. */
 export interface Office { title?: string | null; unit?: string | null; building?: string | null; room?: string | null; url: string; read: string; also?: Office[] }
 /** One topic's findings, by place: a building code, "ST 140", "CPSC 219", "faculty:Science", "campus" or a spot's id. */

@@ -2,6 +2,8 @@ import basicSsl from "@vitejs/plugin-basic-ssl";
 import react from "@vitejs/plugin-react";
 import type { Server } from "node:http";
 import { Readable } from "node:stream";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { defineConfig, type Connect, type Plugin } from "vite";
 import { handle } from "./src/booking/worker.ts";
 import { DATES, serveDates } from "./src/dates/feed.ts";
@@ -10,6 +12,8 @@ import { FEEDS, refresh, serveEvents, type Store } from "./src/events/feeds.ts";
 import { refreshNotices, serveNotices } from "./src/notices/feed.ts";
 import { roomOf } from "./src/route/meet/room/roomHere.ts";
 import { kindOf, ROOM } from "./src/route/meet/room/talk.ts";
+import { campusTheme } from "./src/themes/campus/campus.js";
+import { TOPICS } from "./src/ui/search/topics.ts";
 import { WebSocketServer } from "ws";
 
 // /api/events: the Worker's timer fills its store; here the feeds are read when someone asks, at most once an hour
@@ -67,15 +71,15 @@ const meetings = (server: Server | null) =>
 const both = (s: { middlewares: Connect.Server; httpServer: unknown }) => (s.middlewares.use(api), void meetings(s.httpServer as Server | null));
 const worker: Plugin = { name: "booking-api", configureServer: both, configurePreviewServer: both };
 
-// The overlay is a dynamic import (main.ts), which the browser learns of only once the entry has run. Its script is not named in the
-// page: beside the entry it took half the line, and the scene started that much later (4.9 s to the first view against 5.3 on 4G,
-// Dec 2026). Asked for as the entry starts, it downloads while the scene is set up. Its CSS is small and is named here.
-const preloadOverlay: Plugin = { name: "preload-overlay", transformIndexHtml(_html, { bundle }) {
-  const mount = Object.values(bundle ?? {}).find((c) => c.type === "chunk" && c.name === "mount");
-  if (mount?.type !== "chunk") return; // the dev server: no bundle
-  const link = (attrs: Record<string, string | boolean>) => ({ tag: "link", attrs: { ...attrs, crossorigin: true }, injectTo: "head" as const });
-  return [...(mount.viteMetadata?.importedCss ?? [])].map((f) => link({ rel: "preload", as: "style", href: "/" + f }));
-} };
+// The first screen (index.html) paints before any of the app's files is in. So the topics under its search field are written into the
+// page, from the list the overlay draws them from, and the app's stylesheet goes to the page's end: in the head it holds back the first paint.
+// The worker it starts is named as built (first/unpacked.ts names it for Vite to build).
+const firstScreen: Plugin = { name: "first-screen", transformIndexHtml: { order: "post", handler(html, { bundle }) {
+  const pills = TOPICS.map((t) => `<button type="button">${renderToStaticMarkup(createElement(t.icon, { style: { color: campusTheme.tokens![`--color-icon-${t.hue}`] as string } }))}${t.label}</button>`);
+  const css = /\s*<link rel="stylesheet"[^>]*>/g, unpack = Object.keys(bundle ?? {}).find((f) => /\/unpack-[^/]*\.js$/.test(f));
+  if (bundle && !unpack) throw new Error("first-screen: no unpack worker in the build");
+  return html.replace(/<!-- topics:.*?-->/, pills.join("")).replace("/src/first/unpack.ts\"", `/${unpack ?? "src/first/unpack.ts"}"`).replace(css, "").replace("</body>", `${(html.match(css) ?? []).join("")}\n  $&`);
+} } };
 
 // scripts/dev-up.sh sets IDLE_MIN: a server with no page open and no request for that long stops, as agents forget theirs.
 const idleExit: Plugin = { name: "idle-exit", configureServer: (s) => {
@@ -93,4 +97,4 @@ const idleExit: Plugin = { name: "idle-exit", configureServer: (s) => {
 // cacheDir: node_modules may be a link to another checkout's (scripts/dev-up.sh), whose servers use the default one.
 // dedupe: city/web (Ultra) has its own copy of three.
 // --mode phone (npm run phone): self-signed https, as phones only share GPS with a secure page.
-export default defineConfig(({ mode }) => ({ publicDir: "../data", cacheDir: ".vite", resolve: { dedupe: ["three"] }, plugins: [idleExit, react(), worker, preloadOverlay, mode === "phone" && basicSsl()] }));
+export default defineConfig(({ mode }) => ({ publicDir: "../data", cacheDir: ".vite", resolve: { dedupe: ["three"] }, plugins: [idleExit, react(), worker, firstScreen, mode === "phone" && basicSsl()] }));

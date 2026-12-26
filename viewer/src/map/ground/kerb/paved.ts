@@ -80,6 +80,8 @@ export function paved(doc: Doc, lines = nearLines(doc)): PathsD {
   return simplifyPathsD(join(round(clean)), 0.004).filter((p) => Math.abs(areaD(p)) > 6);
 }
 
+/** m the piece over the asphalt reaches under the other: the corners of each are rounded by themselves (fills/shapes.ts), which would leave a crack. */
+const LAP = 0.1;
 /** Cuts a path's shape at the asphalt's edge (osmGround.ts bakeOsmGround); null where it meets none. */
 export function splitter(shape: PathsD) {
   const tiles = new Map<string, PathsD>(), T = 60;
@@ -87,7 +89,8 @@ export function splitter(shape: PathsD) {
     const near: PathsD = [], xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)].map((v) => Math.floor(v / T));
     if (Math.hypot(xs[0], zs[0]) > 2500) return { off: [ring], over: [] };
     for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) near.push(...(tiles.get(`${i},${j}`) ?? tiles.set(`${i},${j}`, rectClipD({ left: i * T, top: j * T, right: (i + 1) * T, bottom: (j + 1) * T } as Parameters<typeof rectClipD>[0], shape, P)).get(`${i},${j}`)!));
-    const q = [toD(ring)], over = near.length ? intersectD(q, join(near), FillRule.EvenOdd, P) : [];
-    return over.length ? { off: toRing(differenceD(q, join(near), FillRule.EvenOdd, P)), over: toRing(over) } : { off: [ring], over: [] };
+    const q = [toD(ring)], asphalt = near.length ? join(near) : [];
+    if (!near.length || !intersectD(q, asphalt, FillRule.EvenOdd, P).length) return { off: [ring], over: [] };
+    return { off: toRing(differenceD(q, asphalt, FillRule.EvenOdd, P)), over: toRing(intersectD(q, grow(asphalt, LAP), FillRule.EvenOdd, P)) };
   };
 }

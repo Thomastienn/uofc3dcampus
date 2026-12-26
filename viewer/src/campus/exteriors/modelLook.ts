@@ -1,10 +1,10 @@
 // How an exterior model's materials look: no visible tiling, the aerial on the roofs, sky reflections, and plain white with the textures off.
 import * as THREE from "three";
 import { ShaderChunk } from "three";
-import { reflectSky } from "../lighting/sky";
-import { patch, surface } from "../life/hooks";
-import { fragDecl, world } from "../life/glsl";
-import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../map/ground/satellite";
+import { reflectSky } from "../../lighting/sky";
+import { patch, surface } from "../../life/hooks";
+import { fragDecl, needNoise, world } from "../../life/glsl";
+import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../../map/ground/satellite";
 
 /** Library materials whose texture has no grid of its own (models/_shared/materials/make_materials.py): read through lifeTex, so
  *  a 1-6 m tile does not repeat across a roof or wall. Brick, panels, ribs, boards and paving keep their real coursing. */
@@ -48,7 +48,7 @@ function noTile(m: THREE.Material) {
   const roof = m.name.startsWith("cf_roof_"), planted = m.name === "cf_roof_green";
   if (NOISY.test(m.name))
     patch(m, planted ? "noTilePlanted" : roof ? "noTileRoof" : "noTile", (s) => { // own key: same-key materials share one compiled program
-      world(s);
+      world(s), needNoise();
       if (roof) roofSat(s, ROOF_TEX);
       if (planted) s.fragmentShader = `#define CF_ROOF_GREEN\n${s.fragmentShader}`;
       s.uniforms.cfSharp = sharpU;
@@ -56,7 +56,7 @@ function noTile(m: THREE.Material) {
     });
   else if (m.name === "facade_trim")
     patch(m, "trimRoof", (s) => {
-      world(s);
+      world(s), needNoise();
       roofSat(s, TRIM_ROOF);
       s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", mapRead("cfTrim"));
     });

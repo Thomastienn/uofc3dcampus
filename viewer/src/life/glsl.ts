@@ -5,19 +5,24 @@ import { fbm, quantile } from "./noise.ts";
 type Shader = THREE.WebGLProgramParametersWithUniforms;
 
 const N = 256;
-const values = fbm(N, 11);
-const valuesG = fbm(N, 37);
-const noiseData = new Uint8Array(N * N * 2);
-for (let i = 0; i < N * N; i++) (noiseData[i * 2] = values[i] * 255), (noiseData[i * 2 + 1] = valuesG[i] * 255);
-/** Tiling 2-channel fractal noise (noise.ts) in R and G; shaders read it as lifeNoise via lifeN(). */
-const noise = new THREE.DataTexture(noiseData, N, N, THREE.RGFormat);
-noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
-noise.magFilter = THREE.LinearFilter;
-noise.minFilter = THREE.LinearMipmapLinearFilter;
-noise.generateMipmaps = true;
-noise.needsUpdate = true;
+let red: Float32Array | undefined;
+const values = () => (red ??= fbm(N, 11));
+/** Tiling 2-channel fractal noise (noise.ts) in R and G; shaders read it as lifeNoise via lifeN(). One uniform for all of them. */
+const noiseU = { value: null as THREE.DataTexture | null };
+/** Make the noise: called by whatever draws with lifeN() or lifeTex(), as it takes a phone 0.1 s and the bare map reads none. */
+export function needNoise() {
+  if (noiseU.value) return;
+  const r = values(), g = fbm(N, 37), data = new Uint8Array(N * N * 2);
+  for (let i = 0; i < N * N; i++) (data[i * 2] = r[i] * 255), (data[i * 2 + 1] = g[i] * 255);
+  const noise = (noiseU.value = new THREE.DataTexture(data, N, N, THREE.RGFormat));
+  noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
+  noise.magFilter = THREE.LinearFilter;
+  noise.minFilter = THREE.LinearMipmapLinearFilter;
+  noise.generateMipmaps = true;
+  noise.needsUpdate = true;
+}
 /** The noise value a share q of the texture lies under, for thresholds that cover a known share. */
-export const noiseAt = (q: number) => cuts.get(q) ?? cuts.set(q, quantile(values, q).toFixed(3)).get(q)!;
+export const noiseAt = (q: number) => cuts.get(q) ?? cuts.set(q, quantile(values(), q).toFixed(3)).get(q)!;
 const cuts = new Map<number, string>(); // quantile sorts the texture, and shaders ask on every compile
 
 /** The model-to-world matrix of this copy, inside main() after batching_vertex: the instance's or batch entry's, else identity. */
@@ -62,7 +67,7 @@ vec4 lifeN(vec2 uv) { return texture2D(lifeNoise, uv); }`;
  *  lifeBase (its colour before look.ts grain and life/ edits, to tell surfaces apart); once per shader. */
 export function world(s: Shader) {
   if (s.vertexShader.includes("vLifeW")) return;
-  s.uniforms.lifeNoise = { value: noise };
+  s.uniforms.lifeNoise = noiseU;
   s.vertexShader = s.vertexShader
     .replace("#include <common>", "#include <common>\nvarying vec3 vLifeW;")
     .replace("#include <project_vertex>", `#include <project_vertex>

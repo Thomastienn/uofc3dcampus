@@ -223,9 +223,9 @@ export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps
     /** The URL opens a view that needs the whole campus (?off, ?year, ?explore, ?shot, #cam: screenshots and test runs): the
      *  loading screen waits for apply(). Any other link's waits for open() alone (campus/loadSequence.ts). */
     whole,
-    /** The loading screen waits for more than the buildings, so campus/loadSequence.ts lifts it after 20 s whatever has come. */
-    linked: whole || !!p || !!r || !!m,
-    /** The map and the 3D buildings are fetched after this (campus/loadSequence.ts). */
+    /** The loading screen waits for what the link opens too, so campus/loadSequence.ts lifts it after 20 s whatever has come. */
+    linked: whole || q.has("b") || !!p || !!r || m !== null,
+    /** The map past the first view and the 3D buildings are fetched after this (campus/loadSequence.ts). */
     first,
     open,
     /** ?off and ?year (after `doors`: campus/closedLook.ts load), then b, floor, place and a route (open), then #cam over them; resolves once all are applied. */

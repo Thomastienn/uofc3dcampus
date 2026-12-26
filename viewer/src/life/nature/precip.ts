@@ -8,7 +8,7 @@ import { NO_AO } from "../../post";
 import { carveArea } from "../../explore/indoor/carve";
 import type { Stage } from "../../stage";
 import { fallAmount, fallCount } from "../conditions";
-import { indoors, liveWeather } from "../hooks";
+import { indoors, liveWeather, onWeather } from "../hooks";
 import { FROM_W } from "../light/cloudShadows";
 import { wetness, wetU } from "./ground/wet";
 
@@ -91,7 +91,6 @@ function geometry() {
 
 const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 
-/** Returns the call that rereads the weather: life.ts makes it on each poll and onClock (amounts alone fire no onClock). */
 export function precip(st: Stage) {
   const { camera } = st, still = matchMedia("(prefers-reduced-motion: reduce)");
   const fwd = new THREE.Vector3(), base = new THREE.Color(), day = lum(new THREE.Color(st.HAZE));
@@ -120,6 +119,7 @@ export function precip(st: Stage) {
     st.redraw();
   };
   set();
+  onWeather(set); // amounts alone fire no onClock
   // every frame it moves, else before each frame that renders: Moving scenery and the view (indoors) change without onLevel
   st.animate((t) => {
     if (!mesh || !k) return;
@@ -135,5 +135,4 @@ export function precip(st: Stage) {
     // dimmed with the fog as the light goes, so flakes do not glow at night
     u.pTint.value.copy(base).multiplyScalar(THREE.MathUtils.clamp(lum(st.fog.color) / day, 0.25, 1));
   });
-  return set;
 }

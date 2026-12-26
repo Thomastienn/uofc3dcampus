@@ -2,7 +2,7 @@
 // raises them by it while the kerbs show. Pure.
 import type { Mesh } from "./shape.ts";
 
-/** By place ("x,z" as osm.bin has them): m over the terrain of the bank or stone there. */
+/** By place ("x,z" as scenery.bin has them): m over the terrain of the bank or stone there. */
 export type Stands = Record<string, number>;
 export const standKey = (x: number, z: number) => `${x},${z}`;
 

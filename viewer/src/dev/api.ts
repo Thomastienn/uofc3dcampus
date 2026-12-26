@@ -97,6 +97,7 @@ export function devApi(st: Stage, loaded: Promise<unknown>, { campus, cam, exter
     y: (x: number, z: number) => st.y(x, z),
     /** The Explore session, null on the map: where the walker is, and near({floor, stand}) to put them on a spot (scripts/walk-bench.mjs). */
     explore: () => ui.get().explore,
-    raw: { st, scene, camera, controls, campus, cam, exteriors, route, walker, THREE },
+    // no THREE here: named whole, all of it ships to every visitor (camera.position.constructor is Vector3)
+    raw: { st, scene, camera, controls, campus, cam, exteriors, route, walker },
   };
 }

@@ -21,14 +21,18 @@ export interface TerrainFile {
     w: number;
     h: number;
     /** Points: i, j, decimetres above datumM. */
-    v: number[];
+    v: ArrayLike<number>;
     /** Triangles: point indices a, b, c (hypotenuse a-b, right angle c). */
-    t: number[];
+    t: ArrayLike<number>;
+    /** The splits the triangles come from, when read from terrain.bin (decodeTerrain): per node ~triangle for a leaf, GONE where nothing
+     *  is, else where its two halves are; the two roots first. */
+    kids?: Int32Array;
   };
 }
 
 /** The bare land (lighting/land.ts), m over the terrain height: just under the lowest map fill (MAP_KINDS.grass). */
 export const LAND = -0.3;
+const GONE = -0x7fffffff; // see tin.kids
 
 type V = [number, number]; // x, z
 
@@ -67,21 +71,42 @@ function bands(poly: V[], axis: 0 | 1, a: number, b: number): [V[], number][] {
   return ([[lo, -1], [mid, 0], [hi, 1]] as [V[], number][]).filter(([p]) => p.length > 2);
 }
 
+/** Corner normals of a mesh as int16, four to a corner: each the sum of its triangles' by area, as three.js computes them. */
+function normals(p: Float32Array, index: Uint32Array) {
+  const sum = new Float32Array(p.length), out = new Int16Array((p.length / 3) * 4);
+  for (let k = 0; k < index.length; k += 3) {
+    const a = 3 * index[k], b = 3 * index[k + 1], c = 3 * index[k + 2];
+    const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], wx = p[c] - p[a], wy = p[c + 1] - p[a + 1], wz = p[c + 2] - p[a + 2];
+    const x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx;
+    (sum[a] += x), (sum[a + 1] += y), (sum[a + 2] += z), (sum[b] += x), (sum[b + 1] += y), (sum[b + 2] += z), (sum[c] += x), (sum[c + 1] += y), (sum[c + 2] += z);
+  }
+  for (let i = 0, o = 0; i < sum.length; i += 3, o += 4) {
+    const k = 32767 / (Math.sqrt(sum[i] ** 2 + sum[i + 1] ** 2 + sum[i + 2] ** 2) || 1);
+    (out[o] = sum[i] * k), (out[o + 1] = sum[i + 1] * k), (out[o + 2] = sum[i + 2] * k);
+  }
+  return out;
+}
+
 /** The ground surface: planar on each triangle of the file's adaptive mesh (small triangles where the ground bends).
  *  Past the mesh the edge heights carry straight on, so far sites and long roads do not drop off a cliff.
  *  No file: flat at y = 0. */
 export function terrain(t?: TerrainFile | null) {
   const m = t?.tin, flat = !m;
   const { x0 = 0, z0 = 0, step = 1, n = 1, w = 0, h = 0, v = [], t: tri = [] } = m ?? {};
-  // lattice points (i, j) by key j * N + i; a leaf triangle by its right-angle corner and hypotenuse middle
-  const N = n + 1, key = (p: V) => p[1] * N + p[0], hgt = new Map<number, number>(), leaves = new Set<number>();
-  for (let k = 0; k < v.length; k += 3) hgt.set(v[k + 1] * N + v[k], v[k + 2] / 10);
-  for (let k = 0; k < tri.length; k += 3) {
-    const [a, b, c] = [tri[k], tri[k + 1], tri[k + 2]].map((i) => 3 * i);
-    leaves.add(key([v[c], v[c + 1]]) * N * N + key([(v[a] + v[b]) / 2, (v[a + 1] + v[b + 1]) / 2]));
-  }
+  // lattice points (i, j) by key j * N + i; a leaf triangle by its right-angle corner and hypotenuse middle: asked for offline only
+  const N = n + 1, key = (p: V) => p[1] * N + p[0];
+  let known: Map<number, number> | undefined;
+  const leaves = () => {
+    if (known) return known;
+    known = new Map();
+    for (let k = 0; k < tri.length; k += 3) {
+      const [a, b, c] = [tri[k], tri[k + 1], tri[k + 2]].map((i) => 3 * i);
+      known.set(key([v[c], v[c + 1]]) * N * N + key([(v[a] + v[b]) / 2, (v[a + 1] + v[b + 1]) / 2]), k / 3);
+    }
+    return known;
+  };
   const mid = (a: V, b: V): V => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  const leaf = (c: V, md: V) => leaves.has(key(c) * N * N + key(md));
+  const leaf = (c: V, md: V) => leaves().has(key(c) * N * N + key(md));
   const finest = (a: V, c: V) => Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) <= 1;
   // which side of the line c-md p is on, signed so a's side is positive
   const side = (c: V, md: V, a: V) => {
@@ -90,33 +115,45 @@ export function terrain(t?: TerrainFile | null) {
   };
   const roots = (u: number, q: number): [V, V, V] => (u >= q ? [[0, 0], [n, n], [n, 0]] : [[n, n], [0, 0], [0, n]]);
 
-  // the tree as at() has walked it so far: per node 0 not looked at yet, -1 a leaf, else where its two halves are; the two roots first
-  const kids = [0, 0];
+  // terrain.bin brings the tree of splits; without it (terrain.json) it grows as at() walks it: 0 not looked at yet
+  const kids: Int32Array | number[] = m?.kids ?? [0, 0];
   /** Ground y at lattice coordinates u, q (clamped to the mesh): the plane of the leaf triangle under it. Down the same tree as
    *  drape's walk, in plain numbers: every car, bus and animal asks each frame, so it allocates nothing. */
   function at(u: number, q: number) {
     u = Math.min(Math.max(u, 0), w - 1e-9), q = Math.min(Math.max(q, 0), h - 1e-9);
+    const again = on(u, q, true);
+    if (again === again) return again; // not NaN
     const low = u >= q; // which root (see roots)
     let ax = low ? 0 : n, az = ax, bx = n - ax, bz = bx, cx = bx, cz = ax;
+    let of = 0;
     for (let k = low ? 0 : 1; ; ) {
       const mx = (ax + bx) / 2, mz = (az + bz) / 2;
       if (!kids[k]) {
-        if (leaves.has((cz * N + cx) * N * N + mz * N + mx)) kids[k] = -1;
+        const leaf = leaves().get((cz * N + cx) * N * N + mz * N + mx);
+        if (leaf !== undefined) kids[k] = ~leaf;
         else if (Math.abs(ax - cx) + Math.abs(az - cz) <= 1) throw new Error(`terrain: no triangle at ${u}, ${q}`); // a broken file
-        else kids[k] = kids.push(0, 0) - 2;
+        else kids[k] = (kids as number[]).push(0, 0) - 2;
       }
-      if (kids[k] < 0) break;
+      if (kids[k] === GONE) throw new Error(`terrain: no triangle at ${u}, ${q}`);
+      if (kids[k] < 0) { of = 3 * ~kids[k]; break; }
       // on a's side of the line c-md, or b's: that half's corners
       const dx = mx - cx, dz = mz - cz, s = dx * (q - cz) - dz * (u - cx), sa = dx * (az - cz) - dz * (ax - cx);
       if (s * Math.sign(sa) >= 0) (bx = ax), (bz = az), (ax = cx), (az = cz), (k = kids[k]);
       else (ax = bx), (az = bz), (bx = cx), (bz = cz), (k = kids[k] + 1);
       (cx = mx), (cz = mz);
     }
-    // right angle at c: the point's position along the legs c-a and c-b
-    const ha = hgt.get(az * N + ax)!, hb = hgt.get(bz * N + bx)!, hc = hgt.get(cz * N + cx)!;
-    const la = ((u - cx) * (ax - cx) + (q - cz) * (az - cz)) / ((ax - cx) ** 2 + (az - cz) ** 2);
-    const lb = ((u - cx) * (bx - cx) + (q - cz) * (bz - cz)) / ((bx - cx) ** 2 + (bz - cz) ** 2);
-    return hc + la * (ha - hc) + lb * (hb - hc);
+    const ia = 3 * tri[of], ib = 3 * tri[of + 1], swap = v[ia] !== ax || v[ia + 1] !== az; // the file may name a and b the other way round
+    const hc = v[3 * tri[of + 2] + 2] / 10;
+    (last[0] = cx), (last[1] = cz), (last[2] = ax - cx), (last[3] = az - cz), (last[4] = bx - cx), (last[5] = bz - cz);
+    (last[6] = hc), (last[7] = v[(swap ? ib : ia) + 2] / 10 - hc), (last[8] = v[(swap ? ia : ib) + 2] / 10 - hc);
+    return on(u, q, false);
+  }
+  // the triangle asked for last: right angle c, legs to a and b, c's height and the rise along each leg. The next point is often in it
+  const last = new Float64Array(9);
+  /** The height at u, q on that triangle; `within`: NaN if the point is not inside it. */
+  function on(u: number, q: number, within: boolean) {
+    const du = u - last[0], dq = q - last[1], la = (du * last[2] + dq * last[3]) / (last[2] ** 2 + last[3] ** 2), lb = (du * last[4] + dq * last[5]) / (last[4] ** 2 + last[5] ** 2);
+    return !within || (la > 0 && lb > 0 && la + lb < 1) ? last[6] + la * last[7] + lb * last[8] : NaN;
   }
 
   /** Ground y (m) at world x, z. */
@@ -166,29 +203,44 @@ export function terrain(t?: TerrainFile | null) {
     return { pos: P, col: C };
   }
 
-  /** Ground mesh over the lattice's w x h cells (xyz positions and triangle indices, faces up). */
+  /** Ground mesh over the lattice's w x h cells (xyz positions, triangle indices, faces up, and int16 normals, four to a corner). */
   function mesh() {
-    const pos: number[] = [], index: number[] = [], ids = new Map<number, number>();
+    const nv = v.length / 3, pos = new Float32Array(3 * nv), more: number[] = [], index = new Uint32Array(tri.length), extra: number[] = [], ids = new Map<number, number>();
+    // a corner past the edge belongs to cut triangles only, which name their own: it goes to the edge, unused
+    for (let k = 0; k < 3 * nv; k += 3) {
+      const u = Math.min(v[k], w), q = Math.min(v[k + 1], h);
+      (pos[k] = x0 + u * step), (pos[k + 1] = v[k + 2] / 10), (pos[k + 2] = z0 + q * step);
+    }
+    let n = 0;
     // corners past the edge are clipped on whole lattice steps (triangle edges are axis-aligned or 45 degrees)
     const id = (p: V) => {
       const k = key(p);
-      if (!ids.has(k)) ids.set(k, pos.length / 3), pos.push(x0 + p[0] * step, at(p[0], p[1]), z0 + p[1] * step);
+      if (!ids.has(k)) ids.set(k, nv + more.length / 3), more.push(x0 + p[0] * step, at(p[0], p[1]), z0 + p[1] * step);
       return ids.get(k)!;
     };
     for (let k = 0; k < tri.length; k += 3) {
-      let p: V[] = [tri[k], tri[k + 1], tri[k + 2]].map((i) => [v[3 * i], v[3 * i + 1]]);
-      if (p.some(([u, q]) => u > w || q > h)) p = cut(cut(p, ([u]) => u - w)[0], ([, q]) => q - h)[0];
-      for (let i = 2; i < p.length; i++) {
-        const [a, b, d] = [p[0], p[i - 1], p[i]], s = (b[1] - a[1]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[1] - a[1]);
-        if (Math.abs(s) > 1e-9) index.push(...(s > 0 ? [a, b, d] : [a, d, b]).map(id)); // up-facing: x east, z south
+      const a = 3 * tri[k], b = 3 * tri[k + 1], c = 3 * tri[k + 2];
+      if (v[a] > w || v[b] > w || v[c] > w || v[a + 1] > h || v[b + 1] > h || v[c + 1] > h) {
+        const p = cut(cut([a, b, c].map((i): V => [v[i], v[i + 1]]), ([u]) => u - w)[0], ([, q]) => q - h)[0];
+        for (let i = 2; i < p.length; i++) {
+          const [a, b, d] = [p[0], p[i - 1], p[i]], s = (b[1] - a[1]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[1] - a[1]);
+          if (Math.abs(s) > 1e-9) extra.push(...(s > 0 ? [a, b, d] : [a, d, b]).map(id)); // up-facing: x east, z south
+        }
+        continue;
       }
+      const up = (v[b + 1] - v[a + 1]) * (v[c] - v[a]) - (v[b] - v[a]) * (v[c + 1] - v[a + 1]) > 0;
+      (index[n++] = tri[k]), (index[n++] = up ? tri[k + 1] : tri[k + 2]), (index[n++] = up ? tri[k + 2] : tri[k + 1]);
     }
-    return { pos: new Float32Array(pos), index };
+    const all = new Float32Array(3 * nv + more.length), idx = new Uint32Array(n + extra.length);
+    all.set(pos), all.set(more, 3 * nv), idx.set(index.subarray(0, n)), idx.set(extra, n);
+    return { pos: all, index: idx, normal: normals(all, idx) };
   }
 
   /** Ground-floor y of a building measured from the 1 m data; undefined if not in the file. */
   const base = (code: string): number | undefined => t?.buildings[code];
-  return { y, drape, mesh, base, flat };
+  /** The mesh's shape, for cutting along its facets (fills/shapes.ts); null: flat. */
+  const tree = m ? { x0, z0, step, n, w, h, leaf } : null;
+  return { y, drape, mesh, base, flat, tree };
 }
 export type Terrain = ReturnType<typeof terrain>;
 
@@ -202,22 +254,31 @@ export const LEAF = 0, SPLIT = 1, ABSENT = 2;
 /** The terrain file back: points as stored, triangles in depth-first order from the two roots (see roots in terrain()). */
 export function decodeTerrain({ buf, body, head }: TerrainBin): TerrainFile {
   const { nv, tin } = head, { n } = tin, q = new Int16Array(buf, body, 3 * nv), bytes = new Uint8Array(buf, body + 6 * nv);
-  const v: number[] = [], index = new Map<number, number>(), t: number[] = [];
+  const v = new Int16Array(3 * nv), N = n + 1, mask = (1 << (33 - Math.clz32(nv))) - 1, slots = new Int32Array(mask + 1); // a hash table: 1 + the point at i, j
+  const slot = (i: number, j: number) => {
+    let s = Math.imul(j * N + i, 0x9e3779b1) >>> 7 & mask;
+    for (; slots[s]; s = (s + 1) & mask) { const p = 3 * (slots[s] - 1); if (v[p] === i && v[p + 1] === j) break; }
+    return s;
+  };
+  let i = 0, j = 0, y = 0;
   for (let k = 0; k < nv; k++) {
-    for (let f = 0; f < 3; f++) q[f * nv + k] += k ? q[f * nv + k - 1] : 0; // wraps in int16 as the delta did
-    v.push(q[k], q[nv + k], q[2 * nv + k]), index.set(q[nv + k] * (n + 1) + q[k], k);
+    (v[3 * k] = i = (i + q[k]) << 16 >> 16), (v[3 * k + 1] = j = (j + q[nv + k]) << 16 >> 16), (v[3 * k + 2] = y = (y + q[2 * nv + k]) << 16 >> 16); // wraps in int16 as the delta did
+    slots[slot(i, j)] = k + 1;
   }
-  const at = (p: V) => index.get(p[1] * (n + 1) + p[0])!;
-  let bit = 0;
-  const node = (a: V, b: V, c: V) => {
+  let bit = 0, leaf = 0, free = 2;
+  const most = (bytes.length * 4) >> 1, t = new Uint32Array(3 * most + 3), kids = new Int32Array(8 * bytes.length + 4);
+  // a, b, c: a node's corners, and which points they are (-1: none, on a node cut away)
+  const node = (k: number, ax: number, az: number, bx: number, bz: number, cx: number, cz: number, a: number, b: number, c: number) => {
     const code = (bytes[bit >> 3] >> (bit & 7)) & 3;
     bit += 2;
-    if (code === LEAF) return void t.push(at(a), at(b), at(c));
-    if (code === ABSENT) return;
-    const md: V = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    node(c, a, md), node(b, c, md);
+    if (code === LEAF) return void ((kids[k] = ~leaf), (t[3 * leaf] = a), (t[3 * leaf + 1] = b), (t[3 * leaf++ + 2] = c));
+    if (code === ABSENT) return void (kids[k] = GONE);
+    const mx = (ax + bx) / 2, mz = (az + bz) / 2, m = slots[slot(mx, mz)] - 1, to = (kids[k] = free);
+    free += 2;
+    node(to, cx, cz, ax, az, mx, mz, c, a, m), node(to + 1, bx, bz, cx, cz, mx, mz, b, c, m);
   };
-  node([0, 0], [n, n], [n, 0]), node([n, n], [0, 0], [0, n]);
+  const at = (i: number, j: number) => slots[slot(i, j)] - 1, [o, e, d, f] = [at(0, 0), at(n, n), at(n, 0), at(0, n)];
+  node(0, 0, 0, n, n, n, 0, o, e, d), node(1, n, n, 0, 0, 0, n, e, o, f);
   const { nv: _, ...rest } = head;
-  return { ...rest, tin: { ...head.tin, v, t } };
+  return { ...rest, tin: { ...head.tin, v, t: t.slice(0, 3 * leaf), kids: kids.slice(0, free) } };
 }

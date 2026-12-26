@@ -42,7 +42,7 @@ import { flyTo } from "./dev/flyTo";
 import { perfHud } from "./dev/perf";
 import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
-import { life } from "./life/life";
+import { startLife } from "./life/start";
 import { navGraph } from "./route/graphs";
 import { meet } from "./route/meet/live";
 import { router } from "./route/route";
@@ -66,8 +66,7 @@ import "./occupancy/occupancy.css";
 import "./map/places/shown.css";
 import "./ui/overlay.css";
 import "./explore/controls/explore.css";
-import "@astryxdesign/theme-neutral/fonts.css"; // Figtree for the loading screen too, before the overlay chunk
-import { boot } from "./boot";
+import { boot } from "./first/boot";
 import { startOffline } from "./offline/offline";
 import "./map/places/places.css";
 
@@ -79,12 +78,12 @@ if (dev) devLog();
 
 const app = document.getElementById("app")!;
 // the overlay (React + Astryx) is its own chunk, asked for first: it downloads while the scene below is set up, and mounts once this file has run
-const overlay = import("./ui/mount").then((m) => m.mountUI(app));
+const overlay = import("./ui/mount").then((m) => m.mountUI(app)).catch(console.error);
 /** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
 // the Time of day and Season picks, before life/ first reads them
 ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
 const st = stage(app);
-const { bus, animal, plow } = life(st);
+const effects = startLife(st);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;
 const warm = batchWarmer(renderer, camera); // route buildings' floors to the GPU ahead of the walk
 const camMoved = () => (tags.zoom(), redraw());
@@ -101,8 +100,9 @@ const { look } = cam;
 const framing = campusFraming(st, look), frame = framer(camera, look, top.offset);
 /** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
 const link = viewLink({ camera, controls, y: st.y, go: (e) => (frame.stop(), cam.go(e)), redraw, settled: () => settled(st, cam), dev });
+ui.set({ insets: { top: boot.covers(), bottom: 0, left: 0 } }); // so the map does not shift when the overlay comes after it
 /** ?dev fly-to: next bus, animal, sidewalk plow (dev/flyTo.ts). */
-const { nextBus, nextAnimal, goToPlow } = flyTo({ bus, animal, plow }, look, dev);
+const { nextBus, nextAnimal, goToPlow } = flyTo(effects, look, dev);
 /** GPS you-are-here dot (map/location/here.ts). */
 const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => look(at, size, 1200) });
 st.run((dt) => {
@@ -334,10 +334,16 @@ bind({
 });
 // the screen lifts on a drawn frame only: on a fast connection all of this is in before the ground's shaders are (stage.ts), and no frame is drawn until then
 const loaded = loadCampus(st, campus, {
-  overlay, link, frameSites: framing.frameSites, sat, gps, track, search, tags, plans, graph, route, exteriors, buildings, closed,
-}).then(() => (void st.rendered().then(boot.done), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
+  link, frameSites: framing.frameSites, sat, gps, track, search, tags, plans, graph, route, exteriors, buildings, closed,
+}).then(() => overlay).then(() => (void st.rendered().then(boot.done), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
 startOffline(loaded);
+// Cloudflare Web Analytics: visits, browser, OS, referrer (no cookies). Once the map shows: its script held a phone's first view back by up to 0.3 s
+void boot.gone.then(() => {
+  const beacon = Object.assign(document.createElement("script"), { type: "module", src: "https://static.cloudflareinsights.com/beacon.min.js" });
+  beacon.dataset.cfBeacon = '{"token": "89bc353f6e16496cb2a46ef66e2d03b1"}'; // gitleaks:allow public beacon token, shipped in the page
+  document.head.append(beacon);
+});
 // for test runs (poll document.documentElement.dataset.ready): "1" loaded, "error" failed, once a frame shows it
 // and any ?b / ?place fly-in has ended
-loaded.then((r) => (r === "1" ? settled(st, cam) : st.rendered()).then(() => (document.documentElement.dataset.ready = r)));
+loaded.then((r) => (r === "1" ? settled(st, cam) : st.rendered()).then(() => boot.gone).then(() => (document.documentElement.dataset.ready = r)));
 if (dev) window.cf = devApi(st, loaded, { campus, cam, exteriors, select, showFloor, route, walker });

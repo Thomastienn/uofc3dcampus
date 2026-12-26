@@ -39,6 +39,9 @@ export const presetOf = (g: Graphics): Level | "ultra" | null => {
 };
 /** Model kinds Scenery off (Very low) hides whatever their Settings switch says (the switches come back as set on leaving it): the ones no one navigates by. */
 export const BARE: ModelKind[] = ["surroundings", "trees", "cars", "traffic", "trains", "birds", "animals", "furniture", "signals", "indoor"];
+/** What Very low draws: flat ground, white buildings and names. It has none of life/'s effects, no baked sky and no photo city, so a
+ *  page that starts here fetches and makes none of them (stage.ts needs). */
+export const bareMap = (g: Graphics) => !g.scenery && !g.lighting && g.satellite === "off" && g.detail === "low";
 
 /** Saved Custom settings: high's, overlaid with the saved fields of the right type (so a field added later reads high's). */
 export const GRAPHICS_KEY = "quality.custom";

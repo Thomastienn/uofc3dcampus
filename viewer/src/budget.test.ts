@@ -44,10 +44,12 @@ function campus() {
     const gz = readFileSync(`${DATA}bin/${f}`);
     download += gz.length;
     const buf = gunzipSync(gz);
-    // osm.bin (the map under the plans) has no floors; shelters, their benches, stop signs, sign faces, each train and prop kind are one mesh each
+    // the map (map/ground/fills/code.ts) has no floors; on it, shelters, their benches, stop signs, sign faces, each train and prop kind are one mesh each
     // a building is two files: <ID>.bin (ground, no parts on its floors) and <ID>.floors.bin (the floors' parts, fetched when it
     // opens). Both count: this is the worst case, every building opened in one visit
-    const head: { ground?: Part[]; mouths?: Part[]; squares?: { parts: Part[] }[]; corners?: Part[]; floors?: { parts?: Part[] }[]; trees?: number[]; treeKinds?: string[]; cars?: number[]; marks?: object; props?: object; banks?: Banks } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
+    const head: { ground?: Part[]; squares?: (number[] | { parts: Part[] })[]; corners?: Part[]; floors?: { parts?: Part[] }[]; trees?: number[]; treeKinds?: string[]; cars?: number[]; marks?: object; props?: object; banks?: Banks } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
+    // a mesh per map square: int16 xyz and rgb a corner, uint16 triangles (a piece of n corners is n - 2)
+    for (const s of head.squares ?? []) if (Array.isArray(s)) drawCalls++, (geometry += s[2] * 9 + (s[4] - 2 * s[3]) * 6);
     if (head.trees) drawCalls++; // map/ground/instancing/tierBatch.ts: every tree in one BatchedMesh
     if (head.cars) drawCalls++; // and every parked car in another
     if (head.marks) drawCalls += 6; // shelters, shelter benches, stop signs, sign faces, two train kinds
@@ -59,7 +61,7 @@ function campus() {
       geometry += lift.length * 24 + indexBytes(index.length, lift.length);
     }
     const floorParts = (head.floors ?? []).flatMap((fl) => fl.parts ?? []);
-    const ground = [...(head.ground ?? []), ...(head.mouths ?? []), ...(head.squares ?? []).flatMap((q) => q.parts), ...(head.corners ?? [])]; // the kerbs' squares and corners too (map/ground/kerb/draw.ts)
+    const ground = [...(head.ground ?? []), ...(head.squares ?? []).flatMap((s) => ("parts" in s ? s.parts : [])), ...(head.corners ?? [])]; // the kerbs' squares and corners too (map/ground/kerb/draw.ts)
     for (const p of [...ground, ...floorParts]) {
       const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
       // mesh.ts mesh(): walls expand 6 int16 per segment to 18 (two triangles) and get a 4-byte normal at each of the 6 corners
@@ -137,6 +139,12 @@ function campus() {
   const textures = TRIM_PX * 4 * (4 / 3) + CLOUDS_PX * 2 * (4 / 3) + (signs.length ? ATLAS_W * packSigns(signs).height * (4 / 3) : 0);
   return { download: download / MB, geometry: geometry / MB, raster: raster / MB, textures: textures / MB, models: models.length, props: instances, drawCalls, noMultiDraw: drawCalls + unbatched };
 }
+
+// what the first view waits for (first/unpack.ts, started by index.html); 850 KB is 0.75 s of 4G, 740 used (Dec 2026)
+test("the first view's files fit their budget", () => {
+  const kb = ["terrain", "ground", "plain"].reduce((s, f) => s + statSync(`${DATA}bin/${f}.bin`).size, 0) / 1024;
+  assert.ok(kb <= 850, `terrain, ground and plain.bin are ${kb.toFixed(0)} KB: over 850, every visit starts later`);
+});
 
 test("whole campus fits the phone budget", () => {
   const c = campus();

@@ -38,8 +38,13 @@ export const setWorks = (w: typeof works) => void (works = w);
 export const finished = () => changed.forEach((f) => f());
 
 let put: ((cars: number[] | null) => Promise<void>) | undefined;
-/** The parked cars' drawer (map/ground/dressing.ts): flat x, z, turn of a past year's cars, or null for today's. */
-export const onYearCars = (f: NonNullable<typeof put>) => void (put = f);
+/** The parked cars' drawer (map/ground/dressing.ts): flat x, z, turn of a past year's cars, or null for today's. It
+ *  comes with the scenery, which can be after a year was picked: that year's cars are asked for again. */
+export const onYearCars = (f: NonNullable<typeof put>) => {
+  put = f;
+  const { year } = ui.get();
+  if (year !== null) (bare = false), (drawn = cars(year).catch((e) => console.warn("no parked cars", e)));
+};
 /** The years are playing (play.ts): the cars wait for the one it rests on. bare: no car is drawn already. */
 let passing = false, bare = false;
 let turn = 0, drawn: Promise<void> = Promise.resolve();

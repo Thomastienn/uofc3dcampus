@@ -1,16 +1,16 @@
 import * as THREE from "three";
-import { readBin, type Part } from "../../bin";
+import { readBin } from "../../bin";
 import { loadGlb } from "../../campus/exterior";
 import { loadCarKinds, loadModels } from "../../campus/model";
 import { onYearCars } from "../../campus/years/past";
 import { dressed, onDriving, surface } from "../../life/hooks";
 import { gotLines, type MoverLines } from "../../life/movers/lines";
 import { reflectSky } from "../../lighting/sky";
-import { addAll, mapSquares, mesh } from "../../mesh";
 import { tierUrl, type Level } from "../../quality";
 import type { Stage } from "../../stage";
 import type { ModelKind } from "../../ui/settings/models";
 import { MAP_KINDS, type Marks } from "./osmGround";
+import { STOP_MODELS } from "./outdoor";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
 import { foliage, leafShadow } from "./instancing/foliage";
 import { isFruit, isLeaf, overTrim } from "../../life/nature/kinds";
@@ -23,7 +23,6 @@ import { standKey, type Stands } from "./kerb/stand";
 import { gotBanks, type Banks } from "./snowbanks";
 import { drawRail, railY } from "./rail/draw";
 import type { Railway } from "./rail/line";
-import { stopSigns } from "./stopSigns";
 import { hash, pickTree, type Variant } from "./instancing/variants";
 import { plantNear } from "./grown/plant";
 
@@ -44,32 +43,30 @@ const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
 /** Tree kinds life/nature/trees.ts flowers in spring, as lifeBloom 1, 2. */
 const BLOOM = ["crabapple", "schubert_chokecherry"];
 
-/** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
- *  instanced per map square. The stops, stations and car parks are searched and tagged apart (map/places/sources.ts). */
-export async function loadMap(st: Stage) {
-  const { renderer, ground, redraw, level, graphics, onLevel, part } = st;
+/** What stands and moves on the map (fills/load.ts): its trees, parked cars, bus stops, trains and street furniture, instanced per map
+ *  square, and the lines life/ moves along. Loaded once, when Scenery is first on. The stops, stations and car parks are searched and tagged apart (map/places/sources.ts).
+ *  mouths: the paths' ends over the asphalt, which the kerbs take away. stopsIn: called each time the bus stops' models come in. */
+export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: () => void) {
+  const { renderer, redraw, level, graphics, onLevel, part } = st;
   const tiers = await loadModels().then((m) => new Set(m.tiers), () => new Set<string>());
-  // unpack osm.bin in a block so long-lived onLevel/plant/park closures never pin the 10 MB ArrayBuffer or ground/bank/mover JSON
+  // read scenery.bin in a block so long-lived onLevel/plant/park closures never pin the bank and mover JSON
   let treePts!: { x: number; z: number; h: number; want: string }[];
   let carCoords!: number[];
   let propData!: Record<string, number[]>, propY!: Record<string, number[]>;
   let stops!: Marks["stops"];
   let trains!: Marks["trains"];
   {
-    const { buf, head, body } = await readBin<{ ground: Part[]; mouths?: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; propY?: Record<string, number[]>; movers?: MoverLines; banks?: Banks; rail?: Railway }>("/bin/osm.bin");
-    addAll(ground, head.ground.flatMap((p) => mapSquares(buf, body, p)));
-    const mouths = (head.mouths ?? []).map((p) => mesh(buf, body, p, true)); // one draw: few triangles, and the lower levels always show them
-    addAll(ground, mouths);
-    void kerbs(st, mouths);
-    gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
+    const { head } = await readBin<{ trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props: Record<string, number[]>; propY: Record<string, number[]>; movers: MoverLines; banks: Banks; rail: Railway }>("/bin/scenery.bin");
+    void kerbs(st, [mouths]); // not before the file is in: without it all of this is tried again, and would lay the kerbs twice
+    gotLines({ ...head.movers, parked: head.cars, signs: { stop: head.props.stop_sign ?? [], yield: head.props.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
     drawRail(st, head.rail);
     ({ stops, trains } = head.marks);
     treePts = Array.from({ length: head.trees.length / 4 }, (_, i) =>
       ({ x: head.trees[4 * i], z: head.trees[4 * i + 1], h: head.trees[4 * i + 2], want: head.treeKinds[head.trees[4 * i + 3]] }));
     carCoords = head.cars;
-    propData = head.props ?? {};
-    propY = head.propY ?? {};
+    propData = head.props;
+    propY = head.propY;
   }
   const m = new THREE.Object3D();
   /** What stands on a kerb or its bank, while they show. */
@@ -81,7 +78,6 @@ export async function loadMap(st: Stage) {
   /** The height over the terrain of a thing that stands at y on the map's fills. */
   const over = (x: number, z: number, y: number) => Math.max(y, raised[standKey(x, z)] ?? -Infinity);
   await raise();
-  stopSigns(st, stops);
   redraw();
 
   /** Instanced meshes by model url (models/_<family>/<kind>.glb), re-pointed at the level's tier on a level change. */
@@ -177,6 +173,7 @@ export async function loadMap(st: Stage) {
     propBatches.get(key)?.removeFromParent(), propBatches.get(key)?.dispose();
     propBatches.set(key, b);
     part(kind).add(b);
+    if (kind === "stops") stopsIn();
     dressed(dressUrl, [b]);
     renderer.shadowMap.needsUpdate = true;
     redraw();
@@ -200,7 +197,7 @@ export async function loadMap(st: Stage) {
   const plant = async () => {
     (near.gone = true), near.clear?.(), (near = {});
     const mine = near;
-    if (!graphics().trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
+    if (!graphics().scenery || !graphics().trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
     if (!treePts.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
     const steps: Level[] = [...ladder(level()), "verylow"];
@@ -253,7 +250,7 @@ export async function loadMap(st: Stage) {
   /** Parked cars like the trees: each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change. */
   const park = async () => {
     const run = ++parks, coords = past ?? carCoords;
-    if (!graphics().cars || !coords.length) return void (under.set([], () => false), lot?.removeFromParent(), lot?.dispose(), (lot = undefined), (renderer.shadowMap.needsUpdate = true), redraw());
+    if (!graphics().scenery || !graphics().cars || !coords.length) return void (under.set([], () => false), lot?.removeFromParent(), lot?.dispose(), (lot = undefined), (renderer.shadowMap.needsUpdate = true), redraw());
     const kinds: Variant[] = await loadCarKinds();
     const steps = ladder(level());
     const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_vehicles/${v.kind}.glb`, l, false)))));
@@ -279,12 +276,7 @@ export async function loadMap(st: Stage) {
     redraw();
   };
   onYearCars((cars) => ((past = cars), park()));
-  const stopItems = [
-    { url: "/models/_props/bus_shelter.glb", at: stops.filter((s) => s.shelter && !s.post) },
-    { url: "/models/_props/shelter_bench.glb", at: stops.filter((s) => s.shelter && s.bench && !s.post) },
-    { url: "/models/_props/bus_sign.glb", at: stops.filter((s) => !s.shelter && !s.post) },
-    { url: "/models/_props/stop_post.glb", at: stops.filter((s) => s.post) },
-  ];
+  const stopItems = Object.entries(STOP_MODELS).map(([k, on]) => ({ url: `/models/_props/${k}.glb`, at: stops.filter(on) }));
   const propEntries = Object.entries(propData);
   /** A kind's copies, each on the map surface under it. */
   const stand = (k: string) => xz(propData[k], 3).map((a, i) => ({ ...a, y: propY[k]?.[i] ?? MAP_KINDS.path.y }));
@@ -300,7 +292,8 @@ export async function loadMap(st: Stage) {
     batchProps("signals", "/models/_props/signals.glb", "signals", sigItems, false),
     ...groupItems.map(({ key, items }) => batchProps(key, `/models/_props/${key}.glb`, "furniture", items, true)),
   ]);
-  await Promise.all([
+  // none of it fails as a whole: it would all be loaded and placed again
+  const first = Promise.all([
     // most trees and cars stand on OSM fills, not plans: the grass and the lot's parking fill
     plant().catch((e) => console.warn("no trees", e)),
     park().catch((e) => console.warn("no cars", e)),
@@ -310,16 +303,15 @@ export async function loadMap(st: Stage) {
     family("_transit", "trains", trains, (_, t, geo) => {
       const len = (geo.computeBoundingBox(), geo.boundingBox!.max.x - geo.boundingBox!.min.x);
       return [-1, 0, 1].map((k) => ({ ...t, x: t.x + Math.cos(t.turn) * k * len, z: t.z - Math.sin(t.turn) * k * len }));
-    }),
+    }).catch((e) => console.warn("no trains", e)),
   ]);
-  renderer.shadowMap.needsUpdate = true;
-  redraw();
   // shortcut: a tier swap racing campus/exterior.ts doneLoading (Draco workers stopped mid-decode) keeps the old tier; share one load queue if seen
-  onLevel(async () => {
+  const again = async () => {
     await raise();
     for (const seat of seats) seat();
     const trees = plant().catch((e) => console.warn("no trees", e));
     const cars = park().catch((e) => console.warn("no cars", e));
+    if (!graphics().scenery) return Promise.all([trees, cars]); // the rest is hidden: it stays as it is until Scenery is back
     const props = rebuildProps().catch((e) => console.warn("no props", e));
     return Promise.all([trees, cars, props, ...[...placed].map(([url, ims]) =>
       model(url, copyTier(url)).then(({ geo, mat }) => {
@@ -330,5 +322,9 @@ export async function loadMap(st: Stage) {
         renderer.shadowMap.needsUpdate = true;
         redraw();
       }, (e) => console.warn("no model", url, e)))]);
-  });
+  };
+  onLevel(() => first.then(again)); // from now, not once they are in: High's trees must not stay on a level picked meanwhile
+  await first;
+  renderer.shadowMap.needsUpdate = true;
+  redraw();
 }

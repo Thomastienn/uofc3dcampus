@@ -21,7 +21,8 @@ export function stood(code: string, year: number, facts: Facts | null, names: Na
   return y === null ? null : y <= year;
 }
 
-const list = new Intl.ListFormat("en-CA");
+let words: Intl.ListFormat | undefined; // made for the first line said, not at the start (campus/facts/hours/hours.ts campusIso)
+const list = (names: string[]) => (words ??= new Intl.ListFormat("en-CA")).format(names);
 /** "Craigie Hall Block C" and "... Block D" as "Craigie Hall Blocks C and D". */
 function grouped(names: string[]): string[] {
   const by = new Map<string, string[]>();
@@ -29,7 +30,7 @@ function grouped(names: string[]): string[] {
     const [, of = n, letter] = /^(.+) Block (\w)$/.exec(n) ?? [];
     by.set(of, [...(by.get(of) ?? []), ...(letter ? [letter] : [])]);
   }
-  return [...by].map(([of, ls]) => (ls.length ? `${of} ${ls.length > 1 ? "Blocks" : "Block"} ${list.format(ls.sort())}` : of));
+  return [...by].map(([of, ls]) => (ls.length ? `${of} ${ls.length > 1 ? "Blocks" : "Block"} ${list(ls.sort())}` : of));
 }
 /** The buildings first completed in `year`, by the source; one with no known year is in none. */
 export const completedIn = (year: number, facts: Facts, names: Named[]) => names.filter((b) => yearBuilt(b.id, facts.buildings[b.id]?.completion?.dates, b.name) === year);
@@ -39,7 +40,7 @@ export function yearLine(year: number, facts: Facts, names: Named[]): string {
     const site = unnamedSite(b.id, b.name);
     return site ? `${b.name} (${site})` : b.name;
   });
-  return done.length ? `Completed in ${year}: ${list.format(grouped(done.sort()))}.` : `No building is listed as completed in ${year}.`;
+  return done.length ? `Completed in ${year}: ${list(grouped(done.sort()))}.` : `No building is listed as completed in ${year}.`;
 }
 
 /** The buildings with no date, of those with floor plans. */

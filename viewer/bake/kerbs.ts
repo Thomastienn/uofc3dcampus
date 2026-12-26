@@ -1,6 +1,6 @@
 // The kerbs along the campus roads and car parks (src/map/ground/kerb/): data/osm_ground.json -> data/bin/kerbs.bin, and
-// how high the trees and furniture of osm.bin beside them stand -> data/bin/stands.bin. Squares of
-// SQUARE m, so a stone 16 cm wide keeps its shape in the file's 16-bit positions. Seconds. Run after bake.ts, whose osm.bin ends the paths at them.
+// how high the trees and furniture of scenery.bin beside them stand -> data/bin/stands.bin. Squares of
+// SQUARE m, so a stone 16 cm wide keeps its shape in the file's 16-bit positions. Seconds. Run after ground.ts, which ends the paths at them.
 import { differenceD, EndType, FillRule, inflatePathsD, JoinType, unionD, type PathsD } from "clipper2-ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -49,7 +49,7 @@ const patch = land.drape(corner.fillPos, corner.fillCol);
 if (patch.pos.length) head.corners.push(part("corners", patch.pos, patch.col));
 const gz = gzipSync(w.pack(head), { level: 9 });
 writeFileSync(DATA + "bin/kerbs.bin", gz);
-const { buffer, byteOffset, byteLength } = gunzipSync(readFileSync(DATA + "bin/osm.bin"));
+const { buffer, byteOffset, byteLength } = gunzipSync(readFileSync(DATA + "bin/scenery.bin"));
 const { head: { trees, props } } = parseBin<{ trees: number[]; props?: Record<string, number[]> }>(buffer.slice(byteOffset, byteOffset + byteLength) as ArrayBuffer);
 const places = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1] }));
 const up = stands([...places(trees, 4), ...Object.values(props ?? {}).flatMap((a) => places(a, 3))], [...squares.values()].map((m) => m.stone), [...squares.values()].map((m) => m.bank), land.y);

@@ -53,7 +53,7 @@ const classes = (tos: number[], label: (from: number, to: number) => string): Cl
   [...tos, Infinity].map((to, i, a) => ({ to, color: SCALE[Math.round((i * (SCALE.length - 1)) / tos.length)], label: label(i ? a[i - 1] : -Infinity, to) }));
 const YEARS = classes([1970, 1980, 1990, 2000, 2010], (from, to) => (from < 0 ? `Before ${to}` : to === Infinity ? `${from} and later` : `${from} to ${to - 1}`));
 const HEIGHTS = classes([10, 15, 20, 30, 45], (from, to) => (from < 0 ? `Under ${to} m` : to === Infinity ? `${from} m and over` : `${from} to ${to} m`));
-const say = (n: number) => n.toLocaleString("en-CA");
+const say = (n: number) => `${n}`.replace(/\B(?=(\d{3})+$)/g, ","); // not toLocaleString: these are said at the start (campus/facts/hours/hours.ts campusIso)
 /** "1 to 4", "5 to 9", "20 or more"; a class of one number is that number. */
 const counts = (tos: number[]) => classes(tos, (from, to) => (to === Infinity ? `${say(from)} or more` : to - 1 <= Math.max(from, 1) ? say(to - 1) : `${say(Math.max(from, 1))} to ${say(to - 1)}`));
 const STUDY = counts([5, 10, 15, 20]), FOOD = counts([2, 10]), SEATS = counts([100, 250, 500, 1000, 2000]);

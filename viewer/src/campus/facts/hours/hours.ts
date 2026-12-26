@@ -55,12 +55,9 @@ export const printed = (row: HoursRow) => [row.regular, row.weekend].join(" · "
  *  time zone data still put it an hour early in winter (as events/read.ts UTC_OFFSET). */
 export const CAMPUS_TZ = "Etc/GMT+6";
 
-const WALL = new Intl.DateTimeFormat("en-CA", { timeZone: CAMPUS_TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-/** Campus (Calgary) wall time of a moment, "YYYY-MM-DDTHH:MM", as date-time fields take it. */
-export function campusIso(at: Date): string {
-  const p = Object.fromEntries(WALL.formatToParts(at).map((x) => [x.type, x.value]));
-  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
-}
+/** Campus (Calgary) wall time of a moment, "YYYY-MM-DDTHH:MM", as date-time fields take it. Without Intl: a page's first use of that reads
+ *  the browser's language data, up to 0.1 s of a phone's start. */
+export const campusIso = (at: Date): string => new Date(+at - 6 * 3600e3).toISOString().slice(0, 16);
 
 /** The moment a campus wall time "YYYY-MM-DDTHH:MM" names: campusIso's inverse. */
 export const fromCampusIso = (iso: string) => new Date(`${iso}:00-06:00`);

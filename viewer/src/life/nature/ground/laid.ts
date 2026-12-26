@@ -1,5 +1,5 @@
 // What High needs to know of the paved ground to lay slabs and wear roads on it (frames.ts), cut from the OSM ground at bake time and
-// shipped with the movers' lines in osm.bin. Pure: bake.ts runs it by way of movers/lines.ts.
+// shipped with the movers' lines in scenery.bin. Pure: bake/ground.ts runs it by way of movers/lines.ts.
 import { lineWidth, MAP_KINDS, project, type OsmGround } from "../../../map/ground/osmGround.ts";
 import { PAVING, SURFACES } from "../../../map/ground/outdoor.ts";
 

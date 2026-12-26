@@ -29,7 +29,7 @@ const INNER = 25, WIDE = 48;
  *  box: inside a signal junction of several nodes (a divided road's), before the next carriageway, for a left turn to wait at;
  *  keep: a major road's before a side street, held at only to keep its mouth clear when traffic stands beyond. */
 export interface Stop { s: number; j: number; ns: boolean; kind: "light" | "stop" | "yield" | "minor" | "box" | "keep" }
-/** osm.bin's stop and yield signs as the map draws them (map/ground/roads.ts roadSign): x, z, turn each. */
+/** scenery.bin's stop and yield signs as the map draws them (map/ground/roads.ts roadSign): x, z, turn each. */
 export interface Signs { stop: number[]; yield: number[] }
 /** One way of travel between two nodes: the line drawn the way cars drive it and the running sum of its points (steer.ts), its class,
  *  the lane offsets (m right of the line, the kerb lane first), its end nodes, the reverse edge (-1 on a oneway), the edges it goes on to and the one of them straight on (-1: none), its stop lines, and whether it lies

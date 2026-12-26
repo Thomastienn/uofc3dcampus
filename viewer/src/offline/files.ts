@@ -12,7 +12,7 @@ export const PREFIX = "campus-";
 export const cacheName = (version: string) => PREFIX + version;
 
 /** Root files the app fetches (files.test.ts checks src for others). Every other root file is bake input left in data/. */
-export const ROOT = ["/index.html", "/campus.json", "/layout.json","/amenities.json", "/places.json", "/osm_facts.json", "/building_info.json", "/dining.json", "/academic_dates.json", "/parking.json", "/parking_seen.json", "/loops.json", "/stars.json", "/transit_timetable.json", "/models.json", "/marks.json","/osm.json", "/props.json", "/entrances.json", "/doors.json", "/party_walls.json", "/room_facts.json", "/course_index.json", "/programs.json", "/class_buildings.json", "/pass.json", "/bookable_rooms.json"];
+export const ROOT = ["/index.html", "/campus.json", "/layout.json","/amenities.json", "/places.json", "/osm_facts.json", "/building_info.json", "/dining.json", "/academic_dates.json", "/parking.json", "/parking_seen.json", "/loops.json", "/stars.json", "/transit_timetable.json", "/models.json", "/marks.json","/osm.json", "/props.json", "/shutters.json", "/doors.json", "/party_walls.json", "/room_facts.json", "/course_index.json", "/programs.json", "/class_buildings.json", "/pass.json", "/bookable_rooms.json"];
 /** Folders the app fetches from; raster_fit_check/ is a bake debug picture. */
 const DIRS = /^\/(assets|bin|clouds|enrolment|floors|found|graph|floor_png|images|interiors|models|osm|parking_seen_years|subjects)\//;
 
@@ -22,8 +22,16 @@ export const kept = (path: string) => ROOT.includes(path) || DIRS.test(path);
 /** The file a page load of `path` gets: only "/" is the app, the plain pages (src/pages/) come from the network. */
 export const pageFile = (path: string) => (path === "/" ? "/index.html" : path);
 
+/** What only an opened building, a Graphics level above Very low or Explore asks for. */
+const ASKED = /^\/(props\.json|bin\/(.+\.floors|feet|footing|scenery|under)\.bin|assets\/draco_.+)$/;
+/** High's own (map/ground/kerb/ and grown/), megabytes: like the models, saved only once it is fetched. */
+const HIGH = /^\/(bin\/(kerbs|stands)\.bin|assets\/bark-.+)$/;
+const campus = (m: Manifest) => Object.keys(m.files).filter((p) => (ROOT.includes(p) || /^\/(assets|bin)\//.test(p)) && !HIGH.test(p));
+
 /** Saved at install, so any build opens offline: the page, its code, and the map and campus every visit loads. */
-export const shell = (m: Manifest) => Object.keys(m.files).filter((p) => ROOT.includes(p) || /^\/(assets|bin)\//.test(p));
+export const shell = (m: Manifest) => campus(m).filter((p) => !ASKED.test(p));
+/** Saved when it is first fetched, or in the background (offline.ts), so any building opens offline. */
+export const rest = (m: Manifest) => campus(m).filter((p) => ASKED.test(p));
 
 /** A new build's cache from the last one's: unchanged files are copied, changed ones fetched again, gone ones dropped. */
 export function carryOver(old: Manifest, now: Manifest, saved: string[]) {

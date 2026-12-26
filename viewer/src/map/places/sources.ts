@@ -21,7 +21,7 @@ export const loadSources = (search: ReturnType<typeof campusSearch>, tags: Tags,
   fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), search.add((a.closed ?? []).map(closedRef)), tags.amenities(a), addCredits(a.credits))).catch((e) => console.warn("no amenities.json", e)),
   // without it food, shops, ATMs and services are not found
   loadPlaces().then((p) => (addPlaces(p.places.filter(tagged).map(placeRef)), search.add(p.places.filter((x) => !tagged(x)).map(placeRef)), addCredits(p.credits))).catch((e) => console.warn("no places.json", e)),
-  // bake.ts writes them apart from the 4 MB map (bin/osm.bin), which comes in long after; without it they are not found
+  // bake/ground.ts writes them apart from the map, which comes in long after; without it they are not found
   Promise.all([fetch("/marks.json").then((r) => r.json() as Promise<Pick<Marks, "stops" | "stations" | "lots">>), loadParking()]).then(([m, parking]) => {
     const marks = { ...m, lots: withLots(m.lots, parking) };
     search.add(searchable({ ...marks, trains: [] }, []));

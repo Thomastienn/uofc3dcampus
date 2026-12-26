@@ -24,7 +24,7 @@ fi
 # borrow git-ignored inputs from the main checkout
 link() { [[ -e $root/$1 || ! -e $main/$1 ]] || ln -s "$main/$1" "$root/$1"; }
 if [[ $root != "$main" ]]; then
-  for f in viewer/node_modules city/web/node_modules data/bin data/marks.json data/floors data/props.json data/doors.json data/party_walls.json data/entrances.json data/room_facts.json data/bookable_rooms.json data/raster_fit_check data/floor_png data/models data/models.json data/graph; do link "$f"; done
+  for f in viewer/node_modules city/web/node_modules data/bin data/marks.json data/floors data/props.json data/doors.json data/party_walls.json data/entrances.json data/shutters.json data/room_facts.json data/bookable_rooms.json data/raster_fit_check data/floor_png data/models data/models.json data/graph; do link "$f"; done
 fi
 cd "$root/viewer"
 [[ -d node_modules ]] || npm ci >>"$log" 2>&1
@@ -32,13 +32,15 @@ cd "$root/viewer"
 missing=0
 for f in bin floors props.json floor_png models models.json; do [[ -e ../data/$f ]] || missing=1; done
 if ((missing)); then
-  { node bake/bake.ts && node bake/bakeRaster.ts && node bake/models.ts; } >>"$log" 2>&1 || { echo "bake failed, see $log" >&2; exit 1; }
+  { node bake/bake.ts && node bake/ground.ts && node bake/bakeRaster.ts && node bake/models.ts; } >>"$log" 2>&1 || { echo "bake failed, see $log" >&2; exit 1; }
 fi
 
+[[ -e ../data/bin/mouths.bin ]] || node bake/ground.ts >>"$log" 2>&1 # missing (a checkout baked before this file existed)
+[[ ../data/bin/stands.bin -nt ../data/bin/scenery.bin ]] || node bake/kerbs.ts >>"$log" 2>&1 # missing: as above, or older than its source
 [[ ../data/bin/terrain.bin -nt ../data/terrain.json ]] || node bake/terrain.ts >>"$log" 2>&1 # missing (a checkout baked before this file existed) or older than its source
 [[ ../data/bin/feet.bin -nt ../data/terrain.json ]] || node bake/feet.ts >>"$log" 2>&1 # as above
+[[ -e ../data/shutters.json && ../data/bin/plain.bin -nt ../data/models.json ]] || node bake/plain.ts >>"$log" 2>&1 # as above
 [[ -e ../data/bin/under.bin ]] || node bake/under.ts >>"$log" 2>&1 # missing: as above
-[[ -e ../data/bin/kerbs.bin && -e ../data/bin/stands.bin ]] || node bake/kerbs.ts >>"$log" 2>&1 # missing: as above
 [[ -e ../data/course_index.json ]] || node bake/courses.ts >>"$log" 2>&1 # seconds, and never linked: it writes this worktree's data/
 [[ -e ../data/osm/elements.json ]] || node bake/osm.ts >>"$log" 2>&1 # as above
 [[ -e ../data/found/index.json ]] || node bake/findings.ts >>"$log" 2>&1 # as above; run it again after a change in data/findings

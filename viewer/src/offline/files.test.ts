@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { carryOver, kept, pageFile, ROOT, shell, stats, type Manifest } from "./files.ts";
+import { carryOver, kept, pageFile, rest, ROOT, shell, stats, type Manifest } from "./files.ts";
 
 const m = (files: Record<string, string>): Manifest => ({ version: "v", files: Object.fromEntries(Object.entries(files).map(([p, h]) => [p, [h, 10, 4]])) });
 
@@ -16,10 +16,14 @@ test("stats count buildings by their floors' file and what is left to download",
   assert.deepEqual(s, { buildings: 1, bytes: 30, left: 4, todo: ["/bin/ICT.floors.bin"] });
 });
 
-test("bake input and debug output stay out, the shell has the page, code and map", () => {
-  assert.ok(kept("/models/AB/AB.glb") && kept("/campus.json") && kept("/assets/x-1.js") && kept("/clouds/high.webp"));
+test("bake input and debug output stay out, the shell has the page, code and map, and what only an opened building or more graphics needs is saved after it", () => {
+  assert.ok(kept("/models/AB/AB.glb") && kept("/campus.json") && kept("/assets/x-1.js"));
   assert.ok(!kept("/AB.json") && !kept("/raster_fit_check/a.png") && !kept("/osm_ground.json"));
-  assert.deepEqual(shell(m({ "/index.html": "", "/assets/a.js": "", "/bin/osm.bin": "", "/clouds/high.webp": "", "/floors/AB/F1.json": "" })), ["/index.html", "/assets/a.js", "/bin/osm.bin"]);
+  const every = ["/index.html", "/assets/a.js", "/bin/AB.bin", "/bin/ground.bin", "/doors.json"], asked = ["/bin/AB.floors.bin", "/bin/under.bin", "/props.json", "/assets/draco_decoder-1.wasm"],
+    open = ["/floors/AB/F1.json", "/clouds/high.webp", "/bin/kerbs.bin", "/bin/stands.bin", "/assets/bark-1.webp"];
+  assert.ok([...asked, ...open].every(kept));
+  const all = m(Object.fromEntries([...every, ...asked, ...open].map((p) => [p, ""])));
+  assert.deepEqual([shell(all), rest(all)], [every, asked]);
 });
 
 test("opening the app is served from the cache, opening a plain page is not", () => {
