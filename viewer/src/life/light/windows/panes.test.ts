@@ -22,6 +22,11 @@ test("a bar behind the glass, far out of it or as wide as a wall cuts nothing", 
   assert.deepEqual(widths([glass, wall("cf_mullion_black", [0.97, 1.03, 0, 3, -0.1], [0.97, 1.03, 0, 3, 0.8], [0.6, 1.4, 0, 3, 0.1])]), [[2, 3]]);
 });
 
+test("glass on the edge of a thin pane, under a centimetre wide, still has a room behind it", () => {
+  const sheets = atOnce(findPanes([wall("cf_glass_dark", [0, 0.009, 1, 2, 0])]));
+  assert.equal(rooms(sheets, 1).size, 1);
+});
+
 test("without bars a wide sheet gets panes of about 1.6 m, framed where the model has nothing", () => {
   const [s] = atOnce(findPanes([wall("cf_glass_clear", [0, 6.4, 0, 3, 0]), wall("cf_mullion_black", [-0.03, 0.03, 0, 3, 0.1])]));
   assert.equal(s.panes.length, 4);

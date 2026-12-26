@@ -4,6 +4,8 @@ import { test } from "node:test";
 import * as THREE from "three";
 import type { Stage } from "../../stage.ts";
 import type { Amenities } from "./amenities.ts";
+import type { CampusScene } from "../../campus/scene";
+import { campusSearch } from "../../search.ts";
 import { closedAreas, closedAt, closedRef, hatch } from "./closedAreas.ts";
 import { exactSpot } from "./poi.ts";
 
@@ -39,4 +41,10 @@ test("each area in the data names its card by the source's note, credits the sou
     assert.ok(a.credits.find((c) => c.what === ref.credit)?.read, ref.name);
     assert.equal(exactSpot(ref), false);
   }
+});
+
+test("the building going up on Lot 13 is found by its full name, which the source's note only shortens", () => {
+  const note = "Lot 13 Closed for TFKB Construction", s = campusSearch({ buildings: () => [], current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, () => ({ x: 0, z: 0 }));
+  s.add([closedRef({ note, ring: [[0, 0], [9, 0], [9, 9], [0, 0]] })]);
+  for (const q of ["taylor family kinesiology", "TFKB"]) assert.deepEqual(s.search(q).map((h) => "name" in h && h.name), [note], q);
 });

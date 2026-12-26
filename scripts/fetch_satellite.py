@@ -5,6 +5,7 @@ and satellite_core_md.webp (Low, Medium).
 Usage: python3 scripts/fetch_satellite.py [core]
 
 Imagery credit: Esri, Maxar, Earthstar Geographics, and the GIS User Community (non-commercial personal use).
+The building sites of data/worksites_manual.json are painted over it, as the aerial is older than they are.
 Tiles are cached under local/sat_tiles/ (git-excluded) and resampled bilinearly into the exact equirectangular
 local-metre rectangle spanned by terrain.json's rendered mesh:
   x in [x0 + step/2, x0 + (nx - 0.5) * step]  (west -> east,  image col 0 -> W-1)
@@ -20,7 +21,7 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -153,10 +154,31 @@ def resample_mosaic(
     return Image.fromarray(out, mode="RGB")
 
 
+# sRGB: the bare ground and the asphalt as this aerial shows them elsewhere, a new grey roof; how mottled
+SITE_PAINT = {"earth": ((168, 161, 136), 14), "paved": ((160, 160, 148), 5), "roofs": ((158, 162, 163), 3)}
+
+
+def paint_sites(img: Image.Image, x_min: float, z_min: float, w_m: float) -> Image.Image:
+    """The aerial with the building sites as they stand: mottled bare earth, the roads and roofs built since."""
+    k = img.width / w_m
+    rng = np.random.default_rng(1)
+    tone = sum(np.asarray(Image.fromarray(rng.random((math.ceil(img.height / k / m), math.ceil(img.width / k / m)), np.float32))
+                          .resize(img.size, Image.Resampling.BICUBIC)) - 0.5 for m in (15, 4, 1))
+    for key, (colour, rough) in SITE_PAINT.items():
+        mask = Image.new("L", img.size)
+        for site in json.loads((DATA / "worksites_manual.json").read_text())["sites"]:
+            for ring in site[key]:
+                ImageDraw.Draw(mask).polygon([(((lon - LON0) * MX - x_min) * k, (-(lat - LAT0) * MY - z_min) * k) for lat, lon in ring], fill=255)
+        paint = np.clip(np.array(colour, np.float32) + rough * tone[..., None], 0, 255).astype(np.uint8)
+        img = Image.composite(Image.fromarray(paint), img, mask.filter(ImageFilter.GaussianBlur(0.5 * k)))
+    return img
+
+
 def main_core():
     x_min, z_min, w_m, h_m = CORE_RECT
     w, h = dimensions(w_m, h_m, HI_MAX_PX)
     img = resample_mosaic(x_min, z_min, x_min + w_m, z_min + h_m, w, h, CORE_ZOOM)
+    img = paint_sites(img, x_min, z_min, w_m)
     path = DATA / "images" / "satellite_core.webp"
     img.save(path, "WEBP", quality=82, method=4)
     md = path.with_name("satellite_core_md.webp")
@@ -173,6 +195,7 @@ def main():
     out_dir = DATA / "images"
     out_dir.mkdir(parents=True, exist_ok=True)
     hi_img = resample_mosaic(x_min, z_min, x_max, z_max, hi_w, hi_h)
+    hi_img = paint_sites(hi_img, x_min, z_min, w_m)
     hi_path = out_dir / "satellite_hi.webp"
     hi_img.save(hi_path, "WEBP", quality=82, method=4)
 

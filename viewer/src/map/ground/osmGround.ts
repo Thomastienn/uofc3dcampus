@@ -29,6 +29,7 @@ export const MAP_KINDS = {
   road: { label: "Road", color: 0xbfc2c9, y: -0.09 },
   island: { label: "Traffic island", color: 0xe2e0da, y: -0.07 },
   path: { label: "Path", color: 0xf7f5f0, y: -0.05 },
+  site: { label: "Building site", color: 0xcbb994, y: -0.04 }, // over the paths it took; the dirt of SURFACES (outdoor.ts)
   rail: { label: "Rail", color: 0x8e8e96, y: -0.01 },
 } as const;
 export type MapKind = keyof typeof MAP_KINDS;
@@ -83,6 +84,8 @@ export interface OsmGround {
   /** Street furniture on the core main campus; kind = models/_props/<kind>.glb, dir = bearing it faces (degrees) or null. */
   props?: { kind: string; at: number[]; dir: number | null }[];
   /** Mapped fences, walls, hedges...; barrier and type = OSM barrier and fence_type. */
+  /** Rings of building sites nothing old stands in any more (withSites). */
+  cleared?: number[][][];
   barriers?: { barrier: string; type: string | null; line: number[][]; tags: Tags }[];
   /** Nodes on a way: gates, bollards, kerbs, speed bumps, turning circles. */
   points?: { at: number[]; tags: Tags }[];
@@ -200,6 +203,16 @@ export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[], stal
 
 /** Colour of a fill: its surface where OSM tags one that looks unlike the kind's own, else the kind's. */
 export const colorOf = ({ kind, tags }: { kind: MapKind; tags?: Tags }) => SURFACES[kind]?.[tags?.surface ?? ""] ?? MAP_KINDS[kind].color;
+/** A building site as it stands (data/worksites_manual.json), rings and lines as [lat, lon]. */
+export interface Site { earth: number[][][]; felled?: number[][][]; fence?: number[][] }
+/** The ground with its building sites: bare earth over what OSM still has there, the fence, none of the old trees, lamps or parked cars. */
+export function withSites(doc: OsmGround, sites: Site[]): OsmGround {
+  const earth = sites.flatMap((s) => s.earth), cleared = [...earth, ...sites.flatMap((s) => s.felled ?? [])];
+  const stands = (at: number[], gone = cleared) => !gone.some((r) => inside(at as Point, r as Point[]));
+  return { ...doc, cleared, props: doc.props?.filter((p) => stands(p.at, earth)), trees: doc.trees.filter((t) => stands(t.at)), lidar: doc.lidar?.filter((t) => stands([t[0], t[1]])),
+    areas: [...doc.areas, ...earth.map((r) => ({ kind: "site" as const, rings: [r] }))],
+    barriers: [...(doc.barriers ?? []), ...sites.flatMap((s) => (s.fence ? [{ barrier: "fence", type: "site", line: s.fence, tags: {} }] : []))] };
+}
 /** Over a bridge, in a tunnel or under a building. */
 export const lifted = ({ tags }: { tags?: Tags }) => [tags?.bridge, tags?.tunnel, tags?.covered].some((v) => v && v !== "no");
 const middle = (ring: Point[]): Point => [ring.reduce((s, p) => s + p[0], 0) / ring.length, ring.reduce((s, p) => s + p[1], 0) / ring.length];
@@ -285,6 +298,6 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
   /** The surface each prop stands on, per kind in the order of `props`. */
   const propY = Object.fromEntries(Object.entries(placed).map(([k, v]) => [k, Array.from({ length: v.length / 3 }, (_, i) => footing(heights, v[3 * i], v[3 * i + 1]))]));
   const { stops, ...rest } = marks(doc, segsOf("road"), segsOf("rail"), settle);
-  return { fills, mouths, paint, upright, heights, trees, treeKinds, cars: clearCars(cars, HATCHED), marks: { ...rest, stops: stops.map((s) => ({ ...s, y: s.y ?? footing(heights, s.x, s.z) })) },
+  return { fills, mouths, paint, upright, heights, trees, treeKinds, cars: clearCars(cars, [...HATCHED, ...(doc.cleared ?? []).map((r) => r.map(project))]), marks: { ...rest, stops: stops.map((s) => ({ ...s, y: s.y ?? footing(heights, s.x, s.z) })) },
     props: placed, propY };
 }

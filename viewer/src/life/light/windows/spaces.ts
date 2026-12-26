@@ -90,7 +90,7 @@ export function rooms(sheets: Sheet[], seed: number): Map<Pane, Room> {
     cuts.push(end);
     let u0 = cuts[0], n = 0;
     const spans: [number, number][] = [];
-    for (const last = cuts.at(-1)!; u0 < last - 0.01; n++) {
+    for (const last = cuts.at(-1)!; !n || u0 < last - 0.01; n++) {
       const want = u0 + 4.5 + 5 * hash(seed, wall, lo, n), left = cuts.filter((c) => c > u0 + 0.5);
       let u1 = left.length ? left.reduce((m, c) => (Math.abs(c - want) < Math.abs(m - want) ? c : m)) : last;
       if (last - u1 < 2.5) u1 = last; // no closet at the end
