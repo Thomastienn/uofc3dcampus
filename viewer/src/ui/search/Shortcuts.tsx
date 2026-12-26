@@ -1,9 +1,8 @@
-// What search offers before anything is typed: a strip of chips on the map, and under the empty field the places used lately and a
-// grid of topics, with everything else search finds under More.
+// What search offers under the empty field: the places used lately and a grid of topics, with everything else search finds under More.
+// The strip of chips on the map is Strip.tsx.
 import { Button } from "@astryxdesign/core/Button";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { Grid } from "@astryxdesign/core/Grid";
-import { HStack } from "@astryxdesign/core/HStack";
 import { List } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -13,7 +12,6 @@ import { HitItem } from "../../map/places/cards/SpotItem";
 import { report } from "../../report/live";
 import { findRecent, readRecent } from "../../route/start/recent";
 import { Disc } from "../card/Disc";
-import { size } from "../Header";
 import { actions, hitKey, type Hit } from "../store";
 import { MORE, TOPICS, type Topic } from "./topics";
 
@@ -23,14 +21,6 @@ const then = (open: () => void) => () => void requestAnimationFrame(() => {
   document.querySelector<HTMLElement>(".ui-chips :focus")?.blur();
   open();
 });
-
-/** The topics on the plain map: on a phone one row that scrolls sideways, on a desktop wrapped under the search card. isHidden: its room is kept. */
-export const Strip = ({ onTopic, isHidden }: { onTopic: (t: Topic) => void; isHidden: boolean }) => (
-  <HStack gap={2} className="ui-strip" data-hidden={isHidden || undefined} role="group" aria-label="Find on campus">
-    {TOPICS.map((t) => <Button key={t.label} size={size} label={t.label} className="ui-pill" onClick={() => onTopic(t)}
-      icon={<t.icon size={16} color={`var(--color-icon-${t.hue})`} />} />)}
-  </HStack>
-);
 
 /** Places used lately on top. */
 const RECENT = 3;

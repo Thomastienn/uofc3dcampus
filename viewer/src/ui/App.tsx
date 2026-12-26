@@ -1,61 +1,34 @@
-import { BottomSheet } from "@astryxdesign/core/BottomSheet";
 import { Card } from "@astryxdesign/core/Card";
-import { Dialog } from "@astryxdesign/core/Dialog";
 import { HStack } from "@astryxdesign/core/HStack";
-import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
-import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { backCloses } from "./back";
-import { DirectionsPanel } from "../route/start/DirectionsPanel";
 import { edited } from "../route/start/edited";
-import { Header, size } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
-import { PanelGuard } from "./PanelGuard";
+import { Apart } from "./later/Apart";
+import { useSettled } from "./later/later";
+import { PanelGuard } from "./later/PanelGuard";
+import { BottomSheet, BuildingPanel, CoursePanel, DatesPanel, DegreePanel, DevPanel, DirectionsPanel, EventPanel, ExplorerHUD, FloorSwitcher, MeetAsk, MeetChip, MeetPanel, NearestPanel, NoticesPanel, NumbersPanel, OsmNote, OsmPanel, PlacePanel, PulsePanel, ReachPanel, ReportDialog, RoutePanel, SettingsScreen, SheetPanel, ShownPanel, StaffPanel, Switching, WhereToPark, YearNote } from "./later/parts";
+import { subscribe } from "./paced";
 import { sheetStop } from "./sheetStop";
-import { RoutePanel } from "../route/RoutePanel";
 import { SearchBar } from "./search/SearchBar";
-import { ShownPanel } from "./search/ShownPanel";
-import { SettingsScreen } from "./settings/Settings";
 import { actions, leavePreview, previewing, spotKey, still, ui, type Building, type BuildingRef, type Spot, type UIState } from "./store";
 import { MAX_STOPS } from "../route/tour";
 import { cardOver, meet } from "../route/meet/live";
-import { MeetAsk } from "../route/meet/MeetAsk";
-import { MeetChip } from "../route/meet/MeetChip";
-import { MeetPanel } from "../route/meet/MeetPanel";
 import { reach } from "../route/reach/live";
-import { ReachPanel } from "../route/reach/ReachPanel";
-import { OfflineNotice } from "../offline/OfflineUI";
-import { DevPanel } from "../dev/DevPanel";
-import { BuildingPanel } from "../campus/facts/BuildingPanel";
-import { WhereToPark } from "../map/places/parking/ParkingPanel";
-import { NearestPanel } from "../map/places/cards/NearestPanel";
-import { PlacePanel } from "../map/places/cards/PlacePanel";
-import { CoursePanel } from "../courses/CoursePanel";
+import { play } from "../campus/years/play";
+import { OfflineNotice } from "../offline/OfflineNotice";
 import type { CourseRef } from "../courses/courses";
 import type { OpenDegree } from "../courses/degrees/DegreeHits";
-import { DegreePanel } from "../courses/degrees/DegreePanel";
-import { PulsePanel } from "../courses/pulse/PulsePanel";
-import { DatesPanel } from "../dates/DatesPanel";
 import type { Kind } from "../dates/list";
-import { NoticesPanel } from "../notices/NoticesPanel";
-import { EventPanel } from "../events/EventPanel";
 import type { Listed } from "../events/events";
-import { NUMBERS, NumbersPanel } from "../findings/NumbersPanel";
-import { StaffPanel } from "../staff/StaffPanel";
+import { NUMBERS } from "../findings/found";
 import type { Person } from "../staff/staff";
 import { osm } from "../osm/live";
-import { OsmPanel } from "../osm/OsmPanel";
-import { OsmNote } from "../osm/OsmSwitch";
 import { report } from "../report/live";
-import { ReportDialog } from "../report/ReportDialog";
-import { ExplorerHUD } from "../explore/controls/ExplorerHUD";
-import { YearNote } from "../campus/years/YearSlider";
 import "./map.css";
-
-const SheetPanel = lazy(() => import("../route/sheet/SheetPanel"));
 
 /** Printing keeps the answer the screen had: a sheet of paper is wide, and the desktop layout would draw a phone's panel anew, without what was typed in it. */
 const media = (q: string) => {
@@ -68,6 +41,8 @@ const media = (q: string) => {
 const useNarrow = media("(max-width: 640px)");
 /** Room under a stop's last line (px), less than the stack gap there, so the next line stays hidden. */
 const FOLD_PAD = 2, OPEN_PAD = 8;
+/** How long the note that something did not open stays (ms). */
+const MISSED = 5000;
 
 const back = backCloses(window);
 let shown = ui.get();
@@ -75,9 +50,13 @@ let shown = ui.get();
 const settled = () => (shown = still(shown, ui.get()));
 
 export function App() {
-  const s = useSyncExternalStore(ui.subscribe, settled);
+  const s = useSyncExternalStore(subscribe, settled);
   const narrow = useNarrow();
   const [settings, setSettings] = useState(false);
+  /** Something tapped did not come over the network (later/Apart.tsx): said for a moment. */
+  const [missed, setMissed] = useState(0), miss = (close: () => void) => () => (close(), setMissed((n) => n + 1));
+  useEffect(() => { if (missed) { const t = setTimeout(() => setMissed(0), MISSED); return () => clearTimeout(t); } }, [missed]);
+  const played = useSyncExternalStore(play.subscribe, () => play.get().status !== "off");
   /** Whether the search field holds text (its results are open while it does), and how to empty it. The text itself stays in
    *  SearchBar: held here, each typed letter drew the whole overlay again. */
   const [typed, setTyped] = useState(false), clearQ = useRef(() => {});
@@ -159,7 +138,7 @@ export function App() {
     setEdit(null);
     return true;
   };
-  const panel = spot ? <OsmPanel pick={spot} data={mapped.data!} />
+  const wanted = spot ? <OsmPanel pick={spot} data={mapped.data!} />
     : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} onRoom={s.route ? actions.pickRoom : setDirTo} />
     : person ? <StaffPanel key={person.url + person.name} person={person} onClose={() => setPerson(null)} />
     : pulse ? <PulsePanel picked={pulseAt} onPick={setPulseAt} onClose={() => setPulse(false)} onCourse={(c) => (setDirTo(null), setCourse(c))} />
@@ -174,7 +153,7 @@ export function App() {
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => setOff(from, dirTo)} />
     : near ? <NearestPanel s={s} asking={nearFrom} onAsk={setNearFrom} onClose={() => setNear(false)} onPick={(from, to) => (actions.route(from, to), setNear(false))} />
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />
-    : sheet ? <Suspense fallback={<Header title="Directions sheet" back={() => setSheet(null)} />}><SheetPanel s={s} to={sheet} onBack={() => setSheet(null)} /></Suspense>
+    : sheet ? <SheetPanel s={s} to={sheet} onBack={() => setSheet(null)} />
     : walks.from ? <ReachPanel s={s} r={walks} from={walks.from} />
     : s.place ? <PlacePanel key={spotKey(s.place)} place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} onSheet={() => setSheet(s.place)} />
     : s.shown ? <ShownPanel shown={s.shown} />
@@ -182,6 +161,8 @@ export function App() {
     : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow}
       onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onSheet={() => setSheet(s.building)} onFind={setDirTo} onCourse={setCourse} />
     : null;
+  // a panel opens once its code is in, with all it shows: opened empty, the card or sheet would jump to its size
+  const cardIn = useSettled(wanted?.type), sheetIn = useSettled(narrow && wanted ? BottomSheet : null), panel = cardIn && sheetIn ? wanted : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
   /** What the sheet shows: a new one opens at its own height again. A preview is one too, so a raised route card gives the map back. */
   const card = useMemo(() => ({}), [panel?.type, person, degree?.program, s.place, s.building?.id, preview]);
@@ -227,12 +208,18 @@ export function App() {
   /** While the user shares, something else may cover Meet: a chip says so and leads back (route/meet/MeetChip.tsx). */
   const covered = party.sharing && panel?.type !== MeetPanel;
   const backToMeet = () => cards.slice(0, cards.findIndex(([, close]) => close === meet.close)).forEach(([open, close]) => open && close());
-  const guarded = panel && <PanelGuard of={[card, course, event, person, degree, spot]} onClose={close}>{panel}</PanelGuard>;
+  const guarded = panel && <PanelGuard of={[card, course, event, person, degree, spot]} onClose={close}><Suspense>{panel}</Suspense></PanelGuard>;
   const reporting = useSyncExternalStore(report.subscribe, report.get);
   const layers: typeof cards = [[reporting, report.close], [party.ask, () => meet.setAsk(false)], [s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
     [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
   useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
-  if (s.explore) return <><ExplorerHUD game={s.explore} narrow={narrow} />{party.sharing && <MeetChip m={party} routed={false} onBack={() => (actions.setExplore(false), backToMeet())} explore />}</>;
+  if (s.explore) return (
+    <>
+      <Apart when onFail={miss(() => actions.setExplore(false))}><ExplorerHUD game={s.explore} narrow={narrow} /></Apart>
+      <Apart when={party.sharing}>{party.sharing && <MeetChip m={party} routed={false} onBack={() => (actions.setExplore(false), backToMeet())} explore />}</Apart>
+    </>
+  );
+  const osmOn = s.layers.osm && s.walk?.view !== "walk", years = s.year !== null || played;
 
   return (
     <>
@@ -246,61 +233,37 @@ export function App() {
           onNotices={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("notices"))}
           onNearest={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(true))}
           onMeet={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(false), setParkTo(null), reach.close(), actions.clearPlace(), actions.clearShown(), s.building && actions.selectBuilding(null), meet.start())} rowRef={searchRef} />
-        {(s.loading || s.error) && <Status s={s} />}
-        <YearNote s={s} />
-        {covered && <MeetChip m={party} routed={!!s.route} onBack={backToMeet} />}
+        {(s.loading || s.error || missed > 0 || (wanted && !panel)) && <Status error={s.error || (missed > 0 && "This did not open. Check your connection and try again.")} loading={s.loading || "Loading…"} />}
+        <Apart when={years}>{years && <YearNote s={s} />}</Apart>
+        <Apart when={covered}>{covered && <MeetChip m={party} routed={!!s.route} onBack={backToMeet} />}</Apart>
         <OfflineNotice o={s.offline} />
-        {s.layers.osm && s.walk?.view !== "walk" && <OsmNote />}
+        <Apart when={osmOn}>{osmOn && <OsmNote />}</Apart>
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{guarded}</VStack></Card>}
-        {s.dev && <DevPanel s={s} narrow={narrow} />}
+        <Apart when={s.dev}><DevPanel s={s} narrow={narrow} /></Apart>
       </VStack>
-      {s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}
+      <Apart when={s.building}>{s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}</Apart>
       <LocateMe s={s} bottom={narrow ? Math.min(s.insets.bottom, Math.max(0, innerHeight - s.insets.top - LOCATE_H - 8)) : null} />
-      {/* a graphics change loads models: a modal over everything, Settings too, until it is done (auto quality waits too, settings/graphics.ts) */}
-      <Dialog isOpen={s.switching !== null} onOpenChange={() => {}} purpose="required" width={320} padding={4}>
-        <ProgressBar label="Switching graphics…" value={(s.switching ?? 1) * 100} hasValueLabel />
-      </Dialog>
-      {narrow && (
-        // a route or a meeting closes only from its X: "form" stops a swipe at the peek instead of dropping it
-        // openingHeight is ours (patches/), spread as the component's types do not have it
+      <Apart when={s.switching !== null}><Switching done={s.switching} /></Apart>
+      {narrow && <Apart when={panel} onFail={miss(close)}>
+        {/* a route or a meeting closes only from its X: "form" stops a swipe at the peek instead of dropping it
+          * openingHeight is ours (patches/), spread as the component's types do not have it */}
         <BottomSheet isOpen={!!panel && !settings} onOpenChange={(o) => !o && close()} label="Details" hasScrim={false} height="hug"
           snapPoints={[open, fold].filter(Boolean).map((h) => `${h}px`)} {...{ openingHeight: open }} padding={4}
           purpose={panel?.type === MeetPanel || (s.route && !over && !course && !dates && !numbers && !event && !person && !degree && !spot) ? "form" : "info"}>
           <VStack ref={panelRef}>{guarded ?? <Text>Nothing picked</Text>}</VStack>
         </BottomSheet>
-      )}
-      <SettingsScreen s={s} isOpen={settings} onClose={() => setSettings(false)} narrow={narrow} />
-      <ReportDialog />
-      <MeetAsk m={party} narrow={narrow} />
+      </Apart>}
+      <Apart when={settings} onFail={miss(() => setSettings(false))}><SettingsScreen s={s} isOpen={settings} onClose={() => setSettings(false)} narrow={narrow} /></Apart>
+      <Apart when={reporting} onFail={miss(report.close)}><ReportDialog /></Apart>
+      <Apart when={party.ask} onFail={miss(() => meet.setAsk(false))}><MeetAsk m={party} narrow={narrow} /></Apart>
     </>
   );
 }
 
-function Status({ s }: { s: UIState }) {
-  return (
-    <Card elevation="low" padding={2} className="ui-status">
-      <HStack gap={2} vAlign="center">
-        {s.error ? <Text>{s.error}</Text> : <><Spinner size="sm" /><Text color="secondary">{s.loading}</Text></>}
-      </HStack>
-    </Card>
-  );
-}
-
-function FloorSwitcher({ b, floor, insets }: { b: NonNullable<UIState["building"]>; floor: string | null; insets: UIState["insets"] | null }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    ref.current?.querySelector('[aria-pressed="true"], [aria-checked="true"]')?.scrollIntoView({ block: "nearest" });
-  }, [floor]);
-  // phones: between the search and locate me over the sheet
-  const style = insets ? { top: insets.top + 8, maxHeight: Math.max(0, innerHeight - insets.top - insets.bottom - 16 - LOCATE_H) } : undefined;
-  return (
-    <Card elevation="med" padding={0.5} className="ui-floors" style={style}>
-      <VStack isScrollable ref={ref}>
-        <ToggleButtonGroup size={size} label={`${b.name} floors`} orientation="vertical" value={floor}
-          onChange={(v) => actions.showFloor(typeof v === "string" ? v : null)}>
-          {b.floors.map((f) => <ToggleButton key={f.id} value={f.id} label={`Floor ${f.level}`}>{f.level}</ToggleButton>)}
-        </ToggleButtonGroup>
-      </VStack>
-    </Card>
-  );
-}
+const Status = ({ error, loading }: { error: string | false; loading: string }) => (
+  <Card elevation="low" padding={2} className="ui-status">
+    <HStack gap={2} vAlign="center">
+      {error ? <Text>{error}</Text> : <><Spinner size="sm" /><Text color="secondary">{loading}</Text></>}
+    </HStack>
+  </Card>
+);

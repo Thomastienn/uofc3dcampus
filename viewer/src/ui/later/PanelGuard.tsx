@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from "react";
-import { Header } from "./Header";
+import { Header } from "../Header";
 
 interface Props { /** What is open: a change draws the panel again. */ of: readonly unknown[]; onClose: () => void; children: ReactNode }
 

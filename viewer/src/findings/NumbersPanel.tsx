@@ -9,11 +9,8 @@ import { Sources } from "../campus/facts/Sources";
 import { Header, size } from "../ui/Header";
 import { AwardList } from "./AwardList";
 import { FindingGroups, Parts } from "./FindingGroups";
-import { foundSources, groupsOf } from "./found";
+import { foundSources, groupsOf, NUMBERS } from "./found";
 import { inHand, useFound } from "./useFound";
-
-/** The link that opens it (App.tsx). */
-export const NUMBERS = "numbers";
 
 export function NumbersPanel({ onClose }: { onClose: () => void }) {
   const got = useFound("campus"), found = inHand(got), density = size === "lg" ? "spacious" : "balanced";
