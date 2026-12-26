@@ -151,7 +151,7 @@ Neutral white-and-gray surfaces with one warm accent and one blue position mark.
 
 **The Blue Is Position Rule.** Walker blue is reserved for the walker's position; no control uses it.
 
-**The Topic Hue Rule.** A topic keeps one hue everywhere: its map pin, its search row, its shortcut, its card section. Use the theme's paired tints (`--color-background-*` under `--color-icon-*`) through `Disc` (`viewer/src/ui/card/Disc.tsx`); a place's hue is its pin's (`HUES` in `SpotItem.tsx`, held to the pin CSS by a test). Food and coffee orange, washrooms, study and services purple, parking gray, events pink, courses blue, booking green, staff teal, dates red, busy and numbers cyan. Hue only says what kind of thing it is; a state (open, closed, full) is always said in words too.
+**The Topic Hue Rule.** A topic keeps one hue everywhere: its map pin, its search row, its shortcut, its card section. Use the theme's paired tints (`--color-background-*` under `--color-icon-*`) through `Disc` (`viewer/src/ui/card/Disc.tsx`); a place's hue is its pin's (`HUES` in `SpotItem.tsx`, held to the pin CSS by a test). Food, coffee and notices orange, washrooms, study and services purple, parking gray, events pink, courses blue, booking green, staff teal, dates red, busy and numbers cyan. Hue only says what kind of thing it is; a state (open, closed, full) is always said in words too.
 
 **The Answer First Rule.** A card opens on what people came for: open or closed, when, how long, how many. The rest waits in folds that say what is in them. Prefer an icon, a bar or a number to a sentence, and never hide a guess's dashes, a date or a source to save room.
 
