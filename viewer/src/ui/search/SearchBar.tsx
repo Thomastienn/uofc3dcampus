@@ -7,8 +7,9 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Settings } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { play } from "../../campus/years/play";
+import { boot } from "../../first/boot";
 import { CampusMenu } from "../CampusMenu";
 import { notePlaces } from "../../route/start/recent";
 import { size, touch } from "../Header";
@@ -29,7 +30,8 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef(""), listed = useRef("");
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(boot.typed); // before this field was here, in the page's own
+  useLayoutEffect(() => { if (boot.handOver(row.current!.parentElement!)) pending.current = q; }, []);
   // the field or a shortcut has the focus
   const [focus, setFocus] = useState(false), asks = (e: EventTarget | null) => e instanceof Element && !!e.closest("input, .ui-chips");
   useEffect(() => { clear.current = () => setQ(""); return () => onTyped(false); }, []); // Explore 3D takes this bar away, text and all
