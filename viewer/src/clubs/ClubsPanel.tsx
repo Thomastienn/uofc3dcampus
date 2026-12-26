@@ -65,7 +65,12 @@ export function ClubsPanel({ find, routed, onClose }: { find: string; routed: bo
       </VStack>
       {listed ? !!listed.length && <Rows rows={listed} peek /> : letters.map(([letter, rs], i) => <Rows key={letter} letter={letter} rows={rs} peek={!i} />)}
       {file !== undefined && listed && !listed.length && <Text color="secondary" data-peek="open">{rows.length ? `No club here is called “${q.trim()}”.` : "Could not load the clubs."}</Text>}
-      {file && <Text type="supporting">From <Link href={file.page} isExternalLink>Clubs Week</Link>{` and club events, ${readOn(file.read)}`}</Text>}
+      {file && (
+        <Text type="supporting">
+          Seen in the last year at <Link href={file.page} isExternalLink>Clubs Week</Link>{` or a club event, ${readOn(file.read)}. `}
+          What each does: <Link href={SU_LIST} isExternalLink>Students' Union list</Link>
+        </Text>
+      )}
     </VStack>
   );
 }
