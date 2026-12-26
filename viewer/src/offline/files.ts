@@ -22,8 +22,11 @@ export const kept = (path: string) => ROOT.includes(path) || DIRS.test(path);
 /** The file a page load of `path` gets: only "/" is the app, the plain pages (src/pages/) come from the network. */
 export const pageFile = (path: string) => (path === "/" ? "/index.html" : path);
 
+/** What only an opened building, a Graphics level above Very low or Explore asks for: saved when it is first fetched, as the models are. */
+const ASKED = /^\/(props\.json|bin\/(.+\.floors|feet|footing|scenery|under)\.bin|assets\/draco_.+)$/;
+
 /** Saved at install, so any build opens offline: the page, its code, and the map and campus every visit loads. */
-export const shell = (m: Manifest) => Object.keys(m.files).filter((p) => ROOT.includes(p) || /^\/(assets|bin)\//.test(p));
+export const shell = (m: Manifest) => Object.keys(m.files).filter((p) => (ROOT.includes(p) || /^\/(assets|bin)\//.test(p)) && !ASKED.test(p));
 
 /** A new build's cache from the last one's: unchanged files are copied, changed ones fetched again, gone ones dropped. */
 export function carryOver(old: Manifest, now: Manifest, saved: string[]) {

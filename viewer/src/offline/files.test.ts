@@ -16,10 +16,12 @@ test("stats count buildings by their floors' file and what is left to download",
   assert.deepEqual(s, { buildings: 1, bytes: 30, left: 4, todo: ["/bin/ICT.floors.bin"] });
 });
 
-test("bake input and debug output stay out, the shell has the page, code and map", () => {
+test("bake input and debug output stay out, the shell has the page, code and map, and not what only an opened building or more graphics needs", () => {
   assert.ok(kept("/models/AB/AB.glb") && kept("/campus.json") && kept("/assets/x-1.js"));
   assert.ok(!kept("/AB.json") && !kept("/raster_fit_check/a.png") && !kept("/osm_ground.json"));
-  assert.deepEqual(shell(m({ "/index.html": "", "/assets/a.js": "", "/bin/osm.bin": "", "/floors/AB/F1.json": "" })), ["/index.html", "/assets/a.js", "/bin/osm.bin"]);
+  const every = ["/index.html", "/assets/a.js", "/bin/AB.bin", "/bin/ground.bin", "/doors.json"], asked = ["/bin/AB.floors.bin", "/bin/under.bin", "/props.json", "/assets/draco_decoder-1.wasm", "/floors/AB/F1.json"];
+  assert.ok(asked.every(kept));
+  assert.deepEqual(shell(m(Object.fromEntries([...every, ...asked].map((p) => [p, ""])))), every);
 });
 
 test("opening the app is served from the cache, opening a plain page is not", () => {

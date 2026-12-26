@@ -2,7 +2,7 @@
 // dist/sw.js with that build's version in it, so a deploy that changes any file is a new worker the browsers pick up.
 
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { build } from "vite";
 import { kept, MANIFEST, type Manifest } from "../src/offline/files.ts";
@@ -12,6 +12,9 @@ const DIST = VIEWER + "dist";
 // the host compresses text on the wire (Cloudflare: gzip or brotli); pictures, models and our .bin are compressed already
 const TEXT = /\.(json|js|css|html|svg|txt)$/;
 const hash = (b: Buffer | string) => createHash("sha256").update(b).digest("hex").slice(0, 16);
+
+// shortcut: the map before it was split (bake/ground.ts), left in data/bin for older worktrees that link to it; drop this line when none does
+rmSync(DIST + "/bin/osm.bin", { force: true });
 
 const files: Manifest["files"] = {};
 for (const rel of readdirSync(DIST, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `${e.parentPath}/${e.name}`.slice(DIST.length))) {
