@@ -4,16 +4,14 @@ import { secondFinger } from "./secondFinger.ts";
 
 test("a button tapped while the joystick is held is clicked once; a lone tap is left to the browser", () => {
   const page = new EventTarget();
-  let clicks = 0, under: unknown;
-  const button = { closest: () => button, contains: (e: unknown) => e === button, click: () => clicks++ }, stick = { closest: () => null };
-  Object.assign(globalThis, { document: { elementFromPoint: () => under } });
-  const send = (type: string, touches: number, target: unknown) => {
-    const e = Object.assign(new Event(type, { cancelable: true }), { touches: { length: touches }, changedTouches: [{ target, clientX: 0, clientY: 0 }] });
+  let clicks = 0;
+  const button = { closest: () => button, click: () => clicks++ }, stick = { closest: () => null };
+  const send = (type: string, touches: number, target: unknown, clientY = 0) => {
+    const e = Object.assign(new Event(type, { cancelable: true }), { touches: { length: touches }, changedTouches: [{ identifier: target === button ? 1 : 0, target, clientX: 0, clientY }] });
     page.dispatchEvent(e);
     return e.defaultPrevented;
   };
   const stop = secondFinger(page);
-  under = button;
   send("touchstart", 1, button);
   assert.equal(send("touchend", 0, button), false);
   assert.equal(clicks, 0);
@@ -27,8 +25,7 @@ test("a button tapped while the joystick is held is clicked once; a lone tap is 
   assert.equal(clicks, 2);
   send("touchstart", 1, stick);
   send("touchstart", 2, button);
-  under = stick; // slid off the button
-  send("touchend", 1, button);
+  send("touchend", 1, button, 40); // scrolled the list the button is in
   assert.equal(clicks, 2);
   stop();
 });
