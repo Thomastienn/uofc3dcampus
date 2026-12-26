@@ -21,6 +21,7 @@ import { reach } from "../route/reach/live";
 import { play } from "../campus/years/play";
 import { OfflineNotice } from "../offline/OfflineNotice";
 import type { CourseRef } from "../courses/courses";
+import { busy } from "../courses/pulse/live";
 import type { OpenDegree } from "../courses/degrees/DegreeHits";
 import type { Kind } from "../dates/list";
 import type { Listed } from "../events/events";
@@ -82,8 +83,8 @@ export function App() {
   const [picked, setPicked] = useState<Listed | null>(null), event = dirTo ? null : picked;
   /** Someone of the staff directory picked in search, the same way; Show on the map closes their card. */
   const [person, setPerson] = useState<Person | null>(null);
-  /** How busy campus is, opened from its chip over whatever is open, and the half hour picked in it; a course picked in it shows over it. */
-  const [pulse, setPulse] = useState(false), [pulseAt, setPulseAt] = useState<number | null>(null);
+  /** How busy campus is, opened from its chip over whatever is open, or from the map mode's legend; a course picked in it shows over it. */
+  const { open: pulse } = useSyncExternalStore(busy.subscribe, busy.get), setPulse = busy.show;
   /** A degree picked in search, the same way, and the plan and year shown in it; a course picked in it shows over it, and Directions from that course over both. */
   const [chosen, setDegree] = useState<OpenDegree | null>(null), degree = dirTo ? null : chosen;
   /** The university's dates, opened the same way, and the kind shown; or its notices. */
@@ -141,7 +142,7 @@ export function App() {
   const wanted = spot ? <OsmPanel pick={spot} data={mapped.data!} />
     : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} onRoom={s.route ? actions.pickRoom : setDirTo} />
     : person ? <StaffPanel key={person.url + person.name} person={person} onClose={() => setPerson(null)} />
-    : pulse ? <PulsePanel picked={pulseAt} onPick={setPulseAt} onClose={() => setPulse(false)} onCourse={(c) => (setDirTo(null), setCourse(c))} />
+    : pulse ? <PulsePanel onClose={() => setPulse(false)} onCourse={(c) => (setDirTo(null), setCourse(c))} />
     : degree ? <DegreePanel key={degree.program.code} open={degree} onOpen={setDegree} onClose={() => setDegree(null)} onCourse={setCourse} />
     : dates === "notices" ? <NoticesPanel onClose={() => setDates(null)} />
     : dates ? <DatesPanel kind={dates.kind} onKind={(kind) => setDates({ kind })} onClose={() => setDates(null)} />
@@ -227,7 +228,7 @@ export function App() {
         <SearchBar s={s} onTyped={setTyped} clear={clearQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onNumbers={onNumbers} onCourse={(c) => (setPulse(false), setDegree(null), setNumbers(false), setPerson(null), setDates(null), setDirTo(null), setCourse(c))}
           onEvent={(e) => (setCourse(null), setDegree(null), setNumbers(false), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setPicked(e))}
           onPerson={(p) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPulse(false), setDates(null), setDirTo(null), setPerson(p))}
-          onPulse={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setDates(null), setPulseAt(null), setPulse(true))}
+          onPulse={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setDates(null), setPulse(true))}
           onDegree={(d) => (setCourse(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setDegree(d))}
           onDates={(kind) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates({ kind }))}
           onNotices={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("notices"))}

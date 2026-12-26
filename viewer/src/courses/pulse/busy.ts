@@ -1,0 +1,59 @@
+// How busy each building and hall probably is, half hour by half hour (data/busy.json, scripts/build_busy.py): our guess from the
+// class timetable, as nobody counts people there. This works out which half hour is shown and what the guess says of it.
+import { academicDay, classesOff, type AcademicDates } from "../../campus/facts/hours/academic.ts";
+import { campusClock, campusIso } from "../../campus/facts/hours/hours.ts";
+import { readOn, type FactSource } from "../../campus/facts/sources.ts";
+import type { Credit } from "../../map/places/amenities.ts";
+import { addCredits } from "../../ui/store.ts";
+import { plusDays } from "../courses.ts";
+import { HALVES, OPENS } from "./pulse.ts";
+
+/** Monday to Friday: a digit per half hour from 8:00 to 22:00, ninths of the place's own busiest time. */
+type Days = string[];
+/** Of past terms guessed the same way: the share of half hours with the right level, two levels off, and right by always saying the place's commonest. */
+export interface Score { right: number; off: number; same: number }
+/** peaks: each weekday's half hour with most students in class, from midnight. odds: how often such a guess was right, in tens (8 is 80%).
+ *  halls: `wide` 3 where most people pass; at: x, z, x, z... on floors[floor]. */
+export interface Busy {
+  formatVersion: 1; term: string; from: string; to: string; made: string; credits: (Credit & { read: string })[]; peaks: number[];
+  tested: { terms: string[]; halls: Score; buildings: Score };
+  buildings: Record<string, { days: Days; odds: Days }>;
+  floors: string[];
+  halls: { floor: number; wide: number; at: number[]; days: Days }[];
+}
+/** The half hour shown, from midnight. live: it is the one now. */
+export interface When { date: string; slot: number; live: boolean }
+
+/** Monday 0 to Friday 4; -1 on a weekend, which has too few classes to guess from. */
+const weekday = (date: string) => { const d = new Date(date + "T00:00Z").getUTCDay(); return d > 5 ? -1 : d - 1; };
+/** A place's digits that day, one for each half hour; none on a weekend. */
+export const barsOf = (days: Days, date: string) => [...(days[weekday(date)] ?? "")].map(Number);
+/** 0 quiet, 1 steady, 2 busy (pulse.ts LEVELS). */
+export const levelOf = (digit: number) => Math.min(2, Math.floor(digit / 3));
+/** The level then; undefined where nothing is known. */
+export const levelAt = (days: Days, { date, slot }: Omit<When, "live">) => {
+  const digit = barsOf(days, date)[slot - OPENS];
+  return digit === undefined ? undefined : levelOf(digit);
+};
+
+/** Now on a day with classes, else the next one (today's own before 8:00 and after 22:00) at its busiest; null when the term has none left. */
+export function whenAt(b: Busy, a: AcademicDates | null, now: Date): When | null {
+  const today = campusIso(now).slice(0, 10), slot = Math.floor(campusClock(now).min / 30);
+  for (let d = today > b.from ? today : b.from; d <= b.to; d = plusDays(d, 1)) {
+    if (weekday(d) < 0 || classesOff(academicDay(a, d))) continue;
+    const live = d === today && slot >= OPENS && slot < OPENS + HALVES;
+    return { date: d, slot: live ? slot : b.peaks[weekday(d)], live };
+  }
+  return null;
+}
+
+const inTen = (share: number) => `${Math.round(share * 10)} in 10`;
+/** How the guess is made and how good it is. */
+export const guessWhy = ({ tested: { terms, buildings, halls } }: Busy) =>
+  `Worked out from class times and sizes, and where such courses met before. Nobody counts people here, so how many come and how they walk is assumed. With the real rooms of ${terms.join(" and ")} in place of guessed ones, the level was the same ${inTen(buildings.right)} times for buildings and ${inTen(halls.right)} for halls.`;
+export const busySource = (b: Busy): FactSource => ({ what: "How busy it is", kind: "guess", source: b.credits[0].source, url: b.credits[0].url, date: readOn(b.credits[0].read), note: guessWhy(b) });
+
+let file: Promise<Busy | null> | undefined;
+/** Fetched once; null when the network is down, and tried again on the next open. */
+export const loadBusy = () =>
+  (file ??= fetch("/busy.json").then((r) => r.json() as Promise<Busy>).then((f) => (addCredits(f.credits), f)).catch(() => ((file = undefined), null)));

@@ -8,6 +8,8 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Accessibility, Building2, DoorOpen, Info, LampDesk, Navigation, SquareParking } from "lucide-react";
 import { ClassesHere, useClasses } from "../../courses/ClassesHere";
 import type { CourseRef } from "../../courses/courses";
+import { busySource } from "../../courses/pulse/busy";
+import { BusyFold, useBusy } from "../../courses/pulse/BusyFold";
 import { LibraryBody, useLibraryHours } from "../../libraryhours/LibraryToday";
 import { BUILDINGS, INSIDE, isLibrary } from "../../libraryhours/map";
 import { libraryOf, liveRow, type Live } from "../../libraryhours/place";
@@ -101,7 +103,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
   const library = libraryOf(useLibraryHours(isLibrary({ building: b.id })), { building: b.id }), mine = library && unitAt(library.unit, at);
   const lib = library && mine && mine.state !== "unknown" ? { ...library, state: mine } : undefined, state = lib?.state ?? door;
   const listed = facts?.hoursUpdated?.replace("Updated ", "");
-  const classes = useClasses(b.id, at);
+  const classes = useClasses(b.id, at), busy = useBusy(b.id);
   const about = !!(f?.address || f?.number || f?.completion || f?.architect?.length || f?.contractor?.length || f?.url || buildingAbout(ui.get().osm?.buildings[b.id]?.tags).length);
   const { osm } = ui.get(), access = buildingAccess(osm, b.id), own = osm?.buildings[b.id], mapped = buildingAbout(own?.tags);
   // on a day it is closed, past weeks say nothing of now
@@ -111,6 +113,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
     ...(facts && f ? sourcesOf(facts, f, lib?.live) : []),
     ...(usually ? [usualSource(usually)] : []),
     ...(classes ? [classes.source] : []),
+    ...(busy ? [busySource(busy.file)] : []),
     ...(access.from.length ? [osmRow(access.from, "Accessibility", "fact", "Only what volunteers have mapped: there may be more.")] : []),
     ...(mapped.length ? [osmRow([own as OsmFact], mapped.map(([label]) => label).join(", "))] : []),
     ...((selected ? [selected] : b.floors).some((x) => x.guessedStairs) ? [GUESSED_STAIRS] : []),
@@ -140,6 +143,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
               <OccupancySection b={b} closed={state.state === "closed"} usually={usually} onFind={onFind} />
             </Fold>
           )}
+          {busy && <BusyFold here={busy} />}
           {!!f?.inside?.length && (
             <Fold value="inside" icon={Building2} hue="orange" title="What’s inside" hint={firstOf(f.inside)}>
               <List density="compact" edge="flush">{f.inside.map((u) => {

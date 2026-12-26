@@ -11,6 +11,7 @@ export const GROUPS = { life: "Campus life", land: "Buildings and land" } as con
 export const MAP_MODES = {
   none: ["Normal", "The map as it is", null],
   open: ["Open now", "Which buildings are open", "life"],
+  busy: ["How busy", "How busy each place is", "life"],
   study: ["Study spots", "Study spots listed in each building", "life"],
   food: ["Food", "Food and coffee spots listed in each building", "life"],
   seats: ["Seats", "Classroom seats in each building", "life"],
@@ -41,6 +42,8 @@ const FACULTIES: Record<string, string> = {
   Arts: "#e8804a", Science: "#3d7dd8", Engineering: "#b8323f", Education: "#8a4fc0", Business: "#1f9e8f", Law: "#8d6238",
   Kinesiology: "#f2c53d", "Social Work": "#e58fc0", "Veterinary Medicine": "#7cb342",
 };
+/** Quiet, steady, busy, as a traffic map's: the busy ones stand out by day and by night. The How busy? chart has them too. */
+export const BUSY = ["#5fb8ad", "#f2a93b", "#d8372c"];
 const SEVERAL = "#2b3247";
 const LATER = "#f2b33d";
 /** The groups of buildings joined indoors, the largest first: three at most today, six in a past year (1969). */
@@ -90,6 +93,8 @@ export interface Facts {
   found?: FoundIndex["modes"] | null;
   /** The buildings joined indoors (UIState.joined). */
   joined?: string[][] | null;
+  /** 0 quiet to 2 busy (UIState.busy). */
+  busy?: Record<string, number>;
   inside: (b: string) => string[] | undefined; count: (m: "study" | "food" | "seats", b: string) => number | undefined;
 }
 /** A building's colour in mode `m`; null: it keeps its own look. */
@@ -98,6 +103,7 @@ export function colorOf(m: MapMode, b: string, f: Facts): string | null {
     const i = f.joined?.findIndex((g) => g.includes(b)) ?? -1;
     return i < 0 ? null : JOINED[i % JOINED.length];
   }
+  if (m === "busy") return BUSY[f.busy?.[b] ?? -1] ?? UNKNOWN;
   if (m === "open") return { open: OPEN, closed: CLOSED, unknown: UNKNOWN }[f.state(b)];
   if (m === "year") return pick(YEARS, yearBuilt(b, f.dates(b), f.name(b)));
   if (m === "study") return pick(STUDY, f.count(m, b));
@@ -123,6 +129,7 @@ export function lotColor(kinds: Pick<LotKind, "public">[]): string {
 export function legend(m: MapMode, later = "3:30 p.m.", found?: FoundIndex["modes"] | null): Row[] {
   const none = { color: UNKNOWN, label: "None listed" };
   if (isFound(m)) return [...(found?.[m] ? foundClasses(found[m]).reverse() : []), { color: UNKNOWN, label: "Not known" }];
+  if (m === "busy") return [...["Quiet", "Steady", "Busy"].map((label, i) => ({ color: BUSY[i], label })).reverse(), { color: UNKNOWN, label: "Not known" }];
   if (m === "open") return [{ color: OPEN, label: "Open" }, { color: CLOSED, label: "Closed" }, { color: UNKNOWN, label: "Hours not known" }];
   if (m === "year") return [...YEARS, { color: UNKNOWN, label: "Year not known" }];
   if (m === "height") return [...HEIGHTS].reverse();

@@ -136,6 +136,7 @@ def main():
             ("Class times and sizes", term["credits"][0]["source"], term["credits"][0]["url"], term["from"]),
             ("Where classes met from winter 2015 to winter 2024", *(lists["credits"][0][k] for k in ("source", "url")), lists["fetched"]),
             ("Where classes met in winter 2016 and fall 2017", "University of Calgary class search, as a student copied it in 2017", "https://github.com/ttoocs/uofc-scraper", searches))],
+        "peaks": [int(k) + busy_walk.OPENS for k in np.tensordot(students, on, 1).argmax(1)],
         "tested": {"terms": [past_lists.name(t) for t in check.TERMS], "halls": tested["halls"], "buildings": tested["buildings"], "odds": tested["sure"]},
         "buildings": {places[i]: {"days": ninths(people[i]), "odds": ["".join(str(says(x)) for x in day) for day in share[k].reshape(5, -1)]} for k, i in enumerate(judged)},
         "floors": floors,
