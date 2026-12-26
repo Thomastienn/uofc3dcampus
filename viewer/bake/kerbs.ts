@@ -1,5 +1,5 @@
 // The kerbs along the campus roads and car parks (src/map/ground/kerb/): data/osm_ground.json -> data/bin/kerbs.bin, and
-// how high the trees and furniture of osm.bin beside them stand -> data/bin/stands.json. Squares of
+// how high the trees and furniture of osm.bin beside them stand -> data/bin/stands.bin. Squares of
 // SQUARE m, so a stone 16 cm wide keeps its shape in the file's 16-bit positions. Seconds. Run after bake.ts, whose osm.bin ends the paths at them.
 import { differenceD, EndType, FillRule, inflatePathsD, JoinType, unionD, type PathsD } from "clipper2-ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -53,7 +53,7 @@ const { buffer, byteOffset, byteLength } = gunzipSync(readFileSync(DATA + "bin/o
 const { head: { trees, props } } = parseBin<{ trees: number[]; props?: Record<string, number[]> }>(buffer.slice(byteOffset, byteOffset + byteLength) as ArrayBuffer);
 const places = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1] }));
 const up = stands([...places(trees, 4), ...Object.values(props ?? {}).flatMap((a) => places(a, 3))], [...squares.values()].map((m) => m.stone), [...squares.values()].map((m) => m.bank), land.y);
-writeFileSync(DATA + "bin/stands.json", JSON.stringify(up));
+writeFileSync(DATA + "bin/stands.bin", gzipSync(binWriter().pack({ stands: up }), { level: 9 })); // a header only: every file in bin/ is read as one
 console.log("stands", Object.keys(up).length, "trees and things on a bank or a kerb");
 const tris = (k: "stone" | "bank") => [...squares.values()].reduce((n, m) => n + m[k].pos.length / 9, 0);
 console.log("kerbs", (gz.length / 2 ** 20).toFixed(2), "MB gzipped,", runs.length, "runs,", tris("stone"), "+", tris("bank"), "triangles (stones + banks) in", squares.size, "squares,", patch.pos.length / 9, "at the corners");

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { once, readBin, type Part } from "../../bin";
+import { readBin, type Part } from "../../bin";
 import { loadGlb } from "../../campus/exterior";
 import { loadCarKinds, loadModels } from "../../campus/model";
 import { onYearCars } from "../../campus/years/past";
@@ -41,7 +41,6 @@ const grouped = (k: string) => GROUPS.some(([, re]) => re.test(k));
 interface At { x: number; z: number; turn: number; size?: number; color?: THREE.Color; y?: number }
 /** 0..1 per spot: a copy draws at a level while this is under the share Graphics gives (quality.ts), so a lower level shows a subset of a higher one. */
 const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
-const stands = once<Stands>("/bin/stands.json");
 /** Tree kinds life/nature/trees.ts flowers in spring, as lifeBloom 1, 2. */
 const BLOOM = ["crabapple", "schubert_chokecherry"];
 
@@ -75,7 +74,7 @@ export async function loadMap(st: Stage) {
   const m = new THREE.Object3D();
   /** What stands on a kerb or its bank, while they show. */
   let raised: Stands = {};
-  const raise = async () => void (raised = kerbsShow(st) ? await stands().catch((e) => (console.warn("nothing raised beside the kerbs", e), {})) : {});
+  const raise = async () => void (raised = kerbsShow(st) ? await readBin<{ stands: Stands }>("/bin/stands.bin").then((b) => b.head.stands, (e) => (console.warn("nothing raised beside the kerbs", e), {})) : {});
   /** The height over the terrain of a thing that stands at y on the map's fills. */
   const over = (x: number, z: number, y: number) => Math.max(y, raised[standKey(x, z)] ?? -Infinity);
   await raise();
