@@ -28,6 +28,7 @@ CALENDAR = "https://suuofc.campuslabs.ca/engage/events.ics"
 MONTHS = 12  # a club not seen for this long is left out
 LEAST = 60  # a week's sheets name some 160 to 290 clubs: fewer is a page that changed
 SMALL = set("the of and at for in on club society association chapter student students undergraduate team fraternity ucalgary university calgary uofc uc".split())
+GROUP = re.compile(r"\b(club|society|association|network|team|alliance|collective|initiative|foundation|council|union|group|program|project|chapter|calgary)\b", re.I)
 CALLED = {"CJSW Radio": "cjsw", "Chacmool (archaeology club)": "chacmoolarchaeology", "Verbatim (linguistics club)": "verbatimlinguistics"}  # places_clubs.py name -> key() of the SU's
 NOT_CLUBS = re.compile(r"^(table number|club name|north courtyard|south courtyard|ordered by|yellow|reserved|su\b.*(table|booth)|students' union( clubs)?$|bmo\b)", re.I)
 
@@ -67,7 +68,7 @@ def filler(word):
 def key(name):
     """What two spellings of one club share."""
     s = unicodedata.normalize("NFKD", re.sub(r"\([^)]*\)| in support of .*", "", name)).lower()
-    words = re.findall(r"[a-z0-9]+", re.sub(r"['\u0300-\u036f]", "", s).replace("u of c", "").replace("uof c", "").replace("uofc", ""))
+    words = ["to" if w == "2" else w for w in re.findall(r"[a-z0-9]+", re.sub(r"['\u0300-\u036f]", "", s).replace("u of c", "").replace("uof c", "").replace("uofc", ""))]
     return "".join(w for w in words if not filler(w)) or "".join(words)
 
 
@@ -97,9 +98,9 @@ def recent(seen, today):
 
 
 def people(tabled, others):
-    """The tabled names that may be a person's: two bare words, seen once and by no other source. A sheet has had one."""
+    """The tabled names that may be a person's: two bare words, neither a club's, seen once and by no other source. A sheet has had one."""
     all_ = [key(n) for n, _ in tabled + others]
-    return {n for n, _ in tabled if re.fullmatch(r"[A-Z][a-z]+ [A-Z][a-z]+", n) and all_.count(key(n)) < 2}
+    return {n for n, _ in tabled if re.fullmatch(r"[A-Z][a-z]+ [A-Z][a-z]+", n) and not GROUP.search(n) and all_.count(key(n)) < 2}
 
 
 def week(page):

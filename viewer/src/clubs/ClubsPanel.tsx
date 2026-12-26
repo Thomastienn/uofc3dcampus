@@ -36,14 +36,12 @@ export function ClubsPanel({ find, routed, onClose }: { find: string; routed: bo
       <VStack gap={2} data-peek>
         <Header title="Student clubs" sub={clubs.length ? `${clubs.length} seen in the last year` : undefined} onClose={onClose} />
         <TextInput size={size} width="100%" label="Search the clubs" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name or subject" value={q} onChange={setQ} />
+        {!routed && !q.trim() && !!places.length && <Button size={size} label="Show rooms on map" icon={<MapPinned size={18} />} onClick={() => (actions.clearPlace(), actions.showAll(CLUB))} />}
       </VStack>
       {!!rooms.length && (
-        <VStack gap={2} data-peek="open">
-          <List density="compact" header={<Heading level={3}>With a room</Heading>}>
-            {rooms.map((r) => <SpotItem key={r.placeId ?? r.name} r={r} onPick={() => (notePlaces([r]), actions.pickRoom(r))} />)}
-          </List>
-          {!routed && !q.trim() && <Button size={size} label="Show all on map" icon={<MapPinned size={18} />} onClick={() => (actions.clearPlace(), actions.showAll(CLUB))} />}
-        </VStack>
+        <List density="compact" header={<Heading level={3}>With a room</Heading>} data-peek="open">
+          {rooms.map((r) => <SpotItem key={r.placeId ?? r.name} r={r} onPick={() => (notePlaces([r]), actions.pickRoom(r))} />)}
+        </List>
       )}
       {!!others.length && (
         <List density="compact" header={<Heading level={3}>No room listed</Heading>} data-peek={rooms.length ? undefined : "open"}>

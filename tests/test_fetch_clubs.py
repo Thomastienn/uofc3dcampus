@@ -29,6 +29,7 @@ def test_names_reads_both_kinds_of_sheet():
 
 
 def test_merge_joins_spellings_and_keeps_different_clubs():
+    assert fc.key("Undergraduate Access 2 Justice") == fc.key("Undergraduate Access-to-Justice")
     rows = [("Univeristy of Calgary Trivia Club", "2026-09"), ("University of Calgary Trivia Club", "2026-09"), ("Trivia Club", "2026-01"),
             ("Hong Kong Stundents' Association", "2026-09"), ("Hong Kong Students' Association", "2026-09"),
             ("Biology Students' Association", "2026-01"), ("Biomechanics Student Association", "2026-01")]
@@ -49,13 +50,14 @@ def web(monkeypatch):
 
 def test_the_list_follows_the_clubs(web):
     _, clubs = web
-    clubs += ["Ann Example", "Best Buddies", "CJSW"]
+    clubs += ["Ann Example", "Vegan Club", "Best Buddies", "CJSW"]
     old = {"clubs": [{"name": "Gone Club", "seen": "2025-12"}, {"name": "January Club", "seen": "2026-01"}, {"name": "Best Buddies", "seen": "2026-01"}]}
     got = {c["name"]: c for c in fc.read_clubs(old, TODAY)["clubs"]}
     assert "Gone Club" not in got, "a year without a sign of it"
     assert got["January Club"]["seen"] == "2026-01"
     assert got["Late Night Knitters"]["seen"] == "2026-12", "hosts an event"
     assert "Ann Example" not in got, "a person's name, on one sheet only"
+    assert "Vegan Club" in got, "a club's name, though on one sheet only"
     assert got["Best Buddies"]["seen"] == "2026-09"
     assert got["CJSW"]["place"] == "CJSW Radio"
 

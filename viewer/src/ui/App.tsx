@@ -170,8 +170,6 @@ export function App() {
   /** Phones: the sheet's stops (px), 0 for none. `open`: down to the panel's last [data-peek="open"] part, the height it opens at, so
    *  the map stays readable. `fold`: down to its first [data-peek] part (a route's header and summary). */
   const [stops, setStops] = useState({ card, open: 0, fold: 0 });
-  // another card starts at its top, not where the last one was scrolled to
-  useLayoutEffect(() => { for (let e = panelRef.current?.parentElement; e; e = e.parentElement) if (e.scrollTop) e.scrollTop = 0; }, [card]);
   const { open, fold } = stops.card === card ? stops : { open: 0, fold: 0 };
   // tell the scene which screen edges the overlay covers, so the camera centres in the rest
   useLayoutEffect(() => {

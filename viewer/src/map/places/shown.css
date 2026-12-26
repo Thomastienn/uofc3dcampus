@@ -7,7 +7,6 @@
   gap: var(--spacing-0-5);
   translate: 0 calc(-50% - 0.5rem);
   pointer-events: none;
-  z-index: 1000000000 !important; /* over the buildings' tags, whose own the renderer sets by distance */
 }
 .shown-pin::after {
   content: "";
