@@ -108,6 +108,9 @@ eye-kerb-corner-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=
 eye-kerb-low-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-52,-389,5,12,240 the same from beside the kerb: a lit top, a shaded face, the pan and its dark line, joints; the lawn comes up to its back
 eye-kerb-red-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-169,-64,8,14,130 the MacEwan Hall loop's red kerbs (paint/seen.ts): the red is on the stone's top and face, not on the road
 eye-kerb-bus-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=205,212,9,14,120 the bus terminal's hatched kerb: yellow on the stone, hatching on the road up to it
+eye-kerb-lamp-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=115.5,-309.8,7,12,60 a street lamp behind a kerb: its foot stood 30 cm under the bank
+eye-kerb-sign-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=103.3,-302.4,6,12,150 a stop sign behind a kerb: it stands on the bank, not in it
+eye-kerb-tree-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-106.9,123.3,7,12,20 a tree behind a kerb: its root flare is over the bank
 eye-plaza-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-57.7,82,12,8,300 a square: slabs with joints, benches that stand on it, spruces
 eye-path-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=56,-46,12,8,60 a path through a lawn: joints, a crisp edge, grass
 eye-road-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-58,-394.5,12,8,255 asphalt, kerbs and verges; cars stand on the road
