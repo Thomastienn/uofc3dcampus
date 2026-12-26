@@ -1,5 +1,5 @@
 // What a change to the look costs: the time of a High frame at the eye-*-jul views of visual-cases.txt, on two builds in turns.
-// usage: node viewer/scripts/frame-time.mjs before=<app url> after=<app url> [ROUNDS=5] [GPU=nvidia] [ONLY=eye-road-jul,eye-lawn-jul] [W=1600 H=900]
+// usage: node viewer/scripts/frame-time.mjs before=<app url> after=<app url> [ROUNDS=5] [GPU=nvidia] [QUALITY=low] [ONLY=eye-road-jul,eye-lawn-jul] [W=1600 H=900]
 // On the Intel GPU unless GPU=nvidia, as desktop browsers use it. One sample is the median of 40 frames, the camera turning, each
 // waited for until the GPU is done with it; the builds alternate every round. Start each app first (dev-up.sh).
 // It takes both browser slots of shot.sh, so nothing else draws meanwhile.
@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const puppeteer = createRequire(new URL("../../city/web/package.json", import.meta.url))("puppeteer-core");
 
-const { ROUNDS = 5, GPU = "intel", ONLY, W = 1600, H = 900, FRAME_TIME_LOCKED } = process.env;
+const { ROUNDS = 5, GPU = "intel", QUALITY = "high", ONLY, W = 1600, H = 900, FRAME_TIME_LOCKED } = process.env;
 if (!FRAME_TIME_LOCKED) {
   const slot = (n) => `${process.env.XDG_RUNTIME_DIR ?? "/tmp"}/campusfinder-shot.${n}`;
   const { status } = spawnSync("flock", [slot(1), "flock", slot(2), process.execPath, fileURLToPath(import.meta.url), ...process.argv.slice(2)], { stdio: "inherit", env: { ...process.env, FRAME_TIME_LOCKED: "1" } });
@@ -33,7 +33,7 @@ try {
     const p = await b.newPage();
     p.on("pageerror", (e) => console.log(name, `PAGE ERROR ${e.message}`));
     await p.setViewport({ width: +W, height: +H });
-    await p.goto(`${url}/${cases[0].page.replace("?shot", "?dev&shot")}#cam=${cases[0].cam}`);
+    await p.goto(`${url}/${cases[0].page.replace("?shot", "?dev&shot").replace("quality=high", `quality=${QUALITY}`)}#cam=${cases[0].cam}`);
     await p.waitForFunction("document.documentElement.dataset.ready", { timeout: 280000, polling: 500 });
     const s = await p.evaluate(async () => {
       const { scene, campus, exteriors } = cf.raw; // ?dev draws the navigation graph and the floors behind every model
