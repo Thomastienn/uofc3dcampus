@@ -10,7 +10,7 @@ import { LOCATE_H, LocateMe } from "./LocateMe";
 import { Apart } from "./later/Apart";
 import { useSettled } from "./later/later";
 import { PanelGuard } from "./later/PanelGuard";
-import { BottomSheet, BuildingPanel, CoursePanel, DatesPanel, DegreePanel, DevPanel, DirectionsPanel, EventPanel, ExplorerHUD, FloorSwitcher, MeetAsk, MeetChip, MeetPanel, NearestPanel, NoticesPanel, NumbersPanel, OsmNote, OsmPanel, PlacePanel, PulsePanel, ReachPanel, ReportDialog, RoutePanel, SettingsScreen, SheetPanel, ShownPanel, StaffPanel, Switching, WhereToPark, YearNote } from "./later/parts";
+import { BottomSheet, BuildingPanel, ClubsPanel, CoursePanel, DatesPanel, DegreePanel, DevPanel, DirectionsPanel, EventPanel, ExplorerHUD, FloorSwitcher, MeetAsk, MeetChip, MeetPanel, NearestPanel, NoticesPanel, NumbersPanel, OsmNote, OsmPanel, PlacePanel, PulsePanel, ReachPanel, ReportDialog, RoutePanel, SettingsScreen, SheetPanel, ShownPanel, StaffPanel, Switching, WhereToPark, YearNote } from "./later/parts";
 import { subscribe } from "./paced";
 import { sheetStop } from "./sheetStop";
 import { SearchBar } from "./search/SearchBar";
@@ -87,8 +87,8 @@ export function App() {
   const { open: pulse } = useSyncExternalStore(busy.subscribe, busy.get), setPulse = busy.show;
   /** A degree picked in search, the same way, and the plan and year shown in it; a course picked in it shows over it, and Directions from that course over both. */
   const [chosen, setDegree] = useState<OpenDegree | null>(null), degree = dirTo ? null : chosen;
-  /** The university's dates, opened the same way, and the kind shown; or its notices. */
-  const [dates, setDates] = useState<{ kind: Kind | null } | "notices" | null>(null);
+  /** The university's dates, opened the same way, and the kind shown; or its notices; or the student clubs, and what they are searched for. */
+  const [dates, setDates] = useState<{ kind: Kind | null } | { club: string } | "notices" | null>(null);
   useEffect(() => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null)), [s.place, s.building?.id, !s.route, s.shown]);
   /** Campus in numbers, opened from its chip under the search field, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
   const [numbers, setNumbers] = useState(false);
@@ -146,6 +146,7 @@ export function App() {
     : pulse ? <PulsePanel onClose={() => setPulse(false)} onCourse={(c) => (setDirTo(null), setCourse(c))} />
     : degree ? <DegreePanel key={degree.program.code} open={degree} onOpen={setDegree} onClose={() => setDegree(null)} onCourse={setCourse} />
     : dates === "notices" ? <NoticesPanel onClose={() => setDates(null)} />
+    : dates && "club" in dates ? <ClubsPanel key={dates.club} find={dates.club} routed={!!s.route} onClose={() => setDates(null)} />
     : dates ? <DatesPanel kind={dates.kind} onKind={(kind) => setDates({ kind })} onClose={() => setDates(null)} />
     : numbers ? <NumbersPanel onClose={() => setNumbers(false)} />
     : event ? <EventPanel event={event} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
@@ -233,6 +234,7 @@ export function App() {
           onDegree={(d) => (setCourse(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setDegree(d))}
           onDates={(kind) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates({ kind }))}
           onNotices={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("notices"))}
+          onClubs={(club) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates({ club }))}
           onNearest={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(true))}
           onMeet={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(false), setParkTo(null), reach.close(), actions.clearPlace(), actions.clearShown(), s.building && actions.selectBuilding(null), meet.start())} rowRef={searchRef} />
         {(s.loading || s.error || missed > 0 || (wanted && !panel)) && <Status error={s.error || (missed > 0 && "This did not open. Check your connection and try again.")} loading={s.loading || "Loading…"} />}

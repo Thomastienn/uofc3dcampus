@@ -16,7 +16,7 @@ Changing what users see or what the data says: read `PRODUCT.md` first (sourcing
 ## Scope and content
 
 - Focus on the University of Calgary **main campus**. Other sites (Foothills, Spy Hill, etc.) are fine to add when the cost is low.
-- Keep the app and models neutral: no political, religious, offensive or advertising content, and no personal opinions. This applies when replicating real signage, text or decor too. Permanent signs fixed to a building are not advertising: draw them as they are, company, donor and sponsor names and logos included.
+- Keep the app and models neutral: no political, religious, offensive or advertising content, and no personal opinions. This applies when replicating real signage, text or decor too. Permanent signs fixed to a building are not advertising: draw them as they are, company, donor and sponsor names and logos included. Student clubs are all listed by name, religious and political ones too: leaving some out would not be neutral (owner's decision, 2026-12-26).
 
 ## Sources and licensing
 

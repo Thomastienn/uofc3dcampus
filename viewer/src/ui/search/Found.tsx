@@ -7,6 +7,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { MapPinned } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, type RefObject } from "react";
 import { BookHits, useBookHits } from "../../booking/BookHits";
+import { ClubHits, useClubHits } from "../../clubs/ClubHits";
 import { CourseHits, useCourses } from "../../courses/CourseHits";
 import type { CourseRef } from "../../courses/courses";
 import { DegreeHits, useDegreeHits, type OpenDegree } from "../../courses/degrees/DegreeHits";
@@ -25,19 +26,19 @@ import { actions, hitKey, isSpot, spotName, type Hit, type UIState } from "../st
 import { aboveSubject, norm, nothingMatches } from "./results";
 
 /** What a result that is no place opens. */
-export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void }
+export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void; onClubs: (q: string) => void }
 
 /** Drawn with nothing typed too, showing nothing: it keeps the lists it has read. rows: where the results are; listed: the query they are for;
  *  pending: the query Enter was pressed on before they were. */
-export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCourse, onEvent, onPerson, onDegree, onDates, onNotices }: Opens & { s: UIState; q: string; setQ: (q: string) => void; done: () => void; onPick: (h: Hit) => void; rows: RefObject<HTMLDivElement | null>; listed: RefObject<string>; pending: RefObject<string> }) {
+export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCourse, onEvent, onPerson, onDegree, onDates, onNotices, onClubs }: Opens & { s: UIState; q: string; setQ: (q: string) => void; done: () => void; onPick: (h: Hit) => void; rows: RefObject<HTMLDivElement | null>; listed: RefObject<string>; pending: RefObject<string> }) {
   // search scores ~20k rooms (search.ts): the field updates at once, the list when React has time, the first one too
   const dq = useDeferredValue(q, "");
   // deferred too, so a store update while the campus loads does not score the old query again at once
   // nothing typed: null, or each store write would draw this a second time
   const ds = useDeferredValue(norm(q) ? s : null);
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
-  const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq), notices = asksNotices(dq);
-  const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.hint ? 1 : 0) + degrees.hits.length + (degrees.note ? 1 : 0) + (notices ? 1 : 0);
+  const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq), notices = asksNotices(dq), clubs = useClubHits(dq);
+  const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.hint ? 1 : 0) + degrees.hits.length + (degrees.note ? 1 : 0) + (notices ? 1 : 0) + clubs.hits.length + (clubs.asked ? 1 : 0);
   // no guess at a place while something else is what was asked for, or while a list is still for the old query
   const guesses = useMemo(() => (norm(dq) && !all.length && !others ? actions.closest(dq) : []), [dq, all, others]);
   const places = all.length ? all : guesses, hits = places.length + others, spots = places.filter(isSpot).length;
@@ -60,6 +61,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   const degreeHits = <DegreeHits {...degrees} onDegree={(d) => (onDegree(d), done())} />;
   const noticeHit = <NoticeHit onNotices={() => (onNotices(), done())} />;
   const dateHits = <DateHits {...dates} onDates={(k) => (onDates(k), done())} />;
+  const clubHits = <ClubHits {...clubs} onClubs={(c) => (onClubs(c), done())} />;
   return (
     <Card elevation="med" padding={2} className="ui-drop">
       <VStack gap={1}>
@@ -69,6 +71,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
           ) : (
             <List density="balanced">
               {notices === "first" && noticeHit}
+              {clubs.asked && clubHits}
               {dates.asked && dateHits}
               {events.asked && eventHits}
               {staff.asked && staffHits}
@@ -79,6 +82,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
               {courses.subject && courseHits}
               {places.slice(top).map(placeHit)}
               <BookHits hits={book} onPick={done} />
+              {!clubs.asked && clubHits}
               {!staff.asked && staffHits}
               {!courses.first && !courses.subject && courseHits}
               {!degrees.first && degreeHits}

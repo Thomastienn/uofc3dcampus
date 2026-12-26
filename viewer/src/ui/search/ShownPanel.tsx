@@ -41,11 +41,12 @@ export function ShownPanel({ shown: { q, spots, open, best } }: { shown: NonNull
     const states = spots.map((x) => openAt(x, at).state);
     return [spots.filter((_, i) => states[i] === "open"), states.some((x) => x !== "unknown")];
   }, [spots, facts, dining, osm, leaveAt, hours]);
+  const clubs = spots.every((x) => "kind" in x && x.kind === "club"); // only their building's hours are known, not when someone is in
   return (
     <VStack gap={2}>
       <VStack gap={2} data-peek>
         <Header title={titleOf(q)} sub={`${spots.length} ${best ? "found · best now first" : gps.fixed ? "found · nearest first" : "found · distances from the map's centre"}`} onClose={actions.clearShown} />
-        {known && <HStack>
+        {known && !clubs && <HStack>
           <ToggleButton size={size} label="Open now" className="ui-filter" icon={<Clock size={16} />} pressedIcon={<Check size={16} />} isPressed={!!open} onPressedChange={(on) => (setMore(ROWS), actions.showOpen(on ? isOpen : null))}>{`Open now · ${isOpen.length}`}</ToggleButton>
         </HStack>}
       </VStack>

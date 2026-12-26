@@ -146,13 +146,14 @@ def feeds():
 
 def other():
     """Sources of the files that carry no credits list."""
-    hours = load("hours.json")
+    hours, clubs = load("hours.json"), load("clubs.json")
     booked = re.search(r"fetched (\d{4}-\d\d-\d\d)", load("bookable.json")["note"])
     enrolment = [json.loads(p.read_text()) for p in sorted(DATA.glob("enrolment/*.json"))]
     return [
         # credited like the sections, but the same url there belongs to fetch_sections.py
         row(enrolment[0]["credits"][0]["source"], enrolment[0]["credits"][0]["url"], [d["credits"][0]["what"] for d in enrolment],
             "scripts/fetch_enrolment.py", fetched=min(d["from"] for d in enrolment)[:10]),
+        row("Students' Union, Clubs Week", clubs["page"], ["Student clubs by name"], "scripts/fetch_clubs.py", fetched=clubs["read"]),
         row("University of Calgary, floor plans (ArcGIS)", "https://ucalgary-gs.maps.arcgis.com",
             ["Floor plans: rooms, walls, doors, stairs"], "scripts/parse_floorplans.py",
             note="One PDF per building, downloaded by hand. Each building's data file has its address, checksum and creation date."),
