@@ -38,7 +38,7 @@ const chunk = ShaderChunk.shadowmap_pars_fragment;
 const own = chunk.match(/float getShadow\( sampler2DShadow [^)]*\) \{/)?.[0];
 if (!own) throw new Error("three changed getShadow: see nearShadow.ts");
 ShaderChunk.shadowmap_pars_fragment = chunk.replace(own, `uniform vec4 cfNear[ 4 ];
-    /** Share of the sun at p in the near square, its edge sharp by the caster and wider away from it; least: m a pixel spans. */
+    /** Share of the sun at p in the near square, its edge sharp by the caster and wider away from it; least: its least softness, m. */
     float cfNearSun( sampler2DShadow map, vec3 p, float least ) {
       vec2 m = cfNear[2].zw;
       vec4 a = vec4( ${LOOK.slice(0, 4).map((o) => `texture( map, p + vec3( m * ${o}, 0.0 ) )`).join(", ")} );
@@ -49,7 +49,7 @@ ShaderChunk.shadowmap_pars_fragment = chunk.replace(own, `uniform vec4 cfNear[ 4
       // how far the casters are: which of them still stand in the way 2 m and 8 m up towards the sun
       float up = cfNear[2].y, high = 8.0 - ( ${taps([...LOOK.slice(0, 1), ...LOOK.slice(4)], (o) => `texture( map, p + vec3( m * ${o}, 2.0 * up ) )`)} ) * 1.6;
       float top = 8.0 - ( ${taps([...LOOK.slice(0, 1), ...LOOK.slice(4)], (o) => `texture( map, p + vec3( m * ${o}, 8.0 * up ) )`)} ) * 1.6;
-      float r = clamp( ${WIDEN} * ( 1.0 + ( 4.0 * high + 9.0 * top ) / ( 8.0 - lit ) ), max( least, 0.018 ), ${WIDEST} );
+      float r = max( least, min( ${WIDEST}, ${WIDEN} * ( 1.0 + ( 4.0 * high + 9.0 * top ) / ( 8.0 - lit ) ) ) );
       m *= r;
       return ( ${taps(disc(16), (o) => `texture( map, p + vec3( m * ${o}, 0.0 ) )`)} ) / 16.0;
     }
@@ -64,10 +64,11 @@ ShaderChunk.shadowmap_pars_fragment = chunk.replace(own, `uniform vec4 cfNear[ 4
     float cfSunLit( sampler2DShadow map, float size, float bias, float radius, vec3 c ) {
       vec2 n = c.xy * cfNear[0].xy + cfNear[0].zw, off = abs( n - cfNear[1].xy ) * cfNear[1].zw;
       float near = cfNear[3].z * ( 1.0 - smoothstep( 0.72, 1.0, max( off.x, off.y ) ) ), top = cfNear[3].y, lit = 1.0;
+      // no edge is finer than a pixel, or than 1.3 texels, under which a wire turns into dashes
       vec2 px = fwidth( n ) * vec2( ${(2 * HALF.u).toFixed(1)}, ${(2 * HALF.v).toFixed(1)} );
       if ( near < 1.0 && all( greaterThanEqual( c.xy, vec2( 0.0 ) ) ) && all( lessThanEqual( c, vec3( 1.0 ) ) ) )
         lit = cfFarSun( map, vec3( c.x, c.y * top, c.z + bias ), radius / size * vec2( 1.0, top ), top - 0.5 * top / size );
-      if ( near > 0.0 ) lit = mix( lit, cfNearSun( map, vec3( n.x, top + n.y * ( 1.0 - top ), c.z + cfNear[2].x ), min( 0.6 * max( px.x, px.y ), 0.06 ) ), near );
+      if ( near > 0.0 ) lit = mix( lit, cfNearSun( map, vec3( n.x, top + n.y * ( 1.0 - top ), c.z + cfNear[2].x ), max( min( 0.6 * max( px.x, px.y ), 0.06 ), ${(2.6 * HALF.u).toFixed(1)} / size ) ), near );
       return lit;
     }
     ${own}
