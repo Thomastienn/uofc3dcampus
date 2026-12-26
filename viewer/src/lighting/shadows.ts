@@ -2,7 +2,7 @@
 // which puts the same shadow map texels on a much smaller area so shadows are sharp up close.
 import * as THREE from "three";
 import { pixelRay } from "../camera/flat.ts";
-import { nearShadow } from "./nearShadow.ts";
+import type { nearShadow } from "./nearShadow.ts";
 
 /** ms the camera must rest before the shadows are refit to the view, so a pan or zoom renders the shadow map once, not every frame. */
 const REST = 250;
@@ -52,7 +52,9 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
   let whole: Fit = { x: 0, y: 0, z: 0, r: 1000 }, cur: Fit = { ...whole, r: 0 };
   const seen = new THREE.Matrix4(), vp = new THREE.Matrix4();
   let moved = 0, fine = false, size = 0;
-  const { bias, radius } = sun.shadow, look = new THREE.Vector3(), by = nearShadow(renderer, sun);
+  const { bias, radius } = sun.shadow, look = new THREE.Vector3();
+  /** The finer square round a walker, once finer() has it. */
+  let by: ReturnType<typeof nearShadow> | undefined;
 
   /** Put the shadow camera on f; the depth range stays the campus fit's, so casters and the bias in metres do not change. */
   function apply(f: Fit) {
@@ -108,14 +110,16 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
       dir.copy(d);
       axes();
       cur = { ...cur, r: 0 };
-      by.turned();
+      by?.turned();
     },
+    /** Fetch what frame() needs for its finer square. */
+    finer: () => import("./nearShadow.ts").then((m) => void (by ??= m.nearShadow(renderer, sun))),
     /** Call every frame; sharp: soft edges, fitted to the view once the camera rests; close: fit to what is near an eye near the ground;
      *  finer: with the finer square round it (nearShadow.ts). True when a shadow map must re-render. */
     frame(now: number, sharp: boolean, close: boolean, finer: boolean) {
-      by.set(finer);
+      by?.set(finer);
       const refit = fitted(now, sharp, close), { x, y, z } = camera.position;
-      return by.frame(cur, u, v, dir, whole.r * 2, camera, finer ? groundY(x, z) : y) || refit;
+      return by?.frame(cur, u, v, dir, whole.r * 2, camera, finer ? groundY(x, z) : y) || refit;
     },
   };
 }

@@ -137,6 +137,8 @@ export function stage(app: HTMLElement) {
   sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free (shadows.ts sets it but on very low)
   scene.add(sun, sun.target); // the target moves with the shadow fit
   const shadows = sunShadows(renderer, sun, camera, (x, z) => ground3d.y(x, z));
+  const finer = (g: Graphics) => g.lighting && g.scenery && !g.ultra;
+  graphics.needs((g) => (finer(g) ? shadows.finer() : undefined));
   /** Ground heights (data/terrain.json from scripts/fetch_terrain.py, baked to bin/terrain.bin), set by setTerrain; flat until then or without the file. */
   let ground3d = terrain();
   const { ground, land, hillsMat, shadowCatcher, catchOnTerrain } = bareLand(renderer, scene, () => frame.invalidate());
@@ -259,10 +261,12 @@ export function stage(app: HTMLElement) {
       // and they are part of the shader. Each mesh has the attributes of the one it stands for, as those pick the shader too.
       const fills = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)).setAttribute("color", new THREE.BufferAttribute(new Float32Array(9), 3));
       let warming = true;
+      const shade = (now: number) => shadows.frame(now, graphics.now.scenery, !graphics.now.ultra, finer(graphics.now));
       const warmed = () => (warming = false);
       // all at once: asked for one after the other, each waited for the page to be free to ask, which cost a software GPU 0.6 s
       first.add(new THREE.Mesh(land.geometry, land.material), new THREE.Mesh(land.geometry, hillsMat), new THREE.Mesh(fills, mats.ground), new THREE.Mesh(shadowCatcher.geometry, shadowCatcher.material));
       const built = () => {
+        shade(performance.now()); // high's finer shadows are part of the shaders too
         const seen = renderer.compileAsync(first, camera, scene), cast = new THREE.Group();
         // what throws shadows is drawn a second time, into the shadow map: the far sides of its faces, with another shader
         for (const o of first.children as THREE.Mesh[]) if (o.customDepthMaterial) cast.add(o), ((o.material = o.customDepthMaterial).side = THREE.BackSide);
@@ -288,7 +292,7 @@ export function stage(app: HTMLElement) {
         const real = graphics.now.ultra && graphics.now.scenery && !indoor && ui.get().year === null && !!city?.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
         shadowCatcher.visible = !graphics.now.lighting && out;
-        if (out && shadows.frame(now, graphics.now.scenery, !graphics.now.ultra, graphics.now.lighting && graphics.now.scenery && !graphics.now.ultra)) redraw();
+        if (out && shade(now)) redraw();
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
         const live = out && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
         if (moves) {
