@@ -15,6 +15,7 @@ import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
 import { foliage, leafShadow } from "./instancing/foliage";
 import { isFruit, isLeaf, overTrim } from "../../life/nature/kinds";
 import { paintOnly } from "../../life/movers/cars/paint";
+import { kerbs } from "./kerb/draw";
 import { gotBanks, type Banks } from "./snowbanks";
 import { drawRail, railY } from "./rail/draw";
 import type { Railway } from "./rail/line";
@@ -51,8 +52,11 @@ export async function loadMap(st: Stage) {
   let stops!: Marks["stops"];
   let trains!: Marks["trains"];
   {
-    const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; propY?: Record<string, number[]>; movers?: MoverLines; banks?: Banks; rail?: Railway }>("/bin/osm.bin");
+    const { buf, head, body } = await readBin<{ ground: Part[]; mouths?: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; propY?: Record<string, number[]>; movers?: MoverLines; banks?: Banks; rail?: Railway }>("/bin/osm.bin");
     addAll(ground, head.ground.flatMap((p) => mapSquares(buf, body, p)));
+    const mouths = (head.mouths ?? []).flatMap((p) => mapSquares(buf, body, p));
+    addAll(ground, mouths);
+    void kerbs(st, mouths);
     gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
     drawRail(st, head.rail);
