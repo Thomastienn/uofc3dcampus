@@ -1,0 +1,28 @@
+// Mown grass near the eye on High: short leaves with relief over soft swells, its colour the painted lawn's with the aerial's broad
+// tone in it. The aerial itself shows walls and roof edges on the lawn beside a building, as it was not taken from straight above.
+import { TILE } from "./relief.ts";
+
+export const TURF_GLSL = `
+// how far a spot of the aerial, seen as raw, is no lawn: bright blue (a roof, glass) or pale (a wall, a verge gone white). Dark blue
+// is the photo's own shade, which cfUnshade() (light/grade.ts) turns green.
+float lifeNoLawn(vec3 raw) {
+  float bg = raw.b / max(raw.g, 1e-3), rg = raw.r / max(raw.g, 1e-3), light = dot(raw, vec3(0.2126, 0.7152, 0.0722));
+  return max(smoothstep(0.82, 0.97, bg) * smoothstep(0.1, 0.24, light), smoothstep(0.7, 0.85, rg) * smoothstep(0.6, 0.8, bg));
+}
+// the colour of the lawn at p without its leaves: green gone to straw by the season, first where it is dry
+vec3 lifeSward(vec2 p, float green) {
+  float big = 0.6 * lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 43.0).r + 0.4 * lifeN(mat2(0.28, -0.96, 0.96, 0.28) * p / 17.0).g;
+  vec3 c = mix(vec3(0.057, 0.108, 0.025), vec3(0.12, 0.146, 0.046), smoothstep(0.3, 0.75, big));
+  return mix(c, vec3(0.38, 0.33, 0.17), pow(1.0 - green, 1.3 - 0.6 * big));
+}
+// c with leaves and swells at p, t the ground's slope; k 1 near the eye to 0 far off
+void lifeTurf(vec2 p, float k, inout vec3 c, inout vec2 t) {
+  vec4 l = texture(lifeRelief, vec3(mat2(0.8, -0.6, 0.6, 0.8) * p / ${TILE.blades.toFixed(1)}, 2.0));
+  vec4 s = texture(lifeRelief, vec3(mat2(0.96, 0.28, -0.28, 0.96) * p / ${TILE.tufts.toFixed(1)}, 3.0));
+  vec4 w = texture(lifeRelief, vec3(mat2(0.28, -0.96, 0.96, 0.28) * p / ${(TILE.tufts * 2.6).toFixed(1)}, 3.0));
+  float tone = (1.0 + 1.9 * max(l.b - 0.5, -0.28)) * (1.0 + 0.7 * (s.b - 0.5) + 0.5 * (w.b - 0.5));
+  // young leaves yellower, old ones bluer
+  vec3 hue = mix(vec3(0.75, 0.93, 0.85), vec3(1.25, 1.07, 1.15), clamp(0.5 + 1.1 * (l.a - 0.5) + 0.8 * (w.a - 0.5), 0.0, 1.0));
+  c *= mix(vec3(1.0), max(tone, 0.2) * hue, k);
+  t += k * lifeSteep * (mat2(0.8, 0.6, -0.6, 0.8) * (l.xy - 0.5) * 1.0 + mat2(0.96, -0.28, 0.28, 0.96) * (s.xy - 0.5) * 0.25);
+}`;
