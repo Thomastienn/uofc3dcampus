@@ -5,13 +5,13 @@
    "what": "Campus map points",
    "source": "University of Calgary Interactive Map (ArcGIS)",
    "url": "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e",
-   "read": "2026-12-18"
+   "read": "2026-12-26"
   },
   {
    "what": "OpenStreetMap points",
    "source": "© OpenStreetMap contributors, ODbL",
    "url": "https://www.openstreetmap.org/copyright",
-   "read": "2026-12-18"
+   "read": "2026-12-26"
   },
   {
    "what": "Food outlets",
@@ -65,7 +65,7 @@
    "what": "Study spots: seats and type",
    "source": "UCalgary Interactive Map: Study Spaces layer",
    "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer",
-   "read": "2026-12-18"
+   "read": "2026-12-26"
   },
   {
    "what": "Library service desk floor",
@@ -246,6 +246,138 @@
    "source": "UCalgary News, October 1, 2026: Treadmill desks bring movement to study spaces",
    "url": "https://news.ucalgary.ca/news/treadmill-desks-bring-movement-study-spaces",
    "read": "2026-12-18"
+  },
+  {
+   "what": "Clubs East and Clubs West",
+   "source": "Students' Union, UCalgary: Clubs Manual 2026-2027",
+   "url": "https://su.ucalgary.ca/wp-content/uploads/2026/08/SU-Clubs-Manual-2026-2027.v.1.2.pdf",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "CSUS club room",
+   "source": "Computer Science Undergraduate Society",
+   "url": "https://csus.club/",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "PASA club room",
+   "source": "Physics and Astronomy Students' Association",
+   "url": "https://www.pasa.website/html/contact.html",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "Actuarial Society room",
+   "source": "SU ClubHub: University of Calgary Actuarial Society",
+   "url": "https://suuofc.campuslabs.ca/engage/organization/ucas",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "WISE room",
+   "source": "SU ClubHub: Women in Science and Engineering",
+   "url": "https://suuofc.campuslabs.ca/engage/organization/women-in-science-and-engineering",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "FASA office",
+   "source": "Faculty of Arts Students' Association",
+   "url": "https://www.fasaucalgary.ca/contact",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "Political Science Association room",
+   "source": "SU ClubHub: Political Science Association",
+   "url": "https://suuofc.campuslabs.ca/engage/organization/political-science-association",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "PSYCHS room",
+   "source": "SU ClubHub: Psychology Undergraduate Students' Association",
+   "url": "https://suuofc.campuslabs.ca/engage/organization/psychology-undergraduate-students-association",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "Kula Ring club room",
+   "source": "SU ClubHub: Kula Ring",
+   "url": "https://suuofc.campuslabs.ca/engage/organization/kula-ring",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "Chacmool club office",
+   "source": "UCalgary Department of Anthropology and Archaeology: Student clubs",
+   "url": "https://arts.ucalgary.ca/anthropology-archaeology/current-students/undergraduate/student-clubs",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "Verbatim office",
+   "source": "UCalgary School of Languages, Linguistics, Literatures and Cultures: Student clubs",
+   "url": "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/current-students/undergraduate/student-clubs",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "KSS office",
+   "source": "UCalgary Faculty of Kinesiology: Kinesiology Students' Society",
+   "url": "https://kinesiology.ucalgary.ca/current-students/undergraduates/contacts-help/kinesiology-students-society",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "ESS office and its hours",
+   "source": "Engineering Students' Society",
+   "url": "https://essucalgary.com/",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "MESS office",
+   "source": "Mechanical Engineering Students' Society",
+   "url": "https://www.messuofc.ca/contact-us",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "SOAR room",
+   "source": "Student Organization for Aerospace Research",
+   "url": "https://www.soar-rockets.ca/contact-us",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "Solar Car Team room",
+   "source": "University of Calgary Solar Car Team",
+   "url": "https://calgarysolarcar.ca/",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "Engineering clubs and teams workspace",
+   "source": "UCalgary Schulich School of Engineering: Clubs and teams",
+   "url": "https://schulich.ucalgary.ca/current-students/undergraduate/student-life/clubs-teams",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "Haskayne Hut",
+   "source": "UCalgary Haskayne School of Business: Student experience",
+   "url": "https://haskayne.ucalgary.ca/current-students/career-student-experience/student-experience",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "GSA office and its hours",
+   "source": "Graduate Students' Association",
+   "url": "https://gsa.ucalgary.ca/contact/",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "CJSW office and its hours",
+   "source": "CJSW Radio",
+   "url": "https://cjsw.com/contact/",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "The Gauntlet office",
+   "source": "The Gauntlet",
+   "url": "https://thegauntlet.ca/contact/",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "NUTV office and its hours",
+   "source": "NUTV",
+   "url": "https://nutv.ca/contact/",
+   "read": "2026-12-26"
   }
  ],
  "places": [
@@ -1392,26 +1524,30 @@
   {
    "id": "clubs-east-mh",
    "name": "Clubs East",
-   "kind": "service",
+   "kind": "club",
    "b": "MH",
    "floorId": "MH/F01",
    "room": "130",
    "x": -60.2,
    "z": -67.3,
    "precision": "room",
-   "source": "Campus map points"
+   "source": "Clubs East and Clubs West",
+   "type": "Student clubs",
+   "note": "Boardroom, meeting and study space, club lockers; no booking needed"
   },
   {
    "id": "clubs-west-msc",
    "name": "Clubs West",
-   "kind": "service",
+   "kind": "club",
    "b": "MSC",
    "floorId": "MSC/F02",
-   "room": null,
-   "x": -162.0,
-   "z": -29.6,
-   "precision": "point",
-   "source": "Campus map points"
+   "room": "279B",
+   "x": -154.0,
+   "z": -30.8,
+   "precision": "room",
+   "source": "Clubs East and Clubs West",
+   "type": "Student clubs",
+   "note": "Clubs Office, with the clubs lounge, boardrooms and club lockers around it"
   },
   {
    "id": "q-centre-mh",
@@ -1917,6 +2053,283 @@
    "z": 3518.0,
    "precision": "room",
    "source": "Downtown Campus student spaces and desks"
+  },
+  {
+   "id": "computer-science-undergraduate-society-csus-ms",
+   "name": "Computer Science Undergraduate Society (CSUS)",
+   "kind": "club",
+   "b": "MS",
+   "floorId": "MS/F01",
+   "room": "130",
+   "x": 120.3,
+   "z": -227.6,
+   "precision": "room",
+   "source": "CSUS club room",
+   "note": "Club room, not always open"
+  },
+  {
+   "id": "physics-and-astronomy-students-association-pasa-sb",
+   "name": "Physics and Astronomy Students' Association (PASA)",
+   "kind": "club",
+   "b": "SB",
+   "floorId": "SB/F01",
+   "room": "117",
+   "x": 18.2,
+   "z": -144.3,
+   "precision": "room",
+   "source": "PASA club room",
+   "note": "Club room"
+  },
+  {
+   "id": "university-of-calgary-actuarial-society-ucas-ms",
+   "name": "University of Calgary Actuarial Society (UCAS)",
+   "kind": "club",
+   "b": "MS",
+   "floorId": "MS/F03",
+   "room": "369",
+   "x": 134.9,
+   "z": -214.5,
+   "precision": "room",
+   "source": "Actuarial Society room",
+   "note": "Its contact address"
+  },
+  {
+   "id": "women-in-science-and-engineering-wise-sa",
+   "name": "Women in Science and Engineering (WISE)",
+   "kind": "club",
+   "b": "SA",
+   "floorId": "SA/F01",
+   "room": "120",
+   "x": 118.2,
+   "z": -131.3,
+   "precision": "room",
+   "source": "WISE room",
+   "note": "Its contact address"
+  },
+  {
+   "id": "faculty-of-arts-students-association-fasa-ss",
+   "name": "Faculty of Arts Students' Association (FASA)",
+   "kind": "club",
+   "b": "SS",
+   "floorId": "SS/F10",
+   "room": "1002",
+   "x": 212.8,
+   "z": -151.5,
+   "precision": "room",
+   "source": "FASA office",
+   "note": "Office; the faculty's page says SS 803"
+  },
+  {
+   "id": "political-science-association-ss",
+   "name": "Political Science Association",
+   "kind": "club",
+   "b": "SS",
+   "floorId": "SS/F07",
+   "room": "707",
+   "x": 213.7,
+   "z": -134.3,
+   "precision": "room",
+   "source": "Political Science Association room",
+   "note": "Its contact address, in the department"
+  },
+  {
+   "id": "psychology-undergraduate-students-association-psychs-edc",
+   "name": "Psychology Undergraduate Students' Association (PSYCHS)",
+   "kind": "club",
+   "b": "EDC",
+   "floorId": "EDC/F02",
+   "room": "291",
+   "x": 234.3,
+   "z": 125.6,
+   "precision": "room",
+   "source": "PSYCHS room",
+   "note": "Its contact address; the department's page says AD 130"
+  },
+  {
+   "id": "kula-ring-anthropology-club-es",
+   "name": "Kula Ring (anthropology club)",
+   "kind": "club",
+   "b": "ES",
+   "floorId": "ES/F08",
+   "room": "830",
+   "x": 61.5,
+   "z": -276.5,
+   "precision": "room",
+   "source": "Kula Ring club room",
+   "note": "Shared club room; the department's page says ES 610"
+  },
+  {
+   "id": "chacmool-archaeology-club-es",
+   "name": "Chacmool (archaeology club)",
+   "kind": "club",
+   "b": "ES",
+   "floorId": "ES/F08",
+   "room": "826",
+   "x": 53.1,
+   "z": -276.2,
+   "precision": "room",
+   "source": "Chacmool club office",
+   "note": "Office"
+  },
+  {
+   "id": "verbatim-linguistics-club-chc",
+   "name": "Verbatim (linguistics club)",
+   "kind": "club",
+   "b": "CHC",
+   "floorId": "CHC/F02",
+   "room": "209",
+   "x": 65.9,
+   "z": 148.6,
+   "precision": "room",
+   "source": "Verbatim office",
+   "note": "Office"
+  },
+  {
+   "id": "kinesiology-students-society-kss-knb",
+   "name": "Kinesiology Students' Society (KSS)",
+   "kind": "club",
+   "b": "KNB",
+   "floorId": "KNB/F01",
+   "room": "153",
+   "x": -226.4,
+   "z": 12.3,
+   "precision": "room",
+   "source": "KSS office",
+   "note": "Office"
+  },
+  {
+   "id": "engineering-students-society-ess-ene",
+   "name": "Engineering Students' Society (ESS)",
+   "kind": "club",
+   "b": "ENE",
+   "floorId": "ENE/F1",
+   "room": "134A",
+   "x": -182.8,
+   "z": -227.2,
+   "precision": "room",
+   "source": "ESS office and its hours",
+   "note": "Office, weekdays 10:30 to 15:30, closed on holidays and in university breaks"
+  },
+  {
+   "id": "mechanical-engineering-students-society-mess-ena",
+   "name": "Mechanical Engineering Students' Society (MESS)",
+   "kind": "club",
+   "b": "ENA",
+   "floorId": "ENA/F01",
+   "room": "133",
+   "x": -96.5,
+   "z": -223.9,
+   "precision": "room",
+   "source": "MESS office",
+   "note": "Office; its homeroom is ENA 131"
+  },
+  {
+   "id": "student-organization-for-aerospace-research-soar-enc",
+   "name": "Student Organization for Aerospace Research (SOAR)",
+   "kind": "club",
+   "b": "ENC",
+   "floorId": "ENC/FB1",
+   "room": "38",
+   "x": -129.8,
+   "z": -343.5,
+   "precision": "room",
+   "source": "SOAR room",
+   "note": "Rocketry team"
+  },
+  {
+   "id": "solar-car-team-enc",
+   "name": "Solar Car Team",
+   "kind": "club",
+   "b": "ENC",
+   "floorId": "ENC/FB1",
+   "room": "36",
+   "x": -121.5,
+   "z": -343.6,
+   "precision": "room",
+   "source": "Solar Car Team room"
+  },
+  {
+   "id": "engineering-clubs-and-teams-workspace-enc",
+   "name": "Engineering clubs and teams workspace",
+   "kind": "club",
+   "b": "ENC",
+   "floorId": "ENC/FB1",
+   "room": "25",
+   "x": -134.3,
+   "z": -319.2,
+   "precision": "room",
+   "source": "Engineering clubs and teams workspace",
+   "type": "Student clubs",
+   "note": "Ask Schulich Technical Services for access"
+  },
+  {
+   "id": "commerce-undergraduate-society-cus-shop-mth",
+   "name": "Commerce Undergraduate Society (CUS) shop",
+   "kind": "club",
+   "b": "MTH",
+   "floorId": "MTH/F1",
+   "room": "125A",
+   "x": 364.0,
+   "z": 99.6,
+   "precision": "room",
+   "source": "Haskayne Hut",
+   "note": "Haskayne Hut, merchandise and locker rentals"
+  },
+  {
+   "id": "graduate-students-association-gsa-es",
+   "name": "Graduate Students' Association (GSA)",
+   "kind": "club",
+   "b": "ES",
+   "floorId": "ES/F10",
+   "room": "1030",
+   "x": 68.9,
+   "z": -261.7,
+   "precision": "room",
+   "source": "GSA office and its hours",
+   "type": "Student association",
+   "note": "Drop-in Tue to Thu 10:00 to 15:00"
+  },
+  {
+   "id": "cjsw-radio-mh",
+   "name": "CJSW Radio",
+   "kind": "club",
+   "b": "MH",
+   "floorId": "MH/F03",
+   "room": null,
+   "x": -31.5,
+   "z": -65.1,
+   "precision": "building",
+   "source": "CJSW office and its hours",
+   "type": "Student media",
+   "note": "Room 312, Mon to Sat 10:00 to 17:00"
+  },
+  {
+   "id": "the-gauntlet-mh",
+   "name": "The Gauntlet",
+   "kind": "club",
+   "b": "MH",
+   "floorId": "MH/F03",
+   "room": "319",
+   "x": -48.3,
+   "z": -40.0,
+   "precision": "room",
+   "source": "The Gauntlet office",
+   "type": "Student media",
+   "note": "Student newspaper"
+  },
+  {
+   "id": "nutv-mh",
+   "name": "NUTV",
+   "kind": "club",
+   "b": "MH",
+   "floorId": "MH/F03",
+   "room": "315",
+   "x": -32.2,
+   "z": -81.2,
+   "precision": "room",
+   "source": "NUTV office and its hours",
+   "type": "Student media",
+   "note": "Campus television, Mon to Fri 9:00 to 16:00"
   },
   {
    "id": "study-area-administration-atrium-ad",
@@ -3760,10 +4173,10 @@
    "kind": "study",
    "b": "ENE",
    "floorId": "ENE/F1",
-   "room": null,
-   "x": -176.2,
-   "z": -258.7,
-   "precision": "point",
+   "room": "128B",
+   "x": -162.6,
+   "z": -205.7,
+   "precision": "room",
    "source": "Study spots: seats and type",
    "picked": false,
    "attrs": {
@@ -3814,10 +4227,10 @@
    "kind": "study",
    "b": "ENE",
    "floorId": "ENE/F1",
-   "room": null,
-   "x": -179.7,
-   "z": -243.6,
-   "precision": "point",
+   "room": "131A",
+   "x": -178.4,
+   "z": -212.5,
+   "precision": "room",
    "source": "Study spots: seats and type",
    "picked": false,
    "attrs": {
@@ -3841,10 +4254,10 @@
    "kind": "study",
    "b": "ENE",
    "floorId": "ENE/F1",
-   "room": null,
-   "x": -178.5,
-   "z": -232.0,
-   "precision": "point",
+   "room": "131B",
+   "x": -181.7,
+   "z": -212.5,
+   "precision": "room",
    "source": "Study spots: seats and type",
    "picked": false,
    "attrs": {
@@ -3868,10 +4281,10 @@
    "kind": "study",
    "b": "ENE",
    "floorId": "ENE/F1",
-   "room": null,
-   "x": -178.1,
-   "z": -216.0,
-   "precision": "point",
+   "room": "131C",
+   "x": -185.2,
+   "z": -212.4,
+   "precision": "room",
    "source": "Study spots: seats and type",
    "picked": false,
    "attrs": {
@@ -4030,10 +4443,10 @@
    "kind": "study",
    "b": "ENE",
    "floorId": "ENE/F1",
-   "room": null,
-   "x": -165.5,
-   "z": -179.1,
-   "precision": "point",
+   "room": "128A",
+   "x": -165.3,
+   "z": -205.6,
+   "precision": "room",
    "source": "Study spots: seats and type",
    "picked": false,
    "attrs": {
@@ -8810,7 +9223,7 @@
    "b": "TI",
    "floorId": "TI/F02",
    "room": "232A",
-   "x": -96.2,
+   "x": -96.3,
    "z": -127.4,
    "precision": "room",
    "source": "Study spots: seats and type",
