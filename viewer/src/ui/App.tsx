@@ -40,6 +40,7 @@ import { DegreePanel } from "../courses/degrees/DegreePanel";
 import { PulsePanel } from "../courses/pulse/PulsePanel";
 import { DatesPanel } from "../dates/DatesPanel";
 import type { Kind } from "../dates/list";
+import { NoticesPanel } from "../notices/NoticesPanel";
 import { EventPanel } from "../events/EventPanel";
 import type { Listed } from "../events/events";
 import { NUMBERS, NumbersPanel } from "../findings/NumbersPanel";
@@ -106,8 +107,8 @@ export function App() {
   const [pulse, setPulse] = useState(false), [pulseAt, setPulseAt] = useState<number | null>(null);
   /** A degree picked in search, the same way, and the plan and year shown in it; a course picked in it shows over it, and Directions from that course over both. */
   const [chosen, setDegree] = useState<OpenDegree | null>(null), degree = dirTo ? null : chosen;
-  /** The university's dates, opened the same way, and the kind shown. */
-  const [dates, setDates] = useState<{ kind: Kind | null } | null>(null);
+  /** The university's dates, opened the same way, and the kind shown; or its notices. */
+  const [dates, setDates] = useState<{ kind: Kind | null } | "notices" | null>(null);
   useEffect(() => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null)), [s.place, s.building?.id, !s.route, s.shown]);
   /** Campus in numbers, opened from its chip under the search field, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
   const [numbers, setNumbers] = useState(false);
@@ -163,6 +164,7 @@ export function App() {
     : person ? <StaffPanel key={person.url + person.name} person={person} onClose={() => setPerson(null)} />
     : pulse ? <PulsePanel picked={pulseAt} onPick={setPulseAt} onClose={() => setPulse(false)} onCourse={(c) => (setDirTo(null), setCourse(c))} />
     : degree ? <DegreePanel key={degree.program.code} open={degree} onOpen={setDegree} onClose={() => setDegree(null)} onCourse={setCourse} />
+    : dates === "notices" ? <NoticesPanel onClose={() => setDates(null)} />
     : dates ? <DatesPanel kind={dates.kind} onKind={(kind) => setDates({ kind })} onClose={() => setDates(null)} />
     : numbers ? <NumbersPanel onClose={() => setNumbers(false)} />
     : event ? <EventPanel event={event} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
@@ -241,6 +243,7 @@ export function App() {
           onPulse={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setDates(null), setPulseAt(null), setPulse(true))}
           onDegree={(d) => (setCourse(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setDegree(d))}
           onDates={(kind) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates({ kind }))}
+          onNotices={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("notices"))}
           onNearest={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(true))}
           onMeet={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(false), setParkTo(null), reach.close(), actions.clearPlace(), actions.clearShown(), s.building && actions.selectBuilding(null), meet.start())} rowRef={searchRef} />
         {(s.loading || s.error) && <Status s={s} />}

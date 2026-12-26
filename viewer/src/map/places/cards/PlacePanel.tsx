@@ -11,6 +11,7 @@ import { PlaceSources } from "../../../campus/facts/PlaceSources";
 import { PlaceFacts, Recreation, RoomDetails, RoomPhotos } from "../../../campus/facts/RoomFacts";
 import { readOn } from "../../../campus/facts/sources";
 import { MAIN } from "../../../campus/sites";
+import { PlaceNotices } from "../../../notices/NoticesPanel";
 import { PlaceFindings } from "../../../findings/FindingGroups";
 import { reach } from "../../../route/reach/live";
 import { SheetButton } from "../../../route/sheet/SheetButton";
@@ -45,6 +46,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
           onBack && { label: "Back", hint: "Back to route", icon: ArrowLeft, onClick: onBack },
         ]} />}
         <PlaceFacts place={place} />
+        <PlaceNotices place={place} />
         {onSheet && !("kind" in place) && <SheetButton onClick={onSheet} />}
       </VStack>
       {lot && <LotFacts lot={lot} p={parking!} />}
