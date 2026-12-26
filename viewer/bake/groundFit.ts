@@ -23,12 +23,12 @@ const DRACO = createRequire(import.meta.url).resolve("three/examples/jsm/libs/dr
 const draco = await new Function("require", "__filename", "__dirname", readFileSync(DRACO, "utf8") + "\nreturn DracoDecoderModule;")(
   createRequire(DRACO), DRACO, dirname(DRACO))();
 
-/** Local positions and triangle indices of every primitive of a .glb.
+/** Local positions, triangle indices and vertex colours (rgb 0..1, linear; none: empty) of every primitive of a .glb.
  *  shortcut: node transforms are ignored, the models (modelkit export) have none; upgrade if one ever does. */
 export function glbMeshes(file: string) {
   const b = readFileSync(file), n = b.readUInt32LE(12);
   const j = JSON.parse(b.toString("utf8", 20, 20 + n)), bin = b.subarray(28 + n);
-  const out: { pos: number[]; tris: number[] }[] = [];
+  const out: { pos: number[]; tris: number[]; col: number[] }[] = [];
   for (const m of j.meshes)
     for (const p of m.primitives) {
       const ext = p.extensions?.KHR_draco_mesh_compression;
@@ -37,10 +37,15 @@ export function glbMeshes(file: string) {
       const dec = new draco.Decoder(), mesh = new draco.Mesh(), arr = new draco.DracoFloat32Array(), face = new draco.DracoInt32Array();
       if (!dec.DecodeArrayToMesh(data, data.byteLength, mesh).ok()) throw new Error(`${file}: Draco decode failed`);
       dec.GetAttributeFloatForAllPoints(mesh, dec.GetAttributeByUniqueId(mesh, ext.attributes.POSITION), arr);
-      const pos = Array.from({ length: mesh.num_points() * 3 }, (_, i) => arr.GetValue(i)), tris: number[] = [];
+      const pos = Array.from({ length: mesh.num_points() * 3 }, (_, i) => arr.GetValue(i)), tris: number[] = [], col: number[] = [];
       for (let f = 0; f < mesh.num_faces(); f++) dec.GetFaceFromMesh(mesh, f, face), tris.push(face.GetValue(0), face.GetValue(1), face.GetValue(2));
+      if (ext.attributes.COLOR_0 !== undefined) {
+        const a = dec.GetAttributeByUniqueId(mesh, ext.attributes.COLOR_0), n = a.num_components();
+        dec.GetAttributeFloatForAllPoints(mesh, a, arr);
+        for (let i = 0; i < mesh.num_points(); i++) col.push(arr.GetValue(n * i), arr.GetValue(n * i + 1), arr.GetValue(n * i + 2));
+      }
       for (const o of [dec, mesh, arr, face]) draco.destroy(o);
-      out.push({ pos, tris });
+      out.push({ pos, tris, col });
     }
   return out;
 }

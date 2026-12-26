@@ -1,16 +1,16 @@
 import * as THREE from "three";
-import { readBin, type Part } from "../../bin";
+import { readBin } from "../../bin";
 import { loadGlb } from "../../campus/exterior";
 import { loadCarKinds, loadModels } from "../../campus/model";
 import { onYearCars } from "../../campus/years/past";
 import { dressed, onDriving, surface } from "../../life/hooks";
 import { gotLines, type MoverLines } from "../../life/movers/lines";
 import { reflectSky } from "../../lighting/sky";
-import { addAll, mapSquares } from "../../mesh";
 import { tierUrl, type Level } from "../../quality";
 import type { Stage } from "../../stage";
 import type { ModelKind } from "../../ui/settings/models";
 import { MAP_KINDS, type Marks } from "./osmGround";
+import { STOP_MODELS } from "./outdoor";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
 import { foliage, leafShadow } from "./instancing/foliage";
 import { isFruit, isLeaf, overTrim } from "../../life/nature/kinds";
@@ -38,29 +38,28 @@ const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
 /** Tree kinds life/nature/trees.ts flowers in spring, as lifeBloom 1, 2. */
 const BLOOM = ["crabapple", "schubert_chokecherry"];
 
-/** OpenStreetMap ground under the plans (grass, roads, water...), its trees, parked cars, bus stops, trains and street furniture,
- *  instanced per map square. The stops, stations and car parks are searched and tagged apart (map/places/sources.ts). */
-export async function loadMap(st: Stage) {
-  const { renderer, ground, redraw, level, graphics, onLevel, part } = st;
+/** What stands and moves on the map (fills/load.ts): its trees, parked cars, bus stops, trains and street furniture, instanced per map
+ *  square, and the lines life/ moves along. Loaded once, when Scenery is first on. The stops, stations and car parks are searched and tagged apart (map/places/sources.ts). */
+export async function loadScenery(st: Stage) {
+  const { renderer, redraw, level, graphics, onLevel, part } = st;
   const tiers = await loadModels().then((m) => new Set(m.tiers), () => new Set<string>());
-  // unpack osm.bin in a block so long-lived onLevel/plant/park closures never pin the 10 MB ArrayBuffer or ground/bank/mover JSON
+  // read scenery.bin in a block so long-lived onLevel/plant/park closures never pin the bank and mover JSON
   let treePts!: { x: number; z: number; h: number; want: string }[];
   let carCoords!: number[];
   let propData!: Record<string, number[]>, propY!: Record<string, number[]>;
   let stops!: Marks["stops"];
   let trains!: Marks["trains"];
   {
-    const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; propY?: Record<string, number[]>; movers?: MoverLines; banks?: Banks; rail?: Railway }>("/bin/osm.bin");
-    addAll(ground, head.ground.flatMap((p) => mapSquares(buf, body, p)));
-    gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
+    const { head } = await readBin<{ trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props: Record<string, number[]>; propY: Record<string, number[]>; movers: MoverLines; banks: Banks; rail: Railway }>("/bin/scenery.bin");
+    gotLines({ ...head.movers, parked: head.cars, signs: { stop: head.props.stop_sign ?? [], yield: head.props.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
     drawRail(st, head.rail);
     ({ stops, trains } = head.marks);
     treePts = Array.from({ length: head.trees.length / 4 }, (_, i) =>
       ({ x: head.trees[4 * i], z: head.trees[4 * i + 1], h: head.trees[4 * i + 2], want: head.treeKinds[head.trees[4 * i + 3]] }));
     carCoords = head.cars;
-    propData = head.props ?? {};
-    propY = head.propY ?? {};
+    propData = head.props;
+    propY = head.propY;
   }
   const m = new THREE.Object3D();
   stopSigns(st, stops);
@@ -234,12 +233,7 @@ export async function loadMap(st: Stage) {
     redraw();
   };
   onYearCars((cars) => ((past = cars), park()));
-  const stopItems = [
-    { url: "/models/_props/bus_shelter.glb", at: stops.filter((s) => s.shelter && !s.post) },
-    { url: "/models/_props/shelter_bench.glb", at: stops.filter((s) => s.shelter && s.bench && !s.post) },
-    { url: "/models/_props/bus_sign.glb", at: stops.filter((s) => !s.shelter && !s.post) },
-    { url: "/models/_props/stop_post.glb", at: stops.filter((s) => s.post) },
-  ];
+  const stopItems = Object.entries(STOP_MODELS).map(([k, on]) => ({ url: `/models/_props/${k}.glb`, at: stops.filter(on) }));
   const propEntries = Object.entries(propData);
   /** A kind's copies, each on the map surface under it. */
   const stand = (k: string) => xz(propData[k], 3).map((a, i) => ({ ...a, y: propY[k]?.[i] ?? MAP_KINDS.path.y }));

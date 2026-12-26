@@ -203,7 +203,7 @@ export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[], stal
 const colorOf = ({ kind, tags }: { kind: MapKind; tags?: Tags }) => SURFACES[kind]?.[tags?.surface ?? ""] ?? MAP_KINDS[kind].color;
 const middle = (ring: Point[]): Point => [ring.reduce((s, p) => s + p[0], 0) / ring.length, ring.reduce((s, p) => s + p[1], 0) / ring.length];
 
-/** Batches per TILE (by feature start point) draped on the ground, trees (mergeTrees: LiDAR, OSM and wood scatter) and their kinds,
+/** Batches per TILE (by feature start point), y over the ground, the paint and what stands upright on the ground, trees (mergeTrees: LiDAR, OSM and wood scatter) and their kinds,
  *  parked cars (park), markers (marks) and street furniture (props). */
 export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   const tiles = new Map<string, Batch>();
@@ -242,13 +242,13 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
     signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })) }, lanes);
   const heights = bakeFooting(tiles.values()); // before the paint, a coat no one stands higher on
   for (const q of road.paint) at(q[0]).fill([q], MAP_KINDS.road.y + 0.01, rgb(TONES.white));
-  for (const t of tiles.values()) ({ pos: t.fillPos, col: t.fillCol } = ground.drape(t.fillPos, t.fillCol));
+  const paint = new Batch(identity); // lies on the ground already, the fills not (fills/shapes.ts lays them there)
   const near = lines.filter((l) => l.line.some(painted));
   for (const { ring, color, on } of groundPaint({ lanes, stalls, stall: [STALL_W, STALL_D],
     ways: near.filter((l) => l.kind === "road").map((l) => ({ id: l.osm ?? "", cls: l.highway ?? "", pts: l.pts, h: l.w / 2, one: !!l.oneway, tags: l.tags ?? {} })),
     paths: near.filter((l) => l.kind === "path" && l.tags?.cycle_network && !l.crossing).map((l) => l.pts),
     crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
-    spaces: (doc.spaces ?? []).map((s) => ({ n: s.n, ring: s.ring.map(project) })) })) coat(at(ring[0]), ring, MAP_KINDS[on].y + 0.01, rgb(TONES[color]), ground);
+    spaces: (doc.spaces ?? []).map((s) => ({ n: s.n, ring: s.ring.map(project) })) })) coat(paint, ring, MAP_KINDS[on].y + 0.01, rgb(TONES[color]), ground);
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   // every barrier in one batch of its own (upright, so not draped): one draw call
   const main = ([lat, lon]: number[]) => lat > BARRIER_BOX[0] && lat < BARRIER_BOX[1] && lon > BARRIER_BOX[2] && lon < BARRIER_BOX[3];
@@ -281,6 +281,6 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain()) {
   /** The surface each prop stands on, per kind in the order of `props`. */
   const propY = Object.fromEntries(Object.entries(placed).map(([k, v]) => [k, Array.from({ length: v.length / 3 }, (_, i) => footing(heights, v[3 * i], v[3 * i + 1]))]));
   const { stops, ...rest } = marks(doc, segsOf("road"), segsOf("rail"), settle);
-  return { tiles: [...tiles.values()], upright, heights, trees, treeKinds, cars: clearCars(cars, HATCHED), marks: { ...rest, stops: stops.map((s) => ({ ...s, y: s.y ?? footing(heights, s.x, s.z) })) },
+  return { tiles: [...tiles.values()], paint, upright, heights, trees, treeKinds, cars: clearCars(cars, HATCHED), marks: { ...rest, stops: stops.map((s) => ({ ...s, y: s.y ?? footing(heights, s.x, s.z) })) },
     props: placed, propY };
 }

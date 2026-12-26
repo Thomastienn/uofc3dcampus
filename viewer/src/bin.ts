@@ -59,36 +59,6 @@ export function buffers(buf: ArrayBuffer, body: number, p: Part) {
   return { pos: sum, col, index };
 }
 
-const SQUARE = 200; // m
-/** Cuts a ground part into map squares, so the camera skips those off screen: sorts its index by the square each triangle's first
- *  corner is in, the order kept inside a square. Gives each square's run of the index and its bounding sphere in the part's own
- *  units (o and s are the mesh's position and scale). */
-export function squares({ o, s }: Pick<Part, "o" | "s">, pos: Int16Array, index: Uint16Array | Uint32Array) {
-  const n = pos.length / 3, w = Float32Array.from(pos, (v, i) => o[i % 3] + (s[i % 3] * v) / 32767);
-  const x0 = Math.floor((o[0] - s[0]) / SQUARE), z0 = Math.floor((o[2] - s[2]) / SQUARE), nx = Math.floor((o[0] + s[0]) / SQUARE) - x0 + 1;
-  const of = Uint16Array.from({ length: n }, (_, v) => (Math.floor(w[3 * v + 2] / SQUARE) - z0) * nx + Math.floor(w[3 * v] / SQUARE) - x0);
-  const runs: { start: number; count: number; lo: number[]; hi: number[] }[] = []; // by square, holes where it has none
-  for (let i = 0; i < index.length; i += 3) {
-    const { lo, hi } = (runs[of[index[i]]] ??= { start: 0, count: 0, lo: [Infinity, Infinity, Infinity], hi: [-Infinity, -Infinity, -Infinity] });
-    runs[of[index[i]]].count += 3;
-    for (let k = i; k < i + 3; k++) for (let a = 0; a < 3; a++) {
-      const v = w[3 * index[k] + a];
-      if (v < lo[a]) lo[a] = v;
-      if (v > hi[a]) hi[a] = v;
-    }
-  }
-  let start = 0;
-  runs.forEach((r) => ((r.start = start), (start += r.count), (r.count = 0)));
-  const was = index.slice();
-  for (let i = 0; i < was.length; i += 3) {
-    const r = runs[of[was[i]]];
-    for (let k = 0; k < 3; k++) index[r.start + r.count++] = was[i + k];
-  }
-  return runs.flatMap(({ start, count, lo, hi }) => ({
-    start, count, center: lo.map((v, a) => ((v + hi[a]) / 2 - o[a]) / s[a]), radius: Math.hypot(...lo.map((v, a) => hi[a] - v)) / 2 / Math.max(...s),
-  }));
-}
-
 /** Collects one file's buffers: `add` makes a part, `pack` writes the header and every added part's buffers (unzipped). */
 export function binWriter() {
   const i16: Int16Array[] = [], u8: Uint8Array[] = [], all: Part[] = [];
@@ -135,10 +105,10 @@ export function parseBin<H>(buf: ArrayBuffer) {
   return { head, body: 4 + n };
 }
 
-/** Fetch and unzip a baked .bin: the buffer, its parsed header and where the geometry starts. */
-export async function readBin<H>(url: string) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: ${res.status} (run npm run bake)`);
+/** Fetch (or take, being fetched) and unzip a baked .bin: the buffer, its parsed header and where the geometry starts. */
+export async function readBin<H>(file: string | Promise<Response>) {
+  const res = await (typeof file === "string" ? fetch(file) : file);
+  if (!res.ok) throw new Error(`${res.url}: ${res.status} (run npm run bake)`);
   const buf = await new Response(res.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   return { buf, ...parseBin<H>(buf) };
 }

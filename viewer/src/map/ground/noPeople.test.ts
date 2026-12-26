@@ -8,7 +8,7 @@ import { gunzipSync } from "node:zlib";
 const ROOT = new URL("../../../../", import.meta.url).pathname;
 
 test("no person prop is modelled or baked onto the map", () => {
-  const buf = gunzipSync(readFileSync(ROOT + "data/bin/osm.bin"));
+  const buf = gunzipSync(readFileSync(ROOT + "data/bin/scenery.bin"));
   const { props }: { props: Record<string, number[]> } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
   const names = [...readdirSync(ROOT + "models/_props"), ...Object.keys(props)];
   assert.ok(Object.keys(props).length > 0);
