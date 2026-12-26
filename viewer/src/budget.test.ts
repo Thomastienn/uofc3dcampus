@@ -42,6 +42,10 @@ function campus() {
   let unbatched = 0; // extra draws on a browser without WEBGL_multi_draw
   for (const f of readdirSync(DATA + "bin")) {
     const gz = readFileSync(`${DATA}bin/${f}`);
+    if (f.endsWith(".json")) {
+      download += gzipSync(gz).length; // stands.json; hosts gzip JSON
+      continue;
+    }
     download += gz.length;
     const buf = gunzipSync(gz);
     // osm.bin (the map under the plans) has no floors; shelters, their benches, stop signs, sign faces, each train and prop kind are one mesh each
