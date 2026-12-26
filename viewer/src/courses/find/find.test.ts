@@ -101,7 +101,9 @@ test("only when no title has the words: what they mean, before the words of desc
   assert.ok(by("mind").hits.some((h) => "count" in h && h.subject === "PSYC"), "a subject, by its phrases too");
   assert.deepEqual([by("robots", false).hits, by("zzzz").hits, by("zzzz").meant], [[], [], undefined], "not beside places, and none for what nobody knows");
   const learn = by("learn robots");
-  assert.deepEqual([learn.hits, learn.meant!.asked, learn.weak], [first.hits, true, undefined], "classes about it are asked for");
+  assert.deepEqual([learn.hits, learn.meant!.asked, learn.weak], [first.hits, true, true], "classes about it are asked for");
+  const both = by("psychology classes");
+  assert.deepEqual([both.meant?.asked, both.weak], [true, false], "a title has the word too");
   assert.deepEqual([by("mind department").hits, by("study in the mind").meant?.asked], [[], false], "a unit is a place, and a place to study no class");
   assert.deepEqual([by("algorithms").meant,by("algorithms").weak], [undefined, undefined], "a title with the words is no guess");
   assert.equal(findCourses(many, "robots courses", true, null, meanings).first, false, "asked for, but only guessed at");

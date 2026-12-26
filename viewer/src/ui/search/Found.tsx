@@ -71,7 +71,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   /** Every list that could still have something is in. */
   const loaded = !!s.wording?.phrases && !!s.wording.vectors && staff.loaded && events.loaded && courses.loaded && clubs.loaded;
   /** Nothing has the words typed, and no guess is a sure one. A link's lost place was not typed. */
-  const missed = sure && loaded && dq === q && !!norm(q) && none && others === (courses.meant ? courses.hits.length : 0) + (clubs.meant ? clubs.hits.length : 0) && Math.max(fit, courses.meant?.fit ?? 0, clubs.meant?.fit ?? 0) < SURE && q !== s.linkMiss;
+  const missed = sure && loaded && dq === q && !!norm(q) && none && others === (courses.meant && courses.weak ? courses.hits.length : 0) + (clubs.meant ? clubs.hits.length : 0) && Math.max(fit, courses.meant?.fit ?? 0, clubs.meant?.fit ?? 0) < SURE && q !== s.linkMiss;
   // only once it has stood a while: half a word finds nothing either
   useEffect(() => {
     if (!missed) return;

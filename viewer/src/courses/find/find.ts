@@ -21,14 +21,14 @@ const TOPIC = 0.7;
  *  with any of these lists from ix.free only. first: the query names courses, so they list above places. subject: it is a subject's code and nothing
  *  more, which may be a place too ("art", "law"). more: how many titles match, when hits has the first few. all: it asks for every subject.
  *  free: it asks for no prerequisites. alone: no place matches, so a word may be shorter or have a typo, or else they may be found by what q means,
- *  or with topics by a word of their descriptions; weak: they were found so. meant: found by what q means; asked: it asks for classes about that. */
+ *  or with topics by a word of their descriptions; weak: all of them were found so. meant: some were found by what q means; asked: it asks for classes about that. */
 export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: Topics | null, meanings?: ReturnType<typeof courseMeanings>): Courses {
   const c = byWords(ix, q, alone, topics), said = c.hits.some((h) => "said" in h && h.said);
   const typed = c.hits.length > 0 && !c.weak && !said, means = alone && !(typed && c.first) && !UNIT.test(q) ? meanings : undefined, topic = means ? topicOf(q) : "";
   const about = topic && means?.(topic, TOPIC);
   if (about) {
     const key = (h: CourseHit) => `${h.subject} ${"number" in h ? h.number : ""}`, has = new Set(about.hits.map(key));
-    return { hits: [...about.hits, ...(typed ? c.hits.filter((h) => !has.has(key(h))) : [])].slice(0, FEW), first: false, meant: { fit: about.fit, asked: true } };
+    return { hits: [...about.hits, ...(typed ? c.hits.filter((h) => !has.has(key(h))) : [])].slice(0, FEW), first: false, weak: !typed, meant: { fit: about.fit, asked: true } };
   }
   if (typed) return c;
   const near = means?.(topic || q);
