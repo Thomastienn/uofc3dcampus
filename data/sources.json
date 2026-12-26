@@ -603,6 +603,46 @@
    "fetched": "2026-12-18"
   },
   {
+   "name": "UCalgary Environment, Health and Safety: \"Physical Plant - B1 010\"",
+   "url": "https://www.ucalgary.ca/risk/environment-health-safety/contact-us",
+   "gives": [
+    "Environment, Health and Safety room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "UCalgary Research Services: \"MacKimmie Tower (MT), 6th Floor\"",
+   "url": "https://research.ucalgary.ca/research-services/contact",
+   "gives": [
+    "Research Services floor"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "UCalgary Libraries: Makerspace",
+   "url": "https://library.ucalgary.ca/services/makerspace",
+   "gives": [
+    "Lab NEXT floor"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "UCalgary Residence Services: Laundry",
+   "url": "https://www.ucalgary.ca/ancillary/residence/current-residents/services/laundry",
+   "gives": [
+    "Residence laundry rooms"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
    "name": "Students' Union, UCalgary: Clubs Manual 2026-2027",
    "url": "https://su.ucalgary.ca/wp-content/uploads/2026/08/SU-Clubs-Manual-2026-2027.v.1.2.pdf",
    "gives": [
