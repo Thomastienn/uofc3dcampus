@@ -9,7 +9,7 @@ import { buildingsReached, reachFrom, reachMinutes, stretches, upTo, type Reach 
 const never = () => false;
 const at = (n: NavNode): Place => ({ id: n.id, floorId: n.floorId, x: n.point[0], z: n.point[1] });
 const prefs = (id: string) => PRESETS.find((p) => p.id === id)!.prefs;
-const node = (id: string, kind: NavNode["kind"], floorId = "A/F1"): NavNode => ({ id, floorId, point: [0, 0], kind, ...(kind === "space" ? { spaceId: id } : {}) });
+const node = (id: string, kind: NavNode["kind"], floorId = "A/F1"): NavNode => ({ id, floorId, point: [0, 0], kind, ...(kind === "space" ? { spaceId: id } : {}), ...(kind === "exit" && { public: true as const }) });
 const edge = (from: string, to: string, meters: number, more: Partial<NavEdge> = {}): NavEdge => ({ from, to, kind: "walk", meters, accessible: true, ...more });
 
 /** For every node t of `to`: the reach's walk is the router's, and shows as in reach only when the router passes no card door or closed building.
@@ -21,7 +21,7 @@ function same(nav: NavGraph, find: ReturnType<typeof navigator>, from: NavNode, 
     const v = ix.get(t.id)!, w = find(at(from), at(t), p, undefined, undefined, closed), say = `${from.id} to ${t.id}`;
     assert.equal(r.meters[v] < Infinity, !!w, say);
     if (!w) continue;
-    assert.ok(Math.abs(r.cost[v] - w.cost) < 0.005, `${say} costs ${r.cost[v]}, the router ${w.cost}`);
+    assert.ok(Math.abs(r.cost[v] - w.cost) < 0.005 + w.cost * 1e-7, `${say} costs ${r.cost[v]}, the router ${w.cost}`); // the router's prices are 32-bit: 7 digits, so 6 cm past a card door
     if (Math.abs(r.meters[v] - w.meters) > 1e-6 || Math.abs(r.seconds[v] - w.seconds) > 1e-6 || Math.abs(r.outside[v] - w.outside) > 1e-6) {
       others.push(`${say}: ${[r.meters[v], r.seconds[v], r.outside[v]]}, the router ${[w.meters, w.seconds, w.outside]}`);
       continue;

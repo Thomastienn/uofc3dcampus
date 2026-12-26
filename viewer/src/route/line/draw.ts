@@ -11,7 +11,7 @@ import type { CampusScene } from "../../campus/scene";
 import { STOREY } from "../../interior/propMeshes";
 import type { Stage } from "../../stage";
 import { ui } from "../../ui/store";
-import { stepsSay } from "../ground";
+import { isGate, stepsSay } from "../ground";
 import type { RouteOption } from "../options";
 import { minutes, type Pace } from "../prefs";
 import { climb, climbing, floorChanges, type RouteNode } from "./climb";
@@ -63,7 +63,8 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
       const a = campus.floor(w.o.nodes[at].floorId), b = campus.floor(w.o.nodes[end].floorId);
       return tag("route-climb", `${by === "elevator" ? "Elevator" : "Stairs"} ${a && b && b.order < a.order ? "↓" : "↑"} Floor ${b?.level ?? "?"}`, w.o.nodes[at]);
     });
-    marks.tags.push(...w.o.locked.map((n) => tag("route-locked", "Card needed", n)), ...w.o.emergency.map((n) => tag("route-locked", "Emergency exit", n)));
+    marks.tags.push(...w.o.locked.map((n) => tag("route-locked", isGate(n) ? "Locked gate" : "Card needed", n)), ...w.o.unsure.map((n) => tag("route-locked", "May need a card", n)),
+      ...w.o.emergency.map((n) => tag("route-locked", "Emergency exit", n)));
     const stepFree = ui.get().prefs.stairs === Infinity;
     for (const g of w.o.ground) {
       if (g.kind === "steps") marks.tags.push(tag("route-climb", stepsSay(g), g.at));
@@ -83,15 +84,15 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
   }
   ui.subscribe(() => ways.length && ui.get().floor !== fadedFor && fade());
 
-  /** A way's nodes as drawn and walked: smoothed, and up its stairs. `stairs(floorId)`: a floor's stair props. */
-  const pathOf = (nodes: NavNode[], stairs: (floorId: string) => BoxProp[]): RouteNode[] => climb(smooth(nodes, (id) => campus.floor(id)?.walls), stairs, (n) => campus.nodeY(n, 1), STOREY);
+  /** A way's nodes as drawn and walked: smoothed by the floors' `walls`, and up its stairs. `stairs(floorId)`: a floor's stair props. */
+  const pathOf = (nodes: NavNode[], stairs: (floorId: string) => BoxProp[], walls = (id: string) => campus.floor(id)?.walls): RouteNode[] => climb(smooth(nodes, walls), stairs, (n) => campus.nodeY(n, 1), STOREY);
 
-  /** Draw the ways offered. `legs`: the one way of a trip, stop by stop; `stairs`: as in pathOf. */
-  function draw(opts: RouteOption[], legs: NavNode[][] | undefined, stairs: (floorId: string) => BoxProp[]) {
+  /** Draw the ways offered. `legs`: the one way of a trip, stop by stop; `stairs`, `walls`: as in pathOf. */
+  function draw(opts: RouteOption[], legs: NavNode[][] | undefined, stairs: (floorId: string) => BoxProp[], walls?: (floorId: string) => Float32Array | undefined) {
     ways = opts.map((o, i) => {
       // each leg smoothed on its own, so the line still goes to every stop
       const path: RouteNode[] = [];
-      reached = (legs ?? [o.nodes]).map((l, k) => path.push(...pathOf(l, stairs).slice(k ? 1 : 0)) - 1);
+      reached = (legs ?? [o.nodes]).map((l, k) => path.push(...pathOf(l, stairs, walls).slice(k ? 1 : 0)) - 1);
       const line = new Line2(new LineGeometry().setPositions(routePts(path).flat()), routeMat);
       scene.add(line);
       if (opts.length < 2) return { o, path, line, chip: null, at: o.nodes[0] };

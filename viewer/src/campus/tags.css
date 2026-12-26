@@ -41,6 +41,7 @@
 }
 /* a door on the route that needs a card */
 .tag.route-locked {
+  z-index: 1000000 !important; /* over the route's stairs and times, whatever the tag layer gives by distance */
   background: var(--color-warning);
   color: var(--color-on-warning);
 }

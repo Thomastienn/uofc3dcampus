@@ -72,7 +72,7 @@ the weeks before it, and compare the error with "same as last week" and with "th
 | File | Decides | A user sees | Truth |
 |---|---|---|---|
 | `viewer/src/route/nav.ts` | 80 m a minute, seconds for stairs and elevators | the minutes of a route | no truth: timed walks |
-| `viewer/src/route/nav.ts` | how much to avoid emergency exits (80 m) and unmapped corridors (2 times) | which way a route goes | no truth: which corridors are locked |
+| `viewer/src/route/nav.ts` | how much to avoid emergency exits (80 m), ways in no source shows to be public (150 m) and unmapped corridors (2 times) | which way a route goes | no truth: which doors and corridors are locked |
 | `viewer/src/route/ground.ts` | how far round a step-free route goes for barriers and rough ground | the step-free route | no truth: a wheelchair user's own routes |
 | `viewer/src/route/prefs.ts` | heat, ice and rain as a push indoors | "stays inside up to 3 times" | no truth: what people choose. Cold follows Environment Canada's bands |
 | `scripts/analysis_walks.py` | walks that can stay indoors, rooms a step-free way reaches | findings on a card | the university's Indoor Building Routes map; the Classroom Search Tool. Each finding prints its own check |

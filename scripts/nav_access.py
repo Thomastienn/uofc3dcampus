@@ -1,11 +1,13 @@
 """Which doors of the nav graph need a card or a key (see build_graph.py): their edges get locked=True.
 
 No public source lists the campus's card readers, so this joins what public sources do say:
-- OSM entrance tags: access=private or no, locked=yes (data/osm_paths.json)
+- OSM tags of entrances and of gates on walkways: access=private or no, locked=yes (data/osm_paths.json, data/osm_all.json)
 - buildings Campus Security keeps secured all day (data/access.json, from its building hours list)
 - staff-only rooms by the room number's last letter: V shafts, mechanical, electrical and comms rooms, U custodial
   (UCalgary Design Standards 9.7 Room Naming Convention; 5.19 puts card readers on critical equipment rooms)
-An edge without the mark is unknown, not proven open.
+- rooms a source says need a card (data/graph_manual.json "locked")
+An edge without the mark is unknown, not proven open. An exit a source shows the public goes in by is proven: public=True on its node
+(welcome() here, nav_entrances.visited()).
 
 And which corridors the public walks: edges along an OSM indoor=yes way (mapped where people walk through) or along a line of
 the university's Indoor Building Routes map (data/ref/indoor_routes.json, when fetched) get public=True.
@@ -31,17 +33,34 @@ def shut(tags):
     return tags.get("access") in ("private", "no") or tags.get("locked") == "yes"
 
 
-def lock(graph, plans, secured, shut_at):
+def welcome(tags):
+    """OSM entrance tags -> the public goes in here: they say so, or it is the building's main entrance."""
+    return not shut(tags) and (tags.get("access") in ("yes", "permissive", "public", "customers") or tags.get("entrance") == "main")
+
+
+def lock(graph, plans, secured, shut_at, keyed=frozenset()):
     """Mark, in place, the edges of one building's graph through locked doors. plans: its floor plans (data/<ID>.json);
-    secured: every exit is locked; shut_at: {(x, z)} node points of the exits at locked OSM entrances. Returns how many."""
+    secured: every exit is locked; shut_at: {(x, z)} node points of the exits at locked OSM entrances; keyed: ids of rooms known to
+    need a card. Returns how many."""
     staff = {s["id"] for f in plans["floors"] for s in f["spaces"] if STAFF.search(s.get("label") or "")}
-    doors = staff | {n["id"] for n in graph["nodes"] if n["kind"] == "exit" and (secured or tuple(n["point"]) in shut_at)}
+    doors = staff | keyed | {n["id"] for n in graph["nodes"] if n["kind"] == "exit" and (secured or tuple(n["point"]) in shut_at)}
     n = 0
     for e in graph["edges"]:
         if e["from"] in doors or e["to"] in doors:
             e["locked"] = True
             n += 1
     return n
+
+
+def gates(edges, shut_at):
+    """Mark, in place, the walks through the locked gates `shut_at` (node ids): all at a gate but one, so that going through it is one locked
+    door, not two."""
+    seen = set()
+    for e in edges:
+        for v in {e["from"], e["to"]} & shut_at:
+            if v in seen:
+                e["locked"] = True
+            seen.add(v)
 
 
 def levels(tags):

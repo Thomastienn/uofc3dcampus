@@ -18,17 +18,20 @@ export function apart(rects: Rect[], gap = 2): boolean[] {
 /** Tags that give way to any other place: a café is not hidden behind the door next to it. */
 const MINOR = ["door", "bench", "bike", "outdoor"];
 
+/** The turn of a warning on the route (a door that needs a card): codes and places give way to it, and it always shows. */
+const WARNING = 2.5;
+
 /** A tag's turn for screen space, the highest first. */
 export const rank = (e: Pick<HTMLElement, "classList" | "dataset">) => e.classList.contains("picked") || e.classList.contains("pin") || e.classList.contains("fresh") || e.classList.contains("event") ? 3 :
-  e.dataset.id ? 2 : e.classList.contains("note") ? 1.5 : e.classList.contains("said") ? 0.25 : e.classList.contains("room") ? 0 : MINOR.some((k) => e.classList.contains(k)) ? 0.5 : 1;
+  e.classList.contains("route-locked") ? WARNING : e.dataset.id ? 2 : e.classList.contains("note") ? 1.5 : e.classList.contains("said") ? 0.25 : e.classList.contains("room") ? 0 : MINOR.some((k) => e.classList.contains(k)) ? 0.5 : 1;
 
-/** The tags that compete for screen space; the rest (route readouts, how full a library is) always show. */
-const COMPETES = ".tag[data-id], .tag.poi, .tag.room, .tag.pin";
+/** The tags that compete for screen space; the rest (a route's other readouts, how full a library is) always show. */
+const COMPETES = ".tag[data-id], .tag.poi, .tag.room, .tag.pin, .tag.route-locked";
 
 /** What the pass keeps of a tag: its rect less its move (null: not measured yet) and, for the classes it had, its turn and margin. */
 interface Seen { box: Rect | null; cls: string; rank: number; margin: number }
 
-/** Codes and places compete for screen space too. Prioritize the pin, then building codes, places, doors and the like, then rooms,
+/** Codes and places compete for screen space too. Prioritize the pin, then a route's warnings, building codes, places, doors and the like, then rooms,
  *  nearer before farther. Places stay placeGap px farther apart (phones). Returns the pass: it says which of the tags on screen, the
  *  nearest first, are covered, and has them drawn.
  *  Reading a tag's rect makes the browser lay the page out there and then, a third of a frame's time and the worst of its spikes. The
@@ -67,7 +70,7 @@ export function tagDeclutter(placeGap: number, draw: (tags: Tag[]) => void) {
     }
     turns.sort((a, b) => b.s.rank - a.s.rank);
     const keep = apart(turns.map(({ t: { x, y }, s: { box, margin } }) => grow({ left: box!.left + x, top: box!.top + y, right: box!.right + x, bottom: box!.bottom + y }, margin)));
-    turns.forEach(({ t }, i) => (t.covered = !keep[i]));
+    turns.forEach(({ t, s }, i) => (t.covered = !keep[i] && s.rank !== WARNING));
     draw(tags);
   }
   return pass;

@@ -7,7 +7,7 @@ description: Check exhaustively that campusfinder routes nobody through a card-l
 
 **Promise.** A route goes through a door that needs a card only when there is no other way. **Harm if broken:** someone without a card is sent to a door they cannot open.
 
-`nav.ts` keeps the promise with a price: a card door costs `LOCKED` = 10,000 m more. That alone does not make it true. Preferences multiply ordinary walking (a room on Never 101 times, outdoors 9 times), and ways of over 30,000 m priced length exist, three times the penalty. So the promise holds because of how this campus is laid out, and a new graph or price can break it. Unit tests check it on graphs of a few nodes only.
+`nav.ts` keeps the promise with a price: a card door costs `LOCKED` = 1,000,000 m more. That alone does not make it true. Preferences multiply ordinary walking (a room on Never 101 times, outdoors 9 times), and ways of over 30,000 m priced length exist. That was three times the penalty until 2026-12-26 and is a small part of it now, but a new price, a lost penalty or a wrong rule for who needs a card can still break the promise. Unit tests check it on graphs of a few nodes only.
 
 ## Run
 
@@ -25,8 +25,8 @@ $C --all        # every preset in every weather step, 129 settings, about 30 min
 ## Does my change need it?
 
 ```bash
-git diff --stat 6068a29d4 -- viewer/src/route/nav.ts viewer/src/route/ground.ts viewer/src/route/alt.ts viewer/src/route/prefs.ts scripts/build_graph.py schema/floorplan.ts
-sha256sum data/graph/inputs.json | cut -c1-12   # bb22dd27a48a when last confirmed
+git diff --stat ca6223fb6 -- viewer/src/route/nav.ts viewer/src/route/ground.ts viewer/src/route/alt.ts viewer/src/route/prefs.ts scripts/build_graph.py schema/floorplan.ts
+sha256sum data/graph/inputs.json | cut -c1-12   # 7ae889a9155b when last confirmed
 ```
 
 Any output from the first, or another hash from the second: run it.
@@ -35,12 +35,13 @@ Any output from the first, or another hash from the second: run it.
 |---|---|
 | prices, which way through a door needs a card | `nav.ts`: `cost`, `LOCKED`, `lock`, `sealed`, the route's own rooms |
 | what a wheelchair cannot pass, added on step-free settings (far under `LOCKED`) | `ground.ts`: `BARRIER`, `LIMITED`, `ROUGH` |
+| a way in no source shows to be public: it may need a card, so it costs a little more, and the route says so. No card door for this check (far under `LOCKED`) | `nav.ts`: `UNSURE`, `NavNode.public` |
 | closed construction areas, `LOCKED` a walk edge, so many times a card door: safe while they cut nobody outside them off (docs/research/closed-areas.md) | `nav.ts`: `FENCED`; `scripts/nav_closed.py` |
 | where a route may start or end | `nav.ts`: `resolve` |
 | the search | `alt.ts`: `route`, `landmarks` (25 routes a setting, compared with a plain search) |
 | the settings tried | `prefs.ts`: `PRESETS`, `toK`, `ICY`, `fastestOutdoor` |
 
-**Last confirmed** at commit `6068a29d4`, graph `bb22dd27a48a`. Move both forward only after a pass *and* after reading that the table and the rules below still describe the code.
+**Last confirmed** at commit `ca6223fb6`, graph `7ae889a9155b`. Move both forward only after a pass *and* after reading that the table and the rules below still describe the code.
 
 ## What a pass means
 

@@ -3,7 +3,7 @@
 Made 2026-12-26. `scripts/build_busy.py` writes the guess (`data/busy.json`); `viewer/src/courses/pulse/` shows it.
 
 **Answer.** Nobody publishes how many people are in a university building or hall, but for the Taylor Family Digital Library
-(TFDL). From the class timetable the app guesses a level (quiet, steady, busy) for 26 buildings and 613 stretches of hall, in every
+(TFDL). From the class timetable the app guesses a level (quiet, steady, busy) for 26 buildings and 620 stretches of hall, in every
 half hour of a class week. With the real rooms of Fall 2022 and Winter 2023 in place of guessed ones:
 
 | | Same level | The same with no class sizes | Always the place's commonest level | Two levels off |

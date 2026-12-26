@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavNode } from "../../../schema/floorplan.ts";
-import { guessedDoors, routeSteps, sideOf, stepAt, type FloorAt } from "./steps.ts";
+import { doorsSay, guessedDoors, routeSteps, sideOf, stepAt, type FloorAt } from "./steps.ts";
 
 /** Two buildings a street apart, AB (B1, 01, 02) with its joined wing AC (its floors a level lower), and CD, 100 m east. */
 const LEVELS: Record<string, string[]> = { AB: ["B1", "01", "02", "03"], AC: ["B2", "B1", "01"], AD: ["B1", "01"], CD: ["01", "02"], EF: ["1"] };
@@ -98,6 +98,13 @@ test("a door's side is where none of the building is beyond it", () => {
   // the north wall of a wing at the south end: not where someone outside looks for a north door
   assert.equal(sideOf([50, 12], [...box, 30, 12, 60, 12, 60, 12, 60, 20, 60, 20, 30, 20]), "");
   assert.equal(sideOf([0, 0], undefined), "");
+});
+
+test("what needs a card is said by where it is: a building's door, a room's, the way in from the next building, or a gate", () => {
+  const [out, room, link, gate] = path("AB/01 exit 0,0", "CD/01 door 9,0", "EF/1 corridor 20,0", "outdoor outdoor 30,0");
+  gate.osm = { barrier: "swing_gate", access: "private" };
+  assert.equal(doorsSay([out, { ...out, id: "n9" }, room, link, gate]), "outside door of AB, room door in CD, way into EF and gate outside");
+  assert.equal(doorsSay([]), "");
 });
 
 test("a guessed door is told of when the route goes in or out by it, or reaches a stop by it", () => {

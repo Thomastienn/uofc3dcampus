@@ -29,7 +29,8 @@ const lots = [lot("Lot 9", -60, [kind({ public: "no" }), kind({ id: "motorcycle"
 const station: PoiRef = { kind: "station", name: "University station", sub: "Train station", x: 400, z: 0 };
 bind({ search: () => [station] } as never);
 
-const find = navigator(graph), navPlace = (s: PoiRef | RoomRef) => ("kind" in s ? { id: "", floorId: s.floorId ?? "outdoor", x: s.x, z: s.z } : { id: "AB/hall", floorId: "AB/F01", x: 0, z: 0 });
+let find = navigator(graph);
+const navPlace = (s: PoiRef | RoomRef) =>("kind" in s ? { id: "", floorId: s.floorId ?? "outdoor", x: s.x, z: s.z } : { id: "AB/hall", floorId: "AB/F01", x: 0, z: 0 });
 const sheet = (to: RoomRef | { id: string; name: string }, stepFree = false, parking: Lot[] = lots) => {
   ui.set({ buildings: [{ id: "AB", name: "Art Building" }] as never, parking: { lots: parking } as never });
   const prefs = stepFree ? { ...BEST, stairs: Infinity } : BEST;
@@ -59,4 +60,14 @@ test("a building's own sheet has no way from its door, and a start with no way i
   const { ways, missing } = await sheet({ id: "AB", name: "Art Building" }, false, [lots[0]]);
   assert.deepEqual(ways.map((w) => w.from), ["station"]);
   assert.deepEqual(missing, ["visitor parking"]);
+});
+
+test("a door that needs a card is said, one no source shows to be public as a maybe, a public one not at all", async () => {
+  const says = async (exit: Partial<NavNode>, door: Partial<NavGraph["edges"][number]> = {}) => {
+    find = navigator({ ...graph, nodes: nodes.map((n) => (n.kind === "exit" ? { ...n, ...exit } : n)), edges: edges.map((e) => (e.from === "AB/e" || e.to === "AB/w" ? { ...e, ...door } : e)) });
+    return (await sheet(room)).ways[0].turns.flatMap((t) => (t.kind === "note" ? [t.text] : []));
+  };
+  assert.deepEqual(await says({ public: true }), []);
+  assert.deepEqual(await says({}), ["A door may need a card: ask your host"]);
+  assert.deepEqual(await says({}, { locked: true }), ["Card door: ask your host to meet you there"]);
 });

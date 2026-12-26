@@ -4,7 +4,7 @@ from pathlib import Path
 from shapely.geometry import LineString
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from nav_access import levels, lock, public, routed, shut  # noqa: E402
+from nav_access import gates, levels, lock, public, routed, shut  # noqa: E402
 
 
 def halls():
@@ -31,6 +31,13 @@ def test_lock_marks_staff_rooms_shut_entrances_and_all_exits_of_a_secured_buildi
     plans = {"floors": [{"spaces": [{"id": "s0", "label": "117"}, {"id": "s1", "label": "12V"}]}]}
     assert lock(g, plans, False, {(1.5, 2)}) == 2 and marks(g, "locked") == [True, None, None, True]
     assert lock(g, plans, True, set()) == 3 and marks(g, "locked") == [True, True, None, True]
+    assert lock(g, plans, False, set(), {"s0"}) == 2 and marks(g, "locked") == [True, True, True, True]
+
+
+def test_through_a_locked_gate_is_one_locked_walk():
+    g = halls()  # a-b-c
+    gates(g["edges"], {"b", "e"})  # b is passed through, e ends the walk from d
+    assert marks(g, "locked") == [None, True, None]
 
 
 def test_levels_are_whole_and_default_to_0():

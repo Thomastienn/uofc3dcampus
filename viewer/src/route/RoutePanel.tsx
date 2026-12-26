@@ -48,9 +48,9 @@ const VIEW_HINT: Partial<Record<View, string>> = touch
 const GROUND_ICON: Record<GroundLine["kind"], typeof Clock> = { barrier: Accessibility, rough: Accessibility, steps: StairsArrowUpRight, crossing: TrafficCone, covered: Umbrella };
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
-/** What a route walks besides its length: "60 m outside · 2 floors by stairs". */
-const facts = (outside: number, stairs: number, locked = 0, emergency = 0) =>
-  [outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`, locked > 0 && "card needed", emergency > 0 && "emergency exit"].filter(Boolean).join(" · ");
+/** What a route walks besides its length: "60 m outside · 2 floors by stairs". What may stop you comes first, as a row cuts off its end. */
+const facts = (outside: number, stairs: number, locked = 0, unsure = 0, emergency = 0) =>
+  [locked > 0 ? "card needed" : unsure > 0 && "may need a card", emergency > 0 && "emergency exit", outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`].filter(Boolean).join(" · ");
 
 export function RoutePanel({ s, narrow, player, onPreview, onEdit }: { s: UIState; narrow: boolean; player: boolean; onPreview: () => void; onEdit: (what: "start" | "stop") => void }) {
   const r = s.route!;
@@ -73,7 +73,9 @@ export function RoutePanel({ s, narrow, player, onPreview, onEdit }: { s: UIStat
       </VStack>
       <VStack gap={2}>
         {found && <>
-          {!!r.locked && <Note icon={IdCard} text={`Card access needed at ${plural(r.locked, "door")}`} />}
+          {r.locked && <Note icon={IdCard} text={`Card or key needed: ${r.locked}`} />}
+          {r.unsure && <Note icon={IdCard}
+            text={<><Guess what="Not known if this door is open to the public" why="No map or photo we have read shows it as a public entrance.">May need a card</Guess>{`: ${r.unsure}`}</>} />}
           {!!r.emergency && <Note icon={Siren} text={`Leaves by ${r.emergency === 1 ? "an emergency exit" : `${r.emergency} emergency exits`}, which may sound an alarm`} />}
           {r.areas?.map((note) => <Note key={note} icon={Construction} text={`Crosses a closed area, as no other way was found: “${note}”`} />)}
           {r.stops.map((s) => ({ s, note: "kind" in s && closedAt(s.x, s.z)?.note })).filter(({ note }) => note && !r.areas?.includes(note))
@@ -185,7 +187,7 @@ function Alternatives({ s }: { s: UIState }) {
           const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs, s.outdoorMode))?.label ?? "Your options"
             : a.kind === "card" ? throughSay(a.through) : ALTERNATIVES.find((x) => x.id === a.kind)?.label ?? "Other way";
           const Icon = a.kind === "warm" ? ThermometerSun : a.kind === "easy" ? StairsArrowUpRight : a.kind === "card" ? IdCard : Route;
-          return <ListItem key={a.i} label={label} description={[extra(a.meters, a.seconds), facts(a.outside, a.stairs, a.locked + a.through.length, a.emergency)].filter(Boolean).join(" · ")}
+          return <ListItem key={a.i} label={label} description={[extra(a.meters, a.seconds), facts(a.outside, a.stairs, a.locked + a.through.length, a.unsure, a.emergency)].filter(Boolean).join(" · ")}
             startContent={<Disc icon={Icon} />} endContent={<ChevronRight size={18} />} onClick={() => actions.chooseRoute(a.i)} />;
         })}
       </List>

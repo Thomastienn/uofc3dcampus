@@ -5,7 +5,7 @@ import { addCredits, ui, type UIState } from "../../ui/store.ts";
 import type { NoticesFile } from "../../notices/list.ts";
 import { closureDays, type AcademicDates } from "./hours/academic.ts";
 import { datesOf } from "./hours/dated.ts";
-import type { HoursRow } from "./hours/hours.ts";
+import { parts, type HoursRow } from "./hours/hours.ts";
 import type { Dining } from "./hours/dining.ts";
 import type { OsmFacts } from "./osmFacts.ts";
 import type { RoomFacts } from "./roomFacts.ts";
@@ -20,10 +20,10 @@ export interface BuildingFacts {
  *  made: counts the times the app put the hours together (below), for what is drawn by them. */
 export interface Facts { made?: number; formatVersion: 1; fetched: string; credits: Credit[]; hoursUpdated: string | null; hoursFetched: string; buildings: Record<string, BuildingFacts | undefined> }
 
-/** The file as the app shows it: the live list's hours when that was read later, and each row with its dated days (hours/dated.ts). */
+/** The file as the app shows it: the live list's hours when that was read later, a row for each part of a building the list gives its own, and each row with its dated days (hours/dated.ts). */
 export function withHours(file: Facts, live: NoticesFile["hours"] | undefined, academic: AcademicDates | null): Facts {
   const newer = live && live.fetched > file.hoursFetched ? live : undefined, updated = newer ? newer.updated : file.hoursUpdated, closures = closureDays(academic);
-  const rows = (b: string) => (newer ? newer.buildings[b] : file.buildings[b]?.hours)?.map((r) => ({ ...r, ...datesOf(r, updated, closures) }));
+  const rows = (b: string) => (newer ? newer.buildings[b] : file.buildings[b]?.hours)?.flatMap(parts).map((r) => ({ ...r, ...datesOf(r, updated, closures) }));
   const ids = new Set([...Object.keys(file.buildings), ...Object.keys(newer?.buildings ?? {})]);
   return { ...file, hoursUpdated: updated, hoursFetched: newer?.fetched ?? file.hoursFetched, buildings: Object.fromEntries([...ids].map((b) => [b, { ...file.buildings[b], hours: rows(b) }])) };
 }

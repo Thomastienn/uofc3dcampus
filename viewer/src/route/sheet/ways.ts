@@ -47,7 +47,7 @@ export async function findSheet(to: Spot | BuildingRef, { find, navPlace, prefs,
       turns: [
         ...turns(steps, b, buildings, isSpot(to) && "level" in to ? to.level : undefined),
         ...(w.ground.some((g) => g.kind === "steps") ? [{ kind: "steps" as const, text: "Has stairs outside" }] : []),
-        ...(w.locked.length ? [note("Card door: ask your host to meet you there")] : []),
+        ...(w.locked.length ? [note("Card door: ask your host to meet you there")] : w.unsure.length ? [note("A door may need a card: ask your host")] : []),
         ...(w.emergency.length ? [note("Uses an emergency exit: an alarm may sound")] : []),
         ...(w.areas.length ? [note("Crosses a construction area")] : []),
         ...groundSay(w.ground, prefs.stairs === Infinity).filter((g) => g.kind === "barrier").map((g) => note(g.text)),

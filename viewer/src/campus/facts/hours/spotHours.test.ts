@@ -5,7 +5,7 @@ import { ui, type PoiRef } from "../../../ui/store.ts";
 import type { Facts } from "../facts.ts";
 import { PLACES, type Dining, type Schedule } from "./dining.ts";
 import { campusIso, fromCampusIso, type HoursRow } from "./hours.ts";
-import { openAt, outletOf, routeClock } from "./spotHours.ts";
+import { openAt, outletOf, routeClock, wayInHours } from "./spotHours.ts";
 
 const was = ui.get();
 afterEach(() => ui.set(was));
@@ -20,6 +20,13 @@ function hours(own: boolean) {
   ui.set({ facts: { buildings: { MSC: { hours: [row] } } } as unknown as Facts,
     dining: own ? { outlets: [{ location: { commerceAttributes: { url_key: outlet }, aemAttributes: { hoursOfOperation: { schedule: [standard] } } } }] } as unknown as Dining : null });
 }
+
+test("a walk goes by the main entrance's hours where the list has them, whatever other doors have", () => {
+  const row = (door: string | null, regular: string): HoursRow => ({ place: "PP", door, regular, weekend: "Sat/Sun Secured" });
+  const [deliveries, main, whole] = [row("Deliveries", "M-F 0700-1600"), row("Main Entrance", "Tu- 0730-1615"), row(null, "M-F 0600-2200")];
+  ui.set({ facts: { buildings: { PP: { hours: [deliveries, main] }, PF: { hours: [whole, deliveries] } } } as unknown as Facts });
+  assert.deepEqual([wayInHours("PP"), wayInHours("PF"), wayInHours("ZZ")], [[main], [whole, deliveries], undefined]);
+});
 
 test("a spot's outlet: by its place id, none for another place", () => {
   hours(true);

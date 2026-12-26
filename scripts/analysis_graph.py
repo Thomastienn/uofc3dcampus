@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # the same numbers as in nav.ts and ground.ts, where each is explained
 UP, DOWN, WAIT, RIDE, STOP, STOP_ODDS, STOREY = 4.5, 3.5, 20, 1, 10, .25, 4
 PACE = 80  # metres a minute
-LOCKED, FENCED, EMERGENCY, NEVER_ROOMS, UNPROVEN = 10_000, 10_000, 80, 100, 2
+LOCKED, FENCED, EMERGENCY, UNSURE, NEVER_ROOMS, UNPROVEN = 1_000_000, 1_000_000, 80, 150, 100, 2
 BARRIER, LIMITED, ROUGH = 2000, 80, 2
 LOOSE = {"dirt", "earth", "grass", "gravel", "ground", "mud", "pebblestone", "sand", "unpaved", "woodchips"}
 BUMPY = {"bad", "very_bad", "horrible", "very_horrible", "impassable"}
@@ -79,12 +79,13 @@ class Graph:
         return [np.where(self.kind == "elevator", ride, abs(rise) * np.where(rises == forward, UP, DOWN) + wait) for forward in (True, False)]
 
     def _doors(self, edges):
-        """toll: metres more for a door that needs a card, one that only lets people out, an alarmed exit, or a walk closed for construction."""
+        """toll: metres more for a door that needs a card or may need one, one that only lets people out, an alarmed exit, or a walk closed for construction."""
         a, b, bld = self.a, self.b, self.building
         exits, link = self.node_kind == "exit", np.array(["toBuildingId" in e for e in edges])
         is_exit = (exits[a] != exits[b]) & (bld[a] == bld[b]) & ~self.outdoor
         into = [np.where(link, bld[b], np.where(is_exit & exits[a], bld[a], "")), np.where(link, bld[a], np.where(is_exit & exits[b], bld[b], ""))]
         locked, closed = (np.array([bool(e.get(k)) for e in edges]) for k in ("locked", "closed"))
+        public = np.array([bool(n.get("public")) for n in self.nodes])
         way_out = {i: self.nodes[a[i] if exits[a[i]] else b[i]].get("out") for i in np.nonzero(is_exit)[0]}
         shut = {}
         for i, out in way_out.items():
@@ -96,7 +97,8 @@ class Graph:
         self.toll = []
         for d in (0, 1):
             card = locked & np.where(is_exit, into[d] != "", np.where(link, np.isin(into[d], sealed) | between_open, True))
-            toll = np.where(card, float(LOCKED), np.where(closed, FENCED, 0))
+            unsure = is_exit & (into[d] != "") & ~public[(a, b)[d]]
+            toll = np.where(card, float(LOCKED), np.where(closed, FENCED, np.where(unsure, UNSURE, 0)))
             for i, out in way_out.items():
                 if out:
                     toll[i] = np.inf if into[d][i] else EMERGENCY if out == "emergency" else 0
@@ -233,5 +235,5 @@ def compare(graph, pairs, files):
         dist = graph.search([a for _, a, _ in mine], prices)
         for row, (k, _, b) in enumerate(mine):
             x, y = graph.arrive(dist[row:row + 1], b, prices)[0][0], np.inf if theirs[k] is None else theirs[k]
-            wrong += not (x == y or abs(x - y) < 1 + .002 * y)  # nav.ts adds up in 32 bits
+            wrong += not (x == y or abs(x - y) < 1 + .002 * (y % LOCKED))  # nav.ts adds up in 32 bits
     return wrong
