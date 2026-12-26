@@ -200,7 +200,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-18"
+   "fetched": "2026-12-26"
   },
   {
    "name": "OpenStreetMap contributors",
@@ -210,7 +210,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": "ODbL 1.0",
-   "fetched": "2026-12-18"
+   "fetched": "2026-12-26"
   },
   {
    "name": "University of Calgary Food Services",
@@ -300,7 +300,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-18"
+   "fetched": "2026-12-26"
   },
   {
    "name": "UCalgary Libraries: Hours",
@@ -601,6 +601,226 @@
    "script": "scripts/fetch_places.py",
    "licence": null,
    "fetched": "2026-12-18"
+  },
+  {
+   "name": "Students' Union, UCalgary: Clubs Manual 2026-2027",
+   "url": "https://su.ucalgary.ca/wp-content/uploads/2026/08/SU-Clubs-Manual-2026-2027.v.1.2.pdf",
+   "gives": [
+    "Clubs East and Clubs West"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "Computer Science Undergraduate Society",
+   "url": "https://csus.club/",
+   "gives": [
+    "CSUS club room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "Physics and Astronomy Students' Association",
+   "url": "https://www.pasa.website/html/contact.html",
+   "gives": [
+    "PASA club room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "SU ClubHub: University of Calgary Actuarial Society",
+   "url": "https://suuofc.campuslabs.ca/engage/organization/ucas",
+   "gives": [
+    "Actuarial Society room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "SU ClubHub: Women in Science and Engineering",
+   "url": "https://suuofc.campuslabs.ca/engage/organization/women-in-science-and-engineering",
+   "gives": [
+    "WISE room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "Faculty of Arts Students' Association",
+   "url": "https://www.fasaucalgary.ca/contact",
+   "gives": [
+    "FASA office"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "SU ClubHub: Political Science Association",
+   "url": "https://suuofc.campuslabs.ca/engage/organization/political-science-association",
+   "gives": [
+    "Political Science Association room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "SU ClubHub: Psychology Undergraduate Students' Association",
+   "url": "https://suuofc.campuslabs.ca/engage/organization/psychology-undergraduate-students-association",
+   "gives": [
+    "PSYCHS room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "SU ClubHub: Kula Ring",
+   "url": "https://suuofc.campuslabs.ca/engage/organization/kula-ring",
+   "gives": [
+    "Kula Ring club room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "UCalgary Department of Anthropology and Archaeology: Student clubs",
+   "url": "https://arts.ucalgary.ca/anthropology-archaeology/current-students/undergraduate/student-clubs",
+   "gives": [
+    "Chacmool club office"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "UCalgary School of Languages, Linguistics, Literatures and Cultures: Student clubs",
+   "url": "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/current-students/undergraduate/student-clubs",
+   "gives": [
+    "Verbatim office"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "UCalgary Faculty of Kinesiology: Kinesiology Students' Society",
+   "url": "https://kinesiology.ucalgary.ca/current-students/undergraduates/contacts-help/kinesiology-students-society",
+   "gives": [
+    "KSS office"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "Engineering Students' Society",
+   "url": "https://essucalgary.com/",
+   "gives": [
+    "ESS office and its hours"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "Mechanical Engineering Students' Society",
+   "url": "https://www.messuofc.ca/contact-us",
+   "gives": [
+    "MESS office"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "Student Organization for Aerospace Research",
+   "url": "https://www.soar-rockets.ca/contact-us",
+   "gives": [
+    "SOAR room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "University of Calgary Solar Car Team",
+   "url": "https://calgarysolarcar.ca/",
+   "gives": [
+    "Solar Car Team room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "UCalgary Schulich School of Engineering: Clubs and teams",
+   "url": "https://schulich.ucalgary.ca/current-students/undergraduate/student-life/clubs-teams",
+   "gives": [
+    "Engineering clubs and teams workspace"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "UCalgary Haskayne School of Business: Student experience",
+   "url": "https://haskayne.ucalgary.ca/current-students/career-student-experience/student-experience",
+   "gives": [
+    "Haskayne Hut"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "Graduate Students' Association",
+   "url": "https://gsa.ucalgary.ca/contact/",
+   "gives": [
+    "GSA office and its hours"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "CJSW Radio",
+   "url": "https://cjsw.com/contact/",
+   "gives": [
+    "CJSW office and its hours"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "The Gauntlet",
+   "url": "https://thegauntlet.ca/contact/",
+   "gives": [
+    "The Gauntlet office"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "NUTV",
+   "url": "https://nutv.ca/contact/",
+   "gives": [
+    "NUTV office and its hours"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
   },
   {
    "name": "University of Calgary Facilities, building pages",

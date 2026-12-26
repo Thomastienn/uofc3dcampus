@@ -1,4 +1,4 @@
-"""Food, shops, ATMs, recreation, vending, student services and study spots -> data/places.json.
+"""Food, shops, ATMs, recreation, vending, student services, clubs and study spots -> data/places.json.
 
 Usage: python3 scripts/fetch_places.py
 

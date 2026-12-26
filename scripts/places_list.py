@@ -12,6 +12,8 @@ Position, used when no room matches the floor plans:
 The source key is the page that states the building, floor or room.
 """
 
+from places_clubs import CLUB_ABOUT, CLUB_SOURCES, CLUBS, CLUBS_READ
+
 UC = "https://www.ucalgary.ca"
 SU = "https://su.ucalgary.ca"
 ARCGIS = "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e"
@@ -20,7 +22,8 @@ DTC = f"{UC}/downtown-campus"
 
 PAGES_READ = "2026-12-02"
 READ_LATER = {**{k: "2026-12-03" for k in ("gmaps", "printshop", "skate", "commitments")},  # pages added after the first reading
-              **{k: "2026-12-18" for k in ("collections", "sensory", "kinstudy", "treadmills")}}
+              **{k: "2026-12-18" for k in ("collections", "sensory", "kinstudy", "treadmills")},
+              **{k: CLUBS_READ for k in CLUB_SOURCES}}
 LIVE = ("map", "osm", "study")  # read again on each run of fetch_places.py
 # key -> (what, source, url). A place's "source" is the "what" of its credit.
 SOURCES = {
@@ -86,6 +89,7 @@ SOURCES = {
                  "https://active-living.ucalgary.ca/about-us/study-spaces"),
     "treadmills": ("Treadmill desks across campus", "UCalgary News, October 1, 2026: Treadmill desks bring movement to study spaces",
                    "https://news.ucalgary.ca/news/treadmill-desks-bring-movement-study-spaces"),
+    **CLUB_SOURCES,
 }
 
 
@@ -215,8 +219,8 @@ PLACES = [
     service("SU Health and Dental Plan Office", "SU Health and Dental Office", b="MSC", level="03", room="352"),
     service("Dental Choice", "Dental Choice", b="MSC", level="03", room="360"),
     service("FYidoctors (optometrist)", "FYidoctors", level="01"),
-    service("Clubs East", "Clubs East", b="MH", level="01", room="130"),
-    service("Clubs West", "Clubs West", b="MSC", level="02", room="279"),
+    service("Clubs East", "Clubs East", b="MH", level="01", room="130", source="clubsmanual", kind="club"),
+    service("Clubs West", "Clubs West", b="MSC", level="02", room="279B", source="clubsmanual", kind="club"),
     service("Q Centre", "Q Centre", b="MH", level="02", room="210A"),
     service("Volunteer Services", "Volunteer Services", b="MH", level="02", room="225Z"),
     service("Campus Food Bank", "Campus Food Bank", b="MH", level="02", room="225Z"),
@@ -265,6 +269,7 @@ PLACES = [
     room("Downtown Campus Security Desk", "service", "DTC", "01", None, "dtc-students"),
     room("Continuing Education Student Services", "service", "DTC", "02", None, "dtc-students"),
     room("Downtown Campus Student Study Centre", "service", "DTC", "04", "428", "dtc-students"),
+    *[room(name, "club", b, level, number, source) for name, b, level, number, source in CLUBS],  # last, so the ids of the others stay
 ]
 
 CALM = "Calm, quiet space"
@@ -278,6 +283,7 @@ ABOUT = {
     "Treadmill desks (Kinesiology Atrium)": {"note": "Open to everyone, second floor of the atrium (block B by the campus map)"},
     "Treadmill desks (Kinesiology east entrance)": {"note": "Open to everyone, next to the Rex east entrance"},
     "Treadmill desks (Taylor Family Digital Library)": {"note": "On the main and upper floors"},
+    **CLUB_ABOUT,
 }
 
 STUDY = "Study_Spaces"  # the map layer of SOURCES["study"]
