@@ -18,8 +18,8 @@ One line someone leaves at a place for whoever comes next, for good. No replies.
 
 Preconditions: baseline. The local server starts with no notes and forgets them when it stops or `vite.config.ts` or a module it loads changes.
 
-- **Card.** `$U open '?b=TFDL'`, `$U click button 'Notes Leave the first one here'`, `$U fill 'Leave a note' 'Napped here in 2014.'`, `$U click button 'Leave it here'`, `$U see 'It is up'`. `$U click button 'Take it back'` removes it.
-- **Held.** The same with the word `stupid` in it: `$U see 'held this back'`, and `/api/notes` does not have it. Locally a few words stand in for the model.
+- **Card.** `$U open '?b=TFDL'`, `$U click button 'Notes'` (its latest note follows the name when it has one), `$U fill 'Leave a note' 'Napped here in 2014.'`, `$U click button 'Post'`, `$U see 'yours'`. Its `Note options`, then `$U click menuitem 'Take it back'`, removes it; another's has `Report`.
+- **Held.** The same with the word `stupid` in it: `$U see 'Held back'`, and `/api/notes` does not have it. Locally a few words stand in for the model.
 - **Building with rooms.** Leave one on `?place=ICT%20121`, then `$U open '?b=ICT'`: its Notes have it with "ICT 121". Past ten, `Show older notes` fetches more.
 - **List.** With one left: `$U click button 'Close'`, `$U click searchbox "$SB"`, `$U click button 'More'`, `$U click menuitem 'Notes people left'`; the row opens the library's card at its notes.
 - **None there.** `$U open '?place=MS%20462'`: an office has no Notes.
