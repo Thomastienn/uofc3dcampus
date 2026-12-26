@@ -67,7 +67,7 @@ export function ClubsPanel({ find, routed, onClose }: { find: string; routed: bo
     const mine = rows.filter((r) => r.kind === open);
     return (
       <VStack gap={4} ref={top}>
-        <VStack data-peek><Header title={open === "all" ? "All clubs" : `${LOOK[open].label} clubs`} sub={open === "all" ? undefined : `${mine.length}, grouped by their names`} back={() => setOpen(null)} onClose={onClose} /></VStack>
+        <VStack data-peek><Header title={open === "all" ? "All clubs" : `${LOOK[open].label} clubs`} sub={open === "all" ? "Interests guessed from names" : `${mine.length}, guessed from their names`} back={() => setOpen(null)} onClose={onClose} /></VStack>
         {open === "all" ? letters.map(([letter, rs], i) => <Rows key={letter} title={letter} rows={rs} peek={i ? undefined : 3} />) : <Rows rows={mine} peek={4} />}
       </VStack>
     );
@@ -91,6 +91,7 @@ export function ClubsPanel({ find, routed, onClose }: { find: string; routed: bo
       {file !== undefined && !(listed ?? rows).length && <Text color="secondary" data-peek="open">{rows.length ? `No club here is called “${q.trim()}”.` : "Could not load the clubs."}</Text>}
       {file && (
         <Text type="supporting">
+          Interests are guessed from the clubs' names.{" "}
           Seen in the last year at <Link href={file.page} isExternalLink>Clubs Week</Link>{` or a club event, ${readOn(file.read)}. `}
           What each does: <Link href={SU_LIST} isExternalLink>Students' Union list</Link>
         </Text>
