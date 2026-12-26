@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { inside } from "../../geometry.ts";
 import type { Amenities } from "../places/amenities.ts";
 import { bakeOsmGround, lineWidth, MAP_KINDS, marks, park, project, ribbon, withSites, type Site } from "./osmGround.ts";
-import { LAND } from "./terrain.ts";
+import { LAND, terrain } from "./terrain.ts";
 
 test("project puts the layout origin at 0,0 with x east and z south", () => {
   assert.deepEqual(project([51.078, -114.13]).map((v) => v + 0), [0, 0]); // + 0: -0 to 0
@@ -155,12 +155,13 @@ test("a building site is bare earth over the path it took, with a fence no way o
   assert.ok(fence.some((z) => Math.abs(z) < 2)); // closed where the path crosses it
 });
 
-test("every building site is still one the university lists as closed: once it is not, redraw or drop it", () => {
+test("every building site is still one the university lists as closed (once it is not, redraw or drop it), on ground at its floor", () => {
   const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../../data/${f}`, import.meta.url), "utf8"));
-  const sites: (Site & { name: string; note: string })[] = read("worksites_manual.json").sites, { closed = [] }: Amenities = read("amenities.json");
+  const land = terrain(read("terrain.json")), sites: (Site & { name: string; note: string; roofs: number[][][]; floor?: number })[] = read("worksites_manual.json").sites, { closed = [] }: Amenities = read("amenities.json");
   for (const s of sites) {
     const area = closed.find((a) => a.note === s.note);
     assert.ok(area, `${s.name}: no longer closed, see data/worksites_manual.json`);
+    if (s.floor !== undefined) for (const r of s.roofs) for (const [x, z] of r.map(project)) assert.ok(Math.abs(land.y(x, z) - s.floor) < 0.3, `${s.name}: the ground at ${x}, ${z} is not at its floor, run scripts/fetch_terrain.py`);
     for (const r of s.earth) assert.ok(inside(project([0, 1].map((k) => r.reduce((n, p) => n + p[k], 0) / r.length)), area.ring), s.name);
   }
 });

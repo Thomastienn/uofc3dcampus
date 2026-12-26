@@ -58,10 +58,6 @@ skills-lock.json
 # wrangler local state (local D1)
 viewer/.wrangler/
 
-# view-only photos of the models and what is made from them (models/_tools/TEMPLATE.md)
-models/*/refs/view_only/
-models/*/renders/view_only/
-
 # unlicensed reference copies, all but the corridor map build_graph.py reads, which CI needs
 data/ref/*
 !data/ref/indoor_routes.json
