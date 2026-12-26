@@ -189,7 +189,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       o.position.y = baseY(m.code, o.position.x, o.position.z);
       setTextures(o, textures());
       const foot = (await footings)?.(m.code);
-      if (foot) o.add(foot);
+      if (foot) prep(foot.material as THREE.Material), o.add(foot);
       o.traverse((c) => {
         c.castShadow = c.receiveShadow = true;
         const mesh = c as THREE.Mesh;
