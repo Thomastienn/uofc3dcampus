@@ -66,6 +66,8 @@ Need a scene handle `cf` lacks? Add it to `viewer/src/dev/api.ts`. `src/dev/hook
 
 `node city/web/app_cmp.mjs <app url> [high,ultra] [60]` runs the same views and camera moves per quality level and prints timings (`dev-up.sh` links its `puppeteer-core` into a worktree). Comparing two builds: run it once per URL. Extend it; do not write a new puppeteer script.
 
+`node viewer/scripts/frame-time.mjs before=<app url> after=<app url>` compares two builds at eye level on High, on the Intel GPU: what a change to the look costs.
+
 ## Gotchas
 
 - A GPU name containing `SwiftShader` (`stats().gpu`, or the `gpu:` line of `shot.sh`) means software rendering: high quality may never get ready, and frame times say nothing about real devices.

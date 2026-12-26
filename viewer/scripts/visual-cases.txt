@@ -96,3 +96,18 @@ trees-mid ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=high#cam=0,-
 trees-medium ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=medium#cam=0,-60,110,18,20 the same on Medium
 trees-low ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=low#cam=0,-60,110,18,20 the same on Low
 roof-photo ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=high#cam=-150,0,110,25,60 the aerial's shadows and tree smudges stained the roofs up close; clean roofs in the photo's colours
+# docs/realism.md step 0: High at eye level, in July and in January's low sun and snow. As real as https://bikenyc.netlify.app/ or better.
+eye-plaza-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-57.7,82,12,8,300 a square: slabs with joints, benches that stand on it, spruces
+eye-path-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=56,-46,12,8,60 a path through a lawn: joints, a crisp edge, grass
+eye-road-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-58,-394.5,12,8,255 asphalt, kerbs and verges; cars stand on the road
+eye-crossing-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-375.1,-73.9,12,8,45 paint, a ramp and a building front
+eye-lawn-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-210.5,-295.4,11,9,220 a lawn up to the wall: grass, no blue or white patches
+eye-glass-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=348,168.9,12,8,45 panes that match their frames; the lawn beside them is grass
+eye-tree-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-114,103.9,12,8,60 a trunk with bark up close, branches in the crowns
+eye-plaza-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-57.7,82,12,8,300 a square: slabs with joints, benches that stand on it, spruces
+eye-path-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=56,-46,12,8,60 a path through a lawn: joints, a crisp edge, grass
+eye-road-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-58,-394.5,12,8,255 asphalt, kerbs and verges; cars stand on the road
+eye-crossing-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-375.1,-73.9,12,8,45 paint, a ramp and a building front
+eye-lawn-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-210.5,-295.4,11,9,220 a lawn up to the wall: grass, no blue or white patches
+eye-glass-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=348,168.9,12,8,45 panes that match their frames; the lawn beside them is grass
+eye-tree-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-114,103.9,12,8,60 a trunk with bark up close, branches in the crowns
