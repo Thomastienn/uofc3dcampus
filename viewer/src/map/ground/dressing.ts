@@ -149,6 +149,7 @@ export async function loadScenery(st: Stage) {
     for (const e of ok) for (const t of e.tiers) t.geo.dispose();
     propBatches.get(key)?.removeFromParent(), propBatches.get(key)?.dispose();
     propBatches.set(key, b);
+    if (kind === "stops") b.visible = graphics().scenery; // off meanwhile: the plain ones show (fills/load.ts)
     part(kind).add(b);
     dressed(dressUrl, [b]);
     renderer.shadowMap.needsUpdate = true;
@@ -169,7 +170,7 @@ export async function loadScenery(st: Stage) {
   /** Trees (tierBatch.ts): each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change. */
   let forest: THREE.BatchedMesh | undefined;
   const plant = async () => {
-    if (!graphics().trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
+    if (!graphics().scenery || !graphics().trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
     if (!treePts.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
     const steps: Level[] = [...ladder(level()), "verylow"];
@@ -211,7 +212,7 @@ export async function loadScenery(st: Stage) {
   /** Parked cars like the trees: each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change. */
   const park = async () => {
     const run = ++parks, coords = past ?? carCoords;
-    if (!graphics().cars || !coords.length) return void (lot?.removeFromParent(), lot?.dispose(), (lot = undefined), (renderer.shadowMap.needsUpdate = true), redraw());
+    if (!graphics().scenery || !graphics().cars || !coords.length) return void (lot?.removeFromParent(), lot?.dispose(), (lot = undefined), (renderer.shadowMap.needsUpdate = true), redraw());
     const kinds: Variant[] = await loadCarKinds();
     const steps = ladder(level());
     const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_vehicles/${v.kind}.glb`, l, false)))));
@@ -267,6 +268,7 @@ export async function loadScenery(st: Stage) {
   onLevel(() => {
     const trees = plant().catch((e) => console.warn("no trees", e));
     const cars = park().catch((e) => console.warn("no cars", e));
+    if (!graphics().scenery) return Promise.all([trees, cars]); // the rest is hidden: it stays as it is until Scenery is back
     const props = rebuildProps().catch((e) => console.warn("no props", e));
     return Promise.all([trees, cars, props, ...[...placed].map(([url, ims]) =>
       model(url, copyTier(url)).then(({ geo, mat }) => {

@@ -33,7 +33,7 @@ function plainStops(stops: Marks["stops"], land: Terrain) {
   const out = { fillPos: [] as number[], fillCol: [] as number[] };
   for (const [kind, on] of Object.entries(STOP_MODELS)) {
     const pos = glbMeshes(new URL(`../../models/_props/${kind}_lo.glb`, import.meta.url).pathname).flatMap((m) => m.tris.flatMap((v) => m.pos.slice(3 * v, 3 * v + 3)));
-    const col = pos.map(() => 1), [x, z] = kind === "bus_shelter" ? [2.4, 0.385] : [0, 0.085];
+    const col = pos.map(() => 1), [x, z] = kind === "bus_shelter" ? [2.4, 0.4] : [0, 0.1]; // clear of the model's plate by more than a step of THIN
     const plate = (lo: number, hi: number, z: number, c: number[]) => {
       pos.push(...[[-1, lo], [1, lo], [1, hi], [-1, lo], [1, hi], [-1, hi]].flatMap(([s, y]) => [x + 0.155 * s, y, z]));
       for (let i = 0; i < 6; i++) col.push(...c);
