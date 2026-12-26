@@ -36,6 +36,8 @@ let idle = "";
 export const status = (loading: string) => ui.set({ loading: loading || idle });
 
 interface Deps {
+  /** The search and the rest of the overlay are drawn (ui/mount.tsx). */
+  overlay: Promise<unknown>;
   link: ReturnType<typeof viewLink>;
   frameSites: ReturnType<typeof campusFraming>["frameSites"];
   sat: ReturnType<typeof satelliteGround>;
@@ -51,7 +53,7 @@ interface Deps {
   closed: ReturnType<typeof closedLook>;
 }
 
-export async function loadCampus(st: Stage, campus: CampusScene, { link, frameSites, sat, gps, track, search, tags, plans, graph, route, exteriors, buildings, closed }: Deps) {
+export async function loadCampus(st: Stage, campus: CampusScene, { overlay, link, frameSites, sat, gps, track, search, tags, plans, graph, route, exteriors, buildings, closed }: Deps) {
   const { scene, redraw } = st;
   /** Search and tag campus places and residences; other places (art, sports) are only searched. */
   function addPlaces(places: PoiRef[]) {
@@ -103,20 +105,17 @@ export async function loadCampus(st: Stage, campus: CampusScene, { link, frameSi
     route.reset(); // a route asked for while loading only knew the buildings in by then
   });
 
-  // The loading screen lifts on the first view, drawn, with the link's building, place or route open. A screenshot link (link.whole) needs the
-  // whole campus: its screen waits for apply() (main.ts)
-  const waits: Promise<unknown>[] = [map.near, models.plain, ...(link.whole ? [inside, map.all, models.whole] : link.linked ? [inside.then(() => link.open(found))] : [])];
+  // The loading screen lifts on the first view, drawn, with the search over it and the link's building, place or route open. A screenshot link
+  // (link.whole) needs the whole campus: its screen waits for apply() (main.ts)
+  const waits: Promise<unknown>[] = [map.near, models.plain, overlay, ...(link.whole ? [inside, map.all, models.whole] : link.linked ? [inside.then(() => link.open(found))] : [])];
   let done = 1; // the lists and the land are in
   const step = () => boot.progress(done++, waits.length + 1);
   step();
   for (const w of waits) w.then(step, () => {});
-  let off = () => {}, more = !bareMap(st.graphics());
-  /** Or it lifts on this: no link's blocks a slow network forever, and the picture is not of what the user opens from the search meanwhile. */
-  const sooner = new Promise<void>((now) => link.linked ? setTimeout(now, 20_000) : (off = ui.subscribe(() => {
-    const { building, place, route } = ui.get();
-    if (building || place || route) now();
-  })));
-  const lift = () => (off(), liftedNow(), boot.done(), more && status((idle = "Loading 3D buildings…")));
+  let more = !bareMap(st.graphics());
+  /** Or it lifts on this: no link's blocks a slow network forever. */
+  const sooner = new Promise<void>((now) => link.linked && setTimeout(now, 20_000));
+  const lift = () => (liftedNow(), boot.done(), more && status((idle = "Loading 3D buildings…")));
   void Promise.race([sooner, ...(link.whole ? [] : [Promise.all(waits)])]).then(st.rendered).then(lift, lift);
 
   if (graph) navGraph("campus").then(graph.drawCampus, () => console.warn("no campus graph"));
