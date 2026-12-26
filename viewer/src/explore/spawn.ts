@@ -1,11 +1,12 @@
-import { mapLines, type Road } from "../life/movers/lines.ts";
+import type { Road } from "../life/movers/lines.ts";
 import type { CollisionWorld } from "./collision.ts";
 
 type Point = { x: number; z: number };
 // Facing east along the path through the Olympic Arch toward Taylor Family Digital Library.
 const ARCH = { x: -144, z: 69.4, bearing: 1.52 };
 let walks: Road[] = [];
-mapLines.then(({ paths }) => { walks = paths ?? []; });
+/** The paths round campus (data/bin/walks.bin), once the map is in (map/ground/fills/load.ts): at every graphics level. */
+export const gotWalks = (paths: Road[]) => void (walks = paths);
 
 /** Start on a path near the map selection, facing it (compass radians, zero north). The baked OSM paths
  *  cover only the core, so also handle the outskirts, a missing map and a start before it has loaded. */

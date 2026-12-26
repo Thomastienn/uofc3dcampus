@@ -1,6 +1,9 @@
 // Loads the map (bake/ground.ts): the main campus's fills first, then the rest of the ground, its paint and what stands upright on it.
 // That is all Very low shows; the scenery on it (dressing.ts) comes when Scenery is on, at once or the first time it is.
 import * as THREE from "three";
+import { readBin } from "../../../bin";
+import { gotWalks } from "../../../explore/spawn";
+import type { Road } from "../../../life/movers/lines";
 import { addAll } from "../../../mesh";
 import type { Stage } from "../../../stage";
 import type { TerrainFile } from "../terrain";
@@ -26,18 +29,22 @@ export async function loadMap(st: Stage, heights: TerrainFile | null) {
     show();
   };
   const files = ["ground", "stops", "ground_far", "paint", "upright"], worker = new Worker(new URL("./unpack.ts", import.meta.url), { type: "module" });
+  let all = () => {};
+  const rest = new Promise<void>((done) => (all = done));
   await new Promise<void>((first, failed) => {
     let left = files.length;
     worker.onmessage = ({ data }: MessageEvent<Got>) => {
       if (data.error) console.warn(`no ${data.file}.bin: run npm run bake`, data.error);
       addAll(data.file === "stops" ? plain : ground, meshes(data));
       if (data.file === "ground") first();
-      if (!--left) worker.terminate();
+      if (!--left) worker.terminate(), all();
       show();
     };
     worker.onerror = (e) => failed(new Error(e.message));
     worker.postMessage({ heights, files } satisfies Ask);
   });
   onLevel(async () => (show(), sync()));
-  await sync();
+  // where Explore can start: small, and not wanted before the map is drawn
+  const walks = rest.then(() => readBin<{ paths: Road[] }>("/bin/walks.bin")).then(({ head }) => gotWalks(head.paths)).catch((e) => console.warn("no walks.bin: run npm run bake", e));
+  await Promise.all([walks, sync()]);
 }

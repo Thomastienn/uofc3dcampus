@@ -1,6 +1,6 @@
 // Offline: the OpenStreetMap ground under the plans. The map itself, all that Very low shows: data/bin/ground.bin (the main campus),
 // ground_far.bin (the rest), paint.bin (road and car park paint) upright.bin (hedges, walls, fences) and
-// stops.bin (the bus stops in plain colours); what stands and moves on it: data/bin/scenery.bin; the surface
+// stops.bin (the bus stops in plain colours); walks.bin (the paths Explore can start on, src/explore/spawn.ts); what stands and moves on it: data/bin/scenery.bin; the surface
 // one walks on: data/bin/footing.bin; and data/marks.json. Formats: src/map/ground/fills/code.ts, scenery.bin has a header only (src/bin.ts).
 // Reads data/osm_ground.json (scripts/fetch_osm.py ground), trees.json (LiDAR), osm_bus.json (fetch_osm.py bus), lamps.json (street
 // lights OSM lacks, fetch_lamps.py), osm.json, osm_all.json and terrain.json. Run: node bake/ground.ts
@@ -59,13 +59,15 @@ if (existsSync(DATA + "osm_ground.json")) {
   const far = (s: { x: number; z: number }) => Math.hypot(s.x, s.z);
   const sq = [...squares({ fillPos: tiles.flatMap((t) => t.fillPos), fillCol: tiles.flatMap((t) => t.fillCol) }, land).values()].sort((a, b) => far(a) - far(b));
   const signals = all.filter((e) => e.at && e.tags?.highway === "traffic_signals").map((e) => e.at!);
+  const movers = moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : [], signals, cars);
   const sizes = [
+    zipped("walks", binWriter().pack({ paths: movers.paths ?? [] })),
     zipped("ground", encode(sq.filter((s) => far(s) < NEAR), GRID, false)),
     zipped("ground_far", encode(sq.filter((s) => far(s) >= NEAR), GRID, false)),
     zipped("paint", encode([...laid(paint, land, false).values()], THIN, false)),
     zipped("upright", encode([...laid(upright, land, true).values()], THIN, true)),
     zipped("stops", encode([...laid(plainStops(marks.stops, land), land, true).values()], THIN, true)),
-    zipped("scenery", binWriter().pack({ trees, treeKinds, cars, marks, props, propY, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : [], signals, cars), banks: snowBanks(doc), rail: railway(doc, land) })),
+    zipped("scenery", binWriter().pack({ trees, treeKinds, cars, marks, props, propY, movers, banks: snowBanks(doc), rail: railway(doc, land) })),
     zipped("footing", Buffer.concat([binWriter().pack({ format: "footing" }), heights])),
   ];
   // the stops, stations and car parks again, small: search and their tags must not wait for the map (map/places/sources.ts)
