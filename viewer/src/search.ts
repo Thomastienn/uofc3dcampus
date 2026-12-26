@@ -7,6 +7,7 @@
 // "coffee msc". rank.ts says what goes first: what people look for on a map. A building is also found by a unit inside it (data/building_info.json): "nickle galleries" lists the
 // Taylor Family Digital Library, saying why in its sub. find, for the search card, reads near what, for how many and open when off a query
 // first (query/conditions.ts), and guesses what one is for that no name or kind here says (query/needs.ts).
+import { addDays } from "./booking/slots.ts";
 import type { CampusScene } from "./campus/scene";
 import { campusIso, fromCampusIso } from "./campus/facts/hours/hours.ts";
 import { hitAt, routeClock } from "./campus/facts/hours/spotHours.ts";
@@ -113,9 +114,9 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     const a: Ask = { q, seats, asked: seats ? `with ${seats} seats or more` : "" };
     if (open) {
       // later than LATE, and until morning, "late" is now
-      const now = routeClock(), [day, time] = campusIso(now).split("T"), later = open === "late" && time > "05:00" && time < LATE;
-      a.open = later ? fromCampusIso(`${day}T${LATE}`) : now;
-      a.asked = [a.asked, later ? `open at ${LATE} first` : "open ones first"].filter(Boolean).join(", ");
+      const now = routeClock(), [day, time] = campusIso(now).split("T"), at = open === "now" ? "" : open !== "late" ? open : time > "05:00" && time < LATE ? LATE : "";
+      a.open = at ? fromCampusIso(`${at > time.slice(0, 5) ? day : addDays(day, 1)}T${at}`) : now;
+      a.asked = [a.asked, at ? `open at ${at} first` : "open ones first"].filter(Boolean).join(", ");
     }
     return from ? nearTo(a, from) : a;
   }

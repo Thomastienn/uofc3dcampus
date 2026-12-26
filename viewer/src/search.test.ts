@@ -333,6 +333,8 @@ test("find lists what is open first when a query asks for it, and a café with o
   assert.deepEqual([u.find("study open now").asked, u.find("study open late").asked, of("coffee open now"), of("whats open now")], ["open ones first", "open at 21:00 first", ["Tims", "Cart"], ["Tims", "Cart"]]);
   at("2026-12-14T21:30");
   assert.deepEqual([of("study open late"), u.find("study open late").asked], [["Late desk", "Lawn", "Early desk"], "open ones first"], "later than that, now");
+  // 22:00 is still to come today, 09:00 is tomorrow's
+  assert.deepEqual([of("study at 10pm"), u.find("study at 10pm").asked, of("study at 9am"), u.find("study all night").asked], [["Late desk", "Lawn", "Early desk"], "open at 22:00 first", ["Early desk", "Late desk", "Lawn"], "open at 03:00 first"]);
   ui.set(was);
 });
 
