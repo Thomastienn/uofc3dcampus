@@ -52,9 +52,11 @@ A weekend is quiet all day.
 | Of those who stay between classes, the share in MacEwan Student Centre, not the library | two thirds | its [120,000 people a week](https://macewancentre.com/planning/tables/), against [12,000 a day hoped for at TFDL](https://www.constructioncanada.net/hitting-the-books-at-the-taylor-family-digital-library/) |
 | Straight on to another class; by train, by car; who leaves or comes at which hour | 35%; 45%, 40%; see `LEAVE` and `COME` | our guess |
 
-With another value for one of these, 85% to 98% of the levels of halls stay the same and 89% to 99% of those of buildings; with six
-changed at once, 83% and 95%. Tried: straight on 15% or 60%, MacEwan 40% or 95%, by train 25% and by car 55%, 40% fewer who leave, and
-nobody or everybody on the longer way indoors, which moved the halls most.
+With another value for one of these, 78% to 98% of the levels of halls stay the same and 88% to 99% of those of buildings; with all eight
+changed at once, 66% to 81% and 87% to 92%. Halls hang most on when the rush falls: 86% stay the same with all of it before the class
+starts, 78% with half of it after. The timetable speaks for before: 96% of students leave a class 10 or 15 minutes before the next
+half hour, and 99% start on one. Also tried: a quarter or half as many between changes, straight on 15% or 60%, MacEwan 40% or 95%, by train 25% and
+by car 55%, 40% fewer who leave, and nobody or everybody on the longer way indoors.
 
 ## The test
 
@@ -121,5 +123,5 @@ and from 3.1 to 1.7 (Winter 2023), and all 12 true spots are named, where 11 wer
 
 ## What would settle it
 
-People counted in a few halls at a few class changes, once classes start on 2027-01-11. For the pull between classes: TFDL's own
+People counted in a few halls at a few class changes, in steps of 5 minutes to see when the rush falls, once classes start on 2027-01-11. For the pull between classes: TFDL's own
 readings, kept since 2026-12-19.
