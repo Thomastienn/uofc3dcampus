@@ -53,11 +53,12 @@ All on High only, unless the row says otherwise. The step numbers are those of "
 | 7 | Sharp shadows near the eye, softer the further the caster; softer light under cloud | `src/lighting/nearShadow.ts` | |
 | new | Real blades of grass near the eye | `src/life/nature/blades/` | |
 | new | Rain wets the ground: darker, with the sky in it and puddles | `src/life/nature/ground/wet.ts` | |
+| 1.9 | Rooms that light up one by one at dusk and go out the same way at dawn | `src/life/light/windows/rooms.ts`, `src/life/light/night.ts` | Low and Medium have it too. No change in `city/` was needed |
+| 2.6 | Sealed cracks and dug-up patches in the asphalt; cracked slabs, spills and old gum on the paving | `src/life/nature/ground/asphalt.ts`, `paving.ts` | Drawn in the shader, with no pictures. No dirt strip at the foot of walls |
 
-**Left out.** Cracks, patches and stains (2.6): they would be made up, so they need a yes. Windows that light up one by one at dusk (1.9)
-need a change in `city/`. Detail by distance for buildings (6) was not needed to stay in time.
+**Left out.** Detail by distance for buildings (6) was not needed to stay in time.
 
-**Known flaws.** What the panes mirror, and the rooms behind them, are invented. Thin wires and railings thin out while the camera moves. In
+**Known flaws.** What the panes mirror, the rooms behind them, when each lights up, and every crack, patch and stain are invented. Thin wires and railings thin out while the camera moves. In
 Explore 3D the eye does not rise with a kerb's bank (up to 30 cm). Four bus stops stand 4 to 12 cm too low. Sports pitches have no blades.
 
 **Memory.** On High the graphics memory in use grows from about 530 to 670 MB on a 1600 x 900 screen (measured, but for the last 11 MB, the
@@ -428,7 +429,7 @@ We are level or ahead on fallen leaves, snow, seasons, live weather, the mountai
 
 1. **Who sees it?** Decided 2026-12-25: graphics keep starting at Very low for everyone.
 2. **How much may the ground guess?** `PRODUCT.md` allows guesses that do not change where someone goes. Joint spacing seems fine by that
-   rule. Cracks and stains would be made up, so they need a yes.
+   rule. Cracks and stains would be made up, so they need a yes. Decided 2026-12-25: yes, they are only there for the look.
 3. **Eye level or map first?** This plan serves eye level (Explore 3D and close views). From the map view only the contrast helped.
 4. **May steps 1.9, 4.4 and 7.3 change things in `city/`, and may the timing script there (`city/web/app_cmp.mjs`) be extended for all
    steps?** The app already uses that folder's room and lamp code (`viewer/src/life/light/night.ts:4`), but the folder is off limits for now.
