@@ -1,8 +1,9 @@
 # What it takes to look as real as bikenyc
 
-Written 2026-12-25 against commit `6d44494fd`. This is a plan: it changes no app code. The example is <https://bikenyc.netlify.app/>, a
-bike ride through Manhattan in a browser tab. "High" is our High graphics level. The Ultra level was left out. The app starts at Very low,
-so a first visitor sees none of this until they pick High, or Auto on a computer (see "Decisions for the owner").
+Written 2026-12-25 against commit `6d44494fd`, and built the same day: see "What was built". The rest of this file is the research and the
+plan as they stood before that, so its line numbers and its "today" are those of that commit. The example is
+<https://bikenyc.netlify.app/>, a bike ride through Manhattan in a browser tab. "High" is our High graphics level. The Ultra level was left
+out. The app starts at Very low, by the owner's choice, so a first visitor sees none of this until they pick High, or Auto on a computer.
 
 ## Short answer
 
@@ -32,6 +33,37 @@ first three together cost at most 1.4 ms a frame on the laptop. The other two we
 
 From the top: a square, a road, a lawn beside a wall, a path, the map view. From the map only the contrast shows. Kerbs, branches and windows
 that fit their frames are not in there. They are steps 2 to 4 and most of the work.
+
+## What was built
+
+All on High only, unless the row says otherwise. The step numbers are those of "What to do".
+
+| Step | Built | Where (`viewer/`) | Differs from the plan |
+| --- | --- | --- | --- |
+| 0 | The `eye-*` views, and a script that times two builds in turns | `scripts/visual-cases.txt`, `scripts/frame-time.mjs` | A script of our own, as `city/` is off limits |
+| 1.1, 2.3 to 2.5 | Slabs with joints that turn with each path, asphalt worn by traffic, mown lawns, all with relief near the eye | `src/life/nature/ground/` | Not one grid for the campus: each path and square has its own |
+| 1.2 | Contrast spot by spot | `src/frame/contrast.ts` | Weaker where the picture is near white, or snow glows along a dark trunk |
+| 1.3 | Lawns that stay grass beside walls | `src/life/nature/grass.ts` | |
+| 1.4 | Clouds from a photographed sky, by the live share of cloud | `src/lighting/clouds.ts` | Low and Medium have them too |
+| 1.6 to 1.8 | Shade under cars, sharp walls at a slant, the strips under the walls | `src/life/movers/`, `src/campus/` | |
+| 2.2 | Raised kerbs with a sloping bank, and all that stands beside them | `src/map/ground/kerb/`, `bake/kerbs.ts` | The kerb and the edge of the lawn or path rise. The roads did not sink, so no other height had to change |
+| 3 | Trees grown branch by branch at load, with bark and leaf sprays, near the eye | `src/map/ground/grown/` | Grown in the browser from each kind's measures, so no model grew |
+| 4 | Windows by pane: each has its own tilt, sky, skyline and room | `src/life/light/windows/` | The panes are found in the models' own shapes, on every building at once |
+| 5 | A picture that settles over frames and stays steady | `src/frame/steady.ts` | |
+| 7 | Sharp shadows near the eye, softer the further the caster; softer light under cloud | `src/lighting/nearShadow.ts` | |
+| new | Real blades of grass near the eye | `src/life/nature/blades/` | |
+| new | Rain wets the ground: darker, with the sky in it and puddles | `src/life/nature/ground/wet.ts` | |
+
+**Left out.** Cracks, patches and stains (2.6): they would be made up, so they need a yes. Windows that light up one by one at dusk (1.9)
+need a change in `city/`. Detail by distance for buildings (6) was not needed to stay in time.
+
+**Known flaws.** What the panes mirror, and the rooms behind them, are invented. Thin wires and railings thin out while the camera moves. In
+Explore 3D the eye does not rise with a kerb's bank (up to 30 cm). Four bus stops stand 4 to 12 cm too low. Sports pitches have no blades.
+
+**Memory.** On High the graphics memory in use grows from about 530 to 660 MB (measured on a 1600 x 900 screen). After a change from High to
+Low about 30 MB of that stays, a third of it the clouds, which Low shows too. Pages with `?dev` hold far more, as they also draw every floor.
+
+@@TIMES@@
 
 ## What we are missing
 
@@ -379,8 +411,7 @@ We are level or ahead on fallen leaves, snow, seasons, live weather, the mountai
 
 ## Decisions for the owner
 
-1. **Who sees it?** Graphics start at Very low for everyone, so a first visit shows none of this. Keep that, or start capable desktops on
-   Auto?
+1. **Who sees it?** Decided 2026-12-25: graphics keep starting at Very low for everyone.
 2. **How much may the ground guess?** `PRODUCT.md` allows guesses that do not change where someone goes. Joint spacing seems fine by that
    rule. Cracks and stains would be made up, so they need a yes.
 3. **Eye level or map first?** This plan serves eye level (Explore 3D and close views). From the map view only the contrast helped.
