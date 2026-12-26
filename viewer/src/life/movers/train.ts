@@ -9,6 +9,8 @@ import { onDressed } from "../hooks";
 import { mapLines, type Track } from "./lines";
 import { farTier } from "./farTier";
 import { fleet, glbMesh, loadTimetable, movers } from "./movers";
+import { shades } from "./shade";
+import { shapeOf, type Shape } from "./shape";
 import { nearestArc, path, sample, schedule } from "./path";
 import { departures, reach, timed, type Timetable } from "./timetable";
 
@@ -16,6 +18,7 @@ const V = 15.3, A = 0.9, DWELL = 30; // m/s (55 km/h), m/s², s at each station
 const EVERY = 180; // s between trains each way, off the timetable
 const KINDS = ["sd160", "s200"];
 const FAR = 150; // m from the camera a train changes to its plainer model
+const ROOF = 3.7; // m over the rails
 
 export function train(st: Stage) {
   const parked: THREE.InstancedMesh[] = [];
@@ -27,7 +30,7 @@ export function train(st: Stage) {
     hide(moving);
   });
   let runs: ReturnType<typeof run>[] = [];
-  let cars: THREE.InstancedMesh[] = [], len = 0, asked = false, tt: Timetable | null = null;
+  let cars: THREE.InstancedMesh[] = [], len = 0, asked = false, shade: ReturnType<typeof shades> | undefined, shapes: Shape[] = [], tt: Timetable | null = null;
   const m = new THREE.Matrix4(), e = new THREE.Euler(), a = [0, 0, 0, 0], b = [0, 0, 0, 0];
   /** Rail heads, where the wheels stand. */
   const height = (x: number, z: number) => railY(x, z) ?? st.y(x, z) + MAP_KINDS.rail.y;
@@ -69,18 +72,21 @@ export function train(st: Stage) {
         runs = lines.rail.map(run);
         const most = Math.ceil(Math.max(...runs.map((r) => r.time)) / EVERY) + 1;
         cars = ks.map(({ geo, mat }, k) => farTier(fleet(geo, mat, 3 * most * runs.length), far[k].geo, FAR));
-        g.add(...cars);
+        shapes = ks.map(({ geo }) => shapeOf(geo, "x")).map((s) => ({ ...s, low: ROOF, high: ROOF, c0: s.z0, c1: s.z1 })); // without the pantograph
+        shade = shades(st, 6 * most * runs.length, (x, z) => height(x, z) + 0.02);
+        g.add(...cars, shade.mesh);
         hide(g.visible);
       }, (e) => console.warn("no train", e));
     }
     for (const im of cars) im.count = 0;
+    shade?.begin();
     for (let d = 0; d < runs.length; d++) {
       const { p, end, at, time, line, lead } = runs[d];
       // by headway the two ways are half of one apart
       for (const q of departures(tt, line, lead, EVERY * 1000, d / 2, now - time * 1000, now)) {
         const s = at((now - q) / 1000);
         if (s < 0) continue;
-        const im = cars[(Math.round(q / 60e3) + d) % 2];
+        const kind = (Math.round(q / 60e3) + d) % 2, im = cars[kind];
         // each car on the chord between its ends, as its bogies ride the rails; local +x along the track
         for (let k = 1; k >= -1; k--) {
           const c = end + s + k * len;
@@ -89,9 +95,12 @@ export function train(st: Stage) {
           const ya = height(a[0], a[1]), yb = height(b[0], b[1]);
           m.makeRotationFromEuler(e.set(0, Math.atan2(a[1] - b[1], b[0] - a[0]), Math.atan2(yb - ya, len), "YXZ")).setPosition(x, (ya + yb) / 2, z);
           im.setMatrixAt(im.count++, m);
+          const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+          shade?.add(shapes[kind], x, z, (b[0] - a[0]) / l, (b[1] - a[1]) / l);
         }
       }
     }
     for (const im of cars) im.instanceMatrix.needsUpdate = true;
+    shade?.done();
   }, hide);
 }

@@ -19,7 +19,7 @@ const OPEN = 0.9, BOUNCE = [0.195, 0.19, 0.165];
 const PANE_LOW = [1.0, 1.08, 1.2], PANE_TOP = [0.34, 0.5, 0.78];
 
 const on = satUniforms.cfSatFilm;
-const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() } };
+export const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() } };
 
 const DECL = `uniform float cfGrade;
 uniform vec3 cfSunK, cfSkyE, cfBounceE; // over the app's sun; irradiance from above and from below

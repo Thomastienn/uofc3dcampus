@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { loadModels } from "../../campus/model";
 import { tierUrl } from "../../quality";
+import { MAP_KINDS } from "../../map/ground/osmGround";
 import type { Stage } from "../../stage";
 import { newBus, routeOf, street, under, type Route } from "./busway";
 import type { Car } from "./cars/drive";
@@ -12,6 +13,8 @@ import { mapLines, type BusLine } from "./lines";
 import { farTier } from "./farTier";
 import { fleet, glbMesh, loadTimetable, movers, ride } from "./movers";
 import { path, schedule } from "./path";
+import { shades } from "./shade";
+import { shapeOf, type Shape } from "./shape";
 import { busSigns, signMaterial, signRow, signText, type Panel } from "./signs";
 import { busiest, busKind, departures, headway, reach, timed, type TimedLine, type Timetable } from "./timetable";
 
@@ -38,7 +41,7 @@ interface Bus { c: Car; r: number; k: number; was: number[]; seen?: number[]; re
 
 export function buses(st: Stage) {
   let asked = false, cfg: Buses | undefined, kinds: string[] = [], tiers = new Set<string>();
-  let ims: THREE.InstancedMesh[] = [], cap = 0, signs: ReturnType<typeof busSigns>[] = [];
+  let ims: THREE.InstancedMesh[] = [], cap = 0, signs: ReturnType<typeof busSigns>[] = [], shade: ReturnType<typeof shades> | undefined, shapes: Shape[] = [];
   const runs: Run[] = [], m = new THREE.Matrix4();
   let out: Bus[] = []; // buses on the road
   let tt: Timetable | null = null, last = 0;
@@ -48,6 +51,7 @@ export function buses(st: Stage) {
     const i = ims[k].count++;
     ims[k].setMatrixAt(i, m);
     signs[k].place(i, m, row);
+    shade?.add(shapes[k], x, z, dx, dz);
   };
   /** Sends a bus of run r (index i), s m along its line by now; false: another is in its place. */
   const send = (r: Run, i: number, s: number, g: Graph) => {
@@ -81,6 +85,7 @@ export function buses(st: Stage) {
     out = out.filter((b) => b.c.e >= 0); // off the line's end
     if (n !== out.length || street.buses.length !== out.length) street.buses = out.map((b) => b.c);
     for (const im of ims) im.count = 0;
+    shade?.begin();
     for (const b of out) {
       const { c, seen } = b, row = signRow(b.r, +WHITE.has(kinds[b.k]));
       if (!c.x && !c.z) continue; // not on the road till the traffic's next step
@@ -99,6 +104,7 @@ export function buses(st: Stage) {
       put(rear, jx, jz, ex, ez, row, L / 2);
     }
     ims.forEach((im, k) => ((im.instanceMatrix.needsUpdate = true), signs[k].done(im.count)));
+    shade?.done();
   });
   /** Every kind at the level's tier (models.json lists the _md/_lo ones). */
   const models = () => Promise.all(kinds.map((k) => glbMesh(tierUrl(`${DIR}${k}.glb`, st.level(), tiers))));
@@ -120,7 +126,9 @@ export function buses(st: Stage) {
     // any kind may take every bus on the road
     signs = kinds.map((k) => busSigns(c.kinds[k].signs, mat, Math.max(1, cap)));
     ims = ms.map(({ geo, mat }, k) => farTier(fleet(geo, mat, Math.max(1, cap)), far[k].geo, FAR));
-    g.add(...ims, ...signs.map((s) => s.mesh));
+    shapes = ms.map(({ geo }) => shapeOf(geo));
+    shade = shades(st, 2 * Math.max(1, cap), (x, z) => st.y(x, z) + MAP_KINDS.road.y + 0.05); // an artic is two
+    g.add(...ims, ...signs.map((s) => s.mesh), shade.mesh);
   }
   st.onLevel(() => ims.length ? models().then((ms) => ms.forEach(({ geo, mat }, k) => {
     const old = ims[k].geometry;

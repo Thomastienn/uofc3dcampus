@@ -12,3 +12,17 @@ export function paintOnly<M extends THREE.Material>(m: M): M {
   });
   return m;
 }
+
+/** Lacquer and glass: smooth faces mirror the sky and the street as the windows do (light/glass.ts), most at a slant. on: 0 or 1. */
+export function glossy<M extends THREE.Material>(m: M, on: { value: number }): M {
+  patch(m, "glossy", (s) => {
+    if (!s.fragmentShader.includes("vec3 cfMirror(")) return;
+    s.uniforms.cfGloss = on;
+    s.fragmentShader = s.fragmentShader.replace("void main() {", "uniform float cfGloss;\nvoid main() {").replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+      if (cfGloss * cfGrade > 0.5) {
+        vec3 cfN = inverseTransformDirection(normal, viewMatrix), cfV = inverseTransformDirection(geometryViewDir, viewMatrix);
+        reflectedLight.indirectSpecular += (1.0 - smoothstep(0.42, 0.58, roughnessFactor)) * (0.05 + 0.95 * pow(1.0 - saturate(dot(cfN, cfV)), 5.0)) * cfMirror(vLifeW, reflect(-cfV, cfN));
+      }`);
+  });
+  return m;
+}
