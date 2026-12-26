@@ -78,7 +78,7 @@ export function lots(parked: number[]) {
   return [...sums.values()].filter((l) => l.n >= MIN_LOT).map((l) => ({ x: l.x / l.n, z: l.z / l.n, n: l.n }));
 }
 
-/** Fills g.dests: every map-edge exit, weighted by its road's class, and every lot of parked cars (osm.bin's x, z, heading each) at
+/** Fills g.dests: every map-edge exit, weighted by its road's class, and every lot of parked cars (scenery.bin's x, z, heading each) at
  *  the end of its way in, else at the nearest point of a road within REACH (not a trunk road: no lot opens on one), both ways,
  *  weighted by its cars. */
 export function plan(g: Graph, parked: number[]) {

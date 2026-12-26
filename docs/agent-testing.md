@@ -58,7 +58,7 @@ Every call returns plain JSON. Run them with your tool's JavaScript eval. Print 
 - `rooms(code)`: `[{label, floor, level, x, z}]`.
 - `stats()`: draw calls, triangles, geometries, textures, programs over one frame; quality, buildings, exteriors shown, `gpu`.
 - `y(x, z)`: ground height.
-- `raw`: `{st, scene, camera, controls, campus, THREE}`, for anything the above lacks.
+- `raw`: `{st, scene, camera, controls, campus}`, for anything the above lacks. `camera.position.constructor` is three's `Vector3`.
 
 Need a scene handle `cf` lacks? Add it to `viewer/src/dev/api.ts`. `src/dev/hooks.test.ts` fails on `(window as any).__` and `// TEMP` in source.
 

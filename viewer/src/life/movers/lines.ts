@@ -1,5 +1,5 @@
-// The lines the movers follow, cut from the OSM ground at bake time (bake.ts ships them in osm.bin) and handed over by
-// map/dressing.ts once osm.bin is read. Pure (no three.js), as bake.ts runs it.
+// The lines the movers follow, cut from the OSM ground at bake time (bake/ground.ts ships them in scenery.bin) and handed over by
+// map/ground/dressing.ts once that is read. Pure (no three.js), as the bake runs it.
 import { lineWidth, project, type OsmGround } from "../../map/ground/osmGround.ts";
 import { drives, open } from "./drives.ts";
 import { nearestArc, path } from "./path.ts";
@@ -15,7 +15,7 @@ export interface BusLine { ref: string; to: string; hw: string; pts: number[]; s
 /** A route=bus relation from data/osm_bus.json (scripts/fetch_osm.py bus): OSM way ids, line and stops ([lat, lon]) in travel order. */
 export interface BusRoute { ref: string | null; name: string | null; to: string | null; ways: number[]; line: number[][]; stops: number[][] }
 /** paths: footways, cycleways and paths round the main campus (no steps), for the sidewalk plow (life/winter/plow.ts);
- *  parked: osm.bin's parked cars (x, z, heading each), added at load for the lots cars drive to (cars/route.ts). */
+ *  parked: scenery.bin's parked cars (x, z, heading each), added at load for the lots cars drive to (cars/route.ts). */
 /** drives: the ways in to the car parks (drives.ts); signals: every traffic signal OSM has out to the map's edge, flat x, z (the map
  *  draws those on the main campus only);
  *  signs: the map's stop and yield sign props, flat [x, z, turn] (cars/graph.ts stopLines). */
@@ -118,7 +118,7 @@ export function busLines(lines: Line[], routes: BusRoute[]) {
   return bus;
 }
 
-/** osm.bin's lines, once map/dressing.ts has read it (never, without the map). */
+/** scenery.bin's lines, once map/ground/dressing.ts has read it (never, without the map). */
 let got: (l: MoverLines) => void;
 export const mapLines = new Promise<MoverLines>((r) => (got = r));
 export const gotLines = (l: MoverLines | undefined) => l && got(l);
