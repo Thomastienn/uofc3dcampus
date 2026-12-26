@@ -77,6 +77,9 @@ shows too. Pages with `?dev` hold far more, as they also draw every floor.
 | Glass wall | 24.0 | 26.6 |
 | Tree | 30.2 | 31.3 |
 
+The cracks, patches and stains (2.6) came later and are not in the table. They take less than 1 ms a frame more, within the spread between
+rounds.
+
 Low takes the same time as before (15 to 17 ms) and draws the same but for the clouds. Loading to Very low took 0.05 to 0.15 s longer in three
 rounds, Low no longer than before. While walking, about one frame in 20 takes 5 to 7 ms more, when the shadows near the eye are drawn anew.
 No phone was used, and nobody has yet compared the result with photos of the places.
