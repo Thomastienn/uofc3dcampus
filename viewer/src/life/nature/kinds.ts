@@ -13,8 +13,20 @@ const linear = (h: number) => [h >> 16, (h >> 8) & 255, h & 255].map((v) => toLi
 const PLAZA = [MAP_KINDS.plaza.color, ...Object.values(PAVING), ...Object.values(SURFACES.plaza!)].map(linear);
 /** Paint on roads, paths and car parks. */
 const PAINT = Object.values(TONES).map(linear);
+/** Paint the tyres wear off the road (ground/asphalt.ts): by name, so a tone added for something else, such as a kerb, stays whole. */
+const WORN = [TONES.white, TONES.yellow, TONES.blue, TONES.red].map(linear);
+/** Small paving stones; with them and the plazas, what is laid in slabs (ground/paving.ts): concrete paths and platforms. */
+const STONES = [SURFACES.path!.paving_stones, SURFACES.plaza!.paving_stones, SURFACES.road!.paving_stones].map(linear);
+const SLABS = [...PLAZA, ...STONES, ...[MAP_KINDS.path.color, MAP_KINDS.platform.color, MAP_KINDS.island.color, SURFACES.road!.concrete].map(linear)];
+/** Black top: roads and lots (the kinds' own colours) and the paths and courts tagged so. */
+const TAR = [MAP_KINDS.road.color, MAP_KINDS.parking.color, SURFACES.path!.asphalt, SURFACES.pitch!.asphalt].map(linear);
+/** Loose stone and packed earth, the bed of the rails with them. */
+const LOOSE = [MAP_KINDS.rail.color, SURFACES.path!.gravel, SURFACES.path!.dirt, SURFACES.road!.gravel, SURFACES.road!.dirt, SURFACES.pitch!.sand].map(linear);
 const among = (fills: number[][], [r, g, b]: RGB) => fills.some((p) => Math.hypot(r - p[0], g - p[1], b - p[2]) < NEAR);
 export const isPaint = (c: RGB) => among(PAINT, c);
+export const isSlab = (c: RGB) => among(SLABS, c);
+export const isTar = (c: RGB) => among(TAR, c);
+export const isLoose = (c: RGB) => among(LOOSE, c);
 /** A map fill's colour (map/osmGround.ts MAP_KINDS: vertex colour bytes / 255, as the shader sees them): water (pale, blue over red: a deeper blue is the paint of
  *  an accessible parking space),
  *  soft ground where snow lies (green over red and blue: grass, woods, pitches, the land), plaza (cleared in part in winter),
@@ -34,6 +46,13 @@ float lifeIsWater(vec3 c) { return step(${WATER}, c.b - c.r) * step(c.g, c.b) * 
 float lifeIsSoft(vec3 c) { return (1.0 - lifeIsWater(c)) * step(${SOFT}, c.g - max(c.r, c.b)); }
 ${amongGlsl("lifeIsPlaza", PLAZA)}
 ${amongGlsl("lifeIsPaint", PAINT)}`;
+/** Only the lit ground tells these apart (grass.ts). */
+export const PAVED_GLSL = `
+${amongGlsl("lifeIsWorn", WORN)}
+${amongGlsl("lifeIsStones", STONES)}
+${amongGlsl("lifeIsSlab", SLABS)}
+${amongGlsl("lifeIsTar", TAR)}
+${amongGlsl("lifeIsLoose", LOOSE)}`;
 
 const LEAF = 1.08, FRUIT = 4;
 /** A tree part's diffuse colour (trim texel x vertex tint, linear): foliage is greener than red or bluer than green (blue spruce,

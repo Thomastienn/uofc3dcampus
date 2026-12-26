@@ -7,12 +7,14 @@ import { groundTint } from "../../lighting/look";
 import { bakeSky } from "../../lighting/sky";
 import { ui } from "../../ui/store";
 import { bare, season, sunAt } from "../clock";
-import { lookDate, onClock } from "../hooks";
+import { liveWeather, lookDate, onClock } from "../hooks";
 import type { NightSky } from "../nightsky/stars";
 import { noGrade, setGrade } from "./grade";
 import { noAO } from "./noAO";
+import { CLEAR, greyed, overcast } from "./overcast";
 import { DAY, MOON, palette } from "./palette";
 import { skyDome } from "./skyDome";
+import { mirrorSky } from "./windows/mirror";
 
 const MIN_SUN = Math.sin(15 * Math.PI / 180); // lower suns cast shadows many times an object's height that streak across campus; 15° is about winter noon
 const REBAKE = Math.cos(3 * Math.PI / 180);
@@ -32,6 +34,7 @@ export function timeOfDay(st: Stage) {
   dome.mesh.name = "sky";
   dome.mesh.onBeforeRender = (_r, _s, cam) => void (dome.u.lift.value = Math.max(cam.position.y - st.y(0, 0), 0));
   scene.add(dome.mesh);
+  st.animate(mirrorSky(renderer, dome.mesh, () => st.graphics().lighting && !st.graphics().ultra, st.redraw));
   // the Rockies (scripts/fetch_horizon.py); without the file the dome shows downtown alone. Data, not colour: no sRGB, no mips
   void buildingsIn.then(() => new THREE.TextureLoader().load("/horizon.png", (t) => {
     t.generateMipmaps = false;
@@ -62,6 +65,10 @@ export function timeOfDay(st: Stage) {
     const s = sunAt(date);
     const p = palette(s.elevation), day = st.graphics().ultra ? 0 : p.day;
     p.fog.multiply(new THREE.Color(1, 1, 1).lerp(HAZE, day));
+    const over = st.graphics().lighting && !st.graphics().ultra ? overcast(liveWeather(), p.day) : CLEAR;
+    const dim = 0.4 + 0.6 * over.light; // the clouds are darker for the rain in them already (lighting/clouds.ts)
+    p.fog.fromArray(greyed(p.fog.toArray(), over, dim));
+    p.top.multiplyScalar(1 + (dim - 1) * over.grey); // its blue is hidden: greyed, it would tint the clouds brown
     // the overlay goes dark once the sun is 3 degrees under, as the map does
     ui.set({ mood: { night: p.day < 0.25, season: season(date) } });
     const real = new THREE.Vector3(s.x, s.y, s.z);
@@ -80,14 +87,14 @@ export function timeOfDay(st: Stage) {
     hemi.groundColor.copy(p.ground);
     hemi.intensity = p.hemiI * (high ? 1 : lerp(2, 1.7, day)) * lerp(1, SHADE.sky, day);
     if (st.graphics().ultra) noGrade(), groundTint.value.setRGB(1, 1, 1);
-    else setGrade(real, s.elevation, from, sun);
+    else setGrade(real, s.elevation, from, sun, over, st.graphics().lighting && p.up ? p.gold : 0);
     fog.color.copy(p.fog);
-    scene.environmentIntensity = p.env;
+    scene.environmentIntensity = p.env * over.light;
     scene.background = null; // the dome draws the sky
     dome.mesh.visible = true;
     ratio(dome.u.tintH.value, p.fog, DAY.fog);
     ratio(dome.u.tintTop.value, p.top, DAY.top);
-    dome.u.glow.value.copy(GLOW).multiplyScalar(p.gold);
+    dome.u.glow.value.copy(GLOW).multiplyScalar(p.gold * (1 - over.grey));
     dome.u.sunDir.value.copy(real);
     dome.u.stars.value = 1 - p.day;
     dome.u.snowLine.value = 0.75 - 0.4 * bare(date); // the Rockies stay white from about when the leaves fall to when they come back

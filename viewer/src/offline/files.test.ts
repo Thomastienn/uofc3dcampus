@@ -17,9 +17,9 @@ test("stats count buildings by their floors' file and what is left to download",
 });
 
 test("bake input and debug output stay out, the shell has the page, code and map", () => {
-  assert.ok(kept("/models/AB/AB.glb") && kept("/campus.json") && kept("/assets/x-1.js"));
+  assert.ok(kept("/models/AB/AB.glb") && kept("/campus.json") && kept("/assets/x-1.js") && kept("/clouds/high.webp"));
   assert.ok(!kept("/AB.json") && !kept("/raster_fit_check/a.png") && !kept("/osm_ground.json"));
-  assert.deepEqual(shell(m({ "/index.html": "", "/assets/a.js": "", "/bin/osm.bin": "", "/floors/AB/F1.json": "" })), ["/index.html", "/assets/a.js", "/bin/osm.bin"]);
+  assert.deepEqual(shell(m({ "/index.html": "", "/assets/a.js": "", "/bin/osm.bin": "", "/clouds/high.webp": "", "/floors/AB/F1.json": "" })), ["/index.html", "/assets/a.js", "/bin/osm.bin"]);
 });
 
 test("opening the app is served from the cache, opening a plain page is not", () => {

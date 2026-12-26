@@ -44,15 +44,17 @@ function lit(m: THREE.Material) {
     fragDecl(s, `uniform sampler2D cfLampMap;${LAMPLIGHT}`);
     if (pane) {
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 cfRoomP;\nflat varying float cfSeed;")
-        .replace("#include <project_vertex>", "#include <project_vertex>\n" + roomVert);
+        .replace("#include <project_vertex>", "#include <project_vertex>\n#ifndef CF_PANES\n" + roomVert + "\n#endif");
       fragDecl(s, `varying vec3 cfRoomP;\nflat varying float cfSeed;${ROOMS}`);
       s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+      #ifndef CF_PANES // else glass.ts lights the rooms it draws behind the panes
       if (cfNight > 0.0 && gl_FrontFacing) {
         float cfWin = ${pane};
         vec3 cfN = inverseTransformDirection(nonPerturbedNormal, viewMatrix), cfD = normalize(vLifeW - cameraPosition);
         vec3 cfRoom = rooms(cfRoomP, vec3(cfN.x, -cfN.z, cfN.y), vec3(cfD.x, -cfD.z, cfD.y), cfSeed);
         totalEmissiveRadiance += cfNight * cfWin * cfRoom * ${WINDOW};
-      }`);
+      }
+      #endif`);
     }
     s.fragmentShader = s.fragmentShader.replace(WHOLE, (at) => `if (cfNight > 0.0) outgoingLight += cfNight * ${LAMP} * diffuseColor.rgb * lampAt(cfLampMap, vLifeW, inverseTransformDirection(normal, viewMatrix).y);\n${at}`);
   });

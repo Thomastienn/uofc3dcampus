@@ -41,7 +41,8 @@ export function cullOnChange(b: THREE.BatchedMesh) {
     shadow.call(b, renderer, object, camera, shadowCamera, geometry, depthMaterial, group);
   };
   b.onBeforeRender = (renderer, scene, camera, geometry, material, group) => {
-    vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(b.matrixWorld);
+    // post.ts shifts the camera by under a pixel each frame, which is no new view
+    vp.multiplyMatrices(camera.userData.unshifted ?? camera.projectionMatrix, camera.matrixWorldInverse).multiply(b.matrixWorld);
     // transparent sorts back to front, opaque front to back
     if (!flags._visibilityChanged && was === material.transparent && vp.equals(seen)) return;
     seen.copy(vp);

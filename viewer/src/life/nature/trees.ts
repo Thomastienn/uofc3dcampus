@@ -11,6 +11,7 @@ import { SPRAY_GLSL, sprayTexture } from "../../map/ground/instancing/foliage";
 import { satUniforms } from "../../map/ground/satellite";
 import { autumn, TREE_GLSL } from "./kinds";
 import { SNOW } from "../winter/snow";
+import { GONE, grownU } from "../../map/ground/grown/band";
 
 /** Season edits on (1, not very low and a season to show) or off; sway on (1 once animated) or off; wind time, s. */
 const onU = { value: 0 }, swayU = { value: 0 }, timeU = { value: 0 };
@@ -20,6 +21,19 @@ const snowyU = { value: 0 };
 /** Spring (clock.ts): how new the broadleaf leaves are, and the crabapple and chokecherry blossom. */
 export const freshU = { value: 0 };
 const blossomU = { value: 0 };
+/** For the shaders of what else grows by the season (map/ground/grown/). */
+export const seasonU = { lifeTreeOn: onU, lifeSway: swayU, lifeWindT: timeU, lifeGold: goldU, lifeDrop: dropU, lifeSnowy: snowyU, lifeFresh: freshU, lifeBlossom: blossomU };
+/** The lean of a whole tree in the wind, where lifeI is its matrix (glsl.ts INSTANCE): sets vTreeSeed and moves `transformed`. */
+export const SWAY = `vec3 base = ( modelMatrix * lifeI[ 3 ] ).xyz;
+            vTreeSeed = fract( sin( dot( base.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+            float k = dot( lifeI[ 0 ].xyz, lifeI[ 0 ].xyz ); // scale squared
+            float h = max( transformed.y, 0.0 ) * sqrt( k ); // m above the trunk base
+            float t = lifeWindT;
+            // slow gusts roll across the campus; each tree rocks at its own phase; the lean grows with height squared (~0.3 m at 15 m)
+            float gust = 0.55 + 0.45 * sin( t * 0.23 + base.x * 0.003 ) * sin( t * 0.37 - base.z * 0.004 );
+            float rock = 0.6 + 0.4 * sin( t * 1.6 + vTreeSeed * 6.28 );
+            vec3 o = vec3( 0.92, 0.0, 0.39 ) * ( lifeSway * gust * rock * 0.0012 * h * h ); // world, downwind of a westerly
+            transformed += transpose( mat3( lifeI ) ) * o / k; // into the copy's frame (rotation and uniform scale)`;
 const PREFIX = "/models/_trees/";
 let forest: THREE.Object3D | undefined;
 const treeMats: THREE.Material[] = [];
@@ -66,33 +80,35 @@ export function trees(st: Stage) {
     if (onU.value > 0 && dropU.value > 0) (m.defines ??= {}), (m.defines.TREE_DROP = "");
     patch(m, "trees", (s) => {
       world(s);
-      Object.assign(s.uniforms, { lifeLit: satUniforms.cfSatFilm, lifeTreeOn: onU, lifeSway: swayU, lifeWindT: timeU, lifeGold: goldU, lifeDrop: dropU, lifeSnowy: snowyU, lifeFresh: freshU, lifeBlossom: blossomU, lifeSprays: { value: sprayTexture() } });
+      Object.assign(s.uniforms, seasonU, grownU, { lifeLit: satUniforms.cfSatFilm, lifeSprays: { value: sprayTexture() } });
       s.vertexShader = s.vertexShader
-        .replace("#include <common>", "#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle, lifeBloom;\nattribute vec4 lifeSpray;\nvarying vec4 vSpray;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;")
+        .replace("#include <common>", "#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle, lifeBloom;\nattribute vec4 lifeSpray;\nvarying vec4 vSpray;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;\n#ifdef TREE_GROWN\nuniform vec3 grownEye;\nvarying float vGone;\n#endif")
         .replace("#include <begin_vertex>", `#include <begin_vertex>
           vTreeP = transformed;
           vSpray = lifeSpray;
           vTreeNeedle = lifeNeedle; // map/ground/dressing.ts: 1 on evergreen kinds
           vTreeBloom = lifeBloom; // and 1 on crabapples, 2 on chokecherries
           {${INSTANCE}
-            vec3 base = ( modelMatrix * lifeI[ 3 ] ).xyz;
-            vTreeSeed = fract( sin( dot( base.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
-            float k = dot( lifeI[ 0 ].xyz, lifeI[ 0 ].xyz ); // scale squared
-            float h = max( transformed.y, 0.0 ) * sqrt( k ); // m above the trunk base
-            float t = lifeWindT;
-            // slow gusts roll across the campus; each tree rocks at its own phase; the lean grows with height squared (~0.3 m at 15 m)
-            float gust = 0.55 + 0.45 * sin( t * 0.23 + base.x * 0.003 ) * sin( t * 0.37 - base.z * 0.004 );
-            float rock = 0.6 + 0.4 * sin( t * 1.6 + vTreeSeed * 6.28 );
-            vec3 o = vec3( 0.92, 0.0, 0.39 ) * ( lifeSway * gust * rock * 0.0012 * h * h ); // world, downwind of a westerly
-            transformed += transpose( mat3( lifeI ) ) * o / k; // into the copy's frame (rotation and uniform scale)
+            #ifdef TREE_GROWN
+              vGone = ${GONE};
+            #endif
+            ${SWAY}
           }`);
-      fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL);
-      afterNormal(s, `float leafShade = 1.0;
+      fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL, `#ifdef TREE_GROWN\nvarying float vGone;\n#endif`);
+      // High: a tree near the eye is a grown one (map/ground/grown/), and this crown fades in behind it
+      s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n#ifdef TREE_GROWN\nif (vGone < 1.0 && lifeTileHash(floor(vec2(vTreeP.x + 2.0 * vTreeP.y, vTreeP.z - 1.4 * vTreeP.y) * 2.3)) >= vGone) discard;\n#endif");
+      afterNormal(s, `
+      #ifdef TREE_GROWN
+        #define LEAVES 2.65 // High's hulls have leaves of their true size
+      #else
+        #define LEAVES 1.0
+      #endif
+      float leafShade = 1.0;
       bool hull = vSpray.z > 0.25 && vSpray.z < 0.75, off = false, twig = false; // off: no leaf here, twig: a bare twig if so
       float tone = 0.6; // the leaf's lightness here
       if (vSpray.z > 0.25) {
         // leaves (map/ground/instancing/foliage.ts), a card's cut out: lit by the crown's shape on both sides, darker inside the crown
-        vec3 cut = hull ? vec3(1.0, 0.8 * lifeHull(vTreeP), 0.0) : lifeCut(vSpray.xy, lifeTileHash(floor(vec2(vTreeP.x + vTreeP.y, vTreeP.z - 0.7 * vTreeP.y) * 22.0)) - 0.5);
+        vec3 cut = hull ? vec3(1.0, 0.8 * lifeHull(vTreeP * LEAVES), 0.0) : lifeCut(vSpray.xy, lifeTileHash(floor(vec2(vTreeP.x + vTreeP.y, vTreeP.z - 0.7 * vTreeP.y) * 22.0)) - 0.5);
         #ifdef TREE_DROP
           twig = cut.z > 0.5 && vTreeNeedle < 0.5;
         #endif
@@ -148,7 +164,17 @@ export function trees(st: Stage) {
       }
       if (lifeLit > 0.5 && lifeIsLeaf(lifeBase) > 0.5) diffuseColor.rgb *= vTreeNeedle > 0.5 ? vec3(1.2) : mix(vec3(1.3, 1.3, 1.15), vec3(1.0), lifeGold); // the light green leaves let through (life/light/grade.ts)
       if (off) diffuseColor.rgb = vec3(0.13, 0.105, 0.085), leafShade = mix(0.7, 1.1, vSpray.w);
-      diffuseColor.rgb *= leafShade; // last, so the season's colours keep the depth`);
+      #ifdef TREE_GROWN
+        // twigs from afar are a haze, as the grown trees' are (map/ground/grown/), not blots
+        if (off && lifeTileHash(floor(vec2(vTreeP.x + 1.3 * vTreeP.y, vTreeP.z - 0.8 * vTreeP.y) * 9.0)) > 0.55) discard;
+        if (off) diffuseColor.rgb *= 1.9;
+      #endif
+      diffuseColor.rgb *= leafShade; // last, so the season's colours keep the depth
+      #ifdef TREE_GROWN
+        vec3 bareTwig = diffuseColor.rgb;
+      #endif`);
+      // snow lies along a twig, it does not hide the card the twig is on (winter/snow.ts whitens what faces up)
+      s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n#ifdef TREE_GROWN\nif (off) diffuseColor.rgb = mix(bareTwig, diffuseColor.rgb, 0.3);\n#endif");
     });
   });
 }

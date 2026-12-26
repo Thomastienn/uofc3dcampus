@@ -215,6 +215,8 @@ def other():
         row("Copernicus DEM GLO-90 (DLR e.V., Airbus Defence and Space, European Union, ESA)",
             "https://registry.opendata.aws/copernicus-dem/", ["The Rockies on the horizon"], "scripts/fetch_horizon.py",
             "Copernicus licence, credit required"),
+        row("Poly Haven, Kloofendal 48d Partly Cloudy (Greg Zaal, Jarod Guest)", "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+            ["The shapes of the clouds"], "scripts/fetch_clouds.py", "CC0", "2026-12-25"),
         row("City of Calgary Open Data, Calgary Transit Scheduling Data", load("transit_timetable.json")["source"],
             ["When the buses and CTrains on the map run"], "scripts/fetch_transit_timetable.py", OGL_CALGARY, day("transit_timetable.json")),
         row("Bright Star Catalogue, 5th Revised Ed. (Hoffleit & Warren, 1991; CDS V/50)", "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50",

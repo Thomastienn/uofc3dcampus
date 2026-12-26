@@ -9,10 +9,11 @@ import { tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import { carved } from "../explore/indoor/carve";
 import { cullOnChange } from "../unchanged";
+import { windows } from "../life/light/windows/cut";
 import { buildingsIn, pool } from "./load";
 import { readFootings } from "./footings";
 import { loadModels, materialKey, modelPosition } from "./model";
-import { prep, setTextures } from "./modelLook";
+import { prep, setTextures, sharpU } from "./modelLook";
 import { zoned } from "./modes/zoneShader";
 import { CUT, cuttable, GROW, grownShadow } from "./plan/cut";
 
@@ -183,13 +184,15 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
    *  It joins the scene when pack() runs, not here, avoiding throwaway VBO uploads behind the loading screen. */
   async function place(m: BuildingModel) {
     const url = tierUrl(m.url, level(), tiers);
+    sharpU.value = +(level() === "high");
     if (all.get(m.code)?.url === url) return;
     try {
       const o = await loadExterior(m, url);
       o.position.y = baseY(m.code, o.position.x, o.position.z);
       setTextures(o, textures());
+      await windows(o, level() === "high");
       const foot = (await footings)?.(m.code);
-      if (foot) o.add(foot);
+      if (foot) prep(foot.material as THREE.Material), o.add(foot);
       o.traverse((c) => {
         c.castShadow = c.receiveShadow = true;
         const mesh = c as THREE.Mesh;

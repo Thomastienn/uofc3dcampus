@@ -37,6 +37,10 @@ function roofSat(s: THREE.WebGLProgramParametersWithUniforms, code: string) {
 }
 
 const MAP = "texture2D( map, vMapUv )";
+/** 1 on High (exterior.ts), a uniform because the levels' models share their materials. */
+export const sharpU = { value: 0 };
+/** lifeTex picks its own mip and so ignores anisotropy: on walls, which are seen at a slant, High reads by the slopes instead. */
+const slantReads = (glsl: string) => `uniform float cfSharp;\n${glsl.replace(/textureLod\(t, uv \+ (o[ab]), lod\)/g, "(cfSharp > 0.5 ? textureGrad(t, uv + $1, dx, dy) : textureLod(t, uv + $1, lod))")}`;
 const mapRead = (f: string) => ShaderChunk.map_fragment.replace(MAP, `${f}( map, vMapUv )`);
 
 /** Break the visible tiling of m's texture, if it is one of the materials above. */
@@ -47,7 +51,8 @@ function noTile(m: THREE.Material) {
       world(s);
       if (roof) roofSat(s, ROOF_TEX);
       if (planted) s.fragmentShader = `#define CF_ROOF_GREEN\n${s.fragmentShader}`;
-      s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", mapRead(roof ? "cfRoofTex" : "lifeTex"));
+      s.uniforms.cfSharp = sharpU;
+      s.fragmentShader = slantReads(s.fragmentShader).replace("#include <map_fragment>", mapRead(roof ? "cfRoofTex" : "lifeTex"));
     });
   else if (m.name === "facade_trim")
     patch(m, "trimRoof", (s) => {
@@ -58,12 +63,13 @@ function noTile(m: THREE.Material) {
   return m;
 }
 
-/** Release decoded ImageBitmap CPU memory after first WebGL upload (GPU keeps its texture copy). */
+/** Sharp at a slant (three clamps to what the chip has), and release the decoded ImageBitmap after the first WebGL upload. */
 const TEX_SLOTS = ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "aoMap"] as const;
-function freeBitmaps(m: THREE.Material) {
+function readyMaps(m: THREE.Material) {
   for (const k of TEX_SLOTS) {
     const tex = (m as unknown as Record<string, THREE.Texture | null | undefined>)[k];
     if (tex && !tex.onUpdate) {
+      tex.anisotropy = 8; // before that upload, which sets it for good
       tex.onUpdate = () => {
         if (tex.image instanceof ImageBitmap && tex.image.width > 0) tex.image.close();
         tex.onUpdate = null;
@@ -77,7 +83,7 @@ function freeBitmaps(m: THREE.Material) {
 const needsSky = (m: THREE.Material) => !(m instanceof THREE.MeshStandardMaterial) || !!m.metalnessMap || !!m.roughnessMap || m.metalness > 0.05 || m.roughness < 0.75;
 /** Materials given reflectSky, noTile and the life/ surface edits: once each, as reflectSky replaces onBeforeCompile and the materials are shared. */
 const ready = new WeakSet<THREE.Material>();
-export const prep = (m: THREE.Material) => ready.has(m) || (ready.add(m), surface(noTile(freeBitmaps(needsSky(m) ? reflectSky(m) : m))));
+export const prep = (m: THREE.Material) => ready.has(m) || (ready.add(m), surface(noTile(readyMaps(needsSky(m) ? reflectSky(m) : m))));
 
 /** Each material's own map and vertex colours, for setTextures to bring back. Not in userData: Material.clone() serialises
  *  that, which PNG-encodes the whole trim sheet on every clone of a shared material (seconds each on a phone). */

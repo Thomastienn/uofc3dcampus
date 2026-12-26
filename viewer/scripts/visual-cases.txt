@@ -96,3 +96,38 @@ trees-mid ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=high#cam=0,-
 trees-medium ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=medium#cam=0,-60,110,18,20 the same on Medium
 trees-low ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=low#cam=0,-60,110,18,20 the same on Low
 roof-photo ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=high#cam=-150,0,110,25,60 the aerial's shadows and tree smudges stained the roofs up close; clean roofs in the photo's colours
+# docs/realism.md step 0: High at eye level, in July and in January's low sun and snow. As real as https://bikenyc.netlify.app/ or better.
+eye-plaza-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-57.7,82,12,8,300 a square: slabs with joints, benches that stand on it, spruces
+eye-path-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=56,-46,12,8,60 a path through a lawn: joints, a crisp edge, grass
+eye-road-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-58,-394.5,12,8,255 asphalt, kerbs and verges; cars stand on the road
+eye-crossing-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-375.1,-73.9,12,8,45 paint, a ramp and a building front
+eye-lawn-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-210.5,-295.4,11,9,220 a lawn up to the wall: grass, no blue or white patches
+eye-glass-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=348,168.9,12,8,45 panes that match their frames; the lawn beside them is grass
+eye-tree-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-114,103.9,12,8,60 a trunk with bark up close, branches in the crowns
+eye-kerb-corner-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-308,-121,9,14,225 no kerbs: road and lawn were flat colours that touched; a raised kerb goes round the junction's corner
+eye-kerb-low-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-52,-389,5,12,240 the same from beside the kerb: a lit top, a shaded face, the pan and its dark line, joints; the lawn comes up to its back
+eye-kerb-red-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-169,-64,8,14,130 the MacEwan Hall loop's red kerbs (paint/seen.ts): the red is on the stone's top and face, not on the road
+eye-kerb-bus-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=205,212,9,14,120 the bus terminal's hatched kerb: yellow on the stone, hatching on the road up to it
+eye-kerb-lamp-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=115.5,-309.8,7,12,60 a street lamp behind a kerb: its foot stood 30 cm under the bank
+eye-kerb-sign-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=103.3,-302.4,6,12,150 a stop sign behind a kerb: it stands on the bank, not in it
+eye-kerb-tree-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-106.9,123.3,7,12,20 a tree behind a kerb: its root flare is over the bank
+eye-plaza-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-57.7,82,12,8,300 a square: slabs with joints, benches that stand on it, spruces
+eye-path-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=56,-46,12,8,60 a path through a lawn: joints, a crisp edge, grass
+eye-road-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-58,-394.5,12,8,255 asphalt, kerbs and verges; cars stand on the road
+eye-crossing-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-375.1,-73.9,12,8,45 paint, a ramp and a building front
+eye-kerb-low-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-52,-389,5,12,240 the median's kerb in winter: snow on its top, the plowed banks meet it
+eye-lawn-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-210.5,-295.4,11,9,220 a lawn up to the wall: grass, no blue or white patches
+eye-glass-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=348,168.9,12,8,45 panes that match their frames; the lawn beside them is grass
+eye-tree-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-114,103.9,12,8,60 a trunk with bark up close, branches in the crowns
+glass-tfdl ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-38,60,20,5,90 panes that match their frames: sky, trees and buildings mirrored a little differently in each, dark rooms behind
+glass-msc ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-95,10,25,6,320 the same on a curved wall and on window bands
+glass-eeel ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=35,-300,25,6,0 the same on long bands behind louvres
+glass-night ?shot&quality=high&off=labels&time=21:30&date=01-13#cam=348,168.9,12,8,45 lit rooms with desks, blinds and ceiling lights, cut where the panes are
+eye-overcast ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=15,overcast#cam=-57.7,82,12,8,300 the ground looked sunlit under a closed sky: soft grey light, next to no shadows, still easy to read
+eye-storm ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=15,rain#cam=-375.1,-73.9,12,8,45 the same in rain, and darker
+cars-parked ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=15,overcast#cam=217,229,8,9,340 parked cars floated: they stand in a soft shade of their own, and paint and glass mirror the street
+eye-fork-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-87,67,14,20,250 paths run into each other: no joint may start or stop in the middle of a slab
+eye-cross-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-116,68,14,16,60 the same, four paths
+eye-court-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-8,-42,16,14,20 the same, paths that end at a square
+eye-plaza-rain ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=12,rain#cam=-57.7,82,12,8,300 wet slabs: darker, the sky in them at low angles, soft puddles
+eye-road-rain ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=12,rain#cam=-58,-394.5,12,8,255 wet asphalt: darker, the sky in it at low angles, soft puddles

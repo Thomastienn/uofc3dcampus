@@ -10,6 +10,7 @@ import type { Stage } from "../../stage";
 import { fallAmount, fallCount } from "../conditions";
 import { indoors, liveWeather } from "../hooks";
 import { FROM_W } from "../light/cloudShadows";
+import { wetness, wetU } from "./ground/wet";
 
 /** m: the cube the fall fills, centred this share of it ahead of the camera. */
 const BOX = 32, AHEAD = 0.3;
@@ -98,6 +99,8 @@ export function precip(st: Stage) {
   const set = () => {
     const w = liveWeather();
     k = fallAmount(w);
+    wetU.lifeSoaked.value = wetness(w);
+    wetU.lifeDrops.value = 0;
     if (w && k && !mesh) {
       mesh = new THREE.Mesh(geometry(), new THREE.ShaderMaterial({ uniforms: { ...u, ...carveArea.uniforms }, vertexShader, fragmentShader, transparent: true, depthWrite: false, toneMapped: false }));
       mesh.frustumCulled = false; // placed in the shader
@@ -122,9 +125,11 @@ export function precip(st: Stage) {
     if (!mesh || !k) return;
     const n = still.matches || indoors() ? 0 : fallCount(st.graphics(), k, max);
     mesh.visible = n > 0;
+    wetU.lifeDrops.value = n ? u.pRain.value * k : 0;
     if (!n) return;
     mesh.geometry.instanceCount = n;
     u.pT.value = t;
+    wetU.lifeDropT.value = t;
     u.pAt.value.copy(camera.position).addScaledVector(camera.getWorldDirection(fwd), AHEAD * BOX);
     u.pPx.value = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / Math.max(1, st.renderer.domElement.clientHeight);
     // dimmed with the fog as the light goes, so flakes do not glow at night

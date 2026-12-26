@@ -1,7 +1,7 @@
 // Tiling value noise for the life/ shaders (snow patches, cloud shadows, bare crowns), made once on the CPU. No three.js.
 
 /** Repeatable 0..1 random from an integer seed (mulberry32). */
-function rand(seed: number) {
+export function rand(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);

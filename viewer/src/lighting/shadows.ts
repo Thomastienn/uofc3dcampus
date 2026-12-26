@@ -2,6 +2,7 @@
 // which puts the same shadow map texels on a much smaller area so shadows are sharp up close.
 import * as THREE from "three";
 import { pixelRay } from "../camera/flat.ts";
+import { nearShadow } from "./nearShadow.ts";
 
 /** ms the camera must rest before the shadows are refit to the view, so a pan or zoom renders the shadow map once, not every frame. */
 const REST = 250;
@@ -51,7 +52,7 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
   let whole: Fit = { x: 0, y: 0, z: 0, r: 1000 }, cur: Fit = { ...whole, r: 0 };
   const seen = new THREE.Matrix4(), vp = new THREE.Matrix4();
   let moved = 0, fine = false, size = 0;
-  const { bias, radius } = sun.shadow, look = new THREE.Vector3();
+  const { bias, radius } = sun.shadow, look = new THREE.Vector3(), by = nearShadow(renderer, sun);
 
   /** Put the shadow camera on f; the depth range stays the campus fit's, so casters and the bias in metres do not change. */
   function apply(f: Fit) {
@@ -81,6 +82,20 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
     const f = snapFit({ x: look.x, y: gy, z: look.z, r: WALK.r }, u, v, sun.shadow.mapSize.x);
     return f.r === cur.r && Math.hypot(f.x - cur.x, f.z - cur.z) < WALK.keep ? cur : f;
   }
+  /** The big square moved to what the camera sees now: true when it must be drawn again. */
+  function fitted(now: number, sharp: boolean, close: boolean) {
+    if (sharp !== fine || size !== sun.shadow.mapSize.x) (fine = sharp), (size = sun.shadow.mapSize.x), (cur = { ...cur, r: 0 }); // apply() again, as it depends on both
+    camera.updateMatrixWorld();
+    vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    if (!vp.equals(seen)) (seen.copy(vp), (moved = now));
+    const near = close && walk();
+    if (near) return apply(near);
+    const want = (sharp && view()) || whole;
+    // keep the fit while it still covers the view: moving, whatever its size, and at rest unless a new one is clearly sharper
+    const covered = Math.hypot(want.x - cur.x, want.z - cur.z) + want.r <= cur.r;
+    if (now - moved >= REST) return !(covered && cur.r < want.r * 1.9) && apply(want);
+    return !covered && apply(whole); // the whole campus until the camera rests
+  }
   return {
     /** Fit a square of half-size r round the origin: the campus. */
     fit(r: number) {
@@ -93,21 +108,14 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
       dir.copy(d);
       axes();
       cur = { ...cur, r: 0 };
+      by.turned();
     },
-    /** Call every frame; sharp: soft edges, fitted to the view once the camera rests; close: fit to what is near an eye near the ground.
-     *  True when the shadow map must re-render. */
-    frame(now: number, sharp: boolean, close: boolean) {
-      if (sharp !== fine || size !== sun.shadow.mapSize.x) (fine = sharp), (size = sun.shadow.mapSize.x), (cur = { ...cur, r: 0 }); // apply() again, as it depends on both
-      camera.updateMatrixWorld();
-      vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-      if (!vp.equals(seen)) (seen.copy(vp), (moved = now));
-      const near = close && walk();
-      if (near) return apply(near);
-      const want = (sharp && view()) || whole;
-      // keep the fit while it still covers the view: moving, whatever its size, and at rest unless a new one is clearly sharper
-      const covered = Math.hypot(want.x - cur.x, want.z - cur.z) + want.r <= cur.r;
-      if (now - moved >= REST) return !(covered && cur.r < want.r * 1.9) && apply(want);
-      return !covered && apply(whole); // the whole campus until the camera rests
+    /** Call every frame; sharp: soft edges, fitted to the view once the camera rests; close: fit to what is near an eye near the ground;
+     *  finer: with the finer square round it (nearShadow.ts). True when a shadow map must re-render. */
+    frame(now: number, sharp: boolean, close: boolean, finer: boolean) {
+      by.set(finer);
+      const refit = fitted(now, sharp, close), { x, y, z } = camera.position;
+      return by.frame(cur, u, v, dir, whole.r * 2, camera, finer ? groundY(x, z) : y) || refit;
     },
   };
 }
