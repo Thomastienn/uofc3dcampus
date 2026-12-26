@@ -55,9 +55,10 @@ def vectors(vocab):
     parts, tokens = load_file(get("model.safetensors"))["embeddings"], Tokenizer.from_file(get("tokenizer.json"))
     unknown = tokens.token_to_id("[UNK]")
     full = np.stack([parts[[i for i in tokens.encode(w, add_special_tokens=False).ids if i != unknown]].sum(0) for w in vocab])
-    _, axes = np.linalg.eigh(np.cov(full.T))
+    # axes and scale from the common words only, so a new phrase moves no other word
+    _, axes = np.linalg.eigh(np.cov(full[:COMMON].T))
     small = full @ axes[:, ::-1][:, :SIZE]
-    return np.clip(np.round(small / (np.quantile(np.abs(small), .9995) / TOP)), -TOP, TOP).astype(np.int8)
+    return np.clip(np.round(small / (np.quantile(np.abs(small[:COMMON]), .9995) / TOP)), -TOP, TOP).astype(np.int8)
 
 
 def fnv(word):
