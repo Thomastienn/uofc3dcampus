@@ -32,9 +32,10 @@ cd "$root/viewer"
 missing=0
 for f in bin floors props.json floor_png models models.json; do [[ -e ../data/$f ]] || missing=1; done
 if ((missing)); then
-  { node bake/bake.ts && node bake/bakeRaster.ts && node bake/models.ts; } >>"$log" 2>&1 || { echo "bake failed, see $log" >&2; exit 1; }
+  { node bake/bake.ts && node bake/ground.ts && node bake/bakeRaster.ts && node bake/models.ts; } >>"$log" 2>&1 || { echo "bake failed, see $log" >&2; exit 1; }
 fi
 
+[[ -e ../data/bin/ground.bin ]] || node bake/ground.ts >>"$log" 2>&1 # missing (a checkout baked before this file existed)
 [[ ../data/bin/terrain.bin -nt ../data/terrain.json ]] || node bake/terrain.ts >>"$log" 2>&1 # missing (a checkout baked before this file existed) or older than its source
 [[ ../data/bin/feet.bin -nt ../data/terrain.json ]] || node bake/feet.ts >>"$log" 2>&1 # as above
 [[ ../data/bin/plain.bin -nt ../data/models.json ]] || node bake/plain.ts >>"$log" 2>&1 # as above

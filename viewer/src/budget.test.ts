@@ -43,10 +43,12 @@ function campus() {
     const gz = readFileSync(`${DATA}bin/${f}`);
     download += gz.length;
     const buf = gunzipSync(gz);
-    // osm.bin (the map under the plans) has no floors; shelters, their benches, stop signs, sign faces, each train and prop kind are one mesh each
+    // the map (map/ground/fills/code.ts) has no floors; on it, shelters, their benches, stop signs, sign faces, each train and prop kind are one mesh each
     // a building is two files: <ID>.bin (ground, no parts on its floors) and <ID>.floors.bin (the floors' parts, fetched when it
     // opens). Both count: this is the worst case, every building opened in one visit
-    const head: { ground?: Part[]; floors?: { parts?: Part[] }[]; trees?: number[]; treeKinds?: string[]; cars?: number[]; marks?: object; props?: object; banks?: Banks } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
+    const head: { ground?: Part[]; floors?: { parts?: Part[] }[]; trees?: number[]; treeKinds?: string[]; cars?: number[]; marks?: object; props?: object; banks?: Banks; squares?: number[][] } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
+    // a mesh per map square: int16 xyz and rgb a corner, uint16 triangles (a piece of n corners is n - 2)
+    for (const [, , corners, pieces, refs] of head.squares ?? []) drawCalls++, (geometry += corners * 9 + (refs - 2 * pieces) * 6);
     if (head.trees) drawCalls++; // map/ground/instancing/tierBatch.ts: every tree in one BatchedMesh
     if (head.cars) drawCalls++; // and every parked car in another
     if (head.marks) drawCalls += 6; // shelters, shelter benches, stop signs, sign faces, two train kinds

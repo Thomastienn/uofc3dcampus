@@ -1,5 +1,5 @@
 // The Red Line beside campus as data: a centre line per track with the height of its rail heads, what it lies on, the poles of the
-// overhead line and the wires they carry. bake.ts writes it to osm.bin; mesh.ts shapes it, draw.ts draws it, life/movers/train.ts
+// overhead line and the wires they carry. bake/ground.ts writes it to scenery.bin; mesh.ts shapes it, draw.ts draws it, life/movers/train.ts
 // runs on it. Pure (no three.js).
 import type { Point } from "../../../../../schema/floorplan";
 import { chain, within } from "../../../life/movers/lines.ts";

@@ -65,7 +65,7 @@ test("mesh covers the lattice's cells, on the surface, faces up; no file means f
   const t = terrain(cutFile), { pos, index } = t.mesh();
   let total = 0;
   for (let k = 0; k < index.length; k += 3) {
-    const [a, b, c] = index.slice(k, k + 3).map((i) => [pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]]);
+    const [a, b, c] = [...index.slice(k, k + 3)].map((i) => [pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]]);
     total += area([...a, ...b, ...c], 0);
     assert.ok((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0); // normal's y
   }

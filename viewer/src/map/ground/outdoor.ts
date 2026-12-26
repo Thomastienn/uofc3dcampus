@@ -295,3 +295,11 @@ export function bleachers(b: Batch, ring: Point[], at: Point, ground: Terrain) {
     for (const [s, t] of [[a, g], [e, f], ...(i === rows - 1 ? [[g, f]] : [])]) board(b, s, t, y, top, y, top, shade(c, 0.6));
   }
 }
+
+/** Which stops each bus stop model stands at. */
+export const STOP_MODELS: Record<string, (s: { shelter: boolean; bench: boolean; post?: boolean }) => boolean> = {
+  bus_shelter: (s) => s.shelter && !s.post,
+  shelter_bench: (s) => s.shelter && s.bench && !s.post,
+  bus_sign: (s) => !s.shelter && !s.post,
+  stop_post: (s) => !!s.post,
+};
