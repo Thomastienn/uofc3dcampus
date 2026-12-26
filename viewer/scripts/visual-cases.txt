@@ -118,3 +118,5 @@ glass-night ?shot&quality=high&off=labels&time=21:30&date=01-13#cam=348,168.9,12
 eye-fork-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-87,67,14,20,250 paths run into each other: no joint may start or stop in the middle of a slab
 eye-cross-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-116,68,14,16,60 the same, four paths
 eye-court-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-8,-42,16,14,20 the same, paths that end at a square
+eye-plaza-rain ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=12,rain#cam=-57.7,82,12,8,300 wet slabs: darker, the sky in them at low angles, soft puddles
+eye-road-rain ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=12,rain#cam=-58,-394.5,12,8,255 wet asphalt: darker, the sky in it at low angles, soft puddles

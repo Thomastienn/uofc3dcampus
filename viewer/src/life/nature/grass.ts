@@ -4,10 +4,11 @@
 // The aerial (satellite.ts) is the colour at every distance; near the eye, where it runs out of pixels, grain goes over it. Nothing
 // natural may repeat: grain and flowers are hashed from their place, and patches go through lifeTex, never a bare tiling texture.
 // High draws the ground near the eye as what it is: slabs with joints, asphalt, mown grass (ground/), each with relief.
-// The roads and paths carry the winter's sanding gravel till the spring sweep.
+// Rain wets all of it (ground/wet.ts). The roads and paths carry the winter's sanding gravel till the spring sweep.
 import type { Stage } from "../../stage";
 import { bare, dandelions, greenUp, grit, winter } from "../clock";
 import { afterNormal, fragDecl, world } from "../glsl";
+import { mirrorU } from "../light/windows/mirror";
 import { lookDate, onClock, onSurface, patch } from "../hooks";
 import { SAT_GLSL, satUniforms } from "../../map/ground/satellite";
 import { ASPHALT_GLSL } from "./ground/asphalt";
@@ -15,9 +16,10 @@ import { CLAIMS_GLSL } from "./ground/claims";
 import { closeUniforms, loadClose, RELIEF_GLSL } from "./ground/close";
 import { PAVING_GLSL } from "./ground/paving";
 import { TURF_GLSL } from "./ground/turf";
+import { WET_GLSL, wetU } from "./ground/wet";
 import { GROUND_GLSL, PAVED_GLSL } from "./kinds";
 
-const CLOSE_GLSL = `#ifdef LIT\n${PAVED_GLSL}${RELIEF_GLSL}${CLAIMS_GLSL}${PAVING_GLSL}${ASPHALT_GLSL}${TURF_GLSL}\n#endif`;
+const CLOSE_GLSL = `#ifdef LIT\n${PAVED_GLSL}${RELIEF_GLSL}${CLAIMS_GLSL}${PAVING_GLSL}${ASPHALT_GLSL}${TURF_GLSL}${WET_GLSL}\n#endif`;
 
 /** How much the grass shows 0..1 (0 on very low or with Seasons scenery off); how green it is 0..1 (straw in winter). */
 const grassU = { value: 0 };
@@ -72,12 +74,13 @@ export function grass(st: Stage) {
   onClock(set);
   onSurface((m) => patch(m, "grass", (s) => {
     world(s);
-    Object.assign(s.uniforms, { lifeGrass: grassU, lifeGreen: greenU, lifeFlowers: flowersU, lifeGrit: gritU, ...satUniforms, ...closeUniforms });
+    Object.assign(s.uniforms, { lifeGrass: grassU, lifeGreen: greenU, lifeFlowers: flowersU, lifeGrit: gritU, ...satUniforms, ...closeUniforms, ...wetU, cfSkyCube: mirrorU.cfSkyCube, cfPaneSky: mirrorU.cfPaneSky });
     fragDecl(s, "#define LIFE_SAT_HANDOFF", "uniform float lifeGrass;", "uniform float lifeGreen;", "uniform float lifeFlowers, lifeGrit;", GROUND_GLSL, CLOSE_GLSL, SAT_GLSL, NEAR_GLSL); // each goes over the ones before it
     afterNormal(s, `#ifdef GROUND
     vec3 cfSatRaw = vec3(0.0);
     float cfSatK = 0.0, near = lifeNear(vLifeW), lifePx = sqrt(length(dFdx(vLifeW.xz)) * length(dFdy(vLifeW.xz)));
     #ifdef LIT
+    vec3 lifeMirrored = vec3(0.0);
     vec2 lifeSlope = vec2(0.0), lifeDx = dFdx(vLifeW.xz), lifeDy = dFdy(vLifeW.xz);
     float lifeFar = distance(cameraPosition, vLifeW);
     #endif
@@ -142,6 +145,9 @@ export function grass(st: Stage) {
           c = mix(c, vec3(0.88, 0.58, 0.01), lifeFlowers * near * lifeHeads(p, 0.6 * thick * leafy, lifePx));
         }
       }
+      #ifdef LIT
+      c *= 1.0 - 0.22 * lifeSoaked;
+      #endif
       diffuseColor.rgb = cfSatLit(mix(diffuseColor.rgb, c, lifeGrass));
     } else if (lifeGrass > 0.0 && lifeIsWater(lifeBase) < 0.5) {
       #ifdef LIFE_SNOW
@@ -213,12 +219,23 @@ export function grass(st: Stage) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), sand);
       }
       diffuseColor.rgb = cfSatLit(diffuseColor.rgb);
+      #ifdef LIT
+      if (lifeSoaked > 0.0) {
+        // tyres press the asphalt down a little along each lane, and slabs lie a little higher or lower than the next
+        float low = slab > 0.5 ? 0.05 * (lifeTileHash(floor(claim.uv) + 3.3) - 0.5) - 0.02 : 0.0;
+        lifeMirrored = lifeWetted(p, normalize(vLifeW - cameraPosition), slab > 0.5 ? 0.85 : asphalt > 0.5 ? 1.0 : paint > 0.5 ? 0.9 : 0.3, low, lifeFar, lifePx, diffuseColor.rgb, lifeSlope);
+      }
+      #ifdef LIFE_SNOW
+      lifeMirrored *= 1.0 - lifeSnowK, lifeSlope *= 1.0 - lifeSnowK;
+      #endif
+      #endif
       #ifdef LIFE_SNOW
       }
       #endif
     }
     #ifdef LIT
     normal = normalize(normal - mat3(viewMatrix) * vec3(lifeSlope.x, 0.0, lifeSlope.y));
+    totalEmissiveRadiance += lifeMirrored;
     #endif
     #ifdef LIFE_SNOW
     }
