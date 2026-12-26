@@ -3,6 +3,7 @@
 // The "Open now" map mode colours every building (campus/modes/).
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { bareMap } from "../quality.ts";
 import type { Stage } from "../stage";
 import { stateAt, type OpenState } from "./facts/hours/closed.ts";
 import { hoursOf, routeClock } from "./facts/hours/spotHours.ts";
@@ -93,7 +94,11 @@ export function closedLook(st: Stage, tint: (code: string, c: THREE.Color | null
       doors = await fetch("/shutters.json").then((r) => r.json()).catch(() => (console.warn("no shutters.json: run npm run models"), {}));
       const n = Object.values(doors).reduce((a, l) => a + l.length, 0);
       if (n) {
-        mesh = new THREE.InstancedMesh(shutterGeometry(), new THREE.MeshLambertMaterial({ color: 0x8c939a }), n);
+        const steel = new THREE.MeshStandardMaterial({ color: 0x8c939a, metalness: 0.6, roughness: 0.45 });
+        const matte = new THREE.MeshLambertMaterial({ color: 0x727980 }); // Very low has no sky for steel to mirror: its shade there
+        const dress = () => (bareMap(st.graphics()) ? matte : steel);
+        mesh = new THREE.InstancedMesh(shutterGeometry(), dress(), n);
+        st.onLevel(() => void (mesh!.material = dress()));
         mesh.name = "shutters";
         mesh.castShadow = mesh.receiveShadow = true;
         mesh.count = 0;
