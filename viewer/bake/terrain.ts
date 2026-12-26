@@ -37,7 +37,7 @@ export function encodeTerrain(file: TerrainFile): Uint8Array {
   node([0, 0], [n, n], [n, 0]), node([n, n], [0, 0], [0, n]);
   const shape = new Uint8Array(Math.ceil(codes.length / 4));
   codes.forEach((c, k) => (shape[k >> 2] |= c << ((k & 3) * 2)));
-  if (!v.every((x) => Number.isInteger(x) && Math.abs(x) < 16384)) throw new Error("terrain: a point is not a small integer"); // a delta past int16 would wrap silently
+  if (!Array.from(v).every((x) => Number.isInteger(x) && Math.abs(x) < 16384)) throw new Error("terrain: a point is not a small integer"); // a delta past int16 would wrap silently
   const planar = new Int16Array(3 * nv); // int16 deltas of each column in turn: i, j, height
   for (let f = 0; f < 3; f++) for (let k = 0; k < nv; k++) planar[f * nv + k] = v[3 * k + f] - (k ? v[3 * k - 3 + f] : 0);
   const { tin: _, ...rest } = file;
