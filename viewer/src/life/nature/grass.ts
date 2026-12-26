@@ -195,7 +195,7 @@ export function grass(st: Stage) {
         #ifdef LIT
         if (lifeFar < 80.0) { // grain by grain near the eye
           vec4 grain = lifeStones(p.yx * 1.1);
-          sand *= clamp(1.0 + (1.0 - smoothstep(45.0, 80.0, lifeFar)) * (3.0 * (grain.a - 0.5) + 1.5 * (grain.b - 0.5)), 0.1, 1.9);
+          sand *= mix(1.0, 1.7 * smoothstep(0.46, 0.62, 0.5 * (grain.a + grain.b)), 1.0 - smoothstep(45.0, 80.0, lifeFar));
         }
         #endif
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), sand);
