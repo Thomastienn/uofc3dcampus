@@ -49,6 +49,8 @@ export const boot = {
     if (asked) [...to.querySelectorAll("button")].find((b) => (b.ariaLabel ?? b.textContent.trim()) === name)?.click();
     return false;
   },
+  /** Explore opened from a link: it has no search bar to hand over to, and the page's own would stay behind its buttons. */
+  drop: () => form.remove(),
   /** The map is drawn: it fades in over the picture, and the dark and the pin out. */
   done() {
     if (!("loading" in page.dataset)) return;

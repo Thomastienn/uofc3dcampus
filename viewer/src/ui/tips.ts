@@ -19,5 +19,6 @@ export const TIPS = [
   "Dashes on a card mark our guess, and only the words they touch. Tap them to see why.",
   "Meeting friends? Tap the search field, then More and Meet in the middle: one link, and you see each other walk there.",
   "Explore 3D lets you walk around campus and inside its buildings.",
+  "Open Settings to put the map on your home screen and use it like an app.",
   "Works offline: buildings you open are saved, and Settings can download the whole campus.",
 ];

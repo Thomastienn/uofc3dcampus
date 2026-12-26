@@ -10,8 +10,8 @@ import { Slider } from "@astryxdesign/core/Slider";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Box, Building2, Download, ExternalLink, Flag, Info, Layers3, ListTree, MapIcon, MapPin, MapPinned, Square, Sun, Tags, Wrench } from "lucide-react";
-import { memo, useState, type ReactNode } from "react";
+import { Box, Building2, Download, ExternalLink, Flag, Info, Layers3, ListTree, MapIcon, MapPin, MapPinned, Smartphone, Square, Sun, Tags, Wrench } from "lucide-react";
+import { memo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Credit } from "../../map/places/amenities";
 import { MAP_KINDS } from "../../map/ground/osmGround";
 import { Header, size } from "../Header";
@@ -23,6 +23,8 @@ import { GRAPHICS_KINDS, MODEL_KINDS, type ModelKind } from "./models";
 import { BARE } from "../../quality";
 import { actions, type Layer, type UIState } from "../store";
 import { report } from "../../report/live";
+import { install } from "../../offline/install";
+import { Install } from "../../offline/InstallCard";
 import { OfflineDev, OfflineSettings } from "../../offline/OfflineUI";
 import { OsmSwitch } from "../../osm/OsmSwitch";
 import { ReachKey } from "../../route/reach/ReachPanel";
@@ -69,7 +71,7 @@ const Credits = ({ of }: { of: Credit[] }) => (
 export const SettingsScreen = memo(Screen, (was, is) => !was.isOpen && !is.isOpen && was.narrow === is.narrow);
 
 function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
-  const [tab, setTab] = useState<TabName>("map");
+  const [tab, setTab] = useState<TabName>("map"), canInstall = !!useSyncExternalStore(install.subscribe, install.way);
   const layer = ([l, label]: [Layer, string]) => {
     const off = l === "textures" && !s.graphics.scenery;
     return <Toggle key={l} label={label} description={off ? NEEDS_SCENERY : undefined} value={s.layers[l]} isDisabled={off} onChange={(on) => actions.setLayer(l, on)} />;
@@ -77,6 +79,10 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
   const noScenery = !s.graphics.scenery, modelsOn = (names: object) => enabled(Object.keys(names).map((k) => s.models[k as ModelKind]));
   const tabs: Record<TabName, ReactNode> = {
     map: <>
+      {canInstall && <>
+        <Details title="Use it like an app" icon={Smartphone} hue="blue" open><Install /></Details>
+        <Divider />
+      </>}
       <Details title="Campus" icon={MapPinned} hue="red" summary={s.campus}>
         <Text type="supporting" color="secondary">The map opens here next time too.</Text>
         {/* onClick, not onChange: picking the campus already checked flies back to it */}
