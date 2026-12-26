@@ -5,11 +5,15 @@ import type { Changed } from "./changed.ts";
 
 /** One row of the list for a building (data/building_info.json): the whole building, or one named door. holiday: the column of dated
  *  hours as printed, its lines joined by \n. The app adds, as the facts load (facts.ts, dated.ts): dates, the days that do not go by the
- *  week ("unknown": the list does not say), and said, the holiday lines with the days each names; no said when the column is not understood. */
+ *  week ("unknown": the list does not say), and said, the days each holiday line names; no said when the column is not understood. */
 export interface HoursRow {
   place: string; door: string | null; regular: string; weekend: string; holiday?: string; changed?: Changed<{ regular: string; weekend: string }>;
-  dates?: Record<string, Day | "unknown">; said?: { from: string; to: string; line: string }[];
+  dates?: Record<string, Day | "unknown">; said?: Said[];
 }
+
+/** Days the holiday column gives hours of their own. at: the minute the first of them closes, open till then as usual; doubt: the list does not say
+ *  whether `to` is still one of them; note: its words in brackets. */
+export interface Said { from: string; to: string; day: Day | "usual"; at?: number; doubt?: true; note?: string }
 
 /** A day's hours in minutes from midnight, or secured (card access only) all day. */
 export type Day = { open: number; close: number } | "secured";
