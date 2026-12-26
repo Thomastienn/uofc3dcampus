@@ -1541,13 +1541,13 @@
    "kind": "service",
    "b": "MSC",
    "floorId": "MSC/F02",
-   "room": null,
-   "x": -162.0,
-   "z": -29.6,
-   "precision": "point",
-   "source": "Campus map points",
+   "room": "279B",
+   "x": -154.0,
+   "z": -30.8,
+   "precision": "room",
+   "source": "Clubs East and Clubs West",
    "type": "Student clubs",
-   "note": "Clubs Office (MSC 279B), clubs lounge, boardrooms and club lockers"
+   "note": "Clubs Office, with the clubs lounge, boardrooms and club lockers around it"
   },
   {
    "id": "q-centre-mh",
@@ -2208,7 +2208,7 @@
    "z": -227.2,
    "precision": "room",
    "source": "ESS office and its hours",
-   "note": "Office, weekdays 10:30 to 15:30, closed in university breaks"
+   "note": "Office, weekdays 10:30 to 15:30, closed on holidays and in university breaks"
   },
   {
    "id": "mechanical-engineering-students-society-mess-ena",

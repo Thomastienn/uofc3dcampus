@@ -12,18 +12,18 @@ Position, used when no room matches the floor plans:
 The source key is the page that states the building, floor or room.
 """
 
+from places_clubs import CLUB_ABOUT, CLUB_SOURCES, CLUBS, CLUBS_READ
+
 UC = "https://www.ucalgary.ca"
 SU = "https://su.ucalgary.ca"
 ARCGIS = "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e"
 CSM = "https://cumming.ucalgary.ca"
 DTC = f"{UC}/downtown-campus"
-CLUBHUB = "https://suuofc.campuslabs.ca/engage/organization"  # single club pages only: its robots.txt bars /engage/api/, which lists them all
 
 PAGES_READ = "2026-12-02"
 READ_LATER = {**{k: "2026-12-03" for k in ("gmaps", "printshop", "skate", "commitments")},  # pages added after the first reading
               **{k: "2026-12-18" for k in ("collections", "sensory", "kinstudy", "treadmills")},
-              **{k: "2026-12-26" for k in ("clubsmanual", "csus", "pasa", "ucas", "wise", "fasa", "polisci", "psychs", "kularing", "chacmool",
-                                           "verbatim", "kss", "ess", "mess", "soar", "solarcar", "sseclubs", "hut", "gsa", "cjsw", "gauntlet", "nutv")}}
+              **{k: CLUBS_READ for k in CLUB_SOURCES}}
 LIVE = ("map", "osm", "study")  # read again on each run of fetch_places.py
 # key -> (what, source, url). A place's "source" is the "what" of its credit.
 SOURCES = {
@@ -89,34 +89,7 @@ SOURCES = {
                  "https://active-living.ucalgary.ca/about-us/study-spaces"),
     "treadmills": ("Treadmill desks across campus", "UCalgary News, October 1, 2026: Treadmill desks bring movement to study spaces",
                    "https://news.ucalgary.ca/news/treadmill-desks-bring-movement-study-spaces"),
-    "clubsmanual": ("Clubs East and Clubs West", "Students' Union, UCalgary: Clubs Manual 2026-2027",
-                    f"{SU}/wp-content/uploads/2026/08/SU-Clubs-Manual-2026-2027.v.1.2.pdf"),
-    "csus": ("CSUS club room", "Computer Science Undergraduate Society", "https://csus.club/"),
-    "pasa": ("PASA club room", "Physics and Astronomy Students' Association", "https://www.pasa.website/html/contact.html"),
-    "ucas": ("Actuarial Society room", "SU ClubHub: University of Calgary Actuarial Society", f"{CLUBHUB}/ucas"),
-    "wise": ("WISE room", "SU ClubHub: Women in Science and Engineering", f"{CLUBHUB}/women-in-science-and-engineering"),
-    "fasa": ("FASA office", "Faculty of Arts Students' Association", "https://www.fasaucalgary.ca/contact"),
-    "polisci": ("Political Science Association room", "SU ClubHub: Political Science Association", f"{CLUBHUB}/political-science-association"),
-    "psychs": ("PSYCHS room", "SU ClubHub: Psychology Undergraduate Students' Association", f"{CLUBHUB}/psychology-undergraduate-students-association"),
-    "kularing": ("Kula Ring club room", "SU ClubHub: Kula Ring", f"{CLUBHUB}/kula-ring"),
-    "chacmool": ("Chacmool club office", "UCalgary Department of Anthropology and Archaeology: Student clubs",
-                 "https://arts.ucalgary.ca/anthropology-archaeology/current-students/undergraduate/student-clubs"),
-    "verbatim": ("Verbatim office", "UCalgary School of Languages, Linguistics, Literatures and Cultures: Student clubs",
-                 "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/current-students/undergraduate/student-clubs"),
-    "kss": ("KSS office", "UCalgary Faculty of Kinesiology: Kinesiology Students' Society",
-            "https://kinesiology.ucalgary.ca/current-students/undergraduates/contacts-help/kinesiology-students-society"),
-    "ess": ("ESS office and its hours", "Engineering Students' Society", "https://essucalgary.com/"),
-    "mess": ("MESS office", "Mechanical Engineering Students' Society", "https://www.messuofc.ca/contact-us"),
-    "soar": ("SOAR room", "Student Organization for Aerospace Research", "https://www.soar-rockets.ca/contact-us"),
-    "solarcar": ("Solar Car Team room", "University of Calgary Solar Car Team", "https://calgarysolarcar.ca/"),
-    "sseclubs": ("Engineering clubs and teams workspace", "UCalgary Schulich School of Engineering: Clubs and teams",
-                 "https://schulich.ucalgary.ca/current-students/undergraduate/student-life/clubs-teams"),
-    "hut": ("Haskayne Hut", "UCalgary Haskayne School of Business: Student experience",
-            "https://haskayne.ucalgary.ca/current-students/career-student-experience/student-experience"),
-    "gsa": ("GSA office and its hours", "Graduate Students' Association", "https://gsa.ucalgary.ca/contact/"),
-    "cjsw": ("CJSW office and its hours", "CJSW Radio", "https://cjsw.com/contact/"),
-    "gauntlet": ("The Gauntlet office", "The Gauntlet", "https://thegauntlet.ca/contact/"),
-    "nutv": ("NUTV office and its hours", "NUTV", "https://nutv.ca/contact/"),
+    **CLUB_SOURCES,
 }
 
 
@@ -247,7 +220,7 @@ PLACES = [
     service("Dental Choice", "Dental Choice", b="MSC", level="03", room="360"),
     service("FYidoctors (optometrist)", "FYidoctors", level="01"),
     service("Clubs East", "Clubs East", b="MH", level="01", room="130", source="clubsmanual"),
-    service("Clubs West", "Clubs West", b="MSC", level="02", room="279", source="clubsmanual"),
+    service("Clubs West", "Clubs West", b="MSC", level="02", room="279B", source="clubsmanual"),
     service("Q Centre", "Q Centre", b="MH", level="02", room="210A"),
     service("Volunteer Services", "Volunteer Services", b="MH", level="02", room="225Z"),
     service("Campus Food Bank", "Campus Food Bank", b="MH", level="02", room="225Z"),
@@ -296,33 +269,10 @@ PLACES = [
     room("Downtown Campus Security Desk", "service", "DTC", "01", None, "dtc-students"),
     room("Continuing Education Student Services", "service", "DTC", "02", None, "dtc-students"),
     room("Downtown Campus Student Study Centre", "service", "DTC", "04", "428", "dtc-students"),
-    # student clubs that a public page gives a room; last, so the ids of the others stay
-    *[room(name, "club", b, level, number, source) for name, b, level, number, source in (
-        ("Computer Science Undergraduate Society (CSUS)", "MS", "01", "130", "csus"),
-        ("Physics and Astronomy Students' Association (PASA)", "SB", "01", "117", "pasa"),
-        ("University of Calgary Actuarial Society (UCAS)", "MS", "03", "369", "ucas"),
-        ("Women in Science and Engineering (WISE)", "SA", "01", "120", "wise"),
-        ("Faculty of Arts Students' Association (FASA)", "SS", "10", "1002", "fasa"),
-        ("Political Science Association", "SS", "07", "707", "polisci"),
-        ("Psychology Undergraduate Students' Association (PSYCHS)", "EDC", "02", "291", "psychs"),
-        ("Kula Ring (anthropology club)", "ES", "08", "830", "kularing"),
-        ("Chacmool (archaeology club)", "ES", "08", "826", "chacmool"),
-        ("Verbatim (linguistics club)", "CHC", "02", "209", "verbatim"),
-        ("Kinesiology Students' Society (KSS)", "KNB", "01", "153", "kss"),
-        ("Engineering Students' Society (ESS)", "ENE", "1", "134A", "ess"),
-        ("Mechanical Engineering Students' Society (MESS)", "ENA", "01", "133", "mess"),
-        ("Student Organization for Aerospace Research (SOAR)", "ENC", "B1", "38", "soar"),
-        ("Solar Car Team", "ENC", "B1", "36", "solarcar"),
-        ("Engineering clubs and teams workspace", "ENC", "B1", "25", "sseclubs"),
-        ("Commerce Undergraduate Society (CUS) shop", "MTH", "1", "125A", "hut"),
-        ("Graduate Students' Association (GSA)", "ES", "10", "1030", "gsa"),
-        ("CJSW Radio", "MH", "03", "312", "cjsw"),
-        ("The Gauntlet", "MH", "03", "319", "gauntlet"),
-        ("NUTV", "MH", "03", "315", "nutv"))],
+    *[room(name, "club", b, level, number, source) for name, b, level, number, source in CLUBS],  # last, so the ids of the others stay
 ]
 
 CALM = "Calm, quiet space"
-MEDIA = "Student media"
 # PLACES name -> what its card adds. "type": what it is, in the words people search; "note": its hours or whereabouts, as its source states them.
 ABOUT = {
     "Science Collections Room": {"type": "Fossils, minerals, plants and animals", "note": "Mon to Fri 8:30 to 12:00 and 13:00 to 16:30"},
@@ -333,28 +283,7 @@ ABOUT = {
     "Treadmill desks (Kinesiology Atrium)": {"note": "Open to everyone, second floor of the atrium (block B by the campus map)"},
     "Treadmill desks (Kinesiology east entrance)": {"note": "Open to everyone, next to the Rex east entrance"},
     "Treadmill desks (Taylor Family Digital Library)": {"note": "On the main and upper floors"},
-    "Clubs East": {"type": "Student clubs", "note": "Boardroom, meeting and study space, club lockers; no booking needed"},
-    "Clubs West": {"type": "Student clubs", "note": "Clubs Office (MSC 279B), clubs lounge, boardrooms and club lockers"},
-    "Computer Science Undergraduate Society (CSUS)": {"note": "Club room, not always open"},
-    "Physics and Astronomy Students' Association (PASA)": {"note": "Club room"},
-    "University of Calgary Actuarial Society (UCAS)": {"note": "Its contact address"},
-    "Women in Science and Engineering (WISE)": {"note": "Its contact address"},
-    "Faculty of Arts Students' Association (FASA)": {"note": "Office; the faculty's page says SS 803"},
-    "Political Science Association": {"note": "Its contact address, in the department"},
-    "Psychology Undergraduate Students' Association (PSYCHS)": {"note": "Its contact address; the department's page says AD 130"},
-    "Kula Ring (anthropology club)": {"note": "Shared club room; the department's page says ES 610"},
-    "Chacmool (archaeology club)": {"note": "Office"},
-    "Verbatim (linguistics club)": {"note": "Office"},
-    "Kinesiology Students' Society (KSS)": {"note": "Office"},
-    "Engineering Students' Society (ESS)": {"note": "Office, weekdays 10:30 to 15:30, closed in university breaks"},
-    "Mechanical Engineering Students' Society (MESS)": {"note": "Office; its homeroom is ENA 131"},
-    "Student Organization for Aerospace Research (SOAR)": {"note": "Rocketry team"},
-    "Engineering clubs and teams workspace": {"type": "Student clubs", "note": "Ask Schulich Technical Services for access"},
-    "Commerce Undergraduate Society (CUS) shop": {"note": "Haskayne Hut, merchandise and locker rentals"},
-    "Graduate Students' Association (GSA)": {"type": "Student association", "note": "Drop-in Tue to Thu 10:00 to 15:00"},
-    "CJSW Radio": {"type": MEDIA, "note": "Room 312, Mon to Sat 10:00 to 17:00"},
-    "The Gauntlet": {"type": MEDIA, "note": "Student newspaper"},
-    "NUTV": {"type": MEDIA, "note": "Campus television, Mon to Fri 9:00 to 16:00"},
+    **CLUB_ABOUT,
 }
 
 STUDY = "Study_Spaces"  # the map layer of SOURCES["study"]
