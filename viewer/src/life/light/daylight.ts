@@ -13,6 +13,7 @@ import { noGrade, setGrade } from "./grade";
 import { noAO } from "./noAO";
 import { DAY, MOON, palette } from "./palette";
 import { skyDome } from "./skyDome";
+import { mirrorSky } from "./windows/mirror";
 
 const MIN_SUN = Math.sin(15 * Math.PI / 180); // lower suns cast shadows many times an object's height that streak across campus; 15° is about winter noon
 const REBAKE = Math.cos(3 * Math.PI / 180);
@@ -32,6 +33,7 @@ export function timeOfDay(st: Stage) {
   dome.mesh.name = "sky";
   dome.mesh.onBeforeRender = (_r, _s, cam) => void (dome.u.lift.value = Math.max(cam.position.y - st.y(0, 0), 0));
   scene.add(dome.mesh);
+  st.animate(mirrorSky(renderer, dome.mesh, () => st.graphics().lighting && !st.graphics().ultra, st.redraw));
   // the Rockies (scripts/fetch_horizon.py); without the file the dome shows downtown alone. Data, not colour: no sRGB, no mips
   void buildingsIn.then(() => new THREE.TextureLoader().load("/horizon.png", (t) => {
     t.generateMipmaps = false;
