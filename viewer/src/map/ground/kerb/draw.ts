@@ -10,7 +10,7 @@ import { FOOT, WAVE } from "./shape";
 
 /** Per square: its middle, its stones, its bank; and the corners' asphalt. */
 export interface KerbsHead { squares: { at: number[]; parts: Part[] }[]; corners: Part[] }
-const FAR = 330; // m from a square's middle to the eye past which a kerb is under a pixel or two
+const FAR = 330, FAR_LOWER = 190; // m from a square's middle to the eye past which a kerb is under a pixel or two; the lower levels save on it
 const STONES = 4; // to a wave: 3 m each
 
 /** Concrete: each stone its own tone, a joint between, grey at the foot, dark where it meets the pan; red or yellow where painted. */
@@ -48,7 +48,8 @@ function concrete() {
 
 /** mouths: the paths' ends over the asphalt, as very low draws them. */
 export async function kerbs(st: Stage, mouths: THREE.Object3D[]) {
-  const group = new THREE.Group();
+  const group = Object.assign(new THREE.Group(), { name: "kerbs" });
+  const shown = () => st.graphics().scenery; // very low's detail is low's
   let asked = false;
   const load = async () => {
     const { buf, body, head } = await readBin<KerbsHead>("/bin/kerbs.bin"), mat = concrete();
@@ -67,9 +68,9 @@ export async function kerbs(st: Stage, mouths: THREE.Object3D[]) {
     st.ground.add(group);
   };
   const set = async () => {
-    const on = st.level() !== "verylow";
-    if (on && !asked) (asked = true), await load().catch((e) => ((asked = false), console.warn("no kerbs", e)));
-    group.visible = st.level() !== "verylow";
+    if (shown() && !asked) (asked = true), await load().catch((e) => ((asked = false), console.warn("no kerbs", e)));
+    group.visible = shown();
+    for (const o of group.children) if (o instanceof THREE.LOD) o.levels[1].distance = st.level() === "high" ? FAR : FAR_LOWER;
     for (const m of mouths) m.visible = !group.visible || !group.children.length;
     st.redraw();
   };

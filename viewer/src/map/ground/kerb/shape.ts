@@ -60,12 +60,15 @@ export function kerbMesh(runs: Spot[][], ground: Terrain["y"], paint: (s: Spot) 
       const down = off.map((o, k) => { const h = t + (Math.min(t, y - 0.005) - t) * o * o * (3 - 2 * o); return at(s, STONE + (w - STONE) * BANK[k], k < 2 ? h : Math.max(h, Math.min(t, end))); });
       return [at(s, STONE - 0.01, t), ...down].flat();
     });
-    const tint = run.map((s) => linear(s.behind.color)), same = (i: number) => run[i].behind.color === run[Math.min(i + 1, run.length - 1)].behind.color && run[i].behind.color === run[Math.max(i - 1, 0)].behind.color;
+    const tint = run.map((s) => linear(s.behind.color));
     let from = 0;
-    for (let i = 1; i <= run.length; i++) { // one piece per colour, a step past its end so no gap opens
+    for (let i = 1; i <= run.length; i++) { // one piece per colour
       if (i < run.length && run[i].behind.color === run[from].behind.color) continue;
-      const part = lows.slice(from, Math.min(run.length, i + 1)), c = tint[from], cs = part.map(() => [c, c, c, c].flat());
-      if (part.length > 1) skin(part, cs, keep(part, LOOSE, (k) => !same(from + k)), bank);
+      const c = tint[from], under = (k: number) => run[k] && run[k].behind.y >= run[from].behind.y; // it goes on a step beneath a higher fill beside it, a path, and never over it
+      const beneath = (k: number) => lows[k].map((v, j) => (j % 3 === 1 ? Math.min(v, ground(lows[k][j - 1], lows[k][j + 1]) + run[k].behind.y - 0.01) : v));
+      const part = [...(under(from - 1) ? [beneath(from - 1)] : []), ...lows.slice(from, i), ...(under(i) ? [beneath(i)] : [])];
+      const cs = part.map(() => [c, c, c, c].flat());
+      if (part.length > 1) skin(part, cs, keep(part, LOOSE, (k) => k < 2 || k > part.length - 3), bank);
       from = i;
     }
   }
