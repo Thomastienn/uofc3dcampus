@@ -12,10 +12,10 @@ type Week = string[] | null;
 /** Days a change stays on the card. shortcut: a guess, change it once it is known how long people need it. */
 const SHOWN = 30;
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+export const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
 export const rowWeek = (row: Pick<HoursRow, "regular" | "weekend">): Week =>
-  week({ place: "", door: null, ...row })?.map((d) => (!d ? "Not listed" : d === "secured" ? "Secured" : `${hhmm(d.open)}-${hhmm(d.close)}`)) ?? null;
+  week({ place: "", door: null, ...row })?.map((d) => (!d ? "Not listed" : d === "secured" ? "Closed" : `${hhmm(d.open)}-${hhmm(d.close)}`)) ?? null;
 
 /** Meal periods back to back (lunch till 16:00, dinner from 16:00) are one opening, so moving the line between them is no change. */
 export function scheduleWeek(x: Schedule): Week {

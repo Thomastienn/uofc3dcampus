@@ -11,7 +11,7 @@ const change = (...runs: [days: string, is: string, was: string][]) => ({ seen: 
 test("names only the days that differ, joined when they say the same", () => {
   const was = row("M-F 0700-2000", "Sat/Sun 1000-1800");
   assert.deepEqual(newHours(SEEN, row("M-F 0700-2000", "Sat/Sun 1000-2000"), was, NOW), change(["Sat-Sun", "10:00-20:00", "10:00-18:00"]));
-  assert.deepEqual(newHours(SEEN, row("M-F 0700-2000", "Sat 1000-1800, Sun Secured"), was, NOW), change(["Sun", "Secured", "10:00-18:00"]));
+  assert.deepEqual(newHours(SEEN, row("M-F 0700-2000", "Sat 1000-1800, Sun Secured"), was, NOW), change(["Sun", "Closed", "10:00-18:00"]));
   assert.deepEqual(newHours(SEEN, row("M- 0700-2100, Fri 0700-1900", "Sat/Sun 1000-1800"), was, NOW), change(["Mon-Thu", "07:00-21:00", "07:00-20:00"], ["Fri", "07:00-19:00", "07:00-20:00"]));
 });
 
