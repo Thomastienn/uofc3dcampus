@@ -52,5 +52,52 @@
   "osm": null,
   "name": "Taylor Family Kinesiology Building",
   "storeys": 2,
-  "notes": "Not in OpenStreetMap on 2026-12-26 (no osm id), no floor plans, no LiDAR: built after the 2020 survey. Seen on the City aerial of 16-18 Sep 2026 (view-only): plan, light grey roofs, plant yard with two units; cladding was not up yet. From two architect renders (planned, not photographed): folded bronze metal, glazed corners, light panels with the strip window, wall sign, both doors. Height 9.8 m is a guess from the renders (9.7) and the aerial shadow (9.8). Inferred: the north and east faces (plain), the screen round the plant yard, the middle of the south glazing. z=0 is the ground floor."
+  "notes": "Not in OpenStreetMap on 2026-12-26 (no osm id), no floor plans, no LiDAR: built after the 2020 survey. Seen on the City aerial of 16-18 Sep 2026 (view-only): plan, light grey roofs, plant yard with two units; cladding was not up yet. From two architect renders (planned, not photographed): folded bronze metal, glazed corners, light panels with the strip window, wall sign, both doors. Height 9.8 m is a guess from the renders (9.7) and the aerial shadow (9.8). Inferred: the north and east faces (plain), the screen round the plant yard, the middle of the south glazing. z=0 is the ground floor.",
+  "site": {
+    "file": "TFKB_site.glb",
+    "triangles": 4112,
+    "bytes": 65212,
+    "bytes_with_texture": 82946,
+    "draw_calls": 7,
+    "materials": [
+      "cf_concrete_grey",
+      "cf_glass_clear",
+      "cf_glass_dark",
+      "cf_mullion_black",
+      "cf_roof_white",
+      "cf_rooftop_mech",
+      "cf_trim_white"
+    ],
+    "height_m": 10.65,
+    "lods": {
+      "md": {
+        "file": "TFKB_site_md.glb",
+        "triangles": 2604,
+        "bytes": 42964,
+        "bytes_with_texture": 58058,
+        "draw_calls": 6,
+        "materials": [
+          "cf_concrete_grey",
+          "cf_glass_clear",
+          "cf_glass_dark",
+          "cf_mullion_black",
+          "cf_roof_white",
+          "cf_trim_white"
+        ]
+      },
+      "lo": {
+        "file": "TFKB_site_lo.glb",
+        "triangles": 206,
+        "bytes": 8760,
+        "bytes_with_texture": 13208,
+        "draw_calls": 3,
+        "materials": [
+          "cf_glass_clear",
+          "cf_roof_white",
+          "cf_trim_white"
+        ]
+      }
+    },
+    "notes": "The building site of September 2026: the same footprint, heights, roof and openings, without cladding, light panels and wall sign. Seen on the City aerial of 16-18 Sep 2026 (view-only): roofed, sheathed, not clad; the west wall blue-grey; from its shadow, a solid wall 6.5 m high round the plant yard with an open steel frame over it. [guess]: the sheathing's exact colour and that all walls have it, the 1.2 x 2.4 m boards, their staggered rows and taped joints, the girts, which openings are closed with plastic sheet, the plywood doors."
+  }
 }
