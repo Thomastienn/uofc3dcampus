@@ -14,10 +14,11 @@ export function wetness(w: Weather | null): number {
   if (!h?.time || now === undefined || w.temp <= 0) return 0;
   let wet = 0, at = 0;
   h.time.forEach((t, i) => {
-    if (t === null || t > now) return;
-    const c = h.temperature_2m?.[i] ?? w.temp, rain = h.rain?.[i] ?? 0; // the hour's sum up to t, mm
-    wet = Math.min(1, Math.max(0, wet - (at ? (t - at) / 3600 : 0) / dry(c)) + 2 * rain);
-    at = t;
+    if (t === null || t >= now + 3600) return;
+    // the hour's sum up to t, mm; of the hour now running the share that has passed, or a shower's ground was dry till the hour was out
+    const c = h.temperature_2m?.[i] ?? w.temp, until = Math.min(t, now), rain = (h.rain?.[i] ?? 0) * (1 - (t - until) / 3600);
+    wet = Math.min(1, Math.max(0, wet - (at ? (until - at) / 3600 : 0) / dry(c)) + 2 * rain);
+    at = until;
   });
   return at ? Math.max(0, wet - (now - at) / 3600 / dry(w.temp)) : 0;
 }

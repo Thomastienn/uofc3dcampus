@@ -26,6 +26,9 @@ vec3 cfSatSoft(vec2 p, vec3 sharp) {
   return k > 0.0 ? mix(sharp, textureLod(cfSatCore, uv, 4.0).rgb, k) : sharp;
 }`;
 
+/** Give their graphics memory back; three uploads them again when High next draws. */
+export const freeClose = () => (closeUniforms.lifeRelief.value.dispose(), closeUniforms.lifeFrames.value.dispose());
+
 let asked = false;
 export function loadClose(st: Stage) {
   if (asked) return;
