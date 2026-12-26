@@ -66,7 +66,7 @@ import "./occupancy/occupancy.css";
 import "./map/places/shown.css";
 import "./ui/overlay.css";
 import "./explore/controls/explore.css";
-import { boot } from "./boot";
+import { boot } from "./first/boot";
 import { startOffline } from "./offline/offline";
 import "./map/places/places.css";
 
@@ -78,7 +78,7 @@ if (dev) devLog();
 
 const app = document.getElementById("app")!;
 // the overlay (React + Astryx) is its own chunk, asked for first: it downloads while the scene below is set up, and mounts once this file has run
-const overlay = import("./ui/mount").then((m) => m.mountUI(app));
+const overlay = import("./ui/mount").then((m) => m.mountUI(app)).catch(console.error);
 /** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
 // the Time of day and Season picks, before life/ first reads them
 ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
@@ -334,8 +334,8 @@ bind({
 });
 // the screen lifts on a drawn frame only: on a fast connection all of this is in before the ground's shaders are (stage.ts), and no frame is drawn until then
 const loaded = loadCampus(st, campus, {
-  overlay, link, frameSites: framing.frameSites, sat, gps, track, search, tags, plans, graph, route, exteriors, buildings, closed,
-}).then(() => (void st.rendered().then(boot.done), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
+  link, frameSites: framing.frameSites, sat, gps, track, search, tags, plans, graph, route, exteriors, buildings, closed,
+}).then(() => overlay).then(() => (void st.rendered().then(boot.done), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
 startOffline(loaded);
 // for test runs (poll document.documentElement.dataset.ready): "1" loaded, "error" failed, once a frame shows it
 // and any ?b / ?place fly-in has ended

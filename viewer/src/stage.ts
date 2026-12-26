@@ -4,8 +4,9 @@ import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { campusAt, MAIN, type Campuses } from "./campus/sites";
+import type { Land } from "./first/unpack";
 import { tagLayer } from "./map/places/tagLayer";
-import { terrain, type TerrainFile } from "./map/ground/terrain";
+import { terrain } from "./map/ground/terrain";
 import { post } from "./post";
 import { bareLand } from "./lighting/land";
 import { lightGround } from "./lighting/look";
@@ -54,6 +55,8 @@ export function stage(app: HTMLElement) {
   const powerPreference: WebGLPowerPreference = g.lighting ? "high-performance" : g.motion ? "default" : "low-power";
   const renderer = new THREE.WebGLRenderer({ antialias: g.smooth && dprOf(g) < 2, powerPreference, reversedDepthBuffer: true, logarithmicDepthBuffer: true });
   ui.set({ gpu: gpuName(renderer.getContext()) });
+  // each check stops the page until the GPU has answered, so only where someone reads the console
+  renderer.debug.checkShaderErrors = import.meta.env.DEV || new URLSearchParams(location.search).has("dev");
   renderer.setPixelRatio(dprOf(g));
   renderer.setSize(innerWidth, innerHeight);
   // the scene is static, so the sun's shadow map renders only when exteriors load or toggle or the shadow fit moves, not every frame
@@ -190,6 +193,8 @@ export function stage(app: HTMLElement) {
     redraw();
   });
 
+  /** What stands for all that the first frame draws: warm() and run() put it there. */
+  const first = new THREE.Group();
   const drawTags = tagLayer(labels, scene, phone ? 8 : 0);
   graphics.needs((g) => frame.needs(g)?.then(redraw));
 
@@ -217,9 +222,9 @@ export function stage(app: HTMLElement) {
     y: (x: number, z: number) => ground3d.y(x, z),
     /** Ground-floor y of a building: measured, else the ground at its centre (buildings past the terrain grid, stations). */
     baseY: (code: string, x: number, z: number) => ground3d.base(code) ?? ground3d.y(x, z),
-    setTerrain(heights: TerrainFile | null) {
-      ground3d = terrain(heights);
-      if (!ground3d.flat) catchOnTerrain(ground3d.mesh());
+    setTerrain(hills: Land | null) {
+      ground3d = terrain(hills?.heights);
+      if (hills) catchOnTerrain(hills.mesh);
     },
     /** Sun shadows and fog for the main campus; where each campus is. */
     fit(all: Campuses) {
@@ -240,22 +245,35 @@ export function stage(app: HTMLElement) {
     onLevel: graphics.onLevel,
     /** Run f for the settings in use, and again before each change shows: it fetches what they use and the page lacks. */
     needs: graphics.needs,
+    /** Have what draws `o` built before the first frame (run). Only as the page starts. */
+    warm: (o: THREE.Object3D) => void first.add(o),
     measure: graphics.measure,
     /** Start the render loop: `tick` every frame, `prerender` only before frames that render; `probe` wraps each frame
      *  (?dev dev/perf.ts). */
     run(tick: (dt: number) => void, prerender: () => void, probe?: { begin(): void; end(drew: boolean): void }) {
       let lastFrame = performance.now(), lastMotion = lastFrame, rendered = false, wasReal = false, fewer = false;
       const soft = softMoves(); // fewer: the last frame had fewer pixels by it
-      // The ground's three shaders take a GPU up to half a second each to build, one after the other, and a frame that needs one
-      // stops the page until it is built. So ask for all three here and draw no frame until they are in: the loading screen covers
-      // the map, and the page goes on loading meanwhile. After the needs of the level it starts at: life/'s shader edits are all in by then,
+      // The first frame's shaders, the ground's three and those of warm(), take a GPU up to half a second each to build, one after the other,
+      // and a frame that needs one stops the page until it is built. So ask for all of them here and draw no frame until they are in: the loading
+      // screen covers the map, and the page goes on loading meanwhile. After the needs of the level it starts at: life/'s shader edits are all in by then,
       // and they are part of the shader. Each mesh has the attributes of the one it stands for, as those pick the shader too.
       const fills = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)).setAttribute("color", new THREE.BufferAttribute(new Float32Array(9), 3));
       let warming = true;
       const warmed = () => (warming = false);
-      // all three at once: asked for one after the other, each waited for the page to be free to ask, which cost a software GPU 0.6 s
-      const ground3 = new THREE.Group().add(new THREE.Mesh(land.geometry, land.material), new THREE.Mesh(land.geometry, hillsMat), new THREE.Mesh(fills, mats.ground));
-      void graphics.started().then(() => renderer.compileAsync(ground3, camera, scene)).then(warmed, warmed);
+      // all at once: asked for one after the other, each waited for the page to be free to ask, which cost a software GPU 0.6 s
+      first.add(new THREE.Mesh(land.geometry, land.material), new THREE.Mesh(land.geometry, hillsMat), new THREE.Mesh(fills, mats.ground), new THREE.Mesh(shadowCatcher.geometry, shadowCatcher.material));
+      const built = () => {
+        const seen = renderer.compileAsync(first, camera, scene), cast = new THREE.Group();
+        // what throws shadows is drawn a second time, into the shadow map: the far sides of its faces, with another shader
+        for (const o of first.children as THREE.Mesh[]) if (o.customDepthMaterial) cast.add(o), ((o.material = o.customDepthMaterial).side = THREE.BackSide);
+        renderer.setRenderTarget(new THREE.WebGLRenderTarget<THREE.Texture>(1, 1)); // that shader is one for a texture, without fog
+        scene.fog = null;
+        const thrown = renderer.compileAsync(cast, camera, scene);
+        scene.fog = fog;
+        renderer.setRenderTarget(null);
+        return Promise.all([seen, thrown]);
+      };
+      void graphics.started().then(built).then(warmed, warmed);
       setTimeout(warmed, 5000); // a driver that never reports them built must not keep the map away
       renderer.setAnimationLoop((now) => {
         probe?.begin();

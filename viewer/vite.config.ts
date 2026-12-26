@@ -83,10 +83,12 @@ const preloadOverlay: Plugin = { name: "preload-overlay", transformIndexHtml(_ht
 
 // The first screen (index.html) paints before any of the app's files is in. So the topics under its search field are written into the
 // page, from the list the overlay draws them from, and the app's stylesheet goes to the page's end: in the head it holds back the first paint.
-const firstScreen: Plugin = { name: "first-screen", transformIndexHtml: { order: "post", handler(html) {
+// The worker it starts is named as built (first/unpacked.ts names it for Vite to build).
+const firstScreen: Plugin = { name: "first-screen", transformIndexHtml: { order: "post", handler(html, { bundle }) {
   const pills = TOPICS.map((t) => `<button type="button">${renderToStaticMarkup(createElement(t.icon, { style: { color: campusTheme.tokens![`--color-icon-${t.hue}`] as string } }))}${t.label}</button>`);
-  const css = /\s*<link rel="stylesheet"[^>]*>/g;
-  return html.replace(/<!-- topics:.*?-->/, pills.join("")).replace(css, "").replace("</body>", `${(html.match(css) ?? []).join("")}\n  $&`);
+  const css = /\s*<link rel="stylesheet"[^>]*>/g, unpack = Object.keys(bundle ?? {}).find((f) => /\/unpack-[^/]*\.js$/.test(f));
+  if (bundle && !unpack) throw new Error("first-screen: no unpack worker in the build");
+  return html.replace(/<!-- topics:.*?-->/, pills.join("")).replace("/src/first/unpack.ts\"", `/${unpack ?? "src/first/unpack.ts"}"`).replace(css, "").replace("</body>", `${(html.match(css) ?? []).join("")}\n  $&`);
 } } };
 
 // scripts/dev-up.sh sets IDLE_MIN: a server with no page open and no request for that long stops, as agents forget theirs.

@@ -14,6 +14,15 @@
           document.documentElement.dataset.plain = "";
       } catch {} // storage blocked: nothing was left open
     </script>
+    <script>
+      // what the map first shows is fetched and unpacked on another core (src/first/unpack.ts) while the app's code is still on its way; src/first/unpacked.ts takes it from there
+      {
+        const worker = new Worker("/src/first/unpack.ts", { type: "module" }), files = ["terrain", "ground", "plain"], heard = [];
+        worker.onmessage = worker.onerror = (e) => heard.push(e);
+        worker.postMessage(files);
+        window.first = { worker, files, heard };
+      }
+    </script>
     <title>UofC Map (unofficial)</title>
     <meta name="description" content="Find any room at the University of Calgary and walk to it. Free 3D campus map with indoor floor plans, directions, building hours, food, study spots and parking. Student-made, not official." />
     <!-- every link into the map (?place, ?b, ?from) is this one page to a search engine; the plain pages (src/pages/) are the ones to list -->
@@ -38,10 +47,10 @@
     <!-- fetched by main.ts right after start; preloading overlaps them with the JS download -->
     <link rel="preload" href="/campus.json" as="fetch" crossorigin />
     <link rel="preload" href="/layout.json" as="fetch" crossorigin />
-    <link rel="preload" href="/bin/terrain.bin" as="fetch" crossorigin />
+    <link rel="preload" href="/models.json" as="fetch" crossorigin />
     <style>
       /* The first screen, plain HTML so it paints with the page, before any of the app is in: a picture of the campus as the map starts
-         (scripts/first-view.ts), the search field and topics, and how far the map is. src/boot.ts hands it over to the app piece by piece. */
+         (scripts/first-view.ts), the search field and topics, and how far the map is. src/first/boot.ts hands it over to the app piece by piece. */
       html, body { margin: 0; height: 100%; overflow: hidden; }
       /* the app's Figtree under a name of its own: when the app declares it, text already drawn in it would go blank until it is read again */
       @font-face { font-family: First; font-weight: 400; font-display: swap; src: url("./node_modules/@astryxdesign/theme-neutral/fonts/figtree-latin-400-normal.woff2") format("woff2"); }
@@ -83,7 +92,8 @@
       [data-leaving] .boot-card { opacity: 0; pointer-events: none; }
       .boot-doing { font-size: 14px; font-weight: 500; line-height: 20px; color: #000; }
       .boot-bar { height: 4px; border-radius: 9999px; background: #e2e2e2; overflow: hidden; }
-      .boot-bar div { height: 100%; width: 0; border-radius: inherit; background: #c2410c; transition: width 300ms cubic-bezier(0.24, 1, 0.4, 1); }
+      .boot-bar div { height: 100%; width: 0; border-radius: inherit; background: #c2410c; transition: width 300ms cubic-bezier(0.24, 1, 0.4, 1); animation: creep 8s cubic-bezier(0.2, 0.45, 0.5, 0.95) forwards; }
+      @keyframes creep { to { width: 26%; } } /* src/ui/fakeProgress.ts eased(), with nothing in yet */
       .boot-tip { min-height: 32px; } /* it comes with the app's code */
 
       @media (pointer: coarse), (max-width: 640px) {
@@ -103,7 +113,7 @@
         .boot-card { bottom: max(8px, env(safe-area-inset-bottom)); }
       }
       @media (prefers-reduced-motion: reduce) {
-        #app > canvas, .boot-card, .boot-bar div { transition: none !important; }
+        #app > canvas, .boot-card, .boot-bar div { transition: none !important; animation: none; }
       }
     </style>
   </head>
@@ -146,7 +156,7 @@
       </div>
     </div>
     <script>
-      // what is asked for before the app is in waits here for src/boot.ts: the last button tapped, or Enter on the text there was
+      // what is asked for before the app is in waits here for src/first/boot.ts: the last button tapped, or Enter on the text there was
       {
         const form = document.querySelector(".boot-search"), ask = (el) => {
           form.querySelector("[data-asked]")?.removeAttribute("data-asked");

@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 // @ts-expect-error @types/three leaves this module out
 import { MeshoptSimplifier } from "three/examples/jsm/libs/meshopt_simplifier.module.js";
 import type { ModelManifest } from "../../schema/model";
-import { packShapes, STEP, type PlainHead, type Shape } from "../src/campus/exteriors/plain.ts";
+import { packShapes, STEP, type PlainHead, type Shape } from "../src/campus/exteriors/shapes.ts";
 import { modelPosition } from "../src/campus/model.ts";
 import { feet } from "../src/dev/feet.ts";
 import { tierUrl } from "../src/quality.ts";

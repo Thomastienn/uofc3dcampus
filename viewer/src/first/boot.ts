@@ -1,5 +1,5 @@
-import { fakeProgress } from "./ui/fakeProgress";
-import { TIPS } from "./ui/tips";
+import { fakeProgress } from "../ui/fakeProgress";
+import { TIPS } from "../ui/tips";
 
 // Site storage blocked (a browser setting): any touch of localStorage throws or finds none, which stopped the start-up behind the
 // loading screen. Settings then last for the visit. Here because main.ts and the overlay read storage only after this has run.
@@ -16,18 +16,19 @@ const el = document.getElementById("boot")!, card = el.querySelector<HTMLElement
 const field = form.querySelector("input")!;
 card.querySelector(".boot-tip")!.textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
 
-// eased from page start, so the wait for the first building already moves the bar
+// eased from the page's start: index.html has the bar creep like this until now
 const track = card.querySelector<HTMLElement>(".boot-bar")!, fill = track.querySelector("div")!;
+fill.style.animation = "none";
 const bar = fakeProgress((p) => {
   fill.style.width = `${p * 100}%`;
   track.setAttribute("aria-valuenow", `${Math.round(p * 100)}`);
-});
+}, 0);
 
 const page = document.documentElement;
 let shown = () => {};
 
 export const boot = {
-  /** `done` of `total` buildings in fills the bar. */
+  /** `done` of the `total` things the map waits for are in: fills the bar. */
   progress(done: number, total: number) {
     bar.set(total ? done / total : 0);
   },

@@ -1,11 +1,11 @@
-// Draws the map's fills and what stands upright on them (unpack.ts), a mesh per map square.
+// Draws the map's fills and what stands upright on them (first/unpack.ts), a mesh per map square.
 import * as THREE from "three";
+import type { Fills } from "../../../first/unpack";
 import { mats, release } from "../../../mesh";
 import { RISE } from "./code";
-import type { Got } from "./unpack";
 
 /** One file's meshes. */
-export const meshes = ({ squares, grid, upright }: Got) => squares.map(({ x, y, z, pos, col, index, ball: [cx, cy, cz, r] }) => {
+export const meshes = ({ squares, grid, upright }: Fills) => squares.map(({ x, y, z, pos, col, index, ball: [cx, cy, cz, r] }) => {
   // int16 and uint8, the mesh's scale restores metres
   const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3, true)).setAttribute("color", new THREE.BufferAttribute(col, 3, true));
   g.setIndex(new THREE.BufferAttribute(index, 1));

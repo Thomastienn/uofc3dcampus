@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { mock, test } from "node:test";
-import "./dev/nodeImports.ts";
+import "../dev/nodeImports.ts";
 
 test("with site storage blocked, start-up reads nothing saved and settings last for the visit", async () => {
   mock.timers.enable({ apis: ["setInterval"] }); // the loading bar's
@@ -13,7 +13,7 @@ test("with site storage blocked, start-up reads nothing saved and settings last 
 });
 
 test("the page's own search field says what the overlay's does, which takes its place", () => {
-  const [page, app] = ["../index.html", "./ui/search/SearchBar.tsx"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8"));
+  const [page, app] = ["../../index.html", "../ui/search/SearchBar.tsx"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8"));
   const [, label, placeholder] = /<input type="search"[^>]* aria-label="([^"]+)" placeholder="([^"]+)"/.exec(page)!;
   assert(app.includes(` label="${label}"`) && app.includes(`placeholder="${placeholder}"`));
 });

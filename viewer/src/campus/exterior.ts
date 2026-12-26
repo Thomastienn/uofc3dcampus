@@ -1,12 +1,14 @@
-// Building exterior models, placed on their OSM footprint: .glb files (exteriors/glb.ts), or at Very low the plain city (exteriors/plain.ts).
+// Building exterior models, placed on their OSM footprint: the plain city (exteriors/plain.ts), and above Very low the .glb files (exteriors/glb.ts) in its place.
 import * as THREE from "three";
 import type { BuildingModel } from "../../../schema/model";
 import { tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import { carved } from "../explore/indoor/carve";
+import type { City } from "../first/unpack";
+import { unpacked } from "../first/unpacked";
 import { cullOnChange } from "../unchanged";
 import { pool } from "./load";
-import { readPlain } from "./exteriors/plain";
+import { concrete, fill, wall } from "./exteriors/plain";
 import { loadModels, modelPosition } from "./model";
 import { zoned } from "./modes/zoneShader";
 import { CUT, cuttable, GROW, grownShadow } from "./plan/cut";
@@ -40,9 +42,26 @@ const releaseAttr = function (this: THREE.BufferAttribute) {
 interface Entry { url: string; visible: boolean; slots: [THREE.BatchedMesh, number][]; tint?: THREE.Color; cut: boolean; grown?: number }
 const WHITE = new THREE.Color(1, 1, 1), paint = ({ slots, tint: { r, g, b } = WHITE, cut, grown }: Entry) => slots.forEach(([batch, id]) => batch.setColorAt(id, new THREE.Vector4(r, g, b, grown !== undefined ? GROW + grown : cut ? CUT : 1)));
 
+/** An empty batch for `shapes` of one material, `corners` and `indices` in all. */
+function batch(mat: THREE.Material, shapes: number, corners: number, indices: number) {
+  zoned(mat);
+  carved(mat);
+  cuttable(mat);
+  const b = new THREE.BatchedMesh(shapes, corners, indices, mat);
+  b.name = "exterior";
+  b.castShadow = b.receiveShadow = true;
+  if (!mat.alphaTest) b.customDepthMaterial = grownShadow;
+  if (!mat.transparent) b.renderOrder = -2; // opaque buildings draw first so Early-Z skips ground and sky behind them
+  return b;
+}
+
 /** Exterior models by building code; buildings without one show only their floors and shells.
  * `textures()`: the textures layer is on; `shown()`: called as each model comes in, to set its visibility. */
-export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: Stage, textures: () => boolean, shown: () => void) {
+export function campusExteriors({ scene, baseY, level, onLevel, setExterior, warm }: Stage, textures: () => boolean, shown: () => void) {
+  // the plain city's shader, built while its shapes are on their way
+  const sample = batch(wall, 1, 3, 3);
+  sample.setColorAt(sample.addInstance(sample.addGeometry(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)).setIndex([0, 1, 2]))), new THREE.Vector4(1, 1, 1, 1));
+  warm(sample);
   const all = new Map<string, Entry>();
   setExterior((code) => all.get(code));
   const batchLive = new Map<THREE.BatchedMesh, number>();
@@ -50,13 +69,11 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
   const pending = new Map<string, { url: string; root: THREE.Object3D }>();
   /** The lighter tiers that exist (models.json), for tierUrl. */
   let tiers = new Set<string>();
-  let city: ReturnType<typeof readPlain> | undefined;
   /** The low tier without its textures is all white: the plain city has that in one small file. */
-  const plain = () => level() === "low" && !textures();
-  const urlOf = (m: BuildingModel) => (plain() ? PLAIN : tierUrl(m.url, level(), tiers));
-  /** One exterior in its own frame, from its .glb at `url` or the plain city. */
+  const bare = () => level() === "low" && !textures();
+  const urlOf = (m: BuildingModel) => (bare() ? PLAIN : tierUrl(m.url, level(), tiers));
+  /** One exterior in its own frame, from its .glb at `url`. */
   async function model(code: string, url: string): Promise<THREE.Object3D> {
-    if (url === PLAIN) return (await (city ??= readPlain().catch((e) => { city = undefined; throw e; })))(code); // a dropped connection: asked again
     const g = await glbs(), o = await g.load(url), foot = g.footing(code);
     g.look(o, textures());
     if (foot) o.add(foot);
@@ -75,6 +92,40 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       else batchLive.set(b, left);
     }
   }
+  /** The building's entry for what `url` has, empty so far, in place of its old one. */
+  function renew(code: string, url: string) {
+    const old = all.get(code), e: Entry = { url, visible: old?.visible ?? true, slots: [], tint: old?.tint, cut: old?.cut ?? false, grown: old?.grown };
+    if (old) clearEntry(old);
+    all.set(code, e);
+    return e;
+  }
+  /** One more instance in batch `b`: its geometry `g`, of e's building, at `at`. */
+  function stand(b: THREE.BatchedMesh, g: number, e: Entry, at: THREE.Matrix4) {
+    const id = b.addInstance(g);
+    b.setMatrixAt(id, at);
+    b.setVisibleAt(id, e.visible);
+    e.slots.push([b, id]);
+    paint(e); // every batch has its colours from the start: a tint later needs no new shader
+  }
+  /** The plain city on the map, in place of whatever stands there: at once, as its file has every building. */
+  function raise(models: BuildingModel[], { codes, walls, feet }: City) {
+    const shape = new Map(codes.map((code, i) => [code, i])), at = new THREE.Matrix4();
+    const here = models.flatMap((m) => {
+      const i = shape.get(m.code), [x, , z] = modelPosition(m);
+      if (i === undefined) return console.error(m.code, "not in plain.bin: run npm run models"), [];
+      return [{ i, x, y: baseY(m.code, x, z), z, e: renew(m.code, PLAIN) }];
+    });
+    for (const [mat, block] of [[wall, walls], [concrete, feet]] as const) {
+      const some = here.filter(({ i }) => block.ranges[4 * i + 1]);
+      if (!some.length) continue; // clearEntry() would never find it
+      const b = batch(mat, some.length, block.pos.length / 3, block.index.length);
+      fill(b, block);
+      for (const { i, x, y, z, e } of some) stand(b, i, e, at.makeTranslation(x, y, z));
+      cullOnChange(b);
+      scene.add(b);
+      batchLive.set(b, some.length);
+    }
+  }
   /** Pack newly placed exterior meshes sharing a (material, attribute layout) into one BatchedMesh per group:
    *  ~410 building draw calls collapse into ~15 while keeping per-building visibility and frustum culling. A mesh alone in
    *  its group gets a batch of one too, so every building takes a per-building tint (setColorAt) on shared materials.
@@ -85,9 +136,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
     if (!todo.length) return;
     const groups = new Map<THREE.Material, Map<string, { code: string; mesh: THREE.Mesh }[]>>();
     for (const [code, { url, root }] of todo) {
-      const old = all.get(code);
-      if (old) clearEntry(old);
-      all.set(code, { url, visible: old?.visible ?? true, slots: [], tint: old?.tint, cut: old?.cut ?? false, grown: old?.grown });
+      renew(code, url);
       root.updateMatrixWorld(true);
       root.traverse((c) => {
         const mesh = c as THREE.Mesh;
@@ -101,31 +150,14 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       });
     }
     for (const [mat, bySig] of groups) {
-      zoned(mat);
-      carved(mat);
-      cuttable(mat);
       for (const list of bySig.values()) {
         let maxV = 0, maxI = 0;
         for (const { mesh } of list) {
           maxV += mesh.geometry.attributes.position.count;
           maxI += mesh.geometry.index?.count ?? 0;
         }
-        const b = new THREE.BatchedMesh(list.length, maxV, maxI, mat);
-        b.name = "exterior";
-        b.castShadow = b.receiveShadow = true;
-        if (!mat.alphaTest) b.customDepthMaterial = grownShadow;
-        if (!mat.transparent) b.renderOrder = -2; // opaque buildings draw first so Early-Z skips ground and sky behind them
-        const codes = new Set<string>();
-        for (const { code, mesh } of list) {
-          const gId = b.addGeometry(mesh.geometry);
-          const id = b.addInstance(gId);
-          b.setMatrixAt(id, mesh.matrixWorld);
-          b.setVisibleAt(id, all.get(code)!.visible);
-          const e = all.get(code)!;
-          e.slots.push([b, id]);
-          paint(e); // every batch has its colours from the start: a tint later needs no new shader
-          codes.add(code);
-        }
+        const b = batch(mat, list.length, maxV, maxI), codes = new Set<string>();
+        for (const { code, mesh } of list) stand(b, b.addGeometry(mesh.geometry), all.get(code)!, mesh.matrixWorld), codes.add(code);
         b.computeBoundingBox();
         b.computeBoundingSphere();
         for (const [k, a] of Object.entries(b.geometry.attributes)) if (k !== "position" && a instanceof THREE.BufferAttribute) a.onUpload(releaseAttr);
@@ -136,11 +168,8 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
     }
     for (const [, { root }] of todo) root.traverse((c) => (c as THREE.Mesh).geometry?.dispose());
   }
-  /** Load m at the level's tier, replacing the model shown, unless it is that tier already; a model that fails keeps the one shown.
-   *  It joins the scene when pack() runs, not here, avoiding throwaway VBO uploads behind the loading screen. */
-  async function place(m: BuildingModel) {
-    const url = urlOf(m);
-    if (all.get(m.code)?.url === url) return;
+  /** Load m from `url`; a model that fails keeps the one shown. It joins the scene when pack() runs, not here, avoiding throwaway VBO uploads. */
+  async function place(m: BuildingModel, url: string) {
     try {
       const o = await model(m.code, url), [x, , z] = modelPosition(m);
       o.position.set(x, baseY(m.code, x, z), z); // glTF is x east, y up, z south like the viewer
@@ -157,6 +186,8 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
     }
   }
   return {
+    /** The plain city is all the Graphics settings show. */
+    bare,
     /** The building's exterior model is shown whole, hiding its floors. */
     visible: (code: string) => !!all.get(code)?.visible && !all.get(code)!.cut,
     /** Resolve the visible roof or facade, even when the ground behind it is a path. `stands`: a point of a building cut open is still drawn. */
@@ -220,29 +251,32 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       for (const { root } of pending.values()) glb?.look(root, on);
       for (const b of batchLive.keys()) glb?.look(b, on);
     },
-    /** Exterior models at the level's tier, nearest the campus centre first; a model that fails keeps the building's shell.
-     * `map`: loadMap, which also decodes Draco. Search finds the models by name apart (map/places/sources.ts).
-     * `lifted`: the loading screen is up no more. The models show after it: on a fast connection they are all in before the first frame,
-     * and that frame would then build their shaders (1.1 s on an Intel GPU) with the screen still up. */
-    async load(map: Promise<unknown>, lifted: Promise<unknown>) {
-      const manifest = await loadModels();
-      tiers = new Set(manifest.tiers);
-      const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
-      const models = [...manifest.models].sort((a, b) => dist(a) - dist(b));
-      const loaded = pool(models.map((m) => () => place(m)), 6) // as many as the connections; behind the app in use, or behind a link's loading screen
-        .then(() => (plain() ? undefined : lifted)) // the plain city is one shader more, and what the screen should lift on
-        .then(() => { pack(); shown(); })
+    /** The plain city, at every level: `plain` is there once it is on the map. Then in its place the models at the level's tier, nearest the
+     * campus centre first; a model that fails keeps its plain one. They are asked for once `rest` has settled: `whole` is there when all are in.
+     * `map`: loadMap, which also decodes Draco. Search finds the models by name apart (map/places/sources.ts). */
+    load(map: Promise<unknown>, rest: Promise<unknown>) {
+      const listed = loadModels().then((manifest) => {
+        tiers = new Set(manifest.tiers);
+        const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
+        return [...manifest.models].sort((a, b) => dist(a) - dist(b));
+      });
+      const city = async () => (raise(await listed, await unpacked("plain")), shown());
+      /** Swaps each model not at its tier, n at once. */
+      const swap = async (n: number, progress = (_: number) => {}) => {
+        const models = await listed, todo = models.map((m) => [m, urlOf(m)] as const).filter(([m, url]) => all.get(m.code)?.url !== url);
+        if (todo[0]?.[1] === PLAIN) return city();
+        let done = 0;
+        await pool(todo.map(([m, url]) => () => place(m, url).then(() => progress(++done / todo.length))), n);
+        pack(), shown();
+      };
+      const plain = city();
+      const whole = plain.catch(() => {}).then(() => rest).then(() => swap(6)) // as many as the connections; the plain city too, if it did not come
         .then(() => map) // its train model needs the Draco workers doneLoading stops
         .then(() => glb?.done());
-      // a level change (Auto step-down, the Settings choice) swaps each model not at its tier: after loading, one pass at a time,
-      // 4 at once as the map is blocked meanwhile
-      let swaps = loaded.catch(() => {}); // load()'s caller reports a failed load
-      onLevel((_, progress) => (swaps = swaps.then(() => {
-        const todo = models.filter((m) => all.get(m.code)?.url !== urlOf(m));
-        let done = 0;
-        return pool(todo.map((m) => () => place(m).then(() => progress(++done / todo.length))), 4).then(() => { pack(); shown(); });
-      }).then(() => glb?.done())));
-      await loaded;
+      // a level change (Auto step-down, the Settings choice): after loading, one pass at a time, 4 at once as the map is blocked meanwhile
+      let swaps = whole.catch(() => {}); // load()'s caller reports a failed load
+      onLevel((_, progress) => (swaps = swaps.then(() => swap(4, progress)).then(() => glb?.done())));
+      return { plain, whole };
     },
   };
 }
