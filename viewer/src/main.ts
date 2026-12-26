@@ -100,7 +100,6 @@ const { look } = cam;
 const framing = campusFraming(st, look), frame = framer(camera, look, top.offset);
 /** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
 const link = viewLink({ camera, controls, y: st.y, go: (e) => (frame.stop(), cam.go(e)), redraw, settled: () => settled(st, cam), dev });
-ui.set({ insets: { top: boot.covers(), bottom: 0, left: 0 } }); // so the map does not shift when the overlay comes after it
 /** ?dev fly-to: next bus, animal, sidewalk plow (dev/flyTo.ts). */
 const { nextBus, nextAnimal, goToPlow } = flyTo(effects, look, dev);
 /** GPS you-are-here dot (map/location/here.ts). */
@@ -339,7 +338,7 @@ bind({
 });
 // the screen lifts on a drawn frame only: on a fast connection all of this is in before the ground's shaders are (stage.ts), and no frame is drawn until then
 const loaded = loadCampus(st, campus, {
-  link, frameSites: framing.frameSites, sat, gps, track, search, tags, plans, graph, route, exteriors, buildings, closed,
+  overlay, link, frameSites: framing.frameSites, sat, gps, track, search, tags, plans, graph, route, exteriors, buildings, closed,
 }).then(() => overlay).then(() => (void st.rendered().then(boot.done), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
 startOffline(loaded);
 void loaded.then(() => import("./notes/marks")).then((m) => (noted = m.noteMarks(st, campus, tags)), (e) => console.warn("no notes on the map", e));
