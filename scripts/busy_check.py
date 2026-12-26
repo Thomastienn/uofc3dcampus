@@ -95,13 +95,13 @@ def judge(true, guess):
     return {"right": (true == guess).mean(), "off": (abs(true - guess) == 2).mean(), "same": np.mean([np.bincount(x, minlength=3).max() / len(x) for x in true])}
 
 
-def replay(ways, rooms, seats_of, usual):
-    """{"halls", "buildings": judge(), "sure": {tens of the odds said: [right, of]}}, over TERMS together.
+def replay(ways, rooms, seats_of, usual, terms=TERMS):
+    """{"halls", "buildings": judge(), "sure": {tens of the odds said: [right, of]}}, over the terms together.
     rooms: [(building, seats)] of the listed classrooms; seats_of: {"ST 140": seats} of every room known."""
     business, past_lists.BUSINESS = past_lists.BUSINESS, set()  # it had not moved to Mathison Hall yet
     order, rows, classes_of, scores, sure = past_lists.order, past_lists.past_rows(), lists(), {"halls": [], "buildings": []}, {}
     both = past_lists.by_both(past_lists.by_record(rows), past_lists.by_model(rows))
-    for term, known in TERMS.items():
+    for term, known in terms.items():
         classes, rng = classes_of[term], np.random.default_rng(1)
         rule = functools.cache(both(past_lists.history(rows, order(known)), known))
         guesses = [rule(*c[:3]) for c in classes]

@@ -17,6 +17,9 @@ STAY_IN, SPREAD = 2, .7  # minutes longer at which half the people still take th
 TRAIN, HOMES = (51.0802, -114.1231), (51.0748, -114.1336)  # University station, the residences
 LOT = 100  # stalls from which a car park counts
 STRAIGHT = .35  # of those whose class ends, straight to another class
+# the rush at a change lasts 20 minutes (University of Georgia), here from 15 before it, when classes end, to 5 after; between two
+# changes 2 to 4 times fewer walk (University of New Brunswick's counts, 2023)
+RUSH, LULL = (5 / 20, 15 / 20), 1 / 3
 # the rest: MacEwan Student Centre says 120,000 a week pass through it, about twice what the main library was built for a day
 HALL = .67
 BY_TRAIN, BY_CAR = .45, .4  # of those who come to campus or leave it
@@ -38,6 +41,15 @@ def ends(graph, classrooms):
         at = to_world([[lat, lon]])[0]
         out.append((place, int(outside[np.hypot(*(graph.point[outside] - at).T).argmin()]), weight))
     return out
+
+
+def in_half_hours(changes):
+    """(day, half hour): people walking during it, of (day, change): the rush after the change it starts at, the one before the
+    change it ends at, and those who walk in the 10 minutes between."""
+    near = np.pad(changes, ((0, 0), (1, 1)))
+    lull = LULL * np.maximum(near[:, 1:-1], np.maximum(near[:, :-2], near[:, 2:]))
+    rush = np.maximum(changes, lull)
+    return RUSH[0] * rush[:, :-1] + RUSH[1] * rush[:, 1:] + (lull[:, :-1] + lull[:, 1:]) / 4
 
 
 class Ways:
@@ -103,8 +115,7 @@ class Ways:
         there = load.T @ on.reshape(len(on), -1)
         for i, b in enumerate(places):
             if b in self.through:
-                passing = (self.through[b] @ walks).reshape(on.shape[1], -1)
-                there[i] += np.maximum(passing[:, :-1], passing[:, 1:]).ravel()  # the change before or after the half hour, the larger
+                there[i] += in_half_hours((self.through[b] @ walks).reshape(on.shape[1], -1)).ravel()
         return there, self.share.T @ walks
 
 

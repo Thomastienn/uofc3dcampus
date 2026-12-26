@@ -126,10 +126,16 @@ def main():
     held = {t: tens(right / of) // 10 for t, (right, of) in tested["sure"].items()}
     says = lambda x: held[str(max(3, min(9, int(x * 10))) * 10)]
 
+    lists = data.read("class_buildings.json")
+    searches = datetime.date.fromtimestamp(min(f.stat().st_mtime for f in past_lists.PAGES.glob("search_*.tsv"))).isoformat()
     drawn, graph = lines(ways, halls), ways.graph
     floors = sorted({str(graph.floor[nodes[0]]) for nodes, _ in drawn})
     out = {
         "formatVersion": 1, "term": newest.stem, "from": first, "to": last, "made": datetime.date.today().isoformat(),
+        "credits": [{"what": f"{what}, behind the guess of how busy buildings and halls are", "source": source, "url": url, "read": read[:10]} for what, source, url, read in (
+            ("Class times and sizes", term["credits"][0]["source"], term["credits"][0]["url"], term["from"]),
+            ("Where classes met from winter 2015 to winter 2024", *(lists["credits"][0][k] for k in ("source", "url")), lists["fetched"]),
+            ("Where classes met in winter 2016 and fall 2017", "University of Calgary class search, as a student copied it in 2017", "https://github.com/ttoocs/uofc-scraper", searches))],
         "tested": {"terms": [past_lists.name(t) for t in check.TERMS], "halls": tested["halls"], "buildings": tested["buildings"], "odds": tested["sure"]},
         "buildings": {places[i]: {"days": ninths(people[i]), "odds": ["".join(str(says(x)) for x in day) for day in share[k].reshape(5, -1)]} for k, i in enumerate(judged)},
         "floors": floors,
