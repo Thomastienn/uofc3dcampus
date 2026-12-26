@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavEdge, NavGraph, NavNode } from "../../../../schema/floorplan";
-import { ahead, along } from "./avoid.ts";
+import { ahead, along, fenced } from "./avoid.ts";
 
 const node = (id: string, x: number, z = 0, floorId = "F1"): NavNode => ({ id, floorId, point: [x, z], kind: "corridor" });
 const ids = (nodes: NavNode[]) => nodes.map((n) => n.id).join("");
@@ -15,6 +15,13 @@ test("ahead starts at the node behind the walker, also where the line drawn skip
   // there and back, 12 m on from its far end d: past the second c, not the first
   const [a, b, c, d] = nodes, back = [a, b, c, d, c, b, a];
   assert.deepEqual(ahead(back, [a, { ...b, id: "b~0" }, { ...b, id: "b~1" }, d, a], [0, 9, 11, 30, 60], 42, 20), back.slice(4));
+});
+
+test("a floor's fences count as walls of it, another floor's do not, and outdoors there are none", () => {
+  const walls = Float32Array.of(0, 5, 9, 5), fences = new Map([["e", { floorId: "F1", line: [1, 2, 3, 4] as [number, number, number, number] }], ["f", { floorId: "F2", line: [6, 6, 7, 7] as [number, number, number, number] }]]);
+  assert.deepEqual([...fenced("F1", walls, fences.values())!], [0, 5, 9, 5, 1, 2, 3, 4]);
+  assert.equal(fenced("F3", walls, fences.values()), walls);
+  assert.equal(fenced("F1", undefined, fences.values()), undefined);
 });
 
 test("along closes every line of the same hall, not the way back, a hall crossing it, one that forks off or one behind a wall", () => {

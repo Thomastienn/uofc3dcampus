@@ -2,8 +2,8 @@
 // building, and where it arrives. Only what the graph and the plans show is said: no turns, no landmarks, no bridge or tunnel
 // (the graph joins two buildings' corridors and does not say what the joint is).
 import type { NavNode } from "../../../schema/floorplan";
+import { isGate } from "./ground.ts";
 import { floorChanges, type RouteNode } from "./line/climb.ts";
-import { isGate } from "./nav.ts";
 
 /** One line. `i` to `end`: the nodes of the walked path it is done along; a door or an arrival is one spot. `down`: stairs or an elevator down. */
 export interface Step { kind: "leave" | "enter" | "walk" | "through" | "stair" | "elevator" | "arrive"; text: string; i: number; end: number; down?: boolean }

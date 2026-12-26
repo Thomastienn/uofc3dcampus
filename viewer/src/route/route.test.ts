@@ -25,12 +25,14 @@ const el = () => ({ style: {}, classList: { toggle() {} }, setAttribute() {}, ad
 Object.assign(globalThis, { location: { search: "" }, document: { createElement: el } });
 const { router } = await import("./route.ts");
 
-// Walkways: a straight one a - b - c - d, 50 m between, and a longer one round b - c by n; e and f lie past its ends
-const at = { a: [0, 0], b: [50, 0], c: [100, 0], d: [150, 0], n: [75, 40], e: [-90, 0], f: [250, 0] } as const;
-const nodes = Object.entries(at).map(([id, [x, z]]): NavNode => ({ id, floorId: "outdoor", point: [x, z], kind: "outdoor" }));
-const edges: NavGraph["edges"] = ["ab", "bc", "cd", "bn", "nc", "ea", "df"].map(([a, b]) => {
-  const [p, q] = [at[a as "a"], at[b as "a"]];
-  return { from: a, to: b, kind: "walk", meters: Math.hypot(p[0] - q[0], p[1] - q[1]), accessible: true };
+// Walkways: a straight one a - b - c - d, 50 m between, and a longer one round b - c by n; e and f lie past its ends. Past d a
+// building with two stairs up to its floor F02, g - h and the farther k - l, both to i
+const at = { a: [0, 0], b: [50, 0], c: [100, 0], d: [150, 0], n: [75, 40], e: [-90, 0], f: [250, 0], g: [160, 0], h: [160, 10], k: [160, 60], l: [160, 70], i: [160, 40] } as const;
+const nodes = Object.entries(at).map(([id, [x, z]]): NavNode => ({ id, point: [x, z],
+  ..."gk".includes(id) ? { floorId: "S/F01", kind: "stair" } : "hl".includes(id) ? { floorId: "S/F02", kind: "stair" } : id === "i" ? { floorId: "S/F02", kind: "corridor" } : { floorId: "outdoor", kind: "outdoor" } }));
+const edges: NavGraph["edges"] = ["ab", "bc", "cd", "bn", "nc", "ea", "df", "dg", "gh", "hi", "dk", "kl", "li"].map((e) => {
+  const [a, b] = e, [p, q] = [at[a as "a"], at[b as "a"]];
+  return { from: a, to: b, kind: e === "gh" || e === "kl" ? "stair" : "walk", meters: Math.hypot(p[0] - q[0], p[1] - q[1]), accessible: true };
 });
 const spot = (id: keyof typeof at): PoiRef => ({ kind: "food", name: id, sub: "", x: at[id][0], z: at[id][1] });
 
@@ -43,7 +45,7 @@ globalThis.fetch = (async () => {
 function setup() {
   let walk: NavNode[] | null = null;
   const st = { scene: new Group(), camera: new PerspectiveCamera(), labels: { domElement: el() }, y: () => 0, redraw() {} } as unknown as Stage;
-  const campus = { ids: () => [], floor: () => undefined, buildingOf: () => undefined, nodeY: () => 0 } as unknown as CampusScene;
+  const campus = { ids: () => [], floor: (id: string) => (id === "outdoor" ? undefined : { id, level: id.slice(-2), order: +id.slice(-2) }), buildingOf: () => undefined, nodeY: () => 0 } as unknown as CampusScene;
   const route = router(st, campus, { startWalk: (n) => void (walk = n), endWalk: () => void (walk = null), select() {}, showFloor() {}, fill: async () => {}, look() {}, frame() {}, stairs: async () => () => [] });
   /** The walker s metres along, as avoidAhead gets it. */
   const walker = (s: number) => ({ nodes: walk!, track: track(walk!.map((n) => [n.point[0], 0, n.point[1]])), s });
@@ -111,6 +113,15 @@ test("avoid ahead goes back the way they came and round, from where they stand; 
   assert.equal(ids(), "aeabncd");
   await route.to(spot("a"), spot("c"));
   assert.equal(ids(), "abc");
+});
+
+test("avoid ahead part way up a flight starts again from the foot of the stairs", async () => {
+  const { route, walker, ids } = setup();
+  await route.to(spot("a"), { ...spot("i"), floorId: "S/F02" });
+  assert.equal(ids(), "abcdghi");
+  await route.avoidAhead(walker(165)); // half way from g to h
+  assert.equal(ids(), "gdkli");
+  assert.ok(!ui.get().route!.stuck);
 });
 
 test("a stop on the way: the least detour comes first, and what it is said to add is the difference between the two routes shown", async () => {

@@ -1,6 +1,6 @@
 import type { NavEdge, NavGraph, NavNode } from "../../../schema/floorplan";
 import { graph, landmarks, route, type Graph, type Landmarks } from "./alt.ts";
-import { COVERED, covered, grounds, type Ground } from "./ground.ts";
+import { COVERED, covered, grounds, isGate, type Ground } from "./ground.ts";
 
 /** A room to route from or to: its space id, floor and world position. A map place has no id and floor "outdoor".
  *  first: the node a walker standing at x, z goes back to first, so the route starts between two nodes (walkthrough/avoid.ts). */
@@ -70,9 +70,6 @@ function cost(e: NavEdge, b: number, outdoor: number, room: boolean, back: boole
     * (outdoor && !e.accessible ? icy : 1);
   return x === Infinity ? Infinity : b * x + toll; // a 0 m edge times Infinity would be NaN
 }
-
-/** A gate on a walkway, by its OpenStreetMap tags. */
-export const isGate = (n: NavNode) => !!n.osm?.barrier?.includes("gate");
 
 /** Some of a graph's edges: a Set of them, or a Map by them. */
 interface Edges { readonly size: number; has(e: NavEdge): boolean }
