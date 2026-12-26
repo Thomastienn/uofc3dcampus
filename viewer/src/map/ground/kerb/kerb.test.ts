@@ -65,6 +65,6 @@ test("the stone stands 12 cm over the road, on the ground's height, and its bank
   kerbMesh(kerb(doc(cross)), () => 5, () => 0.5, () => stone, () => bank);
   const ys = (m: Mesh) => m.pos.filter((_, i) => i % 3 === 1);
   assert.ok(Math.abs(Math.max(...ys(stone)) - 5.03) < 1e-6);
-  assert.ok(Math.min(...ys(bank)) < 4.71 && Math.max(...ys(bank)) < 5.03);
+  assert.ok(Math.min(...ys(bank)) < 4.76 && Math.abs(Math.max(...ys(bank)) - 5.03) < 1e-6, "no step between the stone and the bank");
   assert.ok(STONE < 0.2 && stone.pos.length === stone.col.length);
 });
