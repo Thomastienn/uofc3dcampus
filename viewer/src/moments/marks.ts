@@ -29,7 +29,7 @@ export function momentMarks(st: Stage, campus: CampusScene, tags: Tags) {
   }
   let turn = 0;
   async function draw() {
-    const mine = ++turn, latest = byPlace(moments.get().rows ?? []).slice(0, MARKS), where = await find(latest.map(([place]) => place));
+    const mine = ++turn, latest = byPlace(moments.get().rows ?? []), where = await find(latest.map(([place]) => place), MARKS);
     if (mine !== turn) return;
     marks.clear();
     for (const [place, rows] of latest) {

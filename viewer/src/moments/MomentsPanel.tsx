@@ -16,10 +16,10 @@ const ROWS = 30;
 export function MomentsPanel({ allFound, onClose }: { allFound: boolean; onClose: () => void }) {
   const { rows, failed } = useSyncExternalStore(moments.subscribe, moments.get), [where, setWhere] = useState<Map<string, Where> | null>(null);
   useEffect(() => void moments.load(), []);
-  const latest = rows && byPlace(rows).slice(0, ROWS);
+  const latest = rows && byPlace(rows);
   useEffect(() => {
     let on = true;
-    if (rows && allFound) void find(byPlace(rows).slice(0, ROWS).map(([place]) => place)).then((w) => on && setWhere(w));
+    if (rows && allFound) void find(byPlace(rows).map(([place]) => place), ROWS).then((w) => on && setWhere(w));
     return () => void (on = false);
   }, [rows, allFound]);
   const listed = where && latest?.flatMap(([place, rs]) => (where.has(place) ? [{ place, w: where.get(place)!, top: rs[0], day: rs.map((r) => r.day).sort().at(-1)! }] : []));

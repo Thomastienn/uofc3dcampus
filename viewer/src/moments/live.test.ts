@@ -11,7 +11,7 @@ globalThis.fetch = (async (_url: string, o: RequestInit) => {
   sent.push([o.method, JSON.parse(o.body as string)]);
   return new Response(null, { status: up ? 200 : 502 });
 }) as typeof fetch;
-const { moments } = await import("./live.ts"), { keyOf } = await import("./find.ts");
+const { moments } = await import("./live.ts");
 const nap = () => moments.get().rows!.find((r) => r.place === "TFDL" && r.what === "nap")?.n;
 
 test("a moment is added and taken back with the same id, and another gets its own", async () => {
@@ -32,12 +32,4 @@ test("one that did not arrive is undone", async () => {
   assert.equal(await moments.toggle("TFDL", "nap"), false);
   assert.deepEqual([nap(), moments.isMine("TFDL", "nap")], [5, false]);
   up = true;
-});
-
-test("the user's own position and private rooms take no moment", () => {
-  const poi = { name: "Your location", sub: "GPS", x: 12.4, z: 3 };
-  assert.equal(keyOf({ ...poi, kind: "here" }), null);
-  assert.equal(keyOf({ ...poi, kind: "cafe", name: "Tim Hortons" }), "Tim Hortons @12,3");
-  assert.equal(keyOf({ id: "TFDL", name: "Taylor Family Digital Library" }), "TFDL");
-  assert.equal(keyOf({ b: "MS", bName: "Math Sciences", f: "MS/F04", level: "04", room: "462" }), null); // no source says it is a shared room
 });

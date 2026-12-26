@@ -8,7 +8,7 @@ import library from "../../../data/bookable.json" with { type: "json" };
 import { DATES, datesDue, refreshDates, serveDates } from "../dates/feed.ts";
 import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
 import { fetchHours } from "../libraryhours/read.ts";
-import { moments } from "../moments/keep.ts";
+import { isKnown, moments } from "../moments/keep.ts";
 import { noticesDue, refreshNotices, serveNotices } from "../notices/feed.ts";
 import { record, serveHistory } from "../occupancy/history.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
@@ -117,14 +117,14 @@ interface Assets { fetch(r: Request | URL): Promise<Response> }
 export { MeetRoom } from "../route/meet/room/room.ts"; // wrangler.jsonc durable_objects
 
 let shared: ShareIndex | undefined;
+const index = async (req: Request, assets: Assets) => (shared ??= (await (await assets.fetch(new URL("/share.json", req.url))).json()) as ShareIndex);
 /** The app's page; for a link to a room, place, building or route with that thing's name and picture for chats (pages/share.ts).
  *  Anything that goes wrong there leaves the page as it is. */
 export async function page(req: Request, assets: Assets): Promise<Response> {
   const res = await assets.fetch(req), { search } = new URL(req.url);
   if (!search || req.method !== "GET" || res.status !== 200) return res;
   try {
-    shared ??= (await (await assets.fetch(new URL("/share.json", req.url))).json()) as ShareIndex;
-    const card = shareCard(search, shared);
+    const card = shareCard(search, await index(req, assets));
     if (!card) return res;
     const headers = new Headers(res.headers);
     headers.delete("ETag"); // it names the page without the card
@@ -146,7 +146,7 @@ export default {
   fetch: (req: Request, env: Env & { ASSETS?: Assets }) => {
     const url = new URL(req.url), path = url.pathname;
     if (path === "/api/report") return receive(req, env.REPORTS, env.REPORT_LIMIT);
-    if (path === "/api/moments") return moments(req, env.REPORTS, env.MOMENT_LIMIT);
+    if (path === "/api/moments") return moments(req, { db: env.REPORTS, limit: env.MOMENT_LIMIT, known: async (place) => !!env.ASSETS && isKnown(place, await index(req, env.ASSETS)) });
     if (path.startsWith("/api/meet/")) return openRoom(req, env.MEET, env.MEET_LIMIT);
     if (DATES.test(path)) return serveDates(url, env.EVENTS);
     if (path === "/" && env.ASSETS) return page(req, env.ASSETS);
