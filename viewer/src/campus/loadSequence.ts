@@ -22,7 +22,7 @@ import type { Stage } from "../stage";
 import { addCredits, ui, type PoiRef } from "../ui/store";
 import type { closedLook } from "./closedLook";
 import type { campusExteriors } from "./exterior";
-import { loadAcademic, loadDining, loadRoomFacts } from "./facts/facts";
+import { loadAcademic, loadDining, loadNotices, loadRoomFacts } from "./facts/facts";
 import { buildingsIn, campusFiles, loadBuildings } from "./load";
 import type { Plans } from "./plan/plans";
 import type { CampusScene } from "./scene";
@@ -80,7 +80,7 @@ export async function loadCampus(st: Stage, campus: CampusScene, { overlay, link
   /** Search finds all it ever will (map/places/sources.ts): a link's place is picked then (camera/link.ts). */
   const found = Promise.all([loadSources(search, tags, addPlaces), spotsWhenAsked(search.setSpots)]);
   void loadRoomFacts().then((f) => f && (search.setRooms(f.rooms), ui.set({})));
-  loadDining(addCredits), void loadAcademic();
+  loadDining(addCredits), void loadAcademic(), void loadNotices();
 
   let done = 0;
   const names: { id: string; name: string }[] = [];

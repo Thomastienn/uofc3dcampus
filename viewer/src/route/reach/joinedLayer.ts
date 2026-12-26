@@ -51,7 +51,7 @@ export function joinedLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw">, 
     ui.set({ joined: r.groups });
   }
   function sync() {
-    const s = ui.get(), on = s.mapMode === "indoors", asks = on ? [Math.floor(routeClock().getTime() / 60_000), !!s.facts, s.year].join() : "";
+    const s = ui.get(), on = s.mapMode === "indoors", asks = on ? [Math.floor(routeClock().getTime() / 60_000), s.facts?.made, s.year].join() : "";
     if (on !== !!timer) {
       clearInterval(timer);
       timer = on ? setInterval(sync, 60_000) : undefined; // opening and closing times pass

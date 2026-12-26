@@ -1,8 +1,10 @@
 // Building facts the panel and search show (data/building_info.json, scripts/build_building_info.py): address,
 // what is inside, construction facts and the Facilities page, and Campus Security's hours rows. All as printed.
 import type { Credit } from "../../map/places/amenities.ts";
-import { addCredits, ui } from "../../ui/store.ts";
-import type { AcademicDates } from "./hours/academic.ts";
+import { addCredits, ui, type UIState } from "../../ui/store.ts";
+import type { NoticesFile } from "../../notices/list.ts";
+import { closureDays, type AcademicDates } from "./hours/academic.ts";
+import { datesOf } from "./hours/dated.ts";
 import type { HoursRow } from "./hours/hours.ts";
 import type { Dining } from "./hours/dining.ts";
 import type { OsmFacts } from "./osmFacts.ts";
@@ -14,15 +16,31 @@ export interface BuildingFacts {
   completion?: { label: string; dates: string[] }; architect?: string[]; contractor?: string[];
   hours?: HoursRow[];
 }
-/** fetched: the day the Facilities pages were read; hoursUpdated: the hours list's own date line, "Updated April 2026"; hoursFetched: the day that list was read. */
-export interface Facts { formatVersion: 1; fetched: string; credits: Credit[]; hoursUpdated: string | null; hoursFetched: string; buildings: Record<string, BuildingFacts | undefined> }
+/** fetched: the day the Facilities pages were read; hoursUpdated: the hours list's own date line, "Updated April 2026"; hoursFetched: the day that list was read.
+ *  made: counts the times the app put the hours together (below), for what is drawn by them. */
+export interface Facts { made?: number; formatVersion: 1; fetched: string; credits: Credit[]; hoursUpdated: string | null; hoursFetched: string; buildings: Record<string, BuildingFacts | undefined> }
 
+/** The file as the app shows it: the live list's hours when that was read later, and each row with its dated days (hours/dated.ts). */
+export function withHours(file: Facts, live: NoticesFile["hours"] | undefined, academic: AcademicDates | null): Facts {
+  const newer = live && live.fetched > file.hoursFetched ? live : undefined, updated = newer ? newer.updated : file.hoursUpdated, closures = closureDays(academic);
+  const rows = (b: string) => (newer ? newer.buildings[b] : file.buildings[b]?.hours)?.map((r) => ({ ...r, ...datesOf(r, updated, closures) }));
+  const ids = new Set([...Object.keys(file.buildings), ...Object.keys(newer?.buildings ?? {})]);
+  return { ...file, hoursUpdated: updated, hoursFetched: newer?.fetched ?? file.hoursFetched, buildings: Object.fromEntries([...ids].map((b) => [b, { ...file.buildings[b], hours: rows(b) }])) };
+}
+const HOURS = "Building hours";
+let file: Facts | null = null, made = 0;
+/** The three come in any order: the facts are put together again with each. */
+function take(patch: Partial<Pick<UIState, "academic" | "notices">>) {
+  const { academic, notices, credits } = { ...ui.get(), ...patch }, facts = file && { ...withHours(file, notices?.hours, academic), made: ++made };
+  ui.set({ ...patch, ...(facts && { facts, credits: credits.map((c) => (c.what.startsWith(HOURS) && facts.hoursUpdated ? { ...c, what: `${HOURS} (${facts.hoursUpdated})` } : c)) }) });
+}
 /** Optional: without it a building's panel has its name and floors only, and search finds no building by a unit inside. */
 export const loadFacts = (setInside: (by: Record<string, string[] | undefined>) => void, addCredits: (c: Credit[]) => void) =>
   fetch("/building_info.json").then((r) => r.json()).then((facts: Facts) => {
-    ui.set({ facts });
     setInside(Object.fromEntries(Object.entries(facts.buildings).map(([b, f]) => [b, f?.inside])));
-    addCredits(facts.credits.map((c) => c.what === "Building hours" && facts.hoursUpdated ? { ...c, what: `${c.what} (${facts.hoursUpdated})` } : c));
+    addCredits(facts.credits);
+    file = facts;
+    take({});
   }).catch((e) => console.warn("no building_info.json", e));
 
 /** data/osm_facts.json into the store; without it the cards have what the other sources say. */
@@ -41,8 +59,14 @@ const answered = (r: Response) => (r.ok ? r.json() : Promise.reject(new Error(`$
 /** The copy the Worker keeps fresh (dates/feed.ts), or the one built in when offline. Fetched once; null without either, and
  *  tried again on the next ask: until then every date is of an unknown kind (hours/academic.ts). */
 export const loadAcademic = () =>
-  (dates ??= fetch("/api/dates", { signal: AbortSignal.timeout(3e3) }).then(answered).catch(() => fetch("/academic_dates.json").then(answered)).then((academic: AcademicDates) => (ui.set({ academic }), addCredits(academic.credits), academic))
+  (dates ??= fetch("/api/dates", { signal: AbortSignal.timeout(3e3) }).then(answered).catch(() => fetch("/academic_dates.json").then(answered)).then((academic: AcademicDates) => (take({ academic }), addCredits(academic.credits), academic))
     .catch((e) => (console.warn("no academic_dates.json", e), (dates = undefined), null)));
+
+let notices: Promise<NoticesFile | null> | undefined;
+/** The university's notices and newest hours (notices/feed.ts). Fetched once; null without them, and tried again on the next ask. */
+export const loadNotices = () =>
+  (notices ??= fetch("/api/notices", { signal: AbortSignal.timeout(10e3), priority: "low" }).then(answered).then((notices: NoticesFile) => (take({ notices }), notices))
+    .catch((e) => (console.warn("no notices", e), (notices = undefined), null)));
 
 /** data/room_facts.json (bake.ts): each room's facts by "<building> <ROOM>". */
 export interface RoomFile { credits: Credit[]; rooms: Record<string, RoomFacts> }

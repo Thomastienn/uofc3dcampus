@@ -60,7 +60,7 @@ export function closedLook(st: Stage, tint: (code: string, c: THREE.Color | null
   function update() {
     const s = ui.get(), at = routeClock(), states = new Map<string, OpenState["state"]>();
     const state = (b: string) => states.get(b) ?? (states.set(b, stateAt(hoursOf(b), at).state), states.get(b)!);
-    const k = [Math.floor(at.getTime() / 60_000), !!s.facts, s.year, s.route?.shut, s.route?.warnings?.map((w) => w.b + w.kind), Object.keys(doors).length].join("|");
+    const k = [Math.floor(at.getTime() / 60_000), s.facts?.made, s.year, s.route?.shut, s.route?.warnings?.map((w) => w.b + w.kind), Object.keys(doors).length].join("|");
     if (k === key) return;
     key = k;
     let changed = false;
