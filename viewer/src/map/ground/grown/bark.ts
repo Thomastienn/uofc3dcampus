@@ -78,7 +78,7 @@ export function woodMaterial(bark: THREE.Texture) {
         float up = inverseTransformDirection(smoothN, viewMatrix).y;
         // along the tops, broken here and there, and blown into the cracks of the west side
         float lies = smoothstep(0.42, 0.7, up + 0.45 * (fleck - 0.5) + 0.25 * (bark.a - 0.5) * big);
-        float blown = 0.32 * big * smoothstep(0.62, 1.05, -inverseTransformDirection(smoothN, viewMatrix).x + 0.7 * (patchy - 0.5)) * smoothstep(0.55, 0.3, bark.a);
+        float blown = 0.3 * big * smoothstep(0.68, 1.1, -inverseTransformDirection(smoothN, viewMatrix).x + 0.7 * (patchy - 0.5)) * smoothstep(0.42, 0.22, bark.a);
         float foot = 0.9 * smoothstep(0.1, 0.0, vUpY - 0.25 * (fleck - 0.3));
         diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, lifeSnowy * max(max(lies, blown), foot));
         normal = normalize(mix(normal, smoothN, lies));
