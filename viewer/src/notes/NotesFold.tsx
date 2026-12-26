@@ -1,4 +1,4 @@
-// Notes on the card of a place, room or building: the lines people left there, the latest first, and a field to leave one. No replies and no names.
+// Notes on the card of a place, room or building: the lines people left there, the latest first, and a field to leave one. No replies.
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
@@ -61,7 +61,7 @@ export function NotesFold({ of }: { of: Where }) {
             description={line.length > NOTE_MAX - 40 ? `${NOTE_MAX - line.length} letters left` : undefined} status={bad ? { type: "error", message: bad } : undefined} />
           <Button variant="primary" size={size} width="100%" label="Leave it here" isLoading={step === "sending"} isDisabled={!line || !!bad} onClick={() => void leave()} />
           <VStack gap={0} role="status">{step && step !== "sending" && <Text>{SAID[step]}</Text>}</VStack>
-          <Text type="supporting">It stays for good, with the month and no name. A program checks each one, so leave out names and anything about someone else.</Text>
+          <Text type="supporting">It stays for good, with the month, and your name only if you write it. A program checks each one and holds back insults, politics and anything private about someone.</Text>
         </VStack>
       )}
     </Fold>

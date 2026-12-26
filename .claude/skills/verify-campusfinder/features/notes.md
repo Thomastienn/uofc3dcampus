@@ -1,6 +1,6 @@
 # Notes
 
-One line someone leaves at a place for whoever comes next, for good. No names and no replies.
+One line someone leaves at a place for whoever comes next, for good. No replies.
 
 ## Sub-features
 
