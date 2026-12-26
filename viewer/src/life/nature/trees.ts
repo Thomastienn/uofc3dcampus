@@ -92,7 +92,7 @@ export function trees(st: Stage) {
       float tone = 0.6; // the leaf's lightness here
       if (vSpray.z > 0.25) {
         // leaves (map/ground/instancing/foliage.ts), a card's cut out: lit by the crown's shape on both sides, darker inside the crown
-        vec3 cut = hull ? vec3(1.0, 0.8 * lifeHull(vTreeP), 0.0) : lifeCut(vSpray.xy, lifeTileHash(floor(vec2(vTreeP.x + vTreeP.y, vTreeP.z - 0.7 * vTreeP.y) * 5.0)) - 0.5);
+        vec3 cut = hull ? vec3(1.0, 0.8 * lifeHull(vTreeP), 0.0) : lifeCut(vSpray.xy, lifeTileHash(floor(vec2(vTreeP.x + vTreeP.y, vTreeP.z - 0.7 * vTreeP.y) * 22.0)) - 0.5);
         #ifdef TREE_DROP
           twig = cut.z > 0.5 && vTreeNeedle < 0.5;
         #endif

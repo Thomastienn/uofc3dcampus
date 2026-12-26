@@ -153,7 +153,8 @@ export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean,
         s.copy(up).cross(t).normalize().applyAxisAngle(t, (r() - 0.5) * 2);
         p.addScaledVector(t, -0.35 * half);
       } else {
-        t.set(r() - 0.5, r() - 0.5, r() - 0.5).addScaledVector(n, 0.25).normalize();
+        // growing up and out of the crown, so bare twigs do too
+        t.set(p.x, 0, p.z).normalize().multiplyScalar(0.35).add(v[0].set(r() - 0.5, r() - 0.1, r() - 0.5)).normalize();
         s.set(r() - 0.5, r() - 0.5, r() - 0.5).cross(t).normalize();
       }
       // each clump of the model's crown is lit as a clump: bright on top, in its own shade below
@@ -174,7 +175,8 @@ export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean,
 }
 
 /** lifeCut(uv, grain): the spray there: x 1 on a leaf (cut at 0.5), y its lightness, z 1 on a twig (cut at 0.5). Mips average the leaves
- *  away, so the cover is raised with each, else far crowns thin out; grain (-0.5..0.5) makes far twigs, thinner than a pixel, a haze. */
+ *  away, so the cover is raised with each, else far crowns thin out; grain (-0.5..0.5) makes far twigs, thinner than a pixel, a haze
+ *  as thin as they are. */
 export const SPRAY_GLSL = `
 uniform sampler2D lifeSprays;
 varying vec4 vSpray;
@@ -182,7 +184,7 @@ vec3 lifeCut(vec2 uv, float grain) {
   vec4 t = texture2D(lifeSprays, uv);
   vec2 dx = dFdx(uv) * vec2(512.0, 256.0), dy = dFdy(uv) * vec2(512.0, 256.0);
   float lod = max(0.0, 0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-6)));
-  return vec3(t.r * (1.0 + 0.18 * lod), t.g / max(t.r, 0.05), t.a * (1.0 + 0.35 * lod) + grain * clamp(0.35 * (lod - 1.0), 0.0, 0.7));
+  return vec3(t.r * (1.0 + 0.18 * lod), t.g / max(t.r, 0.05), t.a * (1.0 + 0.15 * lod) + grain * clamp(0.35 * (lod - 0.5), 0.0, 0.8));
 }
 /** The leaves on the hull at p, a spot on the tree (m): their lightness, laid on along the axis the face looks down. */
 float lifeHull(vec3 p) {
@@ -234,17 +236,17 @@ export function sprayTexture() {
     return data;
   };
   const hull = lift();
-  // nine twigs out from the middle, forked, and the bough's stem with side twigs: what winter shows
-  const twigs = Array.from({ length: 9 }, (_, k) => [k * 0.698 + 0.5 * r(), S * (0.27 + 0.16 * r())]);
+  // what winter shows: a fan of forked twigs up the card from its foot, which is toward the limbs, and a bough's stem with side twigs
   const twig = (x: number, y: number, a: number, l: number, w: number) => leaf(x, y, a, l, w, 0, "rgb(0,255,0)");
-  for (const [a, l] of twigs) {
-    twig(S / 2, S / 2, a, l * 1.1, S * 0.014);
-    for (let k = 1; k < 7; k++) twig(S / 2 + Math.cos(a) * l * k * 0.14, S / 2 + Math.sin(a) * l * k * 0.14, a + (k % 2 ? 0.7 : -0.7), l * (0.5 - 0.05 * k), S * 0.01);
+  for (let k = 0; k < 7; k++) {
+    const a = Math.PI / 2 + (k - 3) * 0.24 + 0.1 * (r() - 0.5), l = S * (0.9 - 0.06 * Math.abs(k - 3) - 0.08 * r());
+    twig(S / 2, S * 0.03, a, l, S * 0.016);
+    for (let q = 2; q < 7; q++) twig(S / 2 + Math.cos(a) * l * q * 0.13, S * 0.03 + Math.sin(a) * l * q * 0.13, a + (q % 2 ? 0.45 : -0.45), l * (0.38 - 0.03 * q), S * 0.009);
   }
-  twig(1.5 * S, 0.04 * S, Math.PI / 2, 0.9 * S, S * 0.014);
-  for (let k = 0; k < 12; k++) twig(1.5 * S, S * (0.08 + 0.065 * k), Math.PI / 2 + (k % 2 ? 0.9 : -0.9), S * 0.4 * (1 - k / 14), S * 0.01);
+  twig(1.5 * S, 0.04 * S, Math.PI / 2, 0.9 * S, S * 0.03);
+  for (let k = 0; k < 12; k++) twig(1.5 * S, S * (0.08 + 0.065 * k), Math.PI / 2 + (k % 2 ? 0.9 : -0.9), S * 0.4 * (1 - k / 14), S * 0.018);
   const wood = lift();
-  // the leaves along them, so the rim is ragged; dark ones first, the light ones on top; all inside the square, so no card shows its edge
+  // the leaves, dark ones first, the light ones on top; all inside the square, so no card shows its edge
   // thinning outward with no arms: a star of leaves reads as one giant maple leaf from afar
   for (let k = 0; k < 420; k++) {
     const b = r() * 6.283, d = S * 0.44 * r() ** 0.62;
