@@ -1678,7 +1678,7 @@
    "room": null,
    "x": -289.0,
    "z": 337.5,
-   "precision": "point",
+   "precision": "building",
    "source": "Residence laundry rooms",
    "note": "Room AU-107, for residents"
   },
@@ -1691,7 +1691,7 @@
    "room": null,
    "x": -521.1,
    "z": 222.2,
-   "precision": "point",
+   "precision": "building",
    "source": "Residence laundry rooms",
    "note": "Room CD-021, for residents"
   },
@@ -1704,7 +1704,7 @@
    "room": null,
    "x": -350.6,
    "z": -129.2,
-   "precision": "point",
+   "precision": "building",
    "source": "Residence laundry rooms",
    "note": "Room CR-141, for residents"
   },
@@ -1717,7 +1717,7 @@
    "room": null,
    "x": -419.2,
    "z": 261.2,
-   "precision": "point",
+   "precision": "building",
    "source": "Residence laundry rooms",
    "note": "Rooms GL-207 and GL-233, for residents"
   },
@@ -1730,7 +1730,7 @@
    "room": null,
    "x": -202.1,
    "z": 206.2,
-   "precision": "point",
+   "precision": "building",
    "source": "Residence laundry rooms",
    "note": "Rooms IH-233 and IH-533, for residents"
   },
@@ -1743,7 +1743,7 @@
    "room": null,
    "x": -335.1,
    "z": 294.7,
-   "precision": "point",
+   "precision": "building",
    "source": "Residence laundry rooms",
    "note": "One on each floor, for residents"
   },
@@ -1756,7 +1756,7 @@
    "room": null,
    "x": -401.5,
    "z": 330.8,
-   "precision": "point",
+   "precision": "building",
    "source": "Residence laundry rooms",
    "note": "Rooms OL-137 and OL-220, for residents"
   },
@@ -1769,7 +1769,7 @@
    "room": null,
    "x": -194.1,
    "z": 330.5,
-   "precision": "point",
+   "precision": "building",
    "source": "Residence laundry rooms",
    "note": "One on each floor, for residents"
   },
@@ -1782,7 +1782,7 @@
    "room": null,
    "x": -504.1,
    "z": 323.7,
-   "precision": "point",
+   "precision": "building",
    "source": "Residence laundry rooms",
    "note": "Room YA-015, for residents"
   },

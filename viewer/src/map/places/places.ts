@@ -99,7 +99,7 @@ export const UNIT_WORDS: Record<string, string[]> = {
   "School of Creative and Performing Arts, main office": ["drama", "music", "dance"],
   "Department of Geoscience, main office": ["geology"],
 };
-/** What people call a place besides its name, by that name. SU: su.ucalgary.ca, read 2026-12-23. */
+/** What people call a place besides its name, by that name. SU: su.ucalgary.ca, read 2026-12-23. Sbux: its stock ticker, en.wikipedia.org/wiki/Starbucks, read 2026-12-26. */
 export const PLACE_NAMES: Record<string, string[]> = { "Tim Hortons": ["Tims", "Timmies"], Starbucks: ["Sbux"], "Students' Union Office": ["SU"], "Post box": ["Mailbox"] };
 const CALM = ["silent", "nap"];
 /** What someone who needs a service types, by the place's id. Counselling: ucalgary.ca/wellness-services/services/mental-health-services;

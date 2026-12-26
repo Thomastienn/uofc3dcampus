@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aboveSubject, arrange, asksHours, asksKind, nothingMatches, rowWords } from "./results.ts";
+import { aboveSubject, arrange, asksHours, asksKind, failed, nothingMatches, rowWords } from "./results.ts";
 
 test("nothing matches only when the empty list is for the query typed", () => {
   assert.equal(nothingMatches("Good Earth", "Good Earth", 0), true);
@@ -38,6 +38,21 @@ test("what is asked for goes on top, what another list has as typed above a gues
     for (const [where, names] of Object.entries(want)) assert.deepEqual(at(where as "asked"), names, `${what}: ${where}`);
     assert.equal(new Set(all).size, 6, `${what}: every list once`);
   }
+});
+
+test("a search failed when nothing has its words and no guess is a sure one: only then are its words sent", () => {
+  const no = { hits: [] }, two = (fit: number) => ({ hits: [1, 2], meant: { fit, asked: false } });
+  const cases: [string, Parameters<typeof failed>, boolean][] = [
+    ["nothing at all", [true, 0, 0, [no, no]], true],
+    ["a place has them", [false, 0, 0, [no, no]], false],
+    ["an event or a person has them", [true, 1, 0, [no, no]], false],
+    ["guesses, none sure", [true, 4, 0.7, [two(0.7), two(0.6)]], true],
+    ["a sure guess at a place", [true, 0, 0.8, [no, no]], false],
+    ["a sure guess at a club", [true, 2, 0.6, [no, two(0.8)]], false],
+    ["an event has them beside guesses", [true, 3, 0, [two(0.7), no]], false],
+    ["one of the courses has them in its title", [true, 2, 0, [{ ...two(0.7), weak: false }, no]], false],
+  ];
+  for (const [what, args, want] of cases) assert.equal(failed(...args), want, what);
 });
 
 test("only words for a kind of place, with those around a question, ask for that kind", () => {

@@ -27,7 +27,7 @@ import { StaffHits, useStaffHits } from "../../staff/StaffHits";
 import type { Person } from "../../staff/staff";
 import { size } from "../Header";
 import { actions, hitKey, isSpot, spotName, type Hit, type UIState } from "../store";
-import { aboveSubject, arrange, asksHours, asksKind, norm, nothingMatches, TOP } from "./results";
+import { aboveSubject, arrange, asksHours, asksKind, failed, norm, nothingMatches, TOP } from "./results";
 
 /** What a result that is no place opens. */
 export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void; onClubs: (q: string) => void }
@@ -54,7 +54,9 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   const guess = useMemo(() => (norm(dq) && guesses && s.wording ? actions.guess(dq, !others, !spelled) : NONE), [dq, found, guesses, s.wording, !others, spelled]);
   // someone's whole name is no need, unless a phrase says it
   const guessed = staff.whole && (guess.fit ?? 0) < SURE ? NONE : guess, fit = guessed.maybe.length ? guessed.fit ?? 0 : 0;
-  const { maybe, hits: places, asked, why } = none ? guessed : found, hits = maybe.length + places.length + others, spots = [...maybe, ...places].filter(isSpot).length;
+  const { maybe, hits: places, asked, why } = none ? guessed : found, hits = maybe.length + places.length + others;
+  /** What Show all on map pins: the guesses, or else what the words match (search.ts closest). */
+  const pinsGuess = maybe.some(isSpot), pins = (pinsGuess ? maybe : places).filter(isSpot).length;
   const { seats, open } = readConditions(dq), hours = !!open || asksHours(dq);
   /** How many of the places go above the courses. */
   const top = courses.subject ? aboveSubject(dq, places.map((h) => (isSpot(h) ? [spotName(h)] : [h.name, ...(BUILDING_NAMES[h.id] ?? [])]))) : asked || asksKind(dq) ? places.length : TOP;
@@ -70,8 +72,8 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   }, [q, dq, sure]);
   /** Every list that could still have something is in. */
   const loaded = !!s.wording?.phrases && !!s.wording.vectors && staff.loaded && events.loaded && courses.loaded && clubs.loaded;
-  /** Nothing has the words typed, and no guess is a sure one. A link's lost place was not typed. */
-  const missed = sure && loaded && dq === q && !!norm(q) && none && others === (courses.meant && courses.weak ? courses.hits.length : 0) + (clubs.meant ? clubs.hits.length : 0) && Math.max(fit, courses.meant?.fit ?? 0, clubs.meant?.fit ?? 0) < SURE && q !== s.linkMiss;
+  // a link's lost place was not typed
+  const missed = sure && loaded && dq === q && !!norm(q) && q !== s.linkMiss && failed(none, others, fit, [courses, clubs]);
   // only once it has stood a while: half a word finds nothing either
   useEffect(() => {
     if (!missed) return;
@@ -121,8 +123,8 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
             </List>
           )}
         </VStack>
-        {spots > 1 && <Button size={size} label="Show all on map" icon={<MapPinned size={18} />}
-          onClick={() => (actions.showAll(dq), done())} />}
+        {pins > 1 && <Button size={size} label="Show all on map" icon={<MapPinned size={18} />}
+          onClick={() => (actions.showAll(dq, none || pinsGuess), done())} />}
       </VStack>
     </Card>
   );

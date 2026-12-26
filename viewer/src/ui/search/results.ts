@@ -49,6 +49,13 @@ export function arrange(lists: Record<(typeof LISTS)[number], { asked: boolean; 
   return (where: Where) => LISTS.filter((l) => at(l) === where);
 }
 
+/** Whether a search failed (GLOSSARY.md), so its words may be sent (report/missed.ts). none: no place has them; others: how many rows the lists besides have; fit: how well
+ *  the guess at a place fits; lists: those that may be guesses too: meant, but not where weak says that some row has the words. */
+export function failed(none: boolean, others: number, fit: number, lists: { hits: unknown[]; meant?: Meant; weak?: boolean }[]): boolean {
+  const guessed = lists.filter((l) => l.meant && l.weak !== false);
+  return none && others === guessed.reduce((n, l) => n + l.hits.length, 0) && Math.max(fit, ...guessed.map((l) => l.meant!.fit)) < SURE;
+}
+
 /** What a row says of a place in a list of its own kind (ShownPanel.tsx). The kind goes where every such place in the list has
  *  the same ("Café"): the list's name or the row's icon says it. A club has its room alone: its card says the rest. A washroom goes by whose it is, then its room and floor. */
 export function rowWords(spots: Spot[]): (s: Spot) => { label?: string; sub?: string } {

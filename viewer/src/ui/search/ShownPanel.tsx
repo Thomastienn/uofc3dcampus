@@ -24,7 +24,7 @@ const PEEK = 1;
 
 /** A topic's places (Shortcuts.tsx), or a search's (Show all on map), pinned all at once: its pins take clicks like tags; the spots
  *  listed too, nearest first, with whether each is open. Study spots go best first once the user's position is known. */
-export function ShownPanel({ shown: { q, spots, open, best } }: { shown: NonNullable<UIState["shown"]> }) {
+export function ShownPanel({ shown: { q, spots, guess, open, best } }: { shown: NonNullable<UIState["shown"]> }) {
   const { facts, dining, osm, leaveAt, gps } = ui.get(); // App draws this again on every change
   const hours = useLibraryHours(q === STUDY); // openAt takes them for the library's
   const [more, setMore] = useState(ROWS);
@@ -46,7 +46,7 @@ export function ShownPanel({ shown: { q, spots, open, best } }: { shown: NonNull
   return (
     <VStack gap={2}>
       <VStack gap={2} data-peek>
-        <Header title={titleOf(q)} sub={`${spots.length} found · ${best ? "best now first" : from ? `distances from ${from}` : gps.fixed ? "nearest first" : "distances from the map's centre"}`} onClose={actions.clearShown} />
+        <Header title={titleOf(q)} sub={`${spots.length} ${guess ? "guesses" : "found"} · ${best ? "best now first" : from ? `distances from ${from}` : gps.fixed ? "nearest first" : "distances from the map's centre"}`} onClose={actions.clearShown} />
         {known && !clubs && <HStack>
           <ToggleButton size={size} label="Open now" className="ui-filter" icon={<Clock size={16} />} pressedIcon={<Check size={16} />} isPressed={!!open} onPressedChange={(on) => (setMore(ROWS), actions.showOpen(on ? isOpen : null))}>{`Open now · ${isOpen.length}`}</ToggleButton>
         </HStack>}

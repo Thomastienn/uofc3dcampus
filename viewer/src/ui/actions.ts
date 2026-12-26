@@ -23,8 +23,8 @@ export interface Actions {
   /** What such a list shows for q, a guess too. */
   closest(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
   pickRoom(r: Spot): void;
-  /** Pin the best-matching rooms and places of the search for q on the map at once (map/places/shown.ts). */
-  showAll(q: string): void;
+  /** Pin the best-matching rooms and places of the search for q on the map at once (map/places/shown.ts). guess: they are guesses at what q is for. */
+  showAll(q: string, guess?: boolean): void;
   /** Pin only these of the shown spots, the ones open now; null: all of them again. */
   showOpen(open: Spot[] | null): void;
   /** The shown spots again, listed from where the user is now, in this order: the best place to go now first. */

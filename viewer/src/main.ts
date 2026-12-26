@@ -258,7 +258,7 @@ bind({
   guess: search.guess,
   closest: search.closest,
   pickRoom: pickSpot,
-  showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.closest(q, true, true) as Spot[]) } }),
+  showAll: (q, guess) => ui.set({ shown: { q, guess, spots: shown.show(search.closest(q, true, true) as Spot[]) } }),
   showOpen: (open) => { const s = ui.get().shown; if (s) shown.show(open ?? s.spots, s.best ? FRAME_BEST : undefined), ui.set({ shown: { ...s, open: open ?? undefined } }); },
   showBest: (spots) => {
     const s = ui.get().shown, among = (of: Spot[]) => { const keys = new Set(of.map(spotKey)); return spots.filter((x) => keys.has(spotKey(x))); };
