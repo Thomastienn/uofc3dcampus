@@ -24,6 +24,8 @@ export const TOPICS: Topic[] = [
   { label: "Dates", open: "dates", icon: CalendarClock, hue: "red" },
   { label: "Staff", ask: "staff ", icon: UserRound, hue: "teal" },
 ];
+/** The strip's (Strip.tsx, and index.html while the app loads). Events has its button among the map's controls (LocateMe.tsx): the strip is for finding a place. */
+export const PILLS = TOPICS.filter((t) => t.label !== "Events");
 export const MORE: [title: string, Topic[]][] = [
   ["University", [{ label: "Notices", open: "notices", icon: Megaphone, hue: "orange" }, { label: "Notes people left", open: "notes", icon: StickyNote, hue: "orange" }]],
   ["Studies", [{ label: "Degrees", ask: "degree ", icon: ScrollText, hue: "blue" }]],

@@ -2,10 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { memo } from "react";
 import { size } from "../Header";
-import { TOPICS, type Topic } from "./topics";
-
-/** Events has its button among the map's controls (LocateMe.tsx): the strip is for finding a place. */
-const PILLS = TOPICS.filter((t) => t.label !== "Events");
+import { PILLS, type Topic } from "./topics";
 
 /** The topics on the plain map: on a phone one row that scrolls sideways, on a desktop wrapped under the search card. isHidden: its room is kept.
  *  memo: half of what the first screen draws, and the store changes often. */

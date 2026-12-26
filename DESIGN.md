@@ -284,7 +284,7 @@ The Explore 3D pill sits above the main campus controls when browsing without a 
 - **Photo-inspired scenes** in Teleport open the Library, Mac Hall and Taylor Institute. Label each as an interpretation and offer Floor plan and Outside. The Engineering shortcut is no scene: it lands in ENG 122 on floor 01. Hide the minimap in these scenes because they have no mapped coordinates.
 
 ### Loading Screen
-Plain HTML and CSS in `viewer/index.html`, painted with the page before any script is in (owner's choice, 2026-12-26): the campus as the map starts, a picture, behind a 45% black scrim; the search bar with its topics on top; and in the middle the pin of the app's icon, hopping, over one random tip. The student-project disclaimer is at the bottom. A link to another view gets a plain backdrop instead of the picture.
+Plain HTML and CSS in `viewer/index.html`, painted with the page before any script is in (owner's choice, 2026-12-26): the campus as the map starts, a picture, behind a 45% black scrim; the search bar with its topics on top; and in the middle the pin of the app's icon, hopping, over one random tip. The student-project disclaimer is at the bottom. A link to a camera view, Explore or a past year, and a campus or the flat map left open last time, get a plain backdrop instead of the picture.
 - **Progress is the pin:** a white ghost that fills with its colours from the bottom, full when the map is ready. No bar, no spinner, no white card.
 - **The picture is blurred and half gray** until the live map takes its place: sharp, it passed for a finished map that would not answer.
 - **The search works at once:** what is typed or tapped there waits for the app.

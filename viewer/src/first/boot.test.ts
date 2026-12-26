@@ -12,6 +12,18 @@ test("with site storage blocked, start-up reads nothing saved and settings last 
   assert.equal(localStorage.getItem("quality"), "low");
 });
 
+test("the picture of the main campus stays away where the map opens on something else", () => {
+  const page = readFileSync(new URL("../../index.html", import.meta.url), "utf8"), [, script] = /(try \{[^]*?\} catch \{\})/.exec(page)!;
+  const plain = (search: string, hash = "", saved = {}) => {
+    const dataset = {};
+    new Function("localStorage", "location", "document", script)(saved, { search, hash }, { documentElement: { dataset } });
+    return "plain" in dataset;
+  };
+  for (const [search, hash, saved] of [["?explore"], ["?year=1970"], ["", "#cam=1,2,3"], ["", "", { campus: "Foothills" }], ["", "", { "campusfinder.topDown": "1" }]] as [string, string?, object?][])
+    assert(plain(search, hash, saved), JSON.stringify([search, hash, saved]));
+  for (const [search, saved] of [["", {}], ["?place=MS 211", {}], ["?quality=low", { campus: "Main campus" }]] as [string, object][]) assert(!plain(search, "", saved), search);
+});
+
 test("the page's own search field says what the overlay's does, which takes its place", () => {
   const [page, app] = ["../../index.html", "../ui/search/SearchBar.tsx"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8"));
   const [, label, placeholder] = /<input type="search"[^>]* aria-label="([^"]+)" placeholder="([^"]+)"/.exec(page)!;
