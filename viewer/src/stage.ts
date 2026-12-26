@@ -191,6 +191,7 @@ export function stage(app: HTMLElement) {
   });
 
   const drawTags = tagLayer(labels, scene, phone ? 8 : 0);
+  graphics.needs((g) => frame.needs(g)?.then(redraw));
 
   return {
     renderer, labels, scene, camera, controls,

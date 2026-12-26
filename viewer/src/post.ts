@@ -2,14 +2,42 @@
 // render, and one quad lays colour times occlusion on the canvas, darkening creases and wall-ground joints. Not through a
 // composer and OutputPass, so colours stay exact: OutputPass would tone map the sRGB sky and fog that three leaves untouched.
 import * as THREE from "three";
-import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
-import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
+import type { Graphics } from "./quality";
 
 /** Layer of what the camera draws but AO and shadows skip: what moves (AO is kept while the camera rests) and small dressing. */
 export const NO_AO = 1;
 
+/** Draws the frames: straight to the canvas, and once settings use them through the passes below, which Very low and Low never fetch. */
 export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, mobile = false) {
   camera.layers.enable(NO_AO); // a light's shadow camera keeps layer 0 only
+  let rich: ReturnType<typeof passes> | undefined, clipped = 0;
+  return {
+    /** Fetch and make the passes, if g draws with them and they are not in. */
+    needs(g: Graphics) {
+      if (rich || !(g.lighting || g.motion)) return;
+      return Promise.all([import("three/addons/postprocessing/GTAOPass.js"), import("three/addons/postprocessing/Pass.js")]).then((addons) => {
+        rich ??= passes(addons, renderer, scene, camera, mobile);
+        if (clipped) rich.clip(clipped);
+      });
+    },
+    /** Draw the frame, with AO when `on`; fewer: with fewer pixels. */
+    render(on: boolean, fewer = false) {
+      if (rich) return rich.render(on, fewer);
+      renderer.setRenderTarget(null);
+      renderer.render(scene, camera);
+    },
+    clip: (r: number) => ((clipped = r), rich?.clip(r)),
+    keep: (lit: boolean, slowable: boolean) => rich?.keep(lit, slowable),
+    sent: () => rich?.sent(),
+    busy: () => !!rich?.busy(),
+    invalidate: () => rich?.invalidate(),
+    refine: (on: boolean) => rich?.refine(on),
+    fit: () => rich?.fit(),
+  };
+}
+
+type Addons = [typeof import("three/addons/postprocessing/GTAOPass.js"), typeof import("three/addons/postprocessing/Pass.js")];
+function passes([{ GTAOPass }, { FullScreenQuad }]: Addons, renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, mobile: boolean) {
   // GTAO unprojects standard or reversed depth; three falls back to log depth without EXT_clip_control, which GTAO would misread
   const able = !renderer.capabilities.logarithmicDepthBuffer;
   const gl = renderer.getContext() as WebGL2RenderingContext;
