@@ -72,6 +72,8 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior, war
   let tiers = new Set<string>();
   /** The low tier without its textures is all white: the plain city has that in one small file. */
   const bare = () => level() === "low" && !textures();
+  /** Swaps in what the settings in use show; nothing to do till load() has begun. */
+  let refit = async (_progress?: (share: number) => void) => {};
   const urlOf = (m: BuildingModel) => (bare() ? PLAIN : tierUrl(m.url, level(), tiers));
   /** One exterior in its own frame, from its .glb at `url`. */
   async function model(code: string, url: string): Promise<THREE.Object3D> {
@@ -253,6 +255,8 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior, war
       for (const { root } of pending.values()) glb?.look(root, on);
       for (const b of batchLive.keys()) glb?.look(b, on);
     },
+    /** After the textures switch alone, which no level change follows: at Custom's low detail it picks between the plain city and the models. */
+    refit: () => refit(),
     /** The plain city, at every level: `plain` is there once it is on the map. Then in its place the models at the level's tier, nearest the
      * campus centre first; a model that fails keeps its plain one. They are asked for once `rest` has settled: `whole` is there when all are in.
      * `map`: loadMap, which also decodes Draco. Search finds the models by name apart (map/places/sources.ts). */
@@ -277,7 +281,8 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior, war
         .then(() => glb?.done());
       // a level change (Auto step-down, the Settings choice): after loading, one pass at a time, 4 at once as the map is blocked meanwhile
       let swaps = whole.catch(() => {}); // load()'s caller reports a failed load
-      onLevel((_, progress) => (swaps = swaps.then(() => swap(4, progress)).then(() => glb?.done())));
+      refit = (progress) => (swaps = swaps.then(() => swap(4, progress)).then(() => glb?.done()));
+      onLevel((_, progress) => refit(progress));
       return { plain, whole };
     },
   };

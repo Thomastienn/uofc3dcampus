@@ -93,7 +93,7 @@ test("very low draws the plain city and asks for no .glb until the textures come
   await ext.load(Promise.resolve(), Promise.resolve()).whole;
   assert.deepEqual([roof(), glbs(), unpacked], [42, 0, ["plain"]]);
   textures = true;
-  await change("low", () => {});
+  await ext.refit(); // the switch alone: no level change follows it
   assert.deepEqual([roof(), glbs(), st.scene.children.length], [40, 2, 1]);
   textures = false;
   await change("low", () => {});

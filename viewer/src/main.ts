@@ -164,7 +164,7 @@ function setLayer(l: Layer, on: boolean) {
   if (l === "ground") (ground.visible = on), (renderer.shadowMap.needsUpdate = true), redraw();
   else if (l === "walls") setVisible("wall", on);
   else if (l === "shells") setVisible("shell", on), buildings.showExteriors();
-  else if (l === "textures") exteriors.textures(on && st.graphics().scenery), redraw();
+  else if (l === "textures") exteriors.textures(on && st.graphics().scenery), void exteriors.refit(), redraw();
   else if (l === "graph") setVisible("nav", on);
   else if (l === "counts") void showCounts(tags, on);
 }
