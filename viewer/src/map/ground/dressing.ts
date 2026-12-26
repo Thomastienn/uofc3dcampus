@@ -14,7 +14,10 @@ import { MAP_KINDS, type Marks } from "./osmGround";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
 import { foliage, leafShadow } from "./instancing/foliage";
 import { isFruit, isLeaf, overTrim } from "../../life/nature/kinds";
-import { paintOnly } from "../../life/movers/cars/paint";
+import { glossy, paintOnly } from "../../life/movers/cars/paint";
+import { parkedShade, type Parked } from "../../life/movers/cars/parked";
+import { shades } from "../../life/movers/shade";
+import { shapeOf } from "../../life/movers/shape";
 import { gotBanks, type Banks } from "./snowbanks";
 import { drawRail, railY } from "./rail/draw";
 import type { Railway } from "./rail/line";
@@ -74,12 +77,15 @@ export async function loadMap(st: Stage) {
   /** The parked cars' one BatchedMesh (park below) and each car's `thin`: a car shows while that is under the level's share, less those out. */
   let lot: THREE.BatchedMesh | undefined;
   const carU = Array.from({ length: parked }, (_, i) => thin({ x: carCoords[3 * i], z: carCoords[3 * i + 1] }));
+  const shade = shades(st, 1500, (x, z) => st.y(x, z) + MAP_KINDS.parking.y + 0.05, false), under = parkedShade(st, shade);
+  part("cars").add(shade.mesh);
   /** A past year's counted cars in their place (campus/years/past.ts), every one drawn: thinned they would misstate the count. */
   let past: number[] | null = null;
   const showCars = () => {
     if (past) return;
     const s = Math.max(0, graphics().cars - out / parked);
     if (lot) carU.forEach((u, i) => lot!.setVisibleAt(i, u < s));
+    under.changed();
   };
   onDriving((n) => {
     out = n;
@@ -212,15 +218,18 @@ export async function loadMap(st: Stage) {
   /** Parked cars like the trees: each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change. */
   const park = async () => {
     const run = ++parks, coords = past ?? carCoords;
-    if (!graphics().cars || !coords.length) return void (lot?.removeFromParent(), lot?.dispose(), (lot = undefined), (renderer.shadowMap.needsUpdate = true), redraw());
+    if (!graphics().cars || !coords.length) return void (under.set([], () => false), lot?.removeFromParent(), lot?.dispose(), (lot = undefined), (renderer.shadowMap.needsUpdate = true), redraw());
     const kinds: Variant[] = await loadCarKinds();
     const steps = ladder(level());
     const got = await Promise.all(kinds.map((v) => Promise.all(steps.map((l) => model(`/models/_vehicles/${v.kind}.glb`, l, false)))));
     const index = new Map(kinds.map((v, i) => [v, i]));
     const carMat = paintOnly(surface(reflectSky(got[0][0].mat.clone())));
+    if (level() === "high") glossy(carMat, { value: 1 }).shadowSide = THREE.DoubleSide; // both: the bodies are open below, so their far sides alone leave a gap of light under the bumper
+    const shapes = got.map((ts) => shapeOf(ts[0].geo)), stand: Parked[] = [];
     // on the lot's parking fill; index i is car i, so carU lines up
     const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), carMat, xz(coords, 3).map(({ x, z, turn }): Copy => {
       const v = pickTree(kinds, x, z), { paints } = v;
+      stand.push({ shape: shapes[index.get(v)!], x, z, turn: turn + Math.PI / 2 });
       return { kind: index.get(v)!, x, y: st.y(x, z) + MAP_KINDS.parking.y, z, turn: turn + Math.PI / 2, size: 1,
         color: paints && new THREE.Color(paints[Math.floor(hash(x, z, 1) * paints.length)]) };
     }), steps, CAR_UNTIL);
@@ -228,6 +237,7 @@ export async function loadMap(st: Stage) {
     if (run !== parks) return void b.dispose(); // another year or level was asked for meanwhile
     if (lot) lot.removeFromParent(), lot.dispose();
     part("cars").add((lot = b));
+    under.set(stand, (i) => b.getVisibleAt(i));
     dressed("/models/_vehicles/batch.glb", [b]);
     showCars();
     renderer.shadowMap.needsUpdate = true;

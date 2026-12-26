@@ -33,8 +33,8 @@ const frag = /* glsl */ `
   vec3 left = pow(clamp(now / max(was, 1e-4), 0.0, 1.0), vec3(1.0 / 2.2)); // the picture it multiplies is sRGB already
   gl_FragColor = vec4(mix(left, vec3(1.0), smoothstep(${(0.6 * FAR).toFixed(1)}, ${FAR.toFixed(1)}, vAway)), 1.0);`;
 
-/** Shades for up to n vehicles in one draw. ground(x, z): the height they stand on. */
-export function shades(st: Stage, n: number, ground: (x: number, z: number) => number) {
+/** Shades for up to n vehicles in one draw. ground(x, z): the height they stand on; sunny: with the sun's shade, for those in no shadow map. */
+export function shades(st: Stage, n: number, ground: (x: number, z: number) => number, sunny = true) {
   const geo = new THREE.InstancedBufferGeometry(), grid = new THREE.PlaneGeometry(1, 1, SIDE - 1, SIDE - 1).rotateX(-Math.PI / 2).translate(0.5, 0, 0.5);
   geo.setIndex(grid.index).setAttribute("position", grid.getAttribute("position")).setAttribute("normal", grid.getAttribute("normal"));
   const buf = new THREE.InstancedInterleavedBuffer(new Float32Array(FLOATS * n), FLOATS).setUsage(THREE.DynamicDrawUsage), a = buf.array;
@@ -73,7 +73,7 @@ ${s.fragmentShader}`.replace(/gl_FragColor = [^;]+;/, frag).replace("#include <c
       mesh.visible = g.lighting && !g.ultra;
       geo.instanceCount = 0;
       to.copy(sun.position).sub(sun.target.position).normalize();
-      run.set(-to.x, -to.z).divideScalar(Math.max(to.y, 0.1));
+      run.set(-to.x, -to.z).multiplyScalar(sunny ? 1 / Math.max(to.y, 0.1) : 0);
       u.cfSun.value.set(sun.color.r, sun.color.g, sun.color.b).multiplyScalar(sun.intensity * to.y).multiply(grade.cfSunK.value);
       return mesh.visible;
     },
