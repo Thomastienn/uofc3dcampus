@@ -1,5 +1,5 @@
 """How busy a place is against its own busiest time, how sure that is, and how often it was right: past terms whose rooms are
-known, each guessed from lists four years older. Reads local/contacts, for build_busy.py.
+known, each guessed from older lists. Reads local/contacts, for build_busy.py.
 
 What is true here is where the classes met. How many came, and how people walk, is the same assumption on both sides. The old lists
 carry no class sizes, so each class gets a made-up capacity the way Winter 2027's look, from the room it was really in: its seats
@@ -21,7 +21,8 @@ OPENED = {"MTH": "w23", "HNSC": "f22"}  # no class before then
 STEADY, BUSY = 1 / 3, 2 / 3  # of its own busiest time
 DAY = slice(0, 20)  # 8:00 to 18:00: nearly all classes, so the evening's many quiet hours do not flatter the test
 IN_CLASS, PASSING = 100, 60  # students in class, people passing: with fewer at its busiest, a building or a hall is not guessed
-TERMS = {"f22": "f18", "w23": "w19"}  # never used to choose the method
+TERMS = {"f22": "f18", "w23": "w19"}  # never used to choose the method, nor to set the odds
+CHOOSING = {"f19": "f17", "w20": "w18", "f21": "f17", "w22": "w18"}  # used for both
 DRAWS = 40
 
 
@@ -96,7 +97,7 @@ def judge(true, guess):
 
 
 def replay(ways, rooms, seats_of, usual, terms=TERMS):
-    """{"halls", "buildings": judge(), "sure": {tens of the odds said: [right, of]}}, over the terms together.
+    """{"halls", "buildings": judge(), "sure": {tens of odds(): [right, of]}}, over the terms together. terms: {term: the last one known}.
     rooms: [(building, seats)] of the listed classrooms; seats_of: {"ST 140": seats} of every room known."""
     business, past_lists.BUSINESS = past_lists.BUSINESS, set()  # it had not moved to Mathison Hall yet
     order, rows, classes_of, scores, sure = past_lists.order, past_lists.past_rows(), lists(), {"halls": [], "buildings": []}, {}

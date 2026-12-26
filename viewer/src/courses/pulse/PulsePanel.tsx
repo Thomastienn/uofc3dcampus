@@ -40,9 +40,9 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
       // the term is the one whose classes are on today or come next
       const days = all.flatMap((file) => { const date = dayToShow(file.sections, dates, today, true); return date ? [{ file, date }] : []; });
       const next = days.sort((a, b) => a.date.localeCompare(b.date))[0];
-      // where no half hour is now, the day's busiest is shown, on the map too
+      // unless a time of this day is picked already: now, or where no half hour is, the day's busiest, on the map too
       const slots = next && daySlots(next.file.sections, dates, next.date), now = next?.date === today && slots?.some((x) => x.slot === Math.floor(campusClock(at).min / 30));
-      if (slots && !now && !busy.get().picked) busy.pick({ date: next.date, slot: slots.reduce((a, b) => (b.students > a.students ? b : a)).slot });
+      if (slots && busy.get().picked?.date !== next.date) busy.pick(now ? null : { date: next.date, slot: slots.reduce((a, b) => (b.students > a.students ? b : a)).slot });
       setIx(ix);
       setShown(!ix || all.length < terms.length ? "failed" : next ? { ...next, dates, top: termPeak(next.file.sections, dates) } : "none");
     });

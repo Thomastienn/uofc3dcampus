@@ -19,13 +19,14 @@ export const busy = {
     return () => void subs.delete(f);
   },
   pick: (picked: typeof state.picked) => set({ picked }),
-  /** Opens or closes the panel. The map shows the same meanwhile, then what it showed before, but stays for a building picked on it. */
+  /** Opens or closes the panel. The map shows the same meanwhile, then what it showed before, but stays for a building picked on it.
+   *  Opened over the busy map, it starts at the time that map shows. */
   show(open: boolean) {
     if (open === state.open) return;
     const s = ui.get();
     if (open) {
       before = { mode: s.mapMode, building: s.building };
-      set({ open, picked: null });
+      set({ open, picked: s.mapMode === "busy" ? state.picked : null });
       ui.set({ mapMode: "busy" });
       return;
     }

@@ -27,6 +27,18 @@ test("a building picked on that map is looked at on it, at the same time", () =>
   assert.equal(busy.get().picked, null);
 });
 
+test("opened over the busy map, it starts at the time that map shows; over another, at now", () => {
+  ui.set({ mapMode: "busy" });
+  busy.pick(AT);
+  busy.show(true);
+  assert.deepEqual(busy.get().picked, AT);
+  busy.show(false);
+  ui.set({ mapMode: "none" });
+  busy.pick(AT); // on a building's card
+  busy.show(true);
+  assert.equal(busy.get().picked, null);
+});
+
 test("a room searched for is not", () => {
   busy.show(true);
   ui.set({ building: SB, place: { b: "SB", bName: "Science B", f: "SB/F01", level: "1", room: "103" } });

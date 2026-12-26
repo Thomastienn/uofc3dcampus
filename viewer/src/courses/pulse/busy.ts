@@ -4,6 +4,8 @@ import { academicDay, classesOff, type AcademicDates } from "../../campus/facts/
 import { campusClock, campusIso } from "../../campus/facts/hours/hours.ts";
 import { readOn, type FactSource } from "../../campus/facts/sources.ts";
 import type { Credit } from "../../map/places/amenities.ts";
+import { fullness, isLive } from "../../occupancy/areas.ts";
+import type { Occupancy } from "../../occupancy/read.ts";
 import { addCredits } from "../../ui/store.ts";
 import { plusDays } from "../courses.ts";
 import { HALVES, OPENS } from "./pulse.ts";
@@ -36,6 +38,24 @@ export const levelAt = (days: Days, { date, slot }: Omit<When, "live">) => {
   const digit = barsOf(days, date)[slot - OPENS];
   return digit === undefined ? undefined : levelOf(digit);
 };
+
+/** Each building's level then. counted: TFDL's by its own count, in place of the guess. */
+export function levelsAt(b: Busy, when: When | null, counted?: number): Record<string, number> {
+  const guessed = Object.entries(b.buildings).flatMap(([id, { days }]) => { const level = when && levelAt(days, when); return level == null ? [] : [[id, level]]; });
+  return { ...Object.fromEntries(guessed), ...(counted !== undefined && { TFDL: counted }) };
+}
+/** TFDL's level by the library's live count: thirds of full, not of its busiest time, which is not known yet; undefined without a fresh count. */
+export function countedLevel(o: Occupancy | null, now?: number): number | undefined {
+  const full = isLive(o, now) ? fullness(o.rows) : NaN;
+  return Number.isNaN(full) ? undefined : levelOf((full * 9) / 100);
+}
+
+/** What a building's card shows: the day (the picked one, as the map has it, else `when`'s) and its bars; of those the one now, -1 on
+ *  another day, the busiest, and `i`, the one said in words: picked, else now, else the busiest. */
+export function barsAt(days: Days, when: When, picked: Omit<When, "live"> | null) {
+  const date = picked?.date ?? when.date, bars = barsOf(days, date), now = when.live && date === when.date ? when.slot - OPENS : -1, peak = bars.indexOf(Math.max(...bars));
+  return { date, bars, now, peak, i: picked ? picked.slot - OPENS : now < 0 ? peak : now };
+}
 
 /** Now from 8:00 to 22:00 in the term, else the next weekday with classes (today's own before 8:00 and after 22:00) at its busiest; null when the term has none left. */
 export function whenAt(b: Busy, a: AcademicDates | null, now: Date): When | null {

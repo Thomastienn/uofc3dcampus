@@ -12,7 +12,7 @@ import { Fold } from "../../ui/card/Fold";
 import { Guess } from "../../ui/card/Guess";
 import { ui } from "../../ui/store";
 import { day } from "../courses";
-import { barsOf, guessWhy, levelOf, loadBusy, whenAt, type Busy, type When } from "./busy";
+import { barsAt, barsOf, guessWhy, levelOf, loadBusy, whenAt, type Busy, type When } from "./busy";
 import { DayChart, useMinute } from "./DayChart";
 import { busy } from "./live";
 import { clock, LEVELS, OPENS, outlook } from "./pulse";
@@ -32,16 +32,15 @@ export function useBusy(id: string): Here | null {
 }
 
 export function BusyFold({ here: { file, when, days, odds } }: { here: Here }) {
-  const { picked } = useSyncExternalStore(busy.subscribe, busy.get), date = picked?.date ?? when.date;
+  const { picked } = useSyncExternalStore(busy.subscribe, busy.get);
   // a time picked here is for the map with this card open; the map mode keeps its own
   useEffect(() => () => { if (ui.get().mapMode !== "busy") busy.pick(null); }, []);
-  const bars = barsOf(days, when.date), words = bars.map((n) => LEVELS[levelOf(n)]), peak = bars.indexOf(Math.max(...bars));
-  const now = when.live ? when.slot - OPENS : -1, i = picked && date === when.date ? picked.slot - OPENS : when.live ? now : peak;
-  const at = clock(i + OPENS), sure = barsOf(odds, when.date)[i] * 10; // 0 on a weekend, which was not tested
+  const { date, bars, now, peak, i } = barsAt(days, when, picked), words = bars.map((n) => LEVELS[levelOf(n)]), live = now >= 0;
+  const at = clock(i + OPENS), sure = barsOf(odds, date)[i] * 10; // 0 on a weekend, which was not tested
   return (
-    <Fold value="busy" icon={Gauge} hue="cyan" title={`How busy${when.live ? "" : ` on ${day(when.date)}`}`} hint={<Guess>{when.live ? outlook(words, now) : `Busiest at ${clock(peak + OPENS)}`}</Guess>}>
+    <Fold value="busy" icon={Gauge} hue="cyan" title={`How busy${live ? "" : ` on ${day(date)}`}`} hint={<Guess>{live ? outlook(words, now) : `Busiest at ${clock(peak + OPENS)}`}</Guess>}>
       <VStack gap={3} paddingBlock={2}>
-        <DayChart guess bars={bars.map((n, k) => ({ share: n / 9, level: words[k] }))} i={i} now={now} value={words[i]} text={words[i]} onPick={(slot) => busy.pick({ date: when.date, slot })} />
+        <DayChart guess bars={bars.map((n, k) => ({ share: n / 9, level: words[k] }))} i={i} now={now} value={words[i]} text={words[i]} onPick={(slot) => busy.pick({ date, slot })} />
         <HStack><Guess icon={Gauge} what="How busy it is here is our guess" why={guessWhy(file)}>{`${words[i]} at ${at}${sure ? `, ${sure}% sure` : ""}`}</Guess></HStack>
         <Text type="supporting">Each bar is against this building’s own busiest time.</Text>
       </VStack>

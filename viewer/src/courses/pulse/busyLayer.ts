@@ -9,12 +9,11 @@ import { BUSY } from "../../campus/modes/mapModes.ts";
 import type { CampusScene } from "../../campus/scene";
 import { gone } from "../../campus/years/past.ts";
 import { sceneDate } from "../../life/clock.ts";
-import { isLive } from "../../occupancy/areas.ts";
 import { occupancy } from "../../occupancy/live.ts";
 import { reach } from "../../route/reach/live.ts";
 import type { Stage } from "../../stage";
 import { ui } from "../../ui/store.ts";
-import { levelAt, loadBusy, whenAt } from "./busy.ts";
+import { countedLevel, levelAt, levelsAt, loadBusy, whenAt } from "./busy.ts";
 import { busy } from "./live.ts";
 
 const LIFT = 0.5; // m over the floor, as the route line
@@ -53,12 +52,6 @@ export async function busyLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw
     redraw();
   }
 
-  /** TFDL has its people counted: how full its floors are, on average, now. */
-  function library(): number | undefined {
-    const { data } = occupancy.get(), floors = isLive(data) ? data.rows.filter((r) => !r.depth) : [];
-    return floors.length ? Math.min(2, Math.floor(floors.reduce((sum, r) => sum + r.percent, 0) / floors.length / (100 / 3))) : undefined;
-  }
-
   let shown = "", drawn = "", stop: (() => void) | null = null;
   function sync() {
     const s = ui.get(), on = s.mapMode === "busy";
@@ -68,11 +61,8 @@ export async function busyLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw
     } else if (!on && stop) stop(), (stop = null);
     if (on) {
       const { picked } = busy.get(), when = picked ? { ...picked, live: false } : whenAt(file!, dates, sceneDate(location.search));
-      const levels = Object.fromEntries(Object.entries(file!.buildings).flatMap(([b, { days }]) => { const l = when && levelAt(days, when); return l == null ? [] : [[b, l]]; }));
-      const counted = when?.live ? library() : undefined;
-      if (counted !== undefined) levels.TFDL = counted;
-      const key = JSON.stringify([when, counted]);
-      if (key !== shown) return (shown = key), ui.set({ busy: { when, levels } }); // which comes back here
+      const counted = when?.live ? countedLevel(occupancy.get().data) : undefined, key = JSON.stringify([when, counted]);
+      if (key !== shown) return (shown = key), ui.set({ busy: { when, levels: levelsAt(file!, when, counted) } }); // which comes back here
     }
     const visible = on && !s.route && !s.explore && !reach.get().from, draws = `${shown} ${s.floor} ${s.explode} ${s.year}`; // a route's and the reach map's lines take the map
     if (visible && draws !== drawn) (drawn = draws), draw();

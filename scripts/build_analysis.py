@@ -52,7 +52,7 @@ def router_check(graph, codes):
 
 def walks(graph, rooms, teaching, codes, names):
     same = router_check(graph, codes)
-    term = build_busy.newest(teaching)
+    term = build_busy.current(teaching)
     ended, starting = busy_walk.at_changes(term.chance * term.students[:, None], term.on)
     w = analysis_walks.Walks(graph, teaching, term.places, busy_walk.to_class(ended, starting).sum(2))
     picked = analysis_walks.busiest(graph, w.crossed)
