@@ -8,6 +8,7 @@ import library from "../../../data/bookable.json" with { type: "json" };
 import { DATES, datesDue, refreshDates, serveDates } from "../dates/feed.ts";
 import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
 import { fetchHours } from "../libraryhours/read.ts";
+import { moments } from "../moments/keep.ts";
 import { noticesDue, refreshNotices, serveNotices } from "../notices/feed.ts";
 import { record, serveHistory } from "../occupancy/history.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
@@ -110,7 +111,7 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
 
 /** EVENTS: the KV namespace of the events feeds, the academic dates, the notices and the occupancy readings (wrangler.jsonc); without it
  *  /api/events, /api/notices and /api/occupancy/history answer 503, and /api/dates the dates built in. */
-interface Env { EVENTS?: Store; REPORTS?: Db; REPORT_LIMIT?: Limit; MEET?: Rooms; MEET_LIMIT?: Limit }
+interface Env { EVENTS?: Store; REPORTS?: Db; REPORT_LIMIT?: Limit; MEET?: Rooms; MEET_LIMIT?: Limit; MOMENT_LIMIT?: Limit }
 interface Assets { fetch(r: Request | URL): Promise<Response> }
 
 export { MeetRoom } from "../route/meet/room/room.ts"; // wrangler.jsonc durable_objects
@@ -145,6 +146,7 @@ export default {
   fetch: (req: Request, env: Env & { ASSETS?: Assets }) => {
     const url = new URL(req.url), path = url.pathname;
     if (path === "/api/report") return receive(req, env.REPORTS, env.REPORT_LIMIT);
+    if (path === "/api/moments") return moments(req, env.REPORTS, env.MOMENT_LIMIT);
     if (path.startsWith("/api/meet/")) return openRoom(req, env.MEET, env.MEET_LIMIT);
     if (DATES.test(path)) return serveDates(url, env.EVENTS);
     if (path === "/" && env.ASSETS) return page(req, env.ASSETS);

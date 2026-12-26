@@ -9,6 +9,8 @@ import { handle } from "./src/booking/worker.ts";
 import { DATES, serveDates } from "./src/dates/feed.ts";
 import { receive, type Db } from "./src/report/receive.ts";
 import { FEEDS, refresh, serveEvents, type Store } from "./src/events/feeds.ts";
+import { dbHere } from "./src/moments/dbHere.ts";
+import { moments } from "./src/moments/keep.ts";
 import { refreshNotices, serveNotices } from "./src/notices/feed.ts";
 import { roomOf } from "./src/route/meet/room/roomHere.ts";
 import { kindOf, ROOM } from "./src/route/meet/room/talk.ts";
@@ -38,6 +40,9 @@ const notices = async () => {
 // /api/report: no database here, a report is printed
 const reports: Db = { prepare: () => ({ bind: (...v) => v }), batch: async (s) => console.log("report:", s.at(-1)) };
 
+// /api/moments: kept until this server stops
+const left = dbHere();
+
 // /api/* runs the deployed Worker's own handler (src/booking/worker.ts), under dev and preview alike
 const api: Connect.NextHandleFunction = async (req, res, next) => {
   if (!req.url?.startsWith("/api/")) return next();
@@ -48,7 +53,7 @@ const api: Connect.NextHandleFunction = async (req, res, next) => {
   const path = req.url.split("?")[0];
   // no timer here: an empty history, as on the first day, and the academic dates built in
   const ask = () => new Request(origin + req.url, { method: req.method, headers, body, duplex: "half" } as RequestInit);
-  const out = path === "/api/report" ? await receive(ask(), reports) : DATES.test(path) ? await serveDates(new URL(origin + req.url), undefined) : path === "/api/events" ? await events() : path === "/api/notices" ? await notices() : path === "/api/occupancy/history" ? Response.json({}) : await handle(ask());
+  const out = path === "/api/report" ? await receive(ask(), reports) : path === "/api/moments" ? await moments(ask(), left) : DATES.test(path) ? await serveDates(new URL(origin + req.url), undefined) : path === "/api/events" ? await events() : path === "/api/notices" ? await notices() : path === "/api/occupancy/history" ? Response.json({}) : await handle(ask());
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
 };

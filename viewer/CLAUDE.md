@@ -26,6 +26,7 @@ Project-specific guidance for AI coding agents.
   - `src/booking/` booking a library room: its card and search rows, and `worker.ts`, the Cloudflare Worker behind every `/api/` path (booking, events, dates, occupancy, library hours, recreation, warnings, reports, meeting rooms); `libcal.ts` talks to the library and runs in the Worker and vite only
   - `src/occupancy/` how full each TFDL floor is (`read.ts` in the Worker), its usual day and history
   - `src/libraryhours/` the libraries' opening hours (`read.ts` in the Worker)
+  - `src/moments/` what people say happened to them at a place, in fixed phrases (`list.ts`): on cards, in a list and as bubbles on the map (`marks.ts`, a chunk of its own). `keep.ts` in the Worker keeps them in the reports' D1 database, `dbHere.ts` under vite; `find.ts` says which places take one
   - `src/report/` what users report: the dialog behind the flag on each card, and `receive.ts` in the Worker, which keeps reports in the D1 table `npm run reports` lists, grouped by card and kind with a count (each idea on its own)
   - `src/explore/` Explore 3D at eye level (`../docs/explore.md`): moving, collision, doors, walking on stairs (`stairs/`, no scene but `shaft.ts`), the halls and what dresses them, the ways between buildings (`links/`), and which floors are loaded, built and kept (`loading/`, in short turns by `src/paced.ts`)
   - `src/ultra/` the Ultra graphics level: loads the photo city from `../city/web/src/` and draws the app's scene over it

@@ -17,6 +17,7 @@ import { AwardList } from "../../findings/AwardList";
 import { FindingGroups } from "../../findings/FindingGroups";
 import { foundSources, groupsOf } from "../../findings/found";
 import { inHand, useFound } from "../../findings/useFound";
+import { MomentsFold } from "../../moments/MomentsFold";
 import { SheetButton } from "../../route/sheet/SheetButton";
 import { ActionRow } from "../../ui/card/ActionRow";
 import { Fold } from "../../ui/card/Fold";
@@ -132,43 +133,42 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
       {!!f?.hours?.length && <VStack data-peek="open"><BuildingHours rows={f.hours} state={door} at={at} listed={listed}
         lib={lib && { state: lib.state, body: <LibraryBody to={{ building: b.id }} at={at} /> }} /></VStack>}
       <SheetButton onClick={onSheet} />
-      {(b.id === "TFDL" || !!f?.inside?.length || about || !!sources.length || found === "failed") && (
-        <CollapsibleGroup hasDividers density={density}>
-          {b.id === "TFDL" && (
-            <Fold defaultIsOpen={localStorage.getItem(SPACE_KEY) !== "closed"} icon={LampDesk} hue="purple" title="Study space"
-              onOpenChange={(open) => localStorage.setItem(SPACE_KEY, open ? "open" : "closed")}>
-              <OccupancySection b={b} closed={state.state === "closed"} usually={usually} onFind={onFind} />
-            </Fold>
-          )}
-          {!!f?.inside?.length && (
-            <Fold value="inside" icon={Building2} hue="orange" title="What’s inside" hint={firstOf(f.inside)}>
-              <List density="compact" edge="flush">{f.inside.map((u) => {
-                const unit = b.id in BUILDINGS && INSIDE[u] !== undefined ? library?.kids.find((k) => k.lid === INSIDE[u]) : undefined, s = unit && unitAt(unit, at);
-                const say = s && (openSay(s, at) ?? s.note);
-                return <ListItem key={u} label={u} endContent={say ? <Text type="supporting" hasTabularNumbers>{say}</Text> : undefined} />;
-              })}</List>
-            </Fold>
-          )}
-          {classes && <ClassesHere classes={classes} onCourse={onCourse} />}
-          {!!access.lines.length && (
-            <Fold value="access" icon={Accessibility} hue="teal" title="Accessibility" hint={fit(access.short)}>
-              <VStack gap={1}>{lines(access.lines)}</VStack>
-            </Fold>
-          )}
-          {(about || !!sources.length || found === "failed") && (
-            <Fold value="more" icon={Info} title="More about this building" hint={fit([...(street ? [street] : []), ...groupsOf(inHand(found), b.id).map((g) => lower(g.title))])}>
-              <VStack gap={3}>
-                {about && <About f={f} mapped={mapped} />}
-                <CollapsibleGroup hasDividers density={density}>
-                  <FindingGroups found={found} place={b.id} />
-                  <AwardList found={inHand(found) ?? null} building />
-                  <Sources list={sources} />
-                </CollapsibleGroup>
-              </VStack>
-            </Fold>
-          )}
-        </CollapsibleGroup>
-      )}
+      <CollapsibleGroup hasDividers density={density}>
+        <MomentsFold of={b} />
+        {b.id === "TFDL" && (
+          <Fold defaultIsOpen={localStorage.getItem(SPACE_KEY) !== "closed"} icon={LampDesk} hue="purple" title="Study space"
+            onOpenChange={(open) => localStorage.setItem(SPACE_KEY, open ? "open" : "closed")}>
+            <OccupancySection b={b} closed={state.state === "closed"} usually={usually} onFind={onFind} />
+          </Fold>
+        )}
+        {!!f?.inside?.length && (
+          <Fold value="inside" icon={Building2} hue="orange" title="What’s inside" hint={firstOf(f.inside)}>
+            <List density="compact" edge="flush">{f.inside.map((u) => {
+              const unit = b.id in BUILDINGS && INSIDE[u] !== undefined ? library?.kids.find((k) => k.lid === INSIDE[u]) : undefined, s = unit && unitAt(unit, at);
+              const say = s && (openSay(s, at) ?? s.note);
+              return <ListItem key={u} label={u} endContent={say ? <Text type="supporting" hasTabularNumbers>{say}</Text> : undefined} />;
+            })}</List>
+          </Fold>
+        )}
+        {classes && <ClassesHere classes={classes} onCourse={onCourse} />}
+        {!!access.lines.length && (
+          <Fold value="access" icon={Accessibility} hue="teal" title="Accessibility" hint={fit(access.short)}>
+            <VStack gap={1}>{lines(access.lines)}</VStack>
+          </Fold>
+        )}
+        {(about || !!sources.length || found === "failed") && (
+          <Fold value="more" icon={Info} title="More about this building" hint={fit([...(street ? [street] : []), ...groupsOf(inHand(found), b.id).map((g) => lower(g.title))])}>
+            <VStack gap={3}>
+              {about && <About f={f} mapped={mapped} />}
+              <CollapsibleGroup hasDividers density={density}>
+                <FindingGroups found={found} place={b.id} />
+                <AwardList found={inHand(found) ?? null} building />
+                <Sources list={sources} />
+              </CollapsibleGroup>
+            </VStack>
+          </Fold>
+        )}
+      </CollapsibleGroup>
       <Text type="supporting">{selected ? "Select a room number to see its details." : "Choose a floor on the right to see rooms."}</Text>
     </VStack>
   );

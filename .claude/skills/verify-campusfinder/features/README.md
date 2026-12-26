@@ -32,6 +32,7 @@ An H1 and one paragraph, then four H2s: `Sub-features`, `How to get to it (user 
 - [Directions](./directions.md): route between two places, preview, options, route links.
 - [Buildings and floors](./buildings.md): building card, floor picker.
 - [Map modes](./map-modes.md): colour the map by open now, study spots and more, with a legend.
+- [Moments](./moments.md): what happened to people at a place, on cards, in a list and on the map.
 - [Explore 3D](./explore.md): eye-level view, teleport, back to the map.
 - [Courses](./courses.md): what a course leads to, past terms, courses with no prerequisites.
 

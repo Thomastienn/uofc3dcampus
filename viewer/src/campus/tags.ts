@@ -160,6 +160,8 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
       buildingTags.push(label);
       st.scene.add(label);
     },
+    /** Where a building's tag stands, for what is put beside it (moments/marks.ts). */
+    over: (id: string) => buildingTags.find((o) => o.userData.code === id)?.position,
     /** The map's bus stop, car park and train station tags. */
     marks({ stops, stations, lots }: Pick<Marks, "stops" | "stations" | "lots">) {
       for (const s of stops) poi(stopRef(s), "stop", s.name, s.x, 3.5, s.z, 320, s.routes);
