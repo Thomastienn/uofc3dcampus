@@ -1114,7 +1114,7 @@
    ],
    "script": "scripts/fetch_hours.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-25"
   },
   {
    "name": "University of Calgary Libraries booking system (Springshare LibCal)",
