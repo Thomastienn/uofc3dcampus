@@ -160,7 +160,7 @@ export function grass(st: Stage) {
       float close = 1.0 - smoothstep(60.0, 160.0, lifeFar), slab = lifeIsSlab(lifeBase);
       LifeClaim claim;
       bool small = false;
-      if (close > 0.0 && lifeLaid(p, normalize(vLifeW - cameraPosition), lifeBase, slab > 0.5, claim, small)) {
+      if (close > 0.0 && asphalt < 0.5 && lifeLaid(p, normalize(vLifeW - cameraPosition), lifeBase, slab > 0.5, claim, small)) {
         // where paths lie over each other one of them has the ground: its slabs and its colour
         slab = 1.0;
         if (claim.more.y > 0u) diffuseColor.rgb = mix(diffuseColor.rgb, lifeFill(claim), close);

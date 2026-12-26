@@ -21,8 +21,8 @@ const LANE = 3.5, GUTTER = 1;
 /** data: texels of 4 numbers, `wide` a row. First the cells of 1 m from x0, z0, a block of 2 x 2 a texel, cols x rows blocks: 0, or how many
  *  claims there are (4 bits) and above that the claim, if one, or else where their list starts. Then from row `rows` on, counted through:
  *  4 texels a claim (runs.ts nums as float bits, then flags, sRGB, lanes or an area's mm under where paths are drawn, its run) and the lists, a texel each: the claim and, for an
- *  area, the distance to its edge at the cell's four corners. */
-export type Frames = { x0: number; z0: number; cols: number; rows: number; high: number; data: Uint32Array };
+ *  area, the distance to its edge at the cell's four corners. road: the first claim of the roads and lots, which come after all slabs. */
+export type Frames = { x0: number; z0: number; cols: number; rows: number; high: number; road: number; data: Uint32Array };
 
 interface Claim { nums: number[]; flags: number; c: number; lanes: number; run: number; quad?: P[]; sd?: Field }
 interface Field { x0: number; z0: number; w: number; h: number; sd: Float32Array }
@@ -163,5 +163,5 @@ export function* frames(laid: Laid): Steps<Frames | undefined> {
   for (const [k, v] of cell) { const i = k % w, j = Math.floor(k / w); data[4 * ((j >> 1) * cols + (i >> 1)) + (i & 1) + 2 * (j & 1)] = v; }
   list.forEach((c, n) => (bits.set(c.nums, base + 16 * n), data.set([c.flags, c.c, c.lanes, c.run], base + 16 * n + 12)));
   data.set(lists, base + 16 * list.length);
-  return { x0, z0, cols, rows, high, data };
+  return { x0, z0, cols, rows, high, road: list.filter((c) => !(c.flags & ROAD)).length, data };
 }

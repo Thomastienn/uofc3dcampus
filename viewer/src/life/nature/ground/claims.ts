@@ -5,6 +5,7 @@ import { SLAB } from "./runs.ts";
 export const CLAIMS_GLSL = `
 uniform highp usampler2D lifeFrames;
 uniform vec4 lifeFrameBox; // min x, min z, blocks of 2 x 2 m along x and z (0: none yet)
+uniform float lifeFrameRoads; // the first claim that is a road's or a lot's
 // uv: slabs, or metres on a road; a, b: the gradients of u and v; edge: m to the next claim; n: how far v goes; more: its flags, colour, lanes, run
 struct LifeClaim { vec2 uv, a, b; float edge, n; uvec4 more; };
 uvec4 lifeFrameAt(uint i) {
@@ -21,8 +22,9 @@ bool lifeClaim(vec2 p, uint kind, out LifeClaim c) {
   list >>= 4;
   bool any = false;
   for (uint i = 0u; i < n; i++) {
-    uvec4 l = n == 1u ? uvec4(list, 0u, 0u, 0u) : lifeFrameAt(list + i), more = lifeFrameAt(4u * l.x + 3u);
-    if ((more.x & ${ROAD}u) != kind) continue;
+    uvec4 l = n == 1u ? uvec4(list, 0u, 0u, 0u) : lifeFrameAt(list + i);
+    if ((float(l.x) >= lifeFrameRoads) != (kind == ${ROAD}u)) continue;
+    uvec4 more = lifeFrameAt(4u * l.x + 3u);
     any = true;
     vec4 f0 = uintBitsToFloat(lifeFrameAt(4u * l.x)), f1 = uintBitsToFloat(lifeFrameAt(4u * l.x + 1u)), f2 = uintBitsToFloat(lifeFrameAt(4u * l.x + 2u));
     vec2 to = vec2(f0.w, f1.x);

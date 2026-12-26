@@ -56,9 +56,8 @@ void lifeSlabs(LifeClaim s, vec2 p, vec2 dx, vec2 dy, float k, bool stones, inou
   // a few were laid again, darker or paler; the stains stop at the joints, as each slab was poured by itself
   float tone = 1.0 + gone * (0.13 * (h - 0.5) + (h2 > 0.94 ? -0.13 : h2 < 0.05 ? 0.07 : 0.0));
   tone *= 1.0 + 0.34 * (lifeN(p / 3.1 + 9.0 * vec2(h, h2)).r - 0.5) + 0.16 * (lifeN(p.yx / 23.0).g - 0.5);
-  // each brushed by itself, across the path: its own piece of the relief
-  vec2 brush = vec2(f.y / per.y, f.x / per.x) / ${TILE.concrete.toFixed(1)} + vec2(h, h2);
-  vec4 g = textureGrad(lifeRelief, vec3(brush, 1.0), vec2(dot(dx, b) / per.y, dot(dx, a) / per.x) / ${TILE.concrete.toFixed(1)}, vec2(dot(dy, b) / per.y, dot(dy, a) / per.x) / ${TILE.concrete.toFixed(1)});
+  // each brushed by itself, across the path: its own piece of the relief (the blur where the pieces meet is lost in the joint)
+  vec4 g = texture(lifeRelief, vec3(vec2(f.y / per.y, f.x / per.x) / ${TILE.concrete.toFixed(1)} + vec2(h, h2), 1.0));
   tone *= 1.0 + 0.45 * (g.a - 0.5);
   tone *= (1.0 - 0.62 * max(max(line.x, line.y), line.z)) * (1.0 - 0.13 * max(max(wear.x, wear.y), wear.z));
   c *= mix(1.0, tone, k);

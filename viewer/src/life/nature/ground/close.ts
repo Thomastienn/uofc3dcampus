@@ -14,6 +14,7 @@ export const closeUniforms = {
   lifeRelief: { value: blank as THREE.DataArrayTexture },
   lifeFrames: { value: whole(new Uint32Array(4), 1, 1) },
   lifeFrameBox: { value: new THREE.Vector4() },
+  lifeFrameRoads: { value: 0 },
 };
 /** cfSatSoft(p, sharp): the aerial round p without its detail, blurred over some 6 m; sharp where the campus one ends. */
 export const RELIEF_GLSL = `
@@ -45,6 +46,7 @@ export function loadClose(st: Stage) {
     if (!f) return;
     closeUniforms.lifeFrames.value = whole(f.data as Uint32Array<ArrayBuffer>, f.cols, f.high);
     closeUniforms.lifeFrameBox.value.set(f.x0, f.z0, f.cols, f.rows);
+    closeUniforms.lifeFrameRoads.value = f.road;
     st.redraw();
   });
 }
