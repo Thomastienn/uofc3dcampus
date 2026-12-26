@@ -12,6 +12,7 @@ those against the PDF, then run scripts/build_building_info.py.
 """
 import datetime
 import json
+import re
 import urllib.request
 from pathlib import Path
 
@@ -37,22 +38,33 @@ def rows(doc):
                 yield {"site": site, "place": place, "door": door.strip("()") or None, "regular": r[1], "weekend": r[2], head: r[3]}
 
 
+def read():
+    """The list as it is now -> (its rows, its printed heading: "Updated December 2026")."""
+    with urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"}), timeout=60) as r:
+        doc = pymupdf.open(stream=r.read(), filetype="pdf")
+    out = list(rows(doc))
+    assert len(out) > 40 and all(r["site"] and r["regular"] for r in out), "the list's layout changed"
+    return out, doc[0].get_text().split("\n")[0].strip()
+
+
 def week(row):
     return {"regular": row["regular"], "weekend": row["weekend"]}
 
 
+def told(hours):
+    """The times, days and "Secured" of a row's hours: a typo mended in the small print ("event exception") is no new hours."""
+    return [re.findall(r"\d+|[A-Z]\w*", h) for h in hours.values()]
+
+
 def note_changes(new, old, today):
-    return changed.note(new, old, lambda r: (r["site"], r["place"], r["door"]), week, today)
+    return changed.note(new, old, lambda r: (r["place"], r["door"]), week, today, same=told)
 
 
 if __name__ == "__main__":
-    data =urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})).read()
-    doc = pymupdf.open(stream=data, filetype="pdf")
-    out = list(rows(doc))
-    assert len(out) > 40 and all(r["site"] and r["regular"] for r in out), "the list's layout changed"
+    out, heading = read()
     today = datetime.date.today().isoformat()
     for r in note_changes(out, json.loads(OUT.read_text())["rows"], today):
         print(f"changed: {r['place']} {r['door'] or ''}\n  was {r['changed']['was']}\n  now {week(r)}")
-    OUT.write_text(json.dumps({"source": URL, "fetched": today, "note": "University of Calgary Campus Security, UofC Building Hours. " + doc[0].get_text().split("\n")[0].strip()
+    OUT.write_text(json.dumps({"source": URL, "fetched": today, "note": "University of Calgary Campus Security, UofC Building Hours. " + heading
                                + ". Rows as printed (typos and dropped letters included). changed: ours, the day a fetch saw new hours and the ones before.", "rows": out}, indent=1) + "\n")
     print(f"{len(out)} rows, {sum(bool(r['door']) for r in out)} with a door of their own")

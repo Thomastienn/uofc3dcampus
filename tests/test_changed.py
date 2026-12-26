@@ -24,6 +24,12 @@ def test_hours_row_keeps_what_it_replaced():
     assert "changed" not in new[0] and "changed" not in new[2]
 
 
+def test_a_mended_typo_is_no_change_of_hours():
+    old = [row("Secured 24Hrs with event exception"), row("M-F 0700-2200", door="N")]
+    new = [row("sSecured 24 Hrs with event exceptions"), row("M-F 0700-2300", door="N")]
+    assert fh.note_changes(new, old, "2026-12-25") == [new[1]] and "changed" not in new[0]
+
+
 def test_a_note_lives_on_until_the_next_change():
     first = {"date": "2026-12-11", "was": {"regular": "M-F 0700-1900", "weekend": "Sat/Sun Secured"}}
     old = [row("M-F 0700-2000", changed=first)]
