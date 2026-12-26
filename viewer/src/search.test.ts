@@ -254,7 +254,7 @@ test("closest: what matches the most words when nothing matches them all, by who
   assert.deepEqual(u.closest("library").map(name), u.search("library").map(name));
 });
 
-const asked = (needs: Needs, vectors: Vectors | null = null) => needFinder({ needs, alike: {}, subjects: {} }, vectors);
+const asked = (needs: Needs, vectors: Vectors | null = null, unsaid: string[] = []) => needFinder({ needs, alike: {}, subjects: {}, unsaid }, vectors);
 test("find lists what a query may be for apart from what it matches; guess, when it matches nothing, what is near a phrase, then what some words match", () => {
   const u = campusSearch(campus, () => ({ x: 0, z: 0 })), of = (r: Results) => [r.maybe.map(name), r.hits.map(name)];
   u.add([place("cafe", "Tim Hortons", "Café", 250), place("cafe", "Good Earth", "Café", 80), place("service", "Latte Art Club", "Student service", 10), place("service", "Food Bank", "Student service", 400),
@@ -269,6 +269,17 @@ test("find lists what a query may be for apart from what it matches; guess, when
   assert.deepEqual([of(u.guess("grill fireplace")), of(u.guess("grill fireplace", false)), of(u.find("sauna"))], [[[], ["Grill"]], [[], []], [[], []]]);
   assert.deepEqual([of(u.guess("affrod food"))[0], of(u.guess("affrod food", true, false))[0]], [["Food Bank"], []], "a misspelled word, unless something else matches it as typed");
   assert.deepEqual([u.closest("latte").map(name), u.closest("latte", true, true).map(name), u.search("latte").map(name)], [["Good Earth", "Tim Hortons", "Latte Art Club"], ["Good Earth", "Tim Hortons"], ["Latte Art Club"]], "Show all on map pins the guess, a link takes none");
+});
+
+test("a guessed row says the phrase it was found by, where that helps", () => {
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  u.add([...["Tim Hortons", "Good Earth", "Bean Cart", "Brew Bar"].map((n, i) => place("cafe", n, "Café", 50 + i)), place("service", "Food Bank", "Student service", 400), place("service", "Care Desk", "Student service", 300)]);
+  u.setNeeds(asked({ coffee: ["latte", "morning pick me up"], "Food Bank": ["free food", "no money"], "Good Earth": ["latte"], "Care Desk": ["want to die", "feeling low"], "earth sciences": ["rocks"] }, null, ["want to die"]));
+  const why = (r: Results) => Object.fromEntries([...r.maybe, ...r.hits].map((h) => [name(h), r.why?.get(hitKey(h))]).filter(([, w]) => w));
+  assert.deepEqual([why(u.find("free food")), why(u.guess("i have no money left")), why(u.find("rocks"))], [{ "Food Bank": "free food" }, { "Food Bank": "no money" }, { ES: "rocks" }]);
+  assert.deepEqual([u.find("latte").maybe.length, why(u.find("latte"))], [4, {}], "not on every café, nor on the one a second need finds too");
+  assert.deepEqual([u.find("want to die").maybe.map(name), why(u.find("want to die")), why(u.find("feeling low"))], [["Care Desk"], {}, { "Care Desk": "feeling low" }], "some are never shown");
+  assert.deepEqual(why(u.find("food bank")), {}, "what the words match needs none");
 });
 
 test("a word for a kind of place is answered only by a phrase that says just that", () => {

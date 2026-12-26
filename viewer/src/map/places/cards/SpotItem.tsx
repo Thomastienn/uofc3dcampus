@@ -40,11 +40,12 @@ export const SpotItem = ({ r, onPick, end, status, label = spotName(r), sub = sp
   return <ListItem {...rest} label={label} description={<Text type="supporting" color="secondary" maxLines={1}>{status}{status && cut.sub && " · "}{cut.sub}</Text>}
     startContent={<Disc icon={icon} hue={hue} />} endContent={end ?? (cut.away && <Text type="supporting" color="secondary" hasTabularNumbers>{cut.away}</Text>)} onClick={onPick} />;
 };
-/** Anything search lists: a room or place as above, or a building. hours: also say if one that people do not go to for its hours is open. */
-export function HitItem({ h, onPick, hours }: { h: Hit; onPick: () => void; hours?: boolean }) {
+/** Anything search lists: a room or place as above, or a building. hours: also say if one that people do not go to for its hours is open. why: the phrase it was guessed by. */
+export function HitItem({ h, onPick, hours, why }: { h: Hit; onPick: () => void; hours?: boolean; why?: string }) {
   const at = routeClock(), open = hours || ("kind" in h && OPENS.has(h.kind)) ? hitAt(h, at) : null, status = open && open.state !== "unknown" && <OpenNow open={open} at={at} />;
-  if (isSpot(h)) return <SpotItem r={h} onPick={onPick} status={status} />;
-  const { sub, away } = cutAway(h.sub);
+  const line = [why && `For “${why}”`, isSpot(h) ? spotSub(h) : h.sub].filter(Boolean).join(" · ");
+  if (isSpot(h)) return <SpotItem r={h} onPick={onPick} status={status} sub={line} />;
+  const { sub, away } = cutAway(line);
   return <ListItem label={h.name} description={status ? <Text type="supporting" color="secondary" maxLines={1}>{status} · {sub}</Text> : sub} startContent={<Disc icon={Building2} />}
     endContent={away && <Text type="supporting" color="secondary" hasTabularNumbers>{away}</Text>} onClick={onPick} />;
 }

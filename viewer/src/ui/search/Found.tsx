@@ -54,7 +54,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   const guess = useMemo(() => (norm(dq) && guesses && s.wording ? actions.guess(dq, !others, !spelled) : NONE), [dq, found, guesses, s.wording, !others, spelled]);
   // someone's whole name is no need, unless a phrase says it
   const guessed = staff.whole && (guess.fit ?? 0) < SURE ? NONE : guess, fit = guessed.maybe.length ? guessed.fit ?? 0 : 0;
-  const { maybe, hits: places, asked } = none ? guessed : found, hits = maybe.length + places.length + others, spots = [...maybe, ...places].filter(isSpot).length;
+  const { maybe, hits: places, asked, why } = none ? guessed : found, hits = maybe.length + places.length + others, spots = [...maybe, ...places].filter(isSpot).length;
   const { seats, open } = readConditions(dq), hours = !!open || asksHours(dq);
   /** How many of the places go above the courses. */
   const top = courses.subject ? aboveSubject(dq, places.map((h) => (isSpot(h) ? [spotName(h)] : [h.name, ...(BUILDING_NAMES[h.id] ?? [])]))) : asked || asksKind(dq) ? places.length : TOP;
@@ -79,7 +79,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
     return () => clearTimeout(t);
   }, [q, missed]);
   if (!norm(q)) return null;
-  const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => onPick(x)} hours={hours} />;
+  const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => onPick(x)} hours={hours} why={why?.get(hitKey(x))} />;
   /** Rooms to book with the seats asked for go first, a few. */
   const booked = seats ? TOP : 0;
   const lists = {

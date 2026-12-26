@@ -60,8 +60,8 @@ const SURE = 0.65, ASKED = 0.5, TWO = 2, GAP = 0.1;
 export function clubMeanings(clubs: Club[], vectors: Vectors) {
   const about = meaningFinder(clubs.map((c) => [c.name, own(c.name)]), vectors), by = new Map(clubs.map((c) => [c.name, c]));
   return (q: string): { hits: Club[]; meant: Meant } | null => {
-    const asked = /\b(?:clubs?|society|societies|team)\b/i.test(q), all = [...about(own(q))].filter(([, fit]) => fit >= (asked ? ASKED : SURE)).sort((a, b) => b[1] - a[1]);
-    return all.length ? { hits: all.filter(([, fit]) => fit >= all[0][1] - GAP).slice(0, TWO).map(([name]) => by.get(name)!), meant: { fit: all[0][1], asked } } : null;
+    const asked = /\b(?:clubs?|society|societies|team)\b/i.test(q), all = [...about(own(q))].filter(([, { fit }]) => fit >= (asked ? ASKED : SURE)).sort((a, b) => b[1].fit - a[1].fit);
+    return all.length ? { hits: all.filter(([, { fit }]) => fit >= all[0][1].fit - GAP).slice(0, TWO).map(([name]) => by.get(name)!), meant: { fit: all[0][1].fit, asked } } : null;
   };
 }
 /** Search's few rows of them, from three letters on: a club with a room is listed there as a place. meanings: when none is named, those by what q means. */

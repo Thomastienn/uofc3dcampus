@@ -12,7 +12,7 @@ function made(all: Record<string, number[]>): ArrayBuffer {
 }
 const v = readVectors(made({ heat: [7, 0, 0, 0], food: [0, 7, 0, 0], warm: [6, 1, 0, 0], lunch: [1, 6, 0, 0], bike: [0, 0, 7, 0], repair: [0, 0, 3, -7], fix: [0, 0, 2, -7], stuff: [0, 0, 0, 7] }));
 const f = meaningFinder([["microwave", "heat up my food"], ["bike shop", "bike repair"], ["bike rack", "bike"]], v);
-const best = (q: string) => [...f(q)].sort((a, b) => b[1] - a[1])[0];
+const best = (q: string) => [...f(q)].map(([key, { fit }]) => [key, fit] as const).sort((a, b) => b[1] - a[1])[0];
 
 test("a word's place in the file and its numbers, below zero too", () => {
   assert.deepEqual([v.find("heat"), v.find("fix"), v.find("nope")], [0, 6, undefined]);
@@ -28,6 +28,11 @@ test("a text finds what means the same in other words", () => {
   assert.ok(fit > 0.9);
   assert.equal(best("fix my bike")[0], "bike shop");
   assert.ok(Math.abs(best("heat food")[1] - 1) < 1e-6, "the same words are the same");
+});
+
+test("the text that fits best is said with its key", () => {
+  const two = meaningFinder([["bike shop", "bike"], ["bike shop", "bike repair"], ["bike shop", "warm lunch"]], v);
+  assert.deepEqual(["fix my bike", "food"].map((q) => two(q).get("bike shop")!.by), ["bike repair", "warm lunch"]);
 });
 
 test("a mistyped word is read as the word it is near, for a little less", () => {

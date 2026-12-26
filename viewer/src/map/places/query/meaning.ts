@@ -79,23 +79,23 @@ function near(word: string, { find }: Vectors): string[][] {
 
 /** Of a list found by what a search means: how well it fits, and whether the search asks for that kind of list. */
 export interface Meant { fit: number; asked: boolean }
-/** Finds the keys whose texts mean about what a query does, 1 when they say the same, by their best text. */
+/** Finds the keys whose texts mean about what a query does: how well the best text of each fits, 1 when it says the same, and which that is (by). */
 export function meaningFinder(texts: [key: string, text: string][], v: Vectors) {
-  const all = texts.flatMap(([key, text]) => { const at = v.of(told(text)); return at ? [{ key, at }] : []; });
-  return (q: string): Map<string, number> => {
+  const all = texts.flatMap(([key, text]) => { const at = v.of(told(text)); return at ? [{ key, text, at }] : []; });
+  return (q: string): Map<string, { fit: number; by: string }> => {
     let reads: { ws: string[]; fit: number }[] = [{ ws: [], fit: 1 }];
     for (const w of told(q)) {
       const known = v.find(w) !== undefined || w.length < MISTYPED || /\d/.test(w) ? [] : near(w, v);
       reads = reads.flatMap((r) => (known.length ? known.map((k) => ({ ws: [...r.ws, ...k], fit: r.fit * SLIP })) : [{ ws: [...r.ws, w], fit: r.fit }])).slice(0, READ * READ);
     }
-    const best = new Map<string, number>();
+    const best = new Map<string, { fit: number; by: string }>();
     for (const { ws, fit } of reads) {
       const at = v.of(ws);
       if (!at) continue;
       const k = fit * (1 - (LOST * ws.filter((w) => v.find(w) === undefined).length) / ws.length);
       for (const t of all) {
         const s = k * dot(at, t.at);
-        if (s > (best.get(t.key) ?? 0)) best.set(t.key, s);
+        if (s > (best.get(t.key)?.fit ?? 0)) best.set(t.key, { fit: s, by: t.text });
       }
     }
     return best;

@@ -24,13 +24,16 @@ import { FILLER, onlyWithin, readQuery, score, wholly } from "./map/places/query
 import { hitKey, isSpot, spotName, ui, type Hit } from "./ui/store.ts";
 
 /** What search lists for a query. maybe: guesses at what it is for (query/needs.ts); hits: what its words match; asked: the conditions
- *  both are listed by (query/conditions.ts), in words: "near MacEwan Hall, open ones first". fit: how well a guess fits, 1 when its phrase says the same. */
-export interface Results { maybe: Hit[]; hits: Hit[]; asked?: string; fit?: number }
+ *  both are listed by (query/conditions.ts), in words: "near MacEwan Hall, open ones first". fit: how well a guess fits, 1 when its phrase says the same.
+ *  why: by hitKey, the phrase a row of maybe was guessed by, where that helps to recognise it. */
+export interface Results { maybe: Hit[]; hits: Hit[]; asked?: string; fit?: number; why?: Map<string, string> }
 
 /** Results shown at most, and of those found only by the building they are in: "scurfield" is not 49 corridors; FEW of a guess. */
 const MAX = 50, MAX_WITHIN = 12, FEW = 8;
 /** Of a guess, the rows of each need, and those above what the words match. */
 const EACH = 3, OVER = 4;
+/** A need that finds things of more names than this is a kind of place, which its rows say: every café is for "latte". */
+const NAMES = 3;
 /** A guess that fits this well goes above what is found only by a typo. */
 const TYPO = 0.7;
 /** The searches for a query that says nothing but a condition: "what is open now", and for "room for 6 people" those for a group first, in this order. */
@@ -142,37 +145,56 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
   /** The phrases for what people need (data/needs_manual.json); none until they are in. */
   let needs: ReturnType<typeof needFinder> | undefined;
   const but = (hits: Hit[], of: Hit[]) => { const keys = new Set(of.map(hitKey)); return hits.filter((h) => !keys.has(hitKey(h))); };
-  /** What the needs' own searches find, by a's conditions, the best need's first. */
-  const forNeeds = (found: Pick<Need, "key" | "fit">[], a: Ask, spotsOnly: boolean) =>
-    rows(found.flatMap(({ key, fit }) => run({ ...a, q: key }, spotsOnly, true, [0]).map((row) => ({ row, fit }))).sort((a, b) => b.fit - a.fit || a.row[2] - b.row[2]).map((x) => x.row), a.from);
+  /** What a need's own search finds, by a's conditions. by: its phrase, where that says more than the rows do. */
+  function own(need: Need, a: Ask, spotsOnly: boolean) {
+    const found = run({ ...a, q: need.key }, spotsOnly, true, [0]), hits = rows(found, a.from);
+    return { found, hits, by: needs!.tells(need) && new Set(hits.map((h) => (isSpot(h) ? spotName(h) : h.name))).size <= NAMES ? need.by : undefined };
+  }
+  type Own = ReturnType<typeof own>;
+  /** Results' why. A row goes by the first of owns that finds it, the best need, and has none where that one's phrase is not shown. */
+  function reasons(maybe: Hit[], owns: Own[]): Map<string, string> {
+    const why = new Map<string, string>();
+    for (const k of maybe.map(hitKey)) {
+      const by = owns.find((o) => o.hits.some((h) => hitKey(h) === k))?.by;
+      if (by) why.set(k, by);
+    }
+    return why;
+  }
+  /** What several searches find, as one. */
+  const together = (all: Row[][]) => all.flat().sort((x, y) => x[2] - y[2]);
   /** The rows of a guess: a few of each need, the best need's first, until there are FEW. best: all of the needs the card has rows of, for the map. */
-  function guessed(found: Need[], a: Ask, spotsOnly: boolean, best: boolean): Hit[] {
+  function guessed(found: Need[], a: Ask, spotsOnly: boolean, best: boolean): { maybe: Hit[]; owns: Own[] } {
     let out: Hit[] = [], few = 0;
-    for (const { key } of found) {
-      const more = but(rows(run({ ...a, q: key }, false, true, [0]), a.from), out);
+    const owns: Own[] = [];
+    for (const need of found) {
+      const o = own(need, a, false), more = but(o.hits, out);
+      owns.push(o);
       out = [...out, ...(best ? more : more.slice(0, EACH))];
       if ((few += Math.min(more.length, EACH)) >= FEW) break;
     }
-    return (best ? out : out.slice(0, FEW)).filter((h) => !spotsOnly || isSpot(h));
+    return { maybe: (best ? out : out.slice(0, FEW)).filter((h) => !spotsOnly || isSpot(h)), owns };
   }
   /** search, by the conditions q has besides, and with what it may be for: hits match its words, maybe is a guess, to list apart, above them: by a phrase
    *  that says the same ("latte"), or by one near enough where the words match only parts of names, or only with a typo. */
   const find = (q: string, spotsOnly = false, best = false): Results => met(q, (a) => {
     const { asked } = a;
-    if (!a.q) return { maybe: [], hits: forNeeds(a.seats ? ANY.seats.map((key, i) => ({ key, fit: -i })) : ANY.open.map((key) => ({ key, fit: 0 })), a, spotsOnly).slice(0, best ? undefined : MAX), asked };
-    const got = run(a, spotsOnly, best, [0]), typed = rows(got, a.from), same = forNeeds(needs?.exact(a.q, kindOnly(a.q)) ?? [], a, spotsOnly);
+    if (!a.q) {
+      const all = (a.seats ? ANY.seats : ANY.open).map((q) => run({ ...a, q }, spotsOnly, true, [0]));
+      return { maybe: [], hits: rows(a.seats ? all.flat() : together(all), a.from).slice(0, best ? undefined : MAX), asked };
+    }
+    const got = run(a, spotsOnly, best, [0]), typed = rows(got, a.from), exact = (needs?.exact(a.q, kindOnly(a.q)) ?? []).map((n) => own(n, a, spotsOnly)), same = rows(together(exact.map((o) => o.found)), a.from);
     if (same.length) {
       // what the words find first is no guess: "computer" lists the computer labs
       const maybe = (typed.length && but(typed.slice(0, 1), same).length ? same : but(same, typed)).slice(0, best ? undefined : FEW);
-      return { maybe, hits: but(typed, maybe), asked };
+      return { maybe, hits: but(typed, maybe), asked, why: reasons(maybe, exact) };
     }
     const odd = needs?.odd(a.q) ?? true, hits = typed.length || !odd ? typed : rows(run(a, spotsOnly, best, [1, 2]), a.from);
     // no guess where the words name the first hit whole, nor above a word that may be mistyped
     const may = hits.length && !(typed.length && (odd || wholly(got[0][0], readQuery(a.q)))) ? needs?.maybe(a.q) ?? [] : [];
-    const over = may[0]?.fit >= (typed.length ? SURE : TYPO) && (!spotsOnly || find(q).maybe.length) ? guessed(may, a, spotsOnly, best) : [];
+    const { maybe: over, owns } = guessed(may[0]?.fit >= (typed.length ? SURE : TYPO) && (!spotsOnly || find(q).maybe.length) ? may : [], a, spotsOnly, best);
     // nor where both find the same
     const maybe = but(over.slice(0, 3), hits.slice(0, 3)).length < Math.min(over.length, 3) ? [] : over.slice(0, best ? undefined : OVER);
-    return { maybe, hits: but(hits, maybe), asked };
+    return { maybe, hits: but(hits, maybe), asked, why: reasons(maybe, owns) };
   });
   /** For when find has nothing: maybe by what q means or says, with typos also with a word misspelled, or else, with loose, hits: what matches
    *  the most of its words. */
@@ -181,8 +203,8 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     const at = rest ? run({ q: rest }, false, true, [0])[0]?.[0] : undefined, inIt = at && named(at, rest);
     // "latte mac hall": the need is guessed without the building's words
     const by = inIt ? nearTo({ ...a, q: words(a.q).filter((w) => !rest.split(" ").includes(w)).join(" ") }, at) : a, may = inIt ? needs!.maybe(by.q, typos) : all;
-    const maybe = guessed(may, by, spotsOnly, best);
-    return { maybe, fit: may[0]?.fit, hits: maybe.length || !loose || blank(by.q) ? [] : rows(run(by, spotsOnly, best, [0], true), by.from), asked: by.asked };
+    const { maybe, owns } = guessed(may, by, spotsOnly, best);
+    return { maybe, why: reasons(maybe, owns), fit: may[0]?.fit, hits: maybe.length || !loose || blank(by.q) ? [] : rows(run(by, spotsOnly, best, [0], true), by.from), asked: by.asked };
   }, true);
   /** What a list someone picks from shows for q: find's, or a guess; best: only the first kind of them. What
    *  takes the first hit unseen (a link's place, an office's room) must not take a guess: search. */

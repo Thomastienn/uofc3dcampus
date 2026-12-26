@@ -10,7 +10,7 @@ const NEEDS: Needs = {
   coffee: ["latte", "iced coffee"], "IT Support Centre": ["laptop broken", "fix my laptop"], "Lost & Found": ["lost phone", "lost"], "Food Bank": ["free food", "cannot afford food"],
   Clinic: ["cannot sleep", "counsellor", "sick"], "Quiet room": ["sleep"], Eyes: ["eye exam"], Study: ["exam prep", "cram for an exam"], Prayer: ["salah"],
 };
-const f = needFinder({ needs: NEEDS, alike: {}, subjects: {} }, null);
+const f = needFinder({ needs: NEEDS, alike: {}, subjects: {}, unsaid: ["sick"] }, null);
 const keys = (q: string, exact = false, typos = false) => (exact ? f.exact(q) : f.maybe(q, typos)).map((n) => n.key);
 
 test("the forms of a word share their stem", () => {
@@ -31,8 +31,10 @@ test("near: a whole phrase in a longer query, or most of one; not one word of tw
 });
 
 test("every phrase of data/needs_manual.json says something and finds its own need", () => {
-  const { needs } = JSON.parse(readFileSync(new URL("../../../../../data/needs_manual.json", import.meta.url), "utf8")) as Phrases, all = needFinder({ needs, alike: {}, subjects: {} }, null);
+  const { needs, alike, unsaid } = JSON.parse(readFileSync(new URL("../../../../../data/needs_manual.json", import.meta.url), "utf8")) as Phrases, all = needFinder({ needs, alike: {}, subjects: {}, unsaid: [] }, null);
   for (const [key, phrases] of Object.entries(needs)) for (const p of phrases) assert.ok(all.exact(p).some((n) => n.key === key), `${key}: ${p}`);
+  const every = new Set([needs, alike].flatMap((part) => Object.values(part).flat()));
+  assert.deepEqual(unsaid.filter((p) => !every.has(p)), [], "an unsaid phrase written another way would be shown");
   // what the topics pin (ui/search/topics.ts) stays what it says
   for (const q of ["food", "washroom", "study", "coffee", "parking", "gym", "swimming", "shop", "service", "residence", "theatre", "sports", "sculpture", "outdoors", "emergency", "water", "atm", "bench", "automatic door", "ctrain", "bus", "bike rack"]) assert.deepEqual(all.exact(q, true), [], q);
 });
@@ -45,7 +47,7 @@ const V: Vectors = (() => {
 })();
 
 test("with vectors a need is also found by what its phrases mean, best first; words alone do without", () => {
-  const by = needFinder({ needs: NEEDS, alike: { Vending: ["caffeine"] }, subjects: {} }, V), [first, ...more] = by.maybe("computer snapped");
+  const by = needFinder({ needs: NEEDS, alike: { Vending: ["caffeine"] }, subjects: {}, unsaid: [] }, V), [first, ...more] = by.maybe("computer snapped");
   assert.equal(first.key, "IT Support Centre", "no word of it is in a phrase");
   assert.ok(first.fit >= SURE && more.every((n) => n.fit <= first.fit));
   assert.deepEqual(keys("computer snapped", false, true), []);
@@ -54,8 +56,14 @@ test("with vectors a need is also found by what its phrases mean, best first; wo
   assert.equal(by.maybe("latte mac hall").find((n) => n.key === "coffee")!.rest, "mac hall", "what the phrase leaves over is kept");
 });
 
+test("a need says which phrase it was found by, of its words' and its meaning's the better", () => {
+  const n = needFinder({ needs: { Desk: ["computer", "zip fix"] }, alike: {}, subjects: {}, unsaid: [] }, V), by = (q: string) => n.maybe(q)[0].by;
+  assert.deepEqual([by("broken laptop"), by("zip")], ["computer", "zip fix"], "no phrase has the first's words, no vector the second's");
+  assert.deepEqual([f.exact("i am sick")[0], { key: "Clinic", by: "Clinic" }, f.exact("counsellor")[0]].map((x) => f.tells({ fit: 1, rest: "", ...x })), [false, false, true], "one unsaid, one the search itself");
+});
+
 test("a word may be mistyped when nobody knows it", () => {
-  const by = needFinder({ needs: NEEDS, alike: {}, subjects: {} }, V);
+  const by = needFinder({ needs: NEEDS, alike: {}, subjects: {}, unsaid: [] }, V);
   assert.deepEqual([by.odd("latte"), by.odd("lattte")], [false, true]);
   assert.deepEqual([f.odd("cappuccino"), f.odd("lost my phone")], [true, false], "without vectors, unless a phrase is near");
 });

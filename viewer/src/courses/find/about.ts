@@ -27,7 +27,7 @@ export function courseMeanings(ix: CourseIndex, phrases: Needs, vectors: Vectors
     return title ? { subject, number, title } : { subject, name: ix.names[subject], count: list.length };
   };
   return (q: string, least = CUT): { hits: CourseHit[]; fit: number } | null => {
-    const all = [...about(q)].filter(([, fit]) => fit >= least).sort((a, b) => b[1] - a[1]), fit = all[0]?.[1];
-    return all.length ? { fit, hits: all.filter((x) => x[1] >= fit - GAP).slice(0, FEW).map(([key]) => row(key)) } : null;
+    const all = [...about(q)].filter(([, x]) => x.fit >= least).sort((a, b) => b[1].fit - a[1].fit), fit = all[0]?.[1].fit;
+    return all.length ? { fit, hits: all.filter(([, x]) => x.fit >= fit - GAP).slice(0, FEW).map(([key]) => row(key)) } : null;
   };
 }
