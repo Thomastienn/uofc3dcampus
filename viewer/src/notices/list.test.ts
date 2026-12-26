@@ -24,6 +24,7 @@ test("those on now keep their page's order, one with no start among them", () =>
 test("one line says when a notice matters: until when, when things open again, or from when", () => {
   const when = (from: string | undefined, to: string, today: string, reopens?: string) => noticeWhen({ title: "", text: "", from, to, reopens }, today);
   assert.equal(when("2026-12-24", "2027-01-04", "2026-12-20", "2027-01-04"), "From Thu, Dec 24, reopens Mon, Jan 4");
+  assert.equal(when("2026-12-24", "2027-01-04", "2026-12-24", "2027-01-04"), "From today, reopens Mon, Jan 4");
   assert.equal(when("2026-12-24", "2027-01-04", "2026-12-25", "2027-01-04"), "Reopens Mon, Jan 4");
   assert.equal(when("2026-12-24", "2027-01-04", "2027-01-04", "2027-01-04"), "Reopens today");
   assert.equal(when("2026-12-24", "2027-01-05", "2027-01-05", "2027-01-04"), "Until today", "opened yesterday, and something is still named today");
@@ -36,6 +37,7 @@ test("a title does not say Upcoming, and the text does not say the title again",
   assert.deepEqual(say("Upcoming campus closure", "The university will be closed."), ["Campus closure", "The university will be closed."]);
   assert.deepEqual(say("Upcoming scheduled outage of X", "Please note."), ["Outage of X", "Please note."]);
   assert.deepEqual(say("The shop is closed", "The shop is closed. We reopen."), ["The shop is closed", "We reopen."]);
+  assert.deepEqual(say("The gym is closed", "The gym is closed from Dec 24."), ["The gym is closed", "The gym is closed from Dec 24."]);
 });
 
 test("search asks for the notices by their words, alone first and beside others last", () => {

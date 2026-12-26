@@ -5,7 +5,7 @@ import { addDays } from "../../../booking/slots.ts";
 import { academicDay, offSay, type AcademicDates } from "./academic.ts";
 import { hhmm } from "./changed.ts";
 import type { OpenState } from "./closed.ts";
-import { week, type HoursRow, type Said } from "./hours.ts";
+import { campusClock, campusIso, week, type HoursRow, type Said } from "./hours.ts";
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const MONTH = `(?:${MONTHS.join("|")})[a-z]*\\.?`, DATE = "\\d{1,2}(?:st|nd|rd|th)?", AT = / at (\d\d)(\d\d)/;
@@ -29,6 +29,7 @@ function spansOf(line: string, updated: string): Said[] | null {
   const at = m[3] ? +m[3] * 60 + +m[4] : undefined;
   const day: Said["day"] = /^regular/i.test(says) ? "usual" : m[6] ? { open: +m[6] * 60 + +m[7], close: +m[8] * 60 + +m[9] } : "secured";
   if ((typeof day === "object" && day.open >= day.close) || (at !== undefined && day !== "secured")) return null;
+  const note = /\(([^)]*)\)/.exec(line)?.[1];
   let month = -1;
   const out: Said[] = [];
   for (const part of m[2].replace(AT, "").split(/ ?[/&] ?/)) {
@@ -39,7 +40,7 @@ function spansOf(line: string, updated: string): Said[] | null {
     });
     const [from, to = from] = ends;
     if (!from || !to || to < from || ends.length > 2) return null;
-    out.push({ from, to, day, ...(at !== undefined && !out.length && { at }) });
+    out.push({ from, to, day, ...(at !== undefined && !out.length && { at }), ...(note && { note }) });
   }
   return out;
 }
@@ -74,37 +75,45 @@ function daysSay({ from, to, at, doubt }: Said): string {
 }
 const hoursSay = (day: Said["day"]) => (day === "usual" ? "Regular hours" : day === "secured" ? "Closed" : `${hhmm(day.open)}–${hhmm(day.close)}`);
 
-/** The holiday column's days not over by `today`, days in a row with the same hours as one: "Dec 25 – 26", "Closed". */
-export function holidayRows(said: Said[], today: string): { days: string; hours: string }[] {
-  const out: Said[] = [];
+/** The lines with days in a row that say the same as one: "Dec 25/26th Closed". */
+function joined(said: Said[]): Said[] {
+  const out: Said[] = [], same = (s: Said) => `${hoursSay(s.day)} ${s.note ?? ""}`;
   for (const s of said) {
     const last = out.at(-1);
-    if (last && !last.doubt && last.at === undefined && s.at === undefined && !s.doubt && addDays(last.to, 1) === s.from && hoursSay(last.day) === hoursSay(s.day)) out[out.length - 1] = { ...last, to: s.to };
+    if (last && !last.doubt && last.at === undefined && s.at === undefined && !s.doubt && addDays(last.to, 1) === s.from && same(last) === same(s)) out[out.length - 1] = { ...last, to: s.to };
     else out.push(s);
   }
-  return out.filter((s) => s.to >= today).map((s) => ({ days: daysSay(s), hours: hoursSay(s.day) }));
+  return out;
 }
+/** The holiday column's days not over by `today`: "Dec 25 – 26", "Closed"; its notes in brackets stay. */
+export const holidayRows = (said: Said[], today: string): { days: string; hours: string }[] =>
+  joined(said).filter((s) => s.to >= today).map((s) => ({ days: daysSay(s), hours: hoursSay(s.day) + (s.note ? ` (${s.note})` : "") }));
 
 /** Days before a dated line starts from which a card says it. */
 const SOON = 7;
-/** One door's dated day in a few words: none on an ordinary day, or when the state beside it says enough. */
-function wordsOf({ said = [] }: HoursRow, today: string, { state, until }: OpenState): string {
-  // the longest of today's: "Jan 2nd/3rd (Card Access Only)" is inside a longer closure
-  const now = said.filter((x) => x.from <= today && today <= x.to).sort((a, b) => b.to.localeCompare(a.to))[0];
-  if (now && now.day !== "usual" && now.day !== "secured") return "Holiday hours";
-  if (now?.day === "secured" && state === "closed") return now.doubt && !until ? `Until ${md(now.to)}` : "";
-  if (now?.day === "secured" && now.to === today && now.from < today) return `Closed until ${md(now.to)}`;
-  const s = now ?? said.find((x) => x.from > today && x.from <= addDays(today, SOON));
-  if (!s || s.day === "usual") return "";
-  const days = daysSay(s);
-  return s.day === "secured" ? `Closed ${days.replace("From", "from")}` : `${days}: ${hoursSay(s.day)}`;
+/** One door's dated days in a few words: the closure it is in, else the next one, else hours of its own; none on an ordinary day, or
+ *  when the state beside it says when it opens. */
+function wordsOf(row: HoursRow, at: Date, { state, until }: OpenState): string {
+  const today = campusIso(at).slice(0, 10), { min } = campusClock(at), near = joined(row.said ?? []).filter((s) => s.to >= today && s.from <= addDays(today, SOON));
+  const isOn = (s: Said) => s.from < today || (s.from === today && min >= (s.at ?? 0)), closures = near.filter((s) => s.day === "secured");
+  // the longest one: "Jan 2nd/3rd (Card Access Only)" is inside a longer closure
+  const shut = closures.filter(isOn).sort((a, b) => b.to.localeCompare(a.to))[0], next = closures.find((s) => !isOn(s));
+  if (shut) {
+    if (shut.doubt && shut.to === today) return state === "unknown" ? "May still be closed" : "";
+    if (state === "closed" && until) return "";
+    return shut.doubt ? `Closed until ${md(shut.to)}` : state === "closed" ? "" : `Closed ${daysSay(shut)}`;
+  }
+  if (next) return `Closed ${daysSay(next).replace("From", "from")}`;
+  const own = near.find((s) => s.day !== "usual");
+  return !own ? "" : isOn(own) ? "Holiday hours" : `${daysSay(own)}: ${hoursSay(own.day)}`;
 }
 /** What a card adds to a building's state on a day out of the ordinary. unlisted: the list does not say its hours; words: until when it is
  *  closed, a closure or hours of its own in the next days, by door where the doors differ, or why the list has none. */
-export function dayOff(rows: HoursRow[] | undefined, today: string, academic: AcademicDates | null, state: OpenState): { unlisted: boolean; words: string[] } {
-  const unlisted = !!rows?.some((r) => r.dates?.[today] === "unknown");
-  const said = (rows ?? []).flatMap((r) => { const say = wordsOf(r, today, state); return say ? [{ door: r.door, say }] : []; });
-  const lines = [...new Set(said.map((x) => x.say))], words = lines.length < 2 && said.length === (rows ?? []).length ? lines : said.map(({ door, say }) => (door ? `${door}: ${say}` : say));
+export function dayOff(rows: HoursRow[] | undefined, at: Date, academic: AcademicDates | null, state: OpenState): { unlisted: boolean; words: string[] } {
+  const today = campusIso(at).slice(0, 10), unlisted = !!rows?.some((r) => r.dates?.[today] === "unknown");
+  const said = (rows ?? []).map((r) => ({ door: r.door, say: wordsOf(r, at, state) })), all = new Set(said.map((x) => x.say));
+  // "Closed" is the state's own word
+  const words = all.size > 1 ? said.flatMap(({ door, say }) => (say ? [door ? `${door}: ${say}` : say] : [])) : [...all].filter(Boolean).map((x) => (state.state === "closed" ? x.replace("Closed until", "Until") : x));
   return { unlisted, words: words.length || !unlisted ? words : [offSay(academicDay(academic, today))].filter(Boolean) };
 }
 /** Whether a row's holiday column is still worth reading on `today`: some of its days are to come, or it is not understood. */

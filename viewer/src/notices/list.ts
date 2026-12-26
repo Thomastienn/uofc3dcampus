@@ -26,13 +26,13 @@ export const listed = (f: NoticesFile | null, today: string, place?: string): Li
 export function noticeWhen({ from, to, reopens }: Notice, today: string): string {
   const end = reopens && reopens >= today ? `reopens ${reopens === today ? "today" : dayText(reopens)}` : `until ${to === today ? "today" : dayText(to)}`;
   if (from && from === to) return from === today ? "Today" : dayText(from);
-  return from && from > today ? `From ${dayText(from)}, ${end}` : end[0].toUpperCase() + end.slice(1);
+  return from && from >= today ? `From ${from === today ? "today" : dayText(from)}, ${end}` : end[0].toUpperCase() + end.slice(1);
 }
 
 /** The title without "Upcoming", which the line under it says better, and the text without a first sentence that is the title again. */
 export function noticeSay({ title, text }: Notice): { title: string; text: string } {
   const short = title.replace(/^Upcoming (scheduled )?/i, "");
-  return { title: short[0].toUpperCase() + short.slice(1), text: text.startsWith(title) ? text.slice(title.length).replace(/^[\s.!:]+/, "") : text };
+  return { title: short[0].toUpperCase() + short.slice(1), text: text.startsWith(title) && /^[.!?:]\s/.test(text.slice(title.length)) ? text.slice(title.length + 1).trim() : text };
 }
 
 const ASK = ["notices", "announcements", "closed", "closures"];

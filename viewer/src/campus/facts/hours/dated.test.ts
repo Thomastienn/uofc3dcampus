@@ -63,27 +63,32 @@ test("a university closure the list has no word for is unknown, unless the week 
   assert.equal(say([read(row("anything", undefined, undefined), undefined, closures)], "2027-02-15T10:00"), "unknown", "an unread column too");
 });
 
-test("a card says until when it is closed, what comes in the next week, by door where they differ, and why a day is not listed", () => {
-  const ad = [read(row("Secured Dec 24th at 1200 - Jan 4th"), undefined, closureDays(academic))];
-  const words = (rows: HoursRow[], today: string, closed = false, until: Date | null = null) => dayOff(rows, today, academic, { state: closed ? "closed" : "open", until });
-  assert.deepEqual(words(ad, "2026-12-16"), { unlisted: false, words: [] });
-  for (const d of ["2026-12-17", "2026-12-24"]) assert.deepEqual(words(ad, d).words, ["Closed from Dec 24, 12:00 until Jan 4"], d);
-  for (const d of ["2026-12-24", "2026-12-25"]) assert.deepEqual(words(ad, d, true), { unlisted: false, words: ["Until Jan 4"] }, d);
-  assert.deepEqual(words(ad, "2027-01-04"), { unlisted: true, words: ["Closed until Jan 4"] });
-  assert.deepEqual(words(ad, "2027-02-15"), { unlisted: true, words: ["Family Day, university closed"] });
-  assert.deepEqual(words([...ad, ...ad], "2026-12-25", true).words.length, 1);
-  assert.deepEqual(words([read(row("Secured Dec 25th", undefined, undefined, "North")), read(row("Dec 26th 0800 - 1200", undefined, undefined, "South"))], "2026-12-24").words, ["North: Closed Dec 25", "South: Dec 26: 08:00–12:00"]);
-  const doors = [read(row("Regular Hours Dec 28th", undefined, undefined, "Main")), read(row("Secured Dec 24th at 1200 - Jan 4th", undefined, undefined, "Child care"))];
-  assert.deepEqual([words(doors, "2026-12-26", true, new Date()).words, words(doors, "2026-12-28").words], [[], ["Child care: Closed from Dec 24, 12:00 until Jan 4"]], "one door opens again sooner");
-  const tfdl = [read(row("Secured Dec 24th at 1200 - Jan 4th (No Access)\nJan 2nd/3rd (Card Access Only)"))];
-  assert.deepEqual(words(tfdl, "2027-01-02", true).words, ["Until Jan 4"], "the longer closure around it");
-  assert.deepEqual(["2027-01-04", "2027-01-05"].map((d) => holidayAhead(ad[0], d)), [true, false]);
+test("a card says a closure ahead, until when the one it is in lasts, by door where they differ, and why a day is not listed", () => {
+  const doors = (...rows: HoursRow[]) => (iso: string) => { const at = fromCampusIso(iso); return dayOff(rows, at, academic, stateAt(rows, at)); };
+  const ad = doors(read(row("Secured Dec 24th at 1200 - Jan 4th"), undefined, closureDays(academic)));
+  assert.deepEqual(ad("2026-12-16T10:00"), { unlisted: false, words: [] });
+  for (const t of ["2026-12-17T10:00", "2026-12-24T05:00", "2026-12-24T11:59"]) assert.deepEqual(ad(t).words, ["Closed from Dec 24, 12:00 until Jan 4"], t);
+  for (const t of ["2026-12-24T12:00", "2026-12-25T10:00", "2027-01-03T23:00"]) assert.deepEqual(ad(t), { unlisted: false, words: ["Until Jan 4"] }, t);
+  assert.deepEqual(ad("2027-01-04T10:00"), { unlisted: true, words: ["May still be closed"] }, "the list does not say if it opens that day");
+  assert.deepEqual(ad("2027-02-15T10:00"), { unlisted: true, words: ["Family Day, university closed"] });
+
+  const cdc = doors(read(row("Secured Dec 25th - 27th\nRegular Hours Dec 28th - 31st\nSecured Jan 1st - 3rd", undefined, undefined, "Main")), read(row("Secured Dec 24th at 1200 - Jan 4th", undefined, undefined, "Child care")));
+  assert.deepEqual(cdc("2026-12-26T10:00").words, [], "the state says when the first door opens");
+  assert.deepEqual(cdc("2026-12-29T10:00").words, ["Main: Closed from Jan 1 until Jan 3", "Child care: Closed until Jan 4"]);
+
+  const hmrb = doors(read(row("Dec 29th - 31st 0630 - 1900\nSecured Jan 1st - Jan 4th")));
+  for (const t of ["2026-12-30T10:00", "2026-12-31T20:00"]) assert.deepEqual(hmrb(t).words, ["Closed from Jan 1 until Jan 4"], "a closure ahead goes before today's own hours");
+
+  const kn = doors(read(row("Dec 25/26th Closed\nDec 27th - 29th 0800 - 1830")));
+  assert.deepEqual(["2026-12-24T10:00", "2026-12-26T10:00", "2026-12-28T10:00"].map((t) => kn(t).words), [["Closed Dec 25 – 26"], [], ["Holiday hours"]]);
+  const tfdl = doors(read(row("Secured Dec 24th at 1200 - Jan 4th (No Access)\nJan 2nd/3rd (Card Access Only)")));
+  assert.deepEqual(tfdl("2027-01-02T10:00").words, ["Until Jan 4"], "the longer closure around it");
 });
 
-test("the holiday column in rows like the week's, without the days gone by", () => {
-  const kn = read(row("Dec 24th 0600 - 1200\nDec 25/26th Closed\nDec 27th - 29th 0800 - 1830\nJan 1st 0630 - 1945"));
-  assert.deepEqual(holidayRows(kn.said!, "2026-12-25").map((r) => `${r.days} ${r.hours}`), ["Dec 25 – 26 Closed", "Dec 27 – 29 08:00–18:30", "Jan 1 06:30–19:45"]);
-  assert.deepEqual(rowsSay(read(row("Secured Dec 24th at 1200 - Jan 4th"))), ["From Dec 24, 12:00 until Jan 4 Closed"]);
-  assert.deepEqual([dayOff([kn], "2026-12-28", academic, { state: "open", until: null }).words, dayOff([kn], "2026-12-26", academic, { state: "closed", until: null }).words], [["Holiday hours"], []], "the state beside it says the hours, or when it opens");
+test("the holiday column in rows like the week's, with its notes and without the days gone by", () => {
+  const rows = (holiday: string) => holidayRows(read(row(holiday)).said!, "2026-12-25").map((r) => `${r.days} ${r.hours}`);
+  assert.deepEqual(rows("Dec 24th 0600 - 1200\nDec 25/26th Closed\nDec 27th - 29th 0800 - 1830\nJan 1st 0630 - 1945"), ["Dec 25 – 26 Closed", "Dec 27 – 29 08:00–18:30", "Jan 1 06:30–19:45"]);
+  assert.deepEqual(rows("Secured Dec 24th at 1200 - Jan 4th (No Access)\nJan 2nd/3rd (Card Access Only)"), ["From Dec 24, 12:00 until Jan 4 Closed (No Access)", "Jan 2 – 3 Closed (Card Access Only)"]);
+  const ad = read(row("Secured Dec 24th at 1200 - Jan 4th"));
+  assert.deepEqual(["2027-01-04", "2027-01-05"].map((d) => holidayAhead(ad, d)), [true, false]);
 });
-const rowsSay = (r: HoursRow) => holidayRows(r.said!, "2026-12-25").map((x) => `${x.days} ${x.hours}`);

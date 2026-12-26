@@ -12,8 +12,8 @@ export interface HoursRow {
 }
 
 /** Days the holiday column gives hours of their own. at: the minute the first of them closes, open till then as usual; doubt: the list does not say
- *  whether `to` is still one of them. */
-export interface Said { from: string; to: string; day: Day | "usual"; at?: number; doubt?: true }
+ *  whether `to` is still one of them; note: its words in brackets. */
+export interface Said { from: string; to: string; day: Day | "usual"; at?: number; doubt?: true; note?: string }
 
 /** A day's hours in minutes from midnight, or secured (card access only) all day. */
 export type Day = { open: number; close: number } | "secured";

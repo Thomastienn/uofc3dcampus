@@ -8,7 +8,7 @@ hours     the whole current hours list by our building id, the rows build_buildi
 sources   per page of PAGES the paragraphs that announce something: a notice word (closed, outage, ...) and a date, not
           over yet. title and text as printed; from and to: the first and last day the words name;
           no from when they name only an end ("we will reopen January 4th"): the page does not say since when;
-          reopens: the first day it says things open again
+          reopens: the day it says things open again, when it says one day for all
 A notice with no date is left out: when it ends would be a guess. Emergency alerts are not read: a late copy is worse than none.
 A page that fails keeps the notices DIR/notices.json had, with the day they were read, and the script exits 1 at the end.
 """
@@ -47,7 +47,7 @@ DATE = re.compile(r"\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June
                   r"(?:\s*(?:[-–—/&]|to|and|through|until)\s*(\d{1,2})(?!\d|:|\s*(?:[ap]\.?m|noon))(?:st|nd|rd|th)?)?(?:[,\s]+(20\d\d))?\b")
 
 # before a notice's only date: that day is when it ends
-REOPENS = re.compile(r"\bre-?open\w*\b[^.!?\n]*?" + DATE.pattern.replace(r"\b(Jan", r"\b(?P<month>Jan", 1), re.I)
+REOPENS = re.compile(r"(?<!not )(?<!n.t )\bre-?open\w*\b[^.!?\n]*?" + DATE.pattern.replace(r"\b(Jan", r"\b(?P<month>Jan", 1), re.I)
 UNTIL = re.compile(r"\b(until|till|through|re-?open\w*)\b[^.!?\n]*$", re.I)
 
 
@@ -144,8 +144,8 @@ def notices(blocks, today, place=None):
             title, head = head or own_title(text), None
             if days[-1] >= today:
                 ends = len(days) == 1 and UNTIL.search(words[:DATE.search(words).start()])
-                again = REOPENS.search(words)
-                again = again and next((d for d in days if (d.month, d.day) == (MONTHS.index(again["month"][:3].title()) + 1, int(again[2]))), None)
+                again = {(MONTHS.index(m["month"][:3].title()) + 1, int(m[2])) for m in REOPENS.finditer(words)}
+                again = len(again) == 1 and next((d for d in days if (d.month, d.day) in again), None)
                 out.append({"title": title, "text": text, **({} if ends else {"from": str(days[0])}), "to": str(days[-1]), **({"reopens": str(again)} if again else {}), **({"place": place} if place else {})})
     return out
 

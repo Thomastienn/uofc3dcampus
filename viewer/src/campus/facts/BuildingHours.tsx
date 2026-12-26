@@ -48,7 +48,7 @@ export const OwnWords = ({ words }: { words: string[] }) => words.map((x) => <Te
 /** The building card's first line: open, closing soon or closed, with the schedule by entrance and its caveats a tap away. lib: the
  *  library's live hours for the building, which win over Campus Security's for today; its `body` goes first in the fold. */
 export function BuildingHours({ rows, listed, at, state, lib }: { rows: HoursRow[]; listed?: string; at: Date; state: OpenState; lib?: { state: OpenState & { say?: string }; body: ReactNode } }) {
-  const today = campusIso(at).slice(0, 10), { unlisted, words } = dayOff(rows, today, ui.get().academic, state), { day } = campusClock(at);
+  const today = campusIso(at).slice(0, 10), { unlisted, words } = dayOff(rows, at, ui.get().academic, state), { day } = campusClock(at);
   const look = openLook(lib?.state ?? state, at) ?? { tone: "neutral" as const, say: unlisted ? "Hours not listed today" : "Building hours" };
   // the holiday column is read and still says something of the days to come
   const holidays = rows.every((r) => r.said) && rows.some((r) => holidayAhead(r, today));
