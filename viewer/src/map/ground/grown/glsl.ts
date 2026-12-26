@@ -5,9 +5,9 @@ import { seasonU, SWAY } from "../../../life/nature/trees.ts";
 import { GONE, grownU } from "./band.ts";
 
 /** A branch is drawn while its half thickness is over this share of the distance: under a pixel then. Nearer than NEAR m, all are. */
-const CUT = 0.00026, NEAR = 14;
+const CUT = 0.00013, NEAR = 18;
 /** Share of the cards drawn at a distance d: all to FULL m, then fewer and larger, never under LEAST. */
-const FULL = 20, FALL = 1.15, LEAST = 0.17;
+const FULL = 26, FALL = 1.1, LEAST = 0.25;
 export const cutAt = (d: number) => (d < NEAR ? 0 : d * CUT);
 export const shareAt = (d: number) => Math.min(1, Math.max(LEAST, (FULL / Math.max(d, 1)) ** FALL));
 
@@ -22,7 +22,7 @@ export const WOOD_VERTEX = `#include <begin_vertex>
 { ${PLACE}
   // a twig thins to nothing before the next step leaves it out, and one still there is never too thin to see
   float cut = away < ${NEAR.toFixed(1)} ? 0.0 : away * ${CUT}, thick = rad * size;
-  transformed += normal * rad * (smoothstep(cut, 1.6 * cut + 1e-5, thick) * max(1.0, away * 0.0003 / thick) - 1.0);
+  transformed += normal * rad * (smoothstep(cut, 1.6 * cut + 1e-5, thick) * max(1.0, away * 0.00025 / thick) - 1.0);
   { ${SWAY}
   }
 }`;

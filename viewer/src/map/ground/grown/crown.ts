@@ -35,6 +35,9 @@ export function crownOf(geo: THREE.BufferGeometry): Crown {
   return {
     y0, y1, top, trunk: trunk / 1.25, wide: Math.max(...spots.map(([x, , z]) => Math.hypot(x, z)), 0), reach: reachOf(spots, y0, Math.max(0.1, y1 - y0)),
     leaf: leaf[3] ? mean(leaf) : [0.1, 0.2, 0.05], fruit: fruit[3] ? mean(fruit) : null,
-    bark: (y) => bands[Math.min(BANDS - 1, Math.max(0, Math.floor((y / top) * BANDS)))],
+    bark(y) {
+      const at = Math.min(BANDS - 1.001, Math.max(0, (y / top) * BANDS - 0.5)), i = Math.floor(at);
+      return [0, 1, 2].map((k) => bands[i][k] + (at - i) * (bands[i + 1][k] - bands[i][k])) as Rgb;
+    },
   };
 }

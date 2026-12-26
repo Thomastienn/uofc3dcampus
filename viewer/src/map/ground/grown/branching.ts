@@ -5,17 +5,25 @@ import type { Crown } from "./crown.ts";
 import type { Habit } from "./habits.ts";
 import { add, cross, dot, Skeleton, stubs, trunk, turn, unit, type V3 } from "./skeleton.ts";
 
-/** Spots of free room a crown is filled with, and a tip's half thickness (m). */
-const ROOM = 1150, TIP = 0.0055;
+/** Spots of free room a crown is filled with, the clumps they gather in, and a tip's half thickness (m). */
+const ROOM = 1150, CLUMPS = 20, TIP = 0.0055;
 
 export function* branching(c: Crown, h: Habit, r: () => number): Steps<Skeleton> {
   const s = new Skeleton(), span = c.y1 - c.y0;
   // free room: thick near the crown's outside, where the light is
-  const spots: V3[] = [];
+  const spots: V3[] = [], { clumps } = s;
+  // gathered in clumps, with darker gaps and sky between them, as crowns are
+  for (let k = 0; clumps.length < CLUMPS && k < 2000; k++) {
+    const t = 0.06 + 0.88 * r(), a = r() * 6.283, d = c.reach(t, a) * (0.35 + 0.5 * r()), q: V3 = [d * Math.cos(a), c.y0 + span * t, d * Math.sin(a)];
+    const apart = 1.5 * Math.cbrt((span * c.wide ** 2) / CLUMPS) * (1 - k / 2500);
+    if (clumps.every((o) => Math.hypot(...add(o, q, -1)) > apart)) clumps.push(q);
+  }
+  const lobe = 0.86 * Math.cbrt((span * c.wide ** 2) / CLUMPS);
   let tried = 0;
   while (spots.length < ROOM && tried++ < ROOM * 60) {
     const x = (2 * r() - 1) * c.wide, z = (2 * r() - 1) * c.wide, t = r(), R = c.reach(t, Math.atan2(z, x)) * 0.94, out = Math.hypot(x, z) / R;
-    if (out < 1 && r() < 0.22 + 0.78 * Math.max(out, 2 * t - 1) ** 2) spots.push([x, c.y0 + span * (0.03 + 0.95 * t), z]);
+    const q: V3 = [x, c.y0 + span * (0.03 + 0.95 * t), z];
+    if (out < 1 && r() < 0.22 + 0.78 * Math.max(out, 2 * t - 1) ** 2 && (r() < 0.05 || clumps.some((o) => Math.hypot(...add(o, q, -1)) < lobe))) spots.push(q);
   }
   const volume = (tried > 0 ? spots.length / tried : 0) * 4 * c.wide ** 2 * span * 1.6, gap = Math.cbrt(volume / spots.length) * (h.open ?? 1), step = gap * 0.42, kill = gap * 0.85;
   // the trunk, and its leader on through the crown
@@ -60,7 +68,7 @@ export function* branching(c: Crown, h: Habit, r: () => number): Steps<Skeleton>
     if (f >= 0) (load[f] += load[i]), (child[f] < 0 || load[i] > load[child[f]]) && (child[f] = i);
   }
   const e = Math.log(Math.max(...s.from.map((f, i) => (f < 0 ? load[i] : 0)))) / Math.log(c.trunk / Math.sqrt(stems) / TIP);
-  for (let i = 0; i < n; i++) s.r[i] = Math.min(TIP * load[i] ** (1 / e), i < trunkEnd ? c.trunk : 0.62 * c.trunk);
+  for (let i = 0; i < n; i++) s.r[i] = Math.min(TIP * load[i] ** (1 / e), (i < trunkEnd ? 0.92 : 0.6) * c.trunk) * (i < trunkEnd ? 1 - 0.28 * Math.min(1, s.p[i][1] / fork) : 1);
   for (let k = 0; k < 2; k++)
     for (let i = trunkEnd; i < n; i++) if (child[i] >= 0) s.p[i] = [0, 1, 2].map((q) => 0.5 * s.p[i][q] + 0.25 * (s.p[s.from[i]][q] + s.p[child[i]][q])) as V3;
   yield;

@@ -69,17 +69,17 @@ export function woodMaterial(bark: THREE.Texture) {
       vec2 spot = vec2(vBark.x * 0.31 + vTreeSeed * 7.0, vBark.y * 0.13 + vUpY * 0.05);
       float patchy = lifeN(spot).r, fleck = lifeN(spot * 5.3 + 0.37).g;
       vec3 wood = vTint.rgb * vTint.rgb * mix(1.0, 0.86 + 0.3 * vTreeSeed, 1.0);
-      wood *= mix(1.0, 2.0 * bark.b, 0.85 * fine) * mix(1.0, mix(0.42, 1.25, smoothstep(0.2, 0.62, bark.a)), big);
+      wood *= mix(1.0, 2.0 * bark.b, 0.85 * fine) * mix(1.0, mix(0.45, 1.2, smoothstep(0.2, 0.62, bark.a)), big);
       wood *= mix(0.8, 1.2, smoothstep(0.35, 0.65, patchy));
       wood = mix(wood, dot(wood, vec3(0.4, 0.5, 0.1)) * vec3(1.02, 1.1, 0.86), 0.5 * big * smoothstep(0.5, 0.68, fleck));
-      wood *= mix(0.62, 1.0, smoothstep(0.0, 0.7, vUpY)) * 1.35;
+      wood *= mix(0.62, 1.0, smoothstep(0.0, 0.7, vUpY)) * 1.9;
       diffuseColor.rgb = wood;
       if (lifeSnowy > 0.0) {
         float up = inverseTransformDirection(smoothN, viewMatrix).y;
         // along the tops, broken here and there, and blown into the cracks of the west side
-        float lies = smoothstep(0.3, 0.6, up + 0.45 * (fleck - 0.5) + 0.25 * (bark.a - 0.5) * big);
+        float lies = smoothstep(0.42, 0.7, up + 0.45 * (fleck - 0.5) + 0.25 * (bark.a - 0.5) * big);
         float blown = 0.55 * big * smoothstep(0.5, 0.9, -inverseTransformDirection(smoothN, viewMatrix).x + 0.7 * (patchy - 0.5)) * smoothstep(0.55, 0.3, bark.a);
-        float foot = smoothstep(0.32, 0.04, vUpY - 0.2 * patchy);
+        float foot = 0.9 * smoothstep(0.1, 0.0, vUpY - 0.25 * (fleck - 0.3));
         diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, lifeSnowy * max(max(lies, blown), foot));
         normal = normalize(mix(normal, smoothN, lies));
       }`);

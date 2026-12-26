@@ -8,7 +8,7 @@ import { cutAt, shareAt } from "./glsl.ts";
 import type { Grown } from "./grow.ts";
 
 /** m the eye moves before the copies pick again how much of them is drawn, and the distances (m) those amounts are for. */
-const STEP = 3, STEPS = [14, 20, 28, 38, 50, 64, BAND[0] - STEP, BAND[1] + STEP];
+const STEP = 3, STEPS = [18, 23, 28, 38, 50, 64, BAND[0] - STEP, BAND[1] + STEP];
 
 /** BatchedMesh's list of what it holds: a part of a geometry is one more entry over the same vertices (recheck on a three upgrade). */
 interface Internals { _geometryInfo: { count: number; start: number; boundingSphere: THREE.Sphere | null }[]; _geometryCount: number }

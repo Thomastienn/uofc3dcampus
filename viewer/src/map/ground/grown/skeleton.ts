@@ -17,6 +17,8 @@ export interface Card { p: V3; along: V3; side: V3; long: number; wide: number; 
 
 export class Skeleton {
   p: V3[] = []; from: number[] = []; r: number[] = []; cards: Card[] = [];
+  /** Middles of the clumps a crown's leaves gather in. */
+  clumps: V3[] = [];
   /** A point joined to point `from` (-1: the root); its number. */
   grow(p: V3, from: number, r = 0) {
     this.p.push(p), this.from.push(from), this.r.push(r);

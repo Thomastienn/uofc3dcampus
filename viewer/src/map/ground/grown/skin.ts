@@ -43,7 +43,7 @@ export function* wood(s: Skeleton, c: Crown, h: Habit, r: () => number, model?: 
         for (let i = 0; i <= sides; i++) {
           const t = (i / sides) * 6.283, o = add([side[0] * Math.cos(t), side[1] * Math.cos(t), side[2] * Math.cos(t)], over, Math.sin(t));
           // the trunk swells into its roots, and is never quite round
-          const foot = f < 0 ? 1 + (0.32 + 0.3 * Math.cos(lobes * t + phase)) * Math.exp(-p[1] / 0.28) + 0.035 * Math.cos(2 * t + phase + p[1]) + 0.025 * Math.cos(5 * t - p[1] * 1.3) : 1;
+          const foot = f < 0 ? 1 + (0.2 + 0.13 * Math.cos(lobes * t + phase)) * Math.exp(-p[1] / 0.4) + 0.035 * Math.cos(2 * t + phase + p[1]) + 0.025 * Math.cos(5 * t - p[1] * 1.3) : 1;
           pos.push(...add(p, o, R * foot)), nor.push(...o), rad.push(R), skin.push((i / sides) * round, along);
           col.push(root(tint[0]), root(tint[1]), root(tint[2]), byte(row / 4));
         }
@@ -101,7 +101,13 @@ export function leaves(s: Skeleton, c: Crown, h: Habit, evergreen: boolean, r: (
     const mid = add(p, along, long / 2), t = Math.min(1, Math.max(0, (mid[1] - c.y0) / span)), flat = Math.hypot(mid[0], mid[2]), out = Math.min(1, flat / c.reach(t, Math.atan2(mid[2], mid[0])));
     const cone = !!h.whorl, face = unit(cross(side, along)), sky = face[1] < 0 ? -1 : 1;
     const crown: V3 = unit(cone ? [mid[0] / (flat || 1), 0.55, mid[2] / (flat || 1)] : [(mid[0] / (flat || 1)) * out, 1.7 * t - 0.45, (mid[2] / (flat || 1)) * out]);
-    const e = unit(add([crown[0] * 0.75, crown[1] * 0.75, crown[2] * 0.75], face, 0.55 * sky)), open = byte(Math.min(1, 0.12 + 0.6 * out ** 2.2 + 0.35 * t * t));
+    let clump: V3 = [0, 0, 0], least = Infinity;
+    for (const o of s.clumps) {
+      const v = add(mid, o, -1), d = Math.hypot(...v);
+      if (d < least) (least = d), (clump = unit(v));
+    }
+    if (least < Infinity) for (const k of [0, 1, 2]) crown[k] = 0.55 * crown[k] + 0.8 * clump[k]; // each clump is lit as one
+    const e = unit(add([crown[0] * 0.65, crown[1] * 0.65, crown[2] * 0.65], face, 0.75 * sky)), open = byte(Math.min(1, 0.12 + 0.6 * out ** 2.2 + 0.35 * t * t) * (0.8 + 0.3 * clump[1]));
     for (let q = 0; q < 4; q++) {
       const x = q === 1 || q === 2 ? 1 : 0, y = q > 1 ? 1 : 0, j = 4 * i + q, corner = add([along[0] * long * y, along[1] * long * y, along[2] * long * y], side, wide * (x - 0.5));
       pos.set(p, 3 * j);
