@@ -30,7 +30,6 @@ from predict import tens
 OUT = data.DATA / "busy.json"
 DAYS = ["Mo", "Tu", "We", "Th", "Fr"]
 FULL = .85  # students to seats, where only the students are known
-SINCE = {"NRSG": "NURS"}  # a subject's code in the 2017 class search
 ALIKE, STRAIGHT = 1.25, .25  # how much two pieces' people may differ in one line; metres a line may be off its hall
 WIDE = (150, 400)  # people passing at its busiest from which a hall's line is wider
 
@@ -53,21 +52,11 @@ def rows(sections):
     return out, first.isoformat(), last.isoformat()
 
 
-def searched():
-    """{subject: {building: share of its classes}} in the class searches of 2016 and 2017."""
-    seen = collections.defaultdict(collections.Counter)
-    for f in sorted(past_lists.PAGES.glob("search_*.tsv")):
-        for line in f.read_text().splitlines():
-            subject, *_, room = line.split("\t")
-            seen[subject][room.split()[0]] += 1
-    return {s: past_lists.share(n) for s, n in seen.items()}
-
-
 def past_of(sections):
-    """[{building: chance}] of each section by its course's past, or by its subject's in the class searches where no list has it; {} for neither."""
-    kept, once = past_lists.past_rows(), searched()
+    """[{building: chance}] of each section by its course's past, or else its subject's; {} for neither."""
+    kept = past_lists.past_rows()
     guess = past_lists.by_both(past_lists.by_record(kept), past_lists.by_model(kept))(past_lists.history(kept), past_lists.NEWEST)
-    return [guess(s["subject"], s["number"], s["component"]) or once.get(SINCE.get(s["subject"], s["subject"]), {}) for s in sections]
+    return [guess(s["subject"], s["number"], s["component"]) for s in sections]
 
 
 def lines(ways, halls):

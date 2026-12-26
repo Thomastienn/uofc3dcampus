@@ -33,9 +33,11 @@ LAB_HALF_LIFE, WORTH = 1, (5, 3, 4)
 NEWEST = "w23"  # the last term with every department's list
 BUSINESS = {"ACCT", "BTMA", "ENTI", "FNCE", "MGIS", "MGST", "MKTG", "OBHR", "OPMA", "REAL", "RMIN", "SCMA", "SGMA"}
 BUSINESS_FROM, BUSINESS_IN = "w23", ["SH", "MTH"]
-NOWHERE = {"TBA", "WEB", "OFF", "ONLINE", "NO", "REMOTE"}
-# term guessed -> the latest term known to the rule
+NOW = {"NURS": "NRSG"}  # a subject's code today, where its courses were numbered anew
+NOWHERE = {"TBA", "WEB", "OFF", "ONLINE", "NO", "REMOTE", "UCQ"}  # UCQ: the campus in Qatar
+# term guessed -> the latest term known to the rule; EARLY gives the odds of a subject with no past from RECENT on
 FAR = {"f22": "f18", "w23": "w19", "f23": "f19", "w24": "w20"}
+EARLY, RECENT = dict.fromkeys(FAR, "f17"), "w22"
 AWAY = {"f20", "w21"}  # hardly any class met on campus
 
 COURSE = re.compile(r'class="uofc-row-expander">([A-Z]{2,5}) ([\d.]+[A-Z]*) - ')
@@ -264,23 +266,33 @@ def compare(rows, ways, kinds):
 
 
 def past_rows():
-    """{(term, subject, number, kind, section): its buildings} of every kept list, renamed courses under today's code too."""
-    rows, catalog = {}, json.loads((DATA / "courses.json").read_text())["courses"]
+    """{(term, subject, number, kind, section): its buildings} of every kept list, and of the class search for a subject whose list of the
+    term is missing; renamed courses under today's code too."""
+    rows, searched, catalog = {}, collections.defaultdict(set), json.loads((DATA / "courses.json").read_text())["courses"]
     names = {c["subjectName"].lower(): c["subject"] for c in catalog if c.get("subjectName")}
     for f in sorted(PAGES.glob("*.html")):
         page = f.read_text(errors="replace")
         names |= {html.unescape(n).lower(): code for code, n in HEADING.findall(page)}
         for *section, places in parse(page):
             rows[(f.stem.split("_")[1], *section)] = places
-    return carry(rows, renamed(catalog, names))
+    listed = {(term, subject) for term, subject, *_ in rows}
+    for f in sorted(PAGES.glob("search_*.tsv")):
+        for line in f.read_text().splitlines():
+            (*section, room), term = line.split("\t"), f.stem.split("_")[1]
+            if (term, section[0]) not in listed and not room.startswith("TBA"):
+                searched[(term, *section)].add(room.split()[0])
+    rows = carry(rows | {k: frozenset(places) for k, places in searched.items()}, renamed(catalog, names))
+    # not under its old number, which can be another course now
+    return rows | {(term, NOW[subject], number + "-", *rest): places for (term, subject, number, *rest), places in rows.items() if subject in NOW}
 
 
 def main():
     rows = past_rows()
     record, model = by_record(rows), by_model(rows)
     both = by_both(record, model)
-    far = [(term, kind, x, right) for term, kind, _, _, x, right in replay(rows, FAR, both)]
-    table = {k: bands([(x, right) for _, kind, x, right in far if kind == k]) for k in sorted({k for _, k, _, _ in far})}
+    far, early = ([(term, kind, x, right) for term, kind, _, _, x, right in replay(rows, terms, both)] for terms in (FAR, EARLY))
+    table, older = ({k: bands([(x, right) for _, kind, x, right in f if kind == k]) for k in sorted({k for _, k, _, _ in f})} for f in (far, early))
+    newest = {subject: term for term, subject, *_ in sorted(rows, key=lambda row: order(row[0]))}
 
     tested = hold(far)
     school = {t: [sum(bool(p & set(BUSINESS_IN)) for p in ps), len(ps)] for t in ("w23", "f23", "w24")
@@ -295,16 +307,17 @@ def main():
                 continue
             subject, number, kind = s["subject"], s["number"], s["component"]
             by, terms = past_of(past, subject, number, kind)
+            old = order(newest.get(subject, RECENT)) < order(RECENT)
             if subject in BUSINESS and kind == "LEC":
                 by, at = "school", [{"in": BUSINESS_IN, "pct": tens(school["w24"][0] / school["w24"][1])}]
             else:
                 chance = likely(subject, number, kind) if group(kind) in table else {}
-                rate = {b: odds(table[group(kind)], x) for b, x in chance.items()}
+                rate = {b: odds((older if old else table)[group(kind)], x) for b, x in chance.items()}
                 best = sorted(rate, key=lambda b: (-rate[b], -chance[b], b))[:3]
                 at = [{"in": [b], "pct": tens(rate[b])} for i, b in enumerate(best) if i == 0 or tens(rate[b])]
             given[f.stem, kind, at[0]["pct"] if at else None] += 1
             if at:
-                row = {"at": at, "by": by} | ({"terms": len(terms), "last": name(max(terms, key=order))} if by == "course" else {})
+                row = {"at": at, "by": by} | ({"terms": len(terms), "last": name(max(terms, key=order))} if by == "course" else {}) | ({"old": name(newest[subject])} if old else {})
                 courses.setdefault(f"{subject} {number}", {})[kind] = row
     captured = sorted(p.read_text(errors="replace")[5:13] for p in PAGES.glob("*.html"))
     iso = lambda d: f"{d[:4]}-{d[4:6]}-{d[6:]}"
@@ -313,16 +326,20 @@ def main():
         "fetched": datetime.date.fromtimestamp(max(p.stat().st_mtime for p in PAGES.glob("*.html"))).isoformat(),
         "credits": [{
             "what": "Where classes met from winter 2015 to winter 2024, behind the guesses of a class's building",
-            "source": "University of Calgary department course lists, kept by the Internet Archive's Wayback Machine",
-            "url": "https://web.archive.org/web/2023/https://contacts.ucalgary.ca/info/cpsc/courses/w23"}],
+            "source": "University of Calgary department course lists, kept by the Internet Archive's Wayback Machine, and a copy of its class search from 2017",
+            "url": "https://web.archive.org/web/2023/https://contacts.ucalgary.ca/info/cpsc/courses/w23"}, {
+            "what": "Where classes met in winter 2016 and fall 2017, for subjects with no list of those terms",
+            "source": "University of Calgary class search, as a student copied it in 2017",
+            "url": "https://github.com/ttoocs/uofc-scraper"}],
         "note": "Guesses, not facts: the university does not publish where a class meets. pct is how often guesses like it were right on past terms.",
         "captured": [iso(captured[0]), iso(captured[-1])],
         "tested": tested,
         "courses": dict(sorted(courses.items())),
     }, separators=(",", ":")) + "\n")
     print("odds given -> how often right, 4 years ahead, each term by the others:")
-    for k, by_odds in tested.items():
-        print(" ", k, "  ".join(f"{p}%: {100 * r / n:.0f}% of {n}" for p, (r, n) in by_odds.items()))
+    for way, by_kind in (("", tested), ("from fall 2017 ", hold(early))):
+        for k, by_odds in by_kind.items():
+            print(" ", way + k, "  ".join(f"{p}%: {100 * r / n:.0f}% of {n}" for p, (r, n) in by_odds.items()))
     compare(rows, {"hand rule": record, "model": model, "both": both}, table)
     print("business lectures in either building:", school)
     for t, k in sorted({c[:2] for c in given}):
