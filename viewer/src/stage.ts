@@ -12,7 +12,7 @@ import { lightGround } from "./lighting/look";
 import { mats } from "./mesh";
 import { AMBIENT_MS, readPhone, type Graphics, type Level } from "./quality";
 import { sunShadows } from "./lighting/shadows";
-import { bakeSky, cloudySky } from "./lighting/sky";
+import { bakeSky, clearSky } from "./lighting/sky";
 import { softMoves } from "./softMoves";
 import { graphicsSetting } from "./ui/settings/graphics";
 import type { ModelKind } from "./ui/settings/models";
@@ -80,8 +80,8 @@ export function stage(app: HTMLElement) {
   skyCtx.fillRect(0, 0, 2, 256);
   const skyTex = new THREE.CanvasTexture(sky);
   skyTex.colorSpace = THREE.SRGBColorSpace;
-  // scenery off (very low) keeps the flat gradient; the rest get clouds (setGraphics swaps them)
-  const clouds = cloudySky();
+  // scenery off (very low) keeps the flat gradient; the rest get the sky that daylight.ts tints (setGraphics swaps them)
+  const clouds = clearSky();
   const skyFor = (g: Graphics) => (g.scenery ? clouds : skyTex);
   scene.background = skyFor(g);
   // the gradient also lights everything (diffuse and rough specular); glass and metal on the models reflect bakeSky's sky instead
@@ -178,7 +178,7 @@ export function stage(app: HTMLElement) {
     renderer, labels, scene, camera, controls,
     /** The lights, fog and sun shadows, for life/light/daylight.ts; HAZE is the daytime fog and horizon colour. */
     sun, hemi, fog, HAZE, aimSun: (d: THREE.Vector3) => shadows.aim(d),
-    /** The cloudy sky (sky.ts), which life/light/daylight.ts tints by the time of day on high. */
+    /** The clear sky (sky.ts) under the clouds, which life/light/daylight.ts tints by the time of day. */
     clouds,
     /** Run f every frame on levels that move, else before each rendered frame with time held (see motion). */
     animate: (f: (t: number, dt: number) => void) => void motion.push(f),

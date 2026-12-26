@@ -22,4 +22,8 @@ test("near copies draw the fleet's own model, far ones the plain one, each in it
   im.geometry = better;
   im.userData.sort(new THREE.Vector3());
   assert.equal(near.geometry, better);
+  const fine = (im.userData.fine = new THREE.BufferGeometry());
+  im.userData.sort(new THREE.Vector3());
+  const close = im.children[2] as THREE.InstancedMesh;
+  assert.deepEqual([near.count, rest.count, close.count, x(close), close.geometry === fine], [0, 1, 1, 10, true]);
 });

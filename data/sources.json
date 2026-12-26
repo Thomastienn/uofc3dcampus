@@ -1447,6 +1447,16 @@
    "fetched": null
   },
   {
+   "name": "Poly Haven, Kloofendal 48d Partly Cloudy (Greg Zaal, Jarod Guest)",
+   "url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+   "gives": [
+    "The shapes of the clouds"
+   ],
+   "script": "scripts/fetch_clouds.py",
+   "licence": "CC0",
+   "fetched": "2026-12-25"
+  },
+  {
    "name": "City of Calgary Open Data, Calgary Transit Scheduling Data",
    "url": "https://data.calgary.ca/d/npk7-z3bj",
    "gives": [

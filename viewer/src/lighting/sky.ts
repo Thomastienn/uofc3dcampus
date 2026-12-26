@@ -44,49 +44,22 @@ export function reflectSky<M extends THREE.Material>(m: M): M {
   return m;
 }
 
-/** The clear sky by elevation (degrees): pale only near the horizon, as real air is. skyDome.ts tells clouds from it by the same colours. */
-export const SKY_STOPS: [deg: number, color: string][] = [[90, "#4f86c4"], [18, "#8db8e0"], [6, "#bfd6ea"], [0, "#eef1f4"]];
+/** The clear sky by elevation (degrees): pale only near the horizon, as real air is. */
+const SKY_STOPS: [deg: number, color: string][] = [[90, "#4f86c4"], [18, "#8db8e0"], [6, "#bfd6ea"], [0, "#eef1f4"]];
 
-/** The background at low to high: the sky gradient by elevation with soft clouds low over the horizon, as an equirect
- *  canvas, so the clouds stay put when the camera turns. Painted once; costs no more per frame than the flat gradient. */
-export function cloudySky() {
-  const W = 1024, H = 512;
+/** The background at low to high: the clear sky by elevation, as an equirect canvas. clouds.ts has its clouds, life/light/skyDome.ts draws both. */
+export function clearSky() {
+  const W = 4, H = 1024;
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
   const g = c.getContext("2d")!;
-  const y = (deg: number) => (H / 2) * (1 - deg / 90); // elevation to canvas row
-  const grad = g.createLinearGradient(0, y(90), 0, y(0));
+  const grad = g.createLinearGradient(0, 0, 0, H / 2);
   for (const [deg, c] of SKY_STOPS) grad.addColorStop(1 - deg / 90, c);
   g.fillStyle = grad;
   g.fillRect(0, 0, W, H / 2);
   g.fillStyle = SKY_STOPS.at(-1)![1];
   g.fillRect(0, H / 2, W, H / 2);
-  // seeded, so every load paints the same sky
-  let seed = 7;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  const puff = (x: number, py: number, r: number, flat: number, shade: string) => {
-    for (const dx of [-W, 0, W]) { // drawn three times so a cloud on the seam wraps
-      g.setTransform(1, 0, 0, flat, x + dx, py);
-      const p = g.createRadialGradient(0, 0, 0, 0, 0, r);
-      p.addColorStop(0, shade);
-      p.addColorStop(1, "rgba(255,255,255,0)");
-      g.fillStyle = p;
-      g.fillRect(-r, -r, 2 * r, 2 * r);
-    }
-  };
-  for (let i = 0; i < 26; i++) {
-    const deg = 2 + 22 * rand() ** 1.6; // most clouds low, where the camera sees them
-    const x = W * rand(), cy = y(deg);
-    const size = 7 + deg * 1.1; // higher is nearer, so bigger (scaled to 1024x512)
-    const flat = 0.35 + deg / 60; // and less squashed by perspective
-    const n = 5 + Math.floor(rand() * 7);
-    for (let k = 0; k < n; k++) {
-      const px = x + (rand() - 0.5) * size * 3, r = size * (0.6 + rand() * 0.6);
-      puff(px, cy + r * flat * 0.3, r, flat, "rgba(214,224,236,0.5)"); // grey-blue underside
-      puff(px, cy - rand() * r * flat * 0.4, r * 0.9, flat, "rgba(255,255,255,0.75)");
-    }
-  }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.mapping = THREE.EquirectangularReflectionMapping;

@@ -191,7 +191,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       setTextures(o, textures());
       await windows(o, level() === "high");
       const foot = (await footings)?.(m.code);
-      if (foot) o.add(foot);
+      if (foot) prep(foot.material as THREE.Material), o.add(foot);
       o.traverse((c) => {
         c.castShadow = c.receiveShadow = true;
         const mesh = c as THREE.Mesh;
