@@ -13,6 +13,8 @@ From a place's card, pick a start and get a walking route: time, distance, floor
 - `route-link` opens the same route from a shared link.
 - `route-voice` reads the steps aloud, only once its speaker is pressed.
 - `route-stop` adds a stop, by search or by a kind on the way.
+- `route-doors` names what may stop a walker: a door that needs a card, a locked gate, a door not known to be public.
+- `route-avoid` goes round a way that is blocked ahead, from where the walker is.
 - `route-back` closes one open thing at a time with the browser's Back, and leaves the app only from the plain map.
 
 ## How to get to it (user POV)
@@ -32,6 +34,8 @@ Preconditions: baseline.
 - **Preview.** `$U click button 'Show me the way'`, `$U click radio 'Walk'`, `$U see 'min left'`, `$U proof directions-walk`, then `$U see 'Arrived'` (about 20 s from the start). The slider `Distance along the route` grows; the button turns from `Pause` to `Replay`.
 - **Spoken steps.** Replace `window.speechSynthesis` and `SpeechSynthesisUtterance` with a recorder through `$U ab eval` (its one voice needs `lang: 'en-CA'` and `localService: true`; headless Chrome has none). Play the preview to `Arrived`: nothing is recorded. `$U click button 'Read steps aloud'`, `Replay`, to `Arrived` again: the steps in order. After a reload, nothing again.
 - **Stop on the way.** `PHONE=1 $U open '?from=MS%20211&to=EDC%20255'` says `6 min`. `$U click button 'Add stop'`, `$U see 'On the way'`: three cafés with the minutes each adds. Click `Brew & Blendz …` (name from `$U tree`), `+3 min`: the route says `9 min` and `2 stops`, `EDC 255` still last.
+- **Doors.** `$U open '?from=MS%20211&to=PF%202101'` says `Card or key needed: room door in PF`, with a yellow `Card needed` tag at the door on the map. `to=CSSH` says `May need a card: outside door of CSSH`, `from=AB&to=Playground` `gate outside`, tag `Locked gate`. No other tag covers these; on `PHONE=1` too.
+- **Avoid the way ahead.** `$U open '?from=BI%20515&to=ENG%20114V&weather=-10&date=01-13'`, `$U click button 'Show me the way'`, `Pause` once the walker is in MS, `$U click button 'Avoid the way ahead'`: the new route starts where the walker stands, turns back when that is the shorter way round, and its line keeps off the stretch avoided.
 - **Options.** `$U open '?from=MS%20211&to=ST%20140'`, `$U click button 'Route options Best · Normal pace'`, `$U click radio 'Slow'`, `$U see 'Slow pace'`.
 - **Close.** `$U click button 'Close'`, `$U see 'Washrooms'`.
 - **Back.** On the phone page (`PHONE=1 $U open ''`) follow **Open** to `Use my location`, then `$U ab back` three times with `$U proof directions-back-<n>` after each: the room card, then the `Mathematical Sciences` card, then the plain map. `$U ab eval "location.href + document.documentElement.dataset.ready"` still ends in `1`. One more `$U ab back` leaves for the page before (`about:blank` in a new session).
