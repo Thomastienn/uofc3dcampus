@@ -190,7 +190,28 @@ café each at Foothills and Downtown.
   documented and is not used. The 25 areas picked by hand on 2026-12-02 keep their names and ids.
 - The Q Centre is included as a student support service; remove it from `places_list.py` if it should
   not be shown.
-- Student clubs, student media, the Graduate Labour Union, Dinos Athletics.
+- The Graduate Labour Union, Dinos Athletics. Student clubs and student media were on this list until 2026-12-26: see below.
+
+## Student clubs, read 2026-12-26
+
+A club is listed when a public page gives it a room: its own site, its page on the Students' Union's ClubHub, or its faculty's page.
+The SU says there are over 300 clubs; most have no room, only a mailbox at the SU (MSC 251), which is not listed as theirs.
+
+- No list of all clubs: ClubHub draws its list from `/engage/api/`, which its `robots.txt` bars. Single club pages are allowed, and were
+  found from faculty pages and a web search, so clubs with a room may be missing. The way to the rest is to ask the SU Clubs Office.
+- The university's own directory of clubs (`contacts.ucalgary.ca/directory/org`) was not read: its certificate expired in May 2025.
+- Religious and political clubs stay out, as above.
+
+Where pages disagree, the club's own page is used and the card names the other room:
+
+| Club | Its own page | Another page |
+| --- | --- | --- |
+| Faculty of Arts Students' Association | SS 1002 (fasaucalgary.ca) | SS 803 (Psychology's page; ClubHub, changed July 2024) |
+| Psychology Undergraduate Students' Association | EDC 291 (ClubHub, changed September 2026) | AD 130 (Psychology's page) |
+| Kula Ring | ES 830 (ClubHub, changed September 2026) | ES 610 (Anthropology and Archaeology's page) |
+
+CJSW's page says room 312, which our plan has only as 312A and so on, so its exact spot is not known. The Commerce Undergraduate
+Society's office is not listed: only social media give a room (SH 462), and our plan lacks it. Its Haskayne Hut is.
 
 ## Without a floor or a spot
 

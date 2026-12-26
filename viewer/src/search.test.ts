@@ -202,6 +202,14 @@ function real(floors: Record<string, unknown[]> = {}) {
   return u;
 }
 
+test("clubs with a known room are found by short name, subject and the word club", () => {
+  const u = real(), first = (q: string) => u.search(q).map(name)[0];
+  for (const [q, club] of Object.entries({ csus: "Computer Science Undergraduate Society (CSUS)", pasa: "Physics and Astronomy Students' Association (PASA)", "psychology club": "Psychology Undergraduate Students' Association (PSYCHS)",
+    "ess office": "Engineering Students' Society (ESS)", rocket: "Student Organization for Aerospace Research (SOAR)", cus: "Commerce Undergraduate Society (CUS) shop", "haskayne hut": "Commerce Undergraduate Society (CUS) shop", newspaper: "The Gauntlet", clubs: "Clubs East" })) assert.equal(first(q), club, q);
+  const all = u.search("club").map(name); // the Student clubs topic pins these
+  for (const c of ["Clubs East", "Clubs West", "Kinesiology Students' Society (KSS)", "Solar Car Team", "Chacmool (archaeology club)"]) assert.ok(all.includes(c), c);
+});
+
 test("what people type lists the place they mean first", () => {
   const u = real();
   u.add([place("loop", "Werklund Wellness Walk", "Walking and running loop", 5), place("loop", "Schulich Stroll", "Walking and running loop", 5),

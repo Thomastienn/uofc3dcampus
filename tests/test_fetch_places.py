@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import fetch_places as fp  # noqa: E402
 from places_list import ABOUT, PLACES, SOURCES  # noqa: E402
 
-KINDS = {"food", "cafe", "shop", "atm", "gym", "service", "vending", "study"}
+KINDS = {"food", "cafe", "shop", "atm", "gym", "service", "club", "vending", "study"}
 
 
 class FakeCampus:
