@@ -65,8 +65,8 @@ export function datesOf(row: HoursRow, updated: string | null, closures: string[
   return { dates, said };
 }
 
-const dayMonth = new Intl.DateTimeFormat("en-CA", { timeZone: "UTC", month: "short", day: "numeric" });
-const md = (d: string) => dayMonth.format(new Date(d)).replace(".", "");
+let dayMonth: Intl.DateTimeFormat | undefined; // made when a card first says a day, not at the start (hours.ts campusIso)
+const md = (d: string) => (dayMonth ??= new Intl.DateTimeFormat("en-CA", { timeZone: "UTC", month: "short", day: "numeric" })).format(new Date(d)).replace(".", "");
 /** "Dec 25", "Dec 25 – 27", "Dec 30 – Jan 2", "From Dec 24, 12:00", "From Dec 24, 12:00 until Jan 4". */
 function daysSay({ from, to, at, doubt }: Said): string {
   const start = md(from) + (at === undefined ? "" : `, ${hhmm(at)}`);
