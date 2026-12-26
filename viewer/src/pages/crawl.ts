@@ -22,6 +22,7 @@ const DATA: [string, string][] = [
   ["/building_info.json", "address, units inside, construction facts and hours of each building, by building code"],
   ["/room_facts.json", "type, seats and classroom equipment of rooms, by code and number (\"MS 205\")"],
   ["/places.json", "food, coffee, shops, ATMs, services, student clubs, recreation and study spots, with building and floor"],
+  ["/clubs.json", "student clubs by name, with the month each was last seen at a Clubs Week or event"],
   ["/parking.json", "parking lots with position, who can park and rates"],
   ["/api/dates", "academic dates, read from the Registrar about every 6 hours; /api/dates.ics is the same as a calendar"],
   ["/api/occupancy", "how full each floor of the Taylor Family Digital Library is now"],

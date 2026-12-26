@@ -14,7 +14,7 @@ import { Header, size } from "../Header";
 import { actions, spotKey, ui, type Spot, type UIState } from "../store";
 import { rowWords } from "./results";
 import { studyOrder } from "./studyOrder";
-import { STUDY, titleOf } from "./topics";
+import { CLUB, STUDY, titleOf } from "./topics";
 
 /** Rows shown at first and added by each tap on Show more: there are some 800 washrooms. */
 const ROWS = 20;
@@ -45,7 +45,7 @@ export function ShownPanel({ shown: { q, spots, open, best } }: { shown: NonNull
     <VStack gap={2}>
       <VStack gap={2} data-peek>
         <Header title={titleOf(q)} sub={`${spots.length} ${best ? "found · best now first" : gps.fixed ? "found · nearest first" : "found · distances from the map's centre"}`} onClose={actions.clearShown} />
-        {known && <HStack>
+        {known && q !== CLUB && <HStack>
           <ToggleButton size={size} label="Open now" className="ui-filter" icon={<Clock size={16} />} pressedIcon={<Check size={16} />} isPressed={!!open} onPressedChange={(on) => (setMore(ROWS), actions.showOpen(on ? isOpen : null))}>{`Open now · ${isOpen.length}`}</ToggleButton>
         </HStack>}
       </VStack>
