@@ -98,3 +98,9 @@ export function score(e: Entry, query: Query, typos = 0, loose = false): number 
 
 /** Whether a score is of a thing found only by where it is. */
 export const onlyWithin = (s: number) => s < 1;
+
+/** Whether every word of the query is a whole word of what e is called, is or is in: "work out" starts Outdoor Centre, and is not said by it. */
+export function wholly(e: Entry, { terms }: Query): boolean {
+  const all = [...e.keys, ...e.tags, ...e.said, ...e.context, e.line ?? [], e.beside ?? []];
+  return terms.every((t) => FILLER.has(t) || best(t, all, 0, true) >= EXACT);
+}

@@ -19,6 +19,8 @@ import { navGraph } from "../route/graphs";
 import type { router } from "../route/route";
 import type { campusSearch } from "../search";
 import type { Stage } from "../stage";
+import { loadWording } from "../map/places/query/load.ts";
+import { whenSearched } from "../ui/search/used.ts";
 import { addCredits, ui, type PoiRef } from "../ui/store";
 import type { closedLook } from "./closedLook";
 import type { campusExteriors } from "./exterior";
@@ -82,6 +84,7 @@ export async function loadCampus(st: Stage, campus: CampusScene, { link, frameSi
 
   /** Search finds all it ever will (map/places/sources.ts): a link's place is picked then (camera/link.ts). */
   const found = Promise.all([loadSources(search, tags, addPlaces), spotsWhenAsked(search.setSpots)]);
+  whenSearched(() => void loadWording(search.setNeeds)); // a link never takes a guess, so none waits for these
   void loadRoomFacts().then((f) => f && (search.setRooms(f.rooms), ui.set({})));
   loadDining(addCredits), void loadAcademic(), void loadNotices();
 

@@ -18,7 +18,7 @@ test("stops, stations and car parks are searched and tagged from marks.json; a m
   console.warn = () => {};
   try {
     const found: PoiRef[] = [], tagged: unknown[] = [];
-    const search = { add: (ps: PoiRef[]) => found.push(...ps), setAmenities() {}, setInside() {}, setOsm() {}, setNeeds() {} } as unknown as ReturnType<typeof campusSearch>;
+    const search = { add: (ps: PoiRef[]) => found.push(...ps), setAmenities() {}, setInside() {}, setOsm() {} } as unknown as ReturnType<typeof campusSearch>;
     const tags = { marks: (m: unknown) => tagged.push(m), amenities() {} } as unknown as Tags;
     await loadSources(search, tags, () => {});
     assert.deepEqual(found.map((p) => [p.kind, p.name, p.sub]), [["stop", "Craigie Hall", "Bus stop 5408 · Routes 9, 20"], ["station", "University station", "Train station"], ["lot", "Lot 10", "Parking"]]);

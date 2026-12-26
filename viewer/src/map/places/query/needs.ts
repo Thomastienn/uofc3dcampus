@@ -1,16 +1,15 @@
 // What someone needs, said in words that no name or kind here has: "latte", "fix my bike", "i lost my phone". Phrases written by hand
 // (data/needs_manual.json), by the search that finds what they are for. A guess, so search lists what it finds apart from
-// what matches (search.ts). Pure, so it can be tested.
+// what matches (search.ts). A query fits a phrase by its words or by what they mean (meaning.ts), whichever fits better. Pure, so it can be tested.
 import { termScore, words } from "./match.ts";
+import { meaningFinder, SMALL, type Vectors } from "./meaning.ts";
 
 /** Phrases by the search that finds what they are for: { "Tim Hortons": ["donuts", "iced capp"] }. */
 export type Needs = Record<string, string[]>;
+/** data/needs_manual.json. alike: phrases that names and kinds here find already, so they only show what a search means; subjects: the same for courses, by subject code. */
+export interface Phrases { needs: Needs; alike: Needs; subjects: Needs }
 /** A search to run for a need, how well its best phrase fits, 1 when it says the same as the query, and the words of the query it does not have. */
 export interface Need { key: string; fit: number; rest: string }
-
-/** Words that say nothing of what is needed. "free", "no" and "cannot" do: "free food", "cannot sleep". */
-const SMALL = new Set(("a an the and or of for to in on at by with from is are am be do does did can could would should will i im ive my me we our us you your it its this that "
-  + "there here some any somewhere anywhere get got go find need want where wheres what whats how which when who have has feel feeling late place places spot spots near nearest closest campus ucalgary uofc please").split(" "));
 
 /** What the forms of a word share: "swimming" and "swim", "counsellor" and "counselling", "batteries" and "battery". */
 export function stem(word: string): string {
@@ -22,7 +21,11 @@ export function stem(word: string): string {
 
 /** A word as typed, by its stem. */
 type Word = [stem: string, typed: string];
-const read = (s: string): Word[] => [...new Map(words(s.replace(/\bcan ?not\b/gi, "cant")).filter((w) => !SMALL.has(w)).map((w): Word => [stem(w), w]))];
+/** All of them where none says anything: "where do i go". */
+function read(s: string): Word[] {
+  const all = words(s.replace(/\bcan ?not\b/gi, "cant")), ws = all.filter((w) => !SMALL.has(w));
+  return [...new Map((ws.length ? ws : all).map((w): Word => [stem(w), w]))];
+}
 
 /** How much of a phrase is said counts for more than how much of the query it is: people say more than what they need, "i think i lost my phone". */
 const PHRASE = 0.6;
@@ -31,9 +34,9 @@ const HALF = 0.5, LEAST = 0.55, UNDER = 0.1;
 /** The letters a word needs to be read as a typo: "salad" is no "salah". */
 const MISTYPED = 6;
 
-/** Finds the needs a query may be for, best first. exact: only those said by the same words, in any order. Else by enough of them, the last one
+/** Finds the needs a query says, best first. exact: only those said by the same words, in any order. Else by enough of them, the last one
  *  maybe still being typed; typos: a word that no phrase has may be misspelled. */
-export function needFinder(needs: Needs) {
+function byWords(needs: Needs) {
   const phrases = Object.entries(needs).flatMap(([key, ps]) => ps.map((p) => ({ key, ws: read(p) }))), n = new Map<string, number>();
   for (const { ws } of phrases) for (const [s] of ws) n.set(s, (n.get(s) ?? 0) + 1);
   /** A word of few phrases, or of none, says more than one of many: "camera" more than "borrow". */
@@ -51,5 +54,31 @@ export function needFinder(needs: Needs) {
     }
     const found = [...best.values()].sort((a, b) => b.fit - a.fit);
     return found.filter((x) => x.fit > found[0].fit - UNDER);
+  };
+}
+
+/** A guess is worth listing from CUT, and from SURE goes above what only shares a word with the query. One this much (GAP) under the best is left out.
+ *  A phrase's words count for a little less than its meaning (LEX). */
+const CUT = 0.55, LEX = 0.85, GAP = 0.15;
+export const SURE = 0.8;
+/** A phrase that fits a query this well says its words are typed right. */
+const NEAR = 0.7;
+
+/** What search asks of the phrases. Without vectors it goes by words alone. */
+export function needFinder({ needs, alike }: Phrases, vectors: Vectors | null) {
+  const said = byWords(needs), texts = [...Object.entries(needs), ...Object.entries(alike)].flatMap(([key, ps]) => [key, ...ps].map((p): [string, string] => [key, p]));
+  const means = vectors ? meaningFinder(texts, vectors) : () => new Map<string, number>();
+  return {
+    /** The needs with a phrase that says the same words as q. */
+    exact: (q: string) => said(q, true),
+    /** What q may be for, best first. typos: a word of it may be misspelled. */
+    maybe(q: string, typos = true): Need[] {
+      const best = new Map([...means(q)].map(([key, fit]) => [key, { key, fit, rest: "" }]));
+      for (const n of [...(typos ? said(q, false, true) : []), ...said(q)]) best.set(n.key, { ...n, fit: Math.max(best.get(n.key)?.fit ?? 0, LEX * n.fit) });
+      const all = [...best.values()].filter((n) => n.fit >= CUT).sort((a, b) => b.fit - a.fit);
+      return all.filter((n) => n.fit >= all[0].fit - GAP);
+    },
+    /** Whether a word of q may be mistyped: one the vectors do not know ("chill" is no "child"); without them, unless a phrase is near. */
+    odd: (q: string) => (vectors ? words(q).some((w) => vectors.find(w) === undefined) : !(said(q)[0]?.fit > NEAR)),
   };
 }

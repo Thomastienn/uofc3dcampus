@@ -6,6 +6,7 @@ import type { Facts } from "../campus/facts/facts";
 import type { MapMode } from "../campus/modes/mapModes.ts";
 import type { Parking } from "../map/places/parking/parking";
 import type { PlaceKind } from "../map/places/places";
+import type { Wording } from "../map/places/query/load.ts";
 import type { Prefs } from "../route/nav";
 import type { RouteOption } from "../route/options.ts";
 import type { GroundLine } from "../route/ground.ts";
@@ -97,6 +98,8 @@ export interface UIState {
   buildings: { id: string; name: string }[];
   /** Search finds all it ever will; before that, what it does not find may still be coming. */
   allFound: boolean;
+  /** What people need in their own words, and what words mean; null until someone searched and both are in or have failed. */
+  wording: Wording | null;
   /** The campus last picked or opened a building on (campus/sites.ts CAMPUSES); the map starts there. */
   campus: string;
   /** Selected building and its floors, top floor first. */
@@ -214,6 +217,7 @@ let state: UIState = {
   error: "",
   buildings: [],
   allFound: false,
+  wording: null,
   campus: "",
   building: null,
   floor: null,
