@@ -43,7 +43,7 @@ export function* wood(s: Skeleton, c: Crown, h: Habit, r: () => number, model?: 
         for (let i = 0; i <= sides; i++) {
           const t = (i / sides) * 6.283, o = add([side[0] * Math.cos(t), side[1] * Math.cos(t), side[2] * Math.cos(t)], over, Math.sin(t));
           // the trunk swells into its roots, and is never quite round
-          const foot = f < 0 ? 1 + (0.2 + 0.13 * Math.cos(lobes * t + phase)) * Math.exp(-p[1] / 0.4) + 0.035 * Math.cos(2 * t + phase + p[1]) + 0.025 * Math.cos(5 * t - p[1] * 1.3) : 1;
+          const foot = f < 0 ? 1 + (0.24 + 0.08 * Math.cos(lobes * t + phase)) * Math.exp(-Math.max(0, p[1]) / 0.35) + 0.035 * Math.cos(2 * t + phase + p[1]) + 0.025 * Math.cos(5 * t - p[1] * 1.3) : 1;
           pos.push(...add(p, o, R * foot)), nor.push(...o), rad.push(R), skin.push((i / sides) * round, along);
           col.push(root(tint[0]), root(tint[1]), root(tint[2]), byte(row / 4));
         }

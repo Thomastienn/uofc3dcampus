@@ -7,8 +7,9 @@ import { BAND, grownU } from "./band.ts";
 import { cutAt, shareAt } from "./glsl.ts";
 import type { Grown } from "./grow.ts";
 
-/** m the eye moves before the copies pick again how much of them is drawn, and the distances (m) those amounts are for. */
-const STEP = 3, STEPS = [18, 23, 28, 38, 50, 64, BAND[0] - STEP, BAND[1] + STEP];
+/** m the eye moves before the copies pick again how much of them is drawn, and the distances (m) those amounts are for; the wood's are over
+ *  the copy's size. */
+const STEP = 3, STEPS = [18, 23, 28, 36, 46, 60, 80, BAND[0] - STEP, BAND[1] + STEP], WOOD = [18, 22, 28, 36, 46, 60, 80, 110, 150, 210, Infinity];
 
 /** BatchedMesh's list of what it holds: a part of a geometry is one more entry over the same vertices (recheck on a three upgrade). */
 interface Internals { _geometryInfo: { count: number; start: number; boundingSphere: THREE.Sphere | null }[]; _geometryCount: number }
@@ -38,12 +39,11 @@ export function nearTrees(kinds: Grown[], copies: Copy[], mats: { wood: THREE.Ma
       if (cut) for (n = 0; n < k.sizes.length && k.sizes[n] > cut; ) n++;
       return 3 * n;
     };
-    // the largest copy keeps the most: 2.2 times its model (dressing.ts)
-    const near = STEPS.map((_, i) => (i ? Math.max(0, STEPS[i - 1] - STEP) : 0));
+    const near = (steps: number[]) => steps.map((_, i) => (i ? steps[i - 1] : 0));
     const cards = (k.leaves?.index!.count ?? 0) / 6;
-    return { wood: parts(w, whole[j].wood, near.map((d) => under(cutAt(d) / 2.2)), 0.5), leaves: k.leaves && parts(l, whole[j].leaves, near.map((d) => 6 * Math.ceil(cards * shareAt(d))), 1.5) };
+    return { wood: parts(w, whole[j].wood, near(WOOD).map((d) => under(cutAt(d * 0.85))), 0.5), leaves: k.leaves && parts(l, whole[j].leaves, near(STEPS).map((d) => 6 * Math.ceil(cards * shareAt(d - STEP))), 1.5) };
   });
-  const n = copies.length, o = new THREE.Object3D(), on = new Uint8Array(n), at = new Int8Array(n).fill(-1);
+  const n = copies.length, o = new THREE.Object3D(), on = new Uint8Array(n), at = new Int8Array(n).fill(-1), thin = new Int8Array(n).fill(-1);
   copies.forEach((c, i) => {
     o.position.set(c.x, c.y, c.z);
     o.rotation.y = c.turn;
@@ -60,11 +60,12 @@ export function nearTrees(kinds: Grown[], copies: Copy[], mats: { wood: THREE.Ma
     if (eye.distanceToSquared(last) < STEP * STEP) return;
     last.copy(eye);
     for (let i = 0; i < n; i++) {
-      const { x, y, z, kind } = copies[i], d = Math.hypot(x - eye.x, y + 2 - eye.y, z - eye.z), step = STEPS.findIndex((e) => d <= e), was = at[i];
+      const { x, y, z, kind, size } = copies[i], d = Math.hypot(x - eye.x, y + 2 - eye.y, z - eye.z), step = STEPS.findIndex((e) => d <= e), was = at[i];
+      const { wood: a, leaves: b } = ids[kind], fine = step < 0 ? -1 : WOOD.findIndex((e) => d <= e * size);
+      if (fine >= 0 && fine !== thin[i]) w.setGeometryIdAt(i, a[(thin[i] = fine)]);
       if (step === was) continue;
       at[i] = step;
-      const { wood: a, leaves: b } = ids[kind];
-      if (step >= 0) w.setGeometryIdAt(i, a[step]), b && l.setGeometryIdAt(i, b[step]);
+      if (step >= 0 && b) l.setGeometryIdAt(i, b[step]);
       if (step >= 0 !== !!on[i]) (on[i] = +(step >= 0)), w.setVisibleAt(i, !!on[i]), b && l.setVisibleAt(i, !!on[i]);
       far.setVisibleAt(i, step < 0 || step === STEPS.length - 1); // nearer, the grown tree is whole
     }

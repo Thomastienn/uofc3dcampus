@@ -11,7 +11,7 @@ import { SPRAY_GLSL, sprayTexture } from "../../map/ground/instancing/foliage";
 import { satUniforms } from "../../map/ground/satellite";
 import { autumn, TREE_GLSL } from "./kinds";
 import { SNOW } from "../winter/snow";
-import { DITHER, GONE, grownU } from "../../map/ground/grown/band";
+import { GONE, grownU } from "../../map/ground/grown/band";
 
 /** Season edits on (1, not very low and a season to show) or off; sway on (1 once animated) or off; wind time, s. */
 const onU = { value: 0 }, swayU = { value: 0 }, timeU = { value: 0 };
@@ -94,9 +94,9 @@ export function trees(st: Stage) {
             #endif
             ${SWAY}
           }`);
-      fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL, `#ifdef TREE_GROWN\nvarying float vGone;${DITHER}\n#endif`);
+      fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL, `#ifdef TREE_GROWN\nvarying float vGone;\n#endif`);
       // High: a tree near the eye is a grown one (map/ground/grown/), and this crown fades in behind it
-      s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n#ifdef TREE_GROWN\nif (vGone < 1.0 && grownDither() >= vGone) discard;\n#endif");
+      s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n#ifdef TREE_GROWN\nif (vGone < 1.0 && lifeTileHash(floor(vec2(vTreeP.x + 2.0 * vTreeP.y, vTreeP.z - 1.4 * vTreeP.y) * 2.3)) >= vGone) discard;\n#endif");
       afterNormal(s, `
       #ifdef TREE_GROWN
         #define LEAVES 2.65 // High's hulls have leaves of their true size
@@ -164,7 +164,15 @@ export function trees(st: Stage) {
       }
       if (lifeLit > 0.5 && lifeIsLeaf(lifeBase) > 0.5) diffuseColor.rgb *= vTreeNeedle > 0.5 ? vec3(1.2) : mix(vec3(1.3, 1.3, 1.15), vec3(1.0), lifeGold); // the light green leaves let through (life/light/grade.ts)
       if (off) diffuseColor.rgb = vec3(0.13, 0.105, 0.085), leafShade = mix(0.7, 1.1, vSpray.w);
-      diffuseColor.rgb *= leafShade; // last, so the season's colours keep the depth`);
+      #ifdef TREE_GROWN
+        if (off) diffuseColor.rgb *= 1.3;
+      #endif
+      diffuseColor.rgb *= leafShade; // last, so the season's colours keep the depth
+      #ifdef TREE_GROWN
+        vec3 bareTwig = diffuseColor.rgb;
+      #endif`);
+      // snow lies along a twig, it does not hide the card the twig is on (winter/snow.ts whitens what faces up)
+      s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n#ifdef TREE_GROWN\nif (off) diffuseColor.rgb = mix(bareTwig, diffuseColor.rgb, 0.3);\n#endif");
     });
   });
 }

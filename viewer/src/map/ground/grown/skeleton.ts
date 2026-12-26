@@ -39,7 +39,8 @@ export class Skeleton {
 export function trunk(c: Crown, top: number, step: number, r: () => number, wind = 0.05, lean: V3 = [0, 0, 0]): V3[] {
   const n = Math.max(2, Math.ceil(top / step)), a = r() * 6.283, b = r() * 6.283;
   return Array.from({ length: n + 1 }, (_, i) => {
-    const y = (i / n) * top, w = wind * Math.min(1, y / 2) * (0.6 + c.top * 0.05);
+    const y = i ? (i / n) * top : -0.3, // its foot is in the ground, on a slope too
+      w = wind * Math.min(1, y / 2) * (0.6 + c.top * 0.05);
     return [w * Math.sin(y * 0.9 + a) + lean[0] * y, y, w * Math.sin(y * 0.7 + b) + lean[2] * y];
   });
 }

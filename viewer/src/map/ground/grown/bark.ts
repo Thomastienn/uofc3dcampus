@@ -6,7 +6,6 @@ import { patch, surface } from "../../../life/hooks.ts";
 import { seasonU } from "../../../life/nature/trees.ts";
 import { SNOW } from "../../../life/winter/snow.ts";
 import { VERTEX_DECL, vertexUniforms, WOOD_VERTEX } from "./glsl.ts";
-import { DITHER } from "./band.ts";
 import url from "./bark.webp";
 
 const SIDE = 512, ROWS = 3;
@@ -49,10 +48,11 @@ export function woodMaterial(bark: THREE.Texture) {
     world(s);
     vertex(s);
     Object.assign(s.uniforms, { grownBark: { value: bark }, lifeSnowy: seasonU.lifeSnowy });
-    fragDecl(s, "precision highp sampler2DArray;\nuniform sampler2DArray grownBark;\nuniform float lifeSnowy;\nvarying vec2 vBark;\nvarying vec4 vTint;\nvarying float vRad, vUpY, vTreeSeed, vGone;", DITHER);
+    fragDecl(s, "precision highp sampler2DArray;\nuniform sampler2DArray grownBark;\nuniform float lifeSnowy;\nvarying vec2 vBark;\nvarying vec4 vTint;\nvarying float vRad, vUpY, vTreeSeed;");
     // this wood has a snow of its own (life/winter/snow.ts whitens whatever faces up)
     s.fragmentShader = s.fragmentShader.replace("#include <shadowmap_pars_fragment>", "#include <shadowmap_pars_fragment>\n#define lifeSnow 0.0")
-      .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vGone > 0.0 && grownDither() < vGone) discard;");
+      // the shade under a crown is lit from all round
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 1.7;");
     afterNormal(s, `
       vec4 bark = texture(grownBark, vec3(vBark, floor(vTint.a * 4.0 + 0.5)));
       float big = smoothstep(0.012, 0.09, vRad), fine = smoothstep(0.003, 0.02, vRad); // young wood is smooth

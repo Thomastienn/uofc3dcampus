@@ -14,7 +14,7 @@ const { lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom } = se
 const DECL = `uniform sampler2D grownSheet;
 uniform float lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;
 varying vec4 vLeafAt, vTint;
-varying float vTreeSeed, vGone, vBloom;
+varying float vTreeSeed, vBloom;
 /** x: how much of the pixel is leaf, y: is twig, as thin as it is, z: the leaf's tone, w: its own number. */
 float grownFar; // 0..1: how much smaller than its picture a card is drawn
 vec4 grownCut() {
@@ -70,8 +70,8 @@ export function leafMaterial(sheet: THREE.Texture, smooth: boolean) {
       }
       #undef RE_Direct
       #define RE_Direct RE_Direct_Leaf`)
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 1.25;")
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
-      if (vGone > 0.0 && grownDither() < vGone) discard;
       vec4 cut = grownCut();
       vec3 facing = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
       // a card seen from its edge would be a straight line in the sky
