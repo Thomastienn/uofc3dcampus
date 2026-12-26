@@ -256,6 +256,7 @@ test("find lists what a query may be for apart from what it matches; guess, when
   assert.deepEqual(of(u.find("piano")), [["Latte Art Club"], []], "a word some phrase has is no typo");
   assert.deepEqual([of(u.find("cant afford lunch")), of(u.guess("cant afford lunch"))], [[[], []], [["Food Bank"], []]]);
   assert.deepEqual([of(u.guess("grill fireplace")), of(u.guess("grill fireplace", false)), of(u.find("sauna"))], [[[], ["Grill"]], [[], []], [[], []]]);
+  assert.deepEqual([of(u.guess("affrod food"))[0], of(u.guess("affrod food", true, false))[0]], [["Food Bank"], []], "a misspelled word, unless something else matches it as typed");
   assert.deepEqual([u.closest("latte").map(name), u.closest("latte", true, true).map(name), u.search("latte").map(name)], [["Good Earth", "Tim Hortons", "Latte Art Club"], ["Good Earth", "Tim Hortons"], ["Latte Art Club"]], "Show all on map pins the guess, a link takes none");
 });
 

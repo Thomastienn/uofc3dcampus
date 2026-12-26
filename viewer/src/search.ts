@@ -236,9 +236,10 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     const maybe = (typed.length && but(typed.slice(0, 1), all).length ? all : but(all, typed)).slice(0, best ? undefined : FEW);
     return { maybe, hits: typed.length || all.length || needs(a.q)[0]?.fit > NEAR ? but(typed, maybe) : rows(run(a, spotsOnly, best, [1, 2]), a.from), asked };
   });
-  /** For when find has nothing: maybe by a phrase near enough to q, or else, with loose, hits: what matches the most of its words. */
-  const guess = (q: string, loose = true, spotsOnly = false, best = false): Results => met(q, (a) => {
-    const found = [needs(a.q), needs(a.q, false, true)].find((n) => n.length) ?? [];
+  /** For when find has nothing: maybe by a phrase near enough to q, with typos also one with a word misspelled, or else, with loose, hits: what matches
+   *  the most of its words. */
+  const guess = (q: string, loose = true, typos = true, spotsOnly = false, best = false): Results => met(q, (a) => {
+    const sure = needs(a.q), found = sure.length || !typos ? sure : needs(a.q, false, true);
     const at = !a.from && found[0]?.rest ? run({ q: found[0].rest }, false, true, [0])[0]?.[0] : undefined, by = at?.rank === "building" ? nearTo(a, at) : a; // "latte mac hall"
     const maybe = forNeeds(found, by, spotsOnly);
     return { maybe: maybe.slice(0, best ? undefined : FEW), hits: maybe.length || !loose || blank(a.q) ? [] : rows(run(a, spotsOnly, best, [0], true), a.from), asked: by.asked };
@@ -246,7 +247,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
   /** What a list someone picks from shows for q: find's, or a guess; best: only the first kind of them. What
    *  takes the first hit unseen (a link's place, an office's room) must not take a guess: search. */
   function closest(q: string, spotsOnly = false, best = false): Hit[] {
-    const sure = find(q, spotsOnly, best), { maybe, hits } = sure.maybe.length || sure.hits.length ? sure : guess(q, true, spotsOnly, best);
+    const sure = find(q, spotsOnly, best), { maybe, hits } = sure.maybe.length || sure.hits.length ? sure : guess(q, true, true, spotsOnly, best);
     return best && maybe.length ? maybe : [...maybe, ...hits];
   }
 

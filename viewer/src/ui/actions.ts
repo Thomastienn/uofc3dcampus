@@ -17,8 +17,8 @@ export interface Actions {
   search(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
   /** search, and what q may be for besides, by its phrase (search.ts): for a list someone picks from. */
   find(q: string): Results;
-  /** When find has nothing: what q may be for, or else, with loose, what matches the most of its words. */
-  guess(q: string, loose: boolean): Results;
+  /** When find has nothing: what q may be for, with typos also as if a word is misspelled, or else, with loose, what matches the most of its words. */
+  guess(q: string, loose: boolean, typos: boolean): Results;
   /** What such a list shows for q, a guess too. */
   closest(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
   pickRoom(r: Spot): void;

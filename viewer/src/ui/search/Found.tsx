@@ -30,6 +30,8 @@ import { aboveSubject, asksHours, asksKind, norm, nothingMatches, TOP } from "./
 export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void }
 
 const NONE: Results = { maybe: [], hits: [] };
+/** A line over the rows it is for. A Text, as a plain label is cut at the row's end. */
+const Over = ({ text }: { text: string }) => <ListItem label={<Text>{text}</Text>} />;
 
 /** Drawn with nothing typed too, showing nothing: it keeps the lists it has read. rows: where the results are; listed: the query they are for;
  *  pending: the query Enter was pressed on before they were. */
@@ -44,7 +46,9 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.hint ? 1 : 0) + degrees.hits.length + (degrees.note ? 1 : 0) + (notices ? 1 : 0);
   // no guess at a place while something else is what was asked for, or while a list is still for the old query
   const guesses = none && !courses.first && !events.asked && !dates.asked && !staff.asked && !staff.hits.length && !degrees.first && notices !== "first";
-  const guessed = useMemo(() => (norm(dq) && guesses ? actions.guess(dq, !others) : NONE), [dq, found, guesses, !others]);
+  /** Courses match the words as typed, so none is misspelled: "calculus" is no calculator. */
+  const spelled = courses.hits.length > 0 && !courses.weak;
+  const guessed = useMemo(() => (norm(dq) && guesses ? actions.guess(dq, !others, !spelled) : NONE), [dq, found, guesses, !others, spelled]);
   const { maybe, hits: places, asked } = none ? guessed : found, hits = maybe.length + places.length + others, spots = [...maybe, ...places].filter(isSpot).length;
   const { seats, open } = readConditions(dq), hours = !!open || asksHours(dq);
   /** How many of the places go above the courses. */
@@ -86,9 +90,9 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
               {degrees.first && degreeHits}
               {coursesFirst && courseHits}
               <BookHits hits={book.slice(0, booked)} onPick={done} />
-              {!!maybe.length && <ListItem label={`Maybe what you need${asked ? `, ${asked}` : ""}:`} />}
+              {!!maybe.length && <Over text={`Maybe what you need${asked ? `, ${asked}` : ""}:`} />}
               {maybe.map(placeHit)}
-              {!!places.length && (none ? <ListItem label={`Nothing matches all of “${q}”. Closest:`} /> : maybe.length ? <ListItem label="Other matches:" /> : asked && <ListItem label={`${asked[0].toUpperCase()}${asked.slice(1)}:`} />)}
+              {!!places.length && (none ? <Over text={`Nothing matches all of “${q}”. Closest:`} /> : maybe.length ? <Over text="Other matches:" /> : asked && <Over text={`${asked[0].toUpperCase()}${asked.slice(1)}:`} />)}
               {places.slice(0, top).map(placeHit)}
               {!coursesFirst && courseHits}
               {places.slice(top).map(placeHit)}

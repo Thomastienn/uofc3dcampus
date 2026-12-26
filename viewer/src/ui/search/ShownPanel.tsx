@@ -8,7 +8,8 @@ import { Check, Clock } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { openAt, routeClock } from "../../campus/facts/hours/spotHours";
 import { useLibraryHours } from "../../libraryhours/LibraryToday";
-import { OpenNow, SpotItem } from "../../map/places/cards/SpotItem";
+import { cutAway } from "../../map/places/cards/cutAway";
+import { OpenNow, SpotItem, spotSub } from "../../map/places/cards/SpotItem";
 import { notePlaces } from "../../route/start/recent";
 import { Header, size } from "../Header";
 import { actions, spotKey, ui, type Spot, type UIState } from "../store";
@@ -28,7 +29,7 @@ export function ShownPanel({ shown: { q, spots, open, best } }: { shown: NonNull
   const hours = useLibraryHours(q === STUDY); // openAt takes them for the library's
   const [more, setMore] = useState(ROWS);
   const at = routeClock(), listed = open ?? spots, words = useMemo(() => rowWords(spots), [spots]);
-  const here = actions.here(), ranks = q === STUDY && !best && !!here;
+  const here = actions.here(), ranks = q === STUDY && !best && !!here, { from } = spots.length ? cutAway(spotSub(spots[0])) : {};
   useEffect(() => {
     if (!ranks) return;
     let live = true;
@@ -44,7 +45,7 @@ export function ShownPanel({ shown: { q, spots, open, best } }: { shown: NonNull
   return (
     <VStack gap={2}>
       <VStack gap={2} data-peek>
-        <Header title={titleOf(q)} sub={`${spots.length} ${best ? "found · best now first" : gps.fixed ? "found · nearest first" : "found · distances from the map's centre"}`} onClose={actions.clearShown} />
+        <Header title={titleOf(q)} sub={`${spots.length} found · ${best ? "best now first" : from ? `distances from ${from}` : gps.fixed ? "nearest first" : "distances from the map's centre"}`} onClose={actions.clearShown} />
         {known && <HStack>
           <ToggleButton size={size} label="Open now" className="ui-filter" icon={<Clock size={16} />} pressedIcon={<Check size={16} />} isPressed={!!open} onPressedChange={(on) => (setMore(ROWS), actions.showOpen(on ? isOpen : null))}>{`Open now · ${isOpen.length}`}</ToggleButton>
         </HStack>}
