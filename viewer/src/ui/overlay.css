@@ -108,6 +108,7 @@
 @media (pointer: coarse) {
   .ui-floors button,
   .overlay .ui-steps .astryx-list-item,
+  .overlay .ui-lines .astryx-list-item,
   .overlay .astryx-collapsible-trigger {
     min-height: 2.75rem;
   }
