@@ -138,6 +138,12 @@ function campus() {
   return { download: download / MB, geometry: geometry / MB, raster: raster / MB, textures: textures / MB, models: models.length, props: instances, drawCalls, noMultiDraw: drawCalls + unbatched };
 }
 
+// what the first view waits for (first/unpack.ts, started by index.html); 850 KB is 0.75 s of 4G, 740 used (Dec 2026)
+test("the first view's files fit their budget", () => {
+  const kb = ["terrain", "ground", "plain"].reduce((s, f) => s + statSync(`${DATA}bin/${f}.bin`).size, 0) / 1024;
+  assert.ok(kb <= 850, `terrain, ground and plain.bin are ${kb.toFixed(0)} KB: over 850, every visit starts later`);
+});
+
 test("whole campus fits the phone budget", () => {
   const c = campus();
   const gpu = c.geometry + c.raster + c.textures + OVERLAY_MB + SCREEN_MB;
