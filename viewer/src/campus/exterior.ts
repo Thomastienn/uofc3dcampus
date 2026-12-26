@@ -1,7 +1,7 @@
 // Building exterior models, placed on their OSM footprint: the plain city (exteriors/plain.ts), and above Very low the .glb files (exteriors/glb.ts) in its place.
 import * as THREE from "three";
 import type { BuildingModel } from "../../../schema/model";
-import { tierUrl } from "../quality";
+import { bareMap, tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import { carved } from "../explore/indoor/carve";
 import type { City } from "../first/unpack";
@@ -58,7 +58,7 @@ function batch(mat: THREE.Material, shapes: number, corners: number, indices: nu
 
 /** Exterior models by building code; buildings without one show only their floors and shells.
  * `textures()`: the textures layer is on; `shown()`: called as each model comes in, to set its visibility. */
-export function campusExteriors({ scene, baseY, level, onLevel, setExterior, warm }: Stage, textures: () => boolean, shown: () => void) {
+export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExterior, warm }: Stage, textures: () => boolean, shown: () => void) {
   // the plain city's shader, built while its shapes are on their way
   const sample = batch(wall, 1, 3, 3);
   sample.setColorAt(sample.addInstance(sample.addGeometry(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)).setIndex([0, 1, 2]))), new THREE.Vector4(1, 1, 1, 1));
@@ -70,11 +70,8 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior, war
   const pending = new Map<string, { url: string; root: THREE.Object3D }>();
   /** The lighter tiers that exist (models.json), for tierUrl. */
   let tiers = new Set<string>();
-  /** The low tier without its textures is all white: the plain city has that in one small file. */
-  const bare = () => level() === "low" && !textures();
-  /** Swaps in what the settings in use show; nothing to do till load() has begun. */
-  let refit = async (_progress?: (share: number) => void) => {};
-  const urlOf = (m: BuildingModel) => (bare() ? PLAIN : tierUrl(m.url, level(), tiers));
+  /** On the bare map every building is all white: the plain city has that in one small file. */
+  const urlOf = (m: BuildingModel) => (bareMap(graphics()) ? PLAIN : tierUrl(m.url, level(), tiers));
   /** One exterior in its own frame, from its .glb at `url`. */
   async function model(code: string, url: string): Promise<THREE.Object3D> {
     const g = await glbs(), o = await g.load(url), foot = g.footing(code);
@@ -190,8 +187,6 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior, war
     }
   }
   return {
-    /** The plain city is all the Graphics settings show. */
-    bare,
     /** The building's exterior model is shown whole, hiding its floors. */
     visible: (code: string) => !!all.get(code)?.visible && !all.get(code)!.cut,
     /** Resolve the visible roof or facade, even when the ground behind it is a path. `stands`: a point of a building cut open is still drawn. */
@@ -255,8 +250,6 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior, war
       for (const { root } of pending.values()) glb?.look(root, on);
       for (const b of batchLive.keys()) glb?.look(b, on);
     },
-    /** After the textures switch alone, which no level change follows: at Custom's low detail it picks between the plain city and the models. */
-    refit: () => refit(),
     /** The plain city, at every level: `plain` is there once it is on the map. Then in its place the models at the level's tier, nearest the
      * campus centre first; a model that fails keeps its plain one. They are asked for once `rest` has settled: `whole` is there when all are in.
      * `map`: loadMap, which also decodes Draco. Search finds the models by name apart (map/places/sources.ts). */
@@ -281,8 +274,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior, war
         .then(() => glb?.done());
       // a level change (Auto step-down, the Settings choice): after loading, one pass at a time, 4 at once as the map is blocked meanwhile
       let swaps = whole.catch(() => {}); // load()'s caller reports a failed load
-      refit = (progress) => (swaps = swaps.then(() => swap(4, progress)).then(() => glb?.done()));
-      onLevel((_, progress) => refit(progress));
+      onLevel((_, progress) => (swaps = swaps.then(() => swap(4, progress)).then(() => glb?.done())));
       return { plain, whole };
     },
   };

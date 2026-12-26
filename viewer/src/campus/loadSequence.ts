@@ -14,6 +14,7 @@ import { campusBox } from "../map/location/gps";
 import type { locator } from "../map/location/here";
 import { isPlace } from "../map/places/places";
 import { loadSources } from "../map/places/sources";
+import { bareMap } from "../quality";
 import { navGraph } from "../route/graphs";
 import type { router } from "../route/route";
 import type { campusSearch } from "../search";
@@ -106,7 +107,7 @@ export async function loadCampus(st: Stage, campus: CampusScene, { link, frameSi
   const step = () => boot.progress(done++, waits.length + 1);
   step();
   for (const w of waits) w.then(step, () => {});
-  let off = () => {}, more = !exteriors.bare();
+  let off = () => {}, more = !bareMap(st.graphics());
   /** Or it lifts on this: no link's blocks a slow network forever, and the picture is not of what the user opens from the search meanwhile. */
   const sooner = new Promise<void>((now) => link.linked ? setTimeout(now, 20_000) : (off = ui.subscribe(() => {
     const { building, place, route } = ui.get();

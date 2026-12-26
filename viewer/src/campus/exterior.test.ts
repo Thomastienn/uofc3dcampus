@@ -6,6 +6,7 @@ import "../dev/nodeImports.ts";
 const { campusExteriors } = await import("./exterior.ts");
 const { packShapes, unpackShapes } = await import("./exteriors/shapes.ts");
 const { loadBuildings } = await import("./load.ts");
+const { PRESETS } = await import("../quality.ts");
 type Stage = Parameters<typeof campusExteriors>[0];
 
 /** A flat roof 10 m up, 2 m wide, round the model's origin. */
@@ -46,7 +47,7 @@ test("a building shows plain until every model is in, and keeps the one it has u
     return new Response(GLTF);
   });
   let level = "high", change!: (l: string, progress: () => void) => Promise<unknown>;
-  const st = { scene: new THREE.Scene(), baseY: () => 0, level: () => level, onLevel: (f: typeof change) => (change = f), setExterior() {}, warm() {} } as unknown as Stage;
+  const st = { scene: new THREE.Scene(), baseY: () => 0, graphics: () => PRESETS.high, level: () => level, onLevel: (f: typeof change) => (change = f), setExterior() {}, warm() {} } as unknown as Stage;
   const ext = campusExteriors(st, () => true, () => {});
   const down = new THREE.Ray(new THREE.Vector3(0, 50, 0), new THREE.Vector3(0, -1, 0)), roof = () => Math.round(ext.reach(down, 100));
   assert.equal(ext.visible("AB"), false);
@@ -76,7 +77,7 @@ test("a building shows plain until every model is in, and keeps the one it has u
   assert.equal(st.scene.children.length, 1, "the old tier is gone");
 });
 
-test("very low draws the plain city and asks for no .glb until the textures come on", async (t) => {
+test("very low draws the plain city and asks for no .glb until more is picked, though the detail stays low", async (t) => {
   const net = globalThis.fetch, asked: string[] = [];
   unpacked.length = 0;
   t.mock.method(globalThis, "fetch", async (r: string | Request) => {
@@ -85,17 +86,17 @@ test("very low draws the plain city and asks for no .glb until the textures come
     asked.push(url);
     return url === "/models.json" ? new Response(MANIFEST) : new Response(GLTF);
   });
-  let textures = false, change!: (l: string, progress: () => void) => Promise<unknown>;
-  const st = { scene: new THREE.Scene(), baseY: () => 0, level: () => "low", onLevel: (f: typeof change) => (change = f), setExterior() {}, warm() {} } as unknown as Stage;
-  const ext = campusExteriors(st, () => textures, () => {});
+  let g = PRESETS.verylow, change!: (l: string, progress: () => void) => Promise<unknown>;
+  const st = { scene: new THREE.Scene(), baseY: () => 0, graphics: () => g, level: () => g.detail, onLevel: (f: typeof change) => (change = f), setExterior() {}, warm() {} } as unknown as Stage;
+  const ext = campusExteriors(st, () => false, () => {}); // the textures switch does not count: main.ts only changes the look
   const roof = () => Math.round(ext.reach(new THREE.Ray(new THREE.Vector3(0, 50, 0), new THREE.Vector3(0, -1, 0)), 100));
   const glbs = () => asked.filter((u) => u.endsWith("_lo.glb")).length;
   await ext.load(Promise.resolve(), Promise.resolve()).whole;
   assert.deepEqual([roof(), glbs(), unpacked], [42, 0, ["plain"]]);
-  textures = true;
-  await ext.refit(); // the switch alone: no level change follows it
+  g = { ...PRESETS.verylow, scenery: true };
+  await change("low", () => {});
   assert.deepEqual([roof(), glbs(), st.scene.children.length], [40, 2, 1]);
-  textures = false;
+  g = PRESETS.verylow;
   await change("low", () => {});
   assert.deepEqual([roof(), glbs(), st.scene.children.length, unpacked.length], [42, 2, 1, 2], "back to the plain city, which is asked for again");
 });
