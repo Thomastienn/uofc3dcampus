@@ -25,6 +25,7 @@ const OVERLAY_MB = 16; // phone selected-floor overlay, 2048 px
 const SCREEN_MB = 30; // ~1080x2400 at dpr 2: colour + depth + label layer
 // shortcut: size of the shared trim sheets (models/_shared, meta.json texture_px), update together
 const TRIM_PX = 1024 * 2048 + 256 * 512;
+const CLOUDS_PX = 2048 * 512; // data/clouds/medium.webp, the sky below high (lighting/clouds.ts), two bytes a pixel
 // shortcut: copies of interior/propMeshes.ts constants, update both together
 const STOREY = 4, SEAT = 0.54; // m, stair rise, seat spacing
 
@@ -100,6 +101,7 @@ function campus() {
   // interior props (interior/propMeshes.ts loadProps): one instanced mesh per kind, material and CELL square; a 64-byte matrix per instance
   const json = readFileSync(DATA + "props.json");
   download += gzipSync(json).length; // hosts gzip JSON
+  download += statSync(DATA + "clouds/medium.webp").size;
   const glbMats = (n: string) => {
     const glb = readFileSync(`${DATA}models/_interior/${n}.glb`);
     return JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).materials.length;
@@ -132,7 +134,7 @@ function campus() {
   // interior/placeSigns.ts: all boards one mesh (4 float pos + uv + colour vertices and 6 indices each) and a one-byte atlas
   if (signs.length) drawCalls++;
   geometry += signs.length * (4 * 32 + 12);
-  const textures = TRIM_PX * 4 * (4 / 3) + (signs.length ? ATLAS_W * packSigns(signs).height * (4 / 3) : 0);
+  const textures = TRIM_PX * 4 * (4 / 3) + CLOUDS_PX * 2 * (4 / 3) + (signs.length ? ATLAS_W * packSigns(signs).height * (4 / 3) : 0);
   return { download: download / MB, geometry: geometry / MB, raster: raster / MB, textures: textures / MB, models: models.length, props: instances, drawCalls, noMultiDraw: drawCalls + unbatched };
 }
 
