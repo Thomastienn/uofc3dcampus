@@ -30,6 +30,7 @@ export function mirrorSky(renderer: THREE.WebGLRenderer, dome: THREE.Mesh<THREE.
     redraw();
   }
   return () => {
+    if (!on() && cube) cube.renderTarget.dispose(), (cube = null), (mirrorU.cfSkyCube.value = null), (was = "");
     if (!on() || !dome.visible || waiting) return;
     const now = says();
     if (now === was) return;

@@ -46,6 +46,7 @@ const MAP_CREDITS: Credit[] = [
   { what: "Building heights", source: "City of Calgary Open Data, 3D Buildings – Citywide (Open Government Licence – City of Calgary)", url: "https://data.calgary.ca/d/cchr-krqg" },
   { what: "Tree species", source: "City of Calgary Open Data, Public Trees (Open Data Terms of Use)", url: "https://data.calgary.ca/d/tfs4-3wwa" },
   { what: "Tree bark", source: "Poly Haven, Charlotte Baglioni and Dimitrios Savva (CC0)", url: "https://polyhaven.com/textures/bark" },
+  { what: "Clouds", source: "Poly Haven, Greg Zaal and Jarod Guest (CC0)", url: "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky" },
   { what: "Track, road paint and street furniture: places", source: "City of Calgary aerial photos, 2025 and Sep 2026; looks after Google Street View by UC Geospatial, 2026", url: "https://maps.calgary.ca/" },
   { what: "When the buses and CTrains on the map run", source: "City of Calgary Open Data, Calgary Transit Scheduling Data (Open Data Terms of Use)", url: "https://data.calgary.ca/d/npk7-z3bj" },
   { what: "Satellite imagery", source: "Esri, Maxar, Earthstar Geographics, and the GIS User Community", url: "https://www.esri.com/en-us/legal/terms/data-attributions" },

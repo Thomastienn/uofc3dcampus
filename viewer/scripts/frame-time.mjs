@@ -33,7 +33,7 @@ try {
     const p = await b.newPage();
     p.on("pageerror", (e) => console.log(name, `PAGE ERROR ${e.message}`));
     await p.setViewport({ width: +W, height: +H });
-    await p.goto(`${url}/${cases[0].page.replace("?shot", "?dev")}#cam=${cases[0].cam}`);
+    await p.goto(`${url}/${cases[0].page.replace("?shot", "?dev&shot")}#cam=${cases[0].cam}`);
     await p.waitForFunction("document.documentElement.dataset.ready", { timeout: 280000, polling: 500 });
     const s = await p.evaluate(async () => {
       const { scene, campus, exteriors } = cf.raw; // ?dev draws the navigation graph and the floors behind every model

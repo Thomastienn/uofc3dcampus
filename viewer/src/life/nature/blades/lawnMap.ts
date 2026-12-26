@@ -111,6 +111,8 @@ export function lawnMap(st: Stage) {
   }
   return {
     texture: rt.texture, box,
+    /** Give its graphics memory back until the next follow(). */
+    free: () => void (rt.width > 1 && (rt.setSize(1, 1), (stale = true))),
     /** Have the picture cover the ground round x, z, y its height there. */
     follow(x: number, y: number, z: number) {
       const mx = Math.round(x / STEP) * STEP, mz = Math.round(z / STEP) * STEP, n = st.ground.children.length; // buildings bring their ground as they load

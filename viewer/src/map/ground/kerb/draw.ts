@@ -70,6 +70,11 @@ export async function kerbs(st: Stage, mouths: THREE.Object3D[]) {
   };
   const set = async () => {
     if (shown() && !asked) (asked = true), await load().catch((e) => ((asked = false), console.warn("no kerbs", e)));
+    if (!shown() && group.children.length) { // give the graphics memory back; High reads the file again
+      group.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+      group.clear();
+      asked = false;
+    }
     group.visible = shown();
     for (const m of mouths) m.visible = !group.visible || !group.children.length;
     st.redraw();

@@ -21,5 +21,6 @@ vec3 spotContrast(vec3 c, sampler2D map, vec2 uv, float power) {
     vec2 at = vec2(cos(a) * size.y / size.x, sin(a)) * (i % 2 == 0 ? 0.045 : 0.09); // of the picture's height
     sum += cfStops(l, map, uv + at, level);
   }
+  if (sum > 0.0) sum *= 1.0 - smoothstep(0.5, 0.85, l); // snow is near white already: lifted, it had a pale band along a dark trunk
   return min(c * exp2(clamp(sum / 9.0, -1.15, 0.85) * power), 1.0);
 }`;

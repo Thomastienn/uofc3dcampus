@@ -37,8 +37,10 @@ function roofSat(s: THREE.WebGLProgramParametersWithUniforms, code: string) {
 }
 
 const MAP = "texture2D( map, vMapUv )";
-/** lifeTex picks its own mip and so ignores anisotropy: on walls, which are seen at a slant, it reads by the slopes instead. */
-const slantReads = (glsl: string) => glsl.replace(/textureLod\(t, uv \+ (o[ab]), lod\)/g, "textureGrad(t, uv + $1, dx, dy)");
+/** 1 on High (exterior.ts), a uniform because the levels' models share their materials. */
+export const sharpU = { value: 0 };
+/** lifeTex picks its own mip and so ignores anisotropy: on walls, which are seen at a slant, High reads by the slopes instead. */
+const slantReads = (glsl: string) => `uniform float cfSharp;\n${glsl.replace(/textureLod\(t, uv \+ (o[ab]), lod\)/g, "(cfSharp > 0.5 ? textureGrad(t, uv + $1, dx, dy) : textureLod(t, uv + $1, lod))")}`;
 const mapRead = (f: string) => ShaderChunk.map_fragment.replace(MAP, `${f}( map, vMapUv )`);
 
 /** Break the visible tiling of m's texture, if it is one of the materials above. */
@@ -49,6 +51,7 @@ function noTile(m: THREE.Material) {
       world(s);
       if (roof) roofSat(s, ROOF_TEX);
       if (planted) s.fragmentShader = `#define CF_ROOF_GREEN\n${s.fragmentShader}`;
+      s.uniforms.cfSharp = sharpU;
       s.fragmentShader = slantReads(s.fragmentShader).replace("#include <map_fragment>", mapRead(roof ? "cfRoofTex" : "lifeTex"));
     });
   else if (m.name === "facade_trim")

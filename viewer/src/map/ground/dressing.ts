@@ -6,7 +6,7 @@ import { onYearCars } from "../../campus/years/past";
 import { dressed, onDriving, surface } from "../../life/hooks";
 import { gotLines, type MoverLines } from "../../life/movers/lines";
 import { reflectSky } from "../../lighting/sky";
-import { addAll, mapSquares } from "../../mesh";
+import { addAll, mapSquares, mesh } from "../../mesh";
 import { tierUrl, type Level } from "../../quality";
 import type { Stage } from "../../stage";
 import type { ModelKind } from "../../ui/settings/models";
@@ -58,7 +58,7 @@ export async function loadMap(st: Stage) {
   {
     const { buf, head, body } = await readBin<{ ground: Part[]; mouths?: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; propY?: Record<string, number[]>; movers?: MoverLines; banks?: Banks; rail?: Railway }>("/bin/osm.bin");
     addAll(ground, head.ground.flatMap((p) => mapSquares(buf, body, p)));
-    const mouths = (head.mouths ?? []).flatMap((p) => mapSquares(buf, body, p));
+    const mouths = (head.mouths ?? []).map((p) => mesh(buf, body, p, true)); // one draw: few triangles, and the lower levels always show them
     addAll(ground, mouths);
     void kerbs(st, mouths);
     gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
@@ -74,7 +74,10 @@ export async function loadMap(st: Stage) {
   const m = new THREE.Object3D();
   /** What stands on a kerb or its bank, while they show. */
   let raised: Stands = {};
-  const raise = async () => void (raised = kerbsShow(st) ? await readBin<{ stands: Stands }>("/bin/stands.bin").then((b) => b.head.stands, (e) => (console.warn("nothing raised beside the kerbs", e), {})) : {});
+  const raise = async () => {
+    const got = kerbsShow(st) ? await readBin<{ stands: Stands }>("/bin/stands.bin").then((b) => b.head.stands, (e) => (console.warn("nothing raised beside the kerbs", e), {})) : {};
+    raised = kerbsShow(st) ? got : {}; // the level may have changed meanwhile
+  };
   /** The height over the terrain of a thing that stands at y on the map's fills. */
   const over = (x: number, z: number, y: number) => Math.max(y, raised[standKey(x, z)] ?? -Infinity);
   await raise();
@@ -196,6 +199,7 @@ export async function loadMap(st: Stage) {
   let near: { gone?: boolean; clear?: () => void } = {};
   const plant = async () => {
     (near.gone = true), near.clear?.(), (near = {});
+    const mine = near;
     if (!graphics().trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
     if (!treePts.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
@@ -207,6 +211,7 @@ export async function loadMap(st: Stage) {
       geo.dispose();
       return { geo: leafy, mat, model: geo };
     }))));
+    if (mine.gone) return; // another level was asked for meanwhile
     const index = new Map(kinds.map((v, i) => [v, i]));
     // life/nature/trees.ts keeps this foliage in winter: the evergreen conifers, not larch, which drops its needles
     got.forEach((ts, k) => ts.forEach(({ geo }) => geo.setAttribute("lifeNeedle", new THREE.BufferAttribute(
@@ -234,14 +239,14 @@ export async function loadMap(st: Stage) {
     renderer.shadowMap.needsUpdate = true;
     redraw();
     if (level() !== "high" || graphics().ultra) return;
-    const mine = near, grown = plantNear(st, kinds.map((variant, k) => ({ variant, model: got[k][0].model, evergreen: variant.group === "c" && variant.kind !== "siberian_larch", bloom: BLOOM.indexOf(variant.kind) + 1 })), copies, b, mine)
+    const grown = plantNear(st, kinds.map((variant, k) => ({ variant, model: got[k][0].model, evergreen: variant.group === "c" && variant.kind !== "siberian_larch", bloom: BLOOM.indexOf(variant.kind) + 1 })), copies, b, mine)
       .then((clear) => {
         if (!clear) return;
         mine.gone ? clear() : (mine.clear = clear);
         renderer.shadowMap.needsUpdate = true;
         redraw();
       }, (e) => console.warn("no trees near the eye", e));
-    if (/[?&](shot|dev)\b/.test(location.search)) await grown; // a test page is ready once they stand; nobody else waits for them
+    if (/[?&]shot\b/.test(location.search)) await grown; // a test page is ready once they stand; nobody else waits for them
   };
   const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
   let parks = 0;

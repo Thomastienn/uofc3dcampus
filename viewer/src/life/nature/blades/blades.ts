@@ -71,8 +71,9 @@ export function nearBlades(st: Stage) {
   const frustum = new THREE.Frustum(), m = new THREE.Matrix4(), ball = new THREE.Sphere();
   st.animate((t) => {
     const { camera } = st, { x, y, z } = camera.position, g = st.graphics(), gy = st.y(x, z), high = y - gy;
-    const on = g.scenery && g.lighting && !g.ultra && high < HIGH && u.bl_snow.value < 0.6;
+    const able = g.scenery && g.lighting && !g.ultra, on = able && high < HIGH && u.bl_snow.value < 0.6;
     for (const { mesh } of draws) mesh.visible = on;
+    if (!able) map.free();
     if (!on) return;
     map.follow(x, gy, z);
     u.bl_high.value = high;

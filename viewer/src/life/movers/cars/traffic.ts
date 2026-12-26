@@ -127,7 +127,10 @@ export function traffic(st: Stage) {
       const fit = { len: size.z + 0.6, half: size.x / 2 - 0.1, base: size.z * 0.6, nose: size.z * 0.3 };
       im.count = list.length;
       let best: Promise<{ geo: THREE.BufferGeometry }> | undefined;
-      closeUp.push(async (high) => (im.userData.fine = high ? (await (best ??= glbMesh(`/models/_vehicles/${v.kind}.glb`))).geo : undefined));
+      closeUp.push(async (high) => {
+        const geo = high ? (await (best ??= glbMesh(`/models/_vehicles/${v.kind}.glb`))).geo : undefined;
+        if (high === (st.level() === "high")) im.userData.fine = geo; // else the level changed meanwhile
+      });
       const kind = kinds.indexOf(v);
       list.forEach((c, i) => (Object.assign(c, fit), c.color && im.setColorAt(i, c.color), cars.push(c), drawn.push({ im, i, kind, shape, nod: 0, lean: 0, was: [0, 0, 0, 0] })));
       ims.push(im);
