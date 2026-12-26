@@ -9,7 +9,6 @@ import type { Stage } from "../stage";
 import { isSpot, ui } from "../ui/store";
 import { find, type Where } from "./find";
 import { notes } from "./live";
-import { latest } from "./text";
 import "./marks.css";
 
 /** The places marked, those with the latest: each is a search. */
@@ -59,7 +58,7 @@ export function noteMarks(st: Stage, campus: CampusScene, tags: Tags) {
   }
   let turn = 0;
   async function draw() {
-    const mine = ++turn, pins = soon.get().pins, all = pins ? [] : latest(notes.get().notes ?? []), where = await find(all.map((x) => x.place), MARKS);
+    const mine = ++turn, pins = soon.get().pins, all = pins ? [] : notes.get().latest ?? [], where = await find(all.map((x) => x.place), MARKS);
     if (mine !== turn) return;
     marks.clear();
     said = undefined;
@@ -72,7 +71,7 @@ export function noteMarks(st: Stage, campus: CampusScene, tags: Tags) {
   /** Not over a route, which has its own marks, nor in a past year. */
   const shows = () => !ui.get().route && ui.get().year === null;
   /** What the marks are drawn from: anything new here, and they are drawn again. */
-  const from = () => [notes.get().notes, soon.get().pins, ui.get().explode, ui.get().allFound];
+  const from = () => [notes.get().latest, soon.get().pins, ui.get().explode, ui.get().allFound];
   let was: unknown[] = [];
   const changed = () => {
     if (marks.visible !== shows()) (marks.visible = shows()), st.redraw();

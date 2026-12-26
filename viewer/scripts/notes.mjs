@@ -1,5 +1,5 @@
 // The owner's word on notes (src/notes/keep.ts). `npm run notes` lists those held by the check or reported by a reader; `npm run notes keep 12` lets
-// number 12 through for good, `npm run notes hide 12` takes any note down. It shows on the map within a minute.
+// number 12 through for good, `npm run notes hide 12` takes any note down. It shows on the map within five minutes.
 import { spawnSync } from "node:child_process";
 
 const [verb, n] = process.argv.slice(2), state = { keep: "kept", hide: "hidden" }[verb];

@@ -1,4 +1,4 @@
-// A note: one line someone leaves at a place for whoever comes next, for good. What one may hold, and the latest of each place.
+// A note: one line someone leaves at a place for whoever comes next, for good. What one may hold, and whose card shows it.
 // No DOM, no app data: the Worker loads it (keep.ts).
 
 /** A place as links name it (camera/placeText.ts), or a building's id. */
@@ -30,13 +30,12 @@ export const month = (day: string) => new Date(`${day}T00:00`).toLocaleDateStrin
 
 /** A place's latest note, and how many it has. */
 export interface Latest extends Note { count: number }
-/** The places with a note, the one with the latest first. */
-export function latest(notes: Note[]): Latest[] {
-  const by = new Map<string, Latest>();
-  for (const x of [...notes].sort((a, b) => b.n - a.n)) {
-    const was = by.get(x.place);
-    if (was) was.count++;
-    else by.set(x.place, { ...x, count: 1 });
-  }
-  return [...by.values()];
-}
+/** Some notes of a card, the latest first. more: there are older ones. */
+export interface Page { notes: Note[]; more: boolean }
+
+/** The building a place is in, "" outdoors: "ICT" and its room "ICT 114" say it, "Good Earth @1,2,MSC/F02" by its floor. */
+export const buildingOf = (place: string) => (place.includes(" @") ? /,([^,/]+)\/[^,]*$/.exec(place)?.[1] ?? "" : place.split(" ")[0]);
+/** Whether a card shows the notes of `place`: its own, and on a building's those of all in it. */
+export const shownOn = (card: string, place: string) => place === card || buildingOf(place) === card;
+/** "ICT 114", "Good Earth": a place without its spot. */
+export const nameOf = (place: string) => place.replace(/ @.*$/, "");

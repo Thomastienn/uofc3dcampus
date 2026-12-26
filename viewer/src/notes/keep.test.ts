@@ -3,12 +3,12 @@ import { test } from "node:test";
 import { dbHere } from "./dbHere.ts";
 import { isFine } from "./judge.ts";
 import { isKnown, notes } from "./keep.ts";
-import type { Note } from "./text.ts";
+import type { Latest, Note, Page } from "./text.ts";
 
 const NOW = Date.UTC(2026, 11, 26, 20), id = (c: string) => c.repeat(22);
 const ask = (method: string, body?: unknown, origin = "https://map.test") =>
   new Request("https://map.test/api/notes", { method, headers: { Origin: origin }, body: body === undefined ? undefined : JSON.stringify(body) });
-const uses = () => ({ db: dbHere(), known: async (p: string) => p === "TFDL" || p === "MS 211", fine: async (t: string) => !t.includes("mean") });
+const uses = () => ({ db: dbHere(), known: async (p: string) => ["TFDL", "MS", "MS 211"].includes(p), fine: async (t: string) => !t.includes("mean") });
 type Uses = ReturnType<typeof uses>;
 const post = async (u: Uses, c: string, text: string, place = "TFDL") => (await notes(ask("POST", { id: id(c), place, text }), u, NOW)).json() as Promise<Note & { state: string }>;
 const texts = async (u: Uses) => ((await (await notes(ask("GET"), u, NOW)).json()) as Note[]).map((x) => x.text);
@@ -17,7 +17,19 @@ test("a fine note is up at once, the latest first, and gives out no id", async (
   const u = uses();
   await post(u, "a", "napped  here\nin 2014");
   await post(u, "b", "you will pass", "MS 211");
-  assert.deepEqual(await (await notes(ask("GET"), u, NOW)).json(), [{ n: 2, place: "MS 211", text: "you will pass", day: "2026-12-26" }, { n: 1, place: "TFDL", text: "napped here in 2014", day: "2026-12-26" }]);
+  assert.deepEqual(await (await notes(ask("GET"), u, NOW)).json(), [{ n: 2, place: "MS 211", text: "you will pass", day: "2026-12-26", count: 1 }, { n: 1, place: "TFDL", text: "napped here in 2014", day: "2026-12-26", count: 1 }]);
+});
+
+test("the map gets each place's latest and how many; a card gets its own ten at a time, a building's with its rooms'", async () => {
+  const u = uses(), page = async (q: string) => { const p = await (await notes(new Request(`https://map.test/api/notes?${q}`), u, NOW)).json() as Page; return [p.notes.map((x) => x.n), p.more]; };
+  for (let i = 0; i < 24; i++) await post(u, "abcdefghijklmnopqrstuvwxyz"[i], i === 23 ? "mean" : `note ${i}`, i % 2 ? "MS 211" : "MS");
+  await post(u, "z", "elsewhere");
+  assert.deepEqual(((await (await notes(ask("GET"), u, NOW)).json()) as Latest[]).map((x) => [x.place, x.n, x.count]), [["TFDL", 25, 1], ["MS", 23, 12], ["MS 211", 22, 11]]);
+  assert.deepEqual(await page("of=MS"), [[23, 22, 21, 20, 19, 18, 17, 16, 15, 14], true]);
+  assert.deepEqual(await page("of=MS&before=14"), [[13, 12, 11, 10, 9, 8, 7, 6, 5, 4], true]);
+  assert.deepEqual(await page("of=MS&before=4"), [[3, 2, 1], false]);
+  assert.deepEqual(await page("of=MS+211&before=4"), [[2], false]);
+  assert.deepEqual(await page("of=Sam"), [[], false]);
 });
 
 test("a held note is seen by nobody until the owner keeps it, and then no report takes it down", async () => {
@@ -32,7 +44,7 @@ test("a held note is seen by nobody until the owner keeps it, and then no report
 test("a report takes a note down; only its own id takes it back; sent twice it is there once", async () => {
   const u = uses(), a = await post(u, "a", "one");
   await post(u, "a", "one");
-  await post(u, "b", "two");
+  await post(u, "b", "two", "MS 211");
   await notes(ask("PATCH", { n: a.n }), u, NOW);
   assert.deepEqual(await texts(u), ["two"]);
   await notes(ask("DELETE", { id: id("z") }), u, NOW);

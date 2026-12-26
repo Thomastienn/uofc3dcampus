@@ -9,7 +9,7 @@ import { Header } from "../ui/Header";
 import { isSpot, spotName } from "../ui/store";
 import { find, type Where } from "./find";
 import { notes } from "./live";
-import { latest, month } from "./text";
+import { month } from "./text";
 
 const ROWS = 30;
 /** The phone's sheet opens down to this row, so the map shows above it. */
@@ -18,12 +18,12 @@ const PEEK = 2;
 export function NotesPanel({ allFound, onClose }: { allFound: boolean; onClose: () => void }) {
   const n = useSyncExternalStore(notes.subscribe, notes.get), [where, setWhere] = useState<Map<string, Where> | null>(null);
   useEffect(() => void notes.load(), []);
-  const all = latest(n.notes ?? []);
+  const all = n.latest ?? [];
   useEffect(() => {
     let on = true;
-    if (n.notes && allFound) void find(all.map((x) => x.place), ROWS).then((w) => on && setWhere(w));
+    if (n.latest && allFound) void find(all.map((x) => x.place), ROWS).then((w) => on && setWhere(w));
     return () => void (on = false);
-  }, [n.notes, allFound]);
+  }, [n.latest, allFound]);
   const listed = where && all.filter((x) => where.has(x.place));
   return (
     <VStack gap={3}>

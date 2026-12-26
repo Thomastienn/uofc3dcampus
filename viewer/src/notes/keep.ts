@@ -1,17 +1,22 @@
-// /api/notes in the Worker (booking/worker.ts): GET the notes left at places; POST one, DELETE one's own, PATCH to report one. In the D1 database of
+// /api/notes in the Worker (booking/worker.ts): GET each place's latest note, or with ?of= a card's, some at a time; POST one, DELETE one's own, PATCH to report one. In the D1 database of
 // the reports (report/receive.ts), for good. A row holds the place, the words, the day and an id only the phone that sent it knows: no person, address or hour.
 // Never log a note.
 import { campusIso } from "../campus/facts/hours/hours.ts";
 import type { ShareIndex } from "../pages/share.ts";
 import type { Db, Limit } from "../report/receive.ts";
-import { readSent, type Note } from "./text.ts";
+import { buildingOf, readSent, type Latest, type Note, type Page } from "./text.ts";
 
 /** state: shown; held by the model, or reported by a reader, and unseen until the owner looks; kept: let through by the owner, for good; hidden by the owner. */
-const MAKE = "CREATE TABLE IF NOT EXISTS notes (n INTEGER PRIMARY KEY, id TEXT UNIQUE, place TEXT, text TEXT, day TEXT, state TEXT)";
-/** shortcut: only the newest 3000 are given out, all in one answer; past that a card must ask for its own place's, or the oldest are lost from sight. */
-const READ = "SELECT n, place, text, day FROM notes WHERE state IN ('shown', 'kept') ORDER BY n DESC LIMIT 3000";
-const FRESH = 60_000; // ms a list is given out again before the table is read anew: an owner's word takes this long to show
-const lists = new WeakMap<Db, { at: number; notes: Note[] }>();
+const MAKE = ["CREATE TABLE IF NOT EXISTS notes (n INTEGER PRIMARY KEY, id TEXT UNIQUE, place TEXT, building TEXT, text TEXT, day TEXT, state TEXT)",
+  "CREATE INDEX IF NOT EXISTS notes_place ON notes (place, n)", "CREATE INDEX IF NOT EXISTS notes_building ON notes (building, n)"];
+const UP = "state IN ('shown', 'kept')";
+/** Each place's latest (SQLite takes the other columns from the row of MAX), for the map and the list. shortcut: reads every note, once in FRESH for each
+ *  running copy of the Worker; past some 10,000 notes keep a table of the latest, as 5 million rows a day are free. */
+const LATEST = `SELECT MAX(n) AS n, place, text, day, COUNT(*) AS count FROM notes WHERE ${UP} GROUP BY place ORDER BY n DESC LIMIT 300`;
+const FRESH = 5 * 60_000; // ms the latest are given out again before the table is read anew: an owner's word takes this long to show on the map
+const lists = new WeakMap<Db, { at: number; latest: Latest[] }>();
+/** Notes in one answer for a card. */
+const PAGE = 10;
 
 /** Whether a place's text (find.ts keyOf) is all ours: a building's id, or the name of a place or room we know, with whole metres and one of our
  *  floors. Else anyone could have the site keep and give out words of their own. */
@@ -26,12 +31,18 @@ interface Uses { db?: Db; limit?: Limit; /** The place is one of ours (isKnown).
 
 export async function notes(req: Request, { db, limit, known, fine }: Uses, now = Date.now()): Promise<Response> {
   if (!db) return no("Notes are not set up.", 503);
-  const run = async <T>(sql: string, ...v: string[]) => ((await db.batch([db.prepare(MAKE).bind(), db.prepare(sql).bind(...v)])) as { results: T[] }[])[1].results;
+  const run = async <T>(sql: string, ...v: string[]) => ((await db.batch([...MAKE.map((m) => db.prepare(m).bind()), db.prepare(sql).bind(...v)])) as { results: T[] }[]).at(-1)!.results;
   try {
     if (req.method === "GET") {
+      const headers = { "Cache-Control": "no-cache" }, ask = new URL(req.url).searchParams, of = ask.get("of"), before = ask.get("before") ?? "";
+      if (of !== null) {
+        const older = /^\d{1,15}$/.test(before);
+        const got = await run<Note>(`SELECT n, place, text, day FROM notes WHERE ${buildingOf(of) === of ? "building" : "place"} = ? AND ${UP}${older ? " AND n < ?" : ""} ORDER BY n DESC LIMIT ${PAGE + 1}`, of, ...(older ? [before] : []));
+        return Response.json({ notes: got.slice(0, PAGE), more: got.length > PAGE } satisfies Page, { headers });
+      }
       let list = lists.get(db);
-      if (!list || now - list.at >= FRESH) lists.set(db, (list = { at: now, notes: await run<Note>(READ) }));
-      return Response.json(list.notes, { headers: { "Cache-Control": "no-cache" } });
+      if (!list || now - list.at >= FRESH) lists.set(db, (list = { at: now, latest: await run<Latest>(LATEST) }));
+      return Response.json(list.latest, { headers });
     }
     if (!["POST", "DELETE", "PATCH"].includes(req.method)) return no("not found", 404);
     if (req.headers.get("Origin") !== new URL(req.url).origin) return no("Notes only work from this site.", 403);
@@ -42,7 +53,7 @@ export async function notes(req: Request, { db, limit, known, fine }: Uses, now 
       const m = readSent(sent);
       if (!m || !(await known(m.place))) return no("Not a note.", 400);
       const state = (await fine(m.text)) ? "shown" : "held", day = campusIso(new Date(now)).slice(0, 10);
-      await run("INSERT OR IGNORE INTO notes (id, place, text, day, state) VALUES (?, ?, ?, ?, ?)", m.id, m.place, m.text, day, state);
+      await run("INSERT OR IGNORE INTO notes (id, place, building, text, day, state) VALUES (?, ?, ?, ?, ?, ?)", m.id, m.place, buildingOf(m.place), m.text, day, state);
       lists.delete(db);
       // sent twice, it is the first one that counts
       return Response.json((await run<Note & { state: string }>("SELECT n, place, text, day, state FROM notes WHERE id = ?", m.id))[0]);
