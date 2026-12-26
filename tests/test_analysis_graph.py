@@ -17,15 +17,15 @@ def edge(a, b, meters, kind="walk", accessible=True, **more):
     return {"from": a, "to": b, "kind": kind, "meters": meters, "accessible": accessible, **more}
 
 
-# two buildings: A has two floors joined by stairs and an elevator, a room between two rooms, a card door and an alarmed exit
+# two buildings: A has two floors joined by stairs and an elevator, a room between two rooms, a card door, an alarmed exit and two others, x3 known to be public
 PLAN = {
     "nodes": [node("A/r1", "space"), node("A/r2", "space"), node("A/r3", "space"), node("A/r4", "space"), node("A/up", "space", "A/F02"), node("A/h1"), node("A/h2"), node("A/h3"),
               node("A/s1", "stair"), node("A/s2", "stair", "A/F02"), node("A/e1", "elevator"), node("A/e2", "elevator", "A/F02"), node("A/h4", floor="A/F02"),
-              node("A/x1", "exit"), node("A/x2", "exit", out="emergency"), node("B/x", "exit", "B/F01"), node("B/h", floor="B/F01"), node("B/r", "space", "B/F01"),
+              node("A/x1", "exit"), node("A/x2", "exit", out="emergency"), node("A/x3", "exit", public=True), node("B/x", "exit", "B/F01"), node("B/h", floor="B/F01"), node("B/r", "space", "B/F01"),
               node("o1", "outdoor", "outdoor"), node("o2", "outdoor", "outdoor", osm={"kerb": "raised"}), node("o3", "outdoor", "outdoor")],
     "edges": [edge("A/r1", "A/h1", 2), edge("A/r2", "A/h2", 3), edge("A/r1", "A/r2", 1, room=True), edge("A/r3", "A/h3", 2, locked=True), edge("A/r4", "A/r3", 2, room=True),
               edge("A/h1", "A/h2", 40, public=True), edge("A/h2", "A/h3", 15), edge("A/h1", "A/h3", 24, public=True), edge("A/h1", "A/s1", 3), edge("A/s2", "A/h4", 3), edge("A/h2", "A/e1", 4), edge("A/e2", "A/h4", 4),
-              edge("A/s1", "A/s2", 9, "stair", False, rise=4), edge("A/e1", "A/e2", 0, "elevator", rise=4), edge("A/h4", "A/up", 2), edge("A/h1", "A/x1", 2), edge("A/h3", "A/x2", 2),
+              edge("A/s1", "A/s2", 9, "stair", False, rise=4), edge("A/e1", "A/e2", 0, "elevator", rise=4), edge("A/h4", "A/up", 2), edge("A/h1", "A/x1", 2), edge("A/h3", "A/x2", 2), edge("A/h3", "A/x3", 2), edge("A/x3", "o2", 20),
               edge("A/x1", "o1", 5, rise=-1.2), edge("A/x2", "o3", 1), edge("o1", "o2", 60, way=1), edge("o2", "o3", 30, way=1), edge("o1", "o3", 200, way=2), edge("o1", "o3", 9, way=1, closed="works"), edge("o3", "B/x", 4),
               edge("B/x", "B/h", 1, locked=True), edge("B/h", "B/r", 2)],
     "ways": {"1": {"highway": "footway"}, "2": {"highway": "path", "surface": "gravel"}},
