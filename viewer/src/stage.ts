@@ -248,7 +248,7 @@ export function stage(app: HTMLElement) {
         const real = graphics.now.ultra && graphics.now.scenery && !indoor && ui.get().year === null && city.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
         shadowCatcher.visible = !graphics.now.lighting && out;
-        if (out && shadows.frame(now, graphics.now.scenery, !graphics.now.ultra)) redraw();
+        if (out && shadows.frame(now, graphics.now.scenery, !graphics.now.ultra, graphics.now.lighting && graphics.now.scenery && !graphics.now.ultra)) redraw();
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
         const live = out && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
         if (moves) {
