@@ -218,7 +218,7 @@ export async function loadMap(st: Stage) {
         mine.gone ? clear() : (mine.clear = clear);
         renderer.shadowMap.needsUpdate = true;
         redraw();
-      }, (e) => console.warn("no trees near the eye", e.stack));
+      }, (e) => console.warn("no trees near the eye", e));
     if (/[?&](shot|dev)\b/.test(location.search)) await grown; // a test page is ready once they stand; nobody else waits for them
   };
   const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
