@@ -71,6 +71,8 @@ export const WORDS: Record<string, PlaceKind[]> = {
 };
 /** The same for the map's own points (poi.ts). */
 export const TRANSIT_WORDS = { station: ["train", "ctrain", "c train", "lrt"], stop: ["bus", "transit"], lot: ["parking", "park", "parkade", "car park"] };
+/** Kinds someone goes to while they are open: their rows in search say it. */
+export const OPENS = new Set<PoiRef["kind"]>(["food", "cafe", "shop", "gym"]);
 /** What people call a building besides its name. Mac Hall: arts.ucalgary.ca/news/abcs-ucalgary, su.ucalgary.ca. */
 export const BUILDING_NAMES: Record<string, string[]> = {
   MSC: ["Mac Hall"], MS: ["Math Sciences"],
@@ -82,9 +84,11 @@ export const BUILDING_UNITS: Record<string, string[]> =
   Object.fromEntries(["ENA", "ENB", "ENC", "END", "ENE", "ENF", "ENG"].map((b) => [b, ["Schulich School of Engineering"]]));
 // Active Living's change rooms, for its members (active-living.ucalgary.ca/facilities/change-rooms, read 2026-12-23).
 BUILDING_UNITS.KNA = ["Members' showers, change rooms, lockers"]; // whose first: a narrow row cuts the end off
-/** Short names of a unit, by its name in data/building_info.json or above. CPSC: its subject code in the calendar, GSA: gsa.ucalgary.ca; SAPL: sapl.ucalgary.ca. */
+/** Short names of a unit, by its name in data/building_info.json or above. CPSC: its subject code in the calendar, GSA: gsa.ucalgary.ca; SAPL: sapl.ucalgary.ca;
+ *  UCVM: vet.ucalgary.ca. */
 export const UNIT_NAMES: Record<string, string[]> = {
   "Department of Computer Science, main office": ["CPSC"], "Graduate Student Association": ["GSA"], "School of Architecture, Planning and Landscape": ["SAPL"],
+  "Faculty of Veterinary Medicine, main office": ["UCVM"],
 };
 /** What someone who needs a unit types, by its name. Multi-faith rooms: ucalgary.ca/student-services/faith-spirituality; tours and
  *  recruiters: ucalgary.ca/hunter-student-commons/new-prospective-students-hub; read 2026-12-23. */

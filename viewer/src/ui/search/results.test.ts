@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aboveSubject, asksKind, nothingMatches, rowWords } from "./results.ts";
+import { aboveSubject, asksHours, asksKind, nothingMatches, rowWords } from "./results.ts";
 
 test("nothing matches only when the empty list is for the query typed", () => {
   assert.equal(nothingMatches("Good Earth", "Good Earth", 0), true);
@@ -18,6 +18,11 @@ test("above a subject's courses go only the places called by its code", () => {
 test("only words for a kind of place, with those around a question, ask for that kind", () => {
   for (const q of ["food", "where can i eat", "vending machines", "parking", "elevators", "c train"]) assert.equal(asksKind(q), true, q);
   for (const q of ["physics", "food politics", "library", "tim hortons"]) assert.equal(asksKind(q), false, q);
+});
+
+test("a question of when something is open is not one of what is close to it", () => {
+  for (const q of ["library hours", "when does the gym close", "is the library open"]) assert.equal(asksHours(q), true, q);
+  for (const q of ["library", "parking close to the oval", "closest washroom"]) assert.equal(asksHours(q), false, q);
 });
 
 test("in a list of one kind a row leaves its kind out, and a washroom goes by whose it is", () => {

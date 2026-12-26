@@ -5,9 +5,12 @@
 // washrooms. A category word matches every one of its kind alike, whatever their names say, so "water" lists every
 // water point and "coffee" every café nearest first. Query words match across all of it: "craigie 110", "washroom es",
 // "coffee msc". rank.ts says what goes first: what people look for on a map. A building is also found by a unit inside it (data/building_info.json): "nickle galleries" lists the
-// Taylor Family Digital Library, saying why in its sub.
+// Taylor Family Digital Library, saying why in its sub. find, for the search card, reads near what, for how many and open when off a query
+// first (query/conditions.ts), and guesses what one is for that no name or kind here says (query/needs.ts).
 import type { Room } from "./campus/floors";
 import type { Built, BuiltFloor, CampusScene } from "./campus/scene";
+import { campusIso, fromCampusIso } from "./campus/facts/hours/hours.ts";
+import { hitAt, routeClock } from "./campus/facts/hours/spotHours.ts";
 import { factOf, osmNames, searchWords, type OsmFacts } from "./campus/facts/osmFacts.ts";
 import { capacity, typeLabel, type RoomFacts } from "./campus/facts/roomFacts.ts";
 import { MAIN, siteOf } from "./campus/sites.ts";
@@ -16,22 +19,28 @@ import { located } from "./map/location/gps.ts";
 import type { Found } from "./findings/found.ts";
 import { spotRef } from "./findings/spots.ts";
 import { liftRef, LIFT_WORDS } from "./map/places/lifts.ts";
+import { blank, readConditions } from "./map/places/query/conditions.ts";
 import { TWO_TYPOS, words } from "./map/places/query/match.ts";
 import { needFinder, type Need, type Needs } from "./map/places/query/needs.ts";
-import { BESIDE_WORDS, BUILDING_NAMES, BUILDING_UNITS, PLACE_NAMES, PLACE_WORDS, SERVICE_WORDS, TRANSIT_WORDS, UNIT_NAMES, UNIT_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "./map/places/places.ts";
+import { BESIDE_WORDS, BUILDING_NAMES, BUILDING_UNITS, OPENS, PLACE_NAMES, PLACE_WORDS, SERVICE_WORDS, TRANSIT_WORDS, UNIT_NAMES, UNIT_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "./map/places/places.ts";
 import { floorKey, onlyWithin, readQuery, score, type Entry } from "./map/places/query/rank.ts";
-import { hitKey, ui, type Hit, type PoiRef, type RoomRef, type Spot } from "./ui/store.ts";
+import { hitKey, isSpot, spotName, ui, type Hit, type PoiRef, type RoomRef, type Spot } from "./ui/store.ts";
 
 /** A kind ofKind lists: washrooms (allGender: only those a source says are), water, microwaves, train stations, bus stops, benches, or a kind of place. */
 export type NearKind = "washroom" | "allGender" | "water" | "microwave" | "station" | "stop" | "bench" | PlaceKind;
 
-/** What search lists for a query. maybe: guesses at what it is for, by its phrase (query/needs.ts); hits: what its words match. */
-export interface Results { maybe: Hit[]; hits: Hit[] }
+/** What search lists for a query. maybe: guesses at what it is for, by its phrase (query/needs.ts); hits: what its words match; asked: the conditions
+ *  both are listed by (query/conditions.ts), in words: "near MacEwan Hall, open ones first". */
+export interface Results { maybe: Hit[]; hits: Hit[]; asked?: string }
 
 /** Results shown at most, and of those found only by the building they are in: "scurfield" is not 49 corridors; FEW of a guess. */
 const MAX = 50, MAX_WITHIN = 12, FEW = 8;
 /** A phrase that fits a query this well says its words are typed right. */
 const NEAR = 0.7;
+/** The searches for a query that says nothing but a condition: "what is open now", and for "room for 6 people" those for a group first, in this order. */
+const ANY = { open: ["food", "gym", "shop", "library"], seats: ["breakout room", "conversation pod", "meeting room", "conference room", "seminar room", "classroom", "lecture theatre"] };
+/** When what is asked for "late" should be open. */
+const LATE = "21:00";
 /** A result on another campus than the one in view goes under equal ones here: "health" is the clinic before Foothills. */
 const AWAY = 2.5;
 /** Each kind's category words, e.g. cafe: food, eat, lunch, coffee, cafe, as words (match.ts). */
@@ -42,9 +51,21 @@ for (const [k, ws] of Object.entries({ ...TRANSIT_WORDS, elevator: LIFT_WORDS })
 /** Kinds people look for by kind or not at all: by name they go under everything else. */
 const MINOR = new Set<string>(["door", "bench", "bike", "loop", "stop", "count", "study", "art", "emergency"]);
 
-/** One thing search can list. make: its result at a distance. id: its building, for a building and for a unit inside
+/** One thing search can list. make: its result, d how far it is (amenities.ts away). id: its building, for a building and for a unit inside
  *  one, which lists as its building, once; for an elevator, once for all its floors. site: the campus it is on, when not the main one. */
-interface Item extends Entry { x: number; z: number; make: (m: number) => Hit; id?: string; site?: string }
+interface Item extends Entry { x: number; z: number; make: (d: string) => Hit; id?: string; site?: string; seats?: number }
+/** What run looks for: the words of q, nearest from first, with so many seats, those open then first; asked: these in words. */
+interface Ask { q: string; from?: Item; seats?: number; open?: Date; asked?: string }
+/** One match: how far it is, and its place among equal ones, the lowest first. */
+type Row = [e: Item, m: number, order: number];
+
+/** "Hotchkiss Brain Institute, main office" is HBI too; "" for a name of one or two words. */
+const initials = (unit: string) => unit.replace(/,.*/, "").match(/(?<!['’\p{L}\p{N}])(?!(?:and|at|for|in|of|the)\b)\p{L}/giu)?.join("").replace(/^..?$/, "").toLowerCase() ?? "";
+/** 0 for what is open at t, 1 where it is not known, as of a café with only its building's hours, 2 for what is closed. */
+function shut(h: Hit, t: Date): number {
+  const { state, building } = hitAt(h, t);
+  return state === "closed" ? 2 : state === "unknown" || (building && "kind" in h && OPENS.has(h.kind)) ? 1 : 0;
+}
 
 /** A name without where it is: "Starbucks (Yamnuska Hall)", "Help phone, Olympic Oval". */
 function split({ name, spotId, kind }: PoiRef): [name: string, where: string] {
@@ -99,9 +120,10 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
       const [x, z] = b.entry.center, mw = microwaves.get(b.id), site = siteOf(b.id), inB = called.get(b.id)!, facts = osm?.buildings[b.id]?.tags;
       // its campus too: "foothills" lists the Foothills buildings
       add({ rank: "building", id: b.id, site, x, z, keys: [b.id, b.name, ...(site ? [site] : []), ...(BUILDING_NAMES[b.id] ?? []), ...osmNames(facts)].map(words), tags: mw ? TAGS.microwave : [], said: said(facts), context: [],
-        make: (m) => ({ id: b.id, name: b.name, sub: [b.id, site, mw && `Microwaves · ${mw}`].filter(Boolean).join(" · ") + away(m) }) });
+        make: (d) => ({ id: b.id, name: b.name, sub: [b.id, site, mw && `Microwaves · ${mw}`].filter(Boolean).join(" · ") + d }) });
       for (const u of [...(inside[b.id] ?? []), ...(BUILDING_UNITS[b.id] ?? [])]) if (!placed.has(words(u).join(" ")))
-        add({ rank: "unit", id: b.id, site, x, z, keys: [u, ...(UNIT_NAMES[u] ?? [])].map(words), tags: (UNIT_WORDS[u] ?? []).map(words), context: inB, make: (m) => ({ id: b.id, name: b.name, sub: `${b.id} · ${u}${away(m)}` }) });
+        add({ rank: "unit", id: b.id, site, x, z, keys: [u, u.toLowerCase(), ...(UNIT_NAMES[u] ?? []), initials(u)].map(words), // in lower case McCaig is one word
+          tags: (UNIT_WORDS[u] ?? []).map(words), context: inB, make: (d) => ({ id: b.id, name: b.name, sub: `${b.id} · ${u}${d}` }) });
       // its building is its context: "craigie 110" and "chc 110" find the room, "110" every 110, "craigie" lists the rooms last
       for (const f of b.floors) for (const r of f.rooms) {
         const at = `${b.id} ${r[0]}`, wc = r[4] ? osm?.washrooms[at]?.tags : undefined, fact = types[`${b.id} ${r[0].toUpperCase()}`], type = fact && typeLabel(fact), seats = fact && capacity(fact);
@@ -109,24 +131,25 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
         // a theatre on two floors is on both plans: two rows, each saying which way in it is
         const on = kind ? b.floors.filter((o) => o.rooms.some((q) => q[0] === r[0])) : [], tier = on.length > 1 && (f === on[0] ? "Lower level" : f === on.at(-1) ? "Upper level" : "Middle level");
         const note = r[4] ? washroomNote(notes, b.id, r[0]) : kind && [tier, kind, seats && `${seats} seats`].filter(Boolean).join(" · ");
-        add({ rank: "room", site, floor: floorKey(f.level), x: r[1], z: r[2], keys: [r[0], ...osmNames(wc)].map(words), said: said(wc), context: inB,
+        add({ rank: "room", site, floor: floorKey(f.level), x: r[1], z: r[2], seats, keys: [r[0], ...osmNames(wc)].map(words), said: said(wc), context: inB,
           tags: r[4] ? [...TAGS.washroom, ...(notes.has(at) ? [words(note!)] : []), ...(note === ALL_GENDER ? [words("gender neutral"), words("unisex")] : [])] : kind ? [words(kind)] : [],
-          make: (m) => ({ ...ref(b, f, r), ...(note && { note: note + away(m) }) }) });
+          make: (d) => ({ ...ref(b, f, r), ...(note && { note: note + d }) }) });
       }
     }
     for (const b of bs) for (const f of [...b.floors].sort((a, c) => Math.abs(a.y) - Math.abs(c.y))) for (const [x, z, n] of f.lifts ?? []) // the ground floor first: the one listed when no floor is asked for
       add({ rank: "minor", id: `${b.id}/lift/${n}`, site: siteOf(b.id), floor: floorKey(f.level), x, z, keys: [], tags: TAGS.elevator, context: called.get(b.id)!,
-        make: (m) => { const p = liftRef(b, f, [x, z], b.floors.filter((o) => o.lifts?.some((l) => l[2] === n)).map((o) => o.level)); return { ...p, sub: p.sub + away(m) }; } });
+        make: (d) => { const p = liftRef(b, f, [x, z], b.floors.filter((o) => o.lifts?.some((l) => l[2] === n)).map((o) => o.level)); return { ...p, sub: p.sub + d }; } });
     // a place's sub starts with what it is: "Café", "Bus stop 5408", "Parking", "Public art"
     // the rest of its sub is context: "coffee msc" from "Café · MSC floor 01", "bus 20" from "Bus stop 5408 · Routes 9, 20"
-    const addPlace = (p: PoiRef, sub = (m: number) => p.sub + away(m)) => {
+    const addPlace = (p: PoiRef, sub = (d: string) => p.sub + d) => {
       const [name, where] = split(p), kind = p.sub.split(" · ")[0], facts = factOf(osm, p)?.tags, [b, level] = p.floorId?.split("/") ?? [p.within];
       add({ rank: MINOR.has(p.kind) || kind === "Campus service" ? "minor" : "place", site: siteOf(b ?? null), floor: level && floorKey(level.slice(1)), x: p.x, z: p.z,
         keys: [name, ...(PLACE_NAMES[name] ?? []), ...osmNames(facts)].map(words), said: said(facts), beside: BESIDE_WORDS[p.placeId ?? ""], context: [words(where), ...(called.get(b ?? "") ?? [])],
         line: words(p.kind === "emergency" && p.spotId ? p.sub.split(" · ")[1] ?? "" : p.sub), // not an AED's "by the elevator"
         tags: [words(kind), ...(TAGS[p.kind] ?? []), ...[...(PLACE_WORDS[p.placeId ?? ""] ?? []), ...(SERVICE_WORDS[p.placeId ?? ""] ?? [])].map(words),
           ...(p.kind === "lot" && /hourly|flat rate/i.test(p.sub) ? [words("visitor")] : [])], // paid by the hour or the day: no permit needed
-        make: (m) => ({ ...p, sub: sub(m) }) });
+        seats: p.kind === "study" ? +(/(\d+) seats?\b/.exec(p.sub)?.[1] ?? 0) : undefined,
+        make: (d) => ({ ...p, sub: sub(d) }) });
     };
     // a loop's own length is there already: a second one would read as its length too
     for (const p of [...places, ...(amenities?.points ?? []).map(pointRef)]) addPlace(p, p.path && (() => p.sub));
@@ -139,57 +162,87 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     return entries;
   }
 
-  /** What matches q, best first, each with how far it is. spotsOnly: rooms and places, no buildings, left out before the cut to MAX. best: only those
+  /** What matches an ask, best first. spotsOnly: rooms and places, no buildings, left out before the cut to MAX. best: only those
    *  matching as well as the first, so Show all on map pins ES's washrooms for "washroom es", not the weaker ones under;
    *  all of them, not cut to MAX: a pin each costs little, and a missing one reads as none there.
    *  tries: how many typos a word may have, the next only when nothing matches with fewer. loose: things some of the words match, the most words first. */
-  function run(q: string, spotsOnly: boolean, best: boolean, tries = [0, 1, 2], loose = false): [e: Item, m: number][] {
+  function run({ q, from, seats = 0, open }: Ask, spotsOnly: boolean, best: boolean, tries = [0, 1, 2], loose = false): Row[] {
     if (!q.trim()) return [];
-    const [ax, az] = origin(), es = spotsOnly ? pool().filter((e) => e.rank !== "building" && e.rank !== "unit") : pool();
-    const query = readQuery(q), hits: [e: Item, score: number, m: number, rank: number][] = [], here = ui.get().campus || MAIN;
+    const [ax, az] = from ? [from.x, from.z] : origin(), es = spotsOnly || seats ? pool().filter((e) => (!spotsOnly || (e.rank !== "building" && e.rank !== "unit")) && (e.seats ?? 0) >= seats) : pool();
+    const query = readQuery(q), hits: [...row: Row, score: number, rank: number][] = [], here = from ? from.site ?? MAIN : ui.get().campus || MAIN;
     const near = (e: Item) => (e.site ?? MAIN) === here || query.terms.includes(words(e.site ?? MAIN)[0]); // "foothills" asks for that campus
+    // among equal matches the open ones, if asked for, then the fewest seats that are enough, unless near something, then the nearest
+    const order = (e: Item, m: number) => (open ? shut(e.make(""), open) * 1e9 : 0) + (seats && !from ? e.seats! * 1e5 : 0) + m;
     query.codes = new Set(query.terms.filter((t, i, ts) => codes.has(t) && ts[i + 1]?.length !== 1)); // "eng a" is Engineering Block A
     for (const typos of tries) {
       if (hits.length || (typos > 1 && !query.terms.some((t) => t.length >= TWO_TYPOS))) break;
       for (const e of es) {
-        const s = score(e, query, typos, loose);
-        if (s) hits.push([e, s, Math.hypot(e.x - ax, e.z - az), near(e) || onlyWithin(s) ? s : s - AWAY]);
+        const s = score(e, query, typos, loose), m = s && Math.hypot(e.x - ax, e.z - az);
+        if (s) hits.push([e, m, order(e, m), s, near(e) || onlyWithin(s) ? s : s - AWAY]);
       }
     }
-    hits.sort((a, b) => b[3] - a[3] || a[2] - b[2]);
+    hits.sort((a, b) => b[4] - a[4] || a[2] - b[2]);
     // a building lists once: as itself, or else by its best-matching unit
     const listed = new Set<string>(), once = hits.filter(([e]) => !e.id || (!listed.has(e.id) && !!listed.add(e.id)));
     let within = 0;
-    return (best ? once.filter((h) => h[1] === once[0][1])
-      : once.filter((h) => spotsOnly || query.floor || !onlyWithin(h[1]) || within++ < MAX_WITHIN).slice(0, MAX)).map(([e, , m]) => [e, m]);
+    return (best ? once.filter((h) => h[3] === once[0][3])
+      : once.filter((h) => spotsOnly || query.floor || !onlyWithin(h[3]) || within++ < MAX_WITHIN).slice(0, MAX)).map(([e, m, o]) => [e, m, o]);
   }
-  /** One row per key, the first: picking either opens the same thing, and two rows with one key never leave the list again. */
-  function rows(found: [Item, number][]): Hit[] {
-    const seen = new Set<string>();
-    return found.map(([e, m]) => e.make(m)).filter((h) => !seen.has(hitKey(h)) && !!seen.add(hitKey(h)));
+  /** One row per key, the first: picking either opens the same thing, and two rows with one key never leave the list again. from: what they are near. */
+  function rows(found: Row[], from?: Item): Hit[] {
+    const seen = new Set<string>(), h = from?.make(""), by = h ? ` from ${isSpot(h) ? spotName(h) : h.id}` : "";
+    return found.map(([e, m]) => e.make(away(m) + by)).filter((x) => !seen.has(hitKey(x)) && !!seen.add(hitKey(x)));
   }
   /** What matches every word of q. */
-  const search = (q: string, spotsOnly = false, best = false) => rows(run(q, spotsOnly, best));
+  const search = (q: string, spotsOnly = false, best = false) => rows(run({ q }, spotsOnly, best));
+
+  /** a, nearest e first. */
+  function nearTo(a: Ask, e: Item): Ask {
+    const h = e.make("");
+    return { ...a, from: e, asked: [`near ${isSpot(h) ? spotName(h) : h.name}`, a.asked].filter(Boolean).join(", ") };
+  }
+  /** q with its conditions read off; as typed when what it should be near is not found. */
+  function ask(typed: string): Ask {
+    const { q, near, seats, open } = readConditions(typed), from = near ? run({ q: near }, false, true)[0]?.[0] : undefined;
+    if (near && !from) return { q: typed };
+    const a: Ask = { q, seats, asked: seats ? `with ${seats} seats or more` : "" };
+    if (open) {
+      // later than LATE, and until morning, "late" is now
+      const now = routeClock(), [day, time] = campusIso(now).split("T"), later = open === "late" && time > "05:00" && time < LATE;
+      a.open = later ? fromCampusIso(`${day}T${LATE}`) : now;
+      a.asked = [a.asked, later ? `open at ${LATE} first` : "open ones first"].filter(Boolean).join(", ");
+    }
+    return from ? nearTo(a, from) : a;
+  }
+  /** What look finds for q with its conditions read off, or else for q as typed. A phrase may hold such words itself: "late night pizza".
+   *  "by" is near only when it finds nothing as typed: "bike rack by the library", not "art by" someone. */
+  function met(q: string, look: (a: Ask) => Results): Results {
+    const first: Ask = needs(q, true).length ? { q } : ask(q), asks = [first, ...(first.q === q ? [] : [{ q }]), ...(/ by /i.test(q) ? [ask(q.replace(/ by /i, " near "))] : [])];
+    return asks.reduce<Results | null>((r, a) => (r && (r.maybe.length || r.hits.length) ? r : look(a)), null)!;
+  }
 
   /** The phrases for what people need (data/needs_manual.json); none until they are in. */
   let needs: ReturnType<typeof needFinder> = () => [];
-  /** What the needs' own searches find, the best need's first, nearest first. */
-  const forNeeds = (found: Need[], spotsOnly: boolean) =>
-    rows(found.flatMap(({ key, fit }) => run(key, spotsOnly, true, [0]).map(([e, m]) => ({ e, m, fit }))).sort((a, b) => b.fit - a.fit || a.m - b.m).map(({ e, m }): [Item, number] => [e, m]));
-  /** search, with what q may be for besides: hits match its words, maybe is a guess by a phrase that says the same ("latte"), to list apart, above them.
-   *  A word one typo off a name is no hit where a phrase has it as typed: "piano" is not Plan Office. */
-  function find(q: string, spotsOnly = false, best = false): Results {
-    const but = (hits: Hit[], of: Hit[]) => { const keys = new Set(of.map(hitKey)); return hits.filter((h) => !keys.has(hitKey(h))); };
-    const typed = rows(run(q, spotsOnly, best, [0])), all = forNeeds(needs(q, true), spotsOnly);
+  /** What the needs' own searches find, by a's conditions, the best need's first. */
+  const forNeeds = (found: Pick<Need, "key" | "fit">[], a: Ask, spotsOnly: boolean) =>
+    rows(found.flatMap(({ key, fit }) => run({ ...a, q: key }, spotsOnly, true, [0]).map((row) => ({ row, fit }))).sort((a, b) => b.fit - a.fit || a.row[2] - b.row[2]).map((x) => x.row), a.from);
+  /** search, by the conditions q has besides, and with what it may be for: hits match its words, maybe is a guess by a phrase that says the same
+   *  ("latte"), to list apart, above them. A word one typo off a name is no hit where a phrase has it as typed: "piano" is not Plan Office. */
+  const find = (q: string, spotsOnly = false, best = false): Results => met(q, (a) => {
+    const but = (hits: Hit[], of: Hit[]) => { const keys = new Set(of.map(hitKey)); return hits.filter((h) => !keys.has(hitKey(h))); }, { asked } = a;
+    if (!a.q) return { maybe: [], hits: forNeeds(a.seats ? ANY.seats.map((key, i) => ({ key, fit: -i })) : ANY.open.map((key) => ({ key, fit: 0 })), a, spotsOnly).slice(0, best ? undefined : MAX), asked };
+    const typed = rows(run(a, spotsOnly, best, [0]), a.from), all = forNeeds(needs(a.q, true), a, spotsOnly);
     // what the words find first is no guess: "computer" lists the computer labs
     const maybe = (typed.length && but(typed.slice(0, 1), all).length ? all : but(all, typed)).slice(0, best ? undefined : FEW);
-    return { maybe, hits: typed.length || all.length || needs(q)[0]?.fit > NEAR ? but(typed, maybe) : rows(run(q, spotsOnly, best, [1, 2])) };
-  }
+    return { maybe, hits: typed.length || all.length || needs(a.q)[0]?.fit > NEAR ? but(typed, maybe) : rows(run(a, spotsOnly, best, [1, 2]), a.from), asked };
+  });
   /** For when find has nothing: maybe by a phrase near enough to q, or else, with loose, hits: what matches the most of its words. */
-  function guess(q: string, loose = true, spotsOnly = false, best = false): Results {
-    const maybe = forNeeds([needs(q), needs(q, false, true)].find((n) => n.length) ?? [], spotsOnly);
-    return { maybe: maybe.slice(0, best ? undefined : FEW), hits: maybe.length || !loose ? [] : rows(run(q, spotsOnly, best, [0], true)) };
-  }
+  const guess = (q: string, loose = true, spotsOnly = false, best = false): Results => met(q, (a) => {
+    const found = [needs(a.q), needs(a.q, false, true)].find((n) => n.length) ?? [];
+    const at = !a.from && found[0]?.rest ? run({ q: found[0].rest }, false, true, [0])[0]?.[0] : undefined, by = at?.rank === "building" ? nearTo(a, at) : a; // "latte mac hall"
+    const maybe = forNeeds(found, by, spotsOnly);
+    return { maybe: maybe.slice(0, best ? undefined : FEW), hits: maybe.length || !loose || blank(a.q) ? [] : rows(run(a, spotsOnly, best, [0], true), a.from), asked: by.asked };
+  });
   /** What a list someone picks from shows for q: find's, or a guess; best: only the first kind of them. What
    *  takes the first hit unseen (a link's place, an office's room) must not take a guess: search. */
   function closest(q: string, spotsOnly = false, best = false): Hit[] {

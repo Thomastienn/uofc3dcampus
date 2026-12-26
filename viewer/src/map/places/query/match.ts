@@ -54,11 +54,11 @@ function near(term: string, text: string, k: number): boolean {
   return rest(1, 1) || rest(1, 0) || rest(0, 1) || (term[i] === text[i + 1] && term[i + 1] === text[i] && rest(2, 2));
 }
 /** From 4 letters and not in numbers: shorter is off anything, and room 148 is not room 149. Of 4 letters only two swapped: "tdfl" is TFDL,
- *  but a letter of so few changed is another word, as "beer" is not beef. A second typo only from TWO_TYPOS. */
+ *  but a letter of so few changed is another word, as "beer" is not beef. A second typo only from TWO_TYPOS. "Mc" for "Mac" is not counted: "mckewan". */
 export const TWO_TYPOS = 8;
-const typo = (term: string, text: string, k: number) => !/\d/.test(term) && (term.length === 4
+const typo = (term: string, text: string, k: number): boolean => !/\d/.test(term) && (term.length === 4
   ? [1, 2].some((i) => text.startsWith(term.slice(0, i) + term[i + 1] + term[i] + term.slice(i + 2)))
-  : term.length > 4 && near(term, text, term.length < TWO_TYPOS ? 1 : k));
+  : term.length > 4 && [term, term.replace(/^mc/, "mac")].some((t) => near(t, text, term.length < TWO_TYPOS ? 1 : k)));
 /** The other ways to write w: SS 018 is our plan's 18; "advisor" is Advising, "pharmacist" Pharmacy; "timmys" is Timmies. */
 function variant(term: string, w: string): boolean {
   if (/^\d+$/.test(term)) return /^\d+$/.test(w) && +term === +w;

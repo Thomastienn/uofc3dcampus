@@ -38,6 +38,6 @@ export function noticeSay({ title, text }: Notice): { title: string; text: strin
 const ASK = ["notices", "announcements", "closed", "closures"];
 /** Whether q asks for the notices: "first" when it says nothing else, "last" when it does ("closed area"); a word typed in part counts from four letters. */
 export function asksNotices(q: string): "first" | "last" | null {
-  const ws = words(q), asks = ws.filter((w) => w.length > 3 && ASK.some((a) => a.startsWith(w)));
+  const ws = words(q.replace(/\bclose to\b/gi, " ")), asks = ws.filter((w) => w.length > 3 && ASK.some((a) => a.startsWith(w)));
   return !asks.length ? null : asks.length === ws.length ? "first" : "last";
 }

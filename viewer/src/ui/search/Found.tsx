@@ -16,6 +16,7 @@ import { EventHits, useEventHits } from "../../events/EventHits";
 import type { Listed } from "../../events/events";
 import { HitItem } from "../../map/places/cards/SpotItem";
 import { BUILDING_NAMES } from "../../map/places/places";
+import { readConditions } from "../../map/places/query/conditions";
 import { asksNotices } from "../../notices/list";
 import { NoticeHit } from "../../notices/NoticeHit";
 import type { Results } from "../../search";
@@ -23,7 +24,7 @@ import { StaffHits, useStaffHits } from "../../staff/StaffHits";
 import type { Person } from "../../staff/staff";
 import { size } from "../Header";
 import { actions, hitKey, isSpot, spotName, type Hit, type UIState } from "../store";
-import { aboveSubject, asksKind, norm, nothingMatches, TOP } from "./results";
+import { aboveSubject, asksHours, asksKind, norm, nothingMatches, TOP } from "./results";
 
 /** What a result that is no place opens. */
 export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void }
@@ -44,9 +45,10 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   // no guess at a place while something else is what was asked for, or while a list is still for the old query
   const guesses = none && !courses.first && !events.asked && !dates.asked && !staff.asked && !staff.hits.length && !degrees.first && notices !== "first";
   const guessed = useMemo(() => (norm(dq) && guesses ? actions.guess(dq, !others) : NONE), [dq, found, guesses, !others]);
-  const { maybe, hits: places } = none ? guessed : found, hits = maybe.length + places.length + others, spots = [...maybe, ...places].filter(isSpot).length;
+  const { maybe, hits: places, asked } = none ? guessed : found, hits = maybe.length + places.length + others, spots = [...maybe, ...places].filter(isSpot).length;
+  const { seats, open } = readConditions(dq), hours = !!open || asksHours(dq);
   /** How many of the places go above the courses. */
-  const top = courses.subject ? aboveSubject(dq, places.map((h) => (isSpot(h) ? [spotName(h)] : [h.name, ...(BUILDING_NAMES[h.id] ?? [])]))) : asksKind(dq) ? places.length : TOP;
+  const top = courses.subject ? aboveSubject(dq, places.map((h) => (isSpot(h) ? [spotName(h)] : [h.name, ...(BUILDING_NAMES[h.id] ?? [])]))) : asked || asksKind(dq) ? places.length : TOP;
   /** The list is final: while the campus loads, a better hit may still come. */
   const sure = !!ds?.allFound;
   // A quick Enter can arrive before the deferred search has committed, or while the campus loads. Never open the previous query's hit.
@@ -58,7 +60,9 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
     rows.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.click();
   }, [q, dq, sure]);
   if (!norm(q)) return null;
-  const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => onPick(x)} />;
+  const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => onPick(x)} hours={hours} />;
+  /** Rooms to book with the seats asked for go first, a few. */
+  const booked = seats ? TOP : 0;
   const courseHits = <CourseHits {...courses} q={dq} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
   /** Above a guess too, when they match as typed. */
   const coursesFirst = courses.first || (none && !courses.weak);
@@ -81,13 +85,14 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
               {staff.asked && staffHits}
               {degrees.first && degreeHits}
               {coursesFirst && courseHits}
-              {!!maybe.length && <ListItem label="Maybe what you need:" />}
+              <BookHits hits={book.slice(0, booked)} onPick={done} />
+              {!!maybe.length && <ListItem label={`Maybe what you need${asked ? `, ${asked}` : ""}:`} />}
               {maybe.map(placeHit)}
-              {!!places.length && (none ? <ListItem label={`Nothing matches all of “${q}”. Closest:`} /> : !!maybe.length && <ListItem label="Other matches:" />)}
+              {!!places.length && (none ? <ListItem label={`Nothing matches all of “${q}”. Closest:`} /> : maybe.length ? <ListItem label="Other matches:" /> : asked && <ListItem label={`${asked[0].toUpperCase()}${asked.slice(1)}:`} />)}
               {places.slice(0, top).map(placeHit)}
               {!coursesFirst && courseHits}
               {places.slice(top).map(placeHit)}
-              <BookHits hits={book} onPick={done} />
+              <BookHits hits={book.slice(booked)} onPick={done} />
               {!staff.asked && staffHits}
               {!degrees.first && degreeHits}
               {!events.asked && eventHits}

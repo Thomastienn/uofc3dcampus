@@ -18,6 +18,9 @@ const KINDS = new Set([...Object.keys(KIND_WORDS), ...Object.keys(AMENITY_WORDS)
 /** q asks for a kind of place and names nothing: every one goes above the courses with the word in their title. "food", "parking", "where can i eat". */
 export const asksKind = (q: string) => words(q).every((w) => FILLER.has(w) || KINDS.has(w) || KINDS.has(w.replace(/s$/, "")));
 
+/** q asks when something is open: "library hours", "when does the gym close". Not "close to the gym". */
+export const asksHours = (q: string) => /\b(?:hours|open|opens|opening|closes|closed|closing|close(?! to\b))\b/i.test(q);
+
 /** Places listed above the courses, when neither is all that was asked for. */
 export const TOP = 3;
 /** How many of the first places go above that subject's courses: those with the code as a word of a name. "art" is a

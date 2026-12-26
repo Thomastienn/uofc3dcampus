@@ -35,6 +35,7 @@ test("typos: one wrong, missing, extra or swapped letter, only when asked, not i
   assert.equal(termScore("cragie", words("Craigie Hall")), 0);
   assert.ok(t("cragie", "Craigie Hall") && t("criagie", "Craigie Hall") && t("craogie", "Craigie Hall") && t("craiggie", "Craigie Hall"));
   assert.ok(t("macewna", "MacEwan Hall"), "over a camelCase step");
+  assert.ok(t("mckewan", "MacEwan Hall") && t("mccaigg", "McCaig Tower"), "Mc for Mac is not counted as one");
   assert.ok(!t("149", "ST 148") && !t("1490", "ST 1480") && !t("lat", "Lot 10") && !t("xraigie", "Craigie Hall") && !t("crxxgie", "Craigie Hall"));
   assert.ok(termScore("crai", words("Craigie Hall"), 1) > termScore("cragie", words("Craigie Hall"), 1));
 });

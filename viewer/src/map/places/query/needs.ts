@@ -5,12 +5,12 @@ import { termScore, words } from "./match.ts";
 
 /** Phrases by the search that finds what they are for: { "Tim Hortons": ["donuts", "iced capp"] }. */
 export type Needs = Record<string, string[]>;
-/** A search to run for a need, and how well its best phrase fits: 1 when it says the same as the query. */
-export interface Need { key: string; fit: number }
+/** A search to run for a need, how well its best phrase fits, 1 when it says the same as the query, and the words of the query it does not have. */
+export interface Need { key: string; fit: number; rest: string }
 
 /** Words that say nothing of what is needed. "free", "no" and "cannot" do: "free food", "cannot sleep". */
 const SMALL = new Set(("a an the and or of for to in on at by with from is are am be do does did can could would should will i im ive my me we our us you your it its this that "
-  + "there here some any somewhere anywhere get got go find need want where wheres what whats how which when who have has feel feeling place places spot spots near nearest closest campus ucalgary uofc please").split(" "));
+  + "there here some any somewhere anywhere get got go find need want where wheres what whats how which when who have has feel feeling late place places spot spots near nearest closest campus ucalgary uofc please").split(" "));
 
 /** What the forms of a word share: "swimming" and "swim", "counsellor" and "counselling", "batteries" and "battery". */
 export function stem(word: string): string {
@@ -39,7 +39,7 @@ export function needFinder(needs: Needs) {
   /** A word of few phrases, or of none, says more than one of many: "camera" more than "borrow". */
   const weight = (ws: Word[]) => ws.reduce((sum, [s]) => sum + Math.log(1 + phrases.length / (n.get(s) ?? 1)), 0);
   return (q: string, exact = false, typos = false): Need[] => {
-    const asked = read(q), last = asked.at(-1), best = new Map<string, number>();
+    const asked = read(q), last = asked.at(-1), best = new Map<string, Need>();
     for (const { key, ws } of phrases) {
       const typing = !exact && ws.length === asked.length && asked.slice(0, -1).every(([t]) => ws.some(([s]) => s === t));
       const same = ([s, w]: Word, a: Word) => s === a[0] || (typing && a === last && a[1].length > 2 && w.startsWith(a[1]))
@@ -47,9 +47,9 @@ export function needFinder(needs: Needs) {
       const has = ws.filter((w) => asked.some((a) => same(w, a))), rest = asked.filter((a) => !ws.some((w) => same(w, a)));
       if (!has.length || (exact && (rest.length || has.length < ws.length))) continue;
       const common = weight(has), said = common / weight(ws), fit = PHRASE * said + (1 - PHRASE) * common / (common + weight(rest));
-      if (said >= HALF && fit >= LEAST) best.set(key, Math.max(best.get(key) ?? 0, fit));
+      if (said >= HALF && fit >= LEAST && fit > (best.get(key)?.fit ?? 0)) best.set(key, { key, fit, rest: rest.map(([, typed]) => typed).join(" ") });
     }
-    const top = Math.max(...best.values());
-    return [...best].map(([key, fit]) => ({ key, fit })).filter((x) => x.fit > top - UNDER).sort((a, b) => b.fit - a.fit);
+    const found = [...best.values()].sort((a, b) => b.fit - a.fit);
+    return found.filter((x) => x.fit > found[0].fit - UNDER);
   };
 }

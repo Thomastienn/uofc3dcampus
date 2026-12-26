@@ -43,5 +43,5 @@ test("a title does not say Upcoming, and the text does not say the title again",
 test("search asks for the notices by their words, alone first and beside others last", () => {
   for (const q of ["notices", "Announcements", "closed", "closure", "notic"]) assert.equal(asksNotices(q), "first", q);
   assert.equal(asksNotices("bookstore closed"), "last");
-  for (const q of ["", "not", "MS 205", "coffee"]) assert.equal(asksNotices(q), null, q);
+  for (const q of ["", "not", "MS 205", "coffee", "parking close to the oval"]) assert.equal(asksNotices(q), null, q);
 });
