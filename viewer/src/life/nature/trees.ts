@@ -165,7 +165,9 @@ export function trees(st: Stage) {
       if (lifeLit > 0.5 && lifeIsLeaf(lifeBase) > 0.5) diffuseColor.rgb *= vTreeNeedle > 0.5 ? vec3(1.2) : mix(vec3(1.3, 1.3, 1.15), vec3(1.0), lifeGold); // the light green leaves let through (life/light/grade.ts)
       if (off) diffuseColor.rgb = vec3(0.13, 0.105, 0.085), leafShade = mix(0.7, 1.1, vSpray.w);
       #ifdef TREE_GROWN
-        if (off) diffuseColor.rgb *= 1.3;
+        // twigs from afar are a haze, as the grown trees' are (map/ground/grown/), not blots
+        if (off && lifeTileHash(floor(vec2(vTreeP.x + 1.3 * vTreeP.y, vTreeP.z - 0.8 * vTreeP.y) * 9.0)) > 0.55) discard;
+        if (off) diffuseColor.rgb *= 1.9;
       #endif
       diffuseColor.rgb *= leafShade; // last, so the season's colours keep the depth
       #ifdef TREE_GROWN
