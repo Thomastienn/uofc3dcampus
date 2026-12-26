@@ -100,7 +100,8 @@ export const UNIT_WORDS: Record<string, string[]> = {
   "Department of Geoscience, main office": ["geology"],
 };
 /** What people call a place besides its name, by that name. SU: su.ucalgary.ca, read 2026-12-23. Sbux: its stock ticker, en.wikipedia.org/wiki/Starbucks, read 2026-12-26. */
-export const PLACE_NAMES: Record<string, string[]> = { "Tim Hortons": ["Tims", "Timmies"], Starbucks: ["Sbux"], "Students' Union Office": ["SU"], "Post box": ["Mailbox"] };
+export const PLACE_NAMES: Record<string, string[]> = { "Tim Hortons": ["Tims", "Timmies"], Starbucks: ["Sbux"], "Students' Union Office": ["SU"], "Post box": ["Mailbox"],
+  "Lot 13 Closed for TFKB Construction": ["Taylor Family Kinesiology Building"] };
 const CALM = ["silent", "nap"];
 /** What someone who needs a service types, by the place's id. Counselling: ucalgary.ca/wellness-services/services/mental-health-services;
  *  the student card: ucalgary.ca/ancillary/unicard; what the bookstore sells: shop.ucalgary.ca/about-us/about-us; read 2026-12-23. */

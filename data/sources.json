@@ -1679,6 +1679,17 @@
    "note": "Looked up by hand for single models (their refs/SOURCES.md)."
   },
   {
+   "name": "The City of Calgary, EagleView (Pictometry)",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Pictometry_Calgary_Web_2026/MapServer",
+   "gives": [
+    "Building sites as they stood in September 2026"
+   ],
+   "script": null,
+   "licence": "Free to view, not to redistribute",
+   "fetched": null,
+   "note": "Drawn off by eye: data/worksites_manual.json."
+  },
+  {
    "name": "City of Calgary Open Data, Streetlight Poles",
    "url": "https://data.calgary.ca/d/vt3t-jpfj",
    "gives": [

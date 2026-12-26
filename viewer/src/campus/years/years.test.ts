@@ -23,6 +23,7 @@ test("a building stands from the year it was first completed; one with no date i
   assert.deepEqual([in_("EDC", 1967), in_("EDT", 1967), in_("EDT", 1968)], [true, false, true]);
   for (const code of ["ENG", "DTC", "TRB", "RU", "ART_X"]) assert.equal(in_(code, 1965), null, code);
   assert.equal(stood("MS", 1965, null, names), null, "nothing is hidden before the facts are in");
+  assert.deepEqual([in_("TFKB", 1970), in_("YA", 1970)], [false, null], "a building still going up stood in no past year; a residence is undated");
 });
 
 test("a bridge goes with a building it leads to, and else has no known year", () => {
