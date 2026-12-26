@@ -1,5 +1,5 @@
-import { Component, type ReactNode } from "react";
-import { Meanwhile } from "./later";
+import { Component, createElement, type ReactNode } from "react";
+import { Meanwhile } from "./later.ts";
 
 interface Props { /** Its parts are wanted; from then on they stay drawn, so a dialog can close in its own time. */ when: unknown; /** Until they are in, and if they fail. */ fallback?: ReactNode; onFail?: () => void; children: ReactNode }
 
@@ -14,6 +14,6 @@ export class Apart extends Component<Props, { drawn: boolean; failed: boolean }>
   }
   render() {
     const { fallback = null, children } = this.props;
-    return this.state.drawn ? <Meanwhile value={fallback}>{children}</Meanwhile> : fallback;
+    return this.state.drawn ? createElement(Meanwhile, { value: fallback }, children) : fallback;
   }
 }

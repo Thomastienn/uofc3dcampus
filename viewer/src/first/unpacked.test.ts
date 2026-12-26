@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import "../dev/nodeImports.ts";
+import type { File } from "./unpack.ts";
+
+/** A worker that says what the test has it say. */
+class Fake {
+  static all: Fake[] = [];
+  asked: File[] = [];
+  ended = false;
+  onmessage!: (e: object) => void;
+  onerror!: (e: object) => void;
+  constructor() { Fake.all.push(this); }
+  postMessage(files: File[]) { this.asked.push(...files); }
+  terminate() { this.ended = true; }
+}
+const gives = (file: File) => ({ data: { file, got: `${file}'s` } }), soon = () => new Promise((r) => setTimeout(r));
+
+const page = new Fake();
+Object.assign(globalThis, { Worker: Fake, first: { worker: page, files: ["terrain", "ground", "plain"], heard: [gives("terrain")] } });
+const { unpacked } = await import("./unpacked.ts");
+
+test("what index.html asked for is taken from its worker, said before the app's code was in or after, and then that ends", async () => {
+  assert.equal(await unpacked("terrain"), "terrain's");
+  const ground = unpacked("ground");
+  page.onmessage(gives("ground"));
+  assert.equal(await ground, "ground's");
+  page.onmessage(gives("plain"));
+  await soon();
+  assert.equal(page.ended, false, "the plain city is in, and not taken yet");
+  assert.equal(await unpacked("plain"), "plain's");
+  await soon();
+  assert.deepEqual([page.ended, page.asked, Fake.all.length], [true, [], 1], "nothing was asked for twice");
+});
+
+test("a file asked for after that starts a worker, once what it comes after has settled, failed or not", async () => {
+  let fail!: () => void;
+  const paint = unpacked("paint", new Promise((_, no) => (fail = () => no(new Error()))));
+  await soon();
+  assert.equal(Fake.all.length, 1);
+  fail();
+  await soon();
+  const own = Fake.all[1];
+  assert.deepEqual(own.asked, ["paint"]);
+  own.onmessage(gives("paint"));
+  assert.equal(await paint, "paint's");
+  await soon();
+  assert.equal(own.ended, true);
+});
+
+test("a worker that breaks tells all who wait for it, and the next to ask gets a new one", async () => {
+  const all = Promise.allSettled([unpacked("stops"), unpacked("upright"), unpacked("ground_far")]), broken = Fake.all.at(-1)!;
+  broken.onmessage({ data: { file: "stops", error: "404" } });
+  broken.onerror({ message: "" });
+  assert.deepEqual((await all).map((r) => (r as PromiseRejectedResult).reason.message), ["404", "the worker did not start", "the worker did not start"]);
+  await soon();
+  const again = unpacked("stops"), next = Fake.all.at(-1)!;
+  assert.deepEqual([broken.ended, next !== broken], [true, true]);
+  next.onmessage(gives("stops"));
+  assert.equal(await again, "stops's");
+});

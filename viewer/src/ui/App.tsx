@@ -53,7 +53,7 @@ export function App() {
   const s = useSyncExternalStore(subscribe, settled);
   const narrow = useNarrow();
   const [settings, setSettings] = useState(false);
-  /** Something tapped did not come over the network (later/Apart.tsx): said for a moment. */
+  /** Something tapped did not come over the network (later/Apart.ts): said for a moment. */
   const [missed, setMissed] = useState(0), miss = (close: () => void) => () => (close(), setMissed((n) => n + 1));
   useEffect(() => { if (missed) { const t = setTimeout(() => setMissed(0), MISSED); return () => clearTimeout(t); } }, [missed]);
   const played = useSyncExternalStore(play.subscribe, () => play.get().status !== "off");

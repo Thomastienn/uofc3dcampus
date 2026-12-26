@@ -16,7 +16,7 @@ export type Later<P> = ComponentType<P> & Fetched;
 type Ahead = "lift" | "ready" | "never";
 
 const ahead: { fetch: Fetched["fetch"]; when: Ahead }[] = [];
-/** What is drawn in a part's place until it is in (Apart.tsx). */
+/** What is drawn in a part's place until it is in (Apart.ts). */
 export const Meanwhile = createContext<ReactNode>(null);
 const useAgain = () => useReducer((n: number) => n + 1, 0)[1];
 
