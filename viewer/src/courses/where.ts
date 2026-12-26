@@ -13,8 +13,9 @@ import { dayToShow, meeting, type Enrolled } from "./pulse/pulse.ts";
 export interface Place { in: string[]; pct: number }
 /** at: likeliest first. by: whose past it goes by most: the course's own, else its subject's. That past is weighed with where its subject's
  *  and the campus's other classes of the kind met, so a building can be new to the course. terms, last: how much past of its own the course has.
- *  old: the latest term known of its subject, where that is before 2022; its odds come from guesses made further ahead. */
-export interface Guess { at: Place[]; by: "course" | "kind" | "subject" | "school"; terms?: number; last?: string; old?: string }
+ *  few: how many classes of other courses it goes by, where that is 5 or fewer. old: the latest term known of its subject, where that
+ *  is before 2022; its odds come from guesses made further ahead. */
+export interface Guess { at: Place[]; by: "course" | "kind" | "subject" | "school"; terms?: number; last?: string; few?: number; old?: string }
 /** tested: by kind, how often each of the odds was right (docs/research/class-schedule.md). captured: the first and last day the past lists were archived. */
 export interface Where { credits: Credit[]; captured: [string, string]; tested: Record<string, Record<string, [right: number, of: number]>>; courses: Record<string, Record<string, Guess>> }
 
@@ -34,11 +35,12 @@ export const rest = ({ at: [best, ...others], by }: Guess, buildings: { id: stri
   by === "school" ? UNTRIED : best.pct < 90 ? `Or ${others.map((p) => `${named(p, buildings)} ${odds(p)}, or `).join("")}elsewhere` : undefined;
 export const UNTRIED = "Business lectures go by 2023 and winter 2024 alone, so their odds may be too high.";
 
+const known = (g: Guess) => (g.few ? ` (only ${g.few} known)` : "") + (g.old ? `, the latest in ${g.old}` : "");
 /** Why a course's guess says what it does (the test: docs/research/class-schedule.md). */
 export const why = (g: Guess, subject: string) => ({
   course: `Guessed from where it met in ${g.terms} past ${g.terms === 1 ? "term" : "terms"}, the latest ${g.last}`,
-  kind: `No past room is known for it, so this goes by where other ${subject} classes of this kind met${g.old ? `, the latest in ${g.old}` : ""}`,
-  subject: `No past room is known for it, so this goes by where other ${subject} classes met${g.old ? `, the latest in ${g.old}` : ""}`,
+  kind: `No past room is known for it, so this goes by where other ${subject} classes of this kind met${known(g)}`,
+  subject: `No past room is known for it, so this goes by where other ${subject} classes met${known(g)}`,
   school: "Nearly all business lectures met in one of these two buildings from 2023 to winter 2024, the latest term known",
 }[g.by] + (g.by === "school" ? ". Tested only two terms ahead." : `, weighed with where ${g.by === "course" ? `other ${subject} classes and ` : ""}other classes of this kind on campus met. The percentage is how often guesses like it were right ${g.old ? "five to six" : "four"} years ahead.`));
 

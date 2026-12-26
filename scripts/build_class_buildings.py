@@ -2,7 +2,8 @@
 """Which buildings a course's classes may meet in, and how likely each is, guessed from where they met in past terms.
 
 Usage: python3 scripts/build_class_buildings.py   (after scripts/fetch_past_rooms.py and scripts/fetch_sections.py)
-  local/contacts/<dept>_<term>.html + data/sections/*.json -> data/class_buildings.json, and prints how well the odds held
+  local/contacts/{<dept>_<term>.html, search_<term>.tsv} + data/sections/*.json -> data/class_buildings.json, and prints how well
+  the odds held
 
 The university does not say where a class meets, so each row is a guess, by course and kind (its lectures, labs...), never by
 section, and a building, never a room. Every class with any past to go by gets one, weak or strong, with its odds:
@@ -12,7 +13,8 @@ section, and a building, never a room. Every class with any past to go by gets o
 - the trained model: chances for every building the subject used, from where the course met last, and where it, its level, its
   subject and the campus's classes of the kind met (numbers());
 - the score is the mean of the two, which on past terms named the right building more often than either alone;
-- the odds written are how often scores like these were right 4 years ahead, as most of the newest rooms are from 2023.
+- the odds written are how often scores like these were right 4 years ahead, as most of the newest rooms are from 2023. A subject
+  with no past from winter 2022 on ("old", its latest term) has odds of its own, from guesses made 5 to 6 years ahead (EARLY).
 So a class can be guessed to be in a building its subject used and it did not. compare() prints how each way did, on every run.
 A course the calendar says was "formerly Geology 305" takes that code's past as its own.
 Business is apart: Mathison Hall opened in January 2023 beside Scurfield Hall and took over half its classes, so only terms
@@ -39,6 +41,7 @@ NOWHERE = {"TBA", "WEB", "OFF", "ONLINE", "NO", "REMOTE", "UCQ"}  # UCQ: the cam
 FAR = {"f22": "f18", "w23": "w19", "f23": "f19", "w24": "w20"}
 EARLY, RECENT = dict.fromkeys(FAR, "f17"), "w22"
 AWAY = {"f20", "w21"}  # hardly any class met on campus
+FEW = 5  # a guess by this many classes of other courses, or fewer, says how many
 
 COURSE = re.compile(r'class="uofc-row-expander">([A-Z]{2,5}) ([\d.]+[A-Z]*) - ')
 HEADING = re.compile(r'<a name="([A-Z]{2,5})"></a><h1 class="unitis-courses-heading">([^<]+)</h1>')
@@ -307,7 +310,7 @@ def main():
                 continue
             subject, number, kind = s["subject"], s["number"], s["component"]
             by, terms = past_of(past, subject, number, kind)
-            old = order(newest.get(subject, RECENT)) < order(RECENT)
+            old, n = order(newest.get(subject, RECENT)) < order(RECENT), sum(map(len, terms.values()))
             if subject in BUSINESS and kind == "LEC":
                 by, at = "school", [{"in": BUSINESS_IN, "pct": tens(school["w24"][0] / school["w24"][1])}]
             else:
@@ -317,7 +320,7 @@ def main():
                 at = [{"in": [b], "pct": tens(rate[b])} for i, b in enumerate(best) if i == 0 or tens(rate[b])]
             given[f.stem, kind, at[0]["pct"] if at else None] += 1
             if at:
-                row = {"at": at, "by": by} | ({"terms": len(terms), "last": name(max(terms, key=order))} if by == "course" else {}) | ({"old": name(newest[subject])} if old else {})
+                row = {"at": at, "by": by} | ({"terms": len(terms), "last": name(max(terms, key=order))} if by == "course" else {"few": n} if by in ("kind", "subject") and n <= FEW else {}) | ({"old": name(newest[subject])} if old else {})
                 courses.setdefault(f"{subject} {number}", {})[kind] = row
     captured = sorted(p.read_text(errors="replace")[5:13] for p in PAGES.glob("*.html"))
     iso = lambda d: f"{d[:4]}-{d[4:6]}-{d[6:]}"
