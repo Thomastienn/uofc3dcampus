@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { gunzipSync } from "node:zlib";
 import { fromCampusIso } from "./campus/facts/hours/hours.ts";
 import type { CampusScene } from "./campus/scene";
 import { placeRef, type Places } from "./map/places/places.ts";
 import { words } from "./map/places/query/match.ts";
-import type { Vectors } from "./map/places/query/meaning.ts";
-import { needFinder, type Needs } from "./map/places/query/needs.ts";
+import { readVectors, type Vectors } from "./map/places/query/meaning.ts";
+import { needFinder, type Needs, type Phrases } from "./map/places/query/needs.ts";
 import { findRecent } from "./route/start/recent.ts";
 import { campusSearch, type Results } from "./search.ts";
 import { hitKey, spotName, ui, type Hit, type PoiRef } from "./ui/store.ts";
@@ -474,4 +475,21 @@ test("the names other sources give a building or a place find it: the score kept
   // not first: Materials Handling, to which the source gives MacEwan Hall's code; MacEwan Hall twice, tied with MSC's "Mac Hall"; Child Care Centre
   assert.ok(found(buildings, 1) >= 0.96, `building first: ${found(buildings, 1)}`);
   assert.ok(found(places, 3) >= 0.92, `place in the first three: ${found(places, 3)}`);
+});
+
+test("what blind testers typed finds what they had in mind: search.fixture.json, scored in docs/research/guesses.md", () => {
+  const read = (f: string) => readFileSync(new URL(`../../data/${f}`, import.meta.url)), raw = gunzipSync(read("word_vectors.bin")), was = ui.get();
+  const u = real(), says = (h: Hit) => `${"id" in h ? h.name : spotName(h)}  (${("sub" in h && h.sub) || ("note" in h && h.note) || ""})`;
+  u.setAmenities(JSON.parse(read("amenities.json").toString()));
+  u.setNeeds(needFinder(JSON.parse(read("needs_manual.json").toString()) as Phrases, readVectors(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length) as ArrayBuffer)));
+  ui.set({ leaveAt: +fromCampusIso("2026-12-14T12:00") });
+  const { asked } = JSON.parse(readFileSync(new URL("search.fixture.json", import.meta.url), "utf8")) as { asked: Record<string, [q: string, want: string][]> };
+  const at = Object.values(asked).flat().map(([q, want]) => {
+    const found = u.find(q), { maybe, hits } = found.maybe.length || found.hits.length ? found : u.guess(q);
+    return [...maybe, ...hits].findIndex((h) => new RegExp(want).test(says(h)));
+  }), share = (rows: number) => at.filter((i) => i >= 0 && i < rows).length / at.length;
+  ui.set(was);
+  // the whole card has the right row first for 87%: courses, clubs and dates are lists of their own, and washrooms, stops and parking come from the bake
+  assert.ok(share(1) >= 0.78, `first row: ${share(1)}`);
+  assert.ok(share(7) >= 0.84, `first seven: ${share(7)}`);
 });

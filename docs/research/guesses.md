@@ -1,6 +1,6 @@
 # Every guess the app makes, and how often it is right
 
-Read 2026-12-23; class buildings and "How busy" 2026-12-26. A guess is an answer no source states: worked out by a rule or a trained model. Each row says what decides it and
+Read 2026-12-23; class buildings, "How busy" and search 2026-12-26. A guess is an answer no source states: worked out by a rule or a trained model. Each row says what decides it and
 whether something on disk states the true answer for enough cases to score it. Where a rule and a model were both tried,
 the better one on cases it had not seen is used (`scripts/predict.py`).
 
@@ -8,7 +8,9 @@ the better one on cases it had not seen is used (`scripts/predict.py`).
 
 - trees: `python3 scripts/fetch_trees.py --kinds`
 - place names, washrooms, food outlets, map outlines, plan colours: `python3 scripts/score_guesses.py`
-- search: `node --test viewer/src/search.test.ts` holds it to the numbers here
+- search: `node --test viewer/src/search.test.ts` holds it to the numbers here, and to what blind testers typed. For search by need a new round says more, as the
+  phrases were mended after each: give 8 small language models a person to play and 25 things in mind, let them type without knowing the app, and write down which
+  rows are right before looking at the results
 
 ## Classes, parking, doors and stairs: scored in their own scripts
 
@@ -31,7 +33,8 @@ the better one on cases it had not seen is used (`scripts/predict.py`).
 | `scripts/fetch_facilities.py` `join` | which building a page or outline is, by name | address and architect; "Matched to this building by name" | same name, without case or "building" | outlines that carry our id too, 68 | 68 right. One page is matched this way |
 | `scripts/fetch_dining.py` `guess` | an outlet's building | nothing: `dining.ts` places outlets by hand | a building it names, else its position | the outlets placed by hand, 6 | 3 right. Its street address, looked up in our building list, would make it 5 |
 | `scripts/floorplan_semantics.py` | room, corridor, stair, washroom or elevator, by fill colour | colours, icons, routes | a legend read by eye | rooms whose number ends in Z, Y, W or X, 4,331 | 99.7% right. The 1,162 spaces with no colour stay unknown, on purpose |
-| `viewer/src/map/places/rank.ts`, `match.ts` | what a search means, and "Closest" when nothing matches | the order of search results | words matched, in steps | names other sources give our buildings and places, 129 and 54 | building first 97%, place in the first three 94%. No truth for typos: real searches are not kept |
+| `viewer/src/map/places/query/rank.ts`, `match.ts` | what a search names, and "Closest" when nothing matches | the order of search results | words matched, in steps | names other sources give our buildings and places, 129 and 54 | building first 97%, place in the first three 94%. No truth for typos: of real searches only the failed ones are kept |
+| `viewer/src/map/places/query/needs.ts`, `meaning.ts`, `data/needs_manual.json` | what a search is for, when no name has its words | places, courses and clubs under "Maybe what you need"; a place says the phrase it was matched by | the nearest of 3,700 written phrases, the course titles and the club names, by their words or by word vectors made from a language model, whichever fits better | 24 blind testers, small language models that knew nothing of the app, 25 things in mind each, with the right rows written by hand (`viewer/src/search.fixture.json`); and 180 texts of another model, never read and used once | the testers' third round, before anything was changed for it, 179 texts: right row first 77%, in the first seven 87%; the search before this one 43% and 46%. The texts never read: places 85% and 95% (before 29% and 35%), courses 77% and 97% (before none). Of 61 things that nothing here knows, 58 list a wrong guess. With its phrase shown, two blind judges knew the right row in 142 of 200 searches, without it in 126 |
 | `scripts/instructor_match.py`, `instructor_units.py` | which staff page is a teacher's | a teacher's office on a course card | one page with that first and last name, in a fitting unit | no truth: outlines or class pages that print the teacher's email | none. An unclear name is left out |
 | `viewer/src/booking/match.ts`, `data/bookable_manual.json` | the room of a bookable item | "Location approximate" when booking | the number in its name; 23 of 58 placed by hand | no truth: a library floor map with today's numbers | none |
 | `viewer/src/occupancy/areas.ts` | the rooms of one TFDL study area | the area's place on the map | size and layout | no truth: the same library map | none, one area |
@@ -102,3 +105,5 @@ where they are written (`viewer/src/explore/`, `interior/roomUse/`, `map/ground/
   1.6 over the rule (-2.8 to 7.0), and it called half of the campus conifers broadleaf. So the rule is used.
 - Trees: aerial photos could tell a conifer from a bare tree, but the photos on disk cover car parks, 9% of the trees and 17 of the city's.
 - Food outlets: the address rule is right for 2 more of 6. That is no proof, and nobody sees this guess, so nothing changed.
+- Search by need, 2026-12-26: rare words weighing more, 128 or 256 numbers per word where 64 are used, 900 more phrases, one vector for all forms of a word ("movie",
+  "movies"), and the full text of the course descriptions. On the 179 texts of the testers' third round none moved the first row by more than 2 points, which is chance.
