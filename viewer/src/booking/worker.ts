@@ -1,5 +1,5 @@
 // Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts),
-// /api/recreation (recreation/read.ts), /api/warnings (warnings/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts), /api/notices (notices/feed.ts) and /api/occupancy/history
+// /api/recreation (recreation/read.ts), /api/warnings (warnings/read.ts), /api/closed (map/works/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts), /api/notices (notices/feed.ts) and /api/occupancy/history
 // (occupancy/history.ts) with the timer that fills all four, and /api/report (report/receive.ts), /api/missed (report/missed.ts), /api/notes (notes/keep.ts) and /api/meet/<id> (route/meet/room/room.ts), wrangler.jsonc main; every other
 // page of the static site is served as an asset before it, and the app's own page through it (page below).
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
@@ -16,6 +16,7 @@ import { fetchOccupancy } from "../occupancy/read.ts";
 import { fetchPage } from "../recreation/read.ts";
 import { unpack } from "../pages/packs.ts";
 import { dress, shareCard, type ShareIndex } from "../pages/share.ts";
+import { fetchClosed } from "../map/works/read.ts";
 import { SOURCES } from "../recreation/rooms.ts";
 import { deleteOld, oldDue, receiveMissed } from "../report/missed.ts";
 import { receive, type Db, type Limit } from "../report/receive.ts";
@@ -44,6 +45,7 @@ const KNOWN = new Set(library.groups.map((g) => `${g.lid}/${g.gid}`));
 const FRESH = 60e3; // ms: free/booked changes as people book
 const HOURS = 15 * 60e3; // ms: the library's hours and the recreation schedules change by the day
 const WARNINGS = 10 * 60e3; // ms
+const CLOSED = 60 * 60e3; // ms: closed areas come and go by the week
 /** Grid answers by lid/gid/start/end and the occupancy, a minute old at most (the hours and recreation pages, 15), kept in this Worker instance (the
  *  Cache API does nothing on workers.dev). The promise is kept, so requests that come while the library answers share its one call. */
 const memo = new Map<string, { at: number; ttl: number; body: Promise<string> }>();
@@ -93,6 +95,10 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
       const one = (key: string, read: () => Promise<unknown>) => cached(key, async () => JSON.stringify(await read().catch((e) => (console.warn(`${key}: ${e}`), memo.get(key)!.ttl = FRESH, null))), Date.now(), WARNINGS);
       const [federal, city] = await Promise.all([one("warnings/federal", () => fetchFederal(fetcher)), one("warnings/city", () => fetchCity(fetcher))]);
       return federal === "null" && city === "null" ? json({ error: "The weather warnings did not answer." }, 502) : keep(`{"federal":${federal},"city":${city}}`, 5 * 60);
+    }
+    if (url.pathname === "/api/closed" && req.method === "GET") {
+      const body = await cached("closed", async () => JSON.stringify(await fetchClosed(fetcher, calgaryNow().slice(0, 10))), Date.now(), CLOSED).catch(() => null);
+      return body ? keep(body, 15 * 60) : json({ error: "The list of closed areas did not answer." }, 502);
     }
     if (url.pathname === "/api/booking/book" && req.method === "POST") {
       // only this site's pages may book through it

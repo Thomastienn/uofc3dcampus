@@ -6,7 +6,7 @@ import type { Tags } from "../../campus/tags.ts";
 import type { campusSearch } from "../../search.ts";
 import { addCredits, type PoiRef } from "../../ui/store.ts";
 import type { Marks } from "../ground/osmGround.ts";
-import type { Amenities } from "./amenities.ts";
+import { closedNow, loadAmenities } from "../works/list.ts";
 import { closedRef } from "./closedAreas.ts";
 import { loopRef, type Loops } from "./loops.ts";
 import { loadParking, withLots } from "./parking/parking.ts";
@@ -17,7 +17,8 @@ import { searchable } from "./poi.ts";
  *  (camera/link.ts) is the one a full search gives. addPlaces: searches and tags them (campus/loadSequence.ts). */
 export const loadSources = (search: ReturnType<typeof campusSearch>, tags: Tags, addPlaces: (places: PoiRef[]) => void): Promise<unknown> => Promise.all([
   // without it washrooms list with no gender, and water and microwaves are not found
-  fetch("/amenities.json").then((r) => r.json()).then((a: Amenities) => (search.setAmenities(a), search.add((a.closed ?? []).map(closedRef)), tags.amenities(a), addCredits(a.credits))).catch((e) => console.warn("no amenities.json", e)),
+  Promise.all([loadAmenities(), closedNow()]).then(([a, { areas, read }]) => (search.setAmenities(a), search.add(areas.map(closedRef)), tags.amenities({ ...a, closed: areas }),
+    addCredits(a.credits.map((c) => (read && c.what === "Construction areas" ? { ...c, read } : c))))).catch((e) => console.warn("no amenities.json", e)),
   // without it food, shops, ATMs and services are not found
   loadPlaces().then((p) => (addPlaces(p.places.filter(tagged).map(placeRef)), search.add(p.places.filter((x) => !tagged(x)).map(placeRef)), addCredits(p.credits))).catch((e) => console.warn("no places.json", e)),
   // bake/ground.ts writes them apart from the map, which comes in long after; without it they are not found

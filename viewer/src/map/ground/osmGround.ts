@@ -204,14 +204,13 @@ export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[], stal
 /** Colour of a fill: its surface where OSM tags one that looks unlike the kind's own, else the kind's. */
 export const colorOf = ({ kind, tags }: { kind: MapKind; tags?: Tags }) => SURFACES[kind]?.[tags?.surface ?? ""] ?? MAP_KINDS[kind].color;
 /** A building site as it stands (data/worksites_manual.json), rings and lines as [lat, lon]. */
-export interface Site { earth: number[][][]; felled?: number[][][]; fence?: number[][] }
-/** The ground with its building sites: bare earth over what OSM still has there, the fence, none of the old trees, lamps or parked cars. */
+export interface Site { earth: number[][][]; felled?: number[][][] }
+/** The ground with its building sites: bare earth over what OSM still has there, none of the old trees, lamps or parked cars. */
 export function withSites(doc: OsmGround, sites: Site[]): OsmGround {
   const earth = sites.flatMap((s) => s.earth), cleared = [...earth, ...sites.flatMap((s) => s.felled ?? [])];
   const stands = (at: number[], gone = cleared) => !gone.some((r) => inside(at as Point, r as Point[]));
   return { ...doc, cleared, props: doc.props?.filter((p) => stands(p.at, earth)), trees: doc.trees.filter((t) => stands(t.at)), lidar: doc.lidar?.filter((t) => stands([t[0], t[1]])),
-    areas: [...doc.areas, ...earth.map((r) => ({ kind: "site" as const, rings: [r] }))],
-    barriers: [...(doc.barriers ?? []), ...sites.flatMap((s) => (s.fence ? [{ barrier: "fence", type: "site", line: s.fence, tags: {} }] : []))] };
+    areas: [...doc.areas, ...earth.map((r) => ({ kind: "site" as const, rings: [r] }))] };
 }
 /** Over a bridge, in a tunnel or under a building. */
 export const lifted = ({ tags }: { tags?: Tags }) => [tags?.bridge, tags?.tunnel, tags?.covered].some((v) => v && v !== "no");

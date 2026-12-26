@@ -10,7 +10,7 @@ import type { Stage } from "../../stage";
 import { ui, type PoiRef } from "../../ui/store.ts";
 import type { Amenities } from "./amenities.ts";
 
-type Area = NonNullable<Amenities["closed"]>[number];
+export type Area = NonNullable<Amenities["closed"]>[number];
 
 let areas: Area[] = [];
 /** The closed area a spot (world metres) is in, once the file is in. */

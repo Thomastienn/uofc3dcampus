@@ -139,20 +139,18 @@ test("each prop and stop stands on the surface under it", () => {
   assert.equal(marks.stops[0].y, MAP_KINDS.plaza.y);
 });
 
-test("a building site is bare earth over the path it took, with a fence no way opens, and nothing old stands in it", () => {
+test("a building site is bare earth over the path it took, and nothing old stands in it", () => {
   const box = (a: number, b: number) => [[51.0775, a], [51.0775, b], [51.0785, b], [51.0785, a]];
   const lot = [[51.0776, -114.1318], [51.0776, -114.1282], [51.0784, -114.1282], [51.0784, -114.1318]];
   const doc = { areas: [{ kind: "parking" as const, rings: [lot] }], lines: [{ kind: "path" as const, highway: "footway", line: [[51.078, -114.132], [51.078, -114.128]] }],
     trees: [], stops: [], stations: [], trainStops: [], lots: [], props: [{ kind: "lamp", at: [51.0782, -114.1305], dir: 0 }], lidar: [[51.0783, -114.1305, 9, "b"], [51.0783, -114.1285, 9, "b"], [51.0783, -114.1295, 9, "b"]] as [number, number, number, string][] };
-  const old = bakeOsmGround(doc), now = bakeOsmGround(withSites(doc, [{ earth: [box(-114.131, -114.13)], felled: [box(-114.13, -114.129)], fence: [[51.0775, -114.13], [51.0785, -114.13]] }]));
+  const old = bakeOsmGround(doc), now = bakeOsmGround(withSites(doc, [{ earth: [box(-114.131, -114.13)], felled: [box(-114.13, -114.129)] }]));
   const [x0, x1, x2] = [-114.131, -114.13, -114.129].map((lon) => project([51.078, lon])[0]), within = (a: number[], n: number, to: number) => a.filter((v, i) => i % n === 0 && v > x0 && v < to).length;
   assert.ok(within(old.cars, 3, x2) > 0 && within(old.trees, 4, x2) === 2);
   assert.deepEqual([within(now.cars, 3, x2), within(now.trees, 4, x2), now.trees.length / 4], [0, 0, 1]);
   assert.ok(now.cars.length > 0);
   assert.deepEqual([old, now].map((b) => b.props.lamp?.length ?? 0), [3, 0]);
   assert.equal(Math.max(...now.fills.fillPos.filter((_, i, p) => i % 3 === 1 && p[i - 1] >= x0 && p[i - 1] <= x1)), MAP_KINDS.site.y);
-  const fence = now.upright.fillPos.filter((_, i, p) => i % 3 === 2 && Math.abs(p[i - 2] - x1) < 0.2);
-  assert.ok(fence.some((z) => Math.abs(z) < 2)); // closed where the path crosses it
 });
 
 test("every building site is still one the university lists as closed (once it is not, redraw or drop it), on ground at its floor", () => {

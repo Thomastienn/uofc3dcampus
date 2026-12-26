@@ -8,7 +8,14 @@ import { gotLines, type MoverLines } from "../../life/movers/lines";
 import { reflectSky } from "../../lighting/sky";
 import { tierUrl, type Level } from "../../quality";
 import type { Stage } from "../../stage";
+import { inside } from "../../geometry";
+import { mats } from "../../mesh";
 import type { ModelKind } from "../../ui/settings/models";
+import { ui } from "../../ui/store";
+import { gridReader } from "../works/built";
+import { EARTH, siteGround } from "../works/draw";
+import { sitesOf, type Site } from "../works/kit";
+import { closedNow } from "../works/list";
 import { MAP_KINDS, type Marks } from "./osmGround";
 import { STOP_MODELS } from "./outdoor";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
@@ -55,8 +62,9 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
   let propData!: Record<string, number[]>, propY!: Record<string, number[]>;
   let stops!: Marks["stops"];
   let trains!: Marks["trains"];
+  let sites!: Site[];
   {
-    const { head } = await readBin<{ trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props: Record<string, number[]>; propY: Record<string, number[]>; movers: MoverLines; banks: Banks; rail: Railway }>("/bin/scenery.bin");
+    const { head } = await readBin<{ trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props: Record<string, number[]>; propY: Record<string, number[]>; movers: MoverLines; banks: Banks; rail: Railway; works: { bare: [number, number][][]; built: number[] } }>("/bin/scenery.bin");
     void kerbs(st, [mouths]); // not before the file is in: without it all of this is tried again, and would lay the kerbs twice
     gotLines({ ...head.movers, parked: head.cars, signs: { stop: head.props.stop_sign ?? [], yield: head.props.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
@@ -67,6 +75,18 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     carCoords = head.cars;
     propData = head.props;
     propY = head.propY;
+    // on an area closed since the bake nothing old stands any more
+    sites = sitesOf((await closedNow()).areas, gridReader(head.works.built), head.works.bare);
+    const cleared = sites.filter((s) => !s.known), stands = (x: number, z: number) => !cleared.some((s) => inside([x, z], s.ring));
+    if (cleared.length) {
+      treePts = treePts.filter((t) => stands(t.x, t.z));
+      carCoords = carCoords.filter((_, i, a) => stands(a[i - (i % 3)], a[i - (i % 3) + 1]));
+      for (const k of Object.keys(propData)) {
+        const all = propData[k], keep = (n: number) => stands(all[3 * n], all[3 * n + 1]);
+        propData[k] = all.filter((_, i) => keep(Math.floor(i / 3)));
+        if (propY[k]) propY[k] = propY[k].filter((_, i) => keep(i));
+      }
+    }
   }
   const m = new THREE.Object3D();
   /** What stands on a kerb or its bank, while they show. */
@@ -286,11 +306,26 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     .map(([k]) => ({ url: `/models/_props/${k}.glb`, at: stand(k) }));
   const groupItems = GROUPS.map(([key, re]) => ({ key, items: propEntries.filter(([k]) => re.test(k)).map(([k]) => ({ url: `/models/_props/${k}.glb`, at: stand(k) })) }));
   const soloItems = propEntries.filter(([k]) => SOLO_PROP.has(k));
+  // the sites closed for construction: not on the map as a past year
+  const pieces = sites.flatMap((s) => s.pieces.map((p) => ({ ...p, y: p.y + (s.known ? MAP_KINDS.site.y : EARTH) })));
+  const workItems = [...new Set(pieces.map((p) => p.kind))].map((k) => ({ url: `/models/_props/${k}.glb`, at: pieces.filter((p) => p.kind === k) }));
+  const siteMesh = siteGround(st, sites, mats.upright);
+  part("furniture").add(siteMesh);
+  const today = () => {
+    const on = ui.get().year === null, b = propBatches.get("works");
+    if (siteMesh.visible === on && (!b || b.visible === on)) return;
+    siteMesh.visible = on;
+    if (b) b.visible = on;
+    renderer.shadowMap.needsUpdate = true;
+    redraw();
+  };
+  ui.subscribe(today);
   const rebuildProps = () => Promise.all([
     batchProps("stops", "/models/_props/stops.glb", "stops", stopItems, false),
     batchProps("furniture", "/models/_props/furniture.glb", "furniture", furnItems, false),
     batchProps("signals", "/models/_props/signals.glb", "signals", sigItems, false),
     ...groupItems.map(({ key, items }) => batchProps(key, `/models/_props/${key}.glb`, "furniture", items, true)),
+    batchProps("works", "/models/_props/works.glb", "furniture", workItems, false).then(today),
   ]);
   // none of it fails as a whole: it would all be loaded and placed again
   const first = Promise.all([

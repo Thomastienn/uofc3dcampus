@@ -7,6 +7,7 @@ import type { Stage } from "../stage";
 import { spotName, ui, type BuildingRef, type Spot } from "../ui/store";
 import { closedOnWay, warnings } from "../campus/facts/hours/closed";
 import { hoursOf, routeClock } from "../campus/facts/hours/spotHours";
+import { closedNow, fenced } from "../map/works/list";
 import { merge, navigator, stillThrough, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
 import { routeWeather, onClock } from "../life/hooks";
@@ -51,10 +52,10 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
   let finder: Promise<ReturnType<typeof navigator>> | null = null, whole: NavGraph = empty;
   const campusFinder = () => {
     if (finder) return finder;
-    const p = Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty)))).then((gs) => {
+    const p = Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty)))).then(async (gs) => {
       if (gs.includes(empty) && finder === p) finder = null; // a download dropped: the next route asks for it again
       osmDay = gs.at(-1)!.osmDay ?? "";
-      return navigator((whole = merge(gs)),() => (mode === "fastest" ? 1 : icy(routeWeather())));
+      return navigator((whole = fenced(merge(gs), (await closedNow()).areas)), () => (mode === "fastest" ? 1 : icy(routeWeather())));
     });
     return (finder = p);
   };

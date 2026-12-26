@@ -9,7 +9,10 @@ import { unpacked } from "../first/unpacked";
 import { cullOnChange } from "../unchanged";
 import { pool } from "./load";
 import { concrete, fill, wall } from "./exteriors/plain";
-import { loadModels, modelPosition } from "./model";
+import { inside } from "../geometry";
+import type { Area } from "../map/places/closedAreas";
+import { closedNow } from "../map/works/list";
+import { latLonToWorld, loadModels, modelPosition } from "./model";
 import { zoned } from "./modes/zoneShader";
 import { CUT, cuttable, GROW, grownShadow } from "./plan/cut";
 
@@ -71,7 +74,13 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
   /** The lighter tiers that exist (models.json), for tierUrl. */
   let tiers = new Set<string>();
   /** On the bare map every building is all white: the plain city has that in one small file. */
-  const urlOf = (m: BuildingModel) => (bareMap(graphics()) ? PLAIN : tierUrl(m.url, level(), tiers));
+  const urlOf = (m: BuildingModel) => (bareMap(graphics()) ? PLAIN : tierUrl(unfinished(m) ?? m.url, level(), tiers));
+  let closed: Area[] = [];
+  /** Its model as a building site (models/<CODE>/<CODE>_site.glb), if it has one, while the ground it stands on is closed for construction. */
+  const unfinished = ({ url, centroidLatLon: at }: BuildingModel) => {
+    const site = url.replace(".glb", "_site.glb");
+    return tiers.has(site) && closed.some((a) => inside(latLonToWorld(...at), a.ring)) ? site : undefined;
+  };
   /** One exterior in its own frame, from its .glb at `url`. */
   async function model(code: string, url: string): Promise<THREE.Object3D> {
     const g = await glbs(), o = await g.load(url), foot = g.footing(code);
@@ -269,7 +278,7 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
         pack(), shown();
       };
       const plain = city();
-      const whole = plain.catch(() => {}).then(() => rest).then(() => swap(6)) // as many as the connections; the plain city too, if it did not come
+      const whole = plain.catch(() => {}).then(() => rest).then(async () => (closed = (await closedNow()).areas)).then(() => swap(6)) // as many as the connections; the plain city too, if it did not come
         .then(() => map) // its train model needs the Draco workers doneLoading stops
         .then(() => glb?.done());
       // a level change (Auto step-down, the Settings choice): after loading, one pass at a time, 4 at once as the map is blocked meanwhile
