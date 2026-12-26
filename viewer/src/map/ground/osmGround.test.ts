@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { inside } from "../../geometry.ts";
 import { bakeOsmGround, lineWidth, MAP_KINDS, marks, park, project, ribbon } from "./osmGround.ts";
 import { LAND } from "./terrain.ts";
 
@@ -15,6 +16,18 @@ test("ribbon covers a segment with one quad and rounds both ends", () => {
   assert.deepEqual(r[0].map(([x, z]) => [x, Math.abs(z)]), [[0, 2], [10, 2], [10, 2], [0, 2]]);
 });
 
+test("where the surface changes both ways end straight, whichever is drawn last: no round end shows over the other's stretch", () => {
+  const way = (surface: string, a: number, b: number) => ({ kind: "road" as const, highway: "residential", line: [[51.078, a], [51.078, b]], tags: { surface } });
+  const west = way("paving_stones", -114.131, -114.13), east = way("asphalt", -114.13, -114.129);
+  for (const lines of [[west, east], [east, west]]) {
+    const { fillPos: p, fillCol: c } = bakeOsmGround({ areas: [], trees: [], stops: [], stations: [], trainStops: [], lots: [], lines }).fills;
+    /** The colour on top at (x, 0.2): the last drawn there, all lie at one height. */
+    const at = (x: number) => { const k = Array.from({ length: p.length / 9 }, (_, i) => p.length - 9 * (i + 1)).find((k) => inside([x, 0.2], [0, 3, 6].map((o): [number, number] => [p[k + o], p[k + o + 2]])))!; return c.slice(k, k + 3); };
+    assert.deepEqual([at(-1), at(1)], [at(-30), at(30)]);
+    assert.notDeepEqual(at(-1), at(1));
+  }
+});
+
 test("a canopy above a path does not plant a trunk in it, while a nearby tree remains", () => {
   const { trees } = bakeOsmGround({
     areas: [], trees: [], stops: [], stations: [], trainStops: [], lots: [],
@@ -25,19 +38,16 @@ test("a canopy above a path does not plant a trunk in it, while a nearby tree re
   assert.equal(trees[2], 13);
 });
 
-test("bakeOsmGround splits far features into separate tiles", () => {
-  const sq = (lat: number, lon: number) => [[lat, lon], [lat, lon + 1e-4], [lat + 1e-4, lon + 1e-4], [lat, lon]];
-  const { tiles, upright, trees } = bakeOsmGround({
-    areas: [{ kind: "grass", rings: [sq(51.078, -114.13)] }, { kind: "water", rings: [sq(51.2, -114.13)] }],
+test("bakeOsmGround: what stands upright comes in a batch of its own, and a tree mapped on a road moves beside it", () => {
+  const { fills, upright, trees } = bakeOsmGround({
+    areas: [{ kind: "grass", rings: [[[51.078, -114.13], [51.078, -114.1299], [51.0781, -114.1299], [51.078, -114.13]]] }],
     lines: [{ kind: "road", highway: "service", line: [[51.078, -114.13], [51.078, -114.129]] }],
     trees: [{ at: [51.078, -114.13], tags: {} }],
     stops: [], stations: [], trainStops: [], lots: [],
   });
-  // the fences stand in a batch of their own
-  assert.equal(tiles.length, 2);
-  assert.ok([...tiles, upright].every((b) => b.fillPos.length > 0));
+  assert.ok([fills, upright].every((b) => b.fillPos.length > 0));
   assert.equal(trees.length, 4);
-  assert.ok(Math.abs(trees[1]) > 2.25 || trees[0] < -2.25, `on the 4.5 m road: ${trees}`); // mapped on it: moved beside it
+  assert.ok(Math.abs(trees[1]) > 2.25 || trees[0] < -2.25, `on the 4.5 m road: ${trees}`);
 });
 
 test("park fills a lot with cars inside it, off the road through it, and skips bike-rack sized lots", () => {
@@ -105,7 +115,7 @@ test("line width: tagged width, else lanes x 3.5 m + 1 m; one-way carriageways n
 test("surface and width tags show: a dirt path in its own colour, as wide as tagged", () => {
   const bare = { areas: [], trees: [], stops: [], stations: [], trainStops: [], lots: [] };
   const draw = (tags: Record<string, string>, width?: number) =>
-    bakeOsmGround({ ...bare, lines: [{ kind: "path", highway: "path", line: [[51.078, -114.131], [51.078, -114.129]], tags, width }] }).tiles[0];
+    bakeOsmGround({ ...bare, lines: [{ kind: "path", highway: "path", line: [[51.078, -114.131], [51.078, -114.129]], tags, width }] }).fills;
   assert.notDeepEqual(draw({ surface: "dirt" }).fillCol.slice(0, 3), draw({}).fillCol.slice(0, 3));
   assert.deepEqual(draw({ surface: "never seen" }).fillCol, draw({}).fillCol);
   const deep = (b: { fillPos: number[] }) => { const z = b.fillPos.filter((_, i) => i % 3 === 2); return Math.max(...z) - Math.min(...z); };
