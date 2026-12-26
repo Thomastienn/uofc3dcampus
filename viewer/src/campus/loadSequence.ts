@@ -91,6 +91,8 @@ export async function loadCampus(st: Stage, campus: CampusScene, { overlay, link
     names.push({ id: res.id, name: res.name });
   }, () => (redraw(), boot.progress(++done, entries.length)));
   ui.set({ buildings: names }); // once, not per building: every store change draws the whole overlay again
+  const allFound = () => ui.set({ allFound: true });
+  found.then(allFound, allFound);
   route.reset(); // a route asked for while loading only knew the buildings in by then
   // search, tags and floors work from here: lift the loading screen once the overlay is up and the link's building, place or route is open; the map
   // and the 3D buildings come in behind it. A screenshot link (link.whole) needs them all: its screen waits for apply(). No link's blocks a slow network forever

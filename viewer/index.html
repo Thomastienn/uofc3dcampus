@@ -1,10 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-loading>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
-    <!-- pinch is for the map only: a pinch landing on a tag or panel must not zoom the page (iOS ignores user-scalable) -->
-    <script>document.addEventListener("gesturestart", (e) => e.preventDefault());</script>
+    <script>
+      // pinch is for the map only: a pinch landing on a tag or panel must not zoom the page (iOS ignores user-scalable)
+      document.addEventListener("gesturestart", (e) => e.preventDefault());
+      // the picture below is the main campus as the map starts: not what a link to another view opens (src/camera/link.ts `whole`), nor
+      // the campus (src/camera/framing.ts) or the flat map (src/camera/topDown.ts) left open last time
+      try {
+        const s = localStorage, q = new URLSearchParams(location.search);
+        if (["off", "explore", "shot", "year"].some((k) => q.has(k)) || location.hash.includes("cam=") || (s.campus ?? "Main campus") !== "Main campus" || s["campusfinder.topDown"] === "1")
+          document.documentElement.dataset.plain = "";
+      } catch {} // storage blocked: nothing was left open
+    </script>
     <title>UofC Map (unofficial)</title>
     <meta name="description" content="Find any room at the University of Calgary and walk to it. Free 3D campus map with indoor floor plans, directions, building hours, food, study spots and parking. Student-made, not official." />
     <!-- every link into the map (?place, ?b, ?from) is this one page to a search engine; the plain pages (src/pages/) are the ones to list -->
@@ -31,39 +40,81 @@
     <link rel="preload" href="/layout.json" as="fetch" crossorigin />
     <link rel="preload" href="/bin/terrain.bin" as="fetch" crossorigin />
     <style>
-      /* loading screen, plain HTML so it paints with the page: dims and blocks the app until src/boot.ts lifts it; no blur so the campus shows loading in */
-      #boot {
-        position: fixed;
-        inset: 0;
-        z-index: 2;
-        display: grid;
-        place-items: center;
-        padding: 16px;
-        font: 400 14px/1.45 Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        color: #fff;
-        background: rgb(0 0 0 / 0.35);
-        transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1);
+      /* The first screen, plain HTML so it paints with the page, before any of the app is in: a picture of the campus as the map starts
+         (scripts/first-view.ts), the search field and topics, and how far the map is. src/boot.ts hands it over to the app piece by piece. */
+      html, body { margin: 0; height: 100%; overflow: hidden; }
+      /* the app's Figtree under a name of its own: when the app declares it, text already drawn in it would go blank until it is read again */
+      @font-face { font-family: First; font-weight: 400; font-display: swap; src: url("./node_modules/@astryxdesign/theme-neutral/fonts/figtree-latin-400-normal.woff2") format("woff2"); }
+      @font-face { font-family: First; font-weight: 500; font-display: swap; src: url("./node_modules/@astryxdesign/theme-neutral/fonts/figtree-latin-500-normal.woff2") format("woff2"); }
+      #poster { position: fixed; inset: 0; z-index: -1; background: #c4d2c6; } /* the picture's mean colour, until it is in */
+      #poster img { position: absolute; top: -10%; width: 100%; height: 120%; object-fit: cover; }
+      [data-plain] #poster img { display: none; }
+      #app > canvas { transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1); }
+      [data-loading]:not([data-plain]) #app > canvas { opacity: 0; } /* the map fades in over the picture */
+      [data-loading] .labels { pointer-events: none; } /* no map to drag yet, */
+      [data-loading] .ui-locate { visibility: hidden; } /* or to turn, zoom and explore */
+
+      #boot { position: fixed; inset: 0; z-index: 2; pointer-events: none; color-scheme: light; color: #000; --h: 32px;
+        font: 400 14px/20px First, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      :where(#boot) * { box-sizing: border-box; margin: 0; }
+      .boot-search > *, .boot-card { pointer-events: auto; }
+      .boot-card, .boot-field, .boot-strip button { background: #fff; box-shadow: 0 2px 4px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.1); }
+
+      /* the search bar as the overlay draws it (src/ui/search/), its tokens by value: the theme comes with the overlay */
+      .boot-search { position: absolute; top: 16px; left: 16px; width: 400px; }
+      .boot-search svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .boot-search button { display: flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); padding: 0; border: 0; font: inherit; font-weight: 500; color: inherit; -webkit-tap-highlight-color: transparent; }
+      .boot-search button:is(:active, [data-asked]) { opacity: 0.6; }
+      .boot-field { display: grid; grid: "campus gear" "find find" / 1fr var(--h); gap: 8px; padding: 7px; border: 1px solid rgb(0 0 0 / 0.08); border-radius: 12px; }
+      .boot-field button { background: none; border-radius: 10px; }
+      .boot-field .boot-campus { grid-area: campus; justify-self: start; padding: 0 12px; }
+      .boot-campus svg { width: 14px; }
+      .boot-gear { grid-area: gear; }
+      .boot-find { grid-area: find; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; border: 1px solid #d4d4d4; border-radius: 10px; color: #6a6a6a; }
+      .boot-find:focus-within { border-color: #c2410c; box-shadow: inset 0 0 0 2px #ebcdc3; }
+      .boot-find input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; appearance: none; background: none; font: inherit; color: #000; }
+      .boot-find input::placeholder { color: #474747; opacity: 1; }
+      .boot-find input::-webkit-search-cancel-button { display: none; }
+      .boot-search .boot-strip { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0 16px; scrollbar-width: none; pointer-events: none; }
+      .boot-strip button { flex: none; padding: 0 12px; border-radius: 9999px; pointer-events: auto; }
+
+      .boot-card { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50%; display: grid; gap: 8px; width: min(400px, 100% - 16px); padding: 12px; border-radius: 12px;
+        font-size: 12px; line-height: 16px; color: #474747; text-wrap: pretty; transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1); }
+      [data-leaving] .boot-card { opacity: 0; pointer-events: none; }
+      .boot-doing { font-size: 14px; font-weight: 500; line-height: 20px; color: #000; }
+      .boot-bar { height: 4px; border-radius: 9999px; background: #e2e2e2; overflow: hidden; }
+      .boot-bar div { height: 100%; width: 0; border-radius: inherit; background: #c2410c; transition: width 300ms cubic-bezier(0.24, 1, 0.4, 1); }
+      .boot-tip { min-height: 32px; } /* it comes with the app's code */
+
+      @media (pointer: coarse), (max-width: 640px) {
+        #boot { --h: 36px; }
+        .boot-gear svg { width: 19px; height: 19px; }
+        .boot-strip svg { margin: 0 2px; }
       }
-      #boot, #boot * { box-sizing: border-box; } /* before the overlay's reset arrives */
-      #boot[data-leaving] { opacity: 0; pointer-events: none; }
-      .boot-panel { display: grid; justify-items: center; gap: 16px; width: min(280px, 100%); text-align: center; }
-      /* copies of Astryx Spinner (xl, onMedia) and ProgressBar: the real ones live in the overlay chunk, too late for this screen */
-      .boot-spin { width: 36px; height: 36px; fill: none; stroke: #fff; stroke-width: 4px; animation: boot-spin 525ms linear infinite; }
-      .boot-spin circle:first-child { stroke-opacity: 0.3; }
-      .boot-bar { width: 100%; height: 8px; border-radius: 9999px; background: rgb(255 255 255 / 0.3); overflow: hidden; }
-      .boot-bar div { height: 100%; width: 0; border-radius: inherit; background: #fff; transition: width 300ms cubic-bezier(0.24, 1, 0.4, 1); }
-      .boot-note { position: absolute; inset: auto 16px max(16px, env(safe-area-inset-bottom)); margin: 0; font-size: 12px; text-align: center; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 2px rgb(0 0 0 / 0.5); text-wrap: pretty; }
-      .boot-tip { margin: 0; color: rgb(255 255 255 / 0.85); text-shadow: 0 1px 2px rgb(0 0 0 / 0.5); text-wrap: pretty; }
-      @keyframes boot-spin { to { rotate: 1turn; } }
+      @media (pointer: coarse) and (max-width: 1023.98px) {
+        .boot-search { font-size: 16px; line-height: 24px; }
+      }
+      @media (max-width: 640px) {
+        #poster img { translate: 0 51px; } /* half of what the search bar covers, as the map is shifted by (src/stage.ts fitInsets) */
+        .boot-search { top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px; width: auto; }
+        .boot-field { grid: "find gear" / 1fr 36px; padding: 4px; }
+        .boot-field .boot-campus { display: none; }
+        .boot-search .boot-strip { flex-wrap: nowrap; margin: 0 -8px; padding-inline: 8px; overflow-x: auto; pointer-events: auto; }
+        .boot-card { bottom: max(8px, env(safe-area-inset-bottom)); }
+      }
       @media (prefers-reduced-motion: reduce) {
-        #boot, #boot * { transition: none !important; animation: none !important; }
+        #app > canvas, .boot-card, .boot-bar div { transition: none !important; }
       }
     </style>
   </head>
   <body>
+    <picture id="poster">
+      <source media="(max-aspect-ratio: 3/5)" srcset="./first/tall.avif" />
+      <img src="./first/wide.avif" alt="" fetchpriority="high" decoding="async" />
+    </picture>
     <div id="app"></div>
     <noscript>
-      <style>#boot { display: none !important; } main { max-width: 70ch; margin: 0 auto; padding: 1rem; font: 400 1rem/1.5 Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }</style>
+      <style>#boot, #poster { display: none !important; } html, body { overflow: auto !important; } main { max-width: 70ch; margin: 0 auto; padding: 1rem; font: 400 1rem/1.5 Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }</style>
       <main>
         <h1>University of Calgary campus map (unofficial)</h1>
         <p>A free 3D map of the U of C with indoor floor plans, room search and walking directions between rooms. The map needs JavaScript. These pages do not:</p>
@@ -78,13 +129,33 @@
       </main>
     </noscript>
     <div id="boot">
-      <div class="boot-panel" role="progressbar" aria-label="Loading the campus">
-        <svg class="boot-spin" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" /><circle cx="18" cy="18" r="14" stroke-dasharray="33 88" /></svg>
-        <div class="boot-bar"><div></div></div>
-        <p class="boot-tip"></p>
+      <form class="boot-search">
+        <div class="boot-field">
+          <button type="button" class="boot-campus">Main campus <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+          <button type="button" class="boot-gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg></button>
+          <label class="boot-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+            <input type="search" name="q" aria-label="Search rooms, buildings, places, courses, degrees, events and staff" placeholder="Search rooms, courses, staff…" enterkeyhint="search" autocomplete="off" /></label>
+        </div>
+        <div class="boot-strip" role="group" aria-label="Find on campus"><!-- topics: vite.config.ts --></div>
+      </form>
+      <div class="boot-card">
+        <div class="boot-doing">Loading the 3D map…</div>
+        <div class="boot-bar" role="progressbar" aria-label="Loading the 3D map" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+        <div class="boot-tip"></div>
+        <div>Student-made project. Not official, not affiliated with or endorsed by the University of Calgary.</div>
       </div>
-      <p class="boot-note">Student-made project. Not official, not affiliated with or endorsed by the University of Calgary.</p>
     </div>
+    <script>
+      // what is asked for before the app is in waits here for src/boot.ts: the last button tapped, or Enter on the text there was
+      {
+        const form = document.querySelector(".boot-search"), ask = (el) => {
+          form.querySelector("[data-asked]")?.removeAttribute("data-asked");
+          el.dataset.asked = form.q.value;
+        };
+        form.addEventListener("submit", (e) => (e.preventDefault(), ask(form.q)));
+        form.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) ask(b); });
+      }
+    </script>
     <script type="module" src="/src/main.ts"></script>
     <!-- Cloudflare Web Analytics: visits, browser, OS, referrer (no cookies) -->
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "89bc353f6e16496cb2a46ef66e2d03b1"}'></script> <!-- gitleaks:allow public beacon token, shipped in the page -->

@@ -66,7 +66,6 @@ import "./occupancy/occupancy.css";
 import "./map/places/shown.css";
 import "./ui/overlay.css";
 import "./explore/controls/explore.css";
-import "@astryxdesign/theme-neutral/fonts.css"; // Figtree for the loading screen too, before the overlay chunk
 import { boot } from "./boot";
 import { startOffline } from "./offline/offline";
 import "./map/places/places.css";
@@ -101,6 +100,7 @@ const { look } = cam;
 const framing = campusFraming(st, look), frame = framer(camera, look, top.offset);
 /** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
 const link = viewLink({ camera, controls, y: st.y, go: (e) => (frame.stop(), cam.go(e)), redraw, settled: () => settled(st, cam), dev });
+ui.set({ insets: { top: boot.covers(), bottom: 0, left: 0 } }); // so the map does not shift when the overlay comes after it
 /** ?dev fly-to: next bus, animal, sidewalk plow (dev/flyTo.ts). */
 const { nextBus, nextAnimal, goToPlow } = flyTo(effects, look, dev);
 /** GPS you-are-here dot (map/location/here.ts). */
@@ -339,5 +339,5 @@ const loaded = loadCampus(st, campus, {
 startOffline(loaded);
 // for test runs (poll document.documentElement.dataset.ready): "1" loaded, "error" failed, once a frame shows it
 // and any ?b / ?place fly-in has ended
-loaded.then((r) => (r === "1" ? settled(st, cam) : st.rendered()).then(() => (document.documentElement.dataset.ready = r)));
+loaded.then((r) => (r === "1" ? settled(st, cam) : st.rendered()).then(() => boot.gone).then(() => (document.documentElement.dataset.ready = r)));
 if (dev) window.cf = devApi(st, loaded, { campus, cam, exteriors, select, showFloor, route, walker });

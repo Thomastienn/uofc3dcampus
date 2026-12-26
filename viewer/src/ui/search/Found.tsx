@@ -42,14 +42,16 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   const guesses = useMemo(() => (norm(dq) && !all.length && !others ? actions.closest(dq) : []), [dq, all, others]);
   const places = all.length ? all : guesses, hits = places.length + others, spots = places.filter(isSpot).length;
   const top = courses.subject ? aboveSubject(dq, places.map((h) => (isSpot(h) ? [spotName(h)] : [h.name, ...(BUILDING_NAMES[h.id] ?? [])]))) : 0;
-  // A quick Enter can arrive before the deferred search has committed. Never open the previous query's hit.
+  /** The list is final: while the campus loads, a better hit may still come. */
+  const sure = !!ds?.allFound;
+  // A quick Enter can arrive before the deferred search has committed, or while the campus loads. Never open the previous query's hit.
   useEffect(() => {
-    listed.current = dq;
+    listed.current = sure ? dq : "";
     if (pending.current !== q) pending.current = ""; // typed on since: that Enter is void
-    if (!pending.current || dq !== q) return;
+    if (!pending.current || dq !== q || !sure) return;
     pending.current = "";
     rows.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.click();
-  }, [q, dq]);
+  }, [q, dq, sure]);
   if (!norm(q)) return null;
   const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => onPick(x)} />;
   const courseHits = <CourseHits {...courses} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
@@ -63,7 +65,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
       <VStack gap={1}>
         <VStack isScrollable className="ui-results" ref={rows}>
           {nothingMatches(q, dq, hits) ? (
-            <VStack padding={4}><Text color="secondary">{q === s.linkMiss ? `The link's place “${q}” was not found. It may have been renamed or removed: try another search.` : `Nothing matches “${q}”. For a course, type its code, like CPSC 219.`}</Text></VStack>
+            <VStack padding={4}><Text color="secondary">{!sure ? "Still loading the campus…" : q === s.linkMiss ? `The link's place “${q}” was not found. It may have been renamed or removed: try another search.` : `Nothing matches “${q}”. For a course, type its code, like CPSC 219.`}</Text></VStack>
           ) : (
             <List density="balanced">
               {notices === "first" && noticeHit}

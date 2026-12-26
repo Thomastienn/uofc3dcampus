@@ -10,10 +10,12 @@ import { subscribe } from "./paced";
 import { ui } from "./store";
 
 /** Draws the React overlay into a new element over the map. */
-export function mountUI(app: HTMLElement) {
+export async function mountUI(app: HTMLElement) {
   const root = document.createElement("div");
   root.className = "overlay";
   app.append(root);
+  // the page's own search bar has read these files (index.html), so this takes no time: without it the text it hands over goes blank for a moment
+  await Promise.race([Promise.all([400, 500].map((w) => document.fonts.load(`${w} 1em Figtree`))), new Promise((late) => setTimeout(late, 300))]).catch(() => {});
   createRoot(root).render(<Themed />);
   void fetchLater();
 }

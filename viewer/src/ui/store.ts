@@ -94,6 +94,8 @@ export interface UIState {
   /** Load failure or missing data, shown until the page reloads. */
   error: string;
   buildings: { id: string; name: string }[];
+  /** Search finds all it ever will; before that, what it does not find may still be coming. */
+  allFound: boolean;
   /** The campus last picked or opened a building on (campus/sites.ts CAMPUSES); the map starts there. */
   campus: string;
   /** Selected building and its floors, top floor first. */
@@ -207,6 +209,7 @@ let state: UIState = {
   switching: null,
   error: "",
   buildings: [],
+  allFound: false,
   campus: "",
   building: null,
   floor: null,

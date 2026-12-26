@@ -11,27 +11,56 @@ try {
   Object.defineProperty(globalThis, "localStorage", { value });
 }
 
-/** The loading screen in index.html: it paints with the page, so this only fills it in and lifts it. */
-const el = document.getElementById("boot")!;
-const $ = (s: string) => el.querySelector<HTMLElement>(s)!;
-$(".boot-tip").textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
+/** The first screen in index.html: it paints with the page. This moves its bar, hands its search over to the overlay's, and takes its picture off the map. */
+const el = document.getElementById("boot")!, card = el.querySelector<HTMLElement>(".boot-card")!, form = el.querySelector<HTMLFormElement>(".boot-search")!;
+const field = form.querySelector("input")!;
+card.querySelector(".boot-tip")!.textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
 
 // eased from page start, so the wait for the first building already moves the bar
+const track = card.querySelector<HTMLElement>(".boot-bar")!, fill = track.querySelector("div")!;
 const bar = fakeProgress((p) => {
-  $(".boot-bar div").style.width = `${p * 100}%`;
-  $(".boot-panel").setAttribute("aria-valuenow", `${Math.round(p * 100)}`);
+  fill.style.width = `${p * 100}%`;
+  track.setAttribute("aria-valuenow", `${Math.round(p * 100)}`);
 });
+
+const page = document.documentElement;
+let shown = () => {};
 
 export const boot = {
   /** `done` of `total` buildings in fills the bar. */
   progress(done: number, total: number) {
     bar.set(total ? done / total : 0);
   },
-  /** Fade the screen out and drop it. */
+  /** How much of the map's top the search covers, phone layout, before the overlay is up to say so (ui/App.tsx insets). */
+  covers: () => (matchMedia("(max-width: 640px)").matches ? Math.max(0, form.getBoundingClientRect().bottom - 12) : 0),
+  /** What was typed in the page's own search field so far; nothing once handOver() has run. */
+  typed: () => (form.isConnected ? field.value : ""),
+  /** The overlay's search bar is drawn in the place of the page's own: it gets the focus and does what was asked for meanwhile. True: Enter was pressed on what is typed. */
+  handOver(to: HTMLElement): boolean {
+    if (!form.isConnected) return false;
+    if (document.activeElement === field) {
+      const now = to.querySelector("input")!;
+      now.focus({ preventScroll: true });
+      now.setSelectionRange(field.selectionStart, field.selectionEnd);
+    }
+    const asked = form.querySelector<HTMLElement>("[data-asked]"), name = asked?.ariaLabel ?? asked?.textContent.trim();
+    form.remove();
+    if (asked === field) return !!field.value && field.dataset.asked === field.value;
+    if (asked) [...to.querySelectorAll("button")].find((b) => (b.ariaLabel ?? b.textContent.trim()) === name)?.click();
+    return false;
+  },
+  /** The map is drawn: it fades in over the picture, and the card out. */
   done() {
-    if (!el.isConnected || "leaving" in el.dataset) return;
+    if (!("loading" in page.dataset)) return;
+    delete page.dataset.loading;
     el.dataset.leaving = "";
     bar.stop();
-    setTimeout(() => el.remove(), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500);
+    setTimeout(() => {
+      card.remove();
+      document.getElementById("poster")?.remove();
+      shown();
+    }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 400);
   },
+  /** Resolves once done() has run its course: nothing but the map shows. */
+  gone: new Promise<void>((done) => (shown = done)),
 };

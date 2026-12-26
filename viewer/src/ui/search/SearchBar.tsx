@@ -7,7 +7,8 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Settings } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { boot } from "../../boot";
 import { play } from "../../campus/years/play";
 import { CampusMenu } from "../CampusMenu";
 import { notePlaces } from "../../route/start/recent";
@@ -28,7 +29,8 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef(""), listed = useRef("");
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(boot.typed); // before this field was here, in the page's own
+  useLayoutEffect(() => { if (boot.handOver(row.current!.parentElement!)) pending.current = q; }, []);
   // the field or a shortcut has the focus
   const [focus, setFocus] = useState(false), asks = (e: EventTarget | null) => e instanceof Element && !!e.closest("input, .ui-chips");
   useEffect(() => { clear.current = () => setQ(""); return () => onTyped(false); }, []); // Explore 3D takes this bar away, text and all
@@ -84,11 +86,18 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
     actions.clearPlace(); // its card would cover the list too
     actions.showAll(t.pins);
     if (ui.get().shown?.spots.length) return done();
-    actions.clearShown(); // still loading: results come in as it does
+    actions.clearShown(); // still loading: results come in as it does,
+    if (!s.allFound) early.current = t; // and the pins once it has
     ask(t.pins);
   }
   const openNow = useRef(open), onTopic = useCallback((t: Topic) => openNow.current(t), []); // one function for good, so Strip is not drawn again
   openNow.current = open;
+  /** The topic asked for while the campus loads, for as long as the field holds its search. */
+  const early = useRef<Topic>(undefined);
+  useEffect(() => {
+    const t = early.current;
+    if (s.allFound && t && "pins" in t && q === t.pins) open(t);
+  }, [s.allFound]);
   // the plain map: no card on it, in the sheet or beside it (App measures both), and no past year or card of the years just played
   const played = useSyncExternalStore(play.subscribe, () => play.get().status === "done");
   const plain = !s.insets.bottom && !s.insets.left && !s.route && s.year === null && !played, chips = focus && !n;
