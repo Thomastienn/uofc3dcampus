@@ -337,6 +337,12 @@ const loaded = loadCampus(st, campus, {
   link, frameSites: framing.frameSites, sat, gps, track, search, tags, plans, graph, route, exteriors, buildings, closed,
 }).then(() => overlay).then(() => (void st.rendered().then(boot.done), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
 startOffline(loaded);
+// Cloudflare Web Analytics: visits, browser, OS, referrer (no cookies). Once the map shows: its script held a phone's first view back by up to 0.3 s
+void boot.gone.then(() => {
+  const beacon = Object.assign(document.createElement("script"), { type: "module", src: "https://static.cloudflareinsights.com/beacon.min.js" });
+  beacon.dataset.cfBeacon = '{"token": "89bc353f6e16496cb2a46ef66e2d03b1"}'; // gitleaks:allow public beacon token, shipped in the page
+  document.head.append(beacon);
+});
 // for test runs (poll document.documentElement.dataset.ready): "1" loaded, "error" failed, once a frame shows it
 // and any ?b / ?place fly-in has ended
 loaded.then((r) => (r === "1" ? settled(st, cam) : st.rendered()).then(() => boot.gone).then(() => (document.documentElement.dataset.ready = r)));
