@@ -3,18 +3,13 @@
 import * as THREE from "three";
 import { addAll } from "../../../mesh";
 import type { Stage } from "../../../stage";
-import { readGround } from "./draw";
+import type { TerrainFile } from "../terrain";
+import { meshes } from "./draw";
+import type { Ask, Got } from "./unpack";
 
-const rest = (e: unknown) => console.warn("part of the map is missing: run npm run bake", e);
-
-/** Resolves when all is in that the Graphics settings ask for. */
-export async function loadMap(st: Stage) {
-  const { ground, y, redraw, graphics, onLevel, part } = st;
-  // drawn as each comes, but unpacked one at a time, the nearest first, with the page free in between
-  const files = ["ground", "stops", "ground_far", "paint", "upright"].map((f) => fetch(`/bin/${f}.bin`));
-  for (const f of files) f.catch(() => {}); // told of below, in its turn
-  const add = async (i: number, to: THREE.Object3D) => (addAll(to, await readGround(files[i], y)), redraw());
-  await add(0, ground);
+/** `heights`: the ground the stage has (setTerrain). Resolves when all is in that the Graphics settings ask for. */
+export async function loadMap(st: Stage, heights: TerrainFile | null) {
+  const { ground, redraw, graphics, onLevel, part } = st;
   /** The bus stops in plain colours, in the place of their models (dressing.ts) while Scenery is off. */
   const plain = new THREE.Group();
   part("stops").add(plain);
@@ -30,10 +25,19 @@ export async function loadMap(st: Stage) {
     await scenery;
     show();
   };
+  const files = ["ground", "stops", "ground_far", "paint", "upright"], worker = new Worker(new URL("./unpack.ts", import.meta.url), { type: "module" });
+  await new Promise<void>((first, failed) => {
+    let left = files.length;
+    worker.onmessage = ({ data }: MessageEvent<Got>) => {
+      if (data.error) console.warn(`no ${data.file}.bin: run npm run bake`, data.error);
+      addAll(data.file === "stops" ? plain : ground, meshes(data));
+      if (data.file === "ground") first();
+      if (!--left) worker.terminate();
+      show();
+    };
+    worker.onerror = (e) => failed(new Error(e.message));
+    worker.postMessage({ heights, files } satisfies Ask);
+  });
   onLevel(async () => (show(), sync()));
-  await Promise.all([sync(), (async () => {
-    await add(1, plain).catch(rest);
-    for (const i of [2, 3, 4]) await add(i, ground).catch(rest);
-    st.renderer.shadowMap.needsUpdate = true;
-  })()]);
+  await sync();
 }

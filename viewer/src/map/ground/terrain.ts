@@ -121,6 +121,8 @@ export function terrain(t?: TerrainFile | null) {
    *  drape's walk, in plain numbers: every car, bus and animal asks each frame, so it allocates nothing. */
   function at(u: number, q: number) {
     u = Math.min(Math.max(u, 0), w - 1e-9), q = Math.min(Math.max(q, 0), h - 1e-9);
+    const again = on(u, q, true);
+    if (again === again) return again; // not NaN
     const low = u >= q; // which root (see roots)
     let ax = low ? 0 : n, az = ax, bx = n - ax, bz = bx, cx = bx, cz = ax;
     let of = 0;
@@ -140,12 +142,18 @@ export function terrain(t?: TerrainFile | null) {
       else (ax = bx), (az = bz), (bx = cx), (bz = cz), (k = kids[k] + 1);
       (cx = mx), (cz = mz);
     }
-    // right angle at c: the point's position along the legs c-a and c-b
     const ia = 3 * tri[of], ib = 3 * tri[of + 1], swap = v[ia] !== ax || v[ia + 1] !== az; // the file may name a and b the other way round
-    const ha = v[(swap ? ib : ia) + 2] / 10, hb = v[(swap ? ia : ib) + 2] / 10, hc = v[3 * tri[of + 2] + 2] / 10;
-    const la = ((u - cx) * (ax - cx) + (q - cz) * (az - cz)) / ((ax - cx) ** 2 + (az - cz) ** 2);
-    const lb = ((u - cx) * (bx - cx) + (q - cz) * (bz - cz)) / ((bx - cx) ** 2 + (bz - cz) ** 2);
-    return hc + la * (ha - hc) + lb * (hb - hc);
+    const hc = v[3 * tri[of + 2] + 2] / 10;
+    (last[0] = cx), (last[1] = cz), (last[2] = ax - cx), (last[3] = az - cz), (last[4] = bx - cx), (last[5] = bz - cz);
+    (last[6] = hc), (last[7] = v[(swap ? ib : ia) + 2] / 10 - hc), (last[8] = v[(swap ? ia : ib) + 2] / 10 - hc);
+    return on(u, q, false);
+  }
+  // the triangle asked for last: right angle c, legs to a and b, c's height and the rise along each leg. The next point is often in it
+  const last = new Float64Array(9);
+  /** The height at u, q on that triangle; `within`: NaN if the point is not inside it. */
+  function on(u: number, q: number, within: boolean) {
+    const du = u - last[0], dq = q - last[1], la = (du * last[2] + dq * last[3]) / (last[2] ** 2 + last[3] ** 2), lb = (du * last[4] + dq * last[5]) / (last[4] ** 2 + last[5] ** 2);
+    return !within || (la > 0 && lb > 0 && la + lb < 1) ? last[6] + la * last[7] + lb * last[8] : NaN;
   }
 
   /** Ground y (m) at world x, z. */

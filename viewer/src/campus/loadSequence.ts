@@ -76,7 +76,7 @@ export async function loadCampus(st: Stage, campus: CampusScene, { overlay, link
   track.setCampus(box);
   st.fit(frameSites(entries, (id) => layout.buildings[id].center, span));
   redraw();
-  const map = Promise.all([buildingsIn, link.first]).then(() => loadMap(st)).catch((e) => console.error("ground.bin", e)); // the map is optional: buildings load without it
+  const map = Promise.all([buildingsIn, link.first]).then(() => loadMap(st, heights)).catch((e) => console.error("ground.bin", e)); // the map is optional: buildings load without it
   /** Search finds all it ever will (map/places/sources.ts): a link's place is picked then (camera/link.ts). */
   const found = Promise.all([loadSources(search, tags, addPlaces), spotsWhenAsked(search.setSpots)]);
   void loadRoomFacts().then((f) => f && (search.setRooms(f.rooms), ui.set({})));
