@@ -8,9 +8,9 @@ type Rgb = [number, number, number];
 /** A crown per tier (very low: the farthest trees of every level, dressing.ts TREE_UNTIL). cards: how many, times NEEDLE on a conifer;
  *  cover: their area over the hull's, which frame time follows; rings, sides: the hull's; hull: its size over the crown's. */
 const CROWN: Record<Level, { cards: number; cover: number; rings: number; sides: number; hull: number }> = {
-  high: { cards: 480, cover: 2.3, rings: 6, sides: 10, hull: 0.76 },
-  medium: { cards: 180, cover: 1.9, rings: 5, sides: 8, hull: 0.82 },
-  low: { cards: 90, cover: 1.6, rings: 4, sides: 7, hull: 0.88 },
+  high: { cards: 900, cover: 3.2, rings: 6, sides: 10, hull: 0.45 },
+  medium: { cards: 320, cover: 2.5, rings: 5, sides: 8, hull: 0.58 },
+  low: { cards: 130, cover: 1.9, rings: 4, sides: 7, hull: 0.78 },
   verylow: { cards: 24, cover: 0.9, rings: 4, sides: 6, hull: 0.98 },
 };
 /** A conifer's boughs are finer than a leafy twig, so it gets more: with fewer the far tier's crown breaks into clumps. */
@@ -108,7 +108,7 @@ export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean,
     const at0 = idx.getX(faces.find((f) => grown(idx.getX(f)) === 1) ?? faces[0]), ring = (j: number, i: number) => bark + j * sides + (i % sides);
     for (let k = 0; k < H; k++) {
       const j = Math.floor(k / sides), t = k < rings * sides ? (j + 0.5) / rings : k > rings * sides ? 1 : 0.4 / rings, a = ((k % sides) + 0.5 * (j % 2)) * (6.2832 / sides);
-      const R = k < rings * sides ? reach(t, a) * hull * (0.8 + 0.36 * r()) : 0, y = y0 + span * (0.5 + (t - 0.5) * hull);
+      const R = k < rings * sides ? reach(t, a) * hull * (0.8 + 0.36 * r()) : 0, y = y0 + span * (0.5 + (t - 0.5) * (needle ? 0.92 : hull));
       p.set(Math.cos(a) * R, y, Math.sin(a) * R);
       const open = round(e);
       o.position.setXYZ(bark + k, p.x, p.y, p.z), o.normal.setXYZ(bark + k, e.x, e.y, e.z), paint(bark + k, at0), spray.setXYZW(bark + k, 0, 0, 0.5, open);
@@ -135,10 +135,17 @@ export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean,
       for (let q = 0; q < 5; q++) {
         f = spot((k + r()) / N, p);
         const h = (p.y - y0) / span;
-        if (h > 0.85 || Math.hypot(p.x, p.z) > 0.75 * reach(h, Math.atan2(p.z, p.x))) break;
+        // round over the top: by the reach alone the upper shoulders stay bald
+        if (Math.hypot(Math.hypot(p.x, p.z) / reach(h, Math.atan2(p.z, p.x)), Math.max(0, 2 * h - 1)) > 0.75) break;
       }
       const [a, b, c] = tri(f);
       n.copy(b).sub(a).cross(e.copy(c).sub(a)).normalize();
+      if (!needle && k % 4 === 0) {
+        // a quarter right on the hull: where the model's crown has a gap it would show as a bald green dome
+        const h = r(), a = r() * 6.2832, R = reach(h, a) * (hull + 0.1);
+        p.set(Math.cos(a) * R, y0 + span * (0.5 + (h - 0.5) * (hull + 0.1)), Math.sin(a) * R);
+        round(n);
+      }
       const half = size * (0.75 + 0.5 * r()) * grown(idx.getX(f));
       if (needle) {
         // a bough: out and a little down, rolled about its own axis
@@ -149,13 +156,16 @@ export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean,
         t.set(r() - 0.5, r() - 0.5, r() - 0.5).addScaledVector(n, 0.25).normalize();
         s.set(r() - 0.5, r() - 0.5, r() - 0.5).cross(t).normalize();
       }
-      const open = round(e);
-      e.add(v[0].set(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.25)).normalize();
+      // each clump of the model's crown is lit as a clump: bright on top, in its own shade below
+      const open = Math.min(1, Math.max(0, round(e) + 0.2 * n.y));
+      e.addScaledVector(n, needle ? 0.2 : 0.4).add(v[0].set(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.15)).normalize();
       const j = first + k * 4;
       for (let q = 0; q < 4; q++) {
         const x = q === 1 || q === 2 ? 1 : 0, y = q > 1 ? 1 : 0;
         o.position.setXYZ(j + q, p.x + (s.x * (2 * x - 1) + t.x * (2 * y - 1)) * half, p.y + (s.y * (2 * x - 1) + t.y * (2 * y - 1)) * half, p.z + (s.z * (2 * x - 1) + t.z * (2 * y - 1)) * half);
-        o.normal.setXYZ(j + q, e.x, e.y, e.z), paint(j + q, idx.getX(f)), spray.setXYZW(j + q, (x + (needle ? 1 : 0)) / 2, y, 1, open);
+        // bulging, so the light rolls over a card and does not show it flat
+        v[0].copy(s).multiplyScalar(2 * x - 1).addScaledVector(t, 2 * y - 1).multiplyScalar(0.4).add(e).normalize();
+        o.normal.setXYZ(j + q, v[0].x, v[0].y, v[0].z), paint(j + q, idx.getX(f)), spray.setXYZW(j + q, (x + (needle ? 1 : 0)) / 2, y, 1, open);
       }
       index.push(j, j + 1, j + 2, j, j + 2, j + 3);
     }
@@ -235,16 +245,17 @@ export function sprayTexture() {
   for (let k = 0; k < 12; k++) twig(1.5 * S, S * (0.08 + 0.065 * k), Math.PI / 2 + (k % 2 ? 0.9 : -0.9), S * 0.4 * (1 - k / 14), S * 0.01);
   const wood = lift();
   // the leaves along them, so the rim is ragged; dark ones first, the light ones on top; all inside the square, so no card shows its edge
-  for (let k = 0; k < 330; k++) {
-    const [q, len] = twigs[k % 9], d = len * r() ** 0.7, b = q + (r() - 0.5) * 0.5;
-    leaf(S / 2 + Math.cos(b) * d, S / 2 + Math.sin(b) * d, q + (r() - 0.5) * 2.6, S * (0.045 + 0.025 * r()), S * 0.028, 0.35 + 0.65 * (k / 330) * (0.7 + 0.3 * r()));
+  // thinning outward with no arms: a star of leaves reads as one giant maple leaf from afar
+  for (let k = 0; k < 420; k++) {
+    const b = r() * 6.283, d = S * 0.44 * r() ** 0.62;
+    leaf(S / 2 + Math.cos(b) * d, S / 2 + Math.sin(b) * d, b + (r() - 0.5) * 3, S * (0.034 + 0.02 * r()), S * 0.019, 0.35 + 0.65 * (k / 420) * (0.7 + 0.3 * r()));
   }
   // the bough grows up the card (v 0 to 1): side twigs off one stem, needles off each
-  for (let k = 0; k < 26; k++) {
-    const y = 0.06 + 0.8 * (k / 26), side = k % 2 ? 1 : -1, len = 0.42 * (1 - y) ** 0.6 + 0.04, a = side * (0.95 - 0.35 * y);
+  for (let k = 0; k < 15; k++) {
+    const y = 0.06 + 0.8 * (k / 15), side = k % 2 ? 1 : -1, len = 0.42 * (1 - y) ** 0.6 + 0.04, a = side * (0.95 - 0.35 * y);
     for (let q = 0; q < 16; q++) {
       const d = (q / 16) * len, x = S * (1.5 + Math.sin(a) * d), z = S * (y + Math.cos(a) * d * 0.55);
-      for (const w of [-1, 1]) leaf(x, z, Math.PI / 2 - a + w * (0.75 + 0.3 * r()), S * 0.062, S * 0.0075, 0.3 + 0.5 * (q / 16) + 0.2 * r());
+      for (const w of [-1, 1]) leaf(x, z, Math.PI / 2 - a + w * (0.75 + 0.3 * r()), S * 0.052, S * 0.013, 0.3 + 0.5 * (q / 16) + 0.2 * r());
     }
   }
   const { data } = g.getImageData(0, 0, 2 * S, S);
