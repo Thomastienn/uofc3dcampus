@@ -110,6 +110,10 @@ index.terms.forEach((t, i) => {
     if (old) console.warn(`WARNING: enrolment is due a refetch (${t.name}: ${old.why}): ${run} --before ${old.day}`);
   } else if (i === index.terms.length - 1) console.warn(`WARNING: ${t.name} has no enrolment yet: ${run}`);
 });
+// and the map has no building or hall to colour once the term its guess was made for is over
+const on = index.terms.find((t) => t.enrolment && t.to >= today), guessed = read("busy.json");
+if (on && (guessed.term !== on.id || guessed.credits[0].read !== read(`enrolment/${on.id}.json`).from.slice(0, 10)))
+  console.warn(`WARNING: data/busy.json is not from the latest enrolment of ${on.name}: run python3 scripts/build_busy.py`);
 const BUILD_INFO = " && python3 scripts/build_building_info.py"; // joins hours and facilities for the browser
 const warn = (what: string, date: string, limit: number, todo: string) => {
   const days = Math.floor((Date.now() - Date.parse(date)) / 864e5);
