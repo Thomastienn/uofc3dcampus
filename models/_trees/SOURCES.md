@@ -1,6 +1,8 @@
 # Campus trees: species, sizes, sources
 
-Stylised low-poly models made in code (`build_trees.py`); no images or meshes from these sources are stored.
+Stylised low-poly models made in code (`build_trees.py`); no images or meshes from these sources are stored, but for the bark.
+On High a tree near the eye is grown branch by branch in the page (`viewer/src/map/ground/grown/`): its height, crown shape, trunk and
+colours are read from the model here, so a change to a kind reaches both. How its branches fork and its leaves stand is in `habits.ts` there.
 Heights, forms and colours come from the references below and general botanical descriptions of each species;
 "H" is the modelled mature height, the viewer scales each tree by its `variants.json` range.
 
@@ -28,6 +30,14 @@ Heights, forms and colours come from the references below and general botanical 
 
 Weights follow Calgary's public tree inventory (Colorado spruce and green ash lead by a wide margin, poplars
 and aspen next) and the campus' native aspen and spruce stands.
+
+## Bark
+
+`bark.py` makes `viewer/src/map/ground/grown/bark.webp` (brightness and height, no colour) from three scans by Poly Haven, CC0:
+
+- Bark Willow 02, Charlotte Baglioni: https://polyhaven.com/a/bark_willow_02 (ash, elm, oak, poplar, linden, cottonwood, the snag)
+- Pine Bark, Dimitrios Savva: https://polyhaven.com/a/pine_bark (spruces, pines, larch)
+- Sakura Bark, Charlotte Baglioni: https://polyhaven.com/a/sakura_bark (aspens, chokecherry, crabapple, maple, mountain ash)
 
 ## Where the trees stand
 

@@ -36,8 +36,9 @@ export function bareLand(renderer: THREE.WebGLRenderer, scene: THREE.Scene, inva
     // the land as a solid surface just under the map fills (lowest at -0.25), so a gap shows the hillside, not what is under it;
     // drawn after fills (renderOrder 5) so Early-Z skips the ~95% covered by campus fills and buildings
     const hills = new THREE.Mesh(g, hillsMat);
-    hills.name = "hills"; // life/blades.ts grows grass on it
-    hills.receiveShadow = false; // lies under campus fills; outside campus no buildings cast shadows onto it
+    hills.name = "hills"; // life/blades.ts and life/nature/blades/ grow grass on it
+    // lit (High), it takes the shade the fills take, or a lawn the map does not draw is sunny in a building's shadow
+    hills.onBeforeRender = () => void (hills.receiveShadow = hillsMat.defines?.LIT !== undefined);
     hills.position.y = UNDER;
     hills.renderOrder = 5;
     hills.layers.set(NO_AO); // sits under campus fills and casts no shadow: neither AO nor the shadow map needs its 61k tris

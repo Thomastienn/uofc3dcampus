@@ -1,5 +1,5 @@
-// Grass blades round the eye when it is near the ground, on every level but very low: one fixed grid of tufts that wraps round as the
-// eye moves. They stand on the map's soft fills, found by drawing those from above, and take the lawn's own colour, season, light and
+// Grass blades round the eye when it is near the ground, on Low and Medium (the lit ground of High has nature/blades/): one fixed grid of
+// tufts that wraps round as the eye moves. They stand on the map's soft fills, found by drawing those from above, and take the lawn's own colour, season, light and
 // litter (nature/grass.ts), as their material is the ground's.
 import * as THREE from "three";
 import { litGround } from "../lighting/look";
@@ -113,7 +113,7 @@ export function blades(st: Stage) {
   let level: Level | undefined;
   st.animate((t) => {
     const { x, y, z } = st.camera.position, g = st.graphics(), gy = st.y(x, z);
-    mesh.visible = g.scenery && !g.ultra && y - gy < LOW && snowCover(lookDate()) < 0.2;
+    mesh.visible = g.scenery && !g.ultra && !g.lighting && y - gy < LOW && snowCover(lookDate()) < 0.2;
     if (!mesh.visible) return;
     if (level !== g.detail) {
       level = g.detail;

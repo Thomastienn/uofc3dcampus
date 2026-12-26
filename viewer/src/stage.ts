@@ -99,7 +99,7 @@ export function stage(app: HTMLElement) {
   // CSS2DRenderer hides tags outside depth -1..1, but the reversed depth projection puts tags behind the camera in -1..0,
   // so the labels render through a copy of the camera with the standard projection
   const labelCamera = new THREE.PerspectiveCamera();
-  const frame = post(renderer, scene, camera, phone);
+  const frame = post(renderer, scene, camera, phone, () => ui.get().mapMode !== "none");
   const controls = new MapControls(camera, labels.domElement);
   controls.maxPolarAngle = Math.PI * 0.47;
   controls.minDistance = 4;
@@ -140,7 +140,7 @@ export function stage(app: HTMLElement) {
   look(g.lighting);
 
   /** Per-frame motion (life/: wind, water, traffic...): while the Moving scenery setting is on, unless reduced motion is;
-   *  while any runs, every frame renders, so high's idle supersampling stops. Otherwise the scene holds still at the time it stopped:
+   *  while any runs, every frame renders and high's picture settles as it goes (steady.ts), else in idle ones. Otherwise the scene holds still at the time it stopped:
    *  each runs with dt 0 before frames that render anyway. t: scene seconds, dt: seconds since the last frame. */
   const motion: ((t: number, dt: number) => void)[] = [];
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -272,7 +272,7 @@ export function stage(app: HTMLElement) {
         frame.keep(!real && graphics.now.lighting, slowable);
         scene.updateMatrixWorld();
         if (real) city.draw();
-        else frame.render(graphics.now.lighting && !indoor, fewer);
+        else frame.render(graphics.now.lighting && !indoor, fewer, asked);
         if (slowable) frame.sent();
         // their promises settle after this callback, so after the labels below too
         for (const done of waiting.splice(0)) done();

@@ -18,11 +18,13 @@ import { glossy, paintOnly } from "../../life/movers/cars/paint";
 import { parkedShade, type Parked } from "../../life/movers/cars/parked";
 import { shades } from "../../life/movers/shade";
 import { shapeOf } from "../../life/movers/shape";
+import { kerbs } from "./kerb/draw";
 import { gotBanks, type Banks } from "./snowbanks";
 import { drawRail, railY } from "./rail/draw";
 import type { Railway } from "./rail/line";
 import { stopSigns } from "./stopSigns";
 import { hash, pickTree, type Variant } from "./instancing/variants";
+import { plantNear } from "./grown/plant";
 
 /** Trees step down once more, to very low's crown (foliage.ts CROWN): a hull and a few cards read as a tree from there. */
 const TREE_UNTIL: Record<Level, number> = { high: 100, medium: 260, low: 420, verylow: Infinity };
@@ -53,8 +55,11 @@ export async function loadMap(st: Stage) {
   let stops!: Marks["stops"];
   let trains!: Marks["trains"];
   {
-    const { buf, head, body } = await readBin<{ ground: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; propY?: Record<string, number[]>; movers?: MoverLines; banks?: Banks; rail?: Railway }>("/bin/osm.bin");
+    const { buf, head, body } = await readBin<{ ground: Part[]; mouths?: Part[]; trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props?: Record<string, number[]>; propY?: Record<string, number[]>; movers?: MoverLines; banks?: Banks; rail?: Railway }>("/bin/osm.bin");
     addAll(ground, head.ground.flatMap((p) => mapSquares(buf, body, p)));
+    const mouths = (head.mouths ?? []).flatMap((p) => mapSquares(buf, body, p));
+    addAll(ground, mouths);
+    void kerbs(st, mouths);
     gotLines(head.movers && { ...head.movers, parked: head.cars, signs: { stop: head.props?.stop_sign ?? [], yield: head.props?.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
     drawRail(st, head.rail);
@@ -175,7 +180,10 @@ export async function loadMap(st: Stage) {
   };
   /** Trees (tierBatch.ts): each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change. */
   let forest: THREE.BatchedMesh | undefined;
+  /** High's trees near the eye, branch by branch (grown/), and what takes them away again. */
+  let near: { gone?: boolean; clear?: () => void } = {};
   const plant = async () => {
+    (near.gone = true), near.clear?.(), (near = {});
     if (!graphics().trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
     if (!treePts.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
@@ -185,7 +193,7 @@ export async function loadMap(st: Stage) {
       const { geo, mat } = await model(`/models/_trees/${v.kind}.glb`, l, false);
       const leafy = foliage(geo, l, v.group === "c", k + 1, (tint) => { const c = overTrim(tint); return isLeaf(c) ? 1 : isFruit(c) ? 0.5 : 0; });
       geo.dispose();
-      return { geo: leafy, mat };
+      return { geo: leafy, mat, model: geo };
     }))));
     const index = new Map(kinds.map((v, i) => [v, i]));
     // life/nature/trees.ts keeps this foliage in winter: the evergreen conifers, not larch, which drops its needles
@@ -197,13 +205,14 @@ export async function loadMap(st: Stage) {
     // trees are matte foliage and bark: Lambert skips PBR + 16-tap PMREM IBL + facade_trim roof/window shaders
     const src = got[0][0].mat as THREE.MeshStandardMaterial;
     const treeMat = surface(new THREE.MeshLambertMaterial({ color: src.color, map: src.map, vertexColors: src.vertexColors, side: THREE.DoubleSide }));
-    const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), treeMat, shown.map(({ x, z, h, want }) => {
+    const copies = shown.map(({ x, z, h, want }): Copy => {
       const v = pickTree(kinds, x, z, want);
       const { scale: [lo, hi] = [1, 1], h: H = 0 } = v;
       // on the grass: a trunk sinks into paving unseen
       return { kind: index.get(v)!, x, y: st.y(x, z) + MAP_KINDS.grass.y, z, turn: hash(x, z, 1) * 6.28,
         size: h && H ? Math.min(2.2, Math.max(0.35, h / H)) : lo + hash(x, z, 2) * (hi - lo) };
-    }), steps, TREE_UNTIL);
+    });
+    const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), treeMat, copies, steps, TREE_UNTIL);
     for (const t of got.flat()) t.geo.dispose(); // the batch holds its own copy
     if (forest) forest.removeFromParent(), forest.dispose();
     b.customDepthMaterial = leafShadow();
@@ -212,6 +221,15 @@ export async function loadMap(st: Stage) {
     dressed("/models/_trees/batch.glb", [b]);
     renderer.shadowMap.needsUpdate = true;
     redraw();
+    if (level() !== "high" || graphics().ultra) return;
+    const mine = near, grown = plantNear(st, kinds.map((variant, k) => ({ variant, model: got[k][0].model, evergreen: variant.group === "c" && variant.kind !== "siberian_larch", bloom: BLOOM.indexOf(variant.kind) + 1 })), copies, b, mine)
+      .then((clear) => {
+        if (!clear) return;
+        mine.gone ? clear() : (mine.clear = clear);
+        renderer.shadowMap.needsUpdate = true;
+        redraw();
+      }, (e) => console.warn("no trees near the eye", e));
+    if (/[?&](shot|dev)\b/.test(location.search)) await grown; // a test page is ready once they stand; nobody else waits for them
   };
   const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
   let parks = 0;
