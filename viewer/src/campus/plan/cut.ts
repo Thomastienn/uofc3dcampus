@@ -14,11 +14,14 @@ export const CUT = 2;
 /** ... GROW + y when it stands up to the world height y only (campus/years/sites.ts). */
 export const GROW = 1000;
 const SIZE = 1024, NONE = -1000, MARGIN = 4; // pixels of the map of heights, its "no floor here", m kept round the buildings
+/** The map of heights while no plan is shown. */
+const nowhere = new THREE.DataTexture(new Float32Array([NONE]), 1, 1, THREE.RedFormat, THREE.FloatType);
+nowhere.needsUpdate = true;
 const uniforms = {
-  cfCutMap: { value: null as THREE.Texture | null },
+  cfCutMap: { value: nowhere as THREE.Texture },
   cfCutRect: { value: new THREE.Vector4(0, 0, 1, 1) },
   /** World y where a building ends off its plan. */
-  cfCutAll: { value: 0 },
+  cfCutAll: { value: -Infinity },
 };
 /** The same for the photo city (ultra/city.ts). */
 export const cuts = { map: uniforms.cfCutMap, rect: uniforms.cfCutRect, all: uniforms.cfCutAll, drawn: 0 };
@@ -127,21 +130,18 @@ export function cutter(renderer: THREE.WebGLRenderer) {
   const target = new THREE.WebGLRenderTarget(SIZE, SIZE, { type: THREE.HalfFloatType, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const eye = new THREE.OrthographicCamera(), clear = new THREE.Color(), none = new THREE.Color().setRGB(NONE, NONE, NONE, THREE.LinearSRGBColorSpace);
   eye.up.set(0, 0, 1);
-  uniforms.cfCutMap.value = target.texture;
-  let was: string | undefined;
-  /** The plates of the floors shown, from straight above: the nearest is the topmost floor. A scan has none, so its building is cut level. */
+  let was = "";
+  /** The plates of the floors shown, from straight above: the nearest is the topmost floor. */
   function draw(plates: THREE.BatchedMesh[]) {
     const box = new THREE.Box3(), one = new THREE.Box3();
     for (const p of plates) p.updateWorldMatrix(true, false), p.updateMatrixWorld(), box.union(p.boundingSphere!.clone().applyMatrix4(p.matrixWorld).getBoundingBox(one));
     const x = (box.min.x + box.max.x) / 2, z = (box.min.z + box.max.z) / 2, r = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2 + MARGIN;
-    if (plates.length) {
-      Object.assign(eye, { left: -r, right: r, top: r, bottom: -r, near: 0, far: box.max.y - box.min.y + 2 });
-      eye.position.set(x, box.max.y + 1, z);
-      eye.lookAt(x, box.min.y, z);
-      eye.updateProjectionMatrix();
-      eye.updateMatrixWorld();
-      uniforms.cfCutRect.value.set(x + r, z - r, -2 * r, 2 * r); // seen from above with +z up, +x runs to the left
-    }
+    Object.assign(eye, { left: -r, right: r, top: r, bottom: -r, near: 0, far: box.max.y - box.min.y + 2 });
+    eye.position.set(x, box.max.y + 1, z);
+    eye.lookAt(x, box.min.y, z);
+    eye.updateProjectionMatrix();
+    eye.updateMatrixWorld();
+    uniforms.cfCutRect.value.set(x + r, z - r, -2 * r, 2 * r); // seen from above with +z up, +x runs to the left
     const { autoClear } = renderer, to = renderer.getRenderTarget(), alpha = renderer.getClearAlpha();
     renderer.getClearColor(clear);
     renderer.setRenderTarget(target);
@@ -166,6 +166,8 @@ export function cutter(renderer: THREE.WebGLRenderer) {
     cuts.drawn++;
     // shortcut: with two buildings open (a route's crossing) what overhangs both plans ends at the higher one; per building once that shows
     uniforms.cfCutAll.value = Math.max(...floors.map(y)) + WALL_H;
-    draw(open.flatMap((b) => b.group.children.filter((c): c is THREE.BatchedMesh => c.name === "floorBatch" && (c as THREE.BatchedMesh).material === plate)));
+    const plates = open.flatMap((b) => b.group.children.filter((c): c is THREE.BatchedMesh => c.name === "floorBatch" && (c as THREE.BatchedMesh).material === plate));
+    uniforms.cfCutMap.value = plates.length ? target.texture : nowhere; // a scan has no plate, so its building is cut level
+    if (plates.length) draw(plates);
   };
 }
