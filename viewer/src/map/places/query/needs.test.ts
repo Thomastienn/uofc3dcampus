@@ -34,7 +34,7 @@ test("every phrase of data/needs_manual.json says something and finds its own ne
   const { needs } = JSON.parse(readFileSync(new URL("../../../../../data/needs_manual.json", import.meta.url), "utf8")) as Phrases, all = needFinder({ needs, alike: {}, subjects: {} }, null);
   for (const [key, phrases] of Object.entries(needs)) for (const p of phrases) assert.ok(all.exact(p).some((n) => n.key === key), `${key}: ${p}`);
   // what the topics pin (ui/search/topics.ts) stays what it says
-  for (const q of ["food", "washroom", "study", "coffee", "parking", "gym", "swimming", "shop", "service", "residence", "theatre", "sports", "sculpture", "outdoors", "emergency", "water", "atm", "bench", "automatic door", "ctrain", "bus", "bike rack"]) assert.deepEqual(all.exact(q), [], q);
+  for (const q of ["food", "washroom", "study", "coffee", "parking", "gym", "swimming", "shop", "service", "residence", "theatre", "sports", "sculpture", "outdoors", "emergency", "water", "atm", "bench", "automatic door", "ctrain", "bus", "bike rack"]) assert.deepEqual(all.exact(q, true), [], q);
 });
 
 /** Two needs' words on their own axes: coffee things, and things that broke. */

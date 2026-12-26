@@ -22,6 +22,9 @@ const TAGS: Record<string, string[][]> = {};
 for (const [w, ks] of Object.entries(KIND_WORDS)) for (const k of ks) (TAGS[k] ??= []).push(words(w));
 for (const [w, a] of Object.entries(AMENITY_WORDS)) (TAGS[a] ??= []).push(words(w));
 for (const [k, ws] of Object.entries({ ...TRANSIT_WORDS, elevator: LIFT_WORDS })) TAGS[k] = ws.map(words);
+/** Every word that names a kind of place. */
+const KINDS = new Set(Object.values(TAGS).flat(2));
+export const isKind = (word: string) => KINDS.has(word) || KINDS.has(word.replace(/s$/, ""));
 /** Kinds people look for by kind or not at all: by name they go under everything else. */
 const MINOR = new Set<string>(["door", "bench", "bike", "loop", "stop", "count", "study", "art", "emergency", "club"]); // a club: "computer science" is the department first
 

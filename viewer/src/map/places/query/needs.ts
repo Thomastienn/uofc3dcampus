@@ -69,8 +69,8 @@ export function needFinder({ needs, alike }: Phrases, vectors: Vectors | null) {
   const said = byWords(needs), texts = [...Object.entries(needs), ...Object.entries(alike)].flatMap(([key, ps]) => [key, ...ps].map((p): [string, string] => [key, p]));
   const means = vectors ? meaningFinder(texts, vectors) : () => new Map<string, number>();
   return {
-    /** The needs with a phrase that says the same words as q. */
-    exact: (q: string) => said(q, true),
+    /** The needs with a phrase that says the same words as q. full: the words that say nothing too, so "study" is not "want to study here". */
+    exact: (q: string, full = false) => said(q, true).filter((n) => !full || needs[n.key].some((p) => words(p).join(" ") === words(q).join(" "))),
     /** What q may be for, best first. typos: a word of it may be misspelled. */
     maybe(q: string, typos = true): Need[] {
       const best = new Map([...means(q)].map(([key, fit]) => [key, { key, fit, rest: "" }]));

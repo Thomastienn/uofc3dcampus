@@ -15,9 +15,10 @@ import { away } from "./map/places/amenities.ts";
 import { located } from "./map/location/gps.ts";
 import { blank, readConditions } from "./map/places/query/conditions.ts";
 import { TWO_TYPOS, words } from "./map/places/query/match.ts";
+import { SMALL } from "./map/places/query/meaning.ts";
 import { SURE, type needFinder, type Need } from "./map/places/query/needs.ts";
 import { OPENS } from "./map/places/places.ts";
-import { campusPool, type Item } from "./map/places/query/pool.ts";
+import { campusPool, isKind, type Item } from "./map/places/query/pool.ts";
 import { onlyWithin, readQuery, score, wholly } from "./map/places/query/rank.ts";
 import { hitKey, isSpot, spotName, ui, type Hit } from "./ui/store.ts";
 
@@ -42,6 +43,8 @@ interface Ask { q: string; from?: Item; seats?: number; open?: Date; asked?: str
 /** One match: how far it is, and its place among equal ones, the lowest first. */
 type Row = [e: Item, m: number, order: number];
 
+/** q names a kind of place and nothing else: "lift" is the elevators, not a "place to lift". */
+const kindOnly = (q: string) => words(q).every((w) => SMALL.has(w) || isKind(w));
 /** 0 for what is open at t, 1 where it is not known, as of a café with only its building's hours, 2 for what is closed. */
 function shut(h: Hit, t: Date): number {
   const { state, building } = hitAt(h, t);
@@ -144,7 +147,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
   const find = (q: string, spotsOnly = false, best = false): Results => met(q, (a) => {
     const { asked } = a;
     if (!a.q) return { maybe: [], hits: forNeeds(a.seats ? ANY.seats.map((key, i) => ({ key, fit: -i })) : ANY.open.map((key) => ({ key, fit: 0 })), a, spotsOnly).slice(0, best ? undefined : MAX), asked };
-    const got = run(a, spotsOnly, best, [0]), typed = rows(got, a.from), same = forNeeds(needs?.exact(a.q) ?? [], a, spotsOnly);
+    const got = run(a, spotsOnly, best, [0]), typed = rows(got, a.from), same = forNeeds(needs?.exact(a.q, kindOnly(a.q)) ?? [], a, spotsOnly);
     if (same.length) {
       // what the words find first is no guess: "computer" lists the computer labs
       const maybe = (typed.length && but(typed.slice(0, 1), same).length ? same : but(same, typed)).slice(0, best ? undefined : FEW);

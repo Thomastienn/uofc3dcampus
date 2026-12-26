@@ -1,11 +1,9 @@
 // What the search list says, pure so it can be tested (SearchBar.tsx).
 import { roomText, shortName } from "../../clubs/list.ts";
-import { WORDS as AMENITY_WORDS } from "../../map/places/amenities.ts";
 import { cutAway } from "../../map/places/cards/cutAway.ts";
-import { LIFT_WORDS } from "../../map/places/lifts.ts";
-import { TRANSIT_WORDS, WORDS as KIND_WORDS } from "../../map/places/places.ts";
 import { words } from "../../map/places/query/match.ts";
 import { SURE } from "../../map/places/query/needs.ts";
+import { isKind } from "../../map/places/query/pool.ts";
 import { FILLER } from "../../map/places/query/rank.ts";
 import type { Spot } from "../store.ts";
 
@@ -16,9 +14,8 @@ export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
  *  which lags while the campus loads, and an empty stale list is not a miss. */
 export const nothingMatches = (q: string, dq: string, hits: number) => hits === 0 && dq === q;
 
-const KINDS = new Set([...Object.keys(KIND_WORDS), ...Object.keys(AMENITY_WORDS), ...Object.values(TRANSIT_WORDS).flat(), ...LIFT_WORDS].flatMap(words));
 /** q asks for a kind of place and names nothing: every one goes above the courses with the word in their title. "food", "parking", "where can i eat". */
-export const asksKind = (q: string) => words(q).every((w) => FILLER.has(w) || KINDS.has(w) || KINDS.has(w.replace(/s$/, "")));
+export const asksKind = (q: string) => words(q).every((w) => FILLER.has(w) || isKind(w));
 
 /** q asks when something is open: "library hours", "when does the gym close". Not "close to the gym". */
 export const asksHours = (q: string) => /\b(?:hours|open|opens|opening|closes|closed|closing|close(?! to\b))\b/i.test(q);
