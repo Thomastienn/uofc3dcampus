@@ -82,6 +82,7 @@ export function falling(st: Stage) {
   const mesh = new THREE.Mesh(leafGeometry(), material());
   mesh.frustumCulled = false; // placed in the shader
   mesh.layers.set(NO_AO);
+  mesh.userData.moves = true; // for over.ts
   const f = st.controls.target;
   movers(st, "trees", (t) => {
     timeU.value = t;
