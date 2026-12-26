@@ -16,6 +16,7 @@ classes met; that all enrolled students come, and how they walk, is assumed. Why
 import collections
 import datetime
 import json
+from typing import NamedTuple
 
 import numpy as np
 from shapely import LineString
@@ -89,17 +90,28 @@ def ninths(week):
     return ["".join(map(str, day)) for day in np.minimum(9, 9 * week / check.busiest(week) + 1e-9).astype(int).reshape(5, -1)]
 
 
-def main():
-    newest = max((data.DATA / "enrolment").glob("*.json"))
-    term = json.loads(newest.read_text())
+class Term(NamedTuple):
+    """The newest term's classes and where each probably meets. chance: (class, place); students, on: of each class, its students and
+    check.meets(); usual: common() of its lectures; new: how many of the students are in a class with no past."""
+    id: str
+    first: str
+    last: str
+    places: list
+    chance: np.ndarray
+    students: np.ndarray
+    on: np.ndarray
+    usual: np.ndarray
+    new: float
+    credit: dict
+
+
+def newest(rooms):
+    """The Term, spread over the buildings by each class's past and size. rooms: the listed classrooms."""
+    file = max((data.DATA / "enrolment").glob("*.json"))
+    term = json.loads(file.read_text())
     classes, first, last = rows(term["sections"])
     sections = [s for s, _, _ in classes]
-    rooms = data.classrooms(data.spaces(data.main_campus()))
     usual = common([s["capacity"] for s in term["sections"] if s["capacity"] and s["component"] == "LEC"])
-    ways = busy_walk.load()
-    seats_of = {k: v["cap"] for k, v in data.read("room_facts.json")["rooms"].items() if v.get("cap")}
-    tested = check.replay(ways, [(c["building"], c["seats"]) for c in rooms], seats_of, usual)
-
     before = past_of(sections)
     places = sorted(set().union(*before, {c["building"] for c in rooms}))
     past = np.array([[b.get(p, 0) for p in places] for b in before], float)
@@ -108,6 +120,16 @@ def main():
     chance = chances(past, capacity, np.array([bool(s["capacity"]) for s in sections]), np.array([s["component"] == "LAB" for s in sections]),
                      np.array([places.index(c["building"]) for c in rooms]), np.minimum([c["seats"] for c in rooms], MOST), usual)
     students, on = np.array([(s["enrolled"] or 0) * part for s, _, part in classes]), np.array([check.meets(times) for _, times, _ in classes])
+    new = sum(n for n, b in zip(students, before) if not b)
+    return Term(file.stem, first, last, places, chance, students, on, usual, new, {**term["credits"][0], "read": term["from"]})
+
+
+def main():
+    rooms = data.classrooms(data.spaces(data.main_campus()))
+    term, ways = newest(rooms), busy_walk.load()
+    places, chance, students, on = term.places, term.chance, term.students, term.on
+    seats_of = {k: v["cap"] for k, v in data.read("room_facts.json")["rooms"].items() if v.get("cap")}
+    tested = check.replay(ways, [(c["building"], c["seats"]) for c in rooms], seats_of, term.usual)
     people, halls = ways.people(chance * students[:, None], on, places)
     judged = np.flatnonzero(((chance * students[:, None]).T @ on.reshape(len(on), -1)).max(1) >= check.IN_CLASS)
     judged = judged[[places[i] in ways.through for i in judged]]
@@ -120,11 +142,11 @@ def main():
     drawn, graph = lines(ways, halls), ways.graph
     floors = sorted({str(graph.floor[nodes[0]]) for nodes, _ in drawn})
     out = {
-        "formatVersion": 1, "term": newest.stem, "from": first, "to": last, "made": datetime.date.today().isoformat(),
-        "credits": [{"what": f"{what}, behind the guess of how busy buildings and halls are", "source": source, "url": url, "read": read[:10]} for what, source, url, read in (
-            ("Class times and sizes", term["credits"][0]["source"], term["credits"][0]["url"], term["from"]),
-            ("Where classes met from winter 2015 to winter 2024", *(lists["credits"][0][k] for k in ("source", "url")), lists["fetched"]),
-            ("Where classes met in winter 2016 and fall 2017", "University of Calgary class search, as a student copied it in 2017", "https://github.com/ttoocs/uofc-scraper", searches))],
+        "formatVersion": 1, "term": term.id, "from": term.first, "to": term.last, "made": datetime.date.today().isoformat(),
+        "credits": [{"what": f"{what}, behind the guess of how busy buildings and halls are", "source": c["source"], "url": c["url"], "read": read[:10]} for what, c, read in (
+            ("Class times and sizes", term.credit, term.credit["read"]),
+            ("Where classes met from winter 2015 to winter 2024", lists["credits"][0], lists["fetched"]),
+            ("Where classes met in winter 2016 and fall 2017", lists["credits"][1], searches))],
         "peaks": [int(k) + busy_walk.OPENS for k in np.tensordot(students, on, 1).argmax(1)],
         "tested": {"terms": [past_lists.name(t) for t in check.TERMS], "halls": tested["halls"], "buildings": tested["buildings"], "odds": tested["sure"]},
         "buildings": {places[i]: {"days": ninths(people[i]), "odds": ["".join(str(says(x)) for x in day) for day in share[k].reshape(5, -1)]} for k, i in enumerate(judged)},
@@ -134,7 +156,7 @@ def main():
     }
     OUT.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     print(json.dumps(out["tested"]))
-    print(f"{len(classes)} rows, {round(students @ on.reshape(len(on), -1).sum(1) / 2)} student hours a week, no past {round(sum(students[i] for i, b in enumerate(before) if not b))} of {round(students.sum())} students")
+    print(f"{len(on)} rows, {round(students @ on.reshape(len(on), -1).sum(1) / 2)} student hours a week, no past {round(term.new)} of {round(students.sum())} students")
     print(len(judged), "buildings", len(drawn), "halls", OUT.stat().st_size // 1000, "KB")
 
 

@@ -53,6 +53,20 @@ def in_half_hours(walks):
     return (RUSH[0] * rush[..., :-1] + RUSH[1] * rush[..., 1:] + (lull[..., :-1] + lull[..., 1:]) / 4).reshape(len(walks), -1)
 
 
+def at_changes(load, on):
+    """(students whose class ends, students whose class starts), each (place, change of the week). load: (class, place) students; on:
+    (class, day, half hour), 1 while it meets. Change 0 is a day's 8:00, change k the start of its k-th half hour after."""
+    gap = np.zeros((*on.shape[:2], 1))
+    after, before = np.concatenate([on, gap], 2), np.concatenate([gap, on], 2)
+    return [load.T @ when.reshape(len(on), -1) for when in (before * (1 - after), after * (1 - before))]
+
+
+def to_class(ended, starting):
+    """(from, to, change): the students who go straight from one class to another."""
+    left, came = ended.sum(0), starting.sum(0)
+    return np.einsum("ik,jk->ijk", ended / np.maximum(left, 1), starting / np.maximum(came, 1)) * STRAIGHT * np.minimum(left, came)
+
+
 class Ways:
     """The halls in pieces (a, b: their two nodes) and `share`: of the walks from one place to another, row
     from * len(places) + to, the share that passes each piece. through: the same share for each building."""
@@ -87,20 +101,16 @@ class Ways:
         self.a, self.b, self.share = self.a[hall], self.b[hall], columns[:, hall].tocsr()
 
     def walks(self, load, on, places):
-        """(from * places + to, change): people walking. load: (class, place of `places`) students; on: (class, day, half hour), 1 while
-        it meets. Change 0 is a day's 8:00, change k the start of its k-th half hour after."""
-        gap = np.zeros((*on.shape[:2], 1))
-        after, before = np.concatenate([on, gap], 2), np.concatenate([gap, on], 2)
+        """(from * places + to, change): people walking. load, on: as in at_changes, by the place of `places`."""
         n, hour = len(self.places), np.tile(np.arange(CHANGES), on.shape[1]) / 2 + OPENS / 2
         known = [i for i, b in enumerate(places) if b in self.places]
-        out, back = np.zeros((n, len(hour))), np.zeros((n, len(hour)))
-        for x, when in ((out, before * (1 - after)), (back, after * (1 - before))):
-            x[[self.places.index(places[i]) for i in known]] = load[:, known].T @ when.reshape(len(on), -1)
-        left, came = out.sum(0), back.sum(0)
-        straight = STRAIGHT * np.minimum(left, came)
-        moves = np.einsum("ik,jk->ijk", out / np.maximum(left, 1), back / np.maximum(came, 1)) * straight
-        for who, all_, gone, towards in ((out, left, LEAVE, True), (back, came, COME, False)):
-            rest, away = who * (all_ - straight) / np.maximum(all_, 1), np.interp(hour, *gone)
+        here = np.zeros((len(on), n))
+        here[:, [self.places.index(places[i]) for i in known]] = load[:, known]
+        ended, starting = at_changes(here, on)
+        moves, straight = to_class(ended, starting), STRAIGHT * np.minimum(ended.sum(0), starting.sum(0))
+        for who, gone, towards in ((ended, LEAVE, True), (starting, COME, False)):
+            all_, away = who.sum(0), np.interp(hour, *gone)
+            rest = who * (all_ - straight) / np.maximum(all_, 1)
             for place, part in (("@hall", (1 - away) * HALL), ("@library", (1 - away) * (1 - HALL)), ("@train", away * BY_TRAIN),
                                 ("@car", away * BY_CAR), ("@home", away * (1 - BY_TRAIN - BY_CAR))):
                 k = self.places.index(place)

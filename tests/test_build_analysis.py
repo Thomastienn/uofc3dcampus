@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import analysis_buildings as b  # noqa: E402
 import analysis_courses as c  # noqa: E402
@@ -88,3 +90,9 @@ def test_the_classroom_tools_words_on_wheelchairs():
 def test_world_metres_go_back_to_the_latitude_and_longitude_they_came_from():
     from build_layout import to_world
     assert w.lat_lon(to_world([[51.0788, -114.1293]])[0]) == [51.0788, -114.1293]
+
+
+def test_students_between_two_buildings_are_shared_out_by_the_seats_of_their_rooms():
+    weight = np.array([[0, 0, 1000], [0, 0, 500], [1000, 500, 0]], float)  # A 100 seats, A 50 seats, B 10 seats
+    moves = np.array([[0, 0, 0], [6, 0, 0], [30, 0, 9]], float)  # of B, C and A: 30 go from A to B, 6 from C, where no room is listed
+    assert w.by_timetable(weight, np.array(["A", "A", "B"]), ["B", "C", "A"], moves).tolist() == [[0, 0, 20], [0, 0, 10], [0, 0, 0]]
