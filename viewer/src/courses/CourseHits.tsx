@@ -1,4 +1,4 @@
-// Courses as rows of the search list (courses.ts findCourses): a subject row opens its courses, a course row its card.
+// Courses as rows of the search list (find/find.ts findCourses): a subject row opens its courses, a course row its card.
 // Above every subject: how many classes the schedule has on main campus now (courses.ts classesNow). Classes, not people.
 import { ListItem } from "@astryxdesign/core/List";
 import { BookOpen, DoorOpen, Gauge,GraduationCap, ScrollText } from "lucide-react";
@@ -10,8 +10,10 @@ import { campusClock, campusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
 import type { Wording } from "../map/places/query/load";
 import { Disc } from "../ui/card/Disc";
+import { courseMeanings } from "./find/about";
+import { findCourses } from "./find/find";
 import { PassHits, PassOffer, usePassToday, type PassToday } from "./pass/PassHits";
-import { classesNow, courseMeanings, day, findCourses, loadCourses, loadTopics, openTerms, type CourseIndex, type CourseRef, type Topics } from "./courses";
+import { classesNow, day, loadCourses, loadTopics, openTerms, type CourseIndex, type CourseRef, type Topics } from "./courses";
 
 const NONE: ReturnType<typeof findCourses> = { hits: [], first: false };
 let meanings: ReturnType<typeof courseMeanings> | undefined;

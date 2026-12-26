@@ -5,7 +5,8 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { findCourses, MAIN, type CourseIndex, type SubjectFile, type Topics } from "./courses.ts";
+import { MAIN, type CourseIndex, type SubjectFile, type Topics } from "./courses.ts";
+import { findCourses } from "./find/find.ts";
 
 const course = (subject: string, number: string, title: string, description = "") => ({ code: `${subject} ${number}`, subject, number, title, description, subjectName: "Computer Science", units: { min: 3, max: 3, operator: "" }, components: [], career: "Undergraduate Programs" });
 const section = (number: string, classNbr: number) => ({ subject: "CPSC", number, section: "01", component: "LEC", session: "Regular", location: MAIN, status: "Open", classNbr,
