@@ -17,6 +17,7 @@ export const MapLegend = later(() => import("../../campus/modes/MapLegend").then
 export const WarningPill = later(() => import("../../warnings/WarningPill").then((m) => m.WarningPill));
 export const CampusList = later(() => import("./CampusList").then((m) => m.CampusList));
 export const SettingsScreen = later(() => import("../settings/Settings").then((m) => m.SettingsScreen), "lift");
+export const InstallCard = later(() => import("../../offline/InstallCard").then((m) => m.InstallCard));
 export const Switching = later(() => import("./Switching").then((m) => m.Switching));
 export const ExplorerHUD = later(() => import("../../explore/controls/ExplorerHUD").then((m) => m.ExplorerHUD));
 export const DatesPanel = later(() => import("../../dates/DatesPanel").then((m) => m.DatesPanel));

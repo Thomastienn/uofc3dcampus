@@ -12,6 +12,8 @@ import { size, touch } from "../../ui/Header";
 import type { Explorer } from "../explore";
 import { Arrival } from "./Arrival";
 import { Navigator, type Panel } from "./Navigator";
+import { boot } from "../../first/boot";
+import { secondFinger } from "./secondFinger";
 import { Teleport } from "./Teleport";
 import { Nearest, Where } from "./Where";
 
@@ -58,6 +60,7 @@ export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean 
   const [minimal, setMinimal] = useState(false);
   const mobile = touch || narrow;
   const { indoor, ahead, above, looking } = game;
+  useEffect(() => (boot.drop(), secondFinger()), []);
   /** The first time the mouse is taken, for as long as it takes to read. */
   const [hint, setHint] = useState<"new" | "shown" | "old">("new");
   useEffect(() => { if (looking) setHint((h) => (h === "new" ? "shown" : h)); }, [looking]);

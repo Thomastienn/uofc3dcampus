@@ -42,5 +42,5 @@ writeFileSync(DIST + "share.json", JSON.stringify(index));
 cpSync(VIEWER + "share", DIST + "share", { recursive: true });
 mkdirSync(DIST + "fonts", { recursive: true });
 for (const [weight, f] of Object.entries(FONTS)) copyFileSync(`${VIEWER}node_modules/@astryxdesign/theme-neutral/fonts/figtree-latin-${weight}-normal.woff2`, DIST + f);
-for (const f of ["og.jpg", "icon.svg"]) copyFileSync(VIEWER + f, DIST + f); // under names that last: vite's have a hash
+for (const f of ["og.jpg", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable.png"]) copyFileSync(VIEWER + f, DIST + f); // under names that last: vite's have a hash
 console.log(`pages: ${pages.length}`);

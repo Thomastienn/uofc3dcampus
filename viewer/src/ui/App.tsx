@@ -10,7 +10,7 @@ import { LOCATE_H, LocateMe } from "./LocateMe";
 import { Apart } from "./later/Apart";
 import { useSettled } from "./later/later";
 import { PanelGuard } from "./later/PanelGuard";
-import { BottomSheet, BuildingPanel, ClubsPanel, CoursePanel, DatesPanel, DegreePanel, DevPanel, DirectionsPanel, EventPanel, EventsPanel, ExplorerHUD, FloorSwitcher, MeetAsk, MeetChip, MeetPanel, NearestPanel, NotesPanel, NoticesPanel, NumbersPanel, OsmNote, OsmPanel, PlacePanel, PulsePanel, ReachPanel, ReportDialog, RoutePanel, SettingsScreen, SheetPanel, ShownPanel, StaffPanel, Switching, WhereToPark, YearNote } from "./later/parts";
+import { BottomSheet, BuildingPanel, ClubsPanel, CoursePanel, DatesPanel, DegreePanel, DevPanel, DirectionsPanel, EventPanel, EventsPanel, ExplorerHUD, FloorSwitcher, InstallCard, MeetAsk, MeetChip, MeetPanel, NearestPanel, NotesPanel, NoticesPanel, NumbersPanel, OsmNote, OsmPanel, PlacePanel, PulsePanel, ReachPanel, ReportDialog, RoutePanel, SettingsScreen, SheetPanel, ShownPanel, StaffPanel, Switching, WhereToPark, YearNote } from "./later/parts";
 import { subscribe } from "./paced";
 import { sheetStop } from "./sheetStop";
 import { SearchBar } from "./search/SearchBar";
@@ -19,6 +19,7 @@ import { MAX_STOPS } from "../route/tour";
 import { cardOver, meet } from "../route/meet/live";
 import { reach } from "../route/reach/live";
 import { play } from "../campus/years/play";
+import { install } from "../offline/install";
 import { OfflineNotice } from "../offline/OfflineNotice";
 import type { CourseRef } from "../courses/courses";
 import { busy } from "../courses/pulse/live";
@@ -222,8 +223,10 @@ export function App() {
   const layers: typeof cards = [[reporting, report.close], [party.ask, () => meet.setAsk(false)], [s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
     [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
   useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
+  const offered = useSyncExternalStore(install.subscribe, install.offered), offer = offered && narrow && !wanted && !s.building && !typed;
   if (s.explore) return (
     <>
+      <div className="ui-ios-top" aria-hidden />
       <Apart when onFail={miss(() => actions.setExplore(false))}><ExplorerHUD game={s.explore} narrow={narrow} /></Apart>
       <Apart when={party.sharing}>{party.sharing && <MeetChip m={party} routed={false} onBack={() => (actions.setExplore(false), backToMeet())} explore />}</Apart>
     </>
@@ -249,6 +252,7 @@ export function App() {
         <Apart when={years}>{years && <YearNote s={s} />}</Apart>
         <Apart when={covered}>{covered && <MeetChip m={party} routed={!!s.route} onBack={backToMeet} />}</Apart>
         <OfflineNotice o={s.offline} />
+        <Apart when={offer}>{offer && <InstallCard />}</Apart>
         <Apart when={osmOn}>{osmOn && <OsmNote />}</Apart>
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{guarded}</VStack></Card>}
         <Apart when={s.dev}><DevPanel s={s} narrow={narrow} /></Apart>
