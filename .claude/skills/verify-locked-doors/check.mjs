@@ -65,7 +65,7 @@ async function main() {
   const alt = await import(src + "alt.ts");
   let seen;
   mock.module(src + "alt.ts", { namedExports: { ...alt, route: (g, ...a) => ((seen = g), alt.route(g, ...a)) } });
-  const { navigator, merge, OUTSIDE_MIN } = await import(src + "nav.ts");
+  const { navigator, merge, OUTSIDE_MIN, LOCKED } = await import(src + "nav.ts");
   const { PRESETS, toK, ICY, fastestOutdoor } = await import(src + "prefs.ts");
   const place = (n) => ({ id: n.id, floorId: n.floorId, x: n.point[0], z: n.point[1] });
 
@@ -98,8 +98,10 @@ async function main() {
         const w = prices(nav, p, ice), own = prices(nav, { ...p, rooms: 0 }, ice), bare = prices(open, p, ice);
         const pr = { w, own, free: w.map((x, k) => (card[k] ? Infinity : x)), freeOwn: own.map((x, k) => (card[k] ? Infinity : x)), least: Infinity };
         for (let k = 0; k < w.length; k++) if (card[k]) pr.least = Math.min(pr.least, w[k], own[k]);
-        // out of the room a route starts in: its own locked door opens from inside
-        pr.go = own.map((x, k) => (leave[k] ? x - 10_000 : x)), pr.freeGo = pr.go.map((x, k) => (card[k] && !leave[k] ? Infinity : x));
+        // out of the room a route starts in: its own locked door opens from inside. Its price is read off the graph with no locks: x - LOCKED is off
+        // by up to 3 cm, as x is a 32-bit number
+        const plain = prices(open, { ...p, rooms: 0 }, ice);
+        pr.go = own.map((x, k) => (leave[k] ? plain[k] : x)), pr.freeGo = pr.go.map((x, k) => (card[k] && !leave[k] ? Infinity : x));
         pr.uncharged = w.reduce((n, x, k) => n + +(!!card[k] && x < Infinity && !(x > bare[k])), 0);
         return pr;
       } };
@@ -154,7 +156,7 @@ async function main() {
       const c = setup(load([f])), all = Int32Array.from(c.legal.flatMap((l, i) => (l ? [i] : [])));
       for (const rooms of [0, Infinity]) for (const penalty of [0, 5, 60, 1000, null]) {
         const pr = c.on({ outdoor: 0, stairs: 0, rooms }, 1);
-        if (penalty !== null) { for (const w of [pr.w, pr.own, pr.go]) for (let k = 0; k < w.length; k++) if (c.card[k] && !(w === pr.go && c.leave[k])) w[k] += penalty - 10_000; pr.least = 0; }
+        if (penalty !== null) { for (const w of [pr.w, pr.own, pr.go]) for (let k = 0; k < w.length; k++) if (c.card[k] && !(w === pr.go && c.leave[k])) w[k] += penalty - LOCKED; pr.least = 0; }
         const every = breaks(c.g, pr, all, 0, 1, true).real, small = trim(c.g, c.points), cutShort = breaks(small.g, cut(pr, small.slots), small.points, 0, 1), short = cutShort.real + cutShort.suspects;
         every ? broke++ : clean++;
         const ok = !(every && !short); // a break missed is an error; a suspect that is none only costs a look

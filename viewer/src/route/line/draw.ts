@@ -12,6 +12,7 @@ import { STOREY } from "../../interior/propMeshes";
 import type { Stage } from "../../stage";
 import { ui } from "../../ui/store";
 import { stepsSay } from "../ground";
+import { isGate } from "../nav";
 import type { RouteOption } from "../options";
 import { minutes, type Pace } from "../prefs";
 import { climb, climbing, floorChanges, type RouteNode } from "./climb";
@@ -63,7 +64,8 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
       const a = campus.floor(w.o.nodes[at].floorId), b = campus.floor(w.o.nodes[end].floorId);
       return tag("route-climb", `${by === "elevator" ? "Elevator" : "Stairs"} ${a && b && b.order < a.order ? "↓" : "↑"} Floor ${b?.level ?? "?"}`, w.o.nodes[at]);
     });
-    marks.tags.push(...w.o.locked.map((n) => tag("route-locked", "Card needed", n)), ...w.o.emergency.map((n) => tag("route-locked", "Emergency exit", n)));
+    marks.tags.push(...w.o.locked.map((n) => tag("route-locked", isGate(n) ? "Locked gate" : "Card needed", n)), ...w.o.unsure.map((n) => tag("route-locked", "May need a card", n)),
+      ...w.o.emergency.map((n) => tag("route-locked", "Emergency exit", n)));
     const stepFree = ui.get().prefs.stairs === Infinity;
     for (const g of w.o.ground) {
       if (g.kind === "steps") marks.tags.push(tag("route-climb", stepsSay(g), g.at));

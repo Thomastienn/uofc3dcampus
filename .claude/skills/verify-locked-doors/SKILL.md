@@ -7,7 +7,7 @@ description: Check exhaustively that campusfinder routes nobody through a card-l
 
 **Promise.** A route goes through a door that needs a card only when there is no other way. **Harm if broken:** someone without a card is sent to a door they cannot open.
 
-`nav.ts` keeps the promise with a price: a card door costs `LOCKED` = 10,000 m more. That alone does not make it true. Preferences multiply ordinary walking (a room on Never 101 times, outdoors 9 times), and ways of over 30,000 m priced length exist, three times the penalty. So the promise holds because of how this campus is laid out, and a new graph or price can break it. Unit tests check it on graphs of a few nodes only.
+`nav.ts` keeps the promise with a price: a card door costs `LOCKED` = 1,000,000 m more. That alone does not make it true. Preferences multiply ordinary walking (a room on Never 101 times, outdoors 9 times), and ways of over 30,000 m priced length exist. That was three times the penalty until 2026-12-26 and is a small part of it now, but a new price, a lost penalty or a wrong rule for who needs a card can still break the promise. Unit tests check it on graphs of a few nodes only.
 
 ## Run
 
@@ -35,6 +35,7 @@ Any output from the first, or another hash from the second: run it.
 |---|---|
 | prices, which way through a door needs a card | `nav.ts`: `cost`, `LOCKED`, `lock`, `sealed`, the route's own rooms |
 | what a wheelchair cannot pass, added on step-free settings (far under `LOCKED`) | `ground.ts`: `BARRIER`, `LIMITED`, `ROUGH` |
+| a way in no source shows to be public: it may need a card, so it costs a little more, and the route says so. No card door for this check (far under `LOCKED`) | `nav.ts`: `UNSURE`, `NavNode.public` |
 | closed construction areas, `LOCKED` a walk edge, so many times a card door: safe while they cut nobody outside them off (docs/research/closed-areas.md) | `nav.ts`: `FENCED`; `scripts/nav_closed.py` |
 | where a route may start or end | `nav.ts`: `resolve` |
 | the search | `alt.ts`: `route`, `landmarks` (25 routes a setting, compared with a plain search) |

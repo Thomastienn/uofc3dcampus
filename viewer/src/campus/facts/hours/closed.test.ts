@@ -52,7 +52,7 @@ test("warnings: closed on arrival, only in time at a fast pace, closing soon; ea
   assert.deepEqual(warnings(ad, rows, at("14T18:40"), "normal"), [{ b: "AD", kind: "closing", at: at("14T18:50"), change: at("14T19:00") }]);
   assert.deepEqual(warnings(ad, rows, at("14T18:51"), "normal"), [{ b: "AD", kind: "hurry", at: at("14T19:01"), change: at("14T19:00") }]);
   assert.deepEqual(warnings([...ad, ...ad], rows, at("14T18:55"), "normal"), [{ b: "AD", kind: "closed", at: at("14T19:05"), change: at("15T06:00") }]);
-  assert.deepEqual(warnings([{ b: "ZZ", meters: 1, seconds: 0 }], rows, at("14T23:00"), "normal"), [], "unknown hours: nothing said");
+  assert.deepEqual(warnings([{ b: "ZZ", meters: 0, seconds: 0 }], rows, at("14T23:00"), "normal"), [{ b: "ZZ", kind: "unknown", at: at("14T23:00"), change: null }]);
 });
 
 test("warnings, gone-round buildings and the leave time in words, in campus time", () => {
@@ -75,6 +75,8 @@ test("warnings, gone-round buildings and the leave time in words, in campus time
     { text: "EEEL closed when you get there (22:30)", closed: true },
     { text: "Goes round SA (closed)", closed: true, quiet: true },
   ]);
+  const unknown = (b: string): HoursWarning => ({ b, kind: "unknown", at: at("14T12:00"), change: null });
+  assert.deepEqual(hoursNotes([unknown("ERR"), unknown("URC")], [], "URC"), [{ text: "ERR and URC may be closed when you get there: hours not known", closed: false }]);
   assert.deepEqual(hoursNotes([], [], "AD"), [], "nothing to say: no lines");
   assert.equal(throughSay(["MH", "ES"]), "Through MH and ES (closed)");
   assert.equal(leaveSay(null, at("14T12:00")), "Leave now");

@@ -1,7 +1,7 @@
 // Which of several places is nearest by the walk, with each walk's ends (a building's: its ways in). It prices walks as the
 // route does (nav.ts, the user's Prefs), and touches no route on screen.
 import { stateAt } from "../campus/facts/hours/closed";
-import { hoursOf, routeClock } from "../campus/facts/hours/spotHours";
+import { routeClock, wayInHours } from "../campus/facts/hours/spotHours";
 import { buildingOf, isSpot, ui, type BuildingRef, type Spot } from "../ui/store";
 import { waysIn } from "./graphs";
 import { nearest, nearestFew, OUTSIDE_MIN, type navigator, type Place, type Prefs } from "./nav";
@@ -13,7 +13,7 @@ const far = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.z - b.z);
 /** Buildings closed at the route clock. shortcut: at the start, not when each walk gets there; fine for walks of a few minutes */
 function closedNow() {
   const at = routeClock();
-  return Object.keys(ui.get().facts?.buildings ?? {}).filter((b) => stateAt(hoursOf(b), at).state === "closed");
+  return Object.keys(ui.get().facts?.buildings ?? {}).filter((b) => stateAt(wayInHours(b), at).state === "closed");
 }
 
 /** `navPlace`: where the finder starts or ends for a spot; null for a room not loaded. `anyDay`: the Prefs of walks on a day not known,

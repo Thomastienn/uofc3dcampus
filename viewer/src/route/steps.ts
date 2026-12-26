@@ -3,6 +3,7 @@
 // (the graph joins two buildings' corridors and does not say what the joint is).
 import type { NavNode } from "../../../schema/floorplan";
 import { floorChanges, type RouteNode } from "./line/climb.ts";
+import { isGate } from "./nav.ts";
 
 /** One line. `i` to `end`: the nodes of the walked path it is done along; a door or an arrival is one spot. `down`: stairs or an elevator down. */
 export interface Step { kind: "leave" | "enter" | "walk" | "through" | "stair" | "elevator" | "arrive"; text: string; i: number; end: number; down?: boolean }
@@ -144,9 +145,14 @@ export function stepAt(steps: Step[], cum: number[], s: number): { now: number; 
   return { now: on >= 0 ? on : next, next };
 }
 
-/** The doors whose place is a guess, in words ("outside door of MS and room door in ICT"): those a walk goes in or out by, and those it leaves its start or
- *  gets to or from one of the places it goes to (`ends`: their nodes) by. "" for none. */
+/** Doors in words, alike ones once: "outside door of MS and room door in ICT"; "" for none. A node that is no door is where a way from the
+ *  next building comes in. */
+export const doorsSay = (doors: NavNode[]) => list([...new Set(doors.map((n) =>
+  isGate(n) ? "gate outside" : `${n.kind === "exit" ? "outside door of" : n.kind === "door" ? "room door in" : "way into"} ${n.floorId.split("/")[0]}`))]);
+
+/** The doors whose place is a guess, in words: those a walk goes in or out by, and those it leaves its start or gets to or from one of the
+ *  places it goes to (`ends`: their nodes) by. */
 export function guessedDoors(path: NavNode[], ends: number[]): string {
   const own = ends.flatMap((e, k) => { const doors = path.slice(k ? ends[k - 1] : 0, e + 1).filter((n) => n.kind === "door"); return [doors[0], doors.at(-1)]; });
-  return list([...new Set(path.filter((n) => n.guess && (n.kind === "exit" || own.includes(n))).map((n) => `${n.kind === "exit" ? "outside door of" : "room door in"} ${n.floorId.split("/")[0]}`))]);
+  return doorsSay(path.filter((n) => n.guess && (n.kind === "exit" || own.includes(n))));
 }

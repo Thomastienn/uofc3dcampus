@@ -137,8 +137,12 @@ An exit that only lets people out, as OpenStreetMap maps it (`entrance=exit` or 
 _Avoid_: One-way door
 
 **Locked door**:
-A door or exit known to need a card or key. The card is for going in: an exit, or the room a route starts in, opens from inside without one. Routes go round it, and warn when the destination is behind it. A door without the mark is unknown, not proven open.
+A door, exit or gate on a walkway known to need a card or key. The card is for going in: an exit, or the room a route starts in, opens from inside without one. Routes go round it, and name it when the destination is behind it. A door without the mark is unknown, not proven open.
 _Avoid_: Blocked, restricted, private
+
+**Public door**:
+An exit a source shows the public goes in by: OpenStreetMap's access or main entrance, the university's map of entrances or of automatic doors, or a photo of the main entrance. Any other way in **may need a card**: a route takes one only when that saves more than two minutes' walk, and says so.
+_Avoid_: Open door (open is by the hours), unlocked
 
 **Closed area**:
 An outline the university's map lists as closed for construction, with its own note. Routes go round it, and say so when no other way was found. It is on the map only while the source lists it.
