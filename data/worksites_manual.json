@@ -1,5 +1,5 @@
 {
- "about": "Building sites as they stand, newer than OpenStreetMap and the ground aerial (Esri's of August 2024): read by viewer/bake/ground.ts and kerbs.ts (bare earth, fence, no trees or parked cars) and scripts/fetch_satellite.py (paints them into the aerial). earth (bare ground), roofs, paved (new roads, for the aerial alone), felled (trees gone though the ground is not bare): rings, fence: a line, [lat, lon]. floor: its ground floor, metres above the datum of terrain.json, which scripts/fetch_terrain.py levels the 2020 ground under the roofs to. note: the area's own note in amenities.json closed; once the university no longer lists it, redraw or drop the site.",
+ "about": "Building sites as they stand, newer than OpenStreetMap and the ground aerial (Esri's of August 2024): read by viewer/bake/ground.ts and kerbs.ts (bare earth, no trees or parked cars) and scripts/fetch_satellite.py (paints them into the aerial). A closed area needs no entry here: the app draws a general site on any the university lists (viewer/src/map/works/), an entry only says which of its ground is bare. earth (bare ground), roofs, paved (new roads, for the aerial alone), felled (trees gone though the ground is not bare): rings, [lat, lon]. floor: its ground floor, metres above the datum of terrain.json, which scripts/fetch_terrain.py levels the 2020 ground under the roofs to. note: the area's own note in amenities.json closed; once the university no longer lists it, redraw or drop the site.",
  "seen": "The City of Calgary's aerial of 16-18 September 2026 (EagleView, view only), drawn off by eye to about 1 m. Sentinel-2 of 16 December 2026 (10 m a pixel) still shows the Varsity Courts houses and the roof on Lot 13.",
  "sites": [
   {
@@ -30,17 +30,6 @@
      [51.0794128, -114.1332293],
      [51.0794128, -114.1339966]
     ]
-   ],
-   "fence": [
-    [51.0796125, -114.1331349],
-    [51.0796125, -114.1341125],
-    [51.0790072, -114.1341125],
-    [51.0789587, -114.1340825],
-    [51.0789245, -114.1339937],
-    [51.0789695, -114.1335929],
-    [51.0790117, -114.1332207],
-    [51.0790837, -114.1329488],
-    [51.0790972, -114.1328486]
    ],
    "paved": [],
    "floor": 1.6

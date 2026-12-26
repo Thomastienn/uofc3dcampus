@@ -35,7 +35,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
       <VStack gap={3} data-peek="open">
         {"kind" in place && place.kind === "closed" ? <>
           <Text>Routes go around this area, unless there is no other way.</Text>
-          <Text type="supporting" color="secondary">{`Listed on the university’s map${read ? `, ${readOn(read)}` : ""}. It gives no end date.`}</Text>
+          <Text type="supporting" color="secondary">{`Listed on the university’s map${read ? `, ${readOn(read)}` : ""}. It gives no end date. The building site drawn on the map is a typical one, not how this one looks.`}</Text>
           {onBack && <Button size={size} label="Back to route" variant="secondary" width="100%" icon={<ArrowLeft size={16} />} onClick={onBack} />}
         </> : <ActionRow actions={[
           { label: onBack ? "Go here" : "Directions", hint: onBack ? "Route here instead" : undefined, icon: Navigation, onClick: onDirections },

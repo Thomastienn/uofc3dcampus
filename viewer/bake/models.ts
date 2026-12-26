@@ -41,7 +41,7 @@ for (const dir of readdirSync(MODELS).sort()) {
   if (!existsSync(meta)) throw new Error(`models/${dir}/meta.json missing`);
   models.push(parseMeta(dir, JSON.parse(readFileSync(meta, "utf8"))));
   copyGlb(`${MODELS}${dir}/${dir}.glb`);
-  for (const t of ["_md", "_lo"]) {
+  for (const t of ["_md", "_lo", "_site", "_site_md", "_site_lo"]) { // _site: as a building site (campus/exterior.ts)
     if (!existsSync(`${MODELS}${dir}/${dir}${t}.glb`)) continue;
     copyGlb(`${MODELS}${dir}/${dir}${t}.glb`);
     tiers.push(`/models/${dir}/${dir}${t}.glb`);

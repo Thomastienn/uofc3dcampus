@@ -54,6 +54,20 @@ shadow of the east block on them [shadow], +/- 0.5 m. The solid wall round the y
 
 gec2 also shows red marks and a second set of doors behind the south glazing: they are inside, not modelled.
 
+## The building site look (`TFKB_site*.glb`, `build(site=True)`)
+The same building as it stood in September 2026, before the cladding: same footprint, heights, roof and openings.
+| Part | Content |
+|---|---|
+| Walls | flat sheathing on the planes the cladding hangs from. The west wall shows on the aerial as a blue-grey strip beside the roof [seen]; the exact colour, and the same sheathing on the other walls and the ground storey, are a [guess] |
+| Boards | 1.2 x 2.4 m, laid flat in staggered rows, dark tape on the joints [guess] |
+| Girts | three thin metal lines on the west wall, the west wing's south wall and half of the east block's south wall [guess] |
+| Openings | glazed as in the finished look; closed with pale plastic sheet: two bays and one upper pane on the south, three and two panes of the strip windows on the south and west, one bay at the west wall's north end, one pane of the glass corner [guess] |
+| Doors | plain plywood, at the finished doors' places [guess] |
+| Plant yard | solid wall 6.5 m high, an open steel frame over it up to roof level, posts about 8.7 m apart, a second rail at 7.9 m [shadow]; that the frame also runs along the east side, and its section, are a [guess] |
+| Coping | bare light metal in place of bronze [guess] |
+
+No fence, scaffolding, crane or materials in the model.
+
 ## Known gaps
 - Everything marked [render] is the plan of the architect. Check it against photos once the building is finished.
 - No trees, plaza furniture, sign post or earth in the model. The concrete foot runs to 0.5 m under the floor.

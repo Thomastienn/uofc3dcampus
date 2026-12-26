@@ -4,9 +4,12 @@
 // one walks on: data/bin/footing.bin; and data/marks.json. Formats: src/map/ground/fills/code.ts, scenery.bin has a header only (src/bin.ts).
 // Reads data/osm_ground.json (scripts/fetch_osm.py ground), trees.json (LiDAR), osm_bus.json (fetch_osm.py bus), lamps.json (street
 // lights OSM lacks, fetch_lamps.py), osm.json, osm_all.json, worksites_manual.json and terrain.json. Run: node bake/ground.ts
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { binWriter } from "../src/bin.ts";
+import { latLonToWorld } from "../src/campus/model.ts";
+import { inside } from "../src/geometry.ts";
+import { gridOf } from "../src/map/works/built.ts";
 import { moverLines } from "../src/life/movers/lines.ts";
 import { encode } from "../src/map/ground/fills/code.ts";
 import { GRID, laid, SIGN, squares, THIN } from "../src/map/ground/fills/shapes.ts";
@@ -14,12 +17,14 @@ import { paved, splitter } from "../src/map/ground/kerb/paved.ts";
 import { BUS_LOOP, STOP_MODELS } from "../src/map/ground/outdoor.ts";
 import { railway } from "../src/map/ground/rail/line.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
-import { bakeOsmGround, MAP_KINDS, withSites, type Marks } from "../src/map/ground/osmGround.ts";
+import { bakeOsmGround, MAP_KINDS, project, withSites, type Marks, type Site } from "../src/map/ground/osmGround.ts";
 import { terrain, type Terrain } from "../src/map/ground/terrain.ts";
 import { glbMeshes } from "./groundFit.ts";
 
 const NEAR = 750; // m from the origin to a square's middle: the main campus, which the first view shows
-const DATA = new URL("../../data/", import.meta.url).pathname;
+const DATA = new URL("../../data/", import.meta.url).pathname, ROOT = new URL("../../models/", import.meta.url).pathname;
+/** An outline to 0.1 m, its last point the first. */
+const ringOf = (r: number[][]) => [...r, r[0]].map(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10] as [number, number]);
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
 const zipped = (f: string, b: Uint8Array) => {
   const gz = gzipSync(b, { level: 9 });
@@ -53,6 +58,15 @@ if (existsSync(DATA + "osm_ground.json")) {
   const sq = [...squares(fills, land).values()].sort((a, b) => far(a) - far(b));
   const signals = all.filter((e) => e.at && e.tags?.highway === "traffic_signals").map((e) => e.at!);
   const movers = moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : [], signals, cars);
+  // for the sites the app draws on closed areas (src/map/works/): the bare earth it has here already, and where buildings stand: OSM's but for
+  // those gone from that earth, and every exterior model's
+  const bare = (read("worksites_manual.json").sites as Site[]).flatMap((s) => s.earth.map((r) => ringOf(r.map(project))));
+  const outlines = all.filter((e) => e.line && e.tags?.building).map((e) => ringOf(e.line!.map(project))).filter((r) => !bare.some((b) => inside(r[0], b)));
+  const models = readdirSync(ROOT).filter((c) => !c.startsWith("_") && !/^(BR|ART)_/.test(c) && existsSync(`${ROOT}${c}/${c}_lo.glb`)).flatMap((c) => {
+    const [x, z] = latLonToWorld(...(JSON.parse(readFileSync(`${ROOT}${c}/meta.json`, "utf8")).centroid_latlon as [number, number]));
+    return glbMeshes(`${ROOT}${c}/${c}_lo.glb`).flatMap(({ pos, tris }) => tris.flatMap((_, i) => (i % 3 ? [] : [[0, 1, 2].flatMap((k) => [x + pos[3 * tris[i + k]], z + pos[3 * tris[i + k] + 2]])])));
+  });
+  const works = { bare, built: gridOf(outlines, models) };
   const sizes = [
     zipped("walks", binWriter().pack({ paths: movers.paths ?? [] })),
     zipped("ground", encode(sq.filter((s) => far(s) < NEAR), GRID, false)),
@@ -61,7 +75,7 @@ if (existsSync(DATA + "osm_ground.json")) {
     zipped("paint", encode([...laid(paint, land, false).values()], THIN, false)),
     zipped("upright", encode([...laid(upright, land, true).values()], THIN, true)),
     zipped("stops", encode([...laid(plainStops(marks.stops, land), land, true, SIGN).values()], SIGN, true)),
-    zipped("scenery", binWriter().pack({ trees, treeKinds, cars, marks, props, propY, movers, banks: snowBanks(doc), rail: railway(doc, land) })),
+    zipped("scenery", binWriter().pack({ trees, treeKinds, cars, marks, props, propY, movers, banks: snowBanks(doc), rail: railway(doc, land), works })),
     zipped("footing", Buffer.concat([binWriter().pack({ format: "footing" }), heights])),
   ];
   // the stops, stations and car parks again, small: search and their tags must not wait for the map (map/places/sources.ts)
