@@ -28,6 +28,7 @@ export function barrier(t: OsmTags | undefined): Barrier | null {
 }
 const rough = (t: OsmTags | undefined) => !!t && t.wheelchair !== "yes" && (LOOSE.has(t.surface) || BUMPY.has(t.smoothness));
 export const covered = (t: OsmTags | undefined) => t?.covered === "yes" || t?.tunnel === "building_passage";
+export const isGate = (n: NavNode) => !!n.osm?.barrier?.includes("gate");
 
 /** Something OSM says about a stretch or spot of a route. */
 export type Ground =

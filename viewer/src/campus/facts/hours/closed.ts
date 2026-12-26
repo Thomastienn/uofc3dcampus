@@ -65,9 +65,9 @@ export function closedOnWay<R extends { entries: Entry[] }>(find: (closed: Reado
 /** Closing this soon after the route gets there is worth a warning. */
 const SOON_MIN = 15;
 /** What to tell about a building the route goes into: closed when it gets there (and when it opens), in time only at a fast
- *  pace, or closing soon after. `at`: when the route gets there at the user's pace; `change`: when it opens or closes; `dated`: by the
- *  list's dated words, not its week. */
-export interface HoursWarning { b: string; kind: "closed" | "hurry" | "closing"; at: Date; change: Date | null; dated?: true }
+ *  pace, closing soon after, or that its hours then are not known. `at`: when the route gets there at the user's pace; `change`: when it
+ *  opens or closes; `dated`: by the list's dated words, not its week. */
+export interface HoursWarning { b: string; kind: "closed" | "hurry" | "closing" | "unknown"; at: Date; change: Date | null; dated?: true }
 
 /** Warnings for a route's entries (each building once, its first way in). */
 export function warnings(entries: Entry[], rows: (b: string) => HoursRow[] | undefined, leave: Date, pace: Pace): HoursWarning[] {
@@ -76,6 +76,7 @@ export function warnings(entries: Entry[], rows: (b: string) => HoursRow[] | und
     if (seen.has(e.b)) return [];
     seen.add(e.b);
     const at = eta(leave, e, pace), s = stateAt(rows(e.b), at);
+    if (s.state === "unknown") return [{ b: e.b, kind: "unknown", at, change: null }];
     if (s.state === "closed") {
       const fast = stateAt(rows(e.b), eta(leave, e, "fast"));
       return [fast.state === "open" ? { b: e.b, kind: "hurry", at, change: fast.until } : { b: e.b, kind: "closed", at, change: s.until, ...(isDated(rows(e.b), at) && { dated: true as const }) }];
@@ -106,12 +107,13 @@ export const throughSay = (bs: string[]) => `Through ${list(bs)} (closed)`;
 
 /** The route panel's lines about the hours, so a night route is not a wall of warnings: the buildings on the way closed
  *  when it gets there in one line (it goes in all the same: no other way), the destination's `dest` own warning, each
- *  hurry or closing one, then what it goes round (`quiet`). `closed`: a closed line, else a time one. */
+ *  hurry or closing one, those of unknown hours in one line, then what it goes round (`quiet`). `closed`: a closed line, else a time one. */
 export function hoursNotes(ws: HoursWarning[], shut: string[], dest: string | undefined): { text: string; closed: boolean; quiet?: true }[] {
-  const on = ws.filter((w) => w.kind === "closed" && w.b !== dest).map((w) => w.b);
+  const on = ws.filter((w) => w.kind === "closed" && w.b !== dest).map((w) => w.b), unknown = ws.filter((w) => w.kind === "unknown").map((w) => w.b);
   return [
     ...(on.length ? [{ text: `Goes through ${list(on)}, closed then: card needed`, closed: true }] : []),
-    ...ws.filter((w) => w.kind !== "closed" || w.b === dest).map((w) => ({ text: warningSay(w), closed: w.kind === "closed" })),
+    ...ws.filter((w) => w.kind !== "unknown" && (w.kind !== "closed" || w.b === dest)).map((w) => ({ text: warningSay(w), closed: w.kind === "closed" })),
+    ...(unknown.length ? [{ text: `${list(unknown)} may be closed when you get there: hours not known`, closed: false }] : []),
     ...(shut.length ? [{ text: shutSay(shut), closed: true, quiet: true as const }] : []),
   ];
 }

@@ -62,6 +62,8 @@ export interface PoiRef {
   room?: string;
   /** Known only to be somewhere in this building (its id), x and z its centre: a walk there ends at a way in. */
   within?: string;
+  /** Where a walker turned back: the nav node they go to first (route/nav.ts Place). */
+  first?: string;
   /** The findings' spot it is (findings/spots.ts; a residence's is its model's code), whose card says what they do. */
   spotId?: string;
   /** data/places.json id, for a place from it (its food outlet hours, campus/facts/hours/dining.ts PLACES). */
@@ -86,7 +88,7 @@ export const spotName = (r: Spot) => ("kind" in r ? r.name : `${r.b} ${r.room}`)
 
 /** Another way offered beside the route (route/options.ts): `i` picks it (chooseRoute).
  *  `through`: the buildings it goes into that are closed when it gets there (a "card" way). */
-export interface RouteAlt { i: number; kind: RouteOption["kind"]; meters: number; seconds: number; outside: number; stairs: number; locked: number; emergency: number; through: string[] }
+export interface RouteAlt { i: number; kind: RouteOption["kind"]; meters: number; seconds: number; outside: number; stairs: number; locked: number; unsure: number; emergency: number; through: string[] }
 
 export interface UIState {
   /** Progress while a floor plan renders; "" when idle. */
@@ -112,14 +114,14 @@ export interface UIState {
   /** A search's spots pinned on the map all at once (Show all on map): its query and its spots, nearest first; guess: they are guesses, as nothing has the query's words; open: only these are pinned, the ones open now; best: the best place to go now first instead (search/studyOrder.ts). */
   shown: { q: string; spots: Spot[]; guess?: boolean; open?: Spot[]; best?: boolean } | null;
   /** `areas`: the notes of the closed construction areas it crosses, as there is no other way.
-   *  A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, the emergency exits it leaves by, and the other ways offered until the walk starts.
+   *  A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card (`locked`) or that no source shows to be public (`unsure`) in words, the emergency exits it leaves by, and the other ways offered until the walk starts.
    *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */
   /** By the hours (campus/facts/hours/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
    *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last.
    *  `ground`: what OpenStreetMap (fetched on `groundDay`) says of the walk outside (route/ground.ts).
    *  `steps`: the way in words; `guess`: the doors on it that stand where nothing draws one, in words (route/steps.ts); `short`: it uses the corridor nearest a room no way is mapped to (route/nav.ts).
-   *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts stillThrough). */
-  route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: number; emergency?: number; ground?: GroundLine[]; groundDay?: string; via?: string; alts?: RouteAlt[];
+   *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts). */
+  route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: string; unsure?: string; emergency?: number; ground?: GroundLine[]; groundDay?: string; via?: string; alts?: RouteAlt[];
     areas?: string[]; warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; stuck?: boolean; steps?: Step[]; guess?: string; short?: boolean } | null;
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;

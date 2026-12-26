@@ -243,6 +243,9 @@ export interface NavNode {
   w?: number;
   /** Exits that only let people out, from OSM entrance=exit or emergency (scripts/build_graph.py): no way in. */
   out?: "exit" | "emergency";
+  /** Exits a source shows the public goes in by (scripts/nav_entrances.py): OSM says so or calls it the main entrance, the university's maps
+   *  mark it, or a photo shows it is the main one. Absent = no source says, so it may need a card. */
+  public?: true;
   /** Doors and exits no source draws: the place is worked out (scripts/build_graph.py), so it may be off. */
   guess?: true;
   /** Outdoor nodes on a bridge only: world y of its deck (the terrain's datum); other outdoor nodes are on the ground. */
@@ -353,7 +356,7 @@ export interface NavEdge {
   rise?: number;
   /** Walks through a room (room-to-room door or opening), not along a corridor. */
   room?: true;
-  locked?: true; // through a door that needs a card or key (scripts/nav_access.py); absent = unknown, not proven open
+  locked?: true; // through a door or walkway gate that needs a card or key (scripts/nav_access.py); absent = unknown, not proven open
   public?: true; // corridor along an OSM indoor=yes way or a line of the university's Indoor Routes map: the public walks through (scripts/nav_access.py); absent = unknown
   /** Edges to another building: its id, e.g. "SS" via the AD 199Z bridge. A "building_link" joins corridor nodes, the door of a room
    *  read by eye to lead over, or connectors where the way bends; a "stair" or "elevator" the one the two buildings share. */

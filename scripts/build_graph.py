@@ -23,7 +23,8 @@ Edges hold facts only (length, rise, room, accessible); the viewer prices them p
   closest to it), flagged `guess` like every door no source draws, and only where the next building gives no way in;
   a building in data/floor_levels.json gets each door on the floor nearest the ground at it (B1 doors downhill).
   OSM entrance=exit and emergency doors are exits with `out`: they lead out of the space they stand on, never in
-- locked doors: edges through doors known to need a card or key get locked (nav_access.py)
+- locked doors: edges through doors and walkway gates known to need a card or key get locked, and exits a source shows the public goes
+  in by get public (nav_access.py, nav_entrances.visited)
 - public corridors: corridor edges along an OSM indoor=yes way, or along a line of the university's Indoor Routes map on that
   floor (data/ref/indoor_routes.json, local only: fetch_indoor_routes.py; skipped when absent), get public (nav_access.py)
 - by hand: data/graph_manual.json holds what the plans draw and the parser or tracer misses (a hall drawn as a room, a
@@ -121,7 +122,7 @@ def main(ids):
     paths = DATA / "osm_paths.json"
     osm = json.loads(paths.read_text()) if paths.exists() else {"ways": [], "entrances": []}
     ways_in, ways_out = nav_entrances.osm_doors(osm["entrances"], build_layout.to_world)
-    tags_at, shut_at = nav_entrances.tagged(ways_in + ways_out, nav_building.MANUAL["exits"])
+    tags_at, shut_at, open_at = nav_entrances.tagged(ways_in + ways_out, nav_building.MANUAL["exits"])
     indoor = {}  # OSM level -> the indoor ways on it, world
     for w in osm["ways"]:
         if w.get("indoor") == "yes" and len(w["ring"]) > 1:
@@ -149,11 +150,13 @@ def main(ids):
             rims[b["id"]] = mine[zero[0]["id"]][0].boundary
     points = [p for p, _ in ways_in]
     mapped = {b: nav_entrances.doors_of(b, points, rims, h) for b, h in halls.items()}
-    more = nav_entrances.assign(nav_entrances.university(routes, json.loads((DATA / "map_layers.json").read_text())["layers"]),
-                                [points[i] for i in {i for l in mapped.values() for i in l}], low)
+    marks = nav_entrances.university(routes, json.loads((DATA / "map_layers.json").read_text())["layers"])
+    more = nav_entrances.assign(marks, [points[i] for i in {i for l in mapped.values() for i in l}], low)
     print("doors only the university maps:", ", ".join(f"{b} {len(d)}" for b, d in sorted(more.items())))
     entrances = {b: [(points[i].x, points[i].y) for i in m] + more.get(b, []) for b, m in mapped.items()}
     nav_entrances.by_hand(entrances, nav_building.MANUAL["exits"])
+    open_at |= nav_entrances.visited({b: ds for b, ds in entrances.items() if b not in secured}, marks, shut_at)
+    keyed = {r["space"] for r in nav_building.MANUAL["locked"]}
 
     def one(b):
         """Building b's graph, written to its file, and the line to print about it."""
@@ -164,7 +167,9 @@ def main(ids):
         for n in graph["nodes"]:
             if n["kind"] == "exit" and tuple(n["point"]) in tags_at:
                 n["osm"] = tags_at[tuple(n["point"])]
-        locked = nav_access.lock(graph, plans, b["id"] in secured, shut_at)
+            if n["kind"] == "exit" and tuple(n["point"]) in open_at and "out" not in n and b["id"] not in secured:
+                n["public"] = True
+        locked = nav_access.lock(graph, plans, b["id"] in secured, shut_at, keyed)
         order = [f["id"] for f in sorted(plans["floors"], key=lambda f: f["order"])]
         home = Counter(n["floorId"] for n in graph["nodes"] if n["kind"] == "exit").most_common(1)
         shown = nav_access.public(graph, order, order.index(home[0][0]) if home else 0, indoor)
@@ -210,6 +215,7 @@ def main(ids):
     for e in graph["edges"]:  # a link into a secured building is one of its ways in
         if "toBuildingId" in e and {e["from"].split("/")[0], e["toBuildingId"]} & secured:
             e["locked"] = True
+    nav_access.gates(graph["edges"], {f"osm/{e['osm'][1:]}" for e in every["elements"] if e["osm"][0] == "n" and "gate" in e["tags"].get("barrier", "") and nav_access.shut(e["tags"])})
     nav_closed.mark(graph["edges"], {n["id"]: n["point"] for g in (graph, *placed.values()) for n in g["nodes"] if n["kind"] in ("outdoor", "exit")}, closed_areas(json.loads((DATA / "map_layers.json").read_text())["layers"]))
     for b, n in was.items():
         if len(placed[b]["nodes"]) != n:

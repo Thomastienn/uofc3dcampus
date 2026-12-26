@@ -15,13 +15,19 @@ import { outletAt, PLACES } from "./dining.ts";
 export const routeClock = () => (ui.get().leaveAt !== null ? new Date(ui.get().leaveAt!) : sceneDate(location.search));
 /** A building's hours rows (campus/facts/hours/closed.ts stateAt takes them); undefined until facts load or when it has none. */
 export const hoursOf = (b: string) => ui.get().facts?.buildings[b]?.hours;
+/** The rows a walk into a building goes by: the main entrance's alone where the list gives that its own, as another door may be open when it is not
+ *  (Physical Plant's deliveries), else all. */
+export function wayInHours(b: string) {
+  const rows = hoursOf(b), main = rows?.filter((r) => r.door?.startsWith("Main Entrance"));
+  return main?.length ? main : rows;
+}
 /** Whether a building is closed for someone who leaves at `leave` and gets to its door after this walk (route/reach/search.ts reachSteps). */
 export function closedOnArrival(leave: Date, pace: Pace) {
   const now = new Map<string, OpenState>();
   return (b: string, meters: number, seconds: number) => {
-    const s = now.get(b) ?? stateAt(hoursOf(b), leave), there = eta(leave, { meters, seconds }, pace);
+    const s = now.get(b) ?? stateAt(wayInHours(b), leave), there = eta(leave, { meters, seconds }, pace);
     now.set(b, s);
-    return (s.until && there >= s.until ? stateAt(hoursOf(b), there) : s).state === "closed";
+    return (s.until && there >= s.until ? stateAt(wayInHours(b), there) : s).state === "closed";
   };
 }
 /** A spot's food outlet (data/dining.json), if it is one. */

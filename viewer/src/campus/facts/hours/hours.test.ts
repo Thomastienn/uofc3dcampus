@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { campusClock, campusIso, fromCampusIso, printed, week, type HoursRow } from "./hours.ts";
+import { campusClock, campusIso, fromCampusIso, parts, printed, week, type HoursRow } from "./hours.ts";
 
 const row = (regular: string, weekend: string, door: string | null = null): HoursRow => ({ place: "X", door, regular, weekend });
 const MON = 1, THU = 4, FRI = 5, SAT = 6, SUN = 0, NOON = 12 * 60;
@@ -46,6 +46,12 @@ test("a string not understood shows as printed, never half-read; so does a day t
   const dtc = row("M- 0645-2000, Fri 0645-1800", "Sat 0730-1700");
   assert.equal(today(dtc, SAT, NOON).text, "Open today 07:30-17:00");
   assert.deepEqual(today(dtc, SUN, NOON), { text: "M- 0645-2000, Fri 0645-1800 · Sat 0730-1700", open: null });
+});
+
+test("a row with two parts of a building is one row a part, the part its weekend is not for secured then", () => {
+  const sb = row("Inner Core M-F 0600-1900\nOuter Core M-F 0600-2200", "Sat/Sun 0600-1900 (outer core only)");
+  assert.deepEqual(parts(sb), [row("M-F 0600-1900", "Sat/Sun Secured", "Inner Core"), row("M-F 0600-2200", "Sat/Sun 0600-1900", "Outer Core")]);
+  for (const as of [row("M-F 0600-1900", "Sat/Sun Secured"), { ...sb, weekend: "Sat/Sun Secured" }, { ...sb, regular: "M-F 0600-1900" }]) assert.deepEqual(parts(as), [as]);
 });
 
 test("the campus clock is Calgary's, wherever the device is", () => {

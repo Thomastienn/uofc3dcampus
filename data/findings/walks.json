@@ -262,7 +262,7 @@
    {
     "key": "too-far",
     "label": "More than 10 minutes' walk away",
-    "value": "MTH 14 min, SH 13 min, EDT 12 min, EDC 12 min, BI 12 min, AB 11 min, PF 11 min, SS 11 min, AD 11 min",
+    "value": "MTH 14 min, SH 13 min, EDT 12 min, EDC 12 min, BI 12 min, AB 11 min, PF 11 min, SS 11 min, MFH 11 min, AD 11 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -753,7 +753,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.7,
+    "value": 5.8,
     "mark": "guess",
     "sources": [
      "plans",
@@ -969,7 +969,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 6.3,
+    "value": 6.4,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1588,7 +1588,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 7.3,
+    "value": 7.4,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1672,7 +1672,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 4.9,
+    "value": 5.0,
     "mark": "guess",
     "sources": [
      "plans",
@@ -2205,7 +2205,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 22.0,
+     "value": 22.1,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2292,7 +2292,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 17.6,
+     "value": 17.8,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2319,7 +2319,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 15.6,
+     "value": 15.7,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2348,7 +2348,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 15.2,
+     "value": 15.5,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2402,7 +2402,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 12.0,
+     "value": 12.4,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2512,7 +2512,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 9.3,
+     "value": 9.4,
      "mark": "guess",
      "sources": [
       "plans",

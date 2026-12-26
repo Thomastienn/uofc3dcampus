@@ -659,10 +659,10 @@ def test_no_way_leads_through_the_seating_steps_of_the_engineering_hall():
 def test_hand_read_facts_name_spaces_and_floors_that_exist():
     m = nav_building.MANUAL
     ids = {}
-    for b in {s.split("/")[0] for r in m["kinds"] + m["doors"] + m["steps"] + m["links"] + m["solid"] for s in r.get("spaces") or [r["space"]]}:
+    for b in {s.split("/")[0] for r in m["kinds"] + m["doors"] + m["steps"] + m["links"] + m["solid"] + m["locked"] for s in r.get("spaces") or [r["space"]]}:
         d, e = plan_of(b)
         ids |= {s["id"]: s["label"] for f in nav_building.by_hand(d, e["floors"])["floors"] for s in f["spaces"]}  # a door may be of a stair read by hand
-    for r in m["kinds"] + m["doors"] + m["steps"] + m["links"]:
+    for r in m["kinds"] + m["doors"] + m["steps"] + m["links"] + m["locked"]:
         assert r["label"] == ids[r["space"]], r
     assert {s for r in m["solid"] for s in r["spaces"]} | {r["to"] for r in m["doors"] if "to" in r} <= ids.keys()
     assert all(r["to"] in plan_of(r["to"].split("/")[0])[1]["floors"] for r in m["links"])

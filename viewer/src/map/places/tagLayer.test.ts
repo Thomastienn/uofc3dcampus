@@ -10,7 +10,7 @@ function tag(className: string, x: number, y: number, z: number) {
     className, dataset: {}, parentNode: null as unknown, writes: 0,
     style: null! as Record<string, string>,
     classList: { contains: (c: string) => el.className.split(" ").includes(c) },
-    matches: () => /poi|room/.test(el.className),
+    matches: () => /poi|room|route-locked/.test(el.className),
     getBoundingClientRect() {
       const [, tx, ty] = /translate\(([\d.]+)px, ([\d.]+)px/.exec(el.style.transform)!.map(Number);
       return { left: tx - 10, right: tx + 10, top: ty - 5, bottom: ty + 5 };
@@ -75,6 +75,16 @@ test("a tag in the way of a more important one is covered, from its first frame,
   camera.position.z = 0;
   frame();
   assert.deepEqual(seen(cafe, room), [false, true], "picked: it goes first");
+});
+
+test("a route's warning at a door always shows: a place there gives way to it, but for the picked one", () => {
+  const { scene, frame } = layer(), cafe = tag("tag poi place cafe", 0, 0, -90), warning = tag("tag route-locked", 1, 0, -100);
+  scene.add(cafe.o, warning.o);
+  frame();
+  assert.deepEqual(seen(cafe, warning), [false, true]);
+  cafe.el.className = "tag poi place cafe picked";
+  frame();
+  assert.deepEqual(seen(cafe, warning), [true, true]);
 });
 
 test("as the camera goes about, the nearest tag stays on top and few z-indexes are written", () => {

@@ -1,4 +1,3 @@
-import type { NavNode } from "../../../../schema/floorplan";
 import { climbs, type RouteNode } from "../line/climb.ts";
 
 type P3 = [number, number, number];
@@ -19,19 +18,6 @@ export function track(pts: P3[]) {
   return { pts, cum, length, at };
 }
 export type Track = ReturnType<typeof track>;
-
-/** The part of a route's graph nodes that its walk goes along from path node i to `end`. The path is those nodes smoothed and led
- *  up stairs (line/): it skips some, and a point it adds has its node's id with "~" or "^" after it. Matched in walking order, as a
- *  way there and back passes the same nodes twice. */
-export function stretchOf(nodes: NavNode[], path: NavNode[], i: number, end: number): NavNode[] {
-  let at = 0, from = 0;
-  for (let k = 0; k <= end && k < path.length; k++) {
-    const id = path[k].id.split(/[~^]/)[0], next = nodes.findIndex((n, j) => j >= at && n.id === id);
-    if (next >= 0) at = next;
-    if (k === i) from = at;
-  }
-  return nodes.slice(from, at + 1);
-}
 
 /** The floor a walker at height y after path node i is on, "" outdoors: on a stair or in an elevator the nearer of the two, and
  *  outdoors from an exit's door on. `level`: a floor's height, undefined for one outdoors. */

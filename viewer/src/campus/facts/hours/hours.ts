@@ -48,6 +48,14 @@ export function week(row: HoursRow): (Day | undefined)[] | null {
   return out;
 }
 
+/** A row that gives the parts of a building hours of their own, a line each, as one row a part (Science B: "Inner Core M-F 0600-1900\nOuter
+ *  Core M-F 0600-2200", "Sat/Sun 0600-1900 (outer core only)"): the parts its weekend is not for are secured then. Any other row as it is. */
+export function parts(row: HoursRow): HoursRow[] {
+  const each = row.regular.split("\n").map((s) => /^(.+ core) (.+)$/i.exec(s)), only = /^(\S+) (\S+) \((.+) only\)$/.exec(row.weekend);
+  if (!only || !each.every((m) => m !== null)) return [row];
+  return each.map(([, part, regular]) => ({ ...row, door: part, regular, weekend: `${only[1]} ${part.toLowerCase() === only[3].toLowerCase() ? only[2] : "Secured"}` }));
+}
+
 /** The row's own words, for when it is not read. */
 export const printed = (row: HoursRow) => [row.regular, row.weekend].join(" · ").replace(/\n/g, " · ");
 

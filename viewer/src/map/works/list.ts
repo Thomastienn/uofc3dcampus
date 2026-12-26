@@ -33,7 +33,7 @@ export const siteModel = (url: string, at: [number, number], tiers: Set<string>,
 };
 
 /** The merged graph with NavEdge.closed as `areas` has it: scripts/nav_closed.py's rule, for a list newer than the graph. */
-export function fenced(nav: NavGraph, areas: Area[]): NavGraph {
+export function markClosed(nav: NavGraph, areas: Area[]): NavGraph {
   const at = new Map(nav.nodes.flatMap((n) => (n.kind === "outdoor" || n.kind === "exit" ? [[n.id, n.point] as const] : [])));
   return { ...nav, edges: nav.edges.map((e) => {
     const p = at.get(e.from), q = at.get(e.to), note = e.kind === "walk" && p && q ? areas.filter((a) => enters(p, q, a.ring)).at(-1)?.note : undefined;

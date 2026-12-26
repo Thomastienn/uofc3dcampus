@@ -5,7 +5,7 @@ import type { NavGraph } from "../../../../schema/floorplan";
 import { handle } from "../../booking/worker.ts";
 import { merge } from "../../route/nav.ts";
 import type { Amenities } from "../places/amenities.ts";
-import { enters, fenced, siteModel } from "./list.ts";
+import { enters, markClosed, siteModel } from "./list.ts";
 import { readAreas } from "./read.ts";
 
 const DATA = new URL("../../../../data/", import.meta.url), read = (f: string) => JSON.parse(readFileSync(new URL(f, DATA), "utf8"));
@@ -66,14 +66,14 @@ test("a walk goes into an area by an end in it or a side it crosses", () => {
 test("routes keep off the walks of the list they are given: an area gone from it opens, a new one closes", () => {
   const n = (id: string, x: number) => ({ id, kind: "outdoor", floorId: "outdoor", point: [x, 0] }), e = (from: string, to: string, closed?: string) => ({ from, to, kind: "walk", length: 10, ...(closed && { closed }) });
   const nav = { nodes: [n("a", 0), n("b", 10), n("c", 20)], edges: [e("a", "b", "old"), e("b", "c")] } as unknown as NavGraph;
-  const now = fenced(nav, [{ note: "new", ring: [[15, -5], [25, -5], [25, 5], [15, 5], [15, -5]] }]);
+  const now = markClosed(nav, [{ note: "new", ring: [[15, -5], [25, -5], [25, 5], [15, 5], [15, -5]] }]);
   assert.deepEqual(now.edges.map((x) => x.closed), [undefined, "new"]);
   assert.equal(nav.edges[0].closed, "old"); // the graph file is shared: not changed
 });
 
 test("with the built-in list the app marks the walks scripts/nav_closed.py does", { skip: !existsSync(new URL("graph/campus.json", DATA)) }, () => {
   const nav = merge(readdirSync(new URL("graph/", DATA)).filter((f) => f.endsWith(".json") && f !== "inputs.json").map((f) => read(`graph/${f}`)));
-  const now = fenced(nav, (read("amenities.json") as Amenities).closed!);
+  const now = markClosed(nav, (read("amenities.json") as Amenities).closed!);
   assert.deepEqual(now.edges.flatMap((x, i) => (x.closed === nav.edges[i].closed ? [] : [`${x.from} ${x.to}: ${nav.edges[i].closed} -> ${x.closed}`])), []);
   assert.ok(now.edges.some((x) => x.closed));
 });
