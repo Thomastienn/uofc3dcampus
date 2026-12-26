@@ -1,7 +1,7 @@
 // The concrete under the exterior models' walls (bake/feet.ts writes data/bin/feet.bin): the lawn lies a little under the ground
 // floors, so a wall drawn from the floor up hung over it. Each building's strips join its model and show with it.
 import * as THREE from "three";
-import { readBin } from "../bin.ts";
+import { readBin } from "../../bin.ts";
 
 /** codes: building code and its number of strips, in file order; then per strip int16 centimetres in the model's frame:
  *  foot a and b (x, y, z each) and the y the strip goes down to. */

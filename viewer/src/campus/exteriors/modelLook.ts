@@ -1,10 +1,10 @@
 // How an exterior model's materials look: no visible tiling, the aerial on the roofs, sky reflections, and plain white with the textures off.
 import * as THREE from "three";
 import { ShaderChunk } from "three";
-import { reflectSky } from "../lighting/sky";
-import { patch, surface } from "../life/hooks";
-import { fragDecl, world } from "../life/glsl";
-import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../map/ground/satellite";
+import { reflectSky } from "../../lighting/sky";
+import { patch, surface } from "../../life/hooks";
+import { fragDecl, world } from "../../life/glsl";
+import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../../map/ground/satellite";
 
 /** Library materials whose texture has no grid of its own (models/_shared/materials/make_materials.py): read through lifeTex, so
  *  a 1-6 m tile does not repeat across a roof or wall. Brick, panels, ribs, boards and paving keep their real coursing. */

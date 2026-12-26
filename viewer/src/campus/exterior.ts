@@ -1,81 +1,28 @@
-// Building exterior models (.glb, Draco, EXT_texture_webp), placed on their OSM footprint.
+// Building exterior models, placed on their OSM footprint: .glb files (exteriors/glb.ts), or at Very low the plain city (exteriors/plain.ts).
 import * as THREE from "three";
-import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import dracoWasm from "three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url";
-import dracoJs from "three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url";
 import type { BuildingModel } from "../../../schema/model";
 import { tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import { carved } from "../explore/indoor/carve";
 import { cullOnChange } from "../unchanged";
-import { buildingsIn, pool } from "./load";
-import { readFootings } from "./footings";
-import { loadModels, materialKey, modelPosition } from "./model";
-import { prep, setTextures } from "./modelLook";
+import { pool } from "./load";
+import { readPlain } from "./exteriors/plain";
+import { loadModels, modelPosition } from "./model";
 import { zoned } from "./modes/zoneShader";
 import { CUT, cuttable, GROW, grownShadow } from "./plan/cut";
 
-const newDraco = () => new DRACOLoader().setDecoderPath({ js: dracoJs, wasm: dracoWasm });
-let draco = newDraco();
-const loader = new GLTFLoader().setDRACOLoader(draco);
-
-// All models share one trim sheet: load each material and its textures once, not once per building.
-const materials = new Map<string, Promise<THREE.Material>>();
-type Registry = { get(k: string): unknown; add(k: string, v: unknown): void };
-const copies = new Map<string, unknown>();
-loader.register((parser) => {
-  // GLTFLoader copies a material for meshes with vertex colours (the baked AO), keyed by its uuid but cached per file:
-  // keep those copies across files too, or every building gets its own
-  const p = parser as unknown as { cache: Registry }, own = p.cache;
-  const copy = (k: string) => k.startsWith("ClonedMaterial:");
-  p.cache = { ...own, get: (k) => (copy(k) ? copies.get(k) : own.get(k)), add: (k, v) => void (copy(k) ? copies.set(k, v) : own.add(k, v)) };
-  return {
-    name: "shared_materials",
-    loadMaterial(i: number) {
-      const base = new URL(parser.options.path, location.href);
-      const images = (parser.json.images ?? []).map((im: { uri?: string }) => im.uri && new URL(im.uri, base).href);
-      const key = materialKey(parser.json, images, i);
-      if (!materials.has(key)) materials.set(key, parser.loadMaterial(i));
-      return materials.get(key)!;
-    },
-  };
-});
-
-let inflight = 0, disposeWanted = false;
-
-/** Stop the Draco workers once no GLB decode is in flight; the fresh decoder starts them again if a tier swap needs them. */
-function doneLoading() {
-  if (inflight > 0) return void (disposeWanted = true);
-  disposeWanted = false;
-  draco.dispose();
-  loader.setDRACOLoader((draco = newDraco()));
-}
-
-/** Load a .glb with the Draco decoder; its glass and metal reflect the sky (after load, as GLTFLoader may clone materials). */
-async function load(url: string) {
-  await buildingsIn;
-  inflight++;
-  try {
-    const { scene } = await loader.loadAsync(url);
-    scene.traverse((o) => (o as THREE.Mesh).isMesh && prep((o as THREE.Mesh).material as THREE.Material));
-    return scene;
-  } finally {
-    if (--inflight === 0 && disposeWanted) doneLoading();
-  }
-}
-
-/** Load one exterior, positioned in world space (glTF is x east, y up, z south like the viewer). */
-async function loadExterior(m: BuildingModel, url: string): Promise<THREE.Object3D> {
-  const scene = await load(url);
-  scene.position.set(...modelPosition(m));
-  scene.name = "exterior";
-  scene.userData.url = url;
-  return scene;
-}
+const PLAIN = "plain";
+/** What a .glb exterior needs and the plain city does not, once one is asked for. */
+let glb: { load(url: string): Promise<THREE.Object3D>; done(): void; look(root: THREE.Object3D, textures: boolean): void; footing(code: string): THREE.Mesh | undefined } | undefined;
+const glbs = async () => {
+  if (glb) return glb;
+  const [{ load, doneLoading }, { setTextures }, { readFootings }] = await Promise.all([import("./exteriors/glb"), import("./exteriors/modelLook"), import("./exteriors/footings")]);
+  const footing = await readFootings().catch((e) => (console.warn("no feet.bin: run npm run models", e), () => undefined));
+  return (glb ??= { load, done: doneLoading, look: setTextures, footing });
+};
 
 /** Load a .glb that is not a building (the train, interior props). */
-export const loadGlb = load;
+export const loadGlb = (url: string) => import("./exteriors/glb").then((m) => m.load(url));
 
 /** Signature of a geometry's attribute layout so BatchedMesh only groups compatible geometries. */
 function attrSig(g: THREE.BufferGeometry) {
@@ -101,10 +48,20 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
   const batchLive = new Map<THREE.BatchedMesh, number>();
   /** Models loaded since the last pack(), by building code. */
   const pending = new Map<string, { url: string; root: THREE.Object3D }>();
-  /** What stands under the models' walls (footings.ts), read with the first of them. */
-  let footings: Promise<Awaited<ReturnType<typeof readFootings>> | void> | undefined;
   /** The lighter tiers that exist (models.json), for tierUrl. */
   let tiers = new Set<string>();
+  let city: ReturnType<typeof readPlain> | undefined;
+  /** The low tier without its textures is all white: the plain city has that in one small file. */
+  const plain = () => level() === "low" && !textures();
+  const urlOf = (m: BuildingModel) => (plain() ? PLAIN : tierUrl(m.url, level(), tiers));
+  /** One exterior in its own frame, from its .glb at `url` or the plain city. */
+  async function model(code: string, url: string): Promise<THREE.Object3D> {
+    if (url === PLAIN) return (await (city ??= readPlain().catch((e) => { city = undefined; throw e; })))(code); // a dropped connection: asked again
+    const g = await glbs(), o = await g.load(url), foot = g.footing(code);
+    g.look(o, textures());
+    if (foot) o.add(foot);
+    return o;
+  }
   /** Release an entry's BatchedMesh slots before replacing it. */
   function clearEntry(old: Entry) {
     const seen = new Set<THREE.BatchedMesh>();
@@ -182,14 +139,11 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
   /** Load m at the level's tier, replacing the model shown, unless it is that tier already; a model that fails keeps the one shown.
    *  It joins the scene when pack() runs, not here, avoiding throwaway VBO uploads behind the loading screen. */
   async function place(m: BuildingModel) {
-    const url = tierUrl(m.url, level(), tiers);
+    const url = urlOf(m);
     if (all.get(m.code)?.url === url) return;
     try {
-      const o = await loadExterior(m, url);
-      o.position.y = baseY(m.code, o.position.x, o.position.z);
-      setTextures(o, textures());
-      const foot = (await footings)?.(m.code);
-      if (foot) o.add(foot);
+      const o = await model(m.code, url), [x, , z] = modelPosition(m);
+      o.position.set(x, baseY(m.code, x, z), z); // glTF is x east, y up, z south like the viewer
       o.traverse((c) => {
         c.castShadow = c.receiveShadow = true;
         const mesh = c as THREE.Mesh;
@@ -263,32 +217,31 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
         }
     },
     textures(on: boolean) {
-      for (const { root } of pending.values()) setTextures(root, on);
-      for (const b of batchLive.keys()) setTextures(b, on);
+      for (const { root } of pending.values()) glb?.look(root, on);
+      for (const b of batchLive.keys()) glb?.look(b, on);
     },
     /** Exterior models at the level's tier, nearest the campus centre first; a model that fails keeps the building's shell.
      * `map`: loadMap, which also decodes Draco. Search finds the models by name apart (map/places/sources.ts).
      * `lifted`: the loading screen is up no more. The models show after it: on a fast connection they are all in before the first frame,
      * and that frame would then build their shaders (1.1 s on an Intel GPU) with the screen still up. */
     async load(map: Promise<unknown>, lifted: Promise<unknown>) {
-      footings ??= readFootings().catch((e) => console.warn("no feet.bin: run npm run models", e));
       const manifest = await loadModels();
       tiers = new Set(manifest.tiers);
       const dist = (m: BuildingModel) => Math.hypot(...modelPosition(m));
       const models = [...manifest.models].sort((a, b) => dist(a) - dist(b));
       const loaded = pool(models.map((m) => () => place(m)), 6) // as many as the connections; behind the app in use, or behind a link's loading screen
-        .then(() => lifted)
+        .then(() => (plain() ? undefined : lifted)) // the plain city is one shader more, and what the screen should lift on
         .then(() => { pack(); shown(); })
         .then(() => map) // its train model needs the Draco workers doneLoading stops
-        .then(doneLoading);
+        .then(() => glb?.done());
       // a level change (Auto step-down, the Settings choice) swaps each model not at its tier: after loading, one pass at a time,
       // 4 at once as the map is blocked meanwhile
       let swaps = loaded.catch(() => {}); // load()'s caller reports a failed load
       onLevel((_, progress) => (swaps = swaps.then(() => {
-        const todo = models.filter((m) => all.get(m.code)?.url !== tierUrl(m.url, level(), tiers));
+        const todo = models.filter((m) => all.get(m.code)?.url !== urlOf(m));
         let done = 0;
         return pool(todo.map((m) => () => place(m).then(() => progress(++done / todo.length))), 4).then(() => { pack(); shown(); });
-      }).then(doneLoading)));
+      }).then(() => glb?.done())));
       await loaded;
     },
   };

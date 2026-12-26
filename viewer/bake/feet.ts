@@ -1,8 +1,8 @@
 // Offline: what stands under the exterior models' walls (src/dev/feet.ts, against data/terrain.json) -> data/bin/feet.bin,
-// drawn by src/campus/footings.ts. Run after models.ts: node bake/feet.ts
+// drawn by src/campus/exteriors/footings.ts. Run after models.ts: node bake/feet.ts
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { STRIP, type Feet } from "../src/campus/footings.ts";
+import { STRIP, type Feet } from "../src/campus/exteriors/footings.ts";
 import { feet } from "../src/dev/feet.ts";
 import type { P3 } from "../src/dev/groundAudit.ts";
 import { modelGround, ROOT, T } from "./groundFit.ts";
