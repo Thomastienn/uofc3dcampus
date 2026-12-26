@@ -19,8 +19,8 @@ export function apart(rects: Rect[], gap = 2): boolean[] {
 const MINOR = ["door", "bench", "bike", "outdoor"];
 
 /** A tag's turn for screen space, the highest first. */
-export const rank = (e: Pick<HTMLElement, "classList" | "dataset">) => e.classList.contains("picked") || e.classList.contains("pin") || e.classList.contains("fresh") ? 3 :
-  e.dataset.id ? 2 : e.classList.contains("room") ? 0 : MINOR.some((k) => e.classList.contains(k)) ? 0.5 : 1;
+export const rank = (e: Pick<HTMLElement, "classList" | "dataset">) => e.classList.contains("picked") || e.classList.contains("pin") || e.classList.contains("fresh") || e.classList.contains("event") ? 3 :
+  e.dataset.id ? 2 : e.classList.contains("note") ? 1.5 :e.classList.contains("room") ? 0 : MINOR.some((k) => e.classList.contains(k)) ? 0.5 : 1;
 
 /** The tags that compete for screen space; the rest (route readouts, how full a library is) always show. */
 const COMPETES = ".tag[data-id], .tag.poi, .tag.room, .tag.pin";

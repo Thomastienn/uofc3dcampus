@@ -25,7 +25,7 @@ import type { Topic } from "./topics";
 /** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
 let missShown = "";
 
-export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onPulse, onNearest, onMeet, onMoments, rowRef, ...opens }: Opens & { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onPulse: () => void; onNearest: () => void; onMeet: () => void; onMoments: () => void; rowRef: React.Ref<HTMLDivElement> }) {
+export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onPulse, onNearest, onMeet, onEvents, onNotes, rowRef, ...opens }: Opens & { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onPulse: () => void; onNearest: () => void; onMeet: () => void; onEvents: () => void; onNotes: () => void; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef(""), listed = useRef("");
@@ -79,7 +79,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
     else input?.focus();
   }
   function open(t: Topic) {
-    if ("open" in t) return done(), t.open === "dates" ? opens.onDates(null) : t.open === "notices" ? opens.onNotices() : t.open === "moments" ? onMoments() : onNearest();
+    if ("open" in t) return done(), t.open === "dates" ? opens.onDates(null) : t.open === "notices" ? opens.onNotices() : t.open === "events" ? onEvents() : t.open === "notes" ? onNotes() : onNearest();
     if ("ask" in t) return ask(t.ask);
     // a route's panel stays over the list of pins: its places as results then
     if (s.route) return ask(t.pins);

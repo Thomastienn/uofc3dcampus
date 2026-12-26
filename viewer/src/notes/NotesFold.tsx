@@ -1,0 +1,68 @@
+// Notes on the card of a place, room or building: the lines people left there, the latest first, and a field to leave one. No replies and no names.
+import { Button } from "@astryxdesign/core/Button";
+import { HStack } from "@astryxdesign/core/HStack";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { StackItem } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { VStack } from "@astryxdesign/core/VStack";
+import { Flag, StickyNote, Trash2 } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { keyOf, type Where } from "../moments/find";
+import { Fold } from "../ui/card/Fold";
+import { size } from "../ui/Header";
+import { notes } from "./live";
+import { month, NOTE_MAX, wrong } from "./text";
+import "./notes.css";
+
+/** Notes shown at first, and added by each tap on Show more. */
+const ROWS = 5;
+const SAID = { shown: "It is up. Thank you.", held: "The automatic check held this back, so only you see it. If it was wrong, the student who makes this map can let it through.", lost: "Could not leave it. Check your connection and try again." };
+
+export function NotesFold({ of }: { of: Where }) {
+  const { notes: all, mine, failed } = useSyncExternalStore(notes.subscribe, notes.get), place = keyOf(of);
+  const [text, setText] = useState(""), [id, setId] = useState(notes.newId), [step, setStep] = useState<"" | "sending" | keyof typeof SAID>(""), [more, setMore] = useState(ROWS), [lost, setLost] = useState(false);
+  useEffect(() => void notes.load(), []);
+  if (!place) return null;
+  const own = mine.filter((m) => m.place === place), here = [...own.filter((m) => m.held), ...(all ?? []).filter((x) => x.place === place)], line = text.trim(), bad = wrong(line);
+  const leave = async () => {
+    if (!line || bad || step === "sending") return;
+    setStep("sending");
+    const how = await notes.leave(id, place, line);
+    setStep(how);
+    if (how !== "lost") setText(""), setId(notes.newId());
+  };
+  const act = (did: Promise<boolean>) => void did.then((ok) => setLost(!ok));
+  return (
+    <Fold value="notes" icon={StickyNote} hue="orange" title="Notes" hint={here.length ? `“${here[0].text}”` : "Leave the first one here"}>
+      {!all ? <Text color="secondary">{failed ? "Could not load the notes." : "Loading…"}</Text> : (
+        <VStack gap={3}>
+          {here.length > 0 && <VStack gap={2} as="ul" className="ui-notes">
+            {here.slice(0, more).map((x) => {
+              const m = own.find((o) => o.n === x.n);
+              return (
+                <li key={x.n} className="ui-note" data-held={m?.held || undefined}>
+                  <HStack gap={1} vAlign="start">
+                    <StackItem size="fill"><VStack gap={0}>
+                      <Text>{x.text}</Text>
+                      <Text type="supporting" color="secondary">{`${month(x.day)}${m ? " · yours" : ""}${m?.held ? " · held back" : ""}`}</Text>
+                    </VStack></StackItem>
+                    {m ? <IconButton size={size} variant="ghost" label="Take it back" tooltip="Take it back" icon={<Trash2 size={16} />} onClick={() => act(notes.takeBack(m))} />
+                      : <IconButton size={size} variant="ghost" label="Report this note" tooltip="Report this note" icon={<Flag size={16} />} onClick={() => act(notes.report(x.n))} />}
+                  </HStack>
+                </li>
+              );
+            })}
+          </VStack>}
+          {here.length > more && <Button size={size} label={`Show more (${here.length - more})`} onClick={() => setMore(more + ROWS)} />}
+          {lost && <Text role="alert">That did not go through. Check your connection and try again.</Text>}
+          <TextInput size="lg" width="100%" label="Leave a note" placeholder="One line for whoever comes next" value={text} onChange={(t) => (setText(t.slice(0, NOTE_MAX)), setStep(""))} onEnter={() => void leave()} enterKeyHint="send"
+            description={line.length > NOTE_MAX - 40 ? `${NOTE_MAX - line.length} letters left` : undefined} status={bad ? { type: "error", message: bad } : undefined} />
+          <Button variant="primary" size={size} width="100%" label="Leave it here" isLoading={step === "sending"} isDisabled={!line || !!bad} onClick={() => void leave()} />
+          <VStack gap={0} role="status">{step && step !== "sending" && <Text>{SAID[step]}</Text>}</VStack>
+          <Text type="supporting">It stays for good, with the month and no name. A program checks each one, so leave out names and anything about someone else.</Text>
+        </VStack>
+      )}
+    </Fold>
+  );
+}

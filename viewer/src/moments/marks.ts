@@ -1,21 +1,25 @@
-// Moments on the map: a small bubble over each place where something happened to someone, saying what most people had happen there. Its own
-// chunk, loaded once the map is up (main.ts). Settings, Labels takes them off.
+// What people left, on the map: one small bubble per place, its latest note, else what happened to most people there. While the list of what's on is
+// open the bubbles are its events instead, and no others. Its own chunk, loaded once the map is up (main.ts). Settings, Labels takes notes and moments off.
 import * as THREE from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { CampusScene } from "../campus/scene";
 import type { Tags } from "../campus/tags";
+import { soon } from "../events/soon";
+import { notes } from "../notes/live";
+import { left } from "../notes/text";
 import type { Stage } from "../stage";
 import { actions, isSpot, ui } from "../ui/store";
 import { find, type Where } from "./find";
-import { byPlace, label, say } from "./list";
 import { moments } from "./live";
 import "./moments.css";
 
 /** The places marked, those with the latest: more would hide the map, and each is a search. */
 const MARKS = 40;
+/** kind: its look (moments.css). n: more than one is counted. */
+interface Bubble { w: Where; kind: "note" | "moment" | "event"; text: string; n: number; open: () => void }
 
-export function momentMarks(st: Stage, campus: CampusScene, tags: Tags) {
-  const marks = new THREE.Group(), whereOf = new WeakMap<Element, Where>();
+export function leftMarks(st: Stage, campus: CampusScene, tags: Tags) {
+  const marks = new THREE.Group(), opens = new WeakMap<Element, () => void>();
   st.scene.add(marks);
   /** Where the place's own tag stands: the bubble is lifted off it on screen (moments.css). */
   function at(w: Where): THREE.Vector3 | undefined {
@@ -27,20 +31,29 @@ export function momentMarks(st: Stage, campus: CampusScene, tags: Tags) {
     const f = w.floorId ? campus.floor(w.floorId) : undefined;
     return new THREE.Vector3(w.x, f ? campus.y(f) + 0.6 : st.y(w.x, w.z) + 3, w.z);
   }
+  async function bubbles(): Promise<Bubble[]> {
+    const pins = soon.get().pins;
+    if (pins) return pins.map((p) => ({ ...p, kind: "event", n: 1 }));
+    const all = left(notes.get().notes ?? [], moments.get().rows ?? [], moments.isMine), where = await find(all.map((x) => x.place), MARKS);
+    return all.flatMap((x) => {
+      const w = where.get(x.place);
+      return w ? [{ w, kind: x.note ? "note" : "moment", text: x.short, n: x.n, open: () => (isSpot(w) ? actions.pickRoom(w) : actions.selectBuilding(w.id)) }] : [];
+    });
+  }
   let turn = 0;
   async function draw() {
-    const mine = ++turn, latest = byPlace(moments.get().rows ?? []), where = await find(latest.map(([place]) => place), MARKS);
+    const mine = ++turn, all = await bubbles();
     if (mine !== turn) return;
     marks.clear();
-    for (const [place, rows] of latest) {
-      const w = where.get(place), p = w && at(w);
+    for (const { w, kind, text, n, open } of all) {
+      const p = at(w);
       if (!p) continue;
       const el = document.createElement("div");
-      el.className = "tag poi moment";
-      el.title = say(rows[0], moments.isMine(place, rows[0].what));
-      el.append(Object.assign(document.createElement("span"), { textContent: label(rows[0].what) }));
-      if (rows[0].n > 1) el.append(Object.assign(document.createElement("small"), { textContent: String(rows[0].n) }));
-      whereOf.set(el, w);
+      el.className = `tag poi moment ${kind}`;
+      el.title = text;
+      el.append(Object.assign(document.createElement("span"), { textContent: text }));
+      if (n > 1) el.append(Object.assign(document.createElement("small"), { textContent: String(n) }));
+      opens.set(el, open);
       const o = new CSS2DObject(el);
       o.position.copy(p);
       marks.add(o);
@@ -49,24 +62,25 @@ export function momentMarks(st: Stage, campus: CampusScene, tags: Tags) {
   }
   /** Not over a route, which has its own marks, nor in a past year. */
   const shows = () => !ui.get().route && ui.get().year === null;
-  let rows = moments.get().rows, { explode, allFound } = ui.get();
+  /** What the bubbles are drawn from: anything new here, and they are drawn again. */
+  const from = () => [notes.get().notes, moments.get().rows, soon.get().pins, ui.get().explode, ui.get().allFound];
+  let was: unknown[] = [];
   const changed = () => {
-    const s = ui.get(), m = moments.get();
     if (marks.visible !== shows()) (marks.visible = shows()), st.redraw();
-    if (!s.allFound || (rows === m.rows && explode === s.explode && allFound)) return;
-    (rows = m.rows), ({ explode, allFound } = s);
+    const now = from();
+    if (!ui.get().allFound || now.every((x, i) => x === was[i])) return;
+    was = now;
     void draw();
   };
-  marks.visible = shows();
-  ui.subscribe(changed), moments.subscribe(changed);
-  if (rows && allFound) void draw();
-  void moments.load();
+  for (const s of [ui, notes, moments, soon]) s.subscribe(changed);
+  changed();
+  void notes.load(), void moments.load();
   return {
-    /** A click on a bubble opens its place's card. Whether it was on one. */
+    /** A click on a bubble opens its place's card, or its event's. Whether it was on one. */
     click(e: MouseEvent): boolean {
-      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest(".tag.moment"), w = el && whereOf.get(el);
-      if (w) isSpot(w) ? actions.pickRoom(w) : actions.selectBuilding(w.id);
-      return !!w;
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest(".tag.moment"), open = el && opens.get(el);
+      open?.();
+      return !!open;
     },
   };
 }

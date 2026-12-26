@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { dbHere } from "../moments/dbHere.ts";
+import { isFine } from "./judge.ts";
+import { notes } from "./keep.ts";
+import type { Note } from "./text.ts";
+
+const NOW = Date.UTC(2026, 11, 26, 20), id = (c: string) => c.repeat(22);
+const ask = (method: string, body?: unknown, origin = "https://map.test") =>
+  new Request("https://map.test/api/notes", { method, headers: { Origin: origin }, body: body === undefined ? undefined : JSON.stringify(body) });
+const uses = () => ({ db: dbHere(), known: async (p: string) => p === "TFDL" || p === "MS 211", fine: async (t: string) => !t.includes("mean") });
+type Uses = ReturnType<typeof uses>;
+const post = async (u: Uses, c: string, text: string, place = "TFDL") => (await notes(ask("POST", { id: id(c), place, text }), u, NOW)).json() as Promise<Note & { state: string }>;
+const texts = async (u: Uses) => ((await (await notes(ask("GET"), u, NOW)).json()) as Note[]).map((x) => x.text);
+
+test("a fine note is up at once, the latest first, and gives out no id", async () => {
+  const u = uses();
+  await post(u, "a", "napped  here\nin 2014");
+  await post(u, "b", "you will pass", "MS 211");
+  assert.deepEqual(await (await notes(ask("GET"), u, NOW)).json(), [{ n: 2, place: "MS 211", text: "you will pass", day: "2026-12-26" }, { n: 1, place: "TFDL", text: "napped here in 2014", day: "2026-12-26" }]);
+});
+
+test("a held note is seen by nobody until the owner keeps it, and then no report takes it down", async () => {
+  const u = uses(), { n, state } = await post(u, "a", "a mean one");
+  assert.equal(state, "held");
+  assert.deepEqual(await texts(u), []);
+  await u.db.batch([u.db.prepare("UPDATE notes SET state = 'kept' WHERE n = ?").bind(String(n))]);
+  await notes(ask("PATCH", { n }), u, NOW);
+  assert.deepEqual(await texts(u), ["a mean one"]);
+});
+
+test("a report takes a note down; only its own id takes it back; sent twice it is there once", async () => {
+  const u = uses(), a = await post(u, "a", "one");
+  await post(u, "a", "one");
+  await post(u, "b", "two");
+  await notes(ask("PATCH", { n: a.n }), u, NOW);
+  assert.deepEqual(await texts(u), ["two"]);
+  await notes(ask("DELETE", { id: id("z") }), u, NOW);
+  assert.deepEqual(await texts(u), ["two"]);
+  await notes(ask("DELETE", { id: id("b") }), u, NOW);
+  assert.deepEqual(await texts(u), []);
+});
+
+test("refused: another site, an unknown place, links, ways to reach someone, too long, too many, no database", async () => {
+  const u = uses(), m = { id: id("a"), place: "TFDL", text: "hi" };
+  assert.equal((await notes(ask("POST", m, "https://else.test"), u)).status, 403);
+  for (const bad of [{ ...m, place: "Sam" }, { ...m, text: "see spam.com" }, { ...m, text: "me@mail.ca" }, { ...m, text: "insta @sam" }, { ...m, text: "call 403 555 0182" }, { ...m, text: " " }, { ...m, text: "x".repeat(141) }, { ...m, id: "1" }, null])
+    assert.equal((await notes(ask("POST", bad), u)).status, 400);
+  assert.equal((await notes(ask("POST", { ...m, text: "class of 2014, back in 2026" }), u)).status, 200);
+  assert.equal((await notes(ask("POST", m), { ...u, limit: { limit: async () => ({ success: false }) } })).status, 429);
+  assert.equal((await notes(ask("GET"), { ...u, db: undefined })).status, 503);
+});
+
+test("only a plain OK from the model lets a note up", async () => {
+  const says = (response: unknown) => ({ run: async () => ({ response }) });
+  assert.equal(await isFine(says(" OK."), "x"), true);
+  for (const r of ["HOLD", "Not OK", "", undefined]) assert.equal(await isFine(says(r), "x"), false);
+  assert.equal(await isFine({ run: async () => { throw new Error("out of neurons"); } }, "x"), false);
+  assert.equal(await isFine(undefined, "x"), false);
+});

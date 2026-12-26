@@ -194,7 +194,7 @@ const near = roomsNearYou(st, campus, track.state, search.ref, (at, size) => loo
 const shown = shownPins(st, campus, (at, size) => look(at, size, 1200), (s) => pickSpot(s));
 const clearShown = () => (shown.clear(), ui.set({ shown: null }));
 /** What people left at places (moments/marks.ts), once the map is up. */
-let moments: ReturnType<typeof import("./moments/marks").momentMarks> | undefined;
+let leftHere: ReturnType<typeof import("./moments/marks").leftMarks> | undefined;
 
 // ---------- routing ----------
 
@@ -243,7 +243,7 @@ function pick(e: MouseEvent) {
   if (at) return track.start(), gps.fake(at.x, at.z, b ? levelOf(b.floors, f!) : null); // tracker first, or it misses this fix
   if (route.pick(e)) return; // another way offered: walk it
   if (shown.click(e)) return; // a Show all pin: like picking it in search
-  if (moments?.click(e)) return;
+  if (leftHere?.click(e)) return;
   const { tag, room, poi, id } = tags.hit(e);
   if (osmMap.click(e, tag)) return; // the OpenStreetMap layer, when on: what it has at that spot
   if (room) return goToRoom(...room); // like picking it in the room search
@@ -340,7 +340,8 @@ const loaded = loadCampus(st, campus, {
   link, frameSites: framing.frameSites, sat, gps, track, search, tags, plans, graph, route, exteriors, buildings, closed,
 }).then(() => overlay).then(() => (void st.rendered().then(boot.done), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
 startOffline(loaded);
-void loaded.then(() => import("./moments/marks")).then((m) => (moments = m.momentMarks(st, campus, tags)), (e) => console.warn("no moments on the map", e));
+void loaded.then(() => import("./moments/marks")).then((m) => (leftHere = m.leftMarks(st, campus, tags)), (e) => console.warn("no notes on the map", e));
+void loaded.then(() => import("./events/around")).then((m) => m.readWeek()).catch((e) => console.warn("no events count", e));
 // Cloudflare Web Analytics: visits, browser, OS, referrer (no cookies). Once the map shows: its script held a phone's first view back by up to 0.3 s
 void boot.gone.then(() => {
   const beacon = Object.assign(document.createElement("script"), { type: "module", src: "https://static.cloudflareinsights.com/beacon.min.js" });
