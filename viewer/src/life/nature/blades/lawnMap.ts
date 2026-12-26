@@ -11,8 +11,8 @@ import { GROUND_GLSL, toLinear } from "../kinds";
 /** Half the picture's side, m; its texels a side; m between the spots it is drawn round, whole texels so that no edge shifts by part of one. */
 export const HALF = 40;
 const SIZE = 1024, STEP = 10;
-/** Layers of what each of the two passes draws. */
-const FILLS = 6, OVER = 7;
+/** Layers of what each pass draws. */
+const FILLS = 6, OVER = 7, STONES = 8;
 const TRUNK = 1.1; // m across, the roots with it
 const lin = (hex: number) => [hex >> 16, (hex >> 8) & 255, hex & 255].map((v) => toLinear(v / 255).toFixed(4)).join(", ");
 
@@ -29,6 +29,13 @@ const fills = new THREE.ShaderMaterial({
     }`,
 });
 fills.defaultAttributeValues.color = [0, 0, 0];
+/** The kerbs' stones over the fills: no lawn, but at their own height, so that the turf behind one is not taken for lower than it is. */
+const stones = new THREE.ShaderMaterial({
+  side: THREE.DoubleSide, toneMapped: false, uniforms: fills.uniforms,
+  vertexShader: `varying float vY; uniform float from;
+    void main() { vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y - from; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: "varying float vY; void main() { gl_FragColor = vec4(0.0, vY, 1.0, 0.0); }",
+});
 /** What stands on the ground, into the picture's a alone. */
 const over = { depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.MaxEquation } as const;
 const roofs = new THREE.ShaderMaterial({
@@ -79,6 +86,8 @@ export function lawnMap(st: Stage) {
     if (rt.width !== SIZE) rt.setSize(SIZE, SIZE);
     ground.traverse((o) => {
       if ((o instanceof THREE.Mesh && o.material === mats.ground) || o.name === "hills") o.layers.enable(FILLS);
+      if (o.name === "stone") o.layers.enable(STONES);
+      if (o instanceof THREE.LOD) o.update(st.camera); // the eye may have come from afar since the last frame: the kerbs near it are still hidden
     });
     for (const o of scene.children) if (o.name === "exterior") o.layers.enable(OVER);
     box.set(x, z, y);
@@ -93,6 +102,7 @@ export function lawnMap(st: Stage) {
     r.autoClear = true;
     rt.texture.generateMipmaps = false; // once, after the last pass
     pass(scene, FILLS, fills);
+    pass(scene, STONES, stones);
     pass(scene, OVER, roofs);
     rt.texture.generateMipmaps = true;
     pass(alone, OVER, null);

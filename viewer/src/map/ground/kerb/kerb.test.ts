@@ -5,6 +5,7 @@ import type { OsmGround } from "../osmGround.ts";
 import { kerbLines, STONE, type Spot } from "./line.ts";
 import { paved, splitter } from "./paved.ts";
 import { keep, kerbMesh, type Mesh } from "./shape.ts";
+import { standKey, stands } from "./stand.ts";
 
 const LAT = 51.078, LON = -114.13, M = 111194.9, K = Math.cos((LAT * Math.PI) / 180);
 const ll = ([x, z]: Point) => [LAT - z / M, LON + x / (M * K)];
@@ -65,6 +66,14 @@ test("the stone stands 12 cm over the road, on the ground's height, and its bank
   kerbMesh(kerb(doc(cross)), () => 5, () => 0.5, () => stone, () => bank);
   const ys = (m: Mesh) => m.pos.filter((_, i) => i % 3 === 1);
   assert.ok(Math.abs(Math.max(...ys(stone)) - 5.03) < 1e-6);
-  assert.ok(Math.min(...ys(bank)) < 4.71 && Math.max(...ys(bank)) < 5.03);
+  assert.ok(Math.min(...ys(bank)) < 4.76 && Math.abs(Math.max(...ys(bank)) - 5.03) < 1e-6, "no step between the stone and the bank");
   assert.ok(STONE < 0.2 && stone.pos.length === stone.col.length);
+});
+
+test("a thing on the bank stands as high as it, one on the lawn or the road is left alone", () => {
+  const stone: Mesh = { pos: [], col: [] }, bank: Mesh = { pos: [], col: [] };
+  kerbMesh(kerb(doc(cross)), () => 5, () => 0.5, () => stone, () => bank);
+  const up = stands([{ x: 20.3, z: 4.4 }, { x: 20.3, z: 4.08 }, { x: 20.3, z: 9 }, { x: 20.3, z: 1 }], [stone], [bank], () => 5);
+  assert.deepEqual(Object.keys(up), [standKey(20.3, 4.4), standKey(20.3, 4.08)]);
+  assert.ok(up[standKey(20.3, 4.4)] > -0.12 && up[standKey(20.3, 4.4)] < 0.03, "on the slope behind the stone, by its low side");
 });

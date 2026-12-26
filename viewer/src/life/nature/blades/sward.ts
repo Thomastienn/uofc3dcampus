@@ -51,10 +51,14 @@ vBlade = vec3(0.0); vBladeUp = vec3(0.0, 1.0, 0.0); vThin = 0.0;
     // under a roof but for its edge, which often stands out over the grass
     bool lawn = at.r > 0.5 && blMap(uv, 3.6).a < 0.8;
     float bare = 1.0 - round.r;
+    vec2 past = vec2(0.0); // the way to the paving
+    if (lawn && bare > (rank < ${LAYERS[0].to} ? 0.2 : 0.04)) {
+      past = vec2(round.r - blMap(uv + vec2(0.003, 0.0), 2.6).r, blMap(uv + vec2(0.0, 0.003), 2.6).r - round.r);
+      past /= max(length(past), 1e-4);
+    }
     if (lawn && bare > 0.04 && rank >= ${LAYERS[0].to}) {
       // crowd toward the paving, so that the lawn ends in grass and not in a cut
-      vec2 past = vec2(round.r - blMap(uv + vec2(0.003, 0.0), 2.6).r, blMap(uv + vec2(0.0, 0.003), 2.6).r - round.r);
-      vec2 q = p + past / max(length(past), 1e-4) * 0.34 * h2.y, to = (q - bl_box.xy) / ${(2 * HALF).toFixed(1)} + 0.5;
+      vec2 q = p + past * 0.34 * h2.y, to = (q - bl_box.xy) / ${(2 * HALF).toFixed(1)} + 0.5;
       vec4 there = blMap(vec2(to.x, 1.0 - to.y), 0.0);
       if (there.r > 0.5) p = q, at = there;
     }
@@ -82,7 +86,7 @@ vBlade = vec3(0.0); vBladeUp = vec3(0.0, 1.0, 0.0); vThin = 0.0;
       float rise = clamp((round.g - at.g) / max(bare, 0.05), 0.0, 0.22) * smoothstep(0.0, 0.5, bare);
       vec3 root = vec3(p.x, bl_box.z + at.g + rise - 0.01, p.y);
       float turn = 6.2832 * h2.y + 11.0 * h1.z;
-      vec2 lean = vec2(cos(turn), sin(turn)), side = vec2(-lean.y, lean.x), look = away / max(length(away), 1e-3);
+      vec2 lean = normalize(vec2(cos(turn), sin(turn)) + 0.9 * smoothstep(0.2, 0.5, bare) * past + 1e-4), side = vec2(-lean.y, lean.x), look = away / max(length(away), 1e-3);
       // far blades face the eye and are never under a pixel wide, or they would sparkle
       vec2 across = vec2(-look.y, look.x);
       side = normalize(mix(side, across * (dot(side, across) < 0.0 ? -1.0 : 1.0), smoothstep(3.0, 9.0, d)) + 1e-4);

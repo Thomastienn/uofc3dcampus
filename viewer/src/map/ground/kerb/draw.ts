@@ -46,10 +46,11 @@ function concrete() {
   return surface(m);
 }
 
+export const kerbsShow = (st: Stage) => st.level() === "high" && st.graphics().scenery; // 0.7 to 1.1 ms on Medium, on an Iris Xe
 /** mouths: the paths' ends over the asphalt, as the lower levels draw them. */
 export async function kerbs(st: Stage, mouths: THREE.Object3D[]) {
   const group = Object.assign(new THREE.Group(), { name: "kerbs" });
-  const shown = () => st.level() === "high" && st.graphics().scenery; // 0.7 to 1.1 ms on Medium, on an Iris Xe
+  const shown = () => kerbsShow(st);
   let asked = false;
   const load = async () => {
     const { buf, body, head } = await readBin<KerbsHead>("/bin/kerbs.bin"), mat = concrete();
