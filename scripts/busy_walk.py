@@ -1,0 +1,113 @@
+"""People walking through the halls when classes change, for build_busy.py: which way they go between any two places, and how many
+go when. Reads data/graph, the classrooms and the car parks.
+
+Nobody has counted walkers on campus, so how people go is assumed, and only how a hall compares with its own busiest time is kept.
+That holds up: with other shares below, 90% to 97% of the levels stay the same, 83% with all of them changed at once.
+"""
+import numpy as np
+from scipy.sparse import coo_matrix
+
+import analysis_data as data
+import analysis_graph as graphs
+from build_layout import to_world
+
+OPENS, HALVES = 16, 28  # half hours from midnight to 8:00, and from then to 22:00
+CHANGES = HALVES + 1
+STAY_IN, SPREAD = 2, .7  # minutes longer at which half the people still take the way indoors, and how sharply that turns
+TRAIN, HOMES = (51.0802, -114.1231), (51.0748, -114.1336)  # University station, the residences
+LOT = 100  # stalls from which a car park counts
+STRAIGHT = .35  # of those whose class ends, straight to another class
+# the rest: MacEwan Student Centre says 120,000 a week pass through it, about twice what the main library was built for a day
+HALL = .67
+BY_TRAIN, BY_CAR = .45, .4  # of those who come to campus or leave it
+# hour -> share of the rest who leave campus after the class, and who came to campus for it
+LEAVE = ([8, 10, 12, 14, 16, 18, 22], [.02, .08, .2, .35, .55, .8, .98])
+COME = ([8, 9, 10, 11, 12, 14, 17, 22], [.97, .75, .5, .35, .3, .2, .35, .5])
+
+
+def ends(graph, classrooms):
+    """[(place, node, weight)]: a building by its classrooms, and where else people come from and go to."""
+    out = [(c["building"], graph.index[c["id"]], c["seats"]) for c in classrooms if c["id"] in graph.index]
+    pick = np.random.default_rng(0)
+    for place, building in (("@hall", "MSC"), ("@library", "TFDL")):
+        halls = np.flatnonzero((graph.node_kind == "corridor") & (graph.building == building))
+        out += [(place, int(i), 1) for i in pick.choice(halls, 8, replace=False)]
+    outside = np.flatnonzero(graph.floor == "outdoor")
+    lots = [("@car", x["lat"], x["lon"], x["stalls"]["n"]) for x in data.read("parking.json")["lots"] if (x["stalls"] or {}).get("n", 0) >= LOT]
+    for place, lat, lon, weight in [("@train", *TRAIN, 1), ("@home", *HOMES, 1), *lots]:
+        at = to_world([[lat, lon]])[0]
+        out.append((place, int(outside[np.hypot(*(graph.point[outside] - at).T).argmin()]), weight))
+    return out
+
+
+class Ways:
+    """The halls in pieces (a, b: their two nodes) and `share`: of the walks from one place to another, row
+    from * len(places) + to, the share that passes each piece. through: the same share for each building."""
+
+    def __init__(self, graph, classrooms):
+        self.graph = graph
+        place, node, weight = zip(*ends(graph, classrooms))
+        self.places = sorted(set(place))
+        at, weight, n = np.array([self.places.index(p) for p in place]), np.array(weight, float), len(self.places)
+        best, inside = (graphs.Trips(graph, node, node, graph.prices(indoors=i)) for i in (False, True))
+        longer = np.where(inside.cost < graphs.BEHIND_A_CARD, (inside.cost - best.cost) / graphs.PACE, np.inf)
+        indoors = 1 / (1 + np.exp(np.clip((longer - STAY_IN) / SPREAD, -50, 50)))
+        w = np.outer(weight, weight) * (at[:, None] != at) * (best.cost < graphs.BEHIND_A_CARD)
+        total = np.zeros((n, n))
+        np.add.at(total, (at[:, None], at[None]), w)
+        rows, keys, parts = [], [], []
+        for s, t in np.argwhere(w):
+            for trips, part in ((best, 1 - indoors[s, t]), (inside, indoors[s, t])):
+                if part > .02:
+                    path = trips.path(s, t).astype(np.int64)
+                    keys.append(np.minimum(path[:-1], path[1:]) * graph.n + np.maximum(path[:-1], path[1:]))
+                    rows.append(np.full(len(path) - 1, at[s] * n + at[t]))
+                    parts.append(np.full(len(path) - 1, part * w[s, t] / total[at[s], at[t]], np.float32))
+        pieces, column = np.unique(np.concatenate(keys), return_inverse=True)
+        self.a, self.b = pieces // graph.n, pieces % graph.n
+        self.share = coo_matrix((np.concatenate(parts), (np.concatenate(rows), column)), shape=(n * n, len(pieces))).tocsr()
+        inside_of = np.where(graph.building[self.a] == graph.building[self.b], graph.building[self.a], "")
+        columns = self.share.tocsc()
+        # of the walks between two places, the share that goes through a building: by its most walked piece
+        self.through = {b: np.asarray(columns[:, np.flatnonzero(inside_of == b)].max(1).todense()).ravel() for b in sorted(set(inside_of) - {""})}
+        hall = (graph.floor[self.a] == graph.floor[self.b]) & (graph.floor[self.a] != "outdoor") & ~graph.space[self.a] & ~graph.space[self.b]
+        self.a, self.b, self.share = self.a[hall], self.b[hall], columns[:, hall].tocsr()
+
+    def walks(self, load, on, places):
+        """(from * places + to, change): people walking. load: (class, place of `places`) students; on: (class, day, half hour), 1 while
+        it meets. Change 0 is a day's 8:00, change k the start of its k-th half hour after."""
+        gap = np.zeros((*on.shape[:2], 1))
+        after, before = np.concatenate([on, gap], 2), np.concatenate([gap, on], 2)
+        n, hour = len(self.places), np.tile(np.arange(CHANGES), on.shape[1]) / 2 + OPENS / 2
+        known = [i for i, b in enumerate(places) if b in self.places]
+        out, back = np.zeros((n, len(hour))), np.zeros((n, len(hour)))
+        for x, when in ((out, before * (1 - after)), (back, after * (1 - before))):
+            x[[self.places.index(places[i]) for i in known]] = load[:, known].T @ when.reshape(len(on), -1)
+        left, came = out.sum(0), back.sum(0)
+        straight = STRAIGHT * np.minimum(left, came)
+        moves = np.einsum("ik,jk->ijk", out / np.maximum(left, 1), back / np.maximum(came, 1)) * straight
+        for who, all_, gone, towards in ((out, left, LEAVE, True), (back, came, COME, False)):
+            rest, away = who * (all_ - straight) / np.maximum(all_, 1), np.interp(hour, *gone)
+            for place, part in (("@hall", (1 - away) * HALL), ("@library", (1 - away) * (1 - HALL)), ("@train", away * BY_TRAIN),
+                                ("@car", away * BY_CAR), ("@home", away * (1 - BY_TRAIN - BY_CAR))):
+                k = self.places.index(place)
+                if towards:
+                    moves[:, k] += rest * part
+                else:
+                    moves[k] += rest * part
+        return moves.reshape(n * n, -1)
+
+    def people(self, load, on, places):
+        """((place, half hour) people in its classes and walking through it, (piece of hall, change) people passing)."""
+        walks = self.walks(load, on, places)
+        there = load.T @ on.reshape(len(on), -1)
+        for i, b in enumerate(places):
+            if b in self.through:
+                passing = (self.through[b] @ walks).reshape(on.shape[1], -1)
+                there[i] += np.maximum(passing[:, :-1], passing[:, 1:]).ravel()  # the change before or after the half hour, the larger
+        return there, self.share.T @ walks
+
+
+def load():
+    graph = graphs.load()
+    return Ways(graph, data.classrooms(data.spaces(data.main_campus())))

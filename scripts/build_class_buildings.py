@@ -263,7 +263,8 @@ def compare(rows, ways, kinds):
             print(f"    {last} over {old}:", "{:+.1f} ({:+.1f} to {:+.1f})".format(*(100 * x for x in better(mean[old], mean[last], about))))
 
 
-def main():
+def past_rows():
+    """{(term, subject, number, kind, section): its buildings} of every kept list, renamed courses under today's code too."""
     rows, catalog = {}, json.loads((DATA / "courses.json").read_text())["courses"]
     names = {c["subjectName"].lower(): c["subject"] for c in catalog if c.get("subjectName")}
     for f in sorted(PAGES.glob("*.html")):
@@ -271,7 +272,11 @@ def main():
         names |= {html.unescape(n).lower(): code for code, n in HEADING.findall(page)}
         for *section, places in parse(page):
             rows[(f.stem.split("_")[1], *section)] = places
-    rows = carry(rows, renamed(catalog, names))
+    return carry(rows, renamed(catalog, names))
+
+
+def main():
+    rows = past_rows()
     record, model = by_record(rows), by_model(rows)
     both = by_both(record, model)
     far = [(term, kind, x, right) for term, kind, _, _, x, right in replay(rows, FAR, both)]
