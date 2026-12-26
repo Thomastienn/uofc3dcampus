@@ -143,8 +143,15 @@ def test_a_door_read_by_eye_opens_where_and_on_the_floor_it_says():
     doors, read = {"A": [(1.0, 1.0), (9.0, 9.0), (5.0, 1.0)]}, [{"at": [1.3, 1.0], "door": [2.0, 3.0], "floor": "B/F02"}, {"at": [9.0, 9.0], "floor": None}]
     nav_entrances.by_hand(doors, read)
     assert doors == {"A": [(5.0, 1.0)], "B": [(2.0, 3.0, "B/F02")]}
-    tags, shut = nav_entrances.tagged([(Point(1.0, 1.0), {"wheelchair": "yes", "access": "private"})], read)
-    assert tags[2.0, 3.0]["wheelchair"] == "yes" and (2.0, 3.0) in shut
+    tags, shut, public = nav_entrances.tagged([(Point(1.0, 1.0), {"wheelchair": "yes", "access": "private"})], read)
+    assert tags[2.0, 3.0]["wheelchair"] == "yes" and (2.0, 3.0) in shut and not public
+
+
+def test_a_door_is_public_by_its_tags_by_eye_or_as_the_nearest_to_a_mark_of_the_university():
+    osm = [(Point(1, 1), {"access": "permissive"}), (Point(2, 2), {"entrance": "main"}), (Point(3, 3), {"entrance": "yes"}), (Point(4, 4), {"entrance": "main", "locked": "yes"})]
+    assert nav_entrances.tagged(osm, [{"at": [9.0, 9.0], "floor": "A/F01", "public": True}])[2] == {(1, 1), (2, 2), (9.0, 9.0)}
+    doors = {"A": [(0.004, 0.0), (6.0, 0.0, "A/F01")], "B": [(1.0, 0.0), (40.0, 0.0)]}
+    assert nav_entrances.visited(doors, [(Point(2, 0), "01"), (Point(50, 0), None)], shut_at={(1.0, 0.0)}) == {(0.0, 0.0)}  # not the locked door, and none 10 m off
 
 
 def way_out(read=None, **osm):

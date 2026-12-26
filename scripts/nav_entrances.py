@@ -101,7 +101,21 @@ def by_hand(doors, facts):
 
 
 def tagged(doors, facts=()):
-    """{(x, z) as the graph rounds it: what OSM says of the door there}, and the set of those that are locked. facts: by_hand()'s."""
+    """{(x, z) as the graph rounds it: what OSM says of the door there}, the set of those that are locked, and the set of those the public
+    goes in by, as OSM or a fact says. facts: by_hand()'s."""
     at = {(round(p.x, 2), round(p.y, 2)): t for p, t in doors}
     at |= {stands(f): t for f in facts for q, t in list(at.items()) if math.dist(q, f["at"]) <= HERE}
-    return {q: nav_osm.pick(t) for q, t in at.items()}, {q for q, t in at.items() if nav_access.shut(t)}
+    return ({q: nav_osm.pick(t) for q, t in at.items()}, {q for q, t in at.items() if nav_access.shut(t)},
+            {q for q, t in at.items() if nav_access.welcome(t)} | {stands(f) for f in facts if f.get("public")})
+
+
+def visited(doors, marks, shut_at):
+    """The (x, z), as the graph rounds it, of the door nearest each of the university's `marks` (university()): it maps the ways in for
+    visitors. doors: by_hand()'s; a door in shut_at is not the one a mark is about, and none within SAME: no door."""
+    at = [q for q in dict.fromkeys((round(d[0], 2), round(d[1], 2)) for ds in doors.values() for d in ds) if q not in shut_at]
+    out = set()
+    for p, _ in marks:
+        q = min(at, key=lambda q: math.dist(q, (p.x, p.y)))
+        if math.dist(q, (p.x, p.y)) < SAME:
+            out.add(q)
+    return out
