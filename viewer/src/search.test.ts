@@ -313,6 +313,18 @@ test("find reads near what off a query, and measures from there", () => {
   assert.equal(name(u.find("what is near mac hall").hits[0]), "MH");
 });
 
+test("what is in or at a building is near it, when that is all the words after it say", () => {
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 })), of = (r: Results) => [r.asked, ...r.maybe.concat(r.hits).map(name)];
+  u.add([place("cafe", "Good Earth", "Café", 80), place("cafe", "Tim Hortons", "Café", 250), place("gym", "Red Gym", "Gym", 290), place("service", "Person Desk", "Student service", 10)]);
+  u.setNeeds(asked({ coffee: ["latte"], "Person Desk": ["help with essay"] }));
+  assert.deepEqual(of(u.find("coffee in macewan hall")), ["near MacEwan Hall", "Tim Hortons", "Good Earth"]);
+  assert.deepEqual(of(u.find("coffee at the gym")), ["near Red Gym", "Tim Hortons", "Good Earth"], "by a word for a kind of place");
+  assert.deepEqual(of(u.guess("hot latte in macewan hall")), ["near MacEwan Hall", "Tim Hortons", "Good Earth"], "a guess too");
+  assert.deepEqual(of(u.find("washroom in earth sciences")), ["", "ES 170"], "what matches as typed stays");
+  for (const q of ["coffee in person", "coffee courses in earth sciences"]) assert.equal(u.guess(q).asked, "", q);
+  assert.equal(u.guess("latte macew").asked, "", "a building is named by whole words");
+});
+
 test("find reads for how many off a query: the fewest seats that are enough first, those for a group before a classroom", () => {
   const u = campusSearch(campus, () => ({ x: 0, z: 0 }));
   u.setRooms({ "ES 162": { type: "CLAS", cap: 40 }, "MH 162": { type: "MEETING ROOM", cap: 8 } });

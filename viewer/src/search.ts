@@ -20,7 +20,7 @@ import { SMALL } from "./map/places/query/meaning.ts";
 import { SURE, type needFinder, type Need } from "./map/places/query/needs.ts";
 import { OPENS } from "./map/places/places.ts";
 import { campusPool, isKind, type Item } from "./map/places/query/pool.ts";
-import { onlyWithin, readQuery, score, wholly } from "./map/places/query/rank.ts";
+import { FILLER, onlyWithin, readQuery, score, wholly } from "./map/places/query/rank.ts";
 import { hitKey, isSpot, spotName, ui, type Hit } from "./ui/store.ts";
 
 /** What search lists for a query. maybe: guesses at what it is for (query/needs.ts); hits: what its words match; asked: the conditions
@@ -46,6 +46,10 @@ type Row = [e: Item, m: number, order: number];
 
 /** q names a kind of place and nothing else: "lift" is the elevators, not a "place to lift". */
 const kindOnly = (q: string) => words(q).every((w) => SMALL.has(w) || isKind(w));
+/** Whether q names the building e by whole words of its names, two run together too: MacEwan is "mac ewan" (match.ts words). */
+const named = (e: Item, q: string) => e.rank === "building" && readQuery(q).terms.every((t) => FILLER.has(t) || e.keys.some((k) => k.some((w, i) => w === t || w + k[i + 1] === t)));
+/** A query of what to study: no place is in "major in business". */
+const SUBJECT = /\b(?:class(?:es)?|courses?|major|minor|degree|masters?|phd)\b/i;
 /** 0 for what is open at t, 1 where it is not known, as of a café with only its building's hours, 2 for what is closed. */
 function shut(h: Hit, t: Date): number {
   const { state, building } = hitAt(h, t);
@@ -120,10 +124,18 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     }
     return from ? nearTo(a, from) : a;
   }
+  /** "coffee at the gym" as "coffee near the gym", where its end is the name of a building or a kind of place and nothing else: not "help in person". */
+  function inAsNear(q: string): string | undefined {
+    const [, what, where] = /^(.+) (?:in|at|inside) (.+)$/i.exec(q) ?? [];
+    if (!what || blank(what) || blank(where) || SUBJECT.test(q)) return;
+    const at = run({ q: where }, false, true, [0])[0]?.[0];
+    return at && (named(at, where) || (at.rank === "place" && readQuery(where).terms.every((t) => FILLER.has(t) || isKind(t)))) ? `${what} near ${where}` : undefined;
+  }
   /** What look finds for q with its conditions read off, or else for q as typed. A phrase may hold such words itself: "late night pizza".
-   *  "by" is near only when it finds nothing as typed: "bike rack by the library", not "art by" someone. */
-  function met(q: string, look: (a: Ask) => Results): Results {
-    const first: Ask = needs?.exact(q).length ? { q } : ask(q), asks = [first, ...(first.q === q ? [] : [{ q }]), ...(/ by /i.test(q) ? [ask(q.replace(/ by /i, " near "))] : [])];
+   *  "in" and "by" are near only when it finds nothing as typed: "bike rack by the library", not "art by" someone. nearFirst: "in" is read so first. */
+  function met(q: string, look: (a: Ask) => Results, nearFirst = false): Results {
+    const first: Ask = needs?.exact(q).length ? { q } : ask(q), at = inAsNear(q), near = at ? [ask(at)] : [];
+    const asks = [...(nearFirst ? near : []), first, ...(first.q === q ? [] : [{ q }]), ...(nearFirst ? [] : near), ...(/ by /i.test(q) ? [ask(q.replace(/ by /i, " near "))] : [])];
     return asks.reduce<Results | null>((r, a) => (r && (r.maybe.length || r.hits.length) ? r : look(a)), null)!;
   }
 
@@ -165,11 +177,13 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
   /** For when find has nothing: maybe by what q means or says, with typos also with a word misspelled, or else, with loose, hits: what matches
    *  the most of its words. */
   const guess = (q: string, loose = true, typos = true, spotsOnly = false, best = false): Results => met(q, (a) => {
-    const may = needs?.maybe(a.q, typos) ?? [], rest = may.find((n) => n.rest)?.rest;
-    const at = !a.from && rest ? run({ q: rest }, false, true, [0])[0]?.[0] : undefined, by = at?.rank === "building" ? nearTo(a, at) : a; // "latte mac hall"
+    const all = needs?.maybe(a.q, typos) ?? [], rest = (!a.from && all.find((n) => n.rest)?.rest) || "";
+    const at = rest ? run({ q: rest }, false, true, [0])[0]?.[0] : undefined, inIt = at && named(at, rest);
+    // "latte mac hall": the need is guessed without the building's words
+    const by = inIt ? nearTo({ ...a, q: words(a.q).filter((w) => !rest.split(" ").includes(w)).join(" ") }, at) : a, may = inIt ? needs!.maybe(by.q, typos) : all;
     const maybe = guessed(may, by, spotsOnly, best);
-    return { maybe, fit: may[0]?.fit, hits: maybe.length || !loose || blank(a.q) ? [] : rows(run(a, spotsOnly, best, [0], true), a.from), asked: by.asked };
-  });
+    return { maybe, fit: may[0]?.fit, hits: maybe.length || !loose || blank(by.q) ? [] : rows(run(by, spotsOnly, best, [0], true), by.from), asked: by.asked };
+  }, true);
   /** What a list someone picks from shows for q: find's, or a guess; best: only the first kind of them. What
    *  takes the first hit unseen (a link's place, an office's room) must not take a guess: search. */
   function closest(q: string, spotsOnly = false, best = false): Hit[] {
