@@ -83,7 +83,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     const near = (e: Item) => (e.site ?? MAIN) === here || query.terms.includes(words(e.site ?? MAIN)[0]); // "foothills" asks for that campus
     // among equal matches the open ones, if asked for, then the fewest seats that are enough, unless near something, then the nearest
     const order = (e: Item, m: number) => (open ? shut(e.make(""), open) * 1e9 : 0) + (seats && !from ? e.seats! * 1e5 : 0) + m;
-    query.codes = new Set(query.terms.filter((t, i, ts) => isCode(t) &&ts[i + 1]?.length !== 1)); // "eng a" is Engineering Block A
+    query.codes = new Set(query.terms.filter((t, i, ts) => isCode(t) && ts[i + 1]?.length !== 1)); // "eng a" is Engineering Block A
     for (const typos of tries) {
       if (hits.length || (typos > 1 && !query.terms.some((t) => t.length >= TWO_TYPOS))) break;
       for (const e of es) {
