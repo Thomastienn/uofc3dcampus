@@ -9,6 +9,7 @@ import { tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import { carved } from "../explore/indoor/carve";
 import { cullOnChange } from "../unchanged";
+import { windows } from "../life/light/windows/cut";
 import { buildingsIn, pool } from "./load";
 import { readFootings } from "./footings";
 import { loadModels, materialKey, modelPosition } from "./model";
@@ -188,6 +189,7 @@ export function campusExteriors({ scene, baseY, level, onLevel, setExterior }: S
       const o = await loadExterior(m, url);
       o.position.y = baseY(m.code, o.position.x, o.position.z);
       setTextures(o, textures());
+      await windows(o, level() === "high");
       const foot = (await footings)?.(m.code);
       if (foot) o.add(foot);
       o.traverse((c) => {

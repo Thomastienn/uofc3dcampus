@@ -111,3 +111,7 @@ eye-crossing-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-375.1,
 eye-lawn-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-210.5,-295.4,11,9,220 a lawn up to the wall: grass, no blue or white patches
 eye-glass-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=348,168.9,12,8,45 panes that match their frames; the lawn beside them is grass
 eye-tree-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-114,103.9,12,8,60 a trunk with bark up close, branches in the crowns
+glass-tfdl ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-38,60,20,5,90 panes that match their frames: sky, trees and buildings mirrored a little differently in each, dark rooms behind
+glass-msc ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-95,10,25,6,320 the same on a curved wall and on window bands
+glass-eeel ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=35,-300,25,6,0 the same on long bands behind louvres
+glass-night ?shot&quality=high&off=labels&time=21:30&date=01-13#cam=348,168.9,12,8,45 lit rooms with desks, blinds and ceiling lights, cut where the panes are

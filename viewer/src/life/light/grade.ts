@@ -5,10 +5,12 @@ import * as THREE from "three";
 import { groundTint } from "../../lighting/look.ts";
 import { satUniforms } from "../../map/ground/satellite.ts";
 import { cityLight } from "../../ultra/light.ts";
+import { bare } from "../clock.ts";
 import { fragDecl } from "../glsl.ts";
-import { onSurface, patch } from "../hooks.ts";
+import { lookDate, onSurface, patch } from "../hooks.ts";
 import { film } from "./film.ts";
 import { glass, glassU, PANE } from "./glass.ts";
+import { mirrorU } from "./windows/mirror.ts";
 
 /** The city's sun irradiance and mean sky radiance on the summer morning it was baked for. */
 const SUN = [4.6, 4.14, 3.496], SKY = [0.466, 0.645, 0.982];
@@ -86,6 +88,9 @@ export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLi
   glassU.cfPaneLow.value.fromArray(PANE_LOW.map((v, i) => v * l.uSkyH[i]));
   glassU.cfPaneTop.value.fromArray(PANE_TOP.map((v, i) => v * l.uSkyTop[i]));
   glassU.cfPaneFloor.value.fromArray(up.map((v) => v / Math.PI));
+  mirrorU.cfPaneSun.value.fromArray(sunE.map((v) => v / Math.PI));
+  mirrorU.cfPaneSky.value.fromArray(skyE.map((v) => v / Math.PI));
+  mirrorU.cfPaneBare.value = bare(lookDate());
   groundTint.value.fromArray(up.map((v) => v / Math.PI)); // the ground below high takes no light: this is its light
 }
 export const noGrade = () => void (on.value = 0);
