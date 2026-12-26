@@ -1,21 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { addLoad, aside, classesNow, findCourses, instructors, openTerms, outlinesByTerm, rateUrl, refetchDue, seasons, seatsLeft, termOrder, termStart, weekOf, when, type CourseIndex, type Section } from "./courses.ts";
-
-const ix: CourseIndex = {
-  credits: [], fetched: "2026-12-10", terms: [], load: {}, names: {},
-  subjects: { ART: [["231", "Drawing I"]], ARTS: [["501", "Topics"]], CPSC: [["217", "Intro I"], ["219", "Intro II"], ["502B", "Project"], ["599.01", "Topic"]] },
-};
-const labels = (q: string) => findCourses(ix, q).hits.map((h) => ("count" in h ? `${h.subject}:${h.count}` : h.subject + h.number));
-
-test("a code with a number lists the courses starting so, above places", () => {
-  assert.deepEqual(labels("cpsc 219"), ["CPSC219"]);
-  assert.deepEqual(labels("CPSC21"), ["CPSC217", "CPSC219"]);
-  assert.deepEqual(labels("cpsc-502b"), ["CPSC502B"]);
-  assert.deepEqual(labels("cpsc 599.0"), ["CPSC599.01"]);
-  assert.equal(findCourses(ix, "cpsc 219").first, true);
-});
+import { addLoad, aside, classesNow, instructors, openTerms, outlinesByTerm, rateUrl, refetchDue, seasons, seatsLeft, termOrder, termStart, weekOf, when, type Section } from "./courses.ts";
 
 test("a section's instructors are listed once each, without the search's commas and its 'To be Announced'", () => {
   const of = (names?: string[]) => instructors({ instructors: names } as Section);
@@ -23,28 +8,6 @@ test("a section's instructors are listed once each, without the search's commas 
   assert.deepEqual(of(["To be Announced"]), []);
   assert.deepEqual(of(), []);
   assert.equal(rateUrl("Zoë O'Example & Co"), "https://www.ratemyprofessors.com/search/professors/1416?q=Zo%C3%AB%20O'Example%20%26%20Co");
-});
-
-test("a subject alone is one row; its start lists subjects under places", () => {
-  assert.deepEqual(labels("art"), ["ART:1"]);
-  assert.deepEqual([findCourses(ix, "art").first, findCourses(ix, "art").subject], [false, true], "may be a place too");
-  assert.deepEqual(labels("cps"), ["CPSC:4"]);
-  assert.equal(findCourses(ix, "cps").first, false);
-});
-
-test("'courses' lists every subject, with a subject its courses", () => {
-  assert.deepEqual(labels("courses"), ["ART:1", "ARTS:1", "CPSC:4"]);
-  assert.deepEqual(labels("cpsc courses"), ["CPSC217", "CPSC219", "CPSC502B", "CPSC599.01"]);
-  assert.deepEqual(labels("courses ar"), ["ART:1", "ARTS:1"]);
-});
-
-test("'no prerequisites' lists only the free courses, alone or with a subject", () => {
-  const free = { ...ix, free: { term: "Winter 2027", subjects: { ART: ix.subjects.ART, CPSC: ix.subjects.CPSC.slice(0, 1) } } };
-  const of = (q: string) => findCourses(free, q).hits.map((h) => ("count" in h ? `${h.subject}:${h.count}` : h.subject + h.number));
-  for (const q of ["no prerequisites", "courses no prereqs", "Without prerequisite"]) assert.deepEqual(of(q), ["ART:1", "CPSC:1"], q);
-  assert.deepEqual(of("cpsc courses no prerequisites"), ["CPSC217"]);
-  assert.deepEqual(of("cpsc courses"), ["CPSC217", "CPSC219", "CPSC502B", "CPSC599.01"]);
-  assert.deepEqual(labels("no prereqs"), []); // an index without the list
 });
 
 test("a course has seats left only when every kind of section has an open one", () => {
@@ -56,16 +19,6 @@ test("a course has seats left only when every kind of section has an open one", 
 
 test("past terms group by season", () => {
   assert.equal(seasons(["Fall 2024", "Winter 2025", "Fall 2025"]), "Fall 2024, 2025 · Winter 2025");
-});
-
-test("place searches list no course", () => {
-  for (const q of ["", "ict 114", "110", "es", "ar", "coffee msc", "drawing", "intro", "art parkade", "cpsc 219 lab"]) assert.deepEqual(labels(q), [], q);
-});
-
-test("no subject code is a building code, so a subject on top never hides a building", () => {
-  const data = (f: string) => JSON.parse(readFileSync(new URL("../../../data/" + f, import.meta.url), "utf8"));
-  const subjects = new Set<string>(data("courses.json").courses.map((c: { subject: string }) => c.subject));
-  assert.deepEqual(data("campus.json").buildings.map((b: { id: string }) => b.id.toUpperCase()).filter((id: string) => subjects.has(id)), []);
 });
 
 test("section times, with dates off the regular session and the place off main campus", () => {
@@ -122,8 +75,6 @@ test("class load: main campus classes per half hour, on the dates and week days 
   const dates = { formatVersion: 1 as const, source: "", fetched: "", credits: [], covers: ["2027-01-01", "2027-04-30"] as [string, string], closures: [{ from: "2027-01-11", name: "x" }], breaks: [], terms: [] };
   assert.equal(classesNow(load, dates, "2027-01-11", 9 * 60 + 10), null);
   assert.equal(classesNow(load, dates, "2027-01-13", 9 * 60 + 10)!.now, 1);
-  assert.equal(findCourses(ix, "courses").all, true);
-  assert.equal(findCourses(ix, "cpsc courses").all, undefined);
 });
 
 test("a course's outlines go by term, newest first, each link once", () => {

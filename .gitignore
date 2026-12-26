@@ -30,6 +30,7 @@ data/floor_png
 
 # baked by viewer/bake/courses.ts
 data/course_index.json
+data/course_topics.json
 data/subjects
 # baked by viewer/bake/osm.ts
 data/osm

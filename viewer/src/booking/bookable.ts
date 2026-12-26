@@ -1,6 +1,8 @@
 // The library's bookable rooms and items in the viewer (data/bookable_rooms.json, made by match.ts at bake time): loaded
 // once, found by name in search, and their rings inset for the shown floor's blocks (tints.ts). No three.js or React, so it tests under node.
-import { termScore, words } from "../map/places/match.ts";
+import { readConditions } from "../map/places/query/conditions.ts";
+import { termScore, words } from "../map/places/query/match.ts";
+import { FILLER } from "../map/places/query/rank.ts";
 import type { Bookable, BookableRoom, Item } from "./match.ts";
 
 export type { Bookable, BookableRoom, Item };
@@ -21,10 +23,17 @@ export const itemsIn = (d: Bookable, r: BookableRoom) => r.items.map((eid) => d.
 /** Words that list every item: the Book a room chip searches the first. */
 export const LIST = ["bookable", "workroom", "reserve"].map((w) => [w]);
 
+/** Words for a room of any kind, beside how many it is for. */
+const ROOM = new Set(["book", "group", "meeting", "room", "rooms", "space", "study"]);
+
 /** The items q names: every query word starts a word of the item's name or its group's ("211C", "Mac30201", "VR Studio",
  *  "virtual reality"), or names them all ("bookable", "workroom"). A word may be its building instead ("EEEL workroom"),
- *  but not every word: "TFDL" alone names no item. Best match first: "211C" before "211B (Screen Casting…)". */
+ *  but not every word: "TFDL" alone names no item. Best match first: "211C" before "211B (Screen Casting…)".
+ *  "study room for 8" lists the workrooms and meeting rooms for so many, the smallest first; not one for a use of its own, as the VR Studio. */
 export function findItems(d: Bookable, q: string): Item[] {
+  const c = readConditions(q), { seats } = c;
+  if (seats) return c.near || !words(c.q).every((t) => ROOM.has(t) || FILLER.has(t)) ? []
+    : d.items.filter((i) => (i.capacity ?? 0) >= seats && /rooms$/i.test(d.groups[i.gid]?.name)).sort((a, b) => a.capacity! - b.capacity!);
   const terms = words(q);
   if (!terms.length) return [];
   const hits: [Item, number][] = [];

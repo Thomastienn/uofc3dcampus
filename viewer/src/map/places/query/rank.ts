@@ -35,9 +35,11 @@ const WITHIN: Record<Entry["rank"], number> = { building: 0, place: 0, unit: 0, 
 /** Closest matches (loose): a query word matched counts for more than how well any one matches. */
 const TERM = 20;
 
-/** Query words that need not match: "washroom in es", "room 110", "where is the library", "admin building", "where can i eat late". */
-const FILLER = new Set(("a an and any are at bldg building by campus can closest do find for from get go how i in is me my near nearest of on or "
-  + "rm room the there to uofc ucalgary what whats where wheres best cheap free good late looking need now open place places should some somewhere spot spots today tonight want with").split(" "));
+/** Query words that need not match: "washroom in es", "room 110", "where is the library", "when does the library close on sunday", "admin building", "where can i eat late". */
+export const FILLER = new Set(("a an and any are at bldg building by campus can closest do does find for from get go here how i in is me my near nearby nearest of on or "
+  + "rm room the there to uofc ucalgary what whats when where wheres best cheap free good looking need place places should some somewhere spot spots stuff things want with "
+  + "am be been could department dept faculty has have im its ive our please school that this us we which who will would you your " // not "it": "it help"
+  + "close closes closing hours late night now open opening opens today tomorrow tonight weekend monday tuesday wednesday thursday friday saturday sunday").split(" "));
 
 const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const FLOOR = /\b(?:(?:floor|level)\s*([bgmp]?\d{1,2})|([bgmp]?\d{1,2})(?:st|nd|rd|th)?\s*(?:floor|level)|(basement))\b/;
@@ -85,7 +87,8 @@ export function score(e: Entry, query: Query, typos = 0, loose = false): number 
     if (g && Math.max(best(t, e.tags, typos, false), best(t, e.said, 0, false)) >= best(t, e.keys, typos, runs)) (s = g >= EXACT && (e.rank === "place" || (e.rank === "minor" && !loose)) ? g + TAG_WHOLE : g - TAG_PENALTY), (kind ||= !filler);
     else if (s) named.push(t);
     if (s > 0 && !filler) own = true;
-    if (s > 0 || c > 0) (sum += Math.max(s, c - CONTEXT_PENALTY)), (matched += filler ? 0 : 1);
+    // "building" only breaks a tie: "st building" is Science Theatres, not the unit "Storage and processing building"
+    if (s > 0 || c > 0) (sum += Math.max(s, c - CONTEXT_PENALTY) / (filler && t === "building" ? EXACT : 1)), (matched += filler ? 0 : 1);
     else if (!filler && !loose) return 0;
   }
   if (!own) return loose || beside || !sum ? 0 : Math.max(0.5, sum + WITHIN[e.rank]) * CONTEXT_ONLY;
@@ -96,3 +99,9 @@ export function score(e: Entry, query: Query, typos = 0, loose = false): number 
 
 /** Whether a score is of a thing found only by where it is. */
 export const onlyWithin = (s: number) => s < 1;
+
+/** Whether every word of the query is a whole word of what e is called, is or is in: "work out" starts Outdoor Centre, and is not said by it. */
+export function wholly(e: Entry, { terms }: Query): boolean {
+  const all = [...e.keys, ...e.tags, ...e.said, ...e.context, e.line ?? [], e.beside ?? []];
+  return terms.every((t) => FILLER.has(t) || best(t, all, 0, true) >= EXACT);
+}

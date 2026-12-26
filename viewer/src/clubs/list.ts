@@ -1,7 +1,8 @@
 // The student clubs (data: scripts/fetch_clubs.py; the notices' job reads them again each day, notices/feed.ts): every one seen in the
 // last year, and what search finds of them. Those with a room are places too (data/places.json, kind "club").
 import { loadNotices } from "../campus/facts/facts.ts";
-import { termScore, words } from "../map/places/match.ts";
+import { termScore, words } from "../map/places/query/match.ts";
+import { meaningFinder, type Meant, type Vectors } from "../map/places/query/meaning.ts";
 
 /** seen: the month of the last Clubs Week or event that names it; place: its name in data/places.json, when a page gives it a room. */
 export interface Club { name: string; seen: string; place?: string }
@@ -51,8 +52,20 @@ export function findClubs<T extends { name: string }>(clubs: T[], q: string): { 
   }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s || a.c.name.length - b.c.name.length);
   return { hits: scored.map((x) => x.c), asked: false };
 }
-/** Search's few rows of them, from three letters on: a club with a room is listed there as a place. */
-export const clubRows = (clubs: Club[], q: string) => {
-  const { hits, asked } = findClubs(clubs, q);
-  return { asked, hits: q.trim().length < 3 ? [] : hits.filter((c) => !c.place).slice(0, KEPT) };
-};
+/** What a name or a search says besides "a club here". */
+const own = (s: string) => words(s.replace(/\b(?:university of calgary|u of c|calgary)\b/gi, " ")).filter((t) => !ANY.includes(t)).join(" ");
+/** A club is a guess from SURE, or from ASKED when the search asks for one; at most TWO, the second at most GAP under the first. */
+const SURE = 0.65, ASKED = 0.5, TWO = 2, GAP = 0.1;
+/** Finds the clubs whose name means about what a query does: "board games" is near the Tabletop Club. */
+export function clubMeanings(clubs: Club[], vectors: Vectors) {
+  const about = meaningFinder(clubs.map((c) => [c.name, own(c.name)]), vectors), by = new Map(clubs.map((c) => [c.name, c]));
+  return (q: string): { hits: Club[]; meant: Meant } | null => {
+    const asked = /\b(?:clubs?|society|societies|team)\b/i.test(q), all = [...about(own(q))].filter(([, { fit }]) => fit >= (asked ? ASKED : SURE)).sort((a, b) => b[1].fit - a[1].fit);
+    return all.length ? { hits: all.filter(([, { fit }]) => fit >= all[0][1].fit - GAP).slice(0, TWO).map(([name]) => by.get(name)!), meant: { fit: all[0][1].fit, asked } } : null;
+  };
+}
+/** Search's few rows of them, from three letters on: a club with a room is listed there as a place. meanings: when none is named, those by what q means. */
+export function clubRows(clubs: Club[], q: string, meanings?: ReturnType<typeof clubMeanings>): { asked: boolean; hits: Club[]; meant?: Meant } {
+  const { hits, asked } = findClubs(clubs, q), named = q.trim().length < 3 ? [] : hits.filter((c) => !c.place).slice(0, KEPT);
+  return { asked, hits: named, ...(!asked && !named.length && meanings?.(q)) };
+}

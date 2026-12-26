@@ -12,7 +12,7 @@ export const PREFIX = "campus-";
 export const cacheName = (version: string) => PREFIX + version;
 
 /** Root files the app fetches (files.test.ts checks src for others). Every other root file is bake input left in data/. */
-export const ROOT = ["/index.html", "/campus.json", "/clubs.json", "/layout.json","/amenities.json", "/places.json", "/osm_facts.json", "/building_info.json", "/dining.json", "/academic_dates.json", "/parking.json", "/parking_seen.json", "/loops.json", "/stars.json", "/transit_timetable.json", "/models.json", "/marks.json","/osm.json", "/props.json", "/shutters.json", "/doors.json", "/party_walls.json", "/room_facts.json", "/course_index.json", "/programs.json", "/class_buildings.json", "/busy.json", "/pass.json", "/bookable_rooms.json"];
+export const ROOT = ["/index.html", "/campus.json", "/clubs.json", "/layout.json","/amenities.json", "/places.json", "/osm_facts.json", "/building_info.json", "/dining.json", "/academic_dates.json", "/parking.json", "/parking_seen.json", "/loops.json", "/stars.json", "/transit_timetable.json", "/models.json", "/marks.json","/osm.json", "/props.json", "/shutters.json", "/doors.json", "/party_walls.json", "/room_facts.json", "/course_index.json", "/course_topics.json", "/needs_manual.json", "/word_vectors.bin", "/programs.json", "/class_buildings.json", "/busy.json", "/pass.json", "/bookable_rooms.json"];
 /** Folders the app fetches from; raster_fit_check/ is a bake debug picture. */
 const DIRS = /^\/(assets|bin|clouds|enrolment|floors|found|graph|floor_png|images|interiors|models|osm|parking_seen_years|subjects)\//;
 
@@ -22,8 +22,8 @@ export const kept = (path: string) => ROOT.includes(path) || DIRS.test(path);
 /** The file a page load of `path` gets: only "/" is the app, the plain pages (src/pages/) come from the network. */
 export const pageFile = (path: string) => (path === "/" ? "/index.html" : path);
 
-/** What only an opened building, a Graphics level above Very low or Explore asks for. */
-const ASKED = /^\/(props\.json|bin\/(.+\.floors|feet|footing|scenery|under)\.bin|assets\/draco_.+)$/;
+/** What only an opened building, a Graphics level above Very low, Explore or a search asks for. */
+const ASKED = /^\/((props|course_topics|needs_manual)\.json|word_vectors\.bin|bin\/(.+\.floors|feet|footing|scenery|under)\.bin|assets\/draco_.+)$/;
 /** High's own (map/ground/kerb/ and grown/), megabytes: like the models, saved only once it is fetched. */
 const HIGH = /^\/(bin\/(kerbs|stands)\.bin|assets\/bark-.+)$/;
 const campus = (m: Manifest) => Object.keys(m.files).filter((p) => (ROOT.includes(p) || /^\/(assets|bin)\//.test(p)) && !HIGH.test(p));

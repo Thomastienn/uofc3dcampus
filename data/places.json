@@ -248,6 +248,30 @@
    "read": "2026-12-18"
   },
   {
+   "what": "Environment, Health and Safety room",
+   "source": "UCalgary Environment, Health and Safety: \"Physical Plant - B1 010\"",
+   "url": "https://www.ucalgary.ca/risk/environment-health-safety/contact-us",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "Research Services floor",
+   "source": "UCalgary Research Services: \"MacKimmie Tower (MT), 6th Floor\"",
+   "url": "https://research.ucalgary.ca/research-services/contact",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "Lab NEXT floor",
+   "source": "UCalgary Libraries: Makerspace",
+   "url": "https://library.ucalgary.ca/services/makerspace",
+   "read": "2026-12-26"
+  },
+  {
+   "what": "Residence laundry rooms",
+   "source": "UCalgary Residence Services: Laundry",
+   "url": "https://www.ucalgary.ca/ancillary/residence/current-residents/services/laundry",
+   "read": "2026-12-26"
+  },
+  {
    "what": "Clubs East and Clubs West",
    "source": "Students' Union, UCalgary: Clubs Manual 2026-2027",
    "url": "https://su.ucalgary.ca/wp-content/uploads/2026/08/SU-Clubs-Manual-2026-2027.v.1.2.pdf",
@@ -1354,6 +1378,18 @@
    "source": "Gallagher Library"
   },
   {
+   "id": "lab-next-makerspace-tfdl",
+   "name": "Lab NEXT (makerspace)",
+   "kind": "service",
+   "b": "TFDL",
+   "floorId": "TFDL/F03",
+   "room": null,
+   "x": 3.2,
+   "z": 63.8,
+   "precision": "building",
+   "source": "Lab NEXT floor"
+  },
+  {
    "id": "student-success-centre-tfdl",
    "name": "Student Success Centre",
    "kind": "service",
@@ -1460,6 +1496,30 @@
    "z": 114.9,
    "precision": "room",
    "source": "Campus Print Shop room"
+  },
+  {
+   "id": "environment-health-and-safety-pp",
+   "name": "Environment, Health and Safety",
+   "kind": "service",
+   "b": "PP",
+   "floorId": "PP/FB1",
+   "room": "010",
+   "x": -912.0,
+   "z": 338.6,
+   "precision": "room",
+   "source": "Environment, Health and Safety room"
+  },
+  {
+   "id": "research-services-mt",
+   "name": "Research Services",
+   "kind": "service",
+   "b": "MT",
+   "floorId": "MT/F06",
+   "room": null,
+   "x": 78.9,
+   "z": 58.3,
+   "precision": "building",
+   "source": "Research Services floor"
   },
   {
    "id": "students-union-office-msc",
@@ -1608,6 +1668,123 @@
    "z": 209.7,
    "precision": "point",
    "source": "Campus map points"
+  },
+  {
+   "id": "residence-laundry-room-aurora-hall",
+   "name": "Residence laundry room (Aurora Hall)",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -289.0,
+   "z": 337.5,
+   "precision": "building",
+   "source": "Residence laundry rooms",
+   "note": "Room AU-107, for residents"
+  },
+  {
+   "id": "residence-laundry-room-cascade-hall",
+   "name": "Residence laundry room (Cascade Hall)",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -521.1,
+   "z": 222.2,
+   "precision": "building",
+   "source": "Residence laundry rooms",
+   "note": "Room CD-021, for residents"
+  },
+  {
+   "id": "residence-laundry-room-crowsnest-hall",
+   "name": "Residence laundry room (Crowsnest Hall)",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -350.6,
+   "z": -129.2,
+   "precision": "building",
+   "source": "Residence laundry rooms",
+   "note": "Room CR-141, for residents"
+  },
+  {
+   "id": "residence-laundry-room-glacier-hall",
+   "name": "Residence laundry room (Glacier Hall)",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -419.2,
+   "z": 261.2,
+   "precision": "building",
+   "source": "Residence laundry rooms",
+   "note": "Rooms GL-207 and GL-233, for residents"
+  },
+  {
+   "id": "residence-laundry-room-international-house",
+   "name": "Residence laundry room (International House)",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -202.1,
+   "z": 206.2,
+   "precision": "building",
+   "source": "Residence laundry rooms",
+   "note": "Rooms IH-233 and IH-533, for residents"
+  },
+  {
+   "id": "residence-laundry-room-kananaskis-hall",
+   "name": "Residence laundry room (Kananaskis Hall)",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -335.1,
+   "z": 294.7,
+   "precision": "building",
+   "source": "Residence laundry rooms",
+   "note": "One on each floor, for residents"
+  },
+  {
+   "id": "residence-laundry-room-olympus-hall",
+   "name": "Residence laundry room (Olympus Hall)",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -401.5,
+   "z": 330.8,
+   "precision": "building",
+   "source": "Residence laundry rooms",
+   "note": "Rooms OL-137 and OL-220, for residents"
+  },
+  {
+   "id": "residence-laundry-room-rundle-hall",
+   "name": "Residence laundry room (Rundle Hall)",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -194.1,
+   "z": 330.5,
+   "precision": "building",
+   "source": "Residence laundry rooms",
+   "note": "One on each floor, for residents"
+  },
+  {
+   "id": "residence-laundry-room-yamnuska-hall",
+   "name": "Residence laundry room (Yamnuska Hall)",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -504.1,
+   "z": 323.7,
+   "precision": "building",
+   "source": "Residence laundry rooms",
+   "note": "Room YA-015, for residents"
   },
   {
    "id": "it-support-centre-ms",

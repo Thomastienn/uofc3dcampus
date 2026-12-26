@@ -1,0 +1,162 @@
+// Everything search can list (search.ts): each building, unit inside one, loaded room, elevator, map place (poi.ts, map/places/places.ts) and water point,
+// with its names, category words and context (rank.ts Entry). A kind's category words are WORDS in map/places/places.ts and map/places/amenities.ts.
+import type { Room } from "../../../campus/floors";
+import type { Built, BuiltFloor, CampusScene } from "../../../campus/scene";
+import { factOf, osmNames, searchWords, type OsmFacts } from "../../../campus/facts/osmFacts.ts";
+import { capacity, typeLabel, type RoomFacts } from "../../../campus/facts/roomFacts.ts";
+import { siteOf } from "../../../campus/sites.ts";
+import type { Found } from "../../../findings/found.ts";
+import { spotRef } from "../../../findings/spots.ts";
+import type { Hit, PoiRef, RoomRef, Spot } from "../../../ui/store.ts";
+import { ALL_GENDER, microwaveRef, pointRef, washroomCredits, washroomNote, washroomNotes, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "../amenities.ts";
+import { liftRef, LIFT_WORDS } from "../lifts.ts";
+import { BESIDE_WORDS, BUILDING_NAMES, BUILDING_UNITS, PLACE_NAMES, PLACE_WORDS, SERVICE_WORDS, TRANSIT_WORDS, UNIT_NAMES, UNIT_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "../places.ts";
+import { words } from "./match.ts";
+import { SMALL } from "./meaning.ts";
+import { floorKey, type Entry } from "./rank.ts";
+
+/** A kind ofKind lists: washrooms (allGender: only those a source says are), water, microwaves, train stations, bus stops, benches, or a kind of place. */
+export type NearKind = "washroom" | "allGender" | "water" | "microwave" | "station" | "stop" | "bench" | PlaceKind;
+
+/** Each kind's category words, e.g. cafe: food, eat, lunch, coffee, cafe, as words (match.ts). */
+const TAGS: Record<string, string[][]> = {};
+for (const [w, ks] of Object.entries(KIND_WORDS)) for (const k of ks) (TAGS[k] ??= []).push(words(w));
+for (const [w, a] of Object.entries(AMENITY_WORDS)) (TAGS[a] ??= []).push(words(w));
+for (const [k, ws] of Object.entries({ ...TRANSIT_WORDS, elevator: LIFT_WORDS })) TAGS[k] = ws.map(words);
+/** Every word that names a kind of place. */
+const KINDS = new Set(Object.values(TAGS).flat(2));
+export const isKind = (word: string) => KINDS.has(word) || KINDS.has(word.replace(/s$/, ""));
+/** q names a kind of place and nothing else: "lift" is the elevators, not a "place to lift". */
+export const kindOnly = (q: string) => words(q).every((w) => SMALL.has(w) || isKind(w));
+/** Kinds people look for by kind or not at all: by name they go under everything else. */
+const MINOR = new Set<string>(["door", "bench", "bike", "loop", "stop", "count", "study", "art", "emergency", "club"]); // a club: "computer science" is the department first
+
+/** One thing search can list. make: its result, d how far it is (amenities.ts away). id: its building, for a building and for a unit inside
+ *  one, which lists as its building, once; for an elevator, once for all its floors. site: the campus it is on, when not the main one. */
+export interface Item extends Entry { x: number; z: number; make: (d: string) => Hit; id?: string; site?: string; seats?: number }
+
+/** "Hotchkiss Brain Institute, main office" is HBI too; "" for a name of one or two words. */
+const initials = (unit: string) => unit.replace(/,.*/, "").match(/(?<!['’\p{L}\p{N}])(?!(?:and|at|for|in|of|the)\b)\p{L}/giu)?.join("").replace(/^..?$/, "").toLowerCase() ?? "";
+
+/** A name without where it is: "Starbucks (Yamnuska Hall)", "Help phone, Olympic Oval". */
+function split({ name, spotId, kind }: PoiRef): [name: string, where: string] {
+  if (kind === "count") return ["", name]; // "Outside, between Administration and Science A"
+  const where = spotId && kind === "emergency" ? /, .*$/ : /\s*\([^)]*\)/g;
+  return [name.replace(where, "") || name, (name.match(where) ?? []).join(" ")];
+}
+
+/** The list, and what fills it: its sources come in one by one as the map loads. */
+export function campusPool(campus: CampusScene) {
+  /** Map places search finds (poi.ts), filled as the map and the models load; one per kind, name and spot. */
+  const places: PoiRef[] = [], seen = new Set<string>();
+  let amenities: Amenities | null = null, notes = new Map<string, string>(), noteCredits: ReturnType<typeof washroomCredits> = new Map();
+  /** Units inside each building, by building id (campus/facts/facts.ts). */
+  let inside: Record<string, string[] | undefined> = {};
+  /** What OpenStreetMap says of places, washrooms and buildings: found by it too ("vegan", "changing table"). */
+  let osm: OsmFacts | null = null, spots: NonNullable<Found["spots"]> = [];
+  const said = (t?: Record<string, string>) => (t ? searchWords(t).map(words) : []);
+  /** What each room is, by "<building> <ROOM>": "lecture theatre", "computer lab". */
+  let types: Record<string, RoomFacts | undefined> = {};
+
+  const ref = (b: Built, f: BuiltFloor, r: Room): RoomRef =>
+    ({ b: b.id, bName: b.name, f: f.id, level: f.level, room: r[0], ...(r[4] && { note: washroomNote(notes, b.id, r[0]), credit: noteCredits.get(`${b.id} ${r[0]}`) }) });
+
+  /** Everything search can list, built again only when buildings, places or amenities come in: search scores ~20k rooms
+   *  on every key press. */
+  let entries: Item[] = [], stamp = "", codes = new Set<string>();
+  function pool(): Item[] {
+    const bs = [...campus.buildings()], now = `${bs.length}|${places.length}|${!!amenities}|${!!osm}|${spots.length}|${Object.keys(inside).length}|${Object.keys(types).length}`;
+    if (now === stamp) return entries;
+    (stamp = now), (entries = []);
+    const add = (e: Omit<Item, "said"> & { said?: string[][] }) => entries.push({ said: [], ...e });
+    codes = new Set(bs.map((b) => b.id.toLowerCase()));
+    const microwaves = new Map(amenities?.microwave.map((m) => [m.b, m.note]));
+    // a unit that is a place already (Student Success Centre, with its room) lists as that place only
+    const placed = new Set(places.map((p) => words(p.name).join(" ")));
+    /** What a building is called, as where the things in it are: "starbucks mac hall". */
+    const called = new Map(bs.map((b) => [b.id, [b.id, b.name, ...(BUILDING_NAMES[b.id] ?? [])].map(words)]));
+    for (const b of bs) {
+      const [x, z] = b.entry.center, mw = microwaves.get(b.id), site = siteOf(b.id), inB = called.get(b.id)!, facts = osm?.buildings[b.id]?.tags;
+      // its campus too: "foothills" lists the Foothills buildings
+      add({ rank: "building", id: b.id, site, x, z, keys: [b.id, b.name, ...(site ? [site] : []), ...(BUILDING_NAMES[b.id] ?? []), ...osmNames(facts)].map(words), tags: mw ? TAGS.microwave : [], said: said(facts), context: [],
+        make: (d) => ({ id: b.id, name: b.name, sub: [b.id, site, mw && `Microwaves · ${mw}`].filter(Boolean).join(" · ") + d }) });
+      for (const u of [...(inside[b.id] ?? []), ...(BUILDING_UNITS[b.id] ?? [])]) if (!placed.has(words(u).join(" ")))
+        add({ rank: "unit", id: b.id, site, x, z, keys: [u, u.toLowerCase(), ...(UNIT_NAMES[u] ?? []), initials(u)].map(words), // in lower case McCaig is one word
+          tags: (UNIT_WORDS[u] ?? []).map(words), context: inB, make: (d) => ({ id: b.id, name: b.name, sub: `${b.id} · ${u}${d}` }) });
+      // its building is its context: "craigie 110" and "chc 110" find the room, "110" every 110, "craigie" lists the rooms last
+      for (const f of b.floors) for (const r of f.rooms) {
+        const at = `${b.id} ${r[0]}`, wc = r[4] ? osm?.washrooms[at]?.tags : undefined, fact = types[`${b.id} ${r[0].toUpperCase()}`], type = fact && typeLabel(fact), seats = fact && capacity(fact);
+        const lecture = !!type && /theatre/i.test(type), kind = lecture ? "Lecture theatre" : type;
+        // a theatre on two floors is on both plans: two rows, each saying which way in it is
+        const on = kind ? b.floors.filter((o) => o.rooms.some((q) => q[0] === r[0])) : [], tier = on.length > 1 && (f === on[0] ? "Lower level" : f === on.at(-1) ? "Upper level" : "Middle level");
+        const wcNote = r[4] ? washroomNote(notes, b.id, r[0]) : undefined;
+        const note = wcNote ? wcNote + (wc?.changing_table === "yes" ? " · changing table" : "") : kind && [tier, kind, seats && `${seats} seats`].filter(Boolean).join(" · ");
+        add({ rank: "room", site, floor: floorKey(f.level), x: r[1], z: r[2], seats, keys: [r[0], ...osmNames(wc)].map(words), said: said(wc), context: inB,
+          tags: r[4] ? [...TAGS.washroom, ...(notes.has(at) ? [words(wcNote!)] : []), ...(wcNote === ALL_GENDER ? [words("gender neutral"), words("unisex")] : [])] : kind ? [words(kind)] : [],
+          make: (d) => ({ ...ref(b, f, r), ...(note && { note: note + d }) }) });
+      }
+    }
+    for (const b of bs) for (const f of [...b.floors].sort((a, c) => Math.abs(a.y) - Math.abs(c.y))) for (const [x, z, n] of f.lifts ?? []) // the ground floor first: the one listed when no floor is asked for
+      add({ rank: "minor", id: `${b.id}/lift/${n}`, site: siteOf(b.id), floor: floorKey(f.level), x, z, keys: [], tags: TAGS.elevator, context: called.get(b.id)!,
+        make: (d) => { const p = liftRef(b, f, [x, z], b.floors.filter((o) => o.lifts?.some((l) => l[2] === n)).map((o) => o.level)); return { ...p, sub: p.sub + d }; } });
+    // a place's sub starts with what it is: "Café", "Bus stop 5408", "Parking", "Public art"
+    // the rest of its sub is context: "coffee msc" from "Café · MSC floor 01", "bus 20" from "Bus stop 5408 · Routes 9, 20"
+    const addPlace = (p: PoiRef, sub = (d: string) => p.sub + d) => {
+      const [name, where] = split(p), kind = p.sub.split(" · ")[0], facts = factOf(osm, p)?.tags, [b, level] = p.floorId?.split("/") ?? [p.within];
+      add({ rank: MINOR.has(p.kind) || kind === "Campus service" ? "minor" : "place", site: siteOf(b ?? null), floor: level && floorKey(level.slice(1)), x: p.x, z: p.z,
+        keys: [name, ...(PLACE_NAMES[name] ?? []), ...osmNames(facts)].map(words), said: said(facts), beside: BESIDE_WORDS[p.placeId ?? ""], context: [words(where), ...(called.get(b ?? "") ?? [])],
+        line: words(p.kind === "emergency" && p.spotId ? p.sub.split(" · ")[1] ?? "" : p.sub), // not an AED's "by the elevator"
+        tags: [words(kind), ...(TAGS[p.kind] ?? []), ...[...(PLACE_WORDS[p.placeId ?? ""] ?? []), ...(SERVICE_WORDS[p.placeId ?? ""] ?? [])].map(words),
+          ...(p.kind === "lot" && /hourly|flat rate/i.test(p.sub) ? [words("visitor")] : [])], // paid by the hour or the day: no permit needed
+        seats: p.kind === "study" ? +(/(\d+) seats?\b/.exec(p.sub)?.[1] ?? 0) : undefined,
+        make: (d) => ({ ...p, sub: sub(d) }) });
+    };
+    // a loop's own length is there already: a second one would read as its length too
+    for (const p of [...places, ...(amenities?.points ?? []).map(pointRef)]) addPlace(p, p.path && (() => p.sub));
+    const homes = new Map(spots.length ? bs.map((b) => [b.id, { id: b.id, center: b.entry.center, floors: b.floors }]) : []);
+    for (const s of spots) {
+      const p = spotRef(s, homes.get(s.building ?? ""));
+      if (p) addPlace(p);
+    }
+    for (const w of amenities?.water ?? []) addPlace(waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined));
+    return entries;
+  }
+
+  /** Every loaded room and place of these kinds, as search lists them but with no distance: what Nearest ranks by the walk. */
+  function ofKind(kinds: NearKind[]): Spot[] {
+    const bs = [...campus.buildings()], has = (k: NearKind) => kinds.includes(k);
+    const washrooms = has("washroom") || has("allGender") ? bs.flatMap((b) => b.floors.flatMap((f) => f.rooms.filter((r) => r[4]).map((r) => ref(b, f, r)))) : [];
+    return [
+      ...(has("washroom") ? washrooms : washrooms.filter((w) => w.note === ALL_GENDER)),
+      ...(has("water") ? (amenities?.water ?? []).map((w) => waterRef(w, w.floorId ? campus.floor(w.floorId)?.level : undefined)) : []),
+      ...(has("microwave") ? bs.flatMap((b) => (amenities?.microwave ?? []).filter((m) => m.b === b.id).map((m) => microwaveRef(b, b.entry.center, m.note))) : []),
+      ...(has("bench") ? (amenities?.points ?? []).filter((p) => p.kind === "bench").map(pointRef) : []),
+      ...places.filter((p) => has(p.kind as NearKind)),
+    ];
+  }
+
+  return {
+    ref,
+    pool,
+    /** Whether a word is a building's whole code. */
+    isCode: (word: string) => codes.has(word),
+    ofKind,
+    /** OSM maps some places twice, and the models may add theirs again: one per kind, name, spot and floor. */
+    add: (ps: PoiRef[]) => {
+      for (const p of ps) {
+        const k = `${p.kind}|${p.name}|${Math.round(p.x)},${Math.round(p.z)}|${p.floorId ?? ""}`;
+        if (!seen.has(k)) seen.add(k), places.push(p);
+      }
+    },
+    /** data/amenities.json; without it washrooms still list, with no gender. */
+    setAmenities: (a: Amenities) => void ((amenities = a), (notes = washroomNotes(a)), (noteCredits = washroomCredits(a))),
+    /** data/building_info.json's units by building id; without it buildings are found by name only. */
+    setInside: (by: Record<string, string[] | undefined>) => void (inside = by),
+    /** AEDs, help phones and street counts (findings/spots.ts), once search is first used. */
+    setSpots: (s: typeof spots) => void (spots = s),
+    /** data/room_facts.json; without it rooms are found by number only. */
+    setRooms: (r: typeof types) => void (types = r),
+    /** data/osm_facts.json; without it things are found by their names and kinds only. */
+    setOsm: (o: OsmFacts) => void (osm = o),
+  };
+}

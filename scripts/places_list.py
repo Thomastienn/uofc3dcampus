@@ -8,10 +8,11 @@ A place is (name, kind, building or None, floor level or None, printed room or N
 Position, used when no room matches the floor plans:
   ("map", layer, point name, text its DETAILS must contain)  UCalgary interactive map, fetched live
   ("osm", "n123" or "w123")                                   OpenStreetMap element, fetched live
-  ("ll", lat, lon, source key)                                coordinates a page prints
+  ("ll", lat, lon, source key)                                coordinates a page prints, or the middle of a residence (LAUNDRY)
 The source key is the page that states the building, floor or room.
 """
 
+from campus_places import RESIDENCES, middle
 from places_clubs import CLUB_ABOUT, CLUB_SOURCES, CLUBS, CLUBS_READ
 
 UC = "https://www.ucalgary.ca"
@@ -23,6 +24,7 @@ DTC = f"{UC}/downtown-campus"
 PAGES_READ = "2026-12-02"
 READ_LATER = {**{k: "2026-12-03" for k in ("gmaps", "printshop", "skate", "commitments")},  # pages added after the first reading
               **{k: "2026-12-18" for k in ("collections", "sensory", "kinstudy", "treadmills")},
+              **{k: "2026-12-26" for k in ("ehs", "research", "labnext", "laundry")},
               **{k: CLUBS_READ for k in CLUB_SOURCES}}
 LIVE = ("map", "osm", "study")  # read again on each run of fetch_places.py
 # key -> (what, source, url). A place's "source" is the "what" of its credit.
@@ -89,6 +91,13 @@ SOURCES = {
                  "https://active-living.ucalgary.ca/about-us/study-spaces"),
     "treadmills": ("Treadmill desks across campus", "UCalgary News, October 1, 2026: Treadmill desks bring movement to study spaces",
                    "https://news.ucalgary.ca/news/treadmill-desks-bring-movement-study-spaces"),
+    "ehs": ("Environment, Health and Safety room", "UCalgary Environment, Health and Safety: \"Physical Plant - B1 010\"",
+            f"{UC}/risk/environment-health-safety/contact-us"),
+    "research": ("Research Services floor", "UCalgary Research Services: \"MacKimmie Tower (MT), 6th Floor\"",
+                 "https://research.ucalgary.ca/research-services/contact"),
+    "labnext": ("Lab NEXT floor", "UCalgary Libraries: Makerspace", "https://library.ucalgary.ca/services/makerspace"),
+    "laundry": ("Residence laundry rooms", "UCalgary Residence Services: Laundry",
+                f"{UC}/ancillary/residence/current-residents/services/laundry"),
     **CLUB_SOURCES,
 }
 
@@ -113,6 +122,13 @@ def poi(name, layer_name, b=None, kind="gym"):
 def room(name, kind, b, level, number, source, at=None):
     return (name, kind, b, level, number, at, source)
 
+
+# name -> (residence, its laundry rooms as the page numbers them). A residence has no floor plan here, so its laundry is put at the
+# middle of the hall. Not at the hall's ("osm", id): osm_facts.py would then give the laundry the hall's tags, and its source would be OSM.
+LAUNDRY = {f"Residence laundry room ({RESIDENCES[hall]})": (hall, rooms) for hall, rooms in (
+    ("AU", "Room AU-107"), ("CD", "Room CD-021"), ("CR", "Room CR-141"), ("GL", "Rooms GL-207 and GL-233"),
+    ("IH", "Rooms IH-233 and IH-533"), ("KA", "One on each floor"), ("OL", "Rooms OL-137 and OL-220"),
+    ("RU", "One on each floor"), ("YA", "Room YA-015"))}
 
 PLACES = [
     # MacEwan Hall / MacEwan Student Centre
@@ -204,6 +220,7 @@ PLACES = [
     room("Doucette Library", "service", "EDC", "03", "370", "doucette"),
     room("Gallagher Library", "service", "ES", "01", "170", "gallagher",
          ("map", "Library_Points", "Gallagher Library", "")),
+    room("Lab NEXT (makerspace)", "service", "TFDL", "03", None, "labnext"),
     # student services
     room("Student Success Centre", "service", "TFDL", "03", None, "success"),
     room("Enrolment Services", "service", "HNSC", "2", "220", "registrar"),
@@ -214,6 +231,8 @@ PLACES = [
     room("Life Design Hub", "service", "MSC", "01", "171", "career"),
     room("Campus Security", "service", "MSC", "02", "260", "unicard"),
     room("Campus Print Shop", "service", "EDT", "B1", "03", "printshop"),  # the plans print basement rooms with two digits
+    room("Environment, Health and Safety", "service", "PP", "B1", "010", "ehs"),
+    room("Research Services", "service", "MT", "06", None, "research"),
     service("Students' Union Office", "Students' Union Office", b="MSC", level="02", room="251"),
     service("Info Centre / Lost & Found", "Info Centre / Lost & Found", b="MSC", level="02", room="281"),
     service("SU Health and Dental Plan Office", "SU Health and Dental Office", b="MSC", level="03", room="352"),
@@ -228,6 +247,7 @@ PLACES = [
      ("map", "Food_Services_Points", "Campus Food Hub", ""), "foodhub"),
     service("Campus Service Centre: Unicard, parking (International House)", "Parking & Transportation Services",
             source="unicard"),
+    *[(name, "service", None, None, None, ("ll", *middle(hall), "laundry"), "laundry") for name, (hall, _) in LAUNDRY.items()],
     service("IT Support Centre", "IT Support Centre", b="MS", level="07", room="773", source="welcome"),
     service("Sport Medicine Centre", "Sport Medicine Centre", b="KNB", level="01", source="almap"),
     service("University Child Care Centre", "University Child Care Centre"),
@@ -283,6 +303,7 @@ ABOUT = {
     "Treadmill desks (Kinesiology Atrium)": {"note": "Open to everyone, second floor of the atrium (block B by the campus map)"},
     "Treadmill desks (Kinesiology east entrance)": {"note": "Open to everyone, next to the Rex east entrance"},
     "Treadmill desks (Taylor Family Digital Library)": {"note": "On the main and upper floors"},
+    **{name: {"note": f"{rooms}, for residents"} for name, (_, rooms) in LAUNDRY.items()},
     **CLUB_ABOUT,
 }
 

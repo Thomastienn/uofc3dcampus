@@ -5,7 +5,7 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { MapPinned } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, type RefObject } from "react";
+import { Fragment, useDeferredValue, useEffect, useMemo, type RefObject } from "react";
 import { BookHits, useBookHits } from "../../booking/BookHits";
 import { ClubHits, useClubHits } from "../../clubs/ClubHits";
 import { CourseHits, useCourses } from "../../courses/CourseHits";
@@ -17,16 +17,24 @@ import { EventHits, useEventHits } from "../../events/EventHits";
 import type { Listed } from "../../events/events";
 import { HitItem } from "../../map/places/cards/SpotItem";
 import { BUILDING_NAMES } from "../../map/places/places";
+import { readConditions } from "../../map/places/query/conditions";
+import { SURE } from "../../map/places/query/needs";
 import { asksNotices } from "../../notices/list";
 import { NoticeHit } from "../../notices/NoticeHit";
+import { sendMissed } from "../../report/missed";
+import type { Results } from "../../search";
 import { StaffHits, useStaffHits } from "../../staff/StaffHits";
 import type { Person } from "../../staff/staff";
 import { size } from "../Header";
 import { actions, hitKey, isSpot, spotName, type Hit, type UIState } from "../store";
-import { aboveSubject, norm, nothingMatches } from "./results";
+import { aboveSubject, arrange, asksHours, asksKind, failed, norm, nothingMatches, TOP } from "./results";
 
 /** What a result that is no place opens. */
 export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void; onClubs: (q: string) => void }
+
+const NONE: Results = { maybe: [], hits: [] };
+/** A line over the rows it is for. A Text, as a plain label is cut at the row's end. */
+const Over = ({ text }: { text: string }) => <ListItem label={<Text>{text}</Text>} />;
 
 /** Drawn with nothing typed too, showing nothing: it keeps the lists it has read. rows: where the results are; listed: the query they are for;
  *  pending: the query Enter was pressed on before they were. */
@@ -36,15 +44,24 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   // deferred too, so a store update while the campus loads does not score the old query again at once
   // nothing typed: null, or each store write would draw this a second time
   const ds = useDeferredValue(norm(q) ? s : null);
-  const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
-  const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq), notices = asksNotices(dq), clubs = useClubHits(dq);
+  const found = useMemo(() => (norm(dq) ? actions.find(dq) : NONE), [dq, ds]), none = !found.maybe.length && !found.hits.length;
+  const book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq), notices = asksNotices(dq);
+  /** No place has the words, and nothing else was asked for. */
+  const free = none && !events.asked && !dates.asked && !staff.asked && !degrees.first && notices !== "first", clubs = useClubHits(dq, free, s.wording?.vectors), alone = free && !clubs.asked, courses = useCourses(dq, alone, s.wording);
   const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.hint ? 1 : 0) + degrees.hits.length + (degrees.note ? 1 : 0) + (notices ? 1 : 0) + clubs.hits.length + (clubs.asked ? 1 : 0);
-  // no guess at a place while something else is what was asked for, or while a list is still for the old query
-  const guesses = useMemo(() => (norm(dq) && !all.length && !others ? actions.closest(dq) : []), [dq, all, others]);
-  const places = all.length ? all : guesses, hits = places.length + others, spots = places.filter(isSpot).length;
-  const top = courses.subject ? aboveSubject(dq, places.map((h) => (isSpot(h) ? [spotName(h)] : [h.name, ...(BUILDING_NAMES[h.id] ?? [])]))) : 0;
-  /** The list is final: while the campus loads, a better hit may still come. */
-  const sure = !!ds?.allFound;
+  /** Courses match the words as typed, so none is misspelled: "calculus" is no calculator. */
+  const spelled = courses.hits.length > 0 && !courses.weak, guesses = alone && !courses.first;
+  const guess = useMemo(() => (norm(dq) && guesses && s.wording ? actions.guess(dq, !others, !spelled) : NONE), [dq, found, guesses, s.wording, !others, spelled]);
+  // someone's whole name is no need, unless a phrase says it
+  const guessed = staff.whole && (guess.fit ?? 0) < SURE ? NONE : guess, fit = guessed.maybe.length ? guessed.fit ?? 0 : 0;
+  const { maybe, hits: places, asked, why } = none ? guessed : found, hits = maybe.length + places.length + others;
+  /** What Show all on map pins: the guesses, or else what the words match (search.ts closest). */
+  const pinsGuess = maybe.some(isSpot), pins = (pinsGuess ? maybe : places).filter(isSpot).length;
+  const { seats, open } = readConditions(dq), hours = !!open || asksHours(dq);
+  /** How many of the places go above the courses. */
+  const top = courses.subject ? aboveSubject(dq, places.map((h) => (isSpot(h) ? [spotName(h)] : [h.name, ...(BUILDING_NAMES[h.id] ?? [])]))) : asked || asksKind(dq) ? places.length : TOP;
+  /** The list is final: while the campus, or what people need in their own words, loads, a better hit may still come. */
+  const sure = !!ds?.allFound && !!ds.wording;
   // A quick Enter can arrive before the deferred search has committed, or while the campus loads. Never open the previous query's hit.
   useEffect(() => {
     listed.current = sure ? dq : "";
@@ -53,47 +70,61 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
     pending.current = "";
     rows.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.click();
   }, [q, dq, sure]);
+  /** Every list that could still have something is in. */
+  const loaded = !!s.wording?.phrases && !!s.wording.vectors && staff.loaded && events.loaded && courses.loaded && clubs.loaded;
+  // a link's lost place was not typed
+  const missed = sure && loaded && dq === q && !!norm(q) && q !== s.linkMiss && failed(none, others, fit, [courses, clubs]);
+  // only once it has stood a while: half a word finds nothing either
+  useEffect(() => {
+    if (!missed) return;
+    const t = setTimeout(() => sendMissed(q), 2000);
+    return () => clearTimeout(t);
+  }, [q, missed]);
   if (!norm(q)) return null;
-  const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => onPick(x)} />;
-  const courseHits = <CourseHits {...courses} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
-  const eventHits = <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />;
-  const staffHits = <StaffHits hits={staff.hits} hint={staff.hint} onPerson={(p) => (onPerson(p), done())} />;
-  const degreeHits = <DegreeHits {...degrees} onDegree={(d) => (onDegree(d), done())} />;
+  const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => onPick(x)} hours={hours} why={why?.get(hitKey(x))} />;
+  /** Rooms to book with the seats asked for go first, a few. */
+  const booked = seats ? TOP : 0;
+  const lists = {
+    courses: <CourseHits {...courses} q={dq} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />,
+    clubs: <ClubHits {...clubs} onClubs={(c) => (onClubs(c), done())} />,
+    staff: <StaffHits hits={staff.hits} hint={staff.hint} onPerson={(p) => (onPerson(p), done())} />,
+    degrees: <DegreeHits {...degrees} onDegree={(d) => (onDegree(d), done())} />,
+    events: <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />,
+    dates: <DateHits {...dates} onDates={(k) => (onDates(k), done())} />,
+  };
+  const at = arrange({
+    courses: { asked: courses.first, typed: spelled, meant: courses.meant }, clubs: { asked: clubs.asked, typed: clubs.hits.length > 0 && !clubs.meant, meant: clubs.meant }, staff: { asked: staff.asked, typed: !!staff.whole },
+    degrees: { asked: degrees.first, typed: degrees.hits.length > 0 }, events: { asked: events.asked, typed: events.hits.length > 0 }, dates: { asked: dates.asked, typed: dates.hits.length > 0 },
+  }, { alone: guesses, guess: fit });
+  const listsAt = (where: Parameters<typeof at>[0]) => at(where).map((l) => <Fragment key={l}>{lists[l]}</Fragment>);
   const noticeHit = <NoticeHit onNotices={() => (onNotices(), done())} />;
-  const dateHits = <DateHits {...dates} onDates={(k) => (onDates(k), done())} />;
-  const clubHits = <ClubHits {...clubs} onClubs={(c) => (onClubs(c), done())} />;
   return (
     <Card elevation="med" padding={2} className="ui-drop">
       <VStack gap={1}>
         <VStack isScrollable className="ui-results" ref={rows}>
           {nothingMatches(q, dq, hits) ? (
-            <VStack padding={4}><Text color="secondary">{!sure ? "Still loading the campus…" : q === s.linkMiss ? `The link's place “${q}” was not found. It may have been renamed or removed: try another search.` : `Nothing matches “${q}”. For a course, type its code, like CPSC 219.`}</Text></VStack>
+            <VStack padding={4}><Text color="secondary">{!sure ? ds?.allFound ? "Still loading…" : "Still loading the campus…" : q === s.linkMiss ? `The link's place “${q}” was not found. It may have been renamed or removed: try another search.` : `Nothing matches “${q}”. For a course, type its code or a word of its title, like CPSC 219 or algorithms.`}</Text></VStack>
           ) : (
             <List density="balanced">
               {notices === "first" && noticeHit}
-              {clubs.asked && clubHits}
-              {dates.asked && dateHits}
-              {events.asked && eventHits}
-              {staff.asked && staffHits}
-              {degrees.first && degreeHits}
-              {courses.first && courseHits}
-              {!!guesses.length && <ListItem label={`Nothing matches all of “${q}”. Closest:`} />}
+              {listsAt("asked")}
+              {listsAt("over")}
+              <BookHits hits={book.slice(0, booked)} onPick={done} />
+              {(maybe.length > 0 || at("guess").length > 0) && <Over text={`Maybe what you need${asked ? `, ${asked}` : ""}:`} />}
+              {listsAt("guess")}
+              {maybe.map(placeHit)}
+              {!!places.length && (none ? <Over text={`Nothing matches all of “${q}”. Closest:`} /> : maybe.length ? <Over text="Other matches:" /> : asked && <Over text={`${asked[0].toUpperCase()}${asked.slice(1)}:`} />)}
               {places.slice(0, top).map(placeHit)}
-              {courses.subject && courseHits}
+              {listsAt("mid")}
               {places.slice(top).map(placeHit)}
-              <BookHits hits={book} onPick={done} />
-              {!clubs.asked && clubHits}
-              {!staff.asked && staffHits}
-              {!courses.first && !courses.subject && courseHits}
-              {!degrees.first && degreeHits}
-              {!events.asked && eventHits}
-              {!dates.asked && dateHits}
+              <BookHits hits={book.slice(booked)} onPick={done} />
+              {listsAt("under")}
               {notices === "last" && noticeHit}
             </List>
           )}
         </VStack>
-        {spots > 1 && <Button size={size} label="Show all on map" icon={<MapPinned size={18} />}
-          onClick={() => (actions.showAll(dq), done())} />}
+        {pins > 1 && <Button size={size} label="Show all on map" icon={<MapPinned size={18} />}
+          onClick={() => (actions.showAll(dq, none || pinsGuess), done())} />}
       </VStack>
     </Card>
   );

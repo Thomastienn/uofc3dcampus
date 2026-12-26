@@ -4,8 +4,8 @@
 // for search.ts to order by distance. Pure, so it can be tested.
 
 /** A query word is a whole word of the text, starts one or is its plural, runs over the starts of several, or is one typo off. */
-export const EXACT = 8;
-const PREFIX = 6, HUMPS = 4, TYPO = 3;
+export const EXACT = 8, PREFIX = 6;
+const HUMPS = 4, TYPO = 3;
 /** Added when the match is at the text's first word: "hall" puts Hall of Fame over MacEwan Hall. Small, as few people start
  *  from the first word: "library" is the Taylor Family Digital Library before the Library book return (rank.ts). */
 const FIRST = 1;
@@ -17,13 +17,14 @@ export const words = (s: string) => s.normalize("NFKD").replace(/[\p{M}'’]/gu,
   .replace(/(\p{Ll})(?=\p{Lu})|(\p{L})(?=\p{N})/gu, "$1$2 ").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
 const SMALL = new Set(["of", "and", "the", "for", "in", "at"]);
-/** term is the initials of the words from i on, the last word also its start: "tfdl", "tfdlib". Up to three letters skip no word but the small ones: "nap" is not "NW and Entrance to Parking". */
+/** term is the initials of the words from i on, the last word also its start: "tfdl", "tfdlib". Of the words but the small ones, four letters or more skip
+ *  one, fewer none: "nap" is not "NW and Entrance to Parking", nor "scan" "South of Crowchild Trail NW and Charleswood Drive NW". */
 function initials(term: string, ws: string[], i: number): boolean {
-  let p = 0;
+  let p = 0, skips = term.length < 4 ? 0 : 1;
   for (let j = i; j < ws.length && p < term.length; j++) {
     if (p > 1 && ws[j].startsWith(term.slice(p))) return true;
     if (ws[j][0] === term[p]) p++;
-    else if (term.length < 4 && !SMALL.has(ws[j])) return false;
+    else if (!SMALL.has(ws[j]) && !skips--) return false;
   }
   return p === term.length;
 }
@@ -52,9 +53,12 @@ function near(term: string, text: string, k: number): boolean {
   const rest = (a: number, b: number) => near(term.slice(i + a), text.slice(i + b), k - 1);
   return rest(1, 1) || rest(1, 0) || rest(0, 1) || (term[i] === text[i + 1] && term[i + 1] === text[i] && rest(2, 2));
 }
-/** From 4 letters and not in numbers: shorter is off anything, and room 148 is not room 149. A second typo only from TWO_TYPOS. */
+/** From 4 letters and not in numbers: shorter is off anything, and room 148 is not room 149. Of 4 letters only two swapped: "tdfl" is TFDL,
+ *  but a letter of so few changed is another word, as "beer" is not beef. A second typo only from TWO_TYPOS. "Mc" for "Mac" is not counted: "mckewan". */
 export const TWO_TYPOS = 8;
-const typo = (term: string, text: string, k: number) => term.length >= 4 && !/\d/.test(term) && near(term, text, term.length < TWO_TYPOS ? 1 : k);
+const typo = (term: string, text: string, k: number): boolean => !/\d/.test(term) && (term.length === 4
+  ? [1, 2].some((i) => text.startsWith(term.slice(0, i) + term[i + 1] + term[i] + term.slice(i + 2)))
+  : term.length > 4 && [term, term.replace(/^mc/, "mac")].some((t) => near(t, text, term.length < TWO_TYPOS ? 1 : k)));
 /** The other ways to write w: SS 018 is our plan's 18; "advisor" is Advising, "pharmacist" Pharmacy; "timmys" is Timmies. */
 function variant(term: string, w: string): boolean {
   if (/^\d+$/.test(term)) return /^\d+$/.test(w) && +term === +w;
@@ -76,7 +80,7 @@ export function termScore(term: string, ws: string[], typos = 0, first = FIRST, 
     if (w[0] !== term[0] && !(typos && (term[0] === "0" || w[0] === "0"))) continue; // 018 is 18
     // a typo in a name is read against its words run together, so "macewna" is off MacEwan; elsewhere against one whole word: "charger" is not "change rooms", nor "soup" the start of "supper"
     const s = w === term ? EXACT : w.startsWith(term) || plural(term, w) ? PREFIX : runs && (i === 0 || term.length > 3) && (initials(term, ws, i) || joined(term, 0, ws, i)) ? HUMPS
-      : typos && (variant(term, w) || typo(term, runs ? ws.slice(i).join("") : w.length < term.length + 2 ? w : "", typos)) ? TYPO : 0;
+      : typos && (variant(term, w) || typo(term, runs ? ws.slice(i).join("") : w.length <= term.length + typos ? w : "", typos)) ? TYPO : 0;
     if (s) best = Math.max(best, s + (i ? 0 : first));
   }
   return best;

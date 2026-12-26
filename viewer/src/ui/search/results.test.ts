@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aboveSubject, nothingMatches, rowWords } from "./results.ts";
+import { aboveSubject, arrange, asksHours, asksKind, failed, nothingMatches, rowWords } from "./results.ts";
 
 test("nothing matches only when the empty list is for the query typed", () => {
   assert.equal(nothingMatches("Good Earth", "Good Earth", 0), true);
@@ -13,6 +13,56 @@ test("above a subject's courses go only the places called by its code", () => {
   assert.equal(aboveSubject("math", [["Mathematical Sciences", "Math Sciences"]]), 3);
   assert.equal(aboveSubject("cpsc", [["Cascade Hall"], ["Cascade Athletic Courts"]]), 0);
   assert.equal(aboveSubject("cpsc", []), 3);
+});
+
+test("what is asked for goes on top, what another list has as typed above a guess, but for a sure one", () => {
+  const no = { asked: false, typed: false }, typed = { asked: false, typed: true }, asked = { asked: true, typed: true };
+  const none = { courses: no, clubs: no, staff: no, degrees: no, events: no, dates: no };
+  const meant = (fit: number, asked = false) => ({ asked: false, typed: false, meant: { fit, asked } });
+  const alone = { alone: true, guess: 0 }, beside = { ...alone, alone: false };
+  const cases: [string, Partial<typeof none>, typeof alone, Record<string, string[]>][] = [
+    ["asked, in the lists' own order", { dates: asked, clubs: asked }, beside, { asked: ["clubs", "dates"], mid: ["courses"] }],
+    ["beside places: courses among them, the rest under", { courses: typed, staff: typed }, beside, { mid: ["courses"], under: ["clubs", "staff", "degrees", "events", "dates"] }],
+    ["as typed, no place has the words", { courses: typed, staff: typed }, { ...alone, guess: 0.7 }, { over: ["courses", "staff"], mid: [] }],
+    ["a sure guess stays above all but courses", { courses: typed, staff: typed }, { ...alone, guess: 0.9 }, { over: ["courses"], under: ["clubs", "staff", "degrees", "events", "dates"] }],
+    ["courses that fit much better than the guess", { courses: meant(0.8) }, { ...alone, guess: 0.6 }, { guess: ["courses"], mid: [] }],
+    ["courses that fit about as well", { courses: meant(0.62) }, { ...alone, guess: 0.6 }, { guess: [], mid: ["courses"] }],
+    ["courses asked about, though a guess fits better", { courses: { ...meant(0.75, true), typed: true } }, { ...alone, guess: 0.9 }, { over: [], guess: ["courses"] }],
+    ["no guess at a place: both", { courses: meant(0.62), clubs: meant(0.7) }, alone, { guess: ["courses", "clubs"] }],
+    ["the better of two lists", { courses: meant(0.62), clubs: meant(0.7) }, { ...alone, guess: 0.6 }, { guess: ["clubs"], mid: ["courses"] }],
+    ["neither fits much better than the other", { courses: meant(0.72), clubs: meant(0.7) }, { ...alone, guess: 0.6 }, { guess: [], mid: ["courses"] }],
+    ["a club asked for, not the courses", { courses: meant(0.9), clubs: meant(0.6, true) }, { ...alone, guess: 0.6 }, { guess: ["clubs"], mid: ["courses"] }],
+  ];
+  for (const [what, lists, fits, want] of cases) {
+    const at = arrange({ ...none, ...lists }, fits), all = (["asked", "over", "guess", "mid", "under"] as const).flatMap(at);
+    for (const [where, names] of Object.entries(want)) assert.deepEqual(at(where as "asked"), names, `${what}: ${where}`);
+    assert.equal(new Set(all).size, 6, `${what}: every list once`);
+  }
+});
+
+test("a search failed when nothing has its words and no guess is a sure one: only then are its words sent", () => {
+  const no = { hits: [] }, two = (fit: number) => ({ hits: [1, 2], meant: { fit, asked: false } });
+  const cases: [string, Parameters<typeof failed>, boolean][] = [
+    ["nothing at all", [true, 0, 0, [no, no]], true],
+    ["a place has them", [false, 0, 0, [no, no]], false],
+    ["an event or a person has them", [true, 1, 0, [no, no]], false],
+    ["guesses, none sure", [true, 4, 0.7, [two(0.7), two(0.6)]], true],
+    ["a sure guess at a place", [true, 0, 0.8, [no, no]], false],
+    ["a sure guess at a club", [true, 2, 0.6, [no, two(0.8)]], false],
+    ["an event has them beside guesses", [true, 3, 0, [two(0.7), no]], false],
+    ["one of the courses has them in its title", [true, 2, 0, [{ ...two(0.7), weak: false }, no]], false],
+  ];
+  for (const [what, args, want] of cases) assert.equal(failed(...args), want, what);
+});
+
+test("only words for a kind of place, with those around a question, ask for that kind", () => {
+  for (const q of ["food", "where can i eat", "vending machines", "parking", "elevators", "c train"]) assert.equal(asksKind(q), true, q);
+  for (const q of ["physics", "food politics", "library", "tim hortons"]) assert.equal(asksKind(q), false, q);
+});
+
+test("a question of when something is open is not one of what is close to it", () => {
+  for (const q of ["library hours", "when does the gym close", "is the library open"]) assert.equal(asksHours(q), true, q);
+  for (const q of ["library", "parking close to the oval", "closest washroom"]) assert.equal(asksHours(q), false, q);
 });
 
 test("in a list of one kind a row leaves its kind out, and a washroom goes by whose it is", () => {

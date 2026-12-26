@@ -11,7 +11,7 @@ import { Clock, ExternalLink, MapPin, Navigation, Ticket, type LucideIcon } from
 import { useMemo, type ReactNode } from "react";
 import { Sources } from "../campus/facts/Sources";
 import { readOn } from "../campus/facts/sources";
-import { words } from "../map/places/match";
+import { words } from "../map/places/query/match";
 import { ActionRow } from "../ui/card/ActionRow";
 import { Disc } from "../ui/card/Disc";
 import { Header } from "../ui/Header";

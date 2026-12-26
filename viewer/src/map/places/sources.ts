@@ -1,6 +1,5 @@
 // What search finds besides the rooms, fetched beside the buildings: washroom notes, water and microwaves, campus places, the
-// map's bus stops, stations and car parks, the walking loops, the models' names, the units in each building and what OpenStreetMap says. Each
-// file is optional.
+// map's bus stops, stations and car parks, the walking loops, the models' names, the units in each building and what OpenStreetMap says. Each file is optional.
 import { loadFacts, loadOsm } from "../../campus/facts/facts.ts";
 import { loadModels } from "../../campus/model.ts";
 import type { Tags } from "../../campus/tags.ts";

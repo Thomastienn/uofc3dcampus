@@ -16,10 +16,10 @@ test("stats count buildings by their floors' file and what is left to download",
   assert.deepEqual(s, { buildings: 1, bytes: 30, left: 4, todo: ["/bin/ICT.floors.bin"] });
 });
 
-test("bake input and debug output stay out, the shell has the page, code and map, and what only an opened building or more graphics needs is saved after it", () => {
+test("bake input and debug output stay out, the shell has the page, code and map, and what only an opened building, a search or more graphics needs is saved after it", () => {
   assert.ok(kept("/models/AB/AB.glb") && kept("/campus.json") && kept("/assets/x-1.js"));
   assert.ok(!kept("/AB.json") && !kept("/raster_fit_check/a.png") && !kept("/osm_ground.json"));
-  const every = ["/index.html", "/assets/a.js", "/bin/AB.bin", "/bin/ground.bin", "/doors.json"], asked = ["/bin/AB.floors.bin", "/bin/under.bin", "/props.json", "/assets/draco_decoder-1.wasm"],
+  const every = ["/index.html", "/assets/a.js", "/bin/AB.bin", "/bin/ground.bin", "/doors.json"], asked = ["/bin/AB.floors.bin", "/bin/under.bin", "/props.json", "/needs_manual.json", "/word_vectors.bin", "/assets/draco_decoder-1.wasm"],
     open = ["/floors/AB/F1.json", "/clouds/high.webp", "/bin/kerbs.bin", "/bin/stands.bin", "/assets/bark-1.webp"];
   assert.ok([...asked, ...open].every(kept));
   const all = m(Object.fromEntries([...every, ...asked, ...open].map((p) => [p, ""])));

@@ -1,6 +1,6 @@
 // Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts),
 // /api/recreation (recreation/read.ts), /api/warnings (warnings/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts), /api/notices (notices/feed.ts) and /api/occupancy/history
-// (occupancy/history.ts) with the timer that fills all four, and /api/report (report/receive.ts) and /api/meet/<id> (route/meet/room/room.ts), wrangler.jsonc main; every other
+// (occupancy/history.ts) with the timer that fills all four, and /api/report (report/receive.ts), /api/missed (report/missed.ts) and /api/meet/<id> (route/meet/room/room.ts), wrangler.jsonc main; every other
 // page of the static site is served as an asset before it, and the app's own page through it (page below).
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
@@ -15,6 +15,7 @@ import { fetchPage } from "../recreation/read.ts";
 import { unpack } from "../pages/packs.ts";
 import { dress, shareCard, type ShareIndex } from "../pages/share.ts";
 import { SOURCES } from "../recreation/rooms.ts";
+import { deleteOld, oldDue, receiveMissed } from "../report/missed.ts";
 import { receive, type Db, type Limit } from "../report/receive.ts";
 import { openRoom, type Rooms } from "../route/meet/room/room.ts";
 import { fetchCity, fetchFederal } from "../warnings/read.ts";
@@ -145,6 +146,7 @@ export default {
   fetch: (req: Request, env: Env & { ASSETS?: Assets }) => {
     const url = new URL(req.url), path = url.pathname;
     if (path === "/api/report") return receive(req, env.REPORTS, env.REPORT_LIMIT);
+    if (path === "/api/missed") return receiveMissed(req, env.REPORTS, env.REPORT_LIMIT);
     if (path.startsWith("/api/meet/")) return openRoom(req, env.MEET, env.MEET_LIMIT);
     if (DATES.test(path)) return serveDates(url, env.EVENTS);
     if (path === "/" && env.ASSETS) return page(req, env.ASSETS);
@@ -153,9 +155,9 @@ export default {
   },
   async scheduled(c: { scheduledTime: number }, env: Env) {
     if (!env.EVENTS) return;
-    // a page that fails still fails the run, but does not cost the reading, nor the notices
+    // a page that fails still fails the run, but does not cost the reading, the notices, nor the deleting
     const page = datesDue(c.scheduledTime) ? refreshDates(env.EVENTS) : refresh(env.EVENTS, feedAt(c.scheduledTime));
-    const done = await Promise.allSettled([page, noticesDue(c.scheduledTime) && refreshNotices(env.EVENTS)]);
+    const done = await Promise.allSettled([page, noticesDue(c.scheduledTime) && refreshNotices(env.EVENTS), oldDue(c.scheduledTime) && env.REPORTS && deleteOld(env.REPORTS)]);
     await record(env.EVENTS, c.scheduledTime);
     for (const d of done) if (d.status === "rejected") throw d.reason;
   },

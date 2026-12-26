@@ -10,6 +10,7 @@ export const TIPS = [
   "Turn on Drone view in Settings to fly around campus with the keyboard.",
   "Settings has a Map key, layer switches, and graphics presets and settings for slower phones.",
   "Search finds washrooms, water fountains and microwaves too.",
+  "Search in your own words: “fix my bike”, “warm up my lunch” or “coffee at the gym” find the place.",
   "Search finds university staff: type a name, or a unit like “chemistry staff”.",
   "Search a course code like “CPSC 219” to read what it covers and when it meets.",
   "Search “degree” and a field, like “degree computer science”, to see which courses to take each year.",

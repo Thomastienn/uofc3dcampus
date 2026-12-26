@@ -79,4 +79,5 @@ test("a search for something else gets no dates", () => {
   for (const q of ["", "ms", "ICT 121", "mac hall", "winter", "2027", "washroom"]) assert.deepEqual(findDates(ROWS, q, TODAY), { hits: [], asked: false }, q);
   for (const q of ["dates pizza", "when does the library open", "math 211 date"]) assert.deepEqual(findDates(ROWS, q, TODAY), { hits: [], asked: false }, q);
   assert.equal(findDates(ROWS, "dates", TODAY).asked, true);
+  assert.deepEqual(["last day to drop", "first day of classes", "first aid", "day care"].map((q) => findDates(ROWS, q, TODAY).asked), [true, true, false, false]);
 });

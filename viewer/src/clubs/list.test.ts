@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { byLetter, clubRows, current, findClubs, shortName, type ClubsFile } from "./list.ts";
+import { byLetter, clubMeanings, clubRows, current, findClubs, shortName, type ClubsFile } from "./list.ts";
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../data/${f}`, import.meta.url), "utf8"));
 const file: ClubsFile = read("clubs.json"), clubs = file.clubs;
@@ -47,4 +47,15 @@ test("the alphabet's list has every club once, a letter's rows in order", () => 
   assert.equal(all.flatMap(([, rs]) => rs).length, clubs.length);
   assert.deepEqual(byLetter(["beta", "École", "Alpha", "3D Print", "Edge"].map((short) => ({ short }))).map(([l, rs]) => [l, ...rs.map((r) => r.short)]),
     [["#", "3D Print"], ["A", "Alpha"], ["B", "beta"], ["E", "École", "Edge"]]);
+});
+
+test("when no club has the words, those whose name means about the same, by what tells them apart", () => {
+  const on: Record<string, number[]> = { chess: [1, 0], boardgames: [0.9, 0.4], tabletop: [1, 0.1], dance: [0, 1], ballet: [0.5, 0.8], student: [1, 1] };
+  const vectors = { find: (w: string) => (w in on ? Object.keys(on).indexOf(w) : undefined),
+    of: (ws: string[]) => { const v = [0, 1].map((i) => ws.reduce((s, w) => s + (on[w]?.[i] ?? 0), 0)), size = Math.hypot(...v); return size ? new Float32Array(v.map((x) => x / size)) : null; } };
+  const clubs = ["University of Calgary Chess Club", "Tabletop Society", "Student Dance Association"].map((name) => ({ name, seen: "2026-09" })), meanings = clubMeanings(clubs, vectors);
+  const by = (q: string) => clubRows(clubs, q, meanings), found = by("boardgames");
+  assert.deepEqual([found.hits.map((c) => c.name), found.meant!.asked], [["Tabletop Society", "University of Calgary Chess Club"], false]);
+  assert.equal(by("ballet team").meant!.asked, true);
+  assert.deepEqual([by("chess").meant, by("clubs").meant, clubRows(clubs, "boardgames").hits], [undefined, undefined, []], "not beside a name with the words, nor for clubs at large");
 });
