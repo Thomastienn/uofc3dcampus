@@ -1,6 +1,6 @@
 // Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts),
 // /api/recreation (recreation/read.ts), /api/warnings (warnings/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts), /api/notices (notices/feed.ts) and /api/occupancy/history
-// (occupancy/history.ts) with the timer that fills all four, and /api/report (report/receive.ts), /api/missed (report/missed.ts) and /api/meet/<id> (route/meet/room/room.ts), wrangler.jsonc main; every other
+// (occupancy/history.ts) with the timer that fills all four, and /api/report (report/receive.ts), /api/missed (report/missed.ts), /api/notes (notes/keep.ts) and /api/meet/<id> (route/meet/room/room.ts), wrangler.jsonc main; every other
 // page of the static site is served as an asset before it, and the app's own page through it (page below).
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
@@ -8,6 +8,8 @@ import library from "../../../data/bookable.json" with { type: "json" };
 import { DATES, datesDue, refreshDates, serveDates } from "../dates/feed.ts";
 import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
 import { fetchHours } from "../libraryhours/read.ts";
+import { isFine, type Ai } from "../notes/judge.ts";
+import { isKnown, notes } from "../notes/keep.ts";
 import { noticesDue, refreshNotices, serveNotices } from "../notices/feed.ts";
 import { record, serveHistory } from "../occupancy/history.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
@@ -111,20 +113,20 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
 
 /** EVENTS: the KV namespace of the events feeds, the academic dates, the notices and the occupancy readings (wrangler.jsonc); without it
  *  /api/events, /api/notices and /api/occupancy/history answer 503, and /api/dates the dates built in. */
-interface Env { EVENTS?: Store; REPORTS?: Db; REPORT_LIMIT?: Limit; MEET?: Rooms; MEET_LIMIT?: Limit }
+interface Env { EVENTS?: Store; REPORTS?: Db; REPORT_LIMIT?: Limit; MEET?: Rooms; MEET_LIMIT?: Limit; NOTE_LIMIT?: Limit; AI?: Ai }
 interface Assets { fetch(r: Request | URL): Promise<Response> }
 
 export { MeetRoom } from "../route/meet/room/room.ts"; // wrangler.jsonc durable_objects
 
 let shared: ShareIndex | undefined;
+const index = async (req: Request, assets: Assets) => (shared ??= (await (await assets.fetch(new URL("/share.json", req.url))).json()) as ShareIndex);
 /** The app's page; for a link to a room, place, building or route with that thing's name and picture for chats (pages/share.ts).
  *  Anything that goes wrong there leaves the page as it is. */
 export async function page(req: Request, assets: Assets): Promise<Response> {
   const res = await assets.fetch(req), { search } = new URL(req.url);
   if (!search || req.method !== "GET" || res.status !== 200) return res;
   try {
-    shared ??= (await (await assets.fetch(new URL("/share.json", req.url))).json()) as ShareIndex;
-    const card = shareCard(search, shared);
+    const card = shareCard(search, await index(req, assets));
     if (!card) return res;
     const headers = new Headers(res.headers);
     headers.delete("ETag"); // it names the page without the card
@@ -146,6 +148,8 @@ export default {
   fetch: (req: Request, env: Env & { ASSETS?: Assets }) => {
     const url = new URL(req.url), path = url.pathname;
     if (path === "/api/report") return receive(req, env.REPORTS, env.REPORT_LIMIT);
+    const known = async (place: string) => !!env.ASSETS && isKnown(place, await index(req, env.ASSETS));
+    if (path === "/api/notes") return notes(req, { db: env.REPORTS, limit: env.NOTE_LIMIT, known, fine: (text) => isFine(env.AI, text) });
     if (path === "/api/missed") return receiveMissed(req, env.REPORTS, env.REPORT_LIMIT);
     if (path.startsWith("/api/meet/")) return openRoom(req, env.MEET, env.MEET_LIMIT);
     if (DATES.test(path)) return serveDates(url, env.EVENTS);

@@ -5,6 +5,7 @@ import { siteOf } from "../campus/sites.ts";
 import { capacity, typeLabel, type RoomFacts } from "../campus/facts/roomFacts.ts";
 import { lotName, type Lot } from "../map/places/parking/parking.ts";
 import { PLACE_LABELS, type Place } from "../map/places/places.ts";
+import { isShared, placeKey } from "../notes/text.ts";
 import { floorSay, type Building } from "./building.ts";
 import { slug } from "./packs.ts";
 import { esc, picture, SITE } from "./page.ts";
@@ -25,8 +26,9 @@ interface Thing { name: string; say: string; pic?: string; card?: string }
 /** on: the floors a place of this name is on once ("spots": outside), each with a picture of it. */
 interface Known extends Thing { on?: string[] }
 /** dist/share.json. things: rooms with known facts, places, car parks, residences and art by their name in a link, lower case.
- *  floors: each one's level, id and rooms. walks: minutes on foot between two buildings, residences or car parks, the first in the alphabet first. */
-export interface ShareIndex { buildings: Record<string, { name: string; floors: [level: string, id: string, rooms: string[]][]; say: string }>; things: Record<string, Known>; walks: Walks }
+ *  floors: each one's level, id and rooms. walks: minutes on foot between two buildings, residences or car parks, the first in the alphabet first.
+ *  notes: every place that takes notes besides the buildings, as they are kept (notes/find.ts keyOf). */
+export interface ShareIndex { buildings: Record<string, { name: string; floors: [level: string, id: string, rooms: string[]][]; say: string }>; things: Record<string, Known>; walks: Walks; notes: string[] }
 export type Walks = Record<string, Record<string, number>>;
 
 /** Who can park, the public first, two kinds at most: a chat cuts a longer line. */
@@ -55,6 +57,10 @@ export function shareIndex(all: Building[], facts: Record<string, RoomFacts>, pl
   return {
     buildings: Object.fromEntries(all.map((b) => [b.id, { name: b.name, floors: b.floors.map((f): [string, string, string[]] => [f.level, f.id, b.rooms[f.id] ?? []]), say: `See its ${b.floors.length === 1 ? "floor plan" : `${b.floors.length} floors`} and find a room.` }])),
     things, walks,
+    notes: [...new Set([
+      ...Object.keys(facts).filter((r) => isShared(facts[r].type)),
+      ...[...places.filter((p) => p.kind !== "sport").map((p) => placeKey(p.name, p.floorId)), ...pics.map((p) => p.full && placeKey(p.full))].filter((k) => !!k) as string[],
+    ])],
   };
 }
 

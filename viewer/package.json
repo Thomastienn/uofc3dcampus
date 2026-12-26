@@ -12,6 +12,7 @@
     "deploy": "npm test && npm run build && npx wrangler deploy",
     "reports": "npx wrangler d1 execute campusfinder-reports --remote --command \"SELECT count(*) AS n, kind, about, max(at) AS last, group_concat(nullif(text, ''), ' | ') AS said, max(link) AS link, group_concat(DISTINCT CASE kind WHEN 'broken' THEN device || ', ' || browser END) AS devices FROM reports GROUP BY kind, about, CASE kind WHEN 'idea' THEN id END ORDER BY n DESC, last DESC LIMIT 50\"",
     "missed": "npx wrangler d1 execute campusfinder-reports --remote --command \"SELECT q, sum(n) AS n, max(day) AS last FROM missed GROUP BY q ORDER BY sum(n) DESC, last DESC LIMIT 100\"",
+    "notes": "node scripts/notes.mjs",
     "bench": "node bake/bench.ts",
     "check": "tsc --noEmit",
     "check:ground": "node bake/groundFit.ts",

@@ -91,6 +91,10 @@ _Avoid_: Booking (for the public thing)
 An announcement on one of the university's own pages that names its dates, such as a closure over a holiday. Shown as printed until its last date has passed.
 _Avoid_: Alert (an emergency alert is only linked to), news
 
+**Note**:
+One line someone left at a place for whoever comes next, for good. Nobody can answer it, and it carries a name only if its writer put one in.
+_Avoid_: Review, comment, message
+
 **Dated hours**:
 What the building hours list prints for named dates, in its holiday column. They go before the regular week on those dates.
 _Avoid_: Exception, special hours

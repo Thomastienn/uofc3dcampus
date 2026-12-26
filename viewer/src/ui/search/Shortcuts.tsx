@@ -36,7 +36,7 @@ export function Shortcuts({ onRoute, onTopic, onPlace, onPulse, onNumbers, onMee
         {recent.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => onPlace(h)} />)}
       </List>}
       <Grid columns={4} gap={1}>
-        {TOPICS.filter((t) => !onRoute || !("open" in t)).map((t) => (
+        {TOPICS.filter((t) => !onRoute || !("open" in t) || t.open === "events").map((t) => (
           <Button key={t.label} variant="ghost" label={t.label} className="ui-topic" icon={<Disc icon={t.icon} hue={t.hue} size="lg" />} onClick={() => onTopic(t)} />
         ))}
         <DropdownMenu button={{ label: "More", variant: "ghost", className: "ui-topic", icon: <Disc icon={Ellipsis} size="lg" /> }} hasChevron={false} menuWidth={240} alignment="end"

@@ -21,6 +21,8 @@ export const Switching = later(() => import("./Switching").then((m) => m.Switchi
 export const ExplorerHUD = later(() => import("../../explore/controls/ExplorerHUD").then((m) => m.ExplorerHUD));
 export const DatesPanel = later(() => import("../../dates/DatesPanel").then((m) => m.DatesPanel));
 export const NoticesPanel = later(() => import("../../notices/NoticesPanel").then((m) => m.NoticesPanel));
+export const EventsPanel = later(() => import("../../events/EventsPanel").then((m) => m.EventsPanel));
+export const NotesPanel = later(() => import("../../notes/NotesPanel").then((m) => m.NotesPanel));
 export const ClubsPanel = later(() => import("../../clubs/ClubsPanel").then((m) => m.ClubsPanel));
 export const CoursePanel = later(() => import("../../courses/CoursePanel").then((m) => m.CoursePanel));
 export const DegreePanel = later(() => import("../../courses/degrees/DegreePanel").then((m) => m.DegreePanel));

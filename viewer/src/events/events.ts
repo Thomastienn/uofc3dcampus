@@ -71,7 +71,7 @@ export const dayOf = (ms: number) => wall(ms).slice(0, 10);
 /** With no end given: likely on. With no time given: never said to be. */
 export const isOn = (e: CampusEvent, now: number) => e.missing !== "time" && e.start <= now && now < goneAt(e);
 /** Some of it is today, in Calgary. */
-const isToday = (e: CampusEvent, now: number) => dayOf(e.start) <= dayOf(now) && dayOf(Math.max(e.start, e.end - 1)) >= dayOf(now);
+export const isToday = (e: CampusEvent, now: number) => dayOf(e.start) <= dayOf(now) && dayOf(Math.max(e.start, e.end - 1)) >= dayOf(now);
 
 /** "On now until 17:00", "Today 17:00–18:00", "Sat, Dec 12 09:00", "Mon, Feb 1, 2027, all day", "Today, time not given". */
 export function timeText(e: CampusEvent, now: number): string {

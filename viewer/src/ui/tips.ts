@@ -6,6 +6,7 @@ export const TIPS = [
   "Pick Indoors on a route to stay out of the cold, or Accessible for elevators and ramps only.",
   "Press Play on a route to watch the walk, then switch to Walk to see it first-person.",
   "Locate me shows where you are on campus, and the floor once you walk in a door.",
+  "A slip of paper on the map is a note someone left there. Open any building or café to leave your own.",
   "Settings can spread the floors apart so you can see every level of a building.",
   "Turn on Drone view in Settings to fly around campus with the keyboard.",
   "Settings has a Map key, layer switches, and graphics presets and settings for slower phones.",
