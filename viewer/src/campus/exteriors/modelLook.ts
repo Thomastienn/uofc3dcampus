@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { ShaderChunk } from "three";
 import { reflectSky } from "../../lighting/sky";
 import { patch, surface } from "../../life/hooks";
-import { fragDecl, world } from "../../life/glsl";
+import { fragDecl, needNoise, world } from "../../life/glsl";
 import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../../map/ground/satellite";
 
 /** Library materials whose texture has no grid of its own (models/_shared/materials/make_materials.py): read through lifeTex, so
@@ -44,14 +44,14 @@ function noTile(m: THREE.Material) {
   const roof = m.name.startsWith("cf_roof_"), planted = m.name === "cf_roof_green";
   if (NOISY.test(m.name))
     patch(m, planted ? "noTilePlanted" : roof ? "noTileRoof" : "noTile", (s) => { // own key: same-key materials share one compiled program
-      world(s);
+      world(s), needNoise();
       if (roof) roofSat(s, ROOF_TEX);
       if (planted) s.fragmentShader = `#define CF_ROOF_GREEN\n${s.fragmentShader}`;
       s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", mapRead(roof ? "cfRoofTex" : "lifeTex"));
     });
   else if (m.name === "facade_trim")
     patch(m, "trimRoof", (s) => {
-      world(s);
+      world(s), needNoise();
       roofSat(s, TRIM_ROOF);
       s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", mapRead("cfTrim"));
     });

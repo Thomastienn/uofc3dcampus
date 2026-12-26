@@ -22,6 +22,7 @@ import { birds } from "./movers/birds";
 import { animals } from "./animals";
 import { blades } from "./blades";
 import { precip } from "./nature/precip";
+import { needNoise } from "./glsl";
 import { liveWeather, onClock, setWeather } from "./hooks";
 import { FRESH, loadWeather, override, type Weather } from "./weather";
 import { sayWeather } from "./conditions";
@@ -29,6 +30,7 @@ import { ui } from "../ui/store";
 
 /** Start every effect; call once, right after the stage is made. Returns the buses, animals and the sidewalk plow, for ?dev to find them. */
 export function life(st: Stage) {
+  needNoise();
   timeOfDay(st);
   night(st);
   signals(st);

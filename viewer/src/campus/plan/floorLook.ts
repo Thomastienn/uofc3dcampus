@@ -1,7 +1,7 @@
 // The materials of an open building's floors: carpet squares in the rooms, large slabs in the halls, small tiles in the washrooms, stairs
 // and elevators, drawn from the world position, so they cost no texture; and the shade at the walls' feet.
 import * as THREE from "three";
-import { world } from "../../life/glsl.ts";
+import { needNoise, world } from "../../life/glsl.ts";
 import { patch } from "../../life/hooks.ts";
 
 /** m a tile is wide, how much darker its joint is, how much one tile differs from the next, and the grain on it. Each fades out as it nears a pixel. */
@@ -11,7 +11,7 @@ const plain = () => new THREE.MeshBasicMaterial({ vertexColors: true, side: THRE
 function tiled(kind: keyof typeof PATTERNS) {
   const m = plain(), [size, joint, vary, grain] = PATTERNS[kind].map((v) => v.toFixed(3));
   patch(m, `floor ${kind}`, (s) => {
-    world(s);
+    world(s), needNoise();
     s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
 {
   vec2 at = vLifeW.xz, px = fwidth(at), c = at / ${size}, d = abs(fract(c - 0.5) - 0.5) * ${size};
