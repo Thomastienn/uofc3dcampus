@@ -13,7 +13,7 @@ import { mats } from "./mesh";
 import { AMBIENT_MS, readPhone, type Graphics, type Level } from "./quality";
 import { sunShadows } from "./lighting/shadows";
 import { bakeSky, clearSky } from "./lighting/sky";
-import { softMoves } from "./softMoves";
+import { softMoves } from "./frame/softMoves";
 import { graphicsSetting } from "./ui/settings/graphics";
 import type { ModelKind } from "./ui/settings/models";
 import { ui } from "./ui/store";

@@ -4,10 +4,10 @@
 import * as THREE from "three";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
-import { CONTRAST, POWER } from "./contrast.ts";
-import { NO_AO } from "./layers.ts";
-import { moves, overlays } from "./over.ts";
-import { SETTLED, shareOf, STEADY, steady } from "./steady.ts";
+import { CONTRAST, POWER } from "./frame/contrast.ts";
+import { NO_AO } from "./frame/layers.ts";
+import { moves, overlays } from "./frame/over.ts";
+import { SETTLED, shareOf, STEADY, steady } from "./frame/steady.ts";
 
 export { NO_AO }; // where the rest of the app looks for it
 

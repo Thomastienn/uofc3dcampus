@@ -4,7 +4,7 @@
 // picture's alpha, which nothing else uses, by its opacity; light by a little, as it lies there for longer than a drop.
 import * as THREE from "three";
 import { NO_AO } from "./layers.ts";
-import { treeChanges } from "./unchanged.ts";
+import { treeChanges } from "../unchanged.ts";
 
 const flat = (o: THREE.Object3D) => {
   const m = (o as THREE.Mesh).material;
