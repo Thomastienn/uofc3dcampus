@@ -1,5 +1,6 @@
 // Slabs near the eye on High: joints across each path and along its edges, or on one grid over a square (frames.ts), each with worn
 // edges the low sun catches; every slab a little out of level, its own tone, brushed and stained by itself.
+// A few are cracked, and spills and old gum lie on them where a fixed seed puts them: those are made up.
 import { MAP_KINDS } from "../../../map/ground/osmGround.ts";
 import { SURFACES } from "../../../map/ground/outdoor.ts";
 import { toLinear } from "../kinds.ts";
@@ -40,6 +41,8 @@ vec3 lifeFill(LifeClaim s) {
   vec3 c = vec3(uvec3(s.more.y >> 16, s.more.y >> 8, s.more.y) & 255u) / 255.0;
   return pow((c + 0.055) / 1.055, vec3(2.4));
 }
+// how much of a pixel px m wide is under a line d m off that reaches so far to either side
+float lifeLine(float d, float reach, float px) { return clamp((reach + 0.5 * px - d) / px, 0.0, 1.0) * min(1.0, 2.0 * reach / px); }
 // what slabs multiply the tone by at p, t the ground's slope; k 1 near the eye to 0 far off; dx, dy: p's step to the next pixel
 float lifeSlabs(LifeClaim s, vec2 p, vec2 dx, vec2 dy, float k, bool stones, inout vec2 t) {
   vec2 uv = s.uv, a = s.a, b = s.b;
@@ -57,6 +60,23 @@ float lifeSlabs(LifeClaim s, vec2 p, vec2 dx, vec2 dy, float k, bool stones, ino
   // a few were laid again, darker or paler; the stains stop at the joints, as each slab was poured by itself
   float tone = 1.0 + gone * (0.13 * (h - 0.5) + (h2 > 0.94 ? -0.13 : h2 < 0.05 ? 0.07 : 0.0));
   tone *= 1.0 + 0.34 * (lifeN(p / 3.1 + 9.0 * vec2(h, h2)).r - 0.5);
+  if (!stones) {
+    // one slab in 25 has cracked from side to side
+    vec2 q = (f - 0.5) / per;
+    float h3 = lifeTileHash(cell + 11.3), turn = 90.0 * h3;
+    if (h3 > 0.96) {
+      vec2 n = vec2(cos(turn), sin(turn));
+      float d = dot(q, n) + 0.5 * (h - 0.5) + 0.03 * sin(q.x * 13.0 + 9.0 * h) + 0.018 * sin((q.x - q.y) * 31.0) + 0.006 * sin((q.x + q.y) * 97.0);
+      tone *= 1.0 - 0.75 * lifeLine(abs(d), 0.004, dot(abs(n), px));
+    }
+    // spills, that run over the joints, and the dark dots of old gum, thick in some places
+    vec2 at = p / 2.6, in1 = floor(at), k2 = vec2(lifeTileHash(in1 + 0.7), lifeTileHash(in1.yx + 5.1));
+    vec2 blot = lifeN(p / 0.7).rg - 0.5;
+    float r = length((at - in1 - 0.3 - 0.4 * k2) * 2.6 + 0.3 * blot) / (0.12 + 0.3 * k2.y);
+    tone *= 1.0 - 0.24 * step(k2.x, 0.35) * smoothstep(1.0, 0.75, r) * (0.55 + 0.45 * smoothstep(0.5, 0.9, r));
+    at = p / 0.4, in1 = floor(at), k2 = vec2(lifeTileHash(in1 + 2.3), lifeTileHash(in1.yx + 8.9));
+    tone *= 1.0 - 0.4 * step(k2.x, 0.2 + 0.7 * blot.g) * lifeLine(length(at - in1 - 0.2 - 0.6 * k2.yx) * 0.4, 0.01 + 0.01 * k2.y, sqrt(px.x * px.y));
+  }
   // each brushed by itself, across the path: its own piece of the relief (the blur where the pieces meet is lost in the joint)
   vec4 g = texture(lifeRelief, vec3(vec2(f.y / per.y, f.x / per.x) / ${TILE.concrete.toFixed(1)} + vec2(h, h2), 1.0));
   tone *= 1.0 + 0.45 * (g.a - 0.5);

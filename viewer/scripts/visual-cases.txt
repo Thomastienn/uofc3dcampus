@@ -131,3 +131,6 @@ eye-cross-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam
 eye-court-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-8,-42,16,14,20 the same, paths that end at a square
 eye-plaza-rain ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=12,rain#cam=-57.7,82,12,8,300 wet slabs: darker, the sky in them at low angles, soft puddles
 eye-road-rain ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=12,rain#cam=-58,-394.5,12,8,255 wet asphalt: darker, the sky in it at low angles, soft puddles
+eye-lot-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=215,240,28,25,90 a car park: cracks filled with black sealer, tyre lanes, drips in the stalls; none may look like paint or a kerb
+glass-dusk ?shot&quality=high&off=labels&time=16:40&date=01-13&weather=-5,clear#cam=348,168.9,12,8,45 all rooms lit up together: some are lit and some still mirror the sky
+glass-dusk-low ?shot&quality=low&off=labels&time=17:05&date=01-13&weather=-5,clear#cam=348,168.9,40,8,45 the same on Low: whole rooms, never half of one

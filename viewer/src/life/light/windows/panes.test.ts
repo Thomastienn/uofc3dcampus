@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { atOnce } from "../../../paced.ts";
 import { cutGlass } from "./cut.ts";
 import { findPanes, HIGH, LEFT, LOW, RIGHT, type Part, type V3 } from "./panes.ts";
+import { SWITCH } from "./rooms.ts";
 import { rooms, storeys } from "./spaces.ts";
 
 /** A mesh of upright rectangles facing south (+z): [x0, x1, y0, y1, z]. */
@@ -26,6 +27,18 @@ test("without bars a wide sheet gets panes of about 1.6 m, framed where the mode
   assert.equal(s.panes.length, 4);
   assert.deepEqual(s.panes.map((p) => p.bars), [LEFT, 0, 0, 0]);
   assert.equal(s.panes.some((p) => p.bars & (RIGHT | LOW | HIGH)), false);
+});
+
+test("by day no room is lit, at night all are, and at dusk the far view shows as many as the near one", () => {
+  const js = SWITCH.replace(/float (cf\w+)\((.*?)\)/g, (_, name, args) => `function ${name}(${args.replaceAll("float ", "")})`);
+  const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x)), mix = (a: number, b: number, t: number) => a + (b - a) * t;
+  const smoothstep = (a: number, b: number, x: number) => ((t) => t * t * (3 - 2 * t))(clamp((x - a) / (b - a), 0, 1));
+  const { cfSwitched, cfAwake } = new Function("clamp", "mix", "smoothstep", `${js}\nreturn { cfSwitched, cfAwake };`)(clamp, mix, smoothstep);
+  for (const night of [0, 0.2, 0.4, 0.6, 0.8, 1]) {
+    const lit = Array.from({ length: 1000 }, (_, i) => cfSwitched((i + 0.5) / 1000, night)), share = lit.reduce((a, b) => a + b) / 1000;
+    assert.ok(Math.abs(share - cfAwake(night)) < 0.02, `${night}: ${share} near, ${cfAwake(night)} far`);
+    if (night === 0 || night === 1) assert.ok(lit.every((l) => l === night));
+  }
 });
 
 test("spandrel glass has no panes", () => assert.deepEqual(widths([wall("cf_glass_spandrel", [0, 3, 0, 3, 0])]), []));
