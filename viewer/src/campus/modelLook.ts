@@ -41,11 +41,12 @@ const mapRead = (f: string) => ShaderChunk.map_fragment.replace(MAP, `${f}( map,
 
 /** Break the visible tiling of m's texture, if it is one of the materials above. */
 function noTile(m: THREE.Material) {
-  const roof = m.name.startsWith("cf_roof_");
+  const roof = m.name.startsWith("cf_roof_"), planted = m.name === "cf_roof_green";
   if (NOISY.test(m.name))
-    patch(m, roof ? "noTileRoof" : "noTile", (s) => { // own key: same-key materials share one compiled program
+    patch(m, planted ? "noTilePlanted" : roof ? "noTileRoof" : "noTile", (s) => { // own key: same-key materials share one compiled program
       world(s);
       if (roof) roofSat(s, ROOF_TEX);
+      if (planted) s.fragmentShader = `#define CF_ROOF_GREEN\n${s.fragmentShader}`;
       s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", mapRead(roof ? "cfRoofTex" : "lifeTex"));
     });
   else if (m.name === "facade_trim")

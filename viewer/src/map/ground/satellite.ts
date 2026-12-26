@@ -125,7 +125,9 @@ vec3 cfRoofSat(vec3 c) {
   float near = 1.0 - smoothstep(150.0, 450.0, distance(cameraPosition, vLifeW));
   if (near > 0.0) {
     vec3 soft = textureLod(cfSatCore, uv, 5.0).rgb;
+#ifndef CF_ROOF_GREEN // modelLook.ts: a planted roof is green by itself
     soft = mix(soft, vec3(dot(soft, vec3(0.2126, 0.7152, 0.0722))), smoothstep(0.0, 0.02, soft.g - max(soft.r, soft.b)));
+#endif
     a = mix(a, soft, near);
   }
   cfRoofAerial = vec4(cfSatLit(a), k);
