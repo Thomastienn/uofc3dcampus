@@ -56,8 +56,9 @@ export function buildingPage(b: Building, facts: Facts, rooms: RoomFile, places:
     ...(f?.completion ? [[f.completion.label, esc(f.completion.dates.join("; "))] as [string, string]] : []),
     ...(f?.architect?.length ? [["Architect", esc(f.architect.join("; "))] as [string, string]] : []),
   ];
+  const holidays = f?.hours?.some((h) => h.holiday);
   const hours = f?.hours?.length
-    ? `<h2>Building hours</h2>${table(["Entrance", "Regular week"], f.hours.map((h) => [esc(h.door ?? h.place), esc(printed(h))]))}<p class="note">As Campus Security prints them${facts.hoursUpdated ? `, ${esc(facts.hoursUpdated.replace(/^U/, "u"))}` : ""}. Secured means a card is needed. Holidays differ.</p>` : "";
+    ? `<h2>Building hours</h2>${table(["Entrance", "Regular week", ...(holidays ? ["Holidays"] : [])], f.hours.map((h) => [esc(h.door ?? h.place), esc(printed(h)), ...(holidays ? [esc(h.holiday ?? "Not stated").replaceAll("\n", "<br>")] : [])]))}<p class="note">As Campus Security prints them${facts.hoursUpdated ? `, ${esc(facts.hoursUpdated.replace(/^U/, "u"))}` : ""}. Secured means a card is needed. ${holidays ? "Other holidays may differ" : "Holidays differ"}.</p>` : "";
   const placed = (p: Place) => [esc(p.name), esc(p.type ?? PLACE_LABELS[p.kind]), whereSay(p)];
   const used = new Set(rest.map((p) => p.source));
   return {

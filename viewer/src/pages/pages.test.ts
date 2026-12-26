@@ -35,6 +35,12 @@ test("each page has its own title and description, short enough for a result, an
   }
 });
 
+test("a building's page prints the list's holiday hours as they are, and only when it has some", () => {
+  const ms = buildings.find((b) => b.id === "MS")!, body = (holiday?: string) => buildingPage(ms, { ...facts, hoursUpdated: "Updated December 2026", buildings: { MS: { hours: [{ place: "MS", door: null, regular: "M-F 0600-2200", weekend: "Sat/Sun Secured", holiday }] } } }, rooms, places).body;
+  for (const s of ["<th scope=\"col\">Holidays</th>", "<td>Dec 24th 0600 - 1200<br>Dec 25/26th Closed</td>", "updated December 2026"]) assert.ok(body("Dec 24th 0600 - 1200\nDec 25/26th Closed").includes(s), s);
+  assert.ok(!body().includes(">Holidays</th>"));
+});
+
 test("a building's page says its address, hours, rooms with seats and other room numbers, without the plans' vestibules", () => {
   const ms = page("/buildings/ms/");
   for (const s of ["612 Campus Place NW", "M-F 0600-2200", "MS 205", "Classroom", "<td>40</td>", "Other rooms: 208."]) assert.ok(ms.includes(s), s);

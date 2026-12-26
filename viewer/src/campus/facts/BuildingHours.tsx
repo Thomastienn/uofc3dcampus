@@ -5,9 +5,11 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Clock, DoorClosed, DoorOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import { Status } from "../../ui/card/Status";
+import { ui } from "../../ui/store";
 import { newHours, rowWeek } from "./hours/changed";
 import type { OpenState } from "./hours/closed";
-import { campusClock, printed, type HoursRow } from "./hours/hours";
+import { dayOff, holidayAhead } from "./hours/dated";
+import { campusClock, campusIso, printed, type HoursRow } from "./hours/hours";
 import { NewHours } from "./hours/NewHours";
 import { openLook } from "./openNow";
 import { isOld, LIMIT } from "./sources";
@@ -40,10 +42,17 @@ export function WeekRows({ week, today }: { week: string[]; today: number }) {
   });
 }
 
+/** The hours list's own words under a state (hours/dated.ts dayOff). */
+export const OwnWords = ({ words }: { words: string[] }) => words.map((x) => <Text key={x} type="supporting" weight="semibold" hasTabularNumbers>{x}</Text>);
+
 /** The building card's first line: open, closing soon or closed, with the schedule by entrance and its caveats a tap away. lib: the
  *  library's live hours for the building, which win over Campus Security's for today; its `body` goes first in the fold. */
 export function BuildingHours({ rows, listed, at, state, lib }: { rows: HoursRow[]; listed?: string; at: Date; state: OpenState; lib?: { state: OpenState & { say?: string }; body: ReactNode } }) {
-  const look = openLook(lib?.state ?? state, at) ?? { tone: "neutral" as const, say: "Building hours" }, { day } = campusClock(at);
+  const today = campusIso(at).slice(0, 10), { unlisted, words } = dayOff(rows, today, ui.get().academic), { day } = campusClock(at);
+  const look = openLook(lib?.state ?? state, at) ?? { tone: "neutral" as const, say: unlisted ? "Hours not listed today" : "Building hours" };
+  // the holiday column is read and still says something of the days to come
+  const holidays = rows.every((r) => r.said) && rows.some((r) => holidayAhead(r, today));
+  const caveats = [listed && isOld(listed, LIMIT.hours) && `Hours from ${listed}`, !holidays && "Holidays may differ"].filter(Boolean).join(" · ");
   const changes = rows.flatMap((r) => {
     const c = r.changed && newHours(r.changed.date, rowWeek(r), rowWeek(r.changed.was));
     return c ? [{ ...c, door: r.door }] : [];
@@ -51,17 +60,24 @@ export function BuildingHours({ rows, listed, at, state, lib }: { rows: HoursRow
   return (
     <HStack gap={2} vAlign="center">
       <StackItem size="fill">
-        <Status {...look} icon={look.tone === "neutral" ? Clock : look.tone === "error" ? DoorClosed : DoorOpen}>
+        <Status {...look} icon={look.tone === "neutral" ? Clock : look.tone === "error" ? DoorClosed : DoorOpen} sub={!lib && <OwnWords words={words} />}>
           <VStack gap={3} paddingBlock={2}>
             {lib?.body}
             {lib && <Text weight="semibold">Campus Security hours</Text>}
             {rows.map((row, i) => (
               <VStack key={i} gap={1}>
                 {(row.door || rows.length > 1) && <Text weight="semibold">{row.door ?? "Building"}</Text>}
-                <Week row={row} today={day} />
+                {/* a dated day does not go by its week day */}
+                <Week row={row} today={row.dates?.[today] ? -1 : day} />
+                {holidayAhead(row, today) && (
+                  <HStack hAlign="between" vAlign="start" gap={2}>
+                    <Text color="secondary">Holidays</Text>
+                    <VStack gap={0} hAlign="end">{row.holiday!.split("\n").map((x) => <Text key={x} hasTabularNumbers>{x}</Text>)}</VStack>
+                  </HStack>
+                )}
               </VStack>
             ))}
-            <Text type="supporting" hasTabularNumbers>{listed && isOld(listed, LIMIT.hours) ? `Hours from ${listed} · Holidays may differ` : "Holidays may differ"}</Text>
+            {caveats && <Text type="supporting" hasTabularNumbers>{caveats}</Text>}
           </VStack>
         </Status>
       </StackItem>

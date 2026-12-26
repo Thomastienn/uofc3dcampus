@@ -10,13 +10,14 @@ import { LibraryBody, saidOn, useLibraryHours } from "../../libraryhours/Library
 import { isLibrary } from "../../libraryhours/map";
 import { Status } from "../../ui/card/Status";
 import { buildingOf, ui, type Spot } from "../../ui/store";
-import { WeekRows } from "./BuildingHours";
+import { OwnWords, WeekRows } from "./BuildingHours";
 import { academicDay } from "./hours/academic";
 import { newHours, scheduleWeek } from "./hours/changed";
+import { dayOff } from "./hours/dated";
 import { scheduleOn, ymd } from "./hours/dining";
 import { campusClock } from "./hours/hours";
 import { NewHours } from "./hours/NewHours";
-import { mappedHours, openAt, outletOf } from "./hours/spotHours";
+import { hoursOf, mappedHours, openAt, outletOf } from "./hours/spotHours";
 import { openLook } from "./openNow";
 import { day, factOf, osmWeek } from "./osmFacts";
 import { isOld, LIMIT, readOn } from "./sources";
@@ -31,7 +32,7 @@ export function PlaceHours({ place, at }: { place: Spot; at: Date }) {
   const closure = (d: string) => academicDay(academic, d).kind === "closure";
   const outlet = outletOf(place), now = outlet && scheduleOn(outlet.location.aemAttributes.hoursOfOperation.schedule, ymd(at)), served = now && scheduleWeek(now);
   const f = factOf(osm, place), said = mappedHours(place), week = said ? osmWeek(said) : null;
-  const state = openAt(place, at);
+  const state = openAt(place, at), { unlisted, words } = dayOff(state.building && !state.live ? hoursOf(buildingOf(place)!) : undefined, ymd(at), academic);
   // not in a special period (Block Week): the state beside it is then not from the regular hours that changed
   const change = outlet?.changed && now?.type === "standard" && newHours(outlet.changed.date, served!, scheduleWeek(outlet.changed.was));
   const own: Own | null = library ? hours && { today: saidOn(hours, library, at), week: <LibraryBody to={library} at={at} /> }
@@ -45,13 +46,13 @@ export function PlaceHours({ place, at }: { place: Spot; at: Date }) {
       {week?.holidays && <HStack hAlign="between" gap={2}><Text color="secondary">Holidays</Text><Text hasTabularNumbers>{week.holidays}</Text></HStack>}
       <Text type="supporting">{`From OpenStreetMap, last edited ${day(f.edited)}. May have changed.`}</Text>
     </> } : null;
-  const look = openLook(state, at) ?? (own && { tone: "neutral" as const, say: "Hours", when: "" });
+  const look = openLook(state, at) ?? (own ? { tone: "neutral" as const, say: "Hours", when: "" } : unlisted && { tone: "neutral" as const, say: "Building hours not listed today", when: "" });
   if (!look) return null;
   const today = own?.today && /^\d/.test(own.today) ? `Today ${own.today.replaceAll("-", "–")}` : own?.sub;
   return (
     <HStack gap={2} vAlign="center">
       <StackItem size="fill">
-        <Status {...look} icon={look.tone === "neutral" ? Clock : look.tone === "error" ? DoorClosed : DoorOpen} sub={today && <Text type="supporting" weight="semibold" hasTabularNumbers>{today}</Text>}>
+        <Status {...look} icon={look.tone === "neutral" ? Clock : look.tone === "error" ? DoorClosed : DoorOpen} sub={words.length ? <OwnWords words={words} /> : today && <Text type="supporting" weight="semibold" hasTabularNumbers>{today}</Text>}>
           {own && <VStack gap={1} paddingBlock={2}>{own.week}</VStack>}
         </Status>
       </StackItem>
