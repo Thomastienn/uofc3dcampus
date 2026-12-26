@@ -14,8 +14,13 @@ export interface Enrolment { term: string; from: string; to: string; credits: Cr
 /** slot: half hours since midnight. on: the sections with a class then, most students first. */
 export interface Slot { slot: number; on: Enrolled[]; students: number }
 
+/** A day's chart: half hours from midnight to its first, 8:00, and how many it has, to 22:00. */
+export const OPENS = 16, HALVES = 28;
 /** "16:30" for slot 33. */
 export const clock = (slot: number) => `${Math.floor(slot / 2)}:${slot % 2 ? "30" : "00"}`;
+
+/** "Tue, Jan 19". */
+export const dayName = (d: string) => new Date(d + "T00:00").toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" });
 
 /** The sections that meet on `date`, each with its times that day; none on a holiday or in a term break. */
 export const meeting = (sections: Enrolled[], a: AcademicDates | null, date: string) => {
@@ -40,8 +45,8 @@ export function dayToShow(sections: Enrolled[], a: AcademicDates | null, today: 
 /** Each half hour from 8:00 to 22:00: the classes on, once per section, and the students enrolled in them. */
 export function daySlots(sections: Enrolled[], a: AcademicDates | null, date: string): Slot[] {
   const met = meeting(sections, a, date);
-  return Array.from({ length: 28 }, (_, i) => {
-    const slot = i + 16, t = slot * 30;
+  return Array.from({ length: HALVES }, (_, i) => {
+    const slot = i + OPENS, t = slot * 30;
     const on = met.filter((x) => x.times.some((m) => mins(m.start!) < t + 30 && mins(m.end!) > t)).map((x) => x.s);
     return { slot, on: on.sort((x, y) => (y.enrolled ?? 0) - (x.enrolled ?? 0)), students: on.reduce((sum, s) => sum + (s.enrolled ?? 0), 0) };
   });
@@ -59,12 +64,12 @@ export function termPeak(sections: Enrolled[], a: AcademicDates | null) {
 export const LEVELS = ["Quiet", "Steady", "Busy"];
 export const level = (students: number, top: number) => (students === 0 ? "No classes" : LEVELS[students < top / 3 ? 0 : students < (top * 2) / 3 ? 1 : 2]);
 
-/** How it is at `now` and when that changes: "Busy now, quieter from 16:00". A change counts once it holds for an hour, as the
- *  level can dip for the half hour between two classes. */
-export function outlook(slots: Slot[], now: Slot, top: number): string {
-  const rank = (s: Slot | undefined) => (s ? ["No classes", ...LEVELS].indexOf(level(s.students, top)) : 0), at = rank(now);
-  const turn = slots.slice(slots.indexOf(now) + 1).find((s, i, rest) => rank(s) !== at && Math.sign(rank(s) - at) === Math.sign(rank(rest[i + 1]) - at));
-  return `${level(now.students, top)} now, ${turn ? `${rank(turn) > at ? "busier" : "quieter"} from ${clock(turn.slot)}` : "and for the rest of the day"}`;
+/** How it is at half hour i of a day's levels, from OPENS on, and when that changes: "Busy now, quieter from 16:00". A change counts
+ *  once it holds for an hour, as the level can dip for the half hour between two classes. */
+export function outlook(levels: string[], i: number): string {
+  const rank = (k: number) => ["No classes", ...LEVELS].indexOf(levels[k] ?? "No classes"), at = rank(i);
+  const turn = levels.findIndex((_, k) => k > i && rank(k) !== at && Math.sign(rank(k) - at) === Math.sign(rank(k + 1) - at));
+  return `${levels[i]} now, ${turn > 0 ? `${rank(turn) > at ? "busier" : "quieter"} from ${clock(turn + OPENS)}` : "and for the rest of the day"}`;
 }
 
 const files = new Map<string, Promise<Enrolment | null>>();

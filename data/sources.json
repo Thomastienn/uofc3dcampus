@@ -908,6 +908,7 @@
    "gives": [
     "Class sections, Fall 2026 (days, times, dates, instructors; no rooms)",
     "Class sections, Winter 2027 (days, times, dates, instructors; no rooms)",
+    "Class times and sizes, behind the guess of how busy buildings and halls are",
     "Which courses past terms had",
     "Days and start times of past classes, behind the guesses of when a course usually meets"
    ],
@@ -916,14 +917,26 @@
    "fetched": "2026-12-10"
   },
   {
-   "name": "University of Calgary department course lists, kept by the Internet Archive's Wayback Machine",
+   "name": "University of Calgary department course lists, kept by the Internet Archive's Wayback Machine, and a copy of its class search from 2017",
    "url": "https://web.archive.org/web/2023/https://contacts.ucalgary.ca/info/cpsc/courses/w23",
    "gives": [
-    "Where classes met from winter 2015 to winter 2024, behind the guesses of a class's building"
+    "Where classes met from winter 2015 to winter 2024, behind the guesses of a class's building",
+    "Where classes met from winter 2015 to winter 2024, behind the guess of how busy buildings and halls are"
    ],
    "script": "scripts/fetch_past_rooms.py",
    "licence": null,
-   "fetched": "2026-12-19"
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "University of Calgary class search, as a student copied it in 2017",
+   "url": "https://github.com/ttoocs/uofc-scraper",
+   "gives": [
+    "Where classes met in winter 2016 and fall 2017, for subjects with no list of those terms",
+    "Where classes met in winter 2016 and fall 2017, behind the guess of how busy buildings and halls are"
+   ],
+   "script": "scripts/fetch_past_rooms.py",
+   "licence": null,
+   "fetched": "2026-12-26"
   },
   {
    "name": "City of Calgary Open Data, Public Trees (Open Data Terms of Use)",

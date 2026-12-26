@@ -1,6 +1,6 @@
 # Every guess the app makes, and how often it is right
 
-Read 2026-12-23. A guess is an answer no source states: worked out by a rule or a trained model. Each row says what decides it and
+Read 2026-12-23; class buildings and "How busy" 2026-12-26. A guess is an answer no source states: worked out by a rule or a trained model. Each row says what decides it and
 whether something on disk states the true answer for enough cases to score it. Where a rule and a model were both tried,
 the better one on cases it had not seen is used (`scripts/predict.py`).
 
@@ -14,7 +14,7 @@ the better one on cases it had not seen is used (`scripts/predict.py`).
 
 | File | Decides | A user sees | Score |
 |---|---|---|---|
-| `scripts/build_class_buildings.py` | the building a course meets in | "Guess, 70% likely" on the course card | fall 2022 to winter 2024, each guessed 4 years ahead: likeliest building right, one of three right: labs 79%, 90%; lectures 31%, 52%; tutorials and seminars 55%, 73% (a hand rule and a trained model together) |
+| `scripts/build_class_buildings.py` | the building a course meets in | "Guess, 70% likely" on the course card | fall 2022 to winter 2024, each guessed 4 years ahead: likeliest building right, one of three right: labs 77%, 91%; lectures 32%, 53%; tutorials and seminars 54%, 74% (a hand rule and a trained model together). Of the main campus classes of Winter 2027, 98% have a guess (90% before the lists of four more faculties) |
 | `scripts/build_course_patterns.py` | the days and times a course usually meets | "Usual times" on the course card | Fall 2026 and Winter 2027: the exact week 66% right |
 | `scripts/parking_expect.py`, `fetch_parking.py` | how full a lot is, how many stalls it has | the lot's card | off by 26% of the spaces on a class day, 8% in summer, 8% on a day off (newest photo of each kind). Stalls: off by a factor of 1.26 on 11 lots |
 | `scripts/nav_*.py` | doors and exits no plan draws | "Door position is a guess" on a route | doors of 17 buildings not learned from: 91% lead to the right space, 1.4 m off on average (83%, 1.7 m before). Exits: 80% of the real ones in 14 buildings have a guess within 10 m |
@@ -53,9 +53,11 @@ the better one on cases it had not seen is used (`scripts/predict.py`).
 
 | File | Decides | A user sees | Method | Truth, cases | Score |
 |---|---|---|---|---|---|
-| `viewer/src/courses/pulse/pulse.ts` `level` | quiet, steady or busy | the word on the campus pulse | thirds of the term's peak of enrolled students | no truth: people counted on campus by the hour. The City's street counts are at the edge of campus and years old | none |
+| `scripts/build_busy.py` | how busy each hall is, by the half hour | the How busy map mode | classes spread over the buildings they are probably in, their students walked over the map (`busy.md`) | the real rooms of fall 2022 and winter 2023, 613 halls. No truth for who comes and how they walk: people counted in a hall | the same level 84% of the time, 82% with no class sizes; always the commonest one 50% |
+| `scripts/build_busy.py` | how busy each building is, by the half hour | the map mode, and "steady at 11:00, 70% sure" on its card | the same, with those in class | the same terms, 26 buildings | the same level 74%, 71% with no class sizes; always the commonest one 50%. The odds, set on four other terms, hold: 70% was right 72% of the time, 90% 96% |
+| `viewer/src/courses/pulse/pulse.ts` `level` | quiet, steady or busy | the word on the campus pulse | thirds of the term's peak of enrolled students | only its shape: Wi-Fi users on campus by the hour in 2006 | r = 0.98 over 14 hours. No truth for the thirds |
 | `viewer/src/occupancy/usual.ts` | how full TFDL usually is | "usually about 70% full" | the middle of the same weekday and time, 3 weeks or more | its own later readings, kept since 2026-12-19 | testable, see below |
-| `scripts/analysis_walks.py` | walks between classes that pass a spot | "Busy spots", "~12%" | seats to seats, shortest way | no truth: people counted at those spots | none |
+| `scripts/analysis_walks.py` | walks between classes that pass a spot | "Busy spots", "~12%" | the same classes, from room to room by the shortest way | the real rooms of fall 2022 and winter 2023. No truth for people: a count at those spots | off by 1.8 points at the 100 busiest points (3.2 by seats times seats, before 2026-12-26); all 12 spots right |
 | `viewer/src/courses/ClassesHere.tsx` | which classes are in a building | a list with odds | from the building guess above | as that guess | scored there |
 
 TFDL: the first estimate can appear on 2027-01-09 at the earliest, once three Saturdays have been read, later if it is closed on one. Classes start on 2027-01-11, so

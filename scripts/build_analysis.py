@@ -5,13 +5,14 @@ Usage: python3 scripts/build_analysis.py
 Fetches nothing. A few minutes and about 1 GB: it walks between every two listed classrooms and runs the app's own router
 (viewer/src/route/nav.ts, so node 24 or newer) on 300 random routes to check that both cost them the same.
 
-Needs two files that are not in git: data/graph (python3 scripts/build_graph.py) and data/room_facts.json (npm run bake in
-viewer/), which holds the Classroom Search Tool's rooms; that source is not committed.
+Needs three things that are not in git: data/graph (python3 scripts/build_graph.py), data/room_facts.json (npm run bake in
+viewer/), which holds the Classroom Search Tool's rooms, and local/contacts (python3 scripts/fetch_past_rooms.py), where classes met
+before: the busiest spots go by the buildings this term's classes are probably in (build_busy.py).
 
 Run it again when these change:
 - a rebuilt data/graph: walks, and the nearest washrooms in rooms-and-seats;
-- a new term (scripts/fetch_sections.py, fetch_enrolment.py), or a new read of its seats: courses, and the free rooms and class
-  sizes in rooms-and-seats. Set the term in analysis_courses.py and analysis_rooms.py.
+- a new term (scripts/fetch_sections.py, fetch_enrolment.py), or a new read of its seats: courses, the busiest spots in walks, and
+  the free rooms and class sizes in rooms-and-seats. Set the term in analysis_courses.py and analysis_rooms.py.
 """
 import random
 
@@ -19,6 +20,8 @@ import analysis_buildings
 import analysis_courses
 import analysis_rooms
 import analysis_walks
+import build_busy
+import busy_walk
 import findings
 from analysis_data import DATA, MAIN, classrooms, main_campus, read, sources, spaces
 from analysis_graph import compare, load
@@ -49,8 +52,10 @@ def router_check(graph, codes):
 
 def walks(graph, rooms, teaching, codes, names):
     same = router_check(graph, codes)
-    w = analysis_walks.Walks(graph, teaching)
-    picked = analysis_walks.busiest(graph, w.crossed, w.weight.sum())
+    term = build_busy.current(teaching)
+    ended, starting = busy_walk.at_changes(term.chance * term.students[:, None], term.on)
+    w = analysis_walks.Walks(graph, teaching, term.places, busy_walk.to_class(ended, starting).sum(2))
+    picked = analysis_walks.busiest(graph, w.crossed)
     hub = next(v for v, _ in picked if graph.floor[v] == "outdoor")
     reach, told, untold = analysis_walks.step_free(graph, rooms, teaching, hub)
     yes, no = ([ours for b, answers in told.items() if b not in untold for says, ours in answers if says is want] for want in (True, False))
@@ -69,8 +74,10 @@ def walks(graph, rooms, teaching, codes, names):
         "step-free": method("Rooms a route without stairs or known barriers reaches from the busiest spot outdoors, of the rooms any route reaches.",
                             f"Reaches {sum(yes)} of the {len(yes)} classrooms the Classroom Search Tool says a wheelchair gets into. It also reaches {sum(no)} of the {len(no)} "
                             "the tool lists with no access inside: it goes to the door, no farther.", "a plan lacks an elevator or a step inside a room, or a door is too heavy or narrow."),
-        "busy": method(f"{weighed} The share whose way in the app passes this point.", f"{same} Nobody has counted people there to compare.",
-                       "people do not move evenly between seats, or avoid the cold or crowds."),
+        "busy": method("Students whose class ends as another starts, by the Winter 2027 timetable and the buildings its classes are probably in, walked from classroom to classroom. "
+                       "The share whose way in the app passes this point.",
+                       f"{same} With the real rooms of Fall 2022 and Winter 2023 in place of guessed ones, the busiest spots were the same and the shares 2 points off. Nobody has counted people there to compare.",
+                       "students go from class to class in other ways than evenly, or avoid the cold or crowds."),
     }
     spots = analysis_walks.spots(graph, picked, analysis_walks.footprints(), names)
     write("walks", "Walks between classes", analysis_walks.findings(w, reach, told, untold), methods, spots)
