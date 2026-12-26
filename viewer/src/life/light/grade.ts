@@ -10,6 +10,7 @@ import { fragDecl } from "../glsl.ts";
 import { lookDate, onSurface, patch } from "../hooks.ts";
 import { film } from "./film.ts";
 import { glass, glassU, PANE } from "./glass.ts";
+import { bright, CLEAR, greyed } from "./overcast.ts";
 import { mirrorU } from "./windows/mirror.ts";
 
 /** The city's sun irradiance and mean sky radiance on the summer morning it was baked for. */
@@ -76,17 +77,19 @@ export function grade() {
 }
 
 type V3 = { x: number; y: number; z: number };
-/** Light for the sun at `real` (elevation e degrees) with shadows from `from`; `sun` is the app's light, set for the same moment. */
-export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight) {
+/** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`; `sun` is the app's light, set for the same moment. */
+export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR) {
   const l = cityLight(real, e, from), app = sun.color.toArray().map((c) => c * sun.intensity);
-  const sunE = SUN.map((v, i) => v * l.sunE[i]), skyE = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN);
+  const clear = SUN.map((v, i) => v * l.sunE[i]), blue = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN);
+  // a closed sky gives all the light the ground gets, sun's share and all; a trace of sun stays, so walls still have a lit side
+  const sunE = clear.map((v) => v * (1 - 0.93 * o.grey)), whole = bright(clear) * from.y + bright(blue), skyE = greyed(blue, o, (o.light * whole) / bright(blue));
   const up = sunE.map((v, i) => v * from.y + skyE[i]); // on flat open ground
   on.value = 1;
   u.cfSunK.value.fromArray(sunE.map((v, i) => (app[i] > 0 ? v / app[i] : 1)));
   u.cfSkyE.value.fromArray(skyE);
   u.cfBounceE.value.fromArray(up.map((v, i) => v * BOUNCE[i]));
-  glassU.cfPaneLow.value.fromArray(PANE_LOW.map((v, i) => v * l.uSkyH[i]));
-  glassU.cfPaneTop.value.fromArray(PANE_TOP.map((v, i) => v * l.uSkyTop[i]));
+  glassU.cfPaneLow.value.fromArray(greyed(PANE_LOW.map((v, i) => v * l.uSkyH[i]), o));
+  glassU.cfPaneTop.value.fromArray(greyed(PANE_TOP.map((v, i) => v * l.uSkyTop[i]), o, 1.3 * o.light));
   glassU.cfPaneFloor.value.fromArray(up.map((v) => v / Math.PI));
   mirrorU.cfPaneSun.value.fromArray(sunE.map((v) => v / Math.PI));
   mirrorU.cfPaneSky.value.fromArray(skyE.map((v) => v / Math.PI));

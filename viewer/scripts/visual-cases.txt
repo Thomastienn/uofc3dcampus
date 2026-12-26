@@ -115,3 +115,5 @@ glass-tfdl ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-3
 glass-msc ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-95,10,25,6,320 the same on a curved wall and on window bands
 glass-eeel ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=35,-300,25,6,0 the same on long bands behind louvres
 glass-night ?shot&quality=high&off=labels&time=21:30&date=01-13#cam=348,168.9,12,8,45 lit rooms with desks, blinds and ceiling lights, cut where the panes are
+eye-overcast ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=15,overcast#cam=-57.7,82,12,8,300 the ground looked sunlit under a closed sky: soft grey light, next to no shadows, still easy to read
+eye-storm ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=15,rain#cam=-375.1,-73.9,12,8,45 the same in rain, and darker

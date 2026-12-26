@@ -72,14 +72,14 @@ function lasting(daily: Series | undefined, now: number) {
   return null;
 }
 
-/** ?weather=-30,snow: feels -30 °C (no wind), plus `snow` (falling, 5 cm new, 20 cm down, icy) or `rain`; ground bare unless
+/** ?weather=-30,snow: feels -30 °C (no wind), plus `snow` (falling, 5 cm new, 20 cm down, icy), `rain` or `overcast`; ground bare unless
  *  snow; no history (fallen leaves end on the calendar). Null without it. */
 export function override(search: string): Weather | null {
   const v = new URLSearchParams(search).get("weather");
   if (v === null) return null;
   const parts = v.split(","), t = parts.map(Number).find(Number.isFinite) ?? 10, snow = parts.includes("snow");
   return { raw: null, temp: t, feels: t, wind: 0, falling: snow ? "snow" : parts.includes("rain") ? "rain" : null,
-    snow24: snow ? 5 : 0, depth: snow ? 0.2 : 0, cloud: snow || parts.includes("rain") ? 0.9 : 0.25, icy: snow, lasting: null, forced: true };
+    snow24: snow ? 5 : 0, depth: snow ? 0.2 : 0, cloud: parts.includes("overcast") ? 1 : snow || parts.includes("rain") ? 0.9 : 0.25, icy: snow, lasting: null, forced: true };
 }
 
 /** How much of the ground snow covers, 0..1: full from 5 cm, half near 1 cm (ECCC's "snow on the ground"). Null: no depth given. */
