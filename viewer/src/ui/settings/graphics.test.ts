@@ -43,3 +43,13 @@ test("a level shows once what it needs is in, at once when it needs nothing, and
   await new Promise((r) => setImmediate(r));
   assert.deepEqual(shown, [PRESETS.verylow, PRESETS.verylow]);
 });
+
+test("Moving scenery alone brings in what it needs, and is no level change", () => {
+  kept.set("quality", "low");
+  let levels = 0, moving = 0;
+  const g = start(() => void levels++);
+  g.needs((l) => void (l.motion && moving++));
+  assert.deepEqual([levels, moving], [0, 0]);
+  g.pick({ ...PRESETS.low, motion: true });
+  assert.deepEqual([levels, moving], [0, 1]);
+});

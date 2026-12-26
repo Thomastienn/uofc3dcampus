@@ -44,7 +44,8 @@ export function graphicsSetting(phone: boolean, { look, resize, redraw, city }: 
     const only = (Object.keys(to) as (keyof Graphics)[]).filter((k) => to[k] !== g[k]);
     g = to;
     ui.set({ graphics: g });
-    if (only.length === 1 && only[0] === "motion") return void redraw();
+    const waits = needs.map((f) => f(g)).filter(Boolean);
+    if (only.length === 1 && only[0] === "motion") return void Promise.allSettled(waits).then(redraw);
     switches++;
     bar?.stop();
     const b = (bar = fakeProgress((switching) => shown && ui.set({ switching })));
@@ -55,7 +56,6 @@ export function graphicsSetting(phone: boolean, { look, resize, redraw, city }: 
       resize(g);
       return loading;
     };
-    const waits = needs.map((f) => f(g)).filter(Boolean);
     void (waits.length ? Promise.allSettled(waits).then(change) : change()).then(() => { // one that fails leaves the change without its effect
       b.stop();
       if (--switches) return;
