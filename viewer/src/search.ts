@@ -16,10 +16,9 @@ import { away } from "./map/places/amenities.ts";
 import { located } from "./map/location/gps.ts";
 import { blank, readConditions } from "./map/places/query/conditions.ts";
 import { TWO_TYPOS, words } from "./map/places/query/match.ts";
-import { SMALL } from "./map/places/query/meaning.ts";
 import { SURE, type needFinder, type Need } from "./map/places/query/needs.ts";
 import { OPENS } from "./map/places/places.ts";
-import { campusPool, isKind, type Item } from "./map/places/query/pool.ts";
+import { campusPool, isKind, kindOnly, type Item } from "./map/places/query/pool.ts";
 import { FILLER, onlyWithin, readQuery, score, wholly } from "./map/places/query/rank.ts";
 import { hitKey, isSpot, spotName, ui, type Hit } from "./ui/store.ts";
 
@@ -47,8 +46,6 @@ interface Ask { q: string; from?: Item; seats?: number; open?: Date; asked?: str
 /** One match: how far it is, and its place among equal ones, the lowest first. */
 type Row = [e: Item, m: number, order: number];
 
-/** q names a kind of place and nothing else: "lift" is the elevators, not a "place to lift". */
-const kindOnly = (q: string) => words(q).every((w) => SMALL.has(w) || isKind(w));
 /** Whether q names the building e by whole words of its names, two run together too: MacEwan is "mac ewan" (match.ts words). */
 const named = (e: Item, q: string) => e.rank === "building" && readQuery(q).terms.every((t) => FILLER.has(t) || e.keys.some((k) => k.some((w, i) => w === t || w + k[i + 1] === t)));
 /** A query of what to study: no place is in "major in business". */

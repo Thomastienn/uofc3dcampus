@@ -3,6 +3,7 @@
 // what matches (search.ts). A query fits a phrase by its words or by what they mean (meaning.ts), whichever fits better. Pure, so it can be tested.
 import { termScore, words } from "./match.ts";
 import { meaningFinder, SMALL, type Vectors } from "./meaning.ts";
+import { kindOnly } from "./pool.ts";
 
 /** Phrases by the search that finds what they are for: { "Tim Hortons": ["donuts", "iced capp"] }. */
 export type Needs = Record<string, string[]>;
@@ -67,7 +68,9 @@ const NEAR = 0.7;
 
 /** What search asks of the phrases. Without vectors it goes by words alone. */
 export function needFinder({ needs, alike, unsaid }: Phrases, vectors: Vectors | null) {
-  const said = byWords(needs), texts = [...Object.entries(needs), ...Object.entries(alike)].flatMap(([key, ps]) => [key, ...ps].map((p): [string, string] => [key, p]));
+  // "want to study here" means no more than "study", which any search for a place to study is near
+  const own = Object.entries(needs).map(([key, ps]): [string, string[]] => [key, ps.filter((p) => !kindOnly(p))]);
+  const said = byWords(needs), texts = [...own, ...Object.entries(alike)].flatMap(([key, ps]) => [key, ...ps].map((p): [string, string] => [key, p]));
   const means = vectors ? meaningFinder(texts, vectors) : () => new Map<string, { fit: number; by: string }>(), hidden = new Set(unsaid);
   return {
     /** Whether a need's phrase tells someone more than its search does, and may be shown. */

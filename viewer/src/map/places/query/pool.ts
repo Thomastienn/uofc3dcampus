@@ -12,6 +12,7 @@ import { ALL_GENDER, microwaveRef, pointRef, washroomCredits, washroomNote, wash
 import { liftRef, LIFT_WORDS } from "../lifts.ts";
 import { BESIDE_WORDS, BUILDING_NAMES, BUILDING_UNITS, PLACE_NAMES, PLACE_WORDS, SERVICE_WORDS, TRANSIT_WORDS, UNIT_NAMES, UNIT_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "../places.ts";
 import { words } from "./match.ts";
+import { SMALL } from "./meaning.ts";
 import { floorKey, type Entry } from "./rank.ts";
 
 /** A kind ofKind lists: washrooms (allGender: only those a source says are), water, microwaves, train stations, bus stops, benches, or a kind of place. */
@@ -25,6 +26,8 @@ for (const [k, ws] of Object.entries({ ...TRANSIT_WORDS, elevator: LIFT_WORDS })
 /** Every word that names a kind of place. */
 const KINDS = new Set(Object.values(TAGS).flat(2));
 export const isKind = (word: string) => KINDS.has(word) || KINDS.has(word.replace(/s$/, ""));
+/** q names a kind of place and nothing else: "lift" is the elevators, not a "place to lift". */
+export const kindOnly = (q: string) => words(q).every((w) => SMALL.has(w) || isKind(w));
 /** Kinds people look for by kind or not at all: by name they go under everything else. */
 const MINOR = new Set<string>(["door", "bench", "bike", "loop", "stop", "count", "study", "art", "emergency", "club"]); // a club: "computer science" is the department first
 

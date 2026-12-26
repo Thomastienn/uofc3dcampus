@@ -62,6 +62,11 @@ test("a need says which phrase it was found by, of its words' and its meaning's 
   assert.deepEqual([f.exact("i am sick")[0], { key: "Clinic", by: "Clinic" }, f.exact("counsellor")[0]].map((x) => f.tells({ fit: 1, rest: "", ...x })), [false, false, true], "one unsaid, one the search itself");
 });
 
+test("a phrase that says only a kind's word is found by its words, not by what they mean", () => {
+  const phrases = { Hub: ["want to coffee here"] }, of = (part: object, q: string) => needFinder({ needs: {}, alike: {}, subjects: {}, unsaid: [], ...part }, V).maybe(q).map((n) => n.key);
+  assert.deepEqual([of({ needs: phrases }, "latte"), of({ needs: phrases }, "coffee"), of({ alike: phrases }, "latte")], [[], ["Hub"], ["Hub"]]);
+});
+
 test("a word may be mistyped when nobody knows it", () => {
   const by = needFinder({ needs: NEEDS, alike: {}, subjects: {}, unsaid: [] }, V);
   assert.deepEqual([by.odd("latte"), by.odd("lattte")], [false, true]);
