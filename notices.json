@@ -1,0 +1,618 @@
+{
+ "formatVersion": 1,
+ "hours": {
+  "updated": "Updated December 2026",
+  "fetched": "2026-12-25",
+  "buildings": {
+   "AD": [
+    {
+     "place": "AD - Administration",
+     "door": null,
+     "regular": "M-F 0600-1900",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "AB": [
+    {
+     "place": "AB - Arts Building",
+     "door": null,
+     "regular": "M-F 0700-1900",
+     "weekend": "Sat/Sun 0830-1630",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "BI": [
+    {
+     "place": "Bio - Biological Science",
+     "door": null,
+     "regular": "M-F 0700-2100",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "CCIT": [
+    {
+     "place": "CCIT - Calgary Centre for Innovative Technology",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "CDC": [
+    {
+     "place": "CDC - Child Development Centre",
+     "door": "Main Entrance - CDC-101Z-C/D-E",
+     "regular": "M-F 0700-1700",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 25th - 27th\nRegular Hours Dec 28th - 31st\nSecured Jan 1st - 3rd"
+    },
+    {
+     "place": "CDC - Child Development Centre",
+     "door": "Child Care Entrance CDC-154-A-E",
+     "regular": "M-F 0730-1730",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "CC": [
+    {
+     "place": "CCC - Child Care Centre",
+     "door": null,
+     "regular": "Secured 24Hrs",
+     "weekend": "Secured 24Hrs",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "CHC": [
+    {
+     "place": "CH - Craigie Hall Blocks C-G",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1900",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "CHD": [
+    {
+     "place": "CH - Craigie Hall Blocks C-G",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1900",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "CHE": [
+    {
+     "place": "CH - Craigie Hall Blocks C-G",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1900",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "CHF": [
+    {
+     "place": "CH - Craigie Hall Blocks C-G",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1900",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "CHG": [
+    {
+     "place": "CH - Craigie Hall Blocks C-G",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1900",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "DC": [
+    {
+     "place": "DC - Dining Centre",
+     "door": null,
+     "regular": "M-F 0600-2300",
+     "weekend": "Sat/Sun 0600-2300",
+     "holiday": "Secured Dec 24th at 1200 - Jan 3rd"
+    }
+   ],
+   "ES": [
+    {
+     "place": "ES - Earth Science",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1900",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "EDC": [
+    {
+     "place": "EDC - Education Classrooms",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1700",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "EDT": [
+    {
+     "place": "EDT - Education Tower",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1700",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "EEEL": [
+    {
+     "place": "EEEL - Energy, Environment, Experiential Learning",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat 0600-1700, Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "ENA": [
+    {
+     "place": "EN - Engineering Blocks A-G",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1700",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "ENB": [
+    {
+     "place": "EN - Engineering Blocks A-G",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1700",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "ENC": [
+    {
+     "place": "EN - Engineering Blocks A-G",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1700",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "END": [
+    {
+     "place": "EN - Engineering Blocks A-G",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1700",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "ENE": [
+    {
+     "place": "EN - Engineering Blocks A-G",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1700",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "ENF": [
+    {
+     "place": "EN - Engineering Blocks A-G",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1700",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "ENG": [
+    {
+     "place": "EN - Engineering Blocks A-G",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1700",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "HNSC": [
+    {
+     "place": "HNSC - Hunter Student Commons",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "ICT": [
+    {
+     "place": "ICT - Information & Communications Technology",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1700",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "KNA": [
+    {
+     "place": "KN - Kinesiology A & B",
+     "door": null,
+     "regular": "M- 0530-2230, Fri 0530-2100",
+     "weekend": "Sat/Sun 0700-1830",
+     "holiday": "Dec 24th 0600 - 1200\nDec 25/26th Closed\nDec 27th - 29th 0800 - 1830\nDec 30th - 31st 0700 - 1930\nJan 1st 0630 - 1945\nJan 2nd 0630 - 2230\nJan 3rd 0630 - 2030",
+     "changed": {
+      "date": "2026-12-25",
+      "was": {
+       "regular": "M- 0530-2230, Fri 0530-2100",
+       "weekend": "Sat/Sun 0730-1800"
+      }
+     }
+    }
+   ],
+   "KNB": [
+    {
+     "place": "KN - Kinesiology A & B",
+     "door": null,
+     "regular": "M- 0530-2230, Fri 0530-2100",
+     "weekend": "Sat/Sun 0700-1830",
+     "holiday": "Dec 24th 0600 - 1200\nDec 25/26th Closed\nDec 27th - 29th 0800 - 1830\nDec 30th - 31st 0700 - 1930\nJan 1st 0630 - 1945\nJan 2nd 0630 - 2230\nJan 3rd 0630 - 2030",
+     "changed": {
+      "date": "2026-12-25",
+      "was": {
+       "regular": "M- 0530-2230, Fri 0530-2100",
+       "weekend": "Sat/Sun 0730-1800"
+      }
+     }
+    }
+   ],
+   "MSC": [
+    {
+     "place": "MSC/MH - MacEwan Student Centre & Mac Hall",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-2200",
+     "holiday": "Secured Dec 24th at 1200 - Jan 2nd\nLoading Dock Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "MH": [
+    {
+     "place": "MSC/MH - MacEwan Student Centre & Mac Hall",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-2200",
+     "holiday": "Secured Dec 24th at 1200 - Jan 2nd\nLoading Dock Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "MS": [
+    {
+     "place": "MS - Math Science",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0630-1900",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "MT": [
+    {
+     "place": "MT- MacKimmie Tower",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "MTH": [
+    {
+     "place": "MTH - Mathison Hall",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-2200",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "MEB": [
+    {
+     "place": "MEB - Mechanical Engineering Building",
+     "door": null,
+     "regular": "M-F 0830-1630",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "MFH": [
+    {
+     "place": "MFH - Murray Fraser Hall",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat 0600-1700, Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "PF": [
+    {
+     "place": "PFB - Professional Faculties",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat 0600-1700, Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    },
+    {
+     "place": "PFB - Professional Faculties",
+     "door": "Nursing - PF-2250Z + 3 hallway doors on floors 2-4",
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat 0600-1700, Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    },
+    {
+     "place": "PFB - Professional Faculties",
+     "door": "SAPL - PF-2101Y-B only",
+     "regular": "M-F 0830-1630",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "PP": [
+    {
+     "place": "PP - Physical Plant",
+     "door": "Distribution Svs - PP-163Y-A-E",
+     "regular": "M-F 0700-1600",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    },
+    {
+     "place": "PP - Physical Plant",
+     "door": "Main Entrance",
+     "regular": "Tu- 0730-1615",
+     "weekend": "Fri-Mon Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "OO": [
+    {
+     "place": "OO - Olympic Oval (Link)",
+     "door": null,
+     "regular": "M- 0530-2230, Fri 0530-2100",
+     "weekend": "Sat/Sun 0730-1745",
+     "holiday": "Dec 24th 0600-1200\nDec 25th Closed\nDec 26th 0800 - 2000\nDec 27th - Dec 31st 0600 - 2130\nJan 1st 0530 - 2200 (back to regular hours)"
+    }
+   ],
+   "OVC": [
+    {
+     "place": "OVC - Olympic Volunteer Centre",
+     "door": null,
+     "regular": "Secured 24Hrs",
+     "weekend": "Secured 24Hrs",
+     "holiday": "Secured 24Hrs"
+    }
+   ],
+   "RT": [
+    {
+     "place": "RT - Reeve Theater",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1900",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "RC": [
+    {
+     "place": "RC - Rozsa Centre",
+     "door": null,
+     "regular": "Secured 24Hrs with event exceptions",
+     "weekend": "Secured 24Hrs with event exceptions",
+     "holiday": "Secured Dec 19th - Jan 4th"
+    }
+   ],
+   "SA": [
+    {
+     "place": "SA - Science A",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1900",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "SB": [
+    {
+     "place": "SB - Science B",
+     "door": null,
+     "regular": "Inner Core M-F 0600-1900\nOuter Core M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1900 (outer core only)",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "ST": [
+    {
+     "place": "ST - Science Theatres",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1900",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "SH": [
+    {
+     "place": "SH - Scurfield Hall",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-2200",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "SS": [
+    {
+     "place": "SS - Social Sciences",
+     "door": null,
+     "regular": "M-F 0600-2200",
+     "weekend": "Sat/Sun 0600-1900",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "TI": [
+    {
+     "place": "TI - Taylor Institute for Teaching and Learning",
+     "door": null,
+     "regular": "M-F 0730-2200",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "TFDL": [
+    {
+     "place": "TFDL - Taylor Family Digital Library",
+     "door": null,
+     "regular": "M-F 0700-2000",
+     "weekend": "Sat/Sun 1000-2000",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th (No Access)\nJan 2nd/3rd (Card Access Only)"
+    }
+   ],
+   "HMRB": [
+    {
+     "place": "HMRB - Heritage Medical Research Building",
+     "door": "HSC Nor Entrance",
+     "regular": "M-F 0630-1900",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 25th - 28th\nDec 29th - 31st 0630 - 1900\nSecured Jan 1st - Jan 4th"
+    }
+   ],
+   "CWPH": [
+    {
+     "place": "CWPH - Cal Wenzel Precision Heal",
+     "door": null,
+     "regular": "M-F 0630-1900",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 25th - 28th\nDec 29th - 31st 0630 - 1900\nSecured Jan 1st - Jan 4th"
+    }
+   ],
+   "DTC": [
+    {
+     "place": "DTC - Downtown Campus",
+     "door": null,
+     "regular": "M- 0645-2000, Fri 0645-1800",
+     "weekend": "Sat 0730-1700",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "CSB": [
+    {
+     "place": "CSB/VLC - Spy Hill",
+     "door": null,
+     "regular": "M-F 0830-1700",
+     "weekend": "Sat/Sun Secured",
+     "holiday": "Secured Dec 24th at 1200 - Jan 4th"
+    }
+   ],
+   "HDL": [
+    {
+     "place": "HDL - High Density Library (Spy Hill)",
+     "door": null,
+     "regular": "Secured 24Hrs",
+     "weekend": "Secured 24Hrs",
+     "holiday": "Secured 24Hrs"
+    }
+   ]
+  }
+ },
+ "sources": [
+  {
+   "id": "students",
+   "name": "UCalgary Current Students",
+   "page": "https://www.ucalgary.ca/current-students",
+   "read": "2026-12-25",
+   "notices": [
+    {
+     "title": "Upcoming campus closure",
+     "text": "The university will be closed from noon on Dec. 24, 2026 through Jan. 3, 2027. Campus will reopen on Jan. 4, 2027.",
+     "from": "2026-12-24",
+     "to": "2027-01-04"
+    },
+    {
+     "title": "Making a fee payment or service request this month?",
+     "text": "Service requests and payment processing will be paused during the campus closure. Online fee payments and service requests made Dec. 22, 2026 to Jan. 4, 2027 won’t be processed to student accounts until Jan. 6, 2027.",
+     "from": "2026-12-22",
+     "to": "2027-01-06"
+    }
+   ]
+  },
+  {
+   "id": "enrolment",
+   "name": "UCalgary Enrolment Services",
+   "page": "https://www.ucalgary.ca/registrar/contact-and-support",
+   "read": "2026-12-25",
+   "notices": [
+    {
+     "title": "Holiday office closure",
+     "text": "Enrolment Services and the Undergraduate Admissions Office will be closed from noon on Dec. 24, 2026. Enrolment Services will reopen for advising on Jan. 4, 2027. The Undergraduate Admissions Office will reopen on Jan. 5, 2027.",
+     "from": "2026-12-24",
+     "to": "2027-01-05"
+    },
+    {
+     "title": "Upcoming scheduled outage of PeopleSoft (my.ucalgary.ca)",
+     "text": "Please be advised of an upcoming scheduled outage of PeopleSoft (my.ucalgary.ca) from noon on Thursday, Dec. 24, to noon on Wednesday, Dec. 30, 2026. During the scheduled outage, the Student Centre (my.ucalgary.ca) will be unavailable.\nAccess to the following information will not be available during the planned outage:\nAdd/drop/swap courses\nRequests for official or unofficial transcripts\nCompletion of awards applications\nTuition fee payments\nRequests for new Confirmation of Registration Letters\nRequests for CG grades\nService Requests\nInstructors will not be able to input fall term grades until after the outage.",
+     "from": "2026-12-24",
+     "to": "2026-12-30"
+    }
+   ]
+  },
+  {
+   "id": "parking",
+   "name": "UCalgary Parking Services",
+   "page": "https://www.ucalgary.ca/ancillary/parking",
+   "read": "2026-12-25",
+   "notices": []
+  },
+  {
+   "id": "residence",
+   "name": "UCalgary Residence Services",
+   "page": "https://www.ucalgary.ca/ancillary/residence",
+   "read": "2026-12-25",
+   "notices": []
+  },
+  {
+   "id": "food",
+   "name": "UCalgary Food Services",
+   "page": "https://www.ucalgary.ca/ancillary/food-services",
+   "read": "2026-12-25",
+   "notices": []
+  },
+  {
+   "id": "facilities",
+   "name": "UCalgary Facilities",
+   "page": "https://www.ucalgary.ca/facilities",
+   "read": "2026-12-25",
+   "notices": []
+  },
+  {
+   "id": "security",
+   "name": "UCalgary Campus Security",
+   "page": "https://www.ucalgary.ca/risk/campus-security",
+   "read": "2026-12-25",
+   "notices": []
+  },
+  {
+   "id": "wellness",
+   "name": "UCalgary Wellness Services",
+   "page": "https://www.ucalgary.ca/wellness-services",
+   "read": "2026-12-25",
+   "notices": []
+  },
+  {
+   "id": "bookstore",
+   "name": "UCalgary Bookstore",
+   "page": "https://shop.ucalgary.ca/",
+   "read": "2026-12-25",
+   "notices": [
+    {
+     "title": "The Bookstore is closed for the Holidays",
+     "text": "The Bookstore is closed for the Holidays. We will reopen January 4th 2027 at 9am. Warmest Wishes!",
+     "from": "2026-12-25",
+     "to": "2027-01-04",
+     "place": "ucalgary-bookstore-msc"
+    }
+   ]
+  }
+ ]
+}
