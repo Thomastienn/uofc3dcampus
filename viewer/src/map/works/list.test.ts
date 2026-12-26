@@ -5,7 +5,7 @@ import type { NavGraph } from "../../../../schema/floorplan";
 import { handle } from "../../booking/worker.ts";
 import { merge } from "../../route/nav.ts";
 import type { Amenities } from "../places/amenities.ts";
-import { around, enters, fenced } from "./list.ts";
+import { enters, fenced, siteModel } from "./list.ts";
 import { readAreas } from "./read.ts";
 
 const DATA = new URL("../../../../data/", import.meta.url), read = (f: string) => JSON.parse(readFileSync(new URL(f, DATA), "utf8"));
@@ -13,18 +13,41 @@ const DATA = new URL("../../../../data/", import.meta.url), read = (f: string) =
 const answer = (features: unknown[]) => ({ geometryType: "esriGeometryPolygon", features });
 const west = { attributes: { Note: "Construction Zone. No entry. " }, geometry: { rings: [[[-114.141510378284, 51.0813224098878], [-114.141574821657, 51.0790463045214], [-114.144715859298, 51.079059860089], [-114.144642786453, 51.0813175222015], [-114.141510378284, 51.0813224098878]]] } };
 
-test("the live list reads as the one built in does; one far from campus and a broken one are left out", () => {
+test("the live list reads as the one built in does; one far from campus and a broken one are left out, one with no note stays", () => {
   const far = { attributes: { Note: "Foothills" }, geometry: { rings: [[[-114.0, 51.0], [-114.0, 51.01], [-114.01, 51.01], [-114.0, 51.0]]] } };
-  assert.deepEqual(readAreas(answer([west, far, { attributes: { Note: null }, geometry: west.geometry }, { attributes: { Note: "x" } }])),
-    (read("amenities.json") as Amenities).closed!.filter((a) => a.note === "Construction Zone. No entry."));
+  const [built] = (read("amenities.json") as Amenities).closed!.filter((a) => a.note === "Construction Zone. No entry.");
+  assert.deepEqual(readAreas(answer([west, far, { attributes: { Note: null }, geometry: west.geometry }, { attributes: { Note: "x" } }])), [built, { ...built, note: "Closed area" }]);
   assert.deepEqual(readAreas(answer([])), []); // nothing is closed: a list too
+  assert.deepEqual(readAreas(answer([far])), []);
+  assert.throws(() => readAreas(answer([{ attributes: { Note: "x" } }]))); // areas, none with an outline: not understood
 });
 
-test("a road is cut where it runs through an area: the parts outside stay, in their own direction", () => {
-  const ring: [number, number][] = [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]], road = { hw: "service", pts: [-20, 5, -10, 5, 5, 5, 20, 5, 30, 5] };
-  assert.deepEqual(around([road], [{ ring }]), [{ hw: "service", pts: [-20, 5, -10, 5] }, { hw: "service", pts: [20, 5, 30, 5] }]);
-  assert.deepEqual(around([road, { hw: "service", pts: [2, 2, 8, 8] }], []), [road, { hw: "service", pts: [2, 2, 8, 8] }]);
-  assert.deepEqual(around([{ pts: [2, 2, 8, 8] }], [{ ring }]), []);
+test("the live list counts before the one built in; with no answer, an error or a pinned date the one built in does", async (t) => {
+  const ring: [number, number][] = [[0, 0], [10, 0], [10, 10], [0, 0]], builtIn = [{ note: "built in", ring }], now = [{ note: "now", ring }];
+  const asked: string[] = [], was = globalThis.location;
+  t.after(() => Object.assign(globalThis, { location: was }));
+  /** The list a new visit at `search` gets while the Worker answers `api` and the built-in file `file`. */
+  const visit = async (id: string, api: () => Response, file: () => Response, search = "") => {
+    Object.assign(globalThis, { location: { search } });
+    t.mock.method(globalThis, "fetch", async (url: string) => { asked.push(url); return url === "/api/closed" ? api() : file(); });
+    return ((await import(`./list.ts?${id}`)) as typeof import("./list.ts")).closedNow();
+  };
+  const down = () => new Response("", { status: 502 }), live = () => Response.json({ read: "2026-12-26", areas: now }), file = () => Response.json({ closed: builtIn });
+  assert.deepEqual(await visit("live", live, file), { read: "2026-12-26", areas: now });
+  assert.deepEqual(await visit("ended", () => Response.json({ read: "2026-12-26", areas: [] }), file), { read: "2026-12-26", areas: [] });
+  assert.deepEqual(await visit("down", down, file), { areas: builtIn });
+  assert.deepEqual(await visit("offline", () => { throw new TypeError("offline"); }, down), { areas: [] });
+  asked.length = 0;
+  assert.deepEqual(await visit("pinned", live, file, "?date=07-15"), { areas: builtIn });
+  assert.deepEqual(asked, ["/amenities.json"]);
+});
+
+test("a building shows unfinished only while its ground is closed, and only if it has such a model", () => {
+  const ring: [number, number][] = [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]], tiers = new Set(["/models/A/A_site.glb"]);
+  assert.equal(siteModel("/models/A/A.glb", [5, 5], tiers, [{ ring }]), "/models/A/A_site.glb");
+  assert.equal(siteModel("/models/A/A.glb", [50, 5], tiers, [{ ring }]), undefined);
+  assert.equal(siteModel("/models/A/A.glb", [5, 5], tiers, []), undefined);
+  assert.equal(siteModel("/models/B/B.glb", [5, 5], tiers, [{ ring }]), undefined);
 });
 
 test("an error the server sends as an answer is a failure, not an empty list", async () => {

@@ -9,9 +9,8 @@ import { unpacked } from "../first/unpacked";
 import { cullOnChange } from "../unchanged";
 import { pool } from "./load";
 import { concrete, fill, wall } from "./exteriors/plain";
-import { inside } from "../geometry";
 import type { Area } from "../map/places/closedAreas";
-import { closedNow } from "../map/works/list";
+import { closedNow, siteModel } from "../map/works/list";
 import { latLonToWorld, loadModels, modelPosition } from "./model";
 import { zoned } from "./modes/zoneShader";
 import { CUT, cuttable, GROW, grownShadow } from "./plan/cut";
@@ -76,11 +75,7 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
   /** On the bare map every building is all white: the plain city has that in one small file. */
   const urlOf = (m: BuildingModel) => (bareMap(graphics()) ? PLAIN : tierUrl(unfinished(m) ?? m.url, level(), tiers));
   let closed: Area[] = [];
-  /** Its model as a building site (models/<CODE>/<CODE>_site.glb), if it has one, while the ground it stands on is closed for construction. */
-  const unfinished = ({ url, centroidLatLon: at }: BuildingModel) => {
-    const site = url.replace(".glb", "_site.glb");
-    return tiers.has(site) && closed.some((a) => inside(latLonToWorld(...at), a.ring)) ? site : undefined;
-  };
+  const unfinished = (m: BuildingModel) => siteModel(m.url, latLonToWorld(...m.centroidLatLon), tiers, closed);
   /** One exterior in its own frame, from its .glb at `url`. */
   async function model(code: string, url: string): Promise<THREE.Object3D> {
     const g = await glbs(), o = await g.load(url), foot = g.footing(code);

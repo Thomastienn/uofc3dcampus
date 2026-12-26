@@ -13,9 +13,10 @@ import { mats } from "../../mesh";
 import type { ModelKind } from "../../ui/settings/models";
 import { ui } from "../../ui/store";
 import { gridReader } from "../works/built";
+import { around, left, keepOff } from "../works/clear";
 import { EARTH, siteGround } from "../works/draw";
 import { sitesOf, type Site } from "../works/kit";
-import { around, closedNow } from "../works/list";
+import { closedNow } from "../works/list";
 import { MAP_KINDS, type Marks } from "./osmGround";
 import { STOP_MODELS } from "./outdoor";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
@@ -76,18 +77,18 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     propY = head.propY;
     // on an area closed since the bake nothing old stands any more
     sites = sitesOf((await closedNow()).areas, gridReader(head.works.built), head.works.bare);
-    const cleared = sites.filter((s) => !s.known), stands = (x: number, z: number) => !cleared.some((s) => inside([x, z], s.ring));
+    const cleared = sites.filter((s) => !s.known);
     if (cleared.length) {
-      treePts = treePts.filter((t) => stands(t.x, t.z));
-      carCoords = carCoords.filter((_, i, a) => stands(a[i - (i % 3)], a[i - (i % 3) + 1]));
-      for (const k of Object.keys(propData)) {
-        const all = propData[k], keep = (n: number) => stands(all[3 * n], all[3 * n + 1]);
-        propData[k] = all.filter((_, i) => keep(Math.floor(i / 3)));
-        if (propY[k]) propY[k] = propY[k].filter((_, i) => keep(i));
+      treePts = treePts.filter((t) => !cleared.some((s) => inside([t.x, t.z], s.ring)));
+      carCoords = left(carCoords, cleared);
+      for (const [k, at] of Object.entries(propData)) {
+        propData[k] = left(at, cleared);
+        if (propY[k]) propY[k] = left(propY[k], cleared, 1, at);
       }
     }
-    // life/movers/train.ts and cars/traffic.ts drive on these, no car through a site
-    gotLines({ ...head.movers, roads: around(head.movers.roads, sites), drives: around(head.movers.drives ?? [], sites), parked: carCoords, signs: { stop: propData.stop_sign ?? [], yield: propData.yield_sign ?? [] } });
+    // life/movers/train.ts and cars/traffic.ts drive on these, no car or bus through a site
+    const { roads, drives = [], bus = [] } = head.movers;
+    gotLines({ ...head.movers, roads: around(roads, sites), drives: around(drives, sites), bus: keepOff(bus, sites), parked: carCoords, signs: { stop: propData.stop_sign ?? [], yield: propData.yield_sign ?? [] } });
   }
   const m = new THREE.Object3D();
   /** What stands on a kerb or its bank, while they show. */

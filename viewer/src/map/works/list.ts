@@ -26,16 +26,11 @@ export function enters(p: number[], q: number[], ring: [number, number][]): bool
   return ring.slice(1).some((b, i) => side(p, q, ring[i]) !== side(p, q, b) && side(ring[i], b, p) !== side(ring[i], b, q));
 }
 
-/** The lines (pts: flat x, z) cut to what runs outside the areas, a stretch between two points at a time. */
-export const around = <T extends { pts: number[] }>(lines: T[], areas: Pick<Area, "ring">[]): T[] => lines.flatMap((l) => {
-  const runs: number[][] = [[]];
-  for (let i = 0; i + 3 < l.pts.length; i += 2) {
-    const p = l.pts.slice(i, i + 2), q = l.pts.slice(i + 2, i + 4), run = runs.at(-1)!;
-    if (areas.some((a) => enters(p, q, a.ring))) runs.push([]);
-    else run.push(...(run.length ? q : [...p, ...q]));
-  }
-  return runs.filter((r) => r.length).map((pts) => ({ ...l, pts }));
-});
+/** A building's model as a building site (models/<CODE>/<CODE>_site.glb), if it has one (tiers), while `at`, where it stands, is closed. */
+export const siteModel = (url: string, at: [number, number], tiers: Set<string>, areas: Pick<Area, "ring">[]) => {
+  const site = url.replace(".glb", "_site.glb");
+  return tiers.has(site) && areas.some((a) => inside(at, a.ring)) ? site : undefined;
+};
 
 /** The merged graph with NavEdge.closed as `areas` has it: scripts/nav_closed.py's rule, for a list newer than the graph. */
 export function fenced(nav: NavGraph, areas: Area[]): NavGraph {

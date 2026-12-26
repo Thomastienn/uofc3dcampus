@@ -13,15 +13,15 @@ export interface Closed { read: string; areas: Area[] }
 export function readAreas(answer: unknown): Area[] {
   const features = (answer as { features?: unknown } | null)?.features;
   if (!Array.isArray(features) || features.length > 200) throw new Error("the list of closed areas was not understood");
-  return features.flatMap((f): Area[] => {
-    const note = f?.attributes?.Note, rings = f?.geometry?.rings;
-    if (typeof note !== "string" || !note.trim() || note.length > 256 || !Array.isArray(rings)) return [];
-    return rings.flatMap((r: unknown): Area[] => {
+  const areas = features.flatMap((f): Area[] => {
+    const said = f?.attributes?.Note, note = (typeof said === "string" && said.trim().slice(0, 256)) || "Closed area", rings = f?.geometry?.rings;
+    return (Array.isArray(rings) ? rings : []).flatMap((r: unknown): Area[] => {
       if (!Array.isArray(r) || r.length < 4 || r.length > 2000 || !r.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))) return [];
-      const ring = r.map(([lon, lat]) => latLonToWorld(lat, lon).map((v) => Math.round(v * 10) / 10) as [number, number]);
-      return ring.some(([x, z]) => Math.hypot(x, z) < REACH) ? [{ note: note.trim(), ring }] : [];
+      return [{ note, ring: r.map(([lon, lat]) => latLonToWorld(lat, lon).map((v) => Math.round(v * 10) / 10) as [number, number]) }];
     });
   });
+  if (features.length && !areas.length) throw new Error("no closed area in the list has an outline");
+  return areas.filter((a) => a.ring.some(([x, z]) => Math.hypot(x, z) < REACH));
 }
 
 export async function fetchClosed(fetcher: typeof fetch = fetch, today: string): Promise<Closed> {
