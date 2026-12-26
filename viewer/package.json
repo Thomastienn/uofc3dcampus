@@ -4,9 +4,9 @@
   "description": "",
   "scripts": {
     "postinstall": "patch-package --error-on-fail",
-    "dev": "node bake/bake.ts && node bake/terrain.ts && node bake/bakeRaster.ts && node bake/courses.ts && node bake/osm.ts && node bake/findings.ts && node bake/models.ts && node bake/feet.ts && node bake/under.ts && vite",
-    "build": "tsc --noEmit && node bake/bake.ts --strict && node bake/terrain.ts && node bake/bakeRaster.ts && node bake/courses.ts && node bake/osm.ts && node bake/findings.ts && node bake/models.ts && node bake/feet.ts && node bake/under.ts && node bake/cards.ts && vite build && node bake/pages.ts && node bake/offline.ts",
-    "bake": "node bake/bake.ts && node bake/terrain.ts && node bake/bakeRaster.ts && node bake/courses.ts && node bake/osm.ts && node bake/findings.ts",
+    "dev": "node bake/bake.ts && node bake/kerbs.ts && node bake/terrain.ts && node bake/bakeRaster.ts && node bake/courses.ts && node bake/osm.ts && node bake/findings.ts && node bake/models.ts && node bake/feet.ts && node bake/under.ts && vite",
+    "build": "tsc --noEmit && node bake/bake.ts --strict && node bake/kerbs.ts && node bake/terrain.ts && node bake/bakeRaster.ts && node bake/courses.ts && node bake/osm.ts && node bake/findings.ts && node bake/models.ts && node bake/feet.ts && node bake/under.ts && node bake/cards.ts && vite build && node bake/pages.ts && node bake/offline.ts",
+    "bake": "node bake/bake.ts && node bake/kerbs.ts && node bake/terrain.ts && node bake/bakeRaster.ts && node bake/courses.ts && node bake/osm.ts && node bake/findings.ts",
     "models": "node bake/models.ts && node bake/feet.ts && node bake/under.ts",
     "phone": "npm run build && vite preview --host --mode phone",
     "deploy": "npm test && npm run build && npx wrangler deploy",

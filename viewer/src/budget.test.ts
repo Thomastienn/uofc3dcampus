@@ -46,7 +46,7 @@ function campus() {
     // osm.bin (the map under the plans) has no floors; shelters, their benches, stop signs, sign faces, each train and prop kind are one mesh each
     // a building is two files: <ID>.bin (ground, no parts on its floors) and <ID>.floors.bin (the floors' parts, fetched when it
     // opens). Both count: this is the worst case, every building opened in one visit
-    const head: { ground?: Part[]; floors?: { parts?: Part[] }[]; trees?: number[]; treeKinds?: string[]; cars?: number[]; marks?: object; props?: object; banks?: Banks } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
+    const head: { ground?: Part[]; mouths?: Part[]; squares?: { parts: Part[] }[]; corners?: Part[]; floors?: { parts?: Part[] }[]; trees?: number[]; treeKinds?: string[]; cars?: number[]; marks?: object; props?: object; banks?: Banks } = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)).toString());
     if (head.trees) drawCalls++; // map/ground/instancing/tierBatch.ts: every tree in one BatchedMesh
     if (head.cars) drawCalls++; // and every parked car in another
     if (head.marks) drawCalls += 6; // shelters, shelter benches, stop signs, sign faces, two train kinds
@@ -58,7 +58,7 @@ function campus() {
       geometry += lift.length * 24 + indexBytes(index.length, lift.length);
     }
     const floorParts = (head.floors ?? []).flatMap((fl) => fl.parts ?? []);
-    const ground = head.ground ?? [];
+    const ground = [...(head.ground ?? []), ...(head.mouths ?? []), ...(head.squares ?? []).flatMap((q) => q.parts), ...(head.corners ?? [])]; // the kerbs' squares and corners too (map/ground/kerb/draw.ts)
     for (const p of [...ground, ...floorParts]) {
       const wall = p.mat === "wall" || p.mat === "shell" || p.mat === "block";
       // mesh.ts mesh(): walls expand 6 int16 per segment to 18 (two triangles) and get a 4-byte normal at each of the 6 corners

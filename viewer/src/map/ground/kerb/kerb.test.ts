@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Point } from "../../../../../schema/floorplan";
+import type { OsmGround } from "../osmGround.ts";
+import { kerbLines, type Spot } from "./line.ts";
+import { on, paved, splitter } from "./paved.ts";
+import { keep } from "./shape.ts";
+
+const LAT = 51.078, LON = -114.13, M = 111194.9, K = Math.cos((LAT * Math.PI) / 180);
+const ll = ([x, z]: Point) => [LAT - z / M, LON + x / (M * K)];
+type L = OsmGround["lines"][number];
+const way = (kind: L["kind"], pts: Point[], more: Partial<L> = {}): L => ({ kind, highway: kind === "road" ? "residential" : "footway", line: pts.map(ll), width: kind === "road" ? 8 : 2, ...more });
+/** Two roads that cross at the origin, 8 m wide. */
+const cross = [way("road", [[-60, 0], [60, 0]]), way("road", [[0, -60], [0, 60]])];
+const doc = (lines: L[], points: OsmGround["points"] = []) => ({ lines, points, areas: [], crossings: [], homes: [] });
+const kerb = (d: ReturnType<typeof doc>) => kerbLines(d, paved(d));
+const near = (runs: Spot[][], [x, z]: Point) => runs.flat().reduce((a, b) => (Math.hypot(b.p[0] - x, b.p[1] - z) < Math.hypot(a.p[0] - x, a.p[1] - z) ? b : a));
+
+test("a junction's asphalt is one shape with rounded corners, no kerb across a road's mouth", () => {
+  const d = doc(cross), is = on(paved(d));
+  assert.ok(is([0, 0]) && is([30, 3.9]) && !is([30, 4.1]));
+  assert.ok(is([4.8, 4.8]) && !is([7, 7]), "the corner is filled up to its curve");
+  assert.ok(kerb(d).flat().every(({ p: [x, z] }) => Math.abs(x) > 3.9 || Math.abs(z) > 3.9));
+});
+
+test("the kerb is whole along a lawn, faces away from the asphalt, and comes down flush at a path's mouth", () => {
+  const runs = kerb(doc([...cross, way("path", [[30, 0], [30, 40]])]));
+  const a = near(runs, [20, 4]), b = near(runs, [30, 4]);
+  assert.equal(a.full, 1);
+  assert.ok(a.n[1] > 0.99);
+  assert.equal(b.full, 0);
+  assert.equal(near(runs, [30, -4]).full, 1); // the path ends in the road, so the far side has its kerb
+});
+
+test("a kerb the map calls raised stands before the path", () => {
+  const at = ll([30, 4]);
+  assert.equal(near(kerb(doc([...cross, way("path", [[30, 0], [30, 40]])], [{ at, tags: { barrier: "kerb", kerb: "raised" } }])), [30, 4]).full, 1);
+});
+
+test("a sidewalk drawn over the road's edge moves the kerb to its own edge", () => {
+  const is = on(paved(doc([...cross, way("path", [[10, 4], [55, 4]])])));
+  assert.ok(is([30, 2.9]) && !is([30, 3.2]));
+});
+
+test("no kerb on a bridge or across the rails", () => {
+  assert.equal(kerb(doc([way("road", [[-60, 0], [60, 0]], { tags: { bridge: "yes" } })])).length, 0);
+  const runs = kerb(doc([...cross, way("rail", [[30, -20], [30, 20]], { highway: null, width: undefined })]));
+  assert.ok(Math.abs(near(runs, [30, 4]).p[0] - 30) > 1.5);
+});
+
+test("a path is cut at the asphalt's edge", () => {
+  const { off, over } = splitter(paved(doc(cross)))([[29, 0], [31, 0], [31, 10], [29, 10]]);
+  assert.ok(off.flat().every(([, z]) => z > 3.99) && over.flat().every(([, z]) => z < 4.01));
+});
+
+test("sections on a straight line are dropped, a bend is kept", () => {
+  const rows = [0, 1, 2, 3, 4].map((x) => [x, x > 2 ? 0.1 : 0, 0]);
+  assert.deepEqual(keep(rows, 0.01), [0, 2, 3, 4]);
+});
+

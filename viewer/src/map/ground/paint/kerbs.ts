@@ -50,3 +50,15 @@ export function redKerbs(ways: Way[], clear: (w: Way, p: Point, u: Point) => boo
 
 /** The yellow line down the middle of the city's pathways. */
 export const pathLine = (pts: Point[]) => runs(pts, () => true).flatMap(([a, b]) => (b - a > 3 ? strip(pts, [a + 0.75, b - 0.75], 0.1) : []));
+
+/** The paint a kerb stone wears (../kerb/shape.ts): 1 red, 0 yellow beside a hatched kerb, 0.5 none. */
+export function kerbPaint(ways: Way[]) {
+  const red = redKerbs(ways, () => true), yellow = KERBS.flatMap(({ way, a, b }) => {
+    const w = ways.find((w) => w.id === way);
+    if (!w) return [];
+    const na = onLine(w.pts, a), [from, to] = [na.s, onLine(w.pts, b).s].sort((x, y) => x - y);
+    return strip(shift(w.pts, (na.right ? 1 : -1) * (w.h - 0.1)), [from, to], 0.2);
+  });
+  const beside = (rings: Point[][], p: Point) => rings.some(([a, , , d]) => Math.min(Math.abs(a[0] - p[0]), Math.abs(d[0] - p[0])) < 40 && onLine([a, d], p).d < 0.8);
+  return ({ p }: { p: Point }) => (beside(red, p) ? 1 : beside(yellow, p) ? 0 : 0.5);
+}
