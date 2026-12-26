@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { parseBin } from "../../../bin.ts";
 import { terrain } from "../terrain.ts";
 import { decode, encode, RISE } from "./code.ts";
-import { GRID, laid, layer, squares, THIN } from "./shapes.ts";
+import { fill, GRID, laid, layer, squares, THIN } from "./shapes.ts";
 
 type Rect = [x0: number, z0: number, x1: number, z1: number];
 const RED = [1, 0, 0], BLUE = [0, 0, 1];
@@ -44,6 +44,20 @@ test("squares: overlaps become one shape, lie on the ground's facets at their he
   for (const { x, y, z, pos, col } of ds) for (let i = 0; i < pos.length; i += 3) {
     const over = y + pos[i + 1] * RISE - hill.y(x + pos[i] * GRID, z + pos[i + 2] * GRID);
     assert.ok(Math.abs(over - (col[i] ? -0.1 : -0.2)) <= RISE, `${over}`);
+  }
+});
+
+test("fill: a hole that touches the outline stays open, shapes that touch stay two, and an outline that crosses itself fills no more than it holds", () => {
+  const path = (r: number[][]) => r.map(([x, y]) => ({ x, y })), size = (r: number[][]) => r.reduce((s, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return s + (x * v - u * y) / 2; }, 0);
+  for (const [name, rings] of Object.entries({
+    // a crosswalk's white: its bars touch the lines beside them
+    hole: [[[51, 8], [10, 35], [16, 46], [57, 17], [54, 11], [67, 24], [112, 101], [108, 105], [96, 83], [55, 112], [50, 103], [91, 75], [85, 64], [43, 93], [71, 142], [68, 145], [0, 27], [4, 24], [6, 27], [43, 0]],
+      [[107, 103], [66, 131], [61, 122], [102, 94]], [[32, 74], [38, 84], [80, 56], [74, 45]], [[21, 54], [27, 65], [69, 37], [63, 26]]],
+    two: [[[90, 0], [43, 241], [19, 217], [84, 0]], [[84, 0], [18, 216], [0, 198], [39, 0]]],
+    crossed: [[[53, 0], [46, 18], [123, 92], [160, 112], [160, 160], [133, 133], [134, 113], [122, 91], [97, 91], [95, 95], [0, 0]]],
+  })) {
+    const area = rings.reduce((s, r) => s + size(r), 0), got = fill(rings.map(path)).reduce((s, t) => s + Math.abs(size(t)), 0);
+    assert.ok(Math.abs(got - area) < 0.01 * Math.abs(area), `${name}: ${got} of ${area}`);
   }
 });
 

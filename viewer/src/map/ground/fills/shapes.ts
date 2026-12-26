@@ -1,7 +1,8 @@
 // The map's fills as few triangles: pieces of one height and colour that lie over each other or side by side become one shape, cut
 // into map squares and along the facets of the ground, so each still lies exactly on it. Pure, run offline by bake/ground.ts.
 import { booleanOp, ClipType, FillRule, simplifyPaths, type Paths64 } from "clipper2-ts";
-import { Batch, triangulate } from "../../../geometry.ts";
+import { ShapeUtils, Vector2 } from "three";
+import { Batch } from "../../../geometry.ts";
 import type { Terrain } from "../terrain.ts";
 import { RISE, type Square } from "./code.ts";
 
@@ -79,8 +80,10 @@ export function squares(flat: Soup, ground: Terrain): Map<string, Square> {
     for (const [h, tris] of [...bin].sort(([a], [b]) => b - a)) {
       const shown = layer(tris);
       for (const [color, all] of shown) {
-        for (const rings of facets(both(all, square), both(over, square), ground))
-          for (const ring of rings.length === 1 && convex(rings[0]) ? rings : join(triangulate(rings))) add(key, ring.map(([x, z]) => [x, z, h]), color);
+        for (const shape of facets(both(all, square), both(over, square), ground)) {
+          const one = shape.length === 1 ? shape[0].map(({ x, y }): V => [x, y]) : null;
+          for (const ring of one && convex(one) ? [one] : join(fill(shape))) add(key, ring.map(([x, z]) => [x, z, h]), color);
+        }
       }
       for (const p of shown.values()) over = union(over, p);
     }
@@ -133,19 +136,47 @@ const convex = (r: number[][]) => {
   return r.length < 256 && (turns.every((t) => t > -1e-9) || turns.every((t) => t < 1e-9));
 };
 
-/** A shape cut along the ground's facets, each piece as rings; none where `over`, all that lies on top, hides the piece. */
-function* facets(shape: Paths64, over: Paths64, ground: Terrain): Generator<V[][]> {
-  const rings = (p: Paths64) => p.map((r) => r.map(({ x, y }): V => [x, y])), t = ground.tree;
+/** (x, y) lies in the ring or on it. */
+function holds(ring: Paths64[number], { x, y }: Paths64[number][number]) {
+  let hit = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j], turn = (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x);
+    if (!turn && Math.min(a.x, b.x) <= x && x <= Math.max(a.x, b.x) && Math.min(a.y, b.y) <= y && y <= Math.max(a.y, b.y)) return true;
+    if (a.y > y !== b.y > y && turn > 0 === b.y > a.y) hit = !hit;
+  }
+  return hit;
+}
+
+/** A shape as triangles. Its outlines turn one way and its holes the other, and any two may touch: geometry.ts triangulate tells them apart
+ *  by where a ring's first corner lies, which filled the gaps of a crosswalk whose bars touch its side lines. */
+export function fill(shape: Paths64): V[][] {
+  const parts = shape.filter((r) => size(r) > 0).sort((a, b) => size(a) - size(b)).map((r) => [r]);
+  for (const hole of shape) if (size(hole) < 0) parts.find(([r]) => hole.every((v) => holds(r, v)))?.push(hole);
+  const tris = parts.flatMap((rs) => {
+    const all = rs.flat(), [out, ...holes] = rs.map((r) => r.map(({ x, y }) => new Vector2(x, y)));
+    return ShapeUtils.triangulateShape(out, holes).map((t) => t.map((i): V => [all[i].x, all[i].y]));
+  });
+  const [x0, y0, x1, y1] = box(shape), off = tris.reduce((s, t) => s + Math.abs(size(t.map(([x, y]) => ({ x, y })))), 0) - shape.reduce((s, r) => s + size(r), 0);
+  if (Math.abs(off) <= 1 || Math.max(x1 - x0, y1 - y0) < 4) return tris;
+  // an outline that touches itself, which triangulateShape can get wrong: its two halves apart
+  const wide = x1 - x0 > y1 - y0, x = wide ? Math.round((x0 + x1) / 2) : x1, y = wide ? y1 : Math.round((y0 + y1) / 2);
+  const part = (l: number, t: number, r: number, b: number) => fill(both(shape, [[{ x: l, y: t }, { x: r, y: t }, { x: r, y: b }, { x: l, y: b }]]));
+  return [...part(x0, y0, x, y), ...(wide ? part(x, y0, x1, y1) : part(x0, y, x1, y1))];
+}
+
+/** A shape cut along the ground's facets; none of a piece that `over`, all that lies on top, hides. */
+function* facets(shape: Paths64, over: Paths64, ground: Terrain): Generator<Paths64> {
+  const t = ground.tree;
   if (!shape.length || !minus(shape, over).some((r) => Math.abs(size(r)) > CRUMB)) return;
-  if (!t) return void (yield rings(shape));
+  if (!t) return void (yield shape);
   const S = t.step / GRID, at = (v: V) => ({ x: v[0] * S, y: v[1] * S }), window: Paths64 = [[[0, 0], [t.w, 0], [t.w, t.h], [0, t.h]].map((v) => at(v as V))];
-  function* walk(p: Paths64, o: Paths64, a: V, b: V, c: V): Generator<V[][]> {
+  function* walk(p: Paths64, o: Paths64, a: V, b: V, c: V): Generator<Paths64> {
     p = both(p, [[at(a), at(b), at(c)]]);
     if (!p.length) return;
     o = both(o, [[at(a), at(b), at(c)]]);
     if (!minus(p, o).some((r) => Math.abs(size(r)) > 1)) return;
     const md: V = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    if (t!.leaf(c, md)) return void (yield rings(p.some((r) => size(r) < 0) ? p : p.filter((r) => minus([r], o).some((q) => Math.abs(size(q)) > 1)))); // no island that is hidden; holes: all of it
+    if (t!.leaf(c, md)) return void (yield p.some((r) => size(r) < 0) ? p : p.filter((r) => minus([r], o).some((q) => Math.abs(size(q)) > 1))); // no island that is hidden; holes: all of it
     if (Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) <= 1) return;
     yield* walk(p, o, c, a, md);
     yield* walk(p, o, b, c, md);
@@ -154,7 +185,7 @@ function* facets(shape: Paths64, over: Paths64, ground: Terrain): Generator<V[][
   if (inside.length) yield* walk(inside, over, [0, 0], [n, n], [n, 0]), yield* walk(inside, over, [n, n], [0, 0], [0, n]);
   // past the ground's window its edge carries on: cut there by drape(), triangle by triangle
   const past = minus(shape, window), b = new Batch({ mpp: GRID, origin: [t.x0, t.z0] });
-  if (past.length) b.fill(rings(past), 0, [0, 0, 0]);
+  for (const tri of fill(past)) b.fill([tri], 0, [0, 0, 0]);
   const { pos } = ground.drape(b.fillPos, b.fillCol);
-  for (let k = 0; k < pos.length; k += 9) yield [[0, 3, 6].map((o): V => [Math.round((pos[k + o] - t.x0) / GRID), Math.round((pos[k + o + 2] - t.z0) / GRID)])];
+  for (let k = 0; k < pos.length; k += 9) yield [[0, 3, 6].map((o) => ({ x: Math.round((pos[k + o] - t.x0) / GRID), y: Math.round((pos[k + o + 2] - t.z0) / GRID) }))];
 }
