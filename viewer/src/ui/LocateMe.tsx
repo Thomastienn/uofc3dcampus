@@ -8,11 +8,12 @@ import { Compass, Locate, LocateFixed, Minimize, Minus, Navigation2, Plus } from
 import { useState } from "react";
 import { DropPerson } from "../explore/controls/DropPerson";
 import { MAIN } from "../campus/sites";
-import { MapLegend, MapModePicker } from "../campus/modes/MapModePicker";
+import { MapModePicker } from "../campus/modes/MapModePicker";
 import { size, touch } from "./Header";
+import { Apart } from "./later/Apart";
+import { MapLegend, WarningPill } from "./later/parts";
 import { actions, type UIState } from "./store";
 import { useWarnings } from "../warnings/live";
-import { WarningPill } from "../warnings/WarningPill";
 
 /** Height the control takes at the bottom right (lg button, card padding, gap), px; the phone floor switcher stops above it. */
 export const LOCATE_H = 56;
@@ -25,7 +26,8 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
   const [minimal, setMinimal] = useState(false), warnings = useWarnings();
   const overview = !s.place && !s.building && !bottom && !s.drone && !s.route && !s.shown;
   /** Whether the warning's pill is on the map; else Layers has it. A phone's only on the plain map. */
-  const shown = !legend && (wide || overview);
+  const shown = !legend && (wide || overview), warned = shown && warnings.length > 0;
+  const weather = wide && !legend && s.weather && <Card className="ui-weather" elevation="med" padding={0}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>;
   if (minimal && overview) return (
     <VStack className="ui-locate ui-minimal">
       <Card className="ui-tools" padding={1} elevation="med">
@@ -51,12 +53,12 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
       )}
       {s.dev && g.on && <Button size={size} elevation="low" label={g.rec === null ? "Record" : `Stop and save (${g.rec})`} onClick={actions.record} />}
       <HStack gap={2} vAlign="end" className="ui-through">
-        {legend && <MapLegend s={s} />}
+        <Apart when={legend}>{legend && <MapLegend s={s} />}</Apart>
         <VStack gap={2} hAlign="end" className="ui-through">
           {s.canExplore && s.campus === MAIN && overview && <DropPerson />}
           <HStack gap={2} vAlign="center" className="ui-through">
             {/* a wide screen's live weather, a pill as tall as the map controls beside it; a phone has one only during a warning, without the degrees (Layers has them) */}
-            {shown && warnings.length > 0 ? <WarningPill items={warnings} weather={wide ? s.weather : ""} /> : wide && !legend && s.weather && <Card className="ui-weather" elevation="med" padding={0}><Text type="supporting" color="secondary" hasTabularNumbers>{s.weather}</Text></Card>}
+            <Apart when={warned} fallback={weather}>{warned ? <WarningPill items={warnings} weather={wide ? s.weather : ""} /> : weather}</Apart>
             {wide && !s.drone && !s.route && <Card className="ui-zoom" padding={1} elevation="med">
               <HStack gap={0.5}>
                 <IconButton size={size} variant="ghost" label="Zoom out" tooltip="Zoom out" icon={<Minus size={18} />} onClick={() => actions.zoom(false)} />
