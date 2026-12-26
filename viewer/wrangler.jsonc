@@ -11,6 +11,7 @@
   "kv_namespaces": [{ "binding": "EVENTS", "id": "d5f338707bbb477286bf1e9457222530" }],
   // /api/report: what users report (src/report/receive.ts), read with `npm run reports`. The first deploy makes the database and writes
   // its id here: commit it. The limit is per address and minute, and all of campus Wi-Fi may share a few addresses
+  // /api/missed: the words of searches that found nothing (src/report/missed.ts), in the same database, read with `npm run missed`. The same limit, counted apart
   "d1_databases": [{ "binding": "REPORTS", "database_name": "campusfinder-reports", "database_id": "69c578b9-77d1-471a-a7f7-70f7b9c3c5ea" }],
   "ratelimits": [
     { "name": "REPORT_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },

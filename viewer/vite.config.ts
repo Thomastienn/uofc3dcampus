@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { defineConfig, type Connect, type Plugin } from "vite";
 import { handle } from "./src/booking/worker.ts";
 import { DATES, serveDates } from "./src/dates/feed.ts";
+import { receiveMissed } from "./src/report/missed.ts";
 import { receive, type Db } from "./src/report/receive.ts";
 import { FEEDS, refresh, serveEvents, type Store } from "./src/events/feeds.ts";
 import { refreshNotices, serveNotices } from "./src/notices/feed.ts";
@@ -35,8 +36,8 @@ const notices = async () => {
   return serveNotices(store);
 };
 
-// /api/report: no database here, a report is printed
-const reports: Db = { prepare: () => ({ bind: (...v) => v }), batch: async (s) => console.log("report:", s.at(-1)) };
+// /api/report and /api/missed: no database here, a report or a search that found nothing is printed
+const printed = (what: string): Db => ({ prepare: () => ({ bind: (...v) => v }), batch: async (s) => console.log(`${what}:`, s.at(-1)) });
 
 // /api/* runs the deployed Worker's own handler (src/booking/worker.ts), under dev and preview alike
 const api: Connect.NextHandleFunction = async (req, res, next) => {
@@ -48,7 +49,7 @@ const api: Connect.NextHandleFunction = async (req, res, next) => {
   const path = req.url.split("?")[0];
   // no timer here: an empty history, as on the first day, and the academic dates built in
   const ask = () => new Request(origin + req.url, { method: req.method, headers, body, duplex: "half" } as RequestInit);
-  const out = path === "/api/report" ? await receive(ask(), reports) : DATES.test(path) ? await serveDates(new URL(origin + req.url), undefined) : path === "/api/events" ? await events() : path === "/api/notices" ? await notices() : path === "/api/occupancy/history" ? Response.json({}) : await handle(ask());
+  const out = path === "/api/report" ? await receive(ask(), printed("report")) : path === "/api/missed" ? await receiveMissed(ask(), printed("missed")) : DATES.test(path) ? await serveDates(new URL(origin + req.url), undefined) : path === "/api/events" ? await events() : path === "/api/notices" ? await notices() : path === "/api/occupancy/history" ? Response.json({}) : await handle(ask());
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
 };

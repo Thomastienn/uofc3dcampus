@@ -132,6 +132,7 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
         <Text color="secondary">A student project independent of the University of Calgary. The university does not endorse it.</Text>
         <Link href="/buildings/">Buildings, food, study spots, parking and dates as plain pages</Link>
         <Button size={size} label="Report a problem or idea" icon={<Flag size={16} />} onClick={() => report.open()} />
+        <Text type="supporting" color="secondary">A search that finds nothing is sent to the student who makes this app: only its words and the day, never who or where you are. It is deleted after 90 days.</Text>
       </Details>
       <Divider />
       <Details title="Map data" hint={`OpenStreetMap and ${MAP_CREDITS.length - 1} more sources`} icon={MapIcon} hue="green"><Credits of={MAP_CREDITS} /></Details>
