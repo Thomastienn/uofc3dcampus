@@ -99,7 +99,7 @@ export function stage(app: HTMLElement) {
   // CSS2DRenderer hides tags outside depth -1..1, but the reversed depth projection puts tags behind the camera in -1..0,
   // so the labels render through a copy of the camera with the standard projection
   const labelCamera = new THREE.PerspectiveCamera();
-  const frame = post(renderer, scene, camera, phone);
+  const frame = post(renderer, scene, camera, phone, () => ui.get().mapMode !== "none");
   const controls = new MapControls(camera, labels.domElement);
   controls.maxPolarAngle = Math.PI * 0.47;
   controls.minDistance = 4;

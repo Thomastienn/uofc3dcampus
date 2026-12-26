@@ -1,14 +1,17 @@
 // Ambient occlusion and idle supersampling on the high level: the scene renders into a target, GTAO reads the depth of that same
-// render, and one quad lays colour times occlusion on the canvas, darkening creases and wall-ground joints. Not through a
+// render, and one quad lays colour times occlusion on the canvas, darkening creases and wall-ground joints, with contrast set spot by spot (contrast.ts). Not through a
 // composer and OutputPass, so colours stay exact: OutputPass would tone map the sRGB sky and fog that three leaves untouched.
 import * as THREE from "three";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
+import { CONTRAST, POWER } from "./contrast.ts";
+import { overlays } from "./over.ts";
 
 /** Layer of what the camera draws but AO and shadows skip: what moves (AO is kept while the camera rests) and small dressing. */
 export const NO_AO = 1;
 
-export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, mobile = false) {
+/** exact: the colours are those of a legend now (a map mode), so they keep out of the contrast. */
+export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, mobile = false, exact = () => false) {
   camera.layers.enable(NO_AO); // a light's shadow camera keeps layer 0 only
   // GTAO unprojects standard or reversed depth; three falls back to log depth without EXT_clip_control, which GTAO would misread
   const able = !renderer.capabilities.logarithmicDepthBuffer;
@@ -17,9 +20,10 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   // the scene as for the canvas: flagged as an XR target, the one way three tone maps and encodes into a target, with the canvas's MSAA.
   // RGBA8, not the sRGB format three picks: its multisampled buffer would be RGBA8 anyway, and the two must match to resolve
   // shortcut: isXRRenderTarget is three-internal (WebGLPrograms, WebGLTextures); recheck on a three upgrade
+  const MIPS = { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }; // small copies of the picture, for the contrast (SPOTS)
   const frame = () => ({
     shot: Object.assign(new THREE.WebGLRenderTarget(1, 1, {
-      samples: renderer.getContextAttributes()?.antialias ? 4 : 0, resolveDepthBuffer: false, internalFormat: "RGBA8", colorSpace: THREE.SRGBColorSpace,
+      samples: renderer.getContextAttributes()?.antialias ? 4 : 0, resolveDepthBuffer: false, internalFormat: "RGBA8", colorSpace: THREE.SRGBColorSpace, ...MIPS,
     }), { isXRRenderTarget: true }),
     // shot's depth, copied while the scene draws (mark below); the same size and format, as a multisampled copy needs. The colour is a dummy
     depthRT: new THREE.WebGLRenderTarget(1, 1, { format: THREE.RedFormat, depthTexture: new THREE.DepthTexture(1, 1) }),
@@ -50,11 +54,16 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
 
   /** A quad of map times the AO, faded by shade; weight: blends it into its target at that weight. */
   const layer = (blend: boolean) => {
-    const u = { map: { value: full.shot.texture }, ao: { value: ao.gtaoMap }, shade: { value: 0 }, weight: { value: 1 } };
+    const u = { map: { value: full.shot.texture }, ao: { value: ao.gtaoMap }, shade: { value: 0 }, weight: { value: 1 }, contrast: { value: 0 } };
     const quad = new FullScreenQuad(new THREE.ShaderMaterial({
       uniforms: u,
       vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: "uniform sampler2D map, ao; uniform float shade, weight; varying vec2 vUv; void main() { gl_FragColor = vec4(texture2D(map, vUv).rgb * mix(vec3(1.0), texture2D(ao, vUv).rgb, shade), weight); }",
+      fragmentShader: `uniform sampler2D map, ao; uniform float shade, weight, contrast; varying vec2 vUv;
+        ${CONTRAST}
+        void main() {
+          vec3 c = textureLod(map, vUv, 0.0).rgb * mix(vec3(1.0), texture2D(ao, vUv).rgb, shade);
+          gl_FragColor = vec4(contrast > 0.0 ? spotContrast(c, map, vUv, contrast) : c, weight);
+        }`,
       transparent: blend, depthTest: false, depthWrite: false,
     }));
     return { u, quad };
@@ -64,7 +73,7 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
 
   // Idle supersampling on high: once the view stops changing, frames with the projection jittered under a pixel are averaged
   // into the still frame, smoothing edges, thin lines and shadow and AO edges: each is blended into sum at 1/(n+1), a running mean
-  const sum = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
+  const sum = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false, ...MIPS });
   // sub-pixel offsets, sixteenths of a pixel (SSAARenderPass's 8, after the unjittered frame)
   const JITTER = [[0, 0], [1, -3], [-1, 3], [5, 1], [-3, -5], [-5, 5], [-7, -1], [3, 7], [7, -7]];
   let n = 0; // samples averaged since the view last changed
@@ -108,13 +117,16 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, from);
   };
   scene.add(mark);
+  const over = overlays(scene);
 
   // GTAO reads depth as a perspective camera's: none on the flat 2D map (camera/flat.ts)
   const shaded = () => able && camera.projectionMatrix.elements[11] === -1;
 
   let drawn = full; // the one the scene last went into
-  /** The scene into f's shot, and its AO unless off or it still holds (also between f and the other one, so no switch shows in it). */
-  function draw(f: typeof full, withAo: boolean) {
+  /** The small copies of a picture are needed. */
+  const spotted = () => shaded() && !exact();
+  /** The scene into f's shot (apart: but for what is drawn over it), and its AO unless off or it still holds (also between f and the other one, so no switch shows in it). */
+  function draw(f: typeof full, withAo: boolean, apart = withAo) {
     const { shot, depthRT } = (drawn = f);
     renderer.getDrawingBufferSize(size);
     if (f === soft) size.multiplyScalar(SOFT).round();
@@ -127,9 +139,11 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     // static AO cache: while the camera holds still during ambient motion, reuse the last denoised AO buffer at zero cost
     const stale = withAo && (aoDirty || !sameMat(camera.matrixWorldInverse, lastView) || !sameMat(camera.projectionMatrix, lastProj));
     mark.visible = stale;
+    shot.texture.mipmapsAutoUpdate = apart && spotted();
     renderer.setOpaqueSort(split);
     renderer.setRenderTarget(shot);
-    renderer.render(scene, camera);
+    if (apart) over.without(() => renderer.render(scene, camera));
+    else renderer.render(scene, camera);
     renderer.setOpaqueSort(null!); // three's own again, for Ultra
     mark.visible = false;
     if (!stale) return;
@@ -139,19 +153,21 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     lastProj.copy(camera.projectionMatrix);
     aoDirty = false;
   }
-  /** map to the canvas, under the AO by shade. */
-  function lay(map: THREE.Texture, shade: number) {
+  /** map to the canvas, under the AO by shade; apart: with more contrast, and what was drawn apart over it. */
+  function lay(map: THREE.Texture, shade: number, apart: boolean) {
     show.u.map.value = map;
+    show.u.contrast.value = apart && spotted() ? POWER : 0;
     show.u.shade.value = shade;
     renderer.setRenderTarget(null);
     show.quad.render(renderer);
+    if (apart) over.draw(renderer, camera);
   }
   return {
     /** Draw the frame, with AO when `on`; fewer: with fewer pixels. */
     render(on: boolean, fewer = false) {
       n = 0;
       const withAo = on && shaded(), f = fewer ? soft : full;
-      if (withAo || fewer) return draw(f, withAo), lay(f.shot.texture, withAo ? SHADE : 0);
+      if (withAo || fewer) return draw(f, withAo), lay(f.shot.texture, withAo ? SHADE : 0, withAo);
       if (renderer.shadowMap.needsUpdate) aoDirty = true;
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);
@@ -178,16 +194,17 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
       e[8] += (JITTER[n][0] / 16) * (2 / size.x);
       e[9] += (JITTER[n][1] / 16) * (2 / size.y);
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-      draw(full, false);
+      draw(full, false, shaded());
       camera.projectionMatrix.copy(proj);
       camera.projectionMatrixInverse.copy(proj).invert();
       add.u.shade.value = shaded() ? SHADE : 0;
       add.u.weight.value = 1 / ++n;
+      sum.texture.mipmapsAutoUpdate = spotted();
       renderer.setRenderTarget(sum);
       renderer.autoClear = false;
       add.quad.render(renderer);
       renderer.autoClear = true;
-      lay(sum.texture, 0);
+      lay(sum.texture, 0, shaded());
     },
     /** Follow the canvas size. */
     fit,
