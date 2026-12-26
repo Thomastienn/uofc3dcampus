@@ -60,13 +60,14 @@ const ABC = [..."abcdefghijklmnopqrstuvwxyz"];
 /** The letters each of two words typed as one has at least. */
 const PART = 3;
 /** The known words that word may be: two typed as one ("boardgames"), the split whose rarer word is the most common, then those a wrong, missing, extra or swapped
- *  letter away, the most common first. */
+ *  letter away or an f for a ph ("farmacy"), the most common first. */
 function near(word: string, { find }: Vectors): string[][] {
   const out = new Map<string, number>(), put = (w: string) => { const i = find(w); if (i !== undefined) out.set(w, i); };
   for (let i = 0; i <= word.length; i++) {
     const a = word.slice(0, i), b = word.slice(i);
     if (b) put(a + b.slice(1));
     if (b.length > 1) put(a + b[1] + b[0] + b.slice(2));
+    if (b[0] === "f") put(a + "ph" + b.slice(1));
     for (const c of ABC) put(a + c + b), b && put(a + c + b.slice(1));
   }
   let two: string[][] = [], least = Infinity;

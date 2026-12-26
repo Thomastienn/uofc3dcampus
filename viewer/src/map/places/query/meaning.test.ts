@@ -35,6 +35,11 @@ test("the text that fits best is said with its key", () => {
   assert.deepEqual(["fix my bike", "food"].map((q) => two(q).get("bike shop")!.by), ["bike repair", "warm lunch"]);
 });
 
+test("an f may be a ph", () => {
+  const by = meaningFinder([["Drug store", "pharmacy"]], readVectors(made({ pharmacy: [7, 0, 0, 0] })));
+  assert.ok(by("farmacy").get("Drug store")!.fit > 0.9);
+});
+
 test("a mistyped word is read as the word it is near, for a little less", () => {
   for (const q of ["reapir bike", "repiar bike", "repairr bike", "repar bike"]) {
     const [key, fit] = best(q);
