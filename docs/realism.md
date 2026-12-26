@@ -63,7 +63,21 @@ Explore 3D the eye does not rise with a kerb's bank (up to 30 cm). Four bus stop
 **Memory.** On High the graphics memory in use grows from about 530 to 660 MB (measured on a 1600 x 900 screen). After a change from High to
 Low about 30 MB of that stays, a third of it the clouds, which Low shows too. Pages with `?dev` hold far more, as they also draw every floor.
 
-@@TIMES@@
+**Time.** All of it together, against `main` on the same laptop chip (Intel Iris Xe, 1600 x 900, `frame-time.mjs`, median of 5 rounds):
+
+| View | Before, ms | After, ms |
+| --- | --- | --- |
+| Square | 27.7 | 29.0 |
+| Path | 26.5 | 27.1 |
+| Road | 23.7 | 26.4 |
+| Crossing | 25.8 | 28.3 |
+| Lawn | 23.6 | 26.6 |
+| Glass wall | 24.0 | 26.6 |
+| Tree | 30.2 | 31.3 |
+
+Low takes the same time as before (15 to 17 ms) and draws the same but for the clouds. Loading to Very low took 0.05 to 0.15 s longer in three
+rounds, Low no longer than before. While walking, about one frame in 20 takes 5 to 7 ms more, when the shadows near the eye are drawn anew.
+No phone was used, and nobody has yet compared the result with photos of the places.
 
 ## What we are missing
 
