@@ -14,10 +14,20 @@ const ready = new Map<File, Promise<Files[File]>>(), waiting = new Map<File, (a:
 
 const expect = (file: File) => new Promise<Files[File]>((done, failed) => waiting.set(file, ({ got, error }) => (got ? done(got) : failed(new Error(error)))));
 
+/** The worker broke, or never started, and no other has answered since. One more is tried: a phone that changes networks loses all that is on its way. */
+let broke = false;
 function hear(e: Heard) {
-  if ("data" in e) waiting.get(e.data.file)?.(e.data), waiting.delete(e.data.file);
-  else for (const [file, tell] of waiting) tell({ file, error: e.message || "the worker did not start" }), waiting.delete(file);
+  if ("data" in e) (broke = false), waiting.get(e.data.file)?.(e.data), waiting.delete(e.data.file);
+  else {
+    worker?.terminate(), (worker = undefined); // what is asked of it gets no answer
+    if (!broke && waiting.size) (broke = true), ask([...waiting.keys()]);
+    else for (const [file, tell] of waiting) tell({ file, error: e.message || "the worker did not start" }), waiting.delete(file);
+  }
   leave();
+}
+function ask(files: File[]) {
+  if (!worker) worker = new Worker(new URL("./unpack.ts", import.meta.url), { type: "module" }), (worker.onmessage = worker.onerror = hear);
+  worker.postMessage(files);
 }
 /** The worker ends, and its memory with it, once all that was asked for is in and taken: the next to ask starts another. */
 const leave = () => setTimeout(() => waiting.size || ready.size || (worker?.terminate(), (worker = undefined)));
@@ -36,12 +46,8 @@ if (globalThis.first) {
 
 /** `file`, unpacked: fetched now, or once `after` has settled. It is handed out once, as the caller puts it on the GPU: asked for again, it is fetched again. */
 export function unpacked<F extends File>(file: F, after?: Promise<unknown>): Promise<Files[F]> {
-  const p = ready.get(file) ?? expect(file), had = ready.delete(file);
-  const ask = () => {
-    if (!worker) worker = new Worker(new URL("./unpack.ts", import.meta.url), { type: "module" }), (worker.onmessage = worker.onerror = hear);
-    worker.postMessage([file]);
-  };
+  const p = ready.get(file) ?? expect(file), had = ready.delete(file), now = () => ask([file]);
   if (had) leave();
-  else void (after ? after.then(ask, ask) : ask());
+  else void (after ? after.then(now, now) : now());
   return p as Promise<Files[F]>;
 }
