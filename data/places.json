@@ -1524,7 +1524,7 @@
   {
    "id": "clubs-east-mh",
    "name": "Clubs East",
-   "kind": "service",
+   "kind": "club",
    "b": "MH",
    "floorId": "MH/F01",
    "room": "130",
@@ -1538,7 +1538,7 @@
   {
    "id": "clubs-west-msc",
    "name": "Clubs West",
-   "kind": "service",
+   "kind": "club",
    "b": "MSC",
    "floorId": "MSC/F02",
    "room": "279B",
