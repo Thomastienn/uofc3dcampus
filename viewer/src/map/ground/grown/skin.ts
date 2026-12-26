@@ -49,7 +49,7 @@ export function* wood(s: Skeleton, c: Crown, h: Habit, r: () => number, model?: 
         }
         if (q === end) continue;
         const w = sides + 1, z = start + (q - k) * w;
-        for (let i = 0; i < sides; i++) tris.push([z + i, z + i + w, z + i + 1, R], [z + i + 1, z + i + w, z + i + w + 1, R]);
+        for (let i = 0; i < sides; i++) tris.push([z + i, z + i + 1, z + i + w, R], [z + i + 1, z + i + w + 1, z + i + w, R]);
       }
       k = end;
     }

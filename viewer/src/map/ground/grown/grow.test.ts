@@ -24,6 +24,14 @@ for (const [kind, h] of Object.entries(HABITS))
       at.fromBufferAttribute(p, i);
       assert.ok(Math.hypot(at.x, at.z) < 5.2 && at.y > -0.4 && at.y < 13.5, `wood at ${at.toArray()}`);
     }
+    // its outside is what is drawn: a face looks the way its corners' normals do, but for a few where a tube bends sharply
+    const N = wood.attributes.normal, idx = wood.index!, [a, b, c, n0] = Array.from({ length: 4 }, () => new THREE.Vector3());
+    let inward = 0;
+    for (let f = 0; f < idx.count; f += 3) {
+      a.fromBufferAttribute(p, idx.getX(f)), b.fromBufferAttribute(p, idx.getX(f + 1)).sub(a), c.fromBufferAttribute(p, idx.getX(f + 2)).sub(a);
+      if (b.cross(c).dot(n0.fromBufferAttribute(N, idx.getX(f))) < 0) inward++;
+    }
+    assert.ok(inward < 0.05 * sizes.length, `${inward} of ${sizes.length} faces look inward`);
     if (!h.cards) return assert.equal(leaves, null);
     const { position, reach, leafAt } = leaves!.attributes, n = position.count / 4;
     if (process.env.SAY) console.log(kind, "cards", n, "wood tris", sizes.length, "verts", p.count, ms.toFixed(0), "ms");

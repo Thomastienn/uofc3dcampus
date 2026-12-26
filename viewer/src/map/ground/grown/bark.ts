@@ -58,7 +58,7 @@ export function woodMaterial(bark: THREE.Texture) {
       float big = smoothstep(0.012, 0.09, vRad), fine = smoothstep(0.003, 0.02, vRad); // young wood is smooth
       vec3 smoothN = normal;
       {
-        vec3 px = dFdx(vViewPosition), py = dFdy(vViewPosition);
+        vec3 px = -dFdx(vViewPosition), py = -dFdy(vViewPosition); // three keeps the way to the eye there
         vec2 ux = dFdx(vBark), uy = dFdy(vBark);
         vec3 a = cross(py, normal), b = cross(normal, px), T = a * ux.x + b * uy.x, B = a * ux.y + b * uy.y;
         float len = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12));
@@ -78,7 +78,7 @@ export function woodMaterial(bark: THREE.Texture) {
         float up = inverseTransformDirection(smoothN, viewMatrix).y;
         // along the tops, broken here and there, and blown into the cracks of the west side
         float lies = smoothstep(0.42, 0.7, up + 0.45 * (fleck - 0.5) + 0.25 * (bark.a - 0.5) * big);
-        float blown = 0.55 * big * smoothstep(0.5, 0.9, -inverseTransformDirection(smoothN, viewMatrix).x + 0.7 * (patchy - 0.5)) * smoothstep(0.55, 0.3, bark.a);
+        float blown = 0.32 * big * smoothstep(0.62, 1.05, -inverseTransformDirection(smoothN, viewMatrix).x + 0.7 * (patchy - 0.5)) * smoothstep(0.55, 0.3, bark.a);
         float foot = 0.9 * smoothstep(0.1, 0.0, vUpY - 0.25 * (fleck - 0.3));
         diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, lifeSnowy * max(max(lies, blown), foot));
         normal = normalize(mix(normal, smoothN, lies));
