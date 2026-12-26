@@ -1,8 +1,9 @@
-import { Component, Suspense, type ReactNode } from "react";
+import { Component, type ReactNode } from "react";
+import { Meanwhile } from "./later";
 
 interface Props { /** Its parts are wanted; from then on they stay drawn, so a dialog can close in its own time. */ when: unknown; /** Until they are in, and if they fail. */ fallback?: ReactNode; onFail?: () => void; children: ReactNode }
 
-/** Keeps parts that come later (later.tsx) apart from the rest of the overlay: nothing else waits for them, or goes down with one that fails. Wanted anew after that, it tries again. */
+/** Keeps parts that come later (later.ts) apart from the rest of the overlay: nothing else waits for them, or goes down with one that fails. Wanted anew after that, it tries again. */
 export class Apart extends Component<Props, { drawn: boolean; failed: boolean }> {
   state = { drawn: false, failed: false };
   static getDerivedStateFromError = () => ({ drawn: false, failed: true });
@@ -12,7 +13,7 @@ export class Apart extends Component<Props, { drawn: boolean; failed: boolean }>
     this.props.onFail?.();
   }
   render() {
-    const { fallback, children } = this.props;
-    return this.state.drawn ? <Suspense fallback={fallback}>{children}</Suspense> : fallback;
+    const { fallback = null, children } = this.props;
+    return this.state.drawn ? <Meanwhile value={fallback}>{children}</Meanwhile> : fallback;
   }
 }

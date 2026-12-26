@@ -30,7 +30,7 @@ const HINTS: Partial<Record<MapMode, string>> = { seats: "in classrooms", parkin
 /** Layers: how the map looks, in one panel. 2D or 3D; the modes as tiles, one on at a time; what goes on or off with any mode (past
  *  years and the street counts); then the weather and the `warnings`, where the screen has no room for them (`weather`), and Hide controls. Picking a
  *  mode closes it, as it covers the legend (and much of the map on a phone). Drawn first by the tap on its `button`, so it starts open. */
-export function MapModes({ s, weather, warnings, onHide, button }: { s: UIState; weather: boolean; warnings: Item[]; onHide?: () => void; button: ReactNode }) {
+export function MapModes({ s, weather, warnings, onHide, button }: { s: UIState; weather: boolean; warnings: Item[]; onHide?: () => void; button: (open: boolean) => ReactNode }) {
   const [open, setOpen] = useState(true), mode = s.mapMode, found = s.foundModes, noPast = noPastYears(s);
   useEffect(() => { if (open) loadIndex().catch((e) => console.warn("no map modes from the findings", e)); }, [open]);
   const extra = (name: string, what: string, Icon: LucideIcon, on: boolean, set: (on: boolean) => void, off = false) =>
@@ -76,7 +76,7 @@ export function MapModes({ s, weather, warnings, onHide, button }: { s: UIState;
         )}
       </VStack>
     }>
-      {button}
+      {button(open)}
     </Popover>
   );
 }

@@ -11,7 +11,8 @@ import { MAP_MODES } from "./mapModes";
 
 export function MapModePicker({ s, ...rest }: { s: UIState; weather: boolean; warnings: Item[]; onHide?: () => void }) {
   const [asked, setAsked] = useState(false), mode = s.mapMode;
-  const button = (ask?: () => void) => <IconButton size={size} variant={mode === "none" ? "ghost" : "secondary"} icon={<Layers size={18} />} tooltip="Layers"
+  // no tooltip over the open panel: the button that comes with it lands under the pointer, which would show one
+  const button = (open: boolean, ask?: () => void) => <IconButton size={size} variant={mode === "none" ? "ghost" : "secondary"} icon={<Layers size={18} />} tooltip={open ? undefined : "Layers"}
     label={mode === "none" ? "Layers" : `Layers: ${MAP_MODES[mode][0]}`} {...(ask && { onClick: ask, "aria-haspopup": "dialog" as const, "aria-expanded": false })} />;
-  return <Apart when={asked} fallback={button(() => setAsked(true))} onFail={() => setAsked(false)}><MapModes s={s} {...rest} button={button()} /></Apart>;
+  return <Apart when={asked} fallback={button(false, () => setAsked(true))} onFail={() => setAsked(false)}><MapModes s={s} {...rest} button={button} /></Apart>;
 }

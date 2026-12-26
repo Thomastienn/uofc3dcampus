@@ -3,7 +3,7 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { backCloses } from "./back";
 import { edited } from "../route/start/edited";
 import { LOCATE_H, LocateMe } from "./LocateMe";
@@ -208,7 +208,7 @@ export function App() {
   /** While the user shares, something else may cover Meet: a chip says so and leads back (route/meet/MeetChip.tsx). */
   const covered = party.sharing && panel?.type !== MeetPanel;
   const backToMeet = () => cards.slice(0, cards.findIndex(([, close]) => close === meet.close)).forEach(([open, close]) => open && close());
-  const guarded = panel && <PanelGuard of={[card, course, event, person, degree, spot]} onClose={close}><Suspense>{panel}</Suspense></PanelGuard>;
+  const guarded = panel && <PanelGuard of={[card, course, event, person, degree, spot]} onClose={close}>{panel}</PanelGuard>;
   const reporting = useSyncExternalStore(report.subscribe, report.get);
   const layers: typeof cards = [[reporting, report.close], [party.ask, () => meet.setAsk(false)], [s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
     [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];

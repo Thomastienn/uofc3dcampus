@@ -1,22 +1,22 @@
-// What the overlay fetches after its first screen (later.tsx): every panel, dialog and menu. The likeliest first taps are first, as the background fetch
+// What the overlay fetches after its first screen (later.ts): every panel, dialog and menu. The likeliest first taps are first, as the background fetch
 // goes in this order. The first screen's code may import only types from these modules: a plain import would bring all of one back into it.
 import { later } from "./later";
 
-export const Shortcuts = later(() => import("../search/Shortcuts").then((m) => m.Shortcuts));
-export const Found = later(() => import("../search/Found").then((m) => m.Found));
-export const BottomSheet = later(() => import("@astryxdesign/core/BottomSheet").then((m) => m.BottomSheet));
-export const ShownPanel = later(() => import("../search/ShownPanel").then((m) => m.ShownPanel));
-export const BuildingPanel = later(() => import("../../campus/facts/BuildingPanel").then((m) => m.BuildingPanel));
-export const FloorSwitcher = later(() => import("./FloorSwitcher").then((m) => m.FloorSwitcher));
-export const PlacePanel = later(() => import("../../map/places/cards/PlacePanel").then((m) => m.PlacePanel));
+export const Shortcuts = later(() => import("../search/Shortcuts").then((m) => m.Shortcuts), "lift");
+export const Found = later(() => import("../search/Found").then((m) => m.Found), "lift");
+export const BottomSheet = later(() => import("@astryxdesign/core/BottomSheet").then((m) => m.BottomSheet), "lift");
+export const ShownPanel = later(() => import("../search/ShownPanel").then((m) => m.ShownPanel), "lift");
+export const BuildingPanel = later(() => import("../../campus/facts/BuildingPanel").then((m) => m.BuildingPanel), "lift");
+export const FloorSwitcher = later(() => import("./FloorSwitcher").then((m) => m.FloorSwitcher), "lift");
+export const PlacePanel = later(() => import("../../map/places/cards/PlacePanel").then((m) => m.PlacePanel), "lift");
 export const DirectionsPanel = later(() => import("../../route/start/DirectionsPanel").then((m) => m.DirectionsPanel));
 export const RoutePanel = later(() => import("../../route/RoutePanel").then((m) => m.RoutePanel));
 export const NearestPanel = later(() => import("../../map/places/cards/NearestPanel").then((m) => m.NearestPanel));
-export const MapModes = later(() => import("../../campus/modes/MapModes").then((m) => m.MapModes));
+export const MapModes = later(() => import("../../campus/modes/MapModes").then((m) => m.MapModes), "lift");
 export const MapLegend = later(() => import("../../campus/modes/MapLegend").then((m) => m.MapLegend));
 export const WarningPill = later(() => import("../../warnings/WarningPill").then((m) => m.WarningPill));
 export const CampusList = later(() => import("./CampusList").then((m) => m.CampusList));
-export const SettingsScreen = later(() => import("../settings/Settings").then((m) => m.SettingsScreen));
+export const SettingsScreen = later(() => import("../settings/Settings").then((m) => m.SettingsScreen), "lift");
 export const Switching = later(() => import("./Switching").then((m) => m.Switching));
 export const ExplorerHUD = later(() => import("../../explore/controls/ExplorerHUD").then((m) => m.ExplorerHUD));
 export const DatesPanel = later(() => import("../../dates/DatesPanel").then((m) => m.DatesPanel));
@@ -37,4 +37,4 @@ export const ReportDialog = later(() => import("../../report/ReportDialog").then
 export const OsmPanel = later(() => import("../../osm/OsmPanel").then((m) => m.OsmPanel));
 export const OsmNote = later(() => import("../../osm/OsmSwitch").then((m) => m.OsmNote));
 export const SheetPanel = later(() => import("../../route/sheet/SheetPanel").then((m) => m.default));
-export const DevPanel = later(() => import("../../dev/DevPanel").then((m) => m.DevPanel), false);
+export const DevPanel = later(() => import("../../dev/DevPanel").then((m) => m.DevPanel), "never");
