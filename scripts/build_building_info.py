@@ -10,8 +10,9 @@ Per building, every value as printed by its source, each key only where the sour
   architect                      the "Architect: ..." lines of Lead Consultants, without that prefix
   contractor                     Main Contractor(s)
   guessed                        true where the page was matched to our id by name alone (matchedBy "name")
-  hours                          the Campus Security list's rows for it: place, door, regular, weekend and any other
-                                 column (the holiday one), all as printed; changed: scripts/changed.py's note
+  hours                          the Campus Security list's rows for it: place, door, regular, weekend, holiday (the
+                                 third column, whose heading changes with each issue), all as printed; changed:
+                                 scripts/changed.py's note
 Descriptions and photos are not copied: the site's terms keep those to personal use (data/ref, gitignored).
 
 An hours row's place code is our id, or one of PLACES below; a row matching neither is printed and left out.
@@ -59,24 +60,44 @@ def facts(page):
     return {k: v for k, v in out.items() if v}
 
 
-def build(facilities, hours, ids):
-    """-> (building_info.json's content, the hours rows no id was found for)."""
-    buildings, unmapped = {}, []
-    for p in facilities["pages"]:
-        for b in p["b"]:
-            buildings[b] = facts(p)
-    for r in hours["rows"]:
+def hours_by_building(rows, ids):
+    """-> ({building id: its hours rows}, the rows no id was found for)."""
+    out, unmapped = {}, []
+    for r in rows:
+        row = {k: r[k] for k in ("place", "door", "regular", "weekend")}
+        holiday = next((v for k, v in r.items() if k not in row and k not in ("site", "changed")), None)
+        if holiday:
+            row["holiday"] = holiday
+        if "changed" in r:
+            row["changed"] = r["changed"]
         bs = place_ids(r["place"], ids)
         if not bs:
             unmapped.append(r)
         for b in bs:
-            buildings.setdefault(b, {}).setdefault("hours", []).append({k: v for k, v in r.items() if k != "site"})
-    updated = re.search(r"Updated \w+ \d{4}", hours["note"])
+            out.setdefault(b, []).append(row)
+    return out, unmapped
+
+
+def updated(printed):
+    """"Updated December 2026", out of the list's printed heading."""
+    m = re.search(r"Updated \w+ \d{4}", printed)
+    return m and m.group(0)
+
+
+def build(facilities, hours, ids):
+    """-> (building_info.json's content, the hours rows no id was found for)."""
+    buildings = {}
+    for p in facilities["pages"]:
+        for b in p["b"]:
+            buildings[b] = facts(p)
+    by_building, unmapped = hours_by_building(hours["rows"], ids)
+    for b, rows in by_building.items():
+        buildings.setdefault(b, {})["hours"] = rows
     return {
         "formatVersion": 1,
         "fetched": facilities["fetched"],
         "credits": [c for c in facilities["credits"] if "Facilities" in c["source"]] + [{**HOURS_CREDIT, "url": hours["source"]}],
-        "hoursUpdated": updated and updated.group(0),
+        "hoursUpdated": updated(hours["note"]),
         "hoursFetched": hours["fetched"],
         "buildings": dict(sorted(buildings.items())),
     }, unmapped

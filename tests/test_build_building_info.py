@@ -14,7 +14,7 @@ PAGE = {
                      "Lead Consultants": ["Architect: Alberta Dept. of Public Works", "Structural: Someone Else"]},
     "links": [], "description": "must not be copied", "photos": ["x.jpg"],
 }
-ROW = {"site": "Main Campus Buildings", "door": None, "regular": "M-F 0600-2200", "weekend": "Sat/Sun Secured", "Easter Weekend Hours": "Regualr Hours"}
+ROW = {"site": "Main Campus Buildings", "door": None, "regular": "M-F 0600-2200", "weekend": "Sat/Sun Secured", "Easter Weekend Hours": "Regualr Hours\nSecured April 6th"}
 
 
 def test_place_codes_map_to_our_ids_and_unknown_ones_to_nothing():
@@ -50,9 +50,17 @@ def test_hours_rows_join_their_buildings_and_unmapped_rows_are_returned():
                              {"source": "pdf", "fetched": "2026-12-11", "note": "", "rows": rows}, IDS)
     assert [r["place"] for r in unmapped] == ["IH - International House"]
     assert out["buildings"]["CHG"] == {"hours": [{"place": "CH - Craigie Hall Blocks C-G", "door": None, "regular": "M-F 0600-2200",
-                                                  "weekend": "Sat/Sun Secured", "Easter Weekend Hours": "Regualr Hours"}]}
+                                                  "weekend": "Sat/Sun Secured", "holiday": "Regualr Hours\nSecured April 6th"}]}
     assert len(out["buildings"]["CHC"]["hours"]) == 1 and out["buildings"]["CHC"]["address"]
     assert [c["url"] for c in out["credits"]] == ["f", "pdf"]
+
+
+def test_the_third_column_is_the_holiday_text_whatever_its_heading_and_left_out_when_empty():
+    row = {"site": "s", "place": "AD - Administration", "door": None, "regular": "a", "weekend": "b"}
+    note = {"date": "2026-12-25", "was": {"regular": "x", "weekend": "b"}}
+    rows, _ = bi.hours_by_building([{**row, "Holiday Hours": "Secured Dec 25th", "changed": note}, {**row, "Holiday Hours": ""}], IDS)
+    want = {k: v for k, v in row.items() if k != "site"}
+    assert rows == {"AD": [{**want, "holiday": "Secured Dec 25th", "changed": note}, want]}
 
 
 def test_the_committed_file_is_built_from_the_committed_sources():
