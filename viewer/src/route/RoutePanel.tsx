@@ -48,9 +48,9 @@ const VIEW_HINT: Partial<Record<View, string>> = touch
 const GROUND_ICON: Record<GroundLine["kind"], typeof Clock> = { barrier: Accessibility, rough: Accessibility, steps: StairsArrowUpRight, crossing: TrafficCone, covered: Umbrella };
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
-/** What a route walks besides its length: "60 m outside · 2 floors by stairs". */
+/** What a route walks besides its length: "60 m outside · 2 floors by stairs". What may stop you comes first, as a row cuts off its end. */
 const facts = (outside: number, stairs: number, locked = 0, unsure = 0, emergency = 0) =>
-  [outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`, locked > 0 ? "card needed" : unsure > 0 && "may need a card", emergency > 0 && "emergency exit"].filter(Boolean).join(" · ");
+  [locked > 0 ? "card needed" : unsure > 0 && "may need a card", emergency > 0 && "emergency exit", outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`].filter(Boolean).join(" · ");
 
 export function RoutePanel({ s, narrow, player, onPreview, onEdit }: { s: UIState; narrow: boolean; player: boolean; onPreview: () => void; onEdit: (what: "start" | "stop") => void }) {
   const r = s.route!;

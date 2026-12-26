@@ -15,13 +15,13 @@ test("grow keeps rects that much farther apart", () => {
   assert.deepEqual(apart([box(0, 0), box(0, 13)].map((r) => grow(r, 4))), [true, false]);
 });
 
-test("a café goes before the door or picnic table next to it, and both before a room; a picked one before all", () => {
+test("a café goes before the door or picnic table next to it, and both before a room; a route's warning before a building's code; a picked one before all", () => {
   const tag = (cls: string, id?: string) => {
     const has = new Set(cls.split(" "));
     return rank({ classList: { contains: (c: string) => has.has(c) } as DOMTokenList, dataset: id ? { id } : {} });
   };
-  const order = [tag("tag poi place door picked"), tag("tag", "MFH"), tag("tag poi place cafe"), tag("tag poi place door"), tag("tag room")];
+  const order = [tag("tag poi place door picked"), tag("tag route-locked"), tag("tag", "MFH"), tag("tag poi place cafe"), tag("tag poi place door"), tag("tag room")];
   assert.deepEqual(order, [...order].sort((a, b) => b - a));
-  assert.equal(new Set(order).size, 5);
+  assert.equal(new Set(order).size, 6);
   assert.equal(tag("tag poi place outdoor"), tag("tag poi place door"));
 });
