@@ -72,7 +72,7 @@ def test_weeks_are_a_share_of_the_term():
 def test_pieces_of_hall_join_until_the_people_change():
     # 0 - 1 - 2 - 3 with a side hall 2 - 4 few use, and 3 - 5 half as busy
     ways = SimpleNamespace(a=np.array([0, 1, 2, 2, 3]), b=np.array([1, 2, 3, 4, 5]))
-    halls = np.outer([200, 201, 199, 10, 100], np.ones(5 * walk.CHANGES))
+    halls = np.outer([200, 201, 199, 10, 100], np.ones(5 * walk.HALVES))
     found = b.lines(ways, halls)
     assert [[int(n) for n in nodes] for nodes, _ in found] == [[0, 1, 2, 3], [3, 5]]
     assert found[0][1][0] == pytest.approx(200)

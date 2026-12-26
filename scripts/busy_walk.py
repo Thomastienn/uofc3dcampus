@@ -43,13 +43,14 @@ def ends(graph, classrooms):
     return out
 
 
-def in_half_hours(changes):
-    """(day, half hour): people walking during it, of (day, change): the rush after the change it starts at, the one before the
-    change it ends at, and those who walk in the 10 minutes between."""
-    near = np.pad(changes, ((0, 0), (1, 1)))
-    lull = LULL * np.maximum(near[:, 1:-1], np.maximum(near[:, :-2], near[:, 2:]))
+def in_half_hours(walks):
+    """(place, day * half hour): people walking there during it, of (place, day * change): the rush after the change it starts at,
+    the one before the change it ends at, and those who walk in the 10 minutes between."""
+    changes = walks.reshape(len(walks), -1, CHANGES)
+    near = np.pad(changes, ((0, 0), (0, 0), (1, 1)))
+    lull = LULL * np.maximum(changes, np.maximum(near[..., :-2], near[..., 2:]))
     rush = np.maximum(changes, lull)
-    return RUSH[0] * rush[:, :-1] + RUSH[1] * rush[:, 1:] + (lull[:, :-1] + lull[:, 1:]) / 4
+    return (RUSH[0] * rush[..., :-1] + RUSH[1] * rush[..., 1:] + (lull[..., :-1] + lull[..., 1:]) / 4).reshape(len(walks), -1)
 
 
 class Ways:
@@ -110,13 +111,12 @@ class Ways:
         return moves.reshape(n * n, -1)
 
     def people(self, load, on, places):
-        """((place, half hour) people in its classes and walking through it, (piece of hall, change) people passing)."""
+        """((place, half hour) people in its classes and walking through it, (piece of hall, half hour) people passing)."""
         walks = self.walks(load, on, places)
         there = load.T @ on.reshape(len(on), -1)
-        for i, b in enumerate(places):
-            if b in self.through:
-                there[i] += in_half_hours((self.through[b] @ walks).reshape(on.shape[1], -1)).ravel()
-        return there, self.share.T @ walks
+        inside = [i for i, b in enumerate(places) if b in self.through]
+        there[inside] += in_half_hours(np.array([self.through[places[i]] @ walks for i in inside]))
+        return there, in_half_hours(self.share.T @ walks)
 
 
 def load():

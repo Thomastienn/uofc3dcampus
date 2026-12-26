@@ -115,11 +115,8 @@ def replay(ways, rooms, seats_of, usual, terms=TERMS):
         chance = chances(past, capacity, np.ones(len(classes), bool), np.array([c[2] == "LAB" for c in classes]),
                          np.array([places.index(b) for b, _ in open_]), np.minimum([s for _, s in open_], MOST), usual)
         (true, true_halls), (guess, halls) = (ways.people(q * students[:, None], on, places) for q in (truth, chance))
-        # halls are judged at the changes between classes, a third of the busiest change or more: the quiet half hours are easy
-        change = students @ np.abs(np.diff(np.pad(on, ((0, 0), (0, 0), (1, 1))), axis=2)).reshape(len(on), -1)
-        rush = daytime(change >= busiest(change) / 3)
         used = busiest(halls)[:, 0] >= PASSING
-        scores["halls"].append(judge(*(daytime(level(x[used]))[:, rush] for x in (true_halls, halls))))
+        scores["halls"].append(judge(*(daytime(level(x[used])) for x in (true_halls, halls))))
         judged = np.flatnonzero(((chance * students[:, None]).T @ on.reshape(len(on), -1)).max(1) >= IN_CLASS)
         said, right = level(guess[judged]), level(true[judged]) == level(guess[judged])
         scores["buildings"].append(judge(daytime(level(true[judged])), daytime(said)))

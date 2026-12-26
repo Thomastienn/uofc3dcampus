@@ -71,7 +71,7 @@ def past_of(sections):
 
 
 def lines(ways, halls):
-    """[([node], people passing at each change)]: the halls that get enough people, joined end to end while about as many pass."""
+    """[([node], people passing in each half hour)]: the halls that get enough people, joined end to end while about as many pass."""
     top, at = check.busiest(halls)[:, 0], collections.defaultdict(list)
     left = {int(i) for i in np.flatnonzero(top >= check.PASSING)}
     for i in left:
