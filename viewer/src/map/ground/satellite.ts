@@ -119,7 +119,18 @@ vec3 cfRoofSat(vec3 c) {
   float h = vLifeW.y - (l.b * 255.0 * 0.25 - 32.0);
   vec2 uv = (vLifeW.xz + h * (l.rg - 0.5) * 1.28 - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
   float k = cfSatRoof * cfSatCoreOn * cfSatEdge(uv) * step(0.5 * length(f), abs(f.y));
-  if (k > 0.0) cfRoofAerial = vec4(cfSatLit(texture2D(cfSatCore, uv).rgb), k);
+  if (k <= 0.0) return c;
+  vec3 a = texture2D(cfSatCore, uv).rgb;
+  // up close the photo's own shadows and tree smudges read as stains: only the roof's colour stays, over ~13 m, greyed where trees tint it
+  float near = 1.0 - smoothstep(150.0, 450.0, distance(cameraPosition, vLifeW));
+  if (near > 0.0) {
+    vec3 soft = textureLod(cfSatCore, uv, 5.0).rgb;
+#ifndef CF_ROOF_GREEN // modelLook.ts: a planted roof is green by itself
+    soft = mix(soft, vec3(dot(soft, vec3(0.2126, 0.7152, 0.0722))), smoothstep(0.0, 0.02, soft.g - max(soft.r, soft.b)));
+#endif
+    a = mix(a, soft, near);
+  }
+  cfRoofAerial = vec4(cfSatLit(a), k);
   return c;
 }`;
 /** Goes after <color_fragment>: the base colour is whole there (texture, material tint, vertex colour). */

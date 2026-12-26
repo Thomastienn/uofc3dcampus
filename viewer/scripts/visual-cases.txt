@@ -91,3 +91,8 @@ closed-lot13 ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=
 chip-shadows ?quality=high&time=17:20&date=01-13&weather=-12,snow#cam=-600,-200,500,14,0 the shadows of the topic chips ended in a straight line, a dark band under the row; each fades out round its own chip
 chips-desktop ?quality=high&time=13:00&date=07-15&weather=20#cam=-245,-140,500,40,0 the topic chips ran in one row across the whole map on a desktop; they wrap under the search card, no wider than it
 chip-shadows-phone ?quality=high&phone=1&time=17:20&date=01-13&weather=-12,snow#cam=-600,-200,500,14,0 the same on a phone
+trees-close ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=high#cam=-20,-72,70,8,20 trees were ugly: a smooth green lump with a ragged fringe; crowns of fine leaves with depth, no bald dome, spruces of separate boughs
+trees-mid ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=high#cam=0,-60,110,18,20 the same: each card of leaves looked like one giant maple leaf
+trees-medium ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=medium#cam=0,-60,110,18,20 the same on Medium
+trees-low ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=low#cam=0,-60,110,18,20 the same on Low
+roof-photo ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=high#cam=-150,0,110,25,60 the aerial's shadows and tree smudges stained the roofs up close; clean roofs in the photo's colours
