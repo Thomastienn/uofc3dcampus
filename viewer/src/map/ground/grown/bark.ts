@@ -6,8 +6,8 @@ import { patch, surface } from "../../../life/hooks.ts";
 import { seasonU } from "../../../life/nature/trees.ts";
 import { SNOW } from "../../../life/winter/snow.ts";
 import { VERTEX_DECL, vertexUniforms, WOOD_VERTEX } from "./glsl.ts";
-import url from "./bark.webp";
 
+const url = new URL("./bark.webp", import.meta.url).href; // not an import: the tests run in Node, which cannot load a picture
 const SIDE = 512, ROWS = 3;
 /** rg: the relief's slope, b: brightness over the mean (0.5), a: height. */
 export function barkTexture(redraw: () => void) {

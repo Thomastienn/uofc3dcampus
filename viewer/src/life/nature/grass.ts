@@ -13,7 +13,7 @@ import { lookDate, onClock, onSurface, patch } from "../hooks";
 import { SAT_GLSL, satUniforms } from "../../map/ground/satellite";
 import { ASPHALT_GLSL } from "./ground/asphalt";
 import { CLAIMS_GLSL } from "./ground/claims";
-import { closeUniforms, loadClose, RELIEF_GLSL } from "./ground/close";
+import { closeUniforms, freeClose, loadClose, RELIEF_GLSL } from "./ground/close";
 import { PAVING_GLSL } from "./ground/paving";
 import { TURF_GLSL } from "./ground/turf";
 import { WET_GLSL, wetU } from "./ground/wet";
@@ -61,7 +61,7 @@ float lifeHeads(vec2 p, float thick, float px) {
 export function grass(st: Stage) {
   const set = () => {
     grassU.value = st.graphics().scenery ? 1 : 0;
-    if (grassU.value && st.graphics().lighting) loadClose(st);
+    grassU.value && st.graphics().lighting ? loadClose(st) : freeClose();
     const d = lookDate();
     // spring greens on its own clock, ahead of the trees; the fall dries with them
     greenU.value = 1 - Math.max(winter(d), d.getMonth() < 6 ? 1 - greenUp(d) : DRY * bare(d));
