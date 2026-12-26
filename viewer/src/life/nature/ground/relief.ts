@@ -1,5 +1,6 @@
 // The small tiling relief of the ground near the eye, made on the CPU so it costs no download: one layer per surface, each texel its
 // slope (r, g: along x and z), its height (b) and its tone (a), height and tone 0.5 on average so a far mip changes nothing. Pure.
+import type { Steps } from "../../../paced.ts";
 import { fbm, rand } from "../../noise.ts";
 
 /** Texels a side of a layer. */
@@ -82,10 +83,12 @@ function tufts() {
   return { h, tone, deep: 0.36 }; // four times too steep, to use the bytes: turf.ts takes a quarter
 }
 
-/** Every layer's texels, one after the other. */
-export function relief() {
+/** Every layer's texels, one after the other; in steps of some 50 ms (paced.ts). */
+export function* relief(): Steps<Uint8Array<ArrayBuffer>> {
   const out = new Uint8Array(4 * SIZE * SIZE * 4), byte = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)));
-  [stones(), concrete(), blades(), tufts()].forEach(({ h, tone, deep }, layer) => {
+  for (const [layer, make] of [stones, concrete, blades, tufts].entries()) {
+    const { h, tone, deep } = make();
+    yield;
     const mean = (a: Float32Array) => a.reduce((s, v) => s + v, 0) / a.length, mh = mean(h), mt = mean(tone), step = (2 * Object.values(TILE)[layer]) / SIZE;
     for (let y = 0; y < SIZE; y++)
       for (let x = 0; x < SIZE; x++) {
@@ -95,6 +98,7 @@ export function relief() {
         out[o + 2] = byte(0.5 + h[i] - mh);
         out[o + 3] = byte(0.5 + tone[i] - mt);
       }
-  });
+    yield;
+  }
   return out;
 }

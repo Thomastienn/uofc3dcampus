@@ -191,7 +191,14 @@ export function grass(st: Stage) {
         float g1 = lifeN(mat2(0.94, 0.34, -0.34, 0.94) * p / 17.3 + 1.2 * gw).r;
         float g2 = lifeN(mat2(0.42, -0.91, 0.91, 0.42) * p / 7.1 - 1.5 * gw + 0.8 * vec2(g1 - 0.5, 0.5 - g1)).g;
         float g = 0.6 * g1 + 0.4 * g2;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), lifeGrit * 0.5 * smoothstep(0.44, 0.64, g));
+        float sand = lifeGrit * 0.5 * smoothstep(0.44, 0.64, g);
+        #ifdef LIT
+        if (lifeFar < 80.0) { // grain by grain near the eye
+          vec4 grain = lifeStones(p.yx * 1.1);
+          sand *= clamp(1.0 + (1.0 - smoothstep(45.0, 80.0, lifeFar)) * (3.0 * (grain.a - 0.5) + 1.5 * (grain.b - 0.5)), 0.1, 1.9);
+        }
+        #endif
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), sand);
       }
       diffuseColor.rgb = cfSatLit(diffuseColor.rgb);
       #ifdef LIFE_SNOW

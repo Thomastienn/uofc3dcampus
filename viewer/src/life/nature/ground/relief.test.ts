@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { atOnce } from "../../../paced.ts";
 import { relief, SIZE } from "./relief.ts";
 
 test("relief: each layer is level and of middling height and tone on average, so its far mips change nothing", () => {
-  const data = relief(), n = SIZE * SIZE;
+  const data = atOnce(relief()), n = SIZE * SIZE;
   assert.equal(data.length, 4 * n * 4);
   for (let layer = 0; layer < 4; layer++)
     for (let c = 0; c < 4; c++) {

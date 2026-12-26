@@ -20,7 +20,7 @@ void lifeTurf(vec2 p, float k, inout vec3 c, inout vec2 t) {
   vec4 l = texture(lifeRelief, vec3(mat2(0.8, -0.6, 0.6, 0.8) * p / ${TILE.blades.toFixed(1)}, 2.0));
   vec4 s = texture(lifeRelief, vec3(mat2(0.96, 0.28, -0.28, 0.96) * p / ${TILE.tufts.toFixed(1)}, 3.0));
   vec4 w = texture(lifeRelief, vec3(mat2(0.28, -0.96, 0.96, 0.28) * p / ${(TILE.tufts * 2.6).toFixed(1)}, 3.0));
-  float tone = (1.0 + 2.3 * (l.b - 0.5)) * (1.0 + 0.7 * (s.b - 0.5) + 0.5 * (w.b - 0.5));
+  float tone = (1.0 + 1.9 * max(l.b - 0.5, -0.28)) * (1.0 + 0.7 * (s.b - 0.5) + 0.5 * (w.b - 0.5));
   // young leaves yellower, old ones bluer
   vec3 hue = mix(vec3(0.75, 0.93, 0.85), vec3(1.25, 1.07, 1.15), clamp(0.5 + 1.1 * (l.a - 0.5) + 0.8 * (w.a - 0.5), 0.0, 1.0));
   c *= mix(vec3(1.0), max(tone, 0.2) * hue, k);

@@ -1,6 +1,7 @@
 // What High's ground needs near the eye (grass.ts), made once it is first wanted: the relief picture and the paths' axes.
 import * as THREE from "three";
 import type { Stage } from "../../../stage";
+import { paced } from "../../../paced";
 import { mapLines } from "../../movers/lines";
 import { frames } from "./frames";
 import { relief, SIZE, STEEP } from "./relief";
@@ -28,14 +29,17 @@ let asked = false;
 export function loadClose(st: Stage) {
   if (asked) return;
   asked = true;
-  const t = new THREE.DataArrayTexture(relief(), SIZE, SIZE, 4);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true;
-  t.anisotropy = Math.min(8, st.renderer.capabilities.getMaxAnisotropy());
-  t.needsUpdate = true;
-  closeUniforms.lifeRelief.value = t;
+  void paced(relief(), { hurry: true }, "ground relief").then((data) => {
+    const t = new THREE.DataArrayTexture(data, SIZE, SIZE, 4);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.magFilter = THREE.LinearFilter;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
+    t.anisotropy = Math.min(8, st.renderer.capabilities.getMaxAnisotropy());
+    t.needsUpdate = true;
+    closeUniforms.lifeRelief.value = t;
+    st.redraw();
+  });
   void mapLines.then(({ paths }) => {
     const f = frames(paths ?? []);
     if (!f) return;

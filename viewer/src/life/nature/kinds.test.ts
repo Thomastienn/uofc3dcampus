@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { MAP_KINDS } from "../../map/ground/osmGround.ts";
 import { TONES } from "../../map/ground/paint/paint.ts";
 import { PAVING, SURFACES } from "../../map/ground/outdoor.ts";
-import { autumn, frozen, groundKind, isFruit, isLeaf, isPaint, overTrim } from "./kinds.ts";
+import { autumn, frozen, groundKind, isFruit, isLeaf, isLoose, isPaint, isSlab, isTar, overTrim } from "./kinds.ts";
 
 const bytes = (hex: number) => [(hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255] as const;
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -26,6 +26,14 @@ test("only paint is told as paint: the aerial goes over every other fill up clos
   for (const [k, color] of Object.entries(TONES)) assert.ok(isPaint(linHex(color)), k);
   for (const color of [...Object.values(MAP_KINDS).map((m) => m.color), ...Object.values(PAVING), ...Object.values(SURFACES).flatMap((s) => Object.values(s))])
     assert.ok(!isPaint(linHex(color)), color.toString(16));
+});
+
+test("a paved fill is slabs, asphalt or loose stone up close, never two of them, and paint is none", () => {
+  const is = (hex: number) => [isSlab, isTar, isLoose].map((f) => f(linHex(hex))).map(Number).join("");
+  for (const c of [MAP_KINDS.path.color, MAP_KINDS.plaza.color, SURFACES.path!.paving_stones, SURFACES.plaza!.paving_stones, SURFACES.road!.concrete, ...Object.values(PAVING)]) assert.equal(is(c), "100", c.toString(16));
+  for (const c of [MAP_KINDS.road.color, MAP_KINDS.parking.color, SURFACES.path!.asphalt]) assert.equal(is(c), "010", c.toString(16));
+  for (const c of [SURFACES.path!.gravel, SURFACES.path!.dirt, SURFACES.road!.gravel, SURFACES.road!.dirt]) assert.equal(is(c), "001", c.toString(16));
+  for (const c of [...Object.values(TONES), MAP_KINDS.track.color, MAP_KINDS.grass.color, MAP_KINDS.water.color]) assert.equal(is(c), "000", c.toString(16));
 });
 
 // models/_trees: a part's vertex tint is its hex over the trim swatch's, cream unless a channel is over it, then white; what is
