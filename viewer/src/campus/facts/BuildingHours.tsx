@@ -8,7 +8,7 @@ import { Status } from "../../ui/card/Status";
 import { ui } from "../../ui/store";
 import { newHours, rowWeek } from "./hours/changed";
 import type { OpenState } from "./hours/closed";
-import { dayOff, holidayAhead } from "./hours/dated";
+import { dayOff, holidayAhead, holidayRows } from "./hours/dated";
 import { campusClock, campusIso, printed, type HoursRow } from "./hours/hours";
 import { NewHours } from "./hours/NewHours";
 import { openLook } from "./openNow";
@@ -42,13 +42,13 @@ export function WeekRows({ week, today }: { week: string[]; today: number }) {
   });
 }
 
-/** The hours list's own words under a state (hours/dated.ts dayOff). */
+/** What the hours list says of a day out of the ordinary, under the state (hours/dated.ts dayOff). */
 export const OwnWords = ({ words }: { words: string[] }) => words.map((x) => <Text key={x} type="supporting" weight="semibold" hasTabularNumbers>{x}</Text>);
 
 /** The building card's first line: open, closing soon or closed, with the schedule by entrance and its caveats a tap away. lib: the
  *  library's live hours for the building, which win over Campus Security's for today; its `body` goes first in the fold. */
 export function BuildingHours({ rows, listed, at, state, lib }: { rows: HoursRow[]; listed?: string; at: Date; state: OpenState; lib?: { state: OpenState & { say?: string }; body: ReactNode } }) {
-  const today = campusIso(at).slice(0, 10), { unlisted, words } = dayOff(rows, today, ui.get().academic), { day } = campusClock(at);
+  const today = campusIso(at).slice(0, 10), { unlisted, words } = dayOff(rows, today, ui.get().academic, state), { day } = campusClock(at);
   const look = openLook(lib?.state ?? state, at) ?? { tone: "neutral" as const, say: unlisted ? "Hours not listed today" : "Building hours" };
   // the holiday column is read and still says something of the days to come
   const holidays = rows.every((r) => r.said) && rows.some((r) => holidayAhead(r, today));
@@ -69,12 +69,12 @@ export function BuildingHours({ rows, listed, at, state, lib }: { rows: HoursRow
                 {(row.door || rows.length > 1) && <Text weight="semibold">{row.door ?? "Building"}</Text>}
                 {/* a dated day does not go by its week day */}
                 <Week row={row} today={row.dates?.[today] ? -1 : day} />
-                {holidayAhead(row, today) && (
-                  <HStack hAlign="between" vAlign="start" gap={2}>
-                    <Text color="secondary">Holidays</Text>
-                    <VStack gap={0} hAlign="end">{row.holiday!.split("\n").map((x) => <Text key={x} hasTabularNumbers>{x}</Text>)}</VStack>
+                {holidayAhead(row, today) && (row.said ? holidayRows(row.said, today) : [{ days: "Holidays", hours: row.holiday! }]).map(({ days, hours }) => (
+                  <HStack key={days} hAlign="between" gap={2}>
+                    <Text color="secondary" hasTabularNumbers>{days}</Text>
+                    <Text hasTabularNumbers>{hours}</Text>
                   </HStack>
-                )}
+                ))}
               </VStack>
             ))}
             {caveats && <Text type="supporting" hasTabularNumbers>{caveats}</Text>}

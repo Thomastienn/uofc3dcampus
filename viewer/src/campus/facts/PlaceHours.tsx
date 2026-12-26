@@ -32,7 +32,7 @@ export function PlaceHours({ place, at }: { place: Spot; at: Date }) {
   const closure = (d: string) => academicDay(academic, d).kind === "closure";
   const outlet = outletOf(place), now = outlet && scheduleOn(outlet.location.aemAttributes.hoursOfOperation.schedule, ymd(at)), served = now && scheduleWeek(now);
   const f = factOf(osm, place), said = mappedHours(place), week = said ? osmWeek(said) : null;
-  const state = openAt(place, at), { unlisted, words } = dayOff(state.building && !state.live ? hoursOf(buildingOf(place)!) : undefined, ymd(at), academic);
+  const state = openAt(place, at), { unlisted, words } = dayOff(state.building && !state.live ? hoursOf(buildingOf(place)!) : undefined, ymd(at), academic, state);
   // not in a special period (Block Week): the state beside it is then not from the regular hours that changed
   const change = outlet?.changed && now?.type === "standard" && newHours(outlet.changed.date, served!, scheduleWeek(outlet.changed.was));
   const own: Own | null = library ? hours && { today: saidOn(hours, library, at), week: <LibraryBody to={library} at={at} /> }

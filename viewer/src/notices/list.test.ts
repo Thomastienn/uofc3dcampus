@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aheadText, asksNotices, listed, noticeWhen, type NoticesFile } from "./list.ts";
+import { asksNotices, listed, noticeSay, noticeWhen, type NoticesFile } from "./list.ts";
 
 const n = (title: string, from: string | undefined, to: string, place?: string) => ({ title, text: "", from, to, place });
 const source = (id: string, notices: ReturnType<typeof n>[]) => ({ id, name: id, page: `https://x.test/${id}`, read: "2026-12-25", notices });
@@ -13,17 +13,29 @@ test("notices in force or ahead, soonest first, to the end of their last day", (
   assert.deepEqual(titles("2027-01-05"), ["later"]);
   assert.deepEqual(titles("2026-12-25", "shop-msc"), ["shop"]);
   assert.deepEqual(listed(null, "2026-12-25"), []);
-  assert.deepEqual([listed(file, "2026-12-25")[1].page, noticeWhen(listed(file, "2026-12-25")[0]), noticeWhen(listed(file, "2026-12-25")[2])], ["https://x.test/b", "Thu, Dec 24 to Mon, Jan 4", "Sun, Jan 10"]);
+  assert.deepEqual(listed(file, "2026-12-25")[1].page, "https://x.test/b");
 });
 
 test("those on now keep their page's order, one with no start among them", () => {
   const [first, second, shop] = listed({ ...file, sources: [source("a", [n("closure", "2026-12-24", "2027-01-04"), n("fees", "2026-12-22", "2027-01-06"), n("shop", undefined, "2027-01-04")])] }, "2026-12-25");
-  assert.deepEqual([first.title, second.title, shop.title, noticeWhen(shop), aheadText(shop, "2026-12-25")], ["closure", "fees", "shop", "Until Mon, Jan 4", ""]);
+  assert.deepEqual([first.title, second.title, shop.title, noticeWhen(shop, "2026-12-25")], ["closure", "fees", "shop", "Until Mon, Jan 4"]);
 });
 
-test("how far off a notice is, and nothing on the days it names", () => {
-  const [on, shop, later] = listed(file, "2026-12-25");
-  assert.deepEqual([aheadText(shop, "2026-12-24"), aheadText(on, "2027-01-04"), aheadText(later, "2027-01-10"), aheadText(later, "2027-01-07")], ["Tomorrow", "", "Today", "In 3 days"]);
+test("one line says when a notice matters: until when, when things open again, or from when", () => {
+  const when = (from: string | undefined, to: string, today: string, reopens?: string) => noticeWhen({ title: "", text: "", from, to, reopens }, today);
+  assert.equal(when("2026-12-24", "2027-01-04", "2026-12-20", "2027-01-04"), "From Thu, Dec 24, reopens Mon, Jan 4");
+  assert.equal(when("2026-12-24", "2027-01-04", "2026-12-25", "2027-01-04"), "Reopens Mon, Jan 4");
+  assert.equal(when("2026-12-24", "2027-01-04", "2027-01-04", "2027-01-04"), "Reopens today");
+  assert.equal(when("2026-12-24", "2027-01-05", "2027-01-05", "2027-01-04"), "Until today", "opened yesterday, and something is still named today");
+  assert.equal(when("2026-12-24", "2026-12-30", "2026-12-25"), "Until Wed, Dec 30");
+  assert.deepEqual([when("2027-01-15", "2027-01-15", "2026-12-25"), when("2027-01-15", "2027-01-15", "2027-01-15")], ["Fri, Jan 15", "Today"]);
+});
+
+test("a title does not say Upcoming, and the text does not say the title again", () => {
+  const say = (title: string, text: string) => Object.values(noticeSay({ title, text, to: "" }));
+  assert.deepEqual(say("Upcoming campus closure", "The university will be closed."), ["Campus closure", "The university will be closed."]);
+  assert.deepEqual(say("Upcoming scheduled outage of X", "Please note."), ["Outage of X", "Please note."]);
+  assert.deepEqual(say("The shop is closed", "The shop is closed. We reopen."), ["The shop is closed", "We reopen."]);
 });
 
 test("search asks for the notices by their words, alone first and beside others last", () => {

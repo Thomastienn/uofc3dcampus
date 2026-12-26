@@ -3,10 +3,10 @@ import { ListItem } from "@astryxdesign/core/List";
 import { Megaphone } from "lucide-react";
 import { Disc } from "../ui/card/Disc";
 import { ui } from "../ui/store";
-import { listed, noticeWhen } from "./list";
+import { listed, noticeSay, noticeWhen } from "./list";
 import { noticeDay } from "./NoticesPanel";
 
 export function NoticeHit({ onNotices }: { onNotices: () => void }) {
-  const [next] = listed(ui.get().notices, noticeDay());
-  return <ListItem label="Notices" description={next ? `${next.title} · ${noticeWhen(next)}` : "Closures and announcements"} startContent={<Disc icon={Megaphone} hue="orange" />} onClick={onNotices} />;
+  const today = noticeDay(), [next] = listed(ui.get().notices, today);
+  return <ListItem label="Notices" description={next ? `${noticeSay(next).title} · ${noticeWhen(next, today)}` : "Closures and announcements"} startContent={<Disc icon={Megaphone} hue="orange" />} onClick={onNotices} />;
 }
