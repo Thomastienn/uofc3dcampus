@@ -10,7 +10,7 @@ import { post } from "./post";
 import { bareLand } from "./lighting/land";
 import { lightGround } from "./lighting/look";
 import { mats } from "./mesh";
-import { AMBIENT_MS, readPhone, type Graphics, type Level } from "./quality";
+import { AMBIENT_MS, bareMap, readPhone, type Graphics, type Level } from "./quality";
 import { sunShadows } from "./lighting/shadows";
 import { bakeSky, cloudySky } from "./lighting/sky";
 import { softMoves } from "./softMoves";
@@ -24,6 +24,9 @@ import { gpuName } from "./ultra/gpu";
 export const phone = readPhone(location.search) ?? matchMedia("(pointer: coarse)").matches;
 
 export type Stage = ReturnType<typeof stage>;
+
+/** Toward the sun where the time of day does not move it. */
+const NOON = new THREE.Vector3(-300, 280, 200);
 
 export function stage(app: HTMLElement) {
   // graphics (quality.ts): the resolution caps the framebuffer, as dpr 3 with MSAA costs ~100 MB on a phone
@@ -81,16 +84,10 @@ export function stage(app: HTMLElement) {
   const skyTex = new THREE.CanvasTexture(sky);
   skyTex.colorSpace = THREE.SRGBColorSpace;
   // scenery off (very low) keeps the flat gradient; the rest get clouds (setGraphics swaps them)
-  const clouds = cloudySky();
-  const skyFor = (g: Graphics) => (g.scenery ? clouds : skyTex);
+  let clouds: THREE.Texture | undefined;
+  const cloudy = () => (clouds ??= cloudySky());
+  const skyFor = (g: Graphics) => (g.scenery ? cloudy() : skyTex);
   scene.background = skyFor(g);
-  // the gradient also lights everything (diffuse and rough specular); glass and metal on the models reflect bakeSky's sky instead
-  const envTex = skyTex.clone();
-  envTex.mapping = THREE.EquirectangularReflectionMapping;
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromEquirectangular(envTex).texture;
-  pmrem.dispose();
-  envTex.dispose();
   scene.environmentIntensity = 0.4; // the hemisphere light already gives the ambient; this mostly adds reflections
   // distances are set from the campus size by fit(); set here so every material compiles with fog
   const fog = new THREE.Fog(HAZE, 1e4, 2e4);
@@ -105,11 +102,30 @@ export function stage(app: HTMLElement) {
   controls.minDistance = 4;
   controls.maxDistance = 4000;
   // warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
-  const hemi = new THREE.HemisphereLight(0xe3eefa, 0x8f8a80, 2.2);
+  const SKY_FILL = 0xe3eefa, GROUND_FILL = 0x8f8a80;
+  const hemi = new THREE.HemisphereLight(SKY_FILL, GROUND_FILL, 2.2);
   scene.add(hemi);
+  // The sky gradient also lights everything, as scene.environment (bakeLight). The bare map is all matte, and a matte face gets the
+  // same from the hemisphere light with the gradient's mean round it added: no bake, and no environment lookup in any pixel.
+  for (const [c, top] of [[hemi.color, 0.75], [hemi.groundColor, 0.25]] as const)
+    c.add(new THREE.Color("#eef1f4").lerp(new THREE.Color("#b9d3ec"), top).multiplyScalar((scene.environmentIntensity * Math.PI) / hemi.intensity));
+  /** The gradient as scene.environment (diffuse and rough specular) and the sky that glass and metal reflect instead (sky.ts), before anything but the bare map shows. */
+  function bakeLight(g: Graphics) {
+    if (scene.environment || bareMap(g)) return;
+    const envTex = skyTex.clone();
+    envTex.mapping = THREE.EquirectangularReflectionMapping;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromEquirectangular(envTex).texture;
+    pmrem.dispose();
+    envTex.dispose();
+    hemi.color.set(SKY_FILL);
+    hemi.groundColor.set(GROUND_FILL);
+    bakeSky(renderer, NOON);
+  }
+  graphics.needs(bakeLight); // first of the needs: life/light/daylight.ts goes back to the light it finds
   const sun = new THREE.DirectionalLight(0xfff1dc, 1.6);
   // ~38 degrees up: longer shadows show building height
-  sun.position.set(-300, 280, 200);
+  sun.position.copy(NOON);
   sun.castShadow = true;
   // drawn only on a change, so its size costs memory, not frames; Ultra's city brings its own maps
   const shadowSize = (g: Graphics) => (phone || !g.scenery ? 1024 : g.ultra ? 1536 : g.lighting ? 4096 : 2048);
@@ -118,7 +134,6 @@ export function stage(app: HTMLElement) {
   sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free (shadows.ts sets it but on very low)
   scene.add(sun, sun.target); // the target moves with the shadow fit
   const shadows = sunShadows(renderer, sun, camera, (x, z) => ground3d.y(x, z));
-  bakeSky(renderer, sun.position);
   /** Ground heights (data/terrain.json from scripts/fetch_terrain.py, baked to bin/terrain.bin), set by setTerrain; flat until then or without the file. */
   let ground3d = terrain();
   const { ground, land, hillsMat, shadowCatcher, catchOnTerrain } = bareLand(renderer, scene, () => frame.invalidate());
@@ -182,7 +197,7 @@ export function stage(app: HTMLElement) {
     /** The lights, fog and sun shadows, for life/light/daylight.ts; HAZE is the daytime fog and horizon colour. */
     sun, hemi, fog, HAZE, aimSun: (d: THREE.Vector3) => shadows.aim(d),
     /** The cloudy sky (sky.ts), which life/light/daylight.ts tints by the time of day on high. */
-    clouds,
+    get clouds() { return cloudy(); },
     /** Run f every frame on levels that move, else before each rendered frame with time held (see motion). */
     animate: (f: (t: number, dt: number) => void) => void motion.push(f),
     /** Map fills, building ground patches and map dressing; hidden with the ground layer. */

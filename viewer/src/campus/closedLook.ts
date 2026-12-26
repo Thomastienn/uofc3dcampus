@@ -96,7 +96,7 @@ export function closedLook(st: Stage, tint: (code: string, c: THREE.Color | null
       doors = Object.fromEntries(Object.entries(plan).map(([b, list]) => [b, list.map((e) => onWall(e, st.baseY(b, e[0], e[1]) + e[4] + 1.2, hit))]));
       const n = Object.values(doors).reduce((a, l) => a + l.length, 0);
       if (n) {
-        mesh = new THREE.InstancedMesh(shutterGeometry(), new THREE.MeshStandardMaterial({ color: 0x8c939a, metalness: 0.6, roughness: 0.45 }), n);
+        mesh = new THREE.InstancedMesh(shutterGeometry(), new THREE.MeshLambertMaterial({ color: 0x8c939a }), n);
         mesh.name = "shutters";
         mesh.castShadow = mesh.receiveShadow = true;
         mesh.count = 0;
