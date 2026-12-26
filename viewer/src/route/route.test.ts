@@ -96,8 +96,21 @@ test("avoid ahead on a way there and back avoids only the stretch ahead", async 
   await route.tour(spot("a"), [spot("d")], true, true);
   assert.equal(ids(), "abcdcba");
   await route.avoidAhead(walker(55)); // just past b: b to c is blocked, not c to d nor a to b
-  assert.equal(ids(), "bncdcnba");
+  assert.equal(ids(), "b~bncdcnba"); // b~: where they stand, 5 m past b
   assert.ok(!ui.get().route!.stuck);
+});
+
+test("avoid ahead goes back the way they came and round, from where they stand; a stop added keeps it, a new destination does not", async () => {
+  const { route, walker, ids } = setup(), round = Math.hypot(25, 40);
+  await route.to(spot("a"), spot("d"));
+  await route.avoidAhead(walker(95)); // c is 5 m ahead, b 45 m behind
+  assert.equal(ids(), "b~bncd");
+  assert.equal(Math.round(ui.get().route!.meters!), Math.round(45 + 2 * round + 50));
+  assert.ok(!ui.get().route!.stuck);
+  await route.tour(spot("a"), [spot("e"), spot("d")], true, false);
+  assert.equal(ids(), "aeabncd");
+  await route.to(spot("a"), spot("c"));
+  assert.equal(ids(), "abc");
 });
 
 test("a stop on the way: the least detour comes first, and what it is said to add is the difference between the two routes shown", async () => {

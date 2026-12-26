@@ -68,6 +68,7 @@ export function trip(find: (i: number, j: number) => Found | null, n: number, li
     out.ground.push(...l.ground);
     out.areas = [...new Set([...out.areas, ...l.areas])];
     if (l.short) out.short = true;
+    if (l.stuck) out.stuck = true;
   }
   return out;
 }

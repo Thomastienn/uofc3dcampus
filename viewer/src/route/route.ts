@@ -1,13 +1,13 @@
 // Routing: one route finder over the loaded campus (graphs.ts), the route asked for, found again when what it depends on changes,
 // and the overlay's route readout. line/draw.ts draws it.
 import * as THREE from "three";
-import type { BoxProp, NavGraph, NavNode } from "../../../schema/floorplan";
+import type { BoxProp, NavEdge, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { Built, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
 import { spotName, ui, type BuildingRef, type Spot } from "../ui/store";
 import { closedOnWay, warnings } from "../campus/facts/hours/closed";
 import { hoursOf, routeClock } from "../campus/facts/hours/spotHours";
-import { merge, navigator, stillThrough, type Place, type Prefs } from "./nav";
+import { merge, navigator, type Place, type Prefs } from "./nav";
 import { sceneDate, season } from "../life/clock";
 import { routeWeather, onClock } from "../life/hooks";
 import { BEST, defaultPrefs, fastestOutdoor, icy, PACES, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
@@ -15,9 +15,11 @@ import { OPTIONS, routeOptions, SAME, shared, type RouteOption } from "./options
 import { groundSay } from "./ground";
 import { guessedDoors, routeSteps, sideOf } from "./steps";
 import { navGraph } from "./graphs";
+import { climbs } from "./line/climb";
 import { routeLines } from "./line/draw";
+import { ahead, along, fenced, type Fence } from "./walkthrough/avoid";
 import type { Triangles } from "./walkthrough/minimap";
-import { stretchOf, type Track } from "./walkthrough/walk";
+import type { Track } from "./walkthrough/walk";
 import { stopSearch } from "./stops/search";
 import { trip } from "./tour";
 import { placeWalks } from "./walks";
@@ -69,19 +71,20 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
   const into = (r: { entries: { b: string }[] } | null) => new Set(r?.entries.map((e) => e.b).filter((b) => shut.has(b)));
   /** Other ways are offered (till the walk starts): kept apart from `lines.ways`, which is empty while a route is found again. */
   let offered = false;
-  /** Nav node ids the user said to avoid on the way to `avoidTo` (nav.ts AVOID); forgotten with the route or a new destination. */
-  const avoid = new Set<string>();
+  /** What of the graph the user said to avoid on the way to `avoidTo` (nav.ts AVOID); forgotten with the route or a new destination. */
+  const avoid = new Map<NavEdge, Fence>();
   let avoidTo = new Set<string>();
+  const wallsOf = (floorId: string) => fenced(floorId, campus.floor(floorId)?.walls, avoid.values());
 
   /** Where the route finder starts or ends for a room or map place; null for a room not loaded. */
   function navPlace(s: Spot): Place | null {
-    if ("kind" in s) return { id: "", floorId: s.floorId && campus.floor(s.floorId) ? s.floorId : "outdoor", x: s.x, z: s.z }; // snaps to the nearest corridor or outdoor node
+    if ("kind" in s) return { id: "", floorId: s.floorId && campus.floor(s.floorId) ? s.floorId : "outdoor", x: s.x, z: s.z, first: s.first }; // snaps to the nearest corridor or outdoor node
     const r = campus.resolve(s);
     return r && { id: r[2][3], floorId: r[1].id, x: r[2][1], z: r[2][2] };
   }
 
-  /** The trip through pts leaving at `at`, round the buildings closed when it gets there (`shut`); `on`: round others instead. */
-  function tripRound(find: ReturnType<typeof navigator>, pts: Place[], listed: boolean, loop: boolean, at: Date, avoid?: ReadonlySet<string>) {
+  /** The trip through pts leaving at `at`, round what is avoided and the buildings closed when it gets there (`shut`); `on`: round others instead. */
+  function tripRound(find: ReturnType<typeof navigator>, pts: Place[], listed: boolean, loop: boolean, at: Date) {
     const { prefs, pace, facts } = ui.get();
     const on = (c: ReadonlySet<string>) => trip((i, j) => find(pts[i], pts[j], prefs, avoid, undefined, c), pts.length, listed, loop);
     const shut = closedOnWay(on, hoursOf, at, pace, Object.keys(facts?.buildings ?? {}));
@@ -96,7 +99,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     const t = ++routeToken;
     offered = offer;
     const names = stops.map(spotName);
-    if (!names.every((n) => avoidTo.has(n))) avoid.clear(); // a stop passed keeps what is avoided; a new one starts over
+    if (!names.some((n) => avoidTo.has(n))) avoid.clear(); // a stop passed or added keeps what is avoided; none in common starts over
     avoidTo = new Set([...names, ...(loop ? [spotName(fromRef)] : [])]); // a round trip's start is a stop once the walk goes on from its middle (resume)
     dropRoute();
     const pts = [fromRef, ...stops].map(navPlace);
@@ -119,7 +122,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       } else {
         await new Promise((r) => setTimeout(r)); // the order needs a route between every two stops: the spinner shows first
         if (t !== routeToken) return;
-        const { on, tr, ...found } = tripRound(find, pts, listed, loop, leave, avoid);
+        const { on, tr, ...found } = tripRound(find, pts, listed, loop, leave);
         shut = found.shut;
         round = into(shut.size ? on(new Set()) : null);
         opts = tr ? [{ ...tr, kind: "best" }] : [];
@@ -134,7 +137,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     const stairs = await floorsOf(opts); // needed for the walk anyway
     if (t !== routeToken) return;
     for (const o of opts) o.seconds += slip(o.outside);
-    lines.draw(opts, legs, stairs);
+    lines.draw(opts, legs, stairs, wallsOf);
     choose(0);
     hooks.frame(opts.flatMap((o) => o.nodes.map((n) => new THREE.Vector3(n.point[0], campus.nodeY(n), n.point[1]))), () => t === routeToken && !ui.get().walk?.s);
   }
@@ -163,7 +166,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       through: [...new Set(x.o.entries.map((e) => e.b).filter((b) => shut.has(b) && !w.o.entries.some((e) => e.b === b)))] }])); // what this way's warnings already say is left out
     const names = [...r.stops.map(spotName), ...(r.loop ? [""] : [])], reached = names.length > 1 ? lines.reached : [w.path.length - 1];
     const steps = stepsOf(w.path, names.map((name, k) => ({ i: reached[k], name })), r.loop);
-    ui.set({ route: { ...r, steps, guess: guessedDoors(w.path, reached), short: w.o.short, busy: false, msg: "", stuck: stillThrough(nodes, avoid), meters, seconds, outside, stairs, locked, emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, areas: w.o.areas, alts,
+    ui.set({ route: { ...r, steps, guess: guessedDoors(w.path, reached), short: w.o.short, busy: false, msg: "", stuck: w.o.stuck, meters, seconds, outside, stairs, locked, emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, areas: w.o.areas, alts,
       via: blds.length > 1 ? blds.join(" › ") : legs.length === 1 && floorIds.length > 1 ? `${floorIds.length} floors` : "",
       warnings: warnings(w.o.entries, hoursOf, leave, ui.get().pace), shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)] } });
     hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
@@ -258,17 +261,17 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     },
     /** Drop the route and its readout. */
     clear: () => (routeToken++, dropRoute(), avoid.clear(), ui.set({ route: null, leaveAt: null })), // a planned time shows only on a route: none left behind
-    /** The route ahead is blocked or unsafe: avoid its next AVOID_M from the walker, and route again from there. */
+    /** The route ahead is blocked or unsafe: avoid its next AVOID_M from the walker, and route again from there, back the way they came
+     *  first when that is the way round. */
     avoidAhead(w: { nodes: NavNode[]; track: Track; s: number }) {
-      const r = ui.get().route;
-      if (!r || r.busy) return;
-      const { i, p } = w.track.at(w.s);
-      let end = i + 1; // at least one edge, even when the next node is farther than AVOID_M
-      while (end < w.nodes.length - 1 && w.track.cum[end + 1] <= w.s + AVOID_M) end++;
-      for (const n of stretchOf(lines.chosen?.o.nodes ?? [], w.nodes, i, end)) avoid.add(n.id);
+      const r = ui.get().route, nodes = lines.chosen?.o.nodes;
+      if (!r || r.busy || !nodes || nodes.length < 2) return;
+      const { i, p } = w.track.at(w.s), shut = ahead(nodes, w.nodes, w.track.cum, w.s, AVOID_M), [behind] = shut;
+      for (const [e, fence] of along(whole, shut, (id) => campus.floor(id)?.walls)) avoid.set(e, fence);
       const name = "kind" in r.from && r.from.kind === "here" ? r.from.name : "Where you are";
       if (w.s < 1) return routeTo(r.from, r.stops, false, r.listed, r.loop);
-      return resume({ kind: "here", name, sub: "On the route", x: p[0], z: p[2], floorId: w.nodes[i].floorId }, i);
+      const [x, z] = climbs(w.nodes[i], w.nodes[i + 1]) ? behind.point : [p[0], p[2]]; // up a flight there is no floor to stand on
+      return resume({ kind: "here", name, sub: "On the route", x, z, floorId: behind.floorId, first: behind.id.split("~")[0] }, i);
     },
     ...walks,
     detours: stopSearch({ campusFinder, navPlace, endsOf, tripRound, slip }),

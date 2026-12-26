@@ -2,8 +2,9 @@ import type { NavEdge, NavGraph, NavNode } from "../../../schema/floorplan";
 import { graph, landmarks, route, type Graph, type Landmarks } from "./alt.ts";
 import { COVERED, covered, grounds, type Ground } from "./ground.ts";
 
-/** A room to route from or to: its space id, floor and world position. A map place has no id and floor "outdoor". */
-export interface Place { id: string; floorId: string; x: number; z: number }
+/** A room to route from or to: its space id, floor and world position. A map place has no id and floor "outdoor".
+ *  first: the node a walker standing at x, z goes back to first, so the route starts between two nodes (walkthrough/avoid.ts). */
+export interface Place { id: string; floorId: string; x: number; z: number; first?: string }
 
 /** Route preferences: how much more each thing costs than plain corridor walking, as a fraction (0.5 = 50% more);
  *  Infinity = never use it. `rooms` prices walking through a room (any edge into a room but the route's own two), `stairs`
@@ -56,6 +57,8 @@ const UNPROVEN = 2;
 const NO_DOOR = 15;
 /** Edges of another way offered (route/options.ts) cost this many times more, so the next way found is a different one. */
 const DETOUR = 2;
+/** Metres of an avoided stretch a route may start or end along with nothing said: from a door to the middle of its corridor. */
+const DOORSTEP = 5;
 
 /** Edge cost on Prefs; Infinity = not usable. outdoor: 0 inside, 1 outside, COVERED under a roof there. Stairs, OSM steps and links or exits climbing with no ramp are the inaccessible edges. */
 function cost(e: NavEdge, b: number, outdoor: number, room: boolean, back: boolean, toll: number, p: Prefs, icy: number): number {
@@ -63,6 +66,9 @@ function cost(e: NavEdge, b: number, outdoor: number, room: boolean, back: boole
     * (outdoor && !e.accessible ? icy : 1);
   return x === Infinity ? Infinity : b * x + toll; // a 0 m edge times Infinity would be NaN
 }
+
+/** Some of a graph's edges: a Set of them, or a Map by them. */
+interface Edges { readonly size: number; has(e: NavEdge): boolean }
 
 /** A route's way into a building: the building, and the walk (metres, climbing seconds) from the start to that door. */
 export interface Entry { b: string; meters: number; seconds: number }
@@ -147,7 +153,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
   };
   let onFloor: Map<string, number[]> | undefined; // each floor's corridor and outdoor nodes: stops on the way and meeting places are resolved by the hundred
   const resolve = (p: Place) => {
-    let best = idx.get(p.id), d = Infinity;
+    let best = idx.get(p.first ?? p.id), d = Infinity;
     if (best !== undefined) return best;
     if (!onFloor) {
       onFloor = new Map();
@@ -178,11 +184,18 @@ export function navigator(nav: NavGraph, icy = () => 1) {
     });
     return best;
   };
-  /** avoid: node ids; an edge with both ends in it costs AVOID more, in detour DETOUR times more (raising costs keeps the landmarks exact).
+  /** The route still walks a stretch in avoid, as there is no other way. Its own first and last few metres there do not count: no way leaves
+   *  a room but by its door. */
+  const through = (edges: number[], avoid: Edges) => {
+    const on = edges.map((i) => avoid.has(nav.edges[i])), a = on.indexOf(false), z = on.lastIndexOf(false);
+    const long = (part: number[]) => part.reduce((m, i) => m + (room[i] ? 0 : nav.edges[i].meters), 0) > DOORSTEP;
+    return a < 0 ? long(edges) : on.slice(a, z).includes(true) || long(edges.slice(0, a)) || long(edges.slice(z + 1));
+  };
+  /** avoid: edges that cost AVOID more. detour: node ids; an edge with both ends in it costs DETOUR times more (raising costs keeps the landmarks exact).
    *  closed: building ids closed when the route gets there; a way into one costs CLOSED more (not on top of a card door's LOCKED).
    *  Also returns the route's `entries` into buildings, and the `closed` ones it still goes into. short: it starts or ends in the corridor
-   *  nearest a room, which the plans do not join to the rest (NO_DOOR). */
-  const find = (from: Place, to: Place, prefs: Prefs, avoid?: ReadonlySet<string>, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; areas: string[]; cost: number; nodes: NavNode[]; short?: boolean } | null => {
+   *  nearest a room, which the plans do not join to the rest (NO_DOOR). stuck: it still walks what `avoid` holds. */
+  const find = (from: Place, to: Place, prefs: Prefs, avoid?: Edges, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; areas: string[]; cost: number; nodes: NavNode[]; short?: boolean; stuck?: boolean } | null => {
     let s = resolve(from), t = resolve(to), short = false;
     if (s === undefined || t === undefined) return null;
     if (piece()[s] !== piece()[t]) {
@@ -200,7 +213,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
       for (let k = 0; k < w.length; k++) {
         const e = nav.edges[pg.id[k]];
         if (detour?.has(e.from) && detour.has(e.to)) w[k] *= DETOUR;
-        if (avoid?.has(e.from) && avoid.has(e.to)) w[k] += AVOID;
+        if (avoid?.has(e)) w[k] += AVOID;
       }
     if (closed?.size)
       for (let k = 0; k < w.length; k++) {
@@ -209,7 +222,10 @@ export function navigator(nav: NavGraph, icy = () => 1) {
       }
     const r = route({ ...pg, w }, lm(), s, t);
     if (!r) return null;
-    let meters = 0, outside = 0, stairs = 0, seconds = 0;
+    const nodes = r.path.map((i) => nav.nodes[i]), { floorId, point } = nodes[0], out = floorId === "outdoor";
+    const lead = from.first ? Math.hypot(point[0] - from.x, point[1] - from.z) : 0; // the walker's way back to the first node
+    if (lead) nodes.unshift({ id: `${nodes[0].id}~`, floorId, point: [from.x, from.z], kind: out ? "outdoor" : "corridor" });
+    let meters = lead, outside = out ? lead : 0, stairs = 0, seconds = 0;
     const locked: NavNode[] = [], emergency: NavNode[] = [], entries: Entry[] = [], shut: string[] = [];
     for (const [k, i] of r.edges.entries()) {
       const d = r.path[k + 1] === ends[i][1] ? 0 : 1;
@@ -222,7 +238,7 @@ export function navigator(nav: NavGraph, icy = () => 1) {
       else if (closed?.has(into[d][i])) shut.push(into[d][i]);
       if (into[d][i]) entries.push({ b: into[d][i], meters, seconds });
     }
-    return { meters, outside, stairs, seconds, locked, emergency, entries, closed: shut, ground: groundOf(r.path, r.edges), areas: [...new Set(r.edges.flatMap((i) => nav.edges[i].closed ?? []))], cost: r.cost, nodes: r.path.map((i) => nav.nodes[i]), ...(short ? { short } : {}) };
+    return { meters, outside, stairs, seconds, locked, emergency, entries, closed: shut, ground: groundOf(r.path, r.edges), areas: [...new Set(r.edges.flatMap((i) => nav.edges[i].closed ?? []))], cost: r.cost, nodes, ...(short ? { short } : {}), ...(avoid && through(r.edges, avoid) ? { stuck: true } : {}) };
   };
   /** The prices of every route from `from` on prefs, for one search of the whole graph (reach/search.ts): w is the cost of each slot
    *  of g, `enter` its cost as the last step into a room, the rest what walking it is. Null when the place has no node. */
@@ -248,15 +264,6 @@ export function navigator(nav: NavGraph, icy = () => 1) {
 }
 /** navigator's prices() for one start. */
 export type Prices = NonNullable<ReturnType<ReturnType<typeof navigator>["prices"]>>;
-
-/** The route still walks a stretch in `avoid` (ids in the order they were to be walked), as there is no other way. Backing out
- *  of the stretch at the start does not count: the walker was on it. */
-export function stillThrough(nodes: { id: string }[], avoid: ReadonlySet<string>) {
-  const at = new Map([...avoid].map((id, i) => [id, i])), i = nodes.map((n) => at.get(n.id) ?? -1);
-  let k = 1;
-  while (i[k] >= 0 && i[k] < i[k - 1]) k++;
-  return i.some((x, j) => j >= k && x >= 0 && i[j - 1] >= 0);
-}
 
 /** `places` by the walk to (or from) each, nearest first: the least route cost on the user's Prefs, not the straight line, so
  *  the nearest may be the farther one on the map. `walk`: a place's route from the finder above; one with no way is left out. */
