@@ -48,8 +48,10 @@ test("a file asked for after that starts a worker, once what it comes after has 
   assert.equal(own.ended, true);
 });
 
-test("what a broken worker still owed is asked of another; when that breaks too all who wait are told, and the next to ask gets a new one", async () => {
+test("what a broken worker still owed is asked of another; when that breaks too that is given up, and the next to ask gets a new one", async () => {
+  let now!: () => void;
   const all = Promise.allSettled([unpacked("stops"), unpacked("upright"), unpacked("ground_far")]), broken = Fake.all.at(-1)!;
+  const held = unpacked("paint", new Promise<void>((done) => (now = done)));
   broken.onmessage({ data: { file: "stops", error: "404" } });
   broken.onerror({ message: "" });
   const other = Fake.all.at(-1)!, late = unpacked("mouths").catch((e) => e.message);
@@ -61,9 +63,10 @@ test("what a broken worker still owed is asked of another; when that breaks too 
   third.onerror({ message: "" });
   assert.deepEqual((await all).map((r) => (r.status === "fulfilled" ? r.value : r.reason.message)), ["404", "upright's", "the worker did not start"]);
   assert.equal(await late, "the worker did not start");
+  now();
   await soon();
-  const again = unpacked("stops"), next = Fake.all.at(-1)!;
-  assert.ok(next !== third);
-  next.onmessage(gives("stops"));
-  assert.equal(await again, "stops's");
+  const next = Fake.all.at(-1)!;
+  assert.deepEqual([next !== third, next.asked], [true, ["paint"]], "held back till now, it was neither asked for early nor given up");
+  next.onmessage(gives("paint"));
+  assert.equal(await held, "paint's");
 });

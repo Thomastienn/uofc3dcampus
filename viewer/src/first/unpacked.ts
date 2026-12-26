@@ -9,24 +9,26 @@ declare global {
 }
 
 let worker: Worker | undefined;
-/** The files asked for: `ready` until someone takes them, `waiting` until they are in. */
-const ready = new Map<File, Promise<Files[File]>>(), waiting = new Map<File, (a: Answer) => void>();
+/** The files asked for: `ready` until someone takes them, `waiting` until they are in, `asked` once the worker is told, which may be later. */
+const ready = new Map<File, Promise<Files[File]>>(), waiting = new Map<File, (a: Answer) => void>(), asked = new Set<File>();
 
 const expect = (file: File) => new Promise<Files[File]>((done, failed) => waiting.set(file, ({ got, error }) => (got ? done(got) : failed(new Error(error)))));
 
 /** The worker broke, or never started, and no other has answered since. One more is tried: a phone that changes networks loses all that is on its way. */
 let broke = false;
+const tell = (a: Answer) => (waiting.get(a.file)?.(a), waiting.delete(a.file), asked.delete(a.file));
 function hear(e: Heard) {
-  if ("data" in e) (broke = false), waiting.get(e.data.file)?.(e.data), waiting.delete(e.data.file);
+  if ("data" in e) (broke = false), tell(e.data);
   else {
     worker?.terminate(), (worker = undefined); // what is asked of it gets no answer
-    if (!broke && waiting.size) (broke = true), ask([...waiting.keys()]);
-    else for (const [file, tell] of waiting) tell({ file, error: e.message || "the worker did not start" }), waiting.delete(file);
+    if (!broke) (broke = true), ask([...asked]);
+    else for (const file of asked) tell({ file, error: e.message || "the worker did not start" });
   }
   leave();
 }
 function ask(files: File[]) {
   if (!worker) worker = new Worker(new URL("./unpack.ts", import.meta.url), { type: "module" }), (worker.onmessage = worker.onerror = hear);
+  for (const file of files) asked.add(file);
   worker.postMessage(files);
 }
 /** The worker ends, and its memory with it, once all that was asked for is in and taken: the next to ask starts another. */
@@ -38,7 +40,7 @@ if (globalThis.first) {
   for (const file of files) {
     const p = expect(file);
     p.catch(() => {}); // whoever takes it reports it; untaken until then, it would count as unhandled
-    ready.set(file, p);
+    ready.set(file, p), asked.add(file);
   }
   worker.onmessage = worker.onerror = hear;
   heard.forEach(hear);
