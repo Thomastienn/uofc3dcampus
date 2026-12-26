@@ -2,17 +2,16 @@
 // cross-sections: one where the line, the ground or the height bends. Pure.
 import { linear } from "../barriers/lines.ts";
 import type { Terrain } from "../terrain.ts";
-import { STONE, type Spot } from "./line.ts";
+import { BANK, STONE, type Spot } from "./line.ts";
 
 /** Colours of a stone's corners are facts for draw.ts: red paint (0 yellow, 0.5 none, 1 red), metres along (a wave over WAVE m), and which part (0 the pan's edge, FOOT, 1 the top). */
 export const WAVE = 12, FOOT = 0.5;
 export interface Mesh { pos: number[]; col: number[] }
 type P3 = [number, number, number];
 
-const RAISED: boolean = false;
-const RISE = RAISED ? 0.12 : 0.014, FLUSH = 0.012; // m over the road: a whole kerb, one let down
+const RISE = 0.12, FLUSH = 0.012; // m over the road: a whole kerb, one let down
 const PAN = 0.27, LIP = 0.015; // m: the pan's width (paint ends 0.3 off the kerb), its height over the asphalt: paint at 0.01 goes under
-const EVEN = 0.012, LOOSE = 0.05; // m a dropped cross-section may move the stone, the bank
+const EVEN = 0.008, LOOSE = 0.05; // m a dropped cross-section may move the stone, the bank
 
 const wave = (s: number) => 1 - Math.abs(((s / WAVE) % 2) - 1);
 
@@ -46,8 +45,8 @@ function skin(rows: number[][], cols: number[][], at: number[], tile: (p: P3) =>
 export function kerbMesh(runs: Spot[][], ground: Terrain["y"], paint: (s: Spot) => number, stone: (p: P3) => Mesh, bank: (p: P3) => Mesh) {
   for (const run of runs) {
     const tone = run.map(paint);
-    const top = run.map(({ full, base, behind }) => Math.max(base + FLUSH, Math.min(behind.y, base + 0.045)) * (1 - full) + (base + RISE) * full), inset = RAISED ? 0 : STONE;
-    const at = ({ p, n }: Spot, d: number, y: number): P3 => { const x = p[0] + n[0] * (d - inset), z = p[1] + n[1] * (d - inset); return [x, ground(x, z) + y, z]; };
+    const top = run.map(({ full, base, behind }) => Math.max(base + FLUSH, Math.min(behind.y, base + 0.045)) * (1 - full) + (base + RISE) * full);
+    const at = ({ p, n }: Spot, d: number, y: number): P3 => { const x = p[0] + n[0] * d, z = p[1] + n[1] * d; return [x, ground(x, z) + y, z]; };
     const rows = run.map((s, i) => {
       const h = top[i] - s.base, c = Math.min(0.025, h * 0.4); // the rounded edge
       return [at(s, -PAN, s.base + LIP * 0.6), at(s, 0, s.base + LIP * 0.6), at(s, 0.015, top[i] - c), at(s, 0.015 + c, top[i]), at(s, STONE, top[i]), at(s, STONE + 0.005, top[i] - 0.05)].flat();
@@ -55,11 +54,11 @@ export function kerbMesh(runs: Spot[][], ground: Terrain["y"], paint: (s: Spot) 
     const cols = run.map((s, i) => { const r = tone[i], g = wave(s.s); return [0, FOOT, 0.85, 1, 1, 0.9].flatMap((b) => [r, g, b]); });
     const turn = (i: number) => Math.floor(run[i].s / WAVE) !== Math.floor(run[Math.max(0, i - 1)].s / WAVE) || (i + 1 < run.length && tone[i + 1] !== tone[i]);
     skin(rows, cols, keep(rows, EVEN, turn), stone);
-    if (!RAISED) continue;
     // the bank: from just under the stone's top down to its fill
     const lows = run.map((s, i) => {
-      const { w, y } = s.behind, end = s.behind.end * s.full + Math.max(y, Math.min(s.behind.end, y)) * (1 - s.full), t = top[i] - 0.012;
-      return [[STONE - 0.01, 0], [0.45, 0.3], [0.75, 0.78], [1, 1]].map(([k, f]) => at(s, k < STONE ? k : STONE + (w - STONE) * k, t + (Math.min(t, end) - t) * f)).flat();
+      const { w, y, off, end } = s.behind, t = top[i] - 0.012;
+      const down = off.map((o, k) => { const h = t + (Math.min(t, y - 0.005) - t) * o * o * (3 - 2 * o); return at(s, STONE + (w - STONE) * BANK[k], k < 2 ? h : Math.max(h, Math.min(t, end))); });
+      return [at(s, STONE - 0.01, t), ...down].flat();
     });
     const tint = run.map((s) => linear(s.behind.color)), same = (i: number) => run[i].behind.color === run[Math.min(i + 1, run.length - 1)].behind.color && run[i].behind.color === run[Math.max(i - 1, 0)].behind.color;
     let from = 0;

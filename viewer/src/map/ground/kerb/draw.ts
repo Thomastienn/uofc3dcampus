@@ -22,8 +22,8 @@ function concrete() {
     fragDecl(s, "float kbV(vec2 p) { vec2 c = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f); return mix(mix(lifeTileHash(c), lifeTileHash(c + vec2(1.0, 0.0)), f.x), mix(lifeTileHash(c + vec2(0.0, 1.0)), lifeTileHash(c + 1.0), f.x), f.y) - 0.5; }");
     s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
     {
-      vec2 p = vLifeW.xz + vLifeW.y;
       float px = sqrt(length(dFdx(vLifeW)) * length(dFdy(vLifeW))), q = kbK.g * ${STONES}.0, m = ${(WAVE / STONES).toFixed(1)};
+      vec2 p = vec2(kbK.g * ${WAVE}.0 + 7.3 * floor(q), kbK.b * 0.5); // along and across: a face's grain does not smear
       float pan = 1.0 - smoothstep(${FOOT} - 0.02, ${FOOT} + 0.02, kbK.b), wq = fwidth(q) + 1e-5;
       vec3 c = diffuseColor.rgb;
       float red = smoothstep(0.55, 0.9, kbK.r), yellow = smoothstep(0.45, 0.1, kbK.r);
@@ -38,6 +38,9 @@ function concrete() {
       float joint = (abs(fract(q + 0.5) - 0.5) * m - 0.004) / m;
       c *= 1.0 - 0.6 * (1.0 - smoothstep(0.0, wq, joint)) * smoothstep(0.05, 0.015, wq);
       diffuseColor.rgb = c;
+      #ifdef LIFE_SNOW
+      lifeSnowK *= mix(1.0, mix(0.1, 0.65, lifeSnowPaved), pan); // the pan is plowed with the road
+      #endif
     }`);
   });
   return surface(m);

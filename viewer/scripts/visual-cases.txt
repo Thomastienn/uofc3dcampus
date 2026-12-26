@@ -104,12 +104,15 @@ eye-crossing-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#
 eye-lawn-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-210.5,-295.4,11,9,220 a lawn up to the wall: grass, no blue or white patches
 eye-glass-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=348,168.9,12,8,45 panes that match their frames; the lawn beside them is grass
 eye-tree-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-114,103.9,12,8,60 a trunk with bark up close, branches in the crowns
-eye-kerb-corner-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-280,-111,10,14,300 no kerbs: road and lawn were flat colours that touched; a raised kerb goes round the junction's corner
+eye-kerb-corner-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-308,-121,9,14,225 no kerbs: road and lawn were flat colours that touched; a raised kerb goes round the junction's corner
 eye-kerb-low-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-52,-389,5,12,240 the same from beside the kerb: a lit top, a shaded face, the pan and its dark line, joints; the lawn comes up to its back
+eye-kerb-red-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-169,-64,8,14,130 the MacEwan Hall loop's red kerbs (paint/seen.ts): the red is on the stone's top and face, not on the road
+eye-kerb-bus-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=205,212,9,14,120 the bus terminal's hatched kerb: yellow on the stone, hatching on the road up to it
 eye-plaza-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-57.7,82,12,8,300 a square: slabs with joints, benches that stand on it, spruces
 eye-path-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=56,-46,12,8,60 a path through a lawn: joints, a crisp edge, grass
 eye-road-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-58,-394.5,12,8,255 asphalt, kerbs and verges; cars stand on the road
 eye-crossing-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-375.1,-73.9,12,8,45 paint, a ramp and a building front
+eye-kerb-low-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-52,-389,5,12,240 the median's kerb in winter: snow on its top, the plowed banks meet it
 eye-lawn-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-210.5,-295.4,11,9,220 a lawn up to the wall: grass, no blue or white patches
 eye-glass-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=348,168.9,12,8,45 panes that match their frames; the lawn beside them is grass
 eye-tree-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-114,103.9,12,8,60 a trunk with bark up close, branches in the crowns

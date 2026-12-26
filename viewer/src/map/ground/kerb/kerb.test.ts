@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Point } from "../../../../../schema/floorplan";
 import type { OsmGround } from "../osmGround.ts";
-import { kerbLines, type Spot } from "./line.ts";
+import { kerbLines, STONE, type Spot } from "./line.ts";
 import { on, paved, splitter } from "./paved.ts";
-import { keep } from "./shape.ts";
+import { keep, kerbMesh, type Mesh } from "./shape.ts";
 
 const LAT = 51.078, LON = -114.13, M = 111194.9, K = Math.cos((LAT * Math.PI) / 180);
 const ll = ([x, z]: Point) => [LAT - z / M, LON + x / (M * K)];
@@ -58,3 +58,11 @@ test("sections on a straight line are dropped, a bend is kept", () => {
   assert.deepEqual(keep(rows, 0.01), [0, 2, 3, 4]);
 });
 
+test("the stone stands 12 cm over the road, on the ground's height, and its bank goes down to the lawn", () => {
+  const stone: Mesh = { pos: [], col: [] }, bank: Mesh = { pos: [], col: [] };
+  kerbMesh(kerb(doc(cross)), () => 5, () => 0.5, () => stone, () => bank);
+  const ys = (m: Mesh) => m.pos.filter((_, i) => i % 3 === 1);
+  assert.ok(Math.abs(Math.max(...ys(stone)) - 5.03) < 1e-6);
+  assert.ok(Math.min(...ys(bank)) < 4.71 && Math.max(...ys(bank)) < 5.03);
+  assert.ok(STONE < 0.2 && stone.pos.length === stone.col.length);
+});

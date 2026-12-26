@@ -17,7 +17,7 @@ const P = 3; // decimals: millimetres
 
 export const toD = (ring: Point[]) => ring.map(([x, y]) => ({ x, y }));
 export const toRing = (ps: PathsD) => ps.map((p) => p.map(({ x, y }): Point => [x, y]));
-const grow = (ps: PathsD, by: number) => inflatePathsD(ps, by, JoinType.Round, EndType.Polygon, 2, P, 0.03);
+const grow = (ps: PathsD, by: number) => inflatePathsD(ps, by, JoinType.Round, EndType.Polygon, 2, P, 0.006);
 const join = (ps: PathsD) => unionD(ps, FillRule.NonZero, P);
 /** Outer rings one way, holes the other, however they were mapped. */
 const area = (rings: Point[][]) => rings.map((r, i) => { const d = toD(r); return areaD(d) > 0 === (i === 0) ? d : d.reverse(); });
@@ -77,7 +77,7 @@ export function paved(doc: Doc, lines = nearLines(doc)): PathsD {
   const islands = near("island").flatMap((a) => join(area(a.rings.map((r) => r.map(project)))));
   const cut = differenceD(all, join([...beside, ...islands]), FillRule.NonZero, P);
   const clean = grow(grow(grow(cut, NOOK), -2 * NOOK), NOOK);
-  return simplifyPathsD(join(round(clean)), 0.02).filter((p) => Math.abs(areaD(p)) > 6);
+  return simplifyPathsD(join(round(clean)), 0.004).filter((p) => Math.abs(areaD(p)) > 6);
 }
 
 /** Whether a point is on a shape of outer rings and holes: how many edges lie east of it, those of its own 1 m row only (one ring runs round half the campus). */
