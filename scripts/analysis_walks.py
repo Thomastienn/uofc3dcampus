@@ -1,6 +1,6 @@
 """Walks between the listed classrooms, for build_analysis.py: how far each building is from the others, whether the way can stay
 indoors, how much of a building a step-free route reaches, and the spots most walks cross. Each pair of rooms in two buildings
-counts as its seats multiplied, so a walk to a large theatre counts more: seats, not people.
+counts as its seats multiplied, so a walk to a large theatre counts more; for the spots, as the students the timetable sends that way.
 """
 from collections import Counter, defaultdict
 
@@ -20,22 +20,33 @@ SPOTS, APART = 12, 60  # this many of the busiest spots, metres apart
 TRACED = {"MT", "MTH", "ENE", "PP"}
 
 
+def by_timetable(weight, building, places, moves):
+    """(from, to), of the rooms: the students who go from a class in one to a class in the other. moves: the same, of the buildings
+    in `places`; the rooms of two buildings share them by weight."""
+    codes, b = np.unique(building, return_inverse=True)
+    seated, at = np.zeros((len(codes), len(codes))), [places.index(c) for c in codes]
+    np.add.at(seated, (b[:, None], b[None]), weight)
+    return weight * (moves[np.ix_(at, at)] / np.maximum(seated, 1))[b[:, None], b[None]]
+
+
 class Walks:
     """Every classroom to every other in another building, on Best: its minutes, whether it can stay
-    indoors, and how much each node is crossed."""
+    indoors, and the share of the students who go from class to class that crosses each node. places, moves: as in by_timetable."""
 
-    def __init__(self, graph, teaching):
+    def __init__(self, graph, teaching, places, moves):
         self.rooms = [c for c in teaching if c["id"] in graph.index]
         at = [graph.index[c["id"]] for c in self.rooms]
         trips = Trips(graph, at, at, graph.prices())
         seats, self.building = np.array([c["seats"] for c in self.rooms], float), np.array([c["building"] for c in self.rooms])
         self.weight = np.outer(seats, seats) * (self.building[:, None] != self.building[None])
         self.weight[trips.cost >= BEHIND_A_CARD] = 0  # behind a card door, or no way at all
+        people = by_timetable(self.weight, self.building, places, moves)
         self.minutes, self.crossed = np.full(self.weight.shape, np.nan), np.zeros(graph.n)
         for s, t in np.argwhere(self.weight):
             path = trips.path(s, t)
             self.minutes[s, t] = trips.minutes(path)
-            self.crossed[path] += self.weight[s, t]
+            self.crossed[path] += people[s, t]
+        self.crossed /= people.sum()
         self.indoors = graph.matrix(at, at, graph.prices(indoors=True)) < BEHIND_A_CARD
 
     def share(self, where, rows=slice(None)):
@@ -81,12 +92,12 @@ def tool_says(access):
     return None if access["elevatorAccess"] == "No" else True
 
 
-def busiest(graph, crossed, total):
+def busiest(graph, crossed):
     """The spots most walks cross, busiest first and APART metres apart: [(node, share)]."""
     picked = []
     for v in np.argsort(-crossed, kind="stable"):
         if all(np.hypot(*(graph.point[v] - graph.point[u])) >= APART for u, _ in picked):
-            picked.append((int(v), crossed[v] / total))
+            picked.append((int(v), crossed[v]))
             if len(picked) == SPOTS:
                 return picked
     return picked
@@ -108,8 +119,8 @@ def spots(graph, picked, shapes, names):
         b = str(graph.building[v])
         spot = {"id": f"busy-{rank:02d}", "kind": "busy-spot", "at": lat_lon(graph.point[v]),
                 "name": f"Outside, between {names[near[0][1]]} and {names[near[1][1]]}" if outside else f"{names[b]}, floor {level}",
-                "findings": [finding("walks-share", "Walks between classrooms that pass here", round(100 * share, 1), "guess", ["plans", "osm", "classrooms"],
-                                     unit="%", method="busy", note="Counted by seats, not people.")]}
+                "findings": [finding("walks-share", "Walks between classes that pass here", round(100 * share, 1), "guess", ["plans", "osm", "classrooms", "search", "past-rooms"],
+                                     unit="%", method="busy", note="From class times and sizes. Nobody counts people here.")]}
         out.append(spot if outside else {**spot, "building": b, "floor": str(graph.floor[v])})
     return out
 

@@ -19,14 +19,21 @@ export function checkReport(o: Record<string, unknown> | null): Report | null {
   return /^[0-9a-f-]{36}$/.test(r.id) && KINDS.includes(r.kind) && (r.kind !== "idea" || r.text) ? r : null;
 }
 
-const no = (error: string, status: number) => Response.json({ error }, { status });
+export const no = (error: string, status: number) => Response.json({ error }, { status });
 
-export async function receive(req: Request, db?: Db, limit?: Limit): Promise<Response> {
+/** The database for what a page of this site posts, or the answer that refuses it. count: what the address is counted under, before it. */
+export async function admit(req: Request, db?: Db, limit?: Limit, count = ""): Promise<Db | Response> {
   if (req.method !== "POST") return no("not found", 404);
-  if (req.headers.get("Origin") !== new URL(req.url).origin) return no("Reports only work from this site.", 403);
-  if (!db) return no("Reports are not set up.", 503);
+  if (req.headers.get("Origin") !== new URL(req.url).origin) return no("This only works from this site.", 403);
+  if (!db) return no("There is no database to keep this in.", 503);
   // the address is only counted, never kept
-  if (limit && !(await limit.limit({ key: req.headers.get("CF-Connecting-IP") ?? "" })).success) return no("Too many reports. Try again in a minute.", 429);
+  if (limit && !(await limit.limit({ key: count + (req.headers.get("CF-Connecting-IP") ?? "") })).success) return no("Too many at once. Try again in a minute.", 429);
+  return db;
+}
+
+export async function receive(req: Request, reports?: Db, limit?: Limit): Promise<Response> {
+  const db = await admit(req, reports, limit);
+  if (db instanceof Response) return db;
   const r = checkReport(await req.json().catch(() => null) as Record<string, unknown> | null);
   if (!r) return no("Not a report.", 400);
   try {

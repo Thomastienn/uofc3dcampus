@@ -183,8 +183,25 @@ Machine (the live site's certificate expired 2025-05-07). Captures up to August 
 read from September 2023 on have the column blanked. That gives winter 2015 to winter 2023, fall 2023 for six
 departments (art, computer science, electrical engineering, Haskayne, mathematics, social work) and winter 2024 for four
 (computer science, English, Haskayne, mathematics), whose lists were archived in May and June 2023.
-`scripts/fetch_past_rooms.py` keeps the 484 pages in `local/contacts/`, out of git. The archive has no list for Law,
-Education, Nursing or Communication and Media Studies, so their classes stay unknown.
+`scripts/fetch_past_rooms.py` keeps the 547 pages in `local/contacts/`, out of git.
+
+Since 2026-12-26 also (found while looking for real rooms to test `busy.md` on):
+
+- *Four sites the lists above leave out:* Nursing (to winter 2023, under its old numbers, so by subject only), Communication
+  and Film (to winter 2024), Architecture and Planning (to winter 2024) and Education (to fall 2019).
+- *A copy of the class search from 2017* (`https://github.com/ttoocs/uofc-scraper`, a student's), with rooms for winter 2016 and
+  fall 2017, used where a subject has no list of that term. Where both exist they agree: 949 of 949 classes, and 2001 of 2260.
+  It names teachers too; only course, section and room are kept.
+
+Main campus classes with a time and no guess went from 414 to 60 (Fall 2026) and from 440 to 66 (Winter 2027). The guesses there were
+did not get worse: on the test below the likeliest building is right as often as before, within 0.2 points. The new subjects' own
+test is small: right 39% (lectures), 45% (labs) and 34% (tutorials), one of three 62%, 90% and 73%. Two lines of the bar written
+before it were missed: tutorials did not beat naming the commonest building (37%, 59 classes), and labs said to be 60% or more were
+right 76% of the time against 87% said, 12 of the 14 misses being one course. They are used, each with its odds.
+
+Law rests on one class of fall 2017 and Education has none since fall 2019. A subject with no past from winter 2022 on has odds of
+its own, from guesses of the same four terms made from fall 2017, and its card says the latest term known; a guess that goes by 5
+other classes or fewer says how many. Guesses with so few behind them, said to be 80% or more, were right 28 times of 34.
 
 **Rule.** `scripts/build_class_buildings.py` states it. In short, the mean of two scores, turned into odds by the test below. One
 is a hand rule: a course's share of past classes in a building, weighed with how well such shares held for that building and
@@ -198,20 +215,34 @@ guess is marked on its own answers. How often buildings given these odds were ri
 
 | Odds given | Lectures | Labs | Tutorials and seminars |
 |---|---|---|---|
-| 10% | 9% of 7716 | 8% of 1677 | 10% of 1553 |
-| 20% | 18% of 2654 | 16% of 797 | 20% of 1241 |
-| 30% | none | 22% of 88 | 26% of 187 |
-| 40% | 42% of 356 | 42% of 36 | 53% of 320 |
-| 50% | 44% of 235 | 67% of 92 | 12% of 96 |
-| 60% | none | 71% of 217 | none |
-| 70% | 90% of 10 | 75% of 153 | 91% of 76 |
-| 80% | 76% of 315 | 60% of 112 | 88% of 420 |
-| 90% | 100% of 1 | 93% of 1462 | 72% of 281 |
+| 10% | 8% of 7539 | 8% of 2012 | 10% of 2164 |
+| 20% | 18% of 3084 | 14% of 1202 | 19% of 1221 |
+| 30% | none | 45% of 118 | 32% of 265 |
+| 40% | 37% of 599 | 31% of 124 | 53% of 159 |
+| 50% | 41% of 73 | 41% of 71 | 39% of 318 |
+| 60% | 70% of 50 | 78% of 317 | none |
+| 70% | 66% of 44 | 58% of 207 | 77% of 108 |
+| 80% | 76% of 217 | none | 92% of 374 |
+| 90% | 88% of 98 | 94% of 1537 | 72% of 282 |
 
-The odds are in tens, as the test is no finer. Nothing says more than 90%. Read the table with care:
+The same for a subject with no past since winter 2022, by the guesses made from fall 2017:
 
-- Tutorials at 80% and 90% were right 82% of the time together, not in that order, and at 50% hardly ever. Labs at 80% were
-  right less often than at 70%. Few guesses land there, and leaving a term out moves the edges between odds.
+| Odds given | Lectures | Labs | Tutorials and seminars |
+|---|---|---|---|
+| 10% | 9% of 10395 | 9% of 3666 | 11% of 3276 |
+| 20% | 21% of 753 | 24% of 480 | 23% of 284 |
+| 30% | 27% of 1097 | 35% of 272 | 29% of 412 |
+| 40% | 39% of 90 | 51% of 326 | 35% of 345 |
+| 50% | 61% of 140 | 38% of 240 | 45% of 156 |
+| 60% | 56% of 242 | none | 76% of 75 |
+| 70% | none | 80% of 108 | 58% of 111 |
+| 80% | 83% of 60 | 80% of 1101 | none |
+| 90% | 82% of 39 | 95% of 501 | 89% of 566 |
+
+The odds are in tens, as the test is no finer. Nothing says more than 90%. Read the tables with care:
+
+- Tutorials at 80% and 90% were right 83% of the time together, not in that order. Labs at 70% were
+  right less often than at 60%. Few guesses land there, and leaving a term out moves the edges between odds.
 - Fall 2023 covers six departments only and winter 2024 four. Four terms close together are also a weak stand-in for
   Winter 2027.
 - Odds under 5% (right 1% to 2% of the time) are left out here. All counts are under `tested` in `data/class_buildings.json`.
@@ -220,11 +251,11 @@ Best odds of the Winter 2027 main campus sections (267 of the lectures at 90% ar
 
 | Best odds | Lectures | Labs | Tutorials and seminars |
 |---|---|---|---|
-| 90% | 305 | 541 | 118 |
-| 50% to 80% | 189 | 410 | 305 |
-| 30% to 40% | 25 | 160 | 180 |
-| 20% or less | 818 | 78 | 119 |
-| Unknown: no past | 214 | 138 | 88 |
+| 90% | 292 | 580 | 118 |
+| 50% to 80% | 223 | 420 | 366 |
+| 30% to 40% | 179 | 194 | 206 |
+| 20% or less | 814 | 117 | 113 |
+| Unknown: no past | 43 | 16 | 7 |
 
 - **Most lectures are weak guesses.** They go to shared theatres that change each term.
 - **Business lectures are apart.** Mathison Hall opened in January 2023 and took over half of Haskayne's classes, which broke
@@ -235,7 +266,7 @@ Best odds of the Winter 2027 main campus sections (267 of the lectures at 90% ar
 - **What the test cannot see:** a move after 2023. Mathison Hall shows one move can undo a whole faculty's guesses. The
   university's current room list still has teaching labs in EEEL, BI, ES and ST and computer labs in MS, which fits the
   guesses but does not prove them. Compare some with real classes after Winter 2027 starts on January 11.
-- **Codes not on the map** (KN, TRA, UCQ) are kept as the lists write them. KN is last seen in winter 2017.
+- **Codes not on the map** (KN, TRA) are kept as the lists write them. KN is last seen in winter 2017. UCQ, the campus in Qatar, is left out.
 - **A room "TBA" is no place.** The lists give 950 sections the room "RDC TBA" or "TBCC TBA", 890 of them with no time
   either. They are left out, or CHEM 201 would be guessed to meet in "RDC".
 
@@ -286,9 +317,10 @@ Best odds of the Winter 2027 main campus sections (267 of the lectures at 90% ar
 - **Students in a building by the half hour,** summed from these guesses and compared with where classes met in fall 2022
   and winter 2023: off by 42% to 45% of the true load over the 25 busiest buildings, and a quiet, steady or busy label was
   right 54% to 55% of the time. Buildings whose use changed after the known terms (PF, TI, HNSC) are missed almost wholly.
-  Not built.
-- **Class capacity cannot be tested yet.** The class search gives each section's capacity, and some capacities are
-  the seat count of a room: 413 is ST 140 or ST 148, 398 is MFH 162. How often the two agree is not known. No term has
+  Not built then. Built on 2026-12-26, in another way that passed its test: `busy.md`.
+- **Class capacity** was tried on 37 real lectures on 2026-12-26 (`busy.md`): it does not name the building better, so no class's
+  guess uses it. What was known before that: the class search gives each section's capacity, and some capacities are
+  the seat count of a room: 413 is ST 140 or ST 148, 398 is MFH 162. No term has
   both a capacity and a room: the class search starts at Fall 2024, and the old lists stop at Winter 2024 and carry no
   seats. What could be measured (`ceiling.py`, `biz27.py` and `slice27.py` in `local/building-guess/arena/`):
   - The ceiling, on the tune terms, for the 1870 of 2376 lectures whose room has a seat count in
@@ -308,8 +340,8 @@ Best odds of the Winter 2027 main campus sections (267 of the lectures at 90% ar
   - The Winter 2027 capacity of a course as a filter on terms 5 to 8 years older scored 20% against 27%: a filter on
     a wrong capacity loses to no filter.
 
-  Using it would also break `PRODUCT.md`: a capacity belongs to one section, a seat count that one room has names the
-  room, and no odds can be given. To test it, note the real rooms of about 50 lectures after a term starts.
+  Using it for one class would also break `PRODUCT.md`: a capacity belongs to one section, and a seat count that one room has
+  names the room. In the totals of a building or a hall it helps, and names no class (`busy.md`).
 - **Three more methods, no gain.** Three were built apart on the tune terms, from past rooms, class times, class
   size and today's room seats, all by course and with no library. Likeliest building right, and one of three:
 
@@ -476,7 +508,9 @@ the 3144 guesses of Fall 2026 and Winter 2027:
 On the days alone the rule in use is right for 81.7%, on the start time alone for 71.8%. Little is left to win by picking
 better: 1928 of the 3144 had one slot to choose from, and a perfect pick among the season's past slots would be right for
 71.4%, as the other classes moved to a time new for the season. Slots from the course's other seasons raise that only to 73.2%.
-`prove()` in the script prints the test.
+`prove()` in the script prints the test. On 2026-12-26 the department lists of 2015 to 2024 were tried as more past terms: 66.5% (+0.4,
+0.1 to 0.8), under the 1 point asked for beforehand. The 165 courses they would add would be right for 13% of the lectures and none of
+the 21 labs. Not used.
 
 ## Dead ends checked 2026-12-17
 

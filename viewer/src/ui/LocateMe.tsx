@@ -21,8 +21,8 @@ export const LOCATE_H = 56;
 
 /** Locate me and Layers (how the map looks) at the bottom right, on phones above the sheet, `bottom` px up. A wide screen adds the
  *  weather, zoom and a compass; a phone shows its compass only while the map is turned. Over them Explore 3D, Locate me's message,
- *  the tracked floor, and in dev mode the raw fix, the tracker state and the recorder. */
-export function LocateMe({ s, onEvents, bottom }: { s: UIState; onEvents: () => void; bottom: number | null }) {
+ *  the tracked floor, and in dev mode the raw fix, the tracker state and the recorder. onPulse: opens How busy?, from the legend. */
+export function LocateMe({ s, bottom, onEvents, onPulse }: { s: UIState; bottom: number | null; onEvents: () => void; onPulse: () => void }) {
   const g = s.gps, wide = bottom === null, legend = s.mapMode !== "none" && !bottom; // over a phone's open sheet it would cover what map is left
   const [minimal, setMinimal] = useState(false), warnings = useWarnings(), on = useSyncExternalStore(soon.subscribe, soon.get);
   const overview = !s.place && !s.building && !bottom && !s.drone && !s.route && !s.shown;
@@ -54,7 +54,7 @@ export function LocateMe({ s, onEvents, bottom }: { s: UIState; onEvents: () => 
       )}
       {s.dev && g.on && <Button size={size} elevation="low" label={g.rec === null ? "Record" : `Stop and save (${g.rec})`} onClick={actions.record} />}
       <HStack gap={2} vAlign="end" className="ui-through">
-        <Apart when={legend}>{legend && <MapLegend s={s} />}</Apart>
+        <Apart when={legend}>{legend && <MapLegend s={s} onPulse={onPulse} />}</Apart>
         <VStack gap={2} hAlign="end" className="ui-through">
           {s.canExplore && s.campus === MAIN && overview && <DropPerson />}
           <HStack gap={2} vAlign="center" className="ui-through">

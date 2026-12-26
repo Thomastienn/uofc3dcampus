@@ -6,6 +6,7 @@ import type { Facts } from "../campus/facts/facts";
 import type { MapMode } from "../campus/modes/mapModes.ts";
 import type { Parking } from "../map/places/parking/parking";
 import type { PlaceKind } from "../map/places/places";
+import type { Wording } from "../map/places/query/load.ts";
 import type { Prefs } from "../route/nav";
 import type { RouteOption } from "../route/options.ts";
 import type { GroundLine } from "../route/ground.ts";
@@ -22,6 +23,7 @@ import type { OsmFacts } from "../campus/facts/osmFacts.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
 import type { Explorer } from "../explore/explore";
+import type { When } from "../courses/pulse/busy.ts";
 import type { Actions } from "./actions.ts";
 import { allLabels, type Labels } from "./settings/labels.ts";
 import { PRESETS } from "../quality.ts";
@@ -96,6 +98,8 @@ export interface UIState {
   buildings: { id: string; name: string }[];
   /** Search finds all it ever will; before that, what it does not find may still be coming. */
   allFound: boolean;
+  /** What people need in their own words, and what words mean; null until someone searched and both are in or have failed. */
+  wording: Wording | null;
   /** The campus last picked or opened a building on (campus/sites.ts CAMPUSES); the map starts there. */
   campus: string;
   /** Selected building and its floors, top floor first. */
@@ -105,8 +109,8 @@ export interface UIState {
   place: Spot | null;
   /** A link's place (camera/link.ts) that search found nothing for: the search box opens with it; "" for none. */
   linkMiss: string;
-  /** A search's spots pinned on the map all at once (Show all on map): its query and its spots, nearest first; open: only these are pinned, the ones open now; best: the best place to go now first instead (search/studyOrder.ts). */
-  shown: { q: string; spots: Spot[]; open?: Spot[]; best?: boolean } | null;
+  /** A search's spots pinned on the map all at once (Show all on map): its query and its spots, nearest first; guess: they are guesses, as nothing has the query's words; open: only these are pinned, the ones open now; best: the best place to go now first instead (search/studyOrder.ts). */
+  shown: { q: string; spots: Spot[]; guess?: boolean; open?: Spot[]; best?: boolean } | null;
   /** `areas`: the notes of the closed construction areas it crosses, as there is no other way.
    *  A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card, the emergency exits it leaves by, and the other ways offered until the walk starts.
    *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */
@@ -190,6 +194,9 @@ export interface UIState {
   foundModes: FoundIndex["modes"] | null;
   /** The buildings joined indoors at the clock's hour, a list for each group (route/reach/joinedLayer.ts); null until the Indoor links map mode is first picked. */
   joined: string[][] | null;
+  /** What the How busy map mode shows: which half hour, null once the term has no classes left, and each building's level then, 0 quiet to 2 busy
+   *  (courses/pulse/busyLayer.ts); null until the mode is first picked. */
+  busy: { when: When | null; levels: Record<string, number> } | null;
   /** The university's car parks (map/places/parking/parking.ts); null until loaded, or when the file is missing. */
   parking: Parking | null;
   /** The scene's clock (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season on very low. */
@@ -210,6 +217,7 @@ let state: UIState = {
   error: "",
   buildings: [],
   allFound: false,
+  wording: null,
   campus: "",
   building: null,
   floor: null,
@@ -256,6 +264,7 @@ let state: UIState = {
   osm: null,
   foundModes: null,
   joined: null,
+  busy: null,
   parking: null,
   mood: { night: false, season: null },
   weather: "",

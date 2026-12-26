@@ -128,7 +128,7 @@ const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().s
 const under = underTap(st, campus, exteriors);
 /** The route's closed tint and the shutters, at the route's clock (campus/closedLook.ts). */
 const closed = closedLook(st, exteriors.tint);
-mapZones(st, exteriors.triangles);
+mapZones(st, exteriors.triangles, campus);
 const sat = satelliteGround(st);
 const surr = surroundings(st, loadGlb);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
@@ -257,9 +257,11 @@ function pick(e: MouseEvent) {
 const noteFound = () => { const r = ui.get().route; if (r?.meters !== undefined) noteTrip(r); };
 bind({
   search: search.search,
+  find: search.find,
+  guess: search.guess,
   closest: search.closest,
   pickRoom: pickSpot,
-  showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.closest(q, true, true) as Spot[]) } }),
+  showAll: (q, guess) => ui.set({ shown: { q, guess, spots: shown.show(search.closest(q, true, true) as Spot[]) } }),
   showOpen: (open) => { const s = ui.get().shown; if (s) shown.show(open ?? s.spots, s.best ? FRAME_BEST : undefined), ui.set({ shown: { ...s, open: open ?? undefined } }); },
   showBest: (spots) => {
     const s = ui.get().shown, among = (of: Spot[]) => { const keys = new Set(of.map(spotKey)); return spots.filter((x) => keys.has(spotKey(x))); };

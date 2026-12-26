@@ -7,10 +7,10 @@ import { Disc } from "../ui/card/Disc";
 import { findStaff, jobLine, loadStaff, officeText, type Person, type StaffFile } from "./staff";
 
 /** The people for q; none until the directory is in, which the first typed search fetches. */
-export function useStaffHits(q: string): ReturnType<typeof findStaff> {
+export function useStaffHits(q: string): ReturnType<typeof findStaff> & { loaded: boolean } {
   const [file, setFile] = useState<StaffFile | null>(null), [subjects, setSubjects] = useState<Record<string, string>>(), wanted = !file && q.trim().length > 2;
   useEffect(() => { if (wanted) void loadStaff().then(setFile), void loadCourses().then((ix) => setSubjects(ix?.names)); }, [wanted]);
-  return useMemo(() => findStaff(file?.people ?? [], q, subjects), [file, q, subjects]);
+  return useMemo(() => ({ ...findStaff(file?.people ?? [], q, subjects), loaded: !!file }), [file, q, subjects]);
 }
 
 export const StaffHits = ({ hits, hint, onPerson }: { hits: Person[]; hint?: boolean; onPerson: (p: Person) => void }) => hint

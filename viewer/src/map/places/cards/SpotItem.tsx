@@ -4,10 +4,11 @@ import { Text } from "@astryxdesign/core/Text";
 import { ArrowUpDown, Armchair, Banknote, Bed, Bike, Building2, Bus, ChartNoAxesColumn, Coffee, Construction, CupSoda, DoorClosed, DoorOpen, Drama, Droplet, Dumbbell, HeartPulse, Info, LampDesk, Microwave, Navigation, Palette, Route, ShoppingBag, SquareParking, Toilet, TrainFront, Trees, Trophy, Users, Utensils, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { openParts } from "../../../campus/facts/hours/dining";
-import { openAt, routeClock } from "../../../campus/facts/hours/spotHours";
+import { hitAt, routeClock } from "../../../campus/facts/hours/spotHours";
 import { unnamedSite } from "../../../campus/sites";
 import { Disc, type Hue } from "../../../ui/card/Disc";
 import { isSpot, spotName, type Hit, type PoiRef, type Spot } from "../../../ui/store";
+import { OPENS } from "../places";
 import { cutAway } from "./cutAway";
 
 export const ICONS: Record<PoiRef["kind"], typeof Bus> = {
@@ -25,9 +26,6 @@ export const HUES: Record<PoiRef["kind"], Hue> = {
 export const spotSub = (r: Spot) => ("kind" in r ? r.sub : [r.note, r.bName, unnamedSite(r.b, r.bName), `Floor ${r.level}`].filter(Boolean).join(" · "));
 /** A washroom is a room whose note says so. */
 export const isWashroom = (r: Spot) => !("kind" in r) && /washroom/i.test(r.note ?? "");
-/** Kinds someone goes to while they are open: their rows in search say it. */
-const OPENS = new Set<PoiRef["kind"]>(["food", "cafe", "shop", "gym"]);
-
 /** Open or closed at `at`, the state in its colour: "Open until 19:00", "Closed · opens Mon 07:00"; nothing when not known. */
 export function OpenNow({ open, at }: { open: Parameters<typeof openParts>[0]; at: Date }) {
   const p = openParts(open, at);
@@ -42,12 +40,12 @@ export const SpotItem = ({ r, onPick, end, status, label = spotName(r), sub = sp
   return <ListItem {...rest} label={label} description={<Text type="supporting" color="secondary" maxLines={1}>{status}{status && cut.sub && " · "}{cut.sub}</Text>}
     startContent={<Disc icon={icon} hue={hue} />} endContent={end ?? (cut.away && <Text type="supporting" color="secondary" hasTabularNumbers>{cut.away}</Text>)} onClick={onPick} />;
 };
-/** Anything search lists: a room or place as above, or a building. */
-export function HitItem({ h, onPick }: { h: Hit; onPick: () => void }) {
-  if (isSpot(h)) {
-    const at = routeClock(), open = "kind" in h && OPENS.has(h.kind) ? openAt(h, at) : null;
-    return <SpotItem r={h} onPick={onPick} status={open && open.state !== "unknown" && <OpenNow open={open} at={at} />} />;
-  }
-  const { sub, away } = cutAway(h.sub);
-  return <ListItem label={h.name} description={sub} startContent={<Disc icon={Building2} />} endContent={away && <Text type="supporting" color="secondary" hasTabularNumbers>{away}</Text>} onClick={onPick} />;
+/** Anything search lists: a room or place as above, or a building. hours: also say if one that people do not go to for its hours is open. why: the phrase it was guessed by. */
+export function HitItem({ h, onPick, hours, why }: { h: Hit; onPick: () => void; hours?: boolean; why?: string }) {
+  const at = routeClock(), open = hours || ("kind" in h && OPENS.has(h.kind)) ? hitAt(h, at) : null, status = open && open.state !== "unknown" && <OpenNow open={open} at={at} />;
+  const line = [why && `For “${why}”`, isSpot(h) ? spotSub(h) : h.sub].filter(Boolean).join(" · ");
+  if (isSpot(h)) return <SpotItem r={h} onPick={onPick} status={status} sub={line} />;
+  const { sub, away } = cutAway(line);
+  return <ListItem label={h.name} description={status ? <Text type="supporting" color="secondary" maxLines={1}>{status} · {sub}</Text> : sub} startContent={<Disc icon={Building2} />}
+    endContent={away && <Text type="supporting" color="secondary" hasTabularNumbers>{away}</Text>} onClick={onPick} />;
 }

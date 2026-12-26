@@ -9,7 +9,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, GraduationCap, History, LampDesk, Map, Maximize, Mountain, Navigation2, Toilet, Utensils, Workflow, Zap, type LucideIcon } from "lucide-react";
+import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, Gauge, GraduationCap, History, LampDesk, Map, Maximize, Mountain, Navigation2, Toilet, Utensils, Workflow, Zap, type LucideIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { loadIndex } from "../../findings/load";
 import { Disc, type Hue } from "../../ui/card/Disc";
@@ -21,11 +21,11 @@ import { noPastYears, pastYears } from "../years/YearSlider";
 import { GROUPS, isFound, MAP_MODES, type MapMode } from "./mapModes";
 
 const TILES: Record<MapMode, [LucideIcon, Hue]> = {
-  none: [Map, "gray"], open: [DoorOpen, "green"], study: [LampDesk, "purple"], food: [Utensils, "orange"], seats: [Armchair, "blue"], parking: [CircleParking, "gray"],
+  none: [Map, "gray"], open: [DoorOpen, "green"], busy: [Gauge, "cyan"], study: [LampDesk, "purple"], food: [Utensils, "orange"], seats: [Armchair, "blue"], parking: [CircleParking, "gray"],
   washrooms: [Toilet, "purple"], indoors: [Workflow, "blue"], energy: [Zap, "orange"], faculty: [GraduationCap, "teal"], year: [CalendarDays, "red"], height: [Building2, "cyan"], ground: [Mountain, "green"],
 };
 /** Under a tile's name, where the name alone does not say what is coloured. */
-const HINTS: Partial<Record<MapMode, string>> = { seats: "in classrooms", parking: "who can park", washrooms: "seats for each", energy: "per m²", ground: "of the ground" };
+const HINTS: Partial<Record<MapMode, string>> = { busy: "halls too", seats: "in classrooms", parking: "who can park", washrooms: "seats for each", energy: "per m²", ground: "of the ground" };
 
 /** Layers: how the map looks, in one panel. 2D or 3D; the modes as tiles, one on at a time; what goes on or off with any mode (past
  *  years and the street counts); then the weather and the `warnings`, where the screen has no room for them (`weather`), and Hide controls. Picking a

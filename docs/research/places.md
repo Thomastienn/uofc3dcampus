@@ -192,6 +192,21 @@ café each at Foothills and Downtown.
   not be shown.
 - The Graduate Labour Union, Dinos Athletics. Student clubs and student media were on this list until 2026-12-26: see below.
 
+## Services people searched for, read 2026-12-26
+
+Twelve places added because people who tried the search looked for them, each with an official page:
+
+| Place | Position | What its page says |
+| --- | --- | --- |
+| Environment, Health and Safety | room PP 010, floor B1 | "Physical Plant - B1 010" |
+| Research Services | MT floor 06 | "MacKimmie Tower (MT), 6th Floor", no room |
+| Lab NEXT (makerspace) | TFDL floor 03 | "on the third floor of the TFDL", no room |
+| Residence laundry rooms, nine halls | the middle of the hall: residences have no floor plan here | the room numbers, or one room on each floor (Kananaskis and Rundle) |
+
+Also searched for, and not listed as no public page read gives a room: Human Resources, a key desk (the Lock Shop, PF 155V, is named for
+roof keys only), the ethics boards, a post office (one is in a 2008 calendar only), the hair salon (a 2021 tour names it without a room),
+the engineering makerspace, pool tables, a store of free clothes, a loan of crutches. Parking's page says there is no EV charging on campus.
+
 ## Student clubs, read 2026-12-26
 
 A club is listed when a public page gives it a room: its own site, its page on the Students' Union's ClubHub, or its faculty's page.

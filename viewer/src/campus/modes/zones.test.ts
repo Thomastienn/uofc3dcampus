@@ -16,7 +16,7 @@ test("a map mode whose data did not load asks for it again when it is picked aga
     asked.push(url);
     return down ? new Response("", { status: 503 }) : new Response('{"credits":[],"rooms":{}}');
   });
-  mapZones({ redraw() {} } as never, () => {});
+  mapZones({ redraw() {} } as never, () => {}, { nodeY: () => 0 });
   built();
   const pick = async (mapMode: "seats" | "none") => (ui.set({ mapMode }), settle());
   await pick("seats");

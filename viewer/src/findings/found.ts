@@ -3,7 +3,7 @@
 import type { Finding, FindingSource, Method, Spot } from "../../../schema/findings.ts";
 import type { FactSource } from "../campus/facts/sources.ts";
 import { readOn } from "../campus/facts/sources.ts";
-import { words } from "../map/places/match.ts";
+import { words } from "../map/places/query/match.ts";
 
 /** The link that opens Campus in numbers (ui/App.tsx). */
 export const NUMBERS = "numbers";

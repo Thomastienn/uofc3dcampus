@@ -11,7 +11,7 @@ A curated place with an entry in places_list.py ABOUT has its "type" and "note" 
 x, z are world metres in the viewer's frame. precision, best first:
 - room: the printed room number is the Space.label of exactly one room in data/<b>.json; x, z = its centroid.
 - point: a map or OSM point inside the main campus grounds or a UCalgary building. floorId only when a source states the floor.
-- building: the building's centre from data/layout.json.
+- building: the building's centre from data/layout.json, or a residence's middle for its laundry (places_list.py LAUNDRY).
 A place with none of the three is dropped.
 credits: each source with the day it was read; a place's "source" is the "what" of its credit.
 """
@@ -137,7 +137,7 @@ def locate(entry, campus, latlons, on_campus):
             continue
         (x, z), = to_world([[lat, lon]])
         at = building_of(x, z, b, level, campus.shapes, campus.plan_has)
-        points.append(place(at, campus.floor(at, level), None, x, z, "point", src))
+        points.append(place(at, campus.floor(at, level), None, x, z, "building" if src == "laundry" else "point", src))
     if points:
         return points
     if campus.layout.get(b, {}).get("status") == "placed":

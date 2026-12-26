@@ -35,6 +35,13 @@ export const tone = (status: string) => TONES[status.toLowerCase() as keyof type
 export const STALE = 15 * 60e3;
 export const isLive = (o: Occupancy | null, now = Date.now()): o is Occupancy => !!o && now - o.at < STALE;
 
+/** How full TFDL is, 0 to 100. The library gives no total, only floors (depth 0), and not their sizes: so the plain average of the
+ *  floors; NaN with none. */
+export function fullness(rows: Pick<Row, "depth" | "percent">[]) {
+  const floors = rows.filter((r) => !r.depth);
+  return floors.reduce((sum, r) => sum + r.percent, 0) / floors.length;
+}
+
 /** The rows with no study areas under them: these do not count the same seats twice. */
 export const leaves = (rows: Row[]) => rows.filter((r, i) => !(rows[i + 1]?.depth > r.depth));
 

@@ -1,5 +1,5 @@
 // Where on our map an event is: the room, building or named place its words mean (place.ts), looked up in search.
-import { words } from "../map/places/match";
+import { words } from "../map/places/query/match";
 import { actions, isSpot, ui, type Building, type Spot } from "../ui/store";
 import { findRoom, type Where } from "./place";
 

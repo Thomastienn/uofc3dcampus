@@ -16,7 +16,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { FromButton, fromName } from "../../../route/start/FromButton";
 import { LocateButton, useMyLocation } from "../../../route/start/MyLocation";
 import { minutes, presetOf, PRESETS } from "../../../route/prefs";
-import type { NearKind } from "../../../search";
+import type { NearKind } from "../query/pool";
 import { Disc, type Hue } from "../../../ui/card/Disc";
 import { Header, size, touch } from "../../../ui/Header";
 import { actions, buildingOf, hitKey, isSpot, spotKey, type BuildingRef, type Spot, type UIState } from "../../../ui/store";

@@ -20,6 +20,7 @@ import { actions, isSpot, ui, type Hit, type UIState } from "../store";
 import type { Opens } from "./Found";
 import { norm } from "./results";
 import { Strip } from "./Strip";
+import { searchUsed } from "./used";
 import type { Topic } from "./topics";
 
 /** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
@@ -35,6 +36,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   const [focus, setFocus] = useState(false), asks = (e: EventTarget | null) => e instanceof Element && !!e.closest("input, .ui-chips");
   useEffect(() => { clear.current = () => setQ(""); return () => onTyped(false); }, []); // Explore 3D takes this bar away, text and all
   useEffect(() => onTyped(!!norm(q)), [q]);
+  useEffect(() => { if (focus || norm(q)) searchUsed(); }, [focus, q]);
   useEffect(() => { if (s.linkMiss !== missShown) setQ(missShown = s.linkMiss); }, [s.linkMiss]);
   useEffect(() => {
     function dismiss(e: PointerEvent) {

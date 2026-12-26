@@ -20,7 +20,7 @@ def source(name, url, read_on, made=None, licence=None):
 
 def sources():
     """Every source of the analyses; a file takes the ones it names (build_analysis.used)."""
-    info = read("building_info.json")
+    info, past = read("building_info.json"), read("class_buildings.json")
     return {
         # the plans and the tool's pages carry no read date: the day the plans were committed, and the day the pages were copied
         "plans": source("University of Calgary, floor plans (ArcGIS)", "https://ucalgary-gs.maps.arcgis.com", "2026-11-28", "2020 to 2025"),
@@ -33,6 +33,7 @@ def sources():
                         "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer", "2026-12-18"),
         "calendar": source("University of Calgary Calendar (Coursedog)", "https://calendar.ucalgary.ca/courses", read("courses.json")["fetchedAt"]),
         "search": source("University of Calgary Class Schedule (public class search)", SEARCH, read("sections/2271.json")["fetchedAt"]),
+        "past-rooms": source(past["credits"][0]["source"], past["credits"][0]["url"], past["fetched"], "Winter 2015 to winter 2024"),
     }
 
 

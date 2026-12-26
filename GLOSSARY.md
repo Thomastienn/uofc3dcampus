@@ -24,6 +24,10 @@ _Avoid_: Missing, N/A
 A reading from a source that hints at something it does not state, such as classes scheduled now for how busy campus is. Shown as what it counts ("classes, not people"); a conclusion drawn from it is a guess.
 _Avoid_: Metric, indicator
 
+**How busy** (quiet, steady, busy):
+The level of a building or a hall in one half hour, against its own busiest time: under a third of that is quiet, two thirds and over busy. So a small hall can be busy with fewer people than a quiet large one. A guess from the class timetable, never given as a number of people.
+_Avoid_: Traffic, crowd level, occupancy (the library's own count of its floors)
+
 **Finding**:
 One thing the public records say of one place, course, faculty or the whole campus: a label, a value, its sources and date, and whether it is a fact, a signal, a guess or unknown. A signal or a guess also says how it was worked out and what would make it wrong. Typed in `schema/findings.ts`, kept in `data/findings/`.
 _Avoid_: Insight, stat
@@ -60,8 +64,12 @@ _Avoid_: POI, marker
 Somewhere people walk to that is not found by room number: food, a café, shop, ATM, recreation or student service, vending or a residence. Indoors or out; its floor or exact spot may be unknown.
 _Avoid_: POI, business
 
+**Need**:
+What someone is after, said in their own words and not by the name of a place, course or club ("fix my bike", "somewhere quiet to cry"). Search guesses which one it is for and lists it under "Maybe what you need". A search is **failed** when nothing here has its words and no such guess is a sure one.
+_Avoid_: Intent, query (for the need itself)
+
 **Course**:
-A class the university calendar lists, identified by subject code and number (e.g. `CPSC 219`). Found in search by its code and read on a card; it has no place, as the university does not publish class rooms. The building its lectures, labs or tutorials are probably in is a guess from past terms, shown with its odds.
+A class the university calendar lists, identified by subject code and number (e.g. `CPSC 219`). Found in search by its code, its title or what it is about, and read on a card; it has no place, as the university does not publish class rooms. The building its lectures, labs or tutorials are probably in is a guess from past terms, shown with its odds.
 _Avoid_: Class (for the catalog entry)
 
 **Degree plan**:
@@ -83,9 +91,9 @@ _Avoid_: Booking (for the public thing)
 An announcement on one of the university's own pages that names its dates, such as a closure over a holiday. Shown as printed until its last date has passed.
 _Avoid_: Alert (an emergency alert is only linked to), news
 
-**Moment**:
-One of a few fixed phrases someone left at a place, saying what happened to them there ("Got lost here"). Counted with the others like it, never tied to a person.
-_Avoid_: Review, comment, check-in
+**Note**:
+One line someone left at a place for whoever comes next, for good. Nobody can answer it, and it carries a name only if its writer put one in.
+_Avoid_: Review, comment, message
 
 **Dated hours**:
 What the building hours list prints for named dates, in its holiday column. They go before the regular week on those dates.

@@ -1,7 +1,7 @@
 // Public events in the browser: loaded once searched for, the same event from two calendars joined, a repeating one
 // listed once, and what a search finds. Pure but for loadEvents; where an event is: place.ts.
 import { addDays, dayLabel, hhmm } from "../booking/slots.ts";
-import { termScore, words } from "../map/places/match.ts";
+import { termScore, words } from "../map/places/query/match.ts";
 import { FEEDS, type FeedStore } from "./feeds.ts";
 import { exactness, whereIs, type Where } from "./place.ts";
 import { goneAt, UTC_OFFSET, type CampusEvent } from "./read.ts";

@@ -8,6 +8,7 @@ const place = (o: Partial<Place>): Place => ({ id: "a-w", name: "A&W", kind: "fo
 test("placeRef says what is known about where it is", () => {
   assert.equal(placeRef(place({})).sub, "Food · MSC floor 02");
   assert.equal(placeRef(place({})).floorId, "MSC/F02");
+  assert.equal(placeRef(place({ kind: "club", room: "155", precision: "room", note: "Office" })).sub, "Student club · MSC floor 02, room 155 · Office");
   assert.equal(placeRef(place({ kind: "shop", room: "155", precision: "room" })).sub, "Shop · MSC floor 02, room 155");
   assert.equal(placeRef(place({ kind: "cafe", b: "HRIC", floorId: "HRIC/FG1" })).sub, "Café · Foothills campus · HRIC floor G1");
   assert.equal(placeRef(place({ kind: "gym", b: "KNA", floorId: "KNA/FB1", precision: "building" })).sub, "Fitness and recreation · KNA floor B1 · exact spot not known");

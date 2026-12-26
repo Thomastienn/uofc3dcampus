@@ -39,6 +39,13 @@ test("a building narrows the list, and lists nothing on its own", () => {
   assert.deepEqual(of("EEEL"), []);
 });
 
+test("a room for so many lists the workrooms with that many seats, the smallest first, for no other thing", () => {
+  const sized = { ...d, items: [{ ...item(1, "260H", 1), capacity: 10 }, { ...item(2, "210", 1), capacity: 8 }, { ...item(3, "150A", 1), capacity: 4 }, { ...item(4, "VR Studio", 3), capacity: 20 }] } as unknown as Bookable;
+  const of = (q: string) => findItems(sized, q).map((i) => i.eid);
+  for (const q of ["room for 6 people", "group study room for 6", "book a room 6 people"]) assert.deepEqual(of(q), [2, 1], q);
+  for (const q of ["lecture hall for 6", "study room for 6 near ict"]) assert.deepEqual(of(q), [], q);
+});
+
 test("inset moves every corner inwards, either winding, the concave corner too", () => {
   // an L: the square 0..10 less its corner 5..10 x 5..10
   const L: [number, number][] = [[0, 0], [10, 0], [10, 5], [5, 5], [5, 10], [0, 10]];

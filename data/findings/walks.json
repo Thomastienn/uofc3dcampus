@@ -23,6 +23,20 @@
    "licence": "ODbL 1.0",
    "read": "2026-12-17",
    "made": null
+  },
+  "search": {
+   "name": "University of Calgary Class Schedule (public class search)",
+   "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
+   "licence": null,
+   "read": "2026-12-19",
+   "made": null
+  },
+  "past-rooms": {
+   "name": "University of Calgary department course lists, kept by the Internet Archive's Wayback Machine, and a copy of its class search from 2017",
+   "url": "https://web.archive.org/web/2023/https://contacts.ucalgary.ca/info/cpsc/courses/w23",
+   "licence": null,
+   "read": "2026-12-26",
+   "made": "Winter 2015 to winter 2024"
   }
  },
  "methods": {
@@ -43,13 +57,13 @@
   },
   "step-free": {
    "formula": "Rooms a route without stairs or known barriers reaches from the busiest spot outdoors, of the rooms any route reaches.",
-   "check": "Reaches 224 of the 224 classrooms the Classroom Search Tool says a wheelchair gets into. It also reaches 1 of the 1 the tool lists with no access inside: it goes to the door, no farther.",
+   "check": "Reaches 226 of the 226 classrooms the Classroom Search Tool says a wheelchair gets into. It also reaches 1 of the 1 the tool lists with no access inside: it goes to the door, no farther.",
    "wrongIf": "a plan lacks an elevator or a step inside a room, or a door is too heavy or narrow."
   },
   "busy": {
-   "formula": "Every classroom to every classroom in another building, each pair counted as its seats multiplied. The share whose way in the app passes this point.",
-   "check": "300 random routes, half of them step-free, cost the same here as in the app's own directions. Nobody has counted people there to compare.",
-   "wrongIf": "people do not move evenly between seats, or avoid the cold or crowds."
+   "formula": "Students whose class ends as another starts, by the Winter 2027 timetable and the buildings its classes are probably in, walked from classroom to classroom. The share whose way in the app passes this point.",
+   "check": "300 random routes, half of them step-free, cost the same here as in the app's own directions. With the real rooms of Fall 2022 and Winter 2023 in place of guessed ones, the busiest spots were the same and the shares 2 points off. Nobody has counted people there to compare.",
+   "wrongIf": "students go from class to class in other ways than evenly, or avoid the cold or crowds."
   }
  },
  "places": {
@@ -111,7 +125,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 4.6,
+    "value": 4.7,
     "mark": "guess",
     "sources": [
      "plans",
@@ -165,7 +179,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 6.0,
+    "value": 6.1,
     "mark": "guess",
     "sources": [
      "plans",
@@ -523,7 +537,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.7,
+    "value": 5.8,
     "mark": "guess",
     "sources": [
      "plans",
@@ -577,7 +591,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.7,
+    "value": 5.8,
     "mark": "guess",
     "sources": [
      "plans",
@@ -739,7 +753,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.8,
+    "value": 5.7,
     "mark": "guess",
     "sources": [
      "plans",
@@ -847,7 +861,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 6.2,
+    "value": 6.3,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1423,7 +1437,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.1,
+    "value": 5.2,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1574,7 +1588,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 7.2,
+    "value": 7.3,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1588,7 +1602,7 @@
    {
     "key": "too-far",
     "label": "More than 10 minutes' walk away",
-    "value": "CCIT 14 min, ENF 12 min, END 11 min, ENC 11 min, ENE 11 min, ENA 11 min, ENB 11 min, ENG 11 min, EEEL 11 min, KNB 11 min, ICT 11 min",
+    "value": "CCIT 14 min, ENF 12 min, END 12 min, ENC 11 min, ENE 11 min, ENA 11 min, ENB 11 min, EEEL 11 min, ENG 11 min, ICT 11 min, KNB 11 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1628,7 +1642,7 @@
    {
     "key": "step-free",
     "label": "Rooms a step-free way reaches",
-    "value": 100,
+    "value": 91,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1755,7 +1769,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 4.3,
+    "value": 4.4,
     "mark": "guess",
     "sources": [
      "plans",
@@ -2124,7 +2138,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk between classrooms in two buildings",
-    "value": 5.5,
+    "value": 5.6,
     "mark": "guess",
     "sources": [
      "plans",
@@ -2138,7 +2152,7 @@
    {
     "key": "over-gap",
     "label": "Walks between classrooms longer than 10 minutes",
-    "value": 3.7,
+    "value": 4.0,
     "mark": "guess",
     "sources": [
      "plans",
@@ -2183,78 +2197,88 @@
    "id": "busy-01",
    "kind": "busy-spot",
    "at": [
-    51.077491,
-    -114.126997
+    51.080118,
+    -114.129269
    ],
-   "name": "Professional Faculties, floor 02",
+   "name": "Earth Sciences, floor 01",
    "findings": [
     {
      "key": "walks-share",
-     "label": "Walks between classrooms that pass here",
-     "value": 16.1,
+     "label": "Walks between classes that pass here",
+     "value": 22.0,
      "mark": "guess",
      "sources": [
       "plans",
       "osm",
-      "classrooms"
+      "classrooms",
+      "search",
+      "past-rooms"
      ],
      "unit": "%",
      "method": "busy",
-     "note": "Counted by seats, not people."
+     "note": "From class times and sizes. Nobody counts people here."
     }
    ],
-   "building": "PF",
-   "floor": "PF/F02"
+   "building": "ES",
+   "floor": "ES/F01"
   },
   {
    "id": "busy-02",
    "kind": "busy-spot",
    "at": [
-    51.078014,
-    -114.127461
+    51.079839,
+    -114.127283
    ],
-   "name": "Outside, between Administration and Professional Faculties",
+   "name": "Science Theatres, floor 01",
    "findings": [
     {
      "key": "walks-share",
-     "label": "Walks between classrooms that pass here",
-     "value": 15.6,
+     "label": "Walks between classes that pass here",
+     "value": 18.4,
      "mark": "guess",
      "sources": [
       "plans",
       "osm",
-      "classrooms"
+      "classrooms",
+      "search",
+      "past-rooms"
      ],
      "unit": "%",
      "method": "busy",
-     "note": "Counted by seats, not people."
+     "note": "From class times and sizes. Nobody counts people here."
     }
-   ]
+   ],
+   "building": "ST",
+   "floor": "ST/F01"
   },
   {
    "id": "busy-03",
    "kind": "busy-spot",
    "at": [
-    51.078849,
-    -114.129249
+    51.080096,
+    -114.128225
    ],
-   "name": "Outside, between MacEwan Hall and Science A",
+   "name": "Mathematical Sciences, floor 01",
    "findings": [
     {
      "key": "walks-share",
-     "label": "Walks between classrooms that pass here",
-     "value": 15.6,
+     "label": "Walks between classes that pass here",
+     "value": 18.0,
      "mark": "guess",
      "sources": [
       "plans",
       "osm",
-      "classrooms"
+      "classrooms",
+      "search",
+      "past-rooms"
      ],
      "unit": "%",
      "method": "busy",
-     "note": "Counted by seats, not people."
+     "note": "From class times and sizes. Nobody counts people here."
     }
-   ]
+   ],
+   "building": "MS",
+   "floor": "MS/F01"
   },
   {
    "id": "busy-04",
@@ -2267,205 +2291,24 @@
    "findings": [
     {
      "key": "walks-share",
-     "label": "Walks between classrooms that pass here",
-     "value": 15.4,
+     "label": "Walks between classes that pass here",
+     "value": 17.6,
      "mark": "guess",
      "sources": [
       "plans",
       "osm",
-      "classrooms"
+      "classrooms",
+      "search",
+      "past-rooms"
      ],
      "unit": "%",
      "method": "busy",
-     "note": "Counted by seats, not people."
+     "note": "From class times and sizes. Nobody counts people here."
     }
    ]
   },
   {
    "id": "busy-05",
-   "kind": "busy-spot",
-   "at": [
-    51.079516,
-    -114.12704
-   ],
-   "name": "Science Theatres, floor 01",
-   "findings": [
-    {
-     "key": "walks-share",
-     "label": "Walks between classrooms that pass here",
-     "value": 14.3,
-     "mark": "guess",
-     "sources": [
-      "plans",
-      "osm",
-      "classrooms"
-     ],
-     "unit": "%",
-     "method": "busy",
-     "note": "Counted by seats, not people."
-    }
-   ],
-   "building": "ST",
-   "floor": "ST/F01"
-  },
-  {
-   "id": "busy-06",
-   "kind": "busy-spot",
-   "at": [
-    51.078647,
-    -114.128408
-   ],
-   "name": "Outside, between Science A and Hunter Student Commons",
-   "findings": [
-    {
-     "key": "walks-share",
-     "label": "Walks between classrooms that pass here",
-     "value": 13.6,
-     "mark": "guess",
-     "sources": [
-      "plans",
-      "osm",
-      "classrooms"
-     ],
-     "unit": "%",
-     "method": "busy",
-     "note": "Counted by seats, not people."
-    }
-   ]
-  },
-  {
-   "id": "busy-07",
-   "kind": "busy-spot",
-   "at": [
-    51.080118,
-    -114.129269
-   ],
-   "name": "Earth Sciences, floor 01",
-   "findings": [
-    {
-     "key": "walks-share",
-     "label": "Walks between classrooms that pass here",
-     "value": 13.5,
-     "mark": "guess",
-     "sources": [
-      "plans",
-      "osm",
-      "classrooms"
-     ],
-     "unit": "%",
-     "method": "busy",
-     "note": "Counted by seats, not people."
-    }
-   ],
-   "building": "ES",
-   "floor": "ES/F01"
-  },
-  {
-   "id": "busy-08",
-   "kind": "busy-spot",
-   "at": [
-    51.079899,
-    -114.13163
-   ],
-   "name": "Outside, between Engineering Block G and Engineering Block A",
-   "findings": [
-    {
-     "key": "walks-share",
-     "label": "Walks between classrooms that pass here",
-     "value": 12.7,
-     "mark": "guess",
-     "sources": [
-      "plans",
-      "osm",
-      "classrooms"
-     ],
-     "unit": "%",
-     "method": "busy",
-     "note": "Counted by seats, not people."
-    }
-   ]
-  },
-  {
-   "id": "busy-09",
-   "kind": "busy-spot",
-   "at": [
-    51.079004,
-    -114.127558
-   ],
-   "name": "Outside, between Science A and Social Sciences",
-   "findings": [
-    {
-     "key": "walks-share",
-     "label": "Walks between classrooms that pass here",
-     "value": 11.6,
-     "mark": "guess",
-     "sources": [
-      "plans",
-      "osm",
-      "classrooms"
-     ],
-     "unit": "%",
-     "method": "busy",
-     "note": "Counted by seats, not people."
-    }
-   ]
-  },
-  {
-   "id": "busy-10",
-   "kind": "busy-spot",
-   "at": [
-    51.076982,
-    -114.126504
-   ],
-   "name": "Education Classroom Block, floor 02",
-   "findings": [
-    {
-     "key": "walks-share",
-     "label": "Walks between classrooms that pass here",
-     "value": 11.3,
-     "mark": "guess",
-     "sources": [
-      "plans",
-      "osm",
-      "classrooms"
-     ],
-     "unit": "%",
-     "method": "busy",
-     "note": "Counted by seats, not people."
-    }
-   ],
-   "building": "EDC",
-   "floor": "EDC/F02"
-  },
-  {
-   "id": "busy-11",
-   "kind": "busy-spot",
-   "at": [
-    51.080096,
-    -114.128225
-   ],
-   "name": "Mathematical Sciences, floor 01",
-   "findings": [
-    {
-     "key": "walks-share",
-     "label": "Walks between classrooms that pass here",
-     "value": 11.2,
-     "mark": "guess",
-     "sources": [
-      "plans",
-      "osm",
-      "classrooms"
-     ],
-     "unit": "%",
-     "method": "busy",
-     "note": "Counted by seats, not people."
-    }
-   ],
-   "building": "MS",
-   "floor": "MS/F01"
-  },
-  {
-   "id": "busy-12",
    "kind": "busy-spot",
    "at": [
     51.080155,
@@ -2475,21 +2318,216 @@
    "findings": [
     {
      "key": "walks-share",
-     "label": "Walks between classrooms that pass here",
-     "value": 9.6,
+     "label": "Walks between classes that pass here",
+     "value": 15.6,
      "mark": "guess",
      "sources": [
       "plans",
       "osm",
-      "classrooms"
+      "classrooms",
+      "search",
+      "past-rooms"
      ],
      "unit": "%",
      "method": "busy",
-     "note": "Counted by seats, not people."
+     "note": "From class times and sizes. Nobody counts people here."
     }
    ],
    "building": "ICT",
    "floor": "ICT/F01"
+  },
+  {
+   "id": "busy-06",
+   "kind": "busy-spot",
+   "at": [
+    51.079899,
+    -114.13163
+   ],
+   "name": "Outside, between Engineering Block G and Engineering Block A",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classes that pass here",
+     "value": 15.2,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms",
+      "search",
+      "past-rooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "From class times and sizes. Nobody counts people here."
+    }
+   ]
+  },
+  {
+   "id": "busy-07",
+   "kind": "busy-spot",
+   "at": [
+    51.078849,
+    -114.129249
+   ],
+   "name": "Outside, between MacEwan Hall and Science A",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classes that pass here",
+     "value": 13.1,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms",
+      "search",
+      "past-rooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "From class times and sizes. Nobody counts people here."
+    }
+   ]
+  },
+  {
+   "id": "busy-08",
+   "kind": "busy-spot",
+   "at": [
+    51.077764,
+    -114.127231
+   ],
+   "name": "Outside, between Administration and Professional Faculties",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classes that pass here",
+     "value": 12.0,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms",
+      "search",
+      "past-rooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "From class times and sizes. Nobody counts people here."
+    }
+   ]
+  },
+  {
+   "id": "busy-09",
+   "kind": "busy-spot",
+   "at": [
+    51.078647,
+    -114.128408
+   ],
+   "name": "Outside, between Science A and Hunter Student Commons",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classes that pass here",
+     "value": 11.8,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms",
+      "search",
+      "past-rooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "From class times and sizes. Nobody counts people here."
+    }
+   ]
+  },
+  {
+   "id": "busy-10",
+   "kind": "busy-spot",
+   "at": [
+    51.078265,
+    -114.127794
+   ],
+   "name": "Outside, between Administration and Hunter Student Commons",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classes that pass here",
+     "value": 11.1,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms",
+      "search",
+      "past-rooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "From class times and sizes. Nobody counts people here."
+    }
+   ]
+  },
+  {
+   "id": "busy-11",
+   "kind": "busy-spot",
+   "at": [
+    51.0794,
+    -114.129144
+   ],
+   "name": "Science B, floor 01",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classes that pass here",
+     "value": 9.5,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms",
+      "search",
+      "past-rooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "From class times and sizes. Nobody counts people here."
+    }
+   ],
+   "building": "SB",
+   "floor": "SB/F01"
+  },
+  {
+   "id": "busy-12",
+   "kind": "busy-spot",
+   "at": [
+    51.079185,
+    -114.127345
+   ],
+   "name": "Social Sciences, floor 01",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classes that pass here",
+     "value": 9.3,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms",
+      "search",
+      "past-rooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "From class times and sizes. Nobody counts people here."
+    }
+   ],
+   "building": "SS",
+   "floor": "SS/F01"
   }
  ]
 }

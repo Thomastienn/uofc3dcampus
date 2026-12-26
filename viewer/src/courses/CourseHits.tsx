@@ -1,4 +1,4 @@
-// Courses as rows of the search list (courses.ts findCourses): a subject row opens its courses, a course row its card.
+// Courses as rows of the search list (find/find.ts findCourses): a subject row opens its courses, a course row its card.
 // Above every subject: how many classes the schedule has on main campus now (courses.ts classesNow). Classes, not people.
 import { ListItem } from "@astryxdesign/core/List";
 import { BookOpen, DoorOpen, Gauge,GraduationCap, ScrollText } from "lucide-react";
@@ -8,17 +8,27 @@ import { loadAcademic } from "../campus/facts/facts";
 import { academicDay, offSay, type AcademicDates } from "../campus/facts/hours/academic";
 import { campusClock, campusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
+import type { Wording } from "../map/places/query/load";
 import { Disc } from "../ui/card/Disc";
+import { courseMeanings } from "./find/about";
+import { findCourses } from "./find/find";
 import { PassHits, PassOffer, usePassToday, type PassToday } from "./pass/PassHits";
-import { classesNow, day, findCourses, loadCourses, openTerms, type CourseIndex, type CourseRef } from "./courses";
+import { classesNow, day, loadCourses, loadTopics, openTerms, type CourseIndex, type CourseRef, type Topics } from "./courses";
 
 const NONE: ReturnType<typeof findCourses> = { hits: [], first: false };
-/** The courses for q; none until the index is in. pass: q asks for those with a study session today. */
-export function useCourses(q: string): ReturnType<typeof findCourses> & { pass?: PassToday } {
-  const [ix, setIx] = useState<CourseIndex | null>(null);
+let meanings: ReturnType<typeof courseMeanings> | undefined;
+/** What the courses are about, made once, by the first search that needs it: 6,000 titles take a moment. */
+const about = (ix: CourseIndex, { phrases, vectors }: Wording) => (vectors ? (meanings ??= courseMeanings(ix, phrases?.subjects ?? {}, vectors)) : undefined);
+/** The courses for q; none until the index is in. alone: no place matches q and it asks for nothing else. pass: q asks for those with a study session today.
+ *  loaded: every file they could be found by is in. */
+export function useCourses(q: string, alone: boolean, wording: Wording | null): ReturnType<typeof findCourses> & { pass?: PassToday; loaded: boolean } {
+  const [ix, setIx] = useState<CourseIndex | null>(null), [topics, setTopics] = useState<Topics | null>(null);
   useEffect(() => void loadCourses().then(setIx), []);
-  const found = useMemo(() => (ix ? findCourses(ix, q) : NONE), [ix, q]), pass = usePassToday(ix, q);
-  return pass ? { ...NONE, first: true, pass } : found;
+  const found = useMemo(() => (ix ? findCourses(ix, q, alone, topics, alone && wording ? about(ix, wording) : undefined) : NONE), [ix, q, alone, topics, wording]), pass = usePassToday(ix, q);
+  const miss = !!ix && !!wording && alone && !found.hits.length && q.trim().length > 2;
+  useEffect(() => { if (miss) void loadTopics().then(setTopics); }, [miss]);
+  const loaded = !!ix && (!miss || !!topics);
+  return pass ? { ...NONE, first: true, pass, loaded } : { ...found, loaded };
 }
 
 /** The classes scheduled on main campus now, as a row that picks nothing. */
@@ -55,8 +65,8 @@ function Free({ onFree }: { onFree?: () => void }) {
   );
 }
 
-/** onSearch: puts a new search in the field. */
-export function CourseHits({ hits, all, free, pass, onSearch, onCourse }: { hits: ReturnType<typeof findCourses>["hits"]; all?: boolean; free?: boolean; pass?: PassToday; onSearch: (q: string) => void; onCourse: (c: CourseRef) => void }) {
+/** q: the search they are for. onSearch: puts a new one in the field. */
+export function CourseHits({ q, hits, more, all, free, pass, onSearch, onCourse }: { q: string; hits: ReturnType<typeof findCourses>["hits"]; more?: number; all?: boolean; free?: boolean; pass?: PassToday; onSearch: (q: string) => void; onCourse: (c: CourseRef) => void }) {
   return (
     <>
       {all && (free ? <Free /> : <><ClassesNow />
@@ -67,9 +77,10 @@ export function CourseHits({ hits, all, free, pass, onSearch, onCourse }: { hits
         <ListItem key={h.subject} label={`${h.subject} courses`} description={`${h.name} · ${h.count} ${free ? "with no prerequisites" : "in the calendar"}`}
           startContent={<Disc icon={GraduationCap} hue="blue" />} onClick={() => onSearch(`${h.subject} courses${free ? " no prerequisites" : ""}`)} />
       ) : (
-        <ListItem key={h.number} label={`${h.subject} ${h.number}`} description={h.title}
+        <ListItem key={h.subject + h.number} label={`${h.subject} ${h.number}`} description={h.said ? `${h.title} · “${h.said}” is in its description` : h.title}
           startContent={<Disc icon={BookOpen} hue="blue" />} onClick={() => onCourse(h)} />
       ))}
+      {more && <ListItem label={`All ${more} courses about “${q.trim()}”`} startContent={<Disc icon={GraduationCap} hue="blue" />} onClick={() => onSearch(`courses about ${q.trim()}`)} />}
     </>
   );
 }

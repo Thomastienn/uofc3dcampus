@@ -1,7 +1,7 @@
 // Courses: the university's catalog and each term's class sections (bake/courses.ts). A course has no place: the
 // public class search hides rooms (docs/research/class-schedule.md), so a course is found and read, never routed to; only its
 // PASS study sessions have a published room (pass/). The building its classes are probably in is a guess, kept apart (where.ts).
-// Search lists courses by code only ("CPSC", "cpsc 219", "courses"), never by title, so place searches stay clean.
+// What search finds of them: find/.
 import { academicDay, classesOff, type AcademicDates } from "../campus/facts/hours/academic.ts";
 import type { Credit } from "../map/places/amenities.ts";
 import { addCredits } from "../ui/store.ts";
@@ -20,11 +20,11 @@ export interface Section { subject: string; number: string; section: string; com
 /** to: the day of its last meeting; fetched: the day its sections were read from the class search; enrolment: data/enrolment/<id>.json is there (pulse.ts);
  *  cleared: the day its wait lists are (seats.ts). */
 export interface Term { id: string; name: string; to: string; fetched: string; enrolment?: boolean; cleared?: string }
-/** data/course_index.json: every course's [number, title] by subject code. load: addLoad's counts by date ("2027-01-11").
+/** data/course_index.json: every course's [number, title, classes] by subject code. classes: how many the terms read have of it, missing for none (bake/courses.ts). load: addLoad's counts by date ("2027-01-11").
  *  fetched: the day the catalog was read. names: each subject's name by code ("CPSC": "Computer Science"), as descriptions write it.
  *  free: the undergraduate courses of the next term that list no prerequisite and had a seat left when its sections were read.
  *  since: the oldest term read, the name of the first in data/offered.json. */
-export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string][]>; load: Record<string, number[]>; names: Record<string, string>; free?: { term: string; subjects: CourseIndex["subjects"] }; since?: string }
+export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string, classes?: number][]>; load: Record<string, number[]>; names: Record<string, string>; free?: { term: string; subjects: CourseIndex["subjects"] }; since?: string }
 /** A course whose prerequisites or corequisites name another one (requisites.ts namedBy). co: as a corequisite only. terms: the ids of the terms it has sections in. */
 export interface Lead extends CourseRef { co?: boolean; terms: string[] }
 /** data/subjects/<SUBJECT>.json, all by course number: the courses, their sections by term id, the courses that name them,
@@ -39,31 +39,11 @@ export interface Outlines { term: string; links: { sections: string | null; url:
  *  ties: the other weeks as likely as the guess. */
 export type Usual = Record<string, Record<string, { guess: string; pct: number; terms: string[]; ties?: number }>>;
 
-/** A course search lists, or a subject with how many courses it has. */
+/** A course search lists, or a subject with how many courses it has. said: the word of its description it was found by. */
 export interface CourseRef { subject: string; number: string; title: string }
-export type CourseHit = CourseRef | { subject: string; name: string; count: number };
-
-/** Courses for a search. Only codes match: "cpsc 219" and "CPSC2" list courses, "cpsc" its subject (one row),
- *  "cps" the subjects starting so (3+ letters: shorter is a building code), "courses" every subject, "cpsc courses"
- *  every CPSC course. "no prerequisites" or "no prereqs" with any of these lists from ix.free only. first: the query
- *  names courses, so they list above places. subject: it is a subject's code and nothing more, which
- *  may be a place too ("art", "law"). all: it asks for every subject. free: it asks for no prerequisites. */
-export function findCourses(ix: CourseIndex, q: string): { hits: CourseHit[]; first: boolean; subject?: boolean; all?: boolean; free?: boolean } {
-  const codes = q.toUpperCase().replace(/\b(NO|WITHOUT)[\s-]+PRE-?REQ(UISITE)?S?\b/, " COURSES "), free = codes !== q.toUpperCase();
-  const from = free ? ix.free?.subjects ?? {} : ix.subjects, is = free ? { free } : {};
-  const all = codes.split(/[^A-Z0-9.]+/).filter(Boolean), rest = all.filter((w) => !/^COURSES?$/.test(w));
-  const asked = rest.length < all.length, none = { hits: [], first: false };
-  const row = (s: string): CourseHit => ({ subject: s, name: ix.names[s], count: from[s].length });
-  if (!rest.length) return asked ? { hits: Object.keys(from).sort().map(row), first: true, all: true, ...is } : none;
-  const m = /^([A-Z]+)(\d[\dA-Z.]*)?$/.exec(rest.join(""));
-  if (!m) return none;
-  const [, subject, number] = m, list = from[subject];
-  if (number || (list && asked))
-    return { hits: (list ?? []).filter(([n]) => n.startsWith(number ?? "")).map(([n, title]) => ({ subject, number: n, title })), first: true, ...is };
-  if (list) return { hits: [row(subject)], first: false, subject: true };
-  if (!asked && subject.length < 3) return none;
-  return { hits: Object.keys(from).filter((s) => s.startsWith(subject)).sort().map(row), first: asked, ...is };
-}
+export type CourseHit = (CourseRef & { said?: string }) | { subject: string; name: string; count: number };
+/** data/course_topics.json: the courses with classes ("CPSC 217") by each word that only their descriptions have ("python"). */
+export type Topics = Record<string, string[]>;
 
 /** Whether a course's sections have a seat in each kind it needs: an open lecture is no use when every lab is full. */
 export const seatsLeft = (sections: Section[]) =>
@@ -176,6 +156,9 @@ let index: Promise<CourseIndex | null> | undefined;
 /** The index, fetched once; null when the file is missing or the network is down, and tried again on the next open. */
 export const loadCourses = () =>
   (index ??= fetch("/course_index.json").then((r) => r.json() as Promise<CourseIndex>).then((f) => (addCredits(f.credits), f)).catch(() => ((index = undefined), null)));
+let topics: Promise<Topics | null> | undefined;
+/** The words of descriptions, fetched once a search finds nothing else; null as for the index. */
+export const loadTopics = () => (topics ??= fetch("/course_topics.json").then((r) => r.json() as Promise<Topics>).catch(() => ((topics = undefined), null)));
 const subjects = new Map<string, Promise<SubjectFile>>();
 /** A subject's courses and sections, fetched once; a failed fetch is tried again on the next open. */
 export function loadSubject(s: string): Promise<SubjectFile> {

@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { gunzipSync } from "node:zlib";
+import { fromCampusIso } from "./campus/facts/hours/hours.ts";
 import type { CampusScene } from "./campus/scene";
 import { placeRef, type Places } from "./map/places/places.ts";
+import { words } from "./map/places/query/match.ts";
+import { readVectors, type Vectors } from "./map/places/query/meaning.ts";
+import { needFinder, type Needs, type Phrases } from "./map/places/query/needs.ts";
 import { findRecent } from "./route/start/recent.ts";
-import { campusSearch } from "./search.ts";
-import { hitKey, spotName, type Hit, type PoiRef } from "./ui/store.ts";
+import { campusSearch, type Results } from "./search.ts";
+import { hitKey, spotName, ui, type Hit, type PoiRef } from "./ui/store.ts";
 
 const building = (id: string, name: string, x: number, rooms: [string, number, number, string, 1?][] = []) =>
   ({ id, name, entry: { center: [x, 0] }, floors: [{ id: `${id}/F01`, level: "01", rooms }] });
@@ -188,12 +193,12 @@ test("same-name places stacked on two floors both stay; a repeat on one floor st
   assert.deepEqual(u.ofKind(["study"]).map((x) => (x as PoiRef).floorId), ["EEEL/F02", "EEEL/F03"]);
 });
 
-/** Search over the campus's real buildings (no rooms), what is in them and data/places.json, seen from the middle of campus. */
-function real() {
+/** Search over the campus's real buildings, what is in them and data/places.json, seen from the middle of campus. floors: made up, by building; the rest have no rooms. */
+function real(floors: Record<string, unknown[]> = {}) {
   const read = (f: string) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url), "utf8"));
   const at = read("layout.json").buildings as Record<string, { center: [number, number] }>;
   const bs = (read("campus.json").buildings as { id: string; names: string[] }[]).filter((b) => at[b.id])
-    .map((b) => ({ id: b.id, name: b.names[0], entry: { center: at[b.id].center }, floors: [] }));
+    .map((b) => ({ id: b.id, name: b.names[0], entry: { center: at[b.id].center }, floors: floors[b.id] ?? [] }));
   const u = campusSearch({ buildings: () => bs, current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, () => ({ x: 0, z: 0 }));
   u.add((read("places.json") as Places).places.map(placeRef));
   u.setInside(Object.fromEntries(Object.entries(read("building_info.json").buildings as Record<string, { inside?: string[] }>).map(([b, f]) => [b, f.inside])));
@@ -250,6 +255,130 @@ test("closest: what matches the most words when nothing matches them all, by who
   assert.deepEqual(u.closest("library").map(name), u.search("library").map(name));
 });
 
+const asked = (needs: Needs, vectors: Vectors | null = null, unsaid: string[] = []) => needFinder({ needs, alike: {}, subjects: {}, unsaid }, vectors);
+test("find lists what a query may be for apart from what it matches; guess, when it matches nothing, what is near a phrase, then what some words match", () => {
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 })), of = (r: Results) => [r.maybe.map(name), r.hits.map(name)];
+  u.add([place("cafe", "Tim Hortons", "Café", 250), place("cafe", "Good Earth", "Café", 80), place("service", "Latte Art Club", "Student service", 10), place("service", "Food Bank", "Student service", 400),
+    place("food", "Grill", "Food", 60), place("service", "Plan Office", "Student service", 20)]);
+  assert.deepEqual(of(u.find("piano")), [[], ["Plan Office"]], "a typo");
+  u.setNeeds(asked({ coffee: ["latte", "coffee break"], "Food Bank": ["free food", "cannot afford food"], "Latte Art Club": ["piano"], Nowhere: ["sauna"] }));
+  assert.deepEqual(of(u.find("latte")), [["Good Earth", "Tim Hortons"], ["Latte Art Club"]]);
+  assert.deepEqual(of(u.find("free food")), [["Food Bank"], ["Grill", "Good Earth", "Tim Hortons"]], "the guess once, though its name matches too");
+  assert.deepEqual(of(u.find("coffee")), [[], ["Good Earth", "Tim Hortons"]], "what the words find is no guess");
+  assert.deepEqual(of(u.find("piano")), [["Latte Art Club"], []], "a word some phrase has is no typo");
+  assert.deepEqual([of(u.find("cant afford lunch")), of(u.guess("cant afford lunch"))], [[[], []], [["Food Bank"], []]]);
+  assert.deepEqual([of(u.guess("grill fireplace")), of(u.guess("grill fireplace", false)), of(u.find("sauna"))], [[[], ["Grill"]], [[], []], [[], []]]);
+  assert.deepEqual([of(u.guess("affrod food"))[0], of(u.guess("affrod food", true, false))[0]], [["Food Bank"], []], "a misspelled word, unless something else matches it as typed");
+  assert.deepEqual([u.closest("latte").map(name), u.closest("latte", true, true).map(name), u.search("latte").map(name)], [["Good Earth", "Tim Hortons", "Latte Art Club"], ["Good Earth", "Tim Hortons"], ["Latte Art Club"]], "Show all on map pins the guess, a link takes none");
+});
+
+test("a guessed row says the phrase it was found by, where that helps", () => {
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  u.add([...["Tim Hortons", "Good Earth", "Bean Cart", "Brew Bar"].map((n, i) => place("cafe", n, "Café", 50 + i)), place("service", "Food Bank", "Student service", 400), place("service", "Care Desk", "Student service", 300)]);
+  u.setNeeds(asked({ coffee: ["latte", "morning pick me up"], "Food Bank": ["free food", "no money"], "Good Earth": ["latte"], "Care Desk": ["want to die", "feeling low"], "earth sciences": ["rocks"] }, null, ["want to die"]));
+  const why = (r: Results) => Object.fromEntries([...r.maybe, ...r.hits].map((h) => [name(h), r.why?.get(hitKey(h))]).filter(([, w]) => w));
+  assert.deepEqual([why(u.find("free food")), why(u.guess("i have no money left")), why(u.find("rocks"))], [{ "Food Bank": "free food" }, { "Food Bank": "no money" }, { ES: "rocks" }]);
+  assert.deepEqual([u.find("latte").maybe.length, why(u.find("latte"))], [4, {}], "not on every café, nor on the one a second need finds too");
+  assert.deepEqual([u.find("want to die").maybe.map(name), why(u.find("want to die")), why(u.find("feeling low"))], [["Care Desk"], {}, { "Care Desk": "feeling low" }], "some are never shown");
+  assert.deepEqual(why(u.find("food bank")), {}, "what the words match needs none");
+});
+
+test("a word for a kind of place is answered only by a phrase that says just that", () => {
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 })), of = (r: Results) => [r.maybe.map(name), r.hits.map(name)];
+  u.add([place("cafe", "Good Earth", "Café", 80), place("gym", "Weight Hall", "Gym", 60), place("service", "Snack Desk", "Student service", 400)]);
+  u.setNeeds(asked({ "Weight Hall": ["place to coffee"], "Snack Desk": ["eat"] }));
+  assert.deepEqual(of(u.find("coffee")), [[], ["Good Earth"]]);
+  assert.deepEqual(of(u.find("place to coffee"))[0], ["Weight Hall"]);
+  assert.deepEqual(of(u.find("eat"))[0], ["Snack Desk"]);
+});
+
+test("what a query means finds a guess, which never pushes down what a word for a kind finds", () => {
+  // cold hands and coffee on one axis, money on the other
+  const on: Record<string, number[]> = { cold: [1, 0], hands: [1, 0], warm: [1, 0], latte: [1, 0], coffee: [1, 0], grill: [0.9, 0.4], money: [0, 1], broke: [0, 1], bean: [0.5, 0.5], cart: [0.5, 0.5], plan: [0, 1] };
+  const vectors: Vectors = { find: (w) => (w in on ? Object.keys(on).indexOf(w) : undefined),
+    of: (ws) => { const v = [0, 1].map((i) => ws.reduce((s, w) => s + (on[w]?.[i] ?? 0), 0)), size = Math.hypot(...v); return size ? new Float32Array(v.map((x) => x / size)) : null; } };
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 })), of = (r: Results) => [r.maybe.map(name), r.hits.map(name)];
+  u.add([place("cafe", "Bean Cart", "Café", 80), place("service", "Food Bank", "Student service", 400), place("food", "Grill", "Food", 60), place("service", "Coldwater Planning", "Campus service", 20)]);
+  u.setNeeds(asked({ coffee: ["warm latte"], "Food Bank": ["no money"] }, vectors));
+  assert.deepEqual([of(u.find("hands")), of(u.guess("hands"))], [[[], []], [["Bean Cart"], []]]);
+  assert.ok(u.guess("hands").fit! > 0.9);
+  assert.deepEqual(of(u.guess("i am broke")), [["Food Bank"], []]);
+  assert.deepEqual(of(u.find("coffee")), [[], ["Bean Cart"]], "the words find the same");
+  assert.deepEqual(of(u.find("grill")), [[], ["Grill"]], "the words name it whole");
+  assert.deepEqual(of(u.find("cold")), [["Bean Cart"], ["Coldwater Planning"]], "above what only starts with the word");
+  assert.deepEqual(of(u.find("bean car")), [[], ["Bean Cart"]], "a word still being typed");
+  assert.deepEqual(of(u.find("baen cart")), [[], ["Bean Cart"]], "a typo still finds its place");
+  assert.deepEqual([u.closest("cold", true, true).map(name), u.closest("grill", true, true).map(name)], [["Bean Cart"], ["Grill"]], "the map pins what the card shows");
+  assert.deepEqual(u.search("hands"), [], "a link takes no guess");
+});
+
+test("find reads near what off a query, and measures from there", () => {
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 })), sub = (h: Hit) => ("sub" in h ? h.sub : "");
+  u.add([place("cafe", "Good Earth", "Café", 80), place("cafe", "Tim Hortons", "Café", 250), place("food", "Grill", "Food", 330), place("station", "University station", "Train station", 500)]);
+  u.setNeeds(asked({ coffee: ["latte"] }));
+  const near = u.find("coffee near mac hall");
+  assert.deepEqual([near.hits.map(name), sub(near.hits[0]), near.asked], [["Tim Hortons", "Good Earth"], "Café · 50 m from MH", "near MacEwan Hall"]);
+  assert.deepEqual([u.find("closest food to university station").hits.map(name)[0], u.find("latte beside macewan hall").maybe.map(name)[0]], ["Grill", "Tim Hortons"], "by a place, and for a guess");
+  assert.deepEqual([u.guess("latte mac hall").maybe.map(name)[0], u.guess("latte mac hall").asked], ["Tim Hortons", "near MacEwan Hall"], "what a phrase leaves over names a building");
+  assert.deepEqual([u.find("coffee near me").hits.map(name), u.find("coffee near me").asked], [["Good Earth", "Tim Hortons"], ""]);
+  assert.deepEqual([u.find("coffee near nowhere").hits, u.guess("coffee near nowhere").hits.map(name)], [[], ["Good Earth", "Tim Hortons"]], "a place it does not know is a word like any other");
+  assert.equal(name(u.find("what is near mac hall").hits[0]), "MH");
+});
+
+test("what is in or at a building is near it, when that is all the words after it say", () => {
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 })), of = (r: Results) => [r.asked, ...r.maybe.concat(r.hits).map(name)];
+  u.add([place("cafe", "Good Earth", "Café", 80), place("cafe", "Tim Hortons", "Café", 250), place("gym", "Red Gym", "Gym", 290), place("service", "Person Desk", "Student service", 10)]);
+  u.setNeeds(asked({ coffee: ["latte"], "Person Desk": ["help with essay"] }));
+  assert.deepEqual(of(u.find("coffee in macewan hall")), ["near MacEwan Hall", "Tim Hortons", "Good Earth"]);
+  assert.deepEqual(of(u.find("coffee at the gym")), ["near Red Gym", "Tim Hortons", "Good Earth"], "by a word for a kind of place");
+  assert.deepEqual(of(u.guess("hot latte in macewan hall")), ["near MacEwan Hall", "Tim Hortons", "Good Earth"], "a guess too");
+  assert.deepEqual(of(u.find("washroom in earth sciences")), ["", "ES 170"], "what matches as typed stays");
+  for (const q of ["coffee in person", "coffee courses in earth sciences"]) assert.equal(u.guess(q).asked, "", q);
+  assert.equal(u.guess("latte macew").asked, "", "a building is named by whole words");
+});
+
+test("find reads for how many off a query: the fewest seats that are enough first, those for a group before a classroom", () => {
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  u.setRooms({ "ES 162": { type: "CLAS", cap: 40 }, "MH 162": { type: "MEETING ROOM", cap: 8 } });
+  u.add([place("study", "Breakout Room", "Study spot · 10 seats", 400), place("study", "Pod", "Study spot · 4 seats", 20), place("study", "Bench", "Study spot", 5), place("study", "Open Area", "Study spot · 60 seats", 10)]);
+  const of = (q: string) => u.find(q).hits.map(name);
+  assert.deepEqual([of("room for 6 people"), u.find("room for 6 people").asked], [["Breakout Room", "MH 162", "ES 162"], "with 6 seats or more"]);
+  assert.deepEqual([of("study for 6"), of("study for 6 near earth sciences"), of("study for 100")], [["Breakout Room", "Open Area"], ["Open Area", "Breakout Room"], []]);
+});
+
+test("find lists what is open first when a query asks for it, and a café with only its building's hours as not known", () => {
+  const was = ui.get(), row = (hours: string) => ({ hours: [{ place: "x", door: null, regular: `M-F ${hours}`, weekend: `Sat/Sun ${hours}` }] });
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 })), at = (iso: string) => ui.set({ leaveAt: +fromCampusIso(iso) });
+  ui.set({ facts: { buildings: { ES: row("0800-1800"), MH: row("0800-2300") } } as never });
+  u.add([{ ...place("study", "Early desk", "Study spot", 10), within: "ES" }, { ...place("study", "Late desk", "Study spot", 200), within: "MH" }, place("study", "Lawn", "Study spot", 50), { ...place("cafe", "Tims", "Café", 200), within: "MH" }, place("cafe", "Cart", "Café", 300)]);
+  const of = (q: string) => u.find(q).hits.map(name);
+  at("2026-12-14T12:00");
+  assert.deepEqual([of("study"), of("study open now"), of("study open late")], [["Early desk", "Lawn", "Late desk"], ["Early desk", "Late desk", "Lawn"], ["Late desk", "Lawn", "Early desk"]]);
+  assert.deepEqual([u.find("study open now").asked, u.find("study open late").asked, of("coffee open now"), of("whats open now")], ["open ones first", "open at 21:00 first", ["Tims", "Cart"], ["Tims", "Cart"]]);
+  at("2026-12-14T21:30");
+  assert.deepEqual([of("study open late"), u.find("study open late").asked], [["Late desk", "Lawn", "Early desk"], "open ones first"], "later than that, now");
+  // 22:00 is still to come today, 09:00 is tomorrow's
+  assert.deepEqual([of("study at 10pm"), u.find("study at 10pm").asked, of("study at 9am"), u.find("study all night").asked], [["Late desk", "Lawn", "Early desk"], "open at 22:00 first", ["Early desk", "Late desk", "Lawn"], "open at 03:00 first"]);
+  ui.set(was);
+});
+
+test("every need of data/needs_manual.json is a search that finds its thing", () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url), "utf8"));
+  // the plans' rooms and elevators, and the map's own points, are baked: one of each, made up
+  const wc = (room: string) => [room, 0, 0, room, 1], u = real({ MSC: [{ id: "MSC/F04", level: "04", y: 0, rooms: [wc("487W")], lifts: [[0, 0, 0]] }], MH: [{ id: "MH/F02", level: "02", y: 0, rooms: [wc("206W"), ["1", 0, 0, "a"], ["2", 0, 0, "b"], ["3", 0, 0, "c"]] }] });
+  u.setAmenities(read("amenities.json"));
+  u.setOsm(read("osm_facts.json"));
+  u.setRooms({ "MH 1": { type: "Computer lab" }, "MH 2": { type: "LCTR" }, "MH 3": { type: "Music studio" } });
+  u.setSpots([{ id: "p", name: "Help phone, Earth Sciences", kind: "helpPhone", building: "ES" }, { id: "a", name: "AED, Earth Sciences", kind: "aed", building: "ES" }] as unknown as Parameters<typeof u.setSpots>[0]);
+  u.add([place("station", "University station", "Train station", 500), place("lot", "Lot 4", "Parking", 5), place("lot", "Passenger Pickup/Drop-off Lot", "Parking", 9), place("stop", "Craigie Hall", "Bus stop 5408", 5), place("residence", "Rundle Hall", "Residence", 5), place("art", "Bear", "Public art", 5)]);
+  /** What the first hit says when it is not the key's own words. */
+  const says: Record<string, RegExp> = { "University of Calgary Bookstore": /UCalgary Bookstore/, "Student Wellness Services": /Health and Wellness Clinic/, coffee: /Café/, food: /Food|Café/, pub: /Den|Lounge/, microwave: /Microwaves/, "changing table": /MSC 487W/, "accessible washroom": /MSC 487W/, tampons: /MH 206W/, workshop: /clubs and teams workspace/, GSA: /Graduate Student Association/ };
+  assert.deepEqual(Object.keys(read("needs_manual.json").needs as Needs).flatMap((key) => {
+    const [h] = u.search(key, false, true), row = h && `${"name" in h ? h.name : name(h)} ${"sub" in h ? h.sub : ""} ${"note" in h ? h.note : ""}`;
+    return h && (says[key]?.test(row) ?? words(key).every((w) => words(row).includes(w))) ? [] : [`${key}: ${row}`];
+  }), []);
+});
+
 test("a floor beside other words keeps that floor's rooms", () => {
   const c = { buildings: () => [{ ...building("ES", "Earth Sciences", 100), floors: [
     { id: "ES/FB1", level: "B1", rooms: [["12", 0, 0, "a", 1]] }, { id: "ES/F03", level: "03", rooms: [["310", 0, 0, "b"], ["311W", 0, 0, "c", 1]] }] }],
@@ -274,6 +403,9 @@ test("a building's whole code is that building, not one its letters start", () =
   assert.deepEqual(found("ms floor 1"), ["MS", "MS 160", "MS 162W"]);
   assert.deepEqual(found("washroom ms 1st floor"), ["MS 162W"]);
   assert.equal(found("eng a 160")[0], "ENA 160", "eng a is Engineering Block A");
+  u.setInside({ ENG: ["Msc storage and processing building", "McCaig Institute"], ENA: ["Hotchkiss Brain Institute, main office"] });
+  assert.equal(found("ms building")[0], "MS", "not the unit with the word building in its name");
+  assert.deepEqual([found("hbi"), found("mccaig")], [["ENA"], ["ENG"]], "a unit by its initials, and a name with a capital in it");
 });
 
 test("a theatre on two floors says which way in each row is; an elevator is listed once, on the floor asked for", () => {
@@ -343,4 +475,21 @@ test("the names other sources give a building or a place find it: the score kept
   // not first: Materials Handling, to which the source gives MacEwan Hall's code; MacEwan Hall twice, tied with MSC's "Mac Hall"; Child Care Centre
   assert.ok(found(buildings, 1) >= 0.96, `building first: ${found(buildings, 1)}`);
   assert.ok(found(places, 3) >= 0.92, `place in the first three: ${found(places, 3)}`);
+});
+
+test("what blind testers typed finds what they had in mind: search.fixture.json, scored in docs/research/guesses.md", () => {
+  const read = (f: string) => readFileSync(new URL(`../../data/${f}`, import.meta.url)), raw = gunzipSync(read("word_vectors.bin")), was = ui.get();
+  const u = real(), says = (h: Hit) => `${"id" in h ? h.name : spotName(h)}  (${("sub" in h && h.sub) || ("note" in h && h.note) || ""})`;
+  u.setAmenities(JSON.parse(read("amenities.json").toString()));
+  u.setNeeds(needFinder(JSON.parse(read("needs_manual.json").toString()) as Phrases, readVectors(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length) as ArrayBuffer)));
+  ui.set({ leaveAt: +fromCampusIso("2026-12-14T12:00") });
+  const { asked } = JSON.parse(readFileSync(new URL("search.fixture.json", import.meta.url), "utf8")) as { asked: Record<string, [q: string, want: string][]> };
+  const at = Object.values(asked).flat().map(([q, want]) => {
+    const found = u.find(q), { maybe, hits } = found.maybe.length || found.hits.length ? found : u.guess(q);
+    return [...maybe, ...hits].findIndex((h) => new RegExp(want).test(says(h)));
+  }), share = (rows: number) => at.filter((i) => i >= 0 && i < rows).length / at.length;
+  ui.set(was);
+  // the whole card has the right row first for 87%: courses, clubs and dates are lists of their own, and washrooms, stops and parking come from the bake
+  assert.ok(share(1) >= 0.78, `first row: ${share(1)}`);
+  assert.ok(share(7) >= 0.84, `first seven: ${share(7)}`);
 });

@@ -603,6 +603,46 @@
    "fetched": "2026-12-18"
   },
   {
+   "name": "UCalgary Environment, Health and Safety: \"Physical Plant - B1 010\"",
+   "url": "https://www.ucalgary.ca/risk/environment-health-safety/contact-us",
+   "gives": [
+    "Environment, Health and Safety room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "UCalgary Research Services: \"MacKimmie Tower (MT), 6th Floor\"",
+   "url": "https://research.ucalgary.ca/research-services/contact",
+   "gives": [
+    "Research Services floor"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "UCalgary Libraries: Makerspace",
+   "url": "https://library.ucalgary.ca/services/makerspace",
+   "gives": [
+    "Lab NEXT floor"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "UCalgary Residence Services: Laundry",
+   "url": "https://www.ucalgary.ca/ancillary/residence/current-residents/services/laundry",
+   "gives": [
+    "Residence laundry rooms"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-26"
+  },
+  {
    "name": "Students' Union, UCalgary: Clubs Manual 2026-2027",
    "url": "https://su.ucalgary.ca/wp-content/uploads/2026/08/SU-Clubs-Manual-2026-2027.v.1.2.pdf",
    "gives": [
@@ -908,6 +948,7 @@
    "gives": [
     "Class sections, Fall 2026 (days, times, dates, instructors; no rooms)",
     "Class sections, Winter 2027 (days, times, dates, instructors; no rooms)",
+    "Class times and sizes, behind the guess of how busy buildings and halls are",
     "Which courses past terms had",
     "Days and start times of past classes, behind the guesses of when a course usually meets"
    ],
@@ -916,14 +957,26 @@
    "fetched": "2026-12-10"
   },
   {
-   "name": "University of Calgary department course lists, kept by the Internet Archive's Wayback Machine",
+   "name": "University of Calgary department course lists, kept by the Internet Archive's Wayback Machine, and a copy of its class search from 2017",
    "url": "https://web.archive.org/web/2023/https://contacts.ucalgary.ca/info/cpsc/courses/w23",
    "gives": [
-    "Where classes met from winter 2015 to winter 2024, behind the guesses of a class's building"
+    "Where classes met from winter 2015 to winter 2024, behind the guesses of a class's building",
+    "Where classes met from winter 2015 to winter 2024, behind the guess of how busy buildings and halls are"
    ],
    "script": "scripts/fetch_past_rooms.py",
    "licence": null,
-   "fetched": "2026-12-19"
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "University of Calgary class search, as a student copied it in 2017",
+   "url": "https://github.com/ttoocs/uofc-scraper",
+   "gives": [
+    "Where classes met in winter 2016 and fall 2017, for subjects with no list of those terms",
+    "Where classes met in winter 2016 and fall 2017, behind the guess of how busy buildings and halls are"
+   ],
+   "script": "scripts/fetch_past_rooms.py",
+   "licence": null,
+   "fetched": "2026-12-26"
   },
   {
    "name": "City of Calgary Open Data, Public Trees (Open Data Terms of Use)",
@@ -1736,6 +1789,26 @@
    "script": "viewer/src/life/weather.ts",
    "licence": "CC BY 4.0",
    "fetched": "live"
+  },
+  {
+   "name": "Minish Lab, potion-base-32M (distilled from BAAI bge-base-en-v1.5)",
+   "url": "https://huggingface.co/minishlab/potion-base-32M",
+   "gives": [
+    "What words mean, for search"
+   ],
+   "script": "scripts/fetch_word_vectors.py",
+   "licence": "MIT",
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "wordfreq (Robyn Speer)",
+   "url": "https://github.com/rspeer/wordfreq",
+   "gives": [
+    "The most common English words, for search"
+   ],
+   "script": "scripts/fetch_word_vectors.py",
+   "licence": "CC BY-SA 4.0",
+   "fetched": "2026-12-26"
   },
   {
    "name": "UCalgary Profiles",

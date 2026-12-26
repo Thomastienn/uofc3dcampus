@@ -1,7 +1,7 @@
 // What each degree says to take, year by year (data/programs.json, scripts/fetch_programs.py says its shape): the programs a search
 // asks for, and the words their card uses. Pure but for loadPrograms.
 import { readOn, type FactSource } from "../../campus/facts/sources.ts";
-import { words } from "../../map/places/match.ts";
+import { words } from "../../map/places/query/match.ts";
 import type { CourseIndex, CourseRef } from "../courses.ts";
 
 /** courses: all of them. set: some courses of a list. */

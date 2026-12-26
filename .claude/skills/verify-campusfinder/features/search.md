@@ -1,11 +1,13 @@
 # Search
 
-One field finds rooms, buildings, places, courses, events and staff. Picking a result opens its card and moves the map to it.
+One field finds rooms, buildings, places, courses, events and staff, by name or by what somebody needs. Picking a result opens its card and moves the map to it.
 
 ## Sub-features
 
 - `search-room` lists rooms matching a code and opens the room's card.
-- `search-none` says plainly that nothing matches.
+- `search-need` guesses from what somebody needs, marked `Maybe what you need:`, with the known phrase a guess came from.
+- `search-course` finds a course by the words of its title.
+- `search-none` says plainly that nothing matches, and sends the words of the failed search once.
 - `tap-room` opens the card of the room under a tap on the shown floor, off its tag too.
 - `tap-building` opens the building whose roof or wall is tapped.
 - `tap-place` opens the card of the residence, public art or sports facility whose model is tapped, as its tag does.
@@ -34,7 +36,10 @@ Preconditions: baseline.
 - **Tap a building.** `$U open ''`, wait until the map stands still, tap `200 540` (phone page: the library's roof, off its tag), `$U see 'Taylor Family Digital Library'`. `110 330` is on the lawn 5 px off the Taylor Institute and opens it: a finger covers that gap.
 - **Tap a residence or art.** Phone page, each from a fresh load (see Gotchas) once the map stands still. `$U open '#cam=-335,295,220,52,0'`, tap `232 466` (the hall's south wing, off its tag), `$U see 'Kananaskis Hall'`. `$U open '#cam=-43,86,45,40,0'`, tap `190 418` (the statue, under its tag), `$U see 'Bear'`. The card is the one a tap on the tag opens, and the tag turns red.
 - **Tap a model with no card.** `$U open '#cam=100.6,-233.6,60,50,0'`, tap `195 370` (the bridge between Earth Sciences and Mathematical Sciences): no card opens, `Explore 3D` stays.
-- **No match.** `$U open ''`, `$U fill "$SB" 'zzqqx'`, `$U see 'Nothing matches “zzqqx”'`.
+- **Need.** `$U open ''`, `$U fill "$SB" '3d print a part'`, `$U see 'For “3d printing”'`: `Taylor Family Digital Library` is the first row, under `Maybe what you need:`.
+- **Guesses on the map.** `$U fill "$SB" 'free food'`, `$U see 'Food Bank'`, `$U click button 'Show all on map'`, `$U see 'guesses'`: only the guesses are pinned, and the panel says `guesses`, not `found`.
+- **Course.** `$U open ''`, `$U fill "$SB" 'intro to psychology'`, `$U see 'PSYC 200'`.
+- **No match.** `$U open ''`, `$U fill "$SB" 'zzqqx'`, `$U see 'Nothing matches “zzqqx”'`. 2 s later the dev server prints `missed: [ 'zzqqx', … ]` in `$(git rev-parse --git-dir)/dev/vite.log`, once per page load. An email, a student number and a search with a sure guess (`latte`) are never sent.
 - **Clear.** `$U click button "Clear $SB"`, `$U see 'Washrooms'`.
 - **One tap.** `PHONE=1 $U open ''`, `$U click button Food`, `$U see 'Open now'`: pins on the map, a `Food` sheet with the count and rows saying `Open until …` or `Closed`. `Open now` leaves only the open ones, on the map too.
 - **More.** `$U open ''` (again with `PHONE=1`), `$U click searchbox "$SB"`, `$U click button More`, `$U click menuitem 'Public art'`, `$U see 'The Rock (painted)'`. By keyboard on the desktop page: Tab from the field to More, Enter opens the menu, Escape closes only it.

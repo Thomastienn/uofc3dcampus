@@ -64,10 +64,11 @@ test("a level is a third of the term's peak, which a holiday does not set", () =
 });
 
 test("the outlook names the next change that holds for an hour", () => {
-  const day = (...students: number[]) => students.map((n, i) => ({ slot: 20 + i, on: [], students: n })), say = (d: ReturnType<typeof day>, i = 0) => outlook(d, d[i], 90);
-  assert.equal(say(day(80, 80, 40, 40)), "Busy now, quieter from 11:00");
-  assert.equal(say(day(80, 40, 80, 40, 10)), "Busy now, quieter from 11:30");
-  assert.equal(say(day(10, 10, 40, 80)), "Quiet now, busier from 11:00");
-  assert.equal(say(day(10, 10, 10)), "Quiet now, and for the rest of the day");
-  assert.equal(say(day(80, 10)), "Busy now, quieter from 10:30");
+  const say = (...students: number[]) => outlook(students.map((n) => level(n, 90)), 0);
+  assert.equal(say(80, 80, 40, 40), "Busy now, quieter from 9:00");
+  assert.equal(say(80, 40, 80, 40, 10), "Busy now, quieter from 9:30");
+  assert.equal(say(10, 10, 40, 80), "Quiet now, busier from 9:00");
+  assert.equal(say(10, 10, 10), "Quiet now, and for the rest of the day");
+  assert.equal(say(80, 10), "Busy now, quieter from 8:30");
+  assert.equal(outlook(["Busy", "Quiet", "Quiet", "Steady"], 1), "Quiet now, and for the rest of the day"); // what came before does not count
 });

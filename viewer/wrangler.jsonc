@@ -10,8 +10,9 @@
   // /api/occupancy/history: each run also adds TFDL's counts to the day's entry there while it is open (src/occupancy/history.ts)
   "kv_namespaces": [{ "binding": "EVENTS", "id": "d5f338707bbb477286bf1e9457222530" }],
   // /api/report: what users report (src/report/receive.ts), read with `npm run reports`. The first deploy makes the database and writes
-  // its id here: commit it. The limit is per address and minute, and all of campus Wi-Fi may share a few addresses.
-  // /api/notes: the lines people left at places, another table (src/notes/keep.ts), each checked by a small model through AI (src/notes/judge.ts); `npm run notes`
+  // its id here: commit it. The limit is per address and minute, and all of campus Wi-Fi may share a few addresses
+  // /api/missed: the words of searches that found nothing (src/report/missed.ts), in the same database, read with `npm run missed`. The same limit, counted apart
+  // /api/notes: the lines people left at places, another table there (src/notes/keep.ts), each checked by a small model through AI (src/notes/judge.ts); `npm run notes`
   "ai": { "binding": "AI" },
   "d1_databases": [{ "binding": "REPORTS", "database_name": "campusfinder-reports", "database_id": "69c578b9-77d1-471a-a7f7-70f7b9c3c5ea" }],
   "ratelimits": [

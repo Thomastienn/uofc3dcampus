@@ -5,7 +5,8 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { findCourses, MAIN, type CourseIndex, type SubjectFile } from "./courses.ts";
+import { MAIN, type CourseIndex, type SubjectFile, type Topics } from "./courses.ts";
+import { findCourses } from "./find/find.ts";
 
 const course = (subject: string, number: string, title: string, description = "") => ({ code: `${subject} ${number}`, subject, number, title, description, subjectName: "Computer Science", units: { min: 3, max: 3, operator: "" }, components: [], career: "Undergraduate Programs" });
 const section = (number: string, classNbr: number) => ({ subject: "CPSC", number, section: "01", component: "LEC", session: "Regular", location: MAIN, status: "Open", classNbr,
@@ -18,7 +19,7 @@ test("bake/courses.ts: the index finds its courses, and each subject's file has 
   for (const d of ["sections", "subjects"]) mkdirSync(join(dir, d));
   // read at the end for their dates only
   for (const f of ["pass", "academic_dates", "amenities", "places", "parking_manual"]) copyFileSync(new URL(`../../../data/${f}.json`, import.meta.url), join(dir, `${f}.json`));
-  put("courses.json", { fetchedAt: "2098-12-01", credits: [], courses: [course("CPSC", "217", "Intro"), course("CPSC", "219", "Next", "Prerequisite(s): CPSC 217.")] });
+  put("courses.json", { fetchedAt: "2098-12-01", credits: [], courses: [course("CPSC", "217", "Intro", "An intro to Python."), course("CPSC", "219", "Next", "Prerequisite(s): CPSC 217. Python.")] });
   put("sections/2991.json", { term: "2991", termName: "Winter 2099", fetchedAt: "2098-12-01T00:00", credits: [], sections: [section("217", 1), section("999", 2)] });
   put("offered.json", { credits: [], terms: { 2977: { name: "Fall 2097", courses: { CPSC: ["217"] } } } });
   put("outlines.json", { fetched: "2098-12-01", credits: [], outlines: [] });
@@ -32,6 +33,9 @@ test("bake/courses.ts: the index finds its courses, and each subject's file has 
   const ix: CourseIndex = read("course_index.json"), file: SubjectFile = read("subjects/CPSC.json");
   assert.deepEqual(findCourses(ix, "cpsc 219").hits, [{ subject: "CPSC", number: "219", title: "Next" }]);
   assert.deepEqual(findCourses(ix, "cpsc").hits, [{ subject: "CPSC", name: "Computer Science", count: 2 }]);
+  assert.deepEqual(ix.subjects.CPSC, [["217", "Intro", 1], ["219", "Next"]]); // 219 has no classes
+  const topics: Topics = read("course_topics.json");
+  assert.deepEqual([topics.python, topics.intro], [["CPSC 217"], undefined]); // courses with classes, by the words no title has
   assert.deepEqual(ix.terms.map((t) => [t.name, t.to]), [["Winter 2099", "2099-01-12"]]);
   assert.deepEqual(Object.keys(ix.load), ["2099-01-12"]); // the only Monday of its two days
   assert.equal(file.sections["217"]!["2991"].length, 1);

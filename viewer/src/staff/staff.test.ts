@@ -21,6 +21,11 @@ test("asking for staff finds a unit's people too", () => {
   for (const q of ["staff", "staff ", "professors"]) assert.deepEqual(findStaff([ann], q), { hits: [], asked: true, hint: true });
 });
 
+test("staff are asked for only when there is something to show, and a whole name says so", () => {
+  assert.deepEqual(findStaff([ann], "swimming teacher"), { hits: [], asked: false });
+  assert.deepEqual(["ann lee", "dr ann lee", "ann le", "chemistry"].map((q) => !!findStaff([ann, bo], q).whole), [true, true, false, false]);
+});
+
 test("four letters of a name are enough, whole names first", () => {
   assert.deepEqual(names("lees"), ["Bo Leeson"]);
   assert.deepEqual(findStaff([person("Kim Parker", "Advisor"), person("Jo Park", "Advisor")], "park").hits.map((p) => p.name), ["Jo Park", "Kim Parker"]);

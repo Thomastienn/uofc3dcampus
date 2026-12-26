@@ -1,4 +1,4 @@
-/* the day chart of PulsePanel.tsx */
+/* the day chart (DayChart.tsx) of the How busy? panel and of a building's card */
 .pulse-chart {
   container-type: inline-size;
   position: relative;
@@ -44,6 +44,25 @@
   background: linear-gradient(to top, var(--level) calc(var(--share) * 100%), var(--color-neutral) 0);
   box-shadow: 0 3px 0 var(--color-text-primary);
 }
+/* a guessed amount is striped, as .ui-guess-bar */
+.pulse-chart[data-guess] .pulse-bars {
+  height: 5rem;
+}
+.pulse-chart[data-guess] .pulse-bars i {
+  position: relative;
+  background: none;
+}
+.pulse-chart[data-guess] .pulse-bars i[data-picked] {
+  background: var(--color-neutral);
+}
+.pulse-chart[data-guess] .pulse-bars i::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--share) * 100%);
+  background: var(--level);
+  mask-image: repeating-linear-gradient(115deg, #000 0 5px, #0006 5px 9px);
+}
 /* now: a line up the whole chart, its word under it, whichever bar is picked */
 .pulse-bars i[data-now] {
   outline: 1px dashed var(--color-text-primary);
@@ -52,15 +71,15 @@
   color: var(--color-text-primary);
   font-weight: var(--font-weight-semibold);
 }
-/* one hue, stronger as it gets busier */
+/* the map's own colours for the levels (campus/modes/mapModes.ts BUSY), so the key under the chart reads the map too */
 [data-level="Quiet"] {
-  --level: color-mix(in oklab, var(--color-accent) 30%, var(--color-background-card));
+  --level: var(--quiet);
 }
 [data-level="Steady"] {
-  --level: color-mix(in oklab, var(--color-accent) 60%, var(--color-background-card));
+  --level: var(--steady);
 }
 [data-level="Busy"] {
-  --level: var(--color-accent);
+  --level: var(--busy);
 }
 .pulse-key {
   width: 0.75rem;
