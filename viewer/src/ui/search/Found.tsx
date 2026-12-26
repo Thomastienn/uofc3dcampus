@@ -18,6 +18,7 @@ import { HitItem } from "../../map/places/cards/SpotItem";
 import { BUILDING_NAMES } from "../../map/places/places";
 import { asksNotices } from "../../notices/list";
 import { NoticeHit } from "../../notices/NoticeHit";
+import type { Results } from "../../search";
 import { StaffHits, useStaffHits } from "../../staff/StaffHits";
 import type { Person } from "../../staff/staff";
 import { size } from "../Header";
@@ -27,6 +28,8 @@ import { aboveSubject, asksKind, norm, nothingMatches, TOP } from "./results";
 /** What a result that is no place opens. */
 export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void }
 
+const NONE: Results = { maybe: [], hits: [] };
+
 /** Drawn with nothing typed too, showing nothing: it keeps the lists it has read. rows: where the results are; listed: the query they are for;
  *  pending: the query Enter was pressed on before they were. */
 export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCourse, onEvent, onPerson, onDegree, onDates, onNotices }: Opens & { s: UIState; q: string; setQ: (q: string) => void; done: () => void; onPick: (h: Hit) => void; rows: RefObject<HTMLDivElement | null>; listed: RefObject<string>; pending: RefObject<string> }) {
@@ -35,12 +38,13 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   // deferred too, so a store update while the campus loads does not score the old query again at once
   // nothing typed: null, or each store write would draw this a second time
   const ds = useDeferredValue(norm(q) ? s : null);
-  const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
-  const courses = useCourses(dq, !all.length), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq), notices = asksNotices(dq);
+  const found = useMemo(() => (norm(dq) ? actions.find(dq) : NONE), [dq, ds]), none = !found.maybe.length && !found.hits.length;
+  const courses = useCourses(dq, none), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq), notices = asksNotices(dq);
   const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.hint ? 1 : 0) + degrees.hits.length + (degrees.note ? 1 : 0) + (notices ? 1 : 0);
   // no guess at a place while something else is what was asked for, or while a list is still for the old query
-  const guesses = useMemo(() => (norm(dq) && !all.length && !others ? actions.closest(dq) : []), [dq, all, others]);
-  const places = all.length ? all : guesses, hits = places.length + others, spots = places.filter(isSpot).length;
+  const guesses = none && !courses.first && !events.asked && !dates.asked && !staff.asked && !staff.hits.length && !degrees.first && notices !== "first";
+  const guessed = useMemo(() => (norm(dq) && guesses ? actions.guess(dq, !others) : NONE), [dq, found, guesses, !others]);
+  const { maybe, hits: places } = none ? guessed : found, hits = maybe.length + places.length + others, spots = [...maybe, ...places].filter(isSpot).length;
   /** How many of the places go above the courses. */
   const top = courses.subject ? aboveSubject(dq, places.map((h) => (isSpot(h) ? [spotName(h)] : [h.name, ...(BUILDING_NAMES[h.id] ?? [])]))) : asksKind(dq) ? places.length : TOP;
   /** The list is final: while the campus loads, a better hit may still come. */
@@ -56,6 +60,8 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   if (!norm(q)) return null;
   const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => onPick(x)} />;
   const courseHits = <CourseHits {...courses} q={dq} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
+  /** Above a guess too, when they match as typed. */
+  const coursesFirst = courses.first || (none && !courses.weak);
   const eventHits = <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />;
   const staffHits = <StaffHits hits={staff.hits} hint={staff.hint} onPerson={(p) => (onPerson(p), done())} />;
   const degreeHits = <DegreeHits {...degrees} onDegree={(d) => (onDegree(d), done())} />;
@@ -74,10 +80,12 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
               {events.asked && eventHits}
               {staff.asked && staffHits}
               {degrees.first && degreeHits}
-              {courses.first && courseHits}
-              {!!guesses.length && <ListItem label={`Nothing matches all of “${q}”. Closest:`} />}
+              {coursesFirst && courseHits}
+              {!!maybe.length && <ListItem label="Maybe what you need:" />}
+              {maybe.map(placeHit)}
+              {!!places.length && (none ? <ListItem label={`Nothing matches all of “${q}”. Closest:`} /> : !!maybe.length && <ListItem label="Other matches:" />)}
               {places.slice(0, top).map(placeHit)}
-              {!courses.first && courseHits}
+              {!coursesFirst && courseHits}
               {places.slice(top).map(placeHit)}
               <BookHits hits={book} onPick={done} />
               {!staff.asked && staffHits}

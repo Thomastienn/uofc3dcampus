@@ -17,6 +17,7 @@ import type { Found } from "./findings/found.ts";
 import { spotRef } from "./findings/spots.ts";
 import { liftRef, LIFT_WORDS } from "./map/places/lifts.ts";
 import { TWO_TYPOS, words } from "./map/places/query/match.ts";
+import { needFinder, type Need, type Needs } from "./map/places/query/needs.ts";
 import { BESIDE_WORDS, BUILDING_NAMES, BUILDING_UNITS, PLACE_NAMES, PLACE_WORDS, SERVICE_WORDS, TRANSIT_WORDS, UNIT_NAMES, UNIT_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "./map/places/places.ts";
 import { floorKey, onlyWithin, readQuery, score, type Entry } from "./map/places/query/rank.ts";
 import { hitKey, ui, type Hit, type PoiRef, type RoomRef, type Spot } from "./ui/store.ts";
@@ -24,8 +25,13 @@ import { hitKey, ui, type Hit, type PoiRef, type RoomRef, type Spot } from "./ui
 /** A kind ofKind lists: washrooms (allGender: only those a source says are), water, microwaves, train stations, bus stops, benches, or a kind of place. */
 export type NearKind = "washroom" | "allGender" | "water" | "microwave" | "station" | "stop" | "bench" | PlaceKind;
 
-/** Results shown at most, and of those found only by the building they are in: "scurfield" is not 49 corridors. */
-const MAX = 50, MAX_WITHIN = 12;
+/** What search lists for a query. maybe: guesses at what it is for, by its phrase (query/needs.ts); hits: what its words match. */
+export interface Results { maybe: Hit[]; hits: Hit[] }
+
+/** Results shown at most, and of those found only by the building they are in: "scurfield" is not 49 corridors; FEW of a guess. */
+const MAX = 50, MAX_WITHIN = 12, FEW = 8;
+/** A phrase that fits a query this well says its words are typed right. */
+const NEAR = 0.7;
 /** A result on another campus than the one in view goes under equal ones here: "health" is the clinic before Foothills. */
 const AWAY = 2.5;
 /** Each kind's category words, e.g. cafe: food, eat, lunch, coffee, cafe, as words (match.ts). */
@@ -133,19 +139,18 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     return entries;
   }
 
-  /** spotsOnly: rooms and places, no buildings, left out before the cut to MAX. best: only those
+  /** What matches q, best first, each with how far it is. spotsOnly: rooms and places, no buildings, left out before the cut to MAX. best: only those
    *  matching as well as the first, so Show all on map pins ES's washrooms for "washroom es", not the weaker ones under;
    *  all of them, not cut to MAX: a pin each costs little, and a missing one reads as none there.
-   *  loose: things some of the words match, the most words first. */
-  function run(q: string, spotsOnly: boolean, best: boolean, loose: boolean): Hit[] {
+   *  tries: how many typos a word may have, the next only when nothing matches with fewer. loose: things some of the words match, the most words first. */
+  function run(q: string, spotsOnly: boolean, best: boolean, tries = [0, 1, 2], loose = false): [e: Item, m: number][] {
     if (!q.trim()) return [];
     const [ax, az] = origin(), es = spotsOnly ? pool().filter((e) => e.rank !== "building" && e.rank !== "unit") : pool();
     const query = readQuery(q), hits: [e: Item, score: number, m: number, rank: number][] = [], here = ui.get().campus || MAIN;
     const near = (e: Item) => (e.site ?? MAIN) === here || query.terms.includes(words(e.site ?? MAIN)[0]); // "foothills" asks for that campus
     query.codes = new Set(query.terms.filter((t, i, ts) => codes.has(t) && ts[i + 1]?.length !== 1)); // "eng a" is Engineering Block A
-    // typos only when nothing matches as typed, a second in a word only when nothing is one off; a guess is by whole words, so by none
-    for (const typos of loose ? [0] : query.terms.some((t) => t.length >= TWO_TYPOS) ? [0, 1, 2] : [0, 1]) {
-      if (hits.length) break;
+    for (const typos of tries) {
+      if (hits.length || (typos > 1 && !query.terms.some((t) => t.length >= TWO_TYPOS))) break;
       for (const e of es) {
         const s = score(e, query, typos, loose);
         if (s) hits.push([e, s, Math.hypot(e.x - ax, e.z - az), near(e) || onlyWithin(s) ? s : s - AWAY]);
@@ -155,18 +160,41 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     // a building lists once: as itself, or else by its best-matching unit
     const listed = new Set<string>(), once = hits.filter(([e]) => !e.id || (!listed.has(e.id) && !!listed.add(e.id)));
     let within = 0;
-    const kept = best ? once.filter((h) => h[1] === once[0][1])
-      : once.filter((h) => spotsOnly || query.floor || !onlyWithin(h[1]) || within++ < MAX_WITHIN).slice(0, MAX);
-    // one row per key: picking either opens the same thing, and two rows with one key never leave the list again
-    return [...new Map(kept.map(([e, , m]) => e.make(m)).map((h) => [hitKey(h), h] as const).reverse()).values()].reverse();
+    return (best ? once.filter((h) => h[1] === once[0][1])
+      : once.filter((h) => spotsOnly || query.floor || !onlyWithin(h[1]) || within++ < MAX_WITHIN).slice(0, MAX)).map(([e, , m]) => [e, m]);
+  }
+  /** One row per key, the first: picking either opens the same thing, and two rows with one key never leave the list again. */
+  function rows(found: [Item, number][]): Hit[] {
+    const seen = new Set<string>();
+    return found.map(([e, m]) => e.make(m)).filter((h) => !seen.has(hitKey(h)) && !!seen.add(hitKey(h)));
   }
   /** What matches every word of q. */
-  const search = (q: string, spotsOnly = false, best = false) => run(q, spotsOnly, best, false);
-  /** search, or when nothing matches every word, what matches the most of them. For a list someone picks from: what
-   *  takes the first hit unseen (a link's place, an office's room) must not take a guess. */
+  const search = (q: string, spotsOnly = false, best = false) => rows(run(q, spotsOnly, best));
+
+  /** The phrases for what people need (data/needs_manual.json); none until they are in. */
+  let needs: ReturnType<typeof needFinder> = () => [];
+  /** What the needs' own searches find, the best need's first, nearest first. */
+  const forNeeds = (found: Need[], spotsOnly: boolean) =>
+    rows(found.flatMap(({ key, fit }) => run(key, spotsOnly, true, [0]).map(([e, m]) => ({ e, m, fit }))).sort((a, b) => b.fit - a.fit || a.m - b.m).map(({ e, m }): [Item, number] => [e, m]));
+  /** search, with what q may be for besides: hits match its words, maybe is a guess by a phrase that says the same ("latte"), to list apart, above them.
+   *  A word one typo off a name is no hit where a phrase has it as typed: "piano" is not Plan Office. */
+  function find(q: string, spotsOnly = false, best = false): Results {
+    const but = (hits: Hit[], of: Hit[]) => { const keys = new Set(of.map(hitKey)); return hits.filter((h) => !keys.has(hitKey(h))); };
+    const typed = rows(run(q, spotsOnly, best, [0])), all = forNeeds(needs(q, true), spotsOnly);
+    // what the words find first is no guess: "computer" lists the computer labs
+    const maybe = (typed.length && but(typed.slice(0, 1), all).length ? all : but(all, typed)).slice(0, best ? undefined : FEW);
+    return { maybe, hits: typed.length || all.length || needs(q)[0]?.fit > NEAR ? but(typed, maybe) : rows(run(q, spotsOnly, best, [1, 2])) };
+  }
+  /** For when find has nothing: maybe by a phrase near enough to q, or else, with loose, hits: what matches the most of its words. */
+  function guess(q: string, loose = true, spotsOnly = false, best = false): Results {
+    const maybe = forNeeds([needs(q), needs(q, false, true)].find((n) => n.length) ?? [], spotsOnly);
+    return { maybe: maybe.slice(0, best ? undefined : FEW), hits: maybe.length || !loose ? [] : rows(run(q, spotsOnly, best, [0], true)) };
+  }
+  /** What a list someone picks from shows for q: find's, or a guess; best: only the first kind of them. What
+   *  takes the first hit unseen (a link's place, an office's room) must not take a guess: search. */
   function closest(q: string, spotsOnly = false, best = false): Hit[] {
-    const hits = search(q, spotsOnly, best);
-    return hits.length ? hits : run(q, spotsOnly, best, true);
+    const sure = find(q, spotsOnly, best), { maybe, hits } = sure.maybe.length || sure.hits.length ? sure : guess(q, true, spotsOnly, best);
+    return best && maybe.length ? maybe : [...maybe, ...hits];
   }
 
   /** Every loaded room and place of these kinds, as search lists them but with no distance: what Nearest ranks by the walk. */
@@ -185,6 +213,8 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
   return {
     ref,
     search,
+    find,
+    guess,
     closest,
     ofKind,
     /** OSM maps some places twice, and the models may add theirs again: one per kind, name, spot and floor. */
@@ -204,5 +234,7 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     setRooms: (r: typeof types) => void (types = r),
     /** data/osm_facts.json; without it things are found by their names and kinds only. */
     setOsm: (o: OsmFacts) => void (osm = o),
+    /** data/needs_manual.json, once search is first used; without it find has no maybe. */
+    setNeeds: (n: Needs) => void (needs = needFinder(n)),
   };
 }

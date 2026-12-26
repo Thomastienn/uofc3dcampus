@@ -40,7 +40,7 @@ test("typos: one wrong, missing, extra or swapped letter, only when asked, not i
 });
 
 test("letters run over words only as a name's initials or its words, not as bits of two", () => {
-  for (const [q, text] of [["math", "Material Handling Facility"], ["nap", "North of 24 Avenue NW and Entrance to Parking"], ["bsa", "Bench near SA"]]) assert.equal(matchScore(q, text), 0, q);
+  for (const [q, text] of [["math", "Material Handling Facility"], ["nap", "North of 24 Avenue NW and Entrance to Parking"], ["scan", "South of Crowchild Trail NW and Charleswood Drive NW"], ["bsa", "Bench near SA"]]) assert.equal(matchScore(q, text), 0, q);
   for (const [q, text] of [["mach", "MacEwan Hall"], ["scib", "Science B"], ["socsci", "Social Sciences"], ["socsc", "Social Sciences"], ["biosc", "Biological Sciences"], ["tfdlib", "Taylor Family Digital Library"], ["ccit", "Calgary Centre for Innovative Technology"]]) assert.ok(matchScore(q, text) > 0, q);
   assert.deepEqual([words("A&W"), words("a and w"), words("Bound & Copied")], [["aw"], ["aw"], ["bound", "copied"]]);
 });
@@ -48,6 +48,7 @@ test("letters run over words only as a name's initials or its words, not as bits
 test("a typo in a category word or a unit is off one whole word, not the start of a longer one or of two", () => {
   for (const [q, text] of [["charger", "Members' showers, change rooms, lockers"], ["soup", "supper"]]) assert.equal(termScore(q, words(text), 1, 0, false), 0, q);
   assert.ok(termScore("washrom", words("washroom"), 1, 0, false) > 0);
+  assert.ok(termScore("counsling", words("counselling"), 2, 0, false) > 0, "two letters missing");
 });
 
 test("a long word may be two typos off, or end another way", () => {

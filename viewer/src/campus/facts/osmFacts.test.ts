@@ -31,6 +31,7 @@ test("a place in plain words", () => {
   assert.deepEqual(details(t), [["Who may use it", "Customers only"], ["Not accepted", "Cash"]]);
   assert.deepEqual(contacts(t), [["+1 403 202 9233", "tel:+14032029233"]], "no link that is not a web address");
   assert.ok(searchWords(t).includes("vegan"));
+  assert.deepEqual(["pub", "pharmacy", "cafe"].map((amenity) => searchWords({ amenity })), [["pub bar beer"], ["drugstore"], []], "a kind our own places do not have");
 });
 
 test("height signs: the lowest, rounded down", () => {

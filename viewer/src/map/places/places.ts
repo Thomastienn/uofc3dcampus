@@ -62,7 +62,7 @@ export const WORDS: Record<string, PlaceKind[]> = {
   food: ["food", "cafe"], eat: ["food", "cafe"], lunch: ["food", "cafe"], restaurant: ["food"],
   breakfast: ["food", "cafe"], dinner: ["food", "cafe"], supper: ["food", "cafe"], meal: ["food", "cafe"], cafeteria: ["food", "cafe"], hungry: ["food", "cafe"], snack: ["food", "cafe", "vending"],
   coffee: ["cafe"], cafe: ["cafe"], atm: ["atm"], bank: ["atm"], cash: ["atm"],
-  shop: ["shop"], store: ["shop"], shopping: ["shop"], gym: ["gym"], fitness: ["gym"], recreation: ["gym"], workout: ["gym"], exercise: ["gym"],
+  shop: ["shop"], store: ["shop"], shopping: ["shop"], gym: ["gym"], gymnasium: ["gym"], fitness: ["gym"], recreation: ["gym"], workout: ["gym"], exercise: ["gym"],
   service: ["service"], vending: ["vending"], "vending machine": ["vending"],
   residence: ["residence"], dorm: ["residence"], rez: ["residence"], housing: ["residence"],
   theatre: ["venue"], theater: ["venue"], concert: ["venue"], emergency: ["emergency"], "first aid": ["emergency"],
@@ -95,7 +95,7 @@ export const UNIT_WORDS: Record<string, string[]> = {
   "Department of Geoscience, main office": ["geology"],
 };
 /** What people call a place besides its name, by that name. SU: su.ucalgary.ca, read 2026-12-23. */
-export const PLACE_NAMES: Record<string, string[]> = { "Tim Hortons": ["Tims", "Timmies"], "Students' Union Office": ["SU"], "Post box": ["Mailbox"] };
+export const PLACE_NAMES: Record<string, string[]> = { "Tim Hortons": ["Tims", "Timmies"], Starbucks: ["Sbux"], "Students' Union Office": ["SU"], "Post box": ["Mailbox"] };
 const CALM = ["silent", "nap"];
 /** What someone who needs a service types, by the place's id. Counselling: ucalgary.ca/wellness-services/services/mental-health-services;
  *  the student card: ucalgary.ca/ancillary/unicard; what the bookstore sells: shop.ucalgary.ca/about-us/about-us; read 2026-12-23. */

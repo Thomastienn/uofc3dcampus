@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { CampusScene } from "./campus/scene";
 import { placeRef, type Places } from "./map/places/places.ts";
+import { words } from "./map/places/query/match.ts";
 import { findRecent } from "./route/start/recent.ts";
-import { campusSearch } from "./search.ts";
+import { campusSearch, type Results } from "./search.ts";
 import { hitKey, spotName, type Hit, type PoiRef } from "./ui/store.ts";
 
 const building = (id: string, name: string, x: number, rooms: [string, number, number, string, 1?][] = []) =>
@@ -188,12 +189,12 @@ test("same-name places stacked on two floors both stay; a repeat on one floor st
   assert.deepEqual(u.ofKind(["study"]).map((x) => (x as PoiRef).floorId), ["EEEL/F02", "EEEL/F03"]);
 });
 
-/** Search over the campus's real buildings (no rooms), what is in them and data/places.json, seen from the middle of campus. */
-function real() {
+/** Search over the campus's real buildings, what is in them and data/places.json, seen from the middle of campus. floors: made up, by building; the rest have no rooms. */
+function real(floors: Record<string, unknown[]> = {}) {
   const read = (f: string) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url), "utf8"));
   const at = read("layout.json").buildings as Record<string, { center: [number, number] }>;
   const bs = (read("campus.json").buildings as { id: string; names: string[] }[]).filter((b) => at[b.id])
-    .map((b) => ({ id: b.id, name: b.names[0], entry: { center: at[b.id].center }, floors: [] }));
+    .map((b) => ({ id: b.id, name: b.names[0], entry: { center: at[b.id].center }, floors: floors[b.id] ?? [] }));
   const u = campusSearch({ buildings: () => bs, current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, () => ({ x: 0, z: 0 }));
   u.add((read("places.json") as Places).places.map(placeRef));
   u.setInside(Object.fromEntries(Object.entries(read("building_info.json").buildings as Record<string, { inside?: string[] }>).map(([b, f]) => [b, f.inside])));
@@ -240,6 +241,38 @@ test("closest: what matches the most words when nothing matches them all, by who
   assert.equal(name(u.closest("library nap pods")[0]), "Sensory-friendly room (TFDL 160G)", "two of the words");
   assert.deepEqual(u.closest("hotel alma"), [], "not the Amazon Locker");
   assert.deepEqual(u.closest("library").map(name), u.search("library").map(name));
+});
+
+test("find lists what a query may be for apart from what it matches; guess, when it matches nothing, what is near a phrase, then what some words match", () => {
+  const u = campusSearch(campus, () => ({ x: 0, z: 0 })), of = (r: Results) => [r.maybe.map(name), r.hits.map(name)];
+  u.add([place("cafe", "Tim Hortons", "Café", 250), place("cafe", "Good Earth", "Café", 80), place("service", "Latte Art Club", "Student service", 10), place("service", "Food Bank", "Student service", 400),
+    place("food", "Grill", "Food", 60), place("service", "Plan Office", "Student service", 20)]);
+  assert.deepEqual(of(u.find("piano")), [[], ["Plan Office"]], "a typo");
+  u.setNeeds({ coffee: ["latte", "coffee break"], "Food Bank": ["free food", "cannot afford food"], "Latte Art Club": ["piano"], Nowhere: ["sauna"] });
+  assert.deepEqual(of(u.find("latte")), [["Good Earth", "Tim Hortons"], ["Latte Art Club"]]);
+  assert.deepEqual(of(u.find("free food")), [["Food Bank"], ["Grill", "Good Earth", "Tim Hortons"]], "the guess once, though its name matches too");
+  assert.deepEqual(of(u.find("coffee")), [[], ["Good Earth", "Tim Hortons"]], "what the words find is no guess");
+  assert.deepEqual(of(u.find("piano")), [["Latte Art Club"], []], "a word some phrase has is no typo");
+  assert.deepEqual([of(u.find("cant afford lunch")), of(u.guess("cant afford lunch"))], [[[], []], [["Food Bank"], []]]);
+  assert.deepEqual([of(u.guess("grill fireplace")), of(u.guess("grill fireplace", false)), of(u.find("sauna"))], [[[], ["Grill"]], [[], []], [[], []]]);
+  assert.deepEqual([u.closest("latte").map(name), u.closest("latte", true, true).map(name), u.search("latte").map(name)], [["Good Earth", "Tim Hortons", "Latte Art Club"], ["Good Earth", "Tim Hortons"], ["Latte Art Club"]], "Show all on map pins the guess, a link takes none");
+});
+
+test("every need of data/needs_manual.json is a search that finds its thing", () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url), "utf8"));
+  // the plans' rooms and elevators, and the map's own points, are baked: one of each, made up
+  const wc = (room: string) => [room, 0, 0, room, 1], u = real({ MSC: [{ id: "MSC/F04", level: "04", y: 0, rooms: [wc("487W")], lifts: [[0, 0, 0]] }], MH: [{ id: "MH/F02", level: "02", y: 0, rooms: [wc("206W"), ["1", 0, 0, "a"], ["2", 0, 0, "b"], ["3", 0, 0, "c"]] }] });
+  u.setAmenities(read("amenities.json"));
+  u.setOsm(read("osm_facts.json"));
+  u.setRooms({ "MH 1": { type: "Computer lab" }, "MH 2": { type: "LCTR" }, "MH 3": { type: "Music studio" } });
+  u.setSpots([{ id: "p", name: "Help phone, Earth Sciences", kind: "helpPhone", building: "ES" }, { id: "a", name: "AED, Earth Sciences", kind: "aed", building: "ES" }] as unknown as Parameters<typeof u.setSpots>[0]);
+  u.add([place("station", "University station", "Train station", 500), place("lot", "Lot 4", "Parking", 5), place("lot", "Passenger Pickup/Drop-off Lot", "Parking", 9), place("stop", "Craigie Hall", "Bus stop 5408", 5), place("residence", "Rundle Hall", "Residence", 5), place("art", "Bear", "Public art", 5)]);
+  /** What the first hit says when it is not the key's own words. */
+  const says: Record<string, RegExp> = { coffee: /Café/, food: /Food|Café/, pub: /Den|Lounge/, microwave: /Microwaves/, "changing table": /MSC 487W/, "accessible washroom": /MSC 487W/, tampons: /MH 206W/ };
+  for (const key of Object.keys(read("needs_manual.json").needs as Record<string, string[]>)) {
+    const [h] = u.search(key, false, true), row = h && `${"name" in h ? h.name : name(h)} ${"sub" in h ? h.sub : ""} ${"note" in h ? h.note : ""}`;
+    assert.ok(h && (says[key]?.test(row) ?? words(key).every((w) => words(row).includes(w))), `${key}: ${row}`);
+  }
 });
 
 test("a floor beside other words keeps that floor's rooms", () => {

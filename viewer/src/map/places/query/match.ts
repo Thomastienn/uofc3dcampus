@@ -17,13 +17,14 @@ export const words = (s: string) => s.normalize("NFKD").replace(/[\p{M}'’]/gu,
   .replace(/(\p{Ll})(?=\p{Lu})|(\p{L})(?=\p{N})/gu, "$1$2 ").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
 const SMALL = new Set(["of", "and", "the", "for", "in", "at"]);
-/** term is the initials of the words from i on, the last word also its start: "tfdl", "tfdlib". Up to three letters skip no word but the small ones: "nap" is not "NW and Entrance to Parking". */
+/** term is the initials of the words from i on, the last word also its start: "tfdl", "tfdlib". Of the words but the small ones, four letters or more skip
+ *  one, fewer none: "nap" is not "NW and Entrance to Parking", nor "scan" "South of Crowchild Trail NW and Charleswood Drive NW". */
 function initials(term: string, ws: string[], i: number): boolean {
-  let p = 0;
+  let p = 0, skips = term.length < 4 ? 0 : 1;
   for (let j = i; j < ws.length && p < term.length; j++) {
     if (p > 1 && ws[j].startsWith(term.slice(p))) return true;
     if (ws[j][0] === term[p]) p++;
-    else if (term.length < 4 && !SMALL.has(ws[j])) return false;
+    else if (!SMALL.has(ws[j]) && !skips--) return false;
   }
   return p === term.length;
 }
@@ -79,7 +80,7 @@ export function termScore(term: string, ws: string[], typos = 0, first = FIRST, 
     if (w[0] !== term[0] && !(typos && (term[0] === "0" || w[0] === "0"))) continue; // 018 is 18
     // a typo in a name is read against its words run together, so "macewna" is off MacEwan; elsewhere against one whole word: "charger" is not "change rooms", nor "soup" the start of "supper"
     const s = w === term ? EXACT : w.startsWith(term) || plural(term, w) ? PREFIX : runs && (i === 0 || term.length > 3) && (initials(term, ws, i) || joined(term, 0, ws, i)) ? HUMPS
-      : typos && (variant(term, w) || typo(term, runs ? ws.slice(i).join("") : w.length < term.length + 2 ? w : "", typos)) ? TYPO : 0;
+      : typos && (variant(term, w) || typo(term, runs ? ws.slice(i).join("") : w.length <= term.length + typos ? w : "", typos)) ? TYPO : 0;
     if (s) best = Math.max(best, s + (i ? 0 : first));
   }
   return best;

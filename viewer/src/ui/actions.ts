@@ -7,7 +7,7 @@ import type { Prefs } from "../route/nav";
 import type { OutdoorMode, Pace } from "../route/prefs.ts";
 import type { OnTheWay } from "../route/stops/search.ts";
 import type { Sheet } from "../route/sheet/ways.ts";
-import type { NearKind } from "../search";
+import type { NearKind, Results } from "../search";
 import type { Labels } from "./settings/labels.ts";
 import type { Models } from "./settings/models.ts";
 import type { Building, BuildingRef, Hit, Layer, Spot, View } from "./store.ts";
@@ -15,7 +15,11 @@ import type { Building, BuildingRef, Hit, Layer, Spot, View } from "./store.ts";
 export interface Actions {
   /** spotsOnly: no buildings; best: only the hits matching as well as the first. */
   search(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
-  /** search, or what matches the most words when nothing matches them all (search.ts): for a list someone picks from. */
+  /** search, and what q may be for besides, by its phrase (search.ts): for a list someone picks from. */
+  find(q: string): Results;
+  /** When find has nothing: what q may be for, or else, with loose, what matches the most of its words. */
+  guess(q: string, loose: boolean): Results;
+  /** What such a list shows for q, a guess too. */
   closest(q: string, spotsOnly?: boolean, best?: boolean): Hit[];
   pickRoom(r: Spot): void;
   /** Pin the best-matching rooms and places of the search for q on the map at once (map/places/shown.ts). */

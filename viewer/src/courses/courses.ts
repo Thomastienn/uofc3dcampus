@@ -116,8 +116,9 @@ const PLACE = /\b(bldg|building|rooms?|rm|wheres?|near\w*|closest)\b/i;
  *  "computer science courses", "psych 200". Then by title: "algorithms", "calculus 2", and by title only with "courses about". "no prerequisites" or "no prereqs"
  *  with any of these lists from ix.free only. first: the query names courses, so they list above places. subject: it is a subject's code and nothing
  *  more, which may be a place too ("art", "law"). more: how many titles match, when hits has the first few. all: it asks for every subject.
- *  free: it asks for no prerequisites. alone: no place matches, so a word may be shorter or have a typo. topics: also by their descriptions, when no title matches. */
-export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: Topics | null): { hits: CourseHit[]; first: boolean; subject?: boolean; more?: number; all?: boolean; free?: boolean } {
+ *  free: it asks for no prerequisites. alone: no place matches, so a word may be shorter or have a typo, or with topics be in their descriptions;
+ *  weak: they were found so. */
+export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: Topics | null): { hits: CourseHit[]; first: boolean; subject?: boolean; weak?: boolean; more?: number; all?: boolean; free?: boolean } {
   const codes = q.toUpperCase().replace(/\b(NO|WITHOUT)[\s-]+PRE-?REQ(UISITE)?S?\b/, " COURSES "), free = codes !== q.toUpperCase();
   const from = free ? ix.free?.subjects ?? {} : ix.subjects, is = free ? { free } : {};
   const all = codes.split(/[^A-Z0-9.]+/).filter(Boolean), rest = all.filter((w) => !/^COURSES?$/.test(w));
@@ -132,8 +133,9 @@ export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: 
   const queries = asTyped(codes), number = /^\d{3}/.test(rest.at(-1)!) ? rest.at(-1)! : "", code = rest.join("");
   if (!queries.length || PLACE.test(q)) return none;
   const nameOf = (s: string) => words(ix.names[s] ?? "").filter((w) => !FILLER.has(w)), bare = queries.map((ts) => ts.filter((t) => !soft(t) && !(number && /^\d/.test(t))));
-  let named: string[] = [], titles: Titled[] = [];
+  let named: string[] = [], titles: Titled[] = [], weak = false;
   for (const typos of alone ? [0, 1, 2] : [0]) {
+    weak = typos > 0;
     // every word starts the name's own in its place: "comp sci" is Computer Science
     if (!about) named = Object.keys(from).filter((s) => {
       const name = nameOf(s);
@@ -146,9 +148,9 @@ export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: 
   if (numbered.length) return { hits: numbered, first: true, ...is };
   const whole = named.filter((s) => bare.some((ts) => ts.join(" ") === nameOf(s).join(" ")));
   if (asked && whole.length) return { hits: whole.flatMap((s) => listed(s)), first: true, ...is };
-  const courses = topics && !named.length && !titles.length ? byTopic(titlesOf(from, ix.names), queries[0], topics) : titles.map(({ subject, number, title }): CourseHit => ({ subject, number, title }));
+  const courses = alone && topics && !named.length && !titles.length ? byTopic(titlesOf(from, ix.names), queries[0], topics) : titles.map(({ subject, number, title }): CourseHit => ({ subject, number, title }));
   if (asked) return { hits: [...named.map(row), ...courses], first: true, ...is };
-  return { hits: [...(whole.length ? whole : named).slice(0, FEW_SUBJECTS).map(row), ...courses.slice(0, FEW)], first: false, ...(courses.length > FEW && { more: courses.length }) };
+  return { hits: [...(whole.length ? whole : named).slice(0, FEW_SUBJECTS).map(row), ...courses.slice(0, FEW)], first: false, ...(weak && { weak }), ...(courses.length > FEW && { more: courses.length }) };
 }
 /** Whether a course's sections have a seat in each kind it needs: an open lecture is no use when every lab is full. */
 export const seatsLeft = (sections: Section[]) =>

@@ -35,9 +35,9 @@ const WITHIN: Record<Entry["rank"], number> = { building: 0, place: 0, unit: 0, 
 /** Closest matches (loose): a query word matched counts for more than how well any one matches. */
 const TERM = 20;
 
-/** Query words that need not match: "washroom in es", "room 110", "where is the library", "admin building", "where can i eat late". */
+/** Query words that need not match: "washroom in es", "room 110", "where is the library", "library hours", "admin building", "where can i eat late". */
 export const FILLER = new Set(("a an and any are at bldg building by campus can closest do find for from get go how i in is me my near nearest of on or "
-  + "rm room the there to uofc ucalgary what whats where wheres best cheap free good late looking need now open place places should some somewhere spot spots today tonight want with").split(" "));
+  + "rm room the there to uofc ucalgary what whats when where wheres best cheap free good hours late looking need night now open place places should some somewhere spot spots today tonight want with").split(" "));
 
 const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth"];
 const FLOOR = /\b(?:(?:floor|level)\s*([bgmp]?\d{1,2})|([bgmp]?\d{1,2})(?:st|nd|rd|th)?\s*(?:floor|level)|(basement))\b/;

@@ -100,6 +100,7 @@ test("only when no place matches: a typo in a title, then a word of a descriptio
   assert.deepEqual([found("python"), found("python", true, topics)], [[], ["CPSC217", "DATA211"]]);
   assert.deepEqual(findCourses(many, "programming python", true, topics).hits[0], { subject: "DATA", number: "211", title: "Programming with Data", said: "python" }, "a word of its title too goes first");
   assert.deepEqual(found("starbucks msc", true, topics), [], "a word no course has");
+  assert.deepEqual(["algoritm", "python", "algorithm"].map((q) => !!findCourses(many, q, true, topics).weak), [true, true, false], "found so, they go under a guess at a place");
 });
 
 test("no subject code is a building code, so a subject on top never hides a building", () => {

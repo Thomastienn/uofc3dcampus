@@ -254,6 +254,8 @@ function pick(e: MouseEvent) {
 const noteFound = () => { const r = ui.get().route; if (r?.meters !== undefined) noteTrip(r); };
 bind({
   search: search.search,
+  find: search.find,
+  guess: search.guess,
   closest: search.closest,
   pickRoom: pickSpot,
   showAll: (q) => ui.set({ shown: { q, spots: shown.show(search.closest(q, true, true) as Spot[]) } }),
