@@ -36,21 +36,25 @@ const HALF = 0.5, LEAST = 0.55, UNDER = 0.1;
 /** The letters a word needs to be read as a typo: "salad" is no "salah". */
 const MISTYPED = 6;
 
+/** Whether a phrase says no more than another kind's word: "want to study here", at an office, is in every search for a place to study, so only
+ *  who types just that means the office. "cash machine" does name the ATMs. */
+const bare = (key: string, phrase: string) => kindOnly(phrase) && !kindOnly(key);
+
 /** Finds the needs a query says, best first. exact: only those said by the same words, in any order. Else by enough of them, the last one
  *  maybe still being typed; typos: a word that no phrase has may be misspelled. */
 function byWords(needs: Needs) {
-  const phrases = Object.entries(needs).flatMap(([key, ps]) => ps.map((p) => ({ key, by: p, ws: read(p) }))), n = new Map<string, number>();
+  const phrases = Object.entries(needs).flatMap(([key, ps]) => ps.map((p) => ({ key, by: p, ws: read(p), whole: bare(key, p) }))), n = new Map<string, number>();
   for (const { ws } of phrases) for (const [s] of ws) n.set(s, (n.get(s) ?? 0) + 1);
   /** A word of few phrases, or of none, says more than one of many: "camera" more than "borrow". */
   const weight = (ws: Word[]) => ws.reduce((sum, [s]) => sum + Math.log(1 + phrases.length / (n.get(s) ?? 1)), 0);
   return (q: string, exact = false, typos = false): Need[] => {
     const asked = read(q), last = asked.at(-1), best = new Map<string, Need>();
-    for (const { key, by, ws } of phrases) {
+    for (const { key, by, ws, whole } of phrases) {
       const typing = !exact && ws.length === asked.length && asked.slice(0, -1).every(([t]) => ws.some(([s]) => s === t));
       const same = ([s, w]: Word, a: Word) => s === a[0] || (typing && a === last && a[1].length > 2 && w.startsWith(a[1]))
         || (typos && !n.has(a[0]) && a[1].length >= MISTYPED && w.length <= a[1].length + 2 && termScore(a[1], [w], 2, 0, false) > 0);
       const has = ws.filter((w) => asked.some((a) => same(w, a))), rest = asked.filter((a) => !ws.some((w) => same(w, a)));
-      if (!has.length || (exact && (rest.length || has.length < ws.length))) continue;
+      if (!has.length || (exact ? rest.length || has.length < ws.length : whole)) continue;
       const common = weight(has), said = common / weight(ws), fit = PHRASE * said + (1 - PHRASE) * common / (common + weight(rest));
       if (said >= HALF && fit >= LEAST && fit > (best.get(key)?.fit ?? 0)) best.set(key, { key, by, fit, rest: rest.map(([, typed]) => typed).join(" ") });
     }
@@ -68,8 +72,7 @@ const NEAR = 0.7;
 
 /** What search asks of the phrases. Without vectors it goes by words alone. */
 export function needFinder({ needs, alike, unsaid }: Phrases, vectors: Vectors | null) {
-  // "want to study here" means no more than "study", which any search for a place to study is near
-  const own = Object.entries(needs).map(([key, ps]): [string, string[]] => [key, ps.filter((p) => !kindOnly(p))]);
+  const own = Object.entries(needs).map(([key, ps]): [string, string[]] => [key, ps.filter((p) => !bare(key, p))]);
   const said = byWords(needs), texts = [...own, ...Object.entries(alike)].flatMap(([key, ps]) => [key, ...ps].map((p): [string, string] => [key, p]));
   const means = vectors ? meaningFinder(texts, vectors) : () => new Map<string, { fit: number; by: string }>(), hidden = new Set(unsaid);
   return {
