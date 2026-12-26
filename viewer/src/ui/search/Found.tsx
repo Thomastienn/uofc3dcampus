@@ -19,6 +19,7 @@ import { BUILDING_NAMES } from "../../map/places/places";
 import { readConditions } from "../../map/places/query/conditions";
 import { asksNotices } from "../../notices/list";
 import { NoticeHit } from "../../notices/NoticeHit";
+import { sendMissed } from "../../report/missed";
 import type { Results } from "../../search";
 import { StaffHits, useStaffHits } from "../../staff/StaffHits";
 import type { Person } from "../../staff/staff";
@@ -63,6 +64,14 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
     pending.current = "";
     rows.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.click();
   }, [q, dq, sure]);
+  /** Nothing fits what was typed, a "Closest" guess included. A link's lost place was not typed. */
+  const missed = sure && dq === q && !!norm(q) && none && !guessed.maybe.length && !others && q !== s.linkMiss;
+  // only once it has stood a while: half a word finds nothing either
+  useEffect(() => {
+    if (!missed) return;
+    const t = setTimeout(() => sendMissed(q), 2000);
+    return () => clearTimeout(t);
+  }, [q, missed]);
   if (!norm(q)) return null;
   const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => onPick(x)} hours={hours} />;
   /** Rooms to book with the seats asked for go first, a few. */
