@@ -4,7 +4,7 @@ import type { BuildingRef, Spot } from "../ui/store.ts";
 
 /** A place with events. text: the title of the soonest one there. */
 export interface Pin { w: Spot | BuildingRef; text: string; open: () => void }
-let state: { label: string; pins: Pin[] | null } = { label: "Events", pins: null };
+let state: { label: string; today: number; pins: Pin[] | null } = { label: "Events", today: 0, pins: null };
 const subs = new Set<() => void>();
 export const soon = {
   get: () => state,
@@ -12,7 +12,7 @@ export const soon = {
     subs.add(f);
     return () => void subs.delete(f);
   },
-  /** pins: null while the list is closed. */
+  /** label: read out, and its tip; today: the number on it; pins: null while the list is closed. */
   set(s: Partial<typeof state>) {
     state = { ...state, ...s };
     for (const f of [...subs]) f();

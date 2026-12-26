@@ -8,6 +8,8 @@ const water = (name: string) => ({ kind: "water" as const, name, sub: "Drinking 
 test("a chip names its room and floor, or its place", () => {
   assert.deepEqual(chipText(room("162", "01")), ["ES 162", "01"]);
   assert.deepEqual(chipText(water("Fountain")), ["Fountain"]);
+  const club = (name: string) => chipText({ ...water(name), kind: "club" });
+  assert.deepEqual([club("Women in Science and Engineering (WISE)"), club("Kula Ring (anthropology club)")], [["WISE"], ["Kula Ring (anthropology club)"]]);
 });
 
 test("spots within r of a group's first share its pin, in order", () => {

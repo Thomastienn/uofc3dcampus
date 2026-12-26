@@ -4,8 +4,9 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Compass, Locate, LocateFixed, Minimize, Minus, Navigation2, Plus } from "lucide-react";
-import { useState } from "react";
+import { CalendarDays, Compass, Locate, LocateFixed, Minimize, Minus, Navigation2, Plus } from "lucide-react";
+import { useState, useSyncExternalStore } from "react";
+import { soon } from "../events/soon";
 import { DropPerson } from "../explore/controls/DropPerson";
 import { MAIN } from "../campus/sites";
 import { MapModePicker } from "../campus/modes/MapModePicker";
@@ -21,9 +22,9 @@ export const LOCATE_H = 56;
 /** Locate me and Layers (how the map looks) at the bottom right, on phones above the sheet, `bottom` px up. A wide screen adds the
  *  weather, zoom and a compass; a phone shows its compass only while the map is turned. Over them Explore 3D, Locate me's message,
  *  the tracked floor, and in dev mode the raw fix, the tracker state and the recorder. */
-export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
+export function LocateMe({ s, onEvents, bottom }: { s: UIState; onEvents: () => void; bottom: number | null }) {
   const g = s.gps, wide = bottom === null, legend = s.mapMode !== "none" && !bottom; // over a phone's open sheet it would cover what map is left
-  const [minimal, setMinimal] = useState(false), warnings = useWarnings();
+  const [minimal, setMinimal] = useState(false), warnings = useWarnings(), on = useSyncExternalStore(soon.subscribe, soon.get);
   const overview = !s.place && !s.building && !bottom && !s.drone && !s.route && !s.shown;
   /** Whether the warning's pill is on the map; else Layers has it. A phone's only on the plain map. */
   const shown = !legend && (wide || overview), warned = shown && warnings.length > 0;
@@ -69,6 +70,8 @@ export function LocateMe({ s, bottom }: { s: UIState; bottom: number | null }) {
             {!wide && (s.turned || s.headingUp) && <Card className="ui-tools" padding={1} elevation="med">{compass}</Card>}
             <Card className="ui-tools" elevation="med" padding={1} style={{ flexShrink: 0 }}>
               <HStack gap={0.5}>
+                {/* first in the row, which ends at the screen's edge: the others stay where they are when it goes */}
+                {overview && !legend && s.year === null && <Button size={size} variant="ghost" label={on.label} tooltip={on.label} isIconOnly={!on.today} icon={<CalendarDays size={18} />} onClick={onEvents}>{on.today || null}</Button>}
                 <MapModePicker s={s} weather={!wide} warnings={shown ? [] : warnings} onHide={overview && !s.loading ? () => setMinimal(true) : undefined} />
                 {wide && compass}
                 <IconButton size={size} variant={g.on && s.headingUp ? "secondary" : "ghost"} isLoading={g.on && !g.fixed} onClick={actions.locate}

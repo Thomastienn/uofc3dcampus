@@ -8,9 +8,9 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Flag, StickyNote, Trash2 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { keyOf, type Where } from "../moments/find";
 import { Fold } from "../ui/card/Fold";
 import { size } from "../ui/Header";
+import { keyOf, type Where } from "./find";
 import { notes } from "./live";
 import { month, NOTE_MAX, wrong } from "./text";
 import "./notes.css";
@@ -20,9 +20,10 @@ const ROWS = 5;
 const SAID = { shown: "It is up. Thank you.", held: "The automatic check held this back, so only you see it. If it was wrong, the student who makes this map can let it through.", lost: "Could not leave it. Check your connection and try again." };
 
 export function NotesFold({ of }: { of: Where }) {
-  const { notes: all, mine, failed } = useSyncExternalStore(notes.subscribe, notes.get), place = keyOf(of);
+  const { notes: all, mine, failed, read } = useSyncExternalStore(notes.subscribe, notes.get), place = keyOf(of);
   const [text, setText] = useState(""), [id, setId] = useState(notes.newId), [step, setStep] = useState<"" | "sending" | keyof typeof SAID>(""), [more, setMore] = useState(ROWS), [lost, setLost] = useState(false);
   useEffect(() => void notes.load(), []);
+  useEffect(() => () => void (place && notes.closed(place)), [place]);
   if (!place) return null;
   const own = mine.filter((m) => m.place === place), here = [...own.filter((m) => m.held), ...(all ?? []).filter((x) => x.place === place)], line = text.trim(), bad = wrong(line);
   const leave = async () => {
@@ -34,14 +35,14 @@ export function NotesFold({ of }: { of: Where }) {
   };
   const act = (did: Promise<boolean>) => void did.then((ok) => setLost(!ok));
   return (
-    <Fold value="notes" icon={StickyNote} hue="orange" title="Notes" hint={here.length ? `“${here[0].text}”` : "Leave the first one here"}>
+    <Fold key={String(read === place)} defaultIsOpen={read === place} icon={StickyNote} hue="orange" title="Notes" hint={here.length ? `“${here[0].text}”` : "Leave the first one here"}>
       {!all ? <Text color="secondary">{failed ? "Could not load the notes." : "Loading…"}</Text> : (
         <VStack gap={3}>
           {here.length > 0 && <VStack gap={2} as="ul" className="ui-notes">
-            {here.slice(0, more).map((x) => {
+            {here.slice(0, more).map((x, i) => {
               const m = own.find((o) => o.n === x.n);
               return (
-                <li key={x.n} className="ui-note" data-held={m?.held || undefined}>
+                <li key={x.n} data-peek={read === place && !i ? "open" : undefined} className="ui-note" data-held={m?.held || undefined}>
                   <HStack gap={1} vAlign="start">
                     <StackItem size="fill"><VStack gap={0}>
                       <Text>{x.text}</Text>

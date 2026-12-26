@@ -4,19 +4,20 @@ import { Accessibility, Armchair, Banknote, Bike, Bus, CalendarCheck, CalendarCl
 import type { Hue } from "../card/Disc";
 
 /** pins: places, each match on the map at once (ShownPanel); ask: a search put in the field; open: a panel. title: the list's, when not the label. */
-export type Topic = { label: string; icon: LucideIcon; hue: Hue; title?: string } & ({ pins: string } | { ask: string } | { open: "nearest" | "dates" | "notices" | "events" | "notes" });
+export type Topic = { label: string; icon: LucideIcon; hue: Hue; title?: string } & ({ pins: string } | { ask: string } | { open: "nearest" | "dates" | "notices" | "clubs" | "events" | "notes" });
 
 /** The Study topic's pins, listed best first (ShownPanel). */
 export const STUDY = "study";
+/** The clubs' panel's pins (clubs/ClubsPanel.tsx). */
+export const CLUB = "club";
 /** "staff " and "degree " end in a space: a name, a unit or a field is typed on after it. */
 export const TOPICS: Topic[] = [
-  { label: "Events", open: "events", icon: CalendarDays, hue: "pink" },
-  { label: "Notes", open: "notes", icon: StickyNote, hue: "orange" },
   { label: "Food", pins: "food", icon: Utensils, hue: "orange" },
   { label: "Washrooms", pins: "washroom", icon: Toilet, hue: "purple" },
   { label: "Study", title: "Study spots", pins: STUDY, icon: LampDesk, hue: "purple" },
   { label: "Coffee", pins: "coffee", icon: Coffee, hue: "orange" },
   { label: "Parking", pins: "parking", icon: SquareParking, hue: "gray" },
+  { label: "Events", open: "events", icon: CalendarDays, hue: "pink" },
   { label: "Courses", ask: "courses", icon: GraduationCap, hue: "blue" },
   { label: "Book a room", ask: "bookable", icon: CalendarCheck, hue: "green" },
   { label: "Nearby", open: "nearest", icon: Footprints, hue: "orange" },
@@ -24,12 +25,12 @@ export const TOPICS: Topic[] = [
   { label: "Staff", ask: "staff ", icon: UserRound, hue: "teal" },
 ];
 export const MORE: [title: string, Topic[]][] = [
-  ["University", [{ label: "Notices", open: "notices", icon: Megaphone, hue: "orange" }]],
+  ["University", [{ label: "Notices", open: "notices", icon: Megaphone, hue: "orange" }, { label: "Notes people left", open: "notes", icon: StickyNote, hue: "orange" }]],
   ["Studies", [{ label: "Degrees", ask: "degree ", icon: ScrollText, hue: "blue" }]],
   ["Places", [
     { label: "Gyms", pins: "gym", icon: Dumbbell, hue: "teal" }, { label: "Swimming", pins: "swimming", icon: Waves, hue: "teal" },
     { label: "Shops", pins: "shop", icon: ShoppingBag, hue: "blue" }, { label: "Student services", pins: "service", icon: Info, hue: "purple" },
-    { label: "Student clubs", pins: "club", icon: Users, hue: "pink" },
+    { label: "Student clubs", open: "clubs", icon: Users, hue: "pink" },
     { label: "Residences", pins: "residence", icon: House, hue: "red" }, { label: "Theatres", pins: "theatre", icon: Theater, hue: "pink" },
     { label: "Sports fields", pins: "sports", icon: Trophy, hue: "teal" }, { label: "Public art", pins: "sculpture", icon: Palette, hue: "purple" },
     { label: "Outdoor spots", pins: "outdoors", icon: Trees, hue: "green" },
@@ -48,6 +49,7 @@ export const MORE: [title: string, Topic[]][] = [
 
 /** What a list of q's places is called: its topic's name, else what was typed. */
 export function titleOf(q: string): string {
+  if (q === CLUB) return "Student clubs";
   const t = [...TOPICS, ...MORE.flatMap(([, ts]) => ts)].find((t) => "pins" in t && t.pins === q.trim().toLowerCase());
   return t?.title ?? t?.label ?? q.trim().replace(/^./, (c) => c.toUpperCase());
 }

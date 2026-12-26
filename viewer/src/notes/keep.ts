@@ -2,6 +2,7 @@
 // the reports (report/receive.ts), for good. A row holds the place, the words, the day and an id only the phone that sent it knows: no person, address or hour.
 // Never log a note.
 import { campusIso } from "../campus/facts/hours/hours.ts";
+import type { ShareIndex } from "../pages/share.ts";
 import type { Db, Limit } from "../report/receive.ts";
 import { readSent, type Note } from "./text.ts";
 
@@ -12,8 +13,16 @@ const READ = "SELECT n, place, text, day FROM notes WHERE state IN ('shown', 'ke
 const FRESH = 60_000; // ms a list is given out again before the table is read anew: an owner's word takes this long to show
 const lists = new WeakMap<Db, { at: number; notes: Note[] }>();
 
+/** Whether a place's text (find.ts keyOf) is all ours: a building's id, or the name of a place or room we know, with whole metres and one of our
+ *  floors. Else anyone could have the site keep and give out words of their own. */
+export function isKnown(place: string, { buildings, things }: Pick<ShareIndex, "buildings" | "things">): boolean {
+  if (Object.hasOwn(buildings, place)) return true;
+  const spot = / @-?\d{1,5},-?\d{1,5}(?:,([^,]+))?$/.exec(place), floor = spot?.[1];
+  return Object.hasOwn(things, place.slice(0, spot?.index).toLowerCase()) && (!floor || Object.values(buildings).some((b) => b.floors.some(([, id]) => id === floor)));
+}
+
 const no = (error: string, status: number) => Response.json({ error }, { status });
-interface Uses { db?: Db; limit?: Limit; /** The place is one of ours (moments/keep.ts isKnown). */ known: (place: string) => Promise<boolean>; /** The model lets it up (judge.ts). */ fine: (text: string) => Promise<boolean> }
+interface Uses { db?: Db; limit?: Limit; /** The place is one of ours (isKnown). */ known: (place: string) => Promise<boolean>; /** The model lets it up (judge.ts). */ fine: (text: string) => Promise<boolean> }
 
 export async function notes(req: Request, { db, limit, known, fine }: Uses, now = Date.now()): Promise<Response> {
   if (!db) return no("Notes are not set up.", 503);

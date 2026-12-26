@@ -102,10 +102,12 @@ def web(monkeypatch, tmp_path):
     """The pages the script reads: {url: html}; a url taken out, or a list set to None, fails."""
     pages = {page: STUDENTS if id == "students" else BOOKSTORE if id == "bookstore" else block("<p>Nothing new</p>") for id, _, page, _, _ in fn.PAGES}
     pages["hours"] = ROWS
+    pages["clubs"] = {"read": "2026-12-25", "clubs": [{"name": "Chess Club", "seen": "2026-09"}]}
     repo = tmp_path / "hours.json"
     repo.write_text(json.dumps({"rows": ROWS, "note": "Updated April 2026", "fetched": "2026-12-11"}))
     monkeypatch.setattr(fn.fetch_hours, "OUT", repo)
     monkeypatch.setattr(fn, "get", lambda url: pages[url])
+    monkeypatch.setattr(fn.fetch_clubs, "read_clubs", lambda old, today: pages["clubs"])
     monkeypatch.setattr(fn.fetch_hours, "read", lambda: ([dict(r) for r in pages["hours"]], "Updated December 2026"))
     return pages
 
@@ -127,11 +129,13 @@ def test_a_source_that_fails_keeps_what_it_said_and_the_others_go_on(web, tmp_pa
     before = written(tmp_path)
     del web["https://www.ucalgary.ca/current-students"]
     web["hours"] = None
+    del web["clubs"]
     web["https://www.ucalgary.ca/ancillary/parking"] = "<html>a page with no blocks</html>"
     web["https://shop.ucalgary.ca/"] = "<html>no bar</html>"
     assert fn.main(tmp_path, TODAY + datetime.timedelta(1)) == 1
     after = written(tmp_path)
     was, now = ({s["id"]: s for s in d["sources"]} for d in (before, after))
+    assert after["clubs"] == before["clubs"] == {"read": "2026-12-25", "clubs": [{"name": "Chess Club", "seen": "2026-09"}]}
     assert after["hours"] == before["hours"] and now["students"] == was["students"] and now["parking"] == was["parking"]
     assert was["students"]["notices"] and now["food"]["read"] == "2026-12-26"
     assert was["bookstore"]["notices"] and now["bookstore"]["notices"] == []

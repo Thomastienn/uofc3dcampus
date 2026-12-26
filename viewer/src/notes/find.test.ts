@@ -21,7 +21,7 @@ test("find: buildings, shared rooms and places; not an office, a near match or a
   assert.deepEqual([...(await find(all, 2)).keys()], ["TFDL", "MS 211"]);
 });
 
-test("the user's own position takes no moment, nor does what the Worker has no name for", () => {
+test("the user's own position takes no note, nor does what the Worker has no name for", () => {
   for (const kind of ["here", "entrance", "lot", "sport", "bench", "count"] as const) assert.equal(keyOf({ ...cafe, kind }), null, kind);
 });
 

@@ -11,7 +11,6 @@ import { PlaceSources } from "../../../campus/facts/PlaceSources";
 import { PlaceFacts, Recreation, RoomDetails, RoomPhotos } from "../../../campus/facts/RoomFacts";
 import { readOn } from "../../../campus/facts/sources";
 import { MAIN } from "../../../campus/sites";
-import { MomentsFold } from "../../../moments/MomentsFold";
 import { NotesFold } from "../../../notes/NotesFold";
 import { PlaceNotices } from "../../../notices/NoticesPanel";
 import { PlaceFindings } from "../../../findings/FindingGroups";
@@ -57,7 +56,6 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
       {!("kind" in place) && <RoomPhotos room={place} />}
       <CollapsibleGroup key={spotKey(place)} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
         <NotesFold of={place} />
-        <MomentsFold of={place} />
         <Recreation place={place} />
         {lot && <LotDetails lot={lot} p={parking!} />}
         {!("kind" in place) && <RoomDetails room={place} />}

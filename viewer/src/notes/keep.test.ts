@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dbHere } from "../moments/dbHere.ts";
+import { dbHere } from "./dbHere.ts";
 import { isFine } from "./judge.ts";
-import { notes } from "./keep.ts";
+import { isKnown, notes } from "./keep.ts";
 import type { Note } from "./text.ts";
 
 const NOW = Date.UTC(2026, 11, 26, 20), id = (c: string) => c.repeat(22);
@@ -57,4 +57,10 @@ test("only a plain OK from the model lets a note up", async () => {
   for (const r of ["HOLD", "Not OK", "", undefined]) assert.equal(await isFine(says(r), "x"), false);
   assert.equal(await isFine({ run: async () => { throw new Error("out of neurons"); } }, "x"), false);
   assert.equal(await isFine(undefined, "x"), false);
+});
+
+test("isKnown: no words can hide in a place", () => {
+  const index = { buildings: { MS: { name: "Mathematical Sciences", say: "", floors: [["02", "MS/F02", ["211"]]] as [string, string, string[]][] } }, things: { "ms 211": { name: "Room MS 211", say: "" }, "good earth": { name: "Good Earth", say: "" } } };
+  for (const ok of ["MS", "MS 211", "Good Earth @-28,40", "Good Earth @-28,40,MS/F02"]) assert.ok(isKnown(ok, index), ok);
+  for (const bad of ["MS 211 Sam", "Sam", "Sam @1,2", "Good Earth Sam @1,2", "Good Earth @1,2,Sam", "Good Earth @1,2,Sam,MS/F02", "constructor"]) assert.ok(!isKnown(bad, index), bad);
 });

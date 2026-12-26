@@ -17,7 +17,6 @@ import { AwardList } from "../../findings/AwardList";
 import { FindingGroups } from "../../findings/FindingGroups";
 import { foundSources, groupsOf } from "../../findings/found";
 import { inHand, useFound } from "../../findings/useFound";
-import { MomentsFold } from "../../moments/MomentsFold";
 import { NotesFold } from "../../notes/NotesFold";
 import { SheetButton } from "../../route/sheet/SheetButton";
 import { ActionRow } from "../../ui/card/ActionRow";
@@ -136,7 +135,6 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
       <SheetButton onClick={onSheet} />
       <CollapsibleGroup hasDividers density={density}>
         <NotesFold of={b} />
-        <MomentsFold of={b} />
         {b.id === "TFDL" && (
           <Fold defaultIsOpen={localStorage.getItem(SPACE_KEY) !== "closed"} icon={LampDesk} hue="purple" title="Study space"
             onOpenChange={(open) => localStorage.setItem(SPACE_KEY, open ? "open" : "closed")}>

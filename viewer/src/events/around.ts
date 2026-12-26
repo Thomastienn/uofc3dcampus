@@ -12,6 +12,6 @@ export async function readWeek(): Promise<Week | null> {
   const store = await loadEvents();
   if (!Object.keys(store).length) return null;
   const week = whatsOn(joinFeeds(store, ui.get().buildings, clock()), clock());
-  soon.set({ label: buttonText(week) });
+  soon.set({ label: buttonText(week), today: week.today.length });
   return week;
 }

@@ -1,15 +1,17 @@
 // The notes people left (keep.ts), for the cards, the list and the map, and which are the user's own, kept on this device only.
 import { secret } from "../route/meet/share.ts";
 import { recall, remember } from "../ui/settings/labels.ts";
+import { actions, isSpot } from "../ui/store.ts";
+import { keyOf, type Where } from "./find.ts";
 import type { Note } from "./text.ts";
 
 const KEY = "campusfinder.notes";
 /** One of the user's own. id: takes it back. held: the check kept it from others. */
 export interface Mine extends Note { id: string; held: boolean }
-/** notes: null until they are in; the latest first. */
-interface State { notes: Note[] | null; mine: Mine[]; failed: boolean }
+/** notes: null until they are in; the latest first. read: the place whose card was opened to read its notes, so they are open on it. */
+interface State { notes: Note[] | null; mine: Mine[]; failed: boolean; read: string | null }
 const readMine = (): Mine[] => { try { const m = JSON.parse(recall(KEY) ?? "[]"); return Array.isArray(m) ? m : []; } catch { return []; } };
-let state: State = { notes: null, mine: readMine(), failed: false };
+let state: State = { notes: null, mine: readMine(), failed: false, read: null };
 const subs = new Set<() => void>();
 const set = (s: Partial<State>) => {
   if (s.mine) remember(KEY, JSON.stringify(s.mine));
@@ -52,5 +54,13 @@ export const notes = {
     set({ notes: without(n) });
     return true;
   },
+  /** Opens a place's card at its notes. */
+  open(w: Where) {
+    set({ read: keyOf(w) });
+    if (isSpot(w)) actions.pickRoom(w);
+    else actions.selectBuilding(w.id);
+  },
+  /** Its card closed: opened by its name again, the notes are folded. */
+  closed: (place: string) => state.read === place && set({ read: null }),
   newId: secret,
 };

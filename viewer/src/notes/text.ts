@@ -1,7 +1,8 @@
-// A note: one line someone leaves at a place for whoever comes next, for good. What one may hold, and how notes and moments share a place's one
-// bubble on the map and one row in the list. No DOM, no app data: the Worker loads it (keep.ts).
-import { byPlace, label, PLACE_MAX, say, type Row, type What } from "../moments/list.ts";
+// A note: one line someone leaves at a place for whoever comes next, for good. What one may hold, and the latest of each place.
+// No DOM, no app data: the Worker loads it (keep.ts).
 
+/** A place as links name it (camera/placeText.ts), or a building's id. */
+const PLACE_MAX = 160;
 export const NOTE_MAX = 140;
 /** n: its number, as the owner's `npm run notes` lists it. day: the campus day it was left ("2026-12-26"). */
 export interface Note { n: number; place: string; text: string; day: string }
@@ -27,17 +28,15 @@ export function readSent(o: Record<string, unknown> | null): Sent | null {
 /** "Dec 2026": a note is read years on. */
 export const month = (day: string) => new Date(`${day}T00:00`).toLocaleDateString("en-CA", { month: "short", year: "numeric" });
 
-/** What a place shows in one line: its latest note, else what happened to most people there. short: the same beside a count, on the map. n: how many notes, or people. */
-export interface Left { place: string; note: boolean; text: string; short: string; n: number; day: string }
-/** The places with a note first, the latest first, then those with moments only. */
-export function left(notes: Note[], rows: Row[], isMine: (place: string, what: What) => boolean): Left[] {
-  const by = new Map<string, Left>();
+/** A place's latest note, and how many it has. */
+export interface Latest extends Note { count: number }
+/** The places with a note, the one with the latest first. */
+export function latest(notes: Note[]): Latest[] {
+  const by = new Map<string, Latest>();
   for (const x of [...notes].sort((a, b) => b.n - a.n)) {
     const was = by.get(x.place);
-    if (was) was.n++;
-    else by.set(x.place, { place: x.place, note: true, text: x.text, short: x.text, n: 1, day: x.day });
+    if (was) was.count++;
+    else by.set(x.place, { ...x, count: 1 });
   }
-  for (const [place, rs] of byPlace(rows))
-    if (!by.has(place)) by.set(place, { place, note: false, text: say(rs[0], isMine(place, rs[0].what)), short: label(rs[0].what), n: rs[0].n, day: rs.map((r) => r.day).sort().at(-1)! });
   return [...by.values()];
 }

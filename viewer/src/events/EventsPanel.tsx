@@ -1,5 +1,5 @@
 // What's on, opened from the Events button: today's events, then the week's, a tap opening the event's card. While it is open the soonest ones
-// are pinned on the map (moments/marks.ts); closed, the map has none.
+// are pinned on the map (notes/marks.ts); closed, the map has none.
 import { Heading } from "@astryxdesign/core/Heading";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
