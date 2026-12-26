@@ -3,6 +3,7 @@
 import { lineWidth, project, type OsmGround } from "../../map/ground/osmGround.ts";
 import { drives, open } from "./drives.ts";
 import { nearestArc, path } from "./path.ts";
+import { laid, type Laid } from "../nature/ground/laid.ts";
 
 /** A track as flat x, z (m) in the direction trains run; stops: arc distances (m) of the stations a train's middle halts at. */
 export interface Track { pts: number[]; stops: number[] }
@@ -18,8 +19,9 @@ export interface BusRoute { ref: string | null; name: string | null; to: string 
  *  parked: scenery.bin's parked cars (x, z, heading each), added at load for the lots cars drive to (cars/route.ts). */
 /** drives: the ways in to the car parks (drives.ts); signals: every traffic signal OSM has out to the map's edge, flat x, z (the map
  *  draws those on the main campus only);
+ *  laid: the paving and asphalt that High draws near the eye (nature/ground/frames.ts);
  *  signs: the map's stop and yield sign props, flat [x, z, turn] (cars/graph.ts stopLines). */
-export interface MoverLines { rail: Track[]; roads: Road[]; bus?: BusLine[]; paths?: Road[]; drives?: Road[]; signals?: number[]; parked?: number[]; signs?: { stop: number[]; yield: number[] } }
+export interface MoverLines { rail: Track[]; roads: Road[]; bus?: BusLine[]; paths?: Road[]; drives?: Road[]; signals?: number[]; parked?: number[]; signs?: { stop: number[]; yield: number[] }; laid?: Laid }
 
 /** Red Line ways between University and Brentwood, one per direction, each drawn the way its trains run; chained on at shared ends. */
 const SEEDS = ["way/1225411182", "way/1225411181"];
@@ -90,7 +92,7 @@ export function moverLines(doc: OsmGround, routes: BusRoute[] = [], signals: num
   const paths = lines.filter((l) => l.kind === "path" && l.highway !== "steps")
     .flatMap((l) => within(l.line.map(project), PATHS_R, 0).map((run): Road => ({ hw: l.highway!, w: lineWidth(l), pts: flat(run) })));
   const service = lines.filter((l) => l.kind === "road" && l.highway === "service" && open(l.tags)).flatMap((l) => within(l.line.map(project), ROADS_R, 0).map(flat));
-  return { rail, roads, bus, paths, drives: drives(service, roads, parked), signals: flat(signals.map(project).filter(([x, z]) => Math.hypot(x, z) < ROADS_R)) };
+  return { rail, roads, bus, paths, laid: laid(doc), drives: drives(service, roads, parked), signals: flat(signals.map(project).filter(([x, z]) => Math.hypot(x, z) < ROADS_R)) };
 }
 
 /** The headsign: the relation's to (the terminus, where a name can be a district: 19 "Sunridge" to "Rundle Station"), else its name
