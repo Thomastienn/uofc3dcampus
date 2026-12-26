@@ -1,10 +1,12 @@
 // Courses: the university's catalog and each term's class sections (bake/courses.ts). A course has no place: the
 // public class search hides rooms (docs/research/class-schedule.md), so a course is found and read, never routed to; only its
 // PASS study sessions have a published room (pass/). The building its classes are probably in is a guess, kept apart (where.ts).
-// Search lists courses by code, subject, title and, when nothing else matches, by a word of their description.
+// Search lists courses by code, subject, title and, when nothing else matches, by what they are about or a word of their description.
 import { academicDay, classesOff, type AcademicDates } from "../campus/facts/hours/academic.ts";
 import type { Credit } from "../map/places/amenities.ts";
 import { EXACT, PREFIX, termScore, words } from "../map/places/query/match.ts";
+import { meaningFinder, type Vectors } from "../map/places/query/meaning.ts";
+import type { Needs } from "../map/places/query/needs.ts";
 import { FILLER } from "../map/places/query/rank.ts";
 import { addCredits } from "../ui/store.ts";
 import type { Seats } from "./seats.ts";
@@ -109,6 +111,21 @@ function byTopic(all: Titled[], typed: string[], topics: Topics): CourseHit[] {
 
 /** Courses, and subjects, listed when the query did not ask for them. */
 const FEW = 4, FEW_SUBJECTS = 2;
+/** What a query means is a course from CUT; those this much (GAP) under the best are left out. */
+const CUT = 0.6, GAP = 0.15;
+/** Finds the few courses and subjects that are about what a query means, by their titles and names and the phrases for each subject; null for none. */
+export function courseMeanings(ix: CourseIndex, phrases: Needs, vectors: Vectors) {
+  const about = meaningFinder(Object.entries(ix.subjects).flatMap(([s, list]) => [
+    ...list.map(([number, title]): [string, string] => [`${s} ${number}`, title]), ...[ix.names[s] ?? s, ...(phrases[s] ?? [])].map((text): [string, string] => [s, text])]), vectors);
+  const row = (key: string): CourseHit => {
+    const [subject, number] = key.split(" "), list = ix.subjects[subject], title = list.find(([n]) => n === number)?.[1];
+    return title ? { subject, number, title } : { subject, name: ix.names[subject], count: list.length };
+  };
+  return (q: string): { hits: CourseHit[]; fit: number } | null => {
+    const all = [...about(q)].filter(([, fit]) => fit >= CUT).sort((a, b) => b[1] - a[1]), fit = all[0]?.[1];
+    return all.length ? { fit, hits: all.filter((x) => x[1] >= fit - GAP).slice(0, FEW).map(([key]) => row(key)) } : null;
+  };
+}
 /** A query with one of these asks for a place, whatever else it names: "chemistry building". */
 const PLACE = /\b(bldg|building|rooms?|rm|wheres?|near\w*|closest)\b/i;
 /** Courses for a search. By code: "cpsc 219" and "CPSC2" list courses, "cpsc" its subject (one row), "cps" the subjects starting so
@@ -116,9 +133,19 @@ const PLACE = /\b(bldg|building|rooms?|rm|wheres?|near\w*|closest)\b/i;
  *  "computer science courses", "psych 200". Then by title: "algorithms", "calculus 2", and by title only with "courses about". "no prerequisites" or "no prereqs"
  *  with any of these lists from ix.free only. first: the query names courses, so they list above places. subject: it is a subject's code and nothing
  *  more, which may be a place too ("art", "law"). more: how many titles match, when hits has the first few. all: it asks for every subject.
- *  free: it asks for no prerequisites. alone: no place matches, so a word may be shorter or have a typo, or with topics be in their descriptions;
- *  weak: they were found so. */
-export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: Topics | null): { hits: CourseHit[]; first: boolean; subject?: boolean; weak?: boolean; more?: number; all?: boolean; free?: boolean } {
+ *  free: it asks for no prerequisites. alone: no place matches, so a word may be shorter or have a typo, or else they may be found by what q means,
+ *  fit: how well, or with topics by a word of their descriptions; weak: they were found so. */
+export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: Topics | null, meanings?: ReturnType<typeof courseMeanings>): Courses {
+  const c = byWords(ix, q, alone, topics), said = c.hits.some((h) => "said" in h && h.said);
+  if (c.hits.length && !c.weak && !said) return c;
+  const about = alone && meanings?.(q);
+  if (about) return { ...about, first: false, weak: true };
+  // one word of a description may be what a course is about; several, in none of their titles, are there by chance
+  if (said && words(q).filter((w) => w.length > 2).length > 1) return { hits: [], first: false };
+  return { ...c, first: false, weak: true };
+}
+interface Courses { hits: CourseHit[]; first: boolean; subject?: boolean; weak?: boolean; more?: number; all?: boolean; free?: boolean; fit?: number }
+function byWords(ix: CourseIndex, q: string, alone: boolean, topics?: Topics | null): Courses {
   const codes = q.toUpperCase().replace(/\b(NO|WITHOUT)[\s-]+PRE-?REQ(UISITE)?S?\b/, " COURSES "), free = codes !== q.toUpperCase();
   const from = free ? ix.free?.subjects ?? {} : ix.subjects, is = free ? { free } : {};
   const all = codes.split(/[^A-Z0-9.]+/).filter(Boolean), rest = all.filter((w) => !/^COURSES?$/.test(w));
@@ -149,7 +176,7 @@ export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: 
   const whole = named.filter((s) => bare.some((ts) => ts.join(" ") === nameOf(s).join(" ")));
   if (asked && whole.length) return { hits: whole.flatMap((s) => listed(s)), first: true, ...is };
   const courses = alone && topics && !named.length && !titles.length ? byTopic(titlesOf(from, ix.names), queries[0], topics) : titles.map(({ subject, number, title }): CourseHit => ({ subject, number, title }));
-  if (asked) return { hits: [...named.map(row), ...courses], first: true, ...is };
+  if (asked) return { hits: [...named.map(row), ...courses], first: true, ...(weak && { weak }), ...is };
   return { hits: [...(whole.length ? whole : named).slice(0, FEW_SUBJECTS).map(row), ...courses.slice(0, FEW)], first: false, ...(weak && { weak }), ...(courses.length > FEW && { more: courses.length }) };
 }
 /** Whether a course's sections have a seat in each kind it needs: an open lecture is no use when every lab is full. */

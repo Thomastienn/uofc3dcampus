@@ -54,6 +54,8 @@ const MAP_CREDITS: Credit[] = [
   { what: "Weather: snow on the ground, clouds, wind, and routes in the cold", source: "Weather data by Open-Meteo.com (CC BY 4.0)", url: "https://open-meteo.com/" },
   { what: "Weather warnings and air quality", source: "Environment Canada", url: "https://weather.gc.ca/" },
   { what: "Air quality near campus", source: "City of Calgary Open Data (Open Data Terms of Use)", url: "https://data.calgary.ca/d/g9s5-qhu5" },
+  { what: "What words mean, for search", source: "Minish Lab, potion-base-32M, distilled from BAAI bge-base-en-v1.5 (MIT)", url: "https://huggingface.co/minishlab/potion-base-32M" },
+  { what: "The most common English words, for search", source: "wordfreq, Robyn Speer (CC BY-SA 4.0)", url: "https://github.com/rspeer/wordfreq" },
 ];
 /** What each thing on the map is from: a tap on a row opens its source. */
 const Credits = ({ of }: { of: Credit[] }) => (
@@ -132,7 +134,7 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
         <Text color="secondary">A student project independent of the University of Calgary. The university does not endorse it.</Text>
         <Link href="/buildings/">Buildings, food, study spots, parking and dates as plain pages</Link>
         <Button size={size} label="Report a problem or idea" icon={<Flag size={16} />} onClick={() => report.open()} />
-        <Text type="supporting" color="secondary">A search that finds nothing is sent to the student who makes this app: only its words and the day, never who or where you are. It is deleted after 90 days.</Text>
+        <Text type="supporting" color="secondary">A search that nothing here matches is sent to the student who makes this app: only its words and the day, never who or where you are. It is deleted after 90 days.</Text>
       </Details>
       <Divider />
       <Details title="Map data" hint={`OpenStreetMap and ${MAP_CREDITS.length - 1} more sources`} icon={MapIcon} hue="green"><Credits of={MAP_CREDITS} /></Details>

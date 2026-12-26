@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { addLoad, aside, classesNow, findCourses, instructors, openTerms, outlinesByTerm, rateUrl, refetchDue, seasons, seatsLeft, termOrder, termStart, weekOf, when, type CourseIndex, type Section, type Topics } from "./courses.ts";
+import { addLoad, aside, classesNow, courseMeanings, findCourses, instructors, openTerms, outlinesByTerm, rateUrl, refetchDue, seasons, seatsLeft, termOrder, termStart, weekOf, when, type CourseIndex, type Section, type Topics } from "./courses.ts";
 
 const ix: CourseIndex = {
   credits: [], fetched: "2026-12-10", terms: [], load: {}, names: {},
@@ -98,9 +98,30 @@ test("only when no place matches: a typo in a title, then a word of a descriptio
   assert.deepEqual([found("algoritm"), found("algoritm", true)[0]], [[], "CPSC319"]);
   const topics = { python: ["CPSC 217", "DATA 211"], msc: ["CPSC 619"] };
   assert.deepEqual([found("python"), found("python", true, topics)], [[], ["CPSC217", "DATA211"]]);
-  assert.deepEqual(findCourses(many, "programming python", true, topics).hits[0], { subject: "DATA", number: "211", title: "Programming with Data", said: "python" }, "a word of its title too goes first");
+  assert.deepEqual(findCourses(many, "python", true, topics).hits[1], { subject: "DATA", number: "211", title: "Programming with Data", said: "python" });
+  assert.deepEqual(found("programming python", true, topics), [], "several words that only descriptions have are there by chance");
   assert.deepEqual(found("starbucks msc", true, topics), [], "a word no course has");
   assert.deepEqual(["algoritm", "python", "algorithm"].map((q) => !!findCourses(many, q, true, topics).weak), [true, true, false], "found so, they go under a guess at a place");
+});
+
+test("only when no title has the words: what they mean, before the words of descriptions, and never as asked for", () => {
+  // robots and thinking machines on one axis, the mind on the other
+  const on: Record<string, number[]> = { artificial: [1, 0], intelligence: [1, 0], robots: [1, 0], think: [0.8, 0.6], mind: [0, 1], psychology: [0, 1], brain: [0, 1] };
+  const meanings = courseMeanings(many, { PSYC: ["how the brain works"] }, {
+    find: (w) => (w in on ? Object.keys(on).indexOf(w) : undefined),
+    of: (ws) => { const v = [0, 1].map((i) => ws.reduce((s, w) => s + (on[w]?.[i] ?? 0), 0)), size = Math.hypot(...v); return size ? new Float32Array(v.map((x) => x / size)) : null; },
+  });
+  const by = (q: string, alone = true) => findCourses(many, q, alone, { robots: ["MATH 249"] }, meanings), first = by("robots");
+  assert.deepEqual(first.hits, [{ subject: "CPSC", number: "433", title: "Artificial Intelligence" }]);
+  assert.ok(first.weak && !first.first && first.fit! > 0.9);
+  assert.ok(by("mind").hits.some((h) => "count" in h && h.subject === "PSYC"), "a subject, by its phrases too");
+  assert.deepEqual([by("robots", false).hits, by("zzzz").hits, by("zzzz").fit], [[], [], undefined], "not beside places, and none for what nobody knows");
+  assert.deepEqual([by("algorithms").fit, by("algorithms").weak], [undefined, undefined], "a title with the words is no guess");
+  assert.equal(findCourses(many, "robots courses", true, null, meanings).first, false, "asked for, but only guessed at");
+});
+
+test("courses are asked for only when there are some", () => {
+  assert.deepEqual([findCourses(many, "basket courses").first, findCourses(many, "algorithms courses").first], [false, true]);
 });
 
 test("no subject code is a building code, so a subject on top never hides a building", () => {

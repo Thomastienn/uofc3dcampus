@@ -7,10 +7,10 @@ import { Disc } from "../ui/card/Disc";
 import { clubRows, current, loadClubs, type Club } from "./list";
 
 /** The clubs for q; none until the list is in, which the first typed search fetches. */
-export function useClubHits(q: string): ReturnType<typeof clubRows> {
+export function useClubHits(q: string): ReturnType<typeof clubRows> & { loaded: boolean } {
   const [clubs, setClubs] = useState<Club[]>([]), wanted = !clubs.length && q.trim().length > 2;
   useEffect(() => { if (wanted) void loadClubs().then((f) => f && setClubs(current(f, noticeDay()))); }, [wanted]);
-  return useMemo(() => clubRows(clubs, q), [clubs, q]);
+  return useMemo(() => ({ ...clubRows(clubs, q), loaded: clubs.length > 0 }), [clubs, q]);
 }
 
 export function ClubHits({ hits, asked, onClubs }: ReturnType<typeof useClubHits> & { onClubs: (q: string) => void }) {

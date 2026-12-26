@@ -8,19 +8,25 @@ import { loadAcademic } from "../campus/facts/facts";
 import { academicDay, offSay, type AcademicDates } from "../campus/facts/hours/academic";
 import { campusClock, campusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
+import type { Wording } from "../map/places/query/load";
 import { Disc } from "../ui/card/Disc";
 import { PassHits, PassOffer, usePassToday, type PassToday } from "./pass/PassHits";
-import { classesNow, day, findCourses, loadCourses, loadTopics, openTerms, type CourseIndex, type CourseRef, type Topics } from "./courses";
+import { classesNow, courseMeanings, day, findCourses, loadCourses, loadTopics, openTerms, type CourseIndex, type CourseRef, type Topics } from "./courses";
 
 const NONE: ReturnType<typeof findCourses> = { hits: [], first: false };
-/** The courses for q; none until the index is in. alone: no place matches q. pass: q asks for those with a study session today. */
-export function useCourses(q: string, alone: boolean): ReturnType<typeof findCourses> & { pass?: PassToday } {
+let meanings: ReturnType<typeof courseMeanings> | undefined;
+/** What the courses are about, made once, by the first search that needs it: 6,000 titles take a moment. */
+const about = (ix: CourseIndex, { phrases, vectors }: Wording) => (vectors ? (meanings ??= courseMeanings(ix, phrases?.subjects ?? {}, vectors)) : undefined);
+/** The courses for q; none until the index is in. alone: no place matches q and it asks for nothing else. pass: q asks for those with a study session today.
+ *  loaded: every file they could be found by is in. */
+export function useCourses(q: string, alone: boolean, wording: Wording | null): ReturnType<typeof findCourses> & { pass?: PassToday; loaded: boolean } {
   const [ix, setIx] = useState<CourseIndex | null>(null), [topics, setTopics] = useState<Topics | null>(null);
   useEffect(() => void loadCourses().then(setIx), []);
-  const found = useMemo(() => (ix ? findCourses(ix, q, alone, topics) : NONE), [ix, q, alone, topics]), pass = usePassToday(ix, q);
-  const miss = !!ix && alone && !found.hits.length && q.trim().length > 2;
+  const found = useMemo(() => (ix ? findCourses(ix, q, alone, topics, alone && wording ? about(ix, wording) : undefined) : NONE), [ix, q, alone, topics, wording]), pass = usePassToday(ix, q);
+  const miss = !!ix && !!wording && alone && !found.hits.length && q.trim().length > 2;
   useEffect(() => { if (miss) void loadTopics().then(setTopics); }, [miss]);
-  return pass ? { ...NONE, first: true, pass } : found;
+  const loaded = !!ix && (!miss || !!topics);
+  return pass ? { ...NONE, first: true, pass, loaded } : { ...found, loaded };
 }
 
 /** The classes scheduled on main campus now, as a row that picks nothing. */
