@@ -1,6 +1,6 @@
 // Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts),
-// /api/recreation (recreation/read.ts), /api/warnings (warnings/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts) and /api/occupancy/history
-// (occupancy/history.ts) with the timer that fills all three, and /api/report (report/receive.ts) and /api/meet/<id> (route/meet/room/room.ts), wrangler.jsonc main; every other
+// /api/recreation (recreation/read.ts), /api/warnings (warnings/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts), /api/notices (notices/feed.ts) and /api/occupancy/history
+// (occupancy/history.ts) with the timer that fills all four, and /api/report (report/receive.ts) and /api/meet/<id> (route/meet/room/room.ts), wrangler.jsonc main; every other
 // page of the static site is served as an asset before it, and the app's own page through it (page below).
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
@@ -8,6 +8,7 @@ import library from "../../../data/bookable.json" with { type: "json" };
 import { DATES, datesDue, refreshDates, serveDates } from "../dates/feed.ts";
 import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
 import { fetchHours } from "../libraryhours/read.ts";
+import { noticesDue, refreshNotices, serveNotices } from "../notices/feed.ts";
 import { record, serveHistory } from "../occupancy/history.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
 import { fetchPage } from "../recreation/read.ts";
@@ -107,8 +108,8 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
   }
 }
 
-/** EVENTS: the KV namespace of the events feeds, the academic dates and the occupancy readings (wrangler.jsonc); without it
- *  /api/events and /api/occupancy/history answer 503, and /api/dates the dates built in. */
+/** EVENTS: the KV namespace of the events feeds, the academic dates, the notices and the occupancy readings (wrangler.jsonc); without it
+ *  /api/events, /api/notices and /api/occupancy/history answer 503, and /api/dates the dates built in. */
 interface Env { EVENTS?: Store; REPORTS?: Db; REPORT_LIMIT?: Limit; MEET?: Rooms; MEET_LIMIT?: Limit }
 interface Assets { fetch(r: Request | URL): Promise<Response> }
 
@@ -148,12 +149,14 @@ export default {
     if (DATES.test(path)) return serveDates(url, env.EVENTS);
     if (path === "/" && env.ASSETS) return page(req, env.ASSETS);
     if (path.startsWith("/card/") && env.ASSETS) return cardPicture(url, env.ASSETS);
-    return path === "/api/events" ? serveEvents(env.EVENTS) : path === "/api/occupancy/history" ? serveHistory(env.EVENTS) : handle(req);
+    return path === "/api/events" ? serveEvents(env.EVENTS) : path === "/api/notices" ? serveNotices(env.EVENTS) : path === "/api/occupancy/history" ? serveHistory(env.EVENTS) : handle(req);
   },
   async scheduled(c: { scheduledTime: number }, env: Env) {
     if (!env.EVENTS) return;
-    // a page that fails still fails the run, but does not cost the reading
-    try { await (datesDue(c.scheduledTime) ? refreshDates(env.EVENTS) : refresh(env.EVENTS, feedAt(c.scheduledTime))); }
-    finally { await record(env.EVENTS, c.scheduledTime); }
+    // a page that fails still fails the run, but does not cost the reading, nor the notices
+    const page = datesDue(c.scheduledTime) ? refreshDates(env.EVENTS) : refresh(env.EVENTS, feedAt(c.scheduledTime));
+    const done = await Promise.allSettled([page, noticesDue(c.scheduledTime) && refreshNotices(env.EVENTS)]);
+    await record(env.EVENTS, c.scheduledTime);
+    for (const d of done) if (d.status === "rejected") throw d.reason;
   },
 };

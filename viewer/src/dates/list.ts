@@ -64,7 +64,7 @@ export function byDay(rows: DateRow[], today: string): [day: string | null, rows
 /** "Fri, Jan 29" */
 export const dayText = (d: string) => show(d, { weekday: "short", month: "short", day: "numeric" });
 /** "Fri, Jan 29", "Fri, Dec 25 to Thu, Dec 31", "Early May, 2027" as printed, "Not posted yet". */
-export function whenText(r: DateRow): string {
+export function whenText(r: Pick<DateRow, "from" | "to" | "printed">): string {
   return !r.from ? r.printed ?? "Not posted yet" : r.to ? `${dayText(r.from)} to ${dayText(r.to)}` : dayText(r.from);
 }
 /** "Today", "Tomorrow", "In 12 days", "On now"; "" with no day. */
