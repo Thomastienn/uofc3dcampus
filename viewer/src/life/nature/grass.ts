@@ -186,7 +186,8 @@ export function grass(st: Stage) {
       if (slab > 0.5) {
         if (close > 0.0) lifeSlabs(claim, p, lifeDx, lifeDy, close, small, diffuseColor.rgb, lifeSlope);
       } else if (tar > 0.5) {
-        diffuseColor.rgb *= 1.0 - 0.35 * close;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.01, 1.0, 0.97), 0.6 * close); // aged binder is grey
+        if (close > 0.0) diffuseColor.rgb *= mix(1.0, 0.64 * lifeUsed(p, max(length(lifeDx), length(lifeDy)), lifeAsphalt(lifeBase) > 0.5), close);
         if (lifeFar < 80.0) lifeTarmac(p, 1.0 - smoothstep(45.0, 80.0, lifeFar), diffuseColor.rgb, lifeSlope);
       } else if (paint > 0.5) {
         if (lifeIsWorn(lifeBase) > 0.5 && lifeFar < 80.0) lifeWornPaint(p, 1.0 - smoothstep(45.0, 80.0, lifeFar), diffuseColor.rgb, lifeSlope);
