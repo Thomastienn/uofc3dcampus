@@ -92,7 +92,7 @@ export function trees(st: Stage) {
       float tone = 0.6; // the leaf's lightness here
       if (vSpray.z > 0.25) {
         // leaves (map/ground/instancing/foliage.ts), a card's cut out: lit by the crown's shape on both sides, darker inside the crown
-        vec3 cut = hull ? vec3(1.0, 0.8 * lifeHull(vTreeP), 0.0) : lifeCut(vSpray.xy, lifeTileHash(floor(vec2(vTreeP.x + vTreeP.y, vTreeP.z - 0.7 * vTreeP.y) * 5.0)) - 0.5);
+        vec3 cut = hull ? vec3(1.0, 0.8 * lifeHull(vTreeP), 0.0) : lifeCut(vSpray.xy, lifeTileHash(floor(vec2(vTreeP.x + vTreeP.y, vTreeP.z - 0.7 * vTreeP.y) * 22.0)) - 0.5);
         #ifdef TREE_DROP
           twig = cut.z > 0.5 && vTreeNeedle < 0.5;
         #endif
@@ -104,8 +104,8 @@ export function trees(st: Stage) {
         // the chokecherry's purple is so dark that it took no light; crabapples and rowan berries stay green until the leaves turn
         if (lifeBase.r > lifeBase.g) diffuseColor.rgb = lifeIsFruit(lifeBase) > 0.5 ? mix(vec3(0.13, 0.19, 0.05), diffuseColor.rgb, min(1.0, 3.0 * lifeGold)) : diffuseColor.rgb * vec3(1.2, 1.35, 1.4) + 0.008;
         float g = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-        diffuseColor.rgb = mix(vec3(g), diffuseColor.rgb, vTreeNeedle > 0.5 ? 0.65 : 0.78) * (vTreeNeedle > 0.5 ? 0.75 : 1.0) * mix(vec3(0.85, 0.92, 0.88), vec3(1.25, 1.1, 0.85), vTreeSeed);
-        leafShade = mix(0.65, 1.4, tone) * mix(0.55, 1.2, vSpray.w) * mix(0.6, 1.4, smoothstep(${noiseAt(0.01)}, ${noiseAt(0.99)}, lifeN(vTreeP.xz * 0.11 + vTreeP.y * vec2(0.07, 0.09) + vTreeSeed * 7.0).r)); // boughs in and out of the light
+        diffuseColor.rgb = mix(vec3(g), diffuseColor.rgb, vTreeNeedle > 0.5 ? 0.65 : 0.78) * (vTreeNeedle > 0.5 ? 0.75 : 1.0) * mix(vec3(0.9, 0.95, 0.92), vec3(1.12, 1.05, 0.9), vTreeSeed);
+        leafShade = (hull ? 0.38 : 1.0) * mix(0.8, 1.2, tone) * mix(0.6, 1.2, vSpray.w) * mix(0.6, 1.4, smoothstep(${noiseAt(0.01)}, ${noiseAt(0.99)}, lifeN(vTreeP.xz * 0.11 + vTreeP.y * vec2(0.07, 0.09) + vTreeSeed * 7.0).r)); // boughs in and out of the light
       }
       float fruit = lifeIsFruit(lifeBase);
       if (lifeTreeOn > 0.0 && max(lifeIsLeaf(lifeBase), fruit) > 0.5) {
