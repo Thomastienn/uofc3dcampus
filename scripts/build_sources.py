@@ -227,6 +227,10 @@ def other():
         row("City of Calgary Open Data, air quality near real time", "https://data.calgary.ca/d/g9s5-qhu5", ["Air quality near campus"],
             "viewer/src/warnings/read.ts", OGL_CALGARY, "live"),
         row("Open-Meteo", "https://open-meteo.com/", ["Weather"], "viewer/src/life/weather.ts", "CC BY 4.0", "live"),
+        row("Minish Lab, potion-base-32M (distilled from BAAI bge-base-en-v1.5)", "https://huggingface.co/minishlab/potion-base-32M",
+            ["What words mean, for search"], "scripts/fetch_word_vectors.py", "MIT", "2026-12-26"),
+        row("wordfreq (Robyn Speer)", "https://github.com/rspeer/wordfreq", ["The most common English words, for search"],
+            "scripts/fetch_word_vectors.py", "CC BY-SA 4.0", "2026-12-26"),
         *(row(name, url, ["Offices of the instructors the class search names"], "scripts/fetch_instructor_offices.py",
               fetched=min(o["read"] for o in load("instructor_offices.json").values()))
           for name, url in (("UCalgary Profiles", "https://profiles.ucalgary.ca/people-directory"),

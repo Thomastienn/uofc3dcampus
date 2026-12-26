@@ -1791,6 +1791,26 @@
    "fetched": "live"
   },
   {
+   "name": "Minish Lab, potion-base-32M (distilled from BAAI bge-base-en-v1.5)",
+   "url": "https://huggingface.co/minishlab/potion-base-32M",
+   "gives": [
+    "What words mean, for search"
+   ],
+   "script": "scripts/fetch_word_vectors.py",
+   "licence": "MIT",
+   "fetched": "2026-12-26"
+  },
+  {
+   "name": "wordfreq (Robyn Speer)",
+   "url": "https://github.com/rspeer/wordfreq",
+   "gives": [
+    "The most common English words, for search"
+   ],
+   "script": "scripts/fetch_word_vectors.py",
+   "licence": "CC BY-SA 4.0",
+   "fetched": "2026-12-26"
+  },
+  {
    "name": "UCalgary Profiles",
    "url": "https://profiles.ucalgary.ca/people-directory",
    "gives": [
