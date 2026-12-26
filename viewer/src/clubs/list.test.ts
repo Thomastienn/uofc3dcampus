@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { clubRows, current, findClubs, monthText, type ClubsFile } from "./list.ts";
+import { byLetter, clubRows, current, findClubs, shortName, type ClubsFile } from "./list.ts";
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../data/${f}`, import.meta.url), "utf8"));
 const file: ClubsFile = read("clubs.json"), clubs = file.clubs;
@@ -35,4 +35,16 @@ test("every room a club is given is a club's place", () => {
   for (const p of given) assert.ok(places.has(p), p);
 });
 
-test("a month is said in words", () => assert.equal(monthText("2026-09"), "September 2026"));
+test("a row says what tells the club from the others", () => {
+  const short = { "University of Calgary Chess Club": "Chess Club", "UCalgary Sleep Club": "Sleep Club", "U of C Badminton Club": "Badminton Club", "UofC panhellenic Association": "Panhellenic Association",
+    "Computer Science Undergraduate Society (CSUS)": "Computer Science Undergraduate Society", "Kula Ring (anthropology club)": "Kula Ring (anthropology club)", UCMAP: "UCMAP" };
+  for (const [name, want] of Object.entries(short)) assert.equal(shortName(name), want);
+  assert.ok(clubs.every((c) => shortName(c.name).length > 1));
+});
+
+test("the alphabet's list has every club once, a letter's rows in order", () => {
+  const rows = clubs.map((c) => ({ short: shortName(c.name) })), all = byLetter(rows);
+  assert.equal(all.flatMap(([, rs]) => rs).length, clubs.length);
+  assert.deepEqual(byLetter(["beta", "École", "Alpha", "3D Print", "Edge"].map((short) => ({ short }))).map(([l, rs]) => [l, ...rs.map((r) => r.short)]),
+    [["#", "3D Print"], ["A", "Alpha"], ["B", "beta"], ["E", "École", "Edge"]]);
+});

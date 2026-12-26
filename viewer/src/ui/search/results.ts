@@ -1,4 +1,5 @@
 // What the search list says, pure so it can be tested (SearchBar.tsx).
+import { roomText, shortName } from "../../clubs/list.ts";
 import { cutAway } from "../../map/places/cards/cutAway.ts";
 import { words } from "../../map/places/match.ts";
 import type { Spot } from "../store.ts";
@@ -20,11 +21,12 @@ export function aboveSubject(code: string, names: string[][]): number {
 }
 
 /** What a row says of a place in a list of its own kind (ShownPanel.tsx). The kind goes where every such place in the list has
- *  the same ("Café"): the list's name or the row's icon says it. A washroom goes by whose it is, then its room and floor. */
+ *  the same ("Café"): the list's name or the row's icon says it. A club has its room alone: its card says the rest. A washroom goes by whose it is, then its room and floor. */
 export function rowWords(spots: Spot[]): (s: Spot) => { label?: string; sub?: string } {
   const kindOf = (sub: string) => sub.split(" · ")[0], kinds = new Map<string, Set<string>>();
   for (const s of spots) if ("kind" in s) kinds.set(s.kind, (kinds.get(s.kind) ?? new Set()).add(kindOf(s.sub)));
   return (s) => {
+    if ("kind" in s && s.kind === "club") return { label: shortName(s.name), sub: [roomText(s), cutAway(s.sub).away].filter(Boolean).join(" · ") };
     if ("kind" in s) return kinds.get(s.kind)!.size === 1 && s.sub.includes(" · ") ? { sub: s.sub.slice(kindOf(s.sub).length + 3) } : {};
     if (!/washroom/i.test(s.note ?? "")) return {};
     const { sub: whose, away } = cutAway(s.note!);

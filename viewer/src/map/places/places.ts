@@ -53,7 +53,8 @@ export function placeRef(p: Place): PoiRef {
     : [p.b, rough ? "floor and exact spot not known" : p.b || !p.osm ? "floor not known" : undefined]; // in no building: likely outdoors, but OSM does not say
   const a = p.kind === "study" ? p.attrs : undefined, type = String(a?.NOTES ?? "").trim(), seats = a?.CAPACITY;
   const facts = [type !== p.name && type, seats != null && `${seats} ${seats === 1 ? "seat" : "seats"}`];
-  return { kind: p.kind, name: p.name, sub: [label, access, ...facts, p.note, siteOf(p.b), ...where].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source,
+  const at = [siteOf(p.b), ...where]; // a club's before its note: a row cuts the end, and its room is what is asked for
+  return { kind: p.kind, name: p.name, sub: [label, access, ...facts, ...(p.kind === "club" ? [...at, p.note] : [p.note, ...at])].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source,
     ...(rough && p.b && { within: p.b }), ...(!rough && p.room && { room: p.room }) };
 }
 

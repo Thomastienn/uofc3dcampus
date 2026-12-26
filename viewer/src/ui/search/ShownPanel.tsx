@@ -41,7 +41,7 @@ export function ShownPanel({ shown: { q, spots, open, best } }: { shown: NonNull
     const states = spots.map((x) => openAt(x, at).state);
     return [spots.filter((_, i) => states[i] === "open"), states.some((x) => x !== "unknown")];
   }, [spots, facts, dining, osm, leaveAt, hours]);
-  const clubs = spots.every((x) => "kind" in x && x.kind === "club"); // only their building's hours are known, not when someone is in
+  const clubs = spots.every((x) => "kind" in x && x.kind === "club"); // only their building's hours are known, not when someone is in: no word of them
   return (
     <VStack gap={2}>
       <VStack gap={2} data-peek>
@@ -54,7 +54,7 @@ export function ShownPanel({ shown: { q, spots, open, best } }: { shown: NonNull
         {listed.slice(0, more).map((x, i) => {
           const own = openAt(x, at), said = "kind" in x ? own : { ...own, building: false }; // a washroom has no hours but its building's
           return <SpotItem key={spotKey(x)} r={x} {...words(x)} data-peek={i === Math.min(PEEK, listed.length - 1) ? "open" : undefined}
-            status={said.state !== "unknown" && <OpenNow open={said} at={at} />} onPick={() => (notePlaces([x]), actions.pickRoom(x))} />;
+            status={!clubs && said.state !== "unknown" && <OpenNow open={said} at={at} />} onPick={() => (notePlaces([x]), actions.pickRoom(x))} />;
         })}
       </List>
       {!listed.length && <Text color="secondary" data-peek="open">None is open now.</Text>}
