@@ -18,7 +18,7 @@ export const FAR = 2;
 /** m: a Calgary lane, and both gutters (osmGround.ts). */
 const LANE = 3.5, GUTTER = 1;
 
-/** data: texels of 4 numbers, `wide` a row. First the cells of 1 m from x0, z0, a block of 2 x 2 a texel, cols x rows blocks: 0, or how many
+/** data: texels of 4 numbers, `wide` a row. First the cells of 1 m from x0, z0, a block of 2 x 2 a texel, cols x rows blocks (cols a multiple of 4, so that no claim breaks over two rows): 0, or how many
  *  claims there are (4 bits) and above that the claim, if one, or else where their list starts. Then from row `rows` on, counted through:
  *  4 texels a claim (runs.ts nums as float bits, then flags, sRGB, lanes or an area's mm under where paths are drawn, its run) and the lists, a texel each: the claim and, for an
  *  area, the distance to its edge at the cell's four corners. road: the first claim of the roads and lots, which come after all slabs. */
@@ -92,7 +92,7 @@ export function* frames(laid: Laid): Steps<Frames | undefined> {
   let [ax, az, bx, bz] = [R, R, -R, -R];
   for (const r of all) for (let i = 0; i < r.length; i += 2) (ax = Math.min(ax, r[i] - 9)), (bx = Math.max(bx, r[i] + 9)), (az = Math.min(az, r[i + 1] - 9)), (bz = Math.max(bz, r[i + 1] + 9));
   if (ax >= bx) return undefined;
-  const x0 = Math.floor(Math.max(ax, -R)), z0 = Math.floor(Math.max(az, -R)), cols = Math.ceil((Math.min(bx, R) - x0) / 2), rows = Math.ceil((Math.min(bz, R) - z0) / 2), w = 2 * cols, h = 2 * rows;
+  const x0 = Math.floor(Math.max(ax, -R)), z0 = Math.floor(Math.max(az, -R)), cols = 4 * Math.ceil((Math.min(bx, R) - x0) / 8), rows = Math.ceil((Math.min(bz, R) - z0) / 2), w = 2 * cols, h = 2 * rows;
   const list = claims(laid, [x0, z0, x0 + w, z0 + h]), cells = new Map<number, number[]>(), full = new Uint8Array(w * h), some = new Uint8Array(w * h);
   /** Cells the claim comes within m of; `whole`: it takes all of the cell and that rim. */
   const each = (c: Claim, m: number, f: (k: number, whole: boolean) => void) => {

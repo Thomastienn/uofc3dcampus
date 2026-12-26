@@ -158,13 +158,16 @@ export function grass(st: Stage) {
       float asphalt = lifeAsphalt(lifeBase);
       #ifdef LIT
       float close = 1.0 - smoothstep(60.0, 160.0, lifeFar), slab = lifeIsSlab(lifeBase);
+      float laidTone = 1.0, slabLow = 0.0; // worked out here, as a claim held through the aerial below is slow
       LifeClaim claim;
-      bool small = false;
-      if (close > 0.0 && asphalt < 0.5 && lifeLaid(p, normalize(vLifeW - cameraPosition), lifeBase, slab > 0.5, claim, small)) {
+      bool small;
+      if (close > 0.0 && lifeLaid(p, normalize(vLifeW - cameraPosition), lifeBase, slab > 0.5, asphalt > 0.5, claim, small)) {
         // where paths lie over each other one of them has the ground: its slabs and its colour
         slab = 1.0;
         if (claim.more.y > 0u) diffuseColor.rgb = mix(diffuseColor.rgb, lifeFill(claim), close);
-      }
+        laidTone = lifeSlabs(claim, p, lifeDx, lifeDy, close, small, lifeSlope);
+        slabLow = 0.05 * (lifeTileHash(floor(claim.uv) + 3.3) - 0.5) - 0.02; // each lies a little higher or lower than the next
+      } else if (close > 0.0 && lifeIsTar(lifeBase) > 0.5) laidTone = mix(1.0, 0.64 * lifeUsed(claim, p, max(length(lifeDx), length(lifeDy))), close);
       #endif
       vec3 paving = diffuseColor.rgb * mix(vec3(0.74, 0.72, 0.68), vec3(0.37, 0.36, 0.34), asphalt);
       #ifdef LIT
@@ -190,10 +193,10 @@ export function grass(st: Stage) {
       }
       #ifdef LIT
       if (slab > 0.5) {
-        if (close > 0.0) lifeSlabs(claim, p, lifeDx, lifeDy, close, small, diffuseColor.rgb, lifeSlope);
+        diffuseColor.rgb *= laidTone;
       } else if (tar > 0.5) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.01, 1.0, 0.97), 0.6 * close); // aged binder is grey
-        if (close > 0.0) diffuseColor.rgb *= mix(1.0, 0.64 * lifeUsed(p, max(length(lifeDx), length(lifeDy)), lifeAsphalt(lifeBase) > 0.5), close);
+        diffuseColor.rgb *= laidTone;
         if (lifeFar < 80.0) lifeTarmac(p, 1.0 - smoothstep(45.0, 80.0, lifeFar), diffuseColor.rgb, lifeSlope);
       } else if (paint > 0.5) {
         if (lifeIsWorn(lifeBase) > 0.5 && lifeFar < 80.0) lifeWornPaint(p, 1.0 - smoothstep(45.0, 80.0, lifeFar), diffuseColor.rgb, lifeSlope);
@@ -221,9 +224,7 @@ export function grass(st: Stage) {
       diffuseColor.rgb = cfSatLit(diffuseColor.rgb);
       #ifdef LIT
       if (lifeSoaked > 0.0) {
-        // tyres press the asphalt down a little along each lane, and slabs lie a little higher or lower than the next
-        float low = slab > 0.5 ? 0.05 * (lifeTileHash(floor(claim.uv) + 3.3) - 0.5) - 0.02 : 0.0;
-        lifeMirrored = lifeWetted(p, normalize(vLifeW - cameraPosition), slab > 0.5 ? 0.85 : asphalt > 0.5 ? 1.0 : paint > 0.5 ? 0.9 : 0.3, low, lifeFar, lifePx, diffuseColor.rgb, lifeSlope);
+        lifeMirrored = lifeWetted(p, normalize(vLifeW - cameraPosition), slab > 0.5 ? 0.85 : asphalt > 0.5 ? 1.0 : paint > 0.5 ? 0.9 : 0.3, slabLow, lifeFar, lifePx, diffuseColor.rgb, lifeSlope);
       }
       #ifdef LIFE_SNOW
       lifeMirrored *= 1.0 - lifeSnowK, lifeSlope *= 1.0 - lifeSnowK;

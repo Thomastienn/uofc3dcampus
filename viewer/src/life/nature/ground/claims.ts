@@ -8,9 +8,9 @@ uniform vec4 lifeFrameBox; // min x, min z, blocks of 2 x 2 m along x and z (0: 
 uniform float lifeFrameRoads; // the first claim that is a road's or a lot's
 // uv: slabs, or metres on a road; a, b: the gradients of u and v; edge: m to the next claim; n: how far v goes; more: its flags, colour, lanes, run
 struct LifeClaim { vec2 uv, a, b; float edge, n; uvec4 more; };
-uvec4 lifeFrameAt(uint i) {
-  uint w = uint(lifeFrameBox.z);
-  return texelFetch(lifeFrames, ivec2(i % w, uint(lifeFrameBox.w) + i / w), 0);
+ivec2 lifeFrameAt(uint i) {
+  float row = floor((float(i) + 0.5) / lifeFrameBox.z); // whole numbers divide slowly; exact up to some millions
+  return ivec2(float(i) - row * lifeFrameBox.z, lifeFrameBox.w + row);
 }
 // the first claim on p of its kind (${ROAD}: roads and lots, 0: slabs); false: nobody's, c is then on the campus grid
 bool lifeClaim(vec2 p, uint kind, out LifeClaim c) {
@@ -22,11 +22,13 @@ bool lifeClaim(vec2 p, uint kind, out LifeClaim c) {
   list >>= 4;
   bool any = false;
   for (uint i = 0u; i < n; i++) {
-    uvec4 l = n == 1u ? uvec4(list, 0u, 0u, 0u) : lifeFrameAt(list + i);
+    uvec4 l = uvec4(list, 0u, 0u, 0u);
+    if (n > 1u) l = texelFetch(lifeFrames, lifeFrameAt(list + i), 0);
     if ((float(l.x) >= lifeFrameRoads) != (kind == ${ROAD}u)) continue;
-    uvec4 more = lifeFrameAt(4u * l.x + 3u);
     any = true;
-    vec4 f0 = uintBitsToFloat(lifeFrameAt(4u * l.x)), f1 = uintBitsToFloat(lifeFrameAt(4u * l.x + 1u)), f2 = uintBitsToFloat(lifeFrameAt(4u * l.x + 2u));
+    ivec2 o = lifeFrameAt(4u * l.x);
+    uvec4 more = texelFetch(lifeFrames, o + ivec2(3, 0), 0);
+    vec4 f0 = uintBitsToFloat(texelFetch(lifeFrames, o, 0)), f1 = uintBitsToFloat(texelFetch(lifeFrames, o + ivec2(1, 0), 0)), f2 = uintBitsToFloat(texelFetch(lifeFrames, o + ivec2(2, 0), 0));
     vec2 to = vec2(f0.w, f1.x);
     float s = dot(to, p) + f1.y;
     c.uv = vec2((dot(f0.xy, p) + f0.z) / s, dot(f1.zw, p) + f2.x);

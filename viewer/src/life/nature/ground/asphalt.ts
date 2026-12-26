@@ -9,16 +9,14 @@ import { TILE } from "./relief.ts";
 const ROAD = [16, 8, 0].map((s) => toLinear(((MAP_KINDS.road.color >> s) & 255) / 255).toFixed(4)).join(", ");
 
 export const ASPHALT_GLSL = `
-float lifeBump(float x) { return exp(-x * x); }
-// how used the road is at p, over metres: what its tone is multiplied by. px: m a pixel
-float lifeUsed(vec2 p, float px, bool road) {
+float lifeBump(float x) { x = max(0.0, 1.0 - 0.36 * x * x); return x * x; } // near enough exp(-x * x), and cheaper
+// how used the asphalt is at p, over metres: what its tone is multiplied by. s: the road's claim, if it is one's; px: m a pixel
+float lifeUsed(LifeClaim s, vec2 p, float px) {
   // worn and patched over metres, softly: hard blotches read as mould
-  vec2 few = lifeN(mat2(0.28, -0.96, 0.96, 0.28) * p / 14.0).rg, mid = lifeN(mat2(0.6, -0.8, 0.8, 0.6) * p / 4.7).rg - 0.5;
-  float tone = 0.8 + 0.3 * (lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 47.0).r + 0.7 * few.g - 0.85) + 0.16 * mid.r + 0.1 * (few.r - 0.5 + 0.6 * mid.g);
-  LifeClaim s;
-  if (!road || !lifeClaim(p, ${OF_ROAD}u, s)) return tone;
-  vec2 along = lifeN(vec2(s.uv.x / 31.0, float(s.more.w % 97u) * 0.37)).rg; // nobody drives dead straight, nor wears all of it alike
-  float wander = along.x - 0.5;
+  vec2 few = lifeN(mat2(0.28, -0.96, 0.96, 0.28) * p / 23.0).rg - 0.5, mid = lifeN(mat2(0.6, -0.8, 0.8, 0.6) * p / 4.7).rg - 0.5;
+  float tone = 0.8 + 0.28 * few.r + 0.16 * few.g + 0.16 * mid.r + 0.06 * mid.g;
+  if ((s.more.x & ${OF_ROAD}u) == 0u) return tone;
+  float wander = few.r, much = few.g + 0.5; // nobody drives dead straight, nor wears all of it alike
   if ((s.more.x & ${AREA}u) != 0u) {
     // a lot: double rows of stalls 11 m deep, 7 m between them, as the cars were set out (osmGround.ts park())
     float q = mod(s.uv.y, 18.0), side = q < 5.5 ? 2.0 : 9.0, x = abs(q - 14.5 + wander), stall = floor(s.uv.x / 2.7);
@@ -27,17 +25,14 @@ float lifeUsed(vec2 p, float px, bool road) {
     return tone * (1.0 - 0.2 * h.x * h.x * step(q, 11.0) * exp(-dot(d, d) / 0.5));
   }
   float lanes = float(s.more.z), wide = (s.n - 1.0) / lanes, at = (s.uv.y - 0.5) / wide, lane = clamp(floor(at), 0.0, lanes - 1.0), x = (at - lane - 0.5) * wide;
-  float seed = lane + float(s.more.w % 977u) * 3.1, mine = smoothstep(0.0, 1.0, s.edge); // where another road takes over, its lanes fade
+  float seed = lane + float(s.more.w & 1023u) * 3.1, mine = smoothstep(0.0, 1.0, s.edge); // where another road takes over, its lanes fade
   float drift = abs(x + 0.35 * wander);
-  tone *= 1.0 + mine * (0.08 * lifeBump(drift / 0.45) - 0.13 * (0.7 + 1.2 * along.y) * lifeBump((drift - 0.86) / 0.34));
-  tone *= 1.0 - 0.13 * mine * lifeBump(x / 0.3) * smoothstep(0.5, 0.75, along.y); // drips along the middle
-  // passes of the paver, a lane wide and some 60 m long
-  float pass = s.uv.x / 60.0 + lifeTileHash(vec2(seed, 3.0));
-  tone *= 1.0 + 0.09 * mine * (lifeTileHash(vec2(floor(pass), seed)) - 0.5);
-  vec2 seam = vec2(min(at - lane, lane + 1.0 - at) * wide + 0.02 * mid.r, min(fract(pass), 1.0 - fract(pass)) * 60.0);
-  if (at < 0.1 || at > lanes - 0.1) seam.x = 1.0; // the kerb is no seam
-  vec2 line = clamp((0.009 + 0.5 * px - seam) / px, 0.0, 1.0) * min(1.0, 0.018 / px);
-  return tone * (1.0 - 0.3 * mine * max(line.x, line.y));
+  tone *= 1.0 + mine * (0.08 * lifeBump(drift / 0.45) - 0.13 * (0.7 + 1.2 * much) * lifeBump((drift - 0.86) / 0.34));
+  tone *= 1.0 - 0.13 * mine * lifeBump(x / 0.3) * smoothstep(0.5, 0.75, much); // drips along the middle
+  // each pass of the paver, a lane wide, has its own tone, and a seam beside it but not at the kerb
+  tone *= 1.0 + 0.09 * mine * (lifeTileHash(vec2(seed, 3.0)) - 0.5);
+  float seam = at < 0.1 || at > lanes - 0.1 ? 1.0 : min(at - lane, lane + 1.0 - at) * wide + 0.02 * mid.r;
+  return tone * (1.0 - 0.3 * mine * clamp((0.009 + 0.5 * px - seam) / px, 0.0, 1.0) * min(1.0, 0.018 / px));
 }
 // c as asphalt at p, t the ground's slope; k 1 near the eye to 0 far off
 vec4 lifeStones(vec2 p) { return texture(lifeRelief, vec3(mat2(0.96, 0.28, -0.28, 0.96) * p / ${TILE.stones.toFixed(1)}, 0.0)); }
