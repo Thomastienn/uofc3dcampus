@@ -13,7 +13,7 @@ export const HALF = 40;
 const SIZE = 1024, STEP = 10;
 /** Layers of what each of the two passes draws. */
 const FILLS = 6, OVER = 7;
-const TRUNK = 0.7; // m across
+const TRUNK = 1.1; // m across, the roots with it
 const lin = (hex: number) => [hex >> 16, (hex >> 8) & 255, hex & 255].map((v) => toLinear(v / 255).toFixed(4)).join(", ");
 
 /** r 1 on a lawn, g its height over the box's, b its tone beside plain grass. A pitch has the colour of one whether its turf is real, so

@@ -58,7 +58,7 @@ vBlade = vec3(0.0); vBladeUp = vec3(0.0, 1.0, 0.0); vThin = 0.0;
       vec4 there = blMap(vec2(to.x, 1.0 - to.y), 0.0);
       if (there.r > 0.5) p = q, at = there;
     }
-    float foot = smoothstep(0.03, 0.35, round.a) * (1.0 - at.a);
+    float foot = smoothstep(0.02, 0.25, round.a);
     float edge = max(smoothstep(0.03, 0.45, bare), foot);
     keep *= 1.0 + 1.5 * edge; // some are kept for the edges
     float grown = flower ? 1.0 : smoothstep(0.0, 0.45, 1.0 - rank / max(keep, 1e-4)) * (rank < ${LAYERS[0].to} ? 1.0 : near);
