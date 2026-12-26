@@ -60,8 +60,9 @@ need a change in `city/`. Detail by distance for buildings (6) was not needed to
 **Known flaws.** What the panes mirror, and the rooms behind them, are invented. Thin wires and railings thin out while the camera moves. In
 Explore 3D the eye does not rise with a kerb's bank (up to 30 cm). Four bus stops stand 4 to 12 cm too low. Sports pitches have no blades.
 
-**Memory.** On High the graphics memory in use grows from about 530 to 660 MB (measured on a 1600 x 900 screen). After a change from High to
-Low about 30 MB of that stays, a third of it the clouds, which Low shows too. Pages with `?dev` hold far more, as they also draw every floor.
+**Memory.** On High the graphics memory in use grows from about 530 to 670 MB on a 1600 x 900 screen (measured, but for the last 11 MB, the
+outlines of the paving, which are worked out). After a change from High to Low about 30 MB of that stays, a third of it the clouds, which Low
+shows too. Pages with `?dev` hold far more, as they also draw every floor.
 
 **Time.** All of it together, against `main` on the same laptop chip (Intel Iris Xe, 1600 x 900, `frame-time.mjs`, median of 5 rounds):
 
