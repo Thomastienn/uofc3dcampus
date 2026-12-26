@@ -52,7 +52,7 @@ vBlade = vec3(0.0); vBladeUp = vec3(0.0, 1.0, 0.0); vThin = 0.0;
     bool lawn = at.r > 0.5 && blMap(uv, 3.6).a < 0.8;
     float bare = 1.0 - round.r;
     vec2 past = vec2(0.0); // the way to the paving
-    if (lawn && bare > 0.04) {
+    if (lawn && bare > (rank < ${LAYERS[0].to} ? 0.2 : 0.04)) {
       past = vec2(round.r - blMap(uv + vec2(0.003, 0.0), 2.6).r, blMap(uv + vec2(0.0, 0.003), 2.6).r - round.r);
       past /= max(length(past), 1e-4);
     }
