@@ -1,8 +1,16 @@
 // The room behind a pane, on High, drawn in the shader: the eye's ray goes on into a box as wide as the room and as high as the storey
 // (spaces.ts), and what it meets there shows, so desks, ceiling lights and the back wall shift as the eye moves. Dark by day, lit at night.
 
-export const ROOM = `
+/** At dusk the rooms light up one by one, from when the sun is about 2 degrees up to when it is 5 under; by dawn they go out the same way. */
+export const SWITCH = `
+/** How lit a room is, 0..1, by its own number h, 0..1. */
+float cfSwitched(float h, float night) { return smoothstep(-0.01, 0.01, night - mix(0.3, 0.95, h)); }
+/** The share of all rooms that are lit. */
+float cfAwake(float night) { return clamp((night - 0.3) / 0.65, 0.0, 1.0); }`;
+
+export const ROOM = `${SWITCH}
 float cfH(vec2 c) { return lifeTileHash(c + 0.5); }
+float cfRoomLit(vec2 id, float night) { return cfSwitched(cfH(id * 255.0 + 151.0), night); }
 /** How much of a pixel px wide is inside an edge at distance d (positive: inside). */
 float cfAA(float d, float px) { return clamp(d / max(px, 1e-4) + 0.5, 0.0, 1.0); }
 /** What shows behind the glass: glow, the light that comes back out by itself, and sunny, the colour the sun lights as it does the glass.
@@ -13,7 +21,7 @@ void cfRoom(vec2 f, vec2 S, vec3 r, vec3 s, vec2 id, float px, vec3 sky, float n
   float deep = 4.5 + 4.0 * a, top = S.y - 0.45;
   // most of a storey goes together at night; by day half the lights are on, and hardly show
   float busy = smoothstep(0.25, 0.75, id.y), on = a < mix(0.45, 0.95, busy) ? mix(0.62, 0.85, busy) + 0.15 * b : a > 0.96 ? 0.08 : 0.3;
-  vec3 lamp = mix(vec3(1.0, 0.6, 0.26), vec3(1.0, 0.76, 0.46), 0.3 + 0.7 * b) * on * 1.9 * night + vec3(1.0, 0.93, 0.8) * step(0.45, c) * 0.16 * (1.0 - night);
+  vec3 lamp = mix(vec3(1.0, 0.6, 0.26), vec3(1.0, 0.76, 0.46), 0.3 + 0.7 * b) * on * 1.9 * cfRoomLit(id, night) + vec3(1.0, 0.93, 0.8) * step(0.45, c) * 0.16 * (1.0 - night);
   r.z = max(r.z, 0.04);
   vec3 inv = 1.0 / max(abs(r), 1e-4);
   vec3 far = vec3(r.x > 0.0 ? S.x - f.x : f.x, r.y > 0.0 ? max(top - f.y, 0.0) : max(f.y - 0.1, 0.0), deep) * inv;
@@ -62,7 +70,7 @@ void cfRoom(vec2 f, vec2 S, vec3 r, vec3 s, vec2 id, float px, vec3 sky, float n
   sunny = s.z > 0.05 ? col * sunk * cfAA(top - 0.4 - from.y, 0.1) * cfAA(from.y - 0.4, 0.1) * cfAA(min(from.x, S.x - from.x) - 0.1, 0.1) : vec3(0.0);
   // from afar a room is one even light, and a wall of them their mean, so nothing shimmers
   float afar = smoothstep(0.15, 0.6, px);
-  glow = mix(glow, sky * 0.07 + mix(lamp * 0.42, vec3(1.0, 0.7, 0.38) * 0.55 * night, smoothstep(1.2, 4.0, px)), afar), sunny = mix(sunny, vec3(0.05), afar);
+  glow = mix(glow, sky * 0.07 + mix(lamp * 0.42, vec3(1.0, 0.7, 0.38) * 0.55 * cfAwake(night), smoothstep(1.2, 4.0, px)), afar), sunny = mix(sunny, vec3(0.05), afar);
   // over the ceiling: the slab's edge
   float slab = cfAA(f.y - top, px);
   glow = mix(glow, sky * 0.05 + lamp * 0.05, slab), sunny *= 1.0 - slab;

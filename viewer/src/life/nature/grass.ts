@@ -167,7 +167,7 @@ export function grass(st: Stage) {
         if (claim.more.y > 0u) diffuseColor.rgb = mix(diffuseColor.rgb, lifeFill(claim), close);
         laidTone = lifeSlabs(claim, p, lifeDx, lifeDy, close, small, lifeSlope);
         slabLow = 0.05 * (lifeTileHash(floor(claim.uv) + 3.3) - 0.5) - 0.02; // each lies a little higher or lower than the next
-      } else if (close > 0.0 && lifeIsTar(lifeBase) > 0.5) laidTone = mix(1.0, 0.64 * lifeUsed(claim, p, max(length(lifeDx), length(lifeDy))), close);
+      } else if (close > 0.0 && lifeIsTar(lifeBase) > 0.5) laidTone = mix(1.0, 0.64 * lifeUsed(claim, p, lifeDx, lifeDy), close);
       #endif
       vec3 paving = diffuseColor.rgb * mix(vec3(0.74, 0.72, 0.68), vec3(0.37, 0.36, 0.34), asphalt);
       #ifdef LIT
