@@ -11,12 +11,13 @@ import { afterNormal, fragDecl, world } from "../glsl";
 import { lookDate, onClock, onSurface, patch } from "../hooks";
 import { SAT_GLSL, satUniforms } from "../../map/ground/satellite";
 import { ASPHALT_GLSL } from "./ground/asphalt";
+import { CLAIMS_GLSL } from "./ground/claims";
 import { closeUniforms, loadClose, RELIEF_GLSL } from "./ground/close";
 import { PAVING_GLSL } from "./ground/paving";
 import { TURF_GLSL } from "./ground/turf";
 import { GROUND_GLSL, PAVED_GLSL } from "./kinds";
 
-const CLOSE_GLSL = `#ifdef LIT\n${PAVED_GLSL}${RELIEF_GLSL}${PAVING_GLSL}${ASPHALT_GLSL}${TURF_GLSL}\n#endif`;
+const CLOSE_GLSL = `#ifdef LIT\n${PAVED_GLSL}${RELIEF_GLSL}${CLAIMS_GLSL}${PAVING_GLSL}${ASPHALT_GLSL}${TURF_GLSL}\n#endif`;
 
 /** How much the grass shows 0..1 (0 on very low or with Seasons scenery off); how green it is 0..1 (straw in winter). */
 const grassU = { value: 0 };
@@ -149,9 +150,19 @@ export function grass(st: Stage) {
       vec2 p = vLifeW.xz;
       // the map's pale fills as asphalt and weathered concrete
       float asphalt = lifeAsphalt(lifeBase);
+      #ifdef LIT
+      float close = 1.0 - smoothstep(60.0, 160.0, lifeFar), slab = lifeIsSlab(lifeBase);
+      LifeClaim claim;
+      bool small = false;
+      if (close > 0.0 && lifeLaid(p, normalize(vLifeW - cameraPosition), lifeBase, slab > 0.5, claim, small)) {
+        // where paths lie over each other one of them has the ground: its slabs and its colour
+        slab = 1.0;
+        if (claim.more.y > 0u) diffuseColor.rgb = mix(diffuseColor.rgb, lifeFill(claim), close);
+      }
+      #endif
       vec3 paving = diffuseColor.rgb * mix(vec3(0.74, 0.72, 0.68), vec3(0.37, 0.36, 0.34), asphalt);
       #ifdef LIT
-      float paint = lifeIsPaint(lifeBase), tar = lifeIsTar(lifeBase), slab = lifeIsSlab(lifeBase), close = 1.0 - smoothstep(60.0, 160.0, lifeFar);
+      float paint = lifeIsPaint(lifeBase), tar = slab > 0.5 ? 0.0 : lifeIsTar(lifeBase);
       if (slab > 0.5) paving = mix(paving, vec3(dot(paving, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.98, 0.98, 0.95), 0.6 * close); // poured concrete is grey
       if (tar > asphalt) (asphalt = 1.0, paving = diffuseColor.rgb * vec3(0.31, 0.3, 0.29)); // the paths' asphalt, a paler fill than the roads'
       #endif
@@ -173,7 +184,7 @@ export function grass(st: Stage) {
       }
       #ifdef LIT
       if (slab > 0.5) {
-        if (close > 0.0) lifeSlabs(p, lifeDx, lifeDy, close, lifeIsStones(lifeBase) > 0.5, diffuseColor.rgb, lifeSlope);
+        if (close > 0.0) lifeSlabs(claim, p, lifeDx, lifeDy, close, small, diffuseColor.rgb, lifeSlope);
       } else if (tar > 0.5) {
         diffuseColor.rgb *= 1.0 - 0.35 * close;
         if (lifeFar < 80.0) lifeTarmac(p, 1.0 - smoothstep(45.0, 80.0, lifeFar), diffuseColor.rgb, lifeSlope);
