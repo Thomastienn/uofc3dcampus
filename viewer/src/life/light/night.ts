@@ -8,6 +8,7 @@ import { fragDecl, INSTANCE, world } from "../glsl";
 import { lookDate, onClock, onDressed, onSurface, patch } from "../hooks";
 import { WHOLE } from "./grade";
 import { lampLight, lampU } from "./lampLight";
+import { SWITCH } from "./windows/rooms";
 
 /** How bright a lit room and the ground right under a lamp are, in the scene's light. */
 const WINDOW = "1.9", LAMP = "1.4";
@@ -45,14 +46,17 @@ function lit(m: THREE.Material) {
     if (pane) {
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 cfRoomP;\nflat varying float cfSeed;")
         .replace("#include <project_vertex>", "#include <project_vertex>\n#ifndef CF_PANES\n" + roomVert + "\n#endif");
-      fragDecl(s, `varying vec3 cfRoomP;\nflat varying float cfSeed;${ROOMS}`);
+      fragDecl(s, `varying vec3 cfRoomP;\nflat varying float cfSeed;${ROOMS}\n#ifndef CF_PANES\n${SWITCH}\n#endif`);
       s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
       #ifndef CF_PANES // else glass.ts lights the rooms it draws behind the panes
       if (cfNight > 0.0 && gl_FrontFacing) {
         float cfWin = ${pane};
         vec3 cfN = inverseTransformDirection(nonPerturbedNormal, viewMatrix), cfD = normalize(vLifeW - cameraPosition);
         vec3 cfRoom = rooms(cfRoomP, vec3(cfN.x, -cfN.z, cfN.y), vec3(cfD.x, -cfD.z, cfD.y), cfSeed);
-        totalEmissiveRadiance += cfNight * cfWin * cfRoom * ${WINDOW};
+        // each room as ROOMS cuts them, 5 m wide and 4 high, has its own moment to light up
+        vec2 cfQ = vec2(abs(cfN.z) > abs(cfN.x) * 1.07 ? cfRoomP.x : cfRoomP.y + 500.0, cfRoomP.z) / vec2(5.0, 4.0), cfPx = fwidth(cfQ);
+        float cfOn = mix(cfSwitched(roomHash(vec3(floor(cfQ), cfSeed + 57.0)), cfNight), cfAwake(cfNight), smoothstep(0.25, 0.9, max(cfPx.x, cfPx.y)));
+        totalEmissiveRadiance += cfOn * cfWin * cfRoom * ${WINDOW};
       }
       #endif`);
     }
