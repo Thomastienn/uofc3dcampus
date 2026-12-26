@@ -16,7 +16,7 @@ float lifeBump(float x) { x = max(0.0, 1.0 - 0.36 * x * x); return x * x; } // n
 float lifeCracks(float u, float v, float every, float seed, vec2 bend, float px) {
   float cell = floor(u / every), h = lifeTileHash(vec2(cell, seed)), h2 = lifeTileHash(vec2(seed + 5.0, cell));
   float d = abs(u - (cell + 0.3 + 0.4 * h) * every + bend.x + 0.4 * bend.y);
-  float there = step(0.2, h2) * smoothstep(0.0, 0.3, abs(v - 14.0 * (h2 - 0.5)) - 1.6 * h); // now and then it breaks off for a bit
+  float there = step(0.2, h2) * smoothstep(0.0, 0.3, abs(mod(v + 40.0 * h2, 14.0 + 12.0 * h) - 7.0) - 3.0 * h); // it breaks off for a bit, again and again
   return 1.0 - there * (h2 > 0.45 ? 0.62 * lifeLine(d, 0.03 + 0.08 * abs(bend.y), px) : 0.7 * lifeLine(d, 0.007, px));
 }
 // m one pixel covers along the unit vector g; dx, dy: p's step to the next pixel
@@ -28,7 +28,11 @@ float lifeUsed(LifeClaim s, vec2 p, vec2 dx, vec2 dy) {
   vec2 few = lifeN(mat2(0.28, -0.96, 0.96, 0.28) * p / 23.0).rg - 0.5, mid = lifeN(mat2(0.6, -0.8, 0.8, 0.6) * p / 4.7).rg - 0.5;
   float tone = 0.8 + 0.28 * few.r + 0.16 * few.g + 0.16 * mid.r + 0.06 * mid.g;
   vec2 bend = vec2(1.6 * mid.g, lifeN(p / 0.9).g - 0.5);
-  if ((s.more.x & ${OF_ROAD}u) == 0u) return tone * lifeCracks(dot(p, vec2(0.8, 0.6)), dot(p, vec2(-0.6, 0.8)), 8.0, 1.0, bend, lifeStride(vec2(0.8, 0.6), dx, dy));
+  if ((s.more.x & ${OF_ROAD}u) == 0u) {
+    // an asphalt path: which way it runs is not known here, so the cracks turn from place to place
+    float u = dot(p, vec2(0.8, 0.6)), v = dot(p, vec2(-0.6, 0.8));
+    return tone * lifeCracks(u + 12.0 * sin(v / 19.0) + 5.0 * sin(u / 23.0), v, 8.0, 1.0, bend, lifeStride(vec2(0.8, 0.6), dx, dy));
+  }
   float wander = few.r, much = few.g + 0.5; // nobody drives dead straight, nor wears all of it alike
   if ((s.more.x & ${AREA}u) != 0u) {
     // a lot: double rows of stalls 11 m deep, 7 m between them, as the cars were set out (osmGround.ts park())

@@ -55,7 +55,8 @@ function lit(m: THREE.Material) {
         vec3 cfRoom = rooms(cfRoomP, vec3(cfN.x, -cfN.z, cfN.y), vec3(cfD.x, -cfD.z, cfD.y), cfSeed);
         // each room as ROOMS cuts them, 5 m wide and 4 high, has its own moment to light up
         vec2 cfQ = vec2(abs(cfN.z) > abs(cfN.x) * 1.07 ? cfRoomP.x : cfRoomP.y + 500.0, cfRoomP.z) / vec2(5.0, 4.0), cfPx = fwidth(cfQ);
-        float cfOn = mix(cfSwitched(roomHash(vec3(floor(cfQ), cfSeed + 57.0)), cfNight), cfAwake(cfNight), smoothstep(0.25, 0.9, max(cfPx.x, cfPx.y)));
+        float cfFew = abs(cfN.y) > 0.75 ? 1.0 : smoothstep(0.25, 0.9, max(cfPx.x, cfPx.y)); // a skylight is over many rooms, and from afar only their mean shows
+        float cfOn = mix(cfSwitched(roomHash(vec3(floor(cfQ), cfSeed + 57.0)), cfNight), cfAwake(cfNight), cfFew);
         totalEmissiveRadiance += cfOn * cfWin * cfRoom * ${WINDOW};
       }
       #endif`);
