@@ -80,7 +80,7 @@ export const nearText = (day: string, today: string) => (day <= addDays(today, N
 
 /** Words that ask for dates as such, those that ask for the ones to act by, and words of a question that say nothing about which. */
 const ASK = new Set(["date", "dates", "deadline", "deadlines", "when"]), ACT = new Set(["deadline", "deadlines"]);
-const ACT_BY = /deadline|last day to|closes/i;
+const ACT_BY = /deadline|last day to|closes/i, A_DAY = /\b(first|last) day\b/i;
 const FILL = new Set(["is", "are", "the", "a", "an", "of", "for", "to", "do", "does", "i", "my", "we", "it", "in", "on", "by", "day", "days", "last", "important", "academic", "university", "what", "next", "have"]);
 /** Alone these name a term or a season, not a date. */
 const SEASON = new Set(["fall", "winter", "spring", "summer"]);
@@ -88,7 +88,7 @@ const FEW = 3;
 
 /** The soonest dates for q. asked: q is about the university's dates, so they list first; "when does the library open" is not. */
 export function findDates(rows: DateRow[], q: string, today: string): { hits: DateRow[]; asked: boolean } {
-  const ws = words(q), asked = ws.some((w) => ASK.has(w)), act = ws.some((w) => ACT.has(w)), terms = ws.filter((w) => !ASK.has(w) && !FILL.has(w));
+  const ws = words(q), asked = ws.some((w) => ASK.has(w)) || A_DAY.test(q), act = ws.some((w) => ACT.has(w)), terms = ws.filter((w) => !ASK.has(w) && !FILL.has(w));
   // a letter or two finds rooms and buildings, not dates
   if (!asked && terms.join("").length < 3) return { hits: [], asked };
   const has = (all: string[], t: string) => all.some((w) => w === t || (t.length > 2 && w.startsWith(t)));
