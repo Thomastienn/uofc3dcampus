@@ -22,8 +22,8 @@ const CHAR_PX = 7.5, CHIP_PX = 30, ROW_PX = 22, FOLD_PX = 26;
  *  twelve washrooms over one stairwell hid the building. A tap on a count goes to where its column opens. */
 const TALL_M = 45, ZOOM_M = 60;
 
-/** A chip's text: a room's name and its floor, or a place's name. */
-export const chipText = (s: Spot) => ("kind" in s ? [s.name] : [spotName(s), s.level]);
+/** A chip's text: a room's name and its floor, or a place's name, a club's short one: "Physics and Astronomy Students' Association (PASA)" is PASA. */
+export const chipText = (s: Spot) => ("kind" in s ? [(s.kind === "club" && /\(([A-Z]+)\)/.exec(s.name)?.[1]) || s.name] : [spotName(s), s.level]);
 
 /** A pin on screen: its point, and its chips' box (w across, h up from the point). */
 interface OnScreen { x: number; y: number; w: number; h: number; tall?: boolean }

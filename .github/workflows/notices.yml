@@ -1,5 +1,5 @@
 name: Building hours and announcements
-# Campus Security's hours list and the university's announcements, on the branch data/notices: the app's server copies the file from there
+# Campus Security's hours list, the university's announcements and the student clubs, on the branch data/notices: the app's server copies the file from there
 on:
   schedule:
     - cron: "41 */3 * * *"
@@ -23,6 +23,7 @@ jobs:
             /scripts/*.py
             /data/campus.json
             /data/hours.json
+            /data/clubs.json
             /.github/requirements.txt
       - name: Start the data branch the first time
         run: |
