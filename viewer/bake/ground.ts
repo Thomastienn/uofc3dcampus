@@ -48,9 +48,9 @@ if (existsSync(DATA + "osm_ground.json")) {
     homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring),
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
     spaces: all.filter((e) => e.line && e.tags?.parking_space === "disabled").map((e) => ({ ring: e.line!, n: Number(e.tags!.capacity) || 1 })) };
-  const { tiles, mouths, paint, upright, heights, trees, treeKinds, cars, marks, props, propY } = bakeOsmGround(doc, land, splitter(paved(doc)));
+  const { fills, mouths, paint, upright, heights, trees, treeKinds, cars, marks, props, propY } = bakeOsmGround(doc, land, splitter(paved(doc)));
   const far = (s: { x: number; z: number }) => Math.hypot(s.x, s.z);
-  const sq = [...squares({ fillPos: tiles.flatMap((t) => t.fillPos), fillCol: tiles.flatMap((t) => t.fillCol) }, land).values()].sort((a, b) => far(a) - far(b));
+  const sq = [...squares(fills, land).values()].sort((a, b) => far(a) - far(b));
   const signals = all.filter((e) => e.at && e.tags?.highway === "traffic_signals").map((e) => e.at!);
   const movers = moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : [], signals, cars);
   const sizes = [

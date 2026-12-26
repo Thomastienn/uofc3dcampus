@@ -61,7 +61,6 @@ const MIN_LOT = 150; // m²
 const PLUG_BOX = [51.0715, 51.0845, -114.1412, -114.1165], PLUG_LOT = 1500; // plug-in posts: main campus lots (fetch_osm.py on_main) of 1500 m² up
 export const TURN_R = 10; // m: a turning circle has no size in OSM; four of them round the campus measure 10 to 11 m on the Esri aerial
 const BARRIER_BOX = [51.068, 51.0845, -114.1412, -114.1165]; // [lat0, lat1, lon0, lon1]: barriers are drawn on the main campus and its edges, not round the far sites
-const TILE = 4000; // m; one batch per tile keeps int16 positions at ~0.12 m over the 35 km the far sites span
 
 // world origin as scripts/build_layout.py (LAT0, LON0, EARTH_R): x east, z south, equirectangular
 const LAT0 = 51.078, LON0 = -114.13, R = 6371008.8, RAD = Math.PI / 180;
@@ -205,15 +204,11 @@ export const colorOf = ({ kind, tags }: { kind: MapKind; tags?: Tags }) => SURFA
 export const lifted = ({ tags }: { tags?: Tags }) => [tags?.bridge, tags?.tunnel, tags?.covered].some((v) => v && v !== "no");
 const middle = (ring: Point[]): Point => [ring.reduce((s, p) => s + p[0], 0) / ring.length, ring.reduce((s, p) => s + p[1], 0) / ring.length];
 
-/** Batches per TILE (by feature start point), y over the ground, the paint and what stands upright on the ground, trees (mergeTrees: LiDAR, OSM and wood scatter) and their kinds,
+/** The fills in the order they lie on each other, y over the ground, the paint and what stands upright on the ground, trees (mergeTrees: LiDAR, OSM and wood scatter) and their kinds,
  *  parked cars (park), markers (marks) and street furniture (props). split: a path's piece off the asphalt and over it (kerb/paved.ts);
  *  the latter go to `mouths`, drawn only while the kerbs are not. */
 export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split?: (ring: Point[]) => { off: Point[][]; over: Point[][] }) {
-  const tiles = new Map<string, Batch>(), mouths = new Batch(identity);
-  const at = ([x, z]: Point) => {
-    const key = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
-    return tiles.get(key) ?? tiles.set(key, new Batch(identity)).get(key)!;
-  };
+  const fills = new Batch(identity), mouths = new Batch(identity);
   const wood: Plant[] = [];
   const lines = doc.lines.map((l) => ({ ...l, pts: l.line.map(project), w: lineWidth(l) }));
   const segs = lines.flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
@@ -221,35 +216,36 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
   for (const a of doc.areas) {
     const rs = a.rings.map((r) => r.map(project));
     const k = MAP_KINDS[a.kind];
-    at(rs[0][0]).fill(rs, k.y, rgb(colorOf(a)));
+    fills.fill(rs, k.y, rgb(colorOf(a)));
     const paving = PAVING[a.osm ?? ""];
-    if (paving) at(rs[0][0]).fill(rs, k.y + 0.01, rgb(paving));
+    if (paving) fills.fill(rs, k.y + 0.01, rgb(paving));
     if (a.kind === "wood") wood.push(...scatter(rs));
     const [lat, lon] = a.rings[0][0], [la0, la1, lo0, lo1] = PLUG_BOX;
     if (a.kind === "parking") cars.push(...park(rs, segs, lat > la0 && lat < la1 && lon > lo0 && lon < lo1 ? plugs : undefined, painted([lat, lon]) ? stalls[stalls.push([]) - 1] : undefined));
   }
-  for (const { pts, w, kind, highway, crossing, tags } of lines) {
+  // the round joins and ends of all ways first (6 corners), their stretches (4) over them: where the surface changes, both ways end straight
+  for (const corners of [6, 4]) for (const { pts, w, kind, highway, crossing, tags } of lines) {
     const k = MAP_KINDS[kind], color = rgb(colorOf({ kind, tags }));
-    const b = at(pts[0]);
     // a crosswalk's footway goes under the road, so its paint shows instead of a path-coloured strip
     const cut = split && kind === "path" && !crossing && !lifted({ tags }) ? split : undefined;
     for (const q of ribbon(pts, w)) {
+      if (q.length !== corners) continue;
       const s = cut?.(q);
-      if (s) s.off.forEach((r) => b.fill([r], k.y, color)), s.over.forEach((r) => mouths.fill([r], k.y, color));
-      else b.fill([q], crossing ? MAP_KINDS.road.y - 0.01 : kind === "rail" && Math.hypot(...pts[0]) < 2500 ? UNDER_BED : k.y, color);
+      if (s) s.off.forEach((r) => fills.fill([r], k.y, color)), s.over.forEach((r) => mouths.fill([r], k.y, color));
+      else fills.fill([q], crossing ? MAP_KINDS.road.y - 0.01 : kind === "rail" && Math.hypot(...pts[0]) < 2500 ? UNDER_BED : k.y, color);
     }
-    if (highway === "steps") for (const q of treads(pts, w)) b.fill([q], k.y + 0.01, rgb(STEP_EDGE));
+    if (highway === "steps" && corners === 4) for (const q of treads(pts, w)) fills.fill([q], k.y + 0.01, rgb(STEP_EDGE));
   }
   const lanes = lines.filter((l) => l.kind === "road").flatMap(({ pts, w, oneway }) => pts.slice(1).map((b, i): Lane => [pts[i], b, w / 2, !!oneway]));
   for (const { at: p, tags } of doc.points ?? []) {
     if (tags.highway !== "turning_circle") continue;
     const c = project(p), l = lines.find((l) => l.kind === "road" && l.pts.some((q) => Math.hypot(q[0] - c[0], q[1] - c[1]) < 0.1));
-    if (l) at(c).fill([Array.from({ length: 20 }, (_, k): Point => [c[0] + TURN_R * Math.cos(k * Math.PI / 10), c[1] + TURN_R * Math.sin(k * Math.PI / 10)])], MAP_KINDS.road.y, rgb(colorOf(l)));
+    if (l) fills.fill([Array.from({ length: 20 }, (_, k): Point => [c[0] + TURN_R * Math.cos(k * Math.PI / 10), c[1] + TURN_R * Math.sin(k * Math.PI / 10)])], MAP_KINDS.road.y, rgb(colorOf(l)));
   }
   const road = roadDetails({ crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
     signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })) }, lanes);
-  const heights = bakeFooting([...tiles.values(), mouths]); // before the paint, a coat no one stands higher on
-  for (const q of road.paint) at(q[0]).fill([q], MAP_KINDS.road.y + 0.01, rgb(TONES.white));
+  const heights = bakeFooting([fills, mouths]); // before the paint, a coat no one stands higher on
+  for (const q of road.paint) fills.fill([q], MAP_KINDS.road.y + 0.01, rgb(TONES.white));
   const paint = new Batch(identity); // lies on the ground already, the fills not (fills/shapes.ts lays them there)
   const near = lines.filter((l) => l.line.some(painted));
   for (const { ring, color, on } of groundPaint({ lanes, stalls, stall: [STALL_W, STALL_D],
@@ -289,6 +285,6 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
   /** The surface each prop stands on, per kind in the order of `props`. */
   const propY = Object.fromEntries(Object.entries(placed).map(([k, v]) => [k, Array.from({ length: v.length / 3 }, (_, i) => footing(heights, v[3 * i], v[3 * i + 1]))]));
   const { stops, ...rest } = marks(doc, segsOf("road"), segsOf("rail"), settle);
-  return { tiles: [...tiles.values()], mouths, paint, upright, heights, trees, treeKinds, cars: clearCars(cars, HATCHED), marks: { ...rest, stops: stops.map((s) => ({ ...s, y: s.y ?? footing(heights, s.x, s.z) })) },
+  return { fills, mouths, paint, upright, heights, trees, treeKinds, cars: clearCars(cars, HATCHED), marks: { ...rest, stops: stops.map((s) => ({ ...s, y: s.y ?? footing(heights, s.x, s.z) })) },
     props: placed, propY };
 }

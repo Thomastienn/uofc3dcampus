@@ -50,7 +50,7 @@ export function layer(tris: { ring: Paths64[number]; color: string }[]): Map<str
   return out;
 }
 
-/** The fills of `flat` (bakeOsmGround tiles, their y over the ground) on the ground, by map square "i,j". */
+/** The fills of `flat` (bakeOsmGround fills, their y over the ground) on the ground, by map square "i,j". */
 export function squares(flat: Soup, ground: Terrain): Map<string, Square> {
   const [ox, oz] = ground.tree ? [ground.tree.x0, ground.tree.z0] : [0, 0], cells = SQUARE / STEP;
   const g = (v: number, o: number) => Math.round((v - o) / STEP);
