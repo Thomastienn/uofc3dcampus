@@ -1,5 +1,5 @@
 {
- "about": "Building sites as they stand, newer than OpenStreetMap and the ground aerial (Esri's of August 2024): read by viewer/bake/ground.ts and kerbs.ts (bare earth, fence, no trees or parked cars) and scripts/fetch_satellite.py (paints them into the aerial). earth (bare ground), roofs, paved (new roads, for the aerial alone), felled (trees gone though the ground is not bare): rings, fence: a line, [lat, lon]. note: the area's own note in amenities.json closed; once the university no longer lists it, redraw or drop the site.",
+ "about": "Building sites as they stand, newer than OpenStreetMap and the ground aerial (Esri's of August 2024): read by viewer/bake/ground.ts and kerbs.ts (bare earth, fence, no trees or parked cars) and scripts/fetch_satellite.py (paints them into the aerial). earth (bare ground), roofs, paved (new roads, for the aerial alone), felled (trees gone though the ground is not bare): rings, fence: a line, [lat, lon]. floor: its ground floor, metres above the datum of terrain.json, which scripts/fetch_terrain.py levels the 2020 ground under the roofs to. note: the area's own note in amenities.json closed; once the university no longer lists it, redraw or drop the site.",
  "seen": "The City of Calgary's aerial of 16-18 September 2026 (EagleView, view only), drawn off by eye to about 1 m. Sentinel-2 of 16 December 2026 (10 m a pixel) still shows the Varsity Courts houses and the roof on Lot 13.",
  "sites": [
   {
@@ -23,16 +23,12 @@
    ],
    "roofs": [
     [
-     [51.0794119, -114.1339794],
-     [51.0794119, -114.1337003],
-     [51.0794119, -114.1337003],
-     [51.0794119, -114.1332207],
-     [51.0793535, -114.1332207],
-     [51.0793535, -114.1331993],
-     [51.0791107, -114.1331993],
-     [51.0791107, -114.1337003],
-     [51.0790792, -114.1337003],
-     [51.0791152, -114.1339794]
+     [51.0791062, -114.1339966],
+     [51.0790724, -114.1337217],
+     [51.0791053, -114.1337217],
+     [51.0791053, -114.1332293],
+     [51.0794128, -114.1332293],
+     [51.0794128, -114.1339966]
     ]
    ],
    "fence": [
@@ -46,7 +42,8 @@
     [51.0790837, -114.1329488],
     [51.0790972, -114.1328486]
    ],
-   "paved": []
+   "paved": [],
+   "floor": 1.6
   },
   {
    "name": "Varsity Courts, cleared part",

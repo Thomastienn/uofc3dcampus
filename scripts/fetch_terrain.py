@@ -210,7 +210,9 @@ def build(h, x0, z0, nx, nz, near, layout):
     gx, gz = x0 + STEP / 2, z0 + STEP / 2  # lattice point (0, 0)
     lat = lattice(h, nx, nz) - datum
     lat = np.where(np.isfinite(lat), lat, 0)  # shortcut: a hole in the LiDAR is drawn at the datum
-    ground = pads(lat, gx, gz, near, bases, measured)
+    sites = {s["name"]: s for s in json.loads((DATA / "worksites_manual.json").read_text())["sites"] if "floor" in s}  # up since the LiDAR, on no plan
+    near = near | {k: Polygon(build_layout.to_world(s["roofs"][0])) for k, s in sites.items()}
+    ground = pads(lat, gx, gz, near, bases | {k: s["floor"] for k, s in sites.items()}, measured)
     sills(ground, lat, gx, gz, near, doors)
     rails = tracks()
     trench(ground, gx, gz, rails)
