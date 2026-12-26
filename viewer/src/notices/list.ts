@@ -1,6 +1,7 @@
 // The university's notices (data: scripts/fetch_notices.py, kept by the Worker's timer in feed.ts): which are in force or still ahead,
 // and the words that ask for them in search. Pure.
 import type { HoursRow } from "../campus/facts/hours/hours.ts";
+import type { ClubsFile } from "../clubs/list.ts";
 import { dayText } from "../dates/list.ts";
 import { words } from "../map/places/query/match.ts";
 
@@ -11,6 +12,8 @@ export interface NoticesFile {
   formatVersion: 1;
   hours: { updated: string; fetched: string; buildings: Record<string, HoursRow[]> };
   sources: { id: string; name: string; page: string; read: string; notices: Notice[] }[];
+  /** The student clubs, which the same job reads; missing in a file from before it did. */
+  clubs?: ClubsFile;
 }
 export type Listed = Notice & { source: string; page: string; read: string };
 

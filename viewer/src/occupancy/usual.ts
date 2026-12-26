@@ -2,7 +2,8 @@
 // it on the card. Pure (no DOM, no store).
 import { campusIso, fromCampusIso } from "../campus/facts/hours/hours.ts";
 import type { FactSource } from "../campus/facts/sources.ts";
-import type { History, Reading } from "./history.ts";
+import { fullness } from "./areas.ts";
+import type { History } from "./history.ts";
 import { PAGE } from "./read.ts";
 
 /** Weeks with a reading near the time before anything is said: with three, one odd day (an exam, a storm) cannot set the
@@ -14,12 +15,6 @@ const NEAR = 15 * 60e3;
 /** percent: the estimate. weeks: days it is built on, from the first to the last ("YYYY-MM-DD"). time: "14:00", to the 10 minutes. */
 export interface Usual { percent: number; weeks: number; from: string; to: string; time: string }
 
-/** The library gives no total, only floors (depth 0), and not their sizes: so the plain average of the floors. */
-function fullness({ rows }: Reading) {
-  const floors = Object.values(rows).filter(([depth]) => !depth);
-  return floors.reduce((sum, [, percent]) => sum + percent, 0) / floors.length;
-}
-
 /** The middle of the fullness near at's time on each past day of its weekday; null with fewer than MIN_WEEKS such days. */
 export function usual(history: History, at: Date): Usual | null {
   const iso = campusIso(at), today = iso.slice(0, 10), time = `${iso.slice(11, 15)}0`;
@@ -27,7 +22,7 @@ export function usual(history: History, at: Date): Usual | null {
     if (date >= today || (Date.parse(today) - Date.parse(date)) % (7 * 864e5)) return [];
     const then = fromCampusIso(`${date}T${time}`).getTime();
     const r = history[date].filter((x) => Math.abs(x.t - then) <= NEAR).sort((a, b) => Math.abs(a.t - then) - Math.abs(b.t - then))[0];
-    return r ? [{ date, full: fullness(r) }] : [];
+    return r ? [{ date, full: fullness(Object.values(r.rows).map(([depth, percent]) => ({ depth, percent }))) }] : [];
   }).filter((f) => !Number.isNaN(f.full)); // a page that named no floors that day
   if (found.length < MIN_WEEKS) return null;
   const sorted = found.map((f) => f.full).sort((a, b) => a - b), n = sorted.length;

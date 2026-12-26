@@ -128,7 +128,7 @@ const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().s
 const under = underTap(st, campus, exteriors);
 /** The route's closed tint and the shutters, at the route's clock (campus/closedLook.ts). */
 const closed = closedLook(st, exteriors.tint);
-mapZones(st, exteriors.triangles);
+mapZones(st, exteriors.triangles, campus);
 const sat = satelliteGround(st);
 const surr = surroundings(st, loadGlb);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */

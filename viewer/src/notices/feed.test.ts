@@ -12,16 +12,20 @@ const FILE: NoticesFile = { formatVersion: 1, hours: { updated: "Updated Decembe
   sources: [{ id: "students", name: "Current Students", page: "https://www.ucalgary.ca/", read: "2026-12-25", notices: [{ title: "Closure", text: "Closed.", from: "2026-12-24", to: "2027-01-04" }] }] };
 const answers = (body: unknown, status = 200) => (async () => new Response(typeof body === "string" ? body : JSON.stringify(body), { status })) as typeof fetch;
 
+const CLUBS = { read: "2026-12-26", week: "2026-09", page: "https://su.ucalgary.ca/", clubs: [{ name: "Chess Club", seen: "2026-09" }] };
+
 test("a copy is served, and one that fails, is too big or has another shape leaves the last", async () => {
   const s = memory();
   assert.equal((await serveNotices(s)).status, 503);
   assert.equal((await serveNotices(undefined)).status, 503);
+  await refreshNotices(s, answers({ ...FILE, clubs: CLUBS }));
+  assert.deepEqual((await (await serveNotices(s)).json()).clubs, CLUBS);
   await refreshNotices(s, answers(FILE));
   const first = await (await serveNotices(s)).json();
   assert.deepEqual(first, FILE);
   const [src] = FILE.sources;
   for (const bad of [answers("", 404), answers("<html>"), answers("null"), answers({ ...FILE, pad: "x".repeat(600_000) }), answers({ ...FILE, formatVersion: 2 }), answers({ ...FILE, hours: { ...FILE.hours, buildings: {} } }),
-    answers({ ...FILE, hours: undefined }), answers({ ...FILE, hours: { ...FILE.hours, buildings: { AD: [{ place: "AD" }] } } }), answers({ ...FILE, sources: undefined }),
+    answers({ ...FILE, hours: undefined }), answers({ ...FILE, clubs: { ...CLUBS, page: "javascript:alert(1)" } }), answers({ ...FILE, clubs: { ...CLUBS, clubs: [{ name: "No month" }] } }), answers({ ...FILE, hours: { ...FILE.hours, buildings: { AD: [{ place: "AD" }] } } }), answers({ ...FILE, sources: undefined }),
     answers({ ...FILE, sources: [{ ...src, page: "javascript:alert(1)" }] }), answers({ ...FILE, sources: [{ ...src, notices: [{ title: "No dates", text: "" }] }] })])
     await assert.rejects(refreshNotices(s, bad));
   assert.deepEqual(await (await serveNotices(s)).json(), first);

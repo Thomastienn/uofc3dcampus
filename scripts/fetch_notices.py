@@ -9,6 +9,7 @@ sources   per page of PAGES the paragraphs that announce something: a notice wor
           over yet. title and text as printed; from and to: the first and last day the words name;
           no from when they name only an end ("we will reopen January 4th"): the page does not say since when;
           reopens: the day it says things open again, when it says one day for all
+clubs     the student clubs, read once a day (fetch_clubs.py)
 A notice with no date is left out: when it ends would be a guess. Emergency alerts are not read: a late copy is worse than none.
 A page that fails keeps the notices DIR/notices.json had, with the day they were read, and the script exits 1 at the end.
 """
@@ -22,6 +23,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import build_building_info as info
+import fetch_clubs
 import fetch_hours
 
 BLOCK = "layout-blocks-ucws"  # the class of every content block on the university's own pages
@@ -198,6 +200,8 @@ def main(folder, today):
             out["sources"].append(source)
             for n in source["notices"]:
                 print(f"{id}: {n['title']} ({n.get('from', '')} to {n['to']})")
+    clubs = old.get("clubs") or json.loads(fetch_clubs.OUT.read_text())
+    out["clubs"] = attempt("clubs", lambda: fetch_clubs.read_clubs(clubs, today), clubs)
     path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     print(f"{len(out['hours']['buildings'])} buildings with hours, {out['hours']['updated']}; {len(failed)} sources failed")
     return 1 if failed else 0

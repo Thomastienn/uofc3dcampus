@@ -29,6 +29,8 @@ test("in a list of one kind a row leaves its kind out, and a washroom goes by wh
   const poi = (kind: "cafe" | "stop", sub: string) => ({ kind, name: "x", sub, x: 0, z: 0 });
   const cafes = [poi("cafe", "Café · TFDL floor 01 · 49 m"), poi("cafe", "Café · MH floor 02 · 86 m")], stops = [poi("stop", "Bus stop 1 · Routes 9"), poi("stop", "Bus stop 2 · Routes 20")];
   const wc = { b: "ICT", bName: "ICT", f: "ICT/F01", level: "01", room: "102W", note: "Women's washroom · 22 m" };
+  const club = { ...poi("cafe", "Student club · SB floor 01, room 117 · Club room · 90 m"), kind: "club" as const, name: "UCalgary Astronomy Club (AC)", floorId: "SB/F01", room: "117" };
+  assert.deepEqual(rowWords([club])(club), { label: "Astronomy Club", sub: "SB 117 · 90 m" });
   const words = rowWords([...cafes, ...stops, wc]);
   assert.deepEqual(words(cafes[0]), { sub: "TFDL floor 01 · 49 m" });
   assert.deepEqual(words(stops[0]), {}); // its number is not its kind

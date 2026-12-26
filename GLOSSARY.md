@@ -24,6 +24,10 @@ _Avoid_: Missing, N/A
 A reading from a source that hints at something it does not state, such as classes scheduled now for how busy campus is. Shown as what it counts ("classes, not people"); a conclusion drawn from it is a guess.
 _Avoid_: Metric, indicator
 
+**How busy** (quiet, steady, busy):
+The level of a building or a hall in one half hour, against its own busiest time: under a third of that is quiet, two thirds and over busy. So a small hall can be busy with fewer people than a quiet large one. A guess from the class timetable, never given as a number of people.
+_Avoid_: Traffic, crowd level, occupancy (the library's own count of its floors)
+
 **Finding**:
 One thing the public records say of one place, course, faculty or the whole campus: a label, a value, its sources and date, and whether it is a fact, a signal, a guess or unknown. A signal or a guess also says how it was worked out and what would make it wrong. Typed in `schema/findings.ts`, kept in `data/findings/`.
 _Avoid_: Insight, stat

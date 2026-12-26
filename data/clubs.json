@@ -1,0 +1,1290 @@
+{
+ "read": "2026-12-26",
+ "week": "2026-09",
+ "page": "https://su.ucalgary.ca/programs-services/students-union-clubs/clubs-week/",
+ "clubs": [
+  {
+   "name": "ACT YYC",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Actuarial and Data Science Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Advocacy For the Ages",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Afghan Cultural Association Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "African-Caribbean Student Association",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Agentic Engineering Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "AIESEC Calgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Alliances in Marketing",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Alpha Gamma Delta-Delta Nu",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Alpha Omicron Pi",
+   "seen": "2026-01"
+  },
+  {
+   "name": "American Sign Language Conversation Club",
+   "seen": "2026-01"
+  },
+  {
+   "name": "American Sign Languge (ASL) Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Amnesty International University of Calgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Anakbayan University of Calgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Anxiety Awareness Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "AR Movement",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Arab Student Network",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Arise Fellowship",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Art Atlas",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Artificial Intelligence Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Arts for Alzheimer's",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Association of Korean-Canadian Scientists and Engineers University of Calgary Chapter",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Autism Awareness Club University of Calgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "AWS Student Builder Group",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Baking for a Cause",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Best Buddies",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Beyond The Lab",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Bhakti Yoga Club",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Bioinformatics Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Biology Students' Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Biomechanics Student Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Biomedical Engineering Research and Innovation Team (BMERIT)",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Birthday Wishes",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Black Aspiring Medical Professionals (BAMP)",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Board Game Club",
+   "seen": "2026-12"
+  },
+  {
+   "name": "BodyIQ",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Booked & Busy",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Bouldering Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Boys Love and Girls Love Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Breathe Easy",
+   "seen": "2026-12"
+  },
+  {
+   "name": "BRIDGE UCalgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Business Introverts Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Business Pride Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Calgary eSports United",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Calgary Motorsport Association",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Campus Concussion Awareness Network",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Campus Young Liberals",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Canadian Black Nurses Alliance - University of Calgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Canadian Blood Services Lifesavers",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Canadian Lung Cancer Screening Initiative",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Canadian Organization for Undergraduate Health Research Calgary Chapter",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Capital Research Investment Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Catholic Christian Outreach",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Chacmool Archaeology Association",
+   "seen": "2026-09",
+   "place": "Chacmool (archaeology club)"
+  },
+  {
+   "name": "Chemistry Students' Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Children's Cottage UCalgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Chinese Students' Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Christian Arab Student Organization",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Christian Students at UofC",
+   "seen": "2026-09"
+  },
+  {
+   "name": "CJSW",
+   "seen": "2026-09",
+   "place": "CJSW Radio"
+  },
+  {
+   "name": "Clashaholics",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Classrooms Without Walls UCalgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Code the Change YYC",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Colorstack UCalgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Community of Collaboration, Outreach, and Advocacy for ADHDers",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Crafting for Charity",
+   "seen": "2026-09"
+  },
+  {
+   "name": "CRESS on Campus",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Crochet for Kids",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Dancer's Network",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Data Science and Machine Learning Club",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Dental Arts Society UCalgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Dungeons & Dragons Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Early Care Pathways",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Eastern Orthodox Christians",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Eating Disorder Awareness University of Calgary",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Egyptian Student Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Enactus University of Calgary",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Energy and Environment Engineering Students' Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Engineers Without Borders",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Environmental Science Student Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Equalities in All Qualities of Life",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Ethiopian and Eritrean Students Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Faculty of Arts Students' Association",
+   "seen": "2026-12",
+   "place": "Faculty of Arts Students' Association (FASA)"
+  },
+  {
+   "name": "Filipino Students' Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Fish and Wildlife Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Formula 1 Fan Club",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Foster Futures",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Fostering Change",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Free Kicks Project",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Friends of Doctors without Borders",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Fuse Collective",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Future Muslims in Healthcare Student Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Game Design Club",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Genetics and Genomics",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Ghanaian Students Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Girl Up UCalgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Global Development Society",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Go Baby Go",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Grief Gang Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Group for Education in Neonatal, Endocrine and Sexual Integrated Science",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Guitar and Harmony Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Gujarati Student's Network",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Habitat for Humanity UCalgary",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Half Asian Persons' Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Haskayne Technology Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "HAY! Global Partnership for Youth Health",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Health Analytcis Collective",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Health and Society Scholars",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Heart and Stroke UofC",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Heart4HeartUofc",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Hemoglobal University of Calgary Chapter",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Henna Hope Fundraisers",
+   "seen": "2026-09"
+  },
+  {
+   "name": "HerAI (Women's Harmony, Empowerment, and Resilience in AI)",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Hillel",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Hindu Student Council",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Home Food Community Kitchen",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Hong Kong Students' Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Human Resources Students Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Humanity Auxilium Students",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Humility Kindness and Love",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Improv Club, UofC",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Institute of Electrical and Electronics Engineers",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Inter-varsity Christian Fellowship",
+   "seen": "2026-09"
+  },
+  {
+   "name": "International Medical Aid University of Calgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "International Relations Students Association",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Invisible Disability Education and Advocacy Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Islamic Relief Canada at UCalgary",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Jade Tile Mahjong Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Jafari Ethics Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Japanese Culture Collective",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Jewelry Making Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Journal of Undergraduate Research",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Kappa Sigma Fraternity",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Kinesiology Outreach for Resilient Employment",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Kiwanis International, University of Calgary",
+   "seen": "2026-01"
+  },
+  {
+   "name": "KOREAN STUDENT ASSOCIATION",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Kula Ring",
+   "seen": "2026-12",
+   "place": "Kula Ring (anthropology club)"
+  },
+  {
+   "name": "Latin American Sisterhood",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Latin American Students' Association",
+   "seen": "2026-01"
+  },
+  {
+   "name": "LEGAL BRIDGE",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Lifeline Voulenteering Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Lift Locally, Lead Globally",
+   "seen": "2026-09"
+  },
+  {
+   "name": "LOVEWORLD CAMPUS MINISTRY",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Malayalee Student Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Malaysian Singaporean Students' Association",
+   "seen": "2026-01"
+  },
+  {
+   "name": "ManKind University of Calgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Martial Arts/Sparring Club",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Medicine4Youth: UCalgary Chapter",
+   "seen": "2026-09"
+  },
+  {
+   "name": "MEDLIFE",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Memory Makers",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Mental Health for South Asia",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Mind and Motion Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Music Undergraduate Society",
+   "seen": "2026-12"
+  },
+  {
+   "name": "MusicBox Children's Charity",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Muslim Innovators in Science & Technology",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Muslim Students' Association",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Muslimah Empowered Chapter of University of Calgary",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Muslimah in Recreation Society",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Muslims of Southern Alberta Initiation Change on Campus",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Muslims Without Borders: UCalgary",
+   "seen": "2026-12"
+  },
+  {
+   "name": "National Society Of Black Engineers (NSBE)",
+   "seen": "2026-09"
+  },
+  {
+   "name": "NATO Youth UCalgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Natural Science Student's Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Navigators, UofC",
+   "seen": "2026-09"
+  },
+  {
+   "name": "NCA Campus Fellowship",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Network of Individuals Living with Mental Illnesses",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Nigerian Students' Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Nuclear Energy Students' Community",
+   "seen": "2026-09"
+  },
+  {
+   "name": "NUTV",
+   "seen": "2026-09",
+   "place": "NUTV"
+  },
+  {
+   "name": "NÅD Magazine",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Operation Smile UCalgary Chapter",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Opportunity Bridge Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Origami-Aid",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Orthodox Coptic Student Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "PACT (Policy for AI & Civic Technology)",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Pakistani Students' Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Palestine Advocacy Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Persian Students Network",
+   "seen": "2026-09"
+  },
+  {
+   "name": "PHE Werklund",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Phi Gamma Delta Fraternity",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Philosophia: Undergraduate Philosophy Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Photography Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Physics and Astronomy Students' Association",
+   "seen": "2026-09",
+   "place": "Physics and Astronomy Students' Association (PASA)"
+  },
+  {
+   "name": "Piano Melodies Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Political Review",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Political Science Association",
+   "seen": "2026-09",
+   "place": "Political Science Association"
+  },
+  {
+   "name": "Power to Change",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Pre-Law Women's Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Pre-Optometry Students' Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Pre-Veterinary Students' Association",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Project90",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Psychology Undergraduate Students' Association (PSYCHS)",
+   "seen": "2026-09",
+   "place": "Psychology Undergraduate Students' Association (PSYCHS)"
+  },
+  {
+   "name": "Punjabi Cultural Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Punjabi Professionals Association",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Queers on Campus",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Qur'an Project UofC",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Real Estate Student Association",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Reason and Justice Society",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Redeemed Christian Fellowship, University of Calgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Reel Awareness Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Robogals UCalgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Robotics Operation & Autonomous Mapping",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Rotaract",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Rundle Group of Geoscience",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Running Is Our Therapy",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Sanatan Students' Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "School Outreach Ministry at the University of Calgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Schulich Ignite",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Schulich Soundstage",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Schulich UAV",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Science FUNdamentals Foundation of Alberta: Calgary Chapter",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Shenanigans! Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Sikh Academic Forum",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Sikh Students' Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "SmileCare Network",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Society of Undergraduate Mathematics - Calgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Society of Undergraduates in Economics",
+   "seen": "2026-09"
+  },
+  {
+   "name": "South Asian Students' Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "South Asian Women's Wellness Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Southern African Students Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "St. Francis Xavier Chaplaincy at the University of Calgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "St. Pius X Student Fellowship",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Stars for Scholarly Youth (SSY)",
+   "seen": "2026-09"
+  },
+  {
+   "name": "STEM Art Hub",
+   "seen": "2026-01"
+  },
+  {
+   "name": "STEM Fellowship",
+   "seen": "2026-09"
+  },
+  {
+   "name": "STEMPossible",
+   "seen": "2026-12"
+  },
+  {
+   "name": "STEMZone Tutoring",
+   "seen": "2026-09"
+  },
+  {
+   "name": "STRIDE Run Club",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Student Association for Geriatric Empowerment",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Students For Direct Action",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Students Interested In Medical Sciences",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Students of the Arts and Science Honours Academy",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Students Supporting Israel",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Sudanese Student Association",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Swing with U of C (Swing Dance Club, U of C)",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Table Tennis Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Taiwanese Students' Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Tamil Student Organization",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Tech Start UCalgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Thai Student Society",
+   "seen": "2026-01"
+  },
+  {
+   "name": "The Anime Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "The Children's Health Advocates in support of the Alberta Children's Hospital Foundation",
+   "seen": "2026-09"
+  },
+  {
+   "name": "The Cosmetic Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "The Cybersecurity Club",
+   "seen": "2026-01"
+  },
+  {
+   "name": "The ENGL Club",
+   "seen": "2026-12"
+  },
+  {
+   "name": "The Fern Collective",
+   "seen": "2026-09"
+  },
+  {
+   "name": "The Gauntlet",
+   "seen": "2026-09",
+   "place": "The Gauntlet"
+  },
+  {
+   "name": "The Golden Z Club of Calgary",
+   "seen": "2026-01"
+  },
+  {
+   "name": "The Jazz Room",
+   "seen": "2026-09"
+  },
+  {
+   "name": "The Line Dance Saloon",
+   "seen": "2026-12"
+  },
+  {
+   "name": "The Medicine and Technology Nexus",
+   "seen": "2026-01"
+  },
+  {
+   "name": "The Mustard Seed, U of C",
+   "seen": "2026-09"
+  },
+  {
+   "name": "The Palliser Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Trading Card Game Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "TriClub",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Turkish Arts and Peace Collective",
+   "seen": "2026-09"
+  },
+  {
+   "name": "U of C Badminton Club",
+   "seen": "2026-01"
+  },
+  {
+   "name": "U of C Creative Writing Circle",
+   "seen": "2026-09"
+  },
+  {
+   "name": "U of C Ski and Board Club",
+   "seen": "2026-12"
+  },
+  {
+   "name": "UC Dance Company",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UC Moot Court Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UC Pottery Studio",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UC University Bible Fellowship",
+   "seen": "2026-12"
+  },
+  {
+   "name": "UCalgary Anti-Racism Movement",
+   "seen": "2026-01"
+  },
+  {
+   "name": "UCalgary Aquarist Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UCalgary Astronomy Network",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UCalgary Cheese Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UCalgary Christian Persecution Relief",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UCalgary Fashion Network",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UCalgary Gaming Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UCalgary Readers Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UCalgary Sleep Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UCalgary Sociology and Law & Society Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UCalgary Toastmasters",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UCalgary Wander Women",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Ukrainian Students' Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Undergraduate Access-to-Justice",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UNICEF on Campus",
+   "seen": "2026-09"
+  },
+  {
+   "name": "University of Calgary Chess Club",
+   "seen": "2026-12"
+  },
+  {
+   "name": "University of Calgary Debate Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "University of Calgary Dental Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "University of Calgary Fencing Club",
+   "seen": "2026-01"
+  },
+  {
+   "name": "University of Calgary Firearms Association",
+   "seen": "2026-12"
+  },
+  {
+   "name": "University of Calgary Kiva Chapter",
+   "seen": "2026-09"
+  },
+  {
+   "name": "University of Calgary Model United Nations Team",
+   "seen": "2026-09"
+  },
+  {
+   "name": "University of Calgary Mountain Bike Club",
+   "seen": "2026-12"
+  },
+  {
+   "name": "University of Calgary New Democrats",
+   "seen": "2026-09"
+  },
+  {
+   "name": "University of Calgary Outdoor Adventurers",
+   "seen": "2026-09"
+  },
+  {
+   "name": "University of Calgary Pickleball Community",
+   "seen": "2026-09"
+  },
+  {
+   "name": "University of Calgary Sailing Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "University of Calgary Trivia Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Unmasking: Neurodivergency Advocacy Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Uof C Pre law society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UofC Fibre Arts Club",
+   "seen": "2026-01"
+  },
+  {
+   "name": "UofC FinTech",
+   "seen": "2026-12"
+  },
+  {
+   "name": "UofC HOSA - Future Healthcare Professionals",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UofC Palliative & End-of-Life Care Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UofC panhellenic Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "UofC Poetry Club",
+   "seen": "2026-01"
+  },
+  {
+   "name": "UofC Relay for Life",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Urban Calgary Students' Association",
+   "seen": "2026-12"
+  },
+  {
+   "name": "User Experience Design Club",
+   "seen": "2026-01"
+  },
+  {
+   "name": "Vegan Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Verbatim, the Undergraduate Linguistics Club",
+   "seen": "2026-12",
+   "place": "Verbatim (linguistics club)"
+  },
+  {
+   "name": "Vietnamese Students' Association",
+   "seen": "2026-09"
+  },
+  {
+   "name": "War Child University of Calgary",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Wear Red Canada Club",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Werklund Physical Education Canada",
+   "seen": "2026-12"
+  },
+  {
+   "name": "Wildlife Conservation Club",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Women in Business",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Women In Dental UofC",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Women in Leadership & Growth",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Women In Politics",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Women in Science and Engineering",
+   "seen": "2026-09",
+   "place": "Women in Science and Engineering (WISE)"
+  },
+  {
+   "name": "Women's Mental Health Society",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Womens Health Awareness",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Work it Out",
+   "seen": "2026-09"
+  },
+  {
+   "name": "Youreka Calgary",
+   "seen": "2026-09"
+  }
+ ]
+}

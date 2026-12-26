@@ -22,6 +22,7 @@ import type { OsmFacts } from "../campus/facts/osmFacts.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
 import type { Explorer } from "../explore/explore";
+import type { When } from "../courses/pulse/busy.ts";
 import type { Actions } from "./actions.ts";
 import { allLabels, type Labels } from "./settings/labels.ts";
 import { PRESETS } from "../quality.ts";
@@ -190,6 +191,9 @@ export interface UIState {
   foundModes: FoundIndex["modes"] | null;
   /** The buildings joined indoors at the clock's hour, a list for each group (route/reach/joinedLayer.ts); null until the Indoor links map mode is first picked. */
   joined: string[][] | null;
+  /** What the How busy map mode shows: which half hour, null once the term has no classes left, and each building's level then, 0 quiet to 2 busy
+   *  (courses/pulse/busyLayer.ts); null until the mode is first picked. */
+  busy: { when: When | null; levels: Record<string, number> } | null;
   /** The university's car parks (map/places/parking/parking.ts); null until loaded, or when the file is missing. */
   parking: Parking | null;
   /** The scene's clock (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season on very low. */
@@ -256,6 +260,7 @@ let state: UIState = {
   osm: null,
   foundModes: null,
   joined: null,
+  busy: null,
   parking: null,
   mood: { night: false, season: null },
   weather: "",
