@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { addLoad, aside, classesNow, findCourses, instructors, openTerms, outlinesByTerm, rateUrl, refetchDue, seasons, seatsLeft, termOrder, termStart, weekOf, when, type CourseIndex, type Section } from "./courses.ts";
+import { addLoad, aside, classesNow, findCourses, instructors, openTerms, outlinesByTerm, rateUrl, refetchDue, seasons, seatsLeft, termOrder, termStart, weekOf, when, type CourseIndex, type Section, type Topics } from "./courses.ts";
 
 const ix: CourseIndex = {
   credits: [], fetched: "2026-12-10", terms: [], load: {}, names: {},
@@ -59,7 +59,47 @@ test("past terms group by season", () => {
 });
 
 test("place searches list no course", () => {
-  for (const q of ["", "ict 114", "110", "es", "ar", "coffee msc", "drawing", "intro", "art parkade", "cpsc 219 lab"]) assert.deepEqual(labels(q), [], q);
+  for (const q of ["", "ict 114", "110", "es", "ar", "coffee msc", "intro", "art parkade", "drawing room", "where is drawing"]) assert.deepEqual(labels(q), [], q);
+});
+
+const many: CourseIndex = {
+  ...ix, names: { CPSC: "Computer Science", DATA: "Data Science", ENSF: "Software Engineering", MATH: "Mathematics", PSYC: "Psychology" },
+  subjects: {
+    CPSC: [["217", "Introduction to Computer Science for Multidisciplinary Studies I", 9], ["319", "Data Structures, Algorithms, and Their Applications", 4], ["413", "Design and Analysis of Algorithms I", 2], ["433", "Artificial Intelligence", 2], ["518", "Quantum Algorithms"], ["617", "Distributed Algorithms", 1], ["619", "Randomized Algorithms", 1]],
+    DATA: [["211", "Programming with Data", 6]],
+    MATH: [["211", "Linear Methods I", 8], ["249", "Introductory Calculus", 3], ["265", "University Calculus I", 8], ["267", "University Calculus II", 6], ["311", "Linear Methods II", 4]],
+    PSYC: [["200", "Principles of Psychology I", 7], ["201", "Principles of Psychology II", 5], ["300", "Research Methods and Data Analysis in Psychology", 9]],
+  },
+};
+/** alone: as when no place matches. */
+const found = (q: string, alone = false, topics?: Topics) => findCourses(many, q, alone, topics).hits.map((h) => ("count" in h ? h.subject : h.subject + h.number));
+
+test("a word of a title lists its courses under the first places: those with classes, by year, a few with how many there are", () => {
+  const { hits, first, more } = findCourses(many, "algorithm");
+  assert.deepEqual([hits.length, first, more], [4, false, 5]);
+  assert.deepEqual(found("algorithm"), ["CPSC319", "CPSC413", "CPSC617", "CPSC619"]);
+  assert.deepEqual(found("courses about algorithm"), ["CPSC319", "CPSC413", "CPSC617", "CPSC619", "CPSC518"], "every one, those with no classes last");
+  assert.deepEqual(found("algorithm design"), ["CPSC413"], "every word");
+});
+
+test("a numeral is a number, and how far a course goes ranks but does not have to match", () => {
+  assert.deepEqual(found("calculus 2"), ["MATH267", "MATH249", "MATH265"]);
+  assert.deepEqual(found("intro to psychology"), ["PSYC", "PSYC200", "PSYC201", "PSYC300"]);
+  assert.deepEqual(found("linear algebra"), ["MATH211", "MATH311"], "called by what students say");
+  assert.deepEqual(found("ai"), ["CPSC433"]);
+});
+
+test("a subject's name works as its code", () => {
+  for (const q of ["comp sci 217", "computer science 217", "cs 217", "cpsc 217 lab"]) assert.deepEqual([found(q), findCourses(many, q).first], [["CPSC217"], true], q);
+  assert.deepEqual(found("psychology courses"), ["PSYC200", "PSYC201", "PSYC300"]);
+});
+
+test("only when no place matches: a typo in a title, then a word of a description, which the row says", () => {
+  assert.deepEqual([found("algoritm"), found("algoritm", true)[0]], [[], "CPSC319"]);
+  const topics = { python: ["CPSC 217", "DATA 211"], msc: ["CPSC 619"] };
+  assert.deepEqual([found("python"), found("python", true, topics)], [[], ["CPSC217", "DATA211"]]);
+  assert.deepEqual(findCourses(many, "programming python", true, topics).hits[0], { subject: "DATA", number: "211", title: "Programming with Data", said: "python" }, "a word of its title too goes first");
+  assert.deepEqual(found("starbucks msc", true, topics), [], "a word no course has");
 });
 
 test("no subject code is a building code, so a subject on top never hides a building", () => {

@@ -10,14 +10,16 @@ import { campusClock, campusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
 import { Disc } from "../ui/card/Disc";
 import { PassHits, PassOffer, usePassToday, type PassToday } from "./pass/PassHits";
-import { classesNow, day, findCourses, loadCourses, openTerms, type CourseIndex, type CourseRef } from "./courses";
+import { classesNow, day, findCourses, loadCourses, loadTopics, openTerms, type CourseIndex, type CourseRef, type Topics } from "./courses";
 
 const NONE: ReturnType<typeof findCourses> = { hits: [], first: false };
-/** The courses for q; none until the index is in. pass: q asks for those with a study session today. */
-export function useCourses(q: string): ReturnType<typeof findCourses> & { pass?: PassToday } {
-  const [ix, setIx] = useState<CourseIndex | null>(null);
+/** The courses for q; none until the index is in. alone: no place matches q. pass: q asks for those with a study session today. */
+export function useCourses(q: string, alone: boolean): ReturnType<typeof findCourses> & { pass?: PassToday } {
+  const [ix, setIx] = useState<CourseIndex | null>(null), [topics, setTopics] = useState<Topics | null>(null);
   useEffect(() => void loadCourses().then(setIx), []);
-  const found = useMemo(() => (ix ? findCourses(ix, q) : NONE), [ix, q]), pass = usePassToday(ix, q);
+  const found = useMemo(() => (ix ? findCourses(ix, q, alone, topics) : NONE), [ix, q, alone, topics]), pass = usePassToday(ix, q);
+  const miss = !!ix && alone && !found.hits.length && q.trim().length > 2;
+  useEffect(() => { if (miss) void loadTopics().then(setTopics); }, [miss]);
   return pass ? { ...NONE, first: true, pass } : found;
 }
 
@@ -55,8 +57,8 @@ function Free({ onFree }: { onFree?: () => void }) {
   );
 }
 
-/** onSearch: puts a new search in the field. */
-export function CourseHits({ hits, all, free, pass, onSearch, onCourse }: { hits: ReturnType<typeof findCourses>["hits"]; all?: boolean; free?: boolean; pass?: PassToday; onSearch: (q: string) => void; onCourse: (c: CourseRef) => void }) {
+/** q: the search they are for. onSearch: puts a new one in the field. */
+export function CourseHits({ q, hits, more, all, free, pass, onSearch, onCourse }: { q: string; hits: ReturnType<typeof findCourses>["hits"]; more?: number; all?: boolean; free?: boolean; pass?: PassToday; onSearch: (q: string) => void; onCourse: (c: CourseRef) => void }) {
   return (
     <>
       {all && (free ? <Free /> : <><ClassesNow />
@@ -67,9 +69,10 @@ export function CourseHits({ hits, all, free, pass, onSearch, onCourse }: { hits
         <ListItem key={h.subject} label={`${h.subject} courses`} description={`${h.name} · ${h.count} ${free ? "with no prerequisites" : "in the calendar"}`}
           startContent={<Disc icon={GraduationCap} hue="blue" />} onClick={() => onSearch(`${h.subject} courses${free ? " no prerequisites" : ""}`)} />
       ) : (
-        <ListItem key={h.number} label={`${h.subject} ${h.number}`} description={h.title}
+        <ListItem key={h.subject + h.number} label={`${h.subject} ${h.number}`} description={h.said ? `${h.title} · “${h.said}” is in its description` : h.title}
           startContent={<Disc icon={BookOpen} hue="blue" />} onClick={() => onCourse(h)} />
       ))}
+      {more && <ListItem label={`All ${more} courses about “${q.trim()}”`} startContent={<Disc icon={GraduationCap} hue="blue" />} onClick={() => onSearch(`courses about ${q.trim()}`)} />}
     </>
   );
 }

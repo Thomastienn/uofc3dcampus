@@ -2,7 +2,7 @@
 // and the words that ask for them in search. Pure.
 import type { HoursRow } from "../campus/facts/hours/hours.ts";
 import { dayText } from "../dates/list.ts";
-import { words } from "../map/places/match.ts";
+import { words } from "../map/places/query/match.ts";
 
 /** One notice as its page prints it. from, to: the first and last day its words name, no from when they say only when it ends; reopens: the day they say things open again; place: a data/places.json id, when it is about that place alone. */
 export interface Notice { title: string; text: string; from?: string; to: string; reopens?: string; place?: string }

@@ -4,8 +4,8 @@
 // for search.ts to order by distance. Pure, so it can be tested.
 
 /** A query word is a whole word of the text, starts one or is its plural, runs over the starts of several, or is one typo off. */
-export const EXACT = 8;
-const PREFIX = 6, HUMPS = 4, TYPO = 3;
+export const EXACT = 8, PREFIX = 6;
+const HUMPS = 4, TYPO = 3;
 /** Added when the match is at the text's first word: "hall" puts Hall of Fame over MacEwan Hall. Small, as few people start
  *  from the first word: "library" is the Taylor Family Digital Library before the Library book return (rank.ts). */
 const FIRST = 1;
@@ -52,9 +52,12 @@ function near(term: string, text: string, k: number): boolean {
   const rest = (a: number, b: number) => near(term.slice(i + a), text.slice(i + b), k - 1);
   return rest(1, 1) || rest(1, 0) || rest(0, 1) || (term[i] === text[i + 1] && term[i + 1] === text[i] && rest(2, 2));
 }
-/** From 4 letters and not in numbers: shorter is off anything, and room 148 is not room 149. A second typo only from TWO_TYPOS. */
+/** From 4 letters and not in numbers: shorter is off anything, and room 148 is not room 149. Of 4 letters only two swapped: "tdfl" is TFDL,
+ *  but a letter of so few changed is another word, as "beer" is not beef. A second typo only from TWO_TYPOS. */
 export const TWO_TYPOS = 8;
-const typo = (term: string, text: string, k: number) => term.length >= 4 && !/\d/.test(term) && near(term, text, term.length < TWO_TYPOS ? 1 : k);
+const typo = (term: string, text: string, k: number) => !/\d/.test(term) && (term.length === 4
+  ? [1, 2].some((i) => text.startsWith(term.slice(0, i) + term[i + 1] + term[i] + term.slice(i + 2)))
+  : term.length > 4 && near(term, text, term.length < TWO_TYPOS ? 1 : k));
 /** The other ways to write w: SS 018 is our plan's 18; "advisor" is Advising, "pharmacist" Pharmacy; "timmys" is Timmies. */
 function variant(term: string, w: string): boolean {
   if (/^\d+$/.test(term)) return /^\d+$/.test(w) && +term === +w;

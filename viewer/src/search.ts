@@ -16,9 +16,9 @@ import { located } from "./map/location/gps.ts";
 import type { Found } from "./findings/found.ts";
 import { spotRef } from "./findings/spots.ts";
 import { liftRef, LIFT_WORDS } from "./map/places/lifts.ts";
-import { TWO_TYPOS, words } from "./map/places/match.ts";
+import { TWO_TYPOS, words } from "./map/places/query/match.ts";
 import { BESIDE_WORDS, BUILDING_NAMES, BUILDING_UNITS, PLACE_NAMES, PLACE_WORDS, SERVICE_WORDS, TRANSIT_WORDS, UNIT_NAMES, UNIT_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "./map/places/places.ts";
-import { floorKey, onlyWithin, readQuery, score, type Entry } from "./map/places/rank.ts";
+import { floorKey, onlyWithin, readQuery, score, type Entry } from "./map/places/query/rank.ts";
 import { hitKey, ui, type Hit, type PoiRef, type RoomRef, type Spot } from "./ui/store.ts";
 
 /** A kind ofKind lists: washrooms (allGender: only those a source says are), water, microwaves, train stations, bus stops, benches, or a kind of place. */

@@ -1,14 +1,16 @@
 // Offline: data/courses.json (scripts/fetch_courses.py), data/sections/<term>.json and data/offered.json (scripts/fetch_sections.py), data/outlines.json (scripts/fetch_outlines.py), data/past_outlines.json (scripts/fetch_past_outlines.py), data/course_patterns.json (scripts/build_course_patterns.py) ->
-// data/course_index.json (every course's number and title by subject, for search) and data/subjects/<SUBJECT>.json
+// data/course_index.json (every course's number, title and classes by subject, for search), data/course_topics.json (courses by the words
+// only their descriptions have, read when a search finds nothing else) and data/subjects/<SUBJECT>.json
 // (the full records, each term's sections, what each course leads to, when it ran before and usually meets, and its outlines, fetched when a course opens). Shapes: src/courses/courses.ts. The index also
 // says which terms have a data/enrolment/<term>.json (scripts/fetch_enrolment.py), which the app reads as it is.
 // data/seats/<term>.json (same script) joins each section by its class number.
 // Run: node bake/courses.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { addLoad, outlinesByTerm, refetchDue, seatsLeft, termDue, termStart, type Course, type CourseIndex, type Outlines, type Section, type SubjectFile, type Usual } from "../src/courses/courses.ts";
+import { addLoad, outlinesByTerm, refetchDue, seatsLeft, termDue, termStart, type Course, type CourseIndex, type Outlines, type Section, type SubjectFile, type Topics, type Usual } from "../src/courses/courses.ts";
 import { listsNone, namedBy } from "../src/courses/requisites.ts";
 import { passDue } from "../src/courses/pass/pass.ts";
 import { clearedOn, seatsOf, type SeatsRow } from "../src/courses/seats.ts";
+import { words } from "../src/map/places/query/match.ts";
 
 /** The data folder, or one given, ending in a slash (src/courses/bake.test.ts). */
 const DATA = process.argv[2] ?? new URL("../../data/", import.meta.url).pathname;
@@ -19,7 +21,7 @@ const index: CourseIndex = { credits: [...catalog.credits], fetched: catalog.fet
 const files: Record<string, SubjectFile> = {};
 for (const c of catalog.courses) {
   (index.subjects[c.subject] ??= []).push([c.number, c.title]);
-  index.names[c.subject] = c.subjectName;
+  index.names[c.subject] = c.subjectName.replace("&amp;", "&"); // one is in the source's HTML: "Ancient &amp; Medieval History"
   (files[c.subject] ??= { courses: {}, sections: {}, leads: {}, past: {} }).courses[c.number] = c;
 }
 
@@ -41,6 +43,18 @@ for (const f of readdirSync(DATA + "sections").filter((f) => f.endsWith(".json")
     else ((file.sections[s.number] ??= {})[t.term] ??= []).push(s);
   }
 }
+
+// How many classes each course has, and the words only descriptions have ("python"): what search ranks and falls back on
+const inTitles = new Set(catalog.courses.flatMap((c) => words(c.title))), topics: Topics = {};
+for (const [subject, list] of Object.entries(index.subjects)) for (const c of list) {
+  const classes = Object.values(files[subject].sections[c[0]] ?? {}).flat();
+  if (!classes.length) continue;
+  // a course of labs alone lists one per student (PSYC 504B), which says nothing of how many take it
+  c.push(classes.some((s) => s.component === "LEC") ? classes.length : 1);
+  for (const w of new Set(words(files[subject].courses[c[0]].description))) if (/^\p{L}{3,}$/u.test(w) && !inTitles.has(w)) (topics[w] ??= []).push(`${subject} ${c[0]}`);
+}
+const COMMON = 40; // a word more descriptions have is how they are written, not what a course is about: "emphasis"
+for (const w in topics) if (topics[w].length > COMMON) delete topics[w];
 
 const today = new Date().toISOString().slice(0, 10);
 for (const [code, leads] of Object.entries(namedBy(catalog.courses, index))) {
@@ -96,6 +110,7 @@ mkdirSync(DATA + "subjects", { recursive: true });
 for (const f of readdirSync(DATA + "subjects")) if (!files[f.slice(0, -5)]) rmSync(`${DATA}subjects/${f}`); // a subject the catalog dropped leaves no stale file
 for (const [s, f] of Object.entries(files)) writeFileSync(`${DATA}subjects/${s}.json`, JSON.stringify(f));
 writeFileSync(DATA + "course_index.json", JSON.stringify(index));
+writeFileSync(DATA + "course_topics.json", JSON.stringify(topics));
 // Data is refetched by hand. Nothing else reminds the owner, so warn when it is due: the catalog changes about once a year
 const due =refetchDue(index.terms.map((t, i) => ({ ...t, start: starts[i] })), today);
 if (due.length) console.warn(`WARNING: course sections are due a refetch (${due.join("; ")}): run python3 scripts/fetch_sections.py`);

@@ -2,7 +2,7 @@
 // the Registrar prints, so a new year needs no change here, and an entry no kind claims is under "Other". Pure.
 import { addDays } from "../booking/slots.ts";
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
-import { words } from "../map/places/match.ts";
+import { words } from "../map/places/query/match.ts";
 
 /** is: the first kind whose words an `other` entry has gets it. also: more words search finds the kind by. */
 export const KINDS = [

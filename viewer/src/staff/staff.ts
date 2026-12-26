@@ -2,7 +2,7 @@
 // query says staff. Only what the directory prints of a job: it is never joined to what else the app knows of a person. Pure but for loadStaff.
 import type { FindingSource } from "../../../schema/findings.ts";
 import { readOn, type FactSource } from "../campus/facts/sources.ts";
-import { words } from "../map/places/match.ts";
+import { words } from "../map/places/query/match.ts";
 
 export interface Person {
   name: string; jobs: { title: string; unit?: string }[];

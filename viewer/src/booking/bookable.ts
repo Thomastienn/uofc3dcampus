@@ -1,6 +1,6 @@
 // The library's bookable rooms and items in the viewer (data/bookable_rooms.json, made by match.ts at bake time): loaded
 // once, found by name in search, and their rings inset for the shown floor's blocks (tints.ts). No three.js or React, so it tests under node.
-import { termScore, words } from "../map/places/match.ts";
+import { termScore, words } from "../map/places/query/match.ts";
 import type { Bookable, BookableRoom, Item } from "./match.ts";
 
 export type { Bookable, BookableRoom, Item };

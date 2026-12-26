@@ -1,6 +1,10 @@
 // What the search list says, pure so it can be tested (SearchBar.tsx).
+import { WORDS as AMENITY_WORDS } from "../../map/places/amenities.ts";
 import { cutAway } from "../../map/places/cards/cutAway.ts";
-import { words } from "../../map/places/match.ts";
+import { LIFT_WORDS } from "../../map/places/lifts.ts";
+import { TRANSIT_WORDS, WORDS as KIND_WORDS } from "../../map/places/places.ts";
+import { words } from "../../map/places/query/match.ts";
+import { FILLER } from "../../map/places/query/rank.ts";
 import type { Spot } from "../store.ts";
 
 /** A query's letters and digits; "" when there is nothing to search for. */
@@ -10,8 +14,12 @@ export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
  *  which lags while the campus loads, and an empty stale list is not a miss. */
 export const nothingMatches = (q: string, dq: string, hits: number) => hits === 0 && dq === q;
 
-/** Places listed above a subject typed by its code alone. */
-const TOP = 3;
+const KINDS = new Set([...Object.keys(KIND_WORDS), ...Object.keys(AMENITY_WORDS), ...Object.values(TRANSIT_WORDS).flat(), ...LIFT_WORDS].flatMap(words));
+/** q asks for a kind of place and names nothing: every one goes above the courses with the word in their title. "food", "parking", "where can i eat". */
+export const asksKind = (q: string) => words(q).every((w) => FILLER.has(w) || KINDS.has(w) || KINDS.has(w.replace(/s$/, "")));
+
+/** Places listed above the courses, when neither is all that was asked for. */
+export const TOP = 3;
 /** How many of the first places go above that subject's courses: those with the code as a word of a name. "art" is a
  *  building first; "cpsc" is no place, though Cascade is one typo off it. names: each place's, best match first. */
 export function aboveSubject(code: string, names: string[][]): number {

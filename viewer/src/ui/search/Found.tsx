@@ -22,7 +22,7 @@ import { StaffHits, useStaffHits } from "../../staff/StaffHits";
 import type { Person } from "../../staff/staff";
 import { size } from "../Header";
 import { actions, hitKey, isSpot, spotName, type Hit, type UIState } from "../store";
-import { aboveSubject, norm, nothingMatches } from "./results";
+import { aboveSubject, asksKind, norm, nothingMatches, TOP } from "./results";
 
 /** What a result that is no place opens. */
 export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void }
@@ -36,12 +36,13 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   // nothing typed: null, or each store write would draw this a second time
   const ds = useDeferredValue(norm(q) ? s : null);
   const all = useMemo(() => (norm(dq) ? actions.search(dq) : []), [dq, ds]);
-  const courses = useCourses(dq), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq), notices = asksNotices(dq);
+  const courses = useCourses(dq, !all.length), book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq), notices = asksNotices(dq);
   const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.hint ? 1 : 0) + degrees.hits.length + (degrees.note ? 1 : 0) + (notices ? 1 : 0);
   // no guess at a place while something else is what was asked for, or while a list is still for the old query
   const guesses = useMemo(() => (norm(dq) && !all.length && !others ? actions.closest(dq) : []), [dq, all, others]);
   const places = all.length ? all : guesses, hits = places.length + others, spots = places.filter(isSpot).length;
-  const top = courses.subject ? aboveSubject(dq, places.map((h) => (isSpot(h) ? [spotName(h)] : [h.name, ...(BUILDING_NAMES[h.id] ?? [])]))) : 0;
+  /** How many of the places go above the courses. */
+  const top = courses.subject ? aboveSubject(dq, places.map((h) => (isSpot(h) ? [spotName(h)] : [h.name, ...(BUILDING_NAMES[h.id] ?? [])]))) : asksKind(dq) ? places.length : TOP;
   /** The list is final: while the campus loads, a better hit may still come. */
   const sure = !!ds?.allFound;
   // A quick Enter can arrive before the deferred search has committed, or while the campus loads. Never open the previous query's hit.
@@ -54,7 +55,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   }, [q, dq, sure]);
   if (!norm(q)) return null;
   const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => onPick(x)} />;
-  const courseHits = <CourseHits {...courses} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
+  const courseHits = <CourseHits {...courses} q={dq} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />;
   const eventHits = <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />;
   const staffHits = <StaffHits hits={staff.hits} hint={staff.hint} onPerson={(p) => (onPerson(p), done())} />;
   const degreeHits = <DegreeHits {...degrees} onDegree={(d) => (onDegree(d), done())} />;
@@ -65,7 +66,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
       <VStack gap={1}>
         <VStack isScrollable className="ui-results" ref={rows}>
           {nothingMatches(q, dq, hits) ? (
-            <VStack padding={4}><Text color="secondary">{!sure ? "Still loading the campus…" : q === s.linkMiss ? `The link's place “${q}” was not found. It may have been renamed or removed: try another search.` : `Nothing matches “${q}”. For a course, type its code, like CPSC 219.`}</Text></VStack>
+            <VStack padding={4}><Text color="secondary">{!sure ? "Still loading the campus…" : q === s.linkMiss ? `The link's place “${q}” was not found. It may have been renamed or removed: try another search.` : `Nothing matches “${q}”. For a course, type its code or a word of its title, like CPSC 219 or algorithms.`}</Text></VStack>
           ) : (
             <List density="balanced">
               {notices === "first" && noticeHit}
@@ -76,11 +77,10 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
               {courses.first && courseHits}
               {!!guesses.length && <ListItem label={`Nothing matches all of “${q}”. Closest:`} />}
               {places.slice(0, top).map(placeHit)}
-              {courses.subject && courseHits}
+              {!courses.first && courseHits}
               {places.slice(top).map(placeHit)}
               <BookHits hits={book} onPick={done} />
               {!staff.asked && staffHits}
-              {!courses.first && !courses.subject && courseHits}
               {!degrees.first && degreeHits}
               {!events.asked && eventHits}
               {!dates.asked && dateHits}

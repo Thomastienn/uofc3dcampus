@@ -1,9 +1,11 @@
 // Courses: the university's catalog and each term's class sections (bake/courses.ts). A course has no place: the
 // public class search hides rooms (docs/research/class-schedule.md), so a course is found and read, never routed to; only its
 // PASS study sessions have a published room (pass/). The building its classes are probably in is a guess, kept apart (where.ts).
-// Search lists courses by code only ("CPSC", "cpsc 219", "courses"), never by title, so place searches stay clean.
+// Search lists courses by code, subject, title and, when nothing else matches, by a word of their description.
 import { academicDay, classesOff, type AcademicDates } from "../campus/facts/hours/academic.ts";
 import type { Credit } from "../map/places/amenities.ts";
+import { EXACT, PREFIX, termScore, words } from "../map/places/query/match.ts";
+import { FILLER } from "../map/places/query/rank.ts";
 import { addCredits } from "../ui/store.ts";
 import type { Seats } from "./seats.ts";
 
@@ -20,11 +22,11 @@ export interface Section { subject: string; number: string; section: string; com
 /** to: the day of its last meeting; fetched: the day its sections were read from the class search; enrolment: data/enrolment/<id>.json is there (pulse.ts);
  *  cleared: the day its wait lists are (seats.ts). */
 export interface Term { id: string; name: string; to: string; fetched: string; enrolment?: boolean; cleared?: string }
-/** data/course_index.json: every course's [number, title] by subject code. load: addLoad's counts by date ("2027-01-11").
+/** data/course_index.json: every course's [number, title, classes] by subject code. classes: how many the terms read have of it, missing for none (bake/courses.ts). load: addLoad's counts by date ("2027-01-11").
  *  fetched: the day the catalog was read. names: each subject's name by code ("CPSC": "Computer Science"), as descriptions write it.
  *  free: the undergraduate courses of the next term that list no prerequisite and had a seat left when its sections were read.
  *  since: the oldest term read, the name of the first in data/offered.json. */
-export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string][]>; load: Record<string, number[]>; names: Record<string, string>; free?: { term: string; subjects: CourseIndex["subjects"] }; since?: string }
+export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string, classes?: number][]>; load: Record<string, number[]>; names: Record<string, string>; free?: { term: string; subjects: CourseIndex["subjects"] }; since?: string }
 /** A course whose prerequisites or corequisites name another one (requisites.ts namedBy). co: as a corequisite only. terms: the ids of the terms it has sections in. */
 export interface Lead extends CourseRef { co?: boolean; terms: string[] }
 /** data/subjects/<SUBJECT>.json, all by course number: the courses, their sections by term id, the courses that name them,
@@ -39,32 +41,115 @@ export interface Outlines { term: string; links: { sections: string | null; url:
  *  ties: the other weeks as likely as the guess. */
 export type Usual = Record<string, Record<string, { guess: string; pct: number; terms: string[]; ties?: number }>>;
 
-/** A course search lists, or a subject with how many courses it has. */
+/** A course search lists, or a subject with how many courses it has. said: the word of its description it was found by. */
 export interface CourseRef { subject: string; number: string; title: string }
-export type CourseHit = CourseRef | { subject: string; name: string; count: number };
+export type CourseHit = (CourseRef & { said?: string }) | { subject: string; name: string; count: number };
+/** data/course_topics.json: the courses with classes ("CPSC 217") by each word that only their descriptions have ("python"). */
+export type Topics = Record<string, string[]>;
 
-/** Courses for a search. Only codes match: "cpsc 219" and "CPSC2" list courses, "cpsc" its subject (one row),
- *  "cps" the subjects starting so (3+ letters: shorter is a building code), "courses" every subject, "cpsc courses"
- *  every CPSC course. "no prerequisites" or "no prereqs" with any of these lists from ix.free only. first: the query
- *  names courses, so they list above places. subject: it is a subject's code and nothing more, which
- *  may be a place too ("art", "law"). all: it asks for every subject. free: it asks for no prerequisites. */
-export function findCourses(ix: CourseIndex, q: string): { hits: CourseHit[]; first: boolean; subject?: boolean; all?: boolean; free?: boolean } {
+/** What students type for a course or a subject's name: MATH 211, the first course of linear algebra, is "Linear Methods I". */
+const SHORT: Record<string, string> = {
+  ai: "artificial intelligence", ml: "machine learning", os: "operating systems", stats: "statistics", orgo: "organic chemistry", "diff eq": "differential equations",
+  cs: "computer science", compsci: "computer science", polisci: "political science", "linear algebra": "linear methods", "lin alg": "linear methods",
+};
+const NUMERALS = ["", "i", "ii", "iii", "iv"];
+/** A title's words, or a query's, numerals as digits: "Calculus II" is "calculus 2". */
+const titleWords = (s: string) => words(s).map((w, i) => (i && NUMERALS.includes(w) ? `${NUMERALS.indexOf(w)}` : w));
+/** The words of q that name a course, as typed and with SHORT's in full. */
+const asTyped = (q: string) => {
+  const full = Object.entries(SHORT).reduce((s, [k, v]) => s.replace(new RegExp(`\\b${k}\\b`), v), q.toLowerCase());
+  return [...new Set([q, full])].map((s) => titleWords(s).filter((w) => !FILLER.has(w) && !/^(about|courses?|class|classes)$/.test(w))).filter((ts) => ts.length);
+};
+/** Says how far a course goes, not what it is about: an intro to psychology is "Principles of Psychology I", and calculus 1 is several courses. */
+const soft = (w: string) => /^(\d|first|year|intro\w*|basics?|beginners?|principles?|fundamentals?|foundations?)$/.test(w);
+/** What such a word adds where the title has it: "calculus 2" is Calculus II before a first course of calculus, but an intro is any first course. */
+const step = (w: string) => (/\d/.test(w) ? 2 : 0.5);
+
+/** A course as search matches it: by the words of its title. beside: its number, its subject's code and name, which find nothing alone. */
+interface Titled extends CourseRef { classes: number; ws: string[]; beside: string[] }
+const titled = new WeakMap<CourseIndex["subjects"], Titled[]>();
+function titlesOf(from: CourseIndex["subjects"], names: CourseIndex["names"]): Titled[] {
+  let all = titled.get(from);
+  if (!all) titled.set(from, (all = Object.entries(from).flatMap(([subject, list]) => {
+    const own = words(`${subject} ${names[subject] ?? ""}`);
+    return list.map(([number, title, classes = 0]) => ({ subject, number, title, classes, ws: titleWords(title), beside: [number.toLowerCase(), ...own] }));
+  })));
+  return all;
+}
+/** Those with classes first, then by year, then the ones with the most classes. */
+const byYear = (a: Titled, b: Titled) => +!!b.classes - +!!a.classes || a.number[0].localeCompare(b.number[0]) || b.classes - a.classes || a.number.localeCompare(b.number);
+/** The courses with every word of a query in their title, those whose title says nothing else first. least: a shorter word must be whole. */
+function byTitle(all: Titled[], queries: string[][], typos: number, least: number): Titled[] {
+  const fits = (c: Titled) => (terms: string[]) => {
+    const about = terms.filter((t) => !soft(t));
+    let sum = 0, own = false;
+    for (const t of about) {
+      let s = termScore(t, c.ws, typos, 0);
+      if (s < EXACT && t.length < least) s = 0;
+      if (!s && !termScore(t, c.beside, 0, 0, false)) return 0;
+      own ||= s > 0 && !/^\d/.test(t);
+      sum += Math.min(s, PREFIX); // "algorithm" names "Algorithms" as well as "algorithms" does
+    }
+    if (!own) return 0;
+    const steps = terms.filter((t) => soft(t) && termScore(t, c.ws, 0, 0)).reduce((n, t) => n + step(t), 0);
+    return sum / about.length + steps + (c.ws.every((w) => soft(w) || FILLER.has(w) || terms.some((t) => w.startsWith(t))) ? 1 : 0);
+  };
+  return all.map((c) => ({ c, fit: Math.max(...queries.map(fits(c))) })).filter((x) => x.fit).sort((a, b) => b.fit - a.fit || byYear(a.c, b.c)).map((x) => x.c);
+}
+
+/** The courses whose description has the terms that are in no title, those with the others in their title first. None when a
+ *  term is in neither: "starbucks msc" is no search for the courses of an MSc. */
+function byTopic(all: Titled[], typed: string[], topics: Topics): CourseHit[] {
+  const known = Object.keys(topics), terms = typed.filter((t) => !soft(t)), has = (c: Titled, t: string) => termScore(t, c.ws, 0, 0, false) > 0, inTitle = (c: Titled) => terms.filter((t) => has(c, t)).length;
+  const said = terms.filter((t) => !all.some((c) => has(c, t))).map((t) => new Map(known.filter((w) => termScore(t, [w], 0, 0, false) >= (t.length > 4 ? PREFIX : EXACT)).flatMap((w) => topics[w].map((c) => [c, w] as const))));
+  if (!said.length) return [];
+  return all.filter((c) => said.every((by) => by.has(`${c.subject} ${c.number}`))).sort((a, b) => inTitle(b) - inTitle(a) || byYear(a, b))
+    .map(({ subject, number, title }) => ({ subject, number, title, said: said[0].get(`${subject} ${number}`) }));
+}
+
+/** Courses, and subjects, listed when the query did not ask for them. */
+const FEW = 4, FEW_SUBJECTS = 2;
+/** A query with one of these asks for a place, whatever else it names: "chemistry building". */
+const PLACE = /\b(bldg|building|rooms?|rm|wheres?|near\w*|closest)\b/i;
+/** Courses for a search. By code: "cpsc 219" and "CPSC2" list courses, "cpsc" its subject (one row), "cps" the subjects starting so
+ *  (3+ letters: shorter is a building code), "courses" every subject, "cpsc courses" every CPSC course. A subject's name does as well:
+ *  "computer science courses", "psych 200". Then by title: "algorithms", "calculus 2", and by title only with "courses about". "no prerequisites" or "no prereqs"
+ *  with any of these lists from ix.free only. first: the query names courses, so they list above places. subject: it is a subject's code and nothing
+ *  more, which may be a place too ("art", "law"). more: how many titles match, when hits has the first few. all: it asks for every subject.
+ *  free: it asks for no prerequisites. alone: no place matches, so a word may be shorter or have a typo. topics: also by their descriptions, when no title matches. */
+export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: Topics | null): { hits: CourseHit[]; first: boolean; subject?: boolean; more?: number; all?: boolean; free?: boolean } {
   const codes = q.toUpperCase().replace(/\b(NO|WITHOUT)[\s-]+PRE-?REQ(UISITE)?S?\b/, " COURSES "), free = codes !== q.toUpperCase();
   const from = free ? ix.free?.subjects ?? {} : ix.subjects, is = free ? { free } : {};
   const all = codes.split(/[^A-Z0-9.]+/).filter(Boolean), rest = all.filter((w) => !/^COURSES?$/.test(w));
   const asked = rest.length < all.length, none = { hits: [], first: false };
   const row = (s: string): CourseHit => ({ subject: s, name: ix.names[s], count: from[s].length });
+  const listed = (s: string, number = "") => (from[s] ?? []).filter(([n]) => n.startsWith(number)).map(([n, title]): CourseHit => ({ subject: s, number: n, title }));
   if (!rest.length) return asked ? { hits: Object.keys(from).sort().map(row), first: true, all: true, ...is } : none;
-  const m = /^([A-Z]+)(\d[\dA-Z.]*)?$/.exec(rest.join(""));
-  if (!m) return none;
-  const [, subject, number] = m, list = from[subject];
-  if (number || (list && asked))
-    return { hits: (list ?? []).filter(([n]) => n.startsWith(number ?? "")).map(([n, title]) => ({ subject, number: n, title })), first: true, ...is };
-  if (list) return { hits: [row(subject)], first: false, subject: true };
-  if (!asked && subject.length < 3) return none;
-  return { hits: Object.keys(from).filter((s) => s.startsWith(subject)).sort().map(row), first: asked, ...is };
-}
+  // what comes after a whole number is about the course: "cpsc 219 lab"
+  const about = rest.includes("ABOUT"), m = about ? null : /^([A-Z]+)(\d[\dA-Z.]*)?$/.exec(rest.slice(0, rest.findIndex((w) => /\d{3}/.test(w)) + 1 || undefined).join(""));
+  if (m && from[m[1]]) return m[2] || asked ? { hits: listed(m[1], m[2]), first: true, ...is } : { hits: [row(m[1])], first: false, subject: true };
 
+  const queries = asTyped(codes), number = /^\d{3}/.test(rest.at(-1)!) ? rest.at(-1)! : "", code = rest.join("");
+  if (!queries.length || PLACE.test(q)) return none;
+  const nameOf = (s: string) => words(ix.names[s] ?? "").filter((w) => !FILLER.has(w)), bare = queries.map((ts) => ts.filter((t) => !soft(t) && !(number && /^\d/.test(t))));
+  let named: string[] = [], titles: Titled[] = [];
+  for (const typos of alone ? [0, 1, 2] : [0]) {
+    // every word starts the name's own in its place: "comp sci" is Computer Science
+    if (!about) named = Object.keys(from).filter((s) => {
+      const name = nameOf(s);
+      return ((asked || code.length > 2) && s.startsWith(code)) || bare.some((ts) => ts.join("").length > 2 && ts.every((t, i) => name[i] && termScore(t, [name[i]], typos, 0, false)));
+    }).sort((a, b) => from[b].length - from[a].length || a.localeCompare(b));
+    titles = byTitle(titlesOf(from, ix.names), queries, typos, alone ? 3 : 4);
+    if (named.length || titles.length) break;
+  }
+  const numbered = number ? named.flatMap((s) => listed(s, number)) : [];
+  if (numbered.length) return { hits: numbered, first: true, ...is };
+  const whole = named.filter((s) => bare.some((ts) => ts.join(" ") === nameOf(s).join(" ")));
+  if (asked && whole.length) return { hits: whole.flatMap((s) => listed(s)), first: true, ...is };
+  const courses = topics && !named.length && !titles.length ? byTopic(titlesOf(from, ix.names), queries[0], topics) : titles.map(({ subject, number, title }): CourseHit => ({ subject, number, title }));
+  if (asked) return { hits: [...named.map(row), ...courses], first: true, ...is };
+  return { hits: [...(whole.length ? whole : named).slice(0, FEW_SUBJECTS).map(row), ...courses.slice(0, FEW)], first: false, ...(courses.length > FEW && { more: courses.length }) };
+}
 /** Whether a course's sections have a seat in each kind it needs: an open lecture is no use when every lab is full. */
 export const seatsLeft = (sections: Section[]) =>
   sections.length > 0 && sections.every((s) => sections.some((x) => x.component === s.component && x.status === "Open"));
@@ -176,6 +261,9 @@ let index: Promise<CourseIndex | null> | undefined;
 /** The index, fetched once; null when the file is missing or the network is down, and tried again on the next open. */
 export const loadCourses = () =>
   (index ??= fetch("/course_index.json").then((r) => r.json() as Promise<CourseIndex>).then((f) => (addCredits(f.credits), f)).catch(() => ((index = undefined), null)));
+let topics: Promise<Topics | null> | undefined;
+/** The words of descriptions, fetched once a search finds nothing else; null as for the index. */
+export const loadTopics = () => (topics ??= fetch("/course_topics.json").then((r) => r.json() as Promise<Topics>).catch(() => ((topics = undefined), null)));
 const subjects = new Map<string, Promise<SubjectFile>>();
 /** A subject's courses and sections, fetched once; a failed fetch is tried again on the next open. */
 export function loadSubject(s: string): Promise<SubjectFile> {
