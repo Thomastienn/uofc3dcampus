@@ -17,6 +17,7 @@ export interface Spot { at: Point; tags: Tags }
 /** Look by OSM fence_type; anything else is a plain 1.2 m metal fence. */
 const FENCE_TYPES: Record<string, { h: number; color: number }> = {
   chain_link: { h: 1.8, color: 0x8f959b }, railing: { h: 1.05, color: 0x4c5056 }, wire: { h: 1.2, color: 0x8f959b },
+  site: { h: 1.8, color: 0x9aa0a6 }, // round a building site (data/worksites_manual.json): panels, height a guess
 };
 const FENCE = { h: 1.2, color: 0x6e737a };
 
@@ -82,7 +83,7 @@ export function barriers(lines: Barrier[], spots: Spot[], ways: Way[], ground: T
     else if (barrier === "jersey_barrier") wall(b, line, h ?? 0.81, 0.4, CONCRETE, ground, ways, gaps);
     else if (barrier === "fence" || barrier === "gate") {
       const look = FENCE_TYPES[type ?? ""] ?? FENCE;
-      fence(b, line, h ?? look.h, look.color, ground, barrier === "gate" ? [] : ways, gaps);
+      fence(b, line, h ?? look.h, look.color, ground, barrier === "gate" || type === "site" ? [] : ways, gaps);
     }
   }
   for (const f of FENCES) fence(b, f.line.map(project), f.h, f.color, ground, ways);
