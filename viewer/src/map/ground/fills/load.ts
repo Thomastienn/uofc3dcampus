@@ -21,16 +21,18 @@ export function loadMap(st: Stage, rest: Promise<unknown>): { near: Promise<void
   const mouths = new THREE.Group();
   ground.add(mouths);
   let scenery: Promise<unknown> | undefined;
+  /** The bus stops' models while Scenery is on, from when they are in; else the plain ones. */
   const show = () => {
-    for (const o of part("stops").children) if (o !== signs) o.visible = (o === plain) !== (graphics().scenery && !!scenery);
+    const models = part("stops").children.filter((o) => o !== plain && o !== signs);
+    plain.visible = !graphics().scenery || !models.length;
+    for (const o of models) o.visible = !plain.visible;
     st.renderer.shadowMap.needsUpdate = true;
     redraw();
   };
   /** The scenery, if the settings now ask for it. */
   const sync = async () => {
-    if (graphics().scenery) scenery ??= import("../dressing").then((m) => m.loadScenery(st, mouths)).catch((e) => ((scenery = undefined), console.error("scenery.bin", e)));
+    if (graphics().scenery) scenery ??= import("../dressing").then((m) => m.loadScenery(st, mouths, show)).catch((e) => ((scenery = undefined), console.error("scenery.bin", e)));
     await scenery;
-    show();
   };
   const draw = (file: Exclude<File, "terrain" | "plain">, after?: Promise<unknown>) => unpacked(file, after).then((got: Fills) => (addAll({ stops: plain, mouths }[file as string] ?? ground, meshes(got)), show()))
     .catch((e) => console.warn(`no ${file}.bin: run npm run bake`, e)); // the map is optional: buildings load without it

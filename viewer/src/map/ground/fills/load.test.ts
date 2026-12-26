@@ -25,9 +25,9 @@ test("the campus's ground first, the rest after it, and the stops in plain colou
   t.mock.method(globalThis, "fetch", async (url: string) => new Response(url === "/marks.json" ? JSON.stringify({ stops: [{ ref: "6810" }] }) : null, { status: url === "/marks.json" ? 200 : 404 }));
   const warned = t.mock.method(console, "warn", () => {}).mock, failed = t.mock.method(console, "error", () => {}).mock;
   const stops = new THREE.Group(), ground = new THREE.Group(), models = new THREE.Group(), writing = new THREE.Group();
-  let scenery = false, change!: () => Promise<void>, rested!: () => void, asked = 0, answer!: (e?: Error) => void, taken: THREE.Object3D | undefined;
+  let scenery = false, change!: () => Promise<void>, rested!: () => void, asked = 0, answer!: (e?: Error) => void, taken: THREE.Object3D | undefined, stopsIn!: () => void;
   Object.assign(globalThis, {
-    loadScenery: (_: Stage, over: THREE.Object3D) => ((taken = over), asked++, new Promise<void>((ok, no) => (answer = (e) => (e ? no(e) : (stops.add(models), ok()))))),
+    loadScenery: (_: Stage, over: THREE.Object3D, now: () => void) => ((taken = over), (stopsIn = now), asked++, new Promise<void>((ok, no) => (answer = (e) => (e ? no(e) : ok())))),
     stopSigns: (_: Stage, list: { ref: string }[], signs: THREE.Group) => { assert.equal(list[0].ref, "6810"), signs.add(writing); },
   });
   const st = { ground, part: () => stops, graphics: () => ({ scenery }), onLevel: (f: typeof change) => void (change = f), redraw() {}, renderer: { shadowMap: {} } } as unknown as Stage;
@@ -50,7 +50,11 @@ test("the campus's ground first, the rest after it, and the stops in plain colou
   await done;
   assert.deepEqual([failed.callCount(), shown()], [1, [true, false, true]]);
   done = change();
-  await soon(), answer();
+  await soon(), void change(); // another level while they load
+  assert.deepEqual([asked, shown()], [2, [true, false, true]]);
+  stops.add(models), stopsIn();
+  assert.deepEqual(shown(), [false, true, true], "one for the other as they come in, with the trees still on their way");
+  answer();
   await done;
   assert.deepEqual([asked, shown()], [2, [false, true, true]]);
   scenery = false;

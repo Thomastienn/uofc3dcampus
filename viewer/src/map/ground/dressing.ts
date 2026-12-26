@@ -45,8 +45,8 @@ const BLOOM = ["crabapple", "schubert_chokecherry"];
 
 /** What stands and moves on the map (fills/load.ts): its trees, parked cars, bus stops, trains and street furniture, instanced per map
  *  square, and the lines life/ moves along. Loaded once, when Scenery is first on. The stops, stations and car parks are searched and tagged apart (map/places/sources.ts).
- *  mouths: the paths' ends over the asphalt, which the kerbs take away. */
-export async function loadScenery(st: Stage, mouths: THREE.Object3D) {
+ *  mouths: the paths' ends over the asphalt, which the kerbs take away. stopsIn: called each time the bus stops' models come in. */
+export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: () => void) {
   const { renderer, redraw, level, graphics, onLevel, part } = st;
   const tiers = await loadModels().then((m) => new Set(m.tiers), () => new Set<string>());
   // read scenery.bin in a block so long-lived onLevel/plant/park closures never pin the bank and mover JSON
@@ -56,8 +56,8 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D) {
   let stops!: Marks["stops"];
   let trains!: Marks["trains"];
   {
-    void kerbs(st, [mouths]);
     const { head } = await readBin<{ trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props: Record<string, number[]>; propY: Record<string, number[]>; movers: MoverLines; banks: Banks; rail: Railway }>("/bin/scenery.bin");
+    void kerbs(st, [mouths]); // not before the file is in: without it all of this is tried again, and would lay the kerbs twice
     gotLines({ ...head.movers, parked: head.cars, signs: { stop: head.props.stop_sign ?? [], yield: head.props.yield_sign ?? [] } }); // life/movers/train.ts and cars/traffic.ts drive on these
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
     drawRail(st, head.rail);
@@ -172,8 +172,8 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D) {
     for (const e of ok) for (const t of e.tiers) t.geo.dispose();
     propBatches.get(key)?.removeFromParent(), propBatches.get(key)?.dispose();
     propBatches.set(key, b);
-    if (kind === "stops") b.visible = graphics().scenery; // off meanwhile: the plain ones show (fills/load.ts)
     part(kind).add(b);
+    if (kind === "stops") stopsIn();
     dressed(dressUrl, [b]);
     renderer.shadowMap.needsUpdate = true;
     redraw();
@@ -292,7 +292,8 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D) {
     batchProps("signals", "/models/_props/signals.glb", "signals", sigItems, false),
     ...groupItems.map(({ key, items }) => batchProps(key, `/models/_props/${key}.glb`, "furniture", items, true)),
   ]);
-  await Promise.all([
+  // none of it fails as a whole: it would all be loaded and placed again
+  const first = Promise.all([
     // most trees and cars stand on OSM fills, not plans: the grass and the lot's parking fill
     plant().catch((e) => console.warn("no trees", e)),
     park().catch((e) => console.warn("no cars", e)),
@@ -302,12 +303,10 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D) {
     family("_transit", "trains", trains, (_, t, geo) => {
       const len = (geo.computeBoundingBox(), geo.boundingBox!.max.x - geo.boundingBox!.min.x);
       return [-1, 0, 1].map((k) => ({ ...t, x: t.x + Math.cos(t.turn) * k * len, z: t.z - Math.sin(t.turn) * k * len }));
-    }),
+    }).catch((e) => console.warn("no trains", e)),
   ]);
-  renderer.shadowMap.needsUpdate = true;
-  redraw();
   // shortcut: a tier swap racing campus/exterior.ts doneLoading (Draco workers stopped mid-decode) keeps the old tier; share one load queue if seen
-  onLevel(async () => {
+  const again = async () => {
     await raise();
     for (const seat of seats) seat();
     const trees = plant().catch((e) => console.warn("no trees", e));
@@ -323,5 +322,9 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D) {
         renderer.shadowMap.needsUpdate = true;
         redraw();
       }, (e) => console.warn("no model", url, e)))]);
-  });
+  };
+  onLevel(() => first.then(again)); // from now, not once they are in: High's trees must not stay on a level picked meanwhile
+  await first;
+  renderer.shadowMap.needsUpdate = true;
+  redraw();
 }
