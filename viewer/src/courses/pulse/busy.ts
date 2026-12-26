@@ -24,10 +24,11 @@ export interface Busy {
 /** The half hour shown, from midnight. live: it is the one now. */
 export interface When { date: string; slot: number; live: boolean }
 
-/** Monday 0 to Friday 4; -1 on a weekend, which has too few classes to guess from. */
+/** Monday 0 to Friday 4; -1 on a weekend. */
 const weekday = (date: string) => { const d = new Date(date + "T00:00Z").getUTCDay(); return d > 5 ? -1 : d - 1; };
-/** A place's digits that day, one for each half hour; none on a weekend. */
-export const barsOf = (days: Days, date: string) => [...(days[weekday(date)] ?? "")].map(Number);
+/** A place's digits that day, one for each half hour. All 0 on a weekend, when nearly no classes meet: Wi-Fi counts on this campus
+ *  had a quarter of a Tuesday's people then (docs/research/busy.md). */
+export const barsOf = (days: Days, date: string) => [...(days[weekday(date)] ?? "0".repeat(HALVES))].map(Number);
 /** 0 quiet, 1 steady, 2 busy (pulse.ts LEVELS). */
 export const levelOf = (digit: number) => Math.min(2, Math.floor(digit / 3));
 /** The level then; undefined where nothing is known. */
@@ -36,12 +37,12 @@ export const levelAt = (days: Days, { date, slot }: Omit<When, "live">) => {
   return digit === undefined ? undefined : levelOf(digit);
 };
 
-/** Now on a day with classes, else the next one (today's own before 8:00 and after 22:00) at its busiest; null when the term has none left. */
+/** Now from 8:00 to 22:00 in the term, else the next weekday with classes (today's own before 8:00 and after 22:00) at its busiest; null when the term has none left. */
 export function whenAt(b: Busy, a: AcademicDates | null, now: Date): When | null {
   const today = campusIso(now).slice(0, 10), slot = Math.floor(campusClock(now).min / 30);
   for (let d = today > b.from ? today : b.from; d <= b.to; d = plusDays(d, 1)) {
-    if (weekday(d) < 0 || classesOff(academicDay(a, d))) continue;
     const live = d === today && slot >= OPENS && slot < OPENS + HALVES;
+    if (classesOff(academicDay(a, d)) || (weekday(d) < 0 && !live)) continue;
     return { date: d, slot: live ? slot : b.peaks[weekday(d)], live };
   }
   return null;

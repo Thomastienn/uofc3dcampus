@@ -5,7 +5,7 @@ import { clock, OPENS } from "./pulse";
 import "./pulse.css";
 
 /** The levels in the colours the How busy map mode has them in, so the chart's key is the map's too. */
-const COLORS = { "--quiet": BUSY[0], "--steady": BUSY[1], "--busy": BUSY[2] } as CSSProperties;
+export const COLORS = { "--quiet": BUSY[0], "--steady": BUSY[1], "--busy": BUSY[2] } as CSSProperties;
 /** Draws the page again each minute, so "now" stays so. */
 const minutes = (tell: () => void) => { const t = setInterval(tell, 60_000); return () => clearInterval(t); };
 export const useMinute = () => useSyncExternalStore(minutes, () => Math.floor(Date.now() / 60_000));

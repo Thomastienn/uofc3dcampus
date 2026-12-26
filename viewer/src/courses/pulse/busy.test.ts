@@ -21,18 +21,19 @@ test("with no classes on, it shows the next class day at its busiest, and says i
   assert.deepEqual(at(`${TUESDAY}T07:59`), next(TUESDAY, 1), "before 8:00");
   assert.deepEqual(at(`${TUESDAY}T22:00`), next(TUESDAY, 1), "after 22:00");
   assert.deepEqual(at("2026-12-26T12:00"), next(B.from, 0), "before the term");
-  assert.deepEqual(at("2027-01-23T12:00"), next("2027-01-25", 0), "on a Saturday");
+  assert.deepEqual(at("2027-01-23T22:00"), next("2027-01-25", 0), "a Saturday night");
   assert.deepEqual(at("2027-02-15T12:00"), next("2027-02-22", 0), "in the term break");
+  assert.deepEqual(at("2027-02-20T12:00"), next("2027-02-22", 0), "a Saturday in the term break");
   assert.equal(at("2027-05-01T12:00"), null, "after the term");
 });
 
-test("a digit is a level, and a weekend has none", () => {
-  const days = ["036".padEnd(HALVES, "9"), ...Array(4).fill("0".repeat(HALVES))], monday = "2027-01-18";
+test("a digit is a level; a weekend is quiet all day", () => {
+  const days = ["036".padEnd(HALVES, "9"), ...Array(4).fill("9".repeat(HALVES))], monday = "2027-01-18", saturday = "2027-01-23";
   assert.deepEqual([0, 1, 2, 3].map((i) => levelAt(days, { date: monday, slot: OPENS + i })), [0, 1, 2, 2]);
-  assert.equal(levelAt(days, { date: "2027-01-23", slot: OPENS }), undefined);
   assert.equal(levelAt(days, { date: monday, slot: OPENS - 1 }), undefined);
   assert.equal(barsOf(days, monday).length, HALVES);
-  assert.deepEqual(barsOf(days, "2027-01-24"), []);
+  assert.deepEqual(at(`${saturday}T12:00`), { date: saturday, slot: 24, live: true });
+  assert.deepEqual(barsOf(days, saturday), Array(HALVES).fill(0));
 });
 
 test("every place in the file has its five whole days, and a hall its floor and its way", () => {

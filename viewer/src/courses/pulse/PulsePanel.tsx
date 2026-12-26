@@ -18,7 +18,7 @@ import { Guess } from "../../ui/card/Guess";
 import { Header } from "../../ui/Header";
 import { day, loadCourses, type CourseIndex, type CourseRef, type Section } from "../courses";
 import { guessWhy, loadBusy, type Busy } from "./busy";
-import { DayChart, useMinute } from "./DayChart";
+import { COLORS, DayChart, useMinute } from "./DayChart";
 import { busy } from "./live";
 import { clock, dayName, daySlots, dayToShow, level, LEVELS, loadEnrolment, outlook, termPeak, type Enrolment } from "./pulse";
 
@@ -67,7 +67,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
           value={`${n(s.students)} students`} text={`${n(s.students)} students, ${is}`} onPick={(slot) => busy.pick({ date, slot })} />
         <HStack>
           <Guess icon={Gauge} what="Quiet, steady and busy are our estimate" why="The student numbers are from the class search. Where quiet ends and busy starts is ours. On the map, each building and hall is guessed against its own busiest time.">
-            <span className="pulse-keys">{LEVELS.map((x) => <span key={x}><i className="pulse-key" data-level={x} /><Text type="supporting">{x}</Text></span>)}</span>
+            <span className="pulse-keys" style={COLORS}>{LEVELS.map((x) => <span key={x}><i className="pulse-key" data-level={x} /><Text type="supporting">{x}</Text></span>)}</span>
           </Guess>
         </HStack>
       </VStack>
