@@ -2,15 +2,18 @@
 import { ListItem } from "@astryxdesign/core/List";
 import { Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import type { Vectors } from "../map/places/query/meaning";
 import { noticeDay } from "../notices/NoticesPanel";
 import { Disc } from "../ui/card/Disc";
-import { clubRows, current, loadClubs, type Club } from "./list";
+import { clubMeanings, clubRows, current, loadClubs, type Club } from "./list";
 
-/** The clubs for q; none until the list is in, which the first typed search fetches. */
-export function useClubHits(q: string): ReturnType<typeof clubRows> & { loaded: boolean } {
+/** The clubs for q; none until the list is in, which the first typed search fetches. alone: no place matches q and it asks for nothing else, so what a club's
+ *  name means counts too. */
+export function useClubHits(q: string, alone: boolean, vectors: Vectors | null | undefined): ReturnType<typeof clubRows> & { loaded: boolean } {
   const [clubs, setClubs] = useState<Club[]>([]), wanted = !clubs.length && q.trim().length > 2;
   useEffect(() => { if (wanted) void loadClubs().then((f) => f && setClubs(current(f, noticeDay()))); }, [wanted]);
-  return useMemo(() => ({ ...clubRows(clubs, q), loaded: clubs.length > 0 }), [clubs, q]);
+  const meanings = useMemo(() => (vectors && clubs.length ? clubMeanings(clubs, vectors) : undefined), [clubs, vectors]);
+  return useMemo(() => ({ ...clubRows(clubs, q, alone ? meanings : undefined), loaded: clubs.length > 0 }), [clubs, q, alone, meanings]);
 }
 
 export function ClubHits({ hits, asked, onClubs }: ReturnType<typeof useClubHits> & { onClubs: (q: string) => void }) {
