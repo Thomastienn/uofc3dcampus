@@ -4,7 +4,7 @@
 // one walks on: data/bin/footing.bin; and data/marks.json. Formats: src/map/ground/fills/code.ts, scenery.bin has a header only (src/bin.ts).
 // Reads data/osm_ground.json (scripts/fetch_osm.py ground), trees.json (LiDAR), osm_bus.json (fetch_osm.py bus), lamps.json (street
 // lights OSM lacks, fetch_lamps.py), osm.json, osm_all.json and terrain.json. Run: node bake/ground.ts
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { binWriter } from "../src/bin.ts";
 import { moverLines } from "../src/life/movers/lines.ts";
@@ -17,7 +17,7 @@ import { bakeOsmGround, MAP_KINDS, type Marks } from "../src/map/ground/osmGroun
 import { terrain, type Terrain } from "../src/map/ground/terrain.ts";
 import { glbMeshes } from "./groundFit.ts";
 
-const NEAR = 800; // m from the origin to a square's middle: the main campus, which the first view shows
+const NEAR = 750; // m from the origin to a square's middle: the main campus, which the first view shows
 const DATA = new URL("../../data/", import.meta.url).pathname;
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
 const zipped = (f: string, b: Uint8Array) => {
@@ -64,7 +64,6 @@ if (existsSync(DATA + "osm_ground.json")) {
     zipped("scenery", binWriter().pack({ trees, treeKinds, cars, marks, props, propY, movers: moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : [], signals, cars), banks: snowBanks(doc), rail: railway(doc, land) })),
     zipped("footing", Buffer.concat([binWriter().pack({ format: "footing" }), heights])),
   ];
-  rmSync(DATA + "bin/osm.bin", { force: true }); // all of it in one file, as bakes before this script wrote it
   // the stops, stations and car parks again, small: search and their tags must not wait for the map (map/places/sources.ts)
   writeFileSync(DATA + "marks.json", JSON.stringify({ stops: marks.stops, stations: marks.stations, lots: marks.lots }));
   console.log(sizes.join(", "), "gzipped;", sq.reduce((n, s) => n + s.over.length, 0), "corners,", sq.reduce((n, s) => n + s.pieces.reduce((m, p) => m + p.length - 2, 0), 0), "triangles;",
