@@ -47,4 +47,5 @@ test("in words", () => {
   assert.equal(openSay({ state: "unknown", until: null }, now), null);
   assert.equal(openSay({ state: "open", until: at("14T22:00"), building: true }, now), "Building open until 22:00", "the building's hours, not the café's");
   assert.equal(openSay({ state: "closed", until: at("19T06:00"), building: true }, now), "Building closed · opens Sat 06:00");
+  assert.equal(openSay({ state: "closed", until: at("21T07:00") }, now), "Closed · opens Mon Dec 21 07:00", "a week off or more: the date, as the week day is today's too");
 });

@@ -33,6 +33,18 @@ test("an outlet's own hours win over its building's", () => {
   assert.deepEqual([state, building], ["closed", undefined]);
 });
 
+test("a place in a building closed by a dated exception is closed, whatever its own regular hours say", () => {
+  const morning = fromCampusIso("2026-12-14T09:00");
+  hours(true);
+  assert.equal(openAt(cafe, morning).state, "open");
+  const facts = ui.get().facts!, [row] = facts.buildings.MSC!.hours!;
+  ui.set({ facts: { ...facts, buildings: { MSC: { hours: [{ ...row, dates: { "2026-12-14": "secured" } }] } } } });
+  for (const inside of [undefined, "MSC"]) assert.deepEqual([openAt(cafe, morning, inside).state, openAt(cafe, morning, inside).building], ["closed", true]);
+  ui.set({ dining: null, osm: { places: { [placeId]: { osm: "n1", edited: "2026-09-18", tags: { opening_hours: "24/7" } } }, washrooms: {}, buildings: {} } as never });
+  for (const inside of [undefined, "MSC"]) assert.equal(openAt(cafe, morning, inside).state, "closed");
+  assert.equal(openAt(cafe, fromCampusIso("2026-12-15T09:00")).state, "open");
+});
+
 test("no outlet hours: the building's, unknown when the user is in it already or the spot is outdoors", () => {
   hours(false);
   const { state, building } = openAt(cafe, noon);

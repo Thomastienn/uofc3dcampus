@@ -1,30 +1,42 @@
-// Whether a building is open at a time, from its Campus Security hours rows (hours.ts), and what that means for a route:
+// Whether a building is open at a time, from its Campus Security hours rows (hours.ts) and their dated days (dated.ts), and what that means for a route:
 // which buildings it must go round (closed when it gets there) and what to warn about. Leaving a closed building is free,
 // so only the time a route goes in matters. Pure (no DOM, no store).
+import { addDays } from "../../../booking/slots.ts";
 import type { Entry } from "../../../route/nav.ts";
 import { PACES, type Pace } from "../../../route/prefs.ts";
-import { CAMPUS_TZ, campusClock, campusIso, week, type HoursRow } from "./hours.ts";
+import { campusClock, campusIso, momentSay, week, type HoursRow } from "./hours.ts";
 
 /** Open, closed (secured, or outside its hours), or unknown (no rows, or a row not read or silent about that day: never
- *  taken as closed). `until`: when that changes (closes at, opens at; within a week), null when not known. */
+ *  taken as open or closed). `until`: when that changes (closes at, opens at), null when not known. */
 export interface OpenState { state: "open" | "closed" | "unknown"; until: Date | null }
 
 const DAY = 1440;
-/** A building's state at `at`: open when any row is open (one door in is enough), closed only when every row is read and closed. */
+/** Days looked ahead for the next opening: longer than the holiday closure. */
+const AHEAD = 30;
+/** A building's state at `at`: open when any row is open (one door in is enough), closed only when every row is read and closed. A date
+ *  the list names goes before its week day; the next opening is not known past a day the list does not say. */
 export function stateAt(rows: HoursRow[] | undefined, at: Date): OpenState {
-  const weeks = (rows ?? []).map(week), { day, min } = campusClock(at);
-  if (!weeks.length || weeks.some((w) => !w || w[day] === undefined)) return { state: "unknown", until: null };
+  const all = (rows ?? []).map((r) => ({ w: week(r), dates: r.dates })), { day, min } = campusClock(at), today = campusIso(at).slice(0, 10);
+  /** Each row's hours k days from today; null when one does not say. */
+  const on = (k: number) => {
+    const days = all.map(({ w, dates }) => dates?.[addDays(today, k)] ?? w?.[(day + k) % 7] ?? "unknown");
+    return days.every((d) => d !== "unknown") ? days : null;
+  };
+  const now = on(0);
+  if (!all.length || !now) return { state: "unknown", until: null };
   const later = (m: number) => new Date(at.getTime() + (m - min) * 60_000);
-  const open = weeks.flatMap((w) => { const d = w![day]; return d !== "secured" && d && min >= d.open && min < d.close ? [d.close] : []; });
+  const open = now.flatMap((d) => (d !== "secured" && min >= d.open && min < d.close ? [d.close] : []));
   if (open.length) return { state: "open", until: later(Math.max(...open)) };
-  let next = Infinity;
-  for (let k = 0; k < 8; k++)
-    for (const w of weeks) {
-      const d = w![(day + k) % 7];
-      if (d && d !== "secured" && (k || d.open > min)) next = Math.min(next, k * DAY + d.open);
-    }
-  return { state: "closed", until: next < Infinity ? later(next) : null };
+  for (let k = 0; k <= AHEAD; k++) {
+    const days = on(k);
+    if (!days) break;
+    const opens = days.flatMap((d) => (d !== "secured" && (k || d.open > min) ? [d.open] : []));
+    if (opens.length) return { state: "closed", until: later(k * DAY + Math.min(...opens)) };
+  }
+  return { state: "closed", until: null };
 }
+/** Whether the list's dated words, not its week, give the building's hours on `at`'s day. */
+export const isDated = (rows: HoursRow[] | undefined, at: Date) => !!rows?.some((r) => r.dates?.[campusIso(at).slice(0, 10)]);
 
 /** When a walk leaving at `leave` gets to an entry at `pace` (climbing seconds count at any pace). */
 export const eta = (leave: Date, e: Pick<Entry, "meters" | "seconds">, pace: Pace) =>
@@ -53,8 +65,9 @@ export function closedOnWay<R extends { entries: Entry[] }>(find: (closed: Reado
 /** Closing this soon after the route gets there is worth a warning. */
 const SOON_MIN = 15;
 /** What to tell about a building the route goes into: closed when it gets there (and when it opens), in time only at a fast
- *  pace, or closing soon after. `at`: when the route gets there at the user's pace; `change`: when it opens or closes. */
-export interface HoursWarning { b: string; kind: "closed" | "hurry" | "closing"; at: Date; change: Date | null }
+ *  pace, or closing soon after. `at`: when the route gets there at the user's pace; `change`: when it opens or closes; `dated`: by the
+ *  list's dated words, not its week. */
+export interface HoursWarning { b: string; kind: "closed" | "hurry" | "closing"; at: Date; change: Date | null; dated?: true }
 
 /** Warnings for a route's entries (each building once, its first way in). */
 export function warnings(entries: Entry[], rows: (b: string) => HoursRow[] | undefined, leave: Date, pace: Pace): HoursWarning[] {
@@ -65,27 +78,21 @@ export function warnings(entries: Entry[], rows: (b: string) => HoursRow[] | und
     const at = eta(leave, e, pace), s = stateAt(rows(e.b), at);
     if (s.state === "closed") {
       const fast = stateAt(rows(e.b), eta(leave, e, "fast"));
-      return [fast.state === "open" ? { b: e.b, kind: "hurry", at, change: fast.until } : { b: e.b, kind: "closed", at, change: s.until }];
+      return [fast.state === "open" ? { b: e.b, kind: "hurry", at, change: fast.until } : { b: e.b, kind: "closed", at, change: s.until, ...(isDated(rows(e.b), at) && { dated: true as const }) }];
     }
     return s.state === "open" && s.until && s.until.getTime() - at.getTime() < SOON_MIN * 60_000 ? [{ b: e.b, kind: "closing", at, change: s.until }] : [];
   });
 }
 
-/** Campus time "18:52", with the week day ("Mon 07:00") when it is not on `day`'s campus date. */
-function when(t: Date, day: Date) {
-  const iso = campusIso(t), wd = new Intl.DateTimeFormat("en-CA", { timeZone: CAMPUS_TZ, weekday: "short" }).format(t);
-  return iso.slice(0, 10) === campusIso(day).slice(0, 10) ? iso.slice(11) : `${wd} ${iso.slice(11)}`;
-}
-
-/** Closed buildings a Unicard still opens at night, as their own pages say: TFDL (libanswers.ucalgary.ca/faq/211795). */
+/** Closed buildings a Unicard still opens at night, as their own pages say: TFDL (libanswers.ucalgary.ca/faq/211795); not over a holiday ("No Access"). */
 const UNICARD = new Set(["TFDL"]);
 
 /** One warning in words, short enough for one line of the route panel. */
 export function warningSay(w: HoursWarning): string {
-  if (w.kind === "closed" && UNICARD.has(w.b)) return `${w.b} closed when you get there (${when(w.at, w.at)}), Unicard needed${w.change ? ` until ${when(w.change, w.at)}` : ""}`;
-  if (w.kind === "closed") return `${w.b} closed when you get there (${when(w.at, w.at)})${w.change ? `, opens ${when(w.change, w.at)}` : ""}`;
-  if (w.kind === "hurry") return `${w.b} closes ${w.change ? when(w.change, w.at) : "soon"}: in time only at a fast pace`;
-  return `${w.b} closes ${w.change ? when(w.change, w.at) : "soon"}, you get there ${when(w.at, w.at)}`;
+  if (w.kind === "closed" && !w.dated && UNICARD.has(w.b)) return `${w.b} closed when you get there (${momentSay(w.at, w.at)}), Unicard needed${w.change ? ` until ${momentSay(w.change, w.at)}` : ""}`;
+  if (w.kind === "closed") return `${w.b} closed when you get there (${momentSay(w.at, w.at)})${w.change ? `, opens ${momentSay(w.change, w.at)}` : ""}`;
+  if (w.kind === "hurry") return `${w.b} closes ${w.change ? momentSay(w.change, w.at) : "soon"}: in time only at a fast pace`;
+  return `${w.b} closes ${w.change ? momentSay(w.change, w.at) : "soon"}, you get there ${momentSay(w.at, w.at)}`;
 }
 
 /** Buildings in words, at most three named: "AD", "AD and SS", "AD, SS, MS and 4 more". */
@@ -110,4 +117,4 @@ export function hoursNotes(ws: HoursWarning[], shut: string[], dest: string | un
 }
 
 /** The leave time control's label: "Leave now", "Leave 18:30", or "Leave Fri 18:30" when not on `now`'s campus date. */
-export const leaveSay = (at: Date | null, now: Date) => (at ? `Leave ${when(at, now)}` : "Leave now");
+export const leaveSay = (at: Date | null, now: Date) => (at ? `Leave ${momentSay(at, now)}` : "Leave now");
