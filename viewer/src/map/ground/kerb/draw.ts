@@ -1,4 +1,4 @@
-// The kerbs (kerb/shape.ts, baked into bin/kerbs.bin) on every level but very low, near the eye only, with the asphalt that rounds the
+// The kerbs (kerb/shape.ts, baked into bin/kerbs.bin) on High, near the eye only, with the asphalt that rounds the
 // junctions' corners. While they show, the paths' ends that lie over the asphalt do not: a path stops at its kerb.
 import * as THREE from "three";
 import { readBin, type Part } from "../../../bin";
@@ -10,7 +10,7 @@ import { FOOT, WAVE } from "./shape";
 
 /** Per square: its middle, its stones, its bank; and the corners' asphalt. */
 export interface KerbsHead { squares: { at: number[]; parts: Part[] }[]; corners: Part[] }
-const FAR = 330, FAR_LOWER = 190; // m from a square's middle to the eye past which a kerb is under a pixel or two; the lower levels save on it
+const FAR = 330; // m from a square's middle to the eye past which a kerb is under a pixel or two
 const STONES = 4; // to a wave: 3 m each
 
 /** Concrete: each stone its own tone, a joint between, grey at the foot, dark where it meets the pan; red or yellow where painted. */
@@ -46,10 +46,10 @@ function concrete() {
   return surface(m);
 }
 
-/** mouths: the paths' ends over the asphalt, as very low draws them. */
+/** mouths: the paths' ends over the asphalt, as the lower levels draw them. */
 export async function kerbs(st: Stage, mouths: THREE.Object3D[]) {
   const group = Object.assign(new THREE.Group(), { name: "kerbs" });
-  const shown = () => st.graphics().scenery; // very low's detail is low's
+  const shown = () => st.level() === "high" && st.graphics().scenery; // 0.7 to 1.1 ms on Medium, on an Iris Xe
   let asked = false;
   const load = async () => {
     const { buf, body, head } = await readBin<KerbsHead>("/bin/kerbs.bin"), mat = concrete();
@@ -70,7 +70,6 @@ export async function kerbs(st: Stage, mouths: THREE.Object3D[]) {
   const set = async () => {
     if (shown() && !asked) (asked = true), await load().catch((e) => ((asked = false), console.warn("no kerbs", e)));
     group.visible = shown();
-    for (const o of group.children) if (o instanceof THREE.LOD) o.levels[1].distance = st.level() === "high" ? FAR : FAR_LOWER;
     for (const m of mouths) m.visible = !group.visible || !group.children.length;
     st.redraw();
   };
