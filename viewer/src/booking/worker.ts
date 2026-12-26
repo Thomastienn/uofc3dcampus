@@ -15,7 +15,7 @@ import { fetchPage } from "../recreation/read.ts";
 import { unpack } from "../pages/packs.ts";
 import { dress, shareCard, type ShareIndex } from "../pages/share.ts";
 import { SOURCES } from "../recreation/rooms.ts";
-import { receiveMissed } from "../report/missed.ts";
+import { deleteOld, oldDue, receiveMissed } from "../report/missed.ts";
 import { receive, type Db, type Limit } from "../report/receive.ts";
 import { openRoom, type Rooms } from "../route/meet/room/room.ts";
 import { fetchCity, fetchFederal } from "../warnings/read.ts";
@@ -155,9 +155,9 @@ export default {
   },
   async scheduled(c: { scheduledTime: number }, env: Env) {
     if (!env.EVENTS) return;
-    // a page that fails still fails the run, but does not cost the reading, nor the notices
+    // a page that fails still fails the run, but does not cost the reading, the notices, nor the deleting
     const page = datesDue(c.scheduledTime) ? refreshDates(env.EVENTS) : refresh(env.EVENTS, feedAt(c.scheduledTime));
-    const done = await Promise.allSettled([page, noticesDue(c.scheduledTime) && refreshNotices(env.EVENTS)]);
+    const done = await Promise.allSettled([page, noticesDue(c.scheduledTime) && refreshNotices(env.EVENTS), oldDue(c.scheduledTime) && env.REPORTS && deleteOld(env.REPORTS)]);
     await record(env.EVENTS, c.scheduledTime);
     for (const d of done) if (d.status === "rejected") throw d.reason;
   },

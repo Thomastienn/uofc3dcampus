@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { missedWords, receiveMissed, sendMissed } from "./missed.ts";
+import { deleteOld, missedWords, oldDue, receiveMissed, sendMissed } from "./missed.ts";
+import worker from "../booking/worker.ts";
 import type { Db } from "./receive.ts";
 
 const ORIGIN = "https://campus.example", NOW = "2026-12-26 15:00:00";
@@ -45,6 +46,22 @@ test("a row past 90 days goes at the next write", async () => {
   assert.equal(rows().length, 2);
   await receiveMissed(post({ q: "new" }), db, undefined, NOW);
   assert.deepEqual(rows().map((r) => r.q), ["still in", "new"]);
+});
+
+test("the timer deletes them once a day too, with no new search, and before the first one", async (t) => {
+  const { db, rows } = d1();
+  await deleteOld(db, NOW);
+  await receiveMissed(post({ q: "old" }), db, undefined, "2026-09-26 12:00:00");
+  await receiveMissed(post({ q: "still in" }), db, undefined, "2026-09-27 12:00:00");
+  await deleteOld(db, NOW);
+  assert.deepEqual(rows().map((r) => r.q), ["still in"]);
+  const midnight = Date.UTC(2026, 11, 26), runs = Array.from({ length: 144 }, (_, i) => midnight + i * 600e3);
+  assert.equal(runs.filter(oldDue).length, 1);
+  const { db: live, rows: left } = d1();
+  await receiveMissed(post({ q: "years ago" }), live, undefined, "2020-01-01 12:00:00");
+  t.mock.method(globalThis, "fetch", () => Promise.reject(new TypeError("offline")));
+  await assert.rejects(worker.scheduled({ scheduledTime: runs.find(oldDue)! }, { REPORTS: live, EVENTS: { get: () => Promise.reject(new Error("down")) } as never }), "a feed that fails does not stop it");
+  assert.deepEqual(left(), []);
 });
 
 test("an email, a phone number and a student number are neither sent nor kept", async (t) => {

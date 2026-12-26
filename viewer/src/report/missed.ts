@@ -1,4 +1,4 @@
-// A search that found nothing: the page's side (Found.tsx) and /api/missed in the Worker (booking/worker.ts). Its words go into the D1
+// A search that nothing here matches, and no guess is sure of: the page's side (Found.tsx) and /api/missed in the Worker (booking/worker.ts). Its words go into the D1
 // table `missed`, which `npm run missed` lists, with the day and a count: never who, where or at what time (../../../PRODUCT.md).
 // Never log the words.
 import { addDays, calgaryNow } from "../booking/slots.ts";
@@ -14,6 +14,13 @@ export function missedWords(q: unknown): string | null {
   return q.trim().toLowerCase().replace(/\s+/g, " ").slice(0, WORDS_MAX).trim() || null;
 }
 
+const table = (db: Db) => db.prepare("CREATE TABLE IF NOT EXISTS missed (q TEXT, day TEXT, n INTEGER, PRIMARY KEY (q, day))").bind();
+const old = (db: Db, now: string) => db.prepare("DELETE FROM missed WHERE day < ?").bind(addDays(now.slice(0, 10), -DAYS));
+
+/** Whether the timer's run (every 10 minutes) also deletes the old rows: once a day. */
+export const oldDue = (ms: number) => Math.floor(ms / 600e3) % 144 === 0;
+export const deleteOld = (db: Db, now = calgaryNow()) => db.batch([table(db), old(db, now)]);
+
 /** now: Calgary time (slots.ts calgaryNow), for tests. */
 export async function receiveMissed(req: Request, reports?: Db, limit?: Limit, now = calgaryNow()): Promise<Response> {
   // counted apart, so searches never use up what an address may report
@@ -23,8 +30,8 @@ export async function receiveMissed(req: Request, reports?: Db, limit?: Limit, n
   if (!q) return no("Not a search to keep.", 400);
   try {
     await db.batch([
-      db.prepare("CREATE TABLE IF NOT EXISTS missed (q TEXT, day TEXT, n INTEGER, PRIMARY KEY (q, day))").bind(),
-      db.prepare("DELETE FROM missed WHERE day < ?").bind(addDays(day, -DAYS)),
+      table(db),
+      old(db, now),
       db.prepare("INSERT INTO missed VALUES (?, ?, 1) ON CONFLICT (q, day) DO UPDATE SET n = n + 1").bind(q, day),
     ]);
     return Response.json({ ok: true });
