@@ -16,9 +16,9 @@ test("notices in force or ahead, soonest first, to the end of their last day", (
   assert.deepEqual([listed(file, "2026-12-25")[1].page, noticeWhen(listed(file, "2026-12-25")[0]), noticeWhen(listed(file, "2026-12-25")[2])], ["https://x.test/b", "Thu, Dec 24 to Mon, Jan 4", "Sun, Jan 10"]);
 });
 
-test("a notice that says only when it ends is on already, with no start", () => {
-  const [on, shop] = listed({ ...file, sources: [source("a", [n("shop", undefined, "2027-01-04"), n("on", "2026-12-24", "2027-01-04")])] }, "2026-12-25");
-  assert.deepEqual([on.title, shop.title, noticeWhen(shop), aheadText(shop, "2026-12-25")], ["on", "shop", "Until Mon, Jan 4", ""]);
+test("those on now keep their page's order, one with no start among them", () => {
+  const [first, second, shop] = listed({ ...file, sources: [source("a", [n("closure", "2026-12-24", "2027-01-04"), n("fees", "2026-12-22", "2027-01-06"), n("shop", undefined, "2027-01-04")])] }, "2026-12-25");
+  assert.deepEqual([first.title, second.title, shop.title, noticeWhen(shop), aheadText(shop, "2026-12-25")], ["closure", "fees", "shop", "Until Mon, Jan 4", ""]);
 });
 
 test("how far off a notice is, and nothing on the days it names", () => {

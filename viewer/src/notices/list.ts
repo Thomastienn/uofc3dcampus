@@ -14,11 +14,13 @@ export interface NoticesFile {
 }
 export type Listed = Notice & { source: string; page: string; read: string };
 
-/** The notices not over by `today`, soonest first. place: only those about that place. */
-export const listed = (f: NoticesFile | null, today: string, place?: string): Listed[] =>
-  (f?.sources ?? []).flatMap((s) => s.notices.map((n) => ({ ...n, source: s.name, page: s.page, read: s.read })))
+/** The notices not over by `today`: those on now in the pages' own order (the campus closure leads its page), then the ones ahead, soonest first. place: only those about that place. */
+export const listed = (f: NoticesFile | null, today: string, place?: string): Listed[] => {
+  const starts = ({ from }: Notice) => (from && from > today ? from : today);
+  return (f?.sources ?? []).flatMap((s) => s.notices.map((n) => ({ ...n, source: s.name, page: s.page, read: s.read })))
     .filter((n) => today <= n.to && (!place || n.place === place))
-    .sort((a, b) => (a.from ?? today).localeCompare(b.from ?? today) || a.to.localeCompare(b.to));
+    .sort((a, b) => starts(a).localeCompare(starts(b)));
+};
 
 /** "Thu, Dec 24 to Mon, Jan 4", "Thu, Dec 24", "Until Mon, Jan 4". */
 export const noticeWhen = ({ from, to }: Notice) => (from ? whenText({ from, to: to === from ? undefined : to }) : `Until ${whenText({ from: to })}`);
