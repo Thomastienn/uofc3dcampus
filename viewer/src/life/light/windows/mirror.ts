@@ -48,22 +48,31 @@ vec3 cfSkyAt(vec3 r) { vec3 c = textureLod(cfSkyCube, r, 0.0).rgb; return c * (0
 /** A row of trees at s along it and height y: colour, and how much of it is there. w: a pixel there, m. */
 vec4 cfTrees(float s, float y, float seed, float w, float lit) {
   float gap = 7.5, k = floor(s / gap), best = 0.0, shade = 1.0, fir = 0.0;
-  vec2 n = lifeN(vec2(s, y) * 0.11 + seed).rg - 0.5, fine = lifeN(vec2(s, y) * 0.31 + seed).rg - 0.5, leafy = lifeN(vec2(y, s) * 1.3 + seed).rg - 0.5;
+  // turned against each other, as the noise repeats every 1 / scale metres
+  mat2 turn = mat2(0.8, 0.6, -0.6, 0.8);
+  vec2 q = vec2(s, y) + seed * 3.7, n = lifeN(q * 0.083).rg - 0.5, mid = lifeN(turn * q * 0.19).rg - 0.5, fine = lifeN(turn * turn * q * 0.47).rg - 0.5;
+  float leafy = 1.6 * n.x + 1.9 * mid.x + 1.1 * fine.x, holes = 1.0 - 0.8 * smoothstep(0.17, 0.24, 0.7 * mid.y + 0.8 * fine.y);
   for (int i = -1; i <= 1; i++) {
     float c = k + float(i), a = cfH(vec2(c, seed)), b = cfH(vec2(seed, c + 9.0));
     if (a < 0.28) continue;
     float x = s - (c + 0.5 + 0.7 * (b - 0.5)) * gap, high = 5.5 + 7.0 * fract(a * 17.0), d;
     bool cone = b > 0.62;
-    if (cone) d = 0.2 * high * (1.0 - y / high) * (0.82 + 0.18 * abs(fract(y * 0.9 + b) - 0.5) * 2.0) - abs(x);
+    if (cone) d = 0.2 * high * (1.0 - y / high) * (0.8 + 0.2 * abs(fract(y * 0.9 + b) - 0.5) * 2.0) - abs(x);
     else d = (1.0 - length(vec2(x / (0.36 * high), (y - 0.62 * high) / (0.4 * high)))) * 0.36 * high;
-    float rough = cone ? 0.6 : 2.0, there = smoothstep(-0.1 - w, 0.1 + w, d + rough * n.x + (cone ? 0.8 : 2.2) * fine.x + 1.1 * leafy.x);
-    there *= 1.0 - 0.75 * smoothstep(0.1, 0.2, leafy.y + 0.6 * fine.y) * (1.0 - smoothstep(0.1, 0.4, w)); // sky between the leaves
-    if (!cone) there *= 1.0 - 0.62 * cfPaneBare * (0.6 + 0.8 * step(0.0, fine.y));
-    there = max(there, cfAA(0.13 - abs(x), w) * step(y, 0.5 * high));
-    if (there > best) best = there, shade = 0.55 + 0.45 * smoothstep(-0.5, 0.6, x / (0.3 * high) + (y / high - 0.6) * 1.6 + 1.4 * n.y + 1.8 * fine.y + 1.6 * leafy.x), fir = cone ? 1.0 : 0.0;
+    float there = smoothstep(-0.08 - w, 0.08 + w, d + (cone ? 0.45 : 1.0) * leafy);
+    if (!cone) {
+      // bare, its branches fan out from the trunk under a haze of twigs
+      vec2 o = vec2(x, y - 0.24 * high);
+      float turned = atan(o.x, o.y) + 0.5 * mid.x + 0.25 * fine.x, len = length(o);
+      vec2 line = abs(fract(turned * vec2(1.9, 5.3) + a) - 0.5) / vec2(1.9, 5.3) * len, wide = vec2(0.09, 0.035) * (1.2 - len / high);
+      vec2 on = clamp((wide - line) / w + 0.5, 0.0, 1.0) * min(vec2(1.0), 2.0 * wide / w + 0.1);
+      there *= mix(mix(holes, 0.9, smoothstep(0.08, 0.35, w)), max(max(on.x, on.y), 0.26 + 0.5 * fine.y), cfPaneBare);
+    }
+    there = max(there, cfAA(0.03 * high * (1.0 - 0.8 * y / high) - abs(x + 0.4 * n.y * y * 0.2), w) * step(y, 0.75 * high));
+    if (there > best) best = there, shade = 0.5 + 0.5 * smoothstep(-0.6, 0.7, x / (0.3 * high) + (y / high - 0.6) * 1.6 + 2.4 * mid.y + 1.8 * fine.x), fir = cone ? 1.0 : 0.0;
   }
   vec3 leaf = mix(mix(vec3(0.085, 0.13, 0.035), vec3(0.15, 0.125, 0.1), cfPaneBare), vec3(0.04, 0.07, 0.045), fir);
-  leaf = mix(leaf, vec3(0.7), 0.35 * cfPaneSnow * fir * smoothstep(0.1, 0.4, fine.y + n.y));
+  leaf = mix(leaf, vec3(0.7), 0.35 * cfPaneSnow * fir * smoothstep(0.0, 0.3, fine.y + mid.x));
   return vec4(leaf * (cfPaneSky * (0.35 + 0.5 * shade) + cfPaneSun * lit * shade * shade), best);
 }
 /** A row of buildings, the same way. */

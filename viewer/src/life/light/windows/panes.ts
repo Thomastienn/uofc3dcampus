@@ -130,6 +130,11 @@ export function* findPanes(parts: Part[]): Steps<Sheet[]> {
     if (p && dot(p.t, s.t) > 0.9999) p.sheets.push(s);
     else planes.push({ n: s.n, t: s.t, b: s.b, d: s.d, sheets: [s], up: [], level: [] });
   }
+  const ways: { n: V3; planes: typeof planes }[] = []; // most of a building faces a few ways: ask for the way first
+  for (const p of planes) {
+    const w = ways.find((w) => dot(w.n, p.n) > 0.9999);
+    w ? w.planes.push(p) : ways.push({ n: p.n, planes: [p] });
+  }
   let done = 0;
   for (const { pos, index, mat } of parts) {
     if (GLASS.test(mat)) continue;
@@ -137,9 +142,9 @@ export function* findPanes(parts: Part[]): Steps<Sheet[]> {
       if (++done % 1000 === 0) yield;
       const a = at(pos, index[i]), b = at(pos, index[i + 1]), c = at(pos, index[i + 2]), x = cross(less(b, a), less(c, a)), l = Math.hypot(...x);
       if (l < 1e-6) continue;
-      for (const p of planes) {
+      for (const w of ways) if (dot(w.n, x) > 0.995 * l) for (const p of w.planes) {
         const o = dot(p.n, a) - p.d;
-        if (o < -0.02 || o > OUT || dot(p.n, x) < 0.995 * l) continue;
+        if (o < -0.02 || o > OUT) continue;
         const u = [a, b, c].map((q) => dot(q, p.t)), v = [a, b, c].map((q) => dot(q, p.b));
         const u0 = Math.min(...u), u1 = Math.max(...u), v0 = Math.min(...v), v1 = Math.max(...v);
         if (u1 - u0 < BAR && v1 - v0 > 2 * (u1 - u0)) p.up.push([u0, u1, v0, v1]);

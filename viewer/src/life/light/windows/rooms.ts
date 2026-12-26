@@ -19,7 +19,7 @@ void cfRoom(vec2 f, vec2 S, vec3 r, vec3 s, vec2 id, float px, vec3 sky, float n
   vec3 far = vec3(r.x > 0.0 ? S.x - f.x : f.x, r.y > 0.0 ? max(top - f.y, 0.0) : max(f.y - 0.1, 0.0), deep) * inv;
   float t = min(far.x, min(far.y, far.z));
   vec3 h = vec3(f, 0.0) + r * t, col;
-  float w = px * (1.0 + t * 0.12) * 1.5, lum = 0.55, shine = 0.0, sunk = 0.8;
+  float w = px * (1.0 + t * 0.12) * 1.5, lum = 0.55, shine = 0.0, sunk = 0.2;
   vec3 paint = mix(vec3(0.62, 0.6, 0.56), c < 0.25 ? vec3(0.3, 0.4, 0.46) : c < 0.4 ? vec3(0.55, 0.36, 0.22) : vec3(0.66, 0.65, 0.62), 0.8);
   if (t == far.y) {
     if (r.y > 0.0) { // the ceiling and its light panels
@@ -50,12 +50,12 @@ void cfRoom(vec2 f, vec2 S, vec3 r, vec3 s, vec2 id, float px, vec3 sky, float n
     if (hit > 0.01) {
       vec3 thing = shelf > 0.5 ? vec3(0.2, 0.14, 0.09) : screen > 0.5 ? vec3(0.03, 0.035, 0.045) : chair > 0.5 ? vec3(0.07, 0.08, 0.1) : q.y > 0.69 ? vec3(0.26, 0.21, 0.15) : vec3(0.1, 0.09, 0.08);
       col = mix(col, thing, hit), shine *= 1.0 - hit;
-      if (hit > 0.5) { h = vec3(q, z); lum = 0.5, sunk = 0.35; break; }
+      if (hit > 0.5) { h = vec3(q, z); lum = 0.5, sunk = 0.12; break; }
     }
   }
   float dim = 1.0 - 0.45 * h.z / deep; // corners and the far end take less light
   dim *= 0.6 + 0.4 * smoothstep(0.0, 0.5, min(min(h.x, S.x - h.x), top - h.y));
-  glow = col * (sky * (0.42 * exp(-h.z / 1.8) + 0.05) + lamp * lum * dim) + lamp * shine * 1.7;
+  glow = col * (sky * (0.36 * exp(-h.z / 1.8) + 0.04) + lamp * lum * dim) + lamp * shine * 1.7;
   // the sun reaches as far in as the head of the window lets it
   float back = h.z / max(s.z, 0.05);
   vec2 from = h.xy + s.xy * back;

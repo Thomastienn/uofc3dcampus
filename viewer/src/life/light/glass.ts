@@ -69,7 +69,7 @@ const BY_PANE = `
     float drop = cfBlind(id, k.x, cfSize.w), blind = cfAA(cfAt.w - (cfSize.w - 0.45 - drop), dp.y) * step(0.01, drop);
     float slat = mix(0.86, 0.72 + 0.28 * abs(fract(cfAt.w / 0.05) * 2.0 - 1.0), 1.0 - smoothstep(0.012, 0.03, dp.y));
     glow = mix(glow, vec3(0.55, 0.54, 0.5) * slat * (cfPaneSky * 0.32 + dot(glow, vec3(0.33)) * 0.3 + cfNight * vec3(0.5, 0.35, 0.18) * step(0.35, k.y * 0.2 + id.y)), blind);
-    sunny = mix(sunny, vec3(0.5, 0.48, 0.43) * slat, blind);
+    sunny = mix(sunny, vec3(0.27, 0.26, 0.23) * slat, blind);
   } else glow = cfPaneSky * 0.2 + cfNight * vec3(0.19, 0.13, 0.07), sunny = vec3(0.12);
   // the wall or the bars stand proud of the glass and shade its rim
   float rim = 0.55 + 0.45 * smoothstep(0.0, 0.14, min(min(edge.x, edge.y), edge.w));
