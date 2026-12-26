@@ -189,9 +189,9 @@ The first five were tried and worked. The code of 1.1 to 1.3 is at the end ("Tri
 6. **Shade under moving cars (S).** They have no shadow at all (`viewer/src/life/movers/movers.ts:52`). One soft dark patch each, reaching
    1.7 m past the car on every side. Place them like the lamp pools in `viewer/src/life/movers/cars/glow.ts`, but in a mesh of their own with
    normal blending that stays on by day: the pools only add light and are hidden by day (lines 36 and 109).
-7. **Sharp walls at a slant (S).** Set `anisotropy` to 8 on the wall pictures (`viewer/src/campus/modelLook.ts:62-73`) before their first
+7. **Sharp walls at a slant (S).** Set `anisotropy` to 8 on the wall pictures (`viewer/src/campus/exteriors/modelLook.ts:62-73`) before their first
    upload, so it is one value for every level. Today it is 1. Pictures read through `lifeTex()` (`viewer/src/life/glsl.ts`) ignore it.
-8. **The strips under the walls (S, a bug).** `viewer/src/campus/footings.ts:11` never goes through `prep()`, so they miss our haze, snow and
+8. **The strips under the walls (S, a bug).** `viewer/src/campus/exteriors/footings.ts:11` never goes through `prep()`, so they miss our haze, snow and
    lamp light. Call it in `viewer/src/campus/exterior.ts:189-190`, where the strips join their building. `footings.ts` cannot import it, or
    its own test stops loading.
 9. **Windows that light up one by one at dusk (S, needs a yes).** Today all do so together (`viewer/src/life/light/night.ts:50-55`). The rooms
