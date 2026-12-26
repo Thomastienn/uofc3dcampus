@@ -21,7 +21,21 @@ let loading: Promise<ClubsFile | null> | undefined;
 export const loadClubs = () => (loading ??= loadNotices().then((n) => n?.clubs ?? fetch("/clubs.json").then((r) => r.json() as Promise<ClubsFile>))
   .catch((e) => (console.warn("no clubs", e), (loading = undefined), null)));
 
-export const monthText = (month: string) => new Date(`${month}-15T12:00Z`).toLocaleDateString("en-CA", { month: "long", year: "numeric", timeZone: "UTC" });
+/** What tells a club from the others: "University of Calgary Chess Club" is Chess Club, and its initials at the end go. */
+export const shortName = (name: string) => name.replace(/^(university of calgary|ucalgary|uofc|u of c|uc) (?=\S)/i, "").replace(/ \([A-Z]+\)$/, "").replace(/^./, (c) => c.toUpperCase());
+
+/** "MS 130"; the building alone when its room is not known. */
+export const roomText = (p: { floorId?: string; room?: string }) => [p.floorId?.split("/")[0], p.room].filter(Boolean).join(" ");
+
+/** Rows in the order of the alphabet, under their first letter. */
+export function byLetter<T extends { short: string }>(rows: T[]): [letter: string, T[]][] {
+  const out = new Map<string, T[]>();
+  for (const r of [...rows].sort((a, b) => a.short.localeCompare(b.short, "en"))) {
+    const c = r.short.normalize("NFKD")[0].toUpperCase(), letter = /[A-Z]/.test(c) ? c : "#";
+    out.set(letter, [...(out.get(letter) ?? []), r]);
+  }
+  return [...out];
+}
 
 /** Words that say "a club" and not which. */
 const ANY = words("student students club clubs society societies association associations group groups uofc ucalgary");
