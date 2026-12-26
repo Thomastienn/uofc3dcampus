@@ -9,7 +9,7 @@ import { gzipSync } from "node:zlib";
 import { binWriter } from "../src/bin.ts";
 import { moverLines } from "../src/life/movers/lines.ts";
 import { encode } from "../src/map/ground/fills/code.ts";
-import { GRID, laid, squares, THIN } from "../src/map/ground/fills/shapes.ts";
+import { GRID, laid, SIGN, squares, THIN } from "../src/map/ground/fills/shapes.ts";
 import { BUS_LOOP, STOP_MODELS } from "../src/map/ground/outdoor.ts";
 import { railway } from "../src/map/ground/rail/line.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
@@ -26,22 +26,14 @@ const zipped = (f: string, b: Uint8Array) => {
   return `${f} ${(gz.length / 1024).toFixed(0)} KB`;
 };
 
-const NAVY = [0.0116, 0.0176, 0.0802]; // stopSigns.ts NAVY, linear
-/** The bus stops as coloured shapes: the lowest tier of their models, matte white as Very low's buildings are (campus/modelLook.ts), and
- *  the sign's navy plate with its white route band, which stopSigns.ts writes on above Very low. */
+/** The bus stops as coloured shapes: the lowest tier of their models, matte white as Very low's buildings are (campus/modelLook.ts). stopSigns.ts writes on them. */
 function plainStops(stops: Marks["stops"], land: Terrain) {
   const out = { fillPos: [] as number[], fillCol: [] as number[] };
   for (const [kind, on] of Object.entries(STOP_MODELS)) {
     const pos = glbMeshes(new URL(`../../models/_props/${kind}_lo.glb`, import.meta.url).pathname).flatMap((m) => m.tris.flatMap((v) => m.pos.slice(3 * v, 3 * v + 3)));
-    const col = pos.map(() => 1), [x, z] = kind === "bus_shelter" ? [2.4, 0.4] : [0, 0.1]; // clear of the model's plate by more than a step of THIN
-    const plate = (lo: number, hi: number, z: number, c: number[]) => {
-      pos.push(...[[-1, lo], [1, lo], [1, hi], [-1, lo], [1, hi], [-1, hi]].flatMap(([s, y]) => [x + 0.155 * s, y, z]));
-      for (let i = 0; i < 6; i++) col.push(...c);
-    };
-    if (kind === "bus_shelter" || kind === "bus_sign") plate(2.19, 2.81, z, NAVY), plate(2.28, 2.52, z + 0.02, [0.92, 0.92, 0.92]);
     for (const s of stops.filter(on)) for (let k = 0; k < pos.length; k += 3) {
       const c = Math.cos(s.turn), n = Math.sin(s.turn);
-      out.fillPos.push(s.x + pos[k] * c + pos[k + 2] * n, land.y(s.x, s.z) + (s.y ?? MAP_KINDS.path.y) + pos[k + 1], s.z - pos[k] * n + pos[k + 2] * c), out.fillCol.push(col[k], col[k + 1], col[k + 2]);
+      out.fillPos.push(s.x + pos[k] * c + pos[k + 2] * n, land.y(s.x, s.z) + (s.y ?? MAP_KINDS.path.y) + pos[k + 1], s.z - pos[k] * n + pos[k + 2] * c), out.fillCol.push(1, 1, 1);
     }
   }
   return out;
@@ -66,7 +58,7 @@ if (existsSync(DATA + "osm_ground.json")) {
     zipped("ground_far", encode(sq.filter((s) => far(s) >= NEAR), GRID, false)),
     zipped("paint", encode([...laid(paint, land, false).values()], THIN, false)),
     zipped("upright", encode([...laid(upright, land, true).values()], THIN, true)),
-    zipped("stops", encode([...laid(plainStops(marks.stops, land), land, true).values()], THIN, true)),
+    zipped("stops", encode([...laid(plainStops(marks.stops, land), land, true, SIGN).values()], SIGN, true)),
     zipped("scenery", binWriter().pack({ trees, treeKinds, cars, marks, props, propY, movers, banks: snowBanks(doc), rail: railway(doc, land) })),
     zipped("footing", Buffer.concat([binWriter().pack({ format: "footing" }), heights])),
   ];

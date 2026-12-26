@@ -90,17 +90,19 @@ export function squares(flat: Soup, ground: Terrain): Map<string, Square> {
 
 /** m: the grid of the paint and of what stands upright: lines, pickets and wires are little more than a step of GRID wide. */
 export const THIN = 0.02;
+/** m: the grid of the bus stops: the writing lies 7 mm in front of their signs (stopSigns.ts). Finer, a map square passes two bytes (code.ts). */
+export const SIGN = 0.008;
 /** What lies on the ground already, by map square, the last first: the paint, over the fills. Or what stands on it (`upright`), whose heights go
  *  by corner, over the ground where that is drawn. */
-export function laid({ fillPos: p, fillCol: c }: Soup, ground: Terrain, upright: boolean): Map<string, Square> {
-  const out = new Map<string, Square>(), ids = new Map<Square, Map<string, number>>(), snap = (v: number, o: number) => o + Math.round((v - o) / THIN) * THIN;
+export function laid({ fillPos: p, fillCol: c }: Soup, ground: Terrain, upright: boolean, grid = THIN): Map<string, Square> {
+  const out = new Map<string, Square>(), ids = new Map<Square, Map<string, number>>(), snap = (v: number, o: number) => o + Math.round((v - o) / grid) * grid;
   for (let k = p.length - 9; k >= 0; ) {
     const color = c.slice(k, k + 3), i = Math.floor(p[k] / SQUARE), j = Math.floor(p[k + 2] / SQUARE), key = `${i},${j}`, x0 = (i + 0.5) * SQUARE, z0 = (j + 0.5) * SQUARE;
     const s = out.get(key) ?? out.set(key, { x: x0, z: z0, xz: [], over: [], col: [], pieces: [] }).get(key)!, id = ids.get(s) ?? ids.set(s, new Map()).get(s)!;
     const run: number[][][] = [];
     for (; k >= 0 && color.every((v, a) => v === c[k + a]) && Math.floor(p[k] / SQUARE) === i && Math.floor(p[k + 2] / SQUARE) === j; k -= 9)
       run.push([k, k + 3, k + 6].map((v) => { const x = snap(p[v], x0), z = snap(p[v + 2], z0); return [x, z, Math.round((p[v + 1] - (upright ? ground.y(x, z) : ground.y(p[v], p[v + 2]))) / RISE) * RISE]; }));
-    for (const ring of upright ? run : join(run, THIN)) s.pieces.push(ring.map(([x, z, h]) => {
+    for (const ring of upright ? run : join(run, grid)) s.pieces.push(ring.map(([x, z, h]) => {
       const name = `${x},${z},${h},${color}`, was = id.get(name);
       if (was !== undefined) return was;
       id.set(name, s.over.length), s.xz.push(x, z), s.col.push(...color.map(byte));

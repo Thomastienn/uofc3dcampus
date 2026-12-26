@@ -18,7 +18,6 @@ import { paintOnly } from "../../life/movers/cars/paint";
 import { gotBanks, type Banks } from "./snowbanks";
 import { drawRail, railY } from "./rail/draw";
 import type { Railway } from "./rail/line";
-import { stopSigns } from "./stopSigns";
 import { hash, pickTree, type Variant } from "./instancing/variants";
 
 /** Trees step down once more, to very low's crown (foliage.ts CROWN): a hull and a few cards read as a tree from there. */
@@ -62,7 +61,6 @@ export async function loadScenery(st: Stage) {
     propY = head.propY;
   }
   const m = new THREE.Object3D();
-  stopSigns(st, stops);
   redraw();
 
   /** Instanced meshes by model url (models/_<family>/<kind>.glb), re-pointed at the level's tier on a level change. */

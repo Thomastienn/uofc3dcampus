@@ -8,17 +8,18 @@ import { unpacked } from "../../../first/unpacked";
 import type { Road } from "../../../life/movers/lines";
 import { addAll } from "../../../mesh";
 import type { Stage } from "../../../stage";
+import type { Marks } from "../osmGround";
 import { meshes } from "./draw";
 
 /** `near`: the main campus's ground is on the map. `all`: so is the rest that the Graphics settings ask for, fetched once `rest` has settled. */
 export function loadMap(st: Stage, rest: Promise<unknown>): { near: Promise<void>; all: Promise<unknown> } {
   const { ground, redraw, graphics, onLevel, part } = st;
-  /** The bus stops in plain colours, in the place of their models (dressing.ts) while Scenery is off. */
-  const plain = new THREE.Group();
-  part("stops").add(plain);
+  /** The bus stops in plain colours, in the place of their models (dressing.ts) while Scenery is off; and the routes and numbers on the signs of both. */
+  const plain = new THREE.Group(), signs = new THREE.Group();
+  part("stops").add(plain, signs);
   let scenery: Promise<unknown> | undefined;
   const show = () => {
-    for (const o of part("stops").children) o.visible = (o === plain) !== (graphics().scenery && !!scenery);
+    for (const o of part("stops").children) if (o !== signs) o.visible = (o === plain) !== (graphics().scenery && !!scenery);
     st.renderer.shadowMap.needsUpdate = true;
     redraw();
   };
@@ -33,6 +34,8 @@ export function loadMap(st: Stage, rest: Promise<unknown>): { near: Promise<void
   const near = draw("ground"), far = Promise.all((["stops", "ground_far", "paint", "upright"] as const).map((f) => draw(f, rest)));
   // where Explore can start: small, and not wanted before the map is drawn
   const walks = far.then(() => readBin<{ paths: Road[] }>("/bin/walks.bin")).then(({ head }) => gotWalks(head.paths)).catch((e) => console.warn("no walks.bin: run npm run bake", e));
+  const written = far.then(() => Promise.all([import("../stopSigns"), fetch("/marks.json").then((r) => r.json() as Promise<Pick<Marks, "stops">>)] as const))
+    .then(([m, { stops }]) => (m.stopSigns(st, stops, signs), redraw())).catch((e) => console.warn("no writing on the bus stop signs", e));
   onLevel(async () => (show(), sync()));
-  return { near, all: Promise.all([far, walks, rest.then(sync, sync)]) };
+  return { near, all: Promise.all([far, walks, written, rest.then(sync, sync)]) };
 }
