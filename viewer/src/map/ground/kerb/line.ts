@@ -6,7 +6,7 @@ import { colorOf, lifted, MAP_KINDS, project, type OsmGround } from "../osmGroun
 import { PAVING } from "../outdoor.ts";
 import { segDist, type Seg } from "../placing.ts";
 import { LAND } from "../terrain.ts";
-import { cells, cosTo, nearLines, on, segBox, segsOf, type Line } from "./paved.ts";
+import { cells, cosTo, nearLines, segBox, segsOf, type Line } from "./paved.ts";
 
 /** A point of a kerb. p on the asphalt's edge; n outward, over 1 long at a corner; s metres along; full 1 a whole kerb, 0 flush;
  *  base the asphalt's height over the terrain; behind the fill at its back: its height and colour, how far the bank up to the kerb reaches (w),
@@ -42,7 +42,6 @@ export function kerbLines(doc: Pick<OsmGround, "lines" | "areas" | "points" | "h
   const railAt = cells(segsOf(lines.filter((l) => l.kind === "rail")), (s) => segBox(s, 2)), pathAt = cells(segsOf(lines.filter((l) => l.kind === "path" && !lifted(l))), (s) => segBox(s));
   const homeAt = cells((doc.homes ?? []).map((h) => h.map(project)), (r) => [Math.min(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[0])), Math.max(...r.map((p) => p[1]))]);
   const raised = (doc.points ?? []).filter((q) => q.tags.kerb === "raised").map((q) => project(q.at));
-  const asphalt = on(shape);
   /** What stands on the asphalt's edge: a kerb, a mouth, or neither. */
   const what = (p: Point, u: Point) => {
     if (Math.hypot(...p) > REACH || homeAt(p).some((h) => inside(p, h)) || railAt(p).some((s) => segDist(p, s) < s[2] + 0.6)) return "none";
@@ -54,15 +53,16 @@ export function kerbLines(doc: Pick<OsmGround, "lines" | "areas" | "points" | "h
   };
   const base = (p: Point) => (roadAt(p).some(({ s }) => segDist(p, s) < s[2] + 1.8) ? MAP_KINDS.road.y : MAP_KINDS.parking.y);
   const edgeAt = cells(shape.flatMap((r) => r.map((a, i): Seg => [[a.x, a.y], [r[(i + 1) % r.length].x, r[(i + 1) % r.length].y], 0])), (s) => segBox(s, LAWN), 8);
+  const edge = (q: Point) => edgeAt(q).reduce((m, s) => Math.min(m, segDist(q, s)), LAWN);
   const behind = (p: Point, n: Point): Spot["behind"] => {
     const at = (d: number): Point => [p[0] + n[0] * d, p[1] + n[1] * d], own = fill(at(STONE + 0.1)), far = own.hard ? WALK : LAWN;
     let w = far, end = own.y;
     for (let d = STONE + 0.2; d < far; d += 0.1) {
-      const f = asphalt(at(d * 2 - STONE)) ? own : fill(at(d)); // a narrow strip between two kerbs: each bank goes to its middle
-      if (f === own || f.color !== own.color || f.y !== own.y) { (w = d), (end = Math.max(f.y, own.y)); break; }
+      const mid = edge(at(d)) < 0.93 * d - 0.02, f = mid ? own : fill(at(d)); // another kerb is nearer: its bank takes over from here
+      if (mid || f.color !== own.color || f.y !== own.y) { (w = mid ? d + 0.1 : d), (end = Math.max(f.y, own.y)); break; }
     }
     // the way down goes by the nearest kerb, so the banks of a median or a corner meet at one height
-    const off = BANK.map((k) => { const q = at(STONE + (w - STONE) * k); return Math.min(1, Math.max(0, edgeAt(q).reduce((m, s) => Math.min(m, segDist(q, s)), far) - STONE) / (far - STONE)); });
+    const off = BANK.map((k) => { const q = at(STONE + (w - STONE) * k); return Math.min(1, Math.max(0, edge(q) - STONE) / (far - STONE)); });
     return { y: own.y, color: own.color, w, off, end: end - 0.005 };
   };
   return shape.flatMap((ring) => {

@@ -3,13 +3,15 @@ import { test } from "node:test";
 import type { Point } from "../../../../../schema/floorplan";
 import type { OsmGround } from "../osmGround.ts";
 import { kerbLines, STONE, type Spot } from "./line.ts";
-import { on, paved, splitter } from "./paved.ts";
+import { paved, splitter } from "./paved.ts";
 import { keep, kerbMesh, type Mesh } from "./shape.ts";
 
 const LAT = 51.078, LON = -114.13, M = 111194.9, K = Math.cos((LAT * Math.PI) / 180);
 const ll = ([x, z]: Point) => [LAT - z / M, LON + x / (M * K)];
 type L = OsmGround["lines"][number];
 const way = (kind: L["kind"], pts: Point[], more: Partial<L> = {}): L => ({ kind, highway: kind === "road" ? "residential" : "footway", line: pts.map(ll), width: kind === "road" ? 8 : 2, ...more });
+/** Whether a point is on the asphalt: an odd number of its edges lie east. */
+const on = (shape: ReturnType<typeof paved>) => ([x, y]: Point) => shape.flatMap((r) => r.map((a, i) => [a, r[(i + 1) % r.length]])).filter(([a, b]) => a.y > y !== b.y > y && x < a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x)).length % 2 === 1;
 /** Two roads that cross at the origin, 8 m wide. */
 const cross = [way("road", [[-60, 0], [60, 0]]), way("road", [[0, -60], [0, 60]])];
 const doc = (lines: L[], points: OsmGround["points"] = []) => ({ lines, points, areas: [], crossings: [], homes: [] });

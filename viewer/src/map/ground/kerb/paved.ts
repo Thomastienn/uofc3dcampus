@@ -80,21 +80,6 @@ export function paved(doc: Doc, lines = nearLines(doc)): PathsD {
   return simplifyPathsD(join(round(clean)), 0.004).filter((p) => Math.abs(areaD(p)) > 6);
 }
 
-/** Whether a point is on a shape of outer rings and holes: how many edges lie east of it, those of its own 1 m row only (one ring runs round half the campus). */
-export function on(shape: PathsD) {
-  const rows = new Map<number, number[]>();
-  for (const r of shape) r.forEach((a, i) => {
-    const b = r[(i + 1) % r.length];
-    for (let j = Math.floor(Math.min(a.y, b.y)); j <= Math.floor(Math.max(a.y, b.y)); j++) (rows.get(j) ?? rows.set(j, []).get(j)!).push(a.x, a.y, b.x, b.y);
-  });
-  return ([x, y]: Point) => {
-    const e = rows.get(Math.floor(y)) ?? [];
-    let odd = false;
-    for (let k = 0; k < e.length; k += 4) if (e[k + 1] > y !== e[k + 3] > y && x < e[k] + ((y - e[k + 1]) / (e[k + 3] - e[k + 1])) * (e[k + 2] - e[k])) odd = !odd;
-    return odd;
-  };
-}
-
 /** Cuts a path's shape at the asphalt's edge (osmGround.ts bakeOsmGround); null where it meets none. */
 export function splitter(shape: PathsD) {
   const tiles = new Map<string, PathsD>(), T = 60;
