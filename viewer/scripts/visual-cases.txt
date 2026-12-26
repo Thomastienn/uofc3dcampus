@@ -134,3 +134,4 @@ eye-road-rain ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=12,rai
 eye-lot-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=215,240,28,25,90 a car park: cracks filled with black sealer, tyre lanes, drips in the stalls; none may look like paint or a kerb
 glass-dusk ?shot&quality=high&off=labels&time=16:40&date=01-13&weather=-5,clear#cam=348,168.9,12,8,45 all rooms lit up together: some are lit and some still mirror the sky
 glass-dusk-low ?shot&quality=low&off=labels&time=17:05&date=01-13&weather=-5,clear#cam=348,168.9,40,8,45 the same on Low: whole rooms, never half of one
+floors-phone-MS ?b=MS&floor=3&quality=verylow&phone=1&time=13:00&date=07-15&weather=20 the floor strip ran up under the search bar and the map's buttons hung 120 px over the sheet, after an iPhone's keyboard slid the page while App.tsx measured (this view alone cannot show that); the strip starts under the search, the buttons sit right on the sheet
