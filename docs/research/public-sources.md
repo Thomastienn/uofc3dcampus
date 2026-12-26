@@ -21,6 +21,23 @@ topic, with every source in it and in `data/sources.json`. It corrects this note
 - Row 3a: called hourly, but in December 2026 the dataset was refreshed only about every 6 hours (at 4, 10, 16 and 22:32 UTC), so its
   newest hour is often over 3 hours old. The app takes the newer of it and Environment Canada's index for Calgary.
 
+## Announcements, read 2026-12-25
+
+`scripts/fetch_notices.py` reads these every three hours (`.github/workflows/notices.yml`) into `notices.json` on the branch
+`data/notices`. A page counts only where a paragraph has a notice word and a date.
+
+| Source | What it had on that day |
+|---|---|
+| Campus Security's hours list (PDF, `scripts/fetch_hours.py`) | "Updated December 2026", with a holiday column for every building. The app held the April issue. Its fonts have scrambled codes, so the app's server cannot read it |
+| `www.ucalgary.ca/current-students` | the campus closure, and payments paused during it |
+| `www.ucalgary.ca/registrar/contact-and-support` | the office closure and the PeopleSoft outage, in one block |
+| `shop.ucalgary.ca` | the bookstore's closure, in a bar at the top |
+| `www.ucalgary.ca`: `/ancillary/parking`, `/ancillary/residence`, `/ancillary/food-services`, `/facilities`, `/risk/campus-security`, `/wellness-services` | nothing dated; read because a closure would be announced there |
+| `it.ucalgary.ca/wifi` | not read: every building on main campus but MacKimmie Tower is done, and that one has no date yet |
+| Holiday hours of Active Living and the Olympic Oval | not read: a year's list of days, not an announcement |
+| `/risk/emergency-management/emergency-notifications/active-incidents` | not read: an emergency is linked to, as a late copy is worse than none |
+| `events.ucalgary.ca` | refuses automated readers: never fetch it |
+
 Tried in the sweep and left out:
 
 | Source | Why |
@@ -183,7 +200,7 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | City bike counters, traffic counters, public events and snow routes | no record inside the campus area |
 | City bikeways, pathways and sidewalk snow clearing | a few lines touch campus; OpenStreetMap and the app's own paths cover them |
 | City crime and disorder figures | not opened for campus: counts by area say little about a place and can frighten people |
-| Building work notices (Facilities) | sign-up by email for each building; nothing to read without subscribing |
+| Building work notices (Facilities) | sign-up by email for each building; nothing to read without subscribing. Notices on public pages are read since 2026-12-25, see "Announcements" above |
 | Outdoor Centre deals, bike and ski repair | prices and offers: a link is enough, and copying them is close to advertising |
 | Public talks by the medical school and its institutes | open to all, but few, and the next one found is off campus |
 | Snow clearing, campus wildlife and grounds pages | general text, no places or times |
