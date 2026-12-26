@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { aheadText, asksNotices, listed, noticeWhen, type NoticesFile } from "./list.ts";
 
-const n = (title: string, from: string, to: string, place?: string) => ({ title, text: "", from, to, place });
+const n = (title: string, from: string | undefined, to: string, place?: string) => ({ title, text: "", from, to, place });
 const source = (id: string, notices: ReturnType<typeof n>[]) => ({ id, name: id, page: `https://x.test/${id}`, read: "2026-12-25", notices });
 const file = { formatVersion: 1, hours: {}, sources: [source("a", [n("later", "2027-01-10", "2027-01-10"), n("on", "2026-12-24", "2027-01-04")]), source("b", [n("over", "2026-12-01", "2026-12-24"), n("shop", "2026-12-25", "2027-01-04", "shop-msc")])] } as unknown as NoticesFile;
 
@@ -14,6 +14,11 @@ test("notices in force or ahead, soonest first, to the end of their last day", (
   assert.deepEqual(titles("2026-12-25", "shop-msc"), ["shop"]);
   assert.deepEqual(listed(null, "2026-12-25"), []);
   assert.deepEqual([listed(file, "2026-12-25")[1].page, noticeWhen(listed(file, "2026-12-25")[0]), noticeWhen(listed(file, "2026-12-25")[2])], ["https://x.test/b", "Thu, Dec 24 to Mon, Jan 4", "Sun, Jan 10"]);
+});
+
+test("a notice that says only when it ends is on already, with no start", () => {
+  const [on, shop] = listed({ ...file, sources: [source("a", [n("shop", undefined, "2027-01-04"), n("on", "2026-12-24", "2027-01-04")])] }, "2026-12-25");
+  assert.deepEqual([on.title, shop.title, noticeWhen(shop), aheadText(shop, "2026-12-25")], ["on", "shop", "Until Mon, Jan 4", ""]);
 });
 
 test("how far off a notice is, and nothing on the days it names", () => {

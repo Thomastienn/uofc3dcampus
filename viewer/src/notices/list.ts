@@ -4,8 +4,8 @@ import type { HoursRow } from "../campus/facts/hours/hours.ts";
 import { leftText, whenText } from "../dates/list.ts";
 import { words } from "../map/places/match.ts";
 
-/** One notice as its page prints it. from, to: the first and last day its words name; place: a data/places.json id, when it is about that place alone. */
-export interface Notice { title: string; text: string; from: string; to: string; place?: string }
+/** One notice as its page prints it. from, to: the first and last day its words name, no from when they say only when it ends; place: a data/places.json id, when it is about that place alone. */
+export interface Notice { title: string; text: string; from?: string; to: string; place?: string }
 /** hours: the whole of Campus Security's current list, its rows by building code. A source's read: the day its notices were read, older after a page that failed. */
 export interface NoticesFile {
   formatVersion: 1;
@@ -18,13 +18,13 @@ export type Listed = Notice & { source: string; page: string; read: string };
 export const listed = (f: NoticesFile | null, today: string, place?: string): Listed[] =>
   (f?.sources ?? []).flatMap((s) => s.notices.map((n) => ({ ...n, source: s.name, page: s.page, read: s.read })))
     .filter((n) => today <= n.to && (!place || n.place === place))
-    .sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
+    .sort((a, b) => (a.from ?? today).localeCompare(b.from ?? today) || a.to.localeCompare(b.to));
 
-/** "Thu, Dec 24 to Mon, Jan 4", "Thu, Dec 24". */
-export const noticeWhen = ({ from, to }: Notice) => whenText({ from, to: to === from ? undefined : to });
+/** "Thu, Dec 24 to Mon, Jan 4", "Thu, Dec 24", "Until Mon, Jan 4". */
+export const noticeWhen = ({ from, to }: Notice) => (from ? whenText({ from, to: to === from ? undefined : to }) : `Until ${whenText({ from: to })}`);
 
 /** "In 3 days", "Today"; "" once it is on: its last day may be the one things open again. */
-export const aheadText = ({ from, to }: Notice, today: string) => (today < from || from === to ? leftText({ from }, today) : "");
+export const aheadText = ({ from, to }: Notice, today: string) => (from && (today < from || from === to) ? leftText({ from }, today) : "");
 
 const ASK = ["notices", "announcements", "closed", "closures"];
 /** Whether q asks for the notices: "first" when it says nothing else, "last" when it does ("closed area"); a word typed in part counts from four letters. */

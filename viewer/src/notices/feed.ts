@@ -18,7 +18,7 @@ function fits(f: NoticesFile | null): boolean {
   const rows = Object.values(f?.hours?.buildings ?? {});
   return f?.formatVersion === 1 && text(f.hours.updated) && day(f.hours.fetched) && !!rows.length
     && rows.every((r) => all(r, (x) => text(x.place) && text(x.regular) && text(x.weekend) && (x.door === null || text(x.door)) && (x.holiday === undefined || text(x.holiday))))
-    && all(f.sources, (s) => text(s.name) && text(s.page) && s.page.startsWith("https://") && day(s.read) && all(s.notices, (n) => text(n.title) && text(n.text) && day(n.from) && day(n.to)));
+    && all(f.sources, (s) => text(s.name) && text(s.page) && s.page.startsWith("https://") && day(s.read) && all(s.notices, (n) => text(n.title) && text(n.text) && (n.from === undefined || day(n.from)) && day(n.to)));
 }
 
 /** Copies the file into the store; throws, changing nothing, when it does not answer or is not what it should be. */

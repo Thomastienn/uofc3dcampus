@@ -6,7 +6,8 @@ Usage: python3 scripts/fetch_notices.py DIR   (.github/workflows/notices.yml: DI
 hours     the whole current hours list by our building id, the rows build_building_info.py writes: data/building_info.json
           holds the same list as old as its last fetch
 sources   per page of PAGES the paragraphs that announce something: a notice word (closed, outage, ...) and a date, not
-          over yet. title and text as printed; from and to: the first and last day the words name
+          over yet. title and text as printed; from and to: the first and last day the words name;
+          no from when they name only an end ("we will reopen January 4th"): the page does not say since when
 A notice with no date is left out: when it ends would be a guess. Emergency alerts are not read: a late copy is worse than none.
 A page that fails keeps the notices DIR/notices.json had, with the day they were read, and the script exits 1 at the end.
 """
@@ -43,6 +44,9 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 DATE = re.compile(r"\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?"
                   r"|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+(\d{1,2})(?!\d)(?:st|nd|rd|th)?"
                   r"(?:\s*(?:[-–—/&]|to|and|through|until)\s*(\d{1,2})(?!\d|:|\s*(?:[ap]\.?m|noon))(?:st|nd|rd|th)?)?(?:[,\s]+(20\d\d))?\b")
+
+# before a notice's only date: that day is when it ends
+UNTIL = re.compile(r"\b(until|till|through|re-?open\w*)\b[^.!?\n]*$", re.I)
 
 
 class Blocks(HTMLParser):
@@ -137,8 +141,8 @@ def notices(blocks, today, place=None):
                 continue
             title, head = head or own_title(text), None
             if days[-1] >= today:
-                first = min(days[0], today) if len(days) == 1 else days[0]
-                out.append({"title": title, "text": text, "from": str(first), "to": str(days[-1]), **({"place": place} if place else {})})
+                ends = len(days) == 1 and UNTIL.search(words[:DATE.search(words).start()])
+                out.append({"title": title, "text": text, **({} if ends else {"from": str(days[0])}), "to": str(days[-1]), **({"place": place} if place else {})})
     return out
 
 
@@ -189,7 +193,7 @@ def main(folder, today):
         if source:
             out["sources"].append(source)
             for n in source["notices"]:
-                print(f"{id}: {n['title']} ({n['from']} to {n['to']})")
+                print(f"{id}: {n['title']} ({n.get('from', '')} to {n['to']})")
     path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     print(f"{len(out['hours']['buildings'])} buildings with hours, {out['hours']['updated']}; {len(failed)} sources failed")
     return 1 if failed else 0

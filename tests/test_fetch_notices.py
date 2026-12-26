@@ -52,10 +52,21 @@ def test_an_outage_under_another_notices_heading_gets_its_own_title_and_dates():
     assert outage["text"].endswith("Dec. 30, 2026. It will be unavailable.\nNot available:\nAdd/drop/swap courses\nService Requests")
 
 
-def test_the_bookstores_bar_is_about_its_place_from_the_day_it_is_read():
+def test_the_bookstores_bar_is_about_its_place_and_says_only_when_it_ends():
     assert read(BOOKSTORE, "alert-bar", place="ucalgary-bookstore-msc") == [{
-        "title": "The Bookstore is closed for the Holidays", "from": "2026-12-25", "to": "2027-01-04", "place": "ucalgary-bookstore-msc",
+        "title": "The Bookstore is closed for the Holidays", "to": "2027-01-04", "place": "ucalgary-bookstore-msc",
         "text": "The Bookstore is closed for the Holidays. We will reopen January 4th 2027 at 9am. Warmest Wishes!"}]
+
+
+@pytest.mark.parametrize("text, want", [
+    ("Washrooms will be closed on Jan. 15.", ("2027-01-15", "2027-01-15")),
+    ("Water outage January 15 from 8 a.m. to noon.", ("2027-01-15", "2027-01-15")),
+    ("The door is closed until Jan. 15.", (None, "2027-01-15")),
+    ("We are closed. We reopen on Friday, Jan. 15.", (None, "2027-01-15")),
+])
+def test_one_date_is_the_day_itself_or_only_the_end_never_a_start_nobody_printed(text, want):
+    [n] = read(block(f"<p>{text}</p>"))
+    assert (n.get("from"), n["to"]) == want
 
 
 def test_a_notice_needs_a_date_and_must_not_be_over():
