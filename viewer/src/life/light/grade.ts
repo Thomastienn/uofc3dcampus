@@ -18,6 +18,9 @@ const SUN = [4.6, 4.14, 3.496], SKY = [0.466, 0.645, 0.982];
 /** Share of the sky the ground sees between buildings and trees (the city has it baked), and what sunlit ground sends back up. */
 const OPEN = 0.9, BOUNCE = [0.195, 0.19, 0.165];
 
+/** What `cool` adds to the sky's light: under a low sun only the sunlit side goes gold, the shade is lit by the blue overhead. */
+const COOL = [-0.2, -0.02, 0.3];
+
 /** Mean radiance of the sky a pane mirrors, low and high, on that morning. */
 const PANE_LOW = [1.0, 1.08, 1.2], PANE_TOP = [0.34, 0.5, 0.78];
 
@@ -77,10 +80,10 @@ export function grade() {
 }
 
 type V3 = { x: number; y: number; z: number };
-/** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`; `sun` is the app's light, set for the same moment. */
-export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR) {
+/** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`, its shade cooler by `cool` (0..1); `sun` is the app's light, set for the same moment. */
+export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR, cool = 0) {
   const l = cityLight(real, e, from), app = sun.color.toArray().map((c) => c * sun.intensity);
-  const clear = SUN.map((v, i) => v * l.sunE[i]), blue = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN);
+  const clear = SUN.map((v, i) => v * l.sunE[i]), blue = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN * (1 + COOL[i] * cool));
   // a closed sky gives all the light the ground gets, sun's share and all; a trace of sun stays, so walls still have a lit side
   const sunE = clear.map((v) => v * (1 - 0.93 * o.grey)), whole = bright(clear) * from.y + bright(blue), skyE = greyed(blue, o, (o.light * whole) / bright(blue));
   const up = sunE.map((v, i) => v * from.y + skyE[i]); // on flat open ground
