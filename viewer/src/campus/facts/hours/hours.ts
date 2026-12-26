@@ -1,13 +1,18 @@
 // Reads the Campus Security hours list's strings as printed ("M-F 0600-1900", "Sat/Sun Secured", "Sat 0600-1700, Sun
 // Secured") into each week day's hours. A string that is not fully understood is never half-read: the row shows as printed.
-// The list is the regular week only: holidays have their own column, kept in the data and not read here. Pure.
+// The regular week only: dated.ts reads the holiday column. Pure.
 import type { Changed } from "./changed.ts";
 
-/** One row of the list for a building (data/building_info.json): the whole building, or one named door. */
-export interface HoursRow { place: string; door: string | null; regular: string; weekend: string; changed?: Changed<{ regular: string; weekend: string }> }
+/** One row of the list for a building (data/building_info.json): the whole building, or one named door. holiday: the column of dated
+ *  hours as printed, its lines joined by \n. The app adds, as the facts load (facts.ts, dated.ts): dates, the days that do not go by the
+ *  week ("unknown": the list does not say), and said, the holiday lines with the days each names; no said when the column is not understood. */
+export interface HoursRow {
+  place: string; door: string | null; regular: string; weekend: string; holiday?: string; changed?: Changed<{ regular: string; weekend: string }>;
+  dates?: Record<string, Day | "unknown">; said?: { from: string; to: string; line: string }[];
+}
 
 /** A day's hours in minutes from midnight, or secured (card access only) all day. */
-type Day = { open: number; close: number } | "secured";
+export type Day = { open: number; close: number } | "secured";
 
 const DAYS: Record<string, number> = { sun: 0, m: 1, mon: 1, tu: 2, tue: 2, w: 3, wed: 3, th: 4, thu: 4, f: 5, fri: 5, sat: 6 };
 
@@ -46,19 +51,26 @@ export const printed = (row: HoursRow) => [row.regular, row.weekend].join(" · "
  *  time zone data still put it an hour early in winter (as events/read.ts UTC_OFFSET). */
 export const CAMPUS_TZ = "Etc/GMT+6";
 
+const WALL = new Intl.DateTimeFormat("en-CA", { timeZone: CAMPUS_TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 /** Campus (Calgary) wall time of a moment, "YYYY-MM-DDTHH:MM", as date-time fields take it. */
 export function campusIso(at: Date): string {
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: CAMPUS_TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-    .formatToParts(at).map((x) => [x.type, x.value]));
+  const p = Object.fromEntries(WALL.formatToParts(at).map((x) => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
 }
 
 /** The moment a campus wall time "YYYY-MM-DDTHH:MM" names: campusIso's inverse. */
 export const fromCampusIso = (iso: string) => new Date(`${iso}:00-06:00`);
 
+/** A moment as said at `at`, in campus time: "07:00" on the same day, "Mon 07:00" within a week of it, else "Tue Jan 5 07:00". */
+export function momentSay(t: Date, at: Date): string {
+  const iso = campusIso(t), days = Math.abs(Date.parse(iso.slice(0, 10)) - Date.parse(campusIso(at).slice(0, 10))) / 864e5;
+  if (!days) return iso.slice(11);
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: CAMPUS_TZ, weekday: "short", ...(days > 6 && { month: "short", day: "numeric" }) }).format(t);
+  return `${day.replace(",", "")} ${iso.slice(11)}`;
+}
+
 /** Week day and minutes past midnight on campus (Calgary), wherever the device is. */
 export function campusClock(now = new Date()): { day: number; min: number } {
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: CAMPUS_TZ, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-    .formatToParts(now).map((x) => [x.type, x.value]));
-  return { day: DAYS[p.weekday.toLowerCase()], min: +p.hour * 60 + +p.minute };
+  const iso = campusIso(now);
+  return { day: new Date(iso.slice(0, 10)).getUTCDay(), min: +iso.slice(11, 13) * 60 + +iso.slice(14) };
 }

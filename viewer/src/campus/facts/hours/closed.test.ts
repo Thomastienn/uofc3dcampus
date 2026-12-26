@@ -22,6 +22,13 @@ test("open, closed and unknown, with when it changes", () => {
   assert.equal(stateAt([...two, row("??", "")], at("14T23:00")).state, "unknown");
 });
 
+test("past closures longer than a week, up to a day the list does not say", () => {
+  const shut = (to: number) => Object.fromEntries(Array.from({ length: to - 13 }, (_, i) => [`2026-12-${14 + i}`, "secured" as const]));
+  assert.deepEqual(stateAt([{ ...AD[0], dates: shut(27) }], at("14T12:00")), { state: "closed", until: at("28T06:00") });
+  assert.deepEqual(stateAt([{ ...AD[0], dates: { ...shut(16), "2026-12-17": "unknown" } }], at("14T12:00")), { state: "closed", until: null });
+  assert.equal(stateAt([{ ...AD[0], dates: { "2026-12-14": "unknown" } }], at("14T12:00")).state, "unknown");
+});
+
 test("eta walks the metres at the pace and adds the climbing", () => {
   assert.deepEqual(eta(at("14T18:00"), { meters: 800, seconds: 60 }, "normal"), at("14T18:11"));
   assert.deepEqual(eta(at("14T18:00"), { meters: 800, seconds: 0 }, "fast"), at("14T18:08"));
@@ -53,6 +60,9 @@ test("warnings, gone-round buildings and the leave time in words, in campus time
   assert.equal(warningSay({ b: "AD", kind: "closed", at: at("14T05:30"), change: at("14T06:00") }), "AD closed when you get there (05:30), opens 06:00");
   assert.equal(warningSay({ b: "CC", kind: "closed", at: at("14T12:00"), change: null }), "CC closed when you get there (12:00)");
   assert.equal(warningSay({ b: "TFDL", kind: "closed", at: at("14T20:30"), change: at("15T07:00") }), "TFDL closed when you get there (20:30), Unicard needed until Tue 07:00");
+  assert.equal(warningSay({ b: "AD", kind: "closed", at: at("14T12:00"), change: at("28T06:00") }), "AD closed when you get there (12:00), opens Mon Dec 28 06:00");
+  const [w] = warnings([{ b: "TFDL", meters: 1, seconds: 0 }], () => [{ ...AD[0], dates: { "2026-12-14": "secured" } }], at("14T12:00"), "normal");
+  assert.equal(warningSay(w), "TFDL closed when you get there (12:00), opens Tue 06:00", "a Unicard may not open it over a holiday");
   assert.equal(warningSay({ b: "AD", kind: "hurry", at: at("14T19:01"), change: at("14T19:00") }), "AD closes 19:00: in time only at a fast pace");
   assert.equal(warningSay({ b: "AD", kind: "closing", at: at("14T18:50"), change: at("14T19:00") }), "AD closes 19:00, you get there 18:50");
   assert.equal(shutSay(["AD"]), "Goes round AD (closed)");

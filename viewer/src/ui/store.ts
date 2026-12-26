@@ -14,6 +14,7 @@ import type { Stage } from "../route/walkthrough/walk.ts";
 import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
 import type { Clock, Season } from "../life/clock.ts";
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
+import type { NoticesFile } from "../notices/list.ts";
 import type { HoursWarning } from "../campus/facts/hours/closed.ts";
 import type { Dining } from "../campus/facts/hours/dining.ts";
 import type { FoundIndex } from "../findings/found.ts";
@@ -179,6 +180,8 @@ export interface UIState {
   dining: Dining | null;
   /** The registrar's academic dates (campus/facts/hours/academic.ts); null until loaded, or when the file is missing. */
   academic: AcademicDates | null;
+  /** The university's notices and its newest building hours (notices/list.ts); null until loaded, or when the site has none. */
+  notices: NoticesFile | null;
   /** What OpenStreetMap adds to the cards (campus/facts/osmFacts.ts); null until loaded, or when the file is missing. */
   osm: OsmFacts | null;
   /** The map modes made from findings (findings/load.ts); null until first asked for. */
@@ -246,6 +249,7 @@ let state: UIState = {
   facts: null,
   dining: null,
   academic: null,
+  notices: null,
   osm: null,
   foundModes: null,
   joined: null,

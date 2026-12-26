@@ -93,7 +93,7 @@ export function mapZones(st: Stage, triangles: Triangles) {
   /** Bring the colours to the mode, clock and facts now; cheap when nothing changed. */
   function update() {
     const s = ui.get(), m = s.mapMode, at = routeClock();
-    const k = [m, m === "open" && Math.floor(at.getTime() / 60_000), m === "indoors" && JSON.stringify(s.joined), !!s.facts, s.year, !!s.foundModes].join("|");
+    const k = [m, m === "open" && Math.floor(at.getTime() / 60_000), m === "indoors" && JSON.stringify(s.joined), s.facts?.made, s.year, !!s.foundModes].join("|");
     if (k === key || !modelsIn) return;
     key = k;
     const need = needs[m];

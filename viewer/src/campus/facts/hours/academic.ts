@@ -1,5 +1,6 @@
 // What kind of day a date is at the university: closed, a term break, final exams, classes, or between them, from the
 // registrar's academic dates (data/academic_dates.json, dates/read.ts). The one place that knows. Pure.
+import { addDays } from "../../../booking/slots.ts";
 import type { Credit } from "../../../map/places/amenities.ts";
 
 /** Days are campus dates, "2027-02-15"; `to` only for a range. name: as printed ("Family Day"). */
@@ -30,6 +31,13 @@ export function academicDay(a: AcademicDates | null, date: string): AcademicDay 
   }
   return { kind: a.open?.some(([from, to]) => from <= date && date <= to) ? "unknown" : "between" };
 }
+
+/** Every day the university is closed. */
+export const closureDays = (a: AcademicDates | null): string[] => (a?.closures ?? []).flatMap(({ from, to = from }) => {
+  const out: string[] = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) out.push(d);
+  return out;
+});
 
 /** The schedule lists classes on these days too, since the class search knows no days off; none of them meet. */
 export const classesOff = (d: AcademicDay) => d.kind === "closure" || d.kind === "break";

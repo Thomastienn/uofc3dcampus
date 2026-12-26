@@ -1,0 +1,51 @@
+name: Building hours and announcements
+# Campus Security's hours list and the university's announcements, on the branch data/notices: the app's server copies the file from there
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+permissions: {}
+# a run that is late waits for the one before it, never beside it
+concurrency:
+  group: notices
+jobs:
+  read:
+    name: Read the hours and announcements
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/*.py
+            /data/campus.json
+            /data/hours.json
+            /.github/requirements.txt
+      - name: Start the data branch the first time
+        run: |
+          there=$(git ls-remote --heads origin refs/heads/data/notices)
+          [ -z "$there" ] || exit 0
+          first=$(git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit-tree -m "Start the notices" "$(git mktree </dev/null)")
+          git push origin "$first:refs/heads/data/notices"
+      - uses: actions/checkout@v7
+        with:
+          ref: data/notices
+          path: notices
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install "$(grep -i '^pymupdf==' .github/requirements.txt)"
+      - name: Read the pages
+        run: python3 scripts/fetch_notices.py notices
+      # also after a failure: one source that failed does not make the others' news worth less
+      - name: Commit the file
+        if: ${{ !cancelled() }}
+        working-directory: notices
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Hours and announcements, $(TZ=America/Edmonton date +%F)"
+          git push || (sleep 60 && git push)

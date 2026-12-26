@@ -16,6 +16,8 @@ import json
 import re
 from pathlib import Path
 
+from fetch_notices import PAGES
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OSM = "https://www.openstreetmap.org/copyright"
@@ -236,9 +238,14 @@ def awards():
             for s in load("awards.json")["sources"].values()]
 
 
+def notices():
+    """The pages read for announcements. The Registrar's has a second row, from found(), as another script reads its units."""
+    return [row(name, page, ["Announcements: closures and outages"], "scripts/fetch_notices.py", fetched="live") for _, name, page, _, _ in PAGES]
+
+
 def build():
     rows = credited() + other() + feeds()
-    return {"formatVersion": 1, "sources": rows + found({r["url"] for r in rows}) + awards()}
+    return {"formatVersion": 1, "sources": rows + found({r["url"] for r in rows}) + awards() + notices()}
 
 
 if __name__ == "__main__":

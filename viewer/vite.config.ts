@@ -6,21 +6,29 @@ import { defineConfig, type Connect, type Plugin } from "vite";
 import { handle } from "./src/booking/worker.ts";
 import { DATES, serveDates } from "./src/dates/feed.ts";
 import { receive, type Db } from "./src/report/receive.ts";
-import { FEEDS, refresh, serveEvents } from "./src/events/feeds.ts";
+import { FEEDS, refresh, serveEvents, type Store } from "./src/events/feeds.ts";
+import { refreshNotices, serveNotices } from "./src/notices/feed.ts";
 import { roomOf } from "./src/route/meet/room/roomHere.ts";
 import { kindOf, ROOM } from "./src/route/meet/room/talk.ts";
 import { WebSocketServer } from "ws";
 
 // /api/events: the Worker's timer fills its store; here the feeds are read when someone asks, at most once an hour
-const kept = new Map<string, string>();
+const kept = new Map<string, string>(), store: Store = { get: async (k) => kept.get(k) ?? null, put: async (k, v) => void kept.set(k, v) };
 let filled = { at: -Infinity, done: Promise.resolve() };
 const events = async () => {
   if (Date.now() - filled.at > 3600e3) filled = { at: Date.now(), done: (async () => {
     // one after another: each read writes the whole store
-    for (const f of FEEDS) await refresh({ get: async (k) => kept.get(k) ?? null, put: async (k, v) => void kept.set(k, v) }, f).catch((e) => console.warn(`events: ${e}`));
+    for (const f of FEEDS) await refresh(store, f).catch((e) => console.warn(`events: ${e}`));
   })() };
   await filled.done;
-  return serveEvents({ get: async (k) => kept.get(k) ?? null, put: async () => {} });
+  return serveEvents(store);
+};
+// /api/notices: the same, with the one file the timer copies
+let copied = { at: -Infinity, done: Promise.resolve() };
+const notices = async () => {
+  if (Date.now() - copied.at > 3600e3) copied = { at: Date.now(), done: refreshNotices(store).catch((e) => console.warn(`notices: ${e}`)) };
+  await copied.done;
+  return serveNotices(store);
 };
 
 // /api/report: no database here, a report is printed
@@ -36,7 +44,7 @@ const api: Connect.NextHandleFunction = async (req, res, next) => {
   const path = req.url.split("?")[0];
   // no timer here: an empty history, as on the first day, and the academic dates built in
   const ask = () => new Request(origin + req.url, { method: req.method, headers, body, duplex: "half" } as RequestInit);
-  const out = path === "/api/report" ? await receive(ask(), reports) : DATES.test(path) ? await serveDates(new URL(origin + req.url), undefined) : path === "/api/events" ? await events() : path === "/api/occupancy/history" ? Response.json({}) : await handle(ask());
+  const out = path === "/api/report" ? await receive(ask(), reports) : DATES.test(path) ? await serveDates(new URL(origin + req.url), undefined) : path === "/api/events" ? await events() : path === "/api/notices" ? await notices() : path === "/api/occupancy/history" ? Response.json({}) : await handle(ask());
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
 };

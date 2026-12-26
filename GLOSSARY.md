@@ -79,6 +79,14 @@ _Avoid_: Required for, unlocks
 Something a club, faculty or the Students' Union has put in a public calendar, on campus, off campus or online. Found in search by its name, club or place, and read on a card; a repeating one is listed once, with its other dates on the card.
 _Avoid_: Booking (for the public thing)
 
+**Notice**:
+An announcement on one of the university's own pages that names its dates, such as a closure over a holiday. Shown as printed until its last date has passed.
+_Avoid_: Alert (an emergency alert is only linked to), news
+
+**Dated hours**:
+What the building hours list prints for named dates, in its holiday column. They go before the regular week on those dates.
+_Avoid_: Exception, special hours
+
 ## Routes
 
 **Route**:
