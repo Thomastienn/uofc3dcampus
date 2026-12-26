@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { booleanOp, ClipType, FillRule, type Paths64 } from "clipper2-ts";
 import { parseBin } from "../../../bin.ts";
 import { terrain } from "../terrain.ts";
 import { decode, encode, RISE } from "./code.ts";
-import { fill, GRID, laid, layer, squares, THIN } from "./shapes.ts";
+import { fill, FINE, GRID, laid, layer, squares, THIN } from "./shapes.ts";
+import { thin } from "./thin.ts";
 
 type Rect = [x0: number, z0: number, x1: number, z1: number];
 const RED = [1, 0, 0], BLUE = [0, 0, 1];
@@ -28,12 +30,27 @@ function areas(ds: ReturnType<typeof decode>, grid: number) {
   return out;
 }
 
+const area = (p: Paths64) => p.reduce((s, r) => s + r.reduce((t, a, i) => { const b = r[(i + 1) % r.length]; return t + a.x * b.y - b.x * a.y; }, 0) / 2, 0);
+
 test("layer: of fills at one height the last drawn shows, whatever its colour did before", () => {
-  const ring = (x0: number, x1: number) => [{ x: x0, y: 0 }, { x: x1, y: 0 }, { x: x1, y: 100 }, { x: x0, y: 100 }];
+  const ring = (x0: number, x1: number) => [[x0, 0], [x1, 0], [x1, 100], [x0, 100]].map(([x, y]) => ({ x: x * FINE, y: y * FINE }));
   const shown = layer([{ ring: ring(0, 300), color: "a" }, { ring: ring(100, 200).reverse(), color: "b" }, { ring: ring(150, 250), color: "a" }]);
-  const area = (c: string) => shown.get(c)!.reduce((s, r) => s + r.reduce((t, p, i) => t + p.x * r[(i + 1) % r.length].y - r[(i + 1) % r.length].x * p.y, 0) / 2, 0);
-  assert.equal(area("a"), 25000);
-  assert.equal(area("b"), 5000);
+  assert.equal(area(shown.get("a")!), 25000 * FINE ** 2);
+  assert.equal(area(shown.get("b")!), 5000 * FINE ** 2);
+});
+
+test("thin: shapes side by side, of one height or two, lose the same corners: nothing below shows between them", () => {
+  const edge = Array.from({ length: 31 }, (_, i) => ({ x: 100 * i * FINE, y: Math.round((500 + 20 * Math.sin(i / 6) + 1.2 * Math.sin(7 * i * i)) * FINE) }));
+  /** What lies between the edge and the line at y, from corner i to j. */
+  const strip = (to: number, color: string, i: number, j: number) => edge.slice(i, j).flatMap((a, k) => {
+    const b = edge[i + k + 1], y = to * FINE;
+    return [[a, b, { x: a.x, y }], [b, { x: b.x, y }, { x: a.x, y }]].map((ring) => ({ ring, color }));
+  });
+  const shapes = [layer(strip(1000, "a", 0, 30)), layer([...strip(-50, "b", 0, 17), ...strip(0, "c", 16, 30), ...strip(0, "b", 5, 9)])].flatMap((m) => [...m.values()]);
+  const less = thin(shapes, FINE, FINE), all = (3000 * 1000 + 50 * 1700) * FINE ** 2;
+  assert.ok(less.flat(2).length < 60, `${less.flat(2).length} corners`);
+  assert.equal(area(less.flat()), all, "in all as much as before");
+  assert.equal(area(booleanOp(ClipType.Union, less.flat(), null, FillRule.NonZero)), all, "and nowhere two");
 });
 
 test("squares: overlaps become one shape, lie on the ground's facets at their height, and hide what they cover", () => {

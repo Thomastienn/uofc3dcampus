@@ -1,17 +1,21 @@
 // The map's fills as few triangles: pieces of one height and colour that lie over each other or side by side become one shape, cut
 // into map squares and along the facets of the ground, so each still lies exactly on it. Pure, run offline by bake/ground.ts.
-import { booleanOp, ClipType, FillRule, simplifyPaths, type Paths64 } from "clipper2-ts";
+import { booleanOp, ClipType, FillRule, type Paths64 } from "clipper2-ts";
 import { ShapeUtils, Vector2 } from "three";
 import { Batch } from "../../../geometry.ts";
 import type { Terrain } from "../terrain.ts";
 import { RISE, type Square } from "./code.ts";
+import { thin } from "./thin.ts";
 
 /** m: the grid the fills' corners lie on. The ground's own corners are on it too. */
 export const GRID = 0.05;
 /** m: a map square, drawn as one mesh the camera can skip. The ground's facets never cross its sides (terrain.ts: a power of two steps). */
 export const SQUARE = 256;
-const TOL = 0.05 / GRID; // grid steps: how far an outline may move to lose a corner
-const CRUMB = 0.03 / GRID ** 2; // grid cells (0.03 m²): a smaller hole or island is a rounding gap
+/** Steps in one of GRID. Shapes are put together and cut in steps and rounded last: on GRID each cut moved an edge by up to half of it, and slits opened. */
+export const FINE = 256;
+const STEP = GRID / FINE; // m
+const TOL = 0.05 / STEP; // how far an outline may move to lose a corner
+const CRUMB = 0.03 / STEP ** 2; // 0.03 m²: a smaller hole or island is a rounding gap
 
 type V = [number, number];
 /** Flat triangles: xyz with y the height over the ground, a colour per corner. */
@@ -32,7 +36,7 @@ function touch(a: Paths64, b: Paths64) {
   return p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3];
 }
 
-/** What shows of triangles of one height, by colour: each lies over those before it, as the map is drawn. */
+/** What shows of triangles of one height, by colour, all in steps: each lies over those before it, as the map is drawn. */
 export function layer(tris: { ring: Paths64[number]; color: string }[]): Map<string, Paths64> {
   const out = new Map<string, Paths64>();
   for (let i = 0; i < tris.length; ) {
@@ -42,14 +46,14 @@ export function layer(tris: { ring: Paths64[number]; color: string }[]): Map<str
     for (const [c, p] of out) if (c !== color) out.set(c, minus(p, shape));
     out.set(color, union(out.get(color) ?? [], shape));
   }
-  for (const [c, p] of out) out.set(c, simplifyPaths(p.filter((r) => Math.abs(size(r)) > CRUMB), TOL, true));
+  for (const [c, p] of out) out.set(c, p.filter((r) => Math.abs(size(r)) > CRUMB));
   return out;
 }
 
 /** The fills of `flat` (bakeOsmGround tiles, their y over the ground) on the ground, by map square "i,j". */
 export function squares(flat: Soup, ground: Terrain): Map<string, Square> {
-  const [ox, oz] = ground.tree ? [ground.tree.x0, ground.tree.z0] : [0, 0], cells = SQUARE / GRID;
-  const g = (v: number, o: number) => Math.round((v - o) / GRID);
+  const [ox, oz] = ground.tree ? [ground.tree.x0, ground.tree.z0] : [0, 0], cells = SQUARE / STEP;
+  const g = (v: number, o: number) => Math.round((v - o) / STEP);
   const bins = new Map<string, Map<number, { ring: Paths64[number]; color: string }[]>>();
   const { fillPos: p, fillCol: c } = flat;
   for (let k = 0; k < p.length; k += 9) {
@@ -77,15 +81,18 @@ export function squares(flat: Soup, ground: Terrain): Map<string, Square> {
     const [i, j] = key.split(",").map(Number), [x0, z0, x1, z1] = [i * cells, j * cells, (i + 1) * cells, (j + 1) * cells];
     const square: Paths64 = [[{ x: x0, y: z0 }, { x: x1, y: z0 }, { x: x1, y: z1 }, { x: x0, y: z1 }]];
     let over: Paths64 = [];
-    for (const [h, tris] of [...bin].sort(([a], [b]) => b - a)) {
-      const shown = layer(tris);
-      for (const [color, all] of shown) {
-        for (const shape of facets(both(all, square), both(over, square), ground)) {
+    const levels = [...bin].sort(([a], [b]) => b - a).map(([h, tris]) => ({ h, shown: layer(tris) }));
+    const shapes = thin(levels.flatMap(({ shown }) => [...shown.values()]), FINE, TOL); // of all heights at once: a car park ends where its lawn begins
+    for (const { h, shown } of levels) {
+      const here = shapes.splice(0, shown.size);
+      for (const [i, color] of [...shown.keys()].entries()) {
+        for (const piece of facets(both(here[i], square), both(over, square), ground)) {
+          const shape = piece.map((r) => r.map(({ x, y }) => ({ x: Math.round(x / FINE), y: Math.round(y / FINE) })));
           const one = shape.length === 1 ? shape[0].map(({ x, y }): V => [x, y]) : null;
           for (const ring of one && convex(one) ? [one] : join(fill(shape))) add(key, ring.map(([x, z]) => [x, z, h]), color);
         }
       }
-      for (const p of shown.values()) over = union(over, p);
+      for (const p of here) over = union(over, p);
     }
   }
   return out;
@@ -169,14 +176,14 @@ function* facets(shape: Paths64, over: Paths64, ground: Terrain): Generator<Path
   const t = ground.tree;
   if (!shape.length || !minus(shape, over).some((r) => Math.abs(size(r)) > CRUMB)) return;
   if (!t) return void (yield shape);
-  const S = t.step / GRID, at = (v: V) => ({ x: v[0] * S, y: v[1] * S }), window: Paths64 = [[[0, 0], [t.w, 0], [t.w, t.h], [0, t.h]].map((v) => at(v as V))];
+  const S = t.step / STEP, at = (v: V) => ({ x: v[0] * S, y: v[1] * S }), window: Paths64 = [[[0, 0], [t.w, 0], [t.w, t.h], [0, t.h]].map((v) => at(v as V))];
   function* walk(p: Paths64, o: Paths64, a: V, b: V, c: V): Generator<Paths64> {
     p = both(p, [[at(a), at(b), at(c)]]);
     if (!p.length) return;
     o = both(o, [[at(a), at(b), at(c)]]);
-    if (!minus(p, o).some((r) => Math.abs(size(r)) > 1)) return;
+    if (!minus(p, o).some((r) => Math.abs(size(r)) > FINE ** 2)) return;
     const md: V = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    if (t!.leaf(c, md)) return void (yield p.some((r) => size(r) < 0) ? p : p.filter((r) => minus([r], o).some((q) => Math.abs(size(q)) > 1))); // no island that is hidden; holes: all of it
+    if (t!.leaf(c, md)) return void (yield p.some((r) => size(r) < 0) ? p : p.filter((r) => minus([r], o).some((q) => Math.abs(size(q)) > FINE ** 2))); // no island that is hidden; holes: all of it
     if (Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) <= 1) return;
     yield* walk(p, o, c, a, md);
     yield* walk(p, o, b, c, md);
@@ -184,8 +191,8 @@ function* facets(shape: Paths64, over: Paths64, ground: Terrain): Generator<Path
   const inside = both(shape, window), n = t.n;
   if (inside.length) yield* walk(inside, over, [0, 0], [n, n], [n, 0]), yield* walk(inside, over, [n, n], [0, 0], [0, n]);
   // past the ground's window its edge carries on: cut there by drape(), triangle by triangle
-  const past = minus(shape, window), b = new Batch({ mpp: GRID, origin: [t.x0, t.z0] });
+  const past = minus(shape, window), b = new Batch({ mpp: STEP, origin: [t.x0, t.z0] });
   for (const tri of fill(past)) b.fill([tri], 0, [0, 0, 0]);
   const { pos } = ground.drape(b.fillPos, b.fillCol);
-  for (let k = 0; k < pos.length; k += 9) yield [[0, 3, 6].map((o) => ({ x: Math.round((pos[k + o] - t.x0) / GRID), y: Math.round((pos[k + o + 2] - t.z0) / GRID) }))];
+  for (let k = 0; k < pos.length; k += 9) yield [[0, 3, 6].map((o) => ({ x: Math.round((pos[k + o] - t.x0) / STEP), y: Math.round((pos[k + o + 2] - t.z0) / STEP) }))];
 }
