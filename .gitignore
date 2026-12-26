@@ -18,6 +18,7 @@ data/bin
 data/floors
 data/props.json
 data/entrances.json
+data/shutters.json
 data/doors.json
 data/party_walls.json
 data/marks.json

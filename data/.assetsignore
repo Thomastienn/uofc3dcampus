@@ -1,3 +1,4 @@
-# kept out of the Cloudflare deploy: unlicensed reference copies and bake debug pictures
+# kept out of the Cloudflare deploy: unlicensed reference copies, bake debug pictures and what only a later bake reads
 ref
 raster_fit_check
+entrances.json

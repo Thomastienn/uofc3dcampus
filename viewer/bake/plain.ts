@@ -1,15 +1,18 @@
 // Offline: the low tier of every exterior model (data/models.json) without its materials -> data/bin/plain.bin, drawn at Very low by
-// src/campus/exteriors/plain.ts, with the concrete under its walls (src/dev/feet.ts). Run after models.ts: node bake/plain.ts
+// src/campus/exteriors/plain.ts, with the concrete under its walls (src/dev/feet.ts). And where on those walls the entrances are
+// (data/entrances.json) -> data/shutters.json, for src/campus/closedLook.ts. Run after bake.ts and models.ts: node bake/plain.ts
 import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import * as THREE from "three";
 // @ts-expect-error @types/three leaves this module out
 import { MeshoptSimplifier } from "three/examples/jsm/libs/meshopt_simplifier.module.js";
 import type { ModelManifest } from "../../schema/model";
+import { onWall, REACH, type Entrance } from "../src/campus/closedLook.ts";
 import { packShapes, STEP, type PlainHead, type Shape } from "../src/campus/exteriors/shapes.ts";
 import { modelPosition } from "../src/campus/model.ts";
 import { feet } from "../src/dev/feet.ts";
 import { tierUrl } from "../src/quality.ts";
-import { baseY, glbMeshes, ROOT, T } from "./groundFit.ts";
+import { baseY, glbMeshes, read, ROOT, T } from "./groundFit.ts";
 
 const SLACK = 0.02; // m a surface may move: flat walls lose the seams between their panels; at 0.05 the legs of bike racks went too
 await MeshoptSimplifier.ready;
@@ -73,3 +76,17 @@ len.writeUInt32LE(json.length);
 const gz = gzipSync(Buffer.concat([len, json, bytes]), { level: 9 }), sum = (k: 2 | 4) => codes.reduce((s, c) => s + c[k], 0);
 writeFileSync(`${ROOT}data/bin/plain.bin`, gz);
 console.log(`plain.bin: ${codes.length} models, ${sum(2)} triangles and ${sum(4)} under the walls, ${(gz.length / 1024).toFixed(0)} KB gzipped`);
+
+const walls = models.map((m, i) => {
+  const { pos, tris } = shapes[2 * i], [x, , z] = modelPosition(m);
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos.map((v) => v * STEP), 3)).setIndex(tris));
+  mesh.position.set(x, baseY(m.code, x, z), z);
+  mesh.updateMatrixWorld();
+  return mesh;
+});
+const ray = new THREE.Raycaster();
+ray.far = REACH + 1;
+const hit = (from: THREE.Vector3, dir: THREE.Vector3) => (ray.set(from, dir), ray.intersectObjects(walls, false)[0]?.distance ?? null);
+const doors = Object.entries(read("data/entrances.json") as Record<string, Entrance[]>).map(([b, list]) =>
+  [b, list.map((e) => onWall(e, baseY(b, e[0], e[1]) + e[4] + 1.2, hit).map((v) => Math.round(v * 1000) / 1000))]);
+writeFileSync(`${ROOT}data/shutters.json`, JSON.stringify(Object.fromEntries(doors)));

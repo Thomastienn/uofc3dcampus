@@ -17,7 +17,7 @@ const TINT = new THREE.Color(0.85, 0.3, 0.28);
 export const closedOn = (route: UIState["route"]) =>
   new Set([...(route?.shut ?? []), ...(route?.warnings ?? []).filter((w) => w.kind === "closed").map((w) => w.b)]);
 
-/** An entrance from entrances.json (viewer/bake/bake.ts): world x, z, rot (+z out of the building), width, its floor's y. */
+/** An entrance of the plans (entrances.json, bake/bake.ts), or on the model's wall (shutters.json, bake/plain.ts): world x, z, rot (+z out of the building), width, its floor's y. */
 export type Entrance = [x: number, z: number, rot: number, w: number, y: number];
 const OUT = 0.15; // m in front of the door: the shutter hangs outside it
 /** A shutter's matrix: at the door, turned with it, as wide; `base`: the building's ground y. */
@@ -26,10 +26,11 @@ export function shutterMatrix([x, z, rot, w, y]: Entrance, base: number, m = new
     new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot), new THREE.Vector3(w, 1, 1));
 }
 
-const REACH = 6; // m: how far from the plan's door the model's wall may stand
+export const REACH = 6; // m: how far from the plan's door the model's wall may stand
 /** The entrance moved onto the exterior model's wall, where the shutter shows: the plans' door point is often a few metres
  *  inside the model, and its facing sometimes inward. From REACH out on each side, the wall met nearest the door wins, and the
- *  shutter faces the side it was met from. `hit`: distance from `from` along `dir` to the first wall, null for none. */
+ *  shutter faces the side it was met from. `hit`: distance from `from` along `dir` to the first wall, null for none.
+ *  For the bake (bake/plain.ts): all the doors' rays took a phone 0.6 s. */
 export function onWall(e: Entrance, y: number, hit: (from: THREE.Vector3, dir: THREE.Vector3) => number | null): Entrance {
   const [x, z, rot, w, fy] = e;
   let best = e, gap = Infinity;
@@ -89,11 +90,7 @@ export function closedLook(st: Stage, tint: (code: string, c: THREE.Color | null
     /** Once the exterior models are in: fetch the entrances (the terrain is in by then: shutters stand on it), then tint and
      *  draw. A missing file leaves the map with no shutters. */
     async load() {
-      const plan: Record<string, Entrance[]> = await fetch("/entrances.json").then((r) => r.json()).catch(() => (console.warn("no entrances.json: run bake"), {}));
-      const walls = st.scene.children.filter((o) => o.name === "exterior"), ray = new THREE.Raycaster();
-      ray.far = REACH + 1;
-      const hit = (from: THREE.Vector3, dir: THREE.Vector3) => (ray.set(from, dir), ray.intersectObjects(walls, false)[0]?.distance ?? null);
-      doors = Object.fromEntries(Object.entries(plan).map(([b, list]) => [b, list.map((e) => onWall(e, st.baseY(b, e[0], e[1]) + e[4] + 1.2, hit))]));
+      doors = await fetch("/shutters.json").then((r) => r.json()).catch(() => (console.warn("no shutters.json: run npm run models"), {}));
       const n = Object.values(doors).reduce((a, l) => a + l.length, 0);
       if (n) {
         mesh = new THREE.InstancedMesh(shutterGeometry(), new THREE.MeshLambertMaterial({ color: 0x8c939a }), n);

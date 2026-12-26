@@ -219,7 +219,7 @@ console.log("bookable:", bookable.items.length, "items,", bookable.items.filter(
 const propsJson = JSON.stringify(allProps);
 write("props.json", propsJson);
 console.log("props.json", (propsJson.length / 2 ** 20).toFixed(2), "MB,", (gzipSync(propsJson).length / 2 ** 20).toFixed(2), "MB gzipped");
-// the entrances alone, by building, for the closed shutters (campus/closedLook.ts): the map needs them without props.json
+// the entrances alone, by building: plain.ts finds them on the models' walls, for the closed shutters (campus/closedLook.ts)
 const entrances: Record<string, number[][]> = {};
 for (const [floorId, ps] of Object.entries(allProps)) {
   const b = floorId.split("/")[0];
