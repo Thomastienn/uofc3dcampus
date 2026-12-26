@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import "../dev/nodeImports.ts";
+
+// the effects start late when the page starts on the bare map (start.ts): they must hear of what came before them
+test("an effect that starts late hears of the copies on the map and that it is all built", async () => {
+  Object.assign(globalThis, { location: { search: "" }, localStorage: { getItem: () => null, setItem() {} } });
+  const { built, dressed, onBuilt, onDressed } = await import("./hooks.ts");
+  const heard: string[] = [];
+  // as the effects do: what the calls use is declared after them
+  const hear = (who: string) => {
+    onDressed((url, ims) => say(`${url} ${ims.length}`));
+    onBuilt(() => say("built"));
+    const say = (what: string) => void heard.push(`${who} ${what}`);
+  };
+  hear("early");
+  dressed("/a.glb", []);
+  dressed("/a.glb", [null as never]); // a tier swap: the copies on the map now
+  built();
+  hear("late");
+  await null;
+  assert.deepEqual(heard, ["early /a.glb 0", "early /a.glb 1", "early built", "late /a.glb 1", "late built"]);
+});
+
+test("each weather report is heard, and onClock only of one that changes the scene", async () => {
+  const { onClock, onWeather, setWeather } = await import("./hooks.ts");
+  const { override } = await import("./weather.ts");
+  let reports = 0, changes = 0;
+  onWeather(() => void reports++);
+  onClock(() => void changes++);
+  const w = override("?weather=snow")!;
+  setWeather(w);
+  const first = reports;
+  setWeather({ ...w });
+  assert.equal(changes, 1);
+  assert.equal(reports, first + 1);
+});

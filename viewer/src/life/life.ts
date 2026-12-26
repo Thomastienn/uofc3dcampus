@@ -22,13 +22,11 @@ import { birds } from "./movers/birds";
 import { animals } from "./animals";
 import { blades } from "./blades";
 import { precip } from "./nature/precip";
+import { seasonal } from "./seasonal";
 import { needNoise } from "./glsl";
-import { liveWeather, onClock, setWeather } from "./hooks";
-import { FRESH, loadWeather, override, type Weather } from "./weather";
-import { sayWeather } from "./conditions";
-import { ui } from "../ui/store";
+import { buildingsIn } from "../campus/load";
 
-/** Start every effect; call once, right after the stage is made. Returns the buses, animals and the sidewalk plow, for ?dev to find them. */
+/** Start every effect; start.ts calls it once, before the first level that shows any. Returns the buses, animals and the sidewalk plow, for ?dev to find them. */
 export function life(st: Stage) {
   needNoise();
   timeOfDay(st);
@@ -51,15 +49,8 @@ export function life(st: Stage) {
   birds(st);
   const animal = animals(st);
   const plow = plows(st);
-  const fall = precip(st);
+  precip(st);
   grade(); // after every other edit of the lit surfaces
-  // the chip and the fall's amount hear every poll (onClock only what changes the scene), and the Season pick
-  const say = () => (ui.set({ weather: sayWeather(liveWeather()) }), fall());
-  onClock(say);
-  // the weather last, so every effect above hears of it; ?weather= instead of the feed
-  const got = (w: Weather | null) => (setWeather(w), say());
-  const forced = override(location.search), poll = () => void loadWeather(localStorage).then(got);
-  if (forced) got(forced);
-  else (poll(), setInterval(poll, FRESH));
+  void buildingsIn.then(() => seasonal(st)); // it stands on the ground heights, which are in by then
   return { bus, animal, plow };
 }

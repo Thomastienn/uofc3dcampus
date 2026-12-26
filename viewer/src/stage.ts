@@ -18,7 +18,7 @@ import { graphicsSetting } from "./ui/settings/graphics";
 import type { ModelKind } from "./ui/settings/models";
 import { ui } from "./ui/store";
 import { flatten } from "./camera/flat";
-import { photoCity, type World } from "./ultra/city";
+import type { photoCity, World } from "./ultra/city";
 import { gpuName } from "./ultra/gpu";
 
 export const phone = readPhone(location.search) ?? matchMedia("(pointer: coarse)").matches;
@@ -42,7 +42,7 @@ export function stage(app: HTMLElement) {
       redraw();
     },
     redraw: () => redraw(),
-    city: () => city,
+    city: { ready: () => !!city?.ready(), load: (progress) => cityCode().then((c) => c.load(progress)), offered: () => cityCode().then((c) => c.offered()) },
   });
   const dprOf = (g: Graphics) => Math.min(devicePixelRatio, g.resolution);
   const g = graphics.now; // as the page starts; later ones come through look() and resize()
@@ -128,7 +128,10 @@ export function stage(app: HTMLElement) {
   /** How a building's exterior shows now (campus/exterior.ts), for Ultra's copy of it. */
   let exterior: World["exterior"] = () => undefined;
   let campuses: Campuses = {};
-  const city = photoCity({ renderer, scene, camera, sun, ground, parts, graphics: () => graphics.now, exterior: (code) => exterior(code) });
+  /** Ultra's city. Its code, and the life/ effects it reads, come when that level is picked or offered. */
+  let city: ReturnType<typeof photoCity> | undefined;
+  const cityCode = () => import("./ultra/city").then((m) =>
+    (city ??= m.photoCity({ renderer, scene, camera, sun, ground, parts, graphics: () => graphics.now, exterior: (code) => exterior(code) })));
   /** Rich lighting (high) lights the ground (look.ts) in place of the shadow catcher, with a stronger sun against a dimmer sky:
    *  sunlit ground about as bright as the flat colour, shade and shadows deeper. Without it the flat map look stays. */
   function look(high: boolean) {
@@ -219,6 +222,8 @@ export function stage(app: HTMLElement) {
     /** The model detail in use (Graphics detail), and a call on each graphics change. */
     level: (): Level => graphics.now.detail,
     onLevel: graphics.onLevel,
+    /** Run f for the settings in use, and again before each change shows: it fetches what they use and the page lacks. */
+    needs: graphics.needs,
     measure: graphics.measure,
     /** Start the render loop: `tick` every frame, `prerender` only before frames that render; `probe` wraps each frame
      *  (?dev dev/perf.ts). */
@@ -227,13 +232,14 @@ export function stage(app: HTMLElement) {
       const soft = softMoves(); // fewer: the last frame had fewer pixels by it
       // The ground's three shaders take a GPU up to half a second each to build, one after the other, and a frame that needs one
       // stops the page until it is built. So ask for all three here and draw no frame until they are in: the loading screen covers
-      // the map, and the page goes on loading meanwhile. Here and not in stage(): life/'s shader edits are all in by now, and they
-      // are part of the shader. Each mesh has the attributes of the one it stands for, as those pick the shader too.
+      // the map, and the page goes on loading meanwhile. After the needs of the level it starts at: life/'s shader edits are all in by then,
+      // and they are part of the shader. Each mesh has the attributes of the one it stands for, as those pick the shader too.
       const fills = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)).setAttribute("color", new THREE.BufferAttribute(new Float32Array(9), 3));
       let warming = true;
       const warmed = () => (warming = false);
       // all three at once: asked for one after the other, each waited for the page to be free to ask, which cost a software GPU 0.6 s
-      void renderer.compileAsync(new THREE.Group().add(new THREE.Mesh(land.geometry, land.material), new THREE.Mesh(land.geometry, hillsMat), new THREE.Mesh(fills, mats.ground)), camera, scene).then(warmed, warmed);
+      const ground3 = new THREE.Group().add(new THREE.Mesh(land.geometry, land.material), new THREE.Mesh(land.geometry, hillsMat), new THREE.Mesh(fills, mats.ground));
+      void graphics.started().then(() => renderer.compileAsync(ground3, camera, scene)).then(warmed, warmed);
       setTimeout(warmed, 5000); // a driver that never reports them built must not keep the map away
       renderer.setAnimationLoop((now) => {
         probe?.begin();
@@ -245,7 +251,7 @@ export function stage(app: HTMLElement) {
         // `out`: the outdoors shows, from there or through the windows; a basement skips its motion and shadow refits.
         const { explore } = ui.get(), indoor = !!explore?.indoor, out = !indoor || ground.visible, eye = explore ? camera.position : controls.target;
         // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading; it is today's main campus only, from outside, and Scenery off is the map alone
-        const real = graphics.now.ultra && graphics.now.scenery && !indoor && ui.get().year === null && city.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
+        const real = graphics.now.ultra && graphics.now.scenery && !indoor && ui.get().year === null && !!city?.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
         shadowCatcher.visible = !graphics.now.lighting && out;
         if (out && shadows.frame(now, graphics.now.scenery, !graphics.now.ultra)) redraw();
@@ -258,7 +264,7 @@ export function stage(app: HTMLElement) {
         }
         const slowable = !real && (graphics.now.motion || graphics.now.lighting); // not Very low and Low, nor Ultra's city, which draws itself
         if (fewer && !(slowable && soft.at(now))) redraw(); // at rest: every pixel again
-        if (!dirty) return void ((rendered = false), real ? city.refine() : live || fewer || frame.refine(graphics.now.lighting && !indoor), probe?.end(false));
+        if (!dirty) return void ((rendered = false), real ? city!.refine() : live || fewer || frame.refine(graphics.now.lighting && !indoor), probe?.end(false));
         if (!moves && out) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         const timed = moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading;
@@ -271,7 +277,7 @@ export function stage(app: HTMLElement) {
         prerender();
         frame.keep(!real && graphics.now.lighting, slowable);
         scene.updateMatrixWorld();
-        if (real) city.draw();
+        if (real) city!.draw();
         else frame.render(graphics.now.lighting && !indoor, fewer);
         if (slowable) frame.sent();
         // their promises settle after this callback, so after the labels below too

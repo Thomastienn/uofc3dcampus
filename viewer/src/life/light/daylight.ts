@@ -24,7 +24,7 @@ const SHADE = { sky: 0.78, sun: 1.15 }, HAZE = new THREE.Color(0.78, 0.86, 0.96)
 
 export function timeOfDay(st: Stage) {
   const { scene, renderer, sun, hemi, fog } = st;
-  const noon = sun.position.clone().normalize(); // stage.ts's fixed sun, which very low keeps
+  const noon = sun.position.clone().sub(sun.target.position).normalize(); // stage.ts's fixed sun, which very low keeps
   const was = { sun: sun.color.clone(), sky: hemi.color.clone(), ground: hemi.groundColor.clone(), fog: fog.color.clone(), env: scene.environmentIntensity };
   const baked = noon.clone(); // stage.ts baked the reflections from the noon sun
   const dome = skyDome(st.clouds);

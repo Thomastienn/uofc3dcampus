@@ -42,7 +42,7 @@ import { flyTo } from "./dev/flyTo";
 import { perfHud } from "./dev/perf";
 import { walkClip } from "./interior/walkClip";
 import { stage } from "./stage";
-import { life } from "./life/life";
+import { startLife } from "./life/start";
 import { navGraph } from "./route/graphs";
 import { meet } from "./route/meet/live";
 import { router } from "./route/route";
@@ -84,7 +84,7 @@ const overlay = import("./ui/mount").then((m) => m.mountUI(app));
 // the Time of day and Season picks, before life/ first reads them
 ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
 const st = stage(app);
-const { bus, animal, plow } = life(st);
+const effects = startLife(st);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;
 const warm = batchWarmer(renderer, camera); // route buildings' floors to the GPU ahead of the walk
 const camMoved = () => (tags.zoom(), redraw());
@@ -102,7 +102,7 @@ const framing = campusFraming(st, look), frame = framer(camera, look, top.offset
 /** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
 const link = viewLink({ camera, controls, y: st.y, go: (e) => (frame.stop(), cam.go(e)), redraw, settled: () => settled(st, cam), dev });
 /** ?dev fly-to: next bus, animal, sidewalk plow (dev/flyTo.ts). */
-const { nextBus, nextAnimal, goToPlow } = flyTo({ bus, animal, plow }, look, dev);
+const { nextBus, nextAnimal, goToPlow } = flyTo(effects, look, dev);
 /** GPS you-are-here dot (map/location/here.ts). */
 const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => look(at, size, 1200) });
 st.run((dt) => {

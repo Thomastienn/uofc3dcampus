@@ -6,7 +6,6 @@ import type { campusFraming } from "../camera/framing";
 import type { viewLink } from "../camera/link";
 import type { devGraph } from "../dev/navGraph";
 import { built } from "../life/hooks";
-import { seasonal } from "../life/seasonal";
 import { loadMap } from "../map/ground/dressing";
 import type { satelliteGround } from "../map/ground/satellite";
 import { decodeTerrain, type TerrainBin } from "../map/ground/terrain";
@@ -66,7 +65,6 @@ export async function loadCampus(st: Stage, campus: CampusScene, { overlay, link
   ]);
   st.setTerrain(heights);
   sat.setBounds(heights);
-  seasonal(st); // places on the ground heights just set
   // frame the main campus only: placed buildings include far sites (Spy Hill, the observatory)
   const main = entries.filter((b) => layout.buildings[b.id].component === 0);
   const xs = main.map((b) => layout.buildings[b.id].center);
