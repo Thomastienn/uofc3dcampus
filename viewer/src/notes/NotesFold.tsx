@@ -38,6 +38,13 @@ export function NotesFold({ of }: { of: Where }) {
     <Fold key={String(read === place)} defaultIsOpen={read === place} icon={StickyNote} hue="orange" title="Notes" hint={last ? `“${last.text}”` : "Leave the first one here"}
       onOpenChange={(open) => { if (open && !page) void notes.more(place); }}>
       <VStack gap={3}>
+        <TextInput size="lg" width="100%" label="Leave a note" placeholder="One line for whoever comes next" value={text} onChange={(t) => (setText(t.slice(0, NOTE_MAX)), setStep(""))} onEnter={() => void leave()} enterKeyHint="send"
+          description={line.length > NOTE_MAX - 40 ? `${NOTE_MAX - line.length} letters left` : undefined} status={bad ? { type: "error", message: bad } : undefined} />
+        {(line || step) && <>
+          <Button variant="primary" size={size} width="100%" label="Leave it here" isLoading={step === "sending"} isDisabled={!line || !!bad} onClick={() => void leave()} />
+          <Text type="supporting">It stays for good, with the month, and your name only if you write it. A program checks each one and holds back insults, politics and anything private about someone.</Text>
+        </>}
+        <VStack gap={0} role="status">{step && step !== "sending" && <Text>{SAID[step]}</Text>}</VStack>
         {!page && <Text color="secondary">{page === null ? "Could not load the notes." : "Loading…"}</Text>}
         {here.length > 0 && <VStack gap={2} as="ul" className="ui-notes">
           {here.map((x, i) => {
@@ -58,11 +65,6 @@ export function NotesFold({ of }: { of: Where }) {
         </VStack>}
         {page?.more && <Button size={size} label="Show older notes" clickAction={() => notes.more(place)} />}
         {lost && <Text role="alert">That did not go through. Check your connection and try again.</Text>}
-        <TextInput size="lg" width="100%" label="Leave a note" placeholder="One line for whoever comes next" value={text} onChange={(t) => (setText(t.slice(0, NOTE_MAX)), setStep(""))} onEnter={() => void leave()} enterKeyHint="send"
-          description={line.length > NOTE_MAX - 40 ? `${NOTE_MAX - line.length} letters left` : undefined} status={bad ? { type: "error", message: bad } : undefined} />
-        <Button variant="primary" size={size} width="100%" label="Leave it here" isLoading={step === "sending"} isDisabled={!line || !!bad} onClick={() => void leave()} />
-        <VStack gap={0} role="status">{step && step !== "sending" && <Text>{SAID[step]}</Text>}</VStack>
-        <Text type="supporting">It stays for good, with the month, and your name only if you write it. A program checks each one and holds back insults, politics and anything private about someone.</Text>
       </VStack>
     </Fold>
   );
