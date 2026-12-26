@@ -21,6 +21,7 @@ import { buses } from "./movers/buses";
 import { birds } from "./movers/birds";
 import { animals } from "./animals";
 import { blades } from "./blades";
+import { nearBlades } from "./nature/blades/blades";
 import { precip } from "./nature/precip";
 import { liveWeather, onClock, setWeather } from "./hooks";
 import { FRESH, loadWeather, override, type Weather } from "./weather";
@@ -42,6 +43,7 @@ export function life(st: Stage) {
   flags(st);
   water(st);
   blades(st);
+  nearBlades(st);
   cloudShadows(st);
   train(st);
   traffic(st);
