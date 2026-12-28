@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { cardPicture, page } from "../booking/worker.ts";
 import { placeQuery } from "../camera/link.ts";
+import type { Place } from "../map/places/places.ts";
 import type { Building } from "./building.ts";
 import { floorSvg, mapSvg, plan } from "./draw.ts";
 import { pack } from "./packs.ts";
@@ -16,6 +17,11 @@ const buildings: Building[] = campus.map((b: { id: string; names: string[]; floo
 const pics = pictured(campus, [{ code: "AU", name: "Aurora Hall" }, { code: "ART_SPIRE", name: "Spire (the Paperclip)" }, { code: "BR_ES_MS", name: "Link" }, { code: "STR_SIGNS" }]);
 const index = shareIndex(buildings, { "MS 205": { type: "CLAS", cap: 40 } }, read("places.json").places, read("parking.json").lots, pics, { ICT: { MS: 2 }, Lot_10: { MS: 7 } });
 const card = (q: string) => shareCard(q, index);
+/** Cafés and a lot as they were in December 2026: those come and go, and rates change. */
+const cafe = (name: string, floorId: string, x: number, z: number) => ({ id: floorId, name, kind: "cafe", b: floorId.split("/")[0], floorId, room: null, x, z, precision: "building" }) as Place;
+const good = cafe("Good Earth Coffeehouse", "TFDL/F01", -28.1, 40.3), places = [cafe("Tim Hortons", "MH/F02", -77.1, -38.1), good, cafe(good.name, "ICT/F01", -28.6, -239.9)];
+const lot = { ...read("parking.json").lots[0], name: "Lot 10", label: null, kinds: [{ id: "flat", label: "Flat rate", detail: "Flat-rate public parking", public: "always", rate: "$10.50 a day; $6.50 a day after 5 p.m. and on weekends" }] };
+const then = shareIndex(buildings, {}, places, [lot], pics, {}), cardThen = (q: string) => shareCard(q, then);
 
 test("a room says its kind, seats and place, with its building's picture", () => {
   assert.deepEqual(card("?place=MS+205"), { name: "Room MS 205", say: "Classroom with 40 seats in Mathematical Sciences, floor 2.", pic: "MS", card: "MS/F02/205" });
@@ -42,14 +48,13 @@ test("a building, its floor as the Share button writes it, and a route", () => {
 });
 
 test("a place says where it is; a name several places have says no building", () => {
-  assert.deepEqual(card("?place=Tim+Hortons"), { name: "Tim Hortons", say: "Café in MacEwan Hall, floor 2.", pic: "MH", card: "MH/F02/Tim_Hortons" });
-  assert.deepEqual(card("?place=Good+Earth+Coffeehouse"), { name: "Good Earth Coffeehouse", say: "Café on campus." });
+  assert.deepEqual(cardThen("?place=Tim+Hortons"), { name: "Tim Hortons", say: "Café in MacEwan Hall, floor 2.", pic: "MH", card: "MH/F02/Tim_Hortons" });
+  assert.deepEqual(cardThen("?place=Good+Earth+Coffeehouse"), { name: "Good Earth Coffeehouse", say: "Café on campus." });
   const link = placeQuery({ kind: "cafe", name: "Tim Hortons", sub: "", x: -40, z: 12, floorId: "MH/F02" });
-  assert.deepEqual([link.includes("%40"), card(link), card(`?from=MS+205&${link.slice(1).replace("place", "to")}`)!.name], [true, card("?place=Tim+Hortons"), "Walk from MS 205 to Tim Hortons"], "a link's spot and floor are no part of the name");
-  const good = read("places.json").places.find((p: { name: string; floorId: string | null }) => p.name === "Good Earth Coffeehouse" && p.floorId);
-  assert.equal(card(placeQuery({ kind: "cafe", name: good.name, sub: "", x: good.x, z: good.z, floorId: good.floorId }))!.card, `${good.floorId}/Good_Earth_Coffeehouse`, "the link's floor says which of them");
-  assert.equal(card("?place=Lot+10")!.card, "spots/Lot_10");
-  assert.match(card("?place=Lot+10")!.say, /^Parking\. Flat rate: \$10\.50 a day/);
+  assert.deepEqual([link.includes("%40"), cardThen(link), cardThen(`?from=MS&${link.slice(1).replace("place", "to")}`)!.name], [true, cardThen("?place=Tim+Hortons"), "Walk from Mathematical Sciences (MS) to Tim Hortons"], "a link's spot and floor are no part of the name");
+  assert.equal(cardThen(placeQuery({ kind: "cafe", name: good.name, sub: "", x: good.x, z: good.z, floorId: "TFDL/F01" }))!.card, "TFDL/F01/Good_Earth_Coffeehouse", "the link's floor says which of them");
+  assert.equal(cardThen("?place=Lot+10")!.card, "spots/Lot_10");
+  assert.match(cardThen("?place=Lot+10")!.say, /^Parking\. Flat rate: \$10\.50 a day/);
   for (const [k, t] of Object.entries(index.things)) assert.ok(t.say.length <= 200 && !t.say.includes(".."), `${k}: ${t.say}`);
 });
 

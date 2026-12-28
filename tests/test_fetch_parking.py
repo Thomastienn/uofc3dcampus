@@ -1,4 +1,3 @@
-import json
 import sys
 from pathlib import Path
 
@@ -111,16 +110,11 @@ def test_build_keeps_each_photos_count_and_what_day_it_shows():
 
 
 def test_no_fitted_estimate_of_stalls_beats_the_constant_on_lots_osm_has_a_count_for():
-    """Each lot guessed from the others. Only lots as large as those estimated in data/parking.json (490 m2 and up)."""
-    lots = {}
-    for e in json.loads((fp.DATA / "osm_all.json").read_text())["elements"]:
-        t = e["tags"]
-        if t.get("amenity") == "parking" and t.get("capacity", "").isdigit() and t.get("parking", "surface") in ("surface", "street_side"):
-            points = lambda line: [{"lat": lat, "lon": lon} for lat, lon in line]  # noqa: E731
-            s = fp.shape({"type": "way" if "line" in e else "relation" if "members" in e else "node", "geometry": points(e.get("line", [])),
-                          "members": [{**m, "geometry": points(m["line"])} for m in e.get("members", []) if "line" in m]})
-            if s.area >= 490:
-                lots[e["osm"]] = s.area, s.length, int(t["capacity"])
+    """Each lot guessed from the others. Only lots as large as those estimated in data/parking.json (490 m2 and up), as OSM had them in
+    December 2026: area in m2, outline in m, stalls."""
+    lots = {"w1271521194": (740, 136, 23), "w1474935640": (1124, 160, 33), "w271674553": (3673, 334, 146), "w29998657": (7536, 603, 200),
+            "w445492923": (617, 105, 24), "w540887388": (2085, 187, 30), "w554584235": (2488, 290, 65), "w648286439": (6639, 632, 207),
+            "w652771466": (695, 114, 15), "w652771477": (523, 195, 17), "w852220885": (1090, 158, 42)}
     area, edge, count = np.array(list(lots.values()), float).T
     half = edge / 4
     size = np.log(area)

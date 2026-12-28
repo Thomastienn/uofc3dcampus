@@ -5,8 +5,11 @@ import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import { barsAt, barsOf, countedLevel, guessWhy, levelAt, levelsAt, whenAt, type Busy } from "./busy.ts";
 import { HALVES, OPENS } from "./pulse.ts";
 
-const B: Busy = JSON.parse(readFileSync(new URL("../../../../data/busy.json", import.meta.url), "utf8"));
-const dates: AcademicDates = JSON.parse(readFileSync(new URL("../../../../data/academic_dates.json", import.meta.url), "utf8"));
+/** The file as it is now, of whatever term that is. */
+const file: Busy = JSON.parse(readFileSync(new URL("../../../../data/busy.json", import.meta.url), "utf8"));
+const B: Busy = { ...file, term: "2271", from: "2027-01-11", to: "2027-04-13" };
+const dates: AcademicDates = { formatVersion: 1, source: "", fetched: "2026-12-19", credits: [], covers: ["2026-08-24", "2027-08-22"], closures: [{ from: "2027-02-15", name: "Family Day" }],
+  breaks: [{ from: "2027-02-14", to: "2027-02-20", name: "Term Break" }], terms: [{ name: "Winter 2027", classes: ["2027-01-11", "2027-04-13"], exams: ["2027-04-16", "2027-04-27"] }] };
 /** Campus time, UTC-6 all year. */
 const at = (iso: string) => whenAt(B, dates, new Date(`${iso}:00-06:00`));
 const TUESDAY = "2027-01-19";
@@ -58,22 +61,22 @@ test("the library's own fresh count takes the place of a guess", () => {
   assert.equal(countedLevel(count(row(0, 60)), 60 * 60e3), undefined, "an hour old");
   assert.equal(countedLevel(count(row(1, 60)), 1), undefined, "no floors named");
   assert.equal(countedLevel(null), undefined);
-  const when = { date: TUESDAY, slot: 21, live: true }, levels = levelsAt(B, when);
-  assert.equal(levels.TFDL, undefined);
-  assert.equal(levels.ST, levelAt(B.buildings.ST.days, when));
-  assert.deepEqual(levelsAt(B, when, 2), { ...levels, TFDL: 2 });
+  const when = { date: TUESDAY, slot: 21, live: true }, days = Array(5).fill("7".repeat(HALVES)), guessed = { ...B, buildings: { ST: { days, odds: days } } };
+  assert.deepEqual(levelsAt(guessed, when), { ST: 2 });
+  assert.deepEqual(levelsAt(guessed, when, 1), { ST: 2, TFDL: 1 });
   assert.deepEqual(levelsAt(B, null), {}, "no classes left");
 });
 
 test("every place in the file has its five whole days, and a hall its floor and its way", () => {
   const whole = (days: string[]) => days.length === 5 && days.every((d) => /^\d{28}$/.test(d));
-  assert.ok(Object.keys(B.buildings).length > 20 && B.halls.length > 300);
-  for (const [id, b] of Object.entries(B.buildings)) assert.ok(whole(b.days) && whole(b.odds), id);
-  for (const h of B.halls) assert.ok(whole(h.days) && B.floors[h.floor] && h.at.length >= 4 && h.at.length % 2 === 0 && [1, 2, 3].includes(h.wide), JSON.stringify(h));
-  assert.ok(B.peaks.length === 5 && B.peaks.every((s) => s >= OPENS && s < OPENS + HALVES));
+  assert.ok(Object.keys(file.buildings).length > 5 && file.halls.length > 50, "a spring term has fewer than a winter, not none");
+  for (const [id, b] of Object.entries(file.buildings)) assert.ok(whole(b.days) && whole(b.odds), id);
+  for (const h of file.halls) assert.ok(whole(h.days) && file.floors[h.floor] && h.at.length >= 4 && h.at.length % 2 === 0 && [1, 2, 3].includes(h.wide), JSON.stringify(h));
+  assert.ok(file.peaks.length === 5 && file.peaks.every((s) => s >= OPENS && s < OPENS + HALVES));
+  assert.ok(file.from < file.to);
 });
 
 test("the guess beats saying the same level all day by far, and says how often it was right", () => {
-  for (const s of [B.tested.buildings, B.tested.halls]) assert.ok(s.right > 0.7 && s.right > s.same + 0.15, JSON.stringify(s));
-  assert.match(guessWhy(B), /the same [78] in 10 times for buildings and [78] in 10 for halls/);
+  for (const s of [file.tested.buildings, file.tested.halls]) assert.ok(s.right > 0.7 && s.right > s.same + 0.15, JSON.stringify(s));
+  assert.match(guessWhy(file), /the same \d in 10 times for buildings and \d in 10 for halls/);
 });

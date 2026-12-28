@@ -38,7 +38,8 @@ test("height signs: the lowest, rounded down", () => {
   assert.ok(Math.abs(metres("6'6\"")! - 1.9812) < 1e-9);
   assert.deepEqual([metres("2"), metres("2.5 m"), metres("default"), metres()], [2, 2.5, null, null]);
   assert.equal(heightLimit([fact({ maxheight: "6'8\"" }), fact({ maxheight: "2" }), fact({})]), "2.00 m (6′6″)");
-  assert.equal(heightLimit(file.lots["Arts Parkade"]), "1.98 m (6′6″)");
+  assert.equal(heightLimit([fact({ maxheight: "6'6\"" })]), "1.98 m (6′6″)");
+  for (const [lot, signs] of Object.entries(file.lots)) assert.match(heightLimit(signs) ?? "no sign", /^\d\.\d\d m \(\d+′\d+″\)$|^no sign$/, lot);
   assert.equal(heightLimit(undefined), null);
 });
 

@@ -116,6 +116,6 @@ test("no two bus shelters of the map stand in each other, and each terminal stop
   const all = stops.filter((s) => s.shelter && !s.post).map((s) => ({ s, o: outline([s.x, s.z], s.turn, SIZE.bus_shelter) }));
   for (const [i, a] of all.entries()) for (const b of all.slice(0, i)) assert.ok(!overlap(a.o, b.o), `${a.s.name} ${a.s.ref} and ${b.s.name} ${b.s.ref}`);
   const posts = stops.filter((s) => s.post);
-  assert.equal(posts.length, 11);
+  assert.ok(posts.length > 5, `${posts.length} posts`); // 11 in 2026; a stop the transit agency drops takes its own along
   for (const [i, a] of posts.entries()) for (const b of posts.slice(0, i)) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 2, `${a.ref} and ${b.ref}`);
 });

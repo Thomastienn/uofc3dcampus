@@ -120,13 +120,18 @@ test("every plan has years, and every item something to say", () => {
 test("a guide of an older year says so", () => {
   assert.deepEqual(guideSay({ edition: "2026-27", url: "" }, "2026-27"), { label: "Program guide 2026-27", sub: "" });
   assert.deepEqual(guideSay({ edition: "2025-26", url: "", part: "BEd", visual: true }, "2026-27"), { label: "Visual guide 2025-26", sub: "BEd. Older: other guides are for 2026-27" });
-  assert.equal(newestEdition(file), "2026-27");
+  assert.match(newestEdition(file), /^20\d\d-\d\d$/);
+  const guides = (...editions: string[]) => ({ programs: [{ guides: editions.map((edition) => ({ edition, url: "" })) }, { guides: [] }] }) as unknown as ProgramsFile;
+  assert.deepEqual([newestEdition(guides("2025-26", "2026-27", "2024-25")), newestEdition(guides())], ["2026-27", ""]);
 });
 
 test("the sources name the calendar's page and the faculty that posts the guides", () => {
-  const of = (code: string) => degreeSources(file, file.programs.find((p) => p.code === code)!);
-  assert.deepEqual(of("KNESBSC").map((s) => [s.what, s.kind]), [["Year-by-year plan", "unknown"], ["Program guides", "fact"]]);
-  assert.match(of("CPSCBSC")[0].note!, /applies from Jul 1, 2026/);
-  assert.match(of("BMSCBHSCH")[1].source, /Cumming/);
-  assert.equal(of("DESTBAH")[0].note, undefined);
+  const guide = { edition: "2026-27", url: "https://cumming.example/guide.pdf" }, plan = csh.plans;
+  const f = { fetched: "2026-12-19", credits: [{ what: "Programs", source: "Calendar", url: "https://calendar.example/" }, { what: "Guides", source: "Cumming School of Medicine", url: "https://cumming.example/" }], programs: [], sets: {} } as unknown as ProgramsFile;
+  const of = (more: Partial<Program>) => degreeSources(f, { ...cs, plans: [], effective: "1901-01-01", ...more });
+  assert.deepEqual(of({ guides: [guide] }).map((s) => [s.what, s.kind, s.source]), [["Year-by-year plan", "unknown", "Calendar"], ["Program guides", "fact", "Cumming School of Medicine"]]);
+  assert.match(of({ plans: plan, effective: "2026-07-01" })[0].note!, /applies from Jul 1, 2026/);
+  assert.deepEqual([of({}).length, of({})[0].note], [1, undefined]);
+  // in the file each guide is of a site the credits name
+  for (const p of file.programs) assert.equal(degreeSources(file, p).length > 1, p.guides.length > 0, p.code);
 });

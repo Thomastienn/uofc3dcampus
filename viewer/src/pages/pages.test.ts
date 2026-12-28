@@ -48,7 +48,8 @@ test("long parts of a page join: many places fold by kind, doors with one holida
   assert.doesNotMatch(at(8), /\d places?<\/small>/);
   assert.equal(at(1).split("Secured Dec 24").length, 2);
   assert.match(at(1), /<h3>All entrances<\/h3><dl><dt>Holidays<\/dt><dd>Secured Dec 24/);
-  assert.match(page("/dates/"), /Last day of Fall classes<br>Last day to withdraw/);
+  const other = ["Last day of Fall classes", "Last day to withdraw"].map((text) => ({ from: "2026-12-04", text, term: "Fall 2026" }));
+  assert.match(datesPage({ ...read("academic_dates.json"), other }).body, /Last day of Fall classes<br>Last day to withdraw/);
 });
 
 test("a building's page prints the list's holiday hours as they are, and only when it has some", () => {
@@ -58,7 +59,7 @@ test("a building's page prints the list's holiday hours as they are, and only wh
 });
 
 test("a building's page says its address, hours, rooms with seats and other room numbers, without the plans' vestibules", () => {
-  const ms = page("/buildings/ms/");
+  const ms = html(buildingPage(buildings.find((b) => b.id === "MS")!, { ...facts, buildings: { MS: { ...facts.buildings.MS, hours: [{ place: "MS", door: null, regular: "M-F 0600-2200", weekend: "Sat/Sun Secured" }] } } }, rooms, places));
   for (const s of ["612 Campus Place NW", "<dt>Mon to Fri</dt><dd>6:00 to 22:00</dd>", "MS 205", "Classroom", "<td>40</td>", "Other rooms: 208."]) assert.ok(ms.includes(s), s);
   assert.ok(!ms.includes("201V"));
   assert.ok(page("/buildings/msc/").includes("Mac Hall"));
@@ -109,9 +110,10 @@ test("a building's page shows its picture, to a chat too; a topic's page has non
 });
 
 test("food lists every place once under its building, Mac Hall first, and links each to its own spot", () => {
-  const food = page("/food/");
-  const [mac, chains, other] = food.split(/<h2 id="(?:chains|other)">/), links = (h: string) => [...h.matchAll(/href="(\/\?place=[^"]+)"/g)].map((m) => m[1]);
-  assert.match(mac, /<h3>Floor 1<\/h3>.*>Starbucks<\/a><\/b><span><\/span><i>Coffee, MSC 176B<\/i>/);
+  const parts = (h: string) => h.split(/<h2 id="(?:chains|other)">/), [mac, , other] = parts(page("/food/")), links = (h: string) => [...h.matchAll(/href="(\/\?place=[^"]+)"/g)].map((m) => m[1]);
+  const cafe = (name: string, floorId: string, room: string | null = null) => ({ id: floorId, name, kind: "cafe", b: floorId.split("/")[0], floorId, room, x: 0, z: 0, precision: "room" }) as Place;
+  const [some, chains] = parts(html(foodPage({ ...places, places: [cafe("Starbucks", "MSC/F01", "176B"), cafe("Good Earth Coffeehouse", "TFDL/F01"), cafe("Good Earth Coffeehouse", "ICT/F01")] }, buildings)));
+  assert.match(some, /<h3>Floor 1<\/h3>.*>Starbucks<\/a><\/b><span><\/span><i>Coffee, MSC 176B<\/i>/);
   assert.match(chains, /Good Earth Coffeehouse<\/b><span>.*>TFDL<\/a>.*>ICT<\/a>/);
   assert.equal(new Set(links(mac + other)).size, places.places.filter((p: { kind: string }) => p.kind === "food" || p.kind === "cafe").length);
 });
