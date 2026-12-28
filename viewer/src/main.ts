@@ -13,7 +13,7 @@ import { campusFraming } from "./camera/framing";
 import { exploreView } from "./explore/explore";
 import { satelliteGround } from "./map/ground/satellite";
 import { surroundings } from "./map/ground/surroundings";
-import { located } from "./map/location/gps";
+import { located, onLocated } from "./map/location/gps";
 import { levelOf } from "./map/location/floorTrack";
 import { locateTap } from "./map/location/heading";
 import { locator } from "./map/location/here";
@@ -219,7 +219,7 @@ const follow = gpsFollow({
 
 // a hidden page still reads a walk's steps aloud (route/voice/) and tells a meeting where the user is (route/meet/beacon.ts)
 pauseHidden(() => follow.walking() || meet.tracking());
-meet.subscribe(checkSensors); // a meeting can end while the page is hidden
+meet.subscribe(checkSensors), onLocated(checkSensors); // a meeting or a walk can end while the page is hidden
 voice.start(); // the route's steps read aloud, once asked for
 
 /** Scene side of a camera mode step (see cameraModes): the drone's readout here, the route views' in playback. */

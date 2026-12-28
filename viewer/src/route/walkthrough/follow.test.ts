@@ -55,8 +55,8 @@ test("a route from the user's own place finds a new one when they walk off, thou
 
 test("the user walks a route from their own place, or one a fix was on; one planned from elsewhere they do not", () => {
   const start = (from: PoiRef) => ui.set({ route: { busy: false, msg: "", from, to: HERE, stops: [HERE], listed: false, loop: false } });
-  const walk = { nodes: floors.map((floorId) => ({ floorId }) as NavNode), track: t, s: 0, playing: false };
-  const follow = gpsFollow({ walk: () => walk, scrub() {}, pin() {}, floor: () => null, route: async () => {}, setView() {} });
+  let walk = { nodes: floors.map((floorId) => ({ floorId }) as NavNode), track: t, s: 0, playing: false };
+  const follow =gpsFollow({ walk: () => walk, scrub() {}, pin() {}, floor: () => null, route: async () => {}, setView() {} });
   start({ ...HERE, kind: "stop" });
   fakeFix(50, 200);
   assert.ok(!follow.walking());
@@ -68,6 +68,13 @@ test("the user walks a route from their own place, or one a fix was on; one plan
   assert.ok(!follow.walking(), "another route");
   start({ ...HERE });
   assert.ok(follow.walking(), "no fix needed: it starts at the user");
+  fakeFix(50, 2);
+  assert.ok(follow.walking());
+  walk = { ...walk, track: track([[0, 0, 0], [100, 0, 0]]), nodes: walk.nodes.slice(0, 2) };
+  fakeFix(90, 2);
+  assert.ok(follow.walking());
+  fakeFix(97, 2);
+  assert.ok(!follow.walking(), "they are there");
   ui.set({ route: null });
   assert.ok(!follow.walking());
 });

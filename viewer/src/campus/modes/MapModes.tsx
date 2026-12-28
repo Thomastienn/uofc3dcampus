@@ -60,7 +60,7 @@ export function MapModes({ s, weather, warnings, onHide, button }: { s: UIState;
           <Text type="label" color="secondary">With any mode</Text>
           {extra("Past years", noPast ?? "Campus as it stood since 1960", History, s.year !== null, pastYears, !!noPast)}
           {extra("Busy spots", "Street counts, and our guess of busy walks", Footprints, s.layers.counts, (on) => actions.setLayer("counts", on))}
-          {(s.gps.on || s.gps.fixed) && extra("My location", "Off saves battery and stops any sharing", LocateFixed, true, actions.locateOff)}
+          {(s.gps.on || s.gps.fixed) && extra("My location", "Off saves battery and stops live sharing", LocateFixed, true, actions.locateOff)}
           {touch && extra("Turn with my phone", "The way you face is up", Navigation2, s.headingUp, actions.turnWithPhone)}
         </VStack>
         {warnings.length > 0 && <HStack><WarningPill items={warnings} weather="" /></HStack>}
