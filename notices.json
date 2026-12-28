@@ -2,7 +2,7 @@
  "formatVersion": 1,
  "hours": {
   "updated": "Updated December 2026",
-  "fetched": "2026-12-27",
+  "fetched": "2026-12-28",
   "buildings": {
    "AD": [
     {
@@ -521,7 +521,7 @@
    "id": "students",
    "name": "UCalgary Current Students",
    "page": "https://www.ucalgary.ca/current-students",
-   "read": "2026-12-27",
+   "read": "2026-12-28",
    "notices": [
     {
      "title": "Upcoming campus closure",
@@ -542,7 +542,7 @@
    "id": "enrolment",
    "name": "UCalgary Enrolment Services",
    "page": "https://www.ucalgary.ca/registrar/contact-and-support",
-   "read": "2026-12-27",
+   "read": "2026-12-28",
    "notices": [
     {
      "title": "Holiday office closure",
@@ -562,49 +562,49 @@
    "id": "parking",
    "name": "UCalgary Parking Services",
    "page": "https://www.ucalgary.ca/ancillary/parking",
-   "read": "2026-12-27",
+   "read": "2026-12-28",
    "notices": []
   },
   {
    "id": "residence",
    "name": "UCalgary Residence Services",
    "page": "https://www.ucalgary.ca/ancillary/residence",
-   "read": "2026-12-27",
+   "read": "2026-12-28",
    "notices": []
   },
   {
    "id": "food",
    "name": "UCalgary Food Services",
    "page": "https://www.ucalgary.ca/ancillary/food-services",
-   "read": "2026-12-27",
+   "read": "2026-12-28",
    "notices": []
   },
   {
    "id": "facilities",
    "name": "UCalgary Facilities",
    "page": "https://www.ucalgary.ca/facilities",
-   "read": "2026-12-27",
+   "read": "2026-12-28",
    "notices": []
   },
   {
    "id": "security",
    "name": "UCalgary Campus Security",
    "page": "https://www.ucalgary.ca/risk/campus-security",
-   "read": "2026-12-27",
+   "read": "2026-12-28",
    "notices": []
   },
   {
    "id": "wellness",
    "name": "UCalgary Wellness Services",
    "page": "https://www.ucalgary.ca/wellness-services",
-   "read": "2026-12-27",
+   "read": "2026-12-28",
    "notices": []
   },
   {
    "id": "bookstore",
    "name": "UCalgary Bookstore",
    "page": "https://shop.ucalgary.ca/",
-   "read": "2026-12-27",
+   "read": "2026-12-28",
    "notices": [
     {
      "title": "The Bookstore is closed for the Holidays",
@@ -617,7 +617,7 @@
   }
  ],
  "clubs": {
-  "read": "2026-12-27",
+  "read": "2026-12-28",
   "week": "2026-09",
   "page": "https://su.ucalgary.ca/programs-services/students-union-clubs/clubs-week/",
   "clubs": [
