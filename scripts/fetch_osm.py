@@ -61,8 +61,8 @@ def overpass(query):
             if doc.get("remark") or not doc["elements"]:
                 raise RuntimeError(f"Overpass: {doc.get('remark') or 'no elements'}")
             return doc["elements"]
-        except urllib.error.HTTPError as e:
-            if wait is None or e.code not in (429, 502, 503, 504):
+        except OSError as e:  # an HTTP error is one too
+            if wait is None or getattr(e, "code", 503) not in (429, 502, 503, 504):
                 raise
             time.sleep(wait)
 

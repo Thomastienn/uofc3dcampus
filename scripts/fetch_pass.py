@@ -2,8 +2,8 @@
 """When and where the PASS study sessions are, from the one PDF its page links -> data/pass.json.
 
 Usage: python3 scripts/fetch_pass.py   Needs pdftotext and pdfinfo (poppler). Once a term, when `npm run dev` or `npm run build`
-says the new schedule may be out. Safe to run again: while the page still has the schedule we hold, it writes nothing. A new
-one also renews data/sources.json.
+says the new schedule may be out. Safe to run again: while the page still has the schedule we hold, only the day it was read changes.
+Also renews data/sources.json.
 
 - sessions: a row per line of the table. only: the words in brackets after the course ("LEC 01", "non-Engineers"), null when
   every student of the course may come. start, end: as printed, odd ones too ("10:00 PM", or an end before its start).
@@ -103,10 +103,10 @@ def main():
         "credits": [{"what": "PASS study sessions", "source": "University of Calgary Student Success Centre, Peer Assisted Study Sessions", "url": URL}],
         "sessions": rows}
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
-    if {**old, "fetched": doc["fetched"]} == doc:
-        print(f"The page still links the {term} schedule we hold, read {old['fetched']}: nothing changed")
-        return
     OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    if {**old, "fetched": doc["fetched"]} == doc:
+        print(f"The page still links the {term} schedule we hold, read {old['fetched']}: only the day changed")
+        return build_sources()
     print(f"{term}: {len(rows)} sessions of {len({(r['subject'], r['number']) for r in rows})} courses in {len({(r['building'], r['room']) for r in rows})} rooms")
     print(f"by day: {dict(Counter(r['day'] for r in rows))}")
     for r in rows:

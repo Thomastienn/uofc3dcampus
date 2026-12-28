@@ -25,6 +25,20 @@ def test_overpass_raises_on_remark_or_nothing(monkeypatch, answer):
         fo.overpass("node(1);")
 
 
+def test_overpass_asks_again_when_the_network_drops(monkeypatch):
+    answers = [fo.urllib.error.URLError("Network is unreachable"), ConnectionResetError(), io.BytesIO(b'{"elements": [{"id": 1}]}')]
+
+    def urlopen(*a, **k):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(fo.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(fo.time, "sleep", lambda s: None)
+    assert fo.overpass("node(1);") == [{"id": 1}]
+
+
 def test_paths_keeps_every_tag(monkeypatch, tmp_path):
     (tmp_path / "data").mkdir()
     (tmp_path / "data/osm.json").write_text('{"buildings": {"A": {"ring": [[51.0, -114.0], [51.0, -114.1]]}}}')
