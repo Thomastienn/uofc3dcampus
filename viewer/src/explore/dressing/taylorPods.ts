@@ -163,7 +163,7 @@ export function podsAndFurniture(s: Parts, g: Parts, furnished: boolean) {
 }
 
 /** Outlines the walker on floor 01 cannot enter. */
-export const furnitureOutlines = (): P[][] => [
+export const floorOutlines = (furnished: boolean): P[][] => [
   ...COLUMNS.map(([u, n]) => round(...w(u, n), 0.2)),
-  ...POUFS.map(([u, n, a, b]) => block(...w(u, n), a, b, 0.542)),
+  ...(furnished ? POUFS : []).map(([u, n, a, b]) => block(...w(u, n), a, b, 0.542)),
 ];

@@ -57,8 +57,10 @@ export function walkInside(st: Stage, access: Omit<Access, "ready" | "finish">, 
     changed();
   }
 
-  /** Draw floor `id` ("" outdoors) and load `next`, the floor the route reaches soon, ahead of it. */
+  /** Draw floor `id` ("" outdoors) and load `next`, the floor the route reaches soon, ahead of it. Drawn again when the graphics setting
+   * asks for another finish. */
   async function show(id: string, next: string, nodes: NavNode[]) {
+    if (floor && floor.finish !== finishOf(st.graphics())) on = ahead = "", drop(), token++, settle();
     if (id === on && next === ahead) return;
     const mine = ++token, moved = id !== on;
     on = id;
@@ -106,11 +108,8 @@ export function walkInside(st: Stage, access: Omit<Access, "ready" | "finish">, 
     slope: (id: string, x: number, z: number) => rise((doors ?? []).flatMap((d) => (d.floor === id && d.way ? [d.way] : [])), { x, z }),
     /** The building drawn beside the walker's, "" for none. */
     get beside() { return beside?.b.id ?? ""; },
-    /** Light the props by the rooms' lamps, and build the floor again when the graphics setting asks for another finish: show() finds none. */
-    light() {
-      if (floor && floor.finish !== finishOf(st.graphics())) token++, (on = ahead = ""), drop(), settle();
-      roomLight.value = +!!floor;
-    },
+    /** Light the props by the rooms' lamps. */
+    light() { roomLight.value = +!!floor; },
     /** Back to the map's plain floors. */
     leave() {
       token++;

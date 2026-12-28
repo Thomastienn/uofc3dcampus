@@ -24,8 +24,8 @@ export interface Dressing {
   openings?: Record<string, P[][]>;
   /** The building's tall spaces, where the sources know more than data/interiors/tall. */
   spaces?(all: Tall[]): Tall[];
-  /** Closed outlines a walker on the floor at `level` cannot enter: furniture and columns. */
-  obstacles(level: number): P[][];
+  /** Closed outlines a walker on the floor at `level` cannot enter: columns, and the furniture where it is drawn. */
+  obstacles(level: number, furnished?: boolean): P[][];
   /** Whether the dressing draws the plan's column or stair at x, z itself, on the floor at `level`. */
   replaces?(x: number, z: number, level: number): boolean;
   /** Whether it has its own lamps at x, z, so the plain ceiling bars go. */
@@ -59,7 +59,7 @@ export function dress(b: Built, f: BuiltFloor, all: Tall[], d = DRESSINGS[b.id])
   })) }));
   return {
     floors, shown, spaces, level,
-    obstacles: d.obstacles(level),
+    obstacles: (furnished: boolean) => d.obstacles(level, furnished),
     /** Whether outer wall `i` of the walked floor is glass the dressing draws. */
     glazed: alongPieces(shown.walls ?? new Float32Array(), on(f.id, "glass")),
     replaces: (x: number, z: number) => !!d.replaces?.(x, z, level),

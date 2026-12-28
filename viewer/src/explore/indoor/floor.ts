@@ -50,14 +50,14 @@ function isolate(b: Built, f: BuiltFloor, show: boolean) {
  *  Built in steps (paced.ts), and in the scene only with the last one: a build given up half way leaves nothing behind.
  *  `passed`: openings to cut besides the links' own. `party`: its outer walls with another building right behind, a scan's walls that stand in one (data/party_walls.json). `doors`: the floor's own, `name(code)`: what a link's sign says, `use(room)`: what a room's sign says under its number. `wells`: the building's stairs, to walk on; without them they are scenery. `style`: how it is drawn; `plain` leaves out the lamps, the textures and the halls' furniture. */
 export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: ReturnType<typeof walkClip>, lights: Fixture[], spaces: Tall[], doors: Door[], name: (code: string) => string, use: (room: string) => string | undefined, passed: Opening[] = [], party: number[] = [], wells: Well[] = [], style: Style = { finish: "painted", rooms: {} }) {
-  const level = HALL_LEVELS[f.id], cut = level != null && f.walls ? hallCut(f.id) : null;
+  const level = HALL_LEVELS[f.id], cut = level != null && f.walls ? hallCut(f.id) : null, furnished = style.finish !== "plain";
   const parts = new THREE.Group(), dressed = dress(b, { ...f, group: parts }, spaces); // `parts`: what is built, until the last step
   // The walked copy of floor 01: the plan's walls with the hall opened, and its rooms part of the open floor. The floor itself is not touched.
   const areas = f.areas?.map((a) => (a.label === "122" || a.label === "135" ? { kind: "corridor" as const, ring: a.ring } : a));
   const ways = joints(doors), through = ways.map((w) => w.way), widened = (o: BuiltFloor) => extended(o, through, party);
   const own: BuiltFloor = cut && f.id === HALL_FLOOR ? { ...f, areas, ...reshape(f.walls!, shellStart(f)) } : dressed?.shown ?? f, wide = widened(own), shown = wide.f;
   yield;
-  const nav = navigation(shown, graph, cut ? obstacles(level) : dressed?.obstacles, through);
+  const nav = navigation(shown, graph, cut ? obstacles(level, furnished) : dressed?.obstacles(furnished), through);
   yield;
   const base = dressed?.shown ?? f, spread = own === base ? wide : widened(base), plan = spread.f, walls = plan.walls ?? new Float32Array(), shell = shellStart(plan);
   const past = shell === walls.length ? party : [], box = outerWalls(shown); // of a scan
@@ -82,7 +82,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const outerGaps = [...through.flatMap(endings), ...mouths(shown.areas, box)], left = opened(walls, shell, gaps, outerGaps);
   const framed = dressed ? { ...graph, nodes: graph.nodes.filter((n) => n.floorId !== f.id || n.kind !== "door" || !dressed.replaces(...n.point)) } : graph;
   yield;
-  const from = parts.children.length, hall = cut && buildHall(f.y, style.finish !== "plain"), undress = dressed?.build((id) => holesIn(wells, id), style.finish !== "plain"), dressing = parts.children.slice(from);
+  const from = parts.children.length, hall = cut && buildHall(f.y, furnished), undress = dressed?.build((id) => holesIn(wells, id), furnished), dressing = parts.children.slice(from);
   yield;
   const where = whereabouts(own, graph, nav.world);
   yield;

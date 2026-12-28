@@ -98,10 +98,10 @@ export const library: Dressing = {
   ],
   // the plan's hole in floor 02 as a whole: the script's two spaces leave out the narrow strip that joins them
   spaces: (all) => [hollow(F01, TOP, VOID, [F02]), ...all.filter((s) => s.floor !== F01 || s.rings[0].some(([, z]) => z > 70))],
-  obstacles: (level) => [
-    ...(level ? F02_ITEMS : F01_ITEMS).map(outline),
+  obstacles: (level, furnished = true) => [
+    ...(!furnished ? [] : level ? F02_ITEMS : F01_ITEMS).map(outline),
     ...COLUMNS.filter((c) => !level || c.kind === "edge" || c.f02).map((c) => round(c.x, c.z, c.r + 0.1)),
-    ...(level ? [] : [CAFE_COUNTER]),
+    ...(level || !furnished ? [] : [CAFE_COUNTER]),
   ],
   replaces: (x, z) => COLUMNS.some((c) => Math.hypot(c.x - x, c.z - z) < 0.6),
   lamps: (x, z, level) => !level && under([x, z]),
