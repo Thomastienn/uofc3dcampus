@@ -6,11 +6,11 @@
 // data/seats/<term>.json (same script) joins each section by its class number.
 // Run: node bake/courses.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { addLoad, outlinesByTerm, refetchDue, seatsLeft, termDue, termStart, type Course, type CourseIndex, type Outlines, type Section, type SubjectFile, type Topics, type Usual } from "../src/courses/courses.ts";
+import { addLoad, outlinesByTerm, seatsLeft, termStart, type Course, type CourseIndex, type Outlines, type Section, type SubjectFile, type Topics, type Usual } from "../src/courses/courses.ts";
 import { listsNone, namedBy } from "../src/courses/requisites.ts";
-import { passDue } from "../src/courses/pass/pass.ts";
 import { clearedOn, seatsOf, type SeatsRow } from "../src/courses/seats.ts";
 import { words } from "../src/map/places/query/match.ts";
+import { dataIn, reminders, SOURCES, states } from "./due.ts";
 
 /** The data folder, or one given, ending in a slash (src/courses/bake.test.ts). */
 const DATA = process.argv[2] ?? new URL("../../data/", import.meta.url).pathname;
@@ -111,58 +111,8 @@ for (const f of readdirSync(DATA + "subjects")) if (!files[f.slice(0, -5)]) rmSy
 for (const [s, f] of Object.entries(files)) writeFileSync(`${DATA}subjects/${s}.json`, JSON.stringify(f));
 writeFileSync(DATA + "course_index.json", JSON.stringify(index));
 writeFileSync(DATA + "course_topics.json", JSON.stringify(topics));
-// Data is refetched by hand. Nothing else reminds the owner, so warn when it is due: the catalog changes about once a year
-const due =refetchDue(index.terms.map((t, i) => ({ ...t, start: starts[i] })), today);
-if (due.length) console.warn(`WARNING: course sections are due a refetch (${due.join("; ")}): run python3 scripts/fetch_sections.py`);
-const held: string = read("pass.json").term, passTerm = passDue(held, read("academic_dates.json"), today);
-if (passTerm) console.warn(`WARNING: data/pass.json holds the ${held} PASS sessions, and the ${passTerm} schedule may be out: run python3 scripts/fetch_pass.py`);
-// How busy? (src/courses/pulse/pulse.ts) has nothing to show for a term whose enrolment was never read
-index.terms.forEach((t, i) => {
-  if (t.to < today) return;
-  const run = `run python3 scripts/fetch_enrolment.py ${t.id}`;
-  if (t.enrolment) {
-    const old = termDue(starts[i], read(`enrolment/${t.id}.json`).from.slice(0, 10), today);
-    if (old) console.warn(`WARNING: enrolment is due a refetch (${t.name}: ${old.why}): ${run} --before ${old.day}`);
-  } else if (i === index.terms.length - 1) console.warn(`WARNING: ${t.name} has no enrolment yet: ${run}`);
-});
-// and the map has no building or hall to colour once the term its guess was made for is over
-const on = index.terms.find((t) => t.enrolment && t.to >= today);
-if (on) {
-  const { term, credits } = read("busy.json");
-  if (term !== on.id || credits[0].read !== read(`enrolment/${on.id}.json`).from.slice(0, 10)) console.warn(`WARNING: data/busy.json is not from the latest enrolment of ${on.name}: run python3 scripts/build_busy.py`);
-}
-const BUILD_INFO = " && python3 scripts/build_building_info.py"; // joins hours and facilities for the browser
-const warn = (what: string, date: string, limit: number, todo: string) => {
-  const days = Math.floor((Date.now() - Date.parse(date)) / 864e5);
-  if (days > limit) console.warn(`WARNING: ${what} was read ${days} days ago: ${todo}`);
-};
-const OSM_DAY = "2026-11-28"; // the OSM files did not record their day until their next fetch: the day the oldest one was committed
-// shortcut: the limits are guesses; change them once it is known how often each source changes
-for (const [file, limit, run] of [
-  ["courses.json", 120, "fetch_courses.py"],
-  ["dining.json", 30, "fetch_dining.py"],
-  ["hours.json", 90, "fetch_hours.py" + BUILD_INFO],
-  ["facilities.json", 365, "fetch_facilities.py" + BUILD_INFO],
-  ["bookable.json", 120, "fetch_bookable.py"],
-  ["map_layers.json", 180, "fetch_map_layers.py && python3 scripts/fetch_amenities.py --points && python3 scripts/fetch_parking.py && python3 scripts/build_loops.py"],
-  ["parking.json", 180, "fetch_parking.py"],
-  ["outlines.json", 30, "fetch_outlines.py"],
-  ["past_outlines.json", 120, "fetch_past_outlines.py"],
-  ["osm.json", 365, "fetch_osm.py && python3 scripts/build_layout.py"],
-  ["osm_paths.json", 180, "fetch_osm.py paths"],
-  ["osm_ground.json", 180, "fetch_osm.py ground"],
-  ["osm_bus.json", 120, "fetch_osm.py bus"],
-  ["transit_timetable.json", 75, "fetch_transit_timetable.py"],
-] as const) {
-  if (!existsSync(DATA + file)) continue; // dining.json is not in git
-  const d: { fetched?: string; fetchedAt?: string; osmRead?: string } = read(file);
-  warn(`data/${file}`, d.fetched ?? d.fetchedAt ?? d.osmRead ?? OSM_DAY, limit, `run python3 scripts/${run}`);
-}
-warn("data/academic_dates.json", read("academic_dates.json").fetched, 120, "run node scripts/fetch_academic_dates.ts");
-// Files with a day per source, oldest first. A run of fetch_places.py renews only the map points: the pages were read by hand
-const reads = (file: string) => (read(file).credits as { read?: string }[]).flatMap((c) => c.read ?? []).sort();
-warn("data/amenities.json", reads("amenities.json")[0], 180, "run python3 scripts/fetch_amenities.py");
-warn("data/places.json", reads("places.json").at(-1)!, 120, "run python3 scripts/fetch_places.py");
-warn("a page behind data/places.json", reads("places.json")[0], 180, "read the pages again, then set their day in scripts/places_list.py");
-warn("data/parking_manual.json", read("parking_manual.json").checked, 180, "read the university's parking pages again, then run python3 scripts/fetch_parking.py");
+// A job reads the sources again (scripts/refresh.ts): a build elsewhere, or after the job stopped, says what is due
+const data = dataIn(DATA);
+for (const s of states(SOURCES, data, today)) if (s.why) console.warn(`WARNING: ${s.source.id} is due a refetch (${s.why}): run node scripts/refresh.ts --only ${s.source.id}`);
+for (const r of reminders(data, today)) console.warn(`WARNING: ${r}`);
 console.log(`courses: ${catalog.courses.length} in ${Object.keys(files).length} subjects, ${index.terms.map((t) => t.name).join(", ")}; ${unlisted} sections of unlisted courses left out; outlines of ${Object.keys(outlines).length - noCourse} courses, ${noCourse} more not in the catalog`);

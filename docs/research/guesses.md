@@ -83,7 +83,7 @@ the weeks before it, and compare the error with "same as last week" and with "th
 |---|---|---|---|
 | `viewer/src/campus/facts/sources.ts` `LIMIT` | when a source is old (hours 180 days, seats 14, dining 30, dates 7) | a note that the source is old | none yet: how often each list changes, after some months of refetches |
 | `viewer/src/campus/facts/hours/changed.ts` | how long a change of hours stays on a card | the note | none |
-| `viewer/src/courses/courses.ts` `termDue` | when to read a term's classes again | nothing: a reminder to refetch | the Registrar's dates are in `data/academic_dates.json` |
+| `viewer/bake/due.ts` `days` | when each source is read again | how old the data gets | none yet: how often each source changes, from the reports of `scripts/refresh.ts` |
 | `viewer/src/events/read.ts` | an event with no end lasts 2 hours | when it leaves the list | events that do give an end; the feed is not kept on disk |
 | `scripts/count_parked.py` | the hour of the 2026 photo | "midday" on a lot | the shadows, which point north |
 
