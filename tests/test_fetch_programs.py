@@ -59,15 +59,23 @@ def test_guides():
                       program("CPSC-MIN", "Minor in Computer Science", kind="MIN")], science), COURSES)
     assert {p["code"]: p["guides"] for p in d["programs"]} == {
         "CPSCBSC": [{"edition": "2026-27", "url": CPSC[0]}, {"edition": "2026-27", "visual": True, "url": science[1][0]}],
-        "MATHBSC": [{"edition": "2026-27", "part": science[3][1], "url": science[3][0]}]}
+        "MATHBSC": [{"edition": "2026-27", "part": science[3][1], "url": science[3][0]}], "CPSC-MIN": []}
     assert [u["words"] for u in d["unread"]] == ["BSc in Nothing"]
 
 
 def test_which_programs():
     maps = [degree_map("Plan", [{"year": "Year 1", "requirements": [req(("courses", "1"))]}])]
     d = fp.build(raw([program("CPSCBSC", "Bachelor of Science (BSc) in Computer Science"), program("OLD", "Bachelor of Arts (BA) in Development"),
-                      program("NEW", "Bachelor of Arts (BA) in Development", maps), program("CERT", "Teaching Certificate"), program("MIN", "Minor in Data", maps)], [CPSC]), COURSES)
-    assert [p["code"] for p in d["programs"]] == ["CPSCBSC", "MIN", "NEW"]  # no twin without a plan, no bare certificate
+                      program("NEW", "Bachelor of Arts (BA) in Development", maps), program("CERT", "Teaching Certificate"), program("MIN", "Minor in Data", maps),
+                      program("YEAR1", "First Year Curriculum"), program("BARE", None), program("POST", "Bachelor of Social Work (BSW) Diploma Route")], [CPSC]), COURSES)
+    # no twin without a plan, nothing that is no program of its own
+    assert [(p["code"], p["kind"]) for p in d["programs"]] == [("CERT", "certificate"), ("CPSCBSC", "degree"), ("MIN", "minor"), ("NEW", "degree"), ("POST", "degree")]
+
+
+def test_newest_twin():
+    old, new = program("OLD", "Minor in Development"), program("NEW", "Minor in Development")
+    d = fp.build(raw([{**old, "effectiveStartDate": "1901-01-01"}, new, program("CPSCBSC", "Bachelor of Science (BSc) in Computer Science")], [CPSC]), COURSES)
+    assert [p["code"] for p in d["programs"]] == ["CPSCBSC", "NEW"]
 
 
 def test_links():

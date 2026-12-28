@@ -27,6 +27,9 @@ export const NotesPanel = later(() => import("../../notes/NotesPanel").then((m) 
 export const ClubsPanel = later(() => import("../../clubs/ClubsPanel").then((m) => m.ClubsPanel));
 export const CoursePanel = later(() => import("../../courses/CoursePanel").then((m) => m.CoursePanel));
 export const DegreePanel = later(() => import("../../courses/degrees/DegreePanel").then((m) => m.DegreePanel));
+export const ProgramsPanel = later(() => import("../../courses/degrees/ProgramsPanel").then((m) => m.ProgramsPanel));
+export const AwardsPanel = later(() => import("../../awards/AwardsPanel").then((m) => m.AwardsPanel));
+export const WorkPanel = later(() => import("../../workterms/WorkPanel").then((m) => m.WorkPanel));
 export const PulsePanel = later(() => import("../../courses/pulse/PulsePanel").then((m) => m.PulsePanel));
 export const EventPanel = later(() => import("../../events/EventPanel").then((m) => m.EventPanel));
 export const StaffPanel = later(() => import("../../staff/StaffPanel").then((m) => m.StaffPanel));

@@ -17,6 +17,7 @@ import { firstOf } from "../../campus/facts/hints";
 import { Disc } from "../../ui/card/Disc";
 import { Fold } from "../../ui/card/Fold";
 import { Header, size } from "../../ui/Header";
+import { scroller } from "../../ui/card/scroller";
 import { loadCourses, type CourseIndex, type CourseRef } from "../courses";
 import { countItems, courseRef, degreeSources, guideSay, linesOf, newestEdition, notesOf, planNames, titleOf, yearsOf, type Item, type Line, type Sets } from "./degrees";
 import type { OpenDegree } from "./DegreeHits";
@@ -138,10 +139,3 @@ export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDeg
 const LinkRow = ({ label, sub, href }: { label: string; sub: string; href: string }) => (
   <ListItem label={label} description={sub || undefined} href={href} target="_blank" rel="noopener noreferrer" endContent={<ExternalLink size={16} aria-hidden />} />
 );
-
-/** What scrolls the card: the sheet on a phone, the card beside the map on a desktop. */
-function scroller(of: Element | null): Element | null {
-  let e = of;
-  while (e && !(/auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight)) e = e.parentElement;
-  return e;
-}

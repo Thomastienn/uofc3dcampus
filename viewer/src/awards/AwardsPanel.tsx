@@ -1,0 +1,76 @@
+// Every undergraduate award to browse (list.ts), opened from More under the search field or by a search for scholarships: words, a filter for
+// each thing that decides who can get one, and the list. A tap opens the award in the same panel, and back returns to the same place.
+import { Button } from "@astryxdesign/core/Button";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { VStack } from "@astryxdesign/core/VStack";
+import { Award as Medal, CalendarClock } from "lucide-react";
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { campusIso } from "../campus/facts/hours/hours";
+import { Sources } from "../campus/facts/Sources";
+import { readOn } from "../campus/facts/sources";
+import { whenText } from "../dates/list";
+import { sceneDate } from "../life/clock";
+import { Disc } from "../ui/card/Disc";
+import { Header, size } from "../ui/Header";
+import { scroller } from "../ui/card/scroller";
+import { AwardCard } from "./AwardCard";
+import { applicationOf, FILTERS, findAwards, isPast, loadAwards, noForm, type Award, type AwardsFile, type Picked } from "./list";
+
+const ROWS = 30;
+/** Stands for no pick: a Selector's value is a string. */
+const ANY = "";
+
+/** When a row's award closes, in a few words. */
+function whenOf(a: Award, file: AwardsFile, today: string): string | undefined {
+  if (a.closes) return `${isPast(a, today) ? "Closed" : "Closes"} ${whenText({ from: a.closes })}, ${a.closes.slice(0, 4)}`;
+  const form = applicationOf(a, file.applications);
+  return form?.close ? `Closes ${form.close}` : noForm(a);
+}
+
+/** find: what the field starts with. onDates: opens the Registrar's award dates. */
+export function AwardsPanel({ find, onDates, onClose }: { find: string; onDates: () => void; onClose: () => void }) {
+  const [file, setFile] = useState<AwardsFile | null>(), [q, setQ] = useState(find), [picked, setPicked] = useState<Picked>({}), [more, setMore] = useState(ROWS), [open, setOpen] = useState<Award | null>(null);
+  useEffect(() => void loadAwards().then(setFile), []);
+  const today = campusIso(sceneDate(location.search)).slice(0, 10), dq = useDeferredValue(q);
+  const found = useMemo(() => (file ? findAwards(file.awards, dq, picked, today) : []), [file, dq, picked, today]);
+  const body = useRef<HTMLDivElement>(null), top = useRef(0);
+  // an award starts at its top, and the list is where it was left
+  useLayoutEffect(() => scroller(body.current)?.scrollTo(0, open ? 0 : top.current), [open]);
+  if (open && file) return <VStack ref={body}><AwardCard award={open} file={file} today={today} onBack={() => setOpen(null)} onClose={onClose} /></VStack>;
+  return (
+    <VStack gap={4} ref={body}>
+      <VStack gap={3} data-peek>
+        <Header title="Scholarships and awards" sub={file ? `${found.length.toLocaleString("en-CA")} of ${file.awards.length.toLocaleString("en-CA")} for undergraduates` : file === null ? "Could not load the awards. Check your connection." : "Loading…"} onClose={onClose} />
+        <TextInput size={size} width="100%" label="Search the awards" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name, subject or need" value={q} onChange={(v) => (setQ(v), setMore(ROWS))} />
+        <HStack gap={2} wrap="wrap">
+          {FILTERS.map((f) => (
+            <Selector key={f.id} size={size} label={f.label} isLabelHidden value={picked[f.id] ?? ANY} options={[{ value: ANY, label: f.any }, ...f.options.map((o) => ({ value: o, label: f.id === "years" && /^\d/.test(o) ? `${o} year` : o }))]}
+              onChange={(v) => (setPicked({ ...picked, [f.id]: v || undefined }), setMore(ROWS))} />
+          ))}
+        </HStack>
+      </VStack>
+      {file && (
+        <>
+          <List density="balanced" edge="flush">
+            {found.slice(0, more).map((a, i) => (
+              <ListItem key={a.id} data-peek={i === Math.min(2, found.length - 1) ? "open" : undefined} label={<Text maxLines={2}>{a.name}</Text>} description={[a.value, whenOf(a, file, today), a.majors && !a.faculties && "Some majors only"].filter(Boolean).join(" · ")}
+                startContent={<Disc icon={Medal} hue={isPast(a, today) ? undefined : "pink"} />} onClick={() => ((top.current = scroller(body.current)?.scrollTop ?? 0), setOpen(a))} />
+            ))}
+          </List>
+          {!found.length && <Text color="secondary" data-peek="open">No award here fits all of that. Take a filter off, or use fewer words.</Text>}
+          {found.length > more && <Button size={size} label={`Show more (${(found.length - more).toLocaleString("en-CA")})`} onClick={() => setMore(more + ROWS)} />}
+          <Button size={size} variant="ghost" label="Award dates" icon={<CalendarClock size={18} />} onClick={onDates} />
+          <VStack gap={1}>
+            <Text type="supporting">Graduate students: the <Link href="https://iac01.ucalgary.ca/FGSA/Public/PublicHome.aspx" isExternalLink>Graduate Awards Database</Link> lists theirs. They are not here yet.</Text>
+            <Sources list={file.credits.map((c) => ({ what: c.what, kind: "fact", source: c.source, url: c.url, date: readOn(file.fetched) }))} />
+          </VStack>
+        </>
+      )}
+    </VStack>
+  );
+}

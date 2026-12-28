@@ -1,5 +1,5 @@
-// What each degree says to take, year by year (data/programs.json, scripts/fetch_programs.py says its shape): the programs a search
-// asks for, and the words their card uses. Pure but for loadPrograms.
+// Every program the university offers, and what each degree says to take, year by year (data/programs.json, scripts/fetch_programs.py
+// says its shape): the programs a search asks for, and the words their card uses. Pure but for loadPrograms.
 import { readOn, type FactSource } from "../../campus/facts/sources.ts";
 import { words } from "../../map/places/query/match.ts";
 import type { CourseIndex, CourseRef } from "../courses.ts";
@@ -12,42 +12,69 @@ export interface Item { any: Choice[]; units?: number; most?: boolean; note?: st
 export interface PlanTerm { year: number; term: string | null; items: Item[] }
 export interface Plan { name: string; note?: string; terms: PlanTerm[] }
 export interface Guide { edition: string; url: string; part?: string; visual?: boolean }
-export interface Program { code: string; name: string; effective: string; url: string; plans: Plan[]; guides: Guide[] }
+/** Every kind of program, in the order a student meets them. says: the words of a search that ask for it. */
+export const KINDS = [
+  { id: "degree", label: "Undergraduate", says: ["bachelor", "bachelors", "undergraduate"] },
+  { id: "minor", label: "Minors", says: ["minor", "minors"] },
+  { id: "certificate", label: "Certificates", says: ["certificate", "certificates", "diploma", "diplomas"] },
+  { id: "master", label: "Master's", says: ["master", "masters"] },
+  { id: "doctor", label: "Doctoral", says: ["phd", "phds", "doctorate", "doctorates", "doctoral"] },
+  { id: "specialization", label: "Specializations", says: ["specialization", "specializations"] },
+] as const;
+export type Kind = (typeof KINDS)[number]["id"];
+/** kind: null for a plan the calendar gives without naming its program. */
+export interface Program { code: string; kind: Kind | null; name: string; effective: string; url: string; plans: Plan[]; guides: Guide[] }
 export type Sets = Record<string, { name: string; courses: string[] }>;
 export interface ProgramsFile { fetched: string; credits: { what: string; source: string; url: string }[]; programs: Program[]; sets: Sets }
 
+/** What comes before a program's field: "Minor in", "Graduate Certificate in", "Master of Science (MSc) Thesis-based,". After a comma may stand how it is taken, which is no field. */
+const TITLE = /^(Minor|(?:Graduate |Embedded )?(?:Certificate|Diploma)|.+?\([A-Za-z]+\)(?: Honours|,? (?:Thesis|Cour?se)-based)?)(?: in |, (?!(?:Course|Thesis|Laddered|Direct|Combined|Medicine)\b)(?:Specialization in )?)(.+?)( - Honours)?$/;
 /** "Bachelor of Science (BSc) in Computer Science - Honours": the field, and the credential with its honours. A name without a field stays whole. */
 export function titleOf(name: string): { field: string; credential?: string } {
-  const m = /^(Minor|.+?\([A-Za-z]+\)(?: Honours)?) in (.+?)( - Honours)?$/.exec(name);
+  const m = TITLE.exec(name);
   return m ? { field: m[2], credential: m[1] + (m[3] ? ", Honours" : "") } : { field: name };
 }
 
 /** These ask for degrees and say no more. */
 const ASK = new Set(["degree", "degrees", "program", "programs", "programme", "programmes", "major", "majors"]);
 /** These ask too, for the programs with the word whole in their name. */
-const CREDENTIAL = new Set(["bsc", "ba", "bcomm", "bfa", "bkin", "bhsc", "bmus", "bachelor", "bachelors", "honours", "minor", "minors"]);
-const FILL = new Set(["of", "in", "the", "and", "for", "a", "with", "plan", "plans", "guide", "guides", "requirements", "year", "by"]);
-/** Alone, a word of a place's name first: the places stay above the degrees. "ba" alone is the start of too many to answer. */
+const CREDENTIAL = new Set(["bsc", "ba", "bcomm", "bfa", "bkin", "bhsc", "bmus", "honours", "msc", "meng", "mba", "med", "msw", "mfa", "llm"]);
+const kindSaid = (t: string) => KINDS.find((k) => (k.says as readonly string[]).includes(t))?.id;
+const FILL = new Set(["of", "in", "the", "and", "for", "a", "with", "plan", "plans", "guide", "guides", "requirements", "year", "by", "all", "list", "offered"]);
+const GRAD = new Set(["graduate", "grad"]);
+const isGrad = (p: Program) => p.kind === "master" || p.kind === "doctor" || p.kind === "specialization" || p.name.startsWith("Graduate ");
+/** Alone, a word of a place's name first: the places stay above the degrees. "ba" and "med" alone are the start of too many to answer. */
 const PLACE_TOO = new Set(["program", "programs", "programme", "programmes", "major", "majors"]);
 
 /** Whether q asks for degrees at all, before their file is in. */
-export const asksDegrees = (q: string) => { const ts = words(q); return !(ts.length === 1 && ts[0] === "ba") && ts.some((t) => ASK.has(t) || CREDENTIAL.has(t)); };
+export const asksDegrees = (q: string) => { const ts = words(q); return !(ts.length === 1 && (ts[0] === "ba" || ts[0] === "med")) && ts.some((t) => ASK.has(t) || CREDENTIAL.has(t) || kindSaid(t)); };
 
 /** The programs q asks for: those whose field starts with its words, or whose code does ("cpsc degree"), then those with the words elsewhere
- *  in their name; every one where it says no more. Those with a plan come first. first: q asks for them before any place. */
-export function findDegrees(programs: Program[], q: string): { hits: Program[]; first: boolean } {
+ *  in their name. Those with a plan come first. first: q asks for them before any place. browse: q names no field, so it asks for the whole
+ *  list (ProgramsPanel.tsx), or one kind of it; null for all. */
+export function findDegrees(programs: Program[], q: string): { hits: Program[]; first: boolean; browse?: Kind | null } {
   if (!asksDegrees(q)) return { hits: [], first: false };
-  const all = words(q), kinds = all.filter((t) => CREDENTIAL.has(t)), terms = all.filter((t) => !ASK.has(t) && !CREDENTIAL.has(t) && !FILL.has(t));
+  const all = words(q), kinds = all.filter((t) => CREDENTIAL.has(t)), of = all.flatMap((t) => kindSaid(t) ?? []), terms = all.filter((t) => !ASK.has(t) && !CREDENTIAL.has(t) && !kindSaid(t) && !FILL.has(t) && !GRAD.has(t)), grad = all.some((t) => GRAD.has(t));
+  const first = !all.every((t) => PLACE_TOO.has(t));
+  if (!terms.length && !kinds.length) return { hits: [], first, browse: of[0] ?? null };
   const found = programs.flatMap((p) => {
     const name = words(p.name), { field } = titleOf(p.name), own = words(field), starts = (ws: string[]) => (t: string) => ws.some((w) => w.startsWith(t));
-    if (!kinds.every((k) => name.some((w) => w === k || `${w}s` === k))) return [];
+    if (!kinds.every((k) => name.includes(k)) || (of.length && !of.includes(p.kind!)) || (grad && !isGrad(p))) return [];
     const near = terms.every((t) => starts(own)(t) || (t.length > 3 && p.code.toLowerCase().startsWith(t)));
     return near || terms.every(starts(name)) ? [{ p, field, rank: (near ? 0 : 4) + (p.plans.length ? 0 : 2) + (/Honours/.test(p.name) ? 1 : 0) }] : [];
   });
   // with nothing named, honours stay beside their own degree
   const by = (r: number) => (terms.length ? r : r >> 1);
-  const hits = found.sort((a, b) => by(a.rank) - by(b.rank) || a.field.localeCompare(b.field) || a.rank - b.rank).map((x) => x.p);
-  return { hits, first: hits.length > 0 && !all.every((t) => PLACE_TOO.has(t)) };
+  const hits = found.sort((a, b) => by(a.rank) - by(b.rank) || order(a.p) - order(b.p) || a.field.localeCompare(b.field) || a.rank - b.rank).map((x) => x.p);
+  return { hits, first: first && hits.length > 0 };
+}
+const order = (p: Program) => KINDS.findIndex((k) => k.id === p.kind);
+
+/** The programs of one kind, or all, that have each of q's words in their name, by field. */
+export function listPrograms(programs: Program[], kind: Kind | null, q: string): Program[] {
+  const ts = words(q);
+  return programs.filter((p) => (!kind || p.kind === kind) && ts.every((t) => words(p.name).some((w) => w.startsWith(t))))
+    .map((p) => ({ p, field: titleOf(p.name).field })).sort((a, b) => a.field.localeCompare(b.field) || order(a.p) - order(b.p)).map((x) => x.p);
 }
 
 /** What tells a program's plans apart: their names without the words all share. The plan that adds nothing has the degree's own field. */

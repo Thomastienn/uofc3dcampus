@@ -1,0 +1,85 @@
+{
+ "about": "Co-op and internship programs, copied out by hand from each faculty's own page and the university calendar (viewer/src/workterms/). Read again each September and January. steps and needs are shortened, never added to. length: how long the work is. when: the days to apply by, as printed. office: a room of our plans. fields: the majors it is for, where a page lists them. disagree: where two pages do not say the same.",
+ "read": "2026-12-28",
+ "programs": [
+  {
+   "name": "Arts Co-op", "who": "Arts", "level": "Undergraduate", "length": "At least three paid work terms of four months, a fourth if you like",
+   "when": [{"text": "Apply by October 15", "note": "Most apply in the fall of their second year, for a first work term the next spring, summer or fall."}],
+   "needs": ["Full-time student in a program with a co-op option", "At least 30 units done when you apply", "At least 30 units left before the first planned work term", "Not much past half of the degree, about 60 units", "In good academic standing"],
+   "disagree": "The faculty's page asks for a GPA of 2.0. The university calendar asks for 2.50 over the last 30 units, and for 27 to 93 units done. Ask the office which holds.",
+   "steps": ["Go to an info session, or read its slides", "Fill in the form on Elevate: a resume, a work plan and a letter on your goals", "Once accepted, do the training before you apply for jobs", "Look for a job on the co-op job board. No job is guaranteed"],
+   "costs": "$50 to join, then the fee of one course for each work term",
+   "good": ["Adds about a year to the degree", "You stay a full-time student while you work"],
+   "fields": ["Ancient and Medieval History", "Anthropology", "Archaeology", "Art History", "Communication and Media Studies", "Earth Science", "East Asian Language Studies", "East Asian Studies", "Economics", "English", "Film Studies", "French", "Gender and Sexuality Studies", "Geography", "German", "Global Development Studies", "Greek and Roman Studies", "History", "International Indigenous Studies", "International Relations", "Italian Studies", "Latin American Studies", "Law and Society", "Linguistics", "Linguistics and Language", "Philosophy", "Political Science", "Psychology", "Religious Studies", "Russian", "Sociology", "Spanish", "Urban Studies", "Visual Studies"],
+   "office": {"building": "SS", "room": "04"}, "email": "artscoop@ucalgary.ca",
+   "sources": [
+    {"source": "Faculty of Arts, How to apply", "url": "https://arts.ucalgary.ca/current-students/undergraduate/arts-co-operative-education-program/how-apply"},
+    {"source": "Faculty of Arts, Arts Co-operative Education Program", "url": "https://arts.ucalgary.ca/current-students/undergraduate/arts-co-operative-education-program"},
+    {"source": "University calendar, Arts co-op programs", "url": "https://calendar.ucalgary.ca/pages/633c7e74e5bd4b48a6822b99fb71be29"}
+   ]
+  },
+  {
+   "name": "Haskayne Co-op", "who": "Business", "level": "Undergraduate", "length": "Two to four paid work terms, 8 to 16 months in all",
+   "when": [{"text": "Apply October 1 to 31", "note": "The winter intake, for a first work term from May."}, {"text": "Apply February 1 to 28", "note": "The summer intake, for a first work term from September."}],
+   "needs": ["Bachelor of Commerce student", "ACCT 217, MGST 217, SGMA 217 and ENTI 317 done before the first work term"],
+   "steps": ["Apply through Elevate", "Do the orientation, which opens the co-op job board", "Look for a job", "Report the job on Elevate, then register in COOP 523"],
+   "costs": "$50 to join, then the fee of COOP 523 for each work term",
+   "good": ["The median pay was about $25 an hour", "300 to 400 students take part each year", "MGST 303 with a B or higher lets you skip some steps of the application", "You stay a full-time student while you work"],
+   "office": {"building": "MTH", "room": "206"}, "email": "hsb.coop@ucalgary.ca",
+   "sources": [
+    {"source": "Haskayne School of Business, Co-operative Education", "url": "https://haskayne.ucalgary.ca/current-students/career-and-student-experience/student-experience/co-operative-education"},
+    {"source": "Haskayne School of Business, Co-op Quick Start Guide (PDF)", "url": "https://haskayne.ucalgary.ca/sites/default/files/teams/16/Co-op-Quick-Start-Guide2026-v2.pdf"},
+    {"source": "University calendar, faculty contacts for co-op and internship", "url": "https://calendar.ucalgary.ca/pages/14b0a9660035452c905201f5032eef8c"}
+   ]
+  },
+  {
+   "name": "Engineering Internship", "who": "Engineering", "level": "Undergraduate", "length": "12 to 16 months of paid work, with one employer or several in a row",
+   "when": [{"text": "Employers hire all year", "note": "The page gives no day to apply by."}],
+   "needs": ["GPA of 2.0 or higher, in good academic standing", "All first and second year courses done to apply", "Third year finished before the internship starts", "At least 18 units of engineering left after it, and a full-time year back at school", "A resume that meets Schulich's standards"],
+   "steps": ["Check that you meet the list above", "Apply for jobs on Elevate and on your own", "Report the job you accept, and drop your other interviews", "You are registered in INTE 513 for each work term"],
+   "costs": "$50 to join, then the fee of INTE 513 for each work term",
+   "good": ["Counts towards the Practical Experience Requirement every engineering student has", "Can be anywhere in Canada or abroad"],
+   "office": {"building": "ENC", "room": "205"}, "email": "ecc@ucalgary.ca", "phone": "403-220-2930",
+   "sources": [
+    {"source": "Schulich School of Engineering, Undergraduate Work-integrated Learning Programs", "url": "https://schulich.ucalgary.ca/current-students/engineering-career-centre/undergraduate-students"},
+    {"source": "University calendar, fees for co-op and internship", "url": "https://calendar.ucalgary.ca/pages/Cazt493siSgzFCLN1fi3"},
+    {"source": "University calendar, faculty contacts for co-op and internship", "url": "https://calendar.ucalgary.ca/pages/14b0a9660035452c905201f5032eef8c"}
+   ]
+  },
+  {
+   "name": "Science Co-op", "who": "Science", "level": "Undergraduate", "length": "4 to 16 months of paid work. 8 months puts Co-op on your degree",
+   "when": [{"text": "Apply September to October", "note": "The fall round."}, {"text": "Apply January to February", "note": "The winter round. For another time of year, email the office."}],
+   "needs": ["30 units done before the term you apply in", "At least 18 required units left after that term", "GPA of 2.0 over the last 30 units, in good academic standing", "A resume and cover letter on Science's own template"],
+   "steps": ["Apply on Elevate", "Do the online prep program, which opens the co-op job board", "Find a job within a year of joining", "Report the job, then take COOP 505 in each work term"],
+   "costs": "$50 to join, then the fee of COOP 505 for each work term",
+   "good": ["Most find a job within 6 months of joining", "Research jobs count", "The job need not match your major", "You can take SCIE 505, a 3-unit option for co-op students, while you work"],
+   "office": {"building": "SB", "room": "149"}, "email": "science.careers@ucalgary.ca", "phone": "403-220-8600",
+   "sources": [
+    {"source": "Faculty of Science, Science Careers and Co-op Program", "url": "https://science.ucalgary.ca/current-students/science-career-centre/undergraduate-student-information"},
+    {"source": "University calendar, faculty contacts for co-op and internship", "url": "https://calendar.ucalgary.ca/pages/14b0a9660035452c905201f5032eef8c"}
+   ]
+  },
+  {
+   "name": "Science master's work term", "who": "Data science, information security and quantum computing", "level": "Graduate", "length": "At least 200 hours from May to August, paid or not",
+   "when": [{"text": "Part of the program", "note": "It ends the 12-month master's. There is nothing to apply to."}],
+   "needs": ["In the master's in data science, information security or quantum computing", "Work related to what the program teaches", "A supervisor who speaks English"],
+   "steps": ["Look for work on the Science job board and on your own", "Take the online course that goes with it"],
+   "good": ["Can be remote", "Can be a project for the employer you have, outside your daily tasks"],
+   "office": {"building": "SB", "room": "149"}, "email": "science.careers@ucalgary.ca",
+   "sources": [{"source": "Faculty of Science, Professional Graduate WIL Program", "url": "https://science.ucalgary.ca/current-students/science-career-centre/professional-graduate-student-information"}]
+  },
+  {
+   "name": "Transformative Talent Internship", "who": "Any program without a required internship", "level": "Graduate", "length": "Off campus: 210 hours or more, up to 8 months full-time. On campus: 100, 150 or 200 hours, part-time",
+   "when": [{"text": "On-campus jobs show about 2 months before each term", "note": "The page gives no day to apply by."}],
+   "needs": ["Off campus: at least one year into the program", "On campus: at least one term done", "In good standing", "Your supervisor or program agrees", "Not part of your thesis or capstone"],
+   "steps": ["Take TTI Discovery, a course at your own pace", "Look for a job on Elevate, under Faculty of Graduate Studies", "Get your supervisor's approval"],
+   "good": ["On campus pays $28 an hour, and $200 at the end", "Off campus comes with an award of $500 to $1,875 for each full term"],
+   "email": "gradintern@ucalgary.ca",
+   "sources": [{"source": "Faculty of Graduate Studies, Transformative Talent Internships", "url": "https://grad.ucalgary.ca/professional-development/wil-and-internships/graduate-students"}]
+  }
+ ],
+ "international": {
+  "text": "You can join. Rules on work permits changed on April 1, 2026, and the faculties' pages do not all say the same. Ask International Student Services before you accept a job.",
+  "source": "Faculty of Science, on the change of April 1, 2026", "url": "https://science.ucalgary.ca/current-students/science-career-centre/undergraduate-student-information"
+ }
+}

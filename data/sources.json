@@ -1358,6 +1358,26 @@
    "fetched": "2026-12-19"
   },
   {
+   "name": "University of Calgary Registrar, Search for awards",
+   "url": "https://www.ucalgary.ca/registrar/finances/awards/search",
+   "gives": [
+    "Undergraduate awards"
+   ],
+   "script": "scripts/fetch_student_awards.py",
+   "licence": null,
+   "fetched": "2026-12-28"
+  },
+  {
+   "name": "University of Calgary Registrar, Awards calendar",
+   "url": "https://www.ucalgary.ca/registrar/finances/awards/calendar",
+   "gives": [
+    "When to apply for awards"
+   ],
+   "script": "scripts/fetch_student_awards.py",
+   "licence": null,
+   "fetched": "2026-12-28"
+  },
+  {
    "name": "University of Calgary Class Schedule (public class search)",
    "url": "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes",
    "gives": [
@@ -4080,6 +4100,116 @@
    "script": "scripts/fetch_awards.py",
    "licence": "Open Government Licence - Canada",
    "fetched": "2026-12-21"
+  },
+  {
+   "name": "Faculty of Arts, How to apply",
+   "url": "https://arts.ucalgary.ca/current-students/undergraduate/arts-co-operative-education-program/how-apply",
+   "gives": [
+    "Co-op and internship programs"
+   ],
+   "script": "data/work_terms_manual.json",
+   "licence": null,
+   "fetched": "2026-12-28"
+  },
+  {
+   "name": "Faculty of Arts, Arts Co-operative Education Program",
+   "url": "https://arts.ucalgary.ca/current-students/undergraduate/arts-co-operative-education-program",
+   "gives": [
+    "Co-op and internship programs"
+   ],
+   "script": "data/work_terms_manual.json",
+   "licence": null,
+   "fetched": "2026-12-28"
+  },
+  {
+   "name": "University calendar, Arts co-op programs",
+   "url": "https://calendar.ucalgary.ca/pages/633c7e74e5bd4b48a6822b99fb71be29",
+   "gives": [
+    "Co-op and internship programs"
+   ],
+   "script": "data/work_terms_manual.json",
+   "licence": null,
+   "fetched": "2026-12-28"
+  },
+  {
+   "name": "Haskayne School of Business, Co-operative Education",
+   "url": "https://haskayne.ucalgary.ca/current-students/career-and-student-experience/student-experience/co-operative-education",
+   "gives": [
+    "Co-op and internship programs"
+   ],
+   "script": "data/work_terms_manual.json",
+   "licence": null,
+   "fetched": "2026-12-28"
+  },
+  {
+   "name": "Haskayne School of Business, Co-op Quick Start Guide (PDF)",
+   "url": "https://haskayne.ucalgary.ca/sites/default/files/teams/16/Co-op-Quick-Start-Guide2026-v2.pdf",
+   "gives": [
+    "Co-op and internship programs"
+   ],
+   "script": "data/work_terms_manual.json",
+   "licence": null,
+   "fetched": "2026-12-28"
+  },
+  {
+   "name": "University calendar, faculty contacts for co-op and internship",
+   "url": "https://calendar.ucalgary.ca/pages/14b0a9660035452c905201f5032eef8c",
+   "gives": [
+    "Co-op and internship programs"
+   ],
+   "script": "data/work_terms_manual.json",
+   "licence": null,
+   "fetched": "2026-12-28"
+  },
+  {
+   "name": "Schulich School of Engineering, Undergraduate Work-integrated Learning Programs",
+   "url": "https://schulich.ucalgary.ca/current-students/engineering-career-centre/undergraduate-students",
+   "gives": [
+    "Co-op and internship programs"
+   ],
+   "script": "data/work_terms_manual.json",
+   "licence": null,
+   "fetched": "2026-12-28"
+  },
+  {
+   "name": "University calendar, fees for co-op and internship",
+   "url": "https://calendar.ucalgary.ca/pages/Cazt493siSgzFCLN1fi3",
+   "gives": [
+    "Co-op and internship programs"
+   ],
+   "script": "data/work_terms_manual.json",
+   "licence": null,
+   "fetched": "2026-12-28"
+  },
+  {
+   "name": "Faculty of Science, Science Careers and Co-op Program",
+   "url": "https://science.ucalgary.ca/current-students/science-career-centre/undergraduate-student-information",
+   "gives": [
+    "Co-op and internship programs"
+   ],
+   "script": "data/work_terms_manual.json",
+   "licence": null,
+   "fetched": "2026-12-28"
+  },
+  {
+   "name": "Faculty of Science, Professional Graduate WIL Program",
+   "url": "https://science.ucalgary.ca/current-students/science-career-centre/professional-graduate-student-information",
+   "gives": [
+    "Co-op and internship programs"
+   ],
+   "script": "data/work_terms_manual.json",
+   "licence": null,
+   "fetched": "2026-12-28"
+  },
+  {
+   "name": "Faculty of Graduate Studies, Transformative Talent Internships",
+   "url": "https://grad.ucalgary.ca/professional-development/wil-and-internships/graduate-students",
+   "gives": [
+    "Co-op and internship programs"
+   ],
+   "script": "data/work_terms_manual.json",
+   "licence": null,
+   "fetched": "2026-12-28"
   },
   {
    "name": "UCalgary Current Students",

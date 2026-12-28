@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { asksDegrees, countItems, degreeSources, findDegrees, guideSay, linesOf, newestEdition, notesOf, planNames, titleOf, unitsOf, yearsOf, type Item, type Program, type ProgramsFile } from "./degrees.ts";
+import { asksDegrees, countItems, degreeSources, findDegrees, guideSay, linesOf, listPrograms, newestEdition, notesOf, planNames, titleOf, unitsOf, yearsOf, type Item, type Program, type ProgramsFile } from "./degrees.ts";
 
 const program = (code: string, name: string, ...plans: string[]): Program =>
-  ({ code, name, effective: "2026-07-01", url: code, guides: [], plans: plans.map((n) => ({ name: n, terms: [{ year: 1, term: null, items: [] }] })) });
+  ({ code, kind: /^Minor/.test(name) ? "minor" : /^Master/.test(name) ? "master" : "degree", name, effective: "2026-07-01", url: code, guides: [], plans: plans.map((n) => ({ name: n, terms: [{ year: 1, term: null, items: [] }] })) });
 const cs = program("CPSCBSC", "Bachelor of Science (BSc) in Computer Science", "BSc Computer Science"), csh = program("CPSCBSCH", "Bachelor of Science (BSc) in Computer Science - Honours", "BSc Honours Computer Science");
 const csa = program("CPSCBA", "Bachelor of Arts (BA) in Computer Science"), art = program("ARHIBA", "Bachelor of Arts (BA) in Art History", "x"), minor = program("DATA-MIN", "Minor in Data Science", "x"), com = program("BCOMMBCOMM", "Bachelor of Commerce (BComm)", "x");
 const all = [csa, csh, cs, art, minor, com], codes = (q: string) => findDegrees(all, q).hits.map((p) => p.code);
@@ -22,7 +22,7 @@ test("a credential asks too, and only for its own programs", () => {
   assert.deepEqual(codes("bsc comp sci"), ["CPSCBSC", "CPSCBSCH"]);
   assert.deepEqual(codes("ba computer science"), ["CPSCBA"]);
   assert.deepEqual(codes("honours computer science"), ["CPSCBSCH"]);
-  assert.deepEqual(codes("minors"), ["DATA-MIN"]);
+  assert.deepEqual(codes("minor data"), ["DATA-MIN"]);
   assert.deepEqual(codes("bcomm"), ["BCOMMBCOMM"]);
 });
 
@@ -31,23 +31,40 @@ test("a field's own words come before the same word of a credential", () => {
   assert.deepEqual(codes("degree art"), ["ARHIBA", "CPSCBA"]); // "Bachelor of Arts" last
 });
 
-test("asked for no field, every degree is listed: plans first, honours beside their own degree", () => {
-  assert.deepEqual(codes("degree "), ["ARHIBA", "BCOMMBCOMM", "CPSCBSC", "CPSCBSCH", "DATA-MIN", "CPSCBA"]);
-  assert.equal(findDegrees(file.programs, "degree ").hits.length, file.programs.length);
+test("asked for no field, it opens the whole list, or the kind asked for", () => {
+  assert.deepEqual(findDegrees(all, "programs"), { hits: [], first: false, browse: null });
+  assert.deepEqual(findDegrees(all, "degree "), { hits: [], first: true, browse: null });
+  for (const [q, kind] of [["minors", "minor"], ["masters programs", "master"], ["phd", "doctor"], ["graduate certificates", "certificate"]] as const) assert.equal(findDegrees(all, q).browse, kind, q);
+  assert.deepEqual(codes("bsc"), ["CPSCBSC", "CPSCBSCH"]);
+});
+
+test("graduate leaves the undergraduate programs out", () => {
+  const hits = findDegrees(file.programs, "graduate computer science degree").hits;
+  assert.ok(hits.some((p) => p.kind === "master") && hits.some((p) => p.kind === "doctor"));
+  assert.ok(hits.every((p) => p.kind !== "degree" && p.kind !== "minor"));
+});
+
+test("the list has every program once, by field, and narrows by kind and words", () => {
+  assert.equal(listPrograms(file.programs, null, "").length, file.programs.length);
+  assert.deepEqual(listPrograms(all, null, "computer").map((p) => p.code), ["CPSCBSC", "CPSCBSCH", "CPSCBA"].sort((x, y) => all.findIndex((p) => p.code === x) - all.findIndex((p) => p.code === y)));
+  assert.deepEqual(listPrograms(all, "minor", "").map((p) => p.code), ["DATA-MIN"]);
+  assert.ok(listPrograms(file.programs, "doctor", "computer science").length > 0);
 });
 
 test("a place search has no degrees, or has them under its places", () => {
-  for (const q of ["computer science", "art", "science a", "ba", "bank", "graduate lounge", ""]) assert.deepEqual([asksDegrees(q), findDegrees(all, q)], [false, { hits: [], first: false }], q);
+  for (const q of ["computer science", "art", "science a", "ba", "med", "bank", "graduate lounge", ""]) assert.deepEqual([asksDegrees(q), findDegrees(all, q)], [false, { hits: [], first: false }], q);
   assert.deepEqual(findDegrees(all, "program office"), { hits: [], first: false });
   assert.equal(findDegrees(all, "program").first, false);
-  assert.equal(findDegrees(all, "program").hits.length, all.length);
 });
 
 test("a program's name is its field and its credential", () => {
   assert.deepEqual(titleOf(csh.name), { field: "Computer Science", credential: "Bachelor of Science (BSc), Honours" });
   assert.deepEqual(titleOf("Bachelor of Health Sciences (BHSc) Honours in Bioinformatics"), { field: "Bioinformatics", credential: "Bachelor of Health Sciences (BHSc) Honours" });
   assert.deepEqual(titleOf(minor.name), { field: "Data Science", credential: "Minor" });
-  for (const n of [com.name, "Bachelor of Design in City Innovation (BDCI) Architecture Concentration"]) assert.deepEqual(titleOf(n), { field: n });
+  assert.deepEqual(titleOf("Master of Science (MSc) Thesis-based in Computer Science"), { field: "Computer Science", credential: "Master of Science (MSc) Thesis-based" });
+  assert.deepEqual(titleOf("Doctor of Philosophy (PhD), Neuroscience Medicine"), { field: "Neuroscience Medicine", credential: "Doctor of Philosophy (PhD)" });
+  assert.deepEqual(titleOf("Master of Music (MMus) Thesis-based, Specialization in Composition"), { field: "Composition", credential: "Master of Music (MMus) Thesis-based" });
+  for (const n of [com.name, "Master of Laws (LLM), Course-based", "Bachelor of Design in City Innovation (BDCI) Architecture Concentration"]) assert.deepEqual(titleOf(n), { field: n });
 });
 
 test("plans go by what tells them apart", () => {

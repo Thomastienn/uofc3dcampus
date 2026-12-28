@@ -50,6 +50,7 @@ CREDITED = {
     "outlines.json": "fetch_outlines.py",
     "past_outlines.json": "fetch_past_outlines.py",
     "pass.json": "fetch_pass.py",
+    "student_awards.json": "fetch_student_awards.py",
 }
 # topic of data/findings -> the script that reads its sources: (part of the url, script), the first that fits. A topic made only of
 # sources that already have a row needs none.
@@ -248,6 +249,15 @@ def awards():
             for s in load("awards.json")["sources"].values()]
 
 
+def work_terms():
+    """The pages the co-op and internship programs were copied out of by hand."""
+    doc, rows = load("work_terms_manual.json"), {}
+    for p in doc["programs"]:
+        for s in p["sources"]:
+            rows.setdefault(s["url"], row(s["source"], s["url"], ["Co-op and internship programs"], "data/work_terms_manual.json", fetched=doc["read"]))
+    return list(rows.values())
+
+
 def notices():
     """The pages read for announcements. The Registrar's has a second row, from found(), as another script reads its units."""
     return [row(name, page, ["Announcements: closures and outages"], "scripts/fetch_notices.py", fetched="live") for _, name, page, _, _ in PAGES]
@@ -255,7 +265,7 @@ def notices():
 
 def build():
     rows = credited() + other() + feeds()
-    return {"formatVersion": 1, "sources": rows + found({r["url"] for r in rows}) + awards() + notices()}
+    return {"formatVersion": 1, "sources": rows + found({r["url"] for r in rows}) + awards() + work_terms() + notices()}
 
 
 if __name__ == "__main__":
