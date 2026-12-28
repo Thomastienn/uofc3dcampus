@@ -2,7 +2,7 @@
 import { unnamedSite } from "../campus/sites.ts";
 import type { Place, Places } from "../map/places/places.ts";
 import { buildingPath, floorSay, type Building } from "./building.ts";
-import { count, esc, fit, fold, jump, link, mapLink, rows, SAYS, type Page } from "./page.ts";
+import { count, esc, fit, fold, glance, link, mapLink, rows, SAYS, type Page } from "./page.ts";
 
 const credits = (places: Places, shown: Place[]) => places.credits.filter((c) => shown.some((p) => p.source === c.what));
 const newest = (ds: (string | undefined)[]) => ds.filter((d) => d !== undefined).sort().at(-1)!;
@@ -47,10 +47,14 @@ export function foodPage(places: Places, all: Building[]): Page {
     path: "/food/", title: "UCalgary food: Mac Hall food court, Tim Hortons and coffee",
     description: fit(SAYS, ...chainSay.map((_, i) => [most, timsSay, ...chainSay.slice(0, chainSay.length - i)].filter(Boolean).join(" ")), `${most} ${timsSay}`.trim()),
     h1: "Food and coffee on campus",
-    lead: `<p>${mac.length} of the ${ps.length} places to eat are in Mac Hall. ${esc(timsSay)}</p><p class="note">Tap a place to see it on the map, with its opening hours where known.</p>`,
+    lead: `${glance([
+      [String(mac.length), link("#mac-hall", "places in Mac Hall")],
+      ...tims.slice(0, 1).map((p): [string, string] => [p.floorId ? floorSay(levelOf(p)) : esc(whereIn(p)), `Tim Hortons${p.floorId ? `, ${esc(whereIn(p))}` : ""}`]),
+      ...chains.slice(0, 1).map(([name, at]): [string, string] => [String(at.length), link("#chains", name)]),
+      [String(ps.length - mac.length), link("#other", "places in other buildings")],
+    ])}<p class="note">Tap a place to see it on the map, with its opening hours where known.</p>`,
     css: CSS,
-    body: `${jump("Parts of this page", [["#mac-hall", "Mac Hall"], ["#chains", "Chains"], ["#other", "Other buildings"]])}
-<h2 id="mac-hall">Mac Hall</h2><p class="note">Two buildings: ${link(buildingPath("MH"), "MacEwan Hall (MH)")} and ${link(buildingPath("MSC"), "MacEwan Student Centre (MSC)")}.</p>
+    body: `<h2 id="mac-hall">Mac Hall</h2><p class="note">Two buildings: ${link(buildingPath("MH"), "MacEwan Hall (MH)")} and ${link(buildingPath("MSC"), "MacEwan Student Centre (MSC)")}.</p>
 ${floors.map(([level, at]) => `<h3>${level ? floorSay(level) : "Mac Hall"}</h3>${rows(at.map((p) => [onMap(p), "", [p.kind === "cafe" ? "Coffee, " : "", p.b, p.room ? ` ${p.room}` : ""].join("")]))}`).join("")}
 <h2 id="chains">Chains with more than one place</h2>${rows(chains.map(([name, at]) => [esc(name), and(at.map((p) => onMap(p, whereIn(p)))), String(at.length)]))}
 <h2 id="other">Other buildings</h2>${rows(others.filter(([, at]) => at.length).map(([where, at]) => [where, at.map((p) => `${onMap(p, plain(p))}, ${[p.floorId && onFloor(p), p.room && `room ${esc(p.room)}`, kind(p).toLowerCase()].filter(Boolean).join(", ")}`).join("<br>")]))}`,
@@ -79,13 +83,13 @@ export function studyPage(places: Places, all: Building[]): Page {
   const at = byName(all).map((b) => { const mine = ps.filter((p) => p.b === b.id); return { ...b, mine, seats: sum(mine.filter((p) => !brief(p))) }; }).filter((b) => b.mine.length);
   const top = [...at].sort((a, b) => b.seats - a.seats).slice(0, 5), say = (b: (typeof at)[number]) => `${b.name} (${b.id})`;
   /** The kinds of spot with the most seats: a classroom's 300 seats are not a lounge's. */
-  const kinds = (b: (typeof at)[number]) => grouped(b.mine.filter((p) => !brief(p)), what).sort((x, y) => sum(y[1]) - sum(x[1])).slice(0, 3).map(([k, of]) => `${k}: ${sum(of)}`).join("; ");
+  const kinds = (b: (typeof at)[number]) => grouped(b.mine.filter((p) => !brief(p)), what).sort((x, y) => sum(y[1]) - sum(x[1])).slice(0, 2).map(([k]) => k).join(", ");
   const every = `${ps.length} study spots in ${at.length} UCalgary buildings.`;
   return {
     path: "/study/", title: `UCalgary study spots: seats and rooms in ${at.length} buildings`,
     description: fit(SAYS, ...[5, 4, 3, 2].map((k) => `${every} Most listed seats: ${top.slice(0, k).map((b) => `${b.name.length > 25 ? b.id : b.name} ${b.seats}`).join(", ")}.`), every),
     h1: "Study spots on campus",
-    lead: `<p>${ps.length} spots in ${at.length} buildings. ${esc(top[0].name)} has the most listed seats, ${top[0].seats}.</p>${mapLink({ b: "TFDL" }, "See how full the library is", "act")}`,
+    lead: `${glance([[String(ps.length), "study spots"], [String(at.length), "buildings"], [n(at.reduce((s, b) => s + b.seats, 0)), "listed seats"], [`${n(top[0].seats)} seats`, `Most listed: ${link(`#${top[0].id}`, top[0].id)}`]])}${mapLink({ b: "TFDL" }, "See how full the library is", "act")}`,
     css: CSS,
     body: `<h2>Most listed seats</h2>${rows(top.map((b) => [link(`#${b.id}`, say(b)), esc(kinds(b)), `${n(b.seats)} seats`]))}
 <h2>All buildings</h2><p class="note">Seats include classrooms and food courts. Food court seats marked for short use are not counted, and some spots have no seat count.</p>

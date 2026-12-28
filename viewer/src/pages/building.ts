@@ -7,7 +7,7 @@ import { latLonToWorld } from "../campus/model.ts";
 import { CAMPUSES, MAIN, siteOf, unnamedSite } from "../campus/sites.ts";
 import type { Credit } from "../map/places/amenities.ts";
 import { BUILDING_NAMES, BUILDING_UNITS, PLACE_LABELS, type Place, type Places } from "../map/places/places.ts";
-import { count, esc, fit, fold, link, mapLink, picture, rows, SAYS, SITE, table, TITLE, type Page } from "./page.ts";
+import { count, esc, fit, fold, glance, link, mapLink, picture, rows, SAYS, SITE, table, TITLE, type Page } from "./page.ts";
 
 /** One building of data/campus.json. at: latitude and longitude, where it is placed. rooms: its room numbers by floor id. */
 export interface Building { id: string; name: string; floors: { id: string; level: string }[]; at?: [number, number]; rooms: Record<string, string[]> }
@@ -43,10 +43,10 @@ function kindsSay(known: RoomFacts[], n: number): string {
   const top = kindsOf(known).slice(0, n), said = top.map(([k, c]) => count(c, k));
   return !top.length ? "" : top.reduce((a, [, c]) => a + c, 0) < known.length ? `${said.join(", ")} and more` : and.format(said);
 }
-/** "Most seats: 100, in MS 569.", every room that ties named; "" with one room or no seats. */
-function mostSay(known: [string, RoomFacts][]): string {
-  const seats = Math.max(0, ...known.map(([, x]) => capacity(x) ?? 0));
-  return seats && known.length > 1 ? `Most seats: ${seats}, in ${and.format(known.filter(([, x]) => capacity(x) === seats).map(([k]) => k))}.` : "";
+/** The room with most seats as a tile, those that tie named or counted; none with one room or no seats. */
+function mostSeats(known: [string, RoomFacts][]): [string, string][] {
+  const seats = Math.max(0, ...known.map(([, x]) => capacity(x) ?? 0)), tie = known.filter(([, x]) => capacity(x) === seats).map(([k]) => k);
+  return seats && known.length > 1 ? [[count(seats, "seat"), `Largest: ${tie.length > 2 ? `${tie.length} rooms` : esc(and.format(tie))}`]] : [];
 }
 
 /** A fold for each floor with room numbers. */
@@ -80,11 +80,15 @@ export function weekSay(row: HoursRow): [days: string, hours: string][] | null {
   }
   return out.map(({ from, to, say }) => [to - from === 6 ? "Every day" : from === to ? SHORT[from] : `${SHORT[from]} ${to - from === 1 ? "and" : "to"} ${SHORT[to]}`, say]);
 }
-/** The building's regular hours in a sentence, only when the list has one row for it all: not for one door, nor a link to the building. */
-function openSay(hours: HoursRow[]): string {
-  const [row, more] = hours.flatMap(parts), w = row && !more && !row.door && !/\(link\)/i.test(row.place) ? weekSay(row) : null;
+/** The building's regular week, only when the list has one row for it all: not for one door, nor a link to the building. */
+function openWeek(hours: HoursRow[]): ReturnType<typeof weekSay> {
+  const [row, more] = hours.flatMap(parts);
+  return row && !more && !row.door && !/\(link\)/i.test(row.place) ? weekSay(row) : null;
+}
+/** That week in a sentence. */
+function openSay(w: ReturnType<typeof weekSay>): string {
   if (!w) return "";
-  return w.every(([, h]) => h === "card only") ? "Card needed at all hours." : `Open ${w.map((x) => x.join(" ")).join(", ").replace("Every", "every")}.`;
+  return w.every(([, h]) => h === "card only") ? "Card needed at all hours." : `Regular hours: ${w.map((x) => x.join(" ")).join(", ").replace("Every", "every")}.`;
 }
 function hoursOf(hours: HoursRow[], updated: string | null): string {
   if (!hours.length) return "";
@@ -117,7 +121,7 @@ export function buildingPage(b: Building, facts: Facts, rooms: RoomFile, places:
   const also = BUILDING_NAMES[b.id] ?? [], inside = [...(f?.inside ?? []), ...(BUILDING_UNITS[b.id] ?? [])];
   const here = places.places.filter((p) => p.b === b.id), study = here.filter((p) => p.kind === "study"), rest = here.filter((p) => p.kind !== "study" && p.name !== p.type); // not each bench and recycling bin
   const known = Object.entries(rooms.rooms).filter(([k]) => k.startsWith(`${b.id} `)), kinds = known.map(([, x]) => x), plans = roomsOf(b, rooms.rooms);
-  const hours = f?.hours ?? [], open = openSay(hours), eat = here.filter((p) => p.kind === "food" || p.kind === "cafe").length, eats = eat ? `${count(eat, "place")} to eat` : "";
+  const hours = f?.hours ?? [], week = openWeek(hours), open = openSay(week), eat = here.filter((p) => p.kind === "food" || p.kind === "cafe").length, eats = eat ? `${count(eat, "place")} to eat` : "";
   const about: [string, string][] = [
     ["Building code", b.id],
     ...(also.length ? [["Also called", also.join(", ")] as [string, string]] : []),
@@ -131,16 +135,21 @@ export function buildingPage(b: Building, facts: Facts, rooms: RoomFile, places:
   const near = nearest(b, all), used = new Set(rest.map((p) => p.source));
   const has = and.format(["map", ...(plans ? ["rooms"] : []), ...(hours.length ? ["hours"] : [])]), where = [address, unnamedSite(b.id, b.name)].filter(Boolean).join(", ");
   const is = `${b.name} (${b.id})${also.length ? `, also ${also[0]}` : ""}, ${where || "University of Calgary"}.`, floors = `${count(b.floors.length, "floor plan")}${plans ? " with room numbers" : ""} and directions.`;
-  const inIt = [kindsSay(kinds, 3), eats].filter(Boolean).join(". "), most = mostSay(known);
+  // the four facts asked for most: when it is open, its largest room, food, then what rooms it has
+  const facts4 = [
+    ...(week ?? []).map(([d, t], i): [string, string] => [t.replace("card", "Card"), i ? d : `${d}, ${link("#hours", "except holidays")}`]),
+    ...mostSeats(known), ...(eat ? [[String(eat), eats.slice(String(eat).length + 1)] as [string, string]] : []),
+    ...kindsOf(kinds).map(([k, n]): [string, string] => [String(n), esc(count(n, k).slice(String(n).length + 1))]),
+  ].slice(0, 4);
   // for the description, fullest first
-  const says = [3, 2, 1].map((n) => kindsSay(kinds, n)).filter(Boolean).flatMap((k) => (eats ? [`${k}. ${eats}.`, `${k}.`] : [`${k}.`]));
+  const what = [3, 2, 1].map((n) => kindsSay(kinds, n)).filter(Boolean), says = [...(eats ? what.map((k) => `${k}. ${eats}.`) : []), ...what.map((k) => `${k}.`)];
   return {
     path: buildingPath(b.id), pic: picture(b.id), up: { path: "/buildings/", name: "Buildings" },
     title: fit(TITLE, `${b.name} (${b.id}), UCalgary: ${has}`, `${b.name} (${b.id}), UCalgary: ${has.replace("map, ", "")}`, `${b.name} (${b.id}), UCalgary: map`, `${b.name} (${b.id}), UCalgary`, `${b.id} building, UCalgary: ${has}`),
     description: fit(SAYS, ...[...says, eats && `${eats}.`, ""].flatMap((x) => (open ? [[is, open, x]] : [[is, x, floors], [is, x]])).map((x) => x.filter(Boolean).join(" "))),
     h1: `${b.name} (${b.id})`,
-    lead: `<p>${esc([also.length ? `Also called ${also.join(" or ")}.` : "", `${where || "University of Calgary"}.`, open.slice(0, -1)].filter(Boolean).join(" "))}${open.startsWith("Open") ? `, <a href="#hours">except holidays</a>.` : open ? "." : hours.length ? ` <a href="#hours">See the hours</a>.` : ""}</p>
-${inIt || most ? `<p>${esc([inIt && `${inIt}.`, most].filter(Boolean).join(" "))}</p>` : ""}
+    lead: `<p>${esc([also.length ? `Also called ${also.join(" or ")}.` : "", `${where || "University of Calgary"}.`].filter(Boolean).join(" "))}${!open && hours.length ? ` <a href="#hours">See the hours</a>.` : ""}</p>
+${glance(facts4)}
 ${mapLink({ b: b.id }, "Open on the 3D map", "act")}`,
     body: `${hoursOf(hours, facts.hoursUpdated)}
 ${plans ? `<h2>Rooms</h2>${plans}<p class="note">Room numbers are read off the floor plans. Types and seats are the university's, where it lists them.</p>` : ""}
@@ -178,7 +187,7 @@ export function buildingsPage(all: Building[], facts: Facts): Page {
     path: "/buildings/", title: "UCalgary building codes: what ICT, MS and TFDL stand for",
     description: fit(SAYS, ...[4, 3, 2].map((n) => `${known.slice(0, n).join(" ")} ${all.length - n} more codes.`)),
     h1: "University of Calgary building codes",
-    lead: "<p>The letters before a room number are the building: ICT 102 is room 102 in ICT. Open a code for its rooms and hours.</p>",
+    lead: "<p><b>ICT 102</b> means room 102 in the building ICT.</p>",
     body: `<h2>${esc(main.site)}</h2>${list(main.bs)}
 <h2>Other campuses</h2>${others.map(({ site, bs }) => fold(site, count(bs.length, "building"), list(bs))).join("")}
 <p class="note">The ${all.length} buildings with floor plans on the map.</p>`,

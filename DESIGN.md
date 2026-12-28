@@ -312,7 +312,7 @@ Plain HTML and CSS in `viewer/index.html`, painted with the page before any scri
 - **Locate me:** a ghost icon button (Lucide Locate, LocateFixed while on) on a white medium-elevation card at the bottom right; on phones above the sheet. Once the map is centred on you, a second tap turns it with the phone (Lucide Compass, gray filled) and a third goes back to north up. Its message ("You're not on campus.", blocked, unavailable) sits above it on a low card, and indoors so does the tracked floor ("ENG · Floor 2", "Floor 2?" or "Floor 2 or 3" when unsure, "Floor unknown"); the dot then sits on that floor, which the map shows.
 
 ### Plain pages
-The pages for search engines (`viewer/src/pages/`) use the campus theme's colours, Figtree in two weights, one card on the body gray, the topic pills and the topic's Disc by the title. Each opens with the answer in a line or two; what most people want stays open, and long lists fold by building, floor or month (`fold` in `page.ts`). A title has at most 60 characters and a description 155, so a search result shows them whole. Every link has the link colour.
+The pages for search engines (`viewer/src/pages/`) use the campus theme's colours, Figtree in two weights, one card on the body gray, the topic pills and the topic's Disc by the title. Each opens with the answer as up to four tiles (`glance` in `page.ts`: a short fact in big type, what it is under it), not a paragraph. On a phone all five topics show as one row of tabs. What most people want stays open, and long lists fold by building, floor or month (`fold` in `page.ts`). A title has at most 60 characters and a description 155, so a search result shows them whole. Every link has the link colour.
 
 ## Do's and Don'ts
 

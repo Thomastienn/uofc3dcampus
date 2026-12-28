@@ -2,7 +2,7 @@
 import { inside } from "../geometry.ts";
 import type { Amenities } from "../map/places/amenities.ts";
 import { lotName, type Lot, type LotKind, type Parking } from "../map/places/parking/parking.ts";
-import { count, day, esc, fit, fold, mapLink, type Page } from "./page.ts";
+import { count, day, esc, fit, fold, glance, mapLink, type Page } from "./page.ts";
 
 type Use = Pick<LotKind, "label" | "detail" | "public" | "rate">;
 /** How a lot is used. One that the rates page leaves out has only the word of the university's map, if any. */
@@ -23,6 +23,8 @@ export function byUse(lots: Lot[]): { use: Use; n: number; rates: [rate: string 
   return [...all.values()].map(({ use, rates }) => ({ use, n: [...rates.values()].flat().length, rates: [...rates].sort((a, b) => b[1].length - a[1].length) })).sort((a, b) => b.n - a.n);
 }
 
+/** A rate as tiles: "$5.50 an hour, $24 a day at most" is $5.50 and $24, each with what it buys and where. */
+const prices = (rate: string, where: string) => rate.split(/[,;] (?=\$)/).map((x): [string, string] => { const [, price, per] = /^(\$[\d.]+) (.+)$/.exec(x) ?? ["", x, ""]; return [esc(price), esc([per, where].filter(Boolean).join(", "))]; });
 const names = (lots: Lot[]) => new Intl.ListFormat("en-GB").format(lots.map(lotName));
 const CSS = ".lots{padding:0;list-style:none}.lots li{display:flex;align-items:center;gap:.5rem}.lots a{flex:none}";
 
@@ -40,7 +42,7 @@ export function parkingPage(p: Parking, { closed = [], credits: from }: Pick<Ame
     path: "/parking/", title: `UCalgary parking rates ${p.ratesYear} and visitor lots`,
     description: fit(155, ...[` ${free} lots have public parking.`, ""].map((more) => `UCalgary visitor parking ${p.ratesYear}: ${pay}.${more}`)),
     h1: "UCalgary parking rates and lots",
-    lead: `${hourly ? `<p>Hourly lots: <b>${esc(hourly[0])}</b>.</p>` : ""}${flat ? `<p>${esc(names(flat[1]))}: <b>${esc(flat[0])}</b>.</p>` : ""}`,
+    lead: glance([...(hourly ? prices(hourly[0]!, "hourly lots") : []), ...(flat ? prices(flat[0]!, names(flat[1])) : [])]),
     body: `<p class="note">Rates for ${esc(p.ratesYear)}, checked ${day(p.checked)}. ${free} of the ${lots.length} lots and parkades have public parking at least some of the time.</p>
 <h2>Public parking</h2>${[...at("always"), ...at("later")].map((g) => `<h3>${esc(g.use.detail)}</h3>${list(g.rates)}`).join("")}
 <h2>How to pay</h2><ul>${p.payment.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
