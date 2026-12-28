@@ -1,0 +1,42 @@
+# How the data stays current
+
+Nobody has to do anything. `.github/workflows/refresh.yml` runs three groups, each on its own so that one that fails does not hold up another:
+
+| Group | When | What |
+|---|---|---|
+| `daily` | every day, tried twice | terms, courses, seats, bookable rooms, building hours, transit |
+| `map` | Tuesdays | OpenStreetMap, the university's map layers, places, parking |
+| `slow` | the 3rd of the month | staff, student awards |
+
+`viewer/bake/due.ts` is the list of sources: how old each may get and how it is read. A run:
+
+1. reads what is due with `scripts/refresh.ts`. A source that does not answer, or whose new file looks broken (not JSON, over 30% shorter), keeps its last good file and is tried again on the next run;
+2. commits the rest to `data/refresh-<group>` and runs CI on it (for `map` the locked-door check too);
+3. merges it into `main`;
+4. deploys it (`deploy.yml`), opens the live site in a browser, and goes back to the version before when that fails.
+
+A push to `main` that passes CI is deployed the same way. `origin/main` moves on its own: run `git pull` before you merge or push.
+
+The site's server reads the rest by itself: events, university dates, library hours and rooms, recreation, warnings, closed areas. `notices.yml` reads hours, announcements and clubs every 3 hours.
+
+## When something breaks
+
+One issue a group, "Data refresh needs a look: `<group>`", opens when a step failed or a source is far past its limit. The first good run closes it. Until then the site keeps its last good data.
+
+To run a group now: `gh workflow run refresh.yml -f group=daily`. To deploy `main` now: `gh workflow run deploy.yml`. To stop it all: `gh workflow disable refresh.yml`.
+
+## The token
+
+`deploy.yml` needs the repository secret `CLOUDFLARE_API_TOKEN`: a Cloudflare token from the template "Edit Cloudflare Workers", for this account and the zone `uofcmap.com`. `CLOUDFLARE_ACCOUNT_ID` is set.
+
+## Files that are not in git
+
+The build also reads `data/dining.json`, `local/astra/rooms.json` and `local/refs/rooms/gar/rooms.json`, which may not be published. They are in the private Workers KV namespace `campusfinder-build`, under their paths. Each deploy reads the food outlets again and keeps the new copy there. After you change one of the other two on your PC, in `viewer/`:
+
+```
+npx wrangler kv key put --remote --namespace-id b70203230b874e24b6e7e2ab16d60d4c local/astra/rooms.json --path ../local/astra/rooms.json
+```
+
+## Not read again by itself
+
+Floor plans, models and what was read by hand: the pages behind some places, parking rules, `*_manual.json`, and the yearly public records in `data/records/`.

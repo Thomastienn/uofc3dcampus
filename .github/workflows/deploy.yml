@@ -12,9 +12,6 @@ on:
       ref:
         type: string
         required: true
-    secrets:
-      CLOUDFLARE_API_TOKEN:
-        required: true
   workflow_dispatch:
 permissions:
   contents: read
@@ -46,6 +43,7 @@ jobs:
         working-directory: viewer
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::The secret CLOUDFLARE_API_TOKEN is not set: docs/auto-refresh.md"; exit 1; }
           for f in data/dining.json local/astra/rooms.json local/refs/rooms/gar/rooms.json; do
@@ -67,6 +65,7 @@ jobs:
         working-directory: viewer
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler kv key put --remote --namespace-id "$PRIVATE" data/dining.json --path ../data/dining.json
       # 20,000 pictures of shared links: only those whose inputs changed are drawn again
       - uses: actions/cache/restore@v6
@@ -86,6 +85,7 @@ jobs:
         working-directory: viewer
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
       - name: Look at the live site
         working-directory: viewer
@@ -99,4 +99,5 @@ jobs:
         working-directory: viewer
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler rollback --yes --message "The live check failed"

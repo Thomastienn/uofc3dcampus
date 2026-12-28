@@ -114,8 +114,7 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       ref: ${{ needs.merge.outputs.sha }}
-    secrets:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    secrets: inherit
   # one issue a group: opened when something needs a person, brought up to date by each run, closed by the first good one
   alarm:
     name: Open or close the issue
