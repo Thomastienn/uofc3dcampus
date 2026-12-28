@@ -67,9 +67,9 @@ def test_which_programs():
     maps = [degree_map("Plan", [{"year": "Year 1", "requirements": [req(("courses", "1"))]}])]
     d = fp.build(raw([program("CPSCBSC", "Bachelor of Science (BSc) in Computer Science"), program("OLD", "Bachelor of Arts (BA) in Development"),
                       program("NEW", "Bachelor of Arts (BA) in Development", maps), program("CERT", "Teaching Certificate"), program("MIN", "Minor in Data", maps),
-                      program("YEAR1", "First Year Curriculum"), program("BARE", None)], [CPSC]), COURSES)
+                      program("YEAR1", "First Year Curriculum"), program("BARE", None), program("POST", "Bachelor of Social Work (BSW) Diploma Route")], [CPSC]), COURSES)
     # no twin without a plan, nothing that is no program of its own
-    assert [(p["code"], p["kind"]) for p in d["programs"]] == [("CERT", "certificate"), ("CPSCBSC", "degree"), ("MIN", "minor"), ("NEW", "degree")]
+    assert [(p["code"], p["kind"]) for p in d["programs"]] == [("CERT", "certificate"), ("CPSCBSC", "degree"), ("MIN", "minor"), ("NEW", "degree"), ("POST", "degree")]
 
 
 def test_newest_twin():

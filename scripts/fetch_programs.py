@@ -37,7 +37,7 @@ ACTIVE = {"condition": "and", "filters": [{"name": "status", "inputType": "selec
                                             "value": "Active", "customField": False}]}
 PAGE, PAUSE = 500, 1.5
 # kind -> (career, what the name has), the first that fits
-KINDS = {"minor": ("", r"^Minor"), "certificate": ("", r"Certificate|Diploma"), "degree": ("Undergraduate", r"^Bachelor|^Doctor|^Juris"),
+KINDS = {"minor": ("", r"^Minor"), "degree": ("Undergraduate", r"^Bachelor|^Doctor|^Juris"), "certificate": ("", r"Certificate|Diploma"),
          "master": ("Graduate", r"^Master|MBA"), "doctor": ("Graduate", r"^Doctor"), "specialization": ("Graduate", r"Specialization$")}
 SCIENCE = "https://science.ucalgary.ca/current-students/undergraduate/program-guides"
 KINESIOLOGY = "https://kinesiology.ucalgary.ca/current-students/undergraduates/degree-requirements"

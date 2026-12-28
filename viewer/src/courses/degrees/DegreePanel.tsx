@@ -17,7 +17,7 @@ import { firstOf } from "../../campus/facts/hints";
 import { Disc } from "../../ui/card/Disc";
 import { Fold } from "../../ui/card/Fold";
 import { Header, size } from "../../ui/Header";
-import { scroller } from "../../ui/scroller";
+import { scroller } from "../../ui/card/scroller";
 import { loadCourses, type CourseIndex, type CourseRef } from "../courses";
 import { countItems, courseRef, degreeSources, guideSay, linesOf, newestEdition, notesOf, planNames, titleOf, yearsOf, type Item, type Line, type Sets } from "./degrees";
 import type { OpenDegree } from "./DegreeHits";

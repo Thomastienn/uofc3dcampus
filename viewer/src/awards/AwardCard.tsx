@@ -10,7 +10,7 @@ import { readOn } from "../campus/facts/sources";
 import { loadCourses, type CourseIndex } from "../courses/courses";
 import { leftText, whenText } from "../dates/list";
 import { Header } from "../ui/Header";
-import { applicationOf, isNominated, isPast, pageOf, type Award, type AwardsFile } from "./list";
+import { applicationOf, noForm, isPast, pageOf, type Award, type AwardsFile } from "./list";
 
 const all = (xs: string[] | undefined, any: string) => xs?.join(", ") ?? any;
 
@@ -22,11 +22,11 @@ function Apply({ a, file, today }: { a: Award; file: AwardsFile; today: string }
       <VStack gap={1}>
         {a.closes ? <Text weight="semibold">{isPast(a, today) ? `Closed ${day}, ${a.closes.slice(0, 4)}` : `Apply by ${day}, ${a.closes.slice(0, 4)} · ${leftText({ from: a.closes }, today)}`}</Text>
           : form ? <Text weight="semibold">{[form.open && `Opens ${form.open}`, form.close && `closes ${form.close}`].filter(Boolean).join(", ")}</Text>
-          : <Text weight="semibold">{isNominated(a) ? "No application: students are nominated" : "No day to apply by is given"}</Text>}
+          : <Text weight="semibold">{noForm(a) ?? "No exact day to apply by is given"}</Text>}
         {isPast(a, today) && <Text>It may open again. The Registrar's page still has the old day.</Text>}
         {form && !a.closes && <Text>{`One form covers this and every award under “${form.name}”.`}</Text>}
         {form?.papers && !a.closes && <Text type="supporting">{`Documents: ${form.papers}`}</Text>}
-        {a.apply && (a.applyUrl ? <Link href={a.applyUrl} isExternalLink>{a.closes ? "Open the application page" : a.apply}</Link> : <Text type="supporting">{a.apply}</Text>)}
+        {a.apply && (a.applyUrl ? <Link href={a.applyUrl} isExternalLink>{a.apply}</Link> : <Text type="supporting">{a.apply}</Text>)}
       </VStack>
     </Card>
   );

@@ -38,6 +38,12 @@ test("asked for no field, it opens the whole list, or the kind asked for", () =>
   assert.deepEqual(codes("bsc"), ["CPSCBSC", "CPSCBSCH"]);
 });
 
+test("graduate leaves the undergraduate programs out", () => {
+  const hits = findDegrees(file.programs, "graduate computer science degree").hits;
+  assert.ok(hits.some((p) => p.kind === "master") && hits.some((p) => p.kind === "doctor"));
+  assert.ok(hits.every((p) => p.kind !== "degree" && p.kind !== "minor"));
+});
+
 test("the list has every program once, by field, and narrows by kind and words", () => {
   assert.equal(listPrograms(file.programs, null, "").length, file.programs.length);
   assert.deepEqual(listPrograms(all, null, "computer").map((p) => p.code), ["CPSCBSC", "CPSCBSCH", "CPSCBA"].sort((x, y) => all.findIndex((p) => p.code === x) - all.findIndex((p) => p.code === y)));
@@ -46,7 +52,7 @@ test("the list has every program once, by field, and narrows by kind and words",
 });
 
 test("a place search has no degrees, or has them under its places", () => {
-  for (const q of ["computer science", "art", "science a", "ba", "bank", "graduate lounge", ""]) assert.deepEqual([asksDegrees(q), findDegrees(all, q)], [false, { hits: [], first: false }], q);
+  for (const q of ["computer science", "art", "science a", "ba", "med", "bank", "graduate lounge", ""]) assert.deepEqual([asksDegrees(q), findDegrees(all, q)], [false, { hits: [], first: false }], q);
   assert.deepEqual(findDegrees(all, "program office"), { hits: [], first: false });
   assert.equal(findDegrees(all, "program").first, false);
 });

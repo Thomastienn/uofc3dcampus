@@ -50,7 +50,7 @@ export function WorkPanel({ onClose }: { onClose: () => void }) {
   useEffect(() => void loadWork().then(setFile), []);
   return (
     <VStack gap={4}>
-      <VStack data-peek><Header title="Co-op and internships" sub={file ? "Paid work as part of a degree" : file === null ? "Could not load them. Check your connection." : "Loading…"} onClose={onClose} /></VStack>
+      <VStack data-peek><Header title="Co-op and internships" sub={file ? "Work as part of a degree" : file === null ? "Could not load them. Check your connection." : "Loading…"} onClose={onClose} /></VStack>
       {file && LEVELS.map((level, i) => (
         <VStack key={level} gap={2} data-peek={i ? undefined : "open"}>
           <Heading level={3}>{level}</Heading>

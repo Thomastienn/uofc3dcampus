@@ -17,9 +17,9 @@ import { whenText } from "../dates/list";
 import { sceneDate } from "../life/clock";
 import { Disc } from "../ui/card/Disc";
 import { Header, size } from "../ui/Header";
-import { scroller } from "../ui/scroller";
+import { scroller } from "../ui/card/scroller";
 import { AwardCard } from "./AwardCard";
-import { applicationOf, FILTERS, findAwards, isNominated, isPast, loadAwards, type Award, type AwardsFile, type Picked } from "./list";
+import { applicationOf, FILTERS, findAwards, isPast, loadAwards, noForm, type Award, type AwardsFile, type Picked } from "./list";
 
 const ROWS = 30;
 /** Stands for no pick: a Selector's value is a string. */
@@ -29,7 +29,7 @@ const ANY = "";
 function whenOf(a: Award, file: AwardsFile, today: string): string | undefined {
   if (a.closes) return `${isPast(a, today) ? "Closed" : "Closes"} ${whenText({ from: a.closes })}, ${a.closes.slice(0, 4)}`;
   const form = applicationOf(a, file.applications);
-  return form?.close ? `Closes ${form.close}` : isNominated(a) ? "By nomination" : undefined;
+  return form?.close ? `Closes ${form.close}` : noForm(a);
 }
 
 /** find: what the field starts with. onDates: opens the Registrar's award dates. */
@@ -58,7 +58,7 @@ export function AwardsPanel({ find, onDates, onClose }: { find: string; onDates:
         <>
           <List density="balanced" edge="flush">
             {found.slice(0, more).map((a, i) => (
-              <ListItem key={a.id} data-peek={i === Math.min(2, found.length - 1) ? "open" : undefined} label={<Text maxLines={2}>{a.name}</Text>} description={[a.value, whenOf(a, file, today)].filter(Boolean).join(" · ")}
+              <ListItem key={a.id} data-peek={i === Math.min(2, found.length - 1) ? "open" : undefined} label={<Text maxLines={2}>{a.name}</Text>} description={[a.value, whenOf(a, file, today), a.majors && !a.faculties && "Some majors only"].filter(Boolean).join(" · ")}
                 startContent={<Disc icon={Medal} hue={isPast(a, today) ? undefined : "pink"} />} onClick={() => ((top.current = scroller(body.current)?.scrollTop ?? 0), setOpen(a))} />
             ))}
           </List>

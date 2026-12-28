@@ -40,24 +40,26 @@ const ASK = new Set(["degree", "degrees", "program", "programs", "programme", "p
 /** These ask too, for the programs with the word whole in their name. */
 const CREDENTIAL = new Set(["bsc", "ba", "bcomm", "bfa", "bkin", "bhsc", "bmus", "honours", "msc", "meng", "mba", "med", "msw", "mfa", "llm"]);
 const kindSaid = (t: string) => KINDS.find((k) => (k.says as readonly string[]).includes(t))?.id;
-const FILL = new Set(["of", "in", "the", "and", "for", "a", "with", "plan", "plans", "guide", "guides", "requirements", "year", "by", "graduate", "grad", "all", "list", "offered"]);
-/** Alone, a word of a place's name first: the places stay above the degrees. "ba" alone is the start of too many to answer. */
+const FILL = new Set(["of", "in", "the", "and", "for", "a", "with", "plan", "plans", "guide", "guides", "requirements", "year", "by", "all", "list", "offered"]);
+const GRAD = new Set(["graduate", "grad"]);
+const isGrad = (p: Program) => p.kind === "master" || p.kind === "doctor" || p.kind === "specialization" || p.name.startsWith("Graduate ");
+/** Alone, a word of a place's name first: the places stay above the degrees. "ba" and "med" alone are the start of too many to answer. */
 const PLACE_TOO = new Set(["program", "programs", "programme", "programmes", "major", "majors"]);
 
 /** Whether q asks for degrees at all, before their file is in. */
-export const asksDegrees = (q: string) => { const ts = words(q); return !(ts.length === 1 && ts[0] === "ba") && ts.some((t) => ASK.has(t) || CREDENTIAL.has(t) || kindSaid(t)); };
+export const asksDegrees = (q: string) => { const ts = words(q); return !(ts.length === 1 && (ts[0] === "ba" || ts[0] === "med")) && ts.some((t) => ASK.has(t) || CREDENTIAL.has(t) || kindSaid(t)); };
 
 /** The programs q asks for: those whose field starts with its words, or whose code does ("cpsc degree"), then those with the words elsewhere
  *  in their name. Those with a plan come first. first: q asks for them before any place. browse: q names no field, so it asks for the whole
  *  list (ProgramsPanel.tsx), or one kind of it; null for all. */
 export function findDegrees(programs: Program[], q: string): { hits: Program[]; first: boolean; browse?: Kind | null } {
   if (!asksDegrees(q)) return { hits: [], first: false };
-  const all = words(q), kinds = all.filter((t) => CREDENTIAL.has(t)), of = all.flatMap((t) => kindSaid(t) ?? []), terms = all.filter((t) => !ASK.has(t) && !CREDENTIAL.has(t) && !kindSaid(t) && !FILL.has(t));
+  const all = words(q), kinds = all.filter((t) => CREDENTIAL.has(t)), of = all.flatMap((t) => kindSaid(t) ?? []), terms = all.filter((t) => !ASK.has(t) && !CREDENTIAL.has(t) && !kindSaid(t) && !FILL.has(t) && !GRAD.has(t)), grad = all.some((t) => GRAD.has(t));
   const first = !all.every((t) => PLACE_TOO.has(t));
   if (!terms.length && !kinds.length) return { hits: [], first, browse: of[0] ?? null };
   const found = programs.flatMap((p) => {
     const name = words(p.name), { field } = titleOf(p.name), own = words(field), starts = (ws: string[]) => (t: string) => ws.some((w) => w.startsWith(t));
-    if (!kinds.every((k) => name.includes(k)) || (of.length && !of.includes(p.kind!))) return [];
+    if (!kinds.every((k) => name.includes(k)) || (of.length && !of.includes(p.kind!)) || (grad && !isGrad(p))) return [];
     const near = terms.every((t) => starts(own)(t) || (t.length > 3 && p.code.toLowerCase().startsWith(t)));
     return near || terms.every(starts(name)) ? [{ p, field, rank: (near ? 0 : 4) + (p.plans.length ? 0 : 2) + (/Honours/.test(p.name) ? 1 : 0) }] : [];
   });

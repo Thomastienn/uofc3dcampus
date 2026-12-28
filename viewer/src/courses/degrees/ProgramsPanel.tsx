@@ -13,7 +13,7 @@ import { Sources } from "../../campus/facts/Sources";
 import { readOn } from "../../campus/facts/sources";
 import { Disc } from "../../ui/card/Disc";
 import { Header, size } from "../../ui/Header";
-import { scroller } from "../../ui/scroller";
+import { scroller } from "../../ui/card/scroller";
 import type { OpenDegree } from "./DegreeHits";
 import { KINDS, listPrograms, loadPrograms, titleOf, type Kind, type ProgramsFile } from "./degrees";
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { about, applicationOf, asksAwards, findAwards, FILTERS, isPast, most, pageOf, type Award, type AwardsFile, type Picked } from "./list.ts";
+import { about, applicationOf, asksAwards, findAwards, FILTERS, isPast, most, noForm, pageOf, startOf, type Award, type AwardsFile, type Picked } from "./list.ts";
 
 const TODAY = "2026-12-28";
 const awards: Award[] = [
@@ -23,6 +23,22 @@ test("a type or a group picked lists only its own", () => {
   assert.deepEqual(ids("", { type: "Bursary" }), ["ind", "any"]);
   assert.deepEqual(ids("", { special: "Indigenous students" }), ["ind"]);
 });
+test("an award for some majors, its faculty not given, comes after those for all", () => {
+  const film: Award = { id: "film", name: "Film Prize", value: "$9,999", majors: ["FILM"] };
+  assert.deepEqual(findAwards([film, ...awards], "", { faculties: "Engineering" }, TODAY).map((a) => a.id), ["eng", "ind", "any", "film", "old"]);
+});
+test("bursary narrows to bursaries, scholarship to nothing", () => {
+  assert.deepEqual(ids("bursaries"), ["ind", "any"]);
+  assert.deepEqual(ids("law bursary"), ["ind"]);
+  assert.deepEqual(ids("bursary", { type: "Prize" }), ["arts"]);
+  assert.deepEqual(["scholarships", "Bursaries", " law awards "].map(startOf), ["", "Bursaries", "law awards"]);
+});
+test("nobody is said to be nominated unless the page says so", () => {
+  const of = (apply?: string) => noForm({ ...awards[0], apply });
+  assert.equal(of("Athletic Awards - No application required"), "No application needed");
+  assert.equal(of("Convocation - June Nominated Awards - No application required"), "By nomination");
+  assert.equal(of("My UCalgary Portal: Law Awards"), undefined);
+});
 test("words find an award by its name first, then by whom it is for", () => {
   assert.deepEqual(ids("concrete"), ["arts", "eng"]);
   assert.deepEqual(ids("scholarships for engineering"), ["eng"]);
@@ -34,9 +50,12 @@ test("a search asks for awards by name of the thing", () => {
 });
 test("the most an award pays", () => assert.deepEqual(["up to $5500", "$1,000 - $2,000", "Varies", "$1,234.50"].map(most), [5500, 2000, null, 1234.5]));
 test("an award goes with the application that covers it", () => {
-  const all = [{ who: "", name: "Continuing Undergraduate Awards" }, { who: "", name: "Faculty of Law Awards" }], of = (apply?: string) => applicationOf({ ...awards[0], apply }, all)?.name;
+  const all = [{ who: "", name: "Continuing Undergraduate Awards" }, { who: "", name: "Faculty of Law Awards" }, { who: "", name: "Prestige Awards" }, { who: "", name: "Cumming School of Medicine Elective Awards" }], of = (apply?: string) => applicationOf({ ...awards[0], apply }, all)?.name;
   assert.equal(of("My UCalgary Portal: Continuing Undergraduate Awards"), "Continuing Undergraduate Awards");
   assert.equal(of("My UCalgary Portal: Law Awards"), "Faculty of Law Awards");
+  assert.equal(of("My UCalgary Portal: Undergraduate Continuing Awards"), "Continuing Undergraduate Awards");
+  assert.equal(of("My UCalgary Portal: High School Prestige Awards"), "Prestige Awards");
+  assert.equal(of("My UCalgary Portal: Medical Elective Awards"), "Cumming School of Medicine Elective Awards");
   assert.equal(of("Undergraduate Nominated - Continuing Students"), undefined);
   assert.equal(of(), undefined);
 });

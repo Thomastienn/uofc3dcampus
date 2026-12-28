@@ -41,6 +41,11 @@ export const asksAwards = (q: string) => ASKS.test(q);
 /** What q says of the award it is after: "engineering" of "scholarships for engineering". */
 export const about = (q: string) => words(q).filter((w) => !ASK.has(w) && !FILL.has(w));
 
+/** "bursary" means the kind for those in need, where "scholarship" is said for any award: only the first narrows. */
+const saysBursary = (q: string) => /\bbursar(?:y|ies)\b/i.test(q);
+/** What the list is opened at for q: nothing where it only says "scholarships". */
+export const startOf = (q: string) => (about(q).length || saysBursary(q) ? q.trim() : "");
+
 const own = new WeakMap<Award, { name: string[]; all: string[] }>();
 /** An award's words, made once: there are 1,779 to go through at each letter typed. */
 function wordsOf(a: Award) {
@@ -49,22 +54,26 @@ function wordsOf(a: Award) {
   return w;
 }
 
-/** The awards that fit, best first: those with every word of q in the name, those open still, those that name the faculty picked, the largest. */
+/** The awards that fit, best first: those with every word of q in the name, those open still, those that name the faculty picked, the largest. Those for some majors, with no faculty given, come after the ones for all. */
 export function findAwards(awards: Award[], q: string, picked: Picked, today: string): Award[] {
-  const ts = about(q), has = (ws: string[]) => ts.every((t) => ws.some((w) => w.startsWith(t)));
-  const fits = (a: Award) => FILTERS.every((f) => { const want = picked[f.id]; return !want || (a[f.id] ? a[f.id]!.includes(want) : !("strict" in f)); });
+  const ts = about(q), wants: Picked = { type: saysBursary(q) ? "Bursary" : undefined, ...picked }, has = (ws: string[]) => ts.every((t) => ws.some((w) => w.startsWith(t)));
+  const fits = (a: Award) => FILTERS.every((f) => { const want = wants[f.id]; return !want || (a[f.id] ? a[f.id]!.includes(want) : !("strict" in f)); });
   return awards.filter((a) => fits(a) && has(wordsOf(a).all))
-    .map((a) => ({ a, rank: (ts.length && !has(wordsOf(a).name) ? 4 : 0) + (isPast(a, today) ? 2 : 0) + (picked.faculties && !a.faculties ? 1 : 0), pays: most(a.value) ?? -1 }))
+    .map((a) => ({ a, rank: (ts.length && !has(wordsOf(a).name) ? 8 : 0) + (isPast(a, today) ? 4 : 0) + (picked.faculties && !a.faculties ? (a.majors ? 2 : 1) : 0), pays: most(a.value) ?? -1 }))
     .sort((x, y) => x.rank - y.rank || y.pays - x.pays || x.a.name.localeCompare(y.a.name)).map((x) => x.a);
 }
 
+/** What an award's page calls an application, where the calendar has another name for it. */
+const ALSO: Record<string, string> = {
+  "High School Prestige Awards": "Prestige Awards", "Medical Elective Awards": "Cumming School of Medicine Elective Awards", "Undergraduate Continuing Awards": "Continuing Undergraduate Awards",
+};
 /** The calendar's row for the application that covers an award; undefined where it names none we know. */
 export function applicationOf(a: Award, all: Application[]): Application | undefined {
   const name = a.apply?.replace(/^My UCalgary Portal:\s*/i, "");
-  return name ? all.find((x) => x.name.includes(name)) : undefined;
+  return name ? all.find((x) => x.name.includes(ALSO[name] ?? name)) : undefined;
 }
-/** Nobody applies for these: the faculty or the Registrar picks. */
-export const isNominated = (a: Award) => /nominat|no application/i.test(a.apply ?? "");
+/** What stands for a day to apply by where nobody applies, in the page's own terms. */
+export const noForm = (a: Award) => (/nominat/i.test(a.apply ?? "") ? "By nomination" : /no application/i.test(a.apply ?? "") ? "No application needed" : undefined);
 
 let file: Promise<AwardsFile | null> | undefined;
 /** Fetched when they are first asked for; null when it did not load, and tried again the next time. */
