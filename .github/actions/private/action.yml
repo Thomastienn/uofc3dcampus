@@ -1,0 +1,24 @@
+name: Get the private files
+description: What the build and the scripts read and git may not have, from the Workers KV namespace campusfinder-build (docs/auto-refresh.md). Needs npm ci in viewer/ first
+inputs:
+  token:
+    description: The secret CLOUDFLARE_API_TOKEN
+    required: true
+  account:
+    description: The secret CLOUDFLARE_ACCOUNT_ID
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: viewer
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ inputs.token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account }}
+        WRANGLER_SEND_METRICS: "false"
+      run: |
+        [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::The secret CLOUDFLARE_API_TOKEN is not set: docs/auto-refresh.md"; exit 1; }
+        get() { mkdir -p "../$(dirname "$1")"; npx wrangler kv key get --remote --namespace-id b70203230b874e24b6e7e2ab16d60d4c "$1" > "../$1"; }
+        for f in data/dining.json local/astra/rooms.json local/refs/rooms/gar/rooms.json; do get "$f"; python3 -m json.tool "../$f" /dev/null; done
+        get local/contacts.tar.zst
+        tar -C .. --zstd -xf ../local/contacts.tar.zst

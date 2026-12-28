@@ -42,6 +42,10 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
       - run: npm ci
         working-directory: viewer
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Bake what the derived files are made from
         run: npm run bake
         working-directory: viewer
