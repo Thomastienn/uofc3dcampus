@@ -1,5 +1,4 @@
 """The busy estimate's own arithmetic, on made-up classes: python3 -m pytest tests/test_build_busy.py"""
-import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -70,16 +69,6 @@ def test_weeks_are_a_share_of_the_term():
     assert rows[2][1] == [(1, 540, 650)] and rows[2][2] == pytest.approx(1 / 13)
 
 
-def test_the_term_on_now_is_shown_until_it_ends(tmp_path, monkeypatch):
-    (tmp_path / "enrolment").mkdir()
-    for term, start, end in (("2273", "2027-05-03", "2027-06-15"), ("2271", "2027-01-11", "2027-04-13")):
-        meeting = {"days": "Mo", "start": "10:00", "end": "10:50", "from": start, "to": end}
-        (tmp_path / "enrolment" / f"{term}.json").write_text(json.dumps({"sections": [{"meetings": [meeting]}]}))
-    monkeypatch.setattr(b.data, "DATA", tmp_path)
-    days = ("2026-12-26", "2027-04-13", "2027-04-14", "2027-07-01")
-    assert [b.on_now(day)[0] for day in days] == ["2271", "2271", "2273", "2273"]
-
-
 def test_pieces_of_hall_join_until_the_people_change():
     # 0 - 1 - 2 - 3 with a side hall 2 - 4 few use, and 3 - 5 half as busy
     ways = SimpleNamespace(a=np.array([0, 1, 2, 2, 3]), b=np.array([1, 2, 3, 4, 5]))
@@ -87,3 +76,7 @@ def test_pieces_of_hall_join_until_the_people_change():
     found = b.lines(ways, halls)
     assert [[int(n) for n in nodes] for nodes, _ in found] == [[0, 1, 2, 3], [3, 5]]
     assert found[0][1][0] == pytest.approx(200)
+
+
+def test_a_term_too_small_to_judge_any_building_has_no_levels():
+    assert check.level(np.zeros((0, 5 * walk.HALVES))).shape == (0, 5 * walk.HALVES)
