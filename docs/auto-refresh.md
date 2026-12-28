@@ -4,7 +4,7 @@ Nobody has to do anything. `.github/workflows/refresh.yml` runs three groups, ea
 
 | Group | When | What |
 |---|---|---|
-| `daily` | every day, tried twice | terms, courses, seats, bookable rooms, building hours, transit |
+| `daily` | every day, tried twice | terms, courses, seats, bookable rooms, building hours, transit, the busy map |
 | `map` | Tuesdays | OpenStreetMap, the university's map layers, places, parking |
 | `slow` | the 3rd of the month | staff, student awards |
 
@@ -31,7 +31,7 @@ To run a group now: `gh workflow run refresh.yml -f group=daily`. To deploy `mai
 
 ## Files that are not in git
 
-The build also reads `data/dining.json`, `local/astra/rooms.json` and `local/refs/rooms/gar/rooms.json`, and the busy map and the guessed class buildings are made from `local/contacts/` (kept as `local/contacts.tar.zst`). They may not be published. They are in the private Workers KV namespace `campusfinder-build`, under their paths. Each deploy reads the food outlets again and keeps the new copy there. After you change one of the others on your PC, in `viewer/`:
+The build also reads `data/dining.json`, `local/astra/rooms.json` and `local/refs/rooms/gar/rooms.json`, and the busy map and the guessed class buildings and usual class times are made from `local/contacts/` and `local/peoplesoft/sections-*.json` (packed in `local/history.tar.zst`, to which the daily run adds each new term). They may not be published. They are in the private Workers KV namespace `campusfinder-build`, under their paths. Each deploy reads the food outlets again and keeps the new copy there. After you change one of the others on your PC, in `viewer/`:
 
 ```
 npx wrangler kv key put --remote --namespace-id b70203230b874e24b6e7e2ab16d60d4c local/astra/rooms.json --path ../local/astra/rooms.json

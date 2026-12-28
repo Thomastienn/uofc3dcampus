@@ -113,6 +113,6 @@ writeFileSync(DATA + "course_index.json", JSON.stringify(index));
 writeFileSync(DATA + "course_topics.json", JSON.stringify(topics));
 // A job reads the sources again (scripts/refresh.ts): a build elsewhere, or after the job stopped, says what is due
 const data = dataIn(DATA);
-for (const s of states(SOURCES, data, today)) if (s.why) console.warn(`WARNING: ${s.source.id} is due a refetch (${s.why}): run node scripts/refresh.ts --only ${s.source.id}`);
+for (const s of states(SOURCES, data, today)) if (s.why && !s.source.own) console.warn(`WARNING: ${s.source.id} is due a refetch (${s.why}): run node scripts/refresh.ts --only ${s.source.id}`);
 for (const r of reminders(data, today)) console.warn(`WARNING: ${r}`);
 console.log(`courses: ${catalog.courses.length} in ${Object.keys(files).length} subjects, ${index.terms.map((t) => t.name).join(", ")}; ${unlisted} sections of unlisted courses left out; outlines of ${Object.keys(outlines).length - noCourse} courses, ${noCourse} more not in the catalog`);

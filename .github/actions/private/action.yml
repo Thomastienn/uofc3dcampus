@@ -20,5 +20,5 @@ runs:
         [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::The secret CLOUDFLARE_API_TOKEN is not set: docs/auto-refresh.md"; exit 1; }
         get() { mkdir -p "../$(dirname "$1")"; npx wrangler kv key get --remote --namespace-id b70203230b874e24b6e7e2ab16d60d4c "$1" > "../$1"; }
         for f in data/dining.json local/astra/rooms.json local/refs/rooms/gar/rooms.json; do get "$f"; python3 -m json.tool "../$f" /dev/null; done
-        get local/contacts.tar.zst
-        tar -C .. --zstd -xf ../local/contacts.tar.zst
+        get local/history.tar.zst # local/contacts and the past terms of local/peoplesoft
+        tar -C .. --zstd -xf ../local/history.tar.zst

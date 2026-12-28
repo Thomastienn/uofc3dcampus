@@ -68,7 +68,7 @@ export function refresh({ root, table, derived, group, only, today, report }: Jo
       let after: unknown;
       try { after = JSON.parse(readFileSync(join(root, path), "utf8")); } catch (e) { throw new Failed(`${path} is no JSON: ${(e as Error).message}`); }
       const before = git("ls-files", "--", path) && git("show", `:${path}`);
-      const why = before && lost(JSON.parse(before), after, today, source);
+      const why = before && !source.own && lost(JSON.parse(before), after, today, source);
       if (why) throw new Failed(`${path}: ${why}`);
     }
   }
@@ -93,7 +93,7 @@ export function refresh({ root, table, derived, group, only, today, report }: Jo
 
   const out: Report = { ran: new Date().toISOString(), group: group ?? null, sources: [] };
   const done = new Set<string>(), chosen = wanted(table, group, only);
-  for (const { id, needs } of chosen) {
+  for (const { id, needs, own } of chosen) {
     // asked again each time: a source before it can have made it due (a new term has no enrolment yet)
     const now = () => states(chosen, data, today).find((s) => s.source.id === id)!;
     const before = now();
@@ -113,9 +113,9 @@ export function refresh({ root, table, derived, group, only, today, report }: Jo
         reason = e.message;
       }
     }
-    const left = now();
-    out.sources.push({ id, status, why: reason, age: left.age ?? null, limit: left.days, late: left.late });
-    console.log(`${id}: ${status}, ${reason}${left.late ? " (LATE)" : ""}`);
+    const left = now(), late = left.late || (!!own && status === "failed");
+    out.sources.push({ id, status, why: reason, age: left.age ?? null, limit: left.days, late });
+    console.log(`${id}: ${status}, ${reason}${late ? " (LATE)" : ""}`);
     if (report) writeFileSync(report, JSON.stringify(out, null, 1) + "\n");
   }
   rmSync(mark);

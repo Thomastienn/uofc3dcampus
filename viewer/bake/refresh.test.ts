@@ -46,6 +46,15 @@ function repo(t: TestContext, files: string[]) {
 }
 const say = (lines: Line[]) => lines.map((l) => `${l.id} ${l.status}`).join(", ");
 
+test("what is made from our own files is made on every run, may shrink, and is late as soon as it fails", (t) => {
+  const { run, read } = repo(t, ["short", "fail", "a"]), was = read("fail"), own = { days: 0, own: true } as const;
+  const table = [source("short", "short", own), source("fail", "fail", own), source("a", "ok")];
+  assert.deepEqual(run(table).map((l) => [l.id, l.status, l.late]), [["short", "refreshed", false], ["fail", "failed", true], ["a", "refreshed", false]]);
+  assert.equal(JSON.parse(read("short")).rows.length, 10);
+  assert.equal(read("fail"), was);
+  assert.deepEqual(run(table).map((l) => `${l.id} ${l.status}`), ["short unchanged", "fail failed", "a unchanged"]);
+});
+
 test("a source that fails, hangs or comes back wrong is put back, and the next ones still run", (t) => {
   const bad = ["fail", "hang", "short", "version", "text", "gone", "stray"], { root, git, run, read } = repo(t, [...bad, "ok"]), was = read("fail");
   const lines = run([...bad.map((b) => source(b, b, b === "hang" ? { minutes: 0.01 } : {})), source("ok", "ok")]);

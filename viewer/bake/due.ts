@@ -35,6 +35,9 @@ export interface Source {
   mayShrink?: string[]; mayEmpty?: string[];
   /** Whether a file it no longer has may go. */
   mayGo?: (file: string, d: Data) => boolean;
+  /** Made from what we hold, and some of that is not in git: made on every run, as nothing tells whether the last one worked. A small
+   *  term leaves findings out, so its rows are not counted; and a failure is a fault of ours, so it is late at once. */
+  own?: true;
 }
 /** A build from tracked files only, run after a source that changed one of `from`. */
 export interface Derived { id: string; from: string[]; files: string[]; run: string }
@@ -80,6 +83,12 @@ export const SOURCES: Source[] = [
     reads: (d, today) => terms(d, today).map((t) => ({ of: t.name, id: t.id, read: d.has(`enrolment/${t.id}.json`) ? d.read(`enrolment/${t.id}.json`).from.slice(0, 10) : undefined, days: between(today, t.start, 7, 14) ? 1 : undefined })),
     run: (due, today) => due.map((t) => `python3 scripts/fetch_enrolment.py ${t.id} --before ${today}`) },
 
+  // after the terms they are made from; .github/actions/private brings what they read from local/
+  { id: "class_buildings", group: "daily", files: ["class_buildings.json"], days: 0, run: ["python3 scripts/build_class_buildings.py"], minutes: 15, own: true },
+  { id: "course_patterns", group: "daily", files: ["course_patterns.json"], days: 0, run: ["python3 scripts/build_course_patterns.py"], minutes: 15, own: true },
+  { id: "busy", group: "daily", files: ["busy.json"], days: 0, run: ["python3 scripts/build_busy.py"], minutes: 20, own: true },
+  { id: "analysis", group: "daily", files: ["findings/{walks,rooms-and-seats,courses,growth,access-hours}.json"], days: 0, run: ["python3 scripts/build_analysis.py"], minutes: 30, own: true },
+
   { id: "places", group: "map", files: ["osm_pois.json", "places.json"], days: 30, run: ["python3 scripts/osm_places.py", "python3 scripts/fetch_places.py"], minutes: 15,
     reads: (d) => [{ read: credited(d, "places.json").at(-1) }] }, // the newest: the other days are of pages read by hand
   { id: "map_layers", group: "map", files: ["map_layers.json", "amenities.json", "parking.json", "loops.json"], days: 30, minutes: 15,
@@ -99,8 +108,7 @@ export const SOURCES: Source[] = [
     reads: (d) => [{ read: d.read("staff.json").sources.profiles.read }] },
 ];
 
-/** In order: a build comes after those whose files it reads. Not here, as they need files that are only on the owner's PC:
- *  build_busy.py, build_class_buildings.py (local/contacts) and build_course_patterns.py (local/peoplesoft of past terms). */
+/** In order: a build comes after those whose files it reads. */
 export const DERIVED: Derived[] = [
   { id: "building_info", from: ["hours.json", "facilities.json"], files: ["building_info.json"], run: "python3 scripts/build_building_info.py" },
   { id: "history", from: ["building_info.json"], files: ["findings/history.json"], run: "python3 scripts/build_history.py" },
@@ -118,6 +126,7 @@ export const inFiles = (file: string, files: string[]) => files.some((f) => matc
 export interface State { source: Source; why?: string; due: Reading[]; read?: string; age?: number; days: number; late: boolean }
 
 function state(source: Source, d: Data, today: string): State {
+  if (source.own) return { source, due: [], why: "made on every run", days: 0, late: false };
   const f = source.files[0];
   const day = () => { const x = d.read(f); return (x.fetched ?? x.fetchedAt ?? OSM_DAY).slice(0, 10) as string; };
   const readings: Reading[] = !f.includes("*") && !d.has(f) ? [{}] : source.reads?.(d, today) ?? [{ read: day() }];

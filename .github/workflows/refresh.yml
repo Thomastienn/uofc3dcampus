@@ -43,22 +43,38 @@ jobs:
       - run: npm ci
         working-directory: viewer
       - uses: ./.github/actions/private
+        id: private
         with:
           token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           account: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Bake what the derived files are made from
         run: npm run bake
         working-directory: viewer
+      # with a limit of its own, so that what was read by then is still committed
       - name: Read what is due
+        timeout-minutes: 310
         run: node scripts/refresh.ts --group "$GROUP" --report "$RUNNER_TEMP/report.json"
+      # the pack only grows: it was unpacked here before the run added to it
+      - name: Keep the terms read for the next runs
+        if: ${{ !cancelled() && steps.private.outcome == 'success' && env.GROUP == 'daily' }}
+        working-directory: viewer
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$(find ../local/peoplesoft -name 'sections-*.json' -newer ../local/history.tar.zst)" ] || exit 0
+          (cd .. && tar -cf - local/contacts local/peoplesoft/sections-*.json | zstd -19 -T0 -q -f -o "$RUNNER_TEMP/history.tar.zst")
+          npx wrangler kv key put --remote --namespace-id b70203230b874e24b6e7e2ab16d60d4c local/history.tar.zst --path "$RUNNER_TEMP/history.tar.zst"
       - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
         with:
           name: report
           path: ${{ runner.temp }}/report.json
       - name: Commit what changed to its own branch
         id: commit
+        if: ${{ !cancelled() }}
+        # refresh.ts has staged the sources that came through whole, and only those
         run: |
-          git add -A data
           git diff --cached --quiet && exit 0
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Data read again ($GROUP), $(TZ=America/Edmonton date +%F)"
           git push --force origin "HEAD:refs/heads/data/refresh-$GROUP"
