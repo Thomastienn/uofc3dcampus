@@ -74,6 +74,9 @@ export const propMask = new Set<(f: BuiltFloor, x: number, z: number) => boolean
 /** How high the stair with a piece at x, z climbs, for the floors walked in Explore that have one that is not STOREY. Set as propMask is. */
 export const stairRise = new Map<BuiltFloor, (x: number, z: number) => number | undefined>();
 
+/** How much higher than its floor a prop at x, z stands, for the floors walked in Explore that slope. Set as propMask is. */
+export const propLift = new Map<BuiltFloor, (x: number, z: number) => number>();
+
 /** Light from a room's own lamps on the props, beside the sky's: explore.ts sets it inside a building, so they do not go dark at night. 0 on the map. */
 export const roomLight = { value: 0 };
 export const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
@@ -264,7 +267,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
           for (const k of [1, 5, 9, 13]) a[o + k] *= rise / STOREY;
         }
         if (shaft && cut.has(f)) a[o + 5] = WALL_H - 0.02; // under the tops of the walls there
-        a[o + 13] += campus.y(f); // building ground + floor
+        a[o + 13] += campus.y(f) + (propLift.get(f)?.(base[16 * i + 12], base[16 * i + 14]) ?? 0); // building ground + floor
       });
       ims[0].instanceMatrix.needsUpdate = true;
       if (colours) colours.needsUpdate = true;

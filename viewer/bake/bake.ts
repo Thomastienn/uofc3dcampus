@@ -30,7 +30,7 @@ import { drawn } from "../src/route/graphs.ts";
 import { lifts } from "../src/map/places/lifts.ts";
 import { BUILDINGS, matchBookable, type Manual } from "../src/booking/match.ts";
 import { interiorInfos } from "./interiorModels.ts";
-import { findWays, partyWalls, plans } from "./linkPlans.ts";
+import { findWays, partyWalls, plans, sloped } from "./linkPlans.ts";
 import { scanWalls } from "./scanWalls.ts";
 
 const DATA = new URL("../../data/", import.meta.url).pathname;
@@ -172,7 +172,7 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
     const x = layout.buildings[b.id].floors[floor.id];
     const own = x ? authoredProps(floor, x, authored, placeById, models) : { props: [], warnings: [] };
     for (const w of own.warnings) console.warn(`WARNING data/interiors ${w}`);
-    const p = x ? [...floorProps(floor, x, graph, x.y === 0, wells), ...placeProps(floor, x, graph, places), ...own.props] : [];
+    const p = x ? [...floorProps(floor, x, graph, x.y === 0, wells).filter((q) => !(q.kind === "ramp" || q.kind === "steps" && q.treads === 1) || !sloped(floor.id, q.x, q.z)), ...placeProps(floor, x, graph, places), ...own.props] : [];
     if (x) p.push(...roomProps(floor, x, graph, water, p));
     if (x) {
       const u = roomUseProps(floor, x, graph, (label) => {

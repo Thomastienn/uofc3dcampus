@@ -25,7 +25,7 @@ for (const d of doors) {
   if (stop && kind !== "shut") stopped++;
   const list = (v: (r: NonNullable<typeof w>["stretches"][number]) => number) => w?.stretches.map((r) => v(r).toFixed(1)).join(" ") ?? "";
   console.log(`${d.floor} - ${d.to}`.padEnd(22), kind.padEnd(6), list((r) => r.t[1] - r.t[0]).padEnd(12), list((r) => r.far - r.near).padEnd(11), (w?.step.toFixed(1) ?? "").padStart(6),
-    (w?.slope ? ` ${w.slope.steps ? "steps" : "ramp"} ${w.slope.length.toFixed(1)} m in ${(w.slope.on === "here" ? d.floor : d.to).split("/")[0]}` : "").padEnd(18), stop || "ok");
+    (w?.grade ? ` surveyed in ${(w.grade.on === "here" ? d.floor : d.to).split("/")[0]}` : w?.slope ? ` ${w.slope.steps ? "steps" : "ramp"} ${w.slope.length.toFixed(1)} m in ${(w.slope.on === "here" ? d.floor : d.to).split("/")[0]}` : "").padEnd(18), stop || "ok");
 }
 console.log(Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(", "), "-", stopped, "cannot be walked through");
 if (process.argv.includes("--write")) write("doors.json", doors), write("party_walls.json", { ...partyWalls(p), ...scanWalls(p, doors) });

@@ -37,7 +37,7 @@ export function walker(p: ReturnType<typeof plans>, doors: Door[]) {
         y = h;
       }
       if (!crossed) return "never reaches the other floor";
-      if (Math.abs(y - floor(d.to!).y) > 0.02) return "ends off the other floor";
+      if (!way.grade && Math.abs(y - floor(d.to!).y) > 0.02) return "ends off the other floor";
     }
     return null;
   };
