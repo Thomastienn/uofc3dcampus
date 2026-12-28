@@ -69,12 +69,14 @@ test("a building's page opens with what it is, and links the nearest buildings o
   const at = (id: string, lat: number): Building => ({ id, name: `${id} Hall`, floors: [], rooms: {}, at: [lat, -114.13] });
   const all = [at("MS", 51.078), at("SA", 51.080), at("ST", 51.079), at("HSC", 51.0781)];
   const { lead, body } = buildingPage(all[0], facts, { credits: [], rooms: { "MS 1": { type: "CLAS", cap: 40 }, "MS 2": { type: "CLAS", cap: 90 }, "SA 1": { type: "CLAS", cap: 900 } } }, places, all);
-  assert.ok(lead.includes("<b>90 seats</b><span>Largest: MS 2</span>") && lead.includes("<b>2</b><span>classrooms</span>"), lead);
+  assert.ok(lead.includes("<b>90 seats</b><span>Most seats: MS 2</span>") && lead.includes("<b>2</b><span>classrooms</span>"), lead);
   assert.match(body, /\/buildings\/st\/">ST Hall \(ST\)<\/a><\/b><span><\/span><i>110 m<.*\/buildings\/sa\/">SA Hall \(SA\)<\/a><\/b><span><\/span><i>220 m</);
   assert.ok(!body.includes("/buildings/hsc/")); // Foothills
   // the two sources' words for one kind count together, and rooms that tie are all named
   const two = buildingPage(all[0], facts, { credits: [], rooms: { "MS 1": { type: "SMNR", cap: 20 }, "MS 2": { classroom: { roomType: "Seminar", capacity: 20 } } } }, places).lead;
-  assert.ok(two.includes("<b>20 seats</b><span>Largest: MS 1 and MS 2</span>") && two.includes("<b>2</b><span>seminar rooms</span>"), two);
+  const three = buildingPage(all[0], facts, { credits: [], rooms: Object.fromEntries([1, 2, 3].map((n) => [`MS ${n}`, { type: "CLAS", cap: 20 }])) }, places).lead;
+  assert.ok(three.includes("<b>20 seats</b><span>Most seats: 3 rooms</span>"), three);
+  assert.ok(two.includes("<b>20 seats</b><span>Most seats: MS 1 and MS 2</span>") && two.includes("<b>2</b><span>seminar rooms</span>"), two);
 });
 
 test("a building's page says its hours in words only when one row speaks for the whole building and is understood", () => {
@@ -84,6 +86,7 @@ test("a building's page says its hours in words only when one row speaks for the
   assert.ok(at(row).description.includes(say));
   assert.match(at(row).lead, /<b>5:30 to 22:30<\/b><span>Mon to Thu, .*<b>5:30 to 21:00<\/b><span>Fri<.*<b>Card only<\/b><span>Sat and Sun</);
   assert.ok(at({ ...row, regular: "Secured 24Hrs", weekend: "Secured 24Hrs" }).description.includes("Card needed at all hours."));
+  assert.match(at({ ...row, regular: "Secured 24Hrs", weekend: "Secured 24Hrs" }).lead, /<b>Card only<\/b><span>Every day<\/span>/); // on holidays too
   // two doors, one door, a link to it, two cores, a day left out, words not understood: the hours part only
   for (const h of [[row, { ...row, door: "North" }], [{ ...row, door: "North" }], [{ ...row, place: "MS (Link)" }], [{ ...row, regular: "Inner Core M-F 0600-1900\nOuter Core M-F 0600-2200", weekend: "Sat/Sun 0600-1900 (outer core only)" }],
     [{ ...row, weekend: "Sat 0700-1700" }], [{ ...row, regular: "Secured 24Hrs with event exceptions" }]]) {
@@ -134,6 +137,11 @@ test("a lot in a closed area says so on the parking page, with its source, and o
   const shut = at([{ note: "Lot <1> closed", ring: [[x - 1, z - 1], [x + 1, z - 1], [x + 1, z + 1], [x - 1, z + 1], [x - 1, z - 1]] }]);
   assert.ok(shut.body.includes("Closed: Lot &lt;1&gt; closed") && shut.sources.some((c) => c.what === "Construction areas"));
   assert.ok(!at([]).body.includes("Closed: ") && !at([]).sources.some((c) => c.what === "Construction areas"));
+});
+
+test("the parking page opens with each price of the most common hourly and flat rate", () => {
+  const { lead } = parkingPage(read("parking.json"), read("amenities.json"));
+  assert.match(lead, /<b>\$[\d.]+<\/b><span>an hour, hourly lots<.*<b>\$[\d.]+<\/b><span>a day at most, hourly lots<.*<b>\$[\d.]+<\/b><span>a day, Lot .*<b>\$[\d.]+<\/b><span>a day after 5 p\.m\. and on weekends, Lot /);
 });
 
 test("parking lots group by use and rate, most lots first, and a lot the rates page leaves out goes by the university's map", () => {

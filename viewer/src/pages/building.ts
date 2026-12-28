@@ -46,7 +46,7 @@ function kindsSay(known: RoomFacts[], n: number): string {
 /** The room with most seats as a tile, those that tie named or counted; none with one room or no seats. */
 function mostSeats(known: [string, RoomFacts][]): [string, string][] {
   const seats = Math.max(0, ...known.map(([, x]) => capacity(x) ?? 0)), tie = known.filter(([, x]) => capacity(x) === seats).map(([k]) => k);
-  return seats && known.length > 1 ? [[count(seats, "seat"), `Largest: ${tie.length > 2 ? `${tie.length} rooms` : esc(and.format(tie))}`]] : [];
+  return seats && known.length > 1 ? [[count(seats, "seat"), `Most seats: ${tie.length > 2 ? `${tie.length} rooms` : esc(and.format(tie))}`]] : [];
 }
 
 /** A fold for each floor with room numbers. */
@@ -137,7 +137,7 @@ export function buildingPage(b: Building, facts: Facts, rooms: RoomFile, places:
   const is = `${b.name} (${b.id})${also.length ? `, also ${also[0]}` : ""}, ${where || "University of Calgary"}.`, floors = `${count(b.floors.length, "floor plan")}${plans ? " with room numbers" : ""} and directions.`;
   // the four facts asked for most: when it is open, its largest room, food, then what rooms it has
   const facts4 = [
-    ...(week ?? []).map(([d, t], i): [string, string] => [t.replace("card", "Card"), i ? d : `${d}, ${link("#hours", "except holidays")}`]),
+    ...(week ?? []).map(([d, t], i): [string, string] => [t.replace("card", "Card"), t === "card only" || i ? d : `${d}, ${link("#hours", "except holidays")}`]),
     ...mostSeats(known), ...(eat ? [[String(eat), eats.slice(String(eat).length + 1)] as [string, string]] : []),
     ...kindsOf(kinds).map(([k, n]): [string, string] => [String(n), esc(count(n, k).slice(String(n).length + 1))]),
   ].slice(0, 4);
