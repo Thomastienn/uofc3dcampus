@@ -1,16 +1,16 @@
 // What search offers before anything is typed: the topics of the strip on the map and of the grid under the field (Shortcuts.tsx),
 // and what fewer people look for, under More. A topic's hue is the same everywhere it shows.
-import { Accessibility, Armchair, Banknote, Bike, Bus, CalendarCheck, CalendarClock, CalendarDays, Coffee, Droplet, Dumbbell, Footprints, GraduationCap, House, Info, LampDesk, Megaphone, Microwave, Palette, ScrollText, ShoppingBag, Siren, SquareParking, StickyNote, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Users, Utensils, Waves, type LucideIcon } from "lucide-react";
+import { Accessibility, Armchair, Award, Banknote, Bike, BriefcaseBusiness, Bus, CalendarCheck, CalendarClock, CalendarDays, Coffee, Droplet, Dumbbell, Footprints, GraduationCap, House, Info, LampDesk, Megaphone, Microwave, Palette, ScrollText, ShoppingBag, Siren, SquareParking, StickyNote, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Users, Utensils, Waves, type LucideIcon } from "lucide-react";
 import type { Hue } from "../card/Disc";
 
 /** pins: places, each match on the map at once (ShownPanel); ask: a search put in the field; open: a panel. title: the list's, when not the label. */
-export type Topic = { label: string; icon: LucideIcon; hue: Hue; title?: string } & ({ pins: string } | { ask: string } | { open: "nearest" | "dates" | "notices" | "clubs" | "events" | "notes" });
+export type Topic = { label: string; icon: LucideIcon; hue: Hue; title?: string } & ({ pins: string } | { ask: string } | { open: "nearest" | "dates" | "notices" | "clubs" | "events" | "notes" | "programs" | "awards" | "work" });
 
 /** The Study topic's pins, listed best first (ShownPanel). */
 export const STUDY = "study";
 /** The clubs' panel's pins (clubs/ClubsPanel.tsx). */
 export const CLUB = "club";
-/** "staff " and "degree " end in a space: a name, a unit or a field is typed on after it. */
+/** "staff " ends in a space: a name or a unit is typed on after it. */
 export const TOPICS: Topic[] = [
   { label: "Food", pins: "food", icon: Utensils, hue: "orange" },
   { label: "Washrooms", pins: "washroom", icon: Toilet, hue: "purple" },
@@ -26,9 +26,13 @@ export const TOPICS: Topic[] = [
 ];
 /** The strip's (Strip.tsx, and index.html while the app loads). Events has its button among the map's controls (LocateMe.tsx): the strip is for finding a place. */
 export const PILLS = TOPICS.filter((t) => t.label !== "Events");
+/** The first goes above the menu's own Campus section (Shortcuts.tsx). */
 export const MORE: [title: string, Topic[]][] = [
+  ["Studies", [
+    { label: "Programs and degrees", open: "programs", icon: ScrollText, hue: "blue" }, { label: "Scholarships and awards", open: "awards", icon: Award, hue: "pink" },
+    { label: "Co-op and internships", open: "work", icon: BriefcaseBusiness, hue: "teal" },
+  ]],
   ["University", [{ label: "Notices", open: "notices", icon: Megaphone, hue: "orange" }, { label: "Notes people left", open: "notes", icon: StickyNote, hue: "orange" }]],
-  ["Studies", [{ label: "Degrees", ask: "degree ", icon: ScrollText, hue: "blue" }]],
   ["Places", [
     { label: "Gyms", pins: "gym", icon: Dumbbell, hue: "teal" }, { label: "Swimming", pins: "swimming", icon: Waves, hue: "teal" },
     { label: "Shops", pins: "shop", icon: ShoppingBag, hue: "blue" }, { label: "Student services", pins: "service", icon: Info, hue: "purple" },

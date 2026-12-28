@@ -6,11 +6,13 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { MapPinned } from "lucide-react";
 import { Fragment, useDeferredValue, useEffect, useMemo, type RefObject } from "react";
+import { AwardHits, useAwardHits } from "../../awards/AwardHits";
 import { BookHits, useBookHits } from "../../booking/BookHits";
 import { ClubHits, useClubHits } from "../../clubs/ClubHits";
 import { CourseHits, useCourses } from "../../courses/CourseHits";
 import type { CourseRef } from "../../courses/courses";
 import { DegreeHits, useDegreeHits, type OpenDegree } from "../../courses/degrees/DegreeHits";
+import type { Kind as ProgramKind } from "../../courses/degrees/degrees";
 import { DateHits, useDateHits } from "../../dates/DateHits";
 import type { Kind } from "../../dates/list";
 import { EventHits, useEventHits } from "../../events/EventHits";
@@ -25,12 +27,14 @@ import { sendMissed } from "../../report/missed";
 import type { Results } from "../../search";
 import { StaffHits, useStaffHits } from "../../staff/StaffHits";
 import type { Person } from "../../staff/staff";
+import { asksWork } from "../../workterms/list";
+import { WorkHit } from "../../workterms/WorkHit";
 import { size } from "../Header";
 import { actions, hitKey, isSpot, spotName, type Hit, type UIState } from "../store";
 import { aboveSubject, arrange, asksHours, asksKind, failed, norm, nothingMatches, TOP } from "./results";
 
 /** What a result that is no place opens. */
-export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void; onClubs: (q: string) => void }
+export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void; onClubs: (q: string) => void; onPrograms: (k: ProgramKind | null) => void; onAwards: (find: string) => void; onWork: () => void }
 
 const NONE: Results = { maybe: [], hits: [] };
 /** A line over the rows it is for. A Text, as a plain label is cut at the row's end. */
@@ -38,17 +42,17 @@ const Over = ({ text }: { text: string }) => <ListItem label={<Text>{text}</Text
 
 /** Drawn with nothing typed too, showing nothing: it keeps the lists it has read. rows: where the results are; listed: the query they are for;
  *  pending: the query Enter was pressed on before they were. */
-export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCourse, onEvent, onPerson, onDegree, onDates, onNotices, onClubs }: Opens & { s: UIState; q: string; setQ: (q: string) => void; done: () => void; onPick: (h: Hit) => void; rows: RefObject<HTMLDivElement | null>; listed: RefObject<string>; pending: RefObject<string> }) {
+export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCourse, onEvent, onPerson, onDegree, onDates, onNotices, onClubs, onPrograms, onAwards, onWork }: Opens & { s: UIState; q: string; setQ: (q: string) => void; done: () => void; onPick: (h: Hit) => void; rows: RefObject<HTMLDivElement | null>; listed: RefObject<string>; pending: RefObject<string> }) {
   // search scores ~20k rooms (search.ts): the field updates at once, the list when React has time, the first one too
   const dq = useDeferredValue(q, "");
   // deferred too, so a store update while the campus loads does not score the old query again at once
   // nothing typed: null, or each store write would draw this a second time
   const ds = useDeferredValue(norm(q) ? s : null);
   const found = useMemo(() => (norm(dq) ? actions.find(dq) : NONE), [dq, ds]), none = !found.maybe.length && !found.hits.length;
-  const book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq), notices = asksNotices(dq);
+  const book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq), awards = useAwardHits(dq), work = asksWork(dq), notices = asksNotices(dq);
   /** No place has the words, and nothing else was asked for. */
-  const free = none && !events.asked && !dates.asked && !staff.asked && !degrees.first && notices !== "first", clubs = useClubHits(dq, free, s.wording?.vectors), alone = free && !clubs.asked, courses = useCourses(dq, alone, s.wording);
-  const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.hint ? 1 : 0) + degrees.hits.length + (degrees.note ? 1 : 0) + (notices ? 1 : 0) + clubs.hits.length + (clubs.asked ? 1 : 0);
+  const free = none && !events.asked && !dates.asked && !staff.asked && !degrees.first && !awards.asked && !work && notices !== "first", clubs = useClubHits(dq, free, s.wording?.vectors), alone = free && !clubs.asked, courses = useCourses(dq, alone, s.wording);
+  const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.hint ? 1 : 0) + degrees.hits.length + (degrees.note || degrees.browse !== undefined ? 1 : 0) + (awards.asked ? 1 : 0) + (work ? 1 : 0) + (notices ? 1 : 0) + clubs.hits.length + (clubs.asked ? 1 : 0);
   /** Courses match the words as typed, so none is misspelled: "calculus" is no calculator. */
   const spelled = courses.hits.length > 0 && !courses.weak, guesses = alone && !courses.first;
   const guess = useMemo(() => (norm(dq) && guesses && s.wording ? actions.guess(dq, !others, !spelled) : NONE), [dq, found, guesses, s.wording, !others, spelled]);
@@ -85,16 +89,16 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   /** Rooms to book with the seats asked for go first, a few. */
   const booked = seats ? TOP : 0;
   const lists = {
-    courses: <CourseHits {...courses} q={dq} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} />,
+    courses: <CourseHits {...courses} q={dq} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} onPrograms={() => (onPrograms(null), done())} />,
     clubs: <ClubHits {...clubs} onClubs={(c) => (onClubs(c), done())} />,
     staff: <StaffHits hits={staff.hits} hint={staff.hint} onPerson={(p) => (onPerson(p), done())} />,
-    degrees: <DegreeHits {...degrees} onDegree={(d) => (onDegree(d), done())} />,
+    degrees: <DegreeHits {...degrees} onDegree={(d) => (onDegree(d), done())} onPrograms={(k) => (onPrograms(k), done())} />,
     events: <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />,
     dates: <DateHits {...dates} onDates={(k) => (onDates(k), done())} />,
   };
   const at = arrange({
     courses: { asked: courses.first, typed: spelled, meant: courses.meant }, clubs: { asked: clubs.asked, typed: clubs.hits.length > 0 && !clubs.meant, meant: clubs.meant }, staff: { asked: staff.asked, typed: !!staff.whole },
-    degrees: { asked: degrees.first, typed: degrees.hits.length > 0 }, events: { asked: events.asked, typed: events.hits.length > 0 }, dates: { asked: dates.asked, typed: dates.hits.length > 0 },
+    degrees: { asked: degrees.first, typed: degrees.hits.length > 0 || degrees.browse !== undefined }, events: { asked: events.asked, typed: events.hits.length > 0 }, dates: { asked: dates.asked, typed: dates.hits.length > 0 },
   }, { alone: guesses, guess: fit });
   const listsAt = (where: Parameters<typeof at>[0]) => at(where).map((l) => <Fragment key={l}>{lists[l]}</Fragment>);
   const noticeHit = <NoticeHit onNotices={() => (onNotices(), done())} />;
@@ -107,6 +111,8 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
           ) : (
             <List density="balanced">
               {notices === "first" && noticeHit}
+              {awards.asked && <AwardHits {...awards} onAwards={(find) => (onAwards(find), done())} />}
+              {work && <WorkHit onWork={() => (onWork(), done())} />}
               {listsAt("asked")}
               {listsAt("over")}
               <BookHits hits={book.slice(0, booked)} onPick={done} />

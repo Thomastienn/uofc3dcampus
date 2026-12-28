@@ -4,7 +4,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { ScrollText } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Disc } from "../../ui/card/Disc";
-import { asksDegrees, findDegrees, loadPrograms, titleOf, type Program, type ProgramsFile } from "./degrees";
+import { asksDegrees, findDegrees, KINDS, loadPrograms, titleOf, type Kind, type Program, type ProgramsFile } from "./degrees";
 
 /** What App holds of an open degree: its file is in by then, so the card has nothing to wait for. top, list: how far it was scrolled and which of its lists was open, for the way back from a course. */
 export interface OpenDegree { file: ProgramsFile; program: Program; plan: number; year?: number; top?: number; list?: string }
@@ -17,7 +17,9 @@ export function useDegreeHits(q: string): ReturnType<typeof findDegrees> & { fil
   return { ...found, file: file ?? undefined, note: wanted ? (file === null ? "Could not load the degrees. Check your connection." : "Loading the degrees…") : undefined };
 }
 
-export const DegreeHits = ({ hits, file, note, onDegree }: ReturnType<typeof useDegreeHits> & { onDegree: (d: OpenDegree) => void }) => note
+export const DegreeHits = ({ hits, browse, file, note, onDegree, onPrograms }: ReturnType<typeof useDegreeHits> & { onDegree: (d: OpenDegree) => void; onPrograms: (k: Kind | null) => void }) => browse !== undefined
+  ? <ListItem label="Programs and degrees" description={KINDS.find((k) => k.id === browse)?.label ?? "Undergraduate, minors, certificates, master's and doctoral"} startContent={<Disc icon={ScrollText} hue="blue" />} onClick={() => onPrograms(browse)} />
+  : note
   ? <ListItem label={note} startContent={<Disc icon={ScrollText} hue="blue" />} />
   : hits.map((p) => {
     const { field, credential } = titleOf(p.name); // the field in a Text wraps: eight Education degrees differ only at their end

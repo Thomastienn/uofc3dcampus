@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { about, applicationOf, asksAwards, findAwards, FILTERS, isPast, most, pageOf, type Award, type AwardsFile, type Picked } from "./list.ts";
+
+const TODAY = "2026-12-28";
+const awards: Award[] = [
+  { id: "any", name: "Open Bursary", value: "$500", type: ["Bursary"] },
+  { id: "eng", name: "Bridge Scholarship", value: "up to $5500", type: ["Scholarship"], faculties: ["Engineering"], years: ["3rd", "4th"], about: ["For a student who likes concrete"] },
+  { id: "arts", name: "Concrete Poetry Prize", value: "Varies", type: ["Prize"], faculties: ["Arts"], residency: ["Domestic"] },
+  { id: "old", name: "Gone Scholarship", value: "$9,000", type: ["Scholarship"], closes: "2024-04-07" },
+  { id: "ind", name: "Law Bursary", value: "$1,000 - $2,000", type: ["Bursary"], special: ["Indigenous students"] },
+];
+const ids = (q: string, picked: Picked = {}) => findAwards(awards, q, picked, TODAY).map((a) => a.id);
+
+test("every award is listed, the largest first, and those whose day is over last", () => assert.deepEqual(ids(""), ["eng", "ind", "any", "arts", "old"]));
+test("a pick keeps the awards open to all of it, after those that name it", () => {
+  assert.deepEqual(ids("", { faculties: "Engineering" }), ["eng", "ind", "any", "old"]);
+  assert.deepEqual(ids("", { years: "1st" }), ["ind", "any", "arts", "old"]);
+  assert.deepEqual(ids("", { residency: "International", faculties: "Arts" }), ["ind", "any", "old"]);
+});
+test("a type or a group picked lists only its own", () => {
+  assert.deepEqual(ids("", { type: "Bursary" }), ["ind", "any"]);
+  assert.deepEqual(ids("", { special: "Indigenous students" }), ["ind"]);
+});
+test("words find an award by its name first, then by whom it is for", () => {
+  assert.deepEqual(ids("concrete"), ["arts", "eng"]);
+  assert.deepEqual(ids("scholarships for engineering"), ["eng"]);
+});
+test("a search asks for awards by name of the thing", () => {
+  for (const q of ["scholarships", "engineering scholarship", "bursary", "financial aid", "awards"]) assert.equal(asksAwards(q), true, q);
+  for (const q of ["reward", "aid", "financial engineering", "schol"]) assert.equal(asksAwards(q), false, q);
+  assert.deepEqual(about("scholarships for engineering students"), ["engineering"]);
+});
+test("the most an award pays", () => assert.deepEqual(["up to $5500", "$1,000 - $2,000", "Varies", "$1,234.50"].map(most), [5500, 2000, null, 1234.5]));
+test("an award goes with the application that covers it", () => {
+  const all = [{ who: "", name: "Continuing Undergraduate Awards" }, { who: "", name: "Faculty of Law Awards" }], of = (apply?: string) => applicationOf({ ...awards[0], apply }, all)?.name;
+  assert.equal(of("My UCalgary Portal: Continuing Undergraduate Awards"), "Continuing Undergraduate Awards");
+  assert.equal(of("My UCalgary Portal: Law Awards"), "Faculty of Law Awards");
+  assert.equal(of("Undergraduate Nominated - Continuing Students"), undefined);
+  assert.equal(of(), undefined);
+});
+test("the page of an award without an address of its own", () => {
+  assert.equal(pageOf({ ...awards[0], id: "node/3" }), "https://www.ucalgary.ca/node/3");
+  assert.equal(pageOf(awards[0]), "https://www.ucalgary.ca/registrar/awards/any");
+});
+
+test("the file: every value the page uses can be picked, and no award comes twice", () => {
+  const file = JSON.parse(readFileSync(new URL("../../../data/student_awards.json", import.meta.url), "utf8")) as AwardsFile;
+  assert.ok(file.awards.length > 1500);
+  assert.equal(new Set(file.awards.map((a) => a.id)).size, file.awards.length);
+  for (const f of FILTERS) for (const a of file.awards) for (const v of a[f.id] ?? []) assert.ok((f.options as readonly string[]).includes(v), `${a.id}: ${f.id} ${v}`);
+  assert.ok(file.awards.filter((a) => applicationOf(a, file.applications)).length > 500);
+  assert.ok(file.awards.some((a) => isPast(a, "2099-01-01")));
+});

@@ -65,12 +65,12 @@ function Free({ onFree }: { onFree?: () => void }) {
   );
 }
 
-/** q: the search they are for. onSearch: puts a new one in the field. */
-export function CourseHits({ q, hits, more, all, free, pass, onSearch, onCourse }: { q: string; hits: ReturnType<typeof findCourses>["hits"]; more?: number; all?: boolean; free?: boolean; pass?: PassToday; onSearch: (q: string) => void; onCourse: (c: CourseRef) => void }) {
+/** q: the search they are for. onSearch: puts a new one in the field. onPrograms: opens every program. */
+export function CourseHits({ q, hits, more, all, free, pass, onSearch, onCourse, onPrograms }: { q: string; hits: ReturnType<typeof findCourses>["hits"]; more?: number; all?: boolean; free?: boolean; pass?: PassToday; onSearch: (q: string) => void; onCourse: (c: CourseRef) => void; onPrograms: () => void }) {
   return (
     <>
       {all && (free ? <Free /> : <><ClassesNow />
-        <ListItem label="Degree plans, year by year" description="What to take to finish a degree" startContent={<Disc icon={ScrollText} hue="blue" />} onClick={() => onSearch("degree ")} />
+        <ListItem label="Programs and degrees" description="What each degree takes, year by year" startContent={<Disc icon={ScrollText} hue="blue" />} onClick={onPrograms} />
         <PassOffer onOpen={() => onSearch("courses with a study session today")} /><Free onFree={() => onSearch("courses no prerequisites")} /></>)}
       {pass && <PassHits pass={pass} onCourse={onCourse} />}
       {hits.map((h) => "count" in h ? (
