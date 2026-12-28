@@ -4,21 +4,34 @@ import type { Credit } from "../map/places/amenities.ts";
 
 export const SITE = "https://uofcmap.com";
 export const NAME = "UofC Map (unofficial)";
+export const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 /** The picture of a building, residence or artwork by its code (scripts/share-pics.ts). */
 export const picture = (code: string) => `${SITE}/share/${code}.jpg`;
 
-/** path: "/buildings/ms/". body: HTML under the h1. line: the page in one line, for llms.txt. read: the day its newest source was
+/** path: "/buildings/ms/". title, description: what a search result shows, cut past TITLE and SAYS characters: the words people search first, then
+ *  the answer itself, not what the page has. lead: HTML right under the h1, the answer in a line or two and the one button. body: HTML after the picture.
+ *  css: rules only this page needs. line: the page in one line, for llms.txt. read: the day its newest source was
  *  read, YYYY-MM-DD. up: the page above it. pic: its picture, for the page and for chats. about: schema.org facts of what the page is about. */
 export interface Page {
-  path: string; title: string; description: string; h1: string; body: string; line: string; read: string;
+  path: string; title: string; description: string; h1: string; lead: string; body: string; css?: string; line: string; read: string;
   up?: { path: string; name: string }; pic?: string; about?: object; sources: Credit[];
 }
+
+export const TITLE = 60, SAYS = 155;
+/** The first of these that a search result shows whole, fullest first; the last one if none fits. */
+export const fit = (max: number, ...texts: string[]) => texts.find((t) => t.length <= max) ?? texts.at(-1)!;
 
 const ENTITY: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ENTITY[c]);
 export const link = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)}</a>`;
 /** A link into the app: it opens the 3D map, which says nothing a crawler needs beyond the home page. */
 export const mapLink = (q: Record<string, string>, text: string, cls = "") => `<a rel="nofollow"${cls && ` class="${cls}"`} href="${esc(`/?${new URLSearchParams(q)}`)}">${esc(text)}</a>`;
+/** A part that opens on a tap: its name, a few words on what is in it, and the HTML. A search engine reads it closed too. id: for links to it. */
+export const fold = (name: string, what: string, body: string, id = "") => `<details class="fold"${id && ` id="${esc(id)}"`}><summary><span>${esc(name)}</span><small>${esc(what)}</small></summary>${body}</details>`;
+/** Pills that jump to parts of the page. */
+export const jump = (label: string, to: [href: string, text: string][]) => `<nav class="jump" aria-label="${esc(label)}">${to.map(([href, text]) => link(href, text)).join("")}</nav>`;
+/** Rows of one line each: a name, what is said of it, and one short thing at the right. Each cell is HTML. */
+export const rows = (rs: [name: string, about: string, end?: string][]) => `<ul class="rows">${rs.map(([name, about, end]) => `<li><b>${name}</b><span>${about}</span>${end ? `<i>${end}</i>` : ""}</li>`).join("")}</ul>`;
 /** cls: "code" where the first column holds short codes. */
 export const table = (heads: string[], rows: string[][], cls = "") =>
   `<div class="wide"><table${cls && ` class="${cls}"`}><thead><tr>${heads.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -43,7 +56,7 @@ const CSS = `${Object.entries(FONTS).map(([w, f]) => `@font-face{font-family:Fig
 @media(prefers-color-scheme:dark){:root{--bg:#1b1b1b;--card:#1b1b1b;--ink:#fff;--soft:#c6c6c6;--line:#ffffff1a;--link:#f6b5a0;--shadow:inset 0 0 0 1px #ffffff1a;--gray:#303030;--on-gray:#c6c6c6;--orange:#503424;--on-orange:#ff9e55;--purple:#4a2f51;--on-purple:#e496f6;--red:#5b2b28;--on-red:#ff9890}}
 *{box-sizing:border-box}body{margin:0 auto;max-width:56rem;padding:.5rem;background:var(--bg);color:var(--ink);font:400 1rem/1.5 Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:break-word}
 a{color:var(--link);text-underline-offset:.15em}:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}nav{display:flex;gap:.5rem;margin:0 -.5rem;padding:.25rem .5rem .75rem;overflow-x:auto;scrollbar-width:none}header a{flex:none}header a{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:0 .875rem;border-radius:9999px;background:var(--card);box-shadow:var(--shadow);color:var(--ink);font-size:.875rem;text-decoration:none}header .home{padding:0 .5rem;background:none;box-shadow:none;font-size:1.0625rem;font-weight:600}header svg{color:var(--soft)}header a:hover{text-decoration:underline}header [aria-current]{background:var(--gray);font-weight:600}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}header nav{display:flex;gap:.5rem;margin:0 -.5rem;padding:.25rem .5rem .75rem;overflow-x:auto;scrollbar-width:none}header a{flex:none}header a{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:0 .875rem;border-radius:9999px;background:var(--card);box-shadow:var(--shadow);color:var(--ink);font-size:.875rem;text-decoration:none}header .home{padding:0 .5rem;background:none;box-shadow:none;font-size:1.0625rem;font-weight:600}header svg{color:var(--soft)}header a:hover{text-decoration:underline}header [aria-current]{background:var(--gray);font-weight:600}
 main{padding:1rem;border-radius:.75rem;background:var(--card);box-shadow:var(--shadow)}
 .top{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}.disc{flex:none;display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:9999px}
 h1,h2,h3{font-weight:600;text-wrap:balance}h1{margin:0;font-size:1.5rem;line-height:1.25}h2{margin:2rem 0 .5rem;font-size:1.25rem;line-height:1.4}h3{margin:1.5rem 0 .25rem;font-size:1.0625rem}
@@ -54,6 +67,10 @@ td a,.group a,.src a{text-decoration:none}td a:hover,.group a:hover,.src a:hover
 .group{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0 1.5rem;padding:.625rem 0;border-top:1px solid var(--line)}.group h2{margin:0;font-size:1rem;line-height:1.5}.group ul{max-width:none;margin:0;padding:0;list-style:none}.group li{display:grid;grid-template-columns:minmax(0,1fr) 9rem 7.5rem;gap:0 .75rem;padding-bottom:.5rem;font-variant-numeric:tabular-nums}.group li:last-child{padding:0}.group span{color:var(--soft)}.group li span:last-child{text-align:right}
 @media(max-width:40rem){.group{display:block;padding:.75rem 0}.group h2{margin-bottom:.25rem}.group li{grid-template-columns:minmax(0,1fr) auto;padding:.25rem 0}.group li span:first-of-type{grid-area:2/1;font-size:.875rem}.group li:last-child{padding:.25rem 0}td{font-size:.875rem}th:first-child{width:28%}th:nth-child(3){width:24%}}
 @media(pointer:coarse){td a,.group a{display:block;padding:.625rem 0;margin:-.625rem 0}}
+.lead{max-width:60ch;margin:0;font-size:1.0625rem}.lead p{margin:.25rem 0}.lead .act{margin:.75rem 0 .25rem}
+.jump{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}.jump a{display:flex;align-items:center;min-height:2.75rem;padding:0 .875rem;border-radius:9999px;background:var(--gray);color:var(--ink);font-size:.875rem;text-decoration:none}.jump a:hover{text-decoration:underline}
+.fold{border-top:1px solid var(--line)}.fold:last-of-type{border-bottom:1px solid var(--line)}summary{display:flex;align-items:center;gap:.75rem;min-height:3rem;padding:.5rem 0;cursor:pointer;list-style:none;font-weight:600}summary::-webkit-details-marker{display:none}summary small{margin-left:auto;color:var(--soft);font-size:.875rem;font-weight:400;text-align:right}summary::after{content:"";flex:none;width:.5rem;height:.5rem;margin:0 .25rem;border:solid var(--soft);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}[open]>summary::after{transform:translateY(2px) rotate(225deg)}.fold>:last-child{margin-bottom:1rem}
+.rows{max-width:none;margin:0;padding:0;list-style:none;font-variant-numeric:tabular-nums}.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1rem;padding:.625rem 0;border-top:1px solid var(--line)}.rows li:first-child{border:0}.rows b{font-weight:600}.rows a{text-decoration:none}.rows a:hover{text-decoration:underline}.rows span{grid-area:2/1;color:var(--soft);font-size:.875rem}.rows i{grid-area:1/2/3/3;align-self:center;font-style:normal;text-align:right}
 :target{background:var(--gray)}.src,footer,.note{color:var(--soft);font-size:.875rem}footer{padding:.75rem .5rem}`;
 
 /** JSON inside a script tag: "<" escaped, so no data can close it. */
@@ -89,16 +106,16 @@ ${Object.values(FONTS).map((f) => `<link rel="preload" href="${f}" as="font" typ
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 ${ld(crumbs(p))}${p.about ? `\n${ld({ "@context": "https://schema.org", ...p.about })}` : ""}
-<style>${CSS}</style>
+<style>${CSS}${p.css ?? ""}</style>
 </head>
 <body>
 <header><a class="home" href="/"><img src="/icon.svg" width="28" height="28" alt="">${NAME}</a><nav>${NAV.map(([href, text, , icon]) => `<a href="${href}"${href === p.path ? ' aria-current="page"' : ""}>${svg(icon)}${text}</a>`).join("")}</nav></header>
 <main>
 <div class="top">${topic ? `<span class="disc" style="background:var(--${topic[2]});color:var(--on-${topic[2]})">${svg(topic[3])}</span>` : ""}<h1>${esc(p.h1)}</h1></div>
+<div class="lead">${p.lead}</div>
 ${p.pic ? `<img src="${esc(new URL(p.pic).pathname)}" width="1200" height="630" alt="${esc(p.h1)} from above, in 3D">` : ""}
 ${p.body}
-<h2>Sources</h2>
-<ul class="src">${p.sources.map(source).join("")}</ul>
+${fold("Sources", count(p.sources.length, "source"), `<ul class="src">${p.sources.map(source).join("")}</ul>`)}
 </main>
 <footer><p>Student-made project. Not official, not affiliated with or endorsed by the University of Calgary. Check the source before you rely on a fact.</p></footer>
 </body>

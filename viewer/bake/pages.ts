@@ -4,10 +4,12 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSyn
 import { worldToLatLon } from "../src/campus/model.ts";
 import { buildingPage, buildingsPage, type Building } from "../src/pages/building.ts";
 import { llms, robots, sitemap } from "../src/pages/crawl.ts";
+import { datesPage } from "../src/pages/dates.ts";
 import { FONTS, html } from "../src/pages/page.ts";
 import { names } from "../src/pages/packs.ts";
+import { parkingPage } from "../src/pages/parking.ts";
+import { foodPage, studyPage } from "../src/pages/places.ts";
 import { cardsOf, pictured, shareIndex } from "../src/pages/share.ts";
-import { datesPage, foodPage, parkingPage, studyPage } from "../src/pages/topics.ts";
 
 const VIEWER = new URL("..", import.meta.url).pathname, DIST = VIEWER + "dist/";
 const read = (f: string) => JSON.parse(readFileSync(`${VIEWER}../data/${f}`, "utf8"));
