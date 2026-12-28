@@ -23,7 +23,7 @@
         window.first = { worker, files, heard };
       }
     </script>
-    <title>UofC Map (unofficial)</title>
+    <title>UofC Map (unofficial): University of Calgary campus map</title>
     <meta name="description" content="Find any room at the University of Calgary and walk to it. Free 3D campus map with indoor floor plans, directions, building hours, food, study spots and parking. Student-made, not official." />
     <!-- every link into the map (?place, ?b, ?from) is this one page to a search engine; the plain pages (src/pages/) are the ones to list -->
     <link rel="canonical" href="https://uofcmap.com/" />
@@ -64,6 +64,9 @@
       [data-loading]:not([data-plain]) #app > :is(canvas, .labels) { opacity: 0; } /* the map and its tags fade in over the picture */
       [data-loading] .ui-locate { visibility: hidden; } /* no map to turn, zoom and explore yet */
 
+      .about:not(:focus-within) { position: fixed; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .about:focus-within { position: fixed; inset: auto 0 0; z-index: 2; padding: 16px; background: #fff; color: #000; font: 400 14px/20px First, sans-serif; }
+      .about:focus-within * { color: #000; } /* the dark theme makes headings and text white */
       /* dims and blocks the map and its tags; the overlay (.overlay, z-index 1) comes over it, so its search works before this lifts */
       #boot { position: fixed; inset: 0; z-index: 0; color-scheme: light; color: #000; --h: 32px; background: rgb(0 0 0 / 0.45); transition: background-color 500ms cubic-bezier(0.16, 1, 0.3, 1);
         font: 400 14px/20px First, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
@@ -132,19 +135,8 @@
     </picture>
     <div id="app"></div>
     <noscript>
-      <style>#boot, #poster { display: none !important; } html, body { overflow: auto !important; } main { max-width: 70ch; margin: 0 auto; padding: 1rem; font: 400 1rem/1.5 Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }</style>
-      <main>
-        <h1>University of Calgary campus map (unofficial)</h1>
-        <p>A free 3D map of the U of C with indoor floor plans, room search and walking directions between rooms. The map needs JavaScript. These pages do not:</p>
-        <ul>
-          <li><a href="/buildings/">Building codes, addresses, rooms and hours</a></li>
-          <li><a href="/food/">Food and coffee</a></li>
-          <li><a href="/study/">Study spots</a></li>
-          <li><a href="/parking/">Parking lots and rates</a></li>
-          <li><a href="/dates/">Academic dates</a></li>
-        </ul>
-        <p>Student-made project. Not official, not affiliated with or endorsed by the University of Calgary.</p>
-      </main>
+      <p style="padding: 1rem 1rem 0">The map needs JavaScript. The pages below do not.</p>
+      <style>#boot, #poster { display: none !important; } html, body { overflow: auto !important; } main.about { position: static !important; clip-path: none !important; width: auto !important; height: auto !important; max-width: 70ch; margin: 0 auto; padding: 1rem; font: 400 1rem/1.5 Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }</style>
     </noscript>
     <div id="boot">
       <form class="boot-search">
@@ -181,6 +173,19 @@
         form.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) ask(b); });
       }
     </script>
+    <!-- what the page is and the way to its plain pages, for screen readers and search engines, which find no heading or link in the map; it shows when a link in it has the focus -->
+    <main class="about">
+      <h1>University of Calgary campus map (unofficial)</h1>
+      <p>A free 3D map of the U of C with indoor floor plans, room search and walking directions between rooms. The same facts as plain pages:</p>
+      <ul>
+        <li><a href="/buildings/">Building codes, addresses, rooms and hours</a></li>
+        <li><a href="/food/">Food and coffee</a></li>
+        <li><a href="/study/">Study spots</a></li>
+        <li><a href="/parking/">Parking lots and rates</a></li>
+        <li><a href="/dates/">Academic dates</a></li>
+      </ul>
+      <p>Student-made project. Not official, not affiliated with or endorsed by the University of Calgary.</p>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

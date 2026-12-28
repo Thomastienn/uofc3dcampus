@@ -2,7 +2,8 @@
 import type { BuildingFacts, Facts } from "../campus/facts/facts.ts";
 import { printed } from "../campus/facts/hours/hours.ts";
 import { PLANS } from "../campus/facts/placeSources.ts";
-import { capacity, typeLabel, type RoomFacts } from "../campus/facts/roomFacts.ts";
+import { capacity, lower, typeLabel, type RoomFacts } from "../campus/facts/roomFacts.ts";
+import { latLonToWorld } from "../campus/model.ts";
 import { CAMPUSES, MAIN, siteOf } from "../campus/sites.ts";
 import type { Credit } from "../map/places/amenities.ts";
 import { BUILDING_NAMES, BUILDING_UNITS, PLACE_LABELS, type Place, type Places } from "../map/places/places.ts";
@@ -41,7 +42,30 @@ function roomsOf(b: Building, facts: RoomFile["rooms"]): string {
   }).join("");
 }
 
-export function buildingPage(b: Building, facts: Facts, rooms: RoomFile, places: Places): Page {
+/** "The university lists the type or seats of 35 rooms in it, among them 12 classrooms and 9 computer labs. The one with the most seats is MS 569, with 100." */
+function listedSay(id: string, facts: RoomFile["rooms"]): string {
+  const known = Object.entries(facts).filter(([k]) => k.startsWith(`${id} `)), kinds = new Map<string, number>();
+  if (!known.length) return "";
+  for (const [, x] of known) {
+    const kind = lower(typeLabel(x) ?? "").replace(/ \(.*/, "").replace(/ T/, " t");
+    if (kind) kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+  }
+  const top = [...kinds].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, n]) => count(n, k));
+  const [most, x] = known.reduce((a, c) => ((capacity(c[1]) ?? 0) > (capacity(a[1]) ?? 0) ? c : a)), seats = capacity(x);
+  return ` The university lists the type or seats of ${count(known.length, "room")} in it${top.length ? `${kinds.size <= 3 && [...kinds.values()].reduce((a, n) => a + n) === known.length ? ":" : ", among them"} ${new Intl.ListFormat("en-CA").format(top)}` : ""}.${seats && known.length > 1 ? ` The one with the most seats is ${most}, with ${seats}.` : ""}`;
+}
+
+/** The five buildings nearest to b on its campus, with metres from middle to middle in a straight line. */
+function nearest(b: Building, all: Building[]): [Building, number][] {
+  if (!b.at) return [];
+  const [x, z] = latLonToWorld(...b.at);
+  return all.filter((o) => o.at && o.id !== b.id && siteOf(o.id) === siteOf(b.id))
+    .map((o): [Building, number] => { const [ox, oz] = latLonToWorld(...o.at!); return [o, Math.hypot(ox - x, oz - z)]; })
+    .sort((p, q) => p[1] - q[1]).slice(0, 5);
+}
+
+/** all: every building, for the ones near this one. */
+export function buildingPage(b: Building, facts: Facts, rooms: RoomFile, places: Places, all: Building[] = []): Page {
   const f = facts.buildings[b.id], address = addressOf(b.id, f), site = siteOf(b.id) ?? MAIN;
   const also = BUILDING_NAMES[b.id] ?? [], inside = [...(f?.inside ?? []), ...(BUILDING_UNITS[b.id] ?? [])];
   const here = places.places.filter((p) => p.b === b.id), study = here.filter((p) => p.kind === "study"), rest = here.filter((p) => p.kind !== "study" && p.name !== p.type); // not each bench and recycling bin
@@ -59,6 +83,7 @@ export function buildingPage(b: Building, facts: Facts, rooms: RoomFile, places:
   const holidays = f?.hours?.some((h) => h.holiday);
   const hours = f?.hours?.length
     ? `<h2>Building hours</h2>${table(["Entrance", "Regular week", ...(holidays ? ["Holidays"] : [])], f.hours.map((h) => [esc(h.door ?? h.place), esc(printed(h)), ...(holidays ? [esc(h.holiday ?? "Not stated").replaceAll("\n", "<br>")] : [])]))}<p class="note">As Campus Security prints them${facts.hoursUpdated ? `, ${esc(facts.hoursUpdated.replace(/^U/, "u"))}` : ""}. Secured means a card is needed. ${holidays ? "Other holidays may differ" : "Holidays differ"}.</p>` : "";
+  const near = nearest(b, all);
   const placed = (p: Place) => [esc(p.name), esc(p.type ?? PLACE_LABELS[p.kind]), whereSay(p)];
   const used = new Set(rest.map((p) => p.source));
   return {
@@ -66,13 +91,15 @@ export function buildingPage(b: Building, facts: Facts, rooms: RoomFile, places:
     title: `${b.name} (${b.id}), University of Calgary: map, rooms${hours ? ", hours" : ""}`,
     description: `${b.id} is ${b.name}${also.length ? ` (${also[0]})` : ""} at the University of Calgary${address ? `, ${address}` : site === MAIN ? "" : `, ${site}`}. ${count(b.floors.length, "floor plan")}${listed ? `, details of ${count(listed, "room")}` : ""}${hours ? ", building hours" : ""} and directions.`,
     h1: `${b.name} (${b.id})`,
-    body: `${mapLink({ b: b.id }, "Open on the 3D map", "act")}
+    body: `<p>${esc(`${b.name}${also.length ? `, also called ${also.join(" or ")},` : ""} is a University of Calgary building${site === MAIN ? " on the main campus" : ` (${site})`}${address ? `, at ${address}` : ""}. Its code is ${b.id}.${listedSay(b.id, rooms.rooms)}`)}</p>
+${mapLink({ b: b.id }, "Open on the 3D map", "act")}
 <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>
 ${hours}
 ${inside.length ? `<h2>What is inside</h2><ul>${inside.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
 ${rest.length ? `<h2>Food, services and places</h2>${table(["Name", "Kind", "Where"], rest.map(placed))}` : ""}
 ${study.length ? `<p>${esc(count(study.length, "study spot"))} in this building: ${link(`/study/#${b.id}`, "list with seats")}.</p>` : ""}
-${plans ? `<h2>Rooms</h2><p class="note">Room numbers are read off the floor plans. Types and seats are shown where the university lists them.</p>${plans}` : ""}`,
+${plans ? `<h2>Rooms</h2><p class="note">Room numbers are read off the floor plans. Types and seats are shown where the university lists them.</p>${plans}` : ""}
+${near.length ? `<h2>Buildings nearby</h2><p class="note">Metres in a straight line between the middles of the buildings; the walk is longer.</p><ul>${near.map(([o, m]) => `<li>${link(buildingPath(o.id), `${o.name} (${o.id})`)}, ${Math.round(m / 10) * 10} m</li>`).join("")}</ul>` : ""}`,
     line: [address, site === MAIN ? "" : site, also.length ? `also called ${also.join(", ")}` : "", count(b.floors.length, "floor")].filter(Boolean).join("; "),
     read: facts.fetched,
     about: {

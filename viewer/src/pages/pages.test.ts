@@ -13,7 +13,7 @@ const rooms = { credits: [], rooms: { "MS 205": { type: "CLAS", cap: 40 } } };
 const buildings: Building[] = read("campus.json").buildings.map((b: { id: string; names: string[]; floors: Building["floors"] }) =>
   ({ id: b.id, name: b.names[0], floors: b.floors, rooms: b.id === "MS" ? { "MS/F02": ["205", "201V", "208"] } : {} }));
 const pages = [buildingsPage(buildings, facts), foodPage(places, buildings), studyPage(places, buildings), parkingPage(read("parking.json"), read("amenities.json")), datesPage(read("academic_dates.json")),
-  ...buildings.map((b) => buildingPage(b, facts, rooms, places))];
+  ...buildings.map((b) => buildingPage(b, facts, rooms, places, buildings))];
 const page = (path: string) => html(pages.find((p) => p.path === path)!);
 
 test("every link between pages leads to a page, and to a section that is there", () => {
@@ -47,6 +47,21 @@ test("a building's page says its address, hours, rooms with seats and other room
   assert.ok(!ms.includes("201V"));
   assert.ok(page("/buildings/msc/").includes("Mac Hall"));
   assert.ok(isRoom("205A") && isRoom("B12") && !isRoom("200X"));
+});
+
+test("a building's page opens with what it is, and links the nearest buildings on its campus, nearest first", () => {
+  const at = (id: string, lat: number): Building => ({ id, name: `${id} Hall`, floors: [], rooms: {}, at: [lat, -114.13] });
+  const all = [at("MS", 51.078), at("SA", 51.080), at("ST", 51.079), at("HSC", 51.0781)];
+  const { body } = buildingPage(all[0], facts, { credits: [], rooms: { "MS 1": { type: "CLAS", cap: 40 }, "MS 2": { type: "CLAS", cap: 90 }, "SA 1": { type: "CLAS", cap: 900 } } }, places, all);
+  assert.ok(body.includes("The university lists the type or seats of 2 rooms in it: 2 classrooms. The one with the most seats is MS 2, with 90."), body.slice(0, 500));
+  assert.match(body, /\/buildings\/st\/">ST Hall \(ST\)<\/a>, 110 m.*\/buildings\/sa\/">SA Hall \(SA\)<\/a>, 220 m/);
+  assert.ok(!body.includes("/buildings/hsc/")); // Foothills
+});
+
+test("the app's own page links the plain pages outside noscript, where a search engine that runs scripts looks", () => {
+  const app = readFileSync(new URL("../../index.html", import.meta.url), "utf8").replace(/<noscript>.*?<\/noscript>/s, "");
+  for (const p of pages.filter((p) => p.path.split("/").length === 3)) assert.ok(app.includes(`href="${p.path}"`), p.path);
+  assert.ok(app.includes("<h1>University of Calgary campus map"));
 });
 
 test("a building's page shows its picture, to a chat too; a topic's page has none", () => {
