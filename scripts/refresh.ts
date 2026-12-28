@@ -17,7 +17,7 @@ import { dataIn, DERIVED, inFiles, SOURCES, states, type Derived, type Source, t
 import { lost } from "./refresh_check.ts";
 
 /** age, limit: in days, of the data left in place; age null: never read. late: over twice the limit or 10 days past it, whichever is longer. */
-export interface Line { id: string; status: "refreshed" | "unchanged" | "failed"; reason: string; age: number | null; limit: number; late: boolean }
+export interface Line { id: string; status: "refreshed" | "unchanged" | "failed"; why: string; age: number | null; limit: number; late: boolean }
 export interface Report { ran: string; group: string | null; sources: Line[] }
 interface Job { root: string; table: Source[]; derived: Derived[]; group?: string; only?: string[]; today: string; report?: string }
 
@@ -114,7 +114,7 @@ export function refresh({ root, table, derived, group, only, today, report }: Jo
       }
     }
     const left = now();
-    out.sources.push({ id, status, reason, age: left.age ?? null, limit: left.days, late: left.late });
+    out.sources.push({ id, status, why: reason, age: left.age ?? null, limit: left.days, late: left.late });
     console.log(`${id}: ${status}, ${reason}${left.late ? " (LATE)" : ""}`);
     if (report) writeFileSync(report, JSON.stringify(out, null, 1) + "\n");
   }

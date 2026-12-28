@@ -50,9 +50,9 @@ test("a source that fails, hangs or comes back wrong is put back, and the next o
   const bad = ["fail", "hang", "short", "version", "text", "gone", "stray"], { root, git, run, read } = repo(t, [...bad, "ok"]), was = read("fail");
   const lines = run([...bad.map((b) => source(b, b, b === "hang" ? { minutes: 0.01 } : {})), source("ok", "ok")]);
   assert.equal(say(lines), [...bad.map((b) => `${b} failed`), "ok refreshed"].join(", "));
-  assert.deepEqual(lines.map((l) => l.reason.replace(/^node cmd.mjs \w+ \w+: /, "")), ["ValueError: down", "not done after 0.01 minutes", "data/short.json: rows fell from 30 to 10", "data/version.json: its formatVersion went from 1 to 2",
-    lines[4].reason, "data/gone.json is gone", "wrote data/other.json, which is none of its files (viewer/bake/due.ts)", "read 9 days ago, limit 7"]);
-  assert.match(lines[4].reason, /data\/text\.json is no JSON/);
+  assert.deepEqual(lines.map((l) => l.why.replace(/^node cmd.mjs \w+ \w+: /, "")), ["ValueError: down", "not done after 0.01 minutes", "data/short.json: rows fell from 30 to 10", "data/version.json: its formatVersion went from 1 to 2",
+    lines[4].why, "data/gone.json is gone", "wrote data/other.json, which is none of its files (viewer/bake/due.ts)", "read 9 days ago, limit 7"]);
+  assert.match(lines[4].why, /data\/text\.json is no JSON/);
   for (const b of bad) assert.equal(read(b), was, b);
   assert.deepEqual([existsSync(join(root, "data/new.json")), existsSync(join(root, "data/other.json"))], [false, false]);
   assert.equal(git("diff", "--cached", "--name-only"), "data/ok.json\n"); // staged whole, nothing else left behind
@@ -88,7 +88,7 @@ test("a build that depends on a source runs when it changed, and takes it back w
   const derived = [build("good", ["a.json", "b.json"]), build("last", ["good.json"]), build("bad", ["a.json"])];
   const lines = run([source("a", "ok"), source("b", "ok")], { derived });
   assert.equal(say(lines), "a failed, b refreshed");
-  assert.match(lines[0].reason, /build bad: Error: cannot build$/);
+  assert.match(lines[0].why, /build bad: Error: cannot build$/);
   assert.equal(read("a"), was);
   assert.deepEqual(log(), ["ok a", "build good", "build last", "build bad", "ok b", "build good", "build last"]);
   assert.equal(JSON.parse(read("last")).fetched, TODAY);
