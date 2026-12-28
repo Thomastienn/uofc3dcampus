@@ -3,7 +3,7 @@
 // and car park paint), upright.bin (hedges, walls, fences) and stops.bin (the bus stops in plain colours); walks.bin (the paths Explore can start on, src/explore/spawn.ts); what stands and moves on it: data/bin/scenery.bin; the surface
 // one walks on: data/bin/footing.bin; and data/marks.json. Formats: src/map/ground/fills/code.ts, scenery.bin has a header only (src/bin.ts).
 // Reads data/osm_ground.json (scripts/fetch_osm.py ground), trees.json (LiDAR), osm_bus.json (fetch_osm.py bus), lamps.json (street
-// lights OSM lacks, fetch_lamps.py), osm.json, osm_all.json, worksites_manual.json and terrain.json. Run: node bake/ground.ts
+// lights OSM lacks, fetch_lamps.py), osm.json, osm_all.json, worksites_manual.json, amenities.json and terrain.json. Run: node bake/ground.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { binWriter } from "../src/bin.ts";
@@ -17,7 +17,7 @@ import { paved, splitter } from "../src/map/ground/kerb/paved.ts";
 import { BUS_LOOP, STOP_MODELS } from "../src/map/ground/outdoor.ts";
 import { railway } from "../src/map/ground/rail/line.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
-import { bakeOsmGround, MAP_KINDS, project, withSites, type Marks, type Site } from "../src/map/ground/osmGround.ts";
+import { bakeOsmGround, MAP_KINDS, project, sitesNow, withSites, type Marks, type Site } from "../src/map/ground/osmGround.ts";
 import { terrain, type Terrain } from "../src/map/ground/terrain.ts";
 import { glbMeshes } from "./groundFit.ts";
 
@@ -49,10 +49,11 @@ if (existsSync(DATA + "osm_ground.json")) {
   mkdirSync(DATA + "bin", { recursive: true });
   const land = terrain(existsSync(DATA + "terrain.json") ? read("terrain.json") : null);
   const osm = read("osm_ground.json"), all: { at?: number[]; line?: number[][]; tags?: Record<string, string> }[] = existsSync(DATA + "osm_all.json") ? read("osm_all.json").elements : [];
+  const sites = sitesNow(read("worksites_manual.json").sites as Site[], read("amenities.json").closed);
   const doc = withSites({ ...osm, areas: [...osm.areas, BUS_LOOP], props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
     homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring),
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
-    spaces: all.filter((e) => e.line && e.tags?.parking_space === "disabled").map((e) => ({ ring: e.line!, n: Number(e.tags!.capacity) || 1 })) }, read("worksites_manual.json").sites);
+    spaces: all.filter((e) => e.line && e.tags?.parking_space === "disabled").map((e) => ({ ring: e.line!, n: Number(e.tags!.capacity) || 1 })) }, sites);
   const { fills, mouths, paint, upright, heights, trees, treeKinds, cars, marks, props, propY } = bakeOsmGround(doc, land, splitter(paved(doc)));
   const far = (s: { x: number; z: number }) => Math.hypot(s.x, s.z);
   const sq = [...squares(fills, land).values()].sort((a, b) => far(a) - far(b));
@@ -60,7 +61,7 @@ if (existsSync(DATA + "osm_ground.json")) {
   const movers = moverLines(doc, existsSync(DATA + "osm_bus.json") ? read("osm_bus.json").routes : [], signals, cars);
   // for the sites the app draws on closed areas (src/map/works/): the bare earth it has here already, and where buildings stand: OSM's but for
   // those gone from that earth, and every exterior model's
-  const bare = (read("worksites_manual.json").sites as Site[]).flatMap((s) => s.earth.map((r) => ringOf(r.map(project))));
+  const bare = sites.flatMap((s) => s.earth.map((r) => ringOf(r.map(project))));
   const outlines = all.filter((e) => e.line && e.tags?.building).map((e) => ringOf(e.line!.map(project))).filter((r) => !bare.some((b) => inside(r[0], b)));
   const models = readdirSync(ROOT).filter((c) => !c.startsWith("_") && !/^(BR|ART)_/.test(c) && existsSync(`${ROOT}${c}/${c}_lo.glb`)).flatMap((c) => {
     const [x, z] = latLonToWorld(...(JSON.parse(readFileSync(`${ROOT}${c}/meta.json`, "utf8")).centroid_latlon as [number, number]));
