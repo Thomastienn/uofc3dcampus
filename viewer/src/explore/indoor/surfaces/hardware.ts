@@ -42,12 +42,19 @@ export function hardware(group: THREE.Group, f: BuiltFloor, walls: Float32Array,
     bar(x, CEILING - 0.04, z, length, 0.08, 0.22, yaw, 0x949998);
     bar(x, CEILING - 0.085, z, length - 0.04, 0.025, 0.19, yaw, 0xfffef4);
   }
+  // walls that photos show without windows, drawn on the outer wall's own line: no bars on them
+  const whole = all.filter((w) => !w.panes.length && lookOf(rooms, w.space)?.windows);
+  const on = (w: Face, px: number, pz: number) => {
+    const s = (px - w.x) * w.ux + (pz - w.z) * w.uz;
+    return s > 0 && s < w.length && Math.abs((px - w.x) * w.uz - (pz - w.z) * w.ux) < 0.2;
+  };
   if (f.y >= 0) for (let i = shell; i < walls.length; i += 4) {
     const x = walls[i], z = walls[i + 1], dx = walls[i + 2] - x, dz = walls[i + 3] - z;
     const length = Math.hypot(dx, dz), rot = Math.atan2(-dz, dx);
     if (length < 0.2 || cut?.inside(x + dx / 2, z + dz / 2) || tall?.open(i)) continue; // no windows along a void
     const count = Math.ceil(length / 1.8);
     for (let j = 0; j < count; j++) {
+      if (whole.some((w) => on(w, x + dx * (j + 0.5) / count, z + dz * (j + 0.5) / count))) continue;
       const mid = (j + 0.5) / count; // the rails in lengths: one that long cannot follow a floor that slopes part of the way (links/bend.ts)
       bar(x + dx * mid, 1, z + dz * mid, length / count, 0.07, 0.17, rot, 0x727676);
       bar(x + dx * mid, 2.84, z + dz * mid, length / count, 0.05, 0.088, rot, 0x505b60);

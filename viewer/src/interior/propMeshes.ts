@@ -87,14 +87,10 @@ export const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
     .replace("#include <common>", "#include <common>\nuniform float cfRoomLight;")
     // a little stronger from above, so tops and sides still read apart
     .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
-      reflectedLight.directDiffuse *= 1.0 - cfRoomLight;
-      reflectedLight.directSpecular *= 1.0 - cfRoomLight;
-      reflectedLight.indirectSpecular *= 1.0 - cfRoomLight;
-      reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, (0.8 + 0.2 * transformDirectionByInverseViewMatrix(normal, viewMatrix).y) * diffuseColor.rgb, cfRoomLight);`)
-    // inside, colours stay those of the photos, as on the walls: the tone curve makes them darker and stronger
-    .replace("#include <tonemapping_fragment>", `vec3 cfUntoned = gl_FragColor.rgb;
-      #include <tonemapping_fragment>
-      gl_FragColor.rgb = mix(gl_FragColor.rgb, cfUntoned, cfRoomLight);`);
+      vec3 cfRoomLit = (1.0 + 0.2 * transformDirectionByInverseViewMatrix(normal, viewMatrix).y) * diffuseColor.rgb + totalEmissiveRadiance;`)
+    // past the outdoors' film and tone curves (life/light/grade.ts), which make colours darker and stronger: they stay those of the photos
+    .replace("#include <colorspace_fragment>", `gl_FragColor.rgb = mix(gl_FragColor.rgb, cfRoomLit, cfRoomLight);
+      #include <colorspace_fragment>`);
 });
 
 /** `hidden(code)`: the building's exterior model (opaque) is shown, so its props are left out. */
