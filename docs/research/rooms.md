@@ -23,6 +23,14 @@ Data caveats:
   tables). The photos win.
 - Seats per desk (capacity / desk count): about 2 for combination movable, 1 for exam and tablet arm, 6-7 for fixed
   continuous rows.
+- MS 205 is listed with fixed tablet arms, and one photo shows them; two others show rows of loose tables. The tables do not
+  fit between the walking lines from its three doors, so it keeps the chairs.
+
+What each room looks like: all 256 rooms were gone through on 2026-12-28, photo by photo, for the kind and colour of each wall,
+the floor, the ceiling, the lamps, the boards, the tables and the chairs, and where the doors and windows are as seen from the
+seats. 249 are in `data/interiors/looks/<CODE>.json` (`scripts/room_looks.py` says what each field means and checks them), each
+with the photos it was read from and whether the reading is sure. Colours are judged by eye, with the lamps' tint taken out.
+Left out, as no plan has a room of that number: EDC 170D, 171, 172 and 179, PF 2216 and 2275, SS 113, 115 and 117.
 
 Shared pieces:
 - Training table 1.5 x 0.6 x 0.74 (2 seats; 1.8 for 3), light top on grey T-legs. Exam table 0.75 x 0.5, 1 seat.

@@ -48,11 +48,14 @@ Each building has an accent colour, and its halls have their own walls, floor, c
 
 None of it is exact, and part of it is a guess:
 
-- For 13 buildings the kind and colour of the materials come from a photo of a hall or lobby, for 7 from photos of their classrooms (`docs/research/interiors.md`). That all halls of the building look like that spot is a guess. `viewer/src/explore/indoor/surfaces/materials.ts` says which is which.
+- 249 classrooms in 32 buildings look like the photos in UCalgary's Classroom Search Tool: the kind and colour of each wall, the floor, the ceiling, the lamps, the boards, the tables and the chairs, and how the tables stand (`data/interiors/looks/`, `docs/research/rooms.md`). The colours are judged by eye. The number of seats is the listed capacity, and their places are worked out from the plan.
+- For 22 buildings the kind and colour of the halls' materials come from a photo of a hall or lobby, for 5 from photos of their classrooms (`docs/research/interiors.md`). That all halls of the building look like that spot is a guess. `viewer/src/explore/indoor/surfaces/materials.ts` says which is which.
 - The other buildings have the materials of one of five families (brick, wood, concrete, white with pale wood, lab). The family follows the year and the outside of the building (`data/building_info.json`, `models/<CODE>`) and also sets the windows and door frames of every building. A building not in the table gets the wood family.
 - The accent is picked by hand to keep neighbours apart (`palette.ts`).
 - The plans mark no windows. A wall has them where only the outer wall lies behind it, at most 1.5 m thick, on floors at or above the ground floor. Washrooms, shafts and lifts have none, nor do rooms over 200 m² (theatres and gyms) outside the white family. Their size and spacing follow the family. The exterior models are not asked, so a wall that is blank outside can have a window inside.
 - The ground floors of Social Sciences and the Education Classroom Block have one large space without a number. It is drawn as a corridor.
+
+The graphics setting counts inside too. On Very low the walls, floors and ceilings are plain colours, with no lamps and no furniture. Low and Medium add the textures, the furniture and the shade of the lamps. High adds floors that shine and soft shade in the corners and under the furniture. A change of the setting builds the floor again where one stands.
 
 ### Seats in the halls
 

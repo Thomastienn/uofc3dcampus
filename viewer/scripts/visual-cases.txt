@@ -144,3 +144,8 @@ door-tags-KNA ?dev&quality=high&time=13:00&date=07-15&weather=20#cam=-170.9,68.6
 slope-tunnel-MH ?explore&place=MH+103Z&quality=low&time=13:00&date=07-15&weather=20 the tunnel to Science B had windows, and over a short steep ramp one saw through its roof to the ground above; it is level and closed in, no daylight
 slope-SB ?explore&place=SB+108Z&quality=low&time=13:00&date=07-15&weather=20 the way up from that tunnel: the whole corridor slopes, no ramp and no gap along its walls or at its top
 slope-ICT ?explore&place=ICT+107Z&quality=low&time=13:00&date=07-15&weather=20 a ramp of 6 m took up all 2.7 m to Engineering, and grey ramp slabs lay between the terraces; the floor itself slopes, 33 m long
+room-CHE12-low ?explore&place=CHE+12&quality=verylow&time=13:00&date=07-15&weather=20 Very low drew the inside as richly as High; plain colours, no lamps, no furniture
+room-CHE12-high ?explore&place=CHE+12&quality=high&time=13:00&date=07-15&weather=20 olive carpet and black chairs, where the photos show a grey floor, beige walls and red chairs; no black corners
+room-MS205-high ?explore&place=MS+205&quality=high&time=13:00&date=07-15&weather=20 the same guess as every other room; grey walls, brick at the back and on the left, pale vinyl, black chairs
+room-SB146-high ?explore&place=SB+146&quality=high&time=13:00&date=07-15&weather=20 the same; green side walls
+hall-MSC-high ?explore=MSC&quality=high&time=13:00&date=07-15&weather=20 the hall was flat beside the outdoors; soft shade in the corners, floors that shine
