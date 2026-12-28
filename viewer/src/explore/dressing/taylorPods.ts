@@ -148,18 +148,18 @@ export const POUFS: [number, number, number, number, number][] = [
   [-15.4, 9.2, 1.0, 0.7, 0x1c8fe0], [-14.2, 9.2, 1.0, 0.7, 0x6e7378],
 ];
 
-function floorThings(s: Parts) {
+function floorThings(s: Parts, furnished: boolean) {
   for (const [u, n] of COLUMNS) ubox(s, BRONZE, u - 0.17, n - 0.17, u + 0.17, n + 0.17, 0, TOP);
-  for (const [u, n, a, b, c] of POUFS) {
+  if (furnished) for (const [u, n, a, b, c] of POUFS) {
     ubox(s, c, u - a / 2, n - b / 2, u + a / 2, n + b / 2, 0.06, 0.4);
     ubox(s, 0x555a5e, u - a / 2 + 0.1, n - b / 2 + 0.1, u + a / 2 - 0.1, n + b / 2 - 0.1, 0, 0.06);
   }
 }
 
-export function podsAndFurniture(s: Parts, g: Parts) {
+export function podsAndFurniture(s: Parts, g: Parts, furnished: boolean) {
   pods(s, g);
   bridges(s);
-  floorThings(s);
+  floorThings(s, furnished);
 }
 
 /** Outlines the walker on floor 01 cannot enter. */

@@ -105,7 +105,7 @@ export const library: Dressing = {
   ],
   replaces: (x, z) => COLUMNS.some((c) => Math.hypot(c.x - x, c.z - z) < 0.6),
   lamps: (x, z, level) => !level && under([x, z]),
-  draw(s, g, level) {
+  draw(s, g, level, _, furnished) {
     glassWall(s, g);
     flat(s, CHARCOAL, [ROOM_151], 0.025);
     for (const c of COLUMNS) {
@@ -114,14 +114,17 @@ export const library: Dressing = {
       else if (c.f02) column(s, c.x, c.z, level, level + 3.2, c.r);
     }
     if (level) {
+      if (!furnished) return;
       for (const it of F01_ITEMS) if (inside([it[1], it[2]], VOID)) drawItem(s, it, 0);
       for (const it of F02_ITEMS) drawItem(s, it, level);
       return;
     }
     flat(s, GREEN_GREY, [ROOM_150], 0.025);
     carpetTiles(s, ROOM_150, 0.03);
-    for (const it of F01_ITEMS) drawItem(s, it, 0);
-    cafe(s);
+    if (furnished) {
+      for (const it of F01_ITEMS) drawItem(s, it, 0);
+      cafe(s);
+    }
     ceiling(s);
   },
 };

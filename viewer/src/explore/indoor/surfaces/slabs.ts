@@ -7,11 +7,16 @@ import { triangulate } from "../../../geometry.ts";
 import type { Cut } from "../../hall/plan.ts";
 import type { Steps } from "../../../paced.ts";
 import type { Fixture } from "../lighting";
+import { within } from "../nearby.ts";
+import type { CeilingKind, FloorKind } from "../../../interior/roomUse/looks.ts";
 import { triangles as cutTriangles, without } from "../../stairs/wells.ts";
 import { kindOf, type Face } from "./faces.ts";
-import { BAY, finishes } from "./textures/finishes.ts";
+import { lookOf, type Style } from "./looks.ts";
+import { BAY, finishes, flats } from "./textures/finishes.ts";
 import { look, mix } from "./palette.ts";
 import { occlusion } from "./textures/shade.ts";
+import { whiteCeiling, whiteFloor } from "./textures/white.ts";
+import { shine } from "./shine.ts";
 
 export const CEILING = 3.2;
 /** Metres a space's floor runs on under its walls. The slab must lie under all of it: the space writes no depth, and what is drawn later shows through. */
@@ -88,8 +93,14 @@ export function bands(all: Face[]): Point[][] {
   });
 }
 
-export function* slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Float32Array, plan: ReturnType<typeof slabPlan>, lights: Fixture[], cut?: Cut, gone?: Gone): Steps<void> {
-  const { x, z, span, angle } = plan, building = f.id.split("/")[0], maps = finishes(building), { accent, frame } = look(building);
+/** The light map takes from a surface everywhere but under a lamp: this gives it back on the whole, as an eye used to the room does. */
+export const EXPOSED = 1.22;
+/** The light of the storey (shade.ts), and where on it a point of the plan is. */
+export interface LightMap { map: THREE.Texture; at(x: number, z: number): Point }
+
+export function* slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Float32Array, plan: ReturnType<typeof slabPlan>, lights: Fixture[], holes: Point[][], { finish, rooms }: Style, cut?: Cut, gone?: Gone): Steps<LightMap | undefined> {
+  const { x, z, span, angle } = plan, building = f.id.split("/")[0], maps = finish === "plain" ? null : finishes(building), flat = flats(building), { accent, frame, floor: hard } = look(building);
+  const at = (px: number, pz: number): Point => [(px - x) / span, 1 - (pz - z) / span];
   const cos = Math.cos(angle), sin = Math.sin(angle);
   /** `parts`: triangles, their colour and the size of the pattern on them. */
   function geometry(parts: { triangles: Point[][]; color?: string; scale?: number }[], holes = gone?.floor) {
@@ -100,7 +111,7 @@ export function* slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Fl
         const dx = px - x, dz = pz - z;
         pos.push(px, 0, pz);
         uv.push((dx * cos + dz * sin) / BAY / scale, (dz * cos - dx * sin) / BAY / scale);
-        shade.push(dx / span, 1 - dz / span);
+        shade.push(...at(px, pz));
         color.push(tint.r, tint.g, tint.b);
       }
     }
@@ -112,37 +123,60 @@ export function* slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Fl
     return g;
   }
   yield;
-  const aoMap = yield* occlusion(walls, x, z, span, lights);
+  const aoMap = maps && (yield* occlusion(walls, x, z, span, lights));
   yield;
   // The hall's drawing replaces the floor under the court and the ceiling over the open hall (clip boxes, as walkClip's doorway).
-  function slab(g: THREE.BufferGeometry, y: number, map: THREE.Texture, aoMapIntensity: number, away?: THREE.Plane[]) {
-    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, aoMap, aoMapIntensity, vertexColors: true, side: THREE.DoubleSide,
+  function slab(g: THREE.BufferGeometry, y: number, map: THREE.Texture | null | undefined, aoMapIntensity: number, away?: THREE.Plane[], kind?: string) {
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: map ?? null, color: aoMap ? new THREE.Color().setScalar(EXPOSED) : 0xffffff, aoMap, aoMapIntensity, vertexColors: true, side: THREE.DoubleSide,
       clippingPlanes: away ?? null, clipIntersection: true }));
+    if (finish === "lit" && kind) shine(mesh.material, kind, CEILING - y, span);
     mesh.position.y = y;
     group.add(mesh);
     return mesh;
   }
   const spaces = (f.areas ?? []).filter((a) => a.kind);
   // Between the spaces (a doorway) the floor is a dark threshold. Traced plans are too rough for that.
-  const base = slab(geometry([{ triangles: plan.triangles, color: spaces.length && !plan.surround.length ? mix(frame, "#8a8a86", 0.4) : undefined }]), 0.005, maps.corridor, 1, cut?.floor);
+  const base = slab(geometry([{ triangles: plan.triangles, color: spaces.length && !plan.surround.length ? mix(frame, "#8a8a86", 0.4) : maps ? undefined : flat.corridor }]), 0.005, maps?.corridor, 1, cut?.floor);
   base.renderOrder = -4;
   yield;
   // The spaces lie flat on each other: drawn larger first (corridors, then the rooms on them) without depth, right after the slab that has it.
   const lay = (kinds: (Area["kind"])[], tint: (a: Area) => { color?: string; scale?: number }) => spaces.filter((a) => kinds.includes(kindOf(a))).reverse()
     .map((a) => ({ triangles: triangulate([grown(a.ring, UNDER)]), ...tint(a) }));
   let order = base.renderOrder;
-  for (const { map, parts } of [
-    { map: maps.corridor, parts: [...lay(["corridor", "unknown"], () => ({})), { triangles: bands(all), color: mix(accent, "#8a8a86", 0.2) }] },
-    { map: maps.room, parts: lay(["room"], () => ({})) },
-    { map: maps.tile, parts: lay(["stair", "washroom", "elevator"], (a) => a.kind === "washroom" ? {} : { color: mix(accent, "#6d7175", 0.5), scale: 4 }) },
+  /** Rooms whose `part` photos show, by its kind. */
+  const seen = <K extends "floor" | "ceiling">(part: K) => {
+    const by = new Map<string, { a: Area; color: string }[]>();
+    for (const a of spaces) {
+      const s = kindOf(a) === "room" ? lookOf(rooms, a)?.[part] : undefined;
+      if (s) by.set(s.kind, [...by.get(s.kind) ?? [], { a, color: s.color }]);
+    }
+    return [...by].map(([kind, list]) => ({ kind, parts: list.map(({ a, color }) => ({ triangles: triangulate([grown(a.ring, UNDER)]), color })) }));
+  };
+  for (const { map, parts, kind } of [
+    { map: maps?.corridor, kind: hard.kind as string | undefined, parts: [...lay(["corridor", "unknown"], () => maps ? {} : { color: flat.corridor }), { triangles: bands(all), color: mix(accent, "#8a8a86", 0.2) }] },
+    { map: maps?.room, kind: undefined, parts: lay(["room"], () => maps ? {} : { color: flat.room }) },
+    ...seen("floor").map(({ kind, parts }) => ({ map: maps && whiteFloor(kind as FloorKind), kind, parts })),
+    { map: maps?.tile, kind: "tile", parts: lay(["stair", "washroom", "elevator"], (a) => a.kind === "washroom" ? maps ? {} : { color: flat.tile } : { color: mix(accent, "#6d7175", 0.5), scale: 4 }) },
   ]) {
     yield;
-    order++;
+    order += 0.25;
     if (!parts.some((p) => p.triangles.length)) continue;
-    const mesh = slab(geometry(parts), 0.015, map, 1, cut?.floor);
+    const mesh = slab(geometry(parts), 0.015, map, 1, cut?.floor, kind);
     mesh.material.depthWrite = false;
     mesh.renderOrder = order;
   }
   yield;
-  slab(geometry([{ triangles: plan.ceiling }], gone?.ceiling), CEILING, maps.ceiling, 0.58, cut?.ceiling);
+  const top = slab(geometry([{ triangles: plan.ceiling, color: maps ? undefined : flat.ceiling }], gone?.ceiling), CEILING, maps?.ceiling, 0.58, cut?.ceiling);
+  top.renderOrder = -2;
+  const open = holes.map((h) => within(h));
+  for (const { kind, parts } of seen("ceiling")) {
+    yield;
+    // none over a room that is open to the floor above
+    const under = parts.filter(({ triangles }) => !triangles.some((t) => open.some((has) => has((t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3))));
+    if (!under.length) continue;
+    const mesh = slab(geometry(under, gone?.ceiling), CEILING - 0.01, maps && whiteCeiling(kind as CeilingKind), 0.58, cut?.ceiling);
+    mesh.material.depthWrite = false;
+    mesh.renderOrder = -1;
+  }
+  return aoMap ? { map: aoMap, at } : undefined;
 }

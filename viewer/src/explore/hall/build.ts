@@ -9,8 +9,8 @@ import { FOOT_FLOOR } from "./plan";
 import { bandText, eastFace, northWall, northWest } from "./walls";
 import { flights, west } from "./west";
 
-/** `level`: height of the floor being walked above floor 01, so the hall keeps its absolute heights. */
-export function buildHall(level: number) {
+/** `level`: height of the floor being walked above floor 01, so the hall keeps its absolute heights. `furnished`: with its seats. */
+export function buildHall(level: number, furnished = true) {
   const s = new Parts(), g = new Parts(), under = new Parts(), up = [4, 8].map(() => new Parts());
   court(s, g, under);
   northWall(s, under);
@@ -28,7 +28,7 @@ export function buildHall(level: number) {
   group.add(
     solid(s), ...standIn.map(([, m]) => m),
     g.mesh(new THREE.MeshBasicMaterial({ color: 0xa9cdd2, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide })),
-    seats(), bandText(),
+    ...furnished ? [seats()] : [], bandText(),
   );
   return {
     group,

@@ -92,9 +92,9 @@ export const taylor: Dressing = {
   replaces: (x, z, level) => inRect(un([x, z]), [0, 13.9, 16.2, 19.2]) || inRect(un([x, z]), [-10, -4.4, 8.4, 10.2]) ||
     level === 4 && PODS.some(({ neck }) => inRect(un([x, z]), neck, 0.5)),
   lamps: (x, z) => inside([x, z], AMPHITHEATRE) || UNDERSIDES.some((q) => inside(un([x, z]), q)),
-  draw(s, g) {
+  draw(s, g, _, __, furnished) {
     floor(s);
-    podsAndFurniture(s, g);
+    podsAndFurniture(s, g, furnished);
     stairsAndAmphitheatre(s, g);
     north(s, g);
     storefront(s, g);

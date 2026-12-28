@@ -55,3 +55,20 @@ test("a wall under steps ends at them, and one clear of them stays one piece", (
   assert.deepEqual(heads([5, 0], [8, 0], 0, 3.2, top), [3.2, 3.2]);
   assert.equal(heads([0, 0], [3, 0], 2.2, 3.2, top)[0], 2.2, "never under its own foot");
 });
+
+test("Very low draws a floor in plain colours: no texture, no light map, no lamps, but the doors and the colours of its rooms", () => {
+  const f: BuiltFloor = { ...floor(), walls: new Float32Array([0, 0, 10, 0, 10, 0, 10, 6, 10, 6, 0, 6, 0, 6, 0, 0]), shell: 16,
+    areas: [{ kind: "room", label: "203", ring: [[0, 0], [10, 0], [10, 6], [0, 6]] }] } as unknown as BuiltFloor;
+  const rooms = { "203": { faces: [0, -1] as [number, number], walls: { all: { kind: "paint" as const, color: "#ff0000" } }, floor: { kind: "carpet" as const, color: "#00ff00" } } };
+  const lamp = { x: 5, z: 3, length: 1.2, yaw: 0 };
+  const decor = atOnce(decorate(f, { nodes: [], edges: [] }, [lamp], undefined, undefined, [], undefined, undefined, undefined, { finish: "plain", rooms }));
+  const meshes: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[] = [];
+  f.group.traverse((o) => { if (o instanceof THREE.Mesh) meshes.push(o as never); });
+  assert.ok(meshes.length > 2);
+  for (const { material } of meshes) assert.ok(!material.map && !material.aoMap);
+  assert.ok(!meshes.some((m) => m instanceof THREE.InstancedMesh), "no lamps");
+  const has = (r: number, g: number) => meshes.some(({ geometry: { attributes: { color } } }) => color && Array.from({ length: color.count }, (_, i) => i).some((i) => (color.getX(i) > 0.5) === !!r && (color.getY(i) > 0.5) === !!g && color.getZ(i) < 0.01));
+  assert.ok(has(1, 0), "red walls");
+  assert.ok(has(0, 1), "green floor");
+  decor.dispose();
+});

@@ -24,6 +24,7 @@ export const STOREY = 4; // m, stair rise at explode 1 (floor heights come from 
 const centredBox = new THREE.BoxGeometry(1, 1, 1);
 const unitBox = centredBox.clone().translate(0, 0.5, 0); // origin at the bottom centre
 const GUARD = 1.07; // m, guard height around a void (REFERENCE.md 4)
+const SEAT_C = "#5f6b78";
 const SEAT = 0.54; // m, seat centres along a seating row (REFERENCE.md 10)
 type Parts = [THREE.BufferGeometry, THREE.Material][];
 /** Lecture seat on a pedestal, facing -z (rows rise along +z, away from the stage). */
@@ -36,7 +37,7 @@ const lambert = (color: number, o: THREE.MeshLambertMaterialParameters = {}): TH
 /** Procedural kinds, instanced like the glbs; colours from models/_interior/REFERENCE.md. */
 const PARTS: Record<string, Parts> = {
   tier: [[unitBox, lambert(0x8e9196)]],
-  seat: [[seat, lambert(0x5f6b78)]],
+  seat: [[seat, lambert(0xffffff)]], // in the colour photos show, else SEAT_C
   shaft: [[unitBox, lambert(0xa8a8a3)]],
   guard: [[unitBox, lambert(0x9fc4c8, { transparent: true, opacity: 0.3, depthWrite: false })]],
   cap: [[unitBox, lambert(0xb5b8ba)]],
@@ -77,7 +78,8 @@ export const stairRise = new Map<BuiltFloor, (x: number, z: number) => number | 
 /** How much higher than its floor a prop at x, z stands, for the floors walked in Explore that slope. Set as propMask is. */
 export const propLift = new Map<BuiltFloor, (x: number, z: number) => number>();
 
-/** Light from a room's own lamps on the props, beside the sky's: explore.ts sets it inside a building, so they do not go dark at night. 0 on the map. */
+/** 1 while one walks inside: the props are lit by the rooms' own lamps then, as bright as the walls (explore/indoor/surfaces), day and night,
+ * and not by the sun and sky, which know no roof. 0 on the map. */
 export const roomLight = { value: 0 };
 export const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
   s.uniforms.cfRoomLight = roomLight;
@@ -85,7 +87,10 @@ export const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
     .replace("#include <common>", "#include <common>\nuniform float cfRoomLight;")
     // a little stronger from above, so tops and sides still read apart
     .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
-      reflectedLight.indirectDiffuse += cfRoomLight * (0.8 + 0.2 * transformDirectionByInverseViewMatrix(normal, viewMatrix).y) * diffuseColor.rgb;`);
+      reflectedLight.directDiffuse *= 1.0 - cfRoomLight;
+      reflectedLight.directSpecular *= 1.0 - cfRoomLight;
+      reflectedLight.indirectSpecular *= 1.0 - cfRoomLight;
+      reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, (0.8 + 0.2 * transformDirectionByInverseViewMatrix(normal, viewMatrix).y) * diffuseColor.rgb, cfRoomLight);`);
 });
 
 /** `hidden(code)`: the building's exterior model (opaque) is shown, so its props are left out. */
@@ -188,7 +193,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
           if (y > 0) put("tier", x, 0, z, rot, w, y, d); // a step from the floor up to its row
           for (let i = 0; i < n; i++) {
             const o = (i - (n - 1) / 2) * SEAT;
-            put("seat", x + Math.cos(rot) * o, y, z - Math.sin(rot) * o, rot);
+            put("seat", x + Math.cos(rot) * o, y, z - Math.sin(rot) * o, rot, 1, 1, 1, p.c ?? SEAT_C);
           }
         } else if (p.kind === "pillar") put(p.round ? "pillar_round" : "pillar_square", x, 0, z, rot, w, SHELL_H, d);
         // door.glb's leaf is centred 0.048 m off its frame line: move it across the (zero-thickness) wall so both sides see it (0.04, not 0.048, keeps the lite glass off the wall plane)

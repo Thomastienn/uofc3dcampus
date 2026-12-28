@@ -30,8 +30,8 @@ export interface Dressing {
   replaces?(x: number, z: number, level: number): boolean;
   /** Whether it has its own lamps at x, z, so the plain ceiling bars go. */
   lamps?(x: number, z: number, level: number): boolean;
-  /** Solid and glass faces, world metres, heights above floor 01. `level`: the floor walked. `holes`: the stairwells open in a floor. */
-  draw(solid: Parts, glass: Parts, level: number, holes: (floor: string) => Point[][]): void;
+  /** Solid and glass faces, world metres, heights above floor 01. `level`: the floor walked. `holes`: the stairwells open in a floor. `furnished`: with its furniture (not on Very low). */
+  draw(solid: Parts, glass: Parts, level: number, holes: (floor: string) => Point[][], furnished: boolean): void;
 }
 
 const DRESSINGS: Record<string, Dressing> = { TFDL: library, MSC: foodCourt, TI: taylor };
@@ -64,9 +64,9 @@ export function dress(b: Built, f: BuiltFloor, all: Tall[], d = DRESSINGS[b.id])
     glazed: alongPieces(shown.walls ?? new Float32Array(), on(f.id, "glass")),
     replaces: (x: number, z: number) => !!d.replaces?.(x, z, level),
     lit: (x: number, z: number) => !d.lamps?.(x, z, level),
-    build(holes: (floor: string) => Point[][]) {
+    build(holes: (floor: string) => Point[][], furnished = true) {
       const solid = new Parts(), glass = new Parts();
-      d.draw(solid, glass, level, holes);
+      d.draw(solid, glass, level, holes, furnished);
       const meshes = [
         solid.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })),
         glass.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide })),

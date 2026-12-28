@@ -22,6 +22,7 @@ import { portals, shaft } from "../links/portal";
 import { bend, lift } from "../links/bend";
 import { linkAt, shutDoors } from "../links/shut";
 import { opened, outerWalls, shellStart, type Opening } from "./walking/partitions";
+import type { Style } from "./surfaces/looks";
 import { readyFinishes } from "./surfaces/textures/finishes";
 import { CEILING } from "./surfaces/slabs";
 import { shafts } from "../stairs/shaft";
@@ -47,8 +48,8 @@ function isolate(b: Built, f: BuiltFloor, show: boolean) {
  *  ENG floor 01 is walked through the Engineering hall (explore/hall) instead of the plan's closed rooms 122 and 135.
  *  Other halls keep the plan and are dressed on it (explore/dressing).
  *  Built in steps (paced.ts), and in the scene only with the last one: a build given up half way leaves nothing behind.
- *  `passed`: openings to cut besides the links' own. `party`: its outer walls with another building right behind, a scan's walls that stand in one (data/party_walls.json). `doors`: the floor's own, `name(code)`: what a link's sign says, `use(room)`: what a room's sign says under its number. `wells`: the building's stairs, to walk on; without them they are scenery. */
-export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: ReturnType<typeof walkClip>, lights: Fixture[], spaces: Tall[], doors: Door[], name: (code: string) => string, use: (room: string) => string | undefined, passed: Opening[] = [], party: number[] = [], wells: Well[] = []) {
+ *  `passed`: openings to cut besides the links' own. `party`: its outer walls with another building right behind, a scan's walls that stand in one (data/party_walls.json). `doors`: the floor's own, `name(code)`: what a link's sign says, `use(room)`: what a room's sign says under its number. `wells`: the building's stairs, to walk on; without them they are scenery. `style`: how it is drawn; `plain` leaves out the lamps, the textures and the halls' furniture. */
+export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: ReturnType<typeof walkClip>, lights: Fixture[], spaces: Tall[], doors: Door[], name: (code: string) => string, use: (room: string) => string | undefined, passed: Opening[] = [], party: number[] = [], wells: Well[] = [], style: Style = { finish: "painted", rooms: {} }) {
   const level = HALL_LEVELS[f.id], cut = level != null && f.walls ? hallCut(f.id) : null;
   const parts = new THREE.Group(), dressed = dress(b, { ...f, group: parts }, spaces); // `parts`: what is built, until the last step
   // The walked copy of floor 01: the plan's walls with the hall opened, and its rooms part of the open floor. The floor itself is not touched.
@@ -63,7 +64,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const thresholds = doors.filter((d) => !open(d)).map((d) => (d.to && wallSide(nav, d, walls, shell)) || indoorSide(nav, d));
   const links = thresholds.filter((t) => t.door.to).map((t) => linkAt(t, name(t.door.to!.split("/")[0]), walls, shell, nav.world));
   const gaps = [...links.map((l) => l.gap), ...through.flatMap(openings), ...passed];
-  yield* readyFinishes(b.id);
+  if (style.finish !== "plain") yield* readyFinishes(b.id);
   const portal = portals(through, ways.map((w) => name(w.door.to!.split("/")[0])), b.id), shut = shutDoors(links);
   yield;
   const stairs = storey(wells, f.id), taken = gone(through);
@@ -81,14 +82,14 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const outerGaps = [...through.flatMap(endings), ...mouths(shown.areas, box)], left = opened(walls, shell, gaps, outerGaps);
   const framed = dressed ? { ...graph, nodes: graph.nodes.filter((n) => n.floorId !== f.id || n.kind !== "door" || !dressed.replaces(...n.point)) } : graph;
   yield;
-  const from = parts.children.length, hall = cut && buildHall(f.y), undress = dressed?.build((id) => holesIn(wells, id)), dressing = parts.children.slice(from);
+  const from = parts.children.length, hall = cut && buildHall(f.y, style.finish !== "plain"), undress = dressed?.build((id) => holesIn(wells, id), style.finish !== "plain"), dressing = parts.children.slice(from);
   yield;
   const where = whereabouts(own, graph, nav.world);
   yield;
   const decor = decorate(shown, framed,lights.filter(lit), cut ?? undefined, { holes: tall?.holes ?? [], open: (i) => none(i) || !!wide.solid(i), solid: blind(left, (i) => (none(i) ? 0 : spread.solid(i))), past }, gaps, {
     where: { code: b.id, name: b.name, level: f.level }, use, exits: doors.filter((d) => !d.to && !ways.some((w) => bars(w, d))),
     links: [...links.map((l) => ({ name: l.name, at: l, inner: l.t.door.inner })), ...ways.map(({ door, way }) => ({ name: name(door.to!.split("/")[0]), at: way, inner: door.inner }))],
-  }, holes, outerGaps);
+  }, holes, outerGaps, style);
   // Its last step hides the plain floor's walls. What that floor shows is read right before: the map may change it between two steps.
   let before = new Map<THREE.Object3D, boolean>(), made = { done: false } as ReturnType<typeof decor.next>;
   while (!made.done) {
@@ -150,7 +151,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   show(true);
   return {
     show, join, among, ways, stairs,
-    b, f, shown, nav, where, thresholds, portal, start: { x: 0, z: 0, bearing: 0 }, location: locationOf(b, f),
+    b, f, shown, finish: style.finish, nav, where, thresholds, portal, start: { x: 0, z: 0, bearing: 0 }, location: locationOf(b, f),
     /** Whether p is where this scan ends in the next building (atEnd), but for the ways there: those have their own line. */
     ends: (p: { x: number; z: number }) => atEnd(box, past, p) && !through.some((w) => inWay(w, p.x, p.z)),
     pit: [...cut ? [cut.ground] : [], ...tall?.pit ?? []],

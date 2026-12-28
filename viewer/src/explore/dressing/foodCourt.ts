@@ -108,12 +108,12 @@ export const foodCourt: Dressing = {
   spaces: (all) => [...all, hollow(F02, 8, DOME, []), hollow(F02, 8, WELL, [])],
   obstacles: (level) => level === FLOOR ? [...COLUMNS.map(([x, z]) => [[x - 0.3, z - 0.3], [x + 0.3, z - 0.3], [x + 0.3, z + 0.3], [x - 0.3, z + 0.3]] as P[]), ...hallObstacles(), ...stairObstacles()] : [],
   replaces: (x, z, level) => level === FLOOR && (COLUMNS.some((c) => near(x, z, c, 0.3)) || onStair(x, z)),
-  draw(s, g, level, holes) {
+  draw(s, g, level, holes, furnished) {
     tiles(s, holes(F02));
     columns(s);
     ceiling(s);
     highWalls(s, g);
-    drawTables(s, level === FLOOR);
+    if (furnished) drawTables(s, level === FLOOR);
     drawStair(s, g);
     if (level === FLOOR) flat(s, 0xf3f6ff, [DOME], 7.97, false); // the skylight over the tree
   },

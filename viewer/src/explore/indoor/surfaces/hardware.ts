@@ -9,12 +9,14 @@ import type { Tall } from "./decor.ts";
 import type { DoorSet } from "./doorSets.ts";
 import type { Face } from "./faces.ts";
 import { accent, look } from "./palette.ts";
+import { lookOf, type Style } from "./looks.ts";
+import { within } from "../nearby.ts";
 import { CEILING } from "./slabs.ts";
 
 /** One box: its centre, size, turn about the up axis and colour. */
 type Bar = (x: number, y: number, z: number, w: number, h: number, d: number, yaw: number, color: number) => void;
 
-export function hardware(group: THREE.Group, f: BuiltFloor, walls: Float32Array, shell: number, lights: Fixture[], all: Face[], doors: DoorSet[], cut?: Cut, tall?: Tall) {
+export function hardware(group: THREE.Group, f: BuiltFloor, walls: Float32Array, shell: number, lights: Fixture[], all: Face[], doors: DoorSet[], { finish, rooms }: Style, cut?: Cut, tall?: Tall) {
   const pieces: THREE.Matrix4[] = [], colors: THREE.Color[] = [];
   const m = new THREE.Object3D();
   const bar: Bar = (x, y, z, w, h, d, yaw, color) => {
@@ -25,7 +27,18 @@ export function hardware(group: THREE.Group, f: BuiltFloor, walls: Float32Array,
     pieces.push(m.matrix.clone());
     colors.push(new THREE.Color(color));
   };
-  for (const { x, z, length, yaw } of lights) {
+  const lamps = (f.areas ?? []).flatMap((a) => { const kind = lookOf(rooms, a)?.lamps; return kind ? [{ kind, has: within(a.ring) }] : []; });
+  if (finish !== "plain") for (const { x, z, length, yaw } of lights) {
+    const kind = lamps.find((r) => r.has(x, z))?.kind;
+    if (kind === "panels") { // set into the ceiling
+      bar(x, CEILING - 0.015, z, 1.24, 0.03, 0.64, yaw, 0xc9cccb);
+      bar(x, CEILING - 0.025, z, 1.18, 0.03, 0.58, yaw, 0xfffef4);
+      continue;
+    }
+    if (kind === "spots") {
+      for (const s of [-1, 0, 1]) bar(x + s * length / 2 * Math.cos(yaw), CEILING - 0.015, z - s * length / 2 * Math.sin(yaw), 0.18, 0.03, 0.18, yaw, 0xfffef4);
+      continue;
+    }
     bar(x, CEILING - 0.04, z, length, 0.08, 0.22, yaw, 0x949998);
     bar(x, CEILING - 0.085, z, length - 0.04, 0.025, 0.19, yaw, 0xfffef4);
   }

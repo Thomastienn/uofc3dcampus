@@ -58,7 +58,7 @@ test("obstacles do not overlap each other, nor the glass and rail lines of their
 test("no tile lies over the stairwell down to floor 01", () => {
   const hole: P[] = [[-121, -24], [-117, -26.3], [-116.4, -25.2], [-120.4, -22.9]], over = (holes: P[][]) => {
     const s = new Parts();
-    foodCourt.draw(s, new Parts(), 4, () => holes);
+    foodCourt.draw(s, new Parts(), 4, () => holes, true);
     let n = 0;
     for (let i = 0; i < s.pos.length; i += 9) {
       const at = [0, 3, 6].map((k): P => [s.pos[i + k], s.pos[i + k + 2]]);
