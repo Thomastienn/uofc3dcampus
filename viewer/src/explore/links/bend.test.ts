@@ -50,3 +50,10 @@ test("each surveyed slope starts and ends where OpenStreetMap has it, and is no 
     assert.ok(Math.abs(a - b) / Math.hypot(to[0] - from[0], to[1] - from[1]) < 1 / 9.9, `${floors} is too steep`);
   }
 });
+
+test("lines the plan draws across a surveyed slope are no ramps there; those in the rooms beside it and on other floors stay", async () => {
+  const { sloped } = await import("../../../bake/linkPlans.ts");
+  assert.ok(sloped("ICT/F01", -64, -257.6), "half way between ICT and ENA");
+  assert.ok(!sloped("ICT/F01", -65, -253.7), "4 m beside it");
+  assert.ok(!sloped("ICT/F02", -64, -257.6));
+});
