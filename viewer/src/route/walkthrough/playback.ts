@@ -10,7 +10,7 @@ import { EYE } from "../../camera/walkView";
 import type { walkClip } from "../../interior/walkClip";
 import type { Stage } from "../../stage";
 import { ui, type View } from "../../ui/store";
-import { screenRotation } from "../../map/location/heading";
+import { screenRotation, sizeSprite } from "../../map/location/heading";
 import { setIndoors } from "../../life/hooks";
 import { walkInside } from "./inside";
 import type { minimap } from "./minimap";
@@ -47,10 +47,12 @@ function previewMarker(yaw: () => number) {
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, sizeAttenuation: false }));
-  s.scale.setScalar(0.03); // of the view height at fov 45: the puck about 18 px across on a 900 px tall view
   s.renderOrder = 11; // over the route line
   // yaw faces (-sin, -cos) in x, z, so its compass heading is -yaw; re-aimed every frame as the camera orbits
-  s.onBeforeRender = (_r, _s, camera) => (s.material.rotation = screenRotation(camera, s.position, THREE.MathUtils.radToDeg(-yaw())));
+  s.onBeforeRender = (_r, _s, camera) => {
+    sizeSprite(s, camera, 0.03); // the puck about 18 px across on a 900 px tall view
+    s.material.rotation = screenRotation(camera, s.position, THREE.MathUtils.radToDeg(-yaw()));
+  };
   return s;
 }
 

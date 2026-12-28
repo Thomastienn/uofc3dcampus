@@ -2,7 +2,7 @@
 // for its accuracy, and the locate-me action.
 import * as THREE from "three";
 import { fakeFix, forget, inBox, located, OFF_CAMPUS, onLocated, position, watchGps, watching, type Box, type Position } from "./gps";
-import { screenRotation, steady, watchHeading } from "./heading";
+import { screenRotation, sizeSprite, steady, watchHeading } from "./heading";
 import { stopSensors } from "./sensors";
 import { ui } from "../../ui/store";
 
@@ -25,7 +25,7 @@ function blueDot() {
   const map = new THREE.CanvasTexture(dot);
   map.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, sizeAttenuation: false }));
-  s.scale.setScalar(0.018); // of the view height at fov 45: about 20 px across
+  s.onBeforeRender = (_r, _s, camera) => sizeSprite(s, camera, 0.018); // about 20 px across
   s.renderOrder = 11; // over the route line
   return s;
 }
@@ -44,7 +44,7 @@ function beam() {
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, sizeAttenuation: false }));
-  s.scale.setScalar(0.05);
+  s.onBeforeRender = (_r, _s, camera) => sizeSprite(s, camera, 0.05);
   s.renderOrder = 10; // under the dot
   s.visible = false; // until a compass heading comes in
   return s;

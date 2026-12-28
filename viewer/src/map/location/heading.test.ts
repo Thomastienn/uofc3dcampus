@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import * as THREE from "three";
-import { headingOf, locateTap, screenRotation, steady } from "./heading.ts";
+import { flat, flatten } from "../../camera/flat.ts";
+import { headingOf, locateTap, screenRotation, sizeSprite, steady } from "./heading.ts";
 
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
 
@@ -80,4 +81,24 @@ test("steady: a turn whose last reading comes too soon after the one before stil
   s.reset();
   s.read(44);
   assert.equal(seen.at(-1)!.deg, 44); // after a reset any reading counts
+});
+
+test("sizeSprite: the dot takes as much of the flat 2D map as of the 3D one, near or far", () => {
+  const share = (t: number, high: number) => {
+    const cam = new THREE.PerspectiveCamera(45, 1, 1, 5000), dot = new THREE.Sprite();
+    cam.position.set(0, high, 0);
+    cam.up.set(0, 0, -1);
+    cam.lookAt(0, 0, 0);
+    cam.updateMatrixWorld();
+    Object.assign(flat, { t, d: high });
+    flatten(cam);
+    dot.updateMatrixWorld();
+    sizeSprite(dot, cam, 0.018);
+    flat.t = 0;
+    const e = cam.projectionMatrix.elements;
+    return (dot.scale.x * e[5]) / (t ? high : 1); // three scales by the depth itself in a perspective view
+  };
+  near(share(1, 200), share(0, 200));
+  near(share(1, 2000), share(0, 2000));
+  near(share(0.5, 200), share(0, 200));
 });

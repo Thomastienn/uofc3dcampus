@@ -29,6 +29,14 @@ export function screenRotation(camera: THREE.Camera, at: THREE.Vector3, deg: num
   return Math.atan2(-(b.x - a.x) * aspect, b.y - a.y);
 }
 
+/** Keeps a sprite with no size attenuation at `size` (of the view height at fov 45), from its onBeforeRender: three does so only in a perspective
+ *  view, and on the flat 2D map (camera/flat.ts) would draw it that many metres wide, too small to see. */
+export function sizeSprite(s: THREE.Sprite, camera: THREE.Camera, size: number) {
+  const e = camera.projectionMatrix.elements;
+  s.scale.setScalar(e[11] === -1 ? size : size * (e[11] * s.getWorldPosition(a).applyMatrix4(camera.matrixWorldInverse).z + e[15]));
+  s.updateMatrixWorld();
+}
+
 /** Degrees between two headings. */
 const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
 /** Degrees a compass wobbles in a hand held still, at most: less than this is no turn. */
