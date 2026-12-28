@@ -206,7 +206,7 @@ def open_terms(offered, held, today):
 def retire(today):
     for path in sorted(OUT.glob("*.json")):
         doc = json.loads(path.read_text())
-        if last_day(doc["sections"]) < today:
+        if "" < last_day(doc["sections"]) < today:  # "": no dates yet
             add_offered(doc, doc["sections"])
             for folder in (OUT, OUT.parent / "enrolment", OUT.parent / "seats"):
                 (folder / path.name).unlink(missing_ok=True)
@@ -233,6 +233,9 @@ def main():
         assert term in terms, f"term {term} not offered; offered: {terms}"
         fetched = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
         rows, split = fetch_term(term, subjects, numbers)
+        if every and len(rows) <= 300:  # half a term would read as "not offered" for the rest; one held stays as it was, and its age tells
+            print(f"{term} {terms[term]}: only {len(rows)} sections, left for a later run")
+            continue
         assert len(rows) > 300, f"only {len(rows)} sections for {term}"
         RAW.mkdir(parents=True, exist_ok=True)
         OUT.mkdir(parents=True, exist_ok=True)

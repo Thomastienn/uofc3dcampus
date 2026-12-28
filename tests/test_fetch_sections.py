@@ -80,6 +80,28 @@ def test_a_term_that_is_over_leaves_only_its_courses(tmp_path, monkeypatch):
     assert json.loads(fs.OFFERED.read_text())["terms"] == {"2267": {"name": "T", "fetchedAt": "2026-12-10T00:00", "courses": {"CPSC": ["217"]}}}
 
 
+def test_open_leaves_a_term_that_is_not_posted_yet_and_reads_the_others(tmp_path, monkeypatch):
+    form = "".join(f'<option value="{t}">{t} - {n}<' for t, n in (("2271", "Winter 2027"), ("2273", "Spring 2027"), ("2275", "Summer 2027"), ("2277", "Fall 2027")))
+    form += "".join(f'<option value="{s}">{s}-' for s in ("A" * n for n in range(1, 102)))
+    def rows(n, dates): return [{"subject": "CPSC", "number": str(i), "classNbr": str(i), "meetings": [dates]} for i in range(n)]
+    ahead = {"to": "2999-01-01"}
+    posted = {"2271": rows(400, ahead), "2273": [], "2275": rows(300, ahead), "2277": rows(400, {"time": "TBA"})}
+    monkeypatch.setattr(fs, "Search", lambda: type("Stub", (), {"form": form})())
+    monkeypatch.setattr(fs, "fetch_term", lambda term, *_: (posted[term], []))
+    monkeypatch.setattr(sys, "argv", ["fetch_sections.py", "--open"])
+    (tmp_path / "sections").mkdir()
+    (tmp_path / "courses.json").write_text('{"courses": []}')
+    for name, path in (("RAW", "raw"), ("OUT", "sections"), ("OFFERED", "offered.json"), ("CATALOG", "courses.json")):
+        monkeypatch.setattr(fs, name, tmp_path / path)
+    (tmp_path / "sections/2271.json").write_text(json.dumps({"sections": rows(1, ahead)}))
+    fs.main()
+    assert {p.stem: len(json.loads(p.read_text())["sections"]) for p in fs.OUT.glob("*.json")} == {"2271": 400, "2277": 400}
+    assert not fs.OFFERED.exists()  # neither the empty term nor the one with no dates yet is filed as over
+    posted["2271"] = rows(9, ahead)
+    fs.main()
+    assert len(json.loads((fs.OUT / "2271.json").read_text())["sections"]) == 400  # what was held stays
+
+
 def test_fetch_term_stops_on_a_course_over_the_cap(monkeypatch):
     monkeypatch.setattr(fs, "search", capped([], lambda n: None))
     with pytest.raises(AssertionError, match="CPSC 457"):
