@@ -111,6 +111,23 @@ test("by name a source runs before its day, with what it needs; it does not run 
   assert.throws(() => run([source("a", "ok")], { only: ["x"] }), /no source x/);
 });
 
+test("a field that goes blank in many rows is a loss, one that few had or that got a new name is not", () => {
+  const rows = (n: number, more: (i: number) => object) => ({ x: Array.from({ length: n }, (_, id) => ({ id, ...more(id) })) });
+  const check = (a: unknown, b: unknown, may = {}) => lost(a, b, "2027-01-15", may), full = rows(100, () => ({ enrolled: 5 }));
+  for (const blank of [null, "", []]) assert.equal(check(full, rows(100, () => ({ enrolled: blank }))), "x[].enrolled is filled in 0% of the rows, it was in 100%");
+  assert.match(check(full, rows(100, () => ({})))!, /enrolled is filled in 0%/);
+  assert.equal(check(full, rows(100, (i) => ({ enrolled: i % 2 ? 0 : false }))), undefined);
+  assert.equal(check(full, rows(100, (i) => ({ enrolled: i < 70 ? 5 : null }))), undefined);
+  assert.match(check(full, rows(100, (i) => ({ enrolled: i < 69 ? 5 : null })))!, /filled in 69%/);
+  assert.equal(check(rows(100, (i) => ({ note: i < 9 ? "n" : "" })), rows(100, () => ({ note: "" }))), undefined);
+  assert.equal(check(rows(19, () => ({ a: 1 })), rows(19, () => ({ a: null }))), undefined);
+  assert.equal(check(rows(40, () => ({ "Easter Weekend Hours": "Closed" })), rows(40, () => ({ "Holiday Hours": "Closed" }))), undefined);
+  assert.match(check(rows(40, () => ({ a: 1 })), rows(40, () => ({ a: null, b: 1 })))!, /\.a is filled in 0%/);
+  for (const may of [{ mayEmpty: ["enrolled"] }, { mayShrink: ["enrolled"] }, { mayShrink: ["x"] }]) assert.equal(check(full, rows(100, () => ({ enrolled: null })), may), undefined);
+  const map = (v: unknown) => Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`k${i}`, { at: v }]));
+  assert.match(check(map("a"), map(""))!, /^the file\.\*\.at|^\.\*\.at/);
+});
+
 test("what a file may lose: rows of a past term that are gone altogether, lists the table lets go, numbers", () => {
   const rows = (term: string, n: number) => Array.from({ length: n }, () => ({ term, url: "u" }));
   const check = (a: unknown, b: unknown, may = {}) => lost(a, b, "2027-01-15", may);
