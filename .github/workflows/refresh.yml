@@ -157,7 +157,7 @@ jobs:
           name: report
       - run: |
           [ -f report.json ] || echo '{"sources":[]}' > report.json
-          failed=$(jq -r 'to_entries[] | select(.value.result == "failure") | "- The step `\(.key)` failed."' <<<"$JOBS")
+          failed=$(jq -r 'to_entries[] | select(.value.result | IN("failure", "cancelled")) | "- The step `\(.key)` failed or ran out of time."' <<<"$JOBS")
           late=$(jq -r '.sources[] | select(.late) | "- `\(.id)` was last read \(.age) days ago: \(.why)"' report.json)
           title="Data refresh needs a look: $GROUP"
           issue=$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
