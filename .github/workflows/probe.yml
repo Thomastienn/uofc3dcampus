@@ -1,0 +1,61 @@
+name: Probe the sources
+# Temporary: which public servers answer GitHub's runners. Removed before the merge.
+on:
+  push:
+    branches: [feat/auto-refresh]
+    paths: [.github/workflows/probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        run:
+          - python3 scripts/fetch_sections.py 2271
+          - python3 scripts/fetch_enrolment.py 2271
+          - python3 scripts/fetch_dining.py
+          - python3 scripts/fetch_outlines.py
+          - python3 scripts/fetch_courses.py
+          - python3 scripts/fetch_programs.py
+          - python3 scripts/fetch_bookable.py
+          - python3 scripts/fetch_hours.py
+          - python3 scripts/fetch_facilities.py
+          - python3 scripts/fetch_map_layers.py
+          - python3 scripts/fetch_amenities.py
+          - python3 scripts/fetch_parking.py
+          - python3 scripts/fetch_pass.py
+          - python3 scripts/fetch_places.py
+          - python3 -I scripts/fetch_transit_timetable.py
+          - python3 scripts/fetch_osm.py bus
+          - python3 scripts/fetch_osm.py
+          - python3 scripts/fetch_staff.py /tmp/staff
+          - python3 scripts/fetch_instructor_offices.py /tmp/staff
+          - python3 scripts/fetch_student_awards.py
+          - python3 scripts/fetch_past_outlines.py
+          - node scripts/fetch_academic_dates.ts
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/ultra/**
+            !/models/**
+            !/city/**
+      - uses: ./.github/actions/setup
+        with:
+          graph: "false"
+      - run: sudo apt-get install -y -q poppler-utils >/dev/null
+      - name: Run it for 8 minutes at most (124 is the time limit, not a refusal)
+        run: |
+          set +e
+          timeout 480 ${{ matrix.run }} > /tmp/out 2>&1; code=$?
+          echo "PROBE exit=$code :: ${{ matrix.run }}"
+          tail -n 6 /tmp/out | cut -c1-300
+          git status --short | head -20; git diff --stat | tail -8
+          [ $code = 0 ] || [ $code = 124 ]
