@@ -334,6 +334,15 @@ bind({
     gps.locate();
     track.start();
   },
+  locateOff: () => {
+    if (ui.get().headingUp) top.compass();
+    if (meet.tracking()) meet.stop(); // or the others would see them stand where they were
+    gps.off();
+    track.stop();
+    follow.reset();
+    const { walk } = ui.get();
+    if (walk?.live) ui.set({ walk: { ...walk, live: false } }); // the route stays, to play from here on; Locate me goes on with it
+  },
   findMe: () => (gps.locate(false), track.start()),
   imHere: (place) => (void track.here(place), gps.locate()), // the place first, for locate() to centre on; both in the tap, for the prompts
   record: track.record,

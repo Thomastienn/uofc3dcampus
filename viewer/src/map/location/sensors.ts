@@ -19,6 +19,9 @@ export function checkSensors() {
   for (const s of all) if (s.life !== "off") become(s, awake() ? "on" : "paused");
 }
 
+/** Location is turned off: only a new tap starts any of them again. */
+export const stopSensors = () => all.forEach((s) => become(s, "off"));
+
 /** From now on a hidden page pauses them, unless it `need`s them. */
 export function pauseHidden(need: () => boolean) {
   needed = need;

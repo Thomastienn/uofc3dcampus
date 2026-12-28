@@ -1,8 +1,9 @@
 // "You are here": the blue position dot at the GPS fix (at the dead-reckoned or "I'm here" spot, when there is one), a disc
 // for its accuracy, and the locate-me action.
 import * as THREE from "three";
-import { fakeFix, inBox, located, OFF_CAMPUS, onLocated, position, watchGps, watching, type Box, type Position } from "./gps";
+import { fakeFix, forget, inBox, located, OFF_CAMPUS, onLocated, position, watchGps, watching, type Box, type Position } from "./gps";
 import { screenRotation, steady, watchHeading } from "./heading";
+import { stopSensors } from "./sensors";
 import { ui } from "../../ui/store";
 
 const BLUE = "#1d4ed8"; // walker blue (DESIGN.md): position only, never a control
@@ -153,6 +154,17 @@ export function locator(d: Scene) {
         const p = located();
         if (p?.reckoned) show(p); // no GPS, but an "I'm here" says where the user is: that counts, and clears the message
       });
+    },
+    /** Location off: GPS, compass and motion stop, the dot goes. locate() starts it all again. */
+    off() {
+      stopSensors();
+      forget();
+      calm.reset();
+      heading = null;
+      arrow.visible = centre = false;
+      here.removeFromParent();
+      gps({ on: false, fixed: false, msg: "", raw: "", floor: "", track: "" });
+      d.redraw();
     },
     /** ?dev: put the fix at world x, z (shift-click on the map) to try the app as if standing there. */
     fake(x: number, z: number, floorLevel: number | null) {

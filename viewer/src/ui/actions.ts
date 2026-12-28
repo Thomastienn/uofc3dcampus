@@ -101,6 +101,8 @@ export interface Actions {
   setView(v: View): void;
   /** Start GPS (from a tap) and centre on the position; again to recentre, or, once centred, to turn the map with the phone and back to north up. */
   locate(): void;
+  /** Stop GPS, the compass and the motion sensors, and all that follows them: the map turning with the phone, the walk along a route, sharing in Meet. */
+  locateOff(): void;
   /** Follow the position without moving the map to it (from a tap, for the permission). */
   findMe(): void;
   /** "I'm here" on a place with an exact spot (poi.ts exactSpot): the user's position, and floor when known, start there (map/location/floorWatch.ts). */

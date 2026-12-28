@@ -102,6 +102,8 @@ export function watchGps(onError: (msg: string) => void) {
   gps.start();
 }
 export const watching = () => gps.started() || faked;
+/** Location is turned off: where the user was is no longer known. */
+export const forget = () => ((last = spot = null), (faked = false));
 
 /** ?dev: a made-up fix at world x, z, as if the browser had sent it; floorLevel as iOS would give it (floorTrack.ts levelOf). */
 export function fakeFix(x: number, z: number, floorLevel: number | null = null, accuracy = 5) {
