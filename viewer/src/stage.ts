@@ -285,7 +285,6 @@ export function stage(app: HTMLElement) {
         tick(ms / 1000);
         lastFrame = now;
         if (warming) return void probe?.end(false);
-        // Interiors bake contact shading into the floor: no extra scene pass for ambient occlusion while walking a storey.
         // `out`: the outdoors shows, from there or through the windows; a basement skips its motion and shadow refits.
         const { explore } = ui.get(), indoor = !!explore?.indoor, out = !indoor || ground.visible, eye = explore ? camera.position : controls.target;
         // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading; it is today's main campus only, from outside, and Scenery off is the map alone
@@ -302,7 +301,7 @@ export function stage(app: HTMLElement) {
         }
         const slowable = !real && (graphics.now.motion || graphics.now.lighting); // not Very low and Low, nor Ultra's city, which draws itself
         if (fewer && !(slowable && soft.at(now))) redraw(); // at rest: every pixel again
-        if (!dirty) return void ((rendered = false), real ? city!.refine() : live || fewer || frame.refine(graphics.now.lighting && !indoor), probe?.end(false));
+        if (!dirty) return void ((rendered = false), real ? city!.refine() : live || fewer || frame.refine(graphics.now.lighting), probe?.end(false));
         if (!moves && out) for (const f of motion) f(sceneT, 0);
         // the gap since the last frame times it only if that frame rendered too; shadow redraws and plan renders are skipped
         const timed = moved && rendered && !renderer.shadowMap.needsUpdate && !ui.get().loading;
@@ -314,9 +313,10 @@ export function stage(app: HTMLElement) {
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender();
         frame.keep(!real && graphics.now.lighting, slowable);
+        frame.indoors(indoor);
         scene.updateMatrixWorld();
         if (real) city!.draw();
-        else frame.render(graphics.now.lighting && !indoor, fewer, asked);
+        else frame.render(graphics.now.lighting, fewer, asked);
         if (slowable) frame.sent();
         // their promises settle after this callback, so after the labels below too
         for (const done of waiting.splice(0)) done();

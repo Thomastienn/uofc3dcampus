@@ -40,8 +40,10 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   ao.pdRenderTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, depthBuffer: false });
   ao.pdMaterial.uniforms.tDiffuse.value = ao.gtaoRenderTarget.texture;
   ao.output = GTAOPass.OUTPUT.Off; // compute the AO only; lay() below multiplies the frame by it
-  // metres: a 5 m reach shades wall-ground joints, steps and corners, not whole facades
-  ao.updateGtaoMaterial({ radius: 5, thickness: 5, samples: mobile ? 4 : 6 });
+  // metres: a 5 m reach shades wall-ground joints, steps and corners, not whole facades. A room is no larger than that: it would go dark
+  const REACH = 5, REACH_IN = 0.8;
+  let inside = false;
+  ao.updateGtaoMaterial({ radius: REACH, thickness: REACH, samples: mobile ? 4 : 6 });
   ao.updatePdMaterial({ samples: mobile ? 4 : 6 });
   let aoDirty = true;
   // half CSS resolution (quarter the pixels of full CSS res): bilateral Poisson denoise keeps joints crisp at 4x less cost and VRAM
@@ -194,6 +196,13 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
       if (renderer.shadowMap.needsUpdate) aoDirty = true;
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);
+    },
+    /** Whether the frames to come look round a room or outdoors. */
+    indoors(on: boolean) {
+      if (on === inside) return;
+      inside = on;
+      ao.updateGtaoMaterial({ radius: on ? REACH_IN : REACH, thickness: on ? REACH_IN : REACH });
+      aoDirty = true;
     },
     /** Free the targets the settings do not draw into (tens of MB each): those of AO, those of fewer pixels. Drawing makes them again. */
     keep(lit: boolean, slowable: boolean) {

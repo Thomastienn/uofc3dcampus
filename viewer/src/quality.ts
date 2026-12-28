@@ -14,9 +14,9 @@ const ORDER: Level[] = ["verylow", "low", "medium", "high"];
 
 /** The Graphics settings. resolution: pixel ratio cap; smooth: MSAA (fixed when the WebGL context is made, so a change shows after
  *  a reload); detail: the model tier loaded (tierUrl); lighting: high's lit ground, ambient occlusion, idle supersampling, sky tint
- *  and sharper sun shadows; satellite: aerial ground (sharp: finer, and on roofs too); trees, cars: the share of map trees and parked
+ *  and sharper sun shadows, and inside a building floors that shine; satellite: aerial ground (sharp: finer, and on roofs too); trees, cars: the share of map trees and parked
  *  cars drawn (scenery no one navigates by; map/ground/dressing.ts thins them); motion: the scene moves (wind, water, traffic: else
- *  it holds still and renders only on a change); scenery: time of day, night, seasons, clouds, textures and the BARE models;
+ *  it holds still and renders only on a change); scenery: time of day, night, seasons, clouds, textures (inside a building too) and the BARE models;
  *  ultra: the map, buildings, trees and parked cars as the photo city (ultra/city.ts), which has its own satellite and lighting. */
 export interface Graphics {
   resolution: number; smooth: boolean; detail: Exclude<Level, "verylow">; lighting: boolean; satellite: Sat;
