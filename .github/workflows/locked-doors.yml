@@ -26,10 +26,15 @@ on:
       - .claude/skills/verify-locked-doors/check.mjs
       - .github/workflows/locked-doors.yml
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
 permissions:
   contents: read
 concurrency:
-  group: locked-doors-${{ github.ref }}
+  group: locked-doors-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 jobs:
   check:
@@ -42,6 +47,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*

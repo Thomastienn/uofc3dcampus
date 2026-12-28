@@ -1,0 +1,102 @@
+name: Deploy
+# Puts a commit CI passed on uofcmap.com, looks at the live site, and goes back to the version before when it is broken.
+# Needs the secret CLOUDFLARE_API_TOKEN (docs/auto-refresh.md)
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # refresh.yml: a push made with a workflow's own token starts no other workflow
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+  workflow_dispatch:
+permissions:
+  contents: read
+# one at a time; of those waiting only the newest stays
+concurrency:
+  group: deploy
+jobs:
+  deploy:
+    name: Build and deploy
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      SITE: https://uofcmap.com
+      # the private files the build reads and git does not have: the namespace campusfinder-build, keys are their paths
+      PRIVATE: b70203230b874e24b6e7e2ab16d60d4c
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: npm ci
+        working-directory: viewer
+      - run: npm ci
+        working-directory: city/web
+      - name: Get the private files
+        working-directory: viewer
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::The secret CLOUDFLARE_API_TOKEN is not set: docs/auto-refresh.md"; exit 1; }
+          for f in data/dining.json local/astra/rooms.json local/refs/rooms/gar/rooms.json; do
+            mkdir -p "../$(dirname "$f")"
+            npx wrangler kv key get --remote --namespace-id "$PRIVATE" "$f" > "../$f"
+            python3 -m json.tool "../$f" /dev/null
+          done
+      # its terms forbid republishing, so it is never committed. When the site does not answer, the last good copy ships with the day it was read
+      - name: Read the food outlets
+        id: dining
+        continue-on-error: true
+        run: |
+          count() { python3 -c 'import json; print(len(json.load(open("data/dining.json"))["outlets"]))'; }
+          cp data/dining.json "$RUNNER_TEMP/dining.json"; had=$(count)
+          if timeout 300 python3 scripts/fetch_dining.py && [ $(($(count) * 2)) -ge "$had" ]; then exit 0; fi
+          cp "$RUNNER_TEMP/dining.json" data/dining.json; exit 1
+      - name: Keep the food outlets for the next deploy
+        if: steps.dining.outcome == 'success'
+        working-directory: viewer
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler kv key put --remote --namespace-id "$PRIVATE" data/dining.json --path ../data/dining.json
+      # 20,000 pictures of shared links: only those whose inputs changed are drawn again
+      - uses: actions/cache/restore@v6
+        with:
+          path: data/cards
+          key: cards-none
+          restore-keys: cards-
+      - name: Build
+        run: npm run build
+        working-directory: viewer
+      - uses: actions/cache/save@v6
+        with:
+          path: data/cards
+          key: cards-${{ hashFiles('data/cards/made.json') }}
+      - name: Deploy
+        id: deploy
+        working-directory: viewer
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy
+      - name: Look at the live site
+        working-directory: viewer
+        run: |
+          start=$(grep -o 'assets/[^"]*\.js' dist/index.html | head -1)
+          timeout 300 sh -c "until curl -sf $SITE/ | grep -qF '$start'; do sleep 5; done"
+          for p in dates notices events; do curl -sSf --retry 3 -o /dev/null "$SITE/api/$p"; done
+          node ../city/web/smoke.mjs "$SITE" "$RUNNER_TEMP/live.png"
+      - name: Go back to the version before
+        if: failure() && steps.deploy.outcome == 'success'
+        working-directory: viewer
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler rollback --yes --message "The live check failed"

@@ -1,0 +1,52 @@
+name: Rehearse the deploy
+# Temporary: deploy.yml without a token, so nothing is published. Removed before the merge.
+on:
+  push:
+    branches: [feat/auto-refresh]
+    paths: [.github/workflows/rehearse.yml]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      SITE: https://uofcmap.com
+      # the private files the build reads and git does not have: the namespace campusfinder-build, keys are their paths
+      PRIVATE: b70203230b874e24b6e7e2ab16d60d4c
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: npm ci
+        working-directory: viewer
+      - run: npm ci
+        working-directory: city/web
+      # its terms forbid republishing, so it is never committed. When the site does not answer, the last good copy ships with the day it was read
+      # 20,000 pictures of shared links: only those whose inputs changed are drawn again
+      - uses: actions/cache/restore@v6
+        with:
+          path: data/cards
+          key: cards-none
+          restore-keys: cards-
+      - name: Build
+        run: npm run build
+        working-directory: viewer
+      - uses: actions/cache/save@v6
+        with:
+          path: data/cards
+          key: cards-${{ hashFiles('data/cards/made.json') }}
+      - name: Deploy
+        id: deploy
+        working-directory: viewer
+        run: npx wrangler deploy --dry-run
+      - name: Look at the live site
+        working-directory: viewer
+        run: |
+          start=$(grep -o 'assets/[^"]*\.js' dist/index.html | head -1)
+          echo "$start"; curl -sf $SITE/ | grep -c assets/
+          for p in dates notices events; do curl -sSf --retry 3 -o /dev/null "$SITE/api/$p"; done
+          node ../city/web/smoke.mjs "$SITE" "$RUNNER_TEMP/live.png"

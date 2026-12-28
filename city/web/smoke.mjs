@@ -1,8 +1,8 @@
-// Does the built app load, find a room and open its card, with no error on the way? Runs in CI on software WebGL.
+// Does the built app load, find a room and open its card, with no error on the way? Runs in CI and on the live site after a deploy, on software WebGL.
 // usage: node smoke.mjs <app url> <screenshot.png>
 import puppeteer from "puppeteer-core";
 const [app, shot] = process.argv.slice(2);
-const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", protocolTimeout: 300000, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost"] });
+const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", protocolTimeout: 300000, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", `--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE ${new URL(app).hostname}`] });
 const errors = [];
 try {
   const p = await b.newPage();
@@ -18,7 +18,8 @@ try {
     const shows = (text) => p.waitForFunction((t) => document.querySelector(".overlay").innerText.includes(t), { polling: 250 }, text);
     await p.locator("aria/Search rooms, buildings, places, courses, degrees, events and staff").fill("MS 211");
     await shows("MS 211Y");
-    await p.locator("aria/MS 211 Mathematical Sciences · Floor 02[role=\"button\"]").click();
+    // the live site also knows the room's use and seats, which CI has no file for
+    await p.locator(".ui-results button").filter((e) => /^MS 211\s.*Mathematical Sciences · Floor 02/s.test(e.innerText)).click();
     await shows("Building open");
   } finally {
     await p.screenshot({ path: shot });
