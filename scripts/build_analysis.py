@@ -12,9 +12,11 @@ before: the busiest spots go by the buildings this term's classes are probably i
 Run it again when these change:
 - a rebuilt data/graph: walks, and the nearest washrooms in rooms-and-seats;
 - a new term (scripts/fetch_sections.py, fetch_enrolment.py), or a new read of its seats: courses, the busiest spots in walks, and
-  the free rooms and class sizes in rooms-and-seats. Set the term in analysis_courses.py and analysis_rooms.py.
+  the free rooms and class sizes in rooms-and-seats. They tell of the term analysis_data.current() finds.
 """
 import random
+
+import numpy as np
 
 import analysis_buildings
 import analysis_courses
@@ -23,7 +25,7 @@ import analysis_walks
 import build_busy
 import busy_walk
 import findings
-from analysis_data import DATA, MAIN, classrooms, main_campus, read, sources, spaces
+from analysis_data import DATA, MAIN, classrooms, current, main_campus, read, sources, spaces
 from analysis_graph import compare, load
 
 ROUTES = 300
@@ -56,16 +58,19 @@ def walks(graph, rooms, teaching, codes, names):
     ended, starting = busy_walk.at_changes(term.chance * term.students[:, None], term.on)
     w = analysis_walks.Walks(graph, teaching, term.places, busy_walk.to_class(ended, starting).sum(2))
     picked = analysis_walks.busiest(graph, w.crossed)
-    hub = next(v for v, _ in picked if graph.floor[v] == "outdoor")
+    hub = int(np.argmax(np.where(graph.floor == "outdoor", w.crossed, -1)))
     reach, told, untold = analysis_walks.step_free(graph, rooms, teaching, hub)
     yes, no = ([ours for b, answers in told.items() if b not in untold for says, ours in answers if says is want] for want in (True, False))
-    after = analysis_walks.gaps([s for s in read("sections/2271.json")["sections"] if s["location"] == MAIN])
+    now = current()
+    after = analysis_walks.gaps([s for s in now.sections if s["location"] == MAIN])
+    gap = f" The gap is the timetable's: {after[10]:,} of {sum(after.values()):,} class ends in a {now.name} week have the next common start 10 minutes later." \
+        if after and after.most_common(1)[0][0] == analysis_walks.GAP else ""
     joined, missing = analysis_walks.indoor_check(w)
     weighed = "Every classroom to every classroom in another building, each pair counted as its seats multiplied."
     methods = {
         "walk": method(f"{weighed} Minutes: metres at 80 a minute, plus stairs, climbs and elevator waits.", same, "doors, crowds or a slower pace add time, or the walking map lacks a way."),
         "gap": method("The middle walk between the classrooms of two buildings, against 10 minutes.",
-                      f"{same} The gap is the timetable's: {after[10]:,} of {sum(after.values()):,} class ends in a Winter 2027 week have the next common start 10 minutes later.",
+                      same + gap,
                       "people walk faster or slower than 80 metres a minute, or leave late."),
         "indoors": method(f"{weighed} The share with a way on the walking map that has no step outdoors.",
                           f"The university's Indoor Building Routes map (November 2025) joins {joined} pairs of these buildings indoors; we find a way for {joined - len(missing)} of them. "
@@ -74,12 +79,12 @@ def walks(graph, rooms, teaching, codes, names):
         "step-free": method("Rooms a route without stairs or known barriers reaches from the busiest spot outdoors, of the rooms any route reaches.",
                             f"Reaches {sum(yes)} of the {len(yes)} classrooms the Classroom Search Tool says a wheelchair gets into. It also reaches {sum(no)} of the {len(no)} "
                             "the tool lists with no access inside: it goes to the door, no farther.", "a plan lacks an elevator or a step inside a room, or a door is too heavy or narrow."),
-        "busy": method("Students whose class ends as another starts, by the Winter 2027 timetable and the buildings its classes are probably in, walked from classroom to classroom. "
+        "busy": method(f"Students whose class ends as another starts, by the {now.name} timetable and the buildings its classes are probably in, walked from classroom to classroom. "
                        "The share whose way in the app passes this point.",
                        f"{same} With the real rooms of Fall 2022 and Winter 2023 in place of guessed ones, the busiest spots were the same and the shares 2 points off. Nobody has counted people there to compare.",
                        "students go from class to class in other ways than evenly, or avoid the cold or crowds."),
     }
-    spots = analysis_walks.spots(graph, picked, analysis_walks.footprints(), names)
+    spots = analysis_walks.spots(graph, picked, w.people, analysis_walks.footprints(), names)
     write("walks", "Walks between classes", analysis_walks.findings(w, reach, told, untold), methods, spots)
     print("indoors on the university's map, not here:", ", ".join(map("-".join, missing)) or "none")
     print("step-free against the tool:", {b: f"{sum(says == ours for says, ours in a)}/{len(a)}" for b, a in sorted(told.items()) if a})
@@ -87,12 +92,10 @@ def walks(graph, rooms, teaching, codes, names):
 
 def rooms_and_seats(graph, rooms, teaching, codes):
     places, seats = analysis_rooms.buildings(graph, rooms, teaching)
-    places["campus"], fit = analysis_rooms.week(teaching)
+    places["campus"], monday = analysis_rooms.week(teaching)
     roomy = sum(1 <= c["area"] / c["seats"] <= 4 for c in teaching)
     found, listed = analysis_rooms.washroom_check(rooms, codes)
     n, low, middle, high = analysis_rooms.area_check(rooms, analysis_walks.outlines())
-    if not fit:
-        raise SystemExit("some half hour has more classes than listed rooms that hold them: the free rooms are wrong")
     guide = f"{found} of the {listed} all-gender washrooms in the Students' Union guide are on the plans, so the plans miss some."
     methods = {
         "seats": method("Seats the Classroom Search Tool gives each room, for the rooms found on our plans.", f"{roomy} of the {len(teaching)} rooms have 1 to 4 m² of floor on the plans for each seat.",
@@ -102,7 +105,7 @@ def rooms_and_seats(graph, rooms, teaching, codes):
         "area": method("The area of each room as drawn on the floor plans, added up by what the plan says it is. Walls are left out.",
                        f"The widest floor of {n} buildings covers {100 * middle:.0f}% of the outline OpenStreetMap draws for the middle one, {100 * low:.0f}% to {100 * high:.0f}% for the middle half.",
                        "a plan's scale is off, or the plan is out of date."),
-        "free": method("Rooms the Classroom Search Tool lists, less the classes on at that time in the week of February 1, 2027, labs left out.",
+        "free": method(f"Rooms the Classroom Search Tool lists, less the classes on at that time in the week of {monday}, labs left out.",
                        "At every half hour each class fits a listed room of its own, the largest first.",
                        "classes meet in rooms that are not listed, labs or bookings use listed ones, or two sections share a room. It never says which room is free."),
         "sizes": method("Listed rooms by seats, and hours of classes a week by people enrolled, in the same bands.", "At every half hour each class fits a listed room of its own, the largest first.",

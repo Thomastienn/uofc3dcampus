@@ -37,8 +37,7 @@ WIDE = (150, 400)  # people passing at its busiest from which a hall's line is w
 
 def rows(sections):
     """([(section, day times, share of the term)], the term's first and last day): a class once per stretch of weeks it meets in."""
-    spans = collections.Counter((m["from"], m["to"]) for s in sections for m in s["meetings"] if m.get("start"))
-    first, last = (datetime.date.fromisoformat(d) for d in spans.most_common(1)[0][0])
+    first, last = (datetime.date.fromisoformat(d) for d in data.span(sections))
     out = []
     for s in sections:
         by = collections.defaultdict(list)
@@ -105,19 +104,11 @@ class Term(NamedTuple):
     credit: dict
 
 
-def on_now(today):
-    """(id, its file, rows()) of the term that is on, else of the next one, else of the last there is."""
-    for file in sorted((data.DATA / "enrolment").glob("*.json")):
-        term = json.loads(file.read_text())
-        found = rows(term["sections"])
-        if found[2] >= today:
-            break
-    return file.stem, term, found
-
-
 def current(rooms):
     """The Term on now or next, spread over the buildings by each class's past and size. rooms: the listed classrooms."""
-    id, term, (classes, first, last) = on_now(datetime.date.today().isoformat())
+    id = data.current().id
+    term = data.read(f"enrolment/{id}.json")
+    classes, first, last = rows(term["sections"])
     sections = [s for s, _, _ in classes]
     usual = common([s["capacity"] for s in term["sections"] if s["capacity"] and s["component"] == "LEC"])
     before = past_of(sections)

@@ -1,7 +1,10 @@
-"""What build_analysis.py and its parts share: the files they read, the main campus's rooms and classrooms, and the sources they name."""
+"""What build_analysis.py and its parts share: the files they read, the terms, the main campus's rooms and classrooms, and the sources they name."""
 import json
 import math
+from collections import Counter
+from datetime import date
 from pathlib import Path
+from typing import NamedTuple
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 MAIN = "Main UofC Campus"
@@ -12,6 +15,32 @@ TOOL = "https://www.ucalgary.ca/student-services/calendar-scheduling/general-ass
 
 def read(name):
     return json.loads((DATA / name).read_text())
+
+
+class Term(NamedTuple):
+    id: str
+    name: str
+    first: str
+    last: str
+    fetched: str
+    sections: list
+
+
+def span(sections):
+    """The first and last day most classes have; some run a week, or start late."""
+    return Counter((m["from"], m["to"]) for s in sections for m in s["meetings"] if m.get("start")).most_common(1)[0][0]
+
+
+def terms():
+    """The terms in data/sections, oldest first."""
+    held = [json.loads(f.read_text()) for f in sorted((DATA / "sections").glob("*.json"))]
+    return [Term(t["term"], t["termName"], *span(t["sections"]), t["fetchedAt"], t["sections"]) for t in held]
+
+
+def current(today=None):
+    """The term to describe: the one on now, else the next to start, else the last. A term is held back until fetch_enrolment.py has read it."""
+    held = [t for t in terms() if (DATA / f"enrolment/{t.id}.json").exists()]
+    return next((t for t in held if t.last >= (today or date.today().isoformat())), held[-1])
 
 
 def source(name, url, read_on, made=None, licence=None):
@@ -32,7 +61,7 @@ def sources():
         "study": source("UCalgary Interactive Map: Study Spaces layer",
                         "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer", "2026-12-18"),
         "calendar": source("University of Calgary Calendar (Coursedog)", "https://calendar.ucalgary.ca/courses", read("courses.json")["fetchedAt"]),
-        "search": source("University of Calgary Class Schedule (public class search)", SEARCH, read("sections/2271.json")["fetchedAt"]),
+        "search": source("University of Calgary Class Schedule (public class search)", SEARCH, current().fetched),
         "past-rooms": source(past["credits"][0]["source"], past["credits"][0]["url"], past["fetched"], "Winter 2015 to winter 2024"),
     }
 
