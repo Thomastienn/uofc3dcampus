@@ -9,7 +9,8 @@ import { outerWalls, shellStart, opened, type Opening } from "../indoor/walking/
 import { mouths, sills, strays } from "../indoor/walking/strays.ts";
 import type { Point } from "../motion";
 import type { Door } from "../doors";
-import { local, world, type Stretch, type Way } from "./classify.ts";
+import { fall, local, world, type Stretch, type Way } from "./classify.ts";
+import { inside } from "../../geometry.ts";
 
 const EDGE = 0.08, PAST = 0.35; // m: what an outline can be off, and how far past the other plan's edge this one's outer wall can stand
 const SHORT = 1.5; // m: how far before the end of a corridor its building's outline can end
@@ -167,9 +168,13 @@ export function bars({ way, door: { to } }: Joint, { at, out }: Door) {
 /** Height over this floor at p that a way's slope gives. */
 export function rise(ways: Way[], { x, z }: Point) {
   for (const w of ways) {
-    if (!w.slope) continue;
-    const { on, length } = w.slope, [t, s] = local(w, x, z);
+    if (w.grade?.on === "here" && inside([x, z], w.grade.ring)) return fall(w, x, z);
+    if (!w.slope && !w.grade) continue;
+    const [t, s] = local(w, x, z);
     if (t < w.stretches[0].t[0] - 0.05 || t > w.stretches.at(-1)!.t[1] + 0.05) continue;
+    if (w.grade?.on === "there" && s > 0) return w.step + fall(w, x, z);
+    if (!w.slope) continue;
+    const { on, length } = w.slope;
     if (on === "here" ? s > -length && s < LOBBY : s > 0 && s < length) return w.step * Math.min(1, on === "here" ? (s + length) / length : s / length);
   }
   return 0;
@@ -188,9 +193,10 @@ export function storeys({ f, pit, ways }: { f: BuiltFloor; pit: Pair[][]; ways: 
   const outline = ways.flatMap(({ way: w }) => w.stretches.flatMap(({ t, near, far }) => {
     const ring = patch(w, t, [Math.min(near, w.slope?.on === "here" ? -w.slope.length : 0), Math.max(far, 0) + EDGE]);
     return ring.flatMap((p, i) => [...p, ...ring[(i + 1) % 4]]);
-  })), rises = ways.map(({ way: w }) => (w.slope?.on === "here" ? w.step : 0)), low = y - 0.3, high = y + SHELL_H;
+  })), rises = ways.map(({ way: w }) => ((w.slope ?? w.grade)?.on === "here" ? w.step : 0)), low = y - 0.3, high = y + SHELL_H;
+  const graded = ways.flatMap(({ way: w }) => (w.grade?.on === "here" ? [w.step] : []));
   const outer = outerWalls(f), past = strays(f.areas, outer).map((r) => r.flatMap((p, i) => [...p, ...r[(i + 1) % r.length]]));
-  const own = { id: f.id, pit, outline: past.length ? Float32Array.of(...outer, ...past.flat()) : outer, low, high };
+  const own = { id: f.id, pit, outline: past.length ? Float32Array.of(...outer, ...past.flat()) : outer, low: low + Math.min(0, ...graded), high: high + Math.max(0, ...graded) };
   return outline.length ? [own, { id: `${f.id} ways`, pit: [], outline: Float32Array.from(outline), low: low + Math.min(0, ...rises), high: high + Math.max(0, ...rises) }] : [own];
 }
 

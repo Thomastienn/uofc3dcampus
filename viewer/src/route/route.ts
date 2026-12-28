@@ -289,6 +289,8 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     /** Forget the finder: a route asked for while loading only knew the buildings in by then. */
     reset: () => void (finder = null),
     restack: lines.restack,
+    height: lines.height,
+    slopes: lines.slopes,
     depthTest: lines.depthTest,
   };
 }

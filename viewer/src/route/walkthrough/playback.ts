@@ -89,7 +89,8 @@ export function playback(st: Stage, campus: CampusScene, { cam, route, mini, cli
   /** Walk view's finished rooms; the models around them follow once they are drawn. */
   const inside = walkInside(st, { campus, clip, fill: hooks.fill }, () => {
     hooks.showExteriors(false);
-    if (walk) clip.facade(cam.mode === "walk" && !inside.open ? campus.floor(floorAt()) : undefined);
+    if (walk) clip.facade(cam.mode === "walk" && !inside.open() ? campus.floor(floorAt()) : undefined);
+    if (walk && cam.mode === "walk" && inside.open()) slopes(true), place(); // the eye onto the floor that came
     redraw();
   });
   /** The floor walk view is on, "" outdoors: up a stair it changes halfway, and at an exit's door. */
@@ -152,10 +153,18 @@ export function playback(st: Stage, campus: CampusScene, { cam, route, mini, cli
   function restack() {
     if (!walk) return;
     route.restack();
-    const t = track(walk.nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
-    walk.s *= t.length / (walk.track.length || 1);
+    const t = track(walk.nodes.map((n) => [n.point[0], route.height(n), n.point[1]]));
+    walk.s *=t.length / (walk.track.length || 1);
     walk.track = t;
     walkUI({ max: t.length, cum: t.cum });
+  }
+
+  let sloped = false;
+  /** Lay the route on the floors' slopes: walk view's finished floors have them, the map's plans are flat. */
+  function slopes(on: boolean) {
+    if (on === sloped) return;
+    route.slopes((sloped = on) ? inside.slope : null);
+    restack();
   }
 
   let tall = false;
@@ -175,7 +184,7 @@ export function playback(st: Stage, campus: CampusScene, { cam, route, mini, cli
       if (followBack.f) hooks.showFloor(followBack.f);
     } else if (v === "follow") followBack = { b: campus.current?.id ?? null, f: ui.get().floor ?? "" };
     walk.turn = walk.pitch = 0;
-    if (!human) inside.leave();
+    if (!human) inside.leave(), slopes(false);
     tall = human;
     walls();
     route.depthTest(human); // over walls on the map; behind them at eye level
@@ -199,8 +208,9 @@ export function playback(st: Stage, campus: CampusScene, { cam, route, mini, cli
     // on a stair the eye stays between the floor and the ceiling of the storey drawn: only one is
     const [low, high] = n.kind === "elevator" ? [EYE, EYE] : [0.4, CEILING - 0.25]; // riding, it stays at the height of someone standing
     // over a link the slope drawn, not the straight line between the route's points
-    const m = walk.nodes[i + 1] ?? n, flat = human && f && inside.open && !climbs(n, m) && n.kind !== "exit" && m.kind !== "exit";
-    walk.eye = flat ? campus.y(f) + inside.rise(x, z) + EYE : human && f ? THREE.MathUtils.clamp(y + EYE, campus.y(f) + low, campus.y(f) + high) : y + EYE;
+    const m = walk.nodes[i + 1] ?? n, flat = human && f && inside.open(at) && !climbs(n, m) && n.kind !== "exit" && m.kind !== "exit";
+    const base = f ? campus.y(f) + (inside.open(at) ? inside.slope(at, x, z) : 0) : 0;
+    walk.eye = flat ? base + EYE : human && f ? THREE.MathUtils.clamp(y + EYE, base + low, base + high) : y + EYE;
     // follow view looks down into the walker's floor: their building selected (its exterior off) and the floors above cut away
     if (cam.mode === "follow" && n.floorId !== followFloor) {
       followFloor = n.floorId;
@@ -218,7 +228,7 @@ export function playback(st: Stage, campus: CampusScene, { cam, route, mini, cli
     }
     // follow view: its plan drawn and uploaded now, so reaching it does not stall
     if (cam.mode === "follow" && next) hooks.prepareFloor(campus.floor(next) ?? null);
-    if (human) void inside.show(f ? at : "", next, walk.nodes), inside.light(), clip.facade(inside.open ? undefined : f);
+    if (human) void inside.show(f ? at : "", next, walk.nodes), inside.light(), clip.facade(inside.open() ? undefined : f);
     const nearMoved = ahead.size !== near.size || [...ahead].some((o) => !near.has(o));
     near = ahead;
     if (bid !== walkIn || nearMoved) {

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { NavGraph } from "../../../../schema/floorplan";
 import type { Built, BuiltFloor } from "../../campus/scene";
-import { lampLit, propMask, stairRise, STOREY } from "../../interior/propMeshes";
+import { lampLit, propLift, propMask, stairRise, STOREY } from "../../interior/propMeshes";
 import type { walkClip } from "../../interior/walkClip";
 import { indoorSide, wallSide, type Door } from "../doors";
 import { dress } from "../dressing/dressing";
@@ -19,6 +19,7 @@ import { whereabouts } from "./where";
 import type { Fixture } from "./lighting";
 import { atEnd, bars, blind, extended, gone, inWay, joints, meets, nudge, open, openings, thresholds as endings } from "../links/passage";
 import { portals, shaft } from "../links/portal";
+import { bend, lift } from "../links/bend";
 import { linkAt, shutDoors } from "../links/shut";
 import { opened, outerWalls, shellStart, type Opening } from "./walking/partitions";
 import { readyFinishes } from "./surfaces/textures/finishes";
@@ -118,6 +119,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const added = f.group.children.filter((o) => !before.has(o));
   const hide = [...before].filter(([o, on]) => on && (!o.visible || ["line", "fill", "shade"].includes(o.name))).map(([o]) => o);
   const rise = stairs.up.some((w) => w.rise !== STOREY) ? (x: number, z: number) => stairs.up.find((w) => inBox(w.prop, x, z, 0.5))?.rise : null;
+  const unbend = bend(added, through), higher = lift(through);
   const aside = nudge(b.id);
   let on: boolean | null = null, company: Parameters<typeof among> | null = null;
   /** Put it in the scene in place of the plain floor, or take it out again. Built once, so this costs nothing. */
@@ -133,6 +135,8 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
     else propMask.delete(replaced);
     if (to && rise) stairRise.set(f, rise);
     else stairRise.delete(f);
+    if (to && higher) propLift.set(f, higher);
+    else propLift.delete(f);
   }
   /** The other floors of this building drawn with it. `walked`: the high spaces they share are drawn from this one. */
   function among(others: Set<string>, walked: boolean) {
@@ -152,6 +156,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
     pit: [...cut ? [cut.ground] : [], ...tall?.pit ?? []],
     dispose() {
       show(false);
+      unbend();
       bare();
       portal.dispose();
       shut.dispose();

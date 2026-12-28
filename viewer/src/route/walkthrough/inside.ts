@@ -100,10 +100,10 @@ export function walkInside(st: Stage, access: Omit<Access, "ready">, changed: ()
 
   return {
     show,
-    /** The walker's floor is drawn finished. */
-    get open() { return floor?.f.id === on; },
-    /** Metres the drawn floor lies over the walker's storey at a point: on the slope to the next building. */
-    rise: (x: number, z: number) => (floor ? rise(floor.ways.map((w) => w.way), { x, z }) : 0),
+    /** The walker's floor, or floor `id`, is drawn finished. */
+    open: (id = on) => !!id && (floor?.f.id === id || beside?.f.id === id),
+    /** Metres a finished floor lies over its storey at a point: on the slope to the next building. */
+    slope: (id: string, x: number, z: number) => rise((doors ?? []).flatMap((d) => (d.floor === id && d.way ? [d.way] : [])), { x, z }),
     /** The building drawn beside the walker's, "" for none. */
     get beside() { return beside?.b.id ?? ""; },
     /** The lower the sun, the more the rooms' lamps make up for it (explore/explore.ts). */

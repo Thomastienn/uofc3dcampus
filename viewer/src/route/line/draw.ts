@@ -15,6 +15,7 @@ import { isGate, stepsSay } from "../ground";
 import type { RouteOption } from "../options";
 import { minutes, type Pace } from "../prefs";
 import { climb, climbing, floorChanges, type RouteNode } from "./climb";
+import { onSlopes, type Slope } from "./slopes";
 import { smooth, toSeg } from "./smooth";
 
 const ROUTE_Y = 0.5; // above the nav overlay
@@ -23,7 +24,11 @@ const HIT_PX = 16; // a tap this close to another way's line picks it
 const ROUTE = new THREE.Color(0xc2410c), FADED = ROUTE.clone().lerp(new THREE.Color(0xffffff), 0.6);
 
 export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene" | "camera" | "labels" | "redraw">, campus: CampusScene) {
-  const routePts = (nodes: NavNode[]) => nodes.map((n): [number, number, number] => [n.point[0], campus.nodeY(n) + ROUTE_Y, n.point[1]]);
+  let slope: Slope | null = null;
+  /** World y of a route node, on the slopes that walk view draws. */
+  const height = (n: NavNode) => campus.nodeY(n) + (slope?.(n.floorId, ...n.point) ?? 0);
+  const routePts = (nodes: NavNode[]) => nodes.map((n): [number, number, number] => [n.point[0], height(n) + ROUTE_Y, n.point[1]]);
+  const laid = (path: RouteNode[]) => (slope ? onSlopes(path, slope) : path);
   // width in px; drawn over walls (map view, see viewChanged); its colour per point (fade below)
   const routeMat = new LineMaterial({ color: 0xffffff, vertexColors: true, linewidth: 5, depthTest: false });
   const stepMat = new LineMaterial({ color: 0xffffff, linewidth: 3, dashed: true, dashSize: 0.35, gapSize: 0.35, depthTest: false }); // rungs up the stairs
@@ -79,7 +84,7 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
   function fade() {
     const f = (fadedFor = ui.get().floor);
     const off = (n: RouteNode) => !!f && !!campus.floor(n.floorId) && n.floorId !== f && n.lift?.floorId !== f;
-    for (const w of ways) w.line.geometry.setColors(w.path.flatMap((n) => (off(n) ? FADED : ROUTE).toArray()));
+    for (const w of ways) w.line.geometry.setColors(laid(w.path).flatMap((n) => (off(n) ? FADED : ROUTE).toArray()));
     redraw();
   }
   ui.subscribe(() => ways.length && ui.get().floor !== fadedFor && fade());
@@ -93,7 +98,7 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
       // each leg smoothed on its own, so the line still goes to every stop
       const path: RouteNode[] = [];
       reached = (legs ?? [o.nodes]).map((l, k) => path.push(...pathOf(l, stairs, walls).slice(k ? 1 : 0)) - 1);
-      const line = new Line2(new LineGeometry().setPositions(routePts(path).flat()), routeMat);
+      const line = new Line2(new LineGeometry().setPositions(routePts(laid(path)).flat()), routeMat);
       scene.add(line);
       if (opts.length < 2) return { o, path, line, chip: null, at: o.nodes[0] };
       // the chip sits midway along the part only this way walks
@@ -185,12 +190,15 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
     restack() {
       for (const w of ways) {
         w.line.geometry.dispose();
-        w.line.geometry = new LineGeometry().setPositions(routePts(w.path).flat());
+        w.line.geometry = new LineGeometry().setPositions(routePts(laid(w.path)).flat());
         w.chip?.position.set(...routePts([w.at])[0]);
       }
       drawMarks();
       fade();
     },
+    height,
+    /** The slopes of the floors as drawn, null where all are drawn flat; then restack(). */
+    slopes: (to: Slope | null) => void (slope = to),
     /** Over walls on the map; behind them at eye level. */
     depthTest: (on: boolean) => void (routeMat.depthTest = otherMat.depthTest = stepMat.depthTest = on),
   };

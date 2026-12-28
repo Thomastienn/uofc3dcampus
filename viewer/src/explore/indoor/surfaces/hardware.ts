@@ -33,11 +33,13 @@ export function hardware(group: THREE.Group, f: BuiltFloor, walls: Float32Array,
     const x = walls[i], z = walls[i + 1], dx = walls[i + 2] - x, dz = walls[i + 3] - z;
     const length = Math.hypot(dx, dz), rot = Math.atan2(-dz, dx);
     if (length < 0.2 || cut?.inside(x + dx / 2, z + dz / 2) || tall?.open(i)) continue; // no windows along a void
-    bar(x + dx / 2, 1, z + dz / 2, length, 0.07, 0.17, rot, 0x727676);
-    bar(x + dx / 2, 2.84, z + dz / 2, length, 0.05, 0.088, rot, 0x505b60);
     const count = Math.ceil(length / 1.8);
-    for (let j = 0; j < count; j++)
+    for (let j = 0; j < count; j++) {
+      const mid = (j + 0.5) / count; // the rails in lengths: one that long cannot follow a floor that slopes part of the way (links/bend.ts)
+      bar(x + dx * mid, 1, z + dz * mid, length / count, 0.07, 0.17, rot, 0x727676);
+      bar(x + dx * mid, 2.84, z + dz * mid, length / count, 0.05, 0.088, rot, 0x505b60);
       bar(x + dx * j / count, 2.1, z + dz * j / count, 0.052, 2.2, 0.095, rot, 0x546069);
+    }
   }
   // glass from the floor up: the bars go down to it
   for (const { x, z, ux, uz, nx, nz, panes } of all) for (const { from, to, deep, full } of panes) if (full) {
