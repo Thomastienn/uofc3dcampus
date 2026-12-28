@@ -53,9 +53,12 @@ test("a building's page opens with what it is, and links the nearest buildings o
   const at = (id: string, lat: number): Building => ({ id, name: `${id} Hall`, floors: [], rooms: {}, at: [lat, -114.13] });
   const all = [at("MS", 51.078), at("SA", 51.080), at("ST", 51.079), at("HSC", 51.0781)];
   const { body } = buildingPage(all[0], facts, { credits: [], rooms: { "MS 1": { type: "CLAS", cap: 40 }, "MS 2": { type: "CLAS", cap: 90 }, "SA 1": { type: "CLAS", cap: 900 } } }, places, all);
-  assert.ok(body.includes("The university lists the type or seats of 2 rooms in it: 2 classrooms. The one with the most seats is MS 2, with 90."), body.slice(0, 500));
+  assert.ok(body.includes("The university lists the type or seats of 2 rooms in it: 2 classrooms. The most seats: 90, in MS 2."), body.slice(0, 500));
   assert.match(body, /\/buildings\/st\/">ST Hall \(ST\)<\/a>, 110 m.*\/buildings\/sa\/">SA Hall \(SA\)<\/a>, 220 m/);
   assert.ok(!body.includes("/buildings/hsc/")); // Foothills
+  // the two sources' words for one kind count together, and rooms that tie are all named
+  const two = buildingPage(all[0], facts, { credits: [], rooms: { "MS 1": { type: "SMNR", cap: 20 }, "MS 2": { classroom: { roomType: "Seminar", capacity: 20 } } } }, places).body;
+  assert.ok(two.includes("2 rooms in it: 2 seminar rooms. The most seats: 20, in MS 1 and MS 2."), two.slice(0, 500));
 });
 
 test("the app's own page links the plain pages outside noscript, where a search engine that runs scripts looks", () => {

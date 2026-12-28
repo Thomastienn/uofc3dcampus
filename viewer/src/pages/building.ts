@@ -42,17 +42,17 @@ function roomsOf(b: Building, facts: RoomFile["rooms"]): string {
   }).join("");
 }
 
-/** "The university lists the type or seats of 35 rooms in it, among them 12 classrooms and 9 computer labs. The one with the most seats is MS 569, with 100." */
+/** "The university lists the type or seats of 35 rooms in it, among them 12 classrooms and 9 computer labs. The most seats: 100, in MS 569." */
 function listedSay(id: string, facts: RoomFile["rooms"]): string {
   const known = Object.entries(facts).filter(([k]) => k.startsWith(`${id} `)), kinds = new Map<string, number>();
   if (!known.length) return "";
   for (const [, x] of known) {
-    const kind = lower(typeLabel(x) ?? "").replace(/ \(.*/, "").replace(/ T/, " t");
+    const kind = lower(typeLabel(x) ?? "").replace(/ \(.*/, "").replace(/ T/, " t").replace(/^(seminar|conference)$/, "$1 room"); // the two sources word one kind differently
     if (kind) kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
   }
   const top = [...kinds].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, n]) => count(n, k));
-  const [most, x] = known.reduce((a, c) => ((capacity(c[1]) ?? 0) > (capacity(a[1]) ?? 0) ? c : a)), seats = capacity(x);
-  return ` The university lists the type or seats of ${count(known.length, "room")} in it${top.length ? `${kinds.size <= 3 && [...kinds.values()].reduce((a, n) => a + n) === known.length ? ":" : ", among them"} ${new Intl.ListFormat("en-CA").format(top)}` : ""}.${seats && known.length > 1 ? ` The one with the most seats is ${most}, with ${seats}.` : ""}`;
+  const seats = Math.max(...known.map(([, x]) => capacity(x) ?? 0)), most = known.filter(([, x]) => capacity(x) === seats).map(([k]) => k), and = new Intl.ListFormat("en-CA");
+  return ` The university lists the type or seats of ${count(known.length, "room")} in it${top.length ? `${kinds.size <= 3 && [...kinds.values()].reduce((a, n) => a + n) === known.length ? ":" : ", among them"} ${and.format(top)}` : ""}.${seats && known.length > 1 ? ` The most seats: ${seats}, in ${and.format(most)}.` : ""}`;
 }
 
 /** The five buildings nearest to b on its campus, with metres from middle to middle in a straight line. */
