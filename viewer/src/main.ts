@@ -42,7 +42,7 @@ import { devApi, settled } from "./dev/api";
 import { flyTo } from "./dev/flyTo";
 import { perfHud } from "./dev/perf";
 import { walkClip } from "./interior/walkClip";
-import { stage } from "./stage";
+import { phone, stage } from "./stage";
 import { startLife } from "./life/start";
 import { navGraph } from "./route/graphs";
 import { meet } from "./route/meet/live";
@@ -90,7 +90,7 @@ const warm = batchWarmer(renderer, camera); // route buildings' floors to the GP
 const camMoved = () => (tags.zoom(), redraw());
 const views = routeViews(camera, () => walker.current!, () => walker.place(), camMoved);
 /** 2D / 3D map and the compass (camera/topDown.ts). */
-const top = topDown(camera, controls, labels.domElement);
+const top = topDown(camera, controls, labels.domElement, phone);
 const explore = exploreView(st, () => ({
   campus, exteriors, clip, fill, stairs: props.stairs,
   refresh: () => { buildings.showExteriors(); tags.zoom(); st.invalidateAO(); },
@@ -100,7 +100,7 @@ const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: 
 const { look } = cam;
 const framing = campusFraming(st, look), frame = framer(camera, look, top.offset);
 /** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
-const link = viewLink({ camera, controls, y: st.y, go: (e) => (frame.stop(), cam.go(e)), redraw, settled: () => settled(st, cam), dev });
+const link = viewLink({ camera, controls, y: st.y, go: (e) => (frame.stop(), cam.go(e)), redraw, settled: () => settled(st, cam), openMap: top.open, dev });
 ui.set({ insets: { top: boot.covers(), bottom: 0, left: 0 } }); // so the map does not shift when the overlay comes after it
 /** ?dev fly-to: next bus, animal, sidewalk plow (dev/flyTo.ts). */
 const { nextBus, nextAnimal, goToPlow } = flyTo(effects, look, dev);

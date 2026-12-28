@@ -118,7 +118,7 @@ components:
 
 **Creative North Star: "The Map Owns the Screen"**
 
-Start on a tilted 3D map of campus. Search sits at the top, the selected place opens in a card or phone sheet, and the floor switcher sits on the right. Layers and Locate me share a card at bottom right with the 2D or 3D button, with zoom, compass and weather beside them where there is room. Explore 3D swaps these controls for a first-person view with its own search and map.
+Start on a tilted 3D map of campus, on a phone on the flat 2D one, which draws less for the battery; once someone picks 2D or 3D, that is where they start. Search sits at the top, the selected place opens in a card or phone sheet, and the floor switcher sits on the right. Layers and Locate me share a card at bottom right with the 2D or 3D button, with zoom, compass and weather beside them where there is room. Explore 3D swaps these controls for a first-person view with its own search and map.
 
 The Astryx neutral theme uses route orange for primary actions and the paths they start. With Scenery on, the overlay follows the scene's clock. Cards turn dark at night and gray fills take a hint of the season. With Scenery off the overlay stays light and neutral.
 

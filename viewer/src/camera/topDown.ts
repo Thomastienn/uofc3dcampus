@@ -27,7 +27,8 @@ const turn = (a: number, b: number) => ((((b - a + Math.PI) % (2 * Math.PI)) + 2
 /** Map camera azimuth (MapControls, about +y from +z) that puts compass bearing `deg` at the top of the screen. */
 const azimuthFor = (deg: number) => -deg * DEG;
 
-export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, el: HTMLElement) {
+/** `phone`: 2D until the user picks: it draws less, for the battery. */
+export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, el: HTMLElement, phone: boolean) {
   const tilt = controls.maxPolarAngle; // 3D: as low as stage.ts lets the camera sink
   /** 3D pitch to go back to from 2D. */
   let tilted = LOOK;
@@ -143,11 +144,12 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
   });
   for (const t of ["pointerup", "pointercancel"]) el.addEventListener(t, (e) => (touches.delete((e as PointerEvent).pointerId), (angle = null)));
 
-  let saved = false;
+  /** What the user picked, now or on an earlier visit; null: never. */
+  let picked: string | null = null;
   try {
-    saved = localStorage.getItem(KEY) === "1";
-  } catch {} // storage blocked: 3D
-  ui.set({ topDown: saved, headingUp: false });
+    picked = localStorage.getItem(KEY);
+  } catch {} // storage blocked: as if never picked
+  ui.set({ topDown: picked ? picked === "1" : phone, headingUp: false });
   limits();
 
   /** Turn the map with the phone (from a tap: iOS asks), until the user turns it or no compass reading comes. */
@@ -187,11 +189,19 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
       if (on === ui.get().topDown) return;
       if (on && !tween) tilted = Math.max(controls.getPolarAngle(), 10 * DEG);
       ui.set({ topDown: on });
+      picked = on ? "1" : "0";
       try {
-        localStorage.setItem(KEY, on ? "1" : "0");
+        localStorage.setItem(KEY, picked);
       } catch {} // storage blocked: it works, just not remembered
       if (!controls.enabled) return limits(); // walk, follow or drone view: the map camera takes it when it comes back
       ease(on ? TOP : tilted, controls.getAzimuthalAngle());
+    },
+    /** A link opens 2D or 3D, not remembered. `asked`: by name (?map), over the user's own pick too; else (a tilted #cam) only over the start. */
+    open(flat: boolean, asked: boolean) {
+      if (picked && !asked) return;
+      tween = null;
+      ui.set({ topDown: flat });
+      limits();
     },
     /** The compass button: turned or heading up, back to north up; north up, the map turns with the phone. */
     compass() {
