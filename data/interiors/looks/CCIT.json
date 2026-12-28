@@ -1,0 +1,29 @@
+{
+  "211": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e0e0dc"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#a29c95"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dddcd8"
+    },
+    "table": "#c6a47c",
+    "chair": "#303e54",
+    "lamps": "panels",
+    "layout": "pods",
+    "photos": [
+      "CCIT_211_1.jpg",
+      "CCIT_211_2.jpg",
+      "CCIT_211_4.jpg"
+    ],
+    "sure": "high",
+    "note": "front unclear so windows and doors not sided; light grey chairs mixed with navy"
+  }
+}

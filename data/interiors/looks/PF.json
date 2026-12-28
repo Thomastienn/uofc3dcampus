@@ -1,0 +1,374 @@
+{
+  "110": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#bcb7b1"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#7a7171"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#dcdad6"
+    },
+    "table": "#c8c7c3",
+    "chair": "#2c3650",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "PF_110_1.jpg",
+      "PF_110_3.jpg",
+      "PF_110_4.jpg"
+    ],
+    "sure": "high",
+    "note": "grey acoustic panels also on the rear of the side walls"
+  },
+  "118": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#bcb7b1"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#7a7171"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#dcdad6"
+    },
+    "table": "#c8c7c3",
+    "chair": "#2c3650",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "PF_118_1.jpg",
+      "PF_118_3.jpg",
+      "PF_118_4.jpg"
+    ],
+    "sure": "high",
+    "note": "grey acoustic panels also on the rear of the side walls"
+  },
+  "120": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#bcb7b1"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#7a7171"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#dcdad6"
+    },
+    "table": "#c8c7c3",
+    "chair": "#2c3650",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "back",
+      "right"
+    ],
+    "photos": [
+      "PF_120_1.jpg",
+      "PF_120_3.jpg",
+      "PF_120_4.jpg"
+    ],
+    "sure": "high",
+    "note": "grey acoustic panels also on the rear of the side walls"
+  },
+  "126": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#bcb7b1"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#7a7171"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#dcdad6"
+    },
+    "table": "#c8c7c3",
+    "chair": "#2c3650",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "PF_126_1.jpg",
+      "PF_126_3.jpg",
+      "PF_126_4.jpg"
+    ],
+    "sure": "high",
+    "note": "grey acoustic panels also on the rear of the side walls"
+  },
+  "128": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#bcb7b1"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#7a7171"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#dcdad6"
+    },
+    "table": "#c8c7c3",
+    "chair": "#2c3650",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "back",
+      "right"
+    ],
+    "photos": [
+      "PF_128_1.jpg",
+      "PF_128_3.jpg",
+      "PF_128_4.jpg"
+    ],
+    "sure": "high",
+    "note": "grey acoustic panels also on the rear of the side walls"
+  },
+  "2212": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "front": {
+        "kind": "paint",
+        "color": "#c6cbd2"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#999da2"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4de"
+    },
+    "table": "#d0ccc6",
+    "chair": "#a63b2e",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "rows",
+    "windows": [
+      "back"
+    ],
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "PF_2212_1.jpg",
+      "PF_2212_2.jpg"
+    ],
+    "sure": "high",
+    "note": "chairs red and grey; grey floor with darker squares; whiteboards on side walls"
+  },
+  "2214": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "front": {
+        "kind": "paint",
+        "color": "#c6cbd2"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#999da2"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4de"
+    },
+    "table": "#d0ccc6",
+    "chair": "#a63b2e",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "rows",
+    "windows": [
+      "back"
+    ],
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "PF_2214_1.jpg",
+      "PF_2214_2.jpg"
+    ],
+    "sure": "high",
+    "note": "chairs red and grey; grey floor with darker squares; whiteboards on side walls"
+  },
+  "2265": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "front": {
+        "kind": "paint",
+        "color": "#bcc0c2"
+      },
+      "back": {
+        "kind": "paint",
+        "color": "#bcc0c2"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#bbb9b5"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4de"
+    },
+    "table": "#dbd9d6",
+    "chair": "#a5372e",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "PF_2265_1.jpg",
+      "PF_2265_3.jpg",
+      "PF_2265_4.jpg"
+    ],
+    "sure": "high",
+    "note": "chairs red and grey"
+  },
+  "2280": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "front": {
+        "kind": "paint",
+        "color": "#bcc0c2"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#bbb9b5"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4de"
+    },
+    "table": "#dbd9d6",
+    "chair": "#a5372e",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "rows",
+    "windows": [
+      "back"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "PF_2280_1.jpg",
+      "PF_2280_3.jpg",
+      "PF_2280_4.jpg"
+    ],
+    "sure": "high",
+    "note": "chairs red and grey"
+  },
+  "2285": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "front": {
+        "kind": "paint",
+        "color": "#c6cbd2"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#999da2"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4de"
+    },
+    "table": "#d0ccc6",
+    "chair": "#a63b2e",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "rows",
+    "windows": [
+      "back",
+      "left"
+    ],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "PF_2285_1.jpg",
+      "PF_2285_2.jpg"
+    ],
+    "sure": "high",
+    "note": "chairs red and grey; grey floor with darker squares; whiteboards on side walls"
+  }
+}

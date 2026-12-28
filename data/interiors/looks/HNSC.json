@@ -1,0 +1,316 @@
+{
+  "122": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e6e5e1"
+      },
+      "front": {
+        "kind": "panel",
+        "color": "#96979b"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#96979b"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#c3c1bc"
+    },
+    "ceiling": {
+      "kind": "slats",
+      "color": "#c8953a"
+    },
+    "table": "#dbdad6",
+    "chair": "#6c6d70",
+    "boards": "white",
+    "lamps": "spots",
+    "layout": "pods",
+    "windows": [
+      "left"
+    ],
+    "doors": [
+      "right",
+      "back"
+    ],
+    "photos": [
+      "HNSC_122_1.jpg",
+      "HNSC_122_3.jpg",
+      "HNSC_122_4.jpg"
+    ],
+    "sure": "high",
+    "note": "mustard and grey felt baffle ceiling; round tables; mustard and grey chairs; concrete columns"
+  },
+  "124A": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e6e5e1"
+      },
+      "front": {
+        "kind": "panel",
+        "color": "#96979b"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#96979b"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#c3c1bc"
+    },
+    "ceiling": {
+      "kind": "slats",
+      "color": "#c8953a"
+    },
+    "table": "#dbdad6",
+    "chair": "#6c6d70",
+    "boards": "white",
+    "lamps": "spots",
+    "layout": "rows",
+    "windows": [
+      "left"
+    ],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "HNSC_124A_1.jpg",
+      "HNSC_124A_2.jpg",
+      "HNSC_124A_3.jpg"
+    ],
+    "sure": "high",
+    "note": "mustard and grey felt baffle ceiling; mustard and grey chairs; glazed wall on the right"
+  },
+  "128": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e6e5e1"
+      },
+      "front": {
+        "kind": "panel",
+        "color": "#96979b"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#96979b"
+      },
+      "right": {
+        "kind": "panel",
+        "color": "#55575b"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#c3c1bc"
+    },
+    "ceiling": {
+      "kind": "slats",
+      "color": "#c8953a"
+    },
+    "table": "#dbdad6",
+    "chair": "#6c6d70",
+    "boards": "white",
+    "lamps": "spots",
+    "layout": "rows",
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "HNSC_128_1.jpg",
+      "HNSC_128_3.jpg",
+      "HNSC_128_4.jpg"
+    ],
+    "sure": "high",
+    "note": "mustard and grey felt baffle ceiling; dark folding partition on the right; mustard and grey chairs; which walls have outside windows not clear"
+  },
+  "321": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e6e5e1"
+      },
+      "right": {
+        "kind": "panel",
+        "color": "#96979b"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#c3c1bc"
+    },
+    "ceiling": {
+      "kind": "slats",
+      "color": "#7d8a40"
+    },
+    "table": "#dbdad6",
+    "chair": "#7d8a40",
+    "boards": "white",
+    "lamps": "spots",
+    "layout": "pods",
+    "windows": [],
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "HNSC_321_1.jpg",
+      "HNSC_321_2.jpg",
+      "HNSC_321_3.jpg"
+    ],
+    "sure": "high",
+    "note": "green and grey felt baffle ceiling; inside glass wall on the left; grey and green chairs"
+  },
+  "328": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e6e5e1"
+      },
+      "left": {
+        "kind": "panel",
+        "color": "#96979b"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#c3c1bc"
+    },
+    "ceiling": {
+      "kind": "slats",
+      "color": "#7d8a40"
+    },
+    "table": "#dbdad6",
+    "chair": "#6c6d70",
+    "boards": "white",
+    "lamps": "spots",
+    "layout": "pods",
+    "windows": [
+      "right"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "HNSC_328_1.jpg",
+      "HNSC_328_2.jpg",
+      "HNSC_328_3.jpg"
+    ],
+    "sure": "high",
+    "note": "green and grey felt baffle ceiling; grey and green chairs; round tables"
+  },
+  "330": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e6e5e1"
+      },
+      "front": {
+        "kind": "panel",
+        "color": "#96979b"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#c3c1bc"
+    },
+    "ceiling": {
+      "kind": "slats",
+      "color": "#7d8a40"
+    },
+    "table": "#dbdad6",
+    "chair": "#7d8a40",
+    "boards": "white",
+    "lamps": "spots",
+    "layout": "pods",
+    "windows": [
+      "left"
+    ],
+    "doors": [
+      "right",
+      "back"
+    ],
+    "photos": [
+      "HNSC_330_1.jpg",
+      "HNSC_330_2.jpg",
+      "HNSC_330_3.jpg"
+    ],
+    "sure": "high",
+    "note": "green and grey felt baffle ceiling; green and grey chairs; several wood doors with grey boards on the back wall"
+  },
+  "334": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e6e5e1"
+      },
+      "right": {
+        "kind": "panel",
+        "color": "#96979b"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#c3c1bc"
+    },
+    "ceiling": {
+      "kind": "slats",
+      "color": "#7d8a40"
+    },
+    "table": "#dbdad6",
+    "chair": "#6c6d70",
+    "boards": "white",
+    "lamps": "spots",
+    "layout": "rows",
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "HNSC_334_1.jpg",
+      "HNSC_334_2.jpg",
+      "HNSC_334_3.jpg"
+    ],
+    "sure": "high",
+    "note": "green and grey felt baffle ceiling; inside glass wall on the left; grey and green chairs"
+  },
+  "336": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e6e5e1"
+      },
+      "front": {
+        "kind": "panel",
+        "color": "#96979b"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#8e9097"
+    },
+    "ceiling": {
+      "kind": "slats",
+      "color": "#7d8a40"
+    },
+    "table": "#dbdad6",
+    "chair": "#77818c",
+    "boards": "white",
+    "lamps": "spots",
+    "layout": "rows",
+    "windows": [
+      "back"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "HNSC_336_1.jpg",
+      "HNSC_336_2.jpg",
+      "HNSC_336_3.jpg"
+    ],
+    "sure": "high",
+    "note": "green and grey felt baffle ceiling; blue-grey and green chairs; whiteboard on the right wall; concrete column at the window wall"
+  }
+}

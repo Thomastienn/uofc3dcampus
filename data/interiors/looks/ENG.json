@@ -1,0 +1,143 @@
+{
+ "201": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#d5d1c8"
+   },
+   "right": {
+    "kind": "paint",
+    "color": "#d9712f"
+   }
+  },
+  "floor": {
+   "kind": "poured",
+   "color": "#928a7e"
+  },
+  "ceiling": {
+   "kind": "tiles",
+   "color": "#dfddd7"
+  },
+  "table": "#cfcec9",
+  "chair": "#d8d5cc",
+  "boards": "none",
+  "lamps": "strips",
+  "layout": "rows",
+  "windows": [
+   "front",
+   "left"
+  ],
+  "doors": [
+   "left"
+  ],
+  "photos": [
+   "ENG_201_3.jpg",
+   "ENG_201_4.jpg",
+   "ENG_201_1.jpg"
+  ],
+  "sure": "high",
+  "note": "whiteboards on the orange right wall; a few orange-red chairs"
+ },
+ "224": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#e2e1dc"
+   }
+  },
+  "floor": {
+   "kind": "poured",
+   "color": "#85837e"
+  },
+  "ceiling": {
+   "kind": "tiles",
+   "color": "#e2e0da"
+  },
+  "table": "#d8bd96",
+  "chair": "#d2692f",
+  "boards": "white",
+  "lamps": "strips",
+  "layout": "pods",
+  "windows": [
+   "right"
+  ],
+  "doors": [
+   "back"
+  ],
+  "photos": [
+   "ENG_224_3.jpg",
+   "ENG_224_4.jpg",
+   "ENG_224_1.jpg"
+  ],
+  "sure": "high",
+  "note": "yellow doors; chairs orange, grey, blue; concrete columns; hanging cameras and cord reels"
+ },
+ "24": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#d8d6d0"
+   },
+   "right": {
+    "kind": "paint",
+    "color": "#d9692a"
+   }
+  },
+  "floor": {
+   "kind": "poured",
+   "color": "#77736a"
+  },
+  "ceiling": {
+   "kind": "open",
+   "color": "#8a867c"
+  },
+  "table": "#d9ab69",
+  "chair": "#d8622a",
+  "boards": "white",
+  "lamps": "strips",
+  "layout": "pods",
+  "photos": [
+   "ENG_24_1.jpg",
+   "ENG_24_2.jpg",
+   "ENG_24_4.jpg"
+  ],
+  "sure": "high",
+  "note": "orange columns; chairs orange, white, grey; strong yellow tint in photos, colours estimated"
+ },
+ "60": {
+  "walls": {
+   "all": {
+    "kind": "boards",
+    "color": "#c69c72"
+   },
+   "front": {
+    "kind": "paint",
+    "color": "#e3e2dd"
+   }
+  },
+  "floor": {
+   "kind": "vinyl",
+   "color": "#9fa0a0"
+  },
+  "ceiling": {
+   "kind": "smooth",
+   "color": "#cfcbc4"
+  },
+  "table": "#a39284",
+  "chair": "#29282a",
+  "boards": "black",
+  "lamps": "strips",
+  "layout": "tiered",
+  "windows": [],
+  "doors": [
+   "back"
+  ],
+  "photos": [
+   "ENG_60_3.jpg",
+   "ENG_60_4.jpg",
+   "ENG_60_1.jpg"
+  ],
+  "sure": "high",
+  "note": "wood fronts on desk rows; exposed concrete ceiling beams"
+ }
+}

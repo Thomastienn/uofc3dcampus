@@ -1,0 +1,199 @@
+{
+  "101": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e2ddcc",
+        "rail": "#7a3a30",
+        "dado": "#b4afa3"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#81766e"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#d9d7d1"
+    },
+    "table": "#ad7044",
+    "chair": "#6f7175",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "ENA_101_1.jpg",
+      "ENA_101_2.jpg",
+      "ENA_101_4.jpg"
+    ],
+    "sure": "high",
+    "note": "sage green pilasters and ceiling band; blue and maroon fabric panels on the side walls"
+  },
+  "103": {
+    "walls": {
+      "all": {
+        "kind": "boards",
+        "color": "#c0986c"
+      },
+      "front": {
+        "kind": "paint",
+        "color": "#e5e4e0"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#84847f"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#e4e2de"
+    },
+    "table": "#b0845a",
+    "chair": "#ad432c",
+    "boards": "black",
+    "lamps": "strips",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "ENA_103_1.jpg",
+      "ENA_103_3.jpg",
+      "ENA_103_4.jpg"
+    ],
+    "sure": "high",
+    "note": "side walls white near the front, wood further back; red, white, grey and black chairs"
+  },
+  "13": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#e2e3df"
+      }
+    },
+    "floor": {
+      "kind": "poured",
+      "color": "#b2b6b2"
+    },
+    "ceiling": {
+      "kind": "open",
+      "color": "#d3d4d0"
+    },
+    "table": "#c99b69",
+    "chair": "#c4562f",
+    "lamps": "strips",
+    "layout": "pods",
+    "windows": [],
+    "photos": [
+      "ENA_13_1.jpg",
+      "ENA_13_2.jpg"
+    ],
+    "sure": "high",
+    "note": "workshop lab with maple benches and equipment along the walls; which wall is the front not clear"
+  },
+  "201": {
+    "walls": {
+      "all": {
+        "kind": "boards",
+        "color": "#c49a70"
+      },
+      "front": {
+        "kind": "paint",
+        "color": "#e6e5e1"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#a8a69f"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#e2e0db"
+    },
+    "table": "#c9c7c2",
+    "chair": "#a8412e",
+    "boards": "black",
+    "lamps": "spots",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "ENA_201_1.jpg",
+      "ENA_201_3.jpg",
+      "ENA_201_4.jpg"
+    ],
+    "sure": "high",
+    "note": "curved continuous tables; red, white, grey and black chairs"
+  },
+  "233": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#dfe0dc"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#bda983"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dcdbd5"
+    },
+    "table": "#dddcd8",
+    "chair": "#27282c",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "ENA_233_1.jpg",
+      "ENA_233_3.jpg",
+      "ENA_233_4.jpg"
+    ],
+    "sure": "high",
+    "note": "corkboard and wood rail on the back wall"
+  },
+  "235": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#dfe0dc"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#bda983"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dcdbd5"
+    },
+    "table": "#dddcd8",
+    "chair": "#27282c",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "ENA_235_1.jpg",
+      "ENA_235_3.jpg",
+      "ENA_235_4.jpg"
+    ],
+    "sure": "high",
+    "note": "corkboard and wood rail on the back wall"
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "162": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e2dc"
+      },
+      "back": {
+        "kind": "boards",
+        "color": "#9e6e4b"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#cfccc5"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dddbd5"
+    },
+    "table": "#b09a8c",
+    "chair": "#586670",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "ES_162_1.jpg",
+      "ES_162_2.jpg",
+      "ES_162_4.jpg"
+    ],
+    "sure": "high",
+    "note": "vertical wood slats on the back wall and far sides; red and grey fabric panels on the right wall"
+  },
+  "319": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e2dfd8"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#cdcac4"
+    },
+    "ceiling": {
+      "kind": "open",
+      "color": "#d9d6ce"
+    },
+    "table": "#94735a",
+    "chair": "#27282c",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "u",
+    "photos": [
+      "ES_319_1.jpg",
+      "ES_319_2.jpg"
+    ],
+    "sure": "high",
+    "note": "whiteboards also on the back and right walls; corkboard on the back wall"
+  },
+  "342": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e3e1dc"
+      },
+      "left": {
+        "kind": "paint",
+        "color": "#c3cfcc"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#8f8a84"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e2e0da"
+    },
+    "table": "#8a6a56",
+    "chair": "#2b2c30",
+    "boards": "none",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [
+      "front",
+      "right"
+    ],
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "ES_342_1.jpg",
+      "ES_342_2.jpg",
+      "ES_342_3.jpg"
+    ],
+    "sure": "high",
+    "note": "grey wood-look plank floor; whiteboard on the left wall; folding partition; red chairs at a meeting table at the back"
+  },
+  "443": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#cfc5b6"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#66736f"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#d8d5ce"
+    },
+    "table": "#a9b5b2",
+    "chair": "#27282c",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "front",
+      "back"
+    ],
+    "photos": [
+      "ES_443_1.jpg",
+      "ES_443_3.jpg",
+      "ES_443_4.jpg"
+    ],
+    "sure": "high",
+    "note": "curved continuous tables; white vinyl tile at the front; blue-grey and maroon fabric panels on the side walls"
+  },
+  "54": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#ddd2bc"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#a39b8d"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dedbd3"
+    },
+    "table": "#d3d2d0",
+    "chair": "#2b2c30",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [
+      "right"
+    ],
+    "doors": [
+      "back",
+      "left"
+    ],
+    "photos": [
+      "ES_54_1.jpg",
+      "ES_54_3.jpg",
+      "ES_54_4.jpg"
+    ],
+    "sure": "high"
+  },
+  "702": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e6e5e0"
+      },
+      "left": {
+        "kind": "paint",
+        "color": "#b7bd7c"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#c4c1ba"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#cbc9c2"
+    },
+    "table": "#d4d2cd",
+    "chair": "#e2e1dc",
+    "boards": "none",
+    "lamps": "panels",
+    "layout": "pods",
+    "windows": [
+      "back",
+      "right"
+    ],
+    "doors": [
+      "front",
+      "left"
+    ],
+    "photos": [
+      "ES_702_1.jpg",
+      "ES_702_2.jpg"
+    ],
+    "sure": "high",
+    "note": "TV on the front wall, whiteboard on the left wall; seats have a black patterned cushion"
+  },
+  "822": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e6e3da"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#c5c6c4"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dedbd2"
+    },
+    "table": "#a97845",
+    "chair": "#364266",
+    "boards": "none",
+    "lamps": "panels",
+    "layout": "boardroom",
+    "windows": [
+      "back",
+      "right"
+    ],
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "ES_822_1.jpg",
+      "ES_822_2.jpg"
+    ],
+    "sure": "high",
+    "note": "TV on the front wall; wood valance above the windows"
+  },
+  "920": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e3d9c2"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#cfc6ae"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#d8d5cc"
+    },
+    "table": "#5d5850",
+    "chair": "#27282c",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [
+      "back",
+      "left"
+    ],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "ES_920_1.jpg",
+      "ES_920_3.jpg",
+      "ES_920_4.jpg"
+    ],
+    "sure": "high"
+  }
+}

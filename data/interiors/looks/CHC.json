@@ -1,0 +1,148 @@
+{
+  "105": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d4d5d2"
+      },
+      "front": {
+        "kind": "panel",
+        "color": "#1d2030"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#66676a"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "chair": "#565a64",
+    "boards": "none",
+    "lamps": "panels",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "front",
+      "back"
+    ],
+    "photos": [
+      "CHC_105_1.jpg",
+      "CHC_105_3.jpg",
+      "CHC_105_4.jpg"
+    ],
+    "sure": "high",
+    "note": "front is a wooden stage with dark curtains; acoustic panel squares, wood and grey on the sides, red and black at the back"
+  },
+  "110": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#dedcd6"
+      },
+      "front": {
+        "kind": "paint",
+        "color": "#d3d497"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#57585c"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "table": "#8d8983",
+    "chair": "#26272a",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "pods",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "CHC_110_1.jpg",
+      "CHC_110_2.jpg",
+      "CHC_110_3.jpg"
+    ],
+    "sure": "high",
+    "note": "pale blue glass boards and screens round the walls"
+  },
+  "119": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d2d0cb"
+      },
+      "back": {
+        "kind": "paint",
+        "color": "#2e7078"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#77736d"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "chair": "#6b6c6e",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "front",
+      "back"
+    ],
+    "photos": [
+      "CHC_119_1.jpg",
+      "CHC_119_3.jpg",
+      "CHC_119_4.jpg"
+    ],
+    "sure": "high",
+    "note": "some yellow and teal seats; hexagon acoustic panels on the side walls"
+  },
+  "309": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#d5cfc0"
+      },
+      "left": {
+        "kind": "block",
+        "color": "#a23a36"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#b9b8b2"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "table": "#d2ac74",
+    "chair": "#363a45",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "u",
+    "windows": [
+      "right"
+    ],
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "CHC_309_1.jpg",
+      "CHC_309_2.jpg",
+      "CHC_309_3.jpg"
+    ],
+    "sure": "high",
+    "note": "screen on the front wall"
+  }
+}

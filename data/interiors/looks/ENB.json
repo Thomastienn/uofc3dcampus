@@ -1,0 +1,34 @@
+{
+  "08": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#dcdcd8"
+      },
+      "back": {
+        "kind": "paint",
+        "color": "#7d9179"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#b7b5af"
+    },
+    "ceiling": {
+      "kind": "open",
+      "color": "#d6d6d3"
+    },
+    "table": "#c4935f",
+    "chair": "#647e37",
+    "boards": "none",
+    "lamps": "strips",
+    "layout": "pods",
+    "photos": [
+      "ENB_08_1.jpg",
+      "ENB_08_2.jpg",
+      "ENB_08_3.jpg"
+    ],
+    "sure": "high",
+    "note": "podium wall taken as front; green wall as back is inferred; hanging white baffles"
+  }
+}

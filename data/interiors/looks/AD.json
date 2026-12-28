@@ -1,0 +1,209 @@
+{
+ "140": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#dedcd6"
+   }
+  },
+  "floor": {
+   "kind": "vinyl",
+   "color": "#c6bfb0"
+  },
+  "ceiling": {
+   "kind": "smooth",
+   "color": "#e2e0da"
+  },
+  "chair": "#c9c2b4",
+  "boards": "black",
+  "lamps": "panels",
+  "layout": "tiered",
+  "windows": [],
+  "doors": [
+   "back"
+  ],
+  "photos": [
+   "AD_140_3.jpg",
+   "AD_140_4.jpg"
+  ],
+  "sure": "high",
+  "note": "round blue, grey and black acoustic discs on the walls, teal band above the front board, blue aisle"
+ },
+ "142": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#dedcd6"
+   }
+  },
+  "floor": {
+   "kind": "vinyl",
+   "color": "#c9c3b4"
+  },
+  "ceiling": {
+   "kind": "smooth",
+   "color": "#e2e0da"
+  },
+  "chair": "#c6bdb0",
+  "boards": "black",
+  "lamps": "panels",
+  "layout": "tiered",
+  "windows": [],
+  "doors": [
+   "back"
+  ],
+  "photos": [
+   "AD_142_3.jpg",
+   "AD_142_4.jpg"
+  ],
+  "sure": "high",
+  "note": "red, orange, grey and black acoustic rectangles on the walls, red band above the front board, red aisle; some seats have red-orange fabric"
+ },
+ "247": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#d6d3ca"
+   },
+   "front": {
+    "kind": "paint",
+    "color": "#aca598"
+   },
+   "back": {
+    "kind": "paint",
+    "color": "#bcb7ac"
+   }
+  },
+  "floor": {
+   "kind": "vinyl",
+   "color": "#bdb8ad"
+  },
+  "ceiling": {
+   "kind": "tiles",
+   "color": "#dcdad4"
+  },
+  "table": "#d5d2cd",
+  "chair": "#55504c",
+  "boards": "white",
+  "lamps": "panels",
+  "layout": "boardroom",
+  "windows": [
+   "left"
+  ],
+  "doors": [
+   "right"
+  ],
+  "photos": [
+   "AD_247_1.jpg",
+   "AD_247_2.jpg"
+  ],
+  "sure": "high",
+  "note": "patterned grey chairs, also lined along the side walls"
+ },
+ "248": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#e3d2a7"
+   },
+   "left": {
+    "kind": "block",
+    "color": "#e3d4ad",
+    "rail": "#a8865a"
+   }
+  },
+  "floor": {
+   "kind": "vinyl",
+   "color": "#d8cbb6"
+  },
+  "ceiling": {
+   "kind": "tiles",
+   "color": "#dbd8d0"
+  },
+  "table": "#c4c1bd",
+  "chair": "#7d3a30",
+  "boards": "white",
+  "lamps": "panels",
+  "layout": "u",
+  "windows": [],
+  "doors": [
+   "left"
+  ],
+  "photos": [
+   "AD_248_1.jpg",
+   "AD_248_2.jpg"
+  ],
+  "sure": "high",
+  "note": "grey acoustic panels on the left wall"
+ },
+ "51": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#e8e6e0"
+   },
+   "back": {
+    "kind": "block",
+    "color": "#e2e2de"
+   }
+  },
+  "floor": {
+   "kind": "vinyl",
+   "color": "#d8d4cc"
+  },
+  "ceiling": {
+   "kind": "tiles",
+   "color": "#e2e0da"
+  },
+  "table": "#dbd8d5",
+  "chair": "#2a282a",
+  "boards": "white",
+  "lamps": "panels",
+  "layout": "rows",
+  "windows": [],
+  "doors": [
+   "back"
+  ],
+  "photos": [
+   "AB_51-53_1.jpg",
+   "AB_51-53_2.jpg"
+  ],
+  "sure": "high",
+  "note": "one room 51/53 with a folding partition; whiteboard on the left wall"
+ },
+ "53": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#e8e6e0"
+   },
+   "back": {
+    "kind": "block",
+    "color": "#e2e2de"
+   }
+  },
+  "floor": {
+   "kind": "vinyl",
+   "color": "#d8d4cc"
+  },
+  "ceiling": {
+   "kind": "tiles",
+   "color": "#e2e0da"
+  },
+  "table": "#dbd8d5",
+  "chair": "#2a282a",
+  "boards": "white",
+  "lamps": "panels",
+  "layout": "rows",
+  "windows": [],
+  "doors": [
+   "back"
+  ],
+  "photos": [
+   "AB_51-53_1.jpg",
+   "AB_51-53_2.jpg"
+  ],
+  "sure": "high",
+  "note": "one room 51/53 with a folding partition; whiteboard on the left wall"
+ }
+}

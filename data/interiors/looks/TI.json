@@ -1,0 +1,90 @@
+{
+  "110": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d2d0ca"
+      }
+    },
+    "floor": {
+      "kind": "poured",
+      "color": "#8a867e"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e0e0dc"
+    },
+    "table": "#adadab",
+    "chair": "#d8d7d2",
+    "boards": "none",
+    "lamps": "strips",
+    "layout": "pods",
+    "windows": [
+      "right"
+    ],
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "TI_110_1.jpg",
+      "TI_110_2.jpg",
+      "TI_110_3.jpg"
+    ],
+    "sure": "high",
+    "note": "some blue chairs; glass wall on left"
+  },
+  "118": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d2d0ca"
+      }
+    },
+    "floor": {
+      "kind": "poured",
+      "color": "#8a867e"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e0e0dc"
+    },
+    "table": "#adadab",
+    "chair": "#d8d7d2",
+    "lamps": "strips",
+    "layout": "pods",
+    "photos": [
+      "TI_118-120_1.jpg",
+      "TI_118-120_2.jpg",
+      "TI_118-120_3.jpg"
+    ],
+    "sure": "high",
+    "note": "combined room 118/120; front unclear so windows and doors not sided"
+  },
+  "120": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d2d0ca"
+      }
+    },
+    "floor": {
+      "kind": "poured",
+      "color": "#8a867e"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e0e0dc"
+    },
+    "table": "#adadab",
+    "chair": "#d8d7d2",
+    "lamps": "strips",
+    "layout": "pods",
+    "photos": [
+      "TI_118-120_1.jpg",
+      "TI_118-120_2.jpg",
+      "TI_118-120_3.jpg"
+    ],
+    "sure": "high",
+    "note": "combined room 118/120; front unclear so windows and doors not sided"
+  }
+}

@@ -1,0 +1,219 @@
+{
+ "103": {
+  "walls": {
+   "all": {
+    "kind": "boards",
+    "color": "#bd8a58"
+   },
+   "front": {
+    "kind": "paint",
+    "color": "#dddbd6"
+   }
+  },
+  "floor": {
+   "kind": "vinyl",
+   "color": "#a5a19a"
+  },
+  "ceiling": {
+   "kind": "tiles",
+   "color": "#dedcd6"
+  },
+  "table": "#d3cfc6",
+  "chair": "#8b8783",
+  "boards": "white",
+  "lamps": "panels",
+  "layout": "tiered",
+  "windows": [],
+  "doors": [
+   "back",
+   "right"
+  ],
+  "photos": [
+   "SB_103_3.jpg",
+   "SB_103_4.jpg"
+  ],
+  "sure": "high",
+  "note": "seats mixed cream, grey and black; dark red wavy panels on the side walls"
+ },
+ "105": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#c2b697"
+   }
+  },
+  "floor": {
+   "kind": "vinyl",
+   "color": "#b4ab9b"
+  },
+  "ceiling": {
+   "kind": "tiles",
+   "color": "#dedbd2"
+  },
+  "table": "#e4e2dd",
+  "chair": "#2b2c29",
+  "boards": "white",
+  "lamps": "panels",
+  "layout": "rows",
+  "windows": [
+   "back"
+  ],
+  "doors": [
+   "left",
+   "back"
+  ],
+  "photos": [
+   "SB_105_3.jpg",
+   "SB_105_4.jpg"
+  ],
+  "sure": "high"
+ },
+ "142": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#cbc6bd"
+   },
+   "left": {
+    "kind": "panel",
+    "color": "#bcbcb0",
+    "rail": "#a98355",
+    "dado": "#525766"
+   },
+   "right": {
+    "kind": "panel",
+    "color": "#bcbcb0",
+    "rail": "#a98355",
+    "dado": "#525766"
+   },
+   "back": {
+    "kind": "panel",
+    "color": "#bcbcb0",
+    "rail": "#a98355",
+    "dado": "#525766"
+   }
+  },
+  "floor": {
+   "kind": "carpet",
+   "color": "#8a7d75"
+  },
+  "ceiling": {
+   "kind": "tiles",
+   "color": "#d8d4cb"
+  },
+  "table": "#d9bd94",
+  "chair": "#96948f",
+  "boards": "white",
+  "lamps": "panels",
+  "layout": "tiered",
+  "doors": [
+   "front"
+  ],
+  "photos": [
+   "SB_142_3.jpg",
+   "SB_142_4.jpg"
+  ],
+  "sure": "high",
+  "note": "side and back walls have wave-shaped bands of pale green, beige and blue-grey; narrow glazed openings near the back of the side walls"
+ },
+ "144": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#c9c2b8",
+    "rail": "#566a66"
+   }
+  },
+  "floor": {
+   "kind": "carpet",
+   "color": "#77786f"
+  },
+  "ceiling": {
+   "kind": "tiles",
+   "color": "#d8d5ce"
+  },
+  "table": "#d8d5d0",
+  "chair": "#96928d",
+  "boards": "white",
+  "lamps": "panels",
+  "layout": "tiered",
+  "doors": [
+   "front",
+   "left"
+  ],
+  "photos": [
+   "SB_144_3.jpg",
+   "SB_144_4.jpg"
+  ],
+  "sure": "high",
+  "note": "red and slate-green acoustic panels, green band above the front; glazed opening near the back of the right wall"
+ },
+ "146": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#97a579"
+   },
+   "back": {
+    "kind": "boards",
+    "color": "#c4905c"
+   }
+  },
+  "floor": {
+   "kind": "vinyl",
+   "color": "#77726e"
+  },
+  "ceiling": {
+   "kind": "tiles",
+   "color": "#dcd9d2"
+  },
+  "table": "#c9c2b4",
+  "chair": "#77706c",
+  "boards": "white",
+  "lamps": "panels",
+  "layout": "tiered",
+  "doors": [
+   "front"
+  ],
+  "photos": [
+   "SB_146_3.jpg",
+   "SB_146_4.jpg"
+  ],
+  "sure": "high",
+  "note": "large wood panels on the side walls; narrow openings near the back of the side walls"
+ },
+ "148": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#869c9e"
+   },
+   "back": {
+    "kind": "boards",
+    "color": "#c4905c"
+   }
+  },
+  "floor": {
+   "kind": "vinyl",
+   "color": "#77726e"
+  },
+  "ceiling": {
+   "kind": "tiles",
+   "color": "#dcd9d2"
+  },
+  "table": "#cbc2b4",
+  "chair": "#77706c",
+  "boards": "white",
+  "lamps": "panels",
+  "layout": "tiered",
+  "doors": [
+   "front"
+  ],
+  "photos": [
+   "SB_148_3.jpg",
+   "SB_148_4.jpg"
+  ],
+  "sure": "high",
+  "note": "large wood panels on the side walls; narrow openings near the back of the side walls"
+ }
+}

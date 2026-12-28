@@ -1,0 +1,456 @@
+{
+  "160": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#bcb7b1"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#7d7575"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#dcdad6"
+    },
+    "table": "#cda673",
+    "chair": "#304771",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "MFH_160_1.jpg",
+      "MFH_160_3.jpg",
+      "MFH_160_4.jpg"
+    ],
+    "sure": "high",
+    "note": "grey acoustic panels also on the rear of the side walls; tables are tablet arms, colour from the front desk"
+  },
+  "162": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "left": {
+        "kind": "panel",
+        "color": "#b9b7b9",
+        "dado": "#6c3833"
+      },
+      "right": {
+        "kind": "panel",
+        "color": "#b9b7b9",
+        "dado": "#6c3833"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#8d8284"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#dcdad6"
+    },
+    "table": "#c9a474",
+    "chair": "#384766",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "tiered",
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "MFH_162_1.jpg",
+      "MFH_162_3.jpg",
+      "MFH_162_4.jpg"
+    ],
+    "sure": "high",
+    "note": "projection screen above the blackboards; side panels grey over maroon"
+  },
+  "164": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#bcb7b1"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#7d7575"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#dcdad6"
+    },
+    "table": "#cbcbc7",
+    "chair": "#2f3d59",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "MFH_164_1.jpg",
+      "MFH_164_3.jpg",
+      "MFH_164_4.jpg"
+    ],
+    "sure": "high",
+    "note": "grey acoustic panels also on the rear of the side walls"
+  },
+  "2370": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e6e6e2",
+        "dado": "#cfb586",
+        "rail": "#c2a574"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#a23a32"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#4c4e57"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#dcdad6"
+    },
+    "table": "#dcc9a4",
+    "chair": "#ae4030",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "MFH_2370_1.jpg",
+      "MFH_2370_2.jpg",
+      "MFH_2370_4.jpg"
+    ],
+    "sure": "high",
+    "note": "back wall is red and tan striped panels"
+  },
+  "3310B": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#d6d2c8"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e8e6e0"
+    },
+    "table": "#ddcaab",
+    "chair": "#9e302c",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [
+      "left",
+      "back"
+    ],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "MFH_3310B_1.jpg",
+      "MFH_3310B_2.jpg",
+      "MFH_3310B_4.jpg"
+    ],
+    "sure": "high"
+  },
+  "3320": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#7f766a"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4de"
+    },
+    "table": "#cfa97c",
+    "chair": "#bcba92",
+    "boards": "both",
+    "lamps": "strips",
+    "layout": "rows",
+    "windows": [
+      "left"
+    ],
+    "photos": [
+      "MFH_3320_1.jpg",
+      "MFH_3320_2.jpg",
+      "MFH_3320_4.jpg"
+    ],
+    "sure": "high",
+    "note": "right wall only partly in view"
+  },
+  "3322": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#6d6a66"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4de"
+    },
+    "table": "#d6bd97",
+    "chair": "#7e3a46",
+    "boards": "none",
+    "lamps": "panels",
+    "layout": "boardroom",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "MFH_3322_1.jpg",
+      "MFH_3322_2.jpg"
+    ],
+    "sure": "high",
+    "note": "TV on the front wall, whiteboard on the left; glazing beside the back door"
+  },
+  "3330": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#86847d"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4de"
+    },
+    "table": "#c3a785",
+    "chair": "#c2c4a6",
+    "boards": "both",
+    "lamps": "strips",
+    "layout": "rows",
+    "windows": [
+      "back",
+      "right"
+    ],
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "MFH_3330_1.jpg",
+      "MFH_3330_2.jpg",
+      "MFH_3330_4.jpg"
+    ],
+    "sure": "high"
+  },
+  "3332": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#65625e"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4de"
+    },
+    "table": "#d0ad87",
+    "chair": "#c89a48",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "u",
+    "windows": [],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "MFH_3332_1.jpg",
+      "MFH_3332_2.jpg",
+      "MFH_3332_3.jpg"
+    ],
+    "sure": "high",
+    "note": "whiteboard on the right wall too"
+  },
+  "3340": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#8a877b"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4de"
+    },
+    "table": "#d6bd94",
+    "chair": "#b3b48d",
+    "boards": "black",
+    "lamps": "strips",
+    "layout": "rows",
+    "windows": [
+      "left",
+      "back"
+    ],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "MFH_3340_1.jpg",
+      "MFH_3340_2.jpg",
+      "MFH_3340_4.jpg"
+    ],
+    "sure": "high",
+    "note": "a few yellow chairs"
+  },
+  "3360": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#807a6e"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4de"
+    },
+    "table": "#d8c09a",
+    "chair": "#aeb08b",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "rows",
+    "windows": [
+      "right",
+      "back"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "MFH_3360_3.jpg",
+      "MFH_3360_4.jpg"
+    ],
+    "sure": "high",
+    "note": "curved rows of desks; round spots around the edge"
+  },
+  "3370": {
+    "walls": {
+      "all": {
+        "kind": "boards",
+        "color": "#cfaf83"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#8e3438"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#474045"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#dddbd6"
+    },
+    "table": "#dabf94",
+    "chair": "#2a2b2e",
+    "boards": "none",
+    "lamps": "strips",
+    "layout": "rows",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "MFH_3370_1.jpg",
+      "MFH_3370_3.jpg",
+      "MFH_3370_4.jpg"
+    ],
+    "sure": "high",
+    "note": "moot court: judges' bench at the front; back wall red and tan panels; round ducts below the ceiling"
+  },
+  "4365": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e4e0"
+      },
+      "left": {
+        "kind": "paint",
+        "color": "#a23a42"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#817769"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4de"
+    },
+    "table": "#d4a974",
+    "chair": "#26272a",
+    "boards": "white",
+    "lamps": "spots",
+    "layout": "u",
+    "doors": [
+      "left",
+      "right"
+    ],
+    "photos": [
+      "MFH_4365_1.jpg",
+      "MFH_4365_2.jpg",
+      "MFH_4365_3.jpg"
+    ],
+    "sure": "high",
+    "note": "oval ring of tables; frosted glazing toward the back"
+  }
+}
