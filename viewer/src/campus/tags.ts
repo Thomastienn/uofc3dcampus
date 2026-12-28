@@ -170,7 +170,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
       zoom();
       st.redraw();
     },
-    /** Water point tags (indoor ones on their floor), door, bench and bike rack tags, a microwave mark on the tags of buildings that have one, and the closed areas. */
+    /** Water point tags (indoor ones on their floor), bench and bike rack tags, a microwave mark on the tags of buildings that have one, and the closed areas. */
     amenities(a: Amenities) {
       closed.set(a.closed ?? []);
       for (const c of (a.closed ?? []).map(closedRef)) poi(c, "closed", "Closed area", c.x, 3, c.z, CLOSED_NEAR);
@@ -180,6 +180,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
         else addIndoor({ p: waterRef(w), cls: "water", near: ROOM_NEAR });
       }
       for (const q of a.points ?? []) {
+        if (q.kind === "door") continue; // a tag would lie over the modelled door; search lists and pins them
         const p = pointRef(q);
         poi(p, `place ${p.kind}`, p.name, p.x, 2, p.z, p.kind === "bench" ? BENCH_NEAR : ROOM_NEAR);
       }

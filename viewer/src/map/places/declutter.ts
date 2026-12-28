@@ -15,8 +15,8 @@ export function apart(rects: Rect[], gap = 2): boolean[] {
   });
 }
 
-/** Tags that give way to any other place: a café is not hidden behind the door next to it. */
-const MINOR = ["door", "bench", "bike", "outdoor"];
+/** Tags that give way to any other place: a café is not hidden behind the bench next to it. */
+const MINOR = ["bench", "bike", "outdoor"];
 
 /** The turn of a warning on the route (a door that needs a card): codes and places give way to it, and it always shows. */
 const WARNING = 2.5;
@@ -31,7 +31,7 @@ const COMPETES = ".tag[data-id], .tag.poi, .tag.room, .tag.pin, .tag.route-locke
 /** What the pass keeps of a tag: its rect less its move (null: not measured yet) and, for the classes it had, its turn and margin. */
 interface Seen { box: Rect | null; cls: string; rank: number; margin: number }
 
-/** Codes and places compete for screen space too. Prioritize the pin, then a route's warnings, building codes, places, doors and the like, then rooms,
+/** Codes and places compete for screen space too. Prioritize the pin, then a route's warnings, building codes, places, benches and the like, then rooms,
  *  nearer before farther. Places stay placeGap px farther apart (phones). Returns the pass: it says which of the tags on screen, the
  *  nearest first, are covered, and has them drawn.
  *  Reading a tag's rect makes the browser lay the page out there and then, a third of a frame's time and the worst of its spikes. The
