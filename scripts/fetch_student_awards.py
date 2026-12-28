@@ -48,7 +48,8 @@ def get(url):
 
 
 def text(s):
-    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s)).replace("\u200b", "").split())
+    s = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s)).replace("\u200b", "").split())
+    return re.sub(r"\B¿(\w+)¿", r"“\1”", s).replace(" ¿ ", " – ").replace("¿", "’")  # the site prints ¿ for each quote and dash it lost
 
 
 def listed(page):

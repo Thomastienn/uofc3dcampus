@@ -38,6 +38,10 @@ def test_closes(said, day):
     assert fa.closes(f"External Award - {said}") == day
 
 
+def test_lost_quotes():
+    assert fa.text("The Dean¿s award for Chris ¿Norm¿ Gl ¿ minimum") == "The Dean’s award for Chris “Norm” Gl – minimum"
+
+
 def test_new_label_stops():
     with pytest.raises(SystemExit, match="shoe size"):
         fa.award("x", "X", "", page("<p><strong>Shoe size:</strong> 9</p>"))
