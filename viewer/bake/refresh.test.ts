@@ -41,7 +41,7 @@ function repo(t: TestContext, files: string[]) {
   git("init", "-q");
   git("add", "-A");
   git("commit", "-qm", "start", "--no-verify");
-  const run = (table: Source[], more: { derived?: Derived[]; only?: string[] } = {}) => refresh({ root, table, derived: [], group: "daily", today: TODAY, ...more }).sources;
+  const run = (table: Source[], more: { derived?: Derived[]; only?: string[]; failing?: (files: string[]) => string[] } = {}) => refresh({ root, table, derived: [], failing: () => [], group: "daily", today: TODAY, ...more }).sources;
   return { root, git, run, read: (f: string) => readFileSync(join(root, `data/${f}.json`), "utf8"), log: () => readFileSync(join(root, "log"), "utf8").trim().split("\n") };
 }
 const say = (lines: Line[]) => lines.map((l) => `${l.id} ${l.status}`).join(", ");
@@ -74,11 +74,9 @@ test("a second run does nothing, and one after a stop halfway ends as if there h
   run([table[0]]);
   // stopped while b was written: the mark of a run is still there
   writeFileSync(join(root, "data/b.json"), "{ half");
-  writeFileSync(join(root, "data/b.part.json"), "");
-  writeFileSync(join(root, ".git/refresh-running"), "");
+  writeFileSync(join(root, ".git/refresh-running"), "b");
   assert.equal(say(run(table)), "a unchanged, b refreshed");
   const ended = git("diff", "--cached");
-  assert.equal(existsSync(join(root, "data/b.part.json")), false);
   assert.deepEqual([JSON.parse(read("b")).fetched, log()], [TODAY, ["ok a", "ok b"]]);
   assert.equal(say(run(table)), "a unchanged, b unchanged");
   assert.deepEqual([git("diff", "--cached"), log().length], [ended, 2]);
@@ -89,6 +87,40 @@ test("someone's own unstaged work in data/ stops the run before it starts", (t) 
   writeFileSync(join(root, "data/a.json"), "mine");
   assert.throws(() => run([source("a", "ok")]), /data\/a\.json/);
   assert.equal(read("a"), "mine");
+});
+
+test("after a stop, only what the source that was running writes is undone; any other work stops the run", (t) => {
+  const { root, run, read } = repo(t, ["a", "b", "built", "hand"]), was = read("b"), table = [source("a", "ok"), source("b", "ok")];
+  const derived: Derived[] = [{ id: "built", from: ["b.json"], files: ["built.json"], run: "node cmd.mjs build built" }];
+  for (const f of ["a", "b", "built", "hand"]) writeFileSync(join(root, `data/${f}.json`), "mine");
+  writeFileSync(join(root, ".git/refresh-running"), "b");
+  assert.throws(() => run(table, { derived }), /undo these first.*: data\/a\.json, data\/hand\.json$/);
+  assert.deepEqual(["a", "b", "built", "hand"].map((f) => read(f) === "mine"), [true, false, false, true]);
+  assert.equal(read("b"), was);
+  assert.throws(() => run(table), /data\/a\.json, data\/hand\.json$/); // and again
+});
+
+test("the source a run is stopped at is the one its mark names", (t) => {
+  const { root, run } = repo(t, ["a", "b"]), mark = join(root, ".git/refresh-running"), seen: string[] = [];
+  run([source("a", "ok"), source("b", "ok")], { failing: () => (seen.push(readFileSync(mark, "utf8")), []) });
+  assert.deepEqual([seen, existsSync(mark)], [["a", "b"], false]);
+});
+
+test("a source whose new files fail a test that passed before is put back, with the test's name; the others go on", (t) => {
+  const { git, run, read } = repo(t, ["a", "b"]), was = read("a"), asked: string[][] = [];
+  const isNew = (f: string) => read(f).includes("new");
+  const lines = run([source("a", "ok"), source("b", "ok")], { failing: (files) => (asked.push(files), ["old.test.ts: broken all along", ...(isNew("a") ? ["busy.test.ts: whole days"] : [])]) });
+  assert.equal(say(lines), "a failed, b refreshed");
+  assert.equal(lines[0].why, "with its new files a test fails, busy.test.ts: whole days");
+  assert.deepEqual([read("a") === was, isNew("b"), git("diff", "--cached", "--name-only")], [true, true, "data/b.json\n"]);
+  // b: as it is, as it was, and as it is again, so that what is baked is from the new files
+  assert.deepEqual(asked, [["data/a.json"], ["data/a.json"], ["data/b.json"], ["data/b.json"], ["data/b.json"]]);
+});
+
+test("a part that was never read is late as soon as reading it fails, not when it works", (t) => {
+  const { run } = repo(t, ["a", "b", "c"]), reads = () => [{ of: "Winter", read: "2027-02-28" }, { of: "Spring" }];
+  const table = [source("a", "fail", { reads }), source("b", "ok", { reads }), source("c", "fail")];
+  assert.deepEqual(run(table).map((l) => [l.id, l.status, l.late]), [["a", "failed", true], ["b", "refreshed", false], ["c", "failed", false]]);
 });
 
 test("a build that depends on a source runs when it changed, and takes it back when it breaks", (t) => {
