@@ -1,11 +1,15 @@
+import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import analysis_buildings as b  # noqa: E402
 import analysis_courses as c  # noqa: E402
+import analysis_data as d  # noqa: E402
 import analysis_rooms as r  # noqa: E402
 import analysis_walks as w  # noqa: E402
 
@@ -64,8 +68,8 @@ def test_seats_are_the_lectures_and_never_the_tutorials_standing_in_for_them():
 
 def test_a_class_is_on_from_its_start_up_to_its_end_in_the_weeks_it_runs():
     meets = {"days": "MoWe", "start": "12:30", "end": "13:45", "from": "2027-01-11", "to": "2027-04-13"}
-    met = r.in_week(r.classes([{"component": "LEC", "enrolled": 84, "meetings": [meets, {**meets, "from": "2027-03-01"}, {"days": ""}]}, {"component": "LAB", "enrolled": 20, "meetings": [meets]}]))
-    assert [r.on_at(met, d, t) for d, t in ((0, 750), (0, 824), (0, 825), (1, 750))] == [[84], [84], [], []]
+    met = r.in_week(r.classes([{"component": "LEC", "enrolled": 84, "meetings": [meets, {**meets, "from": "2027-03-01"}, {"days": ""}]}, {"component": "LAB", "enrolled": 20, "meetings": [meets]}]), date(2027, 2, 1))
+    assert [r.on_at(met, day, t) for day, t in ((0, 750), (0, 824), (0, 825), (1, 750))] == [[84], [84], [], []]
 
 
 def test_classes_fit_when_each_has_a_room_of_its_own():
@@ -96,3 +100,58 @@ def test_students_between_two_buildings_are_shared_out_by_the_seats_of_their_roo
     weight = np.array([[0, 0, 1000], [0, 0, 500], [1000, 500, 0]], float)  # A 100 seats, A 50 seats, B 10 seats
     moves = np.array([[0, 0, 0], [6, 0, 0], [30, 0, 9]], float)  # of B, C and A: 30 go from A to B, 6 from C, where no room is listed
     assert w.by_timetable(weight, np.array(["A", "A", "B"]), ["B", "C", "A"], moves).tolist() == [[0, 0, 20], [0, 0, 10], [0, 0, 0]]
+
+
+@pytest.fixture
+def held(tmp_path, monkeypatch):
+    """A data folder with Winter and Spring 2027, and Summer whose enrolment is not read yet. One class in each, and a one-week one."""
+    def put(name, what):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text(json.dumps(what))
+
+    for code, name, first, last in (("2273", "Spring 2027", "2027-05-03", "2027-06-15"), ("2271", "Winter 2027", "2027-01-11", "2027-04-13"), ("2275", "Summer 2027", "2027-06-28", "2027-08-11")):
+        meets = {"days": "MoWe", "start": "10:00", "end": "10:50"}
+        rows = [{**section("1", "LEC", 30), "enrolled": 20, "meetings": [{**meets, "from": first, "to": last}] * 2 + [{**meets, "from": last, "to": last}, {"days": ""}]}]
+        put(f"sections/{code}.json", {"term": code, "termName": name, "fetchedAt": f"{first}T00:00:00+00:00", "sections": rows})
+        if code != "2275":
+            put(f"enrolment/{code}.json", {"sections": rows})
+            put(f"seats/{code}.json", {"sections": [{**seat("1", 0, 3), "read": f"{first}T10:00:00+00:00"}]})
+    put("offered.json", {"terms": {"2267": {"name": "Fall 2026", "courses": {"ART": ["203"]}}}})
+    put("academic_dates.json", {"covers": ["2026-08-24", "2027-06-04"], "closures": [{"from": "2027-05-24", "name": "Victoria Day"}], "breaks": [{"from": "2027-02-14", "to": "2027-02-20"}]})
+    monkeypatch.setattr(d, "DATA", tmp_path)
+    return put
+
+
+def on(monkeypatch, day):
+    monkeypatch.setattr(d, "date", type("Day", (date,), {"today": classmethod(lambda cls: cls.fromisoformat(day))}))
+
+
+def test_the_term_on_now_is_told_of_until_it_ends_then_the_next_whose_enrolment_is_read(held):
+    assert [d.current(day).name for day in ("2026-12-26", "2027-04-13", "2027-04-14", "2027-07-01")] == ["Winter 2027", "Winter 2027", "Spring 2027", "Spring 2027"]
+
+
+def test_a_later_term_is_picked_up_with_no_edit(held, monkeypatch):
+    on(monkeypatch, "2027-05-10")
+    seats = c.seats()
+    assert [(f["label"], f["value"], f["asOf"]) for f in seats[:2]] == [("Courses with no seat left, Spring 2027", 1, "2027-05-03"), ("Names on wait lists, Spring 2027", 3, "2027-05-03")]
+    assert c.offered([{"subject": "ART", "number": "201", "subjectName": "Art"}])[0]["asOf"] == "Fall 2026 to Summer 2027"
+    rooms = [{"seats": s} for s in (20, 40, 80, 150, 300)]
+    found, monday = r.week(rooms)
+    assert monday == "May 31, 2027"  # the 24th is Victoria Day
+    free = next(f for f in found if f["key"] == "free-1000")
+    assert (free["value"], free["asOf"]) == ("Mon 3, Tue 5, Wed 3, Thu 5, Fri 5", "Spring 2027")
+
+
+def test_nothing_is_said_of_free_rooms_in_a_week_that_may_hide_a_holiday_or_with_more_classes_than_rooms(held, monkeypatch):
+    on(monkeypatch, "2027-05-10")
+    found, monday = r.week([{"seats": 10}])
+    assert monday is None and [f["key"] for f in found] == ["classrooms", "classroom-seats"]
+    assert r.sample_week(d.current()) == date(2027, 5, 31)
+    held("academic_dates.json", {"covers": ["2026-08-24", "2027-06-03"], "closures": [{"from": "2027-05-24"}], "breaks": []})
+    assert r.sample_week(d.current()) is None
+
+
+def test_no_seats_listed_yet_says_nothing_of_seats(held, monkeypatch):
+    on(monkeypatch, "2027-05-10")
+    held("seats/2273.json", {"sections": []})
+    assert c.seats() == []
