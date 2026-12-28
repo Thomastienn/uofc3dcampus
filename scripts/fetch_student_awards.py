@@ -64,10 +64,13 @@ def several(s):
 
 
 def closes(how):
-    """The last day it names to apply by: an award with several rounds is open until the last one closes. None for "Typically November 2026"."""
-    said = re.split(r"\(Application Open", how.partition("Deadline")[2])[0]
+    """The last day it names to apply by: an award with several rounds is open until the last one closes. None for "Typically November 2026",
+    nor where one round has no day ("/ Mid-January 2027")."""
+    said = how.split("(Application Open")[0]
+    if "Mid-" in said:
+        return None
     return max((datetime.datetime.strptime(f"{m[:3]} {d} {y}", "%b %d %Y").date().isoformat()
-                for m, d, y in re.findall(r"([A-Z][a-z]{2,8})\.? (\d{1,2})(?:st|nd|rd|th)?,? +(\d{4})", said)), default=None)
+                for m, d, y in re.findall(r"([A-Z][a-z]{2,8})\.? (\d{1,2})(?:st|nd|rd|th)?[,.]? +(\d{4})", said)), default=None)
 
 
 def award(i, name, value, page):

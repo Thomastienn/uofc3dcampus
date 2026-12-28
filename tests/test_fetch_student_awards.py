@@ -32,7 +32,8 @@ def test_award():
 @pytest.mark.parametrize("said, day", [
     ("Deadline: April 7th, 2026", "2026-04-07"), ("Deadline: Tuesday, September 30th 2026, 11:59pm CDT", "2026-09-30"), ("Deadline April 1, 2024", "2024-04-01"),
     ("Deadline : August 14, 2023", "2023-08-14"), ("Deadline: Dec 15, 2025", "2025-12-15"), ("Deadline: Aug. 1, 2025, Nov. 1, 2025 & Feb. 1, 2026", "2026-02-01"),
-    ("Deadline: April 5, 2027 (Application Open: February 15, 2027)", "2027-04-05"), ("Deadline: Typically October to November 2026", None), ("My UCalgary Portal: Law Awards", None)])
+    ("Deadline: April 5, 2027 (Application Open: February 15, 2027)", "2027-04-05"), ("March 17, 2023", "2023-03-17"), ("Deadline: Nov. 1. 2026", "2026-11-01"),
+    ("Deadline: November 15, 2026 (Fulbright) / Mid-January 2027 (Killam)", None), ("Deadline: Typically October to November 2026", None), ("My UCalgary Portal: Law Awards", None)])
 def test_closes(said, day):
     assert fa.closes(f"External Award - {said}") == day
 
