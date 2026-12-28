@@ -23,8 +23,7 @@ export function flatten(cam: THREE.PerspectiveCamera) {
   const p = cam.projectionMatrix.elements, q = o.elements;
   for (const i of [2, 6, 10, 14, 3, 7, 11, 15]) p[i] += (d * q[i] - p[i]) * t;
   // The view moved off the screen's middle (stage.ts fitInsets) is a slant over depth, which leans buildings over their floors: make it one shift for all.
-  // shortcut: only where the map is drawn flat, as 2D on the other levels is to stay as it was; drop the test to straighten them too
-  if (drawnFlat.value) for (const i of [8, 9]) (p[i + 4] -= d * p[i]), (p[i] = 0);
+  for (const i of [8, 9]) (p[i + 4] -= d * p[i] * t), (p[i] *= 1 - t);
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
 }
 
