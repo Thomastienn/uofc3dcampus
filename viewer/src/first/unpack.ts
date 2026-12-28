@@ -1,7 +1,7 @@
 // A Worker: fetches the files the map is drawn from and unpacks them, away from the page's thread, which only makes meshes of the result.
 // index.html starts it with what the first view shows, before the app's code is in; unpacked.ts takes its answers and asks for the rest.
 import { readBin } from "../bin";
-import { unpackShapes, type Block, type PlainHead } from "../campus/exteriors/shapes";
+import { topsFirst, unpackShapes, type Block, type PlainHead } from "../campus/exteriors/shapes";
 import { decode, RISE, type Drawn } from "../map/ground/fills/code";
 import { decodeTerrain, terrain, type TerrainBin } from "../map/ground/terrain";
 
@@ -39,7 +39,7 @@ async function unpack(file: File): Promise<Files[File]> {
   if (file === "plain") {
     const { buf, head, body }: { buf: ArrayBuffer; head: PlainHead; body: number } = await bin;
     const [walls, feet] = unpackShapes(head.codes.flatMap(([, a, b, c, d]): [number, number][] => [[a, b], [c, d]]), new Uint8Array(buf, body));
-    return { codes: head.codes.map(([code]) => code), walls, feet };
+    return { codes: head.codes.map(([code]) => code), walls: topsFirst(walls), feet };
   }
   // without the terrain the campus is flat
   const [got, on] = await Promise.all([bin as Promise<Parameters<typeof decode>[0]>, land().catch(() => null)]), { grid, looks } = got.head;

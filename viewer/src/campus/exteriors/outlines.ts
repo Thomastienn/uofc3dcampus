@@ -73,10 +73,10 @@ export function outlines(scene: THREE.Scene, redraw: () => void) {
   lines.renderOrder = -1; // after the buildings (-2) and before the ground: over its own roof, under a higher one
   let walls: Block | undefined, here: Standing[] = [], made: number[] | undefined, stale = false;
   /** Fills made, the number of corners up to the end of each building's line; a building is a pause. */
-  function* make({ index, pos, ranges, bounds }: Block, here: Standing[]): Steps<void> {
+  function* make({ index, pos, ranges, bounds, tops }: Block, here: Standing[]): Steps<void> {
     const all: number[] = [], ends: number[] = [];
     for (const { i, x, y, z } of here) {
-      const line = outline(pos, index.subarray(ranges[4 * i + 2], ranges[4 * i + 2] + ranges[4 * i + 3]));
+      const start = ranges[4 * i + 2], line = outline(pos, index.subarray(start, start + (tops?.[i] ?? ranges[4 * i + 3])));
       for (let k = 0; k < line.length; k += 2) all.push(x + line[k], y + bounds[7 * i + 4] + UP, z + line[k + 1]);
       ends.push(all.length / 3);
       yield;

@@ -129,7 +129,7 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
       const b = batch(mat, some.length, block.pos.length / 3, block.index.length);
       fill(b, block);
       for (const { i, x, y, z, e } of some) stand(b, i, e, at.makeTranslation(x, y, z));
-      cullOnChange(b);
+      cullOnChange(b, block.tops);
       scene.add(b);
       batchLive.set(b, some.length);
     }

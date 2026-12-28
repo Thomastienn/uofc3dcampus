@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { fill, wall } from "./plain.ts";
-import { packShapes, STEP, unpackShapes, type Block, type Shape } from "./shapes.ts";
+import { packShapes, STEP, topsFirst, unpackShapes, type Block, type Shape } from "./shapes.ts";
 
 /** A slab that reaches both ends of the int16 range, corners shared and out of order; a shape with nothing in it; a triangle. */
 const SLAB: Shape = { pos: [32767, 0, -32767, -32767, 5, 32767, 32767, 5, 32767, -32767, 0, -32767, 1, 2, 3], tris: [2, 0, 1, 1, 0, 3] };
@@ -42,4 +42,12 @@ test("a batch filled with a block is the one three makes of its shapes", () => {
   assert.deepEqual([...filled.geometry.attributes.position.array], [...added.geometry.attributes.position.array]);
   assert.deepEqual([...filled.geometry.index!.array], [...added.geometry.index!.array]);
   assert.throws(() => filled.addGeometry(added.geometry), /exceeds/, "it knows it is full");
+});
+
+test("the triangles that face up go first, each shape's own, and the rest stay", () => {
+  // a wall, a floor seen from below, a roof
+  const HOUSE: Shape = { pos: [0, 0, 0, 100, 0, 0, 100, 100, 0, 0, 0, 100, 0, 100, 0, 0, 100, 100], tris: [0, 1, 2, 0, 1, 3, 4, 5, 2] };
+  const [walls] = unpacked([HOUSE, NONE, HOUSE, NONE]), was = [shape(walls, 0), shape(walls, 1)], { tops } = topsFirst(walls);
+  assert.deepEqual([...tops!], [3, 3]);
+  assert.deepEqual([shape(walls, 0), shape(walls, 1)], was.map((s) => [...s.slice(6), ...s.slice(0, 6)]));
 });
