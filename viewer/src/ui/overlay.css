@@ -214,7 +214,7 @@
     right: var(--spacing-2);
     max-width: calc(100vw - 2 * var(--spacing-2));
   }
-  /* the legend in the left corner, clear of Locate me, Layers and the compass (its room is kept), so none of them moves the others */
+  /* the legend in the left corner, clear of Locate me, Layers, 2D or 3D and the compass (its room is kept), so none of them moves the others */
   .ui-locate:has(.ui-legend) {
     left: var(--spacing-2);
   }
@@ -222,7 +222,14 @@
     position: absolute;
     left: 0;
     bottom: env(safe-area-inset-bottom);
-    max-width: calc(100% - 9.5rem);
+    max-width: calc(100% - 12rem);
+  }
+  /* no room beside them on the narrowest phones: over their row, beside Explore 3D */
+  @media (max-width: 359px) {
+    .ui-legend {
+      bottom: calc(3.25rem + env(safe-area-inset-bottom));
+      max-width: calc(100% - 9.5rem);
+    }
   }
   /* in map view the minimap only repeats the map under it */
   .minimap[data-view="map"] {

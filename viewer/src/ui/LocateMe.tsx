@@ -19,7 +19,7 @@ import { useWarnings } from "../warnings/live";
 /** Height the control takes at the bottom right (lg button, card padding, gap), px; the phone floor switcher stops above it. */
 export const LOCATE_H = 56;
 
-/** Locate me and Layers (how the map looks) at the bottom right, on phones above the sheet, `bottom` px up. A wide screen adds the
+/** Locate me, Layers (how the map looks) and 2D or 3D at the bottom right, on phones above the sheet, `bottom` px up. A wide screen adds the
  *  weather, zoom and a compass; a phone shows its compass only while the map is turned. Over them Explore 3D, Locate me's message,
  *  the tracked floor, and in dev mode the raw fix, the tracker state and the recorder. onPulse: opens How busy?, from the legend. */
 export function LocateMe({ s, bottom, onEvents, onPulse }: { s: UIState; bottom: number | null; onEvents: () => void; onPulse: () => void }) {
@@ -72,6 +72,9 @@ export function LocateMe({ s, bottom, onEvents, onPulse }: { s: UIState; bottom:
               <HStack gap={0.5}>
                 {/* first in the row, which ends at the screen's edge: the others stay where they are when it goes */}
                 {overview && !legend && s.year === null && <Button size={size} variant="ghost" label={on.label} tooltip={on.label} isIconOnly={!on.today} icon={<CalendarDays size={18} />} onClick={onEvents}>{on.today || null}</Button>}
+                {/* after Events, which is only on the plain map: this one goes at eye level and in the drone, when Events is gone already */}
+                {!s.drone && (s.walk?.view ?? "map") === "map" && <IconButton size={size} variant="ghost" onClick={() => actions.setTopDown(!s.topDown)}
+                  label={s.topDown ? "Switch to the 3D map" : "Switch to the 2D map"} tooltip={s.topDown ? "Switch to the 3D map" : "Switch to the 2D map"} icon={<Text weight="semibold">{s.topDown ? "3D" : "2D"}</Text>} />}
                 <MapModePicker s={s} weather={!wide} warnings={shown ? [] : warnings} onHide={overview && !s.loading ? () => setMinimal(true) : undefined} />
                 {wide && compass}
                 <IconButton size={size} variant={g.on && s.headingUp ? "secondary" : "ghost"} isLoading={g.on && !g.fixed} onClick={actions.locate}
