@@ -13,7 +13,7 @@ Nobody has to do anything. `.github/workflows/refresh.yml` runs three groups, ea
 1. reads what is due with `scripts/refresh.ts`. A source that does not answer, or whose new file looks broken (not JSON, over 30% shorter), keeps its last good file and is tried again on the next run;
 2. commits the rest to `data/refresh-<group>` and runs CI on it (for `map` the locked-door check too);
 3. merges it into `main`;
-4. deploys it (`deploy.yml`), opens the live site in a browser, and goes back to the version before when that fails.
+4. deploys it (`deploy.yml`, whose commit is at `uofcmap.com/commit.txt`), opens the live site in a browser, and goes back to the version before when that fails.
 
 A push to `main` that passes CI is deployed the same way. `origin/main` moves on its own: run `git pull` before you merge or push.
 
@@ -21,7 +21,7 @@ The site's server reads the rest by itself: events, university dates, library ho
 
 ## When something breaks
 
-One issue a group, "Data refresh needs a look: `<group>`", opens when a step failed or a source is far past its limit. The first good run closes it. Until then the site keeps its last good data.
+One issue a group, "Data refresh needs a look: `<group>`", opens when a step failed or a source is far past its limit. The first run that deploys closes it. Until then the site keeps its last good data.
 
 To run a group now: `gh workflow run refresh.yml -f group=daily`. To deploy `main` now: `gh workflow run deploy.yml`. To stop it all: `gh workflow disable refresh.yml`.
 

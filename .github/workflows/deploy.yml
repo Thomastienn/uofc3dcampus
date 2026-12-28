@@ -21,7 +21,7 @@ concurrency:
 jobs:
   deploy:
     name: Build and deploy
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -34,26 +34,40 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
+          # every commit, for the next step, but the files of this one only
+          fetch-depth: 0
+          filter: blob:none
+      # CI runs end in any order: an older commit never goes over a newer one
+      - name: Is the live site older than this
+        id: older
+        run: |
+          live=$(curl -sf "$SITE/commit.txt" || true)
+          if [[ "$live" =~ ^[0-9a-f]{40}$ ]] && git merge-base --is-ancestor HEAD "$live"; then echo "$live is live, and has this commit"; else echo "yes=1" >> "$GITHUB_OUTPUT"; fi
       - uses: ./.github/actions/setup
+        if: steps.older.outputs.yes
       - run: npm ci
+        if: steps.older.outputs.yes
         working-directory: viewer
       - run: npm ci
+        if: steps.older.outputs.yes
         working-directory: city/web
       - uses: ./.github/actions/private
+        if: steps.older.outputs.yes
         with:
           token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           account: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       # its terms forbid republishing, so it is never committed. When the site does not answer, the last good copy ships with the day it was read
       - name: Read the food outlets
+        if: steps.older.outputs.yes
         id: dining
         continue-on-error: true
         run: |
           count() { python3 -c 'import json; print(len(json.load(open("data/dining.json"))["outlets"]))'; }
           cp data/dining.json "$RUNNER_TEMP/dining.json"; had=$(count)
-          if timeout 300 python3 scripts/fetch_dining.py && [ $(($(count) * 2)) -ge "$had" ]; then exit 0; fi
+          if timeout 300 python3 scripts/fetch_dining.py > /dev/null && [ $(($(count) * 2)) -ge "$had" ]; then exit 0; fi
           cp "$RUNNER_TEMP/dining.json" data/dining.json; exit 1
       - name: Keep the food outlets for the next deploy
-        if: steps.dining.outcome == 'success'
+        if: steps.older.outputs.yes && steps.dining.outcome == 'success'
         working-directory: viewer
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -61,18 +75,24 @@ jobs:
         run: npx wrangler kv key put --remote --namespace-id "$PRIVATE" data/dining.json --path ../data/dining.json
       # 20,000 pictures of shared links: only those whose inputs changed are drawn again
       - uses: actions/cache/restore@v6
+        if: steps.older.outputs.yes
         with:
           path: data/cards
           key: cards-none
           restore-keys: cards-
       - name: Build
+        if: steps.older.outputs.yes
         run: npm run build
         working-directory: viewer
       - uses: actions/cache/save@v6
+        if: steps.older.outputs.yes
         with:
           path: data/cards
           key: cards-${{ hashFiles('data/cards/made.json') }}
+      - run: git rev-parse HEAD > viewer/dist/commit.txt
+        if: steps.older.outputs.yes
       - name: Deploy
+        if: steps.older.outputs.yes
         id: deploy
         working-directory: viewer
         env:
@@ -80,16 +100,21 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
       - name: Look at the live site
+        if: steps.older.outputs.yes
         working-directory: viewer
         run: |
-          start=$(grep -o 'assets/[^"]*\.js' dist/index.html | head -1)
-          timeout 300 sh -c "until curl -sf $SITE/ | grep -qF '$start'; do sleep 5; done"
+          timeout 300 sh -c "until curl -sf $SITE/commit.txt | cmp -s - dist/commit.txt; do sleep 5; done"
           for p in dates notices events; do curl -sSf --retry 3 -o /dev/null "$SITE/api/$p"; done
           node ../city/web/smoke.mjs "$SITE" "$RUNNER_TEMP/live.png"
       - name: Go back to the version before
-        if: failure() && steps.deploy.outcome == 'success'
+        if: steps.older.outputs.yes && failure() && steps.deploy.outcome == 'success'
         working-directory: viewer
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler rollback --yes --message "The live check failed"
+      # not a reason to go back: the last good copy is live, and its card says how old it is
+      - name: Are the food outlets still read
+        if: steps.older.outputs.yes
+        run: |
+          python3 -c 'import datetime, json; day = json.load(open("data/dining.json"))["fetched"]; old = (datetime.date.today() - datetime.date.fromisoformat(day)).days; print(f"read {old} days ago"); raise SystemExit(old > 7)'

@@ -54,7 +54,7 @@ jobs:
       - name: Read what is due
         timeout-minutes: 310
         run: node scripts/refresh.ts --group "$GROUP" --report "$RUNNER_TEMP/report.json"
-      # the pack only grows: it was unpacked here before the run added to it
+      # the pack only grows: it was unpacked here before the run added to it. The one before is kept beside it
       - name: Keep the terms read for the next runs
         if: ${{ !cancelled() && steps.private.outcome == 'success' && env.GROUP == 'daily' }}
         working-directory: viewer
@@ -62,9 +62,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          [ -n "$(find ../local/peoplesoft -name 'sections-*.json' -newer ../local/history.tar.zst)" ] || exit 0
+          jq -e '.sources[] | select(.id == "sections" and .status == "refreshed")' "$RUNNER_TEMP/report.json" || exit 0
+          put() { npx wrangler kv key put --remote --namespace-id b70203230b874e24b6e7e2ab16d60d4c "$1" --path "$2"; }
           (cd .. && tar -cf - local/contacts local/peoplesoft/sections-*.json | zstd -19 -T0 -q -f -o "$RUNNER_TEMP/history.tar.zst")
-          npx wrangler kv key put --remote --namespace-id b70203230b874e24b6e7e2ab16d60d4c local/history.tar.zst --path "$RUNNER_TEMP/history.tar.zst"
+          put local/history.before.tar.zst ../local/history.tar.zst
+          put local/history.tar.zst "$RUNNER_TEMP/history.tar.zst"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -81,7 +83,8 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   test:
     needs: fetch
-    if: needs.fetch.outputs.sha != ''
+    # also when the reading ran out of time: what came through whole is committed
+    if: ${{ !cancelled() && needs.fetch.outputs.sha != '' }}
     permissions:
       contents: read
     uses: ./.github/workflows/ci.yml
@@ -89,7 +92,7 @@ jobs:
       ref: ${{ needs.fetch.outputs.sha }}
   doors:
     needs: fetch
-    if: needs.fetch.outputs.sha != '' && needs.fetch.outputs.group == 'map'
+    if: ${{ !cancelled() && needs.fetch.outputs.sha != '' && needs.fetch.outputs.group == 'map' }}
     permissions:
       contents: read
     uses: ./.github/workflows/locked-doors.yml
@@ -103,8 +106,10 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      actions: write
     outputs:
       sha: ${{ steps.merge.outputs.sha }}
+      moved: ${{ steps.merge.outputs.moved }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -114,6 +119,7 @@ jobs:
           sparse-checkout: data
       - id: merge
         env:
+          GH_TOKEN: ${{ github.token }}
           SHA: ${{ needs.fetch.outputs.sha }}
           GROUP: ${{ needs.fetch.outputs.group }}
         run: |
@@ -122,20 +128,23 @@ jobs:
           for try in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
             git merge -q --no-ff -m "Data read again ($GROUP), $(TZ=America/Edmonton date +%F)" "$SHA"
-            git push origin HEAD:main && { echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; exit 0; }
-            sleep 20
+            git push origin HEAD:main || { sleep 20; continue; }
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            # someone pushed to main meanwhile: nobody has tested the two together. CI does, and deploy.yml follows it
+            [ "$(git rev-parse HEAD^1)" = "$(git rev-parse "$SHA^")" ] || { echo "moved=1" >> "$GITHUB_OUTPUT"; gh workflow run ci.yml --ref main; }
+            exit 0
           done
           exit 1
   deploy:
     needs: merge
-    if: ${{ !cancelled() && needs.merge.result == 'success' }}
+    if: ${{ !cancelled() && needs.merge.result == 'success' && !needs.merge.outputs.moved }}
     permissions:
       contents: read
     uses: ./.github/workflows/deploy.yml
     with:
       ref: ${{ needs.merge.outputs.sha }}
     secrets: inherit
-  # one issue a group: opened when something needs a person, brought up to date by each run, closed by the first good one
+  # one issue a group: opened when something needs a person, brought up to date by each run, closed by the first that deploys
   alarm:
     name: Open or close the issue
     needs: [fetch, test, doors, merge, deploy]
@@ -162,7 +171,8 @@ jobs:
           title="Data refresh needs a look: $GROUP"
           issue=$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
           if [ -z "$failed$late" ]; then
-            [ -z "$issue" ] || gh issue close "$issue" --comment "The run $RUN worked."
+            # a run that had nothing to deploy does not show that the last failure is over
+            [ -z "$issue" ] || [ "$(jq -r .deploy.result <<<"$JOBS")" != success ] || gh issue close "$issue" --comment "The run $RUN worked."
             exit 0
           fi
           printf '%s\n' "The site keeps its last good data until this is fixed." "" "$failed" "$late" "" "Latest run: $RUN" > body.md
