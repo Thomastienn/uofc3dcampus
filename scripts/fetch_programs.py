@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""What each degree says to take, year by year -> data/programs.json. From the university calendar's "degree maps", and links to the
-program guides (PDF) some faculties post.
+"""Every program the university offers, and what each degree says to take, year by year -> data/programs.json. From the university
+calendar and its "degree maps", and links to the program guides (PDF) some faculties post.
 
 Usage: python3 scripts/fetch_programs.py [--raw]   (each July, when the calendar changes, after scripts/fetch_courses.py; then
 scripts/build_sources.py. --raw: rebuild from the local copy, no fetch)
 
 Every field the calendar gives goes to local/coursedog/programs.json, kept out of git. It names courses by id: local/coursedog/courses.json
 (fetch_courses.py) says which they are.
-- programs: every program with a plan, and the undergraduate degrees without one. effective: the day this version of it starts to apply
+- programs: every one the calendar names, or gives a plan. effective: the day this version of it starts to apply. kind: see KINDS. Left out:
+  engineering's shared first year, the residency program, and co-op and internship, which data/work_terms_manual.json has
 - plans: only those marked for the calendar. Its web pages did not show them on 2026-12-23, and the Science guides differ from some. terms: in its order; term is null when the plan gives the year only
 - items: what to take. any: the choices, one is enough. A choice is courses (all of them), a set (some of its courses) or text.
   units: how many, where it says so; most: that many or fewer. note: its words
@@ -35,7 +36,9 @@ API = "https://app.coursedog.com/api/v1/cm/ucalgary_peoplesoft/"
 ACTIVE = {"condition": "and", "filters": [{"name": "status", "inputType": "select", "group": "program", "type": "is",
                                             "value": "Active", "customField": False}]}
 PAGE, PAUSE = 500, 1.5
-DEGREE = re.compile(r"Bachelor|Doctor|Juris")  # what a degree's name starts with: not a minor, a certificate, or first-year engineering
+# kind -> (career, what the name has), the first that fits
+KINDS = {"minor": ("", r"^Minor"), "certificate": ("", r"Certificate|Diploma"), "degree": ("Undergraduate", r"^Bachelor|^Doctor|^Juris"),
+         "master": ("Graduate", r"^Master|MBA"), "doctor": ("Graduate", r"^Doctor"), "specialization": ("Graduate", r"Specialization$")}
 SCIENCE = "https://science.ucalgary.ca/current-students/undergraduate/program-guides"
 KINESIOLOGY = "https://kinesiology.ucalgary.ca/current-students/undergraduates/degree-requirements"
 DESIGN = "https://sapl.ucalgary.ca/current-students/undergraduate/bachelor-design-city-innovation/bdci-degree-planning"
@@ -150,6 +153,11 @@ def item(r, codes, sets):
             **({"critical": True} if r.get("criticality") else {})}
 
 
+def kind(p):
+    name = p["catalogDisplayName"] or ""
+    return next((k for k, (career, has) in KINDS.items() if p["career"].startswith(career) and re.search(has, name)), None)
+
+
 def plan(m, codes, sets):
     terms = [{"year": int(t["year"].split()[-1]), "term": t.get("semester") or None,
               "items": [item(r, codes, sets) for r in t["requirements"] if r["requirementSelect"]]} for t in m["semesters"]]
@@ -165,14 +173,15 @@ def build(raw, courses):
     for p in raw["programs"]:
         plans = [plan(m, codes, sets) for m in p["degreeMaps"] or [] if m.get("displayedInCatalog")]
         plans = [m for m in plans if m["terms"]]
-        degree = p["career"].startswith("Undergraduate") and DEGREE.match(p["catalogDisplayName"] or "")
-        if plans or degree:
-            rows.append({"code": p["code"], "name": " ".join((p["catalogDisplayName"] or p["longName"]).split()), "career": p["career"].split()[0],
+        if plans or kind(p):
+            rows.append({"code": p["code"], "name": " ".join((p["catalogDisplayName"] or p["longName"]).split()), "kind": kind(p), "career": p["career"].split()[0],
                          "departments": p["departments"], "effective": p["effectiveStartDate"], "url": f"{SITE}/programs/{p['programGroupId']}",
                          "plans": plans, "guides": posted.get(p["code"], [])})
-    # the calendar keeps an old code of a degree beside its new one: the one with the plan is the one to show
-    planned = {p["name"] for p in rows if p["plans"]}
-    rows = [p for p in rows if p["plans"] or p["name"] not in planned]
+    # the calendar keeps an old code of a program beside its new one: the one with the plan is the one to show, else the newest
+    best = {}
+    for p in sorted(rows, key=lambda p: (bool(p["plans"]), p["effective"])):
+        best[p["name"]] = p
+    rows = [p for p in rows if p["plans"] or best[p["name"]] is p]
     used = {x["set"] for p in rows for m in p["plans"] for t in m["terms"] for i in t["items"] for x in i["any"] if "set" in x}
     return {"formatVersion": 1, "fetched": raw["fetched"], "credits": CREDITS, "programs": sorted(rows, key=lambda p: p["code"]),
             "sets": {i: sets[i] for i in sorted(used)}, "unread": unread}
