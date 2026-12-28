@@ -59,7 +59,7 @@ def test_the_page_links_one_schedule():
             fp.schedule(page)
 
 
-def test_a_second_run_changes_nothing_until_the_page_links_a_new_schedule(tmp_path, monkeypatch, capsys):
+def test_a_second_run_changes_only_the_day_until_the_page_links_a_new_schedule(tmp_path, monkeypatch, capsys):
     row = "CHEM 201      Monday      12:00 PM – 12:50 PM     SA 243"
     web = {"pdf": "F26", "text": HEAD + row + FOOT}
     built = []
@@ -69,17 +69,16 @@ def test_a_second_run_changes_nothing_until_the_page_links_a_new_schedule(tmp_pa
     monkeypatch.setattr(fp.time, "sleep", lambda s: None)
     monkeypatch.setattr(fp, "build_sources", lambda: built.append(1))
     fp.main()
-    # read on an earlier day: the day alone is no change
-    first = json.dumps({**json.loads(fp.OUT.read_text()), "fetched": "2026-09-10"})
-    fp.OUT.write_text(first)
+    first = json.loads(fp.OUT.read_text())
+    fp.OUT.write_text(json.dumps({**first, "fetched": "2026-09-10"}))
     capsys.readouterr()
     fp.main()
-    assert capsys.readouterr().out == "The page still links the Fall 2026 schedule we hold, read 2026-09-10: nothing changed\n"
-    assert fp.OUT.read_text() == first and len(built) == 1
+    assert capsys.readouterr().out == "The page still links the Fall 2026 schedule we hold, read 2026-09-10: only the day changed\n"
+    assert json.loads(fp.OUT.read_text()) == first and len(built) == 2
     web.update(pdf="W27", text=web["text"].replace("Fall 2026", "Winter 2027"))
     fp.main()
     doc = json.loads(fp.OUT.read_text())
-    assert doc["term"] == "Winter 2027" and doc["pdf"].endswith("/W27.pdf") and len(built) == 2
+    assert doc["term"] == "Winter 2027" and doc["pdf"].endswith("/W27.pdf") and len(built) == 3
 
 
 def test_the_committed_file():

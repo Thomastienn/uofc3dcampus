@@ -7,7 +7,9 @@ it had, to data/offered.json: who taught then and when is not needed, so it stay
 The guest view has a Room column but leaves it empty, so these files say when each section meets,
 not where. See docs/research/class-schedule.md.
 
-Usage: python3 scripts/fetch_sections.py [term ...]   (default: the two newest terms offered)
+Usage: python3 scripts/fetch_sections.py [term ... | --open]   (default: the two newest terms offered)
+--open (scripts/refresh.ts): every offered term from the oldest one held that is not over, then the held ones that are over move to
+data/offered.json, and their files in data/sections, data/enrolment and data/seats go.
 Term ids match Coursedog's: 2271 = Winter 2027. One request a second; a term takes 5-15 minutes.
 """
 import datetime, html, http.cookiejar, json, re, sys, time, urllib.parse, urllib.request
@@ -40,6 +42,7 @@ class Search:
         self.op.addheaders = [("User-Agent", "campusfinder (personal student project)")]
         form = self.open(URL + "?public=yes/&languageCd=ENG")
         self.form = form
+        assert "id='ICSID'" in form, "the class search shows no form: down for maintenance, or changed"
         self.sid = re.search(r"name='ICSID' id='ICSID' value='([^']*)'", form).group(1)
         self.state = int(re.search(r"name='ICStateNum' id='ICStateNum' value='(\d+)'", form).group(1))
 
@@ -190,6 +193,26 @@ def add_offered(meta, rows):
         "terms": dict(sorted(terms.items()))}, indent=1) + "\n")
 
 
+def last_day(rows):
+    return max((m.get("to", "") for r in rows for m in r["meetings"]), default="")
+
+
+def open_terms(offered, held, today):
+    """held: {term: its last day}. A spring and its summer can come out together, so the two newest are not always all."""
+    ahead = [t for t, last in held.items() if last >= today]
+    return [t for t in sorted(offered) if t >= min(ahead)] if ahead else sorted(offered)[-2:]
+
+
+def retire(today):
+    for path in sorted(OUT.glob("*.json")):
+        doc = json.loads(path.read_text())
+        if last_day(doc["sections"]) < today:
+            add_offered(doc, doc["sections"])
+            for folder in (OUT, OUT.parent / "enrolment", OUT.parent / "seats"):
+                (folder / path.name).unlink(missing_ok=True)
+            print(f"{doc['term']} {doc['termName']}: over, moved to {OFFERED.name}")
+
+
 def main():
     assert had([{"subject": "B", "number": "2"}, {"subject": "B", "number": "1"}, {"subject": "B", "number": "2"}]) == {"B": ["1", "2"]}
     assert clock("12:00AM") == "00:00" and clock("12:30PM") == "12:30" and clock("4:00PM") == "16:00"
@@ -203,7 +226,10 @@ def main():
     for c in json.loads(CATALOG.read_text())["courses"]:
         numbers.setdefault((c["subject"], c["career"]), set()).add(c["number"])
     numbers = {k: sorted(v) for k, v in numbers.items()}
-    for term in sys.argv[1:] or sorted(terms)[-2:]:
+    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    every = sys.argv[1:] == ["--open"]
+    held = {p.stem: last_day(json.loads(p.read_text())["sections"]) for p in OUT.glob("*.json")} if every else {}
+    for term in open_terms(terms, held, today) if every else sys.argv[1:] or sorted(terms)[-2:]:
         assert term in terms, f"term {term} not offered; offered: {terms}"
         fetched = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
         rows, split = fetch_term(term, subjects, numbers)
@@ -213,7 +239,7 @@ def main():
         meta = {"fetchedAt": fetched, "term": term, "termName": terms[term]}
         (RAW / f"sections-{term}.json").write_text(json.dumps(
             {**meta, "source": PUBLIC, "splitSubjects": split, "sections": rows}, indent=1))
-        last = max((m.get("to", "") for r in rows for m in r["meetings"]), default="")
+        last = last_day(rows)
         if last and last < fetched[:10]:
             add_offered(meta, rows)
             print(f"{term} {terms[term]}: over, {len(rows)} sections' courses added to {OFFERED.name}")
@@ -225,6 +251,8 @@ def main():
             "note": "The public class search hides rooms, so meetings carry no room.",
             "sections": rows}, indent=1, ensure_ascii=False) + "\n")
         print(f"{term} {terms[term]}: {len(rows)} sections, split {split}")
+    if every:
+        retire(today)
 
 
 if __name__ == "__main__":

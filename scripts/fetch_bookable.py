@@ -72,6 +72,13 @@ def options(html, sid):
     return {int(v): re.sub(r"\s+", " ", t).strip() for v, t in re.findall(r'value="(\d+)"[^>]*>([^<]+)', m.group(1))} if m else {}
 
 
+def hidden(slots, known, lid):
+    """The items of a location's grid that no menu lists. Closed all week (late December), it shows no slot: its hidden groups and the
+    forms cannot be read then, and a file without them would lose both."""
+    assert slots, f"location {lid} opens on none of the next 7 days: run again once it does"
+    return sorted({s["itemId"] for s in slots} - set(known))
+
+
 def form(site, lid, gid, slot, d0, d1):
     """The form the library asks for when booking this group: field names, which are required, email domains."""
     ref = f"{BASE}/spaces?lid={lid}&gid={gid}"
@@ -99,6 +106,7 @@ if __name__ == "__main__":
     today = datetime.date.today()
     d0, d1 = today.isoformat(), (today + datetime.timedelta(days=7)).isoformat()
     items, groups, locations = {}, {}, {}
+    held = {g["gid"]: g["form"] for g in json.loads(OUT.read_text())["groups"]}
     for page in PAGES:
         html = site.get(page)
         locations.update(options(html, "lid"))
@@ -111,7 +119,7 @@ if __name__ == "__main__":
             groups.setdefault((r["lid"], r["gid"]), {"name": r.get("grouping"), **own})
     for lid in sorted({lid for lid, _ in groups}):  # hidden groups: in a location's full grid, not in its menus
         grid = json.loads(site.get("/spaces/availability/grid", dict(lid=lid, gid=0, eid=-1, seat=0, seatId=0, zone=0, start=d0, end=d1, pageIndex=0, pageSize=100)))
-        for eid in sorted({s["itemId"] for s in grid["slots"]} - set(items)):
+        for eid in hidden(grid["slots"], items, lid):
             found = resources(site.get(f"/space/{eid}"))
             for r in found:
                 items[r["eid"]] = r
@@ -120,7 +128,8 @@ if __name__ == "__main__":
         grid = json.loads(site.get("/spaces/availability/grid", dict(lid=lid, gid=gid, eid=-1, seat=0, seatId=0, zone=0, start=d0, end=d1, pageIndex=0, pageSize=100)))
         free = [s for s in grid["slots"] if "className" not in s]
         g.update(lid=lid, gid=gid, location=locations.get(lid), items=sum(1 for i in items.values() if i["gid"] == gid))
-        g["form"] = form(site, lid, gid, free[len(free) // 2], d0, d1) if free else None
+        # booked out this week: the form of the last run, as the app offers no booking for a group without one (viewer/src/booking/match.ts)
+        g["form"] = form(site, lid, gid, free[len(free) // 2], d0, d1) if free else held.get(gid)
     out = {
         "source": BASE + PAGES[0],
         "fetched": today.isoformat(),

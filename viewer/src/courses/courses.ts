@@ -105,25 +105,6 @@ export const termStart = (sections: Section[]) => {
   return Object.keys(n).sort((a, b) => n[b] - n[a])[0] ?? "";
 };
 export const plusDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00Z") + n * 864e5).toISOString().slice(0, 10);
-/** The checkpoint (its day, and why) a term's data read on `fetched` is too old for on `today`; undefined when it is fresh enough.
- *  shortcut: -7 and +14 days are guesses, not UCalgary's dates; take them from the academic calendar if they miss. */
-export const termDue = (start: string, fetched: string, today: string) => {
-  const last = ([[14, "add/drop is over"], [-7, "its final timetable is out"]] as const).map(([n, why]) => ({ day: plusDays(start, n), why })).find((c) => c.day <= today);
-  return last && fetched < last.day ? last : undefined;
-};
-/** Why the sections need fetching again on `today`, empty when they do not. They change most around a term's start, so each
- *  term not over is due after its checkpoints; between them it is not. A next term is due when one is left, every 2 weeks
- *  until it is out. */
-export const refetchDue = (terms: (Term & { start: string })[], today: string) => {
-  const open = terms.filter((t) => t.to >= today);
-  const due = open.flatMap((t) => {
-    const after = termDue(t.start, t.fetched, today);
-    return after ? [`${t.name}: ${after.why}`] : [];
-  });
-  const last = terms.at(-1);
-  if (open.length < 2 && last && plusDays(last.fetched, 14) <= today) due.push("the next term may be out");
-  return due;
-};
 
 export const DAY_NO: Record<string, number> = { Su: 0, Mo: 1, Tu: 2, We: 3, Th: 4, Fr: 5, Sa: 6 };
 export const mins = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
