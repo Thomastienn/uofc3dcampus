@@ -104,7 +104,7 @@ ui.set({ insets: { top: boot.covers(), bottom: 0, left: 0 } }); // so the map do
 /** ?dev fly-to: next bus, animal, sidewalk plow (dev/flyTo.ts). */
 const { nextBus, nextAnimal, goToPlow } = flyTo(effects, look, dev);
 /** GPS you-are-here dot (map/location/here.ts). */
-const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => look(at, size, 1200) });
+const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => look(at, size, 1200), turning: () => ui.get().headingUp && controls.enabled });
 st.run((dt) => {
   warm.frame();
   walker.frame(dt);

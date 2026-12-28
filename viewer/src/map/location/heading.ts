@@ -28,6 +28,39 @@ export function screenRotation(camera: THREE.Camera, at: THREE.Vector3, deg: num
   return Math.atan2(-(b.x - a.x) * aspect, b.y - a.y);
 }
 
+/** Degrees between two headings. */
+const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+/** Degrees a compass wobbles in a hand held still, at most: less than this is no turn. */
+const WOBBLE = 5;
+/** ms without that much of a change: the turn is over. */
+const SETTLED = 1000;
+
+/** Compass readings without the wobble, as each heading passed on redraws the whole map: nothing while the phone is held still; from a real turn
+ *  on the newest reading at most every `gap` ms, until the turn is over, so the last one passed on is where the phone ended up. */
+export function steady(on: (deg: number) => void, gap: number) {
+  let shown: number | null = null, latest = 0, shownAt = 0;
+  /** The turn under way: the reading that last showed it going on, and when. */
+  let turn: { deg: number; at: number } | null = null, timer: ReturnType<typeof setTimeout> | undefined;
+  const show = () => ((shown = latest), (shownAt = performance.now()), on(latest));
+  function tick() {
+    if (apart(latest, shown!) >= 1) show();
+    if (performance.now() - turn!.at < SETTLED) timer = setTimeout(tick, gap);
+    else turn = null;
+  }
+  return {
+    read(deg: number) {
+      latest = deg;
+      if (shown === null) return show();
+      if (apart(deg, turn?.deg ?? shown) < WOBBLE) return;
+      const now = performance.now(), begins = !turn;
+      turn = { deg, at: now };
+      if (begins) timer = setTimeout(tick, Math.max(0, gap - (now - shownAt)));
+    },
+    /** The next reading is passed on whatever it is. */
+    reset: () => (clearTimeout(timer), (shown = turn = null)),
+  };
+}
+
 let started = false;
 const listeners = new Set<(deg: number, e: CompassEvent) => void>();
 /** What a tap on Locate me does: centre on you, then turn the map with the phone, then back to north. */

@@ -2,10 +2,12 @@
 // for its accuracy, and the locate-me action.
 import * as THREE from "three";
 import { fakeFix, inBox, located, OFF_CAMPUS, onLocated, position, watchGps, watching, type Box, type Position } from "./gps";
-import { screenRotation, watchHeading } from "./heading";
+import { screenRotation, steady, watchHeading } from "./heading";
 import { ui } from "../../ui/store";
 
 const BLUE = "#1d4ed8"; // walker blue (DESIGN.md): position only, never a control
+/** ms between two redraws for the heading beam alone, at least. */
+const BEAM_MS = 100;
 
 /** A fixed-size blue dot with a white ring, like a map app's position dot, so it never grows over the room tags. */
 function blueDot() {
@@ -54,6 +56,8 @@ interface Scene {
   redraw: () => void;
   /** Move the camera to look at a point, framing size metres. */
   look: (at: THREE.Vector3, size: number) => void;
+  /** The map turns with the phone (camera/topDown.ts), and redraws as it does. */
+  turning: () => boolean;
 }
 
 /** The dev readout of the raw fix: where it points, and is browser altitude good enough to tell floors apart? */
@@ -102,11 +106,16 @@ export function locator(d: Scene) {
   }
   onLocated(show);
 
-  function turn(deg: number) {
-    if (heading !== null && Math.abs(((deg - heading + 540) % 360) - 180) < 1) return; // under a degree: no new frame
+  const calm = steady((deg) => {
     heading = deg;
     arrow.visible = true;
     if (here.parent) d.redraw();
+  }, BEAM_MS);
+  function turn(deg: number) {
+    if (!d.turning()) return calm.read(deg);
+    calm.reset();
+    heading = deg; // for the frames the map draws as it turns
+    arrow.visible = true;
   }
 
   return {

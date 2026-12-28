@@ -2,7 +2,7 @@
 // The compass: back to north up, or the map turning with the phone (heading up).
 import * as THREE from "three";
 import type { MapControls } from "three/addons/controls/MapControls.js";
-import { watchHeading } from "../map/location/heading.ts";
+import { steady, watchHeading } from "../map/location/heading.ts";
 import { flat, flatten } from "./flat.ts";
 import { ui } from "../ui/store.ts";
 
@@ -15,6 +15,8 @@ const MS = 400;
 const DEG = Math.PI / 180;
 /** Heading up waits this long for a first compass reading before giving up (laptops have none). */
 const NO_COMPASS_MS = 3000;
+/** Heading up: ms between two directions taken from the compass, and the time constant the map follows them with. */
+const FRAME_MS = 16, FOLLOW_MS = 80;
 /** 2D looks flat (camera/flat.ts) within this of straight down, eased out by here: under 3D's lowest tilt, 10 degrees. */
 const FLAT = 8 * DEG;
 /** The map counts as turned past this, until it is back within half a degree of north: in between, a phone's compass button neither comes nor goes. */
@@ -31,8 +33,8 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
   let tilted = LOOK;
   const s = new THREE.Spherical(), off = new THREE.Vector3(), fwd = new THREE.Vector3();
   let tween: { t0: number; phi: [number, number]; th: [number, number] } | null = null;
-  /** Heading up: the azimuth last set from the compass, when the last reading came, and whether to ease to the next. */
-  let headingTh = 0, headingAt = 0, easeNext = false;
+  /** Heading up: the azimuth last set from the compass and the one it is on its way to, when the last reading came, and whether to ease to the next. */
+  let headingTh = 0, aim = 0, headingAt = 0, easeNext = false;
 
   function limits() {
     const flat = ui.get().topDown;
@@ -72,14 +74,30 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
     controls.update();
   }
 
+  /** Heading up: a frame on the way to `aim`, until it is there. */
+  let last = 0, following = false;
+  function follow(now: number) {
+    if (!ui.get().headingUp || !controls.enabled) return void (following = false);
+    const th = controls.getAzimuthalAngle(), left = turn(th, aim);
+    if (!tween) {
+      if (Math.abs(left) < DEG / 10) return void (following = false);
+      place(controls.getPolarAngle(), (headingTh = th + left * (1 - Math.exp(-THREE.MathUtils.clamp(now - last, 0, 100) / FOLLOW_MS))));
+    }
+    last = now;
+    requestAnimationFrame(follow);
+  }
+  const calm = steady((deg) => {
+    aim = azimuthFor(deg);
+    if (easeNext) return (easeNext = false), ease(controls.getPolarAngle(), (headingTh = aim));
+    if (following) return;
+    following = true;
+    last = performance.now();
+    requestAnimationFrame(follow);
+  }, FRAME_MS);
   function onHeading(deg: number) {
     headingAt = performance.now();
-    if (!ui.get().headingUp || !controls.enabled || tween) return;
-    const th = azimuthFor(deg);
-    if (Math.abs(turn(controls.getAzimuthalAngle(), th)) < DEG) return; // under a degree: no new frame
-    headingTh = th;
-    if (easeNext) return (easeNext = false), ease(controls.getPolarAngle(), th);
-    place(controls.getPolarAngle(), th);
+    if (ui.get().headingUp && controls.enabled) calm.read(deg);
+    else calm.reset();
   }
 
   /** The compass needle element (LocateMe.tsx) and the last azimuth written to it; updated once per frame in project() so
@@ -136,6 +154,7 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
   function withPhone() {
     const asked = performance.now();
     easeNext = true;
+    calm.reset();
     ui.set({ headingUp: true });
     watchHeading(onHeading);
     setTimeout(() => headingAt < asked && ui.get().headingUp && ((easeNext = false), ui.set({ headingUp: false })), NO_COMPASS_MS);
