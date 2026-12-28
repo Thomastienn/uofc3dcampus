@@ -7,7 +7,7 @@ const PAD = 40;
 /** m shown around the middle of the points at least, each way. */
 const AROUND = 20;
 /** Controls in the right-hand corners of the free area, px from its edges (minimap.ts, ui/LocateMe.tsx); phones hide the minimap over the map. */
-const CORNERS = { wide: [{ top: true, w: 212, h: 212 }, { top: false, w: 330, h: 72 }], phone: [{ top: false, w: 268, h: 72 }] };
+const CORNERS = { wide: [{ top: true, w: 212, h: 212 }, { top: false, w: 368, h: 72 }], phone: [{ top: false, w: 312, h: 72 }] };
 
 /** How far look() stands off `center`, for every point to show clear of the edges, the overlay and its corner controls.
  *  `back`: from center toward the camera. Each limit is solved on its own: farther away every point moves toward the middle. */

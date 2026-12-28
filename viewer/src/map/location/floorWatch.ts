@@ -41,7 +41,7 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
   const tracked = new Map<string, TrackBuilding>();
   const graphs = new Map<string, ReckonGraph>();
   const asked = new Map<string, Promise<void>>();
-  const tracker = floorTracker(() => tracked.values());
+  let tracker = floorTracker(() => tracked.values());
   const rec = recorder();
   let box: Box | null = null;
   let osm: Promise<Rings | null> | null = null;
@@ -49,7 +49,7 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
   let state = tracker.state;
   /** Building and floor last put on the map, so a fix that changes nothing leaves the user's own picks alone. */
   let shown = "";
-  let started = false;
+  let started = false, stopFixes = () => {};
   /** Dead reckoning in a building (reckon.ts), from the door walked in by or an "I'm here"; null: the dot is the raw fix. */
   let reck: { building: string; r: ReturnType<typeof reckoner> } | null = null;
   /** "I'm here" at a place with no floor: the dot stays there, each step making it less sure, until fixes know better
@@ -155,6 +155,11 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
     if (far >= FAR_FIXES && p.timestamp - farSince >= FAR_MS) spot(null);
   }
 
+  const onCompass: Parameters<typeof watchHeading>[0] = (deg, e) => {
+    compass = deg;
+    rec.add("compass", e.timeStamp, { deg, alpha: e.alpha, beta: e.beta, gamma: e.gamma, absolute: e.absolute, accuracy: e.webkitCompassAccuracy ?? null });
+  };
+
   /** From the Locate me tap: iOS asks for motion permission only inside a gesture. */
   function start() {
     if (started) return;
@@ -186,11 +191,8 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
     });
     // denied: the entry floor still works, it just never changes
     watchMotion((s) => (rec.add("motion", s.t, s), det.sample(s))).then((ok) => ((motion = ok ? "on" : "off"), gps({ track: devText() })));
-    watchHeading((deg, e) => {
-      compass = deg;
-      rec.add("compass", e.timeStamp, { deg, alpha: e.alpha, beta: e.beta, gamma: e.gamma, absolute: e.absolute, accuracy: e.webkitCompassAccuracy ?? null });
-    });
-    onPosition((p) => {
+    watchHeading(onCompass);
+    stopFixes = onPosition((p) => {
       preload(p);
       rec.add("fix", performance.now(), p);
       if (pin && outgrown(pin, p)) spot(null);
@@ -198,6 +200,20 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
       bound(p);
       if (rec.count !== null) gps({ rec: rec.count });
     });
+  }
+
+  /** Location is off (here.ts off()): the floor and the reckoned spot are forgotten, and the next start() knows nothing. */
+  function stop() {
+    if (!started) return;
+    started = false;
+    stopFixes();
+    marks++;
+    reck = pin = compass = null;
+    far = 0;
+    steps = [];
+    tracker = floorTracker(() => tracked.values());
+    (state = tracker.state), (entry = tracker.entry), (shown = "");
+    hooks.setLevel(null);
   }
 
   /** "I'm here" at a place with no floor known, outdoors or in. */
@@ -225,6 +241,7 @@ export function floorWatch(campus: CampusScene, hooks: Hooks) {
       box = b;
     },
     start,
+    stop,
     /** "I'm here" on a room or a place (from the tap, for the motion permission): that floor for sure, and reckoning from
      *  the graph node nearest it; with no floor known, only the position (stand). In a recording it is the ground truth:
      *  what the spot and the fix said is kept with it. */

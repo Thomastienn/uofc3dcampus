@@ -1,15 +1,14 @@
-// The Layers button's panel: 2D or 3D, the map modes and the rest of how the map looks. MapModePicker.tsx has the button, and brings this in on its first tap.
+// The Layers button's panel: the map modes and the rest of how the map looks. MapModePicker.tsx has the button, and brings this in on its first tap.
 import { Button } from "@astryxdesign/core/Button";
 import { Grid } from "@astryxdesign/core/Grid";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Popover } from "@astryxdesign/core/Popover";
-import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, Gauge, GraduationCap, History, LampDesk, Map, Maximize, Mountain, Navigation2, Toilet, Utensils, Workflow, Zap, type LucideIcon } from "lucide-react";
+import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, Gauge, GraduationCap, History, LampDesk, LocateFixed, Map, Maximize, Mountain, Navigation2, Toilet, Utensils, Workflow, Zap, type LucideIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { loadIndex } from "../../findings/load";
 import { Disc, type Hue } from "../../ui/card/Disc";
@@ -27,7 +26,7 @@ const TILES: Record<MapMode, [LucideIcon, Hue]> = {
 /** Under a tile's name, where the name alone does not say what is coloured. */
 const HINTS: Partial<Record<MapMode, string>> = { busy: "halls too", seats: "in classrooms", parking: "who can park", washrooms: "seats for each", energy: "per m²", ground: "of the ground" };
 
-/** Layers: how the map looks, in one panel. 2D or 3D; the modes as tiles, one on at a time; what goes on or off with any mode (past
+/** Layers: how the map looks, in one panel. The modes as tiles, one on at a time; what goes on or off with any mode (past
  *  years and the street counts); then the weather and the `warnings`, where the screen has no room for them (`weather`), and Hide controls. Picking a
  *  mode closes it, as it covers the legend (and much of the map on a phone). Drawn first by the tap on its `button`, so it starts open. */
 export function MapModes({ s, weather, warnings, onHide, button }: { s: UIState; weather: boolean; warnings: Item[]; onHide?: () => void; button: (open: boolean) => ReactNode }) {
@@ -50,10 +49,6 @@ export function MapModes({ s, weather, warnings, onHide, button }: { s: UIState;
   return (
     <Popover label="Layers" placement="above" alignment="end" width={400} isOpen={open} onOpenChange={setOpen} content={
       <VStack gap={3} className="ui-modes">
-        <SegmentedControl size={size} label="Flat or tilted map" layout="fill" value={s.topDown ? "2D" : "3D"} onChange={(v) => actions.setTopDown(v === "2D")}>
-          <SegmentedControlItem value="2D" label="2D" />
-          <SegmentedControlItem value="3D" label="3D" />
-        </SegmentedControl>
         {tile("none")}
         {Object.entries(GROUPS).map(([g, title]) => (
           <VStack key={g} gap={1} role="group" aria-label={title}>
@@ -65,6 +60,7 @@ export function MapModes({ s, weather, warnings, onHide, button }: { s: UIState;
           <Text type="label" color="secondary">With any mode</Text>
           {extra("Past years", noPast ?? "Campus as it stood since 1960", History, s.year !== null, pastYears, !!noPast)}
           {extra("Busy spots", "Street counts, and our guess of busy walks", Footprints, s.layers.counts, (on) => actions.setLayer("counts", on))}
+          {(s.gps.on || s.gps.fixed) && extra("My location", "Off saves battery and stops any sharing", LocateFixed, true, actions.locateOff)}
           {touch && extra("Turn with my phone", "The way you face is up", Navigation2, s.headingUp, actions.turnWithPhone)}
         </VStack>
         {warnings.length > 0 && <HStack><WarningPill items={warnings} weather="" /></HStack>}

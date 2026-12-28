@@ -10,6 +10,8 @@
 //   #cam=x,z,dist,pitch,bearing   the view: ground target (world metres), its distance, the camera's height angle above it
 //                        (degrees, 90 looks straight down) and the compass heading it looks along (0 north, 90 east);
 //                        pitch and bearing may be left off. Applied after b and place, and again on each hash change.
+//                        A link that looks at an angle (pitch under 89) opens the 3D map where the user never picked 2D or 3D: a phone starts in 2D.
+//   ?map=3D              the 3D or the flat (2D) map for this load, unsaved, whatever was picked
 //   ?numbers             open Campus in numbers (findings/NumbersPanel.tsx, read by ui/App.tsx)
 //   ?year=2010           the campus as a past year (campus/years/): its buildings and counted cars. ?date= sets the season and the hours only
 //   ?off=trees,room,shells       switch off layers, label and model kinds (`labels`, `models`: all of them) for this load, unsaved
@@ -117,20 +119,24 @@ interface Deps {
   /** cameraModes go(): a link cancels a flight under way. */
   go: (e: CameraEvent) => void;
   redraw: () => void;
+  /** camera/topDown.ts open(): 2D or 3D for this load. */
+  openMap: (flat: boolean, asked: boolean) => void;
   /** dev/api.ts settled(): the view is drawn and nothing loads. */
   settled: () => Promise<void>;
   dev: boolean;
 }
 
 /** Sets ?shot and the #cam listeners now; apply() opens the rest once the buildings are in. */
-export function viewLink({ camera, controls, y, go, redraw, settled, dev }: Deps) {
-  const q = new URLSearchParams(location.search);
+export function viewLink({ camera, controls, y, go, redraw, settled, openMap, dev }: Deps) {
+  const q = new URLSearchParams(location.search), map = q.get("map")?.toUpperCase();
+  if (map === "2D" || map === "3D") openMap(map === "2D", true);
   if (q.has("shot")) document.documentElement.classList.add("shot");
 
   function setCam() {
     const v = readCam(location.hash);
     if (!v) return false;
     go("input");
+    if (v.pitch < 89 && !map) openMap(false, false);
     controls.target.set(v.x, y(v.x, v.z), v.z);
     camera.position.copy(controls.target).add(new Vector3(...camOffset(v)));
     controls.update();

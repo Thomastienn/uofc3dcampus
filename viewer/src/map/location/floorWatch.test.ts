@@ -4,7 +4,7 @@ import type { NavEdge, NavGraph, NavNode } from "../../../../schema/floorplan";
 import type { Built, CampusScene } from "../../campus/scene.ts";
 import type { RoomRef } from "../../ui/store.ts";
 import { floorWatch } from "./floorWatch.ts";
-import { fakeFix, located, reckoned } from "./gps.ts";
+import { fakeFix, forget, located, position, reckoned, watching } from "./gps.ts";
 
 // A 60 m square building X at (x0, 0): a west door on F01, a corridor through the middle to an elevator serving F01 to F03
 const LEVELS = ["F01", "F02", "F03"];
@@ -83,6 +83,24 @@ test("walked in by a door: reckoned from that door", async () => {
   assert.ok(!located()!.reckoned);
   fakeFix(20, 30, null, 35);
   assert.deepEqual([floorOf(watch), located()!.reckoned, located()!.x, located()!.accuracy], ["DOOR/F01", true, 0, 5]);
+});
+
+test("location off forgets the floor and the spot, and follows no fix until it starts again", async () => {
+  const { watch, room } = setup(["OFF"]);
+  await watch.here(room("OFF/F02", 15));
+  assert.equal(floorOf(watch), "OFF/F02");
+  forget();
+  watch.stop();
+  assert.deepEqual([located(), position(), watching(), watch.state().kind], [null, null, false, "unknown"]);
+  fakeFix(-10, 30, null, 5);
+  await settled();
+  fakeFix(20, 30, null, 35);
+  assert.equal(watch.state().kind, "unknown");
+  watch.start();
+  fakeFix(-10, 30, null, 5);
+  await settled();
+  fakeFix(20, 30, null, 35);
+  assert.equal(floorOf(watch), "OFF/F01");
 });
 
 test("a building whose graph did not download is asked for again later, not at every fix", async (c) => {

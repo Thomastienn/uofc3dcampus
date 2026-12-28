@@ -104,6 +104,11 @@ export function gpsFollow(h: FollowHooks) {
   });
 
   return {
+    /** The user walks this route: it starts where they are, or a fix was on it. Unlike the walk's `live`, still so while a new route from them is found. */
+    walking: () => {
+      const from = ui.get().route?.from;
+      return !!from && (("kind" in from && from.kind === "here") || (joined && from === start));
+    },
     /** The route ended: the dot goes back to the raw fix. */
     reset: () => ((walk = null), (s = null), h.pin(null)),
   };

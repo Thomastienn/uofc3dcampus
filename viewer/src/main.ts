@@ -18,6 +18,7 @@ import { levelOf } from "./map/location/floorTrack";
 import { locateTap } from "./map/location/heading";
 import { locator } from "./map/location/here";
 import { floorWatch } from "./map/location/floorWatch";
+import { checkSensors, pauseHidden } from "./map/location/sensors";
 import { roomsNearYou } from "./map/location/nearRooms";
 import { FRAME_BEST, shownPins } from "./map/places/shown.ts";
 import { occupancyLabels } from "./occupancy/labels.ts";
@@ -42,7 +43,7 @@ import { flyTo } from "./dev/flyTo";
 import { perfHud } from "./dev/perf";
 import { walkClip } from "./interior/walkClip";
 import { bareMap } from "./quality";
-import { stage } from "./stage";
+import { phone, stage } from "./stage";
 import { startLife } from "./life/start";
 import { navGraph } from "./route/graphs";
 import { meet } from "./route/meet/live";
@@ -90,7 +91,7 @@ const warm = batchWarmer(renderer, camera); // route buildings' floors to the GP
 const camMoved = () => (tags.zoom(), redraw());
 const views = routeViews(camera, () => walker.current!, () => walker.place(), camMoved);
 /** 2D / 3D map and the compass (camera/topDown.ts). */
-const top = topDown(camera, controls, labels.domElement);
+const top = topDown(camera, controls, labels.domElement, phone);
 const explore = exploreView(st, () => ({
   campus, exteriors, clip, fill, stairs: props.stairs,
   refresh: () => { buildings.showExteriors(); tags.zoom(); st.invalidateAO(); },
@@ -100,12 +101,12 @@ const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: 
 const { look } = cam;
 const framing = campusFraming(st, look), frame = framer(camera, look, top.offset);
 /** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
-const link = viewLink({ camera, controls, y: st.y, go: (e) => (frame.stop(), cam.go(e)), redraw, settled: () => settled(st, cam), dev });
+const link = viewLink({ camera, controls, y: st.y, go: (e) => (frame.stop(), cam.go(e)), redraw, settled: () => settled(st, cam), openMap: top.open, dev });
 ui.set({ insets: { top: boot.covers(), bottom: 0, left: 0 } }); // so the map does not shift when the overlay comes after it
 /** ?dev fly-to: next bus, animal, sidewalk plow (dev/flyTo.ts). */
 const { nextBus, nextAnimal, goToPlow } = flyTo(effects, look, dev);
 /** GPS you-are-here dot (map/location/here.ts). */
-const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => look(at, size, 1200) });
+const gps = locator({ scene, camera, groundY: st.y, redraw, look: (at, size) => look(at, size, 1200), turning: () => ui.get().headingUp && controls.enabled });
 st.run((dt) => {
   warm.frame();
   walker.frame(dt);
@@ -216,6 +217,9 @@ const follow = gpsFollow({
   floor: trackedFloor,
 });
 
+// a hidden page still reads a walk's steps aloud (route/voice/) and tells a meeting where the user is (route/meet/beacon.ts)
+pauseHidden(() => follow.walking() || meet.tracking());
+meet.subscribe(checkSensors); // a meeting can end while the page is hidden
 voice.start(); // the route's steps read aloud, once asked for
 
 /** Scene side of a camera mode step (see cameraModes): the drone's readout here, the route views' in playback. */
@@ -330,6 +334,15 @@ bind({
     if (next !== "centre") return next === "turn" ? top.withPhone() : top.compass();
     gps.locate();
     track.start();
+  },
+  locateOff: () => {
+    if (ui.get().headingUp) top.compass();
+    if (meet.tracking()) meet.stop(); // or the others would see them stand where they were
+    gps.off();
+    track.stop();
+    follow.reset();
+    const { walk } = ui.get();
+    if (walk?.live) ui.set({ walk: { ...walk, live: false } }); // the route stays, to play from here on; Locate me goes on with it
   },
   findMe: () => (gps.locate(false), track.start()),
   imHere: (place) => (void track.here(place), gps.locate()), // the place first, for locate() to centre on; both in the tap, for the prompts
