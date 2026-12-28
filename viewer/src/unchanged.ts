@@ -1,5 +1,6 @@
 // Per-frame work three redoes for things that did not change, skipped: matrix recomposing and BatchedMesh culling.
 import * as THREE from "three";
+import { drawnFlat } from "./camera/flat.ts";
 
 // three recomposes every object's matrix and its world matrix on each render. Most of the scene never moves, so compose only when
 // position, rotation or scale changed since the last time; add() flags the child, as an unchanged parent no longer redoes its children.
@@ -26,11 +27,12 @@ let changes = 0;
 export const treeChanges = () => changes;
 
 /** BatchedMesh culls and sorts every instance on each render. Do it only
- *  when the view or an instance changed; the draw lists it built last time stay valid until then. */
-export function cullOnChange(b: THREE.BatchedMesh) {
-  cullFlat(b);
+ *  when the view or an instance changed; the draw lists it built last time stay valid until then.
+ *  `tops`: per geometry, how many of its first indices are all that shows from straight above: on the flat 2D map (camera/flat.ts) only those are drawn. */
+export function cullOnChange(b: THREE.BatchedMesh, tops?: Uint32Array) {
+  cullFlat(b, tops);
   const seen = new THREE.Matrix4(), vp = new THREE.Matrix4();
-  let was: boolean | undefined;
+  let was: boolean | undefined, wasFlat = false;
   const update = b.onBeforeRender, shadow = b.onBeforeShadow, setMatrixAt = b.setMatrixAt;
   // setMatrixAt moves an instance without flagging it, unlike show, hide and geometry swaps
   const flags = b as unknown as { _visibilityChanged: boolean };
@@ -44,8 +46,9 @@ export function cullOnChange(b: THREE.BatchedMesh) {
     // post.ts shifts the camera by under a pixel each frame, which is no new view
     vp.multiplyMatrices(camera.userData.unshifted ?? camera.projectionMatrix, camera.matrixWorldInverse).multiply(b.matrixWorld);
     // transparent sorts back to front, opaque front to back
-    if (!flags._visibilityChanged && was === material.transparent && vp.equals(seen)) return;
+    if (!flags._visibilityChanged && was === material.transparent && wasFlat === drawnFlat.value && vp.equals(seen)) return;
     seen.copy(vp);
+    wasFlat = drawnFlat.value;
     was = material.transparent;
     update.call(b, renderer, scene, camera, geometry, material, group);
   };
@@ -65,7 +68,7 @@ const frustum = new THREE.Frustum(), mat = new THREE.Matrix4(), ball = new THREE
 /** BatchedMesh works out every instance's bounds in its frame again on each cull, three matrix and object reads apiece. Keep them in a
  *  flat array until the instance moves or takes another geometry, and send the draw list to the GPU only when it differs. The lists
  *  come out the same as three's. */
-function cullFlat(b: THREE.BatchedMesh) {
+function cullFlat(b: THREE.BatchedMesh, tops?: Uint32Array) {
   const t = b as unknown as Internals, n = b.maxInstanceCount, { setMatrixAt, setGeometryIdAt } = b;
   const balls = new Float64Array(4 * n).fill(NaN), depth = new Float64Array(n); // x, y, z, r (NaN: work it out)
   const order: number[] = [];
@@ -94,7 +97,7 @@ function cullFlat(b: THREE.BatchedMesh) {
     let differs = !texture.version; // the first list always goes: the GPU has none, not even the zeros the array starts with
     for (let k = 0; k < order.length; k++) {
       const i = order[k], g = geos[info[i].geometryIndex];
-      (starts[k] = g.start * bytes), (counts[k] = g.count);
+      (starts[k] = g.start * bytes), (counts[k] = tops && drawnFlat.value ? tops[info[i].geometryIndex] : g.count);
       if (list[k] !== i) (list[k] = i), (differs = true);
     }
     if (differs) texture.needsUpdate = true;

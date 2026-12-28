@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { flat, flatten, pixelRay } from "./flat.ts";
+import { drawnFlat, flat, flatten, isFlat, pixelRay } from "./flat.ts";
 
 // a camera 100 m up looking straight down
 const cam = () => {
@@ -67,4 +67,24 @@ test("flat: MapControls mouse pan keeps the ground under the cursor only in scre
   };
   assert.ok(Math.abs(moved(true) - 200) < 0.5);
   assert.ok(moved(false) < 20); // its raycast pan assumes a perspective projection: the ground crawls
+});
+
+test("the map is drawn flat on the bare map only, under the map camera, settled straight down", () => {
+  const eased = (deg: number) => 1 - 3 * (deg / 8) ** 2 + 2 * (deg / 8) ** 3; // topDown.ts project()
+  assert.equal(isFlat(true, true, eased(1e-4 * (180 / Math.PI))), true); // 2D at rest is a hair off straight down
+  assert.equal(isFlat(true, true, eased(0.1)), false); // still easing
+  assert.equal(isFlat(true, true, 0), false); // 3D
+  assert.equal(isFlat(false, true, 1), false); // Low and up
+  assert.equal(isFlat(true, false, 1), false); // a walk, the drone or Explore looking down
+});
+
+test("drawn flat: a roof stays over its footprint with the view moved off the middle for a panel, and the ground stays put", () => {
+  const p = cam(), f = cam();
+  for (const c of [p, f]) c.setViewOffset(1500, 1000, -200, 300, 1500, 1000);
+  Object.assign(flat, { t: 1, d: 100 }), (drawnFlat.value = true);
+  flatten(f);
+  const ground = ndc(f, 30, 0, 10), roof = ndc(f, 30, 40, 10);
+  assert.ok(Math.abs(ground.x - roof.x) < 1e-9 && Math.abs(ground.y - roof.y) < 1e-9);
+  assert.ok(ground.distanceTo(ndc(p, 30, 0, 10).setZ(ground.z)) < 1e-9);
+  Object.assign(flat, { t: 0 }), (drawnFlat.value = false);
 });

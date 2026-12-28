@@ -41,6 +41,7 @@ import { devApi, settled } from "./dev/api";
 import { flyTo } from "./dev/flyTo";
 import { perfHud } from "./dev/perf";
 import { walkClip } from "./interior/walkClip";
+import { bareMap } from "./quality";
 import { stage } from "./stage";
 import { startLife } from "./life/start";
 import { navGraph } from "./route/graphs";
@@ -109,7 +110,7 @@ st.run((dt) => {
   warm.frame();
   walker.frame(dt);
   cam.frame(dt);
-}, () => (top.project(), tags.frame(), props.frame(), gps.frame(), buildings.frame()), dev ? perfHud(renderer, redraw, st.level) : undefined);
+}, () => (top.project(bareMap(st.graphics())), tags.frame(), props.frame(), gps.frame(), buildings.frame(), exteriors.frame()), dev ? perfHud(renderer, redraw, st.level) : undefined);
 
 // ---------- building geometry (baked offline by bake.ts) ----------
 

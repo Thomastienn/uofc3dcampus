@@ -232,7 +232,7 @@ A 22rem dialog on every screen: four kinds as big tiles, a Disc over two or thre
 ### Settings & Defaults
 Use a 30rem dialog on desktop and a tall bottom sheet on phones. Map, Models, Graphics and About separate common controls from detail. Summarize collapsed sections with the current choice or enabled count. Keep On the map open on the Map tab. Every tab is a list of rows under dividers: a Disc, the name, then its control or a fold. A group that is off says why once, above or under its controls. Sources are rows that open their link, in folds.
 
-- **Graphics** defaults to Very low on every device, to keep the map smooth and the focus on finding places. Auto stays at Very low on phones; on desktop it starts at High, reuses a learned level and steps down if movement stays slow. Low holds scenery still. Very low switches Scenery off. Keep individual adjustments under Advanced graphics.
+- **Graphics** defaults to Very low on every device, to keep the map smooth and the focus on finding places. Auto stays at Very low on phones; on desktop it starts at High, reuses a learned level and steps down if movement stays slow. Low holds scenery still. Very low switches Scenery off. Very low in 2D is a plain flat map, to spare the battery: no shadows, hills or roof shapes, each building one even colour with a thin blue-gray line round it. Keep individual adjustments under Advanced graphics.
 - **Time of day** and **Season** default to Auto, which follows Calgary's clock, calendar and weather. Users can pin a particular light or season. Disable these choices and explain why when Scenery is off.
 
 ### Cards / Containers

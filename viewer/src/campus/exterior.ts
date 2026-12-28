@@ -7,7 +7,9 @@ import { carved } from "../explore/indoor/carve";
 import type { City } from "../first/unpack";
 import { unpacked } from "../first/unpacked";
 import { cullOnChange } from "../unchanged";
+import { drawnFlat } from "../camera/flat";
 import { pool } from "./load";
+import { outlines } from "./exteriors/outlines";
 import { concrete, fill, wall } from "./exteriors/plain";
 import type { Area } from "../map/places/closedAreas";
 import { closedNow, siteModel } from "../map/works/list";
@@ -60,7 +62,7 @@ function batch(mat: THREE.Material, shapes: number, corners: number, indices: nu
 
 /** Exterior models by building code; buildings without one show only their floors and shells.
  * `textures()`: the textures layer is on; `shown()`: called as each model comes in, to set its visibility. */
-export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExterior, warm }: Stage, textures: () => boolean, shown: () => void) {
+export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExterior, warm, redraw }: Stage, textures: () => boolean, shown: () => void) {
   // the plain city's shader, built while its shapes are on their way
   const sample = batch(wall, 1, 3, 3);
   sample.setColorAt(sample.addInstance(sample.addGeometry(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)).setIndex([0, 1, 2]))), new THREE.Vector4(1, 1, 1, 1));
@@ -68,6 +70,7 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
   const all = new Map<string, Entry>();
   setExterior((code) => all.get(code));
   const batchLive = new Map<THREE.BatchedMesh, number>();
+  const lines = outlines(scene, redraw);
   /** Models loaded since the last pack(), by building code. */
   const pending = new Map<string, { url: string; root: THREE.Object3D }>();
   /** The lighter tiers that exist (models.json), for tierUrl. */
@@ -126,10 +129,11 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
       const b = batch(mat, some.length, block.pos.length / 3, block.index.length);
       fill(b, block);
       for (const { i, x, y, z, e } of some) stand(b, i, e, at.makeTranslation(x, y, z));
-      cullOnChange(b);
+      cullOnChange(b, block.tops);
       scene.add(b);
       batchLive.set(b, some.length);
     }
+    lines.of(walls, here);
   }
   /** Pack newly placed exterior meshes sharing a (material, attribute layout) into one BatchedMesh per group:
    *  ~410 building draw calls collapse into ~15 while keeping per-building visibility and frustum culling. A mesh alone in
@@ -191,6 +195,11 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
     }
   }
   return {
+    /** Before each render: the flat 2D map (camera/flat.ts) has lines round the buildings, in place of shadows and of the concrete, which is all upright. */
+    frame() {
+      for (const b of batchLive.keys()) (b.receiveShadow = !drawnFlat.value), (b.visible = !drawnFlat.value || b.material !== concrete);
+      lines.frame(drawnFlat.value);
+    },
     /** The building's exterior model is shown whole, hiding its floors. */
     visible: (code: string) => !!all.get(code)?.visible && !all.get(code)!.cut,
     /** Resolve the visible roof or facade, even when the ground behind it is a path. `stands`: a point of a building cut open is still drawn. */
@@ -219,6 +228,7 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
         e.visible = visible;
         for (const [b, id] of e.slots) b.setVisibleAt(id, visible);
       }
+      if (changed) lines.changed();
       return changed;
     },
     /** Multiply a building's colours by `c` (null: none); true when it changed. */
@@ -236,6 +246,7 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
       e.grown = y ?? undefined;
       paint(e);
       for (const [b, id] of e.slots) b.setVisibleAt(id, y !== null || e.visible);
+      lines.changed();
     },
     /** Each packed building's triangles as they stand on the map, for campus/modes/ and years/: `f` gets world x, z of the corners, then their heights. `only`: one building's. */
     triangles(f: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number, ay: number, by: number, cy: number) => void, only?: string) {

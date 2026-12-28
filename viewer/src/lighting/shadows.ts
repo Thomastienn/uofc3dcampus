@@ -51,7 +51,7 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
   axes();
   let whole: Fit = { x: 0, y: 0, z: 0, r: 1000 }, cur: Fit = { ...whole, r: 0 };
   const seen = new THREE.Matrix4(), vp = new THREE.Matrix4();
-  let moved = 0, fine = false, size = 0;
+  let moved = 0, fine = false, size = 0, resting = false;
   const { bias, radius } = sun.shadow, look = new THREE.Vector3();
   /** The finer square round a walker, once finer() has it. */
   let by: ReturnType<typeof nearShadow> | undefined;
@@ -111,6 +111,13 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
       axes();
       cur = { ...cur, r: 0 };
       by?.turned();
+    },
+    /** Before each frame, `on`: the map is flat (camera/flat.ts) and has no shadows, so their map is not drawn, whoever asked; it is, again, for the first frame after. */
+    rest(on: boolean) {
+      if (on) renderer.shadowMap.needsUpdate = false;
+      else if (resting) renderer.shadowMap.needsUpdate = true;
+      sun.shadow.intensity = +!on; // what still receives them (the C-Train's bed) would show the last ones
+      resting = on;
     },
     /** Fetch what frame() needs for its finer square. */
     finer: () => import("./nearShadow.ts").then((m) => void (by ??= m.nearShadow(renderer, sun))),
