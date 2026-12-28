@@ -24,6 +24,7 @@ import { roomProps, type Water } from "../src/interior/roomProps.ts";
 import type { RoomUse } from "../src/interior/roomUse/recipes.ts";
 import { hallSeats } from "../src/interior/roomUse/hallSeats.ts";
 import { studyFurniture } from "../src/interior/roomUse/study.ts";
+import { roomLooks, type Look, type RoomLook } from "../src/interior/roomUse/looks.ts";
 import { roomUseProps } from "../src/interior/roomUse/roomUse.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
 import { drawn } from "../src/route/graphs.ts";
@@ -132,7 +133,9 @@ let total = 0;
 /** Stairs a hall draws by hand, by the space they climb from: in the place of the plan's own reading, so the map, routes and Explore show one stair. */
 const HAND_DRAWN = [[STAIR_SPACE, STAIR], [MAIN_SPACE, MAIN]] as const;
 const allProps: Record<string, Prop[]> = {};
-if (only.length) Object.assign(allProps, read("props.json"));
+/** Rooms as photos show them, by floor id and label (data/looks.json), for the floors walked in Explore. */
+const allLooks: Record<string, Record<string, RoomLook>> = {};
+if (only.length) Object.assign(allProps, read("props.json")), existsSync(DATA + "looks.json") && Object.assign(allLooks, read("looks.json"));
 for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entries) {
   const d: BuildingFile = read(b.file);
   const { blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
@@ -167,6 +170,7 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
   total += gz.length + gzFloors.length;
 
   let props = 0;
+  const looks: Record<string, Look> = existsSync(`${DATA}interiors/looks/${b.id}.json`) ? read(`interiors/looks/${b.id}.json`) : {};
   for (const floor of d.floors) {
     const keep = planFilter(floor);
     const x = layout.buildings[b.id].floors[floor.id];
@@ -177,7 +181,7 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
     if (x) {
       const u = roomUseProps(floor, x, graph, (label) => {
         const r = roomUses[`${b.id} ${label.toUpperCase()}`] ?? study(floor.id, label);
-        return r && { ...r, building: b.id };
+        return r && { ...r, building: b.id, look: looks[label.toUpperCase()] };
       }, p);
       for (const k of u.uses) furnished[k] = (furnished[k] ?? 0) + 1;
       // a glb not built yet would fail the viewer's whole prop load: leave its props out until it is
@@ -187,8 +191,11 @@ for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entri
       }
       p.push(...hallSeats(floor, x, graph, places, p));
     }
+    const seen = x && roomLooks(floor, x, graph, looks, p);
+    if (seen && Object.keys(seen.rooms).length) allLooks[floor.id] = seen.rooms;
+    else delete allLooks[floor.id];
     props += p.length;
-    if (p.length) allProps[floor.id] = p;
+    if (p.length) allProps[floor.id] = seen?.props ?? p;
     else delete allProps[floor.id];
     // the app draws a scan from its primitives (campus/plan/plans.ts), the other plans from the shapes above; an older bake wrote all
     if (floors.find((f) => f.id === floor.id)?.raster) write(`floors/${floor.id}.json`, JSON.stringify({ primitives: floor.primitives.filter(keep), clips: floor.clips }));
@@ -201,6 +208,7 @@ console.log("rooms furnished by use:", furnished, useProps, "props");
 if (missing.size) console.warn("WARNING room-use props left out, no glb in models/_interior yet:", Object.fromEntries(missing));
 if (only.length) {
   write("props.json", JSON.stringify(allProps));
+  write("looks.json", JSON.stringify(allLooks));
   process.exit();
 }
 // written even when empty, so the viewer and its offline cache always find the file
@@ -218,6 +226,7 @@ write("bookable_rooms.json", JSON.stringify(bookable));
 console.log("bookable:", bookable.items.length, "items,", bookable.items.filter((i) => i.label).length, "placed in", bookable.rooms.length, "rooms");
 const propsJson = JSON.stringify(allProps);
 write("props.json", propsJson);
+write("looks.json", JSON.stringify(allLooks));
 console.log("props.json", (propsJson.length / 2 ** 20).toFixed(2), "MB,", (gzipSync(propsJson).length / 2 ** 20).toFixed(2), "MB gzipped");
 // the entrances alone, by building: plain.ts finds them on the models' walls, for the closed shutters (campus/closedLook.ts)
 const entrances: Record<string, number[][]> = {};

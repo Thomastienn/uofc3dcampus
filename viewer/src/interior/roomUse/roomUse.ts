@@ -10,7 +10,7 @@ import { benches, hoods, instructor, islands, stations } from "./labs.ts";
 import { COUNTERS, CHAIRS, DRAFTING, EASELS, EXAM, MM, PC, plan, TABLES, TABLET, type FixtureName, type LayoutName, type RoomUse } from "./recipes.ts";
 import { piecesProps, rows, type Fits, type Layout, type Piece, type Seat } from "./rows.ts";
 import { arcs, dance, layoutTables, music } from "./studios.ts";
-import { boardroom, u } from "./tables.ts";
+import { boardroom, pods, u } from "./tables.ts";
 
 const LAYOUTS: Record<LayoutName, Layout> = {
   tables: (f, _, fits) => rows(f, TABLES, fits),
@@ -20,6 +20,7 @@ const LAYOUTS: Record<LayoutName, Layout> = {
   chairs: (f, _, fits) => rows(f, CHAIRS, fits),
   boardroom,
   u,
+  pods,
   benches,
   islands,
   pc: (f, _, fits) => rows(f, PC, fits),
@@ -34,6 +35,8 @@ const LAYOUTS: Record<LayoutName, Layout> = {
 const FIXTURES: Record<FixtureName, Fixture> = { stations, hoods, instructor, music, dance, layout: layoutTables };
 /** Seats of the capacity a layout must give to be taken over the next one. */
 const ENOUGH = 0.75;
+/** The same for the one photos show: the capacity is by the fire code, not by the chairs. */
+const SEEN = 0.25;
 /** Props that are part of the building, not furniture: a room holding only these is empty. */
 const BUILT = new Set(["door", "entrance", "pillar", "washroom", "elevator"]);
 
@@ -50,16 +53,16 @@ export function roomUseProps(floor: Floor, x: Xform, graph: NavGraph | null, use
     // its own doors: door nodes its graph node walks to
     const doors = edges.flatMap((e) => (e.from === s.id ? [e.to] : e.to === s.id ? [e.from] : []))
       .map((id) => nodes.get(id)!).filter((n) => n.kind === "door" || n.kind === "exit").map((n) => n.point);
-    const f = fronts(poly, doors, outdoors)[0].frame;
+    const f = fronts(poly, doors, outdoors, room!.look)[0].frame;
     const fitsRoom = standing(s.id, poly), used: Rect[] = [];
     const fits: Fits = (r, walk = true) => fitsRoom(r, 0, walk) && !used.some((o) => overlap(r, o));
     const take = (pc: Piece) => fits(pc.r) && !!used.push(pc.r);
     const wall = kit(f, p, doors, take), fixed = p.fixture ? FIXTURES[p.fixture](f, room!.cap, take) : [];
     let best: Seat[] = [];
-    for (const name of p.layouts) {
+    for (const name of p.seen ? [p.seen, ...p.layouts] : p.layouts) {
       const seats = LAYOUTS[name](f, room!.cap, fits).slice(0, room!.cap);
       if (seats.length > best.length) best = seats;
-      if (best.length >= ENOUGH * room!.cap) break;
+      if (best.length >= (name === p.seen ? SEEN : ENOUGH) * room!.cap) break;
     }
     if (!best.length && !fixed.length) continue;
     const desks = new Set(best.flatMap((t) => (t.desk ? [t.desk] : [])));

@@ -287,6 +287,8 @@ export interface BoxProp {
   w?: number;
   d?: number;
   y?: number;
+  /** "#rrggbb" of a row of seats, where photos show it. */
+  c?: string;
   treads?: number;
   runs?: StairRun[];
   pads?: StairPad[];

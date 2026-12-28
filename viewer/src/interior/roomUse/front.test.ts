@@ -32,3 +32,15 @@ test("a deep square room fronts on a long wall", () => {
   const { w, d } = fronts(rect(14, 13), [], indoors)[0].frame;
   assert.ok(d < 13.5 && w >= d);
 });
+
+test("the doors and windows that photos show say which way a room faces, against every guess", () => {
+  const at = (doors: Point[], seen: Parameters<typeof fronts>[3], outdoors = indoors as (p: Point) => boolean) => {
+    const { fx, fz } = fronts(rect(9, 8), doors, outdoors, seen)[0].frame;
+    return [Math.round(fx) + 0, Math.round(fz) + 0];
+  };
+  assert.deepEqual(at([[4.5, 0]], { doors: ["front"] }), [0, -1]);
+  // facing -z, -x is on the left
+  assert.deepEqual(at([[0, 4]], { doors: ["left"] }), [0, -1]);
+  assert.deepEqual(at([[0, 4]], { doors: ["right"] }), [0, 1]);
+  assert.deepEqual(at([], { windows: ["back"] }, ([x]) => x > 9), [-1, 0]);
+});
