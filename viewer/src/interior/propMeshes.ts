@@ -90,7 +90,11 @@ export const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
       reflectedLight.directDiffuse *= 1.0 - cfRoomLight;
       reflectedLight.directSpecular *= 1.0 - cfRoomLight;
       reflectedLight.indirectSpecular *= 1.0 - cfRoomLight;
-      reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, (0.8 + 0.2 * transformDirectionByInverseViewMatrix(normal, viewMatrix).y) * diffuseColor.rgb, cfRoomLight);`);
+      reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, (0.8 + 0.2 * transformDirectionByInverseViewMatrix(normal, viewMatrix).y) * diffuseColor.rgb, cfRoomLight);`)
+    // inside, colours stay those of the photos, as on the walls: the tone curve makes them darker and stronger
+    .replace("#include <tonemapping_fragment>", `vec3 cfUntoned = gl_FragColor.rgb;
+      #include <tonemapping_fragment>
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, cfUntoned, cfRoomLight);`);
 });
 
 /** `hidden(code)`: the building's exterior model (opaque) is shown, so its props are left out. */

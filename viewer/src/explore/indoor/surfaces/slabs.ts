@@ -93,10 +93,9 @@ export function bands(all: Face[]): Point[][] {
   });
 }
 
-/** The light map takes from a surface everywhere but under a lamp: this gives it back on the whole, as an eye used to the room does. */
-export const EXPOSED = 1.22;
-/** The light of the storey (shade.ts), and where on it a point of the plan is. */
-export interface LightMap { map: THREE.Texture; at(x: number, z: number): Point }
+/** The light of the storey (shade.ts), and where on it a point of the plan is. The map takes from a surface everywhere but under a lamp:
+ * `gain` gives it back on the whole, as an eye used to the room does. */
+export interface LightMap { map: THREE.Texture; at(x: number, z: number): Point; gain: THREE.Color }
 
 export function* slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Float32Array, plan: ReturnType<typeof slabPlan>, lights: Fixture[], holes: Point[][], { finish, rooms }: Style, cut?: Cut, gone?: Gone): Steps<LightMap | undefined> {
   const { x, z, span, angle } = plan, building = f.id.split("/")[0], maps = finish === "plain" ? null : finishes(building), flat = flats(building), { accent, frame, floor: hard } = look(building);
@@ -123,13 +122,13 @@ export function* slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Fl
     return g;
   }
   yield;
-  const aoMap = maps && (yield* occlusion(walls, x, z, span, lights));
+  const aoMap = maps && (yield* occlusion(walls, x, z, span, lights)), gain = new THREE.Color().setScalar(aoMap && lights.length ? 1.22 : 1);
   yield;
   // The hall's drawing replaces the floor under the court and the ceiling over the open hall (clip boxes, as walkClip's doorway).
   function slab(g: THREE.BufferGeometry, y: number, map: THREE.Texture | null | undefined, aoMapIntensity: number, away?: THREE.Plane[], kind?: string) {
-    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: map ?? null, color: aoMap ? new THREE.Color().setScalar(EXPOSED) : 0xffffff, aoMap, aoMapIntensity, vertexColors: true, side: THREE.DoubleSide,
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: map ?? null, color: gain, aoMap, aoMapIntensity, vertexColors: true, toneMapped: false, side: THREE.DoubleSide,
       clippingPlanes: away ?? null, clipIntersection: true }));
-    if (finish === "lit" && kind) shine(mesh.material, kind, CEILING - y, span);
+    if (finish === "lit" && kind && lights.length) shine(mesh.material, kind, CEILING - y, span);
     mesh.position.y = y;
     group.add(mesh);
     return mesh;
@@ -178,5 +177,5 @@ export function* slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Fl
     mesh.material.depthWrite = false;
     mesh.renderOrder = -1;
   }
-  return aoMap ? { map: aoMap, at } : undefined;
+  return aoMap ? { map: aoMap, at, gain } : undefined;
 }

@@ -75,7 +75,7 @@ export function hardware(group: THREE.Group, f: BuiltFloor, walls: Float32Array,
     bar(cx, 2.25, cz, outer, 0.1, deep, rot, head);
   }
   if (!pieces.length) return;
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), pieces.length);
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial({ toneMapped: false }), pieces.length);
   pieces.forEach((mx, i) => { mesh.setMatrixAt(i, mx); mesh.setColorAt(i, colors[i]); });
   group.add(mesh);
 }

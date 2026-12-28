@@ -7,7 +7,7 @@ import type { Steps } from "../../../paced.ts";
 import type { DoorSet } from "./doorSets.ts";
 import { kindOf, type Face } from "./faces.ts";
 import { wallOf, type Style } from "./looks.ts";
-import { EXPOSED, type LightMap } from "./slabs.ts";
+import type { LightMap } from "./slabs.ts";
 import { BAY, finishes, flats } from "./textures/finishes.ts";
 import type { Glazing } from "./palette.ts";
 import { kindV, wallV, type Row } from "./textures/walls.ts";
@@ -106,7 +106,7 @@ export function* paneling(group: THREE.Group, f: BuiltFloor, all: Face[], glazin
     if (light) g.setAttribute("uv1", new THREE.Float32BufferAttribute(s.lit, 2));
     g.setAttribute("color", new THREE.Float32BufferAttribute(s.color, 3));
     group.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({
-      map: typeof map === "function" ? map() : map, color: light ? new THREE.Color().setScalar(EXPOSED) : 0xffffff, aoMap: light?.map ?? null, aoMapIntensity: 0.75, side: THREE.DoubleSide, vertexColors: true,
+      map: typeof map === "function" ? map() : map, color: light?.gain ?? 0xffffff, aoMap: light?.map ?? null, aoMapIntensity: 0.75, side: THREE.DoubleSide, vertexColors: true, toneMapped: false,
       clippingPlanes: source?.clippingPlanes ?? null, clipIntersection: true,
     })));
   }
