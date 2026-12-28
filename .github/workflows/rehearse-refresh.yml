@@ -1,0 +1,71 @@
+name: Rehearse the refresh
+# Temporary: refresh.yml without the private files, the merge and the deploy. Removed before the merge.
+on:
+  push:
+    branches: [feat/auto-refresh]
+    paths: [.github/workflows/rehearse-refresh.yml]
+permissions: {}
+concurrency:
+  group: rehearse-refresh
+jobs:
+  fetch:
+    name: Read the sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: write
+    env:
+      GROUP: daily
+    outputs:
+      group: ${{ env.GROUP }}
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Ultra's .json stays, scripts/build_sources.py reads every one
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/ultra/**
+            /data/ultra/**/*.json
+      - uses: ./.github/actions/setup
+      - run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - run: npm ci
+        working-directory: viewer
+      - name: Bake what the derived files are made from
+        run: npm run bake
+        working-directory: viewer
+      # with a limit of its own, so that what was read by then is still committed
+      - name: Read what is due
+        timeout-minutes: 310
+        run: node scripts/refresh.ts --group "$GROUP" --report "$RUNNER_TEMP/report.json"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: report
+          path: ${{ runner.temp }}/report.json
+      - name: Commit what changed to its own branch
+        id: commit
+        if: ${{ !cancelled() }}
+        # refresh.ts has staged the sources that came through whole, and only those
+        run: |
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Data read again ($GROUP), $(TZ=America/Edmonton date +%F)"
+          git push --force origin "HEAD:refs/heads/data/refresh-rehearsal"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  test:
+    needs: fetch
+    if: needs.fetch.outputs.sha != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.fetch.outputs.sha }}
+  doors:
+    needs: fetch
+    if: needs.fetch.outputs.sha != '' && needs.fetch.outputs.group == 'map'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/locked-doors.yml
+    with:
+      ref: ${{ needs.fetch.outputs.sha }}
