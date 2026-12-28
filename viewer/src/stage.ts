@@ -18,7 +18,7 @@ import { softMoves } from "./frame/softMoves";
 import { graphicsSetting } from "./ui/settings/graphics";
 import type { ModelKind } from "./ui/settings/models";
 import { ui } from "./ui/store";
-import { flatten } from "./camera/flat";
+import { drawnFlat, flatten } from "./camera/flat";
 import type { photoCity, World } from "./ultra/city";
 import { gpuName } from "./ultra/gpu";
 
@@ -141,7 +141,7 @@ export function stage(app: HTMLElement) {
   graphics.needs((g) => (finer(g) ? shadows.finer() : undefined));
   /** Ground heights (data/terrain.json from scripts/fetch_terrain.py, baked to bin/terrain.bin), set by setTerrain; flat until then or without the file. */
   let ground3d = terrain();
-  const { ground, land, hillsMat, shadowCatcher, catchOnTerrain } = bareLand(renderer, scene, () => frame.invalidate());
+  const { ground, land, hillsMat, shadowCatcher, catchOnTerrain, flatten: flattenLand } = bareLand(renderer, scene, () => frame.invalidate());
   /** A group per model kind the Settings switches hide (ui/settings/models.ts): on the ground, hidden with it, but for indoor furniture. */
   const parts = new Map<ModelKind, THREE.Group>();
   const part = (k: ModelKind) => parts.get(k) ?? (parts.set(k, new THREE.Group()), (k === "indoor" ? scene : ground).add(parts.get(k)!), parts.get(k)!);
@@ -291,8 +291,7 @@ export function stage(app: HTMLElement) {
         // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading; it is today's main campus only, from outside, and Scenery off is the map alone
         const real = graphics.now.ultra && graphics.now.scenery && !indoor && ui.get().year === null && !!city?.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
-        shadowCatcher.visible = !graphics.now.lighting && out;
-        if (out && shade(now)) redraw();
+        if (out && !drawnFlat.value && shade(now)) redraw();
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
         const live = out && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
         if (moves) {
@@ -312,7 +311,10 @@ export function stage(app: HTMLElement) {
         rendered = true;
         moved = false;
         dirty = false; // before rendering, so a change made during the render still gets a frame
-        prerender();
+        prerender(); // says whether this frame is drawn flat
+        shadowCatcher.visible = !graphics.now.lighting && out && !drawnFlat.value;
+        flattenLand(drawnFlat.value);
+        shadows.rest(drawnFlat.value);
         frame.keep(!real && graphics.now.lighting, slowable);
         scene.updateMatrixWorld();
         if (real) city!.draw();
