@@ -166,6 +166,8 @@ export const meet = {
   /** The place, for all of them. hand: the user's own pick, not the search's for `rev`. */
   pick: (pick: string, rev: number, hand: boolean) => call?.line.send({ t: "pick", pick, rev, hand }),
   went: (went: string | null) => set({ went }),
+  /** The room is told where this phone is as it moves, not of a place picked by hand. */
+  tracking: () => state.sharing && !still,
   /** The search's word (layer.ts). */
   say: (s: Pick<MeetState, "busy" | "msg" | "found" | "picked" | "who" | "there">) => set(s),
 };

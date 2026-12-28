@@ -18,6 +18,7 @@ import { levelOf } from "./map/location/floorTrack";
 import { locateTap } from "./map/location/heading";
 import { locator } from "./map/location/here";
 import { floorWatch } from "./map/location/floorWatch";
+import { checkSensors, pauseHidden } from "./map/location/sensors";
 import { roomsNearYou } from "./map/location/nearRooms";
 import { FRAME_BEST, shownPins } from "./map/places/shown.ts";
 import { occupancyLabels } from "./occupancy/labels.ts";
@@ -215,6 +216,9 @@ const follow = gpsFollow({
   floor: trackedFloor,
 });
 
+// a hidden page still reads a walk's steps aloud (route/voice/) and tells a meeting where the user is (route/meet/beacon.ts)
+pauseHidden(() => follow.walking() || meet.tracking());
+meet.subscribe(checkSensors); // a meeting can end while the page is hidden
 voice.start(); // the route's steps read aloud, once asked for
 
 /** Scene side of a camera mode step (see cameraModes): the drone's readout here, the route views' in playback. */

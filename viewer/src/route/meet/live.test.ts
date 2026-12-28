@@ -70,6 +70,18 @@ live("stopping takes the user out and lets them watch; closing ends it for them"
   assert.equal(dialled.length, 1);
 });
 
+live("the phone's position is needed from the user's tap until they stop, and never for a place picked by hand", async () => {
+  meet.start();
+  assert.ok(!meet.tracking());
+  meet.share("Ana");
+  assert.ok(meet.tracking());
+  await settle();
+  meet.stop();
+  assert.ok(!meet.tracking());
+  meet.share("Ana", still(5));
+  assert.ok(!meet.tracking());
+});
+
 live("a dropped line is dialled again, and the user is the same person", async (t) => {
   meet.start(), meet.share("Ana", still(5));
   await settle();
