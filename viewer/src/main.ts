@@ -110,7 +110,7 @@ st.run((dt) => {
   warm.frame();
   walker.frame(dt);
   cam.frame(dt);
-}, () => (top.project(bareMap(st.graphics())), tags.frame(), props.frame(), gps.frame(), buildings.frame()), dev ? perfHud(renderer, redraw, st.level) : undefined);
+}, () => (top.project(bareMap(st.graphics())), tags.frame(), props.frame(), gps.frame(), buildings.frame(), exteriors.frame()), dev ? perfHud(renderer, redraw, st.level) : undefined);
 
 // ---------- building geometry (baked offline by bake.ts) ----------
 
