@@ -14,6 +14,8 @@ import { look, mix } from "./palette.ts";
 import { occlusion } from "./textures/shade.ts";
 
 export const CEILING = 3.2;
+/** Metres a space's floor runs on under its walls. The slab must lie under all of it: the space writes no depth, and what is drawn later shows through. */
+export const UNDER = 0.05;
 /** What the stairs and the ways to other buildings leave out of a floor and of the ceiling over it, as convex outlines. */
 export interface Gone { floor: Point[][]; ceiling: Point[][] }
 
@@ -127,7 +129,7 @@ export function* slabs(group: THREE.Group, f: BuiltFloor, all: Face[], walls: Fl
   yield;
   // The spaces lie flat on each other: drawn larger first (corridors, then the rooms on them) without depth, right after the slab that has it.
   const lay = (kinds: (Area["kind"])[], tint: (a: Area) => { color?: string; scale?: number }) => spaces.filter((a) => kinds.includes(kindOf(a))).reverse()
-    .map((a) => ({ triangles: triangulate([grown(a.ring, 0.05)]), ...tint(a) }));
+    .map((a) => ({ triangles: triangulate([grown(a.ring, UNDER)]), ...tint(a) }));
   let order = base.renderOrder;
   for (const { map, parts } of [
     { map: maps.corridor, parts: [...lay(["corridor", "unknown"], () => ({})), { triangles: bands(all), color: mix(accent, "#8a8a86", 0.2) }] },

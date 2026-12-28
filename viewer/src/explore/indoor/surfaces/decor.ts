@@ -17,7 +17,7 @@ import { finishes, readyFinishes } from "./textures/finishes.ts";
 import { hardware } from "./hardware.ts";
 import { look } from "./palette.ts";
 import { paneling } from "./panels.ts";
-import { slabPlan, slabs, type Gone } from "./slabs.ts";
+import { grown, slabPlan, slabs, UNDER, type Gone } from "./slabs.ts";
 
 /** `solid`: outer walls to draw whole, with no windows. `past`: where a scan's walls and bounds stand in the next building, [ax, az, bx, bz] each. */
 export type Tall = Pick<TallScene, "holes" | "open"> & { solid?: [Point, Point][]; past?: number[] };
@@ -31,7 +31,7 @@ export function* decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = []
   if (!f.walls?.length) return { clear: [], dispose() {} };
   const plan = slabPlan(f.walls, shellStart(f), whole?.holes);
   if (!plan.triangles.length) return { clear: [], dispose() {} };
-  const more = passages(f).flatMap((ring) => triangulate([ring])); // the ways to the next buildings: past the outline
+  const more = passages(f).flatMap((ring) => triangulate([grown(ring, UNDER)])); // the ways to the next buildings: past the outline
   plan.triangles = [...plan.triangles, ...more];
   plan.ceiling = [...plan.ceiling, ...more];
   yield;
