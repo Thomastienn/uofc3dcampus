@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
 import { campusTags } from "./tags.ts";
-import type { Amenities } from "../map/places/amenities.ts";
+import { pointRef, type Amenities } from "../map/places/amenities.ts";
 import { searchable } from "../map/places/poi.ts";
 import type { Stage } from "../stage.ts";
 import type { CampusScene } from "./scene.ts";
@@ -56,6 +56,24 @@ test("a place in a closed building has a tag at its floor's height; its floor op
     f.tags!.visible = false; // the building open with no floor picked
     tags.zoom();
     assert.equal(outside[0].visible, true);
+  } finally {
+    (globalThis as unknown as { document: unknown }).document = prevDoc;
+  }
+});
+
+test("an automatic door has no tag over its model until it is picked, and then a pin where the pick puts it; a bike rack has one", () => {
+  const prevDoc = globalThis.document;
+  (globalThis as unknown as { document: unknown }).document = { createElement: fakeElement };
+  try {
+    const scene = new THREE.Scene();
+    const st = { scene, camera: new THREE.PerspectiveCamera(), controls: { addEventListener() {} }, y: () => 0, redraw() {} } as unknown as Stage;
+    const tags = campusTags(st, { current: null } as unknown as CampusScene, undefined, { hit: () => null });
+    const door = { kind: "door" as const, x: 1, z: 2, near: "KNA" };
+    tags.amenities({ water: [], microwave: [], points: [door, { kind: "bike", x: 5, z: 6 }] } as unknown as Amenities);
+    assert.deepEqual(scene.children[0].children.map((o) => [o.position.x, o.visible]), [[5, true]]);
+    const p = pointRef(door);
+    tags.pin(p, p.name, scene, p.x, 9, p.z);
+    assert.equal(scene.children.at(-1)!.position.y, 9);
   } finally {
     (globalThis as unknown as { document: unknown }).document = prevDoc;
   }
