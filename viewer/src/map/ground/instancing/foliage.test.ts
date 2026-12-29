@@ -45,3 +45,12 @@ test("a tree with no leaves is left as it is; the same seed gives the same crown
   const [a, b] = [0, 1].map(() => foliage(g, "medium", true, 3, (c) => +green(c)).attributes.position.array);
   assert.deepEqual(a, b);
 });
+
+test("the hull is dark deep inside a near crown, and light where it is the far crown's outside", () => {
+  const { g } = tree(), light = (tier: "high" | "verylow") => {
+    const at = foliage(g, tier, false, 1, (c) => +green(c)).attributes.lifeSpray;
+    return Array.from({ length: at.count }, (_, i) => i).filter((i) => at.getZ(i) > 0.25 && at.getZ(i) < 0.75).map((i) => at.getX(i));
+  };
+  assert.ok(light("high").every((l) => l < 0.5));
+  assert.ok(light("verylow").every((l) => l > 0.9));
+});
