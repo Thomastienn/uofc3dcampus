@@ -14,7 +14,9 @@ import { noticesDue, refreshNotices, serveNotices } from "../notices/feed.ts";
 import { record, serveHistory } from "../occupancy/history.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
 import { fetchPage } from "../recreation/read.ts";
+import { readCard } from "../camera/cardLink.ts";
 import { unpack } from "../pages/packs.ts";
+import { saysFile, type Says } from "../pages/panelCards.ts";
 import { dress, shareCard, type ShareIndex } from "../pages/share.ts";
 import { fetchClosed } from "../map/works/read.ts";
 import { SOURCES } from "../recreation/rooms.ts";
@@ -126,13 +128,20 @@ export { MeetRoom } from "../route/meet/room/room.ts"; // wrangler.jsonc durable
 
 let shared: ShareIndex | undefined;
 const index = async (req: Request, assets: Assets) => (shared ??= (await (await assets.fetch(new URL("/share.json", req.url))).json()) as ShareIndex);
-/** The app's page; for a link to a room, place, building or route with that thing's name and picture for chats (pages/share.ts).
+const says = new Map<string, Says>();
+/** The names and lines a link's card needs; none for a link without one, or a file that is not there. */
+async function saysOf(search: string, req: Request, assets: Assets): Promise<Says> {
+  const file = saysFile(readCard(search));
+  if (file && !says.has(file)) await assets.fetch(new URL(`/share/${file}.json`, req.url)).then(async (r) => { if (r.ok) says.set(file, await r.json()); }).catch(() => {});
+  return (file && says.get(file)) || {};
+}
+/** The app's page; for a link to a room, place, building, route, or a card or list of the panel with that thing's name and picture for chats (pages/share.ts).
  *  Anything that goes wrong there leaves the page as it is. */
 export async function page(req: Request, assets: Assets): Promise<Response> {
   const res = await assets.fetch(req), { search } = new URL(req.url);
   if (!search || req.method !== "GET" || res.status !== 200) return res;
   try {
-    const card = shareCard(search, await index(req, assets));
+    const card = shareCard(search, await index(req, assets), await saysOf(search, req, assets));
     if (!card) return res;
     const headers = new Headers(res.headers);
     headers.delete("ETag"); // it names the page without the card
