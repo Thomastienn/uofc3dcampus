@@ -11,7 +11,7 @@ import type { Pace } from "../../../route/prefs.ts";
 import { eta, isDated, stateAt, type OpenState } from "./closed.ts";
 import { outletAt, PLACES } from "./dining.ts";
 
-/** The one clock for what is open: routes, the closed tint, shutters and Nearest. The planned leaveAt, else now (or ?time= / ?date=). */
+/** The one clock for what is open: routes, the closed tint and Nearest. The planned leaveAt, else now (or ?time= / ?date=). */
 export const routeClock = () => (ui.get().leaveAt !== null ? new Date(ui.get().leaveAt!) : sceneDate(location.search));
 /** A building's hours rows (campus/facts/hours/closed.ts stateAt takes them); undefined until facts load or when it has none. */
 export const hoursOf = (b: string) => ui.get().facts?.buildings[b]?.hours;

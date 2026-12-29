@@ -131,8 +131,8 @@ export async function loadCampus(st: Stage, campus: CampusScene, { link, frameSi
   more = false;
   if (ui.get().loading === idle) ui.set({ loading: "" });
   idle = "";
-  const doors = closed.load();
+  closed.load();
   built();
   ui.set({ canExplore: true });
-  await link.apply(found, doors);
+  await link.apply(found);
 }
