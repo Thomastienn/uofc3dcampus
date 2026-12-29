@@ -1,6 +1,6 @@
 {
 "formatVersion": 1,
-"fetched": "2026-12-19",
+"fetched": "2026-12-29",
 "credits": [
 {
 "what": "Links to course outlines",
@@ -133436,6 +133436,14 @@
 },
 {
 "subject": "SOWK",
+"number": "606",
+"sections": "S02",
+"term": "Winter 2027",
+"words": "Advanced Policy Practice in Context",
+"url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/Course_Outlines/Winter_2027/SOWK_606_S02_Stevens_W2027.pdf"
+},
+{
+"subject": "SOWK",
 "number": "607",
 "sections": "S01",
 "term": "Summer 2024",
@@ -136812,6 +136820,14 @@
 },
 {
 "subject": "SOWK",
+"number": "674",
+"sections": "S01",
+"term": "Winter 2027",
+"words": "International Social Development: Theories & Interventions",
+"url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/Course_Outlines/Winter_2027/SOWK_674_S01_Khan_W2027.pdf"
+},
+{
+"subject": "SOWK",
 "number": "675",
 "sections": null,
 "term": "Winter 2020",
@@ -136833,6 +136849,14 @@
 "term": "Winter 2025",
 "words": "International Social Work in Canada",
 "url": "https://socialwork.ucalgary.ca/sites/default/files/teams/1/SOWK_676_S01_Lorenzetti_W2025.pdf"
+},
+{
+"subject": "SOWK",
+"number": "676",
+"sections": "S01",
+"term": "Winter 2027",
+"words": "International Social Work in Canada",
+"url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/Course_Outlines/Winter_2027/SOWK_676_S01_Lorenzetti_W2027.pdf"
 },
 {
 "subject": "SOWK",
@@ -137348,6 +137372,14 @@
 },
 {
 "subject": "SOWK",
+"number": "721",
+"sections": "S01",
+"term": "Winter 2027",
+"words": "Integrative Research Colloquia",
+"url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/Course_Outlines/Winter_2027/SOWK_721_S01_Samson_W2027.pdf"
+},
+{
+"subject": "SOWK",
 "number": "721.01",
 "sections": "S01",
 "term": "Winter 2021",
@@ -137425,6 +137457,14 @@
 "term": "Winter 2026",
 "words": "Values, Ethics & Professional Beliefs Edmonton Campus",
 "url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/Course_Outlines/Winter_2026/SOWK_743_S01_Boynton_Winter_2026.pdf"
+},
+{
+"subject": "SOWK",
+"number": "743",
+"sections": "S01",
+"term": "Winter 2027",
+"words": "Values, Ethics & Professional Beliefs",
+"url": "https://socialwork.ucalgary.ca/sites/default/files/teams/2/Course_Outlines/Winter_2027/SOWK_743_S01_Warria_W2027.pdf"
 },
 {
 "subject": "SOWK",
