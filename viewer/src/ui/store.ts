@@ -205,9 +205,9 @@ export interface UIState {
   mood: { night: boolean; season: Season | null };
   /** The live weather in a few words, "−8° · Snow" (life/conditions.ts); "" without it (calendar mode, offline). */
   weather: string;
-  /** Offline use (offline/offline.ts): network up, a new build waiting, the cache's build ("" before the worker runs),
+  /** Offline use (offline/offline.ts): network up, the cache's build ("" before the worker runs),
    *  buildings saved and their bytes on disk, wire bytes left for the whole campus, its download's share done (null: not running), and why it stopped. */
-  offline: { online: boolean; update: boolean; version: string; buildings: number; bytes: number; left: number; progress: number | null; msg: string };
+  offline: { online: boolean; version: string; buildings: number; bytes: number; left: number; progress: number | null; msg: string };
 }
 
 /** The selected building. */
@@ -270,7 +270,7 @@ let state: UIState = {
   parking: null,
   mood: { night: false, season: null },
   weather: "",
-  offline: { online: true, update: false, version: "", buildings: 0, bytes: 0, left: 0, progress: null, msg: "" },
+  offline: { online: true, version: "", buildings: 0, bytes: 0, left: 0, progress: null, msg: "" },
 };
 const subs = new Set<() => void>();
 
