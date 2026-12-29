@@ -27,7 +27,7 @@ To run a group now: `gh workflow run refresh.yml -f group=daily`. To deploy `mai
 
 ## The token
 
-`deploy.yml` needs the repository secret `CLOUDFLARE_API_TOKEN`: a Cloudflare token from the template "Edit Cloudflare Workers", for this account and the zone `uofcmap.com`. `CLOUDFLARE_ACCOUNT_ID` is set.
+`deploy.yml` and `refresh.yml` need the secret `CLOUDFLARE_API_TOKEN` of the environment `production`: a Cloudflare token from the template "Edit Cloudflare Workers", for this account and the zone `uofcmap.com`. Only jobs on `main` may use that environment, so a workflow on another branch cannot read the token. Never store it as a repository secret: any branch could then. To set it: `gh secret set CLOUDFLARE_API_TOKEN --env production`. `CLOUDFLARE_ACCOUNT_ID` is set.
 
 ## Files that are not in git
 

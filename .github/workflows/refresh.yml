@@ -20,6 +20,8 @@ jobs:
   fetch:
     name: Read the sources
     runs-on: ubuntu-latest
+    # holds the Cloudflare token, and only main may use it
+    environment: production
     timeout-minutes: 350
     permissions:
       contents: write

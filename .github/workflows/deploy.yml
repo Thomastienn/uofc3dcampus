@@ -23,6 +23,8 @@ jobs:
     name: Build and deploy
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
+    # holds the Cloudflare token, and only main may use it
+    environment: production
     timeout-minutes: 90
     env:
       WRANGLER_SEND_METRICS: "false"
