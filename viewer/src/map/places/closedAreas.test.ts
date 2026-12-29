@@ -6,7 +6,7 @@ import type { Stage } from "../../stage.ts";
 import type { Amenities } from "./amenities.ts";
 import type { CampusScene } from "../../campus/scene";
 import { campusSearch } from "../../search.ts";
-import { closedAreas, closedAt, closedRef, hatch } from "./closedAreas.ts";
+import { closedAreas, closedAt, closedRef, hatch, whole } from "./closedAreas.ts";
 import { exactSpot } from "./poi.ts";
 
 const square: [number, number][] = [[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]];
@@ -20,6 +20,11 @@ test("a closed area is drawn and found by a tap inside it; once the data no long
   assert.equal(closedAt(50, 50)?.note, "Lot 1 closed");
   layer.set([]);
   assert.deepEqual([group.children.length, tap(50, 50), closedAt(50, 50)], [0, undefined, undefined]);
+});
+
+test("search lists an area fenced in pieces once, and two areas with the same note both", () => {
+  const piece = { note: "No entry", ring: square, listed: square }, plain = { note: "No entry", ring: square };
+  assert.deepEqual(whole([piece, { ...piece }, plain, plain]), [piece, plain, plain]);
 });
 
 test("hatch lines stay inside the outline, a notch in it left out", () => {

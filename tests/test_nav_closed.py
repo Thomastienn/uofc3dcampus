@@ -57,9 +57,14 @@ def test_the_lanes_round_a_fence_join_the_walkways_and_keep_out_of_every_closed_
     layers, sites = json.loads((ROOT / "data/map_layers.json").read_text())["layers"], json.loads((ROOT / "data/worksites_manual.json").read_text())["sites"]
     now = [s for s in sites if listed(layers, s)]
     ways, kerbs = nav_closed.lanes(now, json.loads((ROOT / "data/osm_paths.json").read_text())["ways"])
-    assert len(ways) == sum(len(s.get("lanes", ())) for s in now)
     for w in ways:
         line = shapely.LineString(to_world(w["ring"]))
         assert line.length < 100 and len(w["nodes"]) == len(w["ring"])
         assert not any(line.intersects(shapely.Polygon(a["ring"])) for a in closed_areas(layers, sites)), w["id"]
     assert set(kerbs) <= {f"osm/{n}" for w in ways for n in w["nodes"]}
+
+
+def test_a_lane_that_lost_an_end_is_left_out():
+    lane, ways = {"from": 1, "to": 2, "line": [[0, 1]], "kerb": 0}, [{"id": 9, "nodes": [1, 2], "ring": [[0, 0], [0, 2]]}]
+    assert nav_closed.lanes([{"lanes": [{**lane, "to": 3}, lane]}], ways) == (
+        [{"id": -1, "highway": "footway", "nodes": [1, "lane-1.0", 2], "ring": [[0, 0], [0, 1], [0, 2]]}], {"osm/lane-1.0": {"barrier": "kerb", "kerb": "raised"}})
