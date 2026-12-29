@@ -6,7 +6,7 @@ Where outlines of past terms can be read without a login, checked on 2026-12-19.
 
 | Source | Holds |
 |---|---|
-| [Science, Courses and outlines](https://science.ucalgary.ca/courses-and-outlines) | Spring 2024 on, ten departments. `scripts/fetch_outlines.py` |
+| [Science, Courses and outlines](https://science.ucalgary.ca/courses-and-outlines) | Spring 2024 on, ten departments. `scripts/fetch_outlines.py`. From Winter 2027 (seen 2026-12-29) the pages link another site, `bridgeworks.science.ucalgary.ca/public/course-outlines/<term>/<department>`, which adds each outline once it is approved |
 | Social Work, four pages (BSW, MSW, PhD, certificates) | Winter 2019 to Winter 2027. A few of its own links answer 404 and are left out |
 | [Architecture, Planning and Landscape, Course outline directory](https://sapl.ucalgary.ca/current-students/resources/course-outline-directory) | Fall 2023 to Spring 2026 |
 | [Internet Archive](https://web.archive.org/) | The old department sites, 2003 to spring 2024, most of it 2007 to spring 2023: nearly all of Arts, some of Science and Nursing |
@@ -29,6 +29,7 @@ Its index is often overloaded: 502, 503 and 504 there mean "ask again", not "not
 
 ## Limits
 
+- The archived sites do not change, so only `--archive` reads them again.
 - A course number can have been another course years ago. The card says so.
 - 2,700 more course codes have outlines but are not in today's calendar (topics, retired courses), so no card shows them.
 - Old names such as `psychology.ucalgary.ca/students/courses/outlines/w05/375Antle.pdf` are kept under `unread`.

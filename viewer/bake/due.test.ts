@@ -41,6 +41,14 @@ test("sections are read daily from 21 days before a term to 21 after, else weekl
   assert.equal(of("sections", {}, "2026-12-01").why, "never read");
 });
 
+test("Science's outlines are read daily around the start of a term, else weekly", () => {
+  const read = (day: string) => ({ ...FALL, ...term("2271", "Winter 2027", "2027-01-11", "2027-04-13", day), "outlines.json": { fetched: day } });
+  assert.equal(of("outlines", read("2026-12-18"), "2026-12-19").why, undefined);
+  assert.equal(of("outlines", read("2026-12-20"), "2026-12-21").days, 1);
+  assert.match(of("outlines", read("2027-01-31"), "2027-02-01").why!, /limit 1$/);
+  assert.equal(of("outlines", read("2027-02-01"), "2027-02-02").why, undefined);
+});
+
 test("enrolment is asked for the open terms that are due, and only after their sections", () => {
   const files = { ...FALL, ...WINTER, "enrolment/2267.json": { from: "2026-12-01T00:00" }, "enrolment/2271.json": { from: "2026-12-15T00:00" } };
   const run = (today: string, more = {}) => { const s = of("enrolment", { ...files, ...more }, today); return s.why ? (s.source.run as (due: typeof s.due, today: string) => string[])(s.due, today) : []; };

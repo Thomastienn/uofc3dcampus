@@ -76,6 +76,15 @@ def test_the_committed_file_is_whole():
     assert {"ECON", "SOCI", "ENGL", "PHIL", "HTST", "POLI", "SOWK", "DSGN"} <= {r["subject"] for r in doc["outlines"]}
 
 
+def test_archived_rows_are_kept_unless_asked_for(monkeypatch, tmp_path):
+    row = lambda url: {"subject": "ECON", "number": "201", "sections": None, "term": "Fall 2015", "words": None, "url": url}
+    held = {"outlines": [row(fp.ARCHIVE + "web/1/a.pdf"), row("https://old")], "unread": [{"words": None, "url": fp.ARCHIVE + "web/1/b.pdf"}]}
+    (tmp_path / "held.json").write_text(json.dumps(held))
+    monkeypatch.setattr(fp, "OUT", tmp_path / "held.json")
+    monkeypatch.setattr(fp, "PAGES", {})
+    assert fp.fetch(archive=False) == (held["outlines"][:1], held["unread"])
+
+
 def test_an_empty_archive_list_is_not_cached(monkeypatch, tmp_path):
     monkeypatch.setattr(fp, "CACHE", tmp_path)
     monkeypatch.setattr(fp, "get", lambda url: "\n")

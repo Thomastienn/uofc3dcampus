@@ -10,7 +10,8 @@ import { readOn, type FactSource } from "../campus/facts/sources";
 import { Fold } from "../ui/card/Fold";
 import { termOrder, type CourseIndex, type Outlines } from "./courses";
 
-const host = (url: string) => new URL(url).host;
+// Science's outlines since Winter 2027 are on bridgeworks.science.ucalgary.ca, listed and credited by science.ucalgary.ca
+const host = (url: string) => new URL(url).host.replace("bridgeworks.", "");
 const ARCHIVE = "web.archive.org";
 
 /** outlines: newest term first. term: the name of the term the card shows; undefined when the course is in none. */

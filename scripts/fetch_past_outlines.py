@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Course outlines outside Science's own pages (fetch_outlines.py) -> data/past_outlines.json. Links only: the outlines are never opened.
 
-Usage: python3 scripts/fetch_past_outlines.py   (once a term; then scripts/build_sources.py and node viewer/bake/courses.ts)
+Usage: python3 scripts/fetch_past_outlines.py [--archive]   (then scripts/build_sources.py and node viewer/bake/courses.ts)
 
 Two kinds of source:
 - PAGES: the faculties that still list past terms on a page of theirs.
 - HOSTS: the department sites the university closed in 2023. Their outline files answer 404 there, and the Internet Archive
   kept copies. Its index lists them, and the file's name says course, term and section ("ECON203-W2017-LEC1-outline.pdf").
-  Each host's list is kept in local/past_outlines/: those sites are gone, so it does not change. Delete one to read it again.
+  Those sites are gone, so this does not change: what OUT has of them is kept, and only --archive reads them again. Each host's list is
+  then kept in local/past_outlines/. Delete one to ask for it again.
 - outlines: a row per course and file. words: what the page calls it, null for an archived file. A section's newest copy only.
 - unread: files whose name does not say the course and the term, and links of a page that answer 404. The app does not show them
 """
@@ -15,6 +16,7 @@ import datetime
 import http.client
 import json
 import re
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -146,7 +148,8 @@ def order(r):
     return r["subject"], r["number"], r["term"][-4:], r["term"], re.sub(r"\d+", lambda n: n[0].zfill(3), r["sections"] or ""), r["url"]
 
 
-def fetch():
+def fetch(archive):
+    """archive: whether to read the archived sites again."""
     rows, unread = [], []
     for url in PAGES:
         more, apart = read_page(get(url), url)
@@ -155,6 +158,11 @@ def fetch():
         print(f"{url}: {len(more)}, {len(dead)} of them gone, {len(apart)} not read")
         rows += [r for r in more if r["url"] not in dead]
         unread += apart + [{"words": r["words"], "url": r["url"], "gone": True} for r in more if r["url"] in dead]
+    if not archive:
+        held = json.loads(OUT.read_text())
+        old, apart = ([r for r in held[k] if r["url"].startswith(ARCHIVE)] for k in ("outlines", "unread"))
+        assert old, f"{OUT} has no archived outline: run with --archive"
+        return rows + old, unread + apart
     files = []
     for host in HOSTS:
         found = archived(host)
@@ -165,7 +173,7 @@ def fetch():
 
 
 if __name__ == "__main__":
-    rows, unread = fetch()
+    rows, unread = fetch("--archive" in sys.argv[1:])
     rows = list({(r["subject"], r["number"], r["url"]): r for r in rows}.values())  # two pages of a faculty can link the same file
     rows.sort(key=order)
     credits = [{"what": WHAT, "source": name, "url": url} for url, name in PAGES.items()]
