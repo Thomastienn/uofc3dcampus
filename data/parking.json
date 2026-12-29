@@ -1,6 +1,6 @@
 {
  "formatVersion": 1,
- "checked": "2026-12-10",
+ "checked": "2026-12-28",
  "osmRead": "2026-12-11",
  "ratesYear": "2026/2027",
  "sources": {
@@ -14,9 +14,10 @@
    "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Parking_Points/FeatureServer/0"
   },
   {
-   "what": "Car park kinds, payment and 2026/2027 rates, read 2026-12-10",
+   "what": "Car park kinds, payment and 2026/2027 rates",
    "source": "University of Calgary Parking Services",
-   "url": "https://www.ucalgary.ca/ancillary/parking/parking-permits/find-parking"
+   "url": "https://www.ucalgary.ca/ancillary/parking/parking-permits/find-parking",
+   "read": "2026-12-28"
   },
   {
    "what": "Car park outlines, stall counts and tags",

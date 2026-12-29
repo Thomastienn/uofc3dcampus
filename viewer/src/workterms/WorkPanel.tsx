@@ -7,13 +7,15 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { BriefcaseBusiness, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Sources } from "../campus/facts/Sources";
-import { readOn } from "../campus/facts/sources";
+import { pageRead } from "../campus/facts/sources";
 import { roomOf } from "../findings/OfficeLine";
 import { ActionRow } from "../ui/card/ActionRow";
 import { Fold } from "../ui/card/Fold";
 import { Header, size } from "../ui/Header";
 import { actions } from "../ui/store";
-import { loadWork, type WorkProgram, type WorkTerms } from "./list";
+import { loadWork, workRead, type WorkProgram } from "./list";
+
+type File = NonNullable<Awaited<ReturnType<typeof loadWork>>>;
 
 const LEVELS = ["Undergraduate", "Graduate"] as const;
 
@@ -21,7 +23,7 @@ const Points = ({ title, of, style = "disc" }: { title: string; of: string[]; st
   <List listStyle={style} density="compact" header={<Text weight="semibold">{title}</Text>}>{of.map((x) => <ListItem key={x} label={<Text>{x}</Text>} />)}</List>
 );
 
-function Program({ p, read }: { p: WorkProgram; read: string }) {
+function Program({ p, file }: { p: WorkProgram; file: File }) {
   const { office } = p, at = office && `${office.building} ${office.room}`;
   const show = () => { const room = roomOf(office!); room ? actions.pickRoom(room) : actions.selectBuilding(office!.building); };
   return (
@@ -40,13 +42,13 @@ function Program({ p, read }: { p: WorkProgram; read: string }) {
       {p.costs && <VStack gap={0}><Text weight="semibold">What it costs</Text><Text>{p.costs}</Text></VStack>}
       <Points title="Good to know" of={p.good} />
       {p.fields && <VStack gap={0}><Text weight="semibold">Majors with a co-op option</Text><Text>{p.fields.join(", ")}</Text></VStack>}
-      <Sources list={p.sources.map((s) => ({ what: p.name, kind: "fact", source: s.source, url: s.url, date: readOn(read) }))} />
+      <Sources list={p.sources.map((s) => ({ what: p.name, kind: "fact", source: s.source, url: s.url, date: pageRead(workRead(file, s.url)) }))} />
     </VStack>
   );
 }
 
 export function WorkPanel({ onClose }: { onClose: () => void }) {
-  const [file, setFile] = useState<WorkTerms | null>();
+  const [file, setFile] = useState<File | null>();
   useEffect(() => void loadWork().then(setFile), []);
   return (
     <VStack gap={4}>
@@ -55,12 +57,12 @@ export function WorkPanel({ onClose }: { onClose: () => void }) {
         <VStack key={level} gap={2} data-peek={i ? undefined : "open"}>
           <Heading level={3}>{level}</Heading>
           <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"} type="single">
-            {file.programs.filter((p) => p.level === level).map((p) => <Fold key={p.name} value={p.name} icon={BriefcaseBusiness} hue="teal" title={p.name} hint={p.when.map((w) => w.text).join(" · ")}><Program p={p} read={file.read} /></Fold>)}
+            {file.programs.filter((p) => p.level === level).map((p) => <Fold key={p.name} value={p.name} icon={BriefcaseBusiness} hue="teal" title={p.name} hint={p.when.map((w) => w.text).join(" · ")}><Program p={p} file={file} /></Fold>)}
           </CollapsibleGroup>
         </VStack>
       ))}
       {file && <VStack gap={1}><Text weight="semibold">International students</Text><Text>{file.international.text}</Text>
-        <Sources list={[{ what: "Work permits", kind: "fact", source: file.international.source, url: file.international.url, date: readOn(file.read) }]} /></VStack>}
+        <Sources list={[{ what: "Work permits", kind: "fact", source: file.international.source, url: file.international.url, date: pageRead(workRead(file, file.international.url)) }]} /></VStack>}
     </VStack>
   );
 }

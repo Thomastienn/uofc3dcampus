@@ -102,9 +102,33 @@ def test_every_list_entry_is_well_formed():
 
 def test_about_reaches_the_place_it_names():
     places = json.loads((ROOT / "data" / "places.json").read_text())["places"]
-    for name, about in ABOUT.items():
-        (p,) = [p for p in places if p["name"] == name]
-        assert {k: p.get(k) for k in about} == about
+    facts = fp.page_facts.load()
+    for entry in [p for p in PLACES if p[0] in ABOUT]:
+        (p,) = [p for p in places if p["name"] == entry[0]]
+        # as we wrote it, or with the hours its page has now: places.json may be from before the pages were last read
+        assert {k: p.get(k) for k in ABOUT[entry[0]]} in (ABOUT[entry[0]], fp.told(entry, lambda c: fp.page_facts.now(facts, SOURCES[entry[-1]][2], c))[1])
+
+
+def test_a_room_that_changed_on_its_page_reaches_places_json_with_its_day(tmp_path, monkeypatch):
+    class Campus(FakeCampus):
+        buildings, spaces = {}, {}
+
+        def room(self, b, number):
+            return ("B/F02", "200", 9.0, 9.0) if number == "200" else super().room(b, number)
+
+    url = SOURCES["psychs"][2]
+    (tmp_path / "osm_pois.json").write_text('{"pois": []}')
+    (tmp_path / "facts.json").write_text(json.dumps({"pages": {url: {"read": "2027-01-05", "claims": {"B 100": {"now": "200", "since": "2027-01-05"}}}}}))
+    monkeypatch.setattr(fp, "PLACES", [("Club", "club", "B", "01", "100", None, "psychs")])
+    monkeypatch.setattr(fp, "DATA", tmp_path)
+    monkeypatch.setattr(fp.page_facts, "OUT", tmp_path / "facts.json")
+    monkeypatch.setattr(fp, "Campus", Campus)
+    layers = {k: [] for k in (fp.STUDY, "Food_Services_Points", "Retail_Services", "University_Services_Points")}
+    monkeypatch.setattr(fp, "fetch", lambda: (layers, {}, box(0, 0, 1, 1)))
+    fp.main()
+    doc = json.loads((tmp_path / "places.json").read_text())
+    assert [(p["room"], p["floorId"]) for p in doc["places"]] == [("200", "B/F02")]
+    assert next(c["read"] for c in doc["credits"] if c["url"] == url) == "2027-01-05"
 
 
 def test_written_rooms_are_space_labels():

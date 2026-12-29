@@ -14,6 +14,8 @@ export interface FindingSource {
   licence: string | null;
   /** The day we read it, "2026-12-21". */
   read: string;
+  /** The day a page we read by hand was first seen without something we took from it (data/page_facts.json). */
+  changed?: string;
   /** What the source says of its own age, as printed: "2018/19", "Updated April 2026". Null where it gives none. */
   made: string | null;
 }

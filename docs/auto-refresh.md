@@ -5,7 +5,7 @@ Nobody has to do anything. `.github/workflows/refresh.yml` runs three groups, ea
 | Group | When | What |
 |---|---|---|
 | `daily` | every day, tried twice | terms, courses, seats, bookable rooms, building hours, transit, the busy map |
-| `map` | Tuesdays | OpenStreetMap, the university's map layers, places, parking |
+| `map` | Tuesdays | the pages people copied facts out of (below), OpenStreetMap, the university's map layers, places, parking |
 | `slow` | the 3rd of the month | staff, student awards |
 
 `viewer/bake/due.ts` is the list of sources: how old each may get and how it is read. A run:
@@ -18,6 +18,21 @@ Nobody has to do anything. `.github/workflows/refresh.yml` runs three groups, ea
 A push to `main` that passes CI is deployed the same way, code included. So code waits on `dev` until the owner says "deploy" (`CLAUDE.md`, Workflow).
 
 The site's server reads the rest by itself: events, university dates, library hours and rooms, recreation, warnings, closed areas. `notices.yml` reads hours, announcements and clubs every 3 hours.
+
+## Facts a person copied off a page
+
+Some pages each word their rooms, hours and prices in their own way, so a person copied those out: `scripts/places_list.py`, `data/records/units_manual.json`, `data/parking_manual.json`. Every week `scripts/fetch_page_facts.py` looks each of them up again on its page and writes `data/page_facts.json`:
+
+| On the page | What happens |
+|---|---|
+| it is still there | the page's day moves to today |
+| it is gone, but the words before and after it are each there once and hold one room, set of hours or price | that is the new value. A room must also be on our floor plans |
+| anything else: a name that is gone, a page laid out anew | the old value and its old day stay, and the card says the page has changed since |
+| the page does not answer | nothing changes, so its day ages |
+
+Work terms (`data/work_terms_manual.json`) and the search phrases (`data/needs_manual.json`) are in our own words. For those the script only checks that the page still says the same as in its first run after a person read it.
+
+The scripts that read the hand-made files take the new values and days from `page_facts.json`. No script writes the hand-made files. A page not confirmed for 180 days opens the issue below, by its address. To settle it, or any claim that is gone: read the page, correct the hand-made file (or how the page words it: `scripts/places_printed.py`, `printed` in the JSON files), and set the day you read it there.
 
 ## When something breaks
 
@@ -39,4 +54,8 @@ npx wrangler kv key put --remote --namespace-id b70203230b874e24b6e7e2ab16d60d4c
 
 ## Not read again by itself
 
-Floor plans, models and what was read by hand: the pages behind some places, parking rules, `*_manual.json`, and the yearly public records in `data/records/`.
+- Floor plans and models.
+- The yearly public records in `data/records/`, but for `units_manual.json`.
+- `*_manual.json` other than units, parking, work terms and needs.
+- Pages a script cannot read: the Engineering Students' Society's is drawn by a script, and Google Maps (the pin of the Good Earth in Kinesiology). The point the Pizza Forno page prints is not looked up either.
+- Dates written in the app's code: the free seats in `viewer/src/events/feeds.ts` and the exam page in `viewer/src/recreation/exams.ts`.

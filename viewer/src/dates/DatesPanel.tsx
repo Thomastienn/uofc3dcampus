@@ -18,7 +18,7 @@ import { loadAcademic } from "../campus/facts/facts";
 import type { AcademicDates } from "../campus/facts/hours/academic";
 import { campusIso } from "../campus/facts/hours/hours";
 import { Sources } from "../campus/facts/Sources";
-import { isOld, LIMIT, readOn } from "../campus/facts/sources";
+import { dayIn, isOld, LIMIT, readOn } from "../campus/facts/sources";
 import { sceneDate } from "../life/clock";
 import { Disc, type Hue } from "../ui/card/Disc";
 import { Header, size } from "../ui/Header";
@@ -124,7 +124,7 @@ export function DatesPanel({ kind, onKind, onClose }: { kind: Kind | null; onKin
       ))}
       {shown.length < months.length && <Button size={size} label="Show later dates" onClick={() => setAll(true)} />}
       <VStack gap={1}>
-        {shown.length === months.length && <Text type="supporting">{`Posted up to ${readOn(dates.covers[1]).replace("read ", "")} so far.`}</Text>}
+        {shown.length === months.length && <Text type="supporting">{`Posted up to ${dayIn(dates.covers[1])} so far.`}</Text>}
         <Text type="supporting">Law, medicine and veterinary medicine <Link href="https://calendar.ucalgary.ca/acadsched" isExternalLink>may differ</Link>.</Text>
         <Sources list={[{ what: "All dates", kind: "fact", source: dates.credits[0].source, url: dates.source, date: readOn(dates.fetched) }]} />
       </VStack>

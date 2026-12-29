@@ -18,7 +18,7 @@ test("bake/courses.ts: the index finds its courses, and each subject's file has 
   const put = (file: string, data: unknown) => writeFileSync(join(dir, file), JSON.stringify(data));
   for (const d of ["sections", "subjects"]) mkdirSync(join(dir, d));
   // read at the end for their dates only
-  for (const f of ["pass", "academic_dates", "amenities", "places", "parking_manual"]) copyFileSync(new URL(`../../../data/${f}.json`, import.meta.url), join(dir, `${f}.json`));
+  for (const f of ["pass", "academic_dates", "amenities"]) copyFileSync(new URL(`../../../data/${f}.json`, import.meta.url), join(dir, `${f}.json`));
   put("courses.json", { fetchedAt: "2098-12-01", credits: [], courses: [course("CPSC", "217", "Intro", "An intro to Python."), course("CPSC", "219", "Next", "Prerequisite(s): CPSC 217. Python.")] });
   put("sections/2991.json", { term: "2991", termName: "Winter 2099", fetchedAt: "2098-12-01T00:00", credits: [], sections: [section("217", 1), section("999", 2)] });
   put("offered.json", { credits: [], terms: { 2977: { name: "Fall 2097", courses: { CPSC: ["217"] } } } });

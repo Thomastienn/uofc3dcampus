@@ -1,0 +1,3127 @@
+{
+ "formatVersion": 1,
+ "fetched": "2026-12-28",
+ "pages": {
+  "https://active-living.ucalgary.ca/about-us/study-spaces": {
+   "read": "2026-12-28",
+   "claims": {
+    "Treadmill desks (Kinesiology Atrium)": {
+     "shape": "text",
+     "before": "looking the Aquatic Centre. Walkolution ",
+     "after": " Second Floor Open t"
+    },
+    "Treadmill desks (Kinesiology east entrance)": {
+     "shape": "text",
+     "before": "view of the Aquatic Centre. Walkolution ",
+     "after": " Open to everyone! Located nex"
+    }
+   }
+  },
+  "https://active-living.ucalgary.ca/facilities/client-services": {
+   "read": "2026-12-28",
+   "claims": {
+    "KNA 104": {
+     "shape": "room",
+     "before": "ed at Kinesiology A ",
+     "after": " Program registratio"
+    }
+   }
+  },
+  "https://active-living.ucalgary.ca/facilities/fitness-centres/foothills-campus-fitness-centres": {
+   "read": "2026-12-28",
+   "claims": {
+    "1D01": {
+     "shape": "text",
+     "before": "itness Centre, CWPH ",
+     "after": " Foothills Campus - Health Sciences Centre Fitness Centre , "
+    },
+    "HSC B821": {
+     "shape": "room",
+     "before": "itness Centre , HSC ",
+     "after": " Foothills Campus Ma"
+    }
+   }
+  },
+  "https://active-living.ucalgary.ca/memberships-drop/ucalgary-students": {
+   "read": "2026-12-28",
+   "claims": {
+    "KNB 155": {
+     "shape": "room",
+     "before": "ed at Kinesiology B ",
+     "after": ". The activation is "
+    },
+    "KNA 109A": {
+     "shape": "room",
+     "before": "Fitness Alcove: KNA ",
+     "after": " Racquet Centre: KNA"
+    },
+    "KNB 185": {
+     "shape": "room",
+     "before": "/Climbing Wall: KNB ",
+     "after": " Bouldering Wall: KN"
+    }
+   }
+  },
+  "https://active-living.ucalgary.ca/sites/default/files/teams/1/Active%20Living%20Basement%20Floor.pdf": {
+   "read": "2026-12-28",
+   "claims": {
+    "Racquet Centre": {
+     "shape": "text",
+     "before": "NB 185 Study Area E ",
+     "after": " Fitness Studio KNA 170 KNA 16"
+    },
+    "Aquatic Centre": {
+     "shape": "text",
+     "before": "NA 13 KNA Active Living Client Services ",
+     "after": " H B151 B152A Inclus"
+    },
+    "Bouldering Wall": {
+     "shape": "text",
+     "before": "M F R E ",
+     "after": " O Sport Medicine Ce"
+    },
+    "KNB 92": {
+     "shape": "room",
+     "before": "mnastics Centre KNB ",
+     "after": " N High Performance "
+    },
+    "KNA 110": {
+     "shape": "room",
+     "before": " Gymnasium Gold Gymnasium KNA ",
+     "after": " A KNA 13 KNA Active"
+    },
+    "KNA 109": {
+     "shape": "room",
+     "before": "s Alcove L Gold Gymnasium KNA ",
+     "after": " M Gymnastics Centre"
+    },
+    "KNB 60": {
+     "shape": "room",
+     "before": " I Jack Simpson Gymnasium KNB ",
+     "after": " Q Olympic Oval D Ou"
+    },
+    "KNA 170": {
+     "shape": "room",
+     "before": "uet Centre Fitness Studio KNA ",
+     "after": " KNA 167 N C A A S M"
+    },
+    "KNA 162": {
+     "shape": "room",
+     "before": " S Multi Studio KNA ",
+     "after": " Dance Studio KNB 15"
+    },
+    "KNA 163": {
+     "shape": "room",
+     "before": " 160 D Aux Studio KNA 117 KNA ",
+     "after": " G Women’s Public Ch"
+    },
+    "KNA 117": {
+     "shape": "room",
+     "before": "60 D Aux Studio KNA ",
+     "after": " KNA 163 G Women’s P"
+    },
+    "KNB 186": {
+     "shape": "room",
+     "before": "KNA 117 KNA 110 KNB ",
+     "after": " High Performance Studio KNB 1"
+    },
+    "KNB 70": {
+     "shape": "room",
+     "before": "Movement Studio KNB ",
+     "after": " S Multipurpose Stud"
+    },
+    "KNA 17": {
+     "shape": "room",
+     "before": "formance Studio KNA ",
+     "after": " O Human Performance"
+    },
+    "KNA 13": {
+     "shape": "room",
+     "before": "asium KNA 110 A KNA ",
+     "after": " KNA Active Living C"
+    },
+    "Sport Medicine Centre": {
+     "shape": "text",
+     "before": "E Bouldering Wall O ",
+     "after": " Q I Jack Simpson Gy"
+    }
+   }
+  },
+  "https://arctic.ucalgary.ca/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "ES 1040": {
+     "shape": "room",
+     "before": "ress Arctic Institute of North America University of Calgary 2500 University Drive NW, ES-",
+     "after": " Calgary, AB T2N 1N4 Canada Ph"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/about/faculty-and-staff/get-help/arts-it/arts-it-afc-lab": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 018": {
+     "shape": "room",
+     "before": "ces building, rooms ",
+     "after": " and 020. The lab fe"
+    },
+    "Winter 2027 January 11 - April 13 Days Mon/ Thu Fri Sat – Sun Holidays Hours 8:00 a.m. - 8:00 p.m. 8:00 a.m. - 5:00 p.m.": {
+     "shape": "text",
+     "before": "d or remote access. ",
+     "after": " Remote or card access only Remote or card access only Sprin"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/anthropology-archaeology/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "ES 356": {
+     "shape": "room",
+     "before": "es Building Room ES ",
+     "after": " Mailing address Dep"
+    },
+    "Monday - Friday: 8:30am - 12pm, 1pm - 4:30pm": {
+     "shape": "hours",
+     "before": "finder Office hours ",
+     "after": " Statutory holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/anthropology-archaeology/current-students/undergraduate/student-clubs": {
+   "read": "2026-12-28",
+   "claims": {
+    "ES 826": {
+     "shape": "room",
+     "before": "ly. Club office: ES ",
+     "after": " Contact us: c hacmo"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/art/about/facilities/integrated-arts-media-labs/facilities": {
+   "read": "2026-12-28",
+   "claims": {
+    "AB 659": {
+     "shape": "room",
+     "before": "(a.k.a. IAML) in AB ",
+     "after": " the Small Lab in AB"
+    },
+    "AB 605": {
+     "shape": "room",
+     "before": "the Small Lab in AB ",
+     "after": " Hardware Each lab s"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/calgary-distinguished-writers-program/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 1319": {
+     "shape": "room",
+     "before": " Writers Program SS ",
+     "after": ", Faculty of Arts Un"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/calgary-institute-humanities/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "BI 588": {
+     "shape": "room",
+     "before": "t Contact Calgary Institute for the Humanities Faculty of Arts University of Calgary Room ",
+     "after": ", Biological Sciences Building 2500 University Drive NW, Calgary AB, T2N 1N4 Cam"
+    },
+    "Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "2N 1N4 Office hours ",
+     "after": " Statutory Holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/centre-military-security-strategic-studies/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 856": {
+     "shape": "room",
+     "before": "es Building Room SS ",
+     "after": " Mailing address 250"
+    },
+    "Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "finder Office hours ",
+     "after": " Statutory Holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/communication-media-film/contact/communication-media-and-film-directory": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 1152": {
+     "shape": "room",
+     "before": "es Building Room SS ",
+     "after": " Mailing address Dep"
+    },
+    "Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "s maps Office hours ",
+     "after": " Statutory Holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/contacts/contact-us/deans-office-and-business-units": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 1350": {
+     "shape": "room",
+     "before": "ion Social Sciences ",
+     "after": " 618 Campus Place NW"
+    },
+    "Monday-Friday 8:30 a.m. - 12 p.m., 1 - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "2N 1N4 Office hours ",
+     "after": " Statutory holidays "
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/creative-performing-arts/contact/creative-and-performing-arts-directory": {
+   "read": "2026-12-28",
+   "claims": {
+    "CHD 100": {
+     "shape": "room",
+     "before": "aigie Hall Room CHD ",
+     "after": " Mailing address Sch"
+    },
+    "Monday - Friday: 8:00am - 12:00pm, 1:00pm - 4:00pm": {
+     "shape": "hours",
+     "before": "finder Office hours ",
+     "after": " Statutory holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/creative-performing-arts/theatre-services/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "CHD 100": {
+     "shape": "room",
+     "before": "igie Hall, room CHD ",
+     "after": " Campus maps and int"
+    },
+    "Monday - Friday: 8:30am - 4:30pm (By Appointment)": {
+     "shape": "text",
+     "before": "2N 1N4 Office hours ",
+     "after": ") Statutory holidays"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/current-students/graduate/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 802": {
+     "shape": "room",
+     "before": "on: Social Sciences ",
+     "after": ", 618 Campus Place N"
+    },
+    "Monday to Friday (In-Person or via Zoom) 9:00 a.m. to noon, 1:00 p.m. to 4:00 p.m.": {
+     "shape": "text",
+     "before": ", Social Sciences . ",
+     "after": " Saturday and Sunday"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/current-students/undergraduate/arts-co-operative-education-program/contact-arts-co-op": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 820": {
+     "shape": "room",
+     "before": "on: Social Sciences ",
+     "after": " Tianni Song Manager"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/current-students/undergraduate/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 102": {
+     "shape": "room",
+     "before": "on: Social Sciences ",
+     "after": ", 618 Campus Place N"
+    },
+    "Monday to Friday: 8:30 a.m. to 12 p.m., 1 p.m. to 4:30 p.m.": {
+     "shape": "hours",
+     "before": "ary.ca Office Hours ",
+     "after": " Saturday and Sunday"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/economics/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 454": {
+     "shape": "room",
+     "before": "es Building Room SS ",
+     "after": " Mailing address Dep"
+    },
+    "Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "s maps Office hours ",
+     "after": " Statutory Holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/english/contact/english-directory": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 1152": {
+     "shape": "room",
+     "before": "es Building Room SS ",
+     "after": " Mailing address Dep"
+    },
+    "Monday - Friday: 8:30am - 12pm, 1pm - 4:30pm": {
+     "shape": "hours",
+     "before": "s maps Office hours ",
+     "after": " Statutory holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/geography/contact/geography-directory": {
+   "read": "2026-12-28",
+   "claims": {
+    "ES 356": {
+     "shape": "room",
+     "before": "es Building Room ES ",
+     "after": " Mailing address Dep"
+    },
+    "Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "finder Office hours ",
+     "after": " Statutory holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/history/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 558": {
+     "shape": "room",
+     "before": "es Building Room SS ",
+     "after": " Mailing Address Dep"
+    },
+    "Monday - Friday: 8:30 a.m. - 12 p.m. and 1 p.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "s maps Office hours ",
+     "after": " Statutory Holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/international-indigenous-studies/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 824": {
+     "shape": "room",
+     "before": "Location Social Sciences Building, Room ",
+     "after": " 2500 University Dr. N.W. Emai"
+    },
+    "Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "Canada Office hours ",
+     "after": " Statutory Holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/language-research-centre/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "CHD 310": {
+     "shape": "room",
+     "before": "sity of Calgary CHD ",
+     "after": ", 2500 University Dr"
+    },
+    "Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "Canada Office Hours ",
+     "after": " Statutory Holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/contact/directory": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 1152": {
+     "shape": "room",
+     "before": "es Building Room SS ",
+     "after": " Mailing address Sch"
+    },
+    "Monday - Thursday: 8:30 a.m. - 12 p.m., 1 - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "finder Office hours ",
+     "after": " Statutory Holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/current-students/undergraduate/student-clubs": {
+   "read": "2026-12-28",
+   "claims": {
+    "CHC 209": {
+     "shape": "room",
+     "before": "tact us Office: CHC ",
+     "after": " verbatim@ucalgary.c"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/french-francophone-studies/home/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "CHC 302": {
+     "shape": "room",
+     "before": "l Building Room CHC ",
+     "after": " 2500 University Drive NW Calgary, Alber"
+    },
+    "Monday - Friday: 8:30am - 4:30pm (lunch 12-1 pm)": {
+     "shape": "text",
+     "before": "Canada Office hours ",
+     "after": ") Statutory Holidays"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/philosophy/contact/philosophy-directory": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 558": {
+     "shape": "room",
+     "before": "es Building Room SS ",
+     "after": " Mailing address Dep"
+    },
+    "Monday - Friday: 8:30 a.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "s and phone numbers ",
+     "after": " Statutory holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/political-science/contact/political-science-directory": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 454": {
+     "shape": "room",
+     "before": "es Building Room SS ",
+     "after": " Mailing address Dep"
+    },
+    "Monday - Friday: 8:30 a.m. - 12 p.m. and 1 p.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "s maps Office hours ",
+     "after": " Statutory Holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/psychology-clinic/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "EDC 281": {
+     "shape": "room",
+     "before": "rsity Dr. N.W., EDC ",
+     "after": " Calgary, AB, T2N 1N"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/psychology/contact/psychology-directory": {
+   "read": "2026-12-28",
+   "claims": {
+    "ES 356": {
+     "shape": "room",
+     "before": "tion Earth Sciences ",
+     "after": " (Pod office) Mailin"
+    },
+    "Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "s maps Office hours ",
+     "after": " Statutory holidays:"
+    }
+   }
+  },
+  "https://arts.ucalgary.ca/sociology/contact/sociology-directory": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 454": {
+     "shape": "room",
+     "before": "es Building Room SS ",
+     "after": " Mailing address Dep"
+    },
+    "Monday - Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m": {
+     "shape": "hours",
+     "before": "s and phone numbers ",
+     "after": " Statutory Holidays:"
+    }
+   }
+  },
+  "https://calgarysolarcar.ca/": {
+   "read": "2026-12-28",
+   "claims": {
+    "ENC 36": {
+     "shape": "room",
+     "before": "garysolarcar.ca ENC ",
+     "after": ", Schulich School of"
+    }
+   }
+  },
+  "https://cjsw.com/contact/": {
+   "read": "2026-12-28",
+   "claims": {
+    "MH 312": {
+     "shape": "room",
+     "before": "ice CJSW Radio Room ",
+     "after": " MacEwan Hall 2500 U"
+    },
+    "Monday – 10:00am to 5:00pm Tuesday – 10:00am to 5:00pm Wednesday – 10:00am to 5:00pm Thursday – 10:00am to 5:00pm Friday – 10:00am to 5:00pm Saturday – 10:00am to 5:00pm": {
+     "shape": "hours",
+     "before": " Hours of Operation ",
+     "after": " Sunday – CLOSED Hol"
+    }
+   }
+  },
+  "https://csus.club/": {
+   "read": "2026-12-28",
+   "claims": {
+    "MS 130": {
+     "shape": "room",
+     "before": "ng by our office MS ",
+     "after": ". Join our Discord s"
+    }
+   }
+  },
+  "https://cumming.ucalgary.ca/community-pantry": {
+   "read": "2026-12-28",
+   "claims": {
+    "Foothills Campus Community Pantry": {
+     "shape": "text",
+     "before": "r in Review Contact ",
+     "after": " To promote this ini"
+    }
+   }
+  },
+  "https://cumming.ucalgary.ca/sites/default/files/teams/7/Foothills%20Campus%20Washroom%20Map.pdf": {
+   "read": "2026-12-28",
+   "claims": {
+    "ATM": {
+     "shape": "text",
+     "before": "ogram Libin Theatre ",
+     "after": " East Entrance G303 "
+    },
+    "Information Desk": {
+     "shape": "text",
+     "before": "nce Elevator M G230 ",
+     "after": " G380 G384 Stairs St"
+    },
+    "Security Office": {
+     "shape": "text",
+     "before": "E / DLRI OFD / MERU ",
+     "after": " Facilities / Safety"
+    }
+   }
+  },
+  "https://cumming.ucalgary.ca/student-advocacy-wellness-hub": {
+   "read": "2026-12-28",
+   "claims": {
+    "HSC G740": {
+     "shape": "room",
+     "before": "4:30pm Location HSC ",
+     "after": ", 3330 Hospital Driv"
+    }
+   }
+  },
+  "https://essucalgary.com/": {
+   "read": "2026-12-26",
+   "claims": {}
+  },
+  "https://goodearthcoffeehouse.com/location/uofc-kinesiology/": {
+   "read": "2026-12-28",
+   "claims": {
+    "Good Earth Coffeehouse": {
+     "shape": "text",
+     "before": "ary – Kinesiology - ",
+     "after": " | Good Earth Coffee"
+    }
+   }
+  },
+  "https://grad.ucalgary.ca/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "MT 230": {
+     "shape": "room",
+     "before": "hone. In person (MT ",
+     "after": "): When you arrive a"
+    },
+    "9:30 a.m. to 4:00 p.m. ABT, Monday through Friday": {
+     "shape": "text",
+     "before": "y and by phone from ",
+     "after": ". Call us Call our o"
+    }
+   }
+  },
+  "https://gsa.ucalgary.ca/contact/": {
+   "read": "2026-12-28",
+   "claims": {
+    "ES 1030": {
+     "shape": "room",
+     "before": "iences Building (ES ",
+     "after": "). Holiday Office Cl"
+    },
+    "Tuesday to Thursday, from 10 am to 3 pm": {
+     "shape": "hours",
+     "before": " for drop-in visits ",
+     "after": ". We are located on "
+    }
+   }
+  },
+  "https://haskayne.ucalgary.ca/current-students/career-student-experience/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "MTH 206": {
+     "shape": "room",
+     "before": "rgraduate Career Services: MTH",
+     "after": " Graduate Career Ser"
+    },
+    "Monday to Friday: 8:30 am - 4:30 pm (closed 12 pm - 1 pm)": {
+     "shape": "hours",
+     "before": " Hours of Operation ",
+     "after": ") * Please visit Ele"
+    },
+    "MTH 424": {
+     "shape": "room",
+     "before": " Graduate Career Services: MTH",
+     "after": " Academic Program Ad"
+    }
+   }
+  },
+  "https://haskayne.ucalgary.ca/current-students/career-student-experience/student-experience": {
+   "read": "2026-12-28",
+   "claims": {
+    "MTH 125A": {
+     "shape": "room",
+     "before": " (Mathison Hall, MTH",
+     "after": "), run by your Comme"
+    }
+   }
+  },
+  "https://haskayne.ucalgary.ca/decentralized-finance-laboratory": {
+   "read": "2026-12-28",
+   "claims": {
+    "SH 134": {
+     "shape": "room",
+     "before": "Scurfield Hall room ",
+     "after": " 2500 University Drive NW, Cal"
+    }
+   }
+  },
+  "https://haskayne.ucalgary.ca/labs/finance-trading": {
+   "read": "2026-12-28",
+   "claims": {
+    "MTH 139": {
+     "shape": "room",
+     "before": " Lab, located in MTH",
+     "after": " , is a premium faci"
+    }
+   }
+  },
+  "https://haskayne.ucalgary.ca/research-and-faculty/explore-haskayne-research/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "SH 343": {
+     "shape": "room",
+     "before": "d Hall, Reception SH",
+     "after": " Haskayne Directory Haskayne R"
+    }
+   }
+  },
+  "https://kinesiology.ucalgary.ca/centres/video-performance-analysis": {
+   "read": "2026-12-28",
+   "claims": {
+    "KNB 264": {
+     "shape": "room",
+     "before": "Complex (KNB), Room ",
+     "after": " 2500 University Drive Calgary"
+    }
+   }
+  },
+  "https://kinesiology.ucalgary.ca/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "KNB 135": {
+     "shape": "room",
+     "before": "ogy Main Office KNB ",
+     "after": " 376 Collegiate Blvd"
+    },
+    "KNB 142": {
+     "shape": "room",
+     "before": "vising office - KNB ",
+     "after": " and KNB 143 Dinos A"
+    },
+    "KNB 143": {
+     "shape": "room",
+     "before": "e - KNB 142 and KNB ",
+     "after": " Dinos Athletics Aca"
+    },
+    "KNB 153": {
+     "shape": "room",
+     "before": "ents' Society - KNB ",
+     "after": " - kssucalgary@gmail"
+    },
+    "KNA 104": {
+     "shape": "room",
+     "before": "Client Services KNA ",
+     "after": " - active@ucalgary.c"
+    },
+    "KNB 180": {
+     "shape": "room",
+     "before": "n/gear rentals) KNB ",
+     "after": " - outdoor@ucalgary."
+    }
+   }
+  },
+  "https://kinesiology.ucalgary.ca/current-students/undergraduates/contacts-help/kinesiology-students-society": {
+   "read": "2026-12-28",
+   "claims": {
+    "KNB 153": {
+     "shape": "room",
+     "before": " the KSS office KNB ",
+     "after": " (cash and card) or "
+    }
+   }
+  },
+  "https://kinesiology.ucalgary.ca/future-students/graduates/contacts-help": {
+   "read": "2026-12-28",
+   "claims": {
+    "KNB 139B": {
+     "shape": "room",
+     "before": "B 135 in office KNB ",
+     "after": ". The best way to co"
+    }
+   }
+  },
+  "https://law.ucalgary.ca/contacts/deans-office": {
+   "read": "2026-12-28",
+   "claims": {
+    "MFH 2380": {
+     "shape": "room",
+     "before": "tuk@ucalgary.ca MFH ",
+     "after": " Angela Gallo-Dewar "
+    },
+    "MFH 2387": {
+     "shape": "room",
+     "before": "ode@ucalgary.ca MFH ",
+     "after": " Susan Marks Directo"
+    }
+   }
+  },
+  "https://library.ucalgary.ca/business": {
+   "read": "2026-12-28",
+   "claims": {
+    "SH 301": {
+     "shape": "room",
+     "before": "tion Scurfield Hall ",
+     "after": " | 2500 University D"
+    }
+   }
+  },
+  "https://library.ucalgary.ca/doucette": {
+   "read": "2026-12-28",
+   "claims": {
+    "EDC 370": {
+     "shape": "room",
+     "before": "ion Education Block ",
+     "after": " 2500 University Dr "
+    }
+   }
+  },
+  "https://library.ucalgary.ca/gallagher": {
+   "read": "2026-12-28",
+   "claims": {
+    "ES 170": {
+     "shape": "room",
+     "before": "nd others. Location ",
+     "after": " Earth Sciences | 25"
+    }
+   }
+  },
+  "https://library.ucalgary.ca/hours": {
+   "read": "2026-12-28",
+   "claims": {
+    "SH 301": {
+     "shape": "room",
+     "before": "ss Library Location ",
+     "after": " Scurfield Hall 215 "
+    },
+    "EDC 370": {
+     "shape": "room",
+     "before": "ces Education Block ",
+     "after": " 2500 University Drive NW Calgary, AB T2N 1N4 Abou"
+    },
+    "ES 180": {
+     "shape": "room",
+     "before": "er Library Location ",
+     "after": " Earth Sciences 2500"
+    }
+   }
+  },
+  "https://library.ucalgary.ca/hours/": {
+   "read": "2026-12-28",
+   "claims": {
+    "Taylor Family Digital Library": {
+     "shape": "text",
+     "before": " Find a study space ",
+     "after": " Location Taylor Fam"
+    }
+   }
+  },
+  "https://library.ucalgary.ca/hsl/": {
+   "read": "2026-12-28",
+   "claims": {
+    "HSC 1450": {
+     "shape": "room",
+     "before": "ollection. Location ",
+     "after": " Health Sciences Cen"
+    }
+   }
+  },
+  "https://library.ucalgary.ca/law": {
+   "read": "2026-12-28",
+   "claims": {
+    "MFH 2340": {
+     "shape": "room",
+     "before": " Murray Fraser Hall ",
+     "after": " | 2500 University D"
+    }
+   }
+  },
+  "https://library.ucalgary.ca/research-data-centre/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "TFDL 452": {
+     "shape": "room",
+     "before": "ibrary (TFDL), Room ",
+     "after": ", 410 University Cou"
+    },
+    "Monday - Friday, 8:30 am - 4:30 pm": {
+     "shape": "hours",
+     "before": " Hours of Operation ",
+     "after": " (Main campus) We ar"
+    }
+   }
+  },
+  "https://library.ucalgary.ca/services/makerspace": {
+   "read": "2026-12-28",
+   "claims": {
+    "Lab NEXT is located on the third floor of the TFDL": {
+     "shape": "text",
+     "before": "Makerspace located? ",
+     "after": ". Closed View More H"
+    }
+   }
+  },
+  "https://news.ucalgary.ca/news/abcs-ucalgary": {
+   "read": "2026-12-28",
+   "claims": {
+    "The Landing": {
+     "shape": "text",
+     "before": "d most importantly, ",
+     "after": " (on the second floo"
+    }
+   }
+  },
+  "https://news.ucalgary.ca/news/treadmill-desks-bring-movement-study-spaces": {
+   "read": "2026-12-28",
+   "claims": {
+    "expanded to Hunter Student Commons": {
+     "shape": "text",
+     "before": "fore the initiative ",
+     "after": " , a central gatheri"
+    },
+    "main and upper floors of the Taylor Family Digital Library": {
+     "shape": "text",
+     "before": "cently added to the ",
+     "after": ", and to Foothills, "
+    }
+   }
+  },
+  "https://nursing.ucalgary.ca/clinical-simulation-learning-centre": {
+   "read": "2026-12-28",
+   "claims": {
+    "PF 1213": {
+     "shape": "room",
+     "before": "ary main campus. PF ",
+     "after": " 403.220.4143 Keywor"
+    }
+   }
+  },
+  "https://nursing.ucalgary.ca/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "PF 2230": {
+     "shape": "room",
+     "before": "fessional Faculties ",
+     "after": " 2500 University Drive NW Calgary, AB Ca"
+    }
+   }
+  },
+  "https://nursing.ucalgary.ca/contacts/get-support/nursing-advancement-team": {
+   "read": "2026-12-28",
+   "claims": {
+    "PF 2220": {
+     "shape": "room",
+     "before": "ary main campus. PF ",
+     "after": " 403.220.8336 nconne"
+    }
+   }
+  },
+  "https://nursing.ucalgary.ca/contacts/get-support/technology-integrated-learning-team": {
+   "read": "2026-12-28",
+   "claims": {
+    "PF 4280": {
+     "shape": "room",
+     "before": "ed on our door - PF ",
+     "after": ". Faculty of Nursing"
+    },
+    "8.30 am to 4.30 pm weekdays": {
+     "shape": "hours",
+     "before": "Office is open from ",
+     "after": ". Our current schedu"
+    }
+   }
+  },
+  "https://nursing.ucalgary.ca/contacts/get-support/undergraduate-graduate-programs-office": {
+   "read": "2026-12-28",
+   "claims": {
+    "PF 2260": {
+     "shape": "room",
+     "before": "onal Faculties (PF) ",
+     "after": " For those with deta"
+    },
+    "Monday: 9:00 - 11:30 am & 1:00 - 3:30 pm, Tuesday: 9:00 - 11:30 am & 1:00 - 3:30 pm, Wednesday: 10:00 - 11:30 am & 1:00 - 3:30 pm, Thursday: 9:00 - 11:30 am & 1:00 - 3:30 pm, Friday: 9:00 - 11:30 am & 1:00 - 2:00 pm": {
+     "shape": "hours",
+     "before": "p In Advising Hours ",
+     "after": " Rural / Off Site Pr"
+    }
+   }
+  },
+  "https://nursing.ucalgary.ca/research/brightfromthestart/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "PF 2250A": {
+     "shape": "room",
+     "before": ".220.8847 Office: PF",
+     "after": " and PF2250B 2500 Un"
+    },
+    "PF 2250B": {
+     "shape": "room",
+     "before": "fice: PF2250A and PF",
+     "after": " 2500 University Dr "
+    }
+   }
+  },
+  "https://nutv.ca/contact/": {
+   "read": "2026-12-28",
+   "claims": {
+    "MH 315": {
+     "shape": "room",
+     "before": " AM – 4 PM Location ",
+     "after": " MacEwan Hall, 2500 "
+    },
+    "Monday: 9 AM – 4 PM Tuesday: 9 AM – 4 PM Wednesday: 9 AM – 4 PM Thursday: 9 AM – 4 PM Friday: 9 AM – 4 PM": {
+     "shape": "hours",
+     "before": " Hours of Operation ",
+     "after": " Location 315 MacEwa"
+    }
+   }
+  },
+  "https://outdoor-centre.ucalgary.ca/climbingbouldering-wall": {
+   "read": "2026-12-28",
+   "claims": {
+    "KNB 80": {
+     "shape": "room",
+     "before": "basement floor (KNB ",
+     "after": "). Waivers: All clim"
+    }
+   }
+  },
+  "https://oval.ucalgary.ca/skate-shop": {
+   "read": "2026-12-28",
+   "claims": {
+    "The Skate Shop": {
+     "shape": "text",
+     "before": "d Photography Login ",
+     "after": " The Skate Shop offers skate technician services and skate sharpening for speed skates, hockey and figure skates. We als"
+    }
+   }
+  },
+  "https://profiles.ucalgary.ca/node/27394": {
+   "read": "2026-12-28",
+   "claims": {
+    "MT 820": {
+     "shape": "room",
+     "before": "R Communications MT ",
+     "after": ", MacKimmie Tower, M"
+    }
+   }
+  },
+  "https://profiles.ucalgary.ca/node/27462": {
+   "read": "2026-12-28",
+   "claims": {
+    "PP 65": {
+     "shape": "room",
+     "before": "nt Building: Room PP",
+     "after": " University of Calgary 3838-24"
+    }
+   }
+  },
+  "https://research.ucalgary.ca/research-services/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "MacKimmie Tower (MT), 6th Floor": {
+     "shape": "text",
+     "before": " Physical location: ",
+     "after": " University of Calgary 420 Cam"
+    }
+   }
+  },
+  "https://sapl.ucalgary.ca/labs/cities": {
+   "read": "2026-12-28",
+   "claims": {
+    "PF 2106": {
+     "shape": "room",
+     "before": "fessional Faculties ",
+     "after": " University of Calgary 2500 University Drive NW Calgary, AB "
+    }
+   }
+  },
+  "https://sapl.ucalgary.ca/labs/urbanlab": {
+   "read": "2026-12-28",
+   "claims": {
+    "PF 3201": {
+     "shape": "room",
+     "before": "527 The Urban Lab PF",
+     "after": ", University of Calg"
+    }
+   }
+  },
+  "https://sapl.ucalgary.ca/workshopsfacilities-faqs": {
+   "read": "2026-12-28",
+   "claims": {
+    "PF 1102": {
+     "shape": "room",
+     "before": "er room doorway (PF ",
+     "after": "). The POS system is"
+    }
+   }
+  },
+  "https://schulich.ucalgary.ca/biomedical/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "CCIT 208": {
+     "shape": "room",
+     "before": "iling address: CCIT ",
+     "after": ", 2500 University Dr"
+    }
+   }
+  },
+  "https://schulich.ucalgary.ca/ceere/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "ENB 202": {
+     "shape": "room",
+     "before": "sity of Calgary ENB ",
+     "after": ", 2500 University Dr"
+    }
+   }
+  },
+  "https://schulich.ucalgary.ca/chemical-petroleum/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "ENB 202": {
+     "shape": "room",
+     "before": "ailing address: ENB ",
+     "after": ", 2500 University Dr"
+    }
+   }
+  },
+  "https://schulich.ucalgary.ca/civil/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "ENE 231": {
+     "shape": "room",
+     "before": "ailing address: ENE ",
+     "after": ", 2500 University Dr"
+    }
+   }
+  },
+  "https://schulich.ucalgary.ca/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "ENC 101": {
+     "shape": "room",
+     "before": "ailing address: ENC ",
+     "after": ", 2500 University Dr"
+    }
+   }
+  },
+  "https://schulich.ucalgary.ca/current-students/undergraduate/student-life/clubs-teams": {
+   "read": "2026-12-28",
+   "claims": {
+    "ENC 25": {
+     "shape": "room",
+     "before": "ace, located in ENC ",
+     "after": ", is a space for stu"
+    }
+   }
+  },
+  "https://schulich.ucalgary.ca/departments-centres/makerspaces/schulich-maker-week": {
+   "read": "2026-12-28",
+   "claims": {
+    "ENA 03": {
+     "shape": "room",
+     "before": " Location: HQ - ENA ",
+     "after": " Register Racing sim"
+    },
+    "ENA 04": {
+     "shape": "room",
+     "before": "tion: Esports - ENA ",
+     "after": " Register AR/VR Expe"
+    },
+    "ICT 224": {
+     "shape": "room",
+     "before": "l Reality Lab - ICT ",
+     "after": " Register Embroidery"
+    },
+    "ICT 215": {
+     "shape": "room",
+     "before": "ace. Location: Digital Design Lab - ICT ",
+     "after": " Register Cricut Joi"
+    },
+    "ENG 29": {
+     "shape": "room",
+     "before": "cs Makerspace - ENG ",
+     "after": " Register Shop Tour "
+    },
+    "ENC 09": {
+     "shape": "room",
+     "before": " Machine Shop - ENC ",
+     "after": " Register Laser Cutt"
+    },
+    "ENC 03": {
+     "shape": "room",
+     "before": "on: Wood Shop - ENC ",
+     "after": " Register Music Offe"
+    }
+   }
+  },
+  "https://schulich.ucalgary.ca/electrical-computer/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "ICT 402": {
+     "shape": "room",
+     "before": "ailing address: ICT ",
+     "after": ", 2500 University Dr"
+    }
+   }
+  },
+  "https://schulich.ucalgary.ca/geomatics/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "ENE 231": {
+     "shape": "room",
+     "before": "ailing address: ENE ",
+     "after": ", 2500 University Dr"
+    }
+   }
+  },
+  "https://schulich.ucalgary.ca/geomatics/research/research-facilities": {
+   "read": "2026-12-28",
+   "claims": {
+    "CCIT 329": {
+     "shape": "room",
+     "before": "Laboratory The CCIT ",
+     "after": " Navigation Laboratory is a st"
+    },
+    "ENG 012": {
+     "shape": "room",
+     "before": "Lab, located in ENG ",
+     "after": ", is dedicated to al"
+    },
+    "iGrav superconducting, A-10 absolute, and CG-5 spring gravity meters": {
+     "shape": "text",
+     "before": "ers. The lab is equipped with ",
+     "after": " in a quiet environm"
+    },
+    "ENE 031": {
+     "shape": "room",
+     "before": "res, located in ENE ",
+     "after": ", houses our program"
+    }
+   }
+  },
+  "https://schulich.ucalgary.ca/research/labs-and-tech-support/materials-analysis/instrumentation": {
+   "read": "2026-12-28",
+   "claims": {
+    "ENC 401": {
+     "shape": "room",
+     "before": "tific iCAP 7200 ENC ",
+     "after": " HPLC Chromatography"
+    },
+    "ICP-OES": {
+     "shape": "text",
+     "before": "Instrument Location ",
+     "after": "* Spectroscopy Therm"
+    },
+    "Thermo Scientific iCAP 7200": {
+     "shape": "text",
+     "before": "P-OES* Spectroscopy ",
+     "after": " ENC 401 HPLC Chroma"
+    },
+    "HPLC": {
+     "shape": "text",
+     "before": "c iCAP 7200 ENC 401 ",
+     "after": " Chromatography Agil"
+    },
+    "Agilent 1260 Infinity": {
+     "shape": "text",
+     "before": "HPLC Chromatography ",
+     "after": " ENC 401 UV-vis Spec"
+    },
+    "UV-vis": {
+     "shape": "text",
+     "before": "60 Infinity ENC 401 ",
+     "after": " Spectroscopy Shimad"
+    },
+    "Shimadzu UV-Vis 2600": {
+     "shape": "text",
+     "before": "UV-vis Spectroscopy ",
+     "after": " ENC 401 TGA* Materi"
+    },
+    "TGA": {
+     "shape": "text",
+     "before": "UV-Vis 2600 ENC 401 ",
+     "after": "* Materials Characterization T"
+    },
+    "TA Discovery TGA 550": {
+     "shape": "text",
+     "before": "A* Materials Characterization ",
+     "after": " ENC 401 BET* Materi"
+    },
+    "BET": {
+     "shape": "text",
+     "before": "ery TGA 550 ENC 401 ",
+     "after": "* Materials Characterization M"
+    },
+    "Micromeritics TriStar II 3020": {
+     "shape": "text",
+     "before": "T* Materials Characterization ",
+     "after": " ENC 401 Laser Diffr"
+    },
+    "Laser Diffraction Particle Size Analyzer": {
+     "shape": "text",
+     "before": "tar II 3020 ENC 401 ",
+     "after": " Particle Analysis Malvern Mas"
+    },
+    "Malvern Mastersizer 3000": {
+     "shape": "text",
+     "before": "r Particle Analysis ",
+     "after": " ENC 401 DLS/Zeta Po"
+    },
+    "DLS/Zeta Potential": {
+     "shape": "text",
+     "before": "rsizer 3000 ENC 401 ",
+     "after": " Particle Analysis Malvern Zet"
+    },
+    "Malvern Zetasizer Nano ZS": {
+     "shape": "text",
+     "before": "l Particle Analysis ",
+     "after": " ENC 401 High Capaci"
+    },
+    "High Capacity Centrifuge": {
+     "shape": "text",
+     "before": "zer Nano ZS ENC 401 ",
+     "after": " Sample Preparation Beckman Co"
+    },
+    "Beckman Coulter J26S-XP": {
+     "shape": "text",
+     "before": " Capacity Centrifuge Sample Preparation ",
+     "after": " ENC 401 XRF Microsc"
+    },
+    "Benchtop Centrifuge": {
+     "shape": "text",
+     "before": "Flex 600 C CCIT 062 ",
+     "after": " Sample Preparation ThermoFish"
+    },
+    "ThermoFisher Sorvall X1R Pro-MD": {
+     "shape": "text",
+     "before": " Benchtop Centrifuge Sample Preparation ",
+     "after": " ENC 401 Freeze Drye"
+    },
+    "Freeze Dryer": {
+     "shape": "text",
+     "before": " X1R Pro-MD ENC 401 ",
+     "after": "* Sample Preparation"
+    },
+    "Harvest Right Scientific Freeze Dryer": {
+     "shape": "text",
+     "before": "eze Dryer* Sample Preparation ",
+     "after": " ENC 401 Four point "
+    },
+    "Four point probe": {
+     "shape": "text",
+     "before": "reeze Dryer ENC 401 ",
+     "after": " Materials Characterization Lo"
+    },
+    "Loresta-GX MCP-T700": {
+     "shape": "text",
+     "before": "be Materials Characterization ",
+     "after": " ENC 401 Ion chromat"
+    },
+    "DSC": {
+     "shape": "text",
+     "before": " 2026! Coming 2026! ",
+     "after": " Materials Characterization TA Q100 DSC "
+    },
+    "TA Q100 DSC": {
+     "shape": "text",
+     "before": "SC Materials Characterization ",
+     "after": " ENC 401 Instrument "
+    },
+    "CCIT 062": {
+     "shape": "room",
+     "before": "ORIBA XGT-9000 CCIT ",
+     "after": " Raman* Spectroscopy"
+    },
+    "XRF Microscope": {
+     "shape": "text",
+     "before": "ter J26S-XP ENC 401 ",
+     "after": "* Spectroscopy HORIB"
+    },
+    "HORIBA XGT-9000": {
+     "shape": "text",
+     "before": "scope* Spectroscopy ",
+     "after": " CCIT 062 Raman* Spe"
+    },
+    "Raman": {
+     "shape": "text",
+     "before": "A XGT-9000 CCIT 062 ",
+     "after": "* Spectroscopy WITec"
+    },
+    "WITec Alpha300RA+": {
+     "shape": "text",
+     "before": "Raman* Spectroscopy ",
+     "after": "+ CCIT 062 XRD Mater"
+    },
+    "XRD": {
+     "shape": "text",
+     "before": "lpha300RA+ CCIT 062 ",
+     "after": " Materials Characterization Ri"
+    },
+    "Rigaku MiniFlex 600 C": {
+     "shape": "text",
+     "before": "RD Materials Characterization ",
+     "after": " CCIT 062 Benchtop C"
+    }
+   }
+  },
+  "https://schulich.ucalgary.ca/research/makerspaces-labs-tech-support/microsystems-hub/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "CCIT 031": {
+     "shape": "room",
+     "before": "ive Technology CCIT ",
+     "after": " Address: 50 Collegi"
+    }
+   }
+  },
+  "https://schulich.ucalgary.ca/sustainable-systems/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "ENE 231": {
+     "shape": "room",
+     "before": "ailing address: ENE ",
+     "after": ", 2500 University Dr"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/about/faculty-office/collections-room": {
+   "read": "2026-12-28",
+   "claims": {
+    "BI 540": {
+     "shape": "room",
+     "before": "es building, room BI",
+     "after": " A wealth of knowled"
+    },
+    "Monday - Friday: 8:30am-12:00pm and 1:00pm-4:30pm": {
+     "shape": "hours",
+     "before": "of tomorrow. Hours: ",
+     "after": " Location: Biologica"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/about/faculty-office/collections-room/herbarium": {
+   "read": "2026-12-28",
+   "claims": {
+    "BI 13": {
+     "shape": "room",
+     "before": "nces Building, Room ",
+     "after": ". Email: Dr. Jana Va"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/biological-sciences/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "BI 577A": {
+     "shape": "room",
+     "before": "g address Biological Sciences ",
+     "after": " University of Calgary 2500 University Drive NW Calgary, AB,"
+    },
+    "Monday to Friday 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "ary.ca Office hours ",
+     "after": " Find a faculty memb"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/chemistry/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "SB 605": {
+     "shape": "room",
+     "before": " Location Science B ",
+     "after": " University of Calgary 2500 University Drive NW Calgary, AB,"
+    },
+    "Monday to Friday 8:30am - 12:00pm and 1:00pm - 4:30pm": {
+     "shape": "hours",
+     "before": "0-5224 Office Hours ",
+     "after": " Find a faculty memb"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/computational-media-design/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "ICT 602": {
+     "shape": "room",
+     "before": "n touch Office: ICT ",
+     "after": " Phone: (403) 220-35"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/computer-science/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "ICT 602": {
+     "shape": "room",
+     "before": " address Department of Computer Science ",
+     "after": " ICT Building Univer"
+    },
+    "Monday to Friday: 8:30am - 12:00pm, 1:00pm - 4:30pm": {
+     "shape": "hours",
+     "before": "ary.ca Office hours ",
+     "after": " Find a faculty memb"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "BI 540": {
+     "shape": "room",
+     "before": " & Mailing Address) ",
+     "after": " Biological Sciences Building "
+    },
+    "SB 149": {
+     "shape": "room",
+     "before": "d in Science B (SB) ",
+     "after": " ( view map ) Phone:"
+    },
+    "Monday - Tuesday from 9:00am - 4:00pm, Wednesday 10:00am - 4:00pm, Thursday - Friday from 9:00am - 4:00pm": {
+     "shape": "hours",
+     "before": "Hours of Operation: ",
+     "after": " Location: The Scien"
+    },
+    "MS 773": {
+     "shape": "room",
+     "before": "Centre Math Science ",
+     "after": " ( view map ) Email:"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/earth/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "ES 118": {
+     "shape": "room",
+     "before": "ion: Earth Sciences ",
+     "after": " University of Calgary 2500 University Drive NW Calgary, AB,"
+    },
+    "Monday to Friday 8:30am - 12:00pm and 1:00pm - 4:30pm": {
+     "shape": "hours",
+     "before": "ry.ca Office Hours: ",
+     "after": " Find a faculty memb"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/mathematics-statistics/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "MS 476": {
+     "shape": "room",
+     "before": "thematical Sciences ",
+     "after": " University of Calgary 2500 University Drive NW Calgary, AB,"
+    },
+    "Monday to Friday: 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "ary.ca Office hours ",
+     "after": " Find a faculty memb"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/physics-astronomy/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "SB 605": {
+     "shape": "room",
+     "before": "g address Science B ",
+     "after": " University of Calgary 2500 University Drive NW Calgary, AB,"
+    },
+    "Monday to Friday 8:30 a.m. - 12 p.m., 1 p.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "ary.ca Office hours ",
+     "after": " Find a faculty memb"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/research-innovation/core-facilities/chemical-instrumentation-facility/additional-instuments": {
+   "read": "2026-12-28",
+   "claims": {
+    "SB 033": {
+     "shape": "room",
+     "before": "IS Spectrometer (SB ",
+     "after": ") Solution and solid"
+    },
+    "SB 134": {
+     "shape": "room",
+     "before": "truments TGA Q50 (SB",
+     "after": ") Bruker Vertex 70 F"
+    },
+    "Agilent Cary 60 UV-VIS Spectrometer": {
+     "shape": "text",
+     "before": "tal Analysis (CHNS) ",
+     "after": " (SB 033) Solution a"
+    },
+    "Agilent Cary 630 FT-IR Spectrometer": {
+     "shape": "text",
+     "before": "sample autosampler. ",
+     "after": " (SB 033) ATR. DialP"
+    },
+    "Rudolph Autopol IV Automatic Polarimeter": {
+     "shape": "text",
+     "before": "ransmission module. ",
+     "after": " (SB 033) TA Instrum"
+    },
+    "TA Instruments TGA Q50": {
+     "shape": "text",
+     "before": "olarimeter (SB 033) ",
+     "after": " (SB134) Bruker Vert"
+    },
+    "TA Instruments DSC Q200": {
+     "shape": "text",
+     "before": " Spectrofluorimeter ",
+     "after": " (SB134) Faculty of "
+    }
+   }
+  },
+  "https://science.ucalgary.ca/research-innovation/core-facilities/chemical-instrumentation-facility/magnetic-resonance-instumentation": {
+   "read": "2026-12-28",
+   "claims": {
+    "SB 033": {
+     "shape": "room",
+     "before": "ectrometer (DRY, SB ",
+     "after": ") Nuclei available: Most inclu"
+    },
+    "SB 034": {
+     "shape": "room",
+     "before": "pectrometer (CFI, SB",
+     "after": ") Nuclei available, "
+    },
+    "SB 032": {
+     "shape": "room",
+     "before": "ectrometer (RDQ, SB ",
+     "after": ") Nuclei available: Most, including 19 F. Automatic tuning and matching for most common nuclei. VT experiments: availabl"
+    },
+    "Bruker 600 MHz Avance III Spectrometer": {
+     "shape": "text",
+     "before": "r version of image) ",
+     "after": " (CFI, SB034) Nuclei"
+    },
+    "Bruker 400 MHz Avance NEO Spectrometer": {
+     "shape": "text",
+     "before": "ailable on request. ",
+     "after": " (DRY, SB 033) Nucle"
+    },
+    "Electron Paramagnetic Resonance Spectrometer": {
+     "shape": "text",
+     "before": "osampler. VT experiments: unavailable . ",
+     "after": " (EPR, SB 033) Bruke"
+    },
+    "Bruker 400 MHz Avance III Spectrometer": {
+     "shape": "text",
+     "before": "n nuclei. VT experiments: unavailable . ",
+     "after": " (RDQ, SB 032) Nucle"
+    },
+    "EEEL 032A": {
+     "shape": "room",
+     "before": "trometer (EEL, EEEL ",
+     "after": ") Nuclei available: Most, including 19 F. Automatic tuning and matching for most common nuclei. VT experiments: unavaila"
+    },
+    "EEEL 210": {
+     "shape": "room",
+     "before": "eter (Fourier, EEEL ",
+     "after": ") Nuclei available: 1 H and 13"
+    },
+    "Bruker 500 MHz AVIII HD Spectrometer": {
+     "shape": "text",
+     "before": "with a 60-sample autosampler. ",
+     "after": " (EEL, EEEL 032A) Nu"
+    },
+    "Bruker 300 MHz Fourier Spectrometer": {
+     "shape": "text",
+     "before": "g 19F. Automatic tuning and matching for most common nuclei. VT experiments: available on request . ",
+     "after": " (Fourier, EEEL 210)"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/research-innovation/core-facilities/chemical-instrumentation-facility/mass-spectrometry-instumentation": {
+   "read": "2026-12-28",
+   "claims": {
+    "SB 134": {
+     "shape": "room",
+     "before": " image) Agilent 5977 GCMS (SB ",
+     "after": ") Source Type: electron ionization (EI) "
+    },
+    "SB 038": {
+     "shape": "room",
+     "before": "bault . Agilent 5973 GCMS (SB ",
+     "after": ") Source type: elect"
+    },
+    "SB 032": {
+     "shape": "room",
+     "before": "tbeam MALDI-TOF (SB ",
+     "after": ") Source Type: matri"
+    },
+    "Agilent 5977 GCMS": {
+     "shape": "text",
+     "before": "r version of image) ",
+     "after": " (SB 134) Source Type: electron ionization (EI) Co"
+    },
+    "Agilent 6550 LC-MS Q-TOF": {
+     "shape": "text",
+     "before": "ounds (< 600 amu). Primary Contact: Jian Jun (Johnson) Li . ",
+     "after": null
+    },
+    "Agilent 6520 LC-MS Q-TOF": {
+     "shape": "text",
+     "before": null,
+     "after": null
+    },
+    "Waters GCT Premier GC-TOF": {
+     "shape": "text",
+     "before": "ounds (> 400 amu). Primary Contact: Jian Jun (Johnson) Li . ",
+     "after": " (SB 134) Source Type: electron ionization (EI)/ c"
+    },
+    "Agilent 5973 GCMS": {
+     "shape": "text",
+     "before": " (<600 amu). Primary Contact: Michelle Thibault . ",
+     "after": " (SB 038) Source typ"
+    },
+    "Bruker Autoflex III Smartbeam MALDI-TOF": {
+     "shape": "text",
+     "before": null,
+     "after": " (SB 032) Source Type: matrix "
+    }
+   }
+  },
+  "https://science.ucalgary.ca/research-innovation/core-facilities/science-shops": {
+   "read": "2026-12-28",
+   "claims": {
+    "SA 09": {
+     "shape": "room",
+     "before": "ss Shop Science A Building SA ",
+     "after": " (403) 220-5578 Mark"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/research-innovation/core-facilities/science-shops/electronics-shop": {
+   "read": "2026-12-28",
+   "claims": {
+    "SA 013": {
+     "shape": "room",
+     "before": "in Science A – Room ",
+     "after": ". When delivering wo"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/research-innovation/core-facilities/science-shops/workshop": {
+   "read": "2026-12-28",
+   "claims": {
+    "SA 07": {
+     "shape": "room",
+     "before": "uilding Room 07 (SA ",
+     "after": ") Contact Phone: (40"
+    }
+   }
+  },
+  "https://science.ucalgary.ca/research-innovation/core-facilities/x-ray-crystallography": {
+   "read": "2026-12-28",
+   "claims": {
+    "SB 328": {
+     "shape": "room",
+     "before": "ocated in Science B ",
+     "after": " and houses several "
+    },
+    "Bruker SMART APEX2 CCD": {
+     "shape": "text",
+     "before": " crystal X-ray diffractometer ",
+     "after": " with Cu sealed tube"
+    }
+   }
+  },
+  "https://socialwork.ucalgary.ca/calgary-campus-contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "MT 301": {
+     "shape": "room",
+     "before": "acKimmie Tower (MT) ",
+     "after": " Calgary, Alberta, C"
+    },
+    "Monday to Friday, 8:30 a.m. to 4:30 p.m. Closed daily for lunch from 12:00 p.m. to 1:00 p.m.": {
+     "shape": "text",
+     "before": "4 Main Office Hours ",
+     "after": " News Media Inquires"
+    }
+   }
+  },
+  "https://su.ucalgary.ca/about/who-we-are/macewan-student-centre/tenants/": {
+   "read": "2026-12-28",
+   "claims": {
+    "Just Chicken": {
+     "shape": "text",
+     "before": "lights Freshco Poke ",
+     "after": " Kobe Beef 403-284-2"
+    },
+    "CIBC (2nd floor MSC, off food court)": {
+     "shape": "text",
+     "before": "court) 403-221-6471 ",
+     "after": ") 1-800-465-2422 Roy"
+    },
+    "Scotiabank (2nd floor MSC, off food court)": {
+     "shape": "text",
+     "before": "ice) 1-800-263-2263 ",
+     "after": ") 403-221-6471 CIBC "
+    },
+    "TD (2nd floor MSC, off food court)": {
+     "shape": "text",
+     "before": " Toronto Dominion – ",
+     "after": ") 1-800-983-2265 Sea"
+    }
+   }
+  },
+  "https://su.ucalgary.ca/wp-content/uploads/2026/08/SU-Clubs-Manual-2026-2027.v.1.2.pdf": {
+   "read": "2026-12-28",
+   "claims": {
+    "Clubs East Area (MSC 130": {
+     "shape": "room",
+     "before": "lubs East Area (MSC ",
+     "after": ", behind Jugo Juice)"
+    },
+    "Clubs Office (MSC 279B": {
+     "shape": "room",
+     "before": "e Clubs Office (MSC ",
+     "after": ") no more than three"
+    }
+   }
+  },
+  "https://suuofc.campuslabs.ca/engage/organization/kula-ring": {
+   "read": "2026-12-28",
+   "claims": {
+    "ES 830": {
+     "shape": "room",
+     "before": "ared clubroom in ES ",
+     "after": ", where we have a se"
+    }
+   }
+  },
+  "https://suuofc.campuslabs.ca/engage/organization/political-science-association": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 707": {
+     "shape": "room",
+     "before": ":\"AB\",\"street1\":\"SS ",
+     "after": " - 7th Floor (Depart"
+    }
+   }
+  },
+  "https://suuofc.campuslabs.ca/engage/organization/psychology-undergraduate-students-association": {
+   "read": "2026-12-28",
+   "claims": {
+    "EDC 291": {
+     "shape": "room",
+     "before": "null,\"street1\":\"EDC ",
+     "after": "\",\"street2\":null,\"zi"
+    }
+   }
+  },
+  "https://suuofc.campuslabs.ca/engage/organization/ucas": {
+   "read": "2026-12-28",
+   "claims": {
+    "Math Science 369": {
+     "shape": "room",
+     "before": "eet2\":\"Math Science ",
+     "after": "\",\"zip\":\"T2N 1N4\"}],"
+    }
+   }
+  },
+  "https://suuofc.campuslabs.ca/engage/organization/women-in-science-and-engineering": {
+   "read": "2026-12-28",
+   "claims": {
+    "SA 120": {
+     "shape": "room",
+     "before": "\":\"AB\",\"street1\":\"SA",
+     "after": "\",\"street2\":\"2500 Un"
+    }
+   }
+  },
+  "https://taylorinstitute.ucalgary.ca/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "TI 220": {
+     "shape": "room",
+     "before": "Office Location: TI ",
+     "after": " Taylor Institute for Teaching and Learning Univer"
+    },
+    "Mon. - Fri., 8:30 a.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "y.ca Office Hours : ",
+     "after": " Office Location: TI"
+    }
+   }
+  },
+  "https://thegauntlet.ca/contact/": {
+   "read": "2026-12-28",
+   "claims": {
+    "MH 319": {
+     "shape": "room",
+     "before": "ity of Calgary Room ",
+     "after": " MacEwan Student Cen"
+    }
+   }
+  },
+  "https://werklund.ucalgary.ca/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "EDT 1340": {
+     "shape": "room",
+     "before": "ice Education Tower ",
+     "after": " 2750 University Way"
+    }
+   }
+  },
+  "https://werklund.ucalgary.ca/graduate-programs/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "EDT 114": {
+     "shape": "room",
+     "before": "n Tower (EDT), Room ",
+     "after": " 2500 University Drive NW Calgary, Alber"
+    },
+    "Monday to Friday from 10:00am – 12:00pm and 1:00pm – 4:00pm* *please note, advisors are not available on Wednesday mornings": {
+     "shape": "text",
+     "before": "le to meet with you ",
+     "after": " Our team offers in-"
+    }
+   }
+  },
+  "https://werklund.ucalgary.ca/internationalization/intl-contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "EDT 340": {
+     "shape": "room",
+     "before": "e: Education Tower #",
+     "after": " EducIntl@ucalgary.c"
+    }
+   }
+  },
+  "https://werklund.ucalgary.ca/research/culture-and-care/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "EDT 628": {
+     "shape": "room",
+     "before": "sity of Calgary EDT ",
+     "after": " 2500 University Drive NW Calgary Alberta Canada T"
+    }
+   }
+  },
+  "https://werklund.ucalgary.ca/teaching-learning/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "EDT 330": {
+     "shape": "room",
+     "before": "ng and Learning EDT ",
+     "after": ", 2500 University Dr"
+    },
+    "Monday to Friday, 8:30 a.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "ur office hours are ",
+     "after": " Email is the best w"
+    }
+   }
+  },
+  "https://werklund.ucalgary.ca/undergraduate-programs/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "EDT 230": {
+     "shape": "room",
+     "before": "00pm ABT* Our office is located on the second floor of the Education Tower, University of Calgary Main Campus, room EDT ",
+     "after": " (find campus maps here ). To Book an Ap"
+    },
+    "Mondays - Fridays: 9.00am - 12.00pm; 1.00 - 4.00pm (Except Wednesday Mornings)": {
+     "shape": "text",
+     "before": "t Us Advising hours ",
+     "after": ") Ensure to review t"
+    }
+   }
+  },
+  "https://www.fasaucalgary.ca/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "SS 1002": {
+     "shape": "room",
+     "before": "cial Sciences Room #",
+     "after": " University of Calgary 2500 Un"
+    }
+   }
+  },
+  "https://www.messuofc.ca/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "ENA 133": {
+     "shape": "room",
+     "before": "ing Building in ENA ",
+     "after": " . Our homeroom is E"
+    }
+   }
+  },
+  "https://www.pasa.website/html/contact.html": {
+   "read": "2026-12-28",
+   "claims": {
+    "SB 117": {
+     "shape": "room",
+     "before": "b room in Science B ",
+     "after": " during a school day"
+    }
+   }
+  },
+  "https://www.soar-rockets.ca/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "ENC 38": {
+     "shape": "room",
+     "before": "t form Location ENC ",
+     "after": " Institution UCalgar"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/ancillary/food-services": {
+   "read": "2026-12-28",
+   "claims": {
+    "A&W": {
+     "shape": "text",
+     "before": "siology Faculty of L",
+     "after": " Faculty of Nursing "
+    },
+    "Bake Chef Co.": {
+     "shape": "text",
+     "before": "tudent Centre A&W | ",
+     "after": ". | Canadian Pizza U"
+    },
+    "Canadian Pizza Unlimited": {
+     "shape": "text",
+     "before": "W | Bake Chef Co. | ",
+     "after": " | Carl's Jr. | Chai"
+    },
+    "Carl's Jr.": {
+     "shape": "text",
+     "before": "n Pizza Unlimited | ",
+     "after": ". | Chaiiwala of Lon"
+    },
+    "Coffee Company": {
+     "shape": "text",
+     "before": "aiiwala of London | ",
+     "after": " | Dairy Queen/Orang"
+    },
+    "Dairy Queen / Orange Julius": {
+     "shape": "text",
+     "before": " | Coffee Company | ",
+     "after": " | The Den & Black L"
+    },
+    "Freshco Poke": {
+     "shape": "text",
+     "before": "en & Black Lounge | ",
+     "after": " | Jugo Juice | Kobe"
+    },
+    "Kobe Beef": {
+     "shape": "text",
+     "before": "Poke | Jugo Juice | ",
+     "after": " | Korean BBQ | La F"
+    },
+    "Korean BBQ": {
+     "shape": "text",
+     "before": "Juice | Kobe Beef | ",
+     "after": " | La Fe Dim Sum | L"
+    },
+    "La Fe Dim Sum": {
+     "shape": "text",
+     "before": "Beef | Korean BBQ | ",
+     "after": " | Last Defence Loun"
+    },
+    "Mr. Pretzels": {
+     "shape": "text",
+     "before": "st Defence Lounge | ",
+     "after": " | Noodle and Grill "
+    },
+    "Noodle and Grill Express": {
+     "shape": "text",
+     "before": "ge | Mr. Pretzels | ",
+     "after": " | OPA! of Greece | "
+    },
+    "True Eats": {
+     "shape": "text",
+     "before": "m Hortons Express | ",
+     "after": " | Umi Sushi Mathiso"
+    },
+    "Tim Hortons": {
+     "shape": "text",
+     "before": "s | Stör | Subway | ",
+     "after": " | Tim Hortons Expre"
+    },
+    "Umi Sushi": {
+     "shape": "text",
+     "before": "press | True Eats | ",
+     "after": " Mathison Hall The M"
+    },
+    "Jugo Juice": {
+     "shape": "text",
+     "before": "ge | Freshco Poke | ",
+     "after": " | Kobe Beef | Korea"
+    },
+    "OPA! of Greece": {
+     "shape": "text",
+     "before": "and Grill Express | ",
+     "after": " | Starbucks | Stör "
+    },
+    "Subway": {
+     "shape": "text",
+     "before": " Starbucks | Stör | ",
+     "after": " | Tim Hortons | Tim"
+    },
+    "Starbucks": {
+     "shape": "text",
+     "before": " | OPA! of Greece | ",
+     "after": " | Stör | Subway | T"
+    },
+    "The Den": {
+     "shape": "text",
+     "before": "een/Orange Julius | ",
+     "after": " & Black Lounge | Fr"
+    },
+    "The Den & Black Lounge": {
+     "shape": "text",
+     "before": "een/Orange Julius | ",
+     "after": " | Freshco Poke | Ju"
+    },
+    "Last Defence Lounge": {
+     "shape": "text",
+     "before": "Q | La Fe Dim Sum | ",
+     "after": " | Mr. Pretzels | No"
+    },
+    "Good Earth Coffeehouse": {
+     "shape": "text",
+     "before": "ans Education Block ",
+     "after": " Information and Com"
+    },
+    "The Market (Phil and Sebastian)": {
+     "shape": "text",
+     "before": "Sushi Mathison Hall ",
+     "after": ") | The Exchange (D."
+    },
+    "The Exchange (D.O.P.)": {
+     "shape": "text",
+     "before": "il and Sebastian) | ",
+     "after": ".) | The Hot Seat | "
+    },
+    "The Hot Seat": {
+     "shape": "text",
+     "before": "Exchange (D.O.P.) | ",
+     "after": " | Quick Eats Murray"
+    },
+    "Quick Eats": {
+     "shape": "text",
+     "before": ".) | The Hot Seat | ",
+     "after": " Murray Fraser Hall "
+    },
+    "Brew & Blendz": {
+     "shape": "text",
+     "before": " Murray Fraser Hall ",
+     "after": " Social Sciences Cin"
+    },
+    "Cinnzeo": {
+     "shape": "text",
+     "before": "ndz Social Sciences ",
+     "after": " Taylor Family Digit"
+    },
+    "Yamnuska Hall Domino's / Starbucks / Subway": {
+     "shape": "text",
+     "before": "ibrary Good Earth Coffeehouse ",
+     "after": " Foothills Campus He"
+    },
+    "Pizza Forno": {
+     "shape": "text",
+     "before": "Engineering Complex ",
+     "after": " Crowsnest Hall Camp"
+    },
+    "Vicky Vending": {
+     "shape": "text",
+     "before": "ng | Food Lockers | ",
+     "after": " Learn about Meal Pl"
+    },
+    "Food Lockers": {
+     "shape": "text",
+     "before": "entre The Landing | ",
+     "after": " | Vicky Vending Lea"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/ancillary/parking/parking-permits/find-parking": {
+   "read": "2026-12-28",
+   "claims": {
+    "Hourly Lots : 1, 3, 5, 9, NOR (North Oval), 16, 22, 23, 29, 30, 50, 62, 63, Rundle/Aurora/Kananaskis loops": {
+     "shape": "text",
+     "before": "rly - Purple marker ",
+     "after": ", Reserved with some"
+    },
+    "Reserved with some hourly: 21, 51, 53, MacEwan Student Centre (MSC) Parkade, CWPH Parkade": {
+     "shape": "text",
+     "before": "a/Kananaskis loops, ",
+     "after": " Parking app available in all pay lots No EV charging on campus Flat r"
+    },
+    "Flat rate lots: Art Parkade, 10, 11, 32, 64, McMahon, Olympic Volunteer Centre, 92, 93, Reserved": {
+     "shape": "text",
+     "before": "p.m. - Brown Marker ",
+     "after": ", public parking beg"
+    },
+    "public parking begins at 3 p.m.: 12, 14, 21, 25, 28, 33, 34, 81, 90, ARTC Parking app": {
+     "shape": "text",
+     "before": ", 92, 93, Reserved, ",
+     "after": " available in all pay lots No EV charging on campus Reserved"
+    },
+    "Available in lots: Art Parkade, 2, 4, 12, 13, 14, 17, 18, 21, 25, 28, 33, 34, 47, 53, 54, 56, 60, 65, MacEwan Student Centre Parkade, CWPH Parkade, 90, ARTC, 81, 82, URC Please": {
+     "shape": "text",
+     "before": "t lots - Red marker ",
+     "after": " contact Campus Service Centre - not available online. No EV charging on campus Semester l"
+    },
+    "Available in lots: General: Art Parkade, 10, McMahon Stadium and Spyhill lots": {
+     "shape": "text",
+     "before": "ots - Yellow marker ",
+     "after": ". Residence Semester"
+    },
+    "Residence Semester: Art Parkade, 2, 49, 65 No EV": {
+     "shape": "text",
+     "before": "m and Spyhill lots. ",
+     "after": " charging on campus Motorcycle"
+    },
+    "Lots: 14, 16, 18, 19, 21, 24, 29, 50, 53, 65, 90, University Theater Loop": {
+     "shape": "text",
+     "before": "nnual permit basis. ",
+     "after": " Please contact Campus Service Centre - not available online. No EV charging on campus Sec"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/ancillary/parking/parking-permits/parking-rates": {
+   "read": "2026-12-28",
+   "claims": {
+    "2026/2027": {
+     "shape": "year",
+     "before": "works best for you. ",
+     "after": " Rates Public parkin"
+    },
+    "Hourly lots: $5.50": {
+     "shape": "money",
+     "before": "/entry Hourly lots: ",
+     "after": " / hour Daily max.: $24 Art Pa"
+    },
+    "Daily max.: $24": {
+     "shape": "money",
+     "before": "ots: $5.50 / hour Daily max.: ",
+     "after": " Art Parkade: Flat r"
+    },
+    "MacEwan Hall Parkade: $6.50": {
+     "shape": "money",
+     "before": "cEwan Hall Parkade: ",
+     "after": " / hour Daily max.: $26 Spy Hi"
+    },
+    "Daily max.: $26": {
+     "shape": "money",
+     "before": "ade: $6.50 / hour Daily max.: ",
+     "after": " Spy Hill campus: Da"
+    },
+    "CWPH Parkade (Foothills campus): $6.50": {
+     "shape": "money",
+     "before": "(Foothills campus): ",
+     "after": " / hour Daily max: $"
+    },
+    "Daily max: $24": {
+     "shape": "money",
+     "before": "ots: $5.50 / hour Daily max.: ",
+     "after": " Art Parkade: Flat r"
+    },
+    "Lots 10, 11 and 32: Daily - flat rate: $10.50": {
+     "shape": "money",
+     "before": "11 and 32: Daily - flat rate: ",
+     "after": " After 5 p.m. and we"
+    },
+    "After 5 p.m. and weekends - $6.50": {
+     "shape": "money",
+     "before": "p.m. and weekends - ",
+     "after": " per day Outside per"
+    },
+    "Art Parkade: Flat rate: $14": {
+     "shape": "money",
+     "before": "Parkade: Flat rate: ",
+     "after": " / entry Flat rate: "
+    },
+    "Flat rate: evenings (after 6 p.m.): $9": {
+     "shape": "money",
+     "before": "ngs (after 6 p.m.): ",
+     "after": " / entry MacEwan Hal"
+    },
+    "McMahon Stadium: Daily - flat rate: $7": {
+     "shape": "money",
+     "before": "n Stadium: Daily - flat rate: ",
+     "after": " Free after 6 p.m. e"
+    },
+    "Spy Hill campus: Daily - flat rate: $7": {
+     "shape": "money",
+     "before": "ll campus: Daily - flat rate: ",
+     "after": " CWPH Parkade (Footh"
+    },
+    "Outside permit holder lots after 3:30 p.m.: Flat rate: $10.50": {
+     "shape": "money",
+     "before": "30 p.m.: Flat rate: ",
+     "after": "/entry Hourly lots: "
+    },
+    "Annual lots Outside lots: $130": {
+     "shape": "money",
+     "before": " lots Outside lots: ",
+     "after": " + GST / mo. Art Par"
+    },
+    "Art Parkade: $162.50": {
+     "shape": "money",
+     "before": " / mo. Art Parkade: ",
+     "after": " + GST / mo. MacEwan"
+    },
+    "MacEwan Hall Parkade/CWPH/SMART/CDC: $190": {
+     "shape": "money",
+     "before": "ade/CWPH/SMART/CDC: ",
+     "after": " + GST / mo. Spy Hil"
+    },
+    "Semester lots Art Parkade Semester $650": {
+     "shape": "money",
+     "before": "GST) Semester lots Art Parkade Semester ",
+     "after": " + GST / semester Mc"
+    },
+    "Outside lots (Lot 10 Student Permit) $520": {
+     "shape": "money",
+     "before": " 10 Student Permit) ",
+     "after": " + GST/ semester Var"
+    },
+    "McMahon Stadium Semester $272": {
+     "shape": "money",
+     "before": "GST / semester McMahon Stadium Semester ",
+     "after": " + GST / semester St"
+    },
+    "Lot 2 - $520": {
+     "shape": "money",
+     "before": "T /semester Lot 2 - ",
+     "after": " + GST / semester Al"
+    },
+    "Art Parkade - $650": {
+     "shape": "money",
+     "before": "ester Art Parkade - ",
+     "after": " + GST /semester Lot"
+    },
+    "Motorcycle permit - annual: $87": {
+     "shape": "money",
+     "before": "le permit - annual: ",
+     "after": " + GST / year (May 1"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/ancillary/residence/current-residents/services/laundry": {
+   "read": "2026-12-28",
+   "claims": {
+    "AU-107": {
+     "shape": "text",
+     "before": "s Aurora Hall Laundry room: Main floor, ",
+     "after": " A laundry kiosk is available for residents who don't have access to a mobile phone Cascad"
+    },
+    "CD-021": {
+     "shape": "text",
+     "before": "dry room: Basement, ",
+     "after": " Take the elevator o"
+    },
+    "CR-141": {
+     "shape": "text",
+     "before": "rowsnest Hall Laundry room: Main floor, ",
+     "after": " A laundry kiosk is available for residents who don't have access to a mobile phone Glacie"
+    },
+    "GL-207 and GL-233": {
+     "shape": "text",
+     "before": "ooms: Second floor, ",
+     "after": " International House"
+    },
+    "IH-233 and IH-533": {
+     "shape": "text",
+     "before": "d and fifth floors, ",
+     "after": " A laundry kiosk is available in IH-233 "
+    },
+    "Kananaskis Hall A laundry room is available on each floor": {
+     "shape": "text",
+     "before": "H-233 for residents who don't have access to a mobile phone ",
+     "after": " Additional machines are available on the ground floor Olymp"
+    },
+    "OL-137 and OL-220": {
+     "shape": "text",
+     "before": "r Olympus Hall Laundry rooms: ",
+     "after": " Rundle Hall A laund"
+    },
+    "Rundle Hall A laundry room is available on each floor": {
+     "shape": "text",
+     "before": ": OL-137 and OL-220 ",
+     "after": " Additional machines are available on the ground floor Yamnu"
+    },
+    "YA-015": {
+     "shape": "text",
+     "before": "room: Ground floor, ",
+     "after": " A laundry kiosk is available for residents who don't have access to a mobile phone A laun"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/ancillary/residence/current-residents/services/sensory-friendly-spaces-campus": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 450": {
+     "shape": "room",
+     "before": "tions and Hours MSC ",
+     "after": " MacEwan Student Centre, fourt"
+    },
+    "8 a.m. to 5 p.m.": {
+     "shape": "hours",
+     "before": "fourth floor Hours: ",
+     "after": " Life Design Hub, MS"
+    },
+    "MSC 171": {
+     "shape": "room",
+     "before": "ife Design Hub, MSC ",
+     "after": " MacEwan Student Centre, first"
+    },
+    "Fridays, 9 to 11 a.m.": {
+     "shape": "hours",
+     "before": "nt Centre, first floor Hours: ",
+     "after": " TFDL 160G Taylor Fa"
+    },
+    "TFDL 160G": {
+     "shape": "room",
+     "before": ", 9 to 11 a.m. TFDL ",
+     "after": " Taylor Family Digital Library, first fl"
+    },
+    "10 a.m. to 7 p.m.": {
+     "shape": "hours",
+     "before": "l Library, first floor Hours: ",
+     "after": " TFDL 355D Taylor Fa"
+    },
+    "TFDL 355D": {
+     "shape": "room",
+     "before": "a.m. to 7 p.m. TFDL ",
+     "after": " Taylor Family Digital Library, third fl"
+    },
+    "Tuesdays, 9 a.m. to 12 p.m. and Thursdays, 1 to 4 p.m.": {
+     "shape": "hours",
+     "before": " third floor Hours: ",
+     "after": " Other Spaces to Vis"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/ancillary/unicard/get-card/get-your-card": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 260": {
+     "shape": "room",
+     "before": "ampus Security (MSC ",
+     "after": "). I lost my card. W"
+    },
+    "Main lobby, International House": {
+     "shape": "text",
+     "before": "mpus Service Centre ",
+     "after": " 403.220.8300 | camp"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/azrieli-accelerator/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "AD 100": {
+     "shape": "room",
+     "before": "ress Administration ",
+     "after": " University of Calgary 2500 University Drive NW Calgary Alberta T2N 1N4 Canada S"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/career-personal-development/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 188": {
+     "shape": "room",
+     "before": "opment MacEwan Student Centre ",
+     "after": " (MSC 188) Map University of Calgary 2500 University Drive NW Calgary, Alberta T2N 1N4 Hours of operation: 8:30 a.m.– 4:"
+    },
+    "MSC 171": {
+     "shape": "room",
+     "before": "gn Hub MacEwan Student Centre ",
+     "after": " (MSC 171) Map University of Calgary 2500 University Drive NW Calgary, Alberta T2N 1N4 Hours of operation: 8:30 a.m.- 4:"
+    },
+    "8:30 a.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": null,
+     "after": " Life Design Hub Mac"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/career-personal-development/programs/student-life/campus-food-hub": {
+   "read": "2026-12-28",
+   "claims": {
+    "main floor of Crowsnest Hall": {
+     "shape": "text",
+     "before": "p.m. Find us on the ",
+     "after": " -just north of the "
+    }
+   }
+  },
+  "https://www.ucalgary.ca/commitments": {
+   "read": "2026-12-28",
+   "claims": {
+    "MT 116": {
+     "shape": "room",
+     "before": "on: MacKimmie Tower ",
+     "after": " (MT 116) 2500 Unive"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/downtown-campus/about": {
+   "read": "2026-12-28",
+   "claims": {
+    "Waves Coffee": {
+     "shape": "text",
+     "before": "wntown Campus Enjoy ",
+     "after": " on Campus Situated "
+    }
+   }
+  },
+  "https://www.ucalgary.ca/downtown-campus/student-resources": {
+   "read": "2026-12-28",
+   "claims": {
+    "security desk on the main floor of the Downtown Campus": {
+     "shape": "text",
+     "before": "e study room at the ",
+     "after": ". All students using"
+    },
+    "Student Services on the second floor of the Downtown Campus": {
+     "shape": "text",
+     "before": "tive program? Visit ",
+     "after": " to speak to a team "
+    },
+    "DTC 428": {
+     "shape": "room",
+     "before": "CID. Location: Room ",
+     "after": ", on the fourth floo"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/international/about-us/contacts": {
+   "read": "2026-12-28",
+   "claims": {
+    "MT 501": {
+     "shape": "room",
+     "before": "ary International MT",
+     "after": " 2500 University Drive NW Calgary, AB T2"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/labs/language-cognitive-development": {
+   "read": "2026-12-28",
+   "claims": {
+    "AD 221": {
+     "shape": "room",
+     "before": "ity of Calgary | AD ",
+     "after": " P: (403) 220-4955 |"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/labs/language-processing": {
+   "read": "2026-12-28",
+   "claims": {
+    "AD 063": {
+     "shape": "room",
+     "before": "ity of Calgary | AD ",
+     "after": " P: (403) 220-5220 |"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/president/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "AD 100": {
+     "shape": "room",
+     "before": "tration Building, AD",
+     "after": " 2500 University Drive NW Calgary, AB, C"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/printshop": {
+   "read": "2026-12-28",
+   "claims": {
+    "EDT 003": {
+     "shape": "room",
+     "before": "ntly located in EDT ",
+     "after": " We are a full-servi"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/printshop/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "EDT 003": {
+     "shape": "room",
+     "before": "act Us Location EDT ",
+     "after": " — Education Classro"
+    },
+    "Monday - Friday 8 a.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": " Hours of Operation ",
+     "after": " Contact Us phone: 4"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/registrar/contact-and-support": {
+   "read": "2026-12-28",
+   "claims": {
+    "HNSC 220": {
+     "shape": "room",
+     "before": " us at the Hunter Student Commons, Room ",
+     "after": ". University Station"
+    },
+    "Office hours Live chat hours Monday Tuesday Wednesday Thursday Friday 9 a.m. - 4 p.m. 9 a.m. - 4 p.m. 9 a.m. - 4 p.m. 10 a.m. - 4 p.m. 9 a.m. - 4 p.m.": {
+     "shape": "text",
+     "before": "vices (YouTube) Day ",
+     "after": " 10 a.m. - 1 p.m. 10 a.m. - 1 p.m. 10 a.m. - 1 p.m. 10 a.m. - 1 p.m. 10 a.m. - 1 p.m. Subm"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/registrar/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "HNSC 220": {
+     "shape": "room",
+     "before": " us at the Hunter Student Commons, Room ",
+     "after": ". University Station"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/retirees-association/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "AB 615": {
+     "shape": "room",
+     "before": "t Building, Room AB ",
+     "after": " (6th Floor of the A"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/risk/environment-health-safety/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "PP 010": {
+     "shape": "room",
+     "before": "Physical Plant - B1 ",
+     "after": " 2500 University Drive NW Calgary, Alber"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/sexual-violence-support/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 488": {
+     "shape": "room",
+     "before": "ffice location: MSC ",
+     "after": ", MacEwan Student Ce"
+    },
+    "9am - 4pm Monday to Friday": {
+     "shape": "hours",
+     "before": "ur office hours are ",
+     "after": ", and we are closed "
+    }
+   }
+  },
+  "https://www.ucalgary.ca/student-services/access/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 452": {
+     "shape": "room",
+     "before": "rvices MacEwan Student Centre ",
+     "after": " University of Calgary 2500 University Drive N.W. "
+    },
+    "Monday to Friday: 9 a.m. - 4 p.m.": {
+     "shape": "hours",
+     "before": "063 Email: access@ucalgary.ca ",
+     "after": " Closed on weekends "
+    },
+    "MSC 460": {
+     "shape": "room",
+     "before": "amination Centre MacEwan Student Centre ",
+     "after": " Phone: (403) 220-3868 E-mail:"
+    },
+    "Administration hours: Monday - Friday, 8:30 a.m. - 4:30 p.m., Exam hours: Monday - Friday, 8 a.m. - 8 p.m.": {
+     "shape": "text",
+     "before": "ail: access.exams@ucalgary.ca ",
+     "after": " (summer, Saturday, "
+    }
+   }
+  },
+  "https://www.ucalgary.ca/student-services/access/current-students/academic-accommodations": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 452": {
+     "shape": "room",
+     "before": "tudent Centre, Room ",
+     "after": " Telephone: (403) 21"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/student-services/contact%20us": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 276": {
+     "shape": "room",
+     "before": "Student Centre, MSC ",
+     "after": " 2500 University Drive NW, Cal"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/student-services/faith-spirituality/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 450": {
+     "shape": "room",
+     "before": "ice and Lounge (MSC ",
+     "after": ") Staff General Inqu"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/student-services/iss/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 275": {
+     "shape": "room",
+     "before": "tudent Centre - MSC ",
+     "after": " University of Calgary 2500 University Drive NW Calgary, Alb"
+    },
+    "Monday to Friday 9 a.m. - noon, 1 - 4 p.m.": {
+     "shape": "hours",
+     "before": " Hours of operation ",
+     "after": " Contact Form Get in"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/student-services/ombuds/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 274": {
+     "shape": "room",
+     "before": "tudent Centre, Room ",
+     "after": " (Down the hallway b"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/student-services/student-success/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "Taylor Family Digital Library (TFDL) 3rd Floor": {
+     "shape": "text",
+     "before": "Front Desk Location ",
+     "after": " Campus Parking Map "
+    },
+    "Monday - Friday: 9:00 a.m. - 4:00 p.m.": {
+     "shape": "hours",
+     "before": " Hours of Operation ",
+     "after": " Go to the Virtual F"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/student-services/welcome-centre/resources": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 170": {
+     "shape": "room",
+     "before": "pirit. MacEwan Student Centre ",
+     "after": " Phone: +1.403.220.5937 Email: bookstore"
+    },
+    "MSC 278": {
+     "shape": "room",
+     "before": "cream. MacEwan Student Centre ",
+     "after": " Phone: +1.403.220.7093 Mon – Fri: 7:30 am – 11:00"
+    },
+    "MSC 291": {
+     "shape": "room",
+     "before": "rs of operation. MacEwan Student Centre ",
+     "after": " Phone: (403) 282-01"
+    },
+    "MS 773": {
+     "shape": "room",
+     "before": "thematical Sciences ",
+     "after": " Phone: +1.403.210.9300 Email: it@ucalga"
+    },
+    "MSC 274": {
+     "shape": "room",
+     "before": "-220-6420. MacEwan Student Centre, Room ",
+     "after": " Phone: +1.403.220.6420 Email: ombuds@uc"
+    },
+    "MFH 3390": {
+     "shape": "room",
+     "before": " Murray Fraser Hall ",
+     "after": " Phone: +1.403.220.6637 Websit"
+    },
+    "MSC 482": {
+     "shape": "room",
+     "before": "lcome! MacEwan Student Centre ",
+     "after": " Phone: +1.403.220-8551 Email: women@uca"
+    },
+    "MSC 488": {
+     "shape": "room",
+     "before": "Student Centre, MSC ",
+     "after": " Website: ucalgary.c"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/student-services/womens-centre/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 482": {
+     "shape": "room",
+     "before": "y MacEwan Student Centre (MSC ",
+     "after": ") 2500 University Dr"
+    },
+    "Monday - Friday from 8:30 a.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "urce Centre is open ",
+     "after": " If you need immedia"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/student-services/womens-centre/resources/womens-resource-database/staff-wellness": {
+   "read": "2026-12-28",
+   "claims": {
+    "MS 265": {
+     "shape": "room",
+     "before": "ess : Math Sciences ",
+     "after": " - 279 University of"
+    },
+    "Monday to Friday, 8 a.m. to 4:30 p.m.": {
+     "shape": "hours",
+     "before": " AB T2N 1N4 Hours : ",
+     "after": " Fax : 403-282-8603 "
+    }
+   }
+  },
+  "https://www.ucalgary.ca/wellness-services": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 370": {
+     "shape": "room",
+     "before": "ellness Clinic Room ",
+     "after": ", MacEwan Student Ce"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/wellness-services/contact": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 370": {
+     "shape": "room",
+     "before": "Ewan Student Centre ",
+     "after": " Mailing Address: 25"
+    }
+   }
+  },
+  "https://www.ucalgary.ca/writing-symbols/contact-us": {
+   "read": "2026-12-28",
+   "claims": {
+    "MSC 390Z": {
+     "shape": "room",
+     "before": "Student Centre (MSC ",
+     "after": ") University of Calg"
+    },
+    "Monday to Friday 8:30 a.m. - 4:30 p.m.": {
+     "shape": "hours",
+     "before": "n In-person support ",
+     "after": " Remote support Need"
+    }
+   }
+  }
+ },
+ "whole": {
+  "https://active-living.ucalgary.ca/": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "0ec8564e0d6855c3"
+  },
+  "https://active-living.ucalgary.ca/programs/health-and-fitness/fitness-classes": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "819b6a5e5197906c"
+  },
+  "https://arts.ucalgary.ca/current-students/undergraduate/arts-co-operative-education-program": {
+   "read": "2026-12-28",
+   "of": "2026-12-28",
+   "hash": "15184955bd19630f"
+  },
+  "https://arts.ucalgary.ca/current-students/undergraduate/arts-co-operative-education-program/how-apply": {
+   "read": "2026-12-28",
+   "of": "2026-12-28",
+   "hash": "2ab95bed13f60793"
+  },
+  "https://calendar.ucalgary.ca/pages/14b0a9660035452c905201f5032eef8c": {
+   "read": "2026-12-28",
+   "of": "2026-12-28",
+   "hash": "e5514c595298dcd6"
+  },
+  "https://calendar.ucalgary.ca/pages/633c7e74e5bd4b48a6822b99fb71be29": {
+   "read": "2026-12-28",
+   "of": "2026-12-28",
+   "hash": "d867b9f93d6d4bd8"
+  },
+  "https://calendar.ucalgary.ca/pages/Cazt493siSgzFCLN1fi3": {
+   "read": "2026-12-28",
+   "of": "2026-12-28",
+   "hash": "6b2872f18c82e91b"
+  },
+  "https://grad.ucalgary.ca/professional-development/wil-and-internships/graduate-students": {
+   "read": "2026-12-28",
+   "of": "2026-12-28",
+   "hash": "8af47bda485ca05a"
+  },
+  "https://gsa.ucalgary.ca/resources-fo-tas-and-ras/collective-agreement-information/": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "67d97fa924e2d935"
+  },
+  "https://haskayne.ucalgary.ca/current-students/career-and-student-experience/student-experience/co-operative-education": {
+   "read": "2026-12-28",
+   "of": "2026-12-28",
+   "hash": "1fdf0d5a9244a8c0"
+  },
+  "https://haskayne.ucalgary.ca/sites/default/files/teams/16/Co-op-Quick-Start-Guide2026-v2.pdf": {
+   "read": "2026-12-28",
+   "of": "2026-12-28",
+   "hash": "a3760f9137f89a75"
+  },
+  "https://libanswers.ucalgary.ca/faq/160279": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "9972fa9fc7b353c1"
+  },
+  "https://libanswers.ucalgary.ca/faq/204332": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "d67e3d46f914bbe3"
+  },
+  "https://libanswers.ucalgary.ca/faq/75502": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "3888cda1319a62d7"
+  },
+  "https://library.ucalgary.ca/services/bookings": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "d994f33153763d79"
+  },
+  "https://library.ucalgary.ca/services/labnext": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "4c46a5fa5be9699b"
+  },
+  "https://outdoor-centre.ucalgary.ca/climbingbouldering-wall": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "c28a324a0b001fe1"
+  },
+  "https://outdoor-centre.ucalgary.ca/gear-rentals": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "d55a049e6d371a68"
+  },
+  "https://oval.ucalgary.ca/skate-shop/rentals": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "78071e411b4d267a"
+  },
+  "https://oval.ucalgary.ca/skate-shop/services": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "6df1bc9d138f98c4"
+  },
+  "https://schulich.ucalgary.ca/current-students/engineering-career-centre/undergraduate-students": {
+   "read": "2026-12-28",
+   "of": "2026-12-28",
+   "hash": "a62f2240c515b47d"
+  },
+  "https://science.ucalgary.ca/current-students/science-career-centre/professional-graduate-student-information": {
+   "read": "2026-12-28",
+   "of": "2026-12-28",
+   "hash": "59cb8013f0ab010e"
+  },
+  "https://science.ucalgary.ca/current-students/science-career-centre/undergraduate-student-information": {
+   "read": "2026-12-28",
+   "of": "2026-12-28",
+   "hash": "075eaaca487dcc1c"
+  },
+  "https://shop.ucalgary.ca/": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "656bf87255aff082"
+  },
+  "https://sport-med.ucalgary.ca/clinics/ascc": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "d09cfc8fce19cb50"
+  },
+  "https://sport-med.ucalgary.ca/services/massage-therapy": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "37aaed372e0ef4a7"
+  },
+  "https://sport-med.ucalgary.ca/services/physiotherapy": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "1df2994faed9ba91"
+  },
+  "https://su.ucalgary.ca/about/who-we-are/": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "4797a7e0ec856f2b"
+  },
+  "https://su.ucalgary.ca/programs-services/student-services/bound-copied/": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "c846e1fee501e26d"
+  },
+  "https://su.ucalgary.ca/programs-services/student-services/stor": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "8632d23a4a734e14"
+  },
+  "https://taylorinstitute.ucalgary.ca/resources/teaching-assistants": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "2e21c2f0abe24f26"
+  },
+  "https://ucalgary.ca/student-services/student-success": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "243f5154e6be03bb"
+  },
+  "https://vet.ucalgary.ca/news/lab-next-opens-scholars-taylor-family-digital-library": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "936517a5b34cf79b"
+  },
+  "https://workrooms.ucalgary.ca/reserve/equipment/tfdl": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "479313b0024c2135"
+  },
+  "https://www.ucalgary.ca/ancillary/unicard": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "86623c3536519086"
+  },
+  "https://www.ucalgary.ca/convocation": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "cc72cca0e20323c5"
+  },
+  "https://www.ucalgary.ca/printshop/students": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "29d77906820c2a4c"
+  },
+  "https://www.ucalgary.ca/registrar/contact-and-support": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "4a214b213abbded3"
+  },
+  "https://www.ucalgary.ca/registrar/finances/financial-aid": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "86b19bbaf54df6a6"
+  },
+  "https://www.ucalgary.ca/risk/campus-security/your-safety/safewalk": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "2569f420dddfc555"
+  },
+  "https://www.ucalgary.ca/student-services/access": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "901e2e78bfed9344"
+  },
+  "https://www.ucalgary.ca/student-services/ombuds": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "39a32a6fdd1285e2"
+  },
+  "https://www.ucalgary.ca/student-services/student-success/advising": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "0cdbf64d5b56144f"
+  },
+  "https://www.ucalgary.ca/student-services/student-success/writing-support": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "c40767164f97a3f5"
+  },
+  "https://www.ucalgary.ca/student-services/womens-centre": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "849429095490f181"
+  },
+  "https://www.ucalgary.ca/wellness-services": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "58e478fbf0e3e963"
+  },
+  "https://www.ucalgary.ca/wellness-services/services/medical-services": {
+   "read": "2026-12-28",
+   "of": "2026-12-26",
+   "hash": "9cb9e6f13a718528"
+  }
+ }
+}

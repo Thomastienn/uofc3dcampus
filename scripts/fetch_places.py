@@ -8,6 +8,7 @@ that first), with "type" (what it is, when the kind is too broad), "osm" (its id
 Study spots (kind "study") are every row of the map's Study Spaces layer open to all students; such a place keeps the
 whole row in "attrs" (CAPACITY: seats, NOTES: type).
 A curated place with an entry in places_list.py ABOUT has its "type" and "note" (its hours or whereabouts, as its source states them).
+Rooms and hours are those its page has now, and a credit has "changed" where its page no longer says all we took from it (data/page_facts.json).
 x, z are world metres in the viewer's frame. precision, best first:
 - room: the printed room number is the Space.label of exactly one room in data/<b>.json; x, z = its centroid.
 - point: a map or OSM point inside the main campus grounds or a UCalgary building. floorId only when a source states the floor.
@@ -31,7 +32,9 @@ from build_layout import to_world  # noqa: E402  lat/lon -> world metres
 from fetch_amenities import CAMPUS, arcgis, building_at, footprints, match_room  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
 from osm_places import osm_entries  # noqa: E402
-from places_list import ABOUT, LIVE, PAGES_READ, PLACES, READ_LATER, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
+import page_facts  # noqa: E402
+from places_list import LIVE, PAGES_READ, PLACES, READ_LATER, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
+from places_printed import told  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -191,8 +194,12 @@ def positions(ref, layers, osm):
 def main():
     campus = Campus()
     layers, osm, grounds = fetch()
+    facts = page_facts.load()
     places, notes = [], []
     for entry, attrs in [(e, None) for e in PLACES] + study_places(layers[STUDY], campus.buildings):
+        about = {}
+        if not attrs:
+            entry, about = told(entry, lambda c, url=SOURCES[entry[-1]][2]: page_facts.now(facts, url, c))
         name, _, b, _, number, ref, _ = entry
         latlons = positions(ref, layers, osm)
         if ref and not latlons:
@@ -203,14 +210,14 @@ def main():
         if not got:
             notes.append(f"dropped, nowhere to put it: {name}")
         # picked: named by hand in places_list.py, so worth a tag on the map; the rest are named by their type
-        places += [{**p, "attrs": attrs, "picked": (attrs["ROOM"] or "").strip() in STUDY_NAMES} for p in got] if attrs else [{**p, **ABOUT.get(name, {})} for p in got]
+        places += [{**p, "attrs": attrs, "picked": (attrs["ROOM"] or "").strip() in STUDY_NAMES} for p in got] if attrs else [{**p, **about} for p in got]
     used = {p[5][1] for p in PLACES if p[5] and p[5][0] == "osm"}
     pois = json.loads((DATA / "osm_pois.json").read_text())["pois"]
     found, skipped = osm_entries(pois, [p for p in places if p["kind"] != "study"], used)
     places += [osm_place(*e, campus) for e in found]  # last, so the ids of the others stay (data/interiors names them)
     notes += skipped
     today = date.today().isoformat()
-    credits = [{"what": w, "source": s, "url": u, "read": today if k in LIVE else READ_LATER.get(k, PAGES_READ)}
+    credits = [{"what": w, "source": s, "url": u, **({"read": today} if k in LIVE else page_facts.seen(facts, u, READ_LATER.get(k, PAGES_READ)))}
                for k, (w, s, u) in SOURCES.items()]  # position and fact sources
     keys = ("id", "name", "kind", "b", "floorId", "room", "x", "z", "precision", "source")
     doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "type", "note", "osm", "picked", "attrs") if k in p} for p in unique_ids(places)]}
