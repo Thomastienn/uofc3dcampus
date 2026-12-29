@@ -74,6 +74,7 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
   addEventListener("keydown", (e) => {
     if ((e.target as HTMLElement).closest?.("input, select, textarea")) return;
     if (e.code === "Space" && (e.target as HTMLElement).closest?.("button, [role=button]")) return;
+    if (e.defaultPrevented && (e.target as HTMLElement).closest?.("[role=menu], [role=combobox]")) return; // Escape that closed an open menu or list
     if (e.code === "Escape") return active().esc?.() ? undefined : free(mode) ? hooks.esc() : go("esc");
     active().key?.(e);
   });
