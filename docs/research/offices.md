@@ -45,4 +45,4 @@ No public page lists office hours, so the course card should not show any.
 - Rooms that unit pages print and our plans lack: ENE 231, ES 180, MFH 2380, MSC 276, MT 230, MT 820, PF 4280, SS 102,
   SS 856, SS 1350. The building's card names them.
 
-To read it all again: `scripts/fetch_instructor_offices.py` and `scripts/build_units.py --check`.
+Both are read again by themselves: `scripts/fetch_instructor_offices.py` and `scripts/fetch_page_facts.py` (`docs/auto-refresh.md`).

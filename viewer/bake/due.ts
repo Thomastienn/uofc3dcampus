@@ -89,8 +89,12 @@ export const SOURCES: Source[] = [
   { id: "busy", group: "daily", files: ["busy.json"], days: 0, run: ["python3 scripts/build_busy.py"], minutes: 20, own: true },
   { id: "analysis", group: "daily", files: ["findings/{walks,rooms-and-seats,courses,growth,access-hours}.json"], days: 0, run: ["python3 scripts/build_analysis.py"], minutes: 30, own: true },
 
-  { id: "places", group: "map", files: ["osm_pois.json", "places.json"], days: 30, run: ["python3 scripts/osm_places.py", "python3 scripts/fetch_places.py"], minutes: 15,
-    reads: (d) => [{ read: credited(d, "places.json").at(-1) }] }, // the newest: the other days are of pages read by hand
+  // the pages people once copied facts out of. One that did not answer, or no longer says what we have, keeps its old day: late after 180
+  { id: "page_facts", group: "map", files: ["page_facts.json", "findings/{units,labs}.json", "parking.json"], days: 7, minutes: 30, mayEmpty: ["now", "since", "gone"],
+    run: ["python3 scripts/fetch_page_facts.py", "python3 scripts/build_units.py", "python3 scripts/fetch_parking.py --offline"],
+    reads: (d) => { const f = d.read("page_facts.json"); return [{ read: f.fetched }, ...[f.pages, f.whole].flatMap((of) => Object.entries<{ read: string }>(of)).map(([url, p]) => ({ of: url, read: p.read, days: 90 }))]; } },
+  { id: "places", group: "map", files: ["osm_pois.json", "places.json"], days: 7, run: ["python3 scripts/osm_places.py", "python3 scripts/fetch_places.py"], minutes: 15,
+    reads: (d) => [{ read: credited(d, "places.json").at(-1) }] }, // the newest: the other days are of the pages in page_facts.json, whose new values it takes
   { id: "map_layers", group: "map", files: ["map_layers.json", "amenities.json", "parking.json", "loops.json"], days: 30, minutes: 15,
     run: ["python3 scripts/fetch_map_layers.py", "python3 scripts/fetch_amenities.py", "python3 scripts/fetch_parking.py", "python3 scripts/build_loops.py"],
     mayEmpty: ["closed"] }, // building sites end
@@ -153,8 +157,6 @@ export function reminders(d: Data, today: string): string[] {
   return [
     // its terms forbid republishing: it is not in git, and the deploy fetches it
     ...(d.has("dining.json") ? old("data/dining.json", d.read("dining.json").fetched, 30, "run python3 scripts/fetch_dining.py") : []),
-    ...old("a page behind data/places.json", credited(d, "places.json")[0], 180, "read the pages again, then set their day in scripts/places_list.py"),
-    ...old("data/parking_manual.json", d.read("parking_manual.json").checked, 180, "read the university's parking pages again, then run python3 scripts/fetch_parking.py"),
     ...(busy && (busy.term !== on.id || busy.credits[0].read !== d.read(`enrolment/${on.id}.json`).from.slice(0, 10)) ? [`data/busy.json is not from the latest enrolment of ${on.name}: run python3 scripts/build_busy.py`] : []),
   ];
 }

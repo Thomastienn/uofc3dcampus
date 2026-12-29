@@ -3,8 +3,8 @@
 import { buildingId } from "../../campus/floors.ts";
 import type { PoiRef } from "../../ui/store.ts";
 
-/** Where some data came from, shown in Settings and on the cards. read: the day it was read (2026-12-11), when recorded. */
-export interface Credit { what: string; source: string; url: string; read?: string }
+/** Where some data came from, shown in Settings and on the cards. read: the day it was read (2026-12-11), when recorded; changed: the day its page was first seen without something we took from it. */
+export interface Credit { what: string; source: string; url: string; read?: string; changed?: string }
 /** data/amenities.json. x, z: world metres; a water point's floorId null = outdoors; allGender room = the space label.
  *  A washroom's source: its credit's `what`; missing in a file cached before it came. */
 export interface Amenities {

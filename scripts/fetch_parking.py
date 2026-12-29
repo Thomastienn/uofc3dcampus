@@ -1,11 +1,12 @@
 """University of Calgary car parks -> data/parking.json: where each lot is, who may park there, what it costs and how many stalls it has.
 
 Usage: python3 scripts/fetch_parking.py
-       python3 scripts/fetch_parking.py --offline   (only the guesses again: stalls, expect and expectRange, from what data/parking.json holds)
+       python3 scripts/fetch_parking.py --offline   (only what the pages say now, data/page_facts.json, and the guesses: stalls, expect and expectRange)
 
 Three sources, kept apart in each lot:
 - attrs: the university's public Parking_Points map layer (data/map_layers.json, scripts/fetch_map_layers.py). Gives the name and the point.
-- kinds: data/parking_manual.json, transcribed by hand from the university's Find Parking and Parking Rates pages (dated there).
+- kinds: data/parking_manual.json, transcribed by hand from the university's Find Parking and Parking Rates pages, with the
+  amounts the pages have now.
 - osm: every OpenStreetMap amenity=parking element with the lot's name (Overpass, read on osmRead), all its tags, and its outline's area in m2.
 
 A lot is every Parking_Points point on the main campus, plus every lot the pages list that OSM maps on the main campus (at: "osm").
@@ -30,6 +31,7 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import polygonize, unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import page_facts  # noqa: E402
 from build_layout import to_world  # noqa: E402  lat/lon -> world metres
 from fetch_amenities import CAMPUS  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
@@ -147,6 +149,25 @@ def kinds_of(name, manual):
     return out
 
 
+def told(manual, facts):
+    """The hand-made file with the amounts its pages have now, and the day both pages were last confirmed."""
+    url = manual["sources"]["rates"]
+
+    def rate(r):
+        amounts = iter([page_facts.now(facts, url, c) or c.text for c in map(page_facts.claim, r["printed"])])
+        return {**r, "text": re.sub(r"\$[\d.]*\d", lambda _: next(amounts), r["text"])}
+
+    pages = [page_facts.seen(facts, u, manual["checked"]) for u in manual["sources"].values()]
+    changed = [p["changed"] for p in pages if "changed" in p]
+    return {**manual, "ratesYear": page_facts.now(facts, url, page_facts.claim(manual["ratesYear"])) or manual["ratesYear"],
+            "rates": [rate(r) for r in manual["rates"]], "checked": min(p["read"] for p in pages), **({"changed": min(changed)} if changed else {})}
+
+
+def rates_credit(manual):
+    return {"what": f"Car park kinds, payment and {manual['ratesYear']} rates", "source": "University of Calgary Parking Services", "url": manual["sources"]["find"],
+            "read": manual["checked"], **({"changed": manual["changed"]} if "changed" in manual else {})}
+
+
 def seen_of(osm, seen):
     """{"cars": n} counted in all of a lot's outlines, or None when one was not counted."""
     counts = [seen.get(e["id"]) for e in osm]
@@ -230,13 +251,20 @@ def write(doc):
     (DATA / "parking.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 
 
+def pages_now():
+    return told(json.loads((DATA / "parking_manual.json").read_text()), page_facts.load())
+
+
 def offline():
-    doc = json.loads((DATA / "parking.json").read_text())
-    write({**doc, "expectMiss": guess(doc["lots"])})
+    doc, manual = json.loads((DATA / "parking.json").read_text()), pages_now()
+    for l in doc["lots"]:
+        l["kinds"] = kinds_of(l["name"], manual)
+    write({**doc, "checked": manual["checked"], "ratesYear": manual["ratesYear"], "expectMiss": guess(doc["lots"]),
+           "credits": [rates_credit(manual) if "Parking Services" in c["source"] else c for c in doc["credits"]]})
 
 
 def main():
-    manual = json.loads((DATA / "parking_manual.json").read_text())
+    manual = pages_now()
     layers = json.loads((DATA / "map_layers.json").read_text())
     points = layers["layers"]["parkingPoints"]
     elements = overpass(f"[out:json][timeout:90];way({CAMPUS});out geom;map_to_area->.c;nwr[amenity=parking](area.c);out geom;"
@@ -249,8 +277,7 @@ def main():
     photos = years + ([seen_doc] if SEEN.exists() else [])
     lots = build(points["features"], manual, parks, grounds, greens, seen_doc["lots"], photos)
     credits = [c for c in layers["credits"] if c["url"] == points["source"]] + [
-        {"what": f"Car park kinds, payment and {manual['ratesYear']} rates, read {manual['checked']}", "source": "University of Calgary Parking Services", "url": manual["sources"]["find"]},
-        OSM_CREDIT, *seen_doc["credits"], *years_credits(years),
+        rates_credit(manual), OSM_CREDIT, *seen_doc["credits"], *years_credits(years),
         {"what": "Term and class dates", "source": "University of Calgary academic calendar (Coursedog)", "url": "https://calendar.ucalgary.ca/"}]
     doc = {"formatVersion": 1, "checked": manual["checked"], "osmRead": date.today().isoformat(), "ratesYear": manual["ratesYear"], "sources": manual["sources"], "credits": credits,
            "publicAfter": manual["publicAfter"]["hour"], "payment": manual["payment"], "photos": photo_list(photos), "terms": terms() or held_terms(), "lots": lots, "expectMiss": guess(lots)}

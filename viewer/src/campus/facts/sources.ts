@@ -17,6 +17,15 @@ export const LIMIT = { hours: 180, sections: 14, dining: 30, dates: 7 };
 export const isOld = (date: string, limit: number, now = new Date()) =>
   now.getTime() - Date.parse(/^\d/.test(date) ? date : `1 ${date} UTC`) > limit * 864e5;
 
-/** "2026-12-10" as "read Dec 10, 2026". */
-export const readOn = (date: string) =>
-  `read ${new Date(`${date}T00:00`).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" })}`;
+/** "2026-12-10" as "Dec 10, 2026". */
+export const dayIn = (date: string) => new Date(`${date}T00:00`).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" });
+
+/** The day a source was read, "2026-12-10" as "read Dec 10, 2026", with its age once that is over two months. */
+export function readOn(date: string, now = new Date()): string {
+  const months = Math.round((now.getTime() - Date.parse(date)) / 864e5 / 30.4);
+  return `read ${dayIn(date)}${isOld(date, 60, now) ? ` (${months < 24 ? `${months} months` : `${Math.floor(months / 12)} years`} ago)` : ""}`;
+}
+
+/** The same for a page we copied facts from. changed: the day it was first seen without one of them, if it was. */
+export const pageRead = ({ read, changed }: { read: string; changed?: string }, now?: Date) =>
+  `${readOn(read, now)}${changed ? ", the page has changed since" : ""}`;

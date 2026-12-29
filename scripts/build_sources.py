@@ -60,7 +60,7 @@ FOUND = {
     "counts": [("trafficcounts", "build_caltracs.py"), ("", "fetch_counts.py")],
     "energy": [("", "fetch_energy_plan.py")],
     "history": [("asc.ucalgary.ca", "fetch_built_history.py"), ("leed", "build_history.py")],
-    "labs": [("", "build_units.py")],
+    "labs": [("", "fetch_page_facts.py")],
     "land": [("landsat", "fetch_landsat.py"), ("", "fetch_hard_surface.py")],
     "people-and-money": [("web.archive.org", "fetch_factbooks.py"), ("", "fetch_university_numbers.py")],
     "planned": [("6933-unw5", "fetch_city_permits.py"), ("", "fetch_capital_projects.py")],
@@ -68,7 +68,7 @@ FOUND = {
     "research": [("open.canada.ca", "fetch_nserc.py"), ("", "fetch_research_totals.py")],
     "safety": [("", "fetch_safety.py")],
     "space": [("", "fetch_factbooks.py")],
-    "units": [("", "build_units.py")],
+    "units": [("", "fetch_page_facts.py")],
     "wildlife": [("", "fetch_environment.py")],
     "works": [("", "fetch_city_permits.py")],
 }
@@ -106,7 +106,7 @@ def credited():
                 url = c["url"].split(" ")[0]
                 osm = url == OSM
                 if path.name == "parking.json":  # the only file with a day per kind of source
-                    read = doc["osmRead"] if osm else doc["checked"] if "Parking Services" in c["source"] else None
+                    read = doc["osmRead"] if osm else c.get("read")
                 else:
                     read = c.get("read") or doc.get("fetched") or (doc.get("fetchedAt") or "")[:10] or None
                 # OSM is read by many scripts on different days: a row for each
@@ -250,11 +250,12 @@ def awards():
 
 
 def work_terms():
-    """The pages the co-op and internship programs were copied out of by hand."""
-    doc, rows = load("work_terms_manual.json"), {}
+    """The pages the co-op and internship programs were copied out of by hand, with the day each was last seen to say the same."""
+    doc, whole, rows = load("work_terms_manual.json"), load("page_facts.json")["whole"], {}
     for p in doc["programs"]:
         for s in p["sources"]:
-            rows.setdefault(s["url"], row(s["source"], s["url"], ["Co-op and internship programs"], "data/work_terms_manual.json", fetched=doc["read"]))
+            rows.setdefault(s["url"], row(s["source"], s["url"], ["Co-op and internship programs"], "data/work_terms_manual.json",
+                                          fetched=max(doc["read"], whole.get(s["url"], {}).get("read", ""))))
     return list(rows.values())
 
 

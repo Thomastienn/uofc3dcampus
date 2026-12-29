@@ -2,7 +2,7 @@
 // the rows for the card's Sources. bake/findings.ts writes the files. Pure, shared by the bake and the app.
 import type { Finding, FindingSource, Method, Spot } from "../../../schema/findings.ts";
 import type { FactSource } from "../campus/facts/sources.ts";
-import { readOn } from "../campus/facts/sources.ts";
+import { pageRead, readOn } from "../campus/facts/sources.ts";
 import { words } from "../map/places/query/match.ts";
 
 /** The link that opens Campus in numbers (ui/App.tsx). */
@@ -90,7 +90,7 @@ export function foundSources(found: Found | null | undefined, places: string[]):
     const s = found!.sources[id], k = [id, f.mark, f.method].join("|");
     if (!s) continue;
     if (!rows.has(k)) rows.set(k, { labels: new Set(), row: {
-      kind: f.mark, source: s.name, url: s.url, date: [s.made, readOn(s.read), s.licence].filter(Boolean).join(" · "),
+      kind: f.mark, source: s.name, url: s.url, date: [s.made, pageRead(s), s.licence].filter(Boolean).join(" · "),
       ...(f.method && found!.methods[f.method] ? { method: found!.methods[f.method] } : {}), ...(f.mark === "unknown" ? { note: "This source does not say." } : {}),
     } });
     rows.get(k)!.labels.add(f.label);

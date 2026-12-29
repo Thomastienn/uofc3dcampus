@@ -8,7 +8,7 @@ import { liveRow, type Live } from "../../libraryhours/place.ts";
 import type { Dining } from "./hours/dining.ts";
 import type { Facts } from "./facts.ts";
 import { capacity, typeLabel, type RoomFacts } from "./roomFacts.ts";
-import { readOn, type FactSource } from "./sources.ts";
+import { pageRead, readOn, type FactSource } from "./sources.ts";
 
 /** Sources no data file credits. */
 export const PLANS: Credit = { what: "Floor plans", source: "University of Calgary", url: "https://ucalgary-gs.maps.arcgis.com" };
@@ -30,7 +30,7 @@ export interface Known {
 
 /** A credit as a row. */
 export const row = (c: Credit, what = c.what, kind: FactSource["kind"] = "fact", note?: string): FactSource =>
-  ({ what, kind, source: c.source, url: c.url, date: c.read ? readOn(c.read) : "read date not recorded", note });
+  ({ what, kind, source: c.source, url: c.url, date: c.read ? pageRead({ read: c.read, changed: c.changed }) : "read date not recorded", note });
 
 /** The building hours list, with the month it was made; undefined without it. */
 export function hoursRow(facts: Facts | null): FactSource | undefined {

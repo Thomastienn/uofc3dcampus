@@ -21,6 +21,7 @@ ARCGIS = "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e
 CSM = "https://cumming.ucalgary.ca"
 DTC = f"{UC}/downtown-campus"
 
+# the day each page was read by hand: only where its count starts, as fetch_page_facts.py reads them all again (places_printed.py: how they word it)
 PAGES_READ = "2026-12-02"
 READ_LATER = {**{k: "2026-12-03" for k in ("gmaps", "printshop", "skate", "commitments")},  # pages added after the first reading
               **{k: "2026-12-18" for k in ("collections", "sensory", "kinstudy", "treadmills")},
@@ -155,7 +156,7 @@ PLACES = [
     food("The Den", "The Den", "", "MH", "01"),
     room("The Black Lounge", "food", "MH", "02", None, "food", ("osm", "n196626183")),
     food("Last Defence Lounge", "Last Defence Lounge (LDL)", "", "MSC", "03"),
-    room("Just Chicken", "food", "MH", "02", "298D", "food", ("map", "Food_Services_Points", "Just Chicken", "")),
+    room("Just Chicken", "food", "MH", "02", "298D", "tenants", ("map", "Food_Services_Points", "Just Chicken", "")),
     # food and coffee elsewhere
     food("Good Earth Coffeehouse", "Good Earth Coffeehouse", "TFDL", "TFDL", "01", "cafe"),
     food("Good Earth Coffeehouse", "Good Earth Coffeehouse", "ICT", "ICT", "01", "cafe"),
@@ -187,9 +188,10 @@ PLACES = [
     # banks and ATMs
     service("RBC On Campus", "Royal Bank of Canada", b="MSC", level="01", room="197", kind="atm"),  # advice space, ATM inside
     service("BMO ATM", "Bank of Montreal", level="01", kind="atm"),  # two points on the map
-    *[room(f"{bank} ATM", "atm", "MH", "02", None, "tenants", ("osm", node))
-      for bank, node in (("RBC", "n12251409187"), ("CIBC", "n12251409195"), ("Scotiabank", "n12251423805"),
-                         ("TD", "n12251423825"))],
+    # the tenants page has RBC only on the 1st floor (RBC On Campus, above); this machine and its floor are OSM's
+    *[room(f"{bank} ATM", "atm", "MH", "02", None, source, ("osm", node))
+      for bank, source, node in (("RBC", "osm", "n12251409187"), ("CIBC", "tenants", "n12251409195"), ("Scotiabank", "tenants", "n12251423805"),
+                                 ("TD", "tenants", "n12251423825"))],
     room("connectFirst Credit Union ATM", "atm", "MH", "02", None, "osm", ("osm", "n12251409182")),
     # gym and recreation
     room("Fitness Centre", "gym", "KNB", "01", "155", "living", ("osm", "n3835030368")),

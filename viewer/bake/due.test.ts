@@ -57,9 +57,15 @@ test("PASS is asked for daily while the next term's schedule may be out", () => 
   assert.equal(of("pass", { "pass.json": { term: "Winter 2027", fetched: "2027-01-04" } }, "2027-01-10").why, undefined);
 });
 
-test("pages read by hand and the dining list are reminders", () => {
-  const files = { "places.json": { credits: [{ read: "2026-06-01" }, { read: "2026-12-20" }, {}] }, "parking_manual.json": { checked: "2026-12-01" }, "dining.json": { fetched: "2026-11-01" } };
-  assert.deepEqual(reminders(data(files), "2026-12-28").map((r) => r.split(" was ")[0]), ["data/dining.json", "a page behind data/places.json"]);
+test("the pages facts were copied from are read weekly, and one not confirmed for half a year is late by name", () => {
+  const files = { "page_facts.json": { fetched: "2026-12-22", pages: { "https://a.ca/": { read: "2026-12-22" }, "https://b.ca/": { read: "2026-07-01" } }, whole: { "https://c.ca/": { read: "2026-12-01" } } } };
+  const on = (today: string) => { const s = of("page_facts", files, today); return [s.why, s.late]; };
+  assert.deepEqual(on("2026-12-28"), ["https://b.ca/: read 180 days ago, limit 90", false]);
+  assert.deepEqual(on("2026-12-29"), ["read 7 days ago, limit 7; https://b.ca/: read 181 days ago, limit 90", true]);
+});
+
+test("the dining list is a reminder", () => {
+  assert.deepEqual(reminders(data({ "dining.json": { fetched: "2026-11-01" } }), "2026-12-28").map((r) => r.split(" was ")[0]), ["data/dining.json"]);
 });
 
 test("the table names no term, its needs come first in the same group, and its scripts are there", () => {

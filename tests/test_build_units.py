@@ -1,8 +1,10 @@
+import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from build_units import gone, page_text, places, said_once  # noqa: E402
+import build_units  # noqa: E402
+from build_units import places, said_once  # noqa: E402
 
 PLANS = {"SB": {"33", "605"}}
 CHEM = {"name": "Chemistry, department office", "building": "SB", "rooms": ["605"], "hours": "Monday to Friday 8:30am - 12:00pm and 1:00pm - 4:30pm", "url": "https://x.ucalgary.ca/chem"}
@@ -29,8 +31,20 @@ def test_a_room_joins_the_plan_without_its_leading_zero_and_a_missing_one_stays_
     assert told([NMR], "SB 33")["instruments"] == "NMR"
 
 
-def test_check_finds_what_a_page_no_longer_says():
-    page = page_text("<p>Science B 605</p><p>Monday to Friday</p><p>8:30am -12:00pm and 1:00pm - 4:30pm</p>")
-    assert gone(CHEM, page) == []
-    assert gone({**CHEM, "rooms": ["60"]}, page) == ["60"]
-    assert gone({**CHEM, "hours": "Monday to Friday 9am - 5pm"}, page) == ["Monday to Friday 9am - 5pm"]
+def test_a_room_that_changed_on_its_page_reaches_the_file_with_its_day(tmp_path, monkeypatch):
+    (tmp_path / "findings").mkdir()
+    (tmp_path / "manual.json").write_text(json.dumps({"read": "2026-12-21", "units": [CHEM, PHYS], "labs": [NMR]}))
+    (tmp_path / "facts.json").write_text(json.dumps({"pages": {
+        CHEM["url"]: {"read": "2027-01-05", "claims": {"SB 605": {"now": "710", "since": "2027-01-05"}}},
+        NMR["url"]: {"read": "2026-12-29", "claims": {"SB 033": {"now": "34"}, "SB 032": {"gone": "2027-01-05"}}}}}))
+    monkeypatch.setattr(build_units, "MANUAL", tmp_path / "manual.json")
+    monkeypatch.setattr(build_units.page_facts, "OUT", tmp_path / "facts.json")
+    monkeypatch.setattr(build_units.plan_rooms, "plans", lambda: {"SB": {"33", "34", "605", "710"}})
+    monkeypatch.setattr(build_units.findings, "DATA", tmp_path)
+    monkeypatch.setattr(build_units.findings, "buildings", lambda: {"SB"})
+    build_units.main()
+    units, labs = (json.loads((tmp_path / "findings" / f"{t}.json").read_text()) for t in ("units", "labs"))
+    assert units["places"]["SB 710"][0]["value"] == CHEM["name"] and units["places"]["SB 605"][0]["value"] == PHYS["name"]
+    assert {s["url"]: s["read"] for s in units["sources"].values()} == {CHEM["url"]: "2027-01-05", PHYS["url"]: "2026-12-21"}
+    assert {f["key"]: f["value"] for f in labs["places"]["SB 34"]}["instruments"] == "NMR"
+    assert [(s["read"], s["changed"]) for s in labs["sources"].values()] == [("2026-12-29", "2027-01-05")]
