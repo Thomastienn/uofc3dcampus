@@ -133,7 +133,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                   {asked && <Text type="supporting">{asked}</Text>}
                 </VStack>
                 {/* keyed so a long list closes on the next pick */}
-                <Sections key={code + term.id} sections={sections} where={where} cleared={term.cleared} today={today} offices={offices} onRoom={onRoom} />
+                <Sections key={code + term.id} sections={sections} where={where} cleared={term.cleared} today={today} offices={offices} />
                 {deadline && (
                   <HStack gap={3} vAlign="center">
                     <Disc icon={CalendarClock} hue="red" />
