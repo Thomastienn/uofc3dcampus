@@ -2,7 +2,7 @@
  "formatVersion": 1,
  "name": "City of Calgary, Impervious Surface 1995 to 2023",
  "licence": "City of Calgary Open Data Terms of Use (https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa)",
- "note": "every polygon of the seven surveys that touches those parcels, all its fields and its area on them, without its shape. totals: m2 by group (GROUPS) for each area of land_area.py. redrawn: ground that stopped or started being drawn as hard from one survey to the next.",
+ "note": "every polygon of the surveys that touches those parcels, all its fields and its area on them, without its shape. totals: m2 by group (GROUPS) for each area of land_area.py. redrawn: ground that stopped or started being drawn as hard from one survey to the next.",
  "areaM2": {
   "campus": 1006996,
   "without 3820 24 AV NW": 935377,
@@ -14,7 +14,7 @@
  "surveys": {
   "1995": {
    "source": "https://data.calgary.ca/d/tyq3-sd7v",
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "polygonsOnCampus": 523,
    "totals": {
     "campus": {
@@ -71,7 +71,7 @@
   },
   "2010": {
    "source": "https://data.calgary.ca/d/m9hp-7qj2",
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "polygonsOnCampus": 740,
    "totals": {
     "campus": {
@@ -132,7 +132,7 @@
   },
   "2014": {
    "source": "https://data.calgary.ca/d/bz9r-sbk8",
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "polygonsOnCampus": 585,
    "totals": {
     "campus": {
@@ -193,7 +193,7 @@
   },
   "2016": {
    "source": "https://data.calgary.ca/d/iqki-fcm6",
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "polygonsOnCampus": 624,
    "totals": {
     "campus": {
@@ -254,7 +254,7 @@
   },
   "2018": {
    "source": "https://data.calgary.ca/d/i9mt-qafb",
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "polygonsOnCampus": 712,
    "totals": {
     "campus": {
@@ -315,7 +315,7 @@
   },
   "2021": {
    "source": "https://data.calgary.ca/d/rgsu-3v7u",
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "polygonsOnCampus": 722,
    "totals": {
     "campus": {
@@ -376,7 +376,7 @@
   },
   "2023": {
    "source": "https://data.calgary.ca/d/7yr5-d2ns",
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "polygonsOnCampus": 816,
    "totals": {
     "campus": {

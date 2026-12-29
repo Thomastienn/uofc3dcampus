@@ -14,42 +14,42 @@
    "name": "City of Calgary, Traffic Volumes",
    "url": "https://data.calgary.ca/browse?q=traffic+volumes",
    "licence": "Open Government Licence - City of Calgary",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "Yearly, 2016 to 2024 without 2020 and 2021"
   },
   "bikefoot": {
    "name": "City of Calgary, Bicycle and Pedestrian Counts",
    "url": "https://data.calgary.ca/d/ybd2-54bg",
    "licence": "Open Government Licence - City of Calgary",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "2013 to 2016"
   },
   "licences": {
    "name": "City of Calgary, Business Licences",
    "url": "https://data.calgary.ca/d/vdjc-pybd",
    "licence": "Open Government Licence - City of Calgary",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "Updated daily"
   },
   "oval0": {
    "name": "Olympic Oval annual report 2023/24",
    "url": "https://oval.ucalgary.ca/about/37-years-excellence/ar2024",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "2023/24"
   },
   "oval1": {
    "name": "Olympic Oval annual report 2024/25",
    "url": "https://oval.ucalgary.ca/ar2425",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "2024/25"
   },
   "oval2": {
    "name": "Olympic Oval annual report 2025/26",
    "url": "https://oval.ucalgary.ca/ar2526",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "2025/26"
   }
  },
@@ -75,7 +75,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21"
+    "asOf": "2026-12-28"
    },
    {
     "key": "newest-licences",
@@ -85,7 +85,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21",
+    "asOf": "2026-12-28",
     "method": "opening"
    }
   ],
@@ -98,7 +98,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21"
+    "asOf": "2026-12-28"
    },
    {
     "key": "newest-licences",
@@ -108,7 +108,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21",
+    "asOf": "2026-12-28",
     "method": "opening"
    }
   ],
@@ -121,7 +121,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21"
+    "asOf": "2026-12-28"
    },
    {
     "key": "newest-licences",
@@ -131,7 +131,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21",
+    "asOf": "2026-12-28",
     "method": "opening"
    }
   ],
@@ -144,7 +144,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21"
+    "asOf": "2026-12-28"
    },
    {
     "key": "newest-licences",
@@ -154,7 +154,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21",
+    "asOf": "2026-12-28",
     "method": "opening"
    }
   ],
@@ -167,7 +167,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21"
+    "asOf": "2026-12-28"
    },
    {
     "key": "newest-licences",
@@ -177,7 +177,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21",
+    "asOf": "2026-12-28",
     "method": "opening"
    }
   ],
@@ -286,7 +286,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21"
+    "asOf": "2026-12-28"
    },
    {
     "key": "newest-licences",
@@ -296,7 +296,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21",
+    "asOf": "2026-12-28",
     "method": "opening"
    }
   ],
@@ -309,7 +309,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21"
+    "asOf": "2026-12-28"
    },
    {
     "key": "newest-licences",
@@ -319,7 +319,7 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21",
+    "asOf": "2026-12-28",
     "method": "opening"
    }
   ],
@@ -332,17 +332,17 @@
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21"
+    "asOf": "2026-12-28"
    },
    {
     "key": "licences-by-year",
     "label": "Today's shops, by the year their licence was first issued",
-    "value": "2 in 2026, up to 2026-12-21",
+    "value": "2 in 2026, up to 2026-12-28",
     "mark": "signal",
     "sources": [
      "licences"
     ],
-    "asOf": "2026-12-21",
+    "asOf": "2026-12-28",
     "method": "opening",
     "series": [
      {

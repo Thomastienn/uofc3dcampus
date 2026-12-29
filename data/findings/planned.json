@@ -7,35 +7,35 @@
    "name": "University of Calgary, Management Discussion and Analysis 2023",
    "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2023-mda.pdf",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "Year ended March 31, 2023"
   },
   "report-2026": {
    "name": "University of Calgary, Management Discussion and Analysis 2026",
    "url": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-2026-mda.pdf",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "Year ended March 31, 2026"
   },
   "alberta": {
    "name": "Alberta Major Projects",
    "url": "https://majorprojects.alberta.ca/",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": null
   },
   "development": {
    "name": "City of Calgary, development permits",
    "url": "https://data.calgary.ca/d/6933-unw5",
    "licence": "Open Government Licence - City of Calgary",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": null
   },
   "board": {
    "name": "University of Calgary, Board of Governors open minutes",
    "url": "https://www.ucalgary.ca/secretariat/board-governors/board-governors-open-minutes",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": null
   },
   "plan-2019": {
@@ -442,7 +442,7 @@
    {
     "key": "science-hub-permit",
     "label": "Multidisciplinary Science Hub, City development permit",
-    "value": "On hold",
+    "value": "In Circulation",
     "mark": "fact",
     "sources": [
      "development"
@@ -527,6 +527,7 @@
     "sources": [
      "page-science-hub"
     ],
+    "asOf": "2026-12-21",
     "note": "Building 190, in design. Contractor EllisDon, architect Perkins&Will."
    },
    {
@@ -537,6 +538,7 @@
     "sources": [
      "page-taylor-kinesiology"
     ],
+    "asOf": "2026-12-21",
     "note": "At 375 Collegiate Boulevard. Contractor CANA, architect GEC. Alberta's list ends the project in 2027."
    },
    {

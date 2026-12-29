@@ -1,7 +1,7 @@
 {
 "formatVersion": 1,
 "source": "The City of Calgary, Open Calgary",
-"read": "2026-12-21",
+"read": "2026-12-28",
 "sets": {
 "building": {
 "name": "Building permits",
@@ -22523,7 +22523,7 @@
 "permitteddiscretionary": "Development Liaison",
 "landusedistrict": "S-CI",
 "landusedistrictdescription": "Special Purpose - Community Institution",
-"statuscurrent": "Hold",
+"statuscurrent": "In Circulation",
 "applieddate": "2026-09-01T00:00:00.000",
 "communitycode": "UNI",
 "communityname": "UNIVERSITY HEIGHTS",
@@ -29103,7 +29103,7 @@
 "originaladdress": "844 CAMPUS PL NW",
 "statuscurrent": "Issued Permit",
 "issued": "2026-10-13",
-"completed": null,
+"completed": "2026-12-21",
 "codes": [
 "ES"
 ],
@@ -32784,9 +32784,9 @@
 "permitnum": "MP2026-03677",
 "trade": "heating",
 "originaladdress": "731 CAMPUS PL NW",
-"statuscurrent": "Issued Permit",
+"statuscurrent": "Completed",
 "issued": "2026-05-22",
-"completed": null,
+"completed": "2026-12-21",
 "codes": [
 "SA"
 ],

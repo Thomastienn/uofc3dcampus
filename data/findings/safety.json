@@ -7,14 +7,14 @@
    "name": "University of Calgary Campus Security, AED locations",
    "url": "https://www.ucalgary.ca/risk/campus-security/your-safety/know-your-campus/automated-external-defibrillator",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "Page last changed 2026-11-19 by the site map; its own tag says 2023-02-16"
   },
   "phones": {
    "name": "University of Calgary Campus Security, Help Phones",
    "url": "https://www.ucalgary.ca/risk/campus-security/your-safety/know-your-campus/help-phones",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "Page last changed 2020-10-22 by the site map; its own tag says 2023-02-16"
   },
   "safewalk": {
@@ -28,21 +28,21 @@
    "name": "University of Calgary Emergency Management, Assembly Points and Evacuation Maps",
    "url": "https://www.ucalgary.ca/risk/emergency-management/drills/assembly-points-and-evacuation-maps",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "Lists the September 2026 drills"
   },
   "doors": {
    "name": "UCalgary Map For All, Exterior_Door layer",
    "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/Exterior_Door/FeatureServer/1",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "Surveyed February to April 2024"
   },
   "washrooms": {
    "name": "UCalgary Map For All, Washrooms layer",
    "url": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/Washrooms/FeatureServer/0",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": null
   }
  },
@@ -1671,7 +1671,73 @@
     "note": "The map gives one answer for 4 washrooms here."
    }
   ],
+  "MTH 121W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   }
+  ],
+  "MTH 123W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "No",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 2 washrooms here."
+   }
+  ],
   "MTH 212W": [
+   {
+    "key": "washroom-accessible",
+    "label": "Accessible washroom",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 4 washrooms here."
+   },
+   {
+    "key": "washroom-baby-change",
+    "label": "Baby change table",
+    "value": "Yes",
+    "mark": "fact",
+    "sources": [
+     "washrooms"
+    ],
+    "note": "The map gives one answer for 4 washrooms here."
+   }
+  ],
+  "MTH 312W": [
    {
     "key": "washroom-accessible",
     "label": "Accessible washroom",
@@ -3420,9 +3486,10 @@
   {
    "id": "aed-056",
    "kind": "aed",
-   "name": "AED, Mathison Hall",
+   "name": "AED, Mathison Hall, room 312W",
    "building": "MTH",
    "floor": "MTH/F3",
+   "room": "312W",
    "findings": [
     {
      "key": "where",
@@ -3432,8 +3499,7 @@
      "sources": [
       "aeds"
      ],
-     "asOf": "2026-11-19",
-     "note": "Room 312W is not on our plan."
+     "asOf": "2026-11-19"
     }
    ]
   },

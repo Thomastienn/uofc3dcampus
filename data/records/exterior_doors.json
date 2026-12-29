@@ -1,6 +1,6 @@
 {
  "source": "https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/Exterior_Door/FeatureServer/1",
- "read": "2026-12-21",
+ "read": "2026-12-28",
  "note": "In_Working_Order is what the survey saw in 2024, not today's state.",
  "rows": [
   {

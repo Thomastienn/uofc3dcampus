@@ -1,6 +1,6 @@
 {
  "source": "https://data.calgary.ca/d/ybd2-54bg",
- "read": "2026-12-21",
+ "read": "2026-12-28",
  "note": "One count a year; the City does not say which hours.",
  "rows": [
   {"year": "2016", "index": "10", "month": "Sept", "node": "61000042", "count_location": "University LRT Bridge over Crowchild Tr N.W.", "quadrant": "NW", "pedestrian": "9446", "cyclist": "225", "female": "42", "per_female": "18.6666666666667", "male": "183", "per_male": "81.3333333333333", "helmet": "143", "per_helmet": "63.5555555555556", "no_helmet": "82", "per_no_helmet": "36.4444444444444", "under_18": "7", "per_under_18": "3.11111111111111", "age18to65": "218", "per_18to65": "96.8888888888889", "over_65": "0", "per_over65": "0", "location": {"latitude": "51.0801883240437", "longitude": "-114.123010581976"}},
