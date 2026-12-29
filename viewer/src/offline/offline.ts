@@ -3,13 +3,13 @@
 
 import { ui, type UIState } from "../ui/store";
 import { cacheName, MANIFEST, rest, stats, type Manifest } from "./files";
-import { closed, idle, mayTake } from "./take";
+import { AWAY, closed, idle, mayTake, onTime } from "./take";
 
 const set = (p: Partial<UIState["offline"]>) => ui.set({ offline: { ...ui.get().offline, ...p } });
 const sw = "serviceWorker" in navigator ? navigator.serviceWorker : null;
 let reg: ServiceWorkerRegistration | undefined;
-/** The page was used since it last came on screen, at `since` (ms after it opened): its own search takes text before this code runs (first/boot.ts). */
-let touched = !!navigator.userActivation?.hasBeenActive, since = 0;
+/** touched: used since it last came on screen (its own search takes text before this code runs, first/boot.ts); back: it has come back on screen; left: when it went out of sight. */
+let touched = !!navigator.userActivation?.hasBeenActive, back = false, left = Date.now();
 
 /** The build in use: its manifest and cache, or null before the worker controls the page. */
 async function active(): Promise<{ m: Manifest; cache: Cache; saved: string[] } | null> {
@@ -58,14 +58,20 @@ export async function clearAll() {
   location.reload();
 }
 
-/** Keeps the page on the newest build: looks for one when the page comes or goes and every hour, and reloads into it when mayTake() says so.
- *  Else the build waits, and is what the next visit opens. */
+const HOUR = 3600_000;
+/** The build this page runs: the worker opened it into the newest there is (sw.ts), so it can be newer than the worker. */
+const version = () => fetch(MANIFEST).then((r) => r.json()).then((m: Manifest) => m.version, () => null);
+let build: Promise<string | null> | undefined;
+
+/** Keeps a page that stays open on the newest build: looks for one when it comes or goes and every hour, and reloads into it when mayTake() says so:
+ *  never while it is in use, so that nobody loads the app twice. */
 function keepNew(r: ServiceWorkerRegistration) {
-  const HOUR = 3600_000;
   let looked = Date.now();
-  const take = () => {
-    if (!r.waiting || !sw!.controller || !mayTake({ hidden: document.hidden, idle: idle(history.state?.layers, ui.get()), touched, shown: performance.now() - since, opened: since === 0 })) return;
-    if (document.hidden && (touched || since)) history.replaceState(history.state, "", closed(location.href));
+  const take = (away = document.hidden ? Date.now() - left : 0) => {
+    if (!r.waiting || !sw!.controller) return;
+    void build?.then((v) => r.waiting?.postMessage(v)); // the worker of the build this page runs takes over with no reload
+    if (!mayTake({ away, idle: idle(history.state?.layers, ui.get()), touched, opened: !back })) return;
+    if (touched || back) history.replaceState(history.state, "", closed(location.href));
     r.waiting.postMessage("skipWaiting");
   };
   const look = () => {
@@ -73,16 +79,22 @@ function keepNew(r: ServiceWorkerRegistration) {
     looked = Date.now();
     r.update().catch(() => {}); // no network: asked again in an hour
   };
-  const watch = () => r.installing?.addEventListener("statechange", take);
+  const watch = () => r.installing?.addEventListener("statechange", () => take());
   watch();
   r.addEventListener("updatefound", watch);
-  document.addEventListener("visibilitychange", () => (take(), look()));
+  const later = () => setTimeout(() => onTime(Date.now() - left) && take(), AWAY + 100);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) later();
+    else if (Date.now() - left > HOUR) take(Date.now() - left); // back to a page a phone kept asleep: like opening it
+    look();
+  });
   setInterval(look, HOUR);
+  if (document.hidden) later();
   take();
 }
 
 /** loaded: the campus is in. A first visit's worker starts after it, as its install downloads the whole shell over the line the page is loading
- *  on. A later visit loads from the cache, so it looks for a new build at once, and mostly has it before the map shows. */
+ *  on. A later visit loads from the cache, so it looks for a new build at once, for the next one. */
 export function startOffline(loaded: Promise<unknown>) {
   const net = () => (set({ online: navigator.onLine }), refresh());
   addEventListener("online", net);
@@ -92,13 +104,18 @@ export function startOffline(loaded: Promise<unknown>) {
   if (!sw || import.meta.env.DEV) return;
   performance.setResourceTimingBufferSize(5000); // the first visit's fetches, saved once the worker takes over
   let first = !sw.controller;
-  sw.addEventListener("controllerchange", () => {
-    if (!first) return location.reload(); // at once, even if just touched: the old build's files are gone, so a panel not opened yet would not open
+  if (!first) build = version();
+  sw.addEventListener("controllerchange", async () => {
+    if (!first) {
+      const now = await version();
+      return now && now === (await build) ? refresh() : location.reload(); // at once, even if just touched: the old build's files are gone, so a panel not opened yet would not open
+    }
     first = false;
+    build = version();
     void saveLoaded();
   });
   for (const e of ["pointerdown", "keydown", "wheel"]) addEventListener(e, () => (touched = true), { capture: true, passive: true });
-  document.addEventListener("visibilitychange", () => document.hidden || ((touched = false), (since = performance.now())));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) left = Date.now(); else { touched = false; back = true; } });
   void (first ? loaded : Promise.resolve()).then(() => sw.register("/sw.js")).then((r) => {
     reg = r;
     keepNew(r);

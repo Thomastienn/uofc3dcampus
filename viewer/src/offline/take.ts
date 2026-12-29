@@ -6,15 +6,20 @@ export const idle = (layers: number | undefined, { gps, mapMode, year, offline }
 
 /** What a page is doing when a newer build is saved and ready. */
 export interface Now {
-  hidden: boolean;
+  /** How long it has been out of sight, in ms: 0 on screen. */
+  away: number;
   /** Nothing is open or running that a reload would lose. */
   idle: boolean;
-  /** Since the page last came on screen: used at all, and how long ago that was in ms. */
+  /** Used at all since it last came on screen. */
   touched: boolean;
-  shown: number;
-  /** It has been on screen since it opened, so its address still opens the same thing. */
+  /** It has not come back on screen since it opened, so its address still opens the same thing. */
   opened: boolean;
 }
+
+/** Out of sight for this long, a person is not just answering a message. */
+export const AWAY = 60_000;
+/** The timer set for then ran in time. A late one ran in a page the phone had put to sleep, so the person is coming back to it. */
+export const onTime = (away: number) => away < AWAY + 10_000;
 
 /** The address without what a link opened, for a page where it has been closed since: a reload would open it again. */
 export function closed(href: string) {
@@ -23,6 +28,5 @@ export function closed(href: string) {
   return u.href;
 }
 
-/** May the page reload into the new build by itself? Unseen, or before the person has started: never under their hands. */
-export const mayTake = ({ hidden, idle, touched, shown, opened }: Now) =>
-  hidden ? idle || (opened && !touched) : !touched && shown < 15_000 && (idle || opened);
+/** May the page reload into the new build by itself? Only after long out of sight: else the person waits for the app twice. */
+export const mayTake = ({ away, idle, touched, opened }: Now) => away >= AWAY && (idle || (opened && !touched));
