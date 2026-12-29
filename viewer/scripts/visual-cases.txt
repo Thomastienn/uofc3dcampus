@@ -151,3 +151,4 @@ room-CHE12-high ?explore&place=CHE+12&quality=high&time=13:00&date=07-15&weather
 room-MS205-high ?explore&place=MS+205&quality=high&time=13:00&date=07-15&weather=20 the same guess as every other room; grey walls, brick at the back and on the left, pale vinyl, black chairs
 room-SB146-high ?explore&place=SB+146&quality=high&time=13:00&date=07-15&weather=20 the same; green side walls
 hall-MSC-high ?explore=MSC&quality=high&time=13:00&date=07-15&weather=20 the hall was flat beside the outdoors; soft shade in the corners, floors that shine
+closed-doors ?shot&quality=high&off=labels&time=13:00&date=12-28&weather=20#cam=-106,-216,30,16,0 closed for the holidays: grey roll-down shutters stood in front of the modelled doors of ENG and ENA, one beside its door and higher; only the modelled doors show
