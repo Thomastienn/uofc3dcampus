@@ -5,7 +5,7 @@ import { carve } from "../../explore/indoor/carve";
 import type { join, Opened } from "../../explore/indoor/floor";
 import type { Opening } from "../../explore/indoor/walking/partitions";
 import { toGpu } from "../../explore/indoor/toGpu";
-import { disposeFinishes } from "../../explore/indoor/surfaces/textures/finishes";
+import { disposeFinishes, finishOf } from "../../explore/indoor/surfaces/textures/finishes";
 import { rise, storeys } from "../../explore/links/passage";
 import { interiors, type Access, type Parts } from "../../explore/loading/interiors";
 import { doorHalf } from "../../interior/planProps/props";
@@ -25,10 +25,10 @@ export function passed(nodes: NavNode[]): (Opening & { floor: string })[] {
 }
 
 /** `changed`: other floors are drawn than before. */
-export function walkInside(st: Stage, access: Omit<Access, "ready">, changed: () => void) {
+export function walkInside(st: Stage, access: Omit<Access, "ready" | "finish">, changed: () => void) {
   const { campus } = access;
   let doors: Door[] | null = null;
-  const rooms = interiors({ ...access, ready: toGpu(st) }, () => doors ?? []);
+  const rooms = interiors({ ...access, ready: toGpu(st), finish: () => finishOf(st.graphics()) }, () => doors ?? []);
   let on = "", ahead = "", token = 0;
   let floor: Opened | null = null, beside: Opened | null = null, link: ReturnType<typeof join> | null = null;
   let ground: boolean | null = null; // its visibility before the walk went indoors
@@ -57,8 +57,10 @@ export function walkInside(st: Stage, access: Omit<Access, "ready">, changed: ()
     changed();
   }
 
-  /** Draw floor `id` ("" outdoors) and load `next`, the floor the route reaches soon, ahead of it. */
+  /** Draw floor `id` ("" outdoors) and load `next`, the floor the route reaches soon, ahead of it. Drawn again when the graphics setting
+   * asks for another finish. */
   async function show(id: string, next: string, nodes: NavNode[]) {
+    if (floor && floor.finish !== finishOf(st.graphics())) on = ahead = "", drop(), token++, settle();
     if (id === on && next === ahead) return;
     const mine = ++token, moved = id !== on;
     on = id;
@@ -106,8 +108,8 @@ export function walkInside(st: Stage, access: Omit<Access, "ready">, changed: ()
     slope: (id: string, x: number, z: number) => rise((doors ?? []).flatMap((d) => (d.floor === id && d.way ? [d.way] : [])), { x, z }),
     /** The building drawn beside the walker's, "" for none. */
     get beside() { return beside?.b.id ?? ""; },
-    /** The lower the sun, the more the rooms' lamps make up for it (explore/explore.ts). */
-    light() { roomLight.value = floor ? Math.max(0, 1 - st.sun.intensity / (st.graphics().lighting ? 3.3 : 1.6)) : 0; },
+    /** Light the props by the rooms' lamps. */
+    light() { roomLight.value = +!!floor; },
     /** Back to the map's plain floors. */
     leave() {
       token++;

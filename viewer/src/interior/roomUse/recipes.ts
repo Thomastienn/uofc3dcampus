@@ -4,6 +4,8 @@
 // from photos, nothing measured). Add a use: a Rows spec (rows.ts lays it out) or a layout in roomUse.ts' LAYOUTS, pieces
 // before the seats in its FIXTURES, and a RECIPES entry.
 
+import type { Look } from "./looks.ts";
+
 /** One room of local/astra/rooms.json; the fields after cap only for Classroom Search Tool rooms. */
 export interface RoomUse {
   use: string;
@@ -18,6 +20,8 @@ export interface RoomUse {
   desks?: number;
   boards?: number;
   screens?: number;
+  /** What photos of it show. */
+  look?: Look;
 }
 
 /** Straight rows facing the front wall. Sizes in metres, models' footprints from the model contract (local/astra/PLAN.md). */
@@ -60,12 +64,14 @@ export const DRAFTING: Rows = { desk: { model: "rm_drafting", w: 1.2, d: 0.8 }, 
 export const EASELS: Rows = { desk: null, seat: "rm_easel", size: { w: 0.7, d: 0.7 }, pitch: 1.6, group: 4, aisle: 1.2, row: 1.8, front: 2.0 };
 
 /** Layout names roomUse.ts knows, tried in order: the first that seats most of the capacity wins. */
-export type LayoutName = "tables" | "counters" | "exam" | "tablet" | "chairs" | "boardroom" | "u" | "benches" | "islands" | "pc" | "mm"
+export type LayoutName = "tables" | "counters" | "exam" | "tablet" | "chairs" | "boardroom" | "u" | "pods" | "benches" | "islands" | "pc" | "mm"
   | "practice" | "ensemble" | "choir" | "easels" | "drafting";
 /** Pieces placed before the seats (roomUse.ts FIXTURES). */
 export type FixtureName = "stations" | "hoods" | "instructor" | "music" | "dance" | "layout";
 export interface Plan {
   layouts: LayoutName[];
+  /** The one photos of the room show, taken before those. */
+  seen?: LayoutName;
   fixture?: FixtureName;
   screens: number;
   boards: number;
@@ -123,5 +129,8 @@ const RECIPES: Record<string, (r: RoomUse) => Plan | null> = {
 /** The plan for a room, or null: no recipe for its use, or no seats. */
 export function plan(r: RoomUse | undefined): Plan | null {
   if (!r || r.cap < 1) return null;
-  return RECIPES[r.use]?.(r) ?? null;
+  const p = RECIPES[r.use]?.(r) ?? null, { layout, boards } = r.look ?? {};
+  if (!p || !r.look) return p;
+  const seen = layout === "rows" ? byDesk(r) : layout === "tiered" ? undefined : layout;
+  return { ...p, seen, boards: boards === "none" ? 0 : p.boards };
 }

@@ -36,6 +36,26 @@ export function boardroom(f: Frame, cap: number, fits: Fits): Seat[] {
   return seats;
 }
 
+const POD = { u: 3.4, v: 2.9 }; // m, from one group of tables to the next
+/** Groups of two training tables back to back, two chairs on each long side and one at each end, from the front row's middle out. */
+export function pods(f: Frame, _cap: number, fits: Fits): Seat[] {
+  const nu = Math.floor((f.w - 2 * WALL + POD.u - TABLE.w) / POD.u), nv = Math.floor((f.d - OPEN - WALL + POD.v - 2 * TABLE.d) / POD.v), seats: Seat[] = [];
+  for (let j = 0; j < nv; j++) {
+    const v = f.d / 2 - OPEN - TABLE.d - j * POD.v;
+    for (const i of Array.from({ length: nu }, (_, k) => k - (nu - 1) / 2).sort((a, b) => Math.abs(a) - Math.abs(b))) {
+      const mid = i * POD.u, desks = [1, -1].map((s): Piece => ({ model: "rm_table2", r: rect(f, mid, v + s * TABLE.d / 2, TABLE.w, TABLE.d, s > 0 ? Math.PI : 0), step: TABLE.w }));
+      if (!desks.every((d) => fits(d.r, false))) continue;
+      const chair = (cu: number, cv: number, turn: number, desk: Piece) => {
+        const c = rect(f, cu, cv, CHAIR.w, CHAIR.d, turn);
+        if (fits(c)) seats.push({ chair: { model: "rm_chair", r: c, step: TABLE.w / 2 }, desk });
+      };
+      for (const [k, s] of [1, -1].entries()) for (const du of [-0.375, 0.375]) chair(mid + du, v + s * (TABLE.d + OUT), s > 0 ? Math.PI : 0, desks[k]);
+      for (const [k, s] of [1, -1].entries()) chair(mid + s * (TABLE.w / 2 + OUT), v, -s * Math.PI / 2, desks[k]);
+    }
+  }
+  return seats;
+}
+
 /** Training tables across the back and down both sides, chairs on the outside facing in, open toward the front wall:
  * the back first from the centre out, then the sides from the back. */
 export function u(f: Frame, _cap: number, fits: Fits): Seat[] {

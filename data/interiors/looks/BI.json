@@ -1,0 +1,128 @@
+{
+ "186": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#e6e4df"
+   },
+   "left": {
+    "kind": "paint",
+    "color": "#a8332f"
+   }
+  },
+  "floor": {
+   "kind": "vinyl",
+   "color": "#918e89"
+  },
+  "ceiling": {
+   "kind": "open",
+   "color": "#d4d2ce"
+  },
+  "table": "#cfcdca",
+  "chair": "#a82c30",
+  "boards": "white",
+  "lamps": "strips",
+  "layout": "pods",
+  "windows": [
+   "back"
+  ],
+  "doors": [
+   "front",
+   "back"
+  ],
+  "photos": [
+   "BI_186_3.jpg",
+   "BI_186_4.jpg"
+  ],
+  "sure": "high",
+  "note": "front taken as the long wall with whiteboards and projector screen, red wall with displays on the left"
+ },
+ "542": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#dcd7ca"
+   }
+  },
+  "floor": {
+   "kind": "carpet",
+   "color": "#8e6e58"
+  },
+  "ceiling": {
+   "kind": "smooth",
+   "color": "#dad7ce"
+  },
+  "table": "#c6b296",
+  "chair": "#35191b",
+  "boards": "white",
+  "lamps": "panels",
+  "layout": "u",
+  "windows": [],
+  "doors": [
+   "back"
+  ],
+  "photos": [
+   "BI_542_2.jpg",
+   "BI_542_3.jpg"
+  ],
+  "sure": "high",
+  "note": "front taken as the fixed whiteboard wall; outer tables dark wood (#5c473b)"
+ },
+ "561": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#ddd5bc"
+   }
+  },
+  "floor": {
+   "kind": "carpet",
+   "color": "#6c6462"
+  },
+  "ceiling": {
+   "kind": "tiles",
+   "color": "#d8d2bc"
+  },
+  "table": "#cfcab2",
+  "chair": "#c4321a",
+  "boards": "white",
+  "lamps": "panels",
+  "layout": "tiered",
+  "photos": [
+   "BI_561_2.jpg",
+   "BI_561_3.jpg"
+  ],
+  "sure": "high",
+  "note": "blue acoustic panels on the walls, dark red bulkheads"
+ },
+ "587": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#d8d6d0"
+   }
+  },
+  "floor": {
+   "kind": "carpet",
+   "color": "#948f8a"
+  },
+  "ceiling": {
+   "kind": "slats",
+   "color": "#c6bfae"
+  },
+  "table": "#dadcdc",
+  "chair": "#66462a",
+  "lamps": "panels",
+  "layout": "tiered",
+  "doors": [
+   "back"
+  ],
+  "photos": [
+   "BI_587_2.jpg",
+   "BI_587_3.jpg",
+   "BI_587_4.jpg"
+  ],
+  "sure": "high",
+  "note": "round room; grey-blue fabric panels (#959ca2) around the curved walls"
+ }
+}

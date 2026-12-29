@@ -27,6 +27,7 @@ export function post(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
     },
     clip: (r: number) => ((clipped = r), rich?.clip(r)),
     keep: (lit: boolean, slowable: boolean) => rich?.keep(lit, slowable),
+    indoors: (on: boolean) => rich?.indoors(on),
     sent: () => rich?.sent(),
     busy: () => !!rich?.busy(),
     invalidate: () => rich?.invalidate(),

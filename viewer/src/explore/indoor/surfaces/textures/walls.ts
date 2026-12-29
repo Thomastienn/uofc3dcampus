@@ -1,21 +1,27 @@
-// The wall texture of a building: a row for each kind of space, one bay wide and a storey high.
+// The wall texture of a building: a row for each kind of space, one bay wide and a storey high; and that of the rooms known from
+// photos: a row for each kind of wall, near white, to take the colour of any of them.
 import { SHELL_H } from "../../../../campus/building.ts";
+import type { WallKind } from "../../../../interior/roomUse/looks.ts";
 import { chance, finish, paint } from "./grain.ts";
 import { mix, type Look } from "../palette.ts";
 
 /** Rows of the wall texture, top to bottom, each a whole storey high. */
 const ROWS = { corridor: 0, room: 1, washroom: 2, stair: 3 };
 export type Row = keyof typeof ROWS;
-const COUNT = Object.keys(ROWS).length, ROW = 512; // px a row
+const KINDS: Record<WallKind, number> = { paint: 0, block: 1, brick: 2, boards: 3, panel: 4, concrete: 5 };
+const ROW = 512; // px a row
 const W = 256; // px a bay, 3.6 m
 /** Texture v of a height (m) on a wall of this row, half a pixel inside it. */
-export const wallV = (row: Row, h: number) => 1 - (ROWS[row] + 1 - Math.min(1 - 1 / ROW, Math.max(1 / ROW, h / SHELL_H))) / COUNT;
+const inRow = (row: number, count: number, h: number) => 1 - (row + 1 - Math.min(1 - 1 / ROW, Math.max(1 / ROW, h / SHELL_H))) / count;
+export const wallV = (row: Row, h: number) => inRow(ROWS[row], 4, h);
+/** The same on `whiteWalls`. */
+export const kindV = (kind: WallKind, h: number) => inRow(KINDS[kind], 6, h);
 
 /** A strip between two heights in metres, over part of the bay (px). */
 type Band = (low: number, high: number, color: string, x?: number, w?: number) => void;
 
 /** The material of the corridors' walls. */
-function material(band: Band, { wall, accent }: Look) {
+function material(band: Band, { wall, accent }: Pick<Look, "wall" | "accent">) {
   if (wall.kind === "brick") {
     // running bond, 22.5 by 7.5 cm
     band(0, SHELL_H, mix(wall.a, "#cfc3b2", 0.55));
@@ -70,15 +76,16 @@ function material(band: Band, { wall, accent }: Look) {
   }
 }
 
-export function walls(l: Look) {
-  const c = paint(W, ROW * COUNT), px = ROW / SHELL_H;
+/** A canvas of `count` rows, a band on the row last begun, and `row`, which begins one and returns what ends it. */
+function sheet(count: number, frame: string) {
+  const c = paint(W, ROW * count), px = ROW / SHELL_H;
   let top = 0;
   const band: Band = (low, high, color, x = 0, w = W) => {
     c.fillStyle = color;
     c.fillRect(x, top + ROW - high * px, w, (high - low) * px);
   };
-  function row(name: Row, color: string, base = l.frame) {
-    top = ROWS[name] * ROW;
+  function row(at: number, color: string) {
+    top = at * ROW;
     band(0, SHELL_H, color);
     // light falls off towards the floor, and a shadow line parts the wall from the ceiling
     const g = c.createLinearGradient(0, top, 0, top + ROW);
@@ -89,20 +96,39 @@ export function walls(l: Look) {
     return () => {
       c.fillStyle = g;
       c.fillRect(0, top, W, ROW);
-      band(0, 0.1, mix(base, "#22252a", 0.45));
+      band(0, 0.1, mix(frame, "#22252a", 0.45));
     };
   }
+  return { c, band, row };
+}
 
-  const hall = row("corridor", l.paint);
+/** What a wall of each kind is painted with to be white. */
+const WHITE: Record<WallKind, Look["wall"]> = {
+  paint: { kind: "paint", color: "#ffffff" }, block: { kind: "block", color: "#f4f4f4" }, brick: { kind: "brick", a: "#d2d2d2", b: "#ffffff" },
+  boards: { kind: "boards", color: "#f6f6f6" }, panel: { kind: "panel", color: "#ffffff" }, concrete: { kind: "concrete", color: "#f2f2f2" },
+};
+export function whiteWalls() {
+  const { c, band, row } = sheet(6, "#22252a");
+  for (const kind of Object.keys(KINDS) as WallKind[]) {
+    const end = row(KINDS[kind], "#ffffff");
+    material(band, { wall: WHITE[kind], accent: "#c9cccc" });
+    end();
+  }
+  return finish(c, 4);
+}
+
+export function walls(l: Look) {
+  const { c, band, row } = sheet(4, l.frame);
+  const hall = row(ROWS.corridor, l.paint);
   material(band, l);
   hall();
-  row("room", mix(l.paint, "#ffffff", 0.25))();
-  const wet = row("washroom", "#c9d2d3");
+  row(ROWS.room, mix(l.paint, "#ffffff", 0.25))();
+  const wet = row(ROWS.washroom, "#c9d2d3");
   for (let j = 0; j < 16; j++) for (let i = 0; i < 24; i++) // 15 cm tiles
     band(j * 0.15 + 0.008, j * 0.15 + 0.146, j === 8 ? l.accent : mix("#eef3f3", "#dfe8e9", chance(i + j * 24)), i * W / 24, W / 24 - 1);
   band(2.4, SHELL_H, "#f0f2f0");
   wet();
-  const stair = row("stair", l.paint);
+  const stair = row(ROWS.stair, l.paint);
   band(0, 1.25, mix(l.accent, "#ffffff", 0.12));
   band(1.25, 1.29, mix(l.accent, "#000000", 0.35));
   stair();

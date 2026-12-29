@@ -1,0 +1,104 @@
+{
+  "202": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#aba497"
+      },
+      "back": {
+        "kind": "block",
+        "color": "#2c6873",
+        "rail": "#a9793f"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#d6d4ce"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "chair": "#d8d3c2",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "tiered",
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "CHF_202_1.jpg",
+      "CHF_202_2.jpg",
+      "CHF_202_3.jpg"
+    ],
+    "sure": "high",
+    "note": "music-staff blackboards, a grand piano; some orange chairs; framed dark panes on the back wall; floor has scattered grey tiles"
+  },
+  "210": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#dedbd0",
+        "rail": "#978d7c"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#d5cfbb"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "table": "#a9713f",
+    "chair": "#26272a",
+    "boards": "none",
+    "lamps": "panels",
+    "layout": "boardroom",
+    "windows": [
+      "back"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "CHF_210_1.jpg",
+      "CHF_210_2.jpg"
+    ],
+    "sure": "high",
+    "note": "screen on the front wall, music-staff blackboards on the right; grand piano; grey floor squares"
+  },
+  "214": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#dbd9d3"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#d8cfb6"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "table": "#8f8e8b",
+    "chair": "#26272a",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [
+      "right"
+    ],
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "CHF_214_1.jpg",
+      "CHF_214_2.jpg"
+    ],
+    "sure": "high",
+    "note": "music-staff blackboards; dark green window frames"
+  }
+}

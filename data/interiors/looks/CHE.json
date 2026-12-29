@@ -1,0 +1,320 @@
+{
+  "02": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#dad6ca"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#8b8c88"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "table": "#b4b3ae",
+    "chair": "#cc6a32",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "CHE_02_1.jpg",
+      "CHE_02_2.jpg"
+    ],
+    "sure": "high",
+    "note": "blackboard on the right wall"
+  },
+  "102": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#d9c9a6"
+      },
+      "left": {
+        "kind": "paint",
+        "color": "#d9c9a6"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#d8cfbc"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "table": "#8f8e8b",
+    "chair": "#26272a",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [
+      "left"
+    ],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "CHE_102_1.jpg",
+      "CHE_102_3.jpg",
+      "CHE_102_4.jpg"
+    ],
+    "sure": "high",
+    "note": "some red chairs; whiteboards on the back and right walls"
+  },
+  "106": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#d9c9a6",
+        "rail": "#8d9093"
+      },
+      "left": {
+        "kind": "paint",
+        "color": "#d9c9a6",
+        "rail": "#8d9093"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#d8cfbc"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "table": "#8f8e8b",
+    "chair": "#26272a",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [
+      "left"
+    ],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "CHE_106_1.jpg",
+      "CHE_106_3.jpg",
+      "CHE_106_4.jpg"
+    ],
+    "sure": "high",
+    "note": "whiteboards on the back wall; a piano front right"
+  },
+  "110": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#e2e1dc",
+        "rail": "#8d9093"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#d8cfbc"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "table": "#e6e6e2",
+    "chair": "#26272a",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [
+      "left"
+    ],
+    "photos": [
+      "CHE_110_1.jpg",
+      "CHE_110_3.jpg",
+      "CHE_110_4.jpg"
+    ],
+    "sure": "high",
+    "note": "pinboards on the back wall"
+  },
+  "114": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#d9c9a6",
+        "rail": "#8d9093"
+      },
+      "left": {
+        "kind": "paint",
+        "color": "#d9c9a6",
+        "rail": "#8d9093"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#d8cfbc"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "table": "#8f8e8b",
+    "chair": "#26272a",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [
+      "left"
+    ],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "CHE_114_1.jpg",
+      "CHE_114_3.jpg",
+      "CHE_114_4.jpg"
+    ],
+    "sure": "high",
+    "note": "whiteboards on the back wall"
+  },
+  "118": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#e2e1dc",
+        "rail": "#8d9093"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#d8cfbc"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "table": "#e6e6e2",
+    "chair": "#26272a",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "CHE_118_1.jpg",
+      "CHE_118_3.jpg",
+      "CHE_118_4.jpg"
+    ],
+    "sure": "high",
+    "note": "pinboards on the back wall"
+  },
+  "12": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d5cec1"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#7d7b77"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "table": "#a9a8a4",
+    "chair": "#b23a26",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "CHE_12_1.jpg",
+      "CHE_12_2.jpg",
+      "CHE_12_3.jpg"
+    ],
+    "sure": "high"
+  },
+  "202": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#dbcfae"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#ddd2b4",
+        "rail": "#8d9093"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#b8956a"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "table": "#b3b4b2",
+    "chair": "#2e2f33",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [
+      "right"
+    ],
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "CHE_202_1.jpg",
+      "CHE_202_3.jpg",
+      "CHE_202_4.jpg"
+    ],
+    "sure": "high",
+    "note": "some red and grey chairs; one green board; blackboard on the left wall"
+  },
+  "212": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#c0bcb5"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#d3d0c8"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e6e4dc"
+    },
+    "table": "#c3c0ba",
+    "chair": "#26272a",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [
+      "right"
+    ],
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "CHE_212_1.jpg",
+      "CHE_212_2.jpg",
+      "CHE_212_3.jpg"
+    ],
+    "sure": "high",
+    "note": "blackboard on the back wall; grey cabinets and a low wood bench on the left"
+  }
+}

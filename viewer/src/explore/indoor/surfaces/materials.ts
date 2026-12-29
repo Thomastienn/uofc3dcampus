@@ -34,10 +34,14 @@ const FAMILIES: Record<Family, Skin> = {
 };
 
 const BUILDINGS: Record<string, Partial<Skin>> = {
+  // PHOTO: grey-blue painted block, pale speckled floor, tile ceiling
+  AB: { wall: { kind: "block", color: "#8590a6" }, floor: { kind: "vinyl", a: "#b9b6ad", b: "#c5c2b9" }, ceiling: TILES },
   // PHOTO: red brick over a green base round the atrium, pale stone floor
   AD: { wall: { kind: "brick", a: "#9c5040", b: "#b56a52" }, floor: { kind: "tile", a: "#d8d3c7", b: "#e2ddd2", grout: "#a8a295", n: 4 } },
   // Classrooms: white painted block, olive vinyl floor
   EDC: { wall: { kind: "block", color: "#e9e8dc" }, floor: { kind: "vinyl", a: "#a3a272", b: "#b4b283" }, ceiling: { ...TILES, n: 3 } },
+  // PHOTO: white walls with a dark grey wood-grain band, blue-grey vinyl floor with pale bands, white ceiling
+  EDT: { wall: { kind: "paint", color: "#eceae6", dado: "#63656a", rail: "#515358" }, floor: { kind: "vinyl", a: "#7f8798", b: "#8c94a4" }, ceiling: { kind: "smooth", color: "#f1f2f0" } },
   // PHOTO: concrete, lime green walls, pale floor, wood slats
   EEEL: { wall: { kind: "paint", color: "#b9c93a", dado: "#c4c3bc", rail: "#8e8d86" }, floor: { kind: "poured", color: "#d3d2cb" }, ceiling: { kind: "slats", a: "#c9a877", b: "#d8bb8d", gap: "#7a6446" }, paint: "#eef0e6" },
   // Classroom ENA 101: green walls
@@ -54,20 +58,30 @@ const BUILDINGS: Record<string, Partial<Skin>> = {
   ES: { wall: { kind: "brick", a: "#9d6551", b: "#b07d66" }, floor: { kind: "vinyl", a: "#c9c6ba", b: "#d8d5ca" }, ceiling: { ...TILES, n: 3 }, light: WARM },
   // PHOTO: grey block wall, bare dark ceiling with pale ducts, plain grey-brown floor
   ICT: { wall: { kind: "block", color: "#9b9c9a" }, floor: { kind: "poured", color: "#8d857c" }, ceiling: { kind: "open", color: "#33383a", duct: "#8f9694" }, light: COOL, paint: "#c9cbca" },
-  // Classrooms: cream block, red panels
-  KNB: { wall: { kind: "block", color: "#e7dec9", top: "#efe8d8", stripe: "#b8322e" }, floor: { kind: "poured", color: "#565a5e" }, ceiling: { kind: "open", color: "#dcdcd6", duct: "#b9bdbd" } },
+  // PHOTO: white atrium walls, red columns, dark floor. Ceiling from the classrooms
+  KNB: { wall: { kind: "block", color: "#ebeae5", stripe: "#bd2a30" }, floor: { kind: "poured", color: "#4f5054" }, ceiling: { kind: "open", color: "#dcdcd6", duct: "#b9bdbd" } },
+  // PHOTO (cafe seating): white tile ceiling, speckled grey floor. Its red feature wall is not carried to the halls
+  KNA: { floor: { kind: "terrazzo", color: "#8c8d8b", chips: ["#6b6c6a", "#b4b5b2", "#7c7d7b", "#54555a"], strip: "#8c8d8b" }, ceiling: TILES },
   // PHOTO: olive columns, dark ribbed ceiling, bare yellowish floor. The brick is that of its outside
   MH: { wall: { kind: "brick", a: "#b3935f", b: "#c9aa75" }, floor: { kind: "poured", color: "#b7a37a" }, ceiling: { kind: "open", color: "#4a4335", duct: "#6b6350" }, light: WARM, paint: "#e3d9bb" },
-  // Classrooms: a blue wall at the front, pale marbled vinyl; MS 521: bare white ceiling with pipes and lines of light
-  MS: { wall: { kind: "paint", color: "#e9ebea", dado: "#6f9db8", rail: "#b98a55" }, floor: { kind: "vinyl", a: "#d9d6cd", b: "#e6e3da" }, ceiling: { kind: "open", color: "#eceeee", duct: "#cfd4d6" }, light: COOL },
+  // PHOTO: a locker hall of tan-red brick, red-brown quarry tiles, wood ceiling with dark beams
+  MS: { wall: { kind: "brick", a: "#976650", b: "#ab7a5f" }, floor: { kind: "tile", a: "#8c584a", b: "#9b6553", grout: "#6b5248", n: 18 }, ceiling: { kind: "slats", a: "#a97a48", b: "#b98a55", gap: "#3d2b1e" }, light: WARM },
   // PHOTO: dark split block, cream bands over it with a maroon line, cream glazed tiles
   MSC: { wall: { kind: "block", color: "#7f7a75", top: "#ead9b0", stripe: "#7c2b26" }, floor: { kind: "tile", a: "#e9e2d2", b: "#efe9db", grout: "#b9ae9a", n: 12 }, ceiling: TILES, light: WARM },
   // PHOTO: bare concrete with white fins, large pale tiles, white walls
   MT: { wall: { kind: "panel", color: "#f6f6f3" }, floor: { kind: "tile", a: "#d9d7d1", b: "#e0ded8", grout: "#bdbab3", n: 3 }, ceiling: { kind: "baffles", color: "#8f8f8a", fin: "#f0f1ef" } },
+  // PHOTO: bare concrete walls and ceiling, polished pale concrete floor
+  HNSC: { wall: { kind: "concrete", color: "#b8b3a9" }, floor: { kind: "poured", color: "#c3baab" }, ceiling: { kind: "smooth", color: "#b4afa5" } },
   // PHOTO (Quick Eats): grey terrazzo, pale wood wall
   MTH: { wall: { kind: "boards", color: "#d9c4a0" }, floor: { kind: "terrazzo", color: "#bcbab3", chips: ["#6e6d69", "#e5e3dc", "#96938b", "#45464a"], strip: "#bcbab3" }, ceiling: { kind: "slats", a: "#6f5138", b: "#7f5f43", gap: "#33261b" } },
   // Classrooms: grey-mauve walls with a dark teal band, dark speckled floor
   SB: { wall: { kind: "block", color: "#c9c1bd", top: "#d5cfcb", stripe: "#3f6b68" }, floor: { kind: "terrazzo", color: "#6f7472", chips: ["#4b504f", "#959b98", "#5c6361", "#a7aca9"], strip: "#6f7472" } },
+  // PHOTO: dark slate crazy paving, pale concrete walls, cream ceiling
+  RC: { wall: { kind: "concrete", color: "#bdb9ac" }, floor: { kind: "tile", a: "#474d5f", b: "#545a6b", grout: "#97968f", n: 6 }, ceiling: { kind: "smooth", color: "#e5e1d4" }, light: WARM },
+  // PHOTO: white walls and round columns, white speckled floor, white ceiling tiles
+  SA: { wall: { kind: "paint", color: "#f0f0ec" }, floor: { kind: "terrazzo", color: "#dddcd7", chips: ["#b9b8b3", "#f3f2ee", "#cbc9c3", "#9e9d99"], strip: "#dddcd7" }, ceiling: TILES },
+  // PHOTO: the atrium: orange-yellow wood panels under white bands, red-brown quarry tiles. Ceiling not from the photo
+  SH: { wall: { kind: "boards", color: "#c38a35" }, floor: { kind: "tile", a: "#7b4a3d", b: "#8a5647", grout: "#57403a", n: 18 } },
   // PHOTO: red-brown quarry tiles, white walls, white ceiling with round white ducts
   SS: { wall: { kind: "paint", color: "#eceae3" }, floor: { kind: "tile", a: "#743d2b", b: "#935640", grout: "#4a3a32", n: 18 }, ceiling: { kind: "open", color: "#e4e2db", duct: "#fbfaf5" } },
   // PHOTO: the lobby with the Zipper: rough grey walls of small stones, wood slats overhead, pale grey floor

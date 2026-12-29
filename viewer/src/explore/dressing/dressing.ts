@@ -24,14 +24,14 @@ export interface Dressing {
   openings?: Record<string, P[][]>;
   /** The building's tall spaces, where the sources know more than data/interiors/tall. */
   spaces?(all: Tall[]): Tall[];
-  /** Closed outlines a walker on the floor at `level` cannot enter: furniture and columns. */
-  obstacles(level: number): P[][];
+  /** Closed outlines a walker on the floor at `level` cannot enter: columns, and the furniture where it is drawn. */
+  obstacles(level: number, furnished?: boolean): P[][];
   /** Whether the dressing draws the plan's column or stair at x, z itself, on the floor at `level`. */
   replaces?(x: number, z: number, level: number): boolean;
   /** Whether it has its own lamps at x, z, so the plain ceiling bars go. */
   lamps?(x: number, z: number, level: number): boolean;
-  /** Solid and glass faces, world metres, heights above floor 01. `level`: the floor walked. `holes`: the stairwells open in a floor. */
-  draw(solid: Parts, glass: Parts, level: number, holes: (floor: string) => Point[][]): void;
+  /** Solid and glass faces, world metres, heights above floor 01. `level`: the floor walked. `holes`: the stairwells open in a floor. `furnished`: with its furniture (not on Very low). */
+  draw(solid: Parts, glass: Parts, level: number, holes: (floor: string) => Point[][], furnished: boolean): void;
 }
 
 const DRESSINGS: Record<string, Dressing> = { TFDL: library, MSC: foodCourt, TI: taylor };
@@ -59,14 +59,14 @@ export function dress(b: Built, f: BuiltFloor, all: Tall[], d = DRESSINGS[b.id])
   })) }));
   return {
     floors, shown, spaces, level,
-    obstacles: d.obstacles(level),
+    obstacles: (furnished: boolean) => d.obstacles(level, furnished),
     /** Whether outer wall `i` of the walked floor is glass the dressing draws. */
     glazed: alongPieces(shown.walls ?? new Float32Array(), on(f.id, "glass")),
     replaces: (x: number, z: number) => !!d.replaces?.(x, z, level),
     lit: (x: number, z: number) => !d.lamps?.(x, z, level),
-    build(holes: (floor: string) => Point[][]) {
+    build(holes: (floor: string) => Point[][], furnished = true) {
       const solid = new Parts(), glass = new Parts();
-      d.draw(solid, glass, level, holes);
+      d.draw(solid, glass, level, holes, furnished);
       const meshes = [
         solid.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })),
         glass.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide })),

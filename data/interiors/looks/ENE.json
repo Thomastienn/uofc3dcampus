@@ -1,0 +1,185 @@
+{
+  "123": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e3de"
+      },
+      "left": {
+        "kind": "boards",
+        "color": "#b5875a"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#98948b"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#d9d7d0"
+    },
+    "table": "#d0a674",
+    "chair": "#b23a32",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "pods",
+    "windows": [
+      "back"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "ENE_123_1.jpg",
+      "ENE_123_3.jpg",
+      "ENE_123_4.jpg"
+    ],
+    "sure": "high",
+    "note": "wood panelling on one side wall; red, grey and blue-grey chairs"
+  },
+  "127": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e4e3de"
+      },
+      "right": {
+        "kind": "boards",
+        "color": "#b5875a"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#98948b"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#d9d7d0"
+    },
+    "table": "#d0a674",
+    "chair": "#b23a32",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "pods",
+    "windows": [
+      "back"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "ENE_127_1.jpg",
+      "ENE_127_3.jpg",
+      "ENE_127_4.jpg"
+    ],
+    "sure": "high",
+    "note": "wood panelling on one side wall; red, grey and blue-grey chairs"
+  },
+  "239": {
+    "walls": {
+      "all": {
+        "kind": "boards",
+        "color": "#bd8c5e"
+      },
+      "front": {
+        "kind": "paint",
+        "color": "#e6e5e0"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#66686a"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#d8d6d1"
+    },
+    "table": "#c6c5c2",
+    "chair": "#a9432f",
+    "boards": "black",
+    "lamps": "strips",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "ENE_239_2.jpg",
+      "ENE_239_3.jpg"
+    ],
+    "sure": "high",
+    "note": "curved continuous tables; red, white, grey and black chairs; lit cove above the wood walls"
+  },
+  "241": {
+    "walls": {
+      "all": {
+        "kind": "boards",
+        "color": "#bd8c5e"
+      },
+      "front": {
+        "kind": "paint",
+        "color": "#e6e5e0"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#66686a"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#d8d6d1"
+    },
+    "table": "#c6c5c2",
+    "chair": "#a9432f",
+    "boards": "black",
+    "lamps": "strips",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "ENE_241_1.jpg",
+      "ENE_241_2.jpg",
+      "ENE_241_4.jpg"
+    ],
+    "sure": "high",
+    "note": "curved continuous tables; red, white, grey and black chairs; lit cove above the wood walls"
+  },
+  "243": {
+    "walls": {
+      "all": {
+        "kind": "boards",
+        "color": "#bd8c5e"
+      },
+      "front": {
+        "kind": "paint",
+        "color": "#e6e5e0"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#66686a"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#d8d6d1"
+    },
+    "table": "#c6c5c2",
+    "chair": "#a9432f",
+    "boards": "black",
+    "lamps": "strips",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "ENE_243_1.jpg",
+      "ENE_243_2.jpg",
+      "ENE_243_4.jpg"
+    ],
+    "sure": "high",
+    "note": "curved continuous tables; red, white, grey and black chairs; lit cove above the wood walls"
+  }
+}

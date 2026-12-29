@@ -1,0 +1,40 @@
+{
+  "02": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e3e3df"
+      },
+      "left": {
+        "kind": "paint",
+        "color": "#34a6c0"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#94918e"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e2e2de"
+    },
+    "table": "#d0ae85",
+    "chair": "#c8502f",
+    "boards": "none",
+    "lamps": "panels",
+    "layout": "pods",
+    "windows": [
+      "back"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "END_02_1.jpg",
+      "END_02_2.jpg",
+      "END_02_3.jpg"
+    ],
+    "sure": "high",
+    "note": "chairs mixed: red, yellow, orange, green, white"
+  }
+}

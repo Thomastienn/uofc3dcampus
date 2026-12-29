@@ -40,8 +40,10 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   ao.pdRenderTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, depthBuffer: false });
   ao.pdMaterial.uniforms.tDiffuse.value = ao.gtaoRenderTarget.texture;
   ao.output = GTAOPass.OUTPUT.Off; // compute the AO only; lay() below multiplies the frame by it
-  // metres: a 5 m reach shades wall-ground joints, steps and corners, not whole facades
-  ao.updateGtaoMaterial({ radius: 5, thickness: 5, samples: mobile ? 4 : 6 });
+  // metres: a 5 m reach shades wall-ground joints, steps and corners, not whole facades. A room is no larger than that: it would go dark
+  const REACH = 5, REACH_IN = 0.8;
+  let inside = false;
+  ao.updateGtaoMaterial({ radius: REACH, thickness: REACH, samples: mobile ? 4 : 6 });
   ao.updatePdMaterial({ samples: mobile ? 4 : 6 });
   let aoDirty = true;
   // half CSS resolution (quarter the pixels of full CSS res): bilateral Poisson denoise keeps joints crisp at 4x less cost and VRAM
@@ -69,7 +71,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
     return { u, quad };
   };
   const show = layer(false), add = layer(true);
-  const SHADE = 0.7; // how much of the AO shows
+  const shade = () => (inside ? 0.4 : 0.7); // how much of the AO shows: a room's light map has shaded its edges already
 
   // Idle supersampling on high: once the view stops changing, frames with the projection jittered under a pixel are averaged
   // into the still frame, smoothing edges, thin lines and shadow and AO edges: each is blended into sum at 1/(n+1), a running mean
@@ -171,7 +173,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   function step(fewer: boolean, news: boolean) {
     const f = fewer ? plainSoft : plain, shift = steadied.next();
     draw(f, true, true, shift);
-    lay(steadied.add(f.shot, f.depthRT.depthTexture!, f.restRT.depthTexture!, shift, camera, ao.gtaoMap, SHADE, news), 0, true, f.shot.texture);
+    lay(steadied.add(f.shot, f.depthRT.depthTexture!, f.restRT.depthTexture!, shift, camera, ao.gtaoMap, shade(), news), 0, true, f.shot.texture);
   }
   /** map to the canvas, under the AO by shade; apart: with more contrast (against around), and what was drawn apart over it. */
   function lay(map: THREE.Texture, shade: number, apart: boolean, around = map) {
@@ -190,10 +192,17 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
       const withAo = on && shaded(), f = fewer ? soft : full;
       if (STEADY && withAo) return step(fewer, news);
       steadied.reset(false);
-      if (withAo || fewer) return draw(f, withAo), lay(f.shot.texture, withAo ? SHADE : 0, withAo);
+      if (withAo || fewer) return draw(f, withAo), lay(f.shot.texture, withAo ? shade() : 0, withAo);
       if (renderer.shadowMap.needsUpdate) aoDirty = true;
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);
+    },
+    /** Whether the frames to come look round a room or outdoors. */
+    indoors(on: boolean) {
+      if (on === inside) return;
+      inside = on;
+      ao.updateGtaoMaterial({ radius: on ? REACH_IN : REACH, thickness: on ? REACH_IN : REACH });
+      aoDirty = true;
     },
     /** Free the targets the settings do not draw into (tens of MB each): those of AO, those of fewer pixels. Drawing makes them again. */
     keep(lit: boolean, slowable: boolean) {
@@ -214,7 +223,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
       renderer.getDrawingBufferSize(size);
       if (sum.width !== size.x || sum.height !== size.y) sum.setSize(size.x, size.y);
       draw(full, false, shaded(), JITTER[n]);
-      add.u.shade.value = shaded() ? SHADE : 0;
+      add.u.shade.value = shaded() ? shade() : 0;
       add.u.weight.value = 1 / ++n;
       sum.texture.mipmapsAutoUpdate = spotted();
       renderer.setRenderTarget(sum);

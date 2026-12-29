@@ -215,6 +215,15 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
         if (out) void leaveAt(out, { x, z });
       }
     },
+    /** Let go of the floors kept, and build the one walked again: the graphics setting asks for another finish. The old one goes first,
+     * as two copies of a floor undo each other. */
+    redo(p: Point, bearing: number) {
+      const was = floor;
+      if (was) walk(null);
+      near.want([]);
+      wanted = "";
+      if (was) void go({ building: was.b, floor: was.f, point: { x: p.x, z: p.z }, bearing });
+    },
     /** The same spot on another floor, so a stair or elevator comes out of itself, still looking the same way. */
     level: (id: string, p: Point, bearing: number) => floor && go(turned(inside(floor.b, id, p), bearing)),
     visit: ({ floor: id, stand }: Near) => floor && go(turned(inside(floor.b, id, stand), stand.bearing)),

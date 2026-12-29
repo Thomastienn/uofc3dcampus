@@ -1,0 +1,225 @@
+{
+  "102": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d9d6cd"
+      },
+      "left": {
+        "kind": "panel",
+        "color": "#8a8889",
+        "dado": "#d9d6cd"
+      },
+      "right": {
+        "kind": "panel",
+        "color": "#8a8889",
+        "dado": "#d9d6cd"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#968978"
+    },
+    "ceiling": {
+      "kind": "open",
+      "color": "#1e1e20"
+    },
+    "table": "#76403c",
+    "chair": "#2a2b2e",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "back"
+    ],
+    "photos": [
+      "ICT_102_1.jpg",
+      "ICT_102_3.jpg",
+      "ICT_102_4.jpg"
+    ],
+    "sure": "high",
+    "note": "black open ceiling with pale curved acoustic clouds; block walls and navy panels in places; curved continuous tables"
+  },
+  "114": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e5e4df"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#999a95"
+    },
+    "ceiling": {
+      "kind": "open",
+      "color": "#d8d6d2"
+    },
+    "table": "#d3aa77",
+    "chair": "#6d6e71",
+    "boards": "black",
+    "lamps": "strips",
+    "layout": "pods",
+    "windows": [
+      "left"
+    ],
+    "doors": [
+      "front",
+      "back"
+    ],
+    "photos": [
+      "ICT_114_1.jpg",
+      "ICT_114_3.jpg",
+      "ICT_114_4.jpg"
+    ],
+    "sure": "high",
+    "note": "yellow and purple wall stripes; floor has large red and yellow areas; red, yellow and white ceiling baffles; concrete column; red, grey and black chairs"
+  },
+  "121": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#dedad0"
+      },
+      "left": {
+        "kind": "panel",
+        "color": "#8e8c8c",
+        "dado": "#dedad0"
+      },
+      "right": {
+        "kind": "panel",
+        "color": "#8e8c8c",
+        "dado": "#dedad0"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#a39789"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dcdad5"
+    },
+    "table": "#74393a",
+    "chair": "#27282b",
+    "boards": "black",
+    "lamps": "strips",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "front",
+      "back"
+    ],
+    "photos": [
+      "ICT_121_1.jpg",
+      "ICT_121_3.jpg",
+      "ICT_121_4.jpg"
+    ],
+    "sure": "high",
+    "note": "grey fabric panels with navy strips high on the side walls; black open ceiling strip down the middle"
+  },
+  "122": {
+    "walls": {
+      "all": {
+        "kind": "block",
+        "color": "#dedad0"
+      },
+      "left": {
+        "kind": "panel",
+        "color": "#8e8c8c",
+        "dado": "#dedad0"
+      },
+      "right": {
+        "kind": "panel",
+        "color": "#8e8c8c",
+        "dado": "#dedad0"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#a39789"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dcdad5"
+    },
+    "table": "#74393a",
+    "chair": "#27282b",
+    "boards": "black",
+    "lamps": "strips",
+    "layout": "tiered",
+    "windows": [],
+    "doors": [
+      "front",
+      "back"
+    ],
+    "photos": [
+      "ICT_122_1.jpg",
+      "ICT_122_3.jpg",
+      "ICT_122_4.jpg"
+    ],
+    "sure": "high",
+    "note": "grey fabric panels with navy strips high on the side walls; black open ceiling strip down the middle"
+  },
+  "217": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e2e1dc"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#9a9a96"
+    },
+    "ceiling": {
+      "kind": "open",
+      "color": "#8d8c8a"
+    },
+    "table": "#cfa877",
+    "chair": "#8e3032",
+    "lamps": "strips",
+    "layout": "pods",
+    "photos": [
+      "ICT_217_2.jpg",
+      "ICT_217_3.jpg"
+    ],
+    "sure": "high",
+    "note": "red and orange wall accents, floor areas and ceiling baffles; some tables white; chairs have white backs and red seats; front not clear"
+  },
+  "618B": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#c2cdcb"
+      }
+    },
+    "floor": {
+      "kind": "carpet",
+      "color": "#716c69"
+    },
+    "ceiling": {
+      "kind": "open",
+      "color": "#6f7072"
+    },
+    "table": "#6f767d",
+    "chair": "#2b2c36",
+    "boards": "none",
+    "lamps": "strips",
+    "layout": "boardroom",
+    "windows": [
+      "left"
+    ],
+    "doors": [
+      "back",
+      "right"
+    ],
+    "photos": [
+      "ICT_618B_1.jpg",
+      "ICT_618B_2.jpg"
+    ],
+    "sure": "high",
+    "note": "projector screen at the front, whiteboard on the right wall; red banner on the left; wood-edged table"
+  }
+}
