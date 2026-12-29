@@ -10,9 +10,9 @@ import type { Closed } from "./read.ts";
 export const loadAmenities = once<Amenities>("/amenities.json");
 const WAIT = 4000; // ms: the map does not wait longer for the live list
 
-/** Null: no answer. A pinned ?date= has no live list, as it has no live weather. */
+/** Null: no answer, or one with no list in it. A pinned ?date= has no live list, as it has no live weather. */
 const live = async (): Promise<Closed | null> => new URLSearchParams(globalThis.location?.search).has("date") ? null
-  : fetch("/api/closed", { signal: AbortSignal.timeout(WAIT) }).then((r) => (r.ok ? (r.json() as Promise<Closed>) : null)).catch(() => null);
+  : fetch("/api/closed", { signal: AbortSignal.timeout(WAIT) }).then((r) => (r.ok ? (r.json() as Promise<Closed>) : null)).then((l) => (Array.isArray(l?.areas) ? l : null)).catch(() => null);
 
 /** The live list with the fences the built-in one knows in place of the outlines they were drawn against; an outline drawn anew counts as it is. */
 export const fenced = (areas: Area[], built: Area[]): Area[] => areas.flatMap((a) => {

@@ -37,6 +37,7 @@ test("the live list counts before the one built in; with no answer, an error or 
   assert.deepEqual(await visit("live", live, file), { read: "2026-12-26", areas: now });
   assert.deepEqual(await visit("ended", () => Response.json({ read: "2026-12-26", areas: [] }), file), { read: "2026-12-26", areas: [] });
   assert.deepEqual(await visit("down", down, file), { areas: builtIn });
+  assert.deepEqual(await visit("not a list", () => Response.json({}), file), { areas: builtIn });
   assert.deepEqual(await visit("offline", () => { throw new TypeError("offline"); }, down), { areas: [] });
   asked.length = 0;
   assert.deepEqual(await visit("pinned", live, file, "?date=07-15"), { areas: builtIn });
