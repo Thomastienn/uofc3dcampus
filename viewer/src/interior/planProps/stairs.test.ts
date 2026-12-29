@@ -57,6 +57,35 @@ test("no treads on any floor: a marked guess, two flights along the longer side,
   assert.ok(far[0].uz < -0.99, "the door at the other end turns it round");
 });
 
+test("doors at opposite ends: a third flight over the first, and the next floor starts on the other one", () => {
+  const short = [...treads(0, 8), ...treads(1, 8)], near: Point[] = [[1.5, 0]], far: Point[] = [[1.5, 6]];
+  const all = climbs([well("1", short, "2", { doors: near }), well("2", short, "3", { doors: far }), well("3", short, undefined, { doors: near })]);
+  const [a, b] = ["1", "2"].map((id) => all.get(id)!.run);
+  assert.deepEqual([a, b].map((r) => r.map((c) => Math.sign(Math.round(c.uz)))), [[1, -1, 1], [-1, 1, -1]]);
+  assert.ok(side(a[0]) === side(a[2]) && side(a[0]) !== side(a[1]));
+  const same = climbs([well("1", short, "2"), well("2", short)]).get("1")!.run;
+  assert.equal(same.length, 2, "doors at the same end: two");
+  const guessed = climbs([well("1", [], "2", { doors: near }), well("2", [], undefined, { doors: far })]).get("1")!;
+  assert.ok(guessed.guess && guessed.run.length === 3);
+});
+
+test("under 12 tread lines there is no headroom to go round again", () => {
+  const low = [...treads(0, 6), ...treads(1, 5)];
+  const { run, guess } = climbs([well("1", low, "2"), well("2", low, undefined, { doors: [[1.5, 6]] })]).get("1")!;
+  assert.deepEqual([run.length, guess], [2, false]);
+});
+
+test("where storeys go round again, each starts on the flight its own plan marks, one copied from another floor too", () => {
+  const near: Point[] = [[1.5, 0]], far: Point[] = [[1.5, 6]];
+  const marks = (s: 0 | 1) => [...treads(s, 8).map((t, i): Seg => (i > 1 && i < 5 ? [t[0], [t[0][0] + 0.5, t[0][1]]] : t)), ...treads((1 - s) as 0 | 1, 8)];
+  const first = (top: Seg[]) => {
+    const all = climbs([well("1", marks(0), "2", { doors: near }), well("2", marks(1), "3", { doors: far }), well("3", marks(0), "4", { doors: near }), well("4", top, undefined, { doors: far })]);
+    return ["1", "2", "3"].map((id) => [side(all.get(id)!.run[0]), all.get(id)!.run.length]);
+  };
+  assert.deepEqual(first(marks(1)), [[0, 3], [1, 3], [0, 3]]);
+  assert.deepEqual(first(treads(1, 3)), [[0, 3], [1, 3], [0, 3]], "floor 4 draws too little: as floor 1, not the nearer floor 2");
+});
+
 test("a stair comes out where the floor above has it, though the door is nearer the other way", () => {
   const long: Point[] = [[0, 0], [1.5, 0], [1.5, 12], [0, 12]], end: Point[] = [[0, 8], [1.5, 8], [1.5, 12], [0, 12]];
   const up = (above: Point[]) => climbs([well("1", [], "2", { poly: long, doors: [[0.7, 12]] }), well("2", [], undefined, { poly: above, doors: [[0.7, 0]] })]).get("1")!.run;

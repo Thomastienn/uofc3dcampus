@@ -228,13 +228,6 @@ const propsJson = JSON.stringify(allProps);
 write("props.json", propsJson);
 write("looks.json", JSON.stringify(allLooks));
 console.log("props.json", (propsJson.length / 2 ** 20).toFixed(2), "MB,", (gzipSync(propsJson).length / 2 ** 20).toFixed(2), "MB gzipped");
-// the entrances alone, by building: plain.ts finds them on the models' walls, for the closed shutters (campus/closedLook.ts)
-const entrances: Record<string, number[][]> = {};
-for (const [floorId, ps] of Object.entries(allProps)) {
-  const b = floorId.split("/")[0];
-  for (const p of ps) if (p.kind === "entrance") (entrances[b] ??= []).push([p.x, p.z, p.rot, p.w ?? 1.8, layout.buildings[b].floors[floorId].y]);
-}
-write("entrances.json", JSON.stringify(entrances));
 // the doors and building links Explore walks through (explore/doors.ts): the graphs themselves are 8 MB and up
 if (existsSync(DATA + "graph/campus.json")) {
   const graphs = entries.filter((b) => existsSync(DATA + `graph/${b.id}.json`)).map((b): NavGraph => read(`graph/${b.id}.json`));

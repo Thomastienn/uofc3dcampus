@@ -1,6 +1,6 @@
 // Every program the university offers, and what each degree says to take, year by year (data/programs.json, scripts/fetch_programs.py
 // says its shape): the programs a search asks for, and the words their card uses. Pure but for loadPrograms.
-import { readOn, type FactSource } from "../../campus/facts/sources.ts";
+import { dayIn, readOn, type FactSource } from "../../campus/facts/sources.ts";
 import { words } from "../../map/places/query/match.ts";
 import type { CourseIndex, CourseRef } from "../courses.ts";
 
@@ -151,7 +151,7 @@ export function degreeSources(f: ProgramsFile, p: Program): FactSource[] {
   const date = readOn(f.fetched), pages = f.credits.filter((c) => p.guides.some((g) => new URL(g.url).host === new URL(c.url).host));
   // the calendar dates a few old programs from 1901
   const from = [p.plans.length > 0 && "The plan is in the calendar's public data. The web page linked here lists the requirements and may not show it.",
-    p.effective > "2000" && `This version of the program applies from ${readOn(p.effective).slice(5)}.`].filter(Boolean).join(" ") || undefined;
+    p.effective > "2000" && `This version of the program applies from ${dayIn(p.effective)}.`].filter(Boolean).join(" ") || undefined;
   return [
     { what: "Year-by-year plan", kind: p.plans.length ? "fact" : "unknown", source: f.credits[0].source, url: p.url, date, note: from },
     ...pages.map((c) => ({ what: "Program guides", kind: "fact" as const, source: c.source, url: c.url, date, note: "These files and the calendar's plan can differ." })),

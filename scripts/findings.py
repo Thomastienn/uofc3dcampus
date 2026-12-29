@@ -24,7 +24,7 @@ def problems(doc, codes):
     """What is wrong with a findings file, as a list of sentences."""
     out = []
     for sid, s in doc["sources"].items():
-        if set(s) != {"name", "url", "licence", "read", "made"} or not s["name"] or not s["url"].startswith("http"):
+        if set(s) - {"changed"} != {"name", "url", "licence", "read", "made"} or not s["name"] or not s["url"].startswith("http"):
             out.append(f"source {sid}: wants name, url, licence, read and made")
         else:
             date.fromisoformat(s["read"])

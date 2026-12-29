@@ -24,7 +24,7 @@ fi
 # borrow git-ignored inputs from the main checkout
 link() { [[ -e $root/$1 || ! -e $main/$1 ]] || ln -s "$main/$1" "$root/$1"; }
 if [[ $root != "$main" ]]; then
-  for f in viewer/node_modules city/web/node_modules data/bin data/marks.json data/floors data/props.json data/doors.json data/party_walls.json data/looks.json data/entrances.json data/shutters.json data/room_facts.json data/bookable_rooms.json data/raster_fit_check data/floor_png data/models data/models.json data/graph; do link "$f"; done
+  for f in viewer/node_modules city/web/node_modules data/bin data/marks.json data/floors data/props.json data/doors.json data/party_walls.json data/looks.json data/room_facts.json data/bookable_rooms.json data/raster_fit_check data/floor_png data/models data/models.json data/graph; do link "$f"; done
 fi
 cd "$root/viewer"
 [[ -d node_modules ]] || npm ci >>"$log" 2>&1
@@ -39,7 +39,7 @@ fi
 [[ ../data/bin/stands.bin -nt ../data/bin/scenery.bin ]] || node bake/kerbs.ts >>"$log" 2>&1 # missing: as above, or older than its source
 [[ ../data/bin/terrain.bin -nt ../data/terrain.json ]] || node bake/terrain.ts >>"$log" 2>&1 # missing (a checkout baked before this file existed) or older than its source
 [[ ../data/bin/feet.bin -nt ../data/terrain.json ]] || node bake/feet.ts >>"$log" 2>&1 # as above
-[[ -e ../data/shutters.json && ../data/bin/plain.bin -nt ../data/models.json ]] || node bake/plain.ts >>"$log" 2>&1 # as above
+[[ ../data/bin/plain.bin -nt ../data/models.json ]] || node bake/plain.ts >>"$log" 2>&1 # as above
 [[ -e ../data/bin/under.bin ]] || node bake/under.ts >>"$log" 2>&1 # missing: as above
 [[ -e ../data/course_topics.json ]] || node bake/courses.ts >>"$log" 2>&1 # seconds, and never linked: it writes this worktree's data/. Its newest file: missing in a checkout baked before it existed
 [[ -e ../data/osm/elements.json ]] || node bake/osm.ts >>"$log" 2>&1 # as above

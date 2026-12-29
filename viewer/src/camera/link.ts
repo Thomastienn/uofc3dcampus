@@ -234,11 +234,11 @@ export function viewLink({ camera, controls, y, go, redraw, settled, openMap, de
     /** The map past the first view and the 3D buildings are fetched after this (campus/loadSequence.ts). */
     first,
     open,
-    /** ?off and ?year (after `doors`: campus/closedLook.ts load), then b, floor, place and a route (open), then #cam over them; resolves once all are applied. */
-    async apply(found: Promise<unknown>, doors: Promise<unknown>) {
+    /** ?off and ?year, then b, floor, place and a route (open), then #cam over them; resolves once all are applied. */
+    async apply(found: Promise<unknown>) {
       if (q.has("off")) switchOff();
       const year = readYear(location.search, THIS_YEAR);
-      if (year !== null) await doors, await setYear(year); // the shutters are set against every building's walls first
+      if (year !== null) await setYear(year);
       else if (q.has("year")) console.warn(`?year: ${FIRST_YEAR} to ${THIS_YEAR - 1} only`);
       await open(found), await asked;
       setCam();

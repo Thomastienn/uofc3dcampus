@@ -9,7 +9,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Navigation, Users } from "lucide-react";
 import { useMemo } from "react";
 import type { AcademicDates } from "../../campus/facts/hours/academic";
-import { readOn, type FactSource } from "../../campus/facts/sources";
+import { dayIn, readOn, type FactSource } from "../../campus/facts/sources";
 import { findRoom } from "../../events/place";
 import { Fold } from "../../ui/card/Fold";
 import { actions, isSpot, type RoomRef } from "../../ui/store";
@@ -53,4 +53,4 @@ function Sessions({ sessions, onRoom }: { sessions: Session[]; onRoom?: (r: Room
 
 export const passSource = (p: Pass): FactSource =>
   ({ what: `PASS study sessions, ${p.term}`, kind: "fact", source: "University of Calgary Student Success Centre, PASS Schedule (PDF)", url: p.pdf,
-    date: `${p.revised ? `${readOn(p.revised).replace("read", "revised")}, ` : ""}${readOn(p.fetched)}` });
+    date: `${p.revised ? `revised ${dayIn(p.revised)}, ` : ""}${readOn(p.fetched)}` });

@@ -1,60 +1,32 @@
 #!/usr/bin/env python3
 """Offices, service desks, labs and shops by room -> data/findings/units.json and labs.json, from the hand-read list
-data/records/units_manual.json.
+data/records/units_manual.json, with what their pages say now (data/page_facts.json, scripts/fetch_page_facts.py).
 
-Usage: python3 scripts/build_units.py [--check <cache folder outside the repo>]
-
---check reads every page again (one at a time, 2 s apart, kept in the cache folder) and names each room, instrument and set of
-hours that is no longer printed there: correct the list by hand from what it prints, then run it again.
+Usage: python3 scripts/build_units.py
 """
-import html
 import json
 import re
-import sys
-import time
-import urllib.request
 from collections import defaultdict
-from pathlib import Path
 
 import findings
+import page_facts
 import plan_rooms
+from page_claims import unit_claims
 
 MANUAL = findings.DATA / "records" / "units_manual.json"
-AGENT = {"User-Agent": "Mozilla/5.0 (compatible; campus-map-research)"}
 
 
-def bare(text):
-    return re.sub(r"[^a-z0-9]", "", text.lower())
-
-
-def page_text(body):
-    body = re.sub(r"(?s)<(script|style|select).*?</\1>", "", body)
-    return html.unescape(re.sub(r"<[^>]+>", " ", body))
-
-
-def gone(entry, text):
-    """What the entry says that its page no longer prints."""
-    page = bare(text)
-    said = [r for r in entry["rooms"] if not re.search(rf"(?<!\d){re.escape(r)}(?!\d)", text, re.I)]
-    if entry.get("hours") and "seen" not in entry and bare(entry["hours"]) not in page:
-        said.append(entry["hours"])
-    parts = [p for ps in entry.get("instruments", {}).values() for i in ps for p in re.split(r" \(|\)", i) if p]
-    return said + [p for p in parts if bare(p) not in page]
-
-
-def check(entries, cache):
-    cache.mkdir(parents=True, exist_ok=True)
-    bad = 0
-    for e in entries:
-        path = cache / (re.sub(r"[^A-Za-z0-9.]+", "_", e["url"].split("://")[1])[:150] + ".html")
-        if not path.exists():
-            time.sleep(2)
-            # An error here ends the run on purpose: a refused site is not asked again.
-            path.write_bytes(urllib.request.urlopen(urllib.request.Request(e["url"], headers=AGENT), timeout=40).read())
-        for what in gone(e, page_text(path.read_text(errors="replace"))):
-            bad += 1
-            print(f"{e['building']} {e['name']}: not on the page: {what}")
-    print(f"checked {len(entries)} entries, {bad} to look at")
+def told(entry, facts):
+    """The entry with the rooms and hours its page has now."""
+    new = {(field, words): v for field, words, c in unit_claims(entry) if (v := page_facts.now(facts, entry["url"], c))}
+    if not new:
+        return entry
+    out = {**entry, "rooms": [new.get(("rooms", r), r) for r in entry["rooms"]]}
+    if "hours" in entry:
+        out["hours"] = new.get(("hours", entry["hours"]), entry["hours"])
+    if "instruments" in entry:
+        out["instruments"] = {new.get(("rooms", r), r): i for r, i in entry["instruments"].items()}
+    return out
 
 
 def said_once(pairs):
@@ -106,16 +78,13 @@ def source_id(url):
     return re.sub(r"[^a-z0-9]+", "-", re.sub(r"https://(www\.)?|\.ucalgary\.ca", "", url.lower())).strip("-")
 
 
-def main(cache=None):
-    doc = json.loads(MANUAL.read_text())
-    if cache:
-        check(doc["units"] + doc["labs"], cache)
-    plans = plan_rooms.plans()
+def main():
+    doc, facts, plans = json.loads(MANUAL.read_text()), page_facts.load(), plan_rooms.plans()
     for topic, title, key, label in (("units", "Offices and desks", "units", "Offices and desks here"),
                                      ("labs", "Labs and shops", "labs", "Labs and shops here")):
-        es = doc[topic]
+        es = [told(e, facts) for e in doc[topic]]
         sources = {source_id(e["url"]): {"name": f"University of Calgary, {e['url'].split('/')[2]}: {e['name']}", "url": e["url"], "licence": None,
-                                         "read": doc["read"], "made": None} for e in reversed(es)}
+                                         **page_facts.seen(facts, e["url"], doc["read"]), "made": None} for e in reversed(es)}
         findings.write(topic, title, dict(sorted(sources.items())), {}, places(es, plans, key, label))
         rooms = {(e["building"], r) for e in es for r in e["rooms"]}
         off = sorted(f"{b} {r}" for b, r in rooms if not plan_rooms.on_plan(r, plans[b]))
@@ -123,4 +92,4 @@ def main(cache=None):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[2]) if sys.argv[1:2] == ["--check"] else None)
+    main()

@@ -11,7 +11,7 @@ const CROWN: Record<Level, { cards: number; cover: number; rings: number; sides:
   high: { cards: 900, cover: 3.2, rings: 6, sides: 10, hull: 0.45 },
   medium: { cards: 320, cover: 2.5, rings: 5, sides: 8, hull: 0.58 },
   low: { cards: 130, cover: 1.9, rings: 4, sides: 7, hull: 0.78 },
-  verylow: { cards: 24, cover: 0.9, rings: 4, sides: 6, hull: 0.98 },
+  verylow: { cards: 44, cover: 1.4, rings: 4, sides: 6, hull: 0.86 },
 };
 /** A conifer's boughs are finer than a leafy twig, so it gets more: with fewer the far tier's crown breaks into clumps. */
 const NEEDLE = 2;
@@ -50,7 +50,7 @@ export function reachOf(spots: number[][], y0: number, span: number) {
 }
 
 /** geo (a tree model) with the faces whose vertex colour `leaf` gives a size (a leaf's 1, less for fruit, 0 for bark) swapped for a
- *  hull and cards of that size. Adds lifeSpray, bytes 0..1: the place on the spray texture, 1 on a card and 0.5 on the hull, and how open to the sky it is there (0 deep in the crown). */
+ *  hull and cards of that size. Adds lifeSpray, bytes 0..1: the place on the spray texture (on the hull: how much light gets to it, 0), 1 on a card and 0.5 on the hull, and how open to the sky it is there (0 deep in the crown). */
 export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean, seed: number, leaf: (c: Rgb) => number) {
   const at = geo.attributes, idx = geo.index!, names = ["position", "normal", "uv", "color"] as const;
   const keep: number[] = [], faces: number[] = [], areas: number[] = [];
@@ -105,13 +105,14 @@ export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean,
   // the hull first, so what it hides is not shaded
   if (H) {
     let skin = 0;
+    const lit = 0.38 + 0.62 * ((hull - CROWN.high.hull) / (CROWN.verylow.hull - CROWN.high.hull)); // deep in the crown it is dark, near the outside as light as the cards
     const at0 = idx.getX(faces.find((f) => grown(idx.getX(f)) === 1) ?? faces[0]), ring = (j: number, i: number) => bark + j * sides + (i % sides);
     for (let k = 0; k < H; k++) {
       const j = Math.floor(k / sides), t = k < rings * sides ? (j + 0.5) / rings : k > rings * sides ? 1 : 0.4 / rings, a = ((k % sides) + 0.5 * (j % 2)) * (6.2832 / sides);
       const R = k < rings * sides ? reach(t, a) * hull * (0.8 + 0.36 * r()) : 0, y = y0 + span * (0.5 + (t - 0.5) * (needle ? 0.92 : hull));
       p.set(Math.cos(a) * R, y, Math.sin(a) * R);
       const open = round(e);
-      o.position.setXYZ(bark + k, p.x, p.y, p.z), o.normal.setXYZ(bark + k, e.x, e.y, e.z), paint(bark + k, at0), spray.setXYZW(bark + k, 0, 0, 0.5, open);
+      o.position.setXYZ(bark + k, p.x, p.y, p.z), o.normal.setXYZ(bark + k, e.x, e.y, e.z), paint(bark + k, at0), spray.setXYZW(bark + k, lit, 0, 0.5, open);
     }
     for (let j = 0; j < rings; j++)
       for (let i = 0; i < sides; i++) {

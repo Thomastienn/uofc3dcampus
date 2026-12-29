@@ -4,7 +4,7 @@
 import { academicDay, type AcademicDates } from "../../../campus/facts/hours/academic.ts";
 import { campusClock, campusIso } from "../../../campus/facts/hours/hours.ts";
 import { row } from "../../../campus/facts/placeSources.ts";
-import { readOn, type FactSource } from "../../../campus/facts/sources.ts";
+import { pageRead, readOn, type FactSource } from "../../../campus/facts/sources.ts";
 import type { Marks } from "../../ground/osmGround.ts";
 import { addCredits, ui, type PoiRef } from "../../../ui/store.ts";
 import type { Credit } from "../amenities.ts";
@@ -84,7 +84,7 @@ export function dayKind(terms: Term[], a: AcademicDates | null, at: Date): DayKi
 /** The page the rates in a lot's or Where to park's list come from. */
 export function ratesRow(p: Parking): FactSource | undefined {
   const c = p.credits.find((c) => c.what.includes("rates"));
-  return c && { ...row(c, "Who may park, and rates"), url: p.sources.rates, date: readOn(p.checked) };
+  return c && { ...row(c, "Who may park, and rates"), url: p.sources.rates, date: pageRead({ read: p.checked, changed: c.changed }) };
 }
 
 /** How far off the guesses of how full were, or "" where not tested: a driver told "some room" should know how much to trust it. */
