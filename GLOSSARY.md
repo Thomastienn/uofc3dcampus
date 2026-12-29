@@ -29,7 +29,7 @@ What one student wrote on Reddit, with the month. Not a fact, as nobody checked 
 _Avoid_: Rumour, report (a report goes to the developer)
 
 **Tip**:
-Something useful about a place that most people do not know, from an official page or a student's word. In the interface: "Little-known". Kept in `scripts/places_tips.py`.
+Something useful about a place that most people do not know, from an official page or a student's word. Its place's card says it, and search finds the place by it. Kept in `scripts/places_tips.py`.
 _Avoid_: Hack, secret
 
 **How busy** (quiet, steady, busy):

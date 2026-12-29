@@ -4,7 +4,7 @@ Question (2026-12-29): what useful things are on campus that most people do not 
 who says so?
 
 The answers are in `scripts/places_tips.py`: 50 places with a tip, 26 of which were not on the map before. Each tip names its
-source. In the app: the Little-known shortcut, search ("microwave", "nap pod", "free fruit"), and the place's card.
+source. In the app: search ("microwave", "nap pod", "free fruit") and the place's card.
 
 ## How it was looked for
 

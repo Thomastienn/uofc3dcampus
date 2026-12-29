@@ -1,7 +1,6 @@
 // What the search list says, pure so it can be tested (SearchBar.tsx).
 import { roomText, shortName } from "../../clubs/list.ts";
 import { cutAway } from "../../map/places/cards/cutAway.ts";
-import { heardIn, heardLongAgo } from "../../map/places/places.ts";
 import { words } from "../../map/places/query/match.ts";
 import type { Meant } from "../../map/places/query/meaning.ts";
 import { SURE } from "../../map/places/query/needs.ts";
@@ -58,13 +57,11 @@ export function failed(none: boolean, others: number, fit: number, lists: { hits
 }
 
 /** What a row says of a place in a list of its own kind (ShownPanel.tsx). The kind goes where every such place in the list has
- *  the same ("Café"): the list's name or the row's icon says it. A club has its room alone: its card says the rest. A washroom goes by whose it is, then its room and floor.
- *  tips: the list is of the places with a tip, so each says it. */
-export function rowWords(spots: Spot[], tips = false): (s: Spot) => { label?: string; sub?: string; lines?: number } {
+ *  the same ("Café"): the list's name or the row's icon says it. A club has its room alone: its card says the rest. A washroom goes by whose it is, then its room and floor. */
+export function rowWords(spots: Spot[]): (s: Spot) => { label?: string; sub?: string } {
   const kindOf = (sub: string) => sub.split(" · ")[0], kinds = new Map<string, Set<string>>();
   for (const s of spots) if ("kind" in s) kinds.set(s.kind, (kinds.get(s.kind) ?? new Set()).add(kindOf(s.sub)));
   return (s) => {
-    if (tips && "kind" in s && s.tip) return { sub: [(s.tip.heard ? `${heardIn(s.tip.heard)}${heardLongAgo(s.tip.heard) ? " (may have changed)" : ""}: ` : "") + s.tip.text,cutAway(s.sub).away].filter(Boolean).join(" · "), lines: 2 };
     if ("kind" in s && s.kind === "club") return { label: shortName(s.name), sub: [roomText(s), cutAway(s.sub).away].filter(Boolean).join(" · ") };
     if ("kind" in s) return kinds.get(s.kind)!.size === 1 && s.sub.includes(" · ") ? { sub: s.sub.slice(kindOf(s.sub).length + 3) } : {};
     if (!/washroom/i.test(s.note ?? "")) return {};

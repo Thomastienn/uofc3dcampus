@@ -71,11 +71,6 @@ test("in a list of one kind a row leaves its kind out, and a washroom goes by wh
   const wc = { b: "ICT", bName: "ICT", f: "ICT/F01", level: "01", room: "102W", note: "Women's washroom · 22 m" };
   const club = { ...poi("cafe", "Student club · SB floor 01, room 117 · Club room · 90 m"), kind: "club" as const, name: "UCalgary Astronomy Club (AC)", floorId: "SB/F01", room: "117" };
   assert.deepEqual(rowWords([club])(club), { label: "Astronomy Club", sub: "SB 117 · 90 m" });
-  const lodge = { kind: "service", name: "Lodge", sub: "Student service · 12 m · MSC floor 03", x: 0, z: 0, tip: { text: "Has a kettle.", source: "s" } } as const;
-  assert.deepEqual(rowWords([lodge], true)(lodge), { sub: "Has a kettle. · 12 m", lines: 2 });
-  const said = (heard: string) => ({ ...lodge, tip: { ...lodge.tip, heard } }), old = said("2023-01"), fresh = said(new Date().toISOString().slice(0, 7));
-  assert.equal(rowWords([old], true)(old).sub, "A student, Jan 2023 (may have changed): Has a kettle. · 12 m");
-  assert.match(rowWords([fresh], true)(fresh).sub!, /^A student, \w{3} \d{4}: Has a kettle\. · 12 m$/);
   const words = rowWords([...cafes, ...stops, wc]);
   assert.deepEqual(words(cafes[0]), { sub: "TFDL floor 01 · 49 m" });
   assert.deepEqual(words(stops[0]), {}); // its number is not its kind

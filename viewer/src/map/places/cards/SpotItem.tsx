@@ -33,11 +33,11 @@ export function OpenNow({ open, at }: { open: Parameters<typeof openParts>[0]; a
 }
 
 /** end: shown at the row's end, e.g. the walk there in minutes, else how far search says it is; status: before the subtitle, so a narrow row
- *  cuts the subtitle, not it, e.g. "Open until 19:00". label, sub: said instead of its name and spotSub, in so many lines. */
-export const SpotItem = ({ r, onPick, end, status, label = spotName(r), sub = spotSub(r), lines = 1, ...rest }: { r: Spot; onPick: () => void; end?: ReactNode; status?: ReactNode; label?: string; sub?: string; lines?: number; "data-peek"?: "open" }) => {
+ *  cuts the subtitle, not it, e.g. "Open until 19:00". label, sub: said instead of its name and spotSub. */
+export const SpotItem = ({ r, onPick, end, status, label = spotName(r), sub = spotSub(r), ...rest }: { r: Spot; onPick: () => void; end?: ReactNode; status?: ReactNode; label?: string; sub?: string; "data-peek"?: "open" }) => {
   const [icon, hue]: [LucideIcon, Hue] = "kind" in r ? [ICONS[r.kind], HUES[r.kind]] : isWashroom(r) ? [Toilet, "purple"] : [DoorOpen, "gray"];
   const cut = "kind" in r && r.kind === "loop" ? { sub } : cutAway(sub); // a loop's own length is not how far it is
-  return <ListItem {...rest} label={label} description={<Text type="supporting" color="secondary" maxLines={lines}>{status}{status && cut.sub && " · "}{cut.sub}</Text>}
+  return <ListItem {...rest} label={label} description={<Text type="supporting" color="secondary" maxLines={1}>{status}{status && cut.sub && " · "}{cut.sub}</Text>}
     startContent={<Disc icon={icon} hue={hue} />} endContent={end ?? (cut.away && <Text type="supporting" color="secondary" hasTabularNumbers>{cut.away}</Text>)} onClick={onPick} />;
 };
 /** Anything search lists: a room or place as above, or a building. hours: also say if one that people do not go to for its hours is open. why: the phrase it was guessed by. */
