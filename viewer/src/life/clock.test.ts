@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bare, bloom, bsd, dandelions, daylight, fresh, greenUp, grit, harvest, isoLocal, leafPiles, leavesLie, pinned, readClock, sceneDate, season, sunAt, winter, withClock } from "./clock.ts";
+import { bare, CLOCK, bloom, bsd, dandelions, daylight, fresh, greenUp, grit, harvest, isNight, isoLocal, leafPiles, leavesLie, pinned, readClock, readTheme, sceneDate, season, shownDate, sunAt, winter, withClock } from "./clock.ts";
 import { autumn, frozen } from "./nature/kinds.ts";
 import { golden } from "./light/palette.ts";
 
@@ -125,10 +125,11 @@ test("time picks follow the sun in every season", () => {
 });
 
 test("readClock: saved picks, anything else Auto", () => {
-  assert.deepEqual(readClock(() => '{"time":"night","season":"fall"}'), { time: "night", season: "fall" });
-  assert.deepEqual(readClock(() => '{"time":true,"seasons":false}'), { time: "auto", season: "auto" }); // the old switches
-  assert.deepEqual(readClock(() => "null"), { time: "auto", season: "auto" });
-  assert.deepEqual(readClock(() => { throw new Error(); }), { time: "auto", season: "auto" });
+  assert.deepEqual(readClock(() => '{"time":"night","season":"fall"}'), { time: "night", season: "fall", weather: "auto" });
+  assert.deepEqual(readClock(() => '{"time":true,"seasons":false}'), CLOCK); // the old switches
+  assert.deepEqual(readClock(() => "null"), CLOCK);
+  assert.equal(readClock(() => '{"weather":"rain"}').weather, "rain");
+  assert.deepEqual(readClock(() => { throw new Error(); }), CLOCK);
 });
 
 test("dev clock: picker value round-trips through ?date= and ?time=", () => {
@@ -148,4 +149,20 @@ test("fallen leaves: gone for good with the first lasting snow, never into Decem
   const firstSnow = new Date(2026, 9, 20).getTime();
   assert.ok(!leavesLie(oct, 0, firstSnow)); // snowed to stay Oct 20, melted since: still gone
   assert.ok(leavesLie(oct, 0, new Date(2026, 10, 18).getTime()) && !leavesLie(oct, 0.8)); // not yet; under snow now
+});
+
+test("a Dark theme turns an Auto time of day to night and a Light one to day, only where it is not already; a picked time stays", () => {
+  const auto = CLOCK, day = new Date("2026-06-15T19:00:00Z"), night = new Date("2026-06-15T07:30:00Z");
+  assert.deepEqual([isNight(day), isNight(night)], [false, true]);
+  assert.deepEqual(shownDate(day, auto, "auto"), day);
+  assert.deepEqual(shownDate(day, auto, "light"), day);
+  assert.deepEqual(shownDate(night, auto, "dark"), night);
+  assert.equal(isNight(shownDate(day, auto, "dark")), true);
+  assert.equal(isNight(shownDate(night, auto, "light")), false);
+  assert.equal(isNight(shownDate(day, { ...auto, time: "noon" }, "dark")), false);
+  assert.equal(season(shownDate(day, { ...auto, season: "winter" }, "dark")), "winter");
+});
+
+test("readTheme: a saved pick, anything else Auto", () => {
+  assert.deepEqual(["dark", "light", null, "toString", "night"].map(readTheme), ["dark", "light", "auto", "auto", "auto"]);
 });

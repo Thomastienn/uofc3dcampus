@@ -21,7 +21,7 @@ import { GROUND_GLSL, PAVED_GLSL } from "./kinds";
 
 const CLOSE_GLSL = `#ifdef LIT\n${PAVED_GLSL}${RELIEF_GLSL}${CLAIMS_GLSL}${PAVING_GLSL}${ASPHALT_GLSL}${TURF_GLSL}${WET_GLSL}\n#endif`;
 
-/** How much the grass shows 0..1 (0 on very low or with Seasons scenery off); how green it is 0..1 (straw in winter). */
+/** How much the grass shows 0..1 (0 with Textures off); how green it is 0..1 (straw in winter). */
 const grassU = { value: 0 };
 export const greenU = { value: 1 };
 /** Dandelions in flower 0..1; sanding gravel on the paving 0..1. */
@@ -60,7 +60,7 @@ float lifeHeads(vec2 p, float thick, float px) {
 
 export function grass(st: Stage) {
   const set = () => {
-    grassU.value = st.graphics().scenery ? 1 : 0;
+    grassU.value = st.graphics().textures ? 1 : 0;
     grassU.value && st.graphics().lighting ? loadClose(st) : freeClose();
     const d = lookDate();
     // spring greens on its own clock, ahead of the trees; the fall dries with them

@@ -1,6 +1,6 @@
 // What the overlay (and the links, camera/link.ts) asks of the scene. main.ts makes them and binds them to store.ts `actions`.
 import type { MapMode } from "../campus/modes/mapModes.ts";
-import type { Clock } from "../life/clock.ts";
+import type { Clock, Theme } from "../life/clock.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Prefs } from "../route/nav";
@@ -9,6 +9,7 @@ import type { OnTheWay } from "../route/stops/search.ts";
 import type { Sheet } from "../route/sheet/ways.ts";
 import type { NearKind } from "../map/places/query/pool";
 import type { Results } from "../search";
+import type { Comfort } from "./settings/comfort.ts";
 import type { Labels } from "./settings/labels.ts";
 import type { Models } from "./settings/models.ts";
 import type { Building, BuildingRef, Hit, Layer, Spot, View } from "./store.ts";
@@ -78,6 +79,10 @@ export interface Actions {
   setLabels(l: Labels): void;
   setModels(m: Models): void;
   setClock(c: Clock): void;
+  setTheme(t: Theme): void;
+  setComfort(c: Comfort): void;
+  /** Every setting of the Settings screen as on a first visit. */
+  resetSettings(): void;
   setExplode(v: number): void;
   setDrone(on: boolean): void;
   setExplore(on: boolean, drop?: PointerEvent): void;

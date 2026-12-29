@@ -93,7 +93,7 @@ test("very low draws the plain city and asks for no .glb until more is picked, t
   const glbs = () => asked.filter((u) => u.endsWith("_lo.glb")).length;
   await ext.load(Promise.resolve(), Promise.resolve()).whole;
   assert.deepEqual([roof(), glbs(), unpacked], [42, 0, ["plain"]]);
-  g = { ...PRESETS.verylow, scenery: true };
+  g = { ...PRESETS.verylow, textures: true };
   await change("low", () => {});
   assert.deepEqual([roof(), glbs(), st.scene.children.length], [40, 2, 1]);
   g = PRESETS.verylow;

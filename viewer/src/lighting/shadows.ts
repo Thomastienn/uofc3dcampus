@@ -112,7 +112,7 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
       cur = { ...cur, r: 0 };
       by?.turned();
     },
-    /** Before each frame, `on`: the map is flat (camera/flat.ts) and has no shadows, so their map is not drawn, whoever asked; it is, again, for the first frame after. */
+    /** Before each frame, `on`: the map is flat (camera/flat.ts) or Shadows is off, so it has none and so their map is not drawn, whoever asked; it is, again, for the first frame after. */
     rest(on: boolean) {
       if (on) renderer.shadowMap.needsUpdate = false;
       else if (resting) renderer.shadowMap.needsUpdate = true;

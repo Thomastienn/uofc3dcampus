@@ -4,7 +4,7 @@ import { bareMap } from "../quality";
 import type { Stage } from "../stage";
 import { ui } from "../ui/store";
 import { sayWeather } from "./conditions";
-import { liveWeather, onWeather, setWeather } from "./hooks";
+import { onWeather, saidWeather, setWeather } from "./hooks";
 import { FRESH, loadWeather, override } from "./weather";
 
 /** The buses, animals and the sidewalk plow, for ?dev to find them (dev/flyTo.ts). */
@@ -12,7 +12,7 @@ export type Effects = ReturnType<typeof import("./life").life>;
 
 /** Call once, right after the stage is made. Returns what gives the effects, undefined until they run. */
 export function startLife(st: Stage) {
-  onWeather(() => ui.set({ weather: sayWeather(liveWeather()) }));
+  onWeather(() => ui.set({ weather: sayWeather(saidWeather()) }));
   // ?weather= instead of the feed
   const forced = override(location.search), poll = () => void loadWeather(localStorage).then(setWeather);
   if (forced) setWeather(forced);

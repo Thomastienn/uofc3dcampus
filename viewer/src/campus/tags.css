@@ -81,12 +81,12 @@
 .tag.undated.residence span::after {
   content: " · year not known";
 }
-/* phones: grow the hit area to 44 px without growing the chip */
+/* phones: grow the hit area to 44 px without growing the chip, whatever the Label size (--tag-scale, tagLayer.ts) */
 @media (pointer: coarse) {
   .tag::after {
     content: "";
     position: absolute;
-    inset: -0.625rem -0.25rem;
+    inset: calc(-0.625rem - (1 / var(--tag-scale, 1) - 1) * 1.375rem) -0.25rem;
   }
 }
 /* bus stops, stations, car parks, water and campus places: an icon disc (lucide bus, train-front, letter P, droplet...) and the name;
@@ -188,7 +188,7 @@
 }
 @media (pointer: coarse) {
   .tag.room::after {
-    inset: -0.75rem -0.5rem;
+    inset: calc(-0.75rem - (1 / var(--tag-scale, 1) - 1) * 1.5rem) -0.5rem;
   }
 }
 /* picked room or place: its own tag turns accent (.labels for specificity over .tag.room:hover) */
@@ -202,6 +202,7 @@
   height: 1.75rem;
   padding: 0 var(--spacing-3);
   translate: 0 calc(-50% - 0.375rem);
+  transform-origin: 50% calc(100% + 0.375rem); /* its point stays put at any Label size */
   background: var(--color-accent);
   box-shadow: var(--shadow-high);
   color: var(--color-on-accent);

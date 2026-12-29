@@ -73,5 +73,5 @@ export function tagDeclutter(placeGap: number, draw: (tags: Tag[]) => void) {
     turns.forEach(({ t, s }, i) => (t.covered = !keep[i] && s.rank !== WARNING));
     draw(tags);
   }
-  return pass;
+  return Object.assign(pass, { stop: () => sizes.disconnect() });
 }

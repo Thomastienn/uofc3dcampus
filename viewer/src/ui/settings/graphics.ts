@@ -5,7 +5,7 @@ import { fakeProgress } from "../fakeProgress";
 import { ui } from "../store";
 import { recall } from "./labels";
 
-/** Called on each graphics change but Moving scenery alone (campus/exterior.ts swaps model tiers); a returned promise is that
+/** Called on each graphics change but Moving scenery or its frame rate alone (campus/exterior.ts swaps model tiers); a returned promise is that
  *  change's loading, and `progress` (0 to 1) fills the UI's bar. */
 type OnLevel = (l: Level, progress: (share: number) => void) => unknown;
 /** Brings in what g uses and the page does not have yet: a change to g waits for it. */
@@ -45,7 +45,7 @@ export function graphicsSetting(phone: boolean, { look, resize, redraw, city }: 
     g = to;
     ui.set({ graphics: g });
     const waits = needs.map((f) => f(g)).filter(Boolean);
-    if (only.length === 1 && only[0] === "motion") return void Promise.allSettled(waits).then(redraw);
+    if (only.length === 1 && (only[0] === "motion" || only[0] === "fps")) return void Promise.allSettled(waits).then(redraw);
     switches++;
     bar?.stop();
     const b = (bar = fakeProgress((switching) => shown && ui.set({ switching })));

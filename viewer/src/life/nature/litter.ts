@@ -155,7 +155,7 @@ export function litter(st: Stage) {
   const set = () => {
     const d = lookDate();
     // fall only (spring's lawns had the winter to rot them), gone with the first lasting snow
-    litterU.value = st.graphics().scenery && leavesLie(d, 0, lastingSnow()) ? autumn(bare(d)).drop * Math.max(0, 1 - 2 * snowCover(d)) : 0;
+    litterU.value = leavesLie(d, 0, lastingSnow()) ? autumn(bare(d)).drop * Math.max(0, 1 - 2 * snowCover(d)) : 0;
     st.redraw();
   };
   set();

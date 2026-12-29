@@ -4,6 +4,7 @@ import { groundAt } from "../dev/groundAt";
 import type { campusExteriors } from "../campus/exterior";
 import type { BuiltFloor } from "../campus/scene";
 import type { ModeHandler } from "../camera/camera";
+import { LOOK_SCALE, VIEW_SCALE } from "../ui/settings/comfort";
 import { actions, ui, type Hit } from "../ui/store";
 import { closeGround } from "../lighting/look";
 import { roomLight } from "../interior/propMeshes";
@@ -191,7 +192,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     clear();
     p = player(trip.start);
     if (trip.floor) Object.assign(p, onFloor(trip.floor.stairs, trip.floor.nav.clear, p));
-    fov = trip.floor || camera.aspect < 0.8 ? 70 : 59;
+    fov = (trip.floor || camera.aspect < 0.8 ? 70 : 59) * VIEW_SCALE[ui.get().comfort.view];
     p.pitch = trip.floor ? -0.055 : 0.075;
     y = NaN;
     dirty = true;
@@ -225,9 +226,10 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   }
 
   function turn(dx: number, dy: number) {
-    p.yaw -= dx * 0.58;
-    p.hand += Math.abs(dx * 0.58);
-    p.pitch = clamp(p.pitch - dy * 0.48, -1.22, 1.2);
+    const k = LOOK_SCALE[ui.get().comfort.look];
+    p.yaw -= dx * 0.58 * k;
+    p.hand += Math.abs(dx * 0.58 * k);
+    p.pitch = clamp(p.pitch - dy * 0.48 * k, -1.22, 1.2);
     dirty = true;
   }
 

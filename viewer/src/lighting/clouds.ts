@@ -53,7 +53,7 @@ export function skyClouds(st: Stage, after: Promise<unknown>) {
   let shown = "";
   const { cfCloudMap: map, cfCloudMix: mix, cfCloudTurn: turn } = cloudU;
   const level = () => {
-    const g = st.graphics(), url = !g.scenery ? "" : g.lighting ? "/clouds/high.webp" : "/clouds/medium.webp";
+    const g = st.graphics(), url = !g.sky ? "" : g.lighting ? "/clouds/high.webp" : "/clouds/medium.webp";
     if (url === shown) return;
     shown = url;
     if (!url) return void (map.value !== none && map.value.dispose(), (map.value = none));

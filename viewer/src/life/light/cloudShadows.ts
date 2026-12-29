@@ -19,7 +19,7 @@ export function cloudShadows(st: Stage) {
   let speed = SPEED, went = 0;
   const set = () => {
     const w = liveWeather(), c = w ? Math.min(0.9, Math.round(w.cloud * 20) / 20) : COVER; // steps of 5%: noiseAt caches each
-    darkU.value = st.graphics().scenery && c > 0 ? DARK : 0;
+    darkU.value = st.graphics().sky && c > 0 ? DARK : 0;
     edgeU.value.set(+noiseAt(1 - c - 0.03), +noiseAt(Math.min(1, 1 - c + 0.03)));
     speed = w ? Math.max(1, (w.wind / 3.6) * 1.5) : SPEED; // clouds ride faster than the wind at 10 m
     st.redraw();

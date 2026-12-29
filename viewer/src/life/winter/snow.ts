@@ -20,7 +20,7 @@ export const SNOW = "vec3(0.86, 0.9, 0.97)";
 export function snow(st: Stage) {
   const set = () => {
     const d = lookDate();
-    snowU.value = st.graphics().scenery ? snowCover(d) : 0;
+    snowU.value = snowCover(d);
     pavedSnowU.value = snowOnPaving();
     frozenU.value = frozen(winter(d)); // ice builds over the season: by the calendar, whatever today's weather
     const s = sunAt(d);
