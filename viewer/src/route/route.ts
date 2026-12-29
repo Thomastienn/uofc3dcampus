@@ -158,10 +158,12 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     const w = lines.highlight(i);
     if (!w) return;
     hooks.endWalk();
-    hooks.startWalk(w.path, w.o.meters);
     const r = ui.get().route!, { meters, seconds, outside, stairs, nodes } = w.o, emergency = w.o.emergency.length;
     const floorIds = [...new Set(nodes.map((n) => n.floorId))];
     const legs = nodes.map((n) => campus.buildingOf(n.floorId)?.id ?? "outside").filter((v, i, a) => v !== a[i - 1]);
+    hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
+    if (floorIds.length === 1) hooks.showFloor(floorIds[0]);
+    hooks.startWalk(w.path, w.o.meters); // after the pick: on the 2D map it opens the way's buildings
     const blds = legs.filter((b) => b !== "outside").filter((b, i, a) => b !== a[i - 1]); // the way outside between them is its own line
     const alts = lines.ways.flatMap((x, k) => (k === i ? [] : [{ i: k, kind: x.o.kind, meters: x.o.meters, seconds: x.o.seconds, outside: x.o.outside, stairs: x.o.stairs, locked: x.o.locked.length, unsure: x.o.unsure.length, emergency: x.o.emergency.length,
       through: [...new Set(x.o.entries.map((e) => e.b).filter((b) => shut.has(b) && !w.o.entries.some((e) => e.b === b)))] }])); // what this way's warnings already say is left out
@@ -170,8 +172,6 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     ui.set({ route: { ...r, steps, guess: guessedDoors(w.path, reached), short: w.o.short, busy: false, msg: "", stuck: w.o.stuck, meters, seconds, outside, stairs, locked: doorsSay(w.o.locked), unsure: doorsSay(w.o.unsure), emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, areas: w.o.areas, alts,
       via: blds.length > 1 ? blds.join(" › ") : legs.length === 1 && floorIds.length > 1 ? `${floorIds.length} floors` : "",
       warnings: ui.get().facts ? warnings(w.o.entries, wayInHours, leave, ui.get().pace) : [], shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)] } });
-    hooks.select(legs.length === 1 && legs[0] !== "outside" ? legs[0] : null, false);
-    if (floorIds.length === 1) hooks.showFloor(floorIds[0]);
     lines.mark();
   }
 

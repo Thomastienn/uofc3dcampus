@@ -79,15 +79,15 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
     const stops = ui.get().route?.stops ?? [];
     if (stops.length > 1) marks.tags.push(...stops.map((_, k) => tag("route-stop", `${k + 1}`, w.path[reached[k]])));
   }
-  /** Off the shown floor (another floor of a building; outdoors never), the route line pales. */
-  let fadedFor: string | null = null;
+  /** Off the shown floors (another floor of a building; outdoors never), the route line pales. */
+  let fadedFor: ReadonlySet<string> | null = null;
   function fade() {
-    const f = (fadedFor = ui.get().floor);
-    const off = (n: RouteNode) => !!f && !!campus.floor(n.floorId) && n.floorId !== f && n.lift?.floorId !== f;
+    const on = (fadedFor = campus.shown);
+    const off = (n: RouteNode) => !!on.size && !!campus.floor(n.floorId) && !on.has(n.floorId) && !(n.lift && on.has(n.lift.floorId));
     for (const w of ways) w.line.geometry.setColors(laid(w.path).flatMap((n) => (off(n) ? FADED : ROUTE).toArray()));
     redraw();
   }
-  ui.subscribe(() => ways.length && ui.get().floor !== fadedFor && fade());
+  ui.subscribe(() => ways.length && campus.shown !== fadedFor && fade());
 
   /** A way's nodes as drawn and walked: smoothed by the floors' `walls`, and up its stairs. `stairs(floorId)`: a floor's stair props. */
   const pathOf = (nodes: NavNode[], stairs: (floorId: string) => BoxProp[], walls = (id: string) => campus.floor(id)?.walls): RouteNode[] => climb(smooth(nodes, walls), stairs, (n) => campus.nodeY(n, 1), STOREY);

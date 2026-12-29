@@ -56,7 +56,7 @@ export function selection(st: Stage, campus: CampusScene, { cam, framing, frame,
     plans.clear();
     tags.unpin();
     if (ui.get().place) ui.set({ place: null }); // goToRoom sets it again after this
-    const f = campus.showFloor(floorId, cam.mode === "follow" ? walker().nearBuilt() : []); // a route crossing's next building, cut too
+    const f = campus.showFloor(floorId, walker().open()); // a route's other buildings, cut too
     const wasGround = ground.visible;
     ground.visible = !!ui.get().explore || (ui.get().layers.ground && (!f || f.order >= 1));
     if (ground.visible !== wasGround) renderer.shadowMap.needsUpdate = true;
