@@ -1,4 +1,4 @@
-// Student clubs as rows of the search list (list.ts clubRows): a tap opens the clubs' panel at that club. "clubs" gives one row that opens it.
+// Student clubs as rows of the search list (list.ts clubRows): a tap opens the clubs' panel at that club. "clubs" gives one row that opens it, and so does a last row where more clubs match.
 import { ListItem } from "@astryxdesign/core/List";
 import { Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -16,8 +16,13 @@ export function useClubHits(q: string, alone: boolean, vectors: Vectors | null |
   return useMemo(() => ({ ...clubRows(clubs, q, alone ? meanings : undefined), loaded: clubs.length > 0 }), [clubs, q, alone, meanings]);
 }
 
-export function ClubHits({ hits, asked, onClubs }: ReturnType<typeof useClubHits> & { onClubs: (q: string) => void }) {
+export function ClubHits({ q, hits, asked, all, onClubs }: ReturnType<typeof useClubHits> & { q: string; onClubs: (q: string) => void }) {
   const icon = <Disc icon={Users} hue="pink" />;
   if (asked) return <ListItem label="Student clubs" description="Rooms, and every club A to Z" startContent={icon} onClick={() => onClubs("")} />;
-  return hits.map((c) => <ListItem key={c.name} label={c.name} description="Student club" startContent={icon} onClick={() => onClubs(c.name)} />);
+  return (
+    <>
+      {hits.map((c) => <ListItem key={c.name} label={c.name} description="Student club" startContent={icon} onClick={() => onClubs(c.name)} />)}
+      {all && <ListItem label={`All ${all} clubs for “${q.trim()}”`} startContent={icon} onClick={() => onClubs(q.trim())} />}
+    </>
+  );
 }

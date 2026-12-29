@@ -1,5 +1,5 @@
-// Public events as rows of the search list (events.ts findEvents): a tap opens the event's card. "events" (the Events
-// chip) lists them all.
+// Public events as rows of the search list (events.ts findEvents): a tap opens the event's card. "events" lists the first
+// of them, then a row that opens What's on (EventsPanel.tsx), which has them all.
 import { ListItem } from "@astryxdesign/core/List";
 import { CalendarDays } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -32,8 +32,8 @@ export function useEventHits(q: string, buildings: { id: string; name: string }[
   }, [events, q, store]);
 }
 
-/** onMore: lists every event q finds. */
-export function EventHits({ hits, more, asked, note, onMore, onEvent }: ReturnType<typeof useEventHits> & { onMore: () => void; onEvent: (e: Listed) => void }) {
+/** onMore: lists every event q finds. onAll: opens What's on. */
+export function EventHits({ hits, more, asked, note, onMore, onAll, onEvent }: ReturnType<typeof useEventHits> & { onMore: () => void; onAll: () => void; onEvent: (e: Listed) => void }) {
   const now = Date.now();
   return (
     <>
@@ -42,8 +42,7 @@ export function EventHits({ hits, more, asked, note, onMore, onEvent }: ReturnTy
         <ListItem key={`${e.feed}/${e.start}/${e.title}/${e.place}`} label={e.title} description={`${timeText(e, now)} · ${placeText(e)}${e.price ? ` · ${e.price}` : ""}`}
           startContent={<Disc icon={CalendarDays} hue="pink" />} onClick={() => onEvent(e)} />
       ))}
-      {more > 0 && <ListItem label={`${more} more ${more === 1 ? "event" : "events"}`} description={asked ? "Add a club, place or topic to narrow the list" : undefined}
-        startContent={<Disc icon={CalendarDays} hue="pink" />} onClick={asked ? undefined : onMore} />}
+      {more > 0 && <ListItem label={`${more} more ${more === 1 ? "event" : "events"}`} startContent={<Disc icon={CalendarDays} hue="pink" />} onClick={asked ? onAll : onMore} />}
     </>
   );
 }

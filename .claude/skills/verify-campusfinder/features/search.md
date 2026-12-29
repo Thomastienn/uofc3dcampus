@@ -15,7 +15,8 @@ One field finds rooms, buildings, places, courses, events and staff, by name or 
 - `search-clear` empties the field and brings the quick buttons back.
 - `search-topic` pins every place of a topic from its pill on the plain map, with what is open now.
 - `search-more` lists every other topic in the More menu under the empty field, by mouse, touch and keyboard.
-- `search-staff` finds staff by name or unit, and says what to type where only staff was asked for.
+- `search-staff` finds staff by name or unit, and lists the whole directory where only staff was asked for.
+- `search-whole` opens a card with everything for Staff, Courses and Book a room, and gives a cut list a last row that opens the rest.
 - `search-link` opens the same card from a shared link, or says the place was not found.
 
 ## How to get to it (user POV)
@@ -43,7 +44,8 @@ Preconditions: baseline.
 - **Clear.** `$U click button "Clear $SB"`, `$U see 'Washrooms'`.
 - **One tap.** `PHONE=1 $U open ''`, `$U click button Food`, `$U see 'Open now'`: pins on the map, a `Food` sheet with the count and rows saying `Open until …` or `Closed`. `Open now` leaves only the open ones, on the map too.
 - **More.** `$U open ''` (again with `PHONE=1`), `$U click searchbox "$SB"`, `$U click button More`, `$U click menuitem 'Public art'`, `$U see 'The Rock (painted)'`. By keyboard on the desktop page: Tab from the field to More, Enter opens the menu, Escape closes only it.
-- **Staff.** `$U click button "Clear $SB"`, `$U click button Staff`, `$U see 'Find university staff'`, then `$U fill "$SB" 'cpsc professors'`: rows of people, each with a job.
+- **Staff.** `$U click button "Clear $SB"`, `$U click button Staff`, `$U see 'of 4,652'` (the count changes with the directory), `$U click button M`, then `$U fill 'Search the staff' 'cpsc professors'`: rows of people, each with a job. A person's card, closed, returns to the list.
+- **Whole lists.** `$U fill "$SB" lee`: 8 people, then `All … people for “lee”`, which opens the Staff card at those words. `Courses` and `Book a room` under the empty field open cards of their own; a subject's row in Courses lists its courses, and `Back` returns to the same place.
 - **Link.** `$U open '?place=MS%20211'`, `$U see 'Building open'`.
 - **Broken link.** `$U open '?place=zzqqx'`, `$U see 'was not found'`. The field holds `zzqqx`.
 

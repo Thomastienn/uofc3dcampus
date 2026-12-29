@@ -86,8 +86,8 @@ const FILL = new Set(["is", "are", "the", "a", "an", "of", "for", "to", "do", "d
 const SEASON = new Set(["fall", "winter", "spring", "summer"]);
 const FEW = 3;
 
-/** The soonest dates for q. asked: q is about the university's dates, so they list first; "when does the library open" is not. */
-export function findDates(rows: DateRow[], q: string, today: string): { hits: DateRow[]; asked: boolean } {
+/** The soonest dates for q. asked: q is about the university's dates, so they list first; "when does the library open" is not. more: there are others. */
+export function findDates(rows: DateRow[], q: string, today: string): { hits: DateRow[]; asked: boolean; more?: boolean } {
   const ws = words(q), asked = ws.some((w) => ASK.has(w)) || A_DAY.test(q), act = ws.some((w) => ACT.has(w)), terms = ws.filter((w) => !ASK.has(w) && !FILL.has(w));
   // a letter or two finds rooms and buildings, not dates
   if (!asked && terms.join("").length < 3) return { hits: [], asked };
@@ -97,5 +97,5 @@ export function findDates(rows: DateRow[], q: string, today: string): { hits: Da
     const own = words(`${r.text} ${r.also ?? ""} ${KINDS.find((k) => k.id === r.kind)!.also}`), term = words(r.term ?? "");
     return terms.every((t) => has(own, t) || has(term, t)) && (asked || terms.some((t) => !SEASON.has(t) && has(own, t)));
   });
-  return { hits: hits.slice(0, FEW), asked: asked && (!terms.length || hits.length > 0) };
+  return { hits: hits.slice(0, FEW), asked: asked && (!terms.length || hits.length > 0), ...(hits.length > FEW && { more: true }) };
 }

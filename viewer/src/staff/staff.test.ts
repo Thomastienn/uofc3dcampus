@@ -49,9 +49,9 @@ test("a subject's code asks for its unit", () => {
 
 test("a search says how many people its few rows leave out, by name and by unit", () => {
   const many = Array.from({ length: 70 }, (_, i) => person(`Ann Lee${"abcdefghij"[i % 10]}`, "Professor", "Department of Chemistry"));
-  for (const q of ["ann", "chemistry staff"]) {
+  for (const [q, few] of [["ann", 8], ["chemistry staff", 60]] as const) {
     const { hits, all } = findStaff(many, q);
-    assert.deepEqual([hits.length, all], [8, 70], q);
+    assert.deepEqual([hits.length, all], [few, 70], q);
   }
   assert.equal(findStaff([ann, bo], "ann lee").all, undefined, "nothing left out");
 });

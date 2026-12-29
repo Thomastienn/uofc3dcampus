@@ -1,4 +1,5 @@
 // Courses as rows of the search list (find/find.ts findCourses): a subject row opens its courses, a course row its card.
+// The Courses card (CoursesPanel.tsx) has the same rows.
 // Above every subject: how many classes the schedule has on main campus now (courses.ts classesNow). Classes, not people.
 import { ListItem } from "@astryxdesign/core/List";
 import { BookOpen, DoorOpen, Gauge,GraduationCap, ScrollText } from "lucide-react";
@@ -65,21 +66,24 @@ function Free({ onFree }: { onFree?: () => void }) {
   );
 }
 
-/** q: the search they are for. onSearch: puts a new one in the field. onPrograms: opens every program. */
-export function CourseHits({ q, hits, more, all, free, pass, onSearch, onCourse, onPrograms }: { q: string; hits: ReturnType<typeof findCourses>["hits"]; more?: number; all?: boolean; free?: boolean; pass?: PassToday; onSearch: (q: string) => void; onCourse: (c: CourseRef) => void; onPrograms: () => void }) {
+/** q: the search they are for. onSearch: puts a new one in the field. onPrograms: opens every program. onCourses: opens the Courses card, a row in place of every subject. peek: a phone's sheet opens down to the first rows. */
+export function CourseHits({ q, hits, more, subjects, all, free, pass, onSearch, onCourse, onPrograms, onCourses, peek }: { q: string; hits: ReturnType<typeof findCourses>["hits"]; more?: number; subjects?: number; all?: boolean; free?: boolean; pass?: PassToday; onSearch: (q: string) => void; onCourse: (c: CourseRef) => void; onPrograms: () => void; onCourses?: () => void; peek?: boolean }) {
+  if (all && !free && onCourses) return <ListItem label="Courses" description={`${hits.reduce((n, h) => n + ("count" in h ? h.count : 0), 0).toLocaleString("en-CA")} in ${hits.length} subjects`} startContent={<Disc icon={GraduationCap} hue="blue" />} onClick={onCourses} />;
+  const last = peek ? (all && !free ? 0 : Math.min(2, hits.length - 1)) : -1, open = (i: number) => (i === last ? "open" : undefined);
   return (
     <>
       {all && (free ? <Free /> : <><ClassesNow />
         <ListItem label="Programs and degrees" description="What each degree takes, year by year" startContent={<Disc icon={ScrollText} hue="blue" />} onClick={onPrograms} />
         <PassOffer onOpen={() => onSearch("courses with a study session today")} /><Free onFree={() => onSearch("courses no prerequisites")} /></>)}
       {pass && <PassHits pass={pass} onCourse={onCourse} />}
-      {hits.map((h) => "count" in h ? (
-        <ListItem key={h.subject} label={`${h.subject} courses`} description={`${h.name} · ${h.count} ${free ? "with no prerequisites" : "in the calendar"}`}
+      {hits.map((h, i) => "count" in h ? (
+        <ListItem key={h.subject} data-peek={open(i)} label={`${h.subject} courses`} description={`${h.name} · ${h.count} ${free ? "with no prerequisites" : "in the calendar"}`}
           startContent={<Disc icon={GraduationCap} hue="blue" />} onClick={() => onSearch(`${h.subject} courses${free ? " no prerequisites" : ""}`)} />
       ) : (
-        <ListItem key={h.subject + h.number} label={`${h.subject} ${h.number}`} description={h.said ? `${h.title} · “${h.said}” is in its description` : h.title}
+        <ListItem key={h.subject + h.number} data-peek={open(i)} label={`${h.subject} ${h.number}`} description={h.said ? `${h.title} · “${h.said}” is in its description` : h.title}
           startContent={<Disc icon={BookOpen} hue="blue" />} onClick={() => onCourse(h)} />
       ))}
+      {subjects && <ListItem label={`All ${subjects} subjects for “${q.trim()}”`} startContent={<Disc icon={GraduationCap} hue="blue" />} onClick={() => onSearch(`${q.trim()} courses`)} />}
       {more && <ListItem label={`All ${more} courses about “${q.trim()}”`} startContent={<Disc icon={GraduationCap} hue="blue" />} onClick={() => onSearch(`courses about ${q.trim()}`)} />}
     </>
   );

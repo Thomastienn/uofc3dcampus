@@ -73,15 +73,14 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
     (buttons[next] ?? row.current?.querySelector("input"))?.focus();
   }
   const pick = (x: Hit) => (notePlaces([x]), isSpot(x) ? actions.pickRoom(x) : actions.selectBuilding(x.id), done());
-  /** A search put in the field. A finger's keyboard would cover its results: it opens only where more is to be typed. */
+  /** A search put in the field. A finger's keyboard would cover its results. */
   function ask(to: string) {
     setQ(to);
-    const input = row.current?.querySelector("input");
-    if (touch && !to.endsWith(" ")) (document.activeElement as HTMLElement | null)?.blur();
-    else input?.focus();
+    if (touch) (document.activeElement as HTMLElement | null)?.blur();
+    else row.current?.querySelector("input")?.focus();
   }
   function open(t: Topic) {
-    if ("open" in t) return done(), t.open === "dates" ? opens.onDates(null) : t.open === "notices" ? opens.onNotices() : t.open === "clubs" ? opens.onClubs("") : t.open === "programs" ? opens.onPrograms(null) : t.open === "awards" ? opens.onAwards("") : t.open === "work" ? opens.onWork() : t.open === "events" ? onEvents() : t.open === "notes" ? onNotes() : onNearest();
+    if ("open" in t) return done(), t.open === "dates" ? opens.onDates(null) : t.open === "notices" ? opens.onNotices() : t.open === "clubs" ? opens.onClubs("") : t.open === "programs" ? opens.onPrograms(null) : t.open === "awards" ? opens.onAwards("") : t.open === "work" ? opens.onWork() : t.open === "courses" ? opens.onCourses() : t.open === "book" ? opens.onBook() : t.open === "staff" ? opens.onStaff("") : t.open === "events" ? onEvents() : t.open === "notes" ? onNotes() : onNearest();
     if ("ask" in t) return ask(t.ask);
     // a route's panel stays over the list of pins: its places as results then
     if (s.route) return ask(t.pins);
@@ -128,7 +127,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
           </Card>}
         </Apart>
         {/* before the first letter too, once all else is in: it reads its lists then */}
-        <Apart when={useWarm() || focus || !!n}><Found s={s} q={q} setQ={setQ} done={done} onPick={pick} rows={results} listed={listed} pending={pending} {...opens} /></Apart>
+        <Apart when={useWarm() || focus || !!n}><Found s={s} q={q} setQ={setQ} done={done} onPick={pick} rows={results} listed={listed} pending={pending} onEvents={onEvents} {...opens} /></Apart>
       </VStack>
       {plain && <Strip onTopic={onTopic} isHidden={!!n || focus} />}
     </VStack>

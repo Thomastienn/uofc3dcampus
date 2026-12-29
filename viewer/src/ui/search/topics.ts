@@ -3,14 +3,13 @@
 import { Accessibility, Armchair, Award, Banknote, Bike, BriefcaseBusiness, Bus, CalendarCheck, CalendarClock, CalendarDays, Coffee, Droplet, Dumbbell, Footprints, GraduationCap, House, Info, LampDesk, Megaphone, Microwave, Palette, ScrollText, ShoppingBag, Siren, SquareParking, StickyNote, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Users, Utensils, Waves, type LucideIcon } from "lucide-react";
 import type { Hue } from "../card/Disc";
 
-/** pins: places, each match on the map at once (ShownPanel); ask: a search put in the field; open: a panel. title: the list's, when not the label. */
-export type Topic = { label: string; icon: LucideIcon; hue: Hue; title?: string } & ({ pins: string } | { ask: string } | { open: "nearest" | "dates" | "notices" | "clubs" | "events" | "notes" | "programs" | "awards" | "work" });
+/** pins: places, each match on the map at once (ShownPanel); open: a panel, with everything of its kind; ask: a search put in the field, only for what has neither. title: the list's, when not the label. */
+export type Topic = { label: string; icon: LucideIcon; hue: Hue; title?: string } & ({ pins: string } | { ask: string } | { open: "nearest" | "dates" | "notices" | "clubs" | "events" | "notes" | "programs" | "awards" | "work" | "courses" | "book" | "staff" });
 
 /** The Study topic's pins, listed best first (ShownPanel). */
 export const STUDY = "study";
 /** The clubs' panel's pins (clubs/ClubsPanel.tsx). */
 export const CLUB = "club";
-/** "staff " ends in a space: a name or a unit is typed on after it. */
 export const TOPICS: Topic[] = [
   { label: "Food", pins: "food", icon: Utensils, hue: "orange" },
   { label: "Washrooms", pins: "washroom", icon: Toilet, hue: "purple" },
@@ -18,11 +17,11 @@ export const TOPICS: Topic[] = [
   { label: "Coffee", pins: "coffee", icon: Coffee, hue: "orange" },
   { label: "Parking", pins: "parking", icon: SquareParking, hue: "gray" },
   { label: "Events", open: "events", icon: CalendarDays, hue: "pink" },
-  { label: "Courses", ask: "courses", icon: GraduationCap, hue: "blue" },
-  { label: "Book a room", ask: "bookable", icon: CalendarCheck, hue: "green" },
+  { label: "Courses", open: "courses", icon: GraduationCap, hue: "blue" },
+  { label: "Book a room", open: "book", icon: CalendarCheck, hue: "green" },
   { label: "Nearby", open: "nearest", icon: Footprints, hue: "orange" },
   { label: "Dates", open: "dates", icon: CalendarClock, hue: "red" },
-  { label: "Staff", ask: "staff ", icon: UserRound, hue: "teal" },
+  { label: "Staff", open: "staff", icon: UserRound, hue: "teal" },
 ];
 /** The strip's (Strip.tsx, and index.html while the app loads). Events has its button among the map's controls (LocateMe.tsx): the strip is for finding a place. */
 export const PILLS = TOPICS.filter((t) => t.label !== "Events");

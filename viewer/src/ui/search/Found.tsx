@@ -34,7 +34,7 @@ import { actions, hitKey, isSpot, spotName, type Hit, type UIState } from "../st
 import { aboveSubject, arrange, asksHours, asksKind, failed, norm, nothingMatches, TOP } from "./results";
 
 /** What a result that is no place opens. */
-export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void; onClubs: (q: string) => void; onPrograms: (k: ProgramKind | null) => void; onAwards: (find: string) => void; onWork: () => void }
+export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void; onClubs: (q: string) => void; onPrograms: (k: ProgramKind | null) => void; onAwards: (find: string) => void; onWork: () => void; onCourses: () => void; onBook: () => void; onStaff: (q: string) => void }
 
 const NONE: Results = { maybe: [], hits: [] };
 /** A line over the rows it is for. A Text, as a plain label is cut at the row's end. */
@@ -42,7 +42,7 @@ const Over = ({ text }: { text: string }) => <ListItem label={<Text>{text}</Text
 
 /** Drawn with nothing typed too, showing nothing: it keeps the lists it has read. rows: where the results are; listed: the query they are for;
  *  pending: the query Enter was pressed on before they were. */
-export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCourse, onEvent, onPerson, onDegree, onDates, onNotices, onClubs, onPrograms, onAwards, onWork }: Opens & { s: UIState; q: string; setQ: (q: string) => void; done: () => void; onPick: (h: Hit) => void; rows: RefObject<HTMLDivElement | null>; listed: RefObject<string>; pending: RefObject<string> }) {
+export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCourse, onEvent, onPerson, onDegree, onDates, onNotices, onClubs, onPrograms, onAwards, onWork, onCourses, onBook, onStaff, onEvents }: Opens & { onEvents: () => void; s: UIState; q: string; setQ: (q: string) => void; done: () => void; onPick: (h: Hit) => void; rows: RefObject<HTMLDivElement | null>; listed: RefObject<string>; pending: RefObject<string> }) {
   // search scores ~20k rooms (search.ts): the field updates at once, the list when React has time, the first one too
   const dq = useDeferredValue(q, "");
   // deferred too, so a store update while the campus loads does not score the old query again at once
@@ -52,7 +52,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   const book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq), awards = useAwardHits(dq), work = asksWork(dq), notices = asksNotices(dq);
   /** No place has the words, and nothing else was asked for. */
   const free = none && !events.asked && !dates.asked && !staff.asked && !degrees.first && !awards.asked && !work && notices !== "first", clubs = useClubHits(dq, free, s.wording?.vectors), alone = free && !clubs.asked, courses = useCourses(dq, alone, s.wording);
-  const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.hint ? 1 : 0) + degrees.hits.length + (degrees.note || degrees.browse !== undefined ? 1 : 0) + (awards.asked ? 1 : 0) + (work ? 1 : 0) + (notices ? 1 : 0) + clubs.hits.length + (clubs.asked ? 1 : 0);
+  const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.browse ? 1 : 0) + degrees.hits.length + (degrees.note || degrees.browse !== undefined ? 1 : 0) + (awards.asked ? 1 : 0) + (work ? 1 : 0) + (notices ? 1 : 0) + clubs.hits.length + (clubs.asked ? 1 : 0);
   /** Courses match the words as typed, so none is misspelled: "calculus" is no calculator. */
   const spelled = courses.hits.length > 0 && !courses.weak, guesses = alone && !courses.first;
   const guess = useMemo(() => (norm(dq) && guesses && s.wording ? actions.guess(dq, !others, !spelled) : NONE), [dq, found, guesses, s.wording, !others, spelled]);
@@ -89,11 +89,11 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   /** Rooms to book with the seats asked for go first, a few. */
   const booked = seats ? TOP : 0;
   const lists = {
-    courses: <CourseHits {...courses} q={dq} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} onPrograms={() => (onPrograms(null), done())} />,
-    clubs: <ClubHits {...clubs} onClubs={(c) => (onClubs(c), done())} />,
-    staff: <StaffHits hits={staff.hits} hint={staff.hint} onPerson={(p) => (onPerson(p), done())} />,
+    courses: <CourseHits {...courses} q={dq} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} onPrograms={() => (onPrograms(null), done())} onCourses={() => (onCourses(), done())} />,
+    clubs: <ClubHits {...clubs} q={dq} onClubs={(c) => (onClubs(c), done())} />,
+    staff: <StaffHits {...staff} q={dq} onPerson={(p) => (onPerson(p), done())} onStaff={(q) => (onStaff(q), done())} />,
     degrees: <DegreeHits {...degrees} onDegree={(d) => (onDegree(d), done())} onPrograms={(k) => (onPrograms(k), done())} />,
-    events: <EventHits {...events} onMore={() => setQ(`${q} events`)} onEvent={(e) => (onEvent(e), done())} />,
+    events: <EventHits {...events} onMore={() => setQ(`${q} events`)} onAll={() => (onEvents(), done())} onEvent={(e) => (onEvent(e), done())} />,
     dates: <DateHits {...dates} onDates={(k) => (onDates(k), done())} />,
   };
   const at = arrange({
@@ -123,7 +123,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
               {places.slice(0, top).map(placeHit)}
               {listsAt("mid")}
               {places.slice(top).map(placeHit)}
-              <BookHits hits={book.slice(booked)} onPick={done} />
+              <BookHits hits={book.slice(booked)} onPick={done} onAll={() => (onBook(), done())} />
               {listsAt("under")}
               {notices === "last" && noticeHit}
             </List>

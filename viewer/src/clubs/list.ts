@@ -64,8 +64,8 @@ export function clubMeanings(clubs: Club[], vectors: Vectors) {
     return all.length ? { hits: all.filter(([, { fit }]) => fit >= all[0][1].fit - GAP).slice(0, TWO).map(([name]) => by.get(name)!), meant: { fit: all[0][1].fit, asked } } : null;
   };
 }
-/** Search's few rows of them, from three letters on: a club with a room is listed there as a place. meanings: when none is named, those by what q means. */
-export function clubRows(clubs: Club[], q: string, meanings?: ReturnType<typeof clubMeanings>): { asked: boolean; hits: Club[]; meant?: Meant } {
-  const { hits, asked } = findClubs(clubs, q), named = q.trim().length < 3 ? [] : hits.filter((c) => !c.place).slice(0, KEPT);
-  return { asked, hits: named, ...(!asked && !named.length && meanings?.(q)) };
+/** Search's few rows of them, from three letters on: a club with a room is listed there as a place. all: how many q names, where some are left out. meanings: when none is named, those by what q means. */
+export function clubRows(clubs: Club[], q: string, meanings?: ReturnType<typeof clubMeanings>): { asked: boolean; hits: Club[]; meant?: Meant; all?: number } {
+  const { hits, asked } = findClubs(clubs, q), named = q.trim().length < 3 ? [] : hits.filter((c) => !c.place);
+  return { asked, hits: named.slice(0, KEPT), ...(named.length > KEPT && { all: hits.length }), ...(!asked && !named.length && meanings?.(q)) };
 }
