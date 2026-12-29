@@ -23,7 +23,7 @@ topic, with every source in it and in `data/sources.json`. It corrects this note
 
 ## Announcements, read 2026-12-25
 
-`scripts/fetch_notices.py` reads these every three hours (`.github/workflows/notices.yml`) into `notices.json` on the branch
+`scripts/fetch_notices.py` reads these every hour (`.github/workflows/notices.yml`) into `notices.json` on the branch
 `data/notices`. A page counts only where a paragraph has a notice word and a date.
 
 | Source | What it had on that day |
