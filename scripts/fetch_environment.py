@@ -18,6 +18,7 @@ from datetime import date
 from itertools import count
 from urllib.parse import urlencode
 
+from fetch_nserc import decode
 from fetch_osm import on_main
 from osint_web import city_sets
 from yearly import day, get, load, record
@@ -82,7 +83,7 @@ def rain():
 
 def table(path, name, word):
     """The rows of the plant in a table of Environment and Climate Change Canada's, some of which are 400 MB."""
-    return rows(get(f"{GAS}/api/file?{urlencode({'path': '/' + path})}", f"env/{name}.csv", word.encode()).decode("utf-8-sig"))
+    return rows(decode(get(f"{GAS}/api/file?{urlencode({'path': '/' + path})}", f"env/{name}.csv", word.encode())))
 
 
 def sightings():
@@ -128,7 +129,7 @@ def main():
     record("climate", {"read": day(f"env/climate_monthly/climate_monthly_AB_3031092_{date.today().year - 1}_P1M.csv"), "source": WEATHER, "stations": {
         "3036652": "UNIVERSITY OF CALGARY, 51.08 -114.13", "3031093": "Calgary International Airport to 2012", "3031092": "Calgary International Airport from 2012"},
         "columns": ["station", "year", "month", "meanC", "daysWithoutMean", "highestC", "lowestC", "snowCm", "daysWithoutSnow", "rainAndSnowMm", "daysWithoutRainAndSnow"], "rows": weather})
-    live =[[p, y, round(m, 5), n] for p in ("Nitrogen Dioxide", "Fine Particulate Matter", "Ozone") for y, (m, n) in varsity(p).items()]
+    live = [[p, y, round(m, 5), n] for p in ("Nitrogen Dioxide", "Fine Particulate Matter", "Ozone") for y, (m, n) in varsity(p).items()]
     record("air_and_rain", {"read": day("env/varsity_Ozone_0.json"), "northwest": load("air_and_rain")["northwest"],
                             "varsity": {"source": "https://data.calgary.ca/d/g9s5-qhu5", "columns": ["parameter", "year", "mean", "hours"], "rows": live},
                             "rain": {"source": "https://data.calgary.ca/d/d9kv-swk3", "gauge": "channel 5, University, 3740 32 AV NW", "rows": rain()}})
