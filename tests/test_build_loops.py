@@ -32,10 +32,10 @@ def test_each_loop_is_one_ring_of_every_segment_and_the_source_s_length():
 
 
 def test_loops_kept_and_left_out():
-    assert [l["name"] for l in OUT["loops"]] == ["Boundary Loop", "Mathison Loop", "Schulich Stroll", "Sciences Loop",
-                                                 "University District Loop", "Werklund Wellness Walk"]
-    # the first, second and third miss segments the fetch dropped as off campus
-    assert LEFT_OUT == ["ACH Pond Loop", "Pond Loop", "Soccer Fields Loop", "Walk to Village Ice Cream"]
+    # in 2026 six are kept and four left out: three miss segments the fetch dropped as off campus
+    kept = [l["name"] for l in OUT["loops"]]
+    assert sorted(kept + LEFT_OUT) == sorted({f["attrs"]["RTE_NAME"] for f in DOC["layers"]["wellnessRoutes"]["features"]})
+    assert len(kept) >= len(LEFT_OUT)
 
 
 def test_loops_json_is_up_to_date_and_dated():

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { at, campusElements, GROUNDS, HIDDEN, index, shapeOf, type OsmAll, type OsmElement } from "./elements.ts";
+import { at, campusElements, GROUNDS, hidden, index, shapeOf, type OsmAll, type OsmElement } from "./elements.ts";
 import { brief, kind, osmUrl, rows, title } from "./words.ts";
 
 const all: OsmAll = JSON.parse(readFileSync(new URL("../../../data/osm_all.json", import.meta.url), "utf8"));
@@ -28,12 +28,12 @@ function tapped() {
   return found;
 }
 
-test("every element on the grounds is reached by a tap, or from an element that is, but for HIDDEN", () => {
+test("every element on the grounds is reached by a tap, or from an element that is, but for the hidden", () => {
   assert.ok(grounds.length > 5000, `${grounds.length} elements on the grounds`);
   const found = tapped();
   // "Part of" of a card leads to the relations it is in
   for (const id of [...found]) for (const [r] of layer.partOf.get(id) ?? []) found.add(r.osm);
-  assert.deepEqual(grounds.filter((e) => !found.has(e.osm) && !(e.osm in HIDDEN)).map((e) => e.osm), []);
+  assert.deepEqual(grounds.filter((e) => !found.has(e.osm) && !hidden(e.tags)).map((e) => e.osm), []);
   assert.deepEqual(layer.elements.filter((e) => !found.has(e.osm)).map((e) => e.osm), [], "nor is any of the edge roads out of reach");
 });
 
@@ -66,10 +66,11 @@ test("a relation's parts here are marked, and every relation has a shape", () =>
   }
 });
 
-test("HIDDEN is all the religious and advertising content there is, and nothing else is left out", () => {
-  const banned = all.elements.filter((e) => ["religion", "denomination", "advertising", "political_party"].some((k) => k in e.tags) || e.tags.amenity === "place_of_worship" || e.tags["operator:type"] === "religious");
-  for (const e of banned) assert.ok(!layer.byId.has(e.osm), `${e.osm} ${title(e.tags)}: add it to HIDDEN`);
-  for (const id of Object.keys(HIDDEN)) assert.ok(banned.some((e) => e.osm === id), `${id} is hidden for no reason`);
+test("religious and advertising content is left out by its tags, new on the grounds too", () => {
+  for (const tags of [{ amenity: "place_of_worship" }, { landuse: "religious", religion: "x" }, { amenity: "parking", "operator:type": "religious" }, { advertising: "billboard" }, { political_party: "x" }] as Record<string, string>[]) {
+    const added = { osm: "n1", at: ring[0], tags, edited: "2027-01-01", v: 1 }, here = (e: typeof added) => campusElements({ ...all, elements: [all.elements.find((x) => x.osm === GROUNDS)!, e] } as OsmAll).elements.some((x) => x.osm === "n1");
+    assert.deepEqual([here(added), here({ ...added, tags: { amenity: "bench" } })], [false, true], JSON.stringify(tags));
+  }
 });
 
 test("what it is comes from its tags alone; one that says nothing shows its raw tag", () => {

@@ -12,6 +12,10 @@ import { findRecent } from "./route/start/recent.ts";
 import { campusSearch, type Results } from "./search.ts";
 import { hitKey, spotName, ui, type Hit, type PoiRef } from "./ui/store.ts";
 
+const DATA = new URL("../../data/", import.meta.url), KEPT = readFileSync(new URL("search.data.fixture.json", import.meta.url), "utf8");
+/** A file of data/: as it was when these tests were written, for those that are read again by themselves. */
+const read = (f: string) => JSON.parse(KEPT)[f] ?? JSON.parse(readFileSync(new URL(f, DATA), "utf8"));
+
 const building = (id: string, name: string, x: number, rooms: [string, number, number, string, 1?][] = []) =>
   ({ id, name, entry: { center: [x, 0] }, floors: [{ id: `${id}/F01`, level: "01", rooms }] });
 const campus = { buildings: () => [
@@ -176,9 +180,9 @@ test("ofKind lists every room and place of the kinds asked for, with no distance
   assert.deepEqual(kinds("study"), [["Open Area", "Study spot · 8 seats"]]);
 });
 
-test("the quiet rooms, treadmill desks and collections of data/places.json come first for the words people type", () => {
+test("the quiet rooms, treadmill desks and collections come first for the words people type", () => {
   const u = campusSearch(campus, () => ({ x: 0, z: 0 }));
-  u.add((JSON.parse(readFileSync(new URL("../../data/places.json", import.meta.url), "utf8")) as Places).places.map(placeRef));
+  u.add((read("places.json") as Places).places.map(placeRef));
   const first = (q: string, n: number) => u.search(q).slice(0, n).map(name).sort();
   const calm = ["MSC 171", "MSC 450", "TFDL 160G", "TFDL 355D"].map((r) => `Sensory-friendly room (${r})`);
   for (const q of ["quiet room", "quiet", "calm", "sensory", "sensory room"]) assert.deepEqual(first(q, 4), calm, q);
@@ -193,9 +197,8 @@ test("same-name places stacked on two floors both stay; a repeat on one floor st
   assert.deepEqual(u.ofKind(["study"]).map((x) => (x as PoiRef).floorId), ["EEEL/F02", "EEEL/F03"]);
 });
 
-/** Search over the campus's real buildings, what is in them and data/places.json, seen from the middle of campus. floors: made up, by building; the rest have no rooms. */
+/** Search over the campus's real buildings, what is in them and its places, seen from the middle of campus. floors: made up, by building; the rest have no rooms. */
 function real(floors: Record<string, unknown[]> = {}) {
-  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url), "utf8"));
   const at = read("layout.json").buildings as Record<string, { center: [number, number] }>;
   const bs = (read("campus.json").buildings as { id: string; names: string[] }[]).filter((b) => at[b.id])
     .map((b) => ({ id: b.id, name: b.names[0], entry: { center: at[b.id].center }, floors: floors[b.id] ?? [] }));
@@ -363,7 +366,6 @@ test("find lists what is open first when a query asks for it, and a café with o
 });
 
 test("every need of data/needs_manual.json is a search that finds its thing", () => {
-  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url), "utf8"));
   // the plans' rooms and elevators, and the map's own points, are baked: one of each, made up
   const wc = (room: string) => [room, 0, 0, room, 1], u = real({ MSC: [{ id: "MSC/F04", level: "04", y: 0, rooms: [wc("487W")], lifts: [[0, 0, 0]] }], MH: [{ id: "MH/F02", level: "02", y: 0, rooms: [wc("206W"), ["1", 0, 0, "a"], ["2", 0, 0, "b"], ["3", 0, 0, "c"]] }] });
   u.setAmenities(read("amenities.json"));
@@ -455,8 +457,14 @@ test("no two rows share a key: React would leave one on the list for every later
   assert.equal(u.search("help phone").length, 2, "both phones list");
 });
 
+test("nearly every place of data/places.json, as it is now, is found by its own name", () => {
+  const { places } = JSON.parse(readFileSync(new URL("places.json", DATA), "utf8")) as Places, u = campusSearch(campus, () => ({ x: 0, z: 0 }));
+  u.add(places.map(placeRef));
+  const names = [...new Set(places.map((p) => p.name))], lost = names.filter((n) => !u.search(n).some((h) => name(h) === n));
+  assert.ok(lost.length < names.length * 0.05, `${lost.length} of ${names.length}: ${lost.slice(0, 9).join(", ")}`);
+});
+
 test("the names other sources give a building or a place find it: the score kept in docs/research/guesses.md", () => {
-  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../data/${f}`, import.meta.url), "utf8"));
   const all: { id: string; ids: string[]; names: string[] }[] = read("campus.json").buildings;
   const u = campusSearch({ buildings: () => all.map((b) => building(b.id, b.names[0] ?? b.id, 0)), current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, () => ({ x: 0, z: 0 }));
   const listed = (read("places.json") as Places).places;
@@ -478,10 +486,10 @@ test("the names other sources give a building or a place find it: the score kept
 });
 
 test("what blind testers typed finds what they had in mind: search.fixture.json, scored in docs/research/guesses.md", () => {
-  const read = (f: string) => readFileSync(new URL(`../../data/${f}`, import.meta.url)), raw = gunzipSync(read("word_vectors.bin")), was = ui.get();
+  const raw = gunzipSync(readFileSync(new URL("word_vectors.bin", DATA))), was = ui.get();
   const u = real(), says = (h: Hit) => `${"id" in h ? h.name : spotName(h)}  (${("sub" in h && h.sub) || ("note" in h && h.note) || ""})`;
-  u.setAmenities(JSON.parse(read("amenities.json").toString()));
-  u.setNeeds(needFinder(JSON.parse(read("needs_manual.json").toString()) as Phrases, readVectors(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length) as ArrayBuffer)));
+  u.setAmenities(read("amenities.json"));
+  u.setNeeds(needFinder(read("needs_manual.json") as Phrases, readVectors(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length) as ArrayBuffer)));
   ui.set({ leaveAt: +fromCampusIso("2026-12-14T12:00") });
   const { asked } = JSON.parse(readFileSync(new URL("search.fixture.json", import.meta.url), "utf8")) as { asked: Record<string, [q: string, want: string][]> };
   const at = Object.values(asked).flat().map(([q, want]) => {

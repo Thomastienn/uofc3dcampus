@@ -57,18 +57,18 @@ test("the university's lots replace OSM's markers for them, not a lot of the sam
 
 test("a lot's sources: each thing on its card once, a count from area is a guess, and what the pages or the map leave out is unknown", () => {
   const p: Parking = JSON.parse(readFileSync(new URL("../../../../../data/parking.json", import.meta.url), "utf8"));
-  const of = (name: string, a: AcademicDates | null = dates) => lotSources(p.lots.find((l) => l.name === name)!, p, a);
-  assert.ok(of("Lot 12").some((r) => r.source === "Registrar") && !of("Lot 12", null).some((r) => r.source === "Registrar"));
+  const guessed = p.lots.find((l) => l.expect && l.expectRange?.summer && l.expectRange.off)!;
+  assert.ok(lotSources(guessed, p, dates).some((r) => r.source === "Registrar") && !lotSources(guessed, p, null).some((r) => r.source === "Registrar"));
   for (const l of p.lots) {
     const rows = lotSources(l, p, dates), what = (w: string) => rows.find((r) => r.what === w)?.kind;
     assert.equal(new Set(rows.map((r) => r.what)).size, rows.length, l.name);
     assert.equal(what("Who may park, and rates"), l.kinds.length ? "fact" : "unknown", l.name);
     assert.equal(what("Number of spaces"), !l.stalls ? "unknown" : l.stalls.basis === "estimate" ? "guess" : "fact", l.name);
   }
-  assert.match(of("Lot 58").find((r) => r.what.startsWith("Name"))!.source, /Geospatial/);
+  assert.match(lotSources({ ...guessed, osm: [] }, p, dates).find((r) => r.what.startsWith("Name"))!.source, /Geospatial/);
   assert.equal(ratesRow(p)!.url, p.sources.rates);
   // how full: says how far off such guesses were, and nothing of it in a file from before they were tested
-  const full = (q: Parking) => lotSources(q.lots.find((l) => l.name === "Lot 12")!, q, dates).find((r) => r.what === "How full at midday")!.note!;
+  const full = (q: Parking) => lotSources(q.lots.find((l) => l.name === guessed.name)!, q, dates).find((r) => r.what === "How full at midday")!.note!;
   assert.match(full({ ...p, expectMiss: { term: 0.26, summer: 0.08, off: 0.1 } }), /off by 26% of the spaces on a class day, 8% in summer and 10% on a day off\. This lot is likely \d+ to \d+% full on a summer weekday and \d+ to \d+% full on a weekend or holiday: 8 in 10 lots with such a guess were in that range\.$/);
   const plain = { ...p, expectMiss: undefined, lots: p.lots.map((l) => ({ ...l, expectRange: undefined })) };
   assert.match(full(plain), /aerial photos\.$/);

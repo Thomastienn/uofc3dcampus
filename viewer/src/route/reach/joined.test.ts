@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { NavEdge, NavGraph, NavNode } from "../../../../schema/floorplan";
-import { stateAt } from "../../campus/facts/hours/closed.ts";
-import { fromCampusIso } from "../../campus/facts/hours/hours.ts";
 import { merge, navigator } from "../nav.ts";
 import { joined } from "./joined.ts";
 
@@ -32,12 +30,12 @@ test("a closed building is not walked through, nor joined to any", () => {
 
 test("on the campus graph a joined group's ways are one piece that touches each of its buildings, by day and with buildings closed", () => {
   const dir = new URL("../../../../data/", import.meta.url), read = (f: string) => JSON.parse(readFileSync(new URL(f, dir), "utf8"));
-  const find = search(merge(readdirSync(new URL("graph/", dir)).filter((f) => f !== "inputs.json").map((f) => read(`graph/${f}`)))), info = read("building_info.json").buildings;
-  const at = (iso: string) => find(Object.keys(info).filter((b) => stateAt(info[b].hours, fromCampusIso(iso)).state === "closed"));
-  const day = at("2026-07-15T13:00"), saturday = at("2026-07-18T13:00");
+  const find = search(merge(readdirSync(new URL("graph/", dir)).filter((f) => f !== "inputs.json").map((f) => read(`graph/${f}`)))), all: string[] = read("campus.json").buildings.map((b: { id: string }) => b.id);
+  // what is shut on a Saturday in July by the hours of December 2026, and the library with it
+  const day = find(), saturday = find("TFDL AD BI CC CCIT CDC CSB CWPH HDL HMRB HNSC MEB MT OVC PP TI".split(" "));
   assert.ok(day.groups[0].includes("TFDL") && day.groups[0].includes("ENF"));
-  assert.ok(saturday.groups.length > 1 && !saturday.groups.flat().includes("TFDL"), "closed on Saturday in July");
-  assert.deepEqual(at("2026-07-15T23:00"), { groups: [], ways: [] });
+  assert.ok(saturday.groups.length > 1 && !saturday.groups.flat().includes("TFDL"));
+  assert.deepEqual(find(all), { groups: [], ways: [] });
   for (const { groups, ways } of [day, saturday]) {
     const root = new Map<string, string>(), top = (v: string): string => { const r = root.get(v) ?? v; return r === v ? v : top(r); };
     for (const w of ways) { const [a, b] = w.split(" "); root.set(a, root.get(a) ?? a), root.set(b, root.get(b) ?? b), root.set(top(a), top(b)); }

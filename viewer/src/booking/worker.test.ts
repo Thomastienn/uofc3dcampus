@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import library from "../../../data/bookable.json" with { type: "json" };
 import { checkBook, handle } from "./worker.ts";
 
+/** Groups the library has now: one booked with a name and address alone, and two of another library. */
+const W = library.groups.find((g) => `${g.form?.required}` === "fname,lname,email")!, [U, V] = library.groups.filter((g) => g.lid !== W.lid);
+
 const SLOT = { itemId: 9580, start: "2026-12-14 10:00:00", end: "2026-12-14 11:00:00", checksum: "c1" };
-const PENDING = { id: 1, eid: 9580, seat_id: 0, gid: 2456, lid: 1035, start: SLOT.start, end: SLOT.end, checksum: "p1", options: [SLOT.end, "2026-12-14 12:00:00"], optionChecksums: ["o1", "o2"] };
+const PENDING = { id: 1, eid: 9580, seat_id: 0, gid: W.gid, lid: W.lid, start: SLOT.start, end: SLOT.end, checksum: "p1", options: [SLOT.end, "2026-12-14 12:00:00"], optionChecksums: ["o1", "o2"] };
 
 /** A fake LibCal: answers by path, records each call's body and cookie. */
 function libcal(over: Record<string, () => Response> = {}) {
@@ -27,7 +31,7 @@ function libcal(over: Record<string, () => Response> = {}) {
 }
 
 const ORIGIN = "https://campus.example";
-const BOOK = { lid: 1035, gid: 2456, eid: 9580, start: SLOT.start, end: "2026-12-14 12:00:00", fname: "Ada", lname: "Lovelace", email: "ada@ucalgary.ca" };
+const BOOK = { lid: W.lid, gid: W.gid, eid: 9580, start: SLOT.start, end: "2026-12-14 12:00:00", fname: "Ada", lname: "Lovelace", email: "ada@ucalgary.ca" };
 const post = (body: unknown, origin = ORIGIN) =>
   new Request(ORIGIN + "/api/booking/book", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
@@ -38,21 +42,21 @@ const libraryCalls = (calls: { path: string }[]) => calls.filter((c) => c.path =
 
 test("grid: free unless the library marks the slot", async () => {
   const { fetcher } = libcal();
-  const res = await gridAt("lid=1035&gid=2456&start=2026-12-14&end=2026-12-15", fetcher);
+  const res = await gridAt(`lid=${W.lid}&gid=${W.gid}&start=2026-12-14&end=2026-12-15`, fetcher);
   assert.deepEqual((await res.json()).slots.map((s: { free: boolean }) => s.free), [true, true, false]);
   assert.match(res.headers.get("Cache-Control")!, /max-age=60/);
 });
 
 test("grid: refuses odd queries, long ranges, unknown groups and days outside the bookable week", async () => {
-  for (const q of ["lid=x&gid=2456&start=2026-12-14&end=2026-12-15", "lid=1035&gid=2456&start=2026-12-14&end=2027-01-15",
-    "lid=1035&gid=1&start=2026-12-14&end=2026-12-15", "lid=1394&gid=2456&start=2026-12-14&end=2026-12-15",
-    "lid=1035&gid=2456&start=2027-03-01&end=2027-03-02", "lid=1035&gid=2456&start=2026-12-01&end=2026-12-02"])
+  for (const q of [`lid=x&gid=${W.gid}&start=2026-12-14&end=2026-12-15`, `lid=${W.lid}&gid=${W.gid}&start=2026-12-14&end=2027-01-15`,
+    `lid=${W.lid}&gid=1&start=2026-12-14&end=2026-12-15`, `lid=${U.lid}&gid=${W.gid}&start=2026-12-14&end=2026-12-15`,
+    `lid=${W.lid}&gid=${W.gid}&start=2027-03-01&end=2027-03-02`, `lid=${W.lid}&gid=${W.gid}&start=2026-12-01&end=2026-12-02`])
     assert.equal((await gridAt(q, libcal().fetcher)).status, 400, q);
 });
 
 test("grid: one library call a minute per range, whatever else the query holds; requests at once share it", async () => {
   const { calls, fetcher } = libcal();
-  const q = "lid=1394&gid=2454&start=2026-12-11&end=2026-12-18";
+  const q = `lid=${U.lid}&gid=${U.gid}&start=2026-12-11&end=2026-12-18`;
   const [a, b] = await Promise.all([gridAt(q, fetcher), gridAt(q, fetcher)]);
   await gridAt(q + "&junk=1", fetcher);
   assert.equal(libraryCalls(calls), 1);
@@ -62,7 +66,7 @@ test("grid: one library call a minute per range, whatever else the query holds; 
 test("grid: a failed read is not kept", async () => {
   let fail = true;
   const { calls, fetcher } = libcal({ "/spaces/availability/grid": () => (fail ? new Response("down", { status: 503 }) : Response.json({ slots: [SLOT] })) });
-  const q = "lid=1394&gid=2522&start=2026-12-11&end=2026-12-18";
+  const q = `lid=${V.lid}&gid=${V.gid}&start=2026-12-11&end=2026-12-18`;
   assert.equal((await gridAt(q, fetcher)).status, 502);
   fail = false;
   assert.equal((await gridAt(q, fetcher)).status, 200);
@@ -71,7 +75,7 @@ test("grid: a failed read is not kept", async () => {
 
 test("grid: a booking made here drops its group's kept times", async () => {
   const { calls, fetcher } = libcal();
-  const q = "lid=1035&gid=2456&start=2026-12-13&end=2026-12-20";
+  const q = `lid=${W.lid}&gid=${W.gid}&start=2026-12-13&end=2026-12-20`;
   await gridAt(q, fetcher);
   await handle(post(BOOK), fetcher, NOW);
   await gridAt(q, fetcher);

@@ -84,9 +84,11 @@ test("a page whose words or markup changed is refused", () => {
 
 test("the committed file is whole", () => {
   const d = JSON.parse(readFileSync(new URL("../../../data/academic_dates.json", import.meta.url), "utf8")) as AcademicDates;
-  assert.ok(d.closures.some((c) => c.name === "Family Day") && d.breaks.length && d.other!.length);
+  assert.ok(d.terms.length && d.closures.length && d.other!.length);
   for (const t of d.terms) {
-    const days = [...t.classes, ...t.exams].filter(Boolean);
+    const days = [...t.classes, ...t.exams].filter(Boolean) as string[], within = (list: { from: string }[]) => list.some((x) => days[0] <= x.from && x.from <= days.at(-1)!);
     assert.deepEqual(days, [...days].sort(), t.name);
+    // Thanksgiving Day and the November break, Family Day and the February one
+    if (/^(Fall|Winter)/.test(t.name)) assert.ok(within(d.closures) && within(d.breaks), `${t.name} has no holiday or no break`);
   }
 });

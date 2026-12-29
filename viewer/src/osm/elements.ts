@@ -27,12 +27,10 @@ export interface OsmFile { fetched: string; elements: OsmElement[] }
 export const GROUNDS = "w4814074";
 /** How far past the grounds an element still counts (m): the roads along the edge, their far side and its stops. */
 export const EDGE_M = 40;
-/** Left off the screen, the whole list: CLAUDE.md allows no religious content in the app. They stay in data/osm_all.json. */
-export const HIDDEN: Record<string, string> = {
-  w265516454: "a church across the edge road",
-  w1036083214: "that church's land",
-  w166434577: "that church's parking lot",
-};
+/** Left off the screen, whatever a mapper adds: CLAUDE.md allows no religious or advertising content in the app (2026-12: a church across
+ *  the edge road, its land and its parking lot). They stay in data/osm_all.json. */
+export const hidden = (t: Record<string, string>) =>
+  ["religion", "denomination", "advertising", "political_party"].some((k) => k in t) || t.amenity === "place_of_worship" || t["operator:type"] === "religious";
 
 const dm = (m: number) => Math.round(m * 10) / 10;
 
@@ -84,12 +82,12 @@ function closed(lines: number[][]) {
 /** A closed way is an area, but a road or wall that comes back to its start is still a line, unless tagged area=yes. */
 const isLoop = (t: Record<string, string>) => t.area !== "yes" && ["highway", "barrier", "railway"].some((k) => k in t && !("building" in t || "landuse" in t || "leisure" in t || "amenity" in t));
 
-/** The layer's file from everything: the elements any part of which is on the grounds or within EDGE_M of them, less HIDDEN. */
+/** The layer's file from everything: the elements any part of which is on the grounds or within EDGE_M of them, less the hidden. */
 export function campusElements(all: OsmAll): OsmFile {
   const grounds = linesOf(all.elements.find((e) => e.osm === GROUNDS)!);
   const near = ([x, z]: [number, number]) => inside(grounds, x, z) || away(grounds, x, z) <= EDGE_M;
   const shapes = all.elements.map((e) => ({ e, lines: e.members ? e.members.flatMap(linesOf) : linesOf(e) }))
-    .filter(({ e, lines }) => !(e.osm in HIDDEN) && lines.some((l) => along(l, 10).some(near)));
+    .filter(({ e, lines }) => !hidden(e.tags) && lines.some((l) => along(l, 10).some(near)));
   const kept = new Set(shapes.map((s) => s.e.osm));
   return {
     fetched: all.fetched,

@@ -10,13 +10,14 @@ test("a club not seen for a year is gone, even when the list is no longer read",
   const f = { ...file, clubs: [{ name: "Old", seen: "2025-09" }, { name: "New", seen: "2025-10" }] };
   assert.deepEqual(current(f, "2026-09-30").map((c) => c.name), ["Old", "New"].slice(1));
   assert.deepEqual(current(f, "2026-08-30").length, 2);
-  assert.deepEqual(current(file, "2028-01-01"), []);
+  assert.deepEqual(current(file, `${+clubs.map((c) => c.seen).sort().at(-1)!.slice(0, 4) + 2}-01-01`), []);
 });
 
 test("a club is found by a word of its name, and the general words find none", () => {
-  const named = (q: string) => findClubs(clubs, q).hits.map((c) => c.name);
-  assert.ok(named("chess").some((n) => /chess/i.test(n)));
-  assert.ok(named("muslim students association").every((n) => /muslim/i.test(n)) && named("muslim").length);
+  const some = ["University of Calgary Chess Club", "Chess and Go Society", "Muslim Students' Association", "Chinese Students' Association"].map((name) => ({ name, seen: "2026-09" }));
+  const named = (q: string) => findClubs(some, q).hits.map((c) => c.name).sort();
+  assert.deepEqual([named("chess"), named("muslim students association")], [["Chess and Go Society", "University of Calgary Chess Club"], ["Muslim Students' Association"]]);
+  for (const c of clubs) assert.ok(findClubs(clubs, c.name).hits.includes(c), c.name);
   assert.deepEqual(findClubs(clubs, "student clubs"), { hits: [], asked: true });
   assert.deepEqual(findClubs(clubs, "society"), { hits: [], asked: false });
   assert.deepEqual(findClubs(clubs, "zzzz"), { hits: [], asked: false });
