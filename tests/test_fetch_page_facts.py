@@ -170,3 +170,9 @@ def test_a_place_takes_its_pages_new_room_and_hours():
     told, about = places_printed.told(entry, lambda c: now.get(c.key))
     assert (told[4], told[3], about["note"]) == ("530", None, "Monday - Friday: 9am-4pm")
     assert page_facts.seen({"pages": {}}, URL, "2026-12-01") == {"read": "2026-12-01"}
+
+
+def test_a_page_told_in_our_own_words_says_when_it_changed():
+    assert page_facts.seen_own({"whole": {}}, URL, "2026-12-29") == {"read": "2026-12-29"}
+    assert page_facts.seen_own({"whole": {URL: {"read": "2027-01-05"}}}, URL, "2026-12-29") == {"read": "2027-01-05"}
+    assert page_facts.seen_own({"whole": {URL: {"read": "2027-01-05", "gone": "2027-01-12"}}}, URL, "2026-12-29") == {"read": "2027-01-05", "changed": "2027-01-12"}

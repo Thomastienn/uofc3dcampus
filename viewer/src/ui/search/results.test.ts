@@ -73,6 +73,8 @@ test("in a list of one kind a row leaves its kind out, and a washroom goes by wh
   assert.deepEqual(rowWords([club])(club), { label: "Astronomy Club", sub: "SB 117 · 90 m" });
   const lodge = { kind: "service", name: "Lodge", sub: "Student service · 12 m · MSC floor 03", x: 0, z: 0, tip: { text: "Has a kettle.", source: "s" } } as const;
   assert.deepEqual(rowWords([lodge], true)(lodge), { sub: "Has a kettle. · 12 m", lines: 2 });
+  const heard = { ...lodge, tip: { ...lodge.tip, heard: "2025-02" } };
+  assert.deepEqual(rowWords([heard], true)(heard).sub, "A student says: Has a kettle. · 12 m");
   const words = rowWords([...cafes, ...stops, wc]);
   assert.deepEqual(words(cafes[0]), { sub: "TFDL floor 01 · 49 m" });
   assert.deepEqual(words(stops[0]), {}); // its number is not its kind

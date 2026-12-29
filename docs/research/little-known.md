@@ -20,6 +20,7 @@ Nickle Galleries, video games, and the archives. The rest rest on the first read
 A comment on Reddit is one person's word on one day. It is used only where no official page says it, with the month it was
 written, and the card says "We have not checked it". In search it counts for less than any other source. The weekly check
 (`scripts/fetch_page_facts.py`) looks at the official pages again; it cannot read Reddit, so these tips grow old unseen.
+A place that only a student names is left out of the plain pages (`viewer/src/pages/`), which have no way to mark it.
 
 ## To settle by walking past
 

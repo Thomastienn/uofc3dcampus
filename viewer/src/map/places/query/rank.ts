@@ -79,8 +79,8 @@ export function score(e: Entry, query: Query, typos = 0, loose = false): number 
     let s = top(t, e.keys, typos, runs);
     const g = Math.max(top(t, e.tags, typos, false), top(t, e.said, 0, false)), code = !!codes?.has(t);
     let c = Math.max((within[near * terms.length + i] ??= best(t, e.context, near, true)), e.line ? termScore(t, e.line, 0, 0, false) : 0);
-    const h = e.tip ? termScore(t, e.tip, 0, 0, false) : 0, told = h > c;
-    if (told) c = h;
+    const told = c < EXACT && !!e.tip && (e.tip.includes(t) || e.tip.includes(`${t}s`)); // whole words: "print" is not its 3D printers
+    if (told) c = EXACT;
     if (code && c < EXACT) c = 0;
     if (!s && !g && !c && e.beside?.includes(t)) (c = EXACT), (beside = true);
     if (code && floor && e.rank === "building" && s < EXACT) return 0;

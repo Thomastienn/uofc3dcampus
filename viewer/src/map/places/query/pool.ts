@@ -32,8 +32,9 @@ export const kindOnly = (q: string) => words(q).every((w) => SMALL.has(w) || isK
 const MINOR = new Set<string>(["door", "bench", "bike", "loop", "stop", "count", "study", "art", "emergency", "club"]); // a club: "computer science" is the department first
 
 /** One thing search can list. make: its result, d how far it is (amenities.ts away). id: its building, for a building and for a unit inside
- *  one, which lists as its building, once; for an elevator, once for all its floors. site: the campus it is on, when not the main one. */
-export interface Item extends Entry { x: number; z: number; make: (d: string) => Hit; id?: string; site?: string; seats?: number }
+ *  one, which lists as its building, once; for an elevator, once for all its floors. site: the campus it is on, when not the main one.
+ *  extra: there only for its tip, so it joins the others on the map and never takes their place (search.ts run). */
+export interface Item extends Entry { x: number; z: number; make: (d: string) => Hit; id?: string; site?: string; seats?: number; extra?: boolean }
 
 /** "Hotchkiss Brain Institute, main office" is HBI too; "" for a name of one or two words. */
 const initials = (unit: string) => unit.replace(/,.*/, "").match(/(?<!['’\p{L}\p{N}])(?!(?:and|at|for|in|of|the)\b)\p{L}/giu)?.join("").replace(/^..?$/, "").toLowerCase() ?? "";
@@ -105,7 +106,7 @@ export function campusPool(campus: CampusScene) {
       add({ rank: MINOR.has(p.kind) || kind === "Campus service" ? "minor" : "place", site: siteOf(b ?? null), floor: level && floorKey(level.slice(1)), x: p.x, z: p.z,
         keys: [name, ...(PLACE_NAMES[name] ?? []), ...osmNames(facts)].map(words), said: said(facts), beside: BESIDE_WORDS[p.placeId ?? ""], context: [words(where), ...(called.get(b ?? "") ?? [])],
         line: words(p.kind === "emergency" && p.spotId ? p.sub.split(" · ")[1] ?? "" : p.sub), // not an AED's "by the elevator"
-        tip: p.tip && words(p.tip.text).filter((w) => !FILLER.has(w)),
+        tip: p.tip && words(p.tip.text).filter((w) => !FILLER.has(w)), extra: p.tip?.only,
         tags: [words(kind), ...(TAGS[p.kind] ?? []), ...(p.tip ? TIP_WORDS.map(words) : []), ...[...(PLACE_WORDS[p.placeId ?? ""] ?? []), ...(SERVICE_WORDS[p.placeId ?? ""] ?? [])].map(words),
           ...(p.kind === "lot" && /hourly|flat rate/i.test(p.sub) ? [words("visitor")] : [])], // paid by the hour or the day: no permit needed
         seats: p.kind === "study" ? +(/(\d+) seats?\b/.exec(p.sub)?.[1] ?? 0) : undefined,

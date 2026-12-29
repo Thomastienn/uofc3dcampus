@@ -95,7 +95,8 @@ export function campusSearch(campus: CampusScene, target: () => { x: number; z: 
     // a building lists once: as itself, or else by its best-matching unit
     const listed = new Set<string>(), once = hits.filter(([e]) => !e.id || (!listed.has(e.id) && !!listed.add(e.id)));
     let within = 0;
-    return (best ? once.filter((h) => h[3] === once[0][3])
+    const bar = (once.find(([e]) => !e.extra) ?? once[0])?.[3];
+    return (best ? once.filter((h) => h[3] === bar || (h[0].extra && h[3] > bar))
       : once.filter((h) => spotsOnly || query.floor || !onlyWithin(h[3]) || within++ < MAX_WITHIN).slice(0, MAX)).map(([e, m, o]) => [e, m, o]);
   }
   /** One row per key, the first: picking either opens the same thing, and two rows with one key never leave the list again. from: what they are near. */

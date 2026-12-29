@@ -446,7 +446,7 @@
    "read": "2026-12-29"
   },
   {
-   "what": "Free pads, tampons and condoms",
+   "what": "Free period products and condoms",
    "source": "Students' Union, UCalgary: General resources",
    "url": "https://su.ucalgary.ca/advocacy/generalresources/",
    "read": "2026-12-29"
@@ -513,8 +513,14 @@
   },
   {
    "what": "Digital Design Lab",
-   "source": "UCalgary News, December 5, 2025: Whatever you need to create, create it in a makerspace",
-   "url": "https://www.ucalgary.ca/news/whatever-you-need-create-create-it-makerspace",
+   "source": "Schulich Makerspaces: Digital Design Lab",
+   "url": "https://schulich.libguides.com/m2z/facilities/ddlab",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Who may use the makerspaces",
+   "source": "Schulich Makerspaces: General Access Training",
+   "url": "https://schulich.libguides.com/m2z/general-access-training",
    "read": "2026-12-29"
   },
   {
@@ -1856,8 +1862,8 @@
    "precision": "room",
    "source": "Campus map points",
    "tip": {
-    "text": "Free pads, tampons and condoms at the desk.",
-    "source": "Free pads, tampons and condoms"
+    "text": "Free period products and condoms at the desk.",
+    "source": "Free period products and condoms"
    }
   },
   {
@@ -1910,7 +1916,7 @@
    "type": "Student clubs",
    "note": "Boardroom, meeting and study space, club lockers; no booking needed",
    "tip": {
-    "text": "Trained students file taxes for free here in tax season, for people under an income limit.",
+    "text": "Trained students file simple tax returns for free here, for students and staff with a campus ID. Suggested income: up to $40,000 for one person.",
     "source": "Free tax filing"
    }
   },
@@ -2847,9 +2853,10 @@
    "precision": "point",
    "source": "Campus map points",
    "tip": {
-    "text": "Four or five of them, by the Good Earth coffee shop.",
+    "text": "Four or five of them, by Good Earth.",
     "source": "Microwaves in ICT",
-    "heard": "2025-09"
+    "heard": "2025-09",
+    "only": true
    }
   },
   {
@@ -2878,7 +2885,8 @@
    "tip": {
     "text": "In the second-floor lounge. Which room that is, no source says.",
     "source": "Microwave in Engineering",
-    "heard": "2025-02"
+    "heard": "2025-02",
+    "only": true
    }
   },
   {
@@ -2895,7 +2903,8 @@
    "tip": {
     "text": "A microwave and a fridge. The student who names this room names MTH 447 too.",
     "source": "Microwaves in Mathison Hall",
-    "heard": "2026-08"
+    "heard": "2026-08",
+    "only": true
    }
   },
   {
@@ -2912,7 +2921,8 @@
    "tip": {
     "text": "A microwave and a fridge. The student who names this room names MTH 100 too.",
     "source": "Microwaves in Mathison Hall",
-    "heard": "2026-08"
+    "heard": "2026-08",
+    "only": true
    }
   },
   {
@@ -2929,7 +2939,8 @@
    "tip": {
     "text": "In the student lounge, SH 462, by the staff lounge. It may be meant for business students.",
     "source": "Microwave in Scurfield Hall",
-    "heard": "2023-10"
+    "heard": "2023-10",
+    "only": true
    }
   },
   {
@@ -2946,7 +2957,8 @@
    "type": "Lounge with a kitchen",
    "tip": {
     "text": "For first-year students: a small kitchen with a microwave and a fridge, across from the Campus Service Centre.",
-    "source": "First Year Lounge"
+    "source": "First Year Lounge",
+    "only": true
    }
   },
   {
@@ -2963,7 +2975,8 @@
    "type": "Indigenous student centre",
    "tip": {
     "text": "Its Red Lodge lounge, for Indigenous students, has a fridge, microwave, toaster and kettle.",
-    "source": "Writing Symbols Lodge kitchen"
+    "source": "Writing Symbols Lodge kitchen",
+    "only": true
    }
   },
   {
@@ -2981,7 +2994,8 @@
    "tip": {
     "text": "Around the atrium, to book at schulich.libcal.com. Pods 5 to 8 are the quieter ones.",
     "source": "Nap pods in Engineering",
-    "heard": "2025-03"
+    "heard": "2025-03",
+    "only": true
    }
   },
   {
@@ -2998,7 +3012,8 @@
    "tip": {
     "text": "On the east side of floors 3 and 4, facing the atrium.",
     "source": "Couches and chairs in Engineering",
-    "heard": "2024-01"
+    "heard": "2024-01",
+    "only": true
    }
   },
   {
@@ -3015,7 +3030,8 @@
    "tip": {
     "text": "Long enough to stretch out on. Quiet except when classes change.",
     "source": "Couches and chairs in Engineering",
-    "heard": "2024-01"
+    "heard": "2024-01",
+    "only": true
    }
   },
   {
@@ -3031,7 +3047,8 @@
    "source": "Couches to nap on",
    "tip": {
     "text": "A quiet floor few people pass, good for a short nap.",
-    "source": "Couches to nap on"
+    "source": "Couches to nap on",
+    "only": true
    }
   },
   {
@@ -3048,7 +3065,8 @@
    "tip": {
     "text": "Desks and chairs right at the window, warm on a sunny afternoon.",
     "source": "Window desks in Earth Sciences",
-    "heard": "2026-09"
+    "heard": "2026-09",
+    "only": true
    }
   },
   {
@@ -3065,7 +3083,8 @@
    "tip": {
     "text": "Big, quiet desks at the pool's viewing area, up the stairs by the washroom.",
     "source": "Desks over the pool",
-    "heard": "2026-01"
+    "heard": "2026-01",
+    "only": true
    }
   },
   {
@@ -3082,7 +3101,8 @@
    "tip": {
     "text": "Down the stairs past room 140: a quiet row of desks.",
     "source": "Desks in the Science Theatres basement",
-    "heard": "2025-09"
+    "heard": "2025-09",
+    "only": true
    }
   },
   {
@@ -3100,7 +3120,8 @@
    "tip": {
     "text": "In the left corridor: archaeology books, free to take, and at times geology or math.",
     "source": "Free books",
-    "heard": "2025-10"
+    "heard": "2025-10",
+    "only": true
    }
   },
   {
@@ -3116,8 +3137,9 @@
    "source": "Schulich Makerspace HQ",
    "type": "Makerspace",
    "tip": {
-    "text": "3D printers, a laser cutter and hand tools. Open to every faculty after an online training.",
-    "source": "Schulich Makerspace HQ"
+    "text": "3D printers, a laser cutter and hand tools. Open to all students and staff, after an online training and a waiver signed in person.",
+    "source": "Who may use the makerspaces",
+    "only": true
    }
   },
   {
@@ -3133,8 +3155,9 @@
    "source": "Music and sound rooms",
    "type": "Makerspace",
    "tip": {
-    "text": "Guitars, ukuleles, an electric piano and sound booths, also in ENG 25. Open to every faculty after an online training.",
-    "source": "Music and sound rooms"
+    "text": "Guitars, ukuleles, an electric piano and sound booths, also in ENG 25. Open to all students and staff, after an online training and a waiver signed in person. Music and sound has a second training.",
+    "source": "Who may use the makerspaces",
+    "only": true
    }
   },
   {
@@ -3150,8 +3173,9 @@
    "source": "Digital Design Lab",
    "type": "Makerspace",
    "tip": {
-    "text": "Sewing and embroidery machines. Open to every faculty after an online training.",
-    "source": "Digital Design Lab"
+    "text": "Sewing and embroidery machines. Open to all students and staff, after an online training and a waiver signed in person. These machines have a second training.",
+    "source": "Who may use the makerspaces",
+    "only": true
    }
   },
   {
@@ -3165,10 +3189,11 @@
    "z": 66.8,
    "precision": "room",
    "source": "Edit suites and piano",
-   "type": "Studio to book",
+   "type": "Studio",
    "tip": {
     "text": "Sound-dampened edit suites and a piano to book, after an online quiz.",
-    "source": "Edit suites and piano"
+    "source": "Edit suites and piano",
+    "only": true
    }
   },
   {
@@ -3185,7 +3210,8 @@
    "type": "Equipment to borrow",
    "tip": {
     "text": "The first-floor service desk lends cameras, audio gear and computer accessories. Reserve online first.",
-    "source": "Equipment to borrow"
+    "source": "Equipment to borrow",
+    "only": true
    }
   },
   {
@@ -3202,7 +3228,8 @@
    "type": "Gallery",
    "tip": {
     "text": "Free art exhibitions, open to everyone.",
-    "source": "Nickle Galleries"
+    "source": "Nickle Galleries",
+    "only": true
    }
   },
   {
@@ -3216,10 +3243,11 @@
    "z": 63.8,
    "precision": "building",
    "source": "Archives reading room",
-   "type": "Archives and rare books",
+   "type": "Archives",
    "tip": {
     "text": "Anyone may ask to see its archives and rare books, by appointment.",
-    "source": "Archives reading room"
+    "source": "Archives reading room",
+    "only": true
    }
   },
   {
@@ -3236,7 +3264,8 @@
    "type": "Members' showers",
    "tip": {
     "text": "Two single rooms with a shower, sink and toilet, past the Client Services desk.",
-    "source": "Private shower rooms"
+    "source": "Private shower rooms",
+    "only": true
    }
   },
   {
@@ -3254,7 +3283,8 @@
    "tip": {
     "text": "In the atrium in the middle of the complex.",
     "source": "Ping-pong and pool tables",
-    "heard": "2024-04"
+    "heard": "2024-04",
+    "only": true
    }
   },
   {
@@ -3271,7 +3301,8 @@
    "type": "Painted staircase",
    "tip": {
     "text": "A frog painted on the walls shows more of itself with each step you climb.",
-    "source": "Campus landmarks"
+    "source": "Campus landmarks",
+    "only": true
    }
   },
   {
@@ -3776,7 +3807,7 @@
    "precision": "room",
    "source": "Study spots: seats and type",
    "tip": {
-    "text": "Secluded couches, a favourite for a nap when no show is on.",
+    "text": "Secluded couches, a favourite place for a nap.",
     "source": "Couches to nap on"
    },
    "picked": false,

@@ -25,7 +25,7 @@ PAGE_SOURCES = {
     "tip-scs": ("Science Collaborative Space", "UCalgary Faculty of Science: Science Collaborative Space",
                 "https://science.ucalgary.ca/current-students/undergraduate/student-experience/science-collaborative-space"),
     "tip-overnight": ("TFDL overnight", "UCalgary Libraries: Frequently asked questions", "https://library.ucalgary.ca/frequently-asked-questions/question/213028"),
-    "tip-supplies": ("Free pads, tampons and condoms", "Students' Union, UCalgary: General resources", f"{SU}/advocacy/generalresources/"),
+    "tip-supplies": ("Free period products and condoms", "Students' Union, UCalgary: General resources", f"{SU}/advocacy/generalresources/"),
     "tip-napblog": ("Couches to nap on", "UCalgary student blog: The best of UCalgary", "https://discover.ucalgary.ca/portal/thebestofcalgaryUofC1_blog"),
     "tip-landmarks": ("Campus landmarks", "UCalgary student blog: Landmarks", "https://discover.ucalgary.ca/portal/landmarks"),
     "tip-shower": ("Private shower rooms", "UCalgary Active Living: Access and inclusion", "https://active-living.ucalgary.ca/about-us/access-and-inclusion"),
@@ -37,8 +37,8 @@ PAGE_SOURCES = {
     "tip-avsuites": ("Edit suites and piano", "UCalgary Libraries: A/V suites", "https://libguides.ucalgary.ca/guides/avsuites"),
     "tip-hq": ("Schulich Makerspace HQ", "Schulich Makerspaces: HQ", f"{M2Z}/hq"),
     "tip-music": ("Music and sound rooms", "Schulich Makerspaces: Music & Sound", f"{M2Z}/music"),
-    "tip-sewing": ("Digital Design Lab", "UCalgary News, December 5, 2025: Whatever you need to create, create it in a makerspace",
-                   f"{UC}/news/whatever-you-need-create-create-it-makerspace"),
+    "tip-ddlab": ("Digital Design Lab", "Schulich Makerspaces: Digital Design Lab", f"{M2Z}/ddlab"),
+    "tip-access": ("Who may use the makerspaces", "Schulich Makerspaces: General Access Training", "https://schulich.libguides.com/m2z/general-access-training"),
     "tip-nickle": ("Nickle Galleries", "Nickle Galleries: Visit", "https://nickle.ucalgary.ca/visit"),
     "tip-archives": ("Archives reading room", "UCalgary Archives and Special Collections: Visit", "https://asc.ucalgary.ca/visit"),
     "tip-collections": ("Science collections for visitors", "UCalgary Faculty of Science: Collections Room, for visitors",
@@ -80,7 +80,7 @@ TIP_SOURCES = {**PAGE_SOURCES, **{k: (what, *reddit(thread, month)) for k, (what
 ICT_CAFE = ("map", "Food_Services_Points", "Good Earth Coffeehouse", "ICT")
 # as PLACES of places_list.py: (name, kind, building, floor, printed room, position, source key)
 TIP_PLACES = [
-    ("Microwaves (ICT)", "microwave", "ICT", "01", None, ICT_CAFE, "heard-ict"),
+    ("Microwaves (ICT)", "microwave", "ICT", "01", None, ICT_CAFE, "tip-faq"),
     ("Microwaves (MacEwan Student Centre)", "microwave", "MSC", None, None, None, "tip-faq"),
     ("Microwave (Engineering lounge)", "microwave", "ENG", "02", None, None, "heard-eng"),
     ("Microwave and fridge (MTH 100)", "microwave", "MTH", "1", "100", None, "heard-mth"),
@@ -98,7 +98,7 @@ TIP_PLACES = [
     ("Free book shelf", "service", "ES", "08", None, None, "heard-books"),
     ("Makerspace HQ", "service", "ENA", "B1", "03", None, "tip-hq"),
     ("Music and Sound Makerspace", "service", "ENG", "B1", "23", None, "tip-music"),
-    ("Digital Design Lab", "service", "ICT", "02", "215", None, "tip-sewing"),
+    ("Digital Design Lab", "service", "ICT", "02", "215", None, "tip-ddlab"),
     ("A/V edit suites and piano", "service", "TFDL", "03", "340A", None, "tip-avsuites"),
     ("Camera and audio loans", "service", "TFDL", "01", None, None, "tip-gear"),
     ("Nickle Galleries", "service", "TFDL", "01", None, None, "tip-nickle"),
@@ -112,16 +112,16 @@ TIP_ABOUT = {
     "First Year Lounge (International House)": {"type": "Lounge with a kitchen"}, "Writing Symbols Lodge": {"type": "Indigenous student centre"},
     "Nap pods": {"type": "Place to nap"}, "Free book shelf": {"type": "Free books"}, "Leon the Frog": {"type": "Painted staircase"},
     **{name: {"type": "Makerspace"} for name in ("Makerspace HQ", "Music and Sound Makerspace", "Digital Design Lab")},
-    "A/V edit suites and piano": {"type": "Studio to book"}, "Camera and audio loans": {"type": "Equipment to borrow"}, "Nickle Galleries": {"type": "Gallery"},
-    "Glenbow Western Research Centre": {"type": "Archives and rare books"}, "Private shower rooms (KNA 107W, 108W)": {"type": "Members' showers"},
+    "A/V edit suites and piano": {"type": "Studio"}, "Camera and audio loans": {"type": "Equipment to borrow"}, "Nickle Galleries": {"type": "Gallery"},
+    "Glenbow Western Research Centre": {"type": "Archives"}, "Private shower rooms (KNA 107W, 108W)": {"type": "Members' showers"},
     "Ping-pong tables (Engineering)": {"type": "Games"},
 }
 
 FRUIT = ("Free fruit for students: apples and oranges, a new bowl each week.", "tip-fruit")
-MAKE = "Open to every faculty after an online training."
+MAKE = "Open to all students and staff, after an online training and a waiver signed in person."
 # a place's id in places.json -> (what most people do not know about it, source key)
 TIPS = {
-    "microwaves-ict-ict": ("Four or five of them, by the Good Earth coffee shop.", "heard-ict"),
+    "microwaves-ict-ict": ("Four or five of them, by Good Earth.", "heard-ict"),
     "microwave-engineering-lounge-eng": ("In the second-floor lounge. Which room that is, no source says.", "heard-eng"),
     "microwave-and-fridge-mth-100-mth": ("A microwave and a fridge. The student who names this room names MTH 447 too.", "heard-mth"),
     "microwave-and-fridge-mth-447-mth": ("A microwave and a fridge. The student who names this room names MTH 100 too.", "heard-mth"),
@@ -131,13 +131,13 @@ TIPS = {
     **{k: FRUIT for k in ("life-design-hub-msc", "international-student-services-msc", "health-and-wellness-clinic-msc",
                           "student-accessibility-services-msc", "student-success-centre-tfdl")},
     "women-s-resource-centre-msc": ("Two private rooms to nap, nurse or pump. Everyone is welcome.", "tip-wrc"),
-    "info-centre-lost-found-msc": ("Free pads, tampons and condoms at the desk.", "tip-supplies"),
+    "info-centre-lost-found-msc": ("Free period products and condoms at the desk.", "tip-supplies"),
     "students-union-office-msc": ("Lends power packs for a flat phone.", "heard-powerpack"),
     "nap-pods-eng": ("Around the atrium, to book at schulich.libcal.com. Pods 5 to 8 are the quieter ones.", "heard-nappods"),
     "big-chairs-over-the-atrium-eng": ("On the east side of floors 3 and 4, facing the atrium.", "heard-chairs"),
     "couches-outside-the-theatres-ene-ene": ("Long enough to stretch out on. Quiet except when classes change.", "heard-chairs"),
     "couches-on-the-6th-floor-arts-building-ab": ("A quiet floor few people pass, good for a short nap.", "tip-napblog"),
-    "open-area-university-theatre-lobby-chg": ("Secluded couches, a favourite for a nap when no show is on.", "tip-napblog"),
+    "open-area-university-theatre-lobby-chg": ("Secluded couches, a favourite place for a nap.", "tip-napblog"),
     "sunny-window-desks-es": ("Desks and chairs right at the window, warm on a sunny afternoon.", "heard-window"),
     "desks-over-the-pool-kna": ("Big, quiet desks at the pool's viewing area, up the stairs by the washroom.", "heard-pool"),
     "basement-desks-past-st-140-st": ("Down the stairs past room 140: a quiet row of desks.", "heard-basement"),
@@ -149,9 +149,10 @@ TIPS = {
     "gallagher-library-es": ("A table of chargers to borrow, free.", "heard-chargers"),
     "free-book-shelf-es": ("In the left corridor: archaeology books, free to take, and at times geology or math.", "heard-books"),
     "bound-copied-msc": ("What is left on the table by RBC is free to take: books, at times binders and notebooks.", "heard-books"),
-    "makerspace-hq-ena": (f"3D printers, a laser cutter and hand tools. {MAKE}", "tip-hq"),
-    "music-and-sound-makerspace-eng": (f"Guitars, ukuleles, an electric piano and sound booths, also in ENG 25. {MAKE}", "tip-music"),
-    "digital-design-lab-ict": (f"Sewing and embroidery machines. {MAKE}", "tip-sewing"),
+    # what is in each is on its own page, which the place credits
+    "makerspace-hq-ena": (f"3D printers, a laser cutter and hand tools. {MAKE}", "tip-access"),
+    "music-and-sound-makerspace-eng": (f"Guitars, ukuleles, an electric piano and sound booths, also in ENG 25. {MAKE} Music and sound has a second training.", "tip-access"),
+    "digital-design-lab-ict": (f"Sewing and embroidery machines. {MAKE} These machines have a second training.", "tip-access"),
     "a-v-edit-suites-and-piano-tfdl": ("Sound-dampened edit suites and a piano to book, after an online quiz.", "tip-avsuites"),
     "lab-next-makerspace-tfdl": ("Console games to borrow for a week. Check them out at the first-floor desk.", "tip-games"),
     "camera-and-audio-loans-tfdl": ("The first-floor service desk lends cameras, audio gear and computer accessories. Reserve online first.", "tip-gear"),
@@ -160,7 +161,7 @@ TIPS = {
     "science-collections-room-bi": ("Curious visitors are welcome.", "tip-collections"),
     "eckhardt-gramatte-hall-rc": ("Some noon concerts here are free.", "tip-concerts"),
     "doucette-library-edc": ("Lends puppets, games, puzzles and robotics kits.", "tip-doucette"),
-    "clubs-east-mh": ("Trained students file taxes for free here in tax season, for people under an income limit.", "tip-tax"),
+    "clubs-east-mh": ("Trained students file simple tax returns for free here, for students and staff with a campus ID. Suggested income: up to $40,000 for one person.", "tip-tax"),
     "active-living-client-services-kna": ("Lends basketballs, volleyballs, soccer balls and footballs for free against your Unicard.", "tip-active"),
     "private-shower-rooms-kna-107w-108w-kna": ("Two single rooms with a shower, sink and toilet, past the Client Services desk.", "tip-shower"),
     "olympic-oval-oo": ("Public skating and the indoor running track are included for students: bring your Unicard.", "tip-oval"),
@@ -171,9 +172,10 @@ TIPS = {
 }
 
 
-def tip(pid):
-    """The tip of the place with this id, as data/places.json has it, or None."""
+def tip(pid, name):
+    """The tip of the place with this id and name, as data/places.json has it, or None. only: the place is there for nothing else."""
     if pid not in TIPS:
         return None
     text, key = TIPS[pid]
-    return {"text": text, "source": TIP_SOURCES[key][0], **({"heard": HEARD[key][2]} if key in HEARD else {})}
+    only = any(name == p[0] for p in TIP_PLACES)
+    return {"text": text, "source": TIP_SOURCES[key][0], **({"heard": HEARD[key][2]} if key in HEARD else {}), **({"only": True} if only else {})}

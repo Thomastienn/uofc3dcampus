@@ -250,6 +250,8 @@ test("what people type lists the place they mean first", () => {
 test("a place is found by its tip, and all that have one by the shortcut's words", () => {
   const u = real(), names = (q: string) => u.closest(q, true, true).map(name);
   for (const [q, n] of [["kettle", "Writing Symbols Lodge"], ["ukulele", "Music and Sound Makerspace"], ["nap pod", "Nap pods"], ["microwave engineering", "Microwave (Engineering lounge)"]]) assert.equal(names(q)[0], n, q);
+  // shown all on the map, the places that are there only for a tip join the others and push none out
+  for (const [q, n] of [["lounge", "Last Defence Lounge"], ["makerspace", "Lab NEXT (makerspace)"], ["books", "UCalgary Bookstore"], ["desks", "Treadmill desks (Taylor Family Digital Library)"]]) assert.ok(names(q).includes(n), q);
   assert.equal(names("schulich makerspace")[0], "Makerspace HQ");
   assert.ok(names("microwave").every((n) => n.startsWith("Microwave")), "every microwave, and nothing else");
   const tips = (read("places.json") as Places).places.filter((p) => p.tip);

@@ -928,7 +928,7 @@
    "name": "Students' Union, UCalgary: General resources",
    "url": "https://su.ucalgary.ca/advocacy/generalresources/",
    "gives": [
-    "Free pads, tampons and condoms"
+    "Free period products and condoms"
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
@@ -1025,10 +1025,20 @@
    "fetched": "2026-12-29"
   },
   {
-   "name": "UCalgary News, December 5, 2025: Whatever you need to create, create it in a makerspace",
-   "url": "https://www.ucalgary.ca/news/whatever-you-need-create-create-it-makerspace",
+   "name": "Schulich Makerspaces: Digital Design Lab",
+   "url": "https://schulich.libguides.com/m2z/facilities/ddlab",
    "gives": [
     "Digital Design Lab"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "Schulich Makerspaces: General Access Training",
+   "url": "https://schulich.libguides.com/m2z/general-access-training",
+   "gives": [
+    "Who may use the makerspaces"
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,

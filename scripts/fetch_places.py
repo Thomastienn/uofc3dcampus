@@ -222,7 +222,7 @@ def main():
     credits = [{"what": w, "source": s, "url": u, **({"read": today} if k in LIVE else (page_facts.seen_own if k in TIP_SOURCES else page_facts.seen)(facts, u, READ_LATER.get(k, PAGES_READ)))}
                for k, (w, s, u) in SOURCES.items()]  # position and fact sources
     for p in unique_ids(places):
-        if said := tip(p["id"]):
+        if said := tip(p["id"], p["name"]):
             p["tip"] = said
     notes += [f"tip with no place: {pid}" for pid in TIPS.keys() - {p["id"] for p in places}]
     keys = ("id", "name", "kind", "b", "floorId", "room", "x", "z", "precision", "source")
