@@ -17,16 +17,11 @@ export const isPlace = (p: PoiRef) => p.kind in PLACE_LABELS;
 export interface Tip { text: string; source: string; heard?: string; only?: true }
 /** Whether a page says a place is there. The plain pages (pages/) list no other: they cannot mark a student's word. */
 export const stated = (p: Place) => !(p.tip?.only && p.tip.heard);
-/** A student's word in a list: "A student, Feb 2025". */
-export const heardIn = (month: string) => `A student, ${new Date(`${month}-15T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" })}`;
-/** Whether a student's word is over 2 years old: nobody reads Reddit again for it, so the list and the card say so. */
+/** Whether a student's word is over 2 years old: nobody reads Reddit again for it, so the card says so. */
 export function heardLongAgo(month: string, now = new Date()): boolean {
   const [y, m] = month.split("-").map(Number);
   return (now.getFullYear() - y) * 12 + now.getMonth() + 1 - m > 24;
 }
-/** What search and the shortcuts call the places with a tip, and words that find them. */
-export const LITTLE_KNOWN = "little known";
-export const TIP_WORDS = [LITTLE_KNOWN, "hidden gem", "secret", "campus tips", "life hack"];
 
 /** One entry of data/places.json (scripts/fetch_places.py). x, z: world metres; precision "building": the building's centre. */
 export interface Place {
