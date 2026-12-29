@@ -1,4 +1,4 @@
-// After vite build: writes the plain pages (src/pages/), robots.txt, sitemap.xml, llms.txt and what shared links say (share.json, share/) to dist/, from the files in data/.
+// After vite build: writes the plain pages (src/pages/), robots.txt, sitemap.xml, llms.txt and what shared links say (share.json, share/, with a file per kind of card and subject) to dist/, from the files in data/.
 
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { worldToLatLon } from "../src/campus/model.ts";
@@ -9,6 +9,7 @@ import { FONTS, html } from "../src/pages/page.ts";
 import { names } from "../src/pages/packs.ts";
 import { parkingPage } from "../src/pages/parking.ts";
 import { foodPage, studyPage } from "../src/pages/places.ts";
+import { saysFiles } from "../src/pages/panelCards.ts";
 import { cardsOf, pictured, shareIndex } from "../src/pages/share.ts";
 
 const VIEWER = new URL("..", import.meta.url).pathname, DIST = VIEWER + "dist/";
@@ -42,6 +43,8 @@ if (!process.env.CARDS) { // only some are drawn then (bake/cards.ts)
 }
 writeFileSync(DIST + "share.json", JSON.stringify(index));
 cpSync(VIEWER + "share", DIST + "share", { recursive: true });
+mkdirSync(DIST + "share/courses", { recursive: true });
+for (const [f, says] of Object.entries(saysFiles(read("courses.json").courses, read("programs.json").programs, read("student_awards.json").awards))) writeFileSync(`${DIST}share/${f}.json`, JSON.stringify(says));
 mkdirSync(DIST + "fonts", { recursive: true });
 for (const [weight, f] of Object.entries(FONTS)) copyFileSync(`${VIEWER}node_modules/@astryxdesign/theme-neutral/fonts/figtree-latin-${weight}-normal.woff2`, DIST + f);
 for (const f of ["og.jpg", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable.png"]) copyFileSync(VIEWER + f, DIST + f); // under names that last: vite's have a hash

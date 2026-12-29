@@ -65,6 +65,9 @@ export function groupDates(events: Listed[]): Listed[] {
   return [...first.values()];
 }
 
+/** Another date of e, one of its `later`, as the event listed, with e's others under it. */
+export const onDate = (e: Listed, x: Listed): Listed => ({ ...x, later: [{ ...e, later: [] }, ...e.later.filter((y) => y !== x)].sort((a, b) => a.start - b.start) });
+
 /** Calgary's clock at ms as "YYYY-MM-DD HH:MM:SS" (booking/slots.ts reads it). */
 const wall = (ms: number) => new Date(ms + UTC_OFFSET).toISOString().slice(0, 19).replace("T", " ");
 export const dayOf = (ms: number) => wall(ms).slice(0, 10);

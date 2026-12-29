@@ -6,6 +6,7 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Building2, Square } from "lucide-react";
+import { reachQuery } from "../../camera/link";
 import { Disc } from "../../ui/card/Disc";
 import { Header } from "../../ui/Header";
 import { RouteOptions } from "../RouteOptions";
@@ -31,7 +32,7 @@ export function ReachPanel({ s, r, from }: { s: UIState; r: ReachState; from: Sp
   return (
     <VStack gap={3}>
       <VStack gap={3} data-peek>
-        <Header title="Reach map" sub={`From ${spotName(from)}`} onClose={reach.close} />
+        <Header title="Reach map" sub={`From ${spotName(from)}`} onClose={reach.close} share={reachQuery(from, r.max)} />
         {r.msg ? <Text>{r.msg}</Text> : (
           <Slider label={`Within ${r.max} min walk`} min={1} max={REACH_MAX} value={r.max} valueDisplay="none" width="100%"
             formatValue={(v) => `${v} min`} onChange={(v: number) => reach.setMax(v)} />

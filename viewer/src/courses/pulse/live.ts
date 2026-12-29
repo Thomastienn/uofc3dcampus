@@ -3,14 +3,23 @@
 import type { MapMode } from "../../campus/modes/mapModes.ts";
 import { ui, type Building } from "../../ui/store.ts";
 
-/** picked: counted from midnight; null: now, or where no class is on the next class day at its busiest. */
-let state: { open: boolean; picked: { date: string; slot: number } | null } = { open: false, picked: null };
+/** A half hour of a day, counted from midnight. */
+export interface Time { date: string; slot: number }
+/** picked: null: now, or where no class is on the next class day at its busiest. */
+let state: { open: boolean; picked: Time | null } = { open: false, picked: null };
 let before: { mode: MapMode; building: Building | null } = { mode: "none", building: null };
 const subs = new Set<() => void>();
 const set = (patch: Partial<typeof state>) => {
   state = { ...state, ...patch };
   for (const f of [...subs]) f();
 };
+
+/** A time in a link ("2027-01-12.28"); a day that is over by then shows the reader's own (PulsePanel.tsx). */
+export const timeText = (t: Time | null) => (t ? `${t.date}.${t.slot}` : "");
+export function readTime(text = ""): Time | null {
+  const [, date, slot] = /^(\d{4}-\d\d-\d\d)\.(\d\d?)$/.exec(text) ?? [];
+  return date && +slot < 48 ? { date, slot: +slot } : null;
+}
 
 export const busy = {
   get: () => state,
