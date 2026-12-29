@@ -3,13 +3,13 @@
 
 import { ui, type UIState } from "../ui/store";
 import { cacheName, MANIFEST, rest, stats, type Manifest } from "./files";
-import { closed, mayTake } from "./take";
+import { closed, idle, mayTake } from "./take";
 
 const set = (p: Partial<UIState["offline"]>) => ui.set({ offline: { ...ui.get().offline, ...p } });
 const sw = "serviceWorker" in navigator ? navigator.serviceWorker : null;
 let reg: ServiceWorkerRegistration | undefined;
-/** The page was used since it last came on screen, at `since` (ms after it opened). */
-let touched = false, since = 0;
+/** The page was used since it last came on screen, at `since` (ms after it opened): its own search takes text before this code runs (first/boot.ts). */
+let touched = !!navigator.userActivation?.hasBeenActive, since = 0;
 
 /** The build in use: its manifest and cache, or null before the worker controls the page. */
 async function active(): Promise<{ m: Manifest; cache: Cache; saved: string[] } | null> {
@@ -58,19 +58,13 @@ export async function clearAll() {
   location.reload();
 }
 
-/** Nothing a reload would lose: no panel, card, route, Explore or typed text (ui/back.ts counts them), no location, map mode or download on. */
-function idle() {
-  const { gps, mapMode, year, offline } = ui.get();
-  return !history.state?.layers && !gps.on && mapMode === "none" && year === null && offline.progress === null;
-}
-
 /** Keeps the page on the newest build: looks for one when the page comes or goes and every hour, and reloads into it when mayTake() says so.
  *  Else the build waits, and is what the next visit opens. */
 function keepNew(r: ServiceWorkerRegistration) {
   const HOUR = 3600_000;
   let looked = Date.now();
   const take = () => {
-    if (!r.waiting || !sw!.controller || !mayTake({ hidden: document.hidden, idle: idle(), touched, shown: performance.now() - since, opened: since === 0 })) return;
+    if (!r.waiting || !sw!.controller || !mayTake({ hidden: document.hidden, idle: idle(history.state?.layers, ui.get()), touched, shown: performance.now() - since, opened: since === 0 })) return;
     if (document.hidden && (touched || since)) history.replaceState(history.state, "", closed(location.href));
     r.waiting.postMessage("skipWaiting");
   };
@@ -99,7 +93,7 @@ export function startOffline(loaded: Promise<unknown>) {
   performance.setResourceTimingBufferSize(5000); // the first visit's fetches, saved once the worker takes over
   let first = !sw.controller;
   sw.addEventListener("controllerchange", () => {
-    if (!first) return location.reload();
+    if (!first) return location.reload(); // at once, even if just touched: the old build's files are gone, so a panel not opened yet would not open
     first = false;
     void saveLoaded();
   });

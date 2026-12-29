@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { closed, mayTake } from "./take.ts";
+import type { UIState } from "../ui/store.ts";
+import { closed, idle, mayTake } from "./take.ts";
 
 const now = { hidden: false, idle: true, touched: false, shown: 2000, opened: true };
 
@@ -25,4 +26,11 @@ test("out of sight it takes the new build, unless something is open", () => {
 test("what a link opened and the person closed does not open again", () => {
   assert.equal(closed("https://x/?place=MS+211&map=3D#cam=1,2,3"), "https://x/?map=3D#cam=1,2,3");
   assert.equal(closed("https://x/?from=A&to=B&to=C&loop="), "https://x/");
+});
+
+test("anything open, a location, a map mode, a past year or a download is something to lose", () => {
+  const plain = { gps: { on: false }, mapMode: "none", year: null, offline: { progress: null } } as unknown as UIState;
+  assert.ok(idle(0, plain) && idle(undefined, plain));
+  assert.ok(!idle(1, plain));
+  for (const more of [{ gps: { on: true } }, { mapMode: "busy" }, { year: 2010 }, { offline: { progress: 0 } }]) assert.ok(!idle(0, { ...plain, ...more } as UIState));
 });

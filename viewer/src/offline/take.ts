@@ -1,3 +1,9 @@
+import type { UIState } from "../ui/store";
+
+/** Nothing a reload would lose: no panel, card, route, Explore or typed text (ui/back.ts counts them as layers), no location, map mode or download on. */
+export const idle = (layers: number | undefined, { gps, mapMode, year, offline }: Pick<UIState, "gps" | "mapMode" | "year" | "offline">) =>
+  !layers && !gps.on && mapMode === "none" && year === null && offline.progress === null;
+
 /** What a page is doing when a newer build is saved and ready. */
 export interface Now {
   hidden: boolean;
