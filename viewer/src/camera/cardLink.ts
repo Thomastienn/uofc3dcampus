@@ -1,7 +1,7 @@
 // Links that open a card or a list of the panel, beside those to a place on the map (link.ts). Pure: the Worker reads them too, for what a chat shows (pages/share.ts).
 //   ?course=CPSC 331            ?degree=<program code>&plan=<plan's name>     ?award=<id>
 //   ?event=<title>&at=<start, ms>&by=<host>     ?person=<their page in the directory, without https://> (staff/staff.ts personId)
-//   ?list=clubs&q=chess&kind=   a list, what it is searched for and the kind picked in it
+//   ?list=clubs&q=chess&kind=   a list, what it is searched for and the kind picked in it; of awards its filters, of busy the half hour
 
 export const LISTS = ["awards", "book", "busy", "clubs", "courses", "dates", "events", "notes", "notices", "programs", "staff", "work"] as const;
 export type ListName = (typeof LISTS)[number];

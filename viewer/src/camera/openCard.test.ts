@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { FILTERS, pickedText, type Picked } from "../awards/list.ts";
 import type { Program } from "../courses/degrees/degrees.ts";
+import { timeText } from "../courses/pulse/live.ts";
 import type { CampusEvent } from "../events/read.ts";
 import type { Person } from "../staff/staff.ts";
 import { personId } from "../staff/staff.ts";
@@ -59,4 +61,14 @@ test("a list opens at its words and kind; a kind it does not have shows all", as
   assert.deepEqual([await at("programs", "bio", "minor"), await at("programs", "", "x")], [{ programs: { q: "bio", kind: "minor" } }, { programs: { q: "", kind: null } }]);
   assert.deepEqual([await at("staff", "", "b"), await at("book", "for 6")], [{ staff: { q: "", letter: "b" } }, { book: "for 6" }]);
   assert.ok((await open({ card: "list", id: "busy" }))?.busy);
+});
+
+test("the awards open with the filters that were on, How busy at the half hour that was picked; junk is dropped", async () => {
+  const awards = async (kind: string) => (await open({ card: "list", id: "awards", kind }))?.list, picked: Picked = { faculties: "Medicine (non MD)", years: "1st", special: "Single parents" };
+  assert.deepEqual(await awards(pickedText(picked)), { awards: "", picked });
+  assert.deepEqual(await awards("Nope,1st"), { awards: "", picked: { years: "1st" } });
+  const options = FILTERS.flatMap((f): string[] => [...f.options]);
+  assert.equal(new Set(options).size, options.length); // a link tells them apart by name alone
+  const busy = async (kind: string) => (await open({ card: "list", id: "busy", kind }))?.busy?.picked, time = { date: "2027-01-12", slot: 28 };
+  assert.deepEqual([await busy(timeText(time)), await busy(timeText(null)), await busy("2027-01-12.48"), await busy("noon")], [time, null, null, null]);
 });

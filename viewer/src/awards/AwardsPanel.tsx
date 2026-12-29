@@ -20,7 +20,7 @@ import { Disc } from "../ui/card/Disc";
 import { Header, size } from "../ui/Header";
 import { scroller } from "../ui/card/scroller";
 import { AwardCard } from "./AwardCard";
-import { applicationOf, FILTERS, findAwards, isPast, loadAwards, noForm, type Award, type AwardsFile, type Picked } from "./list";
+import { applicationOf, FILTERS, findAwards, isPast, loadAwards, noForm, pickedText, type Award, type AwardsFile, type Picked } from "./list";
 
 const ROWS = 30;
 /** Stands for no pick: a Selector's value is a string. */
@@ -33,9 +33,9 @@ function whenOf(a: Award, file: AwardsFile, today: string): string | undefined {
   return form?.close ? `Closes ${form.close}` : noForm(a);
 }
 
-/** find: what the field starts with. award: the one open first (camera/cardLink.ts). onDates: opens the Registrar's award dates. */
-export function AwardsPanel({ find, award = null, onDates, onClose }: { find: string; award?: Award | null; onDates: () => void; onClose: () => void }) {
-  const [file, setFile] = useState<AwardsFile | null>(), [q, setQ] = useState(find), [picked, setPicked] = useState<Picked>({}), [more, setMore] = useState(ROWS), [open, setOpen] = useState(award);
+/** find: what the field starts with; pick: the filters. award: the one open first (camera/cardLink.ts). onDates: opens the Registrar's award dates. */
+export function AwardsPanel({ find, pick = {}, award = null, onDates, onClose }: { find: string; pick?: Picked; award?: Award | null; onDates: () => void; onClose: () => void }) {
+  const [file, setFile] = useState<AwardsFile | null>(), [q, setQ] = useState(find), [picked, setPicked] = useState(pick), [more, setMore] = useState(ROWS), [open, setOpen] = useState(award);
   useEffect(() => void loadAwards().then(setFile), []);
   const today = campusIso(sceneDate(location.search)).slice(0, 10), dq = useDeferredValue(q);
   const found = useMemo(() => (file ? findAwards(file.awards, dq, picked, today) : []), [file, dq, picked, today]);
@@ -46,7 +46,7 @@ export function AwardsPanel({ find, award = null, onDates, onClose }: { find: st
   return (
     <VStack gap={4} ref={body}>
       <VStack gap={3} data-peek>
-        <Header title="Scholarships and awards" sub={file ? `${found.length.toLocaleString("en-CA")} of ${file.awards.length.toLocaleString("en-CA")} for undergraduates` : file === null ? "Could not load the awards. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "awards", q: q.trim() })} onClose={onClose} />
+        <Header title="Scholarships and awards" sub={file ? `${found.length.toLocaleString("en-CA")} of ${file.awards.length.toLocaleString("en-CA")} for undergraduates` : file === null ? "Could not load the awards. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "awards", q: q.trim(), kind: pickedText(picked) })} onClose={onClose} />
         <TextInput size={size} width="100%" label="Search the awards" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name, subject or need" value={q} onChange={(v) => (setQ(v), setMore(ROWS))} />
         <HStack gap={2} wrap="wrap">
           {FILTERS.map((f) => (

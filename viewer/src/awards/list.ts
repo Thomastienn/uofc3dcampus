@@ -24,6 +24,9 @@ export const FILTERS = [
 ] as const;
 type FilterId = (typeof FILTERS)[number]["id"];
 export type Picked = Partial<Record<FilterId, string>>;
+/** The filters in a link ("Arts,1st"): no two have an option of the same name. */
+export const pickedText = (p: Picked) => FILTERS.flatMap((f) => p[f.id] ?? []).join(",");
+export const readPicked = (text = ""): Picked => Object.fromEntries(FILTERS.flatMap((f) => f.options.filter((o) => text.split(",").includes(o)).slice(0, 1).map((o) => [f.id, o])));
 
 /** The most an award pays, null where its value is no amount ("Varies"). */
 export function most(value: string): number | null {

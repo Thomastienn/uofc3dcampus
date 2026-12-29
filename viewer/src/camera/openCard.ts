@@ -1,11 +1,12 @@
 // What a link to a card or a list (cardLink.ts) opens, found once the file it is in is here. A chunk of its own, fetched only for such a link (ui/App.tsx).
-import { loadAwards, type Award } from "../awards/list.ts";
+import { loadAwards, readPicked, type Award, type Picked } from "../awards/list.ts";
 import { isKind as isClubs, type Kind as ClubKind } from "../clubs/kinds.ts";
 import type { CoursesAt } from "../courses/CoursesPanel";
 import { loadCourses, type CourseRef } from "../courses/courses.ts";
 import type { OpenDegree } from "../courses/degrees/DegreeHits";
 import { KINDS as PROGRAMS, loadPrograms } from "../courses/degrees/degrees.ts";
 import type { Browse } from "../courses/degrees/ProgramsPanel";
+import { readTime, type Time } from "../courses/pulse/live.ts";
 import { KINDS as DATES, type Kind as DateKind } from "../dates/list.ts";
 import { groupDates, joinFeeds, loadEvents, onDate, type Listed } from "../events/events.ts";
 import { sceneDate } from "../life/clock.ts";
@@ -15,19 +16,19 @@ import { ui } from "../ui/store.ts";
 import type { CardLink, ListName } from "./cardLink.ts";
 
 /** A list as App holds it. programs' from: the courses it was opened in. award: the one open in the awards. */
-export type Listing = { kind: DateKind | null } | { club: string; kind?: ClubKind | "all" } | { programs: Browse; from?: CoursesAt } | { awards: string; award?: Award } | { courses: CoursesAt } | { staff: StaffAt } | { book: string } | "work" | "notices" | "events" | "notes";
+export type Listing = { kind: DateKind | null } | { club: string; kind?: ClubKind | "all" } | { programs: Browse; from?: CoursesAt } | { awards: string; picked?: Picked; award?: Award } | { courses: CoursesAt } | { staff: StaffAt } | { book: string } | "work" | "notices" | "events" | "notes";
 /** What a card says of a link that opens nothing. */
 export interface Miss { title: string; sub: string }
 /** One of these. */
-export interface Opened { course?: CourseRef; degree?: OpenDegree; event?: Listed; person?: Person; busy?: true; list?: Listing; miss?: Miss }
+export interface Opened { course?: CourseRef; degree?: OpenDegree; event?: Listed; person?: Person; busy?: { picked: Time | null }; list?: Listing; miss?: Miss }
 
 const miss = (title: string, sub: string): Opened => ({ miss: { title, sub } });
 
 /** Each list at the words and the kind of its link; a kind it does not have shows all. */
 const LISTED: Record<ListName, (q: string, kind?: string) => Opened> = {
-  awards: (awards) => ({ list: { awards } }),
+  awards: (awards, kind) => ({ list: { awards, picked: readPicked(kind) } }),
   book: (book) => ({ list: { book } }),
-  busy: () => ({ busy: true }),
+  busy: (_, kind) => ({ busy: { picked: readTime(kind) } }),
   clubs: (club, kind) => ({ list: { club, kind: kind === "all" || isClubs(kind) ? kind : undefined } }),
   courses: (q) => ({ list: { courses: { q } } }),
   dates: (_, kind) => ({ list: { kind: DATES.find((k) => k.id === kind)?.id ?? null } }),

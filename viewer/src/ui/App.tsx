@@ -105,8 +105,8 @@ export function App() {
   useEffect(() => {
     if (due && s.buildings.length) void import("../camera/openCard").then((m) => m.openCard(due)).catch(() => null).then((o) => {
       if (!dueNow.current) return;
-      const { course = null, degree = null, event = null, person = null, busy = false, list = null, miss = null } = o ?? { miss: UNOPENED };
-      setDue(null), setCourse(course), setDegree(degree), setPicked(event), setPerson(person), setPulse(busy), setDates(list), setLost(miss);
+      const { course = null, degree = null, event = null, person = null, busy: pulse, list = null, miss = null } = o ?? { miss: UNOPENED };
+      setDue(null), setCourse(course), setDegree(degree), setPicked(event), setPerson(person), setPulse(!!pulse), pulse && busy.pick(pulse.picked), setDates(list), setLost(miss);
     });
   }, [!s.buildings.length]);
   const onNumbers = () => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null), setDirTo(null), setNumbers(true));
@@ -172,7 +172,7 @@ export function App() {
     : dates && "staff" in dates ? <DirectoryPanel at={dates.staff} onAt={(staff) => setDates({ staff })} onPerson={setPerson} onClose={() => setDates(null)} />
     : dates && "club" in dates ? <ClubsPanel key={`${dates.club} ${dates.kind}`} find={dates.club} kind={dates.kind} routed={!!s.route} onClose={() => setDates(null)} />
     : dates && "programs" in dates ? <ProgramsPanel at={dates.programs} onAt={(programs) => setDates({ ...dates, programs })} onDegree={setDegree} onBack={dates.from && (() => setDates({ courses: dates.from! }))} onClose={() => setDates(null)} />
-    : dates && "awards" in dates ? <AwardsPanel key={dates.award?.id ?? dates.awards} find={dates.awards} award={dates.award} onDates={() => setDates({ kind: "awards" })} onClose={() => setDates(null)} />
+    : dates && "awards" in dates ? <AwardsPanel key={dates.award?.id ?? dates.awards} find={dates.awards} pick={dates.picked} award={dates.award} onDates={() => setDates({ kind: "awards" })} onClose={() => setDates(null)} />
     : dates ? <DatesPanel kind={dates.kind} onKind={(kind) => setDates({ kind })} onClose={() => setDates(null)} />
     : numbers ? <NumbersPanel onClose={() => setNumbers(false)} />
     : lost ? <Header {...lost} onClose={() => setLost(null)} />
