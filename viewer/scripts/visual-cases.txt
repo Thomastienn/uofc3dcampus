@@ -49,6 +49,7 @@ stair-AB ?shot&b=AB&floor=3&quality=low#cam=45.7,287,26,65,60 stairs were one bo
 stair-MH ?shot&b=MH&floor=2&quality=low#cam=-42.9,-67.2,24,55,180 the same: the wide stair turns a corner, two flights at a right angle
 stair-ES ?shot&b=ES&floor=3&quality=low#cam=82.3,-263,26,60,0 the same: first flight away from the west doors, second back to them
 stair-TFDL ?shot&b=TFDL&floor=3&quality=low#cam=31,87,30,60,0 no plan draws its treads: a guess, two flights along the side walls in the square part, none through the L's inner corner
+stair-MS ?shot&b=MS&floor=2&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=138.8,-230.9,23,50,0 both ends of the stair were high: two steep flights and a landing over the stair's own door; it starts at the door, three flights, and comes out at the other end, where floor 03 has its door
 climb-MS ?explore&place=MS%20511Y&quality=low&time=13:00&date=07-15&weather=20 stairs could not be walked and the floor above closed them off; the stairwell is open up to floor 06 and down to 04, with no ceiling or floor across it, a rail at the hole and boards naming the floors
 climb-TFDL ?explore&place=TFDL%20352Y&quality=low&time=13:00&date=07-15&weather=20 the same where the flights are a guess
 climb-AB ?explore&place=AB%20303Y&quality=low&time=13:00&date=07-15&weather=20 the same where storeys are lower than the 4 m drawn; the floor below must not stand in this one
@@ -101,6 +102,8 @@ trees-close ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=high#cam=-
 trees-mid ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=high#cam=0,-60,110,18,20 the same: each card of leaves looked like one giant maple leaf
 trees-medium ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=medium#cam=0,-60,110,18,20 the same on Medium
 trees-low ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=low#cam=0,-60,110,18,20 the same on Low
+trees-far ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=high#cam=-70,80,780,28,22 from far off the trees were near-black blobs; lit green crowns with light and dark clumps, as the nearer ones
+trees-far-medium ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=medium#cam=-70,80,780,28,22 the same on Medium
 roof-photo ?shot&off=labels&time=13:00&date=07-15&weather=20&quality=high#cam=-150,0,110,25,60 the aerial's shadows and tree smudges stained the roofs up close; clean roofs in the photo's colours
 # docs/realism.md step 0: High at eye level, in July and in January's low sun and snow. As real as https://bikenyc.netlify.app/ or better.
 eye-plaza-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-57.7,82,12,8,300 a square: slabs with joints, benches that stand on it, spruces
@@ -151,3 +154,4 @@ room-CHE12-high ?explore&place=CHE+12&quality=high&time=13:00&date=07-15&weather
 room-MS205-high ?explore&place=MS+205&quality=high&time=13:00&date=07-15&weather=20 the same guess as every other room; grey walls, brick at the back and on the left, pale vinyl, black chairs
 room-SB146-high ?explore&place=SB+146&quality=high&time=13:00&date=07-15&weather=20 the same; green side walls
 hall-MSC-high ?explore=MSC&quality=high&time=13:00&date=07-15&weather=20 the hall was flat beside the outdoors; soft shade in the corners, floors that shine
+closed-doors ?shot&quality=high&off=labels&time=13:00&date=12-28&weather=20#cam=-106,-216,30,16,0 closed for the holidays: grey roll-down shutters stood in front of the modelled doors of ENG and ENA, one beside its door and higher; only the modelled doors show

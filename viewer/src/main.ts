@@ -128,7 +128,7 @@ const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
 const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().scenery, () => buildings.showExteriors());
 const under = underTap(st, campus, exteriors);
-/** The route's closed tint and the shutters, at the route's clock (campus/closedLook.ts). */
+/** The route's closed tint (campus/closedLook.ts). */
 const closed = closedLook(st, exteriors.tint);
 mapZones(st, exteriors.triangles, campus);
 const sat = satelliteGround(st);
