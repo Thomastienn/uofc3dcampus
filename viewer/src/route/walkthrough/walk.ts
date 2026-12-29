@@ -35,6 +35,12 @@ export function storey(path: RouteNode[], i: number, y: number, level: (floorId:
   return [n, m].flatMap((o) => [o.floorId, o.lift?.floorId ?? o.floorId]).reduce((a, b) => (off(b) < off(a) ? b : a));
 }
 
+/** What is still ahead of a walker: metres, and the seconds on stairs and elevators (`seconds` of the whole way) in the same share. */
+export function leftOf(w: { walked: number; meters: number }, seconds = 0): { meters: number; seconds: number; arrived: boolean } {
+  const left = Math.max(0, 1 - w.walked / (w.meters || 1));
+  return { meters: w.meters * left, seconds: seconds * left, arrived: w.walked >= Math.round(w.meters) };
+}
+
 /** Where a walker is: building code ("" outside) and floor level. */
 export interface Stage { b: string; level: string }
 
