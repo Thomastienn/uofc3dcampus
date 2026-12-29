@@ -3,7 +3,7 @@
 G=$(git config --global --type=path core.hooksPath || true)
 H=$(basename "$0")
 if [ -n "$G" ] && [ -x "$G/$H" ]; then "$G/$H" "$@" || exit $?; fi
-# A merge into main that stopped on conflicts is finished by `git commit`, which skips pre-merge-commit: check it here.
-if [ "$H" = pre-commit ] && [ "$(git symbolic-ref --short -q HEAD)" = main ] && git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+# A merge into dev or main that stopped on conflicts is finished by `git commit`, which skips pre-merge-commit: check it here.
+if [ "$H" = pre-commit ] && git symbolic-ref --short -q HEAD | grep -qxE 'dev|main' && git rev-parse -q --verify MERGE_HEAD >/dev/null; then
   exec "$(dirname "$0")/verify-staged"
 fi

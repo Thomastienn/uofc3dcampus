@@ -36,7 +36,7 @@ def meets(times):
 
 def daytime(week):
     """The DAY part of each of the five days in (..., day * half hour)."""
-    return week.reshape(*week.shape[:-1], 5, -1)[..., DAY].reshape(*week.shape[:-1], -1)
+    return week[..., np.arange(week.shape[-1]).reshape(5, -1)[:, DAY].ravel()]
 
 
 def busiest(week):

@@ -1,7 +1,7 @@
 #!/bin/sh
-# Checks for what is staged against HEAD. Not a hook itself: pre-merge-commit and pre-commit call it for merges into main.
-# Enable once per clone: git config core.hooksPath .githooks && git config branch.main.mergeOptions --no-ff
-# (git runs no hook on a fast-forward, so merges into main always make a merge commit; an explicit --ff-only still skips the checks)
+# Checks for what is staged against HEAD. Not a hook itself: pre-merge-commit and pre-commit call it for merges into dev or main.
+# Enable once per clone: git config core.hooksPath .githooks && git config branch.dev.mergeOptions --no-ff && git config branch.main.mergeOptions --no-ff
+# (git runs no hook on a fast-forward, so merges into dev or main always make a merge commit; an explicit --ff-only still skips the checks)
 # Checks the working tree, not the staged snapshot: unstaged edits are tested too.
 # An experiment (exp/<name>) merges only on the user's word: ALLOW_EXP=1 git merge --no-ff exp/<name>
 # A clean merge names the branch in GIT_REFLOG_ACTION (MERGE_HEAD is not written yet); one finished by `git commit` has MERGE_HEAD.

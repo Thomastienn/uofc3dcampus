@@ -16,8 +16,8 @@
     "bench": "node bake/bench.ts",
     "check": "tsc --noEmit",
     "check:ground": "node bake/groundFit.ts",
-    "test": "node --test \"src/**/*.test.ts\"",
-    "verify": "tsc --noEmit && node --test --test-concurrency=4 \"src/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\" \"bake/*.test.ts\"",
+    "verify": "tsc --noEmit && node --test --test-concurrency=4 \"src/**/*.test.ts\" \"bake/*.test.ts\""
   },
   "author": "",
   "license": "ISC",

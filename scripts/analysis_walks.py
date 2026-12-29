@@ -13,6 +13,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from analysis_data import finding, minute, read
 from analysis_graph import BEHIND_A_CARD, BLOCKED, Trips
 from build_layout import EARTH_R, LAT0, LON0, to_world
+from busy_check import PASSING
 
 GAP = 10  # minutes
 SPOTS, APART = 12, 60  # this many of the busiest spots, metres apart
@@ -46,7 +47,8 @@ class Walks:
             path = trips.path(s, t)
             self.minutes[s, t] = trips.minutes(path)
             self.crossed[path] += people[s, t]
-        self.crossed /= people.sum()
+        self.people = people.sum()
+        self.crossed /= max(self.people, 1)
         self.indoors = graph.matrix(at, at, graph.prices(indoors=True)) < BEHIND_A_CARD
 
     def share(self, where, rows=slice(None)):
@@ -109,10 +111,10 @@ def lat_lon(point):
     return [round(LAT0 - np.degrees(z / EARTH_R), 6), round(LON0 + np.degrees(x / (EARTH_R * np.cos(np.radians(LAT0)))), 6)]
 
 
-def spots(graph, picked, shapes, names):
-    """Spots for the findings file; `shapes`: building -> shapely polygon in world metres."""
+def spots(graph, picked, people, shapes, names):
+    """Spots for the findings file, those enough of the `people` walking in a week pass; `shapes`: building -> shapely polygon in world metres."""
     out = []
-    for rank, (v, share) in enumerate(picked, 1):
+    for rank, (v, share) in enumerate(((v, share) for v, share in picked if share * people >= PASSING), 1):
         outside = graph.floor[v] == "outdoor"
         near = sorted((round(p.distance(Point(graph.point[v])), 1), b) for b, p in shapes.items() if b in names)[:2]
         level = "" if outside else graph.floor[v].split("/")[1].removeprefix("F")

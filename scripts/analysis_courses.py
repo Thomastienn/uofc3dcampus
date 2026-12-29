@@ -3,10 +3,7 @@ import html
 import re
 from collections import Counter, defaultdict
 
-from analysis_data import finding, read
-
-TERMS = ("2267", "2271")  # the terms read section by section; offered.json has the ones before
-OPEN = "2271"
+from analysis_data import current, finding, read, terms
 
 
 def base(number):
@@ -22,11 +19,10 @@ def ran():
         for subject, numbers in t["courses"].items():
             for n in numbers:
                 out[subject, base(n)].add(t["name"])
-    for code in TERMS:
-        t = read(f"sections/{code}.json")
-        names.append(t["termName"])
-        for s in t["sections"]:
-            out[s["subject"], base(s["number"])].add(t["termName"])
+    for t in terms():
+        names.append(t.name)
+        for s in t.sections:
+            out[s["subject"], base(s["number"])].add(t.name)
     return out, names
 
 
@@ -72,13 +68,16 @@ def full(sections, seats):
 
 
 def seats():
-    """Findings of the campus in the term now open. A course's own seats are on its card already, read more often than this."""
-    counts = full(read(f"enrolment/{OPEN}.json")["sections"], read(f"seats/{OPEN}.json")["sections"])
-    day = max(s["read"] for s in read(f"seats/{OPEN}.json")["sections"])[:10]
-    name = read(f"sections/{OPEN}.json")["termName"]
+    """Findings of the campus in the term on now or next. A course's own seats are on its card already, read more often than this."""
+    term = current()
+    read_of = read(f"seats/{term.id}.json")["sections"]
+    counts = full(read(f"enrolment/{term.id}.json")["sections"], read_of)
+    if not counts:
+        return []
+    day = max(s["read"] for s in read_of)[:10]
 
     def fact(key, label, value, **more):
-        return finding(key, f"{label}, {name}", value, "fact", ["search"], asOf=day, **more)
+        return finding(key, f"{label}, {term.name}", value, "fact", ["search"], asOf=day, **more)
 
     return [fact("courses-full", "Courses with no seat left", sum(c["left"] == 0 for c in counts.values()), note=f"Of {len(counts):,} courses on main campus whose seats are listed."),
             fact("waiting", "Names on wait lists", sum(c["wait"] for c in counts.values()), note="One person can be on several lists."),

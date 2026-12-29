@@ -34,7 +34,7 @@ out=$PWD/docs/pr/my-branch
 before=$PWD/../campusfinder-before
 
 git fetch origin
-git worktree add --detach "$before" "$(git merge-base origin/main HEAD)"
+git worktree add --detach "$before" "$(git merge-base origin/dev HEAD)"
 cp viewer/scripts/{shot,montage}.sh "$before/viewer/scripts/" # same camera script on both sides
 mkdir -p "$out"
 

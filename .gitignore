@@ -3,6 +3,9 @@
 node_modules
 dist/
 
+# what the fetchers keep in full: raw pages and fields that stay out of git
+/local
+
 # python caches
 __pycache__/
 .pytest_cache/

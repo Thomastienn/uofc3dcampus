@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -56,6 +57,49 @@ def test_fetch_term_number_split_asks_for_A_and_B_halves(monkeypatch):
     rows, split = fs.fetch_term("2267", ["CPSC"], {("CPSC", fs.CAREERS["UGRD"]): ["457", "502.01B"]})
     assert [n for n in asked if n] == ["457", "502.01A", "502.01B"]
     assert [r["classNbr"] for r in rows] == ["457", "502.01A"] and split == ["CPSC"]
+
+
+def test_open_reads_every_term_on_or_ahead_and_no_older_one():
+    offered = ["2263", "2265", "2267", "2271", "2273", "2275"]
+    held = {"2267": "2026-12-18", "2271": "2027-05-21"}
+    assert fs.open_terms(offered, held, "2026-12-18") == ["2267", "2271", "2273", "2275"]  # its last day
+    assert fs.open_terms(offered, held, "2026-12-19") == ["2271", "2273", "2275"]
+    assert fs.open_terms(offered, held, "2027-06-01") == fs.open_terms(offered, {}, "2027-06-01") == ["2273", "2275"]
+
+
+def test_a_term_that_is_over_leaves_only_its_courses(tmp_path, monkeypatch):
+    monkeypatch.setattr(fs, "OUT", tmp_path / "sections")
+    monkeypatch.setattr(fs, "OFFERED", tmp_path / "offered.json")
+    for folder in ("sections", "enrolment", "seats"):
+        (tmp_path / folder).mkdir()
+        for term, last in (("2267", "2026-12-18"), ("2271", "2027-05-21")):
+            (tmp_path / folder / f"{term}.json").write_text(json.dumps({
+                "term": term, "termName": "T", "fetchedAt": "2026-12-10T00:00", "sections": [{"subject": "CPSC", "number": "217", "meetings": [{"to": last}, {}]}]}))
+    fs.retire("2026-12-19")
+    assert sorted(str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*.json")) == ["enrolment/2271.json", "offered.json", "seats/2271.json", "sections/2271.json"]
+    assert json.loads(fs.OFFERED.read_text())["terms"] == {"2267": {"name": "T", "fetchedAt": "2026-12-10T00:00", "courses": {"CPSC": ["217"]}}}
+
+
+def test_open_leaves_a_term_that_is_not_posted_yet_and_reads_the_others(tmp_path, monkeypatch):
+    form = "".join(f'<option value="{t}">{t} - {n}<' for t, n in (("2271", "Winter 2027"), ("2273", "Spring 2027"), ("2275", "Summer 2027"), ("2277", "Fall 2027")))
+    form += "".join(f'<option value="{s}">{s}-' for s in ("A" * n for n in range(1, 102)))
+    def rows(n, dates): return [{"subject": "CPSC", "number": str(i), "classNbr": str(i), "meetings": [dates]} for i in range(n)]
+    ahead = {"to": "2999-01-01"}
+    posted = {"2271": rows(400, ahead), "2273": [], "2275": rows(300, ahead), "2277": rows(400, {"time": "TBA"})}
+    monkeypatch.setattr(fs, "Search", lambda: type("Stub", (), {"form": form})())
+    monkeypatch.setattr(fs, "fetch_term", lambda term, *_: (posted[term], []))
+    monkeypatch.setattr(sys, "argv", ["fetch_sections.py", "--open"])
+    (tmp_path / "sections").mkdir()
+    (tmp_path / "courses.json").write_text('{"courses": []}')
+    for name, path in (("RAW", "raw"), ("OUT", "sections"), ("OFFERED", "offered.json"), ("CATALOG", "courses.json")):
+        monkeypatch.setattr(fs, name, tmp_path / path)
+    (tmp_path / "sections/2271.json").write_text(json.dumps({"sections": rows(1, ahead)}))
+    fs.main()
+    assert {p.stem: len(json.loads(p.read_text())["sections"]) for p in fs.OUT.glob("*.json")} == {"2271": 400, "2277": 400}
+    assert not fs.OFFERED.exists()  # neither the empty term nor the one with no dates yet is filed as over
+    posted["2271"] = rows(9, ahead)
+    fs.main()
+    assert len(json.loads((fs.OUT / "2271.json").read_text())["sections"]) == 400  # what was held stays
 
 
 def test_fetch_term_stops_on_a_course_over_the_cap(monkeypatch):

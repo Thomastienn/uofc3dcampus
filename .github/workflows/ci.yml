@@ -5,10 +5,16 @@ on:
     paths-ignore:
       - "**.md"
   workflow_dispatch:
+  # refresh.yml tests the data it fetched before it merges it
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 # three jobs side by side: the run takes as long as the slowest, and each reports its own failures
 jobs:
@@ -19,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           # Ultra's 660 MB of scenery: nothing here draws it
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -54,6 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
@@ -74,6 +82,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           # Ultra's .json stays, tests/test_build_sources.py reads every one
           sparse-checkout-cone-mode: false
           sparse-checkout: |

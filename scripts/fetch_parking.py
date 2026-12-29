@@ -221,6 +221,11 @@ def guess(lots):
     return miss(asked)
 
 
+def held_terms():
+    """The terms of the last run, for a checkout without the local copy terms() reads; they run to 2030."""
+    return json.loads((DATA / "parking.json").read_text())["terms"]
+
+
 def write(doc):
     (DATA / "parking.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 
@@ -248,7 +253,7 @@ def main():
         OSM_CREDIT, *seen_doc["credits"], *years_credits(years),
         {"what": "Term and class dates", "source": "University of Calgary academic calendar (Coursedog)", "url": "https://calendar.ucalgary.ca/"}]
     doc = {"formatVersion": 1, "checked": manual["checked"], "osmRead": date.today().isoformat(), "ratesYear": manual["ratesYear"], "sources": manual["sources"], "credits": credits,
-           "publicAfter": manual["publicAfter"]["hour"], "payment": manual["payment"], "photos": photo_list(photos), "terms": terms(), "lots": lots, "expectMiss": guess(lots)}
+           "publicAfter": manual["publicAfter"]["hour"], "payment": manual["payment"], "photos": photo_list(photos), "terms": terms() or held_terms(), "lots": lots, "expectMiss": guess(lots)}
     write(doc)
     for l in lots:
         s = l["stalls"]

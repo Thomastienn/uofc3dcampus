@@ -15,7 +15,8 @@ from datetime import date
 from pathlib import Path
 
 from build_layout import to_world
-from fetch_osm import CAMPUS, in_core, overpass
+from fetch_amenities import CAMPUS
+from fetch_osm import in_core, overpass
 
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = ("amenity|shop|office|leisure|tourism|historic|healthcare|craft|club|emergency|information|man_made|indoor|room|"

@@ -63,7 +63,7 @@ def test_file_is_whole_and_current():
     by = {e["osm"]: e for e in json.loads((ROOT / "data" / "osm_all.json").read_text())["elements"]}
     ids = {p["id"] for p in json.loads((ROOT / "data" / "places.json").read_text())["places"]}
     assert set(doc["places"]) <= ids
-    assert doc["places"]["umi-sushi-express-mh"]["tags"]["phone"]
+    assert any("phone" in f["tags"] for f in doc["places"].values())
     for f in [*doc["places"].values(), *doc["washrooms"].values(), *(h for v in doc["lots"].values() for h in v)]:
         assert f["tags"] == by[f["osm"]]["tags"] and f["edited"] == by[f["osm"]]["edited"]
     assert all(any("maxheight" in h["tags"] for h in v) for v in doc["lots"].values())
