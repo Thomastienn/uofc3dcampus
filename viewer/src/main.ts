@@ -235,7 +235,7 @@ function viewChanged(from: Mode, to: Mode) {
   const eyeLevel = (m: Mode) => m === "explore" || m === "walk";
   if (eyeLevel(from) || eyeLevel(to)) {
     plans.showOverlay(!eyeLevel(to));
-    campus.showFloor(eyeLevel(to) ? null : ui.get().floor, to === "follow" ? walker.nearBuilt() : []);
+    campus.showFloor(eyeLevel(to) ? null : ui.get().floor, walker.open());
     props.restack();
   }
 }

@@ -42,7 +42,7 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
       const { layers } = ui.get();
       b.group.traverse((o) => (o.name === "wall" && (o.visible = layers.walls), o.name === "shell" && (o.visible = layers.shells)));
       walker().walls();
-      if (!ui.get().explore) campus.showFloor(cam.mode === "walk" ? null : ui.get().floor);
+      if (!ui.get().explore) campus.showFloor(cam.mode === "walk" ? null : ui.get().floor, walker().open());
       showExteriors();
     }, (e) => console.error(b.id, e)) // its model stays; the next change of view tries again
       .finally(async () => {
@@ -59,8 +59,8 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
   function showExteriors(renew = true) {
     const { models, layers, explore } = ui.get();
     // in walk view, also the one the walker is in: from inside, its model would wall them in
-    const open = (code: string) => code === campus.current?.id || (cam.mode === "walk" && (code === walker().walkIn || code === walker().beside)) ||
-      (cam.mode === "follow" && walker().near.has(code)); // a route crossing: the next building's floors too
+    const route = new Set(ui.get().walk ? [...walker().open().keys()].map((b) => b.id) : []); // the way through its other buildings shows too
+    const open = (code: string) => code === campus.current?.id || (cam.mode === "walk" && (code === walker().walkIn || code === walker().beside)) || route.has(code);
     // an opened building keeps its model until its floors are in, so it never shows empty
     const inside = (code: string) => explore ? explore.indoor?.id === code || explore.beside.includes(code) : open(code);
     // on the map its model stays round the floors, cut open over them; not with the floors spread apart, or at eye level
