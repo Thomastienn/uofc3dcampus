@@ -9,6 +9,7 @@ import type { Listing, Miss } from "../camera/openCard";
 import { backCloses } from "./back";
 import { useCameFrom } from "./cameFrom";
 import { edited } from "../route/start/edited";
+import { scroller } from "./card/scroller";
 import { Header } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { Apart } from "./later/Apart";
@@ -199,6 +200,8 @@ export function App() {
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
   /** What the sheet shows: a new one opens at its own height again. The walk is one too, so a raised route card gives the map back. */
   const card = useMemo(() => ({}), [panel?.type, person, degree?.program, s.place, s.building?.id, walk]);
+  // a place opened from far down a card starts at its own name; the lists put back their scroll themselves
+  useLayoutEffect(() => { if (panel?.type === PlacePanel || panel?.type === BuildingPanel) scroller(panelRef.current)?.scrollTo(0, 0); }, [card]);
   /** Phones: the sheet's stops (px), 0 for none. `open`: down to the panel's last [data-peek="open"] part, the height it opens at, so
    *  the map stays readable. `fold`: down to its first [data-peek] part (a route's header and summary). */
   const [stops, setStops] = useState({ card, open: 0, fold: 0 });
