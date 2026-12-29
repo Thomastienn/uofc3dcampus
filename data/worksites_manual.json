@@ -1,6 +1,6 @@
 {
- "about": "Building sites as they stand, newer than OpenStreetMap and the ground aerial (Esri's of August 2024): read by viewer/bake/ground.ts and kerbs.ts (bare earth, no trees or parked cars) and scripts/fetch_satellite.py (paints them into the aerial). A closed area needs no entry here: the app draws a general site on any the university lists (viewer/src/map/works/), an entry only says which of its ground is bare. earth (bare ground), roofs, paved (new roads, for the aerial alone), felled (trees gone though the ground is not bare): rings, [lat, lon]. floor: its ground floor, metres above the datum of terrain.json, which scripts/fetch_terrain.py levels the 2020 ground under the roofs to. note: the area's own note in amenities.json closed; once the university no longer lists it, redraw or drop the site.",
- "seen": "The City of Calgary's aerial of 16-18 September 2026 (EagleView, view only), drawn off by eye to about 1 m. Sentinel-2 of 16 December 2026 (10 m a pixel) still shows the Varsity Courts houses and the roof on Lot 13.",
+ "about": "Building sites as they stand, newer than OpenStreetMap and the ground aerial (Esri's of August 2024): read by viewer/bake/ground.ts and kerbs.ts (bare earth, no trees or parked cars) and scripts/fetch_satellite.py (paints them into the aerial). A closed area needs no entry here: the app draws a general site on any the university lists (viewer/src/map/works/), an entry only says which of its ground is bare. earth (bare ground), roofs, paved (new roads, for the aerial alone), felled (trees gone though the ground is not bare): rings, [lat, lon]. floor: its ground floor, metres above the datum of terrain.json, which scripts/fetch_terrain.py levels the 2020 ground under the roofs to. note: the area's own note in amenities.json closed; once the university no longer lists it, redraw or drop the site. listed: the university's outline as data/map_layers.json had it when fenced was drawn; fenced: the ground really fenced off, which takes its place on the map and in routes (scripts/fetch_amenities.py closed_areas) for as long as the university lists that very outline, seen: the month of the aerial it was drawn off. lanes: ways made for walkers round the fence, joined to the walkways while the site is listed (scripts/nav_closed.py): from, to: OpenStreetMap nodes, line: the points between, kerb: which of them is on a raised kerb.",
+ "seen": "The City of Calgary's aerial of 16-18 September 2026 (EagleView, view only), drawn off by eye to about 1 m. Sentinel-2 of 16 December 2026 (10 m a pixel) still shows the Varsity Courts houses and the roof on Lot 13. Fences and lanes read off it on 29 December 2026. Kovitz Avenue and McCaig Street south of it are open: cars stand parked along both, their sidewalks are clear, and OpenStreetMap drew the Kovitz ones on 27-28 November 2026. Norford Avenue and McCaig Street north of Kovitz stay closed as listed: in September cones shut Norford's west end. University District's review of 2026 (18 December) says their surface and street lights are done, not that they are open.",
  "sites": [
   {
    "name": "Taylor Family Kinesiology Building",
@@ -32,7 +32,93 @@
     ]
    ],
    "paved": [],
-   "floor": 1.6
+   "floor": 1.6,
+   "listed": [
+    [-287.9, -179.2],
+    [-216.5, -178.6],
+    [-216.5, -144.4],
+    [-209.4, -143.7],
+    [-206.0, -143.9],
+    [-205.9, -147.0],
+    [-204.7, -147.0],
+    [-205.1, -124.0],
+    [-205.3, -118.4],
+    [-205.3, -114.9],
+    [-251.4, -107.6],
+    [-279.3, -102.5],
+    [-282.4, -103.4],
+    [-285.0, -105.7],
+    [-286.8, -108.6],
+    [-288.0, -112.1],
+    [-287.9, -179.2]
+   ],
+   "fenced": [
+    [
+     [51.0796116, -114.1341211],
+     [51.0796062, -114.1330991],
+     [51.0792986, -114.1330991],
+     [51.0792923, -114.1329974],
+     [51.0792941, -114.1329488],
+     [51.079322, -114.1329473],
+     [51.079322, -114.1329302],
+     [51.0791152, -114.1329359],
+     [51.0790873, -114.1329316],
+     [51.0790819, -114.1329631],
+     [51.0790675, -114.1329903],
+     [51.0790513, -114.1330175],
+     [51.0790477, -114.1330533],
+     [51.0790414, -114.1330891],
+     [51.0790144, -114.1331649],
+     [51.0790018, -114.1331978],
+     [51.0789946, -114.1332408],
+     [51.0789911, -114.1333124],
+     [51.0789848, -114.1334369],
+     [51.078974, -114.1335357],
+     [51.0789434, -114.1336258],
+     [51.0789389, -114.1337103],
+     [51.0789362, -114.1337976],
+     [51.0789236, -114.1338692],
+     [51.0789128, -114.1339579],
+     [51.0789317, -114.1340352],
+     [51.0789497, -114.134081],
+     [51.0789641, -114.1341054],
+     [51.0789848, -114.1341226],
+     [51.0796116, -114.1341211]
+    ]
+   ],
+   "lanes": [
+    {
+     "from": 5745696780,
+     "to": 5745696778,
+     "line": [
+      [51.0789011, -114.134008],
+      [51.0789011, -114.1339579],
+      [51.0789101, -114.1338692],
+      [51.0789191, -114.1337976]
+     ],
+     "why": "between the fence and the concrete barriers in the road, from one crosswalk to the next: both now end at the fence, and people walk the second on the aerial"
+    },
+    {
+     "from": 5745696778,
+     "to": 2491417599,
+     "line": [
+      [51.0789281, -114.1337003],
+      [51.0789317, -114.133643],
+      [51.0789605, -114.1335357],
+      [51.0789713, -114.1334369],
+      [51.0789767, -114.1333124],
+      [51.0789866, -114.1332408],
+      [51.0789964, -114.1331907],
+      [51.0790072, -114.1331463],
+      [51.079027, -114.1330848],
+      [51.0790414, -114.1330203],
+      [51.079054, -114.132986]
+     ],
+     "kerb": 7,
+     "why": "on between them, then up the kerb and over the grass, where the fence is bent back to leave room, to the sidewalk east of the site"
+    }
+   ],
+   "seen": "September 2026"
   },
   {
    "name": "Varsity Courts, cleared part",
@@ -114,7 +200,46 @@
      [51.079259, -114.1414515],
      [51.079259, -114.1447439]
     ]
-   ]
+   ],
+   "listed": [
+    [-804.1, -369.4],
+    [-808.6, -116.3],
+    [-1028.0, -117.9],
+    [-1022.9, -368.9],
+    [-804.1, -369.4]
+   ],
+   "fenced": [
+    [
+     [51.0812726, -114.1445077],
+     [51.0812735, -114.1444046],
+     [51.0812897, -114.1443674],
+     [51.0813095, -114.1443058],
+     [51.0813176, -114.1442543],
+     [51.0813221, -114.1415102],
+     [51.0794659, -114.1415632],
+     [51.0794659, -114.1447023],
+     [51.0804048, -114.1446708],
+     [51.0806035, -114.1446064],
+     [51.080849, -114.1445692],
+     [51.0811764, -114.1445435],
+     [51.0812726, -114.1445077]
+    ],
+    [
+     [51.0792842, -114.1447081],
+     [51.0792842, -114.143112],
+     [51.0790531, -114.143112],
+     [51.0790603, -114.1447152],
+     [51.0792842, -114.1447081]
+    ],
+    [
+     [51.0792842, -114.1428472],
+     [51.0792842, -114.1415675],
+     [51.0790459, -114.1415746],
+     [51.0790513, -114.1428472],
+     [51.0792842, -114.1428472]
+    ]
+   ],
+   "seen": "September 2026"
   }
  ]
 }

@@ -5,7 +5,7 @@ import type { NavGraph } from "../../../../schema/floorplan";
 import { handle } from "../../booking/worker.ts";
 import { merge } from "../../route/nav.ts";
 import type { Amenities } from "../places/amenities.ts";
-import { enters, markClosed, siteModel } from "./list.ts";
+import { enters, fenced, markClosed, siteModel } from "./list.ts";
 import { readAreas } from "./read.ts";
 
 const DATA = new URL("../../../../data/", import.meta.url), read = (f: string) => JSON.parse(readFileSync(new URL(f, DATA), "utf8"));
@@ -41,6 +41,15 @@ test("the live list counts before the one built in; with no answer, an error or 
   asked.length = 0;
   assert.deepEqual(await visit("pinned", live, file, "?date=07-15"), { areas: builtIn });
   assert.deepEqual(asked, ["/amenities.json"]);
+});
+
+test("the fences known of an area stand in for its outline in the live list, until the university draws it anew", () => {
+  const box = (w: number): [number, number][] => [[0, 0], [w, 0], [w, 10], [0, 10], [0, 0]];
+  const built = [{ note: "Lot", ring: box(4), listed: box(10), seen: "May 2026" }, { note: "Lot", ring: box(2), listed: box(10), seen: "May 2026" }];
+  const live = (note: string, w: number) => [{ note, ring: box(w) }];
+  assert.deepEqual(fenced(live("Lot", 10.1), built), built);
+  for (const other of [live("Lot", 12), live("Lot 2", 10)]) assert.deepEqual(fenced(other, built), other);
+  assert.deepEqual(fenced([], built), []); // over: its fences go too
 });
 
 test("a building shows unfinished only while its ground is closed, and only if it has such a model", () => {

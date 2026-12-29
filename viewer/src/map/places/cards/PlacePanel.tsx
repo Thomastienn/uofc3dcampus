@@ -19,6 +19,7 @@ import { SheetButton } from "../../../route/sheet/SheetButton";
 import { ActionRow } from "../../../ui/card/ActionRow";
 import { Header, size } from "../../../ui/Header";
 import { actions, spotKey, spotName, ui, type Spot, type UIState } from "../../../ui/store";
+import { closedAt } from "../closedAreas";
 import { lotOf } from "../parking/parking";
 import { LotDetails, LotFacts } from "../parking/ParkingPanel";
 import { exactSpot } from "../poi";
@@ -28,6 +29,7 @@ import { spotSub } from "./SpotItem";
 export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAdd, onBack }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onSheet?: () => void; onAdd?: () => void; onBack?: () => void }) {
   const { canExplore, campus, drone, credits } = ui.get();
   const read = "kind" in place && credits.find((c) => c.what === place.credit)?.read;
+  const seen = "kind" in place && place.kind === "closed" && closedAt(place.x, place.z)?.seen;
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   return (
     <VStack gap={4}>
@@ -35,7 +37,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
       <VStack gap={3} data-peek="open">
         {"kind" in place && place.kind === "closed" ? <>
           <Text>Routes go around this area, unless there is no other way.</Text>
-          <Text type="supporting" color="secondary">{`Listed on the university’s map${read ? `, ${readOn(read)}` : ""}. It gives no end date. The building site drawn on the map is a typical one, not how this one looks.`}</Text>
+          <Text type="supporting" color="secondary">{`Listed on the university’s map${read ? `, ${readOn(read)}` : ""}. It gives no end date.${seen ? ` The edge drawn is the fence as an aerial photo of ${seen} shows it.` : ""} The building site drawn on the map is a typical one, not how this one looks.`}</Text>
           {onBack && <Button size={size} label="Back to route" variant="secondary" width="100%" icon={<ArrowLeft size={16} />} onClick={onBack} />}
         </> : <ActionRow actions={[
           { label: onBack ? "Go here" : "Directions", hint: onBack ? "Route here instead" : undefined, icon: Navigation, onClick: onDirections },
