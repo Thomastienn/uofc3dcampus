@@ -163,3 +163,5 @@ hall-MSC-high ?explore=MSC&quality=high&time=13:00&date=07-15&weather=20 the hal
 closed-doors ?shot&quality=high&off=labels&time=13:00&date=12-28&weather=20#cam=-106,-216,30,16,0 closed for the holidays: grey roll-down shutters stood in front of the modelled doors of ENG and ENA, one beside its door and higher; only the modelled doors show
 dark-verylow ?quality=verylow&phone=0&theme=dark Dark could not be picked at Very low; ground and buildings dim blue, the cards and tags dark
 dark-verylow-2d ?quality=verylow&phone=1&theme=dark the same on the flat map of a phone
+notes-far ?quality=verylow&time=13:00&date=07-15&weather=20#cam=0,-50,900,80,0 notes showed over the whole campus from any height (leave one on ICT's card first: the dev server starts with none); no slip and no words from here
+notes-near ?quality=verylow&time=13:00&date=07-15&weather=20#cam=-20,-260,130,60,0 the same place close up: ICT's note has its slip and its words

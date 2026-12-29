@@ -21,7 +21,7 @@ import { bookableTints } from "../booking/tints.ts";
 
 /** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */
 const NAME_NEAR = 400;
-const ROOM_NEAR = 150; // m from the camera: a building framed by select() is about this far
+export const ROOM_NEAR = 150; // m from the camera: a building framed by select() is about this far
 /** Campus places show from a little farther than rooms; residences, being whole buildings, from farther still. */
 const PLACE_NEAR = 250, RESIDENCE_NEAR = 700;
 /** Small things many of which are alike (picnic tables, pay stations only OpenStreetMap has): as rooms. */
