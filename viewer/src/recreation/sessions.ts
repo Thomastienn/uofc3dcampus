@@ -1,6 +1,6 @@
 // What anyone can drop in to at a place: on now, next, and the days to come, from the pages the Worker read (read.ts). Pure.
 import { dayLabel, hhmm } from "../booking/slots.ts";
-import { readOn, type FactSource } from "../campus/facts/sources.ts";
+import { dayIn, readOn, type FactSource } from "../campus/facts/sources.ts";
 import { UTC_OFFSET } from "../events/read.ts";
 import type { Spot } from "../ui/store.ts";
 import type { Page, Recreation, Session } from "./read.ts";
@@ -24,7 +24,7 @@ const DAYS = 7;
 /** A moment as Calgary's "2026-12-17T06:00". */
 export const wall = (ms: number) => new Date(ms + UTC_OFFSET).toISOString().slice(0, 16);
 /** When a page was read, in words: "read Dec 17, 2026 06:00". */
-export const readAt = (ms: number) => `${readOn(wall(ms).slice(0, 10))} ${hhmm(wall(ms))}`;
+export const readAt = (ms: number) => `read ${dayIn(wall(ms).slice(0, 10))} ${hhmm(wall(ms))}`;
 
 /** One day of the list: its label ("Today") and times; none on a day the page says is closed. */
 export interface Day { date: string; label: string; times: Session[] }

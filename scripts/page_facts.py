@@ -25,7 +25,8 @@ SHAPES = {
 
 @dataclass(frozen=True)
 class Claim:
-    """text: as the page prints it; label: the words the page has just before it, where the text alone could be anywhere."""
+    """text: as the page prints it; label: the words the page has just before it, where the text alone could be anywhere: only one place
+    may fit them, and a "$" in them is any price."""
     text: str
     shape: str
     label: str = ""

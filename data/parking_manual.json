@@ -44,10 +44,10 @@
    "lots": ["Lot 14", "Lot 16", "Lot 18", "Lot 19", "Lot 21", "Lot 24", "Lot 29", "Lot 50", "Lot 53", "Lot 65", "Lot 90", "University Theater Loop"]}
  ],
  "rates": [
-  {"kind": "hourly", "text": "$5.50 an hour, $24 a day at most", "printed": ["Hourly lots: |$5.50", "Daily max.: |$24"]},
-  {"kind": "someHourly", "text": "Hourly lots are $5.50 an hour, $24 a day at most", "printed": ["Hourly lots: |$5.50", "Daily max.: |$24"]},
-  {"kind": "someHourly", "lots": ["MSC Parkade"], "text": "$6.50 an hour, $26 a day at most", "printed": ["MacEwan Hall Parkade: |$6.50", "Daily max.: |$26"]},
-  {"kind": "someHourly", "lots": ["CWPH Parkade"], "text": "$6.50 an hour, $24 a day at most", "printed": ["CWPH Parkade (Foothills campus): |$6.50", "Daily max: |$24"]},
+  {"kind": "hourly", "text": "$5.50 an hour, $24 a day at most", "printed": ["Hourly lots: |$5.50", "Hourly lots: $ / hour Daily max.: |$24"]},
+  {"kind": "someHourly", "text": "Hourly lots are $5.50 an hour, $24 a day at most", "printed": ["Hourly lots: |$5.50", "Hourly lots: $ / hour Daily max.: |$24"]},
+  {"kind": "someHourly", "lots": ["MSC Parkade"], "text": "$6.50 an hour, $26 a day at most", "printed": ["MacEwan Hall Parkade: |$6.50", "MacEwan Hall Parkade: $ / hour Daily max.: |$26"]},
+  {"kind": "someHourly", "lots": ["CWPH Parkade"], "text": "$6.50 an hour, $24 a day at most", "printed": ["CWPH Parkade (Foothills campus): |$6.50", "CWPH Parkade (Foothills campus): $ / hour Daily max: |$24"]},
   {"kind": "flat", "lots": ["Lot 10", "Lot 11", "Lot 32"], "text": "$10.50 a day; $6.50 a day after 5 p.m. and on weekends", "printed": ["Lots 10, 11 and 32: Daily - flat rate: |$10.50", "After 5 p.m. and weekends - |$6.50"]},
   {"kind": "flat", "lots": ["Arts Parkade"], "text": "$14 an entry; $9 an entry in the evening (after 6 p.m.)", "printed": ["Art Parkade: Flat rate: |$14", "Flat rate: evenings (after 6 p.m.): |$9"]},
   {"kind": "flat", "lots": ["McMahon"], "text": "$7 a day; free after 6 p.m. and on weekends", "printed": ["McMahon Stadium: Daily - flat rate: |$7"]},
@@ -56,9 +56,9 @@
   {"kind": "annual", "text": "$130 + GST a month", "printed": ["Annual lots Outside lots: |$130"]},
   {"kind": "annual", "lots": ["Arts Parkade"], "text": "$162.50 + GST a month", "printed": ["Art Parkade: |$162.50"]},
   {"kind": "annual", "lots": ["MSC Parkade", "CWPH Parkade"], "text": "$190 + GST a month", "printed": ["MacEwan Hall Parkade/CWPH/SMART/CDC: |$190"]},
-  {"kind": "semester", "lots": ["Arts Parkade"], "text": "$650 + GST a semester", "printed": ["Semester lots Art Parkade Semester |$650"]},
+  {"kind": "semester", "lots": ["Arts Parkade"], "text": "$650 + GST a semester", "printed": ["(subject to GST) Semester lots Art Parkade Semester |$650"]},
   {"kind": "semester", "lots": ["Lot 10"], "text": "$520 + GST a semester (student permit)", "printed": ["Outside lots (Lot 10 Student Permit) |$520"]},
-  {"kind": "semester", "lots": ["McMahon", "Spy Hill"], "text": "$272 + GST a semester", "printed": ["McMahon Stadium Semester |$272"]},
+  {"kind": "semester", "lots": ["McMahon", "Spy Hill"], "text": "$272 + GST a semester", "printed": ["(subject to GST) Semester lots Art Parkade Semester $ + GST / semester McMahon Stadium Semester |$272"]},
   {"kind": "residence", "lots": ["Lot 2", "Lot 49", "Lot 65"], "text": "$520 + GST a semester", "printed": ["Lot 2 - |$520"]},
   {"kind": "residence", "lots": ["Arts Parkade"], "text": "$650 + GST a semester", "printed": ["Art Parkade - |$650"]},
   {"kind": "motorcycle", "text": "$87 + GST a year (May 1 to April 30)", "printed": ["Motorcycle permit - annual: |$87"]}

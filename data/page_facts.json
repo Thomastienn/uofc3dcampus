@@ -2259,7 +2259,7 @@
      "before": "/entry Hourly lots: ",
      "after": " / hour Daily max.: $24 Art Pa"
     },
-    "Daily max.: $24": {
+    "Hourly lots: $ / hour Daily max.: $24": {
      "shape": "money",
      "before": "ots: $5.50 / hour Daily max.: ",
      "after": " Art Parkade: Flat r"
@@ -2269,7 +2269,7 @@
      "before": "cEwan Hall Parkade: ",
      "after": " / hour Daily max.: $26 Spy Hi"
     },
-    "Daily max.: $26": {
+    "MacEwan Hall Parkade: $ / hour Daily max.: $26": {
      "shape": "money",
      "before": "ade: $6.50 / hour Daily max.: ",
      "after": " Spy Hill campus: Da"
@@ -2279,10 +2279,10 @@
      "before": "(Foothills campus): ",
      "after": " / hour Daily max: $"
     },
-    "Daily max: $24": {
+    "CWPH Parkade (Foothills campus): $ / hour Daily max: $24": {
      "shape": "money",
-     "before": "ots: $5.50 / hour Daily max.: ",
-     "after": " Art Parkade: Flat r"
+     "before": "0 / hour Daily max: ",
+     "after": " McMahon Stadium: Da"
     },
     "Lots 10, 11 and 32: Daily - flat rate: $10.50": {
      "shape": "money",
@@ -2334,7 +2334,7 @@
      "before": "ade/CWPH/SMART/CDC: ",
      "after": " + GST / mo. Spy Hil"
     },
-    "Semester lots Art Parkade Semester $650": {
+    "(subject to GST) Semester lots Art Parkade Semester $650": {
      "shape": "money",
      "before": "GST) Semester lots Art Parkade Semester ",
      "after": " + GST / semester Mc"
@@ -2344,7 +2344,7 @@
      "before": " 10 Student Permit) ",
      "after": " + GST/ semester Var"
     },
-    "McMahon Stadium Semester $272": {
+    "(subject to GST) Semester lots Art Parkade Semester $ + GST / semester McMahon Stadium Semester $272": {
      "shape": "money",
      "before": "GST / semester McMahon Stadium Semester ",
      "after": " + GST / semester St"

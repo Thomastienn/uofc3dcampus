@@ -79,9 +79,11 @@ def loose(text):
 def find(c, text):
     """(start, end) of the claim in a page's text, or None. A room is best read where its building is named just before."""
     exact = re.escape(c.text) if c.shape in ("room", "money", "year") else loose(c.text) + r"(?:(?<=\.m)\.)?"
-    before = f"{loose(c.label)}[^a-z0-9$]*" if c.label else ""
+    before = r"[^a-z0-9]*\$[\d.,]+[^a-z0-9]*".join(map(loose, c.label.split("$"))) + "[^a-z0-9$]*" if c.label else ""
     after = r"(?![a-z0-9]|[-.]\d{4})" if c.shape == "room" else r"(?!\d|[.,]\d)" if c.shape == "money" else r"(?![a-z0-9])"
     hits = [m.span(1) for m in re.finditer(rf"{before}(?<!\d)(?<!\d[-.])({exact}){after}", text, re.I)]
+    if c.label and len(hits) > 1:
+        return None  # the label is there to tell it from the others
     if c.building:
         names = "|".join([c.building, *(n for n, code in plan_rooms.NAMES.items() if code == c.building)])
         hits.sort(key=lambda h: not re.search(rf"(?:{names})\W*(?:room\W*)?$", text[:h[0]][-60:], re.I))

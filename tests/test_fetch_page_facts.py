@@ -80,6 +80,14 @@ def test_prices_that_change_together_are_each_found_by_the_words_around_them():
     assert [x["now"] for x in out["claims"].values()] == ["$6", "$26.50"]
 
 
+def test_a_price_is_read_in_its_own_row_and_a_label_that_fits_two_rows_is_refused():
+    text = "Hourly lots: $5.50 / hour Daily max.: {} Art Parkade: $14 / entry CWPH Parkade: $6.50 / hour Daily max: {} McMahon Stadium: free."
+    c = [claim("Hourly lots: $ / hour Daily max.: |$24"), claim("CWPH Parkade: $ / hour Daily max: |$24")]
+    out = run([text.format("$24", "$24"), text.format("$24", "$28")], c)
+    assert [x.get("now") for x in out["claims"].values()] == [None, "$28"]
+    assert f.find(claim("Daily max: |$24"), text.format("$24", "$24")) is None
+
+
 def test_a_room_is_read_where_its_building_is_named_and_never_out_of_a_phone_number():
     text = "Call 403-220-0356 or 356-1200. Room 356A is closed. Mailbox 356. Visit ES 356 today."
     assert text[: f.find(ROOM, text)[0]].endswith("Visit ES ")
