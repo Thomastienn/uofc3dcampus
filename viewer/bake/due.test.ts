@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { DERIVED, reminders, SOURCES, states, type Data, type Source } from "./due.ts";
+import { DERIVED, inFiles, reminders, SOURCES, states, type Data, type Source } from "./due.ts";
 
 const data = (files: Record<string, unknown>): Data => ({
   has: (f) => f in files,
@@ -60,6 +60,13 @@ test("PASS is asked for daily while the next term's schedule may be out", () => 
 test("pages read by hand and the dining list are reminders", () => {
   const files = { "places.json": { credits: [{ read: "2026-06-01" }, { read: "2026-12-20" }, {}] }, "parking_manual.json": { checked: "2026-12-01" }, "dining.json": { fetched: "2026-11-01" } };
   assert.deepEqual(reminders(data(files), "2026-12-28").map((r) => r.split(" was ")[0]), ["data/dining.json", "a page behind data/places.json"]);
+});
+
+test("every public record is read again, or docs/auto-refresh.md says why not", () => {
+  const root = new URL("../../", import.meta.url), doc = readFileSync(new URL("docs/auto-refresh.md", root), "utf8");
+  const records = readdirSync(new URL("data/records", root)).filter((f) => !f.endsWith("_manual.json"));
+  assert.ok(records.length > 20);
+  assert.deepEqual(records.filter((f) => !SOURCES.some((s) => inFiles(`records/${f}`, s.files)) && !doc.includes(`\`${f}\``)), []);
 });
 
 test("the table names no term, its needs come first in the same group, and its scripts are there", () => {

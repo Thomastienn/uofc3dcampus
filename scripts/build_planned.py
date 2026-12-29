@@ -7,7 +7,7 @@ Usage: python3 scripts/build_planned.py   (after scripts/fetch_capital_projects.
 from campus_places import dollars, record, split
 from findings import write
 
-STATUS = {"Hold": "On hold", "Released": "Approved and released"}
+STATUS = {"Hold": "On hold", "In Circulation": "Under review", "Released": "Approved and released"}  # any other in the City's words
 
 
 def spending(project, reports):
@@ -60,7 +60,7 @@ def build(capital, development, manual):
         if "permit" in project:
             add(project["places"], *permitted(project, development))
     for f in manual["facilities"]:
-        add(["campus"], {"key": f"{f['key']}-finish", "label": f["label"], "value": f["value"], "mark": "fact", "sources": [f"page-{f['key']}"], "note": f["note"]})
+        add(["campus"], {"key": f"{f['key']}-finish", "label": f["label"], "value": f["value"], "mark": "fact", "sources": [f"page-{f['key']}"], "asOf": manual["read"], "note": f["note"]})
     for t in manual["told"]:
         add(t["places"], {k: v for k, v in t.items() if k not in ("places", "source")} | {"mark": "fact", "sources": [t["source"]]})
     for p in manual["plan2019"]["projects"]:

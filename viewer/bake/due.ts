@@ -102,6 +102,9 @@ export const SOURCES: Source[] = [
   { id: "osm_paths", group: "map", files: ["osm_paths.json"], days: 90, run: ["python3 scripts/fetch_osm.py paths"], minutes: 15 },
   { id: "osm_ground", group: "map", files: ["osm_ground.json"], days: 90, run: ["python3 scripts/fetch_osm.py ground"], minutes: 15 },
 
+  { id: "city_trees", group: "map", files: ["city_trees.json", "trees.json"], days: 180, run: ["python3 scripts/fetch_city_trees.py"], minutes: 10 },
+  { id: "lamps", group: "map", files: ["lamps.json"], days: 180, run: ["python3 scripts/fetch_lamps.py"], minutes: 10 },
+
   // public records, in the weekly group so that one that fails is asked for again within days. Those that have ended are in docs/auto-refresh.md
   { id: "city_permits", group: "map", files: ["records/city_permits.json"], days: 30, run: ["python3 scripts/fetch_city_permits.py"], minutes: 15 },
   { id: "capital_projects", group: "map", files: ["records/capital_projects.json"], days: 30, run: ["python3 scripts/fetch_capital_projects.py"], minutes: 15 },

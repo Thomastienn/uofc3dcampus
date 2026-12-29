@@ -75,7 +75,7 @@ def rain():
     """The gauge's sum by year: the City keeps the year it is in in a dataset of its own."""
     out = {}
     for dataset in ("c7sr-67sr", "d9kv-swk3"):
-        for r in soql(dataset, f"rain_{dataset}", select="name,channel,year,sum(rainfall),count(*),min(timestamp),max(timestamp)", where="name='University'", group="name,channel,year"):
+        for r in soql(dataset, f"rain_{dataset}", select="name,channel,year,sum(rainfall::number) as sum_rainfall,count(*),min(timestamp),max(timestamp)", where="name='University'", group="name,channel,year"):
             out[r["year"]] = {**r, "channel": r["channel"].lstrip("0")}
     return [out[y] for y in sorted(out)]
 

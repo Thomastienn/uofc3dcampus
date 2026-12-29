@@ -5,7 +5,7 @@ Nobody has to do anything. `.github/workflows/refresh.yml` runs three groups, ea
 | Group | When | What |
 |---|---|---|
 | `daily` | every day, tried twice | terms, courses, seats, bookable rooms, building hours, transit, the busy map |
-| `map` | Tuesdays | OpenStreetMap, the university's map layers, places, parking |
+| `map` | Tuesdays | OpenStreetMap, the university's map layers, places, parking, the City's trees and lamps, and the public records (`data/records/`, `data/awards.json`): permits and building projects monthly; safety lists, licences, traffic, weather, air and statistics every 3 months; research money, hard ground and satellite greenness twice a year |
 | `slow` | the 3rd of the month | staff, student awards |
 
 `viewer/bake/due.ts` is the list of sources: how old each may get and how it is read. A run:
@@ -39,4 +39,23 @@ npx wrangler kv key put --remote --namespace-id b70203230b874e24b6e7e2ab16d60d4c
 
 ## Not read again by itself
 
-Floor plans, models and what was read by hand: the pages behind some places, parking rules, `*_manual.json`, and the yearly public records in `data/records/`.
+Floor plans (with `campus.json`, `ref/indoor_routes.json` and what is measured on them), models and what was read by hand: the pages behind some places, parking rules and `*_manual.json`. A name that a hand-made list does not know yet breaks nothing: the build counts it for the campus or leaves it out, and the run's summary page says so.
+
+A new file in `data/records/` goes into `due.ts` or into this list (`viewer/bake/due.test.ts` checks).
+
+Finished history, which cannot go stale:
+
+- `factbook.json`, `enrolment_1960.json`: the Fact Books end in 2012-13 and the enrolment table in 2003.
+- `built_history.json`: the Archives' pages are gone, only the Internet Archive has them.
+- `energy_plan.json`: a plan of 2021 with the energy of 2018/19.
+- In `power_plant.json` the electricity made: the grid operator's hourly file stops in July 2025. In `air_and_rain.json` the air at Calgary Northwest: it stops in 2018. The rest of both files is read again.
+- `terrain.json` and where trees stand in `trees.json`: one laser survey of 2020.
+- `stars.json` (a catalogue of 1991), `horizon.png` (a height model of the Rockies), `clouds/` (one photo) and `word_vectors.bin` (a language model): they do not change.
+
+Changes, but nothing can read it unattended:
+
+- `caltracs.json` (the City's junction and road counts): the site has no public interface and refused a plain request (403). Its answers were saved from a browser.
+- `environment_manual.json` (emissions, water) and the 2019 plan in `planned_manual.json`: figures in pictures, read by eye. Each card shows its year.
+- `lamp_survey.json`, `tree_survey.json`, `worksites_manual.json`: marked by eye on aerial photos.
+- `parking_seen.json`, `parking_seen_years/`: cars counted on aerial photos, which needs a graphics card.
+- `images/satellite_*.webp`: Esri's photo gives no day, and the building sites are painted over it by hand.
