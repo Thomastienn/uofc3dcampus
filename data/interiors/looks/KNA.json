@@ -1,0 +1,69 @@
+{
+  "120": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d9dad8"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#55534f"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#d6d4cf"
+    },
+    "table": "#c29a6c",
+    "chair": "#56688f",
+    "boards": "both",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "KNA_120_1.jpg",
+      "KNA_120_2.jpg"
+    ],
+    "sure": "high",
+    "note": "black boards with white boards either side"
+  },
+  "160": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e8e6e2"
+      },
+      "front": {
+        "kind": "paint",
+        "color": "#7e2a28"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#b2ada3"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#d4d3d0"
+    },
+    "table": "#bdbab1",
+    "chair": "#8f8c88",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [],
+    "doors": [
+      "left",
+      "right"
+    ],
+    "photos": [
+      "KNA_160_1.jpg",
+      "KNA_160_2.jpg"
+    ],
+    "sure": "high",
+    "note": "chairs mixed grey, red and navy; whiteboards on the side walls"
+  }
+}

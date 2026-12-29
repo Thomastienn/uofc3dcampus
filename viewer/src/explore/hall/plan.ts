@@ -110,8 +110,8 @@ export function hallCut(id: string): Cut {
     ground: ring(ground ? PIT : ALL) };
 }
 
-/** Rings (closed outlines) a walker cannot enter: columns and seats. */
-export function obstacles(level: number): P[][] {
+/** Rings (closed outlines) a walker cannot enter: columns, and the seats where they are drawn (`furnished`). */
+export function obstacles(level: number, furnished = true): P[][] {
   const ring = (x: number, z: number, r: number): P[] =>
     Array.from({ length: 8 }, (_, i) => [x + r * Math.cos((i + 0.5) * Math.PI / 4), z + r * Math.sin((i + 0.5) * Math.PI / 4)]);
   if (level === BASEMENT) return [
@@ -121,8 +121,8 @@ export function obstacles(level: number): P[][] {
   return [
     ...COLUMN_X.map((x) => ring(x, COLUMN_Z, COLUMN_R / Math.cos(Math.PI / 8))),
     ...WEST_COLUMNS.map(([x, z]) => ring(x, z, 0.22 / Math.cos(Math.PI / 8))),
-    ...(level === 0 ? SEATS : []).map(({ kind, x, z }) => ring(x, z, (kind === "booth" ? 1.37 : 1.3) / Math.cos(Math.PI / 8))),
-    ...(level === 4 ? CHAIRS : []).map(([x, z]) => ring(x, z, 0.45 / Math.cos(Math.PI / 8))),
+    ...(furnished && level === 0 ? SEATS : []).map(({ kind, x, z }) => ring(x, z, (kind === "booth" ? 1.37 : 1.3) / Math.cos(Math.PI / 8))),
+    ...(furnished && level === 4 ? CHAIRS : []).map(([x, z]) => ring(x, z, 0.45 / Math.cos(Math.PI / 8))),
     ...(level >= 8 ? COLUMN_X.map((x) => ring(x, -282.6, COLUMN_R / Math.cos(Math.PI / 8))) : []),
   ];
 }

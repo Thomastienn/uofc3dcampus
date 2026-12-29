@@ -47,6 +47,14 @@ test("the walker stops at the top step, cannot walk through a seat or column, an
   assert.ok(into.z < -276 && into.x === -139.2, "121Z into the court");
 });
 
+test("where the seats are not drawn, nothing is in the way there, but the columns are", () => {
+  const blocked = (furnished: boolean, x: number, z: number) => obstacles(0, furnished).some((r) => inside([x, z], r));
+  assert.ok(blocked(true, -141.6, -278.1) && !blocked(false, -141.6, -278.1), "a booth");
+  const columns = obstacles(1); // a level without seats
+  assert.deepEqual(obstacles(0, false), columns);
+  assert.ok(columns.length > 2);
+});
+
 test("stair 135Y is the one stair of both floors it joins: B1 has its spot, opens its ceiling over it and ends its walls under it", () => {
   const b1 = JSON.parse(readFileSync(new URL("../../../../data/ENG.json", import.meta.url), "utf8")).floors.find((f: { id: string }) => f.id === FOOT_FLOOR);
   assert.equal(b1.spaces.find((s: { id: string }) => s.id === STAIR_SPACE)?.label, "35Y");

@@ -21,6 +21,7 @@ data/entrances.json
 data/shutters.json
 data/doors.json
 data/party_walls.json
+data/looks.json
 data/marks.json
 data/room_facts.json
 data/bookable_rooms.json

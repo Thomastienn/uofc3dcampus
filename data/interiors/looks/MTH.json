@@ -1,0 +1,571 @@
+{
+  "106": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#dcd8cc"
+      },
+      "left": {
+        "kind": "boards",
+        "color": "#c9a57e"
+      },
+      "right": {
+        "kind": "boards",
+        "color": "#c9a57e"
+      }
+    },
+    "floor": {
+      "kind": "terrazzo",
+      "color": "#a89d8e"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dddcd8"
+    },
+    "table": "#e8e6e1",
+    "chair": "#b9bab8",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "pods",
+    "windows": [
+      "back"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "MTH_106_1.jpg",
+      "MTH_106_3.jpg",
+      "MTH_106_4.jpg"
+    ],
+    "sure": "high",
+    "note": "chairs light grey and red; window wall with concrete columns at the back"
+  },
+  "112": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#dcd8cc"
+      },
+      "left": {
+        "kind": "boards",
+        "color": "#c9a57e"
+      },
+      "right": {
+        "kind": "boards",
+        "color": "#c9a57e"
+      }
+    },
+    "floor": {
+      "kind": "terrazzo",
+      "color": "#a89d8e"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dddcd8"
+    },
+    "table": "#e8e6e1",
+    "chair": "#b9bab8",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "pods",
+    "windows": [
+      "back"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "MTH_112_1.jpg",
+      "MTH_112_3.jpg",
+      "MTH_112_4.jpg"
+    ],
+    "sure": "high",
+    "note": "chairs light grey and blue; window wall with concrete columns at the back"
+  },
+  "124": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#dcd8cc"
+      },
+      "left": {
+        "kind": "boards",
+        "color": "#d0b391"
+      },
+      "right": {
+        "kind": "boards",
+        "color": "#d0b391"
+      }
+    },
+    "floor": {
+      "kind": "terrazzo",
+      "color": "#8f7d68"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dddcd8"
+    },
+    "table": "#e8e6e1",
+    "chair": "#9c2e28",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "tiered",
+    "windows": [
+      "back"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "MTH_124_1.jpg",
+      "MTH_124_3.jpg",
+      "MTH_124_4.jpg"
+    ],
+    "sure": "high",
+    "note": "curved rows; chairs red and white"
+  },
+  "125": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#dcd7cd"
+      }
+    },
+    "floor": {
+      "kind": "terrazzo",
+      "color": "#aaa29c"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dddcd8"
+    },
+    "table": "#e4e2de",
+    "chair": "#77797b",
+    "boards": "none",
+    "lamps": "strips",
+    "layout": "boardroom",
+    "windows": [
+      "right"
+    ],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "MTH_125_1.jpg",
+      "MTH_125_2.jpg",
+      "MTH_125_3.jpg"
+    ],
+    "sure": "high",
+    "note": "display at the front, whiteboard on the left wall; chair seats red"
+  },
+  "139": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d8d2c6"
+      },
+      "front": {
+        "kind": "boards",
+        "color": "#c4a57d"
+      },
+      "back": {
+        "kind": "boards",
+        "color": "#b99a70"
+      },
+      "right": {
+        "kind": "boards",
+        "color": "#c4a57d"
+      }
+    },
+    "floor": {
+      "kind": "tile",
+      "color": "#bdb7ad"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#dddcd8"
+    },
+    "table": "#e6e4df",
+    "chair": "#b4b8ba",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "rows",
+    "windows": [
+      "left"
+    ],
+    "doors": [
+      "left"
+    ],
+    "photos": [
+      "MTH_139_1.jpg",
+      "MTH_139_2.jpg",
+      "MTH_139_4.jpg"
+    ],
+    "sure": "high",
+    "note": "computer lab; chairs grey mesh with orange seats; which end is the front judged from the projectors"
+  },
+  "145": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d8d2c6"
+      },
+      "front": {
+        "kind": "boards",
+        "color": "#c4a27a"
+      },
+      "right": {
+        "kind": "boards",
+        "color": "#c4a27a"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#dcd5c8"
+      }
+    },
+    "floor": {
+      "kind": "tile",
+      "color": "#aea297"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#d8d4cc"
+    },
+    "table": "#e8e6e1",
+    "chair": "#c4c4c2",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "pods",
+    "windows": [
+      "left"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "MTH_145_1.jpg",
+      "MTH_145_3.jpg",
+      "MTH_145_4.jpg"
+    ],
+    "sure": "high",
+    "note": "chairs light grey and blue; folding partition at the back, glass wall on the left"
+  },
+  "147": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d8d2c6"
+      },
+      "front": {
+        "kind": "boards",
+        "color": "#c4a27a"
+      },
+      "left": {
+        "kind": "boards",
+        "color": "#c4a27a"
+      },
+      "back": {
+        "kind": "panel",
+        "color": "#dcd5c8"
+      }
+    },
+    "floor": {
+      "kind": "tile",
+      "color": "#aea297"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#d8d4cc"
+    },
+    "table": "#e8e6e1",
+    "chair": "#c4c4c2",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "pods",
+    "windows": [
+      "right"
+    ],
+    "doors": [
+      "left",
+      "right"
+    ],
+    "photos": [
+      "MTH_147_1.jpg",
+      "MTH_147_3.jpg",
+      "MTH_147_4.jpg"
+    ],
+    "sure": "high",
+    "note": "chairs light grey and red; folding partition at the back, glass wall on the right"
+  },
+  "206H": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#dcd8ce"
+      },
+      "left": {
+        "kind": "block",
+        "color": "#dedfdc"
+      }
+    },
+    "floor": {
+      "kind": "terrazzo",
+      "color": "#aaa39e"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#e0dfdb"
+    },
+    "table": "#e6e5e1",
+    "chair": "#77797d",
+    "boards": "none",
+    "lamps": "strips",
+    "layout": "boardroom",
+    "windows": [
+      "left",
+      "right"
+    ],
+    "doors": [
+      "left",
+      "right"
+    ],
+    "photos": [
+      "MTH_206H_1.jpg",
+      "MTH_206H_3.jpg",
+      "MTH_206H_4.jpg"
+    ],
+    "sure": "high",
+    "note": "display at the front, whiteboard on the back wall; glazed walls both sides; some blue seats"
+  },
+  "212": {
+    "walls": {
+      "all": {
+        "kind": "boards",
+        "color": "#ccaa85"
+      }
+    },
+    "floor": {
+      "kind": "terrazzo",
+      "color": "#8d8479"
+    },
+    "ceiling": {
+      "kind": "slats",
+      "color": "#c4c4c0"
+    },
+    "table": "#e8e6e1",
+    "chair": "#8a2a26",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "tiered",
+    "windows": [
+      "back"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "MTH_212_1.jpg",
+      "MTH_212_3.jpg",
+      "MTH_212_4.jpg"
+    ],
+    "sure": "high",
+    "note": "tall lecture hall in wood panels; high windows above the panels at the back"
+  },
+  "305": {
+    "walls": {
+      "all": {
+        "kind": "panel",
+        "color": "#45392c"
+      }
+    },
+    "floor": {
+      "kind": "terrazzo",
+      "color": "#b2a892"
+    },
+    "ceiling": {
+      "kind": "slats",
+      "color": "#7a5630"
+    },
+    "table": "#e6d8b8",
+    "chair": "#26272a",
+    "boards": "none",
+    "lamps": "strips",
+    "layout": "tiered",
+    "windows": [
+      "left",
+      "right",
+      "back"
+    ],
+    "photos": [
+      "MTH_305_1.jpg",
+      "MTH_305_2.jpg"
+    ],
+    "sure": "high",
+    "note": "round room: dark panels and glazing with wood fins; projector screen at the front; ring lights"
+  },
+  "324": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#dcd8cc"
+      },
+      "left": {
+        "kind": "boards",
+        "color": "#cbab86"
+      },
+      "right": {
+        "kind": "boards",
+        "color": "#cbab86"
+      }
+    },
+    "floor": {
+      "kind": "terrazzo",
+      "color": "#a39b90"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dddcd8"
+    },
+    "table": "#e8e6e1",
+    "chair": "#b9bab8",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "pods",
+    "windows": [
+      "back"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "MTH_324_1.jpg",
+      "MTH_324_3.jpg",
+      "MTH_324_4.jpg"
+    ],
+    "sure": "high",
+    "note": "chairs light grey and red"
+  },
+  "425": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d9d5cb"
+      },
+      "front": {
+        "kind": "boards",
+        "color": "#c9a880"
+      }
+    },
+    "floor": {
+      "kind": "terrazzo",
+      "color": "#a59a8b"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dddcd8"
+    },
+    "table": "#e8e6e1",
+    "chair": "#26272a",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "pods",
+    "windows": [
+      "left",
+      "right"
+    ],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "MTH_425_1.jpg",
+      "MTH_425_2.jpg",
+      "MTH_425_3.jpg"
+    ],
+    "sure": "high",
+    "note": "both end walls look alike; which way the room faces is uncertain"
+  },
+  "435": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d9d5cb"
+      },
+      "front": {
+        "kind": "boards",
+        "color": "#c9a880"
+      },
+      "back": {
+        "kind": "boards",
+        "color": "#c9a880"
+      }
+    },
+    "floor": {
+      "kind": "terrazzo",
+      "color": "#a59a8b"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dddcd8"
+    },
+    "table": "#e8e6e1",
+    "chair": "#26272a",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "pods",
+    "windows": [
+      "left",
+      "right"
+    ],
+    "doors": [
+      "front",
+      "right"
+    ],
+    "photos": [
+      "MTH_435_1.jpg",
+      "MTH_435_2.jpg",
+      "MTH_435_3.jpg"
+    ],
+    "sure": "high",
+    "note": "end walls are windows and interior glazing, so front is one of the two wood walls; which way the room faces is uncertain"
+  },
+  "445": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#d9d5cb"
+      },
+      "front": {
+        "kind": "boards",
+        "color": "#c9a880"
+      }
+    },
+    "floor": {
+      "kind": "terrazzo",
+      "color": "#a59a8b"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dddcd8"
+    },
+    "table": "#e8e6e1",
+    "chair": "#26272a",
+    "boards": "white",
+    "lamps": "strips",
+    "layout": "pods",
+    "windows": [
+      "left",
+      "right"
+    ],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "MTH_445_1.jpg",
+      "MTH_445_2.jpg",
+      "MTH_445_3.jpg"
+    ],
+    "sure": "high",
+    "note": "both end walls look alike; chair seats red; which way the room faces is uncertain"
+  }
+}

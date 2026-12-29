@@ -1,0 +1,40 @@
+{
+  "70": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e0ded8"
+      },
+      "left": {
+        "kind": "boards",
+        "color": "#c49c66"
+      }
+    },
+    "floor": {
+      "kind": "poured",
+      "color": "#a29c8e"
+    },
+    "ceiling": {
+      "kind": "smooth",
+      "color": "#e2e1dc"
+    },
+    "chair": "#222326",
+    "boards": "both",
+    "lamps": "spots",
+    "layout": "tiered",
+    "windows": [
+      "right",
+      "back"
+    ],
+    "doors": [
+      "front",
+      "left"
+    ],
+    "photos": [
+      "ENC_70_1.jpg",
+      "ENC_70_3.jpg",
+      "ENC_70_4.jpg"
+    ],
+    "sure": "high"
+  }
+}

@@ -251,6 +251,7 @@ export function playback(st: Stage, campus: CampusScene, { cam, route, mini, cli
 
   // snow and rain stay out of rooms (life/nature/precip.ts): an opened building shows its floors roofless, and walk view inside one
   setIndoors(() => !!ui.get().building || (cam.mode === "walk" && !!walkIn));
+  st.onLevel(() => { if (cam.mode === "walk") place(); }); // also while paused: rooms follow the graphics setting
 
   return {
     /** Route being walked, or null. */

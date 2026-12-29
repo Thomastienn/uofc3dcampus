@@ -27,7 +27,7 @@ function checks(c: CanvasRenderingContext2D, n: number, a: string, b: string) {
 }
 
 /** The corridors' floor. */
-export function hallway({ floor, light }: Look) {
+export function hallway({ floor, light }: Pick<Look, "floor" | "light">) {
   const c = paint();
   if (floor.kind === "tile") {
     checks(c, floor.n, floor.a, floor.b);
@@ -69,7 +69,7 @@ export function hallway({ floor, light }: Look) {
 }
 
 /** The rooms' floor: carpet tiles in a quiet tint of the accent. */
-export function carpet({ carpet }: Look) {
+export function carpet({ carpet }: Pick<Look, "carpet">) {
   const c = paint();
   checks(c, 6, mix(carpet, "#000000", 0.05), mix(carpet, "#ffffff", 0.06));
   return finish(c, 16);
@@ -95,7 +95,7 @@ function pipe(c: CanvasRenderingContext2D, x: number, w: number, color: string) 
   c.fillRect(x, 0, w, SIZE);
 }
 
-export function ceiling({ ceiling: top, light }: Look) {
+export function ceiling({ ceiling: top, light }: Pick<Look, "ceiling" | "light">) {
   const c = paint();
   if (top.kind === "coffers") {
     // 1.8 m

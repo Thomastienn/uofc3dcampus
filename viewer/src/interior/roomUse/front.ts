@@ -26,8 +26,14 @@ export function rect(f: Frame, u: number, v: number, w: number, d: number, turn 
 /** (u, v) of a world point in the frame. */
 const local = (f: Frame, [x, z]: Point) => ({ u: (x - f.x) * f.fz - (z - f.z) * f.fx, v: (x - f.x) * f.fx + (z - f.z) * f.fz });
 
+/** The walls with doors and windows in photos of the room (looks.ts), as seen from its seats; undefined: not known. */
+export interface Seen { doors?: ("front" | "back" | "left" | "right")[]; windows?: ("front" | "back" | "left" | "right")[] }
+const SIDES = ["front", "left", "back", "right"] as const;
+/** What a door or an outside wall counts where the photos show it, and against where they do not: more than all that is guessed. */
+const MATCH = 6;
+
 /** The four ways a room can face, scored; the best first. `outdoors(p)`: no space of the floor holds p. */
-export function fronts(poly: Point[], doors: Point[], outdoors: (p: Point) => boolean): { frame: Frame; score: number }[] {
+export function fronts(poly: Point[], doors: Point[], outdoors: (p: Point) => boolean, seen: Seen = {}): { frame: Frame; score: number }[] {
   const b = obb(poly);
   const sides: Frame[] = [
     { x: b.x, z: b.z, fx: b.ux, fz: b.uz, w: b.w, d: b.d },
@@ -40,6 +46,11 @@ export function fronts(poly: Point[], doors: Point[], outdoors: (p: Point) => bo
     let score = 0;
     for (const p of doors) {
       const { u, v } = local(f, p);
+      if (seen.doors) {
+        const off = [f.d / 2 - v, f.w / 2 - u, f.d / 2 + v, f.w / 2 + u]; // to each of SIDES: +u is on the left of who faces the front
+        score += seen.doors.includes(SIDES[off.indexOf(Math.min(...off))]) ? MATCH : -MATCH;
+        continue;
+      }
       if (Math.abs(v - f.d / 2) < ON_WALL) score -= Math.abs(u) < f.w / 2 - CORNER ? 10 : 1; // in the front wall
       score += (f.d / 2 - v) / f.d; // 0 at the front wall .. 1 at the back: front away from the doors
     }
@@ -47,6 +58,11 @@ export function fronts(poly: Point[], doors: Point[], outdoors: (p: Point) => bo
     else if (f.d > DEEP) score -= 3;
     // outside walls: windows at the front are rare, at the side common
     const out = (u: number, v: number, du: number, dv: number) => [-0.25, 0, 0.25].filter((k) => outdoors(at(f, u + k * dv * f.w + du * PROBE, v + k * du * f.d + dv * PROBE))).length >= 2;
+    if (seen.windows) {
+      const open = [out(0, f.d / 2, 0, 1), out(f.w / 2, 0, 1, 0), out(0, -f.d / 2, 0, -1), out(-f.w / 2, 0, -1, 0)];
+      for (const [i, side] of SIDES.entries()) if (seen.windows.includes(side)) score += open[i] ? MATCH : -MATCH; // an outside wall may have none
+      return { frame: f, score };
+    }
     if (out(0, f.d / 2, 0, 1)) score -= 2;
     if (out(f.w / 2, 0, 1, 0) || out(-f.w / 2, 0, -1, 0)) score += 1;
     return { frame: f, score };

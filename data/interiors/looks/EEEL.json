@@ -1,0 +1,112 @@
+{
+ "151": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#b9b8b3"
+   }
+  },
+  "floor": {
+   "kind": "poured",
+   "color": "#a29580"
+  },
+  "ceiling": {
+   "kind": "open",
+   "color": "#4a4a4a"
+  },
+  "table": "#dcdad4",
+  "chair": "#8d8b86",
+  "boards": "white",
+  "lamps": "strips",
+  "layout": "rows",
+  "windows": [
+   "left"
+  ],
+  "doors": [
+   "right"
+  ],
+  "photos": [
+   "EEEL_151_2.jpg",
+   "EEEL_151_3.jpg",
+   "EEEL_151_1.jpg"
+  ],
+  "sure": "high",
+  "note": "whiteboard walls front and back; concrete column; hanging linear lamps"
+ },
+ "161": {
+  "walls": {
+   "all": {
+    "kind": "panel",
+    "color": "#d6c4ae"
+   },
+   "front": {
+    "kind": "panel",
+    "color": "#29282b"
+   }
+  },
+  "floor": {
+   "kind": "poured",
+   "color": "#c0ab93"
+  },
+  "ceiling": {
+   "kind": "smooth",
+   "color": "#d6d0c8"
+  },
+  "table": "#dedbd5",
+  "chair": "#6f7550",
+  "boards": "white",
+  "lamps": "strips",
+  "layout": "tiered",
+  "windows": [],
+  "doors": [
+   "front",
+   "back"
+  ],
+  "photos": [
+   "EEEL_161_3.jpg",
+   "EEEL_161_4.jpg",
+   "EEEL_161_1.jpg"
+  ],
+  "sure": "high",
+  "note": "striped beige acoustic panels; large projector screen; chairs olive green with black backs"
+ },
+ "445": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#e4e6e5"
+   },
+   "front": {
+    "kind": "paint",
+    "color": "#c9c22a"
+   },
+   "back": {
+    "kind": "paint",
+    "color": "#c9c22a"
+   }
+  },
+  "floor": {
+   "kind": "terrazzo",
+   "color": "#b5b4b0"
+  },
+  "ceiling": {
+   "kind": "slats",
+   "color": "#8a6c4c"
+  },
+  "table": "#e6e8e7",
+  "chair": "#2b3a4a",
+  "boards": "white",
+  "lamps": "spots",
+  "layout": "pods",
+  "windows": [
+   "right"
+  ],
+  "photos": [
+   "EEEL_445_2.jpg",
+   "EEEL_445_3.jpg",
+   "EEEL_445_1.jpg"
+  ],
+  "sure": "high",
+  "note": "two-storey atrium: stair and glass on the left; screen walls at both ends, front taken as the podium end"
+ }
+}

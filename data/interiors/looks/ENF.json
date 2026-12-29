@@ -1,0 +1,113 @@
+{
+  "304": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e0d8c2"
+      },
+      "back": {
+        "kind": "paint",
+        "color": "#cdb995"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#a2743f"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#d8d5cc"
+    },
+    "table": "#e4e3df",
+    "chair": "#4c6877",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "pods",
+    "windows": [
+      "back",
+      "right"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "ENF_304_1.jpg",
+      "ENF_304_2.jpg",
+      "ENF_304_4.jpg"
+    ],
+    "sure": "high",
+    "note": "wood rail on the right wall"
+  },
+  "307": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e2e1dd"
+      },
+      "front": {
+        "kind": "paint",
+        "color": "#79813f"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#68696c"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#d9d8d3"
+    },
+    "table": "#e3e2de",
+    "chair": "#b9582f",
+    "boards": "white",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [
+      "left"
+    ],
+    "doors": [
+      "right"
+    ],
+    "photos": [
+      "ENF_307_1.jpg",
+      "ENF_307_2.jpg"
+    ],
+    "sure": "high",
+    "note": "TV beside the front whiteboard; orange, red and grey chairs"
+  },
+  "334": {
+    "walls": {
+      "all": {
+        "kind": "paint",
+        "color": "#e0dfda"
+      }
+    },
+    "floor": {
+      "kind": "vinyl",
+      "color": "#b38a56"
+    },
+    "ceiling": {
+      "kind": "tiles",
+      "color": "#dcdad3"
+    },
+    "table": "#93928e",
+    "chair": "#242528",
+    "boards": "black",
+    "lamps": "panels",
+    "layout": "rows",
+    "windows": [
+      "back",
+      "left"
+    ],
+    "doors": [
+      "front"
+    ],
+    "photos": [
+      "ENF_334_1.jpg",
+      "ENF_334_3.jpg",
+      "ENF_334_4.jpg"
+    ],
+    "sure": "high",
+    "note": "wood rail on the side walls; orange blinds"
+  }
+}

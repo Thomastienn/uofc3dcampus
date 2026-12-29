@@ -2,10 +2,12 @@ import { Ray, Vector3 } from "three";
 import type { Stage } from "../stage";
 import { groundAt } from "../dev/groundAt";
 import type { campusExteriors } from "../campus/exterior";
+import type { BuiltFloor } from "../campus/scene";
 import type { ModeHandler } from "../camera/camera";
 import { actions, ui, type Hit } from "../ui/store";
 import { closeGround } from "../lighting/look";
 import { roomLight } from "../interior/propMeshes";
+import { finishOf } from "./indoor/surfaces/textures/finishes";
 import { carve } from "./indoor/carve";
 import { toGpu } from "./indoor/toGpu";
 import { rise, storeys } from "./links/passage";
@@ -61,7 +63,7 @@ export type Explorer = {
   hall(code: Hall): void;
 };
 type Exterior = ReturnType<typeof campusExteriors>;
-type Deps = Omit<Access, "ready"> & { exteriors: Exterior; refresh(): void };
+type Deps = Omit<Access, "ready" | "finish"> & { exteriors: Exterior; refresh(): void };
 
 /** Eye height above the floor, metres. */
 const EYE = 1.62;
@@ -117,12 +119,17 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   let step: ReturnType<typeof glide> | null = null;
   /** The free floor being walked to from a stair that ends in a wall. */
   let landing: Point | null = null;
+  /** How the floors kept are finished, and the floor being built again as the graphics setting asks for another finish. */
+  let finish = finishOf(st.graphics()), again: BuiltFloor | null = null;
   const mouse = mouseLook(labels.domElement, turn, sync);
-  const trip = travel({ ...deps, ready: toGpu(st) }, world, start, sight, {
+  const trip = travel({ ...deps, ready: toGpu(st), finish: () => finishOf(st.graphics()) }, world, start, sight, {
     begin: clear,
     arrive(sameFloor, crossing) {
       if (crossing) return crossed(crossing);
+      const { yaw, pitch } = p, eye = fov, redone = !!again && trip.floor?.f === again;
+      again = null;
       home();
+      if (redone) p.yaw = yaw, p.pitch = pitch, fov = eye;
       if (sameFloor) sync();
       else changePlace();
     },
@@ -226,8 +233,15 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
 
   function frame(dt: number) {
     const { floor: inside } = trip;
-    // the lower the sun (3.3 or 1.6 at noon, stage.ts look), the more the rooms' lamps make up for it
-    roomLight.value = inside ? Math.max(0, 1 - st.sun.intensity / (st.graphics().lighting ? 3.3 : 1.6)) : 0;
+    roomLight.value = +!!inside;
+    if (again && trip.opening) return; // the walker waits for the floor under them
+    const now = finishOf(st.graphics());
+    if (!trip.opening && (inside?.finish ?? finish) !== now) { // the graphics setting changed
+      again = inside?.f ?? null;
+      trip.redo(p, -p.yaw);
+      if (again) return;
+    }
+    if (!trip.opening) finish = now;
     const indoor = !!inside;
     if (night !== sky()) { night = sky(); dirty = true; } // it got dark or light, or clouded over
     // inside walls, doors and furniture let the walker through; a building's outer walls do not: the doors are the only ways in and out
