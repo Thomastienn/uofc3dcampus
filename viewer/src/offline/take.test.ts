@@ -1,26 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { UIState } from "../ui/store.ts";
-import { closed, idle, mayTake } from "./take.ts";
+import { AWAY, closed, idle, mayTake } from "./take.ts";
 
-const now = { hidden: false, idle: true, touched: false, shown: 2000, opened: true };
+const now = { away: 2 * AWAY, idle: true, touched: false, opened: true };
 
-test("a page that has just opened or come back takes the new build before the person starts", () => {
-  assert.ok(mayTake(now));
-  assert.ok(mayTake({ ...now, idle: false }), "a link's card opens again from the address");
-  assert.ok(mayTake({ ...now, opened: false }));
-  assert.ok(!mayTake({ ...now, opened: false, idle: false }), "back to an open route");
+test("on screen, or just out of sight, the page never reloads by itself: nobody loads the app twice", () => {
+  for (const away of [0, AWAY - 1]) assert.ok(!mayTake({ ...now, away }));
 });
 
-test("a page in use is never reloaded, and one read for a while is not either", () => {
-  assert.ok(!mayTake({ ...now, touched: true }));
-  assert.ok(!mayTake({ ...now, shown: 20_000 }));
-});
-
-test("out of sight it takes the new build, unless something is open", () => {
-  assert.ok(mayTake({ ...now, hidden: true, touched: true, shown: 1e6, opened: false }));
-  assert.ok(!mayTake({ ...now, hidden: true, idle: false, touched: true }));
-  assert.ok(mayTake({ ...now, hidden: true, idle: false }), "a tab opened in the background has only what its link opened");
+test("long out of sight it takes the new build, unless something is open", () => {
+  assert.ok(mayTake({ ...now, touched: true, opened: false }));
+  assert.ok(!mayTake({ ...now, idle: false, touched: true }));
+  assert.ok(!mayTake({ ...now, idle: false, opened: false }), "an open route, looked at again and left");
+  assert.ok(mayTake({ ...now, idle: false }), "a tab opened in the background has only what its link opened");
 });
 
 test("what a link opened and the person closed does not open again", () => {

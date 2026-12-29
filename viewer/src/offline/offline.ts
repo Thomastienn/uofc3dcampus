@@ -3,13 +3,13 @@
 
 import { ui, type UIState } from "../ui/store";
 import { cacheName, MANIFEST, rest, stats, type Manifest } from "./files";
-import { closed, idle, mayTake } from "./take";
+import { AWAY, closed, idle, mayTake } from "./take";
 
 const set = (p: Partial<UIState["offline"]>) => ui.set({ offline: { ...ui.get().offline, ...p } });
 const sw = "serviceWorker" in navigator ? navigator.serviceWorker : null;
 let reg: ServiceWorkerRegistration | undefined;
-/** The page was used since it last came on screen, at `since` (ms after it opened): its own search takes text before this code runs (first/boot.ts). */
-let touched = !!navigator.userActivation?.hasBeenActive, since = 0;
+/** touched: used since it last came on screen (its own search takes text before this code runs, first/boot.ts); back: it has come back on screen; left: when it went out of sight. */
+let touched = !!navigator.userActivation?.hasBeenActive, back = false, left = Date.now();
 
 /** The build in use: its manifest and cache, or null before the worker controls the page. */
 async function active(): Promise<{ m: Manifest; cache: Cache; saved: string[] } | null> {
@@ -58,14 +58,14 @@ export async function clearAll() {
   location.reload();
 }
 
-/** Keeps the page on the newest build: looks for one when the page comes or goes and every hour, and reloads into it when mayTake() says so.
- *  Else the build waits, and is what the next visit opens. */
+/** Keeps the page on the newest build: looks for one when the page opens, comes or goes and every hour. It waits, and is what the next visit opens,
+ *  so that nobody loads the app twice. Only a page left open out of sight reloads into it, when mayTake() says so. */
 function keepNew(r: ServiceWorkerRegistration) {
   const HOUR = 3600_000;
   let looked = Date.now();
   const take = () => {
-    if (!r.waiting || !sw!.controller || !mayTake({ hidden: document.hidden, idle: idle(history.state?.layers, ui.get()), touched, shown: performance.now() - since, opened: since === 0 })) return;
-    if (document.hidden && (touched || since)) history.replaceState(history.state, "", closed(location.href));
+    if (!r.waiting || !sw!.controller || !mayTake({ away: document.hidden ? Date.now() - left : 0, idle: idle(history.state?.layers, ui.get()), touched, opened: !back })) return;
+    if (touched || back) history.replaceState(history.state, "", closed(location.href));
     r.waiting.postMessage("skipWaiting");
   };
   const look = () => {
@@ -76,13 +76,15 @@ function keepNew(r: ServiceWorkerRegistration) {
   const watch = () => r.installing?.addEventListener("statechange", take);
   watch();
   r.addEventListener("updatefound", watch);
-  document.addEventListener("visibilitychange", () => (take(), look()));
+  // a timer that is late ran in a page the phone had put to sleep, so the person is coming back to it
+  const later = () => setTimeout(() => Date.now() - left < AWAY + 10_000 && take(), AWAY + 100);
+  document.addEventListener("visibilitychange", () => (document.hidden && later(), look()));
   setInterval(look, HOUR);
-  take();
+  if (document.hidden) later();
 }
 
 /** loaded: the campus is in. A first visit's worker starts after it, as its install downloads the whole shell over the line the page is loading
- *  on. A later visit loads from the cache, so it looks for a new build at once, and mostly has it before the map shows. */
+ *  on. A later visit loads from the cache, so it looks for a new build at once, for the next one. */
 export function startOffline(loaded: Promise<unknown>) {
   const net = () => (set({ online: navigator.onLine }), refresh());
   addEventListener("online", net);
@@ -98,7 +100,7 @@ export function startOffline(loaded: Promise<unknown>) {
     void saveLoaded();
   });
   for (const e of ["pointerdown", "keydown", "wheel"]) addEventListener(e, () => (touched = true), { capture: true, passive: true });
-  document.addEventListener("visibilitychange", () => document.hidden || ((touched = false), (since = performance.now())));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) left = Date.now(); else { touched = false; back = true; } });
   void (first ? loaded : Promise.resolve()).then(() => sw.register("/sw.js")).then((r) => {
     reg = r;
     keepNew(r);
