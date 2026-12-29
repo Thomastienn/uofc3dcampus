@@ -80,7 +80,7 @@ const onRoute = (walk: object | null) => ({
   route: { busy: !walk }, walk: walk && { playing: false, s: 0, view: "map", live: false, ...walk },
 }) as unknown as Pick<UIState, "route" | "walk">;
 
-test("the preview is a layer over the route: Back leaves it first, the route's X closes both", () => {
+test("the preview is a layer over the route: Back leaves it first, clearing the route closes both", () => {
   const t = tab(), back = backCloses(t.page);
   let s = onRoute({}), opened = false;
   const set = (now: typeof s, o: boolean) => {
