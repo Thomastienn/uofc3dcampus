@@ -116,14 +116,13 @@ export function App() {
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
-  /** The route's walk shows. A route to somewhere else, or one more stop, starts with its plan; found again to the same place, the walk goes on. */
+  /** The route's walk shows, not its plan. */
   const walk = walking(s);
-  useEffect(() => ui.set({ going: false }), [s.route && spotKey(s.route.to), edit]);
   // a GPS start is where you were then: route on from where you are now
   const start = (r: NonNullable<UIState["route"]>) => ("kind" in r.from && r.from.kind === "here" ? actions.here() ?? r.from : r.from);
   /** The place as one more stop of the route, where it takes one. */
   const addStop = over && over.stops.length < MAX_STOPS && !over.stops.some((x) => spotKey(x) === spotKey(s.place!))
-    ? () => (ui.set({ going: false }), actions.tour(start(over), [...over.stops, s.place!], over.listed, over.loop), actions.clearPlace()) : undefined;
+    ? () => (actions.tour(start(over), [...over.stops, s.place!], over.listed, over.loop), actions.clearPlace()) : undefined;
   /** Route between two places, a building by its best way in; false when there is no way. Nothing starts if Directions closed meanwhile. */
   const dirNow = useRef(dirTo), editNow = useRef(edit);
   dirNow.current = dirTo;

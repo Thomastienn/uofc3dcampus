@@ -12,7 +12,7 @@ import type { Hue } from "../../ui/card/Disc";
 import { ui, type UIState } from "../../ui/store";
 import { minutes } from "../prefs";
 import { FLOOR_ICON } from "./Steps";
-import { stretches } from "./stretches";
+import { saysOutside, stretches } from "./stretches";
 import "../route.css";
 
 /** The minutes, large, then the metres and the arrival (campus time, by the minutes shown): of the whole route from its leave time, or of what is `left` of it from now. */
@@ -34,10 +34,11 @@ const LOOK: Record<"outside" | "inside", [LucideIcon, Hue]> = { outside: [Trees,
 
 export function WayStrip({ r, w, icy }: { r: NonNullable<UIState["route"]>; w: NonNullable<UIState["walk"]>; icy: boolean }) {
   const meters = r.meters!, outside = r.outside ?? 0, parts = stretches(r.steps ?? [], w.cum, meters, outside), ice = icy ? ", icy" : "";
-  const under = [r.via, !!r.stairs && `${r.stairs} ${r.stairs === 1 ? "floor" : "floors"} by stairs`, parts.some((x) => x.kind === "elevator") && "Elevator"].filter(Boolean).join(" · ");
+  const out = outside >= 5 && `${Math.round(outside)} m outside${ice}`, said = saysOutside(parts);
+  const under = [!said && out, r.via, !!r.stairs && `${r.stairs} ${r.stairs === 1 ? "floor" : "floors"} by stairs`, parts.some((x) => x.kind === "elevator") && "Elevator"].filter(Boolean).join(" · ");
   return (
     <VStack gap={1}>
-      <VisuallyHidden>{[outside >= 5 && `${Math.round(outside)} m outside${ice}`, meters - outside >= 5 && `${Math.round(meters - outside)} m inside`].filter(Boolean).join(", ")}</VisuallyHidden>
+      <VisuallyHidden>{[said && out, meters - outside >= 5 && `${Math.round(meters - outside)} m inside`].filter(Boolean).join(", ")}</VisuallyHidden>
       <HStack gap={0.5} vAlign="center" className="ui-way" aria-hidden>
         {parts.map((x, k) => {
           const long = "meters" in x, [look, hue] = long ? LOOK[x.kind] : [FLOOR_ICON(x.kind, x.down), "cyan" as const];

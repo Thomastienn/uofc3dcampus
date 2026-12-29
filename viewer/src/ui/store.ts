@@ -136,7 +136,7 @@ export interface UIState {
   pace: Pace;
   /** When the user plans to leave (ms since 1970), null for now; see routeClock (campus/facts/hours/spotHours.ts). */
   leaveAt: number | null;
-  /** "Show me the way" was pressed: the walk shows, not the plan (walking()). A new destination or a change of the route's ends starts without it (App.tsx). */
+  /** "Show me the way" was pressed: the walk shows, not the plan (walking()). A new route from the user, or none found, starts without it (route/route.ts). */
   going: boolean;
   /** `live`: GPS has put the walker on this route (route/walkthrough/follow.ts), so the walk shows where you are, not the preview player. */
   /** `here`: where the walker is; `cum`: metres along the walk at each node of its path, which `steps` count by. */
@@ -343,4 +343,11 @@ export function leaveWalk() {
   ui.set({ going: false });
   actions.setView("map"); // before the start: Follow would pick its floor
   if (!live) actions.scrub(0);
+}
+/** Location is off, the route stays: its walk goes on as a preview from there, and Locate me goes on with it. The plan stays too, its walk
+ *  back at the start, as a preview part of the way along would open over it. */
+export function gpsOff() {
+  if (!state.walk?.live) return;
+  if (!walking(state)) actions.scrub(0);
+  ui.set({ walk: { ...state.walk!, live: false } });
 }

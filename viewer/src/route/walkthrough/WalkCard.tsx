@@ -1,5 +1,6 @@
-// The route while it is walked, by GPS (`live`) or in a preview: the next step first, then the player or the time left, then the map's
-// views with the speaker, and the rest in a More menu. The whole route's steps are folded under them. Its X goes back to the plan (RoutePanel.tsx).
+// The route while it is walked, by GPS (`live`) or in a preview: the next step first, then the player or the time left, what may stop the
+// walker, then the map's views with the speaker, and the rest in a More menu. The whole route's steps are folded under them. Its X goes
+// back to the plan (RoutePanel.tsx).
 // On phones the sheet folds to the first [data-peek] part and opens down to the views.
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -60,6 +61,7 @@ export function WalkCard({ s, onAddStop }: { s: UIState; onAddStop: () => void }
           <Button size={size} label="Avoid the way ahead" width="100%" icon={<RouteOff size={16} />} onClick={avoid} />
         </>}
       </VStack>
+      <Warnings r={r} />
       <VStack gap={2} data-peek="open">
         <HStack gap={2} vAlign="center">
           <StackItem size="fill" className="ui-tight">
@@ -85,7 +87,6 @@ export function WalkCard({ s, onAddStop }: { s: UIState; onAddStop: () => void }
       </VStack>
       <VoiceNote />
       {r.stuck && <Note icon={RouteOff} text="No detour found. This route still includes the section you avoided." />}
-      {live && <Warnings r={r} />}
       <Caveats r={r} />
       <Steps r={r} w={w} walking />
     </VStack>

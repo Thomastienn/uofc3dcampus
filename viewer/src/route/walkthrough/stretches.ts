@@ -4,6 +4,15 @@ import type { Step } from "../steps.ts";
 
 export type Stretch = { kind: "outside" | "inside"; meters: number } | { kind: "stair" | "elevator"; down: boolean };
 
+/** px: the strip on a narrow phone, a stair or elevator's mark on it with its gap, and the least a stretch shows its metres in (route.css). */
+const STRIP = 288, MARK = 30, METRES = 60;
+/** The strip itself says how much is outside: all of it is one stretch, with room for its metres. */
+export function saysOutside(parts: Stretch[]) {
+  const long = parts.filter((x) => "meters" in x), out = long.filter((x) => x.kind === "outside");
+  const room = STRIP - MARK * (parts.length - long.length), all = long.reduce((m, x) => m + x.meters, 0);
+  return out.length === 1 && (out[0].meters / all) * room > METRES;
+}
+
 /** `cum`: metres along the walk at each node, which the steps count by. It counts storey heights too, so the lengths are scaled to the
  *  route's own `meters` and how many of them are `outside`. */
 export function stretches(steps: Step[], cum: number[], meters: number, outside: number): Stretch[] {

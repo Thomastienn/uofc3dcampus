@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Actions } from "./actions.ts";
 import { backCloses, layerStep, type Page } from "./back.ts";
-import { bind, leaveWalk, openWalk, ui, walking, type UIState } from "./store.ts";
+import { bind, gpsOff, leaveWalk, openWalk, ui, walking, type UIState } from "./store.ts";
 
 /** A browser tab with this app in it: like a real one, go() lands later (land()). */
 function tab(at0?: number) {
@@ -134,6 +134,13 @@ test("the walk opens close on the walker in 2D; left, it is at its start on the 
   ui.set(onRoute({ s: 9, view: "follow", live: true }, true));
   leaveWalk();
   assert.deepEqual([did, ui.get().going], [[["playing", false], ["view", "map"]], false]);
+});
+
+test("location off: the plan stays, its walk back at the start; a walk goes on as a preview from there", () => {
+  bind({ scrub: (s: number) => ui.set({ walk: { ...ui.get().walk!, s } }) } as unknown as Actions);
+  const off = (going: boolean) => (ui.set(onRoute({ live: true, s: 9 }, going)), gpsOff(), [walking(ui.get()), ui.get().walk!.live, ui.get().walk!.s]);
+  assert.deepEqual(off(false), [false, false, 0]);
+  assert.deepEqual(off(true), [true, false, 9]);
 });
 
 test("what opens while the history still steps back counts", () => {

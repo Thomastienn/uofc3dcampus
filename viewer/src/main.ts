@@ -57,7 +57,7 @@ import { playback } from "./route/walkthrough/playback";
 import { voice } from "./route/voice/voice";
 import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
-import { bind, leaveWalk, spotKey, ui, walking, type Layer, type Spot } from "./ui/store";
+import { bind, gpsOff, leaveWalk, spotKey, ui, walking, type Layer, type Spot } from "./ui/store";
 import { applySettings } from "./ui/settings/apply";
 import { COMFORT, COMFORT_KEY, readComfort } from "./ui/settings/comfort";
 import { allLabels, recall, remember } from "./ui/settings/labels";
@@ -361,9 +361,7 @@ bind({
     gps.off();
     track.stop();
     follow.reset();
-    if (!ui.get().walk?.live) return;
-    if (!walking(ui.get())) walker.scrub(0); // the plan shows, and a walk left part of the way along would open over it
-    ui.set({ walk: { ...ui.get().walk!, live: false } }); // the route stays, to play from here on; Locate me goes on with it
+    gpsOff();
   },
   findMe: () => (gps.locate(false), track.start()),
   imHere: (place) => (void track.here(place), gps.locate()), // the place first, for locate() to centre on; both in the tap, for the prompts
