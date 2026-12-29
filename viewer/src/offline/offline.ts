@@ -64,7 +64,7 @@ const version = () => fetch(MANIFEST).then((r) => r.json()).then((m: Manifest) =
 let build: Promise<string | null> | undefined;
 
 /** Keeps a page that stays open on the newest build: looks for one when it comes or goes and every hour, and reloads into it when mayTake() says so:
- *  never on screen, so that nobody loads the app twice. */
+ *  never while it is in use, so that nobody loads the app twice. */
 function keepNew(r: ServiceWorkerRegistration) {
   let looked = Date.now();
   const take = (away = document.hidden ? Date.now() - left : 0) => {
