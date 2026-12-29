@@ -19,7 +19,7 @@ import openpyxl
 
 import findings
 import osint_web
-from fetch_nserc import YEARS, column, decode, department, plain, url
+from fetch_nserc import YEARS, column, decode, department, named, plain, url
 
 OUT = findings.DATA / "awards.json"
 CIHR_PAGE = "https://open.canada.ca/data/en/dataset/49edb1d7-5cb4-4fa7-897c-515d1aad5da3"
@@ -103,6 +103,8 @@ def main():
     cihr_year, link = cihr_newest(json.loads(osint_web.get(CIHR_LIST, "awards/cihr.json"))["result"]["resources"])
     book = openpyxl.load_workbook(io.BytesIO(osint_web.get(link, f"awards/cihr{cihr_year}.xlsx")), read_only=True)
     health = cihr(book.worksheets[0].iter_rows(values_only=True), joins)
+    if new := {a["department"] for a in science + health if a["department"] and not named(a["department"], joins)}:
+        print(f"NOTE: nserc_manual.json does not have these departments, so their awards are on no building: {', '.join(sorted(new))}")
     licence, read = "Open Government Licence - Canada", date.today().isoformat()
     doc = {"formatVersion": 1, "read": read,
            "sources": {

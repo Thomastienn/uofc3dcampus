@@ -1,5 +1,6 @@
 """The public records when they are read again unattended: new years and datasets are found, and a name no hand-made list has breaks nothing."""
 
+import io
 import json
 import sys
 import urllib.error
@@ -12,6 +13,8 @@ import build_counts  # noqa: E402
 import build_planned  # noqa: E402
 import build_safety  # noqa: E402
 import fetch_awards  # noqa: E402
+import fetch_counts  # noqa: E402
+import fetch_environment  # noqa: E402
 import osint_web  # noqa: E402
 
 
@@ -67,3 +70,40 @@ def test_the_year_of_the_drills_is_the_one_their_weekdays_fit():
     drills = lambda *days: {"read": "2027-03-01", "rows": [{"drill": d} for d in days]}  # noqa: E731
     assert build_safety.drill_time(drills("N/A", "Tuesday, Sept. 8 at 1:45 p.m.", "Thursday, Sept. 10 at 9 a.m.", "Monday, Sept. 9 at 9 a.m.")) == ("September", "2026")
     assert build_safety.drill_time(drills("N/A")) == (None, "2027")
+
+
+def test_an_oval_report_that_words_a_figure_anew_keeps_the_last_one_with_its_season(capsys):
+    figures = {"recordedEntries": 9, "skatingAdmissions": 8, "runningAdmissions": 7}
+    entries, skating, _ = build_counts.oval_findings([{"season": "2025/26", **figures}, {"season": "2026/27", "skatingAdmissions": 5, "runningAdmissions": 4}])
+    assert (entries["value"], entries["asOf"], entries["sources"]) == (9, "2025/26", ["oval0"])
+    assert (skating["value"], skating["asOf"], skating["series"][0]["points"]) == (5, "2026/27", [[2025, 8], [2026, 5]])
+    assert capsys.readouterr().out.count("NOTE: ") == 1
+
+
+def test_newer_oval_reports_are_asked_for_until_one_is_not_out(monkeypatch):
+    def get(url):
+        if url in stops:
+            raise refused(stops[url])
+        return url
+    monkeypatch.setattr(fetch_counts, "get", get)
+    monkeypatch.setattr(fetch_counts, "OVAL", {"2022/23": "old"})
+    stops = {"https://oval.ucalgary.ca/ar2425": 404}
+    assert [r[:2] for r in fetch_counts.oval_reports()] == [("2022/23", "old"), ("2023/24", "https://oval.ucalgary.ca/ar2324")]
+    stops = {"https://oval.ucalgary.ca/ar2324": 500}
+    with pytest.raises(urllib.error.HTTPError):
+        fetch_counts.oval_reports()
+
+
+def test_rain_takes_the_whole_years_over_the_running_one_and_sightings_read_every_page(monkeypatch):
+    sets = {"c7sr-67sr": [("2025", "05", 1), ("2026", "05", 2)], "d9kv-swk3": [("2024", "5", 3), ("2025", "5", 4)]}
+    monkeypatch.setattr(fetch_environment, "soql", lambda dataset, name, **q: [{"year": y, "channel": c, "sum_rainfall": v} for y, c, v in sets[dataset]])
+    assert [(r["year"], r["channel"], r["sum_rainfall"]) for r in fetch_environment.rain()] == [("2024", "5", 3), ("2025", "5", 4), ("2026", "5", 2)]
+    pages = {"env/gbif_0.json": {"results": [{"key": 1}, {"key": 2}], "endOfRecords": False}, "env/gbif_300.json": {"results": [{"key": 2}, {"key": 3}], "endOfRecords": True}}
+    monkeypatch.setattr(fetch_environment, "get", lambda url, name: json.dumps(pages[name]))
+    assert [r["key"] for r in fetch_environment.sightings()] == [1, 2, 3]
+
+
+def test_of_a_big_table_only_the_heading_and_the_lines_with_the_word_are_kept(monkeypatch):
+    monkeypatch.setattr(osint_web.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b"id,name\n1,far\n2,ours\n"))
+    assert osint_web._open("https://x/t.csv", "x", 0, b"ours") == b"id,name\n2,ours\n"
+    assert osint_web._open("https://x/t.csv", "x", 0) == b"id,name\n1,far\n2,ours\n"

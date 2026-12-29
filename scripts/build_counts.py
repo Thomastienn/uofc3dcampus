@@ -156,8 +156,12 @@ def openings(rows, read):
 
 def oval_findings(rows):
     def run(key, label, field, **note):
-        return {"key": key, "label": label, "value": rows[-1][field], "mark": "fact", "sources": [f"oval{i}" for i in range(len(rows))], "asOf": rows[-1]["season"],
-                "series": [{"label": "Season, by the year it began", "points": [[int(r["season"][:4]), r[field]] for r in rows]}], **note}
+        has = [i for i, r in enumerate(rows) if field in r]
+        if has[-1] != len(rows) - 1:
+            print(f"NOTE: the Oval's report of {rows[-1]['season']} does not give {field} in the words fetch_counts.py looks for: {rows[has[-1]]['season']} stays")
+        last = rows[has[-1]]
+        return {"key": key, "label": label, "value": last[field], "mark": "fact", "sources": [f"oval{i}" for i in has], "asOf": last["season"],
+                "series": [{"label": "Season, by the year it began", "points": [[int(rows[i]["season"][:4]), rows[i][field]] for i in has]}], **note}
 
     return [run("oval-entries", "Entries in a season", "recordedEntries",
                 note="Rounded, and one person counts each time they come in. The 2024/25 report repeats some figures of the year before."),
