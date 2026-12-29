@@ -15,7 +15,7 @@ Nobody has to do anything. `.github/workflows/refresh.yml` runs three groups, ea
 3. merges it into `main`;
 4. deploys it (`deploy.yml`, whose commit is at `uofcmap.com/commit.txt`), opens the live site in a browser, and goes back to the version before when that fails.
 
-A push to `main` that passes CI is deployed the same way, code included. So code waits on `dev` until the owner says "deploy" (`CLAUDE.md`, Workflow).
+A push to `main` that passes CI is deployed the same way. `origin/main` moves on its own: run `git pull` before you merge or push.
 
 The site's server reads the rest by itself: events, university dates, library hours and rooms, recreation, warnings, closed areas. `notices.yml` reads hours, announcements and clubs every 3 hours.
 

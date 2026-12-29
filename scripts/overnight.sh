@@ -7,7 +7,7 @@ main=$(git -C "$(dirname "$0")" worktree list --porcelain | sed -n '1s/^worktree
 name=overnight-$(date -d '12 hours ago' +%F) # past midnight still counts as the same night
 tree=$main-$name
 
-[[ -d $tree ]] || git -C "$main" worktree add "$tree" -b "exp/$name" dev
+[[ -d $tree ]] || git -C "$main" worktree add "$tree" -b "exp/$name" main
 
 # own copies of the baked data and packages, so the run cannot change the main checkout's
 cd "$main"
