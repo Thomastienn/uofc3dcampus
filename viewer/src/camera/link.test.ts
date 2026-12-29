@@ -231,7 +231,7 @@ async function opened(search: string) {
   ui.set({ linkMiss: "", shown: null }), reach.close();
   bind({ search: s.search, find: s.find, pickRoom: (p: Spot) => picked.push(spotName(p)), clearShown: () => ui.set({ shown: null }),
     showAll: (q: string, guess?: boolean) => ui.set({ shown: { q, guess, spots: s.closest(q, true, true) as Spot[] } }) } as unknown as Actions);
-  const link = viewLink({ go() {}, redraw() {}, dev: false } as unknown as Parameters<typeof viewLink>[0]);
+  const link = viewLink({ go: () => picked.push("stop"), redraw() {}, dev: false } as unknown as Parameters<typeof viewLink>[0]);
   await link.open(Promise.resolve());
   const { shown, linkMiss } = ui.get();
   return { link, picked, shown: shown && { q: shown.q, guess: shown.guess, spots: shown.spots.map(spotName) }, miss: linkMiss, from: reach.get().from, max: reach.get().max };
@@ -266,7 +266,7 @@ test("a reach map's link opens it from the same place at the same minutes; a bui
   assert.equal(reachQuery(es, 10), "?reach=ES+162");
   assert.equal(reachQuery(art, 5), "?reach=L-Straddle+%4030%2C0&min=5");
   const room = await opened(reachQuery(es, 10)), place = await opened(reachQuery(art, 5));
-  assert.deepEqual([room.from, room.max, room.picked, room.link.linked], [es, 10, ["ES 162"], true]);
+  assert.deepEqual([room.from, room.max, room.picked, room.link.linked], [es, 10, ["ES 162", "stop"], true], "the room picked is no longer framed once the reach map opens");
   assert.deepEqual([place.from && spotName(place.from), place.max], ["L-Straddle", 5]);
   for (const q of ["MacEwan Hall", "qqzzx"]) {
     const r = await opened(`?reach=${q}`);

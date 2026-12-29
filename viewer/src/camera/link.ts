@@ -218,6 +218,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, openMap, de
     const hit = findPlace(text, actions.search);
     if (!hit || !isSpot(hit)) return missed(text); // a building's card has no reach map
     actions.pickRoom(hit);
+    go("input"); // or the room is framed again as the panel comes in, over the reach map's view
     reach.setMax(readMin(location.search));
     reach.open(hit);
   }
