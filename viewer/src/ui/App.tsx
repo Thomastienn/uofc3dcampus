@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { readCard } from "../camera/cardLink";
 import type { Listing, Miss } from "../camera/openCard";
 import { backCloses } from "./back";
+import { useCameFrom } from "./cameFrom";
 import { edited } from "../route/start/edited";
 import { Header } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
@@ -24,7 +25,7 @@ import { reach } from "../route/reach/live";
 import { play } from "../campus/years/play";
 import { install } from "../offline/install";
 import { OfflineNotice } from "../offline/OfflineNotice";
-import type { OpenCourse } from "../courses/courses";
+import type { CourseRef } from "../courses/courses";
 import { busy } from "../courses/pulse/live";
 import type { OpenDegree } from "../courses/degrees/DegreeHits";
 import type { Listed } from "../events/events";
@@ -83,18 +84,20 @@ export function App() {
   useEffect(() => (setParkTo(null), setSheet(null), setNear(false)), [s.place, s.building?.id, !s.route]); // the lists are for the card they were opened on
   useEffect(() => { if (s.shown) setParkTo(null), setSheet(null), setNear(false), setDirTo(null), reach.close(); }, [s.shown]); // a topic picked over them wins
   /** A course picked in search: its card shows over whatever is open, until that changes. Directions to its study session are set up over it, and Back returns to it. */
-  const [opened, setCourse] = useState<OpenCourse | null>(null), course = dirTo ? null : opened;
+  const [opened, setCourse] = useState<CourseRef | null>(null), course = dirTo ? null : opened;
   /** An event picked in search, the same way; its Directions are set up over it, and Back returns to it. */
   const [picked, setPicked] = useState<Listed | null>(null), event = dirTo ? null : picked;
-  /** Someone of the staff directory picked in search, the same way, or a teacher on a course's card, over it; Show on the map closes both. */
+  /** Someone of the staff directory picked in search, the same way, or a teacher on a course's card, over it. */
   const [person, setPerson] = useState<Person | null>(null);
   /** How busy campus is, opened from its chip over whatever is open, or from the map mode's legend; a course picked in it shows over it. */
-  const { open: pulse } = useSyncExternalStore(busy.subscribe, busy.get), setPulse = busy.show;
+  const { open: pulse, picked: hour } = useSyncExternalStore(busy.subscribe, busy.get), setPulse = busy.show;
   /** A degree picked in search, the same way, and the plan and year shown in it; a course picked in it shows over it, and Directions from that course over both. */
   const [chosen, setDegree] = useState<OpenDegree | null>(null), degree = dirTo ? null : chosen;
   /** The university's dates, opened the same way, and the kind shown; or its notices; or the student clubs, and what they are searched for; or what's on, an event picked in it showing over it; or the latest notes; or the programs, the awards and what they are searched for, or co-op and internships; or every course, the rooms to book, or the staff directory. */
   const [listing, setDates] = useState<Listing | null>(null), dates = dirTo ? null : listing;
-  useEffect(() => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null)), [s.place, s.building?.id, !s.route, s.shown]);
+  /** These close when a place opens; Back from the place opens them again (cameFrom.ts). */
+  const comeBack = useCameFrom(s, !!s.route, opened || picked || person || pulse || chosen || listing ? { opened, picked, person, pulse, hour, chosen, listing } : null,
+    (c) => (setCourse(c?.opened ?? null), setPicked(c?.picked ?? null), setPerson(c?.person ?? null), setPulse(!!c?.pulse), c?.pulse && busy.pick(c.hour), setDegree(c?.chosen ?? null), setDates(c?.listing ?? null)));
   /** Campus in numbers, opened from its chip under the search field, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
   const [numbers, setNumbers] = useState(false);
   useEffect(() => setNumbers(false), [s.place, s.building?.id, !s.route, s.shown]);
@@ -158,8 +161,8 @@ export function App() {
     return true;
   };
   const wanted = spot ? <OsmPanel pick={spot} data={mapped.data!} />
-    : person ? <StaffPanel key={person.url + person.name} person={person} teaches={!!course} onClose={() => setPerson(null)} onShow={() => (setPerson(null), setCourse(null))} />
-    : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} onRoom={s.route ? actions.pickRoom : setDirTo} onPerson={(p, term) => (setCourse({ ...course, term }), setPerson(p))} />
+    : person ? <StaffPanel key={person.url + person.name} person={person} teaches={!!course} onClose={() => setPerson(null)} />
+    : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} onRoom={s.route ? actions.pickRoom : setDirTo} onPerson={setPerson} />
     : pulse ? <PulsePanel onClose={() => setPulse(false)} onCourse={(c) => (setDirTo(null), setCourse(c))} />
     : degree ? <DegreePanel key={degree.program.code} open={degree} onOpen={setDegree} onClose={() => setDegree(null)} onCourse={setCourse} />
     : event ? <EventPanel event={event} allFound={s.allFound} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
@@ -167,16 +170,16 @@ export function App() {
     : dates === "events" ? <EventsPanel allFound={s.allFound} onClose={() => setDates(null)} onOpen={setPicked} />
     : dates === "notes" ? <NotesPanel allFound={s.allFound} onClose={() => setDates(null)} />
     : dates === "work" ? <WorkPanel onClose={() => setDates(null)} />
-    : dates && "book" in dates ? <BookPanel key={dates.book} find={dates.book} onClose={() => setDates(null)} />
+    : dates && "book" in dates ? <BookPanel find={dates.book} onFind={(book) => setDates({ book })} onClose={() => setDates(null)} />
     : dates && "courses" in dates ? <CoursesPanel at={dates.courses} onAt={(courses) => setDates({ courses })} onCourse={setCourse} onPrograms={(from) => setDates({ programs: { kind: null }, from })} onClose={() => setDates(null)} />
     : dates && "staff" in dates ? <DirectoryPanel at={dates.staff} onAt={(staff) => setDates({ staff })} onPerson={setPerson} onClose={() => setDates(null)} />
-    : dates && "club" in dates ? <ClubsPanel key={`${dates.club} ${dates.kind}`} find={dates.club} kind={dates.kind} routed={!!s.route} onClose={() => setDates(null)} />
+    : dates && "club" in dates ? <ClubsPanel find={dates.club} kind={dates.kind} onAt={(club, kind) => setDates({ club, kind })} routed={!!s.route} onClose={() => setDates(null)} />
     : dates && "programs" in dates ? <ProgramsPanel at={dates.programs} onAt={(programs) => setDates({ ...dates, programs })} onDegree={setDegree} onBack={dates.from && (() => setDates({ courses: dates.from! }))} onClose={() => setDates(null)} />
     : dates && "awards" in dates ? <AwardsPanel key={dates.award?.id ?? dates.awards} find={dates.awards} pick={dates.picked} award={dates.award} onDates={() => setDates({ kind: "awards" })} onClose={() => setDates(null)} />
     : dates ? <DatesPanel kind={dates.kind} onKind={(kind) => setDates({ kind })} onClose={() => setDates(null)} />
     : numbers ? <NumbersPanel onClose={() => setNumbers(false)} />
     : lost ? <Header {...lost} onClose={() => setLost(null)} />
-    : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
+    : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} onReturn={comeBack} />
     : s.route && edit ? <DirectionsPanel edit={edit} to={s.route.to} onBack={() => setEdit(null)} onStart={editRoute} />
     : s.route ? <RoutePanel s={s} onEdit={setEdit} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => setOff(from, dirTo)} />
@@ -184,12 +187,13 @@ export function App() {
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />
     : sheet ? <SheetPanel s={s} to={sheet} onBack={() => setSheet(null)} />
     : walks.from ? <ReachPanel s={s} r={walks} from={walks.from} />
-    : s.place ? <PlacePanel key={spotKey(s.place)} place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} onSheet={() => setSheet(s.place)} />
-    : s.shown ? <ShownPanel shown={s.shown} />
+    : s.place ? <PlacePanel key={spotKey(s.place)} place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} onSheet={() => setSheet(s.place)} onReturn={comeBack} />
+    : s.shown ? <ShownPanel shown={s.shown} onReturn={comeBack} />
     : party.on && !atMeet ? <MeetPanel m={party} />
     : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow}
-      onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onSheet={() => setSheet(s.building)} onFind={setDirTo} onCourse={setCourse} />
+      onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onSheet={() => setSheet(s.building)} onFind={setDirTo} onCourse={setCourse} onReturn={comeBack} />
     : null;
+  const returns = comeBack && (wanted?.type === PlacePanel || wanted?.type === ShownPanel || wanted?.type === BuildingPanel);
   // a panel opens once its code is in, with all it shows: opened empty, the card or sheet would jump to its size
   const cardIn = useSettled(wanted?.type), sheetIn = useSettled(narrow && wanted ? BottomSheet : null), panel = cardIn && sheetIn ? wanted : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
@@ -242,7 +246,7 @@ export function App() {
   const guarded = panel && <PanelGuard of={[card, course, event, person, degree, spot]} onClose={close}>{panel}</PanelGuard>;
   const reporting = useSyncExternalStore(report.subscribe, report.get);
   const layers: typeof cards = [[reporting, report.close], [party.ask, () => meet.setAsk(false)], [s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
-    [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
+    [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], [returns, comeBack!], ...cards];
   useEffect(() => {
     const open = layers.filter(([open]) => open).map(([, close]) => close);
     if (open.length) setDue(null); // something is open before the link's card came: that stays

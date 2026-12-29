@@ -16,7 +16,7 @@ export function useBookHits(q: string) {
 }
 
 /** hits: from useBookHits. onPick: after a room is picked, e.g. to empty the search field. onAll: opens their own list, a row in place of all of them. peek: the row a phone's sheet opens down to. */
-export function BookHits({ hits, onPick, onAll, peek }: { hits: Item[]; onPick: () => void; onAll?: () => void; peek?: number }) {
+export function BookHits({ hits, onPick, onAll, peek }: { hits: Item[]; onPick?: () => void; onAll?: () => void; peek?: number }) {
   const d = useBookable();
   if (!d) return null;
   if (onAll && hits.length === d.items.length) return <ListItem label="Book a room" description={`All ${hits.length} rooms and spaces the library lends`} startContent={<Disc icon={CalendarCheck} hue="green" />} onClick={onAll} />;
@@ -30,7 +30,7 @@ export function BookHits({ hits, onPick, onAll, peek }: { hits: Item[]; onPick: 
       actions.pickRoom({ b: i.b!, bName, f: i.f!, level: "", room: i.label! });
       const place = ui.get().place;
       if (place && !("kind" in place)) ui.set({ place: { ...place, eid: i.eid } });
-      onPick();
+      onPick?.();
     };
     return <ListItem key={i.eid} data-peek={open} label={i.name} description={`${i.b} ${i.label} · ${sub}`} startContent={<Disc icon={CalendarCheck} hue="green" />} onClick={pick} />;
   });

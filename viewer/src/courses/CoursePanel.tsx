@@ -30,7 +30,7 @@ import { Header, size } from "../ui/Header";
 import type { Person } from "../staff/staff";
 import { ui, type RoomRef } from "../ui/store";
 import { CourseOutlines, outlineSource } from "./CourseOutlines";
-import { instructors, loadCourses, loadSubject, openTerms, seasons, type CourseIndex, type CourseRef, type OpenCourse, type Section, type SubjectFile, type Term } from "./courses";
+import { instructors, loadCourses, loadSubject, openTerms, seasons, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
 import { deadlineSay } from "./deadlines";
 import { LeadsTo } from "./LeadsTo";
 import { PassCard, passSource } from "./pass/PassCard";
@@ -65,15 +65,15 @@ function likely(g: Place) {
 /** What it needs before or with it: always in sight. The other labels (antirequisites, notes) are folded. */
 const NEEDS = /^(Pre|Coreq)/;
 
-/** course.term: the term to show first. onRoom: directions to a study session's room. onPerson: a teacher's staff card, over this one, and the term to come back to. */
-export function CoursePanel({ course: { subject, number, title, term: first }, onClose, onOpen, onRoom, onPerson }: { course: OpenCourse; onClose: () => void; onOpen: (c: CourseRef) => void; onRoom: (r: RoomRef) => void; onPerson: (p: Person, term: string) => void }) {
+/** onOpen: another course, or this one in another term; onRoom: directions to a study session's room; onPerson: a teacher's staff card, over this one. */
+export function CoursePanel({ course, onClose, onOpen: open, onRoom, onPerson }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void; onRoom: (r: RoomRef) => void; onPerson: (p: Person) => void }) {
+  const { subject, number, title, term: termId } = course, onOpen = (c: CourseRef) => open({ ...c, term: termId });
   /** undefined: loading; null: the fetch failed. */
   const [file, setFile] = useState<SubjectFile | null>();
   const [ix, setIx] = useState<CourseIndex | null>(null);
   const [where, setWhere] = useState<Where | null>(null);
   const [dates, setDates] = useState<AcademicDates | null>(null);
   const [pass, setPass] = useState<Pass | null>(null);
-  const [termId, setTermId] = useState(first);
   useEffect(() => {
     let live = true; // a slow subject must not land on the course opened after it
     setFile(undefined);
@@ -126,7 +126,7 @@ export function CoursePanel({ course: { subject, number, title, term: first }, o
               <>
                 <VStack gap={offered.length > 1 ? 2 : 0} hAlign="stretch">
                   {offered.length > 1 && (
-                    <SegmentedControl label="Term" layout="fill" size={size} value={term.id} onChange={setTermId}>
+                    <SegmentedControl label="Term" layout="fill" size={size} value={term.id} onChange={(term) => open({ ...course, term })}>
                       {offered.map((t) => <SegmentedControlItem key={t.id} value={t.id} label={t.name} />)}
                     </SegmentedControl>
                   )}
@@ -134,7 +134,7 @@ export function CoursePanel({ course: { subject, number, title, term: first }, o
                   {asked && <Text type="supporting">{asked}</Text>}
                 </VStack>
                 {/* keyed so a long list closes on the next pick */}
-                <Sections key={code + term.id} sections={sections} where={where} cleared={term.cleared} today={today} offices={offices} staff={inHand(found)?.staff} onRoom={onRoom} onPerson={(p) => onPerson(p, term.id)} />
+                <Sections key={code + term.id} sections={sections} where={where} cleared={term.cleared} today={today} offices={offices} staff={inHand(found)?.staff} onPerson={onPerson} />
                 {deadline && (
                   <HStack gap={3} vAlign="center">
                     <Disc icon={CalendarClock} hue="red" />

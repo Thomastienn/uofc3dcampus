@@ -19,14 +19,13 @@ const Row = ({ icon: Icon, children }: { icon: typeof Mail; children: React.Reac
   <HStack gap={2} vAlign="start"><Icon size={16} aria-hidden className="ui-fact-icon" /><VStack gap={0}>{children}</VStack></HStack>
 );
 
-/** teaches: opened from a course they teach, so also for a title that does not say so ("Department Head"). onShow: their office is on the map now. */
-export function StaffPanel({ person: p, teaches, onClose, onShow }: { person: Person; teaches: boolean; onClose: () => void; onShow: () => void }) {
+/** teaches: opened from a course they teach, so also for a title that does not say so ("Department Head"). */
+export function StaffPanel({ person: p, teaches, onClose }: { person: Person; teaches: boolean; onClose: () => void }) {
   const [file, setFile] = useState<StaffFile | null>(null);
   useEffect(() => void loadStaff().then(setFile), []);
   const show = (o: NonNullable<Person["offices"]>[number]) => {
     const room = roomOf(o);
     room ? actions.pickRoom(room) : actions.selectBuilding(o.building);
-    onShow();
   };
   return (
     <VStack gap={4}>

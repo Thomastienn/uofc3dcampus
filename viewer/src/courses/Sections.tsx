@@ -16,7 +16,7 @@ import { OfficeLine } from "../findings/OfficeLine";
 import { personId, type Person } from "../staff/staff";
 import { Guess as Guessed } from "../ui/card/Guess";
 import { size } from "../ui/Header";
-import { ui, type RoomRef } from "../ui/store";
+import { ui } from "../ui/store";
 import { aside, instructors, MAIN, rateUrl, WEEK, weekdays, weekOf, when, type Meeting, type Section } from "./courses";
 import { seatLines } from "./seats";
 import { guessOf, named, odds, type Guess, type Where } from "./where";
@@ -67,9 +67,9 @@ function Place({ kind, g: { at: [best] } }: { kind: string; g: Guess }) {
   );
 }
 
-interface Props { where: Where | null; cleared: string | undefined; today: string; offices: Record<string, Office> | undefined; staff: Record<string, Person> | undefined; onRoom: (r: RoomRef) => void; onPerson: (p: Person) => void }
+interface Props { where: Where | null; cleared: string | undefined; today: string; offices: Record<string, Office> | undefined; staff: Record<string, Person> | undefined; onPerson: (p: Person) => void }
 
-function Row({ s, week, cleared, today, offices, staff, onRoom, onPerson }: Props & { s: Section; week: string[] }) {
+function Row({ s, week, cleared, today, offices, staff, onPerson }: Props & { s: Section; week: string[] }) {
   const teacher = (n: string) => {
     const p = staff?.[n];
     return p ? <Link href={cardQuery({ card: "person", id: personId(p) })} onClick={(e) => (e.preventDefault(), onPerson(p))}>{n}</Link>
@@ -82,7 +82,7 @@ function Row({ s, week, cleared, today, offices, staff, onRoom, onPerson }: Prop
     <ListItem align="first-line" label={<VStack gap={1}>{[...new Map(s.meetings.map((m) => [when(m), m]))].map(([k, m]) => <Meets key={k} m={m} week={week} />)}</VStack>}
       description={lines.length || who.length ? (
         <VStack>
-          {who.map((n) => offices?.[n] && <Text key={n} color="secondary">{teacher(n)}<OfficeLine office={offices[n]} onRoom={onRoom} /></Text>)}
+          {who.map((n) => offices?.[n] && <Text key={n} color="secondary">{teacher(n)}<OfficeLine office={offices[n]} /></Text>)}
           {rest.length > 0 && <Text color="secondary">{rest.map((n, i) => <Fragment key={n}>{i > 0 && ", "}{teacher(n)}</Fragment>)}</Text>}
           {lines.map((l, i) => <Text key={i} color="secondary" hasTabularNumbers>{l}</Text>)}
         </VStack>) : undefined}
