@@ -15,4 +15,5 @@ const RULES = [
 ] as const;
 export type Kind = (typeof RULES)[number][0];
 
+export const isKind = (k?: string): k is Kind => RULES.some(([x]) => x === k);
 export const kindOf = (name: string): Kind | undefined => RULES.find(([, is]) => is.test(name))?.[0];

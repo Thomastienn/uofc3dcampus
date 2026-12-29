@@ -1,3 +1,4 @@
+import { CARD_KEYS } from "../camera/cardLink.ts";
 import type { UIState } from "../ui/store";
 
 /** Nothing a reload would lose: no panel, card, route, Explore or typed text (ui/back.ts counts them as layers), no location, map mode or download on. */
@@ -24,7 +25,7 @@ export const onTime = (away: number) => away < AWAY + 10_000;
 /** The address without what a link opened, for a page where it has been closed since: a reload would open it again. */
 export function closed(href: string) {
   const u = new URL(href);
-  for (const k of ["b", "floor", "place", "from", "to", "loop", "meet", "numbers"]) u.searchParams.delete(k);
+  for (const k of ["b", "floor", "place", "from", "to", "loop", "meet", "numbers", "find", "guess", "reach", "min", ...CARD_KEYS]) u.searchParams.delete(k);
   return u.href;
 }
 

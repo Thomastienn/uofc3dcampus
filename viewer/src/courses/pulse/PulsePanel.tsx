@@ -9,6 +9,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Gauge, Info } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { cardQuery } from "../../camera/cardLink";
 import { loadAcademic } from "../../campus/facts/facts";
 import { academicDay, offSay, type AcademicDates } from "../../campus/facts/hours/academic";
 import { campusClock, campusIso } from "../../campus/facts/hours/hours";
@@ -19,7 +20,7 @@ import { Header } from "../../ui/Header";
 import { day, loadCourses, type CourseIndex, type CourseRef, type Section } from "../courses";
 import { guessWhy, loadBusy, type Busy } from "./busy";
 import { COLORS, DayChart, useMinute } from "./DayChart";
-import { busy } from "./live";
+import { busy, timeText } from "./live";
 import { clock, dayName, daySlots, dayToShow, level, LEVELS, loadEnrolment, outlook, termPeak, type Enrolment } from "./pulse";
 
 const n = (x: number) => x.toLocaleString("en-CA");
@@ -27,7 +28,7 @@ const n = (x: number) => x.toLocaleString("en-CA");
 export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCourse: (c: CourseRef) => void }) {
   const [shown, setShown] = useState<{ file: Enrolment; dates: AcademicDates | null; date: string; top: number } | "none" | "failed" | null>(null);
   const [ix, setIx] = useState<CourseIndex | null>(null), [guess, setGuess] = useState<Busy | null>(null);
-  const picked = useSyncExternalStore(busy.subscribe, busy.get).picked?.slot;
+  const time = useSyncExternalStore(busy.subscribe, busy.get).picked, picked = time?.slot;
   useMinute();
   const at = sceneDate(location.search), today = campusIso(at).slice(0, 10);
   useEffect(() => {
@@ -49,7 +50,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
     return () => void (live = false);
   }, [today]);
   if (!shown || typeof shown === "string")
-    return <Header title="How busy is campus?" sub={!shown ? "Loading…" : shown === "failed" ? "Could not load the class numbers. Check your connection." : "No classes coming up in the schedule"} onClose={onClose} />;
+    return <Header title="How busy is campus?" sub={!shown ? "Loading…" : shown === "failed" ? "Could not load the class numbers. Check your connection." : "No classes coming up in the schedule"} share={cardQuery({ card: "list", id: "busy" })} onClose={onClose} />;
 
   const { file, dates, date, top } = shown, isToday = date === today, why = isToday ? "" : offSay(academicDay(dates, today));
   const slots = daySlots(file.sections, dates, date), peak = Math.max(0, ...slots.map((s) => s.students));
@@ -61,7 +62,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
   return (
     <VStack gap={5}>
       <Header title={s === now ? outlook(slots.map((x) => level(x.students, top)), i) : s.students === peak ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
-        sub={`${why && `${why}. `}${isToday ? "Today" : "Next weekday classes"}: ${dayName(date)}`} onClose={onClose} />
+        sub={`${why && `${why}. `}${isToday ? "Today" : "Next weekday classes"}: ${dayName(date)}`} share={cardQuery({ card: "list", id: "busy", kind: timeText(time) })} onClose={onClose} />
       <VStack gap={3} data-peek="open">
         <DayChart bars={slots.map((x) => ({ share: x.students / (top || 1), level: level(x.students, top) }))} i={i} now={now ? slots.indexOf(now) : -1}
           value={`${n(s.students)} students`} text={`${n(s.students)} students, ${is}`} onPick={(slot) => busy.pick({ date, slot })} />

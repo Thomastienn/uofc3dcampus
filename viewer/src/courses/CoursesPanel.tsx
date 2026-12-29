@@ -5,6 +5,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { cardQuery } from "../camera/cardLink";
 import { scroller } from "../ui/card/scroller";
 import { Header, size } from "../ui/Header";
 import { CourseHits } from "./CourseHits";
@@ -24,7 +25,7 @@ export function CoursesPanel({ at, onAt, onCourse, onPrograms, onClose }: { at: 
   return (
     <VStack gap={4} ref={body}>
       <VStack gap={3} data-peek={pass ? "open" : true}>
-        <Header title="Courses" sub={ix ? `${all.flat().length.toLocaleString("en-CA")} in ${all.length} subjects` : ix === null ? "Could not load the courses. Check your connection." : "Loading…"} back={at.back && (() => onAt(at.back!))} onClose={onClose} />
+        <Header title="Courses" sub={ix ? `${all.flat().length.toLocaleString("en-CA")} in ${all.length} subjects` : ix === null ? "Could not load the courses. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "courses", q: at.q.trim() })} back={at.back && (() => onAt(at.back!))} onClose={onClose} />
         <TextInput size={size} width="100%" label="Search the courses" isLabelHidden type="search" startIcon="search" hasClear placeholder="Subject, title or CPSC 219" value={at.q} onChange={(v) => onAt({ q: v })} />
       </VStack>
       <List density="balanced" edge="flush">

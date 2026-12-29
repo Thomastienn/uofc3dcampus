@@ -12,7 +12,7 @@ const loadSpots = (set: (s: NonNullable<Found["spots"]>) => void) => spots().the
 /** Not at start-up: when someone first searches, or now where the link names a place. Resolves once search has what the link needs. */
 export function spotsWhenAsked(set: Parameters<typeof loadSpots>[0]): Promise<void> | void {
   const q = new URLSearchParams(location.search);
-  if (q.has("place") || q.has("to")) return loadSpots(set);
+  if (["place", "to", "find", "reach"].some((k) => q.has(k))) return loadSpots(set);
   whenSearched(() => void loadSpots(set));
 }
 /** Their tags on the map, or off it. */

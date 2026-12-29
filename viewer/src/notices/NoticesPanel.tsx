@@ -6,6 +6,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Megaphone } from "lucide-react";
 import { useEffect, useState } from "react";
+import { cardQuery } from "../camera/cardLink";
 import { loadNotices } from "../campus/facts/facts";
 import { campusIso } from "../campus/facts/hours/hours";
 import { readOn } from "../campus/facts/sources";
@@ -49,7 +50,7 @@ export function NoticesPanel({ onClose }: { onClose: () => void }) {
   return (
     <VStack gap={4}>
       <VStack gap={2} data-peek="open">
-        <Header title="Notices" onClose={onClose} />
+        <Header title="Notices" share={cardQuery({ card: "list", id: "notices" })} onClose={onClose} />
         {!rows.length && <Text color="secondary">{failed ? "Could not load the notices." : !file ? "Loading…" : "No notices found. Something may still be closed."}</Text>}
         {!!rows.length && <Rows rows={rows} today={today} />}
         <Text type="supporting">Not for emergencies. See <Link href={ALERTS} isExternalLink>emergency alerts</Link>.</Text>

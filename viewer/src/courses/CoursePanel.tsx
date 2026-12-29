@@ -12,6 +12,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Ban, BookOpen, CalendarClock, Clock, History } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { cardQuery } from "../camera/cardLink";
 import { loadAcademic } from "../campus/facts/facts";
 import type { AcademicDates } from "../campus/facts/hours/academic";
 import { campusIso } from "../campus/facts/hours/hours";
@@ -115,7 +116,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
   );
   return (
     <VStack gap={4}>
-      <VStack gap={0} data-peek><Header title={code} sub={title} onClose={onClose} /></VStack>
+      <VStack gap={0} data-peek><Header title={code} sub={title} share={cardQuery({ card: "course", id: code })} onClose={onClose} /></VStack>
       {file === undefined ? <Spinner size="sm" />
         : !c ? <Text color="secondary">This course could not be loaded. Check your connection, then open it again.</Text>
         : (

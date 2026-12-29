@@ -9,6 +9,7 @@ import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton
 import { VStack } from "@astryxdesign/core/VStack";
 import { ScrollText } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { cardQuery } from "../../camera/cardLink";
 import { Sources } from "../../campus/facts/Sources";
 import { readOn } from "../../campus/facts/sources";
 import { Disc } from "../../ui/card/Disc";
@@ -29,7 +30,7 @@ export function ProgramsPanel({ at, onAt, onDegree, onBack, onClose }: { at: Bro
   return (
     <VStack gap={4} ref={body}>
       <VStack gap={3} data-peek>
-        <Header title="Programs and degrees" sub={file ? `${found.length} of ${file.programs.length}` : file === null ? "Could not load the programs. Check your connection." : "Loading…"} back={onBack} onClose={onClose} />
+        <Header title="Programs and degrees" sub={file ? `${found.length} of ${file.programs.length}` : file === null ? "Could not load the programs. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "programs", q: q.trim(), kind: kind ?? undefined })} back={onBack} onClose={onClose} />
         <TextInput size={size} width="100%" label="Search the programs" isLabelHidden type="search" startIcon="search" hasClear placeholder="Field, like biology" value={q} onChange={(v) => onAt({ kind, q: v })} />
         <HStack className="ui-kinds">
           <ToggleButtonGroup size={size} label="Kind of program" value={kind} onChange={(v) => onAt({ kind: v as Kind | null, q })}>

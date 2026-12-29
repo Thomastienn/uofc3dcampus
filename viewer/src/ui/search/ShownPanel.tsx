@@ -6,6 +6,7 @@ import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Check, Clock } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { findQuery } from "../../camera/link";
 import { openAt, routeClock } from "../../campus/facts/hours/spotHours";
 import { useLibraryHours } from "../../libraryhours/LibraryToday";
 import { cutAway } from "../../map/places/cards/cutAway";
@@ -47,7 +48,7 @@ export function ShownPanel({ shown: { q, spots, guess, open, best } }: { shown: 
   return (
     <VStack gap={2}>
       <VStack gap={2} data-peek>
-        <Header title={titleOf(q)} sub={`${spots.length} ${guess ? "guesses" : "found"} · ${best ? "best now first" : from ? `distances from ${from}` : gps.fixed ? "nearest first" : "distances from the map's centre"}`} onClose={actions.clearShown} />
+        <Header title={titleOf(q)} sub={`${spots.length} ${guess ? "guesses" : "found"} · ${best ? "best now first" : from ? `distances from ${from}` : gps.fixed ? "nearest first" : "distances from the map's centre"}`} onClose={actions.clearShown} share={findQuery({ q, guess })} />
         {known && !clubs && <HStack>
           <ToggleButton size={size} label="Open now" className="ui-filter" icon={<Clock size={16} />} pressedIcon={<Check size={16} />} isPressed={!!open} onPressedChange={(on) => (setMore(ROWS), actions.showOpen(on ? isOpen : null))}>{`Open now · ${isOpen.length}`}</ToggleButton>
         </HStack>}
