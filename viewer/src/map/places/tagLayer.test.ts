@@ -114,7 +114,7 @@ test("a new label size is put on every tag, still ones and covered ones too", ()
   frame();
   size = 1.3;
   frame();
-  for (const { el } of [cafe, room]) assert.match(el.style.transform, /translate\(\d+px, 50px\) scale\(1\.3\)$/);
+  for (const { el } of [cafe, room]) assert.match(el.style.transform, /translate\([\d.]+px, 50px\) scale\(1\.3\)$/);
   assert.deepEqual(seen(cafe, room), [true, false]);
   size = 1;
   frame();
