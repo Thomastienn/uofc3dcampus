@@ -37,6 +37,14 @@ export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: 
   if (said && words(q).filter((w) => w.length > 2).length > 1) return { hits: [], first: false };
   return { ...c, first: false, weak: true };
 }
+/** What the Courses card lists for what is typed in it, half a word too: as a search for courses, or else the subjects with a word that starts so, or else by a looser match. */
+export function listCourses(ix: CourseIndex, q: string): Courses {
+  const said = /\bcourses?\b/i.test(q) ? q : `${q} courses`, start = /^\s*([a-z]+)\s*$/i.exec(q)?.[1].toLowerCase();
+  const typed = start && start.length < 3 ? null : findCourses(ix, said);
+  if (typed?.hits.length) return typed;
+  const starting = start ? findCourses(ix, "courses").hits.filter(({ subject: s }) => [s.toLowerCase(), ...words(ix.names[s] ?? "")].some((w) => w.startsWith(start))) : [];
+  return starting.length ? { hits: starting, first: true } : findCourses(ix, said, true);
+}
 interface Courses { hits: CourseHit[]; first: boolean; subject?: boolean; weak?: boolean; more?: number; subjects?: number; all?: boolean; free?: boolean; meant?: Meant }
 function byWords(ix: CourseIndex, q: string, alone: boolean, topics?: Topics | null): Courses {
   const codes = q.toUpperCase().replace(/\b(NO|WITHOUT)[\s-]+PRE-?REQ(UISITE)?S?\b/, " COURSES "), free = codes !== q.toUpperCase();

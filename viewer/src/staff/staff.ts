@@ -21,11 +21,13 @@ const TEACH = new Set(["professor", "instructor", "lecturer"]);
 /** Typed before a name, and in none the directory prints. */
 const TITLES = new Set(["dr", "mr", "mrs", "ms"]);
 
+/** What a printed name has after the last name: "(On Leave)", "Jr." */
+const AFTER = /\s*\(.*?\)|,?\s+(?:jr|sr)\.?$/gi;
 /** Each person's words, kept: the directory has thousands of people and search asks on every key press. */
 const kept = new WeakMap<Person, { name: string[]; last: string[]; job: string[] }>();
 function wordsOf(p: Person) {
   let w = kept.get(p);
-  if (!w) kept.set(p, (w = { name: words(p.name), last: words(p.name.toLowerCase().split(" ").at(-1)!), job: words(p.jobs.map((j) => `${j.title} ${j.unit ?? ""}`).join(" ")) }));
+  if (!w) kept.set(p, (w = { name: words(p.name), last: words(p.name.replace(AFTER, "").trim().toLowerCase().split(" ").at(-1)!), job: words(p.jobs.map((j) => `${j.title} ${j.unit ?? ""}`).join(" ")) }));
   return w;
 }
 
@@ -40,10 +42,12 @@ export function findStaff(people: Person[], q: string, subjects: Record<string, 
   const { hits, whole } = match(people, q, subjects, asked), most = asked ? MAX_ASKED : MAX, all = hits.length > most && { all: listStaff(people, q, null, subjects).length };
   return { hits: hits.slice(0, most), asked: asked && hits.length > 0, ...(!asked && { whole }), ...all };
 }
-/** Everyone, in the directory's order: those q names or whose title or unit it names, or with nothing typed those with a last name on this letter, null for any. */
+/** Everyone, in the directory's order: those q names or whose title or unit it names, or with nothing typed those with a last name on this letter, null for any.
+ *  A last name of two parts is under both letters, in its place there: the directory files Meade-Clift under C alone. */
 export function listStaff(people: Person[], q: string, letter: string | null, subjects: Record<string, string> = {}): Person[] {
   if (words(q).length) return match(people, q, subjects, true).hits;
-  return letter ? people.filter((p) => wordsOf(p).last.some((w) => w.startsWith(letter))) : people;
+  if (!letter) return people;
+  return people.flatMap((p) => { const part = wordsOf(p).last.find((w) => w.startsWith(letter)); return part ? [{ p, part }] : []; }).sort((a, b) => a.part.localeCompare(b.part)).map((x) => x.p);
 }
 /** What q says besides that it asks for staff; teach: for those who teach. */
 function read(q: string) {

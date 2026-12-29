@@ -57,10 +57,10 @@ test("a search says how many people its few rows leave out, by name and by unit"
 });
 
 test("the directory's own list has everyone, by the letter of a last name or by words", () => {
-  const all = [ann, bo, mac, person("Flo St-Amand", "Advisor"), person("Lu Dino (Sarnat)", "Advisor")], of = (q: string, letter: string | null = null) => listStaff(all, q, letter).map((p) => p.name);
-  assert.equal(of("").length, 5);
-  assert.deepEqual([of("", "l"), of("", "e"), of("", "a"), of("", "s")], [["Ann Lee", "Bo Leeson"], ["Zoë Mac Ewan"], ["Flo St-Amand"], ["Flo St-Amand", "Lu Dino (Sarnat)"]]);
-  assert.deepEqual([of("le"), of("chemistry"), of("chemistry staff"), of("staff").length, of("nobody")], [["Ann Lee", "Bo Leeson"], ["Ann Lee"], ["Ann Lee"], 5, []]);
+  const all = [ann, bo, mac, person("Flo St-Amand", "Advisor"), person("Lu Dino (Away)", "Advisor"), person("Ed Abel Jr.", "Advisor")], of = (q: string, letter: string | null = null) => listStaff(all, q, letter).map((p) => p.name);
+  assert.equal(of("").length, 6);
+  assert.deepEqual([of("", "l"), of("", "e"), of("", "a"), of("", "s"), of("", "d"), of("", "j")], [["Ann Lee", "Bo Leeson"], ["Zoë Mac Ewan"], ["Ed Abel Jr.", "Flo St-Amand"], ["Flo St-Amand"], ["Lu Dino (Away)"], []]);
+  assert.deepEqual([of("le"), of("chemistry"), of("chemistry staff"), of("staff").length, of("nobody")], [["Ann Lee", "Bo Leeson"], ["Ann Lee"], ["Ann Lee"], 6, []]);
 });
 
 test("a card names the directory each fact came from", () => {

@@ -21,7 +21,7 @@ const ROWS = 30;
 /** What App holds of the list, so it is the same after a program's card. */
 export interface Browse { kind: Kind | null; q?: string; rows?: number; top?: number }
 
-export function ProgramsPanel({ at, onAt, onDegree, onClose }: { at: Browse; onAt: (b: Browse) => void; onDegree: (d: OpenDegree) => void; onClose: () => void }) {
+export function ProgramsPanel({ at, onAt, onDegree, onBack, onClose }: { at: Browse; onAt: (b: Browse) => void; onDegree: (d: OpenDegree) => void; onBack?: () => void; onClose: () => void }) {
   const { kind, q = "", rows = ROWS } = at, [file, setFile] = useState<ProgramsFile | null>(), body = useRef<HTMLDivElement>(null);
   useEffect(() => void loadPrograms().then(setFile), []);
   useLayoutEffect(() => { if (file) scroller(body.current)?.scrollTo(0, at.top ?? 0); }, [file]);
@@ -29,7 +29,7 @@ export function ProgramsPanel({ at, onAt, onDegree, onClose }: { at: Browse; onA
   return (
     <VStack gap={4} ref={body}>
       <VStack gap={3} data-peek>
-        <Header title="Programs and degrees" sub={file ? `${found.length} of ${file.programs.length}` : file === null ? "Could not load the programs. Check your connection." : "Loading…"} onClose={onClose} />
+        <Header title="Programs and degrees" sub={file ? `${found.length} of ${file.programs.length}` : file === null ? "Could not load the programs. Check your connection." : "Loading…"} back={onBack} onClose={onClose} />
         <TextInput size={size} width="100%" label="Search the programs" isLabelHidden type="search" startIcon="search" hasClear placeholder="Field, like biology" value={q} onChange={(v) => onAt({ kind, q: v })} />
         <HStack className="ui-kinds">
           <ToggleButtonGroup size={size} label="Kind of program" value={kind} onChange={(v) => onAt({ kind: v as Kind | null, q })}>

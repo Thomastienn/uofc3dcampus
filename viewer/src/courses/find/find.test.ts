@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { CourseIndex, Topics } from "../courses.ts";
 import { courseMeanings, topicOf } from "./about.ts";
-import { findCourses } from "./find.ts";
+import { findCourses, listCourses } from "./find.ts";
 
 const ix: CourseIndex = {
   credits: [], fetched: "2026-12-10", terms: [], load: {}, names: {},
@@ -71,6 +71,12 @@ test("a word of a title lists its courses under the first places: those with cla
   assert.deepEqual(found("algorithm"), ["CPSC319", "CPSC413", "CPSC617", "CPSC619"]);
   assert.deepEqual(found("courses about algorithm"), ["CPSC319", "CPSC413", "CPSC617", "CPSC619", "CPSC518"], "every one, those with no classes last");
   assert.deepEqual(found("algorithm design"), ["CPSC413"], "every word");
+});
+
+test("the Courses card lists something for half a word", () => {
+  const of = (q: string) => listCourses(many, q).hits.map((h) => ("count" in h ? h.subject : h.subject + h.number));
+  assert.deepEqual([of("").length, of("s"), of("ma"), of("cps")], [4, ["CPSC", "DATA"], ["MATH"], ["CPSC"]]);
+  assert.deepEqual([of("data"), of("cpsc 319"), of("CPSC courses").length, of("zzzz")], [["DATA211"], ["CPSC319"], 7, []]);
 });
 
 test("a numeral is a number, and how far a course goes ranks but does not have to match", () => {

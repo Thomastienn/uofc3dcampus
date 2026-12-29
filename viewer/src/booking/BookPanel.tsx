@@ -5,14 +5,14 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
 import { Header, size } from "../ui/Header";
-import { findItems, loadBookable, type Bookable } from "./bookable";
+import { ui } from "../ui/store";
+import { listItems, loadBookable, type Bookable } from "./bookable";
 import { BookHits } from "./BookHits";
 
 export function BookPanel({ onClose }: { onClose: () => void }) {
   const [d, setD] = useState<Bookable | null>(), [q, setQ] = useState("");
   useEffect(() => void loadBookable().then(setD), []);
-  // with "bookable" a building names every one in it; how many it is for goes without: "room for 8"
-  const all = d ? findItems(d, `${q} bookable`) : [], found = d && !all.length ? findItems(d, q) : all;
+  const found = d ? listItems(d, q, (id) => ui.get().buildings.find((b) => b.id === id)?.name ?? "") : [];
   return (
     <VStack gap={4}>
       <VStack gap={3} data-peek>

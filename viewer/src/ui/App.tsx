@@ -92,7 +92,7 @@ export function App() {
   /** A degree picked in search, the same way, and the plan and year shown in it; a course picked in it shows over it, and Directions from that course over both. */
   const [chosen, setDegree] = useState<OpenDegree | null>(null), degree = dirTo ? null : chosen;
   /** The university's dates, opened the same way, and the kind shown; or its notices; or the student clubs, and what they are searched for; or what's on, an event picked in it showing over it; or the latest notes; or the programs, the awards and what they are searched for, or co-op and internships; or every course, the rooms to book, or the staff directory. */
-  const [listing, setDates] = useState<{ kind: Kind | null } | { club: string } | { programs: Browse } | { awards: string } | { courses: CoursesAt } | { staff: StaffAt } | "book" | "work" | "notices" | "events" | "notes" | null>(null), dates = dirTo ? null : listing;
+  const [listing, setDates] = useState<{ kind: Kind | null } | { club: string } | { programs: Browse; from?: CoursesAt } | { awards: string } | { courses: CoursesAt } | { staff: StaffAt } | "book" | "work" | "notices" | "events" | "notes" | null>(null), dates = dirTo ? null : listing;
   useEffect(() => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null)), [s.place, s.building?.id, !s.route, s.shown]);
   /** Campus in numbers, opened from its chip under the search field, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
   const [numbers, setNumbers] = useState(false);
@@ -160,10 +160,10 @@ export function App() {
     : dates === "notes" ? <NotesPanel allFound={s.allFound} onClose={() => setDates(null)} />
     : dates === "work" ? <WorkPanel onClose={() => setDates(null)} />
     : dates === "book" ? <BookPanel onClose={() => setDates(null)} />
-    : dates && "courses" in dates ? <CoursesPanel at={dates.courses} onAt={(courses) => setDates({ courses })} onCourse={setCourse} onPrograms={() => setDates({ programs: { kind: null } })} onClose={() => setDates(null)} />
+    : dates && "courses" in dates ? <CoursesPanel at={dates.courses} onAt={(courses) => setDates({ courses })} onCourse={setCourse} onPrograms={(from) => setDates({ programs: { kind: null }, from })} onClose={() => setDates(null)} />
     : dates && "staff" in dates ? <DirectoryPanel at={dates.staff} onAt={(staff) => setDates({ staff })} onPerson={setPerson} onClose={() => setDates(null)} />
     : dates && "club" in dates ? <ClubsPanel key={dates.club} find={dates.club} routed={!!s.route} onClose={() => setDates(null)} />
-    : dates && "programs" in dates ? <ProgramsPanel at={dates.programs} onAt={(programs) => setDates({ programs })} onDegree={setDegree} onClose={() => setDates(null)} />
+    : dates && "programs" in dates ? <ProgramsPanel at={dates.programs} onAt={(programs) => setDates({ ...dates, programs })} onDegree={setDegree} onBack={dates.from && (() => setDates({ courses: dates.from! }))} onClose={() => setDates(null)} />
     : dates && "awards" in dates ? <AwardsPanel key={dates.awards} find={dates.awards} onDates={() => setDates({ kind: "awards" })} onClose={() => setDates(null)} />
     : dates ? <DatesPanel kind={dates.kind} onKind={(kind) => setDates({ kind })} onClose={() => setDates(null)} />
     : numbers ? <NumbersPanel onClose={() => setNumbers(false)} />

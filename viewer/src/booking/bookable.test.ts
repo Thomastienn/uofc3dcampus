@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findItems, inset,type Bookable } from "./bookable.ts";
+import { findItems, inset, listItems, type Bookable } from "./bookable.ts";
 
 const item = (eid: number, name: string, gid: number, label?: string) => ({ eid, name, gid, lid: 1, ...(label && { b: "TFDL", f: "TFDL/F02", label }) });
 const d = {
@@ -21,6 +21,12 @@ test("an item is found by its name or its group's", () => {
   assert.deepEqual(eids("  "), []);
   assert.deepEqual(eids("craigie"), []);
   assert.equal(findItems(casting, "211C")[0].eid, 1, "211C before 211B, which \"211\" + \"c(asting)\" also matches");
+});
+
+test("the card's list takes a building by code or name, how many it is for, and half a word", () => {
+  const big = { ...d, items: [{ ...item(7, "Boardroom", 1, "400"), capacity: 12 }, ...d.items] } as Bookable, of = (q: string) => listItems(big, q, () => "Taylor Family Digital Library").map((i) => i.eid);
+  assert.deepEqual([of("").length, of("tfdl"), of("library")], [6, [7, 1, 2, 4, 5], [7, 1, 2, 4, 5]]);
+  assert.deepEqual([of("virt"), of("study room").length, of("room for 8"), of("library for 8"), of("craigie")], [[5], 6, [7], [7], []]);
 });
 
 test("the list words name every item, roomless ones too", () => {
