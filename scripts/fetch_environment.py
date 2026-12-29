@@ -133,7 +133,8 @@ def main():
     record("air_and_rain", {"read": day("env/varsity_Ozone_0.json"), "northwest": load("air_and_rain")["northwest"],
                             "varsity": {"source": "https://data.calgary.ca/d/g9s5-qhu5", "columns": ["parameter", "year", "mean", "hours"], "rows": live},
                             "rain": {"source": "https://data.calgary.ca/d/d9kv-swk3", "gauge": "channel 5, University, 3740 32 AV NW", "rows": rain()}})
-    gas = [{k.split(" / ")[0]: v for k, v in r.items() if v} for r in table("substances/monitor/greenhouse-gas-reporting-program-ghgrp-facility-greenhouse-gas-ghg-data/"
+    # the file names the people to ask, with their phone and email: not ours to publish
+    gas = [{k.split(" / ")[0]: v for k, v in r.items() if v and "contact" not in k.lower()} for r in table("substances/monitor/greenhouse-gas-reporting-program-ghgrp-facility-greenhouse-gas-ghg-data/"
                                                                             "PDGES-GHGRP-GHGEmissionsGES-2004-Present.csv", "ghgrp", "G10727")]
     gas.sort(key=lambda r: r["Reference Year"], reverse=True)
     air = Counter()
@@ -146,10 +147,10 @@ def main():
     record("power_plant", {"read": day("env/npri.csv"), "sources": {**power["sources"], "gas": GAS, "pollutants": GAS},
                            "electricityColumns": power["electricityColumns"], "electricity": power["electricity"],
                            "greenhouseGas": gas, "airPollutants": [[*k, round(v, 4)] for k, v in sorted(air.items())]})
-    trees = []
+    trees, (w, s, e, n) = [], BOX  # intersects: within_box leaves out the trees that cross the edge
     for y, (dataset, shapes) in city_sets("Tree Canopy", CANOPY).items():
         text = get(f"https://data.calgary.ca/resource/{dataset}.geojson?" + urlencode(
-            {"$where": f"within_box({shapes}, {BOX[3]}, {BOX[0]}, {BOX[1]}, {BOX[2]})", "$limit": 50000}), f"env/canopy_{y}.geojson")
+            {"$where": f"intersects({shapes}, 'POLYGON(({w} {s},{e} {s},{e} {n},{w} {n},{w} {s}))')", "$limit": 50000}), f"env/canopy_{y}.geojson")
         share, hectares = cover(json.loads(text)["features"])
         trees.append({"year": y, "source": f"https://data.calgary.ca/d/{dataset}", "treeCoverPercent": round(share, 1), "boxHectares": round(hectares, 1)})
     record("tree_cover", {"read": day(f"env/canopy_{y}.geojson"), "rows": trees})

@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import sys
 import urllib.error
 from pathlib import Path
@@ -107,3 +108,9 @@ def test_of_a_big_table_only_the_heading_and_the_lines_with_the_word_are_kept(mo
     monkeypatch.setattr(osint_web.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b"id,name\n1,far\n2,ours\n"))
     assert osint_web._open("https://x/t.csv", "x", 0, b"ours") == b"id,name\n2,ours\n"
     assert osint_web._open("https://x/t.csv", "x", 0) == b"id,name\n1,far\n2,ours\n"
+
+
+def test_no_record_publishes_how_to_reach_a_person():
+    """A public file can name the people to ask, with their phone and email, and what is in data/records/ goes on GitHub unread."""
+    records = Path(__file__).resolve().parent.parent / "data" / "records"
+    assert [p.name for p in records.glob("*.json") if re.search(r'[\w.]+@[\w-]+\.\w|"[^"]*contact[^"]*(name|phone|mail)[^"]*":', p.read_text(), re.I)] == []

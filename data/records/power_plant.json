@@ -1,5 +1,5 @@
 {
- "read": "2026-12-21",
+ "read": "2026-12-29",
  "sources": {"electricity": "https://www.aeso.ca/market/market-and-system-reporting/data-requests/hourly-generation-metered-volumes-and-pool-price-and-ail-data-2001-to-july-2025/", "gas": "https://data-donnees.az.ec.gc.ca", "pollutants": "https://data-donnees.az.ec.gc.ca"},
  "electricityColumns": [
   "year",
@@ -40,6 +40,11 @@
   {"GHGRP ID No.": "G10727", "Reference Year": "2012", "Facility Name": "Central Heating and Cooling Plant", "Facility Location": "3550 24th Ave NW Avenue Northwest", "Facility City or District or Municipality": "CALGARY", "Facility Province or Territory": "Alberta", "Facility Postal Code": "T2N1N4", "Latitude": "51.0749", "Longitude": "-114.139", "Facility NPRI ID": "23257", "Facility NAICS Code": "611310", "English Facility NAICS Code Description": "Universities", "French Facility NAICS Code Description": "Universités", "Reporting Company Legal Name": "University of Calgary", "Reporting Company DUNS Number": "0", "CO2 (tonnes)": "73266.65625", "CH4 (tonnes)": "18.717758", "CH4 (tonnes CO2e": "524.097224", "N2O (tonnes)": "1.871776", "N2O (tonnes CO2e": "496.02064", "HFC-134a (tonnes)": "0.5", "HFC-134a (tonnes CO2e": "650", "HFC Total (tonnes CO2e": "650", "Total Emissions (tonnes CO2e)": "74936.77411", "GHGRP Quantification Requirements": "Not applicable / Sans Objet", "Emission Factors": "Applicable", "Engineering Estimates": "Not applicable / Sans Objet", "Mass Balance": "Not applicable / Sans Objet", "Monitoring or Direct Measurement": "Applicable"}
  ],
  "airPollutants": [
+  ["2008", "Carbon monoxide", "tonnes", 31.37],
+  ["2008", "Nitrogen oxides (expressed as nitrogen dioxide)", "tonnes", 37.3],
+  ["2008", "PM10 - Particulate Matter <= 10 Micrometers", "tonnes", 0.709],
+  ["2008", "PM2.5 - Particulate Matter <= 2.5 Micrometers", "tonnes", 0.709],
+  ["2008", "Total particulate matter", "tonnes", 0.709],
   ["2009", "Carbon monoxide", "tonnes", 31.787],
   ["2009", "Nitrogen oxides (expressed as nitrogen dioxide)", "tonnes", 37.842],
   ["2009", "PM10 - Particulate Matter <= 10 Micrometers", "tonnes", 0.719],
