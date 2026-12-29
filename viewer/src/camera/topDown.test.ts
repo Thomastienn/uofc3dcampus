@@ -32,7 +32,7 @@ test("topDown rotates the compass needle in project() without mutating documentE
     const camera = new THREE.PerspectiveCamera(45, 390 / 844, 1, 20000);
     camera.position.set(0, 300, 300);
     const controls = new MapControls(camera, el);
-    const top = topDown(camera, controls, el);
+    const top = topDown(camera, controls, el, false);
 
     let transformWrites = 0, lastTransform = "";
     const needle = {
@@ -81,5 +81,36 @@ test("topDown rotates the compass needle in project() without mutating documentE
   } finally {
     (globalThis as unknown as { document: unknown }).document = prevDoc;
     (globalThis as unknown as { requestAnimationFrame: unknown }).requestAnimationFrame = prevRaf;
+  }
+});
+
+test("the map starts in 2D on a phone and in 3D elsewhere, until the user picks; a link does not remember what it opens", () => {
+  const saved = new Map<string, string>(), was = Object.getOwnPropertyDescriptor(globalThis, "localStorage"), raf = globalThis.requestAnimationFrame;
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => saved.get(k) ?? null, setItem: (k: string, v: string) => void saved.set(k, v) } });
+  globalThis.requestAnimationFrame = () => 0;
+  try {
+    const visit = (phone: boolean) => {
+      const { el } = fakeDom(), camera = new THREE.PerspectiveCamera(45, 1, 1, 20000);
+      camera.position.set(0, 300, 300);
+      return topDown(camera, new MapControls(camera, el), el, phone);
+    };
+    const flat = () => ui.get().topDown;
+    visit(false), assert.ok(!flat());
+    const top = visit(true);
+    assert.ok(flat());
+    top.open(false, false); // a tilted #cam
+    assert.ok(!flat() && !saved.size);
+    visit(true), assert.ok(flat());
+    visit(true).setTopDown(false);
+    visit(true), assert.ok(!flat(), "3D picked on a phone");
+    visit(false).setTopDown(true);
+    const mine = visit(false);
+    assert.ok(flat(), "2D picked on a desktop");
+    mine.open(false, false), assert.ok(flat(), "over a tilted #cam too");
+    mine.open(false, true), assert.ok(!flat(), "?map=3D");
+    visit(false), assert.ok(flat());
+  } finally {
+    was ? Object.defineProperty(globalThis, "localStorage", was) : Reflect.deleteProperty(globalThis, "localStorage");
+    globalThis.requestAnimationFrame = raf;
   }
 });

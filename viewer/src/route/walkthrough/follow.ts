@@ -6,6 +6,7 @@ import * as THREE from "three";
 import type { NavNode } from "../../../../schema/floorplan";
 import { onLocated, type Position } from "../../map/location/gps.ts";
 import { ui, type PoiRef, type View } from "../../ui/store.ts";
+import { THERE } from "../voice/due.ts";
 import type { Track } from "./walk.ts";
 
 const POOR_M = 50; // fixes worse than this say nothing: no snap, no off-route count
@@ -104,6 +105,13 @@ export function gpsFollow(h: FollowHooks) {
   });
 
   return {
+    /** The user walks this route: it starts where they are, or a fix was on it, and none has them at its end yet. Unlike the walk's `live`, still so
+     *  while a new route from them is found. */
+    walking: () => {
+      const from = ui.get().route?.from;
+      if (walk && walk === h.walk() && s !== null && s >= walk.track.cum.at(-1)! - THERE) return false;
+      return !!from && (("kind" in from && from.kind === "here") || (joined && from === start));
+    },
     /** The route ended: the dot goes back to the raw fix. */
     reset: () => ((walk = null), (s = null), h.pin(null)),
   };

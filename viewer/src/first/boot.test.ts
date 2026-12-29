@@ -14,14 +14,18 @@ test("with site storage blocked, start-up reads nothing saved and settings last 
 
 test("the picture of the main campus stays away where the map opens on something else", () => {
   const page = readFileSync(new URL("../../index.html", import.meta.url), "utf8"), [, script] = /(try \{[^]*?\} catch \{\})/.exec(page)!;
-  const plain = (search: string, hash = "", saved = {}) => {
+  /** On a phone, whose picture is the tall one of the flat map, or a desktop, whose is the wide one of the 3D map. */
+  const plain = (phone: boolean, search: string, hash = "", saved = {}) => {
     const dataset = {};
-    new Function("localStorage", "location", "document", script)(saved, { search, hash }, { documentElement: { dataset } });
+    new Function("localStorage", "location", "document", "matchMedia", script)(saved, { search, hash }, { documentElement: { dataset } }, () => ({ matches: phone }));
     return "plain" in dataset;
   };
-  for (const [search, hash, saved] of [["?explore"], ["?year=1970"], ["", "#cam=1,2,3"], ["", "", { campus: "Foothills" }], ["", "", { "campusfinder.topDown": "1" }]] as [string, string?, object?][])
-    assert(plain(search, hash, saved), JSON.stringify([search, hash, saved]));
-  for (const [search, saved] of [["", {}], ["?place=MS 211", {}], ["?quality=low", { campus: "Main campus" }]] as [string, object][]) assert(!plain(search, "", saved), search);
+  const flat = { "campusfinder.topDown": "1" }, tilted = { "campusfinder.topDown": "0" };
+  for (const phone of [true, false]) {
+    for (const [search, hash, saved] of [["?explore"], ["?year=1970"], ["?map=2D"], ["", "#cam=1,2,3"], ["", "", { campus: "Foothills" }], ["", "", phone ? tilted : flat]] as [string, string?, object?][])
+      assert(plain(phone, search, hash, saved), JSON.stringify([phone, search, hash, saved]));
+    for (const [search, saved] of [["", {}], ["?place=MS 211", {}], ["?quality=low", { campus: "Main campus" }], ["", phone ? flat : tilted]] as [string, object][]) assert(!plain(phone, search, "", saved), `${phone} ${search}`);
+  }
 });
 
 test("the page's own search field says what the overlay's does, which takes its place", () => {

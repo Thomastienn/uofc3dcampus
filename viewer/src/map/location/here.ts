@@ -1,11 +1,14 @@
 // "You are here": the blue position dot at the GPS fix (at the dead-reckoned or "I'm here" spot, when there is one), a disc
 // for its accuracy, and the locate-me action.
 import * as THREE from "three";
-import { fakeFix, inBox, located, OFF_CAMPUS, onLocated, position, watchGps, watching, type Box, type Position } from "./gps";
-import { screenRotation, watchHeading } from "./heading";
+import { fakeFix, forget, inBox, located, OFF_CAMPUS, onLocated, position, watchGps, watching, type Box, type Position } from "./gps";
+import { screenRotation, sizeSprite, steady, watchHeading } from "./heading";
+import { stopSensors } from "./sensors";
 import { ui } from "../../ui/store";
 
 const BLUE = "#1d4ed8"; // walker blue (DESIGN.md): position only, never a control
+/** ms between two redraws for the heading beam alone, at least. */
+const BEAM_MS = 100;
 
 /** A fixed-size blue dot with a white ring, like a map app's position dot, so it never grows over the room tags. */
 function blueDot() {
@@ -22,7 +25,7 @@ function blueDot() {
   const map = new THREE.CanvasTexture(dot);
   map.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, sizeAttenuation: false }));
-  s.scale.setScalar(0.018); // of the view height at fov 45: about 20 px across
+  s.onBeforeRender = (_r, _s, camera) => sizeSprite(s, camera, 0.018); // about 20 px across
   s.renderOrder = 11; // over the route line
   return s;
 }
@@ -41,7 +44,7 @@ function beam() {
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, sizeAttenuation: false }));
-  s.scale.setScalar(0.05);
+  s.onBeforeRender = (_r, _s, camera) => sizeSprite(s, camera, 0.05);
   s.renderOrder = 10; // under the dot
   s.visible = false; // until a compass heading comes in
   return s;
@@ -54,6 +57,8 @@ interface Scene {
   redraw: () => void;
   /** Move the camera to look at a point, framing size metres. */
   look: (at: THREE.Vector3, size: number) => void;
+  /** The map turns with the phone (camera/topDown.ts), and redraws as it does. */
+  turning: () => boolean;
 }
 
 /** The dev readout of the raw fix: where it points, and is browser altitude good enough to tell floors apart? */
@@ -102,11 +107,16 @@ export function locator(d: Scene) {
   }
   onLocated(show);
 
-  function turn(deg: number) {
-    if (heading !== null && Math.abs(((deg - heading + 540) % 360) - 180) < 1) return; // under a degree: no new frame
+  const calm = steady((deg) => {
     heading = deg;
     arrow.visible = true;
     if (here.parent) d.redraw();
+  }, BEAM_MS);
+  function turn(deg: number) {
+    if (!d.turning()) return calm.read(deg);
+    calm.reset();
+    heading = deg; // for the frames the map draws as it turns
+    arrow.visible = true;
   }
 
   return {
@@ -144,6 +154,17 @@ export function locator(d: Scene) {
         const p = located();
         if (p?.reckoned) show(p); // no GPS, but an "I'm here" says where the user is: that counts, and clears the message
       });
+    },
+    /** Location off: GPS, compass and motion stop, the dot goes. locate() starts it all again. */
+    off() {
+      stopSensors();
+      forget();
+      calm.reset();
+      heading = null;
+      arrow.visible = centre = false;
+      here.removeFromParent();
+      gps({ on: false, fixed: false, msg: "", raw: "", floor: "", track: "" });
+      d.redraw();
     },
     /** ?dev: put the fix at world x, z (shift-click on the map) to try the app as if standing there. */
     fake(x: number, z: number, floorLevel: number | null) {

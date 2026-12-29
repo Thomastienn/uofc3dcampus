@@ -2,6 +2,7 @@
 // shows the sun's shadows.
 import * as THREE from "three";
 import { offPlans } from "../campus/plan/cut";
+import { zoneUniforms } from "../campus/modes/zoneShader";
 import { cutOut } from "../explore/indoor/carve";
 import { patch } from "../life/hooks";
 import { LAND as UNDER, type terrain } from "../map/ground/terrain";
@@ -20,6 +21,7 @@ export function bareLand(renderer: THREE.WebGLRenderer, scene: THREE.Scene, inva
   shadowCatcher.receiveShadow = true;
   shadowCatcher.name = "shadow catcher";
   scene.add(shadowCatcher);
+  let hills: THREE.Mesh | undefined;
   /** Lay the shadow catcher on the terrain, 0.03 m up like the flat one. */
   function catchOnTerrain({ pos, index, normal }: ReturnType<ReturnType<typeof terrain>["mesh"]>) {
     const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)).setAttribute("normal", new THREE.BufferAttribute(normal, 4, true)).setIndex(new THREE.BufferAttribute(index, 1));
@@ -34,14 +36,14 @@ export function bareLand(renderer: THREE.WebGLRenderer, scene: THREE.Scene, inva
     shadowCatcher.geometry = g;
     // the land as a solid surface just under the map fills (lowest at -0.25), so a gap shows the hillside, not what is under it;
     // drawn after fills (renderOrder 5) so Early-Z skips the ~95% covered by campus fills and buildings
-    const hills = new THREE.Mesh(g, hillsMat);
-    hills.name = "hills"; // life/blades.ts and life/nature/blades/ grow grass on it
+    const mesh = (hills = new THREE.Mesh(g, hillsMat));
+    mesh.name = "hills"; // life/blades.ts and life/nature/blades/ grow grass on it
     // lit (High), it takes the shade the fills take, or a lawn the map does not draw is sunny in a building's shadow
-    hills.onBeforeRender = () => void (hills.receiveShadow = hillsMat.defines?.LIT !== undefined);
-    hills.position.y = UNDER;
-    hills.renderOrder = 5;
-    hills.layers.set(NO_AO); // sits under campus fills and casts no shadow: neither AO nor the shadow map needs its 61k tris
-    ground.add(hills);
+    mesh.onBeforeRender = () => void (mesh.receiveShadow = hillsMat.defines?.LIT !== undefined);
+    mesh.position.y = UNDER;
+    mesh.renderOrder = 5;
+    mesh.layers.set(NO_AO); // sits under campus fills and casts no shadow: neither AO nor the shadow map needs its 61k tris
+    ground.add(mesh);
     invalidate();
   }
 
@@ -69,5 +71,8 @@ export function bareLand(renderer: THREE.WebGLRenderer, scene: THREE.Scene, inva
   land.layers.set(NO_AO); // outer horizon skirt beyond AO's clip box
   ground.add(land);
 
-  return { ground, land, hillsMat, shadowCatcher, catchOnTerrain };
+  /** Before each frame, `flat`: a flat map (camera/flat.ts) shows the far land where the hills would, in the same colour, but for the map mode that colours them by height. */
+  const flatten = (flat: boolean) => void (hills && (hills.visible = !flat || zoneUniforms.cfZone.value === 2));
+
+  return { ground, land, hillsMat, shadowCatcher, catchOnTerrain, flatten };
 }
