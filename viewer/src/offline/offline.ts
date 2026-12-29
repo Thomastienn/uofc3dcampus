@@ -1,12 +1,15 @@
-// The page side of offline use: registers the service worker (sw.ts), tells the UI when a new build waits, when the network
-// drops and what is saved, and saves the whole campus on request.
+// The page side of offline use: registers the service worker (sw.ts), moves the page to a new build by itself (take.ts), tells
+// the UI when the network drops and what is saved, and saves the whole campus on request.
 
 import { ui, type UIState } from "../ui/store";
 import { cacheName, MANIFEST, rest, stats, type Manifest } from "./files";
+import { closed, idle, mayTake } from "./take";
 
 const set = (p: Partial<UIState["offline"]>) => ui.set({ offline: { ...ui.get().offline, ...p } });
 const sw = "serviceWorker" in navigator ? navigator.serviceWorker : null;
 let reg: ServiceWorkerRegistration | undefined;
+/** The page was used since it last came on screen, at `since` (ms after it opened): its own search takes text before this code runs (first/boot.ts). */
+let touched = !!navigator.userActivation?.hasBeenActive, since = 0;
 
 /** The build in use: its manifest and cache, or null before the worker controls the page. */
 async function active(): Promise<{ m: Manifest; cache: Cache; saved: string[] } | null> {
@@ -48,9 +51,6 @@ export async function saveAll() {
   set({ progress: null });
 }
 
-/** Take the waiting build: every open tab reloads into it. */
-export const update = () => reg?.waiting?.postMessage("skipWaiting");
-
 /** ?dev: drop the worker and every saved file, then reload clean. */
 export async function clearAll() {
   await reg?.unregister();
@@ -58,7 +58,31 @@ export async function clearAll() {
   location.reload();
 }
 
-/** loaded: the campus is in. The worker starts after it, as a first visit's install downloads the whole shell over the line the page is loading on. */
+/** Keeps the page on the newest build: looks for one when the page comes or goes and every hour, and reloads into it when mayTake() says so.
+ *  Else the build waits, and is what the next visit opens. */
+function keepNew(r: ServiceWorkerRegistration) {
+  const HOUR = 3600_000;
+  let looked = Date.now();
+  const take = () => {
+    if (!r.waiting || !sw!.controller || !mayTake({ hidden: document.hidden, idle: idle(history.state?.layers, ui.get()), touched, shown: performance.now() - since, opened: since === 0 })) return;
+    if (document.hidden && (touched || since)) history.replaceState(history.state, "", closed(location.href));
+    r.waiting.postMessage("skipWaiting");
+  };
+  const look = () => {
+    if (Date.now() - looked < HOUR) return;
+    looked = Date.now();
+    r.update().catch(() => {}); // no network: asked again in an hour
+  };
+  const watch = () => r.installing?.addEventListener("statechange", take);
+  watch();
+  r.addEventListener("updatefound", watch);
+  document.addEventListener("visibilitychange", () => (take(), look()));
+  setInterval(look, HOUR);
+  take();
+}
+
+/** loaded: the campus is in. A first visit's worker starts after it, as its install downloads the whole shell over the line the page is loading
+ *  on. A later visit loads from the cache, so it looks for a new build at once, and mostly has it before the map shows. */
 export function startOffline(loaded: Promise<unknown>) {
   const net = () => (set({ online: navigator.onLine }), refresh());
   addEventListener("online", net);
@@ -67,13 +91,17 @@ export function startOffline(loaded: Promise<unknown>) {
   // the dev server serves source, not a build: nothing to cache
   if (!sw || import.meta.env.DEV) return;
   performance.setResourceTimingBufferSize(5000); // the first visit's fetches, saved once the worker takes over
-  const first = !sw.controller;
-  sw.addEventListener("controllerchange", () => (first ? saveLoaded() : location.reload()));
-  void loaded.then(() => sw.register("/sw.js")).then((r) => {
+  let first = !sw.controller;
+  sw.addEventListener("controllerchange", () => {
+    if (!first) return location.reload(); // at once, even if just touched: the old build's files are gone, so a panel not opened yet would not open
+    first = false;
+    void saveLoaded();
+  });
+  for (const e of ["pointerdown", "keydown", "wheel"]) addEventListener(e, () => (touched = true), { capture: true, passive: true });
+  document.addEventListener("visibilitychange", () => document.hidden || ((touched = false), (since = performance.now())));
+  void (first ? loaded : Promise.resolve()).then(() => sw.register("/sw.js")).then((r) => {
     reg = r;
-    const waiting = () => r.waiting && sw.controller && set({ update: true });
-    waiting();
-    r.addEventListener("updatefound", () => r.installing?.addEventListener("statechange", waiting));
+    keepNew(r);
     refresh();
     setTimeout(() => void saveRest().catch(() => {}), 30_000); // after what the visitor came for; stopped, it goes on at the next visit
   }, (e) => console.warn("offline: no service worker", e));

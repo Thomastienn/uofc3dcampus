@@ -1,5 +1,5 @@
 // The service worker (built to /sw.js by bake/offline.ts): serves this build's files from one cache, saving each the first
-// time the app fetches it. A new build installs beside the old one and takes over only when the page reloads, so a page
+// time the app fetches it. A new build installs beside the old one and takes over only when the page reloads (take.ts says when), so a page
 // never mixes two builds, and an offline user keeps the old build whole until the new one is fully saved.
 
 import { cacheName, carryOver, kept, MANIFEST, pageFile, PREFIX, shell, type Manifest } from "./files";
@@ -8,7 +8,7 @@ declare const __VERSION__: string;
 // typed by hand: the webworker lib clashes with the DOM lib the rest of src checks against
 interface Waits extends Event { waitUntil(p: Promise<unknown>): void }
 interface Fetching extends Waits { request: Request; respondWith(r: Promise<Response>): void }
-const sw = self as unknown as { addEventListener(t: string, f: (e: Fetching & MessageEvent) => void): void; skipWaiting(): Promise<void>; clients: { claim(): Promise<void> } };
+const sw = self as unknown as { addEventListener(t: string, f: (e: Fetching & MessageEvent) => void): void; skipWaiting(): Promise<void>; clients: { claim(): Promise<void>; matchAll(o: { type: "window"; includeUncontrolled: true }): Promise<unknown[]> } };
 
 const CACHE = cacheName(__VERSION__);
 // "/" not "/index.html": the host redirects that, and a page cannot open from a redirected response
@@ -55,8 +55,9 @@ sw.addEventListener("activate", (e) => e.waitUntil((async () => {
   await sw.clients.claim();
 })()));
 
-// the page's Reload on "A new version is ready"
-sw.addEventListener("message", (e) => e.data === "skipWaiting" && sw.skipWaiting());
+// a page asks when a reload costs it nothing (offline.ts keepNew). Every open tab reloads, and the others may be in use.
+// shortcut: with two tabs open the new build waits for one of them to close; ask every tab if people keep several open
+sw.addEventListener("message", (e) => e.data === "skipWaiting" && e.waitUntil(sw.clients.matchAll({ type: "window", includeUncontrolled: true }).then((tabs) => (tabs.length < 2 ? sw.skipWaiting() : undefined))));
 
 sw.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
