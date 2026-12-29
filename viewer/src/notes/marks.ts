@@ -1,9 +1,9 @@
-// The notes people left, on the map: a small slip of paper at each place that has one, and the words of the one nearest the middle over its slip.
+// The notes people left, on the map close up: a small slip of paper at each place that has one, and the words of the one nearest the middle over its slip.
 // While the list of what's on is open its events are pinned instead. Its own chunk, loaded once the map is up (main.ts). Settings, Labels takes the notes off.
 import * as THREE from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { CampusScene } from "../campus/scene";
-import type { Tags } from "../campus/tags";
+import { ROOM_NEAR, type Tags } from "../campus/tags";
 import { soon } from "../events/soon";
 import type { Stage } from "../stage";
 import { isSpot, ui } from "../ui/store";
@@ -39,6 +39,7 @@ export function noteMarks(st: Stage, campus: CampusScene, tags: Tags) {
     opens.set(el, open);
     const o = new CSS2DObject(el);
     o.position.copy(at);
+    o.userData.near = kind === "event" ? Infinity : ROOM_NEAR;
     marks.add(o);
     return o;
   }
@@ -47,9 +48,10 @@ export function noteMarks(st: Stage, campus: CampusScene, tags: Tags) {
     return at ? [{ at, text, open }] : [];
   };
   let slips: Mark[] = [], said: { of: Mark; o: CSS2DObject } | undefined;
+  const within = (at: THREE.Vector3, near: number) => st.camera.position.distanceTo(at) < near;
   /** Reads out the note nearest the middle of the map. Where its words would cover another tag they stay hidden, and its slip alone shows. */
   function say() {
-    const off = (m: Mark) => { const p = m.at.clone().project(st.camera); return p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1 ? Infinity : Math.hypot(p.x, p.y); };
+    const off = (m: Mark) => { if (!within(m.at, ROOM_NEAR)) return Infinity; const p = m.at.clone().project(st.camera); return p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1 ? Infinity : Math.hypot(p.x, p.y); };
     const [near] = slips.map((m) => ({ m, d: off(m) })).filter(({ d }) => d < Infinity).sort((a, b) => a.d - b.d);
     if (near?.m === said?.of) return;
     if (said) marks.remove(said.o);
@@ -86,6 +88,8 @@ export function noteMarks(st: Stage, campus: CampusScene, tags: Tags) {
   changed();
   void notes.load();
   return {
+    /** Notes show as near as rooms do: from afar they are clutter. Events stay, as their list is open. Call before labels are drawn. */
+    frame() { for (const o of marks.children) o.visible = within(o.position, o.userData.near); },
     /** A click on a mark opens its place's card at its notes, or its event's. Whether it was on one. */
     click(e: MouseEvent): boolean {
       const el = document.elementFromPoint(e.clientX, e.clientY)?.closest(".tag.left"), open = el && opens.get(el);
