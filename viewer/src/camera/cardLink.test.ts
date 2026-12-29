@@ -6,7 +6,7 @@ test("a card's link opens the same card, whatever its name holds", () => {
   const links: CardLink[] = [
     { card: "course", id: "CPSC 331" }, { card: "award", id: "node/12" }, { card: "person", id: "profiles.ucalgary.ca/ann-lee" },
     { card: "degree", id: "ACSC-BSC" }, { card: "degree", id: "ACSC-BSC", plan: "Co-op & internship" },
-    { card: "event", id: "Q&A: what's next? 100%", at: 1798570800000 },
+    { card: "event", id: "Q&A: what's next? 100%", at: 1798570800000 }, { card: "event", id: "Bake Sale", at: 1800025200000, by: "Science & Co" },
     { card: "list", id: "events" }, { card: "list", id: "clubs", q: "chess + go" }, { card: "list", id: "dates", kind: "exams" },
   ];
   for (const l of links) assert.deepEqual(readCard(cardQuery(l)), l);

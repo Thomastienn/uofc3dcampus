@@ -5,6 +5,7 @@ import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
+import { cardQuery } from "../camera/cardLink";
 import { Sources } from "../campus/facts/Sources";
 import { readOn } from "../campus/facts/sources";
 import { loadCourses, type CourseIndex } from "../courses/courses";
@@ -39,7 +40,7 @@ export function AwardCard({ award: a, file, today, onBack, onClose }: { award: A
   return (
     <VStack gap={4}>
       <VStack gap={3} data-peek="open">
-        <Header title={a.name} sub={[a.value, a.type?.join(", ")].filter(Boolean).join(" · ")} back={onBack} onClose={onClose} />
+        <Header title={a.name} sub={[a.value, a.type?.join(", ")].filter(Boolean).join(" · ")} share={cardQuery({ card: "award", id: a.id })} back={onBack} onClose={onClose} />
         <Apply a={a} file={file} today={today} />
       </VStack>
       {a.about && <VStack gap={2}>{a.about.map((x, i) => <Text key={i}>{x}</Text>)}</VStack>}

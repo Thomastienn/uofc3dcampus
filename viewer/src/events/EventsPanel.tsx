@@ -7,6 +7,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { CalendarDays } from "lucide-react";
 import { useEffect, useState } from "react";
+import { cardQuery } from "../camera/cardLink";
 import { Disc } from "../ui/card/Disc";
 import { Header, size } from "../ui/Header";
 import { clock, readWeek } from "./around";
@@ -34,7 +35,7 @@ export function EventsPanel({ allFound, onClose, onOpen }: { allFound: boolean; 
   const shown = parts.filter(([, es]) => es.length);
   return (
     <VStack gap={4}>
-      <Header title="What’s on" sub="Public events by clubs and the university" onClose={onClose} />
+      <Header title="What’s on" sub="Public events by clubs and the university" share={cardQuery({ card: "list", id: "events" })} onClose={onClose} />
       {!week ? <Text color="secondary" data-peek="open">Loading…</Text>
         : !shown.length ? <Text color="secondary" data-peek="open">{week === "failed" ? "Events could not be loaded. Try again later." : "Nothing is listed yet."}</Text>
         : shown.map(([title, es], i) => (

@@ -5,13 +5,14 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { BriefcaseBusiness, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
+import { cardQuery } from "../camera/cardLink";
 import { Sources } from "../campus/facts/Sources";
 import { roomOf } from "../findings/OfficeLine";
 import { ActionRow } from "../ui/card/ActionRow";
 import { Fold } from "../ui/card/Fold";
 import { Header } from "../ui/Header";
 import { actions, ui } from "../ui/store";
-import { loadStaff, officeText, staffSources, type Person, type StaffFile } from "./staff";
+import { loadStaff, officeText, personId, staffSources, type Person, type StaffFile } from "./staff";
 
 const Row = ({ icon: Icon, children }: { icon: typeof Mail; children: React.ReactNode }) => (
   <HStack gap={2} vAlign="start"><Icon size={16} aria-hidden className="ui-fact-icon" /><VStack gap={0}>{children}</VStack></HStack>
@@ -28,7 +29,7 @@ export function StaffPanel({ person: p, onClose }: { person: Person; onClose: ()
   return (
     <VStack gap={4}>
       <VStack gap={3} data-peek="open">
-        <Header title={p.name} sub={[p.jobs[0].title, p.jobs[0].unit].filter(Boolean).join(", ")} onClose={onClose} />
+        <Header title={p.name} sub={[p.jobs[0].title, p.jobs[0].unit].filter(Boolean).join(", ")} share={cardQuery({ card: "person", id: personId(p) })} onClose={onClose} />
         <ActionRow actions={[
           ...(p.offices ?? []).map((o, _, all) => ({ label: all.length > 1 ? officeText(o) : "Show on map", icon: MapPin, hint: `Show ${officeText(o)} on the map`, onClick: () => show(o) })),
           !!p.email && { label: "Email", icon: Mail, href: `mailto:${p.email}` },

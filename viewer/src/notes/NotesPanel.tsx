@@ -3,6 +3,7 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { cardQuery } from "../camera/cardLink";
 import { Header } from "../ui/Header";
 import { isSpot, spotName } from "../ui/store";
 import { find, type Where } from "./find";
@@ -25,7 +26,7 @@ export function NotesPanel({ allFound, onClose }: { allFound: boolean; onClose: 
   const listed = where && all.filter((x) => where.has(x.place));
   return (
     <VStack gap={3}>
-      <Header title="Notes" sub="Open any place to leave one" onClose={onClose} />
+      <Header title="Notes" sub="Open any place to leave one" share={cardQuery({ card: "list", id: "notes" })} onClose={onClose} />
       {!listed ? <Text color="secondary" data-peek="open">{n.failed ? "Could not load the notes." : "Loading…"}</Text>
         : listed.length ? (
           <List density="compact" edge="flush" hasDividers>

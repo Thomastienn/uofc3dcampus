@@ -9,13 +9,14 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Clock, ExternalLink, MapPin, Navigation, Ticket, type LucideIcon } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
+import { cardQuery } from "../camera/cardLink";
 import { Sources } from "../campus/facts/Sources";
 import { readOn } from "../campus/facts/sources";
 import { ActionRow } from "../ui/card/ActionRow";
 import { Disc } from "../ui/card/Disc";
 import { Header } from "../ui/Header";
 import { actions, spotName, type Building, type Spot } from "../ui/store";
-import { dayOf, placeText, timeText, type Listed } from "./events";
+import { dayOf, onDate, placeText, timeText, type Listed } from "./events";
 import { FEEDS } from "./feeds";
 import { locate, same } from "./locate";
 
@@ -27,16 +28,16 @@ const Fact = ({ icon, say, children }: { icon: LucideIcon; say: string; children
   </HStack>
 );
 
-/** onDirections: none while a route is on, where Show on map offers routing there instead. onOpen: another of its dates. */
-export function EventPanel({ event: e, onClose, onOpen, onDirections }: { event: Listed; onClose: () => void; onOpen: (e: Listed) => void; onDirections?: (to: Spot | Building) => void }) {
-  const at = useMemo(() => locate(e.where), [e]), feed = FEEDS.find((f) => f.id === e.feed)!, now = Date.now();
+/** onDirections: none while a route is on, where Show on map offers routing there instead. onOpen: another of its dates. allFound: search has every room, so where it is can be told. */
+export function EventPanel({ event: e, allFound, onClose, onOpen, onDirections }: { event: Listed; allFound: boolean; onClose: () => void; onOpen: (e: Listed) => void; onDirections?: (to: Spot | Building) => void }) {
+  const at = useMemo(() => locate(e.where), [e, allFound]), feed = FEEDS.find((f) => f.id === e.feed)!, now = Date.now();
   const show = (to: Spot | Building) => ("floors" in to ? actions.selectBuilding(to.id) : actions.pickRoom(to), onClose());
   const offer = e.price && e.price !== "Free" && !(e.where.kind === "other" && e.where.off) ? feed.offer : undefined;
   const onMap = at && ("floors" in at.to ? at.to.name : spotName(at.to));
   return (
     <VStack gap={4}>
       <VStack gap={4} data-peek="open">
-        <Header title={e.title} sub={e.host} onClose={onClose} />
+        <Header title={e.title} sub={e.host} share={cardQuery({ card: "event", id: e.title, at: e.start, by: e.host })} onClose={onClose} />
         <VStack gap={3}>
           <Fact icon={Clock} say={timeText(e, now)}>
             {e.missing === "time" && <Text color="secondary">Only the dates are given. A run of several days may have days with no show, so check before you go.</Text>}
@@ -66,7 +67,7 @@ export function EventPanel({ event: e, onClose, onOpen, onDirections }: { event:
           <List density="compact" edge="flush">
             {e.later.map((x, i) => (
               <ListItem key={i} label={<Text hasTabularNumbers>{timeText(x, now)}</Text>} description={placeText(x)}
-                onClick={() => onOpen({ ...x, later: [{ ...e, later: [] }, ...e.later.filter((y) => y !== x)].sort((a, b) => a.start - b.start) })} />
+                onClick={() => onOpen(onDate(e, x))} />
             ))}
           </List>
         </VStack>
