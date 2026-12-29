@@ -35,6 +35,15 @@ test("the stair stands on the lower floor, away from its door; the top floor has
   assert.deepEqual(wells.get("F2/s")!.map((p) => [p.kind, p.treads]), [["steps", 11], ["steps", 11]]);
 });
 
+test("a flight climbed twice lies once on the top floor", () => {
+  const short = (id: string) => { const f = floor(id, true); f.features[0].shapeIds = lines.filter((_, i) => i % 11 < 8).map((l) => l.id); return f; };
+  const g = graph(["F1", "F2"], [["F1/s", "F2/s"]]);
+  g.nodes.find((n) => n.id === "F2/d")!.point = [101.5, 6];
+  const wells = stairWells([short("F1"), short("F2")], { F1: at, F2: at }, g);
+  assert.equal(wells.get("F1/s")![0].runs!.length, 3);
+  assert.equal(wells.get("F2/s")!.length, 2);
+});
+
 test("a stair is come to by its doors, guessed ones too, but not by the guessed door of a room beside it", () => {
   const g = graph(["F1"], []), beside = (id: string, z: number, kind: string, guess?: true) => {
     g.nodes.push({ ...node(`F1/${id}`, "F1", "door", [103, z]), guess } as never, node(`F1/${id}r`, "F1", kind, [105, z]) as never);

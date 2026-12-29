@@ -54,7 +54,7 @@ export function stairWells(floors: Floor[], at: Record<string, Xform>, graph: Na
     const w = wells.get(id)!, above = wells.get(w.up!)!;
     if (!c.run.length || !w.poly.length) continue;
     out.set(id, [stairProp(w, c)]);
-    if (!above.up && above.poly.length) out.set(above.id, c.run.filter((f) => inside([f.x, f.z], above.poly)).map((f) => prop("steps", f, { treads: f.n })));
+    if (!above.up && above.poly.length) out.set(above.id, c.run.filter((f, i) => inside([f.x, f.z], above.poly) && !c.run.slice(0, i).some((g) => g.x === f.x && g.z === f.z)).map((f) => prop("steps", f, { treads: f.n })));
   }
   return out;
 }
