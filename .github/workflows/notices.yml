@@ -2,7 +2,8 @@ name: Building hours and announcements
 # Campus Security's hours list, the university's announcements and the student clubs, on the branch data/notices: the app's server copies the file from there
 on:
   schedule:
-    - cron: "41 */3 * * *"
+    # GitHub ran 2 to 4 of 8 runs a day when this was every 3 hours
+    - cron: "41 * * * *"
   workflow_dispatch:
 permissions: {}
 # a run that is late waits for the one before it, never beside it

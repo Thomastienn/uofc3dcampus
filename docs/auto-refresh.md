@@ -5,8 +5,8 @@ Nobody has to do anything. `.github/workflows/refresh.yml` runs three groups, ea
 | Group | When | What |
 |---|---|---|
 | `daily` | every day, tried twice | terms, courses, seats, bookable rooms, building hours, transit, the busy map |
-| `map` | Tuesdays | the pages people copied facts out of (below), OpenStreetMap, the university's map layers, places, parking, the City's trees and lamps, and the public records (`data/records/`, `data/awards.json`): permits and building projects monthly; safety lists, licences, traffic, weather, air and statistics every 3 months; research money, hard ground and satellite greenness twice a year |
-| `slow` | the 3rd of the month | staff, student awards |
+| `map` | Tuesdays, tried again on Fridays | the pages people copied facts out of (below), OpenStreetMap, the university's map layers, places, parking, the City's trees and lamps, and the public records (`data/records/`, `data/awards.json`): permits and building projects monthly; safety lists, licences, traffic, weather, air and statistics every 3 months; research money and hard ground twice a year; satellite greenness, made from summer pictures, once a year |
+| `slow` | the 3rd of the month, tried again on the 13th and 23rd | staff, student awards |
 
 `viewer/bake/due.ts` is the list of sources: how old each may get and how it is read. A run:
 
@@ -17,7 +17,7 @@ Nobody has to do anything. `.github/workflows/refresh.yml` runs three groups, ea
 
 A push to `main` that passes CI is deployed the same way. `origin/main` moves on its own: run `git pull` before you merge or push.
 
-The site's server reads the rest by itself: events, university dates, library hours and rooms, recreation, warnings, closed areas. `notices.yml` reads hours, announcements and clubs every 3 hours.
+The site's server reads the rest by itself: events, university dates, library hours and rooms, recreation, warnings, closed areas. `notices.yml` reads hours, announcements and clubs every hour. GitHub runs only some of these on time: expect a few hours between two.
 
 ## Facts a person copied off a page
 

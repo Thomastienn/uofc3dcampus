@@ -120,7 +120,7 @@ export const SOURCES: Source[] = [
   { id: "awards", group: "map", files: ["awards.json"], days: 180, run: ["python3 scripts/fetch_awards.py"], minutes: 15 },
   { id: "nserc", group: "map", files: ["records/nserc_ucalgary.json"], days: 180, run: (_, today) => [`python3 scripts/fetch_nserc.py ${asked("nserc", today)}`], minutes: 90 },
   { id: "hard_surface", group: "map", files: ["records/campus_parcels.json", "records/city_impervious.json"], days: 180, run: ["python3 scripts/fetch_hard_surface.py"], minutes: 30 },
-  { id: "landsat", group: "map", files: ["records/landsat_greenness.json"], days: 180, run: ["python3 scripts/fetch_landsat.py"], minutes: 100 },
+  { id: "landsat", group: "map", files: ["records/landsat_greenness.json"], days: 365, run: ["python3 scripts/fetch_landsat.py"], minutes: 100 },
 
   { id: "facilities", group: "slow", files: ["facilities.json"], days: 90, run: ["python3 scripts/fetch_facilities.py"], minutes: 15 },
   { id: "student_awards", group: "slow", files: ["student_awards.json"], days: 90, run: ["python3 scripts/fetch_student_awards.py"], minutes: 120 },

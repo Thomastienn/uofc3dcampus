@@ -2,11 +2,11 @@ name: Refresh the data
 # Reads again what is due (viewer/bake/due.ts), tests it, merges it into main and deploys it. docs/auto-refresh.md
 on:
   schedule:
-    # GitHub delays or drops scheduled runs: the later one of a day finds nothing due when the first one worked
+    # GitHub delays scheduled runs for hours and drops many, so each group has more tries than it needs: one with nothing due ends there
     - cron: "23 9 * * *" # daily, 3:23 in Calgary in winter
     - cron: "23 15 * * *" # daily
-    - cron: "53 10 * * 2" # map
-    - cron: "53 5 3 * *" # slow
+    - cron: "53 10 * * 2,5" # map
+    - cron: "53 5 3,13,23 * *" # slow
   workflow_dispatch:
     inputs:
       group:
@@ -15,7 +15,7 @@ on:
         required: true
 permissions: {}
 concurrency:
-  group: refresh-${{ inputs.group || github.event.schedule == '53 10 * * 2' && 'map' || github.event.schedule == '53 5 3 * *' && 'slow' || 'daily' }}
+  group: refresh-${{ inputs.group || github.event.schedule == '53 10 * * 2,5' && 'map' || github.event.schedule == '53 5 3,13,23 * *' && 'slow' || 'daily' }}
 jobs:
   fetch:
     name: Read the sources
@@ -26,7 +26,7 @@ jobs:
     permissions:
       contents: write
     env:
-      GROUP: ${{ inputs.group || github.event.schedule == '53 10 * * 2' && 'map' || github.event.schedule == '53 5 3 * *' && 'slow' || 'daily' }}
+      GROUP: ${{ inputs.group || github.event.schedule == '53 10 * * 2,5' && 'map' || github.event.schedule == '53 5 3,13,23 * *' && 'slow' || 'daily' }}
     outputs:
       group: ${{ env.GROUP }}
       sha: ${{ steps.commit.outputs.sha }}
