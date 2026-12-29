@@ -30,8 +30,8 @@ const CHOICES = [...PRESETS, { id: "custom", label: "Custom" }].map(({ id, label
 /** An option's name at the start, its control at the row's end. */
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
   <HStack gap={3} vAlign="center" hAlign="between">
-    <Text weight="semibold">{label}</Text>
-    <StackItem className="ui-option">{children}</StackItem>
+    <Text weight="semibold" style={{ flexShrink: 0 }}>{label}</Text>
+    <StackItem className="ui-option ui-tight">{children}</StackItem>
   </HStack>
 );
 
@@ -61,6 +61,7 @@ export function RouteOptions({ s }: { s: UIState }) {
         <VStack gap={1}>
           <Row label="Preference">
             <Selector label="Route preference" isLabelHidden width="100%" size={size} value={preset} options={CHOICES}
+              renderOption={(o) => <VStack paddingBlock={1} className="ui-choice"><Text>{o.label}</Text><Text type="supporting" color="secondary">{o.description}</Text></VStack>} // Astryx cuts a description at one line
               onChange={(v) => {
                 setCustom(v === "custom");
                 if (v === "custom") return;

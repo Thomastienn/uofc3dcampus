@@ -27,6 +27,7 @@ import { Caveats, Note, Warnings } from "./Notes";
 import { lookOf, metres, Steps, useWalk, type Walk } from "./Steps";
 import { leftOf } from "./walk";
 import { Answer } from "./WayStrip";
+import "../route.css";
 
 /** How the mouse moves each view; a finger finds out by itself. */
 const VIEW_HINT: Partial<Record<View, string>> = {
@@ -61,7 +62,7 @@ export function WalkCard({ s, live, onOpen, onLeave, onAddStop }: { s: UIState; 
       </VStack>
       <VStack gap={2} data-peek="open">
         <HStack gap={2} vAlign="center">
-          <StackItem size="fill">
+          <StackItem size="fill" className="ui-tight">
             {/* always there, on or off: the switch would be drawn anew without it and lose the focus */}
             <Tooltip content={hint} isEnabled={!!hint}>
               <SegmentedControl size={size} label="View" layout="fill" value={w.view} onChange={(v) => actions.setView(v as View)}>
@@ -106,7 +107,7 @@ function Next({ s, w, live }: { s: UIState; w: Walk; live: boolean }) {
             {left.arrived ? (r.loop ? "Back at the start" : spotName(r.to)) : <>
               <Text color="primary" weight="semibold">{off > 0 ? `In ${off} m` : "Now"}</Text>
               {` · ${w.here.b ? `${w.here.b} Floor ${w.here.level}` : "Outside"}`}
-              {!live && ` · ${minutes(left.meters, s.pace, left.seconds)} min left`}
+              {!live && <>{" · "}<span style={{ whiteSpace: "nowrap" }}>{`${minutes(left.meters, s.pace, left.seconds)} min left`}</span></>}
             </>}
           </Text>
         </VStack>

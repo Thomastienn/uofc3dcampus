@@ -137,7 +137,7 @@ const tour = (r: NonNullable<UIState["route"]>, stops: Spot[], listed = r.listed
 function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
   return (
     <Fold defaultIsOpen={false} icon={MapPin} title={`${r.stops.length} stops`} hint={fit(r.stops.map(spotName))}>
-      <VStack gap={2}>
+      <VStack gap={2} paddingBlock={2}>
         <List density="compact">
           {r.stops.map((x, k) => (
             <ListItem key={`${k} ${spotName(x)}`} label={spotName(x)} startContent={<Text color="secondary" hasTabularNumbers>{k + 1}</Text>}

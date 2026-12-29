@@ -43,7 +43,7 @@
     display: none;
   }
 }
-@container (max-width: 4.25rem) {
+@container (max-width: 3.75rem) {
   .ui-way-say > span {
     display: none;
   }
@@ -64,9 +64,13 @@
   flex: 0 1 13rem;
   min-width: 0;
 }
-/* "Normal" whole in a third of it */
-.ui-option .astryx-segmented-control-item {
-  padding-inline: var(--spacing-1);
+/* three segments in little room: their words stay whole ("Normal", "Follow") */
+.ui-tight .astryx-segmented-control-item {
+  padding-inline: 0;
+}
+/* a preference in its list: wider than its control, so what it does takes two lines */
+.ui-choice {
+  width: min(18rem, 70vw);
 }
 /* a warning: read before the time */
 .ui-warn {
