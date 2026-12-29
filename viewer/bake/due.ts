@@ -118,7 +118,7 @@ export const SOURCES: Source[] = [
   { id: "university_numbers", group: "map", files: ["records/university_numbers.json"], days: 90, run: ["python3 scripts/fetch_university_numbers.py"], minutes: 20 },
   { id: "research_totals", group: "map", files: ["records/openalex_ucalgary.json", "records/canada_research_chairs.json"], days: 90, run: (_, today) => [`python3 scripts/fetch_research_totals.py ${asked("research", today)}`], minutes: 10 },
   { id: "awards", group: "map", files: ["awards.json"], days: 180, run: ["python3 scripts/fetch_awards.py"], minutes: 15 },
-  { id: "nserc", group: "map", files: ["records/nserc_ucalgary.json"], days: 180, run: (_, today) => [`python3 scripts/fetch_nserc.py ${asked("nserc", today)}`], minutes: 60 },
+  { id: "nserc", group: "map", files: ["records/nserc_ucalgary.json"], days: 180, run: (_, today) => [`python3 scripts/fetch_nserc.py ${asked("nserc", today)}`], minutes: 90 },
   { id: "hard_surface", group: "map", files: ["records/campus_parcels.json", "records/city_impervious.json"], days: 180, run: ["python3 scripts/fetch_hard_surface.py"], minutes: 30 },
   { id: "landsat", group: "map", files: ["records/landsat_greenness.json"], days: 180, run: ["python3 scripts/fetch_landsat.py"], minutes: 100 },
 
