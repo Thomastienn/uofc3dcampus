@@ -90,14 +90,14 @@ export function App() {
   /** Someone of the staff directory picked in search, the same way. */
   const [person, setPerson] = useState<Person | null>(null);
   /** How busy campus is, opened from its chip over whatever is open, or from the map mode's legend; a course picked in it shows over it. */
-  const { open: pulse } = useSyncExternalStore(busy.subscribe, busy.get), setPulse = busy.show;
+  const { open: pulse, picked: hour } = useSyncExternalStore(busy.subscribe, busy.get), setPulse = busy.show;
   /** A degree picked in search, the same way, and the plan and year shown in it; a course picked in it shows over it, and Directions from that course over both. */
   const [chosen, setDegree] = useState<OpenDegree | null>(null), degree = dirTo ? null : chosen;
   /** The university's dates, opened the same way, and the kind shown; or its notices; or the student clubs, and what they are searched for; or what's on, an event picked in it showing over it; or the latest notes; or the programs, the awards and what they are searched for, or co-op and internships; or every course, the rooms to book, or the staff directory. */
   const [listing, setDates] = useState<Listing | null>(null), dates = dirTo ? null : listing;
   /** These close when a place opens; Back from the place opens them again (cameFrom.ts). */
-  const comeBack = useCameFrom(s, !!s.route, opened || picked || person || pulse || chosen || listing ? { opened, picked, person, pulse, chosen, listing } : null,
-    (c) => (setCourse(c?.opened ?? null), setPicked(c?.picked ?? null), setPerson(c?.person ?? null), setPulse(!!c?.pulse), setDegree(c?.chosen ?? null), setDates(c?.listing ?? null)));
+  const comeBack = useCameFrom(s, !!s.route, opened || picked || person || pulse || chosen || listing ? { opened, picked, person, pulse, hour, chosen, listing } : null,
+    (c) => (setCourse(c?.opened ?? null), setPicked(c?.picked ?? null), setPerson(c?.person ?? null), setPulse(!!c?.pulse), c?.pulse && busy.pick(c.hour), setDegree(c?.chosen ?? null), setDates(c?.listing ?? null)));
   /** Campus in numbers, opened from its chip under the search field, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
   const [numbers, setNumbers] = useState(false);
   useEffect(() => setNumbers(false), [s.place, s.building?.id, !s.route, s.shown]);

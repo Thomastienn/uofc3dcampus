@@ -93,7 +93,7 @@ export function selection(st: Stage, campus: CampusScene, { cam, framing, frame,
     const f = p.floorId ? campus.floor(p.floorId) : undefined; // an indoor place (water point) shows its floor
     select(f ? campus.buildingOf(f.id)!.id : null, false);
     if (f) showFloor(f.id);
-    ui.set({ place: p });
+    ui.set({ place: { ...p } }); // a new one each time, as a room's: picked again from a card over it, the card gives way
     const y = f ? campus.y(f) : st.y(p.x, p.z);
     if (f) tags.pin(p, p.name, f.group, p.x, 1.5, p.z);
     else tags.pin(p, p.name, scene, p.x, y + 9, p.z); // high, clear of the models

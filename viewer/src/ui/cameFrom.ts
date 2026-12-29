@@ -37,9 +37,9 @@ export function useCameFrom<Cards>({ place, shown, building }: Selected, routed:
   return from && leadsBack(from, now) ? () => {
     const { before } = from;
     ours.current = true;
-    show(from.cards);
-    setFrom(from.outer);
     if (before.shown?.q !== shown?.q) before.shown ? actions.showAll(before.shown.q, before.shown.guess) : actions.clearShown();
     before.place ? actions.pickRoom(before.place) : actions.selectBuilding(before.building?.id ?? null);
+    show(from.cards); // after the picks: How busy notes what is picked as it opens (courses/pulse/live.ts)
+    setFrom(from.outer);
   } : undefined;
 }
