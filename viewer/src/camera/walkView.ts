@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { ModeHandler } from "./camera";
+import { flat } from "./flat";
 import { chase, turnToward, type Track } from "../route/walkthrough/walk";
 import { ui } from "../ui/store";
 
@@ -55,6 +56,7 @@ export function routeViews(camera: THREE.PerspectiveCamera, walker: () => Walker
     yaw = turnToward(yaw, w.yaw + w.turn, k);
     at.lerp(eye.set(x, y, z), k);
     const from = ui.get().topDown ? ABOVE : FOLLOW, c = chase(at.toArray(), yaw, from.back * zoom, from.up * zoom, from.ahead * zoom);
+    flat.walker = c.at[1];
     if (camera.position.distanceToSquared(eye.set(...c.eye)) < 1e-6) return;
     camera.position.copy(eye);
     camera.lookAt(...c.at);

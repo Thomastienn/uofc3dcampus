@@ -3,8 +3,9 @@
 // fog, prop detail) works as in 3D.
 import * as THREE from "three";
 
-/** t: how flat, 0 perspective to 1 orthographic; d: the distance (m) at which both show the same size. Set by topDown.ts. */
-export const flat = { t: 0, d: 1 };
+/** t: how flat, 0 perspective to 1 orthographic; d: the distance (m) at which both show the same size. Set by topDown.ts.
+ *  walker: the world height follow view looks at, set by walkView.ts. */
+export const flat = { t: 0, d: 1, walker: 0 };
 
 /** Straight down, t is a hair under 1 (topDown.ts TOP). Short of it by this much no wall is a pixel wide yet, and the last frame of an ease counts. */
 const SETTLED = 0.9999;

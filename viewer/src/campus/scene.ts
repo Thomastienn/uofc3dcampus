@@ -126,7 +126,7 @@ export function campusScene(ground: (x: number, z: number) => number) {
         o.visible = false;
       };
       const tops = new Map([...also].flatMap(([b, o]) => (o ? [[b, o] as const] : [])));
-      if (current && f) tops.set(current, f);
+      if (current) f ? tops.set(current, f) : tops.delete(current); // the selected one as picked: whole with no floor
       shown = new Set([...tops.values()].map((o) => o.id));
       for (const [b, top] of tops) for (const o of b.floors) {
         if (o.order > top.order) hide(o.group); // cut away floors above
