@@ -15,11 +15,15 @@ const SHORT = 11; // tread lines under this are part of a storey's: the plan sto
 const FIRST = 5; // m of walk that taking a flight first is worth when the plan says it is
 const BACK = 20; // m of walk a flight that starts back beside the last one's foot costs: the way there is taken by the last one
 const MOST = 6; // flights tried in every order
+const AGAIN = 0.5, GUESSED = 4; // m of walk that going round once more costs: little where treads are drawn, their count tells too; more in a guess
+const CLEAR = 12, WOUND = 28; // tread lines under a flight that climbs again over an earlier one, for headroom, and the most a storey wound like that has
+const BEHIND = 2.6; // m of walk, at most, that a door back beside a flight costs on top of the way to it: the flight is in the way
 const AWAY = 5, SLACK = 1; // m of walk that a metre from the head of a stair to its space on the floor above costs, past the slack: it comes out where that floor has it
 
 const end = (c: Climb, k: 1 | -1): Point => [c.x + (k * c.ux * c.d) / 2, c.z + (k * c.uz * c.d) / 2];
 const gap = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-const near = (p: Point, qs: Point[]) => (qs.length ? Math.min(...qs.map((q) => gap(p, q))) : 0);
+/** m from an end of c (its head: 1, its foot: -1) to the nearest door, one back along the flight counted further: c itself is in the way. */
+const trip = (c: Climb, k: 1 | -1, doors: Point[]) => (doors.length ? Math.min(...doors.map((p) => gap(end(c, k), p) + Math.min(BEHIND, Math.max(0, c.d / 2 - k * local(c, p)[1])))) : 0);
 const same = (a: Climb, b: Climb) => overlap(a, b) > 0.5;
 const flip = (c: Climb): Climb => ({ ...c, ux: -c.ux, uz: -c.uz });
 /** Whether b climbs back in the lane beside a: the way from a's head to a foot further back is free there. */
@@ -40,13 +44,13 @@ function pair(f: Climb, g: Climb): Climb | null {
 
 /** The flights from `below` up to `above` in the order and direction that make the shortest walk from a door of the one to
  * a door of the other, weighed with what the plans say. first: how sure a flight is the first one up; foot: a point by its foot. */
-function order(fs: Flight[], below: Well, above: Well, first: (f: Climb) => number, foot: (f: Climb) => Point | null): Climb[] {
+function order(fs: Flight[], below: Well, above: Well, first: (f: Climb) => number, foot: (f: Climb) => Point | null, again: number): Climb[] {
   const drawn = fs.reduce((s, f) => s + f.n, 0);
   let best: Climb[] = [], cost = Infinity;
   const walk = (path: Climb[], left: Climb[], so: number, n: number) => { // n: tread lines climbed
     if (so - (path.length ? 0 : FIRST) >= cost) return;
     if (path.length) {
-      const head = end(path[path.length - 1], 1), c = so + near(head, above.doors) + AWAY * astray(head, above) + 1.5 * Math.max(0, RISERS[0] - n, n - RISERS[1]) + 0.12 * (drawn - n);
+      const head = end(path[path.length - 1], 1), c = so + trip(path[path.length - 1], 1, above.doors) + AWAY * astray(head, above) + 2.5 * Math.max(0, RISERS[0] - n, n - RISERS[1]) + 0.12 * Math.max(0, drawn - n);
       if (c < cost) (cost = c), (best = path);
     }
     left.forEach((f, i) => {
@@ -54,10 +58,13 @@ function order(fs: Flight[], below: Well, above: Well, first: (f: Climb) => numb
         const at = foot(o), wrong = at && local(o, at)[1] > 0 ? FIRST : 0;
         const last = path[path.length - 1];
         const back = last && !returns(last, o) && local(last, end(o, -1))[1] < last.d / 2 - 1 ? BACK : 0;
-        const step = last ? gap(end(last, 1), end(o, -1)) + back : near(end(o, -1), below.doors) - FIRST * first(o);
+        const step = last ? gap(end(last, 1), end(o, -1)) + back : trip(o, -1, below.doors) - FIRST * first(o);
         walk([...path, o], left.filter((_, k) => k !== i), so + step + wrong, n + f.n);
       }
     });
+    // a tall storey in a short well goes round again: the plan draws the third flight on top of the first
+    const last = path[path.length - 1], f = path[path.length - 2];
+    if (f && returns(f, last) && Math.abs(f.n - last.n) < 4 && f.n + last.n >= CLEAR && n + f.n <= WOUND) walk([...path, f], left, so + again, n + f.n);
   };
   walk([], fs.slice().sort((a, b) => b.n - a.n).slice(0, MOST), 0, 0);
   // a wide flight split by a rail is drawn as two or more: the ones beside it nobody was sent up widen it
@@ -104,9 +111,10 @@ const usable = (fs: Flight[], w: Well, stub?: Flight, above?: Well) => {
 /** Flights guessed for a stairwell drawn without any: in its largest rectangle, along the longer side, two against the
  * side walls with a landing at each end, or one where only one fits. Of the 333 switchbacks campus plans draw, 331 run along
  * the longer side, and half have flights 0.40 to 0.44 of its width. Laid over flights a plan draws, half the ground under
- * either is under both; other lengths, landings and a trained model did no better (scripts/check_stair_guess.py). */
-export function guess(poly: Point[]): Flight[] {
-  const r = largest(poly), two = r.w >= TWO && r.d < 4 * r.w, per = two ? 11 : 22;
+ * either is under both; other lengths, landings and a trained model did no better (scripts/check_stair_guess.py). n: tread lines
+ * of each of the two; fewer for a stair that goes round again to doors at opposite ends. */
+export function guess(poly: Point[], n = 11): Flight[] {
+  const r = largest(poly), two = r.w >= TWO && r.d < 4 * r.w, per = two ? n : 22;
   const fw = two ? Math.min(1.8, 0.43 * r.w) : Math.min(1.8, r.w - 0.1);
   const d = Math.max(1, Math.min((per - 1) * 0.27, r.d - 2 * Math.min(1.2, r.d / 5)));
   return (two ? [-1, 1] : [0]).map((k) => {
@@ -150,6 +158,8 @@ export function largest(poly: Point[]): Box {
   return c.w > c.d ? { ...c, ux: b.uz, uz: -b.ux, w: c.d, d: c.w } : c;
 }
 
+/** Whether a storey goes round more than once. */
+const wound = (run: Climb[]) => run.some((c, i) => i > 1 && same(c, run[i - 2]));
 const lines = (run: Climb[]) => run.reduce((s, c) => s + c.n, 0);
 
 /** Each stair that goes up, by id: its flights in walking order, and whether their shape is a guess (guess) as no floor of its shaft draws a whole storey of them. */
@@ -164,26 +174,33 @@ export function climbs(wells: Well[]): Map<string, { run: Climb[]; guess: boolea
     /** Every link's flights out of those `of` it. What one floor says of a shaft holds on the others: the flight the plans
      * show climbing first (the lowest floor's own where it draws that one alone), and `usual`, the first flight and its way up
      * that most floors come to. */
-    const solve = (of: (l: (typeof links)[number]) => Flight[], usual: Climb[] = []) => links.map((l) => {
+    const solve = (of: (l: (typeof links)[number]) => Flight[], usual: Climb[] = [], again = AGAIN, alone = false) => links.map((l) => {
       const { w, above, own } = l;
       const share = (cs: Climb[], ok: (c: Climb) => boolean) => cs.filter(ok).length / (cs.length || 1);
-      const says = (f: Climb) => 0.7 * share(own?.stub ? [own.f] : clues, (c) => same(c, f)) + 0.3 * share(usual, (c) => same(c, f) && c.ux * f.ux + c.uz * f.uz > 0);
+      const says = (f: Climb) => 0.7 * share(alone || own?.stub ? (own ? [own.f] : []) : clues, (c) => same(c, f)) + 0.3 * share(usual, (c) => same(c, f) && c.ux * f.ux + c.uz * f.uz > 0);
       const foot = (f: Climb): Point | null => (own?.stub && f.d > own.f.d + 0.5 && same(own.f, f) ? [own.f.x, own.f.z] : null);
-      return order(of(l), w, above, says, foot);
+      return order(of(l), w, above, says, foot, again);
     });
-    const settle = (of: (l: (typeof links)[number]) => Flight[]) => {
-      const firsts = solve(of).flatMap((r) => (r.length > 1 ? [r[0]] : []));
+    const settle = (of: (l: (typeof links)[number]) => Flight[], again = AGAIN) => {
+      const each = solve(of, [], again);
+      if (each.some(wound)) return solve(of, [], again, true); // three flights a storey: the next one starts at the other end, on the other flight
+      const firsts = each.flatMap((r) => (r.length > 1 ? [r[0]] : []));
       const votes = firsts.map((f) => firsts.filter((g) => same(f, g) && f.ux * g.ux + f.uz * g.uz > 0).length);
-      return solve(of, firsts.length ? [firsts[votes.indexOf(Math.max(...votes))]] : []);
+      return solve(of, firsts.length ? [firsts[votes.indexOf(Math.max(...votes))]] : [], again);
     };
     const runs = settle(({ w, above, own }) => usable(merge(above.flights, own && above.flights.length ? [own.f] : w.flights), w, own?.stub ? own.f : undefined, above));
     const whole = runs.map((r) => lines(r) >= RISERS[0]);
     let guesses: Climb[][] | null = null;
-    links.forEach(({ w, above }, i) => {
-      // not a whole storey of treads here: as the nearest floor of the shaft that has one
-      const like = whole[i] ? i : runs.map((_, k) => k).filter((k) => whole[k] && runs[k].every((c) => over(c, w))).sort((p, q) => Math.abs(p - i) - Math.abs(q - i))[0] ?? i;
+    const guessAll = () => {
+      const [two, three] = [11, 8].map((n) => settle((l) => (l.w.poly.length ? guess(l.w.poly, n) : []), GUESSED));
+      return sided(two, links).map((r, i) => (wound(three[i]) ? three[i] : r)); // doors at opposite ends: three shorter flights
+    };
+    links.forEach(({ w, above, own }, i) => {
+      // not a whole storey of treads here: as the nearest floor of the shaft that has one, first of those that start on the flight this plan marks
+      const other = (k: number) => +(own != null && !same(own.f, runs[k][0]));
+      const like = whole[i] ? i : runs.map((_, k) => k).filter((k) => whole[k] && runs[k].every((c) => over(c, w))).sort((p, q) => other(p) - other(q) || Math.abs(p - i) - Math.abs(q - i))[0] ?? i;
       const guessed = lines(runs[like]) < SHORT && w.poly.length > 0;
-      const run = guessed ? (guesses ??= sided(settle((l) => (l.w.poly.length ? guess(l.w.poly) : [])), links))[i] : [...runs[like]];
+      const run = guessed ? (guesses ??= guessAll())[i] : [...runs[like]];
       // two treads across the landing where a stair turns back, when they are on the way
       if (!guessed) for (const s of merge(w.small, above.small)) for (const c of [s, flip(s)]) {
         const k = run.findIndex((r, k) => k > 0 && r.ux * run[k - 1].ux + r.uz * run[k - 1].uz < -0.9 && Math.abs(r.ux * c.ux + r.uz * c.uz) < 0.3 && gap(end(run[k - 1], 1), end(c, -1)) + gap(end(c, 1), end(r, -1)) + c.d < gap(end(run[k - 1], 1), end(r, -1)) + 0.6);
