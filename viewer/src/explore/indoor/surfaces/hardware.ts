@@ -53,8 +53,9 @@ export function hardware(group: THREE.Group, f: BuiltFloor, walls: Float32Array,
     const length = Math.hypot(dx, dz), rot = Math.atan2(-dz, dx);
     if (length < 0.2 || cut?.inside(x + dx / 2, z + dz / 2) || tall?.open(i)) continue; // no windows along a void
     const count = Math.ceil(length / 1.8);
+    const along = whole.filter((w) => Math.abs(dx * w.uz - dz * w.ux) < 0.1 * length); // not a partition that ends at this wall
     for (let j = 0; j < count; j++) {
-      if (whole.some((w) => on(w, x + dx * (j + 0.5) / count, z + dz * (j + 0.5) / count))) continue;
+      if (along.some((w) => on(w, x + dx * (j + 0.5) / count, z + dz * (j + 0.5) / count))) continue;
       const mid = (j + 0.5) / count; // the rails in lengths: one that long cannot follow a floor that slopes part of the way (links/bend.ts)
       bar(x + dx * mid, 1, z + dz * mid, length / count, 0.07, 0.17, rot, 0x727676);
       bar(x + dx * mid, 2.84, z + dz * mid, length / count, 0.05, 0.088, rot, 0x505b60);
