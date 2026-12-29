@@ -206,7 +206,7 @@ export const colorOf = ({ kind, tags }: { kind: MapKind; tags?: Tags }) => SURFA
 /** A building site as it stands (data/worksites_manual.json), rings and lines as [lat, lon]. */
 export interface Site { earth: number[][][]; felled?: number[][][] }
 /** The sites the university still lists as closed: one whose works are over goes back to what OSM has there. */
-export const sitesNow = <S extends Site>(sites: S[], closed: { ring: number[][] }[] = []) => sites.filter((s) => closed.some((a) => s.earth.every((r) => inside(middle(r.map(project)), a.ring as Point[]))));
+export const sitesNow = <S extends Site>(sites: S[], closed: { ring: number[][] }[] = []) => sites.filter((s) => s.earth.every((r) => closed.some((a) => inside(middle(r.map(project)), a.ring as Point[]))));
 /** The ground with its building sites: bare earth over what OSM still has there, none of the old trees, lamps or parked cars. */
 export function withSites(doc: OsmGround, sites: Site[]): OsmGround {
   const earth = sites.flatMap((s) => s.earth), cleared = [...earth, ...sites.flatMap((s) => s.felled ?? [])];

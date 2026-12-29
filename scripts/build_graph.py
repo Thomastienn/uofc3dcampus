@@ -35,7 +35,7 @@ Then data/graph/campus.json joins the buildings: OSM walkways (data/osm_paths.js
 `fetch_osm.py paths`; not indoor=yes ones, bridge nodes at deck height `y`), plazas crossed straight (nav_plazas.py), exit -> nearest walkway edges, and building_link edges where the corridors
 of two buildings meet on one storey (bridges, tunnels) or a way was read by eye, and stair and elevator edges where two buildings share one (nav_links.py). What OSM says about the walk (kerbs, steps,
 crossings, surface, wheelchair; data/osm_all.json) goes along as raw tags: nav_osm.py. Walks across an area the university lists
-as closed for construction (data/map_layers.json) get `closed`: nav_closed.py.
+as closed for construction (data/map_layers.json) get `closed`, and the lanes round one (data/worksites_manual.json) are walkways: nav_closed.py.
 """
 
 import hashlib
@@ -59,7 +59,7 @@ import nav_geometry  # noqa: E402  floor plan geometry
 import nav_osm  # noqa: E402  what OSM says about the walk
 import nav_plazas  # noqa: E402  straight walks over plazas
 import terrain  # noqa: E402  ground heights, as the viewer draws them
-from fetch_amenities import closed_areas  # noqa: E402
+from fetch_amenities import closed_areas, listed  # noqa: E402
 from nav_building import build  # noqa: E402
 from nav_campus import campus  # noqa: E402  walkways, exits and building links between buildings
 
@@ -72,7 +72,7 @@ JOBS = 4  # buildings built at once: HSC alone takes a quarter of the work, so m
 def input_hashes():
     """{file name: sha256} of every file the graph is built from, this script, its nav_*.py and build_layout.py included."""
     index = json.loads((DATA / "campus.json").read_text())["buildings"]
-    files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "osm_all.json", "terrain.json", "ramps.json", "access.json", "graph_manual.json", "map_layers.json", "ref/indoor_routes.json")] + \
+    files = [DATA / n for n in ("layout.json", "campus.json", "osm.json", "osm_paths.json", "osm_all.json", "terrain.json", "ramps.json", "access.json", "graph_manual.json", "map_layers.json", "worksites_manual.json", "ref/indoor_routes.json")] + \
         [DATA / b["file"] for b in index] + [Path(m) for m in (__file__, build_layout.__file__, terrain.__file__)] + \
         sorted(Path(__file__).parent.glob("nav_*.py"))
     return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None for f in files}
@@ -194,7 +194,10 @@ def main(ids):
             graphs[b["id"]] = json.loads(path.read_text())
     # buildings beside the main campus are not at their real place: keep them off the walkways
     placed = {b: g for b, g in graphs.items() if layout[b]["status"] == "placed"}
-    ways = osm["ways"]
+    listing = json.loads((DATA / "map_layers.json").read_text())["layers"]
+    sites = [s for s in json.loads((DATA / "worksites_manual.json").read_text())["sites"] if listed(listing, s)]
+    lanes, kerbs = nav_closed.lanes(sites, osm["ways"])
+    ways = osm["ways"] + lanes
     every = json.loads((DATA / "osm_all.json").read_text())
     prints = [Polygon(r) for r in rims.values() if r.geom_type == "LinearRing"] + nav_plazas.houses(every["elements"], build_layout.to_world)
     ys = {fid: f["y"] for e in layout.values() for fid, f in e["floors"].items()}
@@ -208,15 +211,16 @@ def main(ids):
                 walks[f["id"]] = areas(f, xf[f["id"]])
                 apart |= {walled[s["id"]]: nav_geometry.polygon(xf[f["id"]], s["polygon"]) for s in f["spaces"] if s["id"] in walled}
                 shafts += [(s["kind"], nav_geometry.polygon(xf[f["id"]], s["polygon"]), s["id"], f["id"]) for s in f["spaces"] if s["kind"] in ("stair", "elevator") and len(s["polygon"]) > 2]
+    way_tags, node_tags = nav_osm.facts(ways, every["elements"])
     was = {b: len(g["nodes"]) for b, g in placed.items()}
-    graph, snapped, exits = campus(placed, ys, ways, world, ground, t["datumM"] if t else None, walks, nav_osm.facts(ways, every["elements"]),
+    graph, snapped, exits = campus(placed, ys, ways, world, ground, t["datumM"] if t else None, walks, (way_tags, node_tags | kerbs),
                                    nav_plazas.plazas(every["elements"], build_layout.to_world, prints), [p.buffer(-0.5) for p in prints] + nav_plazas.fences(every["elements"], build_layout.to_world), shafts, apart)
     graph["osmDay"] = every["fetched"]
     for e in graph["edges"]:  # a link into a secured building is one of its ways in
         if "toBuildingId" in e and {e["from"].split("/")[0], e["toBuildingId"]} & secured:
             e["locked"] = True
     nav_access.gates(graph["edges"], {f"osm/{e['osm'][1:]}" for e in every["elements"] if e["osm"][0] == "n" and "gate" in e["tags"].get("barrier", "") and nav_access.shut(e["tags"])})
-    nav_closed.mark(graph["edges"], {n["id"]: n["point"] for g in (graph, *placed.values()) for n in g["nodes"] if n["kind"] in ("outdoor", "exit")}, closed_areas(json.loads((DATA / "map_layers.json").read_text())["layers"]))
+    nav_closed.mark(graph["edges"], {n["id"]: n["point"] for g in (graph, *placed.values()) for n in g["nodes"] if n["kind"] in ("outdoor", "exit")}, closed_areas(listing, sites))
     for b, n in was.items():
         if len(placed[b]["nodes"]) != n:
             (DATA / "graph" / f"{b}.json").write_text(json.dumps(placed[b], separators=(",", ":")))
