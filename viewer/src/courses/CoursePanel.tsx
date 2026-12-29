@@ -27,7 +27,7 @@ import { Disc } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
 import { Guess } from "../ui/card/Guess";
 import { Header, size } from "../ui/Header";
-import { ui, type RoomRef } from "../ui/store";
+import { ui } from "../ui/store";
 import { CourseOutlines, outlineSource } from "./CourseOutlines";
 import { instructors, loadCourses, loadSubject, openTerms, seasons, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
 import { deadlineSay } from "./deadlines";
@@ -64,8 +64,8 @@ function likely(g: Place) {
 /** What it needs before or with it: always in sight. The other labels (antirequisites, notes) are folded. */
 const NEEDS = /^(Pre|Coreq)/;
 
-/** onOpen: another course, or this one in another term; onRoom: directions to a study session's room. */
-export function CoursePanel({ course, onClose, onOpen: open, onRoom }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void; onRoom: (r: RoomRef) => void }) {
+/** onOpen: another course, or this one in another term. */
+export function CoursePanel({ course, onClose, onOpen: open }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void }) {
   const { subject, number, title, term: termId } = course, onOpen = (c: CourseRef) => open({ ...c, term: termId });
   /** undefined: loading; null: the fetch failed. */
   const [file, setFile] = useState<SubjectFile | null>();
@@ -146,7 +146,7 @@ export function CoursePanel({ course, onClose, onOpen: open, onRoom }: { course:
             <Divider />
             {/* keyed by course so the sections close on the next pick */}
             <CollapsibleGroup key={code} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
-              {study.length > 0 && <PassCard pass={pass!} sessions={study} dates={dates} today={today} onRoom={onRoom} />}
+              {study.length > 0 && <PassCard pass={pass!} sessions={study} dates={dates} today={today} />}
               <Fold value="about" icon={BookOpen} hue="blue" title="About this course" hint={[`${min === max ? min : `${min} to ${max}`} units`, c.components.map((k) => k.name).join(", ")].filter(Boolean).join(" · ")}>
                 <VStack gap={3} paddingBlock={2}>
                   {about.map((p, i) => <Text key={i}>{p}</Text>)}

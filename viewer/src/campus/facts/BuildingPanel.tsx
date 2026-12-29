@@ -26,7 +26,7 @@ import { Fold } from "../../ui/card/Fold";
 import { Header } from "../../ui/Header";
 import { OccupancySection, useUsual } from "../../occupancy/OccupancySection";
 import { usualSource } from "../../occupancy/usual";
-import { actions, ui, type RoomRef, type UIState } from "../../ui/store";
+import { actions, ui, type UIState } from "../../ui/store";
 import type { BuildingFacts } from "./facts";
 import { BuildingHours } from "./BuildingHours";
 import { firstOf, fit } from "./hints";
@@ -84,15 +84,13 @@ interface Props {
   onPark?: () => void;
   /** Its directions sheet, for guests (route/sheet/). */
   onSheet: () => void;
-  /** Directions to a library area with space. */
-  onFind: (to: RoomRef) => void;
   onCourse: (c: CourseRef) => void;
   /** To the card it was opened from. */
   onReturn?: () => void;
 }
 
 /** Key by building so the other sections close on the next pick. */
-export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet, onFind, onCourse, onReturn }: Props) {
+export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet, onCourse, onReturn }: Props) {
   const f = facts?.buildings[b.id];
   const { canExplore, drone, campus, floor } = ui.get();
   const explore = canExplore && campus === MAIN && !drone;
@@ -143,7 +141,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
         {b.id === "TFDL" && (
           <Fold defaultIsOpen={localStorage.getItem(SPACE_KEY) !== "closed"} icon={LampDesk} hue="purple" title="Study space"
             onOpenChange={(open) => localStorage.setItem(SPACE_KEY, open ? "open" : "closed")}>
-            <OccupancySection b={b} closed={state.state === "closed"} usually={usually} onFind={onFind} />
+            <OccupancySection b={b} closed={state.state === "closed"} usually={usually} />
           </Fold>
         )}
         {busy && <BusyFold here={busy} />}
