@@ -4,8 +4,11 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { readCard } from "../camera/cardLink";
+import type { Listing, Miss } from "../camera/openCard";
 import { backCloses } from "./back";
 import { edited } from "../route/start/edited";
+import { Header } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { Apart } from "./later/Apart";
 import { useSettled } from "./later/later";
@@ -22,14 +25,10 @@ import { play } from "../campus/years/play";
 import { install } from "../offline/install";
 import { OfflineNotice } from "../offline/OfflineNotice";
 import type { CourseRef } from "../courses/courses";
-import type { CoursesAt } from "../courses/CoursesPanel";
 import { busy } from "../courses/pulse/live";
 import type { OpenDegree } from "../courses/degrees/DegreeHits";
-import type { Browse } from "../courses/degrees/ProgramsPanel";
-import type { Kind } from "../dates/list";
 import type { Listed } from "../events/events";
 import { NUMBERS } from "../findings/found";
-import type { StaffAt } from "../staff/DirectoryPanel";
 import type { Person } from "../staff/staff";
 import { osm } from "../osm/live";
 import { report } from "../report/live";
@@ -48,6 +47,8 @@ const useNarrow = media("(max-width: 640px)");
 const FOLD_PAD = 2, OPEN_PAD = 8;
 /** How long the note that something did not open stays (ms). */
 const MISSED = 5000;
+/** Said of a link whose card did not come. */
+const UNOPENED: Miss = { title: "This link did not open", sub: "Check your connection and try again." };
 
 const back = backCloses(window);
 let shown = ui.get();
@@ -92,12 +93,22 @@ export function App() {
   /** A degree picked in search, the same way, and the plan and year shown in it; a course picked in it shows over it, and Directions from that course over both. */
   const [chosen, setDegree] = useState<OpenDegree | null>(null), degree = dirTo ? null : chosen;
   /** The university's dates, opened the same way, and the kind shown; or its notices; or the student clubs, and what they are searched for; or what's on, an event picked in it showing over it; or the latest notes; or the programs, the awards and what they are searched for, or co-op and internships; or every course, the rooms to book, or the staff directory. */
-  const [listing, setDates] = useState<{ kind: Kind | null } | { club: string } | { programs: Browse; from?: CoursesAt } | { awards: string } | { courses: CoursesAt } | { staff: StaffAt } | "book" | "work" | "notices" | "events" | "notes" | null>(null), dates = dirTo ? null : listing;
+  const [listing, setDates] = useState<Listing | null>(null), dates = dirTo ? null : listing;
   useEffect(() => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null)), [s.place, s.building?.id, !s.route, s.shown]);
   /** Campus in numbers, opened from its chip under the search field, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
   const [numbers, setNumbers] = useState(false);
   useEffect(() => setNumbers(false), [s.place, s.building?.id, !s.route, s.shown]);
   useEffect(() => { if (new URLSearchParams(location.search).has(NUMBERS)) setNumbers(true); }, []);
+  /** The card or list the page's link opens (camera/cardLink.ts), until it is open or something else is; lost: what to say where it opens none. */
+  const [due, setDue] = useState(() => readCard(location.search)), dueNow = useRef(due), [lost, setLost] = useState<Miss | null>(null);
+  dueNow.current = due;
+  useEffect(() => {
+    if (due && s.buildings.length) void import("../camera/openCard").then((m) => m.openCard(due)).catch(() => null).then((o) => {
+      if (!dueNow.current) return;
+      const { course = null, degree = null, event = null, person = null, busy = false, list = null, miss = null } = o ?? { miss: UNOPENED };
+      setDue(null), setCourse(course), setDegree(degree), setPicked(event), setPerson(person), setPulse(busy), setDates(list), setLost(miss);
+    });
+  }, [!s.buildings.length]);
   const onNumbers = () => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null), setDirTo(null), setNumbers(true));
   const onList = (l: typeof listing) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates(l));
   /** What's on, from its button among the map's controls or from search. */
@@ -105,7 +116,7 @@ export function App() {
   const onPulse = () => (osm.close(), setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setDates(null), setPulse(true));
   /** A spot tapped with the OpenStreetMap layer on (osm/layer.ts): what OSM has there shows over whatever is open, until that changes. */
   const mapped = useSyncExternalStore(osm.subscribe, osm.get), spot = mapped.data && mapped.pick;
-  useEffect(osm.close, [course, picked, person, pulse, degree, dates, numbers, near, dirTo, parkTo, sheet, edit, s.place, s.building?.id, !s.route, s.shown]);
+  useEffect(() => (osm.close(), setLost(null)), [course, picked, person, pulse, degree, dates, numbers, near, dirTo, parkTo, sheet, edit, s.place, s.building?.id, !s.route, s.shown]);
 
   /** The reach map (route/reach/): its panel stays while buildings and floors are looked at under its lines. */
   const walks = useSyncExternalStore(reach.subscribe, reach.get);
@@ -151,19 +162,20 @@ export function App() {
     : person ? <StaffPanel key={person.url + person.name} person={person} onClose={() => setPerson(null)} />
     : pulse ? <PulsePanel onClose={() => setPulse(false)} onCourse={(c) => (setDirTo(null), setCourse(c))} />
     : degree ? <DegreePanel key={degree.program.code} open={degree} onOpen={setDegree} onClose={() => setDegree(null)} onCourse={setCourse} />
-    : event ? <EventPanel event={event} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
+    : event ? <EventPanel event={event} allFound={s.allFound} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
     : dates === "notices" ? <NoticesPanel onClose={() => setDates(null)} />
     : dates === "events" ? <EventsPanel allFound={s.allFound} onClose={() => setDates(null)} onOpen={setPicked} />
     : dates === "notes" ? <NotesPanel allFound={s.allFound} onClose={() => setDates(null)} />
     : dates === "work" ? <WorkPanel onClose={() => setDates(null)} />
-    : dates === "book" ? <BookPanel onClose={() => setDates(null)} />
+    : dates && "book" in dates ? <BookPanel key={dates.book} find={dates.book} onClose={() => setDates(null)} />
     : dates && "courses" in dates ? <CoursesPanel at={dates.courses} onAt={(courses) => setDates({ courses })} onCourse={setCourse} onPrograms={(from) => setDates({ programs: { kind: null }, from })} onClose={() => setDates(null)} />
     : dates && "staff" in dates ? <DirectoryPanel at={dates.staff} onAt={(staff) => setDates({ staff })} onPerson={setPerson} onClose={() => setDates(null)} />
-    : dates && "club" in dates ? <ClubsPanel key={dates.club} find={dates.club} routed={!!s.route} onClose={() => setDates(null)} />
+    : dates && "club" in dates ? <ClubsPanel key={`${dates.club} ${dates.kind}`} find={dates.club} kind={dates.kind} routed={!!s.route} onClose={() => setDates(null)} />
     : dates && "programs" in dates ? <ProgramsPanel at={dates.programs} onAt={(programs) => setDates({ ...dates, programs })} onDegree={setDegree} onBack={dates.from && (() => setDates({ courses: dates.from! }))} onClose={() => setDates(null)} />
-    : dates && "awards" in dates ? <AwardsPanel key={dates.awards} find={dates.awards} onDates={() => setDates({ kind: "awards" })} onClose={() => setDates(null)} />
+    : dates && "awards" in dates ? <AwardsPanel key={dates.award?.id ?? dates.awards} find={dates.awards} award={dates.award} onDates={() => setDates({ kind: "awards" })} onClose={() => setDates(null)} />
     : dates ? <DatesPanel kind={dates.kind} onKind={(kind) => setDates({ kind })} onClose={() => setDates(null)} />
     : numbers ? <NumbersPanel onClose={() => setNumbers(false)} />
+    : lost ? <Header {...lost} onClose={() => setLost(null)} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
     : s.route && edit ? <DirectionsPanel edit={edit} to={s.route.to} onBack={() => setEdit(null)} onStart={editRoute} />
     : s.route ? <RoutePanel s={s} onEdit={setEdit} />
@@ -217,7 +229,7 @@ export function App() {
   }, [narrow, !!panel, !!s.explore, card]);
   /** What is open, the top layer first, each with what closes it. */
   const cards: [open: unknown, close: () => void][] = [
-    [spot, osm.close], [course, () => setCourse(null)], [person, () => setPerson(null)], [pulse, () => setPulse(false)], [degree, () => setDegree(null)], [event, () => setPicked(null)], [dates, () => setDates(null)], [numbers, () => setNumbers(false)], [over, actions.clearPlace],
+    [spot, osm.close], [course, () => setCourse(null)], [person, () => setPerson(null)], [pulse, () => setPulse(false)], [degree, () => setDegree(null)], [event, () => setPicked(null)], [dates, () => setDates(null)], [numbers, () => setNumbers(false)], [lost, () => setLost(null)], [over, actions.clearPlace],
     [s.route && edit, () => setEdit(null)], [walk && s.walk?.live && s.walk.playing, leaveWalk], [walk, leaveWalk], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
     [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], [dirTo && chosen, () => setDegree(null)], [dirTo && listing, () => setDates(null)], // under their Directions
     [near && nearFrom, () => setNearFrom(false)], [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [sheet, () => setSheet(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
@@ -231,7 +243,11 @@ export function App() {
   const reporting = useSyncExternalStore(report.subscribe, report.get);
   const layers: typeof cards = [[reporting, report.close], [party.ask, () => meet.setAsk(false)], [s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
     [typed, () => (clearQ.current(), (document.activeElement as HTMLElement | null)?.blur())], ...cards];
-  useEffect(() => back.show(layers.filter(([open]) => open).map(([, close]) => close)));
+  useEffect(() => {
+    const open = layers.filter(([open]) => open).map(([, close]) => close);
+    if (open.length) setDue(null); // something is open before the link's card came: that stays
+    back.show(open);
+  });
   const offered = useSyncExternalStore(install.subscribe, install.offered), offer = offered && narrow && !wanted && !s.building && !typed;
   if (s.explore) return (
     <>
@@ -254,10 +270,10 @@ export function App() {
           onNotices={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("notices"))}
           onNotes={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("notes"))}
           onEvents={onEvents}
-          onClubs={(club) => onList({ club })} onPrograms={(kind) => onList({ programs: { kind } })} onAwards={(awards) => onList({ awards })} onWork={() => onList("work")} onCourses={() => onList({ courses: { q: "" } })} onBook={() => onList("book")} onStaff={(q) => onList({ staff: { q } })}
+          onClubs={(club) => onList({ club })} onPrograms={(kind) => onList({ programs: { kind } })} onAwards={(awards) => onList({ awards })} onWork={() => onList("work")} onCourses={() => onList({ courses: { q: "" } })} onBook={() => onList({ book: "" })} onStaff={(q) => onList({ staff: { q } })}
           onNearest={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(true))}
           onMeet={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(false), setParkTo(null), reach.close(), actions.clearPlace(), actions.clearShown(), s.building && actions.selectBuilding(null), meet.start())} rowRef={searchRef} />
-        {(s.loading || s.error || missed > 0 || (wanted && !panel)) && <Status error={s.error || (missed > 0 && "This did not open. Check your connection and try again.")} loading={s.loading || "Loading…"} />}
+        {(s.loading || s.error || missed > 0 || due || (wanted && !panel)) && <Status error={s.error || (missed > 0 && "This did not open. Check your connection and try again.")} loading={s.loading || "Loading…"} />}
         <Apart when={years}>{years && <YearNote s={s} />}</Apart>
         <Apart when={covered}>{covered && <MeetChip m={party} routed={!!s.route} onBack={backToMeet} />}</Apart>
         <OfflineNotice o={s.offline} />
