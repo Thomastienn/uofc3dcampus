@@ -362,7 +362,7 @@ bind({
     track.stop();
     follow.reset();
     if (!ui.get().walk?.live) return;
-    if (!walking(ui.get())) walker.scrub(0); // its plan shows: a walk moved along would open
+    if (!walking(ui.get())) walker.scrub(0); // the plan shows, and a walk left part of the way along would open over it
     ui.set({ walk: { ...ui.get().walk!, live: false } }); // the route stays, to play from here on; Locate me goes on with it
   },
   findMe: () => (gps.locate(false), track.start()),

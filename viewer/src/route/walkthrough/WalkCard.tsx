@@ -118,7 +118,6 @@ function Next({ s, w, live }: { s: UIState; w: Walk; live: boolean }) {
 
 const Left = ({ s, w }: { s: UIState; w: Walk }) => <Answer s={s} left={leftOf(useWalk(w), s.route!.seconds)} />;
 
-/** Play, scrub, speed. */
 function Player({ w }: { w: Walk }) {
   w = useWalk(w);
   const replay = !w.playing && w.s >= w.max;
