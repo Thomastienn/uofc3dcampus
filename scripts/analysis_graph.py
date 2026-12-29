@@ -14,11 +14,12 @@ ROOT = Path(__file__).resolve().parent.parent
 # the same numbers as in nav.ts and ground.ts, where each is explained
 UP, DOWN, WAIT, RIDE, STOP, STOP_ODDS, STOREY = 4.5, 3.5, 20, 1, 10, .25, 4
 PACE = 80  # metres a minute
-LOCKED, FENCED, EMERGENCY, UNSURE, NEVER_ROOMS, UNPROVEN = 1_000_000, 1_000_000, 80, 150, 100, 2
+LOCKED, FENCED, EMERGENCY, UNSURE, NEVER_ROOMS, UNPROVEN, ROAD = 1_000_000, 1_000_000, 80, 150, 100, 2, 1.5
 BARRIER, LIMITED, ROUGH = 2000, 80, 2
 LOOSE = {"dirt", "earth", "grass", "gravel", "ground", "mud", "pebblestone", "sand", "unpaved", "woodchips"}
 BUMPY = {"bad", "very_bad", "horrible", "very_horrible", "impassable"}
 WALKWAY = {"footway", "path", "cycleway", "pedestrian", "steps"}
+CARS = {"primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link", "unclassified", "residential", "service"}
 # a way that costs this much more goes through a card door, or for a wheelchair past something it cannot pass
 BEHIND_A_CARD, BLOCKED = LOCKED * .9, BARRIER * .75
 
@@ -63,7 +64,9 @@ class Graph:
         level = (kind != "stair") & (kind != "elevator")
         self.base = [np.where(level, self.meters, 0) + PACE / 60 * s for s in self.seconds]
         self._doors(edges)
-        self.wheel = self._wheel(edges, [ways.get(str(e["way"])) if "way" in e else None for e in edges])
+        tags = [ways.get(str(e["way"])) if "way" in e else None for e in edges]
+        self.road = np.array([(t or {}).get("highway") in CARS for t in tags])
+        self.wheel = self._wheel(edges, tags)
         self.at = defaultdict(list)  # node -> (edge, 0 when walked away from a, far node)
         for i, (u, v) in enumerate(zip(a.tolist(), b.tolist())):
             self.at[u].append((i, 0, v))
@@ -123,7 +126,7 @@ class Graph:
     def prices(self, step_free=False, indoors=False):
         """(through, own): what each edge costs, and what it costs where the room it touches is the walk's first or last."""
         off = (step_free & ~self.accessible) | (indoors & self.outdoor)
-        times = np.where(self.unproven, UNPROVEN, 1)
+        times = np.where(self.unproven, UNPROVEN, np.where(self.road, ROAD, 1))
         out = []
         for rooms in (np.where(self.room, 1 + NEVER_ROOMS, 1), 1):
             # scipy reads a cost of 0 as no edge
