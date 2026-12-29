@@ -24,7 +24,7 @@ import { reach } from "../route/reach/live";
 import { play } from "../campus/years/play";
 import { install } from "../offline/install";
 import { OfflineNotice } from "../offline/OfflineNotice";
-import type { CourseRef } from "../courses/courses";
+import type { OpenCourse } from "../courses/courses";
 import { busy } from "../courses/pulse/live";
 import type { OpenDegree } from "../courses/degrees/DegreeHits";
 import type { Listed } from "../events/events";
@@ -83,10 +83,10 @@ export function App() {
   useEffect(() => (setParkTo(null), setSheet(null), setNear(false)), [s.place, s.building?.id, !s.route]); // the lists are for the card they were opened on
   useEffect(() => { if (s.shown) setParkTo(null), setSheet(null), setNear(false), setDirTo(null), reach.close(); }, [s.shown]); // a topic picked over them wins
   /** A course picked in search: its card shows over whatever is open, until that changes. Directions to its study session are set up over it, and Back returns to it. */
-  const [opened, setCourse] = useState<CourseRef | null>(null), course = dirTo ? null : opened;
+  const [opened, setCourse] = useState<OpenCourse | null>(null), course = dirTo ? null : opened;
   /** An event picked in search, the same way; its Directions are set up over it, and Back returns to it. */
   const [picked, setPicked] = useState<Listed | null>(null), event = dirTo ? null : picked;
-  /** Someone of the staff directory picked in search, the same way; Show on the map closes their card. */
+  /** Someone of the staff directory picked in search, the same way, or a teacher on a course's card, over it; Show on the map closes both. */
   const [person, setPerson] = useState<Person | null>(null);
   /** How busy campus is, opened from its chip over whatever is open, or from the map mode's legend; a course picked in it shows over it. */
   const { open: pulse } = useSyncExternalStore(busy.subscribe, busy.get), setPulse = busy.show;
@@ -158,8 +158,8 @@ export function App() {
     return true;
   };
   const wanted = spot ? <OsmPanel pick={spot} data={mapped.data!} />
-    : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} onRoom={s.route ? actions.pickRoom : setDirTo} />
-    : person ? <StaffPanel key={person.url + person.name} person={person} onClose={() => setPerson(null)} />
+    : person ? <StaffPanel key={person.url + person.name} person={person} teaches={!!course} onClose={() => setPerson(null)} onShow={() => (setPerson(null), setCourse(null))} />
+    : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} onRoom={s.route ? actions.pickRoom : setDirTo} onPerson={(p, term) => (setCourse({ ...course, term }), setPerson(p))} />
     : pulse ? <PulsePanel onClose={() => setPulse(false)} onCourse={(c) => (setDirTo(null), setCourse(c))} />
     : degree ? <DegreePanel key={degree.program.code} open={degree} onOpen={setDegree} onClose={() => setDegree(null)} onCourse={setCourse} />
     : event ? <EventPanel event={event} allFound={s.allFound} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
@@ -229,7 +229,7 @@ export function App() {
   }, [narrow, !!panel, !!s.explore, card]);
   /** What is open, the top layer first, each with what closes it. */
   const cards: [open: unknown, close: () => void][] = [
-    [spot, osm.close], [course, () => setCourse(null)], [person, () => setPerson(null)], [pulse, () => setPulse(false)], [degree, () => setDegree(null)], [event, () => setPicked(null)], [dates, () => setDates(null)], [numbers, () => setNumbers(false)], [lost, () => setLost(null)], [over, actions.clearPlace],
+    [spot, osm.close], [person, () => setPerson(null)], [course, () => setCourse(null)], [pulse, () => setPulse(false)], [degree, () => setDegree(null)], [event, () => setPicked(null)], [dates, () => setDates(null)], [numbers, () => setNumbers(false)], [lost, () => setLost(null)], [over, actions.clearPlace],
     [s.route && edit, () => setEdit(null)], [walk && s.walk?.live && s.walk.playing, leaveWalk], [walk, leaveWalk], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
     [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], [dirTo && chosen, () => setDegree(null)], [dirTo && listing, () => setDates(null)], // under their Directions
     [near && nearFrom, () => setNearFrom(false)], [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [sheet, () => setSheet(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],

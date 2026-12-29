@@ -29,6 +29,9 @@ No public page lists office hours, so the course card should not show any.
 
 - Only names already in the public class search are looked up. The staff directory in search is a separate file,
   `data/staff.json` (`scripts/fetch_staff.py`), and the two are not joined.
+- Since 2026-12-29 a teacher's name on a course card opens their staff card: `scripts/build_instructor_staff.py` matches 1,009 of
+  the 1,492 by the same rules, subject by subject. Rate My Professors is only linked to, as a search: its `robots.txt` bars all but
+  named search engines, and its terms bar scripts. One search page was opened before that was read.
 - 1,085 Profiles pages carry the name of one instructor each. A page counts only when its unit teaches a subject the person
   teaches. A name with two pages, a page with a student title and a page whose unit does not fit are left out.
 - Kept from a page: title, unit, building, room, address of the page, day it was read. Nothing else.

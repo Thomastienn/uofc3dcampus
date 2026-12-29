@@ -27,9 +27,10 @@ import { Disc } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
 import { Guess } from "../ui/card/Guess";
 import { Header, size } from "../ui/Header";
+import type { Person } from "../staff/staff";
 import { ui, type RoomRef } from "../ui/store";
 import { CourseOutlines, outlineSource } from "./CourseOutlines";
-import { instructors, loadCourses, loadSubject, openTerms, seasons, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
+import { instructors, loadCourses, loadSubject, openTerms, seasons, type CourseIndex, type CourseRef, type OpenCourse, type Section, type SubjectFile, type Term } from "./courses";
 import { deadlineSay } from "./deadlines";
 import { LeadsTo } from "./LeadsTo";
 import { PassCard, passSource } from "./pass/PassCard";
@@ -37,7 +38,7 @@ import { loadPass, sessionsOf, type Pass } from "./pass/pass";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
 import { asOf, seatsRead } from "./seats";
-import { guessed, KINDS, RATE, Sections } from "./Sections";
+import { guessed, KINDS, NAMES, Sections } from "./Sections";
 import { loadWhere, named, odds, rest, usualTimes, whereSource, why, whyUsual, type Guess as Place, type Where } from "./where";
 
 /** The calendar, the class search for the term shown, and the past lists behind a guessed building.
@@ -49,7 +50,7 @@ function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, wher
     ...(calendar ? [{ what: "Description, units and requirements", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched) }] : []),
     ...(calendar && leads ? [{ what: "Courses that name this one", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched), note: "Found by reading the prerequisites of every course. An unusual wording can hide one, so the list may miss some." }] : []),
     ...(past ? [{ what: "Past terms", kind: "fact" as const, source: past.source, url: past.url, date: `terms since ${ix.since}` }] : []),
-    ...(term && search ? [{ what: `Times${sections.every((s) => s.seats) ? "" : ", seats"} and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched), ...(sections.some((s) => instructors(s).length) && { note: RATE }) }] : []),
+    ...(term && search ? [{ what: `Times${sections.every((s) => s.seats) ? "" : ", seats"} and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched), ...(sections.some((s) => instructors(s).length) && { note: NAMES }) }] : []),
     ...(seats && search ? [{ what: `Seats and waitlists, ${term!.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(seats), note: "Classes taught together share their seats, so only how many wait for each is shown." }] : []),
     ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, `${likely(g)} ${why(g, sections[0].subject)} The university does not publish where classes meet.`)),
   ];
@@ -64,15 +65,15 @@ function likely(g: Place) {
 /** What it needs before or with it: always in sight. The other labels (antirequisites, notes) are folded. */
 const NEEDS = /^(Pre|Coreq)/;
 
-/** onRoom: directions to a study session's room. */
-export function CoursePanel({ course: { subject, number, title }, onClose, onOpen, onRoom }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void; onRoom: (r: RoomRef) => void }) {
+/** course.term: the term to show first. onRoom: directions to a study session's room. onPerson: a teacher's staff card, over this one, and the term to come back to. */
+export function CoursePanel({ course: { subject, number, title, term: first }, onClose, onOpen, onRoom, onPerson }: { course: OpenCourse; onClose: () => void; onOpen: (c: CourseRef) => void; onRoom: (r: RoomRef) => void; onPerson: (p: Person, term: string) => void }) {
   /** undefined: loading; null: the fetch failed. */
   const [file, setFile] = useState<SubjectFile | null>();
   const [ix, setIx] = useState<CourseIndex | null>(null);
   const [where, setWhere] = useState<Where | null>(null);
   const [dates, setDates] = useState<AcademicDates | null>(null);
   const [pass, setPass] = useState<Pass | null>(null);
-  const [termId, setTermId] = useState<string>();
+  const [termId, setTermId] = useState(first);
   useEffect(() => {
     let live = true; // a slow subject must not land on the course opened after it
     setFile(undefined);
@@ -133,7 +134,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
                   {asked && <Text type="supporting">{asked}</Text>}
                 </VStack>
                 {/* keyed so a long list closes on the next pick */}
-                <Sections key={code + term.id} sections={sections} where={where} cleared={term.cleared} today={today} offices={offices} onRoom={onRoom} />
+                <Sections key={code + term.id} sections={sections} where={where} cleared={term.cleared} today={today} offices={offices} staff={inHand(found)?.staff} onRoom={onRoom} onPerson={(p) => onPerson(p, term.id)} />
                 {deadline && (
                   <HStack gap={3} vAlign="center">
                     <Disc icon={CalendarClock} hue="red" />
