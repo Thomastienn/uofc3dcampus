@@ -13,7 +13,7 @@ export const BAY = 3.6; // six 60 cm tiles per light
 /** How far a walked floor is drawn: `plain`, flat colours alone (Very low), `painted`, with these textures and the baked light, or `lit`,
  * with hard floors that shine too (High). */
 export type Finish = "plain" | "painted" | "lit";
-export const finishOf = (g: Graphics): Finish => (!g.scenery ? "plain" : g.lighting ? "lit" : "painted");
+export const finishOf = (g: Graphics): Finish => (!g.textures ? "plain" : g.lighting ? "lit" : "painted");
 
 /** The one colour of a wall, floor or ceiling that has no texture. */
 const flatOf = (s: Look["wall"] | Look["floor"] | Look["ceiling"]) => ("a" in s ? mix(s.a, s.b, 0.5) : s.color);

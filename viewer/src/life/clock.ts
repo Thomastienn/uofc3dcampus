@@ -70,12 +70,25 @@ function timeOf(d: Date, time: Exclude<Clock["time"], "auto">) {
   return ts.find((t) => (e(t) < LOW_SUN) === rising && (e(t + STEP) >= LOW_SUN) === rising) ?? most(1);
 }
 
+/** The Theme pick: Auto is dark while the scene's night is. */
+export const THEMES = { auto: "Auto", light: "Light", dark: "Dark" } as const;
+export type Theme = keyof typeof THEMES;
+export const THEME_KEY = "campusfinder.theme";
+/** A saved pick, or ?theme= over it; anything else is Auto. */
+export const readTheme = (saved: string | null): Theme => (saved !== null && Object.hasOwn(THEMES, saved) ? (saved as Theme) : "auto");
+
 /** d as the picks show it: Auto leaves its part as it is. */
 export function pinned(d: Date, c: Clock) {
   const p = new Date(d);
   if (c.season !== "auto") p.setMonth(...SEASON_DAY[c.season](p.getFullYear()));
   if (c.time !== "auto") p.setTime(timeOf(p, c.time));
   return p;
+}
+
+/** The moment shown: d by the picks. A Light or Dark theme turns an Auto time of day to noon or night where it is not already. */
+export function shownDate(d: Date, c: Clock, theme: Theme) {
+  const p = pinned(d, c), dark = theme === "dark";
+  return theme === "auto" || c.time !== "auto" || isNight(p) === dark ? p : pinned(p, { time: dark ? "night" : "noon", season: "auto" });
 }
 
 /** Sun direction in world axes (x east, y up, z south), unit length, and its elevation in degrees (negative: below the horizon). */
@@ -98,6 +111,9 @@ export function sunAt(date: Date) {
 
 /** 1 by day, 0 by night, easing through civil twilight (sun 6 degrees under to 6 over the horizon). */
 export const daylight = (elevation: number) => Math.min(1, Math.max(0, (elevation + 6) / 12));
+
+/** Dark out: the sun is over 3 degrees under. */
+export const isNight = (date: Date) => daylight(sunAt(date).elevation) < 0.25;
 
 /** Day of the year, 0 on Jan 1. */
 const dayOf = (date: Date) => (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) / 864e5;

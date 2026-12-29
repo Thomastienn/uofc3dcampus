@@ -1,7 +1,7 @@
 // Building exterior models, placed on their OSM footprint: the plain city (exteriors/plain.ts), and above Very low the .glb files (exteriors/glb.ts) in its place.
 import * as THREE from "three";
 import type { BuildingModel } from "../../../schema/model";
-import { bareMap, tierUrl } from "../quality";
+import { plainCity, tierUrl } from "../quality";
 import type { Stage } from "../stage";
 import { carved } from "../explore/indoor/carve";
 import type { City } from "../first/unpack";
@@ -75,8 +75,8 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
   const pending = new Map<string, { url: string; root: THREE.Object3D }>();
   /** The lighter tiers that exist (models.json), for tierUrl. */
   let tiers = new Set<string>();
-  /** On the bare map every building is all white: the plain city has that in one small file. */
-  const urlOf = (m: BuildingModel) => (bareMap(graphics()) ? PLAIN : tierUrl(unfinished(m) ?? m.url, level(), tiers));
+  /** All white, the buildings are in one small file. */
+  const urlOf = (m: BuildingModel) => (plainCity(graphics()) ? PLAIN : tierUrl(unfinished(m) ?? m.url, level(), tiers));
   let closed: Area[] = [];
   const unfinished = (m: BuildingModel) => siteModel(m.url, latLonToWorld(...m.centroidLatLon), tiers, closed);
   /** One exterior in its own frame, from its .glb at `url`. */

@@ -10,6 +10,7 @@ import { terrain } from "./map/ground/terrain";
 import { post } from "./post";
 import { bareLand } from "./lighting/land";
 import { lightGround } from "./lighting/look";
+import { HAZE, plainLight } from "./lighting/plainLight";
 import { mats } from "./mesh";
 import { AMBIENT_MS, bareMap, readPhone, type Graphics, type Level } from "./quality";
 import { sunShadows } from "./lighting/shadows";
@@ -33,8 +34,7 @@ export function stage(app: HTMLElement) {
   // graphics (quality.ts): the resolution caps the framebuffer, as dpr 3 with MSAA costs ~100 MB on a phone
   const graphics = graphicsSetting(phone, {
     look(g) {
-      look(g.lighting);
-      scene.background = skyFor(g);
+      look(g);
     },
     resize(g) {
       renderer.setPixelRatio(dprOf(g));
@@ -73,25 +73,9 @@ export function stage(app: HTMLElement) {
   const scene = new THREE.Scene();
   // world matrices are worked out once a frame in run(), not by each of its renders (the frame, the shadows, the labels)
   scene.matrixWorldAutoUpdate = false;
-  // sky gradient: blue overhead fading to the haze colour at the horizon; fog uses the same haze colour
-  const HAZE = 0xeef1f4;
-  const sky = document.createElement("canvas");
-  sky.width = 2;
-  sky.height = 256;
-  const skyCtx = sky.getContext("2d")!;
-  const grad = skyCtx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, "#b9d3ec");
-  grad.addColorStop(1, "#eef1f4");
-  skyCtx.fillStyle = grad;
-  skyCtx.fillRect(0, 0, 2, 256);
-  const skyTex = new THREE.CanvasTexture(sky);
-  skyTex.colorSpace = THREE.SRGBColorSpace;
-  // scenery off (very low) keeps the flat gradient; the rest get the sky that daylight.ts tints (setGraphics swaps them)
+  // Sky and seasons off keeps the flat gradient (lighting/plainLight.ts); on, daylight.ts tints this one
   let clear: THREE.Texture | undefined;
   const clouds = () => (clear ??= clearSky());
-  const skyFor = (g: Graphics) => (g.scenery ? clouds() : skyTex);
-  scene.background = skyFor(g);
-  scene.environmentIntensity = 0.4; // the hemisphere light already gives the ambient; this mostly adds reflections
   // distances are set from the campus size by fit(); set here so every material compiles with fog
   const fog = new THREE.Fog(HAZE, 1e4, 2e4);
   scene.fog = fog;
@@ -104,40 +88,32 @@ export function stage(app: HTMLElement) {
   controls.maxPolarAngle = Math.PI * 0.47;
   controls.minDistance = 4;
   controls.maxDistance = 4000;
-  // warm sun, cool sky fill: lit faces read warm and shaded faces cool, like daylight
-  const SKY_FILL = 0xe3eefa, GROUND_FILL = 0x8f8a80;
-  const hemi = new THREE.HemisphereLight(SKY_FILL, GROUND_FILL, 2.2);
+  const hemi = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight();
   scene.add(hemi);
-  // The sky gradient also lights everything, as scene.environment (bakeLight). The bare map is all matte, and a matte face gets the
-  // same from the hemisphere light with the gradient's mean round it added: no bake, and no environment lookup in any pixel.
-  for (const [c, top] of [[hemi.color, 0.75], [hemi.groundColor, 0.25]] as const)
-    c.add(new THREE.Color("#eef1f4").lerp(new THREE.Color("#b9d3ec"), top).multiplyScalar((scene.environmentIntensity * Math.PI) / hemi.intensity));
+  const plain = plainLight(scene, sun, hemi, fog);
   /** The gradient as scene.environment (diffuse and rough specular) and the sky that glass and metal reflect instead (sky.ts), before anything but the bare map shows. */
   function bakeLight(g: Graphics) {
     if (scene.environment || bareMap(g)) return;
-    const envTex = skyTex.clone();
+    const envTex = plain.day.clone();
     envTex.mapping = THREE.EquirectangularReflectionMapping;
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromEquirectangular(envTex).texture;
     pmrem.dispose();
     envTex.dispose();
-    hemi.color.set(SKY_FILL);
-    hemi.groundColor.set(GROUND_FILL);
     bakeSky(renderer, NOON);
   }
-  graphics.needs(bakeLight); // first of the needs: life/light/daylight.ts goes back to the light it finds
-  const sun = new THREE.DirectionalLight(0xfff1dc, 1.6);
+  graphics.needs(bakeLight); // first of the needs, before life/light/daylight.ts sets the light
   // ~38 degrees up: longer shadows show building height
   sun.position.copy(NOON);
   sun.castShadow = true;
   // drawn only on a change, so its size costs memory, not frames; Ultra's city brings its own maps
-  const shadowSize = (g: Graphics) => (phone || !g.scenery ? 1024 : g.ultra ? 1536 : g.lighting ? 4096 : 2048);
+  const shadowSize = (g: Graphics) => (phone || bareMap(g) ? 1024 : g.ultra ? 1536 : g.lighting ? 4096 : 2048);
   sun.shadow.mapSize.setScalar(shadowSize(g));
   sun.shadow.bias = -0.0005;
   sun.shadow.radius = 2; // soft edges: PCF takes 5 taps whatever the radius, so this is free (shadows.ts sets it but on very low)
   scene.add(sun, sun.target); // the target moves with the shadow fit
   const shadows = sunShadows(renderer, sun, camera, (x, z) => ground3d.y(x, z));
-  const finer = (g: Graphics) => g.lighting && g.scenery && !g.ultra;
+  const finer = (g: Graphics) => g.lighting && g.sky && g.shadows && !g.ultra;
   graphics.needs((g) => (finer(g) ? shadows.finer() : undefined));
   /** Ground heights (data/terrain.json from scripts/fetch_terrain.py, baked to bin/terrain.bin), set by setTerrain; flat until then or without the file. */
   let ground3d = terrain();
@@ -152,15 +128,14 @@ export function stage(app: HTMLElement) {
   let city: ReturnType<typeof photoCity> | undefined;
   const cityCode = () => import("./ultra/city").then((m) =>
     (city ??= m.photoCity({ renderer, scene, camera, sun, ground, parts, graphics: () => graphics.now, exterior: (code) => exterior(code) })));
-  /** Rich lighting (high) lights the ground (look.ts) in place of the shadow catcher, with a stronger sun against a dimmer sky:
-   *  sunlit ground about as bright as the flat colour, shade and shadows deeper. Without it the flat map look stays. */
-  function look(high: boolean) {
-    lightGround(high);
-    shadowCatcher.visible = !high;
-    hemi.intensity = high ? 1.1 : 2.2;
-    sun.intensity = high ? 3.3 : 1.6;
+  /** The light of g before life/light/daylight.ts: Sky and seasons off, it stays, and the Dark theme dims it. */
+  const light = (g: Graphics) => plain.set(g, !g.sky && ui.get().theme === "dark");
+  function look(g: Graphics) {
+    lightGround(g.lighting);
+    light(g);
+    if (g.sky) scene.background = clouds();
   }
-  look(g.lighting);
+  look(g);
 
   /** Per-frame motion (life/: wind, water, traffic...): while the Moving scenery setting is on, unless reduced motion is;
    *  while any runs, every frame renders and high's picture settles as it goes (steady.ts), else in idle ones. Otherwise the scene holds still at the time it stopped:
@@ -202,8 +177,9 @@ export function stage(app: HTMLElement) {
 
   return {
     renderer, labels, scene, camera, controls,
-    /** The lights, fog and sun shadows, for life/light/daylight.ts; HAZE is the daytime fog and horizon colour. */
-    sun, hemi, fog, HAZE, aimSun: (d: THREE.Vector3) => shadows.aim(d),
+    /** The lights, fog and sun shadows, for life/light/daylight.ts; HAZE is the daytime fog and horizon colour. plainLight(): as they are with
+     *  Sky and seasons off, in the theme picked. */
+    sun, hemi, fog, HAZE, plainLight: () => (light(graphics.now), redraw()), aimSun: (d: THREE.Vector3) => shadows.aim(d),
     /** The clear sky (sky.ts) under the clouds, which life/light/daylight.ts tints by the time of day. */
     get clouds() { return clouds(); },
     /** Run f every frame on levels that move, else before each rendered frame with time held (see motion). */
@@ -261,7 +237,7 @@ export function stage(app: HTMLElement) {
       // and they are part of the shader. Each mesh has the attributes of the one it stands for, as those pick the shader too.
       const fills = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)).setAttribute("color", new THREE.BufferAttribute(new Float32Array(9), 3));
       let warming = true;
-      const shade = (now: number) => shadows.frame(now, graphics.now.scenery, !graphics.now.ultra, finer(graphics.now));
+      const shade = (now: number) => shadows.frame(now, !bareMap(graphics.now), !graphics.now.ultra, finer(graphics.now));
       const warmed = () => (warming = false);
       // all at once: asked for one after the other, each waited for the page to be free to ask, which cost a software GPU 0.6 s
       first.add(new THREE.Mesh(land.geometry, land.material), new THREE.Mesh(land.geometry, hillsMat), new THREE.Mesh(fills, mats.ground), new THREE.Mesh(shadowCatcher.geometry, shadowCatcher.material));
@@ -287,8 +263,8 @@ export function stage(app: HTMLElement) {
         if (warming) return void probe?.end(false);
         // `out`: the outdoors shows, from there or through the windows; a basement skips its motion and shadow refits.
         const { explore } = ui.get(), indoor = !!explore?.indoor, out = !indoor || ground.visible, eye = explore ? camera.position : controls.target;
-        // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading; it is today's main campus only, from outside, and Scenery off is the map alone
-        const real = graphics.now.ultra && graphics.now.scenery && !indoor && ui.get().year === null && !!city?.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
+        // Ultra's city under the app's scene (ultra/city.ts), with its own contact shading; it is today's main campus only, from outside, and Scenery or Sky and seasons off is the map alone
+        const real = graphics.now.ultra && graphics.now.scenery && graphics.now.sky && !indoor && ui.get().year === null && !!city?.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
         if (out && !drawnFlat.value && shade(now)) redraw();
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
@@ -311,9 +287,9 @@ export function stage(app: HTMLElement) {
         moved = false;
         dirty = false; // before rendering, so a change made during the render still gets a frame
         prerender(); // says whether this frame is drawn flat
-        shadowCatcher.visible = !graphics.now.lighting && out && !drawnFlat.value;
+        shadowCatcher.visible = graphics.now.shadows && !graphics.now.lighting && out && !drawnFlat.value;
         flattenLand(drawnFlat.value);
-        shadows.rest(drawnFlat.value);
+        shadows.rest(drawnFlat.value || !graphics.now.shadows);
         frame.keep(!real && graphics.now.lighting, slowable);
         frame.indoors(indoor);
         scene.updateMatrixWorld();

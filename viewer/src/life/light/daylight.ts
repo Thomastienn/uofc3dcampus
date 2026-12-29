@@ -1,12 +1,12 @@
-// Calgary's time of day on every level but very low: the sun where it is now (or at ?time= / ?date=), warm and low at golden hour,
-// a dim cool moon at night; hemisphere, fog, environment and the sky dome blend through twilight. Scenery off keeps the fixed noon look.
+// Calgary's time of day while Sky and seasons is on: the sun where it is now (or at ?time= / ?date=), warm and low at golden hour,
+// a dim cool moon at night; hemisphere, fog, environment and the sky dome blend through twilight. Off, the fixed light of lighting/plainLight.ts.
 import * as THREE from "three";
 import { buildingsIn } from "../../campus/load";
 import type { Stage } from "../../stage";
 import { groundTint } from "../../lighting/look";
 import { bakeSky } from "../../lighting/sky";
 import { ui } from "../../ui/store";
-import { bare, season, sunAt } from "../clock";
+import { bare, isNight, season, sunAt } from "../clock";
 import { liveWeather, lookDate, onClock } from "../hooks";
 import type { NightSky } from "../nightsky/stars";
 import { noGrade, setGrade } from "./grade";
@@ -26,8 +26,7 @@ const SHADE = { sky: 0.78, sun: 1.15 }, HAZE = new THREE.Color(0.78, 0.86, 0.96)
 
 export function timeOfDay(st: Stage) {
   const { scene, renderer, sun, hemi, fog } = st;
-  const noon = sun.position.clone().sub(sun.target.position).normalize(); // stage.ts's fixed sun, which very low keeps
-  const was = { sun: sun.color.clone(), sky: hemi.color.clone(), ground: hemi.groundColor.clone(), fog: fog.color.clone(), env: scene.environmentIntensity };
+  const noon = sun.position.clone().sub(sun.target.position).normalize(); // stage.ts's fixed sun
   const baked = noon.clone(); // stage.ts baked the reflections from the noon sun
   const dome = skyDome(st.clouds);
   dome.mesh.visible = false;
@@ -42,7 +41,7 @@ export function timeOfDay(st: Stage) {
     dome.u.rockies.value = t;
     st.redraw();
   }));
-  const on = () => st.graphics().scenery;
+  const on = () => st.graphics().sky;
   noAO(scene, dome.mesh, on);
   let changed = false;
   /** The stars, moon and planets (../nightsky/stars.ts), fetched when it first gets dark. */
@@ -69,8 +68,7 @@ export function timeOfDay(st: Stage) {
     const dim = 0.4 + 0.6 * over.light; // the clouds are darker for the rain in them already (lighting/clouds.ts)
     p.fog.fromArray(greyed(p.fog.toArray(), over, dim));
     p.top.multiplyScalar(1 + (dim - 1) * over.grey); // its blue is hidden: greyed, it would tint the clouds brown
-    // the overlay goes dark once the sun is 3 degrees under, as the map does
-    ui.set({ mood: { night: p.day < 0.25, season: season(date) } });
+    ui.set({ mood: { night: isNight(date), season: season(date) } });
     const real = new THREE.Vector3(s.x, s.y, s.z);
     const up = Math.max(s.y, MIN_SUN);
     // Ultra draws its own sky
@@ -102,21 +100,16 @@ export function timeOfDay(st: Stage) {
     st.redraw();
   }
 
-  /** Back to stage.ts's values exactly (look() already set the intensities, setGraphics the background). */
+  /** Back to the plain map's light. */
   function restore() {
     dome.mesh.visible = false;
     night?.(lookDate(), 0);
-    groundTint.value.setRGB(1, 1, 1);
     noGrade();
     if (ui.get().mood.season) ui.set({ mood: { night: false, season: null } });
+    st.plainLight();
     if (!changed) return;
     changed = false;
     st.aimSun(noon);
-    sun.color.copy(was.sun);
-    hemi.color.copy(was.sky);
-    hemi.groundColor.copy(was.ground);
-    fog.color.copy(was.fog);
-    scene.environmentIntensity = was.env;
     bake(noon, 1 - 1e-9);
     st.redraw();
   }

@@ -30,6 +30,6 @@ export function fallAmount(w: Weather | null): number {
 }
 
 /** Flakes or drops drawn of max at amount k: high all, any other level that moves half; none where the scene holds still (frozen
- *  streaks look like a bug) or without scenery (very low). */
+ *  streaks look like a bug). */
 export const fallCount = (g: Graphics, k: number, max: number) =>
-  g.motion && g.scenery ? Math.round(max * k * (g.detail === "high" ? 1 : 0.5)) : 0;
+  g.motion ? Math.round(max * k * (g.detail === "high" ? 1 : 0.5)) : 0;

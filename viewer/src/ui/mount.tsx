@@ -7,7 +7,7 @@ import { defaultThemeSlug, themes } from "../astryx-themes";
 import { App } from "./App";
 import { fetchAhead } from "./later/later";
 import { subscribe } from "./paced";
-import { ui } from "./store";
+import { isDark, ui } from "./store";
 
 /** Draws the React overlay into a new element over the map. */
 export async function mountUI(app: HTMLElement) {
@@ -37,12 +37,12 @@ const once = (el: HTMLElement, name: string) => new Promise<void>((done) => {
 
 const app = <App />; // one element for good: a new mood draws what the theme changes, not the whole overlay
 
-/** Light by day, dark at night, and the season's tint on the grays (style.css), as the scene on high shows them. */
+/** Light or dark by the Theme pick, on Auto as the scene's day and night, and its season's tint on the grays (style.css). */
 function Themed() {
-  const { night, season } = useSyncExternalStore(subscribe, () => ui.get().mood);
+  const dark = useSyncExternalStore(subscribe, () => isDark(ui.get())), { season } = useSyncExternalStore(subscribe, () => ui.get().mood);
   useEffect(() => {
     if (season) document.documentElement.dataset.season = season;
     else delete document.documentElement.dataset.season;
   }, [season]);
-  return <Theme theme={themes[defaultThemeSlug]} mode={night ? "dark" : "light"}>{app}</Theme>;
+  return <Theme theme={themes[defaultThemeSlug]} mode={dark ? "dark" : "light"}>{app}</Theme>;
 }

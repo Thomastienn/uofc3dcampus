@@ -1,6 +1,6 @@
 // What the overlay (and the links, camera/link.ts) asks of the scene. main.ts makes them and binds them to store.ts `actions`.
 import type { MapMode } from "../campus/modes/mapModes.ts";
-import type { Clock } from "../life/clock.ts";
+import type { Clock, Theme } from "../life/clock.ts";
 import type { Traffic } from "../life/movers/cars/rush.ts";
 import type { Graphics, Quality } from "../quality.ts";
 import type { Prefs } from "../route/nav";
@@ -78,6 +78,7 @@ export interface Actions {
   setLabels(l: Labels): void;
   setModels(m: Models): void;
   setClock(c: Clock): void;
+  setTheme(t: Theme): void;
   setExplode(v: number): void;
   setDrone(on: boolean): void;
   setExplore(on: boolean, drop?: PointerEvent): void;

@@ -1,6 +1,8 @@
-// The Labels, Models and Traffic settings put on the map: the saved ones at startup, then each change, which is remembered.
+// The Labels, Models, Traffic and Theme settings put on the map: the saved ones at startup, then each change, which is remembered.
 import { BARE } from "../../quality";
 import { readTraffic, TRAFFIC_KEY, type Traffic } from "../../life/movers/cars/rush";
+import { THEME_KEY, type Theme } from "../../life/clock";
+import { clockChanged } from "../../life/hooks";
 import type { Stage } from "../../stage";
 import { ui } from "../store";
 import { LABEL_KINDS, LABELS_KEY, readLabels, recall, remember, type LabelKind, type Labels } from "./labels";
@@ -39,8 +41,20 @@ export function applySettings(st: Stage, { exteriors, surr, showExteriors, keep 
     showExteriors(); // redraws and renews the shadow map
   }
   setModels(readModels(() => localStorage.getItem(MODELS_KEY)));
-  // scenery off (very low): its kinds hidden and the exteriors untextured, whatever the switches; back as set on leaving it
-  st.onLevel(() => (setModels(ui.get().models), exteriors.textures(ui.get().layers.textures && st.graphics().scenery)));
+  let sky = st.graphics().sky;
+  st.onLevel(() => {
+    setModels(ui.get().models);
+    exteriors.textures(ui.get().layers.textures && st.graphics().textures);
+    if (sky !== st.graphics().sky) (sky = !sky), clockChanged(); // lookDate reads it
+  });
+
+  /** The Theme pick: the overlay follows the store, the map its light or its hour (life/hooks.ts lookDate). */
+  function setTheme(theme: Theme) {
+    ui.set({ theme });
+    remember(THEME_KEY, theme);
+    if (!sky) st.plainLight();
+    clockChanged();
+  }
 
   /** The Traffic setting (life/movers/cars/traffic.ts reads it): remembered. */
   function setTraffic(t: Traffic) {
@@ -50,5 +64,5 @@ export function applySettings(st: Stage, { exteriors, surr, showExteriors, keep 
   }
   setTraffic(readTraffic(recall(TRAFFIC_KEY)));
 
-  return { setLabels, setModels, setTraffic };
+  return { setLabels, setModels, setTraffic, setTheme };
 }

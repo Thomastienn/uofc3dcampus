@@ -1,5 +1,6 @@
 // The rows every Settings tab is made of: a section that folds, a switch that stands as a section of its own, and a set of category switches.
 import { HStack } from "@astryxdesign/core/HStack";
+import { Selector } from "@astryxdesign/core/Selector";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
@@ -8,6 +9,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { Disc, type Hue } from "../card/Disc";
 import { Fold } from "../card/Fold";
+import { size } from "../Header";
 
 export const NEEDS_SCENERY = "Turn on Scenery in Graphics.";
 
@@ -28,6 +30,15 @@ export const DiscRow = ({ icon, hue, children }: { icon: LucideIcon; hue: Hue; c
   <HStack gap={3} vAlign="center" paddingBlock={1}>
     <Disc icon={icon} hue={hue} />
     <StackItem size="fill">{children}</StackItem>
+  </HStack>
+);
+
+/** A choice in line with the others of its group: its name at the start, the list at the row's end. */
+export const Pick = <K extends string>({ label, names, value, onChange, off }: { label: string; names: Record<K, string>; value: K; onChange: (v: K) => void; off?: string }) => (
+  <HStack gap={3} vAlign="center">
+    <StackItem size="fill"><Text weight="semibold" color={off ? "disabled" : undefined}>{label}</Text></StackItem>
+    <Selector label={label} isLabelHidden size={size} width="9rem" value={value} isDisabled={!!off} disabledMessage={off} onChange={(v) => onChange(v as K)}
+      options={Object.entries<string>(names).map(([value, label]) => ({ value, label }))} />
   </HStack>
 );
 

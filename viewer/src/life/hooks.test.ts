@@ -35,3 +35,17 @@ test("each weather report is heard, and onClock only of one that changes the sce
   assert.equal(changes, 1);
   assert.equal(reports, first + 1);
 });
+
+test("with Sky and seasons off the map shows a summer noon without weather, which the weather chip still says", async () => {
+  const { liveWeather, lookDate, saidWeather, setWeather, snowCover } = await import("./hooks.ts");
+  const { isNight, season } = await import("./clock.ts");
+  const { override } = await import("./weather.ts");
+  const { ui } = await import("../ui/store.ts");
+  const { PRESETS } = await import("../quality.ts");
+  setWeather(override("?weather=snow")!);
+  ui.set({ clock: { time: "night", season: "winter" }, theme: "dark" });
+  assert.deepEqual([isNight(lookDate()), season(lookDate()), snowCover(lookDate()) > 0.5], [true, "winter", true]);
+  ui.set({ graphics: { ...PRESETS.high, sky: false } });
+  assert.deepEqual([isNight(lookDate()), season(lookDate()), snowCover(lookDate()), liveWeather()], [false, "summer", 0, null]);
+  assert.equal(saidWeather()?.falling, "snow");
+});

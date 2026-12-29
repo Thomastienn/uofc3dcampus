@@ -59,7 +59,8 @@ import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
 import { bind, spotKey, ui, type Layer, type Spot } from "./ui/store";
 import { applySettings } from "./ui/settings/apply";
-import { CLOCK_KEY, readClock } from "./life/clock";
+import { recall } from "./ui/settings/labels";
+import { CLOCK_KEY, readClock, readTheme, THEME_KEY } from "./life/clock";
 import { setClock } from "./life/hooks";
 // in this order, style.css first: later rules win over earlier ones
 import "./style.css";
@@ -82,8 +83,8 @@ const app = document.getElementById("app")!;
 // the overlay (React + Astryx) is its own chunk, asked for first: it downloads while the scene below is set up, and mounts once this file has run
 const overlay = import("./ui/mount").then((m) => m.mountUI(app)).catch(console.error);
 /** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
-// the Time of day and Season picks, before life/ first reads them
-ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)) });
+// the Theme, Time of day and Season picks, before the stage and life/ first read them
+ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)), theme: readTheme(new URLSearchParams(location.search).get("theme") ?? recall(THEME_KEY)) });
 const st = stage(app);
 const effects = startLife(st);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;
@@ -126,7 +127,7 @@ const loop = loopLine(st, (at, size) => look(at, size, 1200));
 /** The shown floor's plan overlay and the raster-only floors (campus/plan/plans.ts). */
 const plans = floorPlans(st);
 /** Exterior models by building code (campus/exterior.ts). */
-const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().scenery, () => buildings.showExteriors());
+const exteriors = campusExteriors(st, () => layer("textures") && st.graphics().textures, () => buildings.showExteriors());
 const under = underTap(st, campus, exteriors);
 /** The route's closed tint (campus/closedLook.ts). */
 const closed = closedLook(st, exteriors.tint);
@@ -166,13 +167,13 @@ function setLayer(l: Layer, on: boolean) {
   if (l === "ground") (ground.visible = on), (renderer.shadowMap.needsUpdate = true), redraw();
   else if (l === "walls") setVisible("wall", on);
   else if (l === "shells") setVisible("shell", on), buildings.showExteriors();
-  else if (l === "textures") exteriors.textures(on && st.graphics().scenery), redraw();
+  else if (l === "textures") exteriors.textures(on && st.graphics().textures), redraw();
   else if (l === "graph") setVisible("nav", on);
   else if (l === "counts") void showCounts(tags, on);
 }
 
-/** The Labels, Models and Traffic settings, set as saved (ui/settings/apply.ts). */
-const { setLabels, setModels, setTraffic } = applySettings(st, { exteriors, surr, showExteriors: buildings.showExteriors, keep: link.keep });
+/** The Labels, Models, Traffic and Theme settings, set as saved (ui/settings/apply.ts). */
+const { setLabels, setModels, setTraffic, setTheme } = applySettings(st, { exteriors, surr, showExteriors: buildings.showExteriors, keep: link.keep });
 
 function setExplode(v: number) {
   campus.setExplode(v);
@@ -313,6 +314,7 @@ bind({
   setLabels,
   setModels,
   setClock,
+  setTheme,
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
   setExplore: (on, e) => { if (!e || explore.drop(e)) cam.go(on ? "explore" : "map"); },

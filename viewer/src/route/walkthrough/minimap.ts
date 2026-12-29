@@ -2,7 +2,7 @@
 import type { NavNode } from "../../../../schema/floorplan";
 import type { CampusScene } from "../../campus/scene";
 import { exteriorKind } from "../../ui/settings/models.ts";
-import { ui, type View } from "../../ui/store.ts";
+import { isDark, ui, type View } from "../../ui/store.ts";
 import type { Track } from "./walk";
 
 /** Canvas pixels per metre: a 180 px card shows 120 m, the walker's building and the ones beside it. */
@@ -196,10 +196,10 @@ export function minimap(app: HTMLElement, campus: CampusScene, triangles: Triang
     shape(WALKER, [[0, -11], [7.5, 8], [0, 4], [-7.5, 8]]);
   }
 
-  let last: (() => void) | null = null, night = ui.get().mood.night;
+  let last: (() => void) | null = null, dark = isDark(ui.get());
   ui.subscribe(() => {
-    if (night === ui.get().mood.night) return;
-    night = !night;
+    if (dark === isDark(ui.get())) return;
+    dark = !dark;
     requestAnimationFrame(() => last?.()); // in the new theme's colours, once the overlay has switched
   });
 

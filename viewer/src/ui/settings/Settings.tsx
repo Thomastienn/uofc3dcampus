@@ -10,9 +10,10 @@ import { Slider } from "@astryxdesign/core/Slider";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Box, Building2, Download, ExternalLink, Flag, Info, Layers3, ListTree, MapIcon, MapPin, MapPinned, Smartphone, Square, Sun, Tags, Wrench } from "lucide-react";
+import { Box, Building2, Download, ExternalLink, Flag, Info, Layers3, ListTree, MapIcon, MapPin, MapPinned, Moon, Smartphone, Square, Sun, Tags, Wrench } from "lucide-react";
 import { memo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Credit } from "../../map/places/amenities";
+import { THEMES } from "../../life/clock";
 import { MAP_KINDS } from "../../map/ground/osmGround";
 import { Header, size } from "../Header";
 import { GraphicsTab } from "./GraphicsTab";
@@ -28,10 +29,10 @@ import { Install } from "../../offline/InstallCard";
 import { OfflineDev, OfflineSettings } from "../../offline/OfflineUI";
 import { OsmSwitch } from "../../osm/OsmSwitch";
 import { ReachKey } from "../../route/reach/ReachPanel";
-import { AllSwitch, Details, DiscRow, enabled, KindSwitches, NEEDS_SCENERY, Toggle } from "./rows";
+import { AllSwitch, Details, DiscRow, enabled, KindSwitches, NEEDS_SCENERY, Pick, Toggle } from "./rows";
 
-/** Layer switches with what each shows; Textures needs Scenery on (main.ts). */
-const LAYERS: [Layer, string][] = [["ground", "Roads, paths, grass and water"], ["textures", "Brick, glass and roofs"]];
+/** Layer switches with what each shows. */
+const LAYERS: [Layer, string][] = [["ground", "Roads, paths, grass and water"]];
 /** Seen once a floor is open. */
 const FLOOR_LAYERS: [Layer, string][] = [["shells", "Outer walls"], ["walls", "Room walls"]];
 type TabName = "map" | "models" | "graphics" | "about" | "dev";
@@ -72,13 +73,17 @@ export const SettingsScreen = memo(Screen, (was, is) => !was.isOpen && !is.isOpe
 
 function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
   const [tab, setTab] = useState<TabName>("map"), canInstall = !!useSyncExternalStore(install.subscribe, install.way);
-  const layer = ([l, label]: [Layer, string]) => {
-    const off = l === "textures" && !s.graphics.scenery;
-    return <Toggle key={l} label={label} description={off ? NEEDS_SCENERY : undefined} value={s.layers[l]} isDisabled={off} onChange={(on) => actions.setLayer(l, on)} />;
-  };
+  const layer = ([l, label]: [Layer, string]) => <Toggle key={l} label={label} value={s.layers[l]} onChange={(on) => actions.setLayer(l, on)} />;
   const noScenery = !s.graphics.scenery, modelsOn = (names: object) => enabled(Object.keys(names).map((k) => s.models[k as ModelKind]));
   const tabs: Record<TabName, ReactNode> = {
     map: <>
+      <DiscRow icon={Moon} hue="purple">
+        <VStack gap={1}>
+          <Pick label="Theme" names={THEMES} value={s.theme} onChange={actions.setTheme} />
+          {s.theme === "auto" && <Text type="supporting" color="secondary">{s.graphics.sky ? "Dark at night, as the map." : "Light, or dark at night with Sky and seasons on in Graphics."}</Text>}
+        </VStack>
+      </DiscRow>
+      <Divider />
       {canInstall && <>
         <Details title="Use it like an app" icon={Smartphone} hue="blue" open><Install /></Details>
         <Divider />

@@ -13,7 +13,7 @@ import type { GroundLine } from "../route/ground.ts";
 import type { Step } from "../route/steps.ts";
 import type { Stage } from "../route/walkthrough/walk.ts";
 import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
-import type { Clock, Season } from "../life/clock.ts";
+import type { Clock, Season, Theme } from "../life/clock.ts";
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
 import type { NoticesFile } from "../notices/list.ts";
 import type { HoursWarning } from "../campus/facts/hours/closed.ts";
@@ -158,6 +158,8 @@ export interface UIState {
   models: Models;
   /** The Time of day and Season picks (life/clock.ts, saved across reloads). */
   clock: Clock;
+  /** Light or Dark whatever the hour, or Auto: as the scene's clock (life/clock.ts, saved across reloads). */
+  theme: Theme;
   explode: number;
   /** The Graphics preset, or custom (quality.ts). */
   quality: Quality;
@@ -201,7 +203,7 @@ export interface UIState {
   busy: { when: When | null; levels: Record<string, number> } | null;
   /** The university's car parks (map/places/parking/parking.ts); null until loaded, or when the file is missing. */
   parking: Parking | null;
-  /** The scene's clock (life/light/daylight.ts): night turns the overlay dark, the season tints its grays; null season on very low. */
+  /** The scene's clock (life/light/daylight.ts): night turns the overlay dark (isDark), the season tints its grays; null season with Sky and seasons off. */
   mood: { night: boolean; season: Season | null };
   /** The live weather in a few words, "−8° · Snow" (life/conditions.ts); "" without it (calendar mode, offline). */
   weather: string;
@@ -246,6 +248,7 @@ let state: UIState = {
   labels: allLabels(true),
   models: allModels(true),
   clock: { time: "auto", season: "auto" },
+  theme: "auto",
   explode: 1,
   quality: "auto",
   graphics: PRESETS.high,
@@ -302,6 +305,8 @@ export function still(was: UIState, now: UIState): UIState {
   const onward = a === b || (!!a && !!b && (a.s === 0) === (b.s === 0) && same(a, b, ["s", "walked", "here"]));
   return onward && same(was, now, ["walk"]) ? was : now;
 }
+/** The overlay is dark: as picked, else at the scene's night. */
+export const isDark = ({ theme, mood }: Pick<UIState, "theme" | "mood">) => (theme === "auto" ? mood.night : theme === "dark");
 /** The building a spot is in, if known: a room's, or a map place's floor or `within`. */
 export const buildingOf = (s: Spot) => ("kind" in s ? s.floorId?.split("/")[0] ?? s.within : s.b);
 /** One per spot: two help phones in one building stand at its centre, and React never takes away a row whose key another has. */

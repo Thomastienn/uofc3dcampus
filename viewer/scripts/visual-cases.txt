@@ -156,3 +156,5 @@ room-MS205-high ?explore&place=MS+205&quality=high&time=13:00&date=07-15&weather
 room-SB146-high ?explore&place=SB+146&quality=high&time=13:00&date=07-15&weather=20 the same; green side walls
 hall-MSC-high ?explore=MSC&quality=high&time=13:00&date=07-15&weather=20 the hall was flat beside the outdoors; soft shade in the corners, floors that shine
 closed-doors ?shot&quality=high&off=labels&time=13:00&date=12-28&weather=20#cam=-106,-216,30,16,0 closed for the holidays: grey roll-down shutters stood in front of the modelled doors of ENG and ENA, one beside its door and higher; only the modelled doors show
+dark-verylow ?quality=verylow&phone=0&theme=dark Dark could not be picked at Very low; ground and buildings dim blue, the cards and tags dark
+dark-verylow-2d ?quality=verylow&phone=1&theme=dark the same on the flat map of a phone
