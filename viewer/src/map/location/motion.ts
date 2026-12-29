@@ -2,6 +2,8 @@
 // watchMotion() is the browser side (permission and the devicemotion listener).
 // Evidence: docs/research/floor-detection.md (elevators ~97% / 94% from the accelerometer; stair direction 44–61%).
 
+import { sensor } from "./sensors.ts";
+
 export type Vec = [number, number, number];
 /** One devicemotion event: t ms; a and ag m/s² in the device frame (a without gravity, ag with it); rot deg/s about the device x, y, z axes. */
 export interface Sample {
@@ -119,30 +121,32 @@ const vec = (p: Xyz): Vec | null => (p && p.x !== null && p.y !== null && p.z !=
 export const gravitySign = (agZ: number, beta: number, gamma: number) =>
   Math.abs(beta) < 60 && Math.abs(gamma) < 60 && Math.abs(agZ) > 3 ? Math.sign(agZ) : 0;
 
-let watching = false;
+let send = (_s: Sample) => {};
+const motion = sensor(() => {
+  let sign = 1, agZ = 0;
+  const flip = (v: Vec | null): Vec | null => (v && sign < 0 ? [-v[0], -v[1], -v[2]] : v);
+  // not taken from the browser's name: measured against the tilt angles, which every browser sends the same way
+  const tilt = (e: DeviceOrientationEvent) => {
+    if (e.beta !== null && e.gamma !== null) sign = gravitySign(agZ, e.beta, e.gamma) || sign;
+  };
+  const move = (e: DeviceMotionEvent) => {
+    const r = e.rotationRate;
+    // rotationRate alpha, beta, gamma turn about the device z, x, y axes
+    const rot = r && r.alpha !== null && r.beta !== null && r.gamma !== null ? ([r.beta, r.gamma, r.alpha] as Vec) : null;
+    agZ = e.accelerationIncludingGravity?.z ?? 0;
+    send({ t: e.timeStamp, a: flip(vec(e.acceleration)), ag: flip(vec(e.accelerationIncludingGravity)), rot });
+  };
+  addEventListener("deviceorientation", tilt);
+  addEventListener("devicemotion", move);
+  return () => (removeEventListener("deviceorientation", tilt), removeEventListener("devicemotion", move));
+});
 /** Start devicemotion samples (call from a tap: iOS asks for permission). Resolves false when denied or unsupported;
  *  the tracker then keeps the entry floor and never moves it. Samples are sent with gravity pointing up as the spec
  *  has it, so a turn's sign (the detector's yaw) is the same on every phone. */
 export function watchMotion(on: (s: Sample) => void): Promise<boolean> {
-  if (watching) return Promise.resolve(true);
+  if (motion.started()) return Promise.resolve(true);
   if (typeof DeviceMotionEvent === "undefined") return Promise.resolve(false);
-  const listen = () => {
-    watching = true;
-    let sign = 1, agZ = 0;
-    const flip = (v: Vec | null): Vec | null => (v && sign < 0 ? [-v[0], -v[1], -v[2]] : v);
-    // not taken from the browser's name: measured against the tilt angles, which every browser sends the same way
-    addEventListener("deviceorientation", (e) => {
-      if (e.beta !== null && e.gamma !== null) sign = gravitySign(agZ, e.beta, e.gamma) || sign;
-    });
-    addEventListener("devicemotion", (e) => {
-      const r = e.rotationRate;
-      // rotationRate alpha, beta, gamma turn about the device z, x, y axes
-      const rot = r && r.alpha !== null && r.beta !== null && r.gamma !== null ? ([r.beta, r.gamma, r.alpha] as Vec) : null;
-      agZ = e.accelerationIncludingGravity?.z ?? 0;
-      on({ t: e.timeStamp, a: flip(vec(e.acceleration)), ag: flip(vec(e.accelerationIncludingGravity)), rot });
-    });
-    return true;
-  };
+  const listen = () => ((send = on), motion.start(), true);
   const D = DeviceMotionEvent as unknown as { requestPermission?: () => Promise<string> };
   if (!D.requestPermission) return Promise.resolve(listen());
   return D.requestPermission().then((s) => s === "granted" && listen(), () => false);

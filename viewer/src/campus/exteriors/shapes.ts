@@ -37,8 +37,8 @@ export function packShapes(shapes: Shape[]) {
 
 /** Shapes one after the other as a batch keeps them (plain.ts fill): corners in metres, triangles by the block's corner numbers. ranges: per shape its
  *  first corner and how many, its first index and how many. bounds: its box (lowest x, y, z, highest x, y, z) and the radius of the sphere round
- *  the box's middle that holds it. */
-export interface Block { pos: Float32Array; index: Uint32Array; ranges: Uint32Array; bounds: Float32Array }
+ *  the box's middle that holds it. tops: how many of a shape's indices, its first ones, are of triangles that face up (topsFirst). */
+export interface Block { pos: Float32Array; index: Uint32Array; ranges: Uint32Array; bounds: Float32Array; tops?: Uint32Array }
 
 /** packShapes()'s bytes as two blocks, as the file has two shapes per building: the walls and roofs, and the concrete. */
 export function unpackShapes(counts: [corners: number, triangles: number][], bytes: Uint8Array): Block[] {
@@ -73,4 +73,22 @@ export function unpackShapes(counts: [corners: number, triangles: number][], byt
     (corners[b] += nv), (from += nv);
   });
   return blocks;
+}
+
+/** Puts each shape's triangles that face up before the rest: all that is seen from straight above. */
+export function topsFirst(block: Block) {
+  const { pos, index, ranges } = block, tops = (block.tops = new Uint32Array(ranges.length / 4));
+  for (let k = 0; k < tops.length; k++) {
+    const start = ranges[4 * k + 2], own = index.slice(start, start + ranges[4 * k + 3]), rest: number[] = [];
+    let at = start;
+    for (let t = 0; t < own.length; t += 3) {
+      const a = 3 * own[t], b = 3 * own[t + 1], c = 3 * own[t + 2];
+      const up = (pos[b + 2] - pos[a + 2]) * (pos[c] - pos[a]) - (pos[b] - pos[a]) * (pos[c + 2] - pos[a + 2]);
+      if (up > 1e-3) for (let i = t; i < t + 3; i++) index[at++] = own[i]; // m²: a wall leans by the rounding of its corners
+      else rest.push(own[t], own[t + 1], own[t + 2]);
+    }
+    tops[k] = at - start;
+    index.set(rest, at);
+  }
+  return block;
 }

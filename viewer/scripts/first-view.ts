@@ -1,4 +1,4 @@
-// usage: node scripts/first-view.ts   the pictures index.html shows until the map is drawn, first/tall.avif (phones) and first/wide.avif:
+// usage: node scripts/first-view.ts   the pictures index.html shows until the map is drawn, first/tall.avif (phones, the 2D map) and first/wide.avif (3D):
 // the view the app starts at, a fifth higher than the screen, so the map's shift under a phone's search bar stays on the picture.
 // Taken from the app itself at Very low on the real GPU, a few seconds each. Run it again when that view looks different.
 import { execFileSync } from "node:child_process";
@@ -17,7 +17,7 @@ try {
     ab("set", "viewport", `${1200 * wide}`, "1200", "2");
     // ?dev, for `cf` below, draws more than the map has: the walkways' graph, and every floor, whose edges come through the walls
     ab("network", "route", "**/graph/campus.json", "--abort");
-    ab("open", `${up.URL}/?shot&dev&quality=verylow&phone=0&off=labels`);
+    ab("open", `${up.URL}/?shot&dev&quality=verylow&map=${name === "tall" ? "2D" : "3D"}&phone=0&off=labels`);
     ab("wait", "--fn", "document.documentElement.dataset.ready", "--timeout", "150000");
     // twice the pixels, made smaller below: edges come out smooth
     ab("eval", `(() => {

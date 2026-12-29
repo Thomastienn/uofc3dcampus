@@ -5,8 +5,8 @@ import { spoken } from "./words.ts";
 
 /** m before a step it is read. At a walk that is 14 s, longer than the longest sentence. */
 const LEAD = 20;
-/** m before its place an arrival is said: "you have arrived" must be true. */
-const THERE = 5;
+/** m before its place an arrival is said: "you have arrived" must be true. The walk is over there too (walkthrough/follow.ts). */
+export const THERE = 5;
 /** m after its start a step is still worth reading, for a walker put there by a jump. */
 const LATE = 10;
 /** m back along the route that count as going back, so the steps from there are read again. GPS jumps about as far as BACK_GPS by itself. */

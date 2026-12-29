@@ -2,6 +2,7 @@
 // No three.js: here.ts draws the marker. Floor tracking reads the raw fix, position() / onPosition(); the marker, routes
 // and distances read located() / onLocated(), which after an "I'm here" or a walk in is the pinned or dead-reckoned spot (floorWatch.ts) instead.
 import { latLonToWorld, worldToLatLon } from "../../campus/model.ts";
+import { sensor } from "./sensors.ts";
 
 /** A position fix: raw browser values plus world [x east, z south] metres. altitude and altitudeAccuracy are often null. */
 export interface Position {
@@ -75,27 +76,34 @@ export function reckoned(at: { x: number; z: number; accuracy: number } | null) 
   if (p) for (const f of locSubs) f(p);
 }
 
-let watchId: number | null = null;
-/** ?dev: a fix was faked; real fixes are dropped from then on, so they cannot pull the dot back. */
-let faked = false;
-/** Start watching (call from a tap, so the permission prompt has a gesture); no-op while already watching. */
-export function watchGps(onError: (msg: string) => void) {
-  if (watchId !== null) return;
-  if (!isSecureContext) return onError("Location needs a secure (https) page.");
-  if (!("geolocation" in navigator)) return onError("This browser cannot share your location.");
-  watchId = navigator.geolocation.watchPosition(
+/** Told why there is no fix. */
+let fail = (_msg: string) => {};
+const gps = sensor(() => {
+  const id = navigator.geolocation.watchPosition(
     (p) => {
       if (!faked) fixed(toPosition(p.coords, p.timestamp));
     },
     (e) => {
-      // denied ends the watch for good; a later tap asks again
-      if (e.code === 1 && watchId !== null) (navigator.geolocation.clearWatch(watchId), (watchId = null));
-      onError(gpsError(e.code));
+      if (e.code === 1) gps.stop(); // denied ends the watch for good; a later tap asks again
+      fail(gpsError(e.code));
     },
     { enableHighAccuracy: true },
   );
+  return () => navigator.geolocation.clearWatch(id);
+});
+/** ?dev: a fix was faked; real fixes are dropped from then on, so they cannot pull the dot back. */
+let faked = false;
+/** Start watching (call from a tap, so the permission prompt has a gesture); no-op while already watching. */
+export function watchGps(onError: (msg: string) => void) {
+  if (gps.started()) return;
+  if (!isSecureContext) return onError("Location needs a secure (https) page.");
+  if (!("geolocation" in navigator)) return onError("This browser cannot share your location.");
+  fail = onError;
+  gps.start();
 }
-export const watching = () => watchId !== null || faked;
+export const watching = () => gps.started() || faked;
+/** Location is turned off: where the user was is no longer known. */
+export const forget = () => ((last = spot = null), (faked = false));
 
 /** ?dev: a made-up fix at world x, z, as if the browser had sent it; floorLevel as iOS would give it (floorTrack.ts levelOf). */
 export function fakeFix(x: number, z: number, floorLevel: number | null = null, accuracy = 5) {
