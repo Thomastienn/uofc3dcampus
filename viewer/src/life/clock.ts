@@ -69,6 +69,8 @@ function timeOf(d: Date, time: Exclude<Clock["time"], "auto">) {
   const rising = time === "sunrise";
   return ts.find((t) => (e(t) < LOW_SUN) === rising && (e(t + STEP) >= LOW_SUN) === rising) ?? most(1);
 }
+/** timeOf by day and time: effects ask every frame, and finding it takes 0.16 ms. */
+const times = new Map<string, number>();
 
 /** The Theme pick: Auto is dark while the scene's night is. */
 export const THEMES = { auto: "Auto", light: "Light", dark: "Dark" } as const;
@@ -81,7 +83,11 @@ export const readTheme = (saved: string | null): Theme => (saved !== null && Obj
 export function pinned(d: Date, c: Clock) {
   const p = new Date(d);
   if (c.season !== "auto") p.setMonth(...SEASON_DAY[c.season](p.getFullYear()));
-  if (c.time !== "auto") p.setTime(timeOf(p, c.time));
+  if (c.time !== "auto") {
+    const key = `${p.toDateString()} ${c.time}`;
+    if (!times.has(key)) times.set(key, timeOf(p, c.time));
+    p.setTime(times.get(key)!);
+  }
   return p;
 }
 
